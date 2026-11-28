@@ -267,6 +267,23 @@ export function LeadFormSettings() {
                   </p>
                 </div>
               )}
+              {q.type === 'select' && (
+                <label className="flex items-start gap-2 text-sm">
+                  <input
+                    type="checkbox"
+                    className="mt-1"
+                    checked={q.trial === true}
+                    aria-describedby={`${base}-trial-hint`}
+                    onChange={(e) => setCustom(index, { trial: e.target.checked ? true : undefined })}
+                  />
+                  <span>
+                    {t('settings.lead_form.trial')}
+                    <span id={`${base}-trial-hint`} className="block text-xs text-muted-foreground">
+                      {t('settings.lead_form.trial_hint')}
+                    </span>
+                  </span>
+                </label>
+              )}
               <div className="flex flex-wrap gap-2">
                 <Button variant="outline" size="sm" onClick={() => move(index, -1)} disabled={index === 0}>
                   {t('settings.lead_form.move_up')}

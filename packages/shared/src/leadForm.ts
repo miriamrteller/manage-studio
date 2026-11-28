@@ -164,6 +164,11 @@ export interface CustomQuestion {
   required: boolean;
   /** select / multi_select only. */
   options?: Bilingual[];
+  /**
+   * select only: the first answer ("Yes") asks for a free trial class. Straight
+   * after sending, the person signs the studio's waiver, which books the trial.
+   */
+  trial?: boolean;
 }
 
 export interface LeadFormConfig {
@@ -224,6 +229,7 @@ export function parseLeadFormConfig(raw: unknown): LeadFormConfig {
         if (options.length === 0) continue;
         question.options = options;
       }
+      if (type === 'select' && q.trial === true) question.trial = true;
       seen.add(q.id);
       custom.push(question);
     }
@@ -258,6 +264,8 @@ export interface FormQuestion {
   min?: number;
   max?: number;
   column?: LeadColumn;
+  /** A trial question: its first answer ("0") asks for a free trial class. */
+  trial?: boolean;
 }
 
 export interface ClassOption {
@@ -286,9 +294,19 @@ export function formQuestions(config: LeadFormConfig, kind: LeadFormKind, classe
       label: q.label,
       required: q.required,
       options: (q.options ?? []).map((o, i) => ({ value: String(i), label: o })),
+      ...(q.trial ? { trial: true } : {}),
     });
   }
   return out;
+}
+
+/**
+ * True when the answers ask for a free trial class: a trial question (among
+ * the ones the form showed) answered with its first option.
+ */
+export function asksForTrial(questions: FormQuestion[], answers: unknown): boolean {
+  const input = isObj(answers) ? answers : {};
+  return questions.some((q) => q.trial === true && q.type === 'select' && input[q.key] === '0');
 }
 
 export type AnswerValue = string | number | string[];

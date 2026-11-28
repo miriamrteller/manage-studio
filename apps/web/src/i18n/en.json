@@ -833,7 +833,10 @@
         "send_class_link": "Send class link",
         "send_booking_link": "Send booking link",
         "link_sent": "Sent to {{email}}",
-        "link_needs_email": "Add an email to send the link"
+        "link_needs_email": "Add an email to send the link",
+        "trial_signed": "Free trial booked: form signed",
+        "trial_not_signed": "Free trial asked for: form not signed yet",
+        "trial_see_form": "See the form"
       },
       "named_forms": {
         "title": "Forms",
@@ -1050,6 +1053,25 @@
         "forms_hint": "Make enquiry forms for different classes or events, each with its own link.",
         "help_hint": "Step by step: where leads come from and what to do with them.",
         "back_to_get": "Back to Get leads"
+      },
+      "trial": {
+        "title": "Book your free trial class",
+        "intro": "One last step: sign the studio's form. Signing books the trial. There is nothing to pay.",
+        "who": "Who is coming to the trial?",
+        "who_child": "My child",
+        "who_self": "Me",
+        "child_name": "Child's full name",
+        "your_name": "Your full name",
+        "child_dob": "Child's date of birth",
+        "your_dob": "Your date of birth",
+        "name_invalid": "Please type the full name.",
+        "dob_invalid": "Please choose a date of birth in the past.",
+        "continue": "Continue to the form",
+        "sign_title": "Sign the form to book your free trial",
+        "booked_title": "Your free trial class is booked",
+        "booked_body": "Thank you. The form is signed and your free trial class is booked.",
+        "link_expired": "This link has expired or is not valid. Please send the enquiry form again.",
+        "error": "Something went wrong. Please try again, or use the link in the email we sent you."
       }
     },
     "notifications": {
@@ -4123,7 +4145,9 @@
       "remove": "Remove",
       "add": "Add a question",
       "errors": "Each question needs a label, and choice questions need at least one choice.",
-      "saved": "Questions saved."
+      "saved": "Questions saved.",
+      "trial": "Free trial class: the first answer is \"Yes\"",
+      "trial_hint": "Anyone who picks the first answer signs your form straight after sending. Signing books the free trial. They also get the link by email."
     },
     "website_form": {
       "title": "Enquiry form on your website",

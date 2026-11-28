@@ -21,10 +21,17 @@ import type { SupabaseClient } from "https://esm.sh/@supabase/supabase-js@2.105.
 import { hmacSha256Base64url, timingSafeEqual } from "./edge-runtime/hmac.ts";
 
 export interface WaiverTokenPayload {
-  eid: string; // engagement ID
+  eid: string; // engagement ID ("" on a lead trial link)
   tid: string; // tenant ID
   em: string;  // recipient email
   exp: number; // unix timestamp (seconds) — hard expiry
+  /**
+   * Lead trial link only: the lead whose free trial class this waiver books
+   * (enquiry form, "Yes" to a trial question). eid is "" on these links, so
+   * engagement-based functions refuse them; lead-trial-waiver and
+   * accept-waiver handle them.
+   */
+  lid?: string;
 }
 
 async function getTenantSecret(
@@ -94,7 +101,8 @@ export async function verifyWaiverToken(
       typeof payload.eid !== "string" ||
       typeof payload.tid !== "string" ||
       typeof payload.em !== "string" ||
-      typeof payload.exp !== "number"
+      typeof payload.exp !== "number" ||
+      (payload.lid !== undefined && typeof payload.lid !== "string")
     ) {
       return null;
     }

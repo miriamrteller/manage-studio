@@ -62,6 +62,7 @@ const EnrolEntryRoute = lazy(() => import("./layouts/EnrolEntryRoute").then((m) 
 const EnrolPayPage = lazy(() => import("./pages/EnrolPayPage"));
 const EnrolReturnPage = lazy(() => import("./pages/EnrolReturnPage"));
 const EnrolCompletePage = lazy(() => import("./pages/EnrolCompletePage"));
+const TrialPage = lazy(() => import("./pages/TrialPage"));
 const PayRequestPage = lazy(() => import("./pages/PayRequestPage"));
 const SignInLinkPage = lazy(() => import("./pages/SignInLinkPage"));
 const ShopLinkPage = lazy(() => import("./pages/ShopLinkPage"));
@@ -213,6 +214,8 @@ const router = createBrowserRouter([
           // Where YPay sends the parent back after its payment page.
           { path: 'enrol/return/:engagementId', element: <EnrolReturnPage /> },
           { path: 'enrol/complete', element: <EnrolCompletePage /> },
+          // Free trial asked for on the enquiry form: the emailed link to sign the studio's form.
+          { path: 'trial', element: <TrialPage /> },
           // Public pay link for a job (shoot) deposit/balance request — token is the capability.
           { path: 'pay/:token', element: <PayRequestPage /> },
           // Booking email "Go to my page": signs the client in (token in the fragment, 3 days).

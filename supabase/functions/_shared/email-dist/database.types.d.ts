@@ -3124,6 +3124,9 @@ export type Database = {
                     suggested_engagement_id: string | null;
                     tenant_id: string;
                     title: string | null;
+                    trial_person_id: string | null;
+                    trial_requested_at: string | null;
+                    trial_waiver_evidence_id: string | null;
                     updated_at: string;
                 };
                 Insert: {
@@ -3157,6 +3160,9 @@ export type Database = {
                     suggested_engagement_id?: string | null;
                     tenant_id: string;
                     title?: string | null;
+                    trial_person_id?: string | null;
+                    trial_requested_at?: string | null;
+                    trial_waiver_evidence_id?: string | null;
                     updated_at?: string;
                 };
                 Update: {
@@ -3190,6 +3196,9 @@ export type Database = {
                     suggested_engagement_id?: string | null;
                     tenant_id?: string;
                     title?: string | null;
+                    trial_person_id?: string | null;
+                    trial_requested_at?: string | null;
+                    trial_waiver_evidence_id?: string | null;
                     updated_at?: string;
                 };
                 Relationships: [
@@ -3233,6 +3242,20 @@ export type Database = {
                         columns: ["tenant_id"];
                         isOneToOne: false;
                         referencedRelation: "tenants";
+                        referencedColumns: ["id"];
+                    },
+                    {
+                        foreignKeyName: "leads_trial_person_id_fkey";
+                        columns: ["trial_person_id"];
+                        isOneToOne: false;
+                        referencedRelation: "people";
+                        referencedColumns: ["id"];
+                    },
+                    {
+                        foreignKeyName: "leads_trial_waiver_evidence_id_fkey";
+                        columns: ["trial_waiver_evidence_id"];
+                        isOneToOne: false;
+                        referencedRelation: "waiver_evidence";
                         referencedColumns: ["id"];
                     }
                 ];

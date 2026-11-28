@@ -1,4 +1,4 @@
-import { useEffect, useState, type FormEvent } from 'react';
+import { lazy, Suspense, useEffect, useState, type FormEvent } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { useLeadFormInvite } from '../hooks/useLeadFormInvite';
 import { useTranslation } from 'react-i18next';
@@ -18,6 +18,8 @@ import { validateLeadAnswers, type NamedFormPublic } from '@shared/index';
 import { useLeadFormQuestions } from '../hooks/useLeadFormQuestions';
 import { LeadQuestionFields } from './LeadQuestionFields';
 import { useBookableOfferings } from '@/features/home/useBookableOfferings';
+// Only after "Yes" to a free trial: the signing step loads then, not with the form.
+const TrialWaiver = lazy(() => import('./TrialWaiver').then((m) => ({ default: m.TrialWaiver })));
 
 /**
  * Public enquiry form — the "website" capture channel, and via ?src= tags the
@@ -92,6 +94,8 @@ export function InquiryForm({
     namedForm?.offering_id ? { class_interest: namedForm.offering_id } : {},
   );
   const [invalid, setInvalid] = useState<string[]>([]);
+  // "Yes" to a trial question: sign the studio's form next, which books the free trial.
+  const [trial, setTrial] = useState<{ token: string | null; booked: boolean } | null>(null);
 
   const handleSubmit = async (event: FormEvent) => {
     event.preventDefault();
@@ -147,6 +151,7 @@ export function InquiryForm({
         );
         return;
       }
+      setTrial(readTrial(data));
       setStatus('sent');
     } catch {
       captcha.reset();
@@ -163,6 +168,16 @@ export function InquiryForm({
       <div className={`${wrapper} text-center`}>
         <h1 className="text-2xl font-bold">{t('pages.crm.inquire.sent_title')}</h1>
         <p role="status">{t('pages.crm.inquire.sent_message')}</p>
+        {trial?.token && (
+          <div className="card border p-4">
+            <Suspense fallback={<p role="status">{t('common.loading')}</p>}>
+              <TrialWaiver token={trial.token} />
+            </Suspense>
+          </div>
+        )}
+        {trial && !trial.token && trial.booked && (
+          <p data-testid="trial-booked">{t('pages.crm.trial.booked_body')}</p>
+        )}
       </div>
     );
   }
@@ -383,4 +398,13 @@ function marketingPayload(state: ConsentState, lang: 'he' | 'en', studio?: strin
     wording: consentWording(kind, lang, { studio }),
   }));
   return items.length > 0 ? { version: CONSENT_WORDING_VERSION, items } : null;
+}
+
+/** The free trial part of crm-lead-capture's answer, if any. */
+function readTrial(data: unknown): { token: string | null; booked: boolean } | null {
+  if (!data || typeof data !== 'object') return null;
+  const trial = (data as { trial?: unknown }).trial;
+  if (!trial || typeof trial !== 'object') return null;
+  const tr = trial as { token?: unknown; booked?: unknown };
+  return { token: typeof tr.token === 'string' && tr.token ? tr.token : null, booked: tr.booked === true };
 }

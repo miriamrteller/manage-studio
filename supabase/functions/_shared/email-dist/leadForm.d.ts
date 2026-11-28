@@ -66,6 +66,11 @@ export interface CustomQuestion {
     required: boolean;
     /** select / multi_select only. */
     options?: Bilingual[];
+    /**
+     * select only: the first answer ("Yes") asks for a free trial class. Straight
+     * after sending, the person signs the studio's waiver, which books the trial.
+     */
+    trial?: boolean;
 }
 export interface LeadFormConfig {
     presets: Partial<Record<PresetKey, PresetSetting>>;
@@ -98,6 +103,8 @@ export interface FormQuestion {
     min?: number;
     max?: number;
     column?: LeadColumn;
+    /** A trial question: its first answer ("0") asks for a free trial class. */
+    trial?: boolean;
 }
 export interface ClassOption {
     id: string;
@@ -105,6 +112,11 @@ export interface ClassOption {
 }
 /** The questions shown for this studio, in order: ready-made first, then custom. */
 export declare function formQuestions(config: LeadFormConfig, kind: LeadFormKind, classes?: ClassOption[]): FormQuestion[];
+/**
+ * True when the answers ask for a free trial class: a trial question (among
+ * the ones the form showed) answered with its first option.
+ */
+export declare function asksForTrial(questions: FormQuestion[], answers: unknown): boolean;
 export type AnswerValue = string | number | string[];
 export interface StoredAnswer {
     label: Bilingual;

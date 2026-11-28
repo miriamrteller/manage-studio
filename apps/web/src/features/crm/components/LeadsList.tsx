@@ -4,7 +4,7 @@ import { useWorkModes } from '@/hooks/useWorkModes';
 import { SendLeadLinkButton } from './SendLeadLinkButton';
 import { followUpState } from '../lib/followUp';
 import { lastLeadChannel, rememberLeadChannel, tomorrowLocal } from '../lib/leadFormDefaults';
-import { useNavigate, useSearchParams } from 'react-router-dom';
+import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { useNamedForms } from '../hooks/useNamedForms';
 import { answerText, FEATURES, FORM_TIME_ZONE, todayIn } from '@shared/index';
 import { answerFilterOptions, filterByAnswer } from '../lib/leadAnswers';
@@ -531,6 +531,24 @@ export function LeadsList() {
                     {lead.converted_account_id && (
                       <span className="ms-2 text-xs text-muted-foreground">
                         {t('pages.crm.leads.converted')}
+                      </span>
+                    )}
+                    {lead.trial_requested_at && (
+                      <span
+                        data-testid="lead-trial"
+                        className={`block text-xs font-medium ${lead.trial_waiver_evidence_id ? 'text-green-800' : 'text-amber-800'}`}
+                      >
+                        {lead.trial_waiver_evidence_id
+                          ? t('pages.crm.leads.trial_signed')
+                          : t('pages.crm.leads.trial_not_signed')}
+                        {lead.trial_waiver_evidence_id && lead.trial_person_id && (
+                          <>
+                            {' · '}
+                            <Link className="underline" to={`/admin/people/${lead.trial_person_id}`}>
+                              {t('pages.crm.leads.trial_see_form')}
+                            </Link>
+                          </>
+                        )}
                       </span>
                     )}
                     {canConvert && isShootRequest(lead) && (

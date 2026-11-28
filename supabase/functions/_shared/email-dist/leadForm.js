@@ -162,6 +162,8 @@ export function parseLeadFormConfig(raw) {
                     continue;
                 question.options = options;
             }
+            if (type === 'select' && q.trial === true)
+                question.trial = true;
             seen.add(q.id);
             custom.push(question);
         }
@@ -208,9 +210,18 @@ export function formQuestions(config, kind, classes = []) {
             label: q.label,
             required: q.required,
             options: (q.options ?? []).map((o, i) => ({ value: String(i), label: o })),
+            ...(q.trial ? { trial: true } : {}),
         });
     }
     return out;
+}
+/**
+ * True when the answers ask for a free trial class: a trial question (among
+ * the ones the form showed) answered with its first option.
+ */
+export function asksForTrial(questions, answers) {
+    const input = isObj(answers) ? answers : {};
+    return questions.some((q) => q.trial === true && q.type === 'select' && input[q.key] === '0');
 }
 const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
 function validDate(value) {
