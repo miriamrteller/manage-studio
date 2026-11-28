@@ -67,6 +67,12 @@ export interface Lead {
   converted_engagement_id: string | null;
   /** A possible matching enrolment, when several leads matched; confirm by hand. */
   suggested_engagement_id: string | null;
+  /** Free trial asked for on the enquiry form ("Yes" to a trial question). */
+  trial_requested_at?: string | null;
+  /** Who comes to the trial; set once they start signing. */
+  trial_person_id?: string | null;
+  /** The signed form for the trial. Set = the trial is booked. */
+  trial_waiver_evidence_id?: string | null;
   created_at: string;
 }
 
@@ -95,7 +101,8 @@ export interface LeadCreateInput {
 const LEAD_COLUMNS =
   'id, name, company, email, phone, stage, channel, campaign, form_id, child_name, child_birth_date, event_date, answers, interest, offering_id, deal_value_minor, note, ' +
   'next_follow_up_at, last_contacted_at, last_communication_note, marketing_consent, ' +
-  'converted_account_id, converted_engagement_id, suggested_engagement_id, created_at';
+  'converted_account_id, converted_engagement_id, suggested_engagement_id, ' +
+  'trial_requested_at, trial_person_id, trial_waiver_evidence_id, created_at';
 
 /** Why a lead can't be deleted (shown to the admin in plain words). */
 export type LeadDeleteBlock = 'converted' | 'has_quote_or_job' | 'not_deleted';

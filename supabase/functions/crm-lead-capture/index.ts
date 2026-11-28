@@ -19,7 +19,9 @@ import { cleanInviteToken, inviteTokenHash } from "../_shared/lead-form-invite.t
 import { leadCaptchaPasses, leadEmailProblem, normaliseCampaign } from "../_shared/crm-contract/lead-capture-guard.ts";
 import { assessLeadSpam, filledTooFast } from "../_shared/crm-contract/lead-spam.ts";
 import { enquiryUsesStudioEmail } from "../_shared/crm-contract/studio-own-email.ts";
+import { startLeadTrial, type LeadTrialResult } from "../_shared/lead-trial.ts";
 import {
+  asksForTrial,
   FORM_TIME_ZONE,
   formQuestions,
   leadFormIsOpen,
@@ -412,7 +414,23 @@ Deno.serve(withMonitoring("crm-lead-capture", async (req) => {
       await sendLeadThankYou(service, leadTenant, fields.email, fields.name, payload.lang ?? null);
     }
 
-    return json({ outcome: result.outcome }, result.outcome === "created" ? 201 : 200);
+    // "Yes" to a trial question: they sign the studio's form next, which books
+    // the free trial (lead-trial.ts). Never in the way of the enquiry.
+    let trial: LeadTrialResult | null = null;
+    if (result.leadId && fields.email && !shoot && asksForTrial(questions, payload.answers)) {
+      trial = await startLeadTrial(service, {
+        tenant: leadTenant,
+        leadId: result.leadId,
+        email: fields.email,
+        name: fields.name,
+        lang: payload.lang ?? null,
+      });
+    }
+
+    return json(
+      { outcome: result.outcome, ...(trial ? { trial } : {}) },
+      result.outcome === "created" ? 201 : 200,
+    );
   } catch (err) {
     console.error("crm-lead-capture: unhandled error", err);
     return json({ error: "Internal error" }, 500);

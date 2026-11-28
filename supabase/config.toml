@@ -470,6 +470,12 @@ enabled = true
 verify_jwt = false
 entrypoint = "./functions/crm-lead-capture/index.ts"
 
+[functions.lead-trial-waiver]
+enabled = true
+# Free trial from the enquiry form, signing step: lead trial WaiverToken checked in-function.
+verify_jwt = false
+entrypoint = "./functions/lead-trial-waiver/index.ts"
+
 # Admin: email the enquiry form link, or the website embed steps (2c-ii).
 [functions.send-lead-form-link]
 enabled = true

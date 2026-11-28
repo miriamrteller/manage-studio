@@ -12,6 +12,7 @@ import {
   extractWaiverToken,
   verifyWaiverToken,
 } from "../_shared/waiver-token.ts";
+import { markTrialBooked } from "../_shared/lead-trial.ts";
 import { sealSignerDetails, validateSignerDetails } from "../_shared/email-dist/signerDetails.js";
 import { NO_PDF, prepareWaiverPdf, waiverRecordHmac, type WaiverPdfArtifact } from "../_shared/contract-pdf/evidence.ts";
 import {
@@ -47,6 +48,8 @@ Deno.serve(withMonitoring("accept-waiver", async (req) => {
     let actorId: string | null = null;
     let signedByRole: string;
     let waiverTokenEngagementId: string | null = null;
+    // Lead trial link (free trial from the enquiry form): no engagement; signing books the trial.
+    let waiverTokenLeadId: string | null = null;
 
     const rawWaiverToken = extractWaiverToken(authHeader);
     if (rawWaiverToken) {
@@ -56,7 +59,8 @@ Deno.serve(withMonitoring("accept-waiver", async (req) => {
       tenantId = wtp.tid;
       signedByEmail = wtp.em;
       signedByRole = "self";
-      waiverTokenEngagementId = wtp.eid;
+      waiverTokenEngagementId = wtp.eid || null;
+      waiverTokenLeadId = wtp.lid ?? null;
     } else {
       // Authenticated path — validate Supabase session
       const jwt = authHeader.replace("Bearer ", "");
@@ -93,7 +97,7 @@ Deno.serve(withMonitoring("accept-waiver", async (req) => {
     }
 
     // offering_id links this evidence to a specific class — optional for backward compat
-    const offeringId: string | null = body.offering_id ?? null;
+    const offeringId: string | null = body.offering_id || null;
 
     // --- Validate view_token (15-minute window) ---
     const nowTs = Math.floor(Date.now() / 1000);
@@ -218,6 +222,22 @@ Deno.serve(withMonitoring("accept-waiver", async (req) => {
         },
         400,
       );
+    }
+
+    // --- Lead trial link: body.person_id must be the person the trial is for ---
+    if (waiverTokenLeadId) {
+      const { data: trialLead } = await service
+        .from("leads")
+        .select("trial_person_id, email")
+        .eq("id", waiverTokenLeadId)
+        .eq("tenant_id", tenantId)
+        .maybeSingle();
+      if (
+        !trialLead || !trialLead.trial_person_id || trialLead.trial_person_id !== body.person_id ||
+        (trialLead.email ?? "").trim().toLowerCase() !== (signedByEmail ?? "").trim().toLowerCase()
+      ) {
+        return jsonResponse({ error: "person_id does not match waiver token" }, 401);
+      }
     }
 
     // --- Guest path: verify body.person_id / offering_id belongs to the token's engagement ---
@@ -450,6 +470,9 @@ Deno.serve(withMonitoring("accept-waiver", async (req) => {
           pdfBytes: replay ? null : pdf.bytes,
         });
       }
+    } else if (waiverTokenLeadId) {
+      // Free trial from the enquiry form: the signed form books it. No engagement to change.
+      await markTrialBooked(service, { tenantId, leadId: waiverTokenLeadId, evidenceId: returnedId as string });
     } else if (waiverTokenEngagementId && tokenEngagementStatus === "pending_payment") {
       // Pre-payment tokenized flow: link evidence to this engagement only.
       const { error: linkError } = await service
