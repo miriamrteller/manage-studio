@@ -93,6 +93,20 @@ export function InquiryForm({
   const [answers, setAnswers] = useState<Record<string, unknown>>(() =>
     namedForm?.offering_id ? { class_interest: namedForm.offering_id } : {},
   );
+  // A link can choose answers for the form: /f/trial?c_cls=2 starts with the third class
+  // chosen (owner, 29 Nov 2026: each class on the studio's website books its own trial).
+  // Select questions only, a real answer only, and never over what the person picked.
+  useEffect(() => {
+    const fromLink = answersFromLink(questions, searchParams);
+    if (Object.keys(fromLink).length === 0) return;
+    setAnswers((current) => {
+      const next = { ...current };
+      for (const [key, value] of Object.entries(fromLink)) {
+        if (next[key] === undefined || next[key] === '') next[key] = value;
+      }
+      return next;
+    });
+  }, [questions, searchParams]);
   const [invalid, setInvalid] = useState<string[]>([]);
   // "Yes" to a trial question: sign the studio's form next, which books the free trial.
   const [trial, setTrial] = useState<{ token: string | null; booked: boolean } | null>(null);
@@ -407,4 +421,18 @@ function readTrial(data: unknown): { token: string | null; booked: boolean } | n
   if (!trial || typeof trial !== 'object') return null;
   const tr = trial as { token?: unknown; booked?: unknown };
   return { token: typeof tr.token === 'string' && tr.token ? tr.token : null, booked: tr.booked === true };
+}
+
+/** Select answers named in the link (?c_cls=2): only questions on this form, only real answers. */
+export function answersFromLink(
+  questions: Array<{ key: string; type: string; options: Array<{ value: string }> }>,
+  params: URLSearchParams,
+): Record<string, string> {
+  const out: Record<string, string> = {};
+  for (const q of questions) {
+    if (q.type !== 'select') continue;
+    const value = params.get(q.key)?.trim();
+    if (value && q.options.some((o) => o.value === value)) out[q.key] = value;
+  }
+  return out;
 }
