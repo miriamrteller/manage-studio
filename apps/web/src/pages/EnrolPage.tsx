@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-import { useNavigate, useLocation } from 'react-router-dom';
+import { useNavigate, useLocation, useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import type { Engagement } from '@shared/schemas';
 import { EnrolmentStepper } from '@/features/enrolment/components';
@@ -40,7 +40,11 @@ export default function EnrolPage() {
     [navigate, user],
   );
   const [resumeState, setResumeState] = useState<EnrolmentResumeState | null>(null);
-  const intent = readEnrollmentIntent(location.state as EnrollmentIntent | null);
+  const [searchParams] = useSearchParams();
+  // A studio's own website links straight to one class: /enrol?class=<id>&term=<season id>
+  // (owner, 29 Nov 2026). Only used when nothing else asked for a class.
+  const linkedIntent = enrolIntentFromLink(searchParams);
+  const intent = readEnrollmentIntent(location.state as EnrollmentIntent | null) ?? linkedIntent;
   const resumeKey =
     location.state && typeof location.state === 'object' && 'resumeKey' in location.state
       ? (location.state as { resumeKey?: string }).resumeKey
@@ -91,4 +95,14 @@ export default function EnrolPage() {
       />
     </div>
   );
+}
+
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+/** /enrol?class=<id>&term=<season id>: the class chosen from a link. Both ids or nothing. */
+export function enrolIntentFromLink(params: URLSearchParams): EnrollmentIntent | null {
+  const classId = params.get('class')?.trim() ?? '';
+  const seasonId = params.get('term')?.trim() ?? '';
+  if (!UUID.test(classId) || !UUID.test(seasonId)) return null;
+  return { classId, seasonId, from: '/enrol' };
 }
