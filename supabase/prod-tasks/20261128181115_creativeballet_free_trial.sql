@@ -1,3 +1,4 @@
+-- SUPERSEDED 29 Nov 2026 by 20261129171011_creativeballet_enrolment_ready.sql (do not run).
 -- Creative Ballet (creativeballet), owner decision 26-28 Nov 2026: the trial class is FREE,
 -- and parents who ask for it on the "Leave your details" form sign her form (waiver) straight
 -- after sending, which books the trial.
@@ -19,6 +20,9 @@ DECLARE
 BEGIN
   SELECT id INTO tid FROM tenants WHERE subdomain = 'creativeballet';
   IF tid IS NULL THEN RAISE EXCEPTION 'creativeballet not found'; END IF;
+  -- Superseded 29 Nov: 20261129171011_creativeballet_enrolment_ready.sql does all of this.
+  SELECT count(*) INTO n FROM private.prod_task_runs WHERE file_name = '20261129171011_creativeballet_enrolment_ready.sql';
+  IF n <> 0 THEN RAISE EXCEPTION 'superseded: 20261129171011_creativeballet_enrolment_ready already did this'; END IF;
   SELECT count(*) INTO n FROM tenants t, jsonb_array_elements(t.lead_form->'custom') q
    WHERE t.id = tid AND q->>'id' = 'trial' AND q->>'type' = 'select';
   IF n <> 1 THEN RAISE EXCEPTION 'expected 1 trial select question, found %', n; END IF;
