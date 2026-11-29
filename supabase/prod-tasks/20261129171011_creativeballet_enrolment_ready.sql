@@ -1,7 +1,8 @@
 -- Creative Ballet (creativeballet), owner decisions 29 Nov 2026, ready for enrolment opening
 -- on Wed 2 Dec 2026:
 --   1. The owner's name comes off everything parents see: "Miriam will reply" / "I'll reply"
---      becomes "we'll reply" on the "Leave your details" form (classes), the switched-off
+--      becomes "we'll reply". The "Leave your details" form (classes) intro now offers the
+--      free trial and questions (enrolment is open, so no "opens on 2 Dec"); the switched-off
 --      questions form, and the thank-you email (EN + HE). The email is signed by the studio.
 --      The thank-you email also says the trial class is free (owner decision 28 Nov, PR #549).
 --   2. "Daughter's grade" on the enquiry form loses its two Gan answers: classes start in
@@ -41,9 +42,10 @@ END $$;
 
 -- 1a. "Leave your details" form (slug classes)
 UPDATE lead_forms
-   SET intro_en = replace(intro_en, 'and Miriam will reply by email', 'and we''ll reply by email'),
-       intro_he = replace(intro_he, 'ומרים תחזור אליכם במייל', 'ונחזור אליכם במייל')
- WHERE tenant_id = (SELECT id FROM tenants WHERE subdomain = 'creativeballet') AND slug = 'classes';
+   SET intro_en = 'Book the free trial class on Wednesday 2 December (22 Kislev), or ask us anything in the message box and we''ll reply by email.',
+       intro_he = 'אפשר להזמין שיעור ניסיון חינם ליום רביעי, 2 בדצמבר (כ״ב בכסלו), או לכתוב לנו כל שאלה בתיבת ההודעה ונחזור אליכם במייל.'
+ WHERE tenant_id = (SELECT id FROM tenants WHERE subdomain = 'creativeballet') AND slug = 'classes'
+   AND intro_en LIKE '%Miriam will reply%';
 
 -- 1b. Questions form (switched off, but kept tidy in case it is switched on again)
 UPDATE lead_forms
