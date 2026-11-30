@@ -1,7 +1,8 @@
 /**
  * writeInboundLead with enquiry-form answers (step 2b): new leads get the typed
  * columns and leads.answers; a repeat enquiry from the same email merges
- * answers and never blanks earlier ones; email leads (no form) are unchanged.
+ * answers and never blanks earlier ones (one lead per email, at any stage);
+ * email leads (no form) are unchanged.
  * Run: pnpm -C apps/web test lead-ingest-form-write
  */
 import { describe, expect, it, vi } from 'vitest';
@@ -16,7 +17,7 @@ function fakeService(open: Row | null) {
   const filters: unknown[][] = [];
   const chain = (result: unknown): Record<string, unknown> => {
     const c: Record<string, unknown> = {};
-    for (const m of ['select', 'eq', 'neq', 'not', 'is', 'order', 'limit'])
+    for (const m of ['select', 'eq', 'neq', 'not', 'is', 'ilike', 'order', 'limit'])
       c[m] = (...args: unknown[]) => {
         filters.push([m, ...args]);
         return c;
@@ -79,16 +80,27 @@ describe('writeInboundLead with form answers', () => {
     const earlier = { preferred_days: { label: { en: 'Preferred days', he: 'ימים מועדפים' }, value: ['mon'] } };
     const f = fakeService({ id: 'open-1', answers: earlier });
     const result = await writeInboundLead(f.service, tenant, fields, { ...opts, form });
-    expect(result).toEqual({ outcome: 'updated', leadId: 'open-1' });
+    expect(result).toEqual({ outcome: 'updated', leadId: 'open-1', changed: true });
     expect(f.updates[0]).toMatchObject({ child_name: 'Noa', offering_id: 'off-1' });
     expect(f.updates[0].answers).toEqual({ ...earlier, ...form.answers });
   });
 
-  it('only an open lead takes a repeat enquiry: enrolled (won) and lost leads are left alone', async () => {
+  it('one lead per email: matched ignoring capitals, at any stage', async () => {
     const f = fakeService(null);
-    await writeInboundLead(f.service, tenant, fields, { ...opts, form });
-    expect(f.filters).toContainEqual(['not', 'stage', 'in', '(won,lost)']);
-    expect(f.filters).toContainEqual(['is', 'converted_account_id', null]);
+    await writeInboundLead(f.service, tenant, { ...fields, email: 'Dana@Example.test' }, { ...opts, form });
+    expect(f.filters).toContainEqual(['ilike', 'email', 'Dana@Example.test']);
+    expect(f.filters.some((c) => c[0] === 'not')).toBe(false);
+    const won = fakeService({ id: 'won-1', stage: 'won', answers: {} });
+    const result = await writeInboundLead(won.service, tenant, fields, { ...opts, form });
+    expect(result.outcome).toBe('updated');
+    expect(won.inserts).toHaveLength(0);
+    expect(won.updates[0]).not.toHaveProperty('stage');
+  });
+
+  it('a blank message never wipes the earlier one', async () => {
+    const f = fakeService({ id: 'open-1', answers: {}, last_communication_note: 'First' });
+    await writeInboundLead(f.service, tenant, { ...fields, lastCommunicationNote: null }, opts);
+    expect(f.updates[0]).not.toHaveProperty('last_communication_note');
   });
 
   it('a repeat enquiry with no answers does not touch them', async () => {
