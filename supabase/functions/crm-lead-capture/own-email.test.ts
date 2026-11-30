@@ -8,6 +8,7 @@ import {
   enquiryUsesStudioEmail,
   isStudioOwnEmail,
   normaliseEmailForMatch,
+  ownDomainOf,
   tenantOwnEmails,
 } from "../_shared/crm-contract/studio-own-email.ts";
 
@@ -66,4 +67,19 @@ Deno.test("a failed read never blocks a real enquiry", async () => {
   assert(!(await enquiryUsesStudioEmail(service, "t1", "hello@studio.test")));
   // One table failing still checks the others.
   assert(await enquiryUsesStudioEmail(fakeService(rows, ["tenants"]), "t1", "owner@login.test"));
+});
+
+Deno.test("any address at the studio's own domain counts, a public mail service does not", async () => {
+  assertEquals(ownDomainOf("info@Studio.test"), "studio.test");
+  assertEquals(ownDomainOf("studio@gmail.com"), null);
+  assert(isStudioOwnEmail("test2@studio.test", [], ["studio.test"]));
+  assert(!isStudioOwnEmail("parent@other.test", [], ["studio.test"]));
+  const service = fakeService(rows);
+  assert(await enquiryUsesStudioEmail(service, "t1", "Anything+x@STUDIO.test"));
+  // A staff login's domain never shuts out that domain.
+  assert(!(await enquiryUsesStudioEmail(service, "t1", "parent@login.test")));
+  // A studio on gmail only blocks its exact address.
+  const gmail = fakeService({ ...rows, tenants: { contact_email: "mystudio@gmail.com", from_email: null, legal_profile: {} } });
+  assert(await enquiryUsesStudioEmail(gmail, "t1", "MyStudio@gmail.com"));
+  assert(!(await enquiryUsesStudioEmail(gmail, "t1", "parent@gmail.com")));
 });

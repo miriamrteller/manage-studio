@@ -6,8 +6,10 @@
  *
  * Idempotency & dedupe, in order:
  *   1. same (tenant, source_ref), when a sourceRef exists → duplicate, no-op
- *   2. open lead with the same email (not converted, stage not won/lost)
- *        → touchpoint: update last_contacted_at + last_communication_note
+ *   2. a lead with the same email (ignoring case), at any stage → it is
+ *        updated, never repeated: newer details fill in or replace older
+ *        ones, and a field the new enquiry leaves blank keeps what was there.
+ *        A lost lead that writes again is back to "new"; any other stage stays.
  *   3. otherwise → new lead (marketing_consent false — consent is opt-in)
  */
 
@@ -82,10 +84,87 @@ export interface LeadFormWrite {
 export interface LeadWriteResult {
   outcome: "created" | "updated" | "duplicate";
   leadId: string | null;
+  /**
+   * "updated" only: the repeat enquiry brought something new (a message, or a
+   * detail that differs). The same form sent again changes nothing visible,
+   * so the studio is not alerted again.
+   */
+  changed?: boolean;
+}
+
+/** Whether the studio should get the "new lead" alert for this write. */
+export function shouldAlertStudio(result: LeadWriteResult): boolean {
+  return result.outcome === "created" || (result.outcome === "updated" && result.changed === true);
 }
 
 // deno-lint-ignore no-explicit-any
 type ServiceClient = any;
+
+interface ExistingLead {
+  id: string;
+  stage: string | null;
+  answers: Record<string, unknown> | null;
+  [column: string]: unknown;
+}
+
+/** Columns read from the existing lead, to merge into and to tell whether anything is new. */
+const EXISTING_LEAD_COLUMNS =
+  "id, stage, answers, name, phone, interest, last_communication_note, language, " +
+  "child_name, child_birth_date, event_date, offering_id";
+
+/** A LIKE pattern that matches `value` exactly (case is left to ILIKE). */
+export function escapeLike(value: string): string {
+  return value.replace(/[\\%_]/g, (c) => `\\${c}`);
+}
+
+function filled(value: string | null | undefined): value is string {
+  return typeof value === "string" && value.trim() !== "";
+}
+
+/**
+ * The change a repeat enquiry makes to the lead that already has its email.
+ * Newer values fill in or replace older ones; anything the new enquiry leaves
+ * blank keeps what was there. Where it came from (channel, campaign, form) and
+ * consent stay as first recorded.
+ */
+export function repeatEnquiryUpdate(
+  existing: Pick<ExistingLead, "stage" | "answers">,
+  fields: LeadFields,
+  opts: Pick<LeadWriteOptions, "receivedAt" | "form" | "language">,
+): Record<string, unknown> {
+  const update: Record<string, unknown> = { last_contacted_at: opts.receivedAt };
+  if (filled(fields.name)) update.name = fields.name.trim();
+  if (filled(fields.phone)) update.phone = fields.phone;
+  if (filled(fields.interest)) update.interest = fields.interest;
+  if (filled(fields.lastCommunicationNote)) update.last_communication_note = fields.lastCommunicationNote;
+  if (opts.language) update.language = opts.language;
+  if (opts.form) {
+    for (const [key, value] of Object.entries(opts.form.columns)) {
+      if (filled(value)) update[key] = value;
+    }
+    const answers = Object.fromEntries(
+      Object.entries(opts.form.answers).filter(([, v]) => v !== null && v !== undefined && v !== ""),
+    );
+    if (Object.keys(answers).length > 0) update.answers = { ...(existing.answers ?? {}), ...answers };
+  }
+  // They came back: a lost lead is a live enquiry again. Enrolled stays enrolled.
+  if (existing.stage === "lost") update.stage = "new";
+  return update;
+}
+
+/** True when `update` changes anything the studio would see on the lead, beyond the contact time. */
+export function bringsSomethingNew(existing: ExistingLead, update: Record<string, unknown>): boolean {
+  for (const [key, value] of Object.entries(update)) {
+    if (key === "last_contacted_at") continue;
+    if (key === "answers") {
+      if (JSON.stringify(value) !== JSON.stringify(existing.answers ?? {})) return true;
+      continue;
+    }
+    if (key === "language") continue; // which language the page was in is not news
+    if ((existing[key] ?? null) !== value) return true;
+  }
+  return false;
+}
 
 export async function writeInboundLead(
   service: ServiceClient,
@@ -106,36 +185,24 @@ export async function writeInboundLead(
   }
 
   if (fields.email) {
-    const { data: open } = await service
+    const { data: existing } = await service
       .from("leads")
-      .select("id, answers")
+      .select(EXISTING_LEAD_COLUMNS)
       .eq("tenant_id", tenant.id)
-      .eq("email", fields.email)
-      // Only an open lead takes the repeat enquiry. A closed one (enrolled or
-      // lost) stays as it was, and the new enquiry starts a fresh lead, so a
-      // new sign-up never shows as "Enrolled".
-      .not("stage", "in", "(won,lost)")
-      .is("converted_account_id", null)
+      // Same address whatever its capitals; `\`, `%` and `_` are literal.
+      .ilike("email", escapeLike(fields.email.trim()))
       .order("created_at", { ascending: false })
       .limit(1)
       .maybeSingle();
-    if (open) {
+    if (existing) {
+      const update = repeatEnquiryUpdate(existing as ExistingLead, fields, opts);
       const { error: updateError } = await service
         .from("leads")
-        .update({
-          last_contacted_at: opts.receivedAt,
-          last_communication_note: fields.lastCommunicationNote,
-          ...(opts.language ? { language: opts.language } : {}),
-          // A repeat enquiry fills in or refreshes answers; it never blanks them.
-          ...(opts.form ? opts.form.columns : {}),
-          ...(opts.form && Object.keys(opts.form.answers).length > 0
-            ? { answers: { ...((open as { answers?: Record<string, unknown> }).answers ?? {}), ...opts.form.answers } }
-            : {}),
-        })
-        .eq("id", open.id)
+        .update(update)
+        .eq("id", existing.id)
         .eq("tenant_id", tenant.id);
       if (updateError) throw updateError;
-      return { outcome: "updated", leadId: open.id };
+      return { outcome: "updated", leadId: existing.id, changed: bringsSomethingNew(existing as ExistingLead, update) };
     }
   }
 
