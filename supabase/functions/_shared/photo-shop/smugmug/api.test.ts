@@ -272,9 +272,11 @@ Deno.test("check gallery: a gallery page that is not https is not offered", asyn
   assertEquals(result.webUrl, null);
 });
 
-Deno.test("refresh: fresh links read from SmugMug, only for photos that passed the check", async () => {
+Deno.test("refresh: fresh links read from SmugMug; photos added since the check show once they load", async () => {
   const reader = fakeReader(galleryRoutes());
-  const photos = await refreshCheckedPhotos(reader, "abc123", new Set(["K1", "K3", "gone"]));
+  // K1 passed the check; K2 and K3 were added since: K3's preview opens, K2's doesn't.
+  const probe = (url: string) => Promise.resolve(!url.includes("K2"));
+  const photos = await refreshCheckedPhotos(reader, "abc123", new Set(["K1", "gone"]), probe);
   assertEquals(photos, [
     { key: "K1", fileName: "IMG_0001.jpg", previewUrl: "https://photos.smugmug.com/K1-L.jpg" },
     { key: "K3", fileName: "IMG_0003.jpg", previewUrl: "https://photos.smugmug.com/K3-L.jpg" },
