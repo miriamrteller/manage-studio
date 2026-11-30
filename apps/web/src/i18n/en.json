@@ -117,6 +117,7 @@
     "set_password_prompt": {
       "title": "Set a password",
       "description": "Choose a password so you can sign in faster next time, with your email and password instead of waiting for a link.",
+      "description_required": "Choose a password to finish signing in. Next time you can sign in with your email and password, without waiting for a link.",
       "not_now": "Not now"
     }
   },

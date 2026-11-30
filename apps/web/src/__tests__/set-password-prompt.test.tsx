@@ -2,6 +2,7 @@
 /**
  * After sign-in, anyone without a login password is offered to set one.
  * "Not now" hides it until the next sign-in; a failed check shows nothing.
+ * Studio admins (required): no "Not now", and an earlier "Not now" doesn't hide it.
  * Run: pnpm -C apps/web test set-password-prompt.test.tsx
  */
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
@@ -21,13 +22,17 @@ vi.mock('@/components/shared/SetPasswordDialog', () => ({
     open: boolean;
     onOpenChange: (open: boolean) => void;
     setTitle?: string;
+    setDescription?: string;
     cancelLabel?: string;
+    required?: boolean;
   }) =>
     p.open ? (
-      <div role="dialog" aria-label={p.setTitle}>
-        <button type="button" onClick={() => p.onOpenChange(false)}>
-          {p.cancelLabel}
-        </button>
+      <div role="dialog" aria-label={p.setTitle} data-description={p.setDescription}>
+        {!p.required && (
+          <button type="button" onClick={() => p.onOpenChange(false)}>
+            {p.cancelLabel}
+          </button>
+        )}
       </div>
     ) : null,
 }));
@@ -46,11 +51,11 @@ function signIn(sessionId: string, amr: string[] = ['otp']) {
   };
 }
 
-const show = () =>
+const show = (required = false) =>
   render(
     <I18nextProvider i18n={i18n}>
       <QueryClientProvider client={new QueryClient()}>
-        <SetPasswordPrompt />
+        <SetPasswordPrompt required={required} />
       </QueryClientProvider>
     </I18nextProvider>,
   );
@@ -119,5 +124,34 @@ describe('set-a-password prompt', () => {
     show();
     expect(await screen.findByRole('dialog', { name: 'הגדרת סיסמה' })).toBeTruthy();
     expect(screen.getByRole('button', { name: 'לא עכשיו' })).toBeTruthy();
+  });
+
+  it('studio admins (required): opens straight away with no "Not now", even after an earlier "Not now"', async () => {
+    signIn('s1');
+    window.localStorage.setItem('opalswift.setPasswordPrompt.dismissedSession', 's1');
+    show(true);
+    const dialog = await screen.findByRole('dialog', { name: 'Set a password' });
+    expect(dialog.getAttribute('data-description')).toMatch(/to finish signing in/);
+    expect(screen.queryByRole('button', { name: 'Not now' })).toBeNull();
+  });
+
+  it('studio admins: nothing to set after a password sign-in or with a password', async () => {
+    signIn('s1', ['password']);
+    show(true);
+    expect(screen.queryByRole('dialog')).toBeNull();
+    cleanup();
+    signIn('s2');
+    h.rpc.mockResolvedValue({ data: true, error: null });
+    show(true);
+    await waitFor(() => expect(h.rpc).toHaveBeenCalled());
+    expect(screen.queryByRole('dialog')).toBeNull();
+  });
+
+  it('studio admins: Hebrew wording', async () => {
+    await i18n.changeLanguage('he');
+    signIn('s1');
+    show(true);
+    const dialog = await screen.findByRole('dialog', { name: 'הגדרת סיסמה' });
+    expect(dialog.getAttribute('data-description')).toMatch(/כדי לסיים את הכניסה/);
   });
 });

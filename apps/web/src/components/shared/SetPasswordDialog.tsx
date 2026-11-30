@@ -36,6 +36,11 @@ interface SetPasswordDialogProps {
   setDescription?: string;
   cancelLabel?: string;
   onSaved?: () => void;
+  /**
+   * The person must set a password before going on: no cancel button, and
+   * Escape or a click outside does not close it. It closes once saved.
+   */
+  required?: boolean;
 }
 
 export function SetPasswordDialog({
@@ -45,6 +50,7 @@ export function SetPasswordDialog({
   setDescription,
   cancelLabel,
   onSaved,
+  required = false,
 }: SetPasswordDialogProps) {
   const { t } = useTranslation();
   const { session } = useAuthSession();
@@ -115,6 +121,8 @@ export function SetPasswordDialog({
   };
 
   const handleOpenChange = (nextOpen: boolean) => {
+    // Required: only saving closes it (onSubmit calls onOpenChange directly).
+    if (!nextOpen && required) return;
     if (!nextOpen) {
       form.reset();
       setSubmitError(null);
@@ -225,14 +233,16 @@ export function SetPasswordDialog({
           {requiresCurrentPassword && captcha.widget}
 
           <div className="flex justify-end gap-3 pt-2">
-            <Button
-              type="button"
-              variant="outline"
-              onClick={() => handleOpenChange(false)}
-              disabled={saving}
-            >
-              {cancelLabel ?? t('pages.portal.password.cancel')}
-            </Button>
+            {!required && (
+              <Button
+                type="button"
+                variant="outline"
+                onClick={() => handleOpenChange(false)}
+                disabled={saving}
+              >
+                {cancelLabel ?? t('pages.portal.password.cancel')}
+              </Button>
+            )}
             <Button type="submit" disabled={saving || (requiresCurrentPassword && !captcha.ready)}>
               {saving ? t('pages.portal.password.saving') : t('pages.portal.password.save')}
             </Button>

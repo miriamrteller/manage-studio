@@ -31,9 +31,12 @@ export const hasPasswordQueryKey = (userId: string | undefined) => ['my-login-ha
 /**
  * After sign-in, offers to set a login password to anyone who has none yet
  * (signed in by email link, code or Google). "Not now" hides it until the next
- * sign-in. Never blocks: if the check fails, nothing is shown.
+ * sign-in. If the check fails, nothing is shown.
+ *
+ * `required` (studio admins, owner's ask 30 Nov 2026): it opens straight after
+ * sign-in and stays until a password is set, with no "Not now".
  */
-export function SetPasswordPrompt() {
+export function SetPasswordPrompt({ required = false }: { required?: boolean } = {}) {
   const { t } = useTranslation();
   const queryClient = useQueryClient();
   const { session } = useAuthSession();
@@ -42,7 +45,8 @@ export function SetPasswordPrompt() {
   const [closed, setClosed] = useState(false);
 
   // A password sign-in proves there is a password, so there is nothing to ask.
-  const needsCheck = !!userId && !sessionUsedPassword(session) && !dismissedFor(sessionId);
+  const needsCheck =
+    !!userId && !sessionUsedPassword(session) && (required || !dismissedFor(sessionId));
 
   const { data: hasPassword } = useQuery({
     queryKey: hasPasswordQueryKey(userId),
@@ -66,11 +70,14 @@ export function SetPasswordPrompt() {
       open={open}
       onOpenChange={(next) => {
         if (next) return;
-        rememberDismissed(sessionId);
+        if (!required) rememberDismissed(sessionId);
         setClosed(true);
       }}
+      required={required}
       setTitle={t('auth.set_password_prompt.title')}
-      setDescription={t('auth.set_password_prompt.description')}
+      setDescription={t(
+        required ? 'auth.set_password_prompt.description_required' : 'auth.set_password_prompt.description',
+      )}
       cancelLabel={t('auth.set_password_prompt.not_now')}
       onSaved={() => queryClient.setQueryData(hasPasswordQueryKey(userId), true)}
     />
