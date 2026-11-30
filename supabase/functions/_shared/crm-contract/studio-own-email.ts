@@ -8,7 +8,10 @@
  *   - the business email and sending address on the studio (tenants);
  *   - the emails on its legal pages (legal_profile);
  *   - the login email of anyone with a staff role in the studio;
- *   - the email on any staff record.
+ *   - the email on any staff record;
+ *   - any address at the studio's own domain (the domain of its business,
+ *     sending or legal-page email, e.g. anything@studio.com), unless that is a
+ *     public mail service such as gmail.com.
  *
  * Addresses match ignoring case and a "+tag" before the @.
  *
@@ -39,12 +42,43 @@ export function normaliseEmailForMatch(value: unknown): string | null {
   return `${local}@${email.slice(at + 1)}`;
 }
 
-/** True when `email` is one of the studio's own addresses. */
-export function isStudioOwnEmail(email: string | null | undefined, ownEmails: Iterable<unknown>): boolean {
+/**
+ * Mail services anyone can sign up to. A studio whose business email is at one
+ * of these has no domain of its own, so only its exact addresses match.
+ */
+export const PUBLIC_MAIL_DOMAINS: ReadonlySet<string> = new Set([
+  "gmail.com", "googlemail.com", "outlook.com", "hotmail.com", "hotmail.co.uk", "live.com",
+  "msn.com", "yahoo.com", "yahoo.co.uk", "ymail.com", "icloud.com", "me.com", "mac.com",
+  "aol.com", "proton.me", "protonmail.com", "pm.me", "gmx.com", "gmx.net", "mail.com",
+  "zoho.com", "yandex.com", "walla.co.il", "walla.com", "012.net.il", "013.net",
+  "bezeqint.net", "netvision.net.il", "zahav.net.il", "inter.net.il",
+]);
+
+/** The studio's own domain from one of its addresses; null for public mail services. */
+export function ownDomainOf(value: unknown): string | null {
+  const email = normaliseEmailForMatch(value);
+  if (!email) return null;
+  const domain = email.slice(email.lastIndexOf("@") + 1);
+  return PUBLIC_MAIL_DOMAINS.has(domain) ? null : domain;
+}
+
+/**
+ * True when `email` is one of the studio's own addresses, or is at one of the
+ * studio's own domains (`ownDomains`, from ownDomainOf).
+ */
+export function isStudioOwnEmail(
+  email: string | null | undefined,
+  ownEmails: Iterable<unknown>,
+  ownDomains: Iterable<string | null> = [],
+): boolean {
   const target = normaliseEmailForMatch(email);
   if (!target) return false;
   for (const own of ownEmails) {
     if (normaliseEmailForMatch(own) === target) return true;
+  }
+  const domain = target.slice(target.lastIndexOf("@") + 1);
+  for (const own of ownDomains) {
+    if (own && own === domain) return true;
   }
   return false;
 }
@@ -102,13 +136,20 @@ export async function enquiryUsesStudioEmail(
         .not("email", "is", null),
     ]);
     const own: unknown[] = [];
+    // Only the studio's own email fields give a domain: a teacher's or staff
+    // login's work address (say, at a school) must not shut out that domain.
+    const ownDomains: Array<string | null> = [];
     if (tenantRes.error) console.error("studio-own-email: tenant read failed", tenantRes.error.message);
-    else if (tenantRes.data) own.push(...tenantOwnEmails(tenantRes.data));
+    else if (tenantRes.data) {
+      const tenantEmails = tenantOwnEmails(tenantRes.data);
+      own.push(...tenantEmails);
+      ownDomains.push(...tenantEmails.map(ownDomainOf));
+    }
     if (profilesRes.error) console.error("studio-own-email: staff logins read failed", profilesRes.error.message);
     else for (const row of profilesRes.data ?? []) own.push(row.email);
     if (staffRes.error) console.error("studio-own-email: staff read failed", staffRes.error.message);
     else for (const row of staffRes.data ?? []) own.push(row.email);
-    return isStudioOwnEmail(email, own);
+    return isStudioOwnEmail(email, own, ownDomains);
   } catch (err) {
     console.error("studio-own-email: check failed", err);
     return false;

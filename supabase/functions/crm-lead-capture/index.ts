@@ -7,6 +7,7 @@ import {
   LEAD_TENANT_COLUMNS,
   type LeadTenant,
   notifyTenantOfLead,
+  shouldAlertStudio,
   writeInboundLead,
 } from "../_shared/crm-contract/lead-ingest-core.ts";
 import { withMonitoring } from "../_shared/monitoring.ts";
@@ -398,7 +399,10 @@ Deno.serve(withMonitoring("crm-lead-capture", async (req) => {
       if (inviteError) console.error("crm-lead-capture: invite not updated", inviteError.message);
     }
 
-    if (result.outcome !== "duplicate") {
+    // The studio hears about a new lead, and about a repeat sign-up only when
+    // it brings something new; the same form sent twice does not alert again.
+    // A shoot request always does.
+    if (result.outcome !== "duplicate" && (shouldAlertStudio(result) || shoot)) {
       await notifyTenantOfLead(
         service,
         leadTenant,
