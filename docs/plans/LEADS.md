@@ -60,7 +60,9 @@ Only the studio's admins can see it (RLS). A lead ends when it is **converted** 
 
 **Notifications.**
 - Every new lead (form or email) emails the studio's `contact_email`. This is best-effort and logged.
-- Duplicates (same email or message) update the existing lead instead of creating a new one.
+- Duplicates (same email or message) update the existing lead instead of creating a new one. One lead per email, any capitals, at any stage: newer details fill in or replace older ones, and a blank never wipes what was there. A lost lead that writes again is back to new.
+- A repeat sign-up alerts the studio only when it brings something new (a message or a changed detail).
+- Any address at the studio's own domain (from its business, sending or legal email; not public mail services like gmail.com) is the studio's own and never becomes a lead.
 - No WhatsApp alert.
 - No reminder when a follow-up date passes.
 
