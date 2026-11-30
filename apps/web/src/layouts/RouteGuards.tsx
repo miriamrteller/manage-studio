@@ -94,7 +94,7 @@ export function AdminRoute({ children }: { children: ReactNode }) {
     <MfaChallengeGate>
       <PlatformTermsGate>
         <HiddenPageGuard>{children}</HiddenPageGuard>
-        <SetPasswordPrompt />
+        <SetPasswordPrompt required />
       </PlatformTermsGate>
     </MfaChallengeGate>
   );
