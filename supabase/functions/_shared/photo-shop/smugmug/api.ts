@@ -393,20 +393,25 @@ export function suggestAlbum(albums: SmugMugAlbum[], hints: string[]): string | 
 
 /**
  * Fresh preview links for a gallery that already passed "Check gallery". Links saved at
- * the check can stop opening later, so the shop re-reads them from SmugMug instead of
- * relying on stored ones. Only photos that passed the check (keepKeys) are returned, in
- * gallery order; a photo since removed or hidden in SmugMug drops out. No public probe:
- * the check already confirmed this gallery's previews open without signing in.
+ * the check can stop opening later, and the photographer may add photos after the check,
+ * so the shop re-reads the gallery from SmugMug instead of relying on stored links.
+ * Photos that passed the check (knownKeys) are kept without probing. A photo added since
+ * is included only once its preview loads without signing in, as at the check. A photo
+ * since removed or hidden in SmugMug drops out. Gallery order is kept.
  */
 export async function refreshCheckedPhotos(
   reader: SmugMugReader,
   albumKey: string,
-  keepKeys: ReadonlySet<string>,
+  knownKeys: ReadonlySet<string>,
+  probe: PublicProbe = publicProbe,
 ): Promise<SmugMugPhoto[]> {
   const album = await getAlbum(reader, albumKey);
   const { images } = await readImages(reader, album);
-  return images
-    .filter((im) => keepKeys.has(im.key))
+  const withSize = images
     .map((im) => ({ key: im.key, fileName: im.fileName, previewUrl: previewSizeUrl(im.sizes) }))
     .filter((p): p is SmugMugPhoto => !!p.previewUrl);
+  const added = withSize.filter((p) => !knownKeys.has(p.key));
+  const loads = await mapLimit(added, CONCURRENCY, (p) => probe(p.previewUrl));
+  const addedOk = new Set(added.filter((_, i) => loads[i]).map((p) => p.key));
+  return withSize.filter((p) => knownKeys.has(p.key) || addedOk.has(p.key));
 }

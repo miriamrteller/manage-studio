@@ -8,7 +8,7 @@
  */
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { fireEvent, screen, waitFor, within } from '@testing-library/react';
-import { ClientPhotoShop } from '@/features/jobs/components/ClientPhotoShop';
+import { ClientPhotoShop, PHOTO_LOAD_TRIES } from '@/features/jobs/components/ClientPhotoShop';
 import type { ClientPhotoGallery, ClientPhotoShopView } from '@/features/jobs/services/clientPhotoShopService';
 import { renderInApp, setLanguage, setTenant } from './helpers/verticalHarness';
 
@@ -208,18 +208,44 @@ describe('ClientPhotoShop', () => {
     expect(addButtons()).toHaveLength(5);
   });
 
+  /** Every photo fails each try (each retry waits, then loads the photo again). */
+  async function failEveryTry() {
+    for (let n = 0; n < PHOTO_LOAD_TRIES; n++) {
+      (await screen.findAllByRole('img')).forEach((img) => fireEvent.error(img));
+      if (n + 1 < PHOTO_LOAD_TRIES) await vi.advanceTimersByTimeAsync(10_000);
+    }
+  }
+
+  it('a photo that fails to load is tried again, and stays when it then loads', async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    try {
+      renderInApp(<ClientPhotoShop engagementId="e1" />);
+      fireEvent.error(await screen.findByAltText('Preview of IMG_0001.jpg'));
+      await vi.advanceTimersByTimeAsync(10_000);
+      expect(await screen.findByAltText('Preview of IMG_0001.jpg')).toBeTruthy();
+      expect(addButtons()).toHaveLength(6);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
   it('when no photo loads, says so instead of showing an empty shop', async () => {
-    renderInApp(<ClientPhotoShop engagementId="e1" />);
-    const gallery = vi.spyOn(state, 'galleryCall');
-    (await screen.findAllByRole('img')).forEach((img) => fireEvent.error(img));
-    // First: fresh links are asked for once, and the shop shows again.
-    await waitFor(() => expect(gallery).toHaveBeenLastCalledWith('e1', true));
-    expect(screen.queryByText(/The photos can't be shown right now/)).toBeNull();
-    // Those don't load either: the client is told, instead of an empty shop.
-    (await screen.findAllByRole('img')).forEach((img) => fireEvent.error(img));
-    expect(await screen.findByText(/The photos can't be shown right now/)).toBeTruthy();
-    expect(gallery.mock.calls.filter(([, refresh]) => refresh)).toHaveLength(1);
-    expect(screen.queryAllByRole('button', { name: 'Choose' })).toHaveLength(0);
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    try {
+      renderInApp(<ClientPhotoShop engagementId="e1" />);
+      const gallery = vi.spyOn(state, 'galleryCall');
+      await failEveryTry();
+      // First: fresh links are asked for once, and the shop shows again.
+      await waitFor(() => expect(gallery).toHaveBeenLastCalledWith('e1', true));
+      expect(screen.queryByText(/The photos can't be shown right now/)).toBeNull();
+      // Those don't load either: the client is told, instead of an empty shop.
+      await failEveryTry();
+      expect(await screen.findByText(/The photos can't be shown right now/)).toBeTruthy();
+      expect(gallery.mock.calls.filter(([, refresh]) => refresh)).toHaveLength(1);
+      expect(screen.queryAllByRole('button', { name: 'Choose' })).toHaveLength(0);
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
   it('offers all photos once it is no dearer than the cart', async () => {

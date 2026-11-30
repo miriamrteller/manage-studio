@@ -1,5 +1,5 @@
 import type { SupabaseClient } from "https://esm.sh/@supabase/supabase-js@2.105.3";
-import { refreshCheckedPhotos, type SmugMugPhoto, smugmugReader, type SmugMugReader } from "./api.ts";
+import { publicProbe, type PublicProbe, refreshCheckedPhotos, type SmugMugPhoto, smugmugReader, type SmugMugReader } from "./api.ts";
 import { getStudioSmugMug } from "./credentials.ts";
 import { SmugMugError } from "./oauth.ts";
 
@@ -8,7 +8,8 @@ import { SmugMugError } from "./oauth.ts";
  * photo's link once; links saved like that can stop opening later (22 Nov 2026: a studio's
  * shop showed no photos at all). So the shop re-reads the links from SmugMug when the saved
  * ones are older than REFRESH_AFTER_MS, or at once when none of them loaded in the browser
- * (force), at most once per FORCE_MIN_MS.
+ * (force), at most once per FORCE_MIN_MS. Photos the photographer added to the gallery
+ * after the check are picked up too, once their preview opens without signing in.
  */
 export const REFRESH_AFTER_MS = 6 * 60 * 60 * 1000;
 export const FORCE_MIN_MS = 2 * 60 * 1000;
@@ -56,6 +57,7 @@ export async function refreshGalleryLinks(
   input: RefreshInput,
   now = Date.now(),
   readerFor: (service: SupabaseClient, tenantId: string) => Promise<SmugMugReader | null> = studioReader,
+  probe: PublicProbe = publicProbe,
 ): Promise<RefreshResult> {
   if (!refreshDue(input.lastRefreshedAt, now, input.force)) return { photos: null, connection: "unknown" };
   const keep = checkedKeys(input.savedPhotos);
@@ -63,7 +65,7 @@ export async function refreshGalleryLinks(
   try {
     const reader = await readerFor(service, input.tenantId);
     if (!reader) return { photos: null, connection: "lost" };
-    const photos = await refreshCheckedPhotos(reader, input.galleryKey, keep);
+    const photos = await refreshCheckedPhotos(reader, input.galleryKey, keep, probe);
     // Shape only (counts, never links), so a live mismatch can be read in the logs.
     const before = new Map(
       (input.savedPhotos as Array<{ key?: string; previewUrl?: string }>).map((p) => [p?.key, p?.previewUrl]),
@@ -71,6 +73,7 @@ export async function refreshGalleryLinks(
     console.log("[smugmug] links refreshed", JSON.stringify({
       saved: keep.size,
       found: photos.length,
+      added: photos.filter((p) => !keep.has(p.key)).length,
       changed: photos.filter((p) => before.get(p.key) !== p.previewUrl).length,
       force: input.force,
     }));

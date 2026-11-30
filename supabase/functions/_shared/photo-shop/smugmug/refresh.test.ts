@@ -69,12 +69,16 @@ const input = {
   force: false,
 };
 
-Deno.test("fresh links replace the saved ones, only for checked photos, and are saved", async () => {
+Deno.test("fresh links replace the saved ones, new photos join once they open, and are saved", async () => {
   const { service, updates } = fakeService();
   const reader = readerWith({ K1: "https://photos.smugmug.com/new/K1-L.jpg", K9: "https://photos.smugmug.com/new/K9-L.jpg" });
-  const r = await refreshGalleryLinks(service, input, NOW, () => Promise.resolve(reader));
+  // K9 was added to the gallery after the check: shown only once its preview opens.
+  const closed = await refreshGalleryLinks(service, input, NOW, () => Promise.resolve(reader), () => Promise.resolve(false));
+  assertEquals(closed.photos?.map((p) => p.key), ["K1"]);
+  updates.length = 0;
+  const r = await refreshGalleryLinks(service, input, NOW, () => Promise.resolve(reader), () => Promise.resolve(true));
   assertEquals(r.connection, "ok");
-  assertEquals(r.photos?.map((p) => p.previewUrl), ["https://photos.smugmug.com/new/K1-L.jpg"]);
+  assertEquals(r.photos?.map((p) => p.previewUrl), ["https://photos.smugmug.com/new/K1-L.jpg", "https://photos.smugmug.com/new/K9-L.jpg"]);
   assertEquals(updates.length, 1);
   assertEquals(updates[0].filters, { engagement_id: "e1", tenant_id: "t1", gallery_key: "abc" });
   assertEquals(updates[0].values.smugmug_photos_refreshed_at, new Date(NOW).toISOString());
