@@ -486,6 +486,12 @@ function ShopBody({
   );
 }
 
+/** Tries before a photo that won't load is left out. Galleries often refuse some of many
+ * photos loading at once (owner, 30 Nov 2026: about half missing at random), so a failed
+ * photo waits a moment and loads again instead of being dropped at the first error. */
+export const PHOTO_LOAD_TRIES = 4;
+const PHOTO_RETRY_MS = 1500;
+
 function PhotoImg({
   photo,
   alt,
@@ -497,20 +503,35 @@ function PhotoImg({
   onBroken?: () => void;
   large?: boolean;
 }) {
+  const [attempt, setAttempt] = useState(0);
+  const [waiting, setWaiting] = useState(false);
+  useEffect(() => {
+    if (!waiting) return;
+    const timer = setTimeout(() => {
+      setWaiting(false);
+      setAttempt((a) => a + 1);
+    }, PHOTO_RETRY_MS * (attempt + 1));
+    return () => clearTimeout(timer);
+  }, [waiting, attempt]);
+  const className = large
+    ? 'max-h-[45vh] w-full select-none rounded object-contain sm:max-h-[75vh]'
+    : 'aspect-[4/3] w-full select-none rounded object-cover';
+  if (waiting) return <div aria-hidden="true" className={`${className} animate-pulse bg-gray-100`} />;
   return (
     <img
+      // A new element per try, so the browser asks for the photo again.
+      key={attempt}
       src={photo.previewUrl}
       alt={alt}
       loading={large ? undefined : 'lazy'}
       referrerPolicy="no-referrer"
       draggable={false}
       onContextMenu={(e) => e.preventDefault()}
-      onError={onBroken}
-      className={
-        large
-          ? 'max-h-[45vh] w-full select-none rounded object-contain sm:max-h-[75vh]'
-          : 'aspect-[4/3] w-full select-none rounded object-cover'
-      }
+      onError={() => {
+        if (attempt + 1 < PHOTO_LOAD_TRIES) setWaiting(true);
+        else onBroken?.();
+      }}
+      className={`${className} bg-gray-100`}
     />
   );
 }
