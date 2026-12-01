@@ -23,6 +23,7 @@ vi.mock('react-i18next', () => ({
   }),
 }));
 vi.mock('@/hooks/useTenant', () => ({ useTenant: () => ({ id: 't-1', vertical }) }));
+vi.mock('@/features/assistant/useAssistantMenu', () => ({ useAssistantMenu: () => [] }));
 vi.mock('@/components/ReportProblem', () => ({
   useReportProblem: () => ({ canReport: true, openReportProblem }),
 }));
