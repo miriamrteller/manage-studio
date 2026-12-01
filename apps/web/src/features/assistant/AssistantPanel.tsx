@@ -5,6 +5,7 @@ import { MessageCircle, X } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { askAssistant, type AssistantPrefill, type AssistantReply, type AssistantTurn } from './askAssistant';
 import type { AssistantExchange } from './AssistantContext';
+import { useAssistantMenu } from './useAssistantMenu';
 
 const MAX_QUESTION_CHARS = 1000;
 
@@ -35,7 +36,8 @@ export function prefillTarget(prefill: AssistantPrefill): { path: string; state:
 }
 
 /**
- * The "Ask OpalSwift" button and panel. Answers come from the help guides only;
+ * The "Ask OpalSwift" button and panel. Answers come from the help guides and the
+ * wording of the app's pages;
  * nothing here saves anything. "Fill it in for me" opens the form with the details
  * filled in, and the admin checks it and presses Save or Create themself.
  */
@@ -49,6 +51,7 @@ export function AssistantPanel({ isOpen, onOpen, onClose, exchanges, setExchange
   const [filledIn, setFilledIn] = useState(false);
   const inputRef = useRef<HTMLTextAreaElement>(null);
   const endRef = useRef<HTMLDivElement>(null);
+  const menu = useAssistantMenu();
 
   useEffect(() => {
     if (isOpen) inputRef.current?.focus();
@@ -77,7 +80,7 @@ export function AssistantPanel({ isOpen, onOpen, onClose, exchanges, setExchange
     setQuestion('');
     setFilledIn(false);
     setBusy(true);
-    const result = await askAssistant({ question: text, language, route: location.pathname, history });
+    const result = await askAssistant({ question: text, language, route: location.pathname, history, menu });
     setExchanges((prev) => prev.map((x) => (x.id === id ? { ...x, result } : x)));
     if (result.ok && result.remaining !== null) setRemaining(result.remaining);
     if (!result.ok && result.code === 'daily_limit') setRemaining(0);
@@ -136,7 +139,16 @@ export function AssistantPanel({ isOpen, onOpen, onClose, exchanges, setExchange
                 {t(`assistant.errors.${x.result.code}`)}
               </p>
             ) : (
-              <ReplyView reply={x.result.reply} onShowMe={onShowMe} onFillIn={fillIn} onLeave={onClose} />
+              <ReplyView
+                reply={x.result.reply}
+                onShowMe={onShowMe}
+                onOpenPage={(path) => {
+                  onClose();
+                  navigate(path);
+                }}
+                onFillIn={fillIn}
+                onLeave={onClose}
+              />
             )}
           </div>
         ))}
@@ -185,11 +197,13 @@ export function AssistantPanel({ isOpen, onOpen, onClose, exchanges, setExchange
 function ReplyView({
   reply,
   onShowMe,
+  onOpenPage,
   onFillIn,
   onLeave,
 }: {
   reply: AssistantReply;
   onShowMe: (guideId: string) => void;
+  onOpenPage: (path: string) => void;
   onFillIn: (prefill: AssistantPrefill) => void;
   onLeave: () => void;
 }) {
@@ -199,6 +213,8 @@ function ReplyView({
   // information: it opens the page and walks the steps, so the admin learns where things are
   // (owner, 24 Nov 2026). Nothing opens by itself.
   const showMe = reply.showMe ?? reply.guideIds[0] ?? null;
+  // No guide covers it: "Show me" opens the page the answer is about (app map), when the admin presses it.
+  const openPage = showMe ? null : reply.openPage ?? null;
   return (
     <div className="space-y-2 text-sm">
       <p className="whitespace-pre-line" dir="auto">{reply.answer}</p>
@@ -216,10 +232,15 @@ function ReplyView({
           ))}
         </p>
       )}
-      {(showMe || prefill) && (
+      {(showMe || openPage || prefill) && (
         <div className="flex flex-wrap gap-2">
           {showMe && (
             <Button type="button" size="sm" variant="primary" onClick={() => onShowMe(showMe)}>
+              {t('assistant.show_me')}
+            </Button>
+          )}
+          {openPage && (
+            <Button type="button" size="sm" variant="primary" onClick={() => onOpenPage(openPage)}>
               {t('assistant.show_me')}
             </Button>
           )}

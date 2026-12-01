@@ -111,3 +111,19 @@ Deno.test("unusable model output gives null", () => {
 Deno.test("the day starts at midnight UTC", () => {
   assertEquals(startOfUtcDay(new Date("2026-11-24T19:30:00Z")), "2026-11-24T00:00:00.000Z");
 });
+
+Deno.test("a page to open must be one of the pages sent with the question", () => {
+  const pages = ["/admin/classes/seasons"];
+  assertEquals(parseReply(reply({ open_page: "/admin/classes/seasons" }), ids, "photographer", pages)?.openPage, "/admin/classes/seasons");
+  assertEquals(parseReply(reply({ open_page: "/admin/secret" }), ids, "photographer", pages)?.openPage, null);
+  assertEquals(parseReply(reply({ open_page: "/admin/classes/seasons", unknown: true, unknown_reason: "missing_guide" }), ids, "photographer", pages)?.openPage, null);
+  // An older reply without the field still parses.
+  assertEquals(parseReply(reply({}), ids)?.openPage, null);
+});
+
+Deno.test("the pages found go before the question", () => {
+  const text = buildUserContent("Where?", null, [{ path: "/admin/classes/seasons", label: "Seasons", words: ["Season Name", "Start Date"] }]);
+  assert(text.startsWith("Pages of this studio's app"));
+  assert(text.includes('<page path="/admin/classes/seasons" name="Seasons">\nSeason Name | Start Date\n</page>'));
+  assert(text.endsWith("<question>\nWhere?\n</question>"));
+});

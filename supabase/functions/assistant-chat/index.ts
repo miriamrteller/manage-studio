@@ -17,11 +17,14 @@ import {
   requestSchema,
   startOfUtcDay,
 } from "../_shared/assistant.ts";
+import { findPages } from "../_shared/app-pages.ts";
 
 /**
  * assistant-chat — "Ask OpalSwift" for studio admins (phase 1, read-only).
  *
- * Answers a question from the help guides only (_shared/help-guides.ts). It
+ * Answers a question from the help guides (_shared/help-guides.ts) and, where no
+ * guide covers it, from the app map: the wording of the few admin pages that match
+ * the question best (_shared/app-map.ts, _shared/app-pages.ts). It
  * reads no studio data and changes nothing: the reply can name a guide whose
  * guided tour the app runs, and values the app fills into a form, which the
  * admin then checks and submits themselves.
@@ -110,6 +113,10 @@ Deno.serve(withMonitoring("assistant-chat", async (req) => {
   const history = (body.history ?? []).map((turn) => ({ role: turn.role, content: turn.text }));
   // History must start with the person and alternate; drop anything that doesn't.
   while (history.length && history[0].role !== "user") history.shift();
+  // App map: the few pages whose name or wording match the question (with the last question,
+  // for follow-ups such as "and where is that?"). The app's own wording only.
+  const lastQuestion = [...(body.history ?? [])].reverse().find((turn) => turn.role === "user")?.text ?? "";
+  const pages = findPages(`${body.question} ${lastQuestion}`, language, skin, body.menu, body.route);
 
   const client = new Anthropic({ apiKey });
   let message: Anthropic.Message;
@@ -119,7 +126,7 @@ Deno.serve(withMonitoring("assistant-chat", async (req) => {
       // Answers are about 120 words; this caps the cost of a runaway reply.
       max_tokens: MAX_REPLY_TOKENS,
       system: [{ type: "text", text: buildSystemPrompt(language, skin), cache_control: { type: "ephemeral" } }],
-      messages: [...history, { role: "user", content: buildUserContent(body.question, body.route) }],
+      messages: [...history, { role: "user", content: buildUserContent(body.question, body.route, pages) }],
       output_config: {
         effort: "low",
         format: { type: "json_schema", schema: replyJsonSchema(guideIds) },
@@ -131,7 +138,7 @@ Deno.serve(withMonitoring("assistant-chat", async (req) => {
   }
 
   const text = message.content.find((block): block is Anthropic.TextBlock => block.type === "text")?.text ?? "";
-  const reply = message.stop_reason === "refusal" ? null : parseReply(text, guideIds, skin);
+  const reply = message.stop_reason === "refusal" ? null : parseReply(text, guideIds, skin, pages.map((p) => p.path));
 
   // Counts toward the limit even when the reply was unusable: the tokens were spent.
   await service.from("audit_log").insert({
@@ -147,6 +154,8 @@ Deno.serve(withMonitoring("assistant-chat", async (req) => {
       output_tokens: message.usage.output_tokens,
       unknown: reply?.unknown ?? true,
       guide_ids: reply?.guideIds ?? [],
+      pages: pages.map((p) => p.path),
+      open_page: reply?.openPage ?? null,
       stop_reason: message.stop_reason,
     },
   });

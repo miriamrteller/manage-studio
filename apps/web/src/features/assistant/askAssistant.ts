@@ -18,6 +18,8 @@ export interface AssistantReply {
   answer: string;
   guideIds: string[];
   showMe: string | null;
+  /** A page "Show me" opens when no guide covers the question (from the app map). */
+  openPage?: string | null;
   unknown: boolean;
   unknownReason: 'missing_guide' | 'off_topic' | null;
   prefill: AssistantPrefill | null;
@@ -44,6 +46,8 @@ export async function askAssistant(input: {
   language: 'en' | 'he';
   route: string;
   history: AssistantTurn[];
+  /** The pages in the admin's menu, by the names they see. */
+  menu?: { path: string; label: string }[];
 }): Promise<AskResult> {
   // The server takes a plain path only (no ids from the query string).
   const route = ROUTE_PATTERN.test(input.route) ? input.route.slice(0, 200) : null;
