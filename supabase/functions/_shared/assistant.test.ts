@@ -29,6 +29,7 @@ Deno.test("each kind of business gets only its own guides", () => {
   assert(dance.includes("new_class"));
   assert(!dance.includes("new_shoot"));
   assert(!ids.includes("new_class"));
+  assert(dance.includes("business_details") && ids.includes("business_details"));
   assertEquals(guideIdsFor("en", "generic"), []);
   assert(GUIDED_SKINS.has("photographer") && GUIDED_SKINS.has("dance-studio") && !GUIDED_SKINS.has("generic"));
   const prompt = buildSystemPrompt("en", "dance-studio");

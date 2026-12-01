@@ -276,6 +276,16 @@ export const HELP_GUIDES: Record<"en" | "he", Record<string, HelpGuide>> = {
         "Holidays are skipped by themselves. For another day off, choose the date under Add a date and press Add.",
         "Press Save."
       ]
+    },
+    "business_details": {
+      "title": "What clients see of your business details",
+      "summary": "Your business phone, address and email are public once your legal pages are published.",
+      "steps": [
+        "Your business name, phone, address and email are in Settings, Legal documents.",
+        "Once your legal pages are published, the phone, address and email show in the contact details on your studio's home page, and in your privacy policy and terms.",
+        "If your business isn't registered yet, your legal pages show your name and your ID number (or passport number) in place of a business number.",
+        "To change a detail, change it in Settings, Legal documents. Your pages update by themselves."
+      ]
     }
   },
   "he": {
@@ -553,6 +563,16 @@ export const HELP_GUIDES: Record<"en" | "he", Record<string, HelpGuide>> = {
         "חגים מדולגים לבד. ליום חופשי אחר, בחרו את התאריך תחת הוספת תאריך ולחצו על הוספה.",
         "לחצו על שמירה."
       ]
+    },
+    "business_details": {
+      "title": "מה הלקוחות רואים מפרטי העסק",
+      "summary": "הטלפון, הכתובת והאימייל של העסק גלויים לכולם אחרי שהעמודים המשפטיים מתפרסמים.",
+      "steps": [
+        "שם העסק, הטלפון, הכתובת והאימייל נמצאים בהגדרות, מסמכים משפטיים.",
+        "אחרי שהעמודים המשפטיים מתפרסמים, הטלפון, הכתובת והאימייל מופיעים בפרטי הקשר בעמוד הבית של הסטודיו, וגם במדיניות הפרטיות ובתנאים.",
+        "אם העסק עוד לא רשום, העמודים המשפטיים מציגים את השם שלכם ואת מספר תעודת הזהות (או הדרכון) במקום מספר עסק.",
+        "כדי לשנות פרט, שנו אותו בהגדרות, מסמכים משפטיים. העמודים מתעדכנים לבד."
+      ]
     }
   }
 };
@@ -640,6 +660,10 @@ export const HELP_GUIDE_VERTICALS: Record<string, string[]> = {
     "dance-studio"
   ],
   "class_emails": [
+    "dance-studio"
+  ],
+  "business_details": [
+    "photographer",
     "dance-studio"
   ]
 };

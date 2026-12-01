@@ -49,6 +49,8 @@ export const HELP_TOPICS: readonly HelpTopic[] = [
   { id: 'register', verticals: ['dance-studio'], path: '/admin/classes' },
   { id: 'email_class', verticals: ['dance-studio'], path: '/admin/classes' },
   { id: 'class_emails', verticals: ['dance-studio'], path: '/admin/notifications' },
+  // Every kind of business.
+  { id: 'business_details', verticals: ['photographer', 'dance-studio'], path: '/admin/settings' },
 ];
 
 /** The guides for one kind of business, in reading order. */
