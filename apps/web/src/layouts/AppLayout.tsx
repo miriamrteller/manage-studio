@@ -53,7 +53,11 @@ function AppLayoutContent({ children }: { children: ReactNode }) {
     >
       <NavDrawer />
 
-      <div className="flex min-h-0 flex-1 flex-col min-w-0 overflow-y-auto">
+      {/* `relative` keeps absolutely placed bits of a page (e.g. the hidden file inputs on
+          Settings > Legal) inside this scrolling column. Without it they hang below the
+          screen, the whole window scrolls and the pinned menu slides up with blank space
+          under it (owner, 1 Dec 2026). */}
+      <div className="relative flex min-h-0 flex-1 flex-col min-w-0 overflow-y-auto">
         <AppHeader />
 
         <main
