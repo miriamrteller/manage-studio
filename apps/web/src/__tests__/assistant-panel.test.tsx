@@ -14,6 +14,8 @@ import type { AssistantExchange } from '@/features/assistant/AssistantContext';
 
 const askAssistant = vi.fn<(input: unknown) => Promise<AskResult>>();
 vi.mock('@/features/assistant/askAssistant', () => ({ askAssistant: (input: unknown) => askAssistant(input) }));
+const MENU = [{ path: '/admin/settings?tab=security', label: 'Settings › Security' }];
+vi.mock('@/features/assistant/useAssistantMenu', () => ({ useAssistantMenu: () => MENU }));
 vi.mock('react-i18next', () => ({
   useTranslation: () => ({
     t: (k: string, o?: Record<string, unknown>) => (o && 'count' in o ? `${k}:${String(o.count)}` : k),
@@ -130,6 +132,31 @@ describe('Ask OpalSwift panel', () => {
     expect(screen.getByTestId('where').textContent).toBe('/admin null');
     fireEvent.click(screen.getByRole('button', { name: 'assistant.show_me' }));
     expect(onShowMe).toHaveBeenCalledWith('seasons');
+  });
+
+  it('sends the menu, and with no guide Show me opens the page the answer is about', async () => {
+    askAssistant.mockResolvedValue({
+      ok: true,
+      remaining: 19,
+      reply: {
+        answer: 'Open Settings › Security and tick Two-step sign-in.',
+        guideIds: [],
+        showMe: null,
+        openPage: '/admin/settings?tab=security',
+        unknown: false,
+        unknownReason: null,
+        prefill: null,
+      },
+    });
+    const onShowMe = vi.fn();
+    render(<Harness onShowMe={onShowMe} />);
+    ask('Where do I turn on two-step sign-in?');
+    await screen.findByText(/Two-step sign-in/);
+    expect(askAssistant).toHaveBeenLastCalledWith(expect.objectContaining({ menu: MENU }));
+    expect(screen.getByTestId('where').textContent).toBe('/admin null');
+    fireEvent.click(screen.getByRole('button', { name: 'assistant.show_me' }));
+    expect(onShowMe).not.toHaveBeenCalled();
+    expect(screen.getByTestId('where').textContent).toBe('/admin/settings null');
   });
 
   it('stops asking at the daily limit', async () => {

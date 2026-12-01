@@ -23,6 +23,7 @@ vi.mock('react-i18next', () => ({
   }),
 }));
 vi.mock('@/hooks/useTenant', () => ({ useTenant: () => ({ id: 't-1', vertical }) }));
+vi.mock('@/features/assistant/useAssistantMenu', () => ({ useAssistantMenu: () => [] }));
 vi.mock('@/components/ReportProblem', () => ({
   useReportProblem: () => ({ canReport: true, openReportProblem }),
 }));
@@ -51,8 +52,9 @@ describe('help guides', () => {
     const dance = helpTopicsFor('dance-studio');
     expect(photographer.length).toBeGreaterThan(0);
     expect(dance.map((x) => x.id)).toContain('new_class');
-    expect(photographer.some((x) => dance.includes(x))).toBe(false);
-    expect(photographer.length + dance.length).toBe(HELP_TOPICS.length);
+    const shared = photographer.filter((x) => dance.includes(x));
+    expect(shared.map((x) => x.id)).toEqual(['business_details']);
+    expect(photographer.length + dance.length - shared.length).toBe(HELP_TOPICS.length);
     expect(helpTopicsFor('generic')).toEqual([]);
     expect(helpTopicsFor(null)).toEqual([]);
   });

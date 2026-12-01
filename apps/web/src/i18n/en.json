@@ -5982,6 +5982,16 @@
           "Holidays are skipped by themselves. For another day off, choose the date under Add a date and press Add.",
           "Press Save."
         ]
+      },
+      "business_details": {
+        "title": "What clients see of your business details",
+        "summary": "Your business phone, address and email are public once your legal pages are published.",
+        "steps": [
+          "Your business name, phone, address and email are in Settings, Legal documents.",
+          "Once your legal pages are published, the phone, address and email show in the contact details on your studio's home page, and in your privacy policy and terms.",
+          "If your business isn't registered yet, your legal pages show your name and your ID number (or passport number) in place of a business number.",
+          "To change a detail, change it in Settings, Legal documents. Your pages update by themselves."
+        ]
       }
     }
   },

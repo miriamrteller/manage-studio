@@ -44,6 +44,7 @@ const TOUR_DETAIL: Record<string, TourStep[]> = {
   seasons: [{ path: '/admin/classes/seasons' }, { path: '/admin/classes/seasons', target: 'seasons-add' }],
   new_class: [{ path: '/admin/classes', target: 'classes-add' }],
   teachers: [{ path: '/admin/classes/teachers', target: 'teachers-add' }],
+  business_details: [{ path: '/admin/settings?tab=legal' }],
   class_payments: [{ path: '/admin/finance/payments' }, { path: '/admin/finance/payments', target: 'payments-record' }],
 };
 
