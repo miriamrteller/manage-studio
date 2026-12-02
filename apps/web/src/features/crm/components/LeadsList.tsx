@@ -268,7 +268,7 @@ export function LeadsList() {
         <h1 className="text-3xl font-bold">{t('pages.crm.leads.title')}</h1>
         <div className="flex flex-wrap gap-2">
           {/* e.g. "Enrolment is open" to everyone waiting to hear when classes start. */}
-          <Button variant="secondary" onClick={() => navigate('/admin/notifications?scope=leads')}>
+          <Button variant="secondary" onClick={() => navigate('/admin/people/notifications?scope=leads')}>
             {t('pages.crm.leads.email_all')}
           </Button>
           <Button variant="primary" onClick={() => setShowForm((open) => !open)}>

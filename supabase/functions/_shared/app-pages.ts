@@ -90,11 +90,28 @@ export function pagesFor(skin: string, menu: MenuPage[] | null | undefined): { p
       out.push({ path, label: own, words });
       continue;
     }
-    const parent = path.includes("?") ? null : path.slice(0, path.lastIndexOf("/"));
-    const parentLabel = parent ? labels.get(parent) : undefined;
+    const parentLabel = menuParentLabel(path, labels);
     if (parentLabel) out.push({ path, label: `${parentLabel} (${path})`, words });
   }
   return out;
+}
+
+/** The studio home: every admin address starts with it, so it is no page's parent. */
+const HOME_PATH = "/admin";
+
+/**
+ * The menu name of the page a sub-page is opened from (/admin/people/import → Students), or
+ * undefined. Home is never a parent: a page that is not in the menu and not under a menu
+ * area (once, Notifications at /admin/notifications) is left out rather than named "Home",
+ * which sent people to the Home page to look for it.
+ */
+function menuParentLabel(path: string, labels: Map<string, string>): string | undefined {
+  if (path.includes("?")) return undefined;
+  for (let parent = path.slice(0, path.lastIndexOf("/")); parent.length > HOME_PATH.length; parent = parent.slice(0, parent.lastIndexOf("/"))) {
+    const label = labels.get(parent);
+    if (label) return label;
+  }
+  return undefined;
 }
 
 /**

@@ -238,7 +238,6 @@ const router = createBrowserRouter([
           { path: "teach", element: <TeacherRoute><MyClassesPage /></TeacherRoute> },
           // Admin addresses follow the menu: /admin/<area>/<tab> (owner, 13 Nov 2026).
           { path: "admin", element: <AdminRoute><AdminDashboard /></AdminRoute> },
-          { path: "admin/notifications", element: <AdminRoute><NotificationsPage /></AdminRoute> },
           { path: "admin/help", element: <AdminRoute><HelpPage /></AdminRoute> },
           // Leads
           { path: "admin/leads", element: <AdminRoute><LeadsPage /></AdminRoute> },
@@ -250,6 +249,8 @@ const router = createBrowserRouter([
           { path: "admin/people", element: <AdminRoute><StudentsPage /></AdminRoute> },
           { path: "admin/people/import", element: <AdminRoute><ClientImportPage /></AdminRoute> },
           { path: "admin/people/families", element: <AdminRoute><FamiliesPage /></AdminRoute> },
+          // Notifications: send emails, delivery history, automatic class emails (a tab of People).
+          { path: "admin/people/notifications", element: <AdminRoute><NotificationsPage /></AdminRoute> },
           { path: "admin/people/families/:id", element: <AdminRoute><FamilyDetailPage /></AdminRoute> },
           { path: "admin/people/:personId", element: <AdminRoute><PersonPage /></AdminRoute> },
           // Classes
@@ -310,6 +311,7 @@ const router = createBrowserRouter([
           { path: "admin/setup/calendar", element: <Navigate to="/classes" replace /> },
           { path: "admin/setup/booking/*", element: <Navigate to="/admin/bookings/diary" replace /> },
           { path: "admin/setup/services", element: <Navigate to="/admin/bookings/packages" replace /> },
+          { path: "admin/notifications", element: <Forward from="/admin/notifications" to="/admin/people/notifications" /> },
           { path: "admin/students/*", element: <Forward from="/admin/students" to="/admin/people" /> },
           { path: "admin/families/*", element: <Forward from="/admin/families" to="/admin/people/families" /> },
           { path: "admin/jobs/*", element: <Forward from="/admin/jobs" to="/admin/projects" /> },

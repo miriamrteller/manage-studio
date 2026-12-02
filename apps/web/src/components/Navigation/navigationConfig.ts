@@ -217,6 +217,17 @@ export const navigationConfig: NavItem[] = [
     needs: 'family_accounts',
   },
   {
+    // Notifications: emails to clients, parents or leads, their delivery history, and the
+    // automatic class emails. A tab of People, for every studio (the record of messages is
+    // an essential feature, so it is always on).
+    path: '/admin/people/notifications',
+    labelKey: 'nav.notifications',
+    requiredRoles: ['tenant_admin'],
+    sectionKey: 'main',
+    area: 'people',
+    featureKey: FEATURES.comms.logging,
+  },
+  {
     path: '/admin/classes',
     labelKey: 'nav.classes',
     requiredRoles: ['tenant_admin'],
@@ -642,6 +653,7 @@ const PAGE_HINTS: Record<string, string> = {
   '/admin/leads/settings': 'lead_settings',
   '/admin/people': 'people',
   '/admin/people/families': 'families',
+  '/admin/people/notifications': 'notifications',
   '/admin/classes': 'classes',
   '/admin/classes/levels': 'levels',
   '/admin/classes/seasons': 'seasons',

@@ -70,7 +70,7 @@ export function AppHeader() {
         </div>
         <div className="flex items-center gap-2 shrink-0">
           {isStudioAdmin && (
-            <Button variant="ghost" size="sm" onClick={() => navigate('/admin/notifications')} aria-label={t('nav.notifications')} title={t('nav.notifications')} className={`${c.icon} shrink-0`}>
+            <Button variant="ghost" size="sm" onClick={() => navigate('/admin/people/notifications')} aria-label={t('nav.notifications')} title={t('nav.notifications')} className={`${c.icon} shrink-0`}>
               <Bell size={20} aria-hidden />
             </Button>
           )}

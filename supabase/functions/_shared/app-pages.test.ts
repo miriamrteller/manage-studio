@@ -42,6 +42,8 @@ Deno.test("only pages in this admin's menu, or opened from one", () => {
   assert(pages.includes("/admin/people/import"), "opened from Students");
   assert(!pages.includes("/admin/shop/studio"), "not in the menu");
   assert(!pages.includes("/admin/settings?tab=payment"), "a tab not in the menu");
+  // Home is no page's parent: a page under /admin with no menu line is left out, not called Home.
+  assert(!pagesFor("dance-studio", [{ path: "/admin", label: "Home" }]).some((p) => p.path !== "/admin" && p.label.startsWith("Home")));
   // An older app sends no menu: every page of the kind of business.
   assertEquals(pagesFor("dance-studio", undefined).length, Object.keys(APP_MAP["dance-studio"]).length);
   assertEquals(pagesFor("generic", danceMenu), []);

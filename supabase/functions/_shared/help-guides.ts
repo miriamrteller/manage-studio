@@ -267,14 +267,32 @@ export const HELP_GUIDES: Record<"en" | "he", Record<string, HelpGuide>> = {
         "Press Send email."
       ]
     },
+    "notifications": {
+      "title": "Email parents, and see what was sent",
+      "summary": "Every email OpalSwift sends for you, and whether it arrived, is under Students › Notifications.",
+      "steps": [
+        "Open Students, then the Notifications tab.",
+        "To email a class, a level, everyone or your leads, stay on Compose, choose the Recipients, write the email and press Send email.",
+        "Open History to see each email sent, who it went to and whether it arrived. Press View for the full email."
+      ]
+    },
     "class_emails": {
       "title": "Automatic class emails",
       "summary": "A reminder on the morning of each class, and a notice when there is no class.",
       "steps": [
-        "Open Classes, press Email participants on any class, then open the Automatic emails tab.",
+        "Open Students, then the Notifications tab, then the Automatic emails tab.",
         "Tick Morning-of reminder and write what to wear, in English and Hebrew.",
         "Holidays are skipped by themselves. For another day off, choose the date under Add a date and press Add.",
         "Press Save."
+      ]
+    },
+    "client_notifications": {
+      "title": "Email clients, and see what was sent",
+      "summary": "Every email OpalSwift sends for you, and whether it arrived, is under Clients › Notifications.",
+      "steps": [
+        "Open Clients, then the Notifications tab.",
+        "To email clients or leads, stay on Compose, choose the Recipients, write the email and press Send email.",
+        "Open History to see each email sent, who it went to and whether it arrived. Press View for the full email."
       ]
     },
     "business_details": {
@@ -554,14 +572,32 @@ export const HELP_GUIDES: Record<"en" | "he", Record<string, HelpGuide>> = {
         "לחצו על שליחת האימייל."
       ]
     },
+    "notifications": {
+      "title": "מיילים להורים, ומה כבר נשלח",
+      "summary": "כל מייל ש-OpalSwift שולחת בשבילכם, ואם הוא הגיע, נמצא בתלמידים › התראות.",
+      "steps": [
+        "פתחו את תלמידים, ואז את הלשונית התראות.",
+        "כדי לשלוח מייל לשיעור, לרמה, לכולם או ללידים, הישארו בכתיבה, בחרו נמענים, כתבו את המייל ולחצו על שליחת האימייל.",
+        "בהיסטוריה רואים כל מייל שנשלח, למי ואם הגיע. לחצו על צפייה כדי לראות את המייל המלא."
+      ]
+    },
     "class_emails": {
       "title": "מיילים אוטומטיים לשיעורים",
       "summary": "תזכורת בבוקר של כל שיעור, והודעה כשאין שיעור.",
       "steps": [
-        "פתחו את שיעורים, לחצו על מייל למשתתפים באחד השיעורים, ואז פתחו את הלשונית מיילים אוטומטיים.",
+        "פתחו את תלמידים, אחר כך את הלשונית התראות, ואז את הלשונית מיילים אוטומטיים.",
         "סמנו את תזכורת בבוקר יום השיעור וכתבו מה ללבוש, באנגלית ובעברית.",
         "חגים מדולגים לבד. ליום חופשי אחר, בחרו את התאריך תחת הוספת תאריך ולחצו על הוספה.",
         "לחצו על שמירה."
+      ]
+    },
+    "client_notifications": {
+      "title": "מיילים ללקוחות, ומה כבר נשלח",
+      "summary": "כל מייל ש-OpalSwift שולחת בשבילכם, ואם הוא הגיע, נמצא בלקוחות › התראות.",
+      "steps": [
+        "פותחים את הלקוחות, ואז את הלשונית התראות.",
+        "כדי לשלוח מייל ללקוחות או ללידים, נשארים בכתיבה, בוחרים נמענים, כותבים את המייל ולוחצים על שליחת האימייל.",
+        "בהיסטוריה רואים כל מייל שנשלח, למי ואם הגיע. לחיצה על צפייה מציגה את המייל המלא."
       ]
     },
     "business_details": {
@@ -623,6 +659,9 @@ export const HELP_GUIDE_VERTICALS: Record<string, string[]> = {
   "automatic_emails": [
     "photographer"
   ],
+  "client_notifications": [
+    "photographer"
+  ],
   "seasons": [
     "dance-studio"
   ],
@@ -660,6 +699,9 @@ export const HELP_GUIDE_VERTICALS: Record<string, string[]> = {
     "dance-studio"
   ],
   "class_emails": [
+    "dance-studio"
+  ],
+  "notifications": [
     "dance-studio"
   ],
   "business_details": [
