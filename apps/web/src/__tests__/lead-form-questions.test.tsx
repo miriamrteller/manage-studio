@@ -191,7 +191,8 @@ describe('public form with questions', () => {
     fireEvent.change(screen.getByLabelText(/pages.crm.inquire.name/), { target: { value: 'Dana' } });
     fireEvent.change(screen.getByLabelText(/pages.crm.inquire.email/), { target: { value: 'dana@example.com' } });
     fireEvent.change(child, { target: { value: 'Noa' } });
-    fireEvent.change(screen.getByLabelText(/Class or level of interest/), { target: { value: 'off-1' } });
+    // Choice questions are cards to tap (owner, 2 Dec 2026).
+    fireEvent.click(screen.getByLabelText('Ballet 1'));
     fireEvent.click(screen.getByLabelText('Monday'));
     fireEvent.click(screen.getByRole('button', { name: 'pages.crm.inquire.submit' }));
     await screen.findByRole('status');
@@ -219,12 +220,12 @@ describe('public form with questions', () => {
       error: { context: { json: async () => ({ error: 'invalid_answers', fields: ['experience'] }) } },
     });
     wrap(<InquiryForm />);
-    const select = await screen.findByLabelText(/Previous experience/);
+    const group = await screen.findByRole('group', { name: /Previous experience/ });
     fireEvent.change(screen.getByLabelText(/pages.crm.inquire.name/), { target: { value: 'Dana' } });
     fireEvent.change(screen.getByLabelText(/pages.crm.inquire.email/), { target: { value: 'dana@example.com' } });
-    fireEvent.change(select, { target: { value: 'some' } });
+    fireEvent.click(group.querySelector('input[value="some"]')!);
     fireEvent.click(screen.getByRole('button', { name: 'pages.crm.inquire.submit' }));
-    await waitFor(() => expect(select.getAttribute('aria-invalid')).toBe('true'));
+    await waitFor(() => expect(group.getAttribute('aria-invalid')).toBe('true'));
   });
 
   it('with no questions saved, the form is unchanged and sends no answers', async () => {

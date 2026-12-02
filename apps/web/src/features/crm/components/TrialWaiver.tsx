@@ -24,7 +24,7 @@ type State =
     personId: string;
     isMinor: boolean;
     template: WaiverSigningConsentTemplate;
-    signerPrefill?: { fullName: string | null; phone: string | null };
+    signerPrefill?: { fullName: string | null; phone: string | null; address: string | null };
   }
   | { kind: 'booked' }
   | { kind: 'expired' }
@@ -127,7 +127,12 @@ export function TrialWaiver({ token }: { token: string }) {
         isMinor: data.isMinor === true,
         template: template.data,
         signerPrefill: prefill
-          ? { fullName: str(prefill.full_name) || null, phone: str(prefill.phone) || null }
+          ? {
+            fullName: str(prefill.full_name) || null,
+            phone: str(prefill.phone) || null,
+            // The studio's town (e.g. "Jerusalem"), editable (owner, 2 Dec 2026).
+            address: str(prefill.address) || null,
+          }
           : undefined,
       });
     } catch {

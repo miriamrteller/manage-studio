@@ -24,7 +24,8 @@ import { extractWaiverToken, verifyWaiverToken } from "../_shared/waiver-token.t
 import { pickActiveConsentTemplate, readerLanguage } from "../_shared/studio-legal.ts";
 import { loadGuestSignerPrefill } from "../_shared/guest-signer-prefill.ts";
 import { withMonitoring } from "../_shared/monitoring.ts";
-import { parseTrialParticipant, isMinorOn } from "./participant.ts";
+import { parseTrialParticipant, isMinorOn, townOf } from "./participant.ts";
+import { parseClassReminders } from "../_shared/class-reminders.ts";
 
 type Service = ReturnType<typeof createServiceClient>;
 
@@ -83,7 +84,11 @@ Deno.serve(withMonitoring("lead-trial-waiver", async (req) => {
     const template = await pickActiveConsentTemplate(service, tenantId, personId, readerLanguage(body.language));
     if (!template) return jsonResponse({ error: "No active consent template" }, 404);
 
-    const signerPrefill = await loadGuestSignerPrefill(service, { tenantId, personId, tokenEmail: email });
+    const signerPrefill = {
+      ...(await loadGuestSignerPrefill(service, { tenantId, personId, tokenEmail: email })),
+      // Owner, 2 Dec 2026: the address starts as the studio's town, editable.
+      address: await studioTown(service, tenantId, readerLanguage(body.language)),
+    };
 
     return jsonResponse({
       personId,
@@ -233,4 +238,11 @@ async function findOrCreateChild(
     .single();
   if (error || !child) throw new Error(error?.message ?? "Failed to create the child");
   return child.id as string;
+}
+
+/** The studio's town from its address (class_reminders.where_en / where_he), or null. */
+async function studioTown(service: Service, tenantId: string, lang: string | null): Promise<string | null> {
+  const { data } = await service.from("tenants").select("class_reminders").eq("id", tenantId).maybeSingle();
+  const config = parseClassReminders((data as { class_reminders?: unknown } | null)?.class_reminders);
+  return townOf(lang === "he" ? config.where_he || config.where_en : config.where_en || config.where_he);
 }

@@ -57,7 +57,7 @@ interface WaiverStepProps {
    * (get-waiver-engagement signerPrefill). The ID number and address are never
    * prefilled on a guest link.
    */
-  guestSignerPrefill?: { fullName?: string | null; phone?: string | null };
+  guestSignerPrefill?: { fullName?: string | null; phone?: string | null; address?: string | null };
 }
 
 /** The signer block get_my_last_signer_details returns (any field may be missing). */
@@ -149,6 +149,7 @@ function WaiverStepInner({
     childName: studentName ?? '',
     childDob: studentDateOfBirth ?? '',
     phone: guestPrefill?.phone ?? '',
+    address: guestPrefill?.address ?? '',
   });
   const [signerErrors, setSignerErrors] = useState<SignerDetailsErrors>({});
   // Every signed form is one tick instead of the long scrolling text: photography contracts

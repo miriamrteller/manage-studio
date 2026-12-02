@@ -17,6 +17,7 @@ import type { EmailText } from "./bilingual-email.ts";
 import {
   nextTrialDate,
   parseTrialConfig,
+  pickedClassLabel,
   saidYesToTrial,
   trialAnswerKey,
   trialDayKey,
@@ -234,10 +235,14 @@ async function buildFor(
   if (!email || !offering.start_time) return null;
   const reminders = parseClassReminders(tenant.class_reminders);
   const link = lead.trial_waiver_evidence_id ? null : await signLinkFor(service, tenant, lead, email);
+  // The class as the parent picked it: age group and time, in each language.
+  const config = parseTrialConfig(tenant.class_reminders);
+  const picked = config ? pickedClassLabel(config, lead.answers) : null;
   const text = trialEmail({
     parentName: lead.name,
     childName: await childName(service, tenant.id, lead),
-    className: offering.name,
+    className: picked?.en ?? offering.name,
+    classNameHe: picked?.he ?? null,
     date,
     startTime: offering.start_time,
     endTime: offering.end_time,

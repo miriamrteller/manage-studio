@@ -14,6 +14,7 @@ import {
 import {
   nextTrialDate,
   parseTrialConfig,
+  pickedClassLabel,
   saidYesToTrial,
   trialAnswerKey,
   trialDayKey,
@@ -179,5 +180,18 @@ describe('studio copy and address', () => {
     expect(whereFor(cfg, 'en', 'Room 1')).toBe('Abarbanel 23');
     expect(whereFor(cfg, 'he', 'Room 1')).toBe('אברבנאל 23');
     expect(whereFor(parseClassReminders({}), 'he', 'Room 1')).toBe('Room 1');
+  });
+});
+
+describe('the class as the parent picked it', () => {
+  it('names the age group and time in each language', () => {
+    const picked = pickedClassLabel(config, {
+      c_cls: { value: '1', display: [{ en: 'Grades 3–5 · Wed 5:15–6:00', he: 'כיתות ג׳–ה׳ · רביעי 5:15–6:00' }] },
+    });
+    expect(picked).toEqual({ en: 'Grades 3–5 · Wed 5:15–6:00', he: 'כיתות ג׳–ה׳ · רביעי 5:15–6:00' });
+    expect(pickedClassLabel(config, {})).toBeNull();
+    const { body } = trialEmail({ ...base, className: picked!.en, classNameHe: picked!.he }, 'booked');
+    expect(body).toContain('free trial class (Grades 3–5 · Wed 5:15–6:00) is booked');
+    expect(body).toContain('(כיתות ג׳–ה׳ · רביעי 5:15–6:00) שמור');
   });
 });
