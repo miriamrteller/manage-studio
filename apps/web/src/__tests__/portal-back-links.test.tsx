@@ -253,7 +253,7 @@ describe('menu per vertical', () => {
     expect(paths('dance-studio', ['tenant_admin'])).toEqual([
       '/admin',
       '/admin/leads', '/admin/leads/get', '/admin/leads/settings',
-      '/admin/people', '/admin/people/families',
+      '/admin/people', '/admin/people/families', '/admin/people/notifications',
       '/admin/classes', '/admin/classes/levels', '/admin/classes/seasons', '/admin/classes/teachers', '/admin/classes/cards',
       ...bookings,
       '/admin/shop/studio',
@@ -266,7 +266,7 @@ describe('menu per vertical', () => {
     expect(paths('photographer', ['tenant_admin'])).toEqual([
       '/admin',
       '/admin/leads', '/admin/leads/get', '/admin/leads/settings',
-      '/admin/people',
+      '/admin/people', '/admin/people/notifications',
       '/admin/projects', '/admin/projects/quotes',
       ...bookings,
       '/admin/shop/photos',
