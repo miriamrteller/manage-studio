@@ -103,7 +103,7 @@ export function InactivityGuard() {
     };
 
     // A session with no recorded time yet (first load after this feature, or a handoff from
-    // another site address) starts its hour now.
+    // another site address) starts its clock now.
     if (readLastActivity() === null) recordActivity(Date.now());
     schedule();
 
