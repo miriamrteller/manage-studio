@@ -40,7 +40,7 @@ import {
   type ReminderSession,
 } from "../_shared/class-reminders.ts";
 import { bilingualEmail } from "../_shared/bilingual-email.ts";
-import { runTrialMorning, TRIAL_TENANT_COLUMNS, type TrialTenant } from "../_shared/trial-send.ts";
+import { runTrialMorning, runTrialWaitlist, TRIAL_TENANT_COLUMNS, type TrialTenant } from "../_shared/trial-send.ts";
 
 const MORNING = "class_reminder_morning";
 const NO_CLASS = "class_no_class_notice";
@@ -81,6 +81,12 @@ Deno.serve(withMonitoring("run-class-reminders", async (req) => {
       await runTrialMorning(service, tenant, today, counts);
     } catch (err) {
       console.error(`[run-class-reminders] ${tenant.id} trial:`, err);
+      counts.failed += 1;
+    }
+    try {
+      await runTrialWaitlist(service, tenant, counts);
+    } catch (err) {
+      console.error(`[run-class-reminders] ${tenant.id} trial waiting list:`, err);
       counts.failed += 1;
     }
     if (counts.failed > failedBefore) await alertStudio(tenant, counts.failed - failedBefore);

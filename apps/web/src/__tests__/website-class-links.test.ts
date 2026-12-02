@@ -35,4 +35,10 @@ describe('form answers from the link (/f/trial?c_cls=2)', () => {
   it('ignores unknown answers, other questions and text questions', () => {
     expect(answersFromLink(questions, new URLSearchParams('c_cls=9&c_other=1&c_date=x'))).toEqual({});
   });
+  it('picks one or several classes for a question that takes several (?c_cls=1 or ?c_cls=0,2)', () => {
+    const multi = [{ key: 'c_cls', type: 'multi_select', options: [{ value: '0' }, { value: '1' }, { value: '2' }] }];
+    expect(answersFromLink(multi, new URLSearchParams('c_cls=1'))).toEqual({ c_cls: ['1'] });
+    expect(answersFromLink(multi, new URLSearchParams('c_cls=0,2,9,2'))).toEqual({ c_cls: ['0', '2'] });
+    expect(answersFromLink(multi, new URLSearchParams('c_cls=9'))).toEqual({});
+  });
 });

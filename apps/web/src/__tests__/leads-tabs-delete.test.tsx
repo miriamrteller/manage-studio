@@ -37,6 +37,10 @@ vi.mock('@/features/crm/hooks/useLeads', () => ({
     isDeleting: false,
   }),
 }));
+vi.mock('@/features/client-actions/trialService', async (orig) => ({
+  ...(await orig<typeof import('@/features/client-actions/trialService')>()),
+  useLeadTrials: () => ({ data: null, refresh: vi.fn() }),
+}));
 vi.mock('@/features/crm/hooks/useNamedForms', () => ({ useNamedForms: () => ({ forms: [] }) }));
 vi.mock('@/hooks/useEntityLabels', () => ({ useEntityLabels: () => ({ vertical: 'dance-studio' }) }));
 vi.mock('@/hooks/useWorkModes', () => ({

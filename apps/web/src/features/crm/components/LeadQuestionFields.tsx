@@ -53,6 +53,43 @@ export function LeadQuestionFields({
           </p>
         ) : null;
 
+        if (q.type === 'multi_select' && q.options.length <= MAX_CARD_OPTIONS) {
+          // Owner, 2 Dec 2026: the class or classes she is interested in, as cards to tap.
+          const picked = Array.isArray(value) ? (value as string[]) : [];
+          return (
+            <fieldset key={q.key} aria-describedby={errorId} aria-invalid={bad || undefined}>
+              <legend className="block text-sm font-medium mb-1">
+                {label}
+                {q.required && ' *'}
+              </legend>
+              <div className="grid gap-2 sm:grid-cols-2">
+                {q.options.map((o) => {
+                  const on = picked.includes(o.value);
+                  return (
+                    <label
+                      key={o.value}
+                      className={`flex items-center gap-2 rounded-lg border px-3 py-3 text-sm cursor-pointer ${
+                        on ? 'border-primary bg-primary/10 font-medium' : 'border-border'
+                      }`}
+                    >
+                      <input
+                        type="checkbox"
+                        value={o.value}
+                        checked={on}
+                        onChange={(e) =>
+                          onChange(q.key, e.target.checked ? [...picked, o.value] : picked.filter((v) => v !== o.value))
+                        }
+                      />
+                      {o.label[lang] || o.label.en}
+                    </label>
+                  );
+                })}
+              </div>
+              {error}
+            </fieldset>
+          );
+        }
+
         if (q.type === 'multi_select') {
           const picked = Array.isArray(value) ? (value as string[]) : [];
           return (

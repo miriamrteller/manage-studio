@@ -32,10 +32,21 @@ export function ClassLinkPicker({
   classes,
   selected,
   onChange,
+  legend,
+  hint,
+  notes,
+  disabledIds,
 }: {
   classes: PickableClass[];
   selected: string[];
   onChange: (ids: string[]) => void;
+  /** Other wording (e.g. the trial classes); defaults to the class link's. */
+  legend?: string;
+  hint?: string;
+  /** A line under a class, e.g. its trial day and places left. */
+  notes?: Record<string, string>;
+  /** Classes shown but not tickable (e.g. already enrolled). */
+  disabledIds?: string[];
 }) {
   const { t, i18n } = useTranslation();
   const id = useId();
@@ -44,30 +55,33 @@ export function ClassLinkPicker({
 
   return (
     <fieldset className="space-y-2" aria-describedby={`${id}-hint`}>
-      <legend className="text-sm font-medium">{t('client_actions.link.which_classes')}</legend>
+      <legend className="text-sm font-medium">{legend ?? t('client_actions.link.which_classes')}</legend>
       <p id={`${id}-hint`} className="text-xs text-muted-foreground">
-        {t('client_actions.link.which_classes_hint')}
+        {hint ?? t('client_actions.link.which_classes_hint')}
       </p>
       <ul className="grid gap-2 sm:grid-cols-2">
         {classes.map((c) => {
-          const on = selected.includes(c.id);
+          const off = disabledIds?.includes(c.id) ?? false;
+          const on = !off && selected.includes(c.id);
+          const note = notes?.[c.id];
           const ages = formatAgeRange(c.min_age ?? null, c.max_age ?? null);
           return (
             <li key={c.id}>
               <label
                 htmlFor={`${id}-${c.id}`}
-                className={`grid cursor-pointer grid-cols-[auto_1fr] gap-x-2 rounded-lg border p-3 text-sm ${on ? 'border-primary bg-primary/5' : 'border-gray-200'}`}
+                className={`grid grid-cols-[auto_1fr] gap-x-2 rounded-lg border p-3 text-sm ${off ? 'cursor-not-allowed opacity-60' : 'cursor-pointer'} ${on ? 'border-primary bg-primary/5' : 'border-gray-200'}`}
               >
                 <input
                   id={`${id}-${c.id}`}
                   type="checkbox"
                   className="mt-0.5 row-span-2 rounded border-gray-300"
                   checked={on}
+                  disabled={off}
                   onChange={(e) => toggle(c.id, e.target.checked)}
                 />
                 <span className="font-medium">{c.name}</span>
                 <span className="col-start-2 text-xs text-muted-foreground">
-                  {[classWhen(c, i18n.language), ages ? t('client_actions.link.ages', { ages }) : null].filter(Boolean).join(' · ')}
+                  {[classWhen(c, i18n.language), ages ? t('client_actions.link.ages', { ages }) : null, note ?? null].filter(Boolean).join(' · ')}
                 </span>
               </label>
             </li>

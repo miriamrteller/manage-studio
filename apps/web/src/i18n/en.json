@@ -837,7 +837,10 @@
         "link_needs_email": "Add an email to send the link",
         "trial_signed": "Free trial booked: form signed",
         "trial_not_signed": "Free trial asked for: form not signed yet",
-        "trial_see_form": "See the form"
+        "trial_see_form": "See the form",
+        "trial_line_booked": "Free trial {{day}}, {{name}}: form signed",
+        "trial_line_sent": "Free trial {{day}}, {{name}}: link sent, form not signed yet",
+        "trial_line_waitlisted": "Waiting list for a free trial: {{name}}"
       },
       "named_forms": {
         "title": "Forms",
@@ -6170,6 +6173,31 @@
     "payment": {
       "button": "Record a payment",
       "title": "Record a payment from {{name}}"
+    },
+    "trial": {
+      "button": "Send trial link",
+      "title": "Send a free trial",
+      "which_classes": "Which trial class or classes?",
+      "which_classes_hint": "Each class is its next lesson with a place. A full class puts them on its waiting list, and they get the link automatically when a place frees.",
+      "note_available": "Trial {{day}}",
+      "note_places_one": "Trial {{day}}, 1 place left",
+      "note_places_other": "Trial {{day}}, {{count}} places left",
+      "note_full": "Full on {{day}}: joins the waiting list",
+      "note_waitlisted": "On the waiting list",
+      "note_sent": "Link sent for {{day}}: sends it again",
+      "note_booked": "Booked for {{day}}: sends the details again",
+      "note_enrolled": "Already enrolled",
+      "note_tried": "Already had a trial",
+      "note_no_date": "No coming lesson",
+      "preview_one": "See the email",
+      "preview_other": "See the emails ({{count}}, one per class)",
+      "send_one": "Send",
+      "send_other": "Send to {{count}}",
+      "skipped": "Not sent to {{names}}: already enrolled, already had a trial, or no email.",
+      "nothing_to_send": "nothing to send for the classes chosen",
+      "result_sent": "trial link sent",
+      "result_waitlisted": "added to the waiting list",
+      "result_failed": "could not send, please try again"
     }
   }
 }

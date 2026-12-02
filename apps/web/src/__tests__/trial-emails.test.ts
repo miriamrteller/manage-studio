@@ -60,9 +60,9 @@ describe('trial config', () => {
     expect(trialOfferingId(config, {})).toBeNull();
   });
 
-  it('is off without dates, a question or classes', () => {
+  it('is off without a question or classes; no dates = each trial has its own day', () => {
     expect(parseTrialConfig({})).toBeNull();
-    expect(parseTrialConfig({ trial: { dates: [], class_question: 'c_cls', class_offerings: [A] } })).toBeNull();
+    expect(parseTrialConfig({ trial: { dates: [], class_question: 'c_cls', class_offerings: [A] } })?.dates).toEqual([]);
     expect(parseTrialConfig({ trial: { dates: ['2026-12-02'], class_question: 'c_cls', class_offerings: [] } })).toBeNull();
   });
 

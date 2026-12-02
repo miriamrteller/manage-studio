@@ -31,6 +31,34 @@ import { SendLinkDialog } from '@/features/client-actions/SendLinkDialog';
 import { ClientDiscountDialog } from '@/features/client-actions/ClientDiscountDialog';
 import { uniqueEmails, type ClientTarget } from '@/features/client-actions/clientActionsService';
 import { idsInAnswers } from '@/features/client-actions/classSuggestions';
+import { SendTrialDialog, trialDay } from '@/features/client-actions/SendTrialDialog';
+import { useLeadTrials, type LeadTrialSummary, type TrialClass } from '@/features/client-actions/trialService';
+
+/** The lead's trials the studio sent: "Free trial Wed 9 Dec, Grades 3–5: form not signed yet". */
+function TrialLines({ summary, classes }: { summary: LeadTrialSummary | undefined; classes: TrialClass[] }) {
+  const { t, i18n } = useTranslation();
+  const lang = i18n.language?.startsWith('he') ? 'he' : 'en';
+  const shown = (summary?.classes ?? []).filter((c) => c.state === 'booked' || c.state === 'sent' || c.state === 'waitlisted');
+  if (shown.length === 0) return null;
+  return (
+    <>
+      {shown.map((c) => {
+        const cls = classes.find((x) => x.id === c.offeringId);
+        const name = (lang === 'he' ? cls?.he : cls?.en) ?? '';
+        const day = c.date ? trialDay(c.date, lang) : '';
+        return (
+          <span
+            key={c.offeringId}
+            data-testid="lead-trial-class"
+            className={`block text-xs font-medium ${c.state === 'booked' ? 'text-green-800' : 'text-amber-800'}`}
+          >
+            {t(`pages.crm.leads.trial_line_${c.state}`, { day, name })}
+          </span>
+        );
+      })}
+    </>
+  );
+}
 
 /** A lead as an action target, with what points to classes (the class asked about, answers, birthday). */
 function leadTarget(lead: Lead, lang: 'en' | 'he'): ClientTarget {
@@ -174,6 +202,7 @@ export function LeadsList() {
     deleteLead,
     deleteError,
     isDeleting,
+    invalidateLeads,
   } = useLeads();
   const navigate = useNavigate();
   // The Confirm button in a shoot request email: ?lead=<id>&confirm=1 opens
@@ -242,6 +271,12 @@ export function LeadsList() {
   const [tickedIds, setTickedIds] = useState<Set<string>>(new Set());
   const ticked = allLeads.filter((l) => tickedIds.has(l.id));
   const [bulkOpen, setBulkOpen] = useState<'email' | 'link' | 'discount' | null>(null);
+  // Free trials the studio sends (owner, 2 Dec 2026): statuses for the leads, and the dialog.
+  const trials = useLeadTrials(
+    allLeads.map((l) => l.id),
+    linkKind === 'class_link',
+  );
+  const [trialLeads, setTrialLeads] = useState<Lead[] | null>(null);
   // A lead's own Send class list button: choose the classes and see the email first.
   const [classLinkLead, setClassLinkLead] = useState<Lead | null>(null);
   const toggleLead = (id: string, on: boolean) =>
@@ -552,6 +587,11 @@ export function LeadsList() {
           <Button variant="outline" size="sm" onClick={() => setBulkOpen('link')}>
             {t('client_actions.link.button')}
           </Button>
+          {trials.data && trials.data.classes.length > 0 && (
+            <Button variant="outline" size="sm" onClick={() => setTrialLeads(ticked)}>
+              {t('client_actions.trial.button')}
+            </Button>
+          )}
           {classes && (
             <Button variant="outline" size="sm" onClick={() => setBulkOpen('discount')}>
               {t('client_actions.discount.button')}
@@ -589,6 +629,21 @@ export function LeadsList() {
           onClose={() => setClassLinkLead(null)}
           onSent={() => {
             if (classLinkLead.stage === 'new') updateStage({ id: classLinkLead.id, stage: 'contacted' });
+          }}
+        />
+      )}
+      {trialLeads && trials.data && (
+        <SendTrialDialog
+          recipients={trialLeads.map((l) => ({ id: l.id, name: l.name, email: l.email }))}
+          classes={trials.data.classes}
+          summaries={trials.data.leads}
+          onClose={() => {
+            setTrialLeads(null);
+            void trials.refresh();
+          }}
+          onSent={() => {
+            void trials.refresh();
+            void invalidateLeads?.();
           }}
         />
       )}
@@ -673,7 +728,8 @@ export function LeadsList() {
                         {t('pages.crm.leads.converted')}
                       </span>
                     )}
-                    {lead.trial_requested_at && (
+                    <TrialLines summary={trials.data?.leads[lead.id]} classes={trials.data?.classes ?? []} />
+                    {lead.trial_requested_at && !trials.data?.leads[lead.id]?.classes.some((c) => c.trialId) && (
                       <span
                         data-testid="lead-trial"
                         className={`block text-xs font-medium ${lead.trial_waiver_evidence_id ? 'text-green-800' : 'text-amber-800'}`}
@@ -788,9 +844,16 @@ export function LeadsList() {
                       {lead.converted_account_id || lead.stage === 'won' || lead.stage === 'lost' ? null : (
                         linkKind === 'class_link' ? (
                           lead.email ? (
-                            <Button variant="primary" size="sm" onClick={() => setClassLinkLead(lead)}>
-                              {t('pages.crm.leads.send_class_link')}
-                            </Button>
+                            <span className="inline-flex flex-col items-start gap-1">
+                              <Button variant="primary" size="sm" onClick={() => setClassLinkLead(lead)}>
+                                {t('pages.crm.leads.send_class_link')}
+                              </Button>
+                              {trials.data?.leads[lead.id]?.canSend && (
+                                <Button variant="outline" size="sm" onClick={() => setTrialLeads([lead])}>
+                                  {t('client_actions.trial.button')}
+                                </Button>
+                              )}
+                            </span>
                           ) : (
                             <span className="text-xs text-muted-foreground">{t('pages.crm.leads.link_needs_email')}</span>
                           )

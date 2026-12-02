@@ -3099,6 +3099,67 @@ export type Database = {
           },
         ]
       }
+      lead_trials: {
+        Row: {
+          created_at: string
+          id: string
+          lead_id: string
+          offered_at: string | null
+          offering_id: string
+          sent_at: string | null
+          tenant_id: string
+          trial_date: string | null
+          updated_at: string
+          waitlist_at: string | null
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          lead_id: string
+          offered_at?: string | null
+          offering_id: string
+          sent_at?: string | null
+          tenant_id: string
+          trial_date?: string | null
+          updated_at?: string
+          waitlist_at?: string | null
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          lead_id?: string
+          offered_at?: string | null
+          offering_id?: string
+          sent_at?: string | null
+          tenant_id?: string
+          trial_date?: string | null
+          updated_at?: string
+          waitlist_at?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "lead_trials_lead_id_fkey"
+            columns: ["lead_id"]
+            isOneToOne: false
+            referencedRelation: "leads"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "lead_trials_offering_id_fkey"
+            columns: ["offering_id"]
+            isOneToOne: false
+            referencedRelation: "offerings"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "lead_trials_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "tenants"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       leads: {
         Row: {
           answers: Json

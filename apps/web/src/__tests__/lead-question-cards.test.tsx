@@ -67,4 +67,24 @@ describe('trial form questions', () => {
     fireEvent.click(screen.getByLabelText('Grades 1–2 · Wed 4:30'));
     expect(onChange).toHaveBeenCalledWith('c_cls', '0');
   });
+  it('the class or classes she is interested in: cards to tick, several allowed', () => {
+    const onChange = vi.fn();
+    render(
+      <LeadQuestionFields
+        questions={[{ ...cls, type: 'multi_select' }]}
+        values={{ c_cls: ['0'] }}
+        invalid={[]}
+        lang="en"
+        onChange={onChange}
+        requiredHint="required"
+        invalidHint="invalid"
+      />,
+    );
+    const first = screen.getByRole('checkbox', { name: /Grades 1–2/ });
+    const second = screen.getByRole('checkbox', { name: /Grades 3–5/ });
+    expect(first).toBeChecked();
+    expect(second).not.toBeChecked();
+    fireEvent.click(second);
+    expect(onChange).toHaveBeenCalledWith('c_cls', ['0', '1']);
+  });
 });
