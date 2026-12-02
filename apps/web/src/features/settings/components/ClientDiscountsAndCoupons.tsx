@@ -1,5 +1,7 @@
 import { useId, useState, type FormEvent } from 'react';
 import { useTranslation } from 'react-i18next';
+import { Link } from 'react-router-dom';
+import { personPagePath } from '@/features/people/lib/personPagePath';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { formatCurrency } from '@shared/format';
 import { Button } from '@/components/ui/button';
@@ -7,11 +9,8 @@ import { Input } from '@/components/ui/input';
 import { supabase } from '@/lib/supabase';
 import { useTenant } from '@/hooks/useTenant';
 import {
-  clientDiscountToRow,
   couponToRow,
-  DEFAULT_CLIENT_DISCOUNT_INPUT,
   DEFAULT_COUPON_INPUT,
-  type ClientDiscountInput,
   type CouponAppliesTo,
   type CouponInput,
   type DiscountUnit,
@@ -73,16 +72,17 @@ function UnitSelect({
   );
 }
 
-/** Discounts for particular clients, matched on the child's or a parent's email at enrolment. */
+/**
+ * Discounts for particular clients: the list, by client name, each linked to their page. A
+ * special price is given from the client (their page, or ticked rows in Clients or Leads), never
+ * by typing an email here (owner, 2 Dec 2026).
+ */
 export function ClientDiscountsSection() {
   const { t } = useTranslation();
   const tenant = useTenant();
   const queryClient = useQueryClient();
   const id = useId();
   const amountText = useAmountText();
-  const [form, setForm] = useState<ClientDiscountInput>(DEFAULT_CLIENT_DISCOUNT_INPUT);
-  const [invalid, setInvalid] = useState<Array<'email' | 'value'>>([]);
-  const [duplicate, setDuplicate] = useState(false);
   const key = ['class-discount-clients', tenant?.id];
 
   const list = useQuery({
@@ -99,16 +99,27 @@ export function ClientDiscountsSection() {
     },
   });
 
-  const add = useMutation({
-    mutationFn: async (row: ReturnType<typeof clientDiscountToRow> & { ok: true }) => {
-      const { error } = await supabase.from('class_discount_clients').insert({ tenant_id: tenant!.id, ...row.row });
+  // Who each email belongs to: the people in OpalSwift with that email (a parent's email names
+  // the parent's family's children too, through the client's own page).
+  const emails = (list.data ?? []).map((row) => row.email);
+  const owners = useQuery({
+    queryKey: ['class-discount-client-names', tenant?.id, emails.join(',')],
+    enabled: Boolean(tenant?.id) && emails.length > 0,
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from('people')
+        .select('id, name, email')
+        .eq('tenant_id', tenant!.id)
+        .or(emails.slice(0, 200).map((email) => `email.ilike."${email.replace(/"/g, '')}"`).join(','));
       if (error) throw error;
+      const byEmail = new Map<string, Array<{ id: string; name: string }>>();
+      for (const person of (data ?? []) as Array<{ id: string; name: string; email: string | null }>) {
+        const k = person.email?.trim().toLowerCase();
+        if (!k) continue;
+        byEmail.set(k, [...(byEmail.get(k) ?? []), { id: person.id, name: person.name }]);
+      }
+      return byEmail;
     },
-    onSuccess: async () => {
-      setForm(DEFAULT_CLIENT_DISCOUNT_INPUT);
-      await queryClient.invalidateQueries({ queryKey: key });
-    },
-    onError: (error: { code?: string }) => setDuplicate(error?.code === UNIQUE_VIOLATION),
   });
 
   const remove = useMutation({
@@ -121,22 +132,6 @@ export function ClientDiscountsSection() {
 
   if (!tenant) return null;
 
-  const set = <K extends keyof ClientDiscountInput>(k: K, v: ClientDiscountInput[K]) => {
-    setInvalid([]);
-    setDuplicate(false);
-    setForm((f) => ({ ...f, [k]: v }));
-  };
-
-  const onAdd = (event: FormEvent) => {
-    event.preventDefault();
-    const result = clientDiscountToRow(form);
-    if (!result.ok) {
-      setInvalid(result.invalid);
-      return;
-    }
-    add.mutate(result);
-  };
-
   const rows = list.data ?? [];
   return (
     <section className="space-y-3 rounded-lg border border-gray-200 p-4" aria-labelledby={`${id}-title`}>
@@ -144,78 +139,49 @@ export function ClientDiscountsSection() {
         {t('settings.class_discounts.clients_title')}
       </h3>
       <p className="text-xs text-muted-foreground">{t('settings.class_discounts.clients_hint')}</p>
+      <p className="text-sm">
+        {t('client_actions.discount.settings_how')}{' '}
+        <Link className="underline" to="/admin/people">
+          {t('client_actions.discount.settings_go')}
+        </Link>
+      </p>
       {rows.length === 0 ? (
         <p className="text-sm text-muted-foreground">{t('settings.class_discounts.clients_empty')}</p>
       ) : (
         <ul className="divide-y text-sm">
-          {rows.map((row) => (
-            <li key={row.id} className="flex flex-wrap items-center justify-between gap-2 py-2">
-              <span>
-                <span dir="ltr">{row.email}</span> · {amountText(row.unit, row.value)}
-                {row.note && <span className="text-muted-foreground"> · {row.note}</span>}
-              </span>
-              <Button size="sm" variant="ghost" onClick={() => remove.mutate(row.id)}>
-                {t('settings.class_discounts.remove')}
-              </Button>
-            </li>
-          ))}
+          {rows.map((row) => {
+            const people = owners.data?.get(row.email) ?? [];
+            return (
+              <li key={row.id} className="flex flex-wrap items-center justify-between gap-2 py-2">
+                <span>
+                  {people.length > 0 ? (
+                    people.map((person, i) => (
+                      <span key={person.id}>
+                        {i > 0 && ', '}
+                        <Link className="underline" to={personPagePath(person.id)}>
+                          {person.name}
+                        </Link>
+                      </span>
+                    ))
+                  ) : (
+                    <span dir="ltr">{row.email}</span>
+                  )}{' '}
+                  · {amountText(row.unit, row.value)}
+                  {row.note && <span className="text-muted-foreground"> · {row.note}</span>}
+                </span>
+                <Button size="sm" variant="ghost" onClick={() => remove.mutate(row.id)}>
+                  {t('settings.class_discounts.remove')}
+                </Button>
+              </li>
+            );
+          })}
         </ul>
       )}
-      <form className="flex flex-wrap items-end gap-3" onSubmit={onAdd}>
-        <div className="space-y-1">
-          <label htmlFor={`${id}-email`} className="block text-sm font-medium">
-            {t('settings.class_discounts.clients_email')}
-          </label>
-          <Input
-            id={`${id}-email`}
-            type="email"
-            dir="ltr"
-            value={form.email}
-            aria-invalid={invalid.includes('email') || duplicate || undefined}
-            onChange={(e) => set('email', e.target.value)}
-          />
-        </div>
-        <div className="space-y-1">
-          <span id={`${id}-unit`} className="block text-sm font-medium">
-            {t('settings.class_discounts.unit_label')}
-          </span>
-          <UnitSelect value={form.unit} onChange={(u) => set('unit', u)} labelledBy={`${id}-unit`} />
-        </div>
-        <div className="space-y-1">
-          <label htmlFor={`${id}-value`} className="block text-sm font-medium">
-            {t('settings.class_discounts.value')}
-          </label>
-          <Input
-            id={`${id}-value`}
-            type="number"
-            className="w-24"
-            inputMode={form.unit === 'amount' ? 'decimal' : 'numeric'}
-            value={form.value}
-            aria-invalid={invalid.includes('value') || undefined}
-            onChange={(e) => set('value', e.target.value)}
-          />
-        </div>
-        <div className="space-y-1">
-          <label htmlFor={`${id}-note`} className="block text-sm font-medium">
-            {t('settings.class_discounts.note')}
-          </label>
-          <Input id={`${id}-note`} value={form.note} onChange={(e) => set('note', e.target.value)} />
-        </div>
-        <Button type="submit" size="sm" variant="outline" isLoading={add.isPending}>
-          {t('settings.class_discounts.clients_add')}
-        </Button>
-      </form>
-      <p aria-live="polite" className="text-xs text-error">
-        {invalid.includes('email')
-          ? t('settings.class_discounts.invalid_email')
-          : invalid.includes('value')
-            ? t(`settings.class_discounts.invalid_${form.unit}`)
-            : duplicate
-              ? t('settings.class_discounts.duplicate_email')
-              : add.error || remove.error || list.error
-                ? t('settings.class_discounts.error')
-                : ''}
-      </p>
+      {(remove.error || list.error) && (
+        <p role="alert" className="text-xs text-error">
+          {t('settings.class_discounts.error')}
+        </p>
+      )}
     </section>
   );
 }

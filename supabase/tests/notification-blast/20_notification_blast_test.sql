@@ -117,6 +117,41 @@ BEGIN
   RAISE NOTICE 'ok  scope "leads" = open leads with an email, newest per email, this studio only';
 END $$;
 
+-- 11. Ticked clients (resolve_people_blast_recipients): a child reaches the
+--     family contact, one email per family, no enrolment needed, a person with
+--     no family is written to directly; opt-outs, no email and other studios
+--     are left out.
+SET session_replication_role = replica;
+INSERT INTO people (id, tenant_id, name, email) VALUES
+ ('c0000000-0000-4000-8000-0000000000c5','a0000000-0000-4000-8000-000000000001','Gil (no family)','gil@x.test');
+SET session_replication_role = origin;
+DO $$
+DECLARE
+  tenant1 CONSTANT UUID := 'a0000000-0000-4000-8000-000000000001';
+  names TEXT[];
+BEGIN
+  -- Ari is a child in "Alice & Ari": the email goes to Alice. Ticking Alice too
+  -- still sends one email.
+  SELECT array_agg(recipient_name ORDER BY recipient_name) INTO names FROM resolve_people_blast_recipients(
+    tenant1, ARRAY['c0000000-0000-4000-8000-00000000000c','c0000000-0000-4000-8000-00000000000a']::uuid[]);
+  IF names IS DISTINCT FROM ARRAY['Alice'] THEN
+    RAISE EXCEPTION 'FAIL people: child to parent got %, expected {Alice}', names;
+  END IF;
+  RAISE NOTICE 'ok  ticked child reaches the family contact, once';
+
+  -- Carol has no enrolment (included), Dan no email, Erin/Finn opted out,
+  -- Gil has no family (written to directly), Dina is another studio's.
+  SELECT array_agg(recipient_name ORDER BY recipient_name) INTO names FROM resolve_people_blast_recipients(
+    tenant1, ARRAY[
+      'c0000000-0000-4000-8000-0000000000c1','c0000000-0000-4000-8000-0000000000c2',
+      'c0000000-0000-4000-8000-0000000000c3','c0000000-0000-4000-8000-0000000000c4',
+      'c0000000-0000-4000-8000-0000000000c5','c0000000-0000-4000-8000-00000000000d']::uuid[]);
+  IF names IS DISTINCT FROM ARRAY['Carol','Gil (no family)'] THEN
+    RAISE EXCEPTION 'FAIL people: got %, expected {Carol,Gil (no family)}', names;
+  END IF;
+  RAISE NOTICE 'ok  ticked clients: no enrolment needed; opt-outs, no email, other studio left out';
+END $$;
+
 -- 8. The admin-facing preview RPC (what the form calls) returns Carol...
 SELECT set_config('request.jwt.claim.sub', 'b0000000-0000-4000-8000-00000000000e', false);
 DO $$
@@ -139,6 +174,28 @@ BEGIN
 EXCEPTION WHEN OTHERS THEN
   IF SQLERRM <> 'Forbidden' THEN RAISE; END IF;
   RAISE NOTICE 'ok  preview RPC still refuses non-admins';
+END $$;
+
+-- 12. The ticked-clients preview works for the admin and refuses others.
+SELECT set_config('request.jwt.claim.sub', 'b0000000-0000-4000-8000-00000000000e', false);
+DO $$
+DECLARE names TEXT[];
+BEGIN
+  SELECT array_agg(recipient_name) INTO names FROM preview_people_blast_recipients(
+    ARRAY['c0000000-0000-4000-8000-0000000000c1']::uuid[]);
+  IF names IS DISTINCT FROM ARRAY['Carol'] THEN
+    RAISE EXCEPTION 'FAIL people preview as admin: got %', names;
+  END IF;
+  RAISE NOTICE 'ok  ticked-clients preview as tenant admin';
+END $$;
+SELECT set_config('request.jwt.claim.sub', 'b0000000-0000-4000-8000-00000000000a', false);
+DO $$
+BEGIN
+  PERFORM * FROM preview_people_blast_recipients(ARRAY['c0000000-0000-4000-8000-0000000000c1']::uuid[]);
+  RAISE EXCEPTION 'FAIL people preview allowed a non-admin';
+EXCEPTION WHEN OTHERS THEN
+  IF SQLERRM <> 'Forbidden' THEN RAISE; END IF;
+  RAISE NOTICE 'ok  ticked-clients preview refuses non-admins';
 END $$;
 
 SELECT 'notification blast: all checks passed' AS result;

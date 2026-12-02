@@ -6100,5 +6100,69 @@
       "done": "Done",
       "end": "End tour"
     }
+  },
+  "client_actions": {
+    "group_label": "Actions for this client",
+    "selection_label": "Actions for the ticked rows",
+    "selected_one": "{{count}} ticked",
+    "selected_other": "{{count}} ticked",
+    "clear": "Clear",
+    "select_row": "Tick {{name}}",
+    "select_page": "Tick everyone shown",
+    "stage_label": "Move to stage…",
+    "enrol_one": "Enrol in a class",
+    "enrol_other": "Enrol in a class (one by one)",
+    "email": {
+      "button": "Email",
+      "title": "Email",
+      "to": "It goes to",
+      "nobody": "Nobody to send to: no email on file, or they asked not to get emails.",
+      "people_hint": "For a child, the email goes to the parent. People who asked not to get emails are left out.",
+      "leads_left_out_one": "{{count}} ticked lead is left out (no email, or already enrolled or lost).",
+      "leads_left_out_other": "{{count}} ticked leads are left out (no email, or already enrolled or lost).",
+      "purpose_legend": "What kind of message is this?",
+      "purpose_service": "About their classes (schedule, payments, news)",
+      "purpose_marketing": "An advertisement (only to people who agreed to get offers)",
+      "send_one": "Send to {{count}} person",
+      "send_other": "Send to {{count}} people"
+    },
+    "discount": {
+      "button": "Special price",
+      "title": "Special price",
+      "for": "For:",
+      "hint": "It comes off every class payment from their next enrolment, and covers the whole family (it is kept on the parent's email).",
+      "on_file": "Special prices on file",
+      "has": "{{email}} has {{amount}}",
+      "no_email": "No email on file for {{names}}. Add one on their page first.",
+      "save": "Save special price",
+      "remove": "Remove special price",
+      "saved_one": "Saved.",
+      "saved_other": "Saved for {{count}} families.",
+      "removed_one": "Removed.",
+      "removed_other": "Removed for {{count}} families.",
+      "settings_how": "To give a client a special price, open their page, or tick them in Clients or Leads, and choose Special price.",
+      "settings_go": "Go to Clients"
+    },
+    "link": {
+      "button": "Send a form or link",
+      "title": "Send a form or link",
+      "to": "To:",
+      "nobody": "nobody (no email on file)",
+      "count_one": "{{count}} person",
+      "count_other": "{{count}} people",
+      "no_email": "No email on file for {{names}}, so they are left out.",
+      "what": "What to send",
+      "class_link": "Your class list",
+      "booking_link": "Your booking page",
+      "form": "Form: {{name}}",
+      "general_form": "Your general sign-up form",
+      "send_one": "Send",
+      "send_other": "Send to {{count}} people",
+      "sent": "sent"
+    },
+    "payment": {
+      "button": "Record a payment",
+      "title": "Record a payment from {{name}}"
+    }
   }
 }

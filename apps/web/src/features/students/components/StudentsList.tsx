@@ -38,6 +38,8 @@ import { StudentsFilterDrawer } from './students-list/StudentsFilterDrawer';
 import { StudentsTable } from './students-list/StudentsTable';
 import { StudentsPagination } from './students-list/StudentsPagination';
 import type { Person } from '@shared/schemas';
+import { ClientActions, SelectionBar } from '@/features/client-actions/ClientActions';
+import type { ClientTarget } from '@/features/client-actions/clientActionsService';
 
 export function StudentsList() {
   const { t } = useTranslation();
@@ -74,6 +76,12 @@ export function StudentsList() {
   } | null>(null);
 
   const resetPage = useCallback(() => setPage(1), []);
+
+  // Ticked rows, kept across pages and filters: the bar over the table acts on all of them
+  // (owner, 2 Dec 2026: tick a few clients and email them, give them a price, enrol them...).
+  const [selected, setSelected] = useState<Map<string, { person: Person; target: ClientTarget }>>(new Map());
+  // Enrol for ticked clients: the usual enrol steps, one client after another.
+  const [enrolQueue, setEnrolQueue] = useState<Person[]>([]);
 
   const { sortField, sortOrder, toggleSort } = useSortState<PersonSortField>(
     DEFAULT_PERSON_SORT.field,
@@ -179,6 +187,51 @@ export function StudentsList() {
     });
   }, [familyMap]);
 
+  const targetFor = useCallback(
+    (person: Person): ClientTarget => {
+      const family = person.account_id ? familyMap.get(person.account_id) : undefined;
+      return {
+        personId: person.id,
+        name: person.name,
+        email: resolveGuardianEmail({ person, family: family ?? undefined }),
+        greetName: family?.contact_person_name ?? person.name,
+      };
+    },
+    [familyMap],
+  );
+
+  const onToggleSelect = useCallback(
+    (person: Person, on: boolean) =>
+      setSelected((prev) => {
+        const next = new Map(prev);
+        if (on) next.set(person.id, { person, target: targetFor(person) });
+        else next.delete(person.id);
+        return next;
+      }),
+    [targetFor],
+  );
+  const selectedIds = useMemo(() => new Set(selected.keys()), [selected]);
+  const pageTicked = students.filter((s) => selected.has(s.id)).length;
+  const pageSelection: 'all' | 'some' | 'none' =
+    students.length > 0 && pageTicked === students.length ? 'all' : pageTicked > 0 ? 'some' : 'none';
+  const onTogglePage = (on: boolean) =>
+    setSelected((prev) => {
+      const next = new Map(prev);
+      for (const person of students) {
+        if (on) next.set(person.id, { person, target: targetFor(person) });
+        else next.delete(person.id);
+      }
+      return next;
+    });
+
+  // Open the next client in the enrol queue once the previous one's enrol window has closed.
+  useEffect(() => {
+    if (enrolModalStudent || enrolQueue.length === 0) return;
+    const [next, ...rest] = enrolQueue;
+    setEnrolQueue(rest);
+    openEnrolModal(next);
+  }, [enrolModalStudent, enrolQueue, openEnrolModal]);
+
   const columns = useStudentsListColumns({
     withoutClasses,
     canAdd,
@@ -192,6 +245,8 @@ export function StudentsList() {
     openNewShoot,
     // A name opens the person's own page, with everything about them.
     openDetails: (personId: string) => navigate(personPagePath(personId)),
+    selectedIds,
+    onToggleSelect,
   });
 
   const table = useReactTable({
@@ -307,6 +362,23 @@ export function StudentsList() {
         />
       )}
 
+      <SelectionBar count={selected.size} onClear={() => setSelected(new Map())}>
+        <ClientActions
+          clients={[...selected.values()].map((entry) => entry.target)}
+          extra={
+            teachesClasses ? (
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => setEnrolQueue([...selected.values()].map((entry) => entry.person))}
+              >
+                {t('client_actions.enrol', { count: selected.size })}
+              </Button>
+            ) : undefined
+          }
+        />
+      </SelectionBar>
+
       {/* Table */}
       {students.length > 0 && (
         <StudentsTable
@@ -320,6 +392,8 @@ export function StudentsList() {
           contactPrefsMap={contactPrefsMap}
           jobsByPerson={jobsByPerson}
           onEnrol={canAdd ? (withoutClasses ? openNewShoot : openEnrolModal) : undefined}
+          pageSelection={pageSelection}
+          onTogglePage={onTogglePage}
         />
       )}
 

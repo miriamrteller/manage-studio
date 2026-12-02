@@ -25,6 +25,11 @@ import {
   type LeadStage,
 } from '../services/leadService';
 import { LeadEnrolmentLink } from './LeadEnrolmentLink';
+import { SelectionBar } from '@/features/client-actions/ClientActions';
+import { EmailClientsDialog } from '@/features/client-actions/EmailClientsDialog';
+import { SendLinkDialog } from '@/features/client-actions/SendLinkDialog';
+import { ClientDiscountDialog } from '@/features/client-actions/ClientDiscountDialog';
+import { uniqueEmails } from '@/features/client-actions/clientActionsService';
 
 /**
  * Admin leads page (the Leads tab): the pipeline first — a manual "new lead"
@@ -71,7 +76,7 @@ function LeadRowGroup({ lead, converting, canConvert, onClose, children }: LeadR
       {children}
       {canConvert && converting && (
         <tr>
-          <td colSpan={9} className="px-3 py-2">
+          <td colSpan={10} className="px-3 py-2">
             <ConvertLeadPanel
               leadId={lead.id}
               leadName={lead.name}
@@ -217,6 +222,33 @@ export function LeadsList() {
     [allLeads, source, formFilter, answerKey, answerValue, lang],
   );
   const valuesForKey = answerOptions.find((o) => o.key === answerKey)?.values ?? [];
+
+  // Ticked leads (owner, 2 Dec 2026): email them, send them a link or move their stage together.
+  const [tickedIds, setTickedIds] = useState<Set<string>>(new Set());
+  const ticked = allLeads.filter((l) => tickedIds.has(l.id));
+  const [bulkOpen, setBulkOpen] = useState<'email' | 'link' | 'discount' | null>(null);
+  const toggleLead = (id: string, on: boolean) =>
+    setTickedIds((prev) => {
+      const next = new Set(prev);
+      if (on) next.add(id);
+      else next.delete(id);
+      return next;
+    });
+  const shownTicked = leads.filter((l) => tickedIds.has(l.id)).length;
+  const toggleShown = (on: boolean) =>
+    setTickedIds((prev) => {
+      const next = new Set(prev);
+      for (const l of leads) {
+        if (on) next.add(l.id);
+        else next.delete(l.id);
+      }
+      return next;
+    });
+  const moveTickedTo = (stage: LeadStage) => {
+    for (const l of ticked) {
+      if (l.stage !== stage && l.converted_account_id === null) updateStage({ id: l.id, stage });
+    }
+  };
 
   const [showForm, setShowForm] = useState(false);
   const [name, setName] = useState('');
@@ -495,11 +527,83 @@ export function LeadsList() {
         </p>
       )}
 
+      <SelectionBar count={ticked.length} onClear={() => setTickedIds(new Set())}>
+        <div className="flex flex-wrap items-center gap-2" role="group" aria-label={t('client_actions.group_label')}>
+          <Button variant="outline" size="sm" onClick={() => setBulkOpen('email')}>
+            {t('client_actions.email.button')}
+          </Button>
+          <Button variant="outline" size="sm" onClick={() => setBulkOpen('link')}>
+            {t('client_actions.link.button')}
+          </Button>
+          {classes && (
+            <Button variant="outline" size="sm" onClick={() => setBulkOpen('discount')}>
+              {t('client_actions.discount.button')}
+            </Button>
+          )}
+          <label className="sr-only" htmlFor="leads-bulk-stage">
+            {t('client_actions.stage_label')}
+          </label>
+          <select
+            id="leads-bulk-stage"
+            className="border rounded px-2 py-1 text-sm"
+            value=""
+            disabled={isUpdatingStage}
+            onChange={(e) => e.target.value && moveTickedTo(e.target.value as LeadStage)}
+          >
+            <option value="">{t('client_actions.stage_label')}</option>
+            {stagesFor(classes).map((stage) => (
+              <option key={stage} value={stage}>
+                {t(`pages.crm.leads.stage_${stage}`)}
+              </option>
+            ))}
+          </select>
+        </div>
+      </SelectionBar>
+      {bulkOpen === 'email' && (
+        <EmailClientsDialog
+          target={{ kind: 'leads', emails: uniqueEmails(ticked) }}
+          onClose={() => setBulkOpen(null)}
+        />
+      )}
+      {bulkOpen === 'discount' && (
+        <ClientDiscountDialog
+          clients={ticked.map((l) => ({ personId: null, name: l.name, email: l.email }))}
+          onClose={() => setBulkOpen(null)}
+        />
+      )}
+      {bulkOpen === 'link' && (
+        <SendLinkDialog
+          recipients={ticked.map((l) => ({ personId: null, name: l.name, email: l.email }))}
+          onClose={() => setBulkOpen(null)}
+          onSent={(emails) => {
+            // As with the row's own button: a New lead that got a link is now Contacted.
+            const reached = new Set(emails.map((e) => e.toLowerCase()));
+            for (const l of ticked) {
+              if (l.stage === 'new' && l.email && reached.has(l.email.trim().toLowerCase())) {
+                updateStage({ id: l.id, stage: 'contacted' });
+              }
+            }
+          }}
+        />
+      )}
+
       {leads.length > 0 && (
         <div className="card overflow-x-auto stack-on-phone">
           <table className="w-full text-sm">
             <thead>
               <tr>
+                <th className="px-3 py-2 text-start">
+                  <input
+                    type="checkbox"
+                    className="rounded border-gray-300"
+                    checked={leads.length > 0 && shownTicked === leads.length}
+                    ref={(el) => {
+                      if (el) el.indeterminate = shownTicked > 0 && shownTicked < leads.length;
+                    }}
+                    onChange={(e) => toggleShown(e.target.checked)}
+                    aria-label={t('client_actions.select_page')}
+                  />
+                </th>
                 <th className="px-3 py-2 text-start">{t('pages.crm.leads.name')}</th>
                 <th className="px-3 py-2 text-start">{t('pages.crm.leads.contact')}</th>
                 <th className="px-3 py-2 text-start">{t('pages.crm.leads.channel')}</th>
@@ -526,6 +630,15 @@ export function LeadsList() {
                   lead={lead}
                 >
                 <tr>
+                  <td className="px-3 py-2">
+                    <input
+                      type="checkbox"
+                      className="rounded border-gray-300"
+                      checked={tickedIds.has(lead.id)}
+                      onChange={(e) => toggleLead(lead.id, e.target.checked)}
+                      aria-label={t('client_actions.select_row', { name: lead.name })}
+                    />
+                  </td>
                   <td className="px-3 py-2 font-medium">
                     {lead.name}
                     {lead.converted_account_id && (

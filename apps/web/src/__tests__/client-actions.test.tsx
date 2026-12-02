@@ -1,0 +1,200 @@
+/**
+ * Actions start from the client (owner, 2 Dec 2026): email, special price and links are run on
+ * the clients (or leads) the admin ticked, or one client from their page; nobody types an email.
+ * Run: pnpm -C apps/web test client-actions
+ */
+import { describe, it, expect, vi, beforeEach, beforeAll } from 'vitest';
+import { render, screen, fireEvent, waitFor } from '@testing-library/react';
+import { MemoryRouter } from 'react-router-dom';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import type { ReactNode } from 'react';
+
+const invoke = vi.hoisted(() => vi.fn());
+const rpc = vi.hoisted(() => vi.fn());
+const upsert = vi.hoisted(() => vi.fn());
+const from = vi.hoisted(() => vi.fn());
+
+vi.mock('react-i18next', () => ({
+  useTranslation: () => ({
+    t: (k: string, o?: Record<string, unknown>) => (o && 'count' in o ? `${k}:${o.count}` : k),
+    i18n: { language: 'en' },
+  }),
+}));
+vi.mock('@/lib/supabase', () => ({ supabase: { functions: { invoke }, rpc, from } }));
+vi.mock('@/hooks/useTenant', () => ({ useTenant: () => ({ id: 't1', name: 'Bella Ballet', currency: 'ILS' }) }));
+vi.mock('@/hooks/useWorkModes', () => ({
+  useWorkModes: () => ({ classes: true, appointments: false, projects: false, families: true }),
+}));
+vi.mock('@/features/crm/hooks/useNamedForms', () => ({
+  useNamedForms: () => ({
+    forms: [
+      { id: 'f1', slug: 'trial', name: 'Free trial', active: true, ends_on: null },
+      { id: 'f2', slug: 'old', name: 'Old form', active: true, ends_on: '2020-01-01' },
+    ],
+    counts: {},
+    isLoading: false,
+    error: null,
+  }),
+}));
+
+import { EmailClientsDialog } from '@/features/client-actions/EmailClientsDialog';
+import { ClientDiscountDialog } from '@/features/client-actions/ClientDiscountDialog';
+import { SendLinkDialog, linkChoices } from '@/features/client-actions/SendLinkDialog';
+import { uniqueEmails } from '@/features/client-actions/clientActionsService';
+import { ClientDiscountsSection } from '@/features/settings/components/ClientDiscountsAndCoupons';
+
+function wrap(ui: ReactNode) {
+  const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+  return render(
+    <QueryClientProvider client={client}>
+      <MemoryRouter>{ui}</MemoryRouter>
+    </QueryClientProvider>,
+  );
+}
+
+/** A query builder that resolves to `rows` however it is chained. */
+function builder(rows: unknown[]) {
+  const result = Promise.resolve({ data: rows, error: null });
+  const b: Record<string, unknown> = {};
+  for (const name of ['select', 'eq', 'in', 'or', 'order', 'delete']) b[name] = () => b;
+  b.upsert = upsert;
+  b.then = (ok: (v: unknown) => unknown, bad: (e: unknown) => unknown) => result.then(ok, bad);
+  return b;
+}
+
+beforeAll(() => {
+  HTMLDialogElement.prototype.showModal = function () {
+    this.setAttribute('open', '');
+  };
+  HTMLDialogElement.prototype.close = function () {
+    this.removeAttribute('open');
+  };
+});
+
+beforeEach(() => {
+  invoke.mockReset();
+  rpc.mockReset();
+  upsert.mockReset();
+  from.mockReset();
+});
+
+describe('Email the ticked clients', () => {
+  it('shows who it goes to, then sends to the ticked people (not a typed list)', async () => {
+    rpc.mockResolvedValue({
+      data: [{ recipient_email: 'mum@example.test', recipient_name: 'Mum', person_id: 'p-mum', account_member_id: null, account_name: null, class_names: null }],
+      error: null,
+    });
+    invoke.mockResolvedValue({ data: { sent: 1, failed: 0, total: 1 }, error: null });
+    wrap(<EmailClientsDialog target={{ kind: 'people', personIds: ['child-1', 'child-2'] }} onClose={() => {}} />);
+
+    await waitFor(() => expect(screen.getByTestId('email-recipients').textContent).toContain('mum@example.test'));
+    expect(rpc).toHaveBeenCalledWith('preview_people_blast_recipients', { p_person_ids: ['child-1', 'child-2'] });
+
+    fireEvent.change(screen.getByLabelText('pages.notifications.subject_label'), { target: { value: 'No class Wednesday' } });
+    const body = screen.getByLabelText('pages.notifications.body_label') as HTMLTextAreaElement;
+    fireEvent.change(body, { target: { value: body.value.replace('\n\n\n\n', '\n\nThere is no class this Wednesday.\n\n') } });
+    fireEvent.click(screen.getByRole('button', { name: 'client_actions.email.send:1' }));
+
+    await waitFor(() => expect(invoke).toHaveBeenCalledOnce());
+    const [fn, { body: sent }] = invoke.mock.calls[0];
+    expect(fn).toBe('send-notification');
+    expect(sent).toMatchObject({ mode: 'admin_blast', tenantId: 't1', scope: 'people', personIds: ['child-1', 'child-2'], subject: 'No class Wednesday', purpose: 'service' });
+  });
+
+  it('for leads, only open leads that were ticked are sent to', async () => {
+    rpc.mockResolvedValue({
+      data: [
+        { recipient_email: 'a@example.test', recipient_name: 'A', person_id: null },
+        { recipient_email: 'b@example.test', recipient_name: 'B (not ticked)', person_id: null },
+      ],
+      error: null,
+    });
+    wrap(<EmailClientsDialog target={{ kind: 'leads', emails: ['A@example.test', 'gone@example.test'] }} onClose={() => {}} />);
+    await waitFor(() => expect(screen.getByTestId('email-recipients').textContent).toContain('a@example.test'));
+    expect(screen.getByTestId('email-recipients').textContent).not.toContain('b@example.test');
+    expect(screen.getByText('client_actions.email.leads_left_out:1')).toBeTruthy();
+  });
+});
+
+describe('Special price from the client', () => {
+  it('saves one discount per family email, lower-cased, and lists who has no email', async () => {
+    from.mockImplementation(() => builder([]));
+    upsert.mockResolvedValue({ error: null });
+    wrap(
+      <ClientDiscountDialog
+        clients={[
+          { personId: 'p1', name: 'Noa', email: 'Parent@Example.test' },
+          { personId: 'p2', name: 'Tamar', email: 'parent@example.test' },
+          { personId: 'p3', name: 'Shira', email: null },
+        ]}
+        onClose={() => {}}
+      />,
+    );
+    expect(screen.getByRole('status').textContent).toBe('client_actions.discount.no_email');
+    fireEvent.change(screen.getByLabelText('settings.class_discounts.value'), { target: { value: '15' } });
+    fireEvent.click(screen.getByRole('button', { name: 'client_actions.discount.save' }));
+    await waitFor(() => expect(upsert).toHaveBeenCalledOnce());
+    expect(upsert).toHaveBeenCalledWith(
+      [{ tenant_id: 't1', email: 'parent@example.test', unit: 'percent', value: 15, note: null }],
+      { onConflict: 'tenant_id,email' },
+    );
+  });
+});
+
+describe('Send a form or link to the ticked people', () => {
+  it('offers the class list and open forms only', () => {
+    const choices = linkChoices(
+      { classes: true, appointments: false },
+      [
+        { slug: 'trial', name: 'Free trial', active: true, ends_on: '2026-12-31' },
+        { slug: 'closed', name: 'Closed', active: true, ends_on: '2026-11-01' },
+        { slug: 'off', name: 'Off', active: false, ends_on: null },
+      ],
+      '2026-12-02',
+    ).map((c) => c.value);
+    expect(choices).toEqual(['class_link', 'form:trial', 'form:']);
+  });
+
+  it('emails each person the chosen form, greeted by first name', async () => {
+    invoke.mockResolvedValue({ data: { ok: true }, error: null });
+    const onSent = vi.fn();
+    wrap(
+      <SendLinkDialog
+        recipients={[
+          { personId: null, name: 'Dana Levi', email: 'dana@example.test' },
+          { personId: null, name: 'Rivka Cohen', email: 'rivka@example.test' },
+        ]}
+        onClose={() => {}}
+        onSent={onSent}
+      />,
+    );
+    fireEvent.change(screen.getByLabelText('client_actions.link.what'), { target: { value: 'form:trial' } });
+    fireEvent.click(screen.getByRole('button', { name: 'client_actions.link.send:2' }));
+    await waitFor(() => expect(onSent).toHaveBeenCalledWith(['dana@example.test', 'rivka@example.test']));
+    expect(invoke).toHaveBeenCalledWith('send-lead-form-link', {
+      body: { kind: 'form', email: 'dana@example.test', name: 'Dana', lang: 'en', formSlug: 'trial' },
+    });
+    expect(invoke).toHaveBeenCalledTimes(2);
+  });
+
+  it('one email per address', () => {
+    expect(uniqueEmails([{ email: 'A@x.test' }, { email: 'a@x.test ' }, { email: null }, { email: 'b@x.test' }])).toEqual([
+      'A@x.test',
+      'b@x.test',
+    ]);
+  });
+});
+
+describe('Settings: Discounts for particular clients', () => {
+  it('has no box to type an email; it lists clients by name, linked to their page', async () => {
+    from.mockImplementation((table: string) =>
+      table === 'class_discount_clients'
+        ? builder([{ id: 'd1', email: 'parent@example.test', unit: 'percent', value: 10, note: null }])
+        : builder([{ id: 'p-mum', name: 'Mum Levi', email: 'Parent@Example.test' }]),
+    );
+    wrap(<ClientDiscountsSection />);
+    await waitFor(() => expect(screen.getByRole('link', { name: 'Mum Levi' }).getAttribute('href')).toContain('p-mum'));
+    expect(screen.queryByRole('textbox')).toBeNull();
+    expect(screen.queryByRole('button', { name: 'settings.class_discounts.clients_add' })).toBeNull();
+  });
+});
