@@ -41,6 +41,7 @@ import type { Person } from '@shared/schemas';
 import { ClientActions, SelectionBar } from '@/features/client-actions/ClientActions';
 import type { ClientTarget } from '@/features/client-actions/clientActionsService';
 import { AddClientDialog } from '@/features/client-actions/AddClientDialog';
+import { TrialForNewClient } from '@/features/client-actions/TrialForNewClient';
 
 export function StudentsList() {
   const { t } = useTranslation();
@@ -339,7 +340,12 @@ export function StudentsList() {
         }
       />
 
-      {addOpen && <AddClientDialog onClose={() => setAddOpen(false)} />}
+      {addOpen && (
+        <AddClientDialog
+          onClose={() => setAddOpen(false)}
+          trial={(added, done) => <TrialForNewClient added={added} onClose={done} />}
+        />
+      )}
 
       <StudentsFilterDrawer
         open={filtersOpen}
