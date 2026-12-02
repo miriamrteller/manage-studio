@@ -24,6 +24,7 @@ vi.mock('@/lib/inactivity/signOutForInactivity', () => ({
 
 import { enforceInactivityOnLoad } from '@/lib/inactivity/enforceOnLoad';
 import { LAST_ACTIVITY_KEY, readLastActivity } from '@/lib/inactivity/activityStore';
+import { INACTIVITY_LIMIT_MS } from '@/lib/inactivity/config';
 
 const replaceState = vi.fn();
 const realLocation = window.location;
@@ -62,10 +63,10 @@ describe('enforceInactivityOnLoad (browser reopened the next day)', () => {
     expect(replaceState).not.toHaveBeenCalled();
   });
 
-  it('exactly an hour is still fine; a moment more is not', async () => {
-    localStorage.setItem(LAST_ACTIVITY_KEY, String(NOW - HOUR));
+  it('exactly the limit is still fine; a moment more is not', async () => {
+    localStorage.setItem(LAST_ACTIVITY_KEY, String(NOW - INACTIVITY_LIMIT_MS));
     expect(await enforceInactivityOnLoad(NOW)).toBe(false);
-    localStorage.setItem(LAST_ACTIVITY_KEY, String(NOW - HOUR - 1));
+    localStorage.setItem(LAST_ACTIVITY_KEY, String(NOW - INACTIVITY_LIMIT_MS - 1));
     expect(await enforceInactivityOnLoad(NOW)).toBe(true);
   });
 
