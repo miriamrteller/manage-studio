@@ -8377,6 +8377,19 @@ export type Database = {
                     recipient_name: string;
                 }[];
             };
+            preview_people_blast_recipients: {
+                Args: {
+                    p_person_ids: string[];
+                };
+                Returns: {
+                    account_member_id: string;
+                    account_name: string;
+                    class_names: string;
+                    person_id: string;
+                    recipient_email: string;
+                    recipient_name: string;
+                }[];
+            };
             provision_studio: {
                 Args: {
                     p_accent_color?: string;
@@ -8592,6 +8605,20 @@ export type Database = {
                     p_offering_id?: string;
                     p_recipient_query?: string;
                     p_scope: string;
+                    p_tenant_id: string;
+                };
+                Returns: {
+                    account_member_id: string;
+                    account_name: string;
+                    class_names: string;
+                    person_id: string;
+                    recipient_email: string;
+                    recipient_name: string;
+                }[];
+            };
+            resolve_people_blast_recipients: {
+                Args: {
+                    p_person_ids: string[];
                     p_tenant_id: string;
                 };
                 Returns: {
