@@ -9,6 +9,7 @@
  * Jerusalem, or a day off). An explicit session row on a date is the admin's
  * choice and always counts as a class.
  */
+import { jewishDate } from "./bilingual-email.ts";
 
 export interface ClassRemindersConfig {
   morning: boolean;
@@ -172,7 +173,8 @@ export function noClassEmail(input: Omit<ReminderEmailInput, "startTime" | "endT
   body: string;
 } {
   const he = input.lang === "he";
-  const day = formatDay(input.date, input.lang);
+  const jd = jewishDate(input.date, input.lang);
+  const day = `${formatDay(input.date, input.lang)}${jd ? ` (${jd})` : ""}`;
   const lines = [
     greeting(input.parentName, input.lang),
     "",

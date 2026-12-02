@@ -13,6 +13,7 @@ import {
   verifyWaiverToken,
 } from "../_shared/waiver-token.ts";
 import { markTrialBooked } from "../_shared/lead-trial.ts";
+import { sendTrialBookedConfirmation } from "../_shared/trial-send.ts";
 import { sealSignerDetails, validateSignerDetails } from "../_shared/email-dist/signerDetails.js";
 import { NO_PDF, prepareWaiverPdf, waiverRecordHmac, type WaiverPdfArtifact } from "../_shared/contract-pdf/evidence.ts";
 import {
@@ -473,6 +474,8 @@ Deno.serve(withMonitoring("accept-waiver", async (req) => {
     } else if (waiverTokenLeadId) {
       // Free trial from the enquiry form: the signed form books it. No engagement to change.
       await markTrialBooked(service, { tenantId, leadId: waiverTokenLeadId, evidenceId: returnedId as string });
+      // "Your free trial class is booked": class, date, time, where, what to wear.
+      await sendTrialBookedConfirmation(service, { tenantId, leadId: waiverTokenLeadId });
     } else if (waiverTokenEngagementId && tokenEngagementStatus === "pending_payment") {
       // Pre-payment tokenized flow: link evidence to this engagement only.
       const { error: linkError } = await service

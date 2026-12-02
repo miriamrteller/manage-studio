@@ -5,6 +5,7 @@ import { getTenantEmailConfig } from "./tenant-email.ts";
 import { resolveTenantSender } from "./notification-from.ts";
 import { tenantBaseUrl, TENANT_URL_COLUMNS } from "./tenant-url.ts";
 import type { LeadTenant } from "./crm-contract/lead-ingest-core.ts";
+import { bilingualEmail } from "./bilingual-email.ts";
 
 /**
  * Free trial class from the enquiry form (owner, 28 Nov 2026).
@@ -115,17 +116,15 @@ export function trialSignEmailText(
   language: "en" | "he",
   vars: { name: string; studio: string; link: string },
 ): { subject: string; body: string } {
-  if (language === "he") {
-    return {
-      subject: `שיעור הניסיון החינמי שלכם ב${vars.studio}`,
-      body:
-        `שלום ${vars.name},\n\n` +
-        `תודה שביקשתם שיעור ניסיון חינמי. כדי לשריין אותו, חתמו על הטופס של ${vars.studio} כאן:\n` +
-        `${vars.link}\n\n` +
-        `אם כבר חתמתם, אין צורך לעשות שום דבר נוסף.`,
-    };
-  }
-  return {
+  const he = {
+    subject: `שיעור הניסיון החינמי שלכם ב${vars.studio}`,
+    body:
+      `שלום ${vars.name},\n\n` +
+      `תודה שביקשתם שיעור ניסיון חינמי. כדי לשריין אותו, חתמו על הטופס של ${vars.studio} כאן:\n` +
+      `${vars.link}\n\n` +
+      `אם כבר חתמתם, אין צורך לעשות שום דבר נוסף.`,
+  };
+  const en = {
     subject: `Your free trial class at ${vars.studio}`,
     body:
       `Hello ${vars.name},\n\n` +
@@ -133,6 +132,9 @@ export function trialSignEmailText(
       `${vars.link}\n\n` +
       `If you have already signed it, there is nothing more to do.`,
   };
+  // Owner, 2 Dec 2026: every email is English first, then Hebrew (language kept for callers).
+  void language;
+  return bilingualEmail(en, he);
 }
 
 async function sendTrialSignEmail(
@@ -158,7 +160,8 @@ async function sendTrialSignEmail(
       subject: text.subject,
       renderInput: {
         templateName: EMAIL_TEMPLATE_NAMES.ADMIN_ANNOUNCEMENT,
-        language,
+        // English first (left to right); the Hebrew half follows.
+        language: "en",
         schoolName: tenant.name,
         tenantColors: { primary_color: config.primary_color, accent_color: config.accent_color },
         variables: { subject: text.subject, body: text.body },

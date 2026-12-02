@@ -7,11 +7,17 @@
  *  - no_class: 6 days ahead (the day after the previous weekly class), "no class on <day>" when the class would meet
  *    that day but it is a skipped holiday or one of the studio's closed dates.
  *
- * Sent to the family's account contact, in their language (contact
- * preferences, else the studio's). Skips anyone who opted out of email; the
+ * Sent to the family's account contact, English then Hebrew. Skips anyone who opted out of email; the
  * no-class notice also honours "class cancellations" off. Each email is
  * claimed in notification_log first (unique per studio, recipient, kind, date
  * and enrolment), so a retry or an overlapping run never sends twice.
+ *
+ * Also, on each free trial date (class_reminders.trial), the trial-morning
+ * email to everyone who asked for the trial (_shared/trial-send.ts). Runs
+ * every 30 minutes through the morning; every email is claimed once, so later
+ * runs only reach people who enrolled or booked since.
+ *
+ * Every email is English first, then Hebrew (owner, 2 Dec 2026).
  *
  * Auth: x-cron-secret / Bearer CRON_SECRET. Fails closed when unset.
  */
@@ -19,7 +25,7 @@ import { internalError, jsonResponse } from "../_shared/edge-runtime/cors.ts";
 import { rejectUnlessCron } from "../_shared/edge-runtime/cron-auth.ts";
 import { createServiceClient } from "../_shared/edge-runtime/supabase.ts";
 import { EMAIL_TEMPLATE_NAMES, sendRenderedEmail } from "../_shared/email-send.ts";
-import { resolveTenantSender, TENANT_SENDER_COLUMNS, type TenantSenderInput } from "../_shared/notification-from.ts";
+import { resolveTenantSender, type TenantSenderInput } from "../_shared/notification-from.ts";
 import { withMonitoring } from "../_shared/monitoring.ts";
 import { isSkippedHolidayIsoDate } from "../_shared/holidays.ts";
 import { FORM_TIME_ZONE, todayIn } from "../_shared/email-dist/leadForm.js";
@@ -32,7 +38,8 @@ import {
   type ReminderOffering,
   type ReminderSession,
 } from "../_shared/class-reminders.ts";
-import { resolveEmailLanguage } from "../_shared/resolve-email-language.ts";
+import { bilingualEmail } from "../_shared/bilingual-email.ts";
+import { runTrialMorning, TRIAL_TENANT_COLUMNS, type TrialTenant } from "../_shared/trial-send.ts";
 
 const MORNING = "class_reminder_morning";
 const NO_CLASS = "class_no_class_notice";
@@ -41,13 +48,8 @@ const NO_CLASS = "class_no_class_notice";
 const NOTICE_DAYS_AHEAD = 6;
 const ENROLLED = ["active", "pending_payment"];
 
-interface TenantRow extends Record<string, unknown> {
-  id: string;
-  name: string;
+interface TenantRow extends TrialTenant {
   language_default: string | null;
-  primary_color: string | null;
-  accent_color: string | null;
-  class_reminders: unknown;
 }
 
 Deno.serve(withMonitoring("run-class-reminders", async (req) => {
@@ -61,8 +63,8 @@ Deno.serve(withMonitoring("run-class-reminders", async (req) => {
 
   const { data: tenantRows, error: tenantError } = await service
     .from("tenants")
-    .select(`id, name, language_default, primary_color, accent_color, class_reminders, ${TENANT_SENDER_COLUMNS}`)
-    .or("class_reminders->>morning.eq.true,class_reminders->>no_class.eq.true");
+    .select(`${TRIAL_TENANT_COLUMNS}, language_default`)
+    .or("class_reminders->>morning.eq.true,class_reminders->>no_class.eq.true,class_reminders->trial.not.is.null");
   if (tenantError) return internalError("run-class-reminders", tenantError);
 
   const counts = { sent: 0, skipped: 0, failed: 0 };
@@ -71,6 +73,12 @@ Deno.serve(withMonitoring("run-class-reminders", async (req) => {
       await runTenant(service, tenant, today, noticeDate, counts);
     } catch (err) {
       console.error(`[run-class-reminders] ${tenant.id}:`, err);
+      counts.failed += 1;
+    }
+    try {
+      await runTrialMorning(service, tenant, today, counts);
+    } catch (err) {
+      console.error(`[run-class-reminders] ${tenant.id} trial:`, err);
       counts.failed += 1;
     }
   }
@@ -189,15 +197,11 @@ async function runTenant(
         counts.skipped += 1;
         continue;
       }
-      // The parent's own language (resolveEmailLanguage); else as before.
-      const lang = await resolveEmailLanguage(service, {
-        tenantId: tenant.id,
-        personId: contact.id,
-        tenantDefault: pref?.language ?? tenant.language_default,
-      });
-      const built = job.kind === MORNING
+      // Owner, 2 Dec 2026: English first, then Hebrew, for everyone.
+      const lang = "en" as const;
+      const build = (l: "en" | "he") => job.kind === MORNING
         ? morningReminderEmail({
-          lang,
+          lang: l,
           parentName: contact.name,
           studentName: student?.name ?? null,
           className: job.offering.name,
@@ -205,17 +209,18 @@ async function runTenant(
           startTime: job.start,
           endTime: job.end,
           location: job.offering.location,
-          wear: lang === "he" ? config.wear_he || config.wear_en : config.wear_en || config.wear_he,
+          wear: l === "he" ? config.wear_he || config.wear_en : config.wear_en || config.wear_he,
           studio: tenant.name,
         })
         : noClassEmail({
-          lang,
+          lang: l,
           parentName: contact.name,
           studentName: student?.name ?? null,
           className: job.offering.name,
           date: job.date,
           studio: tenant.name,
         });
+      const built = bilingualEmail(build("en"), build("he"));
 
       // Claim first: the unique index makes a second claim for the same email fail.
       const { data: claim, error: claimError } = await service

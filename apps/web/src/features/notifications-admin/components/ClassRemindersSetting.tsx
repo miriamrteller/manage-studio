@@ -31,6 +31,12 @@ export function parseClassRemindersSetting(raw: unknown): ClassReminders {
   };
 }
 
+/** The saved setting with this page's fields replaced; other keys (e.g. `trial`) kept. */
+export function mergeClassReminders(raw: unknown, next: ClassReminders): Record<string, unknown> {
+  const base = raw && typeof raw === 'object' && !Array.isArray(raw) ? (raw as Record<string, unknown>) : {};
+  return { ...base, ...next };
+}
+
 /**
  * Notifications -> Automatic emails: the morning-of class reminder and the
  * "no class" notice 6 days ahead (the day after the previous class), to enrolled families. Saved to
@@ -61,7 +67,15 @@ export function ClassRemindersSetting() {
 
   const save = useMutation({
     mutationFn: async (next: ClassReminders) => {
-      const { error } = await supabase.from('tenants').update({ class_reminders: next as never }).eq('id', tenant!.id);
+      // Keep settings this page does not show (e.g. the free trial dates, class_reminders.trial).
+      const { data: current, error: readError } = await supabase
+        .from('tenants')
+        .select('class_reminders')
+        .eq('id', tenant!.id)
+        .single();
+      if (readError) throw readError;
+      const merged = mergeClassReminders((current as { class_reminders?: unknown } | null)?.class_reminders, next);
+      const { error } = await supabase.from('tenants').update({ class_reminders: merged as never }).eq('id', tenant!.id);
       if (error) throw error;
     },
     onSuccess: async () => {
