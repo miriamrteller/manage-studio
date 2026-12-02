@@ -4,6 +4,8 @@
 --   dates: the trial class day, Wed 2 Dec 2026 (22 Kislev);
 --   class_question: the sign-up form's "Which class?" answer (c_cls);
 --   class_offerings: that question's options in order -> Kita 1-2, Kita 3-5, Kita 6+, High School, Womens.
+-- Also sets the studio address for every class email, in English and Hebrew (where_en / where_he),
+-- so the Hebrew half gives it in Hebrew (owner, 2 Dec 2026).
 -- Every other class_reminders setting is kept. No personal data.
 --
 -- Expected: UPDATE 1. Guard: refuses unless the 5 classes exist for this studio.
@@ -20,7 +22,10 @@ BEGIN
 END $$;
 
 UPDATE tenants
-   SET class_reminders = class_reminders || jsonb_build_object('trial', jsonb_build_object(
+   SET class_reminders = class_reminders || jsonb_build_object(
+       'where_en', 'Abarbanel 23, top floor, Rechavia, Jerusalem',
+       'where_he', 'אברבנאל 23, קומה עליונה, רחביה, ירושלים',
+       'trial', jsonb_build_object(
          'dates', jsonb_build_array('2026-12-02'),
          'class_question', 'c_cls',
          'class_offerings', jsonb_build_array(

@@ -31,7 +31,7 @@ const off = (dates: string[]) => (d: string) => dates.includes(d);
 
 describe('parseClassReminders', () => {
   it('off by default; keeps valid closed dates only, sorted and unique', () => {
-    expect(parseClassReminders(null)).toEqual({ morning: false, no_class: false, wear_en: '', wear_he: '', closed_dates: [] });
+    expect(parseClassReminders(null)).toEqual({ morning: false, no_class: false, wear_en: '', wear_he: '', closed_dates: [], where_en: '', where_he: '' });
     expect(parseClassReminders({ morning: true, closed_dates: ['2027-03-24', 'nope', '2027-01-06', '2027-03-24'] })).toMatchObject({
       morning: true,
       closed_dates: ['2027-01-06', '2027-03-24'],

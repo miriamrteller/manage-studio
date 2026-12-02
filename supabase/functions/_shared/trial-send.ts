@@ -3,6 +3,7 @@
  *  - runTrialMorning: run-class-reminders, on each trial date;
  *  - sendTrialBookedConfirmation: accept-waiver, right after the trial form is signed.
  * Never throws to the caller for one email: a failure is logged in notification_log.
+ * The studio's inbox (contact_email) gets a copy of each email, or a NOT SENT alert.
  */
 import type { SupabaseClient } from "https://esm.sh/@supabase/supabase-js@2.105.3";
 import { EMAIL_TEMPLATE_NAMES, sendRenderedEmail } from "./email-send.ts";
@@ -11,7 +12,7 @@ import { tenantBaseUrl, TENANT_URL_COLUMNS } from "./tenant-url.ts";
 import { signWaiverToken } from "./waiver-token.ts";
 import { TRIAL_LINK_DAYS, trialSignPath } from "./lead-trial.ts";
 import { FORM_TIME_ZONE, todayIn } from "./email-dist/leadForm.js";
-import { parseClassReminders } from "./class-reminders.ts";
+import { parseClassReminders, whereFor } from "./class-reminders.ts";
 import type { EmailText } from "./bilingual-email.ts";
 import {
   nextTrialDate,
@@ -157,13 +158,66 @@ async function claimAndSend(
     await service.from("notification_log")
       .update({ status: "sent", sent_at: new Date().toISOString(), external_msg_id: sent.id ?? null })
       .eq("id", claimId);
+    await sendStudioCopy(tenant, { email, text, link, failure: null });
     return "sent";
   } catch (err) {
     console.error(`[trial-send] ${tenant.id} ${templateName}:`, err);
     await service.from("notification_log")
       .update({ status: "failed", failure_reason: String(err).slice(0, 500) })
       .eq("id", claimId);
+    await sendStudioCopy(tenant, { email, text, link, failure: String(err).slice(0, 300) });
     return "failed";
+  }
+}
+
+/** The studio's copy text: who it went to (or why it did not go), then the email as sent. */
+export function studioCopyText(
+  params: { email: string; text: EmailText; link: string | null; failure: string | null },
+): EmailText {
+  const { email, text, link, failure } = params;
+  const body = link ? text.body.split(link).join("[their own signing link]") : text.body;
+  if (failure) {
+    return {
+      subject: `NOT SENT: ${text.subject}`,
+      body: `This automatic email could NOT be sent to ${email}. Please contact them yourself.\nReason: ${failure}\n\n---\n\n${body}`,
+    };
+  }
+  return {
+    subject: `Copy: ${text.subject}`,
+    body: `Your copy: this automatic email was sent to ${email}.\n\n---\n\n${body}`,
+  };
+}
+
+/**
+ * Owner, 2 Dec 2026 ("how do I know I can rely on these emails going out?"):
+ * the studio's inbox gets a copy of every trial email, or a NOT SENT alert.
+ * Never throws.
+ */
+async function sendStudioCopy(
+  tenant: TrialTenant,
+  params: { email: string; text: EmailText; link: string | null; failure: string | null },
+): Promise<void> {
+  try {
+    const sender = resolveTenantSender(tenant as unknown as TenantSenderInput);
+    const copy = studioCopyText(params);
+    await sendRenderedEmail({
+      to: sender.replyTo,
+      from: sender.from,
+      replyTo: params.email,
+      subject: copy.subject,
+      renderInput: {
+        templateName: EMAIL_TEMPLATE_NAMES.ADMIN_ANNOUNCEMENT,
+        language: "en",
+        schoolName: tenant.name,
+        tenantColors: {
+          primary_color: tenant.primary_color ?? undefined,
+          accent_color: tenant.accent_color ?? undefined,
+        },
+        variables: { subject: copy.subject, body: copy.body },
+      },
+    });
+  } catch (err) {
+    console.error(`[trial-send] ${tenant.id} studio copy failed:`, err);
   }
 }
 
@@ -187,7 +241,8 @@ async function buildFor(
     date,
     startTime: offering.start_time,
     endTime: offering.end_time,
-    location: offering.location,
+    location: whereFor(reminders, "en", offering.location),
+    locationHe: whereFor(reminders, "he", offering.location),
     wearEn: reminders.wear_en,
     wearHe: reminders.wear_he,
     studio: tenant.name,

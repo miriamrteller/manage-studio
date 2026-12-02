@@ -93,6 +93,8 @@ export interface TrialEmailInput {
   startTime: string;
   endTime: string | null;
   location: string | null;
+  /** Hebrew address; falls back to `location`. */
+  locationHe?: string | null;
   wearEn: string;
   wearHe: string;
   studio: string;
@@ -118,7 +120,8 @@ function details(input: TrialEmailInput, lang: "en" | "he"): string[] {
   const he = lang === "he";
   const lines: string[] = [];
   lines.push(`${he ? "מתי" : "When"}: ${when(input, lang)}`);
-  if (input.location) lines.push(`${he ? "איפה" : "Where"}: ${input.location}`);
+  const where = he ? input.locationHe || input.location : input.location;
+  if (where) lines.push(`${he ? "איפה" : "Where"}: ${where}`);
   const wear = he ? input.wearHe || input.wearEn : input.wearEn || input.wearHe;
   if (wear) lines.push(`${he ? "מה ללבוש" : "What to wear"}: ${wear}`);
   return lines;

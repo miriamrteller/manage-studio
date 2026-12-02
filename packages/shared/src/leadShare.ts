@@ -153,38 +153,64 @@ export function studioLinkEmail(input: {
   recipientName?: string | null;
   url: string;
   kind: StudioLinkKind;
+  /** Kept for callers; every email is English first, then Hebrew (owner, 2 Dec 2026). */
   lang: ShareLang;
   colour?: string | null;
 }): BuiltEmail {
-  const { studio, url, lang, kind } = input;
+  const { studio, url, kind } = input;
   const name = input.recipientName?.trim();
   const colour = input.colour && HEX_RE.test(input.colour) ? input.colour : '#4A58E8';
-  const he = lang === 'he';
   const classes = kind === 'class_link';
-  const subject = classes
-    ? he
-      ? `החוגים של ${studio}`
-      : `${studio}: our classes`
-    : he
-      ? `${studio}: קביעת תור`
-      : `${studio}: book a time`;
-  const greeting = name ? (he ? `שלום ${name},` : `Hello ${name},`) : he ? 'שלום,' : 'Hello,';
-  const line = classes
-    ? he
-      ? `תודה על הפנייה ל${studio}. כאן אפשר לראות את החוגים ולהירשם.`
-      : `Thank you for contacting ${studio}. Here you can see the classes and sign up.`
-    : he
-      ? `תודה על הפנייה ל${studio}. כאן אפשר לבחור מועד שנוח לכם.`
-      : `Thank you for contacting ${studio}. Here you can pick a time that suits you.`;
-  const cta = classes ? (he ? 'לצפייה בחוגים' : 'See the classes') : he ? 'לקביעת תור' : 'Book a time';
-  const reply = he ? 'שאלות? אפשר להשיב למייל הזה.' : 'Questions? Reply to this email.';
+  const part = (he: boolean) => {
+    const greeting = name ? (he ? `שלום ${name},` : `Hello ${name},`) : he ? 'שלום,' : 'Hello,';
+    const line = classes
+      ? he
+        ? `תודה על הפנייה ל${studio}. כאן אפשר לראות את החוגים ולהירשם.`
+        : `Thank you for contacting ${studio}. Here you can see the classes and sign up.`
+      : he
+        ? `תודה על הפנייה ל${studio}. כאן אפשר לבחור מועד שנוח לכם.`
+        : `Thank you for contacting ${studio}. Here you can pick a time that suits you.`;
+    const cta = classes ? (he ? 'לצפייה בחוגים' : 'See the classes') : he ? 'לקביעת תור' : 'Book a time';
+    const reply = he ? 'שאלות? אפשר להשיב למייל הזה.' : 'Questions? Reply to this email.';
+    const subject = classes
+      ? he
+        ? `החוגים של ${studio}`
+        : `${studio}: our classes`
+      : he
+        ? `${studio}: קביעת תור`
+        : `${studio}: book a time`;
+    const link = he ? withLangHe(url) : url;
+    return { greeting, line, cta, reply, subject, link };
+  };
+  const en = part(false);
+  const he = part(true);
+  const block = (p: typeof en, dir: 'ltr' | 'rtl') =>
+    `<div dir="${dir}"><p>${escapeHtml(p.greeting)}</p><p>${escapeHtml(p.line)}</p>${button(p.link, p.cta, colour)}` +
+    `<p style="font-size:13px;color:#4B5563" dir="ltr">${escapeHtml(p.link)}</p><p>${escapeHtml(p.reply)}</p></div>`;
   const html = shell(
-    lang,
-    `<p>${escapeHtml(greeting)}</p><p>${escapeHtml(line)}</p>${button(url, cta, colour)}` +
-      `<p style="font-size:13px;color:#4B5563" dir="ltr">${escapeHtml(url)}</p><p>${escapeHtml(reply)}</p>`,
+    'en',
+    `<p dir="rtl" style="font-size:13px;color:#4B5563">${escapeHtml(HEBREW_BELOW)}</p>` +
+      block(en, 'ltr') +
+      '<hr style="border:none;border-top:1px solid #E5E7EB;margin:20px 0">' +
+      block(he, 'rtl'),
   );
-  const text = `${greeting}\n\n${line}\n\n${url}\n\n${reply}\n`;
-  return { subject, html, text };
+  const text =
+    `${HEBREW_BELOW}\n\n${en.greeting}\n\n${en.line}\n\n${en.link}\n\n${en.reply}\n\n* * *\n\n` +
+    `${he.greeting}\n\n${he.line}\n\n${he.link}\n\n${he.reply}\n`;
+  return { subject: `${en.subject} | ${he.subject}`, html, text };
+}
+
+const HEBREW_BELOW = 'עברית בהמשך ⬇';
+
+/** The same link with lang=he, so the Hebrew button opens the page in Hebrew. */
+function withLangHe(url: string): string {
+  try {
+    const u = new URL(url);
+    u.searchParams.set('lang', 'he');
+    return u.toString();
+  } catch {
+    return url;
+  }
 }
 
 /** "How to add <Studio>'s enquiry form to the website": the code plus steps per builder. */
