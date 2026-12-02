@@ -40,6 +40,7 @@ import { StudentsPagination } from './students-list/StudentsPagination';
 import type { Person } from '@shared/schemas';
 import { ClientActions, SelectionBar } from '@/features/client-actions/ClientActions';
 import type { ClientTarget } from '@/features/client-actions/clientActionsService';
+import { AddClientDialog } from '@/features/client-actions/AddClientDialog';
 
 export function StudentsList() {
   const { t } = useTranslation();
@@ -60,6 +61,7 @@ export function StudentsList() {
   const queryClient = useQueryClient();
 
   const [filtersOpen, setFiltersOpen] = useState(false);
+  const [addOpen, setAddOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
   const debouncedSearchQuery = useDebounce(searchQuery);
   const [page, setPage] = useState(1);
@@ -323,6 +325,11 @@ export function StudentsList() {
             <Button variant="outline" data-tour="people-import" onClick={() => navigate('/admin/people/import')}>
               {t('clients_import.button')}
             </Button>
+            {teachesClasses && (
+              <Button variant="outline" onClick={() => setAddOpen(true)}>
+                {t('client_actions.add.button')}
+              </Button>
+            )}
             {canAdd && (
               <Button variant="primary" onClick={openAddAction}>
                 {addLabel}
@@ -331,6 +338,8 @@ export function StudentsList() {
           </div>
         }
       />
+
+      {addOpen && <AddClientDialog onClose={() => setAddOpen(false)} />}
 
       <StudentsFilterDrawer
         open={filtersOpen}
