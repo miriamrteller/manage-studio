@@ -32,7 +32,9 @@ export default function LoginPage() {
   const inactivityDuration =
     INACTIVITY_LIMIT_MINUTES === 60
       ? t('pages.login.inactivity_duration_hour')
-      : t('pages.login.inactivity_duration_minutes', { count: INACTIVITY_LIMIT_MINUTES });
+      : INACTIVITY_LIMIT_MINUTES % 60 === 0
+        ? t('pages.login.inactivity_duration_hours', { count: INACTIVITY_LIMIT_MINUTES / 60 })
+        : t('pages.login.inactivity_duration_minutes', { count: INACTIVITY_LIMIT_MINUTES });
   
   // Preserve enrollment intent (classId) through login → dashboard redirect chain
   const postLoginState =
