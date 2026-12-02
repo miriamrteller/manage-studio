@@ -2526,6 +2526,7 @@
       "lead_settings": "The questions on your enquiry form, and the daily follow-up email.",
       "people": "Everyone who has booked with you, each with their own page.",
       "families": "Parents and the children they pay for.",
+      "notifications": "Send emails, see what was sent and when, and set up automatic emails.",
       "classes": "Your regular classes and who is in each one.",
       "levels": "Groups for your classes, e.g. beginners or an age group.",
       "seasons": "The dates of each season clients sign up for.",
@@ -5973,14 +5974,32 @@
           "Press Send email."
         ]
       },
+      "notifications": {
+        "title": "Email parents, and see what was sent",
+        "summary": "Every email OpalSwift sends for you, and whether it arrived, is under Students › Notifications.",
+        "steps": [
+          "Open Students, then the Notifications tab.",
+          "To email a class, a level, everyone or your leads, stay on Compose, choose the Recipients, write the email and press Send email.",
+          "Open History to see each email sent, who it went to and whether it arrived. Press View for the full email."
+        ]
+      },
       "class_emails": {
         "title": "Automatic class emails",
         "summary": "A reminder on the morning of each class, and a notice when there is no class.",
         "steps": [
-          "Open Classes, press Email participants on any class, then open the Automatic emails tab.",
+          "Open Students, then the Notifications tab, then the Automatic emails tab.",
           "Tick Morning-of reminder and write what to wear, in English and Hebrew.",
           "Holidays are skipped by themselves. For another day off, choose the date under Add a date and press Add.",
           "Press Save."
+        ]
+      },
+      "client_notifications": {
+        "title": "Email clients, and see what was sent",
+        "summary": "Every email OpalSwift sends for you, and whether it arrived, is under Clients › Notifications.",
+        "steps": [
+          "Open Clients, then the Notifications tab.",
+          "To email clients or leads, stay on Compose, choose the Recipients, write the email and press Send email.",
+          "Open History to see each email sent, who it went to and whether it arrived. Press View for the full email."
         ]
       },
       "business_details": {

@@ -21,7 +21,8 @@ describe('navigationConfig', () => {
 
     expect(paths).toContain('/admin/people');
     expect(paths).toContain('/admin/people/families');
-    // Notifications open from the bell in the top bar, not the menu.
+    // Notifications: a tab of People (owner, 2 Dec 2026), not a page only the bell opens.
+    expect(paths).toContain('/admin/people/notifications');
     expect(paths).not.toContain('/admin/notifications');
     expect(paths).toContain('/admin/finance');
     expect(paths).toContain('/admin/finance/payments');

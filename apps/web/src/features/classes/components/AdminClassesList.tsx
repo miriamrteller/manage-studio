@@ -324,7 +324,7 @@ export function AdminClassesList() {
                     {t('attendance.register.button')}
                   </Button>
                   <Link
-                    to={`/admin/notifications?offering=${encodeURIComponent(classItem.id)}`}
+                    to={`/admin/people/notifications?offering=${encodeURIComponent(classItem.id)}`}
                     className="inline-flex items-center rounded-[var(--radius-button)] border border-[var(--border-hairline)] px-3 py-1 text-sm whitespace-nowrap text-[var(--color-text-primary)] hover:bg-[var(--tint-primary-05)] focus-visible:outline-2 outline-offset-2"
                     aria-label={t('pages.admin_classes.email_class_label', { name: classItem.name })}
                   >
@@ -476,7 +476,7 @@ export function AdminClassesList() {
                         {t('attendance.register.button')}
                       </Button>
                       <Link
-                        to={`/admin/notifications?offering=${encodeURIComponent(classItem.id)}`}
+                        to={`/admin/people/notifications?offering=${encodeURIComponent(classItem.id)}`}
                         className="inline-flex items-center rounded-[var(--radius-button)] border border-[var(--border-hairline)] px-3 py-1 text-sm whitespace-nowrap text-[var(--color-text-primary)] hover:bg-[var(--tint-primary-05)] focus-visible:outline-2 outline-offset-2"
                         aria-label={t('pages.admin_classes.email_class_label', { name: classItem.name })}
                       >

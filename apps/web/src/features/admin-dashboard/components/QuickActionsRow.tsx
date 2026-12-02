@@ -41,7 +41,7 @@ export const QuickActionsRow = ({
         </Button>
         <Button
           variant="primary"
-          onClick={onSendNotification ?? (() => navigate('/admin/notifications'))}
+          onClick={onSendNotification ?? (() => navigate('/admin/people/notifications'))}
         >
           {t('pages.admin.overview.send_notification')}
         </Button>
