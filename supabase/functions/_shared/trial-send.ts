@@ -121,6 +121,16 @@ async function claimAndSend(
   params: { email: string; templateName: string; key: string; date: string; leadId: string; text: EmailText; link: string | null },
 ): Promise<"sent" | "skipped" | "failed"> {
   const { email, templateName, key, date, leadId, text, link } = params;
+  // The once-key is shared across the trial emails (the unique index is per template):
+  // a lead who already got the booking confirmation today gets no morning email.
+  const { data: already } = await service
+    .from("notification_log")
+    .select("id")
+    .eq("tenant_id", tenant.id)
+    .filter("variables->>dunning_key", "eq", key)
+    .in("status", ["pending", "sent", "delivered", "read"])
+    .limit(1);
+  if ((already ?? []).length > 0) return "skipped";
   const { data: claim, error: claimError } = await service
     .from("notification_log")
     .insert({
