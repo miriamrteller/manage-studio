@@ -5,7 +5,7 @@
  *
  * This is the ONE place to change the length. The login notice reads it too.
  */
-export const INACTIVITY_LIMIT_MINUTES = 60;
+export const INACTIVITY_LIMIT_MINUTES = 6 * 60; // 6 hours (owner, 2 Dec 2026; was 60 minutes)
 
 export const INACTIVITY_LIMIT_MS = INACTIVITY_LIMIT_MINUTES * 60 * 1000;
 

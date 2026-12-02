@@ -17,9 +17,9 @@ afterEach(() => {
 });
 
 describe('the limit', () => {
-  it('is one hour, set in one place', () => {
-    expect(INACTIVITY_LIMIT_MINUTES).toBe(60);
-    expect(INACTIVITY_LIMIT_MS).toBe(60 * 60 * 1000);
+  it('is six hours, set in one place', () => {
+    expect(INACTIVITY_LIMIT_MINUTES).toBe(360);
+    expect(INACTIVITY_LIMIT_MS).toBe(6 * 60 * 60 * 1000);
   });
 });
 
@@ -63,7 +63,7 @@ describe('last-activity time', () => {
 });
 
 describe('isInactive', () => {
-  const hour = 60 * 60 * 1000;
+  const hour = INACTIVITY_LIMIT_MS;
   it('is true only when MORE than the limit has passed', () => {
     expect(isInactive(1000 + hour, 1000)).toBe(false);
     expect(isInactive(1000 + hour + 1, 1000)).toBe(true);

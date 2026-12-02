@@ -43,7 +43,7 @@ describe('sign-in page notice', () => {
   it('explains the automatic sign-out, as a status message', () => {
     renderAt('/login?reason=inactivity');
     const notice = screen.getByRole('status');
-    expect(notice.textContent).toBe('You were signed out after an hour without activity, to keep your account safe.');
+    expect(notice.textContent).toBe('You were signed out after 6 hours without activity, to keep your account safe.');
   });
 
   it('is not shown on a normal visit, or for any other reason', () => {
@@ -57,7 +57,7 @@ describe('sign-in page notice', () => {
   it('exists in Hebrew with the same placeholders', () => {
     const e = en.pages.login;
     const h = he.pages.login;
-    for (const key of ['inactivity_notice', 'inactivity_duration_hour', 'inactivity_duration_minutes'] as const) {
+    for (const key of ['inactivity_notice', 'inactivity_duration_hour', 'inactivity_duration_hours', 'inactivity_duration_minutes'] as const) {
       expect(typeof h[key], key).toBe('string');
       expect(h[key].match(/\{\{\w+\}\}/g) ?? [], key).toEqual(e[key].match(/\{\{\w+\}\}/g) ?? []);
     }
