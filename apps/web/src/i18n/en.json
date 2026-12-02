@@ -6171,6 +6171,23 @@
     "payment": {
       "button": "Record a payment",
       "title": "Record a payment from {{name}}"
+    },
+    "add": {
+      "button": "Add",
+      "title": "Add a student",
+      "child_name": "Student's name",
+      "birth_date": "Birthday (optional)",
+      "parent_name": "Parent's name",
+      "email": "Parent's email",
+      "phone": "Parent's phone (optional)",
+      "save": "Save",
+      "added": "{{name}} is added. Parent: {{parent}}.",
+      "added_to_family": "{{name}} is added to the family of {{parent}}, who is already here with this email.",
+      "next": "What next?",
+      "trial": "Free trial",
+      "done": "Done",
+      "no_email": "Add the parent's email on the student's page to send a trial or a link.",
+      "failed": "Could not add. Please try again."
     }
   }
 }
