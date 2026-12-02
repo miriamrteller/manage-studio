@@ -42,8 +42,11 @@ describe('Lead next step without quotes: one button emails the class list or boo
 
   it('the emails link to /classes and /book in English and Hebrew', () => {
     const en = studioLinkEmail({ studio: 'Bella', url: 'https://bella.example/classes', kind: 'class_link', lang: 'en' });
-    expect(en.subject).toBe('Bella: our classes');
+    expect(en.subject).toBe('Bella: our classes | החוגים של Bella');
     expect(en.html).toContain('https://bella.example/classes');
+    expect(en.html).toContain('https://bella.example/classes?lang=he');
+    expect(en.text.startsWith('עברית בהמשך')).toBe(true);
+    expect(en.text.indexOf('Hello,')).toBeLessThan(en.text.indexOf('שלום,'));
     const he = studioLinkEmail({ studio: 'Bella', url: 'https://bella.example/book', kind: 'booking_link', lang: 'he' });
     expect(he.text).toContain('https://bella.example/book');
     expect(he.html).toContain('dir="rtl"');

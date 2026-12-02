@@ -44,6 +44,7 @@ export declare function studioLinkEmail(input: {
     recipientName?: string | null;
     url: string;
     kind: StudioLinkKind;
+    /** Kept for callers; every email is English first, then Hebrew (owner, 2 Dec 2026). */
     lang: ShareLang;
     colour?: string | null;
 }): BuiltEmail;
