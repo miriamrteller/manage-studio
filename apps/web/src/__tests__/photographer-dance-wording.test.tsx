@@ -26,11 +26,11 @@ beforeEach(async () => {
 });
 
 describe('notification audiences', () => {
-  it('photographer: All clients + By account only (en, he)', async () => {
+  it('photographer: All clients (and leads); no account picker, one client is emailed from their page (en, he)', async () => {
     setTenant('photographer');
     const { unmount } = renderInApp(<NotificationBlastForm />);
     expect(screen.getByRole('radio', { name: 'All clients' })).toBeInTheDocument();
-    expect(screen.getByRole('radio', { name: 'By account' })).toBeInTheDocument();
+    expect(screen.queryByRole('radio', { name: 'By account' })).toBeNull();
     expect(screen.queryByRole('radio', { name: 'By level' })).toBeNull();
     expect(screen.queryByRole('radio', { name: 'By class' })).toBeNull();
     unmount();
@@ -44,9 +44,10 @@ describe('notification audiences', () => {
   it('dance: unchanged', () => {
     setTenant('dance');
     renderInApp(<NotificationBlastForm />);
-    for (const name of ['All families', 'By level', 'By class', 'By account']) {
+    for (const name of ['All families', 'By level', 'By class']) {
       expect(screen.getByRole('radio', { name })).toBeInTheDocument();
     }
+    expect(screen.queryByRole('radio', { name: 'By account' })).toBeNull();
   });
 });
 

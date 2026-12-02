@@ -6,7 +6,7 @@
  *   sign-in phone) and address (the one location all classes share).
  * - Settings → Payments: a drafted "pay at the studio" text from the studio's
  *   name, address and phone.
- * - Email announcement: ?offering= / ?account= presets (ids only, checked)
+ * - Email announcement: ?offering= preset (ids only, checked); no ?account= (a family is emailed from its page)
  *   and a greeting + sign-off with the studio's name.
  * Run: pnpm -C apps/web test prefill-settings.test.tsx
  */
@@ -267,24 +267,11 @@ describe('Email announcement: presets and greeting', () => {
     expect(screen.getByRole('radio', { name: 'All families' })).toBeChecked();
   });
 
-  it('?account= presets the recipient once the account is found', async () => {
+  it('no "one family" here any more (owner, 2 Dec 2026): ?account= is ignored, no account radio', () => {
     setTenant('dance');
-    h.fetchBlastAccount.mockResolvedValue({
-      account_id: ACCOUNT_ID,
-      account_name: 'Cohen',
-      contact_name: 'Noa Cohen',
-      contact_email: 'noa@test.test',
-    });
     renderInApp(<NotificationBlastForm />, { path: '/admin/notifications', initialEntry: `/admin/notifications?account=${ACCOUNT_ID}` });
-    await waitFor(() => expect(screen.getByRole('radio', { name: 'By account' })).toBeChecked());
-    expect(h.fetchBlastAccount).toHaveBeenCalledWith(ACCOUNT_ID);
-    expect(screen.getByDisplayValue('Cohen — Noa Cohen (noa@test.test)')).toBeInTheDocument();
-  });
-
-  it('a malformed account id is not looked up', () => {
-    setTenant('dance');
-    renderInApp(<NotificationBlastForm />, { path: '/admin/notifications', initialEntry: '/admin/notifications?account=bob@x.test' });
     expect(h.fetchBlastAccount).not.toHaveBeenCalled();
+    expect(screen.queryByRole('radio', { name: 'By account' })).toBeNull();
     expect(screen.getByRole('radio', { name: 'All families' })).toBeChecked();
   });
 });

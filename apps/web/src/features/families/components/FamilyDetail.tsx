@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Link, useNavigate } from 'react-router-dom';
+import { useNavigate } from 'react-router-dom';
+import { EmailClientsDialog } from '@/features/client-actions/EmailClientsDialog';
 import { Button } from '@/components/ui/button';
 import { useFamilyDetail } from '../hooks/useFamilyDetail';
 import { FamilyService } from '../service';
@@ -23,6 +24,7 @@ export function FamilyDetail({ id }: FamilyDetailProps) {
   const tenant = useTenant();
   const queryClient = useQueryClient();
   const [isEditing, setIsEditing] = useState(false);
+  const [emailOpen, setEmailOpen] = useState(false);
   const [saveError, setSaveError] = useState<string | null>(null);
 
   const { family, people, members, isLoading, error } = useFamilyDetail(id);
@@ -86,9 +88,10 @@ export function FamilyDetail({ id }: FamilyDetailProps) {
           <p className="text-sm text-gray-500">{t('pages.families.detail_subtitle')}</p>
         </div>
         <div className="flex flex-wrap gap-2">
-          <Link to={`/admin/people/notifications?account=${encodeURIComponent(id)}`} className="inline-flex items-center rounded-[var(--radius-button)] border border-[var(--border-hairline)] px-4 py-2 text-base whitespace-nowrap text-[var(--color-text-primary)] hover:bg-[var(--tint-primary-05)] focus-visible:outline-2 outline-offset-2">
+          {/* Email the family from the family itself (owner, 2 Dec 2026). */}
+          <Button variant="outline" disabled={people.length === 0} onClick={() => setEmailOpen(true)}>
             {t('pages.families.email_family')}
-          </Link>
+          </Button>
           {!isEditing && (
             <Button variant="secondary" onClick={startEditing}>
               {t('common.edit')}
@@ -96,6 +99,13 @@ export function FamilyDetail({ id }: FamilyDetailProps) {
           )}
         </div>
       </div>
+
+      {emailOpen && (
+        <EmailClientsDialog
+          target={{ kind: 'people', personIds: people.map((person) => person.id) }}
+          onClose={() => setEmailOpen(false)}
+        />
+      )}
 
       {/* Contact info */}
       <section className="card p-4 space-y-4">
