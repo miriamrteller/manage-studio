@@ -247,7 +247,7 @@ describe('Class link: choose one or more classes and see the email first', () =>
 });
 
 describe('Settings: Discounts for particular clients', () => {
-  it('lists clients by name, linked to their page (the email box stays until the owner decides)', async () => {
+  it('lists clients by name, linked to their page, with no email box (owner removed it)', async () => {
     from.mockImplementation((table: string) =>
       table === 'class_discount_clients'
         ? builder([{ id: 'd1', email: 'parent@example.test', unit: 'percent', value: 10, note: null }])
@@ -256,6 +256,7 @@ describe('Settings: Discounts for particular clients', () => {
     wrap(<ClientDiscountsSection />);
     await waitFor(() => expect(screen.getByRole('link', { name: 'Mum Levi' }).getAttribute('href')).toContain('p-mum'));
     expect(screen.getByText('client_actions.discount.settings_how')).toBeTruthy();
-    expect(screen.getByRole('button', { name: 'settings.class_discounts.clients_add' })).toBeTruthy();
+    expect(screen.queryByRole('button', { name: 'settings.class_discounts.clients_add' })).toBeNull();
+    expect(screen.queryByLabelText('settings.class_discounts.clients_email')).toBeNull();
   });
 });

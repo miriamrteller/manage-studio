@@ -9,10 +9,7 @@ import { Input } from '@/components/ui/input';
 import { supabase } from '@/lib/supabase';
 import { useTenant } from '@/hooks/useTenant';
 import {
-  clientDiscountToRow,
   couponToRow,
-  DEFAULT_CLIENT_DISCOUNT_INPUT,
-  type ClientDiscountInput,
   DEFAULT_COUPON_INPUT,
   type CouponAppliesTo,
   type CouponInput,
@@ -76,18 +73,15 @@ function UnitSelect({
 }
 
 /**
- * Discounts for particular clients, listed by client name (linked to their page). The usual way
- * to give one is from the client (their page, or ticked rows); the email box stays until the
- * owner decides (2 Dec 2026). Matched on the child's or a parent's email at enrolment. */
+ * Discounts for particular clients, listed by client name (linked to their page). They are given
+ * only from the client (their page, or ticked rows): the owner removed the email box here
+ * (2 Dec 2026). Matched on the child's or a parent's email at enrolment. */
 export function ClientDiscountsSection() {
   const { t } = useTranslation();
   const tenant = useTenant();
   const queryClient = useQueryClient();
   const id = useId();
   const amountText = useAmountText();
-  const [form, setForm] = useState<ClientDiscountInput>(DEFAULT_CLIENT_DISCOUNT_INPUT);
-  const [invalid, setInvalid] = useState<Array<'email' | 'value'>>([]);
-  const [duplicate, setDuplicate] = useState(false);
   const key = ['class-discount-clients', tenant?.id];
 
   const list = useQuery({
@@ -127,18 +121,6 @@ export function ClientDiscountsSection() {
     },
   });
 
-  const add = useMutation({
-    mutationFn: async (row: ReturnType<typeof clientDiscountToRow> & { ok: true }) => {
-      const { error } = await supabase.from('class_discount_clients').insert({ tenant_id: tenant!.id, ...row.row });
-      if (error) throw error;
-    },
-    onSuccess: async () => {
-      setForm(DEFAULT_CLIENT_DISCOUNT_INPUT);
-      await queryClient.invalidateQueries({ queryKey: key });
-    },
-    onError: (error: { code?: string }) => setDuplicate(error?.code === UNIQUE_VIOLATION),
-  });
-
   const remove = useMutation({
     mutationFn: async (rowId: string) => {
       const { error } = await supabase.from('class_discount_clients').delete().eq('id', rowId);
@@ -148,22 +130,6 @@ export function ClientDiscountsSection() {
   });
 
   if (!tenant) return null;
-
-  const set = <K extends keyof ClientDiscountInput>(k: K, v: ClientDiscountInput[K]) => {
-    setInvalid([]);
-    setDuplicate(false);
-    setForm((f) => ({ ...f, [k]: v }));
-  };
-
-  const onAdd = (event: FormEvent) => {
-    event.preventDefault();
-    const result = clientDiscountToRow(form);
-    if (!result.ok) {
-      setInvalid(result.invalid);
-      return;
-    }
-    add.mutate(result);
-  };
 
   const rows = list.data ?? [];
   return (
@@ -210,61 +176,11 @@ export function ClientDiscountsSection() {
           })}
         </ul>
       )}
-      <form className="flex flex-wrap items-end gap-3" onSubmit={onAdd}>
-        <div className="space-y-1">
-          <label htmlFor={`${id}-email`} className="block text-sm font-medium">
-            {t('settings.class_discounts.clients_email')}
-          </label>
-          <Input
-            id={`${id}-email`}
-            type="email"
-            dir="ltr"
-            value={form.email}
-            aria-invalid={invalid.includes('email') || duplicate || undefined}
-            onChange={(e) => set('email', e.target.value)}
-          />
-        </div>
-        <div className="space-y-1">
-          <span id={`${id}-unit`} className="block text-sm font-medium">
-            {t('settings.class_discounts.unit_label')}
-          </span>
-          <UnitSelect value={form.unit} onChange={(u) => set('unit', u)} labelledBy={`${id}-unit`} />
-        </div>
-        <div className="space-y-1">
-          <label htmlFor={`${id}-value`} className="block text-sm font-medium">
-            {t('settings.class_discounts.value')}
-          </label>
-          <Input
-            id={`${id}-value`}
-            type="number"
-            className="w-24"
-            inputMode={form.unit === 'amount' ? 'decimal' : 'numeric'}
-            value={form.value}
-            aria-invalid={invalid.includes('value') || undefined}
-            onChange={(e) => set('value', e.target.value)}
-          />
-        </div>
-        <div className="space-y-1">
-          <label htmlFor={`${id}-note`} className="block text-sm font-medium">
-            {t('settings.class_discounts.note')}
-          </label>
-          <Input id={`${id}-note`} value={form.note} onChange={(e) => set('note', e.target.value)} />
-        </div>
-        <Button type="submit" size="sm" variant="outline" isLoading={add.isPending}>
-          {t('settings.class_discounts.clients_add')}
-        </Button>
-      </form>
-      <p aria-live="polite" className="text-xs text-error">
-        {invalid.includes('email')
-          ? t('settings.class_discounts.invalid_email')
-          : invalid.includes('value')
-            ? t(`settings.class_discounts.invalid_${form.unit}`)
-            : duplicate
-              ? t('settings.class_discounts.duplicate_email')
-              : add.error || remove.error || list.error
-                ? t('settings.class_discounts.error')
-                : ''}
-      </p>
+      {(remove.error || list.error) && (
+        <p role="alert" className="text-xs text-error">
+          {t('settings.class_discounts.error')}
+        </p>
+      )}
     </section>
   );
 }
