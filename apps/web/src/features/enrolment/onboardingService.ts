@@ -356,6 +356,86 @@ export class EnrolmentOnboardingService extends BaseService {
     return { family, person, member, guardian };
   }
 
+  /**
+   * Admin "Add" on Students & Adults (owner, 2 Dec 2026): a girl and her parent, with no class
+   * yet. Birthday optional. A parent already here by email gets the girl in their family;
+   * otherwise a new family is made, as admin enrolment makes it.
+   */
+  static async addChildWithParent(
+    tenant: Tenant,
+    input: {
+      child_name: string;
+      child_date_of_birth?: string | null;
+      parent_name: string;
+      parent_email?: string | null;
+      parent_phone?: string | null;
+    },
+  ): Promise<{ child: Person; accountId: string; existingFamily: boolean }> {
+    const childName = input.child_name.trim();
+    const parentName = input.parent_name.trim();
+    if (!childName || !parentName) throw new Error('Names required');
+    const email = input.parent_email?.trim().toLowerCase() || null;
+    const phone = input.parent_phone?.trim() || null;
+    const dob = input.child_date_of_birth?.trim() || null;
+
+    let accountId: string | null = null;
+    let existingFamily = false;
+    if (email) {
+      const existing = await this.lookupGuardianAccountByEmail(tenant, email);
+      if (existing) {
+        accountId = existing.accountId;
+        existingFamily = true;
+      }
+    }
+    if (!accountId) {
+      const { data: guardianData, error: guardianError } = await TenantDB.insert('people', tenant, {
+        name: parentName,
+        email,
+        emergency_contact_phone: phone,
+        status: 'active' as const,
+      })
+        .select()
+        .single();
+      if (guardianError) throw new Error(`Failed to create parent: ${guardianError.message}`);
+      const guardian = PersonSchema.parse(guardianData);
+      await this.logAudit(tenant, 'CREATE', 'people', guardian.id);
+
+      const { data: familyData, error: familyError } = await TenantDB.insert('accounts', tenant, {
+        name: `${parentName} family`,
+        person_id: guardian.id,
+      })
+        .select()
+        .single();
+      if (familyError) throw new Error(`Failed to create family: ${familyError.message}`);
+      const family = AccountSchema.parse(familyData);
+      await this.logAudit(tenant, 'CREATE', 'accounts', family.id);
+
+      const { error: memberError } = await TenantDB.insert('account_members', tenant, {
+        account_id: family.id,
+        person_id: guardian.id,
+        role: 'account_holder',
+        user_profile_id: null,
+      })
+        .select()
+        .single();
+      if (memberError) throw new Error(`Failed to create parent record: ${memberError.message}`);
+      accountId = family.id;
+    }
+
+    const { data: childData, error: childError } = await TenantDB.insert('people', tenant, {
+      name: childName,
+      date_of_birth: dob,
+      account_id: accountId,
+      status: 'active' as const,
+    })
+      .select()
+      .single();
+    if (childError) throw new Error(`Failed to create student: ${childError.message}`);
+    const child = PersonSchema.parse(childData);
+    await this.logAudit(tenant, 'CREATE', 'people', child.id);
+    return { child, accountId, existingFamily };
+  }
+
   static async createAdultSolo(
     tenant: Tenant,
     input: NewAdultOnboardingInput,

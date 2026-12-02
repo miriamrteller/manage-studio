@@ -25,6 +25,54 @@ import {
   type LeadStage,
 } from '../services/leadService';
 import { LeadEnrolmentLink } from './LeadEnrolmentLink';
+import { SelectionBar } from '@/features/client-actions/ClientActions';
+import { EmailClientsDialog } from '@/features/client-actions/EmailClientsDialog';
+import { SendLinkDialog } from '@/features/client-actions/SendLinkDialog';
+import { ClientDiscountDialog } from '@/features/client-actions/ClientDiscountDialog';
+import { uniqueEmails, type ClientTarget } from '@/features/client-actions/clientActionsService';
+import { idsInAnswers } from '@/features/client-actions/classSuggestions';
+import { SendTrialDialog, trialDay } from '@/features/client-actions/SendTrialDialog';
+import { useLeadTrials, type LeadTrialSummary, type TrialClass } from '@/features/client-actions/trialService';
+
+/** The lead's trials the studio sent: "Free trial Wed 9 Dec, Grades 3–5: form not signed yet". */
+function TrialLines({ summary, classes }: { summary: LeadTrialSummary | undefined; classes: TrialClass[] }) {
+  const { t, i18n } = useTranslation();
+  const lang = i18n.language?.startsWith('he') ? 'he' : 'en';
+  const shown = (summary?.classes ?? []).filter((c) => c.state === 'booked' || c.state === 'sent' || c.state === 'waitlisted');
+  if (shown.length === 0) return null;
+  return (
+    <>
+      {shown.map((c) => {
+        const cls = classes.find((x) => x.id === c.offeringId);
+        const name = (lang === 'he' ? cls?.he : cls?.en) ?? '';
+        const day = c.date ? trialDay(c.date, lang) : '';
+        return (
+          <span
+            key={c.offeringId}
+            data-testid="lead-trial-class"
+            className={`block text-xs font-medium ${c.state === 'booked' ? 'text-green-800' : 'text-amber-800'}`}
+          >
+            {t(`pages.crm.leads.trial_line_${c.state}`, { day, name })}
+          </span>
+        );
+      })}
+    </>
+  );
+}
+
+/** A lead as an action target, with what points to classes (the class asked about, answers, birthday). */
+function leadTarget(lead: Lead, lang: 'en' | 'he'): ClientTarget {
+  return {
+    personId: null,
+    name: lead.name,
+    email: lead.email,
+    classHints: {
+      offeringIds: [...(lead.offering_id ? [lead.offering_id] : []), ...idsInAnswers(lead.answers)],
+      texts: [lead.interest ?? '', ...Object.values(lead.answers ?? {}).map((a) => answerText(a, lang))],
+      birthDates: lead.child_birth_date ? [lead.child_birth_date] : [],
+    },
+  };
+}
 
 /**
  * Admin leads page (the Leads tab): the pipeline first — a manual "new lead"
@@ -71,7 +119,7 @@ function LeadRowGroup({ lead, converting, canConvert, onClose, children }: LeadR
       {children}
       {canConvert && converting && (
         <tr>
-          <td colSpan={9} className="px-3 py-2">
+          <td colSpan={10} className="px-3 py-2">
             <ConvertLeadPanel
               leadId={lead.id}
               leadName={lead.name}
@@ -154,6 +202,7 @@ export function LeadsList() {
     deleteLead,
     deleteError,
     isDeleting,
+    invalidateLeads,
   } = useLeads();
   const navigate = useNavigate();
   // The Confirm button in a shoot request email: ?lead=<id>&confirm=1 opens
@@ -217,6 +266,41 @@ export function LeadsList() {
     [allLeads, source, formFilter, answerKey, answerValue, lang],
   );
   const valuesForKey = answerOptions.find((o) => o.key === answerKey)?.values ?? [];
+
+  // Ticked leads (owner, 2 Dec 2026): email them, send them a link or move their stage together.
+  const [tickedIds, setTickedIds] = useState<Set<string>>(new Set());
+  const ticked = allLeads.filter((l) => tickedIds.has(l.id));
+  const [bulkOpen, setBulkOpen] = useState<'email' | 'link' | 'discount' | null>(null);
+  // Free trials the studio sends (owner, 2 Dec 2026): statuses for the leads, and the dialog.
+  const trials = useLeadTrials(
+    allLeads.map((l) => l.id),
+    linkKind === 'class_link',
+  );
+  const [trialLeads, setTrialLeads] = useState<Lead[] | null>(null);
+  // A lead's own Send class list button: choose the classes and see the email first.
+  const [classLinkLead, setClassLinkLead] = useState<Lead | null>(null);
+  const toggleLead = (id: string, on: boolean) =>
+    setTickedIds((prev) => {
+      const next = new Set(prev);
+      if (on) next.add(id);
+      else next.delete(id);
+      return next;
+    });
+  const shownTicked = leads.filter((l) => tickedIds.has(l.id)).length;
+  const toggleShown = (on: boolean) =>
+    setTickedIds((prev) => {
+      const next = new Set(prev);
+      for (const l of leads) {
+        if (on) next.add(l.id);
+        else next.delete(l.id);
+      }
+      return next;
+    });
+  const moveTickedTo = (stage: LeadStage) => {
+    for (const l of ticked) {
+      if (l.stage !== stage && l.converted_account_id === null) updateStage({ id: l.id, stage });
+    }
+  };
 
   const [showForm, setShowForm] = useState(false);
   const [name, setName] = useState('');
@@ -495,11 +579,113 @@ export function LeadsList() {
         </p>
       )}
 
+      <SelectionBar count={ticked.length} onClear={() => setTickedIds(new Set())}>
+        <div className="flex flex-wrap items-center gap-2" role="group" aria-label={t('client_actions.group_label')}>
+          <Button variant="outline" size="sm" onClick={() => setBulkOpen('email')}>
+            {t('client_actions.email.button')}
+          </Button>
+          <Button variant="outline" size="sm" onClick={() => setBulkOpen('link')}>
+            {t('client_actions.link.button')}
+          </Button>
+          {trials.data && trials.data.classes.length > 0 && (
+            <Button variant="outline" size="sm" onClick={() => setTrialLeads(ticked)}>
+              {t('client_actions.trial.button')}
+            </Button>
+          )}
+          {classes && (
+            <Button variant="outline" size="sm" onClick={() => setBulkOpen('discount')}>
+              {t('client_actions.discount.button')}
+            </Button>
+          )}
+          <label className="sr-only" htmlFor="leads-bulk-stage">
+            {t('client_actions.stage_label')}
+          </label>
+          <select
+            id="leads-bulk-stage"
+            className="border rounded px-2 py-1 text-sm"
+            value=""
+            disabled={isUpdatingStage}
+            onChange={(e) => e.target.value && moveTickedTo(e.target.value as LeadStage)}
+          >
+            <option value="">{t('client_actions.stage_label')}</option>
+            {stagesFor(classes).map((stage) => (
+              <option key={stage} value={stage}>
+                {t(`pages.crm.leads.stage_${stage}`)}
+              </option>
+            ))}
+          </select>
+        </div>
+      </SelectionBar>
+      {bulkOpen === 'email' && (
+        <EmailClientsDialog
+          target={{ kind: 'leads', emails: uniqueEmails(ticked) }}
+          onClose={() => setBulkOpen(null)}
+        />
+      )}
+      {classLinkLead && (
+        <SendLinkDialog
+          recipients={[leadTarget(classLinkLead, lang)]}
+          initialChoice="class_link"
+          onClose={() => setClassLinkLead(null)}
+          onSent={() => {
+            if (classLinkLead.stage === 'new') updateStage({ id: classLinkLead.id, stage: 'contacted' });
+          }}
+        />
+      )}
+      {trialLeads && trials.data && (
+        <SendTrialDialog
+          recipients={trialLeads.map((l) => ({ id: l.id, name: l.name, email: l.email }))}
+          classes={trials.data.classes}
+          summaries={trials.data.leads}
+          onClose={() => {
+            setTrialLeads(null);
+            void trials.refresh();
+          }}
+          onSent={() => {
+            void trials.refresh();
+            void invalidateLeads?.();
+          }}
+        />
+      )}
+      {bulkOpen === 'discount' && (
+        <ClientDiscountDialog
+          clients={ticked.map((l) => ({ personId: null, name: l.name, email: l.email }))}
+          onClose={() => setBulkOpen(null)}
+        />
+      )}
+      {bulkOpen === 'link' && (
+        <SendLinkDialog
+          recipients={ticked.map((l) => leadTarget(l, lang))}
+          onClose={() => setBulkOpen(null)}
+          onSent={(emails) => {
+            // As with the row's own button: a New lead that got a link is now Contacted.
+            const reached = new Set(emails.map((e) => e.toLowerCase()));
+            for (const l of ticked) {
+              if (l.stage === 'new' && l.email && reached.has(l.email.trim().toLowerCase())) {
+                updateStage({ id: l.id, stage: 'contacted' });
+              }
+            }
+          }}
+        />
+      )}
+
       {leads.length > 0 && (
         <div className="card overflow-x-auto stack-on-phone">
           <table className="w-full text-sm">
             <thead>
               <tr>
+                <th className="px-3 py-2 text-start">
+                  <input
+                    type="checkbox"
+                    className="rounded border-gray-300"
+                    checked={leads.length > 0 && shownTicked === leads.length}
+                    ref={(el) => {
+                      if (el) el.indeterminate = shownTicked > 0 && shownTicked < leads.length;
+                    }}
+                    onChange={(e) => toggleShown(e.target.checked)}
+                    aria-label={t('client_actions.select_page')}
+                  />
+                </th>
                 <th className="px-3 py-2 text-start">{t('pages.crm.leads.name')}</th>
                 <th className="px-3 py-2 text-start">{t('pages.crm.leads.contact')}</th>
                 <th className="px-3 py-2 text-start">{t('pages.crm.leads.channel')}</th>
@@ -526,6 +712,15 @@ export function LeadsList() {
                   lead={lead}
                 >
                 <tr>
+                  <td className="px-3 py-2">
+                    <input
+                      type="checkbox"
+                      className="rounded border-gray-300"
+                      checked={tickedIds.has(lead.id)}
+                      onChange={(e) => toggleLead(lead.id, e.target.checked)}
+                      aria-label={t('client_actions.select_row', { name: lead.name })}
+                    />
+                  </td>
                   <td className="px-3 py-2 font-medium">
                     {lead.name}
                     {lead.converted_account_id && (
@@ -533,7 +728,8 @@ export function LeadsList() {
                         {t('pages.crm.leads.converted')}
                       </span>
                     )}
-                    {lead.trial_requested_at && (
+                    <TrialLines summary={trials.data?.leads[lead.id]} classes={trials.data?.classes ?? []} />
+                    {lead.trial_requested_at && !trials.data?.leads[lead.id]?.classes.some((c) => c.trialId) && (
                       <span
                         data-testid="lead-trial"
                         className={`block text-xs font-medium ${lead.trial_waiver_evidence_id ? 'text-green-800' : 'text-amber-800'}`}
@@ -646,13 +842,30 @@ export function LeadsList() {
                   {linkKind && (
                     <td data-label={t('pages.crm.leads.next_step')} className="px-3 py-2">
                       {lead.converted_account_id || lead.stage === 'won' || lead.stage === 'lost' ? null : (
-                        <SendLeadLinkButton
-                          kind={linkKind}
-                          lead={lead}
-                          onSent={() => {
-                            if (lead.stage === 'new') updateStage({ id: lead.id, stage: 'contacted' });
-                          }}
-                        />
+                        linkKind === 'class_link' ? (
+                          lead.email ? (
+                            <span className="inline-flex flex-col items-start gap-1">
+                              <Button variant="primary" size="sm" onClick={() => setClassLinkLead(lead)}>
+                                {t('pages.crm.leads.send_class_link')}
+                              </Button>
+                              {trials.data?.leads[lead.id]?.canSend && (
+                                <Button variant="outline" size="sm" onClick={() => setTrialLeads([lead])}>
+                                  {t('client_actions.trial.button')}
+                                </Button>
+                              )}
+                            </span>
+                          ) : (
+                            <span className="text-xs text-muted-foreground">{t('pages.crm.leads.link_needs_email')}</span>
+                          )
+                        ) : (
+                          <SendLeadLinkButton
+                            kind={linkKind}
+                            lead={lead}
+                            onSent={() => {
+                              if (lead.stage === 'new') updateStage({ id: lead.id, stage: 'contacted' });
+                            }}
+                          />
+                        )
                       )}
                     </td>
                   )}

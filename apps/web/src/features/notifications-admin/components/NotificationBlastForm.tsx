@@ -30,7 +30,6 @@ import { AccountBlastPicker, formatAccountLabel } from './AccountBlastPicker';
 import type { BlastAccountSearchResult } from '../lib/notificationBlastSchema';
 import { normalizeRecipientEmail } from '../lib/recipientHumanSearch';
 import type { AccountExclusion } from '../lib/accountExclusion';
-import { fetchBlastAccount } from '../services/notificationBlastService';
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
@@ -69,9 +68,11 @@ export function NotificationBlastForm({ onSentSuccess }: NotificationBlastFormPr
   const { t } = useTranslation();
   // Levels and classes are part of Classes: without it, audiences are all clients or one account.
   const { classes: teachesClasses } = useWorkModes();
+  // No "one family" here (owner, 2 Dec 2026): one family, or any clients, are emailed from
+  // their own page or by ticking them in Clients. This screen is for groups.
   const scopeOptions = teachesClasses
-    ? (['all', 'level', 'class', 'account', 'leads'] as const)
-    : (['all', 'account', 'leads'] as const);
+    ? (['all', 'level', 'class', 'leads'] as const)
+    : (['all', 'leads'] as const);
   const { explainAccountExclusion, previewRecipients, isPreviewing, sendBlast, isSending } = useNotificationBlast();
   const { levels, isLoading: levelsLoading } = useLevels({ page: 1 });
   const { classes, isLoading: classesLoading } = useClasses({ page: 1, publicOnly: false });
@@ -131,8 +132,8 @@ export function NotificationBlastForm({ onSentSuccess }: NotificationBlastFormPr
     // eslint-disable-next-line react-hooks/exhaustive-deps -- form is stable
   }, [bodyTemplate]);
 
-  // "Email this class / family" links: ?offering=<id> or ?account=<id> (ids only).
-  // Applied once, and only for a class the form lists or an account of this studio.
+  // "Email this class" links: ?offering=<id> (ids only), applied once and only for a class
+  // the form lists. (?account= is gone: a family is emailed from its own page.)
   const presetApplied = useRef(false);
   const mounted = useRef(false);
   useEffect(() => {
@@ -142,7 +143,6 @@ export function NotificationBlastForm({ onSentSuccess }: NotificationBlastFormPr
     };
   }, []);
   const offeringParam = searchParams.get('offering');
-  const accountParam = searchParams.get('account');
   const scopeParam = searchParams.get('scope');
   useEffect(() => {
     if (presetApplied.current) return;
@@ -164,18 +164,9 @@ export function NotificationBlastForm({ onSentSuccess }: NotificationBlastFormPr
       form.setValue('purpose', 'service');
       return;
     }
-    const accountId = presetId(accountParam);
     presetApplied.current = true;
-    if (!accountId) return;
-    void fetchBlastAccount(accountId).then((account) => {
-      // Never override a choice the admin made meanwhile.
-      if (!mounted.current || !account || form.getValues('scope') !== 'all' || form.getValues('accountId')) return;
-      form.setValue('scope', 'account');
-      form.setValue('accountId', account.account_id);
-      setSelectedAccountLabel(formatAccountLabel(account));
-    });
     // eslint-disable-next-line react-hooks/exhaustive-deps -- form and scopeOptions are stable per render
-  }, [offeringParam, accountParam, scopeParam, classesLoading, classes]);
+  }, [offeringParam, scopeParam, classesLoading, classes]);
 
   const resetPreview = () => {
     setPreviewRows(null);

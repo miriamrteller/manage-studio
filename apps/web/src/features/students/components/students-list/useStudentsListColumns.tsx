@@ -30,6 +30,8 @@ export function useStudentsListColumns({
   openEnrolModal,
   openNewShoot,
   openDetails,
+  selectedIds,
+  onToggleSelect,
 }: {
   withoutClasses: boolean;
   /** The studio has classes or projects to add a client to. */
@@ -44,11 +46,28 @@ export function useStudentsListColumns({
   openEnrolModal: (person: Person) => void;
   openNewShoot: (person?: Person) => void;
   openDetails: (personId: string) => void;
+  /** Ticked rows (any page): the bar over the table acts on all of them. */
+  selectedIds: ReadonlySet<string>;
+  onToggleSelect: (person: Person, selected: boolean) => void;
 }) {
   const { t, i18n } = useTranslation();
 
   return useMemo(
     () => [
+      columnHelper.display({
+        id: 'select',
+        header: () => null,
+        cell: ({ row }) => (
+          <input
+            type="checkbox"
+            className="rounded border-gray-300"
+            checked={selectedIds.has(row.original.id)}
+            onChange={(e) => onToggleSelect(row.original, e.target.checked)}
+            aria-label={t('client_actions.select_row', { name: row.original.name })}
+          />
+        ),
+        size: 32,
+      }),
       columnHelper.display({
         id: 'expander',
         header: () => null,
@@ -208,6 +227,6 @@ export function useStudentsListColumns({
         size: 160,
       }),
     ],
-    [t, i18n.language, enrolmentsByPerson, familyMap, contactPrefsMap, openEnrolModal, withoutClasses, canAdd, jobsByPerson, toPayByPerson, currency, openNewShoot, openDetails]
+    [t, i18n.language, enrolmentsByPerson, familyMap, contactPrefsMap, openEnrolModal, withoutClasses, canAdd, jobsByPerson, toPayByPerson, currency, openNewShoot, openDetails, selectedIds, onToggleSelect]
   );
 }

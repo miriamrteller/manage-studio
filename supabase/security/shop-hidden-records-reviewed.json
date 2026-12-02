@@ -70,6 +70,7 @@
     "public.request_age_review_engagement",
     "public.resolve_engagement_guardian",
     "public.resolve_notification_blast_recipients",
+    "public.resolve_people_blast_recipients",
     "public.save_job_photo_shop",
     "public.save_job_photo_shop_smugmug_check",
     "public.save_quote",

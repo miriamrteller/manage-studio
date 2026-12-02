@@ -63,7 +63,7 @@ export function valueToText(unit: DiscountUnit, value: number): string {
   return Number.isInteger(major) ? String(major) : major.toFixed(2);
 }
 
-function textToValue(unit: DiscountUnit, text: string): number | null {
+export function textToValue(unit: DiscountUnit, text: string): number | null {
   const n = Number(text.trim().replace(',', '.'));
   if (!Number.isFinite(n) || n <= 0) return null;
   if (unit === 'percent') {

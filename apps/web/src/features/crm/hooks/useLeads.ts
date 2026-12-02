@@ -87,5 +87,6 @@ export function useLeads() {
     deleteError: deleteMutation.error as Error | null,
     isDeleting: deleteMutation.isPending,
     isUpdatingStage: stageMutation.isPending,
+    invalidateLeads: invalidate,
   };
 }

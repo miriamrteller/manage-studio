@@ -476,6 +476,12 @@ enabled = true
 verify_jwt = false
 entrypoint = "./functions/lead-trial-waiver/index.ts"
 
+[functions.lead-trial-offer]
+enabled = true
+# Admin: send a free trial from a lead (next class, places, waiting list). Admin JWT checked in-function.
+verify_jwt = false
+entrypoint = "./functions/lead-trial-offer/index.ts"
+
 # Admin: email the enquiry form link, or the website embed steps (2c-ii).
 [functions.send-lead-form-link]
 enabled = true

@@ -143,6 +143,18 @@ export const STUDIO_LINK_PATHS: Record<StudioLinkKind, '/classes' | '/book'> = {
   booking_link: '/book',
 };
 
+/** At most this many classes in one class link (owner, 2 Dec 2026: choose one or more). */
+export const MAX_LINK_CLASSES = 10;
+
+/**
+ * Pure: the class list link, to only the chosen classes when there are any
+ * (`/classes?class=<id>,<id>`, which shows just those, with "See all classes").
+ */
+export function classLinkUrl(origin: string, offeringIds?: readonly string[] | null): string {
+  const ids = [...new Set((offeringIds ?? []).filter(Boolean))].slice(0, MAX_LINK_CLASSES);
+  return ids.length > 0 ? `${origin}/classes?class=${ids.join(',')}` : `${origin}/classes`;
+}
+
 /**
  * "<Studio>: our classes" / "<Studio>: book a time": the lead's next step for class
  * studios and appointment businesses (13 Nov 2026, fewer steps), the way photographers
@@ -156,17 +168,24 @@ export function studioLinkEmail(input: {
   /** Kept for callers; every email is English first, then Hebrew (owner, 2 Dec 2026). */
   lang: ShareLang;
   colour?: string | null;
+  /** The classes the studio chose for them (class link only); named in the email. */
+  classNames?: readonly string[] | null;
 }): BuiltEmail {
   const { studio, url, kind } = input;
+  const chosen = (input.classNames ?? []).map((n) => n.trim()).filter(Boolean);
   const name = input.recipientName?.trim();
   const colour = input.colour && HEX_RE.test(input.colour) ? input.colour : '#4A58E8';
   const classes = kind === 'class_link';
   const part = (he: boolean) => {
     const greeting = name ? (he ? `שלום ${name},` : `Hello ${name},`) : he ? 'שלום,' : 'Hello,';
     const line = classes
-      ? he
-        ? `תודה על הפנייה ל${studio}. כאן אפשר לראות את החוגים ולהירשם.`
-        : `Thank you for contacting ${studio}. Here you can see the classes and sign up.`
+      ? chosen.length > 0
+        ? he
+          ? `תודה על הפנייה ל${studio}. בחרנו בשבילכם: ${chosen.join(', ')}. כאן אפשר לראות את הפרטים ולהירשם.`
+          : `Thank you for contacting ${studio}. We picked for you: ${chosen.join(', ')}. Here you can see the details and sign up.`
+        : he
+          ? `תודה על הפנייה ל${studio}. כאן אפשר לראות את החוגים ולהירשם.`
+          : `Thank you for contacting ${studio}. Here you can see the classes and sign up.`
       : he
         ? `תודה על הפנייה ל${studio}. כאן אפשר לבחור מועד שנוח לכם.`
         : `Thank you for contacting ${studio}. Here you can pick a time that suits you.`;

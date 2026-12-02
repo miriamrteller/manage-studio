@@ -58,3 +58,13 @@ export function applyBlastSelection<T extends SelectableRecipient>(
 
   return { rows: out };
 }
+
+const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+/** The ticked clients' ids: 1-500 UUIDs, duplicates dropped; null when invalid. */
+export function validPersonIds(value: unknown): string[] | null {
+  if (!Array.isArray(value)) return null;
+  const ids = [...new Set(value.filter((id): id is string => typeof id === "string" && UUID_RE.test(id)))];
+  if (ids.length === 0 || ids.length > 500 || ids.length !== new Set(value).size) return null;
+  return ids;
+}

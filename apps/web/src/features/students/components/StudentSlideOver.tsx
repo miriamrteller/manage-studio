@@ -35,6 +35,7 @@ import { PersonClassCards } from '@/features/class-cards/components/PersonClassC
 import { personPagePath } from '@/features/people/lib/personPagePath';
 import { PersonBookings } from './PersonBookings';
 import { DeleteClientDialog } from '@/features/people/components/DeleteClientDialog';
+import { ClientActions } from '@/features/client-actions/ClientActions';
 
 interface StudentSlideOverProps {
   personId: string;
@@ -230,6 +231,21 @@ export function StudentSlideOver({
                   {t('pages.people.still_to_pay')}: {formatCurrency(toPayMinor, tenant?.currency ?? 'ILS', i18n.language)}
                 </p>
               )}
+              {/* Everything the studio does for this client starts here (owner, 2 Dec 2026). */}
+              <section aria-label={t('client_actions.group_label')}>
+                <ClientActions
+                  clients={[
+                    {
+                      personId: person.id,
+                      name: person.name,
+                      email: resolveGuardianEmail({ person, guardian: guardian ?? undefined }),
+                      greetName: guardian?.name ?? person.name,
+                      classHints: { birthDates: person.date_of_birth ? [person.date_of_birth] : [] },
+                    },
+                  ]}
+                />
+              </section>
+
               {/* ── 1. Student info ── */}
               <section className="space-y-3">
                 <div className="flex justify-between items-center">

@@ -5,7 +5,7 @@
  * Run: pnpm -C apps/web test notification-blast-selection
  */
 import { describe, expect, it } from 'vitest';
-import { applyBlastSelection } from '../../../../supabase/functions/send-notification/blast-selection.ts';
+import { applyBlastSelection, validPersonIds } from '../../../../supabase/functions/send-notification/blast-selection.ts';
 
 const rows = [
   { recipient_email: 'Ann@Example.test', person_id: 'p-ann' },
@@ -36,5 +36,22 @@ describe('applyBlastSelection', () => {
   it('still accepts person ids, and a lead cannot be matched by a person id', () => {
     expect(applyBlastSelection(rows, { selectedPersonIds: ['p-bob'] })).toEqual({ rows: [rows[1]] });
     expect(applyBlastSelection(rows, { selectedPersonIds: ['nope'] })).toEqual({ error: 'Invalid recipient selection' });
+  });
+});
+
+describe('validPersonIds (email the ticked clients)', () => {
+  const a = '11111111-1111-4111-8111-111111111111';
+  const b = '22222222-2222-4222-8222-222222222222';
+  it('keeps the ticked ids', () => {
+    expect(validPersonIds([a, b])).toEqual([a, b]);
+  });
+  it('refuses nothing ticked, a non-array, or anything that is not an id', () => {
+    expect(validPersonIds([])).toBeNull();
+    expect(validPersonIds(undefined)).toBeNull();
+    expect(validPersonIds([a, 'not-an-id'])).toBeNull();
+  });
+  it('refuses more than 500', () => {
+    const many = Array.from({ length: 501 }, (_, i) => `00000000-0000-4000-8000-${String(i).padStart(12, '0')}`);
+    expect(validPersonIds(many)).toBeNull();
   });
 });

@@ -1,4 +1,4 @@
-import { applyBlastSelection } from "./blast-selection.ts";
+import { applyBlastSelection, validPersonIds } from "./blast-selection.ts";
 import { buildMarketingFooter, loadMarketingFooterContext, withAdvertisementPrefix } from "./marketing.ts";
 import type { SupabaseClient } from "https://esm.sh/@supabase/supabase-js@2.105.3";
 import { handleOptions, jsonResponse } from "../_shared/edge-runtime/cors.ts";
@@ -33,8 +33,13 @@ interface NotificationPayload {
 interface AdminBlastPayload {
   mode: "admin_blast";
   tenantId: string;
-  /** 'leads' = the studio's open leads (people who asked to hear from it). */
-  scope: "all" | "level" | "class" | "account" | "leads";
+  /**
+   * 'leads' = the studio's open leads (people who asked to hear from it).
+   * 'people' = the clients the admin ticked (personIds), from the clients table
+   * or a client's own page; each reaches their family's contact.
+   */
+  scope: "all" | "level" | "class" | "account" | "leads" | "people";
+  personIds?: string[];
   categoryId?: string;
   offeringId?: string;
   accountId?: string;
@@ -663,19 +668,29 @@ async function handleAdminAnnouncementBlast(
     return jsonResponse({ error: "Leads can be sent service emails only" }, 400);
   }
 
+  const personIds = payload.scope === "people" ? validPersonIds(payload.personIds) : null;
+  if (payload.scope === "people" && !personIds) {
+    return jsonResponse({ error: "personIds required for people scope (1-500 ids)" }, 400);
+  }
+
   const recipientQuery = payload.recipientQuery?.trim() ?? "";
 
-  const { data: recipients, error: resolveError } = await service.rpc(
-    "resolve_notification_blast_recipients",
-    {
+  const { data: recipients, error: resolveError } = personIds
+    ? await service.rpc("resolve_people_blast_recipients", {
       p_tenant_id: payload.tenantId,
-      p_scope: payload.scope,
-      p_category_id: payload.scope === "level" ? payload.categoryId : null,
-      p_offering_id: payload.scope === "class" ? payload.offeringId : null,
-      p_account_id: payload.scope === "account" ? payload.accountId : null,
-      p_recipient_query: recipientQuery || null,
-    },
-  );
+      p_person_ids: personIds,
+    })
+    : await service.rpc(
+      "resolve_notification_blast_recipients",
+      {
+        p_tenant_id: payload.tenantId,
+        p_scope: payload.scope,
+        p_category_id: payload.scope === "level" ? payload.categoryId : null,
+        p_offering_id: payload.scope === "class" ? payload.offeringId : null,
+        p_account_id: payload.scope === "account" ? payload.accountId : null,
+        p_recipient_query: recipientQuery || null,
+      },
+    );
 
   if (resolveError) {
     return jsonResponse({ error: resolveError.message }, 400);

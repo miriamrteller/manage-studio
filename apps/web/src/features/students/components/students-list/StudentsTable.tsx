@@ -24,6 +24,8 @@ export function StudentsTable({
   contactPrefsMap,
   jobsByPerson,
   onEnrol,
+  pageSelection,
+  onTogglePage,
 }: {
   table: Table<Person>;
   withoutClasses: boolean;
@@ -35,6 +37,9 @@ export function StudentsTable({
   contactPrefsMap: Map<string, StudentsListContactPrefs>;
   jobsByPerson: Map<string, JobRow[]>;
   onEnrol?: (person: Person) => void;
+  /** How many rows on this page are ticked: 'all', 'some' or 'none'. */
+  pageSelection: 'all' | 'some' | 'none';
+  onTogglePage: (selected: boolean) => void;
 }) {
   const { t } = useTranslation();
 
@@ -43,6 +48,18 @@ export function StudentsTable({
       <table className="w-full text-sm">
         <thead className="border-b" style={{ borderColor: 'var(--color-border-default)' }}>
           <tr>
+            <th className="px-1 sm:px-3 py-3" style={{ width: 32 }}>
+              <input
+                type="checkbox"
+                className="rounded border-gray-300"
+                checked={pageSelection === 'all'}
+                ref={(el) => {
+                  if (el) el.indeterminate = pageSelection === 'some';
+                }}
+                onChange={(e) => onTogglePage(e.target.checked)}
+                aria-label={t('client_actions.select_page')}
+              />
+            </th>
             <th className="px-1 sm:px-3 py-3" style={{ width: 32 }} />
             <SortableHeader
               label={t('pages.people.name_label')}
@@ -94,7 +111,7 @@ export function StudentsTable({
                 {row.getVisibleCells().map((cell) => (
                   <td
                     key={cell.id}
-                    className={`${cell.column.id === 'expander' ? 'px-1' : 'px-2'} sm:px-3 py-3${
+                    className={`${cell.column.id === 'expander' || cell.column.id === 'select' ? 'px-1' : 'px-2'} sm:px-3 py-3${
                       cell.column.id === 'notifications' || cell.column.id === 'email' ? ' hidden sm:table-cell' : ''
                     }`}
                   >

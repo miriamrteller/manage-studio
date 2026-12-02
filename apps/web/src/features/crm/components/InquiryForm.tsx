@@ -102,7 +102,8 @@ export function InquiryForm({
     setAnswers((current) => {
       const next = { ...current };
       for (const [key, value] of Object.entries(fromLink)) {
-        if (next[key] === undefined || next[key] === '') next[key] = value;
+        const now = next[key];
+        if (now === undefined || now === '' || (Array.isArray(now) && now.length === 0)) next[key] = value;
       }
       return next;
     });
@@ -423,16 +424,24 @@ function readTrial(data: unknown): { token: string | null; booked: boolean } | n
   return { token: typeof tr.token === 'string' && tr.token ? tr.token : null, booked: tr.booked === true };
 }
 
-/** Select answers named in the link (?c_cls=2): only questions on this form, only real answers. */
+/**
+ * Choice answers named in the link (?c_cls=2, or ?c_cls=1,2 for several classes): only questions
+ * on this form, only real answers. A question that takes several answers gets a list.
+ */
 export function answersFromLink(
   questions: Array<{ key: string; type: string; options: Array<{ value: string }> }>,
   params: URLSearchParams,
-): Record<string, string> {
-  const out: Record<string, string> = {};
+): Record<string, string | string[]> {
+  const out: Record<string, string | string[]> = {};
   for (const q of questions) {
-    if (q.type !== 'select') continue;
-    const value = params.get(q.key)?.trim();
-    if (value && q.options.some((o) => o.value === value)) out[q.key] = value;
+    const raw = params.get(q.key)?.trim();
+    if (!raw) continue;
+    if (q.type === 'select') {
+      if (q.options.some((o) => o.value === raw)) out[q.key] = raw;
+    } else if (q.type === 'multi_select') {
+      const values = [...new Set(raw.split(',').map((v) => v.trim()))].filter((v) => q.options.some((o) => o.value === v));
+      if (values.length > 0) out[q.key] = values;
+    }
   }
   return out;
 }

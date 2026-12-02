@@ -6,7 +6,7 @@
  *  - the booking confirmation, straight after the form is signed.
  *
  * Config: tenants.class_reminders.trial = {
- *   dates: ['YYYY-MM-DD', ...],       // the trial class days
+ *   dates: ['YYYY-MM-DD', ...],       // one-off trial days (optional; else each trial has its own day)
  *   class_question: 'c_cls',          // the lead-form answer that names the class
  *   class_offerings: [offering ids],  // in that question's option order
  * }
@@ -41,7 +41,8 @@ export function parseTrialConfig(classReminders: unknown): TrialConfig | null {
   const offerings = Array.isArray(t.class_offerings)
     ? t.class_offerings.map((id) => (typeof id === "string" && UUID.test(id) ? id : ""))
     : [];
-  if (dates.length === 0 || !question || offerings.every((id) => !id)) return null;
+  // No dates: trials are sent by the studio, each for its own day (trial-booking.ts).
+  if (!question || offerings.every((id) => !id)) return null;
   return { dates, class_question: question, class_offerings: offerings.slice(0, 50) };
 }
 
@@ -54,13 +55,48 @@ interface AnswerLike {
   value?: unknown;
 }
 
-/** The lead's chosen class (offering id) from its form answers, or null. */
-export function trialOfferingId(config: TrialConfig, answers: unknown): string | null {
-  if (!answers || typeof answers !== "object") return null;
+/**
+ * The lead's chosen classes (offering ids) from its form answers: one (a
+ * select) or several (a multi_select, owner 2 Dec 2026: "the class or classes").
+ */
+export function trialOfferingIds(config: TrialConfig, answers: unknown): string[] {
+  if (!answers || typeof answers !== "object") return [];
   const answer = (answers as Record<string, AnswerLike | undefined>)[config.class_question];
-  const index = Number(answer?.value);
-  if (!Number.isInteger(index) || index < 0) return null;
-  return config.class_offerings[index] || null;
+  const values = Array.isArray(answer?.value) ? answer.value : answer?.value === undefined ? [] : [answer.value];
+  const out: string[] = [];
+  for (const v of values) {
+    const index = Number(v);
+    const id = Number.isInteger(index) && index >= 0 ? config.class_offerings[index] : "";
+    if (id && !out.includes(id)) out.push(id);
+  }
+  return out;
+}
+
+/** The lead's (first) chosen class, or null. */
+export function trialOfferingId(config: TrialConfig, answers: unknown): string | null {
+  return trialOfferingIds(config, answers)[0] ?? null;
+}
+
+/**
+ * A class as the studio's form names it, in each language: the class
+ * question's option for that class (e.g. "Grades 3–5 · Wed 5:15–6:00"), or null.
+ */
+export function classOptionLabel(
+  leadForm: unknown,
+  config: TrialConfig,
+  offeringId: string,
+): { en: string; he: string } | null {
+  const index = config.class_offerings.indexOf(offeringId);
+  const custom = leadForm && typeof leadForm === "object" ? (leadForm as { custom?: unknown }).custom : null;
+  if (index < 0 || !Array.isArray(custom)) return null;
+  const q = custom.find((c) => c && typeof c === "object" && `c_${(c as { id?: unknown }).id}` === config.class_question) as
+    | { options?: unknown }
+    | undefined;
+  const option = Array.isArray(q?.options) ? q.options[index] as { en?: unknown; he?: unknown } | undefined : undefined;
+  const en = typeof option?.en === "string" ? option.en.trim() : "";
+  const he = typeof option?.he === "string" ? option.he.trim() : "";
+  if (!en && !he) return null;
+  return { en: en || he, he: he || en };
 }
 
 /** True when the lead answered "Yes" (option 0) to the studio's trial question. */
