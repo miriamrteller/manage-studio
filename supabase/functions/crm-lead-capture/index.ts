@@ -2,6 +2,7 @@ import { z } from "npm:zod@4.6.7";
 import { createServiceClient } from "../_shared/edge-runtime/supabase.ts";
 import { checkAndIncrementAttempt, normaliseContactPoint } from "../_shared/rate-limit.ts";
 import { isAllowedCrmOrigin } from "../_shared/crm-contract/allowed-origin.ts";
+import { normaliseCustomDomain } from "../_shared/tenant-url.ts";
 import {
   channelFromSrc,
   LEAD_TENANT_COLUMNS,
@@ -128,12 +129,38 @@ const payloadSchema = z.object({
     .optional(),
 });
 
-function corsHeadersFor(req: Request): Record<string, string> {
+/**
+ * A studio's own address (tenants.custom_domain, e.g. app.creativeballetacademy.com) is ours too:
+ * the public form is served there, so it must be allowed to send (2 Dec 2026: every enquiry from
+ * the custom domain was refused at the browser). Exact https host match only.
+ */
+async function isStudioCustomDomain(origin: string | null): Promise<boolean> {
+  if (!origin) return false;
+  let url: URL;
+  try {
+    url = new URL(origin.trim());
+  } catch {
+    return false;
+  }
+  if (url.protocol !== "https:" || url.port !== "") return false;
+  const host = normaliseCustomDomain(url.hostname);
+  if (!host) return false;
+  const { data } = await createServiceClient()
+    .from("tenants")
+    .select("id")
+    .eq("custom_domain", host)
+    .limit(1)
+    .maybeSingle();
+  return !!data;
+}
+
+async function corsHeadersFor(req: Request): Promise<Record<string, string>> {
   const origin = req.headers.get("Origin");
-  const allowed = isAllowedCrmOrigin(origin, {
-    rootDomain: Deno.env.get("APP_ROOT_DOMAIN")?.trim() || null,
-    configuredOrigin: Deno.env.get("CRM_CONTACTS_ALLOWED_ORIGIN")?.trim() || null,
-  });
+  const allowed =
+    isAllowedCrmOrigin(origin, {
+      rootDomain: Deno.env.get("APP_ROOT_DOMAIN")?.trim() || null,
+      configuredOrigin: Deno.env.get("CRM_CONTACTS_ALLOWED_ORIGIN")?.trim() || null,
+    }) || (await isStudioCustomDomain(origin).catch(() => false));
   if (!origin || !allowed) return { Vary: "Origin" };
   return {
     "Access-Control-Allow-Origin": origin,
@@ -181,7 +208,7 @@ async function recordLeadMarketingConsent(
 }
 
 Deno.serve(withMonitoring("crm-lead-capture", async (req) => {
-  const cors = corsHeadersFor(req);
+  const cors = await corsHeadersFor(req);
   const json = (body: unknown, status = 200) =>
     new Response(JSON.stringify(body), {
       status,
