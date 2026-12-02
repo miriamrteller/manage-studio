@@ -4,7 +4,14 @@ import { createServiceClient } from "../_shared/edge-runtime/supabase.ts";
 import { resolveTenantSender, TENANT_SENDER_COLUMNS, type TenantSenderInput } from "../_shared/notification-from.ts";
 import { sendHtmlEmail } from "../_shared/email-client.ts";
 import { withMonitoring } from "../_shared/monitoring.ts";
-import { formLinkEmail, STUDIO_LINK_PATHS, studioLinkEmail, websiteInstructionsEmail } from "../_shared/email-dist/leadShare.js";
+import {
+  classLinkUrl,
+  formLinkEmail,
+  MAX_LINK_CLASSES,
+  STUDIO_LINK_PATHS,
+  studioLinkEmail,
+  websiteInstructionsEmail,
+} from "../_shared/email-dist/leadShare.js";
 import { FORM_TIME_ZONE, leadFormIsOpen, todayIn } from "../_shared/email-dist/leadForm.js";
 import {
   LEAD_LINK_ACTIONS,
@@ -37,6 +44,8 @@ const bodySchema = z.object({
   lang: z.enum(["en", "he"]).nullable().optional(),
   /** A named form (/f/<slug>) instead of the general /inquire form; kind "form" only. */
   formSlug: z.string().max(40).nullable().optional(),
+  /** kind "class_link": the classes the admin chose; the link shows just those, the email names them. */
+  offeringIds: z.array(z.string().uuid()).max(MAX_LINK_CLASSES).nullable().optional(),
 });
 
 Deno.serve(withMonitoring("send-lead-form-link", async (req) => {
@@ -143,7 +152,23 @@ Deno.serve(withMonitoring("send-lead-form-link", async (req) => {
     else formUrl = inviteUrl(formUrl, token);
   }
 
-  const studioLinkUrl = body.kind === "class_link" || body.kind === "booking_link"
+  // Chosen classes: only this studio's classes, in the order chosen.
+  let chosenClasses: Array<{ id: string; name: string }> = [];
+  if (body.kind === "class_link" && body.offeringIds?.length) {
+    const { data: rows } = await service
+      .from("offerings")
+      .select("id, name")
+      .in("id", body.offeringIds)
+      .eq("tenant_id", tenantId)
+      .eq("offering_type", "class");
+    const byId = new Map(((rows ?? []) as Array<{ id: string; name: string }>).map((r) => [r.id, r]));
+    chosenClasses = body.offeringIds.map((id) => byId.get(id)).filter((r): r is { id: string; name: string } => !!r);
+    if (chosenClasses.length === 0) return jsonResponse({ error: "unknown_class" }, 404);
+  }
+
+  const studioLinkUrl = body.kind === "class_link"
+    ? classLinkUrl(formOrigin, chosenClasses.map((c) => c.id))
+    : body.kind === "booking_link"
     ? `${formOrigin}${STUDIO_LINK_PATHS[body.kind]}`
     : null;
   const email = body.kind === "form"
@@ -162,6 +187,7 @@ Deno.serve(withMonitoring("send-lead-form-link", async (req) => {
       kind: body.kind,
       lang,
       colour: tenant.primary_color as string | null,
+      classNames: chosenClasses.map((c) => c.name),
     })
     : websiteInstructionsEmail({ studio, formOrigin, lang });
 

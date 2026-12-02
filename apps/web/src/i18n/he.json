@@ -1407,7 +1407,8 @@
       "class_details": "פרטי החוג",
       "next_class": "החוג הבא",
       "fit_to_screen": "התאמה למסך",
-      "show_all_events": "הצגת הכול"
+      "show_all_events": "הצגת הכול",
+      "see_all_classes": "לכל החוגים"
     },
     "enrolment": {
       "person_desc": "למי אתם נרשמים היום?",
@@ -6267,7 +6268,13 @@
       "send_one": "שליחה",
       "send_two": "שליחה ל-{{count}} אנשים",
       "send_other": "שליחה ל-{{count}} אנשים",
-      "sent": "נשלח"
+      "sent": "נשלח",
+      "which_classes": "אילו חוגים?",
+      "which_classes_hint": "אפשר לסמן אחד או יותר. החוגים שמתאימים כבר מסומנים. הקישור יציג רק אותם, עם אפשרות לראות את כל החוגים. בלי סימון יוצגו כל החוגים.",
+      "ages": "גילאי {{ages}}",
+      "preview": "מה הם יקבלו: {{subject}}",
+      "preview_frame": "תצוגה מקדימה של האימייל",
+      "unknown_class": "החוג הזה כבר לא ברשימת החוגים. צריך לבחור שוב."
     },
     "payment": {
       "button": "רישום תשלום",

@@ -22,10 +22,12 @@ export async function sendLink(
   name: string | null,
   lang: 'en' | 'he',
   formSlug?: string | null,
+  /** kind 'class_link': the classes chosen; the link shows just those. */
+  offeringIds?: string[] | null,
 ): Promise<'ok' | string> {
-  const { data, error } = await supabase.functions.invoke('send-lead-form-link', {
-    body: formSlug ? { kind, email, name, lang, formSlug } : { kind, email, name, lang },
-  });
+  const body: Record<string, unknown> = formSlug ? { kind, email, name, lang, formSlug } : { kind, email, name, lang };
+  if (kind === 'class_link' && offeringIds?.length) body.offeringIds = offeringIds;
+  const { data, error } = await supabase.functions.invoke('send-lead-form-link', { body });
   if (!error && data && (data as { ok?: boolean }).ok) return 'ok';
   let code = (data as { error?: string } | null)?.error;
   const context = (error as { context?: { json?: () => Promise<unknown> } } | null)?.context;
@@ -46,6 +48,8 @@ export function errorKey(code: string): string {
     case 'recipient_cooldown':
     case 'form_closed':
       return `pages.crm.get_leads.send_error_${code}`;
+    case 'unknown_class':
+      return 'client_actions.link.unknown_class';
     default:
       return 'pages.crm.get_leads.send_error_failed';
   }

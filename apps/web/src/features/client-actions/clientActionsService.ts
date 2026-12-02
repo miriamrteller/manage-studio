@@ -2,6 +2,7 @@ import { supabase } from '@/lib/supabase';
 import { functionInvokeErrorMessage, parseFunctionInvokeBody } from '@/lib/parseFunctionInvokeError';
 import type { BlastRecipientPreview } from '@/features/notifications-admin/lib/notificationBlastSchema';
 import type { DiscountUnit } from '@/features/settings/lib/classDiscounts';
+import type { ClassHints } from './classSuggestions';
 
 /**
  * Actions that start from the client (owner, 2 Dec 2026): from a client's own page, or from the
@@ -18,6 +19,8 @@ export interface ClientTarget {
   email: string | null;
   /** The name to greet in a link email (the parent for a child). */
   greetName?: string | null;
+  /** What points to classes for them, to tick classes first in a class link. */
+  classHints?: ClassHints;
 }
 
 export interface SendResult {

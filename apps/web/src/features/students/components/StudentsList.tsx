@@ -195,6 +195,7 @@ export function StudentsList() {
         name: person.name,
         email: resolveGuardianEmail({ person, family: family ?? undefined }),
         greetName: family?.contact_person_name ?? person.name,
+        classHints: { birthDates: person.date_of_birth ? [person.date_of_birth] : [] },
       };
     },
     [familyMap],

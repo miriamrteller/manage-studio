@@ -34,6 +34,13 @@ export declare function formLinkEmail(input: {
 /** The page a lead is sent to after an enquiry: the class list or the booking page. */
 export type StudioLinkKind = 'class_link' | 'booking_link';
 export declare const STUDIO_LINK_PATHS: Record<StudioLinkKind, '/classes' | '/book'>;
+/** At most this many classes in one class link (owner, 2 Dec 2026: choose one or more). */
+export declare const MAX_LINK_CLASSES = 10;
+/**
+ * Pure: the class list link, to only the chosen classes when there are any
+ * (`/classes?class=<id>,<id>`, which shows just those, with "See all classes").
+ */
+export declare function classLinkUrl(origin: string, offeringIds?: readonly string[] | null): string;
 /**
  * "<Studio>: our classes" / "<Studio>: book a time": the lead's next step for class
  * studios and appointment businesses (13 Nov 2026, fewer steps), the way photographers
@@ -47,6 +54,8 @@ export declare function studioLinkEmail(input: {
     /** Kept for callers; every email is English first, then Hebrew (owner, 2 Dec 2026). */
     lang: ShareLang;
     colour?: string | null;
+    /** The classes the studio chose for them (class link only); named in the email. */
+    classNames?: readonly string[] | null;
 }): BuiltEmail;
 /** "How to add <Studio>'s enquiry form to the website": the code plus steps per builder. */
 export declare function websiteInstructionsEmail(input: {

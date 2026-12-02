@@ -1,12 +1,17 @@
-import { useId, useState } from 'react';
+import { useId, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Modal } from '@/components/ui/modal';
 import { Button } from '@/components/ui/button';
 import { useWorkModes } from '@/hooks/useWorkModes';
 import { useNamedForms } from '@/features/crm/hooks/useNamedForms';
 import { errorKey, sendLink } from '@/features/crm/components/SendFormSection';
-import { todayIn, FORM_TIME_ZONE } from '@shared/index';
+import { classLinkUrl, studioLinkEmail, todayIn, FORM_TIME_ZONE } from '@shared/index';
+import { useTenant } from '@/hooks/useTenant';
+import { useClasses } from '@/features/classes/hooks/useClasses';
+import { tenantOrigin } from '@/lib/tenantUrl';
 import { uniqueEmails, type ClientTarget } from './clientActionsService';
+import { ClassLinkPicker, type PickableClass } from './ClassLinkPicker';
+import { commonSuggestions, suggestClasses } from './classSuggestions';
 
 type Choice = { kind: 'class_link' } | { kind: 'booking_link' } | { kind: 'form'; slug: string | null };
 
@@ -35,9 +40,12 @@ export function SendLinkDialog({
   recipients,
   onClose,
   onSent,
+  initialChoice,
 }: {
   recipients: ClientTarget[];
   onClose: () => void;
+  /** Start on this link, e.g. 'class_link' from a lead's own Send class list button. */
+  initialChoice?: string;
   /** Called with the emails it reached (the Leads table moves New leads to Contacted). */
   onSent?: (emails: string[]) => void;
 }) {
@@ -46,8 +54,35 @@ export function SendLinkDialog({
   const modes = useWorkModes();
   const { forms } = useNamedForms();
   const choices = linkChoices(modes, forms, todayIn(FORM_TIME_ZONE));
-  const [value, setValue] = useState<string | null>(null);
+  const [value, setValue] = useState<string | null>(initialChoice ?? null);
   const chosen = choices.find((c) => c.value === (value ?? choices[0]?.value)) ?? null;
+  const tenant = useTenant();
+
+  // Class link: choose the classes (prefilled from what we know about them), and see the email.
+  const { classes: rawClasses } = useClasses({ enabled: modes.classes });
+  const classes = useMemo(() => ((rawClasses ?? []) as PickableClass[]), [rawClasses]);
+  const suggested = useMemo(
+    () => commonSuggestions(recipients.map((r) => suggestClasses(classes, r.classHints))),
+    [classes, recipients],
+  );
+  const [pickedIds, setPickedIds] = useState<string[] | null>(null);
+  const classIds = pickedIds ?? suggested;
+  const isClassLink = chosen?.choice.kind === 'class_link';
+  const preview = useMemo(() => {
+    if (!isClassLink || !tenant?.subdomain) return null;
+    const first = uniqueEmails(recipients)[0];
+    const r = recipients.find((x) => x.email?.trim().toLowerCase() === first?.toLowerCase());
+    const greet = ((r?.greetName ?? r?.name ?? '').trim().split(/\s+/)[0] || null);
+    return studioLinkEmail({
+      studio: tenant.name || tenant.subdomain,
+      recipientName: greet,
+      url: classLinkUrl(tenantOrigin(tenant.subdomain), classIds),
+      kind: 'class_link',
+      lang: 'en',
+      colour: (tenant as { primary_color?: string | null }).primary_color ?? null,
+      classNames: classIds.map((cid) => classes.find((c) => c.id === cid)?.name ?? '').filter(Boolean),
+    });
+  }, [isClassLink, tenant, recipients, classIds, classes]);
   const [sending, setSending] = useState(false);
   const [results, setResults] = useState<Array<{ email: string; ok: boolean; text: string }> | null>(null);
 
@@ -71,6 +106,7 @@ export function SendLinkDialog({
         greetFor(email),
         lang,
         chosen.choice.kind === 'form' ? chosen.choice.slug : null,
+        chosen.choice.kind === 'class_link' ? classIds : null,
       );
       out.push({ email, ok: outcome === 'ok', text: outcome === 'ok' ? t('client_actions.link.sent') : t(errorKey(outcome)) });
       setResults([...out]);
@@ -113,6 +149,22 @@ export function SendLinkDialog({
               ))}
             </select>
           </div>
+        )}
+        {!finished && emails.length > 0 && isClassLink && classes.length > 0 && (
+          <ClassLinkPicker classes={classes} selected={classIds} onChange={setPickedIds} />
+        )}
+        {!finished && emails.length > 0 && preview && (
+          <details className="rounded border p-2" open>
+            <summary className="cursor-pointer text-sm font-medium">
+              {t('client_actions.link.preview', { subject: preview.subject })}
+            </summary>
+            <iframe
+              title={t('client_actions.link.preview_frame')}
+              sandbox=""
+              srcDoc={preview.html}
+              className="mt-2 h-72 w-full rounded border bg-white"
+            />
+          </details>
         )}
         {results && results.length > 0 && (
           <ul className="max-h-40 overflow-y-auto text-sm" aria-live="polite">

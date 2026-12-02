@@ -1,5 +1,6 @@
 import { useMemo, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
+import { useSearchParams } from 'react-router-dom';
 import { FEATURES } from '@shared/index';
 import { useClasses } from '@/features/classes/hooks';
 import { useTenant } from '@/hooks/useTenant';
@@ -37,9 +38,27 @@ export function ClassesList() {
 
   const calendarEnabled = tenant?.enabled_features?.includes(FEATURES.scheduling.calendarView) ?? false;
   const [view, setView] = useState<ClassesView>('calendar');
-  const activeView: ClassesView = calendarEnabled ? view : 'list';
 
-  const offerings = useMemo(() => (classes as PublicOffering[]) ?? [], [classes]);
+  const allOfferings = useMemo(() => (classes as PublicOffering[]) ?? [], [classes]);
+  // A class link the studio emailed (?class=<id>,<id>): just the classes it chose, as cards,
+  // with a way to see every class.
+  const [searchParams, setSearchParams] = useSearchParams();
+  const chosenIds = useMemo(
+    () => (searchParams.get('class') ?? '').split(',').map((id) => id.trim()).filter(Boolean),
+    [searchParams],
+  );
+  const chosen = useMemo(
+    () => allOfferings.filter((o) => chosenIds.includes(o.id)),
+    [allOfferings, chosenIds],
+  );
+  const showingChosen = chosen.length > 0;
+  const offerings = showingChosen ? chosen : allOfferings;
+  const seeAll = () => {
+    const next = new URLSearchParams(searchParams);
+    next.delete('class');
+    setSearchParams(next);
+  };
+  const activeView: ClassesView = calendarEnabled && !showingChosen ? view : 'list';
 
   return (
     <section>
@@ -47,7 +66,13 @@ export function ClassesList() {
         {/* Always render a single <h1> for page hierarchy, even in empty state */}
         <h1 className="text-2xl font-bold">{classLabels.plural}</h1>
 
-        {calendarEnabled && (
+        {showingChosen && (
+          <button type="button" className="underline text-sm" onClick={seeAll}>
+            {t('pages.classes.see_all_classes')}
+          </button>
+        )}
+
+        {calendarEnabled && !showingChosen && (
           <div
             role="group"
             aria-label={t('pages.classes.view_toggle_label')}

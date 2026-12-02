@@ -240,6 +240,7 @@ export function StudentSlideOver({
                       name: person.name,
                       email: resolveGuardianEmail({ person, guardian: guardian ?? undefined }),
                       greetName: guardian?.name ?? person.name,
+                      classHints: { birthDates: person.date_of_birth ? [person.date_of_birth] : [] },
                     },
                   ]}
                 />

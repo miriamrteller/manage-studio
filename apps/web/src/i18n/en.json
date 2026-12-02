@@ -1391,7 +1391,8 @@
       "class_details": "Class details",
       "next_class": "Next class",
       "fit_to_screen": "Fit to screen",
-      "show_all_events": "Show all"
+      "show_all_events": "Show all",
+      "see_all_classes": "See all classes"
     },
     "enrolment": {
       "person_desc": "Who are you enrolling today?",
@@ -6158,7 +6159,13 @@
       "general_form": "Your general sign-up form",
       "send_one": "Send",
       "send_other": "Send to {{count}} people",
-      "sent": "sent"
+      "sent": "sent",
+      "which_classes": "Which classes?",
+      "which_classes_hint": "Tick one or more. The ones that fit are ticked for you. The link shows just these, with a way to see every class. With none ticked it shows all your classes.",
+      "ages": "ages {{ages}}",
+      "preview": "What they will get: {{subject}}",
+      "preview_frame": "Email preview",
+      "unknown_class": "That class is no longer on your class list. Please choose again."
     },
     "payment": {
       "button": "Record a payment",

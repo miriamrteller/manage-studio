@@ -29,7 +29,22 @@ import { SelectionBar } from '@/features/client-actions/ClientActions';
 import { EmailClientsDialog } from '@/features/client-actions/EmailClientsDialog';
 import { SendLinkDialog } from '@/features/client-actions/SendLinkDialog';
 import { ClientDiscountDialog } from '@/features/client-actions/ClientDiscountDialog';
-import { uniqueEmails } from '@/features/client-actions/clientActionsService';
+import { uniqueEmails, type ClientTarget } from '@/features/client-actions/clientActionsService';
+import { idsInAnswers } from '@/features/client-actions/classSuggestions';
+
+/** A lead as an action target, with what points to classes (the class asked about, answers, birthday). */
+function leadTarget(lead: Lead, lang: 'en' | 'he'): ClientTarget {
+  return {
+    personId: null,
+    name: lead.name,
+    email: lead.email,
+    classHints: {
+      offeringIds: [...(lead.offering_id ? [lead.offering_id] : []), ...idsInAnswers(lead.answers)],
+      texts: [lead.interest ?? '', ...Object.values(lead.answers ?? {}).map((a) => answerText(a, lang))],
+      birthDates: lead.child_birth_date ? [lead.child_birth_date] : [],
+    },
+  };
+}
 
 /**
  * Admin leads page (the Leads tab): the pipeline first — a manual "new lead"
@@ -227,6 +242,8 @@ export function LeadsList() {
   const [tickedIds, setTickedIds] = useState<Set<string>>(new Set());
   const ticked = allLeads.filter((l) => tickedIds.has(l.id));
   const [bulkOpen, setBulkOpen] = useState<'email' | 'link' | 'discount' | null>(null);
+  // A lead's own Send class list button: choose the classes and see the email first.
+  const [classLinkLead, setClassLinkLead] = useState<Lead | null>(null);
   const toggleLead = (id: string, on: boolean) =>
     setTickedIds((prev) => {
       const next = new Set(prev);
@@ -565,6 +582,16 @@ export function LeadsList() {
           onClose={() => setBulkOpen(null)}
         />
       )}
+      {classLinkLead && (
+        <SendLinkDialog
+          recipients={[leadTarget(classLinkLead, lang)]}
+          initialChoice="class_link"
+          onClose={() => setClassLinkLead(null)}
+          onSent={() => {
+            if (classLinkLead.stage === 'new') updateStage({ id: classLinkLead.id, stage: 'contacted' });
+          }}
+        />
+      )}
       {bulkOpen === 'discount' && (
         <ClientDiscountDialog
           clients={ticked.map((l) => ({ personId: null, name: l.name, email: l.email }))}
@@ -573,7 +600,7 @@ export function LeadsList() {
       )}
       {bulkOpen === 'link' && (
         <SendLinkDialog
-          recipients={ticked.map((l) => ({ personId: null, name: l.name, email: l.email }))}
+          recipients={ticked.map((l) => leadTarget(l, lang))}
           onClose={() => setBulkOpen(null)}
           onSent={(emails) => {
             // As with the row's own button: a New lead that got a link is now Contacted.
@@ -759,13 +786,23 @@ export function LeadsList() {
                   {linkKind && (
                     <td data-label={t('pages.crm.leads.next_step')} className="px-3 py-2">
                       {lead.converted_account_id || lead.stage === 'won' || lead.stage === 'lost' ? null : (
-                        <SendLeadLinkButton
-                          kind={linkKind}
-                          lead={lead}
-                          onSent={() => {
-                            if (lead.stage === 'new') updateStage({ id: lead.id, stage: 'contacted' });
-                          }}
-                        />
+                        linkKind === 'class_link' ? (
+                          lead.email ? (
+                            <Button variant="primary" size="sm" onClick={() => setClassLinkLead(lead)}>
+                              {t('pages.crm.leads.send_class_link')}
+                            </Button>
+                          ) : (
+                            <span className="text-xs text-muted-foreground">{t('pages.crm.leads.link_needs_email')}</span>
+                          )
+                        ) : (
+                          <SendLeadLinkButton
+                            kind={linkKind}
+                            lead={lead}
+                            onSent={() => {
+                              if (lead.stage === 'new') updateStage({ id: lead.id, stage: 'contacted' });
+                            }}
+                          />
+                        )
                       )}
                     </td>
                   )}

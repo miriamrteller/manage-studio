@@ -21,7 +21,18 @@ vi.mock('react-i18next', () => ({
   }),
 }));
 vi.mock('@/lib/supabase', () => ({ supabase: { functions: { invoke }, rpc, from } }));
-vi.mock('@/hooks/useTenant', () => ({ useTenant: () => ({ id: 't1', name: 'Bella Ballet', currency: 'ILS' }) }));
+vi.mock('@/hooks/useTenant', () => ({
+  useTenant: () => ({ id: 't1', name: 'Bella Ballet', currency: 'ILS', subdomain: 'bella' }),
+}));
+vi.mock('@/features/classes/hooks/useClasses', () => ({
+  useClasses: () => ({
+    classes: [
+      { id: '11111111-1111-4111-8111-111111111111', name: 'Grade 2 ballet', day_of_week: 3, start_time: '17:15:00', end_time: '18:00:00', min_age: 7, max_age: 8 },
+      { id: '22222222-2222-4222-8222-222222222222', name: 'Women', day_of_week: 3, start_time: '20:00:00', end_time: '21:00:00', min_age: 18, max_age: null },
+    ],
+    isLoading: false,
+  }),
+}));
 vi.mock('@/hooks/useWorkModes', () => ({
   useWorkModes: () => ({ classes: true, appointments: false, projects: false, families: true }),
 }));
@@ -41,6 +52,8 @@ import { EmailClientsDialog } from '@/features/client-actions/EmailClientsDialog
 import { ClientDiscountDialog } from '@/features/client-actions/ClientDiscountDialog';
 import { SendLinkDialog, linkChoices } from '@/features/client-actions/SendLinkDialog';
 import { uniqueEmails } from '@/features/client-actions/clientActionsService';
+import { suggestClasses, commonSuggestions, idsInAnswers } from '@/features/client-actions/classSuggestions';
+import { classLinkUrl, studioLinkEmail } from '@shared/index';
 import { ClientDiscountsSection } from '@/features/settings/components/ClientDiscountsAndCoupons';
 
 function wrap(ui: ReactNode) {
@@ -182,6 +195,54 @@ describe('Send a form or link to the ticked people', () => {
       'A@x.test',
       'b@x.test',
     ]);
+  });
+});
+
+describe('Class link: choose one or more classes and see the email first', () => {
+  const G2 = '11111111-1111-4111-8111-111111111111';
+  const WOMEN = '22222222-2222-4222-8222-222222222222';
+
+  it('ticks the classes that fit: the one asked about, one named, ages that fit', () => {
+    const classes = [
+      { id: G2, name: 'Grade 2 ballet', min_age: 7, max_age: 8 },
+      { id: WOMEN, name: 'Women', min_age: 18, max_age: null },
+    ];
+    const today = new Date(2026, 11, 2);
+    expect(suggestClasses(classes, { birthDates: ['2019-03-01'] }, today)).toEqual([G2]);
+    expect(suggestClasses(classes, { texts: ['Grade 2 ballet for my daughter, and women for me'] }, today)).toEqual([G2, WOMEN]);
+    expect(suggestClasses(classes, { offeringIds: [WOMEN] }, today)).toEqual([WOMEN]);
+    expect(idsInAnswers({ class: { value: WOMEN }, grade: { value: 'Bet' } })).toEqual([WOMEN]);
+    expect(commonSuggestions([[G2, WOMEN], [WOMEN]])).toEqual([WOMEN]);
+  });
+
+  it('the link shows just the chosen classes, and the email names them', () => {
+    expect(classLinkUrl('https://bella.example', [G2, WOMEN])).toBe(`https://bella.example/classes?class=${G2},${WOMEN}`);
+    expect(classLinkUrl('https://bella.example', [])).toBe('https://bella.example/classes');
+    const email = studioLinkEmail({ studio: 'Bella', url: 'https://bella.example/classes?class=x', kind: 'class_link', lang: 'en', classNames: ['Grade 2 ballet', 'Women'] });
+    expect(email.text).toContain('We picked for you: Grade 2 ballet, Women.');
+    expect(email.text).toContain('בחרנו בשבילכם: Grade 2 ballet, Women.');
+  });
+
+  it('the lead\'s class is ticked, the email is shown, and the chosen classes are sent', async () => {
+    invoke.mockResolvedValue({ data: { ok: true }, error: null });
+    wrap(
+      <SendLinkDialog
+        recipients={[{ personId: null, name: 'Dana Levi', email: 'dana@example.test', classHints: { offeringIds: [G2] } }]}
+        initialChoice="class_link"
+        onClose={() => {}}
+      />,
+    );
+    const g2 = screen.getByRole('checkbox', { name: /Grade 2 ballet/ }) as HTMLInputElement;
+    const women = screen.getByRole('checkbox', { name: /Women/ }) as HTMLInputElement;
+    expect(g2.checked).toBe(true);
+    expect(women.checked).toBe(false);
+    fireEvent.click(women);
+    expect(screen.getByTitle('client_actions.link.preview_frame').getAttribute('srcdoc')).toContain('Grade 2 ballet, Women');
+    fireEvent.click(screen.getByRole('button', { name: 'client_actions.link.send:1' }));
+    await waitFor(() => expect(invoke).toHaveBeenCalledOnce());
+    expect(invoke).toHaveBeenCalledWith('send-lead-form-link', {
+      body: { kind: 'class_link', email: 'dana@example.test', name: 'Dana', lang: 'en', offeringIds: [G2, WOMEN] },
+    });
   });
 });
 
