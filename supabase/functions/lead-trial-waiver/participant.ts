@@ -41,3 +41,10 @@ export function isMinorOn(dateOfBirth: string, today: Date = new Date()): boolea
   const eighteenth = Date.UTC(y + 18, m - 1, d);
   return today.getTime() < eighteenth;
 }
+
+/** The town in an address: its last comma-separated part ("Abarbanel 23, Rechavia, Jerusalem" -> "Jerusalem"). */
+export function townOf(address: string | null | undefined): string | null {
+  const parts = (address ?? "").split(",").map((p) => p.trim()).filter(Boolean);
+  const town = parts[parts.length - 1] ?? "";
+  return town.length >= 2 ? town : null;
+}

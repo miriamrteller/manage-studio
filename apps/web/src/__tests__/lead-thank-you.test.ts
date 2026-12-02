@@ -10,6 +10,7 @@ import {
   buildLeadThankYou,
   parseLeadThankYou,
 } from '../../../../supabase/functions/_shared/crm-contract/lead-thank-you.ts';
+import { HEBREW_BELOW_NOTE } from '../../../../supabase/functions/_shared/bilingual-email.ts';
 import { withThankYouDefaults } from '@/features/settings/components/LeadThankYouSetting';
 
 const on = parseLeadThankYou({
@@ -26,13 +27,14 @@ describe('buildLeadThankYou', () => {
     expect(buildLeadThankYou(parseLeadThankYou({ ...on, enabled: 'yes' }), 'en', { name: 'Dana', studio: 'S' })).toBeNull();
   });
 
-  it('fills the first name and the studio, in the visitor language', () => {
-    expect(buildLeadThankYou(on, 'en', { name: 'Dana Levi', studio: 'Creative Ballet' })).toEqual({
-      subject: 'Thanks from Creative Ballet',
-      body: 'Hi Dana,\n\nSee you soon!',
-      language: 'en',
-    });
-    expect(buildLeadThankYou(on, 'he', { name: 'דנה לוי', studio: 'רוקדות' })?.body).toBe('שלום דנה,\n\nנתראה!');
+  it('both languages written: English first, then Hebrew, with the Hebrew note on top', () => {
+    const out = buildLeadThankYou(on, 'he', { name: 'Dana Levi', studio: 'Creative Ballet' })!;
+    expect(out.language).toBe('en');
+    expect(out.subject.startsWith('Thanks from Creative Ballet | ')).toBe(true);
+    expect(out.body.startsWith(HEBREW_BELOW_NOTE)).toBe(true);
+    expect(out.body).toContain('Hi Dana,\n\nSee you soon!');
+    expect(out.body).toContain('שלום Dana,');
+    expect(out.body.indexOf('Hi Dana')).toBeLessThan(out.body.indexOf('שלום Dana'));
   });
 
   it('falls back to the other language when one side is empty', () => {
@@ -42,7 +44,7 @@ describe('buildLeadThankYou', () => {
   });
 
   it('no stray space before the comma when there is no name', () => {
-    expect(buildLeadThankYou(on, 'en', { name: ' ', studio: 'S' })?.body.startsWith('Hi,')).toBe(true);
+    expect(buildLeadThankYou(on, 'en', { name: ' ', studio: 'S' })?.body).toContain('\nHi,\n');
   });
 });
 

@@ -89,6 +89,8 @@ export interface TrialEmailInput {
   parentName: string | null;
   childName: string | null;
   className: string;
+  /** The class in Hebrew (e.g. the form's "כיתות ג׳–ה׳ · רביעי 5:15–6:00"); falls back to className. */
+  classNameHe?: string | null;
   date: string;
   startTime: string;
   endTime: string | null;
@@ -131,28 +133,29 @@ function oneLanguage(input: TrialEmailInput, kind: "morning" | "booked", lang: "
   const he = lang === "he";
   const parent = first(input.parentName);
   const child = first(input.childName);
+  const cls = he ? input.classNameHe || input.className : input.className;
   const lines: string[] = [he ? (parent ? `שלום ${parent},` : "שלום,") : (parent ? `Hi ${parent},` : "Hi,"), ""];
 
   if (input.signLink) {
     lines.push(
       he
-        ? `שיעור הניסיון החינמי${child ? ` של ${child}` : ""} (${input.className}) ${input.isToday ? "היום" : "מחכה לכם"}. נשאר רק צעד אחד: לחתום על הטופס שלנו, וזה שומר את המקום:`
-        : `${child ? `${child}'s` : "Your"} free trial class (${input.className}) is ${input.isToday ? "today" : "coming up"}. One quick step left: sign our form, which books the place:`,
+        ? `שיעור הניסיון החינמי${child ? ` של ${child}` : ""} (${cls}) ${input.isToday ? "היום" : "מחכה לכם"}. נשאר רק צעד אחד: לחתום על הטופס שלנו, וזה שומר את המקום:`
+        : `${child ? `${child}'s` : "Your"} free trial class (${cls}) is ${input.isToday ? "today" : "coming up"}. One quick step left: sign our form, which books the place:`,
       input.signLink,
       "",
     );
   } else if (kind === "booked") {
     lines.push(
       he
-        ? `שיעור הניסיון החינמי${child ? ` של ${child}` : ""} (${input.className}) שמור. מחכים לכם!`
-        : `${child ? `${child}'s` : "Your"} free trial class (${input.className}) is booked. We can't wait to see you!`,
+        ? `שיעור הניסיון החינמי${child ? ` של ${child}` : ""} (${cls}) שמור. מחכים לכם!`
+        : `${child ? `${child}'s` : "Your"} free trial class (${cls}) is booked. We can't wait to see you!`,
       "",
     );
   } else {
     lines.push(
       he
-        ? `נתראה היום בשיעור הניסיון${child ? ` של ${child}` : ""} (${input.className})!`
-        : `See you today at ${child ? `${child}'s` : "your"} trial class (${input.className})!`,
+        ? `נתראה היום בשיעור הניסיון${child ? ` של ${child}` : ""} (${cls})!`
+        : `See you today at ${child ? `${child}'s` : "your"} trial class (${cls})!`,
       "",
     );
   }
@@ -174,4 +177,18 @@ function oneLanguage(input: TrialEmailInput, kind: "morning" | "booked", lang: "
 /** The trial-morning email (or, with kind "booked", the confirmation): English, then Hebrew. */
 export function trialEmail(input: TrialEmailInput, kind: "morning" | "booked"): EmailText {
   return bilingualEmail(oneLanguage(input, kind, "en"), oneLanguage(input, kind, "he"));
+}
+
+/**
+ * The class as the parent picked it on the form, in each language: its age
+ * group and time, e.g. "Grades 3–5 · Wed 5:15–6:00" (owner, 2 Dec 2026), or null.
+ */
+export function pickedClassLabel(config: TrialConfig, answers: unknown): { en: string; he: string } | null {
+  if (!answers || typeof answers !== "object") return null;
+  const answer = (answers as Record<string, { display?: unknown } | undefined>)[config.class_question];
+  const shown = Array.isArray(answer?.display) ? answer.display[0] as { en?: unknown; he?: unknown } | undefined : undefined;
+  const en = typeof shown?.en === "string" ? shown.en.trim() : "";
+  const he = typeof shown?.he === "string" ? shown.he.trim() : "";
+  if (!en && !he) return null;
+  return { en: en || he, he: he || en };
 }

@@ -1,9 +1,16 @@
 import type { FormQuestion, LeadFormLang } from '@shared/index';
 
+/** Up to this many options show as cards to tap; more stay a dropdown. */
+export const MAX_CARD_OPTIONS = 12;
+
 /**
  * The studio's extra questions on the enquiry form (ready-made + custom).
  * Values are kept as the form sends them: text, number, ISO date, option
  * value, or a list of option values.
+ *
+ * Owner, 2 Dec 2026 (quick to fill on a phone): a free trial question is one
+ * tickbox and comes first (ticked = its first answer, "0"); other choice
+ * questions are cards to tap.
  */
 export function LeadQuestionFields({
   questions,
@@ -23,9 +30,11 @@ export function LeadQuestionFields({
   invalidHint: string;
 }) {
   if (questions.length === 0) return null;
+  // The trial tickbox first, then the rest in the studio's order.
+  const ordered = [...questions.filter((q) => q.trial), ...questions.filter((q) => !q.trial)];
   return (
     <>
-      {questions.map((q) => {
+      {ordered.map((q) => {
         const id = `inquire-q-${q.key}`;
         const label = q.label[lang] || q.label.en;
         const bad = invalid.includes(q.key);
@@ -65,6 +74,64 @@ export function LeadQuestionFields({
                     {o.label[lang] || o.label.en}
                   </label>
                 ))}
+              </div>
+              {error}
+            </fieldset>
+          );
+        }
+
+        if (q.type === 'select' && q.trial && q.options.length > 0) {
+          return (
+            <div key={q.key}>
+              <label htmlFor={id} className="flex items-start gap-3 rounded-lg border px-3 py-3 text-sm font-medium cursor-pointer">
+                <input
+                  id={id}
+                  type="checkbox"
+                  className="mt-0.5 h-5 w-5 shrink-0"
+                  checked={value === '0'}
+                  aria-invalid={bad || undefined}
+                  aria-describedby={errorId}
+                  onChange={(e) => onChange(q.key, e.target.checked ? '0' : (q.options[1]?.value ?? ''))}
+                />
+                <span>
+                  {label}
+                  {q.required && ' *'}
+                </span>
+              </label>
+              {error}
+            </div>
+          );
+        }
+
+        if (q.type === 'select' && q.options.length <= MAX_CARD_OPTIONS) {
+          return (
+            <fieldset key={q.key} aria-describedby={errorId} aria-invalid={bad || undefined}>
+              <legend className="block text-sm font-medium mb-1">
+                {label}
+                {q.required && ' *'}
+              </legend>
+              <div className="grid gap-2 sm:grid-cols-2">
+                {q.options.map((o) => {
+                  const picked = String(value ?? '') === o.value;
+                  return (
+                    <label
+                      key={o.value}
+                      className={`flex items-center gap-2 rounded-lg border px-3 py-3 text-sm cursor-pointer ${
+                        picked ? 'border-primary bg-primary/10 font-medium' : 'border-border'
+                      }`}
+                    >
+                      <input
+                        type="radio"
+                        name={id}
+                        value={o.value}
+                        checked={picked}
+                        required={q.required}
+                        onChange={() => onChange(q.key, o.value)}
+                      />
+                      {o.label[lang] || o.label.en}
+                    </label>
+                  );
+                })}
               </div>
               {error}
             </fieldset>

@@ -5,6 +5,7 @@
  * language the visitor used. {name} becomes the visitor's first name and
  * {studio} the studio's name.
  */
+import { bilingualEmail } from "../bilingual-email.ts";
 export interface LeadThankYouConfig {
   enabled: boolean;
   subject_en: string;
@@ -42,7 +43,8 @@ function fill(template: string, name: string, studio: string): string {
 
 /**
  * The email to send, or null when it is off or has no text in either
- * language. Falls back to the other language when one side is empty.
+ * language. With both languages written: English first, then Hebrew, with a
+ * small Hebrew note on top (owner, 2 Dec 2026). Otherwise the one written.
  */
 export function buildLeadThankYou(
   config: LeadThankYouConfig,
@@ -50,6 +52,13 @@ export function buildLeadThankYou(
   vars: { name: string; studio: string },
 ): { subject: string; body: string; language: "en" | "he" } | null {
   if (!config.enabled) return null;
+  if (config.subject_en && config.body_en && config.subject_he && config.body_he) {
+    const both = bilingualEmail(
+      { subject: fill(config.subject_en, vars.name, vars.studio), body: fill(config.body_en, vars.name, vars.studio) },
+      { subject: fill(config.subject_he, vars.name, vars.studio), body: fill(config.body_he, vars.name, vars.studio) },
+    );
+    return { ...both, language: "en" };
+  }
   const sides: Array<"en" | "he"> = lang === "he" ? ["he", "en"] : ["en", "he"];
   for (const side of sides) {
     const subject = side === "he" ? config.subject_he : config.subject_en;
