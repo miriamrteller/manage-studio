@@ -22,6 +22,8 @@ import {
   type TrialEmailInput,
 } from '../../../../supabase/functions/_shared/trial-reminders.ts';
 import { trialSignEmailText } from '../../../../supabase/functions/_shared/lead-trial.ts';
+import { studioCopyText } from '../../../../supabase/functions/_shared/trial-send.ts';
+import { parseClassReminders, whereFor } from '../../../../supabase/functions/_shared/class-reminders.ts';
 import { mergeClassReminders } from '@/features/notifications-admin/components/ClassRemindersSetting';
 
 const A = '11111111-1111-4111-8111-111111111111';
@@ -146,5 +148,36 @@ describe('saving Automatic emails keeps the trial settings', () => {
       trial: { dates: ['2026-12-02'] },
     });
     expect(mergeClassReminders(null, next)).toEqual(next);
+  });
+});
+
+describe('studio copy and address', () => {
+  it('copies each email to the studio, hiding the signing link', () => {
+    const link = 'https://studio.example/trial?t=secret';
+    const text = trialEmail({ ...base, signLink: link }, 'morning');
+    const copy = studioCopyText({ email: 'parent@example.com', text, link, failure: null });
+    expect(copy.subject).toBe(`Copy: ${text.subject}`);
+    expect(copy.body).toContain('sent to parent@example.com');
+    expect(copy.body).not.toContain('secret');
+  });
+
+  it('says NOT SENT when the email failed', () => {
+    const text = trialEmail(base, 'morning');
+    const copy = studioCopyText({ email: 'parent@example.com', text, link: null, failure: 'mail down' });
+    expect(copy.subject.startsWith('NOT SENT: ')).toBe(true);
+    expect(copy.body).toContain('mail down');
+  });
+
+  it('gives the address in English and in Hebrew', () => {
+    const { body } = trialEmail({ ...base, location: 'Abarbanel 23, top floor, Rechavia', locationHe: 'אברבנאל 23, קומה עליונה, רחביה' }, 'booked');
+    expect(body).toContain('Where: Abarbanel 23, top floor, Rechavia');
+    expect(body).toContain('איפה: אברבנאל 23, קומה עליונה, רחביה');
+  });
+
+  it('class emails use the studio address per language, else the class location', () => {
+    const cfg = parseClassReminders({ where_en: 'Abarbanel 23', where_he: 'אברבנאל 23' });
+    expect(whereFor(cfg, 'en', 'Room 1')).toBe('Abarbanel 23');
+    expect(whereFor(cfg, 'he', 'Room 1')).toBe('אברבנאל 23');
+    expect(whereFor(parseClassReminders({}), 'he', 'Room 1')).toBe('Room 1');
   });
 });

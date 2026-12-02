@@ -17,6 +17,9 @@ export interface ClassRemindersConfig {
   wear_en: string;
   wear_he: string;
   closed_dates: string[];
+  /** Where the classes are, per language (overrides the class's location in emails). */
+  where_en: string;
+  where_he: string;
 }
 
 const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/;
@@ -38,6 +41,8 @@ export function parseClassReminders(raw: unknown): ClassRemindersConfig {
     wear_en: text(obj.wear_en, MAX_WEAR),
     wear_he: text(obj.wear_he, MAX_WEAR),
     closed_dates: closed.slice(0, MAX_CLOSED),
+    where_en: text(obj.where_en, 300),
+    where_he: text(obj.where_he, 300),
   };
 }
 
@@ -58,6 +63,12 @@ export interface ReminderSession {
   session_date: string;
   start_time: string;
   end_time: string;
+}
+
+/** The address for an email in `lang`: the studio's own wording, else the class's location. */
+export function whereFor(config: ClassRemindersConfig, lang: "en" | "he", classLocation: string | null): string | null {
+  const own = lang === "he" ? config.where_he || config.where_en : config.where_en || config.where_he;
+  return own || classLocation;
 }
 
 /** Day of week (0 = Sunday) of an ISO date. */

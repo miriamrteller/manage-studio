@@ -35,6 +35,7 @@ import {
   morningReminderEmail,
   noClassEmail,
   parseClassReminders,
+  whereFor,
   type ReminderOffering,
   type ReminderSession,
 } from "../_shared/class-reminders.ts";
@@ -69,6 +70,7 @@ Deno.serve(withMonitoring("run-class-reminders", async (req) => {
 
   const counts = { sent: 0, skipped: 0, failed: 0 };
   for (const tenant of (tenantRows ?? []) as TenantRow[]) {
+    const failedBefore = counts.failed;
     try {
       await runTenant(service, tenant, today, noticeDate, counts);
     } catch (err) {
@@ -81,6 +83,7 @@ Deno.serve(withMonitoring("run-class-reminders", async (req) => {
       console.error(`[run-class-reminders] ${tenant.id} trial:`, err);
       counts.failed += 1;
     }
+    if (counts.failed > failedBefore) await alertStudio(tenant, counts.failed - failedBefore);
   }
   return jsonResponse({ studios: (tenantRows ?? []).length, ...counts });
 }));
@@ -208,7 +211,7 @@ async function runTenant(
           date: job.date,
           startTime: job.start,
           endTime: job.end,
-          location: job.offering.location,
+          location: whereFor(config, l, job.offering.location),
           wear: l === "he" ? config.wear_he || config.wear_en : config.wear_en || config.wear_he,
           studio: tenant.name,
         })
@@ -272,5 +275,33 @@ async function runTenant(
         counts.failed += 1;
       }
     }
+  }
+}
+
+/** Owner, 2 Dec 2026: tell the studio when automatic class emails could not go out. Never throws. */
+async function alertStudio(tenant: TenantRow, failed: number): Promise<void> {
+  try {
+    const sender = resolveTenantSender(tenant as unknown as TenantSenderInput);
+    const subject = `NOT SENT: ${failed} automatic class email${failed === 1 ? "" : "s"} today`;
+    const body = `${failed} automatic class email${failed === 1 ? "" : "s"} (reminders or trial emails) could not be sent this morning. ` +
+      "See Notifications in OpalSwift for who did not get one, and contact them yourself if needed.";
+    await sendRenderedEmail({
+      to: sender.replyTo,
+      from: sender.from,
+      replyTo: sender.replyTo,
+      subject,
+      renderInput: {
+        templateName: EMAIL_TEMPLATE_NAMES.ADMIN_ANNOUNCEMENT,
+        language: "en",
+        schoolName: tenant.name,
+        tenantColors: {
+          primary_color: tenant.primary_color ?? undefined,
+          accent_color: tenant.accent_color ?? undefined,
+        },
+        variables: { subject, body },
+      },
+    });
+  } catch (err) {
+    console.error(`[run-class-reminders] ${tenant.id} studio alert failed:`, err);
   }
 }
