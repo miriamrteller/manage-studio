@@ -81,9 +81,10 @@ const DEFAULT_STRINGS = {
   amount_paid_label: 'Amount paid',
   paid_on_label: 'Paid on',
   payment_method_label: 'Payment method',
-  tax_invoice_label: 'Tax invoice',
-  tax_invoice_notice:
-    'Your official tax invoice will be sent to this email address in a separate message once it has been issued.',
+  // [[ACCOUNTANT: confirm]] Which document is issued (receipt or tax invoice-receipt) depends on the
+  // studio's settings, so this wording names neither (lawyer list row 52).
+  tax_invoice_label: 'Receipt or invoice',
+  tax_invoice_notice: 'Your receipt or invoice will be sent to this email address in a separate message once it has been issued.',
   waiver_warning_heading: 'ACTION REQUIRED: Sign your form',
   waiver_warning_body:
     'Your spot is reserved but your enrollment is NOT active. You will not be permitted to attend class until the form is signed. Classes missed while your form is pending are not eligible for refund, credit, or makeup.',

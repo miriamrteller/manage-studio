@@ -152,6 +152,8 @@ export function PublicPayRequest({ token, result }: Props) {
                   {t('pages.pay.payWithBit')}
                 </Button>
               )}
+              {/* [[ACCOUNTANT: confirm]] The document type (receipt or tax invoice-receipt) follows the
+                  studio's settings, so the note names neither (lawyer list row 52). */}
               <p className="text-xs text-muted-foreground">{t('pages.pay.invoiceNote')}</p>
               <PrivacyNotice purpose="payment" />
             </>
