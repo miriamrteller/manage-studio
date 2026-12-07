@@ -2928,7 +2928,9 @@
     "business_email": "Business email",
     "business_email_hint": "Clients see this. Their replies and new-enquiry alerts come here. You sign in with your login email: {{login}}.",
     "need_business_email": "Enter a valid business email, or put back the login email.",
-    "business_email_hint_no_login": "Clients see this. Their replies and new-enquiry alerts come here. You sign in with your login email, not this one."
+    "business_email_hint_no_login": "Clients see this. Their replies and new-enquiry alerts come here. You sign in with your login email, not this one.",
+    "payment_takbull": "By card online, through Takbull",
+    "invoicing_takbull": "Takbull: invoices and receipts for Takbull card payments and payments you record"
   },
   "studio_not_found": {
     "title": "Studio not found",
@@ -4001,7 +4003,9 @@
       "test_ok": "Takbull accepted the keys.",
       "test_failed": "Takbull didn't accept the keys. Check both and try again.",
       "need_both": "Enter both the API key and the API secret.",
-      "encryption_missing": "Keys can't be saved yet because encryption isn't set up on this site. Please contact support."
+      "encryption_missing": "Keys can't be saved yet because encryption isn't set up on this site. Please contact support.",
+      "title_live": "Takbull",
+      "hint_live": "Enter the API key and the API secret from your Takbull account, then press \"Test connection\"."
     },
     "ypay": {
       "save": "Save YPay details",
@@ -5153,7 +5157,9 @@
     "takbull_label": "By card online, through Takbull",
     "coming_soon": "Coming soon",
     "ypay_monthly_note": "OpalSwift can't charge monthly fees through YPay yet. For a monthly class, choose pay at the studio.",
-    "disclaimer": "You can change your payment provider until your first payment. After that, changing it needs OpalSwift support."
+    "disclaimer": "You can change your payment provider until your first payment. After that, changing it needs OpalSwift support.",
+    "takbull_chosen_for_you": "We've chosen Takbull for you. Keep it, or pick another way.",
+    "takbull_monthly_note": "OpalSwift can't charge monthly fees through Takbull yet. For a monthly class, choose pay at the studio."
   },
   "platform_features": {
     "title": "Studio features",

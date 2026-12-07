@@ -49,6 +49,7 @@ import { LegalPackPanel } from '@/components/legal/LegalPackPanel';
 import { TurnstileWidget } from '@/components/captcha/TurnstileWidget';
 import { ProviderLimits } from '@/components/providers/ProviderLimits';
 import { providerLimitKeys } from '@/lib/providerLimits';
+import { useTakbullLaunched } from '@/lib/takbullLaunch';
 import {
   createSelfServeStudio,
   turnstileSiteKey,
@@ -276,6 +277,17 @@ export function OperatorOnboardingWizard({ mode = 'operator', onSelfServeCreated
    * Documents follow the payment choice, unless the owner said they use another invoicing
    * service and that service still works with the new payment choice.
    */
+  // Takbull PR 8 (owner, 7 Dec 2026): once Takbull is launched, a new studio starts with it
+  // chosen, and the owner keeps it or picks another on the payments step. Until then, nothing
+  // changes. Only the untouched starting choice is replaced, never one the owner made.
+  const takbullLaunched = useTakbullLaunched();
+  const paymentTouched = useRef(false);
+  useEffect(() => {
+    if (!takbullLaunched || paymentTouched.current) return;
+    if (form.paymentProvider === INITIAL_FORM.paymentProvider) choosePayment('takbull');
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- runs when the launch answer arrives
+  }, [takbullLaunched]);
+
   function choosePayment(slug: StudioPaymentProvider) {
     const keepOther = invoicingOther && otherInvoicingFor(slug).includes(form.invoicingProvider);
     if (invoicingOther && !keepOther) setInvoicingOther(false);
@@ -580,8 +592,15 @@ export function OperatorOnboardingWizard({ mode = 'operator', onSelfServeCreated
             idPrefix="ss"
             monthlyFees={form.monthlyFees}
             provider={form.paymentProvider as ChoosablePaymentProvider}
-            onProviderChange={(slug) => choosePayment(slug)}
+            takbullOffered={takbullLaunched}
+            onProviderChange={(slug) => {
+              paymentTouched.current = true;
+              choosePayment(slug);
+            }}
           />
+          {takbullLaunched && form.paymentProvider === 'takbull' && !paymentTouched.current && (
+            <p className="text-sm text-gray-700" role="note">{t('payment_choice.takbull_chosen_for_you')}</p>
+          )}
           <fieldset>
             <legend className={CHOICE_LEGEND}>{t('studio_setup.invoicing_question')}</legend>
             <div className={CHOICE_GROUP}>

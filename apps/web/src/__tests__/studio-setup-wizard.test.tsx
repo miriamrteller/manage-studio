@@ -47,7 +47,8 @@ async function fillStudioStep() {
 
 beforeEach(() => {
   vi.stubEnv('VITE_APP_ROOT_DOMAIN', 'opalswift.com');
-  h.rpc.mockResolvedValue({ data: true, error: null });
+  // Takbull is not launched for new studios unless a test says so.
+  h.rpc.mockImplementation(async (fn: string) => ({ data: fn !== 'is_takbull_launched', error: null }));
 });
 
 afterEach(async () => {
@@ -78,6 +79,41 @@ describe('studio setup wizard', () => {
     expect(screen.queryByRole('radio', { name: 'I already use another invoicing service' })).toBeNull();
     expect(screen.queryByRole('radio', { name: GREEN_INVOICE })).toBeNull();
     expect(screen.queryByRole('radio', { name: /mock/i })).not.toBeInTheDocument();
+  });
+
+  describe('Takbull launched for new studios (PR 8)', () => {
+    beforeEach(() => {
+      h.rpc.mockImplementation(async () => ({ data: true, error: null }));
+    });
+
+    it('starts on Takbull with Takbull documents, says so, and the owner can pick another', async () => {
+      renderWizard();
+      await fillStudioStep();
+      next();
+      const takbull = await screen.findByRole('radio', { name: /through Takbull/ });
+      await waitFor(() => expect(takbull).toBeChecked());
+      expect(takbull).toBeEnabled();
+      expect(screen.queryByText('Coming soon')).toBeNull();
+      const payRadios = screen.getAllByRole('radio').filter((r) => r.getAttribute('name') === 'ss-payment');
+      expect(payRadios.map((r) => r.getAttribute('value'))).toEqual(['takbull', 'ypay', 'offline']);
+      expect(screen.getByRole('radio', { name: /^Takbull: invoices and receipts/ })).toBeChecked();
+      expect(screen.getByText("We've chosen Takbull for you. Keep it, or pick another way.")).toBeInTheDocument();
+      expect(screen.getByRole('button', { name: 'Next' })).toBeEnabled();
+      fireEvent.click(screen.getByRole('radio', { name: YPAY_PAY }));
+      expect(screen.getByRole('radio', { name: YPAY_PAY })).toBeChecked();
+      expect(screen.getByRole('radio', { name: YPAY })).toBeChecked();
+      expect(screen.queryByText("We've chosen Takbull for you. Keep it, or pick another way.")).toBeNull();
+    });
+
+    it('monthly fees (dance studio): Takbull stays chosen, with a note that never blocks', async () => {
+      renderWizard();
+      await fillStudioStep();
+      fireEvent.click(screen.getByRole('radio', { name: /Dance studio/ }));
+      next();
+      await waitFor(() => expect(screen.getByRole('radio', { name: /through Takbull/ })).toBeChecked());
+      expect(screen.getByText(/OpalSwift can't charge monthly fees through Takbull yet/)).toBeInTheDocument();
+      expect(screen.getByRole('button', { name: 'Next' })).toBeEnabled();
+    });
   });
 
   it('no "Will you charge monthly fees?" question: it follows how clients pay', async () => {

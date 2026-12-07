@@ -23,9 +23,14 @@ const migration = readFileSync(
   resolve(__dirname, '../../../../supabase/migrations/20261101133015_provision_studio.sql'),
   'utf8',
 );
+/** The newest provision_studio (Takbull PR 8): its provider lists are the ones that apply. */
+const providerListMigration = readFileSync(
+  resolve(__dirname, '../../../../supabase/migrations/20261207101000_takbull_launch_switch.sql'),
+  'utf8',
+);
 
 function sqlList(column: string): string[] {
-  const match = migration.match(new RegExp(`${column} NOT IN \\(([^)]*)\\)`));
+  const match = providerListMigration.match(new RegExp(`${column} NOT IN \\(([^)]*)\\)`));
   if (!match) throw new Error(`no list for ${column}`);
   return match[1].split(',').map((s) => s.trim().replace(/'/g, ''));
 }
@@ -101,6 +106,17 @@ describe('provider options', () => {
     }
   });
 
+  it('Takbull: accepted by the edge function, refused by the database until it is launched', () => {
+    expect(ProvisionStudioSchema.safeParse({ ...base, paymentProvider: 'takbull', invoicingProvider: 'takbull' }).success).toBe(true);
+    expect(ProvisionStudioSchema.safeParse({ ...base, paymentProvider: 'ypay', invoicingProvider: 'takbull' }).success).toBe(false);
+    expect(providerListMigration).toMatch(/takbull_launched BOOLEAN NOT NULL DEFAULT false/);
+    expect(providerListMigration).toMatch(
+      /\(p_payment_provider = 'takbull' OR p_invoicing_provider = 'takbull'\) AND NOT public\.is_takbull_launched\(\)/,
+    );
+    // No existing studio is touched (owner rule, 7 Dec 2026).
+    expect(providerListMigration).not.toMatch(/UPDATE\s+(public\.)?tenants/i);
+  });
+
   it('pay at the studio, no documents, and YPay are accepted', () => {
     expect(ProvisionStudioSchema.safeParse({ ...base, paymentProvider: 'offline', invoicingProvider: 'none' }).success).toBe(true);
     expect(ProvisionStudioSchema.safeParse({ ...base, paymentProvider: 'ypay', invoicingProvider: 'ypay' }).success).toBe(true);
@@ -112,6 +128,7 @@ describe('provider options', () => {
     }
     expect(ProvisionStudioSchema.safeParse({ ...base, invoicingProvider: 'mock' }).success).toBe(false);
     expect(migration).not.toMatch(/p_payment_provider NOT IN \([^)]*'mock'/);
+    expect(providerListMigration).not.toMatch(/p_payment_provider NOT IN \([^)]*'mock'/);
   });
 
   it('new studios default to English and OpalSwift colours', () => {

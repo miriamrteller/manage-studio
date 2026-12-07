@@ -64,6 +64,8 @@ function PaymentSettingsBody() {
       </div>
     );
   }
+  // Takbull (PR 8): its keys form is TakbullTestingForm below, shown live for a Takbull studio.
+  if (tenant?.payment_provider === 'takbull') return <OfflinePaymentsSettingsForm />;
   if (tenant?.payment_provider === 'ypay') {
     return (
       <>

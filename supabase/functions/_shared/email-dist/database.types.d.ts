@@ -4267,6 +4267,7 @@ export type Database = {
                     takbull_child_package_id: string | null;
                     takbull_credentials_updated_at: string | null;
                     takbull_credentials_updated_by: string | null;
+                    takbull_launched: boolean;
                     updated_at: string;
                 };
                 Insert: {
@@ -4277,6 +4278,7 @@ export type Database = {
                     takbull_child_package_id?: string | null;
                     takbull_credentials_updated_at?: string | null;
                     takbull_credentials_updated_by?: string | null;
+                    takbull_launched?: boolean;
                     updated_at?: string;
                 };
                 Update: {
@@ -4287,6 +4289,7 @@ export type Database = {
                     takbull_child_package_id?: string | null;
                     takbull_credentials_updated_at?: string | null;
                     takbull_credentials_updated_by?: string | null;
+                    takbull_launched?: boolean;
                     updated_at?: string;
                 };
                 Relationships: [
@@ -8067,6 +8070,10 @@ export type Database = {
                 Returns: boolean;
             };
             is_super_admin: {
+                Args: never;
+                Returns: boolean;
+            };
+            is_takbull_launched: {
                 Args: never;
                 Returns: boolean;
             };

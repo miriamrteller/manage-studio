@@ -5,12 +5,13 @@ import { supabase } from '@/lib/supabase';
  * Payment choices, in the order the wizard shows them. Mirrors STUDIO_PAYMENT_PROVIDERS (edge).
  * iCount and Tranzila are not offered until they are finished (lib/providerPairing.ts).
  */
-export const STUDIO_PAYMENT_OPTIONS = ['grow', 'invoice4u', 'ypay', 'offline'] as const;
+export const STUDIO_PAYMENT_OPTIONS = ['takbull', 'grow', 'invoice4u', 'ypay', 'offline'] as const;
 /**
  * Document choices. Mirrors STUDIO_INVOICING_PROVIDERS (edge). Yesh and Tranzila invoicing are
  * not offered until they are built; which ones fit a payment choice: lib/providerPairing.ts.
  */
 export const STUDIO_INVOICING_OPTIONS = [
+  'takbull',
   'grow',
   'invoice4u',
   'ypay',

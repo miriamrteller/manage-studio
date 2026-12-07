@@ -96,7 +96,8 @@ beforeEach(() => {
   setLocation('app.opalswift.com');
   h.session = null;
   h.user = null;
-  h.rpc.mockResolvedValue({ data: true, error: null });
+  // Takbull is not launched for new studios unless a test says so.
+  h.rpc.mockImplementation(async (fn: string) => ({ data: fn !== 'is_takbull_launched', error: null }));
   h.signInWithOtp.mockResolvedValue({ error: null });
   h.getSession.mockResolvedValue({ data: { session: confirmedSession }, error: null });
   h.signOut.mockResolvedValue({ error: null });
