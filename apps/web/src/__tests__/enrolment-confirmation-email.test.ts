@@ -39,7 +39,7 @@ describe("renderEnrolmentConfirmationHtml", () => {
     expect(html).toContain("Tuesday");
     expect(html).toContain("₪350");
     expect(html).toContain("Visa ending in 4242");
-    expect(html).toContain("Tax invoice");
+    expect(html).toContain("Receipt or invoice");
     expect(html).toContain("separate message");
     expect(html).not.toContain("{{SCHOOL_NAME}}");
     expect(html).not.toContain("{{AMOUNT_PAID}}");
@@ -150,7 +150,7 @@ describe("renderEnrolmentConfirmationHtml", () => {
       accentColor: "#e99ac4",
     });
 
-    expect(html).toContain("חשבונית מס");
+    expect(html).toContain("קבלה או חשבונית");
     expect(html).toContain("הודעה נפרדת");
   });
 });
