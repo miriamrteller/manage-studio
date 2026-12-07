@@ -119,6 +119,13 @@ What already exists and Takbull plugs into:
    - Takbull first in the provider choice, with its confirmed "can't do" lines (none known yet).
    - Docs: `PAYMENTS-AUDIT.md`, the guides, the lawyer list (Takbull as a sub-processor; onboarding data).
    - Existing studios keep their provider; nothing is removed.
+   - Owner rules (7 Dec 2026): a live studio makes its own payment switch (nothing moves it); a new studio sees Takbull pre-selected in the setup wizard and must keep it or pick another; HQ (the studio that runs OpalSwift) goes first, through a reviewed prod-task after release, then Creative Ballet.
+   - How (built, draft):
+     - **Launch switch:** `platform_billing_settings.takbull_launched`, off. Read by `is_takbull_launched()` (anon + authenticated, returns only true / false). Turned on only by a reviewed prod-task once OpalSwift's own Takbull account is live. While it is off, nothing changes: the wizard still shows Takbull as "Coming soon".
+     - **Wizard:** once launched, Takbull is listed first and chosen, with Takbull documents, and the step says "We've chosen Takbull for you. Keep it, or pick another way." The owner can pick YPay or pay at the studio. With monthly fees, a note says OpalSwift can't charge them through Takbull yet (#360); it never blocks.
+     - **Server:** `provision_studio` accepts `takbull` for payments and documents only while the switch is on. It changes no existing studio.
+     - **Settings → Payments:** a studio whose payments or documents are Takbull sees the Takbull keys form on every site, without "(testing)". Settings still never offers Takbull to an existing studio as a new choice.
+     - Not built: the business-status question in the wizard (a studio that isn't registered can't take cards through Takbull; owner-confirmed, support email 2026-11-08). For now the studio owner picks pay at the studio.
 
 ## What changes elsewhere
 

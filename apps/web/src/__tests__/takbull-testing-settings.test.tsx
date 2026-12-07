@@ -12,6 +12,7 @@ import { I18nextProvider } from 'react-i18next';
 import { FEATURES, PROFILE_GATES } from '@shared/index';
 
 const h = vi.hoisted(() => ({
+  provider: 'offline',
   flag: true,
   devSite: true,
   savedAt: null as string | null,
@@ -21,7 +22,7 @@ const h = vi.hoisted(() => ({
   invoke: vi.fn(),
 }));
 
-vi.mock('@/hooks/useTenant', () => ({ useTenant: () => ({ id: 't1', payment_provider: 'offline' }) }));
+vi.mock('@/hooks/useTenant', () => ({ useTenant: () => ({ id: 't1', payment_provider: h.provider }) }));
 vi.mock('@/hooks/useFeatureGate', () => ({
   useFeatureGate: () => ({ hasFeature: (k: string) => h.flag && k === 'billing:takbull_testing', isLoading: false }),
 }));
@@ -58,6 +59,7 @@ function renderIt() {
 }
 
 beforeEach(async () => {
+  h.provider = 'offline';
   h.flag = true;
   h.devSite = true;
   h.savedAt = null;
@@ -69,6 +71,18 @@ beforeEach(async () => {
   await i18n.changeLanguage('en');
 });
 afterEach(() => cleanup());
+
+describe('Takbull keys for a Takbull studio (PR 8)', () => {
+  it('shows on the live site without the switch, and without "(testing)"', async () => {
+    h.provider = 'takbull';
+    h.flag = false;
+    h.devSite = false;
+    renderIt();
+    expect(screen.getByRole('heading', { name: 'Takbull' })).toBeInTheDocument();
+    expect(screen.queryByText(/testing/i)).toBeNull();
+    expect(screen.getByText(/Enter the API key and the API secret from your Takbull account/)).toBeInTheDocument();
+  });
+});
 
 describe('Takbull keys (testing only)', () => {
   it('is an opt-in beta switch, off unless switched on for a studio', () => {

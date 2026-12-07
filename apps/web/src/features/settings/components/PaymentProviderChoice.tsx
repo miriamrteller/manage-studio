@@ -13,7 +13,7 @@ import {
 } from './choiceStyles';
 
 /** The providers a studio chooses between when setting up or before its first payment. */
-export type ChoosablePaymentProvider = 'grow' | 'ypay' | 'invoice4u' | 'offline';
+export type ChoosablePaymentProvider = 'takbull' | 'grow' | 'ypay' | 'invoice4u' | 'offline';
 
 /**
  * Providers no longer offered (owner decision 2026-11-10): shown only to a studio that already
@@ -47,6 +47,12 @@ interface PaymentProviderChoiceProps {
   monthlyFees: boolean;
   provider: ChoosablePaymentProvider;
   onProviderChange: (provider: ChoosablePaymentProvider) => void;
+  /**
+   * Takbull PR 8: the setup wizard passes true once Takbull is launched for new studios
+   * (useTakbullLaunched); Takbull is then a real choice, listed first. Otherwise it stays
+   * "Coming soon". Settings doesn't pass it: an existing studio is never moved here.
+   */
+  takbullOffered?: boolean;
 }
 
 /**
@@ -64,6 +70,7 @@ export function PaymentProviderChoice({
   monthlyFees,
   provider,
   onProviderChange,
+  takbullOffered = false,
 }: PaymentProviderChoiceProps) {
   const { t } = useTranslation();
   // A hidden provider is listed only when it is the studio's saved choice (decided once, so
@@ -85,7 +92,7 @@ export function PaymentProviderChoice({
             aria-describedby={hasLimits ? limitsId : undefined}
             onChange={() => onProviderChange(slug)}
           />
-          <span>{t(`studio_setup.payment_${slug}`)}</span>
+          <span>{slug === 'takbull' ? t('payment_choice.takbull_label') : t(`studio_setup.payment_${slug}`)}</span>
         </label>
         <ProviderLimits kind="payment" slug={slug} id={limitsId} className="ms-11 pb-2 pe-3" />
       </div>
@@ -96,28 +103,37 @@ export function PaymentProviderChoice({
     <fieldset>
       <legend className={CHOICE_LEGEND}>{t('studio_setup.payment_question')}</legend>
       <div className={CHOICE_GROUP}>
-        {/* Takbull is shown but can't be picked until it launches (owner decision 2026-11-10). */}
-        <label className={`${CHOICE_ROW} cursor-not-allowed text-gray-600`}>
-          <input
-            type="radio"
-            className={CHOICE_RADIO}
-            name={`${idPrefix}-payment`}
-            value="takbull"
-            checked={false}
-            disabled
-            aria-describedby={`${idPrefix}-payment-takbull-soon`}
-            readOnly
-          />
-          <span>
-            {t('payment_choice.takbull_label')}{' '}
-            <span
-              id={`${idPrefix}-payment-takbull-soon`}
-              className="ms-1 rounded-full bg-gray-100 px-2 py-0.5 text-xs font-medium text-gray-700"
-            >
-              {t('payment_choice.coming_soon')}
+        {takbullOffered && radio('takbull')}
+        {/* Monthly charges on a saved Takbull card (#360) wait on Takbull: a note, never a block. */}
+        {takbullOffered && monthlyFees && provider === 'takbull' && (
+          <p className="ms-11 pb-2 pe-3 text-xs text-muted-foreground" role="note">
+            {t('payment_choice.takbull_monthly_note')}
+          </p>
+        )}
+        {/* Until it launches, Takbull is shown but can't be picked (owner decision 2026-11-10). */}
+        {!takbullOffered && (
+          <label className={`${CHOICE_ROW} cursor-not-allowed text-gray-600`}>
+            <input
+              type="radio"
+              className={CHOICE_RADIO}
+              name={`${idPrefix}-payment`}
+              value="takbull"
+              checked={false}
+              disabled
+              aria-describedby={`${idPrefix}-payment-takbull-soon`}
+              readOnly
+            />
+            <span>
+              {t('payment_choice.takbull_label')}{' '}
+              <span
+                id={`${idPrefix}-payment-takbull-soon`}
+                className="ms-1 rounded-full bg-gray-100 px-2 py-0.5 text-xs font-medium text-gray-700"
+              >
+                {t('payment_choice.coming_soon')}
+              </span>
             </span>
-          </span>
-        </label>
+          </label>
+        )}
         {radio('ypay')}
         {monthlyFees && provider === 'ypay' && (
           <p className="ms-11 pb-2 pe-3 text-xs text-muted-foreground" role="note">

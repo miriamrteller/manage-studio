@@ -17,14 +17,22 @@ import { isEncryptionKeyMissing } from './YpaySettingsForm';
  * even if the switch is on (owner, 9 Nov 2026). Saves the studio's Takbull API key and secret,
  * both encrypted (save_tenant_takbull_credentials), and checks them with Test connection
  * (verify-takbull-credentials, read-only). It doesn't change the studio's payment provider.
+ *
+ * Takbull PR 8: a studio whose payments or documents are already Takbull (a new studio that kept
+ * Takbull in the setup wizard, or a studio switched through a reviewed prod-task) sees the same
+ * form on every site, without "(testing)", because it needs its keys to take payments.
  */
 export function TakbullTestingForm() {
   const { hasFeature } = useFeatureGate();
+  const tenant = useTenant();
+  if (tenant?.payment_provider === 'takbull' || tenant?.invoicing_provider === 'takbull') {
+    return <TakbullKeysForm live />;
+  }
   if (!isDevSite() || !hasFeature(FEATURES.billing.takbullTesting)) return null;
-  return <TakbullKeysForm />;
+  return <TakbullKeysForm live={false} />;
 }
 
-function TakbullKeysForm() {
+function TakbullKeysForm({ live }: { live: boolean }) {
   const { t } = useTranslation();
   const tenant = useTenant();
   const [apiKey, setApiKey] = useState('');
@@ -91,9 +99,9 @@ function TakbullKeysForm() {
   return (
     <section className="space-y-4 max-w-lg" aria-labelledby="takbull-testing-title">
       <h2 id="takbull-testing-title" className="text-lg font-semibold text-foreground">
-        {t('settings.takbull.title')}
+        {t(live ? 'settings.takbull.title_live' : 'settings.takbull.title')}
       </h2>
-      <p className="text-sm text-muted-foreground">{t('settings.takbull.hint')}</p>
+      <p className="text-sm text-muted-foreground">{t(live ? 'settings.takbull.hint_live' : 'settings.takbull.hint')}</p>
       <p className="text-sm" role="status">
         {saved && savedAt
           ? t('settings.takbull.saved_on', { date: new Date(savedAt).toLocaleString() })

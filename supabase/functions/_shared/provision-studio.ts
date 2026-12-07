@@ -3,9 +3,10 @@ import { invoicingPairsWithPayment } from "./provider-pairing.ts";
 
 /**
  * Payment options the setup wizard offers: finished live providers only (never mock or stripe;
- * iCount and Tranzila are not finished, see provider-pairing.ts).
+ * iCount and Tranzila are not finished, see provider-pairing.ts). Takbull is accepted here, but
+ * the database refuses it until it is launched for new studios (is_takbull_launched).
  */
-export const STUDIO_PAYMENT_PROVIDERS = ["offline", "grow", "invoice4u", "ypay"] as const;
+export const STUDIO_PAYMENT_PROVIDERS = ["offline", "grow", "invoice4u", "ypay", "takbull"] as const;
 /**
  * Invoicing options: `none` = no documents through OpalSwift. Yesh and Tranzila invoicing are
  * not built yet, and iCount documents only come with iCount payments, which are not finished:
@@ -17,6 +18,7 @@ export const STUDIO_INVOICING_PROVIDERS = [
   "invoice4u",
   "ypay",
   "green_invoice",
+  "takbull",
 ] as const;
 
 const HEX = /^#[0-9A-Fa-f]{6}$/;
