@@ -9,7 +9,8 @@ import { useReportProblem } from '@/components/ReportProblem';
 import { useNavDrawer } from './NavDrawerContext';
 import { useVisibleNav } from './useVisibleNav';
 import { NavDrawerMenu } from './NavDrawerMenu';
-import { resolveActiveNavPath } from './navigationConfig';
+import { groupNavEntries, resolveActiveNavPath } from './navigationConfig';
+import { navEntryIcon } from './navIcons';
 
 const FOCUSABLE =
   'a[href], button:not([disabled]), [tabindex]:not([tabindex="-1"])';
@@ -58,6 +59,16 @@ export function NavDrawer() {
 
   const navItems = sections.flatMap((section) => section.items);
   const activePath = resolveActiveNavPath(location.pathname, navItems);
+
+  // Settings sits at the bottom with Help (owner, 7 Dec 2026), not in the main list. Same pages,
+  // so it shows for exactly who saw it before (studio admins); its tabs still come from `sections`.
+  const menuSections = sections
+    .map((section) => ({ ...section, items: section.items.filter((item) => item.area !== 'settings') }))
+    .filter((section) => section.items.length > 0);
+  const settingsEntry = groupNavEntries(navItems.filter((item) => item.area === 'settings'))[0];
+  const settingsLabel = settingsEntry ? entryLabel(settingsEntry) : '';
+  const SettingsIcon = settingsEntry ? navEntryIcon(settingsEntry, vertical) : null;
+  const settingsActive = settingsEntry?.items.some((item) => item.path === activePath) ?? false;
 
   const handleNavigate = (path: string) => {
     navigate(path);
@@ -159,7 +170,7 @@ export function NavDrawer() {
       </div>
 
       <NavDrawerMenu
-        sections={sections}
+        sections={menuSections}
         activePath={activePath}
         onNavigate={handleNavigate}
         entryLabel={entryLabel}
@@ -175,6 +186,24 @@ export function NavDrawer() {
             <p className="text-sm opacity-90 truncate" title={user.email}>
               {user.email}
             </p>
+          )}
+          {settingsEntry && SettingsIcon && (
+            <button
+              type="button"
+              onClick={() => handleNavigate(settingsEntry.path)}
+              aria-label={isIconsOnly ? settingsLabel : undefined}
+              title={isIconsOnly ? settingsLabel : undefined}
+              aria-current={settingsActive ? 'page' : undefined}
+              className={cn(
+                'flex w-full items-center gap-3 rounded-md py-2 text-start text-sm font-medium text-[var(--nav-text)] transition-colors hover:bg-[var(--nav-hover)]',
+                'focus-visible:outline-2 focus-visible:outline-[var(--nav-text)] focus-visible:outline-offset-[-2px]',
+                isIconsOnly ? 'justify-center px-0' : 'px-2',
+                settingsActive && 'bg-[var(--nav-active)]',
+              )}
+            >
+              <SettingsIcon size={18} aria-hidden className="shrink-0" />
+              {!isIconsOnly && <span className="truncate">{settingsLabel}</span>}
+            </button>
           )}
           {canReport && (
             <button

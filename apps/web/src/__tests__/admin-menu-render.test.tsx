@@ -67,10 +67,10 @@ afterEach(async () => {
 });
 
 describe('studio admin menu (English)', () => {
-  it('dance: Home, Leads, Students, Classes, Bookings, Shop, Finance, Settings, with no groups', async () => {
+  it('dance: Home, Leads, Students, Classes, Bookings, Shop, Finance, with no groups', async () => {
     await setLanguage('en');
     renderMenu('dance');
-    expect(menuLabels()).toEqual(['Home', 'Leads', 'Students', 'Classes', 'Bookings', 'Shop', 'Finance', 'Settings']);
+    expect(menuLabels()).toEqual(['Home', 'Leads', 'Students', 'Classes', 'Bookings', 'Shop', 'Finance']);
     expect(menuNav().querySelector('[aria-expanded]')).toBeNull();
     expect(screen.queryByRole('button', { name: 'Notifications' })).toBeNull();
   });
@@ -78,7 +78,7 @@ describe('studio admin menu (English)', () => {
   it('photographer: Clients and Shoots, no Families, Classes or separate Bookings', async () => {
     await setLanguage('en');
     renderMenu('photographer', '/admin/projects');
-    expect(menuLabels()).toEqual(['Home', 'Leads', 'Clients', 'Shoots', 'Photo shop', 'Finance', 'Settings']);
+    expect(menuLabels()).toEqual(['Home', 'Leads', 'Clients', 'Shoots', 'Photo shop', 'Finance']);
   });
 
   it('another project business says Projects, with a briefcase rather than a camera', async () => {
@@ -107,6 +107,24 @@ describe('studio admin menu (English)', () => {
     const nav = menuNav();
     expect(within(nav).getByRole('button', { name: 'Students' })).toHaveAttribute('aria-current', 'page');
     expect(within(nav).getByRole('button', { name: 'Leads' })).not.toHaveAttribute('aria-current');
+  });
+
+  it('Settings sits at the bottom with Help, not in the main list', async () => {
+    await setLanguage('en');
+    renderMenu('dance', '/admin/settings');
+    expect(within(menuNav()).queryByRole('button', { name: 'Settings' })).toBeNull();
+    const settings = screen.getByRole('button', { name: 'Settings' });
+    expect(settings).toHaveAttribute('aria-current', 'page');
+    expect(settings.querySelector('svg')).not.toBeNull();
+  });
+
+  it('icons only: Settings at the bottom keeps its name for screen readers and on hover', async () => {
+    await setLanguage('en');
+    drawer.iconsOnly = true;
+    renderMenu('dance');
+    const settings = screen.getByRole('button', { name: 'Settings' });
+    expect(settings.textContent).toBe('');
+    expect(settings).toHaveAttribute('title', 'Settings');
   });
 
   it('every line has an icon', async () => {
@@ -192,7 +210,8 @@ describe('studio admin menu (Hebrew)', () => {
   it('dance: the same flat list in Hebrew', async () => {
     await setLanguage('he');
     renderMenu('dance');
-    expect(menuLabels()).toEqual(['בית', 'לידים', 'תלמידים', 'שיעורים', 'תורים', 'חנות', 'כספים', 'הגדרות']);
+    expect(menuLabels()).toEqual(['בית', 'לידים', 'תלמידים', 'שיעורים', 'תורים', 'חנות', 'כספים']);
+    expect(screen.getByRole('button', { name: 'הגדרות' })).toBeInTheDocument();
   });
 });
 
@@ -204,5 +223,6 @@ describe('other roles', () => {
     const labels = menuLabels();
     expect(labels.slice(0, 5)).toEqual(['Home', 'Classes', 'Book', 'Shop', 'My Account']);
     expect(labels).not.toContain('Leads');
+    expect(screen.queryByRole('button', { name: 'Settings' })).toBeNull();
   });
 });
