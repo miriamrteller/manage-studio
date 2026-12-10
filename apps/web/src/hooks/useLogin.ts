@@ -16,7 +16,8 @@ import { sendPasswordReset } from '@/features/auth/lib/passwordReset';
 import { sendLoginEmailOtp, verifyLoginEmailOtp } from '@/lib/loginEmailOtp';
 import { useCaptcha, type Captcha } from '@/components/captcha/useCaptcha';
 import { loginOtpOptions } from '@/lib/loginOtpOptions';
-import { verifySessionBelongsToTenant } from '@/lib/tenantMembership';
+import { ownStudioSubdomain, verifySessionBelongsToTenant } from '@/lib/tenantMembership';
+import { openStudioSignedIn } from '@/features/self-serve/selfServeSignup';
 import { prepareClientLogin } from '@/features/auth/lib/clientSignIn';
 
 export type PostLoginRedirect = {
@@ -88,14 +89,24 @@ export function useLogin(
   };
 
   /**
-   * Tenant isolation: an account may only sign in on its own studio's
-   * subdomain. On a cross-tenant session the session is torn down before
-   * any redirect, so e.g. a studioaviv admin never lands inside
-   * creativeballet's app. Returns true when the login may proceed.
+   * Tenant isolation: an account may only use its own studio's address, so a
+   * studioaviv admin never lands inside creativeballet's app. Signing in on
+   * another studio's address (e.g. OpalSwift HQ's) is not blocked: the person
+   * is taken to their own studio, signed in (the same handoff app.<root> uses).
+   * Only when their studio cannot be found is the session torn down with the
+   * "different studio" message. Returns true when the login may proceed here.
    */
   const ensureSessionBelongsToTenant = async (): Promise<boolean> => {
     const membership = await verifySessionBelongsToTenant();
     if (membership === 'wrong_tenant') {
+      const own = await ownStudioSubdomain();
+      if (own) {
+        setMessage({ type: 'success', text: t('pages.login.opening_own_studio') });
+        // Hands this session to the studio's own address; never signOut here
+        // (that would end the very session being handed over).
+        await openStudioSignedIn(own);
+        return false;
+      }
       await supabase.auth.signOut();
       setMessage({
         type: 'error',

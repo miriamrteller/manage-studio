@@ -50,3 +50,21 @@ export async function verifySessionBelongsToTenant(): Promise<TenantMembershipCh
 
   return isMemberOfTenant(profile, tenant.id) ? 'ok' : 'wrong_tenant';
 }
+
+/**
+ * The studio address (subdomain) of the signed-in account's own studio, or
+ * null when it cannot be found. Used when someone signs in on another studio's
+ * address (e.g. OpalSwift HQ's): instead of blocking them, they are taken to
+ * their own studio, signed in.
+ */
+export async function ownStudioSubdomain(): Promise<string | null> {
+  const profileRes = await supabase.rpc('get_my_profile');
+  if (profileRes.error) return null;
+  const profile = Array.isArray(profileRes.data) ? profileRes.data[0] : profileRes.data;
+  const tenantId = profile?.tenant_id;
+  if (!tenantId) return null;
+
+  const { data, error } = await supabase.from('tenants').select('subdomain').eq('id', tenantId).maybeSingle();
+  if (error) return null;
+  return data?.subdomain?.trim() || null;
+}

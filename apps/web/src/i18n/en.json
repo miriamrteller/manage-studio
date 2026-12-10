@@ -642,6 +642,7 @@
       "invalid_code": "That code is incorrect or has expired. Request a new code.",
       "invalid_credentials": "Invalid email or password.",
       "success_redirecting": "Login successful. Redirecting...",
+      "opening_own_studio": "Taking you to your own studio...",
       "wrong_studio": "This account belongs to a different studio. Sign in on your own studio's address.",
       "check_email": "Check your email for a sign-in link.",
       "cooldown_sent_link": "We've sent a link to {{email}}. Check your inbox (and spam). You can ask for a new one in {{time}}.",
