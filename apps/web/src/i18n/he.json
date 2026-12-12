@@ -3171,7 +3171,7 @@
       "add_to_google_calendar": "הוספה ל-Google Calendar",
       "added_to_google_calendar": "ב-Google Calendar",
       "already_in_google_calendar": "הפגישה כבר ביומן Google שלך.",
-      "google_calendar_not_connected": "חבר את Google Calendar בהגדרות הזמנות כדי לאפשר",
+      "google_calendar_not_connected": "כדי להפעיל, יש לחבר את Google Calendar בהמשך העמוד",
       "google_calendar_status_required": "ניתן לסנכרן ל-Google Calendar רק פגישות ששולמו"
     },
     "integrations": {
@@ -3183,7 +3183,7 @@
       "not_connected": "לא מחובר",
       "not_available": "אינטגרציית Google Calendar אינה זמינה בתוכנית הנוכחית.",
       "returning": "מחזירים אותך לסטודיו…",
-      "return_failed": "תוקף הקישור מ-Google פג. יש לחזור להגדרות הזמנה וללחוץ שוב על \"חבר את Google Calendar\"."
+      "return_failed": "תוקף הקישור מ-Google פג. יש לחזור אל תורים ← יומן וללחוץ שוב על \"חבר את Google Calendar\"."
     },
     "diary": {
       "title": "יומן",
