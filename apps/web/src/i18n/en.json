@@ -3138,7 +3138,7 @@
       "add_to_google_calendar": "Add to Google Calendar",
       "added_to_google_calendar": "In Google Calendar",
       "already_in_google_calendar": "This appointment is already on your Google Calendar.",
-      "google_calendar_not_connected": "Connect Google Calendar in Booking Settings to enable",
+      "google_calendar_not_connected": "Connect Google Calendar further down this page to turn this on",
       "google_calendar_status_required": "Only paid appointments can be synced to Google Calendar"
     },
     "integrations": {
@@ -3150,7 +3150,7 @@
       "not_connected": "Not connected",
       "not_available": "Google Calendar integration is not available on your current plan.",
       "returning": "Taking you back to your studio…",
-      "return_failed": "This Google link has expired. Go back to Booking Settings and press Connect Google Calendar again."
+      "return_failed": "This Google link has expired. Go back to Bookings → Diary and press Connect Google Calendar again."
     },
     "diary": {
       "title": "Diary",
