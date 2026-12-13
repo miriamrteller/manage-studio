@@ -81,6 +81,13 @@ export declare function enrolReminderEmail(input: {
     url: string;
     colour?: string | null;
     classNames?: readonly string[] | null;
+    /** Automatic reminders: when the class next meets, already worded per language. */
+    nextClass?: {
+        en: string;
+        he: string;
+    } | null;
+    /** Automatic reminders: a one-click link that stops them (and any other news from the studio). */
+    stopUrl?: string | null;
 }): BuiltEmail;
 /** "How to add <Studio>'s enquiry form to the website": the code plus steps per builder. */
 export declare function websiteInstructionsEmail(input: {

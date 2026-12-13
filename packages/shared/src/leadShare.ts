@@ -253,8 +253,13 @@ export function enrolReminderEmail(input: {
   url: string;
   colour?: string | null;
   classNames?: readonly string[] | null;
+  /** Automatic reminders: when the class next meets, already worded per language. */
+  nextClass?: { en: string; he: string } | null;
+  /** Automatic reminders: a one-click link that stops them (and any other news from the studio). */
+  stopUrl?: string | null;
 }): BuiltEmail {
   const { studio, url } = input;
+  const stopUrl = input.stopUrl?.trim() || null;
   const chosen = (input.classNames ?? []).map((n) => n.trim()).filter(Boolean);
   const name = input.recipientName?.trim();
   const colour = input.colour && HEX_RE.test(input.colour) ? input.colour : '#4A58E8';
@@ -273,15 +278,27 @@ export function enrolReminderEmail(input: {
     const reply = he ? 'שאלות? אפשר להשיב למייל הזה.' : 'Questions? Reply to this email.';
     const subject = he ? `תזכורת להרשמה ל${studio}` : `${studio}: reminder to enrol`;
     const link = he ? withLangHe(url) : url;
-    return { greeting, line, classLine, cta, reply, subject, link };
+    const nextLine = input.nextClass ? (he ? `השיעור הבא: ${input.nextClass.he}` : `Next class: ${input.nextClass.en}`) : null;
+    // [[LAWYER: confirm]] stop line of the automatic enrol reminders (AWAITING-LAWYER-REVIEW.md row 54).
+    const stopLine = stopUrl
+      ? he
+        ? 'לא רוצים לקבל מאיתנו תזכורות ועדכונים? אפשר להפסיק כאן:'
+        : "Don't want reminders or news from us? Stop them here:"
+      : null;
+    return { greeting, line, classLine, nextLine, cta, reply, subject, link, stopLine };
   };
   const en = part(false);
   const he = part(true);
   const block = (p: typeof en, dir: 'ltr' | 'rtl') =>
     `<div dir="${dir}"><p>${escapeHtml(p.greeting)}</p><p>${escapeHtml(p.line)}</p>` +
     (p.classLine ? `<p><b>${escapeHtml(p.classLine)}</b></p>` : '') +
+    (p.nextLine ? `<p>${escapeHtml(p.nextLine)}</p>` : '') +
     `${button(p.link, p.cta, colour)}` +
-    `<p style="font-size:13px;color:#4B5563" dir="ltr">${escapeHtml(p.link)}</p><p>${escapeHtml(p.reply)}</p></div>`;
+    `<p style="font-size:13px;color:#4B5563" dir="ltr">${escapeHtml(p.link)}</p><p>${escapeHtml(p.reply)}</p>` +
+    (p.stopLine && stopUrl
+      ? `<p style="font-size:12px;color:#6B7280">${escapeHtml(p.stopLine)} <a href="${escapeHtml(stopUrl)}" style="color:#6B7280">${escapeHtml(stopUrl)}</a></p>`
+      : '') +
+    '</div>';
   const html = shell(
     'en',
     `<p dir="rtl" style="font-size:13px;color:#4B5563">${escapeHtml(HEBREW_BELOW)}</p>` +
@@ -290,7 +307,9 @@ export function enrolReminderEmail(input: {
       block(he, 'rtl'),
   );
   const textPart = (p: typeof en) =>
-    [p.greeting, p.line, p.classLine, p.link, p.reply].filter(Boolean).join('\n\n');
+    [p.greeting, p.line, p.classLine, p.nextLine, p.link, p.reply, p.stopLine && stopUrl ? `${p.stopLine} ${stopUrl}` : null]
+      .filter(Boolean)
+      .join('\n\n');
   const text = `${HEBREW_BELOW}\n\n${textPart(en)}\n\n* * *\n\n${textPart(he)}\n`;
   return { subject: `${en.subject} | ${he.subject}`, html, text };
 }

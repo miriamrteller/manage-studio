@@ -41,6 +41,7 @@ describe('parseClassReminders', () => {
     expect(parseClassRemindersSetting({ no_class: true, closed_dates: ['2027-03-24', 'x'] })).toEqual({
       morning: false,
       no_class: true,
+      enrol: false,
       wear_en: '',
       wear_he: '',
       closed_dates: ['2027-03-24'],

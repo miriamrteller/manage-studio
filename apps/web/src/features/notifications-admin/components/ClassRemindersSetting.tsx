@@ -10,6 +10,8 @@ import queryClient from '@/lib/query-client';
 export interface ClassReminders {
   morning: boolean;
   no_class: boolean;
+  /** Automatic reminders to enrol, to people who enquired or came to a trial (owner, 13 Dec 2026). */
+  enrol: boolean;
   wear_en: string;
   wear_he: string;
   closed_dates: string[];
@@ -25,6 +27,7 @@ export function parseClassRemindersSetting(raw: unknown): ClassReminders {
   return {
     morning: obj.morning === true,
     no_class: obj.no_class === true,
+    enrol: obj.enrol === true,
     wear_en: typeof obj.wear_en === 'string' ? obj.wear_en : '',
     wear_he: typeof obj.wear_he === 'string' ? obj.wear_he : '',
     closed_dates: dates,
@@ -164,6 +167,25 @@ export function ClassRemindersSetting() {
           </label>
           <p id={`${id}-no_class-hint`} className="text-xs text-muted-foreground">
             {t('pages.notifications.reminders.no_class_hint')}
+          </p>
+        </div>
+      </div>
+
+      <div className="flex items-start gap-2 text-sm">
+        <input
+          id={`${id}-enrol`}
+          type="checkbox"
+          className="mt-1"
+          checked={draft.enrol}
+          onChange={(e) => update({ enrol: e.target.checked })}
+          aria-describedby={`${id}-enrol-hint`}
+        />
+        <div>
+          <label htmlFor={`${id}-enrol`} className="font-medium">
+            {t('pages.notifications.reminders.enrol_label')}
+          </label>
+          <p id={`${id}-enrol-hint`} className="text-xs text-muted-foreground">
+            {t('pages.notifications.reminders.enrol_hint')}
           </p>
         </div>
       </div>
