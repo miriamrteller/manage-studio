@@ -1,6 +1,7 @@
 import { useId } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useQuery } from '@tanstack/react-query';
+import { Link } from 'react-router-dom';
 import { formatCurrency } from '@shared/format';
 import { formatDueDate } from '@/features/jobs/lib/jobPaymentFormat';
 import { payByText } from '@/features/jobs/lib/payDirectLabel';
@@ -9,7 +10,8 @@ import { PayDirectService } from './payDirectService';
 /**
  * Finance › Payments: what clients told the studio on a payment page (owner, 23 Nov 2026):
  * the way they picked (Bit, bank transfer, cash, cheque) and, for Bit / bank transfer, the
- * screenshot of the payment. Information only: the studio records the payment as usual.
+ * screenshot of the payment. An enrolment still waiting for payment has "Confirm payment",
+ * which opens the studio's confirm page (screenshot, then one button).
  * The studio's email about a new screenshot links here. Hidden when there is none.
  */
 export function PaymentScreenshots() {
@@ -40,13 +42,26 @@ export function PaymentScreenshots() {
                 ].filter(Boolean).join(' · ')}
               </p>
             </div>
-            {r.image_url ? (
-              <a href={r.image_url} target="_blank" rel="noreferrer" className="font-medium underline">
-                {t('pay_direct.studio.open_screenshot')}
-              </a>
-            ) : (
-              <span className="text-muted-foreground">{t('pay_direct.studio.no_screenshot')}</span>
-            )}
+            <div className="flex flex-wrap items-center gap-3">
+              {r.image_url ? (
+                <a href={r.image_url} target="_blank" rel="noreferrer" className="font-medium underline">
+                  {t('pay_direct.studio.open_screenshot')}
+                </a>
+              ) : (
+                <span className="text-muted-foreground">{t('pay_direct.studio.no_screenshot')}</span>
+              )}
+              {r.engagement_id && r.engagement_status === 'pending_payment' && (
+                <Link
+                  to={`/enrol/pay/${r.engagement_id}`}
+                  className="rounded-md bg-primary px-3 py-1.5 font-medium text-primary-foreground"
+                >
+                  {t('finance.record_payment.confirm_title')}
+                </Link>
+              )}
+              {r.engagement_id && r.engagement_status === 'active' && (
+                <span className="text-green-800">{t('pay_direct.studio.confirmed')}</span>
+              )}
+            </div>
           </li>
         ))}
       </ul>

@@ -23,8 +23,8 @@ import { EnrolmentRowActions, canCancelActiveEnrolment, canShowCancelEnrolment }
 import { AgeReviewAdminPanel } from './AgeReviewAdminPanel';
 import { CancelEnrolmentDialog } from './CancelEnrolmentDialog';
 import { formatAgeRange } from '@/features/enrolment/lib/check-requirements';
-import { RecordPaymentModal } from '@/features/finance/components/RecordPaymentModal';
-import { termFirstPaymentMinor } from '@/features/enrolment/lib/termFirstPayment';
+import { ConfirmDirectPayment, PendingPaymentPrompt } from '@/features/pay-direct/ConfirmDirectPayment';
+import { enrolmentFirstPaymentMinor, termFirstPaymentMinor } from '@/features/enrolment/lib/termFirstPayment';
 import { MonthlyPlanSection } from '@/features/finance/components/MonthlyPlanSection';
 import { ClassDiscountLines, discountLinesFromRow } from '@/features/enrolment/components/ClassDiscountLines';
 import { RefundPaymentModal } from '@/features/finance/components/RefundPaymentModal';
@@ -373,18 +373,9 @@ export function StudentSlideOver({
                         const firstDiscountMinor = engagement.first_discount_minor ?? 0;
                         const pricedMinor =
                           offering ? Math.max(0, offering.price_minor - discountMinor) : undefined;
-                        // Term pricing: the family's first payment for their plan, less only a client's
-                        // own discount or a coupon (the term's rules already give sister and early prices).
                         const termFirst = termFirstPaymentMinor(engagement);
-                        const termOffMinor = (engagement.discount_lines ?? [])
-                          .filter((line) => line.kind === 'client' || line.kind === 'coupon')
-                          .reduce((sum, line) => sum + line.amount_minor, 0);
-                        const firstPricedMinor =
-                          termFirst !== null
-                            ? Math.max(0, termFirst - termOffMinor)
-                            : pricedMinor === undefined
-                              ? undefined
-                              : Math.max(0, pricedMinor - firstDiscountMinor);
+                        // The first payment the studio records (term plan or class price, less discounts).
+                        const firstPricedMinor = enrolmentFirstPaymentMinor(engagement, offering?.price_minor);
                         return (
                           <li key={engagement.id} className="space-y-2 py-1">
                             {engagement.status === 'admin_review' && person && (
@@ -453,7 +444,7 @@ export function StudentSlideOver({
                             )}
                             {engagement.status === 'pending_payment' && (
                               recordingEngagementId === engagement.id ? (
-                                <RecordPaymentModal
+                                <ConfirmDirectPayment
                                   engagementId={engagement.id}
                                   defaultAmountMinor={firstPricedMinor}
                                   currency={offering?.currency}
@@ -463,13 +454,10 @@ export function StudentSlideOver({
                                   }}
                                 />
                               ) : (
-                                <Button
-                                  variant="outline"
-                                  size="sm"
-                                  onClick={() => setRecordingEngagementId(engagement.id)}
-                                >
-                                  {t('finance.record_payment.open')}
-                                </Button>
+                                <PendingPaymentPrompt
+                                  engagementId={engagement.id}
+                                  onOpen={() => setRecordingEngagementId(engagement.id)}
+                                />
                               )
                             )}
                           </li>

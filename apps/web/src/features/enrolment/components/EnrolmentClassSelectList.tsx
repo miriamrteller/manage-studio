@@ -9,6 +9,8 @@ export interface ClassAvailabilityState {
   ageEligible: boolean;
   selectable: boolean;
   eligible: boolean;
+  /** Enrolled but still waiting for payment (admin's Enrol dialog): it can be chosen to confirm the payment. */
+  waitingForPayment?: boolean;
 }
 
 export interface EnrolmentClassSelectListProps<T extends EnrolmentClassPickerClass> {
@@ -28,6 +30,9 @@ export interface EnrolmentClassSelectListProps<T extends EnrolmentClassPickerCla
 function classOptionClasses(isSelected: boolean, availability: ClassAvailabilityState): string {
   if (isSelected) {
     return 'border-blue-600 bg-blue-50';
+  }
+  if (availability.waitingForPayment) {
+    return 'border-amber-300 bg-amber-50/70 hover:border-amber-400';
   }
   if (availability.alreadyEnrolled) {
     return 'border-green-300 bg-green-50/70 cursor-default';
@@ -73,7 +78,7 @@ export function EnrolmentClassSelectList<T extends EnrolmentClassPickerClass>({
               type="button"
               role="option"
               aria-selected={isSelected}
-              aria-disabled={availability.alreadyEnrolled}
+              aria-disabled={!availability.selectable}
               onClick={() => {
                 if (!availability.selectable) return;
                 onSelectClass(cls);
@@ -94,7 +99,12 @@ export function EnrolmentClassSelectList<T extends EnrolmentClassPickerClass>({
                     : t('pages.enrolment.ineligible_age')}
                 </p>
               )}
-              {availability.alreadyEnrolled && (
+              {availability.waitingForPayment && (
+                <p className="text-xs text-amber-900 mt-1">
+                  {t('pages.enrolment.waiting_for_payment_class')}
+                </p>
+              )}
+              {availability.alreadyEnrolled && !availability.waitingForPayment && (
                 <p className="text-xs text-green-800 mt-1">
                   {t('pages.enrolment.already_enrolled_class')}
                 </p>

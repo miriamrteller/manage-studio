@@ -14,6 +14,8 @@ export function offlinePaymentQueryKeys(tenantId: string | undefined, personId: 
     ['finance-summary', tenantId],
     ['outstanding-engagements', tenantId],
     ['payments-log', tenantId],
+    ['client-payment-proofs'],
+    ['person-existing-enrolments', tenantId, personId],
   ];
 }
 

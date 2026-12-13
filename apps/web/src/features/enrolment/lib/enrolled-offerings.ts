@@ -33,6 +33,19 @@ export function buildEnrolledOfferingKeys(enrolments: Engagement[]): Set<string>
   return keys;
 }
 
+/**
+ * Enrolments still waiting for payment, by class + term: the admin's Enrol dialog shows
+ * "Waiting for payment" for these and lets the studio confirm the payment there.
+ */
+export function buildPendingPaymentByKey(enrolments: Engagement[]): Map<string, Engagement> {
+  const pending = new Map<string, Engagement>();
+  for (const enrolment of enrolments) {
+    if (enrolment.status !== 'pending_payment' || !enrolment.offering_id || !enrolment.season_id) continue;
+    pending.set(buildEnrolledOfferingKey(enrolment.offering_id, enrolment.season_id), enrolment);
+  }
+  return pending;
+}
+
 export function mergeClassesWithEnrolled<T extends { id: string; season_id?: string | null }>(
   displayClasses: T[],
   allClasses: T[],

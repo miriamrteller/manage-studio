@@ -11,6 +11,11 @@ import {
   personAgeAtSeasonStart,
 } from '../lib/check-requirements';
 import { useEnrolmentClassPicker } from '../hooks/useEnrolmentClassPicker';
+import { usePersonPendingPayments } from '../hooks/usePersonExistingEnrolments';
+import { buildEnrolledOfferingKey } from '../lib/enrolled-offerings';
+import { enrolmentFirstPaymentMinor } from '../lib/termFirstPayment';
+import { ConfirmDirectPayment } from '@/features/pay-direct/ConfirmDirectPayment';
+import { invalidateAfterOfflinePayment } from '@/features/students/lib/offlinePaymentCaches';
 import { EnrolmentClassSelectList } from './EnrolmentClassSelectList';
 import { AgeOverridePanel } from './AgeOverridePanel';
 import {
@@ -28,7 +33,7 @@ import { useTenant } from '@/hooks/useTenant';
 import { formatOfferingPrice } from '@/lib/formatOfferingPrice';
 import { computeClassTotal } from '../lib/computeClassTotal';
 import { mapEnrolmentFlowError } from '../lib/mapEnrolmentFlowError';
-import type { Offering } from '@shared/schemas';
+import type { Engagement, Offering } from '@shared/schemas';
 
 type AdminEnrolStep = 'class' | 'payment' | 'done';
 
@@ -84,6 +89,7 @@ export function AdminEnrolStudentModal({
   const [showAllClasses, setShowAllClasses] = useState(false);
   const [ageOverrideConfirmed, setAgeOverrideConfirmed] = useState(false);
   const [ageOverrideReason, setAgeOverrideReason] = useState('');
+  const [paymentConfirmed, setPaymentConfirmed] = useState<string | null>(null);
 
   const { classes, isLoading: classesLoading, error: classesError } = useClasses({
     publicOnly: false,
@@ -99,6 +105,16 @@ export function AdminEnrolStudentModal({
     allowAgeOverride: true,
     showAllClasses,
   });
+
+  // A place already made and waiting for payment (e.g. the parent chose to pay the studio
+  // directly): the class shows "Waiting for payment" and the studio confirms the payment here.
+  const { data: pendingByKey } = usePersonPendingPayments(personId, isOpen);
+  const pendingFor = (cls: { id: string; season_id?: string | null }): Engagement | undefined =>
+    cls.season_id ? pendingByKey?.get(buildEnrolledOfferingKey(cls.id, cls.season_id)) : undefined;
+  const getClassAvailability = (cls: Offering) => {
+    const availability = classPicker.getClassAvailability(cls);
+    return pendingFor(cls) ? { ...availability, waitingForPayment: true, selectable: true } : availability;
+  };
 
   const levelNameById = useMemo(
     () => new Map(levels.map((l) => [l.id, l.name])),
@@ -134,6 +150,7 @@ export function AdminEnrolStudentModal({
       setShowAllClasses(false);
       setAgeOverrideConfirmed(false);
       setAgeOverrideReason('');
+      setPaymentConfirmed(null);
     }
   }, [isOpen]);
 
@@ -143,13 +160,14 @@ export function AdminEnrolStudentModal({
     : false;
 
   const { enrolledKeysLoading, isClassAlreadyEnrolled } = classPicker;
+  const selectedPending = selectedClass ? pendingFor(selectedClass) : undefined;
 
   useEffect(() => {
     if (!selectedClass || enrolledKeysLoading) return;
-    if (isClassAlreadyEnrolled(selectedClass)) {
+    if (isClassAlreadyEnrolled(selectedClass) && !selectedPending) {
       setSelectedClass(null);
     }
-  }, [selectedClass, enrolledKeysLoading, isClassAlreadyEnrolled]);
+  }, [selectedClass, enrolledKeysLoading, isClassAlreadyEnrolled, selectedPending]);
   const selectedClassAges = selectedClass
     ? formatAgeRange(selectedClass.min_age, selectedClass.max_age)
     : null;
@@ -320,10 +338,11 @@ export function AdminEnrolStudentModal({
               onSelectClass={(cls) => {
                 setSelectedClass(cls as Offering);
                 setError(null);
+                setPaymentConfirmed(null);
                 setAgeOverrideConfirmed(false);
                 setAgeOverrideReason('');
               }}
-              getClassAvailability={classPicker.getClassAvailability}
+              getClassAvailability={getClassAvailability}
               classSeasonStartDate={classPicker.classSeasonStartDate}
               personDateOfBirth={personDateOfBirth}
               listClassName="space-y-2 max-h-64 overflow-y-auto"
@@ -360,7 +379,34 @@ export function AdminEnrolStudentModal({
             />
           )}
 
-          {selectedClass && !selectedClassEligible && (
+          {paymentConfirmed && (
+            <p role="status" className="rounded-md border border-green-200 bg-green-50 p-3 text-sm text-green-900">
+              {paymentConfirmed}
+            </p>
+          )}
+
+          {selectedClass && selectedPending && (
+            <div className="space-y-3 rounded-lg border border-amber-200 bg-amber-50/40 p-3">
+              <p className="text-sm text-gray-800">
+                {t('pages.admin_enrol.waiting_for_payment', { name: personName })}
+              </p>
+              <ConfirmDirectPayment
+                key={selectedPending.id}
+                engagementId={selectedPending.id}
+                defaultAmountMinor={enrolmentFirstPaymentMinor(selectedPending, selectedClass.price_minor)}
+                currency={selectedClass.currency ?? tenant?.currency}
+                onRecorded={() => {
+                  invalidateAfterOfflinePayment(queryClient, tenant?.id, personId);
+                  void invalidateStudentCaches();
+                  setPaymentConfirmed(t('pages.admin_enrol.payment_confirmed', { name: personName }));
+                  setSelectedClass(null);
+                  onSuccess?.();
+                }}
+              />
+            </div>
+          )}
+
+          {selectedClass && !selectedPending && !selectedClassEligible && (
             <AgeOverridePanel
               studentAge={selectedClassStudentAge}
               classAges={selectedClassAges}
@@ -377,7 +423,13 @@ export function AdminEnrolStudentModal({
             </p>
           )}
 
-          {quickEmail ? (
+          {selectedPending ? (
+            <div className="flex gap-2 pt-2">
+              <Button variant="outline" className="flex-1" onClick={onClose}>
+                {t('common.close')}
+              </Button>
+            </div>
+          ) : quickEmail ? (
             <div className="space-y-2 pt-2">
               <Button
                 variant="primary"

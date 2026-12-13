@@ -65,6 +65,8 @@ export interface ClientPaymentProof {
   engagement_id: string | null;
   /** Filled in by listProofs. */
   client_name: string | null;
+  /** The enrolment's status (enrolments only): 'pending_payment' until the studio confirms. */
+  engagement_status: string | null;
   what: string | null;
   amount_minor: number | null;
   currency: string | null;
@@ -154,7 +156,9 @@ export const PayDirectService = {
       .order('updated_at', { ascending: false })
       .limit(limit);
     if (error) throw error;
-    const rows = (data ?? []) as Array<Omit<ClientPaymentProof, 'client_name' | 'what' | 'amount_minor' | 'currency' | 'image_url'>>;
+    const rows = (data ?? []) as Array<
+      Omit<ClientPaymentProof, 'client_name' | 'engagement_status' | 'what' | 'amount_minor' | 'currency' | 'image_url'>
+    >;
     const requestIds = rows.map((r) => r.payment_request_id).filter((v): v is string => Boolean(v));
     const { data: requests } = requestIds.length
       ? await supabase.from('job_payment_requests').select('id, engagement_id, label, amount_minor, currency').in('id', requestIds)
@@ -164,7 +168,7 @@ export const PayDirectService = {
       ...new Set(rows.map((r) => r.engagement_id ?? reqById.get(r.payment_request_id ?? '')?.engagement_id).filter((v): v is string => Boolean(v))),
     ];
     const { data: engagements } = engagementIds.length
-      ? await supabase.from('engagements').select('id, person_id, offering_id').in('id', engagementIds)
+      ? await supabase.from('engagements').select('id, person_id, offering_id, status').in('id', engagementIds)
       : { data: [] };
     const engById = new Map((engagements ?? []).map((e) => [e.id as string, e]));
     const personIds = [...new Set((engagements ?? []).map((e) => e.person_id as string).filter(Boolean))];
@@ -187,6 +191,7 @@ export const PayDirectService = {
       return {
         ...r,
         client_name: eng ? nameById.get(eng.person_id as string) ?? null : null,
+        engagement_status: r.engagement_id && eng ? ((eng.status as string | undefined) ?? null) : null,
         what: (req?.label as string | undefined) ?? (off?.name as string | undefined) ?? null,
         amount_minor: (req?.amount_minor as number | undefined) ?? null,
         currency: (req?.currency as string | undefined) ?? null,
@@ -194,4 +199,33 @@ export const PayDirectService = {
       };
     });
   },
+
+  /**
+   * Studio admins: what the client sent for one enrolment (the way they picked and their
+   * screenshot), or null when they sent nothing. Used where the studio confirms the payment.
+   */
+  async getEnrolmentProof(engagementId: string): Promise<EnrolmentProof | null> {
+    const { data, error } = await supabase
+      .from('client_payment_proofs')
+      .select('pay_method, proof_path, proof_sent_at')
+      .eq('engagement_id', engagementId)
+      .maybeSingle();
+    if (error) throw error;
+    if (!data) return null;
+    const row = data as { pay_method: PayDirectMethod | null; proof_path: string | null; proof_sent_at: string | null };
+    let imageUrl: string | null = null;
+    if (row.proof_path) {
+      const { data: signed } = await supabase.storage.from('payment-proofs').createSignedUrl(row.proof_path, 60 * 60);
+      imageUrl = signed?.signedUrl ?? null;
+    }
+    return { payMethod: row.pay_method, proofSentAt: row.proof_sent_at, imageUrl };
+  },
 };
+
+/** One enrolment's pay-direct details, for the studio. */
+export interface EnrolmentProof {
+  payMethod: PayDirectMethod | null;
+  proofSentAt: string | null;
+  /** A link to the screenshot, valid for an hour. */
+  imageUrl: string | null;
+}
