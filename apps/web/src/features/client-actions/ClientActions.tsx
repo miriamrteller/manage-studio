@@ -87,7 +87,8 @@ export function SelectionBar({ count, onClear, children }: { count: number; onCl
     <div
       role="region"
       aria-label={t('client_actions.selection_label')}
-      className="card sticky top-2 z-10 flex flex-wrap items-center gap-3 p-3"
+      // Sticks just under the header and the page tabs (AreaTabs), which also stay in view.
+      className="card sticky top-24 z-10 flex flex-wrap items-center gap-3 p-3"
     >
       <span className="text-sm font-medium" role="status">
         {t('client_actions.selected', { count })}

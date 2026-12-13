@@ -29,7 +29,11 @@ export function AreaTabs() {
   const hintKey = activeItem ? navHintKey(activeItem, vertical) : null;
 
   return (
-    <div className="mb-6 -mt-2">
+    <>
+    {/* The tabs stay in view under the header while the page scrolls (owner, 13 Dec 2026:
+        "all the tabs must be made visible always"). A direct child of <main>, so it can stick
+        for the whole page. */}
+    <div className="area-tabs-sticky sticky top-14 z-20 -mt-2 -mx-4 px-4 md:-mx-8 md:px-8 lg:-mx-12 lg:px-12 xl:-mx-24 xl:px-24">
     <nav
       aria-label={t('nav.area_tabs', { area: entryLabel(entry) })}
       className="flex gap-1 overflow-x-auto border-b border-border"
@@ -53,7 +57,12 @@ export function AreaTabs() {
         );
       })}
     </nav>
-    {hintKey && <p className="mt-2 text-sm text-muted-foreground">{t(hintKey)}</p>}
     </div>
+    {hintKey ? (
+      <p className="mt-2 mb-6 text-sm text-muted-foreground">{t(hintKey)}</p>
+    ) : (
+      <div className="mb-6" aria-hidden />
+    )}
+    </>
   );
 }

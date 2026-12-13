@@ -193,6 +193,13 @@ describe('tabs along the top of an area', () => {
     expect(screen.getByText(/privacy policy/)).toBeInTheDocument();
   });
 
+  it('the tabs stay in view while the page scrolls (owner, 13 Dec 2026)', async () => {
+    await setLanguage('en');
+    renderTabs('dance', '/admin/people');
+    expect(tabLabels()).toEqual(['Students', 'Families', 'Notifications']);
+    expect(screen.getByRole('navigation').parentElement).toHaveClass('sticky', 'top-14');
+  });
+
   it('no tabs for an area with one page (Home)', async () => {
     await setLanguage('en');
     renderTabs('dance', '/admin');

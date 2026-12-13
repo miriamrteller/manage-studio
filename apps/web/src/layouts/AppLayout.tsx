@@ -1,4 +1,4 @@
-import { ReactNode, useEffect } from 'react';
+import { ReactNode, useEffect, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { useCurrentUser } from '../hooks/useCurrentUser';
@@ -43,6 +43,17 @@ function AppLayoutContent({ children }: { children: ReactNode }) {
   const tenant = useTenant();
   const { isPinned } = useNavDrawer();
   const studioName = currentStudioDisplayName(tenant);
+  const { pathname, hash } = useLocation();
+  const scrollColumnRef = useRef<HTMLDivElement>(null);
+
+  // A new page opens at the top, with its tabs in view (owner, 13 Dec 2026). The page column
+  // scrolls on its own, so the browser does not reset it when the address changes. A link to a
+  // place on the page (#…) and a change of ?tab= or filters keep where they are.
+  useEffect(() => {
+    if (hash) return;
+    if (scrollColumnRef.current) scrollColumnRef.current.scrollTop = 0;
+    if (document.scrollingElement) document.scrollingElement.scrollTop = 0;
+  }, [pathname, hash]);
 
   return (
     <div
@@ -57,7 +68,13 @@ function AppLayoutContent({ children }: { children: ReactNode }) {
           Settings > Legal) inside this scrolling column. Without it they hang below the
           screen, the whole window scrolls and the pinned menu slides up with blank space
           under it (owner, 1 Dec 2026). */}
-      <div className="relative flex min-h-0 flex-1 flex-col min-w-0 overflow-y-auto">
+      {/* Only the pinned layout scrolls this column on its own. On a phone the window scrolls:
+          a column that only claims to scroll would stop the header and the page tabs from
+          staying at the top (owner, 13 Dec 2026). */}
+      <div
+        ref={scrollColumnRef}
+        className={cn('relative flex min-h-0 flex-1 flex-col min-w-0', isPinned ? 'overflow-y-auto' : 'overflow-x-clip')}
+      >
         <AppHeader />
 
         <main
