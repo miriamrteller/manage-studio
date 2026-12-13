@@ -1183,6 +1183,7 @@
       "confirm_cancel": "Cancel",
       "send_success": "Sent {{sent}} of {{total}}",
       "send_partial": "{{failed}} failed",
+      "send_copy_sent": "A copy went to your email.",
       "error_generic": "Something went wrong. Please try again."
     },
     "students": {

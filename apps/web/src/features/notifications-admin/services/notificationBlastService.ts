@@ -15,6 +15,8 @@ export interface BlastSendResult {
   sent: number;
   failed: number;
   total: number;
+  /** A copy went to the admin who sent it. */
+  copySent?: boolean;
   errors?: string[];
 }
 
@@ -88,6 +90,7 @@ export async function sendBlast(
     sent: responseBody.sent,
     failed: typeof responseBody.failed === 'number' ? responseBody.failed : 0,
     total: typeof responseBody.total === 'number' ? responseBody.total : responseBody.sent,
+    copySent: responseBody.copySent === true,
     ...(Array.isArray(responseBody.errors)
       ? {
           errors: responseBody.errors.filter(

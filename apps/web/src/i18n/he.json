@@ -1199,6 +1199,7 @@
       "confirm_cancel": "ביטול",
       "send_success": "נשלחו {{sent}} מתוך {{total}}",
       "send_partial": "{{failed}} נכשלו",
+      "send_copy_sent": "עותק נשלח למייל שלך.",
       "error_generic": "משהו השתבש. נסו שוב."
     },
     "students": {
