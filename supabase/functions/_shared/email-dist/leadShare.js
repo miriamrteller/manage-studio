@@ -164,6 +164,63 @@ export function studioLinkEmail(input) {
         `${he.greeting}\n\n${he.line}\n\n${he.link}\n\n${he.reply}\n`;
     return { subject: `${en.subject} | ${he.subject}`, html, text };
 }
+/**
+ * Pure: where an enrol reminder sends the family (owner, 13 Dec 2026).
+ * One class with its term: straight into enrolment with that class picked
+ * (`/enrol?class=<id>&term=<season id>`). Several classes: the class list showing
+ * just those, each with its own Enrol button. None: the enrol page, which starts
+ * with the class picker.
+ */
+export function enrolLinkUrl(origin, classes) {
+    const list = (classes ?? []).filter((c) => !!c?.id);
+    if (list.length === 1 && list[0].season_id) {
+        const params = new URLSearchParams({ class: list[0].id, term: list[0].season_id });
+        return `${origin}/enrol?${params.toString()}`;
+    }
+    if (list.length > 0)
+        return classLinkUrl(origin, list.map((c) => c.id));
+    return `${origin}/enrol`;
+}
+/**
+ * "Reminder to enrol" (owner, 13 Dec 2026: a ready email that is always there to
+ * send). Fixed text with the enrol link as a button; English first, then Hebrew,
+ * like the other link emails. Names the classes when the studio chose some.
+ */
+export function enrolReminderEmail(input) {
+    const { studio, url } = input;
+    const chosen = (input.classNames ?? []).map((n) => n.trim()).filter(Boolean);
+    const name = input.recipientName?.trim();
+    const colour = input.colour && HEX_RE.test(input.colour) ? input.colour : '#4A58E8';
+    const part = (he) => {
+        const greeting = name ? (he ? `שלום ${name},` : `Hello ${name},`) : he ? 'שלום,' : 'Hello,';
+        const line = he
+            ? `רצינו להזכיר לכם להירשם ל${studio}. ההרשמה לוקחת רק כמה דקות.`
+            : `A friendly reminder to enrol at ${studio}. It only takes a few minutes.`;
+        const classLine = chosen.length === 0
+            ? null
+            : he
+                ? `${chosen.length === 1 ? 'החוג' : 'החוגים'}: ${chosen.join(', ')}`
+                : `${chosen.length === 1 ? 'Class' : 'Classes'}: ${chosen.join(', ')}`;
+        const cta = he ? 'להרשמה' : 'Enrol now';
+        const reply = he ? 'שאלות? אפשר להשיב למייל הזה.' : 'Questions? Reply to this email.';
+        const subject = he ? `תזכורת להרשמה ל${studio}` : `${studio}: reminder to enrol`;
+        const link = he ? withLangHe(url) : url;
+        return { greeting, line, classLine, cta, reply, subject, link };
+    };
+    const en = part(false);
+    const he = part(true);
+    const block = (p, dir) => `<div dir="${dir}"><p>${escapeHtml(p.greeting)}</p><p>${escapeHtml(p.line)}</p>` +
+        (p.classLine ? `<p><b>${escapeHtml(p.classLine)}</b></p>` : '') +
+        `${button(p.link, p.cta, colour)}` +
+        `<p style="font-size:13px;color:#4B5563" dir="ltr">${escapeHtml(p.link)}</p><p>${escapeHtml(p.reply)}</p></div>`;
+    const html = shell('en', `<p dir="rtl" style="font-size:13px;color:#4B5563">${escapeHtml(HEBREW_BELOW)}</p>` +
+        block(en, 'ltr') +
+        '<hr style="border:none;border-top:1px solid #E5E7EB;margin:20px 0">' +
+        block(he, 'rtl'));
+    const textPart = (p) => [p.greeting, p.line, p.classLine, p.link, p.reply].filter(Boolean).join('\n\n');
+    const text = `${HEBREW_BELOW}\n\n${textPart(en)}\n\n* * *\n\n${textPart(he)}\n`;
+    return { subject: `${en.subject} | ${he.subject}`, html, text };
+}
 const HEBREW_BELOW = 'עברית בהמשך ⬇';
 /** The same link with lang=he, so the Hebrew button opens the page in Hebrew. */
 function withLangHe(url) {

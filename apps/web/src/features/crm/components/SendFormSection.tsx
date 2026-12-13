@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/button';
 import { supabase } from '@/lib/supabase';
 
-export type Kind = 'form' | 'web_instructions' | 'class_link' | 'booking_link';
+export type Kind = 'form' | 'web_instructions' | 'class_link' | 'booking_link' | 'enrol_reminder';
 
 /** wa.me wants an international number in digits only; a local Israeli 0… number gets 972. */
 export function whatsappNumber(raw: string, country?: string | null): string | null {
@@ -26,7 +26,7 @@ export async function sendLink(
   offeringIds?: string[] | null,
 ): Promise<'ok' | string> {
   const body: Record<string, unknown> = formSlug ? { kind, email, name, lang, formSlug } : { kind, email, name, lang };
-  if (kind === 'class_link' && offeringIds?.length) body.offeringIds = offeringIds;
+  if ((kind === 'class_link' || kind === 'enrol_reminder') && offeringIds?.length) body.offeringIds = offeringIds;
   const { data, error } = await supabase.functions.invoke('send-lead-form-link', { body });
   if (!error && data && (data as { ok?: boolean }).ok) return 'ok';
   let code = (data as { error?: string } | null)?.error;

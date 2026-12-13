@@ -22,8 +22,11 @@ vi.mock('react-i18next', () => ({
 import { EmailInstructionsForm, SendFormSection, whatsappNumber } from '@/features/crm/components/SendFormSection';
 import { WEBSITE_PLATFORMS, WEBSITE_STEPS, embedIframe, formLinkEmail, websiteInstructionsEmail } from '@shared/index';
 import {
+  ENROL_REMINDER_HOURLY_LIMIT,
+  LEAD_LINK_ACTIONS,
   TENANT_HOURLY_LIMIT,
   leadLinkLimitError,
+  tenantLimitFor,
   normaliseRecipient,
 } from '../../../../supabase/functions/_shared/crm-contract/lead-link-guard.ts';
 
@@ -70,6 +73,16 @@ describe('server limits', () => {
     expect(leadLinkLimitError({ sentByTenantLastHour: 0, sentToRecipientRecently: false })).toBeNull();
     expect(leadLinkLimitError({ sentByTenantLastHour: TENANT_HOURLY_LIMIT, sentToRecipientRecently: false })).toBe('tenant_limit');
     expect(leadLinkLimitError({ sentByTenantLastHour: 1, sentToRecipientRecently: true })).toBe('recipient_cooldown');
+  });
+
+  it('enrol reminders have their own, larger hourly limit (a whole school before term)', () => {
+    const reminder = tenantLimitFor('enrol_reminder');
+    expect(reminder).toEqual({ limit: ENROL_REMINDER_HOURLY_LIMIT, actions: [LEAD_LINK_ACTIONS.enrol_reminder] });
+    expect(tenantLimitFor('class_link').actions).not.toContain(LEAD_LINK_ACTIONS.enrol_reminder);
+    expect(tenantLimitFor('class_link').limit).toBe(TENANT_HOURLY_LIMIT);
+    expect(
+      leadLinkLimitError({ sentByTenantLastHour: TENANT_HOURLY_LIMIT, sentToRecipientRecently: false, hourlyLimit: reminder.limit }),
+    ).toBeNull();
   });
 
   it('accepts one plain address only', () => {

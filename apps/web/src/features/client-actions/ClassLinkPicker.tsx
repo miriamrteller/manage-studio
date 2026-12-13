@@ -10,6 +10,8 @@ export interface PickableClass {
   end_time?: string | null;
   min_age?: number | null;
   max_age?: number | null;
+  /** The term the class runs in: an enrol link with one class opens enrolment with it picked. */
+  season_id?: string | null;
 }
 
 /** Pure: "Wednesday 16:30–17:15" in the admin's language (empty parts left out). */

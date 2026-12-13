@@ -57,6 +57,31 @@ export declare function studioLinkEmail(input: {
     /** The classes the studio chose for them (class link only); named in the email. */
     classNames?: readonly string[] | null;
 }): BuiltEmail;
+/** A class an enrol link can point to: its id and the term (season) it runs in. */
+export interface EnrolLinkClass {
+    id: string;
+    season_id?: string | null;
+}
+/**
+ * Pure: where an enrol reminder sends the family (owner, 13 Dec 2026).
+ * One class with its term: straight into enrolment with that class picked
+ * (`/enrol?class=<id>&term=<season id>`). Several classes: the class list showing
+ * just those, each with its own Enrol button. None: the enrol page, which starts
+ * with the class picker.
+ */
+export declare function enrolLinkUrl(origin: string, classes?: ReadonlyArray<EnrolLinkClass> | null): string;
+/**
+ * "Reminder to enrol" (owner, 13 Dec 2026: a ready email that is always there to
+ * send). Fixed text with the enrol link as a button; English first, then Hebrew,
+ * like the other link emails. Names the classes when the studio chose some.
+ */
+export declare function enrolReminderEmail(input: {
+    studio: string;
+    recipientName?: string | null;
+    url: string;
+    colour?: string | null;
+    classNames?: readonly string[] | null;
+}): BuiltEmail;
 /** "How to add <Studio>'s enquiry form to the website": the code plus steps per builder. */
 export declare function websiteInstructionsEmail(input: {
     studio: string;

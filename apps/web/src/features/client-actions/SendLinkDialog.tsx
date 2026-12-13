@@ -5,7 +5,7 @@ import { Button } from '@/components/ui/button';
 import { useWorkModes } from '@/hooks/useWorkModes';
 import { useNamedForms } from '@/features/crm/hooks/useNamedForms';
 import { errorKey, sendLink } from '@/features/crm/components/SendFormSection';
-import { classLinkUrl, studioLinkEmail, todayIn, FORM_TIME_ZONE } from '@shared/index';
+import { classLinkUrl, enrolLinkUrl, enrolReminderEmail, studioLinkEmail, todayIn, FORM_TIME_ZONE } from '@shared/index';
 import { useTenant } from '@/hooks/useTenant';
 import { useClasses } from '@/features/classes/hooks/useClasses';
 import { tenantOrigin } from '@/lib/tenantUrl';
@@ -13,16 +13,26 @@ import { uniqueEmails, type ClientTarget } from './clientActionsService';
 import { ClassLinkPicker, type PickableClass } from './ClassLinkPicker';
 import { commonSuggestions, suggestClasses } from './classSuggestions';
 
-type Choice = { kind: 'class_link' } | { kind: 'booking_link' } | { kind: 'form'; slug: string | null };
+type Choice =
+  | { kind: 'class_link' }
+  | { kind: 'enrol_reminder' }
+  | { kind: 'booking_link' }
+  | { kind: 'form'; slug: string | null };
 
-/** Pure: the links the studio can send: its class list or booking page, the general form, each open form. */
+/**
+ * Pure: the links the studio can send: its class list, a reminder to enrol (with the enrol link),
+ * its booking page, the general form, each open form.
+ */
 export function linkChoices(
   modes: { classes: boolean; appointments: boolean },
   forms: ReadonlyArray<{ slug: string; name: string; active: boolean; ends_on: string | null }>,
   today: string,
 ): Array<{ value: string; choice: Choice; label: { key: string; name?: string } }> {
   const out: Array<{ value: string; choice: Choice; label: { key: string; name?: string } }> = [];
-  if (modes.classes) out.push({ value: 'class_link', choice: { kind: 'class_link' }, label: { key: 'client_actions.link.class_link' } });
+  if (modes.classes) {
+    out.push({ value: 'class_link', choice: { kind: 'class_link' }, label: { key: 'client_actions.link.class_link' } });
+    out.push({ value: 'enrol_reminder', choice: { kind: 'enrol_reminder' }, label: { key: 'client_actions.link.enrol_reminder' } });
+  }
   if (modes.appointments) out.push({ value: 'booking_link', choice: { kind: 'booking_link' }, label: { key: 'client_actions.link.booking_link' } });
   for (const form of forms) {
     if (!form.active || (form.ends_on && form.ends_on < today)) continue;
@@ -41,11 +51,14 @@ export function SendLinkDialog({
   onClose,
   onSent,
   initialChoice,
+  title,
 }: {
   recipients: ClientTarget[];
   onClose: () => void;
   /** Start on this link, e.g. 'class_link' from a lead's own Send class list button. */
   initialChoice?: string;
+  /** The dialog's title (default "Send a form or link"). */
+  title?: string;
   /** Called with the emails it reached (the Leads table moves New leads to Contacted). */
   onSent?: (emails: string[]) => void;
 }) {
@@ -68,11 +81,25 @@ export function SendLinkDialog({
   const [pickedIds, setPickedIds] = useState<string[] | null>(null);
   const classIds = pickedIds ?? suggested;
   const isClassLink = chosen?.choice.kind === 'class_link';
+  const isEnrolReminder = chosen?.choice.kind === 'enrol_reminder';
+  const picksClasses = isClassLink || isEnrolReminder;
   const preview = useMemo(() => {
-    if (!isClassLink || !tenant?.subdomain) return null;
+    if (!picksClasses || !tenant?.subdomain) return null;
     const first = uniqueEmails(recipients)[0];
     const r = recipients.find((x) => x.email?.trim().toLowerCase() === first?.toLowerCase());
     const greet = ((r?.greetName ?? r?.name ?? '').trim().split(/\s+/)[0] || null);
+    const picked = classIds
+      .map((cid) => classes.find((c) => c.id === cid))
+      .filter((c): c is PickableClass => !!c);
+    if (isEnrolReminder) {
+      return enrolReminderEmail({
+        studio: tenant.name || tenant.subdomain,
+        recipientName: greet,
+        url: enrolLinkUrl(tenantOrigin(tenant.subdomain), picked),
+        colour: (tenant as { primary_color?: string | null }).primary_color ?? null,
+        classNames: picked.map((c) => c.name),
+      });
+    }
     return studioLinkEmail({
       studio: tenant.name || tenant.subdomain,
       recipientName: greet,
@@ -82,7 +109,7 @@ export function SendLinkDialog({
       colour: (tenant as { primary_color?: string | null }).primary_color ?? null,
       classNames: classIds.map((cid) => classes.find((c) => c.id === cid)?.name ?? '').filter(Boolean),
     });
-  }, [isClassLink, tenant, recipients, classIds, classes]);
+  }, [picksClasses, isEnrolReminder, tenant, recipients, classIds, classes]);
   const [sending, setSending] = useState(false);
   const [results, setResults] = useState<Array<{ email: string; ok: boolean; text: string }> | null>(null);
 
@@ -106,7 +133,7 @@ export function SendLinkDialog({
         greetFor(email),
         lang,
         chosen.choice.kind === 'form' ? chosen.choice.slug : null,
-        chosen.choice.kind === 'class_link' ? classIds : null,
+        chosen.choice.kind === 'class_link' || chosen.choice.kind === 'enrol_reminder' ? classIds : null,
       );
       out.push({ email, ok: outcome === 'ok', text: outcome === 'ok' ? t('client_actions.link.sent') : t(errorKey(outcome)) });
       setResults([...out]);
@@ -119,7 +146,7 @@ export function SendLinkDialog({
   const finished = results !== null && !sending;
 
   return (
-    <Modal isOpen title={t('client_actions.link.title')} onClose={onClose} size="lg">
+    <Modal isOpen title={title ?? t('client_actions.link.title')} onClose={onClose} size="lg">
       <div className="space-y-4">
         <p className="text-sm">
           <span className="font-medium">{t('client_actions.link.to')}</span>{' '}
@@ -150,8 +177,13 @@ export function SendLinkDialog({
             </select>
           </div>
         )}
-        {!finished && emails.length > 0 && isClassLink && classes.length > 0 && (
-          <ClassLinkPicker classes={classes} selected={classIds} onChange={setPickedIds} />
+        {!finished && emails.length > 0 && picksClasses && classes.length > 0 && (
+          <ClassLinkPicker
+            classes={classes}
+            selected={classIds}
+            onChange={setPickedIds}
+            hint={isEnrolReminder ? t('client_actions.link.enrol_which_classes_hint') : undefined}
+          />
         )}
         {!finished && emails.length > 0 && preview && (
           <details className="rounded border p-2" open>

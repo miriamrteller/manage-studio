@@ -6184,7 +6184,11 @@
       "ages": "ages {{ages}}",
       "preview": "What they will get: {{subject}}",
       "preview_frame": "Email preview",
-      "unknown_class": "That class is no longer on your class list. Please choose again."
+      "unknown_class": "That class is no longer on your class list. Please choose again.",
+      "enrol_reminder": "Reminder to enrol (with the enrol link)",
+      "enrol_reminder_button": "Send enrol reminder",
+      "enrol_reminder_title": "Send a reminder to enrol",
+      "enrol_which_classes_hint": "Tick one class and the link opens enrolment with that class already picked. Tick more and it shows just those classes. With none ticked it opens the enrol page with every class."
     },
     "payment": {
       "button": "Record a payment",
