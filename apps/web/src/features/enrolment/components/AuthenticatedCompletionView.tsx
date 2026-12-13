@@ -19,6 +19,8 @@ import { TermPriceSummary } from '@/features/enrolment/components/TermPriceSumma
 import { ClassDiscountLines } from './ClassDiscountLines';
 import { ClassCouponBox } from './ClassCouponBox';
 import type { CheckoutChargePayload, PayPlan } from '../lib/checkoutBootstrapTypes';
+import { ConfirmDirectPayment } from '@/features/pay-direct/ConfirmDirectPayment';
+import { invalidateAfterOfflinePayment } from '@/features/students/lib/offlinePaymentCaches';
 
 interface AuthenticatedCompletionViewProps {
   engagementId: string | undefined;
@@ -154,6 +156,46 @@ export function AuthenticatedCompletionView({ engagementId }: AuthenticatedCompl
     }
     navigate('/classes');
   };
+
+  // The studio's own admin on this page (e.g. Finance › "Collect payment"): not the client's
+  // pay page. They see what the client sent (way, screenshot) and confirm the payment in one tap.
+  if ((user.role ?? []).includes('tenant_admin')) {
+    const confirmed = paid || context.alreadyComplete;
+    return (
+      <div className="max-w-lg mx-auto space-y-4">
+        <h1 className="text-2xl font-bold">{t('pages.enrol_pay.studio_title')}</h1>
+        <div className="rounded-lg border border-gray-200 p-4 space-y-1">
+          <p className="font-medium">{context.studentName}</p>
+          <p className="text-sm text-gray-600">{context.className}</p>
+          <p className="text-sm text-gray-600">
+            {t('pages.admin_enrol.amount_due')}:{' '}
+            {formatOfferingPrice(t, context.amountMinor, context.currency, i18n.language, {
+              billing_mode: context.billingMode,
+              billing_interval: context.billingInterval,
+            })}
+          </p>
+        </div>
+        {confirmed ? (
+          <p role="status" className="rounded-md border border-green-200 bg-green-50 p-3 text-sm text-green-900">
+            {t('pages.enrol_pay.studio_confirmed')}
+          </p>
+        ) : (
+          <ConfirmDirectPayment
+            engagementId={context.engagementId}
+            defaultAmountMinor={context.amountMinor}
+            currency={context.currency}
+            onRecorded={() => {
+              if (tenant) invalidateAfterOfflinePayment(queryClient, tenant.id, context.personId);
+              setPaid(true);
+            }}
+          />
+        )}
+        <Button variant="outline" onClick={() => navigate(-1)}>
+          {t('common.back')}
+        </Button>
+      </div>
+    );
+  }
 
   // Owner rule: nothing ever blocks payment. The form is signed after paying
   // (pending_waiver, handled above), never in front of the payment.

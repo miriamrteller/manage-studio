@@ -1276,7 +1276,9 @@
       "link_copy_failed": "Could not copy automatically. Select and copy the link manually.",
       "enrol_and_send_link": "Enrol and email the pay link to {{email}}",
       "other_ways_to_pay": "Other ways to pay",
-      "link_not_emailed": "The pay link was made but the email did not go out. Copy the link below and send it yourself."
+      "link_not_emailed": "The pay link was made but the email did not go out. Copy the link below and send it yourself.",
+      "waiting_for_payment": "{{name}} already has a place in this class, waiting for payment. Once the money is in, confirm the payment here.",
+      "payment_confirmed": "Payment confirmed. {{name}}'s enrolment is confirmed."
     },
     "enrol_pay": {
       "title": "Complete payment",
@@ -1287,7 +1289,9 @@
       "secure_link_required": "This page requires a secure completion link. Open the full link from the email, or sign in to continue.",
       "admin_session_block": "This completion link is for the guardian. Sign out of the admin account or open the link in a private window.",
       "sign_out_and_continue": "Sign out and continue",
-      "error_recovery_help": "If this link has expired or was opened incorrectly, retry first. If it still fails, request a new completion link from the studio."
+      "error_recovery_help": "If this link has expired or was opened incorrectly, retry first. If it still fails, request a new completion link from the studio.",
+      "studio_title": "Confirm payment",
+      "studio_confirmed": "Payment confirmed. The enrolment is confirmed."
     },
     "billing": {
       "account_holder_name_label": "Account Holder Name",
@@ -1513,7 +1517,8 @@
       "class_label": "Class",
       "location_label": "Location",
       "status_label": "Status",
-      "date_label": "Date"
+      "date_label": "Date",
+      "waiting_for_payment_class": "Waiting for payment"
     },
     "levels_terms": {
       "title": "Levels & Seasons",
@@ -3637,7 +3642,10 @@
       "success": "Payment recorded.",
       "monthly_title": "Record a monthly payment",
       "monthly_hint": "This pays the next month due on the enrolment's monthly plan. Record again to pay a further month ahead.",
-      "monthly_success": "Payment recorded for {{month}}."
+      "monthly_success": "Payment recorded for {{month}}.",
+      "confirm_title": "Confirm payment",
+      "confirm_submit": "Confirm payment",
+      "confirm_success": "Payment confirmed. The enrolment is confirmed."
     },
     "monthly_plan": {
       "title": "Monthly plan",
@@ -6045,9 +6053,13 @@
     },
     "studio": {
       "title": "Payment screenshots and chosen ways",
-      "description": "What clients told you on a payment page. Once the money is in, record the payment as usual.",
+      "description": "What clients told you on a payment page. Once the money is in, press Confirm payment (for a class enrolment) or record the payment as usual.",
       "open_screenshot": "Open screenshot",
-      "no_screenshot": "No screenshot"
+      "no_screenshot": "No screenshot",
+      "proof_sent": "Payment screenshot sent on {{date}}",
+      "way_chosen": "The client chose to pay the studio directly",
+      "screenshot_alt": "The client's payment screenshot",
+      "confirmed": "Payment confirmed"
     }
   },
   "class_discounts": {

@@ -22,7 +22,7 @@ describe('"Record a payment" in every flow', () => {
   });
 
   it.each([
-    ['first payment (student)', 'features/students/components/StudentSlideOver.tsx', 'finance.record_payment.open'],
+    ['first payment (student, via PendingPaymentPrompt)', 'features/pay-direct/ConfirmDirectPayment.tsx', 'finance.record_payment.open'],
     ['monthly plan', 'features/finance/components/MonthlyPlanSection.tsx', 'finance.record_payment.open'],
     ['project payment', 'features/jobs/components/JobPaymentRequestRow.tsx', 'finance.record_payment.open'],
     ['admin enrol (paid at the studio)', 'features/enrolment/components/AdminEnrolmentPaymentStep.tsx', 'finance.record_payment.title'],

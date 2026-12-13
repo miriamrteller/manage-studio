@@ -18,6 +18,13 @@ interface RecordPaymentModalProps {
   /** The class price in minor units: the amount field starts with it. */
   defaultAmountMinor?: number | null;
   currency?: string | null;
+  /** The way the client said they paid (Bit, bank transfer, cash): the method starts with it. */
+  defaultMethod?: ManualPaymentMethod | null;
+  /**
+   * 'confirm': the client sent a payment screenshot, so the studio confirms it
+   * ("Confirm payment") rather than records a new one. Same action.
+   */
+  wording?: 'record' | 'confirm';
 }
 
 /** Pure: "350" / "350.5" / "350,50" → 35000 / 35050 / 35050; null when not a positive amount. */
@@ -49,6 +56,8 @@ export function RecordPaymentModal({
   kind = 'first',
   defaultAmountMinor,
   currency,
+  defaultMethod,
+  wording = 'record',
 }: RecordPaymentModalProps) {
   const { t, i18n } = useTranslation();
   const monthly = kind === 'monthly';
@@ -57,7 +66,11 @@ export function RecordPaymentModal({
   );
   const amountMinor = parseAmountToMinor(amountText);
   const methods = useManualPaymentMethods();
-  const [method, setMethod] = useState<ManualPaymentMethod>('cash');
+  // Until the admin picks, the way the client said they paid (when the studio offers it), else cash.
+  const [pickedMethod, setMethod] = useState<ManualPaymentMethod | null>(null);
+  const method: ManualPaymentMethod =
+    pickedMethod ?? (defaultMethod && methods.includes(defaultMethod) ? defaultMethod : 'cash');
+  const confirming = wording === 'confirm' && !monthly;
   const [note, setNote] = useState('');
   const [sendConfirmation, setSendConfirmation] = useState(true);
   const [message, setMessage] = useState<string | null>(null);
@@ -82,7 +95,9 @@ export function RecordPaymentModal({
       setMessage(
         monthly && data.period
           ? t('finance.record_payment.monthly_success', { month: formatPeriod(data.period, i18n.language) })
-          : t('finance.record_payment.success', { defaultValue: 'Payment recorded.' }),
+          : confirming
+            ? t('finance.record_payment.confirm_success')
+            : t('finance.record_payment.success', { defaultValue: 'Payment recorded.' }),
       );
       onRecorded();
     },
@@ -94,7 +109,9 @@ export function RecordPaymentModal({
       <h3 className="font-semibold">
         {monthly
           ? t('finance.record_payment.monthly_title')
-          : t('finance.record_payment.title')}
+          : confirming
+            ? t('finance.record_payment.confirm_title')
+            : t('finance.record_payment.title')}
       </h3>
       {monthly && <p className="text-sm text-muted-foreground">{t('finance.record_payment.monthly_hint')}</p>}
       <label className="block text-sm">
@@ -147,7 +164,9 @@ export function RecordPaymentModal({
         isLoading={mutation.isPending}
         onClick={() => mutation.mutate()}
       >
-        {t('finance.record_payment.submit', { defaultValue: 'Record payment' })}
+        {confirming
+          ? t('finance.record_payment.confirm_submit')
+          : t('finance.record_payment.submit', { defaultValue: 'Record payment' })}
       </Button>
     </div>
   );
