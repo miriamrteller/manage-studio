@@ -17,6 +17,10 @@
  * every 30 minutes through the morning; every email is claimed once, so later
  * runs only reach people who enrolled or booked since.
  *
+ * Also, when switched on (class_reminders.enrol), the automatic enrol
+ * reminders to people who enquired or came to a trial but have not enrolled
+ * (_shared/enrol-reminders.ts, owner 13 Dec 2026).
+ *
  * Every email is English first, then Hebrew (owner, 2 Dec 2026).
  *
  * Auth: x-cron-secret / Bearer CRON_SECRET. Fails closed when unset.
@@ -41,6 +45,7 @@ import {
 } from "../_shared/class-reminders.ts";
 import { bilingualEmail } from "../_shared/bilingual-email.ts";
 import { runTrialMorning, runTrialWaitlist, TRIAL_TENANT_COLUMNS, type TrialTenant } from "../_shared/trial-send.ts";
+import { runEnrolReminders } from "../_shared/enrol-reminder-send.ts";
 
 const MORNING = "class_reminder_morning";
 const NO_CLASS = "class_no_class_notice";
@@ -65,7 +70,10 @@ Deno.serve(withMonitoring("run-class-reminders", async (req) => {
   const { data: tenantRows, error: tenantError } = await service
     .from("tenants")
     .select(`${TRIAL_TENANT_COLUMNS}, language_default`)
-    .or("class_reminders->>morning.eq.true,class_reminders->>no_class.eq.true,class_reminders->trial.not.is.null");
+    .or(
+      "class_reminders->>morning.eq.true,class_reminders->>no_class.eq.true,class_reminders->trial.not.is.null," +
+        "class_reminders->>enrol.eq.true",
+    );
   if (tenantError) return internalError("run-class-reminders", tenantError);
 
   const counts = { sent: 0, skipped: 0, failed: 0 };
@@ -87,6 +95,14 @@ Deno.serve(withMonitoring("run-class-reminders", async (req) => {
       await runTrialWaitlist(service, tenant, counts);
     } catch (err) {
       console.error(`[run-class-reminders] ${tenant.id} trial waiting list:`, err);
+      counts.failed += 1;
+    }
+    try {
+      const config = parseClassReminders(tenant.class_reminders);
+      const closed = new Set(config.closed_dates);
+      await runEnrolReminders(service, tenant, today, (d) => closed.has(d) || isSkippedHolidayIsoDate(d), counts);
+    } catch (err) {
+      console.error(`[run-class-reminders] ${tenant.id} enrol reminders:`, err);
       counts.failed += 1;
     }
     if (counts.failed > failedBefore) await alertStudio(tenant, counts.failed - failedBefore);
@@ -289,7 +305,7 @@ async function alertStudio(tenant: TenantRow, failed: number): Promise<void> {
   try {
     const sender = resolveTenantSender(tenant as unknown as TenantSenderInput);
     const subject = `NOT SENT: ${failed} automatic class email${failed === 1 ? "" : "s"} today`;
-    const body = `${failed} automatic class email${failed === 1 ? "" : "s"} (reminders or trial emails) could not be sent this morning. ` +
+    const body = `${failed} automatic class email${failed === 1 ? "" : "s"} (reminders, trial or enrol emails) could not be sent this morning. ` +
       "See Notifications in OpalSwift for who did not get one, and contact them yourself if needed.";
     await sendRenderedEmail({
       to: sender.replyTo,
