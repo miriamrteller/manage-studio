@@ -1,4 +1,5 @@
 import { applyBlastSelection, validPersonIds } from "./blast-selection.ts";
+import { senderCopyAddress, senderCopyNote } from "./sender-copy.ts";
 import { buildMarketingFooter, loadMarketingFooterContext, withAdvertisementPrefix } from "./marketing.ts";
 import type { SupabaseClient } from "https://esm.sh/@supabase/supabase-js@2.105.3";
 import { handleOptions, jsonResponse } from "../_shared/edge-runtime/cors.ts";
@@ -814,10 +815,47 @@ async function handleAdminAnnouncementBlast(
     }
   }
 
+  // One copy to the admin who sent it (not logged, so the Notifications
+  // list and counts show only the real recipients). Never fails the send.
+  let copySent = false;
+  const copyTo = senderCopyAddress(
+    auth.user.email,
+    rows.map((row) => row.recipient_email),
+    sent,
+  );
+  if (copyTo) {
+    try {
+      await sendRenderedEmail({
+        to: copyTo,
+        from: sender.from,
+        replyTo: sender.replyTo,
+        subject: sendSubject,
+        renderInput: {
+          templateName: EMAIL_TEMPLATE_NAMES.ADMIN_ANNOUNCEMENT,
+          language,
+          schoolName: tenant.name,
+          tenantColors: {
+            primary_color: tenant.primary_color,
+            accent_color: tenant.accent_color,
+          },
+          stringOverrides: overrides,
+          variables: {
+            subject: sendSubject,
+            body: `${senderCopyNote(language, sent)}\n\n${body}`,
+          },
+        },
+      });
+      copySent = true;
+    } catch (copyError) {
+      console.error("Failed to send the sender's copy:", copyError);
+    }
+  }
+
   return jsonResponse({
     sent,
     failed,
     total: rows.length,
+    copySent,
     ...(errors.length > 0 ? { errors } : {}),
   });
 }

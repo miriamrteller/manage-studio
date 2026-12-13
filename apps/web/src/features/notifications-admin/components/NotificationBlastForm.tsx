@@ -241,7 +241,9 @@ export function NotificationBlastForm({ onSentSuccess }: NotificationBlastFormPr
           ? `${t('pages.notifications.send_success', { sent: result.sent, total: result.total })} — ${t('pages.notifications.send_partial', { failed: result.failed })}`
           : t('pages.notifications.send_success', { sent: result.sent, total: result.total });
 
-      setSendSuccess(successMessage);
+      setSendSuccess(
+        result.copySent ? `${successMessage}. ${t('pages.notifications.send_copy_sent')}` : successMessage,
+      );
       onSentSuccess?.();
     } catch (error) {
       setActionError(error instanceof Error ? error.message : t('pages.notifications.error_generic'));
