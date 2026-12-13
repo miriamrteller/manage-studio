@@ -6,6 +6,8 @@ import { sendHtmlEmail } from "../_shared/email-client.ts";
 import { withMonitoring } from "../_shared/monitoring.ts";
 import {
   classLinkUrl,
+  enrolLinkUrl,
+  enrolReminderEmail,
   formLinkEmail,
   MAX_LINK_CLASSES,
   STUDIO_LINK_PATHS,
@@ -18,6 +20,7 @@ import {
   leadLinkLimitError,
   normaliseRecipient,
   RECIPIENT_COOLDOWN_MINUTES,
+  tenantLimitFor,
 } from "../_shared/crm-contract/lead-link-guard.ts";
 import { INVITE_TTL_DAYS, inviteTokenHash, inviteUrl, newInviteToken } from "../_shared/lead-form-invite.ts";
 
@@ -27,6 +30,8 @@ import { INVITE_TTL_DAYS, inviteTokenHash, inviteUrl, newInviteToken } from "../
  *   kind "web_instructions": the embed code + steps to whoever runs its website
  *   kind "class_link":       its class list (/classes) to a lead, the next step for class studios
  *   kind "booking_link":     its booking page (/book) to a lead, the next step for appointments
+ *   kind "enrol_reminder":   a reminder to enrol, with the enrol link (one chosen class: straight
+ *                            into enrolment with it picked), to a client or a lead
  * (docs/plans/LEADS.md, 2c-ii).
  *
  * The email is built here from fixed templates (packages/shared/src/leadShare.ts):
@@ -38,13 +43,13 @@ import { INVITE_TTL_DAYS, inviteTokenHash, inviteUrl, newInviteToken } from "../
  */
 
 const bodySchema = z.object({
-  kind: z.enum(["form", "web_instructions", "class_link", "booking_link"]),
+  kind: z.enum(["form", "web_instructions", "class_link", "booking_link", "enrol_reminder"]),
   email: z.string().max(254),
   name: z.string().max(80).nullable().optional(),
   lang: z.enum(["en", "he"]).nullable().optional(),
   /** A named form (/f/<slug>) instead of the general /inquire form; kind "form" only. */
   formSlug: z.string().max(40).nullable().optional(),
-  /** kind "class_link": the classes the admin chose; the link shows just those, the email names them. */
+  /** kind "class_link" / "enrol_reminder": the classes the admin chose; the link shows just those, the email names them. */
   offeringIds: z.array(z.string().uuid()).max(MAX_LINK_CLASSES).nullable().optional(),
 });
 
@@ -84,11 +89,12 @@ Deno.serve(withMonitoring("send-lead-form-link", async (req) => {
 
   const hourAgo = new Date(Date.now() - 60 * 60 * 1000).toISOString();
   const cooldownStart = new Date(Date.now() - RECIPIENT_COOLDOWN_MINUTES * 60 * 1000).toISOString();
+  const tenantLimit = tenantLimitFor(body.kind);
   const { count: tenantCount } = await service
     .from("audit_log")
     .select("id", { count: "exact", head: true })
     .eq("tenant_id", tenantId)
-    .in("action", Object.values(LEAD_LINK_ACTIONS))
+    .in("action", tenantLimit.actions)
     .gte("created_at", hourAgo);
   const { count: recipientCount } = await service
     .from("audit_log")
@@ -100,6 +106,7 @@ Deno.serve(withMonitoring("send-lead-form-link", async (req) => {
   const limited = leadLinkLimitError({
     sentByTenantLastHour: tenantCount ?? 0,
     sentToRecipientRecently: (recipientCount ?? 0) > 0,
+    hourlyLimit: tenantLimit.limit,
   });
   if (limited) return jsonResponse({ error: limited }, 429);
 
@@ -153,16 +160,17 @@ Deno.serve(withMonitoring("send-lead-form-link", async (req) => {
   }
 
   // Chosen classes: only this studio's classes, in the order chosen.
-  let chosenClasses: Array<{ id: string; name: string }> = [];
-  if (body.kind === "class_link" && body.offeringIds?.length) {
+  type ChosenClass = { id: string; name: string; season_id: string | null };
+  let chosenClasses: ChosenClass[] = [];
+  if ((body.kind === "class_link" || body.kind === "enrol_reminder") && body.offeringIds?.length) {
     const { data: rows } = await service
       .from("offerings")
-      .select("id, name")
+      .select("id, name, season_id")
       .in("id", body.offeringIds)
       .eq("tenant_id", tenantId)
       .eq("offering_type", "class");
-    const byId = new Map(((rows ?? []) as Array<{ id: string; name: string }>).map((r) => [r.id, r]));
-    chosenClasses = body.offeringIds.map((id) => byId.get(id)).filter((r): r is { id: string; name: string } => !!r);
+    const byId = new Map(((rows ?? []) as ChosenClass[]).map((r) => [r.id, r]));
+    chosenClasses = body.offeringIds.map((id) => byId.get(id)).filter((r): r is ChosenClass => !!r);
     if (chosenClasses.length === 0) return jsonResponse({ error: "unknown_class" }, 404);
   }
 
@@ -170,8 +178,18 @@ Deno.serve(withMonitoring("send-lead-form-link", async (req) => {
     ? classLinkUrl(formOrigin, chosenClasses.map((c) => c.id))
     : body.kind === "booking_link"
     ? `${formOrigin}${STUDIO_LINK_PATHS[body.kind]}`
+    : body.kind === "enrol_reminder"
+    ? enrolLinkUrl(formOrigin, chosenClasses)
     : null;
-  const email = body.kind === "form"
+  const email = body.kind === "enrol_reminder"
+    ? enrolReminderEmail({
+      studio,
+      recipientName: body.name ?? null,
+      url: studioLinkUrl as string,
+      colour: tenant.primary_color as string | null,
+      classNames: chosenClasses.map((c) => c.name),
+    })
+    : body.kind === "form"
     ? formLinkEmail({
       studio,
       recipientName: body.name ?? null,
@@ -234,6 +252,8 @@ Deno.serve(withMonitoring("send-lead-form-link", async (req) => {
         ? "lead_form_link"
         : body.kind === "web_instructions"
         ? "lead_form_web_instructions"
+        : body.kind === "enrol_reminder"
+        ? "enrol_reminder"
         : `lead_${body.kind}`,
       subject: email.subject,
       external_msg_id: externalId,

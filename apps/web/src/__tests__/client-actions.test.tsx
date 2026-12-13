@@ -27,7 +27,7 @@ vi.mock('@/hooks/useTenant', () => ({
 vi.mock('@/features/classes/hooks/useClasses', () => ({
   useClasses: () => ({
     classes: [
-      { id: '11111111-1111-4111-8111-111111111111', name: 'Grade 2 ballet', day_of_week: 3, start_time: '17:15:00', end_time: '18:00:00', min_age: 7, max_age: 8 },
+      { id: '11111111-1111-4111-8111-111111111111', name: 'Grade 2 ballet', day_of_week: 3, start_time: '17:15:00', end_time: '18:00:00', min_age: 7, max_age: 8, season_id: '33333333-3333-4333-8333-333333333333' },
       { id: '22222222-2222-4222-8222-222222222222', name: 'Women', day_of_week: 3, start_time: '20:00:00', end_time: '21:00:00', min_age: 18, max_age: null },
     ],
     isLoading: false,
@@ -53,7 +53,8 @@ import { ClientDiscountDialog } from '@/features/client-actions/ClientDiscountDi
 import { SendLinkDialog, linkChoices } from '@/features/client-actions/SendLinkDialog';
 import { uniqueEmails } from '@/features/client-actions/clientActionsService';
 import { suggestClasses, commonSuggestions, idsInAnswers } from '@/features/client-actions/classSuggestions';
-import { classLinkUrl, studioLinkEmail } from '@shared/index';
+import { classLinkUrl, enrolLinkUrl, enrolReminderEmail, studioLinkEmail } from '@shared/index';
+import { ClientActions } from '@/features/client-actions/ClientActions';
 import { ClientDiscountsSection } from '@/features/settings/components/ClientDiscountsAndCoupons';
 
 function wrap(ui: ReactNode) {
@@ -165,7 +166,7 @@ describe('Send a form or link to the ticked people', () => {
       ],
       '2026-12-02',
     ).map((c) => c.value);
-    expect(choices).toEqual(['class_link', 'form:trial', 'form:']);
+    expect(choices).toEqual(['class_link', 'enrol_reminder', 'form:trial', 'form:']);
   });
 
   it('emails each person the chosen form, greeted by first name', async () => {
@@ -242,6 +243,56 @@ describe('Class link: choose one or more classes and see the email first', () =>
     await waitFor(() => expect(invoke).toHaveBeenCalledOnce());
     expect(invoke).toHaveBeenCalledWith('send-lead-form-link', {
       body: { kind: 'class_link', email: 'dana@example.test', name: 'Dana', lang: 'en', offeringIds: [G2, WOMEN] },
+    });
+  });
+});
+
+describe('Enrol reminder: a ready email with the enrol link, one press from the clients', () => {
+  const G2 = '11111111-1111-4111-8111-111111111111';
+  const WOMEN = '22222222-2222-4222-8222-222222222222';
+  const TERM = '33333333-3333-4333-8333-333333333333';
+
+  it('one class opens enrolment with it picked; several show just those; none opens the enrol page', () => {
+    const origin = 'https://bella.example';
+    expect(enrolLinkUrl(origin, [{ id: G2, season_id: TERM }])).toBe(`${origin}/enrol?class=${G2}&term=${TERM}`);
+    expect(enrolLinkUrl(origin, [{ id: G2, season_id: TERM }, { id: WOMEN, season_id: TERM }])).toBe(
+      `${origin}/classes?class=${G2},${WOMEN}`,
+    );
+    expect(enrolLinkUrl(origin, [{ id: WOMEN, season_id: null }])).toBe(`${origin}/classes?class=${WOMEN}`);
+    expect(enrolLinkUrl(origin, [])).toBe(`${origin}/enrol`);
+  });
+
+  it('the email is English then Hebrew, names the class and carries the link', () => {
+    const url = `https://bella.example/enrol?class=${G2}&term=${TERM}`;
+    const email = enrolReminderEmail({ studio: 'Bella', recipientName: 'Dana', url, classNames: ['Grade 2 ballet'] });
+    expect(email.subject).toBe('Bella: reminder to enrol | תזכורת להרשמה לBella');
+    expect(email.text.indexOf('Hello Dana,')).toBeLessThan(email.text.indexOf('שלום Dana,'));
+    expect(email.text).toContain('Class: Grade 2 ballet');
+    expect(email.text).toContain('החוג: Grade 2 ballet');
+    expect(email.text).toContain(url);
+    expect(email.html).toContain('Enrol now');
+    expect(email.html).toContain('lang=he');
+    const plain = enrolReminderEmail({ studio: 'Bella', url: 'https://bella.example/enrol' });
+    expect(plain.text).not.toContain('Class:');
+  });
+
+  it('Send enrol reminder opens on the reminder, with the family\'s class ticked, and sends it', async () => {
+    invoke.mockResolvedValue({ data: { ok: true }, error: null });
+    wrap(
+      <ClientActions
+        clients={[{ personId: 'p1', name: 'Noa Levi', email: 'dana@example.test', greetName: 'Dana Levi', classHints: { offeringIds: [G2] } }]}
+      />,
+    );
+    fireEvent.click(screen.getByRole('button', { name: 'client_actions.link.enrol_reminder_button' }));
+    expect((screen.getByLabelText('client_actions.link.what') as HTMLSelectElement).value).toBe('enrol_reminder');
+    expect((screen.getByRole('checkbox', { name: /Grade 2 ballet/ }) as HTMLInputElement).checked).toBe(true);
+    expect(screen.getByTitle('client_actions.link.preview_frame').getAttribute('srcdoc')).toContain(
+      `/enrol?class=${G2}&amp;term=${TERM}`,
+    );
+    fireEvent.click(screen.getByRole('button', { name: 'client_actions.link.send:1' }));
+    await waitFor(() => expect(invoke).toHaveBeenCalledOnce());
+    expect(invoke).toHaveBeenCalledWith('send-lead-form-link', {
+      body: { kind: 'enrol_reminder', email: 'dana@example.test', name: 'Dana', lang: 'en', offeringIds: [G2] },
     });
   });
 });

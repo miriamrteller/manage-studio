@@ -12,7 +12,7 @@ import { ClientDiscountDialog } from './ClientDiscountDialog';
 import { SendLinkDialog } from './SendLinkDialog';
 import type { ClientTarget } from './clientActionsService';
 
-type Open = 'email' | 'discount' | 'link' | 'payment' | null;
+type Open = 'email' | 'discount' | 'link' | 'enrol_reminder' | 'payment' | null;
 
 /**
  * The actions a studio takes for clients, started from the clients themselves (owner, 2 Dec
@@ -51,6 +51,12 @@ export function ClientActions({
         <Button variant="outline" size={size} disabled={people.length === 0} onClick={() => setOpen('link')}>
           {t('client_actions.link.button')}
         </Button>
+        {/* A ready reminder to enrol, always one press away (owner, 13 Dec 2026). */}
+        {classes && (
+          <Button variant="outline" size={size} disabled={people.length === 0} onClick={() => setOpen('enrol_reminder')}>
+            {t('client_actions.link.enrol_reminder_button')}
+          </Button>
+        )}
         {one && (
           <Button variant="outline" size={size} onClick={() => setOpen('payment')}>
             {t('client_actions.payment.button')}
@@ -64,6 +70,14 @@ export function ClientActions({
       )}
       {open === 'discount' && <ClientDiscountDialog clients={people} onClose={close} />}
       {open === 'link' && <SendLinkDialog recipients={people} onClose={close} />}
+      {open === 'enrol_reminder' && (
+        <SendLinkDialog
+          recipients={people}
+          onClose={close}
+          initialChoice="enrol_reminder"
+          title={t('client_actions.link.enrol_reminder_title')}
+        />
+      )}
       {open === 'payment' && one && (
         <Modal isOpen title={t('client_actions.payment.title', { name: one.name })} onClose={close} size="xl">
           <RecordAnyPaymentForm

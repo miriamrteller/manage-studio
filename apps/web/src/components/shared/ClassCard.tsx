@@ -51,7 +51,11 @@ export function ClassCard({ class: cls, currency }: ClassCardProps) {
       seasonId: cls.season_id,
     };
 
-    navigate('/enrol', { state: intent });
+    // The class goes in the address too, so a copied or shared link opens enrolment with it picked.
+    const link = cls.season_id
+      ? `/enrol?${new URLSearchParams({ class: cls.id, term: cls.season_id }).toString()}`
+      : '/enrol';
+    navigate(link, { state: intent });
   };
 
   const actionLabel = isAdmin ? t('pages.classes.view_students') : t('pages.classes.enrol');
