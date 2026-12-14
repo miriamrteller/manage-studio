@@ -2203,6 +2203,7 @@ All payments and expenses are immutable by design. Corrections are new entries w
 This pattern ensures: audit trail, tax compliance, dispute resolution, and prevents data manipulation.
 
 - **No-Update Policy:** Records in the `payments` and `expenses` tables are immutable. Any change (e.g., a refund or a correction) must be recorded as a _new_ row with a negative value, linked to the original `transaction_id`.
+  - **How `payments` enforces it** (`20261214120000_payments_append_only.sql`): anon and authenticated have no INSERT/UPDATE/DELETE/TRUNCATE rights; the RLS policies for studio admins and the platform owner are SELECT only; and the `payments_append_only` trigger refuses any UPDATE or DELETE from a signed-in caller, even through a definer function. Server code (service role) may only move a payment through its life (status, provider refs, tax-document fields, refund totals); who paid, which studio, what for and every amount are fixed. A refund is a new `charge_type = 'refund'` row with a negative total and `refunds_payment_id` pointing at the original; a correction is an `'adjustment'` row. The server may delete a row only when no tax document was issued for it and it has no legal hold.
 - **System-Generated Invoices:** Invoices must be generated as signed, read-only PDFs at the moment of payment and stored in a versioned bucket.
 - **Sequence Locking:** The `invoice_sequence` table must use a database-level lock (`SELECT FOR UPDATE`) during incrementing to prevent "skipping" or "doubling" numbers during high-concurrency registration events.
 
