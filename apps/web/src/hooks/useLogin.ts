@@ -9,7 +9,8 @@ import {
   type LoginForm,
   type PasswordLogin,
 } from '@/schemas';
-import { classifyAuthError, resolveAuthErrorMessage } from '@/lib/authErrors';
+import { classifyAuthError, resolveAuthErrorMessage, resolveCaughtAuthError } from '@/lib/authErrors';
+import { retryOnNetworkError } from '@/lib/networkError';
 import { emailCooldownRemaining, rateLimitWaitSeconds, startEmailCooldown } from '@/lib/emailSendCooldown';
 import { buildAuthCallbackRedirect } from '@/lib/authRedirect';
 import { sendPasswordReset } from '@/features/auth/lib/passwordReset';
@@ -171,11 +172,9 @@ export function useLogin(
       // A booked client with no login yet gets one now, so the code reaches them.
       if (otpOptions.data.subdomain) await prepareClientLogin(otpOptions.data.subdomain, parsed.email);
 
-      const { error } = await sendLoginEmailOtp(
-        parsed.email,
-        otpOptions,
-        buildAuthCallbackRedirect('code'),
-        captcha.authOptions().captchaToken,
+      const captchaToken = captcha.authOptions().captchaToken;
+      const { error } = await retryOnNetworkError(() =>
+        sendLoginEmailOtp(parsed.email, otpOptions, buildAuthCallbackRedirect('code'), captchaToken),
       );
       captcha.reset();
 
@@ -187,7 +186,7 @@ export function useLogin(
     } catch (error) {
       setMessage({
         type: 'error',
-        text: error instanceof Error ? error.message : t('error.login_failed'),
+        text: resolveCaughtAuthError(error, t, 'errors.login_failed'),
       });
     } finally {
       setIsLoading(false);
@@ -201,7 +200,7 @@ export function useLogin(
     try {
       loginEmailOtpVerifySchema.parse({ email: codeEmail, code });
 
-      const { error } = await verifyLoginEmailOtp(codeEmail, code);
+      const { error } = await retryOnNetworkError(() => verifyLoginEmailOtp(codeEmail, code));
 
       if (error) {
         setMessage({
@@ -218,7 +217,7 @@ export function useLogin(
     } catch (error) {
       setMessage({
         type: 'error',
-        text: error instanceof Error ? error.message : t('pages.login.invalid_code'),
+        text: resolveCaughtAuthError(error, t, 'pages.login.invalid_code'),
       });
     } finally {
       setIsLoading(false);
@@ -251,11 +250,14 @@ export function useLogin(
       if (authMode === 'password') {
         const passwordData = PasswordLoginSchema.parse(formData);
 
-        const { error } = await supabase.auth.signInWithPassword({
-          email: passwordData.email,
-          password: passwordData.password,
-          ...(captcha.token ? { options: captcha.authOptions() } : {}),
-        });
+        const captchaOptions = captcha.token ? { options: captcha.authOptions() } : {};
+        const { error } = await retryOnNetworkError(() =>
+          supabase.auth.signInWithPassword({
+            email: passwordData.email,
+            password: passwordData.password,
+            ...captchaOptions,
+          }),
+        );
         captcha.reset();
 
         if (error) {
@@ -267,7 +269,7 @@ export function useLogin(
           } else {
             setMessage({
               type: 'error',
-              text: error.message || t('error.login_failed'),
+              text: resolveAuthErrorMessage(error.message, t, 'errors.login_failed'),
             });
           }
         } else if (await ensureSessionBelongsToTenant()) {
@@ -292,15 +294,18 @@ export function useLogin(
         // A booked client with no login yet gets one now, so the link reaches them.
         if (otpOptions.data.subdomain) await prepareClientLogin(otpOptions.data.subdomain, magicLinkData.email);
 
-        const { error } = await supabase.auth.signInWithOtp({
-          email: magicLinkData.email,
-          options: {
-            shouldCreateUser: otpOptions.shouldCreateUser,
-            emailRedirectTo: buildAuthCallbackRedirect('magic_link'),
-            data: otpOptions.data,
-            ...captcha.authOptions(),
-          },
-        });
+        const captchaOptions = captcha.authOptions();
+        const { error } = await retryOnNetworkError(() =>
+          supabase.auth.signInWithOtp({
+            email: magicLinkData.email,
+            options: {
+              shouldCreateUser: otpOptions.shouldCreateUser,
+              emailRedirectTo: buildAuthCallbackRedirect('magic_link'),
+              data: otpOptions.data,
+              ...captchaOptions,
+            },
+          }),
+        );
         captcha.reset();
         // The form shows "We've sent a link to …" with the countdown.
         afterEmailSend(magicLinkData.email, error);
@@ -308,7 +313,7 @@ export function useLogin(
     } catch (error) {
       setMessage({
         type: 'error',
-        text: error instanceof Error ? error.message : t('error.login_failed'),
+        text: resolveCaughtAuthError(error, t, 'errors.login_failed'),
       });
     } finally {
       setIsLoading(false);
