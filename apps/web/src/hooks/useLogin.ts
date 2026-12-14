@@ -73,7 +73,9 @@ export function useLogin(
   const [message, setMessage] = useState<LoginState['message']>(null);
   const [codeStep, setCodeStep] = useState<CodeStep>('send');
   const [codeEmail, setCodeEmail] = useState('');
-  const captcha = useCaptcha();
+  // Login: the bot check stays on but out of sight; the box shows only when
+  // Cloudflare needs the person to tick it (password, link and code alike).
+  const captcha = useCaptcha({ appearance: 'interaction-only' });
 
   const redirectAfterLogin = () => {
     setMessage({
