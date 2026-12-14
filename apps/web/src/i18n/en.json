@@ -193,6 +193,7 @@
     "app_crashed_reported": "We've been notified automatically.",
     "reload_page": "Reload page",
     "network": "Network error. Check your connection.",
+    "connection_failed": "Couldn't connect. Check your internet and try again.",
     "unauthorized": "You are not authorized to perform this action.",
     "forbidden": "You do not have permission to access this.",
     "not_found": "Not found.",

@@ -3,7 +3,10 @@
  * Used by login, signup, and auth callback flows.
  */
 
+import { isNetworkError } from './networkError';
+
 export type AuthErrorCategory =
+  | 'network'
   | 'user_not_found'
   | 'email_delivery_failed'
   | 'rate_limited'
@@ -80,6 +83,9 @@ export function classifyAuthError(message: string): AuthErrorCategory {
   const normalized = message.toLowerCase().trim();
   if (!normalized) return 'generic';
 
+  // "Failed to fetch (host)" and friends: the person's connection, never a hostname.
+  if (isNetworkError({ message })) return 'network';
+
   if (USER_NOT_FOUND_PATTERNS.some((pattern) => normalized.includes(pattern))) {
     return 'user_not_found';
   }
@@ -111,6 +117,7 @@ export function classifyAuthError(message: string): AuthErrorCategory {
 export type TranslateFn = (key: string) => string;
 
 const CATEGORY_I18N_KEYS: Record<Exclude<AuthErrorCategory, 'generic'>, string> = {
+  network: 'errors.connection_failed',
   user_not_found: 'errors.user_not_found',
   email_delivery_failed: 'errors.email_delivery_failed',
   rate_limited: 'errors.rate_limited',
@@ -133,6 +140,20 @@ export function resolveAuthErrorMessage(
   }
 
   return message.trim() || t(fallbackKey);
+}
+
+/**
+ * For errors caught in a try/catch (thrown by code, not by Supabase Auth): show a known
+ * friendly message, or the fallback. Never the raw text, which is for developers.
+ */
+export function resolveCaughtAuthError(
+  error: unknown,
+  t: TranslateFn,
+  fallbackKey: string = 'errors.login_failed',
+): string {
+  const message = error instanceof Error ? error.message : '';
+  const category = classifyAuthError(message);
+  return t(category === 'generic' ? fallbackKey : CATEGORY_I18N_KEYS[category]);
 }
 
 export function isMagicLinkUserNotFoundError(message: string): boolean {

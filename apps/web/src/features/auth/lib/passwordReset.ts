@@ -1,4 +1,5 @@
 import { supabase } from '@/lib/supabase';
+import { retryOnNetworkError } from '@/lib/networkError';
 
 /** Where a password-reset email returns: the usual sign-in callback, then the new-password screen. */
 export function passwordResetRedirect(origin: string = window.location.origin): string {
@@ -13,9 +14,11 @@ export function passwordResetRedirect(origin: string = window.location.origin): 
  * Whether the account exists is never revealed: the caller shows the same message either way.
  */
 export async function sendPasswordReset(email: string, captchaToken?: string): Promise<void> {
-  const { error } = await supabase.auth.resetPasswordForEmail(email.trim().toLowerCase(), {
-    redirectTo: passwordResetRedirect(),
-    ...(captchaToken ? { captchaToken } : {}),
-  });
+  const { error } = await retryOnNetworkError(() =>
+    supabase.auth.resetPasswordForEmail(email.trim().toLowerCase(), {
+      redirectTo: passwordResetRedirect(),
+      ...(captchaToken ? { captchaToken } : {}),
+    }),
+  );
   if (error) throw error;
 }
