@@ -6,6 +6,7 @@ import { supabase } from '@/lib/supabase';
 import { isDevSite } from '@/lib/devStudioPicker';
 import { useTenant } from '@/hooks/useTenant';
 import { functionInvokeErrorMessage, parseFunctionInvokeBody } from '@/lib/parseFunctionInvokeError';
+import { friendlyError } from '@/lib/userError';
 
 /**
  * Settings → Payments, dev website only (OpalSwift's own billing, step B2,
@@ -79,7 +80,7 @@ function PlanCard() {
     onSuccess: (url) => {
       window.location.assign(url);
     },
-    onError: (err: Error) => setMessage({ kind: 'error', text: err.message }),
+    onError: (err: Error) => setMessage({ kind: 'error', text: friendlyError(err, t) }),
   });
 
   const status = (() => {

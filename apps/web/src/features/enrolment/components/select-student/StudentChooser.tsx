@@ -10,6 +10,7 @@ import type { StudentWithEnrolments } from '../../hooks/useAccountStudents';
 import { GuardianProfileSetupPanel } from '../GuardianProfileSetupPanel';
 import { EligibleStudentButton, IneligibleStudentRow } from './StudentChoiceRows';
 import type { SelectStudentSubMode } from './types';
+import { friendlyError } from '@/lib/userError';
 
 /** Default screen: the family's students (parent), or new-person buttons (admin). */
 export function StudentChooser({
@@ -100,7 +101,7 @@ export function StudentChooser({
       {studentsLoading && <p role="status">{t('common.loading')}</p>}
       {studentsError && (
         <p role="alert" className="text-sm text-red-600">
-          {studentsError.message}
+          {friendlyError(studentsError, t)}
         </p>
       )}
 

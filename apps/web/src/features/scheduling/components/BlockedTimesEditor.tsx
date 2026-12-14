@@ -7,6 +7,7 @@ import { Input } from '@/components/ui/input';
 import { Checkbox } from '@/components/ui/checkbox';
 import { ScheduleService } from '@/features/scheduling/service';
 import { blockRange, formatBlock, todayInJerusalem, type BlockDraft } from '@/features/scheduling/lib/blockTimes';
+import { friendlyError } from '@/lib/userError';
 
 /**
  * "Times you can't do": the owner takes times off her bookable hours.
@@ -37,13 +38,13 @@ export function BlockedTimesEditor({ tenant }: { tenant: Tenant }) {
       setNote('');
       await qc.invalidateQueries({ queryKey: key });
     },
-    onError: (e) => setError(e instanceof Error ? e.message : String(e)),
+    onError: (e) => setError(friendlyError(e, t)),
   });
 
   const remove = useMutation({
     mutationFn: (id: string) => ScheduleService.deleteBlock(tenant, id),
     onSuccess: () => qc.invalidateQueries({ queryKey: key }),
-    onError: (e) => setError(e instanceof Error ? e.message : String(e)),
+    onError: (e) => setError(friendlyError(e, t)),
   });
 
   function patch(p: Partial<BlockDraft>) {

@@ -16,6 +16,7 @@ import { fetchAllPages } from '../lib/pagedFetch';
 import { csvT, useCsvLanguage } from '../lib/csvLanguage';
 import { CsvLanguageSelect } from './CsvLanguageSelect';
 import type { Expense } from '@shared/schemas';
+import { friendlyError } from '@/lib/userError';
 
 export function ExpensesList() {
   const { t, i18n } = useTranslation();
@@ -62,7 +63,7 @@ export function ExpensesList() {
       );
       exportExpensesCsv(rows, datedCsvFilename('expenses', tenant.subdomain), csvT(i18n, csvLanguage));
     } catch (err) {
-      setExportError(err instanceof Error ? err.message : t('common.error'));
+      setExportError(friendlyError(err, t));
     }
   };
 
@@ -123,7 +124,7 @@ export function ExpensesList() {
 
       {exportError && <div className="alert-error" role="alert">{exportError}</div>}
       {isLoading && <p role="status">{t('common.loading')}</p>}
-      {error && <div className="alert-error" role="alert">{error.message}</div>}
+      {error && <div className="alert-error" role="alert">{friendlyError(error, t)}</div>}
 
       {!isLoading && expenses.length === 0 && (
         <EmptyState title={t('finance.expenses.empty')} message="" />

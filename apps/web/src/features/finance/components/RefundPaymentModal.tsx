@@ -10,6 +10,7 @@ import {
   refundDocumentNoteKey,
   type RefundAmountValue,
 } from './RefundAmountChoice';
+import { friendlyError } from '@/lib/userError';
 
 /** Providers whose API has no refund call: the admin refunds in their dashboard, then records it. */
 const MANUAL_REFUND_PROVIDERS: readonly string[] = ['ypay'];
@@ -101,7 +102,7 @@ export function RefundPaymentModal({
         setMessage(null);
         return;
       }
-      setMessage(err.message);
+      setMessage(friendlyError(err, t));
     },
   });
 

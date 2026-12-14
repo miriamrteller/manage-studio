@@ -25,24 +25,10 @@ export function RouteErrorFallback() {
     if (!isRouteErrorResponse(error)) reportError(error, { boundary: 'route' });
   }, [error]);
 
-  const detail = isRouteErrorResponse(error)
-    ? `${error.status} ${error.statusText}`
-    : error instanceof Error
-      ? error.message
-      : String(error);
-
   return (
     <div className="mx-auto max-w-xl space-y-4 p-6" role="alert">
       <h1 className="text-3xl font-bold">{t('errors.page_crashed_title')}</h1>
       <p className="text-gray-600">{t('errors.page_crashed_description')}</p>
-      {detail && (
-        <details className="rounded-md border border-gray-200 bg-gray-50 p-3 text-sm text-gray-600">
-          <summary className="cursor-pointer font-medium">
-            {t('errors.page_crashed_details')}
-          </summary>
-          <pre className="mt-2 whitespace-pre-wrap break-words">{detail}</pre>
-        </details>
-      )}
       <div className="flex gap-2">
         <Button variant="outline" onClick={() => navigate(-1)}>
           {t('common.back')}

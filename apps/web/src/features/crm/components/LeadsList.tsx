@@ -33,6 +33,7 @@ import { uniqueEmails, type ClientTarget } from '@/features/client-actions/clien
 import { idsInAnswers } from '@/features/client-actions/classSuggestions';
 import { SendTrialDialog, trialDay } from '@/features/client-actions/SendTrialDialog';
 import { useLeadTrials, type LeadTrialSummary, type TrialClass } from '@/features/client-actions/trialService';
+import { friendlyError } from '@/lib/userError';
 
 /** The lead's trials the studio sent: "Free trial Wed 9 Dec, Grades 3–5: form not signed yet". */
 function TrialLines({ summary, classes }: { summary: LeadTrialSummary | undefined; classes: TrialClass[] }) {
@@ -471,7 +472,7 @@ export function LeadsList() {
       {isLoading && <p role="status">{t('common.loading')}</p>}
       {(error || linkError) && (
         <div className="alert-error" role="alert">
-          {(error ?? linkError)?.message}
+          {friendlyError(error ?? linkError, t)}
         </div>
       )}
       {deleteMessage && (

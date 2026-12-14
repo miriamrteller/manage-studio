@@ -16,6 +16,7 @@ import { NoInsuranceSendReminder } from '@/components/legal/NoInsuranceSendRemin
 import { monthlyHintKey } from '../lib/monthlyHint';
 import { useManualPaymentMethods } from '@/features/finance/hooks/useManualPaymentMethods';
 import { NoDocumentConfirmationOption } from '@/features/finance/components/NoDocumentConfirmationOption';
+import { friendlyError } from '@/lib/userError';
 
 export type AdminPaymentChoice = 'pay_now' | 'send_link' | 'offline';
 
@@ -129,7 +130,7 @@ export function AdminEnrolmentPaymentStep({
         paymentChoice: choice,
       });
     } catch (err) {
-      setError(err instanceof Error ? err.message : t('common.error'));
+      setError(friendlyError(err, t));
     } finally {
       setIsSubmitting(false);
     }
@@ -148,7 +149,7 @@ export function AdminEnrolmentPaymentStep({
       return (
         <div className="space-y-4">
           <p className="text-sm text-destructive" role="alert">
-            {payBootstrap.loadError ?? t('enrolment.payment_setup_failed')}
+            {friendlyError(payBootstrap.loadError, t, 'enrolment.payment_setup_failed')}
           </p>
           <Button variant="outline" onClick={() => setView('choices')}>
             {t('common.back')}

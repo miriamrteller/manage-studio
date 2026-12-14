@@ -8,6 +8,7 @@ import { sendShootRequestQuote } from '@/features/quotes/services/sendShootReque
 import { useConvertLead, useJobPackages } from '../hooks/useJobs';
 import { fromDateTimeLocal } from '../lib/jobStatus';
 import { PackageSelect } from './PackageSelect';
+import { friendlyError } from '@/lib/userError';
 
 interface ConvertLeadPanelProps {
   leadId: string;
@@ -184,7 +185,7 @@ export function ConvertLeadPanel({
     try {
       await send({ leadId, leadName, offeringId, startsAt, location });
     } catch (err) {
-      setError(err instanceof Error ? err.message : t('pages.jobs.error_generic'));
+      setError(friendlyError(err, t, 'pages.jobs.error_generic'));
     }
   };
 

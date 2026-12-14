@@ -14,6 +14,7 @@ import {
   sendEmail,
   type EmailTarget,
 } from './clientActionsService';
+import { friendlyError } from '@/lib/userError';
 
 /**
  * Email the clients (or leads) the admin ticked, or one client from their page. Shows who it goes
@@ -45,7 +46,7 @@ export function EmailClientsDialog({
     const load = target.kind === 'people' ? previewPeopleRecipients(target.personIds) : previewLeadRecipients(target.emails);
     load.then(
       (rows) => !cancelled && setRecipients(rows),
-      (error: Error) => !cancelled && setLoadError(error.message),
+      (error: Error) => !cancelled && setLoadError(friendlyError(error, t)),
     );
     return () => {
       cancelled = true;
@@ -85,7 +86,7 @@ export function EmailClientsDialog({
             : t('pages.notifications.send_success', { sent: outcome.sent, total: outcome.total }),
       });
     } catch (error) {
-      setResult({ ok: false, text: error instanceof Error ? error.message : t('pages.notifications.error_generic') });
+      setResult({ ok: false, text: friendlyError(error, t, 'pages.notifications.error_generic') });
     } finally {
       setSending(false);
     }

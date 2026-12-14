@@ -17,6 +17,7 @@ import { Modal } from '@/components/ui/modal';
 import { Textarea } from '@/components/ui/textarea';
 import { formatMinor } from '../lib/jobPaymentFormat';
 import type { JobPaymentRequest } from '../services/jobPaymentService';
+import { friendlyError } from '@/lib/userError';
 
 export type ManualAction =
   | { kind: 'mark_paid'; request: JobPaymentRequest }
@@ -105,7 +106,7 @@ function ManualPaymentForm({ action, language, isSubmitting, onClose, onMarkPaid
       setNote('');
       onClose();
     } catch (err) {
-      setError(err instanceof Error ? err.message : t('errors.generic'));
+      setError(friendlyError(err, t));
     }
   };
 

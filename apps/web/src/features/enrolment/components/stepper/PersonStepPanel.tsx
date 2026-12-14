@@ -8,6 +8,7 @@ import { evaluateAgeEnrolment } from '../../lib/ageEnrolmentPolicy';
 import type { EnrolmentContextValue } from '../../hooks/useEnrolmentContext';
 import type { AgeOverrideState } from '../../hooks/useAgeOverride';
 import { AgeOverridePanel } from '../AgeOverridePanel';
+import { friendlyError } from '@/lib/userError';
 
 /**
  * The "who is enrolling" step: loading/error and status notices around the
@@ -48,7 +49,7 @@ export function PersonStepPanel({
       )}
       {enrolmentContext.error && (
         <p role="alert" className="text-sm text-red-600">
-          {enrolmentContext.error.message}
+          {friendlyError(enrolmentContext.error, t)}
         </p>
       )}
       {!enrolmentContext.isLoading &&

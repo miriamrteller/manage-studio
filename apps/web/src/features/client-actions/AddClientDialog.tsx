@@ -8,6 +8,7 @@ import { useTenant } from '@/hooks/useTenant';
 import { useWorkModes } from '@/hooks/useWorkModes';
 import { EnrolmentOnboardingService } from '@/features/enrolment/onboardingService';
 import { SendLinkDialog } from './SendLinkDialog';
+import { friendlyError } from '@/lib/userError';
 
 /** The girl just added, for the step after Save (e.g. the free trial). */
 export interface AddedClient {
@@ -77,7 +78,7 @@ export function AddClientDialog({
       void queryClient.invalidateQueries({ queryKey: ['students'] });
       void queryClient.invalidateQueries({ queryKey: ['people'] });
     } catch (e) {
-      setError(e instanceof Error ? e.message : t('client_actions.add.failed'));
+      setError(friendlyError(e, t, 'client_actions.add.failed'));
     } finally {
       setSaving(false);
     }

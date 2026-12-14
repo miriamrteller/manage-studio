@@ -27,6 +27,7 @@ import { computeClassTotal } from '@/features/enrolment/lib/computeClassTotal';
 import { formatClassAgeRange } from '../lib/formatClassAgeRange';
 import { deleteOfferingCover, uploadOfferingCover } from '../lib/offeringImageStorage';
 import { ClassRegister } from '@/features/attendance/components/ClassRegister';
+import { friendlyError } from '@/lib/userError';
 
 export function AdminClassesList() {
   const { t, i18n } = useTranslation();
@@ -250,7 +251,7 @@ export function AdminClassesList() {
 
       {errorMessage && (
         <div className="alert-error">
-          {t('common.error')}: {errorMessage}
+          {friendlyError(errorMessage, t)}
         </div>
       )}
 

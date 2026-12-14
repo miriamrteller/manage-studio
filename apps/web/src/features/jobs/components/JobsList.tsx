@@ -22,6 +22,7 @@ import type { JobPaymentRequest } from '../services/jobPaymentService';
 import { useQuoteList } from '@/features/quotes/hooks/useQuotes';
 import { QuoteStatusBadge } from '@/features/quotes/components/QuoteStatusBadge';
 import type { QuoteSummary } from '@/features/quotes/services/quoteService';
+import { friendlyError } from '@/lib/userError';
 
 export function JobStatusBadge({ status }: { status: JobStatus }) {
   const { t } = useTranslation();
@@ -126,7 +127,7 @@ export function JobsList() {
       {isLoading && <p role="status">{t('common.loading')}</p>}
       {error && (
         <div className="alert-error" role="alert">
-          {error.message}
+          {friendlyError(error, t)}
         </div>
       )}
 

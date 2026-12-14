@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/button';
 import { supabase } from '@/lib/supabase';
 import { useTenant } from '@/hooks/useTenant';
+import { friendlyError } from '@/lib/userError';
 
 /**
  * "Download all studio data" (Terms §10 / DPA §9 data export): one JSON file
@@ -20,7 +21,7 @@ export function DataExportButton() {
     const { data, error } = await supabase.rpc('export_tenant_data');
     setBusy(false);
     if (error || !data) {
-      setMessage(error?.message ?? t('common.error'));
+      setMessage(friendlyError(error, t));
       return;
     }
     const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });

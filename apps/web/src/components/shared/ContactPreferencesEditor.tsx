@@ -25,6 +25,7 @@ import { ContactPreferencesUpdateSchema } from '@shared/schemas';
 import type { ContactPreferences, ContactPreferencesUpdate } from '@shared/schemas';
 import { bindFormSubmit } from '@/lib/bindFormSubmit';
 import { NotifyScopeFields } from '@/components/shared/NotifyScopeFields';
+import { friendlyError } from '@/lib/userError';
 
 interface ContactPreferencesEditorProps {
   open: boolean;
@@ -78,7 +79,7 @@ export function ContactPreferencesEditor({
       await updatePreferencesAsync(data);
       onOpenChange(false);
     } catch (error) {
-      setSubmitError(error instanceof Error ? error.message : t('pages.portal.preferences.error_save'));
+      setSubmitError(friendlyError(error, t, 'pages.portal.preferences.error_save'));
     } finally {
       setSaving(false);
     }

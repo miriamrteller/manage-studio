@@ -11,6 +11,7 @@ import {
   INVOICE4U_DEFAULT_CLEARING_COMPANY,
 } from '@/lib/bundledProviderUi';
 import { isProviderSwitchBlockedError } from '@/lib/providerPairing';
+import { friendlyError } from '@/lib/userError';
 
 function StatusRow({ label, value }: { label: string; value: string }) {
   return (
@@ -58,7 +59,7 @@ export function Invoice4uSettingsForm({ embedded = false }: { embedded?: boolean
       );
       await queryClient.invalidateQueries({ queryKey: ['tenant'] });
     },
-    onError: (err: Error) => setMessage(isProviderSwitchBlockedError(err) ? t('settings.offline_payments.switch_contact_support') : err.message),
+    onError: (err: Error) => setMessage(isProviderSwitchBlockedError(err) ? t('settings.offline_payments.switch_contact_support') : friendlyError(err, t)),
   });
 
   return (

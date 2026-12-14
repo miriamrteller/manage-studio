@@ -7,6 +7,7 @@ import type { GuardianAccountLookup } from '../../onboardingService';
 import type { SelectStudentFields } from '../../hooks/useSelectStudentFields';
 import { GuestExistingAccountPrompt } from '../GuestExistingAccountPrompt';
 import type { SelectStudentFormState, SharedAgeAlertProps } from './types';
+import { friendlyError } from '@/lib/userError';
 
 /** New child plus their guardian (or a new child in a family the admin already found). */
 export function NewFamilyForm({
@@ -97,7 +98,7 @@ export function NewFamilyForm({
             setForceExistingEmailPrompt(true);
             setError(null);
           } else {
-            setError(err instanceof Error ? err.message : t('common.error'));
+            setError(friendlyError(err, t));
           }
         } finally {
           setIsSubmitting(false);

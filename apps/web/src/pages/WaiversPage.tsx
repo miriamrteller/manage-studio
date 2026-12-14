@@ -11,6 +11,7 @@ import type { ConsentTemplate } from '@shared/schemas';
 import type { WaiverEvidenceFilters } from '@/features/waivers/service';
 import { SignedDetailsDialog } from '@/features/waivers/components/SignedDetailsDialog';
 import { NoInsuranceFormUpdate } from '@/components/legal/NoInsuranceFormUpdate';
+import { friendlyError } from '@/lib/userError';
 
 /** Compute SHA-256 hex of a string in the browser. */
 async function sha256Hex(text: string): Promise<string> {
@@ -62,7 +63,7 @@ function DraftForm({ onCreated }: { onCreated: () => void }) {
           setContent('');
           onCreated();
         },
-        onError: (err) => setError(err.message),
+        onError: (err) => setError(friendlyError(err, t)),
       },
     );
   }

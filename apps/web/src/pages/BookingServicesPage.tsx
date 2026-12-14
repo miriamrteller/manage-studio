@@ -21,6 +21,7 @@ import {
 import { formatPackagePrice } from '@/lib/formatPackagePrice';
 import { useWorkModes } from '@/hooks/useWorkModes';
 import { usePhotoShopEnabled } from '@/features/jobs/hooks/usePhotoShop';
+import { friendlyError } from '@/lib/userError';
 
 /** A new package from Ask OpalSwift: every field optional and still editable. */
 export interface PackagePrefill {
@@ -162,7 +163,7 @@ export default function BookingServicesPage() {
       setStatus({ kind: 'ok', msg: t('scheduling.services.saved') });
       await servicesQuery.refetch();
     } catch (e) {
-      setStatus({ kind: 'error', msg: e instanceof Error ? e.message : String(e) });
+      setStatus({ kind: 'error', msg: friendlyError(e, t) });
     } finally {
       setSaving(false);
     }
@@ -176,7 +177,7 @@ export default function BookingServicesPage() {
       setStatus({ kind: 'ok', msg: t('scheduling.services.removed') });
       await servicesQuery.refetch();
     } catch (e) {
-      setStatus({ kind: 'error', msg: e instanceof Error ? e.message : String(e) });
+      setStatus({ kind: 'error', msg: friendlyError(e, t) });
     }
   }
 

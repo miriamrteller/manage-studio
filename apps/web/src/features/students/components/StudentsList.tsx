@@ -42,6 +42,7 @@ import { ClientActions, SelectionBar } from '@/features/client-actions/ClientAct
 import type { ClientTarget } from '@/features/client-actions/clientActionsService';
 import { AddClientDialog } from '@/features/client-actions/AddClientDialog';
 import { TrialForNewClient } from '@/features/client-actions/TrialForNewClient';
+import { friendlyError } from '@/lib/userError';
 
 export function StudentsList() {
   const { t } = useTranslation();
@@ -364,7 +365,7 @@ export function StudentsList() {
       {/* Error */}
       {error && (
         <div className="alert-error">
-          {t('common.error')}: {(error as Error).message}
+          {friendlyError(error, t)}
         </div>
       )}
 

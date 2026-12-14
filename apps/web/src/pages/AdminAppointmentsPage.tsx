@@ -21,6 +21,7 @@ import { GoogleCalendarService } from '@/features/scheduling/googleCalendarServi
 import type { AppointmentCloseAction } from '@/features/scheduling/lib/resolveAppointmentPenalty';
 import { Button } from '@/components/ui/button';
 import { RecordPaymentModal } from '@/features/finance/components/RecordPaymentModal';
+import { friendlyError } from '@/lib/userError';
 
 const STATUS_STYLES: Record<string, string> = {
   active: 'bg-green-100 text-green-800',
@@ -130,7 +131,7 @@ export default function AdminAppointmentsPage() {
       await GoogleCalendarService.syncAppointment(row.id, 'insert');
       await queryClient.invalidateQueries({ queryKey: ['appointments'] });
     } catch (e) {
-      window.alert(e instanceof Error ? e.message : String(e));
+      window.alert(friendlyError(e, t));
     } finally {
       setSyncingId(null);
     }

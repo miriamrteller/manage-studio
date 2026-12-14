@@ -8,6 +8,7 @@ import { useEntityLabels } from '@/hooks/useEntityLabels';
 import { useFamilies } from '../hooks/useFamilies';
 import { DEFAULT_FAMILY_SORT, type AccountSortField } from '../service';
 import { useNavigate } from 'react-router-dom';
+import { friendlyError } from '@/lib/userError';
 
 export const FamiliesList = () => {
   const { t } = useTranslation();
@@ -52,7 +53,7 @@ export const FamiliesList = () => {
 
       {familiesData.error && (
         <div className="alert-error">
-          {t('common.error')}: {familiesData.error.message}
+          {friendlyError(familiesData.error, t)}
         </div>
       )}
 

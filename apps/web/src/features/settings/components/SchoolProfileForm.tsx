@@ -10,6 +10,7 @@ import { useAuthSession } from '@/hooks/useAuth';
 import { useCustomDomainEnabled } from './CustomDomainSettings';
 import { LEGAL_FIELDS } from '@/legal/fields';
 import { useLegalLang } from '@/legal/useLegalDocument';
+import { friendlyError } from '@/lib/userError';
 
 /** Legal-page emails that were filled from the studio email (they follow it when it changes). */
 export const LEGAL_EMAIL_KEYS = ['email', 'privacy_contact_email', 'accessibility_contact_email'] as const;
@@ -135,7 +136,7 @@ export function SchoolProfileForm() {
       ]);
     },
     onError: (err: Error) => {
-      setMessage(err.message);
+      setMessage(friendlyError(err, t));
     },
   });
 

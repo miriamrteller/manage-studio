@@ -8,6 +8,7 @@ import { FamilyService } from '../service';
 import { refreshFamilyCaches } from '../lib/invalidateFamilyCaches';
 import { useTenant } from '@/hooks/useTenant';
 import { useQueryClient } from '@tanstack/react-query';
+import { friendlyError } from '@/lib/userError';
 
 interface FamilyDetailProps {
   id: string;
@@ -53,7 +54,7 @@ export function FamilyDetail({ id }: FamilyDetailProps) {
       await refreshFamilyCaches(queryClient, tenant.id, updatedFamily, updatedMembers);
       setIsEditing(false);
     } catch (err) {
-      setSaveError(err instanceof Error ? err.message : t('common.error'));
+      setSaveError(friendlyError(err, t));
     }
   };
 
