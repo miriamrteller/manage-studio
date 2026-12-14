@@ -55,8 +55,8 @@ describe('friendlyError', () => {
   it('has every message it can show in English and Hebrew', () => {
     const keys = ['connection_failed', 'signed_out', 'forbidden', 'duplicate', 'in_use', 'rate_limited_generic', 'server_busy', 'unexpected', 'generic'];
     for (const key of keys) {
-      expect((en.errors as Record<string, string>)[key], key).toBeTruthy();
-      expect((he.errors as Record<string, string>)[key], key).toBeTruthy();
+      expect((en.errors as unknown as Record<string, string>)[key], key).toBeTruthy();
+      expect((he.errors as unknown as Record<string, string>)[key], key).toBeTruthy();
     }
   });
 });
