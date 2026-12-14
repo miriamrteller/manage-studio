@@ -32,9 +32,10 @@ function loadTurnstile(): Promise<void> {
 
 /**
  * How the check shows (Cloudflare's `appearance` render option):
+ * - `interaction-only` (our default, every form): nothing shows unless Cloudflare
+ *   needs the visitor to tick the box, so most people never see it. The check
+ *   still runs and still gives a token.
  * - `always`: the box is on screen from page load (Cloudflare's default).
- * - `interaction-only`: nothing shows unless Cloudflare needs the visitor to tick
- *   the box, so most people never see it. The check still runs and still gives a token.
  * https://developers.cloudflare.com/turnstile/get-started/client-side-rendering/widget-configurations/
  */
 export type TurnstileAppearance = 'always' | 'interaction-only';
@@ -47,7 +48,7 @@ export function TurnstileWidget({
   siteKey,
   language,
   onToken,
-  appearance = 'always',
+  appearance = 'interaction-only',
 }: {
   siteKey: string;
   language: 'he' | 'en';

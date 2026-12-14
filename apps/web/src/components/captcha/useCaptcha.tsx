@@ -29,7 +29,7 @@ export interface Captcha {
  * Supabase Attack Protection requires a token on those calls once it is on.
  */
 export function useCaptcha({
-  appearance = 'always',
+  appearance = 'interaction-only',
 }: { appearance?: TurnstileAppearance } = {}): Captcha {
   const { i18n } = useTranslation();
   const siteKey = turnstileSiteKey();
