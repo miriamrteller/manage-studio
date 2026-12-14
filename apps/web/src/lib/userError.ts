@@ -10,6 +10,7 @@
  * - Anything else was written for people (e.g. "This class is full") and is shown as it is.
  */
 import { isNetworkError } from './networkError';
+import { SERVER_MESSAGES } from './serverMessages';
 
 export type TranslateFn = (key: string) => string;
 
@@ -20,11 +21,11 @@ type Rule = { key: string; test: RegExp };
 
 /** Situations the person can do something about, in the order they are checked. */
 const KNOWN: Rule[] = [
-  { key: 'errors.signed_out', test: /jwt expired|auth session missing|not authenticated|refresh token|session_not_found|invalid jwt/i },
-  { key: 'errors.forbidden', test: /permission denied|row-level security|\b403\b/i },
+  { key: 'errors.signed_out', test: /^missing authorization|^invalid session$|jwt expired|auth session missing|not authenticated|refresh token|session_not_found|invalid jwt/i },
+  { key: 'errors.forbidden', test: /permission denied|row-level security|\b403\b|^(forbidden|unauthori[sz]ed|admin access required|not authori[sz]ed|not allowed to)\b/i },
   { key: 'errors.duplicate', test: /duplicate key|unique constraint/i },
   { key: 'errors.in_use', test: /foreign key|still referenced|is referenced/i },
-  { key: 'errors.rate_limited_generic', test: /rate limit|too many requests|\b429\b/i },
+  { key: 'errors.rate_limited_generic', test: /^rate limit|too many requests|^too many|\b429\b/i },
   { key: 'errors.server_busy', test: /timed? ?out|timeout|service unavailable|bad gateway|gateway|\b50[0-4]\b|worker_limit|upstream/i },
 ];
 
@@ -38,6 +39,9 @@ const TECHNICAL: RegExp[] = [
   /^[A-Z0-9_]{4,}$/, // bare codes: MOCK_PAYMENT_DECLINED
   /[{}<>[\]]|=>|::/,
   /^(unknown )?error$/i,
+  // Server wording meant for developers (Edge Functions): requests, set-up, internal names.
+  /^(invalid|missing|unknown|internal error|method not allowed|non-error|service misconfigured|provisioning failed|response failed|credentials missing|auth check failed|ingest|webhook|hook)\b/i,
+  /\b(tenant|engagement|token|webhook|payload|header|oauth|mock|vertical|queue row|bearer|metadata|mismatch|not configured|configured for)\b/i,
 ];
 
 function messageOf(error: unknown): string {
@@ -68,6 +72,9 @@ export function friendlyError(error: unknown, t: TranslateFn, fallbackKey: strin
   const raw = messageOf(error).trim();
   const inner = innerMessage(raw);
   if (isNetworkError(error) || isNetworkError({ message: inner })) return t('errors.connection_failed');
+  const sentence = inner.replace(/[.!]\s*$/, '');
+  const server = SERVER_MESSAGES.find(([pattern]) => pattern.test(sentence));
+  if (server) return t(server[1]);
   const known = KNOWN.find((rule) => rule.test.test(inner));
   if (known) return t(known.key);
   if (!inner || looksTechnical(inner) || inner !== raw) return t(fallbackKey);
