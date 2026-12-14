@@ -5,6 +5,7 @@ import { Button } from '@/components/ui/button';
 import { useTenant } from '@/hooks/useTenant';
 import { useCurrentUser } from '@/hooks/useCurrentUser';
 import { EnrolmentOnboardingService } from '@/features/enrolment/onboardingService';
+import { friendlyError } from '@/lib/userError';
 
 interface AddChildModalProps {
   onClose: () => void;
@@ -40,7 +41,7 @@ export function AddChildModal({ onClose }: AddChildModalProps) {
       });
       onClose();
     } catch (err) {
-      setError(err instanceof Error ? err.message : t('common.error'));
+      setError(friendlyError(err, t));
     } finally {
       setIsSubmitting(false);
     }

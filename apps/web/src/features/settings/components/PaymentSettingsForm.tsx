@@ -16,6 +16,7 @@ import { PlanCardTestingForm } from './PlanCardTestingForm';
 import { TakbullOpenAccountForm } from './TakbullOpenAccountForm';
 import { tenantUsesBundledPayments } from '@/lib/tenantProviderRouting';
 import { BUNDLED_PAYMENTS_SETUP_PATH } from '@/lib/bundledProviderUi';
+import { friendlyError } from '@/lib/userError';
 
 function StatusRow({ label, value }: { label: string; value: string }) {
   return (
@@ -125,7 +126,7 @@ function ProviderKeysForm() {
       setMessage(t('settings.payments.saved', { defaultValue: 'Payment credentials saved.' }));
       await queryClient.invalidateQueries({ queryKey: ['tenant'] });
     },
-    onError: (err: Error) => setMessage(err.message),
+    onError: (err: Error) => setMessage(friendlyError(err, t)),
   });
 
   return (

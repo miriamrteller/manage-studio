@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/button';
 import { supabase } from '@/lib/supabase';
 import type { QuoteDetail } from '../services/quoteService';
+import { friendlyError } from '@/lib/userError';
 
 /**
  * After acceptance: link to the shoot, and — when the quote asked for it — send
@@ -25,7 +26,8 @@ export function AcceptedQuotePanel({ quote }: { quote: QuoteDetail }) {
     const { data, error } = await supabase.functions.invoke('send-job-contract-link', {
       body: { engagementId, recipientEmail: quote.client_email },
     });
-    const failure = error?.message ?? (data as { error?: string } | null)?.error ?? null;
+    const rawFailure = error ?? (data as { error?: string } | null)?.error ?? null;
+    const failure = rawFailure ? friendlyError(rawFailure, t) : null;
     setMessage(failure ? { ok: false, text: failure } : { ok: true, text: t('pages.quotes.accepted.contract_sent') });
     setBusy(false);
   };

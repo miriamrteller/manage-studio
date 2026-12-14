@@ -8,6 +8,7 @@ import { Input } from '@/components/ui/input';
 import { BookingCalendar } from './BookingCalendar';
 import { BookingService, type AvailableSlot } from '../bookingService';
 import { formatAppointmentWhen } from '../lib/formatAppointmentWhen';
+import { friendlyError } from '@/lib/userError';
 
 interface KnownClient {
   name: string;
@@ -109,7 +110,7 @@ export function BookForClientPanel({ onBooked }: { onBooked: () => void }) {
       });
       onBooked();
     } catch (e) {
-      setError(e instanceof Error ? e.message : String(e));
+      setError(friendlyError(e, t));
     } finally {
       setSubmitting(false);
     }

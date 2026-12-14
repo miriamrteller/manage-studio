@@ -3,6 +3,7 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { useJobGallery } from '../hooks/useJobPaymentRequests';
 import { formatMinor } from '../lib/jobPaymentFormat';
+import { friendlyError } from '@/lib/userError';
 
 interface Props {
   engagementId: string;
@@ -20,7 +21,7 @@ export function JobGalleryGate({ engagementId, currency, language }: Props) {
   const { gallery, isLoading, error, release } = useJobGallery(engagementId);
 
   if (isLoading) return <p className="text-sm text-muted-foreground">{t('common.loading')}</p>;
-  if (error || !gallery) return <p role="alert" className="text-sm text-error">{error?.message ?? t('errors.generic')}</p>;
+  if (error || !gallery) return <p role="alert" className="text-sm text-error">{friendlyError(error, t)}</p>;
 
   return (
     <div className="flex flex-wrap items-center justify-between gap-2 rounded-md border p-3">
@@ -54,7 +55,7 @@ export function JobGalleryGate({ engagementId, currency, language }: Props) {
           </Button>
         )
       )}
-      {release.error && <p role="alert" className="w-full text-sm text-error">{(release.error as Error).message}</p>}
+      {release.error && <p role="alert" className="w-full text-sm text-error">{friendlyError(release.error, t)}</p>}
     </div>
   );
 }

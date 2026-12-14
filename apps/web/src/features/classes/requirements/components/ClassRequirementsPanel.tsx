@@ -7,6 +7,7 @@ import { useLevels } from '@/features/levels/hooks/useLevels';
 import { useClasses } from '@/features/classes/hooks/useClasses';
 import { ClassAgeRangeForm } from './ClassAgeRangeForm';
 import type { Category, RequirementTemplate } from '@shared/schemas';
+import { friendlyError } from '@/lib/userError';
 
 // ── Types ─────────────────────────────────────────────────────────────────────
 
@@ -137,7 +138,7 @@ export function ClassRequirementsPanel({ classId, className, minAge, maxAge }: C
           setTimeout(() => levelSelectRef.current?.focus(), 0);
         },
         onError: (err) => {
-          setNewLevelError(err instanceof Error && err.message ? err.message : t('form.requirement.new_level_failed'));
+          setNewLevelError(friendlyError(err, t, 'form.requirement.new_level_failed'));
           newLevelInputRef.current?.focus();
         },
       },

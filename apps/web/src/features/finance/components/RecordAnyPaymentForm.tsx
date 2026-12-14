@@ -10,6 +10,7 @@ import { useManualPaymentMethods } from '../hooks/useManualPaymentMethods';
 import { useLastManualMethod, useOpenItems, useStudioOfferings, type PayableItem } from '../hooks/usePayableItems';
 import { NoDocumentConfirmationOption } from './NoDocumentConfirmationOption';
 import { parseAmountToMinor } from './RecordPaymentModal';
+import { friendlyError } from '@/lib/userError';
 
 const OTHER = 'other';
 
@@ -189,7 +190,7 @@ export function RecordAnyPaymentForm({
       setMessage({ kind: 'ok', text: t('finance.record_payment.success') });
       onRecorded(paymentId);
     },
-    onError: (err: Error) => setMessage({ kind: 'error', text: err.message }),
+    onError: (err: Error) => setMessage({ kind: 'error', text: friendlyError(err, t) }),
   });
 
   const chooseItem = (key: string) => {

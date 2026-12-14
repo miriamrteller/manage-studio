@@ -8,6 +8,7 @@ import { PersonFormFields } from './PersonFormFields';
 import { PersonFormMessages } from './PersonFormMessages';
 import { calculateAge } from '@/lib/utils';
 import { bindFormSubmit } from '@/lib/bindFormSubmit';
+import { friendlyError } from '@/lib/userError';
 
 // Schema source: SPEC.md Migration 002
 // Notes: System fields (id, tenant_id, account_id, user_profile_id) are NOT in form.
@@ -63,7 +64,7 @@ export const PersonForm = ({ person, onSubmit, isLoading, variant = 'default' }:
         form.reset();
       }
     } catch (error) {
-      setSubmitError(error instanceof Error ? error.message : t('common.error'));
+      setSubmitError(friendlyError(error, t));
     }
   };
 

@@ -4,6 +4,7 @@ import { SelectedClassAgeAlert } from '../../lib/selectedClassAgeValidation';
 import type { GuardianProfile } from '../../onboardingService';
 import type { SelectStudentFields } from '../../hooks/useSelectStudentFields';
 import type { SelectStudentFormState, SharedAgeAlertProps } from './types';
+import { friendlyError } from '@/lib/userError';
 
 /** A signed-in parent adds a new child to their own family. */
 export function NewChildForm({
@@ -38,7 +39,7 @@ export function NewChildForm({
         try {
           await onCreateMinor({ student_name: studentName, student_date_of_birth: studentDob });
         } catch (err) {
-          setError(err instanceof Error ? err.message : t('common.error'));
+          setError(friendlyError(err, t));
         } finally {
           setIsSubmitting(false);
         }

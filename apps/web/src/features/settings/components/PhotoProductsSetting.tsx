@@ -5,6 +5,7 @@ import { Input } from '@/components/ui/input';
 import { useTenant } from '@/hooks/useTenant';
 import { usePhotoShopEnabled, useStudioPhotoProducts } from '@/features/jobs/hooks/usePhotoShop';
 import { majorToMinor, minorToMajor, type StudioPhotoProduct } from '@/features/jobs/services/photoShopService';
+import { friendlyError } from '@/lib/userError';
 
 interface Row {
   key: string;
@@ -183,7 +184,7 @@ function PhotoProductsForm() {
       {rows.length > ready.length && (
         <p className="text-xs text-muted-foreground">{t('settings.photo_shop.products.needs_price')}</p>
       )}
-      {save.error && <p role="alert" className="text-sm text-error">{(save.error as Error).message}</p>}
+      {save.error && <p role="alert" className="text-sm text-error">{friendlyError(save.error, t)}</p>}
     </section>
   );
 }

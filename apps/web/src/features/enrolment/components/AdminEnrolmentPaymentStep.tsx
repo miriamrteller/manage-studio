@@ -16,6 +16,7 @@ import { NoInsuranceSendReminder } from '@/components/legal/NoInsuranceSendRemin
 import { monthlyHintKey } from '../lib/monthlyHint';
 import { useManualPaymentMethods } from '@/features/finance/hooks/useManualPaymentMethods';
 import { NoDocumentConfirmationOption } from '@/features/finance/components/NoDocumentConfirmationOption';
+import { friendlyError } from '@/lib/userError';
 
 export type AdminPaymentChoice = 'pay_now' | 'send_link' | 'offline';
 
@@ -129,7 +130,7 @@ export function AdminEnrolmentPaymentStep({
         paymentChoice: choice,
       });
     } catch (err) {
-      setError(err instanceof Error ? err.message : t('common.error'));
+      setError(friendlyError(err, t));
     } finally {
       setIsSubmitting(false);
     }

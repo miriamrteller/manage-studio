@@ -155,7 +155,8 @@ describe('ClassRequirementsPanel: Age range', () => {
     const user = await openAgeRange();
     await user.type(minInput(), '7');
     await user.click(save());
-    expect(screen.getByRole('alert').textContent).toBe('permission denied');
+    // Plain words, never the database's own text.
+    expect(screen.getByRole('alert').textContent).toBe("You don't have access to this.");
     expect(minInput().value).toBe('7');
   });
 

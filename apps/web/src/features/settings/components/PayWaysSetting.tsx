@@ -11,6 +11,7 @@ import { PAY_TEXT_MAX, bitPhoneInput } from '@/features/jobs/services/photoShopS
 import { PROOF_METHODS, type PayDirectWay } from '@/features/jobs/services/clientPhotoShopService';
 import { payWaysLabel } from '@/features/jobs/lib/payDirectLabel';
 import { useStudioPayWays } from '@/features/pay-direct/useStudioPayWays';
+import { friendlyError } from '@/lib/userError';
 
 /**
  * Settings › Online payments › "How clients can pay you" (owner, 22–23 Nov 2026): one card
@@ -103,7 +104,7 @@ function PayWaysForm({
       setSaved(true);
       setDirty(false);
     } catch (e) {
-      setSaveError(e instanceof Error ? e.message : String(e));
+      setSaveError(friendlyError(e, t));
     } finally {
       setSaving(false);
     }

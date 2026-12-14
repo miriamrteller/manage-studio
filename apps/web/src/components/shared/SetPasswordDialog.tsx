@@ -108,7 +108,7 @@ export function SetPasswordDialog({
       onOpenChange(false);
       form.reset();
     } catch (error) {
-      const message = error instanceof Error ? error.message : t('pages.portal.password.error_save');
+      const message = error instanceof Error ? error.message : '';
       if (requiresCurrentPassword && message.toLowerCase().includes('invalid login credentials')) {
         setSubmitError(t('pages.portal.password.error_current_invalid'));
       } else {

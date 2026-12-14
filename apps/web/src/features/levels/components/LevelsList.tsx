@@ -9,6 +9,7 @@ import { useLevels } from '../hooks/useLevels';
 import { DEFAULT_LEVEL_SORT, type CategorySortField } from '../service';
 import { LevelForm } from './LevelForm';
 import type { Category } from '@shared/schemas';
+import { friendlyError } from '@/lib/userError';
 
 export const LevelsList = () => {
   const { t } = useTranslation();
@@ -110,7 +111,7 @@ export const LevelsList = () => {
       {/* Error state */}
       {levelsData.error && (
         <div className="alert-error">
-          {t('common.error')}: {levelsData.error.message}
+          {friendlyError(levelsData.error, t)}
         </div>
       )}
 

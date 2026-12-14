@@ -5,6 +5,7 @@ import { useTranslation } from 'react-i18next';
 import { useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { FormInput } from '../../../components/ui/form';
+import { friendlyError } from '@/lib/userError';
 
 // Schema source: SPEC.md — Levels table
 // Columns: id, tenant_id, name, sort_order, description (optional), created_at
@@ -40,7 +41,7 @@ export const LevelForm = ({ level, onSubmit, isLoading }: LevelFormProps) => {
       }
     } catch (error) {
       setSubmitError(
-        error instanceof Error ? error.message : t('common.error')
+        friendlyError(error, t)
       );
     }
   };

@@ -5,6 +5,7 @@ import { useQuoteList } from '../hooks/useQuotes';
 import { formatQuoteDate, formatQuoteMoney } from '../lib/quoteFormat';
 import { AutomaticEmailSettings } from './AutomaticEmailSettings';
 import { QuoteStatusBadge } from './QuoteStatusBadge';
+import { friendlyError } from '@/lib/userError';
 
 export function QuotesList() {
   const { t, i18n } = useTranslation();
@@ -19,7 +20,7 @@ export function QuotesList() {
       <p className="text-sm text-muted-foreground">{t('pages.quotes.description')}</p>
 
       {isLoading && <p role="status">{t('common.loading')}</p>}
-      {error instanceof Error && <div className="alert-error" role="alert">{error.message}</div>}
+      {error instanceof Error && <div className="alert-error" role="alert">{friendlyError(error, t)}</div>}
       {!isLoading && quotes.length === 0 && (
         <EmptyState title={t('pages.quotes.empty_title')} message={t('pages.quotes.empty_message')} />
       )}

@@ -4,6 +4,7 @@
  */
 
 import { isNetworkError } from './networkError';
+import { friendlyError } from './userError';
 
 export type AuthErrorCategory =
   | 'network'
@@ -139,7 +140,8 @@ export function resolveAuthErrorMessage(
     return t(CATEGORY_I18N_KEYS[category]);
   }
 
-  return message.trim() || t(fallbackKey);
+  // Supabase's own wording can carry codes or addresses: only plain sentences pass through.
+  return friendlyError(message, t, fallbackKey);
 }
 
 /**

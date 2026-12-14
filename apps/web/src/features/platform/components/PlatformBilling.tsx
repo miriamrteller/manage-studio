@@ -6,6 +6,7 @@ import { supabase } from '@/lib/supabase';
 import queryClient from '@/lib/query-client';
 import { isDevSite } from '@/lib/devStudioPicker';
 import { functionInvokeErrorMessage, parseFunctionInvokeBody } from '@/lib/parseFunctionInvokeError';
+import { friendlyError } from '@/lib/userError';
 
 /**
  * /platform/billing, dev website only (step B1 of OpalSwift's own billing,
@@ -62,7 +63,7 @@ function PlatformKeys() {
       setMessage({ kind: 'ok', text: t('platform_billing.saved') });
       await queryClient.invalidateQueries({ queryKey: ['platform-billing-status'] });
     },
-    onError: (err: Error) => setMessage({ kind: 'error', text: err.message }),
+    onError: (err: Error) => setMessage({ kind: 'error', text: friendlyError(err, t) }),
   });
 
   const test = useMutation({
@@ -76,7 +77,7 @@ function PlatformKeys() {
       throw new Error(functionInvokeErrorMessage(error, body, t('platform_billing.test_failed')));
     },
     onSuccess: () => setMessage({ kind: 'ok', text: t('platform_billing.test_ok') }),
-    onError: (err: Error) => setMessage({ kind: 'error', text: err.message }),
+    onError: (err: Error) => setMessage({ kind: 'error', text: friendlyError(err, t) }),
   });
 
   const s = status.data;
@@ -269,7 +270,7 @@ function ChargeNow({ tenantId }: { tenantId: string }) {
       else setMessage({ kind: 'error', text: t('platform_billing.charge_failed') });
       await queryClient.invalidateQueries({ queryKey: ['platform-billing-overview'] });
     },
-    onError: (err: Error) => setMessage({ kind: 'error', text: err.message }),
+    onError: (err: Error) => setMessage({ kind: 'error', text: friendlyError(err, t) }),
   });
   return (
     <div className="space-y-1">

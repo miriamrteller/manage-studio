@@ -15,6 +15,7 @@ import { FinancePeriodSelector, useFinancePeriodFromUrl } from './FinancePeriodS
 import { DocumentsNotIssuedCard } from './DocumentsNotIssuedCard';
 import { FinanceCharts } from './FinanceCharts';
 import { VatPeriodSummaryCard } from './VatPeriodSummaryCard';
+import { friendlyError } from '@/lib/userError';
 
 export function FinanceHub() {
   const { t, i18n } = useTranslation();
@@ -89,7 +90,7 @@ export function FinanceHub() {
       )}
 
       {summaryError && (
-        <div className="alert-error" role="alert">{summaryError.message}</div>
+        <div className="alert-error" role="alert">{friendlyError(summaryError, t)}</div>
       )}
 
       {summaryLoading && (

@@ -6,6 +6,7 @@ import { Button } from '@/components/ui/button';
 import { supabase } from '@/lib/supabase';
 import { CardLinkButton } from './CardLinkButton';
 import { RecordPaymentModal, formatPeriod, parseAmountToMinor } from './RecordPaymentModal';
+import { friendlyError } from '@/lib/userError';
 
 export interface MonthlyPlan {
   schedule: {
@@ -118,7 +119,7 @@ export function MonthlyPlanSection({
             });
       if (error) {
         const key = ERROR_KEYS.find((k) => error.message.includes(k));
-        throw new Error(key ? t(`finance.monthly_plan.error_${key}`) : error.message);
+        throw new Error(key ? t(`finance.monthly_plan.error_${key}`) : friendlyError(error, t));
       }
     },
     onSuccess: async () => {

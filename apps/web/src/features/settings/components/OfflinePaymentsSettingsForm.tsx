@@ -24,6 +24,7 @@ import {
   PaymentProviderChoice,
   type ChoosablePaymentProvider,
 } from './PaymentProviderChoice';
+import { friendlyError } from '@/lib/userError';
 
 export const OFFLINE_PAYMENTS = 'offline';
 /** Every online provider a studio may have stored; `mock` is never offered. */
@@ -166,7 +167,7 @@ export function OfflinePaymentsSettingsForm() {
       await queryClient.invalidateQueries({ queryKey: ['tenant'] });
       await queryClient.invalidateQueries({ queryKey: [TENANT_HAS_PAYMENT_QUERY] });
     },
-    onError: (err: Error) => setMessage(err.message),
+    onError: (err: Error) => setMessage(friendlyError(err, t)),
   });
 
   if (!tenant) return null;

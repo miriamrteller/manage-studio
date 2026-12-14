@@ -20,6 +20,7 @@ import { RecordAnyPaymentForm } from '@/features/finance/components/RecordAnyPay
 import { csvT, useCsvLanguage } from '../lib/csvLanguage';
 import { CashToConfirm } from './CashToConfirm';
 import { PaymentScreenshots } from '@/features/pay-direct/PaymentScreenshots';
+import { friendlyError } from '@/lib/userError';
 
 export function PaymentsLog() {
   const { t, i18n } = useTranslation();
@@ -73,7 +74,7 @@ export function PaymentsLog() {
       );
       exportPaymentsCsv(exportRows, datedCsvFilename('payments', tenant.subdomain), csvT(i18n, csvLanguage));
     } catch (err) {
-      setExportError(err instanceof Error ? err.message : t('common.error'));
+      setExportError(friendlyError(err, t));
     }
   };
 
@@ -123,7 +124,7 @@ export function PaymentsLog() {
       )}
 
       {error && (
-        <div className="alert-error" role="alert">{error.message}</div>
+        <div className="alert-error" role="alert">{friendlyError(error, t)}</div>
       )}
 
       {!isLoading && rows.length === 0 && (

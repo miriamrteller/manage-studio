@@ -9,6 +9,7 @@ import { useExpenseCategories, useKnownSuppliers } from '../hooks/useExpenses';
 import { findKnownSupplier } from '../lib/expenseSuppliers';
 import { ExpenseCategorySelect } from './ExpenseCategorySelect';
 import type { Expense } from '@shared/schemas';
+import { friendlyError } from '@/lib/userError';
 
 interface ExpenseFormProps {
   correctsExpense?: Expense | null;
@@ -130,7 +131,7 @@ export function ExpenseForm({ correctsExpense, onSuccess, onCancel, onSubmit }: 
       if (receiptPath) {
         await ExpenseService.removeReceipt(receiptPath).catch(() => undefined);
       }
-      setError(err instanceof Error ? err.message : t('common.error'));
+      setError(friendlyError(err, t));
     } finally {
       setIsSubmitting(false);
     }

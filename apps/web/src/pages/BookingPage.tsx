@@ -17,6 +17,7 @@ import { cn } from '@/lib/utils';
 import { formatPackagePrice } from '@/lib/formatPackagePrice';
 import { PrivacyNotice } from '@/components/PrivacyNotice';
 import { ShootRequestForm } from '@/features/scheduling/components/ShootRequestForm';
+import { friendlyError } from '@/lib/userError';
 
 function formatWhen(slot: AvailableSlot, language: string): string {
   const start = new Date(slot.starts_at);
@@ -151,7 +152,7 @@ export default function BookingPage() {
       });
       navigate(prepared.redirect_path);
     } catch (e) {
-      setError(e instanceof Error ? e.message : String(e));
+      setError(friendlyError(e, t));
       setSubmitting(false);
     }
   }

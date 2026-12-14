@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/button';
 import { supabase } from '@/lib/supabase';
+import { friendlyError } from '@/lib/userError';
 
 interface TotpFactor {
   id: string;
@@ -36,7 +37,7 @@ export function TwoFactorSettings({ onEnabled }: { onEnabled?: () => void } = {}
     }
     const { data, error } = await mfa.listFactors();
     if (error) {
-      setMessage(error.message);
+      setMessage(friendlyError(error, t));
       setFactors([]);
       return;
     }
@@ -54,7 +55,7 @@ export function TwoFactorSettings({ onEnabled }: { onEnabled?: () => void } = {}
     const { data, error } = await mfa.enroll({ factorType: 'totp', friendlyName: `OpalSwift ${new Date().toISOString().slice(0, 10)}` });
     setBusy(false);
     if (error || !data) {
-      setMessage(error?.message ?? t('common.error'));
+      setMessage(friendlyError(error, t));
       return;
     }
     setEnrolment({ factorId: data.id, qrCode: data.totp.qr_code, secret: data.totp.secret });
@@ -81,7 +82,7 @@ export function TwoFactorSettings({ onEnabled }: { onEnabled?: () => void } = {}
     setBusy(true);
     const { error } = await mfa.unenroll({ factorId });
     setBusy(false);
-    setMessage(error ? error.message : t('legal.security.mfa_removed'));
+    setMessage(error ? friendlyError(error, t) : t('legal.security.mfa_removed'));
     await load();
   };
 

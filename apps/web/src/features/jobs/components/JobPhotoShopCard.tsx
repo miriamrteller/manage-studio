@@ -19,6 +19,7 @@ import {
   type ShopPhoto,
 } from '../services/photoShopService';
 import { formatDueDate, formatMinor } from '../lib/jobPaymentFormat';
+import { friendlyError } from '@/lib/userError';
 
 /** yyyy-mm-dd in the browser's calendar. */
 function toDateInput(iso: string): string {
@@ -96,7 +97,7 @@ function PhotoShopCardBody({ engagementId }: { engagementId: string }) {
     return (
       <section className="card p-4" aria-labelledby={headingId}>
         <h2 id={headingId} className="font-semibold">{t('pages.jobs.photo_shop.title')}</h2>
-        <p role="alert" className="text-sm text-error">{(shop.error as Error | null)?.message ?? t('pages.jobs.error_generic')}</p>
+        <p role="alert" className="text-sm text-error">{friendlyError(shop.error, t, 'pages.jobs.error_generic')}</p>
       </section>
     );
   }
@@ -194,7 +195,7 @@ function PhotoShopCardBody({ engagementId }: { engagementId: string }) {
             {saved ? t('pages.jobs.photo_shop.saved') : !data.saved ? t('pages.jobs.photo_shop.not_saved_yet') : ''}
           </span>
         </div>
-        {save.error && <p role="alert" className="mt-2 text-sm text-error">{(save.error as Error).message}</p>}
+        {save.error && <p role="alert" className="mt-2 text-sm text-error">{friendlyError(save.error, t)}</p>}
       </details>
 
       <PhotoOrders engagementId={engagementId} orders={orders.data ?? []} loading={orders.isLoading}
@@ -322,7 +323,7 @@ function PhotoOrderRow({
               {t('pages.jobs.photo_shop.record_cash')}
             </Button>
           )}
-          {recordCash.error && <p role="alert" className="w-full text-error">{(recordCash.error as Error).message}</p>}
+          {recordCash.error && <p role="alert" className="w-full text-error">{friendlyError(recordCash.error, t)}</p>}
         </div>
       )}
       {order.status === 'awaiting_payment' && (order.proof_requested || order.proof_path) && <PaymentProofForStudio order={order} />}
@@ -395,8 +396,8 @@ function PhotoOrderRow({
               </Button>
             </p>
           )}
-          {deliver.error && <p role="alert" className="text-error">{(deliver.error as Error).message}</p>}
-          {markSent.error && <p role="alert" className="text-error">{(markSent.error as Error).message}</p>}
+          {deliver.error && <p role="alert" className="text-error">{friendlyError(deliver.error, t)}</p>}
+          {markSent.error && <p role="alert" className="text-error">{friendlyError(markSent.error, t)}</p>}
         </div>
       )}
     </li>
