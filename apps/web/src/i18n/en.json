@@ -4,7 +4,7 @@
     "saveChanges": "Save changes",
     "saving": "Saving...",
     "saved": "Saved!",
-    "saveFailed": "Save failed. Please try again.",
+    "saveFailed": "We couldn't save that. Please try again.",
     "language": "Language",
     "save": "Save",
     "cancel": "Cancel",
@@ -24,7 +24,7 @@
     "loading": "Loading...",
     "verification_code": "Verification code",
     "verifying": "Verifying...",
-    "error": "Error",
+    "error": "Something went wrong. Please try again.",
     "success": "Success",
     "required": "Required",
     "required_fields": "Please fill in all required fields.",
@@ -189,7 +189,7 @@
   },
   "errors": {
     "app_crashed_title": "Something went wrong",
-    "app_crashed_description": "An unexpected error stopped this screen. Try again, or reload the page.",
+    "app_crashed_description": "This screen stopped working. Try again, or reload the page.",
     "app_crashed_reported": "We've been notified automatically.",
     "reload_page": "Reload page",
     "network": "Couldn't connect. Check your internet and try again.",
@@ -217,7 +217,7 @@
     "page_crashed_details": "Error details",
     "user_not_found": "We couldn't find an account with this email. Check the spelling, or ask your studio.",
     "session_setup_failed": "We couldn't sign you in",
-    "contact_support": "If this problem persists, please contact support.",
+    "contact_support": "If this keeps happening, please contact support.",
     "dashboard_load_failed": "We couldn't load your home page. Please refresh the page.",
     "no_family_account": "We couldn't find your family account. Please sign in with the same email you used to enrol, or contact the studio.",
     "image_too_large": "This image is too big. Choose one under 2 MB.",
@@ -228,7 +228,7 @@
     "email_delivery_failed": "We couldn't send the login email. Try again in a few minutes and check your spam folder. If this keeps happening, contact support.",
     "rate_limited": "We've just sent you an email. Please check your inbox, then try again in a minute.",
     "expired_link": "This link has already been used or replaced by a newer one. Check your inbox for the latest email, or ask for a new one.",
-    "redirect_mismatch": "Login redirect is not configured for this site. Please contact support.",
+    "redirect_mismatch": "Sign-in isn't set up for this address yet. Please contact support.",
     "studio_load_failed": "We couldn't load this studio. Please refresh the page.",
     "signed_out": "You've been signed out. Please sign in again.",
     "in_use": "This can't be deleted because it's still in use.",
@@ -239,7 +239,7 @@
   "validation": {
     "required": "This field is required.",
     "min_length": "Must be at least {{min}} characters.",
-    "max_length": "Cannot exceed {{max}} characters.",
+    "max_length": "Use {{max}} characters or fewer.",
     "email": "Enter a valid email address.",
     "phone": "Enter a valid phone number.",
     "date_past": "Date must be in the past.",
@@ -347,7 +347,7 @@
       "no_levels": "No levels yet",
       "new_level_name": "New level name",
       "new_level_name_required": "Enter a name for the level.",
-      "new_level_failed": "Could not create the level. Please try again.",
+      "new_level_failed": "We couldn't create the level. Please try again.",
       "doc_type": "Document type",
       "doc_type_hint": "e.g. Medical certificate, Vaccination record",
       "age_hint": "Saved on the class itself, not as a requirement.",
@@ -360,7 +360,7 @@
       "age_order_invalid": "Minimum age can't be higher than maximum age.",
       "age_save": "Save age range",
       "age_saved": "Age range saved.",
-      "age_save_failed": "Could not save the age range. Please try again."
+      "age_save_failed": "We couldn't save the age range. Please try again."
     },
     "person": {
       "name": "Full Name",
@@ -646,7 +646,7 @@
       "resend_in": "Resend code in",
       "back_to_email": "Use a different email",
       "invalid_code": "That code is incorrect or has expired. Request a new code.",
-      "invalid_credentials": "Invalid email or password.",
+      "invalid_credentials": "That email and password don't match. Try again, or press \"Forgot password?\".",
       "success_redirecting": "Login successful. Redirecting...",
       "opening_own_studio": "Taking you to your own studio...",
       "wrong_studio": "This account belongs to a different studio. Sign in on your own studio's address.",
@@ -1130,7 +1130,7 @@
       "log_status_bounced": "Bounced",
       "log_loading": "Loading…",
       "log_empty": "No notifications yet.",
-      "log_error": "Failed to load notification log.",
+      "log_error": "We couldn't load the notification log. Please refresh the page.",
       "log_previous": "Previous",
       "log_next": "Next",
       "log_page": "Page {{page}} of {{pageCount}}",
@@ -1446,7 +1446,7 @@
       "age_review_error_note_too_short": "Please enter at least 10 characters explaining your request.",
       "age_review_error_eligible": "This student meets the class age requirements.",
       "age_review_error_forbidden": "You are not allowed to submit this review request.",
-      "age_review_error_generic": "Could not submit the review request. Please try again or contact the studio.",
+      "age_review_error_generic": "We couldn't send the request. Please try again, or contact the studio.",
       "guardian_setup_title": "Your details",
       "guardian_setup_desc": "We need your date of birth to register you for this adult class.",
       "guardian_setup_submit": "Continue",
@@ -1665,7 +1665,7 @@
         "notify_waitlist": "Waiting list offers",
         "notify_schedule_change": "Schedule changes",
         "notify_announcements": "Studio announcements",
-        "error_save": "Could not save preferences. Please try again."
+        "error_save": "We couldn't save your preferences. Please try again."
       },
       "password": {
         "set_title": "Set login password",
@@ -1688,7 +1688,7 @@
         "error_current_required": "Current password is required",
         "error_current_invalid": "Current password is incorrect",
         "error_no_email": "No email on your account — contact the studio for help.",
-        "error_save": "Could not save password. Please try again."
+        "error_save": "We couldn't save your password. Please try again."
       }
     },
     "waivers": {
@@ -1925,11 +1925,11 @@
       "contract_download": "Download signed contract",
       "contract_downloading": "Preparing…",
       "contract_download_hint": "Opens a private link that works for 10 minutes. A copy was emailed to the client and to you when it was signed.",
-      "contract_download_error": "Could not prepare the signed contract.",
+      "contract_download_error": "We couldn't get the signed contract ready. Please try again.",
       "contract_pdf_pending": "Signed, but the PDF could not be created at signing. The signed record is intact; generate the PDF to download and share it.",
       "contract_pdf_generate": "Generate PDF",
       "contract_pdf_generating": "Generating…",
-      "contract_pdf_generate_error": "Could not generate the PDF.",
+      "contract_pdf_generate_error": "We couldn't create the PDF. Please try again.",
       "payments_placeholder": "Payment requests for this shoot will appear here.",
       "schedule": "Schedule",
       "details": "Details",
@@ -2143,7 +2143,7 @@
     },
     "pay": {
       "notFound": "This payment link is not valid.",
-      "noPage": "The payment page could not be opened.",
+      "noPage": "The payment page didn't open. Please try again.",
       "payNow": "Pay now",
       "payWithBit": "Pay with Bit",
       "paidThanks": "Thank you. This payment was received. Your receipt or invoice is on its way by email.",
@@ -3686,7 +3686,7 @@
       "error_card_already_saved": "A card is already saved for this enrolment, so monthly payments are charged to it.",
       "error_card_link_unsupported": "Saving a card isn't available with this payment provider yet.",
       "error_no_monthly_plan": "This enrolment has no monthly plan.",
-      "error_generic": "The card link could not be sent."
+      "error_generic": "We couldn't send the card link. Please try again."
     },
     "refund_payment": {
       "how_much": "How much to refund",
@@ -3755,12 +3755,12 @@
     "step_checkout": "Payment",
     "step_confirmation": "Confirmation",
     "checkout_desc": "Review and complete payment",
-    "checkout_prepare_failed": "Could not prepare enrolment for payment",
+    "checkout_prepare_failed": "We couldn't get the payment ready. Please try again.",
     "checkout_monthly_hint": "Monthly subscription — this amount is charged every month.",
     "offline_monthly_hint": "Monthly fee — paid at the studio each month (cash or bank transfer).",
     "payment_confirm_pending": "Payment received. Confirmation may take a moment.",
     "payment_failed": "Payment failed",
-    "payment_setup_failed": "Could not start payment",
+    "payment_setup_failed": "We couldn't start the payment. Please try again.",
     "mock_payment_hint": "Test payment — enter card details and pay to complete enrolment.",
     "mock_card_number": "Test card number",
     "mock_success_hint": "Use 4580458045804580 for a successful test payment.",
@@ -3853,7 +3853,7 @@
     "job_contract_agree": "I have read and agree to the contract, my details above are correct, and I understand that typing my name and ticking this box is my electronic signature.",
     "job_contract_read": "Read the full contract",
     "job_contract_hide": "Hide the contract",
-    "job_contract_view_error": "Could not load the contract. Please refresh the page and try again.",
+    "job_contract_view_error": "We couldn't load the contract. Please refresh the page and try again.",
     "waiver_already_signed": "Form signed",
     "waiver_continue_to_payment": "Continue to Payment",
     "waiver_loading": "Loading form…",
@@ -4494,8 +4494,8 @@
       "change_login_link": "Change it in Sign-in & security"
     },
     "onboarding": {
-      "title": "Provision new tenant",
-      "description": "Create and configure a tenant for a new industry or studio.",
+      "title": "Set up a new studio",
+      "description": "Create and set up a studio for a new industry or business.",
       "step_identity": "Identity",
       "step_plan": "Plan",
       "step_vertical": "Vertical",
@@ -4552,11 +4552,11 @@
       "admin_email": "Admin email (for invite instructions)",
       "admin_email_help": "After provisioning, invite this user to sign up with the new subdomain.",
       "review_title": "Review configuration",
-      "provision": "Create tenant",
-      "provisioning": "Creating tenant…",
-      "success_title": "Tenant created",
+      "provision": "Create studio",
+      "provisioning": "Creating studio…",
+      "success_title": "Studio created",
       "success_message": "Tenant {{subdomain}} is ready. Invite the admin to sign up, then assign tenant_admin role.",
-      "error_provision": "Failed to create tenant.",
+      "error_provision": "We couldn't create the studio. Please try again.",
       "back": "Back",
       "next": "Next",
       "skip_integrations": "Skip for now"
@@ -4839,7 +4839,7 @@
     "form_error": "Form error",
     "field_required": "This field is required.",
     "success_message": "Action completed successfully.",
-    "error_message": "An error occurred while processing your request.",
+    "error_message": "Something went wrong. Please try again.",
     "loading_message": "Loading data...",
     "confirm_action": "Please confirm your action.",
     "close_dialog": "Close dialog",
@@ -6243,7 +6243,7 @@
       "nothing_to_send": "nothing to send for the classes chosen",
       "result_sent": "trial link sent",
       "result_waitlisted": "added to the waiting list",
-      "result_failed": "could not send, please try again"
+      "result_failed": "couldn't send, please try again"
     }
   }
 }

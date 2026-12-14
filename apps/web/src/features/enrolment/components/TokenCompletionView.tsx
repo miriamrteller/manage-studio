@@ -15,6 +15,7 @@ import { TermPriceSummary } from '@/features/enrolment/components/TermPriceSumma
 import { ClassDiscountLines } from './ClassDiscountLines';
 import { ClassCouponBox } from './ClassCouponBox';
 import type { CheckoutChargePayload, PayPlan } from '../lib/checkoutBootstrapTypes';
+import { friendlyError } from '@/lib/userError';
 
 interface TokenCompletionViewProps {
   engagementId: string;
@@ -131,7 +132,7 @@ export function TokenCompletionView({ engagementId, effectiveToken }: TokenCompl
     return (
       <div className="max-w-lg mx-auto p-6 space-y-4">
         <p className="text-destructive">
-          {bootstrap.loadError ?? t('common.error')}
+          {friendlyError(bootstrap.loadError, t)}
         </p>
         <p className="text-sm text-gray-600">
           {t('pages.enrol_pay.error_recovery_help', {

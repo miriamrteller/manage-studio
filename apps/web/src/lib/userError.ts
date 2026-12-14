@@ -37,7 +37,7 @@ const TECHNICAL: RegExp[] = [
   /\b[a-z]+_[a-z0-9_]+\b/, // snake_case codes and table names: slug_taken, tenant_id
   /^[A-Z0-9_]{4,}$/, // bare codes: MOCK_PAYMENT_DECLINED
   /[{}<>[\]]|=>|::/,
-  /^error$/i,
+  /^(unknown )?error$/i,
 ];
 
 function messageOf(error: unknown): string {

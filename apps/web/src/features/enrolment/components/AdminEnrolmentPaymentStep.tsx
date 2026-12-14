@@ -149,7 +149,7 @@ export function AdminEnrolmentPaymentStep({
       return (
         <div className="space-y-4">
           <p className="text-sm text-destructive" role="alert">
-            {payBootstrap.loadError ?? t('enrolment.payment_setup_failed')}
+            {friendlyError(payBootstrap.loadError, t, 'enrolment.payment_setup_failed')}
           </p>
           <Button variant="outline" onClick={() => setView('choices')}>
             {t('common.back')}
