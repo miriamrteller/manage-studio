@@ -10,7 +10,6 @@ import {
   DAILY_QUESTION_LIMIT,
   MAX_REPLY_TOKENS,
   PLATFORM_DAILY_LIMIT,
-  GUIDED_SKINS,
   guideIdsFor,
   parseReply,
   replyJsonSchema,
@@ -80,9 +79,6 @@ Deno.serve(withMonitoring("assistant-chat", async (req) => {
 
   const { data: tenant } = await service.from("tenants").select("skin").eq("id", tenantId).single();
   const skin = (tenant?.skin as string | undefined) ?? "";
-  if (!GUIDED_SKINS.has(skin)) {
-    return jsonResponse({ error: "no_guides" }, 409);
-  }
 
   const { count } = await service
     .from("audit_log")

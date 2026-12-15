@@ -58,7 +58,8 @@ Deno.test("only pages in this admin's menu, or opened from one", () => {
   assert(all.some((p) => p.path === "/teach" && p.kind === "teacher"));
   assert(!pages.includes("/book"), "no bookings in this menu");
   assert(!pages.includes("/shop"), "no studio shop in this menu");
-  assertEquals(pagesFor("generic", danceMenu), []);
+  // Every kind of business gets the pages, in the base wording when it has none of its own.
+  assert(pagesFor("generic", danceMenu).some((p) => p.path === "/admin/classes/seasons"));
 });
 
 Deno.test("a question finds the page by its name and wording", () => {

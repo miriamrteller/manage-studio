@@ -104,9 +104,9 @@ function inArea(path: string, area: string): boolean {
   return path === area || path.startsWith(`${area}/`) || path.startsWith(`${area}?`);
 }
 
-/** This kind of business's own words for a page's parts. */
+/** This kind of business's own words for a page's parts (the base wording for the others). */
 function inSkinWording(skin: string, page: AppPage): PagePart[] {
-  const own = SKIN_WORDING[skin];
+  const own = SKIN_WORDING[skin] ?? { en: {}, he: {} };
   return page.parts.map((p) => ({
     part: p.part,
     shared: p.shared === true,
@@ -120,11 +120,10 @@ function inSkinWording(skin: string, page: AppPage): PagePart[] {
  * from one of those (a person's page, the client import) under that menu name, plus the
  * teachers' page and the pages their clients see (for the areas in their menu). An admin page
  * not in the menu is left out (a feature the studio hasn't got). With no menu (an older app),
- * every page counts, admin pages named by their address. A kind of business the assistant
- * doesn't answer for gets nothing.
+ * every page counts, admin pages named by their address. Every kind of business gets the
+ * pages, in its own wording where it has one.
  */
 export function pagesFor(skin: string, menu: MenuPage[] | null | undefined): MapPage[] {
-  if (!SKIN_WORDING[skin]) return [];
   const hasMenu = !!menu && menu.length > 0;
   const labels = new Map((menu ?? []).map((m) => [m.path, m.label]));
   const menuPaths = [...labels.keys()].map((path) => path.split("?")[0]);

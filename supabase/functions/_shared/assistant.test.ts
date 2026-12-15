@@ -2,7 +2,6 @@ import { assert, assertEquals } from "https://deno.land/std@0.224.0/assert/mod.t
 import {
   buildSystemPrompt,
   buildUserContent,
-  GUIDED_SKINS,
   guideIdsFor,
   parseReply,
   replyJsonSchema,
@@ -31,7 +30,11 @@ Deno.test("each kind of business gets only its own guides", () => {
   assert(!ids.includes("new_class"));
   assert(dance.includes("business_details") && ids.includes("business_details"));
   assertEquals(guideIdsFor("en", "generic"), []);
-  assert(GUIDED_SKINS.has("photographer") && GUIDED_SKINS.has("dance-studio") && !GUIDED_SKINS.has("generic"));
+  // Every kind of business is answered: one with no guides answers from the app pages.
+  assert(buildSystemPrompt("en", "generic").includes("No guides for this kind of business yet"));
+  const noGuides = replyJsonSchema([]) as { properties: { guide_ids: { items: { enum: string[] } } } };
+  assertEquals(noGuides.properties.guide_ids.items.enum, [""]);
+  assertEquals(parseReply(JSON.stringify({ answer: "Open Clients.", guide_ids: [""], show_me: "", open_page: "", unknown: false, unknown_reason: "", prefill: { kind: "none", client_name: "", client_email: "", client_phone: "", package_name: "", date: "", time: "", location: "", name: "", price: "", duration_hours: "" } }), [], "generic")?.guideIds, []);
   const prompt = buildSystemPrompt("en", "dance-studio");
   assert(prompt.includes('<guide id="new_class">'));
   assert(!prompt.includes('<guide id="new_shoot">'));
