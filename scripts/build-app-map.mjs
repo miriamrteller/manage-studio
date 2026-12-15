@@ -1,34 +1,41 @@
 #!/usr/bin/env node
 /**
- * Build the "app map" Ask OpalSwift searches (supabase/functions/_shared/app-map.ts):
- * for every studio admin page, the words on it (headings, buttons, field names,
- * hints) in English and Hebrew, in each guided kind of business's own wording.
+ * Build the "app map" Ask OpalSwift searches (supabase/functions/_shared/app-map.ts),
+ * straight from the app's code, so the code is the source of truth for "how do I…"
+ * and "where is…". For every page in the router (the studio's admin pages and
+ * Settings tabs, the teachers' page, and the pages clients see), it lists the parts
+ * the page is made of (the page itself, its dialogs, forms and panels, followed
+ * through the imports) and the words each part shows (headings, buttons, field
+ * names, hints, messages), in English and Hebrew, with each guided kind of
+ * business's own wording.
  *
- * It reads only the app's own wording: the admin routes in apps/web/src/router.tsx,
- * the Settings tabs, the translation keys each page's code uses, and
- * apps/web/src/i18n (with the vertical overlays). No code, secrets or studio data
- * go into it.
+ * It reads only the app's own code and wording: apps/web/src/router.tsx, the
+ * Settings tabs, the translation keys each file uses, and apps/web/src/i18n (with
+ * the vertical overlays). No secrets or studio data go into it.
  *
- * Run after changing an admin page or its wording: `node scripts/build-app-map.mjs`.
- * apps/web/src/__tests__/assistant-app-map.test.ts fails if it is stale.
+ * CI keeps it current: apps/web/src/__tests__/assistant-app-map.test.ts fails when it
+ * is stale, or when a page or a file with wording is missing from it. To refresh it:
+ * `node scripts/build-app-map.mjs`.
  */
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
-import { dirname, join, relative } from 'node:path';
+import { basename, dirname, join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const src = join(root, 'apps/web/src');
 
-/** The kinds of business Ask OpalSwift has guides for, and their wording overlay. */
+/** The kinds of business Ask OpalSwift answers for, and their wording overlay. */
 const SKIN_OVERLAYS = { photographer: 'photographer', 'dance-studio': 'dance' };
-/** A file reached from more pages than this is shared (layout, buttons): its words belong to no page. */
+/** A part reached from more pages than this is shared (a dialog used in many places). */
 const SHARED_FILE_PAGES = 3;
-/** How many imports deep a page's own components are followed. */
-const IMPORT_DEPTH = 3;
-/** Wording used on more pages than this is left out (Save, Cancel, Loading). */
-const COMMON_KEY_PAGES = 6;
-/** Pages left out: the Help page is the guides themselves. */
-const LEFT_OUT = new Set(['/admin/help']);
+/** How many imports deep a page's parts are followed: deep enough for a dialog inside a tab inside a page. */
+const IMPORT_DEPTH = 8;
+/** Short wording (a few words) used on more pages than this is left out: Save, Cancel, Loading. */
+const COMMON_TEXT_PAGES = 6;
+const COMMON_TEXT_WORDS = 3;
+/** Pages left out: the Help page is the guides themselves; a student sees the portal page; legal texts and sign-in plumbing say nothing about how to do things. */
+const LEFT_OUT = new Set(['/admin/help', '/dashboard', '/dashboard/student', '/legal', '/unsubscribe']);
+const LEFT_OUT_PREFIXES = ['/admin/dev', '/dashboard/admin', '/platform', '/auth', '/embed', '/legal-pack'];
 /** Characters per string kept; long hints are cut. */
 const MAX_STRING_CHARS = 160;
 /** Folders whose files are never a page's own (shared building blocks). */
@@ -93,9 +100,10 @@ function isSkipped(file) {
   return rel.includes('__tests__') || /\.test\.tsx?$/.test(rel) || SKIP_DIRS.some((dir) => rel.startsWith(dir));
 }
 
-/** The page's own files: the start files and what they import, a few levels deep. */
+/** The page's own files, nearest first: the start files and what they import, several levels deep. */
 function filesFrom(startFiles) {
   const seen = new Set(startFiles);
+  const ordered = [...startFiles];
   let frontier = [...startFiles];
   for (let depth = 0; depth < IMPORT_DEPTH; depth++) {
     const next = [];
@@ -103,35 +111,55 @@ function filesFrom(startFiles) {
       for (const { file: target } of importsOf(file)) {
         if (seen.has(target) || isSkipped(target)) continue;
         seen.add(target);
+        ordered.push(target);
         next.push(target);
       }
     }
     frontier = next;
   }
-  return seen;
+  return ordered;
 }
 
-/** Admin pages: path → the files that make the page (detail pages fold into their list page). */
-function adminPages() {
-  const routerFile = join(src, 'router.tsx');
-  const router = read(routerFile);
+/** Lazy page components in the router: component name → file. */
+function routerComponents(routerFile, router) {
   const lazyFiles = new Map();
   for (const m of router.matchAll(/const (\w+) = lazy\(\(\) => import\("([^"]+)"\)(?:\.then\(\(m\) => \(\{ default: m\.(\w+) \}\)\))?\);/g)) {
     const file = resolveImport(routerFile, m[2]);
     if (file) lazyFiles.set(m[1], file);
   }
+  return lazyFiles;
+}
+
+/** /enrol/pay/:engagementId → /enrol/pay: one entry for a page whatever record it shows. */
+const withoutParams = (path) => path.split('/:')[0].replace(/\/\*$/, '') || '/';
+
+/**
+ * Every page in the router, by who uses it: the studio's admin pages, the teachers' page,
+ * and the pages the studio's clients see (booking, enrolling, paying, their own page).
+ * Platform pages, old addresses that forward, sign-in plumbing and dev pages are left out.
+ * Detail pages fold into their list page (admin/people/:personId → /admin/people).
+ */
+function routerPages() {
+  const routerFile = join(src, 'router.tsx');
+  const router = read(routerFile);
+  const lazyFiles = routerComponents(routerFile, router);
   const pages = new Map();
-  for (const m of router.matchAll(/\{ path: "(admin[^"]*)", element: <AdminRoute><(\w+) \/><\/AdminRoute> \}/g)) {
-    const [, routePath, component] = m;
-    if (routePath.startsWith('admin/dev/')) continue;
-    const file = lazyFiles.get(component);
+  const add = (kind, path, file) => {
+    const entry = pages.get(path) ?? { kind, files: [] };
+    if (!entry.files.includes(file)) entry.files.push(file);
+    pages.set(path, entry);
+  };
+  for (const m of router.matchAll(/\{\s*(?:index: true|path: ["']([^"']+)["']),\s*element: ([^\n]*?)\s*\},?\s*$/gm)) {
+    const [, routePath = '', element] = m;
+    const component = element.match(/<(\w+)\s*\/>/)?.[1];
+    const file = component && lazyFiles.get(component);
     if (!file) continue;
-    // admin/people/:personId → /admin/people (a person's page opens from the list).
-    const path = `/${routePath.split('/:')[0]}`;
-    if (LEFT_OUT.has(path)) continue;
-    const files = pages.get(path) ?? [];
-    files.push(file);
-    pages.set(path, files);
+    const path = withoutParams(`/${routePath}`.replace(/^\/+/, '/'));
+    if (LEFT_OUT.has(path) || LEFT_OUT_PREFIXES.some((prefix) => path.startsWith(prefix))) continue;
+    if (element.startsWith('<AdminRoute>')) {
+      if (path.startsWith('/admin')) add('admin', path, file);
+    } else if (element.startsWith('<TeacherRoute>')) add('teacher', path, file);
+    else if (!/^<(SuperAdminRoute|AdminRoute)>/.test(element) && !path.startsWith('/admin')) add('client', path, file);
   }
 
   // Settings: one page per tab (?tab=…), each its own form.
@@ -144,13 +172,13 @@ function adminPages() {
   tabs.forEach(([, id, component], index) => {
     const path = index === 0 ? '/admin/settings' : `/admin/settings?tab=${id}`;
     if (imported.has(component)) {
-      pages.set(path, [imported.get(component)]);
+      pages.set(path, { kind: 'admin', files: [imported.get(component)] });
       return;
     }
     // A tab made in the page itself: the forms its function uses.
     const body = settings.match(new RegExp(`function ${component}\\([\\s\\S]*?\\n}`))?.[0] ?? '';
     const used = [...imported.entries()].filter(([name]) => new RegExp(`<${name}\\b`).test(body)).map(([, file]) => file);
-    pages.set(path, used);
+    pages.set(path, { kind: 'admin', files: used });
   });
   return pages;
 }
@@ -174,11 +202,36 @@ function clean(text) {
   return plain.length > MAX_STRING_CHARS ? `${plain.slice(0, MAX_STRING_CHARS - 1)}…` : plain;
 }
 
-export function buildAppMapSource() {
-  const pages = adminPages();
-  const pageFiles = new Map([...pages].map(([path, files]) => [path, filesFrom(files)]));
+/** RecordAnyPaymentForm.tsx → "Record any payment form"; features/foo/index.tsx → "Foo". */
+export function partName(file) {
+  const name = basename(file).replace(/\.tsx?$/, '');
+  const word = name === 'index' ? basename(dirname(file)) : name;
+  const spaced = word
+    .replace(/[-_]+/g, ' ')
+    .replace(/([a-z0-9])([A-Z])/g, '$1 $2')
+    .replace(/([A-Z]+)([A-Z][a-z])/g, '$1 $2')
+    .trim()
+    .toLowerCase();
+  return spaced.charAt(0).toUpperCase() + spaced.slice(1);
+}
 
-  // Files several pages share (a dialog used everywhere) say nothing about one page.
+/** Translation keys a file uses, in the order they appear. */
+function keysOf(file, known) {
+  const keys = [];
+  for (const m of read(file).matchAll(/['"`]([a-z][A-Za-z0-9_]*(?:\.[A-Za-z0-9_]+)+)['"`]/g)) {
+    if (known.has(m[1]) && !keys.includes(m[1])) keys.push(m[1]);
+  }
+  return keys;
+}
+
+const wordCount = (text) => text.split(' ').filter(Boolean).length;
+
+/** Everything the map is built from, for the build and for the coverage test. */
+export function collectAppMap() {
+  const pages = routerPages();
+  const pageFiles = new Map([...pages].map(([path, { files }]) => [path, filesFrom(files)]));
+
+  // How many pages reach each file: a dialog used on many pages is shared.
   const reach = new Map();
   for (const files of pageFiles.values()) for (const file of files) reach.set(file, (reach.get(file) ?? 0) + 1);
 
@@ -194,53 +247,73 @@ export function buildAppMapSource() {
     };
   }
 
-  const keysByPage = new Map();
+  // Page → parts → keys. A key shows once per page, in the nearest part that uses it.
+  const keysOfFile = new Map();
+  const pageParts = new Map();
   for (const [path, files] of pageFiles) {
-    const startFiles = new Set(pages.get(path));
-    const keys = [];
-    for (const file of [...files].sort()) {
-      if (!startFiles.has(file) && (reach.get(file) ?? 0) > SHARED_FILE_PAGES) continue;
-      for (const m of read(file).matchAll(/['"`]([a-z][A-Za-z0-9_]*(?:\.[A-Za-z0-9_]+)+)['"`]/g)) {
-        if (base.en.has(m[1]) && !keys.includes(m[1])) keys.push(m[1]);
-      }
+    const startFiles = new Set(pages.get(path).files);
+    const used = new Set();
+    const parts = [];
+    for (const file of files) {
+      if (!keysOfFile.has(file)) keysOfFile.set(file, keysOf(file, base.en));
+      const keys = keysOfFile.get(file).filter((key) => !used.has(key));
+      keys.forEach((key) => used.add(key));
+      if (keys.length === 0) continue;
+      const shared = !startFiles.has(file) && (reach.get(file) ?? 0) > SHARED_FILE_PAGES;
+      parts.push({ file, part: partName(file), shared, keys });
     }
-    keysByPage.set(path, keys);
+    pageParts.set(path, parts);
   }
 
-  // Words on many pages ("Save", "Cancel", "Loading...") say nothing about where a thing is.
-  const keyPages = new Map();
-  for (const keys of keysByPage.values()) for (const key of keys) keyPages.set(key, (keyPages.get(key) ?? 0) + 1);
-  for (const [path, keys] of keysByPage) keysByPage.set(path, keys.filter((key) => keyPages.get(key) <= COMMON_KEY_PAGES));
+  // Short wording on many pages ("Save", "Cancel", "Loading...") says nothing about where a thing is.
+  const textPages = new Map();
+  for (const parts of pageParts.values()) {
+    const texts = new Set(parts.flatMap((p) => p.keys.map((key) => clean(base.en.get(key)))));
+    for (const text of texts) textPages.set(text, (textPages.get(text) ?? 0) + 1);
+  }
+  const isCommon = (text) => wordCount(text) <= COMMON_TEXT_WORDS && (textPages.get(text) ?? 0) > COMMON_TEXT_PAGES;
 
   const map = {};
-  for (const skin of Object.keys(SKIN_OVERLAYS)) {
-    map[skin] = {};
-    for (const [path, keys] of [...keysByPage].sort(([a], [b]) => a.localeCompare(b))) {
-      const words = {};
-      for (const lang of ['en', 'he']) {
-        const list = [];
-        for (const key of keys) {
-          const text = overlays[skin][lang].get(key) ?? base[lang].get(key);
-          const value = text ? clean(text) : '';
-          if (value.length > 1 && !list.includes(value)) list.push(value);
+  const wording = {};
+  for (const skin of Object.keys(SKIN_OVERLAYS)) wording[skin] = { en: {}, he: {} };
+  for (const [path, parts] of [...pageParts].sort(([a], [b]) => a.localeCompare(b))) {
+    const seen = { en: new Set(), he: new Set() };
+    const out = [];
+    for (const { part, shared, keys } of parts) {
+      const words = { en: [], he: [] };
+      for (const key of keys) {
+        if (isCommon(clean(base.en.get(key)))) continue;
+        for (const lang of ['en', 'he']) {
+          const raw = base[lang].get(key);
+          const value = raw ? clean(raw) : '';
+          if (value.length <= 1 || seen[lang].has(value)) continue;
+          seen[lang].add(value);
+          words[lang].push(value);
+          // Where a kind of business words it differently, its own wording.
+          for (const skin of Object.keys(SKIN_OVERLAYS)) {
+            const own = overlays[skin][lang].get(key);
+            if (own && clean(own) !== value && !(value in wording[skin][lang])) wording[skin][lang][value] = clean(own);
+          }
         }
-        words[lang] = list;
       }
-      map[skin][path] = words;
+      if (words.en.length === 0) continue;
+      out.push({ part, ...(shared ? { shared: true } : {}), en: words.en, he: words.he });
     }
-    // The same words from different keys ("Cancel") count as common too.
-    for (const lang of ['en', 'he']) {
-      const pagesWith = new Map();
-      for (const words of Object.values(map[skin])) for (const text of words[lang]) pagesWith.set(text, (pagesWith.get(text) ?? 0) + 1);
-      for (const words of Object.values(map[skin])) words[lang] = words[lang].filter((text) => pagesWith.get(text) <= COMMON_KEY_PAGES);
-    }
-    for (const [path, words] of Object.entries(map[skin])) if (words.en.length === 0) delete map[skin][path];
+    if (out.length > 0) map[path] = { kind: pages.get(path).kind, parts: out };
   }
+  return { map, wording, pageParts, keysOfFile, base, isCommon };
+}
 
-  return `/** Generated by scripts/build-app-map.mjs from apps/web/src (admin pages and their wording) — do not edit. */
-export type AppPageWords = { en: string[]; he: string[] };
-/** For each guided kind of business (tenants.skin): admin page address → the words on that page. */
-export const APP_MAP: Record<string, Record<string, AppPageWords>> = ${JSON.stringify(map, null, 1)};
+export function buildAppMapSource() {
+  const { map, wording } = collectAppMap();
+  return `/** Generated by scripts/build-app-map.mjs from apps/web/src (every page, its parts and their wording) — do not edit. */
+export type AppPagePart = { part: string; shared?: true; en: string[]; he: string[] };
+/** admin: a page of the studio's admin; teacher: the teachers' page; client: a page the studio's clients see. */
+export type AppPage = { kind: "admin" | "teacher" | "client"; parts: AppPagePart[] };
+/** Page address → the parts the page is made of (the page, its dialogs, forms and panels) and the words each shows. */
+export const APP_PAGES: Record<string, AppPage> = ${JSON.stringify(map, null, 1)};
+/** For each kind of business the assistant answers for (tenants.skin): wording that differs from the base, base → its own. */
+export const SKIN_WORDING: Record<string, { en: Record<string, string>; he: Record<string, string> }> = ${JSON.stringify(wording, null, 1)};
 `;
 }
 
