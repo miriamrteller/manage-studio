@@ -29,10 +29,11 @@ const never = () => false;
 const base = { trialAhead: false, sentBefore: 0, sessions: [], isOff: never };
 
 describe('enrolRemindersOn / isOpenLead', () => {
-  it('is off unless switched on', () => {
-    expect(enrolRemindersOn({})).toBe(false);
+  it('is on unless the studio switched it off', () => {
+    expect(enrolRemindersOn({})).toBe(true);
+    expect(enrolRemindersOn(null)).toBe(true);
     expect(enrolRemindersOn({ enrol: true })).toBe(true);
-    expect(enrolRemindersOn(null)).toBe(false);
+    expect(enrolRemindersOn({ enrol: false })).toBe(false);
   });
 
   it('skips won, lost, linked or email-less leads', () => {

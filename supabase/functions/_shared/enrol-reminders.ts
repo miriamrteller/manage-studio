@@ -3,8 +3,10 @@
  * class or sent an enquiry, but have not enrolled, get a short "reminder to
  * enrol" email, timed before their class where we know it.
  *
- * Switched on per studio with tenants.class_reminders.enrol (Notifications ->
- * Automatic emails). run-class-reminders sends them (enrol-reminder-send.ts).
+ * On for every studio that has classes (owner, 15 Dec 2026: what she asks for
+ * ships switched on). A studio can switch them off in Notifications ->
+ * Automatic emails (tenants.class_reminders.enrol = false).
+ * run-class-reminders sends them (enrol-reminder-send.ts).
  *
  * The rules (pure, no I/O):
  *  - who: an open lead (not won, not lost, not linked to an enrolment) with an
@@ -31,8 +33,10 @@ export const ENROL_DAYS_AFTER = [2, 7, 14] as const;
 /** Lead stages that are still open (class and photographer pipelines). */
 const CLOSED_STAGES = new Set(["won", "lost"]);
 
+/** On unless the studio switched them off (class_reminders.enrol = false). */
 export function enrolRemindersOn(raw: unknown): boolean {
-  return !!raw && typeof raw === "object" && !Array.isArray(raw) && (raw as Record<string, unknown>).enrol === true;
+  const obj = raw && typeof raw === "object" && !Array.isArray(raw) ? (raw as Record<string, unknown>) : {};
+  return obj.enrol !== false;
 }
 
 export interface EnrolLead {

@@ -136,6 +136,15 @@ export async function runEnrolReminders(
   counts: Counts,
 ): Promise<void> {
   if (!enrolRemindersOn(tenant.class_reminders)) return;
+  // Only studios that run classes: nobody else has anything to enrol in.
+  const { count: classCount, error: classError } = await service
+    .from("offerings")
+    .select("id", { count: "exact", head: true })
+    .eq("tenant_id", tenant.id)
+    .eq("offering_type", "class")
+    .eq("status", "active");
+  if (classError) throw classError;
+  if (!classCount) return;
 
   const since = new Date(Date.now() - LOOKBACK_DAYS * 24 * 3600 * 1000).toISOString();
   const { data: leadRows, error: leadError } = await service

@@ -22,6 +22,7 @@ import { leadCaptchaPasses, leadEmailProblem, normaliseCampaign } from "../_shar
 import { assessLeadSpam, filledTooFast } from "../_shared/crm-contract/lead-spam.ts";
 import { enquiryUsesStudioEmail } from "../_shared/crm-contract/studio-own-email.ts";
 import { startLeadTrial, type LeadTrialResult } from "../_shared/lead-trial.ts";
+import { parseTrialConfig, trialOfferingId } from "../_shared/trial-reminders.ts";
 import {
   asksForTrial,
   FORM_TIME_ZONE,
@@ -262,7 +263,7 @@ Deno.serve(withMonitoring("crm-lead-capture", async (req) => {
 
     const { data: tenant, error: tenantError } = await service
       .from("tenants")
-      .select(`${LEAD_TENANT_COLUMNS}, skin, business_preset, lead_form, lead_thank_you`)
+      .select(`${LEAD_TENANT_COLUMNS}, skin, business_preset, lead_form, lead_thank_you, class_reminders`)
       .eq("subdomain", payload.tenantSubdomain.toLowerCase())
       .single();
     if (tenantError || !tenant) {
@@ -273,6 +274,7 @@ Deno.serve(withMonitoring("crm-lead-capture", async (req) => {
       business_preset: string | null;
       lead_form: unknown;
       lead_thank_you: unknown;
+      class_reminders: unknown;
     };
 
     if (await enquiryUsesStudioEmail(service, leadTenant.id, payload.email)) {
@@ -380,8 +382,15 @@ Deno.serve(withMonitoring("crm-lead-capture", async (req) => {
       lastCommunicationNote: nonEmpty(payload.message),
     };
 
+    // The class picked on the studio's own "Which class?" question (a custom
+    // question, mapped to classes in the free trial settings, class_reminders.trial):
+    // the lead is linked to that class, like the built-in class question does.
+    const trialConfig = parseTrialConfig(leadTenant.class_reminders);
+    const pickedClass = trialConfig ? trialOfferingId(trialConfig, checked.answers) : null;
+
     const formColumns = {
       ...(namedForm?.offering_id && !checked.columns.offering_id ? { offering_id: namedForm.offering_id } : {}),
+      ...(pickedClass && !checked.columns.offering_id ? { offering_id: pickedClass } : {}),
       ...checked.columns,
       ...(enquiryPackage && !checked.columns.offering_id && !namedForm?.offering_id ? { offering_id: enquiryPackage.id } : {}),
       ...(shoot ? { event_date: shoot.date, ...(shoot.offeringId ? { offering_id: shoot.offeringId } : {}) } : {}),
