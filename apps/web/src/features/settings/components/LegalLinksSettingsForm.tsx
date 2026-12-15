@@ -5,6 +5,7 @@ import { Button } from '@/components/ui/button';
 import { supabase } from '@/lib/supabase';
 import { useTenant } from '@/hooks/useTenant';
 import queryClient from '@/lib/query-client';
+import { friendlyError } from '@/lib/userError';
 
 const FIELDS = [
   { key: 'privacy_policy_url', label: 'legal.settings_privacy_url' },
@@ -62,7 +63,7 @@ export function LegalLinksSettingsForm() {
       setMessage(t('legal.settings_saved'));
       await queryClient.invalidateQueries({ queryKey: ['tenant'] });
     },
-    onError: (err: Error) => setMessage(err.message),
+    onError: (err: Error) => setMessage(friendlyError(err, t)),
   });
 
   if (!tenant) return null;

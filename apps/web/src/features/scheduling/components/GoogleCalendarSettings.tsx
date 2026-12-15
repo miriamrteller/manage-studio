@@ -5,6 +5,7 @@ import { FEATURES } from '@shared/index';
 import { useFeatureGate } from '@/hooks/useFeatureGate';
 import { Button } from '@/components/ui/button';
 import { GoogleCalendarService } from '../googleCalendarService';
+import { friendlyError } from '@/lib/userError';
 
 export function GoogleCalendarSettings() {
   const { t } = useTranslation();
@@ -29,7 +30,7 @@ export function GoogleCalendarSettings() {
     try {
       await GoogleCalendarService.start();
     } catch (e) {
-      setError(e instanceof Error ? e.message : String(e));
+      setError(friendlyError(e, t));
       setBusy(false);
     }
   }
@@ -41,7 +42,7 @@ export function GoogleCalendarSettings() {
       await GoogleCalendarService.disconnect();
       await queryClient.invalidateQueries({ queryKey: ['googleCalendarConnection'] });
     } catch (e) {
-      setError(e instanceof Error ? e.message : String(e));
+      setError(friendlyError(e, t));
     } finally {
       setBusy(false);
     }

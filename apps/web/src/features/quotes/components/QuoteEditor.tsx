@@ -7,6 +7,7 @@ import { useQuoteMutations, useQuotePackages } from '../hooks/useQuotes';
 import { QuoteLinesEditor } from './QuoteLinesEditor';
 import { QuoteTermsFields } from './QuoteTermsFields';
 import { QuoteTotalsSummary } from './QuoteTotalsSummary';
+import { friendlyError } from '@/lib/userError';
 
 interface QuoteEditorProps {
   initial: QuoteDraft;
@@ -67,7 +68,7 @@ export function QuoteEditor({ initial, currency, editable, onSaved, canEmail = f
       </section>
       {(validationError || save.error) && (
         <div className="alert-error" role="alert">
-          {validationError ?? save.error?.message}
+          {validationError ?? (save.error ? friendlyError(save.error, t) : null)}
         </div>
       )}
       {editable && (

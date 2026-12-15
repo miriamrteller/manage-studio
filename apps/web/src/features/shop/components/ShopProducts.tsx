@@ -15,6 +15,7 @@ import {
   type ShopProduct,
   type ShopVariant,
 } from '../services/studioShopService';
+import { friendlyError } from '@/lib/userError';
 
 interface SizeDraft {
   id?: string;
@@ -80,7 +81,7 @@ export function ShopProducts() {
         <ProductForm
           draft={draft}
           saving={save.isPending}
-          error={save.error ? (save.error as Error).message : null}
+          error={save.error ? friendlyError(save.error, t) : null}
           onCancel={() => { save.reset(); setDraft(null); }}
           onSave={(d, oldImage) =>
             save.mutate(

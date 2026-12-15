@@ -5,6 +5,7 @@ import { Button } from '@/components/ui/button';
 import { supabase } from '@/lib/supabase';
 import { useTenant } from '@/hooks/useTenant';
 import queryClient from '@/lib/query-client';
+import { friendlyError } from '@/lib/userError';
 
 /** With no invoicing service there are no credentials to enter. */
 export function InvoicingSettingsForm() {
@@ -46,7 +47,7 @@ function InvoicingKeysForm() {
       setMessage(t('settings.invoicing.saved', { defaultValue: 'Invoicing credentials saved.' }));
       await queryClient.invalidateQueries({ queryKey: ['tenant'] });
     },
-    onError: (err: Error) => setMessage(err.message),
+    onError: (err: Error) => setMessage(friendlyError(err, t)),
   });
 
   const testMutation = useMutation({
@@ -64,7 +65,7 @@ function InvoicingKeysForm() {
         }),
       );
     },
-    onError: (err: Error) => setMessage(err.message),
+    onError: (err: Error) => setMessage(friendlyError(err, t)),
   });
 
   return (

@@ -20,6 +20,7 @@ import { SendGalleryButton } from './SendGallery';
 import { hasGalleryToSend } from '../lib/galleryToSend';
 import { useGalleryLastSent } from '../hooks/useSendShootGallery';
 import { ProjectQuoteButton } from '@/features/quotes/components/ProjectQuoteButton';
+import { friendlyError } from '@/lib/userError';
 
 /**
  * Admin job ("Shoot") detail: client, package, date/time, location, status,
@@ -48,7 +49,7 @@ export function JobDetail({ engagementId }: { engagementId: string }) {
   if (error) {
     return (
       <div className="alert-error" role="alert">
-        {error.message}
+        {friendlyError(error, t)}
       </div>
     );
   }

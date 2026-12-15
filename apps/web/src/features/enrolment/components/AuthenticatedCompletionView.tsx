@@ -21,6 +21,7 @@ import { ClassCouponBox } from './ClassCouponBox';
 import type { CheckoutChargePayload, PayPlan } from '../lib/checkoutBootstrapTypes';
 import { ConfirmDirectPayment } from '@/features/pay-direct/ConfirmDirectPayment';
 import { invalidateAfterOfflinePayment } from '@/features/students/lib/offlinePaymentCaches';
+import { friendlyError } from '@/lib/userError';
 
 interface AuthenticatedCompletionViewProps {
   engagementId: string | undefined;
@@ -125,7 +126,7 @@ export function AuthenticatedCompletionView({ engagementId }: AuthenticatedCompl
     return (
       <div className="max-w-lg mx-auto p-6 space-y-4">
         <p className="text-destructive">
-          {bootstrap.loadError ?? t('common.error')}
+          {friendlyError(bootstrap.loadError, t)}
         </p>
         <Button variant="outline" onClick={() => navigate('/classes')}>
           {t('common.back')}

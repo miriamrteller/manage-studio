@@ -5,6 +5,7 @@ import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } f
 import { useAuthSession } from '@/hooks/useAuth';
 import { supabase } from '@/lib/supabase';
 import { resolveAuthErrorMessage } from '@/lib/authErrors';
+import { friendlyError } from '@/lib/userError';
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
@@ -110,7 +111,7 @@ export function ChangeLoginEmail() {
       )}
       {status.kind === 'error' && (
         <p role="alert" className="text-sm text-red-700">
-          {status.message}
+          {friendlyError(status, t)}
         </p>
       )}
     </div>

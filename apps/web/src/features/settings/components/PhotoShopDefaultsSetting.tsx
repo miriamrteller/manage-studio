@@ -6,6 +6,7 @@ import { Input } from '@/components/ui/input';
 import { useTenant } from '@/hooks/useTenant';
 import { usePhotoShopEnabled, useStudioPhotoShopDefaults } from '@/features/jobs/hooks/usePhotoShop';
 import { DEFAULT_GALLERY_OPEN_DAYS, majorToMinor, minorToMajor } from '@/features/jobs/services/photoShopService';
+import { friendlyError } from '@/lib/userError';
 
 /**
  * Photo shop › Prices: photo shop defaults, copied into each new shoot's shop
@@ -100,7 +101,7 @@ function PhotoShopDefaultsForm() {
           {saved ? t('settings.photo_shop.saved') : ''}
         </span>
       </div>
-      {save.error && <p role="alert" className="text-sm text-error">{(save.error as Error).message}</p>}
+      {save.error && <p role="alert" className="text-sm text-error">{friendlyError(save.error, t)}</p>}
     </section>
   );
 }

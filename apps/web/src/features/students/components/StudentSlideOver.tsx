@@ -36,6 +36,7 @@ import { personPagePath } from '@/features/people/lib/personPagePath';
 import { PersonBookings } from './PersonBookings';
 import { DeleteClientDialog } from '@/features/people/components/DeleteClientDialog';
 import { ClientActions } from '@/features/client-actions/ClientActions';
+import { friendlyError } from '@/lib/userError';
 
 interface StudentSlideOverProps {
   personId: string;
@@ -138,7 +139,7 @@ export function StudentSlideOver({
       });
       setIsEditingContact(false);
     } catch (err) {
-      setContactSaveError(err instanceof Error ? err.message : t('common.error'));
+      setContactSaveError(friendlyError(err, t));
     } finally {
       setContactSaving(false);
     }

@@ -13,6 +13,7 @@ import {
   type ConsentState,
 } from '@/legal/consents';
 import { useLegalLang } from '@/legal/useLegalDocument';
+import { friendlyError } from '@/lib/userError';
 
 export interface PersonConsentPanelProps {
   tenantId: string;
@@ -87,7 +88,7 @@ export function PersonConsentPanel({
       await queryClient.invalidateQueries({ queryKey: ['person', personId] });
       setMessage(t('legal.consents.saved'));
     } catch (err) {
-      setMessage(err instanceof Error ? err.message : t('common.error'));
+      setMessage(friendlyError(err, t));
     } finally {
       setSaving(false);
     }

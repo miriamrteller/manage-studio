@@ -30,6 +30,7 @@ import {
 import { readSpreadsheet, SpreadsheetError, type SheetData } from './readSpreadsheet';
 import { FinanceImportService, type ImportResult } from './financeImportService';
 import { ImportedReceipts } from './ImportedReceipts';
+import { friendlyError } from '@/lib/userError';
 
 const SHEET_KINDS: SheetKind[] = ['mixed', 'expenses', 'income', 'receipts'];
 const NEW_CATEGORY = '__new__';
@@ -467,7 +468,7 @@ export function FinanceImport() {
             )}
             {importMutation.error && (
               <div className="alert-error" role="alert">
-                {t('finance.import.error_import', { message: importMutation.error.message })}
+                {t('finance.import.error_import', { message: friendlyError(importMutation.error, t) })}
               </div>
             )}
             <Button
@@ -507,7 +508,7 @@ export function FinanceImport() {
         <h2 className="text-xl font-semibold">{t('finance.import.history_title')}</h2>
         {undoMutation.error && (
           <div className="alert-error" role="alert">
-            {undoMutation.error.message}
+            {friendlyError(undoMutation.error, t)}
           </div>
         )}
         {batchesQuery.data && batchesQuery.data.length === 0 && (

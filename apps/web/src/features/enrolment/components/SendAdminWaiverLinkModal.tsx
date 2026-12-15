@@ -5,6 +5,7 @@ import { Button } from '@/components/ui/button';
 import { AdminEnrolmentService } from '../lib/adminEnrolmentService';
 import type { Tenant } from '@shared/schemas';
 import { NoInsuranceSendReminder } from '@/components/legal/NoInsuranceSendReminder';
+import { friendlyError } from '@/lib/userError';
 
 export interface SendAdminWaiverLinkModalProps {
   open: boolean;
@@ -81,7 +82,7 @@ export function SendAdminWaiverLinkModal({
           : t('pages.admin_enrol.waiver_link_not_emailed', { email }),
       );
     } catch (err) {
-      setError(err instanceof Error ? err.message : t('common.error'));
+      setError(friendlyError(err, t));
     } finally {
       setIsSubmitting(false);
     }

@@ -7,6 +7,7 @@ import { useTenant } from '@/hooks/useTenant';
 import queryClient from '@/lib/query-client';
 import { functionInvokeErrorMessage, parseFunctionInvokeBody } from '@/lib/parseFunctionInvokeError';
 import { isProviderSwitchBlockedError } from '@/lib/providerPairing';
+import { friendlyError } from '@/lib/userError';
 
 /** The platform's encryption key is not set, so nothing can be stored or read back. */
 export function isEncryptionKeyMissing(message: string | null | undefined): boolean {
@@ -32,7 +33,7 @@ export function YpaySettingsForm() {
       ? t('settings.ypay.encryption_missing')
       : isProviderSwitchBlockedError({ message: raw })
         ? t('settings.offline_payments.switch_contact_support')
-        : raw;
+        : friendlyError(raw, t);
 
   const saveMutation = useMutation({
     mutationFn: async () => {
@@ -85,7 +86,7 @@ export function YpaySettingsForm() {
       setDocMessage({ kind: 'ok', text: t('settings.ypay.document_saved') });
       await queryClient.invalidateQueries({ queryKey: ['ypay-document-type'] });
     },
-    onError: (err: Error) => setDocMessage({ kind: 'error', text: err.message }),
+    onError: (err: Error) => setDocMessage({ kind: 'error', text: friendly(err.message) }),
   });
 
   const missing = !clientId.trim() || !clientSecret.trim();

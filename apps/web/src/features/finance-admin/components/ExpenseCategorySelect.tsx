@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/button';
 import { useExpenseCategories } from '../hooks/useExpenses';
 import { expenseCategoryName, expenseLanguage } from '../lib/expenseCategoryName';
+import { friendlyError } from '@/lib/userError';
 
 const CREATE_CATEGORY_VALUE = '__create__';
 
@@ -65,7 +66,7 @@ export function ExpenseCategorySelect({
       setShowCreate(false);
       onChange(created.id);
     } catch (err) {
-      setCreateError(err instanceof Error ? err.message : t('common.error'));
+      setCreateError(friendlyError(err, t));
     }
   };
 

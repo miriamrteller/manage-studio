@@ -4,6 +4,7 @@ import { Link } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
 import { useJob } from '../hooks/useJobs';
 import { JobService, type JobRow } from '../services/jobService';
+import { friendlyError } from '@/lib/userError';
 
 function formatSignedDate(iso: string, language: string): string {
   try {
@@ -48,7 +49,7 @@ export function JobContractCard({ job }: { job: JobRow }) {
       const { url } = await JobService.signedContractPdfUrl(job.engagement_id);
       window.open(url, '_blank', 'noopener');
     } catch (err) {
-      setDownloadError(err instanceof Error ? err.message : t('pages.jobs.contract_download_error'));
+      setDownloadError(friendlyError(err, t, 'pages.jobs.contract_download_error'));
     } finally {
       setDownloading(false);
     }
@@ -75,7 +76,7 @@ export function JobContractCard({ job }: { job: JobRow }) {
       setGenerated(true);
       window.open(url, '_blank', 'noopener');
     } catch (err) {
-      setDownloadError(err instanceof Error ? err.message : t('pages.jobs.contract_pdf_generate_error'));
+      setDownloadError(friendlyError(err, t, 'pages.jobs.contract_pdf_generate_error'));
     } finally {
       setGenerating(false);
     }
@@ -159,7 +160,7 @@ export function JobContractCard({ job }: { job: JobRow }) {
             {sentTo && <p className="text-sm text-success">{t('pages.jobs.contract_sent', { email: sentTo })}</p>}
             {contractError && (
               <div className="alert-error" role="alert">
-                {contractError.message}
+                {friendlyError(contractError, t)}
               </div>
             )}
           </div>

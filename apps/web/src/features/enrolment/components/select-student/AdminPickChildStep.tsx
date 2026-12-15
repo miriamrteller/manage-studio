@@ -4,6 +4,7 @@ import { Button } from '@/components/ui/button';
 import { useFamilyStudents, partitionFamilyStudents } from '../../hooks/useFamilyStudents';
 import type { EnrolmentConstraints } from '../../hooks/useEnrolmentContext';
 import { EligibleStudentButton, IneligibleStudentRow } from './StudentChoiceRows';
+import { friendlyError } from '@/lib/userError';
 
 /** Admin picked a parent in search: choose one of their children, or add a new one. */
 export function AdminPickChildStep({
@@ -42,7 +43,7 @@ export function AdminPickChildStep({
       {familyQuery.isLoading && <p role="status">{t('common.loading')}</p>}
       {familyQuery.error instanceof Error && (
         <p role="alert" className="text-sm text-red-600">
-          {familyQuery.error.message}
+          {friendlyError(familyQuery.error, t)}
         </p>
       )}
 

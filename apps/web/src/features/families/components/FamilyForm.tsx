@@ -5,6 +5,7 @@ import { useTranslation } from 'react-i18next';
 import { useState } from 'react';
 import { FormInput } from '../../../components/ui/form';
 import { Button } from '../../../components/ui/button';
+import { friendlyError } from '@/lib/userError';
 
 interface FamilyFormProps {
   family?: Partial<Account>;
@@ -34,7 +35,7 @@ export const FamilyForm = ({ family, onSubmit, isLoading }: FamilyFormProps) => 
         form.reset();
       }
     } catch (error) {
-      setSubmitError(error instanceof Error ? error.message : t('common.error'));
+      setSubmitError(friendlyError(error, t));
     }
   };
 

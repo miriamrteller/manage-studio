@@ -7,6 +7,7 @@ import { usePeople } from '../hooks/usePeople';
 import { usePersonSearch } from '../hooks/usePersonSearch';
 import { PersonSearch } from './PersonSearch';
 import { PersonDetail } from './PersonDetail';
+import { friendlyError } from '@/lib/userError';
 
 export const PeopleList = (): React.ReactNode => {
   const { t } = useTranslation();
@@ -82,7 +83,7 @@ export const PeopleList = (): React.ReactNode => {
       {/* Error state */}
       {(peopleList.error || searchResults.error) && (
         <div className="alert-error">
-          {t('common.error')}: {(peopleList.error || searchResults.error)?.message}
+          {friendlyError(peopleList.error || searchResults.error, t)}
         </div>
       )}
 

@@ -5,6 +5,7 @@ import { Button } from '@/components/ui/button';
 import { supabase } from '@/lib/supabase';
 import { cardLinkSupported } from '@/lib/providerPairing';
 import { parseFunctionInvokeBody } from '@/lib/parseFunctionInvokeError';
+import { friendlyError } from '@/lib/userError';
 
 const KNOWN_ERRORS = ['card_already_saved', 'card_link_unsupported', 'no_monthly_plan'] as const;
 
@@ -43,7 +44,7 @@ export function CardLinkButton({ engagementId, paymentProvider }: {
     },
     onError: (err: Error & { code?: string }) => {
       const code = KNOWN_ERRORS.find((c) => c === err.code || err.message.includes(c));
-      setMessage(code ? t(`finance.card_link.error_${code}`) : err.message);
+      setMessage(code ? t(`finance.card_link.error_${code}`) : friendlyError(err, t));
     },
   });
 

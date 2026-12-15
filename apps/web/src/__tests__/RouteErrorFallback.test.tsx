@@ -67,7 +67,8 @@ describe('RouteErrorFallback', () => {
     // The fallback replaces only the page.
     expect(screen.getByRole('alert')).toBeTruthy();
     expect(screen.getByText('errors.page_crashed_title')).toBeTruthy();
-    expect(screen.getByText('Cannot read properties of undefined')).toBeTruthy();
+    // Developer text is never shown (it is reported automatically instead).
+    expect(screen.queryByText('Cannot read properties of undefined')).toBeNull();
     expect(screen.getByText('common.back')).toBeTruthy();
     expect(screen.getByText('common.home')).toBeTruthy();
   });

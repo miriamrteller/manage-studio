@@ -16,6 +16,7 @@ import { PublicQuoteActions } from './PublicQuoteActions';
 import { PublicQuoteLines } from './PublicQuoteLines';
 import { PublicQuoteNextSteps } from './PublicQuoteNextSteps';
 import { PrivacyNotice } from '@/components/PrivacyNotice';
+import { friendlyError } from '@/lib/userError';
 
 export function PublicQuoteView({ token }: { token: string }) {
   const { t, i18n } = useTranslation();
@@ -29,7 +30,7 @@ export function PublicQuoteView({ token }: { token: string }) {
   });
 
   if (!tenant || isLoading) return <p role="status">{t('common.loading')}</p>;
-  if (error instanceof Error) return <div className="alert-error" role="alert">{error.message}</div>;
+  if (error instanceof Error) return <div className="alert-error" role="alert">{friendlyError(error, t)}</div>;
   if (!quote) return <p>{t('pages.public_quote.not_found')}</p>;
   return (
     <QuoteBody quote={quote} token={token} tenantId={tenant.id} language={i18n.language}
@@ -114,7 +115,7 @@ function QuoteBody({ quote, token, tenantId, language, onSettled }: QuoteBodyPro
       </div>
       {(failure || accept.error || decline.error) && (
         <div className="alert-error" role="alert">
-          {failure ?? (accept.error ?? decline.error)?.message}
+          {failure ?? ((accept.error ?? decline.error) ? friendlyError(accept.error ?? decline.error, t) : null)}
         </div>
       )}
       {quote.status === 'accepted' && (

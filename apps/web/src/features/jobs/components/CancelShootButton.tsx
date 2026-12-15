@@ -6,6 +6,7 @@ import { useJob } from '../hooks/useJobs';
 import { useJobPaymentRequests } from '../hooks/useJobPaymentRequests';
 import { formatMinor } from '../lib/jobPaymentFormat';
 import type { JobRow } from '../services/jobService';
+import { friendlyError } from '@/lib/userError';
 
 /**
  * "Cancel shoot" on the shoot page. One step: frees the time, stops open pay
@@ -37,7 +38,7 @@ export function CancelShootButton({ job }: { job: JobRow }) {
       setMessage(t(`pages.jobs.cancel.${key}`));
       setOpen(false);
     } catch (err) {
-      setError(err instanceof Error ? err.message : t('pages.jobs.error_generic'));
+      setError(friendlyError(err, t, 'pages.jobs.error_generic'));
     }
   };
 

@@ -16,6 +16,7 @@ import {
   type SendRefusal,
   type SendResult,
 } from './importedReceipts';
+import { friendlyError } from '@/lib/userError';
 
 const EMAIL_RE = /^[^@\s]+@[^@\s]+\.[^@\s]+$/;
 
@@ -120,7 +121,7 @@ export function ImportedReceipts() {
         <div className="alert-error" role="alert">
           {sendMutation.error.message === 'receipts_unavailable'
             ? t('finance.import.receipts.unavailable')
-            : sendMutation.error.message}
+            : friendlyError(sendMutation.error, t)}
         </div>
       )}
       {summary && (

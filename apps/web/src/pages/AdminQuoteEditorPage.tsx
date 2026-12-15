@@ -11,6 +11,7 @@ import { useAutomaticEmails, useNewQuotePrefill, useQuote } from '@/features/quo
 import { QuoteService } from '@/features/quotes/services/quoteService';
 import { sendQuoteEmail } from '@/features/quotes/services/sendQuoteEmail';
 import { draftFromQuote, newQuoteDraft } from '@/features/quotes/lib/quoteDraft';
+import { friendlyError } from '@/lib/userError';
 
 type Flash = { ok: boolean; text: string };
 
@@ -36,7 +37,7 @@ function useEmailAfterSave() {
       await sendQuoteEmail(quote, tenant.id, tenant.language_default ?? 'he');
       return { ok: true, text: t('pages.quotes.saved_and_emailed') };
     } catch (error) {
-      return { ok: false, text: t('pages.quotes.saved_not_emailed', { reason: error instanceof Error ? error.message : String(error) }) };
+      return { ok: false, text: t('pages.quotes.saved_not_emailed', { reason: friendlyError(error, t) }) };
     } finally {
       void queryClient.invalidateQueries({ queryKey: ['quotes'] });
       void queryClient.invalidateQueries({ queryKey: ['quote', id] });
@@ -102,7 +103,7 @@ export default function AdminQuoteEditorPage() {
   }
 
   if (isLoading) return <p role="status">{t('common.loading')}</p>;
-  if (error instanceof Error) return <div className="alert-error" role="alert">{error.message}</div>;
+  if (error instanceof Error) return <div className="alert-error" role="alert">{friendlyError(error, t)}</div>;
   if (!quote) return <div className="space-y-4">{back}<p>{t('pages.quotes.errors.not_found')}</p></div>;
 
   const editable = quote.status === 'draft' || quote.status === 'sent';

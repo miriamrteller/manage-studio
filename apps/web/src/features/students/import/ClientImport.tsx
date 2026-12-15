@@ -20,6 +20,7 @@ import {
 import { ClientImportService, type ClientImportResult, type ClientMatch } from './clientImportService';
 import { SmugMugService } from '@/features/settings/services/smugmugService';
 import { planGalleryLinks, previewGalleries, type GalleryLinkPlan } from './galleryLinks';
+import { friendlyError } from '@/lib/userError';
 
 /** Same key as the shoot page's "already watermarked" tick (JobPhotoShopSource). */
 const IN_PHOTOS_KEY = 'os_photo_shop_watermark_in_photos';
@@ -353,7 +354,7 @@ export function ClientImport() {
               {matchesQuery.isLoading && <p className="text-sm text-gray-600">{t('clients_import.checking')}</p>}
               {matchesQuery.error && (
                 <div className="alert-error" role="alert">
-                  {t('clients_import.check_failed', { message: (matchesQuery.error as Error).message })}
+                  {t('clients_import.check_failed', { message: friendlyError(matchesQuery.error, t) })}
                 </div>
               )}
               {!matchesQuery.isLoading && !matchesQuery.error && alreadyClients.length === 0 && (
@@ -446,7 +447,7 @@ export function ClientImport() {
 
               {importMutation.error && (
                 <div className="alert-error" role="alert">
-                  {t('finance.import.error_import', { message: (importMutation.error as Error).message })}
+                  {t('finance.import.error_import', { message: friendlyError(importMutation.error, t) })}
                 </div>
               )}
               <Button

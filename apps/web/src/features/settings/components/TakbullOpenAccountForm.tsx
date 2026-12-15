@@ -9,6 +9,7 @@ import { useTenant } from '@/hooks/useTenant';
 import { useFeatureGate } from '@/hooks/useFeatureGate';
 import { isDevSite } from '@/lib/devStudioPicker';
 import { functionInvokeErrorMessage, parseFunctionInvokeBody } from '@/lib/parseFunctionInvokeError';
+import { friendlyError } from '@/lib/userError';
 
 /**
  * Settings → Payments, dev website only (Takbull PR 7, docs/plans/TAKBULL-INTEGRATION.md):
@@ -132,7 +133,7 @@ function OpenAccount() {
         queryClient.invalidateQueries({ queryKey: ['tenant'] }),
       ]);
     },
-    onError: (err: Error) => setMessage({ kind: 'error', text: err.message }),
+    onError: (err: Error) => setMessage({ kind: 'error', text: friendlyError(err, t) }),
   });
 
   if (prefill.isLoading) return null;

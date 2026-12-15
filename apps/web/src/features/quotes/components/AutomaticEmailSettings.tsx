@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/button';
 import { AUTOMATIC_EMAIL_KEYS, reviewUrlSchema } from '../lib/quoteSchemas';
 import { useAutomaticEmails, useReviewUrl } from '../hooks/useQuotes';
+import { friendlyError } from '@/lib/userError';
 
 /** Per-tenant on/off switches for the fixed set of automatic emails. */
 export function AutomaticEmailSettings() {
@@ -14,7 +15,7 @@ export function AutomaticEmailSettings() {
       <h2 id="automatic-emails-heading" className="font-semibold">{t('pages.quotes.automatic.title')}</h2>
       <p className="text-sm text-muted-foreground">{t('pages.quotes.automatic.description')}</p>
       {isLoading && <p role="status">{t('common.loading')}</p>}
-      {error instanceof Error && <div className="alert-error" role="alert">{error.message}</div>}
+      {error instanceof Error && <div className="alert-error" role="alert">{friendlyError(error, t)}</div>}
       {settings && (
         <ul className="space-y-2">
           {AUTOMATIC_EMAIL_KEYS.map((key) => (
@@ -101,7 +102,7 @@ function ReviewUrlField() {
         {t('pages.quotes.automatic.review_url_hint')}
       </p>
       {invalid && <p className="text-xs text-destructive" role="alert">{t('pages.quotes.automatic.review_url_invalid')}</p>}
-      {save.error instanceof Error && <p className="text-xs text-destructive" role="alert">{save.error.message}</p>}
+      {save.error instanceof Error && <p className="text-xs text-destructive" role="alert">{friendlyError(save.error, t)}</p>}
       {save.isSuccess && !changed && <p className="text-xs" role="status">{t('common.saved')}</p>}
     </form>
   );
