@@ -1,12 +1,14 @@
 /**
- * Ask OpalSwift's "app map" search: for a question, the few admin pages whose
- * name or wording match it best, so the assistant can say where a thing is and
- * offer to open that page. Only the app's own wording (_shared/app-map.ts) and
- * the menu names this admin already sees; no studio data. No extra model call:
- * plain word matching.
+ * Ask OpalSwift's "app map" search: for a question, the few pages whose name or
+ * wording match it best, so the assistant can say where a thing is, how it is
+ * done, and offer to open that page. The map is built from the app's code
+ * (_shared/app-map.ts): every admin page, the teachers' page and the pages
+ * clients see, each with its parts (dialogs, forms, panels) and their words.
+ * Plus the menu names this admin already sees; no studio data. No extra model
+ * call: plain word matching.
  */
 import { z } from "npm:zod@4.6.7";
-import { APP_MAP, type AppPageWords } from "./app-map.ts";
+import { APP_PAGES, type AppPage, SKIN_WORDING } from "./app-map.ts";
 import type { AssistantLanguage } from "./assistant.ts";
 
 /** Pages passed with one question. */
@@ -20,7 +22,15 @@ export const menuSchema = z
   .max(80);
 export type MenuPage = z.infer<typeof menuSchema>[number];
 
-export type FoundPage = { path: string; label: string; words: string[] };
+export type PageKind = AppPage["kind"];
+export type PagePart = { part: string; shared: boolean; en: string[]; he: string[] };
+/** A page this admin can be told about: their menu name for it, and its parts in this business's wording. */
+export type MapPage = { path: string; label: string; kind: PageKind; parts: PagePart[] };
+export type FoundPart = { part: string; words: string[] };
+export type FoundPage = { path: string; label: string; kind: PageKind; parts: FoundPart[] };
+
+/** Words found in a part used on many pages count for less: the page is less likely the place. */
+const SHARED_PART_WEIGHT = 0.5;
 
 const STOP_WORDS = new Set([
   // English
@@ -74,24 +84,71 @@ export function questionWords(text: string): string[][] {
 const matches = (text: string, forms: string[]) => forms.some((f) => text.includes(f));
 
 /**
- * The pages this admin can open: the ones in their menu, plus pages opened from one of
- * those (a person's page, the client import) under that menu name. A page the app map
- * doesn't know is left out; so is anything not in the menu (a feature the studio hasn't got).
- * With no menu (an older app) every page of this kind of business counts, named by its address.
+ * Client pages that belong to one area of the admin: shown only when that area is in this
+ * admin's menu (no booking page for a studio without bookings). Other client pages always count.
  */
-export function pagesFor(skin: string, menu: MenuPage[] | null | undefined): { path: string; label: string; words: AppPageWords }[] {
-  const map = APP_MAP[skin] ?? {};
-  if (!menu || menu.length === 0) return Object.entries(map).map(([path, words]) => ({ path, label: path, words }));
-  const labels = new Map(menu.map((m) => [m.path, m.label]));
-  const out: { path: string; label: string; words: AppPageWords }[] = [];
-  for (const [path, words] of Object.entries(map)) {
+const CLIENT_PAGE_AREAS: [prefix: string, adminArea: string][] = [
+  ["/book", "/admin/bookings"],
+  ["/photos", "/admin/shop/photos"],
+  ["/dashboard/portal/photo-order", "/admin/shop/photos"],
+  ["/shop", "/admin/shop/studio"],
+  ["/quote", "/admin/projects"],
+  ["/pay", "/admin/projects"],
+  ["/enrol", "/admin/classes"],
+  ["/classes", "/admin/classes"],
+  ["/trial", "/admin/classes"],
+  ["/teach", "/admin/classes/teachers"],
+];
+
+function inArea(path: string, area: string): boolean {
+  return path === area || path.startsWith(`${area}/`) || path.startsWith(`${area}?`);
+}
+
+/** This kind of business's own words for a page's parts. */
+function inSkinWording(skin: string, page: AppPage): PagePart[] {
+  const own = SKIN_WORDING[skin];
+  return page.parts.map((p) => ({
+    part: p.part,
+    shared: p.shared === true,
+    en: p.en.map((w) => own.en[w] ?? w),
+    he: p.he.map((w) => own.he[w] ?? w),
+  }));
+}
+
+/**
+ * The pages this admin can be told about: the admin pages in their menu, plus pages opened
+ * from one of those (a person's page, the client import) under that menu name, plus the
+ * teachers' page and the pages their clients see (for the areas in their menu). An admin page
+ * not in the menu is left out (a feature the studio hasn't got). With no menu (an older app),
+ * every page counts, admin pages named by their address. A kind of business the assistant
+ * doesn't answer for gets nothing.
+ */
+export function pagesFor(skin: string, menu: MenuPage[] | null | undefined): MapPage[] {
+  if (!SKIN_WORDING[skin]) return [];
+  const hasMenu = !!menu && menu.length > 0;
+  const labels = new Map((menu ?? []).map((m) => [m.path, m.label]));
+  const menuPaths = [...labels.keys()].map((path) => path.split("?")[0]);
+  const out: MapPage[] = [];
+  for (const [path, page] of Object.entries(APP_PAGES)) {
+    const parts = inSkinWording(skin, page);
+    if (page.kind !== "admin") {
+      const area = CLIENT_PAGE_AREAS.find(([prefix]) => path === prefix || path.startsWith(`${prefix}/`))?.[1];
+      if (hasMenu && area && !menuPaths.some((p) => inArea(p, area))) continue;
+      const who = page.kind === "teacher" ? "Teachers' page" : "Clients' page";
+      out.push({ path, label: `${who} (${path})`, kind: page.kind, parts });
+      continue;
+    }
+    if (!hasMenu) {
+      out.push({ path, label: path, kind: "admin", parts });
+      continue;
+    }
     const own = labels.get(path);
     if (own) {
-      out.push({ path, label: own, words });
+      out.push({ path, label: own, kind: "admin", parts });
       continue;
     }
     const parentLabel = menuParentLabel(path, labels);
-    if (parentLabel) out.push({ path, label: `${parentLabel} (${path})`, words });
+    if (parentLabel) out.push({ path, label: `${parentLabel} (${path})`, kind: "admin", parts });
   }
   return out;
 }
@@ -116,8 +173,9 @@ function menuParentLabel(path: string, labels: Map<string, string>): string | un
 
 /**
  * The best pages for a question, best first, at most MAX_PAGES. A page scores for each
- * question word in its name (most) or its wording, rarer words counting more. The page
- * the admin is on gets a small nudge, for "what is this page?".
+ * question word in its name (most) or its wording, rarer words counting more, words in a
+ * part shared by many pages counting less. The page the admin is on gets a small nudge, for
+ * "what is this page?". Each page comes with the parts whose words match the question first.
  */
 export function findPages(
   question: string,
@@ -126,33 +184,34 @@ export function findPages(
   menu: MenuPage[] | null | undefined,
   route?: string | null,
 ): FoundPage[] {
-  const pages = pagesFor(skin, menu).map((p) => ({
-    ...p,
-    name: p.label.toLowerCase(),
-    texts: p.words[language].map((w) => w.toLowerCase()),
-  }));
+  const pages = pagesFor(skin, menu).map((p) => {
+    const lines = p.parts.flatMap((part, partIndex) =>
+      part[language].map((word) => ({ partIndex, word, text: word.toLowerCase(), weight: part.shared ? SHARED_PART_WEIGHT : 1 })),
+    );
+    return { ...p, name: p.label.toLowerCase(), lines };
+  });
   const words = questionWords(question);
   if (pages.length === 0 || words.length === 0) return [];
 
   const idf = words.map((forms) => {
-    const df = pages.filter((p) => matches(p.name, forms) || p.texts.some((t) => matches(t, forms))).length;
+    const df = pages.filter((p) => matches(p.name, forms) || p.lines.some((l) => matches(l.text, forms))).length;
     return df === 0 ? 0 : Math.log(1 + pages.length / df);
   });
   const scored = pages.map((p) => {
     let score = 0;
     words.forEach((forms, i) => {
       if (idf[i] === 0) return;
-      const hits = p.texts.filter((t) => matches(t, forms)).length;
+      const hits = p.lines.reduce((sum, l) => sum + (matches(l.text, forms) ? l.weight : 0), 0);
       const inName = matches(p.name, forms) ? 3 : 0;
-      const inWords = hits > 0 ? 1 + Math.log(hits) / 2 : 0;
+      const inWords = hits > 0 ? Math.max(0.5, 1 + Math.log(hits) / 2) : 0;
       score += idf[i] * (inName + inWords);
     });
     // Several question words in one short line of the page, a field or a button
     // ("End Date" for "the end date of the season").
     let together = 0;
-    for (const t of p.texts) {
-      if (t.length > SHORT_LINE) continue;
-      const n = words.filter((forms, i) => idf[i] > 0 && matches(t, forms)).length;
+    for (const l of p.lines) {
+      if (l.text.length > SHORT_LINE) continue;
+      const n = words.filter((forms, i) => idf[i] > 0 && matches(l.text, forms)).length;
       if (n > together) together = n;
     }
     if (together > 1) score += 2 * (together - 1);
@@ -166,25 +225,35 @@ export function findPages(
     .slice(0, MAX_PAGES)
     .map(({ p }) => {
       // The words that match the question first, then the page's other words in order, to the budget.
-      const all = p.words[language];
-      const hit = all.filter((_, i) => words.some((forms) => matches(p.texts[i], forms)));
-      const rest = all.filter((w) => !hit.includes(w));
-      const chosen: string[] = [];
+      const isHit = (l: { text: string }) => words.some((forms) => matches(l.text, forms));
+      const ordered = [...p.lines.filter(isHit), ...p.lines.filter((l) => !isHit(l))];
+      const chosen = new Set<(typeof p.lines)[number]>();
       let used = 0;
-      for (const w of [...hit, ...rest]) {
-        if (used + w.length > PAGE_CHARS) continue;
-        chosen.push(w);
-        used += w.length + 3;
+      for (const l of ordered) {
+        if (used + l.word.length > PAGE_CHARS) continue;
+        chosen.add(l);
+        used += l.word.length + 3;
       }
-      return { path: p.path, label: p.label, words: chosen };
+      // Back in the page's own order, under the part each word is in.
+      const parts: FoundPart[] = [];
+      p.parts.forEach((part, partIndex) => {
+        const kept = p.lines.filter((l) => l.partIndex === partIndex && chosen.has(l)).map((l) => l.word);
+        if (kept.length > 0) parts.push({ part: part.part, words: kept });
+      });
+      return { path: p.path, label: p.label, kind: p.kind, parts };
     });
 }
+
+const PAGE_FOR: Record<PageKind, string> = { admin: "admin", teacher: "teachers", client: "clients" };
 
 /** The found pages as they go to the model, after the question's own page line. */
 export function pagesText(pages: FoundPage[]): string {
   if (pages.length === 0) return "";
   const body = pages
-    .map((p) => `<page path="${p.path}" name="${p.label.replaceAll('"', "'")}">\n${p.words.join(" | ")}\n</page>`)
+    .map((p) => {
+      const lines = p.parts.map((part) => `${part.part}: ${part.words.join(" | ")}`).join("\n");
+      return `<page path="${p.path}" name="${p.label.replaceAll('"', "'")}" for="${PAGE_FOR[p.kind]}">\n${lines}\n</page>`;
+    })
     .join("\n");
-  return `Pages of this studio's app that may be relevant (menu name, and the words shown on each page):\n${body}\n`;
+  return `Pages of this studio's app that may be relevant, from the app's code (menu name, who uses the page, and the parts of the page, such as its dialogs and forms, with the words each shows):\n${body}\n`;
 }

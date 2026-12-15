@@ -122,8 +122,12 @@ Deno.test("a page to open must be one of the pages sent with the question", () =
 });
 
 Deno.test("the pages found go before the question", () => {
-  const text = buildUserContent("Where?", null, [{ path: "/admin/classes/seasons", label: "Seasons", words: ["Season Name", "Start Date"] }]);
+  const text = buildUserContent("Where?", null, [
+    { path: "/admin/classes/seasons", label: "Seasons", kind: "admin", parts: [{ part: "Terms page", words: ["Season Name", "Start Date"] }] },
+    { path: "/enrol", label: "Clients' page (/enrol)", kind: "client", parts: [{ part: "Waiver step", words: ["Sign"] }] },
+  ]);
   assert(text.startsWith("Pages of this studio's app"));
-  assert(text.includes('<page path="/admin/classes/seasons" name="Seasons">\nSeason Name | Start Date\n</page>'));
+  assert(text.includes('<page path="/admin/classes/seasons" name="Seasons" for="admin">\nTerms page: Season Name | Start Date\n</page>'));
+  assert(text.includes('<page path="/enrol" name="Clients\' page (/enrol)" for="clients">\nWaiver step: Sign\n</page>'));
   assert(text.endsWith("<question>\nWhere?\n</question>"));
 });

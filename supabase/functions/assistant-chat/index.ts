@@ -23,8 +23,9 @@ import { findPages } from "../_shared/app-pages.ts";
  * assistant-chat — "Ask OpalSwift" for studio admins (phase 1, read-only).
  *
  * Answers a question from the help guides (_shared/help-guides.ts) and, where no
- * guide covers it, from the app map: the wording of the few admin pages that match
- * the question best (_shared/app-map.ts, _shared/app-pages.ts). It
+ * guide covers it, from the app map built from the app's code: the few pages (admin,
+ * teachers' or clients') that match the question best, with their dialogs, forms and
+ * wording (_shared/app-map.ts, _shared/app-pages.ts). It
  * reads no studio data and changes nothing: the reply can name a guide whose
  * guided tour the app runs, and values the app fills into a form, which the
  * admin then checks and submits themselves.
@@ -138,7 +139,9 @@ Deno.serve(withMonitoring("assistant-chat", async (req) => {
   }
 
   const text = message.content.find((block): block is Anthropic.TextBlock => block.type === "text")?.text ?? "";
-  const reply = message.stop_reason === "refusal" ? null : parseReply(text, guideIds, skin, pages.map((p) => p.path));
+  // Only an admin page can be opened with "Show me"; teachers' and clients' pages are explained.
+  const openable = pages.filter((p) => p.kind === "admin").map((p) => p.path);
+  const reply = message.stop_reason === "refusal" ? null : parseReply(text, guideIds, skin, openable);
 
   // Counts toward the limit even when the reply was unusable: the tokens were spent.
   await service.from("audit_log").insert({
