@@ -2,8 +2,6 @@ import { createContext, useCallback, useContext, useMemo, useState, type ReactNo
 import { FEATURES } from '@shared/index';
 import { useCurrentUser } from '@/hooks/useCurrentUser';
 import { useFeatureGate } from '@/hooks/useFeatureGate';
-import { useTenant } from '@/hooks/useTenant';
-import { helpTopicsFor } from '@/features/help/helpTopics';
 import { AssistantPanel } from './AssistantPanel';
 import { TourOverlay } from './TourOverlay';
 import type { AskResult } from './askAssistant';
@@ -64,15 +62,13 @@ function writeTour(tour: ActiveTour | null) {
  */
 export function AssistantProvider({ children }: { children: ReactNode }) {
   const { user } = useCurrentUser();
-  const tenant = useTenant();
   const { hasFeature } = useFeatureGate();
   const roles = user?.role ?? [];
   const isAdmin = roles.includes('tenant_admin') || roles.includes('super_admin');
   const canAsk =
     isAdmin &&
     !!user?.tenant_id &&
-    hasFeature(FEATURES.platform.assistantHelp) &&
-    helpTopicsFor(tenant?.vertical).length > 0;
+    hasFeature(FEATURES.platform.assistantHelp);
 
   const [isOpen, setIsOpen] = useState(false);
   const [exchanges, setExchanges] = useState<AssistantExchange[]>([]);

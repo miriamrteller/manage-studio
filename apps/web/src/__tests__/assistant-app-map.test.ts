@@ -1,6 +1,7 @@
 /**
- * Ask OpalSwift searches an "app map" of the admin pages' wording
- * (supabase/functions/_shared/app-map.ts). It must match the app.
+ * Ask OpalSwift searches an "app map" built from the app's code
+ * (supabase/functions/_shared/app-map.ts): every page, its dialogs and forms, and
+ * their wording. It must match the app, so the code stays the source of truth.
  * If this fails, run: node scripts/build-app-map.mjs
  * Run: pnpm -C apps/web test assistant-app-map
  */
@@ -15,19 +16,36 @@ describe('assistant app map', () => {
     const current = readFileSync(join(__dirname, '../../../../supabase/functions/_shared/app-map.ts'), 'utf8');
     expect(current === buildAppMapSource()).toBe(true);
   });
+
+  it('has every studio admin page and the teachers\' page in the router', async () => {
+    const { APP_PAGES } = await import('../../../../supabase/functions/_shared/app-map');
+    const router = readFileSync(join(__dirname, '../router.tsx'), 'utf8');
+    const missing: string[] = [];
+    // Pages with nothing to read: the guides themselves, dev pages, and an old address that only forwards.
+    const leftOut = new Set(['/admin/help', '/admin/settings', '/admin/settings/stripe']);
+    for (const m of router.matchAll(/path: "((?:admin|teach)[^"]*)", element: <(?:AdminRoute|TeacherRoute)><\w+ \/>/g)) {
+      const path = `/${m[1].split('/:')[0]}`;
+      if (leftOut.has(path) || path.startsWith('/admin/dev')) continue;
+      if (!(path in APP_PAGES)) missing.push(path);
+    }
+    // A page added in a way the builder doesn't read must not go unseen.
+    expect(missing).toEqual([]);
+    expect(Object.keys(APP_PAGES).filter((path) => path.startsWith('/admin/settings?tab=')).length).toBeGreaterThan(3);
+  });
 });
 
 describe('every admin page has a way in from the menu', () => {
   // A page with no menu line was once named "Home" by Ask OpalSwift, which sent the owner to the
   // Home page to look for Notifications. Each admin page must be a menu tab or opened from one.
   it('each page in the app map is a menu page, or under one other than Home', async () => {
-    const { APP_MAP } = await import('../../../../supabase/functions/_shared/app-map');
+    const { APP_PAGES } = await import('../../../../supabase/functions/_shared/app-map');
     const { navigationConfig, basePath } = await import('@/components/Navigation/navigationConfig');
     const menu = new Set(navigationConfig.filter((item) => item.sectionKey === 'main').map((item) => item.path));
     const menuBases = new Set([...menu].map(basePath));
     const orphans: string[] = [];
-    for (const pages of Object.values(APP_MAP)) {
-      for (const path of Object.keys(pages)) {
+    {
+      for (const [path, page] of Object.entries(APP_PAGES)) {
+        if (page.kind !== 'admin') continue;
         if (menu.has(path)) continue;
         if (path.includes('?')) {
           orphans.push(path);
