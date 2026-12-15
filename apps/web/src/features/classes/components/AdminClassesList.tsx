@@ -1,6 +1,7 @@
 import { Fragment, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
+import { fetchClassCounts } from '../moveStudents';
 import { formatTime } from '@shared/format';
 import { formatOfferingPrice } from '@/lib/formatOfferingPrice';
 import { Button } from '@/components/ui/button';
@@ -10,7 +11,7 @@ import { useTenant } from '@/hooks/useTenant';
 import { useEntityLabels } from '@/hooks/useEntityLabels';
 import { useSortState } from '@/hooks/useSortState';
 import { useClasses } from '../hooks/useClasses';
-import { useQueryClient } from '@tanstack/react-query';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTerms } from '@/features/terms/hooks/useTerms';
 import { TermService } from '@/features/terms/service';
 import { useIsNarrowViewport } from '@/features/scheduling/hooks/useIsNarrowViewport';
@@ -61,6 +62,23 @@ export function AdminClassesList() {
   const isNarrow = useIsNarrowViewport();
   const termsData = useTerms({ page: 1 });
   const queryClient = useQueryClient();
+  const navigate = useNavigate();
+  // Students (12) on each class opens its students (owner, 15 Dec 2026), where they can be moved.
+  const classCounts = useQuery({
+    queryKey: ['class-counts', tenant?.id],
+    queryFn: () => fetchClassCounts(tenant!.id),
+    enabled: Boolean(tenant?.id),
+  });
+  const studentsButton = (classItem: { id: string; name: string }) => (
+    <Button
+      variant="primary"
+      size="sm"
+      aria-label={t('move_students.students_button_label', { name: classItem.name })}
+      onClick={() => navigate(`/admin/people?class=${encodeURIComponent(classItem.id)}`)}
+    >
+      {t('move_students.students_button', { count: classCounts.data?.get(classItem.id) ?? 0 })}
+    </Button>
+  );
   const levelsData = useLevels({ page: 1 });
   const teachersData = useTeachers({ page: 1 });
 
@@ -305,6 +323,7 @@ export function AdminClassesList() {
                   {t(`form.class.status_${classItem.status}`)} · {t('pages.classes.capacity')}: {classItem.max_capacity}
                 </p>
                 <div className="flex flex-wrap gap-2 pt-1">
+                  {studentsButton(classItem)}
                   <Button variant="secondary" size="sm" onClick={() => setEditingClass(classItem as Offering)}>
                     {t('common.edit')}
                   </Button>
@@ -447,6 +466,7 @@ export function AdminClassesList() {
                   </td>
                   <td className="px-4 py-3">
                     <div className="flex justify-center gap-2">
+                      {studentsButton(classItem)}
                       <Button
                         variant="secondary"
                         size="sm"

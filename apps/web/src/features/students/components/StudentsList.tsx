@@ -43,6 +43,8 @@ import type { ClientTarget } from '@/features/client-actions/clientActionsServic
 import { AddClientDialog } from '@/features/client-actions/AddClientDialog';
 import { TrialForNewClient } from '@/features/client-actions/TrialForNewClient';
 import { friendlyError } from '@/lib/userError';
+import { MoveStudentsDialog } from '@/features/classes/components/MoveStudentsDialog';
+import { fetchClassCounts } from '@/features/classes/moveStudents';
 
 export function StudentsList() {
   const { t } = useTranslation();
@@ -86,6 +88,8 @@ export function StudentsList() {
   const [selected, setSelected] = useState<Map<string, { person: Person; target: ClientTarget }>>(new Map());
   // Enrol for ticked clients: the usual enrol steps, one client after another.
   const [enrolQueue, setEnrolQueue] = useState<Person[]>([]);
+  // Move to another class (owner, 15 Dec 2026): the ticked students, or the whole filtered class.
+  const [moveOpen, setMoveOpen] = useState<'ticked' | 'whole' | null>(null);
 
   const { sortField, sortOrder, toggleSort } = useSortState<PersonSortField>(
     DEFAULT_PERSON_SORT.field,
@@ -104,6 +108,15 @@ export function StudentsList() {
     minAge,
     maxAge,
   } = filters;
+  // Filtered by one class (e.g. from Classes › Students): offer "Move the whole class".
+  const singleClassId = teachesClasses && selectedClasses.length === 1 ? selectedClasses[0].value : null;
+  const classCounts = useQuery({
+    queryKey: ['class-counts', tenant?.id],
+    queryFn: () => fetchClassCounts(tenant!.id),
+    enabled: Boolean(tenant?.id) && Boolean(singleClassId),
+  });
+  const singleClassCount = singleClassId ? (classCounts.data?.get(singleClassId) ?? 0) : 0;
+
   const { students, total, pageSize, isLoading, error } = useStudents({
     page,
     status: statusFilter,
@@ -379,22 +392,50 @@ export function StudentsList() {
         />
       )}
 
+      {singleClassId && singleClassCount > 0 && (
+        <div className="flex flex-wrap items-center gap-3">
+          <Button variant="primary" size="sm" onClick={() => setMoveOpen('whole')}>
+            {t('move_students.whole_class', { count: singleClassCount })}
+          </Button>
+          <span className="text-sm text-muted-foreground">{t('move_students.whole_class_hint')}</span>
+        </div>
+      )}
+
       <SelectionBar count={selected.size} onClear={() => setSelected(new Map())}>
         <ClientActions
           clients={[...selected.values()].map((entry) => entry.target)}
           extra={
             teachesClasses ? (
-              <Button
-                variant="outline"
-                size="sm"
-                onClick={() => setEnrolQueue([...selected.values()].map((entry) => entry.person))}
-              >
-                {t('client_actions.enrol', { count: selected.size })}
-              </Button>
+              <>
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={() => setEnrolQueue([...selected.values()].map((entry) => entry.person))}
+                >
+                  {t('client_actions.enrol', { count: selected.size })}
+                </Button>
+                <Button variant="primary" size="sm" onClick={() => setMoveOpen('ticked')}>
+                  {t('move_students.button')}
+                </Button>
+              </>
             ) : undefined
           }
         />
       </SelectionBar>
+
+      {moveOpen && (
+        <MoveStudentsDialog
+          wholeClass={moveOpen === 'whole'}
+          fromClassId={singleClassId}
+          students={[...selected.values()].map(({ person }) => ({
+            id: person.id,
+            name: person.name,
+            date_of_birth: person.date_of_birth,
+          }))}
+          onMoved={() => setSelected(new Map())}
+          onClose={() => setMoveOpen(null)}
+        />
+      )}
 
       {/* Table */}
       {students.length > 0 && (

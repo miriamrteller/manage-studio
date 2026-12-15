@@ -262,6 +262,44 @@ export const danceFunctions: Record<string, FunctionHandler> = {
     return { signUrl, emailSent: true };
   },
 
+  /** functions/move-students: move enrolments to another class; the enrolment keeps its money. */
+  'move-students': (body, ctx) => {
+    requireAdmin(ctx);
+    const fromId = String(body.from_offering_id ?? '');
+    const toId = String(body.to_offering_id ?? '');
+    const to = rows(ctx, 'offerings').find((o) => o.id === toId);
+    const from = rows(ctx, 'offerings').find((o) => o.id === fromId);
+    if (!to || !from || fromId === toId) throw new DemoRpcError('Class not found');
+    const inClass = ['active', 'pending_payment', 'pending_waiver', 'admin_review', 'pending_offer'];
+    const personIds = Array.isArray(body.person_ids) ? (body.person_ids as string[]) : null;
+    const skipped: Array<{ person_id: string; reason: string }> = [];
+    let moved = 0;
+    for (const eng of rows(ctx, 'engagements')) {
+      if (eng.offering_id !== fromId || !inClass.includes(String(eng.status))) continue;
+      if (personIds && !personIds.includes(String(eng.person_id))) continue;
+      const already = rows(ctx, 'engagements').some(
+        (e) => e.offering_id === toId && e.person_id === eng.person_id && inClass.includes(String(e.status)),
+      );
+      if (already) {
+        skipped.push({ person_id: String(eng.person_id), reason: 'already_in_class' });
+        continue;
+      }
+      eng.offering_id = toId;
+      eng.season_id = to.season_id ?? null;
+      moved += 1;
+      if (body.notify) {
+        const student = rows(ctx, 'people').find((p) => p.id === eng.person_id);
+        sendToOutbox({
+          to: String(student?.email ?? 'parent'),
+          subject: `Class change: ${String(to.name)}`,
+          body: `${String(student?.name ?? '')} is moving from ${String(from.name)} to ${String(to.name)}. Payments stay as they are.`,
+        });
+      }
+    }
+    void queryClient.invalidateQueries();
+    return { ok: true, moved, skipped, emailed: body.notify ? moved : 0, emailFailed: 0 };
+  },
+
   // Resume state only matters across real page loads; the demo resets on refresh.
   'save-enrolment-resume': () => ({ ok: true }),
   'load-enrolment-resume': () => ({ state: null }),

@@ -1323,6 +1323,8 @@ export const APP_PAGES: Record<string, AppPage> = {
    {
     "part": "Admin classes list",
     "en": [
+     "See the students in …",
+     "Students (…)",
      "Loading studio information...",
      "Ongoing",
      "The class is saved, but the image didn't upload. Edit the class to try again.",
@@ -1348,6 +1350,8 @@ export const APP_PAGES: Record<string, AppPage> = {
      "Are you sure you want to delete the class \"…\"?"
     ],
     "he": [
+     "התלמידים בחוג …",
+     "תלמידים (…)",
      "טוען את פרטי הסטודיו...",
      "שוטף",
      "השיעור נשמר, אבל התמונה לא הועלתה. ערכו את השיעור כדי לנסות שוב.",
@@ -3974,7 +3978,10 @@ export const APP_PAGES: Record<string, AppPage> = {
      "Import from a spreadsheet",
      "Add",
      "No students found",
-     "Enrol a student to get started, or adjust your filters."
+     "Enrol a student to get started, or adjust your filters.",
+     "Move the whole class (…)",
+     "or tick some students and press Move to another class",
+     "Move to another class"
     ],
     "he": [
      "הוספת לקוח",
@@ -3983,7 +3990,10 @@ export const APP_PAGES: Record<string, AppPage> = {
      "ייבוא מגיליון",
      "הוספה",
      "לא נמצאו תלמידים",
-     "רשום תלמיד כדי להתחיל, או שנה את הסינון."
+     "רשום תלמיד כדי להתחיל, או שנה את הסינון.",
+     "העברת כל החוג (…)",
+     "או מסמנים חלק מהתלמידים ולוחצים העברה לחוג אחר",
+     "העברה לחוג אחר"
     ]
    },
    {
@@ -4243,6 +4253,31 @@ export const APP_PAGES: Record<string, AppPage> = {
     "he": [
      "שליחת שיעור ניסיון חינם",
      "לא נשלח, נסו שוב"
+    ]
+   },
+   {
+    "part": "Move students dialog",
+    "en": [
+     "full",
+     "Parents emailed.",
+     "None of the ticked students is in a class yet.",
+     "From",
+     "To",
+     "Pick the new class",
+     "Hide this note",
+     "Same payments, payment plan and discounts. Their price stays as agreed.",
+     "Email the parents the new day and time"
+    ],
+    "he": [
+     "מלא",
+     "נשלח אימייל להורים.",
+     "אף אחד מהמסומנים עוד לא רשום לחוג.",
+     "מחוג",
+     "לחוג",
+     "בחירת החוג החדש",
+     "הסתרת ההערה",
+     "התשלומים, תוכנית התשלום וההנחות נשארים. המחיר נשאר כפי שסוכם.",
+     "לשלוח להורים אימייל עם היום והשעה החדשים"
     ]
    },
    {
@@ -4828,6 +4863,19 @@ export const APP_PAGES: Record<string, AppPage> = {
      "לא נשלח אל …: כבר רשומים, כבר היה שיעור ניסיון, או שאין מייל.",
      "לאיזה שיעור או שיעורים?",
      "כל שיעור הוא המפגש הבא שיש בו מקום. שיעור מלא מוסיף לרשימת ההמתנה, והקישור נשלח אוטומטית כשמתפנה מקום."
+    ]
+   },
+   {
+    "part": "Format class age range",
+    "en": [
+     "…–…",
+     "…+",
+     "Up to …"
+    ],
+    "he": [
+     "…–…",
+     "…+",
+     "עד גיל …"
     ]
    },
    {
