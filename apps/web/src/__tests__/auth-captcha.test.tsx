@@ -33,8 +33,10 @@ vi.mock('@/lib/tenantMembership', () => ({ verifySessionBelongsToTenant: async (
 vi.mock('@/hooks/useTenant', () => ({ useTenant: () => ({ id: 't-1' }) }));
 // Stand-in for Cloudflare's widget: a button that "passes" the check.
 vi.mock('@/components/captcha/TurnstileWidget', () => ({
-  TurnstileWidget: ({ onToken }: { onToken: (t: string) => void }) => (
-    <button type="button" onClick={() => onToken('tok-1')}>pass check</button>
+  TurnstileWidget: ({ onToken, appearance }: { onToken: (t: string) => void; appearance?: string }) => (
+    <button type="button" data-appearance={appearance ?? 'default'} onClick={() => onToken('tok-1')}>
+      pass check
+    </button>
   ),
 }));
 
@@ -108,6 +110,14 @@ describe('with a Turnstile site key', () => {
       options: { captchaToken: 'tok-1' },
     });
     expect(result.current.captcha.ready).toBe(false);
+  });
+
+  it('the login check stays out of sight unless Cloudflare needs a tick', () => {
+    const { result } = renderHook(() => useLogin(), { wrapper });
+    const { unmount } = render(<>{result.current.captcha.widget}</>);
+    expect(screen.getByRole('button', { name: 'pass check' }).dataset.appearance).toBe('interaction-only');
+    // Every form using useCaptcha gets the same hidden check.
+    unmount();
   });
 
   it('magic link and email code send the token', async () => {

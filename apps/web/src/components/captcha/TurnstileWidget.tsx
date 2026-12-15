@@ -31,6 +31,16 @@ function loadTurnstile(): Promise<void> {
 }
 
 /**
+ * How the check shows (Cloudflare's `appearance` render option):
+ * - `interaction-only` (our default, every form): nothing shows unless Cloudflare
+ *   needs the visitor to tick the box, so most people never see it. The check
+ *   still runs and still gives a token.
+ * - `always`: the box is on screen from page load (Cloudflare's default).
+ * https://developers.cloudflare.com/turnstile/get-started/client-side-rendering/widget-configurations/
+ */
+export type TurnstileAppearance = 'always' | 'interaction-only';
+
+/**
  * Cloudflare Turnstile check (the CAPTCHA Supabase Attack Protection accepts).
  * Reports a token when solved, and null when it expires or fails.
  */
@@ -38,10 +48,12 @@ export function TurnstileWidget({
   siteKey,
   language,
   onToken,
+  appearance = 'interaction-only',
 }: {
   siteKey: string;
   language: 'he' | 'en';
   onToken: (token: string | null) => void;
+  appearance?: TurnstileAppearance;
 }) {
   const ref = useRef<HTMLDivElement>(null);
   const onTokenRef = useRef(onToken);
@@ -56,6 +68,7 @@ export function TurnstileWidget({
         widgetId = window.turnstile.render(ref.current, {
           sitekey: siteKey,
           language,
+          appearance,
           callback: (token: string) => onTokenRef.current(token),
           'expired-callback': () => onTokenRef.current(null),
           'error-callback': () => onTokenRef.current(null),
@@ -66,7 +79,7 @@ export function TurnstileWidget({
       cancelled = true;
       if (widgetId && window.turnstile) window.turnstile.remove(widgetId);
     };
-  }, [siteKey, language]);
+  }, [siteKey, language, appearance]);
 
   return <div ref={ref} className="flex justify-center" />;
 }
