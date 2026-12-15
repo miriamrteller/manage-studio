@@ -140,10 +140,7 @@ export async function runEnrolReminders(
   const since = new Date(Date.now() - LOOKBACK_DAYS * 24 * 3600 * 1000).toISOString();
   const { data: leadRows, error: leadError } = await service
     .from("leads")
-    .select(
-      "id, name, email, stage, created_at, offering_id, converted_engagement_id, answers, trial_requested_at, " +
-        "trial_waiver_evidence_id",
-    )
+    .select("id, name, email, stage, created_at, offering_id, converted_engagement_id, answers, trial_requested_at, trial_waiver_evidence_id")
     .eq("tenant_id", tenant.id)
     .not("email", "is", null)
     .not("stage", "in", "(won,lost)")
