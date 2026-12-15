@@ -1,6 +1,6 @@
 import { useCallback, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
-import { TurnstileWidget } from './TurnstileWidget';
+import { TurnstileWidget, type TurnstileAppearance } from './TurnstileWidget';
 
 /**
  * Cloudflare Turnstile site key. When unset, no CAPTCHA is shown and auth calls
@@ -28,7 +28,9 @@ export interface Captcha {
  * CAPTCHA for Supabase auth calls (sign-in, sign-up, codes, password checks).
  * Supabase Attack Protection requires a token on those calls once it is on.
  */
-export function useCaptcha(): Captcha {
+export function useCaptcha({
+  appearance = 'interaction-only',
+}: { appearance?: TurnstileAppearance } = {}): Captcha {
   const { i18n } = useTranslation();
   const siteKey = turnstileSiteKey();
   const [token, setToken] = useState<string | null>(null);
@@ -45,6 +47,7 @@ export function useCaptcha(): Captcha {
       siteKey={siteKey}
       language={i18n.language?.startsWith('he') ? 'he' : 'en'}
       onToken={setToken}
+      appearance={appearance}
     />
   ) : null;
 
