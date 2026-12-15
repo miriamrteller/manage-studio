@@ -27,7 +27,8 @@ export function parseClassRemindersSetting(raw: unknown): ClassReminders {
   return {
     morning: obj.morning === true,
     no_class: obj.no_class === true,
-    enrol: obj.enrol === true,
+    // On unless switched off (owner, 15 Dec 2026).
+    enrol: obj.enrol !== false,
     wear_en: typeof obj.wear_en === 'string' ? obj.wear_en : '',
     wear_he: typeof obj.wear_he === 'string' ? obj.wear_he : '',
     closed_dates: dates,

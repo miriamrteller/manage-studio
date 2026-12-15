@@ -29,10 +29,11 @@ const never = () => false;
 const base = { trialAhead: false, sentBefore: 0, sessions: [], isOff: never };
 
 describe('enrolRemindersOn / isOpenLead', () => {
-  it('is off unless switched on', () => {
-    expect(enrolRemindersOn({})).toBe(false);
+  it('is on unless the studio switched it off', () => {
+    expect(enrolRemindersOn({})).toBe(true);
+    expect(enrolRemindersOn(null)).toBe(true);
     expect(enrolRemindersOn({ enrol: true })).toBe(true);
-    expect(enrolRemindersOn(null)).toBe(false);
+    expect(enrolRemindersOn({ enrol: false })).toBe(false);
   });
 
   it('skips won, lost, linked or email-less leads', () => {
@@ -84,11 +85,22 @@ describe('enrolReminderToday with a known weekly class', () => {
     ).toEqual({ send: false, reason: 'trial_ahead' });
   });
 
-  it('stops after 3 reminders or 30 days', () => {
+  it('reaches an enquiry from 6 weeks ago the day before the first class of the season', () => {
+    // Enquiry on 2 Nov, trial day 2 Dec, first class Wednesday 16 Dec.
+    expect(
+      enrolReminderToday({ ...base, today: '2026-12-15', start: startDay('2026-11-02', ['2026-12-02']), offering: wednesday }),
+    ).toEqual({ send: true, classDate: '2026-12-16' });
+    expect(enrolReminderToday({ ...base, today: '2026-12-15', start: '2026-11-02', offering: wednesday })).toEqual({
+      send: true,
+      classDate: '2026-12-16',
+    });
+  });
+
+  it('stops after 3 reminders or 60 days', () => {
     expect(
       enrolReminderToday({ ...base, sentBefore: 3, today: '2026-12-13', start: '2026-12-05', offering: wednesday }),
     ).toEqual({ send: false, reason: 'enough' });
-    expect(enrolReminderToday({ ...base, today: '2026-12-13', start: '2026-11-10', offering: wednesday })).toEqual({
+    expect(enrolReminderToday({ ...base, today: '2026-12-13', start: '2026-10-13', offering: wednesday })).toEqual({
       send: false,
       reason: 'too_late',
     });

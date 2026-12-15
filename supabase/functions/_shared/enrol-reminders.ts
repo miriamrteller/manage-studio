@@ -3,8 +3,10 @@
  * class or sent an enquiry, but have not enrolled, get a short "reminder to
  * enrol" email, timed before their class where we know it.
  *
- * Switched on per studio with tenants.class_reminders.enrol (Notifications ->
- * Automatic emails). run-class-reminders sends them (enrol-reminder-send.ts).
+ * On for every studio that has classes (owner, 15 Dec 2026: what she asks for
+ * ships switched on). A studio can switch them off in Notifications ->
+ * Automatic emails (tenants.class_reminders.enrol = false).
+ * run-class-reminders sends them (enrol-reminder-send.ts).
  *
  * The rules (pure, no I/O):
  *  - who: an open lead (not won, not lost, not linked to an enrolment) with an
@@ -15,13 +17,14 @@
  *  - when, if we know their class and when it meets: 3 days before the class
  *    and the day before it;
  *  - when we don't: 2, 7 and 14 days after the enquiry or trial;
- *  - at most 3 reminders in all, and none after 30 days.
+ *  - at most 3 reminders in all, and none after 60 days (long enough to reach
+ *    the first classes of a new season, owner 15 Dec 2026).
  */
 import { addDays, classOnDate, type ReminderOffering, type ReminderSession } from "./class-reminders.ts";
 
 export const ENROL_AUTO = "enrol_reminder_auto";
 export const ENROL_MAX_REMINDERS = 3;
-export const ENROL_WINDOW_DAYS = 30;
+export const ENROL_WINDOW_DAYS = 60;
 /** Days before the class meets on which a reminder goes. */
 export const ENROL_DAYS_BEFORE_CLASS = [3, 1] as const;
 /** Days after the enquiry or trial, when we don't know when their class meets. */
@@ -30,8 +33,10 @@ export const ENROL_DAYS_AFTER = [2, 7, 14] as const;
 /** Lead stages that are still open (class and photographer pipelines). */
 const CLOSED_STAGES = new Set(["won", "lost"]);
 
+/** On unless the studio switched them off (class_reminders.enrol = false). */
 export function enrolRemindersOn(raw: unknown): boolean {
-  return !!raw && typeof raw === "object" && !Array.isArray(raw) && (raw as Record<string, unknown>).enrol === true;
+  const obj = raw && typeof raw === "object" && !Array.isArray(raw) ? (raw as Record<string, unknown>) : {};
+  return obj.enrol !== false;
 }
 
 export interface EnrolLead {

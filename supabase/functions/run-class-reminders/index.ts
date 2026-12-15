@@ -17,7 +17,7 @@
  * every 30 minutes through the morning; every email is claimed once, so later
  * runs only reach people who enrolled or booked since.
  *
- * Also, when switched on (class_reminders.enrol), the automatic enrol
+ * Also, unless switched off (class_reminders.enrol = false), the automatic enrol
  * reminders to people who enquired or came to a trial but have not enrolled
  * (_shared/enrol-reminders.ts, owner 13 Dec 2026).
  *
@@ -72,7 +72,8 @@ Deno.serve(withMonitoring("run-class-reminders", async (req) => {
     .select(`${TRIAL_TENANT_COLUMNS}, language_default`)
     .or(
       "class_reminders->>morning.eq.true,class_reminders->>no_class.eq.true,class_reminders->trial.not.is.null," +
-        "class_reminders->>enrol.eq.true",
+        // Enrol reminders are on unless switched off (missing key = on).
+        "class_reminders->>enrol.is.null,class_reminders->>enrol.eq.true",
     );
   if (tenantError) return internalError("run-class-reminders", tenantError);
 

@@ -27,11 +27,12 @@ import {
 } from "./enrol-reminders.ts";
 import { FORM_TIME_ZONE, todayIn } from "./email-dist/leadForm.js";
 import type { TrialTenant } from "./trial-send.ts";
+import { parseTrialConfig, saidYesToTrial, trialAnswerKey, trialOfferingId } from "./trial-reminders.ts";
 
 type Counts = { sent: number; skipped: number; failed: number };
 
 const ENROLLED = ["active", "pending_payment"];
-/** Leads older than this can't be in any reminder window (30 days after a trial within ~2 months). */
+/** Leads older than this can't be in any reminder window (60 days after a trial within a month). */
 const LOOKBACK_DAYS = 90;
 
 interface LeadRow {
@@ -42,6 +43,9 @@ interface LeadRow {
   created_at: string;
   offering_id: string | null;
   converted_engagement_id: string | null;
+  answers: unknown;
+  trial_requested_at: string | null;
+  trial_waiver_evidence_id: string | null;
 }
 
 interface TrialRow {
@@ -132,11 +136,20 @@ export async function runEnrolReminders(
   counts: Counts,
 ): Promise<void> {
   if (!enrolRemindersOn(tenant.class_reminders)) return;
+  // Only studios that run classes: nobody else has anything to enrol in.
+  const { count: classCount, error: classError } = await service
+    .from("offerings")
+    .select("id", { count: "exact", head: true })
+    .eq("tenant_id", tenant.id)
+    .eq("offering_type", "class")
+    .eq("status", "active");
+  if (classError) throw classError;
+  if (!classCount) return;
 
   const since = new Date(Date.now() - LOOKBACK_DAYS * 24 * 3600 * 1000).toISOString();
   const { data: leadRows, error: leadError } = await service
     .from("leads")
-    .select("id, name, email, stage, created_at, offering_id, converted_engagement_id")
+    .select("id, name, email, stage, created_at, offering_id, converted_engagement_id, answers, trial_requested_at, trial_waiver_evidence_id")
     .eq("tenant_id", tenant.id)
     .not("email", "is", null)
     .not("stage", "in", "(won,lost)")
@@ -177,11 +190,30 @@ export async function runEnrolReminders(
 
   const blocked = await blockedEmails(service, tenant.id, [...new Set(leads.map((l) => lower(l.email)))]);
 
-  // Their class: the one they asked about, else their latest trial's.
+  // The studio's free trial setup (class_reminders.trial): its trial days and the
+  // form's "Which class?" question, as the trial emails read them.
+  const trialConfig = parseTrialConfig(tenant.class_reminders);
+  const answerKey = trialAnswerKey(tenant.lead_form);
+  const askedForTrial = (lead: LeadRow) =>
+    lead.trial_requested_at !== null || lead.trial_waiver_evidence_id !== null || saidYesToTrial(answerKey, lead.answers);
+  const enquiryDay = (lead: LeadRow) => todayIn(FORM_TIME_ZONE, new Date(lead.created_at));
+  // Their trial days: the studio-sent trials, plus the studio's trial days (on or after
+  // the enquiry) when they asked for a trial on the form.
+  const trialDaysOf = (lead: LeadRow): string[] => {
+    const days = (trialsOf.get(lead.id) ?? []).map((t) => t.trial_date).filter((d): d is string => !!d);
+    if (trialConfig && askedForTrial(lead)) {
+      days.push(...trialConfig.dates.filter((d) => d >= enquiryDay(lead)));
+    }
+    return days;
+  };
+
+  // Their class: the one they asked about, else their latest trial's, else the
+  // class they picked on the form.
   const classOf = (lead: LeadRow): string | null => {
     if (lead.offering_id) return lead.offering_id;
     const trials = [...(trialsOf.get(lead.id) ?? [])].sort((a, b) => (b.trial_date ?? "").localeCompare(a.trial_date ?? ""));
-    return trials[0]?.offering_id ?? null;
+    if (trials[0]?.offering_id) return trials[0].offering_id;
+    return trialConfig ? trialOfferingId(trialConfig, lead.answers) : null;
   };
   const offeringIds = [...new Set(leads.map(classOf).filter((id): id is string => !!id))];
   const offerings = new Map<string, OfferingRow>();
@@ -228,12 +260,12 @@ export async function runEnrolReminders(
       counts.skipped += 1;
       continue;
     }
-    const trials = trialsOf.get(lead.id) ?? [];
+    const trialDays = trialDaysOf(lead);
     const offering = offerings.get(classOf(lead) ?? "") ?? null;
     const decision = enrolReminderToday({
       today,
-      start: startDay(todayIn(FORM_TIME_ZONE, new Date(lead.created_at)), trials.map((t) => t.trial_date)),
-      trialAhead: trials.some((t) => t.trial_date !== null && t.trial_date >= today),
+      start: startDay(enquiryDay(lead), trialDays),
+      trialAhead: trialDays.some((d) => d >= today),
       sentBefore: sentCount.get(lead.id) ?? 0,
       offering,
       sessions,
