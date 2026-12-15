@@ -28,6 +28,7 @@ import {
   useLegalLang,
   useTenantLegalProfile,
 } from '@/legal/useLegalDocument';
+import { friendlyError } from '@/lib/userError';
 
 const SECTION_ORDER: LegalFieldSection[] = ['identity', 'contacts', 'enrolment', 'photography', 'retention'];
 
@@ -171,7 +172,7 @@ export function LegalSettingsForm() {
       await queryClient.invalidateQueries({ queryKey: ['tenant-legal-profile-by-id'] });
       await queryClient.invalidateQueries({ queryKey: ['legal-doc'] });
     },
-    onError: (err: Error) => setMessage(err.message),
+    onError: (err: Error) => setMessage(friendlyError(err, t)),
   });
 
   if (!tenant || !legal) return null;

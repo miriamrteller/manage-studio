@@ -28,6 +28,7 @@ import {
   type NamedLeadFormInput,
 } from '../services/leadFormsService';
 import { GetLeadsPanel } from './GetLeadsPanel';
+import { friendlyError } from '@/lib/userError';
 
 type Draft = NamedLeadFormInput;
 
@@ -127,7 +128,7 @@ export function NamedFormsManager() {
       {isLoading && <p role="status">{t('common.loading')}</p>}
       {error && (
         <div className="alert-error" role="alert">
-          {error.message}
+          {friendlyError(error, t)}
         </div>
       )}
       {!isLoading && forms.length === 0 && !editing && (
@@ -254,7 +255,7 @@ function NamedFormEditor({ form, onDone }: { form: NamedLeadForm | null; onDone:
     },
     onError: (err: Error) => {
       if (err.message === 'slug_taken') setSlugFree(false);
-      setMessage(err.message === 'slug_taken' ? t('pages.crm.named_forms.slug_taken') : err.message);
+      setMessage(err.message === 'slug_taken' ? t('pages.crm.named_forms.slug_taken') : friendlyError(err, t));
     },
   });
 
@@ -275,7 +276,7 @@ function NamedFormEditor({ form, onDone }: { form: NamedLeadForm | null; onDone:
     try {
       set('image_url', await uploadFormImage(tenant.id, file));
     } catch (err) {
-      setMessage((err as Error).message);
+      setMessage(friendlyError(err, t));
     } finally {
       setUploading(false);
     }

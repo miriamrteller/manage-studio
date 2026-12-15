@@ -20,6 +20,7 @@ import {
 } from '@/features/scheduling/bookingSettingsService';
 import { BookingPenaltySettingsFields } from './BookingPenaltySettingsFields';
 import { BookingHoursEditor } from './BookingHoursEditor';
+import { friendlyError } from '@/lib/userError';
 
 const DAY_LABELS_HE = ['ראשון', 'שני', 'שלישי', 'רביעי', 'חמישי', 'שישי', 'שבת'];
 const DAY_LABELS_EN = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
@@ -100,7 +101,7 @@ export function BookingHoursSection() {
       await queryClient.invalidateQueries({ queryKey: ['bookingSettings', tenant.id] });
       setStatus({ kind: 'ok', msg: t('scheduling.booking.saved') });
     } catch (e) {
-      setStatus({ kind: 'error', msg: e instanceof Error ? e.message : String(e) });
+      setStatus({ kind: 'error', msg: friendlyError(e, t) });
     } finally {
       setSaving(false);
     }

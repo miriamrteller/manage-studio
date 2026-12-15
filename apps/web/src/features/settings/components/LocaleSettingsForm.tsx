@@ -5,6 +5,7 @@ import { Button } from '@/components/ui/button';
 import { supabase } from '@/lib/supabase';
 import { useTenant } from '@/hooks/useTenant';
 import queryClient from '@/lib/query-client';
+import { friendlyError } from '@/lib/userError';
 
 type LocaleRow = {
   language_default: 'he' | 'en';
@@ -56,7 +57,7 @@ export function LocaleSettingsForm() {
       await queryClient.invalidateQueries({ queryKey: ['tenant-locale', tenant?.id] });
     },
     onError: (err: Error) => {
-      setMessage(err.message);
+      setMessage(friendlyError(err, t));
     },
   });
 

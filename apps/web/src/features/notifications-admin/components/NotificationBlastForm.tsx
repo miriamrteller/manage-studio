@@ -30,6 +30,7 @@ import { AccountBlastPicker, formatAccountLabel } from './AccountBlastPicker';
 import type { BlastAccountSearchResult } from '../lib/notificationBlastSchema';
 import { normalizeRecipientEmail } from '../lib/recipientHumanSearch';
 import type { AccountExclusion } from '../lib/accountExclusion';
+import { friendlyError } from '@/lib/userError';
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
@@ -213,7 +214,7 @@ export function NotificationBlastForm({ onSentSuccess }: NotificationBlastFormPr
         setAccountExclusion(await explainAccountExclusion(parsed.data.accountId, form.getValues('purpose') ?? 'service'));
       }
     } catch (error) {
-      setPreviewError(error instanceof Error ? error.message : t('pages.notifications.error_generic'));
+      setPreviewError(friendlyError(error, t, 'pages.notifications.error_generic'));
     }
   };
 
@@ -246,7 +247,7 @@ export function NotificationBlastForm({ onSentSuccess }: NotificationBlastFormPr
       );
       onSentSuccess?.();
     } catch (error) {
-      setActionError(error instanceof Error ? error.message : t('pages.notifications.error_generic'));
+      setActionError(friendlyError(error, t, 'pages.notifications.error_generic'));
       setConfirmOpen(false);
     }
   };

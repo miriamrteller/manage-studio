@@ -6,6 +6,7 @@ import type { EnrolmentMode } from '../../hooks/useEnrolmentContext';
 import type { SelectStudentFields } from '../../hooks/useSelectStudentFields';
 import { GuestExistingAccountPrompt } from '../GuestExistingAccountPrompt';
 import type { SelectStudentFormState, SharedAgeAlertProps } from './types';
+import { friendlyError } from '@/lib/userError';
 
 /** An adult enrolling themselves (asks for a guardian if the date of birth shows under 18). */
 export function NewAdultForm({
@@ -101,7 +102,7 @@ export function NewAdultForm({
             setForceExistingEmailPrompt(true);
             setError(null);
           } else {
-            setError(err instanceof Error ? err.message : t('common.error'));
+            setError(friendlyError(err, t));
           }
         } finally {
           setIsSubmitting(false);

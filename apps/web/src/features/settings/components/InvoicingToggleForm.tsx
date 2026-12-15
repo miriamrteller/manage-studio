@@ -8,6 +8,7 @@ import queryClient from '@/lib/query-client';
 import { invoicingOptionsFor, invoicingPairsWithPayment, isHiddenInvoicingProvider } from '@/lib/providerPairing';
 import { providerLimitKeys } from '@/lib/providerLimits';
 import { ProviderLimits } from '@/components/providers/ProviderLimits';
+import { friendlyError } from '@/lib/userError';
 
 /**
  * Every provider a studio may have stored. Only those that work with the studio's payment
@@ -138,7 +139,7 @@ export function InvoicingToggleForm() {
       await queryClient.invalidateQueries({ queryKey: ['tenant'] });
       await queryClient.invalidateQueries({ queryKey: ['green-invoice-document-type'] });
     },
-    onError: (err: Error) => setMessage(err.message),
+    onError: (err: Error) => setMessage(friendlyError(err, t)),
   });
 
   if (!tenant) return null;

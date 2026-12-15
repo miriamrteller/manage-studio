@@ -6,6 +6,7 @@ import { NoDocumentConfirmationOption } from './NoDocumentConfirmationOption';
 import { useMutation } from '@tanstack/react-query';
 import { Button } from '@/components/ui/button';
 import { supabase } from '@/lib/supabase';
+import { friendlyError } from '@/lib/userError';
 
 interface RecordPaymentModalProps {
   engagementId: string;
@@ -101,7 +102,7 @@ export function RecordPaymentModal({
       );
       onRecorded();
     },
-    onError: (err: Error) => setMessage(err.message),
+    onError: (err: Error) => setMessage(friendlyError(err, t)),
   });
 
   return (

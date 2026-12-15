@@ -10,6 +10,7 @@ import { isDevSite } from '@/lib/devStudioPicker';
 import queryClient from '@/lib/query-client';
 import { functionInvokeErrorMessage, parseFunctionInvokeBody } from '@/lib/parseFunctionInvokeError';
 import { isEncryptionKeyMissing } from './YpaySettingsForm';
+import { friendlyError } from '@/lib/userError';
 
 /**
  * Settings -> Payments, testing only (beta switch billing:takbull_testing, off for every studio
@@ -40,7 +41,7 @@ function TakbullKeysForm({ live }: { live: boolean }) {
   const [message, setMessage] = useState<{ kind: 'ok' | 'error'; text: string } | null>(null);
   const [justSaved, setJustSaved] = useState(false);
 
-  const friendly = (raw: string) => (isEncryptionKeyMissing(raw) ? t('settings.takbull.encryption_missing') : raw);
+  const friendly = (raw: string) => (isEncryptionKeyMissing(raw) ? t('settings.takbull.encryption_missing') : friendlyError(raw, t));
 
   // Asked of the server (no Takbull call): a studio can't read the keys' row directly on every
   // database, and the page must never say "no keys" when keys are saved.

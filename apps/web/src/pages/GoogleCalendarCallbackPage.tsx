@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { GoogleCalendarService } from '@/features/scheduling/googleCalendarService';
 import { AdminRoute } from '@/layouts/RouteGuards';
 import { isPlatformAppHost } from '@/lib/resolveTenantSubdomain';
+import { friendlyError } from '@/lib/userError';
 
 const STORAGE_PREFIX = 'gcal-oauth-done:';
 
@@ -59,8 +60,8 @@ function GoogleCalendarCallbackPage() {
 
     exchange
       .then(() => navigate('/admin/bookings/diary', { replace: true }))
-      .catch((e) => setError(e instanceof Error ? e.message : String(e)));
-  }, [searchParams, navigate]);
+      .catch((e) => setError(friendlyError(e, t)));
+  }, [searchParams, navigate, t]);
 
   return (
     <div className="mx-auto max-w-md space-y-3 p-8 text-center">

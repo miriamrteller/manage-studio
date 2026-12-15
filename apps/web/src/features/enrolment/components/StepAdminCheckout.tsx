@@ -9,6 +9,7 @@ import { AdminEnrolmentPaymentStep } from './AdminEnrolmentPaymentStep';
 import type { AdminPaymentChoice } from './AdminEnrolmentPaymentStep';
 import { StepBackButton } from './StepBackButton';
 import type { CheckoutChargePayload } from '../lib/checkoutBootstrapTypes';
+import { friendlyError } from '@/lib/userError';
 
 export interface StepAdminCheckoutProps {
   enrolmentData: Partial<Engagement>;
@@ -114,7 +115,7 @@ export function StepAdminCheckout({
     return (
       <div className="space-y-4">
         <p className="text-sm text-destructive" role="alert">
-          {detailQuery.error instanceof Error ? detailQuery.error.message : t('common.error')}
+          {friendlyError(detailQuery.error, t)}
         </p>
         <StepBackButton onPrevious={onPrevious} canGoBack={canGoBack} className="w-full" />
       </div>

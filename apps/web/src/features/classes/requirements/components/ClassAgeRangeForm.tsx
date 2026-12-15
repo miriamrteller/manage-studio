@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/button';
+import { friendlyError } from '@/lib/userError';
 
 /**
  * Age range for a class. Age is NOT a requirement: it is stored as min_age / max_age on
@@ -73,7 +74,7 @@ export function ClassAgeRangeForm({ minAge = null, maxAge = null, isSaving, onSa
         setCurrent(range);
         setSaved(true);
       },
-      onError: (error) => setErrors({ save: error.message || t('form.requirement.age_save_failed') }),
+      onError: (error) => setErrors({ save: friendlyError(error, t, 'form.requirement.age_save_failed') }),
     });
   };
 

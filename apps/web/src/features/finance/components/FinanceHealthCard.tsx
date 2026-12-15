@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { useMutation } from '@tanstack/react-query';
 import { Button } from '@/components/ui/button';
 import { supabase } from '@/lib/supabase';
+import { friendlyError } from '@/lib/userError';
 
 type Health = { valid: boolean; message?: string };
 
@@ -84,7 +85,7 @@ export function FinanceHealthCard({ provider }: { provider: FinanceHealthProvide
         >
           {health.valid
             ? t(copy.okKey, { defaultValue: copy.ok })
-            : (health.message ?? t(copy.failedKey, { defaultValue: copy.failed }))}
+            : (health.message ? friendlyError(health.message, t, copy.failedKey) : t(copy.failedKey, { defaultValue: copy.failed }))}
         </p>
       )}
 

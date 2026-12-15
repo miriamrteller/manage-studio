@@ -9,6 +9,7 @@ import { useTerms } from '../hooks/useTerms';
 import { DEFAULT_TERM_SORT, type SeasonSortField } from '../service';
 import { TermForm } from './TermForm';
 import type { Season } from '@shared/schemas';
+import { friendlyError } from '@/lib/userError';
 
 export const TermsList = () => {
   const { t } = useTranslation();
@@ -139,7 +140,7 @@ export const TermsList = () => {
       {/* Error state */}
       {termsData.error && (
         <div className="alert-error">
-          {t('common.error')}: {termsData.error.message}
+          {friendlyError(termsData.error, t)}
         </div>
       )}
 

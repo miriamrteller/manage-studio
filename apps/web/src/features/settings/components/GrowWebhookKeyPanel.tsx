@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { Button } from '@/components/ui/button';
 import { supabase } from '@/lib/supabase';
+import { friendlyError } from '@/lib/userError';
 
 export const GROW_WEBHOOK_KEY_STATUS_QUERY = ['grow-webhook-key-status'] as const;
 
@@ -97,7 +98,7 @@ export function GrowWebhookKeyPanel({ newKey, onNewKey, headingLevel = 3 }: {
       onNewKey(key);
       await status.refetch();
     },
-    onError: (err: Error) => setError(err.message),
+    onError: (err: Error) => setError(friendlyError(err, t)),
   });
 
   const configured = status.data?.configured ?? false;

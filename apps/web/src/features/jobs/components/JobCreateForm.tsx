@@ -9,6 +9,7 @@ import { sendShootRequestQuote } from '@/features/quotes/services/sendShootReque
 import { useJobPackages, useJobs } from '../hooks/useJobs';
 import { addMinutesLocal, fromDateTimeLocal } from '../lib/jobStatus';
 import { PackageSelect } from './PackageSelect';
+import { friendlyError } from '@/lib/userError';
 
 export type ClientMode = 'existing' | 'new';
 
@@ -139,7 +140,7 @@ export function JobCreateForm({ onCreated, prefill = null }: JobCreateFormProps)
       }
       done(`/admin/projects/${engagementId}`);
     } catch (err) {
-      setError(err instanceof Error ? err.message : t('pages.jobs.error_generic'));
+      setError(friendlyError(err, t, 'pages.jobs.error_generic'));
     }
   };
 

@@ -13,6 +13,7 @@ import { JobGalleryGate } from './JobGalleryGate';
 import { JobPaymentRequestForm } from './JobPaymentRequestForm';
 import { JobPaymentRequestRow } from './JobPaymentRequestRow';
 import { ManualPaymentDialog, type ManualAction } from './ManualPaymentDialog';
+import { friendlyError } from '@/lib/userError';
 
 interface Props {
   engagementId: string;
@@ -82,7 +83,7 @@ export function JobPaymentsPanel({ engagementId, packagePriceMinor }: Props) {
       const res = await sendLink.mutateAsync(r.id);
       setNotice(t('pages.jobs.payments.linkSentTo', { email: res.recipientEmail }));
     } catch (err) {
-      setNotice(err instanceof Error ? err.message : t('errors.generic'));
+      setNotice(friendlyError(err, t));
     }
   };
 
@@ -99,7 +100,7 @@ export function JobPaymentsPanel({ engagementId, packagePriceMinor }: Props) {
           })}
         </p>
         {isLoading && <p className="text-sm">{t('common.loading')}</p>}
-        {error && <p role="alert" className="text-sm text-error">{error.message}</p>}
+        {error && <p role="alert" className="text-sm text-error">{friendlyError(error, t)}</p>}
         {!isLoading && requests.length === 0 && !showForm && (
           <p className="text-sm text-muted-foreground">{t('pages.jobs.payments.empty')}</p>
         )}

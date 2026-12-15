@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/lib/supabase';
 import { useTenant } from '@/hooks/useTenant';
+import { friendlyError } from '@/lib/userError';
 
 /**
  * Settings → Security: "Require two-step sign-in for all admins of this
@@ -40,7 +41,7 @@ export function RequireMfaSetting() {
       await queryClient.invalidateQueries({ queryKey: ['tenant-require-mfa'] });
       await queryClient.invalidateQueries({ queryKey: ['mfa-assurance'] });
     },
-    onError: (err: Error) => setMessage(err.message),
+    onError: (err: Error) => setMessage(friendlyError(err, t)),
   });
 
   if (!tenant) return null;

@@ -55,6 +55,7 @@ import {
   turnstileSiteKey,
   type SelfServeStudioResult,
 } from '@/features/self-serve/selfServeSignup';
+import { friendlyError } from '@/lib/userError';
 
 const SUBDOMAIN_RE = /^[a-z0-9]([a-z0-9-]*[a-z0-9])?$/;
 const HEX_COLOR = /^#[0-9A-Fa-f]{6}$/;
@@ -259,7 +260,7 @@ export function OperatorOnboardingWizard({ mode = 'operator', onSelfServeCreated
           ? t('studio_setup.owner_in_other_studio')
           : err.message === 'email_is_platform_owner'
             ? t('studio_setup.owner_is_platform_owner')
-            : err.message || t('studio_setup.error_create'),
+            : friendlyError(err, t, 'studio_setup.error_create'),
       );
     },
   });

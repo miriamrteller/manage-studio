@@ -7,6 +7,7 @@ import { z } from 'zod';
 import { Button } from '@/components/ui/button';
 import { FormInput, FormSelect } from '../../../components/ui/form';
 import { nextTermDefaults } from '../lib/nextTerm';
+import { friendlyError } from '@/lib/userError';
 
 // Schema source: SPEC.md — Terms table
 // Columns: id, tenant_id, name, start_date, end_date, status, created_at
@@ -55,7 +56,7 @@ export const TermForm = ({ term, existingTerms = [], onSubmit, isLoading }: Term
       }
     } catch (error) {
       setSubmitError(
-        error instanceof Error ? error.message : t('common.error')
+        friendlyError(error, t)
       );
     }
   };

@@ -9,6 +9,7 @@ import { safeGalleryUrl } from '../lib/galleryUrl';
 import { JobGalleryReleaseBadge } from './JobGalleryLink';
 import { usePhotoShopEnabled } from '../hooks/usePhotoShop';
 import { PhotoShopService } from '../services/photoShopService';
+import { friendlyError } from '@/lib/userError';
 
 /** Opens the typed gallery link in a new tab; disabled unless it is an http(s) URL. */
 function OpenGalleryButton({ url }: { url: string }) {
@@ -68,7 +69,7 @@ export function JobDetailsForm({ job }: { job: JobRow }) {
       await updateDetails({ job_status: status, location, notes, gallery_url: shopGalleryUrl });
       setMessage(t('pages.jobs.saved'));
     } catch (err) {
-      setError(err instanceof Error ? err.message : t('pages.jobs.error_generic'));
+      setError(friendlyError(err, t, 'pages.jobs.error_generic'));
     }
   };
 
@@ -88,7 +89,7 @@ export function JobDetailsForm({ job }: { job: JobRow }) {
       await updateDetails({ job_status: status, location, notes, gallery_url: galleryUrl });
       setMessage(t('pages.jobs.saved'));
     } catch (err) {
-      setError(err instanceof Error ? err.message : t('pages.jobs.error_generic'));
+      setError(friendlyError(err, t, 'pages.jobs.error_generic'));
     }
   };
 

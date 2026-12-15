@@ -6,6 +6,7 @@ import { useAutomaticEmails, useQuoteMutations } from '../hooks/useQuotes';
 import { quotePublicUrl, quoteWhatsAppUrl } from '../lib/quoteLinks';
 import type { QuoteDetail } from '../services/quoteService';
 import { sendQuoteEmail } from '../services/sendQuoteEmail';
+import { friendlyError } from '@/lib/userError';
 
 type Feedback = { kind: 'ok' | 'error'; text: string } | null;
 
@@ -29,7 +30,7 @@ export function QuoteSendPanel({ quote }: { quote: QuoteDetail }) {
       await action();
       setFeedback({ kind: 'ok', text: okText });
     } catch (error) {
-      setFeedback({ kind: 'error', text: error instanceof Error ? error.message : String(error) });
+      setFeedback({ kind: 'error', text: friendlyError(error, t) });
     } finally {
       setBusy(false);
     }

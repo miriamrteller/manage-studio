@@ -19,6 +19,7 @@ import { Button } from '@/components/ui/button';
 import { supabase } from '@/lib/supabase';
 import { useTenant } from '@/hooks/useTenant';
 import queryClient from '@/lib/query-client';
+import { friendlyError } from '@/lib/userError';
 
 /** Options are typed one per line as "English | עברית" (one side is enough). */
 export function parseOptionLines(text: string): Bilingual[] {
@@ -84,7 +85,7 @@ export function LeadFormSettings() {
       await queryClient.invalidateQueries({ queryKey: ['lead-form-config'] });
       await queryClient.invalidateQueries({ queryKey: ['lead-form-questions'] });
     },
-    onError: (err: Error) => setMessage(err.message),
+    onError: (err: Error) => setMessage(friendlyError(err, t)),
   });
 
   if (!tenant) return null;

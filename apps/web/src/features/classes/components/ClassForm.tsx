@@ -10,6 +10,7 @@ import { useTenant } from '@/hooks/useTenant';
 import { isMonthlyFeesNeedGrowError, monthlyFeesSupported } from '@/lib/providerPairing';
 import { getOfferingCoverPublicUrl } from '../lib/offeringImageStorage';
 import { useDefaultClassLocation } from '../hooks/useDefaultClassLocation';
+import { friendlyError } from '@/lib/userError';
 
 const optionalUuidField = z.preprocess(
   (val) => (val === '' ? null : val),
@@ -276,7 +277,7 @@ export function ClassForm({
         setSubmitError(t(error.message));
         return;
       }
-      setSubmitError(error instanceof Error ? error.message : t('common.error'));
+      setSubmitError(friendlyError(error, t));
     }
   };
 

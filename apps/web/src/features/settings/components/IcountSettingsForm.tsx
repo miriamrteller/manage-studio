@@ -13,6 +13,7 @@ import { useTenant } from '@/hooks/useTenant';
 import queryClient from '@/lib/query-client';
 
 import { FinanceHealthCard } from '@/features/finance/components/FinanceHealthCard';
+import { friendlyError } from '@/lib/userError';
 
 
 
@@ -90,7 +91,7 @@ export function IcountSettingsForm({ embedded = false }: { embedded?: boolean })
 
     },
 
-    onError: (err: Error) => setMessage(err.message),
+    onError: (err: Error) => setMessage(friendlyError(err, t)),
 
   });
 

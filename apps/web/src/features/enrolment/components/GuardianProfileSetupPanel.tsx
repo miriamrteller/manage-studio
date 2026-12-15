@@ -6,6 +6,7 @@ import { useTenant } from '@/hooks/useTenant';
 import { useCurrentUser } from '@/hooks/useCurrentUser';
 import { useFillWhenEmpty, useSignedInPrefill } from '@/hooks/useSignedInPrefill';
 import { EnrolmentOnboardingService } from '../onboardingService';
+import { friendlyError } from '@/lib/userError';
 
 interface GuardianProfileSetupPanelProps {
   mode: 'create' | 'update_dob';
@@ -85,7 +86,7 @@ export function GuardianProfileSetupPanel({
       ]);
       onComplete(person.id, person.date_of_birth ?? dateOfBirth);
     } catch (err) {
-      setError(err instanceof Error ? err.message : t('common.error'));
+      setError(friendlyError(err, t));
     } finally {
       setIsSubmitting(false);
     }

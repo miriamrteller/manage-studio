@@ -4,6 +4,7 @@ import { Button } from '@/components/ui/button';
 import { EmptyState } from '@/components/shared';
 import { useExpenseCatalog, useExpenseCategories } from '../hooks/useExpenses';
 import { expenseCategoryName, expenseLanguage, type ExpenseCatalogItem } from '../lib/expenseCategoryName';
+import { friendlyError } from '@/lib/userError';
 
 export function ExpenseCategoriesList() {
   const { t, i18n } = useTranslation();
@@ -108,7 +109,7 @@ export function ExpenseCategoriesList() {
               <div className="mt-2">{catalogList(catalog.more)}</div>
             </details>
           )}
-          {switchError && <div className="alert-error text-sm" role="alert">{switchError.message}</div>}
+          {switchError && <div className="alert-error text-sm" role="alert">{friendlyError(switchError, t)}</div>}
         </section>
       )}
 
@@ -134,7 +135,7 @@ export function ExpenseCategoriesList() {
       </div>
 
       {isLoading && <p role="status">{t('common.loading')}</p>}
-      {error && <div className="alert-error" role="alert">{error.message}</div>}
+      {error && <div className="alert-error" role="alert">{friendlyError(error, t)}</div>}
 
       {!isLoading && categories.length === 0 && (
         <EmptyState title={t('finance.categories.empty')} message="" />

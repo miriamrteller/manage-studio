@@ -5,6 +5,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import type { JobPaymentRequestInput } from '../services/jobPaymentService';
+import { friendlyError } from '@/lib/userError';
 
 interface Props {
   currency: string;
@@ -74,7 +75,7 @@ export function JobPaymentRequestForm({ currency, jobDate, defaultTotalMinor, on
     try {
       await onSubmit(requests);
     } catch (err) {
-      setError(err instanceof Error ? err.message : t('errors.generic'));
+      setError(friendlyError(err, t));
     }
   };
 
