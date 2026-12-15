@@ -15,13 +15,14 @@
  *  - when, if we know their class and when it meets: 3 days before the class
  *    and the day before it;
  *  - when we don't: 2, 7 and 14 days after the enquiry or trial;
- *  - at most 3 reminders in all, and none after 30 days.
+ *  - at most 3 reminders in all, and none after 60 days (long enough to reach
+ *    the first classes of a new season, owner 15 Dec 2026).
  */
 import { addDays, classOnDate, type ReminderOffering, type ReminderSession } from "./class-reminders.ts";
 
 export const ENROL_AUTO = "enrol_reminder_auto";
 export const ENROL_MAX_REMINDERS = 3;
-export const ENROL_WINDOW_DAYS = 30;
+export const ENROL_WINDOW_DAYS = 60;
 /** Days before the class meets on which a reminder goes. */
 export const ENROL_DAYS_BEFORE_CLASS = [3, 1] as const;
 /** Days after the enquiry or trial, when we don't know when their class meets. */
