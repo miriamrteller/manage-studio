@@ -45,38 +45,61 @@ export function isDevPickerActive(): boolean {
   return window.location.hostname.trim().toLowerCase().replace(/\.$/, '') === appRootHostname();
 }
 
-function storage(): Storage | null {
+function storage(kind: 'local' | 'session'): Storage | null {
   try {
-    return typeof window === 'undefined' ? null : window.localStorage;
+    if (typeof window === 'undefined') return null;
+    return kind === 'local' ? window.localStorage : window.sessionStorage;
   } catch {
     return null;
   }
 }
 
+function isValidChoice(value: string | null | undefined): value is string {
+  return value === DEV_PLATFORM_CHOICE || (!!value && SUBDOMAIN_RE.test(value));
+}
+
+/** Remembers a choice for this tab, and as the starting studio for the next new tab. */
+function rememberChoice(choice: string): void {
+  storage('session')?.setItem(STORAGE_KEY, choice);
+  storage('local')?.setItem(STORAGE_KEY, choice);
+}
+
 /**
  * The current choice: a studio subdomain, DEV_PLATFORM_CHOICE, or null (nothing picked yet).
+ *
+ * Each browser tab keeps its own studio (sessionStorage), so picking a studio or opening a
+ * `?studio=` link in one tab never moves another open tab to that studio. The browser-wide
+ * copy (localStorage) only gives a brand-new tab its starting studio, the last one picked.
  * A `?studio=` in the address wins and is remembered, so a link can open a given studio.
  */
 export function readDevStudioChoice(search: string = typeof window === 'undefined' ? '' : window.location.search): string | null {
   const fromUrl = new URLSearchParams(search).get('studio')?.trim().toLowerCase();
   if (fromUrl) {
     const choice = fromUrl === 'app' || fromUrl === 'platform' ? DEV_PLATFORM_CHOICE : fromUrl;
-    if (choice === DEV_PLATFORM_CHOICE || SUBDOMAIN_RE.test(choice)) {
-      storage()?.setItem(STORAGE_KEY, choice);
+    if (isValidChoice(choice)) {
+      rememberChoice(choice);
       return choice;
     }
   }
-  const stored = storage()?.getItem(STORAGE_KEY) ?? null;
-  if (stored === DEV_PLATFORM_CHOICE || (stored && SUBDOMAIN_RE.test(stored))) return stored;
+  const tabChoice = storage('session')?.getItem(STORAGE_KEY) ?? null;
+  if (isValidChoice(tabChoice)) return tabChoice;
+  // New tab: start on the last studio picked, then keep it for this tab only.
+  const lastChoice = storage('local')?.getItem(STORAGE_KEY) ?? null;
+  if (isValidChoice(lastChoice)) {
+    storage('session')?.setItem(STORAGE_KEY, lastChoice);
+    return lastChoice;
+  }
   return null;
 }
 
-/** Picks a studio (or the platform pages, or nothing) and reloads onto the start page. */
-export function chooseDevStudio(choice: string | null): void {
-  const s = storage();
-  if (choice) s?.setItem(STORAGE_KEY, choice);
-  else s?.removeItem(STORAGE_KEY);
-  window.location.assign('/');
+/** Picks a studio (or the platform pages, or nothing) for this tab and reloads onto `path`. */
+export function chooseDevStudio(choice: string | null, path = '/'): void {
+  if (choice) rememberChoice(choice);
+  else {
+    storage('session')?.removeItem(STORAGE_KEY);
+    storage('local')?.removeItem(STORAGE_KEY);
+  }
+  window.location.assign(path);
 }
 
 /**

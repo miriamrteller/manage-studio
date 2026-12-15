@@ -18,6 +18,7 @@ function setLocation(hostname: string, search = '') {
 
 beforeEach(() => {
   window.localStorage.clear();
+  window.sessionStorage.clear();
 });
 
 afterEach(() => {
@@ -76,6 +77,23 @@ describe('dev studio picker on', () => {
     window.localStorage.setItem('opalswift.devStudio', 'not a host!');
     setLocation(DEV_HOST);
     expect(readDevStudioChoice()).toBeNull();
+  });
+
+  it('keeps this tab on its studio when another tab picks a different one', () => {
+    setLocation(DEV_HOST, '?studio=lensstudio');
+    expect(readDevStudioChoice()).toBe('lensstudio');
+    // Another tab opens creativeballet: it writes the browser-wide copy only.
+    window.localStorage.setItem('opalswift.devStudio', 'creativeballet');
+    setLocation(DEV_HOST, '');
+    expect(resolveTenantSite()).toEqual({ kind: 'subdomain', subdomain: 'lensstudio' });
+  });
+
+  it('a new tab starts on the last studio picked, then keeps it', () => {
+    window.localStorage.setItem('opalswift.devStudio', 'creativeballet');
+    setLocation(DEV_HOST);
+    expect(readDevStudioChoice()).toBe('creativeballet');
+    window.localStorage.setItem('opalswift.devStudio', 'lensstudio');
+    expect(readDevStudioChoice()).toBe('creativeballet');
   });
 
   it('only on the dev address itself', () => {

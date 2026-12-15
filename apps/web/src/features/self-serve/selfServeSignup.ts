@@ -1,6 +1,7 @@
 import type { Session } from '@supabase/supabase-js';
 import { supabase } from '@/lib/supabase';
 import { tenantOrigin } from '@/lib/tenantUrl';
+import { chooseDevStudio, isDevPickerActive } from '@/lib/devStudioPicker';
 import { dropSavedSession } from '@/lib/inactivity/signOutForInactivity';
 import { functionError, type StudioSetupRequest } from '@/features/platform/services/studioSetupService';
 
@@ -99,6 +100,12 @@ export function studioHandoffUrl(subdomain: string, session: Pick<Session, 'acce
  * sign in, again and again. Without a session, the studio's sign-in page opens.
  */
 export async function openStudioSignedIn(subdomain: string): Promise<void> {
+  if (isDevPickerActive()) {
+    // Dev website: every studio shares one address and one session, so open the studio in this
+    // tab instead (a studio's own sub-address does not exist there).
+    chooseDevStudio(subdomain, '/dashboard');
+    return;
+  }
   const { data } = await supabase.auth.getSession();
   const url = studioHandoffUrl(subdomain, data.session);
   if (data.session) {
