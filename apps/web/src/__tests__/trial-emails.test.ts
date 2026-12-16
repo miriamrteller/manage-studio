@@ -143,7 +143,7 @@ describe('bilingual helpers', () => {
 
 describe('saving Automatic emails keeps the trial settings', () => {
   it('merges the page fields over the saved setting', () => {
-    const next = { morning: false, no_class: true, enrol: false, wear_en: 'a', wear_he: 'b', closed_dates: [] };
+    const next = { morning: false, no_class: true, enrol: false, enrol_text: { en: '', he: '' }, wear_en: 'a', wear_he: 'b', closed_dates: [] };
     expect(mergeClassReminders({ morning: true, trial: { dates: ['2026-12-02'] } }, next)).toEqual({
       ...next,
       trial: { dates: ['2026-12-02'] },
