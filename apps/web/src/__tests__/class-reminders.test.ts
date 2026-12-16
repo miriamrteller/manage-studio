@@ -42,6 +42,7 @@ describe('parseClassReminders', () => {
       morning: false,
       no_class: true,
       enrol: true,
+      enrol_text: { en: '', he: '' },
       wear_en: '',
       wear_he: '',
       closed_dates: ['2027-03-24'],

@@ -10,6 +10,7 @@ import { screen } from '@testing-library/react';
 import JobsPage from '@/pages/JobsPage';
 import { renderInApp, setLanguage, setTenant, type FakeTenantKind } from './helpers/verticalHarness';
 
+vi.mock('@/hooks/useAuth', () => ({ useAuthSession: () => ({ session: { user: { id: 'user-1' } }, isLoading: false }) }));
 vi.mock('@/hooks/useTenant', async () => (await import('./helpers/fakeTenantState')).tenantHookMock());
 vi.mock('@/hooks/useLanguage', async () => (await import('./helpers/fakeTenantState')).languageHookMock());
 vi.mock('@/lib/supabase', () => ({ supabase: { from: vi.fn(), rpc: vi.fn(), functions: { invoke: vi.fn() } } }));

@@ -10,6 +10,7 @@ import {
   enrolReminderEmail,
   formLinkEmail,
   MAX_LINK_CLASSES,
+  parseEnrolText,
   STUDIO_LINK_PATHS,
   studioLinkEmail,
   websiteInstructionsEmail,
@@ -112,7 +113,7 @@ Deno.serve(withMonitoring("send-lead-form-link", async (req) => {
 
   const { data: tenant } = await service
     .from("tenants")
-    .select(`id, name, language_default, primary_color, ${TENANT_SENDER_COLUMNS}`)
+    .select(`id, name, language_default, primary_color, class_reminders, ${TENANT_SENDER_COLUMNS}`)
     .eq("id", tenantId)
     .single();
   if (!tenant) return jsonResponse({ error: "Tenant not found" }, 404);
@@ -188,6 +189,8 @@ Deno.serve(withMonitoring("send-lead-form-link", async (req) => {
       url: studioLinkUrl as string,
       colour: tenant.primary_color as string | null,
       classNames: chosenClasses.map((c) => c.name),
+      // The studio's own words, when it wrote some (owner, 16 Dec 2026).
+      text: parseEnrolText(tenant.class_reminders),
     })
     : body.kind === "form"
     ? formLinkEmail({

@@ -882,7 +882,10 @@ export const APP_PAGES: Record<string, AppPage> = {
      "What to send",
      "Tick one class and the link opens enrolment with that class already picked. Tick more and it shows just those classes. With none ticked it opens the enrol page…",
      "What they will get: …",
-     "Email preview"
+     "Email preview",
+     "Edit email text",
+     "Saved when you press Send, and used for every enrol reminder, including the automatic ones.",
+     "Could not save your words. Please try again."
     ],
     "he": [
      "רשימת החוגים שלך",
@@ -896,7 +899,10 @@ export const APP_PAGES: Record<string, AppPage> = {
      "מה לשלוח",
      "מסמנים חוג אחד, והקישור פותח את ההרשמה כשהחוג כבר נבחר. מסמנים כמה, והקישור מציג רק אותם. בלי סימון הקישור פותח את דף ההרשמה עם כל החוגים.",
      "מה הם יקבלו: …",
-     "תצוגה מקדימה של האימייל"
+     "תצוגה מקדימה של האימייל",
+     "עריכת טקסט האימייל",
+     "נשמר כשלוחצים על שליחה, ומשמש לכל תזכורות ההרשמה, כולל האוטומטיות.",
+     "לא הצלחנו לשמור את הטקסט. נסו שוב."
     ]
    },
    {
@@ -1191,6 +1197,18 @@ export const APP_PAGES: Record<string, AppPage> = {
      "אילו חוגים?",
      "אפשר לסמן אחד או יותר. החוגים שמתאימים כבר מסומנים. הקישור יציג רק אותם, עם אפשרות לראות את כל החוגים. בלי סימון יוצגו כל החוגים.",
      "גילאי …"
+    ]
+   },
+   {
+    "part": "Enrol text editor",
+    "shared": true,
+    "en": [
+     "Write what comes after the greeting. The greeting with their name, the class, the Enrol now button and the link are added for you.",
+     "Use our standard text"
+    ],
+    "he": [
+     "כתבו מה שיבוא אחרי הפתיחה. הפתיחה עם השם, החוג, כפתור ההרשמה והקישור מתווספים לבד.",
+     "חזרה לטקסט הרגיל שלנו"
     ]
    },
    {
@@ -3116,7 +3134,10 @@ export const APP_PAGES: Record<string, AppPage> = {
      "What to send",
      "Tick one class and the link opens enrolment with that class already picked. Tick more and it shows just those classes. With none ticked it opens the enrol page…",
      "What they will get: …",
-     "Email preview"
+     "Email preview",
+     "Edit email text",
+     "Saved when you press Send, and used for every enrol reminder, including the automatic ones.",
+     "Could not save your words. Please try again."
     ],
     "he": [
      "רשימת החוגים שלך",
@@ -3130,7 +3151,10 @@ export const APP_PAGES: Record<string, AppPage> = {
      "מה לשלוח",
      "מסמנים חוג אחד, והקישור פותח את ההרשמה כשהחוג כבר נבחר. מסמנים כמה, והקישור מציג רק אותם. בלי סימון הקישור פותח את דף ההרשמה עם כל החוגים.",
      "מה הם יקבלו: …",
-     "תצוגה מקדימה של האימייל"
+     "תצוגה מקדימה של האימייל",
+     "עריכת טקסט האימייל",
+     "נשמר כשלוחצים על שליחה, ומשמש לכל תזכורות ההרשמה, כולל האוטומטיות.",
+     "לא הצלחנו לשמור את הטקסט. נסו שוב."
     ]
    },
    {
@@ -3346,6 +3370,18 @@ export const APP_PAGES: Record<string, AppPage> = {
      "אילו חוגים?",
      "אפשר לסמן אחד או יותר. החוגים שמתאימים כבר מסומנים. הקישור יציג רק אותם, עם אפשרות לראות את כל החוגים. בלי סימון יוצגו כל החוגים.",
      "גילאי …"
+    ]
+   },
+   {
+    "part": "Enrol text editor",
+    "shared": true,
+    "en": [
+     "Write what comes after the greeting. The greeting with their name, the class, the Enrol now button and the link are added for you.",
+     "Use our standard text"
+    ],
+    "he": [
+     "כתבו מה שיבוא אחרי הפתיחה. הפתיחה עם השם, החוג, כפתור ההרשמה והקישור מתווספים לבד.",
+     "חזרה לטקסט הרגיל שלנו"
     ]
    },
    {
@@ -4816,7 +4852,10 @@ export const APP_PAGES: Record<string, AppPage> = {
      "What to send",
      "Tick one class and the link opens enrolment with that class already picked. Tick more and it shows just those classes. With none ticked it opens the enrol page…",
      "What they will get: …",
-     "Email preview"
+     "Email preview",
+     "Edit email text",
+     "Saved when you press Send, and used for every enrol reminder, including the automatic ones.",
+     "Could not save your words. Please try again."
     ],
     "he": [
      "רשימת החוגים שלך",
@@ -4831,7 +4870,10 @@ export const APP_PAGES: Record<string, AppPage> = {
      "מה לשלוח",
      "מסמנים חוג אחד, והקישור פותח את ההרשמה כשהחוג כבר נבחר. מסמנים כמה, והקישור מציג רק אותם. בלי סימון הקישור פותח את דף ההרשמה עם כל החוגים.",
      "מה הם יקבלו: …",
-     "תצוגה מקדימה של האימייל"
+     "תצוגה מקדימה של האימייל",
+     "עריכת טקסט האימייל",
+     "נשמר כשלוחצים על שליחה, ומשמש לכל תזכורות ההרשמה, כולל האוטומטיות.",
+     "לא הצלחנו לשמור את הטקסט. נסו שוב."
     ]
    },
    {
@@ -5201,6 +5243,18 @@ export const APP_PAGES: Record<string, AppPage> = {
      "אילו חוגים?",
      "אפשר לסמן אחד או יותר. החוגים שמתאימים כבר מסומנים. הקישור יציג רק אותם, עם אפשרות לראות את כל החוגים. בלי סימון יוצגו כל החוגים.",
      "גילאי …"
+    ]
+   },
+   {
+    "part": "Enrol text editor",
+    "shared": true,
+    "en": [
+     "Write what comes after the greeting. The greeting with their name, the class, the Enrol now button and the link are added for you.",
+     "Use our standard text"
+    ],
+    "he": [
+     "כתבו מה שיבוא אחרי הפתיחה. הפתיחה עם השם, החוג, כפתור ההרשמה והקישור מתווספים לבד.",
+     "חזרה לטקסט הרגיל שלנו"
     ]
    },
    {
@@ -5878,6 +5932,8 @@ export const APP_PAGES: Record<string, AppPage> = {
      "When a class day falls on a holiday (skipped automatically, as on your timetable) or on one of your closed dates below.",
      "Reminders to enrol",
      "To people who sent an enquiry or came to a trial class but haven't enrolled: 3 days before their class and the day before (or 2, 7 and 14 days after, if we don…",
+     "Edit email text",
+     "Used for every enrol reminder: the ones you send and the automatic ones.",
      "Your own closed dates",
      "Days with no class besides the holidays, for example Shushan Purim in Jerusalem or a day off.",
      "Remove …",
@@ -5894,6 +5950,8 @@ export const APP_PAGES: Record<string, AppPage> = {
      "כשיום שיעור נופל על חג (מדולג אוטומטית, כמו במערכת השעות) או על אחד מימי הסגירה שלכם למטה.",
      "תזכורות להרשמה",
      "למי שהשאירו פנייה או הגיעו לשיעור ניסיון ועדיין לא נרשמו: 3 ימים לפני השיעור שלהם ויום לפניו (או 2, 7 ו-14 ימים אחרי, אם לא ידוע לאיזה שיעור). עד 3 תזכורות, וה…",
+     "עריכת טקסט האימייל",
+     "משמש לכל תזכורות ההרשמה: אלה שאתם שולחים והאוטומטיות.",
      "ימי סגירה שלכם",
      "ימים בלי שיעור מלבד החגים, למשל שושן פורים בירושלים או יום חופש.",
      "הסרת …",
@@ -5967,6 +6025,18 @@ export const APP_PAGES: Record<string, AppPage> = {
      "חשבון",
      "חיפוש לפי שם משפחה, איש קשר או אימייל",
      "לא נמצאו חשבונות תואמים"
+    ]
+   },
+   {
+    "part": "Enrol text editor",
+    "shared": true,
+    "en": [
+     "Write what comes after the greeting. The greeting with their name, the class, the Enrol now button and the link are added for you.",
+     "Use our standard text"
+    ],
+    "he": [
+     "כתבו מה שיבוא אחרי הפתיחה. הפתיחה עם השם, החוג, כפתור ההרשמה והקישור מתווספים לבד.",
+     "חזרה לטקסט הרגיל שלנו"
     ]
    },
    {

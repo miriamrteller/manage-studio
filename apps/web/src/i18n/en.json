@@ -6342,5 +6342,15 @@
     "email_failed_one": "{{count}} email could not be sent. See Notifications for who did not get it.",
     "email_failed_other": "{{count}} emails could not be sent. See Notifications for who did not get them.",
     "dismiss": "Hide this note"
+  },
+  "enrol_text": {
+    "hint": "Write what comes after the greeting. The greeting with their name, the class, the Enrol now button and the link are added for you.",
+    "label_en": "Your words (English)",
+    "label_he": "Your words (Hebrew)",
+    "use_standard": "Use our standard text",
+    "edit": "Edit email text",
+    "send_note": "Saved when you press Send, and used for every enrol reminder, including the automatic ones.",
+    "settings_note": "Used for every enrol reminder: the ones you send and the automatic ones.",
+    "save_error": "Could not save your words. Please try again."
   }
 }

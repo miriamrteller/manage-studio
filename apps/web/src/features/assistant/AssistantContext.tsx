@@ -1,7 +1,7 @@
 import { createContext, useCallback, useContext, useMemo, useState, type ReactNode } from 'react';
 import { FEATURES } from '@shared/index';
 import { useCurrentUser } from '@/hooks/useCurrentUser';
-import { useFeatureGate } from '@/hooks/useFeatureGate';
+import { useHasFeature } from '@/hooks/useHasFeature';
 import { AssistantPanel } from './AssistantPanel';
 import { TourOverlay } from './TourOverlay';
 import type { AskResult } from './askAssistant';
@@ -62,7 +62,8 @@ function writeTour(tour: ActiveTour | null) {
  */
 export function AssistantProvider({ children }: { children: ReactNode }) {
   const { user } = useCurrentUser();
-  const { hasFeature } = useFeatureGate();
+  // Same check as the menu: the signed-in gate or the studio's own feature list.
+  const { hasFeature } = useHasFeature();
   const roles = user?.role ?? [];
   const isAdmin = roles.includes('tenant_admin') || roles.includes('super_admin');
   const canAsk =

@@ -12,6 +12,9 @@ import { tenantOrigin } from '@/lib/tenantUrl';
 import { uniqueEmails, type ClientTarget } from './clientActionsService';
 import { ClassLinkPicker, type PickableClass } from './ClassLinkPicker';
 import { commonSuggestions, suggestClasses } from './classSuggestions';
+import { EnrolTextEditor } from '@/features/enrol-text/EnrolTextEditor';
+import { enrolTextForEditing, enrolTextToSave, saveEnrolText, useEnrolText } from '@/features/enrol-text/enrolTextService';
+import type { EnrolText } from '@shared/index';
 
 type Choice =
   | { kind: 'class_link' }
@@ -83,6 +86,13 @@ export function SendLinkDialog({
   const isClassLink = chosen?.choice.kind === 'class_link';
   const isEnrolReminder = chosen?.choice.kind === 'enrol_reminder';
   const picksClasses = isClassLink || isEnrolReminder;
+  // Enrol reminder: the studio's own words (saved once, used by every enrol reminder; owner, 16 Dec 2026).
+  const studioName = tenant?.name || tenant?.subdomain || '';
+  const savedText = useEnrolText(modes.classes);
+  const [editing, setEditing] = useState(false);
+  const [textDraft, setTextDraft] = useState<EnrolText | null>(null);
+  const enrolText = textDraft ?? enrolTextForEditing(savedText.data, studioName);
+  const [saveError, setSaveError] = useState(false);
   const preview = useMemo(() => {
     if (!picksClasses || !tenant?.subdomain) return null;
     const first = uniqueEmails(recipients)[0];
@@ -98,6 +108,7 @@ export function SendLinkDialog({
         url: enrolLinkUrl(tenantOrigin(tenant.subdomain), picked),
         colour: (tenant as { primary_color?: string | null }).primary_color ?? null,
         classNames: picked.map((c) => c.name),
+        text: enrolText,
       });
     }
     return studioLinkEmail({
@@ -109,7 +120,7 @@ export function SendLinkDialog({
       colour: (tenant as { primary_color?: string | null }).primary_color ?? null,
       classNames: classIds.map((cid) => classes.find((c) => c.id === cid)?.name ?? '').filter(Boolean),
     });
-  }, [picksClasses, isEnrolReminder, tenant, recipients, classIds, classes]);
+  }, [picksClasses, isEnrolReminder, tenant, recipients, classIds, classes, enrolText]);
   const [sending, setSending] = useState(false);
   const [results, setResults] = useState<Array<{ email: string; ok: boolean; text: string }> | null>(null);
 
@@ -124,6 +135,21 @@ export function SendLinkDialog({
   const send = async () => {
     if (!chosen) return;
     setSending(true);
+    setSaveError(false);
+    if (chosen.choice.kind === 'enrol_reminder' && textDraft && tenant?.id) {
+      // Save her words first: the email is built from the saved words, here and in the automatic reminders.
+      const next = enrolTextToSave(textDraft, studioName);
+      const before = savedText.data ?? { en: '', he: '' };
+      if (next.en !== before.en || next.he !== before.he) {
+        try {
+          await saveEnrolText(tenant.id, next);
+        } catch {
+          setSaveError(true);
+          setSending(false);
+          return;
+        }
+      }
+    }
     const lang = i18n.language?.startsWith('he') ? 'he' : 'en';
     const out: Array<{ email: string; ok: boolean; text: string }> = [];
     for (const email of emails) {
@@ -197,6 +223,38 @@ export function SendLinkDialog({
               className="mt-2 h-72 w-full rounded border bg-white"
             />
           </details>
+        )}
+        {!finished && emails.length > 0 && isEnrolReminder && (
+          <div className="space-y-2">
+            <Button
+              variant="ghost"
+              size="sm"
+              aria-expanded={editing}
+              disabled={sending}
+              onClick={() => setEditing((v) => !v)}
+            >
+              {t('enrol_text.edit')}
+            </Button>
+            {editing && (
+              <>
+                <EnrolTextEditor
+                  value={enrolText}
+                  studio={studioName}
+                  disabled={sending}
+                  onChange={(next) => {
+                    setSaveError(false);
+                    setTextDraft(next);
+                  }}
+                />
+                <p className="text-xs text-muted-foreground">{t('enrol_text.send_note')}</p>
+              </>
+            )}
+            {saveError && (
+              <p role="alert" className="text-sm text-destructive">
+                {t('enrol_text.save_error')}
+              </p>
+            )}
+          </div>
         )}
         {results && results.length > 0 && (
           <ul className="max-h-40 overflow-y-auto text-sm" aria-live="polite">
