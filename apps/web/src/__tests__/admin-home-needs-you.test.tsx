@@ -18,6 +18,8 @@ const state = vi.hoisted(() => ({
   quotes: [] as Array<Record<string, unknown>>,
   orders: [] as Array<Record<string, unknown>>,
   requests: [] as Array<Record<string, unknown>>,
+  released: false,
+  owedClients: [] as Array<Record<string, unknown>>,
 }));
 
 vi.mock('react-router-dom', () => ({
@@ -65,6 +67,11 @@ vi.mock('@/features/quotes/hooks/useQuotes', () => ({ useQuoteList: () => ({ dat
 vi.mock('@/features/jobs/lib/projectSummary', async (orig) => ({
   ...(await orig<typeof import('@/features/jobs/lib/projectSummary')>()),
   useProjectRequests: () => ({ data: state.requests }),
+}));
+
+vi.mock('@/features/whats-new/useEarlyFeatures', () => ({ useIsReleased: () => () => state.released }));
+vi.mock('@/features/finance-admin/hooks/useOwed', () => ({
+  useOwed: () => ({ clients: state.owedClients, items: [], isLoading: false, error: null }),
 }));
 
 afterEach(() => cleanup());
@@ -132,5 +139,18 @@ describe('Home: Needs you', () => {
     expect(screen.queryByText(/orders_to_deliver/)).toBeNull();
     expect(screen.queryByText(/coming_up/)).toBeNull();
     expect(screen.queryByText(/money_owed/)).toBeNull();
+  });
+
+  it('once Owed to you is out: money owed by every client, opening Finance > Owed to you', () => {
+    state.released = true;
+    state.projects = false;
+    state.owedClients = [
+      { personId: 'a', totalMinor: 32000, currency: 'ILS' },
+      { personId: 'b', totalMinor: 9500, currency: 'ILS' },
+    ];
+    render(<NeedsYouList />);
+    expect(screen.getByRole('link', { name: /money_owed\(2\)/ })).toHaveAttribute('href', '/admin/finance/owed');
+    state.released = false;
+    state.owedClients = [];
   });
 });

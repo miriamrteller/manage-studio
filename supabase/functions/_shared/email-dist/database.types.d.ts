@@ -6927,6 +6927,12 @@ export type Database = {
                 };
                 Returns: Json;
             };
+            apply_client_discount_now: {
+                Args: {
+                    p_emails: string[];
+                };
+                Returns: number;
+            };
             apply_request_coupon: {
                 Args: {
                     p_code: string;

@@ -34,6 +34,8 @@ import { invalidateAfterOfflinePayment } from '../lib/offlinePaymentCaches';
 import { PersonClassCards } from '@/features/class-cards/components/PersonClassCards';
 import { personPagePath } from '@/features/people/lib/personPagePath';
 import { PersonBookings } from './PersonBookings';
+import { ClientOwesBox } from '@/features/finance-admin/components/ClientOwesBox';
+import { useIsReleased } from '@/features/whats-new/useEarlyFeatures';
 import { DeleteClientDialog } from '@/features/people/components/DeleteClientDialog';
 import { ClientActions } from '@/features/client-actions/ClientActions';
 import { friendlyError } from '@/lib/userError';
@@ -72,6 +74,8 @@ export function StudentSlideOver({
   // projects with Projects, classes (age, class cards, enrol) with Classes, the family with
   // Parents pay for children, bookings with Appointments. A studio can have several.
   const modes = useWorkModes();
+  // What they owe, item by item (owner, 16 Dec 2026), once the feature is out for this studio.
+  const owedReleased = useIsReleased()('owed_to_you');
   const { jobs } = useJobs({ enabled: modes.projects });
   const clientShoots = jobs.filter((job) => job.person_id === personId);
   const shootIds = new Set(clientShoots.map((job) => job.engagement_id));
@@ -224,7 +228,9 @@ export function StudentSlideOver({
 
           {person && !isLoading && (
             <>
-              {toPayMinor > 0 && (
+              {owedReleased ? (
+                <ClientOwesBox personId={person.id} />
+              ) : toPayMinor > 0 && (
                 <p
                   className="rounded border border-amber-200 bg-amber-50 px-3 py-2 text-sm font-medium text-amber-900"
                   role="status"

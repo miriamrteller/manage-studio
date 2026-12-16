@@ -174,7 +174,13 @@ export function useStudentsListColumns({
         cell: ({ row }) => {
           const open = toPayByPerson.get(row.original.id) ?? 0;
           return open > 0 ? (
-            <span className="font-medium text-amber-800">{formatMinor(open, currency, i18n.language)}</span>
+            <button
+              type="button"
+              className="font-medium text-amber-800 underline-offset-2 hover:underline"
+              onClick={() => openDetails(row.original.id)}
+            >
+              {formatMinor(open, currency, i18n.language)}
+            </button>
           ) : (
             <span className="text-gray-400 text-xs">—</span>
           );

@@ -90,6 +90,8 @@ export interface RecordPaymentPrefill {
   person: { id: string; name: string };
   /** The class it was for: its open item when there is one, otherwise the class itself. */
   offeringId?: string;
+  /** The exact open item (e.g. job:<request id>, first:<enrolment id>), from Owed to you. */
+  itemKey?: string;
   amountMinor?: number | null;
   method?: ManualPaymentMethod;
   note?: string;
@@ -142,7 +144,8 @@ export function RecordAnyPaymentForm({
   const open = openItems.data ?? [];
   const sells = offerings.data ?? [];
   // Prefill: the class's open item (or the class), else the client's first open item, else "Other".
-  const chosenKey = itemKey ?? prefillItemKey(open, prefill?.offeringId) ?? open[0]?.key ?? OTHER;
+  const prefilledKey = prefill?.itemKey && open.some((i) => i.key === prefill.itemKey) ? prefill.itemKey : null;
+  const chosenKey = itemKey ?? prefilledKey ?? prefillItemKey(open, prefill?.offeringId) ?? open[0]?.key ?? OTHER;
   const item = [...open, ...sells].find((i) => i.key === chosenKey) ?? null;
   // Prefilled from the item, always editable (a partial payment, a discount).
   const shownAmount = amountText ?? minorToText(item?.amountMinor);

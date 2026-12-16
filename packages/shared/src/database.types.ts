@@ -6910,6 +6910,10 @@ export type Database = {
         Args: { p_code: string; p_engagement_id: string }
         Returns: Json
       }
+      apply_client_discount_now: {
+        Args: { p_emails: string[] }
+        Returns: number
+      }
       apply_request_coupon: {
         Args: { p_code: string; p_token: string }
         Returns: Json
