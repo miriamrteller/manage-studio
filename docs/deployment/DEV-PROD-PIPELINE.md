@@ -9,8 +9,8 @@ If you know Azure DevOps release pipelines, this is the same shape:
 |---|---|
 | Build + tests on a pull request | **CI** runs on every PR |
 | "Dev" stage, auto after merge | **deploy-dev** runs on every merge to `main` |
-| "Prod" stage with pre-deployment approval | **deploy-prod**: you start it, then approve it |
-| Approvers on the stage | Required reviewer on the GitHub Environment `production` |
+| "Prod" stage, auto after a green build | **deploy-prod** runs on its own once CI on `main` is fully green (owner rule, 16 Dec 2026: no separate approval) |
+| Who may deploy | Only `main` and `prod-*` tags (deployment branch rule on the GitHub Environment `production`) |
 | Stage variables / secrets | GitHub Environment secrets (`development`, `production`) |
 | Release history | Actions → deploy-prod runs, and the repo's Environments page |
 
@@ -26,10 +26,11 @@ If you know Azure DevOps release pipelines, this is the same shape:
                  db push → deploy all functions → drift = 0 → verify:rls
         │ you click "Run workflow"
         ▼
-  deploy-prod ── plan (what will ship) ──► ⏸ WAITS FOR YOUR APPROVAL ──►
+  CI on main fully green (all-checks) ──► deploy-prod (automatic)
+                 plan (what will ship; skips if main already moved on) ──►
                  live plan → backup to R2 → db push → deploy all functions
                  → verify:prod · verify:env · no *_MOCK secrets · smoke query
-                 → all checks green: web app from the SAME commit, same approval
+                 → all checks green: web app from the SAME commit, same job
                    (build with prod settings, never the demo → wrangler deploy
                    opalswift-app → smoke: app shell, a tenant, this release live)
                  → summary
@@ -95,30 +96,32 @@ types check fails, regenerate and commit: `pnpm db:reset-and-types:local`.
 migrations to dev, deploys every function, checks dev now matches `main`, and runs
 the 37 RLS checks. Dev keeps its data and its mock flags.
 
-**…you want it in production.** See *How to deploy to prod* below. Nothing reaches
-prod without your click and your approval.
+**…you want it in production.** Nothing to do. Once a PR is merged and the whole
+CI run on `main` is green (including the end-to-end flows), deploy-prod releases
+it on its own: backup, database, functions, checks, then the app. Nothing reaches
+prod unless every pre-merge check and every post-deploy check passed.
 
 **…every night.** A backup of prod goes to R2; RLS is checked on dev; the drift
 check compares dev and prod with `main` and opens (or updates, or closes) a GitHub
 issue labelled `db-drift`.
 
-## How to deploy to prod (one click, one approval)
+## How to deploy to prod by hand (rarely needed)
+
+Every green merge to `main` already deploys. Use this only to re-run a release.
 
 1. GitHub → **Actions** → **deploy-prod** → **Run workflow** → branch `main` → **Run workflow**.
    (Optional boxes: *dry_run* shows the live plan and writes nothing;
    untick *deploy_web* for a database-only release.)
 2. Open the run. The **plan** job's summary lists the new migrations and changed
    functions since the last prod deploy.
-3. GitHub emails you "Review pending deployment". In the run, click
-   **Review deployments** → tick **production** → **Approve and deploy**.
-4. The **deploy** job prints the live plan, takes a backup, applies the migrations,
+3. The **deploy** job prints the live plan, takes a backup, applies the migrations,
    deploys the functions and runs the checks. If every check passed it then
-   builds and deploys the web app from the same commit (no second approval).
+   builds and deploys the web app from the same commit.
    The summary ends with a table of results. Green = done. Red = read which
    row failed; a failed database check means the app was not deployed.
 
 Alternative trigger: push a tag `prod-2026-11-05` (any `prod-*`) on a commit that
-is on `main`. You still approve it.
+is on `main`.
 
 ## Rollback
 
@@ -361,8 +364,9 @@ supabase.com → your avatar (top right) → **Account preferences** → **Acces
 **2. GitHub environment `production`**
 GitHub repo → **Settings** → **Environments** → **New environment** → name
 `production` → **Configure environment**:
-- **Required reviewers**: tick it, add `miriamrteller`. Leave *Prevent self-review*
-  **unticked** (you start and approve your own deploys).
+- **Required reviewers**: leave unticked (16 Dec 2026: releases go out on their
+  own after a fully green CI run; the deployment branch rule below is what keeps
+  every other branch out).
 - **Deployment branches and tags** → *Selected branches and tags* → **Add
   deployment branch or tag rule** → *Branch* `main` → Add; again → *Tag* `prod-*` → Add.
 - **Environment secrets** → **Add environment secret**:

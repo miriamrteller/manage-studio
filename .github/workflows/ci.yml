@@ -6,6 +6,11 @@ name: CI
 #                   suites this change needs (scripts/ci/classify-changes.mjs)
 #   lint, test, build (+ wrangler dry-run), edge-functions, accessibility
 #   sql-tests, definer-drift, local-stack (database changes only)
+#   e2e-flows       app or database changes: the real app on a throwaway
+#                   Supabase with the seed data, signed in as a parent and an
+#                   admin, clicking through the main pages and flows
+#   all-checks      one green/red result for the whole run. Required on PRs;
+#                   deploy-prod releases main only when the whole run is green.
 #
 # A suite is skipped only when every changed file is on its skip list; a
 # skipped job reports success, so required checks stay satisfiable. After a
@@ -95,6 +100,7 @@ jobs:
           [ "$EDGE" = true ] && jobs="$jobs,edge-functions"
           [ "$A11Y" = true ] && jobs="$jobs,accessibility"
           [ "$DB" = true ] && jobs="$jobs,sql-tests,definer-drift,local-stack"
+          { [ "$WEB" = true ] || [ "$DB" = true ]; } && jobs="$jobs,e2e-flows"
           node scripts/ci/tested-tree.mjs "$TREE" "$jobs" | tee -a "$GITHUB_OUTPUT"
 
       - name: Plan
@@ -375,3 +381,95 @@ jobs:
       - name: Stop
         if: always()
         run: pnpm exec supabase stop --no-backup || true
+
+  # The real app against a throwaway Supabase (every migration + seed.sql), as
+  # a parent and an admin would use it. Catches a page that no longer loads, a
+  # broken sign-in, or a query the new schema no longer answers — before merge.
+  e2e-flows:
+    needs: checks
+    if: needs.checks.outputs.web == 'true' || needs.checks.outputs.db == 'true'
+    runs-on: ubuntu-24.04  # Playwright 1.59 cannot install browsers on ubuntu-latest (26.04)
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: "pnpm"
+      - run: pnpm install --frozen-lockfile
+
+      - name: Start throwaway Supabase (all migrations from zero + seed)
+        run: pnpm exec supabase start -x studio,imgproxy,vector,logflare,supavisor,realtime,edge-runtime,mailpit
+
+      - name: Local API keys
+        run: |
+          pnpm exec supabase status -o env > sb.env
+          # Only the local throwaway stack's well-known demo keys.
+          url=$(grep '^API_URL=' sb.env | cut -d= -f2- | tr -d '"')
+          anon=$(grep -E '^(PUBLISHABLE_KEY|ANON_KEY)=' sb.env | head -1 | cut -d= -f2- | tr -d '"')
+          service=$(grep -E '^(SECRET_KEY|SERVICE_ROLE_KEY)=' sb.env | head -1 | cut -d= -f2- | tr -d '"')
+          rm sb.env
+          {
+            echo "VITE_SUPABASE_URL=$url"
+            echo "SUPABASE_URL=$url"
+            echo "VITE_SUPABASE_PUBLISHABLE_KEY=$anon"
+            echo "SUPABASE_SERVICE_ROLE_KEY=$service"
+          } >> "$GITHUB_ENV"
+
+      - name: Build the app against it
+        run: |
+          {
+            echo "VITE_SUPABASE_URL=$VITE_SUPABASE_URL"
+            echo "VITE_SUPABASE_PUBLISHABLE_KEY=$VITE_SUPABASE_PUBLISHABLE_KEY"
+            echo "VITE_DEV_TENANT_SUBDOMAIN=creativeballet"
+          } > apps/web/.env.local
+          pnpm --filter web build
+
+      - name: Install Playwright browsers
+        run: pnpm --filter web exec playwright install --with-deps chromium
+
+      # *.localhost resolves to this machine in Chromium, and the app reads the
+      # studio from the host name, as it does on creativeballet.opalswift.com.
+      - name: Main pages and flows (parent, admin, public)
+        env:
+          PLAYWRIGHT_TEST_BASE_URL: http://creativeballet.localhost:4173
+          VITE_DEV_TENANT_SUBDOMAIN: creativeballet
+          PLAYWRIGHT_SEEDED_E2E: "1"
+          PLAYWRIGHT_PARENT_E2E: "1"
+          PLAYWRIGHT_ADMIN_E2E: "1"
+        run: >-
+          pnpm --filter web exec playwright test --project=chromium
+          e2e/public-features.spec.ts e2e/auth-flow.spec.ts e2e/portal-features.spec.ts
+          e2e/admin-features.spec.ts e2e/booking-features.spec.ts e2e/enrolment-features.spec.ts
+          e2e/post-squash-smoke.spec.ts
+
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: e2e-flows-report
+          path: apps/web/playwright-report
+          retention-days: 7
+
+      - name: Stop
+        if: always()
+        run: pnpm exec supabase stop --no-backup || true
+
+  # One result for the whole run. A job skipped because the change does not
+  # need it counts as passed; a failed or cancelled job fails this.
+  all-checks:
+    if: always()
+    needs: [checks, lint, test, build, edge-functions, accessibility, sql-tests, definer-drift, local-stack, e2e-flows]
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Every job passed or was not needed
+        env:
+          RESULTS: ${{ toJSON(needs) }}
+        run: |
+          echo "$RESULTS" | jq -r 'to_entries[] | "\(.key): \(.value.result)"'
+          bad=$(echo "$RESULTS" | jq -r '[to_entries[] | select(.value.result != "success" and .value.result != "skipped") | .key] | join(", ")')
+          if [ -n "$bad" ]; then
+            echo "::error::Not green: $bad"
+            exit 1
+          fi
