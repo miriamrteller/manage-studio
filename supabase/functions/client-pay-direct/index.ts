@@ -37,7 +37,7 @@ import type { SupabaseClient } from "https://esm.sh/@supabase/supabase-js@2.105.
  *            Saved in the private bucket payment-proofs; the studio is emailed.
  *
  * Thank-you emails to the client (owner, 16 Dec 2026; _shared/client-thanks):
- *   - enrolment, first way picked or screenshot sent → "Thank you for enrolling" (once).
+ *   - enrolment, first way picked or screenshot sent → "Thank you, how to complete the enrolment" (once).
  *   - screenshot sent → "Thank you, we've got your payment screenshot" (once per screenshot;
  *     not when the enrolment thank-you just said so).
  *

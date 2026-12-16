@@ -38,34 +38,34 @@ const enrol = {
 
 Deno.test("enrolment thank-you: EN, Bit: pay, send the screenshot, class details", () => {
   const e = buildClientEnrolThanksEmail({ ...enrol, language: "en", stage: "send_proof" });
-  assertEquals(e.subject, "Thank you for enrolling Child – Studio");
-  assertStringIncludes(e.body, "Thank you for enrolling Child in Ballet. Their place is saved.");
-  assertStringIncludes(e.body, "please pay ₪250.00 by Bit and send us the screenshot here:\nhttps://studio.example/enrol/pay/e1?t=x");
-  assertStringIncludes(e.body, "You'll get a confirmation email once the payment is confirmed.");
+  assertEquals(e.subject, "Thank you – how to complete Child's enrolment – Studio");
+  assertStringIncludes(e.body, "Thank you for choosing Ballet for Child.");
+  assertStringIncludes(e.body, "To complete the enrolment, please pay ₪250.00 by Bit and send us the screenshot here:\nhttps://studio.example/enrol/pay/e1?t=x");
+  assertStringIncludes(e.body, "Once the payment is confirmed, the enrolment is complete and you'll get a confirmation email.");
   assertStringIncludes(e.body, "Day: Wednesday\nTime: 16:00–16:45\nStarts: Wednesday, 16 December");
 });
 
 Deno.test("enrolment thank-you: EN, cash, enrolling themselves: no link", () => {
   const e = buildClientEnrolThanksEmail({ ...enrol, language: "en", studentName: null, payHow: "in cash", stage: "pay_studio" });
-  assertEquals(e.subject, "Thank you for enrolling – Studio");
-  assertStringIncludes(e.body, "Thank you for enrolling in Ballet. Your place is saved.");
+  assertEquals(e.subject, "Thank you – how to complete your enrolment – Studio");
+  assertStringIncludes(e.body, "Thank you for choosing Ballet.");
   assertStringIncludes(e.body, "please pay ₪250.00 in cash at the studio.");
   assert(!e.body.includes("https://"));
 });
 
 Deno.test("enrolment thank-you: screenshot already sent says nothing else is needed", () => {
   const e = buildClientEnrolThanksEmail({ ...enrol, language: "en", stage: "proof_sent" });
-  assertStringIncludes(e.body, "We've got your payment screenshot too.");
+  assertStringIncludes(e.body, "We've got your payment screenshot. Once we've confirmed the payment, the enrolment is complete");
   assert(!e.body.includes("https://"));
 });
 
 Deno.test("enrolment thank-you: HE", () => {
   const e = buildClientEnrolThanksEmail({ ...enrol, language: "he", studentName: "ילדה", className: "בלט", payHow: "בביט", classDetails: { day: "רביעי" }, stage: "send_proof" });
-  assertEquals(e.subject, "תודה על ההרשמה של ילדה – Studio");
+  assertEquals(e.subject, "איך משלימים את ההרשמה של ילדה – Studio");
   const b = strip(e.body);
-  assertStringIncludes(b, "תודה שרשמתם את ילדה לבלט. המקום שמור.");
+  assertStringIncludes(b, "תודה שבחרתם בבלט עבור ילדה.");
   assertStringIncludes(b, "נא לשלם ₪250.00 בביט ולשלוח לנו צילום מסך:");
-  assertStringIncludes(b, "תקבלו מייל אישור ברגע שהתשלום יאושר.");
+  assertStringIncludes(b, "ברגע שהתשלום יאושר, ההרשמה תושלם ותקבלו מייל אישור.");
   assertStringIncludes(b, "יום: רביעי");
 });
 

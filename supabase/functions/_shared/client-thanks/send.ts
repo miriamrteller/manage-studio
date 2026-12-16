@@ -25,7 +25,7 @@ export const PROOF_THANKS_TEMPLATE = "payment_proof_thanks";
 export const ENROL_THANKS_TEMPLATE = "enrol_thanks";
 export const FORM_SIGNED_TEMPLATE = "form_signed_thanks";
 
-/** The dunning_key of the one "thank you for enrolling" email per enrolment. */
+/** The dunning_key of the one "how to complete the enrolment" email per enrolment. */
 export const enrolThanksKey = (engagementId: string) => `enrol_thanks:${engagementId}`;
 
 async function loadTenant(service: SupabaseClient, tenantId: string): Promise<Record<string, unknown> | null> {
@@ -100,13 +100,13 @@ export async function thankClientForProof(service: SupabaseClient, p: {
   }
 }
 
-/** True when this enrolment already had its "thank you for enrolling". */
+/** True when this enrolment already had its "how to complete the enrolment" email. */
 export function enrolThanksSent(service: SupabaseClient, tenantId: string, engagementId: string): Promise<boolean> {
   return announcementAlreadySent(service, tenantId, enrolThanksKey(engagementId));
 }
 
 /**
- * "Thank you for enrolling" when the family pays the studio directly: once per enrolment.
+ * "Thank you, how to complete the enrolment" when the family pays the studio directly: once per enrolment.
  * method: the way they picked (null: not known, e.g. a screenshot sent without picking).
  */
 export async function thankClientForEnrolment(service: SupabaseClient, p: {

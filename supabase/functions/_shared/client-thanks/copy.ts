@@ -3,7 +3,8 @@
  * Pure, plain text: the announcement layout escapes it. Each goes in the client's language.
  *
  *  - Payment screenshot received (any payment page or photo order).
- *  - Thank you for enrolling, when the family pays the studio directly (Bit, bank, cash, cheque).
+ *  - Thank you for signing up, when the family pays the studio directly (Bit, bank, cash, cheque).
+ *    They are enrolled only once the payment is confirmed (owner, 16 Dec), so it says how to pay.
  *    Card payments already get "Your enrolment is confirmed" (finalise-payment.ts).
  *  - Signed form received: the health declaration, or the studio's other signed form.
  *    Never repeats what was answered on the form.
@@ -91,36 +92,36 @@ export function buildClientEnrolThanksEmail(i: {
   if (i.language === "he") {
     const cls = isolate(i.className);
     const opening = i.studentName
-      ? `תודה שרשמתם את ${isolate(i.studentName)} ל${cls}. המקום שמור.`
-      : `תודה שנרשמת ל${cls}. המקום שלך שמור.`;
+      ? `תודה שבחרתם ב${cls} עבור ${isolate(i.studentName)}.`
+      : `תודה שבחרת ב${cls}.`;
     const amount = i.totalFormatted ? ` ${i.totalFormatted}` : "";
     const how = i.payHow ? ` ${i.payHow}` : "";
     const next = i.stage === "proof_sent"
-      ? `קיבלנו גם את צילום המסך של התשלום. נבדוק אותו ונשלח לכם מייל ברגע שהתשלום יאושר. אין צורך לעשות שום דבר נוסף.`
+      ? `קיבלנו את צילום המסך של התשלום. ברגע שנאשר את התשלום, ההרשמה תושלם ותקבלו מייל אישור. אין צורך לעשות שום דבר נוסף.`
       : i.stage === "send_proof"
-      ? `כדי לסיים, נא לשלם${amount}${how} ולשלוח לנו צילום מסך:\n${i.payUrl}\n\nתקבלו מייל אישור ברגע שהתשלום יאושר.`
-      : `כדי לסיים, נא לשלם${amount}${how} לסטודיו.\n\nתקבלו מייל אישור ברגע שהתשלום יאושר.`;
+      ? `כדי להשלים את ההרשמה, נא לשלם${amount}${how} ולשלוח לנו צילום מסך:\n${i.payUrl}\n\nברגע שהתשלום יאושר, ההרשמה תושלם ותקבלו מייל אישור.`
+      : `כדי להשלים את ההרשמה, נא לשלם${amount}${how} לסטודיו.\n\nברגע שהתשלום יאושר, ההרשמה תושלם ותקבלו מייל אישור.`;
     return {
       subject: i.studentName
-        ? `תודה על ההרשמה של ${i.studentName} – ${i.studioName}`
-        : `תודה על ההרשמה – ${i.studioName}`,
+        ? `איך משלימים את ההרשמה של ${i.studentName} – ${i.studioName}`
+        : `איך משלימים את ההרשמה – ${i.studioName}`,
       body: `${greeting("he", i.recipientName)}\n\n${opening}\n\n${next}${details ? `\n\n${details}` : ""}`,
     };
   }
   const opening = i.studentName
-    ? `Thank you for enrolling ${i.studentName} in ${i.className}. Their place is saved.`
-    : `Thank you for enrolling in ${i.className}. Your place is saved.`;
+    ? `Thank you for choosing ${i.className} for ${i.studentName}.`
+    : `Thank you for choosing ${i.className}.`;
   const amount = i.totalFormatted ? ` ${i.totalFormatted}` : "";
   const how = i.payHow ? ` ${i.payHow}` : "";
   const next = i.stage === "proof_sent"
-    ? `We've got your payment screenshot too. We'll check it and email you as soon as it's confirmed. There's nothing else you need to do.`
+    ? `We've got your payment screenshot. Once we've confirmed the payment, the enrolment is complete and you'll get a confirmation email. There's nothing else you need to do.`
     : i.stage === "send_proof"
-    ? `To finish, please pay${amount}${how} and send us the screenshot here:\n${i.payUrl}\n\nYou'll get a confirmation email once the payment is confirmed.`
-    : `To finish, please pay${amount}${how} at the studio.\n\nYou'll get a confirmation email once the payment is confirmed.`;
+    ? `To complete the enrolment, please pay${amount}${how} and send us the screenshot here:\n${i.payUrl}\n\nOnce the payment is confirmed, the enrolment is complete and you'll get a confirmation email.`
+    : `To complete the enrolment, please pay${amount}${how} at the studio.\n\nOnce the payment is confirmed, the enrolment is complete and you'll get a confirmation email.`;
   return {
     subject: i.studentName
-      ? `Thank you for enrolling ${i.studentName} – ${i.studioName}`
-      : `Thank you for enrolling – ${i.studioName}`,
+      ? `Thank you – how to complete ${i.studentName}'s enrolment – ${i.studioName}`
+      : `Thank you – how to complete your enrolment – ${i.studioName}`,
     body: `${greeting("en", i.recipientName)}\n\n${opening}\n\n${next}${details ? `\n\n${details}` : ""}`,
   };
 }
