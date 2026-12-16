@@ -8,6 +8,10 @@
 ALTER TABLE public.tenants
   ADD COLUMN IF NOT EXISTS early_features BOOLEAN NOT NULL DEFAULT false;
 
+-- Studio admins read tenants by column grants; the value is changed only through
+-- set_tenant_early_features below.
+GRANT SELECT (early_features) ON TABLE public.tenants TO authenticated;
+
 COMMENT ON COLUMN public.tenants.early_features IS
   'Studio gets new features the day they go live (true) or on the 1st of each month (false).';
 
