@@ -17,6 +17,7 @@ const h = vi.hoisted(() => ({
   docType: 109,
 }));
 
+vi.mock('@/hooks/useAuth', () => ({ useAuthSession: () => ({ session: { user: { id: 'user-1' } }, isLoading: false }) }));
 vi.mock('@/hooks/useTenant', () => ({ useTenant: () => h.tenant }));
 vi.mock('@/lib/supabase', () => ({
   supabase: {

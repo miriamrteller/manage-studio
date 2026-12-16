@@ -13,8 +13,15 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import type { TenantConfig } from '@/types/auth';
 
 const { tenantRef } = vi.hoisted(() => ({ tenantRef: { current: null as unknown } }));
-vi.mock('@/hooks/useTenant', () => ({ useTenant: () => tenantRef.current }));
-vi.mock('../hooks/useTenant', () => ({ useTenant: () => tenantRef.current }));
+vi.mock('@/hooks/useAuth', () => ({ useAuthSession: () => ({ session: { user: { id: 'user-1' } }, isLoading: false }) }));
+vi.mock('@/hooks/useTenant', () => ({
+  useTenant: () => tenantRef.current,
+  useTenantQuery: () => ({ tenant: tenantRef.current, isLoading: false, notFound: false }),
+}));
+vi.mock('../hooks/useTenant', () => ({
+  useTenant: () => tenantRef.current,
+  useTenantQuery: () => ({ tenant: tenantRef.current, isLoading: false, notFound: false }),
+}));
 vi.mock('../hooks/useCurrentUser', () => ({ useCurrentUser: () => ({ user: null, isLoading: false }) }));
 vi.mock('../components/Navigation', () => ({
   AppHeader: () => null,
