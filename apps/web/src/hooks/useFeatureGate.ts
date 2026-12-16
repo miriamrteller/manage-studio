@@ -10,11 +10,17 @@
  * Components must already handle the falsy case gracefully — nothing will break.
  *
  * Caching: TanStack Query staleTime = 5 minutes (matches Deno gate TTL).
+ *
+ * Signed-in only: the RPC refuses guests (401). The cache key carries the signed-in user, so
+ * the empty answer a page got before signing in is never reused after sign-in. Before this,
+ * signing in on the studio's own site kept the empty list for 5 minutes and hid Ask OpalSwift
+ * (owner, 16 Dec 2026).
  */
 import { useMemo } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from '../lib/supabase';
 import { useTenant } from './useTenant';
+import { useAuthSession } from './useAuth';
 import type { FeatureKey } from '@shared/index';
 
 export interface FeatureGateResult {
@@ -24,11 +30,13 @@ export interface FeatureGateResult {
 
 export function useFeatureGate(): FeatureGateResult {
   const tenant = useTenant();
+  const { session, isLoading: sessionLoading } = useAuthSession();
+  const userId = session?.user.id ?? null;
 
   const { data: featureList = [], isLoading } = useQuery<string[]>({
-    queryKey: ['featureGate', tenant?.id],
+    queryKey: ['featureGate', tenant?.id, userId],
     queryFn: async () => {
-      if (!tenant?.id) return [];
+      if (!tenant?.id || !userId) return [];
       const { data, error } = await supabase.rpc('get_tenant_features', {
         p_tenant_id: tenant.id,
       });
@@ -38,7 +46,7 @@ export function useFeatureGate(): FeatureGateResult {
       }
       return (data ?? []) as string[];
     },
-    enabled: !!tenant?.id,
+    enabled: !!tenant?.id && !!userId,
     staleTime: 5 * 60 * 1000,
   });
 
@@ -46,6 +54,6 @@ export function useFeatureGate(): FeatureGateResult {
 
   return {
     hasFeature: (key: FeatureKey) => featureSet.has(key),
-    isLoading,
+    isLoading: sessionLoading || isLoading,
   };
 }

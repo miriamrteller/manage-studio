@@ -11,6 +11,7 @@ import { I18nextProvider } from 'react-i18next';
 import type { ReactNode } from 'react';
 
 const h = vi.hoisted(() => ({ tenant: {} as Record<string, unknown> }));
+vi.mock('@/hooks/useAuth', () => ({ useAuthSession: () => ({ session: { user: { id: 'user-1' } }, isLoading: false }) }));
 vi.mock('@/lib/supabase', () => ({ supabase: { rpc: vi.fn(), from: vi.fn(), functions: { invoke: vi.fn() } } }));
 vi.mock('@/hooks/useTenant', () => ({ useTenant: () => h.tenant }));
 
