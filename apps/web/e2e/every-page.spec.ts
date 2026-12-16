@@ -70,7 +70,8 @@ const CRASH_TITLES = [
   heStrings.errors.app_crashed_title,
 ].filter(Boolean) as string[];
 
-const OPEN_FORM = /^(\+\s*)?(add|new|create|הוסף|הוספת|חדש|חדשה|צור|יצירת)(?=\s|$)/i;
+const OPEN_FORM =
+  /^(\+\s*)?(add|new|create|הוסף|הוספת|חדש|חדשה|צור|יצירת)(?=[\s/]|$)|\s(חדש|חדשה)$/i;
 
 /** Collects everything that went wrong while the page was open. */
 function watch(page: Page): { problems: string[] } {
@@ -107,12 +108,27 @@ async function signIn(page: Page, host: string, email: string): Promise<void> {
   await page.waitForURL((url) => !url.pathname.startsWith('/login'), { timeout: 30_000 });
 }
 
+/**
+ * A studio owner's first visit asks them to accept OpalSwift's terms (once).
+ * Accept them as an owner would, so the admin pages behind it can be checked.
+ */
+async function acceptPlatformTermsIfAsked(page: Page, host: string): Promise<void> {
+  await page.goto(`http://${host}/admin`);
+  await settle(page);
+  const gate = page.locator('section[aria-labelledby="platform-terms-title"]');
+  if (!(await gate.isVisible().catch(() => false))) return;
+  await gate.getByRole('checkbox').check();
+  await gate.getByRole('button').last().click();
+  await expect(gate, 'accepting the terms did not let the owner in').toBeHidden({ timeout: 15_000 });
+}
+
 /** Opens a signed-in page and checks it really opened (not sent back to sign-in). */
 async function openSignedIn(page: Page, url: string): Promise<void> {
   await page.goto(url);
   await settle(page);
   expect(new URL(page.url()).pathname, `${url} sent the signed-in user to sign-in`).not.toMatch(/^\/(login|signin)/);
   await expect(page.locator('main, [role="main"]').first(), `${url} shows no page`).toBeVisible({ timeout: 15_000 });
+  await expect(page.locator('#platform-terms-title'), `${url} is stuck behind the terms step`).toHaveCount(0);
 }
 
 /** Opens each Add/New/Create form on the page and closes it without saving. */
@@ -164,6 +180,7 @@ test.describe('Every page, every kind of studio', () => {
     test(`${studio.subdomain}: every admin page and form`, async ({ page }) => {
       await signIn(page, host, studio.owner);
       const state = watch(page);
+      await acceptPlatformTermsIfAsked(page, host);
       const pages = studio.superAdmin ? [...ADMIN_PAGES, ...PLATFORM_PAGES] : ADMIN_PAGES;
       let forms = 0;
       for (const path of pages) {
@@ -173,6 +190,10 @@ test.describe('Every page, every kind of studio', () => {
         forms += await openEveryForm(page, state, path);
       }
       console.log(`${studio.subdomain}: ${pages.length} admin pages, ${forms} forms opened`);
+      if (forms === 0) {
+        await openSignedIn(page, `http://${host}/admin/people`);
+        console.log(`${studio.subdomain} /admin/people shows: ${(await page.locator('main').first().innerText()).slice(0, 400)}`);
+      }
       expect(forms, `${studio.subdomain}: no Add/New/Create form was found on any page`).toBeGreaterThan(0);
     });
   }
