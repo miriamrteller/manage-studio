@@ -70,7 +70,7 @@ const CRASH_TITLES = [
   heStrings.errors.app_crashed_title,
 ].filter(Boolean) as string[];
 
-const OPEN_FORM = /^(\+\s*)?(add|new|create|הוסף|הוספת|חדש|חדשה|צור|יצירת)\b/i;
+const OPEN_FORM = /^(\+\s*)?(add|new|create|הוסף|הוספת|חדש|חדשה|צור|יצירת)(?=\s|$)/i;
 
 /** Collects everything that went wrong while the page was open. */
 function watch(page: Page): { problems: string[] } {
@@ -107,15 +107,25 @@ async function signIn(page: Page, host: string, email: string): Promise<void> {
   await page.waitForURL((url) => !url.pathname.startsWith('/login'), { timeout: 30_000 });
 }
 
+/** Opens a signed-in page and checks it really opened (not sent back to sign-in). */
+async function openSignedIn(page: Page, url: string): Promise<void> {
+  await page.goto(url);
+  await settle(page);
+  expect(new URL(page.url()).pathname, `${url} sent the signed-in user to sign-in`).not.toMatch(/^\/(login|signin)/);
+  await expect(page.locator('main, [role="main"]').first(), `${url} shows no page`).toBeVisible({ timeout: 15_000 });
+}
+
 /** Opens each Add/New/Create form on the page and closes it without saving. */
-async function openEveryForm(page: Page, state: { problems: string[] }, where: string): Promise<void> {
+async function openEveryForm(page: Page, state: { problems: string[] }, where: string): Promise<number> {
+  let opened = 0;
   const buttons = page.getByRole('button', { name: OPEN_FORM });
   const count = Math.min(await buttons.count(), 8);
   for (let i = 0; i < count; i++) {
     const button = buttons.nth(i);
     if (!(await button.isVisible().catch(() => false)) || !(await button.isEnabled().catch(() => false))) continue;
     const name = (await button.textContent())?.trim() ?? `button ${i}`;
-    await button.click({ timeout: 5_000 }).catch(() => {});
+    const clicked = await button.click({ timeout: 5_000 }).then(() => true, () => false);
+    if (clicked) opened++;
     await settle(page);
     await expectNoCrash(page);
     expect(state.problems, `${where} → "${name}"`).toEqual([]);
@@ -126,6 +136,7 @@ async function openEveryForm(page: Page, state: { problems: string[] }, where: s
       await settle(page);
     }
   }
+  return opened;
 }
 
 test.describe('Every page, every kind of studio', () => {
@@ -154,13 +165,15 @@ test.describe('Every page, every kind of studio', () => {
       await signIn(page, host, studio.owner);
       const state = watch(page);
       const pages = studio.superAdmin ? [...ADMIN_PAGES, ...PLATFORM_PAGES] : ADMIN_PAGES;
+      let forms = 0;
       for (const path of pages) {
-        await page.goto(`http://${host}${path}`);
-        await settle(page);
+        await openSignedIn(page, `http://${host}${path}`);
         await expectNoCrash(page);
         expect(state.problems, `${studio.subdomain} ${path}`).toEqual([]);
-        await openEveryForm(page, state, path);
+        forms += await openEveryForm(page, state, path);
       }
+      console.log(`${studio.subdomain}: ${pages.length} admin pages, ${forms} forms opened`);
+      expect(forms, `${studio.subdomain}: no Add/New/Create form was found on any page`).toBeGreaterThan(0);
     });
   }
 
@@ -169,8 +182,7 @@ test.describe('Every page, every kind of studio', () => {
     await signIn(page, host, 'parent@ballet.test');
     const state = watch(page);
     for (const path of PARENT_PAGES) {
-      await page.goto(`http://${host}${path}`);
-      await settle(page);
+      await openSignedIn(page, `http://${host}${path}`);
       await expectNoCrash(page);
       expect(state.problems, `parent ${path}`).toEqual([]);
     }
