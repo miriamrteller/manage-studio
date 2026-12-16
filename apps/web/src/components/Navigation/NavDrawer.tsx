@@ -1,11 +1,12 @@
 import { useEffect, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useLocation, useNavigate } from 'react-router-dom';
-import { HelpCircle, LogOut, MessageSquare, PanelLeftClose, PanelLeftOpen, X } from 'lucide-react';
+import { HelpCircle, LogOut, MessageSquare, PanelLeftClose, PanelLeftOpen, Sparkles, X } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { supabase } from '@/lib/supabase';
 import { cn } from '@/lib/utils';
 import { useReportProblem } from '@/components/ReportProblem';
+import { useWhatsNew } from '@/features/whats-new/WhatsNewContext';
 import { useNavDrawer } from './NavDrawerContext';
 import { useVisibleNav } from './useVisibleNav';
 import { NavDrawerMenu } from './NavDrawerMenu';
@@ -39,6 +40,7 @@ function trapFocus(container: HTMLElement, event: KeyboardEvent) {
 export function NavDrawer() {
   const { t } = useTranslation();
   const { canReport, openReportProblem } = useReportProblem();
+  const { canSeeWhatsNew, openWhatsNew } = useWhatsNew();
   const navigate = useNavigate();
   const location = useLocation();
   const { sections, isAuthenticated, entryLabel, isItemDisabled, vertical, user, tenant } =
@@ -222,6 +224,25 @@ export function NavDrawer() {
             >
               <HelpCircle size={18} aria-hidden className="shrink-0" />
               {!isIconsOnly && <span className="truncate">{t('help.title')}</span>}
+            </button>
+          )}
+          {canSeeWhatsNew && (
+            <button
+              type="button"
+              onClick={() => {
+                close();
+                openWhatsNew();
+              }}
+              aria-label={isIconsOnly ? t('whats_new.title') : undefined}
+              title={isIconsOnly ? t('whats_new.title') : undefined}
+              className={cn(
+                'flex w-full items-center gap-3 rounded-md py-2 text-start text-sm font-medium text-[var(--nav-text)] transition-colors hover:bg-[var(--nav-hover)]',
+                'focus-visible:outline-2 focus-visible:outline-[var(--nav-text)] focus-visible:outline-offset-[-2px]',
+                isIconsOnly ? 'justify-center px-0' : 'px-2',
+              )}
+            >
+              <Sparkles size={18} aria-hidden className="shrink-0" />
+              {!isIconsOnly && <span className="truncate">{t('whats_new.title')}</span>}
             </button>
           )}
           {canReport && (

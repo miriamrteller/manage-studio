@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTenant } from '@/hooks/useTenant';
 import { supabase } from '@/lib/supabase';
+import { EarlyFeaturesSetting } from '@/features/whats-new/EarlyFeaturesSetting';
 
 export interface StudioFeature {
   feature_key: string;
@@ -91,6 +92,8 @@ export function StudioFeatureSettings() {
         </h2>
         <p className="text-sm text-muted-foreground">{t('settings.features.intro')}</p>
       </header>
+
+      <EarlyFeaturesSetting />
 
       {features.isLoading && <p role="status">{t('common.loading')}</p>}
       {features.isError && (

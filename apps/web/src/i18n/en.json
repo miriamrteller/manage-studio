@@ -6352,5 +6352,29 @@
     "send_note": "Saved when you press Send, and used for every enrol reminder, including the automatic ones.",
     "settings_note": "Used for every enrol reminder: the ones you send and the automatic ones.",
     "save_error": "Could not save your words. Please try again."
+  },
+  "whats_new": {
+    "title": "What's new",
+    "title_month": "What's new in {{month}}",
+    "empty": "Nothing new yet.",
+    "needs_you": "This one needs you:",
+    "show_me": "Show me",
+    "feedback_label": "How is it working for you? (optional)",
+    "feedback_placeholder": "Tell us anything…",
+    "feedback_send": "Send",
+    "feedback_sent": "Thank you, we got it.",
+    "feedback_failed": "That didn't send. Please try again.",
+    "setting": {
+      "label": "Get new features early",
+      "off": "Off: new features arrive together on the 1st of each month, with a short \"What's new\".",
+      "on": "On: you get each new feature the day it's ready.",
+      "fixes": "Fixes always arrive straight away, whichever you choose."
+    },
+    "items": {
+      "early_features": {
+        "title": "Choose when new features arrive",
+        "body": "New features now arrive on the 1st of each month. To get them the day they're ready, go to Settings › Features."
+      }
+    }
   }
 }

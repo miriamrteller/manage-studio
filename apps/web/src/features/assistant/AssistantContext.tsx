@@ -103,7 +103,8 @@ export function AssistantProvider({ children }: { children: ReactNode }) {
           onShowMe={startTour}
         />
       )}
-      {canAsk && tour && <TourOverlay tour={tour} onChange={setTour} />}
+      {/* Tours also start from "What's new", so any studio admin can follow one. */}
+      {isAdmin && !!user?.tenant_id && tour && <TourOverlay tour={tour} onChange={setTour} />}
     </AssistantContext.Provider>
   );
 }
