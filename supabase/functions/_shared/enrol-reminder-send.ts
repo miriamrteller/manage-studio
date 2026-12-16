@@ -14,7 +14,7 @@ import { sendHtmlEmail } from "./email-client.ts";
 import { resolveTenantSender, type TenantSenderInput } from "./notification-from.ts";
 import { tenantBaseUrl } from "./tenant-url.ts";
 import { signUnsubscribeToken } from "./unsubscribe-token.ts";
-import { enrolLinkUrl, enrolReminderEmail } from "./email-dist/leadShare.js";
+import { enrolLinkUrl, enrolReminderEmail, parseEnrolText } from "./email-dist/leadShare.js";
 import { addDays, classOnDate, formatDay, formatTime, type ReminderOffering, type ReminderSession } from "./class-reminders.ts";
 import {
   ENROL_AUTO,
@@ -302,6 +302,8 @@ export async function runEnrolReminders(
       classNames: offering ? [offering.name] : null,
       nextClass,
       stopUrl,
+      // The studio's own words, when it wrote some (owner, 16 Dec 2026).
+      text: parseEnrolText(tenant.class_reminders),
     });
 
     const { data: claim, error: claimError } = await service

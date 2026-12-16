@@ -242,6 +242,61 @@ export function enrolLinkUrl(origin: string, classes?: ReadonlyArray<EnrolLinkCl
   return `${origin}/enrol`;
 }
 
+/** Longest wording a studio can save for the enrol reminder, per language. */
+export const ENROL_TEXT_MAX = 1000;
+
+/** The studio's own words for the enrol reminder (the paragraph after "Hello <name>,"). */
+export interface EnrolText {
+  en: string;
+  he: string;
+}
+
+/** Our standard words for the enrol reminder, used when the studio has not written its own. */
+export function enrolStandardText(studio: string): EnrolText {
+  return {
+    en: `A friendly reminder to enrol at ${studio}. It only takes a few minutes.`,
+    he: `רצינו להזכיר לכם להירשם ל${studio}. ההרשמה לוקחת רק כמה דקות.`,
+  };
+}
+
+/** Plain text a studio typed: no control characters, Windows line ends made plain, trimmed, capped. */
+export function cleanEnrolText(raw: unknown): string {
+  if (typeof raw !== 'string') return '';
+  return raw
+    .replace(/\r\n?/g, '\n')
+    // eslint-disable-next-line no-control-regex
+    .replace(/[\u0000-\u0008\u000B-\u001F\u007F]/g, '')
+    .replace(/\n{3,}/g, '\n\n')
+    .trim()
+    .slice(0, ENROL_TEXT_MAX)
+    .trim();
+}
+
+/**
+ * The studio's saved enrol reminder wording, from tenants.class_reminders.enrol_text
+ * (owner, 16 Dec 2026). An empty language means "use our standard words".
+ */
+export function parseEnrolText(classReminders: unknown): EnrolText {
+  const obj =
+    classReminders && typeof classReminders === 'object' && !Array.isArray(classReminders)
+      ? (classReminders as Record<string, unknown>)
+      : {};
+  const raw = obj.enrol_text && typeof obj.enrol_text === 'object' && !Array.isArray(obj.enrol_text)
+    ? (obj.enrol_text as Record<string, unknown>)
+    : {};
+  return { en: cleanEnrolText(raw.en), he: cleanEnrolText(raw.he) };
+}
+
+/** Escaped HTML paragraphs from plain text: blank lines start a new paragraph, single line ends become <br>. */
+function textParagraphs(text: string): string {
+  return text
+    .split(/\n\s*\n/)
+    .map((para) => para.trim())
+    .filter(Boolean)
+    .map((para) => `<p>${para.split('\n').map(escapeHtml).join('<br>')}</p>`)
+    .join('');
+}
+
 /**
  * "Reminder to enrol" (owner, 13 Dec 2026: a ready email that is always there to
  * send). Fixed text with the enrol link as a button; English first, then Hebrew,
@@ -257,6 +312,11 @@ export function enrolReminderEmail(input: {
   nextClass?: { en: string; he: string } | null;
   /** Automatic reminders: a one-click link that stops them (and any other news from the studio). */
   stopUrl?: string | null;
+  /**
+   * The studio's own words in place of our standard paragraph (owner, 16 Dec 2026).
+   * Greeting, class line, button, link and stop line stay automatic around them.
+   */
+  text?: Partial<EnrolText> | null;
 }): BuiltEmail {
   const { studio, url } = input;
   const stopUrl = input.stopUrl?.trim() || null;
@@ -265,9 +325,8 @@ export function enrolReminderEmail(input: {
   const colour = input.colour && HEX_RE.test(input.colour) ? input.colour : '#4A58E8';
   const part = (he: boolean) => {
     const greeting = name ? (he ? `שלום ${name},` : `Hello ${name},`) : he ? 'שלום,' : 'Hello,';
-    const line = he
-      ? `רצינו להזכיר לכם להירשם ל${studio}. ההרשמה לוקחת רק כמה דקות.`
-      : `A friendly reminder to enrol at ${studio}. It only takes a few minutes.`;
+    const own = cleanEnrolText(he ? input.text?.he : input.text?.en);
+    const line = own || enrolStandardText(studio)[he ? 'he' : 'en'];
     const classLine =
       chosen.length === 0
         ? null
@@ -290,7 +349,7 @@ export function enrolReminderEmail(input: {
   const en = part(false);
   const he = part(true);
   const block = (p: typeof en, dir: 'ltr' | 'rtl') =>
-    `<div dir="${dir}"><p>${escapeHtml(p.greeting)}</p><p>${escapeHtml(p.line)}</p>` +
+    `<div dir="${dir}"><p>${escapeHtml(p.greeting)}</p>${textParagraphs(p.line)}` +
     (p.classLine ? `<p><b>${escapeHtml(p.classLine)}</b></p>` : '') +
     (p.nextLine ? `<p>${escapeHtml(p.nextLine)}</p>` : '') +
     `${button(p.link, p.cta, colour)}` +

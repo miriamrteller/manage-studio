@@ -70,6 +70,22 @@ export interface EnrolLinkClass {
  * with the class picker.
  */
 export declare function enrolLinkUrl(origin: string, classes?: ReadonlyArray<EnrolLinkClass> | null): string;
+/** Longest wording a studio can save for the enrol reminder, per language. */
+export declare const ENROL_TEXT_MAX = 1000;
+/** The studio's own words for the enrol reminder (the paragraph after "Hello <name>,"). */
+export interface EnrolText {
+    en: string;
+    he: string;
+}
+/** Our standard words for the enrol reminder, used when the studio has not written its own. */
+export declare function enrolStandardText(studio: string): EnrolText;
+/** Plain text a studio typed: no control characters, Windows line ends made plain, trimmed, capped. */
+export declare function cleanEnrolText(raw: unknown): string;
+/**
+ * The studio's saved enrol reminder wording, from tenants.class_reminders.enrol_text
+ * (owner, 16 Dec 2026). An empty language means "use our standard words".
+ */
+export declare function parseEnrolText(classReminders: unknown): EnrolText;
 /**
  * "Reminder to enrol" (owner, 13 Dec 2026: a ready email that is always there to
  * send). Fixed text with the enrol link as a button; English first, then Hebrew,
@@ -88,6 +104,11 @@ export declare function enrolReminderEmail(input: {
     } | null;
     /** Automatic reminders: a one-click link that stops them (and any other news from the studio). */
     stopUrl?: string | null;
+    /**
+     * The studio's own words in place of our standard paragraph (owner, 16 Dec 2026).
+     * Greeting, class line, button, link and stop line stay automatic around them.
+     */
+    text?: Partial<EnrolText> | null;
 }): BuiltEmail;
 /** "How to add <Studio>'s enquiry form to the website": the code plus steps per builder. */
 export declare function websiteInstructionsEmail(input: {
