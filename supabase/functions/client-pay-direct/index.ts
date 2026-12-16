@@ -16,6 +16,7 @@ import {
   studioPayDirect,
 } from "../_shared/photo-shop/pay-direct.ts";
 import { buildStudioPaymentProofEmail } from "../_shared/pay-direct/email-copy.ts";
+import { enrolThanksSent, thankClientForEnrolment, thankClientForProof } from "../_shared/client-thanks/send.ts";
 import type { SupabaseClient } from "https://esm.sh/@supabase/supabase-js@2.105.3";
 
 /**
@@ -34,6 +35,11 @@ import type { SupabaseClient } from "https://esm.sh/@supabase/supabase-js@2.105.
  *    _shared/pay-direct/reminders.ts, run by expire-scheduling-holds)
  *   proof  → the payment screenshot (PNG, JPEG or WebP, up to 5 MB, base64). { image, method? }
  *            Saved in the private bucket payment-proofs; the studio is emailed.
+ *
+ * Thank-you emails to the client (owner, 16 Dec 2026; _shared/client-thanks):
+ *   - enrolment, first way picked or screenshot sent → "Thank you for enrolling" (once).
+ *   - screenshot sent → "Thank you, we've got your payment screenshot" (once per screenshot;
+ *     not when the enrolment thank-you just said so).
  *
  * Asked for, never required: nothing here holds, blocks or cancels a payment, an order or a
  * place. The studio still records the payment as before.
@@ -178,6 +184,40 @@ async function notifyStudio(service: SupabaseClient, s: Subject, proofId: string
   });
 }
 
+/**
+ * Thank the client for the screenshot. An enrolment that hasn't had its "thank you for
+ * enrolling" yet gets that one instead, saying the screenshot came too (one email, not two).
+ */
+async function thankClient(
+  service: SupabaseClient,
+  s: Subject,
+  proofId: string,
+  sentAt: string,
+  method: PayDirectMethod | null,
+) {
+  if ("engagement_id" in s.key && !(await enrolThanksSent(service, s.tenantId, s.key.engagement_id))) {
+    const sent = await thankClientForEnrolment(service, {
+      tenantId: s.tenantId,
+      engagementId: s.key.engagement_id,
+      method,
+      proofSent: true,
+      amountMinor: s.amountMinor,
+      currency: s.currency,
+    });
+    if (sent) return;
+  }
+  if (!s.personId) return;
+  await thankClientForProof(service, {
+    tenantId: s.tenantId,
+    personId: s.personId,
+    key: `payment_proof:${proofId}:${sentAt}:client`,
+    what: () => s.what,
+    amountMinor: s.amountMinor,
+    currency: s.currency,
+    variables: { payment_proof_id: proofId },
+  });
+}
+
 Deno.serve(withMonitoring("client-pay-direct", async (req) => {
   const options = handleOptions(req);
   if (options) return options;
@@ -226,6 +266,16 @@ Deno.serve(withMonitoring("client-pay-direct", async (req) => {
       });
       if (saved.error) return jsonResponse({ error: "server_error" }, 500);
       await keepShopOrder(service, subject);
+      if ("engagement_id" in subject.key) {
+        await thankClientForEnrolment(service, {
+          tenantId: subject.tenantId,
+          engagementId: subject.key.engagement_id,
+          method: body.method,
+          proofSent: false,
+          amountMinor: subject.amountMinor,
+          currency: subject.currency,
+        });
+      }
       return jsonResponse({ ok: true });
     }
 
@@ -260,6 +310,7 @@ Deno.serve(withMonitoring("client-pay-direct", async (req) => {
     await notifyStudio(service, subject, saved.id, sentAt, method).catch((e) =>
       console.error("[client-pay-direct] studio email failed", e)
     );
+    await thankClient(service, subject, saved.id, sentAt, method);
     return jsonResponse({ ok: true, proofSentAt: sentAt });
   } catch (error) {
     console.error("[client-pay-direct]", error);

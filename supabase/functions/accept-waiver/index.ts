@@ -26,6 +26,7 @@ import {
 import { AUTOMATIC_EMAIL_TENANT_COLUMNS } from "../_shared/photographer-emails/send.ts";
 import { withMonitoring } from "../_shared/monitoring.ts";
 import { resolveEmailLanguage } from "../_shared/resolve-email-language.ts";
+import { thankClientForSignedForm } from "../_shared/client-thanks/send.ts";
 
 // PDF policy (see _shared/contract-pdf/evidence.ts):
 // - Dance waivers: V1 behaviour — the waiver_evidence row IS the tamper-evident
@@ -531,6 +532,18 @@ Deno.serve(withMonitoring("accept-waiver", async (req) => {
           { personId: body.person_id, tenantId },
         );
       }
+    }
+
+    // "Thank you, we've got the health declaration" to whoever signed it (owner, 16 Dec 2026).
+    // Not for job contracts (they get the signed copy) or free trials (they get "booked").
+    if (!jobContract && !waiverTokenLeadId && returnedId) {
+      await thankClientForSignedForm(service, {
+        tenantId,
+        evidenceId: returnedId as string,
+        personId: body.person_id,
+        signerEmail: signedByEmail,
+        signerName: String(body.typed_name ?? ""),
+      });
     }
 
     return jsonResponse({ evidence_id: returnedId, signed_at: signedAt });
