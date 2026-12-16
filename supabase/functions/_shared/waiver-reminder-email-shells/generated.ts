@@ -39,6 +39,58 @@ export const WAIVER_REMINDER_SHELLS: Record<
   }
 } as const;
 
+export const WAIVER_REMINDER_SUBJECTS: Record<
+  WaiverReminderLanguage,
+  Record<WaiverReminderDocumentKind, Record<WaiverReminderUrgency, string>>
+> = {
+  "en": {
+    "form": {
+      "normal": "Reminder: sign your form for {className}",
+      "urgent": "URGENT: Final reminder — sign your form for {className}"
+    },
+    "health_declaration": {
+      "normal": "Reminder: sign your health declaration for {className}",
+      "urgent": "URGENT: Final reminder — sign your health declaration for {className}"
+    },
+    "contract": {
+      "normal": "Reminder: sign your contract for {className}",
+      "urgent": "URGENT: Final reminder — sign your contract for {className}"
+    }
+  },
+  "he": {
+    "form": {
+      "normal": "תזכורת: חתמו על הטופס עבור {className}",
+      "urgent": "דחוף: תזכורת אחרונה — חתמו על הטופס עבור {className}"
+    },
+    "health_declaration": {
+      "normal": "תזכורת: חתמו על הצהרת הבריאות עבור {className}",
+      "urgent": "דחוף: תזכורת אחרונה — חתמו על הצהרת הבריאות עבור {className}"
+    },
+    "contract": {
+      "normal": "תזכורת: חתמו על החוזה עבור {className}",
+      "urgent": "דחוף: תזכורת אחרונה — חתמו על החוזה עבור {className}"
+    }
+  }
+} as const;
+
+/** Same mapping as formDocumentForVertical in packages/shared/src/i18n/email.ts. */
+export function waiverReminderDocumentKind(vertical: string | null | undefined): WaiverReminderDocumentKind {
+  if (vertical === 'dance-studio') return 'health_declaration';
+  if (vertical === 'photographer') return 'contract';
+  return 'form';
+}
+
+/** Fill {className} / {schoolName} / {studioName} in a subject line. */
+export function fillWaiverReminderSubject(
+  template: string,
+  values: { className: string; schoolName: string },
+): string {
+  return template
+    .split('{className}').join(values.className)
+    .split('{schoolName}').join(values.schoolName)
+    .split('{studioName}').join(values.schoolName);
+}
+
 function escapeHtml(value: string): string {
   return value
     .replace(/&/g, '&amp;')

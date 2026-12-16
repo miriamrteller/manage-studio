@@ -1,15 +1,12 @@
 import {
   applyWaiverReminderShell,
+  fillWaiverReminderSubject,
   WAIVER_REMINDER_SHELLS,
+  WAIVER_REMINDER_SUBJECTS,
+  waiverReminderDocumentKind,
   type WaiverReminderLanguage,
 } from "./waiver-reminder-email-shells/generated.ts";
 import { applyEmailBrand } from "./email-brand.ts";
-import {
-  EMAIL_TEMPLATE_NAMES,
-  formDocumentForVertical,
-  getEmailStringsForDocument,
-  interpolateTemplate,
-} from "./email-dist/i18n/email.js";
 
 export interface RenderWaiverReminderInput {
   language: WaiverReminderLanguage;
@@ -44,8 +41,9 @@ function formatDeadline(deadlineDate: string | undefined, language: WaiverRemind
  */
 export function renderWaiverReminderHtml(input: RenderWaiverReminderInput): { html: string; subject: string } {
   const language: WaiverReminderLanguage = input.language === "he" ? "he" : "en";
-  const kind = formDocumentForVertical(input.vertical);
-  const shell = WAIVER_REMINDER_SHELLS[language][kind][input.isUrgent ? "urgent" : "normal"];
+  const kind = waiverReminderDocumentKind(input.vertical);
+  const urgency = input.isUrgent ? "urgent" : "normal";
+  const shell = WAIVER_REMINDER_SHELLS[language][kind][urgency];
 
   const html = applyEmailBrand(
     applyWaiverReminderShell(shell, {
@@ -61,14 +59,9 @@ export function renderWaiverReminderHtml(input: RenderWaiverReminderInput): { ht
     input.accentColor,
   );
 
-  const strings = getEmailStringsForDocument(language, EMAIL_TEMPLATE_NAMES.WAIVER_REMINDER, kind);
-  const subjectTemplate = String(
-    (input.isUrgent ? strings.subject_urgent : strings.subject) ?? strings.subject ?? "",
-  );
-  const subject = interpolateTemplate(subjectTemplate, {
+  const subject = fillWaiverReminderSubject(WAIVER_REMINDER_SUBJECTS[language][kind][urgency], {
     className: input.className,
     schoolName: input.schoolName,
-    studioName: input.schoolName,
   });
 
   return { html, subject };

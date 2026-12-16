@@ -32,6 +32,9 @@ const BUILD_DEADLINE_ISO = '2027-01-04T12:00:00.000Z';
 const { EMAIL_TEMPLATE_NAMES, renderEmailTemplate } = await import(
   pathToFileURL(join(root, 'packages/shared/dist/email/render-template.js')).href,
 );
+const { getEmailStringsForDocument } = await import(
+  pathToFileURL(join(root, 'packages/shared/dist/i18n/email.js')).href,
+);
 
 /** Same formatting as WaiverReminderEmail, so the built date can be found and swapped. */
 function formattedBuildDeadline(language) {
@@ -89,12 +92,20 @@ async function renderShell(language, kind, isUrgent) {
 }
 
 const shells = {};
+/** Subject lines, with {className} / {schoolName} left for send time. */
+const subjects = {};
 for (const language of ['en', 'he']) {
   shells[language] = {};
+  subjects[language] = {};
   for (const kind of Object.keys(VERTICAL_FOR_KIND)) {
     shells[language][kind] = {
       normal: await renderShell(language, kind, false),
       urgent: await renderShell(language, kind, true),
+    };
+    const strings = getEmailStringsForDocument(language, EMAIL_TEMPLATE_NAMES.WAIVER_REMINDER, kind);
+    subjects[language][kind] = {
+      normal: String(strings.subject),
+      urgent: String(strings.subject_urgent ?? strings.subject),
     };
   }
 }
@@ -112,6 +123,29 @@ export const WAIVER_REMINDER_SHELLS: Record<
   WaiverReminderLanguage,
   Record<WaiverReminderDocumentKind, Record<WaiverReminderUrgency, string>>
 > = ${JSON.stringify(shells, null, 2)} as const;
+
+export const WAIVER_REMINDER_SUBJECTS: Record<
+  WaiverReminderLanguage,
+  Record<WaiverReminderDocumentKind, Record<WaiverReminderUrgency, string>>
+> = ${JSON.stringify(subjects, null, 2)} as const;
+
+/** Same mapping as formDocumentForVertical in packages/shared/src/i18n/email.ts. */
+export function waiverReminderDocumentKind(vertical: string | null | undefined): WaiverReminderDocumentKind {
+  if (vertical === 'dance-studio') return 'health_declaration';
+  if (vertical === 'photographer') return 'contract';
+  return 'form';
+}
+
+/** Fill {className} / {schoolName} / {studioName} in a subject line. */
+export function fillWaiverReminderSubject(
+  template: string,
+  values: { className: string; schoolName: string },
+): string {
+  return template
+    .split('{className}').join(values.className)
+    .split('{schoolName}').join(values.schoolName)
+    .split('{studioName}').join(values.schoolName);
+}
 
 function escapeHtml(value: string): string {
   return value
