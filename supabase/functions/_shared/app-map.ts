@@ -294,7 +294,6 @@ export const APP_PAGES: Record<string, AppPage> = {
      "What it's for",
      "Their open items",
      "What you sell",
-     "Other",
      "Enter an amount above zero, for example 350 or 350.50.",
      "Starts at the price of what it's for. Change it if a different amount was paid.",
      "Date paid",
@@ -314,7 +313,6 @@ export const APP_PAGES: Record<string, AppPage> = {
      "עבור מה",
      "פריטים פתוחים שלהם",
      "מה שאתם מוכרים",
-     "אחר",
      "יש להזין סכום גדול מאפס, למשל 350 או 350.50.",
      "מתחיל במחיר של מה שבחרתם. שנו אם שולם סכום אחר.",
      "תאריך התשלום",
@@ -910,8 +908,10 @@ export const APP_PAGES: Record<string, AppPage> = {
     "en": [
      "…% off",
      "… off",
+     "The special price is saved, but we couldn't change the classes they're in now. Please try again.",
      "Couldn't save the discounts. Please try again.",
      "For:",
+     "It comes off every class payment from now on, and covers the whole family (it is kept on the parent's email).",
      "It comes off every class payment from their next enrolment, and covers the whole family (it is kept on the parent's email).",
      "Special prices on file",
      "… has …",
@@ -920,14 +920,18 @@ export const APP_PAGES: Record<string, AppPage> = {
      "Percent (%)",
      "Discount",
      "Note (only you see it)",
+     "Also for the classes they're in now",
+     "Payments still to come change to the new price. Payments already made stay as they are.",
      "Remove special price",
      "Save special price"
     ],
     "he": [
      "…% הנחה",
      "… הנחה",
+     "המחיר המיוחד נשמר, אבל לא הצלחנו לעדכן את החוגים שהם כבר רשומים אליהם. כדאי לנסות שוב.",
      "לא הצלחנו לשמור את ההנחות. נא לנסות שוב.",
      "עבור:",
+     "ההנחה יורדת מכל תשלום על חוג מעכשיו, ומכסה את כל המשפחה (היא נשמרת לפי המייל של ההורה).",
      "יורד מכל תשלום על חוג מהרישום הבא, ומכסה את כל המשפחה (נשמר לפי האימייל של ההורה).",
      "מחירים מיוחדים שנשמרו",
      "ל-… יש …",
@@ -936,6 +940,8 @@ export const APP_PAGES: Record<string, AppPage> = {
      "אחוזים (%)",
      "הנחה",
      "הערה (מוצגת רק לכם)",
+     "גם לחוגים שהם כבר רשומים אליהם",
+     "התשלומים שעוד לא שולמו יעברו למחיר החדש. תשלומים ששולמו נשארים כמו שהם.",
      "הסרת המחיר המיוחד",
      "שמירת המחיר המיוחד"
     ]
@@ -1108,7 +1114,6 @@ export const APP_PAGES: Record<string, AppPage> = {
      "What it's for",
      "Their open items",
      "What you sell",
-     "Other",
      "Starts at the price of what it's for. Change it if a different amount was paid.",
      "Date paid",
      "What it's for (optional)",
@@ -1127,7 +1132,6 @@ export const APP_PAGES: Record<string, AppPage> = {
      "עבור מה",
      "פריטים פתוחים שלהם",
      "מה שאתם מוכרים",
-     "אחר",
      "מתחיל במחיר של מה שבחרתם. שנו אם שולם סכום אחר.",
      "תאריך התשלום",
      "עבור מה (לא חובה)",
@@ -2450,7 +2454,6 @@ export const APP_PAGES: Record<string, AppPage> = {
     "part": "Finance import",
     "en": [
      "This file has no rows to import.",
-     "Other",
      "Import your income and expenses",
      "Bring in your own spreadsheet. OpalSwift reads the columns, matches the ones it knows, and keeps every other column under its own name.",
      "CSV or Excel (.xlsx). For a Google Sheet: File → Download → Microsoft Excel, then upload that file.",
@@ -2495,7 +2498,6 @@ export const APP_PAGES: Record<string, AppPage> = {
     ],
     "he": [
      "אין בקובץ שורות לייבוא.",
-     "אחר",
      "ייבוא ההכנסות וההוצאות שלך",
      "אפשר להעלות את הגיליון שלך. OpalSwift קורא את העמודות, מתאים את אלה שהוא מכיר, ושומר כל עמודה אחרת בשם שלה.",
      "CSV או Excel (‎.xlsx). מ-Google Sheets: קובץ ← הורדה ← Microsoft Excel, ואז להעלות את הקובץ.",
@@ -2573,6 +2575,163 @@ export const APP_PAGES: Record<string, AppPage> = {
      "שליחת קבלה",
      "קבלה …",
      "הקבלה בדרך"
+    ]
+   }
+  ]
+ },
+ "/admin/finance/owed": {
+  "kind": "admin",
+  "parts": [
+   {
+    "part": "Owed to you",
+    "en": [
+     "Owed to you",
+     "Every client who still owes you money, and what for. Record a payment or send a reminder right here.",
+     "Nobody owes you anything",
+     "When a client has something to pay, they show up here.",
+     "Still to collect",
+     "Search a client",
+     "Order",
+     "Oldest first",
+     "Biggest first",
+     "By name",
+     "No client matches your search.",
+     "since …",
+     "Sent a payment screenshot. It's waiting for you to confirm.",
+     "Open their page"
+    ],
+    "he": [
+     "חובות לקוחות",
+     "כל הלקוחות שעדיין חייבים לכם כסף, ועל מה. אפשר לרשום תשלום או לשלוח תזכורת ישר מכאן.",
+     "אף אחד לא חייב לכם כלום",
+     "כשללקוח יש משהו לשלם, הוא יופיע כאן.",
+     "עוד לגבות",
+     "חיפוש לקוח",
+     "סדר",
+     "הישן ביותר קודם",
+     "הסכום הגדול קודם",
+     "לפי שם",
+     "אין לקוח שמתאים לחיפוש.",
+     "מאז …",
+     "נשלח צילום של התשלום. מחכה לאישור שלכם.",
+     "לדף הלקוח"
+    ]
+   },
+   {
+    "part": "Owed item row",
+    "en": [
+     "Reminder sent to ….",
+     "Reminder sent.",
+     "Pay link copied.",
+     "We couldn't copy the link. Please try again.",
+     "Place in class, waiting for payment",
+     "Monthly payment didn't go through",
+     "due …",
+     "See screenshot",
+     "Send reminder",
+     "Copy pay link",
+     "Record a payment from …"
+    ],
+    "he": [
+     "התזכורת נשלחה אל ….",
+     "התזכורת נשלחה.",
+     "הקישור לתשלום הועתק.",
+     "לא הצלחנו להעתיק את הקישור. כדאי לנסות שוב.",
+     "מקום בחוג, ממתין לתשלום",
+     "החיוב החודשי לא עבר",
+     "לתשלום עד …",
+     "לצילום",
+     "שליחת תזכורת",
+     "העתקת קישור לתשלום",
+     "רישום תשלום מ…"
+    ]
+   },
+   {
+    "part": "Record any payment form",
+    "shared": true,
+    "en": [
+     "…: first payment",
+     "…: monthly fee",
+     "Something went wrong. Please try again.",
+     "Who paid",
+     "Their name",
+     "Email (optional)",
+     "They're added to your clients. With an email they get the receipt or confirmation.",
+     "Search your clients instead",
+     "Search your clients by name, email or phone",
+     "Someone not in the list",
+     "What it's for",
+     "Their open items",
+     "What you sell",
+     "Enter an amount above zero, for example 350 or 350.50.",
+     "Starts at the price of what it's for. Change it if a different amount was paid.",
+     "Date paid",
+     "What it's for (optional)",
+     "Choose who paid, or add someone not in the list."
+    ],
+    "he": [
+     "…: תשלום ראשון",
+     "…: תשלום חודשי",
+     "משהו השתבש. נסו שוב.",
+     "מי שילם",
+     "השם",
+     "אימייל (לא חובה)",
+     "יתווספו ללקוחות שלכם. עם אימייל יקבלו את הקבלה או האישור.",
+     "חיפוש בלקוחות במקום",
+     "חיפוש לקוחות לפי שם, אימייל או טלפון",
+     "מישהו שלא ברשימה",
+     "עבור מה",
+     "פריטים פתוחים שלהם",
+     "מה שאתם מוכרים",
+     "יש להזין סכום גדול מאפס, למשל 350 או 350.50.",
+     "מתחיל במחיר של מה שבחרתם. שנו אם שולם סכום אחר.",
+     "תאריך התשלום",
+     "עבור מה (לא חובה)",
+     "בחרו מי שילם, או הוסיפו מישהו שלא ברשימה."
+    ]
+   },
+   {
+    "part": "Person search combobox",
+    "shared": true,
+    "en": [
+     "Name, parent, email, phone, age, class…",
+     "No matching people found"
+    ],
+    "he": [
+     "שם, הורה, דוא\"ל, טלפון, גיל, שיעור…",
+     "לא נמצאו אנשים תואמים"
+    ]
+   },
+   {
+    "part": "No document confirmation option",
+    "shared": true,
+    "en": [
+     "Email the payer a payment confirmation",
+     "Your studio doesn't issue tax documents, so this confirmation says it is not a receipt or an invoice.",
+     "To issue receipts, connect your invoicing."
+    ],
+    "he": [
+     "לשלוח למשלם אישור תשלום במייל",
+     "הסטודיו שלכם לא מפיק מסמכי מס, ולכן באישור כתוב שהוא אינו קבלה או חשבונית.",
+     "כדי להפיק קבלות, חברו את שירות החשבוניות."
+    ]
+   },
+   {
+    "part": "Record payment modal",
+    "shared": true,
+    "en": [
+     "Payment recorded for ….",
+     "Payment confirmed. The enrolment is confirmed.",
+     "Record a monthly payment",
+     "This pays the next month due on the enrolment's monthly plan. Record again to pay a further month ahead.",
+     "Starts at the class price. Change it if a different amount was paid."
+    ],
+    "he": [
+     "התשלום נרשם עבור ….",
+     "התשלום אושר וההרשמה אושרה.",
+     "רישום תשלום חודשי",
+     "התשלום נרשם לחודש הבא שמגיע לתשלום בתוכנית החודשית של ההרשמה. רישום נוסף משלם חודש נוסף מראש.",
+     "מתחיל במחיר השיעור. אפשר לשנות אם שולם סכום אחר."
     ]
    }
   ]
@@ -2752,7 +2911,6 @@ export const APP_PAGES: Record<string, AppPage> = {
      "What it's for",
      "Their open items",
      "What you sell",
-     "Other",
      "Enter an amount above zero, for example 350 or 350.50.",
      "Starts at the price of what it's for. Change it if a different amount was paid.",
      "Date paid",
@@ -2773,7 +2931,6 @@ export const APP_PAGES: Record<string, AppPage> = {
      "עבור מה",
      "פריטים פתוחים שלהם",
      "מה שאתם מוכרים",
-     "אחר",
      "יש להזין סכום גדול מאפס, למשל 350 או 350.50.",
      "מתחיל במחיר של מה שבחרתם. שנו אם שולם סכום אחר.",
      "תאריך התשלום",
@@ -3162,8 +3319,10 @@ export const APP_PAGES: Record<string, AppPage> = {
     "en": [
      "…% off",
      "… off",
+     "The special price is saved, but we couldn't change the classes they're in now. Please try again.",
      "Couldn't save the discounts. Please try again.",
      "For:",
+     "It comes off every class payment from now on, and covers the whole family (it is kept on the parent's email).",
      "It comes off every class payment from their next enrolment, and covers the whole family (it is kept on the parent's email).",
      "Special prices on file",
      "… has …",
@@ -3172,14 +3331,18 @@ export const APP_PAGES: Record<string, AppPage> = {
      "Percent (%)",
      "Discount",
      "Note (only you see it)",
+     "Also for the classes they're in now",
+     "Payments still to come change to the new price. Payments already made stay as they are.",
      "Remove special price",
      "Save special price"
     ],
     "he": [
      "…% הנחה",
      "… הנחה",
+     "המחיר המיוחד נשמר, אבל לא הצלחנו לעדכן את החוגים שהם כבר רשומים אליהם. כדאי לנסות שוב.",
      "לא הצלחנו לשמור את ההנחות. נא לנסות שוב.",
      "עבור:",
+     "ההנחה יורדת מכל תשלום על חוג מעכשיו, ומכסה את כל המשפחה (היא נשמרת לפי המייל של ההורה).",
      "יורד מכל תשלום על חוג מהרישום הבא, ומכסה את כל המשפחה (נשמר לפי האימייל של ההורה).",
      "מחירים מיוחדים שנשמרו",
      "ל-… יש …",
@@ -3188,6 +3351,8 @@ export const APP_PAGES: Record<string, AppPage> = {
      "אחוזים (%)",
      "הנחה",
      "הערה (מוצגת רק לכם)",
+     "גם לחוגים שהם כבר רשומים אליהם",
+     "התשלומים שעוד לא שולמו יעברו למחיר החדש. תשלומים ששולמו נשארים כמו שהם.",
      "הסרת המחיר המיוחד",
      "שמירת המחיר המיוחד"
     ]
@@ -3279,7 +3444,6 @@ export const APP_PAGES: Record<string, AppPage> = {
      "What it's for",
      "Their open items",
      "What you sell",
-     "Other",
      "Enter an amount above zero, for example 350 or 350.50.",
      "Starts at the price of what it's for. Change it if a different amount was paid.",
      "Date paid",
@@ -3299,7 +3463,6 @@ export const APP_PAGES: Record<string, AppPage> = {
      "עבור מה",
      "פריטים פתוחים שלהם",
      "מה שאתם מוכרים",
-     "אחר",
      "יש להזין סכום גדול מאפס, למשל 350 או 350.50.",
      "מתחיל במחיר של מה שבחרתם. שנו אם שולם סכום אחר.",
      "תאריך התשלום",
@@ -4017,7 +4180,9 @@ export const APP_PAGES: Record<string, AppPage> = {
      "Enrol a student to get started, or adjust your filters.",
      "Move the whole class (…)",
      "or tick some students and press Move to another class",
-     "Move to another class"
+     "Move to another class",
+     "Owes",
+     "Still to pay"
     ],
     "he": [
      "הוספת לקוח",
@@ -4029,7 +4194,9 @@ export const APP_PAGES: Record<string, AppPage> = {
      "רשום תלמיד כדי להתחיל, או שנה את הסינון.",
      "העברת כל החוג (…)",
      "או מסמנים חלק מהתלמידים ולוחצים העברה לחוג אחר",
-     "העברה לחוג אחר"
+     "העברה לחוג אחר",
+     "חוב",
+     "נשאר לתשלום"
     ]
    },
    {
@@ -4041,7 +4208,6 @@ export const APP_PAGES: Record<string, AppPage> = {
      "Back to the list",
      "Open full page",
      "Something went wrong on our side. Try again in a minute.",
-     "Still to pay",
      "Actions for this client",
      "Student Details",
      "Emergency Contact Name",
@@ -4079,7 +4245,6 @@ export const APP_PAGES: Record<string, AppPage> = {
      "חזרה לרשימה",
      "פתיחת העמוד המלא",
      "משהו השתבש אצלנו. נסו שוב בעוד דקה.",
-     "נשאר לתשלום",
      "פעולות ללקוח הזה",
      "פרטי תלמיד",
      "שם איש קשר חירום",
@@ -4577,6 +4742,15 @@ export const APP_PAGES: Record<string, AppPage> = {
     ]
    },
    {
+    "part": "Client owes box",
+    "en": [
+     "nothing, all paid"
+    ],
+    "he": [
+     "אין, הכול שולם"
+    ]
+   },
+   {
     "part": "Delete client dialog",
     "en": [
      "Delete …?",
@@ -4746,7 +4920,6 @@ export const APP_PAGES: Record<string, AppPage> = {
      "What it's for",
      "Their open items",
      "What you sell",
-     "Other",
      "Starts at the price of what it's for. Change it if a different amount was paid.",
      "Date paid",
      "What it's for (optional)",
@@ -4765,7 +4938,6 @@ export const APP_PAGES: Record<string, AppPage> = {
      "עבור מה",
      "פריטים פתוחים שלהם",
      "מה שאתם מוכרים",
-     "אחר",
      "מתחיל במחיר של מה שבחרתם. שנו אם שולם סכום אחר.",
      "תאריך התשלום",
      "עבור מה (לא חובה)",
@@ -4807,8 +4979,10 @@ export const APP_PAGES: Record<string, AppPage> = {
     "en": [
      "…% off",
      "… off",
+     "The special price is saved, but we couldn't change the classes they're in now. Please try again.",
      "Couldn't save the discounts. Please try again.",
      "For:",
+     "It comes off every class payment from now on, and covers the whole family (it is kept on the parent's email).",
      "It comes off every class payment from their next enrolment, and covers the whole family (it is kept on the parent's email).",
      "Special prices on file",
      "… has …",
@@ -4817,14 +4991,18 @@ export const APP_PAGES: Record<string, AppPage> = {
      "Percent (%)",
      "Discount",
      "Note (only you see it)",
+     "Also for the classes they're in now",
+     "Payments still to come change to the new price. Payments already made stay as they are.",
      "Remove special price",
      "Save special price"
     ],
     "he": [
      "…% הנחה",
      "… הנחה",
+     "המחיר המיוחד נשמר, אבל לא הצלחנו לעדכן את החוגים שהם כבר רשומים אליהם. כדאי לנסות שוב.",
      "לא הצלחנו לשמור את ההנחות. נא לנסות שוב.",
      "עבור:",
+     "ההנחה יורדת מכל תשלום על חוג מעכשיו, ומכסה את כל המשפחה (היא נשמרת לפי המייל של ההורה).",
      "יורד מכל תשלום על חוג מהרישום הבא, ומכסה את כל המשפחה (נשמר לפי האימייל של ההורה).",
      "מחירים מיוחדים שנשמרו",
      "ל-… יש …",
@@ -4833,6 +5011,8 @@ export const APP_PAGES: Record<string, AppPage> = {
      "אחוזים (%)",
      "הנחה",
      "הערה (מוצגת רק לכם)",
+     "גם לחוגים שהם כבר רשומים אליהם",
+     "התשלומים שעוד לא שולמו יעברו למחיר החדש. תשלומים ששולמו נשארים כמו שהם.",
      "הסרת המחיר המיוחד",
      "שמירת המחיר המיוחד"
     ]
@@ -5094,6 +5274,37 @@ export const APP_PAGES: Record<string, AppPage> = {
      "לשלוח למשלם אישור תשלום במייל",
      "הסטודיו שלכם לא מפיק מסמכי מס, ולכן באישור כתוב שהוא אינו קבלה או חשבונית.",
      "כדי להפיק קבלות, חברו את שירות החשבוניות."
+    ]
+   },
+   {
+    "part": "Owed item row",
+    "en": [
+     "Reminder sent to ….",
+     "Reminder sent.",
+     "Pay link copied.",
+     "We couldn't copy the link. Please try again.",
+     "Place in class, waiting for payment",
+     "Monthly payment didn't go through",
+     "due …",
+     "since …",
+     "Sent a payment screenshot. It's waiting for you to confirm.",
+     "See screenshot",
+     "Send reminder",
+     "Copy pay link"
+    ],
+    "he": [
+     "התזכורת נשלחה אל ….",
+     "התזכורת נשלחה.",
+     "הקישור לתשלום הועתק.",
+     "לא הצלחנו להעתיק את הקישור. כדאי לנסות שוב.",
+     "מקום בחוג, ממתין לתשלום",
+     "החיוב החודשי לא עבר",
+     "לתשלום עד …",
+     "מאז …",
+     "נשלח צילום של התשלום. מחכה לאישור שלכם.",
+     "לצילום",
+     "שליחת תזכורת",
+     "העתקת קישור לתשלום"
     ]
    },
    {

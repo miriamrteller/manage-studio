@@ -13,7 +13,8 @@ import { resolveEmailLanguage } from "../_shared/resolve-email-language.ts";
 
 interface SendAdminEnrolmentLinkBody {
   engagementId: string;
-  recipientEmail: string;
+  /** Omitted: the client's own email (the guardian's for a child). */
+  recipientEmail?: string;
   recipientName?: string;
   overrideReason?: string;
   skipNotificationEmail?: boolean;
@@ -57,11 +58,9 @@ Deno.serve(withMonitoring("send-admin-enrolment-link", async (req) => {
     }
 
     const body = (await req.json()) as SendAdminEnrolmentLinkBody;
-    if (!body.engagementId || !body.recipientEmail) {
-      return jsonResponse({ error: "engagementId and recipientEmail are required" }, 400);
+    if (!body.engagementId) {
+      return jsonResponse({ error: "engagementId is required" }, 400);
     }
-    const recipientEmail = body.recipientEmail.trim().toLowerCase();
-    if (!recipientEmail) return jsonResponse({ error: "recipientEmail is required" }, 400);
 
     const tenantId = profile.tenant_id as string;
 
@@ -125,6 +124,9 @@ Deno.serve(withMonitoring("send-admin-enrolment-link", async (req) => {
       engagement.person_id as string,
     );
     const guardianEmail = resolvedRecipient?.email ?? null;
+    // No address given (e.g. "Send reminder" on Finance > Owed to you): the client's own one.
+    const recipientEmail = (body.recipientEmail ?? guardianEmail ?? "").trim().toLowerCase();
+    if (!recipientEmail) return jsonResponse({ error: "recipientEmail is required" }, 400);
     const guardianName =
       body.recipientName ?? resolvedRecipient?.name ?? (student.name as string);
 

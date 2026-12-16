@@ -24,6 +24,8 @@ export interface UseNavItemsOptions {
    * platform items, since studio pages have nothing to show. Defaults to true.
    */
   hasStudio?: boolean;
+  /** When provided, items with a releaseId are hidden until the feature is out for the studio. */
+  isReleased?: (id: string) => boolean;
 }
 
 interface UseNavItemsResult {
@@ -39,6 +41,7 @@ export function useNavItems({
   hasFeature,
   profile,
   hasStudio = true,
+  isReleased,
 }: UseNavItemsOptions): UseNavItemsResult {
   const sections = useMemo(() => {
     const allItems = isAuthenticated ? navigationConfig : publicNavigationConfig;
@@ -49,6 +52,7 @@ export function useNavItems({
         (item.anyFeatureKeys === undefined ||
           hasFeature === undefined ||
           item.anyFeatureKeys.some((key) => hasFeature(key))) &&
+        (item.releaseId === undefined || isReleased === undefined || isReleased(item.releaseId)) &&
         matchesTenantFilter(item, tenant) &&
         matchesProfile(item, profile) &&
         // Platform pages are for the OpalSwift HQ address only, never a studio's menu,
@@ -60,7 +64,7 @@ export function useNavItems({
             : !!item.worksWithoutStudio),
     );
     return buildNavSections(items, isAuthenticated ? userRoles : []);
-  }, [userRoles, isAuthenticated, modules, tenant, hasFeature, profile, hasStudio]);
+  }, [userRoles, isAuthenticated, modules, tenant, hasFeature, profile, hasStudio, isReleased]);
 
   return { sections, isAuthenticated };
 }
