@@ -135,6 +135,8 @@ async function signIn(page: Page, host: string, email: string): Promise<void> {
 async function acceptPlatformTermsIfAsked(page: Page, host: string): Promise<void> {
   await page.goto(`http://${host}/admin`);
   await settle(page);
+  // "What's new" can open over the terms step: close it first, as the owner would.
+  await closeOpenDialogs(page);
   const gate = page.locator('section[aria-labelledby="platform-terms-title"]');
   if (!(await gate.isVisible().catch(() => false))) return;
   await gate.getByRole('checkbox').check();
