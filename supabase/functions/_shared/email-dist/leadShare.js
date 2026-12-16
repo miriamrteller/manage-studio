@@ -181,6 +181,50 @@ export function enrolLinkUrl(origin, classes) {
         return classLinkUrl(origin, list.map((c) => c.id));
     return `${origin}/enrol`;
 }
+/** Longest wording a studio can save for the enrol reminder, per language. */
+export const ENROL_TEXT_MAX = 1000;
+/** Our standard words for the enrol reminder, used when the studio has not written its own. */
+export function enrolStandardText(studio) {
+    return {
+        en: `A friendly reminder to enrol at ${studio}. It only takes a few minutes.`,
+        he: `רצינו להזכיר לכם להירשם ל${studio}. ההרשמה לוקחת רק כמה דקות.`,
+    };
+}
+/** Plain text a studio typed: no control characters, Windows line ends made plain, trimmed, capped. */
+export function cleanEnrolText(raw) {
+    if (typeof raw !== 'string')
+        return '';
+    return raw
+        .replace(/\r\n?/g, '\n')
+        // eslint-disable-next-line no-control-regex
+        .replace(/[\u0000-\u0008\u000B-\u001F\u007F]/g, '')
+        .replace(/\n{3,}/g, '\n\n')
+        .trim()
+        .slice(0, ENROL_TEXT_MAX)
+        .trim();
+}
+/**
+ * The studio's saved enrol reminder wording, from tenants.class_reminders.enrol_text
+ * (owner, 16 Dec 2026). An empty language means "use our standard words".
+ */
+export function parseEnrolText(classReminders) {
+    const obj = classReminders && typeof classReminders === 'object' && !Array.isArray(classReminders)
+        ? classReminders
+        : {};
+    const raw = obj.enrol_text && typeof obj.enrol_text === 'object' && !Array.isArray(obj.enrol_text)
+        ? obj.enrol_text
+        : {};
+    return { en: cleanEnrolText(raw.en), he: cleanEnrolText(raw.he) };
+}
+/** Escaped HTML paragraphs from plain text: blank lines start a new paragraph, single line ends become <br>. */
+function textParagraphs(text) {
+    return text
+        .split(/\n\s*\n/)
+        .map((para) => para.trim())
+        .filter(Boolean)
+        .map((para) => `<p>${para.split('\n').map(escapeHtml).join('<br>')}</p>`)
+        .join('');
+}
 /**
  * "Reminder to enrol" (owner, 13 Dec 2026: a ready email that is always there to
  * send). Fixed text with the enrol link as a button; English first, then Hebrew,
@@ -194,9 +238,8 @@ export function enrolReminderEmail(input) {
     const colour = input.colour && HEX_RE.test(input.colour) ? input.colour : '#4A58E8';
     const part = (he) => {
         const greeting = name ? (he ? `שלום ${name},` : `Hello ${name},`) : he ? 'שלום,' : 'Hello,';
-        const line = he
-            ? `רצינו להזכיר לכם להירשם ל${studio}. ההרשמה לוקחת רק כמה דקות.`
-            : `A friendly reminder to enrol at ${studio}. It only takes a few minutes.`;
+        const own = cleanEnrolText(he ? input.text?.he : input.text?.en);
+        const line = own || enrolStandardText(studio)[he ? 'he' : 'en'];
         const classLine = chosen.length === 0
             ? null
             : he
@@ -217,7 +260,7 @@ export function enrolReminderEmail(input) {
     };
     const en = part(false);
     const he = part(true);
-    const block = (p, dir) => `<div dir="${dir}"><p>${escapeHtml(p.greeting)}</p><p>${escapeHtml(p.line)}</p>` +
+    const block = (p, dir) => `<div dir="${dir}"><p>${escapeHtml(p.greeting)}</p>${textParagraphs(p.line)}` +
         (p.classLine ? `<p><b>${escapeHtml(p.classLine)}</b></p>` : '') +
         (p.nextLine ? `<p>${escapeHtml(p.nextLine)}</p>` : '') +
         `${button(p.link, p.cta, colour)}` +
