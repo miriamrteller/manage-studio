@@ -1,0 +1,137 @@
+import { useState } from 'react';
+import { Link } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
+import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { formatCurrency } from '@shared/format';
+import { Button } from '@/components/ui/button';
+import { Badge } from '@/components/ui/badge';
+import { RecordAnyPaymentForm } from '@/features/finance/components/RecordAnyPaymentForm';
+import { invalidateAfterOfflinePayment } from '@/features/students/lib/offlinePaymentCaches';
+import { useTenant } from '@/hooks/useTenant';
+import { friendlyError } from '@/lib/userError';
+import { OWED_QUERY_KEY } from '../hooks/useOwed';
+import type { OwedItem } from '../lib/owed';
+import { sendOwedReminder } from '../services/owedService';
+
+/** A date for "since" and "due": 12 Nov, in the admin's language. */
+export function owedDate(value: string, language: string): string {
+  const day = value.length === 10 ? new Date(`${value}T12:00:00Z`) : new Date(value);
+  return day.toLocaleDateString(language.startsWith('he') ? 'he-IL' : 'en-GB', { day: 'numeric', month: 'short' });
+}
+
+/** The public pay page of a payment request. */
+export function payLinkFor(token: string, origin = window.location.origin): string {
+  return `${origin}/pay/${token}`;
+}
+
+/**
+ * One thing a client owes, with what can be done about it right there: record a payment
+ * (prefilled with this item and amount), send the client a reminder with their pay link
+ * (an automatic OpalSwift email), or copy the pay link.
+ */
+export function OwedItemRow({ item }: { item: OwedItem }) {
+  const { t, i18n } = useTranslation();
+  const tenant = useTenant();
+  const queryClient = useQueryClient();
+  const [recording, setRecording] = useState(false);
+  const [message, setMessage] = useState<{ ok: boolean; text: string } | null>(null);
+  const locale = i18n.language.startsWith('he') ? 'he-IL' : 'en-GB';
+
+  const refresh = async () => {
+    await queryClient.invalidateQueries({ queryKey: [OWED_QUERY_KEY] });
+    await invalidateAfterOfflinePayment(queryClient, tenant?.id, item.personId);
+  };
+
+  const remind = useMutation({
+    mutationFn: () => sendOwedReminder(item),
+    onSuccess: (to) => setMessage({ ok: true, text: to ? t('owed.reminder_sent_to', { email: to }) : t('owed.reminder_sent') }),
+    onError: (err) => setMessage({ ok: false, text: friendlyError(err, t) }),
+  });
+
+  const copyLink = async () => {
+    if (!item.publicToken) return;
+    try {
+      await navigator.clipboard.writeText(payLinkFor(item.publicToken));
+      setMessage({ ok: true, text: t('owed.link_copied') });
+    } catch {
+      setMessage({ ok: false, text: t('owed.link_copy_failed') });
+    }
+  };
+
+  const what =
+    item.kind === 'class_place'
+      ? t('owed.kind.class_place')
+      : item.kind === 'monthly_failed'
+        ? t('owed.kind.monthly_failed')
+        : item.forWhat && item.forWhat !== 'other'
+          ? t(`owed.for.${item.forWhat}`)
+          : item.context;
+
+  return (
+    <li className="space-y-2 py-3" data-testid="owed-item">
+      <div className="flex items-start justify-between gap-3">
+        <div className="min-w-0 text-sm">
+          <p className="font-medium">{item.name || what}</p>
+          <p className="text-muted-foreground">
+            {[item.name ? what : null, item.dueDate ? t('owed.due', { date: owedDate(item.dueDate, i18n.language) }) : t('owed.since', { date: owedDate(item.since, i18n.language) })]
+              .filter(Boolean)
+              .join(' · ')}
+          </p>
+          {item.proofSent && (
+            <p className="mt-1">
+              <Badge variant="default">{t('owed.proof_sent')}</Badge>{' '}
+              <Link to="/admin/finance/payments" className="text-primary underline underline-offset-2">
+                {t('owed.proof_open')}
+              </Link>
+            </p>
+          )}
+        </div>
+        <p className="shrink-0 font-semibold">{formatCurrency(item.amountMinor, item.currency, locale)}</p>
+      </div>
+
+      {!recording && (
+        <div className="flex flex-wrap gap-2">
+          <Button size="sm" variant="primary" onClick={() => setRecording(true)}>
+            {t('owed.record')}
+          </Button>
+          {item.kind !== 'monthly_failed' && (
+            <Button size="sm" variant="outline" isLoading={remind.isPending} disabled={remind.isPending} onClick={() => remind.mutate()}>
+              {t('owed.remind')}
+            </Button>
+          )}
+          {item.publicToken && (
+            <Button size="sm" variant="outline" onClick={() => void copyLink()}>
+              {t('owed.copy_link')}
+            </Button>
+          )}
+        </div>
+      )}
+
+      {recording && (
+        <>
+          <RecordAnyPaymentForm
+            title={t('owed.record_title', { name: item.personName })}
+            prefill={{
+              person: { id: item.personId, name: item.personName },
+              itemKey: item.key,
+              amountMinor: item.amountMinor,
+            }}
+            onRecorded={() => {
+              setRecording(false);
+              void refresh();
+            }}
+          />
+          <Button size="sm" variant="ghost" onClick={() => setRecording(false)}>
+            {t('common.cancel')}
+          </Button>
+        </>
+      )}
+
+      {message && (
+        <p role={message.ok ? 'status' : 'alert'} className={`text-sm ${message.ok ? 'text-muted-foreground' : 'text-destructive'}`}>
+          {message.text}
+        </p>
+      )}
+    </li>
+  );
+}

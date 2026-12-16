@@ -16,6 +16,7 @@
     "public.add_job_photo_shop_photos",
     "public.advance_job_statuses",
     "public.apply_class_coupon",
+    "public.apply_client_discount_now",
     "public.apply_request_coupon",
     "public.approve_age_review_engagement",
     "public.assert_age_ineligible_for_offering",

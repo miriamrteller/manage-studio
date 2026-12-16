@@ -14,6 +14,9 @@ import { useGalleryLastSent } from '@/features/jobs/hooks/useSendShootGallery';
 import { openAmountMinor, useProjectRequests } from '@/features/jobs/lib/projectSummary';
 import { useQuoteList } from '@/features/quotes/hooks/useQuotes';
 import type { JobRow } from '@/features/jobs/services/jobService';
+import { useOwed } from '@/features/finance-admin/hooks/useOwed';
+import { owedTotalMinor } from '@/features/finance-admin/lib/owed';
+import { useIsReleased } from '@/features/whats-new/useEarlyFeatures';
 
 const WEEK_MS = 7 * 24 * 60 * 60 * 1000;
 
@@ -86,6 +89,9 @@ function useNeedsYouItems(enrolments: EnrolmentCounts | undefined): NeedsYouItem
   const liveJobs = useMemo(() => (projects ? jobs.filter((j) => j.job_status !== 'cancelled') : []), [jobs, projects]);
   const { data: requests = [] } = useProjectRequests(liveJobs.map((j) => j.engagement_id));
   const lastSent = useGalleryLastSent(liveJobs.map((j) => j.engagement_id));
+  // Money owed: every client and every kind of sale, opening Finance > Owed to you.
+  const owedReleased = useIsReleased()('owed_to_you');
+  const { clients: owedClients } = useOwed({ enabled: owedReleased });
 
   if (leadsLoading || (projects && jobsLoading) || (quotesOn && quotesLoading) || (shopOn && ordersLoading)) {
     return null;
@@ -133,7 +139,15 @@ function useNeedsYouItems(enrolments: EnrolmentCounts | undefined): NeedsYouItem
     add('orders_to_deliver', orders.filter((o) => o.status === 'paid').length, '/admin/shop/photos?tab=orders');
   }
 
-  if (projects) {
+  if (owedReleased) {
+    add('money_owed', owedClients.length, '/admin/finance/owed', {
+      amount: formatCurrency(
+        owedTotalMinor(owedClients),
+        owedClients[0]?.currency ?? 'ILS',
+        i18n.language.startsWith('he') ? 'he-IL' : 'en-GB',
+      ),
+    });
+  } else if (projects) {
     const owing = liveJobs.filter((j) => openAmountMinor(requests.filter((r) => r.engagement_id === j.engagement_id)) > 0);
     const total = openAmountMinor(requests.filter((r) => owing.some((j) => j.engagement_id === r.engagement_id)));
     const currency = owing[0]?.currency ?? 'ILS';

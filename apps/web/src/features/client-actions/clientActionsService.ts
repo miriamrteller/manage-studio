@@ -117,6 +117,19 @@ export async function saveClientDiscounts(
   if (error) throw error;
 }
 
+/**
+ * Apply the client's own discount now on file (or none, after removing it) to their enrolments
+ * that still have payments to come. Payments already made stay as they are. Returns how many
+ * enrolments changed.
+ */
+export async function applyClientDiscountNow(emails: string[]): Promise<number> {
+  const { data, error } = await supabase.rpc('apply_client_discount_now', {
+    p_emails: emails.map((e) => e.trim().toLowerCase()),
+  });
+  if (error) throw error;
+  return data ?? 0;
+}
+
 export async function removeClientDiscounts(tenantId: string, emails: string[]): Promise<void> {
   const { error } = await supabase
     .from('class_discount_clients')

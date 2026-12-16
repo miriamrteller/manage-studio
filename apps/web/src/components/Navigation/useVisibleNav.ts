@@ -5,6 +5,7 @@ import { useEntityLabels } from '@/hooks/useEntityLabels';
 import { useHasFeature } from '@/hooks/useHasFeature';
 import { useTenantQuery } from '@/hooks/useTenant';
 import { useBookingEnabled } from '@/features/scheduling/useBookingEnabled';
+import { useIsReleased } from '@/features/whats-new/useEarlyFeatures';
 import { useNavItems } from './useNavItems';
 import { foldBookingsIntoProjects, type NavEntry, type NavItem } from './navigationConfig';
 
@@ -19,6 +20,8 @@ export function useVisibleNav() {
   const { tenant, isLoading: tenantLoading } = useTenantQuery();
   // The same check the pages use (useHasFeature), so a tab never opens on a dead end.
   const { hasFeature: hasFeatureResolved } = useHasFeature();
+  // New features show once they are out for this studio (CLAUDE.md, "New features").
+  const isReleased = useIsReleased();
 
   const { sections: rawSections, isAuthenticated } = useNavItems({
     userRoles: user?.role ?? null,
@@ -29,6 +32,7 @@ export function useVisibleNav() {
     profile,
     // No studio once the lookup is done (app.opalswift.com, or a user without one).
     hasStudio: Boolean(tenant) || tenantLoading,
+    isReleased,
   });
   const sections = useMemo(
     () => rawSections.map((section) => ({ ...section, items: foldBookingsIntoProjects(section.items) })),

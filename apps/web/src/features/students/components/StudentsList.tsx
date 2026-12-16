@@ -45,6 +45,8 @@ import { TrialForNewClient } from '@/features/client-actions/TrialForNewClient';
 import { friendlyError } from '@/lib/userError';
 import { MoveStudentsDialog } from '@/features/classes/components/MoveStudentsDialog';
 import { fetchClassCounts } from '@/features/classes/moveStudents';
+import { useOwed } from '@/features/finance-admin/hooks/useOwed';
+import { useIsReleased } from '@/features/whats-new/useEarlyFeatures';
 
 export function StudentsList() {
   const { t } = useTranslation();
@@ -155,7 +157,12 @@ export function StudentsList() {
   const { jobs } = useJobs({ enabled: withoutClasses && projects });
   // "Still to pay" per client (projects): open payment requests on their projects.
   const { data: projectRequests = [] } = useProjectRequests(jobs.map((job) => job.engagement_id));
+  // "Owes" for every studio once it is out (owner, 16 Dec 2026): the same numbers as Finance >
+  // Owed to you (every kind of sale), not only projects.
+  const owedReleased = useIsReleased()('owed_to_you');
+  const { clients: owedClients } = useOwed({ enabled: owedReleased });
   const toPayByPerson = useMemo(() => {
+    if (owedReleased) return new Map(owedClients.map((c) => [c.personId, c.totalMinor]));
     const personOf = new Map(jobs.map((job) => [job.engagement_id, job.person_id]));
     const map = new Map<string, number>();
     for (const request of projectRequests) {
@@ -164,7 +171,7 @@ export function StudentsList() {
       map.set(personId, (map.get(personId) ?? 0) + openAmountMinor([request]));
     }
     return map;
-  }, [jobs, projectRequests]);
+  }, [jobs, projectRequests, owedReleased, owedClients]);
 
   const jobsByPerson = useMemo(() => {
     const map = new Map<string, JobRow[]>();
@@ -277,7 +284,7 @@ export function StudentsList() {
       columnVisibility: {
         ...(withoutClasses ? { date_of_birth: false } : {}),
         ...(withoutClasses || !families ? { guardian: false } : {}),
-        ...(withoutClasses && projects ? {} : { to_pay: false }),
+        ...(owedReleased || (withoutClasses && projects) ? {} : { to_pay: false }),
       },
     },
     onExpandedChange: setExpanded,
@@ -442,6 +449,7 @@ export function StudentsList() {
         <StudentsTable
           table={table}
           withoutClasses={withoutClasses}
+          toPayLabel={owedReleased ? t('owed.box_title') : t('pages.people.still_to_pay')}
           sortField={sortField}
           sortOrder={sortOrder}
           onSort={handleSort}

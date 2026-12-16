@@ -78,6 +78,8 @@ export interface NavItem {
    * Omit = core page, always shown. Hiding never deletes data and never blocks a deep link.
    */
   needs?: ProfileGate;
+  /** A new feature on the release list (features/whats-new/releases.ts): shown once it is out for the studio. */
+  releaseId?: string;
   /** Show only when there is no studio (app.opalswift.com): e.g. the platform home at "/". */
   withoutStudioOnly?: boolean;
   /** Signed-out item that also works with no studio (app.opalswift.com): log in, sign up. */
@@ -334,6 +336,15 @@ export const navigationConfig: NavItem[] = [
     requiredRoles: ['tenant_admin'],
     sectionKey: 'main',
     area: 'finance',
+  },
+  {
+    // What clients owe, client by client (owner, 16 Dec 2026). Every studio.
+    path: '/admin/finance/owed',
+    labelKey: 'owed.title',
+    requiredRoles: ['tenant_admin'],
+    sectionKey: 'main',
+    area: 'finance',
+    releaseId: 'owed_to_you',
   },
   {
     path: '/admin/finance/payments',
@@ -666,6 +677,7 @@ const PAGE_HINTS: Record<string, string> = {
   '/admin/shop/photos': 'photo_shop',
   '/admin/shop/studio': 'studio_shop',
   '/admin/finance': 'finance',
+  '/admin/finance/owed': 'owed',
   '/admin/finance/payments': 'payments',
   '/admin/finance/discounts': 'discounts',
   '/admin/finance/expenses': 'expenses',
