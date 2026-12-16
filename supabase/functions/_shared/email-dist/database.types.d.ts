@@ -6053,6 +6053,7 @@ export type Database = {
                     created_at: string;
                     currency: string;
                     custom_domain: string | null;
+                    early_features: boolean;
                     family_accounts: boolean;
                     font_pair: string | null;
                     from_email: string | null;
@@ -6152,6 +6153,7 @@ export type Database = {
                     created_at?: string;
                     currency?: string;
                     custom_domain?: string | null;
+                    early_features?: boolean;
                     family_accounts?: boolean;
                     font_pair?: string | null;
                     from_email?: string | null;
@@ -6251,6 +6253,7 @@ export type Database = {
                     created_at?: string;
                     currency?: string;
                     custom_domain?: string | null;
+                    early_features?: boolean;
                     family_accounts?: boolean;
                     font_pair?: string | null;
                     from_email?: string | null;
@@ -9030,6 +9033,13 @@ export type Database = {
                 };
                 Returns: string;
             };
+            set_tenant_early_features: {
+                Args: {
+                    p_on: boolean;
+                    p_tenant_id: string;
+                };
+                Returns: undefined;
+            };
             set_tenant_smugmug_oauth_pending: {
                 Args: {
                     p_pending: string;
@@ -9092,6 +9102,12 @@ export type Database = {
                 }[];
             };
             studio_offers_coupons: {
+                Args: {
+                    p_tenant_id: string;
+                };
+                Returns: boolean;
+            };
+            tenant_early_features: {
                 Args: {
                     p_tenant_id: string;
                 };

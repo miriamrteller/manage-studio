@@ -7153,6 +7153,21 @@ export const APP_PAGES: Record<string, AppPage> = {
      "השינוי לא נשמר. נסו שוב.",
      "עדיין אין מה לכבות."
     ]
+   },
+   {
+    "part": "Early features setting",
+    "en": [
+     "Get new features early",
+     "Off: new features arrive together on the 1st of each month, with a short \"What's new\".",
+     "On: you get each new feature the day it's ready.",
+     "Fixes always arrive straight away, whichever you choose."
+    ],
+    "he": [
+     "לקבל תכונות חדשות מוקדם",
+     "כבוי: תכונות חדשות מגיעות יחד ב־1 לכל חודש, עם סיכום קצר של \"מה חדש\".",
+     "פועל: כל תכונה חדשה מגיעה ביום שהיא מוכנה.",
+     "תיקונים תמיד מגיעים מיד, בכל מקרה."
+    ]
    }
   ]
  },
