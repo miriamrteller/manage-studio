@@ -8563,10 +8563,7 @@ export type Database = {
         }[]
       }
       studio_offers_coupons: { Args: { p_tenant_id: string }; Returns: boolean }
-      tenant_early_features: {
-        Args: { p_tenant_id: string }
-        Returns: boolean
-      }
+      tenant_early_features: { Args: { p_tenant_id: string }; Returns: boolean }
       tenant_has_succeeded_payment: {
         Args: { p_tenant_id: string }
         Returns: boolean
