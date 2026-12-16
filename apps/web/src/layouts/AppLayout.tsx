@@ -13,6 +13,7 @@ import {
 import { cn } from '../lib/utils';
 import { LegalFooterLinks } from '../components/LegalFooterLinks';
 import { AssistantProvider } from '@/features/assistant/AssistantContext';
+import { WhatsNewProvider } from '@/features/whats-new/WhatsNewContext';
 import { ReportProblemProvider } from '../components/ReportProblem';
 import { currentStudioDisplayName } from '../lib/studioDisplayName';
 
@@ -135,7 +136,9 @@ export function AppLayout({ children }: { children: ReactNode }) {
     <ReportProblemProvider>
       <NavDrawerProvider>
         <AssistantProvider>
-          <AppLayoutContent>{children}</AppLayoutContent>
+          <WhatsNewProvider>
+            <AppLayoutContent>{children}</AppLayoutContent>
+          </WhatsNewProvider>
         </AssistantProvider>
       </NavDrawerProvider>
     </ReportProblemProvider>

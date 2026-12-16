@@ -10,6 +10,11 @@ OpalSwift (manage-studio): React app in `apps/web`, Supabase in `supabase/`, sha
 - **Everything legal goes on the lawyer list.** Any change to legal wording (`docs/legal`, templates, consent/waiver text, DPA, privacy, terms) is marked `[[LAWYER: confirm]]` and added to `docs/legal/AWAITING-LAWYER-REVIEW.md`.
 - **Only one current copy of any document.** Generated outputs (e.g. the lawyer pack) replace old versions, and superseded copies are deleted (git keeps history).
 
+## New features (owner, 16 Dec 2026)
+
+- **Breaking changes are flagged at planning.** Every feature plan (and the UI/flow shown to the owner for a yes) answers: "Will this change something studios already rely on (a flow, a price, a page they use, a setting)?" If yes, say so at the top of the plan as a warning, with what studios must do. That entry gets `needsAction: true` in the release list.
+- **Every new feature studios will notice goes on the release list**: an entry in `apps/web/src/features/whats-new/releases.ts` with the day it goes live, and short notes in EN and HE (`whats_new.items.<id>`). Show the feature only when `useIsReleased()('<id>')` is true, so studios with "Get new features early" off get it on the 1st of the next month. Fixes are not listed and never wait.
+
 ## Pipeline rules
 
 - **Never set a shared secret by hand in one place.** A secret with copies in more than one place (Supabase, Cloudflare workers/Pages, GitHub, the DB) changes only through its pipeline rotation, which sets and verifies every copy. List and rotations: `docs/deployment/SHARED-SECRETS.md`.

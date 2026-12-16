@@ -6,6 +6,11 @@ name: CI
 #                   suites this change needs (scripts/ci/classify-changes.mjs)
 #   lint, test, build (+ wrangler dry-run), edge-functions, accessibility
 #   sql-tests, definer-drift, local-stack (database changes only)
+#   e2e-flows       app or database changes: the real app on a throwaway
+#                   Supabase with every demo studio: every page and every
+#                   Add/New/Create form, for every kind of studio
+#   all-checks      one green/red result for the whole run. Required on PRs;
+#                   deploy-prod releases main only when the whole run is green.
 #
 # A suite is skipped only when every changed file is on its skip list; a
 # skipped job reports success, so required checks stay satisfiable. After a
@@ -95,6 +100,7 @@ jobs:
           [ "$EDGE" = true ] && jobs="$jobs,edge-functions"
           [ "$A11Y" = true ] && jobs="$jobs,accessibility"
           [ "$DB" = true ] && jobs="$jobs,sql-tests,definer-drift,local-stack"
+          { [ "$WEB" = true ] || [ "$DB" = true ]; } && jobs="$jobs,e2e-flows"
           node scripts/ci/tested-tree.mjs "$TREE" "$jobs" | tee -a "$GITHUB_OUTPUT"
 
       - name: Plan
@@ -375,3 +381,44 @@ jobs:
       - name: Stop
         if: always()
         run: pnpm exec supabase stop --no-backup || true
+
+  # The real app against a throwaway Supabase (every migration + every demo
+  # studio): every admin page and every Add/New/Create form of every kind of
+  # studio, every public page, and the parent portal (apps/web/e2e/every-page.spec.ts).
+  # Catches a page that crashes or a database call the new code gets wrong,
+  # before merge.
+  e2e-flows:
+    needs: checks
+    if: needs.checks.outputs.web == 'true' || needs.checks.outputs.db == 'true'
+    runs-on: ubuntu-24.04  # Playwright 1.59 cannot install browsers on ubuntu-latest (26.04)
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: "pnpm"
+      - run: pnpm install --frozen-lockfile
+      - uses: ./.github/actions/e2e-every-page
+        with:
+          projects: chromium
+
+  # One result for the whole run. A job skipped because the change does not
+  # need it counts as passed; a failed or cancelled job fails this.
+  all-checks:
+    if: always()
+    needs: [checks, lint, test, build, edge-functions, accessibility, sql-tests, definer-drift, local-stack, e2e-flows]
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Every job passed or was not needed
+        env:
+          RESULTS: ${{ toJSON(needs) }}
+        run: |
+          echo "$RESULTS" | jq -r 'to_entries[] | "\(.key): \(.value.result)"'
+          bad=$(echo "$RESULTS" | jq -r '[to_entries[] | select(.value.result != "success" and .value.result != "skipped") | .key] | join(", ")')
+          if [ -n "$bad" ]; then
+            echo "::error::Not green: $bad"
+            exit 1
+          fi
