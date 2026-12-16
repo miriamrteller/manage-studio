@@ -1,8 +1,9 @@
-import { mkdirSync, readFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
+import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { test, expect, type Browser, type Page } from '@playwright/test';
+import { test, expect, type Browser, type BrowserContext, type Page } from '@playwright/test';
+
+type Session = Awaited<ReturnType<BrowserContext['storageState']>>;
 
 /**
  * Every page, for every kind of studio, before a release goes live.
@@ -177,7 +178,7 @@ async function openEveryForm(page: Page, state: { problems: string[] }, where: s
 }
 
 /** Signs the owner in once, gets past first-visit steps, and saves the session. */
-async function ownerSession(browser: Browser, host: string, email: string, file: string): Promise<void> {
+async function ownerSession(browser: Browser, host: string, email: string): Promise<Session> {
   const context = await browser.newContext();
   const page = await context.newPage();
   await signIn(page, host, email);
@@ -185,12 +186,17 @@ async function ownerSession(browser: Browser, host: string, email: string, file:
   await page.goto(`http://${host}/admin`);
   await settle(page);
   await closeOpenDialogs(page);
-  await context.storageState({ path: file });
+  const session = await context.storageState();
   await context.close();
+  return session;
 }
 
-const SESSION_DIR = join(tmpdir(), 'opalswift-every-page');
-mkdirSync(SESSION_DIR, { recursive: true });
+/** A page in a fresh browser context that carries the signed-in session. */
+async function signedInPage(browser: Browser, session: Session | undefined): Promise<Page> {
+  if (!session) throw new Error('sign-in in beforeAll did not finish');
+  const context = await browser.newContext({ storageState: session });
+  return context.newPage();
+}
 
 test.describe('Every page, every kind of studio', () => {
   test.skip(process.env.PLAYWRIGHT_EVERY_PAGE !== '1', 'Set PLAYWRIGHT_EVERY_PAGE=1 (needs the throwaway Supabase)');
@@ -216,21 +222,22 @@ test.describe('Every page, every kind of studio', () => {
     });
 
     test.describe(`${studio.subdomain} admin`, () => {
-      const file = join(SESSION_DIR, `${studio.subdomain}.json`);
+      let session: Session | undefined;
       test.beforeAll(async ({ browser }) => {
         test.setTimeout(120_000);
-        await ownerSession(browser, host, studio.owner, file);
+        session = await ownerSession(browser, host, studio.owner);
       });
-      test.use({ storageState: file });
 
       const pages = studio.superAdmin ? [...ADMIN_PAGES, ...PLATFORM_PAGES] : ADMIN_PAGES;
       for (const path of pages) {
-        test(`${studio.subdomain} ${path}`, async ({ page }) => {
+        test(`${studio.subdomain} ${path}`, async ({ browser }) => {
+          const page = await signedInPage(browser, session);
           const state = watch(page);
           await openSignedIn(page, `http://${host}${path}`);
           await expectNoCrash(page);
           expect(state.problems, `${studio.subdomain} ${path}`).toEqual([]);
           await openEveryForm(page, state, path);
+          await page.context().close();
         });
       }
     });
@@ -238,23 +245,24 @@ test.describe('Every page, every kind of studio', () => {
 
   test.describe('creativeballet parent', () => {
     const host = `creativeballet.${ROOT_HOST}`;
-    const file = join(SESSION_DIR, 'creativeballet-parent.json');
+    let session: Session | undefined;
     test.beforeAll(async ({ browser }) => {
       test.setTimeout(120_000);
       const context = await browser.newContext();
       const page = await context.newPage();
       await signIn(page, host, 'parent@ballet.test');
-      await context.storageState({ path: file });
+      session = await context.storageState();
       await context.close();
     });
-    test.use({ storageState: file });
 
     for (const path of PARENT_PAGES) {
-      test(`parent ${path}`, async ({ page }) => {
+      test(`parent ${path}`, async ({ browser }) => {
+        const page = await signedInPage(browser, session);
         const state = watch(page);
         await openSignedIn(page, `http://${host}${path}`);
         await expectNoCrash(page);
         expect(state.problems, `parent ${path}`).toEqual([]);
+        await page.context().close();
       });
     }
   });
