@@ -7,6 +7,7 @@ import { useTenant } from '@/hooks/useTenant';
 import { useCurrentUser } from '@/hooks/useCurrentUser';
 import { hasAcceptedPlatformTerms, platformTermsVersion, recordLegalAcceptance } from '@/legal/acceptance';
 import { useLegalLang } from '@/legal/useLegalDocument';
+import { useFirstRunStep } from '@/lib/firstRunSteps';
 
 /**
  * Before a studio admin uses the admin area, someone at the studio must have
@@ -56,6 +57,9 @@ export function PlatformTermsGate({ children }: { children: ReactNode }) {
       await queryClient.invalidateQueries({ queryKey: ['platform-terms-acceptance', tenant?.id] });
     },
   });
+
+  // What's new and other nice-to-have popups wait until the terms are accepted.
+  useFirstRunStep(enabled && (isLoading || (!!data && !data.accepted)));
 
   if (!enabled || isLoading || !data || data.accepted) return <>{children}</>;
 

@@ -1,6 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { useLocation } from 'react-router-dom';
 import { useCurrentUser } from '@/hooks/useCurrentUser';
+import { isFirstRunStepActive, useFirstRunStepActive } from '@/lib/firstRunSteps';
 import { useAssistant } from '@/features/assistant/AssistantContext';
 import { RELEASES } from './releases';
 import { historyByMonth, israelToday, popupItems } from './availability';
@@ -34,15 +35,18 @@ export function WhatsNewProvider({ children }: { children: ReactNode }) {
   const [popup, setPopup] = useState<ReturnType<typeof popupItems>>([]);
 
   const onAdminPage = location.pathname.startsWith('/admin');
+  // Waits for first-run steps (sign-in check, terms, password): never covers them.
+  const firstRunActive = useFirstRunStepActive();
   useEffect(() => {
     if (!canSeeWhatsNew || isLoading || !onAdminPage || mode) return;
+    if (firstRunActive || isFirstRunStepActive()) return;
     const items = popupItems(RELEASES, israelToday(), early, readSeen(userId!));
     if (items.length > 0) {
       setPopup(items);
       setMode('popup');
     }
     // Only checks again when the person, studio setting or area changes, not on every page.
-  }, [canSeeWhatsNew, isLoading, onAdminPage, early, userId]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [canSeeWhatsNew, isLoading, onAdminPage, early, userId, firstRunActive]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const close = useCallback(() => {
     if (mode === 'popup' && userId) markSeen(userId, popup.map((r) => r.id));
