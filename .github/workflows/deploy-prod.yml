@@ -1,14 +1,26 @@
-# Prod stage. Runs ON ITS OWN after every merge to main once the whole CI run
-# on that commit is green (owner rule, 16 Dec 2026: a finished feature goes
-# live without a separate approval). Manual start still works: Actions →
-# deploy-prod → Run workflow (branch: main), or push a tag `prod-YYYY-MM-DD[-n]`
-# on a commit that is already on main.
+# Prod stage. Starts ON ITS OWN after every merge to main once the whole CI run
+# on that commit is green. Owner rule (16 Dec 2026): she can release it at once,
+# or, if she does nothing for an hour, the full test of every page on desktop
+# and phone (Hebrew) runs and, once it passes, it goes live by itself.
+#   release now:   open the run → "Start all waiting jobs" → tick
+#                  production-release-window → start deploying
+#   stop it:       open the run → Cancel workflow
+# A GitHub issue assigned to the owner announces each release and its time.
+# Manual start still works (Actions → deploy-prod → Run workflow on main, or a
+# `prod-YYYY-MM-DD[-n]` tag on a commit on main) and releases at once.
 #
 #   plan    (no secrets)   what git says will ship since the last successful
 #                          prod deploy: new migrations, functions, commits.
 #                          Skips a merge that is no longer main's newest commit
 #                          (the newer merge's own run ships both).
-#   deploy  (environment "production": main and prod-* tags only)
+#   notify       issue to the owner: what goes live and when
+#   full-flows   every page + form of every demo studio, desktop and phone/Hebrew
+#                (apps/web/e2e/every-page.spec.ts on a throwaway Supabase)
+#   release-window  environment "production-release-window" (wait timer 60 min;
+#                the owner can start it early). Automatic releases only.
+#   deploy  (environment "production": main and prod-* tags only). After the
+#           hour (not when the owner released early) it first requires
+#           full-flows to have passed.
 #           a. live plan: migration list + db push --dry-run (job summary)
 #           b. dry_run=true stops here — nothing written
 #           c. fresh encrypted backup to R2 (+ Supabase daily backups/PITR on Pro)
@@ -96,6 +108,7 @@ jobs:
       since: ${{ steps.plan.outputs.since }}
       env_ok: ${{ steps.envcheck.outputs.ok }}
       newest: ${{ steps.newest.outputs.ok }}
+      window_ready: ${{ steps.window.outputs.ready }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -151,6 +164,22 @@ jobs:
             exit 1
           fi
 
+      # The hour the owner has to release early or stop it. Without the
+      # environment's wait timer the release-window job waits the hour itself
+      # (she can still stop it, but not start it early).
+      - name: Release window environment
+        id: window
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          minutes=$(gh api "repos/$GITHUB_REPOSITORY/environments/production-release-window" \
+            --jq '[.protection_rules[]? | select(.type == "wait_timer") | .wait_timer] | first // 0' 2>/dev/null || echo 0)
+          echo "production-release-window wait timer: ${minutes} min"
+          if [ "${minutes:-0}" -ge 60 ]; then echo "ready=true" >> "$GITHUB_OUTPUT"; else
+            echo "::notice::Environment production-release-window has no 60-minute wait timer yet; the release waits the hour inside the job instead. Setup: docs/deployment/DEV-PROD-PIPELINE.md#release-window"
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+          fi
+
       - name: Plan from git
         id: plan
         env:
@@ -190,17 +219,141 @@ jobs:
           } >> "$GITHUB_STEP_SUMMARY"
           cat "$GITHUB_STEP_SUMMARY"
 
-  deploy:
+  # Tells the owner, by a GitHub issue assigned to her (GitHub emails and
+  # notifies her), what goes live and when, with the links to release now or stop.
+  notify:
     needs: plan
-    if: needs.plan.outputs.env_ok == 'true' && needs.plan.outputs.newest == 'true'
+    if: github.event_name == 'workflow_run' && needs.plan.outputs.env_ok == 'true' && needs.plan.outputs.newest == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      issues: write
+    outputs:
+      issue: ${{ steps.issue.outputs.number }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.RELEASE_SHA }}
+          fetch-depth: 0
+      - name: Open the release issue
+        id: issue
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SINCE: ${{ needs.plan.outputs.since }}
+          OWNER: ${{ github.repository_owner }}
+        run: |
+          set -euo pipefail
+          at=$(TZ=Asia/Jerusalem date -d '+60 min' '+%H:%M on %a %d %b')
+          run_url="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
+          if [ -n "$SINCE" ]; then changes=$(git log --format='- %s' "$SINCE..$RELEASE_SHA" | head -30); else changes="- (first release from this pipeline)"; fi
+          body=$(printf '%s\n\n%s\n\n%s\n%s\n%s\n\n%s\n' \
+            "**Goes live at ${at} (Israel time)** once the full test of every page passes. Nothing to do." \
+            "What goes live:
+          ${changes}" \
+            "- **Release now:** open ${run_url} → **Start all waiting jobs** → tick **production-release-window** → **I understand the consequences, start deploying**." \
+            "- **Stop it:** open ${run_url} → **Cancel workflow**." \
+            "- Copy the link into your browser if the GitHub app opens instead." \
+            "This issue closes by itself when the release is live.")
+          n=$(gh api "repos/$GITHUB_REPOSITORY/issues" -f title="Release ${RELEASE_SHA::7} goes live at ${at}" -f body="$body" -f "assignees[]=$OWNER" --jq .number)
+          echo "number=$n" >> "$GITHUB_OUTPUT"
+
+  # Every page and form of every demo studio, on desktop and on a phone in
+  # Hebrew, against a throwaway Supabase built from this commit. No secrets.
+  full-flows:
+    needs: plan
+    if: github.event_name == 'workflow_run' && needs.plan.outputs.env_ok == 'true' && needs.plan.outputs.newest == 'true'
+    runs-on: ubuntu-24.04  # Playwright 1.59 cannot install browsers on ubuntu-latest (26.04)
+    timeout-minutes: 50
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.RELEASE_SHA }}
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: "pnpm"
+      - run: pnpm install --frozen-lockfile
+      - uses: ./.github/actions/e2e-every-page
+        with:
+          projects: chromium,Mobile Chrome (RTL)
+
+  # The owner's hour. The environment's wait timer holds this job; she can
+  # start it early ("Start all waiting jobs") or cancel the run.
+  release-window:
+    needs: plan
+    if: github.event_name == 'workflow_run' && needs.plan.outputs.env_ok == 'true' && needs.plan.outputs.newest == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 75
+    environment: production-release-window
+    permissions:
+      actions: read
+    outputs:
+      early: ${{ steps.when.outputs.early }}
+    steps:
+      - name: Wait the hour here if the environment has no wait timer
+        if: needs.plan.outputs.window_ready != 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          started=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID" --jq .run_started_at)
+          until [ $(( $(date +%s) - $(date -d "$started" +%s) )) -ge 3600 ]; do sleep 60; done
+      - name: Released early by the owner, or after the hour?
+        id: when
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          started=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID" --jq .run_started_at)
+          waited=$(( $(date +%s) - $(date -d "$started" +%s) ))
+          if [ "$waited" -lt 3300 ]; then
+            echo "Released early by the owner after $((waited / 60)) min."
+            echo "early=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "After the hour ($((waited / 60)) min): the full test must pass first."
+            echo "early=false" >> "$GITHUB_OUTPUT"
+          fi
+
+  deploy:
+    needs: [plan, notify, release-window]
+    # Manual runs skip notify/release-window and release at once.
+    if: >-
+      always() &&
+      needs.plan.result == 'success' &&
+      needs.plan.outputs.env_ok == 'true' && needs.plan.outputs.newest == 'true' &&
+      (github.event_name != 'workflow_run' || needs.release-window.result == 'success')
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
     environment: production
+    permissions:
+      contents: read
+      actions: read
     env:
       DRY_RUN: ${{ inputs.dry_run == true }}
       DEPLOY_FUNCTIONS: ${{ inputs.deploy_functions != false }}
       DEPLOY_WEB: ${{ inputs.deploy_web != false }}
     steps:
+      # After the hour (not when the owner released early) the full test of
+      # every page must have passed. It started with the hour, so it is
+      # normally finished; if not, wait for it.
+      - name: Full test of every page passed
+        if: github.event_name == 'workflow_run' && needs.release-window.outputs.early != 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          for _ in $(seq 1 60); do
+            read -r status conclusion < <(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/jobs?per_page=50" \
+              --jq '.jobs[] | select(.name == "full-flows") | "\(.status) \(.conclusion // "none")"')
+            if [ "$status" = completed ]; then
+              if [ "$conclusion" = success ]; then echo "full-flows passed"; exit 0; fi
+              echo "::error::The full test of every page did not pass ($conclusion), so nothing went live. Fix it on a PR; the next green merge releases."
+              exit 1
+            fi
+            sleep 30
+          done
+          echo "::error::The full test of every page did not finish in time; nothing went live."
+          exit 1
+
       - name: Check secrets are configured
         id: gate
         env:
@@ -406,3 +559,27 @@ jobs:
             echo "On Pro, Supabase's own daily backups (and PITR, if enabled) also cover this deploy."
             echo "Rollback: docs/deployment/DEV-PROD-PIPELINE.md#rollback"
           } >> "$GITHUB_STEP_SUMMARY"
+
+  # Closes the owner's release issue with the outcome: live, stopped or failed.
+  close-release-issue:
+    needs: [notify, deploy]
+    if: always() && needs.notify.outputs.issue != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      issues: write
+    steps:
+      - name: Close the release issue
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ISSUE: ${{ needs.notify.outputs.issue }}
+          OUTCOME: ${{ needs.deploy.result }}
+        run: |
+          run_url="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
+          case "$OUTCOME" in
+            success) msg="Live. $run_url" ;;
+            skipped|cancelled) msg="Stopped: this release did not go live. $run_url" ;;
+            *) msg="Did not go live: a step failed. Read the run's summary: $run_url" ;;
+          esac
+          gh api "repos/$GITHUB_REPOSITORY/issues/$ISSUE/comments" -f body="$msg" >/dev/null
+          gh api -X PATCH "repos/$GITHUB_REPOSITORY/issues/$ISSUE" -f state=closed >/dev/null

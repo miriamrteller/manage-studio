@@ -1,0 +1,87 @@
+# Every page, for every kind of studio, on a throwaway Supabase.
+#
+# Starts a local Supabase (every migration from zero + supabase/seed.sql), adds
+# the other demo studios (art class, photographer, sofer, therapist), builds the
+# app against it and runs apps/web/e2e/every-page.spec.ts. Nothing here touches
+# dev or prod, and the only keys used are the local stack's own demo keys.
+#
+# The caller checks out the commit and sets up pnpm + Node first.
+name: e2e-every-page
+description: Open every page and form of every seeded studio against a throwaway Supabase
+inputs:
+  projects:
+    description: "Playwright projects, comma-separated (e.g. 'chromium' or 'chromium,Mobile Chrome (RTL)')"
+    required: false
+    default: chromium
+runs:
+  using: composite
+  steps:
+    - name: Start throwaway Supabase (all migrations from zero + seed)
+      shell: bash
+      run: pnpm exec supabase start -x studio,imgproxy,vector,logflare,supavisor,realtime,edge-runtime,mailpit
+
+    - name: Add the other demo studios
+      shell: bash
+      env:
+        DB_URL: postgresql://postgres:postgres@127.0.0.1:54322/postgres
+      run: |
+        set -euo pipefail
+        for f in supabase/seed-artclass.sql supabase/seed-photographer.sql supabase/seed-sofer.sql supabase/seed-therapist.sql; do
+          echo "::group::$f"
+          psql "$DB_URL" -X -q -v ON_ERROR_STOP=1 -f "$f"
+          echo "::endgroup::"
+        done
+
+    - name: Local API keys
+      shell: bash
+      run: |
+        pnpm exec supabase status -o env > sb.env
+        # Only the local throwaway stack's well-known demo keys.
+        url=$(grep '^API_URL=' sb.env | cut -d= -f2- | tr -d '"')
+        anon=$(grep -E '^(PUBLISHABLE_KEY|ANON_KEY)=' sb.env | head -1 | cut -d= -f2- | tr -d '"')
+        rm sb.env
+        {
+          echo "VITE_SUPABASE_URL=$url"
+          echo "VITE_SUPABASE_PUBLISHABLE_KEY=$anon"
+        } >> "$GITHUB_ENV"
+
+    - name: Build the app against it
+      shell: bash
+      run: |
+        {
+          echo "VITE_SUPABASE_URL=$VITE_SUPABASE_URL"
+          echo "VITE_SUPABASE_PUBLISHABLE_KEY=$VITE_SUPABASE_PUBLISHABLE_KEY"
+        } > apps/web/.env.local
+        pnpm --filter web build
+
+    - name: Install Playwright browsers
+      shell: bash
+      run: pnpm --filter web exec playwright install --with-deps chromium
+
+    # *.localhost resolves to this machine in Chromium, and the app reads the
+    # studio from the host name, as it does on <studio>.opalswift.com.
+    - name: Every page and form, every studio
+      shell: bash
+      env:
+        PLAYWRIGHT_EVERY_PAGE: "1"
+        PLAYWRIGHT_ROOT_HOST: localhost:4173
+        PROJECTS: ${{ inputs.projects }}
+      run: |
+        args=()
+        IFS=',' read -ra names <<<"$PROJECTS"
+        for p in "${names[@]}"; do args+=("--project=$p"); done
+        pnpm --filter web exec playwright test e2e/every-page.spec.ts "${args[@]}"
+
+    - uses: actions/upload-artifact@v4
+      if: failure()
+      with:
+        name: every-page-report-${{ github.job }}
+        path: |
+          apps/web/playwright-report
+          apps/web/test-results
+        retention-days: 7
+
+    - name: Stop
+      if: always()
+      shell: bash
+      run: pnpm exec supabase stop --no-backup || true

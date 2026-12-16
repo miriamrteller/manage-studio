@@ -97,9 +97,31 @@ migrations to dev, deploys every function, checks dev now matches `main`, and ru
 the 37 RLS checks. Dev keeps its data and its mock flags.
 
 **…you want it in production.** Nothing to do. Once a PR is merged and the whole
-CI run on `main` is green (including the end-to-end flows), deploy-prod releases
-it on its own: backup, database, functions, checks, then the app. Nothing reaches
-prod unless every pre-merge check and every post-deploy check passed.
+CI run on `main` is green (including every page of every kind of studio),
+deploy-prod starts on its own and opens a GitHub issue assigned to the owner:
+"Release abc1234 goes live at 10:15". She can release it at once, stop it, or do
+nothing. After an hour with no answer, the full test (every page and form, on
+desktop and on a phone in Hebrew) must pass, and then it goes live by itself:
+backup, database, functions, checks, then the app. See [Release window](#release-window).
+
+## Release window
+
+Owner rule (16 Dec 2026): either she releases a change herself, or it goes live
+by itself an hour later once the extra full test has passed.
+
+| | What happens |
+|---|---|
+| She does nothing | After 60 min the full test must have passed; then it deploys. |
+| **Release now** | Run → **Start all waiting jobs** → tick **production-release-window** → **I understand the consequences, start deploying**. Deploys at once. |
+| **Stop it** | Run → **Cancel workflow**. Nothing changes; the next green merge brings a new release. |
+
+The issue closes by itself with the outcome (live / stopped / failed).
+
+**One-time setup (owner):** GitHub repo → **Settings** → **Environments** →
+**New environment** → name `production-release-window` → **Configure environment**
+→ tick **Wait timer** → `60` minutes → **Save protection rules**. Leave Required
+reviewers unticked and admin bypass allowed (that is the "Release now" button).
+Until it exists the release still waits the hour, but cannot be released early.
 
 **…every night.** A backup of prod goes to R2; RLS is checked on dev; the drift
 check compares dev and prod with `main` and opens (or updates, or closes) a GitHub
