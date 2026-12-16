@@ -8,6 +8,7 @@ import {
 } from "./email-dist/email/render-template.js";
 import { renderPaymentReminderHtml } from "./render-payment-email.ts";
 import { renderAdminAnnouncementHtml } from "./render-admin-announcement-email.ts";
+import { renderWaiverReminderHtml } from "./render-waiver-reminder-email.ts";
 import {
   isPhotographerEmailKey,
   renderPhotographerEmail,
@@ -151,6 +152,21 @@ export async function sendRenderedEmail(
       accentColor: renderInput.tenantColors?.accent_color ?? "#dc2626",
     });
     subject = subjectOverride ?? str(variables.subject) ?? renderInput.subject ?? "Announcement";
+  } else if (renderInput.templateName === EMAIL_TEMPLATE_NAMES.WAIVER_REMINDER) {
+    const rendered = renderWaiverReminderHtml({
+      language: renderInput.language === "he" ? "he" : "en",
+      schoolName: renderInput.schoolName,
+      vertical: renderInput.vertical ?? null,
+      recipientName: str(variables.recipientName) || str(variables.studentName, "there"),
+      className: str(variables.className) || str(variables.enrolledClassName),
+      signUrl: str(variables.signUrl, "#"),
+      deadlineDate: str(variables.deadlineDate) || undefined,
+      isUrgent: Boolean(variables.isUrgent),
+      primaryColor: renderInput.tenantColors?.primary_color ?? "#2563eb",
+      accentColor: renderInput.tenantColors?.accent_color ?? "#dc2626",
+    });
+    html = rendered.html;
+    subject = subjectOverride ?? renderInput.subject ?? rendered.subject;
   } else {
     const rendered = await renderEmailTemplate({
       ...renderInput,
