@@ -402,7 +402,7 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - uses: ./.github/actions/e2e-every-page
         with:
-          projects: chromium
+          projects: chromium,Mobile Chrome (RTL)
 
   # One result for the whole run. A job skipped because the change does not
   # need it counts as passed; a failed or cancelled job fails this.
