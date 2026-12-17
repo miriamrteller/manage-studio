@@ -17,7 +17,7 @@
  */
 import type { SupabaseClient } from "https://esm.sh/@supabase/supabase-js@2.105.3";
 import { addDays, classOnDate, parseClassReminders, type ReminderOffering } from "./class-reminders.ts";
-import { isSkippedHolidayIsoDate } from "./holidays.ts";
+import { isSkippedHolidayIsoDate } from "./email-dist/lib/holidays.js";
 import { parseTrialConfig, trialOfferingIds, type TrialConfig } from "./trial-reminders.ts";
 import { FORM_TIME_ZONE, todayIn } from "./email-dist/leadForm.js";
 import type { ClassTrialStatus, LeadTrialSummary } from "./email-dist/trials.js";

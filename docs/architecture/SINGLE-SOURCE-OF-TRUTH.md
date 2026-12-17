@@ -56,6 +56,7 @@ comes back, and names the file and line.
 | SmugMug galleries and "Check gallery" lines | `packages/shared/src/smugmug.ts` |
 | Where a client goes after signing a job contract | `packages/shared/src/jobNextStep.ts` |
 | Whether checkout shows the waiver to sign | `packages/shared/src/enrolmentWaiverGate.ts` |
+| Israeli holidays: what is shaded and what has no classes | `packages/shared/src/lib/holidays.ts` |
 | Photo shop cart total | `private.photo_cart_digital` in the database; `photoCartTotal` in `packages/shared/src/photoShop.ts` shows it in the cart, checked on the same carts |
 
 ## Done
@@ -223,7 +224,16 @@ comes back, and names the file and line.
   ask `resolveEnrolmentWaiverGateFromRows`. New tests pin the app's answers for
   each case, and pass on the old and new code.
 
+**Holiday calendar (sixteenth step).**
+
+- The server's copy of the holiday calendar (`_shared/holidays.ts`) is deleted.
+  Booking slots, class reminders, trials and term prices now use
+  `packages/shared/src/lib/holidays.ts` through the bundle, which
+  `scripts/copy-email-bundle.mjs` points at the npm `@hebcal/core` pinned in
+  `supabase/functions/import_map.json`. The guard's list of server copies is
+  empty, so a new copy fails the test.
+
 ## Next
 
-The holiday calendar's server copy (above). Then "under 18": the same age
-rule is written about eight times across the app and the server.
+"Under 18": the same age rule is written about eight times across the app and
+the server.

@@ -6,7 +6,7 @@ Status: discounts built (pull requests #413, #528, and every sale in the follow-
 
 - No discount rules exist. A studio can only set a student's own monthly amount, or a one-off amount for one month, by hand (`supabase/migrations/20261102203611_billing_custom_amounts.sql`, `supabase/functions/_shared/payments/month-amount.ts`).
 - Monthly billing charges every month until the plan is cancelled. It does not stop at the season's end date and knows nothing about holidays (`supabase/functions/run-monthly-billing/index.ts`, `supabase/functions/_shared/payments/renewal-billing.ts`).
-- The timetable already skips Israeli holidays (`supabase/functions/_shared/holidays.ts`).
+- The timetable already skips Israeli holidays (`packages/shared/src/lib/holidays.ts`).
 
 ## Discounts
 

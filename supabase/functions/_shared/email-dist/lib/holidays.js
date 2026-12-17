@@ -1,8 +1,7 @@
 /* @ts-self-types="./holidays.d.ts" */
 /**
- * Israeli holiday detection shared by the web app and (in a Deno-flavoured twin)
- * the Supabase edge functions. See `supabase/functions/_shared/holidays.ts` for
- * the edge copy — the flag masks in both files MUST stay identical.
+ * Israeli holiday detection for the web app and the Supabase Edge Functions (through
+ * the email-dist bundle, where `@hebcal/core` points at its npm package).
  *
  * Design notes (DL-HOLIDAY-001):
  * - Detection is computed on the fly from `@hebcal/core`; nothing is stored in the DB.
@@ -23,11 +22,11 @@
  *   "skipped dates" export always matches what actually disappeared from the schedule.
  *   `ALWAYS_SKIPPED_DESCS` adds back specific studio closures (Purim, Yom HaAtzma'ut).
  *   To skip every shaded holiday instead, swap `isSkippedHoliday*` for `isHoliday*` in
- *   `holidayFilter.ts` and `supabase/functions/_shared/holidays.ts`.
+ *   `holidayFilter.ts` and in this module's `filterHolidayDates`.
  *
  * @module holidays
  */
-import { HDate, HebrewCalendar, flags } from '@hebcal/core';
+import { HDate, HebrewCalendar, flags } from "npm:@hebcal/core@^6.6.0";
 /**
  * Holiday categories that are visually shaded on the calendar. Byte-for-byte the mask
  * `holidayShading.ts` used before this change, so shading behaviour is unchanged.
@@ -190,4 +189,34 @@ export function categoryFromFlags(eventFlags) {
     if (eventFlags & flags.MINOR_HOLIDAY)
         return 'minor';
     return 'other';
+}
+const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/;
+/** The civil day named by a `YYYY-MM-DD` Israel date, or null when it is not one. */
+function isoCivilDay(isoDate) {
+    if (!ISO_DATE.test(isoDate))
+        return null;
+    const [year, month, day] = isoDate.split('-').map(Number);
+    return new Date(year, month - 1, day);
+}
+/** True when a `YYYY-MM-DD` Israel date is a shaded holiday. Invalid input → false. */
+export function isHolidayIsoDate(isoDate) {
+    const day = isoCivilDay(isoDate);
+    return day !== null && isHoliday(day);
+}
+/**
+ * True when a `YYYY-MM-DD` Israel date has no classes or bookings: the canonical
+ * "no bookable slots today" predicate, matching `DayShade.isSkipped` on the calendar.
+ * Invalid input → false.
+ */
+export function isSkippedHolidayIsoDate(isoDate) {
+    const day = isoCivilDay(isoDate);
+    return day !== null && isSkippedHoliday(day);
+}
+/**
+ * Drops skipped holidays from a `YYYY-MM-DD` list, except dates with an explicit
+ * session override: an admin who adds a session on a holiday wins.
+ */
+export function filterHolidayDates(dates, overrideDates) {
+    const overrides = new Set(overrideDates);
+    return dates.filter((date) => overrides.has(date) || !isSkippedHolidayIsoDate(date));
 }

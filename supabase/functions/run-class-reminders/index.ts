@@ -31,7 +31,7 @@ import { createServiceClient } from "../_shared/edge-runtime/supabase.ts";
 import { EMAIL_TEMPLATE_NAMES, sendRenderedEmail } from "../_shared/email-send.ts";
 import { resolveTenantSender, type TenantSenderInput } from "../_shared/notification-from.ts";
 import { withMonitoring } from "../_shared/monitoring.ts";
-import { isSkippedHolidayIsoDate } from "../_shared/holidays.ts";
+import { isSkippedHolidayIsoDate } from "../_shared/email-dist/lib/holidays.js";
 import { FORM_TIME_ZONE, todayIn } from "../_shared/email-dist/leadForm.js";
 import {
   addDays,
