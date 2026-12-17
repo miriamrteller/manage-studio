@@ -3,7 +3,8 @@ import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
 import { formatCurrency, localeFor } from '@shared/format';
-import { fetchJobNextStep, type JobNextStep } from '../services/jobNextStepService';
+import type { JobNextStep } from '@shared/jobNextStep';
+import { fetchJobNextStep } from '../services/jobNextStepService';
 import { BackToPortalButton } from './BackToPortalButton';
 
 type State = { kind: 'loading' } | { kind: 'error' } | { kind: 'ready'; step: JobNextStep };

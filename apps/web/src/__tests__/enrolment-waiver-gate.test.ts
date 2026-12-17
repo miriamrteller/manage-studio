@@ -2,9 +2,9 @@ import { describe, expect, it } from 'vitest';
 import {
   resolveEnrolmentWaiverGateFromRows,
   type EnrolmentWaiverGateInput,
-} from '../../../../supabase/functions/_shared/enrolment-waiver-gate.ts';
+} from '@shared/enrolmentWaiverGate';
 
-const BASE: EnrolmentWaiverGateInput = {
+const BASE: EnrolmentWaiverGateInput<{ id: string; version: number; name: string; content: string }> = {
   offeringWaiverRequired: false,
   personName: 'Test Student',
   personDateOfBirth: '2015-01-01',

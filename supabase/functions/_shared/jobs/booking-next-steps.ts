@@ -12,6 +12,7 @@
 import { contractLinkBlocker, type ContractLinkJob } from "./contract-sign-link.ts";
 import { isCollectable } from "../email-dist/jobPaymentRequestState.js";
 import { CLIENT_PORTAL_PATH } from "../email-dist/appPaths.js";
+import type { JobNextStep } from "../email-dist/jobNextStep.js";
 
 export function depositPayPath(publicToken: string): string {
   return `/pay/${encodeURIComponent(publicToken)}`;
@@ -109,9 +110,9 @@ export interface JobNextStepDeps {
   loadRequests(engagementId: string): Promise<NextStepRequest[]>;
 }
 
-export type JobNextStep =
-  | { ok: true; next: "pay_deposit"; payPath: string; amountMinor: number; currency: string }
-  | { ok: true; next: "portal"; portalPath: string; reason: "deposit_paid" | "no_deposit" }
+export type JobNextStepResult =
+  | ({ ok: true } & Extract<JobNextStep, { next: "pay_deposit" }>)
+  | ({ ok: true; reason: "deposit_paid" | "no_deposit" } & Extract<JobNextStep, { next: "portal" }>)
   | { ok: false; status: 403 | 404; code: "token_mismatch" | "not_job" | "email_mismatch" };
 
 /**
@@ -124,7 +125,7 @@ export type JobNextStep =
 export async function resolveJobNextStep(
   deps: JobNextStepDeps,
   input: { token: { eid: string; em: string }; requestedEngagementId: string },
-): Promise<JobNextStep> {
+): Promise<JobNextStepResult> {
   const engagementId = input.token.eid;
   if (input.requestedEngagementId !== engagementId) return { ok: false, status: 403, code: "token_mismatch" };
 

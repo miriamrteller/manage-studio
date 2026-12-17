@@ -1,6 +1,7 @@
 import { supabase } from '@/lib/supabase';
 import { parseFunctionInvokeBody } from '@/lib/parseFunctionInvokeError';
 import { SMUGMUG_CALLBACK_PATH } from '@shared/appPaths';
+import type { GalleryCheckItem, SmugMugAlbum } from '@shared/smugmug';
 
 /**
  * Photo shop: the studio's own SmugMug connection (beta, flag billing:photo_shop).
@@ -60,22 +61,6 @@ export class SmugMugActionError extends Error {
     super(code);
     this.name = 'SmugMugActionError';
   }
-}
-
-/** One of the photographer's SmugMug galleries. */
-export interface SmugMugAlbum {
-  key: string;
-  name: string;
-  imageCount: number | null;
-}
-
-/** One line of "Check gallery" (pages.jobs.photo_shop.source.item.*). */
-export interface GalleryCheckItem {
-  code: 'watermark' | 'largest_size' | 'downloads' | 'photos' | 'preview_public' | 'original_hidden' | 'some_private';
-  ok: boolean;
-  value?: string;
-  /** photos only: why none could be read. */
-  detail?: 'empty' | 'videos_only' | 'unreadable';
 }
 
 export interface GalleryCheckResult {

@@ -6,10 +6,16 @@ import { pickActiveConsentTemplate } from "./studio-legal.ts";
 import type { EnrolmentCompletionContext, TermPriceView } from "./email-dist/checkout.js";
 import { loadTermPrice, savedTermPrice } from "./payments/term-price.ts";
 import type { TermPriceSnapshot } from "./email-dist/termPricing.js";
-import {
-  resolveEnrolmentWaiverGateFromRows,
-  type WaiverTemplateRow,
-} from "./enrolment-waiver-gate.ts";
+import { resolveEnrolmentWaiverGateFromRows } from "./email-dist/enrolmentWaiverGate.js";
+
+interface WaiverTemplateRow {
+  id: string;
+  version: number;
+  name: string;
+  content: string;
+  /** Language of the text (he / en), or null for the studio's language. */
+  language?: "he" | "en" | null;
+}
 
 async function evidenceIsValidForEnrolment(
   service: SupabaseClient,
@@ -185,10 +191,7 @@ export async function loadEnrolmentCompletionContext(
   const waiverAlreadySigned = gate.alreadySigned;
   const waiverEvidenceId = gate.evidenceId;
 
-  const isMinorStudent = student.date_of_birth
-    ? new Date(student.date_of_birth as string) >
-      new Date(Date.now() - 18 * 365.25 * 24 * 60 * 60 * 1000)
-    : false;
+  const isMinorStudent = gate.isMinorStudent;
 
   const bookedStartsAt = engagement.booked_starts_at as string | null;
   const bookedEndsAt = engagement.booked_ends_at as string | null;

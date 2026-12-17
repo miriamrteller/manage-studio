@@ -71,6 +71,7 @@ describe('Ask OpalSwift panel', () => {
         answer: 'Open Shoots and press New shoot.',
         guideIds: ['new_shoot'],
         showMe: 'new_shoot',
+        openPage: null,
         unknown: false,
         unknownReason: null,
         prefill: { kind: 'new_shoot', clientName: 'Dana', startsAt: '2026-12-01T10:00' },
@@ -102,12 +103,12 @@ describe('Ask OpalSwift panel', () => {
       .mockResolvedValueOnce({
         ok: true,
         remaining: 19,
-        reply: { answer: 'First.', guideIds: [], showMe: null, unknown: false, unknownReason: null, prefill: null },
+        reply: { answer: 'First.', guideIds: [], showMe: null, openPage: null, unknown: false, unknownReason: null, prefill: null },
       })
       .mockResolvedValueOnce({
         ok: true,
         remaining: 18,
-        reply: { answer: "I don't know.", guideIds: [], showMe: null, unknown: true, unknownReason: 'missing_guide', prefill: null },
+        reply: { answer: "I don't know.", guideIds: [], showMe: null, openPage: null, unknown: true, unknownReason: 'missing_guide', prefill: null },
       });
     render(<Harness onShowMe={() => {}} />);
     ask('one');
@@ -123,7 +124,7 @@ describe('Ask OpalSwift panel', () => {
     askAssistant.mockResolvedValue({
       ok: true,
       remaining: 19,
-      reply: { answer: 'Seasons are under Classes.', guideIds: ['seasons'], showMe: null, unknown: false, unknownReason: null, prefill: null },
+      reply: { answer: 'Seasons are under Classes.', guideIds: ['seasons'], showMe: null, openPage: null, unknown: false, unknownReason: null, prefill: null },
     });
     const onShowMe = vi.fn();
     render(<Harness onShowMe={onShowMe} />);

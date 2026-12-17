@@ -50,6 +50,12 @@ comes back, and names the file and line.
 | Lead channels | `packages/shared/src/leadChannels.ts` |
 | Feedback kinds (bug, idea, help) | `packages/shared/src/feedback.ts` |
 | Self-serve sign-up marker | `packages/shared/src/selfServeSignup.ts` |
+| Assistant reply and prefill shapes | `packages/shared/src/assistantReply.ts` |
+| Class trial states and a lead's trial summary | `packages/shared/src/trials.ts` |
+| Busy calendar time | `packages/shared/src/calendar.ts` |
+| SmugMug galleries and "Check gallery" lines | `packages/shared/src/smugmug.ts` |
+| Where a client goes after signing a job contract | `packages/shared/src/jobNextStep.ts` |
+| Whether checkout shows the waiver to sign | `packages/shared/src/enrolmentWaiverGate.ts` |
 | Photo shop cart total | `private.photo_cart_digital` in the database; `photoCartTotal` in `packages/shared/src/photoShop.ts` shows it in the cart, checked on the same carts |
 
 ## Done
@@ -205,7 +211,19 @@ comes back, and names the file and line.
   those addresses and the shared bucket names in their homes (the route tables
   list every page and are left as they are).
 
+**Shared shapes and the waiver check (fifteenth step).**
+
+- The last ten shapes declared in both the app and the server (assistant
+  replies, class trials, busy calendar time, SmugMug galleries and gallery
+  checks, the step after signing a job contract) now have one home each. The
+  guard's "still to move" list is empty, so nothing may be declared in both
+  again.
+- Whether checkout shows the waiver to sign was decided twice: once in the app
+  and once in the server ("mirrors" the app). Both now gather their rows and
+  ask `resolveEnrolmentWaiverGateFromRows`. New tests pin the app's answers for
+  each case, and pass on the old and new code.
+
 ## Next
 
-The types still in the guard's "still to move" list, then the holiday
-calendar's server copy (above).
+The holiday calendar's server copy (above). Then "under 18": the same age
+rule is written about eight times across the app and the server.

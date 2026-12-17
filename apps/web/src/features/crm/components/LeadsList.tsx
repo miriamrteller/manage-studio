@@ -31,7 +31,8 @@ import { ClientDiscountDialog } from '@/features/client-actions/ClientDiscountDi
 import { uniqueEmails, type ClientTarget } from '@/features/client-actions/clientActionsService';
 import { idsInAnswers } from '@/features/client-actions/classSuggestions';
 import { SendTrialDialog, trialDay } from '@/features/client-actions/SendTrialDialog';
-import { useLeadTrials, type LeadTrialSummary, type TrialClass } from '@/features/client-actions/trialService';
+import type { LeadTrialSummary } from '@shared/trials';
+import { useLeadTrials, type TrialClass } from '@/features/client-actions/trialService';
 import { friendlyError } from '@/lib/userError';
 import { localeFor } from '@shared/format';
 

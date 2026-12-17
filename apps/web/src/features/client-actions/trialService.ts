@@ -1,29 +1,7 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/lib/supabase';
 import { useTenant } from '@/hooks/useTenant';
-
-/**
- * Free trials the studio sends from a lead (owner, 2 Dec 2026: the public form is an enquiry
- * only). The rules (next meeting, places, waiting list) live in the lead-trial-offer function.
- */
-
-export type TrialState = 'enrolled' | 'tried' | 'booked' | 'sent' | 'waitlisted' | 'available' | 'full' | 'no_date';
-
-export interface ClassTrialStatus {
-  offeringId: string;
-  state: TrialState;
-  date: string | null;
-  startTime: string | null;
-  endTime: string | null;
-  placesLeft: number | null;
-  trialId: string | null;
-}
-
-export interface LeadTrialSummary {
-  classes: ClassTrialStatus[];
-  interested: string[];
-  canSend: boolean;
-}
+import type { LeadTrialSummary, TrialState } from '@shared/trials';
 
 export interface TrialClass {
   id: string;

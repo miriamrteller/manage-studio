@@ -17,7 +17,8 @@
  */
 import { handleOptions, jsonResponse, internalError } from "../_shared/edge-runtime/cors.ts";
 import { createServiceClient } from "../_shared/edge-runtime/supabase.ts";
-import { freeBusy, getValidAccessToken, type BusyInterval } from "../_shared/google-calendar.ts";
+import { freeBusy, getValidAccessToken } from "../_shared/google-calendar.ts";
+import type { BusyInterval } from "../_shared/email-dist/calendar.js";
 import { filterHolidayDates } from "../_shared/holidays.ts";
 import { withMonitoring } from "../_shared/monitoring.ts";
 
