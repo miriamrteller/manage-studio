@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { useFirstRunStep } from '@/lib/firstRunSteps';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { SetPasswordDialog } from '@/components/shared/SetPasswordDialog';
@@ -64,6 +65,8 @@ export function SetPasswordPrompt({ required = false }: { required?: boolean } =
   });
 
   const open = needsCheck && hasPassword === false && !closed;
+  // What's new and other nice-to-have popups wait while this checks or shows.
+  useFirstRunStep(open || (needsCheck && hasPassword === undefined));
 
   return (
     <SetPasswordDialog
