@@ -2,6 +2,7 @@ import { z } from "npm:zod@4.6.7";
 import { handleOptions, jsonResponse, internalError } from "../_shared/edge-runtime/cors.ts";
 import { createServiceClient, requireAuthUser } from "../_shared/edge-runtime/supabase.ts";
 import { resolveOfferingPrice } from "../_shared/email-dist/pricing.js";
+import { enrolmentFirstPayment, firstPaymentPeriod } from "../_shared/email-dist/classCharge.js";
 import { finalisePayment } from "../_shared/payments/finalise-payment.ts";
 import { recordManualRenewal } from "../_shared/payments/record-manual-renewal.ts";
 import { withMonitoring } from "../_shared/monitoring.ts";
@@ -10,7 +11,6 @@ import { paidAtFor } from "../_shared/payments/paid-on.ts";
 import { recordStandalonePayment, StandalonePaymentSchema } from "../_shared/payments/record-standalone-payment.ts";
 import { enqueueDocument } from "../_shared/enqueue-document.ts";
 import { israelDate, loadTermPrice, saveTermPlan, savedTermPrice } from "../_shared/payments/term-price.ts";
-import { enrolmentFirstPaymentMinor, firstPaymentPeriod } from "../_shared/email-dist/enrolmentPrice.js";
 import { leftAfter, PERIOD_PATTERN, periodPaid } from "../_shared/payments/period-paid.ts";
 
 const RecordPaymentBodySchema = z.object({
@@ -248,18 +248,17 @@ Deno.serve(withMonitoring("record-payment", async (req) => {
       term = await saveTermPlan(service, body.engagement_id, loaded, plan);
     }
   }
-  // The enrolment's first payment, worked out in the one place every screen uses
-  // (packages/shared enrolmentPrice): own price, else the term's first payment, else the class
-  // price, less the discounts that still apply.
-  const priced = { ...engagement, term_price: term ?? engagement.term_price };
-  const pricing = resolveOfferingPrice({
-    price_minor: enrolmentFirstPaymentMinor(priced, offering.price_minor as number) ?? (offering.price_minor as number),
+  const firstPayment = enrolmentFirstPayment({
+    classPriceMinor: offering.price_minor as number,
+    term,
+    discountRow: engagement,
   });
+  const pricing = resolveOfferingPrice({ price_minor: firstPayment.amountMinor });
 
   const totalMinor = body.amount_minor ?? pricing.totalMinor;
   // Paid in parts: the place goes ahead (nothing blocks), and what is left of the first month
   // (or of the term) stays owed until it is paid.
-  const period = firstPaymentPeriod(priced, israelDate());
+  const period = firstPaymentPeriod({ term_price: term ?? engagement.term_price }, israelDate());
   const leftMinor = leftAfter(pricing.totalMinor, 0, totalMinor);
 
   const { data: person } = await service

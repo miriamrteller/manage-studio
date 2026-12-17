@@ -8,7 +8,6 @@ import queryClient from '@/lib/query-client';
 import { useManualPaymentMethods } from '@/features/finance/hooks/useManualPaymentMethods';
 import { useLastManualMethod } from '@/features/finance/hooks/usePayableItems';
 import { NoDocumentConfirmationOption } from '@/features/finance/components/NoDocumentConfirmationOption';
-import { parseAmountToMinor } from '@/features/finance/components/RecordPaymentModal';
 import type { ManualPaymentMethod } from '@/features/finance/lib/manualPaymentMethods';
 import { invalidateAfterOfflinePayment } from '@/features/students/lib/offlinePaymentCaches';
 import {
@@ -20,6 +19,7 @@ import {
   sellClassCardAtStudio,
   type PersonClassCard,
 } from '../service';
+import { amountInputFromMinor, parseAmountInput } from '@shared/money';
 
 /**
  * Client page: the person's class cards (classes left, expiry) and "Sell a card" paid at the
@@ -144,8 +144,8 @@ function SellCardForm({ personId, onDone }: { personId: string; onDone: () => vo
 
   // Prefill: the first card on sale, its price, and the method used last time.
   const type = onSale.find((c) => c.id === typeChoice) ?? onSale[0] ?? null;
-  const shownAmount = amountText ?? (type ? String(type.price_minor / 100) : '');
-  const amountMinor = shownAmount.trim() === '0' ? 0 : parseAmountToMinor(shownAmount);
+  const shownAmount = amountText ?? amountInputFromMinor(type?.price_minor, { allowZero: true });
+  const amountMinor = parseAmountInput(shownAmount, { allowZero: true });
   const method: ManualPaymentMethod =
     methodChoice && methods.includes(methodChoice)
       ? methodChoice

@@ -7,6 +7,7 @@ import { supabase } from '@/lib/supabase';
 import { useTenant } from '@/hooks/useTenant';
 import { usePaidPayments } from '../hooks/useAccountantData';
 import { lastMonths, revenueByMethod, revenueByMonth } from '../lib/financeCharts';
+import { majorToMinor, minorToMajor } from '@shared/money';
 
 /** One series, one hue (reference palette slot 1, validated on the light surface). */
 const SERIES_COLOR = '#2a78d6';
@@ -63,8 +64,8 @@ export function FinanceCharts() {
   if (error) return <div className="alert-error" role="alert">{t('finance.charts.load_failed')}</div>;
   if (isLoading || !rows) return <p role="status">{t('common.loading')}</p>;
 
-  const monthData = byMonth.map((m) => ({ ...m, label: monthLabel(m.month, i18n.language), value: m.netMinor / 100 }));
-  const methodData = byMethod.map((m) => ({ ...m, label: methodLabel(m.method), value: m.totalMinor / 100 }));
+  const monthData = byMonth.map((m) => ({ ...m, label: monthLabel(m.month, i18n.language), value: minorToMajor(m.netMinor) }));
+  const methodData = byMethod.map((m) => ({ ...m, label: methodLabel(m.method), value: minorToMajor(m.totalMinor) }));
 
   return (
     <section className="space-y-6" aria-labelledby={`${ids}-title`}>
@@ -102,7 +103,7 @@ export function FinanceCharts() {
               />
               <Tooltip
                 cursor={{ fill: 'rgba(0,0,0,0.04)' }}
-                formatter={(v: number) => [money(Math.round(v * 100)), t('finance.charts.net_received')]}
+                formatter={(v: number) => [money(majorToMinor(v)), t('finance.charts.net_received')]}
               />
               <Bar dataKey="value" fill={SERIES_COLOR} radius={[4, 4, 0, 0]} maxBarSize={28} />
             </BarChart>
@@ -154,7 +155,7 @@ export function FinanceCharts() {
                   />
                   <Tooltip
                     cursor={{ fill: 'rgba(0,0,0,0.04)' }}
-                    formatter={(v: number) => [money(Math.round(v * 100)), t('finance.charts.net_received')]}
+                    formatter={(v: number) => [money(majorToMinor(v)), t('finance.charts.net_received')]}
                   />
                   <Bar dataKey="value" fill={SERIES_COLOR} radius={[0, 4, 4, 0]} maxBarSize={20} />
                 </BarChart>

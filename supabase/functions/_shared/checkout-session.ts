@@ -1,18 +1,13 @@
 import type { SupabaseClient } from "https://esm.sh/@supabase/supabase-js@2.105.3";
 import { resolveOfferingPrice } from "./email-dist/pricing.js";
 import { ensureBillingAccountForStudent } from "./ensure-billing-account.ts";
-import {
-  engagementDiscountFromRow,
-  firstPaymentDiscount,
-  priceAfterDiscount,
-  type EngagementDiscount,
-} from "./payments/class-discount.ts";
+import { enrolmentFirstPayment, type EngagementDiscount } from "./email-dist/classCharge.js";
 import { applyClassCoupon, studioHasClassCoupons, type ClassCouponResult } from "./payments/class-coupon.ts";
 import { buildChargeMetadata } from "./payments/providers/mock.ts";
 import type { ChargeMetadata } from "./payments/types.ts";
 import { createServiceClient, requireAuthUser } from "./edge-runtime/supabase.ts";
 import { resolveAllowedTokenRecipientEmails } from "./token-recipient.ts";
-import { loadTermPrice, saveTermPlan, termClassDiscount } from "./payments/term-price.ts";
+import { loadTermPrice, saveTermPlan } from "./payments/term-price.ts";
 import type { PayPlan, TermPriceSnapshot } from "./email-dist/termPricing.js";
 import { extractWaiverToken, verifyWaiverToken } from "./waiver-token.ts";
 
@@ -228,7 +223,7 @@ export async function resolveCheckoutSession(
       if (coupon.ok) {
         const { data: fresh } = await service
           .from("engagements")
-          .select("discount_minor, first_discount_minor, discount_lines")
+          .select("discount_minor, first_discount_minor, discount_lines, own_monthly_minor")
           .eq("id", engagement.id)
           .single();
         if (fresh) discountRow = fresh;
@@ -245,21 +240,12 @@ export async function resolveCheckoutSession(
     termPrice = await saveTermPlan(service, body.engagement_id, loadedTerm, plan);
   }
 
-  // The same rule as every other screen (packages/shared enrolmentPrice): the client's own price
-  // a month replaces the class price and its discounts (a term price already carries it).
-  const ownMonthlyMinor = (engagement.own_monthly_minor as number | null | undefined) ?? null;
-  const classDiscount = engagementDiscountFromRow(discountRow);
-  const discount = termPrice
-    ? termClassDiscount(classDiscount)
-    : ownMonthlyMinor
-      ? { ...classDiscount, discountMinor: 0, lines: classDiscount.lines.filter((l) => l.firstOnly) }
-      : classDiscount;
-  const pricing = resolveOfferingPrice({
-    price_minor: priceAfterDiscount(
-      termPrice ? termPrice.firstPaymentMinor[termPrice.plan] : (ownMonthlyMinor ?? (offering.price_minor as number)),
-      firstPaymentDiscount(discount),
-    ),
+  const firstPayment = enrolmentFirstPayment({
+    classPriceMinor: offering.price_minor as number,
+    term: termPrice,
+    discountRow,
   });
+  const pricing = resolveOfferingPrice({ price_minor: firstPayment.amountMinor });
 
   const currency = (offering.currency ?? tenant.currency ?? "ILS").toUpperCase();
   const metadata = buildChargeMetadata({
@@ -309,8 +295,8 @@ export async function resolveCheckoutSession(
       totalMinor: pricing.totalMinor,
       vatRate: pricing.vatRate,
       currency,
-      listMinor: termPrice ? termPrice.firstPaymentMinor[termPrice.plan] : (ownMonthlyMinor ?? (offering.price_minor as number)),
-      discount,
+      listMinor: firstPayment.listMinor,
+      discount: firstPayment.discount,
       couponsOffered,
       coupon,
       metadata,

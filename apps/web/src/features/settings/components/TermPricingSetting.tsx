@@ -6,6 +6,7 @@ import { Input } from '@/components/ui/input';
 import { useTenant } from '@/hooks/useTenant';
 import { supabase } from '@/lib/supabase';
 import queryClient from '@/lib/query-client';
+import { amountInputFromMinor, majorToMinor } from '@shared/money';
 
 /**
  * Settings › Online payments › "Paying by the term" (owner decision, 24 Nov 2026). For classes
@@ -74,7 +75,7 @@ export function TermPricingSetting() {
     const r = rules.data;
     if (!r) return;
     setUpfront(String(Number(r.upfront_discount_pct)));
-    setRound(String(r.round_minor / 100));
+    setRound(amountInputFromMinor(r.round_minor));
     setEarlyBy(r.early_enrol_by ?? '');
     setEarlyUntil(r.early_until ?? '');
     setSister(String(Number(r.sibling_discount_pct)));
@@ -88,7 +89,7 @@ export function TermPricingSetting() {
         {
           tenant_id: tenantId!,
           upfront_discount_pct: Number(upfront) || 0,
-          round_minor: Math.max(1, Math.round((Number(round) || 0) * 100)),
+          round_minor: Math.max(1, majorToMinor(Number(round) || 0)),
           early_enrol_by: earlyBy || null,
           early_until: earlyUntil || null,
           sibling_discount_pct: Number(sister) || 0,

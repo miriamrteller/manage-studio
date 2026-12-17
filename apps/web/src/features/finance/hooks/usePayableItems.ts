@@ -1,7 +1,11 @@
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/lib/supabase';
 import { useTenant } from '@/hooks/useTenant';
-import { enrolmentFirstPaymentMinor, enrolmentMonthlyMinor } from '@shared/enrolmentPrice';
+import {
+  savedEnrolmentFirstPayment,
+  savedEnrolmentMonthlyPayment,
+  type EngagementDiscountRow,
+} from '@shared/classCharge';
 import type { ManualPaymentMethod } from '../lib/manualPaymentMethods';
 
 /** Something a payment can be for. Picking it records the payment the way its own screen does. */
@@ -13,14 +17,9 @@ export type PayableItem =
   | { kind: 'job'; key: string; requestId: string; name: string; amountMinor: number }
   | { kind: 'offering'; key: string; offeringId: string; name: string; amountMinor: number | null };
 
-interface EngagementRow {
+interface EngagementRow extends EngagementDiscountRow {
   id: string;
   status: string;
-  /** Class discount off the class price, every payment (sibling, extra class, early bird, client, coupon). */
-  discount_minor?: number | null;
-  /** Extra discount off the first payment only (a first-payment coupon). */
-  first_discount_minor?: number | null;
-  discount_lines?: Array<{ kind: string; amount_minor: number; first_only?: boolean }> | null;
   term_price?: unknown;
   own_monthly_minor?: number | null;
   offering: { id: string; name: string; price_minor: number | null; billing_mode: string | null } | null;
@@ -56,12 +55,8 @@ export function openItemsFrom(
   for (const e of engagements) {
     const name = e.offering?.name ?? '';
     const price = e.offering?.price_minor ?? null;
-    // Every amount from the one calculator (own price, term plan or class price).
-    const firstAmountMinor = enrolmentFirstPaymentMinor(e, price) ?? null;
-    const schedule = scheduleOf(e);
-    const amountMinor =
-      schedule?.amount_minor != null && schedule.amount_minor > 0 ? schedule.amount_minor : (enrolmentMonthlyMinor(e, price) ?? null);
     const offeringId = e.offering?.id;
+    const schedule = scheduleOf(e);
     // Months paid in parts come first: what is left of each.
     const parts = balances.filter((b) => b.engagement_id === e.id && b.left_minor > 0);
     for (const b of parts) {
@@ -79,8 +74,16 @@ export function openItemsFrom(
     }
     const dueMonth = schedule?.next_billing_date?.slice(0, 7) ?? null;
     if (e.status === 'pending_payment') {
-      items.push({ kind: 'first', key: `first:${e.id}`, engagementId: e.id, offeringId, name, amountMinor: firstAmountMinor });
+      const amountMinor = price === null ? null : savedEnrolmentFirstPayment(e, price).amountMinor;
+      items.push({ kind: 'first', key: `first:${e.id}`, engagementId: e.id, offeringId, name, amountMinor });
     } else if (e.status === 'active' && e.offering?.billing_mode === 'recurring' && !parts.some((b) => b.period === dueMonth)) {
+      // The plan's own amount (set from the same calculator), else the month from the enrolment.
+      const amountMinor =
+        schedule?.amount_minor != null && schedule.amount_minor > 0
+          ? schedule.amount_minor
+          : price === null
+            ? null
+            : savedEnrolmentMonthlyPayment(e, price);
       items.push({ kind: 'monthly', key: `monthly:${e.id}`, engagementId: e.id, offeringId, name, amountMinor });
     }
   }

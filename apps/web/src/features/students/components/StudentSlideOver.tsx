@@ -24,9 +24,10 @@ import { AgeReviewAdminPanel } from './AgeReviewAdminPanel';
 import { CancelEnrolmentDialog } from './CancelEnrolmentDialog';
 import { formatAgeRange } from '@/features/enrolment/lib/check-requirements';
 import { ConfirmDirectPayment, PendingPaymentPrompt } from '@/features/pay-direct/ConfirmDirectPayment';
-import { enrolmentFirstPaymentMinor, enrolmentMonthlyMinor, termFirstPaymentMinor } from '@/features/enrolment/lib/termFirstPayment';
+import { engagementDiscountFromRow, hasDiscount, parseDiscountLines, savedEnrolmentFirstPayment, savedEnrolmentMonthlyPayment } from '@shared/classCharge';
+import { parseTermPriceSnapshot } from '@shared/termPricing';
 import { MonthlyPlanSection } from '@/features/finance/components/MonthlyPlanSection';
-import { ClassDiscountLines, discountLinesFromRow } from '@/features/enrolment/components/ClassDiscountLines';
+import { ClassDiscountLines } from '@/features/enrolment/components/ClassDiscountLines';
 import { RefundPaymentModal } from '@/features/finance/components/RefundPaymentModal';
 import { formatCurrency } from '@shared/format';
 import { formatSavedCard } from '../lib/studentBillingAccount';
@@ -372,15 +373,8 @@ export function StudentSlideOver({
                         const classAges = offering
                           ? formatAgeRange(offering.min_age ?? null, offering.max_age ?? null)
                           : null;
-                        // Class price less the class discount set at enrolment (every payment), and
-                        // the first payment also less a first-payment coupon.
-                        const discountMinor = engagement.discount_minor ?? 0;
-                        const firstDiscountMinor = engagement.first_discount_minor ?? 0;
-                        // One month, from the one calculator (own price, term plan or class price).
-                        const pricedMinor = enrolmentMonthlyMinor(engagement, offering?.price_minor);
-                        const termFirst = termFirstPaymentMinor(engagement);
-                        // The first payment the studio records (term plan or class price, less discounts).
-                        const firstPricedMinor = enrolmentFirstPaymentMinor(engagement, offering?.price_minor);
+                        const termPriced = parseTermPriceSnapshot(engagement.term_price) !== null;
+                        const discounted = hasDiscount(engagementDiscountFromRow(engagement));
                         return (
                           <li key={engagement.id} className="space-y-2 py-1">
                             {engagement.status === 'admin_review' && person && (
@@ -427,10 +421,10 @@ export function StudentSlideOver({
                                   : undefined
                               }
                             />
-                            {offering && termFirst === null && !engagement.own_monthly_minor && (discountMinor > 0 || firstDiscountMinor > 0) && (
+                            {offering && !termPriced && !engagement.own_monthly_minor && discounted && (
                               <ClassDiscountLines
                                 listAmountMinor={offering.price_minor}
-                                discounts={discountLinesFromRow(engagement.discount_lines)}
+                                discounts={parseDiscountLines(engagement.discount_lines)}
                                 currency={offering.currency ?? tenant?.currency ?? 'ILS'}
                                 monthly={offering.billing_mode === 'recurring'}
                               />
@@ -448,7 +442,7 @@ export function StudentSlideOver({
                             {engagement.status === 'active' && offering?.billing_mode === 'recurring' && engagement.pay_plan !== 'upfront' && (
                               <MonthlyPlanSection
                                 engagementId={engagement.id}
-                                classPriceMinor={pricedMinor ?? offering.price_minor}
+                                classPriceMinor={savedEnrolmentMonthlyPayment(engagement, offering.price_minor)}
                                 currency={offering.currency ?? tenant?.currency ?? 'ILS'}
                                 paymentProvider={tenant?.payment_provider}
                                 onRecorded={invalidateFinanceCaches}
@@ -458,7 +452,7 @@ export function StudentSlideOver({
                               recordingEngagementId === engagement.id ? (
                                 <ConfirmDirectPayment
                                   engagementId={engagement.id}
-                                  defaultAmountMinor={firstPricedMinor}
+                                  defaultAmountMinor={offering ? savedEnrolmentFirstPayment(engagement, offering.price_minor).amountMinor : undefined}
                                   currency={offering?.currency}
                                   onRecorded={() => {
                                     invalidateFinanceCaches();

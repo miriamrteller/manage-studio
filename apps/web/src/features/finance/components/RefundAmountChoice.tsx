@@ -1,7 +1,7 @@
 import { useId } from 'react';
 import { useTranslation } from 'react-i18next';
 import { formatCurrency } from '@shared/format';
-import { parseAmountToMinor } from './RecordPaymentModal';
+import { amountInputFromMinor, parseAmountInput } from '@shared/money';
 
 export interface RefundAmountValue {
   kind: 'full' | 'partial';
@@ -16,13 +16,9 @@ export interface RefundAmountValue {
  */
 export function refundAmountToSend(value: RefundAmountValue, remainingMinor: number): number | undefined | null {
   if (value.kind === 'full') return undefined;
-  const minor = parseAmountToMinor(value.text);
+  const minor = parseAmountInput(value.text);
   if (minor == null || minor <= 0 || minor > remainingMinor) return null;
   return minor;
-}
-
-export function minorToAmountText(minor: number): string {
-  return Number.isInteger(minor / 100) ? String(minor / 100) : (minor / 100).toFixed(2);
 }
 
 /**
@@ -90,7 +86,7 @@ export function RefundAmountChoice({
           type="radio"
           name={`${id}-kind`}
           checked={value.kind === 'partial'}
-          onChange={() => onChange({ kind: 'partial', text: value.text || minorToAmountText(remainingMinor) })}
+          onChange={() => onChange({ kind: 'partial', text: value.text || amountInputFromMinor(remainingMinor) })}
         />
         <span>{t('finance.refund_payment.partial')}</span>
       </label>

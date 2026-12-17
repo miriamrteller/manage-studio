@@ -3,6 +3,7 @@ import type { SupabaseClient } from "https://esm.sh/@supabase/supabase-js@2.105.
 import { TranzilaPaymentAdapter } from "./tranzila.ts";
 import type { ChargeParams, ChargeResult, PaymentEvent, PaymentProvider } from "../types.ts";
 import { ChargeMetadataSchema } from "../types.ts";
+import { majorToMinor, minorToMajor } from "../../email-dist/money.js";
 
 /**
  * Tranzila payment adapter for the main provider architecture.
@@ -66,7 +67,7 @@ export class TranzilaPaymentProvider implements PaymentProvider {
     const adapter = await this.adapterFor(metadata.tenant_id);
 
     // Tranzila works in major units.
-    const checkout = await adapter.createCheckout(params.amountMinor / 100, {
+    const checkout = await adapter.createCheckout(minorToMajor(params.amountMinor), {
       tenantId: metadata.tenant_id,
       orderId: params.idempotencyKey,
       description: `${metadata.charge_type} payment ${metadata.engagement_id}`,
@@ -114,7 +115,7 @@ export class TranzilaPaymentProvider implements PaymentProvider {
       type: succeeded ? "payment.succeeded" : "payment.failed",
       providerPaymentRef: r.paymentId ?? "",
       metadata: meta,
-      amountMinor: Math.round((r.amount ?? 0) * 100),
+      amountMinor: majorToMinor(r.amount ?? 0),
       currency: "ILS",
       pretaxAmountMinor: 0,
       vatAmountMinor: 0,

@@ -75,7 +75,7 @@ export interface TermPrice {
   trialCreditMinor: number;
   /** What is paid now, per plan (trial credit already taken off). */
   firstPaymentMinor: Record<PayPlan, number>;
-  /** Set when the client has their own price a month (see enrolmentPrice): it replaced these. */
+  /** Set when the client has their own price a month (see classCharge): it replaced these. */
   ownMonthlyMinor?: number;
   termMonthlyMinor?: number;
   termUpfrontMinor?: number;

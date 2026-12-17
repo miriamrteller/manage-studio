@@ -6,15 +6,19 @@
  */
 import { describe, it, expect } from 'vitest';
 import {
-  enrolmentFirstPaymentMinor,
-  enrolmentMonthlyMinor,
   firstPaymentPeriod,
+  savedEnrolmentFirstPayment,
+  savedEnrolmentMonthlyPayment,
   withOwnMonthlyPrice,
-} from '@shared/enrolmentPrice';
+} from '@shared/classCharge';
 import { computeTermPrice, type TermPrice } from '@shared/termPricing';
 import { owedItemsFrom } from '@/features/finance-admin/lib/owed';
 import { openItemsFrom } from '@/features/finance/hooks/usePayableItems';
 import { recordPaymentRequest } from '@/features/finance/components/RecordAnyPaymentForm';
+
+const enrolmentFirstPaymentMinor = (row: Parameters<typeof savedEnrolmentFirstPayment>[0], price: number) =>
+  savedEnrolmentFirstPayment(row, price).amountMinor;
+const enrolmentMonthlyMinor = savedEnrolmentMonthlyPayment;
 
 const TERM = {
   plan: 'monthly',
@@ -77,7 +81,6 @@ describe('one calculator for what a class costs', () => {
     expect(enrolmentFirstPaymentMinor({ discount_minor: 2000 }, 22000)).toBe(20000);
     expect(enrolmentFirstPaymentMinor({ discount_minor: 2000, own_monthly_minor: 19000 }, 22000)).toBe(19000);
     expect(enrolmentMonthlyMinor({ discount_minor: 2000 }, 22000)).toBe(20000);
-    expect(enrolmentFirstPaymentMinor({}, null)).toBeUndefined();
   });
 
   it('the month a first payment pays', () => {

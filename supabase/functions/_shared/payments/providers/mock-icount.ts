@@ -5,6 +5,7 @@ import {
 } from "../icount/mock-api.ts";
 import { parseIcountIpn } from "../icount/ipn.ts";
 import type { ChargeParams, ChargeResult, PaymentEvent, PaymentProvider } from "../types.ts";
+import { minorToDecimalString } from "../../email-dist/money.js";
 
 /**
  * Mock iCount payment adapter — CI/dev stand-in for the real CC page redirect flow.
@@ -16,7 +17,7 @@ export class MockIcountPaymentProvider implements PaymentProvider {
 
   async createCharge(params: ChargeParams): Promise<ChargeResult> {
     const providerPaymentRef = `mockicount_${crypto.randomUUID()}`;
-    const amount = (params.amountMinor / 100).toFixed(2);
+    const amount = minorToDecimalString(params.amountMinor);
 
     const query = new URLSearchParams({
       cs: amount,
@@ -68,7 +69,7 @@ export class MockIcountPaymentProvider implements PaymentProvider {
     providerPaymentRef: string;
     amountMinor: number;
   }): Promise<{ providerRefundRef: string }> {
-    const sum = (params.amountMinor / 100).toFixed(2);
+    const sum = minorToDecimalString(params.amountMinor);
     void sum;
     return {
       providerRefundRef: `mockicount_refund_${params.providerPaymentRef}_${params.amountMinor}`,

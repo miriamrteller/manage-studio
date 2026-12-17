@@ -97,7 +97,7 @@ export async function notifyStudioShopOrderPaid(service: SupabaseClient, orderId
   const email = buildStudioShopOrderPaidEmail({
     language,
     forName: l.forName,
-    totalFormatted: formatCurrency(l.order.total_minor, l.order.currency, language === "he" ? "he-IL" : "en-GB"),
+    totalFormatted: formatCurrency(l.order.total_minor, l.order.currency, language),
     lines: l.lines,
     shopUrl: `${baseUrl(l.tenant)}/admin/shop`,
   });
@@ -165,7 +165,7 @@ export async function notifyIfShopOrderPaid(service: SupabaseClient, requestId: 
 }
 
 const money = (l: Loaded, language: Lang = lang(l.tenant)) =>
-  formatCurrency(l.order.total_minor, l.order.currency, language === "he" ? "he-IL" : "en-GB");
+  formatCurrency(l.order.total_minor, l.order.currency, language);
 
 /** Public Shop page: thank the buyer, with the pay link for card orders. Safe to call more than once. */
 export async function notifyBuyerShopOrderPlaced(

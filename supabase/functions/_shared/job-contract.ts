@@ -1,4 +1,6 @@
 import type { SupabaseClient } from "https://esm.sh/@supabase/supabase-js@2.105.3";
+import { formatCurrency } from "./email-dist/format.js";
+import { minorToDecimalString } from "./email-dist/money.js";
 
 /**
  * Job contracts reuse the consent-template / waiver-evidence stack. The active
@@ -43,12 +45,9 @@ export function formatJobDate(iso: string | null, language: "he" | "en"): string
 export function formatJobPrice(priceMinor: number | null, currency: string | null, language: "he" | "en"): string {
   if (priceMinor === null) return "—";
   try {
-    return new Intl.NumberFormat(language === "he" ? "he-IL" : "en-GB", {
-      style: "currency",
-      currency: currency ?? "ILS",
-    }).format(priceMinor / 100);
+    return formatCurrency(priceMinor, currency ?? "ILS", language);
   } catch {
-    return `${(priceMinor / 100).toFixed(2)} ${currency ?? "ILS"}`;
+    return `${minorToDecimalString(priceMinor)} ${currency ?? "ILS"}`;
   }
 }
 

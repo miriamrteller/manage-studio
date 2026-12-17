@@ -1,3 +1,4 @@
+import { amountInputFromMinor, majorToMinor } from '@shared/money';
 /**
  * Classes → Discounts: the studio's automatic class discounts (class_discount_settings),
  * discounts for particular clients (class_discount_clients) and coupon codes
@@ -58,9 +59,7 @@ export interface ClassDiscountForm {
 }
 
 export function valueToText(unit: DiscountUnit, value: number): string {
-  if (unit === 'percent') return String(value);
-  const major = value / 100;
-  return Number.isInteger(major) ? String(major) : major.toFixed(2);
+  return unit === 'percent' ? String(value) : amountInputFromMinor(value, { allowZero: true });
 }
 
 export function textToValue(unit: DiscountUnit, text: string): number | null {
@@ -69,7 +68,7 @@ export function textToValue(unit: DiscountUnit, text: string): number | null {
   if (unit === 'percent') {
     return Number.isInteger(n) && n <= 90 ? n : null;
   }
-  return Math.round(n * 100);
+  return majorToMinor(n);
 }
 
 export function rowToForm(row: ClassDiscountRow | null | undefined): ClassDiscountForm {

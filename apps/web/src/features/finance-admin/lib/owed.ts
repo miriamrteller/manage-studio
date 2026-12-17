@@ -1,4 +1,4 @@
-import { enrolmentFirstPaymentMinor, enrolmentMonthlyMinor } from '@shared/enrolmentPrice';
+import { engagementDiscountFromRow, pickMonthAmount, savedEnrolmentFirstPayment } from '@shared/classCharge';
 
 /**
  * What clients owe the studio (owner, 16 Dec 2026: "a clear and thoughtful place"). One list
@@ -11,7 +11,6 @@ import { enrolmentFirstPaymentMinor, enrolmentMonthlyMinor } from '@shared/enrol
  * - a class place waiting for its first payment (pending_payment, with no payment request);
  * - a monthly payment that failed (billing_status past_due);
  * - what is left of a month (or of the term) paid in parts (owner, 17 Dec 2026).
- * Every class amount comes from the one calculator (packages/shared enrolmentPrice).
  */
 export type OwedKind = 'request' | 'class_place' | 'monthly_failed' | 'month_part';
 
@@ -77,6 +76,11 @@ export interface OwedRequestRow {
   } | null;
 }
 
+interface BillingScheduleRow {
+  last_attempt_at: string | null;
+  amount_minor?: number | null;
+}
+
 export interface OwedEngagementRow {
   id: string;
   person_id: string;
@@ -91,7 +95,7 @@ export interface OwedEngagementRow {
   discount_lines?: Array<{ kind: string; amount_minor: number }> | null;
   person: { name: string | null } | null;
   offering: { name: string | null; price_minor: number | null; currency: string | null } | null;
-  billing_schedule?: { last_attempt_at: string | null } | Array<{ last_attempt_at: string | null }> | null;
+  billing_schedule?: BillingScheduleRow | BillingScheduleRow[] | null;
 }
 
 /** enrolment_month_balances: a month paid in parts, with what is left. */
@@ -130,10 +134,9 @@ const COUNTED_STATUSES = new Set(['active', 'pending_waiver', 'pending_payment',
 
 const OPEN_REQUEST = new Set(['pending', 'sent']);
 
-function lastAttempt(row: OwedEngagementRow): string | null {
-  const s = row.billing_schedule;
-  if (!s) return null;
-  return Array.isArray(s) ? (s[0]?.last_attempt_at ?? null) : s.last_attempt_at;
+function billingSchedule(row: OwedEngagementRow): BillingScheduleRow | null {
+  const schedule = row.billing_schedule;
+  return (Array.isArray(schedule) ? schedule[0] : schedule) ?? null;
 }
 
 /** Pure: every item owed, from the rows the hook loads. Items worth nothing are left out. */
@@ -185,18 +188,24 @@ export function owedItemsFrom(input: OwedInputs): OwedItem[] {
       proofSent: input.proofs.has(e.id),
     };
     if (e.status === 'pending_payment' && !input.engagementsWithRequests.has(e.id)) {
-      const amount = enrolmentFirstPaymentMinor(e, e.offering?.price_minor);
-      if (!amount || amount <= 0) continue;
+      const classPriceMinor = e.offering?.price_minor;
+      if (classPriceMinor == null) continue;
+      const amount = savedEnrolmentFirstPayment(e, classPriceMinor).amountMinor;
+      if (amount <= 0) continue;
       items.push({ ...base, key: `first:${e.id}`, kind: 'class_place', amountMinor: amount, since: e.created_at });
     } else if (e.status === 'active' && e.billing_status === 'past_due') {
-      const amount = enrolmentMonthlyMinor(e, e.offering?.price_minor) ?? 0;
+      const amount = pickMonthAmount({
+        classPriceMinor: e.offering?.price_minor ?? 0,
+        studentAmountMinor: billingSchedule(e)?.amount_minor,
+        classDiscountMinor: engagementDiscountFromRow(e).discountMinor,
+      }).amountMinor;
       if (amount <= 0) continue;
       items.push({
         ...base,
         key: `monthly:${e.id}`,
         kind: 'monthly_failed',
         amountMinor: amount,
-        since: lastAttempt(e) ?? e.updated_at ?? e.created_at,
+        since: billingSchedule(e)?.last_attempt_at ?? e.updated_at ?? e.created_at,
       });
     }
   }

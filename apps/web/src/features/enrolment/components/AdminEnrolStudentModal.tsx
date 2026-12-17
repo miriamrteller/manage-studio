@@ -13,7 +13,7 @@ import {
 import { useEnrolmentClassPicker } from '../hooks/useEnrolmentClassPicker';
 import { usePersonPendingPayments } from '../hooks/usePersonExistingEnrolments';
 import { buildEnrolledOfferingKey } from '../lib/enrolled-offerings';
-import { enrolmentFirstPaymentMinor } from '../lib/termFirstPayment';
+import { savedEnrolmentFirstPayment } from '@shared/classCharge';
 import { ConfirmDirectPayment } from '@/features/pay-direct/ConfirmDirectPayment';
 import { invalidateAfterOfflinePayment } from '@/features/students/lib/offlinePaymentCaches';
 import { EnrolmentClassSelectList } from './EnrolmentClassSelectList';
@@ -398,7 +398,7 @@ export function AdminEnrolStudentModal({
               <ConfirmDirectPayment
                 key={selectedPending.id}
                 engagementId={selectedPending.id}
-                defaultAmountMinor={enrolmentFirstPaymentMinor(selectedPending, selectedClass.price_minor)}
+                defaultAmountMinor={savedEnrolmentFirstPayment(selectedPending, selectedClass.price_minor).amountMinor}
                 currency={selectedClass.currency ?? tenant?.currency}
                 onRecorded={() => {
                   invalidateAfterOfflinePayment(queryClient, tenant?.id, personId);

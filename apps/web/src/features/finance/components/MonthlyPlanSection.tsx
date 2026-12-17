@@ -5,8 +5,10 @@ import { formatCurrency } from '@shared/format';
 import { Button } from '@/components/ui/button';
 import { supabase } from '@/lib/supabase';
 import { CardLinkButton } from './CardLinkButton';
-import { RecordPaymentModal, formatPeriod, parseAmountToMinor } from './RecordPaymentModal';
+import { RecordPaymentModal, formatPeriod } from './RecordPaymentModal';
 import { friendlyError } from '@/lib/userError';
+import { pickMonthAmount } from '@shared/classCharge';
+import { amountInputFromMinor, parseAmountInput } from '@shared/money';
 
 export interface MonthlyPlan {
   schedule: {
@@ -48,11 +50,12 @@ export async function fetchMonthlyPlan(engagementId: string): Promise<MonthlyPla
   return { schedule, oneOffs: oneOffs ?? [], duePart: (part as MonthlyPlan['duePart']) ?? null };
 }
 
-/** Pure: the amount for a month (one-off, else the student's own, else the class price). */
 export function monthAmountFor(plan: MonthlyPlan, period: string, classPriceMinor: number): number {
-  const oneOff = plan.oneOffs.find((o) => o.period === period);
-  if (oneOff) return oneOff.amount_minor;
-  return plan.schedule?.amount_minor ?? classPriceMinor;
+  return pickMonthAmount({
+    classPriceMinor,
+    studentAmountMinor: plan.schedule?.amount_minor,
+    oneOff: plan.oneOffs.find((o) => o.period === period) ?? null,
+  }).amountMinor;
 }
 
 /** Pure: the next `count` months from the one that is due ("2026-12", "2027-01", …). */
@@ -62,11 +65,6 @@ export function comingMonths(dueDate: string, count = 12): string[] {
     const d = new Date(Date.UTC(year, month - 1 + i, 1));
     return d.toISOString().slice(0, 7);
   });
-}
-
-function minorToText(minor: number | null | undefined): string {
-  if (!minor) return '';
-  return Number.isInteger(minor / 100) ? String(minor / 100) : (minor / 100).toFixed(2);
 }
 
 const ERROR_KEYS = ['note_required', 'amount_must_be_positive', 'period_already_due', 'no_monthly_plan'];
@@ -145,11 +143,11 @@ export function MonthlyPlanSection({
     setEditing(kind);
     setMessage(null);
     setNote(kind === 'student' ? schedule?.amount_note ?? '' : '');
-    setAmountText(minorToText(kind === 'student' ? schedule?.amount_minor ?? classPriceMinor : monthAmount));
+    setAmountText(amountInputFromMinor(kind === 'student' ? schedule?.amount_minor ?? classPriceMinor : monthAmount));
     if (kind === 'month' && schedule) setPeriod(comingMonths(schedule.next_billing_date)[0]);
   };
 
-  const amountMinor = parseAmountToMinor(amountText);
+  const amountMinor = parseAmountInput(amountText);
   const canSave = amountMinor != null && note.trim().length > 0 && (editing !== 'month' || Boolean(period));
 
   if (recording) {

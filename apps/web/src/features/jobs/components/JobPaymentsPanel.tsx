@@ -7,13 +7,14 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { useJobPaymentRequests } from '../hooks/useJobPaymentRequests';
 import { JOB_CONTACT_SELECT, jobContactFromRow, type JobContact, type JobContactRow } from '../lib/jobContact';
-import { defaultRequestTotalMinor, formatMinor, isoDateInJerusalem } from '../lib/jobPaymentFormat';
+import { defaultRequestTotalMinor, isoDateInJerusalem } from '../lib/jobPaymentFormat';
 import type { JobPaymentRequest } from '../services/jobPaymentService';
 import { JobGalleryGate } from './JobGalleryGate';
 import { JobPaymentRequestForm } from './JobPaymentRequestForm';
 import { JobPaymentRequestRow } from './JobPaymentRequestRow';
 import { ManualPaymentDialog, type ManualAction } from './ManualPaymentDialog';
 import { friendlyError } from '@/lib/userError';
+import { formatCurrency } from '@shared/format';
 import { EditEmailSection } from '@/features/email-texts/EditEmailSection';
 import { useReleasedEditableEmail } from '@/features/email-texts/useEditableEmail';
 
@@ -100,8 +101,8 @@ export function JobPaymentsPanel({ engagementId, packagePriceMinor }: Props) {
       <CardContent className="space-y-3">
         <p className="text-sm text-muted-foreground">
           {t('pages.jobs.payments.summary', {
-            paid: formatMinor(paid, currency, language),
-            outstanding: formatMinor(outstanding, currency, language),
+            paid: formatCurrency(paid, currency, language),
+            outstanding: formatCurrency(outstanding, currency, language),
           })}
         </p>
         {isLoading && <p className="text-sm">{t('common.loading')}</p>}

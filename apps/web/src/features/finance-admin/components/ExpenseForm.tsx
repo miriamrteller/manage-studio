@@ -10,6 +10,7 @@ import { findKnownSupplier } from '../lib/expenseSuppliers';
 import { ExpenseCategorySelect } from './ExpenseCategorySelect';
 import type { Expense } from '@shared/schemas';
 import { friendlyError } from '@/lib/userError';
+import { amountInputFromMinor, majorToMinor } from '@shared/money';
 
 interface ExpenseFormProps {
   correctsExpense?: Expense | null;
@@ -52,7 +53,7 @@ export function ExpenseForm({ correctsExpense, onSuccess, onCancel, onSubmit }: 
   );
   // A correction reverses the expense it corrects: start from its amount and supplier (editable).
   const [amountInput, setAmountInput] = useState(() =>
-    correctsExpense ? String(Math.abs(correctsExpense.total_amount_minor) / 100) : '',
+    correctsExpense ? amountInputFromMinor(Math.abs(correctsExpense.total_amount_minor)) : '',
   );
   const [supplierName, setSupplierName] = useState(correctsExpense?.supplier_name ?? '');
   const [supplierVat, setSupplierVat] = useState(correctsExpense?.supplier_vat_number ?? '');
@@ -79,7 +80,7 @@ export function ExpenseForm({ correctsExpense, onSuccess, onCancel, onSubmit }: 
     autoVatRef.current = next || null;
   }, [vatVisible, knownVat]);
 
-  const amountMinor = Math.round(parseFloat(amountInput || '0') * 100);
+  const amountMinor = majorToMinor(parseFloat(amountInput || '0'));
 
   const breakdown = computeExpenseAmounts({
     amountMinor: isCorrection ? -Math.abs(amountMinor) : amountMinor,

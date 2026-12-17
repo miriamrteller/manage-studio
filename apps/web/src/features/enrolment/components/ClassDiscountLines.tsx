@@ -1,6 +1,6 @@
 import { useTranslation } from 'react-i18next';
 import { formatCurrency } from '@shared/format';
-import type { ClassDiscountLine } from '../lib/checkoutBootstrapTypes';
+import type { ClassDiscountLine } from '@shared/classCharge';
 
 /**
  * The class price and each class discount (sibling, extra class, early bird, the
@@ -63,21 +63,4 @@ export function ClassDiscountLines({
       )}
     </div>
   );
-}
-
-type DiscountLineRow = {
-  kind: ClassDiscountLine['kind'];
-  amount_minor: number;
-  first_only?: boolean;
-  code?: string;
-};
-
-/** Pure: snake_case lines from an engagement row, for the component above. */
-export function discountLinesFromRow(raw: DiscountLineRow[] | null | undefined): ClassDiscountLine[] {
-  return (raw ?? []).map((line) => ({
-    kind: line.kind,
-    amountMinor: line.amount_minor,
-    ...(line.first_only ? { firstOnly: true } : {}),
-    ...(line.code ? { code: line.code } : {}),
-  }));
 }

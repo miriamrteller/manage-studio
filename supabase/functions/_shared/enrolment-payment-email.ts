@@ -1,7 +1,7 @@
 import type { SupabaseClient } from "https://esm.sh/@supabase/supabase-js@2.105.3";
 import { formatCurrency, formatDate } from "./email-dist/format.js";
 import { resolveOfferingPrice } from "./email-dist/pricing.js";
-import { enrolmentAmounts } from "./payments/enrolment-amount.ts";
+import { loadEnrolmentFirstPayment } from "./payments/enrolment-first-payment.ts";
 
 export interface EnrolmentPaymentEmailDetails {
   className: string;
@@ -66,9 +66,11 @@ export async function resolveEnrolmentPaymentEmailDetails(
 
   if (!offering || !tenant) return null;
 
-  // The same first payment as the pay page, Owed to you and Record a payment.
-  const amounts = await enrolmentAmounts(service, input.engagementId, offering.price_minor as number);
-  const pricing = resolveOfferingPrice({ price_minor: amounts.firstMinor });
+  const classPriceMinor = offering.price_minor as number;
+  const amountMinor = input.engagementId
+    ? (await loadEnrolmentFirstPayment(service, input.engagementId, classPriceMinor)).amountMinor
+    : classPriceMinor;
+  const pricing = resolveOfferingPrice({ price_minor: amountMinor });
 
   const currency = (offering.currency ?? tenant.currency ?? "ILS").toUpperCase();
   const locale = input.language === "he" ? "he-IL" : "en-GB";

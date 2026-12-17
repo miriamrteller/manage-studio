@@ -8,7 +8,8 @@
  */
 import { describe, it, expect, vi } from 'vitest';
 import { makeGrowFakeService } from './helpers/growFakeService';
-import { pickMonthAmount, resolveMonthAmount } from '../../../../supabase/functions/_shared/payments/month-amount.ts';
+import { pickMonthAmount } from '@shared/classCharge';
+import { resolveMonthAmount } from '../../../../supabase/functions/_shared/payments/month-amount.ts';
 import { recordManualRenewal } from '../../../../supabase/functions/_shared/payments/record-manual-renewal.ts';
 import { createCardLinkCharge } from '../../../../supabase/functions/_shared/payments/card-link.ts';
 

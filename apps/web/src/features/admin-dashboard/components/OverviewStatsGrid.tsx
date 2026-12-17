@@ -1,5 +1,6 @@
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
+import { formatCurrency } from '@shared/format';
 
 interface OverviewStatsGridProps {
   termEnrolments: number;
@@ -13,14 +14,6 @@ interface OverviewStatsGridProps {
   className?: string;
 }
 
-const formatCurrency = (minor: number, code: string) =>
-  new Intl.NumberFormat('en-US', {
-    style: 'currency',
-    currency: code,
-    minimumFractionDigits: 0,
-    maximumFractionDigits: 0,
-  }).format(minor / 100);
-
 export const OverviewStatsGrid = ({
   termEnrolments,
   outstandingPayments,
@@ -30,7 +23,7 @@ export const OverviewStatsGrid = ({
   isLoading,
   className = '',
 }: OverviewStatsGridProps) => {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const navigate = useNavigate();
 
   if (isLoading) {
@@ -69,7 +62,7 @@ export const OverviewStatsGrid = ({
     {
       key: 'revenue_mtd' as const,
       label: t('pages.admin.overview.revenue_mtd'),
-      value: formatCurrency(revenueMTD, currencyCode),
+      value: formatCurrency(revenueMTD, currencyCode, i18n.language),
       path: '/admin/finance',
     },
   ];

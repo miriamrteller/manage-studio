@@ -10,8 +10,9 @@ import {
   PROOF_METHODS,
   type PayDirectMethod,
 } from '@/features/jobs/services/clientPhotoShopService';
-import { formatDueDate, formatMinor } from '@/features/jobs/lib/jobPaymentFormat';
+import { formatDueDate } from '@/features/jobs/lib/jobPaymentFormat';
 import { payWaysLabel } from '@/features/jobs/lib/payDirectLabel';
+import { formatCurrency } from '@shared/format';
 
 /**
  * The payment page of one photo order (owner, 22 Nov 2026): after sending the order from the
@@ -76,7 +77,7 @@ export default function PhotoOrderPaymentPage() {
 
   const o = data.order;
   const waiting = o.status === 'awaiting_payment';
-  const money = formatMinor(o.total_minor, o.currency, i18n.language);
+  const money = formatCurrency(o.total_minor, o.currency, i18n.language);
 
   return (
     <section aria-labelledby={headingId} className="mx-auto max-w-lg space-y-5">

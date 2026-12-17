@@ -6,7 +6,7 @@ import { safeSignPath } from '../lib/bookingFlowPaths';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { formatDueDate, formatMinor, payErrorText, statusBadgeVariant, statusI18nKey } from '../lib/jobPaymentFormat';
+import { formatDueDate, payErrorText, statusBadgeVariant, statusI18nKey } from '../lib/jobPaymentFormat';
 import { JobPaymentService } from '../services/jobPaymentService';
 import { BackToPortalButton } from './BackToPortalButton';
 import { PrivacyNotice } from '@/components/PrivacyNotice';
@@ -15,6 +15,7 @@ import { PayDirectChoice } from '@/features/pay-direct/PayDirectChoice';
 import { ClassDiscountLines } from '@/features/enrolment/components/ClassDiscountLines';
 import { CouponCodeBox } from '@/features/enrolment/components/ClassCouponBox';
 import { useQueryClient } from '@tanstack/react-query';
+import { formatCurrency } from '@shared/format';
 
 interface Props {
   token: string;
@@ -101,7 +102,7 @@ export function PublicPayRequest({ token, result }: Props) {
             priceLabelKey="class_discounts.price"
           />
           <p className="text-2xl font-semibold" dir="ltr">
-            {formatMinor(request.amountMinor, request.currency, language)}
+            {formatCurrency(request.amountMinor, request.currency, language)}
           </p>
           <p className="text-sm text-muted-foreground">
             {t('pages.jobs.payments.dueOn', { date: formatDueDate(request.dueDate, language) })}

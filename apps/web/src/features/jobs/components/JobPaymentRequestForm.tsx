@@ -6,6 +6,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import type { JobPaymentRequestInput } from '../services/jobPaymentService';
 import { friendlyError } from '@/lib/userError';
+import { amountInputFromMinor, minorToMajor, parseAmountInput } from '@shared/money';
 
 interface Props {
   currency: string;
@@ -20,11 +21,6 @@ interface Props {
 
 type Mode = 'single' | 'split';
 
-function toMinor(major: string): number {
-  const n = Number(major.replace(',', '.'));
-  return Number.isFinite(n) ? Math.round(n * 100) : NaN;
-}
-
 /**
  * Add requests: one amount, or the quick "deposit X% now + balance due on the
  * shoot date" split. Amounts are entered in shekels and stored in agorot.
@@ -34,7 +30,7 @@ export function JobPaymentRequestForm({ currency, jobDate, defaultTotalMinor, on
   const [mode, setMode] = useState<Mode>('split');
   const [label, setLabel] = useState('');
   const [amount, setAmount] = useState(() =>
-    defaultTotalMinor != null && defaultTotalMinor > 0 ? String(defaultTotalMinor / 100) : '',
+    amountInputFromMinor(defaultTotalMinor),
   );
   const [dueDate, setDueDate] = useState<string>(jobDate ? isoDateMinusDays(jobDate, 7) : '');
   const [depositPercent, setDepositPercent] = useState('30');
@@ -42,17 +38,17 @@ export function JobPaymentRequestForm({ currency, jobDate, defaultTotalMinor, on
   const [balanceDue, setBalanceDue] = useState<string>(jobDate ?? '');
   const [error, setError] = useState<string | null>(null);
 
-  const totalMinor = toMinor(amount);
+  const totalMinor = parseAmountInput(amount);
   const percent = Number(depositPercent);
   const split =
-    mode === 'split' && Number.isInteger(totalMinor) && totalMinor > 0 && percent > 0 && percent < 100
+    mode === 'split' && totalMinor !== null && percent > 0 && percent < 100
       ? splitDepositBalance(totalMinor, percent)
       : null;
 
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
     setError(null);
-    if (!Number.isInteger(totalMinor) || totalMinor <= 0) {
+    if (totalMinor === null) {
       setError(t('pages.jobs.payments.form.amountInvalid'));
       return;
     }
@@ -124,8 +120,8 @@ export function JobPaymentRequestForm({ currency, jobDate, defaultTotalMinor, on
       {split && (
         <p className="text-sm text-muted-foreground" aria-live="polite">
           {t('pages.jobs.payments.form.splitPreview', {
-            deposit: (split.depositMinor / 100).toLocaleString(),
-            balance: (split.balanceMinor / 100).toLocaleString(),
+            deposit: minorToMajor(split.depositMinor).toLocaleString(),
+            balance: minorToMajor(split.balanceMinor).toLocaleString(),
             currency,
           })}
         </p>

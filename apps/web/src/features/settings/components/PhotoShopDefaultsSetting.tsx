@@ -5,8 +5,9 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { useTenant } from '@/hooks/useTenant';
 import { usePhotoShopEnabled, useStudioPhotoShopDefaults } from '@/features/jobs/hooks/usePhotoShop';
-import { DEFAULT_GALLERY_OPEN_DAYS, majorToMinor, minorToMajor } from '@/features/jobs/services/photoShopService';
+import { DEFAULT_GALLERY_OPEN_DAYS } from '@/features/jobs/services/photoShopService';
 import { friendlyError } from '@/lib/userError';
+import { amountInputFromMinor, parseAmountInput } from '@shared/money';
 
 /**
  * Photo shop › Prices: photo shop defaults, copied into each new shoot's shop
@@ -31,8 +32,8 @@ function PhotoShopDefaultsForm() {
 
   useEffect(() => {
     if (defaults.data && !loaded) {
-      setPerPhoto(minorToMajor(defaults.data.price_per_photo_minor));
-      setAllPhotos(minorToMajor(defaults.data.all_photos_price_minor));
+      setPerPhoto(amountInputFromMinor(defaults.data.price_per_photo_minor));
+      setAllPhotos(amountInputFromMinor(defaults.data.all_photos_price_minor));
       setDays(String(defaults.data.gallery_open_days));
       setLoaded(true);
     }
@@ -87,8 +88,8 @@ function PhotoShopDefaultsForm() {
           onClick={() =>
             save.mutate(
               {
-                price_per_photo_minor: majorToMinor(perPhoto),
-                all_photos_price_minor: majorToMinor(allPhotos),
+                price_per_photo_minor: parseAmountInput(perPhoto),
+                all_photos_price_minor: parseAmountInput(allPhotos),
                 gallery_open_days: daysNumber,
               },
               { onSuccess: () => setSaved(true) },

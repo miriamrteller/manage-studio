@@ -4,13 +4,8 @@ import { useMutation } from '@tanstack/react-query';
 import { Button } from '@/components/ui/button';
 import queryClient from '@/lib/query-client';
 import { formatCurrency } from '@shared/format';
-import { parseAmountToMinor } from '@/features/finance/components/RecordPaymentModal';
 import { clearCashCollected, setCashCollected, type RegisterStudent } from '../service';
-
-function minorToText(minor: number | null | undefined): string {
-  if (!minor || minor <= 0) return '';
-  return Number.isInteger(minor / 100) ? String(minor / 100) : (minor / 100).toFixed(2);
-}
+import { amountInputFromMinor, parseAmountInput } from '@shared/money';
 
 /**
  * "Cash collected" on the register (teachers). The teacher notes that a pupil paid
@@ -33,9 +28,9 @@ export function CashCollected({
   const { t, i18n } = useTranslation();
   const id = useId();
   const [open, setOpen] = useState(false);
-  const [amountText, setAmountText] = useState(() => minorToText(priceMinor));
+  const [amountText, setAmountText] = useState(() => amountInputFromMinor(priceMinor));
   const [note, setNote] = useState('');
-  const amountMinor = amountText.trim() ? parseAmountToMinor(amountText) : null;
+  const amountMinor = amountText.trim() ? parseAmountInput(amountText) : null;
   const amountOk = !amountText.trim() || amountMinor !== null;
   const locale = i18n.language === 'he' ? 'he-IL' : 'en-GB';
   const cash = student.cash ?? null;

@@ -9,9 +9,10 @@ import type { ManualPaymentMethod } from '../lib/manualPaymentMethods';
 import { useManualPaymentMethods } from '../hooks/useManualPaymentMethods';
 import { useLastManualMethod, useOpenItems, useStudioOfferings, type PayableItem } from '../hooks/usePayableItems';
 import { NoDocumentConfirmationOption } from './NoDocumentConfirmationOption';
-import { formatPeriod, parseAmountToMinor, partLeftText } from './RecordPaymentModal';
+import { formatPeriod, partLeftText } from './RecordPaymentModal';
 import { formatCurrency } from '@shared/format';
 import { friendlyError } from '@/lib/userError';
+import { amountInputFromMinor, parseAmountInput } from '@shared/money';
 
 const OTHER = 'other';
 
@@ -21,11 +22,6 @@ export function localToday(now: Date = new Date()): string {
   const m = String(now.getMonth() + 1).padStart(2, '0');
   const d = String(now.getDate()).padStart(2, '0');
   return `${y}-${m}-${d}`;
-}
-
-function minorToText(minor: number | null | undefined): string {
-  if (!minor || minor <= 0) return '';
-  return Number.isInteger(minor / 100) ? String(minor / 100) : (minor / 100).toFixed(2);
 }
 
 export type Payer = { personId: string; name: string } | { newName: string; newEmail: string };
@@ -140,7 +136,7 @@ export function RecordAnyPaymentForm({
 
   const [itemKey, setItemKey] = useState<string | null>(null);
   const [amountText, setAmountText] = useState<string | null>(
-    prefill?.amountMinor ? minorToText(prefill.amountMinor) : null,
+    prefill?.amountMinor ? amountInputFromMinor(prefill.amountMinor) : null,
   );
   const [methodChoice, setMethodChoice] = useState<ManualPaymentMethod | null>(prefill?.method ?? null);
   const [paidOn, setPaidOn] = useState(prefill?.paidOn && prefill.paidOn <= today ? prefill.paidOn : today);
@@ -155,8 +151,8 @@ export function RecordAnyPaymentForm({
   const chosenKey = itemKey ?? prefilledKey ?? prefillItemKey(open, prefill?.offeringId) ?? open[0]?.key ?? OTHER;
   const item = [...open, ...sells].find((i) => i.key === chosenKey) ?? null;
   // Prefilled from the item, always editable (a partial payment, a discount).
-  const shownAmount = amountText ?? minorToText(item?.amountMinor);
-  const amountMinor = parseAmountToMinor(shownAmount);
+  const shownAmount = amountText ?? amountInputFromMinor(item?.amountMinor);
+  const amountMinor = parseAmountInput(shownAmount);
   const method: ManualPaymentMethod =
     methodChoice && methods.includes(methodChoice)
       ? methodChoice

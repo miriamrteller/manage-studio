@@ -8,6 +8,7 @@ import { useMutation } from '@tanstack/react-query';
 import { Button } from '@/components/ui/button';
 import { supabase } from '@/lib/supabase';
 import { friendlyError } from '@/lib/userError';
+import { amountInputFromMinor, parseAmountInput } from '@shared/money';
 
 interface RecordPaymentModalProps {
   engagementId: string;
@@ -29,19 +30,6 @@ interface RecordPaymentModalProps {
   wording?: 'record' | 'confirm';
 }
 
-/** Pure: "350" / "350.5" / "350,50" → 35000 / 35050 / 35050; null when not a positive amount. */
-export function parseAmountToMinor(text: string): number | null {
-  const normalised = text.trim().replace(',', '.');
-  if (!/^\d+(\.\d{1,2})?$/.test(normalised)) return null;
-  const minor = Math.round(Number(normalised) * 100);
-  return minor > 0 ? minor : null;
-}
-
-function minorToText(minor: number): string {
-  return Number.isInteger(minor / 100) ? String(minor / 100) : (minor / 100).toFixed(2);
-}
-
-/** Pure: "2026-12" → "December 2026" in the admin's language. */
 /**
  * After a payment for part of a month (owner, 17 Dec 2026): what is still to pay, and that it
  * stays under Owes. Empty when the month (or term) is paid in full.
@@ -57,6 +45,7 @@ export function partLeftText(
   return t('finance.record_payment.part_left', { amount: money(result.leftMinor), what });
 }
 
+/** Pure: "2026-12" → "December 2026" in the admin's language. */
 export function formatPeriod(period: string, language: string): string {
   const [year, month] = period.split('-').map(Number);
   if (!year || !month) return period;
@@ -79,9 +68,9 @@ export function RecordPaymentModal({
   const { t, i18n } = useTranslation();
   const monthly = kind === 'monthly';
   const [amountText, setAmountText] = useState(
-    defaultAmountMinor && defaultAmountMinor > 0 ? minorToText(defaultAmountMinor) : '',
+    amountInputFromMinor(defaultAmountMinor),
   );
-  const amountMinor = parseAmountToMinor(amountText);
+  const amountMinor = parseAmountInput(amountText);
   const methods = useManualPaymentMethods();
   // Until the admin picks, the way the client said they paid (when the studio offers it), else cash.
   const [pickedMethod, setMethod] = useState<ManualPaymentMethod | null>(null);
