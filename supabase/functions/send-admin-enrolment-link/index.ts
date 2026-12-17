@@ -1,4 +1,5 @@
 import { corsHeaders, jsonResponse, internalError } from "../_shared/edge-runtime/cors.ts";
+import { ownWordsFor } from "../_shared/email-dist/emailTexts.js";
 import { createServiceClient } from "../_shared/edge-runtime/supabase.ts";
 import { resolveTenantSender, TENANT_SENDER_COLUMNS, type TenantSenderInput } from "../_shared/notification-from.ts";
 import { resolveEnrolmentPaymentEmailDetails } from "../_shared/enrolment-payment-email.ts";
@@ -105,7 +106,7 @@ Deno.serve(withMonitoring("send-admin-enrolment-link", async (req) => {
 
     const { data: tenant } = await service
       .from("tenants")
-      .select(`id, name, language_default, primary_color, accent_color, ${TENANT_SENDER_COLUMNS}`)
+      .select(`id, name, language_default, primary_color, accent_color, email_texts, ${TENANT_SENDER_COLUMNS}`)
       .eq("id", tenantId)
       .single();
     if (!tenant) return jsonResponse({ error: "Tenant not found" }, 404);
@@ -159,6 +160,7 @@ Deno.serve(withMonitoring("send-admin-enrolment-link", async (req) => {
       personId: engagement.person_id as string,
       tenantDefault: tenant.language_default as string | null,
     });
+    const own = ownWordsFor((tenant as { email_texts?: unknown } | null)?.email_texts, "enrolment_link", language === "he" ? "he" : "en");
     const paymentDetails = await resolveEnrolmentPaymentEmailDetails(service, {
       tenantId,
       offeringId: engagement.offering_id as string,
@@ -204,6 +206,9 @@ Deno.serve(withMonitoring("send-admin-enrolment-link", async (req) => {
               dueDate: paymentDetails.dueDate,
               intro: paymentDetails.intro,
               ctaButton: paymentDetails.ctaButton,
+              // The studio's own words, in the client's language (owner, 17 Dec 2026).
+              ownMessage: own.message,
+              ownSignoff: own.signoff,
             },
           },
         });

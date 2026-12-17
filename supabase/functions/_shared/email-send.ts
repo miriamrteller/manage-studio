@@ -9,6 +9,7 @@ import {
 import { renderPaymentReminderHtml } from "./render-payment-email.ts";
 import { renderAdminAnnouncementHtml } from "./render-admin-announcement-email.ts";
 import { renderWaiverReminderHtml } from "./render-waiver-reminder-email.ts";
+import { applyOwnWordsToShell } from "./own-email-words.ts";
 import {
   isPhotographerEmailKey,
   renderPhotographerEmail,
@@ -75,6 +76,12 @@ export async function sendRenderedEmail(
         ? { instructions: str(variables.offlineInstructions) || null }
         : undefined,
     });
+    // The studio's own words (owner, 17 Dec 2026); the card link keeps its intro under them.
+    html = applyOwnWordsToShell(
+      html,
+      { message: str(variables.ownMessage), signoff: str(variables.ownSignoff), locked: str(variables.description) },
+      variables.ownMessageBeforeIntro === true ? "before" : "replace",
+    );
     subject =
       subjectOverride ??
       renderInput.subject ??
@@ -165,7 +172,12 @@ export async function sendRenderedEmail(
       primaryColor: renderInput.tenantColors?.primary_color ?? "#2563eb",
       accentColor: renderInput.tenantColors?.accent_color ?? "#dc2626",
     });
-    html = rendered.html;
+    // The studio's own words (owner, 17 Dec 2026).
+    html = applyOwnWordsToShell(rendered.html, {
+      message: str(variables.ownMessage),
+      signoff: str(variables.ownSignoff),
+      locked: str(variables.className) || str(variables.enrolledClassName),
+    });
     subject = subjectOverride ?? renderInput.subject ?? rendered.subject;
   } else {
     const rendered = await renderEmailTemplate({

@@ -12,7 +12,7 @@
  */
 export type EmailWordsLang = 'en' | 'he';
 /** Every email a studio sends by hand that has editable words. */
-export declare const EMAIL_TEXT_KEYS: readonly ["form_link", "class_link", "booking_link", "enrol_reminder"];
+export declare const EMAIL_TEXT_KEYS: readonly ["form_link", "class_link", "booking_link", "enrol_reminder", "enrolment_link", "card_link", "waiver_link", "contract_link"];
 export type EmailTextKey = (typeof EMAIL_TEXT_KEYS)[number];
 /** One piece of text in both languages. */
 export interface EmailWords {
@@ -36,6 +36,11 @@ export declare function emptyEmailTextSet(): EmailTextSet;
 export declare function cleanEmailText(raw: unknown, max?: number): string;
 /** The studio's saved words for one email, from tenants.email_texts. */
 export declare function parseEmailTexts(emailTexts: unknown, key: EmailTextKey): EmailTextSet;
+/** The studio's words for an email that goes out in one language (the client's). */
+export declare function ownWordsFor(emailTexts: unknown, key: EmailTextKey, lang: EmailWordsLang): {
+    message: string;
+    signoff: string;
+};
 /** tenants.email_texts with one email's words replaced, keeping every other email's words. */
 export declare function mergeEmailTexts(emailTexts: unknown, key: EmailTextKey, set: EmailTextSet): Record<string, unknown>;
 /** Escaped HTML paragraphs from plain text: blank lines start a new paragraph, single line ends become <br>. */

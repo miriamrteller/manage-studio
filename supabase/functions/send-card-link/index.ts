@@ -1,4 +1,5 @@
 import { z } from "npm:zod@4.6.7";
+import { ownWordsFor } from "../_shared/email-dist/emailTexts.js";
 import { handleOptions, jsonResponse } from "../_shared/edge-runtime/cors.ts";
 import { createServiceClient, requireAuthUser } from "../_shared/edge-runtime/supabase.ts";
 import { formatCurrency } from "../_shared/email-dist/format.js";
@@ -72,7 +73,7 @@ Deno.serve(withMonitoring("send-card-link", async (req) => {
   const [{ data: tenant }, { data: student }, { data: offering }] = await Promise.all([
     service
       .from("tenants")
-      .select(`id, name, language_default, primary_color, accent_color, ${TENANT_SENDER_COLUMNS}`)
+      .select(`id, name, language_default, primary_color, accent_color, email_texts, ${TENANT_SENDER_COLUMNS}`)
       .eq("id", tenantId)
       .single(),
     service.from("people").select("name").eq("id", result.personId).eq("tenant_id", tenantId).single(),
@@ -86,6 +87,7 @@ Deno.serve(withMonitoring("send-card-link", async (req) => {
     personId: recipient?.personId ?? result.personId,
     tenantDefault: (tenant?.language_default as string | null) ?? null,
   });
+  const own = ownWordsFor((tenant as { email_texts?: unknown } | null)?.email_texts, "card_link", language === "he" ? "he" : "en");
   const sender = (() => {
     try {
       return tenant ? resolveTenantSender(tenant as unknown as TenantSenderInput) : null;
@@ -133,6 +135,10 @@ Deno.serve(withMonitoring("send-card-link", async (req) => {
             dueDate: month,
             intro: copy.intro,
             ctaButton: copy.ctaButton,
+            // The studio's own words, in the client's language (owner, 17 Dec 2026).
+            ownMessage: own.message,
+            ownSignoff: own.signoff,
+            ownMessageBeforeIntro: true,
           },
         },
       });

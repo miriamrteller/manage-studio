@@ -149,6 +149,24 @@ export function standardEmailWords(key: EmailTextKey, studio: string): EmailText
       en: `A friendly reminder to enrol at ${studio}. It only takes a few minutes.`,
       he: `רצינו להזכיר לכם להירשם ל${studio}. ההרשמה לוקחת רק כמה דקות.`,
     },
+    // The next ones replace (or, for the card link, go above) the intro of a one-language email;
+    // the class, amount, dates and button stay as they are.
+    enrolment_link: {
+      en: 'Please complete the enrolment using the link below.',
+      he: 'נא להשלים את ההרשמה בקישור למטה.',
+    },
+    card_link: {
+      en: 'Thank you for choosing to pay by card each month.',
+      he: 'תודה שבחרתם לשלם בכרטיס בכל חודש.',
+    },
+    waiver_link: {
+      en: 'Please sign the form using the link below. It only takes a minute.',
+      he: 'נא לחתום על הטופס בקישור למטה. זה לוקח רק דקה.',
+    },
+    contract_link: {
+      en: 'Please sign the contract using the link below.',
+      he: 'נא לחתום על החוזה בקישור למטה.',
+    },
   };
   return { message: message[key], signoff: emptyEmailWords() };
 }

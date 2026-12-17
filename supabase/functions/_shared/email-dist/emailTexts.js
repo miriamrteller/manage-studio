@@ -12,7 +12,16 @@
  * Pure and dependency-free: used by the web app and, through email-dist, by the Edge Functions.
  */
 /** Every email a studio sends by hand that has editable words. */
-export const EMAIL_TEXT_KEYS = ['form_link', 'class_link', 'booking_link', 'enrol_reminder'];
+export const EMAIL_TEXT_KEYS = [
+    'form_link',
+    'class_link',
+    'booking_link',
+    'enrol_reminder',
+    'enrolment_link',
+    'card_link',
+    'waiver_link',
+    'contract_link',
+];
 export const EMAIL_TEXT_SLOTS = ['message', 'signoff'];
 /** Longest message and sign-off a studio can save, per language. */
 export const EMAIL_MESSAGE_MAX = 1000;
@@ -53,6 +62,11 @@ export function parseEmailTexts(emailTexts, key) {
         message: parseWords(set.message, EMAIL_MESSAGE_MAX),
         signoff: parseWords(set.signoff, EMAIL_SIGNOFF_MAX),
     };
+}
+/** The studio's words for an email that goes out in one language (the client's). */
+export function ownWordsFor(emailTexts, key, lang) {
+    const set = parseEmailTexts(emailTexts, key);
+    return { message: set.message[lang], signoff: set.signoff[lang] };
 }
 /** tenants.email_texts with one email's words replaced, keeping every other email's words. */
 export function mergeEmailTexts(emailTexts, key, set) {

@@ -16,6 +16,7 @@ import {
   type EmailWordsLang,
 } from '@shared/index';
 import { useTenant } from '@/hooks/useTenant';
+import { useIsReleased } from '@/features/whats-new/useEarlyFeatures';
 import { saveEmailTexts, translateWords, useEmailTexts } from './emailTextService';
 
 type PerSlot<T> = Record<EmailTextSlot, T>;
@@ -210,3 +211,12 @@ export function useEditableEmail(key: EmailTextKey | null, enabled = true) {
 }
 
 export type EditableEmail = ReturnType<typeof useEditableEmail>;
+
+/**
+ * The same, for a send window that gets "Edit email text" with the What's new entry edit_emails
+ * (17 Dec 2026): studios with "Get new features early" off get it on the 1st of the month.
+ */
+export function useReleasedEditableEmail(key: EmailTextKey | null, enabled = true) {
+  const released = useIsReleased()('edit_emails');
+  return useEditableEmail(released ? key : null, enabled);
+}

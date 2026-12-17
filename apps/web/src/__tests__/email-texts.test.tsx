@@ -57,6 +57,7 @@ import {
 import { emailTextsForEditing, emailTextsToSave } from '@/features/email-texts/useEditableEmail';
 import { SendLinkDialog } from '@/features/client-actions/SendLinkDialog';
 import { ClassRemindersSetting } from '@/features/notifications-admin/components/ClassRemindersSetting';
+import { CardLinkButton } from '@/features/finance/components/CardLinkButton';
 
 const URL = 'https://bella.example/classes?class=1';
 
@@ -87,15 +88,15 @@ function tenantsTable(row: Record<string, unknown>, updateError: unknown = null)
   });
 }
 
-/** translate-email-text answers `translated`; send-lead-form-link answers ok. */
+/** translate-email-text answers `translated`; every other function answers ok. */
 function functions(translated: string | null = 'מתורגם') {
   invoke.mockImplementation((name: string, opts: { body: Record<string, unknown> }) => {
     if (name === 'translate-email-text') {
       order.push(`translate:${String(opts.body.from)}`);
       return Promise.resolve(translated === null ? { data: null, error: new Error('down') } : { data: { text: translated }, error: null });
     }
-    order.push('send');
-    return Promise.resolve({ data: { ok: true }, error: null });
+    order.push(name === 'send-lead-form-link' ? 'send' : name);
+    return Promise.resolve({ data: { ok: true, emailSent: true }, error: null });
   });
 }
 
@@ -332,5 +333,19 @@ describe('Automatic emails: Reminders to enrol, Edit email text', () => {
     expect(reminders.trial).toEqual({ days: ['2027-01-06'] });
     expect(reminders.morning).toBe(true);
     expect(update.mock.calls[1][0].email_texts.enrol_reminder.message).toEqual({ en: 'We miss you!', he: 'מתורגם' });
+  });
+});
+
+describe('Other send windows: the same Edit email text', () => {
+  it('card link: her words are saved (card_link), then the link is sent', async () => {
+    tenantsTable({});
+    wrap(<CardLinkButton engagementId="e1" paymentProvider="grow" />);
+    fireEvent.click(screen.getByRole('button', { name: 'email_texts.edit' }));
+    expect(screen.getByText('email_texts.hint_card_link')).toBeTruthy();
+    fireEvent.change(await screen.findByLabelText('email_texts.label_message'), { target: { value: 'Thanks for staying with us!' } });
+    fireEvent.click(screen.getByRole('button', { name: 'finance.card_link.send' }));
+    await waitFor(() => expect(order).toContain('send-card-link'));
+    expect(order).toEqual(['translate:en', 'update', 'send-card-link']);
+    expect(update.mock.calls[0][0].email_texts.card_link.message).toEqual({ en: 'Thanks for staying with us!', he: 'מתורגם' });
   });
 });

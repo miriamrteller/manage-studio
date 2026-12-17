@@ -1203,31 +1203,19 @@ export const APP_PAGES: Record<string, AppPage> = {
     "part": "Edit email section",
     "shared": true,
     "en": [
-     "Edit email text",
      "Write your own words. The greeting with their name, the details, the button and the link are added for you.",
      "For example: See you in the studio!",
-     "… (your words)",
      "… (written for you)",
-     "Writing the ……",
-     "(none)",
-     "Change the …",
      "We couldn't write the … just now, so it still has the earlier words. You can change it yourself.",
-     "OK",
      "Use our standard text",
      "Saved when you press Send, and used every time you send this email.",
      "Could not save your words. Please try again."
     ],
     "he": [
-     "עריכת טקסט האימייל",
      "כתבו את המילים שלכם. הפתיחה עם השם, הפרטים, הכפתור והקישור מתווספים לבד.",
      "למשל: נתראה בסטודיו!",
-     "… (הטקסט שלכם)",
      "… (נכתב בשבילכם)",
-     "כותבים את ה……",
-     "(אין)",
-     "שינוי ה…",
      "לא הצלחנו לכתוב את ה… כרגע, אז נשאר הטקסט הקודם. אפשר לשנות אותו בעצמכם.",
-     "הבנתי",
      "חזרה לטקסט הרגיל שלנו",
      "נשמר כשלוחצים על שליחה, ומשמש בכל פעם ששולחים את האימייל הזה.",
      "לא הצלחנו לשמור את הטקסט. נסו שוב."
@@ -2638,6 +2626,7 @@ export const APP_PAGES: Record<string, AppPage> = {
    {
     "part": "Owed item row",
     "en": [
+     "Could not save your words. Please try again.",
      "Reminder sent to ….",
      "Reminder sent.",
      "Pay link copied.",
@@ -2648,9 +2637,11 @@ export const APP_PAGES: Record<string, AppPage> = {
      "See screenshot",
      "Send reminder",
      "Copy pay link",
+     "Write your own words. The greeting with their name, the child and class, the amount, the pay button and the link are added for you.",
      "Record a payment from …"
     ],
     "he": [
+     "לא הצלחנו לשמור את הטקסט. נסו שוב.",
      "התזכורת נשלחה אל ….",
      "התזכורת נשלחה.",
      "הקישור לתשלום הועתק.",
@@ -2661,6 +2652,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "לצילום",
      "שליחת תזכורת",
      "העתקת קישור לתשלום",
+     "כתבו את המילים שלכם. הפתיחה עם השם, הילד/ה והחוג, הסכום, כפתור התשלום והקישור מתווספים לבד.",
      "רישום תשלום מ…"
     ]
    },
@@ -2706,6 +2698,26 @@ export const APP_PAGES: Record<string, AppPage> = {
      "תאריך התשלום",
      "עבור מה (לא חובה)",
      "בחרו מי שילם, או הוסיפו מישהו שלא ברשימה."
+    ]
+   },
+   {
+    "part": "Edit email section",
+    "shared": true,
+    "en": [
+     "Write your own words. The greeting with their name, the details, the button and the link are added for you.",
+     "For example: See you in the studio!",
+     "… (written for you)",
+     "We couldn't write the … just now, so it still has the earlier words. You can change it yourself.",
+     "Use our standard text",
+     "Saved when you press Send, and used every time you send this email."
+    ],
+    "he": [
+     "כתבו את המילים שלכם. הפתיחה עם השם, הפרטים, הכפתור והקישור מתווספים לבד.",
+     "למשל: נתראה בסטודיו!",
+     "… (נכתב בשבילכם)",
+     "לא הצלחנו לכתוב את ה… כרגע, אז נשאר הטקסט הקודם. אפשר לשנות אותו בעצמכם.",
+     "חזרה לטקסט הרגיל שלנו",
+     "נשמר כשלוחצים על שליחה, ומשמש בכל פעם ששולחים את האימייל הזה."
     ]
    },
    {
@@ -3553,31 +3565,19 @@ export const APP_PAGES: Record<string, AppPage> = {
     "part": "Edit email section",
     "shared": true,
     "en": [
-     "Edit email text",
      "Write your own words. The greeting with their name, the details, the button and the link are added for you.",
      "For example: See you in the studio!",
-     "… (your words)",
      "… (written for you)",
-     "Writing the ……",
-     "(none)",
-     "Change the …",
      "We couldn't write the … just now, so it still has the earlier words. You can change it yourself.",
-     "OK",
      "Use our standard text",
      "Saved when you press Send, and used every time you send this email.",
      "Could not save your words. Please try again."
     ],
     "he": [
-     "עריכת טקסט האימייל",
      "כתבו את המילים שלכם. הפתיחה עם השם, הפרטים, הכפתור והקישור מתווספים לבד.",
      "למשל: נתראה בסטודיו!",
-     "… (הטקסט שלכם)",
      "… (נכתב בשבילכם)",
-     "כותבים את ה……",
-     "(אין)",
-     "שינוי ה…",
      "לא הצלחנו לכתוב את ה… כרגע, אז נשאר הטקסט הקודם. אפשר לשנות אותו בעצמכם.",
-     "הבנתי",
      "חזרה לטקסט הרגיל שלנו",
      "נשמר כשלוחצים על שליחה, ומשמש בכל פעם ששולחים את האימייל הזה.",
      "לא הצלחנו לשמור את הטקסט. נסו שוב."
@@ -4359,6 +4359,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "Show all classes (including age-mismatched)",
      "… already has a place in this class, waiting for payment. Once the money is in, confirm the payment here.",
      "Payment confirmed. …'s enrolment is confirmed.",
+     "Write your own words. The greeting with their name, the child and class, the amount, the pay button and the link are added for you.",
      "Enrol and email the pay link to …",
      "Other ways to pay",
      "Completion link",
@@ -4375,6 +4376,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "הצגת כל השיעורים (גם כשהגיל לא מתאים)",
      "ההרשמה של … לשיעור הזה כבר קיימת וממתינה לתשלום. כשהכסף מגיע, מאשרים את התשלום כאן.",
      "התשלום אושר, וההרשמה של … אושרה.",
+     "כתבו את המילים שלכם. הפתיחה עם השם, הילד/ה והחוג, הסכום, כפתור התשלום והקישור מתווספים לבד.",
      "רישום ושליחת קישור לתשלום ל-…",
      "דרכי תשלום אחרות",
      "קישור השלמה",
@@ -4890,6 +4892,28 @@ export const APP_PAGES: Record<string, AppPage> = {
     ]
    },
    {
+    "part": "Edit email section",
+    "shared": true,
+    "en": [
+     "Write your own words. The greeting with their name, the details, the button and the link are added for you.",
+     "For example: See you in the studio!",
+     "… (written for you)",
+     "We couldn't write the … just now, so it still has the earlier words. You can change it yourself.",
+     "Use our standard text",
+     "Saved when you press Send, and used every time you send this email.",
+     "Could not save your words. Please try again."
+    ],
+    "he": [
+     "כתבו את המילים שלכם. הפתיחה עם השם, הפרטים, הכפתור והקישור מתווספים לבד.",
+     "למשל: נתראה בסטודיו!",
+     "… (נכתב בשבילכם)",
+     "לא הצלחנו לכתוב את ה… כרגע, אז נשאר הטקסט הקודם. אפשר לשנות אותו בעצמכם.",
+     "חזרה לטקסט הרגיל שלנו",
+     "נשמר כשלוחצים על שליחה, ומשמש בכל פעם ששולחים את האימייל הזה.",
+     "לא הצלחנו לשמור את הטקסט. נסו שוב."
+    ]
+   },
+   {
     "part": "Job payment format",
     "shared": true,
     "en": [
@@ -5257,14 +5281,16 @@ export const APP_PAGES: Record<string, AppPage> = {
      "Card link sent to the parent.",
      "The card link was created but not emailed: …",
      "Send card link",
-     "Emails the parent a link to pay the month that is due by card. The card is saved and later months are charged to it."
+     "Emails the parent a link to pay the month that is due by card. The card is saved and later months are charged to it.",
+     "Your words go above our note about saving the card. The greeting, the class, the amount, the pay button and the link are added for you."
     ],
     "he": [
      "לא הצלחנו לשלוח את הקישור להוספת כרטיס. נסו שוב.",
      "הקישור להוספת כרטיס נשלח להורה.",
      "הקישור נוצר אבל לא נשלח במייל: …",
      "שליחת קישור להוספת כרטיס",
-     "נשלח להורה קישור לתשלום בכרטיס על החודש שמגיע לתשלום. הכרטיס יישמר, והחודשים הבאים יחויבו בו."
+     "נשלח להורה קישור לתשלום בכרטיס על החודש שמגיע לתשלום. הכרטיס יישמר, והחודשים הבאים יחויבו בו.",
+     "המילים שלכם יופיעו מעל ההסבר שלנו על שמירת הכרטיס. הפתיחה, החוג, הסכום, כפתור התשלום והקישור מתווספים לבד."
     ]
    },
    {
@@ -5489,40 +5515,6 @@ export const APP_PAGES: Record<string, AppPage> = {
     ]
    },
    {
-    "part": "Edit email section",
-    "shared": true,
-    "en": [
-     "Edit email text",
-     "Write your own words. The greeting with their name, the details, the button and the link are added for you.",
-     "For example: See you in the studio!",
-     "… (your words)",
-     "… (written for you)",
-     "Writing the ……",
-     "(none)",
-     "Change the …",
-     "We couldn't write the … just now, so it still has the earlier words. You can change it yourself.",
-     "OK",
-     "Use our standard text",
-     "Saved when you press Send, and used every time you send this email.",
-     "Could not save your words. Please try again."
-    ],
-    "he": [
-     "עריכת טקסט האימייל",
-     "כתבו את המילים שלכם. הפתיחה עם השם, הפרטים, הכפתור והקישור מתווספים לבד.",
-     "למשל: נתראה בסטודיו!",
-     "… (הטקסט שלכם)",
-     "… (נכתב בשבילכם)",
-     "כותבים את ה……",
-     "(אין)",
-     "שינוי ה…",
-     "לא הצלחנו לכתוב את ה… כרגע, אז נשאר הטקסט הקודם. אפשר לשנות אותו בעצמכם.",
-     "הבנתי",
-     "חזרה לטקסט הרגיל שלנו",
-     "נשמר כשלוחצים על שליחה, ומשמש בכל פעם ששולחים את האימייל הזה.",
-     "לא הצלחנו לשמור את הטקסט. נסו שוב."
-    ]
-   },
-   {
     "part": "Job create form",
     "en": [
      "Existing client",
@@ -5617,7 +5609,8 @@ export const APP_PAGES: Record<string, AppPage> = {
      "Send form link — …",
      "Form link",
      "Copy form link",
-     "Email a secure link so the guardian can sign the form. The link is for the guardian, not the admin account."
+     "Email a secure link so the guardian can sign the form. The link is for the guardian, not the admin account.",
+     "Write your own words. The greeting with their name, the class, the sign button, the link and the deadline are added for you."
     ],
     "he": [
      "קישור לחתימה נשלח אל ….",
@@ -5625,7 +5618,8 @@ export const APP_PAGES: Record<string, AppPage> = {
      "שליחת קישור לחתימה על הטופס — …",
      "קישור לחתימה",
      "העתקת קישור לחתימה",
-     "שלחו קישור מאובטח כדי שההורה יוכל לחתום על הטופס. הקישור מיועד להורה, לא לחשבון המנהל."
+     "שלחו קישור מאובטח כדי שההורה יוכל לחתום על הטופס. הקישור מיועד להורה, לא לחשבון המנהל.",
+     "כתבו את המילים שלכם. הפתיחה עם השם, החוג, כפתור החתימה, הקישור והתאריך האחרון מתווספים לבד."
     ]
    },
    {
@@ -6296,31 +6290,19 @@ export const APP_PAGES: Record<string, AppPage> = {
     "part": "Edit email section",
     "shared": true,
     "en": [
-     "Edit email text",
      "Write your own words. The greeting with their name, the details, the button and the link are added for you.",
      "For example: See you in the studio!",
-     "… (your words)",
      "… (written for you)",
-     "Writing the ……",
-     "(none)",
-     "Change the …",
      "We couldn't write the … just now, so it still has the earlier words. You can change it yourself.",
-     "OK",
      "Use our standard text",
      "Saved when you press Send, and used every time you send this email.",
      "Could not save your words. Please try again."
     ],
     "he": [
-     "עריכת טקסט האימייל",
      "כתבו את המילים שלכם. הפתיחה עם השם, הפרטים, הכפתור והקישור מתווספים לבד.",
      "למשל: נתראה בסטודיו!",
-     "… (הטקסט שלכם)",
      "… (נכתב בשבילכם)",
-     "כותבים את ה……",
-     "(אין)",
-     "שינוי ה…",
      "לא הצלחנו לכתוב את ה… כרגע, אז נשאר הטקסט הקודם. אפשר לשנות אותו בעצמכם.",
-     "הבנתי",
      "חזרה לטקסט הרגיל שלנו",
      "נשמר כשלוחצים על שליחה, ומשמש בכל פעם ששולחים את האימייל הזה.",
      "לא הצלחנו לשמור את הטקסט. נסו שוב."
@@ -6553,6 +6535,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "Send to",
      "Sending…",
      "Send contract link",
+     "Write your own words. The greeting with their name, the shoot, the sign button and the link are added for you.",
      "Templates can use …, …, …, … and ….",
      "Contracts",
      "Contract link sent to …"
@@ -6570,6 +6553,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "שליחה אל",
      "שולח…",
      "שליחת קישור לחוזה",
+     "כתבו את המילים שלכם. הפתיחה עם השם, הצילום, כפתור החתימה והקישור מתווספים לבד.",
      "בתבנית אפשר להשתמש ב-…, …, …, … ו-….",
      "חוזים",
      "קישור לחוזה נשלח אל …"
@@ -6864,6 +6848,28 @@ export const APP_PAGES: Record<string, AppPage> = {
     "he": [
      "שם, הורה, דוא\"ל, טלפון, גיל, שיעור…",
      "לא נמצאו אנשים תואמים"
+    ]
+   },
+   {
+    "part": "Edit email section",
+    "shared": true,
+    "en": [
+     "Write your own words. The greeting with their name, the details, the button and the link are added for you.",
+     "For example: See you in the studio!",
+     "… (written for you)",
+     "We couldn't write the … just now, so it still has the earlier words. You can change it yourself.",
+     "Use our standard text",
+     "Saved when you press Send, and used every time you send this email.",
+     "Could not save your words. Please try again."
+    ],
+    "he": [
+     "כתבו את המילים שלכם. הפתיחה עם השם, הפרטים, הכפתור והקישור מתווספים לבד.",
+     "למשל: נתראה בסטודיו!",
+     "… (נכתב בשבילכם)",
+     "לא הצלחנו לכתוב את ה… כרגע, אז נשאר הטקסט הקודם. אפשר לשנות אותו בעצמכם.",
+     "חזרה לטקסט הרגיל שלנו",
+     "נשמר כשלוחצים על שליחה, ומשמש בכל פעם ששולחים את האימייל הזה.",
+     "לא הצלחנו לשמור את הטקסט. נסו שוב."
     ]
    },
    {
@@ -7200,13 +7206,15 @@ export const APP_PAGES: Record<string, AppPage> = {
      "Contract link sent.",
      "Accepted",
      "Open the shoot",
-     "Send contract"
+     "Send contract",
+     "Write your own words. The greeting with their name, the shoot, the sign button and the link are added for you."
     ],
     "he": [
      "הקישור לחוזה נשלח.",
      "ההצעה אושרה",
      "לפתיחת הצילום",
-     "שליחת חוזה"
+     "שליחת חוזה",
+     "כתבו את המילים שלכם. הפתיחה עם השם, הצילום, כפתור החתימה והקישור מתווספים לבד."
     ]
    },
    {
@@ -7291,6 +7299,28 @@ export const APP_PAGES: Record<string, AppPage> = {
      "מקדמה (…%)",
      "יתרה (לתשלום ביום הצילום)",
      "המחירים כוללים מע״מ. הפירוט מופיע במסמך המס."
+    ]
+   },
+   {
+    "part": "Edit email section",
+    "shared": true,
+    "en": [
+     "Write your own words. The greeting with their name, the details, the button and the link are added for you.",
+     "For example: See you in the studio!",
+     "… (written for you)",
+     "We couldn't write the … just now, so it still has the earlier words. You can change it yourself.",
+     "Use our standard text",
+     "Saved when you press Send, and used every time you send this email.",
+     "Could not save your words. Please try again."
+    ],
+    "he": [
+     "כתבו את המילים שלכם. הפתיחה עם השם, הפרטים, הכפתור והקישור מתווספים לבד.",
+     "למשל: נתראה בסטודיו!",
+     "… (נכתב בשבילכם)",
+     "לא הצלחנו לכתוב את ה… כרגע, אז נשאר הטקסט הקודם. אפשר לשנות אותו בעצמכם.",
+     "חזרה לטקסט הרגיל שלנו",
+     "נשמר כשלוחצים על שליחה, ומשמש בכל פעם ששולחים את האימייל הזה.",
+     "לא הצלחנו לשמור את הטקסט. נסו שוב."
     ]
    }
   ]
@@ -10722,7 +10752,8 @@ export const APP_PAGES: Record<string, AppPage> = {
      "Recipient email",
      "guardian@example.com",
      "Reason for using a different email",
-     "Parent requested alternate email"
+     "Parent requested alternate email",
+     "Write your own words. The greeting with their name, the class, the sign button, the link and the deadline are added for you."
     ],
     "he": [
      "נדרשת כתובת דוא\"ל לשליחת קישור השלמה.",
@@ -10737,7 +10768,8 @@ export const APP_PAGES: Record<string, AppPage> = {
      "דוא\"ל נמען",
      "guardian@example.com",
      "סיבה לשימוש בכתובת אימייל אחרת",
-     "ההורה ביקש כתובת חלופית"
+     "ההורה ביקש כתובת חלופית",
+     "כתבו את המילים שלכם. הפתיחה עם השם, החוג, כפתור החתימה, הקישור והתאריך האחרון מתווספים לבד."
     ]
    },
    {
@@ -10823,6 +10855,28 @@ export const APP_PAGES: Record<string, AppPage> = {
     ],
     "he": [
      "תזכורת: לא נרשם ביטוח לסטודיו. ההורים יראו זאת בטופס. כדאי לשקול ביטוח אחריות וביטוח תאונות אישיות."
+    ]
+   },
+   {
+    "part": "Edit email section",
+    "shared": true,
+    "en": [
+     "Write your own words. The greeting with their name, the details, the button and the link are added for you.",
+     "For example: See you in the studio!",
+     "… (written for you)",
+     "We couldn't write the … just now, so it still has the earlier words. You can change it yourself.",
+     "Use our standard text",
+     "Saved when you press Send, and used every time you send this email.",
+     "Could not save your words. Please try again."
+    ],
+    "he": [
+     "כתבו את המילים שלכם. הפתיחה עם השם, הפרטים, הכפתור והקישור מתווספים לבד.",
+     "למשל: נתראה בסטודיו!",
+     "… (נכתב בשבילכם)",
+     "לא הצלחנו לכתוב את ה… כרגע, אז נשאר הטקסט הקודם. אפשר לשנות אותו בעצמכם.",
+     "חזרה לטקסט הרגיל שלנו",
+     "נשמר כשלוחצים על שליחה, ומשמש בכל פעם ששולחים את האימייל הזה.",
+     "לא הצלחנו לשמור את הטקסט. נסו שוב."
     ]
    },
    {
@@ -11400,6 +11454,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "guardian@example.com",
      "Reason for using a different email",
      "Parent requested alternate email",
+     "Write your own words. The greeting with their name, the child and class, the amount, the pay button and the link are added for you.",
      "Send completion link",
      "Mark as paid when cash, check, or bank transfer was received in person.",
      "Payment method",
@@ -11422,6 +11477,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "guardian@example.com",
      "סיבה לשימוש בכתובת אימייל אחרת",
      "ההורה ביקש כתובת חלופית",
+     "כתבו את המילים שלכם. הפתיחה עם השם, הילד/ה והחוג, הסכום, כפתור התשלום והקישור מתווספים לבד.",
      "שליחת קישור להשלמה",
      "סמנו כשולם כשהתקבל מזומן, צ'ק או העברה בנקאית.",
      "אמצעי תשלום",
@@ -11665,6 +11721,28 @@ export const APP_PAGES: Record<string, AppPage> = {
      "לשלוח למשלם אישור תשלום במייל",
      "הסטודיו שלכם לא מפיק מסמכי מס, ולכן באישור כתוב שהוא אינו קבלה או חשבונית.",
      "כדי להפיק קבלות, חברו את שירות החשבוניות."
+    ]
+   },
+   {
+    "part": "Edit email section",
+    "shared": true,
+    "en": [
+     "Write your own words. The greeting with their name, the details, the button and the link are added for you.",
+     "For example: See you in the studio!",
+     "… (written for you)",
+     "We couldn't write the … just now, so it still has the earlier words. You can change it yourself.",
+     "Use our standard text",
+     "Saved when you press Send, and used every time you send this email.",
+     "Could not save your words. Please try again."
+    ],
+    "he": [
+     "כתבו את המילים שלכם. הפתיחה עם השם, הפרטים, הכפתור והקישור מתווספים לבד.",
+     "למשל: נתראה בסטודיו!",
+     "… (נכתב בשבילכם)",
+     "לא הצלחנו לכתוב את ה… כרגע, אז נשאר הטקסט הקודם. אפשר לשנות אותו בעצמכם.",
+     "חזרה לטקסט הרגיל שלנו",
+     "נשמר כשלוחצים על שליחה, ומשמש בכל פעם ששולחים את האימייל הזה.",
+     "לא הצלחנו לשמור את הטקסט. נסו שוב."
     ]
    },
    {

@@ -35,7 +35,7 @@ export function EditEmailSection({
 
   return (
     <div className="space-y-2">
-      <Button variant="ghost" size="sm" aria-expanded={ed.editing} disabled={disabled} onClick={() => ed.setEditing(!ed.editing)}>
+      <Button type="button" variant="ghost" size="sm" aria-expanded={ed.editing} disabled={disabled} onClick={() => ed.setEditing(!ed.editing)}>
         {t('email_texts.edit')}
       </Button>
       {ed.editing && (
@@ -94,6 +94,7 @@ export function EditEmailSection({
                   )}
                   {!changingOther[slot] && (
                     <Button
+                      type="button"
                       variant="ghost"
                       size="sm"
                       disabled={disabled || ed.translating[slot]}
@@ -115,7 +116,7 @@ export function EditEmailSection({
                         <li key={w}>{t(`email_texts.warn.${w}`)}</li>
                       ))}
                     </ul>
-                    <Button variant="ghost" size="sm" onClick={() => setDismissed((d) => ({ ...d, [slot]: true }))}>
+                    <Button type="button" variant="ghost" size="sm" onClick={() => setDismissed((d) => ({ ...d, [slot]: true }))}>
                       {t('email_texts.ok')}
                     </Button>
                   </div>
@@ -125,6 +126,7 @@ export function EditEmailSection({
           })}
           {!ed.isStandard && (
             <Button
+              type="button"
               variant="ghost"
               size="sm"
               disabled={disabled}

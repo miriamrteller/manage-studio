@@ -14,7 +14,16 @@
 export type EmailWordsLang = 'en' | 'he';
 
 /** Every email a studio sends by hand that has editable words. */
-export const EMAIL_TEXT_KEYS = ['form_link', 'class_link', 'booking_link', 'enrol_reminder'] as const;
+export const EMAIL_TEXT_KEYS = [
+  'form_link',
+  'class_link',
+  'booking_link',
+  'enrol_reminder',
+  'enrolment_link',
+  'card_link',
+  'waiver_link',
+  'contract_link',
+] as const;
 export type EmailTextKey = (typeof EMAIL_TEXT_KEYS)[number];
 
 /** One piece of text in both languages. */
@@ -77,6 +86,12 @@ export function parseEmailTexts(emailTexts: unknown, key: EmailTextKey): EmailTe
     message: parseWords(set.message, EMAIL_MESSAGE_MAX),
     signoff: parseWords(set.signoff, EMAIL_SIGNOFF_MAX),
   };
+}
+
+/** The studio's words for an email that goes out in one language (the client's). */
+export function ownWordsFor(emailTexts: unknown, key: EmailTextKey, lang: EmailWordsLang): { message: string; signoff: string } {
+  const set = parseEmailTexts(emailTexts, key);
+  return { message: set.message[lang], signoff: set.signoff[lang] };
 }
 
 /** tenants.email_texts with one email's words replaced, keeping every other email's words. */
