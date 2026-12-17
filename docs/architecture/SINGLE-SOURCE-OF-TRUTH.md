@@ -150,9 +150,19 @@ comes back, and names the file and line.
   `packages/shared` already has. Eight older copies are listed to remove next
   (the holiday calendar, the email language type, time formatting, HTML escaping).
 
+**Server copies of shared code (eleventh step).**
+
+- The server's own `EmailLanguage` type (twice) and `escapeHtml` now come from
+  `packages/shared`. The class reminders' time format is its own rule ("4:30"
+  for afternoon classes), so it is now named `formatClassTime`.
+- Still copied: the holiday calendar (`supabase/functions/_shared/holidays.ts`).
+  The shared one imports `@hebcal/core` by its bare name, which most functions
+  cannot resolve, so moving it needs the bundle to point that import at the
+  npm package first.
+
 ## Next
 
-The server's own copies of shared code (the guard's list),
+The holiday calendar's server copy (above),
 then the rest of the app (for example, `language === 'he' ? 'he-IL' : 'en-GB'`
 is written out about 50 times; dates have four formatters; the other names in the
 guard's "still to move" list).

@@ -8,7 +8,7 @@ import { describe, expect, it } from 'vitest';
 import {
   addDays,
   classOnDate,
-  formatTime,
+  formatClassTime,
   familyMorningReminderEmail,
   familyNoClassEmail,
   joinNames,
@@ -169,8 +169,8 @@ describe('emails', () => {
     expect(joinNames(['Noa', 'Tamar', 'Ella'], 'en')).toBe('Noa, Tamar and Ella');
     expect(joinNames(['נועה', 'תמר'], 'he', 'ל')).toBe('לנועה ולתמר');
   });
-  it('formatTime', () => {
-    expect(formatTime('12:00:00', 'en')).toBe('12:00');
-    expect(formatTime('09:05:00', 'he')).toBe('09:05');
+  it('formatClassTime', () => {
+    expect(formatClassTime('12:00:00', 'en')).toBe('12:00');
+    expect(formatClassTime('09:05:00', 'he')).toBe('09:05');
   });
 });
