@@ -82,6 +82,13 @@ export interface EnrolLinkClass {
  * with the class picker.
  */
 export declare function enrolLinkUrl(origin: string, classes?: ReadonlyArray<EnrolLinkClass> | null): string;
+/** The standard enrol reminder paragraph naming the child or children (owner, 16 Dec 2026). */
+export declare function enrolStandardTextFor(studio: string, who: string): {
+    en: string;
+    he: string;
+};
+/** "Noa", "Noa and Tamar", "Noa, Tamar and Ella"; Hebrew "נועה ותמר". */
+export declare function joinChildNames(names: readonly string[], he: boolean): string;
 /**
  * "Reminder to enrol" (owner, 13 Dec 2026: a ready email that is always there to
  * send). Fixed text with the enrol link as a button; English first, then Hebrew,
@@ -105,6 +112,8 @@ export declare function enrolReminderEmail(input: {
      * button, link and stop line stay automatic around them.
      */
     words?: Partial<EmailTextSet> | null;
+    /** The child or children it is about (owner, 16 Dec 2026: every reminder names them). */
+    childNames?: readonly string[] | null;
 }): BuiltEmail;
 /** "How to add <Studio>'s enquiry form to the website": the code plus steps per builder. */
 export declare function websiteInstructionsEmail(input: {

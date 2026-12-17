@@ -36,8 +36,8 @@ import { FORM_TIME_ZONE, todayIn } from "../_shared/email-dist/leadForm.js";
 import {
   addDays,
   classOnDate,
-  morningReminderEmail,
-  noClassEmail,
+  familyMorningReminderEmail,
+  familyNoClassEmail,
   parseClassReminders,
   whereFor,
   type ReminderOffering,
@@ -212,6 +212,11 @@ async function runTenant(
 
   const sender = resolveTenantSender(tenant as unknown as TenantSenderInput);
 
+  // One email per family, kind and day, naming every child it is about (owner,
+  // 16 Dec 2026). Each child's enrolment is still claimed on its own row (the
+  // unique index), so a later run only ever adds a child not yet reminded.
+  type Item = { job: (typeof jobs)[number]; engagement: (typeof engagements)[number]; studentName: string | null };
+  const families = new Map<string, { contact: { id: string; name: string | null }; email: string; items: Item[] }>();
   for (const job of jobs) {
     for (const engagement of engagements.filter((e) => e.offering_id === job.offering.id)) {
       const student = students.get(engagement.person_id);
@@ -223,32 +228,43 @@ async function runTenant(
         counts.skipped += 1;
         continue;
       }
-      // Owner, 2 Dec 2026: English first, then Hebrew, for everyone.
-      const lang = "en" as const;
-      const build = (l: "en" | "he") => job.kind === MORNING
-        ? morningReminderEmail({
+      // The parent enrolled herself (e.g. the women's class): no child name.
+      const studentName = student && student.id !== contact.id ? student.name : null;
+      const key = `${job.kind}|${job.date}|${email}`;
+      const family = families.get(key) ?? { contact, email, items: [] };
+      family.items.push({ job, engagement, studentName });
+      families.set(key, family);
+    }
+  }
+
+  for (const { contact, email, items } of families.values()) {
+    const { kind, date } = items[0].job;
+    // Owner, 2 Dec 2026: English first, then Hebrew, for everyone.
+    const lang = "en" as const;
+    const build = (l: "en" | "he", list: Item[]) => {
+      const classes = list.map((it) => ({
+        studentName: it.studentName,
+        className: it.job.offering.name,
+        startTime: it.job.start,
+        endTime: it.job.end,
+        location: whereFor(config, l, it.job.offering.location),
+      }));
+      return kind === MORNING
+        ? familyMorningReminderEmail({
           lang: l,
           parentName: contact.name,
-          studentName: student?.name ?? null,
-          className: job.offering.name,
-          date: job.date,
-          startTime: job.start,
-          endTime: job.end,
-          location: whereFor(config, l, job.offering.location),
+          date,
+          classes,
           wear: l === "he" ? config.wear_he || config.wear_en : config.wear_en || config.wear_he,
           studio: tenant.name,
         })
-        : noClassEmail({
-          lang: l,
-          parentName: contact.name,
-          studentName: student?.name ?? null,
-          className: job.offering.name,
-          date: job.date,
-          studio: tenant.name,
-        });
-      const built = bilingualEmail(build("en"), build("he"));
+        : familyNoClassEmail({ lang: l, parentName: contact.name, date, classes, studio: tenant.name });
+    };
+    const preview = bilingualEmail(build("en", items), build("he", items));
 
-      // Claim first: the unique index makes a second claim for the same email fail.
+    // Claim first: the unique index makes a second claim for the same enrolment and day fail.
+    const claimed: Array<{ id: string; item: Item }> = [];
+    for (const item of items) {
       const { data: claim, error: claimError } = await service
         .from("notification_log")
         .insert({
@@ -256,11 +272,11 @@ async function runTenant(
           recipient_person_id: contact.id,
           recipient_email: email,
           channel: "email",
-          template_name: job.kind,
-          subject: built.subject,
-          body_preview: built.body.slice(0, 200),
+          template_name: kind,
+          subject: preview.subject,
+          body_preview: preview.body.slice(0, 200),
           status: "pending",
-          variables: { class_date: job.date, engagement_id: engagement.id, offering_id: job.offering.id },
+          variables: { class_date: date, engagement_id: item.engagement.id, offering_id: item.job.offering.id },
         })
         .select("id")
         .single();
@@ -268,35 +284,46 @@ async function runTenant(
         counts.skipped += 1;
         continue;
       }
+      claimed.push({ id: (claim as { id: string }).id, item });
+    }
+    if (claimed.length === 0) continue;
+    const ids = claimed.map((c) => c.id);
+    const list = claimed.map((c) => c.item);
+    const built = bilingualEmail(build("en", list), build("he", list));
 
-      try {
-        const sent = await sendRenderedEmail({
-          to: email,
-          from: sender.from,
-          replyTo: sender.replyTo,
-          subject: built.subject,
-          renderInput: {
-            templateName: EMAIL_TEMPLATE_NAMES.ADMIN_ANNOUNCEMENT,
-            language: lang,
-            schoolName: tenant.name,
-            tenantColors: {
-              primary_color: tenant.primary_color ?? undefined,
-              accent_color: tenant.accent_color ?? undefined,
-            },
-            variables: { subject: built.subject, body: built.body },
+    try {
+      const sent = await sendRenderedEmail({
+        to: email,
+        from: sender.from,
+        replyTo: sender.replyTo,
+        subject: built.subject,
+        renderInput: {
+          templateName: EMAIL_TEMPLATE_NAMES.ADMIN_ANNOUNCEMENT,
+          language: lang,
+          schoolName: tenant.name,
+          tenantColors: {
+            primary_color: tenant.primary_color ?? undefined,
+            accent_color: tenant.accent_color ?? undefined,
           },
-        });
-        await service.from("notification_log")
-          .update({ status: "sent", sent_at: new Date().toISOString(), external_msg_id: sent.id ?? null })
-          .eq("id", (claim as { id: string }).id);
-        counts.sent += 1;
-      } catch (err) {
-        console.error(`[run-class-reminders] ${tenant.id} ${job.kind}:`, err);
-        await service.from("notification_log")
-          .update({ status: "failed", failure_reason: String(err).slice(0, 500) })
-          .eq("id", (claim as { id: string }).id);
-        counts.failed += 1;
-      }
+          variables: { subject: built.subject, body: built.body },
+        },
+      });
+      await service.from("notification_log")
+        .update({
+          status: "sent",
+          sent_at: new Date().toISOString(),
+          external_msg_id: sent.id ?? null,
+          subject: built.subject,
+          body_preview: built.body.slice(0, 200),
+        })
+        .in("id", ids);
+      counts.sent += 1;
+    } catch (err) {
+      console.error(`[run-class-reminders] ${tenant.id} ${kind}:`, err);
+      await service.from("notification_log")
+        .update({ status: "failed", failure_reason: String(err).slice(0, 500) })
+        .in("id", ids);
+      counts.failed += 1;
     }
   }
 }

@@ -149,3 +149,24 @@ describe('enrolReminderEmail for automatic reminders', () => {
     expect(email.text).not.toContain('Next class');
   });
 });
+
+describe('enrol reminders name the child (owner, 16 Dec 2026)', () => {
+  it('names her in the subject and the text, both languages', () => {
+    const email = enrolReminderEmail({ studio: 'Bella', url: 'https://bella.example/enrol', childNames: ['Noa'] });
+    expect(email.subject).toBe('Bella: reminder to enrol Noa | תזכורת לרשום את Noa לBella');
+    expect(email.text).toContain('A friendly reminder to enrol Noa at Bella.');
+    expect(email.text).not.toContain('For: Noa');
+  });
+  it('sisters: both names', () => {
+    const email = enrolReminderEmail({ studio: 'Bella', url: 'https://bella.example/enrol', childNames: ['Noa', 'Tamar'] });
+    expect(email.subject).toContain('reminder to enrol Noa and Tamar');
+    expect(email.text).toContain('לרשום את Noa וTamar');
+  });
+  it("the studio's own words get a For line", () => {
+    const email = enrolReminderEmail({
+      studio: 'Bella', url: 'https://bella.example/enrol', childNames: ['Noa'], words: { message: { en: 'Places are filling up!', he: 'המקומות מתמלאים!' } },
+    });
+    expect(email.text).toContain('For: Noa');
+    expect(email.text).toContain('עבור: Noa');
+  });
+});

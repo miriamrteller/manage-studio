@@ -215,15 +215,24 @@ function oneLanguage(input: TrialEmailInput, kind: "morning" | "booked", lang: "
   if (signoff) lines.push(signoff, "");
   lines.push(input.studio);
 
+  // Owner, 16 Dec 2026: every reminder names the child, in the subject too.
   let subject: string;
   if (input.signLink) {
     subject = he
-      ? (input.isToday ? "שיעור ניסיון היום: צעד אחד קטן" : "שיעור הניסיון: צעד אחד קטן")
-      : (input.isToday ? "Trial class today: one quick step" : "Your trial class: one quick step");
+      ? (input.isToday
+        ? `שיעור ניסיון${child ? ` של ${child}` : ""} היום: צעד אחד קטן`
+        : `שיעור הניסיון${child ? ` של ${child}` : ""}: צעד אחד קטן`)
+      : (input.isToday
+        ? `${child ? `${child}'s trial` : "Trial"} class today: one quick step`
+        : `${child ? `${child}'s` : "Your"} trial class: one quick step`);
   } else if (kind === "booked") {
-    subject = he ? "שיעור הניסיון החינמי שמור" : "Your free trial class is booked";
+    subject = he
+      ? `שיעור הניסיון החינמי${child ? ` של ${child}` : ""} שמור`
+      : `${child ? `${child}'s` : "Your"} free trial class is booked`;
   } else {
-    subject = he ? "נתראה היום בשיעור הניסיון!" : "See you today at the trial class!";
+    subject = he
+      ? `נתראה היום בשיעור הניסיון${child ? ` של ${child}` : ""}!`
+      : `See you today at ${child ? `${child}'s` : "the"} trial class!`;
   }
   return { subject, body: lines.join("\n") };
 }

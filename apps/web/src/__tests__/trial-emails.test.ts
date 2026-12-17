@@ -85,7 +85,7 @@ describe('trial config', () => {
 describe('trial emails', () => {
   it('booked: see you today, with time, Jewish date, where and what to wear, English then Hebrew', () => {
     const { subject, body } = trialEmail(base, 'morning');
-    expect(subject).toBe('See you today at the trial class! | נתראה היום בשיעור הניסיון!');
+    expect(subject).toBe("See you today at Noa's trial class! | נתראה היום בשיעור הניסיון של Noa!");
     expect(body.startsWith(HEBREW_BELOW_NOTE)).toBe(true);
     expect(body).toContain("See you today at Noa's trial class (Kita 3-5)!");
     expect(body).toContain('When: today, Wednesday 2 December (22 Kislev), at 5:15–6:00');
@@ -99,14 +99,14 @@ describe('trial emails', () => {
   it('not signed: one quick step, with the sign link in both languages', () => {
     const link = 'https://studio.example/trial?t=abc';
     const { subject, body } = trialEmail({ ...base, signLink: link }, 'morning');
-    expect(subject).toBe('Trial class today: one quick step | שיעור ניסיון היום: צעד אחד קטן');
+    expect(subject).toBe("Noa's trial class today: one quick step | שיעור ניסיון של Noa היום: צעד אחד קטן");
     expect(body.split(link)).toHaveLength(3);
     expect(body).toContain('sign our form, which books the place');
   });
 
   it('confirmation after signing, before the day', () => {
     const { subject, body } = trialEmail({ ...base, isToday: false }, 'booked');
-    expect(subject).toBe('Your free trial class is booked | שיעור הניסיון החינמי שמור');
+    expect(subject).toBe("Noa's free trial class is booked | שיעור הניסיון החינמי של Noa שמור");
     expect(body).toContain("Noa's free trial class (Kita 3-5) is booked.");
     expect(body).toContain('When: Wednesday 2 December (22 Kislev), at 5:15–6:00');
   });

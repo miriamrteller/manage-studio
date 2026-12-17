@@ -57,6 +57,8 @@ export declare const CUSTOM_TYPES: QuestionType[];
 export interface PresetSetting {
     enabled: boolean;
     required: boolean;
+    /** The studio's own wording of the ready-made question (e.g. "Daughter's first name"). */
+    label?: Bilingual;
 }
 export interface CustomQuestion {
     /** Stable id; answers are stored under `c_<id>`. */
