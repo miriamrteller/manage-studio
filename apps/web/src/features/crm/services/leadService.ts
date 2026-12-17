@@ -2,6 +2,7 @@ import { BaseService } from '@/services/base.service';
 import { supabase } from '@/lib/supabase';
 import type { Tenant } from '@shared/schemas';
 import type { StoredAnswer } from '@shared/index';
+import type { LeadChannel } from '@shared/leadChannels';
 
 /**
  * CRM leads — pipeline inquiries, a separate entity from students/families
@@ -29,12 +30,6 @@ export function stagesFor(teachesClasses: boolean, current?: LeadStage): readonl
   return current && !base.includes(current) ? [...base, current] : base;
 }
 
-export const LEAD_CHANNELS = [
-  'email', 'website', 'whatsapp', 'linkedin', 'instagram',
-  'facebook', 'google', 'sms', 'flyer', 'direct',
-  'phone', 'walk_in', 'referral', 'other',
-] as const;
-export type LeadChannel = (typeof LEAD_CHANNELS)[number];
 
 export interface Lead {
   id: string;

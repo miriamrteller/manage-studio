@@ -1,4 +1,5 @@
 import { supabase } from '../../../lib/supabase';
+import { FEEDBACK_SCREENSHOT_BUCKET } from '@shared/storageBuckets';
 
 export const FEEDBACK_STATUSES = ['new', 'planned', 'done', 'not_doing'] as const;
 export type FeedbackStatus = (typeof FEEDBACK_STATUSES)[number];
@@ -64,7 +65,7 @@ export async function setFeedbackStatus(id: string, status: FeedbackStatus): Pro
 
 /** A link to the private screenshot that works for one minute. */
 export async function screenshotUrl(path: string): Promise<string> {
-  const { data, error } = await supabase.storage.from('feedback-screenshots').createSignedUrl(path, 60);
+  const { data, error } = await supabase.storage.from(FEEDBACK_SCREENSHOT_BUCKET).createSignedUrl(path, 60);
   if (error || !data?.signedUrl) throw new Error('Failed to open screenshot');
   return data.signedUrl;
 }

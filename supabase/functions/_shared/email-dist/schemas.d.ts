@@ -119,8 +119,8 @@ export declare const PersonSchema: z.ZodObject<{
     media_consent: z.ZodDefault<z.ZodBoolean>;
     status: z.ZodDefault<z.ZodEnum<{
         active: "active";
-        inactive: "inactive";
         withdrawn: "withdrawn";
+        inactive: "inactive";
     }>>;
     waiver_accepted_at: z.ZodOptional<z.ZodNullable<z.ZodString>>;
     waiver_version: z.ZodOptional<z.ZodNullable<z.ZodString>>;
@@ -287,9 +287,9 @@ export declare const OfferingSchema: z.ZodObject<{
     early_price_per_class_minor: z.ZodOptional<z.ZodNullable<z.ZodNumber>>;
     min_price_per_class_minor: z.ZodOptional<z.ZodNullable<z.ZodNumber>>;
     status: z.ZodDefault<z.ZodEnum<{
-        full: "full";
-        cancelled: "cancelled";
         active: "active";
+        cancelled: "cancelled";
+        full: "full";
     }>>;
     waiver_required: z.ZodDefault<z.ZodBoolean>;
     location: z.ZodOptional<z.ZodNullable<z.ZodString>>;
@@ -379,12 +379,12 @@ export declare const EngagementSchema: z.ZodObject<{
     age_at_season_start: z.ZodOptional<z.ZodNullable<z.ZodNumber>>;
     status: z.ZodDefault<z.ZodEnum<{
         pending_waiver: "pending_waiver";
-        cancelled: "cancelled";
-        active: "active";
         pending_payment: "pending_payment";
-        withdrawn: "withdrawn";
+        active: "active";
         admin_review: "admin_review";
         pending_offer: "pending_offer";
+        cancelled: "cancelled";
+        withdrawn: "withdrawn";
     }>>;
     payment_received_at: z.ZodOptional<z.ZodNullable<z.ZodString>>;
     cancelled_at: z.ZodOptional<z.ZodNullable<z.ZodString>>;
@@ -720,8 +720,8 @@ export declare const ConsentTemplateSchema: z.ZodObject<{
     version: z.ZodNumber;
     version_hash: z.ZodString;
     status: z.ZodEnum<{
-        draft: "draft";
         active: "active";
+        draft: "draft";
         archived: "archived";
         approved: "approved";
     }>;

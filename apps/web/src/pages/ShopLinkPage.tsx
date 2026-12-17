@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { PhotoShopLinkService, shopGalleryPath } from '@/features/jobs/services/photoShopLinkService';
-import { CLIENT_PORTAL_PATH } from '@/features/jobs/components/BackToPortalButton';
+import { CLIENT_PORTAL_PATH } from '@shared/appPaths';
 
 /**
  * /shop/:token — the link the studio sends with "Send shop link". Signs the client in

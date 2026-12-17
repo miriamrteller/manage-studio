@@ -15,6 +15,7 @@ import {
 } from '@/lib/authCallback';
 import { linkGuardianForEngagement, linkMyGuardianAccounts } from '@/features/enrolment/linkAuthUser';
 import { hasParentRole } from '@/lib/parentRoles';
+import { CLIENT_PORTAL_PATH } from '@shared/appPaths';
 
 /**
  * AuthCallbackPage: Handles magic link callback after Supabase email auth
@@ -136,7 +137,7 @@ export default function AuthCallbackPage() {
         try {
           await linkGuardianForEngagement(engagementId);
           sessionStorage.removeItem('portalEngagementId');
-          navigate('/dashboard/portal', {
+          navigate(CLIENT_PORTAL_PATH, {
             replace: true,
             state: {
               highlightEngagementId: engagementId,

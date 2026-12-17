@@ -1,13 +1,9 @@
 import { supabase } from '@/lib/supabase';
 import { checkScreenshot, isMonitoringEnabled, sendProblemReport } from './index';
 import { scrubPath, scrubText } from './scrub';
+import { FEEDBACK_SCREENSHOT_BUCKET } from '@shared/storageBuckets';
+import type { FeedbackKind } from '@shared/feedback';
 
-/** What a studio admin is sending: something broken, an idea, or a request for help. */
-export const FEEDBACK_KINDS = ['bug', 'idea', 'help'] as const;
-export type FeedbackKind = (typeof FEEDBACK_KINDS)[number];
-
-/** Private bucket, one folder per studio. Only the platform owner can read it. */
-export const FEEDBACK_SCREENSHOT_BUCKET = 'feedback-screenshots';
 
 const EXTENSIONS: Record<string, string> = { 'image/png': 'png', 'image/jpeg': 'jpg', 'image/webp': 'webp' };
 

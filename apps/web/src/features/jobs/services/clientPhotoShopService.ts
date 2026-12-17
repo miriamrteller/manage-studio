@@ -111,10 +111,6 @@ export function joinWithOr(parts: string[], or: string): string {
   return `${parts.slice(0, -1).join(', ')} ${or} ${parts[parts.length - 1]}`;
 }
 
-/** The order's payment page in the client's portal (also linked from the emails). */
-export function photoOrderPaymentPath(engagementId: string, orderId: string): string {
-  return `/dashboard/portal/photo-order/${engagementId}/${orderId}`;
-}
 
 function fileToBase64(file: Blob): Promise<string> {
   return new Promise((resolve, reject) => {

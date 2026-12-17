@@ -1,11 +1,5 @@
-import { NON_TERMINAL_ENGAGEMENT_STATUSES } from './enrolmentTransitions';
+import { ENROLMENT_BLOCKING_DUPLICATE_STATUSES } from '@shared/enrolmentStatuses';
 import type { Engagement } from '@shared/schemas';
-
-/** Statuses that block creating another enrolment for the same class + term. */
-export const ENROLMENT_BLOCKING_DUPLICATE_STATUSES = [
-  ...NON_TERMINAL_ENGAGEMENT_STATUSES,
-  'pending_waiver',
-] as const;
 
 export function buildEnrolledOfferingKey(offeringId: string, seasonId: string): string {
   return `${offeringId}:${seasonId}`;

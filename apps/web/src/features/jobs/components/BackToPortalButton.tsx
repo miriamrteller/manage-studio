@@ -3,9 +3,9 @@ import { useNavigate } from 'react-router-dom';
 import { Button, type ButtonProps } from '@/components/ui/button';
 import { useCurrentUser } from '@/hooks/useCurrentUser';
 import { hasParentRole } from '@/lib/parentRoles';
+import { CLIENT_PORTAL_PATH } from '@shared/appPaths';
 
 /** The client portal route (PortalDashboard renders ClientPortal for photographers). */
-export const CLIENT_PORTAL_PATH = '/dashboard/portal';
 
 /**
  * Where "Back to my bookings" goes: a signed-in client straight to the

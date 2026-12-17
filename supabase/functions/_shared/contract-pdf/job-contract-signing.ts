@@ -15,6 +15,7 @@ import {
 import { tenantBaseUrl } from "../tenant-url.ts";
 import { CONTRACT_PDF_BUCKET, CONTRACT_PDF_CONTENT_TYPE, contractPdfFilename, hasStoredPdf } from "./evidence.ts";
 import { formatSignedAt } from "./render.ts";
+import { CLIENT_PORTAL_PATH } from "../email-dist/appPaths.js";
 
 /** Emailed download links live this long; the admin page and client portal mint fresh ones on demand. */
 export const EMAIL_LINK_TTL_SECONDS = 72 * 3600;
@@ -225,7 +226,7 @@ export async function notifyJobContractSigned(
           packageName: clientJob.fields.package,
           signedAt: formatSignedAt(evidence.signedAt, clientLanguage),
           recipientName: clientJob.fields.client_name,
-          downloadUrl: signedUrl ?? `${base}/dashboard/portal`,
+          downloadUrl: signedUrl ?? `${base}${CLIENT_PORTAL_PATH}`,
         },
         attachments,
       }, deps.send);

@@ -14,6 +14,7 @@ import {
 import { hasParentRole } from '@/lib/parentRoles';
 import { hasTeacherRole } from '@/lib/teacherRoles';
 import { isPlatformAppHost } from '@/lib/resolveTenantSubdomain';
+import { CLIENT_PORTAL_PATH } from '@shared/appPaths';
 
 /**
  * DashboardRedirectPage: Smart redirect based on user role
@@ -101,7 +102,7 @@ export default function DashboardRedirectPage() {
     } else if (hasTeacherRole(user.role)) {
       navigate('/teach', { replace: true });
     } else if (hasParentRole(user.role)) {
-      navigate('/dashboard/portal', { replace: true });
+      navigate(CLIENT_PORTAL_PATH, { replace: true });
     } else if (user.role.some((r: string) => ['student', 'adult_student'].includes(r))) {
       navigate('/dashboard/student', { replace: true });
     } else {

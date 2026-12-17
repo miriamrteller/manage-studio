@@ -1,17 +1,4 @@
-import type { Engagement } from '@shared/schemas';
-
-export const CANCELLABLE_PRE_PAYMENT_STATUSES = [
-  'pending_payment',
-  'admin_review',
-  'pending_offer',
-] as const;
-
-export const NON_TERMINAL_ENGAGEMENT_STATUSES = [
-  ...CANCELLABLE_PRE_PAYMENT_STATUSES,
-  'active',
-] as const;
-
-export type EngagementStatus = Engagement['status'];
+import type { EngagementStatus } from '@shared/enrolmentStatuses';
 
 export type CancelPrePaymentResult =
   | { allowed: true }

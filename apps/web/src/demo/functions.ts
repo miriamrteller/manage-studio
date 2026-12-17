@@ -9,6 +9,7 @@ import { canRead } from './rls';
 import { ADMIN_EMAIL, DEMO_CONTRACT_HOST, TENANT_ID } from './seed';
 import { formatCurrency } from '@shared/format';
 import { isCollectable } from '@shared/jobPaymentRequestState';
+import { CLIENT_PORTAL_PATH } from '@shared/appPaths';
 
 function rows(ctx: DemoContext, table: string): Row[] {
   return ctx.db[table] ?? (ctx.db[table] = []);
@@ -177,7 +178,7 @@ export const baseFunctions: Record<string, FunctionHandler> = {
     if (deposit && isCollectable(String(deposit.status))) {
       return { next: 'pay_deposit', payPath: `/pay/${String(deposit.public_token)}`, amountMinor: deposit.amount_minor, currency: deposit.currency };
     }
-    return { next: 'portal', portalPath: '/dashboard/portal', reason: deposit ? 'deposit_paid' : 'no_deposit' };
+    return { next: 'portal', portalPath: CLIENT_PORTAL_PATH, reason: deposit ? 'deposit_paid' : 'no_deposit' };
   },
 
   'waiver-viewed': () => ({

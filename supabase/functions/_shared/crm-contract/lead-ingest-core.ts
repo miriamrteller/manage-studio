@@ -17,6 +17,7 @@ import { sendHtmlEmail } from "../email-client.ts";
 import { resolveTenantSender } from "../notification-from.ts";
 import { tenantBaseUrl } from "../tenant-url.ts";
 import { localeFor } from "../email-dist/format.js";
+import type { LeadChannel } from "../email-dist/leadChannels.js";
 
 export interface LeadFields {
   name: string;
@@ -39,13 +40,6 @@ export interface LeadTenant {
 /** Columns every caller must select from `tenants` for this module to work. */
 export const LEAD_TENANT_COLUMNS =
   "id, name, subdomain, language_default, contact_email, from_email, from_email_verified_at";
-
-export const LEAD_CHANNELS = [
-  "email", "website", "whatsapp", "linkedin", "instagram",
-  "facebook", "google", "sms", "flyer", "direct",
-  "phone", "walk_in", "referral", "other",
-] as const;
-export type LeadChannel = (typeof LEAD_CHANNELS)[number];
 
 /** Tags a public link may carry (?src=). Manual-only channels (phone, walk_in, …) are not accepted from links. */
 const LINK_CHANNELS: ReadonlySet<string> = new Set([

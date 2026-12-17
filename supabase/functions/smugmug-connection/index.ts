@@ -31,7 +31,6 @@ import {
   PENDING_TTL_SECONDS,
   pendingMatches,
   sameString,
-  SMUGMUG_CALLBACK_PATH,
   SmugMugError,
   testSmugMugConnection,
 } from "../_shared/photo-shop/smugmug/oauth.ts";
@@ -42,6 +41,7 @@ import {
   SmugMugShapeError,
   suggestAlbum,
 } from "../_shared/photo-shop/smugmug/api.ts";
+import { SMUGMUG_CALLBACK_PATH } from "../_shared/email-dist/appPaths.js";
 
 const FEATURE = "billing:photo_shop";
 // The platform origin (https://app.opalswift.com in production): the callback is the same

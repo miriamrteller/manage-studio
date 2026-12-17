@@ -44,6 +44,12 @@ comes back, and names the file and line.
 | Receipts sent per request from Finance import | `packages/shared/src/importedReceipts.ts` |
 | Which tax document was issued, and each provider's document codes | `packages/shared/src/documentKind.ts` |
 | VAT rate on a date, and the VAT in a paid amount | `packages/shared/src/vat.ts` |
+| Enrolment statuses, and which are open, cancellable or block a second enrolment | `packages/shared/src/enrolmentStatuses.ts` |
+| Client portal, photo order and SmugMug callback addresses | `packages/shared/src/appPaths.ts` |
+| Photo shop and feedback storage buckets | `packages/shared/src/storageBuckets.ts` |
+| Lead channels | `packages/shared/src/leadChannels.ts` |
+| Feedback kinds (bug, idea, help) | `packages/shared/src/feedback.ts` |
+| Self-serve sign-up marker | `packages/shared/src/selfServeSignup.ts` |
 | Photo shop cart total | `private.photo_cart_digital` in the database; `photoCartTotal` in `packages/shared/src/photoShop.ts` shows it in the cart, checked on the same carts |
 
 ## Done
@@ -187,7 +193,19 @@ comes back, and names the file and line.
   They now use `localeFor` like every other screen, and the unused files are
   deleted.
 
+**Shared constants (fourteenth step).**
+
+- The app and the server each declared the client portal address, the SmugMug
+  callback address, the photo shop bucket, the lead channels, the feedback
+  kinds, the self-serve sign-up marker and the enrolment statuses that block a
+  second enrolment. Each now has one home in `packages/shared`, and the
+  enrolment status list feeds the engagement schema too.
+- The portal address was also typed out in about 15 links and emails. They all
+  use `CLIENT_PORTAL_PATH` or `photoOrderPaymentPath` now, and a guard keeps
+  those addresses and the shared bucket names in their homes (the route tables
+  list every page and are left as they are).
+
 ## Next
 
-The holiday calendar's server copy (above), then the other names in the
-guard's "still to move" list.
+The types still in the guard's "still to move" list, then the holiday
+calendar's server copy (above).

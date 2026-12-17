@@ -1,11 +1,8 @@
 import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/button';
 import { EnrolmentStatusAction, type EnrolmentLinkContext } from '@/features/enrolment/components/EnrolmentStatusAction';
-import {
-  CANCELLABLE_PRE_PAYMENT_STATUSES,
-  canCancelPrePaymentEnrolment,
-  type EngagementStatus,
-} from '@/features/enrolment/lib/enrolmentTransitions';
+import { CANCELLABLE_PRE_PAYMENT_STATUSES, type EngagementStatus } from '@shared/enrolmentStatuses';
+import { canCancelPrePaymentEnrolment } from '@/features/enrolment/lib/enrolmentTransitions';
 import { isPendingEnrolmentActionStatus } from '@/features/enrolment/lib/pendingEnrolmentAction';
 export const ENROLMENT_STATUS_COLORS: Record<string, { bg: string; text: string }> = {
   active: { bg: 'var(--color-success-light)', text: 'var(--color-success)' },

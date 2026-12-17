@@ -1,4 +1,5 @@
 import type { SupabaseClient } from "https://esm.sh/@supabase/supabase-js@2.105.3";
+import { PHOTO_SHOP_BUCKET } from "../email-dist/storageBuckets.js";
 
 /**
  * Photo shop galleries.
@@ -96,7 +97,6 @@ export function mockGalleryPhotos(galleryKey: string): GalleryPhoto[] {
 /** Lists a shoot's uploaded previews (key = photo id) with signed URLs, in upload order. */
 export type UploadedPhotoSource = (galleryKey: string) => Promise<GalleryPhoto[]>;
 
-export const PHOTO_SHOP_BUCKET = "photo-shop-photos";
 /** How long a client's preview link works. */
 export const PREVIEW_URL_SECONDS = 60 * 60;
 

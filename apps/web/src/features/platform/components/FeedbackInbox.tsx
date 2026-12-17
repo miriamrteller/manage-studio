@@ -2,7 +2,7 @@ import { useId, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Bug, LifeBuoy, Lightbulb, type LucideIcon } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import { FEEDBACK_KINDS, type FeedbackKind } from '@/lib/monitoring/sendFeedback';
+import { FEEDBACK_KINDS, type FeedbackKind } from '@shared/feedback';
 import { useFeedback, useSetFeedbackStatus } from '../hooks/useFeedbackAdmin';
 import {
   FEEDBACK_STATUSES,

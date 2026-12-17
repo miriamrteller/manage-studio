@@ -5,7 +5,7 @@ import { EngagementSchema, type Engagement } from '@shared/schemas';
 import { z } from 'zod';
 import type { Tenant } from '@shared/schemas';
 import { ensureBillingAccountForStudent } from '@/features/billing/ensureBillingAccountForStudent';
-import { ENROLMENT_BLOCKING_DUPLICATE_STATUSES } from './lib/enrolled-offerings';
+import { ENROLMENT_BLOCKING_DUPLICATE_STATUSES } from '@shared/enrolmentStatuses';
 import { isAgeEligible, personAgeAtSeasonStart } from './lib/check-requirements';
 
 const EnrolmentStatusSchema = z.enum([

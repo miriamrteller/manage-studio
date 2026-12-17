@@ -8,6 +8,7 @@ import { PROOF_METHODS, type PayDirectMethod } from '@shared/paymentMethods';
 import { formatDueDate } from '@/features/jobs/lib/jobPaymentFormat';
 import { payWaysLabel } from '@/features/jobs/lib/payDirectLabel';
 import { formatCurrency } from '@shared/format';
+import { CLIENT_PORTAL_PATH } from '@shared/appPaths';
 
 /**
  * The payment page of one photo order (owner, 22 Nov 2026): after sending the order from the
@@ -55,7 +56,7 @@ export default function PhotoOrderPaymentPage() {
   const error = failed instanceof ClientPhotoShopError ? failed.code : failed ? 'server_error' : null;
 
   const back = (
-    <Link to="/dashboard/portal" className="text-sm font-medium underline">
+    <Link to={CLIENT_PORTAL_PATH} className="text-sm font-medium underline">
       {t('pages.client_portal.photo_shop.payment_back')}
     </Link>
   );

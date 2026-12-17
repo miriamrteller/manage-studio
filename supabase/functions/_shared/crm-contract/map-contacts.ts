@@ -139,7 +139,7 @@ const LEAD_STAGES: Record<string, StageV1> = {
   won: "Won",
   lost: "Lost",
 };
-const LEAD_CHANNELS: Record<string, ChannelV1> = {
+const CONTRACT_CHANNELS: Record<string, ChannelV1> = {
   email: "Email",
   website: "Website",
   whatsapp: "WhatsApp",
@@ -290,7 +290,7 @@ export function mapContacts(input: CrmContactsInput): ContactsResponseV1 {
       email: nonEmpty(lead.email),
       phone: nonEmpty(lead.phone),
       stage: LEAD_STAGES[lead.stage] ?? "New",
-      channel: LEAD_CHANNELS[lead.channel] ?? "Website",
+      channel: CONTRACT_CHANNELS[lead.channel] ?? "Website",
       dealValue: lead.deal_value_minor !== null ? minorToMajor(Math.round(lead.deal_value_minor)) : null,
       lastContactedAt: lead.last_contacted_at,
       nextFollowUpAt: lead.next_follow_up_at,

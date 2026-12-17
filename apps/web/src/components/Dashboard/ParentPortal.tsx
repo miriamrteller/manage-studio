@@ -27,6 +27,7 @@ import { PersonConsentPanel } from '@/components/legal/PersonConsentPanel';
 import { PortalClassCards } from '@/features/class-cards/components/PortalClassCards';
 import { PortalShop, type ShopPerson } from '@/features/shop/components/PortalShop';
 import { formatCurrency } from '@shared/format';
+import { CLIENT_PORTAL_PATH } from '@shared/appPaths';
 
 export function ParentPortal() {
   const tenant = useTenant();
@@ -189,7 +190,7 @@ export function ParentPortal() {
             navigate('/enrol', {
               state: {
                 personId: guardian.personId,
-                from: '/dashboard/portal',
+                from: CLIENT_PORTAL_PATH,
                 mode: 'parent',
               },
             })
@@ -200,7 +201,7 @@ export function ParentPortal() {
       {guardianMissing && !guardian && (
         <GuardianSetupRequiredCard
           onCompleteProfile={() =>
-            navigate('/enrol', { state: { from: '/dashboard/portal', mode: 'parent' } })
+            navigate('/enrol', { state: { from: CLIENT_PORTAL_PATH, mode: 'parent' } })
           }
         />
       )}
@@ -283,7 +284,7 @@ export function ParentPortal() {
                         variant="outline"
                         size="sm"
                         onClick={() =>
-                          navigate('/enrol', { state: { personId: child.id, from: '/dashboard/portal' } })
+                          navigate('/enrol', { state: { personId: child.id, from: CLIENT_PORTAL_PATH } })
                         }
                       >
                         {t('pages.classes.enrol')}

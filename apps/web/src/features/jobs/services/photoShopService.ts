@@ -1,4 +1,5 @@
 import { supabase } from '@/lib/supabase';
+import { PHOTO_SHOP_BUCKET } from '@shared/storageBuckets';
 
 /**
  * Photo shop (beta, flag billing:photo_shop). The studio uploads low-res
@@ -8,7 +9,6 @@ import { supabase } from '@/lib/supabase';
  * 20261110120000_photo_shop_uploads.sql.
  */
 
-export const PHOTO_SHOP_BUCKET = 'photo-shop-photos';
 /** Clients' payment screenshots (private; studio admins read their own studio's). */
 export const PHOTO_ORDER_PROOF_BUCKET = 'photo-order-proofs';
 /** How long the studio's own thumbnail links work. */

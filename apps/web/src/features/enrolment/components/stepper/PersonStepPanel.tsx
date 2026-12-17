@@ -9,6 +9,7 @@ import type { EnrolmentContextValue } from '../../hooks/useEnrolmentContext';
 import type { AgeOverrideState } from '../../hooks/useAgeOverride';
 import { AgeOverridePanel } from '../AgeOverridePanel';
 import { friendlyError } from '@/lib/userError';
+import { CLIENT_PORTAL_PATH } from '@shared/appPaths';
 
 /**
  * The "who is enrolling" step: loading/error and status notices around the
@@ -68,7 +69,7 @@ export function PersonStepPanel({
               : t('pages.enrolment.already_enrolled_preselected')}
           </p>
           {user && hasParentRole(user.role) && enrolmentContext.mode !== 'admin' && (
-            <Button type="button" variant="primary" onClick={() => navigate('/dashboard/portal')}>
+            <Button type="button" variant="primary" onClick={() => navigate(CLIENT_PORTAL_PATH)}>
               {t('pages.portal.view_enrolment')}
             </Button>
           )}

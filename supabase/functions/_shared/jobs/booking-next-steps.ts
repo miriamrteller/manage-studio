@@ -11,8 +11,7 @@
  */
 import { contractLinkBlocker, type ContractLinkJob } from "./contract-sign-link.ts";
 import { isCollectable } from "../email-dist/jobPaymentRequestState.js";
-
-export const CLIENT_PORTAL_PATH = "/dashboard/portal";
+import { CLIENT_PORTAL_PATH } from "../email-dist/appPaths.js";
 
 export function depositPayPath(publicToken: string): string {
   return `/pay/${encodeURIComponent(publicToken)}`;

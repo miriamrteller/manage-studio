@@ -23,6 +23,7 @@ import type { PayPlan } from '@shared/termPricing';
 import { ConfirmDirectPayment } from '@/features/pay-direct/ConfirmDirectPayment';
 import { invalidateAfterOfflinePayment } from '@/features/students/lib/offlinePaymentCaches';
 import { friendlyError } from '@/lib/userError';
+import { CLIENT_PORTAL_PATH } from '@shared/appPaths';
 
 interface AuthenticatedCompletionViewProps {
   engagementId: string | undefined;
@@ -147,7 +148,7 @@ export function AuthenticatedCompletionView({ engagementId }: AuthenticatedCompl
   const finishCompletion = async () => {
     if (user && hasParentRole(user.role)) {
       await queryClient.invalidateQueries({ queryKey: ['parent-portal'] });
-      navigate('/dashboard/portal', {
+      navigate(CLIENT_PORTAL_PATH, {
         state: buildPortalHighlightState({
           id: context.engagementId,
           person_id: context.personId,
