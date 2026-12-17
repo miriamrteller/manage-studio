@@ -5,6 +5,8 @@ import { Button } from '@/components/ui/button';
 import { supabase } from '@/lib/supabase';
 import type { QuoteDetail } from '../services/quoteService';
 import { friendlyError } from '@/lib/userError';
+import { EditEmailSection } from '@/features/email-texts/EditEmailSection';
+import { useReleasedEditableEmail } from '@/features/email-texts/useEditableEmail';
 
 /**
  * After acceptance: link to the shoot, and — when the quote asked for it — send
@@ -15,6 +17,8 @@ export function AcceptedQuotePanel({ quote }: { quote: QuoteDetail }) {
   const { t } = useTranslation();
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState<{ ok: boolean; text: string } | null>(null);
+  // The studio's own words in the contract email (owner, 17 Dec 2026).
+  const words = useReleasedEditableEmail('contract_link');
 
   if (quote.status !== 'accepted' || !quote.engagement_id) return null;
   const engagementId = quote.engagement_id;
@@ -23,6 +27,10 @@ export function AcceptedQuotePanel({ quote }: { quote: QuoteDetail }) {
     if (!quote.client_email) return;
     setBusy(true);
     setMessage(null);
+    if (!(await words.save())) {
+      setBusy(false);
+      return;
+    }
     const { data, error } = await supabase.functions.invoke('send-job-contract-link', {
       body: { engagementId, recipientEmail: quote.client_email },
     });
@@ -45,6 +53,9 @@ export function AcceptedQuotePanel({ quote }: { quote: QuoteDetail }) {
           </Button>
         )}
       </div>
+      {quote.send_contract_on_accept && quote.client_email && (
+        <EditEmailSection ed={words} disabled={busy} hint={t('email_texts.hint_contract_link')} />
+      )}
       {quote.send_contract_on_accept && !quote.client_email && (
         <p className="text-sm text-muted-foreground">{t('pages.quotes.send.no_email')}</p>
       )}

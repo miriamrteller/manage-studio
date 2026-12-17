@@ -6,6 +6,8 @@ import { Modal } from '@/components/ui/modal';
 import { Button } from '@/components/ui/button';
 import { useTenant } from '@/hooks/useTenant';
 import { friendlyError } from '@/lib/userError';
+import { EditEmailSection } from '@/features/email-texts/EditEmailSection';
+import { useReleasedEditableEmail } from '@/features/email-texts/useEditableEmail';
 import { useClasses } from '../hooks/useClasses';
 import { formatClassAgeRange } from '../lib/formatClassAgeRange';
 import {
@@ -80,6 +82,8 @@ export function MoveStudentsDialog({
   const [fromId, setFromId] = useState<string | null>(wholeClass ? (fromClassId ?? null) : null);
   const [toId, setToId] = useState<string>('');
   const [notify, setNotify] = useState(true);
+  // The studio's own words in the parents' email (owner, 17 Dec 2026).
+  const words = useReleasedEditableEmail('class_move');
   const [hidden, setHidden] = useState<Set<string>>(new Set());
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -154,6 +158,7 @@ export function MoveStudentsDialog({
     setBusy(true);
     setError(null);
     try {
+      if (notify && !(await words.save())) return;
       const res = await moveStudents({
         fromClassId: fromId,
         toClassId: toId,
@@ -275,6 +280,7 @@ export function MoveStudentsDialog({
               <input type="checkbox" checked={notify} onChange={(e) => setNotify(e.target.checked)} />
               {t('move_students.notify')}
             </label>
+            {notify && <EditEmailSection ed={words} disabled={busy} hint={t('email_texts.hint_class_move')} />}
           </>
         )}
 

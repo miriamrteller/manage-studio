@@ -14,7 +14,8 @@ import { sendHtmlEmail } from "./email-client.ts";
 import { resolveTenantSender, type TenantSenderInput } from "./notification-from.ts";
 import { tenantBaseUrl } from "./tenant-url.ts";
 import { signUnsubscribeToken } from "./unsubscribe-token.ts";
-import { enrolLinkUrl, enrolReminderEmail, parseEnrolText } from "./email-dist/leadShare.js";
+import { enrolLinkUrl, enrolReminderEmail } from "./email-dist/leadShare.js";
+import { parseEmailTexts } from "./email-dist/emailTexts.js";
 import { addDays, classOnDate, formatDay, formatTime, type ReminderOffering, type ReminderSession } from "./class-reminders.ts";
 import {
   ENROL_AUTO,
@@ -35,6 +36,13 @@ const ENROLLED = ["active", "pending_payment"];
 /** Leads older than this can't be in any reminder window (60 days after a trial within a month). */
 const LOOKBACK_DAYS = 90;
 
+/** "Noa Levi" -> "Noa"; a name the parent typed as "Noa and Tamar" stays whole. */
+export function firstNameOf(name: string): string {
+  const t = name.trim();
+  if (/(,|&|\band\b|\sו)/.test(t)) return t;
+  return t.split(/\s+/)[0] ?? t;
+}
+
 interface LeadRow {
   id: string;
   name: string | null;
@@ -46,6 +54,8 @@ interface LeadRow {
   answers: unknown;
   trial_requested_at: string | null;
   trial_waiver_evidence_id: string | null;
+  child_name: string | null;
+  trial_person_id: string | null;
 }
 
 interface TrialRow {
@@ -130,7 +140,7 @@ async function blockedEmails(service: SupabaseClient, tenantId: string, emails: 
 /** One studio's automatic enrol reminders for today. Throws only on a failed read. */
 export async function runEnrolReminders(
   service: SupabaseClient,
-  tenant: TrialTenant & { language_default?: string | null },
+  tenant: TrialTenant & { language_default?: string | null; email_texts?: unknown },
   today: string,
   isOff: (date: string) => boolean,
   counts: Counts,
@@ -149,7 +159,9 @@ export async function runEnrolReminders(
   const since = new Date(Date.now() - LOOKBACK_DAYS * 24 * 3600 * 1000).toISOString();
   const { data: leadRows, error: leadError } = await service
     .from("leads")
-    .select("id, name, email, stage, created_at, offering_id, converted_engagement_id, answers, trial_requested_at, trial_waiver_evidence_id")
+    .select(
+      "id, name, email, stage, created_at, offering_id, converted_engagement_id, answers, trial_requested_at, trial_waiver_evidence_id, child_name, trial_person_id",
+    )
     .eq("tenant_id", tenant.id)
     .not("email", "is", null)
     .not("stage", "in", "(won,lost)")
@@ -187,6 +199,23 @@ export async function runEnrolReminders(
     seenConsent.add(c.lead_id);
     if (!c.granted) leadStopped.add(c.lead_id);
   }
+
+  // Who it is about (owner, 16 Dec 2026: every reminder names the child): the child
+  // on their trial form (a person with no email of her own), else the name on the
+  // enquiry form.
+  const trialPersonIds = [...new Set(leads.map((l) => l.trial_person_id).filter((id): id is string => !!id))];
+  const { data: trialPeople } = trialPersonIds.length
+    ? await service.from("people").select("id, name, email").eq("tenant_id", tenant.id).in("id", trialPersonIds)
+    : { data: [] };
+  const trialChild = new Map<string, string>();
+  for (const p of (trialPeople ?? []) as Array<{ id: string; name: string | null; email: string | null }>) {
+    if (!p.email && p.name?.trim()) trialChild.set(p.id, p.name.trim());
+  }
+  const childNamesOf = (lead: LeadRow): string[] => {
+    const fromTrial = lead.trial_person_id ? trialChild.get(lead.trial_person_id) : undefined;
+    const name = fromTrial ?? lead.child_name?.trim();
+    return name ? [firstNameOf(name)] : [];
+  };
 
   const blocked = await blockedEmails(service, tenant.id, [...new Set(leads.map((l) => lower(l.email)))]);
 
@@ -302,8 +331,9 @@ export async function runEnrolReminders(
       classNames: offering ? [offering.name] : null,
       nextClass,
       stopUrl,
-      // The studio's own words, when it wrote some (owner, 16 Dec 2026).
-      text: parseEnrolText(tenant.class_reminders),
+      // The studio's own words, when it wrote some (owner, 16 and 17 Dec 2026).
+      words: parseEmailTexts(tenant.email_texts, "enrol_reminder"),
+      childNames: childNamesOf(lead),
     });
 
     const { data: claim, error: claimError } = await service

@@ -15,6 +15,8 @@ import { JobPaymentRequestRow } from './JobPaymentRequestRow';
 import { ManualPaymentDialog, type ManualAction } from './ManualPaymentDialog';
 import { friendlyError } from '@/lib/userError';
 import { formatCurrency } from '@shared/format';
+import { EditEmailSection } from '@/features/email-texts/EditEmailSection';
+import { useReleasedEditableEmail } from '@/features/email-texts/useEditableEmail';
 
 interface Props {
   engagementId: string;
@@ -29,6 +31,8 @@ interface Props {
  */
 export function JobPaymentsPanel({ engagementId, packagePriceMinor }: Props) {
   const { t, i18n } = useTranslation();
+  // The studio's own words in the payment link email (owner, 17 Dec 2026).
+  const words = useReleasedEditableEmail('payment_link');
   const tenant = useTenant();
   const language = i18n.language;
   const currency = tenant?.currency ?? 'ILS';
@@ -81,6 +85,7 @@ export function JobPaymentsPanel({ engagementId, packagePriceMinor }: Props) {
   const handleSend = async (r: JobPaymentRequest) => {
     setNotice(null);
     try {
+      if (!(await words.save())) return;
       const res = await sendLink.mutateAsync(r.id);
       setNotice(t('pages.jobs.payments.linkSentTo', { email: res.recipientEmail }));
     } catch (err) {
@@ -122,6 +127,9 @@ export function JobPaymentsPanel({ engagementId, packagePriceMinor }: Props) {
             />
           ))}
         </ul>
+        {requests.some((r) => r.status === 'pending' || r.status === 'sent') && (
+          <EditEmailSection ed={words} disabled={busy} hint={t('email_texts.hint_payment_link')} />
+        )}
         {notice && <p aria-live="polite" className="text-sm">{notice}</p>}
         {showForm ? (
           <JobPaymentRequestForm

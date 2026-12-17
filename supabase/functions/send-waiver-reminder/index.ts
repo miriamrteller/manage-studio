@@ -22,6 +22,8 @@
 
 import { jsonResponse, internalError } from "../_shared/edge-runtime/cors.ts";
 import { rejectUnlessCron } from "../_shared/edge-runtime/cron-auth.ts";
+import { resolveEnrolmentNotificationRecipient } from "../_shared/enrolment-recipient.ts";
+import { classForChild } from "../_shared/collections/build-dunning-email-context.ts";
 import { createServiceClient } from "../_shared/edge-runtime/supabase.ts";
 import {
   sendRenderedEmail,
@@ -125,16 +127,23 @@ Deno.serve(withMonitoring("send-waiver-reminder", async (req) => {
     try {
       const deadline = new Date(eng.waiver_deadline);
       const msUntilDeadline = deadline.getTime() - now.getTime();
+      // A child's form goes to the parent (the account holder), not the child's
+      // own (usually empty) address, and names the child (owner, 16 Dec 2026).
+      const recipient = await resolveEnrolmentNotificationRecipient(service, eng.tenant_id, eng.person_id)
+        .catch(() => null);
       // The client's email goes in the client's own language.
       const language = await resolveEmailLanguage(service, {
         tenantId: eng.tenant_id,
-        personId: eng.person_id,
+        personId: recipient?.personId ?? eng.person_id,
         tenantDefault: eng.tenants?.language_default ?? null,
       });
-      const personEmail = eng.people?.email;
+      const personEmail = recipient?.email ?? eng.people?.email;
       const sender = eng.tenants ? resolveTenantSender(eng.tenants as unknown as TenantSenderInput) : null;
-      const recipientName = eng.people?.name ?? "there";
-      const className = eng.offerings?.name ?? "your class";
+      const recipientName = recipient?.name ?? eng.people?.name ?? "there";
+      const isChild = !!recipient && recipient.personId !== eng.person_id;
+      const className = isChild
+        ? classForChild(eng.offerings?.name ?? (language === "he" ? "השיעור" : "class"), eng.people?.name ?? null, language === "he" ? "he" : "en")
+        : eng.offerings?.name ?? "your class";
       const schoolName = eng.tenants?.name ?? "Studio";
 
       // 1. Past deadline.

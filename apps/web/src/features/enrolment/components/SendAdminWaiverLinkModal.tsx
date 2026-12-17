@@ -6,6 +6,8 @@ import { AdminEnrolmentService } from '../lib/adminEnrolmentService';
 import type { Tenant } from '@shared/schemas';
 import { NoInsuranceSendReminder } from '@/components/legal/NoInsuranceSendReminder';
 import { friendlyError } from '@/lib/userError';
+import { EditEmailSection } from '@/features/email-texts/EditEmailSection';
+import { useReleasedEditableEmail } from '@/features/email-texts/useEditableEmail';
 
 export interface SendAdminWaiverLinkModalProps {
   open: boolean;
@@ -29,6 +31,8 @@ export function SendAdminWaiverLinkModal({
   guardianName,
 }: SendAdminWaiverLinkModalProps) {
   const { t } = useTranslation();
+  // The studio's own words in the sign-the-form email (owner, 17 Dec 2026).
+  const words = useReleasedEditableEmail('waiver_link');
   const [linkEmail, setLinkEmail] = useState(guardianEmail ?? '');
   const [overrideReason, setOverrideReason] = useState('');
   const [error, setError] = useState<string | null>(null);
@@ -64,6 +68,7 @@ export function SendAdminWaiverLinkModal({
 
     setIsSubmitting(true);
     try {
+      if (!(await words.save())) return;
       const result = await AdminEnrolmentService.sendWaiverLinkEmail(tenant, {
         recipientEmail: email,
         recipientName: guardianName ?? studentName,
@@ -191,6 +196,7 @@ export function SendAdminWaiverLinkModal({
             </p>
           )}
 
+          <EditEmailSection ed={words} disabled={isSubmitting} hint={t('email_texts.hint_waiver_link')} />
           <div className="flex gap-2">
             <Button variant="outline" className="flex-1" onClick={onClose} disabled={isSubmitting}>
               {t('common.cancel')}

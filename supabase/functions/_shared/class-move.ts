@@ -65,10 +65,20 @@ function firstName(name: string | null | undefined): string {
   return (name ?? "").trim().split(/\s+/)[0] ?? "";
 }
 
+/** The studio's own words in each language (owner, 17 Dec 2026). */
+export interface MoveWords {
+  message: { en: string; he: string };
+  signoff: { en: string; he: string };
+}
+
 function oneLanguage(
   lang: "en" | "he",
-  input: { parentName: string | null; studentName: string | null; from: MoveClass; to: MoveClass; studio: string },
+  input: { parentName: string | null; studentName: string | null; from: MoveClass; to: MoveClass; studio: string; words?: MoveWords | null },
 ): EmailText {
+  // Their words replace "Any questions? ..."; the classes, day, place and payments line stay.
+  const own = input.words?.message[lang]?.trim();
+  const signoff = input.words?.signoff[lang]?.trim();
+  const end = signoff ? [signoff, "", input.studio] : [input.studio];
   const parent = firstName(input.parentName);
   const who = firstName(input.studentName);
   const when = whenText(input.to, lang);
@@ -82,14 +92,14 @@ function oneLanguage(
     );
     if (when) lines.push(`מהשיעור הבא: ${when}.`);
     if (input.to.location) lines.push(`איפה: ${isolate(input.to.location)}`);
-    lines.push("", "התשלומים נשארים כמו שהם.", "יש שאלות? אפשר פשוט להשיב למייל הזה.", "", input.studio);
+    lines.push("", "התשלומים נשארים כמו שהם.", own || "יש שאלות? אפשר פשוט להשיב למייל הזה.", "", ...end);
     return { subject: `שינוי חוג: ${input.to.name}`, body: lines.join("\n") };
   }
   lines.push(parent ? `Hi ${parent},` : "Hi,", "");
   lines.push(who ? `${who} is moving from ${input.from.name} to ${input.to.name}.` : `The class is changing from ${input.from.name} to ${input.to.name}.`);
   if (when) lines.push(`From the next class: ${when}.`);
   if (input.to.location) lines.push(`Where: ${input.to.location}`);
-  lines.push("", "Payments stay as they are.", "Any questions? Just reply to this email.", "", input.studio);
+  lines.push("", "Payments stay as they are.", own || "Any questions? Just reply to this email.", "", ...end);
   return { subject: `Class change: ${input.to.name}`, body: lines.join("\n") };
 }
 
@@ -100,6 +110,7 @@ export function classMoveEmail(input: {
   from: MoveClass;
   to: MoveClass;
   studio: string;
+  words?: MoveWords | null;
 }): EmailText {
   return bilingualEmail(oneLanguage("en", input), oneLanguage("he", input));
 }

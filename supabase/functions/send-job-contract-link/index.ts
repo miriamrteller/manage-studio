@@ -11,6 +11,7 @@
  * Body: { engagementId, recipientEmail }
  */
 import { corsHeaders, jsonResponse, internalError } from "../_shared/edge-runtime/cors.ts";
+import { ownWordsFor } from "../_shared/email-dist/emailTexts.js";
 import { createServiceClient } from "../_shared/edge-runtime/supabase.ts";
 import { resolveTenantSender, TENANT_SENDER_COLUMNS, type TenantSenderInput } from "../_shared/notification-from.ts";
 import { EMAIL_TEMPLATE_NAMES, sendRenderedEmail } from "../_shared/email-send.ts";
@@ -90,7 +91,7 @@ Deno.serve(withMonitoring("send-job-contract-link", async (req) => {
 
     const { data: tenant } = await service
       .from("tenants")
-      .select(`id, name, language_default, primary_color, accent_color, ${TENANT_SENDER_COLUMNS}`)
+      .select(`id, name, language_default, primary_color, accent_color, email_texts, ${TENANT_SENDER_COLUMNS}`)
       .eq("id", tenantId)
       .single();
     if (!tenant) return jsonResponse({ error: "Tenant not found" }, 404);
@@ -100,6 +101,7 @@ Deno.serve(withMonitoring("send-job-contract-link", async (req) => {
       email: recipientEmail,
       tenantDefault: tenant.language_default as string | null,
     });
+    const own = ownWordsFor((tenant as { email_texts?: unknown } | null)?.email_texts, "contract_link", language === "he" ? "he" : "en");
 
     const job = await loadJobContractContext(service, { tenantId, engagementId: body.engagementId, language });
     const blocker = contractLinkBlocker(job, await hasActiveContractTemplate(service, tenantId));
@@ -152,6 +154,9 @@ Deno.serve(withMonitoring("send-job-contract-link", async (req) => {
               signUrl,
               deadlineDate: new Date(expireAt * 1000).toISOString(),
               isUrgent: false,
+              // The studio's own words, in the client's language (owner, 17 Dec 2026).
+              ownMessage: own.message,
+              ownSignoff: own.signoff,
             },
           },
         });

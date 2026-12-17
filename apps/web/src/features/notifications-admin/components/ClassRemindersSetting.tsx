@@ -6,17 +6,14 @@ import { FormTextarea } from '@/components/ui/form';
 import { supabase } from '@/lib/supabase';
 import { useTenant } from '@/hooks/useTenant';
 import queryClient from '@/lib/query-client';
-import { parseEnrolText, type EnrolText } from '@shared/index';
-import { EnrolTextEditor } from '@/features/enrol-text/EnrolTextEditor';
-import { ENROL_TEXT_QUERY_KEY, enrolTextForEditing, enrolTextToSave } from '@/features/enrol-text/enrolTextService';
+import { EditEmailSection } from '@/features/email-texts/EditEmailSection';
+import { useEditableEmail } from '@/features/email-texts/useEditableEmail';
 
 export interface ClassReminders {
   morning: boolean;
   no_class: boolean;
   /** Automatic reminders to enrol, to people who enquired or came to a trial (owner, 13 Dec 2026). */
   enrol: boolean;
-  /** The studio's own enrol reminder words; '' = our standard words (owner, 16 Dec 2026). */
-  enrol_text: EnrolText;
   wear_en: string;
   wear_he: string;
   closed_dates: string[];
@@ -34,7 +31,6 @@ export function parseClassRemindersSetting(raw: unknown): ClassReminders {
     no_class: obj.no_class === true,
     // On unless switched off (owner, 15 Dec 2026).
     enrol: obj.enrol !== false,
-    enrol_text: parseEnrolText(obj),
     wear_en: typeof obj.wear_en === 'string' ? obj.wear_en : '',
     wear_he: typeof obj.wear_he === 'string' ? obj.wear_he : '',
     closed_dates: dates,
@@ -60,8 +56,8 @@ export function ClassRemindersSetting() {
   const [draft, setDraft] = useState<ClassReminders | null>(null);
   const [newDate, setNewDate] = useState('');
   const [message, setMessage] = useState<string | null>(null);
-  const [editingText, setEditingText] = useState(false);
-  const studioName = tenant?.name || tenant?.subdomain || '';
+  // The enrol reminder's words (owner, 16 and 17 Dec 2026): saved in tenants.email_texts with Save.
+  const enrolEd = useEditableEmail('enrol_reminder');
 
   const saved = useQuery({
     queryKey: ['class-reminders', tenant?.id],
@@ -86,18 +82,15 @@ export function ClassRemindersSetting() {
         .eq('id', tenant!.id)
         .single();
       if (readError) throw readError;
-      const merged = mergeClassReminders((current as { class_reminders?: unknown } | null)?.class_reminders, {
-        ...next,
-        enrol_text: enrolTextToSave(next.enrol_text, studioName),
-      });
+      const merged = mergeClassReminders((current as { class_reminders?: unknown } | null)?.class_reminders, next);
       const { error } = await supabase.from('tenants').update({ class_reminders: merged as never }).eq('id', tenant!.id);
       if (error) throw error;
+      if (!(await enrolEd.save())) throw new Error('enrol words not saved');
     },
     onSuccess: async () => {
       setMessage(t('pages.notifications.reminders.saved'));
       await Promise.all([
         queryClient.invalidateQueries({ queryKey: ['class-reminders'] }),
-        queryClient.invalidateQueries({ queryKey: [ENROL_TEXT_QUERY_KEY] }),
       ]);
     },
     onError: () => setMessage(t('pages.notifications.reminders.error')),
@@ -202,31 +195,13 @@ export function ClassRemindersSetting() {
           <p id={`${id}-enrol-hint`} className="text-xs text-muted-foreground">
             {t('pages.notifications.reminders.enrol_hint')}
           </p>
-          <Button
-            variant="ghost"
-            size="sm"
-            className="mt-1"
-            aria-expanded={editingText}
-            onClick={() => {
-              // Open with the saved words, or our standard ones, ready to change.
-              if (!editingText) update({ enrol_text: enrolTextForEditing(draft.enrol_text, studioName) });
-              setEditingText(!editingText);
-            }}
-          >
-            {t('enrol_text.edit')}
-          </Button>
+          <EditEmailSection
+            ed={enrolEd}
+            hint={t('email_texts.hint_enrol_reminder')}
+            note={t('email_texts.settings_note_enrol_reminder')}
+          />
         </div>
       </div>
-      {editingText && (
-        <div className="space-y-1">
-          <EnrolTextEditor
-            value={draft.enrol_text}
-            studio={studioName}
-            onChange={(next) => update({ enrol_text: next })}
-          />
-          <p className="text-xs text-muted-foreground">{t('enrol_text.settings_note')}</p>
-        </div>
-      )}
 
       <fieldset className="space-y-2 rounded-md border p-3">
         <legend className="text-sm font-medium px-1">{t('pages.notifications.reminders.closed_legend')}</legend>

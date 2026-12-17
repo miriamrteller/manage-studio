@@ -19,6 +19,7 @@ import { payDirectWaysText, studioPayDirect } from "../photo-shop/pay-direct.ts"
 import { PROOF_REMINDER_DAYS, proofReminderDue } from "../photo-shop/payment-proof.ts";
 import { buildClientPaymentProofReminderEmail } from "./email-copy.ts";
 import { resolveEmailLanguage } from "../resolve-email-language.ts";
+import { classForChild } from "../collections/build-dunning-email-context.ts";
 
 interface DueRow {
   id: string;
@@ -56,9 +57,11 @@ async function loadTarget(service: SupabaseClient, r: DueRow, tenant: Record<str
       .from("engagements").select("id, person_id, offering_id, status").eq("id", r.engagement_id).maybeSingle();
     if (!eng?.person_id || eng.status !== "pending_payment") return null;
     const { data: offering } = await service.from("offerings").select("name").eq("id", eng.offering_id as string).maybeSingle();
+    const { data: student } = await service.from("people").select("name").eq("id", eng.person_id as string).maybeSingle();
     return {
       personId: eng.person_id as string,
       what: (offering?.name as string | undefined) ?? "",
+      studentName: (student?.name as string | undefined) ?? null,
       amountMinor: null as number | null,
       currency: null as string | null,
       payUrl: async (email: string) =>
@@ -123,7 +126,10 @@ export async function remindClientPaymentProofs(service: SupabaseClient, now = n
       const email = buildClientPaymentProofReminderEmail({
         language,
         studioName: (tenant.name as string) ?? "",
-        what: target.what,
+        // A child's place: name her (owner, 16 Dec 2026: every reminder names the child).
+        what: "studentName" in target && target.what && recipient.personId !== target.personId
+          ? classForChild(target.what, target.studentName, language === "he" ? "he" : "en")
+          : target.what,
         totalFormatted: target.amountMinor && target.currency
           ? formatCurrency(target.amountMinor, target.currency, language)
           : "",

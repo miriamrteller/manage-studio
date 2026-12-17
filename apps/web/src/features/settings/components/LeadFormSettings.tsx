@@ -175,7 +175,7 @@ export function LeadFormSettings() {
             <div key={key} className="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm">
               <label className="inline-flex items-center gap-2 min-w-56">
                 <input type="checkbox" checked={setting.enabled} onChange={(e) => setPreset(key, { enabled: e.target.checked })} />
-                {def.label[lang]}
+                {(setting.label ?? def.label)[lang]}
               </label>
               <label className="inline-flex items-center gap-2 text-muted-foreground">
                 <input
