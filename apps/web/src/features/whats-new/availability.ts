@@ -1,4 +1,5 @@
 import type { Release } from './releases';
+import { localeFor } from '@shared/format';
 
 /** Studios' months and the 1st follow Israel time, whatever the browser's clock zone is. */
 export const RELEASE_TIME_ZONE = 'Asia/Jerusalem';
@@ -76,7 +77,7 @@ export function historyByMonth(
 /** "January 2027" / "ינואר 2027" for a YYYY-MM month. */
 export function monthName(month: string, language: string): string {
   const [y, m] = month.split('-').map(Number);
-  return new Intl.DateTimeFormat(language === 'he' ? 'he-IL' : 'en-GB', {
+  return new Intl.DateTimeFormat(localeFor(language), {
     month: 'long',
     year: 'numeric',
     timeZone: 'UTC',

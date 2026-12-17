@@ -14,10 +14,11 @@ import {
   type LeadTrialSummary,
   type TrialClass,
 } from './trialService';
+import { localeFor } from '@shared/format';
 
 /** Pure: "Wed 9 Dec" in the admin's language. */
 export function trialDay(date: string, locale: string): string {
-  return new Intl.DateTimeFormat(locale === 'he' ? 'he-IL' : 'en-GB', {
+  return new Intl.DateTimeFormat(localeFor(locale), {
     weekday: 'short',
     day: 'numeric',
     month: 'short',

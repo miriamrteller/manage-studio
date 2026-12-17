@@ -21,6 +21,7 @@ import {
   type VisualLine,
   visualText,
 } from "./text-layout.ts";
+import { localeFor } from "../email-dist/format.js";
 
 export type ContractPdfLanguage = "he" | "en";
 
@@ -171,7 +172,7 @@ function decodeBase64(b64: string): Uint8Array {
 export function formatSignedAt(iso: string, language: ContractPdfLanguage): string {
   const date = new Date(iso);
   if (Number.isNaN(date.getTime())) return iso;
-  const formatted = new Intl.DateTimeFormat(language === "he" ? "he-IL" : "en-GB", {
+  const formatted = new Intl.DateTimeFormat(localeFor(language), {
     timeZone: "Asia/Jerusalem",
     dateStyle: "long",
     timeStyle: "medium",

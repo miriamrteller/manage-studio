@@ -7,10 +7,11 @@ import { JobService, type JobRow } from '../services/jobService';
 import { friendlyError } from '@/lib/userError';
 import { EditEmailSection } from '@/features/email-texts/EditEmailSection';
 import { useReleasedEditableEmail } from '@/features/email-texts/useEditableEmail';
+import { localeFor } from '@shared/format';
 
 function formatSignedDate(iso: string, language: string): string {
   try {
-    return new Date(iso).toLocaleDateString(language === 'he' ? 'he-IL' : 'en-GB', {
+    return new Date(iso).toLocaleDateString(localeFor(language), {
       day: 'numeric',
       month: 'short',
       year: 'numeric',

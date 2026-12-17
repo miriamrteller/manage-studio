@@ -16,6 +16,7 @@
 import { sendHtmlEmail } from "../email-client.ts";
 import { resolveTenantSender } from "../notification-from.ts";
 import { tenantBaseUrl } from "../tenant-url.ts";
+import { localeFor } from "../email-dist/format.js";
 
 export interface LeadFields {
   name: string;
@@ -261,7 +262,7 @@ export interface ShootRequestAlert {
 export function formatRequestDay(date: string, he: boolean): string {
   const day = new Date(`${date}T12:00:00Z`);
   if (Number.isNaN(day.getTime())) return date;
-  return day.toLocaleDateString(he ? "he-IL" : "en-GB", {
+  return day.toLocaleDateString(localeFor(he ? "he" : "en"), {
     timeZone: "UTC",
     weekday: "long",
     day: "numeric",

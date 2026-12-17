@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { appLocale } from '@/utils/formatters';
+import { localeFor } from '@shared/format';
 import { formatDuration } from '@/lib/formatDuration';
 import { Link, useParams, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
@@ -21,14 +21,14 @@ import { friendlyError } from '@/lib/userError';
 
 function formatWhen(slot: AvailableSlot, language: string): string {
   const start = new Date(slot.starts_at);
-  const date = start.toLocaleDateString(appLocale(language), {
+  const date = start.toLocaleDateString(localeFor(language), {
     timeZone: 'Asia/Jerusalem',
     weekday: 'long',
     year: 'numeric',
     month: 'long',
     day: 'numeric',
   });
-  const time = start.toLocaleTimeString(appLocale(language), {
+  const time = start.toLocaleTimeString(localeFor(language), {
     timeZone: 'Asia/Jerusalem',
     hour: '2-digit',
     minute: '2-digit',

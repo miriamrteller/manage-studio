@@ -12,6 +12,7 @@ import {
   interpolateTemplate,
 } from "./email-dist/i18n/email.js";
 import { isolate } from "./bidi.ts";
+import { localeFor } from "./email-dist/format.js";
 
 export interface RenderEnrolmentConfirmationInput {
   language: EnrolmentConfirmationLanguage;
@@ -73,7 +74,7 @@ function formatDeadline(deadlineDate: string | undefined, language: EnrolmentCon
   if (!deadlineDate) return undefined;
   const d = new Date(deadlineDate);
   if (Number.isNaN(d.getTime())) return undefined;
-  return d.toLocaleDateString(language === "he" ? "he-IL" : "en-GB", {
+  return d.toLocaleDateString(localeFor(language), {
     weekday: "long",
     year: "numeric",
     month: "long",

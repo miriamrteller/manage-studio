@@ -13,6 +13,7 @@ import { formatPackagePrice } from '@/lib/formatPackagePrice';
 import { errorBodyFrom, refusedAsOwnEmail, refusedAsSpam } from '@/features/crm/components/InquiryForm';
 import { BookingService, type BookableOffering } from '../bookingService';
 import { busyDaysFrom, daysOfMonth, studioToday, weekdayOf } from '../lib/busyDays';
+import { localeFor } from '@shared/format';
 
 interface ShootRequestFormProps {
   subdomain: string;
@@ -25,7 +26,7 @@ interface ShootRequestFormProps {
 type Status = 'idle' | 'sending' | 'sent' | 'error' | 'spam' | 'own_email' | 'past' | 'captcha';
 
 function formatDay(day: string, language: string): string {
-  return new Date(`${day}T12:00:00Z`).toLocaleDateString(language.startsWith('he') ? 'he-IL' : 'en-GB', {
+  return new Date(`${day}T12:00:00Z`).toLocaleDateString(localeFor(language), {
     timeZone: 'UTC',
     weekday: 'long',
     day: 'numeric',
@@ -82,7 +83,7 @@ export function ShootRequestForm({ subdomain, studioName, offerings, initialOffe
   const busy = useMemo(() => busyDaysFrom(busyQuery.data ?? []), [busyQuery.data]);
   const isCurrentMonth = days[0].slice(0, 7) === today.slice(0, 7);
 
-  const locale = i18n.language.startsWith('he') ? 'he-IL' : 'en-GB';
+  const locale = localeFor(i18n.language);
   const monthLabel = new Date(Date.UTC(month.year, month.month - 1, 15)).toLocaleDateString(locale, {
     timeZone: 'UTC',
     month: 'long',

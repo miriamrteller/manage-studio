@@ -1,5 +1,5 @@
 import { useTranslation } from 'react-i18next';
-import { formatCurrency } from '@shared/format';
+import { formatCurrency, localeFor } from '@shared/format';
 import { useTenant } from '@/hooks/useTenant';
 import { useOwed } from '../hooks/useOwed';
 import { OwedItemRow } from './OwedItemRow';
@@ -13,7 +13,7 @@ export function ClientOwesBox({ personId }: { personId: string }) {
   const tenant = useTenant();
   const { clients, isLoading } = useOwed({ personId });
   if (isLoading) return null;
-  const locale = i18n.language.startsWith('he') ? 'he-IL' : 'en-GB';
+  const locale = localeFor(i18n.language);
   const client = clients[0];
 
   if (!client) {

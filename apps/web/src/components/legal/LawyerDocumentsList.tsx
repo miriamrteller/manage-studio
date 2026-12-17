@@ -21,6 +21,7 @@ import { studioRenderContext, type TenantLegalProfile } from '@/legal/useLegalDo
 import { prepareLegalMarkdown, tokenizeKnownValues } from '@/legal/render';
 import { loadLegalTemplate } from '@/legal/templates';
 import { countLiveDetails, LiveDetailEditor } from './LiveDetailEditor';
+import { localeFor } from '@shared/format';
 
 /** i18n key of a pack document's name. */
 export function packDocumentLabelKey(doc: PackDocument, vertical: string | null | undefined): string {
@@ -45,7 +46,7 @@ export function LawyerDocumentsList({ legal }: { legal: TenantLegalProfile }) {
   });
   const [editing, setEditing] = useState<UploadableDoc | null>(null);
   const [message, setMessage] = useState<{ tone: 'ok' | 'error'; text: string } | null>(null);
-  const dateFormat = new Intl.DateTimeFormat(i18n.language?.startsWith('he') ? 'he-IL' : 'en-GB', { dateStyle: 'medium' });
+  const dateFormat = new Intl.DateTimeFormat(localeFor(i18n.language), { dateStyle: 'medium' });
 
   const refresh = async () => {
     await Promise.all([

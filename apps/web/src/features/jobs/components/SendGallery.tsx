@@ -12,6 +12,7 @@ import {
 } from '../hooks/useSendShootGallery';
 import { PREVIEW_ACCEPT } from '../lib/photoPreview';
 import type { GalleryEmailExtras, SendGalleryOutcome, SendGalleryResult } from '../services/shootGalleryService';
+import { localeFor } from '@shared/format';
 
 /** Same as GALLERY_MESSAGE_MAX in supabase/functions/_shared/photo-shop/send-gallery.ts. */
 const GALLERY_MESSAGE_MAX = 2000;
@@ -243,7 +244,7 @@ export function SendGalleryButton({
 }
 
 function formatSentAt(iso: string, language: string): string {
-  return new Date(iso).toLocaleString(language === 'he' ? 'he-IL' : 'en-GB', {
+  return new Date(iso).toLocaleString(localeFor(language), {
     day: 'numeric',
     month: 'short',
     hour: '2-digit',

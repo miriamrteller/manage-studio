@@ -1,5 +1,5 @@
 import type { SupabaseClient } from "https://esm.sh/@supabase/supabase-js@2.105.3";
-import { formatCurrency, formatDate } from "../email-dist/format.js";
+import { formatCurrency, formatDate, localeFor } from "../email-dist/format.js";
 import { resolveOfferingPrice } from "../email-dist/pricing.js";
 import { loadEnrolmentFirstPayment } from "../payments/enrolment-first-payment.ts";
 import { resolveDueMonthAmount } from "../payments/month-amount.ts";
@@ -46,7 +46,7 @@ export function buildRenewalDunningEmailCopy(input: {
   dueDate: string;
   description: string;
 } {
-  const locale = input.language === "he" ? "he-IL" : "en-GB";
+  const locale = localeFor(input.language);
   const description = `${input.studentName} — ${input.className}`;
   const cls = classForChild(input.className, input.childName, input.language);
   const dueDate = input.attemptCount >= 3 || !input.nextActionAt
@@ -201,7 +201,7 @@ export async function buildDunningEmailContext(
     : await loadEnrolmentFirstPayment(service, input.engagementId, classPriceMinor);
   const pricing = resolveOfferingPrice({ price_minor: amountMinor });
   const currency = (offering.currency ?? tenant?.currency ?? "ILS").toUpperCase();
-  const locale = input.language === "he" ? "he-IL" : "en-GB";
+  const locale = localeFor(input.language);
   const className = (offering.name as string) ?? "Class";
   const amountOutstandingFormatted = formatCurrency(pricing.totalMinor, currency, locale);
 

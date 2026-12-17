@@ -6,6 +6,7 @@ import { supabase } from '@/lib/supabase';
 import { useTenant } from '@/hooks/useTenant';
 import { parseFunctionInvokeBody } from '@/lib/parseFunctionInvokeError';
 import { DNS_PROVIDERS, type DnsProvider, type DomainHints, problemKey, suggestCustomDomain } from '../lib/customDomain';
+import { localeFor } from '@shared/format';
 
 /** What custom-domain returns for the studio (no Cloudflare ids). */
 export interface CustomDomainView {
@@ -170,7 +171,7 @@ export function CustomDomainSettings() {
 
   const live = domain && domain.status !== 'removed' ? domain : null;
   const fmt = (iso: string | null) =>
-    iso ? new Intl.DateTimeFormat(i18n.language?.startsWith('he') ? 'he-IL' : 'en-GB', { dateStyle: 'medium' }).format(new Date(iso)) : '';
+    iso ? new Intl.DateTimeFormat(localeFor(i18n.language), { dateStyle: 'medium' }).format(new Date(iso)) : '';
   const problem = live?.error_code ? problemKey(live.error_code) : null;
 
   return (

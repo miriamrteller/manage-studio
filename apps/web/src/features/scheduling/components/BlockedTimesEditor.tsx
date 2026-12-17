@@ -8,6 +8,7 @@ import { Checkbox } from '@/components/ui/checkbox';
 import { ScheduleService } from '@/features/scheduling/service';
 import { blockRange, formatBlock, todayInJerusalem, type BlockDraft } from '@/features/scheduling/lib/blockTimes';
 import { friendlyError } from '@/lib/userError';
+import { localeFor } from '@shared/format';
 
 /**
  * "Times you can't do": the owner takes times off her bookable hours.
@@ -17,7 +18,7 @@ import { friendlyError } from '@/lib/userError';
 export function BlockedTimesEditor({ tenant }: { tenant: Tenant }) {
   const { t, i18n } = useTranslation();
   const qc = useQueryClient();
-  const locale = i18n.language === 'en' ? 'en-GB' : 'he-IL';
+  const locale = localeFor(i18n.language);
   const today = todayInJerusalem();
   const emptyDraft: BlockDraft = { fromDate: today, toDate: today, allDay: true, fromTime: '09:00', toTime: '12:00' };
   const [draft, setDraft] = useState<BlockDraft>(emptyDraft);

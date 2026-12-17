@@ -1,6 +1,6 @@
 import type { SupabaseClient } from "https://esm.sh/@supabase/supabase-js@2.105.3";
 import { formatPaymentMethodDisplay } from "./email-dist/email/format-payment-method.js";
-import { formatCurrency, formatDate } from "./email-dist/format.js";
+import { formatCurrency, formatDate, localeFor } from "./email-dist/format.js";
 import {
   EMAIL_TEMPLATE_NAMES,
   getEmailStrings,
@@ -55,7 +55,7 @@ function formatAppointmentWhen(
   endsAt: string,
   language: EmailLanguage,
 ): string {
-  const locale = language === "he" ? "he-IL" : "en-GB";
+  const locale = localeFor(language);
   const start = new Date(startsAt);
   const end = new Date(endsAt);
   const datePart = start.toLocaleDateString(locale, {
@@ -82,7 +82,7 @@ function formatDeadline(deadlineDate: string | undefined, language: EmailLanguag
   if (!deadlineDate) return undefined;
   const d = new Date(deadlineDate);
   if (Number.isNaN(d.getTime())) return undefined;
-  return d.toLocaleDateString(language === "he" ? "he-IL" : "en-GB", {
+  return d.toLocaleDateString(localeFor(language), {
     weekday: "long",
     year: "numeric",
     month: "long",
@@ -108,7 +108,7 @@ async function resolvePaymentSummary(
 
   if (!paymentRow) return null;
 
-  const locale = language === "he" ? "he-IL" : "en-GB";
+  const locale = localeFor(language);
   const templateStrings = getEmailStrings(language, EMAIL_TEMPLATE_NAMES.APPOINTMENT_CONFIRMATION);
 
   let cardBrand: string | null = null;

@@ -22,6 +22,7 @@ import type { AppointmentCloseAction } from '@/features/scheduling/lib/resolveAp
 import { Button } from '@/components/ui/button';
 import { RecordPaymentModal } from '@/features/finance/components/RecordPaymentModal';
 import { friendlyError } from '@/lib/userError';
+import { localeFor } from '@shared/format';
 
 const STATUS_STYLES: Record<string, string> = {
   active: 'bg-green-100 text-green-800',
@@ -147,7 +148,7 @@ export default function AdminAppointmentsPage() {
     );
   }
 
-  const dayFormat = new Intl.DateTimeFormat(i18n.language === 'he' ? 'he-IL' : 'en-GB', {
+  const dayFormat = new Intl.DateTimeFormat(localeFor(i18n.language), {
     weekday: 'short',
     day: 'numeric',
     month: 'short',

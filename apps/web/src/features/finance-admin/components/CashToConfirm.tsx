@@ -2,7 +2,7 @@ import { useId, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Button } from '@/components/ui/button';
-import { formatCurrency } from '@shared/format';
+import { formatCurrency, localeFor } from '@shared/format';
 import { RecordAnyPaymentForm } from '@/features/finance/components/RecordAnyPaymentForm';
 import { fetchCashToConfirm, resolveCashNote, type CashNote } from '../services/cashNotesService';
 
@@ -28,7 +28,7 @@ export function CashToConfirm() {
   const queryClient = useQueryClient();
   const notes = useCashToConfirm();
   const [recording, setRecording] = useState<string | null>(null);
-  const locale = i18n.language === 'he' ? 'he-IL' : 'en-GB';
+  const locale = localeFor(i18n.language);
 
   const refresh = async () => {
     await queryClient.invalidateQueries({ queryKey: CASH_TO_CONFIRM_KEY });

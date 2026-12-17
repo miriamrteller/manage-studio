@@ -10,6 +10,7 @@
  * choice and always counts as a class.
  */
 import { jewishDate } from "./bilingual-email.ts";
+import { localeFor } from "./email-dist/format.js";
 
 export interface ClassRemindersConfig {
   morning: boolean;
@@ -124,7 +125,7 @@ export function formatClassTime(time: string, lang: "en" | "he"): string {
 
 export function formatDay(isoDate: string, lang: "en" | "he"): string {
   const d = new Date(`${isoDate}T12:00:00Z`);
-  return new Intl.DateTimeFormat(lang === "he" ? "he-IL" : "en-GB", {
+  return new Intl.DateTimeFormat(localeFor(lang), {
     weekday: "long",
     day: "numeric",
     month: "long",

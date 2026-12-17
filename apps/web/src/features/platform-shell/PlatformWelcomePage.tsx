@@ -13,6 +13,7 @@ import { withTimeout } from '@/lib/withTimeout';
 import { OPALSWIFT_BRAND } from '@/lib/theme/opalswiftBrand';
 import { isSelfServeSignupEnabled as selfServeSignup, openStudioSignedIn } from '@/features/self-serve/selfServeSignup';
 import { useMyStudios, type StudioLink } from './useMyStudios';
+import { localeFor } from '@shared/format';
 
 /** After this long on "Loading..." the page offers a way out instead of waiting any longer. */
 export const SLOW_LOADING_MS = 8_000;
@@ -312,7 +313,7 @@ const STATUS_KEYS: Record<string, string> = {
 /** The platform owner's read-only list of every studio. */
 function StudiosTable({ studios }: { studios: StudioLink[] }) {
   const { t, i18n } = useTranslation();
-  const date = new Intl.DateTimeFormat(i18n.language.startsWith('he') ? 'he-IL' : 'en-GB', { dateStyle: 'medium' });
+  const date = new Intl.DateTimeFormat(localeFor(i18n.language), { dateStyle: 'medium' });
   return (
     <div className="overflow-x-auto">
       <table className="w-full text-start text-sm">

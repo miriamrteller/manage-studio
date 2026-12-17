@@ -14,7 +14,7 @@ import {
   type CatalogueVariant,
   type ShopOrder,
 } from '../services/shopOrdersService';
-import { formatCurrency } from '@shared/format';
+import { formatCurrency, localeFor } from '@shared/format';
 import { shopCartTotalMinor } from '@shared/shopCart';
 
 export interface ShopPerson {
@@ -285,7 +285,7 @@ function ItemCard({
 function MyOrder({ order: o, onChanged }: { order: ShopOrder; onChanged: () => Promise<void> }) {
   const { t, i18n } = useTranslation();
   const oneSize = t('studio_shop.items.one_size');
-  const locale = i18n.language === 'he' ? 'he-IL' : 'en-GB';
+  const locale = localeFor(i18n.language);
   const cancel = useMutation({ mutationFn: () => ShopOrdersService.cancelOrder(o.id), onSuccess: onChanged });
   const when = (iso: string | null) =>
     iso ? new Intl.DateTimeFormat(locale, { day: 'numeric', month: 'short' }).format(new Date(iso)) : '';

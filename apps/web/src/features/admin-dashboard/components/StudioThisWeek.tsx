@@ -5,6 +5,7 @@ import { formatCurrency } from '@shared/format';
 import { useWorkModes } from '@/hooks/useWorkModes';
 import { useStudioWeekGlance } from '../hooks/useStudioWeekGlance';
 import { studioWeekTiles, type StudioWeekTile } from '../lib/studioWeekTiles';
+import { localeFor } from '@shared/format';
 
 /**
  * Home "Your studio this week" (owner, 17 Dec 2026): a few figures for what this studio
@@ -15,8 +16,7 @@ export function StudioThisWeek() {
   const { t, i18n } = useTranslation();
   const modes = useWorkModes();
   const { data, isLoading, isError } = useStudioWeekGlance();
-  const he = i18n.language?.startsWith('he');
-  const locale = he ? 'he-IL' : 'en-GB';
+  const locale = localeFor(i18n.language);
 
   if (isError) return null;
 

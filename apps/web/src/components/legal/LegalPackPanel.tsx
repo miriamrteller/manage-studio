@@ -18,6 +18,7 @@ import {
   useLawyerDocuments,
 } from '@/legal/lawyerDocuments';
 import { LawyerDocumentsList, packDocumentLabelKey } from './LawyerDocumentsList';
+import { localeFor } from '@shared/format';
 
 export interface LegalPackPanelProps {
   tenantId: string;
@@ -108,7 +109,7 @@ export function LegalPackPanel({ tenantId, mode, detailsHref, offerUploads }: Le
   // Confirming publishes the documents, so the details they are filled from must be there first.
   const missing = legal ? missingLegalDetails(legal.vertical, profile, 'confirm', null, { teachesClasses: legal.teachesClasses !== false, healthDeclarations: legal.healthDeclarations }) : [];
   const doc = t(`legal.pack.doc.${signedDocNoun(legal?.vertical)}`);
-  const dateFormat = new Intl.DateTimeFormat(i18n.language?.startsWith('he') ? 'he-IL' : 'en-GB', {
+  const dateFormat = new Intl.DateTimeFormat(localeFor(i18n.language), {
     dateStyle: 'medium',
   });
 

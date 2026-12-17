@@ -1,6 +1,6 @@
 import type { SupabaseClient } from "https://esm.sh/@supabase/supabase-js@2.105.3";
 import { sendHtmlEmail } from "../email-client.ts";
-import { formatCurrency } from "../email-dist/format.js";
+import { formatCurrency, localeFor } from "../email-dist/format.js";
 import {
   resolveTenantSender,
   TENANT_SENDER_COLUMNS,
@@ -135,7 +135,7 @@ export async function sendNoDocumentPaymentConfirmation(
 
 function formatPaidOn(paidAt: string | null, language: "he" | "en"): string {
   const date = paidAt ? new Date(paidAt) : new Date();
-  return date.toLocaleDateString(language === "he" ? "he-IL" : "en-GB", {
+  return date.toLocaleDateString(localeFor(language), {
     day: "numeric",
     month: "long",
     year: "numeric",

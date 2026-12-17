@@ -34,6 +34,7 @@ import { idsInAnswers } from '@/features/client-actions/classSuggestions';
 import { SendTrialDialog, trialDay } from '@/features/client-actions/SendTrialDialog';
 import { useLeadTrials, type LeadTrialSummary, type TrialClass } from '@/features/client-actions/trialService';
 import { friendlyError } from '@/lib/userError';
+import { localeFor } from '@shared/format';
 
 /** The lead's trials the studio sent: "Free trial Wed 9 Dec, Grades 3–5: form not signed yet". */
 function TrialLines({ summary, classes }: { summary: LeadTrialSummary | undefined; classes: TrialClass[] }) {
@@ -85,7 +86,7 @@ function leadTarget(lead: Lead, lang: 'en' | 'he'): ClientTarget {
 function formatDate(value: string | null, locale: string): string {
   if (!value) return '—';
   try {
-    return new Date(value).toLocaleDateString(locale === 'he' ? 'he-IL' : 'en-GB', {
+    return new Date(value).toLocaleDateString(localeFor(locale), {
       day: 'numeric',
       month: 'short',
       year: 'numeric',

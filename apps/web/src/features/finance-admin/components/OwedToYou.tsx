@@ -1,7 +1,7 @@
 import { useId, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { formatCurrency } from '@shared/format';
+import { formatCurrency, localeFor } from '@shared/format';
 import { Card } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Select } from '@/components/ui/select';
@@ -26,7 +26,7 @@ export function OwedToYou() {
   const [search, setSearch] = useState('');
   const [sort, setSort] = useState<OwedSort>('oldest');
   const [open, setOpen] = useState<string | null>(null);
-  const locale = i18n.language.startsWith('he') ? 'he-IL' : 'en-GB';
+  const locale = localeFor(i18n.language);
   const currency = tenant?.currency || 'ILS';
 
   const shown = useMemo(() => filterOwedClients(clients, search, sort), [clients, search, sort]);
@@ -106,7 +106,7 @@ function OwedClientCard({
   panelId: string;
 }) {
   const { t, i18n } = useTranslation();
-  const locale = i18n.language.startsWith('he') ? 'he-IL' : 'en-GB';
+  const locale = localeFor(i18n.language);
   const proof = client.items.some((i) => i.proofSent);
   return (
     <li>
