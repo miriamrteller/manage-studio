@@ -4,11 +4,9 @@ import { Button } from '@/components/ui/button';
 import { useTenant } from '@/hooks/useTenant';
 import { EnrolmentPaymentForm } from './EnrolmentPaymentForm';
 import { useCheckoutBootstrap } from '../hooks/useCheckoutBootstrap';
-import type { CheckoutChargePayload } from '../lib/checkoutBootstrapTypes';
-import {
-  AdminEnrolmentService,
-  type OfflinePaymentMethod,
-} from '../lib/adminEnrolmentService';
+import type { CheckoutChargePayload } from '@shared/checkout';
+import { AdminEnrolmentService } from '../lib/adminEnrolmentService';
+import type { ManualPaymentMethod } from '@shared/paymentMethods';
 import { computeClassTotal } from '../lib/computeClassTotal';
 import { formatOfferingPrice } from '@/lib/formatOfferingPrice';
 import type { Offering, Tenant } from '@shared/schemas';
@@ -66,7 +64,7 @@ export function AdminEnrolmentPaymentStep({
   const [overrideReason, setOverrideReason] = useState('');
   const manualMethods = useManualPaymentMethods();
   const [sendConfirmation, setSendConfirmation] = useState(true);
-  const [offlineMethod, setOfflineMethod] = useState<OfflinePaymentMethod>('cash');
+  const [offlineMethod, setOfflineMethod] = useState<ManualPaymentMethod>('cash');
   const [error, setError] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const guardianEmailNormalized = guardianEmail?.toLowerCase() ?? '';
@@ -284,7 +282,7 @@ export function AdminEnrolmentPaymentStep({
             id={offlineMethodId}
             className="form-input w-full"
             value={offlineMethod}
-            onChange={(e) => setOfflineMethod(e.target.value as OfflinePaymentMethod)}
+            onChange={(e) => setOfflineMethod(e.target.value as ManualPaymentMethod)}
           >
             <option value="cash">{t('pages.admin_enrol.method_cash')}</option>
             <option value="bank_transfer">{t('pages.admin_enrol.method_bank')}</option>

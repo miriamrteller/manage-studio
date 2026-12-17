@@ -6,7 +6,7 @@ import {
 import type {
   PrepareEnrolmentCheckoutBody,
   PrepareEnrolmentCheckoutResponse,
-} from './checkoutBootstrapTypes';
+} from '@shared/checkout';
 
 const checkoutBootstrapInflight = new Map<string, Promise<PrepareEnrolmentCheckoutResponse>>();
 

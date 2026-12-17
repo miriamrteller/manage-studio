@@ -22,14 +22,8 @@ import {
   buildStudioProofEmail,
   type Lang,
 } from "./email-copy.ts";
-import {
-  asksForProof,
-  isPayDirectMethod,
-  type PayDirect,
-  payDirectHow,
-  payDirectWaysText,
-  studioPayDirect,
-} from "./pay-direct.ts";
+import { payDirectHow, payDirectWaysText, studioPayDirect } from "./pay-direct.ts";
+import { asksForProof, isPayDirectMethod, type PayDirect } from "../email-dist/paymentMethods.js";
 import { proofReminderDue } from "./payment-proof.ts";
 import { resolveEmailLanguage } from "../resolve-email-language.ts";
 

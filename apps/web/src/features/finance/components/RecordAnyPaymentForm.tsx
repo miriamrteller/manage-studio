@@ -5,7 +5,7 @@ import { Button } from '@/components/ui/button';
 import { PersonSearchCombobox } from '@/components/shared/PersonSearchCombobox';
 import { supabase } from '@/lib/supabase';
 import { useTenant } from '@/hooks/useTenant';
-import type { ManualPaymentMethod } from '../lib/manualPaymentMethods';
+import type { ManualPaymentMethod } from '@shared/paymentMethods';
 import { useManualPaymentMethods } from '../hooks/useManualPaymentMethods';
 import { useLastManualMethod, useOpenItems, useStudioOfferings, type PayableItem } from '../hooks/usePayableItems';
 import { NoDocumentConfirmationOption } from './NoDocumentConfirmationOption';

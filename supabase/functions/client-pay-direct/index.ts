@@ -8,13 +8,8 @@ import { announcementAlreadySent, sendLoggedAnnouncement } from "../_shared/logg
 import { TENANT_SENDER_COLUMNS } from "../_shared/notification-from.ts";
 import { tenantBaseUrl } from "../_shared/tenant-url.ts";
 import { decodeProof, detectProofImageType, PROOF_EXTENSION } from "../_shared/photo-shop/payment-proof.ts";
-import {
-  isPayDirectMethod,
-  payDirectHow,
-  type PayDirectMethod,
-  PROOF_METHODS,
-  studioPayDirect,
-} from "../_shared/photo-shop/pay-direct.ts";
+import { payDirectHow, studioPayDirect } from "../_shared/photo-shop/pay-direct.ts";
+import { isPayDirectMethod, type PayDirectMethod, PROOF_METHODS } from "../_shared/email-dist/paymentMethods.js";
 import { buildStudioPaymentProofEmail } from "../_shared/pay-direct/email-copy.ts";
 import { enrolThanksSent, thankClientForEnrolment, thankClientForProof } from "../_shared/client-thanks/send.ts";
 import type { SupabaseClient } from "https://esm.sh/@supabase/supabase-js@2.105.3";

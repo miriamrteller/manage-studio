@@ -16,7 +16,7 @@ vi.mock('react-i18next', () => ({
 }));
 
 import { ManualPaymentDialog } from '../features/jobs/components/ManualPaymentDialog';
-import { MANUAL_PAYMENT_METHODS, isManualPaymentMethod } from '../features/finance/lib/manualPaymentMethods';
+import { MANUAL_PAYMENT_METHODS, isManualPaymentMethod } from '@shared/paymentMethods';
 
 afterEach(cleanup);
 beforeAll(() => {

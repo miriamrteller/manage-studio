@@ -13,15 +13,7 @@
  *      └──cancel──▶ cancelled ──reopen──▶ pending
  */
 
-export const JOB_PAYMENT_REQUEST_STATUSES = [
-  "pending",
-  "sent",
-  "paid",
-  "cancelled",
-  "refunded_manual",
-] as const;
-
-export type JobPaymentRequestStatus = (typeof JOB_PAYMENT_REQUEST_STATUSES)[number];
+import { JOB_PAYMENT_REQUEST_STATUSES, type JobPaymentRequestStatus } from "../email-dist/jobPayments.js";
 
 export type JobPaymentRequestEvent =
   | "send_link"

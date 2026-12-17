@@ -1,4 +1,9 @@
 import { z } from "npm:zod@4.6.7";
+import {
+  MANUAL_PAYMENT_METHODS,
+  manualPaymentMethodFromText,
+  type ManualPaymentMethod,
+} from "../email-dist/paymentMethods.js";
 
 /**
  * Finance -> Import -> "Send receipt": an imported income row becomes a payment recorded by
@@ -7,8 +12,6 @@ import { z } from "npm:zod@4.6.7";
  * Pure helpers here; the edge function (send-imported-receipts) does the writes.
  */
 
-export const OFFLINE_METHODS = ["cash", "bank_transfer", "bit"] as const;
-export type OfflineMethod = (typeof OFFLINE_METHODS)[number];
 
 /** At most this many rows per press, so one request stays well inside the function's time. */
 export const MAX_RECEIPTS_PER_REQUEST = 50;
@@ -21,23 +24,13 @@ export const SendImportedReceiptsSchema = z.object({
         /** Typed or picked by the studio when the sheet had no email. */
         email: z.string().trim().toLowerCase().email().max(320).optional(),
         /** Chosen by the studio when the sheet's method isn't cash, bank transfer or Bit. */
-        method: z.enum(OFFLINE_METHODS).optional(),
+        method: z.enum(MANUAL_PAYMENT_METHODS).optional(),
       }),
     )
     .min(1)
     .max(MAX_RECEIPTS_PER_REQUEST),
 });
 export type SendImportedReceiptsInput = z.infer<typeof SendImportedReceiptsSchema>;
-
-/** Pure: the sheet's method text as one of ours, or null when it can't be told. */
-export function offlineMethodFromSheet(value: string | null | undefined): OfflineMethod | null {
-  const v = String(value ?? "").toLowerCase().replace(/[^\p{L}\p{N}\s]+/gu, " ").replace(/\s+/g, " ").trim();
-  if (!v) return null;
-  if (/\b(bit|paybox|pay box)\b|ביט|פייבוקס/.test(v)) return "bit";
-  if (/\bcash\b|מזומן/.test(v)) return "cash";
-  if (/\b(bank|transfer|wire)\b|העברה|בנק/.test(v)) return "bank_transfer";
-  return null;
-}
 
 export interface ImportedIncomeRow {
   id: string;
@@ -66,8 +59,8 @@ export type RowRefusal =
 export function planImportedReceipt(
   row: ImportedIncomeRow | null | undefined,
   tenantId: string,
-  overrides: { email?: string; method?: OfflineMethod },
-): { ok: true; email: string; method: OfflineMethod; name: string } | { ok: false; reason: RowRefusal } {
+  overrides: { email?: string; method?: ManualPaymentMethod },
+): { ok: true; email: string; method: ManualPaymentMethod; name: string } | { ok: false; reason: RowRefusal } {
   if (!row || row.tenant_id !== tenantId) return { ok: false, reason: "not_found" };
   if (row.payment_id) return { ok: false, reason: "already_sent" };
   if (row.receipt_number || row.receipt_book) return { ok: false, reason: "has_old_receipt" };
@@ -76,7 +69,7 @@ export function planImportedReceipt(
   if (!name) return { ok: false, reason: "no_name" };
   const email = (overrides.email ?? row.payer_email ?? "").trim().toLowerCase();
   if (!email) return { ok: false, reason: "no_email" };
-  const method = overrides.method ?? offlineMethodFromSheet(row.payment_method);
+  const method = overrides.method ?? manualPaymentMethodFromText(row.payment_method);
   if (!method) return { ok: false, reason: "no_method" };
   return { ok: true, email, method, name };
 }
@@ -93,7 +86,7 @@ export function importedPaymentRow(input: {
   accountId: string | null;
   row: ImportedIncomeRow;
   name: string;
-  method: OfflineMethod;
+  method: ManualPaymentMethod;
   currency: string;
   actorUserId: string;
 }) {

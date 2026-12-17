@@ -4,6 +4,9 @@
  * the deposit is rounded to the nearest whole shekel and the balance absorbs
  * the remainder so deposit + balance === total exactly.
  */
+/** job_payment_requests.status. The database trigger enforces the moves between them. */
+export declare const JOB_PAYMENT_REQUEST_STATUSES: readonly ["pending", "sent", "paid", "cancelled", "refunded_manual"];
+export type JobPaymentRequestStatus = (typeof JOB_PAYMENT_REQUEST_STATUSES)[number];
 export interface DepositBalanceSplit {
     depositMinor: number;
     balanceMinor: number;

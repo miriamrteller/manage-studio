@@ -13,7 +13,7 @@ import { MemoryRouter } from 'react-router-dom';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { StepCheckout } from '../features/enrolment/components/StepCheckout';
 import { CheckoutPaymentShell } from '../features/enrolment/components/CheckoutPaymentShell';
-import type { CheckoutChargePayload } from '../features/enrolment/lib/checkoutBootstrapTypes';
+import type { CheckoutChargePayload } from '@shared/checkout';
 import { enqueueDocument } from '../../../../supabase/functions/_shared/enqueue-document.ts';
 import {
   ENROLMENT_DUNNING_DAY_OFFSETS,

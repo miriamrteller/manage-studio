@@ -4,7 +4,7 @@ import { supabase } from '@/lib/supabase';
 import { parseFunctionInvokeBody } from '@/lib/parseFunctionInvokeError';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import type { CheckoutChargePayload, ClassCouponResult } from '../lib/checkoutBootstrapTypes';
+import type { CheckoutChargePayload, ClassCouponResult } from '@shared/checkout';
 
 /**
  * "Have a coupon code?": optional and never in the way. A code that doesn't work

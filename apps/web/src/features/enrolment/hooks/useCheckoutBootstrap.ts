@@ -5,9 +5,9 @@ import type {
   CheckoutBootstrapPhase,
   CheckoutChargePayload,
   EnrolmentCompletionContext,
-  PayPlan,
   PrepareEnrolmentCheckoutBody,
-} from '../lib/checkoutBootstrapTypes';
+} from '@shared/checkout';
+import type { PayPlan } from '@shared/termPricing';
 
 export function useCheckoutBootstrap(params: {
   phase: CheckoutBootstrapPhase;

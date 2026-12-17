@@ -17,4 +17,6 @@ export * from './emailTexts.js';
 export * from './leadShare.js';
 export * from './signerDetails.js';
 export * from './legal/personalIdentity.js';
+export * from './checkout.js';
+export * from './paymentMethods.js';
 //# sourceMappingURL=index.d.ts.map

@@ -1,7 +1,6 @@
 import { useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
-import type { CheckoutChargePayload } from '../lib/checkoutBootstrapTypes';
-import { chargeToCheckoutIntent } from '../lib/checkoutBootstrapTypes';
+import { chargeToCheckoutIntent, type CheckoutChargePayload } from '@shared/checkout';
 import { ProviderCheckoutShell } from './EnrolmentCheckoutShells';
 
 export interface CheckoutPaymentShellProps {

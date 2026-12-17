@@ -109,3 +109,53 @@ describe('what clients owe has one home', () => {
     expect(copiesOutsideHome({ home: OWED_HOME, matches })).toEqual([]);
   });
 });
+
+describe('the app and the server share one definition of each shape and list', () => {
+  /** Written in both, still to move to packages/shared (see the roadmap). Only ever shrinks. */
+  const STILL_TO_MOVE = [
+    'AssistantPrefill',
+    'AssistantReply',
+    'BusyInterval',
+    'CLIENT_PORTAL_PATH',
+    'ClassTrialStatus',
+    'ENROLMENT_BLOCKING_DUPLICATE_STATUSES',
+    'EnrolmentWaiverGateResult',
+    'FEEDBACK_KINDS',
+    'FeedbackKind',
+    'GalleryCheckItem',
+    'JOB_ONLINE_PAYMENT_PROVIDERS',
+    'JobNextStep',
+    'LEAD_CHANNELS',
+    'LeadChannel',
+    'LeadTrialSummary',
+    'PAIRABLE_INVOICING_PROVIDERS',
+    'PHOTO_SHOP_BUCKET',
+    'PROOF_MAX_BYTES',
+    'SELF_SERVE_SIGNUP_METADATA',
+    'SMUGMUG_CALLBACK_PATH',
+    'SmugMugAlbum',
+    'TrialState',
+    'UNFINISHED_INVOICING_PROVIDERS',
+    'UNFINISHED_PAYMENT_PROVIDERS',
+  ];
+
+  const DECLARATION = /^export\s+(?:interface|type|const)\s+([A-Za-z_]\w*)/;
+
+  function declaredIn(root: string): Set<string> {
+    return new Set(
+      FILES.filter(({ path }) => path.startsWith(`${root}/`)).flatMap(({ lines }) =>
+        lines.flatMap((line) => {
+          const name = DECLARATION.exec(line)?.[1];
+          const isTypeOrList = name !== undefined && (/^[A-Z][a-z]/.test(name) || /^[A-Z][A-Z0-9_]{3,}$/.test(name));
+          return isTypeOrList ? [name] : [];
+        }),
+      ),
+    );
+  }
+
+  it('declares nothing new in both apps/web and supabase/functions', () => {
+    const server = declaredIn('supabase/functions');
+    const inBoth = [...declaredIn('apps/web/src')].filter((name) => server.has(name)).sort();
+    expect(inBoth).toEqual(STILL_TO_MOVE);
+  });
+});

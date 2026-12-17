@@ -1,15 +1,11 @@
 import { supabase } from '@/lib/supabase';
 import { functionInvokeErrorMessage, parseFunctionInvokeBody } from '@/lib/parseFunctionInvokeError';
+import type { ManualPaymentMethod } from '@shared/paymentMethods';
 import { normalise } from './importRows';
 
 /**
  * Finance -> Import -> "Send receipt": imported income rows that can still get a receipt.
- * Pure helpers mirror supabase/functions/_shared/payments/imported-receipt.ts (a test checks
- * the method mapping agrees).
  */
-
-export type OfflineMethod = 'cash' | 'bank_transfer' | 'bit';
-export const OFFLINE_METHODS: readonly OfflineMethod[] = ['cash', 'bank_transfer', 'bit'];
 
 /** Mirrors MAX_RECEIPTS_PER_REQUEST in the edge function. */
 export const RECEIPTS_PER_REQUEST = 50;
@@ -32,16 +28,6 @@ export interface ClientContact {
   id: string;
   name: string;
   email: string | null;
-}
-
-/** Pure: the sheet's method text as one of ours, or null when it can't be told. */
-export function offlineMethodFromSheet(value: string | null | undefined): OfflineMethod | null {
-  const v = String(value ?? '').toLowerCase().replace(/[^\p{L}\p{N}\s]+/gu, ' ').replace(/\s+/g, ' ').trim();
-  if (!v) return null;
-  if (/\b(bit|paybox|pay box)\b|ביט|פייבוקס/.test(v)) return 'bit';
-  if (/\bcash\b|מזומן/.test(v)) return 'cash';
-  if (/\b(bank|transfer|wire)\b|העברה|בנק/.test(v)) return 'bank_transfer';
-  return null;
 }
 
 export type RowState = 'needs_receipt' | 'sent' | 'old_receipt' | 'not_positive';
@@ -126,7 +112,7 @@ export const ImportedReceiptsService = {
   },
 
   /** Sends in groups of RECEIPTS_PER_REQUEST; results come back per row. */
-  async send(rows: Array<{ income_id: string; email?: string; method?: OfflineMethod }>): Promise<SendResult[]> {
+  async send(rows: Array<{ income_id: string; email?: string; method?: ManualPaymentMethod }>): Promise<SendResult[]> {
     const results: SendResult[] = [];
     for (let i = 0; i < rows.length; i += RECEIPTS_PER_REQUEST) {
       const { data, error } = await supabase.functions.invoke('send-imported-receipts', {

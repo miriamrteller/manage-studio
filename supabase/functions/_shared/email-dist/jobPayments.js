@@ -5,6 +5,8 @@
  * the deposit is rounded to the nearest whole shekel and the balance absorbs
  * the remainder so deposit + balance === total exactly.
  */
+/** job_payment_requests.status. The database trigger enforces the moves between them. */
+export const JOB_PAYMENT_REQUEST_STATUSES = ['pending', 'sent', 'paid', 'cancelled', 'refunded_manual'];
 /**
  * Split a total into a deposit of `depositPercent` (1–99) and the balance.
  * Deposit rounds to the nearest 100 minor units (whole shekel); balance = rest.

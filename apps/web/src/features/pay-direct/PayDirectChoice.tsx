@@ -2,7 +2,7 @@ import { useId, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Button } from '@/components/ui/button';
-import { PROOF_METHODS, type PayDirectMethod } from '@/features/jobs/services/clientPhotoShopService';
+import { PROOF_METHODS, type PayDirectMethod } from '@shared/paymentMethods';
 import { formatDueDate } from '@/features/jobs/lib/jobPaymentFormat';
 import { payWaysLabel } from '@/features/jobs/lib/payDirectLabel';
 import { PayDirectError, PayDirectService, type PayDirectTarget } from './payDirectService';

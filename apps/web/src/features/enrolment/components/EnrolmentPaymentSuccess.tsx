@@ -2,7 +2,7 @@ import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/button';
 import { AddToCalendarActions } from '@/features/scheduling/components/AddToCalendarActions';
 import { formatAppointmentWhen } from '@/features/scheduling/lib/formatAppointmentWhen';
-import type { AppointmentCalendarDetails } from '@/features/enrolment/lib/checkoutBootstrapTypes';
+import type { AppointmentCalendarDetails } from '@shared/checkout';
 
 interface EnrolmentPaymentSuccessProps {
   appointment?: AppointmentCalendarDetails | null;

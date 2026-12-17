@@ -10,10 +10,9 @@ import {
   isGalleryReleased,
   nextJobPaymentRequestStatus,
   outstandingMinor,
-  JOB_PAYMENT_REQUEST_STATUSES,
   type JobPaymentRequestEvent,
-  type JobPaymentRequestStatus,
 } from '../../../../supabase/functions/_shared/jobs/payment-request-state.ts';
+import { JOB_PAYMENT_REQUEST_STATUSES, type JobPaymentRequestStatus } from '@shared/jobPayments';
 import {
   decideReminder,
   DUE_SOON_DAYS,

@@ -7,7 +7,7 @@ import {
   type TenantSender,
   type TenantSenderInput,
 } from "../notification-from.ts";
-import { isOfflinePaymentMethod } from "./ypay/document.ts";
+import { isManualPaymentMethod } from "../email-dist/paymentMethods.js";
 import { resolveEmailLanguage } from "../resolve-email-language.ts";
 
 export const PAYMENT_DOCUMENT_CLIENT_EMAIL_SENT = "payment_document_client_email_sent";
@@ -25,7 +25,7 @@ export function paymentNeedsClientDocumentEmail(payment: {
   provider: string | null;
   payment_method: string | null;
 }): boolean {
-  return payment.provider === "manual" && isOfflinePaymentMethod(payment.payment_method);
+  return payment.provider === "manual" && isManualPaymentMethod(payment.payment_method);
 }
 
 async function auditExists(
