@@ -26,6 +26,7 @@
     "public.client_import_add_shoots",
     "public.client_import_shoot_links",
     "public.client_import_shoot_package",
+    "public.compute_studio_stats",
     "public.create_job_payment_requests",
     "public.create_job_photo_order",
     "public.create_scheduling_hold",
