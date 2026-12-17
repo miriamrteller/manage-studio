@@ -1,0 +1,107 @@
+/* @ts-self-types="./owed.d.ts" */
+const OPEN_REQUEST = new Set(['pending', 'sent']);
+/** Every item owed. Items worth nothing are left out. */
+export function owedItemsFrom(input) {
+    const items = [];
+    for (const r of input.requests) {
+        if (!OPEN_REQUEST.has(r.status) || !r.engagement || r.amount_minor <= 0)
+            continue;
+        const forWhat = r.class_card_id
+            ? 'class_card'
+            : r.shop_order_id
+                ? 'shop_order'
+                : input.photoOrderRequests.has(r.id)
+                    ? 'photo_order'
+                    : 'other';
+        const offeringName = r.engagement.offering?.name?.trim() || null;
+        items.push({
+            key: `job:${r.id}`,
+            kind: 'request',
+            personId: r.engagement.person_id,
+            personName: r.engagement.person?.name ?? '',
+            name: r.label,
+            forWhat,
+            // A project payment ("Deposit") is clearer with its package; shop lines name themselves.
+            context: forWhat === 'other' && offeringName && offeringName !== r.label ? offeringName : null,
+            amountMinor: r.amount_minor,
+            currency: r.currency ?? input.defaultCurrency,
+            since: r.sent_at ?? r.created_at,
+            dueDate: r.due_date,
+            requestId: r.id,
+            engagementId: r.engagement.id,
+            publicToken: r.public_token,
+            proofSent: input.proofs.has(r.id),
+        });
+    }
+    for (const e of input.engagements) {
+        const name = e.offering?.name ?? '';
+        const currency = e.offering?.currency ?? input.defaultCurrency;
+        const base = {
+            personId: e.person_id,
+            personName: e.person?.name ?? '',
+            name,
+            forWhat: null,
+            context: null,
+            currency,
+            dueDate: null,
+            requestId: null,
+            engagementId: e.id,
+            publicToken: null,
+            proofSent: input.proofs.has(e.id),
+        };
+        if (e.owed_minor <= 0)
+            continue;
+        if (e.status === 'pending_payment' && !input.engagementsWithRequests.has(e.id)) {
+            items.push({ ...base, key: `first:${e.id}`, kind: 'class_place', amountMinor: e.owed_minor, since: e.created_at });
+        }
+        else if (e.status === 'active' && e.billing_status === 'past_due') {
+            items.push({
+                ...base,
+                key: `monthly:${e.id}`,
+                kind: 'monthly_failed',
+                amountMinor: e.owed_minor,
+                since: e.last_attempt_at ?? e.updated_at ?? e.created_at,
+            });
+        }
+    }
+    return items;
+}
+/** Pure: items grouped by client, oldest debt first (ties: biggest first), items oldest first. */
+export function groupOwedByClient(items) {
+    const byPerson = new Map();
+    for (const item of items) {
+        const client = byPerson.get(item.personId) ?? {
+            personId: item.personId,
+            personName: item.personName,
+            totalMinor: 0,
+            currency: item.currency,
+            since: item.since,
+            items: [],
+        };
+        client.totalMinor += item.amountMinor;
+        client.items.push(item);
+        if (item.since < client.since)
+            client.since = item.since;
+        byPerson.set(item.personId, client);
+    }
+    const clients = [...byPerson.values()];
+    for (const c of clients)
+        c.items.sort((a, b) => a.since.localeCompare(b.since));
+    return clients.sort((a, b) => a.since.localeCompare(b.since) || b.totalMinor - a.totalMinor);
+}
+/** Pure: the clients to show for a search and a sort. */
+export function filterOwedClients(clients, search, sort) {
+    const q = search.trim().toLocaleLowerCase();
+    const list = q ? clients.filter((c) => c.personName.toLocaleLowerCase().includes(q)) : [...clients];
+    if (sort === 'biggest')
+        list.sort((a, b) => b.totalMinor - a.totalMinor);
+    else if (sort === 'name')
+        list.sort((a, b) => a.personName.localeCompare(b.personName));
+    else
+        list.sort((a, b) => a.since.localeCompare(b.since) || b.totalMinor - a.totalMinor);
+    return list;
+}
+/** Pure: the total of a list of clients (all in the studio's currency). */
+export function owedTotalMinor(clients) {
+    return clients.reduce((sum, c) => sum + c.totalMinor, 0);
+}

@@ -15,7 +15,7 @@ import { openAmountMinor, useProjectRequests } from '@/features/jobs/lib/project
 import { useQuoteList } from '@/features/quotes/hooks/useQuotes';
 import type { JobRow } from '@/features/jobs/services/jobService';
 import { useOwed } from '@/features/finance-admin/hooks/useOwed';
-import { owedTotalMinor } from '@/features/finance-admin/lib/owed';
+import { owedTotalMinor } from '@shared/owed';
 import { useIsReleased } from '@/features/whats-new/useEarlyFeatures';
 
 const WEEK_MS = 7 * 24 * 60 * 60 * 1000;

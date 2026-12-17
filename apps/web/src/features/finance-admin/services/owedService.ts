@@ -1,6 +1,6 @@
 import { supabase } from '@/lib/supabase';
 import { JobPaymentService } from '@/features/jobs/services/jobPaymentService';
-import type { OwedItem } from '../lib/owed';
+import type { OwedItem } from '@shared/owed';
 
 /**
  * Remind a client about one thing they owe, with the automatic OpalSwift email that carries
