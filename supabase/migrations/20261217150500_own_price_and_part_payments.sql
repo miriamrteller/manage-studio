@@ -108,9 +108,7 @@ BEGIN
     own_monthly_minor = p_monthly_minor,
     own_price_note = CASE WHEN p_monthly_minor IS NULL THEN NULL ELSE NULLIF(btrim(COALESCE(p_note, '')), '') END,
     term_price = v_tp,
-    discount_lines = v_lines,
-    discount_minor = v_every,
-    first_discount_minor = v_first
+    discount_lines = v_lines
   WHERE id = v_e.id;
   PERFORM set_config('opalswift.applying_class_coupon', 'off', true);
 
@@ -247,10 +245,7 @@ BEGIN
     SELECT COALESCE(jsonb_agg(l ORDER BY n), '[]'::jsonb) INTO NEW.discount_lines
     FROM jsonb_array_elements(NEW.discount_lines) WITH ORDINALITY AS t(l, n)
     WHERE l->>'kind' <> 'client';
-    SELECT COALESCE(sum((l->>'amount_minor')::INT) FILTER (WHERE COALESCE((l->>'first_only')::BOOLEAN, false) = false), 0),
-           COALESCE(sum((l->>'amount_minor')::INT) FILTER (WHERE COALESCE((l->>'first_only')::BOOLEAN, false)), 0)
-    INTO NEW.discount_minor, NEW.first_discount_minor
-    FROM jsonb_array_elements(NEW.discount_lines) l;
+    -- discount_minor / first_discount_minor are generated from the lines.
   END IF;
   RETURN NEW;
 END;

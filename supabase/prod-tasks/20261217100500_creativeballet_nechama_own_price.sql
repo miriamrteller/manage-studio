@@ -7,7 +7,7 @@
 -- term price becomes ₪190 a month / ₪900 up front, the ₪10 client line comes off, and the monthly
 -- plan (if one exists by then) follows. Her family's 10% special price (class_discount_clients
 -- 12d70a7f…) is removed, because the fixed price replaces it (never both).
--- Needs the code release with migration 20261217100000_own_price_and_part_payments.
+-- Needs the code release with migration 20261217150500_own_price_and_part_payments.
 -- No personal data.
 --
 -- Expected: DO, returned 1 row (set_engagement_own_price), DELETE 1, DO (check).

@@ -30,7 +30,7 @@ BEGIN
   SELECT * INTO v FROM ids;
   -- A client line, as a special price of ₪10 off would give.
   PERFORM set_config('opalswift.applying_class_coupon', 'on', true);
-  UPDATE engagements SET discount_lines = '[{"kind":"client","amount_minor":1000}]', discount_minor = 1000 WHERE id = v.e1;
+  UPDATE engagements SET discount_lines = '[{"kind":"client","amount_minor":1000}]' WHERE id = v.e1;
   PERFORM set_config('opalswift.applying_class_coupon', 'off', true);
 
   PERFORM private.set_engagement_own_price(v.e1, 19000, 'Founding price');
@@ -47,7 +47,7 @@ BEGIN
 
   -- A client line added later never stacks on the own price.
   PERFORM set_config('opalswift.applying_class_coupon', 'on', true);
-  UPDATE engagements SET discount_lines = '[{"kind":"client","amount_minor":2200}]', discount_minor = 2200 WHERE id = v.e1;
+  UPDATE engagements SET discount_lines = '[{"kind":"client","amount_minor":2200}]' WHERE id = v.e1;
   PERFORM set_config('opalswift.applying_class_coupon', 'off', true);
   SELECT * INTO e FROM engagements WHERE id = v.e1;
   IF e.discount_minor <> 0 THEN RAISE EXCEPTION 'FAIL client line stacked: %', e.discount_lines; END IF;
