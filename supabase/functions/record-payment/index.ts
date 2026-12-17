@@ -2,7 +2,7 @@ import { z } from "npm:zod@4.6.7";
 import { handleOptions, jsonResponse, internalError } from "../_shared/edge-runtime/cors.ts";
 import { createServiceClient, requireAuthUser } from "../_shared/edge-runtime/supabase.ts";
 import { resolveOfferingPrice } from "../_shared/email-dist/pricing.js";
-import { enrolmentFirstPayment, firstPaymentPeriod } from "../_shared/email-dist/classCharge.js";
+import { dueMonth, enrolmentFirstPayment, firstPaymentPeriod } from "../_shared/email-dist/classCharge.js";
 import { MANUAL_PAYMENT_METHODS } from "../_shared/email-dist/paymentMethods.js";
 import { finalisePayment } from "../_shared/payments/finalise-payment.ts";
 import { recordManualRenewal } from "../_shared/payments/record-manual-renewal.ts";
@@ -118,7 +118,7 @@ Deno.serve(withMonitoring("record-payment", async (req) => {
       .select("id, next_billing_date, status")
       .eq("engagement_id", engagement.id)
       .maybeSingle();
-    const scheduleMonth = (schedule?.next_billing_date as string | undefined)?.slice(0, 7) ?? null;
+    const scheduleMonth = schedule?.next_billing_date ? dueMonth(schedule.next_billing_date as string) : null;
     // The month the monthly plan is on is recorded the usual way below (it moves the plan on).
     if (!(schedule && scheduleMonth === body.period) && soFar.dueMinor !== null) {
       const stillDue = Math.max(0, soFar.dueMinor - soFar.paidMinor);

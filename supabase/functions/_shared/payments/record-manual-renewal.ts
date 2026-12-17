@@ -1,6 +1,7 @@
 import type { SupabaseClient } from "https://esm.sh/@supabase/supabase-js@2.105.3";
 import { resolveMonthAmount } from "./month-amount.ts";
 import { leftAfter, periodPaid } from "./period-paid.ts";
+import { dueMonth } from "../email-dist/classCharge.js";
 import type { FinalisePaymentParams } from "./types.ts";
 
 /**
@@ -90,7 +91,7 @@ export async function recordManualRenewal(
     return { ok: false, status: 404, code: "not_found", error: "Offering or tenant not found" };
   }
 
-  const period = (schedule.next_billing_date as string).slice(0, 7);
+  const period = dueMonth(schedule.next_billing_date as string);
   const classPriceMinor = deps.priceMinor(offering.price_minor as number);
   // The month's amount (one-off, else the student's own, else the class price); the admin may
   // still type what was actually paid.

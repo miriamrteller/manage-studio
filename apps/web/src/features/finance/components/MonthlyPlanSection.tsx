@@ -7,7 +7,7 @@ import { supabase } from '@/lib/supabase';
 import { CardLinkButton } from './CardLinkButton';
 import { RecordPaymentModal, formatPeriod } from './RecordPaymentModal';
 import { friendlyError } from '@/lib/userError';
-import { pickMonthAmount } from '@shared/classCharge';
+import { dueMonth, pickMonthAmount } from '@shared/classCharge';
 import { amountInputFromMinor, parseAmountInput } from '@shared/money';
 
 export interface MonthlyPlan {
@@ -38,14 +38,14 @@ export async function fetchMonthlyPlan(engagementId: string): Promise<MonthlyPla
     .select('period, amount_minor, note')
     .eq('billing_schedule_id', schedule.id)
     .eq('kind', 'one_off')
-    .gte('period', String(schedule.next_billing_date).slice(0, 7))
+    .gte('period', dueMonth(String(schedule.next_billing_date)))
     .order('period', { ascending: true });
   if (adjError) throw adjError;
   const { data: part } = await supabase
     .from('enrolment_month_balances')
     .select('paid_minor, due_minor, left_minor')
     .eq('engagement_id', engagementId)
-    .eq('period', String(schedule.next_billing_date).slice(0, 7))
+    .eq('period', dueMonth(String(schedule.next_billing_date)))
     .maybeSingle();
   return { schedule, oneOffs: oneOffs ?? [], duePart: (part as MonthlyPlan['duePart']) ?? null };
 }
@@ -105,7 +105,7 @@ export function MonthlyPlanSection({
   });
   const money = (minor: number) => formatCurrency(minor, currency, i18n.language);
   const schedule = plan.data?.schedule ?? null;
-  const duePeriod = schedule?.next_billing_date?.slice(0, 7) ?? null;
+  const duePeriod = schedule?.next_billing_date ? dueMonth(schedule.next_billing_date) : null;
   const monthAmount = plan.data && duePeriod ? monthAmountFor(plan.data, duePeriod, classPriceMinor) : classPriceMinor;
   // Part of the month already paid: the rest is what is due now.
   const duePart = plan.data?.duePart ?? null;

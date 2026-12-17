@@ -2,6 +2,7 @@ import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/lib/supabase';
 import { useTenant } from '@/hooks/useTenant';
 import {
+  dueMonth,
   savedEnrolmentFirstPayment,
   savedEnrolmentMonthlyPayment,
   type EngagementDiscountRow,
@@ -72,11 +73,11 @@ export function openItemsFrom(
         dueMinor: b.due_minor,
       });
     }
-    const dueMonth = schedule?.next_billing_date?.slice(0, 7) ?? null;
+    const monthDue = schedule?.next_billing_date ? dueMonth(schedule.next_billing_date) : null;
     if (e.status === 'pending_payment') {
       const amountMinor = price === null ? null : savedEnrolmentFirstPayment(e, price).amountMinor;
       items.push({ kind: 'first', key: `first:${e.id}`, engagementId: e.id, offeringId, name, amountMinor });
-    } else if (e.status === 'active' && e.offering?.billing_mode === 'recurring' && !parts.some((b) => b.period === dueMonth)) {
+    } else if (e.status === 'active' && e.offering?.billing_mode === 'recurring' && !parts.some((b) => b.period === monthDue)) {
       // The plan's own amount (set from the same calculator), else the month from the enrolment.
       const amountMinor =
         schedule?.amount_minor != null && schedule.amount_minor > 0

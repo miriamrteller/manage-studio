@@ -1,6 +1,20 @@
 import type { SupabaseClient } from "https://esm.sh/@supabase/supabase-js@2.105.3";
-import { pickMonthAmount, type MonthAmount } from "../email-dist/classCharge.js";
+import { dueMonth, pickMonthAmount, type MonthAmount } from "../email-dist/classCharge.js";
 import { loadEngagementDiscount } from "./class-discount.ts";
+
+/** What a monthly schedule owes for the month it is collecting now. */
+export async function resolveDueMonthAmount(
+  service: SupabaseClient,
+  params: { scheduleId: string; classPriceMinor: number },
+): Promise<MonthAmount> {
+  const { data: schedule } = await service
+    .from("billing_schedules")
+    .select("next_billing_date")
+    .eq("id", params.scheduleId)
+    .maybeSingle();
+  if (!schedule) return pickMonthAmount({ classPriceMinor: params.classPriceMinor, studentAmountMinor: null });
+  return resolveMonthAmount(service, { ...params, period: dueMonth(schedule.next_billing_date as string) });
+}
 
 export async function resolveMonthAmount(
   service: SupabaseClient,

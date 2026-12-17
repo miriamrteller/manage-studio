@@ -102,15 +102,29 @@ comes back, and names the file and line.
   (`supabase/tests/photo-shop/carts.json`), so they cannot drift apart.
 - The studio shop cart total was added up in two pages; now `shopCartTotalMinor`.
 
+**The month due (sixth step).**
+
+- Which month a monthly schedule is collecting is `dueMonth(next_billing_date)`
+  (`packages/shared/src/classCharge.ts`): the date moves on only once the month
+  is paid. The card link, a recorded monthly fee, Owed to you and the
+  failed-payment reminder all use it (Owed to you used the last attempt's date).
+- The failed-payment reminder showed the first payment; it now shows that
+  month's amount (`resolveDueMonthAmount`), the same as the charge.
+- Still to align: the monthly charge run names its month from today's date
+  (`currentPeriodYmJerusalem`). They agree while a charge runs in its billing date's month.
+
+**Photo shop prices per shoot (owner's choice, 17 Dec 2026).**
+
+- Each shoot's prices (`job_photo_shops`, for example `price_per_photo_minor`)
+  start from the studio's defaults and then belong to that shoot. Changing the
+  defaults does not change a shoot already set up. They are a record (rule 4),
+  not a copy.
+
 ## Next
 
 Money, in this order:
 
-1. **Photo shop prices** are copied from the studio's defaults to each shoot.
-   Decide whether a shoot keeps its own price (a record) or follows the default
-   (store nothing, read the default).
-2. **The renewal reminder email** shows the first payment, not the month due.
-3. **Provider lists** (`JOB_ONLINE_PAYMENT_PROVIDERS`, `PAIRABLE_INVOICING_PROVIDERS`,
+1. **Provider lists** (`JOB_ONLINE_PAYMENT_PROVIDERS`, `PAIRABLE_INVOICING_PROVIDERS`,
    `UNFINISHED_*_PROVIDERS`), the payment screenshot size limit and the imported
    receipts batch size are written in both the app and the server.
 
