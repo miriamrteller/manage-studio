@@ -287,8 +287,8 @@ export declare const OfferingSchema: z.ZodObject<{
     early_price_per_class_minor: z.ZodOptional<z.ZodNullable<z.ZodNumber>>;
     min_price_per_class_minor: z.ZodOptional<z.ZodNullable<z.ZodNumber>>;
     status: z.ZodDefault<z.ZodEnum<{
-        active: "active";
         full: "full";
+        active: "active";
         cancelled: "cancelled";
     }>>;
     waiver_required: z.ZodDefault<z.ZodBoolean>;
@@ -741,13 +741,13 @@ export type ConsentTemplate = z.infer<typeof ConsentTemplateSchema>;
 /** Minimal consent template fields required for the waiver signing UI. */
 export declare const WaiverSigningConsentTemplateSchema: z.ZodObject<{
     id: z.ZodString;
+    name: z.ZodString;
     language: z.ZodOptional<z.ZodNullable<z.ZodEnum<{
         en: "en";
         he: "he";
     }>>>;
-    content: z.ZodString;
-    name: z.ZodString;
     version: z.ZodNumber;
+    content: z.ZodString;
 }, z.core.$strip>;
 export type WaiverSigningConsentTemplate = z.infer<typeof WaiverSigningConsentTemplateSchema>;
 export declare const WaiverViewedRequestSchema: z.ZodObject<{
