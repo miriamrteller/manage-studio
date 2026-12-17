@@ -2,6 +2,7 @@ import type { SupabaseClient } from "https://esm.sh/@supabase/supabase-js@2.105.
 import { formatCurrency, formatDate } from "../email-dist/format.js";
 import { resolveOfferingPrice } from "../email-dist/pricing.js";
 import { loadEnrolmentFirstPayment } from "../payments/enrolment-first-payment.ts";
+import { resolveDueMonthAmount } from "../payments/month-amount.ts";
 import { resolveEnrolmentNotificationRecipient } from "../enrolment-recipient.ts";
 
 export type DunningKind = "renewal" | "enrolment_unpaid";
@@ -149,6 +150,8 @@ export async function buildDunningEmailContext(
     kind: DunningKind;
     tenantId: string;
     engagementId: string;
+    /** Renewal: the monthly schedule whose month is due. */
+    billingScheduleId?: string;
     offeringId: string;
     personId: string;
     attemptCount: number;
@@ -192,7 +195,10 @@ export async function buildDunningEmailContext(
     .eq("id", input.tenantId)
     .single();
 
-  const { amountMinor } = await loadEnrolmentFirstPayment(service, input.engagementId, offering.price_minor as number);
+  const classPriceMinor = offering.price_minor as number;
+  const { amountMinor } = input.kind === "renewal" && input.billingScheduleId
+    ? await resolveDueMonthAmount(service, { scheduleId: input.billingScheduleId, classPriceMinor })
+    : await loadEnrolmentFirstPayment(service, input.engagementId, classPriceMinor);
   const pricing = resolveOfferingPrice({ price_minor: amountMinor });
   const currency = (offering.currency ?? tenant?.currency ?? "ILS").toUpperCase();
   const locale = input.language === "he" ? "he-IL" : "en-GB";

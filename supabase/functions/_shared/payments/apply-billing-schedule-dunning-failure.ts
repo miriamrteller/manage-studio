@@ -94,6 +94,7 @@ export async function applyBillingScheduleDunningFailure(
       kind: "renewal",
       tenantId: schedule.tenant_id as string,
       engagementId: schedule.engagement_id as string,
+      billingScheduleId: input.billingScheduleId,
       offeringId: engagement.offering_id as string,
       personId: engagement.person_id as string,
       subjectId: input.billingScheduleId,

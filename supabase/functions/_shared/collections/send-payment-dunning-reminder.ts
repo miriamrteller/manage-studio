@@ -23,6 +23,8 @@ export async function sendPaymentDunningReminder(
     kind: DunningKind;
     tenantId: string;
     engagementId: string;
+    /** Renewal: the monthly schedule whose month is due. */
+    billingScheduleId?: string;
     offeringId: string;
     personId: string;
     subjectId: string;
@@ -67,6 +69,7 @@ export async function sendPaymentDunningReminder(
     kind: input.kind,
     tenantId: input.tenantId,
     engagementId: input.engagementId,
+    billingScheduleId: input.billingScheduleId,
     offeringId: input.offeringId,
     personId: input.personId,
     attemptCount: input.attemptCount,

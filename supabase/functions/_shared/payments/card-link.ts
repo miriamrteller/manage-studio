@@ -2,6 +2,7 @@ import type { SupabaseClient } from "https://esm.sh/@supabase/supabase-js@2.105.
 import type { ChargeParams, ChargeResult } from "./types.ts";
 import { buildChargeMetadata } from "./providers/mock.ts";
 import { resolveMonthAmount } from "./month-amount.ts";
+import { dueMonth } from "../email-dist/classCharge.js";
 
 /**
  * Card link (payments B b): an admin sends a parent a link to add a card to an ACTIVE
@@ -119,7 +120,7 @@ export async function createCardLinkCharge(
     .single();
   if (!offering) return { ok: false, status: 404, code: "not_found", error: "Offering not found" };
 
-  const period = (schedule.next_billing_date as string).slice(0, 7);
+  const period = dueMonth(schedule.next_billing_date as string);
   const { amountMinor } = await resolveMonthAmount(service, {
     scheduleId: schedule.id as string,
     period,
