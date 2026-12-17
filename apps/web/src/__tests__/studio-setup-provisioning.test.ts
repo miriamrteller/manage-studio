@@ -15,7 +15,7 @@ import {
   STUDIO_PAYMENT_PROVIDERS,
   type ProvisionStudioDeps,
 } from '../../../../supabase/functions/_shared/provision-studio';
-import { UNFINISHED_INVOICING_PROVIDERS, UNFINISHED_PAYMENT_PROVIDERS } from '../../../../supabase/functions/_shared/provider-pairing';
+import { UNFINISHED_INVOICING_PROVIDERS, UNFINISHED_PAYMENT_PROVIDERS } from '@shared/providerPairing';
 import { STUDIO_INVOICING_OPTIONS, STUDIO_PAYMENT_OPTIONS } from '@/features/platform/services/studioSetupService';
 import { INITIAL_FORM, toSetupRequest } from '@/features/platform/lib/studioSetupForm';
 

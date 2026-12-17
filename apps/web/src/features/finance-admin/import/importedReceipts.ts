@@ -1,14 +1,12 @@
 import { supabase } from '@/lib/supabase';
 import { functionInvokeErrorMessage, parseFunctionInvokeBody } from '@/lib/parseFunctionInvokeError';
 import type { ManualPaymentMethod } from '@shared/paymentMethods';
+import { MAX_RECEIPTS_PER_REQUEST } from '@shared/importedReceipts';
 import { normalise } from './importRows';
 
 /**
  * Finance -> Import -> "Send receipt": imported income rows that can still get a receipt.
  */
-
-/** Mirrors MAX_RECEIPTS_PER_REQUEST in the edge function. */
-export const RECEIPTS_PER_REQUEST = 50;
 
 export interface ImportedIncome {
   id: string;
@@ -111,12 +109,12 @@ export const ImportedReceiptsService = {
     return (data ?? []) as ClientContact[];
   },
 
-  /** Sends in groups of RECEIPTS_PER_REQUEST; results come back per row. */
+  /** Sends in groups of MAX_RECEIPTS_PER_REQUEST; results come back per row. */
   async send(rows: Array<{ income_id: string; email?: string; method?: ManualPaymentMethod }>): Promise<SendResult[]> {
     const results: SendResult[] = [];
-    for (let i = 0; i < rows.length; i += RECEIPTS_PER_REQUEST) {
+    for (let i = 0; i < rows.length; i += MAX_RECEIPTS_PER_REQUEST) {
       const { data, error } = await supabase.functions.invoke('send-imported-receipts', {
-        body: { rows: rows.slice(i, i + RECEIPTS_PER_REQUEST) },
+        body: { rows: rows.slice(i, i + MAX_RECEIPTS_PER_REQUEST) },
       });
       const parsed = await parseFunctionInvokeBody(data, error);
       if (error || (parsed && typeof parsed.error === 'string')) {

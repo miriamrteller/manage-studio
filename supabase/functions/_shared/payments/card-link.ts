@@ -3,6 +3,7 @@ import type { ChargeParams, ChargeResult } from "./types.ts";
 import { buildChargeMetadata } from "./providers/mock.ts";
 import { resolveMonthAmount } from "./month-amount.ts";
 import { dueMonth } from "../email-dist/classCharge.js";
+import { cardLinkSupported } from "../email-dist/providerPairing.js";
 
 /**
  * Card link (payments B b): an admin sends a parent a link to add a card to an ACTIVE
@@ -10,14 +11,8 @@ import { dueMonth } from "../email-dist/classCharge.js";
  * with "save this card" on; when it is paid, that month is settled as a renewal and the card
  * is saved, so later months are charged to it by the monthly run.
  *
- * Only Grow can do this today. YPay has no saved cards, and Invoice4U saves a card but cannot
- * charge it yet (token charging is not live), so for both the button is hidden.
+ * Which providers can do it: CARD_LINK_PAYMENT_PROVIDERS (packages/shared/src/providerPairing.ts).
  */
-export const CARD_LINK_PROVIDERS = ["grow"] as const;
-
-export function cardLinkSupported(paymentProvider: string | null | undefined): boolean {
-  return (CARD_LINK_PROVIDERS as readonly string[]).includes(paymentProvider ?? "");
-}
 
 /** One link per plan and month: sending again reuses the same pending payment. */
 export function cardLinkRef(scheduleId: string, period: string): string {

@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 /**
  * Which invoicing services work with which payment providers (payments audit P1 #5): the shared
- * rules, the web and edge copies agreeing, and the two Settings forms refusing a combination
+ * rules and the two Settings forms refusing a combination
  * whose documents could never be issued.
  * Run: pnpm -C apps/web test provider-pairing.test.tsx
  */
@@ -9,8 +9,7 @@ import type { ReactNode } from 'react';
 import { describe, it, expect, vi, afterEach } from 'vitest';
 import { render, screen, cleanup, fireEvent, waitFor } from '@testing-library/react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import * as web from '@/lib/providerPairing';
-import * as edge from '../../../../supabase/functions/_shared/provider-pairing';
+import * as web from '@shared/providerPairing';
 import { OfflinePaymentsSettingsForm } from '../features/settings/components/OfflinePaymentsSettingsForm';
 import { InvoicingToggleForm, invoicingChoicesFor } from '../features/settings/components/InvoicingToggleForm';
 
@@ -36,19 +35,8 @@ afterEach(() => {
 const wrap = (ui: ReactNode) => render(<QueryClientProvider client={new QueryClient()}>{ui}</QueryClientProvider>);
 
 const PAYMENTS = ['offline', 'grow', 'icount', 'invoice4u', 'ypay', 'tranzila'];
-const INVOICING = ['none', 'grow', 'icount', 'invoice4u', 'ypay', 'green_invoice', 'yesh', 'tranzila'];
 
 describe('pairing rules', () => {
-  it('the web and edge copies agree on every combination', () => {
-    expect(web.PAIRABLE_INVOICING_PROVIDERS).toEqual(edge.PAIRABLE_INVOICING_PROVIDERS);
-    expect(web.UNFINISHED_INVOICING_PROVIDERS).toEqual(edge.UNFINISHED_INVOICING_PROVIDERS);
-    for (const p of PAYMENTS) {
-      for (const i of INVOICING) {
-        expect([p, i, web.invoicingPairsWithPayment(p, i)]).toEqual([p, i, edge.invoicingPairsWithPayment(p, i)]);
-      }
-    }
-  });
-
   it('offers per payment choice only services that can issue its documents', () => {
     expect(web.invoicingOptionsFor('offline')).toEqual(['ypay', 'green_invoice', 'none']);
     expect(web.invoicingOptionsFor('grow')).toEqual(['grow', 'green_invoice', 'none']);

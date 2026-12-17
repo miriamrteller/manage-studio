@@ -38,6 +38,9 @@ comes back, and names the file and line.
 | Payment ways (cash, bank transfer, Bit, cheque) and the pay-direct rules | `packages/shared/src/paymentMethods.ts` |
 | Payment request statuses | `packages/shared/src/jobPayments.ts` |
 | Studio shop cart total | `shopCartTotalMinor` in `packages/shared/src/shopCart.ts` |
+| Which providers pair and what each can do (card links, monthly fees, project payment links) | `packages/shared/src/providerPairing.ts` |
+| Payment screenshot size and image types | `packages/shared/src/paymentMethods.ts` |
+| Receipts sent per request from Finance import | `packages/shared/src/importedReceipts.ts` |
 | Photo shop cart total | `private.photo_cart_digital` in the database; `photoCartTotal` in `packages/shared/src/photoShop.ts` shows it in the cart, checked on the same carts |
 
 ## Done
@@ -110,15 +113,17 @@ comes back, and names the file and line.
   defaults does not change a shoot already set up. They are a record (rule 4),
   not a copy.
 
+**Provider lists and limits (seventh step).**
+
+- Which payment and invoicing providers work together, and which can take card
+  links or project payment links, were written in the app and again on the
+  server. They now live in `packages/shared/src/providerPairing.ts`.
+- The payment screenshot size limit and image types, and how many imported
+  receipts go in one request, were also written twice; each now has one home.
+
 ## Next
 
-Money, in this order:
-
-1. **Provider lists** (`JOB_ONLINE_PAYMENT_PROVIDERS`, `PAIRABLE_INVOICING_PROVIDERS`,
-   `UNFINISHED_*_PROVIDERS`), the payment screenshot size limit and the imported
-   receipts batch size are written in both the app and the server.
-
-Then the other finance data (VAT rates and splits, payment totals, receipts),
+The other finance data (VAT rates and splits, payment totals, receipts),
 then the rest of the app (for example, `language === 'he' ? 'he-IL' : 'en-GB'`
 is written out about 50 times; dates have four formatters; the other names in the
 guard's "still to move" list).

@@ -1,0 +1,95 @@
+/**
+ * Which invoicing (tax document) services can work with which payment providers
+ * (payments audit P1 #5), and which providers can do what.
+ *
+ *  - grow / icount / invoice4u issue the document together with their OWN card charge and
+ *    have no standalone document API, so they only pair with the same payment provider.
+ *  - ypay issues the document with its own card charge, and standalone documents for cash /
+ *    bank transfer, but refuses other providers' card payments: ypay or offline payments.
+ *  - green_invoice issues standalone documents for any payment.
+ *  - takbull issues the document with its own card charge, and standalone documents for money
+ *    recorded by hand: takbull or offline payments. Not offered yet (hidden until Takbull is
+ *    launched), so it is not in PAIRABLE_INVOICING_PROVIDERS.
+ *  - none: no documents through OpalSwift; pairs with anything.
+ *  - yesh and tranzila invoicing are not built yet, so they are never offered.
+ */
+export declare const PAIRABLE_INVOICING_PROVIDERS: readonly ["grow", "icount", "invoice4u", "ypay", "green_invoice", "none"];
+/**
+ * Owner decision 2026-11-10 (docs/plans/PAYMENT-OPTIONS-DECISION.md): the only payment choices
+ * are the studio's own YPay, pay at the studio, and later Takbull. These are hidden from every
+ * choice (the code stays until Takbull is live). A studio already on one still sees it.
+ */
+export declare const HIDDEN_PAYMENT_PROVIDERS: readonly ["grow", "invoice4u"];
+export declare const HIDDEN_INVOICING_PROVIDERS: readonly ["grow", "invoice4u", "green_invoice"];
+export declare function isHiddenInvoicingProvider(slug: string | null | undefined): boolean;
+/** Invoicing services that exist in the data model but are not finished: never offered. */
+export declare const UNFINISHED_INVOICING_PROVIDERS: readonly ["yesh", "tranzila"];
+/**
+ * Payment providers that are not finished (payments audit P2 #9, #10): Tranzila reads every
+ * success as a failure, and iCount cannot confirm a payment outside mock mode. Not offered to
+ * new studios or as a new choice; a studio that already uses one keeps it.
+ */
+export declare const UNFINISHED_PAYMENT_PROVIDERS: readonly ["icount", "tranzila"];
+export declare function isUnfinishedPaymentProvider(slug: string | null | undefined): boolean;
+export declare function invoicingPairsWithPayment(paymentProvider: string, invoicingProvider: string): boolean;
+/** The invoicing services that may be chosen with this payment provider, in display order. */
+export declare function invoicingOptionsFor(paymentProvider: string): string[];
+/**
+ * Payment providers whose callback settles a photographer's job payment request (deposit /
+ * balance link): YPay, Grow since the notice handler settles job requests (payments audit
+ * P2 #11), and Takbull (takbull-ipn settles them). Others take the money but never mark the request paid, so they are not offered.
+ * `mock` is the dev/CI stand-in.
+ */
+export declare const JOB_ONLINE_PAYMENT_PROVIDERS: readonly ["ypay", "grow", "takbull", "mock"];
+export declare function jobOnlinePaymentSupported(paymentProvider: string | null | undefined): boolean;
+/**
+ * Rule for changing the payment provider (owner decisions), enforced by the tenants trigger
+ * (…_block_payment_provider_switch.sql, loosened by …_provider_switch_until_first_payment.sql):
+ *  - before the studio's first real payment it may move freely between the providers in
+ *    SWITCH_FREE_PAYMENT_PROVIDERS, in any direction;
+ *  - after it, only from paying at the studio with no tax documents ('offline' + 'none') to one
+ *    of SWITCH_TARGET_PAYMENT_PROVIDERS, with no invoicing or that provider's own. Anything else
+ *    is made by OpalSwift support.
+ */
+export declare const SWITCH_TARGET_PAYMENT_PROVIDERS: readonly ["grow", "ypay", "invoice4u"];
+export declare const SWITCH_FREE_PAYMENT_PROVIDERS: readonly ["offline", "grow", "ypay", "invoice4u"];
+export declare function paymentProviderSwitchAllowed(from: {
+    payment: string | null | undefined;
+    invoicing: string | null | undefined;
+}, to: {
+    payment: string;
+    invoicing?: string | null;
+}, 
+/** Whether the studio has taken a real payment yet; unknown counts as yes. */
+hasPayment?: boolean | undefined): boolean;
+/**
+ * True when the studio may still choose its payment provider itself: before its first real
+ * payment (from one of the offered providers), or while it pays at the studio with no documents.
+ * `hasPayment` unknown (still loading) counts as yes.
+ */
+export declare function canChoosePaymentProvider(tenant: {
+    payment_provider?: string | null;
+    invoicing_provider?: string | null;
+} | null | undefined, hasPayment?: boolean | undefined): boolean;
+/**
+ * Providers a studio with monthly fees can use (owner decision): Grow charges a saved card each
+ * month and pay at the studio records them by hand. YPay and Invoice4U cannot, so a studio on
+ * either cannot create a monthly class (backstop trigger on offerings).
+ */
+export declare const MONTHLY_FEE_PAYMENT_PROVIDERS: readonly ["grow", "offline", "mock"];
+export declare function monthlyFeesSupported(paymentProvider: string | null | undefined): boolean;
+/** Pre-filled answer to "Will you charge monthly fees?" by studio type; null = must answer. */
+export declare function monthlyFeesDefaultFor(vertical: string | null | undefined): boolean | null;
+/** The database refuses a monthly class for a YPay / Invoice4U studio with this message. */
+export declare function isMonthlyFeesNeedGrowError(error: unknown): boolean;
+/** The database refuses a switch with this message (tenants_guard_payment_provider_switch). */
+export declare const PROVIDER_SWITCH_BLOCKED_ERROR = "payment_provider_switch_blocked";
+export declare function isProviderSwitchBlockedError(error: unknown): boolean;
+/**
+ * Payment providers that can save a card on an active monthly enrolment through a card link,
+ * so later months are charged to it (payments B b). Grow only: YPay has no saved cards, and
+ * Invoice4U cannot charge a saved card yet.
+ */
+export declare const CARD_LINK_PAYMENT_PROVIDERS: readonly ["grow"];
+export declare function cardLinkSupported(paymentProvider: string | null | undefined): boolean;
+//# sourceMappingURL=providerPairing.d.ts.map

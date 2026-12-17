@@ -29,7 +29,7 @@ import {
 } from '../lib/studioSetupForm';
 import { useLiveSkins } from '@/features/skins/useSkins';
 import { fieldFromSearch, signupFieldSearch, skinColours, usePageSearch, wizardFieldOptions } from '@/features/skins/wizardFields';
-import { invoicingOptionsFor, invoicingPairsWithPayment, isHiddenInvoicingProvider } from '@/lib/providerPairing';
+import { invoicingOptionsFor, invoicingPairsWithPayment, isHiddenInvoicingProvider } from '@shared/providerPairing';
 import {
   PaymentProviderChoice,
   providerForMonthlyAnswer,

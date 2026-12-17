@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ProviderLimits } from '@/components/providers/ProviderLimits';
 import { providerLimitKeys } from '@/lib/providerLimits';
-import { HIDDEN_PAYMENT_PROVIDERS } from '@/lib/providerPairing';
+import { HIDDEN_PAYMENT_PROVIDERS } from '@shared/providerPairing';
 import {
   CHOICE_GROUP,
   CHOICE_LEGEND,

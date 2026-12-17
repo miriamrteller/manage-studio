@@ -10,7 +10,7 @@ import {
   getBundledPaymentProviderSlug,
   type BundledPaymentProviderSlug,
 } from '@/lib/tenantProviderRouting';
-import { canChoosePaymentProvider } from '@/lib/providerPairing';
+import { canChoosePaymentProvider } from '@shared/providerPairing';
 import { useTenantHasPayment } from '../hooks/useTenantHasPayment';
 import { GrowSettingsForm } from './GrowSettingsForm';
 import { IcountSettingsForm } from './IcountSettingsForm';

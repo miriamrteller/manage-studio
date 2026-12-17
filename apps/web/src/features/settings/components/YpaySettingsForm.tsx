@@ -6,7 +6,7 @@ import { supabase } from '@/lib/supabase';
 import { useTenant } from '@/hooks/useTenant';
 import queryClient from '@/lib/query-client';
 import { functionInvokeErrorMessage, parseFunctionInvokeBody } from '@/lib/parseFunctionInvokeError';
-import { isProviderSwitchBlockedError } from '@/lib/providerPairing';
+import { isProviderSwitchBlockedError } from '@shared/providerPairing';
 import { friendlyError } from '@/lib/userError';
 
 /** The platform's encryption key is not set, so nothing can be stored or read back. */
