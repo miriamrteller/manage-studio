@@ -140,6 +140,23 @@ export function standardEmailWords(key, studio) {
             en: 'Please sign the contract using the link below.',
             he: 'נא לחתום על החוזה בקישור למטה.',
         },
+        // Plain emails: the words replace the opening line; links, dates and details stay.
+        shop_link: {
+            en: `Your photos from your shoot with ${studio} are ready. See them and choose the ones you want here:`,
+            he: `התמונות מהצילום ב${studio} מוכנות. אפשר לצפות בהן ולבחור תמונות כאן:`,
+        },
+        photos_delivered: {
+            en: `${studio} has sent the photos you bought.`,
+            he: `${studio} שלח/ה את התמונות שקנית.`,
+        },
+        trial_offer: {
+            en: `Thank you for your interest in ${studio}. We can't wait to see you!`,
+            he: `תודה על ההתעניינות ב${studio}. מחכים לראות אתכם!`,
+        },
+        class_move: {
+            en: 'Any questions? Just reply to this email.',
+            he: 'יש שאלות? אפשר פשוט להשיב למייל הזה.',
+        },
     };
     return { message: message[key], signoff: emptyEmailWords() };
 }

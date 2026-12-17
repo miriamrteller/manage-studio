@@ -25,6 +25,10 @@ export const EMAIL_TEXT_KEYS = [
   'contract_link',
   'quote',
   'payment_link',
+  'shop_link',
+  'photos_delivered',
+  'trial_offer',
+  'class_move',
 ] as const;
 export type EmailTextKey = (typeof EMAIL_TEXT_KEYS)[number];
 

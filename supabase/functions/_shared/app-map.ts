@@ -983,7 +983,8 @@ export const APP_PAGES: Record<string, AppPage> = {
      "Send a free trial",
      "Not sent to …: already enrolled, already had a trial, or no email.",
      "Which trial class or classes?",
-     "Each class is its next lesson with a place. A full class puts them on its waiting list, and they get the link automatically when a place frees."
+     "Each class is its next lesson with a place. A full class puts them on its waiting list, and they get the link automatically when a place frees.",
+     "Write your own words. The greeting, the class, the link to sign, the day, the place and what to wear are added for you."
     ],
     "he": [
      "ניסיון …",
@@ -999,7 +1000,8 @@ export const APP_PAGES: Record<string, AppPage> = {
      "שליחת שיעור ניסיון חינם",
      "לא נשלח אל …: כבר רשומים, כבר היה שיעור ניסיון, או שאין מייל.",
      "לאיזה שיעור או שיעורים?",
-     "כל שיעור הוא המפגש הבא שיש בו מקום. שיעור מלא מוסיף לרשימת ההמתנה, והקישור נשלח אוטומטית כשמתפנה מקום."
+     "כל שיעור הוא המפגש הבא שיש בו מקום. שיעור מלא מוסיף לרשימת ההמתנה, והקישור נשלח אוטומטית כשמתפנה מקום.",
+     "כתבו את המילים שלכם. הפתיחה, החוג, הקישור לחתימה, היום, המקום ומה ללבוש מתווספים לבד."
     ]
    },
    {
@@ -3426,7 +3428,8 @@ export const APP_PAGES: Record<string, AppPage> = {
      "Send a free trial",
      "Not sent to …: already enrolled, already had a trial, or no email.",
      "Which trial class or classes?",
-     "Each class is its next lesson with a place. A full class puts them on its waiting list, and they get the link automatically when a place frees."
+     "Each class is its next lesson with a place. A full class puts them on its waiting list, and they get the link automatically when a place frees.",
+     "Write your own words. The greeting, the class, the link to sign, the day, the place and what to wear are added for you."
     ],
     "he": [
      "ניסיון …",
@@ -3442,7 +3445,8 @@ export const APP_PAGES: Record<string, AppPage> = {
      "שליחת שיעור ניסיון חינם",
      "לא נשלח אל …: כבר רשומים, כבר היה שיעור ניסיון, או שאין מייל.",
      "לאיזה שיעור או שיעורים?",
-     "כל שיעור הוא המפגש הבא שיש בו מקום. שיעור מלא מוסיף לרשימת ההמתנה, והקישור נשלח אוטומטית כשמתפנה מקום."
+     "כל שיעור הוא המפגש הבא שיש בו מקום. שיעור מלא מוסיף לרשימת ההמתנה, והקישור נשלח אוטומטית כשמתפנה מקום.",
+     "כתבו את המילים שלכם. הפתיחה, החוג, הקישור לחתימה, היום, המקום ומה ללבוש מתווספים לבד."
     ]
    },
    {
@@ -4532,7 +4536,8 @@ export const APP_PAGES: Record<string, AppPage> = {
      "Pick the new class",
      "Hide this note",
      "Same payments, payment plan and discounts. Their price stays as agreed.",
-     "Email the parents the new day and time"
+     "Email the parents the new day and time",
+     "Write your own words. The greeting, both classes, the day, the place and the note that payments stay the same are added for you."
     ],
     "he": [
      "מלא",
@@ -4543,7 +4548,8 @@ export const APP_PAGES: Record<string, AppPage> = {
      "בחירת החוג החדש",
      "הסתרת ההערה",
      "התשלומים, תוכנית התשלום וההנחות נשארים. המחיר נשאר כפי שסוכם.",
-     "לשלוח להורים אימייל עם היום והשעה החדשים"
+     "לשלוח להורים אימייל עם היום והשעה החדשים",
+     "כתבו את המילים שלכם. הפתיחה, שני החוגים, היום, המקום וההודעה שהתשלומים לא משתנים מתווספים לבד."
     ]
    },
    {
@@ -5153,7 +5159,8 @@ export const APP_PAGES: Record<string, AppPage> = {
      "nothing to send for the classes chosen",
      "Not sent to …: already enrolled, already had a trial, or no email.",
      "Which trial class or classes?",
-     "Each class is its next lesson with a place. A full class puts them on its waiting list, and they get the link automatically when a place frees."
+     "Each class is its next lesson with a place. A full class puts them on its waiting list, and they get the link automatically when a place frees.",
+     "Write your own words. The greeting, the class, the link to sign, the day, the place and what to wear are added for you."
     ],
     "he": [
      "ניסיון …",
@@ -5167,7 +5174,8 @@ export const APP_PAGES: Record<string, AppPage> = {
      "אין מה לשלוח לשיעורים שנבחרו",
      "לא נשלח אל …: כבר רשומים, כבר היה שיעור ניסיון, או שאין מייל.",
      "לאיזה שיעור או שיעורים?",
-     "כל שיעור הוא המפגש הבא שיש בו מקום. שיעור מלא מוסיף לרשימת ההמתנה, והקישור נשלח אוטומטית כשמתפנה מקום."
+     "כל שיעור הוא המפגש הבא שיש בו מקום. שיעור מלא מוסיף לרשימת ההמתנה, והקישור נשלח אוטומטית כשמתפנה מקום.",
+     "כתבו את המילים שלכם. הפתיחה, החוג, הקישור לחתימה, היום, המקום ומה ללבוש מתווספים לבד."
     ]
    },
    {
@@ -6659,6 +6667,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "Change link",
      "Download gallery link",
      "Put the finished photos in a download folder (for example Google Drive or WeTransfer), paste its link and press Send. Your client gets an email with the link.",
+     "Write your own words. The download link and the link to their account are added for you.",
      "Sent the photos yourself another way?",
      "Mark as sent",
      "Add the client's email first, so the link can sign them in.",
@@ -6667,6 +6676,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "Email shop link to client",
      "WhatsApp or copy link",
      "The client opens their photos straight away, without signing in. The link works for 3 days.",
+     "Write your own words. The shop link and how long it works are added for you.",
      "Emailed to …. The link works until ….",
      "We couldn't email it. Copy the link or send it on WhatsApp:",
      "Link for …, works until …:",
@@ -6709,6 +6719,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "שינוי הקישור",
      "קישור לגלריית ההורדה",
      "שמים את התמונות המוכנות בתיקיית הורדה (למשל Google Drive או WeTransfer), מדביקים כאן את הקישור ולוחצים על שליחה. הלקוח מקבל מייל עם הקישור.",
+     "כתבו את המילים שלכם. הקישור להורדה והקישור לחשבון מתווספים לבד.",
      "שלחת את התמונות בעצמך בדרך אחרת?",
      "סימון כנשלח",
      "צריך קודם להוסיף מייל ללקוח, כדי שהקישור יוכל לחבר אותו.",
@@ -6717,6 +6728,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "שליחת הקישור לחנות במייל ללקוח",
      "וואטסאפ או העתקת קישור",
      "הלקוח נכנס ישר לתמונות, בלי להתחבר. הקישור פעיל 3 ימים.",
+     "כתבו את המילים שלכם. הקישור לחנות וכמה זמן הוא פעיל מתווספים לבד.",
      "נשלח במייל אל …. הקישור פעיל עד ….",
      "לא הצלחנו לשלוח במייל. אפשר להעתיק את הקישור או לשלוח בוואטסאפ:",
      "קישור עבור …, פעיל עד …:",
