@@ -10,6 +10,9 @@
  * - a monthly payment that failed (billing_status past_due);
  * - what is left of a month (or of the term) paid in parts (owner, 17 Dec 2026).
  */
+
+import { isCollectable } from './jobPaymentRequestState.js';
+
 export type OwedKind = 'request' | 'class_place' | 'monthly_failed' | 'month_part';
 
 /** What a payment request is for, so the line says so in the studio's own words. */
@@ -123,13 +126,11 @@ export interface OwedInputs {
 /** Enrolments whose months still count (a cancelled one is settled on its own page). */
 const COUNTED_STATUSES = new Set(['active', 'pending_waiver', 'pending_payment', 'paused']);
 
-const OPEN_REQUEST = new Set(['pending', 'sent']);
-
 /** Every item owed. Items worth nothing are left out. */
 export function owedItemsFrom(input: OwedInputs): OwedItem[] {
   const items: OwedItem[] = [];
   for (const r of input.requests) {
-    if (!OPEN_REQUEST.has(r.status) || !r.engagement || r.amount_minor <= 0) continue;
+    if (!isCollectable(r.status) || !r.engagement || r.amount_minor <= 0) continue;
     const forWhat: OwedFor = r.class_card_id
       ? 'class_card'
       : r.shop_order_id

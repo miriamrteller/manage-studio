@@ -10,7 +10,7 @@ import {
   INVOICE4U_CLEARING_COMPANY_OPTIONS,
   INVOICE4U_DEFAULT_CLEARING_COMPANY,
 } from '@/lib/bundledProviderUi';
-import { isProviderSwitchBlockedError } from '@/lib/providerPairing';
+import { isProviderSwitchBlockedError } from '@shared/providerPairing';
 import { friendlyError } from '@/lib/userError';
 
 function StatusRow({ label, value }: { label: string; value: string }) {

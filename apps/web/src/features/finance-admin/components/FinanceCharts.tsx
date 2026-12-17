@@ -8,6 +8,7 @@ import { useTenant } from '@/hooks/useTenant';
 import { usePaidPayments } from '../hooks/useAccountantData';
 import { lastMonths, revenueByMethod, revenueByMonth } from '../lib/financeCharts';
 import { majorToMinor, minorToMajor } from '@shared/money';
+import { COLLECTABLE_JOB_PAYMENT_STATUSES, outstandingMinor } from '@shared/jobPaymentRequestState';
 
 /** One series, one hue (reference palette slot 1, validated on the light surface). */
 const SERIES_COLOR = '#2a78d6';
@@ -44,12 +45,12 @@ export function FinanceCharts() {
     queryFn: async () => {
       const { data, error: e } = await supabase
         .from('job_payment_requests')
-        .select('amount_minor')
+        .select('amount_minor, status')
         .eq('tenant_id', tenant!.id)
-        .in('status', ['pending', 'sent']);
+        .in('status', COLLECTABLE_JOB_PAYMENT_STATUSES);
       if (e) throw e;
       const list = data ?? [];
-      return { count: list.length, totalMinor: list.reduce((sum, r) => sum + Number(r.amount_minor ?? 0), 0) };
+      return { count: list.length, totalMinor: outstandingMinor(list) };
     },
     enabled: !!tenant?.id,
   });

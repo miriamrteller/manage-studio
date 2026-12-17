@@ -3,7 +3,8 @@ import type { PaymentLogRow } from '@shared/schemas';
 import { TIMEZONE } from '@/lib/constants';
 import { buildCsvContent } from './financeAdminUtils';
 import { getPayerDisplay } from './paymentsLogDisplay';
-import { paymentDocumentStatus, vatSplitFromDocument } from './paymentDocuments';
+import { paymentDocumentStatus } from './paymentDocuments';
+import { vatSplitFromDocument } from '@shared/vat';
 
 /**
  * Accountant export: one row per payment or refund in the period, with the tax document

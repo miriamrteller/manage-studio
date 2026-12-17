@@ -7,7 +7,7 @@
  * refund, using Refund on the payment.
  */
 import type { JobPaymentRequestStatus } from "../email-dist/jobPayments.js";
-import { isCollectable } from "./payment-request-state.ts";
+import { isCollectable, paidMinor } from "../email-dist/jobPaymentRequestState.js";
 
 export interface CancelPlanRequest {
   id: string;
@@ -23,6 +23,6 @@ export interface CancelPlan {
 export function planJobCancellation(requests: readonly CancelPlanRequest[]): CancelPlan {
   return {
     cancelRequestIds: requests.filter((r) => isCollectable(r.status)).map((r) => r.id),
-    paidMinor: requests.filter((r) => r.status === "paid").reduce((sum, r) => sum + r.amount_minor, 0),
+    paidMinor: paidMinor(requests),
   };
 }

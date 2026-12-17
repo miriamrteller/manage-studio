@@ -10,9 +10,7 @@
  * checks) are unit-tested without a database: apps/web/src/__tests__/booking-next-steps.test.ts.
  */
 import { contractLinkBlocker, type ContractLinkJob } from "./contract-sign-link.ts";
-
-/** Statuses a client can still pay (mirrors payment-request-state.ts). */
-const COLLECTABLE = new Set(["pending", "sent"]);
+import { isCollectable } from "../email-dist/jobPaymentRequestState.js";
 
 export const CLIENT_PORTAL_PATH = "/dashboard/portal";
 
@@ -51,7 +49,7 @@ export function collectableDeposit(
   if (!depositRequestId) return null;
   const deposit = requests.find((r) => r.id === depositRequestId);
   if (!deposit || deposit.engagement_id !== engagementId) return null;
-  return COLLECTABLE.has(deposit.status) ? deposit : null;
+  return isCollectable(deposit.status) ? deposit : null;
 }
 
 // ---------------------------------------------------------------------------

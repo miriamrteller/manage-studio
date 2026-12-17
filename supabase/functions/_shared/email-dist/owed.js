@@ -1,12 +1,24 @@
 /* @ts-self-types="./owed.d.ts" */
+/**
+ * What clients owe the studio (owner, 16 Dec 2026: "a clear and thoughtful place"). The `owed`
+ * Edge Function works it out with the same charge rules as checkout and monthly billing, and
+ * Finance > Owed to you, the Owes box on a client's page and Home's money line all read it.
+ *
+ * Owed means:
+ * - a payment request not yet paid (project payments, bookings, photo orders, shop orders,
+ *   class cards): status pending or sent;
+ * - a class place waiting for its first payment (pending_payment, with no payment request);
+ * - a monthly payment that failed (billing_status past_due);
+ * - what is left of a month (or of the term) paid in parts (owner, 17 Dec 2026).
+ */
+import { isCollectable } from './jobPaymentRequestState.js';
 /** Enrolments whose months still count (a cancelled one is settled on its own page). */
 const COUNTED_STATUSES = new Set(['active', 'pending_waiver', 'pending_payment', 'paused']);
-const OPEN_REQUEST = new Set(['pending', 'sent']);
 /** Every item owed. Items worth nothing are left out. */
 export function owedItemsFrom(input) {
     const items = [];
     for (const r of input.requests) {
-        if (!OPEN_REQUEST.has(r.status) || !r.engagement || r.amount_minor <= 0)
+        if (!isCollectable(r.status) || !r.engagement || r.amount_minor <= 0)
             continue;
         const forWhat = r.class_card_id
             ? 'class_card'

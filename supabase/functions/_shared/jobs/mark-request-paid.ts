@@ -1,6 +1,6 @@
 import type { SupabaseClient } from "https://esm.sh/@supabase/supabase-js@2.105.3";
 import { loadJobPaymentRequestById } from "./load-request.ts";
-import { canTransition } from "./payment-request-state.ts";
+import { canTransition, COLLECTABLE_JOB_PAYMENT_STATUSES } from "../email-dist/jobPaymentRequestState.js";
 import { notifyIfPhotoOrderPaid } from "../photo-shop/emails.ts";
 import { notifyIfShopOrderPaid } from "../studio-shop/emails.ts";
 
@@ -80,7 +80,7 @@ export async function markJobPaymentRequestPaid(
     .from("job_payment_requests")
     .update({ status: "paid", payment_id: params.paymentId, paid_at: now })
     .eq("id", request.id)
-    .in("status", ["pending", "sent"])
+    .in("status", COLLECTABLE_JOB_PAYMENT_STATUSES)
     .select("id")
     .maybeSingle();
   if (error) throw error;

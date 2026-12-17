@@ -6,7 +6,7 @@ import { enqueueDocument } from "../_shared/enqueue-document.ts";
 import { paidAtFor } from "../_shared/payments/paid-on.ts";
 import { loadJobPaymentRequestById } from "../_shared/jobs/load-request.ts";
 import { markJobPaymentRequestPaid } from "../_shared/jobs/mark-request-paid.ts";
-import { canTransition } from "../_shared/jobs/payment-request-state.ts";
+import { canTransition } from "../_shared/email-dist/jobPaymentRequestState.js";
 import { withMonitoring } from "../_shared/monitoring.ts";
 import { sendNoDocumentPaymentConfirmation } from "../_shared/payments/send-payment-confirmation-email.ts";
 

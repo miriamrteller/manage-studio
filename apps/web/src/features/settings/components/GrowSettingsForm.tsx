@@ -12,7 +12,7 @@ import {
   GrowWebhookKeyPanel,
   rotateGrowWebhookKey,
 } from './GrowWebhookKeyPanel';
-import { isProviderSwitchBlockedError } from '@/lib/providerPairing';
+import { isProviderSwitchBlockedError } from '@shared/providerPairing';
 import { friendlyError } from '@/lib/userError';
 
 function StatusRow({ label, value }: { label: string; value: string }) {

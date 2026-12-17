@@ -1,7 +1,6 @@
 /**
  * Which invoicing (tax document) services can work with which payment providers
- * (payments audit P1 #5). Pure, no imports; mirrored from supabase/functions/_shared/provider-pairing.ts
- * (a test checks the two agree).
+ * (payments audit P1 #5), and which providers can do what.
  *
  *  - grow / icount / invoice4u issue the document together with their OWN card charge and
  *    have no standalone document API, so they only pair with the same payment provider.
@@ -160,8 +159,7 @@ export function isProviderSwitchBlockedError(error: unknown): boolean {
 /**
  * Payment providers that can save a card on an active monthly enrolment through a card link,
  * so later months are charged to it (payments B b). Grow only: YPay has no saved cards, and
- * Invoice4U cannot charge a saved card yet. Mirrors CARD_LINK_PROVIDERS in
- * supabase/functions/_shared/payments/card-link.ts (a test checks the two agree).
+ * Invoice4U cannot charge a saved card yet.
  */
 export const CARD_LINK_PAYMENT_PROVIDERS = ['grow'] as const;
 

@@ -51,7 +51,7 @@ import {
   monthlyFeesDefaultFor,
   monthlyFeesSupported,
   paymentProviderSwitchAllowed,
-} from '@/lib/providerPairing';
+} from '@shared/providerPairing';
 import { providerForMonthlyAnswer } from '../features/settings/components/PaymentProviderChoice';
 import { OfflinePaymentsSettingsForm } from '../features/settings/components/OfflinePaymentsSettingsForm';
 import { bundledProviderChoices } from '../features/settings/components/BundledPaymentsSettings';

@@ -8,6 +8,7 @@ import {
   type EngagementDiscountRow,
 } from '@shared/classCharge';
 import type { ManualPaymentMethod } from '@shared/paymentMethods';
+import { COLLECTABLE_JOB_PAYMENT_STATUSES, isCollectable } from '@shared/jobPaymentRequestState';
 
 /** Something a payment can be for. Picking it records the payment the way its own screen does. */
 export type PayableItem =
@@ -89,7 +90,7 @@ export function openItemsFrom(
     }
   }
   for (const r of requests) {
-    if (r.status === 'pending' || r.status === 'sent') {
+    if (isCollectable(r.status)) {
       items.push({ kind: 'job', key: `job:${r.id}`, requestId: r.id, name: r.label, amountMinor: r.amount_minor });
     }
   }
@@ -127,7 +128,7 @@ export function useOpenItems(personId: string | null) {
         .select('id, label, amount_minor, status, engagement:engagements!inner(person_id)')
         .eq('tenant_id', tenant!.id)
         .eq('engagement.person_id', personId!)
-        .in('status', ['pending', 'sent']);
+        .in('status', COLLECTABLE_JOB_PAYMENT_STATUSES);
       if (requestError) throw requestError;
       return openItemsFrom(
         (engagements ?? []) as unknown as EngagementRow[],

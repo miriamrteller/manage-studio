@@ -9,6 +9,7 @@ import {
 import { loadEnrolmentFirstPayment } from "../payments/enrolment-first-payment.ts";
 import { dueMonth } from "../email-dist/classCharge.js";
 import { resolveMonthAmount } from "../payments/month-amount.ts";
+import { COLLECTABLE_JOB_PAYMENT_STATUSES } from "../email-dist/jobPaymentRequestState.js";
 
 const REQUEST_COLUMNS =
   "id, label, amount_minor, currency, status, due_date, sent_at, created_at, public_token, class_card_id, shop_order_id, " +
@@ -95,7 +96,7 @@ export async function loadOwedItems(
     .from("job_payment_requests")
     .select(REQUEST_COLUMNS)
     .eq("tenant_id", input.tenantId)
-    .in("status", ["pending", "sent"]);
+    .in("status", COLLECTABLE_JOB_PAYMENT_STATUSES);
 
   let waitingQuery = service
     .from("engagements")

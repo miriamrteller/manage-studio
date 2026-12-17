@@ -10,8 +10,10 @@ import {
   isGalleryReleased,
   nextJobPaymentRequestStatus,
   outstandingMinor,
+  paidMinor,
+  requestedMinor,
   type JobPaymentRequestEvent,
-} from '../../../../supabase/functions/_shared/jobs/payment-request-state.ts';
+} from '@shared/jobPaymentRequestState';
 import { JOB_PAYMENT_REQUEST_STATUSES, type JobPaymentRequestStatus } from '@shared/jobPayments';
 import {
   decideReminder,
@@ -93,6 +95,18 @@ describe('gallery gating', () => {
         { status: 'cancelled', amount_minor: 1 },
       ]),
     ).toBe(50000);
+  });
+
+  it('paid keeps what was paid, not what was refunded; requested is still to pay plus paid', () => {
+    const requests = [
+      { status: 'pending', amount_minor: 15000 },
+      { status: 'sent', amount_minor: 35000 },
+      { status: 'paid', amount_minor: 20000 },
+      { status: 'refunded_manual', amount_minor: 7000 },
+      { status: 'cancelled', amount_minor: 1 },
+    ];
+    expect(paidMinor(requests)).toBe(20000);
+    expect(requestedMinor(requests)).toBe(70000);
   });
 });
 

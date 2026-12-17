@@ -8,13 +8,11 @@
  * at 1, 3 and 7 days after ordering (expire-scheduling-holds, hourly).
  */
 import type { SupabaseClient } from "https://esm.sh/@supabase/supabase-js@2.105.3";
+import { PROOF_MAX_BYTES, type ProofImageType } from "../email-dist/paymentMethods.js";
 
 export const PROOF_BUCKET = "photo-order-proofs";
-export const PROOF_MAX_BYTES = 5 * 1024 * 1024;
 /** Days after the order when each reminder is due. */
 export const PROOF_REMINDER_DAYS = [1, 3, 7] as const;
-
-export type ProofImageType = "image/png" | "image/jpeg" | "image/webp";
 
 /** Pure: the image type from the file's first bytes (never from what the browser said). */
 export function detectProofImageType(bytes: Uint8Array): ProofImageType | null {

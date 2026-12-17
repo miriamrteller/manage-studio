@@ -2,12 +2,12 @@ import { z } from "npm:zod@4.6.7";
 import { handleOptions, jsonResponse, internalError } from "../_shared/edge-runtime/cors.ts";
 import { createServiceClient } from "../_shared/edge-runtime/supabase.ts";
 import { createJobPaymentRequestCharge } from "../_shared/jobs/create-request-charge.ts";
-import { jobOnlinePaymentSupported } from "../_shared/provider-pairing.ts";
+import { jobOnlinePaymentSupported } from "../_shared/email-dist/providerPairing.js";
 import { loadJobPaymentRequestByToken } from "../_shared/jobs/load-request.ts";
 import { withMonitoring } from "../_shared/monitoring.ts";
 import { parseDiscountLines } from "../_shared/email-dist/classCharge.js";
 import { applyRequestCoupon, studioHasClassCoupons } from "../_shared/payments/class-coupon.ts";
-import { isCollectable } from "../_shared/jobs/payment-request-state.ts";
+import { isCollectable } from "../_shared/email-dist/jobPaymentRequestState.js";
 
 /**
  * Public pay page backend for /pay/:token (no session — the token IS the capability).
