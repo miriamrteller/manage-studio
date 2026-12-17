@@ -173,11 +173,8 @@ describe('the app and the server share one definition of each shape and list', (
   });
   /** Copied from packages/shared into the server, still to replace with the shared one. Only ever shrinks. */
   const SERVER_COPIES_STILL_TO_REMOVE = [
-    'EmailLanguage',
     'SHADE_FLAGS',
     'SKIP_FLAGS',
-    'escapeHtml',
-    'formatTime',
     'getHolidayDates',
     'isHoliday',
     'isSkippedHoliday',

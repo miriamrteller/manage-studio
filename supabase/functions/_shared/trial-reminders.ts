@@ -15,7 +15,7 @@
  * one key, so nobody gets both.
  */
 import { bilingualEmail, jewishDate, type EmailText } from "./bilingual-email.ts";
-import { formatDay, formatTime } from "./class-reminders.ts";
+import { formatDay, formatClassTime } from "./class-reminders.ts";
 
 export interface TrialConfig {
   dates: string[];
@@ -152,7 +152,7 @@ function first(name: string | null): string {
 }
 
 function when(input: TrialEmailInput, lang: "en" | "he"): string {
-  const time = formatTime(input.startTime, lang) + (input.endTime ? `–${formatTime(input.endTime, lang)}` : "");
+  const time = formatClassTime(input.startTime, lang) + (input.endTime ? `–${formatClassTime(input.endTime, lang)}` : "");
   const jd = jewishDate(input.date, lang);
   const day = `${formatDay(input.date, lang)}${jd ? ` (${jd})` : ""}`;
   if (lang === "he") return input.isToday ? `היום, ${day}, ${time}` : `${day}, ${time}`;
