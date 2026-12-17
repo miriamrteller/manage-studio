@@ -5206,6 +5206,35 @@ export type Database = {
                     }
                 ];
             };
+            studio_daily_stats: {
+                Row: {
+                    computed_at: string;
+                    stat_date: string;
+                    stats: Json;
+                    tenant_id: string;
+                };
+                Insert: {
+                    computed_at?: string;
+                    stat_date: string;
+                    stats: Json;
+                    tenant_id: string;
+                };
+                Update: {
+                    computed_at?: string;
+                    stat_date?: string;
+                    stats?: Json;
+                    tenant_id?: string;
+                };
+                Relationships: [
+                    {
+                        foreignKeyName: "studio_daily_stats_tenant_id_fkey";
+                        columns: ["tenant_id"];
+                        isOneToOne: false;
+                        referencedRelation: "tenants";
+                        referencedColumns: ["id"];
+                    }
+                ];
+            };
             studio_feedback: {
                 Row: {
                     created_at: string;
@@ -7164,6 +7193,13 @@ export type Database = {
                 };
                 Returns: undefined;
             };
+            compute_studio_stats: {
+                Args: {
+                    p_day: string;
+                    p_tenant_id: string;
+                };
+                Returns: Json;
+            };
             convert_lead_to_job: {
                 Args: {
                     p_booked_ends_at?: string;
@@ -7747,6 +7783,10 @@ export type Database = {
                 Returns: string;
             };
             get_studio_shop_orders: {
+                Args: never;
+                Returns: Json;
+            };
+            get_studio_week_glance: {
                 Args: never;
                 Returns: Json;
             };
@@ -8563,6 +8603,10 @@ export type Database = {
                 };
                 Returns: number;
             };
+            refresh_studio_daily_stats: {
+                Args: never;
+                Returns: number;
+            };
             release_job_gallery: {
                 Args: {
                     p_engagement_id: string;
@@ -9112,6 +9156,14 @@ export type Database = {
                     p_tenant_id: string;
                 };
                 Returns: boolean;
+            };
+            studio_paid_between: {
+                Args: {
+                    p_from: string;
+                    p_tenant_id: string;
+                    p_to: string;
+                };
+                Returns: number;
             };
             tenant_early_features: {
                 Args: {
