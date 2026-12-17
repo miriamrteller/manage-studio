@@ -2635,7 +2635,8 @@
       "settings_security": "How you sign in, and keeping your account safe.",
       "forms": "Forms clients sign, like waivers or contracts.",
       "payment_setup": "The provider that takes payments and issues invoices.",
-      "discounts": "Per-client discounts and coupon codes for every sale, plus sibling, extra class and early bird discounts for classes."
+      "discounts": "Per-client discounts and coupon codes for every sale, plus sibling, extra class and early bird discounts for classes.",
+      "owed": "Who still owes you money, and what for."
     }
   },
   "platform_billing": {
@@ -6229,7 +6230,13 @@
       "removed_one": "Removed.",
       "removed_other": "Removed for {{count}} families.",
       "settings_how": "To give a client a special price, open their page, or tick them in Clients or Leads, and choose Special price.",
-      "settings_go": "Go to Clients"
+      "settings_go": "Go to Clients",
+      "hint_now": "It comes off every class payment from now on, and covers the whole family (it is kept on the parent's email).",
+      "now_label": "Also for the classes they're in now",
+      "now_hint": "Payments still to come change to the new price. Payments already made stay as they are.",
+      "now_done_one": "1 class now has the new price.",
+      "now_done_other": "{{count}} classes now have the new price.",
+      "now_failed": "The special price is saved, but we couldn't change the classes they're in now. Please try again."
     },
     "link": {
       "button": "Send a form or link",
@@ -6374,7 +6381,58 @@
       "early_features": {
         "title": "Choose when new features arrive",
         "body": "New features now arrive on the 1st of each month. To get them the day they're ready, go to Settings › Features."
+      },
+      "owed_to_you": {
+        "title": "See what each client owes",
+        "body": "Finance › Owed to you lists everyone who owes you and what for. Their page and the client list show it too."
+      },
+      "special_price_now": {
+        "title": "Special price for classes they're already in",
+        "body": "A client's special price can now also apply to the classes they're in, from their next payment."
       }
     }
+  },
+  "owed": {
+    "title": "Owed to you",
+    "description": "Every client who still owes you money, and what for. Record a payment or send a reminder right here.",
+    "total_label": "Still to collect",
+    "from_clients_one": "from 1 client",
+    "from_clients_other": "from {{count}} clients",
+    "search": "Search a client",
+    "sort_label": "Order",
+    "sort": {
+      "oldest": "Oldest first",
+      "biggest": "Biggest first",
+      "name": "By name"
+    },
+    "no_match": "No client matches your search.",
+    "nothing_title": "Nobody owes you anything",
+    "nothing_description": "When a client has something to pay, they show up here.",
+    "items_one": "1 item",
+    "items_other": "{{count}} items",
+    "since": "since {{date}}",
+    "due": "due {{date}}",
+    "kind": {
+      "class_place": "Place in class, waiting for payment",
+      "monthly_failed": "Monthly payment didn't go through"
+    },
+    "for": {
+      "class_card": "Class card",
+      "shop_order": "Shop order",
+      "photo_order": "Photo order"
+    },
+    "proof_sent": "Sent a payment screenshot. It's waiting for you to confirm.",
+    "proof_open": "See screenshot",
+    "record": "Record payment",
+    "record_title": "Record a payment from {{name}}",
+    "remind": "Send reminder",
+    "reminder_sent": "Reminder sent.",
+    "reminder_sent_to": "Reminder sent to {{email}}.",
+    "copy_link": "Copy pay link",
+    "link_copied": "Pay link copied.",
+    "link_copy_failed": "We couldn't copy the link. Please try again.",
+    "client_page": "Open their page",
+    "box_title": "Owes",
+    "box_nothing": "nothing, all paid"
   }
 }

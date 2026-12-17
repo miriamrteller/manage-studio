@@ -16,6 +16,7 @@ import { ExpandedStudentRow } from '../ExpandedStudentRow';
 export function StudentsTable({
   table,
   withoutClasses,
+  toPayLabel,
   sortField,
   sortOrder,
   onSort,
@@ -29,6 +30,8 @@ export function StudentsTable({
 }: {
   table: Table<Person>;
   withoutClasses: boolean;
+  /** The money column's heading ("Owes" once Owed to you is out). */
+  toPayLabel?: string;
   sortField: PersonSortField;
   sortOrder: 'asc' | 'desc';
   onSort: (field: PersonSortField) => void;
@@ -92,7 +95,7 @@ export function StudentsTable({
             )}
             {table.getColumn('to_pay')?.getIsVisible() !== false && (
               <th className="px-2 sm:px-3 py-3 text-start font-medium text-gray-700">
-                {t('pages.people.still_to_pay')}
+                {toPayLabel ?? t('pages.people.still_to_pay')}
               </th>
             )}
             <th className="hidden sm:table-cell px-2 sm:px-3 py-3 text-start font-medium text-gray-700" style={{ width: 120 }}>
