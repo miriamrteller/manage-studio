@@ -6,6 +6,8 @@ import { useAdminDashboard } from './useAdminDashboard';
 import { FinanceHealthCard } from '@/features/finance/components/FinanceHealthCard';
 import { AdminOverviewSection } from '@/features/admin-dashboard/components/AdminOverviewSection';
 import { NeedsYouList } from '@/features/admin-dashboard/components/NeedsYouList';
+import { StudioThisWeek } from '@/features/admin-dashboard/components/StudioThisWeek';
+import { useIsReleased } from '@/features/whats-new/useEarlyFeatures';
 import { useTenant } from '@/hooks/useTenant';
 import { getBundledPaymentProviderSlug } from '@/lib/tenantProviderRouting';
 import { CashToConfirmNotice } from '@/features/finance-admin/components/CashToConfirm';
@@ -24,6 +26,9 @@ export function AdminPanel() {
   const { classes: teachesClasses } = useWorkModes();
   const tenant = useTenant();
   const healthProvider = getBundledPaymentProviderSlug(tenant);
+  // "Your studio this week" (owner, 17 Dec 2026): every studio's figures, from the daily read.
+  // It carries the old class stat cards' figures, so those go when it shows.
+  const thisWeek = useIsReleased()('studio_this_week');
 
   // "Finish setup" checklist: shown until every row is done or skipped, or the owner
   // closes it. The menu's "Setup guide" (?guide=open) brings it back.
@@ -69,12 +74,15 @@ export function AdminPanel() {
             }
           />
 
+          {thisWeek && <StudioThisWeek />}
+
           {/* Phase 1F: Operations overview — today's classes, metrics, quick actions */}
           <AdminOverviewSection
             overview={overview}
             isLoading={isLoading}
             error={error}
             onRefresh={refetch}
+            showStats={!thisWeek}
           />
         </>
       )}
