@@ -18,7 +18,7 @@ vi.mock('@/hooks/useTenant', () => ({
 vi.mock('@/lib/supabase', () => ({
   supabase: {
     from: () => ({
-      select: () => ({ eq: () => ({ in: async () => ({ data: [{ amount_minor: 50000 }], error: null }) }) }),
+      select: () => ({ eq: () => ({ in: async () => ({ data: [{ amount_minor: 50000, status: 'sent' }], error: null }) }) }),
     }),
   },
 }));

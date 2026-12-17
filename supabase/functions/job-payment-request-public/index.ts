@@ -7,7 +7,7 @@ import { loadJobPaymentRequestByToken } from "../_shared/jobs/load-request.ts";
 import { withMonitoring } from "../_shared/monitoring.ts";
 import { parseDiscountLines } from "../_shared/email-dist/classCharge.js";
 import { applyRequestCoupon, studioHasClassCoupons } from "../_shared/payments/class-coupon.ts";
-import { isCollectable } from "../_shared/jobs/payment-request-state.ts";
+import { isCollectable } from "../_shared/email-dist/jobPaymentRequestState.js";
 
 /**
  * Public pay page backend for /pay/:token (no session — the token IS the capability).

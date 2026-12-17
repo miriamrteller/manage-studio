@@ -37,10 +37,12 @@ comes back, and names the file and line.
 | Class checkout request and answer | `packages/shared/src/checkout.ts` |
 | Payment ways (cash, bank transfer, Bit, cheque) and the pay-direct rules | `packages/shared/src/paymentMethods.ts` |
 | Payment request statuses | `packages/shared/src/jobPayments.ts` |
+| Which payment requests are still to pay, and what is outstanding, paid or requested | `packages/shared/src/jobPaymentRequestState.ts` |
 | Studio shop cart total | `shopCartTotalMinor` in `packages/shared/src/shopCart.ts` |
 | Which providers pair and what each can do (card links, monthly fees, project payment links) | `packages/shared/src/providerPairing.ts` |
 | Payment screenshot size and image types | `packages/shared/src/paymentMethods.ts` |
 | Receipts sent per request from Finance import | `packages/shared/src/importedReceipts.ts` |
+| VAT rate on a date, and the VAT in a paid amount | `packages/shared/src/vat.ts` |
 | Photo shop cart total | `private.photo_cart_digital` in the database; `photoCartTotal` in `packages/shared/src/photoShop.ts` shows it in the cart, checked on the same carts |
 
 ## Done
@@ -121,9 +123,25 @@ comes back, and names the file and line.
 - The payment screenshot size limit and image types, and how many imported
   receipts go in one request, were also written twice; each now has one home.
 
+**VAT (eighth step).**
+
+- The VAT rate and the split of a paid amount into before-VAT and VAT now live
+  in `packages/shared/src/vat.ts`. The demo had its own 18% in three places; it
+  now uses the same rule, and stores payments as the real app does (no split
+  on the payment; the split comes from the document issued).
+
+**Payment request totals (ninth step).**
+
+- Which payment requests are still to pay (pending or sent) was written out in
+  about twenty places, and what is outstanding, paid and requested was added up
+  in eight. The request state rules move from the server to
+  `packages/shared/src/jobPaymentRequestState.ts`, with `outstandingMinor`,
+  `paidMinor` and `requestedMinor`, and every screen, function and the demo
+  use them.
+
 ## Next
 
-The other finance data (VAT rates and splits, payment totals, receipts),
+The other finance data (receipts),
 then the rest of the app (for example, `language === 'he' ? 'he-IL' : 'en-GB'`
 is written out about 50 times; dates have four formatters; the other names in the
 guard's "still to move" list).

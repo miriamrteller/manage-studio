@@ -7,6 +7,7 @@ import { useJobPaymentRequests } from '../hooks/useJobPaymentRequests';
 import type { JobRow } from '../services/jobService';
 import { friendlyError } from '@/lib/userError';
 import { formatCurrency } from '@shared/format';
+import { isSettled, paidMinor } from '@shared/jobPaymentRequestState';
 
 /**
  * "Cancel shoot" on the shoot page. One step: frees the time, stops open pay
@@ -26,8 +27,8 @@ export function CancelShootButton({ job }: { job: JobRow }) {
   if (message) return <p role="status" className="text-sm">{message}</p>;
   if (job.job_status === 'cancelled') return null;
 
-  const paid = (requests ?? []).filter((r) => r.status === 'paid');
-  const paidMinor = paid.reduce((sum, r) => sum + r.amount_minor, 0);
+  const paid = (requests ?? []).filter((r) => isSettled(r.status));
+  const paidTotalMinor = paidMinor(paid);
   const currency = paid[0]?.currency ?? job.currency ?? 'ILS';
 
   const confirm = async () => {
@@ -51,9 +52,9 @@ export function CancelShootButton({ job }: { job: JobRow }) {
         <Modal isOpen onClose={() => setOpen(false)} title={t('pages.jobs.cancel.title')} size="sm">
           <div className="space-y-3">
             <p className="text-sm">{t('pages.jobs.cancel.intro')}</p>
-            {paidMinor > 0 && (
+            {paidTotalMinor > 0 && (
               <p className="text-sm text-muted-foreground">
-                {t('pages.jobs.cancel.paid', { amount: formatCurrency(paidMinor, currency, i18n.language) })}
+                {t('pages.jobs.cancel.paid', { amount: formatCurrency(paidTotalMinor, currency, i18n.language) })}
               </p>
             )}
             {hasEmail ? (

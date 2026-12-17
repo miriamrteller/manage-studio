@@ -5,7 +5,7 @@ import type { ChargeMetadata } from "../payments/types.ts";
 import { jobOnlinePaymentSupported } from "../email-dist/providerPairing.js";
 import { tenantBaseUrlFor } from "../tenant-url.ts";
 import type { JobPaymentRequestRow } from "./load-request.ts";
-import { isCollectable } from "./payment-request-state.ts";
+import { isCollectable } from "../email-dist/jobPaymentRequestState.js";
 
 export type CreateRequestChargeResult =
   | { ok: true; pageUrl: string; providerPaymentRef: string; paymentId: string | null }

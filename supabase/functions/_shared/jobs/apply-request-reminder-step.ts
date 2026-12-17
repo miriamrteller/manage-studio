@@ -1,6 +1,6 @@
 import type { SupabaseClient } from "https://esm.sh/@supabase/supabase-js@2.105.3";
 import type { JobPaymentRequestRow } from "./load-request.ts";
-import { isCollectable } from "./payment-request-state.ts";
+import { isCollectable, COLLECTABLE_JOB_PAYMENT_STATUSES } from "../email-dist/jobPaymentRequestState.js";
 import { sendJobPaymentRequestLinkEmail } from "./send-request-link-email.ts";
 
 /** Send the link this many days before due_date (inclusive). */
@@ -75,7 +75,7 @@ export async function applyJobPaymentReminderStep(
     .from("job_payment_requests")
     .update({ [stampColumn]: new Date().toISOString() })
     .eq("id", request.id)
-    .in("status", ["pending", "sent"])
+    .in("status", COLLECTABLE_JOB_PAYMENT_STATUSES)
     .is(stampColumn, null)
     .select("id")
     .maybeSingle();

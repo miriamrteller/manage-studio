@@ -9,7 +9,8 @@ import {
   getPayerDisplay,
   getPaymentCaptureSource,
 } from '../lib/paymentsLogDisplay';
-import { paymentDocumentStatus, vatSplitFromDocument } from '../lib/paymentDocuments';
+import { paymentDocumentStatus } from '../lib/paymentDocuments';
+import { vatSplitFromDocument } from '@shared/vat';
 import { getProviderLabelKey, PaymentsLogService } from '../services/paymentsLogService';
 import { PaymentDocumentCell } from './PaymentDocumentCell';
 

@@ -1,12 +1,11 @@
 import { useQuery } from '@tanstack/react-query';
 import { JobPaymentService, type JobPaymentRequest } from '../services/jobPaymentService';
 import type { QuoteSummary } from '@/features/quotes/services/quoteService';
-
-const OPEN_REQUEST = new Set(['pending', 'sent']);
+import { outstandingMinor } from '@shared/jobPaymentRequestState';
 
 /** What is still to pay on a project: its payment requests that are not paid or cancelled. */
 export function openAmountMinor(requests: readonly Pick<JobPaymentRequest, 'status' | 'amount_minor'>[]): number {
-  return requests.filter((r) => OPEN_REQUEST.has(r.status)).reduce((sum, r) => sum + r.amount_minor, 0);
+  return outstandingMinor(requests);
 }
 
 /** The newest quote for each project (a project can have a redone quote). */

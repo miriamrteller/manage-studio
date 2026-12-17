@@ -21,6 +21,7 @@ import { JOB_STATUS_BADGE, jobStatusKey } from '../lib/jobStatus';
 import { ClientJobGalleryCard } from './ClientJobGalleryCard';
 import { ClientPhotoShop } from './ClientPhotoShop';
 import { formatCurrency, localeFor } from '@shared/format';
+import { isCollectable, outstandingMinor } from '@shared/jobPaymentRequestState';
 
 /**
  * ClientPortal — the photographer client's own portal (an adult client: no
@@ -217,9 +218,9 @@ function ToPayNotice({
   onSeeAll: () => void;
 }) {
   const { t, i18n } = useTranslation();
-  const open = requests.filter((r) => r.status === 'pending' || r.status === 'sent');
+  const open = requests.filter((r) => isCollectable(r.status));
   if (open.length === 0) return null;
-  const total = open.reduce((sum, r) => sum + r.amount_minor, 0);
+  const total = outstandingMinor(open);
   const only = open.length === 1 ? open[0] : null;
   return (
     <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-amber-200 bg-amber-50 px-4 py-3">
@@ -488,7 +489,7 @@ function PaymentsSection({
       ) : (
         <ul className="divide-y divide-gray-100 rounded-lg border border-gray-200 bg-white">
           {visible.map((r) => {
-            const open = r.status === 'pending' || r.status === 'sent';
+            const open = isCollectable(r.status);
             const shoot = shootById.get(r.engagement_id);
             const receiptUrl = r.payment?.invoice_url ?? null;
             return (

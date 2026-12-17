@@ -7,6 +7,7 @@ import { WhatsAppButton } from '@/components/ui/whatsapp-button';
 import { formatDueDate, statusBadgeVariant, statusI18nKey } from '../lib/jobPaymentFormat';
 import { JobPaymentService, type JobPaymentRequest } from '../services/jobPaymentService';
 import { formatCurrency } from '@shared/format';
+import { isCollectable } from '@shared/jobPaymentRequestState';
 
 interface Props {
   request: JobPaymentRequest;
@@ -28,7 +29,7 @@ export function JobPaymentRequestRow({
   const { t } = useTranslation();
   const [copied, setCopied] = useState(false);
   const payUrl = JobPaymentService.payUrlFor(request.public_token);
-  const collectable = request.status === 'pending' || request.status === 'sent';
+  const collectable = isCollectable(request.status);
   const amount = formatCurrency(request.amount_minor, request.currency, language);
   // Cash / bank money gets a receipt (קבלה) issued standalone; card charges carry the provider's invoice.
   const offline = isManualPaymentMethod(request.payment?.payment_method);

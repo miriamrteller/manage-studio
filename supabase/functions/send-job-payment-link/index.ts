@@ -2,7 +2,7 @@ import { z } from "npm:zod@4.6.7";
 import { handleOptions, jsonResponse } from "../_shared/edge-runtime/cors.ts";
 import { createServiceClient, requireAuthUser } from "../_shared/edge-runtime/supabase.ts";
 import { loadJobPaymentRequestById } from "../_shared/jobs/load-request.ts";
-import { isCollectable } from "../_shared/jobs/payment-request-state.ts";
+import { isCollectable } from "../_shared/email-dist/jobPaymentRequestState.js";
 import { sendJobPaymentRequestLinkEmail } from "../_shared/jobs/send-request-link-email.ts";
 import { withMonitoring } from "../_shared/monitoring.ts";
 
