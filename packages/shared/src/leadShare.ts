@@ -7,6 +7,17 @@
  * Pure and dependency-free.
  */
 
+import {
+  cleanEmailText,
+  emailSlotMax,
+  emailWordsHtml,
+  emptyEmailWords,
+  type EmailTextKey,
+  type EmailTextSet,
+  type EmailTextSlot,
+  type EmailWords,
+} from './emailTexts.js';
+
 export type ShareLang = 'en' | 'he';
 
 export const WEBSITE_PLATFORMS = ['wix', 'wordpress', 'squarespace', 'google_sites'] as const;
@@ -104,6 +115,44 @@ function button(href: string, label: string, colour: string): string {
 
 const HEX_RE = /^#[0-9a-f]{6}$/i;
 
+/** The studio's own words for one language, or null when it uses ours (message) / has none (sign-off). */
+function ownWords(words: Partial<EmailTextSet> | null | undefined, slot: EmailTextSlot, he: boolean): string {
+  const w = words?.[slot];
+  return cleanEmailText(he ? w?.he : w?.en, emailSlotMax(slot));
+}
+
+/** The sign-off paragraph(s) under the button, when the studio wrote one. */
+function signoffHtml(signoff: string): string {
+  return signoff ? emailWordsHtml(signoff) : '';
+}
+
+/**
+ * Our standard words for each email the studio can edit (owner, 17 Dec 2026). The message is the
+ * paragraph after "Hello <name>,"; the sign-off is empty (none) unless the studio writes one.
+ * Class list: the classes it picked are added in their own line, so the words don't name them.
+ */
+export function standardEmailWords(key: EmailTextKey, studio: string): EmailTextSet {
+  const message: Record<EmailTextKey, EmailWords> = {
+    form_link: {
+      en: `${studio} sent you their enquiry form. Fill it in and they will get back to you.`,
+      he: `${studio} שלחו לכם את טופס הפנייה שלהם. מלאו אותו ונחזור אליכם.`,
+    },
+    class_link: {
+      en: `Thank you for contacting ${studio}. Here you can see the classes and sign up.`,
+      he: `תודה על הפנייה ל${studio}. כאן אפשר לראות את החוגים ולהירשם.`,
+    },
+    booking_link: {
+      en: `Thank you for contacting ${studio}. Here you can pick a time that suits you.`,
+      he: `תודה על הפנייה ל${studio}. כאן אפשר לבחור מועד שנוח לכם.`,
+    },
+    enrol_reminder: {
+      en: `A friendly reminder to enrol at ${studio}. It only takes a few minutes.`,
+      he: `רצינו להזכיר לכם להירשם ל${studio}. ההרשמה לוקחת רק כמה דקות.`,
+    },
+  };
+  return { message: message[key], signoff: emptyEmailWords() };
+}
+
 /**
  * "<Studio> sent you its enquiry form": the link only. No marketing content,
  * and no consent is implied by receiving it.
@@ -114,6 +163,8 @@ export function formLinkEmail(input: {
   formUrl: string;
   lang: ShareLang;
   colour?: string | null;
+  /** The studio's own message and sign-off (owner, 17 Dec 2026); greeting, button and link stay. */
+  words?: Partial<EmailTextSet> | null;
 }): BuiltEmail {
   const { studio, formUrl, lang } = input;
   const name = input.recipientName?.trim();
@@ -121,17 +172,16 @@ export function formLinkEmail(input: {
   const he = lang === 'he';
   const subject = he ? `טופס פנייה של ${studio}` : `${studio}: enquiry form`;
   const greeting = name ? (he ? `שלום ${name},` : `Hello ${name},`) : he ? 'שלום,' : 'Hello,';
-  const line = he
-    ? `${studio} שלחו לכם את טופס הפנייה שלהם. מלאו אותו ונחזור אליכם.`
-    : `${studio} sent you their enquiry form. Fill it in and they will get back to you.`;
+  const line = ownWords(input.words, 'message', he) || standardEmailWords('form_link', studio).message[lang];
+  const signoff = ownWords(input.words, 'signoff', he);
   const cta = he ? 'פתיחת הטופס' : 'Open the form';
   const reply = he ? 'אפשר גם להשיב למייל הזה.' : 'You can also reply to this email.';
   const html = shell(
     lang,
-    `<p>${escapeHtml(greeting)}</p><p>${escapeHtml(line)}</p>${button(formUrl, cta, colour)}` +
-      `<p style="font-size:13px;color:#4B5563" dir="ltr">${escapeHtml(formUrl)}</p><p>${escapeHtml(reply)}</p>`,
+    `<p>${escapeHtml(greeting)}</p>${emailWordsHtml(line)}${button(formUrl, cta, colour)}` +
+      `<p style="font-size:13px;color:#4B5563" dir="ltr">${escapeHtml(formUrl)}</p>${signoffHtml(signoff)}<p>${escapeHtml(reply)}</p>`,
   );
-  const text = `${greeting}\n\n${line}\n\n${formUrl}\n\n${reply}\n`;
+  const text = [greeting, line, formUrl, signoff, reply].filter(Boolean).join('\n\n') + '\n';
   return { subject, html, text };
 }
 
@@ -158,7 +208,8 @@ export function classLinkUrl(origin: string, offeringIds?: readonly string[] | n
 /**
  * "<Studio>: our classes" / "<Studio>: book a time": the lead's next step for class
  * studios and appointment businesses (13 Nov 2026, fewer steps), the way photographers
- * send a quote. Fixed text; the admin supplies only the recipient and a first name.
+ * send a quote. The studio may write its own message and sign-off (17 Dec 2026); the
+ * greeting, the classes it picked, the button and the link stay automatic.
  */
 export function studioLinkEmail(input: {
   studio: string;
@@ -170,11 +221,8 @@ export function studioLinkEmail(input: {
   colour?: string | null;
   /** The classes the studio chose for them (class link only); named in the email. */
   classNames?: readonly string[] | null;
-  /**
-   * Class link only: the studio's own words in place of our standard paragraph (owner,
-   * 17 Dec 2026). Greeting, the classes it picked, button and link stay automatic around them.
-   */
-  text?: Partial<EnrolText> | null;
+  /** The studio's own message and sign-off (owner, 17 Dec 2026). */
+  words?: Partial<EmailTextSet> | null;
 }): BuiltEmail {
   const { studio, url, kind } = input;
   const chosen = (input.classNames ?? []).map((n) => n.trim()).filter(Boolean);
@@ -183,26 +231,22 @@ export function studioLinkEmail(input: {
   const classes = kind === 'class_link';
   const part = (he: boolean) => {
     const greeting = name ? (he ? `שלום ${name},` : `Hello ${name},`) : he ? 'שלום,' : 'Hello,';
-    const own = classes ? cleanEnrolText(he ? input.text?.he : input.text?.en) : '';
+    const own = ownWords(input.words, 'message', he);
+    // Our words name the classes in the sentence; with her own words they get their own line.
     const classLine =
-      own && chosen.length > 0
+      own && classes && chosen.length > 0
         ? he
           ? `${chosen.length === 1 ? 'החוג' : 'החוגים'}: ${chosen.join(', ')}`
           : `${chosen.length === 1 ? 'Class' : 'Classes'}: ${chosen.join(', ')}`
         : null;
     const line = own
       ? own
-      : classes
-      ? chosen.length > 0
+      : classes && chosen.length > 0
         ? he
           ? `תודה על הפנייה ל${studio}. בחרנו בשבילכם: ${chosen.join(', ')}. כאן אפשר לראות את הפרטים ולהירשם.`
           : `Thank you for contacting ${studio}. We picked for you: ${chosen.join(', ')}. Here you can see the details and sign up.`
-        : he
-          ? `תודה על הפנייה ל${studio}. כאן אפשר לראות את החוגים ולהירשם.`
-          : `Thank you for contacting ${studio}. Here you can see the classes and sign up.`
-      : he
-        ? `תודה על הפנייה ל${studio}. כאן אפשר לבחור מועד שנוח לכם.`
-        : `Thank you for contacting ${studio}. Here you can pick a time that suits you.`;
+        : standardEmailWords(kind, studio).message[he ? 'he' : 'en'];
+    const signoff = ownWords(input.words, 'signoff', he);
     const cta = classes ? (he ? 'לצפייה בחוגים' : 'See the classes') : he ? 'לקביעת תור' : 'Book a time';
     const reply = he ? 'שאלות? אפשר להשיב למייל הזה.' : 'Questions? Reply to this email.';
     const subject = classes
@@ -213,15 +257,15 @@ export function studioLinkEmail(input: {
         ? `${studio}: קביעת תור`
         : `${studio}: book a time`;
     const link = he ? withLangHe(url) : url;
-    return { greeting, line, classLine, cta, reply, subject, link };
+    return { greeting, line, classLine, signoff, cta, reply, subject, link };
   };
   const en = part(false);
   const he = part(true);
   const block = (p: typeof en, dir: 'ltr' | 'rtl') =>
-    `<div dir="${dir}"><p>${escapeHtml(p.greeting)}</p>${textParagraphs(p.line)}` +
+    `<div dir="${dir}"><p>${escapeHtml(p.greeting)}</p>${emailWordsHtml(p.line)}` +
     (p.classLine ? `<p><b>${escapeHtml(p.classLine)}</b></p>` : '') +
     `${button(p.link, p.cta, colour)}` +
-    `<p style="font-size:13px;color:#4B5563" dir="ltr">${escapeHtml(p.link)}</p><p>${escapeHtml(p.reply)}</p></div>`;
+    `<p style="font-size:13px;color:#4B5563" dir="ltr">${escapeHtml(p.link)}</p>${signoffHtml(p.signoff)}<p>${escapeHtml(p.reply)}</p></div>`;
   const html = shell(
     'en',
     `<p dir="rtl" style="font-size:13px;color:#4B5563">${escapeHtml(HEBREW_BELOW)}</p>` +
@@ -229,8 +273,7 @@ export function studioLinkEmail(input: {
       '<hr style="border:none;border-top:1px solid #E5E7EB;margin:20px 0">' +
       block(he, 'rtl'),
   );
-  const textPart = (p: typeof en) =>
-    `${p.greeting}\n\n${p.line}\n\n${p.classLine ? `${p.classLine}\n\n` : ''}${p.link}\n\n${p.reply}\n`;
+  const textPart = (p: typeof en) => [p.greeting, p.line, p.classLine, p.link, p.signoff, p.reply].filter(Boolean).join('\n\n') + '\n';
   const text = `${HEBREW_BELOW}\n\n${textPart(en)}\n* * *\n\n${textPart(he)}`;
   return { subject: `${en.subject} | ${he.subject}`, html, text };
 }
@@ -258,82 +301,6 @@ export function enrolLinkUrl(origin: string, classes?: ReadonlyArray<EnrolLinkCl
   return `${origin}/enrol`;
 }
 
-/** Longest wording a studio can save for the enrol reminder, per language. */
-export const ENROL_TEXT_MAX = 1000;
-
-/** The studio's own words for the enrol reminder (the paragraph after "Hello <name>,"). */
-export interface EnrolText {
-  en: string;
-  he: string;
-}
-
-/** Our standard words for the enrol reminder, used when the studio has not written its own. */
-export function enrolStandardText(studio: string): EnrolText {
-  return {
-    en: `A friendly reminder to enrol at ${studio}. It only takes a few minutes.`,
-    he: `רצינו להזכיר לכם להירשם ל${studio}. ההרשמה לוקחת רק כמה דקות.`,
-  };
-}
-
-/**
- * Our standard words for the class list email when the studio edits it (owner, 17 Dec 2026).
- * The classes it picked are added below in their own line, so the words don't name them.
- */
-export function classLinkStandardText(studio: string): EnrolText {
-  return {
-    en: `Thank you for contacting ${studio}. Here you can see the classes and sign up.`,
-    he: `תודה על הפנייה ל${studio}. כאן אפשר לראות את החוגים ולהירשם.`,
-  };
-}
-
-/** Plain text a studio typed: no control characters, Windows line ends made plain, trimmed, capped. */
-export function cleanEnrolText(raw: unknown): string {
-  if (typeof raw !== 'string') return '';
-  return raw
-    .replace(/\r\n?/g, '\n')
-    // eslint-disable-next-line no-control-regex
-    .replace(/[\u0000-\u0008\u000B-\u001F\u007F]/g, '')
-    .replace(/\n{3,}/g, '\n\n')
-    .trim()
-    .slice(0, ENROL_TEXT_MAX)
-    .trim();
-}
-
-/**
- * The studio's saved enrol reminder wording, from tenants.class_reminders.enrol_text
- * (owner, 16 Dec 2026). An empty language means "use our standard words".
- */
-export function parseEnrolText(classReminders: unknown): EnrolText {
-  return parseStudioText(classReminders, 'enrol_text');
-}
-
-/** Where each email's own words are saved in tenants.class_reminders. */
-export type StudioTextKey = 'enrol_text' | 'class_link_text';
-
-/**
- * The studio's saved words for one email, from tenants.class_reminders[key]: enrol_text (enrol
- * reminder, 16 Dec 2026) or class_link_text (class list email, 17 Dec 2026). Empty = our words.
- */
-export function parseStudioText(classReminders: unknown, key: StudioTextKey): EnrolText {
-  const obj =
-    classReminders && typeof classReminders === 'object' && !Array.isArray(classReminders)
-      ? (classReminders as Record<string, unknown>)
-      : {};
-  const value = obj[key];
-  const raw = value && typeof value === 'object' && !Array.isArray(value) ? (value as Record<string, unknown>) : {};
-  return { en: cleanEnrolText(raw.en), he: cleanEnrolText(raw.he) };
-}
-
-/** Escaped HTML paragraphs from plain text: blank lines start a new paragraph, single line ends become <br>. */
-function textParagraphs(text: string): string {
-  return text
-    .split(/\n\s*\n/)
-    .map((para) => para.trim())
-    .filter(Boolean)
-    .map((para) => `<p>${para.split('\n').map(escapeHtml).join('<br>')}</p>`)
-    .join('');
-}
-
 /**
  * "Reminder to enrol" (owner, 13 Dec 2026: a ready email that is always there to
  * send). Fixed text with the enrol link as a button; English first, then Hebrew,
@@ -350,10 +317,10 @@ export function enrolReminderEmail(input: {
   /** Automatic reminders: a one-click link that stops them (and any other news from the studio). */
   stopUrl?: string | null;
   /**
-   * The studio's own words in place of our standard paragraph (owner, 16 Dec 2026).
-   * Greeting, class line, button, link and stop line stay automatic around them.
+   * The studio's own message and sign-off (owner, 16 and 17 Dec 2026). Greeting, class line,
+   * button, link and stop line stay automatic around them.
    */
-  text?: Partial<EnrolText> | null;
+  words?: Partial<EmailTextSet> | null;
 }): BuiltEmail {
   const { studio, url } = input;
   const stopUrl = input.stopUrl?.trim() || null;
@@ -362,8 +329,8 @@ export function enrolReminderEmail(input: {
   const colour = input.colour && HEX_RE.test(input.colour) ? input.colour : '#4A58E8';
   const part = (he: boolean) => {
     const greeting = name ? (he ? `שלום ${name},` : `Hello ${name},`) : he ? 'שלום,' : 'Hello,';
-    const own = cleanEnrolText(he ? input.text?.he : input.text?.en);
-    const line = own || enrolStandardText(studio)[he ? 'he' : 'en'];
+    const line = ownWords(input.words, 'message', he) || standardEmailWords('enrol_reminder', studio).message[he ? 'he' : 'en'];
+    const signoff = ownWords(input.words, 'signoff', he);
     const classLine =
       chosen.length === 0
         ? null
@@ -381,16 +348,16 @@ export function enrolReminderEmail(input: {
         ? 'לא רוצים לקבל מאיתנו תזכורות ועדכונים? אפשר להפסיק כאן:'
         : "Don't want reminders or news from us? Stop them here:"
       : null;
-    return { greeting, line, classLine, nextLine, cta, reply, subject, link, stopLine };
+    return { greeting, line, classLine, nextLine, signoff, cta, reply, subject, link, stopLine };
   };
   const en = part(false);
   const he = part(true);
   const block = (p: typeof en, dir: 'ltr' | 'rtl') =>
-    `<div dir="${dir}"><p>${escapeHtml(p.greeting)}</p>${textParagraphs(p.line)}` +
+    `<div dir="${dir}"><p>${escapeHtml(p.greeting)}</p>${emailWordsHtml(p.line)}` +
     (p.classLine ? `<p><b>${escapeHtml(p.classLine)}</b></p>` : '') +
     (p.nextLine ? `<p>${escapeHtml(p.nextLine)}</p>` : '') +
     `${button(p.link, p.cta, colour)}` +
-    `<p style="font-size:13px;color:#4B5563" dir="ltr">${escapeHtml(p.link)}</p><p>${escapeHtml(p.reply)}</p>` +
+    `<p style="font-size:13px;color:#4B5563" dir="ltr">${escapeHtml(p.link)}</p>${signoffHtml(p.signoff)}<p>${escapeHtml(p.reply)}</p>` +
     (p.stopLine && stopUrl
       ? `<p style="font-size:12px;color:#6B7280">${escapeHtml(p.stopLine)} <a href="${escapeHtml(stopUrl)}" style="color:#6B7280">${escapeHtml(stopUrl)}</a></p>`
       : '') +
@@ -403,7 +370,7 @@ export function enrolReminderEmail(input: {
       block(he, 'rtl'),
   );
   const textPart = (p: typeof en) =>
-    [p.greeting, p.line, p.classLine, p.nextLine, p.link, p.reply, p.stopLine && stopUrl ? `${p.stopLine} ${stopUrl}` : null]
+    [p.greeting, p.line, p.classLine, p.nextLine, p.link, p.signoff, p.reply, p.stopLine && stopUrl ? `${p.stopLine} ${stopUrl}` : null]
       .filter(Boolean)
       .join('\n\n');
   const text = `${HEBREW_BELOW}\n\n${textPart(en)}\n\n* * *\n\n${textPart(he)}\n`;

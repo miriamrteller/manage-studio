@@ -1,0 +1,212 @@
+import { useCallback, useMemo, useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import {
+  checkEmailWords,
+  cleanEmailText,
+  EMAIL_TEXT_SLOTS,
+  emailSlotMax,
+  emptyEmailTextSet,
+  isCriticalEmailTextWarning,
+  parseEmailTexts,
+  standardEmailWords,
+  type EmailTextKey,
+  type EmailTextSet,
+  type EmailTextSlot,
+  type EmailTextWarning,
+  type EmailWordsLang,
+} from '@shared/index';
+import { useTenant } from '@/hooks/useTenant';
+import { saveEmailTexts, translateWords, useEmailTexts } from './emailTextService';
+
+type PerSlot<T> = Record<EmailTextSlot, T>;
+
+interface Draft {
+  set: EmailTextSet;
+  /** The other language still has to be written from the studio's words. */
+  stale: PerSlot<boolean>;
+  /** The studio changed the other language itself: it is no longer written for them. */
+  ownOther: PerSlot<boolean>;
+}
+
+const falses = (): PerSlot<boolean> => ({ message: false, signoff: false });
+
+/** What the boxes start with: the saved words, else our standard message (and no sign-off). */
+export function emailTextsForEditing(saved: EmailTextSet, standard: EmailTextSet): EmailTextSet {
+  return {
+    message: { en: saved.message.en || standard.message.en, he: saved.message.he || standard.message.he },
+    signoff: { ...saved.signoff },
+  };
+}
+
+/**
+ * Pure: what the email uses and what is saved. Our standard message left as it is saves as ''
+ * (= ours). An emptied message keeps the last saved words (the only "critical" check).
+ */
+export function emailTextsToSave(shown: EmailTextSet, saved: EmailTextSet, standard: EmailTextSet): EmailTextSet {
+  const out = emptyEmailTextSet();
+  for (const slot of EMAIL_TEXT_SLOTS) {
+    for (const lng of ['en', 'he'] as const) {
+      const v = cleanEmailText(shown[slot][lng], emailSlotMax(slot));
+      if (slot === 'message') out.message[lng] = !v ? saved.message[lng] : v === standard.message[lng] ? '' : v;
+      else out.signoff[lng] = v;
+    }
+  }
+  return out;
+}
+
+function sameSet(a: EmailTextSet, b: EmailTextSet): boolean {
+  return EMAIL_TEXT_SLOTS.every((s) => a[s].en === b[s].en && a[s].he === b[s].he);
+}
+
+/**
+ * The editable parts of one email in a send window (owner, 17 Dec 2026): the studio writes in the
+ * language it uses the app in, the other language is written for it (and can be changed), and the
+ * words are saved when it presses Send and used every time that email goes out.
+ */
+export function useEditableEmail(key: EmailTextKey | null, enabled = true) {
+  const { i18n } = useTranslation();
+  const tenant = useTenant();
+  const studio = tenant?.name || tenant?.subdomain || '';
+  const lang: EmailWordsLang = i18n.language?.startsWith('he') ? 'he' : 'en';
+  const other: EmailWordsLang = lang === 'he' ? 'en' : 'he';
+  const query = useEmailTexts(enabled && key !== null);
+  const saved = useMemo(() => (key ? parseEmailTexts(query.data, key) : emptyEmailTextSet()), [query.data, key]);
+  const standard = useMemo(() => (key ? standardEmailWords(key, studio) : emptyEmailTextSet()), [key, studio]);
+  const [drafts, setDrafts] = useState<Partial<Record<EmailTextKey, Draft>>>({});
+  const draft = key ? drafts[key] ?? null : null;
+  const [translating, setTranslating] = useState<PerSlot<boolean>>(falses);
+  const [translateFailed, setTranslateFailed] = useState<PerSlot<boolean>>(falses);
+  const [saveError, setSaveError] = useState(false);
+  const [editing, setEditing] = useState(false);
+
+  const shown = useMemo(() => draft?.set ?? emailTextsForEditing(saved, standard), [draft, saved, standard]);
+  const words = useMemo(() => emailTextsToSave(shown, saved, standard), [shown, saved, standard]);
+
+  const setDraft = useCallback(
+    (update: (d: Draft) => Draft) => {
+      if (!key) return;
+      setDrafts((all) => {
+        const base: Draft = all[key] ?? { set: emailTextsForEditing(saved, standard), stale: falses(), ownOther: falses() };
+        return { ...all, [key]: update(base) };
+      });
+    },
+    [key, saved, standard],
+  );
+
+  /** The studio typed in its own language: the other language will be written again. */
+  const setOwn = (slot: EmailTextSlot, value: string) => {
+    setSaveError(false);
+    setDraft((d) => ({
+      ...d,
+      set: { ...d.set, [slot]: { ...d.set[slot], [lang]: value } },
+      stale: { ...d.stale, [slot]: !d.ownOther[slot] },
+    }));
+  };
+
+  /** The studio changed the other language itself. */
+  const setOther = (slot: EmailTextSlot, value: string) => {
+    setSaveError(false);
+    setDraft((d) => ({
+      ...d,
+      set: { ...d.set, [slot]: { ...d.set[slot], [other]: value } },
+      stale: { ...d.stale, [slot]: false },
+      ownOther: { ...d.ownOther, [slot]: true },
+    }));
+  };
+
+  /** Back to our standard words, both languages. */
+  const resetToStandard = () => {
+    setSaveError(false);
+    setTranslateFailed(falses());
+    setDraft(() => ({ set: { message: { ...standard.message }, signoff: { ...standard.signoff } }, stale: falses(), ownOther: falses() }));
+  };
+
+  /** Writes the other language from the studio's words. Returns the words to use. */
+  const writeOther = async (slot: EmailTextSlot, current: Draft): Promise<Draft> => {
+    const source = cleanEmailText(current.set[slot][lang], emailSlotMax(slot));
+    if (!source) {
+      // Nothing to translate: an empty sign-off is empty in both languages.
+      return slot === 'signoff'
+        ? { ...current, set: { ...current.set, signoff: { en: '', he: '' } }, stale: { ...current.stale, signoff: false } }
+        : { ...current, stale: { ...current.stale, [slot]: false } };
+    }
+    if (source === standard[slot][lang]) {
+      return { ...current, set: { ...current.set, [slot]: { ...standard[slot] } }, stale: { ...current.stale, [slot]: false } };
+    }
+    setTranslating((t) => ({ ...t, [slot]: true }));
+    const text = await translateWords(source, lang);
+    setTranslating((t) => ({ ...t, [slot]: false }));
+    setTranslateFailed((f) => ({ ...f, [slot]: text === null }));
+    if (text === null) return current;
+    return { ...current, set: { ...current.set, [slot]: { ...current.set[slot], [other]: text } }, stale: { ...current.stale, [slot]: false } };
+  };
+
+  /** When the studio leaves a box: write the other language now, so it can see it before sending. */
+  const refreshOther = async (slot: EmailTextSlot) => {
+    if (!key || !draft?.stale[slot]) return;
+    const next = await writeOther(slot, draft);
+    setDrafts((all) => ({ ...all, [key]: next }));
+  };
+
+  /**
+   * Before sending: writes any other language still to do, then saves the words if they changed.
+   * Returns false only when saving failed (the email must not go out with old words).
+   */
+  const save = async (): Promise<boolean> => {
+    if (!key || !draft || !tenant?.id) return true;
+    let next = draft;
+    for (const slot of EMAIL_TEXT_SLOTS) if (next.stale[slot]) next = await writeOther(slot, next);
+    setDrafts((all) => ({ ...all, [key]: next }));
+    const toSave = emailTextsToSave(next.set, saved, standard);
+    if (sameSet(toSave, saved)) return true;
+    try {
+      await saveEmailTexts(tenant.id, key, toSave);
+      return true;
+    } catch {
+      setSaveError(true);
+      return false;
+    }
+  };
+
+  /** Notes per box (own language, and the other one when the studio wrote it). Never block. */
+  const warnings = useMemo(() => {
+    const out: PerSlot<EmailTextWarning[]> = { message: [], signoff: [] };
+    if (!draft) return out;
+    for (const slot of EMAIL_TEXT_SLOTS) {
+      const own = checkEmailWords(draft.set[slot][lang], lang, slot);
+      const theirs = draft.ownOther[slot] ? checkEmailWords(draft.set[slot][other], other, slot) : [];
+      out[slot] = [...new Set([...own, ...theirs])];
+    }
+    return out;
+  }, [draft, lang, other]);
+
+  const critical = EMAIL_TEXT_SLOTS.some((s) => warnings[s].some(isCriticalEmailTextWarning));
+  const isStandard = sameSet(shown, { message: standard.message, signoff: { en: '', he: '' } });
+
+  return {
+    key,
+    lang,
+    other,
+    /** What the boxes show. */
+    shown,
+    /** What the email uses (and what Send saves): pass it to the email builder for the preview. */
+    words,
+    edited: draft !== null,
+    ownOther: draft?.ownOther ?? falses(),
+    translating,
+    translateFailed,
+    warnings,
+    critical,
+    isStandard,
+    saveError,
+    editing,
+    setEditing,
+    setOwn,
+    setOther,
+    resetToStandard,
+    refreshOther,
+    save,
+  };
+}
+
+export type EditableEmail = ReturnType<typeof useEditableEmail>;

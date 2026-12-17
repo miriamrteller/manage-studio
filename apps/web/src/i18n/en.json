@@ -6350,17 +6350,42 @@
     "email_failed_other": "{{count}} emails could not be sent. See Notifications for who did not get them.",
     "dismiss": "Hide this note"
   },
-  "enrol_text": {
-    "hint": "Write what comes after the greeting. The greeting with their name, the class, the Enrol now button and the link are added for you.",
-    "label_en": "Your words (English)",
-    "label_he": "Your words (Hebrew)",
-    "use_standard": "Use our standard text",
+  "email_texts": {
     "edit": "Edit email text",
-    "hint_class_link": "Write what comes after the greeting. The greeting with their name, the classes you picked, the See the classes button and the link are added for you.",
-    "send_note_class_link": "Saved when you press Send, and used every time you send your class list.",
-    "send_note": "Saved when you press Send, and used for every enrol reminder, including the automatic ones.",
-    "settings_note": "Used for every enrol reminder: the ones you send and the automatic ones.",
-    "save_error": "Could not save your words. Please try again."
+    "hint": "Write your own words. The greeting with their name, the details, the button and the link are added for you.",
+    "hint_form_link": "Write your own words. The greeting with their name, the Open the form button and the link are added for you.",
+    "hint_class_link": "Write your own words. The greeting with their name, the classes you picked, the See the classes button and the link are added for you.",
+    "hint_booking_link": "Write your own words. The greeting with their name, the Book a time button and the link are added for you.",
+    "hint_enrol_reminder": "Write your own words. The greeting with their name, the class, the Enrol now button and the link are added for you.",
+    "label_message": "Your message ({{lang}})",
+    "label_signoff": "Sign-off ({{lang}}, optional)",
+    "signoff_placeholder": "For example: See you in the studio!",
+    "lang_en": "English",
+    "lang_he": "Hebrew",
+    "other_written": "{{lang}} (written for you)",
+    "other_yours": "{{lang}} (your words)",
+    "change_other": "Change the {{lang}}",
+    "writing": "Writing the {{lang}}…",
+    "write_failed": "We couldn't write the {{lang}} just now, so it still has the earlier words. You can change it yourself.",
+    "none": "(none)",
+    "use_standard": "Use our standard text",
+    "send_note": "Saved when you press Send, and used every time you send this email.",
+    "send_note_enrol_reminder": "Saved when you press Send, and used for every enrol reminder, including the automatic ones.",
+    "settings_note_enrol_reminder": "Saved when you press Save, and used for every enrol reminder: the ones you send and the automatic ones.",
+    "save_error": "Could not save your words. Please try again.",
+    "ok": "OK",
+    "warn": {
+      "empty": "Your message is empty, so we kept your last words.",
+      "link": "There's a link in your words. The email already has the right button and link, so you can take it out.",
+      "email": "There's an email address in your words. Clients can simply reply to this email.",
+      "phone": "There's a phone number in your words. Please check it's right.",
+      "price": "There's a price in your words. Prices change, so please check it's still right.",
+      "date": "There's a date or time in your words. These words are used every time, so please check it still fits.",
+      "greeting": "The email already starts with \"Hello\" and their name, so you can leave the greeting out.",
+      "placeholder": "Something looks like a placeholder or code (like {name} or <b>). It will appear exactly as you typed it.",
+      "wrong_language": "This box looks like it's in the other language.",
+      "long": "This is quite long. Short messages are more likely to be read."
+    }
   },
   "whats_new": {
     "title": "What's new",
@@ -6391,6 +6416,10 @@
       "special_price_now": {
         "title": "Special price for classes they're already in",
         "body": "A client's special price can now also apply to the classes they're in, from their next payment."
+      },
+      "edit_emails": {
+        "title": "Write your own words in every email",
+        "body": "Press Edit email text before you send. Write in your language and we write the other one. Names, classes and links stay filled in for you."
       }
     }
   },

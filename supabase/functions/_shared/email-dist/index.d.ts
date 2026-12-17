@@ -10,6 +10,7 @@ export * from './jobPayments.js';
 export * from './photoShop.js';
 export * from './schemas.js';
 export * from './leadForm.js';
+export * from './emailTexts.js';
 export * from './leadShare.js';
 export * from './signerDetails.js';
 export * from './legal/personalIdentity.js';

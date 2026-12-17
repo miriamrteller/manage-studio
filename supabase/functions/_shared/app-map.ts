@@ -881,9 +881,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "Tick one class and the link opens enrolment with that class already picked. Tick more and it shows just those classes. With none ticked it opens the enrol page…",
      "What they will get: …",
      "Email preview",
-     "Edit email text",
-     "Saved when you press Send, and used for every enrol reminder, including the automatic ones.",
-     "Could not save your words. Please try again."
+     "Saved when you press Send, and used for every enrol reminder, including the automatic ones."
     ],
     "he": [
      "רשימת החוגים שלך",
@@ -898,9 +896,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "מסמנים חוג אחד, והקישור פותח את ההרשמה כשהחוג כבר נבחר. מסמנים כמה, והקישור מציג רק אותם. בלי סימון הקישור פותח את דף ההרשמה עם כל החוגים.",
      "מה הם יקבלו: …",
      "תצוגה מקדימה של האימייל",
-     "עריכת טקסט האימייל",
-     "נשמר כשלוחצים על שליחה, ומשמש לכל תזכורות ההרשמה, כולל האוטומטיות.",
-     "לא הצלחנו לשמור את הטקסט. נסו שוב."
+     "נשמר כשלוחצים על שליחה, ומשמש לכל תזכורות ההרשמה, כולל האוטומטיות."
     ]
    },
    {
@@ -1204,15 +1200,37 @@ export const APP_PAGES: Record<string, AppPage> = {
     ]
    },
    {
-    "part": "Enrol text editor",
+    "part": "Edit email section",
     "shared": true,
     "en": [
-     "Write what comes after the greeting. The greeting with their name, the class, the Enrol now button and the link are added for you.",
-     "Use our standard text"
+     "Edit email text",
+     "Write your own words. The greeting with their name, the details, the button and the link are added for you.",
+     "For example: See you in the studio!",
+     "… (your words)",
+     "… (written for you)",
+     "Writing the ……",
+     "(none)",
+     "Change the …",
+     "We couldn't write the … just now, so it still has the earlier words. You can change it yourself.",
+     "OK",
+     "Use our standard text",
+     "Saved when you press Send, and used every time you send this email.",
+     "Could not save your words. Please try again."
     ],
     "he": [
-     "כתבו מה שיבוא אחרי הפתיחה. הפתיחה עם השם, החוג, כפתור ההרשמה והקישור מתווספים לבד.",
-     "חזרה לטקסט הרגיל שלנו"
+     "עריכת טקסט האימייל",
+     "כתבו את המילים שלכם. הפתיחה עם השם, הפרטים, הכפתור והקישור מתווספים לבד.",
+     "למשל: נתראה בסטודיו!",
+     "… (הטקסט שלכם)",
+     "… (נכתב בשבילכם)",
+     "כותבים את ה……",
+     "(אין)",
+     "שינוי ה…",
+     "לא הצלחנו לכתוב את ה… כרגע, אז נשאר הטקסט הקודם. אפשר לשנות אותו בעצמכם.",
+     "הבנתי",
+     "חזרה לטקסט הרגיל שלנו",
+     "נשמר כשלוחצים על שליחה, ומשמש בכל פעם ששולחים את האימייל הזה.",
+     "לא הצלחנו לשמור את הטקסט. נסו שוב."
     ]
    },
    {
@@ -3292,9 +3310,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "Tick one class and the link opens enrolment with that class already picked. Tick more and it shows just those classes. With none ticked it opens the enrol page…",
      "What they will get: …",
      "Email preview",
-     "Edit email text",
-     "Saved when you press Send, and used for every enrol reminder, including the automatic ones.",
-     "Could not save your words. Please try again."
+     "Saved when you press Send, and used for every enrol reminder, including the automatic ones."
     ],
     "he": [
      "רשימת החוגים שלך",
@@ -3309,9 +3325,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "מסמנים חוג אחד, והקישור פותח את ההרשמה כשהחוג כבר נבחר. מסמנים כמה, והקישור מציג רק אותם. בלי סימון הקישור פותח את דף ההרשמה עם כל החוגים.",
      "מה הם יקבלו: …",
      "תצוגה מקדימה של האימייל",
-     "עריכת טקסט האימייל",
-     "נשמר כשלוחצים על שליחה, ומשמש לכל תזכורות ההרשמה, כולל האוטומטיות.",
-     "לא הצלחנו לשמור את הטקסט. נסו שוב."
+     "נשמר כשלוחצים על שליחה, ומשמש לכל תזכורות ההרשמה, כולל האוטומטיות."
     ]
    },
    {
@@ -3536,15 +3550,37 @@ export const APP_PAGES: Record<string, AppPage> = {
     ]
    },
    {
-    "part": "Enrol text editor",
+    "part": "Edit email section",
     "shared": true,
     "en": [
-     "Write what comes after the greeting. The greeting with their name, the class, the Enrol now button and the link are added for you.",
-     "Use our standard text"
+     "Edit email text",
+     "Write your own words. The greeting with their name, the details, the button and the link are added for you.",
+     "For example: See you in the studio!",
+     "… (your words)",
+     "… (written for you)",
+     "Writing the ……",
+     "(none)",
+     "Change the …",
+     "We couldn't write the … just now, so it still has the earlier words. You can change it yourself.",
+     "OK",
+     "Use our standard text",
+     "Saved when you press Send, and used every time you send this email.",
+     "Could not save your words. Please try again."
     ],
     "he": [
-     "כתבו מה שיבוא אחרי הפתיחה. הפתיחה עם השם, החוג, כפתור ההרשמה והקישור מתווספים לבד.",
-     "חזרה לטקסט הרגיל שלנו"
+     "עריכת טקסט האימייל",
+     "כתבו את המילים שלכם. הפתיחה עם השם, הפרטים, הכפתור והקישור מתווספים לבד.",
+     "למשל: נתראה בסטודיו!",
+     "… (הטקסט שלכם)",
+     "… (נכתב בשבילכם)",
+     "כותבים את ה……",
+     "(אין)",
+     "שינוי ה…",
+     "לא הצלחנו לכתוב את ה… כרגע, אז נשאר הטקסט הקודם. אפשר לשנות אותו בעצמכם.",
+     "הבנתי",
+     "חזרה לטקסט הרגיל שלנו",
+     "נשמר כשלוחצים על שליחה, ומשמש בכל פעם ששולחים את האימייל הזה.",
+     "לא הצלחנו לשמור את הטקסט. נסו שוב."
     ]
    },
    {
@@ -5033,9 +5069,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "Tick one class and the link opens enrolment with that class already picked. Tick more and it shows just those classes. With none ticked it opens the enrol page…",
      "What they will get: …",
      "Email preview",
-     "Edit email text",
-     "Saved when you press Send, and used for every enrol reminder, including the automatic ones.",
-     "Could not save your words. Please try again."
+     "Saved when you press Send, and used for every enrol reminder, including the automatic ones."
     ],
     "he": [
      "רשימת החוגים שלך",
@@ -5051,9 +5085,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "מסמנים חוג אחד, והקישור פותח את ההרשמה כשהחוג כבר נבחר. מסמנים כמה, והקישור מציג רק אותם. בלי סימון הקישור פותח את דף ההרשמה עם כל החוגים.",
      "מה הם יקבלו: …",
      "תצוגה מקדימה של האימייל",
-     "עריכת טקסט האימייל",
-     "נשמר כשלוחצים על שליחה, ומשמש לכל תזכורות ההרשמה, כולל האוטומטיות.",
-     "לא הצלחנו לשמור את הטקסט. נסו שוב."
+     "נשמר כשלוחצים על שליחה, ומשמש לכל תזכורות ההרשמה, כולל האוטומטיות."
     ]
    },
    {
@@ -5457,15 +5489,37 @@ export const APP_PAGES: Record<string, AppPage> = {
     ]
    },
    {
-    "part": "Enrol text editor",
+    "part": "Edit email section",
     "shared": true,
     "en": [
-     "Write what comes after the greeting. The greeting with their name, the class, the Enrol now button and the link are added for you.",
-     "Use our standard text"
+     "Edit email text",
+     "Write your own words. The greeting with their name, the details, the button and the link are added for you.",
+     "For example: See you in the studio!",
+     "… (your words)",
+     "… (written for you)",
+     "Writing the ……",
+     "(none)",
+     "Change the …",
+     "We couldn't write the … just now, so it still has the earlier words. You can change it yourself.",
+     "OK",
+     "Use our standard text",
+     "Saved when you press Send, and used every time you send this email.",
+     "Could not save your words. Please try again."
     ],
     "he": [
-     "כתבו מה שיבוא אחרי הפתיחה. הפתיחה עם השם, החוג, כפתור ההרשמה והקישור מתווספים לבד.",
-     "חזרה לטקסט הרגיל שלנו"
+     "עריכת טקסט האימייל",
+     "כתבו את המילים שלכם. הפתיחה עם השם, הפרטים, הכפתור והקישור מתווספים לבד.",
+     "למשל: נתראה בסטודיו!",
+     "… (הטקסט שלכם)",
+     "… (נכתב בשבילכם)",
+     "כותבים את ה……",
+     "(אין)",
+     "שינוי ה…",
+     "לא הצלחנו לכתוב את ה… כרגע, אז נשאר הטקסט הקודם. אפשר לשנות אותו בעצמכם.",
+     "הבנתי",
+     "חזרה לטקסט הרגיל שלנו",
+     "נשמר כשלוחצים על שליחה, ומשמש בכל פעם ששולחים את האימייל הזה.",
+     "לא הצלחנו לשמור את הטקסט. נסו שוב."
     ]
    },
    {
@@ -6143,8 +6197,8 @@ export const APP_PAGES: Record<string, AppPage> = {
      "When a class day falls on a holiday (skipped automatically, as on your timetable) or on one of your closed dates below.",
      "Reminders to enrol",
      "To people who sent an enquiry or came to a trial class but haven't enrolled: 3 days before their class and the day before (or 2, 7 and 14 days after, if we don…",
-     "Edit email text",
-     "Used for every enrol reminder: the ones you send and the automatic ones.",
+     "Write your own words. The greeting with their name, the class, the Enrol now button and the link are added for you.",
+     "Saved when you press Save, and used for every enrol reminder: the ones you send and the automatic ones.",
      "Your own closed dates",
      "Days with no class besides the holidays, for example Shushan Purim in Jerusalem or a day off.",
      "Remove …",
@@ -6161,8 +6215,8 @@ export const APP_PAGES: Record<string, AppPage> = {
      "כשיום שיעור נופל על חג (מדולג אוטומטית, כמו במערכת השעות) או על אחד מימי הסגירה שלכם למטה.",
      "תזכורות להרשמה",
      "למי שהשאירו פנייה או הגיעו לשיעור ניסיון ועדיין לא נרשמו: 3 ימים לפני השיעור שלהם ויום לפניו (או 2, 7 ו-14 ימים אחרי, אם לא ידוע לאיזה שיעור). עד 3 תזכורות, וה…",
-     "עריכת טקסט האימייל",
-     "משמש לכל תזכורות ההרשמה: אלה שאתם שולחים והאוטומטיות.",
+     "כתבו את המילים שלכם. הפתיחה עם השם, החוג, כפתור ההרשמה והקישור מתווספים לבד.",
+     "נשמר כשלוחצים על שמירה, ומשמש לכל תזכורות ההרשמה: אלה שאתם שולחים והאוטומטיות.",
      "ימי סגירה שלכם",
      "ימים בלי שיעור מלבד החגים, למשל שושן פורים בירושלים או יום חופש.",
      "הסרת …",
@@ -6239,15 +6293,37 @@ export const APP_PAGES: Record<string, AppPage> = {
     ]
    },
    {
-    "part": "Enrol text editor",
+    "part": "Edit email section",
     "shared": true,
     "en": [
-     "Write what comes after the greeting. The greeting with their name, the class, the Enrol now button and the link are added for you.",
-     "Use our standard text"
+     "Edit email text",
+     "Write your own words. The greeting with their name, the details, the button and the link are added for you.",
+     "For example: See you in the studio!",
+     "… (your words)",
+     "… (written for you)",
+     "Writing the ……",
+     "(none)",
+     "Change the …",
+     "We couldn't write the … just now, so it still has the earlier words. You can change it yourself.",
+     "OK",
+     "Use our standard text",
+     "Saved when you press Send, and used every time you send this email.",
+     "Could not save your words. Please try again."
     ],
     "he": [
-     "כתבו מה שיבוא אחרי הפתיחה. הפתיחה עם השם, החוג, כפתור ההרשמה והקישור מתווספים לבד.",
-     "חזרה לטקסט הרגיל שלנו"
+     "עריכת טקסט האימייל",
+     "כתבו את המילים שלכם. הפתיחה עם השם, הפרטים, הכפתור והקישור מתווספים לבד.",
+     "למשל: נתראה בסטודיו!",
+     "… (הטקסט שלכם)",
+     "… (נכתב בשבילכם)",
+     "כותבים את ה……",
+     "(אין)",
+     "שינוי ה…",
+     "לא הצלחנו לכתוב את ה… כרגע, אז נשאר הטקסט הקודם. אפשר לשנות אותו בעצמכם.",
+     "הבנתי",
+     "חזרה לטקסט הרגיל שלנו",
+     "נשמר כשלוחצים על שליחה, ומשמש בכל פעם ששולחים את האימייל הזה.",
+     "לא הצלחנו לשמור את הטקסט. נסו שוב."
     ]
    },
    {
