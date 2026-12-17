@@ -205,9 +205,9 @@ export declare const AccountMemberSchema: z.ZodObject<{
     user_profile_id: z.ZodNullable<z.ZodString>;
     person_id: z.ZodString;
     role: z.ZodEnum<{
+        sibling: "sibling";
         account_holder: "account_holder";
         member: "member";
-        sibling: "sibling";
         adult_student: "adult_student";
     }>;
     created_at: z.ZodString;
@@ -287,8 +287,8 @@ export declare const OfferingSchema: z.ZodObject<{
     early_price_per_class_minor: z.ZodOptional<z.ZodNullable<z.ZodNumber>>;
     min_price_per_class_minor: z.ZodOptional<z.ZodNullable<z.ZodNumber>>;
     status: z.ZodDefault<z.ZodEnum<{
-        full: "full";
         active: "active";
+        full: "full";
         cancelled: "cancelled";
     }>>;
     waiver_required: z.ZodDefault<z.ZodBoolean>;
@@ -403,10 +403,10 @@ export declare const EngagementSchema: z.ZodObject<{
     coupon_id: z.ZodOptional<z.ZodNullable<z.ZodString>>;
     discount_lines: z.ZodOptional<z.ZodArray<z.ZodObject<{
         kind: z.ZodEnum<{
-            client: "client";
             sibling: "sibling";
             extra_class: "extra_class";
             early_bird: "early_bird";
+            client: "client";
             coupon: "coupon";
         }>;
         amount_minor: z.ZodNumber;
@@ -741,13 +741,13 @@ export type ConsentTemplate = z.infer<typeof ConsentTemplateSchema>;
 /** Minimal consent template fields required for the waiver signing UI. */
 export declare const WaiverSigningConsentTemplateSchema: z.ZodObject<{
     id: z.ZodString;
-    name: z.ZodString;
     language: z.ZodOptional<z.ZodNullable<z.ZodEnum<{
         en: "en";
         he: "he";
     }>>>;
-    version: z.ZodNumber;
     content: z.ZodString;
+    name: z.ZodString;
+    version: z.ZodNumber;
 }, z.core.$strip>;
 export type WaiverSigningConsentTemplate = z.infer<typeof WaiverSigningConsentTemplateSchema>;
 export declare const WaiverViewedRequestSchema: z.ZodObject<{
