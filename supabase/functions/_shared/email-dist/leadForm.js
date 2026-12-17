@@ -135,7 +135,8 @@ export function parseLeadFormConfig(raw) {
             if (!(key in PRESET_QUESTIONS) || !isObj(value))
                 continue;
             const enabled = value.enabled === true;
-            presets[key] = { enabled, required: enabled && value.required === true };
+            const label = cleanBilingual(value.label);
+            presets[key] = { enabled, required: enabled && value.required === true, ...(label ? { label } : {}) };
         }
     }
     const custom = [];
@@ -201,7 +202,7 @@ export function formQuestions(config, kind, classes = []) {
         // A class dropdown with no classes would be unanswerable: leave it out.
         if (def.fromClasses && options.length === 0)
             continue;
-        out.push({ key, type: def.type, label: def.label, required: setting.required, options, min: def.min, max: def.max, column: def.column });
+        out.push({ key, type: def.type, label: setting.label ?? def.label, required: setting.required, options, min: def.min, max: def.max, column: def.column });
     }
     for (const q of config.custom) {
         out.push({

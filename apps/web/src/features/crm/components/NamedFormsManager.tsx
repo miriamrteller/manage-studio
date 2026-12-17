@@ -74,7 +74,7 @@ function useStudioQuestionChoices() {
     return [
       ...presetKeysFor(config, kind)
         .filter((k) => config.presets[k]?.enabled)
-        .map((k) => ({ key: k as string, label: PRESET_QUESTIONS[k].label[lang] })),
+        .map((k) => ({ key: k as string, label: (config.presets[k]?.label ?? PRESET_QUESTIONS[k].label)[lang] })),
       ...config.custom.map((q) => ({ key: `c_${q.id}`, label: q.label[lang] || q.label.en })),
     ];
   }, [query.data, kind, lang]);

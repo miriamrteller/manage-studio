@@ -1,4 +1,5 @@
 import { useState, type ReactNode } from 'react';
+import { useFirstRunStep } from '@/lib/firstRunSteps';
 import { useTranslation } from 'react-i18next';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { Button } from '@/components/ui/button';
@@ -63,6 +64,9 @@ export function MfaChallengeGate({ children }: { children: ReactNode }) {
       return hasFactor ? PASS : { mode: 'enrol', factorId: null };
     },
   });
+
+  // What's new and other nice-to-have popups wait until this check has passed.
+  useFirstRunStep(isLoading || (!!data && data.mode !== 'pass'));
 
   if (isLoading || !data || data.mode === 'pass') return <>{children}</>;
 

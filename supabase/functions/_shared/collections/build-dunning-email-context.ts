@@ -21,10 +21,22 @@ export interface DunningEmailContext {
   subject: string;
 }
 
+/**
+ * The class as the reminder names it: "Noa's Kita 3-5" / "Kita 3-5 של נועה" when
+ * it is a child's place (owner, 16 Dec 2026: every reminder names the child).
+ */
+export function classForChild(className: string, childName: string | null | undefined, language: "en" | "he"): string {
+  const child = (childName ?? "").trim().split(/\s+/)[0] ?? "";
+  if (!child) return className;
+  return language === "he" ? `${className} של ${child}` : `${child}'s ${className}`;
+}
+
 export function buildRenewalDunningEmailCopy(input: {
   language: "en" | "he";
   className: string;
   studentName: string;
+  /** Set when the place is a child's (not the parent's own): named in the text. */
+  childName?: string | null;
   attemptCount: number;
   nextActionAt: string | null;
 }): Pick<DunningEmailContext, "variables" | "subject"> & {
@@ -35,20 +47,21 @@ export function buildRenewalDunningEmailCopy(input: {
 } {
   const locale = input.language === "he" ? "he-IL" : "en-GB";
   const description = `${input.studentName} — ${input.className}`;
+  const cls = classForChild(input.className, input.childName, input.language);
   const dueDate = input.attemptCount >= 3 || !input.nextActionAt
     ? formatDate(new Date().toISOString(), locale)
     : formatDate(input.nextActionAt, locale);
 
   const intros: Record<"en" | "he", Record<1 | 2 | 3, string>> = {
     en: {
-      1: `We couldn't process your monthly payment for ${input.className}. We'll try again on ${dueDate}.`,
-      2: `Your monthly payment for ${input.className} is still outstanding. We'll retry on ${dueDate}.`,
-      3: `Your billing for ${input.className} is suspended after 3 failed payment attempts. Please update your payment method in the portal.`,
+      1: `We couldn't process your monthly payment for ${cls}. We'll try again on ${dueDate}.`,
+      2: `Your monthly payment for ${cls} is still outstanding. We'll retry on ${dueDate}.`,
+      3: `Your billing for ${cls} is suspended after 3 failed payment attempts. Please update your payment method in the portal.`,
     },
     he: {
-      1: `לא הצלחנו לחייב את התשלום החודשי עבור ${input.className}. ננסה שוב ב-${dueDate}.`,
-      2: `התשלום החודשי עבור ${input.className} עדיין לא עבר. ננסה שוב ב-${dueDate}.`,
-      3: `החיוב עבור ${input.className} הושעה לאחר 3 ניסיונות כושלים. עדכנו את אמצעי התשלום בפורטל.`,
+      1: `לא הצלחנו לחייב את התשלום החודשי עבור ${cls}. ננסה שוב ב-${dueDate}.`,
+      2: `התשלום החודשי עבור ${cls} עדיין לא עבר. ננסה שוב ב-${dueDate}.`,
+      3: `החיוב עבור ${cls} הושעה לאחר 3 ניסיונות כושלים. עדכנו את אמצעי התשלום בפורטל.`,
     },
   };
 
@@ -64,8 +77,8 @@ export function buildRenewalDunningEmailCopy(input: {
     : ctaButtons[input.language].retry;
 
   const subject = input.language === "he"
-    ? (attempt >= 3 ? `החיוב הושעה — ${input.className}` : `תשלום נכשל — ${input.className}`)
-    : (attempt >= 3 ? `Billing suspended — ${input.className}` : `Payment failed — ${input.className}`);
+    ? (attempt >= 3 ? `החיוב הושעה — ${cls}` : `תשלום נכשל — ${cls}`)
+    : (attempt >= 3 ? `Billing suspended — ${cls}` : `Payment failed — ${cls}`);
 
   return { intro, ctaButton, dueDate, description, subject, variables: {} };
 }
@@ -74,6 +87,8 @@ export function buildEnrolmentUnpaidEmailCopy(input: {
   language: "en" | "he";
   className: string;
   studentName: string;
+  /** Set when the place is a child's (not the parent's own): named in the text. */
+  childName?: string | null;
   attemptCount: number;
   dueDate: string;
   /** Pay-at-the-studio tenant: no link, pay at the studio, place released on this day. */
@@ -84,27 +99,28 @@ export function buildEnrolmentUnpaidEmailCopy(input: {
   description: string;
 } {
   const description = `${input.studentName} — ${input.className}`;
+  const cls = classForChild(input.className, input.childName, input.language);
   const attempt = Math.min(Math.max(input.attemptCount, 1), 2) as 1 | 2;
 
   const intros: Record<"en" | "he", Record<1 | 2, string>> = input.offline
     ? {
       en: {
-        1: `Payment for ${input.className} is still outstanding. Please pay at the studio (cash or bank transfer) — the details are below.`,
-        2: `Reminder: enrollment for ${input.className} is still unpaid. Please pay at the studio soon — the place is released if payment is not received within ${input.offline.cancelAfterDays} days of enrolling. The details are below.`,
+        1: `Payment for ${cls} is still outstanding. Please pay at the studio (cash or bank transfer) — the details are below.`,
+        2: `Reminder: enrollment for ${cls} is still unpaid. Please pay at the studio soon — the place is released if payment is not received within ${input.offline.cancelAfterDays} days of enrolling. The details are below.`,
       },
       he: {
-        1: `התשלום עבור ${input.className} עדיין לא הושלם. נא לשלם בסטודיו (מזומן או העברה בנקאית) — הפרטים למטה.`,
-        2: `תזכורת: ההרשמה ל${input.className} עדיין לא שולמה. נא לשלם בסטודיו בהקדם — המקום משתחרר אם התשלום לא מתקבל בתוך ${input.offline.cancelAfterDays} ימים מההרשמה. הפרטים למטה.`,
+        1: `התשלום עבור ${cls} עדיין לא הושלם. נא לשלם בסטודיו (מזומן או העברה בנקאית) — הפרטים למטה.`,
+        2: `תזכורת: ההרשמה ל${cls} עדיין לא שולמה. נא לשלם בסטודיו בהקדם — המקום משתחרר אם התשלום לא מתקבל בתוך ${input.offline.cancelAfterDays} ימים מההרשמה. הפרטים למטה.`,
       },
     }
     : {
       en: {
-        1: `Payment for ${input.className} is still outstanding. Please complete enrollment using the link below.`,
-        2: `Reminder: enrollment for ${input.className} is still unpaid. Please complete payment soon to secure the spot.`,
+        1: `Payment for ${cls} is still outstanding. Please complete enrollment using the link below.`,
+        2: `Reminder: enrollment for ${cls} is still unpaid. Please complete payment soon to secure the spot.`,
       },
       he: {
-        1: `התשלום עבור ${input.className} עדיין לא הושלם. נא להשלים את ההרשמה בקישור למטה.`,
-        2: `תזכורת: ההרשמה ל${input.className} עדיין לא שולמה. נא להשלים את התשלום בהקדם.`,
+        1: `התשלום עבור ${cls} עדיין לא הושלם. נא להשלים את ההרשמה בקישור למטה.`,
+        2: `תזכורת: ההרשמה ל${cls} עדיין לא שולמה. נא להשלים את התשלום בהקדם.`,
       },
     };
 
@@ -112,11 +128,11 @@ export function buildEnrolmentUnpaidEmailCopy(input: {
 
   const subject = input.language === "he"
     ? (attempt === 2
-      ? `תזכורת: השלמת הרשמה — ${input.className}`
-      : `השלמת הרשמה — ${input.className}`)
+      ? `תזכורת: השלמת הרשמה — ${cls}`
+      : `השלמת הרשמה — ${cls}`)
     : (attempt === 2
-      ? `Reminder: complete enrollment — ${input.className}`
-      : `Complete enrollment — ${input.className}`);
+      ? `Reminder: complete enrollment — ${cls}`
+      : `Complete enrollment — ${cls}`);
 
   return {
     intro: intros[input.language][attempt],
@@ -158,6 +174,8 @@ export async function buildDunningEmailContext(
     .single();
 
   const studentName = (student?.name as string) ?? recipient.name;
+  // A child's place: the parent gets the email, and it names the child.
+  const childName = recipient.personId !== input.personId ? (student?.name as string | undefined) ?? null : null;
 
   const { data: offering } = await service
     .from("offerings")
@@ -187,6 +205,7 @@ export async function buildDunningEmailContext(
       language: input.language,
       className,
       studentName,
+      childName,
       attemptCount: input.attemptCount,
       nextActionAt: input.nextActionAt,
     });
@@ -218,6 +237,7 @@ export async function buildDunningEmailContext(
     language: input.language,
     className,
     studentName,
+    childName,
     attemptCount: input.attemptCount,
     dueDate,
     offline: input.offline ? { cancelAfterDays: input.offline.cancelAfterDays } : undefined,

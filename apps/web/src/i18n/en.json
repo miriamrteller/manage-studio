@@ -678,6 +678,23 @@
         "orders_to_deliver_other": "{{count}} paid photo orders to deliver",
         "money_owed_one": "{{amount}} still to collect, from 1 client",
         "money_owed_other": "{{amount}} still to collect, from {{count}} clients"
+      },
+      "this_week": {
+        "title": "Your studio this week",
+        "updated": "Updated every morning. Last update: {{time}}",
+        "students_enrolled": "Students enrolled",
+        "new_enrolments": "New enrolments",
+        "new_leads": "New enquiries",
+        "leads_joined": "Enquiries that joined",
+        "bookings_next_7d": "Booked in the next 7 days",
+        "paid_month": "Paid this month",
+        "this_week": "This week",
+        "this_month": "This month",
+        "last_week": "Last week: {{count}}",
+        "last_month": "Last month: {{amount}}",
+        "same_as_last_week": "Same as last week",
+        "more_than_last_week": "{{count}} more than last week",
+        "fewer_than_last_week": "{{count}} fewer than last week"
       }
     },
     "login": {
@@ -6410,6 +6427,10 @@
       "own_price": {
         "title": "Fixed special price a month",
         "body": "Special price can now be a fixed price a month for the classes a client is in."
+      },
+      "studio_this_week": {
+        "title": "Your studio this week, on Home",
+        "body": "Home now shows your week at a glance: enrolments, enquiries, bookings and money in, next to last week. It updates every morning."
       }
     }
   },
