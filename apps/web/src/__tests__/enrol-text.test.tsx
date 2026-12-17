@@ -228,9 +228,9 @@ describe('Send enrol reminder: Edit email text', () => {
     expect(invoke).not.toHaveBeenCalled();
   });
 
-  it('other links have no Edit email text', () => {
+  it('forms have no Edit email text', () => {
     tenantsTable({});
-    wrap(<SendLinkDialog recipients={recipients} onClose={() => {}} initialChoice="class_link" />);
+    wrap(<SendLinkDialog recipients={recipients} onClose={() => {}} initialChoice="form:" />);
     expect(screen.queryByRole('button', { name: 'enrol_text.edit' })).toBeNull();
   });
 });

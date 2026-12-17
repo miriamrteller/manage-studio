@@ -170,6 +170,11 @@ export function studioLinkEmail(input: {
   colour?: string | null;
   /** The classes the studio chose for them (class link only); named in the email. */
   classNames?: readonly string[] | null;
+  /**
+   * Class link only: the studio's own words in place of our standard paragraph (owner,
+   * 17 Dec 2026). Greeting, the classes it picked, button and link stay automatic around them.
+   */
+  text?: Partial<EnrolText> | null;
 }): BuiltEmail {
   const { studio, url, kind } = input;
   const chosen = (input.classNames ?? []).map((n) => n.trim()).filter(Boolean);
@@ -178,7 +183,16 @@ export function studioLinkEmail(input: {
   const classes = kind === 'class_link';
   const part = (he: boolean) => {
     const greeting = name ? (he ? `שלום ${name},` : `Hello ${name},`) : he ? 'שלום,' : 'Hello,';
-    const line = classes
+    const own = classes ? cleanEnrolText(he ? input.text?.he : input.text?.en) : '';
+    const classLine =
+      own && chosen.length > 0
+        ? he
+          ? `${chosen.length === 1 ? 'החוג' : 'החוגים'}: ${chosen.join(', ')}`
+          : `${chosen.length === 1 ? 'Class' : 'Classes'}: ${chosen.join(', ')}`
+        : null;
+    const line = own
+      ? own
+      : classes
       ? chosen.length > 0
         ? he
           ? `תודה על הפנייה ל${studio}. בחרנו בשבילכם: ${chosen.join(', ')}. כאן אפשר לראות את הפרטים ולהירשם.`
@@ -199,12 +213,14 @@ export function studioLinkEmail(input: {
         ? `${studio}: קביעת תור`
         : `${studio}: book a time`;
     const link = he ? withLangHe(url) : url;
-    return { greeting, line, cta, reply, subject, link };
+    return { greeting, line, classLine, cta, reply, subject, link };
   };
   const en = part(false);
   const he = part(true);
   const block = (p: typeof en, dir: 'ltr' | 'rtl') =>
-    `<div dir="${dir}"><p>${escapeHtml(p.greeting)}</p><p>${escapeHtml(p.line)}</p>${button(p.link, p.cta, colour)}` +
+    `<div dir="${dir}"><p>${escapeHtml(p.greeting)}</p>${textParagraphs(p.line)}` +
+    (p.classLine ? `<p><b>${escapeHtml(p.classLine)}</b></p>` : '') +
+    `${button(p.link, p.cta, colour)}` +
     `<p style="font-size:13px;color:#4B5563" dir="ltr">${escapeHtml(p.link)}</p><p>${escapeHtml(p.reply)}</p></div>`;
   const html = shell(
     'en',
@@ -213,9 +229,9 @@ export function studioLinkEmail(input: {
       '<hr style="border:none;border-top:1px solid #E5E7EB;margin:20px 0">' +
       block(he, 'rtl'),
   );
-  const text =
-    `${HEBREW_BELOW}\n\n${en.greeting}\n\n${en.line}\n\n${en.link}\n\n${en.reply}\n\n* * *\n\n` +
-    `${he.greeting}\n\n${he.line}\n\n${he.link}\n\n${he.reply}\n`;
+  const textPart = (p: typeof en) =>
+    `${p.greeting}\n\n${p.line}\n\n${p.classLine ? `${p.classLine}\n\n` : ''}${p.link}\n\n${p.reply}\n`;
+  const text = `${HEBREW_BELOW}\n\n${textPart(en)}\n* * *\n\n${textPart(he)}`;
   return { subject: `${en.subject} | ${he.subject}`, html, text };
 }
 
@@ -259,6 +275,17 @@ export function enrolStandardText(studio: string): EnrolText {
   };
 }
 
+/**
+ * Our standard words for the class list email when the studio edits it (owner, 17 Dec 2026).
+ * The classes it picked are added below in their own line, so the words don't name them.
+ */
+export function classLinkStandardText(studio: string): EnrolText {
+  return {
+    en: `Thank you for contacting ${studio}. Here you can see the classes and sign up.`,
+    he: `תודה על הפנייה ל${studio}. כאן אפשר לראות את החוגים ולהירשם.`,
+  };
+}
+
 /** Plain text a studio typed: no control characters, Windows line ends made plain, trimmed, capped. */
 export function cleanEnrolText(raw: unknown): string {
   if (typeof raw !== 'string') return '';
@@ -277,13 +304,23 @@ export function cleanEnrolText(raw: unknown): string {
  * (owner, 16 Dec 2026). An empty language means "use our standard words".
  */
 export function parseEnrolText(classReminders: unknown): EnrolText {
+  return parseStudioText(classReminders, 'enrol_text');
+}
+
+/** Where each email's own words are saved in tenants.class_reminders. */
+export type StudioTextKey = 'enrol_text' | 'class_link_text';
+
+/**
+ * The studio's saved words for one email, from tenants.class_reminders[key]: enrol_text (enrol
+ * reminder, 16 Dec 2026) or class_link_text (class list email, 17 Dec 2026). Empty = our words.
+ */
+export function parseStudioText(classReminders: unknown, key: StudioTextKey): EnrolText {
   const obj =
     classReminders && typeof classReminders === 'object' && !Array.isArray(classReminders)
       ? (classReminders as Record<string, unknown>)
       : {};
-  const raw = obj.enrol_text && typeof obj.enrol_text === 'object' && !Array.isArray(obj.enrol_text)
-    ? (obj.enrol_text as Record<string, unknown>)
-    : {};
+  const value = obj[key];
+  const raw = value && typeof value === 'object' && !Array.isArray(value) ? (value as Record<string, unknown>) : {};
   return { en: cleanEnrolText(raw.en), he: cleanEnrolText(raw.he) };
 }
 

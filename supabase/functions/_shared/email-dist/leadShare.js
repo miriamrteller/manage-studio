@@ -129,17 +129,25 @@ export function studioLinkEmail(input) {
     const classes = kind === 'class_link';
     const part = (he) => {
         const greeting = name ? (he ? `שלום ${name},` : `Hello ${name},`) : he ? 'שלום,' : 'Hello,';
-        const line = classes
-            ? chosen.length > 0
-                ? he
-                    ? `תודה על הפנייה ל${studio}. בחרנו בשבילכם: ${chosen.join(', ')}. כאן אפשר לראות את הפרטים ולהירשם.`
-                    : `Thank you for contacting ${studio}. We picked for you: ${chosen.join(', ')}. Here you can see the details and sign up.`
+        const own = classes ? cleanEnrolText(he ? input.text?.he : input.text?.en) : '';
+        const classLine = own && chosen.length > 0
+            ? he
+                ? `${chosen.length === 1 ? 'החוג' : 'החוגים'}: ${chosen.join(', ')}`
+                : `${chosen.length === 1 ? 'Class' : 'Classes'}: ${chosen.join(', ')}`
+            : null;
+        const line = own
+            ? own
+            : classes
+                ? chosen.length > 0
+                    ? he
+                        ? `תודה על הפנייה ל${studio}. בחרנו בשבילכם: ${chosen.join(', ')}. כאן אפשר לראות את הפרטים ולהירשם.`
+                        : `Thank you for contacting ${studio}. We picked for you: ${chosen.join(', ')}. Here you can see the details and sign up.`
+                    : he
+                        ? `תודה על הפנייה ל${studio}. כאן אפשר לראות את החוגים ולהירשם.`
+                        : `Thank you for contacting ${studio}. Here you can see the classes and sign up.`
                 : he
-                    ? `תודה על הפנייה ל${studio}. כאן אפשר לראות את החוגים ולהירשם.`
-                    : `Thank you for contacting ${studio}. Here you can see the classes and sign up.`
-            : he
-                ? `תודה על הפנייה ל${studio}. כאן אפשר לבחור מועד שנוח לכם.`
-                : `Thank you for contacting ${studio}. Here you can pick a time that suits you.`;
+                    ? `תודה על הפנייה ל${studio}. כאן אפשר לבחור מועד שנוח לכם.`
+                    : `Thank you for contacting ${studio}. Here you can pick a time that suits you.`;
         const cta = classes ? (he ? 'לצפייה בחוגים' : 'See the classes') : he ? 'לקביעת תור' : 'Book a time';
         const reply = he ? 'שאלות? אפשר להשיב למייל הזה.' : 'Questions? Reply to this email.';
         const subject = classes
@@ -150,18 +158,20 @@ export function studioLinkEmail(input) {
                 ? `${studio}: קביעת תור`
                 : `${studio}: book a time`;
         const link = he ? withLangHe(url) : url;
-        return { greeting, line, cta, reply, subject, link };
+        return { greeting, line, classLine, cta, reply, subject, link };
     };
     const en = part(false);
     const he = part(true);
-    const block = (p, dir) => `<div dir="${dir}"><p>${escapeHtml(p.greeting)}</p><p>${escapeHtml(p.line)}</p>${button(p.link, p.cta, colour)}` +
+    const block = (p, dir) => `<div dir="${dir}"><p>${escapeHtml(p.greeting)}</p>${textParagraphs(p.line)}` +
+        (p.classLine ? `<p><b>${escapeHtml(p.classLine)}</b></p>` : '') +
+        `${button(p.link, p.cta, colour)}` +
         `<p style="font-size:13px;color:#4B5563" dir="ltr">${escapeHtml(p.link)}</p><p>${escapeHtml(p.reply)}</p></div>`;
     const html = shell('en', `<p dir="rtl" style="font-size:13px;color:#4B5563">${escapeHtml(HEBREW_BELOW)}</p>` +
         block(en, 'ltr') +
         '<hr style="border:none;border-top:1px solid #E5E7EB;margin:20px 0">' +
         block(he, 'rtl'));
-    const text = `${HEBREW_BELOW}\n\n${en.greeting}\n\n${en.line}\n\n${en.link}\n\n${en.reply}\n\n* * *\n\n` +
-        `${he.greeting}\n\n${he.line}\n\n${he.link}\n\n${he.reply}\n`;
+    const textPart = (p) => `${p.greeting}\n\n${p.line}\n\n${p.classLine ? `${p.classLine}\n\n` : ''}${p.link}\n\n${p.reply}\n`;
+    const text = `${HEBREW_BELOW}\n\n${textPart(en)}\n* * *\n\n${textPart(he)}`;
     return { subject: `${en.subject} | ${he.subject}`, html, text };
 }
 /**
@@ -190,6 +200,16 @@ export function enrolStandardText(studio) {
         he: `רצינו להזכיר לכם להירשם ל${studio}. ההרשמה לוקחת רק כמה דקות.`,
     };
 }
+/**
+ * Our standard words for the class list email when the studio edits it (owner, 17 Dec 2026).
+ * The classes it picked are added below in their own line, so the words don't name them.
+ */
+export function classLinkStandardText(studio) {
+    return {
+        en: `Thank you for contacting ${studio}. Here you can see the classes and sign up.`,
+        he: `תודה על הפנייה ל${studio}. כאן אפשר לראות את החוגים ולהירשם.`,
+    };
+}
 /** Plain text a studio typed: no control characters, Windows line ends made plain, trimmed, capped. */
 export function cleanEnrolText(raw) {
     if (typeof raw !== 'string')
@@ -208,12 +228,18 @@ export function cleanEnrolText(raw) {
  * (owner, 16 Dec 2026). An empty language means "use our standard words".
  */
 export function parseEnrolText(classReminders) {
+    return parseStudioText(classReminders, 'enrol_text');
+}
+/**
+ * The studio's saved words for one email, from tenants.class_reminders[key]: enrol_text (enrol
+ * reminder, 16 Dec 2026) or class_link_text (class list email, 17 Dec 2026). Empty = our words.
+ */
+export function parseStudioText(classReminders, key) {
     const obj = classReminders && typeof classReminders === 'object' && !Array.isArray(classReminders)
         ? classReminders
         : {};
-    const raw = obj.enrol_text && typeof obj.enrol_text === 'object' && !Array.isArray(obj.enrol_text)
-        ? obj.enrol_text
-        : {};
+    const value = obj[key];
+    const raw = value && typeof value === 'object' && !Array.isArray(value) ? value : {};
     return { en: cleanEnrolText(raw.en), he: cleanEnrolText(raw.he) };
 }
 /** Escaped HTML paragraphs from plain text: blank lines start a new paragraph, single line ends become <br>. */

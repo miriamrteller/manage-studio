@@ -6356,6 +6356,8 @@
     "label_he": "Your words (Hebrew)",
     "use_standard": "Use our standard text",
     "edit": "Edit email text",
+    "hint_class_link": "Write what comes after the greeting. The greeting with their name, the classes you picked, the See the classes button and the link are added for you.",
+    "send_note_class_link": "Saved when you press Send, and used every time you send your class list.",
     "send_note": "Saved when you press Send, and used for every enrol reminder, including the automatic ones.",
     "settings_note": "Used for every enrol reminder: the ones you send and the automatic ones.",
     "save_error": "Could not save your words. Please try again."

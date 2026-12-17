@@ -56,6 +56,11 @@ export declare function studioLinkEmail(input: {
     colour?: string | null;
     /** The classes the studio chose for them (class link only); named in the email. */
     classNames?: readonly string[] | null;
+    /**
+     * Class link only: the studio's own words in place of our standard paragraph (owner,
+     * 17 Dec 2026). Greeting, the classes it picked, button and link stay automatic around them.
+     */
+    text?: Partial<EnrolText> | null;
 }): BuiltEmail;
 /** A class an enrol link can point to: its id and the term (season) it runs in. */
 export interface EnrolLinkClass {
@@ -79,6 +84,11 @@ export interface EnrolText {
 }
 /** Our standard words for the enrol reminder, used when the studio has not written its own. */
 export declare function enrolStandardText(studio: string): EnrolText;
+/**
+ * Our standard words for the class list email when the studio edits it (owner, 17 Dec 2026).
+ * The classes it picked are added below in their own line, so the words don't name them.
+ */
+export declare function classLinkStandardText(studio: string): EnrolText;
 /** Plain text a studio typed: no control characters, Windows line ends made plain, trimmed, capped. */
 export declare function cleanEnrolText(raw: unknown): string;
 /**
@@ -86,6 +96,13 @@ export declare function cleanEnrolText(raw: unknown): string;
  * (owner, 16 Dec 2026). An empty language means "use our standard words".
  */
 export declare function parseEnrolText(classReminders: unknown): EnrolText;
+/** Where each email's own words are saved in tenants.class_reminders. */
+export type StudioTextKey = 'enrol_text' | 'class_link_text';
+/**
+ * The studio's saved words for one email, from tenants.class_reminders[key]: enrol_text (enrol
+ * reminder, 16 Dec 2026) or class_link_text (class list email, 17 Dec 2026). Empty = our words.
+ */
+export declare function parseStudioText(classReminders: unknown, key: StudioTextKey): EnrolText;
 /**
  * "Reminder to enrol" (owner, 13 Dec 2026: a ready email that is always there to
  * send). Fixed text with the enrol link as a button; English first, then Hebrew,

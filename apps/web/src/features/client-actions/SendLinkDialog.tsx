@@ -14,7 +14,7 @@ import { ClassLinkPicker, type PickableClass } from './ClassLinkPicker';
 import { commonSuggestions, suggestClasses } from './classSuggestions';
 import { EnrolTextEditor } from '@/features/enrol-text/EnrolTextEditor';
 import { enrolTextForEditing, enrolTextToSave, saveEnrolText, useEnrolText } from '@/features/enrol-text/enrolTextService';
-import type { EnrolText } from '@shared/index';
+import type { EnrolText, StudioTextKey } from '@shared/index';
 
 type Choice =
   | { kind: 'class_link' }
@@ -86,12 +86,25 @@ export function SendLinkDialog({
   const isClassLink = chosen?.choice.kind === 'class_link';
   const isEnrolReminder = chosen?.choice.kind === 'enrol_reminder';
   const picksClasses = isClassLink || isEnrolReminder;
-  // Enrol reminder: the studio's own words (saved once, used by every enrol reminder; owner, 16 Dec 2026).
+  // The studio's own words, saved once and used every time: enrol reminder (owner, 16 Dec 2026)
+  // and class list email (owner, 17 Dec 2026).
   const studioName = tenant?.name || tenant?.subdomain || '';
-  const savedText = useEnrolText(modes.classes);
+  const textKey: StudioTextKey | null = isEnrolReminder ? 'enrol_text' : isClassLink ? 'class_link_text' : null;
+  const savedEnrol = useEnrolText(modes.classes, 'enrol_text');
+  const savedClassLink = useEnrolText(modes.classes, 'class_link_text');
+  const savedText = textKey === 'class_link_text' ? savedClassLink : savedEnrol;
   const [editing, setEditing] = useState(false);
-  const [textDraft, setTextDraft] = useState<EnrolText | null>(null);
-  const enrolText = textDraft ?? enrolTextForEditing(savedText.data, studioName);
+  const [drafts, setDrafts] = useState<Partial<Record<StudioTextKey, EnrolText>>>({});
+  const textDraft = textKey ? drafts[textKey] ?? null : null;
+  const ownText = useMemo(
+    () => (textKey ? textDraft ?? enrolTextForEditing(savedText.data, studioName, textKey) : null),
+    [textKey, textDraft, savedText.data, studioName],
+  );
+  // What the email will use: our words left as they are count as "our words", exactly as the server sends it.
+  const emailText = useMemo(
+    () => (textKey && ownText ? enrolTextToSave(ownText, studioName, textKey) : null),
+    [textKey, ownText, studioName],
+  );
   const [saveError, setSaveError] = useState(false);
   const preview = useMemo(() => {
     if (!picksClasses || !tenant?.subdomain) return null;
@@ -108,7 +121,7 @@ export function SendLinkDialog({
         url: enrolLinkUrl(tenantOrigin(tenant.subdomain), picked),
         colour: (tenant as { primary_color?: string | null }).primary_color ?? null,
         classNames: picked.map((c) => c.name),
-        text: enrolText,
+        text: emailText,
       });
     }
     return studioLinkEmail({
@@ -119,8 +132,9 @@ export function SendLinkDialog({
       lang: 'en',
       colour: (tenant as { primary_color?: string | null }).primary_color ?? null,
       classNames: classIds.map((cid) => classes.find((c) => c.id === cid)?.name ?? '').filter(Boolean),
+      text: emailText,
     });
-  }, [picksClasses, isEnrolReminder, tenant, recipients, classIds, classes, enrolText]);
+  }, [picksClasses, isEnrolReminder, tenant, recipients, classIds, classes, emailText]);
   const [sending, setSending] = useState(false);
   const [results, setResults] = useState<Array<{ email: string; ok: boolean; text: string }> | null>(null);
 
@@ -136,13 +150,13 @@ export function SendLinkDialog({
     if (!chosen) return;
     setSending(true);
     setSaveError(false);
-    if (chosen.choice.kind === 'enrol_reminder' && textDraft && tenant?.id) {
-      // Save her words first: the email is built from the saved words, here and in the automatic reminders.
-      const next = enrolTextToSave(textDraft, studioName);
+    if (textKey && textDraft && tenant?.id) {
+      // Save her words first: the email is built on the server from the saved words.
+      const next = enrolTextToSave(textDraft, studioName, textKey);
       const before = savedText.data ?? { en: '', he: '' };
       if (next.en !== before.en || next.he !== before.he) {
         try {
-          await saveEnrolText(tenant.id, next);
+          await saveEnrolText(tenant.id, next, textKey);
         } catch {
           setSaveError(true);
           setSending(false);
@@ -224,7 +238,7 @@ export function SendLinkDialog({
             />
           </details>
         )}
-        {!finished && emails.length > 0 && isEnrolReminder && (
+        {!finished && emails.length > 0 && textKey && ownText && (
           <div className="space-y-2">
             <Button
               variant="ghost"
@@ -238,15 +252,18 @@ export function SendLinkDialog({
             {editing && (
               <>
                 <EnrolTextEditor
-                  value={enrolText}
+                  value={ownText}
                   studio={studioName}
+                  textKey={textKey}
                   disabled={sending}
                   onChange={(next) => {
                     setSaveError(false);
-                    setTextDraft(next);
+                    setDrafts((d) => ({ ...d, [textKey]: next }));
                   }}
                 />
-                <p className="text-xs text-muted-foreground">{t('enrol_text.send_note')}</p>
+                <p className="text-xs text-muted-foreground">
+                  {t(textKey === 'class_link_text' ? 'enrol_text.send_note_class_link' : 'enrol_text.send_note')}
+                </p>
               </>
             )}
             {saveError && (

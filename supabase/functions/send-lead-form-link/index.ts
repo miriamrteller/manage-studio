@@ -11,6 +11,7 @@ import {
   formLinkEmail,
   MAX_LINK_CLASSES,
   parseEnrolText,
+  parseStudioText,
   STUDIO_LINK_PATHS,
   studioLinkEmail,
   websiteInstructionsEmail,
@@ -209,6 +210,8 @@ Deno.serve(withMonitoring("send-lead-form-link", async (req) => {
       lang,
       colour: tenant.primary_color as string | null,
       classNames: chosenClasses.map((c) => c.name),
+      // Class list: the studio's own words, when it wrote some (owner, 17 Dec 2026).
+      text: body.kind === "class_link" ? parseStudioText(tenant.class_reminders, "class_link_text") : null,
     })
     : websiteInstructionsEmail({ studio, formOrigin, lang });
 
