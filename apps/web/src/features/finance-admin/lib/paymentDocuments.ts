@@ -1,4 +1,5 @@
-import type { IssuedDocumentKind, PaymentLogRow } from '@shared/schemas';
+import type { PaymentLogRow } from '@shared/schemas';
+import type { IssuedDocumentKind } from '@shared/documentKind';
 
 /**
  * Per-payment tax document facts for the payments log and the accountant export.

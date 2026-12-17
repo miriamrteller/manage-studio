@@ -10,7 +10,7 @@ import { israelVatRateOn, vatSplitFromDocument } from '@shared/vat';
 import {
   documentKindFromGreenInvoiceType,
   documentKindFromYpayDocType,
-} from '../../../../supabase/functions/_shared/payments/document-kind.ts';
+} from '@shared/documentKind';
 
 const paid = {
   status: 'succeeded' as const,

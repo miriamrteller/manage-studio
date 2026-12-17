@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { ISSUED_DOCUMENT_KINDS } from './documentKind.js';
 
 /**
  * Zod schemas for type-safe validation
@@ -621,8 +622,7 @@ const PaymentLogEngagementSchema = z.object({
  * Tax document actually issued for a payment (payments.issued_document_kind).
  * Null = unknown (the provider issued it and didn't say which) or none yet.
  */
-export const IssuedDocumentKindSchema = z.enum(['receipt', 'tax_invoice_receipt', 'credit_note']);
-export type IssuedDocumentKind = z.infer<typeof IssuedDocumentKindSchema>;
+export const IssuedDocumentKindSchema = z.enum(ISSUED_DOCUMENT_KINDS);
 
 /** Document queue rows embedded on a payment (latest attempt decides the "no document" reason). */
 export const PaymentLogDocumentQueueSchema = z.object({

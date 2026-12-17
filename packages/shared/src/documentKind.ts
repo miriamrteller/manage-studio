@@ -3,23 +3,17 @@
  *
  * The finance page and the accountant export show VAT from this, never from business
  * status. NULL / undefined = unknown: the provider issued it and didn't say which type.
- * Pure, no imports: shared by the edge functions and the web app.
  */
-export type IssuedDocumentKind = "receipt" | "tax_invoice_receipt" | "credit_note";
-
-export const ISSUED_DOCUMENT_KINDS: readonly IssuedDocumentKind[] = [
-  "receipt",
-  "tax_invoice_receipt",
-  "credit_note",
-];
+export const ISSUED_DOCUMENT_KINDS = ['receipt', 'tax_invoice_receipt', 'credit_note'] as const;
+export type IssuedDocumentKind = (typeof ISSUED_DOCUMENT_KINDS)[number];
 
 /** YPay docType: 108 receipt (קבלה), 109 invoice-receipt (חשבונית מס-קבלה). Anything else: unknown. */
 export function documentKindFromYpayDocType(
   docType: number | string | null | undefined,
 ): IssuedDocumentKind | null {
   const n = Number(docType);
-  if (n === 108) return "receipt";
-  if (n === 109) return "tax_invoice_receipt";
+  if (n === 108) return 'receipt';
+  if (n === 109) return 'tax_invoice_receipt';
   return null;
 }
 
@@ -28,9 +22,9 @@ export function documentKindFromGreenInvoiceType(
   type: number | string | null | undefined,
 ): IssuedDocumentKind | null {
   const n = Number(type);
-  if (n === 320) return "tax_invoice_receipt";
-  if (n === 400) return "receipt";
-  if (n === 330) return "credit_note";
+  if (n === 320) return 'tax_invoice_receipt';
+  if (n === 400) return 'receipt';
+  if (n === 330) return 'credit_note';
   return null;
 }
 
@@ -42,8 +36,8 @@ export function documentKindFromTakbullType(
   type: number | string | null | undefined,
 ): IssuedDocumentKind | null {
   const n = Number(type);
-  if (n === 320) return "tax_invoice_receipt";
-  if (n === 400) return "receipt";
-  if (n === 330 || n === 355 || n === 401) return "credit_note";
+  if (n === 320) return 'tax_invoice_receipt';
+  if (n === 400) return 'receipt';
+  if (n === 330 || n === 355 || n === 401) return 'credit_note';
   return null;
 }

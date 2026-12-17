@@ -579,7 +579,6 @@ export declare const IssuedDocumentKindSchema: z.ZodEnum<{
     tax_invoice_receipt: "tax_invoice_receipt";
     credit_note: "credit_note";
 }>;
-export type IssuedDocumentKind = z.infer<typeof IssuedDocumentKindSchema>;
 /** Document queue rows embedded on a payment (latest attempt decides the "no document" reason). */
 export declare const PaymentLogDocumentQueueSchema: z.ZodObject<{
     status: z.ZodString;
