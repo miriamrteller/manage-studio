@@ -387,24 +387,6 @@ export const APP_PAGES: Record<string, AppPage> = {
     ]
    },
    {
-    "part": "Record payment modal",
-    "shared": true,
-    "en": [
-     "Payment recorded for ….",
-     "Payment confirmed. The enrolment is confirmed.",
-     "Record a monthly payment",
-     "This pays the next month due on the enrolment's monthly plan. Record again to pay a further month ahead.",
-     "Starts at the class price. Change it if a different amount was paid."
-    ],
-    "he": [
-     "התשלום נרשם עבור ….",
-     "התשלום אושר וההרשמה אושרה.",
-     "רישום תשלום חודשי",
-     "התשלום נרשם לחודש הבא שמגיע לתשלום בתוכנית החודשית של ההרשמה. רישום נוסף משלם חודש נוסף מראש.",
-     "מתחיל במחיר השיעור. אפשר לשנות אם שולם סכום אחר."
-    ]
-   },
-   {
     "part": "Class card register",
     "en": [
      "walked in",
@@ -737,11 +719,11 @@ export const APP_PAGES: Record<string, AppPage> = {
    },
    {
     "part": "Record payment modal",
-    "shared": true,
     "en": [
      "Payment recorded for ….",
      "Payment confirmed. The enrolment is confirmed.",
      "Record a monthly payment",
+     "Confirm payment",
      "This pays the next month due on the enrolment's monthly plan. Record again to pay a further month ahead.",
      "Enter an amount above zero, for example 350 or 350.50.",
      "Starts at the class price. Change it if a different amount was paid."
@@ -750,9 +732,11 @@ export const APP_PAGES: Record<string, AppPage> = {
      "התשלום נרשם עבור ….",
      "התשלום אושר וההרשמה אושרה.",
      "רישום תשלום חודשי",
+     "אישור תשלום",
      "התשלום נרשם לחודש הבא שמגיע לתשלום בתוכנית החודשית של ההרשמה. רישום נוסף משלם חודש נוסף מראש.",
      "יש להזין סכום גדול מאפס, למשל 350 או 350.50.",
-     "מתחיל במחיר השיעור. אפשר לשנות אם שולם סכום אחר."
+     "מתחיל במחיר השיעור. אפשר לשנות אם שולם סכום אחר.",
+     "אישור התשלום"
     ]
    },
    {
@@ -1686,40 +1670,6 @@ export const APP_PAGES: Record<string, AppPage> = {
      "… שילם/ה במזומן",
      "שילם/ה במזומן",
      "המשרד יראה את זה ויסמן את התשלום. עד אז זה לא נחשב כשולם."
-    ]
-   },
-   {
-    "part": "Record payment modal",
-    "shared": true,
-    "en": [
-     "Payment recorded for ….",
-     "Payment confirmed. The enrolment is confirmed.",
-     "Record a monthly payment",
-     "This pays the next month due on the enrolment's monthly plan. Record again to pay a further month ahead.",
-     "Enter an amount above zero, for example 350 or 350.50.",
-     "Starts at the class price. Change it if a different amount was paid."
-    ],
-    "he": [
-     "התשלום נרשם עבור ….",
-     "התשלום אושר וההרשמה אושרה.",
-     "רישום תשלום חודשי",
-     "התשלום נרשם לחודש הבא שמגיע לתשלום בתוכנית החודשית של ההרשמה. רישום נוסף משלם חודש נוסף מראש.",
-     "יש להזין סכום גדול מאפס, למשל 350 או 350.50.",
-     "מתחיל במחיר השיעור. אפשר לשנות אם שולם סכום אחר."
-    ]
-   },
-   {
-    "part": "No document confirmation option",
-    "shared": true,
-    "en": [
-     "Email the payer a payment confirmation",
-     "Your studio doesn't issue tax documents, so this confirmation says it is not a receipt or an invoice.",
-     "To issue receipts, connect your invoicing."
-    ],
-    "he": [
-     "לשלוח למשלם אישור תשלום במייל",
-     "הסטודיו שלכם לא מפיק מסמכי מס, ולכן באישור כתוב שהוא אינו קבלה או חשבונית.",
-     "כדי להפיק קבלות, חברו את שירות החשבוניות."
     ]
    }
   ]
@@ -2715,24 +2665,6 @@ export const APP_PAGES: Record<string, AppPage> = {
      "הסטודיו שלכם לא מפיק מסמכי מס, ולכן באישור כתוב שהוא אינו קבלה או חשבונית.",
      "כדי להפיק קבלות, חברו את שירות החשבוניות."
     ]
-   },
-   {
-    "part": "Record payment modal",
-    "shared": true,
-    "en": [
-     "Payment recorded for ….",
-     "Payment confirmed. The enrolment is confirmed.",
-     "Record a monthly payment",
-     "This pays the next month due on the enrolment's monthly plan. Record again to pay a further month ahead.",
-     "Starts at the class price. Change it if a different amount was paid."
-    ],
-    "he": [
-     "התשלום נרשם עבור ….",
-     "התשלום אושר וההרשמה אושרה.",
-     "רישום תשלום חודשי",
-     "התשלום נרשם לחודש הבא שמגיע לתשלום בתוכנית החודשית של ההרשמה. רישום נוסף משלם חודש נוסף מראש.",
-     "מתחיל במחיר השיעור. אפשר לשנות אם שולם סכום אחר."
-    ]
    }
   ]
  },
@@ -2968,6 +2900,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "What clients told you on a payment page. Once the money is in, press Confirm payment (for a class enrolment) or record the payment as usual.",
      "Open screenshot",
      "No screenshot",
+     "Confirm payment",
      "Payment confirmed"
     ],
     "he": [
@@ -2975,6 +2908,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "מה שהלקוחות סימנו בדף התשלום. כשהכסף מגיע, לוחצים על אישור תשלום (בהרשמה לשיעור) או רושמים את התשלום כרגיל.",
      "פתיחת צילום המסך",
      "אין צילום מסך",
+     "אישור תשלום",
      "התשלום אושר"
     ]
    },
@@ -3011,24 +2945,6 @@ export const APP_PAGES: Record<string, AppPage> = {
      "לשלוח למשלם אישור תשלום במייל",
      "הסטודיו שלכם לא מפיק מסמכי מס, ולכן באישור כתוב שהוא אינו קבלה או חשבונית.",
      "כדי להפיק קבלות, חברו את שירות החשבוניות."
-    ]
-   },
-   {
-    "part": "Record payment modal",
-    "shared": true,
-    "en": [
-     "Payment recorded for ….",
-     "Payment confirmed. The enrolment is confirmed.",
-     "Record a monthly payment",
-     "This pays the next month due on the enrolment's monthly plan. Record again to pay a further month ahead.",
-     "Starts at the class price. Change it if a different amount was paid."
-    ],
-    "he": [
-     "התשלום נרשם עבור ….",
-     "התשלום אושר וההרשמה אושרה.",
-     "רישום תשלום חודשי",
-     "התשלום נרשם לחודש הבא שמגיע לתשלום בתוכנית החודשית של ההרשמה. רישום נוסף משלם חודש נוסף מראש.",
-     "מתחיל במחיר השיעור. אפשר לשנות אם שולם סכום אחר."
     ]
    },
    {
@@ -3571,24 +3487,6 @@ export const APP_PAGES: Record<string, AppPage> = {
      "לשלוח למשלם אישור תשלום במייל",
      "הסטודיו שלכם לא מפיק מסמכי מס, ולכן באישור כתוב שהוא אינו קבלה או חשבונית.",
      "כדי להפיק קבלות, חברו את שירות החשבוניות."
-    ]
-   },
-   {
-    "part": "Record payment modal",
-    "shared": true,
-    "en": [
-     "Payment recorded for ….",
-     "Payment confirmed. The enrolment is confirmed.",
-     "Record a monthly payment",
-     "This pays the next month due on the enrolment's monthly plan. Record again to pay a further month ahead.",
-     "Starts at the class price. Change it if a different amount was paid."
-    ],
-    "he": [
-     "התשלום נרשם עבור ….",
-     "התשלום אושר וההרשמה אושרה.",
-     "רישום תשלום חודשי",
-     "התשלום נרשם לחודש הבא שמגיע לתשלום בתוכנית החודשית של ההרשמה. רישום נוסף משלם חודש נוסף מראש.",
-     "מתחיל במחיר השיעור. אפשר לשנות אם שולם סכום אחר."
     ]
    },
    {
@@ -4593,13 +4491,15 @@ export const APP_PAGES: Record<string, AppPage> = {
      "Payment screenshot sent on …",
      "The client chose to pay the studio directly",
      "The client's payment screenshot",
-     "Open screenshot"
+     "Open screenshot",
+     "Confirm payment"
     ],
     "he": [
      "צילום מסך של התשלום נשלח ב-…",
      "נבחר תשלום ישיר לסטודיו",
      "צילום המסך של התשלום ששלח הלקוח",
-     "פתיחת צילום המסך"
+     "פתיחת צילום המסך",
+     "אישור תשלום"
     ]
    },
    {
@@ -4851,20 +4751,6 @@ export const APP_PAGES: Record<string, AppPage> = {
      "לא הצלחנו להכין את התשלום. נסו שוב.",
      "התלמיד/ה כבר רשום/ה לשיעור שנבחר בעונה זו. בחרו שיעור אחר כדי להמשיך.",
      "התלמיד/ה כבר רשום/ה לשיעור שנבחר בעונה זו. צפו בהרשמות בפורטל או בחרו שיעור אחר."
-    ]
-   },
-   {
-    "part": "Job payment format",
-    "shared": true,
-    "en": [
-     "… does not take card payments online for this request. Please pay … directly, by bank transfer or as agreed.",
-     "This payment request is no longer open.",
-     "The card payment page couldn't open just now. Please try again in a few minutes, or contact … to pay another way, for example by bank transfer, or as agreed."
-    ],
-    "he": [
-     "… לא גובה תשלום בכרטיס אונליין עבור הבקשה הזו. אנא שלמו ישירות ל…, בהעברה בנקאית או כפי שסוכם.",
-     "בקשת התשלום הזו כבר אינה פתוחה.",
-     "דף התשלום בכרטיס לא נפתח כרגע. אפשר לנסות שוב בעוד כמה דקות, או לפנות ל… ולשלם בדרך אחרת, למשל בהעברה בנקאית, או כפי שסוכם."
     ]
    },
    {
@@ -5202,7 +5088,6 @@ export const APP_PAGES: Record<string, AppPage> = {
    },
    {
     "part": "Record payment modal",
-    "shared": true,
     "en": [
      "Payment recorded for ….",
      "Payment confirmed. The enrolment is confirmed.",
@@ -5215,7 +5100,22 @@ export const APP_PAGES: Record<string, AppPage> = {
      "התשלום אושר וההרשמה אושרה.",
      "רישום תשלום חודשי",
      "התשלום נרשם לחודש הבא שמגיע לתשלום בתוכנית החודשית של ההרשמה. רישום נוסף משלם חודש נוסף מראש.",
-     "מתחיל במחיר השיעור. אפשר לשנות אם שולם סכום אחר."
+     "מתחיל במחיר השיעור. אפשר לשנות אם שולם סכום אחר.",
+     "אישור התשלום"
+    ]
+   },
+   {
+    "part": "Job payment format",
+    "shared": true,
+    "en": [
+     "… does not take card payments online for this request. Please pay … directly, by bank transfer or as agreed.",
+     "This payment request is no longer open.",
+     "The card payment page couldn't open just now. Please try again in a few minutes, or contact … to pay another way, for example by bank transfer, or as agreed."
+    ],
+    "he": [
+     "… לא גובה תשלום בכרטיס אונליין עבור הבקשה הזו. אנא שלמו ישירות ל…, בהעברה בנקאית או כפי שסוכם.",
+     "בקשת התשלום הזו כבר אינה פתוחה.",
+     "דף התשלום בכרטיס לא נפתח כרגע. אפשר לנסות שוב בעוד כמה דקות, או לפנות ל… ולשלם בדרך אחרת, למשל בהעברה בנקאית, או כפי שסוכם."
     ]
    },
    {
@@ -6425,20 +6325,6 @@ export const APP_PAGES: Record<string, AppPage> = {
     ]
    },
    {
-    "part": "Job payment format",
-    "shared": true,
-    "en": [
-     "… does not take card payments online for this request. Please pay … directly, by bank transfer or as agreed.",
-     "This payment request is no longer open.",
-     "The card payment page couldn't open just now. Please try again in a few minutes, or contact … to pay another way, for example by bank transfer, or as agreed."
-    ],
-    "he": [
-     "… לא גובה תשלום בכרטיס אונליין עבור הבקשה הזו. אנא שלמו ישירות ל…, בהעברה בנקאית או כפי שסוכם.",
-     "בקשת התשלום הזו כבר אינה פתוחה.",
-     "דף התשלום בכרטיס לא נפתח כרגע. אפשר לנסות שוב בעוד כמה דקות, או לפנות ל… ולשלם בדרך אחרת, למשל בהעברה בנקאית, או כפי שסוכם."
-    ]
-   },
-   {
     "part": "Job details form",
     "en": [
      "Open gallery",
@@ -6791,6 +6677,20 @@ export const APP_PAGES: Record<string, AppPage> = {
     ]
    },
    {
+    "part": "Job payment format",
+    "shared": true,
+    "en": [
+     "… does not take card payments online for this request. Please pay … directly, by bank transfer or as agreed.",
+     "This payment request is no longer open.",
+     "The card payment page couldn't open just now. Please try again in a few minutes, or contact … to pay another way, for example by bank transfer, or as agreed."
+    ],
+    "he": [
+     "… לא גובה תשלום בכרטיס אונליין עבור הבקשה הזו. אנא שלמו ישירות ל…, בהעברה בנקאית או כפי שסוכם.",
+     "בקשת התשלום הזו כבר אינה פתוחה.",
+     "דף התשלום בכרטיס לא נפתח כרגע. אפשר לנסות שוב בעוד כמה דקות, או לפנות ל… ולשלם בדרך אחרת, למשל בהעברה בנקאית, או כפי שסוכם."
+    ]
+   },
+   {
     "part": "Job gallery gate",
     "en": [
      "Released",
@@ -7007,26 +6907,6 @@ export const APP_PAGES: Record<string, AppPage> = {
      "לקוח קנה את התמונה הזו או באמצע תשלום עליה, ולכן היא נשארת.",
      "לא הצלחנו להסיר את התמונה. אפשר לנסות שוב.",
      "הסרת …"
-    ]
-   },
-   {
-    "part": "Record payment modal",
-    "shared": true,
-    "en": [
-     "Payment recorded for ….",
-     "Payment confirmed. The enrolment is confirmed.",
-     "Record a monthly payment",
-     "This pays the next month due on the enrolment's monthly plan. Record again to pay a further month ahead.",
-     "Enter an amount above zero, for example 350 or 350.50.",
-     "Starts at the class price. Change it if a different amount was paid."
-    ],
-    "he": [
-     "התשלום נרשם עבור ….",
-     "התשלום אושר וההרשמה אושרה.",
-     "רישום תשלום חודשי",
-     "התשלום נרשם לחודש הבא שמגיע לתשלום בתוכנית החודשית של ההרשמה. רישום נוסף משלם חודש נוסף מראש.",
-     "יש להזין סכום גדול מאפס, למשל 350 או 350.50.",
-     "מתחיל במחיר השיעור. אפשר לשנות אם שולם סכום אחר."
     ]
    }
   ]
@@ -9416,20 +9296,6 @@ export const APP_PAGES: Record<string, AppPage> = {
      "נאסף",
      "רישום תשלום במזומן",
      "ביטול ההזמנה"
-    ]
-   },
-   {
-    "part": "Job payment format",
-    "shared": true,
-    "en": [
-     "… does not take card payments online for this request. Please pay … directly, by bank transfer or as agreed.",
-     "This payment request is no longer open.",
-     "The card payment page couldn't open just now. Please try again in a few minutes, or contact … to pay another way, for example by bank transfer, or as agreed."
-    ],
-    "he": [
-     "… לא גובה תשלום בכרטיס אונליין עבור הבקשה הזו. אנא שלמו ישירות ל…, בהעברה בנקאית או כפי שסוכם.",
-     "בקשת התשלום הזו כבר אינה פתוחה.",
-     "דף התשלום בכרטיס לא נפתח כרגע. אפשר לנסות שוב בעוד כמה דקות, או לפנות ל… ולשלם בדרך אחרת, למשל בהעברה בנקאית, או כפי שסוכם."
     ]
    },
    {
@@ -11915,6 +11781,7 @@ export const APP_PAGES: Record<string, AppPage> = {
     "en": [
      "This page requires a secure completion link. Open the full link from the email, or sign in to continue.",
      "Login",
+     "Confirm payment",
      "Amount due",
      "Payment confirmed. The enrolment is confirmed.",
      "View in portal",
@@ -11924,6 +11791,7 @@ export const APP_PAGES: Record<string, AppPage> = {
     "he": [
      "הדף הזה נפתח רק מקישור ההשלמה המאובטח. פתחו את הקישור המלא מהאימייל, או התחברו כדי להמשיך.",
      "התחברות",
+     "אישור תשלום",
      "סכום לתשלום",
      "התשלום אושר וההרשמה אושרה.",
      "צפייה בפורטל",
@@ -12142,7 +12010,6 @@ export const APP_PAGES: Record<string, AppPage> = {
    },
    {
     "part": "Record payment modal",
-    "shared": true,
     "en": [
      "Payment recorded for ….",
      "Record a monthly payment",
@@ -12155,7 +12022,8 @@ export const APP_PAGES: Record<string, AppPage> = {
      "רישום תשלום חודשי",
      "התשלום נרשם לחודש הבא שמגיע לתשלום בתוכנית החודשית של ההרשמה. רישום נוסף משלם חודש נוסף מראש.",
      "יש להזין סכום גדול מאפס, למשל 350 או 350.50.",
-     "מתחיל במחיר השיעור. אפשר לשנות אם שולם סכום אחר."
+     "מתחיל במחיר השיעור. אפשר לשנות אם שולם סכום אחר.",
+     "אישור התשלום"
     ]
    },
    {
@@ -13334,20 +13202,6 @@ export const APP_PAGES: Record<string, AppPage> = {
     ]
    },
    {
-    "part": "Job payment format",
-    "shared": true,
-    "en": [
-     "… does not take card payments online for this request. Please pay … directly, by bank transfer or as agreed.",
-     "This payment request is no longer open.",
-     "The card payment page couldn't open just now. Please try again in a few minutes, or contact … to pay another way, for example by bank transfer, or as agreed."
-    ],
-    "he": [
-     "… לא גובה תשלום בכרטיס אונליין עבור הבקשה הזו. אנא שלמו ישירות ל…, בהעברה בנקאית או כפי שסוכם.",
-     "בקשת התשלום הזו כבר אינה פתוחה.",
-     "דף התשלום בכרטיס לא נפתח כרגע. אפשר לנסות שוב בעוד כמה דקות, או לפנות ל… ולשלם בדרך אחרת, למשל בהעברה בנקאית, או כפי שסוכם."
-    ]
-   },
-   {
     "part": "Back to portal button",
     "shared": true,
     "en": [
@@ -13745,40 +13599,6 @@ export const APP_PAGES: Record<string, AppPage> = {
      "… שילם/ה במזומן",
      "שילם/ה במזומן",
      "המשרד יראה את זה ויסמן את התשלום. עד אז זה לא נחשב כשולם."
-    ]
-   },
-   {
-    "part": "Record payment modal",
-    "shared": true,
-    "en": [
-     "Payment recorded for ….",
-     "Payment confirmed. The enrolment is confirmed.",
-     "Record a monthly payment",
-     "This pays the next month due on the enrolment's monthly plan. Record again to pay a further month ahead.",
-     "Enter an amount above zero, for example 350 or 350.50.",
-     "Starts at the class price. Change it if a different amount was paid."
-    ],
-    "he": [
-     "התשלום נרשם עבור ….",
-     "התשלום אושר וההרשמה אושרה.",
-     "רישום תשלום חודשי",
-     "התשלום נרשם לחודש הבא שמגיע לתשלום בתוכנית החודשית של ההרשמה. רישום נוסף משלם חודש נוסף מראש.",
-     "יש להזין סכום גדול מאפס, למשל 350 או 350.50.",
-     "מתחיל במחיר השיעור. אפשר לשנות אם שולם סכום אחר."
-    ]
-   },
-   {
-    "part": "No document confirmation option",
-    "shared": true,
-    "en": [
-     "Email the payer a payment confirmation",
-     "Your studio doesn't issue tax documents, so this confirmation says it is not a receipt or an invoice.",
-     "To issue receipts, connect your invoicing."
-    ],
-    "he": [
-     "לשלוח למשלם אישור תשלום במייל",
-     "הסטודיו שלכם לא מפיק מסמכי מס, ולכן באישור כתוב שהוא אינו קבלה או חשבונית.",
-     "כדי להפיק קבלות, חברו את שירות החשבוניות."
     ]
    }
   ]

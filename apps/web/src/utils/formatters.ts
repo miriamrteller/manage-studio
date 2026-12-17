@@ -2,15 +2,10 @@ import { HDate } from '@hebcal/core';
 import { parsePhoneNumberFromString } from 'libphonenumber-js';
 
 /**
- * Localised formatting for the Israeli market: NIS currency, 24-hour clock,
+ * Localised formatting for the Israeli market: 24-hour clock,
  * Hebrew calendar dates, Israeli phone numbers and business IDs.
  *
- * Relationship to existing helpers — `src/lib/utils.ts` already exports
- * `formatCurrency`, `formatDate`, `formatPhone` and `isValidPhone`, and
- * `@shared/format` exports a minor-unit `formatCurrency`. Those are intentionally
- * left untouched (they have live call sites). This module is the design-system
- * formatting layer used by the new Pipeline 2 components; the two should be
- * consolidated in a follow-up rather than during a design pass.
+ * Money is formatted only by `formatCurrency` in `@shared/format`.
  */
 
 export const DEFAULT_LOCALE = 'he-IL';
@@ -29,37 +24,6 @@ type DateInput = Date | string | number;
 function toDate(value: DateInput): Date | null {
   const date = value instanceof Date ? value : new Date(value);
   return Number.isNaN(date.getTime()) ? null : date;
-}
-
-/* ------------------------------------------------------------------ *
- * Currency
- * ------------------------------------------------------------------ */
-
-export interface FormatNISOptions {
-  locale?: string;
-  minimumFractionDigits?: number;
-  maximumFractionDigits?: number;
-}
-
-/**
- * Israeli new shekel. Takes a *major-unit* amount (12.5 = ₪12.50).
- * Fraction digits default to 0..2, so whole amounts read as "₪1,200"
- * rather than "₪1,200.00".
- */
-export function formatNIS(amount: number, options: FormatNISOptions = {}): string {
-  if (!Number.isFinite(amount)) return '';
-  const {
-    locale = DEFAULT_LOCALE,
-    minimumFractionDigits = 0,
-    maximumFractionDigits = 2,
-  } = options;
-
-  return new Intl.NumberFormat(locale, {
-    style: 'currency',
-    currency: 'ILS',
-    minimumFractionDigits,
-    maximumFractionDigits,
-  }).format(amount);
 }
 
 /* ------------------------------------------------------------------ *

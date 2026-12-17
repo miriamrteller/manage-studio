@@ -1,4 +1,5 @@
 import { ChargeMetadataSchema, type ChargeMetadata, type PaymentEvent } from "../types.ts";
+import { majorToMinor } from "../../email-dist/money.js";
 
 /**
  * YPay notifyUrl callback payload (API v1.9, "Transaction Information").
@@ -41,7 +42,7 @@ export function minorFromYpayAmount(amount: string | number): number {
   if (!Number.isFinite(n)) {
     throw new Error(`Invalid YPay sum: ${String(amount)}`);
   }
-  return Math.round(n * 100);
+  return majorToMinor(n);
 }
 
 /** Extract callback data from a JSON or form-urlencoded body. */

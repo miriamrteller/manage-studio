@@ -12,6 +12,7 @@ import type {
   TakbullTransaction,
   TakbullValidation,
 } from "./client.ts";
+import { minorToMajor } from '../../email-dist/money.js';
 
 /**
  * In-memory Takbull for tests and dev (TAKBULL_MOCK=true; never set in prod, see
@@ -144,13 +145,13 @@ export function mockTakbullApproving(order: { uniqId: string; amountMinor: numbe
   const api = new MockTakbullApi();
   api.orders.set(order.uniqId, {
     order_reference: "mock",
-    OrderTotalSum: order.amountMinor / 100,
+    OrderTotalSum: minorToMajor(order.amountMinor),
     RedirectAddress: "",
     transactionInternalNumber: "mock",
   });
   const tx = {
     transactionId: "mock",
-    amount: order.amountMinor / 100,
+    amount: minorToMajor(order.amountMinor),
     transactionType: 10,
     currency: order.currency,
     paymentMethod: 3,

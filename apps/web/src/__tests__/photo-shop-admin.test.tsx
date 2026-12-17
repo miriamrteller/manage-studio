@@ -9,7 +9,7 @@ import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { fireEvent, screen, waitFor } from '@testing-library/react';
 import { JobPhotoShopCard } from '@/features/jobs/components/JobPhotoShopCard';
 import type { JobPhotoShop, PhotoOrder } from '@/features/jobs/services/photoShopService';
-import { isDeliveryLink, majorToMinor, minorToMajor } from '@/features/jobs/services/photoShopService';
+import { isDeliveryLink } from '@/features/jobs/services/photoShopService';
 import { renderInApp, setLanguage, setTenant } from './helpers/verticalHarness';
 
 vi.mock('@/hooks/useTenant', async () => (await import('./helpers/fakeTenantState')).tenantHookMock());
@@ -132,13 +132,7 @@ const paidOrder: PhotoOrder = {
 };
 
 describe('photo shop helpers', () => {
-  it('converts prices and checks delivery links', () => {
-    expect(majorToMinor('30')).toBe(3000);
-    expect(majorToMinor('12,5')).toBe(1250);
-    expect(majorToMinor('')).toBeNull();
-    expect(majorToMinor('0')).toBeNull();
-    expect(minorToMajor(3000)).toBe('30');
-    expect(minorToMajor(1250)).toBe('12.50');
+  it('checks delivery links', () => {
     expect(isDeliveryLink('https://studio.smugmug.com/Alice')).toBe(true);
     expect(isDeliveryLink('http://studio.smugmug.com/Alice')).toBe(false);
     expect(isDeliveryLink('javascript:alert(1)')).toBe(false);

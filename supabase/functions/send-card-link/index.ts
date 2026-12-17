@@ -108,7 +108,7 @@ Deno.serve(withMonitoring("send-card-link", async (req) => {
       className: (offering?.name as string | undefined) ?? "",
       month,
     });
-    const amount = formatCurrency(result.amountMinor, result.currency, language === "he" ? "he-IL" : "en-GB");
+    const amount = formatCurrency(result.amountMinor, result.currency, language);
     try {
       await sendRenderedEmail({
         to: recipient.email,

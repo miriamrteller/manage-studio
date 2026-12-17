@@ -193,7 +193,7 @@ describe('row 10: shoot payment request total', () => {
   it('the form starts at that total, editable; without one it stays blank', () => {
     const props = { currency: 'ILS', jobDate: null, onSubmit: vi.fn(), onCancel: vi.fn(), isSubmitting: false };
     wrap(<JobPaymentRequestForm {...props} defaultTotalMinor={250050} />);
-    expect(valueOf('pages.jobs.payments.form.total')).toBe('2500.5');
+    expect(valueOf('pages.jobs.payments.form.total')).toBe('2500.50');
     fireEvent.change(screen.getByLabelText('pages.jobs.payments.form.total'), { target: { value: '100' } });
     expect(valueOf('pages.jobs.payments.form.total')).toBe('100');
     cleanup();

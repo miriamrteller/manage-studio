@@ -125,7 +125,7 @@ export async function remindClientPaymentProofs(service: SupabaseClient, now = n
         studioName: (tenant.name as string) ?? "",
         what: target.what,
         totalFormatted: target.amountMinor && target.currency
-          ? formatCurrency(target.amountMinor, target.currency, language === "he" ? "he-IL" : "en-GB")
+          ? formatCurrency(target.amountMinor, target.currency, language)
           : "",
         ways: payDirectWaysText(language, pay),
         payUrl: await target.payUrl(recipient.email),

@@ -168,7 +168,7 @@ async function notifyStudio(service: SupabaseClient, s: Subject, proofId: string
     language,
     clientName: (person?.name as string | undefined) ?? "—",
     what: s.what || "—",
-    totalFormatted: formatCurrency(s.amountMinor, s.currency, language === "he" ? "he-IL" : "en-GB"),
+    totalFormatted: formatCurrency(s.amountMinor, s.currency, language),
     payHow: method ? payDirectHow(language, [method]) : "",
     proofsUrl: `${tenantBaseUrl(tenant as unknown as { subdomain: string; custom_domain?: string | null })}/admin/finance/payments`,
   });

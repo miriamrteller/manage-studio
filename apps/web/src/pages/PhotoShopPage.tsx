@@ -8,12 +8,13 @@ import { FEATURES } from '@shared/index';
 import { useJobs } from '@/features/jobs/hooks/useJobs';
 import { useStudioPhotoOrders, useStudioPhotoShopDefaults } from '@/features/jobs/hooks/usePhotoShop';
 import { Badge } from '@/components/ui/badge';
-import { formatDueDate, formatMinor } from '@/features/jobs/lib/jobPaymentFormat';
+import { formatDueDate } from '@/features/jobs/lib/jobPaymentFormat';
 import type { PhotoOrderStatus } from '@/features/jobs/services/photoShopService';
 import { PhotoShopPreview } from '@/features/jobs/components/ClientPhotoShop';
 import { PhotoShopDefaultsSetting } from '@/features/settings/components/PhotoShopDefaultsSetting';
 import { PhotoProductsSetting } from '@/features/settings/components/PhotoProductsSetting';
 import { SmugMugSetting } from '@/features/settings/components/SmugMugSetting';
+import { formatCurrency } from '@shared/format';
 
 const TABS = ['overview', 'orders', 'prices', 'smugmug', 'preview'] as const;
 type Tab = (typeof TABS)[number];
@@ -151,7 +152,7 @@ function OrdersTab() {
                   <p className="text-muted-foreground">
                     {formatDueDate(o.created_at, i18n.language)} ·{' '}
                     {orderCountsText(o, t)} ·{' '}
-                    {formatMinor(o.total_minor, o.currency, i18n.language)}
+                    {formatCurrency(o.total_minor, o.currency, i18n.language)}
                     {o.status === 'awaiting_payment' && o.pay_by_cash && (
                       <>
                         {' · '}

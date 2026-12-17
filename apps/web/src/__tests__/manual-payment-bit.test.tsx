@@ -66,7 +66,7 @@ describe('Record a payment with nothing open (fewest steps, 13 Nov 2026)', () =>
         onRecordNew={onRecordNew}
       />,
     );
-    expect(screen.getByLabelText('finance.record_payment.amount')).toHaveValue('1200.5');
+    expect(screen.getByLabelText('finance.record_payment.amount')).toHaveValue('1200.50');
     fireEvent.click(screen.getByRole('radio', { name: 'pages.jobs.payments.manual.method_cash' }));
     fireEvent.click(screen.getByRole('button', { name: 'pages.jobs.payments.manual.confirmPaid' }));
     await waitFor(() => expect(onRecordNew).toHaveBeenCalledWith(120050, 'cash', undefined, true));

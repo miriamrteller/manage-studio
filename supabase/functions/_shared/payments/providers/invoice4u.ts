@@ -11,6 +11,7 @@ import { verifyInvoice4uPaymentSucceeded } from "../invoice4u/verify-callback.ts
 import type { ChargeParams, ChargeResult, PaymentEvent, PaymentProvider } from "../types.ts";
 import { getEnv } from "../../edge-runtime/env.ts";
 import { ManualRefundRequiredError } from "../refund-errors.ts";
+import { minorToMajor } from "../../email-dist/money.js";
 
 /**
  * Invoice4U payment adapter — live (U2b).
@@ -114,7 +115,7 @@ export class Invoice4uPaymentProvider implements PaymentProvider {
         Invoice4UUserApiKey: credentials.apiKey,
         CreditCardCompanyType: credentials.clearingCompanyType,
         // Invoice4U takes a major-unit decimal, not minor units.
-        Sum: params.amountMinor / 100,
+        Sum: minorToMajor(params.amountMinor),
         Currency: params.currency,
         OrderIdClientUsage: orderId,
         CallBackUrl: resolveNotifyUrl(),
@@ -240,7 +241,7 @@ export class Invoice4uPaymentProvider implements PaymentProvider {
         Refund: true,
         PaymentId: params.providerPaymentRef,
         // Major-unit decimal, as for charges.
-        Sum: params.amountMinor / 100,
+        Sum: minorToMajor(params.amountMinor),
         IsQaMode: invoice4uIsQaMode(),
       },
     });

@@ -135,7 +135,7 @@ export async function notifyStudioPhotoOrderPaid(service: SupabaseClient, orderI
   const email = buildStudioOrderEmail({
     language,
     clientName: (client?.name as string | undefined) ?? "—",
-    totalFormatted: formatCurrency(l.order.total_minor, l.order.currency, language === "he" ? "he-IL" : "en-GB"),
+    totalFormatted: formatCurrency(l.order.total_minor, l.order.currency, language),
     photos: l.items.map((i) => ({ fileName: orderLineName(i, language), key: i.image_key })),
     shootUrl: `${tenantBaseUrl(l.tenant as { subdomain: string; custom_domain?: string | null })}/admin/jobs/${l.order.engagement_id}`,
   });
@@ -161,7 +161,7 @@ export async function notifyStudioPhotoOrderCash(
   const email = buildStudioOrderEmail({
     language,
     clientName: (client?.name as string | undefined) ?? "—",
-    totalFormatted: formatCurrency(l.order.total_minor, l.order.currency, language === "he" ? "he-IL" : "en-GB"),
+    totalFormatted: formatCurrency(l.order.total_minor, l.order.currency, language),
     photos: l.items.map((i) => ({ fileName: orderLineName(i, language), key: i.image_key })),
     shootUrl: `${tenantBaseUrl(l.tenant as { subdomain: string; custom_domain?: string | null })}/admin/jobs/${l.order.engagement_id}`,
     payInCash: true,
@@ -211,7 +211,7 @@ const shootUrl = (l: Loaded) =>
 const payPageUrl = (l: Loaded) =>
   `${tenantBaseUrl(l.tenant as { subdomain: string; custom_domain?: string | null })}/dashboard/portal/photo-order/${l.order.engagement_id}/${l.order.id}`;
 const money = (l: Loaded, language: Lang = lang(l.tenant)) =>
-  formatCurrency(l.order.total_minor, l.order.currency, language === "he" ? "he-IL" : "en-GB");
+  formatCurrency(l.order.total_minor, l.order.currency, language);
 
 /** Tell the studio a client sent a payment screenshot. Each screenshot is sent once. */
 export async function notifyStudioPhotoOrderProof(service: SupabaseClient, orderId: string): Promise<boolean> {

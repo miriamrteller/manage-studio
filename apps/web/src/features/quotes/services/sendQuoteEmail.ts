@@ -1,7 +1,8 @@
 import { supabase } from '@/lib/supabase';
-import { formatQuoteDate, formatQuoteMoney } from '../lib/quoteFormat';
+import { formatQuoteDate } from '../lib/quoteFormat';
 import { quotePublicUrl } from '../lib/quoteLinks';
 import type { QuoteDetail } from './quoteService';
+import { formatCurrency } from '@shared/format';
 
 /**
  * Email the quote link through the existing send-notification function
@@ -19,7 +20,7 @@ export async function sendQuoteEmail(quote: QuoteDetail, tenantId: string, email
       variables: {
         recipientName: quote.client_name ?? '',
         quoteUrl: quotePublicUrl(quote.public_token),
-        totalFormatted: formatQuoteMoney(quote.total_minor, quote.currency, emailLanguage),
+        totalFormatted: formatCurrency(quote.total_minor, quote.currency, emailLanguage),
         validUntil: formatQuoteDate(quote.valid_until, emailLanguage),
         shootDate: formatQuoteDate(quote.shoot_date, emailLanguage),
       },

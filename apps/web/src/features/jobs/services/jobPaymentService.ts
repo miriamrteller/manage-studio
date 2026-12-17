@@ -1,5 +1,6 @@
 import { BaseService } from '@/services/base.service';
-import type { ClassCouponResult, ClassDiscountLine } from '@/features/enrolment/lib/checkoutBootstrapTypes';
+import type { ClassCouponResult } from '@/features/enrolment/lib/checkoutBootstrapTypes';
+import type { ClassDiscountLine } from '@shared/classCharge';
 import type { ManualPaymentMethod } from '@/features/finance/lib/manualPaymentMethods';
 import { supabase } from '@/lib/supabase';
 import { functionInvokeErrorMessage, parseFunctionInvokeBody } from '@/lib/parseFunctionInvokeError';

@@ -4,9 +4,9 @@ import { formatAppointmentWhen } from '@/features/scheduling/lib/formatAppointme
 import { JobStatusBadge } from '@/features/jobs/components/JobsList';
 import { latestQuoteByProject, openAmountMinor, useProjectRequests } from '@/features/jobs/lib/projectSummary';
 import type { JobRow } from '@/features/jobs/services/jobService';
-import { formatMinor } from '@/features/jobs/lib/jobPaymentFormat';
 import { useQuoteList } from '@/features/quotes/hooks/useQuotes';
 import { QuoteStatusBadge } from '@/features/quotes/components/QuoteStatusBadge';
+import { formatCurrency } from '@shared/format';
 
 /**
  * A client's projects on their page, everything in the row (owner, 13 Nov 2026: see shoots,
@@ -67,7 +67,7 @@ export function PersonProjects({ jobs }: { jobs: JobRow[] }) {
               <div className="flex items-center gap-1">
                 <dt>{t('pages.people.still_to_pay')}:</dt>
                 <dd className={open > 0 ? 'font-medium text-amber-800' : undefined}>
-                  {open > 0 ? formatMinor(open, currency, i18n.language) : t('pages.people.nothing_to_pay')}
+                  {open > 0 ? formatCurrency(open, currency, i18n.language) : t('pages.people.nothing_to_pay')}
                 </dd>
               </div>
             </dl>

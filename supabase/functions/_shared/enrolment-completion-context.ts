@@ -1,10 +1,10 @@
 import type { SupabaseClient } from "https://esm.sh/@supabase/supabase-js@2.105.3";
 import { resolveOfferingPrice } from "./email-dist/pricing.js";
-import { engagementDiscountFromRow, firstPaymentDiscount, hasDiscount, priceAfterDiscount } from "./payments/class-discount.ts";
+import { enrolmentFirstPayment, hasDiscount } from "./email-dist/classCharge.js";
 import { resolveAllowedTokenRecipientEmails } from "./token-recipient.ts";
 import { pickActiveConsentTemplate } from "./studio-legal.ts";
 import type { EnrolmentCompletionContext, TermPriceView } from "./checkout-bootstrap-types.ts";
-import { loadTermPrice, savedTermPrice, termClassDiscount } from "./payments/term-price.ts";
+import { loadTermPrice, savedTermPrice } from "./payments/term-price.ts";
 import type { TermPriceSnapshot } from "./email-dist/termPricing.js";
 import {
   resolveEnrolmentWaiverGateFromRows,
@@ -120,13 +120,12 @@ export async function loadEnrolmentCompletionContext(
   } else if (saved) {
     termPrice = termPriceView(saved);
   }
-  // A term-priced class keeps only a client's own discount and a coupon (see termClassDiscount).
-  const classDiscount = engagementDiscountFromRow(engagement);
-  const discount = termPrice ? termClassDiscount(classDiscount) : classDiscount;
-  const listMinor = termPrice ? termPrice.firstPaymentMinor[termPrice.plan] : (offering.price_minor as number);
-  const pricing = resolveOfferingPrice({
-    price_minor: priceAfterDiscount(listMinor, firstPaymentDiscount(discount)),
+  const { listMinor, discount, amountMinor } = enrolmentFirstPayment({
+    classPriceMinor: offering.price_minor as number,
+    term: termPrice,
+    discountRow: engagement,
   });
+  const pricing = resolveOfferingPrice({ price_minor: amountMinor });
 
   let template: WaiverTemplateRow | null = null;
   if (offering.waiver_required) {

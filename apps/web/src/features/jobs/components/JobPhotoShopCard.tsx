@@ -8,18 +8,11 @@ import { Input } from '@/components/ui/input';
 import { useJobPhotoShop, useJobPhotoShopPhotos, usePhotoShopEnabled } from '../hooks/usePhotoShop';
 import { JobPhotoShopSource } from './JobPhotoShopSource';
 import { PhotoShopLinkError, PhotoShopLinkService, shopLinkMessage, type PhotoShopLink } from '../services/photoShopLinkService';
-import {
-  isDeliveryLink,
-  majorToMinor,
-  minorToMajor,
-  PhotoShopService,
-  type JobPhotoShop,
-  type PhotoOrder,
-  type PhotoOrderStatus,
-  type ShopPhoto,
-} from '../services/photoShopService';
-import { formatDueDate, formatMinor } from '../lib/jobPaymentFormat';
+import { isDeliveryLink, PhotoShopService, type JobPhotoShop, type PhotoOrder, type PhotoOrderStatus, type ShopPhoto } from '../services/photoShopService';
+import { formatDueDate } from '../lib/jobPaymentFormat';
 import { friendlyError } from '@/lib/userError';
+import { formatCurrency } from '@shared/format';
+import { amountInputFromMinor, parseAmountInput } from '@shared/money';
 
 /** yyyy-mm-dd in the browser's calendar. */
 function toDateInput(iso: string): string {
@@ -45,8 +38,8 @@ interface Draft {
 function draftFrom(shop: JobPhotoShop): Draft {
   return {
     included: String(shop.included_photos),
-    perPhoto: minorToMajor(shop.price_per_photo_minor),
-    allPhotos: minorToMajor(shop.all_photos_price_minor),
+    perPhoto: amountInputFromMinor(shop.price_per_photo_minor),
+    allPhotos: amountInputFromMinor(shop.all_photos_price_minor),
     closes: toDateInput(shop.closes_at),
   };
 }
@@ -104,10 +97,10 @@ function PhotoShopCardBody({ engagementId }: { engagementId: string }) {
 
   const data = shop.data;
   const lang = i18n.language;
-  const money = (minor: number) => formatMinor(minor, data.currency, lang);
+  const money = (minor: number) => formatCurrency(minor, data.currency, lang);
   const included = Math.max(0, Math.floor(Number(draft.included) || 0));
-  const perPhoto = majorToMinor(draft.perPhoto);
-  const allPhotos = majorToMinor(draft.allPhotos);
+  const perPhoto = parseAmountInput(draft.perPhoto);
+  const allPhotos = parseAmountInput(draft.allPhotos);
   const closesAt = fromDateInput(draft.closes) ?? data.closes_at;
 
   const summary = [
@@ -303,7 +296,7 @@ function PhotoOrderRow({
             .join(' · ')}
           {order.included_count > 0 && <> ({t('pages.jobs.photo_shop.order_included', { count: order.included_count })})</>}
           {' · '}
-          {formatMinor(order.total_minor, order.currency, i18n.language)}
+          {formatCurrency(order.total_minor, order.currency, i18n.language)}
         </span>
         <Badge variant={ORDER_BADGE[order.status]}>{t(`pages.jobs.photo_shop.status.${order.status}`)}</Badge>
       </div>

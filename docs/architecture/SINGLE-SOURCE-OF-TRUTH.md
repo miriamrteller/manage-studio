@@ -1,0 +1,78 @@
+# Single source of truth
+
+Every value and every rule has one home. Everything else reads it from there.
+When two places work the same thing out, they drift apart, and a family is
+shown one amount, charged another and reminded of a third.
+
+`apps/web/src/__tests__/single-source-of-truth.test.ts` fails when a copy
+comes back, and names the file and line.
+
+## The standard
+
+1. **Stored once.** A fact lives in one table column. Other tables point to it
+   (a foreign key), never copy it.
+2. **Worked out once.** A rule (a price, a discount, an amount owed) is one pure
+   function in `packages/shared`. The web app imports it as `@shared/…`; Edge
+   Functions import the built copy from `supabase/functions/_shared/email-dist`
+   (`pnpm email:bundle`). Database functions that must apply the same rule have
+   a test that compares them with the shared function.
+3. **Shown once.** Formatting (money, dates, languages) has one function.
+4. **A record of what was agreed is not a copy.** A receipt, an order line's
+   price at the time of sale, or the term price a family was shown, is kept on
+   purpose and must not change when the price list changes. Name such columns
+   for what they are, and never use them as the current price.
+5. **Guarded.** Each rule here has a check in the test above.
+
+## Homes
+
+| What | Home |
+| --- | --- |
+| Formatting money | `formatCurrency` in `packages/shared/src/format.ts` |
+| App language to locale | `localeFor` in `packages/shared/src/format.ts` |
+| Minor and major units, amount boxes, provider amounts | `packages/shared/src/money.ts` |
+| What an enrolment is charged (discounts, first payment, each month) | `packages/shared/src/classCharge.ts` |
+| Term pricing | `packages/shared/src/termPricing.ts` |
+| Deposit and balance split | `packages/shared/src/jobPayments.ts` |
+| Photo shop cart total | `packages/shared/src/photoShop.ts` (mirrors the database, see below) |
+
+## Done
+
+**Prices and amounts (first step).**
+
+- A class's first payment was worked out in seven places. Two emails (the
+  enrolment payment link and the unpaid reminder) and Record a payment left out
+  term pricing, so for a term-priced class they showed the old class price.
+  All now use `enrolmentFirstPayment`.
+- Owed to you showed a failed monthly payment as the class price, ignoring the
+  student's own monthly amount and term payments. It now uses `pickMonthAmount`.
+- Eight money formatters became one. Amounts with agorot now always show two
+  decimals (₪350.50, not ₪350.5).
+- About 45 hand-written ×100 and ÷100 conversions, in the app, the emails and
+  the payment provider adapters, now use `money.ts`.
+
+## Next
+
+Money, in this order:
+
+1. **What is owed** is worked out in the browser from several tables. Move it to
+   one database view that Owed to you, the client page and Home all read. This
+   also covers a term-priced class whose family has not picked a plan yet (today
+   it shows the class price until they open checkout) and one-off month amounts.
+2. **Checkout request and response types** are written twice, in
+   `apps/web/src/features/enrolment/lib/checkoutBootstrapTypes.ts` and
+   `supabase/functions/_shared/checkout-bootstrap-types.ts`. Move them to
+   `packages/shared`.
+3. **Discount totals** are stored twice on an enrolment: the lines
+   (`discount_lines`) and their sums (`discount_minor`, `first_discount_minor`).
+   Make the sums generated from the lines.
+4. **Photo shop and shop totals** are worked out in SQL and again in
+   TypeScript. Add a test that runs both on the same carts, or have the page ask
+   the database for the total.
+5. **Photo shop prices** are copied from the studio's defaults to each shoot.
+   Decide whether a shoot keeps its own price (a record) or follows the default
+   (store nothing, read the default).
+6. **The renewal reminder email** shows the first payment, not the month due.
+
+Then the other finance data (VAT rates and splits, payment totals, receipts),
+then the rest of the app (for example, `language === 'he' ? 'he-IL' : 'en-GB'`
+is written out about 50 times; dates have four formatters).

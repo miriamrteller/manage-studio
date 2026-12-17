@@ -38,7 +38,7 @@ async function loadTenant(service: SupabaseClient, tenantId: string): Promise<Re
 }
 
 const money = (minor: number | null, currency: string | null, language: Lang) =>
-  minor && currency ? formatCurrency(minor, currency, language === "he" ? "he-IL" : "en-GB") : "";
+  minor && currency ? formatCurrency(minor, currency, language) : "";
 
 /** Whose name goes in the email: the child's when the recipient is a parent, else none. */
 async function studentNameFor(

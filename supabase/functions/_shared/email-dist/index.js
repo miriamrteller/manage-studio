@@ -5,6 +5,8 @@ export * from './config/feature-registry.js';
 export * from './config/studio-profile.js';
 export * from './config/skins.js';
 export * from './format.js';
+export * from './money.js';
+export * from './classCharge.js';
 export * from './pricing.js';
 export * from './termPricing.js';
 export * from './quote-pricing.js';

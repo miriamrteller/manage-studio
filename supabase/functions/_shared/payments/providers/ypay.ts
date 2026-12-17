@@ -11,6 +11,7 @@ import { parseYpayCallback, peekYpayChargeIdentifier } from "../ypay/callback.ts
 import { verifyYpayTransaction } from "../ypay/verify-callback.ts";
 import { ypayDocTypeFor } from "../ypay/document.ts";
 import type { ChargeParams, ChargeResult, PaymentEvent, PaymentProvider } from "../types.ts";
+import { minorToMajor } from "../../email-dist/money.js";
 
 /**
  * YPay payment adapter — live (API v1.9).
@@ -80,7 +81,7 @@ export class YpayPaymentProvider implements PaymentProvider {
       metadata,
     });
 
-    const totalMajor = params.amountMinor / 100;
+    const totalMajor = minorToMajor(params.amountMinor);
     const payload = await ypayPost("payment", token, {
       chargeIdentifier,
       payments: params.installments && params.installments > 1 ? params.installments : 1,

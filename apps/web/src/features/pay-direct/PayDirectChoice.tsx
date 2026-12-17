@@ -3,9 +3,10 @@ import { useTranslation } from 'react-i18next';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Button } from '@/components/ui/button';
 import { PROOF_METHODS, type PayDirectMethod } from '@/features/jobs/services/clientPhotoShopService';
-import { formatDueDate, formatMinor } from '@/features/jobs/lib/jobPaymentFormat';
+import { formatDueDate } from '@/features/jobs/lib/jobPaymentFormat';
 import { payWaysLabel } from '@/features/jobs/lib/payDirectLabel';
 import { PayDirectError, PayDirectService, type PayDirectTarget } from './payDirectService';
+import { formatCurrency } from '@shared/format';
 
 /**
  * "Pay the studio directly" on any payment page (owner, 23 Nov 2026): the ways the studio
@@ -53,7 +54,7 @@ export function PayDirectChoice({
 
   const failed = send.error ?? confirm.error;
   const error = failed instanceof PayDirectError ? failed.code : failed ? 'server_error' : null;
-  const money = formatMinor(data.amountMinor, data.currency, i18n.language);
+  const money = formatCurrency(data.amountMinor, data.currency, i18n.language);
 
   return (
     <section aria-labelledby={headingId} className="space-y-3 rounded-lg border border-gray-200 bg-white p-4 text-start">

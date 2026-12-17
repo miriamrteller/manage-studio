@@ -38,6 +38,7 @@
  */
 
 import type { ChannelV1, ContactsResponseV1, ContactV1, StageV1 } from "./contact.v1.ts";
+import { minorToMajor } from "../email-dist/money.js";
 
 export interface CrmTenantRow {
   name: string;
@@ -290,7 +291,7 @@ export function mapContacts(input: CrmContactsInput): ContactsResponseV1 {
       phone: nonEmpty(lead.phone),
       stage: LEAD_STAGES[lead.stage] ?? "New",
       channel: LEAD_CHANNELS[lead.channel] ?? "Website",
-      dealValue: lead.deal_value_minor !== null ? Math.round(lead.deal_value_minor) / 100 : null,
+      dealValue: lead.deal_value_minor !== null ? minorToMajor(Math.round(lead.deal_value_minor)) : null,
       lastContactedAt: lead.last_contacted_at,
       nextFollowUpAt: lead.next_follow_up_at,
       previousClient: false,

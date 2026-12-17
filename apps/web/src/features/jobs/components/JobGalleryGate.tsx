@@ -2,8 +2,8 @@ import { useTranslation } from 'react-i18next';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { useJobGallery } from '../hooks/useJobPaymentRequests';
-import { formatMinor } from '../lib/jobPaymentFormat';
 import { friendlyError } from '@/lib/userError';
+import { formatCurrency } from '@shared/format';
 
 interface Props {
   engagementId: string;
@@ -40,7 +40,7 @@ export function JobGalleryGate({ engagementId, currency, language }: Props) {
               : gallery.all_paid
                 ? t('pages.jobs.payments.gallery.allPaid')
                 : t('pages.jobs.payments.gallery.outstanding', {
-                    amount: formatMinor(gallery.outstanding_minor, currency, language),
+                    amount: formatCurrency(gallery.outstanding_minor, currency, language),
                   })}
         </p>
       </div>

@@ -19,7 +19,7 @@ vi.mock('react-i18next', () => ({
   useTranslation: () => ({ t: (key: string) => key, i18n: { language: 'en' } }),
 }));
 
-import { RecordPaymentModal, parseAmountToMinor } from '../features/finance/components/RecordPaymentModal';
+import { RecordPaymentModal } from '../features/finance/components/RecordPaymentModal';
 import { recordManualRenewal } from '../../../../supabase/functions/_shared/payments/record-manual-renewal.ts';
 import { makeGrowFakeService } from './helpers/growFakeService';
 
@@ -29,17 +29,6 @@ afterEach(() => {
 });
 
 const wrap = (ui: ReactNode) => render(<QueryClientProvider client={new QueryClient()}>{ui}</QueryClientProvider>);
-
-describe('parseAmountToMinor', () => {
-  it('reads whole and decimal amounts, with a dot or a comma', () => {
-    expect(parseAmountToMinor('350')).toBe(35000);
-    expect(parseAmountToMinor(' 350.5 ')).toBe(35050);
-    expect(parseAmountToMinor('350,50')).toBe(35050);
-  });
-  it('refuses empty, zero, negative and malformed amounts', () => {
-    for (const bad of ['', '0', '-5', 'abc', '1.234', '12.']) expect(parseAmountToMinor(bad)).toBeNull();
-  });
-});
 
 describe('RecordPaymentModal amount', () => {
   it('starts at the class price and sends it', async () => {

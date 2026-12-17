@@ -11,6 +11,7 @@ import { isMonthlyFeesNeedGrowError, monthlyFeesSupported } from '@/lib/provider
 import { getOfferingCoverPublicUrl } from '../lib/offeringImageStorage';
 import { useDefaultClassLocation } from '../hooks/useDefaultClassLocation';
 import { friendlyError } from '@/lib/userError';
+import { majorToMinor, minorToMajor } from '@shared/money';
 
 const optionalUuidField = z.preprocess(
   (val) => (val === '' ? null : val),
@@ -100,12 +101,12 @@ function toFormValues(
     max_capacity: classItem?.max_capacity ?? 10,
     min_age: classItem?.min_age ?? null,
     max_age: classItem?.max_age ?? null,
-    price_major: classItem?.price_minor != null ? classItem.price_minor / 100 : 0,
-    price_per_class_major: classItem?.price_per_class_minor != null ? classItem.price_per_class_minor / 100 : null,
+    price_major: classItem?.price_minor != null ? minorToMajor(classItem.price_minor) : 0,
+    price_per_class_major: classItem?.price_per_class_minor != null ? minorToMajor(classItem.price_per_class_minor) : null,
     early_price_per_class_major:
-      classItem?.early_price_per_class_minor != null ? classItem.early_price_per_class_minor / 100 : null,
+      classItem?.early_price_per_class_minor != null ? minorToMajor(classItem.early_price_per_class_minor) : null,
     min_price_per_class_major:
-      classItem?.min_price_per_class_minor != null ? classItem.min_price_per_class_minor / 100 : null,
+      classItem?.min_price_per_class_minor != null ? minorToMajor(classItem.min_price_per_class_minor) : null,
     currency: classItem?.currency || defaultCurrency,
     day_of_week: classItem?.day_of_week ?? null,
     start_time: classItem?.start_time || '09:00',
@@ -122,7 +123,7 @@ function toFormValues(
 
 /** Term pricing fields: empty = not set. */
 function majorToMinorOrNull(value: number | null | undefined): number | null {
-  return value == null || Number.isNaN(value) || value <= 0 ? null : Math.round(value * 100);
+  return value == null || Number.isNaN(value) || value <= 0 ? null : majorToMinor(value);
 }
 
 function toClassPayload(values: OfferingFormValues): Partial<Offering> {
@@ -136,7 +137,7 @@ function toClassPayload(values: OfferingFormValues): Partial<Offering> {
     max_capacity: values.max_capacity,
     min_age: Number.isNaN(values.min_age) ? null : (values.min_age ?? null),
     max_age: Number.isNaN(values.max_age) ? null : (values.max_age ?? null),
-    price_minor: Math.round(values.price_major * 100),
+    price_minor: majorToMinor(values.price_major),
     price_per_class_minor: majorToMinorOrNull(values.price_per_class_major),
     early_price_per_class_minor: majorToMinorOrNull(values.early_price_per_class_major),
     min_price_per_class_minor: majorToMinorOrNull(values.min_price_per_class_major),

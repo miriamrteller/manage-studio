@@ -1,7 +1,7 @@
 import type { SupabaseClient } from "https://esm.sh/@supabase/supabase-js@2.105.3";
 import { formatCurrency, formatDate } from "../email-dist/format.js";
 import { resolveOfferingPrice } from "../email-dist/pricing.js";
-import { firstPaymentDiscount, loadEngagementDiscount, priceAfterDiscount } from "../payments/class-discount.ts";
+import { loadEnrolmentFirstPayment } from "../payments/enrolment-first-payment.ts";
 import { resolveEnrolmentNotificationRecipient } from "../enrolment-recipient.ts";
 
 export type DunningKind = "renewal" | "enrolment_unpaid";
@@ -174,10 +174,8 @@ export async function buildDunningEmailContext(
     .eq("id", input.tenantId)
     .single();
 
-  const discount = await loadEngagementDiscount(service, input.engagementId);
-  const pricing = resolveOfferingPrice({
-    price_minor: priceAfterDiscount(offering.price_minor as number, firstPaymentDiscount(discount)),
-  });
+  const { amountMinor } = await loadEnrolmentFirstPayment(service, input.engagementId, offering.price_minor as number);
+  const pricing = resolveOfferingPrice({ price_minor: amountMinor });
   const currency = (offering.currency ?? tenant?.currency ?? "ILS").toUpperCase();
   const locale = input.language === "he" ? "he-IL" : "en-GB";
   const className = (offering.name as string) ?? "Class";

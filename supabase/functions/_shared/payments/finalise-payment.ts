@@ -1,6 +1,7 @@
 import type { SupabaseClient } from "https://esm.sh/@supabase/supabase-js@2.105.3";
-import { monthAfter, savedTermPrice, termAmountNote, termClassDiscount } from "./term-price.ts";
-import { loadEngagementDiscount, priceAfterDiscount } from "./class-discount.ts";
+import { monthAfter, savedTermPrice, termAmountNote } from "./term-price.ts";
+import { loadEngagementDiscount } from "./class-discount.ts";
+import { termMonthlyPayment } from "../email-dist/classCharge.js";
 import { getEnv } from "../edge-runtime/env.ts";
 import { enqueueDocument } from "../enqueue-document.ts";
 import { engagementHasSignedWaiver } from "../engagement-waiver.ts";
@@ -388,15 +389,14 @@ async function ensureRecurringScheduleStub(
   const term = await savedTermPrice(service, engagementId);
   if (term) {
     if (term.plan === "upfront" || term.months.length < 2) return;
-    // A client's own discount or an every-payment coupon also comes off each monthly payment.
-    const everyMonthOff = termClassDiscount(await loadEngagementDiscount(service, engagementId)).discountMinor;
+    const discount = await loadEngagementDiscount(service, engagementId);
     await service.from("billing_schedules").insert({
       tenant_id: tenantId,
       engagement_id: engagementId,
       billing_account_id: billingAccountId,
       next_billing_date: monthAfter(term.months[0]),
       last_period: term.months[term.months.length - 1],
-      amount_minor: priceAfterDiscount(term.monthlyMinor, everyMonthOff),
+      amount_minor: termMonthlyPayment(term.monthlyMinor, discount),
       amount_note: termAmountNote(term),
       status: "active",
     });

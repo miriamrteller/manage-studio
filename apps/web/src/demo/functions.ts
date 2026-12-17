@@ -7,13 +7,14 @@ import { DemoRpcError, type DemoContext, type FunctionHandler, type Row } from '
 import { sendToOutbox } from './outbox';
 import { canRead } from './rls';
 import { ADMIN_EMAIL, DEMO_CONTRACT_HOST, TENANT_ID } from './seed';
+import { formatCurrency } from '@shared/format';
 
 function rows(ctx: DemoContext, table: string): Row[] {
   return ctx.db[table] ?? (ctx.db[table] = []);
 }
 
 export function formatIls(minor: number): string {
-  return new Intl.NumberFormat('en-IL', { style: 'currency', currency: 'ILS', maximumFractionDigits: 0 }).format(minor / 100);
+  return formatCurrency(minor, 'ILS', 'en');
 }
 
 function formatDate(iso: string | null | undefined): string {

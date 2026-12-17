@@ -26,14 +26,7 @@ import { calculateAge } from '@/lib/utils';
 import { PersonConsentPanel } from '@/components/legal/PersonConsentPanel';
 import { PortalClassCards } from '@/features/class-cards/components/PortalClassCards';
 import { PortalShop, type ShopPerson } from '@/features/shop/components/PortalShop';
-
-function formatMoney(amountMinor: number, currency: string): string {
-  return (amountMinor / 100).toLocaleString(undefined, {
-    style: 'currency',
-    currency,
-    minimumFractionDigits: 0,
-  });
-}
+import { formatCurrency } from '@shared/format';
 
 export function ParentPortal() {
   const tenant = useTenant();
@@ -356,7 +349,7 @@ export function ParentPortal() {
                         : '—'}
                     </td>
                     <td className="px-4 py-2 font-medium text-gray-900">
-                      {formatMoney(payment.total_amount_minor, payment.currency)}
+                      {formatCurrency(payment.total_amount_minor, payment.currency, i18n.language)}
                     </td>
                     <td className="px-4 py-2 capitalize text-gray-700">{payment.status}</td>
                     <td className="px-4 py-2 text-gray-600">

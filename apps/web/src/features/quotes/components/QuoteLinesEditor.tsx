@@ -3,8 +3,8 @@ import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/button';
 import type { QuoteLineDraft } from '../lib/quoteSchemas';
 import type { QuotePackage } from '../services/quoteService';
-import { formatQuoteMoney } from '../lib/quoteFormat';
 import { QuoteLineRow } from './QuoteLineRow';
+import { formatCurrency } from '@shared/format';
 
 interface QuoteLinesEditorProps {
   lines: QuoteLineDraft[];
@@ -80,7 +80,7 @@ export function QuoteLinesEditor({ lines, onChange, packages, currency }: QuoteL
             <option value="">{t('pages.quotes.lines.choose_package')}</option>
             {packages.map((p) => (
               <option key={p.id} value={p.id}>
-                {p.name} · {formatQuoteMoney(p.price_minor, currency, i18n.language)}
+                {p.name} · {formatCurrency(p.price_minor, currency, i18n.language)}
               </option>
             ))}
           </select>

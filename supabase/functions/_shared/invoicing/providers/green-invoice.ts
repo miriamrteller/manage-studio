@@ -10,6 +10,7 @@ import type {
 import { InvoicingProviderError } from "../types.ts";
 import { giDocumentType, giPaymentRows } from "./green-invoice-document.ts";
 import { documentKindFromGreenInvoiceType } from "../../payments/document-kind.ts";
+import { minorToMajor } from "../../email-dist/money.js";
 
 const TokenResponseSchema = z.object({
   token: z.string(),
@@ -56,7 +57,7 @@ export class GreenInvoiceProvider implements InvoicingProvider {
         {
           description: input.documentKind === "refund" ? "Credit note" : "Payment",
           quantity: 1,
-          price: input.totalAmountMinor / 100,
+          price: minorToMajor(input.totalAmountMinor),
           vatType: 0,
         },
       ],

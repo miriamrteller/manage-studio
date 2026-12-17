@@ -26,6 +26,7 @@
  * The helpers here are pure so they can be unit-tested without a network.
  */
 import { YPAY_ERROR } from "./errors.ts";
+import { minorToMajor } from "../../email-dist/money.js";
 
 /** docType 108 = receipt (קבלה). */
 export const YPAY_DOC_TYPE_RECEIPT = 108;
@@ -81,7 +82,7 @@ export interface YpayDocumentPayloadInput {
 
 /** Major units with two decimals, as YPay expects on /payment. */
 export function ypayMajorAmount(amountMinor: number): number {
-  return Math.round(amountMinor) / 100;
+  return minorToMajor(Math.round(amountMinor));
 }
 
 /** YYYY-MM-DD in Israel local time (documents are dated by the day the money arrived). */

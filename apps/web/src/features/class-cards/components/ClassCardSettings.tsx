@@ -18,6 +18,7 @@ import {
   type StudioClass,
   formatEndDate,
 } from '../service';
+import { amountInputFromMinor, majorToMinor } from '@shared/money';
 
 const KEY = ['class-cards'];
 
@@ -247,7 +248,7 @@ function CardTypeForm({
   const [count, setCount] = useState(String(existing?.class_count ?? startCount));
   const [name, setName] = useState(existing?.name ?? '');
   const [nameTouched, setNameTouched] = useState(Boolean(existing));
-  const [price, setPrice] = useState(existing ? String(existing.price_minor / 100) : '');
+  const [price, setPrice] = useState(amountInputFromMinor(existing?.price_minor, { allowZero: true }));
   const [neverExpires, setNeverExpires] = useState(existing ? existing.valid_months == null : false);
   const [months, setMonths] = useState(String(existing?.valid_months ?? 3));
   const [useEndDate, setUseEndDate] = useState(Boolean(existing?.ends_on));
@@ -258,7 +259,7 @@ function CardTypeForm({
 
   const countNum = Number(count);
   const shownName = nameTouched ? name : t('settings.class_cards.default_name', { count: countNum || startCount });
-  const priceMinor = Math.round(Number(price) * 100);
+  const priceMinor = majorToMinor(Number(price));
   const monthsNum = Number(months);
   const valid =
     shownName.trim().length > 0 &&

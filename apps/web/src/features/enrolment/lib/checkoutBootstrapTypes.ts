@@ -1,3 +1,4 @@
+import type { ClassDiscountLine } from '@shared/classCharge';
 // Keep in sync with supabase/functions/_shared/checkout-bootstrap-types.ts
 
 export type CheckoutBootstrapPhase = 'load' | 'pay';
@@ -138,15 +139,6 @@ export function chargeToCheckoutIntent(charge: CheckoutChargePayload) {
     offlineInstructions: charge.offlineInstructions ?? null,
     onlinePaymentNotSetUp: charge.onlinePaymentNotSetUp ?? false,
   };
-}
-
-export interface ClassDiscountLine {
-  kind: 'sibling' | 'extra_class' | 'early_bird' | 'client' | 'coupon';
-  amountMinor: number;
-  /** Off the first payment only (a first-payment coupon). */
-  firstOnly?: boolean;
-  /** The coupon code, for a coupon line. */
-  code?: string;
 }
 
 /** The answer to a coupon code typed at checkout. */
