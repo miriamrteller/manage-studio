@@ -8,6 +8,7 @@ import {
   type TermPriceSnapshot,
   type TermPricingRules,
 } from "../email-dist/termPricing.js";
+import { withOwnMonthlyPrice } from "../email-dist/classCharge.js";
 import { isSkippedHolidayIsoDate } from "../holidays.ts";
 import { parseClassReminders } from "../class-reminders.ts";
 import { amountInputFromMinor } from "../email-dist/money.js";
@@ -53,7 +54,7 @@ export async function loadTermPrice(
 ): Promise<LoadedTermPrice | null> {
   const { data: engagement } = await service
     .from("engagements")
-    .select("id, tenant_id, person_id, offering_id, season_id, created_at")
+    .select("id, tenant_id, person_id, offering_id, season_id, created_at, own_monthly_minor")
     .eq("id", engagementId)
     .maybeSingle();
   if (!engagement) return null;
@@ -204,7 +205,10 @@ export async function loadTermPrice(
     sisterPosition,
     trialCreditMinor,
   });
-  return price ? { price, trialPaymentId } : null;
+  if (!price) return null;
+  // The client's own price a month (a fixed special price) replaces the monthly payment.
+  const own = (engagement.own_monthly_minor as number | null | undefined) ?? null;
+  return { price: withOwnMonthlyPrice(price, own, rules.round_minor), trialPaymentId };
 }
 
 /** The plan the family picked (or monthly), with the price shown, saved on the enrolment. */

@@ -8,9 +8,12 @@
  * - a payment request not yet paid (project payments, bookings, photo orders, shop orders,
  *   class cards): status pending or sent;
  * - a class place waiting for its first payment (pending_payment, with no payment request);
- * - a monthly payment that failed (billing_status past_due).
+ * - a monthly payment that failed (billing_status past_due);
+ * - what is left of a month (or of the term) paid in parts (owner, 17 Dec 2026).
  */
 import { isCollectable } from './jobPaymentRequestState.js';
+/** Enrolments whose months still count (a cancelled one is settled on its own page). */
+const COUNTED_STATUSES = new Set(['active', 'pending_waiver', 'pending_payment', 'paused']);
 /** Every item owed. Items worth nothing are left out. */
 export function owedItemsFrom(input) {
     const items = [];
@@ -74,6 +77,31 @@ export function owedItemsFrom(input) {
                 since: e.last_attempt_at ?? e.updated_at ?? e.created_at,
             });
         }
+    }
+    for (const b of input.balances ?? []) {
+        const e = b.engagement;
+        if (!e || b.left_minor <= 0 || !COUNTED_STATUSES.has(e.status))
+            continue;
+        items.push({
+            key: `part:${b.engagement_id}:${b.period}`,
+            kind: 'month_part',
+            personId: e.person_id,
+            personName: e.person?.name ?? '',
+            name: e.offering?.name ?? '',
+            forWhat: null,
+            context: null,
+            amountMinor: b.left_minor,
+            currency: e.offering?.currency ?? input.defaultCurrency,
+            since: b.first_paid_at ?? '',
+            dueDate: null,
+            requestId: null,
+            engagementId: b.engagement_id,
+            publicToken: null,
+            proofSent: input.proofs.has(b.engagement_id),
+            period: b.period,
+            dueMinor: b.due_minor,
+            paidMinor: b.paid_minor,
+        });
     }
     return items;
 }

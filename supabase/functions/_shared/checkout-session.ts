@@ -135,7 +135,7 @@ export async function resolveCheckoutSession(
 
   const { data: engagement, error: engagementError } = await service
     .from("engagements")
-    .select("id, tenant_id, person_id, offering_id, status, billing_account_id, pay_plan, discount_minor, first_discount_minor, discount_lines")
+    .select("id, tenant_id, person_id, offering_id, status, billing_account_id, pay_plan, discount_minor, first_discount_minor, discount_lines, own_monthly_minor")
     .eq("id", body.engagement_id)
     .single();
 
@@ -223,7 +223,7 @@ export async function resolveCheckoutSession(
       if (coupon.ok) {
         const { data: fresh } = await service
           .from("engagements")
-          .select("discount_minor, first_discount_minor, discount_lines")
+          .select("discount_minor, first_discount_minor, discount_lines, own_monthly_minor")
           .eq("id", engagement.id)
           .single();
         if (fresh) discountRow = fresh;

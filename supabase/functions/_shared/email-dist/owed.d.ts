@@ -7,9 +7,10 @@
  * - a payment request not yet paid (project payments, bookings, photo orders, shop orders,
  *   class cards): status pending or sent;
  * - a class place waiting for its first payment (pending_payment, with no payment request);
- * - a monthly payment that failed (billing_status past_due).
+ * - a monthly payment that failed (billing_status past_due);
+ * - what is left of a month (or of the term) paid in parts (owner, 17 Dec 2026).
  */
-export type OwedKind = 'request' | 'class_place' | 'monthly_failed';
+export type OwedKind = 'request' | 'class_place' | 'monthly_failed' | 'month_part';
 /** What a payment request is for, so the line says so in the studio's own words. */
 export type OwedFor = 'class_card' | 'shop_order' | 'photo_order' | 'other';
 export interface OwedItem {
@@ -35,6 +36,10 @@ export interface OwedItem {
     publicToken: string | null;
     /** The client sent a payment screenshot that waits for the studio to confirm. */
     proofSent: boolean;
+    /** Paid in parts: the month (YYYY-MM, or 'term'), what it cost and what is in so far. */
+    period?: string | null;
+    dueMinor?: number | null;
+    paidMinor?: number | null;
 }
 export interface OwedClient {
     personId: string;
@@ -87,6 +92,27 @@ export interface OwedEngagementRow {
     /** What it owes now, worked out with the same rules as checkout and monthly billing. */
     owed_minor: number;
 }
+/** enrolment_month_balances: a month paid in parts, with what is left. */
+export interface OwedBalanceRow {
+    engagement_id: string;
+    period: string;
+    due_minor: number;
+    paid_minor: number;
+    left_minor: number;
+    first_paid_at: string | null;
+    engagement: {
+        id: string;
+        person_id: string;
+        status: string;
+        person: {
+            name: string | null;
+        } | null;
+        offering: {
+            name: string | null;
+            currency: string | null;
+        } | null;
+    } | null;
+}
 export interface OwedInputs {
     requests: OwedRequestRow[];
     engagements: OwedEngagementRow[];
@@ -97,6 +123,8 @@ export interface OwedInputs {
     /** Request ids and engagement ids with a payment screenshot waiting to be confirmed. */
     proofs: ReadonlySet<string>;
     defaultCurrency: string;
+    /** Months paid in parts (optional: older callers and tests). */
+    balances?: OwedBalanceRow[];
 }
 /** Every item owed. Items worth nothing are left out. */
 export declare function owedItemsFrom(input: OwedInputs): OwedItem[];

@@ -10,6 +10,7 @@
     "private.class_session_starts_at",
     "private.coupon_uses",
     "private.quote_client_discounts",
+    "private.set_engagement_own_price",
     "private.shop_engagement_id",
     "private.shop_offering_id",
     "public.accept_quote",
@@ -79,6 +80,7 @@
     "public.search_enrolment_students",
     "public.set_cash_collected",
     "public.set_class_attendance",
+    "public.set_own_monthly_price",
     "public.start_class_card_purchase"
   ],
   "edge_function_exceptions": {

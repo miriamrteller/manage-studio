@@ -23,7 +23,7 @@ const h = vi.hoisted(() => ({
 
 function chain(rows: unknown[]) {
   const q: Record<string, unknown> = {};
-  for (const m of ['select', 'eq', 'neq', 'in', 'order', 'limit']) q[m] = () => q;
+  for (const m of ['select', 'eq', 'neq', 'in', 'gt', 'order', 'limit']) q[m] = () => q;
   q.then = (resolve: (v: unknown) => void) => resolve({ data: rows, error: null });
   return q;
 }

@@ -380,8 +380,8 @@ export declare const EngagementSchema: z.ZodObject<{
     status: z.ZodDefault<z.ZodEnum<{
         pending_waiver: "pending_waiver";
         cancelled: "cancelled";
-        pending_payment: "pending_payment";
         active: "active";
+        pending_payment: "pending_payment";
         withdrawn: "withdrawn";
         admin_review: "admin_review";
         pending_offer: "pending_offer";
@@ -398,6 +398,7 @@ export declare const EngagementSchema: z.ZodObject<{
         upfront: "upfront";
     }>>>;
     term_price: z.ZodOptional<z.ZodNullable<z.ZodRecord<z.ZodString, z.ZodUnknown>>>;
+    own_monthly_minor: z.ZodOptional<z.ZodNullable<z.ZodNumber>>;
     discount_minor: z.ZodOptional<z.ZodNumber>;
     first_discount_minor: z.ZodOptional<z.ZodNumber>;
     coupon_id: z.ZodOptional<z.ZodNullable<z.ZodString>>;

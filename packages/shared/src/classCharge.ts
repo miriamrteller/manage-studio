@@ -111,10 +111,22 @@ export interface EnrolmentFirstPayment {
 
 export function enrolmentFirstPayment(input: {
   classPriceMinor: number;
-  term: ChosenTermPrice | null;
-  discountRow: EngagementDiscountRow | null | undefined;
+  term: ChosenTermPrice | (ChosenTermPrice & { trialCreditMinor?: number }) | null;
+  discountRow: (EngagementDiscountRow & { own_monthly_minor?: unknown }) | null | undefined;
 }): EnrolmentFirstPayment {
   const classDiscount = engagementDiscountFromRow(input.discountRow);
+  const own = ownMonthlyMinor(input.discountRow);
+  // The client's own price a month (a fixed special price, owner 17 Dec 2026) replaces the
+  // class price and its discounts; only a first-payment coupon still comes off. Paying the
+  // term up front already carries it (set_own_monthly_price rewrites the saved term price).
+  if (own !== null && !(input.term && input.term.plan === 'upfront')) {
+    const credit = input.term && 'trialCreditMinor' in input.term ? (input.term.trialCreditMinor ?? 0) : 0;
+    const listMinor = Math.max(0, own - credit);
+    const firstOnly = classDiscount.lines.filter((line) => line.firstOnly);
+    const discount: EngagementDiscount =
+      classDiscount.firstDiscountMinor > 0 ? { discountMinor: 0, firstDiscountMinor: classDiscount.firstDiscountMinor, lines: firstOnly } : NO_DISCOUNT;
+    return { listMinor, discount, amountMinor: priceAfterDiscount(listMinor, firstPaymentDiscount(discount)) };
+  }
   const listMinor = input.term ? input.term.firstPaymentMinor[input.term.plan] : input.classPriceMinor;
   const discount = input.term ? termClassDiscount(classDiscount) : classDiscount;
   return { listMinor, discount, amountMinor: priceAfterDiscount(listMinor, firstPaymentDiscount(discount)) };
@@ -126,14 +138,71 @@ export function enrolmentFirstPayment(input: {
  * the class price; checkout works the term out when the family opens it.
  */
 export function savedEnrolmentFirstPayment(
-  engagement: EngagementDiscountRow & { term_price?: unknown },
+  engagement: EngagementDiscountRow & { term_price?: unknown; own_monthly_minor?: unknown },
   classPriceMinor: number,
 ): EnrolmentFirstPayment {
-  return enrolmentFirstPayment({
-    classPriceMinor,
-    term: parseTermPriceSnapshot(engagement.term_price),
-    discountRow: engagement,
-  });
+  return enrolmentFirstPayment({ classPriceMinor, term: parseTermPriceSnapshot(engagement.term_price), discountRow: engagement });
+}
+
+/** The client's own price a month, when one is set. */
+export function ownMonthlyMinor(row: { own_monthly_minor?: unknown } | null | undefined): number | null {
+  const own = row?.own_monthly_minor;
+  return typeof own === 'number' && own > 0 ? own : null;
+}
+
+/**
+ * One month of a monthly plan, from what is saved on the enrolment (before its plan exists, or
+ * where a screen has no plan row): the client's own price a month, else the term's monthly
+ * payment less every-payment client and coupon lines, else the class price less its discount.
+ */
+export function savedEnrolmentMonthlyPayment(
+  engagement: EngagementDiscountRow & { term_price?: unknown; own_monthly_minor?: unknown },
+  classPriceMinor: number,
+): number {
+  const own = ownMonthlyMinor(engagement);
+  if (own !== null) return own;
+  const classDiscount = engagementDiscountFromRow(engagement);
+  const term = parseTermPriceSnapshot(engagement.term_price);
+  if (term) return termMonthlyPayment(term.monthlyMinor, classDiscount);
+  return priceAfterDiscount(classPriceMinor, classDiscount.discountMinor);
+}
+
+/**
+ * A term price with the client's own price a month in place of the term's monthly payment.
+ * Paying the whole term up front is then their months at that price less the studio's up-front
+ * discount, rounded DOWN to the studio's rounding (owner, 17 Dec 2026: ₪190 × 5 = ₪950, 5% off
+ * = ₪902.50, so ₪900). The SQL twin is private.set_engagement_own_price.
+ */
+export function withOwnMonthlyPrice<T extends TermPrice>(
+  price: T,
+  ownMonthly: number | null | undefined,
+  roundMinor = 500,
+): T {
+  if (ownMonthly == null || !(ownMonthly > 0)) return price;
+  const step = Math.max(1, Math.round(roundMinor));
+  const months = Math.max(1, price.months.length);
+  const upfrontMinor = Math.floor((ownMonthly * months * (1 - Math.max(0, price.upfrontPct) / 100)) / step) * step;
+  const credit = Math.max(0, price.trialCreditMinor ?? 0);
+  return {
+    ...price,
+    monthlyMinor: ownMonthly,
+    upfrontMinor,
+    ownMonthlyMinor: ownMonthly,
+    termMonthlyMinor: price.termMonthlyMinor ?? price.monthlyMinor,
+    termUpfrontMinor: price.termUpfrontMinor ?? price.upfrontMinor,
+    firstPaymentMinor: {
+      monthly: Math.max(0, ownMonthly - credit),
+      upfront: Math.max(0, upfrontMinor - credit),
+    },
+  };
+}
+
+/** The month (YYYY-MM) a first payment pays for: 'term' up front, the term's first month, else today's month. */
+export function firstPaymentPeriod(row: { term_price?: unknown }, today: string): string {
+  const term = parseTermPriceSnapshot(row.term_price);
+  if (term?.plan === 'upfront') return 'term';
+  if (term && term.months.length > 0) return term.months[0];
+  return today.slice(0, 7);
 }
 
 /** Each monthly payment of a term plan: the term's equal payment less any every-payment client discount or coupon. */
