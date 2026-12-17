@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { Engagement } from '@shared/schemas';
-import type { CheckoutChargePayload } from '../lib/checkoutBootstrapTypes';
+import type { CheckoutChargePayload } from '@shared/checkout';
 import { EnrolmentPaymentForm } from './EnrolmentPaymentForm';
 import { StepBackButton } from './StepBackButton';
 import { EnrolmentTermsConsent } from './EnrolmentTermsConsent';

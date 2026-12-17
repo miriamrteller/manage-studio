@@ -1,5 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import type { ManualPaymentMethod } from '@/features/finance/lib/manualPaymentMethods';
+import type { ManualPaymentMethod } from '@shared/paymentMethods';
 import { useTenant } from '@/hooks/useTenant';
 import {
   JobPaymentService,

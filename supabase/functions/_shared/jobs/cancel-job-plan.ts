@@ -6,7 +6,8 @@
  * reminders stop. Paid money is left alone: the studio decides whether to
  * refund, using Refund on the payment.
  */
-import { isCollectable, type JobPaymentRequestStatus } from "./payment-request-state.ts";
+import type { JobPaymentRequestStatus } from "../email-dist/jobPayments.js";
+import { isCollectable } from "./payment-request-state.ts";
 
 export interface CancelPlanRequest {
   id: string;

@@ -1,9 +1,7 @@
 import { supabase } from '@/lib/supabase';
 import type { Tenant } from '@shared/schemas';
+import type { ManualPaymentMethod } from '@shared/paymentMethods';
 
-import type { ManualPaymentMethod } from '@/features/finance/lib/manualPaymentMethods';
-
-export type OfflinePaymentMethod = ManualPaymentMethod;
 export interface SendCompletionLinkResult {
   paymentUrl: string;
   emailSent: boolean;
@@ -36,7 +34,7 @@ export class AdminEnrolmentService {
    */
   static async recordOfflinePayment(
     engagementId: string,
-    paymentMethod: OfflinePaymentMethod,
+    paymentMethod: ManualPaymentMethod,
     note?: string,
     sendConfirmation?: boolean,
   ): Promise<{ paymentId: string }> {

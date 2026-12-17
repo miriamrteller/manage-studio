@@ -7,7 +7,7 @@ import {
   refundDocumentNoteKey,
   type RefundAmountValue,
 } from '@/features/finance/components/RefundAmountChoice';
-import type { ManualPaymentMethod } from '@/features/finance/lib/manualPaymentMethods';
+import type { ManualPaymentMethod } from '@shared/paymentMethods';
 import { useManualPaymentMethods } from '@/features/finance/hooks/useManualPaymentMethods';
 import { NoDocumentConfirmationOption } from '@/features/finance/components/NoDocumentConfirmationOption';
 import { Button } from '@/components/ui/button';

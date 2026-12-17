@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import type { ManualPaymentMethod } from '../lib/manualPaymentMethods';
+import type { ManualPaymentMethod } from '@shared/paymentMethods';
 import { useManualPaymentMethods } from '../hooks/useManualPaymentMethods';
 import { NoDocumentConfirmationOption } from './NoDocumentConfirmationOption';
 import { useMutation } from '@tanstack/react-query';

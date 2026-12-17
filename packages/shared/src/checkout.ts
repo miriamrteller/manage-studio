@@ -1,5 +1,9 @@
-import type { ClassDiscountLine } from '@shared/classCharge';
-// Keep in sync with supabase/functions/_shared/checkout-bootstrap-types.ts
+/**
+ * Class checkout (prepare-enrolment-checkout): what the app sends and what the server answers.
+ * The app and the Edge Functions both use these.
+ */
+import type { ClassDiscountLine } from './classCharge.js';
+import type { PayPlan, TermPrice } from './termPricing.js';
 
 export type CheckoutBootstrapPhase = 'load' | 'pay';
 
@@ -10,6 +14,7 @@ export type PrepareEnrolmentCheckoutBody =
       engagement_id: string;
       offering_id?: string;
       enrolment_token?: string;
+      /** Term-priced class: monthly payments or the whole term up front. */
       pay_plan?: PayPlan;
     }
   | {
@@ -24,25 +29,8 @@ export type PrepareEnrolmentCheckoutBody =
       pay_plan?: PayPlan;
     };
 
-export type PayPlan = 'monthly' | 'upfront';
-
-/** Term-priced class: the calculation shown to the family (see packages/shared termPricing.ts). */
-export interface TermPriceView {
-  classCount: number;
-  listPerClassMinor: number;
-  perClassMinor: number;
-  early: boolean;
-  sisterPct: number;
-  /** The class's lowest price per class, and whether it stopped a discount (25 Nov 2026). */
-  minPerClassMinor?: number | null;
-  atLowestPrice?: boolean;
-  termTotalMinor: number;
-  months: string[];
-  monthlyMinor: number;
-  upfrontPct: number;
-  upfrontMinor: number;
-  trialCreditMinor: number;
-  firstPaymentMinor: { monthly: number; upfront: number };
+/** Term-priced class: the calculation shown to the family and the plan picked so far. */
+export interface TermPriceView extends TermPrice {
   plan: PayPlan;
 }
 
@@ -69,7 +57,10 @@ export interface CheckoutChargePayload {
   billingInterval?: string | null;
   /** paymentProvider 'offline' only: the studio's "pay at the studio" text, if written. */
   offlineInstructions?: string | null;
-  /** Online payment was chosen but the studio has not connected it: show a clear note, not an error. */
+  /**
+   * Set with paymentProvider 'offline' when the studio chose online payment but has not
+   * connected it yet: parents see "the studio hasn't set up online payment yet", not an error.
+   */
   onlinePaymentNotSetUp?: boolean;
 }
 

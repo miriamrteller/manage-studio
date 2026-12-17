@@ -3,9 +3,9 @@ import { getEnv } from "../../edge-runtime/env.ts";
 import { getYpayAccessToken, YpayApiError, ypayPost, type YpayCredentials } from "../../payments/ypay/client.ts";
 import { getYpayCredentials } from "../../payments/ypay/credentials.ts";
 import { YPAY_ERROR } from "../../payments/ypay/errors.ts";
+import { isManualPaymentMethod } from "../../email-dist/paymentMethods.js";
 import {
   buildYpayDocumentPayload,
-  isOfflinePaymentMethod,
   isRetryableYpayDocumentError,
   isYpayTokenError,
   parseYpayDocumentResponse,
@@ -60,7 +60,7 @@ export class YpayInvoicingProvider implements InvoicingProvider {
       );
     }
 
-    if (!isOfflinePaymentMethod(input.paymentMethod)) {
+    if (!isManualPaymentMethod(input.paymentMethod)) {
       throw new InvoicingProviderError(
         "YPay issues the document with the charge for card payments; standalone /document " +
           `is only for cash / bank transfer / Bit (payment_method=${input.paymentMethod ?? "null"}).`,

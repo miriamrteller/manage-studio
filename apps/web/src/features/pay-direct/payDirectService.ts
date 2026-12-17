@@ -1,10 +1,6 @@
 import { supabase } from '@/lib/supabase';
-import {
-  PROOF_MAX_BYTES,
-  PROOF_TYPES,
-  type PayDirectMethod,
-  type PayDirectWay,
-} from '@/features/jobs/services/clientPhotoShopService';
+import { PROOF_MAX_BYTES, PROOF_TYPES } from '@/features/jobs/services/clientPhotoShopService';
+import type { PayDirectMethod, PayDirectWay } from '@shared/paymentMethods';
 
 /**
  * Paying the studio directly, everywhere (owner, 23 Nov 2026): the studio's ways (Bit, bank
@@ -95,17 +91,6 @@ function fileToBase64(file: Blob): Promise<string> {
     reader.onerror = () => reject(reader.error ?? new Error('read_failed'));
     reader.readAsDataURL(file);
   });
-}
-
-/** Pure: the ways a studio's saved settings offer (same rule as the server: Bit needs its phone, bank its details). */
-export function waysFromSettings(s: StudioPayWays | null | undefined): PayDirectWay[] {
-  if (!s) return [];
-  const ways: PayDirectWay[] = [];
-  if (s.accepts_bit && s.bit_phone?.trim()) ways.push({ method: 'bit', details: s.bit_phone.trim() });
-  if (s.accepts_bank && s.bank_details?.trim()) ways.push({ method: 'bank', details: s.bank_details.trim() });
-  if (s.accepts_cash) ways.push({ method: 'cash', details: s.cash_instructions?.trim() || null });
-  if (s.accepts_cheque) ways.push({ method: 'cheque', details: s.cheque_instructions?.trim() || null });
-  return ways;
 }
 
 export const PayDirectService = {

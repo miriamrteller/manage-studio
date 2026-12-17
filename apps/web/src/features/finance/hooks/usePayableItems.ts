@@ -7,7 +7,7 @@ import {
   savedEnrolmentFirstPayment,
   type EngagementDiscountRow,
 } from '@shared/classCharge';
-import type { ManualPaymentMethod } from '../lib/manualPaymentMethods';
+import type { ManualPaymentMethod } from '@shared/paymentMethods';
 
 /** Something a payment can be for. Picking it records the payment the way its own screen does. */
 export type PayableItem =

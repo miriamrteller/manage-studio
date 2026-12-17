@@ -8,7 +8,7 @@ import type { Engagement } from '@shared/schemas';
 import { AdminEnrolmentPaymentStep } from './AdminEnrolmentPaymentStep';
 import type { AdminPaymentChoice } from './AdminEnrolmentPaymentStep';
 import { StepBackButton } from './StepBackButton';
-import type { CheckoutChargePayload } from '../lib/checkoutBootstrapTypes';
+import type { CheckoutChargePayload } from '@shared/checkout';
 import { friendlyError } from '@/lib/userError';
 
 export interface StepAdminCheckoutProps {

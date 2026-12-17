@@ -7,15 +7,17 @@ import { Button } from '@/components/ui/button';
 import { useTenant } from '@/hooks/useTenant';
 import {
   ImportedReceiptsService,
-  OFFLINE_METHODS,
   guessClient,
-  offlineMethodFromSheet,
   rowState,
   type ImportedIncome,
-  type OfflineMethod,
   type SendRefusal,
   type SendResult,
 } from './importedReceipts';
+import {
+  MANUAL_PAYMENT_METHODS,
+  manualPaymentMethodFromText,
+  type ManualPaymentMethod,
+} from '@shared/paymentMethods';
 import { friendlyError } from '@/lib/userError';
 
 const EMAIL_RE = /^[^@\s]+@[^@\s]+\.[^@\s]+$/;
@@ -44,7 +46,7 @@ export function ImportedReceipts() {
   });
 
   const [emails, setEmails] = useState<Record<string, string>>({});
-  const [methods, setMethods] = useState<Record<string, OfflineMethod>>({});
+  const [methods, setMethods] = useState<Record<string, ManualPaymentMethod>>({});
   const [selected, setSelected] = useState<Set<string>>(new Set());
   const [refusals, setRefusals] = useState<Record<string, SendRefusal>>({});
   const [summary, setSummary] = useState<{ sent: number; failed: number } | null>(null);
@@ -65,7 +67,7 @@ export function ImportedReceipts() {
   }, [rows, clientsQuery.data]);
 
   const emailFor = (r: ImportedIncome) => (emails[r.id] ?? prefilled[r.id] ?? '').trim().toLowerCase();
-  const methodFor = (r: ImportedIncome) => methods[r.id] ?? offlineMethodFromSheet(r.payment_method);
+  const methodFor = (r: ImportedIncome) => methods[r.id] ?? manualPaymentMethodFromText(r.payment_method);
   const ready = (r: ImportedIncome) => EMAIL_RE.test(emailFor(r)) && !!methodFor(r) && !!r.payer_name?.trim();
 
   const sendMutation = useMutation({
@@ -190,10 +192,10 @@ export function ImportedReceipts() {
                       className="form-input"
                       value={method ?? ''}
                       disabled={receiptsOff || busy}
-                      onChange={(e) => setMethods((prev) => ({ ...prev, [r.id]: e.target.value as OfflineMethod }))}
+                      onChange={(e) => setMethods((prev) => ({ ...prev, [r.id]: e.target.value as ManualPaymentMethod }))}
                     >
                       {!method && <option value="">{t('finance.import.receipts.method_choose', { value: r.payment_method ?? '' })}</option>}
-                      {OFFLINE_METHODS.map((m) => (
+                      {MANUAL_PAYMENT_METHODS.map((m) => (
                         <option key={m} value={m}>
                           {t(`finance.import.receipts.methods.${m}`)}
                         </option>

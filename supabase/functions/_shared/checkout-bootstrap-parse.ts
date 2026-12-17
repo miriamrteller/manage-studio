@@ -1,7 +1,7 @@
 import type {
   BootstrapBlockReason,
   PrepareEnrolmentCheckoutBody,
-} from "./checkout-bootstrap-types.ts";
+} from "./email-dist/checkout.js";
 
 const UUID_RE =
   /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;

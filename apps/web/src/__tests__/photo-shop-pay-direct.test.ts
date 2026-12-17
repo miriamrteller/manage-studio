@@ -4,14 +4,8 @@
  * Only what the studio filled in is shown, as plain text. Run: pnpm -C apps/web test photo-shop-pay-direct
  */
 import { describe, expect, it } from 'vitest';
-import {
-  asksForProof,
-  cleanBitPhone,
-  cleanDetails,
-  payDirectFromSettings,
-  payDirectHow,
-  payDirectWaysText,
-} from '../../../../supabase/functions/_shared/photo-shop/pay-direct.ts';
+import { asksForProof, bitPhoneInput, cleanBitPhone, cleanDetails, payDirectFromSettings } from '@shared/paymentMethods';
+import { payDirectHow, payDirectWaysText } from '../../../../supabase/functions/_shared/photo-shop/pay-direct.ts';
 import {
   decodeProof,
   detectProofImageType,
@@ -25,7 +19,6 @@ import {
   buildStudioProofEmail,
 } from '../../../../supabase/functions/_shared/photo-shop/email-copy.ts';
 import { hasPayDirect, joinWithOr, payDirectWays, photoOrderPaymentPath } from '@/features/jobs/services/clientPhotoShopService';
-import { bitPhoneInput } from '@/features/jobs/services/photoShopService';
 
 const all = {
   accepts_bit: true, bit_phone: '050-0000000',

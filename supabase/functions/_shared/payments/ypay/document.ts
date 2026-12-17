@@ -27,6 +27,7 @@
  */
 import { YPAY_ERROR } from "./errors.ts";
 import { minorToMajor } from "../../email-dist/money.js";
+import type { ManualPaymentMethod } from "../../email-dist/paymentMethods.js";
 
 /** docType 108 = receipt (קבלה). */
 export const YPAY_DOC_TYPE_RECEIPT = 108;
@@ -45,18 +46,11 @@ export function ypayDocTypeFor(documentType: number | string | null | undefined)
   return Number(documentType) === YPAY_DOC_TYPE_RECEIPT ? YPAY_DOC_TYPE_RECEIPT : YPAY_DOC_TYPE_INVOICE_RECEIPT;
 }
 
-/** Offline payment methods the app records (payments.payment_method). */
-export type OfflinePaymentMethod = "cash" | "bank_transfer" | "bit";
-
-export function isOfflinePaymentMethod(value: string | null | undefined): value is OfflinePaymentMethod {
-  return value === "cash" || value === "bank_transfer" || value === "bit";
-}
-
 /** Request field that carries the payment-method array (v2.1 "methods: Method[]", mandatory). */
 export const METHOD_FIELD = "methods";
 
 /** YPay "Payment Methods" table (v2.1 p.20): 1 cash, 2 bank transfer, 3 cheque, 4 credit card, 5 PayPal, 6 app. */
-export const YPAY_METHOD_TYPE: Record<OfflinePaymentMethod, number> = {
+export const YPAY_METHOD_TYPE: Record<ManualPaymentMethod, number> = {
   cash: 1,
   bank_transfer: 2,
   // Bit is a payment app: YPay's "app" method.
@@ -67,7 +61,7 @@ export interface YpayDocumentPayloadInput {
   docType: YpayDocType;
   /** payments.id — written into `details` so the document can be traced back. */
   paymentId: string;
-  paymentMethod: OfflinePaymentMethod;
+  paymentMethod: ManualPaymentMethod;
   totalAmountMinor: number;
   currency: string;
   language: "he" | "en";
