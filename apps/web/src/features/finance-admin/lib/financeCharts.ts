@@ -1,6 +1,7 @@
 import type { PaymentLogRow } from '@shared/schemas';
 import { TIMEZONE } from '@/lib/constants';
-import { paymentDocumentStatus, vatSplitFromDocument } from './paymentDocuments';
+import { paymentDocumentStatus } from './paymentDocuments';
+import { vatSplitFromDocument } from '@shared/vat';
 
 /**
  * Pure aggregations for the finance charts and the VAT-period summary.

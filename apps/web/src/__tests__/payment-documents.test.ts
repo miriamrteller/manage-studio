@@ -5,11 +5,8 @@
  * Run: pnpm -C apps/web test payment-documents.test.ts
  */
 import { describe, it, expect } from 'vitest';
-import {
-  israelVatRateOn,
-  paymentDocumentStatus,
-  vatSplitFromDocument,
-} from '@/features/finance-admin/lib/paymentDocuments';
+import { paymentDocumentStatus } from '@/features/finance-admin/lib/paymentDocuments';
+import { israelVatRateOn, vatSplitFromDocument } from '@shared/vat';
 import {
   documentKindFromGreenInvoiceType,
   documentKindFromYpayDocType,

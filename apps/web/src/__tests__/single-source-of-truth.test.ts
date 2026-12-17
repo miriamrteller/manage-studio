@@ -52,6 +52,7 @@ const MONEY_HOME = 'packages/shared/src/money.ts';
 const FORMAT_HOME = 'packages/shared/src/format.ts';
 const CLASS_CHARGE_HOME = 'packages/shared/src/classCharge.ts';
 const OWED_HOME = 'packages/shared/src/owed.ts';
+const VAT_HOME = 'packages/shared/src/vat.ts';
 
 const PERCENTAGE = /percent|pct|rate|\w\s*\/\s*\w+\)\s*\*\s*100/i;
 
@@ -107,6 +108,13 @@ describe('what clients owe has one home', () => {
     const matches = (line: string) =>
       /function\s+(owedItemsFrom|groupOwedByClient|owedTotalMinor)\b/.test(line) || /\b(interface\s+Owed(Item|Client)\b|type\s+Owed(Item|Client)\s*=)/.test(line);
     expect(copiesOutsideHome({ home: OWED_HOME, matches })).toEqual([]);
+  });
+});
+
+describe('VAT has one home', () => {
+  it('splits VAT out of an amount only in packages/shared/src/vat.ts', () => {
+    const matches = (line: string) => /\/\s*\(?\s*1(\.1[78]\b|\s*\+\s*\w*rate\b)/i.test(line) || /function\s+(israelVatRateOn|vatSplitFromDocument)\b/.test(line);
+    expect(copiesOutsideHome({ home: VAT_HOME, matches })).toEqual([]);
   });
 });
 
