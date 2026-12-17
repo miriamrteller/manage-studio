@@ -1,5 +1,5 @@
 import type { SupabaseClient } from "https://esm.sh/@supabase/supabase-js@2.105.3";
-import { formatDate } from "../email-dist/format.js";
+import { formatDate, localeFor } from "../email-dist/format.js";
 import { buildEnrolmentPayUrl } from "../enrolment-pay-url.ts";
 import { resolveEnrolmentNotificationRecipient } from "../enrolment-recipient.ts";
 import { resolveEmailLanguage } from "../resolve-email-language.ts";
@@ -292,7 +292,7 @@ async function cancelEngagementForDunning(
     personId: recipient?.personId ?? (cancelled.person_id as string),
     tenantDefault: (tenant?.language_default as string | null) ?? null,
   });
-  const locale = language === "he" ? "he-IL" : "en-GB";
+  const locale = localeFor(language);
   const dunningKey = buildDunningKey("enrolment_unpaid", input.engagementId, 3);
 
   if (recipient && tenant) {

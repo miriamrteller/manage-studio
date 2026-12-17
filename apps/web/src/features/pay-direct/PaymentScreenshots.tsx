@@ -2,7 +2,7 @@ import { useId } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useQuery } from '@tanstack/react-query';
 import { Link } from 'react-router-dom';
-import { formatCurrency } from '@shared/format';
+import { formatCurrency, localeFor } from '@shared/format';
 import { formatDueDate } from '@/features/jobs/lib/jobPaymentFormat';
 import { payByText } from '@/features/jobs/lib/payDirectLabel';
 import { PayDirectService } from './payDirectService';
@@ -20,7 +20,7 @@ export function PaymentScreenshots() {
   const list = useQuery({ queryKey: ['client-payment-proofs'], queryFn: () => PayDirectService.listProofs(30) });
   const rows = list.data ?? [];
   if (rows.length === 0) return null;
-  const locale = i18n.language === 'he' ? 'he-IL' : 'en-GB';
+  const locale = localeFor(i18n.language);
 
   return (
     <section className="space-y-3 rounded-lg border border-border p-4" aria-labelledby={`${id}-title`}>

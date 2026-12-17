@@ -3,6 +3,7 @@ import type { VerticalId } from '@shared/config/tenant-presets';
 import { fieldApplies, LEGAL_FIELDS, type BusinessStatus, type LegalDocId } from './fields';
 import { hasHealthDeclarations, insuranceStatus, stripDraftingFrame } from '@shared/legal/signed-template';
 import { personalIdentity, personalIdentityText } from '@shared/legal/personalIdentity';
+import { localeFor } from '@shared/format';
 
 export type LegalLang = 'he' | 'en';
 
@@ -148,7 +149,7 @@ function rewriteDocLinks(text: string): string {
 function formatDate(iso: string | null, lang: LegalLang): string {
   const d = iso ? new Date(iso) : new Date();
   if (Number.isNaN(d.getTime())) return iso ?? '';
-  return new Intl.DateTimeFormat(lang === 'he' ? 'he-IL' : 'en-GB', {
+  return new Intl.DateTimeFormat(localeFor(lang), {
     timeZone: 'Asia/Jerusalem',
     dateStyle: 'long',
   }).format(d);

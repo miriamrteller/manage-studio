@@ -2,6 +2,7 @@ import { useTranslation } from 'react-i18next';
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/lib/supabase';
 import { useTenant } from '@/hooks/useTenant';
+import { localeFor } from '@shared/format';
 
 interface SignedFormRow {
   id: string;
@@ -11,7 +12,7 @@ interface SignedFormRow {
 
 function formatSignedDate(iso: string, language: string): string {
   try {
-    return new Date(iso).toLocaleDateString(language === 'he' ? 'he-IL' : 'en-GB', {
+    return new Date(iso).toLocaleDateString(localeFor(language), {
       day: 'numeric',
       month: 'short',
       year: 'numeric',

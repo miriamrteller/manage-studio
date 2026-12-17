@@ -8,6 +8,7 @@ import { useTenant } from '@/hooks/useTenant';
 import queryClient from '@/lib/query-client';
 import { EditEmailSection } from '@/features/email-texts/EditEmailSection';
 import { useEditableEmail } from '@/features/email-texts/useEditableEmail';
+import { localeFor } from '@shared/format';
 
 export interface ClassReminders {
   morning: boolean;
@@ -109,7 +110,7 @@ export function ClassRemindersSetting() {
     setNewDate('');
   };
   const dayLabel = (iso: string) =>
-    new Intl.DateTimeFormat(i18n.language?.startsWith('he') ? 'he-IL' : 'en-GB', {
+    new Intl.DateTimeFormat(localeFor(i18n.language), {
       weekday: 'long',
       day: 'numeric',
       month: 'long',

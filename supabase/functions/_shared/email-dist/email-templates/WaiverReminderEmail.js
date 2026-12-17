@@ -2,6 +2,7 @@
 import { jsx as _jsx, jsxs as _jsxs } from "react/jsx-runtime";
 import { Button, Text } from '@react-email/components';
 import BaseEmailTemplate from './BaseEmailTemplate.js';
+import { localeFor } from '../format.js';
 const DEFAULT_STRINGS = {
     subject: 'Reminder: sign your form for {className}',
     subject_urgent: 'URGENT: Final reminder — sign your form for {className}',
@@ -19,7 +20,7 @@ export default function WaiverReminderEmail({ schoolName, schoolLogoUrl, languag
     const s = { ...DEFAULT_STRINGS, ...strings };
     const greeting = s.greeting.replace('{recipientName}', recipientName);
     const bodyText = (isUrgent ? s.body_urgent : s.body).replace('{className}', className);
-    const formattedDeadline = new Date(deadlineDate).toLocaleDateString(language === 'he' ? 'he-IL' : 'en-GB', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
+    const formattedDeadline = new Date(deadlineDate).toLocaleDateString(localeFor(language), { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
     const borderColor = isUrgent ? '#dc2626' : '#f59e0b';
     const bgColor = isUrgent ? '#fef2f2' : '#fef3c7';
     const headingColor = isUrgent ? '#991b1b' : '#92400e';

@@ -14,6 +14,7 @@ import {
   SmugMugService,
   type SmugMugResultCode,
 } from '../services/smugmugService';
+import { localeFor } from '@shared/format';
 
 const STATUS_KEY = ['smugmug-status'] as const;
 
@@ -131,7 +132,7 @@ function SmugMugForm() {
   });
 
   const formatDate = (iso: string | null) =>
-    iso ? new Date(iso).toLocaleDateString(i18n.language === 'he' ? 'he-IL' : 'en-GB') : '';
+    iso ? new Date(iso).toLocaleDateString(localeFor(i18n.language)) : '';
   const resultIsGood = result === 'keys' || result === 'account';
   const canSave = apiKey.trim() !== '' && apiSecret.trim() !== '';
 

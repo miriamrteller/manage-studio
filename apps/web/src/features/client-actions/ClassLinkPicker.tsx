@@ -1,6 +1,7 @@
 import { useId } from 'react';
 import { useTranslation } from 'react-i18next';
 import { formatAgeRange } from '@/features/enrolment/lib/check-requirements';
+import { localeFor } from '@shared/format';
 
 export interface PickableClass {
   id: string;
@@ -18,7 +19,7 @@ export interface PickableClass {
 export function classWhen(c: PickableClass, locale: string): string {
   const day =
     c.day_of_week != null
-      ? new Intl.DateTimeFormat(locale === 'he' ? 'he-IL' : 'en-GB', { weekday: 'long', timeZone: 'UTC' }).format(
+      ? new Intl.DateTimeFormat(localeFor(locale), { weekday: 'long', timeZone: 'UTC' }).format(
           new Date(Date.UTC(2023, 0, 1 + c.day_of_week)),
         )
       : '';

@@ -1,5 +1,5 @@
 import type { SupabaseClient } from "https://esm.sh/@supabase/supabase-js@2.105.3";
-import { formatCurrency, formatDate } from "../email-dist/format.js";
+import { formatCurrency, formatDate, localeFor } from "../email-dist/format.js";
 import { EMAIL_TEMPLATE_NAMES, sendRenderedEmail } from "../email-send.ts";
 import { resolveEnrolmentNotificationRecipient } from "../enrolment-recipient.ts";
 import { resolveEmailLanguage } from "../resolve-email-language.ts";
@@ -125,7 +125,7 @@ export async function sendJobPaymentRequestLinkEmail(
     personId: recipient.personId,
     tenantDefault: tenant.language_default as string | null,
   });
-  const locale = language === "he" ? "he-IL" : "en-GB";
+  const locale = localeFor(language);
   const amountFormatted = formatCurrency(request.amount_minor, request.currency, locale);
   const dueFormatted = request.due_date ? formatDate(request.due_date, locale) : "—";
   const text = copy(language, options.kind, request.label, amountFormatted, dueFormatted);

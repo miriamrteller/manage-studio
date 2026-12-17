@@ -1,5 +1,5 @@
 import type { SupabaseClient } from "https://esm.sh/@supabase/supabase-js@2.105.3";
-import { formatCurrency } from "./email-dist/format.js";
+import { formatCurrency, localeFor } from "./email-dist/format.js";
 import { minorToDecimalString } from "./email-dist/money.js";
 
 /**
@@ -35,7 +35,7 @@ export function formatJobDate(iso: string | null, language: "he" | "en"): string
   if (!iso) return language === "he" ? "טרם נקבע" : "To be scheduled";
   const date = new Date(iso);
   if (Number.isNaN(date.getTime())) return iso;
-  return new Intl.DateTimeFormat(language === "he" ? "he-IL" : "en-GB", {
+  return new Intl.DateTimeFormat(localeFor(language), {
     timeZone: "Asia/Jerusalem",
     dateStyle: "full",
     timeStyle: "short",

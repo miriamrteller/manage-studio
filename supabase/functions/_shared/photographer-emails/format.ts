@@ -3,13 +3,14 @@
  * vitest can cover it. Dates are always rendered in Asia/Jerusalem.
  */
 import type { EmailLanguage } from "../email-dist/i18n/languages.js";
+import { localeFor } from "../email-dist/format.js";
 
 export type { EmailLanguage };
 
 const TZ = "Asia/Jerusalem";
 
 function locale(language: EmailLanguage): string {
-  return language === "he" ? "he-IL" : "en-GB";
+  return localeFor(language);
 }
 
 /** "2026-11-20" (a calendar date) → "20 November 2026" / "20 בנובמבר 2026". */

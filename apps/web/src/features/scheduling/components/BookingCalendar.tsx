@@ -19,6 +19,7 @@ import { useIsNarrowViewport } from '../hooks/useIsNarrowViewport';
 import { useNextAvailableSlot } from '../hooks/useNextAvailableSlot';
 import { makeDayCellContent, renderDayHeaderContent, shadedDayClassNames } from './calendarContent';
 import type { AvailableSlot } from '../bookingService';
+import { localeFor } from '@shared/format';
 
 const CALENDAR_PLUGINS = [dayGridPlugin, timeGridPlugin, interactionPlugin];
 const CALENDAR_LOCALES = [heLocale];
@@ -44,7 +45,7 @@ function formatSlotTime(iso: string): string {
 function formatDayHeading(isoDate: string, language: string): string {
   // Noon UTC avoids DST edge cases when formatting a calendar date.
   const d = new Date(`${isoDate}T12:00:00Z`);
-  return d.toLocaleDateString(language === 'en' ? 'en-GB' : 'he-IL', {
+  return d.toLocaleDateString(localeFor(language), {
     timeZone: 'Asia/Jerusalem',
     weekday: 'long',
     day: 'numeric',

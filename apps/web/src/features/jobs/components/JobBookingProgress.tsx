@@ -4,10 +4,11 @@ import { QuoteService } from '@/features/quotes/services/quoteService';
 import { useJobPaymentRequests } from '../hooks/useJobPaymentRequests';
 import { buildBookingProgress } from '../lib/bookingProgress';
 import type { JobRow } from '../services/jobService';
+import { localeFor } from '@shared/format';
 
 function formatStepDate(iso: string, language: string): string {
   try {
-    return new Date(iso).toLocaleDateString(language === 'he' ? 'he-IL' : 'en-GB', {
+    return new Date(iso).toLocaleDateString(localeFor(language), {
       day: 'numeric',
       month: 'short',
       year: 'numeric',

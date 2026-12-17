@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { useMutation } from '@tanstack/react-query';
 import { Button } from '@/components/ui/button';
 import queryClient from '@/lib/query-client';
-import { formatCurrency } from '@shared/format';
+import { formatCurrency, localeFor } from '@shared/format';
 import { clearCashCollected, setCashCollected, type RegisterStudent } from '../service';
 import { amountInputFromMinor, parseAmountInput } from '@shared/money';
 
@@ -32,7 +32,7 @@ export function CashCollected({
   const [note, setNote] = useState('');
   const amountMinor = amountText.trim() ? parseAmountInput(amountText) : null;
   const amountOk = !amountText.trim() || amountMinor !== null;
-  const locale = i18n.language === 'he' ? 'he-IL' : 'en-GB';
+  const locale = localeFor(i18n.language);
   const cash = student.cash ?? null;
 
   const refresh = () => queryClient.invalidateQueries({ queryKey: ['attendance'] });

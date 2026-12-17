@@ -1,5 +1,5 @@
 import type { SupabaseClient } from "https://esm.sh/@supabase/supabase-js@2.105.3";
-import { formatCurrency, formatDate } from "./email-dist/format.js";
+import { formatCurrency, formatDate, localeFor } from "./email-dist/format.js";
 import { resolveOfferingPrice } from "./email-dist/pricing.js";
 import { loadEnrolmentFirstPayment } from "./payments/enrolment-first-payment.ts";
 
@@ -73,7 +73,7 @@ export async function resolveEnrolmentPaymentEmailDetails(
   const pricing = resolveOfferingPrice({ price_minor: amountMinor });
 
   const currency = (offering.currency ?? tenant.currency ?? "ILS").toUpperCase();
-  const locale = input.language === "he" ? "he-IL" : "en-GB";
+  const locale = localeFor(input.language);
   const linkExpiresAt = input.linkExpiresAt ?? new Date(Date.now() + 7 * 24 * 3600 * 1000);
   const dueDate = formatDate(linkExpiresAt.toISOString(), locale);
   const className = (offering.name as string) ?? "Class";

@@ -1,4 +1,4 @@
-import { appLocale } from '@/utils/formatters';
+import { localeFor } from '@shared/format';
 import type { TFunction } from 'i18next';
 
 /** Parse YYYY-MM-DD as a local calendar date (avoids UTC timezone drift). */
@@ -60,7 +60,7 @@ export function formatPersonDateOfBirthDisplay(
   const age = ageAt(dateOfBirth);
   if (Number.isNaN(age)) return null;
   if (isAdultAge(age)) return t('pages.students.age_adult');
-  return parseLocalDate(dateOfBirth).toLocaleDateString(appLocale(locale));
+  return parseLocalDate(dateOfBirth).toLocaleDateString(localeFor(locale));
 }
 
 export function enrolmentShowingForAgeMessage(studentAge: number, t: TFunction): string {

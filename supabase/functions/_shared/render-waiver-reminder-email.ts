@@ -7,6 +7,7 @@ import {
   type WaiverReminderLanguage,
 } from "./waiver-reminder-email-shells/generated.ts";
 import { applyEmailBrand } from "./email-brand.ts";
+import { localeFor } from "./email-dist/format.js";
 
 export interface RenderWaiverReminderInput {
   language: WaiverReminderLanguage;
@@ -26,7 +27,7 @@ export interface RenderWaiverReminderInput {
 function formatDeadline(deadlineDate: string | undefined, language: WaiverReminderLanguage): string {
   const parsed = deadlineDate ? new Date(deadlineDate) : new Date();
   const d = Number.isNaN(parsed.getTime()) ? new Date() : parsed;
-  return d.toLocaleDateString(language === "he" ? "he-IL" : "en-GB", {
+  return d.toLocaleDateString(localeFor(language), {
     weekday: "long",
     year: "numeric",
     month: "long",

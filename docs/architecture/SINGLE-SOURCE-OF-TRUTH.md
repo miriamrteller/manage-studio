@@ -170,9 +170,14 @@ comes back, and names the file and line.
   cannot resolve, so moving it needs the bundle to point that import at the
   npm package first.
 
+**Language to locale (twelfth step).**
+
+- `language === 'he' ? 'he-IL' : 'en-GB'` was written out about 60 times in the
+  app, the server and the email templates. They all use `localeFor` now. One
+  server email wrote English times in the American style (`en-US`); it now
+  matches the rest.
+
 ## Next
 
-The holiday calendar's server copy (above),
-then the rest of the app (for example, `language === 'he' ? 'he-IL' : 'en-GB'`
-is written out about 50 times; dates have four formatters; the other names in the
-guard's "still to move" list).
+The holiday calendar's server copy (above), then the rest of the app (dates
+have four formatters; the other names in the guard's "still to move" list).

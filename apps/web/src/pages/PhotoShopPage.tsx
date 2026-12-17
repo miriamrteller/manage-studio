@@ -14,7 +14,7 @@ import { PhotoShopPreview } from '@/features/jobs/components/ClientPhotoShop';
 import { PhotoShopDefaultsSetting } from '@/features/settings/components/PhotoShopDefaultsSetting';
 import { PhotoProductsSetting } from '@/features/settings/components/PhotoProductsSetting';
 import { SmugMugSetting } from '@/features/settings/components/SmugMugSetting';
-import { formatCurrency } from '@shared/format';
+import { formatCurrency, localeFor } from '@shared/format';
 
 const TABS = ['overview', 'orders', 'prices', 'smugmug', 'preview'] as const;
 type Tab = (typeof TABS)[number];
@@ -199,7 +199,7 @@ function PreviewTab({ shootId, onShoot }: { shootId: string; onShoot: (id: strin
   const { jobs } = useJobs();
   const shoots = jobs.filter((j) => j.job_status !== 'cancelled');
   const date = (iso: string | null) =>
-    iso ? new Date(iso).toLocaleDateString(i18n.language === 'he' ? 'he-IL' : 'en-GB') : '';
+    iso ? new Date(iso).toLocaleDateString(localeFor(i18n.language)) : '';
 
   return (
     <div className="space-y-4">

@@ -1,6 +1,7 @@
 import React from 'react';
 import { Button, Text } from '@react-email/components';
 import BaseEmailTemplate, { type EmailColorConfig, type EmailFooterStrings } from './BaseEmailTemplate.js';
+import { localeFor } from '../format.js';
 
 interface WaiverReminderEmailProps {
   schoolName: string;
@@ -65,7 +66,7 @@ export default function WaiverReminderEmail({
   const bodyText = (isUrgent ? s.body_urgent : s.body).replace('{className}', className);
 
   const formattedDeadline = new Date(deadlineDate).toLocaleDateString(
-    language === 'he' ? 'he-IL' : 'en-GB',
+    localeFor(language),
     { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' },
   );
 

@@ -2,7 +2,7 @@ import { useMemo } from 'react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { FEATURES, FORM_TIME_ZONE, todayIn } from '@shared/index';
-import { formatCurrency } from '@shared/format';
+import { formatCurrency, localeFor } from '@shared/format';
 import { useHasFeature } from '@/hooks/useHasFeature';
 import { useWorkModes } from '@/hooks/useWorkModes';
 import { useEntityLabels } from '@/hooks/useEntityLabels';
@@ -144,7 +144,7 @@ function useNeedsYouItems(enrolments: EnrolmentCounts | undefined): NeedsYouItem
       amount: formatCurrency(
         owedTotalMinor(owedClients),
         owedClients[0]?.currency ?? 'ILS',
-        i18n.language.startsWith('he') ? 'he-IL' : 'en-GB',
+        localeFor(i18n.language),
       ),
     });
   } else if (projects) {
@@ -152,7 +152,7 @@ function useNeedsYouItems(enrolments: EnrolmentCounts | undefined): NeedsYouItem
     const total = openAmountMinor(requests.filter((r) => owing.some((j) => j.engagement_id === r.engagement_id)));
     const currency = owing[0]?.currency ?? 'ILS';
     add('money_owed', owing.length, '/admin/projects', {
-      amount: formatCurrency(total, currency, i18n.language.startsWith('he') ? 'he-IL' : 'en-GB'),
+      amount: formatCurrency(total, currency, localeFor(i18n.language)),
     });
   }
 

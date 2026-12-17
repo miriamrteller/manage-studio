@@ -1,5 +1,5 @@
 import { useTranslation } from 'react-i18next';
-import { appLocale } from '@/utils/formatters';
+import { localeFor } from '@shared/format';
 import type { UpcomingSessionOccurrence } from '@/features/enrolment/lib/upcomingSessions';
 
 interface UpcomingSessionsSectionProps {
@@ -9,7 +9,7 @@ interface UpcomingSessionsSectionProps {
 
 export function UpcomingSessionsSection({ sessions, showPersonName }: UpcomingSessionsSectionProps) {
   const { t, i18n } = useTranslation();
-  const locale = appLocale(i18n.language);
+  const locale = localeFor(i18n.language);
 
   return (
     <section aria-labelledby="portal-upcoming-heading">

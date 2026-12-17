@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
-import { formatCurrency } from '@shared/format';
+import { formatCurrency, localeFor } from '@shared/format';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { RecordAnyPaymentForm } from '@/features/finance/components/RecordAnyPaymentForm';
@@ -19,7 +19,7 @@ import { useReleasedEditableEmail } from '@/features/email-texts/useEditableEmai
 /** A date for "since" and "due": 12 Nov, in the admin's language. */
 export function owedDate(value: string, language: string): string {
   const day = value.length === 10 ? new Date(`${value}T12:00:00Z`) : new Date(value);
-  return day.toLocaleDateString(language.startsWith('he') ? 'he-IL' : 'en-GB', { day: 'numeric', month: 'short' });
+  return day.toLocaleDateString(localeFor(language), { day: 'numeric', month: 'short' });
 }
 
 /** The public pay page of a payment request. */
@@ -38,7 +38,7 @@ export function OwedItemRow({ item }: { item: OwedItem }) {
   const queryClient = useQueryClient();
   const [recording, setRecording] = useState(false);
   const [message, setMessage] = useState<{ ok: boolean; text: string } | null>(null);
-  const locale = i18n.language.startsWith('he') ? 'he-IL' : 'en-GB';
+  const locale = localeFor(i18n.language);
 
   const refresh = async () => {
     await queryClient.invalidateQueries({ queryKey: [OWED_QUERY_KEY] });

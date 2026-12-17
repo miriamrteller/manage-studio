@@ -34,6 +34,7 @@ import { sendHtmlEmail } from "../_shared/email-client.ts";
 import { buildEnrolmentPayUrl } from "../_shared/enrolment-pay-url.ts";
 import { withMonitoring } from "../_shared/monitoring.ts";
 import { resolveEmailLanguage } from "../_shared/resolve-email-language.ts";
+import { localeFor } from "../_shared/email-dist/format.js";
 
 const BATCH_LIMIT = 200;
 
@@ -68,7 +69,7 @@ interface TenantInfo {
 function reminderHtml(lang: string, schoolName: string, startsAt: string, bookUrl: string): string {
   const he = lang !== "en";
   const dir = he ? "rtl" : "ltr";
-  const when = new Date(startsAt).toLocaleString(he ? "he-IL" : "en-US", {
+  const when = new Date(startsAt).toLocaleString(localeFor(lang), {
     timeZone: "Asia/Jerusalem",
   });
   const body = he
@@ -81,7 +82,7 @@ function reminderHtml(lang: string, schoolName: string, startsAt: string, bookUr
 function payLaterHtml(lang: string, schoolName: string, startsAt: string, payUrl: string): string {
   const he = lang !== "en";
   const dir = he ? "rtl" : "ltr";
-  const when = new Date(startsAt).toLocaleString(he ? "he-IL" : "en-GB", {
+  const when = new Date(startsAt).toLocaleString(localeFor(lang), {
     timeZone: "Asia/Jerusalem",
   });
   const body = he

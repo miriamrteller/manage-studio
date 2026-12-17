@@ -78,6 +78,11 @@ describe('money has one formatter and one conversion', () => {
     expect(copiesOutsideHome({ home: FORMAT_HOME, matches: (line) => /style:\s*['"]currency['"]/.test(line) })).toEqual([]);
   });
 
+  it('picks the locale for a language only in packages/shared/src/format.ts', () => {
+    const matches = (line: string) => /['"]he-IL['"]\s*:\s*['"]en-(GB|US)['"]|['"]en-(GB|US)['"]\s*:\s*['"]he-IL['"]/.test(line);
+    expect(copiesOutsideHome({ home: FORMAT_HOME, matches })).toEqual([]);
+  });
+
   it('turns minor units into major units only in packages/shared/src/money.ts', () => {
     expect(copiesOutsideHome({ home: MONEY_HOME, matches: (line) => /minor\w*\)?\s*\/\s*100\b/i.test(line) })).toEqual([]);
   });

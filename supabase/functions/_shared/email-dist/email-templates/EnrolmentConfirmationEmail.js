@@ -3,6 +3,7 @@ import { jsx as _jsx, Fragment as _Fragment, jsxs as _jsxs } from "react/jsx-run
 import { Button, Text } from '@react-email/components';
 import BaseEmailTemplate from './BaseEmailTemplate.js';
 import { EmailDetailsTable } from './primitives/EmailDetailsTable.js';
+import { localeFor } from '../format.js';
 const DEFAULT_STRINGS = {
     subject: 'Your enrollment at {schoolName}',
     preview: 'Enrollment confirmation for {className}',
@@ -63,7 +64,7 @@ export default function EnrolmentConfirmationEmail({ schoolName, schoolLogoUrl, 
         { label: s.tax_invoice_label, value: s.tax_invoice_notice },
     ];
     const formattedDeadline = deadlineDate
-        ? new Date(deadlineDate).toLocaleDateString(language === 'he' ? 'he-IL' : 'en-GB', {
+        ? new Date(deadlineDate).toLocaleDateString(localeFor(language), {
             weekday: 'long',
             year: 'numeric',
             month: 'long',

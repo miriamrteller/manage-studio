@@ -17,6 +17,7 @@ import {
   type TenantLegalProfile,
 } from '@/legal/useLegalDocument';
 import type { LegalDocId } from '@/legal/fields';
+import { localeFor } from '@shared/format';
 
 /**
  * /legal/:doc — a studio's legal page, generated from the templates in
@@ -121,7 +122,7 @@ function LawyerVersion({
   const { t, i18n } = useTranslation();
   const [opening, setOpening] = useState(false);
   const [failed, setFailed] = useState(false);
-  const date = new Intl.DateTimeFormat(i18n.language?.startsWith('he') ? 'he-IL' : 'en-GB', { dateStyle: 'medium' }).format(
+  const date = new Intl.DateTimeFormat(localeFor(i18n.language), { dateStyle: 'medium' }).format(
     new Date(version.uploadedAt),
   );
 

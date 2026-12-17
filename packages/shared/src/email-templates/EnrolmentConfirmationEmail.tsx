@@ -2,6 +2,7 @@ import React from 'react';
 import { Button, Text } from '@react-email/components';
 import BaseEmailTemplate, { type EmailColorConfig, type EmailFooterStrings } from './BaseEmailTemplate.js';
 import { EmailDetailsTable } from './primitives/EmailDetailsTable.js';
+import { localeFor } from '../format.js';
 
 interface EnrolmentConfirmationEmailProps {
   schoolName: string;
@@ -150,7 +151,7 @@ export default function EnrolmentConfirmationEmail({
   ];
 
   const formattedDeadline = deadlineDate
-    ? new Date(deadlineDate).toLocaleDateString(language === 'he' ? 'he-IL' : 'en-GB', {
+    ? new Date(deadlineDate).toLocaleDateString(localeFor(language), {
         weekday: 'long',
         year: 'numeric',
         month: 'long',

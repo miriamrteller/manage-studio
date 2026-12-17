@@ -4,6 +4,7 @@ import { Button } from '@/components/ui/button';
 import { useStudioShopOrders } from '../hooks/useStudioShop';
 import { sizeLabel, type ShopOrder, type ShopOrderStatus } from '../services/shopOrdersService';
 import { ShopOrderTotal } from './ShopOrderTotal';
+import { localeFor } from '@shared/format';
 
 /** The order the studio works through: what to get ready first, then what waits for collection. */
 const GROUPS: ShopOrderStatus[] = ['paid', 'ready', 'awaiting_payment', 'collected', 'cancelled'];
@@ -79,7 +80,7 @@ function OrderRow({
 }) {
   const { t, i18n } = useTranslation();
   const oneSize = t('studio_shop.items.one_size');
-  const date = new Intl.DateTimeFormat(i18n.language === 'he' ? 'he-IL' : 'en-GB', { day: 'numeric', month: 'short' })
+  const date = new Intl.DateTimeFormat(localeFor(i18n.language), { day: 'numeric', month: 'short' })
     .format(new Date(o.created_at));
   return (
     <li className="card space-y-2 p-3 text-sm">

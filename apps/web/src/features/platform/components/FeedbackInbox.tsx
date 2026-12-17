@@ -10,6 +10,7 @@ import {
   type FeedbackItem,
   type FeedbackStatus,
 } from '../services/feedbackAdminService';
+import { localeFor } from '@shared/format';
 
 const KIND_ICONS: Record<FeedbackKind, LucideIcon> = { bug: Bug, idea: Lightbulb, help: LifeBuoy };
 
@@ -100,7 +101,7 @@ function FeedbackCard({ item, locale }: { item: FeedbackItem; locale: string }) 
   const setStatus = useSetFeedbackStatus();
   const [screenshotError, setScreenshotError] = useState(false);
   const Icon = KIND_ICONS[item.kind];
-  const sent = new Date(item.created_at).toLocaleString(locale === 'he' ? 'he-IL' : 'en-GB', {
+  const sent = new Date(item.created_at).toLocaleString(localeFor(locale), {
     dateStyle: 'medium',
     timeStyle: 'short',
   });

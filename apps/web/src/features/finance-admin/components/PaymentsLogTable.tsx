@@ -1,7 +1,7 @@
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
 import { useWorkModes } from '@/hooks/useWorkModes';
-import { formatCurrency } from '@shared/format';
+import { formatCurrency, localeFor } from '@shared/format';
 import type { PaymentLogRow } from '@shared/schemas';
 import {
   getCaptureSourceLabelKey,
@@ -87,7 +87,7 @@ export function PaymentsLogTable({ rows, onRowClick }: PaymentsLogTableProps) {
 export function formatPaymentDate(value: string, language: string): string {
   const date = new Date(value);
   if (Number.isNaN(date.getTime())) return value.slice(0, 10);
-  return date.toLocaleDateString(language === 'he' ? 'he-IL' : 'en-GB', {
+  return date.toLocaleDateString(localeFor(language), {
     day: 'numeric',
     month: 'short',
     year: 'numeric',

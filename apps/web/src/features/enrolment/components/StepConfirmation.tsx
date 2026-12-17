@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { appLocale } from '@/utils/formatters';
+import { localeFor } from '@shared/format';
 import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/button';
 import { buildPaymentLink } from '../lib/adminEnrolmentService';
@@ -160,7 +160,7 @@ export function StepConfirmation({
         </p>
         <p>
           <strong>{t('pages.enrolment.date_label')}:</strong>{' '}
-          {new Date(enrolment.created_at).toLocaleDateString(appLocale(i18n.language))}
+          {new Date(enrolment.created_at).toLocaleDateString(localeFor(i18n.language))}
         </p>
       </div>
 

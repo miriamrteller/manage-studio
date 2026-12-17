@@ -13,6 +13,7 @@ import { DEMO_HOME, DEMO_VIEWS } from './seed';
 import { hostedFormHash } from './hostedForm';
 import { vatSplitFromDocument } from '@shared/vat';
 import './demo.css';
+import { localeFor } from '@shared/format';
 
 const COPY = {
   en: {
@@ -300,7 +301,7 @@ export function DemoBar() {
             <pre className="demo-contract__text">{contract.content}</pre>
             <p className="demo-contract__sig">
               {c.contractSigned}: <strong>{contract.signerName}</strong> ·{' '}
-              {new Date(contract.signedAt).toLocaleString(lang === 'he' ? 'he-IL' : 'en-GB')}
+              {new Date(contract.signedAt).toLocaleString(localeFor(lang))}
             </p>
             <p className="demo-muted">{c.contractNote}</p>
           </div>
@@ -320,7 +321,7 @@ export function DemoBar() {
               <dt>{lang === 'he' ? 'לקוח' : 'Billed to'}</dt>
               <dd>{invoice.clientName}</dd>
               <dt>{lang === 'he' ? 'תאריך' : 'Date'}</dt>
-              <dd>{new Date(invoice.paidAt).toLocaleDateString(lang === 'he' ? 'he-IL' : 'en-GB')}</dd>
+              <dd>{new Date(invoice.paidAt).toLocaleDateString(localeFor(lang))}</dd>
               <dt>{lang === 'he' ? 'פריט' : 'Item'}</dt>
               <dd>{invoice.description}</dd>
               <dt>{c.method}</dt>
