@@ -9,7 +9,7 @@ import type {
 } from "../types.ts";
 import { InvoicingProviderError } from "../types.ts";
 import { giDocumentType, giPaymentRows } from "./green-invoice-document.ts";
-import { documentKindFromGreenInvoiceType } from "../../payments/document-kind.ts";
+import { documentKindFromGreenInvoiceType } from "../../email-dist/documentKind.js";
 import { minorToMajor } from "../../email-dist/money.js";
 
 const TokenResponseSchema = z.object({

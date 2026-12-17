@@ -1,4 +1,4 @@
-import type { IssuedDocumentKind } from './schemas.js';
+import type { IssuedDocumentKind } from './documentKind.js';
 
 /**
  * Israeli VAT rate on a date (YYYY-MM-DD or ISO timestamp).

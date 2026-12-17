@@ -1,5 +1,5 @@
 import type { SupabaseClient } from "https://esm.sh/@supabase/supabase-js@2.105.3";
-import type { IssuedDocumentKind } from "../payments/document-kind.ts";
+import type { IssuedDocumentKind } from "../email-dist/documentKind.js";
 
 export type DocumentKind = "sale" | "refund";
 
