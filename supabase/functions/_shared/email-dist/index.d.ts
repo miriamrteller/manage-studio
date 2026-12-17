@@ -19,4 +19,5 @@ export * from './signerDetails.js';
 export * from './legal/personalIdentity.js';
 export * from './checkout.js';
 export * from './paymentMethods.js';
+export * from './shopCart.js';
 //# sourceMappingURL=index.d.ts.map

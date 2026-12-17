@@ -37,7 +37,8 @@ comes back, and names the file and line.
 | Class checkout request and answer | `packages/shared/src/checkout.ts` |
 | Payment ways (cash, bank transfer, Bit, cheque) and the pay-direct rules | `packages/shared/src/paymentMethods.ts` |
 | Payment request statuses | `packages/shared/src/jobPayments.ts` |
-| Photo shop cart total | `packages/shared/src/photoShop.ts` (mirrors the database, see below) |
+| Studio shop cart total | `shopCartTotalMinor` in `packages/shared/src/shopCart.ts` |
+| Photo shop cart total | `private.photo_cart_digital` in the database; `photoCartTotal` in `packages/shared/src/photoShop.ts` shows it in the cart, checked on the same carts |
 
 ## Done
 
@@ -83,18 +84,23 @@ comes back, and names the file and line.
   can never disagree, and nobody can write them. Production had no row where
   they disagreed, so no amount changes.
 
+**Photo shop cart total (fifth step).**
+
+- The price of a photo shop cart is worked out by the database when the order
+  is made, and by the client cart before. The database rule is now one function,
+  `private.photo_cart_digital`, and both are run on the same carts
+  (`supabase/tests/photo-shop/carts.json`), so they cannot drift apart.
+- The studio shop cart total was added up in two pages; now `shopCartTotalMinor`.
+
 ## Next
 
 Money, in this order:
 
-1. **Photo shop and shop totals** are worked out in SQL and again in
-   TypeScript. Add a test that runs both on the same carts, or have the page ask
-   the database for the total.
-2. **Photo shop prices** are copied from the studio's defaults to each shoot.
+1. **Photo shop prices** are copied from the studio's defaults to each shoot.
    Decide whether a shoot keeps its own price (a record) or follows the default
    (store nothing, read the default).
-3. **The renewal reminder email** shows the first payment, not the month due.
-4. **Provider lists** (`JOB_ONLINE_PAYMENT_PROVIDERS`, `PAIRABLE_INVOICING_PROVIDERS`,
+2. **The renewal reminder email** shows the first payment, not the month due.
+3. **Provider lists** (`JOB_ONLINE_PAYMENT_PROVIDERS`, `PAIRABLE_INVOICING_PROVIDERS`,
    `UNFINISHED_*_PROVIDERS`), the payment screenshot size limit and the imported
    receipts batch size are written in both the app and the server.
 

@@ -4,6 +4,7 @@
  */
 import { describe, expect, it } from 'vitest';
 import { formatCurrency, localeFor } from '@shared/format';
+import { shopCartTotalMinor } from '@shared/shopCart';
 import {
   amountInputFromMinor,
   majorToMinor,
@@ -72,5 +73,12 @@ describe('amount boxes', () => {
     for (const minor of [1, 99, 100, 35050, 125000]) {
       expect(parseAmountInput(amountInputFromMinor(minor))).toBe(minor);
     }
+  });
+});
+
+describe('studio shop cart total', () => {
+  it('adds each line at its price times its quantity', () => {
+    expect(shopCartTotalMinor([])).toBe(0);
+    expect(shopCartTotalMinor([{ item: { price_minor: 4500 }, quantity: 2 }, { item: { price_minor: 1250 }, quantity: 1 }])).toBe(10250);
   });
 });
