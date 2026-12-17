@@ -6,6 +6,7 @@
  * from fixed templates: an admin never sends free text through the platform.
  * Pure and dependency-free.
  */
+import { type EmailTextKey, type EmailTextSet } from './emailTexts.js';
 export type ShareLang = 'en' | 'he';
 export declare const WEBSITE_PLATFORMS: readonly ["wix", "wordpress", "squarespace", "google_sites"];
 export type WebsitePlatform = (typeof WEBSITE_PLATFORMS)[number];
@@ -21,6 +22,12 @@ export interface BuiltEmail {
     text: string;
 }
 /**
+ * Our standard words for each email the studio can edit (owner, 17 Dec 2026). The message is the
+ * paragraph after "Hello <name>,"; the sign-off is empty (none) unless the studio writes one.
+ * Class list: the classes it picked are added in their own line, so the words don't name them.
+ */
+export declare function standardEmailWords(key: EmailTextKey, studio: string): EmailTextSet;
+/**
  * "<Studio> sent you its enquiry form": the link only. No marketing content,
  * and no consent is implied by receiving it.
  */
@@ -30,6 +37,8 @@ export declare function formLinkEmail(input: {
     formUrl: string;
     lang: ShareLang;
     colour?: string | null;
+    /** The studio's own message and sign-off (owner, 17 Dec 2026); greeting, button and link stay. */
+    words?: Partial<EmailTextSet> | null;
 }): BuiltEmail;
 /** The page a lead is sent to after an enquiry: the class list or the booking page. */
 export type StudioLinkKind = 'class_link' | 'booking_link';
@@ -44,7 +53,8 @@ export declare function classLinkUrl(origin: string, offeringIds?: readonly stri
 /**
  * "<Studio>: our classes" / "<Studio>: book a time": the lead's next step for class
  * studios and appointment businesses (13 Nov 2026, fewer steps), the way photographers
- * send a quote. Fixed text; the admin supplies only the recipient and a first name.
+ * send a quote. The studio may write its own message and sign-off (17 Dec 2026); the
+ * greeting, the classes it picked, the button and the link stay automatic.
  */
 export declare function studioLinkEmail(input: {
     studio: string;
@@ -56,6 +66,8 @@ export declare function studioLinkEmail(input: {
     colour?: string | null;
     /** The classes the studio chose for them (class link only); named in the email. */
     classNames?: readonly string[] | null;
+    /** The studio's own message and sign-off (owner, 17 Dec 2026). */
+    words?: Partial<EmailTextSet> | null;
 }): BuiltEmail;
 /** A class an enrol link can point to: its id and the term (season) it runs in. */
 export interface EnrolLinkClass {
@@ -70,26 +82,13 @@ export interface EnrolLinkClass {
  * with the class picker.
  */
 export declare function enrolLinkUrl(origin: string, classes?: ReadonlyArray<EnrolLinkClass> | null): string;
-/** Longest wording a studio can save for the enrol reminder, per language. */
-export declare const ENROL_TEXT_MAX = 1000;
-/** The studio's own words for the enrol reminder (the paragraph after "Hello <name>,"). */
-export interface EnrolText {
+/** The standard enrol reminder paragraph naming the child or children (owner, 16 Dec 2026). */
+export declare function enrolStandardTextFor(studio: string, who: string): {
     en: string;
     he: string;
-}
-/** Our standard words for the enrol reminder, used when the studio has not written its own. */
-export declare function enrolStandardText(studio: string): EnrolText;
-/** The standard paragraph naming the child or children (owner, 16 Dec 2026). */
-export declare function enrolStandardTextFor(studio: string, who: string): EnrolText;
+};
 /** "Noa", "Noa and Tamar", "Noa, Tamar and Ella"; Hebrew "נועה ותמר". */
 export declare function joinChildNames(names: readonly string[], he: boolean): string;
-/** Plain text a studio typed: no control characters, Windows line ends made plain, trimmed, capped. */
-export declare function cleanEnrolText(raw: unknown): string;
-/**
- * The studio's saved enrol reminder wording, from tenants.class_reminders.enrol_text
- * (owner, 16 Dec 2026). An empty language means "use our standard words".
- */
-export declare function parseEnrolText(classReminders: unknown): EnrolText;
 /**
  * "Reminder to enrol" (owner, 13 Dec 2026: a ready email that is always there to
  * send). Fixed text with the enrol link as a button; English first, then Hebrew,
@@ -109,10 +108,10 @@ export declare function enrolReminderEmail(input: {
     /** Automatic reminders: a one-click link that stops them (and any other news from the studio). */
     stopUrl?: string | null;
     /**
-     * The studio's own words in place of our standard paragraph (owner, 16 Dec 2026).
-     * Greeting, class line, button, link and stop line stay automatic around them.
+     * The studio's own message and sign-off (owner, 16 and 17 Dec 2026). Greeting, class line,
+     * button, link and stop line stay automatic around them.
      */
-    text?: Partial<EnrolText> | null;
+    words?: Partial<EmailTextSet> | null;
     /** The child or children it is about (owner, 16 Dec 2026: every reminder names them). */
     childNames?: readonly string[] | null;
 }): BuiltEmail;

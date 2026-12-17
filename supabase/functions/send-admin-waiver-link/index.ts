@@ -1,4 +1,5 @@
 import { corsHeaders, jsonResponse, internalError } from "../_shared/edge-runtime/cors.ts";
+import { ownWordsFor } from "../_shared/email-dist/emailTexts.js";
 import { createServiceClient } from "../_shared/edge-runtime/supabase.ts";
 import { resolveTenantSender, TENANT_SENDER_COLUMNS, type TenantSenderInput } from "../_shared/notification-from.ts";
 import { resolveEnrolmentNotificationRecipient } from "../_shared/enrolment-recipient.ts";
@@ -104,7 +105,7 @@ Deno.serve(withMonitoring("send-admin-waiver-link", async (req) => {
 
     const { data: tenant } = await service
       .from("tenants")
-      .select(`id, name, skin, language_default, primary_color, accent_color, ${TENANT_SENDER_COLUMNS}`)
+      .select(`id, name, skin, language_default, primary_color, accent_color, email_texts, ${TENANT_SENDER_COLUMNS}`)
       .eq("id", tenantId)
       .single();
     if (!tenant) return jsonResponse({ error: "Tenant not found" }, 404);
@@ -169,6 +170,7 @@ Deno.serve(withMonitoring("send-admin-waiver-link", async (req) => {
       personId: engagement.person_id as string,
       tenantDefault: tenant.language_default as string | null,
     });
+    const own = ownWordsFor((tenant as { email_texts?: unknown } | null)?.email_texts, "waiver_link", language === "he" ? "he" : "en");
     const className = (offering?.name as string | null) ?? "your class";
 
     let emailSent = false;
@@ -197,6 +199,9 @@ Deno.serve(withMonitoring("send-admin-waiver-link", async (req) => {
               signUrl,
               deadlineDate: waiverDeadline ?? undefined,
               isUrgent: false,
+              // The studio's own words, in the client's language (owner, 17 Dec 2026).
+              ownMessage: own.message,
+              ownSignoff: own.signoff,
             },
           },
         });

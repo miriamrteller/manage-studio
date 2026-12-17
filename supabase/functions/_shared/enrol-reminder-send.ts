@@ -14,7 +14,8 @@ import { sendHtmlEmail } from "./email-client.ts";
 import { resolveTenantSender, type TenantSenderInput } from "./notification-from.ts";
 import { tenantBaseUrl } from "./tenant-url.ts";
 import { signUnsubscribeToken } from "./unsubscribe-token.ts";
-import { enrolLinkUrl, enrolReminderEmail, parseEnrolText } from "./email-dist/leadShare.js";
+import { enrolLinkUrl, enrolReminderEmail } from "./email-dist/leadShare.js";
+import { parseEmailTexts } from "./email-dist/emailTexts.js";
 import { addDays, classOnDate, formatDay, formatTime, type ReminderOffering, type ReminderSession } from "./class-reminders.ts";
 import {
   ENROL_AUTO,
@@ -139,7 +140,7 @@ async function blockedEmails(service: SupabaseClient, tenantId: string, emails: 
 /** One studio's automatic enrol reminders for today. Throws only on a failed read. */
 export async function runEnrolReminders(
   service: SupabaseClient,
-  tenant: TrialTenant & { language_default?: string | null },
+  tenant: TrialTenant & { language_default?: string | null; email_texts?: unknown },
   today: string,
   isOff: (date: string) => boolean,
   counts: Counts,
@@ -330,8 +331,8 @@ export async function runEnrolReminders(
       classNames: offering ? [offering.name] : null,
       nextClass,
       stopUrl,
-      // The studio's own words, when it wrote some (owner, 16 Dec 2026).
-      text: parseEnrolText(tenant.class_reminders),
+      // The studio's own words, when it wrote some (owner, 16 and 17 Dec 2026).
+      words: parseEmailTexts(tenant.email_texts, "enrol_reminder"),
       childNames: childNamesOf(lead),
     });
 

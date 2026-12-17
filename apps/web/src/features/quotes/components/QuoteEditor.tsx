@@ -8,6 +8,8 @@ import { QuoteLinesEditor } from './QuoteLinesEditor';
 import { QuoteTermsFields } from './QuoteTermsFields';
 import { QuoteTotalsSummary } from './QuoteTotalsSummary';
 import { friendlyError } from '@/lib/userError';
+import { EditEmailSection } from '@/features/email-texts/EditEmailSection';
+import { useReleasedEditableEmail } from '@/features/email-texts/useEditableEmail';
 
 interface QuoteEditorProps {
   initial: QuoteDraft;
@@ -27,6 +29,8 @@ export function QuoteEditor({ initial, currency, editable, onSaved, canEmail = f
   const [validationError, setValidationError] = useState<string | null>(null);
   const { data: packages = [] } = useQuotePackages();
   const { save } = useQuoteMutations();
+  // The studio's own words in the quote email (owner, 17 Dec 2026).
+  const words = useReleasedEditableEmail(canEmail && editable ? 'quote' : null);
 
   // Preview only; the database recomputes and stores the authoritative totals.
   const totals = useMemo(
@@ -45,7 +49,13 @@ export function QuoteEditor({ initial, currency, editable, onSaved, canEmail = f
       return;
     }
     setValidationError(null);
-    save.mutate(parsed.data, { onSuccess: (id) => onSaved(id, { email }) });
+    save.mutate(parsed.data, {
+      onSuccess: async (id) => {
+        // Her words are saved before the email goes; if they can't be, the quote is saved but not emailed.
+        const wordsSaved = email ? await words.save() : true;
+        onSaved(id, { email: email && wordsSaved });
+      },
+    });
   };
 
   return (
@@ -71,6 +81,7 @@ export function QuoteEditor({ initial, currency, editable, onSaved, canEmail = f
           {validationError ?? (save.error ? friendlyError(save.error, t) : null)}
         </div>
       )}
+      {editable && canEmail && <EditEmailSection ed={words} disabled={save.isPending || emailing} hint={t('email_texts.hint_quote')} />}
       {editable && (
         <div className="flex flex-wrap justify-end gap-2">
           <Button type="submit" data-email="no" variant={canEmail ? 'outline' : 'primary'} disabled={save.isPending || emailing}>

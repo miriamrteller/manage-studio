@@ -4,6 +4,7 @@ import { createServiceClient, requireAuthUser } from "../_shared/edge-runtime/su
 import { classMoveEmail, keptMonthlyAmount, MOVABLE_STATUSES, type MoveClass } from "../_shared/class-move.ts";
 import { resolveEnrolmentNotificationRecipient } from "../_shared/enrolment-recipient.ts";
 import { sendLoggedAnnouncement } from "../_shared/logged-announcement.ts";
+import { parseEmailTexts } from "../_shared/email-dist/emailTexts.js";
 import { withMonitoring } from "../_shared/monitoring.ts";
 import { TENANT_SENDER_COLUMNS } from "../_shared/notification-from.ts";
 
@@ -157,7 +158,7 @@ Deno.serve(withMonitoring("move-students", async (req) => {
   if (body.notify && moved.length > 0) {
     const { data: tenant } = await service
       .from("tenants")
-      .select(`id, name, language_default, primary_color, accent_color, ${TENANT_SENDER_COLUMNS}`)
+      .select(`id, name, language_default, primary_color, accent_color, email_texts, ${TENANT_SENDER_COLUMNS}`)
       .eq("id", tenantId)
       .single();
     const { data: studentRows } = await service
@@ -186,6 +187,8 @@ Deno.serve(withMonitoring("move-students", async (req) => {
         from,
         to,
         studio: tenant.name as string,
+        // The studio's own words (owner, 17 Dec 2026).
+        words: parseEmailTexts((tenant as { email_texts?: unknown }).email_texts, "class_move"),
       });
       try {
         const sent = await sendLoggedAnnouncement(service, {

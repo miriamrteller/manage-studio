@@ -5,6 +5,8 @@ import { Button } from '@/components/ui/button';
 import { useJob } from '../hooks/useJobs';
 import { JobService, type JobRow } from '../services/jobService';
 import { friendlyError } from '@/lib/userError';
+import { EditEmailSection } from '@/features/email-texts/EditEmailSection';
+import { useReleasedEditableEmail } from '@/features/email-texts/useEditableEmail';
 
 function formatSignedDate(iso: string, language: string): string {
   try {
@@ -29,6 +31,8 @@ export function JobContractCard({ job }: { job: JobRow }) {
   const { t, i18n } = useTranslation();
   const { sendContract, isSendingContract, contractError } = useJob(job.engagement_id);
   const [recipient, setRecipient] = useState(job.client_email ?? '');
+  // The studio's own words in the contract email (owner, 17 Dec 2026).
+  const words = useReleasedEditableEmail('contract_link');
   const [sentTo, setSentTo] = useState<string | null>(null);
   const [downloading, setDownloading] = useState(false);
   const [downloadError, setDownloadError] = useState<string | null>(null);
@@ -61,6 +65,7 @@ export function JobContractCard({ job }: { job: JobRow }) {
     const email = recipient.trim().toLowerCase();
     if (!email) return;
     try {
+      if (!(await words.save())) return;
       await sendContract(email);
       setSentTo(email);
     } catch {
@@ -150,6 +155,7 @@ export function JobContractCard({ job }: { job: JobRow }) {
               {isSendingContract ? t('pages.jobs.contract_sending') : t('pages.jobs.contract_send')}
             </Button>
           </div>
+          <EditEmailSection ed={words} disabled={isSendingContract} hint={t('email_texts.hint_contract_link')} />
           <p className="text-xs text-muted-foreground">
             {t('pages.jobs.contract_merge_hint')}{' '}
             <Link to="/admin/settings/waivers" className="underline">

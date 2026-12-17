@@ -69,7 +69,7 @@ Deno.serve(withMonitoring("run-class-reminders", async (req) => {
 
   const { data: tenantRows, error: tenantError } = await service
     .from("tenants")
-    .select(`${TRIAL_TENANT_COLUMNS}, language_default`)
+    .select(`${TRIAL_TENANT_COLUMNS}, language_default, email_texts`)
     .or(
       "class_reminders->>morning.eq.true,class_reminders->>no_class.eq.true,class_reminders->trial.not.is.null," +
         // Enrol reminders are on unless switched off (missing key = on).

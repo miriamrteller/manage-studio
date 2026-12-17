@@ -9,6 +9,7 @@
  */
 import type { SupabaseClient } from "https://esm.sh/@supabase/supabase-js@2.105.3";
 import { formatCurrency } from "../email-dist/format.js";
+import { ownWordsFor } from "../email-dist/emailTexts.js";
 import { announcementAlreadySent, sendLoggedAnnouncement } from "../logged-announcement.ts";
 import { resolveEnrolmentNotificationRecipient } from "../enrolment-recipient.ts";
 import { TENANT_SENDER_COLUMNS } from "../notification-from.ts";
@@ -71,7 +72,7 @@ async function load(service: SupabaseClient, orderId: string): Promise<Loaded | 
       .order("created_at"),
     service
       .from("tenants")
-      .select(`id, name, language_default, primary_color, accent_color, ${TENANT_SENDER_COLUMNS}`)
+      .select(`id, name, language_default, primary_color, accent_color, email_texts, ${TENANT_SENDER_COLUMNS}`)
       .eq("id", order.tenant_id)
       .maybeSingle(),
     service.from("engagements").select("person_id").eq("id", order.engagement_id).maybeSingle(),
@@ -307,6 +308,8 @@ export async function notifyClientPhotoOrderDelivered(service: SupabaseClient, o
     photoCount: l.order.photo_count,
     downloadUrl: l.order.delivery_url,
     portalUrl: `${tenantBaseUrl(l.tenant as { subdomain: string; custom_domain?: string | null })}/dashboard/portal`,
+    // The studio's own words (owner, 17 Dec 2026).
+    words: ownWordsFor(l.tenant.email_texts, "photos_delivered", language === "he" ? "he" : "en"),
   });
   return send(service, l, {
     to: recipient.email,

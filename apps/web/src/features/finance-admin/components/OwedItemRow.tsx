@@ -13,6 +13,8 @@ import { friendlyError } from '@/lib/userError';
 import { OWED_QUERY_KEY } from '../hooks/useOwed';
 import type { OwedItem } from '../lib/owed';
 import { sendOwedReminder } from '../services/owedService';
+import { EditEmailSection } from '@/features/email-texts/EditEmailSection';
+import { useReleasedEditableEmail } from '@/features/email-texts/useEditableEmail';
 
 /** A date for "since" and "due": 12 Nov, in the admin's language. */
 export function owedDate(value: string, language: string): string {
@@ -43,8 +45,16 @@ export function OwedItemRow({ item }: { item: OwedItem }) {
     await invalidateAfterOfflinePayment(queryClient, tenant?.id, item.personId);
   };
 
+  // The studio's own words in the reminder (owner, 17 Dec 2026). One tap still sends it.
+  const words = useReleasedEditableEmail(
+    item.kind === 'class_place' ? 'enrolment_link' : item.kind === 'request' ? 'payment_link' : null,
+  );
+
   const remind = useMutation({
-    mutationFn: () => sendOwedReminder(item),
+    mutationFn: async () => {
+      if (!(await words.save())) throw new Error(t('email_texts.save_error'));
+      return sendOwedReminder(item);
+    },
     onSuccess: (to) => setMessage({ ok: true, text: to ? t('owed.reminder_sent_to', { email: to }) : t('owed.reminder_sent') }),
     onError: (err) => setMessage({ ok: false, text: friendlyError(err, t) }),
   });
@@ -112,6 +122,10 @@ export function OwedItemRow({ item }: { item: OwedItem }) {
             </Button>
           )}
         </div>
+      )}
+
+      {!recording && item.kind !== 'monthly_failed' && (
+        <EditEmailSection ed={words} disabled={remind.isPending} hint={t(item.kind === 'request' ? 'email_texts.hint_payment_link' : 'email_texts.hint_enrolment_link')} />
       )}
 
       {recording && (

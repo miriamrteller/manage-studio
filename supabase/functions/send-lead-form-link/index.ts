@@ -10,11 +10,11 @@ import {
   enrolReminderEmail,
   formLinkEmail,
   MAX_LINK_CLASSES,
-  parseEnrolText,
   STUDIO_LINK_PATHS,
   studioLinkEmail,
   websiteInstructionsEmail,
 } from "../_shared/email-dist/leadShare.js";
+import { parseEmailTexts } from "../_shared/email-dist/emailTexts.js";
 import { FORM_TIME_ZONE, leadFormIsOpen, todayIn } from "../_shared/email-dist/leadForm.js";
 import {
   LEAD_LINK_ACTIONS,
@@ -113,7 +113,7 @@ Deno.serve(withMonitoring("send-lead-form-link", async (req) => {
 
   const { data: tenant } = await service
     .from("tenants")
-    .select(`id, name, language_default, primary_color, class_reminders, ${TENANT_SENDER_COLUMNS}`)
+    .select(`id, name, language_default, primary_color, email_texts, ${TENANT_SENDER_COLUMNS}`)
     .eq("id", tenantId)
     .single();
   if (!tenant) return jsonResponse({ error: "Tenant not found" }, 404);
@@ -189,8 +189,8 @@ Deno.serve(withMonitoring("send-lead-form-link", async (req) => {
       url: studioLinkUrl as string,
       colour: tenant.primary_color as string | null,
       classNames: chosenClasses.map((c) => c.name),
-      // The studio's own words, when it wrote some (owner, 16 Dec 2026).
-      text: parseEnrolText(tenant.class_reminders),
+      // The studio's own words, when it wrote some (owner, 16 and 17 Dec 2026).
+      words: parseEmailTexts(tenant.email_texts, "enrol_reminder"),
     })
     : body.kind === "form"
     ? formLinkEmail({
@@ -199,6 +199,7 @@ Deno.serve(withMonitoring("send-lead-form-link", async (req) => {
       formUrl,
       lang,
       colour: tenant.primary_color as string | null,
+      words: parseEmailTexts(tenant.email_texts, "form_link"),
     })
     : body.kind === "class_link" || body.kind === "booking_link"
     ? studioLinkEmail({
@@ -209,6 +210,8 @@ Deno.serve(withMonitoring("send-lead-form-link", async (req) => {
       lang,
       colour: tenant.primary_color as string | null,
       classNames: chosenClasses.map((c) => c.name),
+      // The studio's own words, when it wrote some (owner, 17 Dec 2026).
+      words: parseEmailTexts(tenant.email_texts, body.kind),
     })
     : websiteInstructionsEmail({ studio, formOrigin, lang });
 

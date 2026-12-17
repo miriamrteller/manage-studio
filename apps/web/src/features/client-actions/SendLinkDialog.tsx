@@ -5,16 +5,17 @@ import { Button } from '@/components/ui/button';
 import { useWorkModes } from '@/hooks/useWorkModes';
 import { useNamedForms } from '@/features/crm/hooks/useNamedForms';
 import { errorKey, sendLink } from '@/features/crm/components/SendFormSection';
-import { classLinkUrl, enrolLinkUrl, enrolReminderEmail, studioLinkEmail, todayIn, FORM_TIME_ZONE } from '@shared/index';
+import { classLinkUrl, enrolLinkUrl, enrolReminderEmail, formLinkEmail, studioLinkEmail, todayIn, FORM_TIME_ZONE } from '@shared/index';
 import { useTenant } from '@/hooks/useTenant';
 import { useClasses } from '@/features/classes/hooks/useClasses';
 import { tenantOrigin } from '@/lib/tenantUrl';
 import { uniqueEmails, type ClientTarget } from './clientActionsService';
 import { ClassLinkPicker, type PickableClass } from './ClassLinkPicker';
 import { commonSuggestions, suggestClasses } from './classSuggestions';
-import { EnrolTextEditor } from '@/features/enrol-text/EnrolTextEditor';
-import { enrolTextForEditing, enrolTextToSave, saveEnrolText, useEnrolText } from '@/features/enrol-text/enrolTextService';
-import type { EnrolText } from '@shared/index';
+import { EditEmailSection } from '@/features/email-texts/EditEmailSection';
+import { useEditableEmail } from '@/features/email-texts/useEditableEmail';
+import { useIsReleased } from '@/features/whats-new/useEarlyFeatures';
+import type { EmailTextKey } from '@shared/index';
 
 type Choice =
   | { kind: 'class_link' }
@@ -86,21 +87,49 @@ export function SendLinkDialog({
   const isClassLink = chosen?.choice.kind === 'class_link';
   const isEnrolReminder = chosen?.choice.kind === 'enrol_reminder';
   const picksClasses = isClassLink || isEnrolReminder;
-  // Enrol reminder: the studio's own words (saved once, used by every enrol reminder; owner, 16 Dec 2026).
+  // The studio's own words, saved once and used every time (owner, 16 and 17 Dec 2026).
   const studioName = tenant?.name || tenant?.subdomain || '';
-  const savedText = useEnrolText(modes.classes);
-  const [editing, setEditing] = useState(false);
-  const [textDraft, setTextDraft] = useState<EnrolText | null>(null);
-  const enrolText = textDraft ?? enrolTextForEditing(savedText.data, studioName);
-  const [saveError, setSaveError] = useState(false);
+  const kind = chosen?.choice.kind;
+  const textKey: EmailTextKey | null =
+    kind === 'enrol_reminder' ? 'enrol_reminder'
+    : kind === 'class_link' ? 'class_link'
+    : kind === 'booking_link' ? 'booking_link'
+    : kind === 'form' ? 'form_link'
+    : null;
+  // New for every email on the What's new list (17 Dec 2026); the enrol reminder already had it.
+  const editReleased = useIsReleased()('edit_emails');
+  const ed = useEditableEmail(textKey && (editReleased || textKey === 'enrol_reminder') ? textKey : null);
   const preview = useMemo(() => {
-    if (!picksClasses || !tenant?.subdomain) return null;
+    if (!tenant?.subdomain) return null;
     const first = uniqueEmails(recipients)[0];
     const r = recipients.find((x) => x.email?.trim().toLowerCase() === first?.toLowerCase());
     const greet = ((r?.greetName ?? r?.name ?? '').trim().split(/\s+/)[0] || null);
     const picked = classIds
       .map((cid) => classes.find((c) => c.id === cid))
       .filter((c): c is PickableClass => !!c);
+    if (chosen?.choice.kind === 'form') {
+      return formLinkEmail({
+        studio: studioName,
+        recipientName: greet,
+        // The real link also carries a personal prefill token, added when it is sent.
+        formUrl: `${tenantOrigin(tenant.subdomain)}${chosen.choice.slug ? `/f/${chosen.choice.slug}` : '/inquire'}?src=direct`,
+        lang: i18n.language?.startsWith('he') ? 'he' : 'en',
+        colour: (tenant as { primary_color?: string | null }).primary_color ?? null,
+        words: ed.words,
+      });
+    }
+    if (chosen?.choice.kind === 'booking_link') {
+      return studioLinkEmail({
+        studio: studioName,
+        recipientName: greet,
+        url: `${tenantOrigin(tenant.subdomain)}/book`,
+        kind: 'booking_link',
+        lang: 'en',
+        colour: (tenant as { primary_color?: string | null }).primary_color ?? null,
+        words: ed.words,
+      });
+    }
+    if (!picksClasses) return null;
     if (isEnrolReminder) {
       return enrolReminderEmail({
         studio: tenant.name || tenant.subdomain,
@@ -108,7 +137,7 @@ export function SendLinkDialog({
         url: enrolLinkUrl(tenantOrigin(tenant.subdomain), picked),
         colour: (tenant as { primary_color?: string | null }).primary_color ?? null,
         classNames: picked.map((c) => c.name),
-        text: enrolText,
+        words: ed.words,
       });
     }
     return studioLinkEmail({
@@ -119,8 +148,9 @@ export function SendLinkDialog({
       lang: 'en',
       colour: (tenant as { primary_color?: string | null }).primary_color ?? null,
       classNames: classIds.map((cid) => classes.find((c) => c.id === cid)?.name ?? '').filter(Boolean),
+      words: ed.words,
     });
-  }, [picksClasses, isEnrolReminder, tenant, recipients, classIds, classes, enrolText]);
+  }, [picksClasses, isEnrolReminder, chosen, studioName, i18n.language, tenant, recipients, classIds, classes, ed.words]);
   const [sending, setSending] = useState(false);
   const [results, setResults] = useState<Array<{ email: string; ok: boolean; text: string }> | null>(null);
 
@@ -135,20 +165,10 @@ export function SendLinkDialog({
   const send = async () => {
     if (!chosen) return;
     setSending(true);
-    setSaveError(false);
-    if (chosen.choice.kind === 'enrol_reminder' && textDraft && tenant?.id) {
-      // Save her words first: the email is built from the saved words, here and in the automatic reminders.
-      const next = enrolTextToSave(textDraft, studioName);
-      const before = savedText.data ?? { en: '', he: '' };
-      if (next.en !== before.en || next.he !== before.he) {
-        try {
-          await saveEnrolText(tenant.id, next);
-        } catch {
-          setSaveError(true);
-          setSending(false);
-          return;
-        }
-      }
+    // Save her words first: the email is built on the server from the saved words.
+    if (!(await ed.save())) {
+      setSending(false);
+      return;
     }
     const lang = i18n.language?.startsWith('he') ? 'he' : 'en';
     const out: Array<{ email: string; ok: boolean; text: string }> = [];
@@ -224,37 +244,13 @@ export function SendLinkDialog({
             />
           </details>
         )}
-        {!finished && emails.length > 0 && isEnrolReminder && (
-          <div className="space-y-2">
-            <Button
-              variant="ghost"
-              size="sm"
-              aria-expanded={editing}
-              disabled={sending}
-              onClick={() => setEditing((v) => !v)}
-            >
-              {t('enrol_text.edit')}
-            </Button>
-            {editing && (
-              <>
-                <EnrolTextEditor
-                  value={enrolText}
-                  studio={studioName}
-                  disabled={sending}
-                  onChange={(next) => {
-                    setSaveError(false);
-                    setTextDraft(next);
-                  }}
-                />
-                <p className="text-xs text-muted-foreground">{t('enrol_text.send_note')}</p>
-              </>
-            )}
-            {saveError && (
-              <p role="alert" className="text-sm text-destructive">
-                {t('enrol_text.save_error')}
-              </p>
-            )}
-          </div>
+        {!finished && emails.length > 0 && ed.key && (
+          <EditEmailSection
+            ed={ed}
+            disabled={sending}
+            hint={t(`email_texts.hint_${ed.key}`)}
+            note={ed.key === 'enrol_reminder' ? t('email_texts.send_note_enrol_reminder') : undefined}
+          />
         )}
         {results && results.length > 0 && (
           <ul className="max-h-40 overflow-y-auto text-sm" aria-live="polite">
