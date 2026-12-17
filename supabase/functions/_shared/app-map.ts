@@ -150,6 +150,31 @@ export const APP_PAGES: Record<string, AppPage> = {
     ]
    },
    {
+    "part": "Studio this week",
+    "en": [
+     "Your studio this week",
+     "Updated every morning. Last update: …",
+     "Same as last week",
+     "… more than last week",
+     "… fewer than last week",
+     "Last week: …",
+     "This month",
+     "Last month: …",
+     "This week"
+    ],
+    "he": [
+     "הסטודיו שלך השבוע",
+     "מתעדכן כל בוקר. עדכון אחרון: …",
+     "כמו בשבוע שעבר",
+     "… יותר מבשבוע שעבר",
+     "… פחות מבשבוע שעבר",
+     "בשבוע שעבר: …",
+     "החודש",
+     "בחודש שעבר: …",
+     "השבוע"
+    ]
+   },
+   {
     "part": "Cash to confirm",
     "en": [
      "Teachers noted these on the register. They don't count as paid until you record them.",

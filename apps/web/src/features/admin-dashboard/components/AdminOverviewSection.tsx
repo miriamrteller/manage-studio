@@ -13,6 +13,8 @@ interface AdminOverviewSectionProps {
   isLoading: boolean;
   error: Error | null;
   onRefresh: () => void;
+  /** False when Home's "Your studio this week" already shows these figures. */
+  showStats?: boolean;
   className?: string;
 }
 
@@ -21,6 +23,7 @@ export const AdminOverviewSection = ({
   isLoading,
   error,
   onRefresh,
+  showStats = true,
   className = '',
 }: AdminOverviewSectionProps) => {
   const { t } = useTranslation();
@@ -76,13 +79,13 @@ export const AdminOverviewSection = ({
       </h2>
 
       {/* Stat cards */}
-      <OverviewStatsGrid
+      {showStats && <OverviewStatsGrid
         termEnrolments={overview?.term_enrolments_count ?? 0}
         outstandingPayments={overview?.pending_payment_count ?? 0}
         adminReviewCount={overview?.admin_review_count ?? 0}
         revenueMTD={overview?.finance?.net_revenue_minor ?? 0}
         isLoading={isLoading}
-      />
+      />}
 
       {/* Quick actions */}
       {!isLoading && <QuickActionsRow />}

@@ -694,6 +694,23 @@
         "money_owed_one": "נשאר לגבות {{amount}} מלקוח אחד",
         "money_owed_two": "נשאר לגבות {{amount}} מ-{{count}} לקוחות",
         "money_owed_other": "נשאר לגבות {{amount}} מ-{{count}} לקוחות"
+      },
+      "this_week": {
+        "title": "הסטודיו שלך השבוע",
+        "updated": "מתעדכן כל בוקר. עדכון אחרון: {{time}}",
+        "students_enrolled": "תלמידים רשומים",
+        "new_enrolments": "הרשמות חדשות",
+        "new_leads": "פניות חדשות",
+        "leads_joined": "פניות שהפכו ללקוחות",
+        "bookings_next_7d": "הזמנות ב-7 הימים הקרובים",
+        "paid_month": "שולם החודש",
+        "this_week": "השבוע",
+        "this_month": "החודש",
+        "last_week": "בשבוע שעבר: {{count}}",
+        "last_month": "בחודש שעבר: {{amount}}",
+        "same_as_last_week": "כמו בשבוע שעבר",
+        "more_than_last_week": "{{count}} יותר מבשבוע שעבר",
+        "fewer_than_last_week": "{{count}} פחות מבשבוע שעבר"
       }
     },
     "login": {
@@ -6544,6 +6561,10 @@
       "special_price_now": {
         "title": "מחיר מיוחד גם לחוגים קיימים",
         "body": "מחיר מיוחד ללקוח יכול לחול עכשיו גם על החוגים שהוא כבר רשום אליהם, מהתשלום הבא."
+      },
+      "studio_this_week": {
+        "title": "הסטודיו שלך השבוע, בדף הבית",
+        "body": "בדף הבית רואים עכשיו את השבוע במבט אחד: הרשמות, פניות, הזמנות וכסף שנכנס, לצד השבוע שעבר. מתעדכן כל בוקר."
       },
       "edit_emails": {
         "title": "המילים שלכם בכל אימייל",
