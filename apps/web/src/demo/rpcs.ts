@@ -318,6 +318,48 @@ export const baseRpcs: Record<string, RpcHandler> = {
     };
   },
 
+  /** Home "Your studio this week": the demo has no daily read, so today's figures and no last week. */
+  get_studio_week_glance: (_args, ctx) => {
+    requireAdmin(ctx);
+    const now = Date.now();
+    const DAY = 24 * 60 * 60 * 1000;
+    const today = new Date(now).toISOString().slice(0, 10);
+    const monthStart = `${today.slice(0, 7)}-01`;
+    const lastMonthStart = new Date(Date.UTC(+today.slice(0, 4), +today.slice(5, 7) - 2, 1)).toISOString().slice(0, 10);
+    const lastMonthEnd = new Date(Date.parse(`${monthStart}T00:00:00Z`) - DAY).toISOString().slice(0, 10);
+    const inWeek = (at: unknown) => typeof at === 'string' && now - Date.parse(at) < 7 * DAY && Date.parse(at) <= now;
+    const offerings = new Map(rows(ctx, 'offerings').map((o) => [o.id, o]));
+    const activeSeasons = new Set(
+      rows(ctx, 'seasons').filter((s) => s.tenant_id === TENANT_ID && s.status === 'active').map((s) => s.id),
+    );
+    const mine = rows(ctx, 'engagements').filter((e) => e.tenant_id === TENANT_ID);
+    const isClass = (e: Row) => offerings.get(e.offering_id)?.offering_type === 'class';
+    const live = ['active', 'pending_payment', 'pending_waiver', 'admin_review', 'pending_offer'];
+    const leads = rows(ctx, 'leads').filter((l) => l.tenant_id === TENANT_ID);
+    const paid = (from: string, to: string) => Number(financeSummary(ctx, from, to).net_revenue_minor ?? 0);
+    return {
+      stat_date: today,
+      computed_at: new Date(now).toISOString(),
+      today: {
+        currency: (rows(ctx, 'tenants')[0]?.currency as string) ?? 'ILS',
+        students_enrolled: new Set(
+          mine.filter((e) => isClass(e) && activeSeasons.has(e.season_id) && live.includes(String(e.status))).map((e) => e.person_id),
+        ).size,
+        new_enrolments_7d: mine.filter((e) => isClass(e) && !['cancelled', 'withdrawn', 'shop'].includes(String(e.status)) && inWeek(e.created_at)).length,
+        new_leads_7d: leads.filter((l) => inWeek(l.created_at)).length,
+        leads_joined_month: leads.filter((l) => typeof l.converted_at === 'string' && l.converted_at.slice(0, 10) >= monthStart).length,
+        bookings_next_7d: mine.filter((e) => {
+          if (isClass(e) || ['cancelled', 'withdrawn', 'shop'].includes(String(e.status))) return false;
+          const at = typeof e.booked_starts_at === 'string' ? Date.parse(e.booked_starts_at) : NaN;
+          return at >= now && at < now + 7 * DAY;
+        }).length,
+        paid_month_minor: paid(monthStart, today),
+        paid_last_month_minor: paid(lastMonthStart, lastMonthEnd),
+      },
+      week_ago: null,
+    };
+  },
+
   create_job: (args, ctx) => {
     requireAdmin(ctx);
     if (!args.p_offering_id) throw new DemoRpcError('Package is required');
