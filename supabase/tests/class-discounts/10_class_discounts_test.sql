@@ -34,8 +34,9 @@ SELECT studio, true, true, true FROM ids;
 
 CREATE FUNCTION pg_temp.enrol(p_person uuid, p_offering uuid, p_minutes int, p_discount int DEFAULT 0)
 RETURNS engagements LANGUAGE sql AS $$
-  INSERT INTO engagements (tenant_id, person_id, offering_id, season_id, status, created_at, discount_minor)
-  SELECT o.tenant_id, p_person, p_offering, o.season_id, 'pending_payment', now() + make_interval(mins => p_minutes), p_discount
+  INSERT INTO engagements (tenant_id, person_id, offering_id, season_id, status, created_at, discount_lines)
+  SELECT o.tenant_id, p_person, p_offering, o.season_id, 'pending_payment', now() + make_interval(mins => p_minutes),
+    CASE WHEN p_discount > 0 THEN jsonb_build_array(jsonb_build_object('kind', 'client', 'amount_minor', p_discount)) ELSE '[]' END
   FROM offerings o WHERE o.id = p_offering
   RETURNING *;
 $$;
@@ -81,9 +82,16 @@ BEGIN
   PERFORM pg_temp.expect('capped', e, 6000, 'sibling:3000,extra_class:3000');
 
   -- Nobody changes the discount by editing the enrolment.
-  UPDATE engagements SET discount_minor = 0, discount_lines = '[]' WHERE id = e2.id;
+  UPDATE engagements SET discount_lines = '[]' WHERE id = e2.id;
   SELECT * INTO e FROM engagements WHERE id = e2.id;
   PERFORM pg_temp.expect('kept on update', e, 3000, 'sibling:2000,early_bird:1000');
+
+  -- The totals are worked out from the lines: nobody can write them.
+  BEGIN
+    UPDATE engagements SET discount_minor = 0 WHERE id = e2.id;
+    RAISE EXCEPTION 'FAIL a discount total was written by hand';
+  EXCEPTION WHEN generated_always THEN NULL;
+  END;
 
   -- Biggest only: third child's second class: sibling 15% (30.00) beats extra 20.00 and early 10.00.
   UPDATE class_discount_settings SET combine_mode = 'biggest', max_total_percent = 30 WHERE tenant_id = v.studio;
@@ -217,7 +225,7 @@ BEGIN
   PERFORM pg_temp.expect_reason('monthly free again', public.apply_class_coupon(ed.id, 'MONTHLY'), 'ok');
 
   -- Nobody changes the coupon by editing the enrolment.
-  UPDATE engagements SET first_discount_minor = 0, coupon_id = NULL, discount_minor = 0 WHERE id = eb.id;
+  UPDATE engagements SET coupon_id = NULL, discount_lines = '[]' WHERE id = eb.id;
   SELECT * INTO e FROM engagements WHERE id = eb.id;
   PERFORM pg_temp.expect('coupon kept on update', e, 2000, 'sibling:2000,coupon:2000');
   PERFORM pg_temp.expect_first('coupon kept on update', eb.id, 2000, v.welcome);
@@ -228,8 +236,9 @@ BEGIN
 
   -- A coupon sent with a new enrolment is ignored.
   UPDATE engagements SET status = 'cancelled' WHERE id = ed.id;
-  INSERT INTO engagements (tenant_id, person_id, offering_id, season_id, status, coupon_id, first_discount_minor)
-  VALUES (v.studio, v.d, v.o1, v.season, 'pending_payment', v.welcome, 9999) RETURNING * INTO e;
+  INSERT INTO engagements (tenant_id, person_id, offering_id, season_id, status, coupon_id, discount_lines)
+  VALUES (v.studio, v.d, v.o1, v.season, 'pending_payment', v.welcome,
+    '[{"kind": "coupon", "amount_minor": 9999, "first_only": true}]') RETURNING * INTO e;
   PERFORM pg_temp.expect_first('caller coupon ignored', e.id, 0, NULL);
 END;
 $$;
@@ -308,7 +317,7 @@ BEGIN
     RAISE EXCEPTION 'FAIL hand-edited amount keeps a stale discount';
   END IF;
   -- Nobody changes the discount fields by hand.
-  UPDATE job_payment_requests SET discount_minor = 0, discount_lines = '[]' WHERE id = r2.id;
+  UPDATE job_payment_requests SET discount_lines = '[]' WHERE id = r2.id;
   SELECT * INTO r2 FROM job_payment_requests WHERE id = r2.id;
   IF r2.discount_minor <> 3500 THEN RAISE EXCEPTION 'FAIL request discount changed by hand'; END IF;
 
