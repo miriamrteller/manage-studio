@@ -12,6 +12,7 @@ export {
   tenantUsesSplitProviders,
   tenantUsesBundledPayments,
 } from '@/lib/tenantProviderRouting';
+import { CLIENT_PORTAL_PATH } from '@shared/appPaths';
 
 /**
  * Navigation Configuration
@@ -462,7 +463,7 @@ export const navigationConfig: NavItem[] = [
     sectionKey: 'platform',
   },
   {
-    path: '/dashboard/portal',
+    path: CLIENT_PORTAL_PATH,
     labelKey: 'nav.my_account',
     requiredRoles: [...PARENT_ROLE_NAMES],
     sectionKey: 'portal',

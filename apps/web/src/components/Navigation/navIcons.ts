@@ -23,6 +23,7 @@ import {
   type LucideIcon,
 } from 'lucide-react';
 import type { NavAreaKey, NavEntry } from './navigationConfig';
+import { CLIENT_PORTAL_PATH } from '@shared/appPaths';
 
 /** Plain object icons only (no images of people: owner rule). */
 const AREA_ICONS: Record<NavAreaKey, LucideIcon> = {
@@ -48,7 +49,7 @@ const PATH_ICONS: Record<string, LucideIcon> = {
   '/platform/features': ToggleRight,
   '/platform/feedback': MessageSquare,
   '/platform/skins': Palette,
-  '/dashboard/portal': UserCircle,
+  [CLIENT_PORTAL_PATH]: UserCircle,
   '/dashboard/student': BookOpen,
   '/teach': ClipboardList,
 };

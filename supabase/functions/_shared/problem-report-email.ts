@@ -7,13 +7,11 @@
  * studio. The message text was already scrubbed in the app before it left the browser.
  */
 import { escapeHtml } from "./email-dist/leadShare.js";
+import { FEEDBACK_KINDS, type FeedbackKind } from "./email-dist/feedback.js";
 
 export const DEFAULT_SUPPORT_EMAIL = "support@opalswift.com";
 export const DEFAULT_SENTRY_EVENT_BASE = "https://opalswift.sentry.io/organizations/opalswift/eventids/";
 export const MAX_REPORT_CHARS = 2000;
-
-export const FEEDBACK_KINDS = ["bug", "idea", "help"] as const;
-export type FeedbackKind = (typeof FEEDBACK_KINDS)[number];
 
 const KIND_TITLES: Record<FeedbackKind, string> = {
   bug: "Bug",

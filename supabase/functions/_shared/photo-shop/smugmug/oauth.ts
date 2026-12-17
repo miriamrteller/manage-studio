@@ -20,12 +20,6 @@ export const SMUGMUG_AUTHORIZE_URL = "https://api.smugmug.com/services/oauth/1.0
 export const SMUGMUG_ACCESS_TOKEN_URL = "https://api.smugmug.com/services/oauth/1.0a/getAccessToken";
 export const SMUGMUG_AUTHUSER_URL = "https://api.smugmug.com/api/v2!authuser";
 
-/**
- * Where SmugMug sends the photographer back. The SAME for every studio (custom domains too):
- * photographers type it into SmugMug when they apply for their key, so it must not change.
- */
-export const SMUGMUG_CALLBACK_PATH = "/admin/setup/integrations/smugmug/callback";
-
 const TIMEOUT_MS = 15_000;
 
 export interface SmugMugKeys {

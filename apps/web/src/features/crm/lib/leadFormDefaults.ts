@@ -1,4 +1,4 @@
-import { LEAD_CHANNELS, type LeadChannel } from '../services/leadService';
+import { LEAD_CHANNELS, type LeadChannel } from '@shared/leadChannels';
 
 const CHANNEL_KEY = 'leads:last-manual-channel';
 

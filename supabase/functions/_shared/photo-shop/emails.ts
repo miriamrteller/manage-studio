@@ -26,6 +26,7 @@ import { payDirectHow, payDirectWaysText, studioPayDirect } from "./pay-direct.t
 import { asksForProof, isPayDirectMethod, type PayDirect } from "../email-dist/paymentMethods.js";
 import { proofReminderDue } from "./payment-proof.ts";
 import { resolveEmailLanguage } from "../resolve-email-language.ts";
+import { CLIENT_PORTAL_PATH, photoOrderPaymentPath } from "../email-dist/appPaths.js";
 
 interface Loaded {
   order: {
@@ -204,7 +205,7 @@ const shootUrl = (l: Loaded) =>
   `${tenantBaseUrl(l.tenant as { subdomain: string; custom_domain?: string | null })}/admin/jobs/${l.order.engagement_id}`;
 /** The order's own payment page in the client's portal (pick Bit / bank transfer, send the screenshot). */
 const payPageUrl = (l: Loaded) =>
-  `${tenantBaseUrl(l.tenant as { subdomain: string; custom_domain?: string | null })}/dashboard/portal/photo-order/${l.order.engagement_id}/${l.order.id}`;
+  `${tenantBaseUrl(l.tenant as { subdomain: string; custom_domain?: string | null })}${photoOrderPaymentPath(l.order.engagement_id, l.order.id)}`;
 const money = (l: Loaded, language: Lang = lang(l.tenant)) =>
   formatCurrency(l.order.total_minor, l.order.currency, language);
 
@@ -301,7 +302,7 @@ export async function notifyClientPhotoOrderDelivered(service: SupabaseClient, o
     studioName: l.tenant.name as string,
     photoCount: l.order.photo_count,
     downloadUrl: l.order.delivery_url,
-    portalUrl: `${tenantBaseUrl(l.tenant as { subdomain: string; custom_domain?: string | null })}/dashboard/portal`,
+    portalUrl: `${tenantBaseUrl(l.tenant as { subdomain: string; custom_domain?: string | null })}${CLIENT_PORTAL_PATH}`,
     // The studio's own words (owner, 17 Dec 2026).
     words: ownWordsFor(l.tenant.email_texts, "photos_delivered", language === "he" ? "he" : "en"),
   });

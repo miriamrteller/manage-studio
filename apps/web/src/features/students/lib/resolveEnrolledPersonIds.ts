@@ -1,5 +1,5 @@
 import { TenantDB } from '@/lib/db';
-import { NON_TERMINAL_ENGAGEMENT_STATUSES } from '@/features/enrolment/lib/enrolmentTransitions';
+import { NON_TERMINAL_ENGAGEMENT_STATUSES } from '@shared/enrolmentStatuses';
 import type { Tenant } from '@shared/schemas';
 
 /** Non-terminal engagement statuses used for student-list enrolment scope. */

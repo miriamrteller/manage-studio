@@ -6,9 +6,9 @@ import { withMonitoring } from "../_shared/monitoring.ts";
 import {
   buildProblemReportEmail,
   DEFAULT_SUPPORT_EMAIL,
-  FEEDBACK_KINDS,
   MAX_REPORT_CHARS,
 } from "../_shared/problem-report-email.ts";
+import { FEEDBACK_KINDS } from "../_shared/email-dist/feedback.js";
 
 /**
  * notify-problem-report — a studio admin's "Send feedback" (bug, idea or help).

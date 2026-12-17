@@ -3,8 +3,8 @@ import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { AdminRoute } from '@/layouts/RouteGuards';
 import { isPlatformAppHost } from '@/lib/resolveTenantSubdomain';
+import { SMUGMUG_CALLBACK_PATH } from '@shared/appPaths';
 import {
-  SMUGMUG_CALLBACK_PATH,
   SMUGMUG_SETTINGS_PATH,
   SmugMugActionError,
   SmugMugService,

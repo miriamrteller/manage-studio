@@ -15,13 +15,12 @@ import { useHasFeature } from '@/hooks/useHasFeature';
 import { useLeads } from '../hooks/useLeads';
 import { ConvertLeadPanel, SendLeadQuoteButton } from '@/features/jobs/components/ConvertLeadPanel';
 import { CreateQuoteButton } from '@/features/quotes/components/CreateQuoteButton';
+import { LEAD_CHANNELS, type LeadChannel } from '@shared/leadChannels';
 import {
-  LEAD_CHANNELS,
   LeadDeleteError,
   isConvertedLead,
   stagesFor,
   type Lead,
-  type LeadChannel,
   type LeadStage,
 } from '../services/leadService';
 import { LeadEnrolmentLink } from './LeadEnrolmentLink';

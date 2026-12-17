@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { ISSUED_DOCUMENT_KINDS } from './documentKind.js';
+import { ENGAGEMENT_STATUSES } from './enrolmentStatuses.js';
 
 /**
  * Zod schemas for type-safe validation
@@ -414,7 +415,7 @@ export const EngagementSchema = z.object({
   age_review_note: z.string().max(1000).nullable().optional(),
   age_at_season_start: z.number().int().nonnegative().nullable().optional(),
   status: z
-    .enum(['pending_payment', 'active', 'admin_review', 'pending_offer', 'cancelled', 'withdrawn', 'pending_waiver'])
+    .enum(ENGAGEMENT_STATUSES)
     .default('pending_payment'),
   payment_received_at: TimestampSchema.nullable().optional(),
   cancelled_at: TimestampSchema.nullable().optional(),

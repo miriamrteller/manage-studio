@@ -23,6 +23,7 @@ import { formatPackagePrice } from '@/lib/formatPackagePrice';
 import { useWorkModes } from '@/hooks/useWorkModes';
 import { enquirePath } from '@/lib/enquirePath';
 import type { PublicOffering } from '@/schemas';
+import { CLIENT_PORTAL_PATH } from '@shared/appPaths';
 
 const VERTICAL_ICON = { dance: Music, generic: Store, photographer: Camera, beautician: Sparkles } as const;
 const PREVIEW_COUNT = 3;
@@ -60,7 +61,7 @@ export default function HomePage() {
   const roles = user?.role ?? [];
   const isAdmin = roles.includes('tenant_admin');
   const portalPath = hasParentRole(roles)
-    ? '/dashboard/portal'
+    ? CLIENT_PORTAL_PATH
     : roles.some((r) => r === 'student' || r === 'adult_student')
       ? '/dashboard/student'
       : null;

@@ -6,12 +6,12 @@ import {
   listGalleryPhotos,
   MOCK_PHOTO_COUNT,
   mockGalleryPhotos,
-  PHOTO_SHOP_BUCKET,
   PREVIEW_URL_SECONDS,
   SMUGMUG_OPEN_TO_CLIENTS,
   uploadedPhotoSource,
 } from "./gallery.ts";
 import { orderPersonId, photoOrderLabel, resolveOrderItems, resolveProductItems } from "./order-items.ts";
+import { PHOTO_SHOP_BUCKET } from "../email-dist/storageBuckets.js";
 
 const gallery = mockGalleryPhotos("g");
 

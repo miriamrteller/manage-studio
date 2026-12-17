@@ -1,5 +1,6 @@
 import { supabase } from '@/lib/supabase';
 import { parseFunctionInvokeBody } from '@/lib/parseFunctionInvokeError';
+import { CLIENT_PORTAL_PATH } from '@shared/appPaths';
 
 /** "Send shop link": a link that signs the shoot's client straight in for 3 days. */
 export interface PhotoShopLink {
@@ -61,16 +62,13 @@ export const PhotoShopLinkService = {
   },
 };
 
-/** Same as CLIENT_PORTAL_PATH (BackToPortalButton.tsx). */
-const CLIENT_PORTAL = '/dashboard/portal';
-
 /**
  * Where the link lands: that shoot's photo shop on its own page (/photos/:id). Without a
  * shoot, the photo shop tab of the client's page.
  */
 export function shopGalleryPath(engagementId: string | null): string {
   if (engagementId) return `/photos/${encodeURIComponent(engagementId)}`;
-  return `${CLIENT_PORTAL}?tab=shop`;
+  return `${CLIENT_PORTAL_PATH}?tab=shop`;
 }
 
 /** The message the studio sends with the link (email body / WhatsApp text). */

@@ -12122,7 +12122,6 @@ export const APP_PAGES: Record<string, AppPage> = {
    },
    {
     "part": "Back to portal button",
-    "shared": true,
     "en": [
      "Back to my account",
      "Sign in to my account"
@@ -13087,7 +13086,6 @@ export const APP_PAGES: Record<string, AppPage> = {
    },
    {
     "part": "Back to portal button",
-    "shared": true,
     "en": [
      "Back to my account",
      "Sign in to my account"
@@ -13315,18 +13313,6 @@ export const APP_PAGES: Record<string, AppPage> = {
     ]
    },
    {
-    "part": "Back to portal button",
-    "shared": true,
-    "en": [
-     "Back to my account",
-     "Sign in to my account"
-    ],
-    "he": [
-     "חזרה לחשבון שלי",
-     "כניסה לחשבון שלי"
-    ]
-   },
-   {
     "part": "Job payment format",
     "shared": true,
     "en": [
@@ -13379,7 +13365,6 @@ export const APP_PAGES: Record<string, AppPage> = {
    },
    {
     "part": "Back to portal button",
-    "shared": true,
     "en": [
      "Back to my account",
      "Sign in to my account"
@@ -13580,18 +13565,6 @@ export const APP_PAGES: Record<string, AppPage> = {
     ],
     "he": [
      "אנו משתמשים בפרטים שלכם רק לטיפול בפנייה ובהרשמה."
-    ]
-   },
-   {
-    "part": "Back to portal button",
-    "shared": true,
-    "en": [
-     "Back to my account",
-     "Sign in to my account"
-    ],
-    "he": [
-     "חזרה לחשבון שלי",
-     "כניסה לחשבון שלי"
     ]
    },
    {

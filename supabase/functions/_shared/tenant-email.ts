@@ -1,4 +1,5 @@
 import type { SupabaseClient } from "https://esm.sh/@supabase/supabase-js@2.105.3";
+import { SELF_SERVE_SIGNUP_METADATA } from "./email-dist/selfServeSignup.js";
 
 export interface TenantEmailConfig {
   id: string;
@@ -39,9 +40,6 @@ export function platformEmailConfig(language: "en" | "he" = "en"): TenantEmailCo
     accent_color: "#21D1C2",
   };
 }
-
-/** user_metadata.signup on an account made by "Create your studio" (apps/web selfServeSignup.ts). */
-export const SELF_SERVE_SIGNUP_METADATA = "self_serve_studio";
 
 export function isPlatformEmailConfig(config: TenantEmailConfig): boolean {
   return config.id === "";

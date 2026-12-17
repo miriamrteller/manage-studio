@@ -16,7 +16,7 @@ import {
   normaliseCustomDomain,
   platformAppUrl,
 } from '../../../../supabase/functions/_shared/tenant-url.ts';
-import { SMUGMUG_CALLBACK_PATH } from '../../../../supabase/functions/_shared/photo-shop/smugmug/oauth.ts';
+import { SMUGMUG_CALLBACK_PATH } from '@shared/appPaths';
 
 const FUNCTIONS_DIR = resolve(__dirname, '../../../../supabase/functions');
 

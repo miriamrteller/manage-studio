@@ -1,7 +1,7 @@
 import { createContext, useCallback, useContext, useMemo, useState, type ReactNode } from 'react';
 import { useCurrentUser } from '@/hooks/useCurrentUser';
 import { canReportProblems } from '@/lib/monitoring';
-import type { FeedbackKind } from '@/lib/monitoring/sendFeedback';
+import type { FeedbackKind } from '@shared/feedback';
 import { ReportProblemDialog } from './ReportProblemDialog';
 
 type ReportProblemValue = {

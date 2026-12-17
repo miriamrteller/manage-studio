@@ -1,5 +1,6 @@
 import { supabase } from '@/lib/supabase';
 import { parseFunctionInvokeBody } from '@/lib/parseFunctionInvokeError';
+import { SMUGMUG_CALLBACK_PATH } from '@shared/appPaths';
 
 /**
  * Photo shop: the studio's own SmugMug connection (beta, flag billing:photo_shop).
@@ -9,7 +10,6 @@ import { parseFunctionInvokeBody } from '@/lib/parseFunctionInvokeError';
 
 /** The fixed SmugMug callback, the same for every studio (photographers type it into SmugMug). */
 export const SMUGMUG_APP_URL = 'https://app.opalswift.com';
-export const SMUGMUG_CALLBACK_PATH = '/admin/setup/integrations/smugmug/callback';
 export const SMUGMUG_CALLBACK_URL = `${SMUGMUG_APP_URL}${SMUGMUG_CALLBACK_PATH}`;
 export const SMUGMUG_SITE_URL = 'https://www.smugmug.com';
 export const SMUGMUG_APPLY_URL = 'https://api.smugmug.com/api/developer/apply';

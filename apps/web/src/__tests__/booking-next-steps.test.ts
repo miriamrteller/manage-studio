@@ -7,8 +7,8 @@
  */
 import { describe, expect, it, vi } from 'vitest';
 import type { SupabaseClient } from '@supabase/supabase-js';
+import { CLIENT_PORTAL_PATH } from '@shared/appPaths';
 import {
-  CLIENT_PORTAL_PATH,
   depositRequestIdFromAcceptResult,
   resolveJobNextStep,
   resolveQuoteNextSteps,

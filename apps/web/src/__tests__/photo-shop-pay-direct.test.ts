@@ -17,7 +17,8 @@ import {
   buildStudioOrderEmail,
   buildStudioProofEmail,
 } from '../../../../supabase/functions/_shared/photo-shop/email-copy.ts';
-import { hasPayDirect, joinWithOr, payDirectWays, photoOrderPaymentPath } from '@/features/jobs/services/clientPhotoShopService';
+import { hasPayDirect, joinWithOr, payDirectWays } from '@/features/jobs/services/clientPhotoShopService';
+import { photoOrderPaymentPath } from '@shared/appPaths';
 
 const all = {
   accepts_bit: true, bit_phone: '050-0000000',

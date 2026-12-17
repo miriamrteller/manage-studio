@@ -21,13 +21,13 @@ import {
   type ClientPhotoOrder,
   hasPayDirect,
   payDirectWays,
-  photoOrderPaymentPath,
   type PhotoPayBy,
   type PhotoProductLine,
 } from '../services/clientPhotoShopService';
 import { formatDueDate } from '../lib/jobPaymentFormat';
 import { payWaysLabel } from '../lib/payDirectLabel';
 import { formatCurrency } from '@shared/format';
+import { photoOrderPaymentPath } from '@shared/appPaths';
 
 const galleryKey = (id: string) => ['client-photo-shop', id] as const;
 

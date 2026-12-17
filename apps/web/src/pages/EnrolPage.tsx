@@ -18,6 +18,7 @@ import {
   loadEnrolmentResume,
   type EnrolmentResumeState,
 } from '@/features/enrolment/lib/enrolmentResumeState';
+import { CLIENT_PORTAL_PATH } from '@shared/appPaths';
 
 export default function EnrolPage() {
   const { t } = useTranslation();
@@ -32,7 +33,7 @@ export default function EnrolPage() {
       clearEnrollmentIntent();
       if (user && hasParentRole(user.role)) {
         await queryClient.invalidateQueries({ queryKey: ['parent-portal'] });
-        navigate('/dashboard/portal', { state: buildPortalHighlightState(enrolment) });
+        navigate(CLIENT_PORTAL_PATH, { state: buildPortalHighlightState(enrolment) });
         return;
       }
       navigate('/classes');

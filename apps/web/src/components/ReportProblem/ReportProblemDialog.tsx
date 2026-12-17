@@ -6,7 +6,8 @@ import { Label } from '@/components/ui/label';
 import { Modal } from '@/components/ui/modal';
 import { Textarea } from '@/components/ui/textarea';
 import { SCREENSHOT_TYPES, checkScreenshot } from '@/lib/monitoring';
-import { FEEDBACK_KINDS, sendFeedback, type FeedbackKind } from '@/lib/monitoring/sendFeedback';
+import { FEEDBACK_KINDS, type FeedbackKind } from '@shared/feedback';
+import { sendFeedback } from '@/lib/monitoring/sendFeedback';
 
 // Loaded only when the admin opens "Hide details", so it adds nothing to the normal app load.
 const ScreenshotRedactor = lazy(() => import('./ScreenshotRedactor').then((m) => ({ default: m.ScreenshotRedactor })));

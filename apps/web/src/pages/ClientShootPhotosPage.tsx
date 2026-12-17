@@ -2,7 +2,7 @@ import { Link, useParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { ClientPhotoShop } from '@/features/jobs/components/ClientPhotoShop';
 import { useClientPhotoShopOpen } from '@/features/jobs/hooks/useClientPhotoShopOpen';
-import { CLIENT_PORTAL_PATH } from '@/features/jobs/components/BackToPortalButton';
+import { CLIENT_PORTAL_PATH } from '@shared/appPaths';
 
 /**
  * /photos/:engagementId — one shoot's gallery in the photo shop, on its own page: where

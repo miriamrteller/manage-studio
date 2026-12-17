@@ -22,6 +22,7 @@ import {
   type ShopEmailLine,
 } from "./email-copy.ts";
 import { resolveEmailLanguage } from "../resolve-email-language.ts";
+import { CLIENT_PORTAL_PATH } from "../email-dist/appPaths.js";
 
 interface Loaded {
   order: {
@@ -135,7 +136,7 @@ export async function notifyFamilyShopOrderReady(service: SupabaseClient, orderI
     studioName: l.tenant.name as string,
     forName: l.forName,
     lines: l.lines,
-    portalUrl: `${baseUrl(l.tenant)}/dashboard/portal`,
+    portalUrl: `${baseUrl(l.tenant)}${CLIENT_PORTAL_PATH}`,
   });
   return sendLoggedAnnouncement(service, {
     tenant: l.tenant,

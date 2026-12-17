@@ -54,6 +54,8 @@ const CLASS_CHARGE_HOME = 'packages/shared/src/classCharge.ts';
 const OWED_HOME = 'packages/shared/src/owed.ts';
 const VAT_HOME = 'packages/shared/src/vat.ts';
 const JOB_PAYMENT_STATE_HOME = 'packages/shared/src/jobPaymentRequestState.ts';
+const APP_PATHS_HOME = 'packages/shared/src/appPaths.ts';
+const STORAGE_BUCKETS_HOME = 'packages/shared/src/storageBuckets.ts';
 
 const PERCENTAGE = /percent|pct|rate|\w\s*\/\s*\w+\)\s*\*\s*100/i;
 
@@ -133,26 +135,33 @@ describe('payment requests have one home', () => {
   });
 });
 
+describe('shared addresses and buckets have one home', () => {
+  /** Every page's address, listed in full: the routes and the assistant's map of them. */
+  const ROUTE_TABLES = ['supabase/functions/_shared/app-map.ts', 'supabase/functions/_shared/app-pages.ts'];
+
+  it('writes the client portal and SmugMug callback addresses only in packages/shared/src/appPaths.ts', () => {
+    const matches = (line: string) => /['"`]\/(dashboard\/portal|admin\/setup\/integrations\/smugmug\/callback)\b/.test(line);
+    const copies = copiesOutsideHome({ home: APP_PATHS_HOME, matches });
+    expect(copies.filter((copy) => !ROUTE_TABLES.some((table) => copy.startsWith(`${table}:`)))).toEqual([]);
+  });
+
+  it('names the shared storage buckets only in packages/shared/src/storageBuckets.ts', () => {
+    const matches = (line: string) => /\.from\(\s*['"](photo-shop-photos|feedback-screenshots)['"]/.test(line);
+    expect(copiesOutsideHome({ home: STORAGE_BUCKETS_HOME, matches })).toEqual([]);
+  });
+});
+
 describe('the app and the server share one definition of each shape and list', () => {
   /** Written in both, still to move to packages/shared (see the roadmap). Only ever shrinks. */
   const STILL_TO_MOVE = [
     'AssistantPrefill',
     'AssistantReply',
     'BusyInterval',
-    'CLIENT_PORTAL_PATH',
     'ClassTrialStatus',
-    'ENROLMENT_BLOCKING_DUPLICATE_STATUSES',
     'EnrolmentWaiverGateResult',
-    'FEEDBACK_KINDS',
-    'FeedbackKind',
     'GalleryCheckItem',
     'JobNextStep',
-    'LEAD_CHANNELS',
-    'LeadChannel',
     'LeadTrialSummary',
-    'PHOTO_SHOP_BUCKET',
-    'SELF_SERVE_SIGNUP_METADATA',
-    'SMUGMUG_CALLBACK_PATH',
     'SmugMugAlbum',
     'TrialState',
   ];
