@@ -10,10 +10,9 @@ import {
   TrialService,
   trialPickable,
   trialSuggestions,
-  type ClassTrialStatus,
-  type LeadTrialSummary,
   type TrialClass,
 } from './trialService';
+import type { ClassTrialStatus, LeadTrialSummary } from '@shared/trials';
 import { localeFor } from '@shared/format';
 
 /** Pure: "Wed 9 Dec" in the admin's language. */

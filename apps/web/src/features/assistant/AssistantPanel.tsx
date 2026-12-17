@@ -3,7 +3,8 @@ import { useTranslation } from 'react-i18next';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { MessageCircle, X } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import { askAssistant, type AssistantPrefill, type AssistantReply, type AssistantTurn } from './askAssistant';
+import type { AssistantPrefill, AssistantReply } from '@shared/assistantReply';
+import { askAssistant, type AssistantTurn } from './askAssistant';
 import type { AssistantExchange } from './AssistantContext';
 import { useAssistantMenu } from './useAssistantMenu';
 

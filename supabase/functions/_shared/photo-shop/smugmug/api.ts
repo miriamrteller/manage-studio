@@ -14,6 +14,7 @@
  * The live check with a photographer's real key confirms the names.
  */
 import { oauthHeader, SmugMugError, type SmugMugKeys, type SmugMugOAuthDeps, type SmugMugToken } from "./oauth.ts";
+import type { GalleryCheckItem, SmugMugAlbum } from "../../email-dist/smugmug.js";
 
 export const SMUGMUG_API_ORIGIN = "https://api.smugmug.com";
 const TIMEOUT_MS = 15_000;
@@ -115,12 +116,6 @@ async function readAll(reader: SmugMugReader, path: string, key: string, max: nu
   return out.slice(0, max);
 }
 
-export interface SmugMugAlbum {
-  key: string;
-  name: string;
-  imageCount: number | null;
-}
-
 export class SmugMugShapeError extends Error {
   constructor(public readonly code: "albums_unavailable" | "album_not_found" | "photos_unavailable") {
     super(code);
@@ -163,16 +158,6 @@ export async function getAlbum(reader: SmugMugReader, albumKey: string): Promise
     if (e instanceof SmugMugError && e.status === 404) throw new SmugMugShapeError("album_not_found");
     throw e;
   }
-}
-
-/** One gallery setting the check looked at. `ok` false keeps the gallery locked. */
-export interface GalleryCheckItem {
-  code: "watermark" | "largest_size" | "downloads" | "photos" | "preview_public" | "original_hidden" | "some_private";
-  ok: boolean;
-  /** What SmugMug reported, e.g. "Large" (never a URL). */
-  value?: string;
-  /** photos only: why none could be read ("empty", "videos_only" or "unreadable"). */
-  detail?: "empty" | "videos_only" | "unreadable";
 }
 
 export interface SmugMugPhoto {

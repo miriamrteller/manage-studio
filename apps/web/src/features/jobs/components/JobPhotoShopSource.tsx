@@ -4,12 +4,8 @@ import { DirectionProvider } from '@base-ui/react/direction-provider';
 import { useTranslation } from 'react-i18next';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Button } from '@/components/ui/button';
-import {
-  SmugMugActionError,
-  SmugMugService,
-  type GalleryCheckItem,
-  type SmugMugAlbum,
-} from '@/features/settings/services/smugmugService';
+import type { GalleryCheckItem, SmugMugAlbum } from '@shared/smugmug';
+import { SmugMugActionError, SmugMugService } from '@/features/settings/services/smugmugService';
 import { formatDueDate } from '../lib/jobPaymentFormat';
 import type { JobPhotoShop } from '../services/photoShopService';
 import { JobPhotoShopPhotos } from './JobPhotoShopPhotos';

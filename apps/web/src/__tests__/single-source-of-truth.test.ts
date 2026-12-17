@@ -152,20 +152,6 @@ describe('shared addresses and buckets have one home', () => {
 });
 
 describe('the app and the server share one definition of each shape and list', () => {
-  /** Written in both, still to move to packages/shared (see the roadmap). Only ever shrinks. */
-  const STILL_TO_MOVE = [
-    'AssistantPrefill',
-    'AssistantReply',
-    'BusyInterval',
-    'ClassTrialStatus',
-    'EnrolmentWaiverGateResult',
-    'GalleryCheckItem',
-    'JobNextStep',
-    'LeadTrialSummary',
-    'SmugMugAlbum',
-    'TrialState',
-  ];
-
   const DECLARATION = /^export\s+(?:interface|type|const)\s+([A-Za-z_]\w*)/;
 
   function declaredIn(root: string): Set<string> {
@@ -180,10 +166,10 @@ describe('the app and the server share one definition of each shape and list', (
     );
   }
 
-  it('declares nothing new in both apps/web and supabase/functions', () => {
+  it('declares nothing in both apps/web and supabase/functions', () => {
     const server = declaredIn('supabase/functions');
     const inBoth = [...declaredIn('apps/web/src')].filter((name) => server.has(name)).sort();
-    expect(inBoth).toEqual(STILL_TO_MOVE);
+    expect(inBoth).toEqual([]);
   });
   /** Copied from packages/shared into the server, still to replace with the shared one. Only ever shrinks. */
   const SERVER_COPIES_STILL_TO_REMOVE = [

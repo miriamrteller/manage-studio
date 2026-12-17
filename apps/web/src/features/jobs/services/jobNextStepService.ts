@@ -1,9 +1,5 @@
 import { safePayPath, safePortalPath } from '../lib/bookingFlowPaths';
-
-/** Where a client goes after signing a job contract (job-next-step). */
-export type JobNextStep =
-  | { next: 'pay_deposit'; payPath: string; amountMinor: number; currency: string }
-  | { next: 'portal'; portalPath: string };
+import type { JobNextStep } from '@shared/jobNextStep';
 
 /**
  * Asks the server for the next step, authorised by the same WaiverToken the

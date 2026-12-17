@@ -1,29 +1,7 @@
 import { supabase } from '@/lib/supabase';
 import { parseFunctionInvokeBody } from '@/lib/parseFunctionInvokeError';
 
-/** Same shapes as supabase/functions/_shared/assistant.ts (AssistantReply). */
-export type AssistantPrefill =
-  | {
-      kind: 'new_shoot';
-      clientName?: string;
-      clientEmail?: string;
-      clientPhone?: string;
-      packageName?: string;
-      startsAt?: string;
-      location?: string;
-    }
-  | { kind: 'package'; name?: string; price?: string; durationHours?: string };
-
-export interface AssistantReply {
-  answer: string;
-  guideIds: string[];
-  showMe: string | null;
-  /** A page "Show me" opens when no guide covers the question (from the app map). */
-  openPage?: string | null;
-  unknown: boolean;
-  unknownReason: 'missing_guide' | 'off_topic' | null;
-  prefill: AssistantPrefill | null;
-}
+import type { AssistantReply } from '@shared/assistantReply';
 
 export interface AssistantTurn {
   role: 'user' | 'assistant';

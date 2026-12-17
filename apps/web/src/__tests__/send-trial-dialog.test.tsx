@@ -34,7 +34,7 @@ vi.mock('@/lib/supabase', () => ({ supabase: { functions: { invoke }, from } }))
 vi.mock('@/hooks/useTenant', () => ({ useTenant: () => ({ id: 'T1' }) }));
 
 import { SendTrialDialog } from '@/features/client-actions/SendTrialDialog';
-import type { LeadTrialSummary } from '@/features/client-actions/trialService';
+import type { LeadTrialSummary } from '@shared/trials';
 import { TrialForNewClient } from '@/features/client-actions/TrialForNewClient';
 
 const A = 'a0000000-0000-4000-8000-000000000001';

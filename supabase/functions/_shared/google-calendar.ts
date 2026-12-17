@@ -5,6 +5,7 @@
  * GOOGLE_CALENDAR_MOCK=true in dev to short-circuit all network calls (mirrors GROW_MOCK).
  */
 import type { SupabaseClient } from "https://esm.sh/@supabase/supabase-js@2.105.3";
+import type { BusyInterval } from "./email-dist/calendar.js";
 
 const CLIENT_ID = Deno.env.get("GOOGLE_CALENDAR_CLIENT_ID") ?? "";
 const CLIENT_SECRET = Deno.env.get("GOOGLE_CALENDAR_CLIENT_SECRET") ?? "";
@@ -143,11 +144,6 @@ export async function getValidAccessToken(
     p_expires_at: refreshed.expiresAt,
   });
   return { accessToken: refreshed.accessToken, calendarId };
-}
-
-export interface BusyInterval {
-  start: string;
-  end: string;
 }
 
 /**

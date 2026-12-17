@@ -4,16 +4,12 @@
  * between 08:00 and 20:00 (studio time) adds up to 4 hours or more, so one
  * short appointment does not grey out a whole day.
  */
+import type { BusyInterval } from '@shared/calendar';
 export const BUSY_DAY_TIME_ZONE = 'Asia/Jerusalem';
 export const BUSY_DAY_MINUTES = 4 * 60;
 const DAY_START_HOUR = 8;
 const DAY_END_HOUR = 20;
 const STEP_MINUTES = 15;
-
-export interface BusyInterval {
-  start: string;
-  end: string;
-}
 
 const partsFormatter = new Intl.DateTimeFormat('en-CA', {
   timeZone: BUSY_DAY_TIME_ZONE,
