@@ -1,8 +1,8 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/button';
-import { parseMajorToMinor, type QuoteLineDraft } from '../lib/quoteSchemas';
-import { minorToMajorInput } from '../lib/quoteFormat';
+import { type QuoteLineDraft } from '../lib/quoteSchemas';
+import { amountInputFromMinor, parseAmountInput } from '@shared/money';
 
 interface QuoteLineRowProps {
   index: number;
@@ -13,8 +13,8 @@ interface QuoteLineRowProps {
 
 export function QuoteLineRow({ index, line, onChange, onRemove }: QuoteLineRowProps) {
   const { t } = useTranslation();
-  const [priceText, setPriceText] = useState(() => minorToMajorInput(line.unit_price_minor));
-  const priceValid = parseMajorToMinor(priceText) !== null;
+  const [priceText, setPriceText] = useState(() => amountInputFromMinor(line.unit_price_minor, { allowZero: true }));
+  const priceValid = parseAmountInput(priceText, { allowZero: true }) !== null;
   const id = (field: string) => `quote-line-${index}-${field}`;
 
   return (
@@ -52,7 +52,7 @@ export function QuoteLineRow({ index, line, onChange, onRemove }: QuoteLineRowPr
           value={priceText}
           onChange={(e) => {
             setPriceText(e.target.value);
-            const minor = parseMajorToMinor(e.target.value);
+            const minor = parseAmountInput(e.target.value, { allowZero: true });
             if (minor !== null) onChange({ ...line, unit_price_minor: minor });
           }}
         />

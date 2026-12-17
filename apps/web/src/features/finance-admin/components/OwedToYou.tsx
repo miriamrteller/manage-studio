@@ -10,7 +10,7 @@ import { useTenant } from '@/hooks/useTenant';
 import { personPagePath } from '@/features/people/lib/personPagePath';
 import { friendlyError } from '@/lib/userError';
 import { useOwed } from '../hooks/useOwed';
-import { filterOwedClients, owedTotalMinor, type OwedClient, type OwedSort } from '../lib/owed';
+import { filterOwedClients, owedTotalMinor, type OwedClient, type OwedSort } from '@shared/owed';
 import { OwedItemRow, owedDate } from './OwedItemRow';
 
 /**

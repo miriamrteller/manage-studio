@@ -25,6 +25,7 @@ import { ensureClientLogin, sessionForEmail } from "../_shared/client-login.ts";
 import { sendLoggedAnnouncement } from "../_shared/logged-announcement.ts";
 import { TENANT_SENDER_COLUMNS } from "../_shared/notification-from.ts";
 import { buildClientShopLinkEmail } from "../_shared/photo-shop/email-copy.ts";
+import { ownWordsFor } from "../_shared/email-dist/emailTexts.js";
 import { createShopLink, LINK_DAYS, sha256Hex } from "../_shared/photo-shop/shop-link.ts";
 import { resolveEmailLanguage } from "../_shared/resolve-email-language.ts";
 
@@ -102,7 +103,7 @@ Deno.serve(withMonitoring("photo-shop-link", async (req) => {
   let emailed = false;
   const { data: tenant } = await service
     .from("tenants")
-    .select(`id, name, language_default, primary_color, accent_color, ${TENANT_SENDER_COLUMNS}`)
+    .select(`id, name, language_default, primary_color, accent_color, email_texts, ${TENANT_SENDER_COLUMNS}`)
     .eq("id", client.tenantId)
     .maybeSingle();
   if (tenant) {
@@ -119,6 +120,8 @@ Deno.serve(withMonitoring("photo-shop-link", async (req) => {
       studioName: t.name as string,
       url,
       days: LINK_DAYS,
+      // The studio's own words (owner, 17 Dec 2026).
+      words: ownWordsFor(t.email_texts, "shop_link", language === "he" ? "he" : "en"),
     });
     emailed = await sendLoggedAnnouncement(service, {
       tenant: t,

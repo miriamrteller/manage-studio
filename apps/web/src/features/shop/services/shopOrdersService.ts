@@ -1,7 +1,7 @@
 import { supabase } from '@/lib/supabase';
 import { currentClientLanguage } from '@/lib/clientLanguage';
 import { errorBodyFrom } from '@/features/crm/components/InquiryForm';
-import type { ClassCouponResult } from '@/features/enrolment/lib/checkoutBootstrapTypes';
+import type { ClassCouponResult } from '@shared/checkout';
 
 /**
  * Studio shop orders (beta, flag billing:studio_shop). Families order in the portal and pay

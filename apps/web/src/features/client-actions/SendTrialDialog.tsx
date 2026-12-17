@@ -4,6 +4,8 @@ import type { TFunction } from 'i18next';
 import { Modal } from '@/components/ui/modal';
 import { Button } from '@/components/ui/button';
 import { ClassLinkPicker, type PickableClass } from './ClassLinkPicker';
+import { EditEmailSection } from '@/features/email-texts/EditEmailSection';
+import { useReleasedEditableEmail } from '@/features/email-texts/useEditableEmail';
 import {
   TrialService,
   trialPickable,
@@ -115,8 +117,15 @@ export function SendTrialDialog({
   const [results, setResults] = useState<Array<{ key: string; ok: boolean; text: string }> | null>(null);
   const className = (id: string) => pickable.find((c) => c.id === id)?.name ?? '';
 
+  // The studio's own words in the trial link email (owner, 17 Dec 2026).
+  const words = useReleasedEditableEmail('trial_offer');
+
   const send = async () => {
     setSending(true);
+    if (!(await words.save())) {
+      setSending(false);
+      return;
+    }
     const out: Array<{ key: string; ok: boolean; text: string }> = [];
     for (const r of targets) {
       const mine = chosen.filter((id) => {
@@ -172,6 +181,9 @@ export function SendTrialDialog({
             notes={notes}
             disabledIds={disabledIds}
           />
+        )}
+        {!finished && targets.length > 0 && (
+          <EditEmailSection ed={words} disabled={sending} hint={t('email_texts.hint_trial_offer')} />
         )}
         {!finished && previews.length > 0 && (
           <details className="rounded border p-2" open>

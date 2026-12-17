@@ -1,6 +1,8 @@
 import { BaseService } from '@/services/base.service';
-import type { ClassCouponResult, ClassDiscountLine } from '@/features/enrolment/lib/checkoutBootstrapTypes';
-import type { ManualPaymentMethod } from '@/features/finance/lib/manualPaymentMethods';
+import type { ClassCouponResult } from '@shared/checkout';
+import type { ClassDiscountLine } from '@shared/classCharge';
+import type { JobPaymentRequestStatus } from '@shared/jobPayments';
+import type { ManualPaymentMethod } from '@shared/paymentMethods';
 import { supabase } from '@/lib/supabase';
 import { functionInvokeErrorMessage, parseFunctionInvokeBody } from '@/lib/parseFunctionInvokeError';
 
@@ -12,14 +14,6 @@ import { functionInvokeErrorMessage, parseFunctionInvokeBody } from '@/lib/parse
  * ledger (payments + audit_log) deterministically.
  */
 
-export const JOB_PAYMENT_REQUEST_STATUSES = [
-  'pending',
-  'sent',
-  'paid',
-  'cancelled',
-  'refunded_manual',
-] as const;
-export type JobPaymentRequestStatus = (typeof JOB_PAYMENT_REQUEST_STATUSES)[number];
 
 export interface JobPaymentRequest {
   id: string;

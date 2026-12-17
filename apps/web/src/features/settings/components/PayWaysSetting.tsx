@@ -7,8 +7,7 @@ import { Switch } from '@/components/ui/switch';
 import { Banknote, Check, CreditCard, Eye, FileText, Landmark, Smartphone, type LucideIcon } from 'lucide-react';
 import { useTenantLegalProfile } from '@/legal/useLegalDocument';
 import { usePhotoShopEnabled, useStudioPhotoShopDefaults } from '@/features/jobs/hooks/usePhotoShop';
-import { PAY_TEXT_MAX, bitPhoneInput } from '@/features/jobs/services/photoShopService';
-import { PROOF_METHODS, type PayDirectWay } from '@/features/jobs/services/clientPhotoShopService';
+import { bitPhoneInput, PAY_DETAILS_MAX, PROOF_METHODS, type PayDirectWay } from '@shared/paymentMethods';
 import { payWaysLabel } from '@/features/jobs/lib/payDirectLabel';
 import { useStudioPayWays } from '@/features/pay-direct/useStudioPayWays';
 import { friendlyError } from '@/lib/userError';
@@ -94,11 +93,11 @@ function PayWaysForm({
         accepts_bit: bit,
         bit_phone: shownBitPhone.trim() || null,
         accepts_bank: bankOn,
-        bank_details: bank.trim().slice(0, PAY_TEXT_MAX) || null,
+        bank_details: bank.trim().slice(0, PAY_DETAILS_MAX) || null,
         accepts_cash: cashOn,
-        cash_instructions: cash.trim().slice(0, PAY_TEXT_MAX) || null,
+        cash_instructions: cash.trim().slice(0, PAY_DETAILS_MAX) || null,
         accepts_cheque: chequeOn,
-        cheque_instructions: cheque.trim().slice(0, PAY_TEXT_MAX) || null,
+        cheque_instructions: cheque.trim().slice(0, PAY_DETAILS_MAX) || null,
       });
       if (photoShopCard) await photoShopCard.save(card);
       setSaved(true);
@@ -148,7 +147,7 @@ function PayWaysForm({
         <PayWay id={`${id}-bank`} icon={Landmark} label={t('settings.photo_shop.accepts_bank')}
           hint={t('settings.photo_shop.bank_hint')} on={bankOn} onToggle={touch(setBankOn)}>
           <label htmlFor={`${id}-bank-details`} className="block text-sm font-medium">{t('settings.photo_shop.bank_details')}</label>
-          <Textarea id={`${id}-bank-details`} rows={4} maxLength={PAY_TEXT_MAX}
+          <Textarea id={`${id}-bank-details`} rows={4} maxLength={PAY_DETAILS_MAX}
             placeholder={t('settings.photo_shop.bank_details_placeholder')} aria-describedby={`${id}-bank-note`}
             value={bank} onChange={(e) => touch(setBank)(e.target.value)} />
           <p id={`${id}-bank-note`} className="text-xs text-muted-foreground">
@@ -158,13 +157,13 @@ function PayWaysForm({
         <PayWay id={`${id}-cash`} icon={Banknote} label={t('settings.photo_shop.accepts_cash')}
           hint={t('settings.photo_shop.cash_hint')} on={cashOn} onToggle={touch(setCashOn)}>
           <label htmlFor={`${id}-cash-text`} className="block text-sm font-medium">{t('settings.photo_shop.cash_instructions')}</label>
-          <Input id={`${id}-cash-text`} maxLength={PAY_TEXT_MAX} placeholder={t('settings.photo_shop.cash_placeholder')}
+          <Input id={`${id}-cash-text`} maxLength={PAY_DETAILS_MAX} placeholder={t('settings.photo_shop.cash_placeholder')}
             value={cash} onChange={(e) => touch(setCash)(e.target.value)} />
         </PayWay>
         <PayWay id={`${id}-cheque`} icon={FileText} label={t('settings.photo_shop.accepts_cheque')}
           hint={t('settings.photo_shop.cheque_hint')} on={chequeOn} onToggle={touch(setChequeOn)}>
           <label htmlFor={`${id}-cheque-text`} className="block text-sm font-medium">{t('settings.photo_shop.cheque_instructions')}</label>
-          <Input id={`${id}-cheque-text`} maxLength={PAY_TEXT_MAX} placeholder={t('settings.photo_shop.cheque_placeholder')}
+          <Input id={`${id}-cheque-text`} maxLength={PAY_DETAILS_MAX} placeholder={t('settings.photo_shop.cheque_placeholder')}
             value={cheque} onChange={(e) => touch(setCheque)(e.target.value)} />
         </PayWay>
       </div>

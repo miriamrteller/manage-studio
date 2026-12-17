@@ -33,6 +33,9 @@ export function makeGrowFakeService(options: GrowFakeOptions = {}) {
     let limitN: number | null = null;
 
     const rows = () => (tables[table] ??= []);
+    /** Reads a column, or an embedded one written as "embed.column". */
+    const valueAt = (row: Row, path: string): unknown =>
+      path.split('.').reduce<unknown>((value, key) => (value as Row | null | undefined)?.[key], row);
     const matches = () => rows().filter((row) => filters.every((f) => f(row)));
 
     const run = (): Row[] => {
@@ -87,7 +90,7 @@ export function makeGrowFakeService(options: GrowFakeOptions = {}) {
         return builder;
       },
       eq: (col: string, val: unknown) => {
-        filters.push((row) => row[col] === val);
+        filters.push((row) => valueAt(row, col) === val);
         return builder;
       },
       in: (col: string, vals: unknown[]) => {
@@ -96,6 +99,11 @@ export function makeGrowFakeService(options: GrowFakeOptions = {}) {
       },
       is: (col: string, val: unknown) => {
         filters.push((row) => (row[col] ?? null) === val);
+        return builder;
+      },
+      not: (col: string, operator: 'is', val: unknown) => {
+        if (operator !== 'is') throw new Error(`fake service: not.${operator} is not supported`);
+        filters.push((row) => (row[col] ?? null) !== val);
         return builder;
       },
       single: async () => {

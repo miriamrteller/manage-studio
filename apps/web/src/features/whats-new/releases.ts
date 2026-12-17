@@ -34,4 +34,5 @@ export const RELEASES: readonly Release[] = [
   { id: 'owed_to_you', liveOn: '2026-12-16' },
   { id: 'special_price_now', liveOn: '2026-12-16' },
   { id: 'studio_this_week', liveOn: '2026-12-17' },
+  { id: 'edit_emails', liveOn: '2026-12-17' },
 ];

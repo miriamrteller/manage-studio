@@ -8,13 +8,14 @@
 import { describe, it, expect, vi } from 'vitest';
 import { fireEvent, render, screen } from '@testing-library/react';
 import { makeGrowFakeService } from './helpers/growFakeService';
-import { pickMonthAmount, resolveMonthAmount } from '../../../../supabase/functions/_shared/payments/month-amount.ts';
+import { resolveMonthAmount } from '../../../../supabase/functions/_shared/payments/month-amount.ts';
 import {
   engagementDiscountFromRow,
   firstPaymentDiscount,
   parseDiscountLines,
+  pickMonthAmount,
   priceAfterDiscount,
-} from '../../../../supabase/functions/_shared/payments/class-discount.ts';
+} from '@shared/classCharge';
 import { parseClassCouponResult } from '../../../../supabase/functions/_shared/payments/class-coupon.ts';
 import {
   clientDiscountToRow,
@@ -24,7 +25,7 @@ import {
   formToRow,
   rowToForm,
 } from '@/features/settings/lib/classDiscounts';
-import { ClassDiscountLines, discountLinesFromRow } from '@/features/enrolment/components/ClassDiscountLines';
+import { ClassDiscountLines } from '@/features/enrolment/components/ClassDiscountLines';
 import { CouponCodeBox } from '@/features/enrolment/components/ClassCouponBox';
 import { quoteDiscountPreview } from '@/features/quotes/lib/quoteDiscount';
 import { QuoteTotalsSummary } from '@/features/quotes/components/QuoteTotalsSummary';
@@ -110,7 +111,7 @@ describe('the lines parents see before paying', () => {
     render(
       <ClassDiscountLines
         listAmountMinor={20000}
-        discounts={discountLinesFromRow([{ kind: 'sibling', amount_minor: 2000 }, { kind: 'early_bird', amount_minor: 1000 }])}
+        discounts={parseDiscountLines([{ kind: 'sibling', amount_minor: 2000 }, { kind: 'early_bird', amount_minor: 1000 }])}
         currency="ILS"
         monthly
       />,
@@ -181,7 +182,7 @@ describe('client discounts and coupon codes', () => {
     render(
       <ClassDiscountLines
         listAmountMinor={20000}
-        discounts={discountLinesFromRow([
+        discounts={parseDiscountLines([
           { kind: 'client', amount_minor: 2000 },
           { kind: 'coupon', amount_minor: 1000, first_only: true, code: 'WELCOME' },
         ])}
@@ -200,7 +201,7 @@ describe('discounts on every sale (pay page)', () => {
     render(
       <ClassDiscountLines
         listAmountMinor={20000}
-        discounts={discountLinesFromRow([{ kind: 'client', amount_minor: 5000 }])}
+        discounts={parseDiscountLines([{ kind: 'client', amount_minor: 5000 }])}
         currency="ILS"
         priceLabelKey="class_discounts.price"
       />,

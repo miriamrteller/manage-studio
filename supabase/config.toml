@@ -360,6 +360,12 @@ enabled = true
 verify_jwt = true
 entrypoint = "./functions/send-admin-enrolment-link/index.ts"
 
+[functions.owed]
+enabled = true
+# Sign-in checked in-function (requireAuthUser / auth.getUser).
+verify_jwt = false
+entrypoint = "./functions/owed/index.ts"
+
 [functions.move-students]
 enabled = true
 verify_jwt = true
@@ -498,6 +504,12 @@ entrypoint = "./functions/send-lead-form-link/index.ts"
 enabled = true
 verify_jwt = true
 entrypoint = "./functions/assistant-chat/index.ts"
+
+# Studio admin: writes the other language of the studio's own email words (17 Dec 2026).
+[functions.translate-email-text]
+enabled = true
+verify_jwt = true
+entrypoint = "./functions/translate-email-text/index.ts"
 
 [functions.notify-problem-report]
 enabled = true

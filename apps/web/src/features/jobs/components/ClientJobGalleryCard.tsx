@@ -2,10 +2,11 @@ import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/button';
 import { useJobGallery, useJobPaymentRequests } from '../hooks/useJobPaymentRequests';
-import { formatDueDate, formatMinor } from '../lib/jobPaymentFormat';
+import { formatDueDate } from '../lib/jobPaymentFormat';
 import { JobPaymentService } from '../services/jobPaymentService';
 import { isSmugMugUrl, safeGalleryUrl } from '../lib/galleryUrl';
 import { useClientPhotoShopOpen } from '../hooks/useClientPhotoShopOpen';
+import { formatCurrency } from '@shared/format';
 
 interface Props {
   engagementId: string;
@@ -90,7 +91,7 @@ function FullCard({ engagementId, currency }: { engagementId: string; currency: 
           {open.map((r) => (
             <li key={r.id} className="flex flex-wrap items-center justify-between gap-2 text-sm">
               <span>
-                <bdi>{r.label}</bdi> · <bdi dir="ltr">{formatMinor(r.amount_minor, currency, language)}</bdi>
+                <bdi>{r.label}</bdi> · <bdi dir="ltr">{formatCurrency(r.amount_minor, currency, language)}</bdi>
                 {r.due_date && <span className="text-muted-foreground"> · {t('pages.jobs.payments.dueOn', { date: formatDueDate(r.due_date, language) })}</span>}
               </span>
               <Button size="sm" variant="primary" onClick={() => window.location.assign(JobPaymentService.payUrlFor(r.public_token))}>

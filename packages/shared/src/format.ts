@@ -1,3 +1,5 @@
+import { minorToMajor } from './money.js'
+
 /**
  * Time formatting for HH:MM strings with locale support
  */
@@ -13,20 +15,23 @@ export function formatTime(time: string, locale: string = 'he-IL') {
     hourCycle: 'h23',
   });
 }
-/**
- * Currency formatting — always use this, never inline Intl calls
- * Always in minor currency units (agorot for ILS)
- */
+/** The Intl locale for an app language ("he", "en") or a locale already ("he-IL", "en-GB"). */
+export function localeFor(languageOrLocale: string | null | undefined): string {
+  return languageOrLocale?.toLowerCase().startsWith('en') ? 'en-GB' : 'he-IL'
+}
+
+/** The only money formatter: amounts are always in minor units (agorot for ILS). */
 export function formatCurrency(
   amountMinor: number,
   currency = 'ILS',
-  locale = 'he-IL'
+  languageOrLocale: string | null | undefined = 'he'
 ): string {
-  return new Intl.NumberFormat(locale, {
+  const wholeAmount = amountMinor % 100 === 0
+  return new Intl.NumberFormat(localeFor(languageOrLocale), {
     style: 'currency',
     currency,
-    minimumFractionDigits: 0,
-  }).format(amountMinor / 100)
+    minimumFractionDigits: wholeAmount ? 0 : 2,
+  }).format(minorToMajor(amountMinor))
 }
 
 /**

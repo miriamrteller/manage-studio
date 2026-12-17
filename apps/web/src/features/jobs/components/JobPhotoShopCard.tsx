@@ -4,22 +4,17 @@ import { Link } from 'react-router-dom';
 import { useMutation } from '@tanstack/react-query';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
+import { EditEmailSection } from '@/features/email-texts/EditEmailSection';
+import { useReleasedEditableEmail } from '@/features/email-texts/useEditableEmail';
 import { Input } from '@/components/ui/input';
 import { useJobPhotoShop, useJobPhotoShopPhotos, usePhotoShopEnabled } from '../hooks/usePhotoShop';
 import { JobPhotoShopSource } from './JobPhotoShopSource';
 import { PhotoShopLinkError, PhotoShopLinkService, shopLinkMessage, type PhotoShopLink } from '../services/photoShopLinkService';
-import {
-  isDeliveryLink,
-  majorToMinor,
-  minorToMajor,
-  PhotoShopService,
-  type JobPhotoShop,
-  type PhotoOrder,
-  type PhotoOrderStatus,
-  type ShopPhoto,
-} from '../services/photoShopService';
-import { formatDueDate, formatMinor } from '../lib/jobPaymentFormat';
+import { isDeliveryLink, PhotoShopService, type JobPhotoShop, type PhotoOrder, type PhotoOrderStatus, type ShopPhoto } from '../services/photoShopService';
+import { formatDueDate } from '../lib/jobPaymentFormat';
 import { friendlyError } from '@/lib/userError';
+import { formatCurrency } from '@shared/format';
+import { amountInputFromMinor, parseAmountInput } from '@shared/money';
 
 /** yyyy-mm-dd in the browser's calendar. */
 function toDateInput(iso: string): string {
@@ -45,8 +40,8 @@ interface Draft {
 function draftFrom(shop: JobPhotoShop): Draft {
   return {
     included: String(shop.included_photos),
-    perPhoto: minorToMajor(shop.price_per_photo_minor),
-    allPhotos: minorToMajor(shop.all_photos_price_minor),
+    perPhoto: amountInputFromMinor(shop.price_per_photo_minor),
+    allPhotos: amountInputFromMinor(shop.all_photos_price_minor),
     closes: toDateInput(shop.closes_at),
   };
 }
@@ -104,10 +99,10 @@ function PhotoShopCardBody({ engagementId }: { engagementId: string }) {
 
   const data = shop.data;
   const lang = i18n.language;
-  const money = (minor: number) => formatMinor(minor, data.currency, lang);
+  const money = (minor: number) => formatCurrency(minor, data.currency, lang);
   const included = Math.max(0, Math.floor(Number(draft.included) || 0));
-  const perPhoto = majorToMinor(draft.perPhoto);
-  const allPhotos = majorToMinor(draft.allPhotos);
+  const perPhoto = parseAmountInput(draft.perPhoto);
+  const allPhotos = parseAmountInput(draft.allPhotos);
   const closesAt = fromDateInput(draft.closes) ?? data.closes_at;
 
   const summary = [
@@ -284,6 +279,8 @@ function PhotoOrderRow({
 }) {
   const { t, i18n } = useTranslation();
   const { deliver, markSent, recordCash } = useJobPhotoShop(engagementId, false);
+  // The studio's own words in the "photos are ready to download" email (owner, 17 Dec 2026).
+  const words = useReleasedEditableEmail('photos_delivered');
   const linkId = useId();
   const [link, setLink] = useState(order.delivery_url ?? lastLink ?? '');
   const [editing, setEditing] = useState(order.status === 'paid');
@@ -303,7 +300,7 @@ function PhotoOrderRow({
             .join(' · ')}
           {order.included_count > 0 && <> ({t('pages.jobs.photo_shop.order_included', { count: order.included_count })})</>}
           {' · '}
-          {formatMinor(order.total_minor, order.currency, i18n.language)}
+          {formatCurrency(order.total_minor, order.currency, i18n.language)}
         </span>
         <Badge variant={ORDER_BADGE[order.status]}>{t(`pages.jobs.photo_shop.status.${order.status}`)}</Badge>
       </div>
@@ -382,11 +379,15 @@ function PhotoOrderRow({
               className="min-w-0 flex-1" value={link} onChange={(e) => setLink(e.target.value)}
               aria-describedby={`${linkId}-hint`} />
             <Button size="sm" variant="primary" disabled={!valid} isLoading={deliver.isPending}
-              onClick={() => deliver.mutate({ orderId: order.id, url: link }, { onSuccess: () => setEditing(false) })}>
+              onClick={async () => {
+                if (!(await words.save())) return;
+                deliver.mutate({ orderId: order.id, url: link }, { onSuccess: () => setEditing(false) });
+              }}>
               {t('pages.jobs.photo_shop.send')}
             </Button>
           </div>
           <p id={`${linkId}-hint`} className="text-xs text-muted-foreground">{t('pages.jobs.photo_shop.delivery_hint')}</p>
+          <EditEmailSection ed={words} disabled={deliver.isPending} hint={t('email_texts.hint_photos_delivered')} />
           {order.status === 'paid' && (
             <p className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
               {t('pages.jobs.photo_shop.mark_sent_hint')}
@@ -414,12 +415,15 @@ function SendShopLink({ engagementId }: { engagementId: string }) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
+  // The studio's own words in the shop link email (owner, 17 Dec 2026).
+  const words = useReleasedEditableEmail('shop_link');
 
   const run = async (how: 'email' | 'link') => {
     setBusy(true);
     setError(null);
     setCopied(false);
     try {
+      if (how === 'email' && !(await words.save())) return;
       setLink(how === 'email' ? await PhotoShopLinkService.email(engagementId) : await PhotoShopLinkService.create(engagementId));
     } catch (e) {
       setError(e instanceof PhotoShopLinkError && e.code === 'no_email'
@@ -453,6 +457,7 @@ function SendShopLink({ engagementId }: { engagementId: string }) {
         </Button>
       </div>
       <p className="text-xs text-muted-foreground">{t('pages.jobs.photo_shop.send_link_hint')}</p>
+      <EditEmailSection ed={words} disabled={busy} hint={t('email_texts.hint_shop_link')} />
       {link && (
         <div className="space-y-2 rounded-md border p-3" aria-live="polite">
           {link.emailed ? (

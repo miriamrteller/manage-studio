@@ -10,7 +10,7 @@ import type { SettingsSectionProps } from '@/components/settings/SettingsLayout'
  * preferences belong in the shared form.
  *
  * TODO(DL-DESIGN-009): payment-method list via Stripe Elements, invoice history
- * table (DataTable + `formatNIS`), VAT/business-ID capture, receipt language.
+ * table (DataTable + `formatCurrency`), VAT/business-ID capture, receipt language.
  */
 export function BillingSection({ tenantId }: SettingsSectionProps) {
   const { register } = useFormContext();

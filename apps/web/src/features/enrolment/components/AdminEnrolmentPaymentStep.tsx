@@ -4,11 +4,9 @@ import { Button } from '@/components/ui/button';
 import { useTenant } from '@/hooks/useTenant';
 import { EnrolmentPaymentForm } from './EnrolmentPaymentForm';
 import { useCheckoutBootstrap } from '../hooks/useCheckoutBootstrap';
-import type { CheckoutChargePayload } from '../lib/checkoutBootstrapTypes';
-import {
-  AdminEnrolmentService,
-  type OfflinePaymentMethod,
-} from '../lib/adminEnrolmentService';
+import type { CheckoutChargePayload } from '@shared/checkout';
+import { AdminEnrolmentService } from '../lib/adminEnrolmentService';
+import type { ManualPaymentMethod } from '@shared/paymentMethods';
 import { computeClassTotal } from '../lib/computeClassTotal';
 import { formatOfferingPrice } from '@/lib/formatOfferingPrice';
 import type { Offering, Tenant } from '@shared/schemas';
@@ -17,6 +15,8 @@ import { monthlyHintKey } from '../lib/monthlyHint';
 import { useManualPaymentMethods } from '@/features/finance/hooks/useManualPaymentMethods';
 import { NoDocumentConfirmationOption } from '@/features/finance/components/NoDocumentConfirmationOption';
 import { friendlyError } from '@/lib/userError';
+import { EditEmailSection } from '@/features/email-texts/EditEmailSection';
+import { useReleasedEditableEmail } from '@/features/email-texts/useEditableEmail';
 
 export type AdminPaymentChoice = 'pay_now' | 'send_link' | 'offline';
 
@@ -58,11 +58,13 @@ export function AdminEnrolmentPaymentStep({
   const { t, i18n } = useTranslation();
   const tenantConfig = useTenant();
   const [view, setView] = useState<'choices' | 'pay_now'>('choices');
+  // The studio's own words in the link email (owner, 17 Dec 2026).
+  const linkWords = useReleasedEditableEmail('enrolment_link');
   const [linkEmail, setLinkEmail] = useState(guardianEmail ?? '');
   const [overrideReason, setOverrideReason] = useState('');
   const manualMethods = useManualPaymentMethods();
   const [sendConfirmation, setSendConfirmation] = useState(true);
-  const [offlineMethod, setOfflineMethod] = useState<OfflinePaymentMethod>('cash');
+  const [offlineMethod, setOfflineMethod] = useState<ManualPaymentMethod>('cash');
   const [error, setError] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const guardianEmailNormalized = guardianEmail?.toLowerCase() ?? '';
@@ -96,6 +98,7 @@ export function AdminEnrolmentPaymentStep({
           return;
         }
 
+        if (!(await linkWords.save())) return;
         const completion = await AdminEnrolmentService.sendPaymentLinkEmail(tenant, {
           recipientEmail: email,
           recipientName: guardianName ?? personName,
@@ -250,6 +253,7 @@ export function AdminEnrolmentPaymentStep({
               />
             </div>
           )}
+          <EditEmailSection ed={linkWords} disabled={isSubmitting} hint={t('email_texts.hint_enrolment_link')} />
           <Button
             variant="outline"
             className="w-full"
@@ -278,7 +282,7 @@ export function AdminEnrolmentPaymentStep({
             id={offlineMethodId}
             className="form-input w-full"
             value={offlineMethod}
-            onChange={(e) => setOfflineMethod(e.target.value as OfflinePaymentMethod)}
+            onChange={(e) => setOfflineMethod(e.target.value as ManualPaymentMethod)}
           >
             <option value="cash">{t('pages.admin_enrol.method_cash')}</option>
             <option value="bank_transfer">{t('pages.admin_enrol.method_bank')}</option>

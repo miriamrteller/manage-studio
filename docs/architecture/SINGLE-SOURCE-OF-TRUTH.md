@@ -1,0 +1,124 @@
+# Single source of truth
+
+Every value and every rule has one home. Everything else reads it from there.
+When two places work the same thing out, they drift apart, and a family is
+shown one amount, charged another and reminded of a third.
+
+`apps/web/src/__tests__/single-source-of-truth.test.ts` fails when a copy
+comes back, and names the file and line.
+
+## The standard
+
+1. **Stored once.** A fact lives in one table column. Other tables point to it
+   (a foreign key), never copy it.
+2. **Worked out once.** A rule (a price, a discount, an amount owed) is one pure
+   function in `packages/shared`. The web app imports it as `@shared/…`; Edge
+   Functions import the built copy from `supabase/functions/_shared/email-dist`
+   (`pnpm email:bundle`). Database functions that must apply the same rule have
+   a test that compares them with the shared function.
+3. **Shown once.** Formatting (money, dates, languages) has one function.
+4. **A record of what was agreed is not a copy.** A receipt, an order line's
+   price at the time of sale, or the term price a family was shown, is kept on
+   purpose and must not change when the price list changes. Name such columns
+   for what they are, and never use them as the current price.
+5. **Guarded.** Each rule here has a check in the test above.
+
+## Homes
+
+| What | Home |
+| --- | --- |
+| Formatting money | `formatCurrency` in `packages/shared/src/format.ts` |
+| App language to locale | `localeFor` in `packages/shared/src/format.ts` |
+| Minor and major units, amount boxes, provider amounts | `packages/shared/src/money.ts` |
+| What an enrolment is charged (discounts, first payment, each month) | `packages/shared/src/classCharge.ts` |
+| Term pricing | `packages/shared/src/termPricing.ts` |
+| Deposit and balance split | `packages/shared/src/jobPayments.ts` |
+| What clients owe | Rules: `packages/shared/src/owed.ts`. Amounts: the `owed` Edge Function (`supabase/functions/_shared/owed/load-owed.ts`), which all screens read through `useOwed` |
+| Class checkout request and answer | `packages/shared/src/checkout.ts` |
+| Payment ways (cash, bank transfer, Bit, cheque) and the pay-direct rules | `packages/shared/src/paymentMethods.ts` |
+| Payment request statuses | `packages/shared/src/jobPayments.ts` |
+| Studio shop cart total | `shopCartTotalMinor` in `packages/shared/src/shopCart.ts` |
+| Photo shop cart total | `private.photo_cart_digital` in the database; `photoCartTotal` in `packages/shared/src/photoShop.ts` shows it in the cart, checked on the same carts |
+
+## Done
+
+**Prices and amounts (first step).**
+
+- A class's first payment was worked out in seven places. Two emails (the
+  enrolment payment link and the unpaid reminder) and Record a payment left out
+  term pricing, so for a term-priced class they showed the old class price.
+  All now use `enrolmentFirstPayment`.
+- Owed to you showed a failed monthly payment as the class price, ignoring the
+  student's own monthly amount and term payments. It now uses `pickMonthAmount`.
+- Eight money formatters became one. Amounts with agorot now always show two
+  decimals (₪350.50, not ₪350.5).
+- About 45 hand-written ×100 and ÷100 conversions, in the app, the emails and
+  the payment provider adapters, now use `money.ts`.
+
+**What is owed (second step).**
+
+- Owed to you, a client's Owes box, the clients list and Home worked out what
+  is owed in the browser, with their own copy of the charge rules. They now all
+  read one answer from the `owed` Edge Function, which uses the same loaders as
+  checkout and monthly billing. So a term-priced class waiting for payment now
+  shows its term payment, and a failed month includes a one-off month amount.
+
+**Shapes and lists the app and the server share (third step).**
+
+- Checkout's request and answer were written twice, in the app and in the Edge
+  Functions, with a "keep in sync" note. They now live in `checkout.ts`.
+- The ways a studio is paid outside its card provider were listed in eight
+  places (Record a payment, imported receipts, invoicing, the pay-direct
+  settings and pages). The rule for which pay-direct ways a client sees was
+  written twice, slightly differently. All now use `paymentMethods.ts`.
+- Payment request statuses were listed twice; now in `jobPayments.ts`.
+- A guard fails when a type or list is declared in both `apps/web` and
+  `supabase/functions`. The ones still written twice are listed in the guard
+  and the list may only shrink.
+
+**Discount totals (fourth step).**
+
+- An enrolment's discount totals (`discount_minor`, `first_discount_minor`) and
+  a payment request's (`discount_minor`) were stored beside the lines they add
+  up. They are now generated columns worked out from `discount_lines`, so they
+  can never disagree, and nobody can write them. Production had no row where
+  they disagreed, so no amount changes.
+
+**Photo shop cart total (fifth step).**
+
+- The price of a photo shop cart is worked out by the database when the order
+  is made, and by the client cart before. The database rule is now one function,
+  `private.photo_cart_digital`, and both are run on the same carts
+  (`supabase/tests/photo-shop/carts.json`), so they cannot drift apart.
+- The studio shop cart total was added up in two pages; now `shopCartTotalMinor`.
+
+**The month due (sixth step).**
+
+- Which month a monthly schedule is collecting is `dueMonth(next_billing_date)`
+  (`packages/shared/src/classCharge.ts`): the date moves on only once the month
+  is paid. The card link, a recorded monthly fee, Owed to you and the
+  failed-payment reminder all use it (Owed to you used the last attempt's date).
+- The failed-payment reminder showed the first payment; it now shows that
+  month's amount (`resolveDueMonthAmount`), the same as the charge.
+- Still to align: the monthly charge run names its month from today's date
+  (`currentPeriodYmJerusalem`). They agree while a charge runs in its billing date's month.
+
+**Photo shop prices per shoot (owner's choice, 17 Dec 2026).**
+
+- Each shoot's prices (`job_photo_shops`, for example `price_per_photo_minor`)
+  start from the studio's defaults and then belong to that shoot. Changing the
+  defaults does not change a shoot already set up. They are a record (rule 4),
+  not a copy.
+
+## Next
+
+Money, in this order:
+
+1. **Provider lists** (`JOB_ONLINE_PAYMENT_PROVIDERS`, `PAIRABLE_INVOICING_PROVIDERS`,
+   `UNFINISHED_*_PROVIDERS`), the payment screenshot size limit and the imported
+   receipts batch size are written in both the app and the server.
+
+Then the other finance data (VAT rates and splits, payment totals, receipts),
+then the rest of the app (for example, `language === 'he' ? 'he-IL' : 'en-GB'`
+is written out about 50 times; dates have four formatters; the other names in the
+guard's "still to move" list).

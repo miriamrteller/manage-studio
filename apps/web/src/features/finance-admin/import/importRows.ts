@@ -1,4 +1,5 @@
 import type { Cell } from './readSpreadsheet';
+import { majorToMinor } from '@shared/money';
 
 /** Where a sheet column goes. 'extra' keeps it under its own name; 'skip' leaves it out. */
 export type FieldKey =
@@ -412,7 +413,7 @@ export function buildImportRows(
       result.problems.push({ rowNumber, code: 'no_amount' });
       return;
     }
-    let minor = Math.round(amount * 100);
+    let minor = majorToMinor(amount);
     if (kind === 'expense') minor = Math.abs(minor);
     if (minor === 0) {
       result.problems.push({ rowNumber, code: 'zero_amount' });
@@ -425,7 +426,7 @@ export function buildImportRows(
 
     const out: ImportRow = { kind, date, amount_minor: minor, extra, fingerprint: '' };
     if (original !== null && currency && currency !== studioCurrency) {
-      out.original_amount_minor = Math.round(original * 100);
+      out.original_amount_minor = majorToMinor(original);
       out.original_currency = currency;
       if (rate) out.exchange_rate = rate;
     }

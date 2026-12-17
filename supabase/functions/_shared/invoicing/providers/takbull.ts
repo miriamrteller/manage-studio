@@ -10,6 +10,7 @@ import {
   type ExternalDocumentResult,
   type InvoicingProvider,
 } from "../types.ts";
+import { minorToMajor } from "../../email-dist/money.js";
 
 /**
  * Takbull invoicing adapter (docs/plans/TAKBULL-INTEGRATION.md, PR 5).
@@ -62,7 +63,7 @@ export function buildTakbullDocument(input: {
   const documentType = input.documentKind === "refund"
     ? TAKBULL_REFUND_DOCUMENT_TYPE[input.saleDocumentType]
     : input.saleDocumentType;
-  const amount = Math.abs(input.totalAmountMinor) / 100;
+  const amount = minorToMajor(Math.abs(input.totalAmountMinor));
   const isReceipt = documentType === 400 || documentType === 401;
   const carriesPayment = documentType !== 330;
   const paidAt = input.paidAt ?? new Date().toISOString();

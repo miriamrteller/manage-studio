@@ -5,6 +5,7 @@
  */
 import type { Row, Tables } from './fakeSupabase';
 import { demoImages } from './images/manifest';
+import { majorToMinor } from '@shared/money';
 
 export const TENANT_ID = 'd0000000-0000-4000-8000-000000000001';
 export const ADMIN_USER_ID = 'd0000000-0000-4000-8000-00000000a001';
@@ -389,9 +390,9 @@ export function buildSeed(): Tables {
           person_id: personId(s.client),
           account_id: accountId(s.client),
           offering_id: s.pkg,
-          total_amount_minor: ils * 100,
-          pretax_amount_minor: Math.round((ils * 100) / 1.18),
-          vat_amount_minor: ils * 100 - Math.round((ils * 100) / 1.18),
+          total_amount_minor: majorToMinor(ils),
+          pretax_amount_minor: Math.round(majorToMinor(ils) / 1.18),
+          vat_amount_minor: majorToMinor(ils) - Math.round(majorToMinor(ils) / 1.18),
           vat_rate: 18,
           currency: 'ILS',
           status: 'succeeded',

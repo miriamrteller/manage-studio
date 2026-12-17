@@ -1,7 +1,8 @@
 import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { formatCurrency } from '@shared/format';
-import type { PayPlan, TermPriceView } from '../lib/checkoutBootstrapTypes';
+import type { TermPriceView } from '@shared/checkout';
+import type { PayPlan } from '@shared/termPricing';
 
 /**
  * Term pricing (owner decision, 24 Nov 2026): the calculation written out for the family, and the

@@ -7,7 +7,7 @@ import {
   refundDocumentNoteKey,
   type RefundAmountValue,
 } from '@/features/finance/components/RefundAmountChoice';
-import type { ManualPaymentMethod } from '@/features/finance/lib/manualPaymentMethods';
+import type { ManualPaymentMethod } from '@shared/paymentMethods';
 import { useManualPaymentMethods } from '@/features/finance/hooks/useManualPaymentMethods';
 import { NoDocumentConfirmationOption } from '@/features/finance/components/NoDocumentConfirmationOption';
 import { Button } from '@/components/ui/button';
@@ -15,9 +15,10 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Modal } from '@/components/ui/modal';
 import { Textarea } from '@/components/ui/textarea';
-import { formatMinor } from '../lib/jobPaymentFormat';
 import type { JobPaymentRequest } from '../services/jobPaymentService';
 import { friendlyError } from '@/lib/userError';
+import { formatCurrency } from '@shared/format';
+import { amountInputFromMinor, parseAmountInput } from '@shared/money';
 
 export type ManualAction =
   | { kind: 'mark_paid'; request: JobPaymentRequest }
@@ -34,12 +35,6 @@ interface Props {
   onRefund: (paymentId: string, reason?: string, amountMinor?: number) => Promise<unknown>;
   /** Makes a payment request for the amount and records it as paid. */
   onRecordNew?: (amountMinor: number, method: ManualPaymentMethod, note?: string, sendConfirmation?: boolean) => Promise<unknown>;
-}
-
-/** "120" or "120.50" → minor units; null when not a positive amount. */
-export function amountTextToMinor(text: string): number | null {
-  const n = Number(text.replace(',', '.').trim());
-  return Number.isFinite(n) && n > 0 ? Math.round(n * 100) : null;
 }
 
 /**
@@ -73,13 +68,13 @@ function ManualPaymentForm({ action, language, isSubmitting, onClose, onMarkPaid
   const [refundAmount, setRefundAmount] = useState<RefundAmountValue>({ kind: 'full', text: '' });
   const [error, setError] = useState<string | null>(null);
   const [newAmount, setNewAmount] = useState(() =>
-    action.kind === 'record_new' && action.amountMinor ? String(action.amountMinor / 100) : '',
+    action.kind === 'record_new' ? amountInputFromMinor(action.amountMinor) : '',
   );
 
   const request = action.kind === 'record_new' ? null : action.request;
   const isNew = action.kind === 'record_new';
-  const newAmountMinor = amountTextToMinor(newAmount);
-  const amount = request ? formatMinor(request.amount_minor, request.currency, language) : '';
+  const newAmountMinor = parseAmountInput(newAmount);
+  const amount = request ? formatCurrency(request.amount_minor, request.currency, language) : '';
   const isRefund = action.kind === 'refund';
   const paidMinor = request ? request.payment?.total_amount_minor ?? request.amount_minor : 0;
   const refundedMinor = request?.payment?.refund_amount_minor ?? 0;

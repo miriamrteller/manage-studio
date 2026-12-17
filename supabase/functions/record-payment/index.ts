@@ -2,7 +2,8 @@ import { z } from "npm:zod@4.6.7";
 import { handleOptions, jsonResponse, internalError } from "../_shared/edge-runtime/cors.ts";
 import { createServiceClient, requireAuthUser } from "../_shared/edge-runtime/supabase.ts";
 import { resolveOfferingPrice } from "../_shared/email-dist/pricing.js";
-import { engagementDiscountFromRow, firstPaymentDiscount, priceAfterDiscount } from "../_shared/payments/class-discount.ts";
+import { enrolmentFirstPayment } from "../_shared/email-dist/classCharge.js";
+import { MANUAL_PAYMENT_METHODS } from "../_shared/email-dist/paymentMethods.js";
 import { finalisePayment } from "../_shared/payments/finalise-payment.ts";
 import { recordManualRenewal } from "../_shared/payments/record-manual-renewal.ts";
 import { withMonitoring } from "../_shared/monitoring.ts";
@@ -10,11 +11,11 @@ import { sendNoDocumentPaymentConfirmation } from "../_shared/payments/send-paym
 import { paidAtFor } from "../_shared/payments/paid-on.ts";
 import { recordStandalonePayment, StandalonePaymentSchema } from "../_shared/payments/record-standalone-payment.ts";
 import { enqueueDocument } from "../_shared/enqueue-document.ts";
-import { loadTermPrice, saveTermPlan, savedTermPrice, termClassDiscount } from "../_shared/payments/term-price.ts";
+import { loadTermPrice, saveTermPlan, savedTermPrice } from "../_shared/payments/term-price.ts";
 
 const RecordPaymentBodySchema = z.object({
   engagement_id: z.string().guid(),
-  method: z.enum(["cash", "bank_transfer", "bit"]),
+  method: z.enum(MANUAL_PAYMENT_METHODS),
   amount_minor: z.number().int().positive().optional(),
   note: z.string().max(500).optional(),
   /** Email the payer a "not a tax document" confirmation (invoicing "none" only). Default on. */
@@ -169,15 +170,12 @@ Deno.serve(withMonitoring("record-payment", async (req) => {
       term = await saveTermPlan(service, body.engagement_id, loaded, plan);
     }
   }
-  // The enrolment's first payment: the class price (or the term's first payment) less its class
-  // discount and a first-payment coupon.
-  const classDiscount = engagementDiscountFromRow(engagement);
-  const pricing = resolveOfferingPrice({
-    price_minor: priceAfterDiscount(
-      term ? term.firstPaymentMinor[term.plan] : (offering.price_minor as number),
-      firstPaymentDiscount(term ? termClassDiscount(classDiscount) : classDiscount),
-    ),
+  const firstPayment = enrolmentFirstPayment({
+    classPriceMinor: offering.price_minor as number,
+    term,
+    discountRow: engagement,
   });
+  const pricing = resolveOfferingPrice({ price_minor: firstPayment.amountMinor });
 
   const totalMinor = body.amount_minor ?? pricing.totalMinor;
 

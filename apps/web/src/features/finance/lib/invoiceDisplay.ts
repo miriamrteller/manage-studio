@@ -1,3 +1,4 @@
+import { formatCurrency } from '@shared/format';
 /**
  * Invoice display helpers for bundled-provider settled payments (Grow / iCount).
  *
@@ -27,7 +28,7 @@ export type BundledSettledCharge = GrowSettledCharge;
  */
 export function buildInvoiceDisplayLines(charge: GrowSettledCharge): string[] {
   const lines: string[] = [
-    `סכום: ${(charge.amountMinor / 100).toFixed(2)} ₪`,
+    `סכום: ${formatCurrency(charge.amountMinor, 'ILS', 'he')}`,
   ];
   if (charge.externalDocumentNumber != null) {
     lines.push(`מספר חשבונית: ${charge.externalDocumentNumber}`);

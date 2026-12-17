@@ -1,7 +1,7 @@
 import { useTranslation } from 'react-i18next';
 import type { QuoteTotals } from '@shared/index';
-import { formatQuoteMoney } from '../lib/quoteFormat';
 import type { QuoteDiscountPreview } from '../lib/quoteDiscount';
+import { formatCurrency } from '@shared/format';
 
 interface QuoteTotalsSummaryProps {
   totals: QuoteTotals;
@@ -14,7 +14,7 @@ interface QuoteTotalsSummaryProps {
 /** Gross totals; no VAT split (the tax document shows it — SPEC §2.5.1). */
 export function QuoteTotalsSummary({ totals, currency, depositPercent, discount }: QuoteTotalsSummaryProps) {
   const { t, i18n } = useTranslation();
-  const money = (minor: number) => <bdi>{formatQuoteMoney(minor, currency, i18n.language)}</bdi>;
+  const money = (minor: number) => <bdi>{formatCurrency(minor, currency, i18n.language)}</bdi>;
   return (
     <dl className="grid grid-cols-[1fr_auto] gap-x-6 gap-y-1 text-sm" aria-live="polite">
       {totals.optionalSelectedMinor > 0 && (

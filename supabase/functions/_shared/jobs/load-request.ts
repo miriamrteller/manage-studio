@@ -1,5 +1,6 @@
 import type { SupabaseClient } from "https://esm.sh/@supabase/supabase-js@2.105.3";
-import { isJobPaymentRequestStatus, type JobPaymentRequestStatus } from "./payment-request-state.ts";
+import type { JobPaymentRequestStatus } from "../email-dist/jobPayments.js";
+import { isJobPaymentRequestStatus } from "./payment-request-state.ts";
 
 export interface JobPaymentRequestRow {
   id: string;

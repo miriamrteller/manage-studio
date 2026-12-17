@@ -1,5 +1,5 @@
 import type { SupabaseClient } from "https://esm.sh/@supabase/supabase-js@2.105.3";
-import type { ClassCouponResult } from "../checkout-bootstrap-types.ts";
+import type { ClassCouponResult } from "../email-dist/checkout.js";
 
 /**
  * Coupon codes (class_discount_coupons; the name is historical, they work on every

@@ -1,13 +1,5 @@
-import { formatCurrency } from '@shared/format';
-import type { JobPaymentRequestStatus } from '../services/jobPaymentService';
-
-export function localeFor(language: string): string {
-  return language === 'he' ? 'he-IL' : 'en-GB';
-}
-
-export function formatMinor(amountMinor: number, currency: string, language: string): string {
-  return formatCurrency(amountMinor, currency, localeFor(language));
-}
+import { localeFor } from '@shared/format';
+import type { JobPaymentRequestStatus } from '@shared/jobPayments';
 
 export function formatDueDate(isoDate: string | null, language: string): string {
   if (!isoDate) return '—';

@@ -1,0 +1,48 @@
+/**
+ * The ways money reaches a studio outside its card provider. The app, the Edge Functions and
+ * the emails all use these lists.
+ */
+/** Recorded by hand with "Record a payment" or from an imported sheet. Bit / PayBox is one way. */
+export declare const MANUAL_PAYMENT_METHODS: readonly ["cash", "bank_transfer", "bit"];
+export type ManualPaymentMethod = (typeof MANUAL_PAYMENT_METHODS)[number];
+export declare function isManualPaymentMethod(value: string | null | undefined): value is ManualPaymentMethod;
+/** Pure: an imported sheet's method text as one of ours, or null when it can't be told. */
+export declare function manualPaymentMethodFromText(value: string | null | undefined): ManualPaymentMethod | null;
+/** Ways a client pays the studio directly, switched on in Settings > Online payments. */
+export declare const PAY_DIRECT_METHODS: readonly ["bit", "bank", "cash", "cheque"];
+export type PayDirectMethod = (typeof PAY_DIRECT_METHODS)[number];
+export declare function isPayDirectMethod(value: unknown): value is PayDirectMethod;
+/** Bit and bank transfer ask for a payment screenshot; cash and cheque just confirm. */
+export declare const PROOF_METHODS: readonly PayDirectMethod[];
+export interface PayDirectWay {
+    method: PayDirectMethod;
+    /** Bit: the phone. Bank: the transfer details. Cash / cheque: instructions, or null. */
+    details: string | null;
+}
+export declare const BIT_PHONE_MAX = 30;
+/** Bank details and cash / cheque instructions, like the database check. */
+export declare const PAY_DETAILS_MAX = 500;
+export interface PayDirect {
+    ways: PayDirectWay[];
+}
+/** Keeps only what a phone number may hold (digits, spaces, + - ( )), like the database check. */
+export declare function bitPhoneInput(value: string): string;
+/** Pure: a phone safe to show (digits, spaces, + - ( ) only), else null. */
+export declare function cleanBitPhone(raw: unknown): string | null;
+/** Pure: studio text as plain text: no control characters, at most 10 lines, capped length. */
+export declare function cleanDetails(raw: unknown): string | null;
+export interface PayDirectSettingsRow {
+    accepts_bit?: unknown;
+    bit_phone?: unknown;
+    accepts_bank?: unknown;
+    bank_details?: unknown;
+    accepts_cash?: unknown;
+    cash_instructions?: unknown;
+    accepts_cheque?: unknown;
+    cheque_instructions?: unknown;
+}
+/** Pure: the ways clients see, from the studio's settings row; null when none is on. */
+export declare function payDirectFromSettings(row: PayDirectSettingsRow | null | undefined): PayDirect | null;
+/** Pure: does any way on offer ask for a payment screenshot (Bit, bank transfer)? */
+export declare function asksForProof(pay: PayDirect | null): boolean;
+//# sourceMappingURL=paymentMethods.d.ts.map

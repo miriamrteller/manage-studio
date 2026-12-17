@@ -6,7 +6,13 @@
  * Run: pnpm -C apps/web test lead-send-form
  */
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { fireEvent, render as rtlRender, screen, waitFor } from '@testing-library/react';
+import type { ReactElement } from 'react';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+
+// The send form reads the studio's saved email words (react-query).
+const render = (ui: ReactElement) =>
+  rtlRender(<QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>{ui}</QueryClientProvider>);
 
 const h = vi.hoisted(() => ({
   invoke: vi.fn(async (): Promise<{ data: unknown; error: unknown }> => ({ data: { ok: true }, error: null })),

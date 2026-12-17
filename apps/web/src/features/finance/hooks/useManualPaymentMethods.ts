@@ -1,7 +1,8 @@
 import { useQuery } from '@tanstack/react-query';
 import { useTenant } from '@/hooks/useTenant';
 import { supabase } from '@/lib/supabase';
-import { manualPaymentMethodsFor, type ManualPaymentMethod } from '../lib/manualPaymentMethods';
+import { manualPaymentMethodsFor } from '../lib/manualPaymentMethods';
+import type { ManualPaymentMethod } from '@shared/paymentMethods';
 
 export const ACCEPT_UNRECEIPTED_BIT_QUERY = 'accept-unreceipted-bit';
 

@@ -1,9 +1,7 @@
-import { enrolmentFirstPaymentMinor } from '@/features/enrolment/lib/termFirstPayment';
-
 /**
- * What clients owe the studio (owner, 16 Dec 2026: "a clear and thoughtful place"). One list
- * for Finance > Owed to you, the Owes box on a client's page and Home's money line, so the
- * three always agree.
+ * What clients owe the studio (owner, 16 Dec 2026: "a clear and thoughtful place"). The `owed`
+ * Edge Function works it out with the same charge rules as checkout and monthly billing, and
+ * Finance > Owed to you, the Owes box on a client's page and Home's money line all read it.
  *
  * Owed means:
  * - a payment request not yet paid (project payments, bookings, photo orders, shop orders,
@@ -78,13 +76,12 @@ export interface OwedEngagementRow {
   billing_status: string | null;
   created_at: string;
   updated_at: string | null;
-  term_price?: unknown;
-  discount_minor?: number | null;
-  first_discount_minor?: number | null;
-  discount_lines?: Array<{ kind: string; amount_minor: number }> | null;
   person: { name: string | null } | null;
-  offering: { name: string | null; price_minor: number | null; currency: string | null } | null;
-  billing_schedule?: { last_attempt_at: string | null } | Array<{ last_attempt_at: string | null }> | null;
+  offering: { name: string | null; currency: string | null } | null;
+  /** When the last monthly charge was tried (failed monthly payments). */
+  last_attempt_at: string | null;
+  /** What it owes now, worked out with the same rules as checkout and monthly billing. */
+  owed_minor: number;
 }
 
 export interface OwedInputs {
@@ -101,13 +98,7 @@ export interface OwedInputs {
 
 const OPEN_REQUEST = new Set(['pending', 'sent']);
 
-function lastAttempt(row: OwedEngagementRow): string | null {
-  const s = row.billing_schedule;
-  if (!s) return null;
-  return Array.isArray(s) ? (s[0]?.last_attempt_at ?? null) : s.last_attempt_at;
-}
-
-/** Pure: every item owed, from the rows the hook loads. Items worth nothing are left out. */
+/** Every item owed. Items worth nothing are left out. */
 export function owedItemsFrom(input: OwedInputs): OwedItem[] {
   const items: OwedItem[] = [];
   for (const r of input.requests) {
@@ -155,20 +146,16 @@ export function owedItemsFrom(input: OwedInputs): OwedItem[] {
       publicToken: null,
       proofSent: input.proofs.has(e.id),
     };
+    if (e.owed_minor <= 0) continue;
     if (e.status === 'pending_payment' && !input.engagementsWithRequests.has(e.id)) {
-      const amount = enrolmentFirstPaymentMinor(e, e.offering?.price_minor);
-      if (!amount || amount <= 0) continue;
-      items.push({ ...base, key: `first:${e.id}`, kind: 'class_place', amountMinor: amount, since: e.created_at });
+      items.push({ ...base, key: `first:${e.id}`, kind: 'class_place', amountMinor: e.owed_minor, since: e.created_at });
     } else if (e.status === 'active' && e.billing_status === 'past_due') {
-      const price = e.offering?.price_minor ?? 0;
-      const amount = Math.max(0, price - (e.discount_minor ?? 0));
-      if (amount <= 0) continue;
       items.push({
         ...base,
         key: `monthly:${e.id}`,
         kind: 'monthly_failed',
-        amountMinor: amount,
-        since: lastAttempt(e) ?? e.updated_at ?? e.created_at,
+        amountMinor: e.owed_minor,
+        since: e.last_attempt_at ?? e.updated_at ?? e.created_at,
       });
     }
   }

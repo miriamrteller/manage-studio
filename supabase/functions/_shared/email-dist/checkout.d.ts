@@ -1,0 +1,126 @@
+/**
+ * Class checkout (prepare-enrolment-checkout): what the app sends and what the server answers.
+ * The app and the Edge Functions both use these.
+ */
+import type { ClassDiscountLine } from './classCharge.js';
+import type { PayPlan, TermPrice } from './termPricing.js';
+export type CheckoutBootstrapPhase = 'load' | 'pay';
+export type PrepareEnrolmentCheckoutBody = {
+    phase: CheckoutBootstrapPhase;
+    mode: 'existing_engagement';
+    engagement_id: string;
+    offering_id?: string;
+    enrolment_token?: string;
+    /** Term-priced class: monthly payments or the whole term up front. */
+    pay_plan?: PayPlan;
+} | {
+    phase: 'pay';
+    mode: 'create_engagement';
+    person_id: string;
+    offering_id: string;
+    season_id: string;
+    waiver_evidence_id?: string;
+    age_override_confirmed?: boolean;
+    age_override_reason?: string | null;
+    pay_plan?: PayPlan;
+};
+/** Term-priced class: the calculation shown to the family and the plan picked so far. */
+export interface TermPriceView extends TermPrice {
+    plan: PayPlan;
+}
+export interface CheckoutChargePayload {
+    clientSecret: string | null;
+    paymentIntentId: string | null;
+    publishableKey: string | null;
+    amountMinor: number | null;
+    currency: string | null;
+    paymentProvider: string | null;
+    mockCompleted: boolean;
+    mockPending: boolean;
+    alreadyPaid: boolean;
+    pageUrl: string | null;
+    pendingWebhook: boolean;
+    /** Class price before the automatic class discount; set only when there is a discount. */
+    listAmountMinor?: number | null;
+    /** The automatic class discounts behind amountMinor. */
+    discounts?: ClassDiscountLine[];
+    /** The studio has coupon codes for classes: checkout offers a box to type one. */
+    couponsOffered?: boolean;
+    /** From offering — drives "/ month" on checkout UI. */
+    billingMode?: string | null;
+    billingInterval?: string | null;
+    /** paymentProvider 'offline' only: the studio's "pay at the studio" text, if written. */
+    offlineInstructions?: string | null;
+    /**
+     * Set with paymentProvider 'offline' when the studio chose online payment but has not
+     * connected it yet: parents see "the studio hasn't set up online payment yet", not an error.
+     */
+    onlinePaymentNotSetUp?: boolean;
+}
+export interface AppointmentCalendarDetails {
+    startsAt: string;
+    endsAt: string;
+    serviceName: string;
+    location: string | null;
+    schoolName: string;
+}
+export interface EnrolmentCompletionContext {
+    engagementId: string;
+    personId: string;
+    offeringId: string;
+    tenantId: string;
+    status: string;
+    alreadyComplete: boolean;
+    studentName: string;
+    className: string;
+    waiverRequired: boolean;
+    waiverAlreadySigned: boolean;
+    waiverEvidenceId: string | null;
+    template: Record<string, unknown> | null;
+    isMinorStudent: boolean;
+    amountMinor: number;
+    /** Class price before the automatic class discount; set only when there is a discount. */
+    listAmountMinor?: number | null;
+    /** The automatic class discounts behind amountMinor (sibling, extra class, early bird). */
+    discounts?: ClassDiscountLine[];
+    currency: string;
+    billingMode?: string | null;
+    billingInterval?: string | null;
+    /** Set when this engagement is an appointment booking (booked_starts_at). */
+    appointment?: AppointmentCalendarDetails | null;
+    /** Term-priced class: the calculation and the plan picked so far. */
+    termPrice?: TermPriceView | null;
+}
+export type BootstrapBlockReason = 'waiver_required' | 'not_payable' | 'already_complete' | 'pending_waiver';
+export interface PrepareEnrolmentCheckoutResponse {
+    context: EnrolmentCompletionContext;
+    charge: CheckoutChargePayload | null;
+    blockReason?: BootstrapBlockReason;
+}
+/** Map bootstrap charge to CheckoutIntentState fields used by payment shells. */
+export declare function chargeToCheckoutIntent(charge: CheckoutChargePayload): {
+    clientSecret: string | null;
+    publishableKey: string | null;
+    paymentProvider: string | null;
+    mockCompleted: boolean;
+    mockPending: boolean;
+    amountMinor: number | null;
+    currency: string | null;
+    mockPaymentRef: string | null;
+    pageUrl: string | null;
+    pendingWebhook: boolean;
+    billingMode: string | null;
+    billingInterval: string | null;
+    offlineInstructions: string | null;
+    onlinePaymentNotSetUp: boolean;
+};
+/** The answer to a coupon code typed at checkout. */
+export type ClassCouponResult = {
+    ok: true;
+    amountMinor: number;
+    firstOnly: boolean;
+} | {
+    ok: false;
+    reason: 'not_found' | 'expired' | 'used_up' | 'at_maximum' | 'not_payable' | 'not_class' | 'error';
+};
+//# sourceMappingURL=checkout.d.ts.map

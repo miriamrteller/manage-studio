@@ -412,24 +412,6 @@ export const APP_PAGES: Record<string, AppPage> = {
     ]
    },
    {
-    "part": "Record payment modal",
-    "shared": true,
-    "en": [
-     "Payment recorded for ….",
-     "Payment confirmed. The enrolment is confirmed.",
-     "Record a monthly payment",
-     "This pays the next month due on the enrolment's monthly plan. Record again to pay a further month ahead.",
-     "Starts at the class price. Change it if a different amount was paid."
-    ],
-    "he": [
-     "התשלום נרשם עבור ….",
-     "התשלום אושר וההרשמה אושרה.",
-     "רישום תשלום חודשי",
-     "התשלום נרשם לחודש הבא שמגיע לתשלום בתוכנית החודשית של ההרשמה. רישום נוסף משלם חודש נוסף מראש.",
-     "מתחיל במחיר השיעור. אפשר לשנות אם שולם סכום אחר."
-    ]
-   },
-   {
     "part": "Class card register",
     "en": [
      "walked in",
@@ -762,11 +744,11 @@ export const APP_PAGES: Record<string, AppPage> = {
    },
    {
     "part": "Record payment modal",
-    "shared": true,
     "en": [
      "Payment recorded for ….",
      "Payment confirmed. The enrolment is confirmed.",
      "Record a monthly payment",
+     "Confirm payment",
      "This pays the next month due on the enrolment's monthly plan. Record again to pay a further month ahead.",
      "Enter an amount above zero, for example 350 or 350.50.",
      "Starts at the class price. Change it if a different amount was paid."
@@ -775,9 +757,11 @@ export const APP_PAGES: Record<string, AppPage> = {
      "התשלום נרשם עבור ….",
      "התשלום אושר וההרשמה אושרה.",
      "רישום תשלום חודשי",
+     "אישור תשלום",
      "התשלום נרשם לחודש הבא שמגיע לתשלום בתוכנית החודשית של ההרשמה. רישום נוסף משלם חודש נוסף מראש.",
      "יש להזין סכום גדול מאפס, למשל 350 או 350.50.",
-     "מתחיל במחיר השיעור. אפשר לשנות אם שולם סכום אחר."
+     "מתחיל במחיר השיעור. אפשר לשנות אם שולם סכום אחר.",
+     "אישור התשלום"
     ]
    },
    {
@@ -906,9 +890,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "Tick one class and the link opens enrolment with that class already picked. Tick more and it shows just those classes. With none ticked it opens the enrol page…",
      "What they will get: …",
      "Email preview",
-     "Edit email text",
-     "Saved when you press Send, and used for every enrol reminder, including the automatic ones.",
-     "Could not save your words. Please try again."
+     "Saved when you press Send, and used for every enrol reminder, including the automatic ones."
     ],
     "he": [
      "רשימת החוגים שלך",
@@ -923,9 +905,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "מסמנים חוג אחד, והקישור פותח את ההרשמה כשהחוג כבר נבחר. מסמנים כמה, והקישור מציג רק אותם. בלי סימון הקישור פותח את דף ההרשמה עם כל החוגים.",
      "מה הם יקבלו: …",
      "תצוגה מקדימה של האימייל",
-     "עריכת טקסט האימייל",
-     "נשמר כשלוחצים על שליחה, ומשמש לכל תזכורות ההרשמה, כולל האוטומטיות.",
-     "לא הצלחנו לשמור את הטקסט. נסו שוב."
+     "נשמר כשלוחצים על שליחה, ומשמש לכל תזכורות ההרשמה, כולל האוטומטיות."
     ]
    },
    {
@@ -987,7 +967,8 @@ export const APP_PAGES: Record<string, AppPage> = {
      "Send a free trial",
      "Not sent to …: already enrolled, already had a trial, or no email.",
      "Which trial class or classes?",
-     "Each class is its next lesson with a place. A full class puts them on its waiting list, and they get the link automatically when a place frees."
+     "Each class is its next lesson with a place. A full class puts them on its waiting list, and they get the link automatically when a place frees.",
+     "Write your own words. The greeting, the class, the link to sign, the day, the place and what to wear are added for you."
     ],
     "he": [
      "ניסיון …",
@@ -1003,7 +984,8 @@ export const APP_PAGES: Record<string, AppPage> = {
      "שליחת שיעור ניסיון חינם",
      "לא נשלח אל …: כבר רשומים, כבר היה שיעור ניסיון, או שאין מייל.",
      "לאיזה שיעור או שיעורים?",
-     "כל שיעור הוא המפגש הבא שיש בו מקום. שיעור מלא מוסיף לרשימת ההמתנה, והקישור נשלח אוטומטית כשמתפנה מקום."
+     "כל שיעור הוא המפגש הבא שיש בו מקום. שיעור מלא מוסיף לרשימת ההמתנה, והקישור נשלח אוטומטית כשמתפנה מקום.",
+     "כתבו את המילים שלכם. הפתיחה, החוג, הקישור לחתימה, היום, המקום ומה ללבוש מתווספים לבד."
     ]
    },
    {
@@ -1101,6 +1083,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "They get a link to your form from you, and replies come to your email. It does not sign them up for anything.",
      "First name (optional)",
      "Phone, for WhatsApp (optional)",
+     "Write your own words. The greeting with their name, the Open the form button and the link are added for you.",
      "Send by email",
      "Email these instructions to my web person",
      "their email address",
@@ -1117,6 +1100,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "הם יקבלו מכם קישור לטופס, ותשובות יגיעו לאימייל שלכם. זה לא רושם אותם לשום דבר.",
      "שם פרטי (לא חובה)",
      "טלפון לוואטסאפ (לא חובה)",
+     "כתבו את המילים שלכם. הפתיחה עם השם, כפתור פתיחת הטופס והקישור מתווספים לבד.",
      "שליחה באימייל",
      "שליחת ההוראות במייל לאחראי האתר",
      "כתובת האימייל שלו",
@@ -1229,15 +1213,25 @@ export const APP_PAGES: Record<string, AppPage> = {
     ]
    },
    {
-    "part": "Enrol text editor",
+    "part": "Edit email section",
     "shared": true,
     "en": [
-     "Write what comes after the greeting. The greeting with their name, the class, the Enrol now button and the link are added for you.",
-     "Use our standard text"
+     "Write your own words. The greeting with their name, the details, the button and the link are added for you.",
+     "For example: See you in the studio!",
+     "… (written for you)",
+     "We couldn't write the … just now, so it still has the earlier words. You can change it yourself.",
+     "Use our standard text",
+     "Saved when you press Send, and used every time you send this email.",
+     "Could not save your words. Please try again."
     ],
     "he": [
-     "כתבו מה שיבוא אחרי הפתיחה. הפתיחה עם השם, החוג, כפתור ההרשמה והקישור מתווספים לבד.",
-     "חזרה לטקסט הרגיל שלנו"
+     "כתבו את המילים שלכם. הפתיחה עם השם, הפרטים, הכפתור והקישור מתווספים לבד.",
+     "למשל: נתראה בסטודיו!",
+     "… (נכתב בשבילכם)",
+     "לא הצלחנו לכתוב את ה… כרגע, אז נשאר הטקסט הקודם. אפשר לשנות אותו בעצמכם.",
+     "חזרה לטקסט הרגיל שלנו",
+     "נשמר כשלוחצים על שליחה, ומשמש בכל פעם ששולחים את האימייל הזה.",
+     "לא הצלחנו לשמור את הטקסט. נסו שוב."
     ]
    },
    {
@@ -1711,40 +1705,6 @@ export const APP_PAGES: Record<string, AppPage> = {
      "… שילם/ה במזומן",
      "שילם/ה במזומן",
      "המשרד יראה את זה ויסמן את התשלום. עד אז זה לא נחשב כשולם."
-    ]
-   },
-   {
-    "part": "Record payment modal",
-    "shared": true,
-    "en": [
-     "Payment recorded for ….",
-     "Payment confirmed. The enrolment is confirmed.",
-     "Record a monthly payment",
-     "This pays the next month due on the enrolment's monthly plan. Record again to pay a further month ahead.",
-     "Enter an amount above zero, for example 350 or 350.50.",
-     "Starts at the class price. Change it if a different amount was paid."
-    ],
-    "he": [
-     "התשלום נרשם עבור ….",
-     "התשלום אושר וההרשמה אושרה.",
-     "רישום תשלום חודשי",
-     "התשלום נרשם לחודש הבא שמגיע לתשלום בתוכנית החודשית של ההרשמה. רישום נוסף משלם חודש נוסף מראש.",
-     "יש להזין סכום גדול מאפס, למשל 350 או 350.50.",
-     "מתחיל במחיר השיעור. אפשר לשנות אם שולם סכום אחר."
-    ]
-   },
-   {
-    "part": "No document confirmation option",
-    "shared": true,
-    "en": [
-     "Email the payer a payment confirmation",
-     "Your studio doesn't issue tax documents, so this confirmation says it is not a receipt or an invoice.",
-     "To issue receipts, connect your invoicing."
-    ],
-    "he": [
-     "לשלוח למשלם אישור תשלום במייל",
-     "הסטודיו שלכם לא מפיק מסמכי מס, ולכן באישור כתוב שהוא אינו קבלה או חשבונית.",
-     "כדי להפיק קבלות, חברו את שירות החשבוניות."
     ]
    }
   ]
@@ -2645,6 +2605,7 @@ export const APP_PAGES: Record<string, AppPage> = {
    {
     "part": "Owed item row",
     "en": [
+     "Could not save your words. Please try again.",
      "Reminder sent to ….",
      "Reminder sent.",
      "Pay link copied.",
@@ -2655,9 +2616,12 @@ export const APP_PAGES: Record<string, AppPage> = {
      "See screenshot",
      "Send reminder",
      "Copy pay link",
+     "Write your own words. The greeting with their name, what they're paying for, the amount and the pay button are added for you.",
+     "Write your own words. The greeting with their name, the child and class, the amount, the pay button and the link are added for you.",
      "Record a payment from …"
     ],
     "he": [
+     "לא הצלחנו לשמור את הטקסט. נסו שוב.",
      "התזכורת נשלחה אל ….",
      "התזכורת נשלחה.",
      "הקישור לתשלום הועתק.",
@@ -2668,6 +2632,8 @@ export const APP_PAGES: Record<string, AppPage> = {
      "לצילום",
      "שליחת תזכורת",
      "העתקת קישור לתשלום",
+     "כתבו את המילים שלכם. הפתיחה עם השם, על מה משלמים, הסכום וכפתור התשלום מתווספים לבד.",
+     "כתבו את המילים שלכם. הפתיחה עם השם, הילד/ה והחוג, הסכום, כפתור התשלום והקישור מתווספים לבד.",
      "רישום תשלום מ…"
     ]
    },
@@ -2716,6 +2682,26 @@ export const APP_PAGES: Record<string, AppPage> = {
     ]
    },
    {
+    "part": "Edit email section",
+    "shared": true,
+    "en": [
+     "Write your own words. The greeting with their name, the details, the button and the link are added for you.",
+     "For example: See you in the studio!",
+     "… (written for you)",
+     "We couldn't write the … just now, so it still has the earlier words. You can change it yourself.",
+     "Use our standard text",
+     "Saved when you press Send, and used every time you send this email."
+    ],
+    "he": [
+     "כתבו את המילים שלכם. הפתיחה עם השם, הפרטים, הכפתור והקישור מתווספים לבד.",
+     "למשל: נתראה בסטודיו!",
+     "… (נכתב בשבילכם)",
+     "לא הצלחנו לכתוב את ה… כרגע, אז נשאר הטקסט הקודם. אפשר לשנות אותו בעצמכם.",
+     "חזרה לטקסט הרגיל שלנו",
+     "נשמר כשלוחצים על שליחה, ומשמש בכל פעם ששולחים את האימייל הזה."
+    ]
+   },
+   {
     "part": "Person search combobox",
     "shared": true,
     "en": [
@@ -2739,24 +2725,6 @@ export const APP_PAGES: Record<string, AppPage> = {
      "לשלוח למשלם אישור תשלום במייל",
      "הסטודיו שלכם לא מפיק מסמכי מס, ולכן באישור כתוב שהוא אינו קבלה או חשבונית.",
      "כדי להפיק קבלות, חברו את שירות החשבוניות."
-    ]
-   },
-   {
-    "part": "Record payment modal",
-    "shared": true,
-    "en": [
-     "Payment recorded for ….",
-     "Payment confirmed. The enrolment is confirmed.",
-     "Record a monthly payment",
-     "This pays the next month due on the enrolment's monthly plan. Record again to pay a further month ahead.",
-     "Starts at the class price. Change it if a different amount was paid."
-    ],
-    "he": [
-     "התשלום נרשם עבור ….",
-     "התשלום אושר וההרשמה אושרה.",
-     "רישום תשלום חודשי",
-     "התשלום נרשם לחודש הבא שמגיע לתשלום בתוכנית החודשית של ההרשמה. רישום נוסף משלם חודש נוסף מראש.",
-     "מתחיל במחיר השיעור. אפשר לשנות אם שולם סכום אחר."
     ]
    }
   ]
@@ -2993,6 +2961,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "What clients told you on a payment page. Once the money is in, press Confirm payment (for a class enrolment) or record the payment as usual.",
      "Open screenshot",
      "No screenshot",
+     "Confirm payment",
      "Payment confirmed"
     ],
     "he": [
@@ -3000,6 +2969,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "מה שהלקוחות סימנו בדף התשלום. כשהכסף מגיע, לוחצים על אישור תשלום (בהרשמה לשיעור) או רושמים את התשלום כרגיל.",
      "פתיחת צילום המסך",
      "אין צילום מסך",
+     "אישור תשלום",
      "התשלום אושר"
     ]
    },
@@ -3036,24 +3006,6 @@ export const APP_PAGES: Record<string, AppPage> = {
      "לשלוח למשלם אישור תשלום במייל",
      "הסטודיו שלכם לא מפיק מסמכי מס, ולכן באישור כתוב שהוא אינו קבלה או חשבונית.",
      "כדי להפיק קבלות, חברו את שירות החשבוניות."
-    ]
-   },
-   {
-    "part": "Record payment modal",
-    "shared": true,
-    "en": [
-     "Payment recorded for ….",
-     "Payment confirmed. The enrolment is confirmed.",
-     "Record a monthly payment",
-     "This pays the next month due on the enrolment's monthly plan. Record again to pay a further month ahead.",
-     "Starts at the class price. Change it if a different amount was paid."
-    ],
-    "he": [
-     "התשלום נרשם עבור ….",
-     "התשלום אושר וההרשמה אושרה.",
-     "רישום תשלום חודשי",
-     "התשלום נרשם לחודש הבא שמגיע לתשלום בתוכנית החודשית של ההרשמה. רישום נוסף משלם חודש נוסף מראש.",
-     "מתחיל במחיר השיעור. אפשר לשנות אם שולם סכום אחר."
     ]
    },
    {
@@ -3317,9 +3269,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "Tick one class and the link opens enrolment with that class already picked. Tick more and it shows just those classes. With none ticked it opens the enrol page…",
      "What they will get: …",
      "Email preview",
-     "Edit email text",
-     "Saved when you press Send, and used for every enrol reminder, including the automatic ones.",
-     "Could not save your words. Please try again."
+     "Saved when you press Send, and used for every enrol reminder, including the automatic ones."
     ],
     "he": [
      "רשימת החוגים שלך",
@@ -3334,9 +3284,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "מסמנים חוג אחד, והקישור פותח את ההרשמה כשהחוג כבר נבחר. מסמנים כמה, והקישור מציג רק אותם. בלי סימון הקישור פותח את דף ההרשמה עם כל החוגים.",
      "מה הם יקבלו: …",
      "תצוגה מקדימה של האימייל",
-     "עריכת טקסט האימייל",
-     "נשמר כשלוחצים על שליחה, ומשמש לכל תזכורות ההרשמה, כולל האוטומטיות.",
-     "לא הצלחנו לשמור את הטקסט. נסו שוב."
+     "נשמר כשלוחצים על שליחה, ומשמש לכל תזכורות ההרשמה, כולל האוטומטיות."
     ]
    },
    {
@@ -3398,7 +3346,8 @@ export const APP_PAGES: Record<string, AppPage> = {
      "Send a free trial",
      "Not sent to …: already enrolled, already had a trial, or no email.",
      "Which trial class or classes?",
-     "Each class is its next lesson with a place. A full class puts them on its waiting list, and they get the link automatically when a place frees."
+     "Each class is its next lesson with a place. A full class puts them on its waiting list, and they get the link automatically when a place frees.",
+     "Write your own words. The greeting, the class, the link to sign, the day, the place and what to wear are added for you."
     ],
     "he": [
      "ניסיון …",
@@ -3414,7 +3363,8 @@ export const APP_PAGES: Record<string, AppPage> = {
      "שליחת שיעור ניסיון חינם",
      "לא נשלח אל …: כבר רשומים, כבר היה שיעור ניסיון, או שאין מייל.",
      "לאיזה שיעור או שיעורים?",
-     "כל שיעור הוא המפגש הבא שיש בו מקום. שיעור מלא מוסיף לרשימת ההמתנה, והקישור נשלח אוטומטית כשמתפנה מקום."
+     "כל שיעור הוא המפגש הבא שיש בו מקום. שיעור מלא מוסיף לרשימת ההמתנה, והקישור נשלח אוטומטית כשמתפנה מקום.",
+     "כתבו את המילים שלכם. הפתיחה, החוג, הקישור לחתימה, היום, המקום ומה ללבוש מתווספים לבד."
     ]
    },
    {
@@ -3431,6 +3381,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "They get a link to your form from you, and replies come to your email. It does not sign them up for anything.",
      "First name (optional)",
      "Phone, for WhatsApp (optional)",
+     "Write your own words. The greeting with their name, the Open the form button and the link are added for you.",
      "Send by email",
      "Email these instructions to my web person",
      "their email address",
@@ -3447,6 +3398,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "הם יקבלו מכם קישור לטופס, ותשובות יגיעו לאימייל שלכם. זה לא רושם אותם לשום דבר.",
      "שם פרטי (לא חובה)",
      "טלפון לוואטסאפ (לא חובה)",
+     "כתבו את המילים שלכם. הפתיחה עם השם, כפתור פתיחת הטופס והקישור מתווספים לבד.",
      "שליחה באימייל",
      "שליחת ההוראות במייל לאחראי האתר",
      "כתובת האימייל שלו",
@@ -3561,15 +3513,25 @@ export const APP_PAGES: Record<string, AppPage> = {
     ]
    },
    {
-    "part": "Enrol text editor",
+    "part": "Edit email section",
     "shared": true,
     "en": [
-     "Write what comes after the greeting. The greeting with their name, the class, the Enrol now button and the link are added for you.",
-     "Use our standard text"
+     "Write your own words. The greeting with their name, the details, the button and the link are added for you.",
+     "For example: See you in the studio!",
+     "… (written for you)",
+     "We couldn't write the … just now, so it still has the earlier words. You can change it yourself.",
+     "Use our standard text",
+     "Saved when you press Send, and used every time you send this email.",
+     "Could not save your words. Please try again."
     ],
     "he": [
-     "כתבו מה שיבוא אחרי הפתיחה. הפתיחה עם השם, החוג, כפתור ההרשמה והקישור מתווספים לבד.",
-     "חזרה לטקסט הרגיל שלנו"
+     "כתבו את המילים שלכם. הפתיחה עם השם, הפרטים, הכפתור והקישור מתווספים לבד.",
+     "למשל: נתראה בסטודיו!",
+     "… (נכתב בשבילכם)",
+     "לא הצלחנו לכתוב את ה… כרגע, אז נשאר הטקסט הקודם. אפשר לשנות אותו בעצמכם.",
+     "חזרה לטקסט הרגיל שלנו",
+     "נשמר כשלוחצים על שליחה, ומשמש בכל פעם ששולחים את האימייל הזה.",
+     "לא הצלחנו לשמור את הטקסט. נסו שוב."
     ]
    },
    {
@@ -3596,24 +3558,6 @@ export const APP_PAGES: Record<string, AppPage> = {
      "לשלוח למשלם אישור תשלום במייל",
      "הסטודיו שלכם לא מפיק מסמכי מס, ולכן באישור כתוב שהוא אינו קבלה או חשבונית.",
      "כדי להפיק קבלות, חברו את שירות החשבוניות."
-    ]
-   },
-   {
-    "part": "Record payment modal",
-    "shared": true,
-    "en": [
-     "Payment recorded for ….",
-     "Payment confirmed. The enrolment is confirmed.",
-     "Record a monthly payment",
-     "This pays the next month due on the enrolment's monthly plan. Record again to pay a further month ahead.",
-     "Starts at the class price. Change it if a different amount was paid."
-    ],
-    "he": [
-     "התשלום נרשם עבור ….",
-     "התשלום אושר וההרשמה אושרה.",
-     "רישום תשלום חודשי",
-     "התשלום נרשם לחודש הבא שמגיע לתשלום בתוכנית החודשית של ההרשמה. רישום נוסף משלם חודש נוסף מראש.",
-     "מתחיל במחיר השיעור. אפשר לשנות אם שולם סכום אחר."
     ]
    },
    {
@@ -3868,6 +3812,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "They get a link to your form from you, and replies come to your email. It does not sign them up for anything.",
      "First name (optional)",
      "Phone, for WhatsApp (optional)",
+     "Write your own words. The greeting with their name, the Open the form button and the link are added for you.",
      "Send by email",
      "Email these instructions to my web person",
      "their email address",
@@ -3883,10 +3828,33 @@ export const APP_PAGES: Record<string, AppPage> = {
      "הם יקבלו מכם קישור לטופס, ותשובות יגיעו לאימייל שלכם. זה לא רושם אותם לשום דבר.",
      "שם פרטי (לא חובה)",
      "טלפון לוואטסאפ (לא חובה)",
+     "כתבו את המילים שלכם. הפתיחה עם השם, כפתור פתיחת הטופס והקישור מתווספים לבד.",
      "שליחה באימייל",
      "שליחת ההוראות במייל לאחראי האתר",
      "כתובת האימייל שלו",
      "שליחת ההוראות"
+    ]
+   },
+   {
+    "part": "Edit email section",
+    "shared": true,
+    "en": [
+     "Write your own words. The greeting with their name, the details, the button and the link are added for you.",
+     "For example: See you in the studio!",
+     "… (written for you)",
+     "We couldn't write the … just now, so it still has the earlier words. You can change it yourself.",
+     "Use our standard text",
+     "Saved when you press Send, and used every time you send this email.",
+     "Could not save your words. Please try again."
+    ],
+    "he": [
+     "כתבו את המילים שלכם. הפתיחה עם השם, הפרטים, הכפתור והקישור מתווספים לבד.",
+     "למשל: נתראה בסטודיו!",
+     "… (נכתב בשבילכם)",
+     "לא הצלחנו לכתוב את ה… כרגע, אז נשאר הטקסט הקודם. אפשר לשנות אותו בעצמכם.",
+     "חזרה לטקסט הרגיל שלנו",
+     "נשמר כשלוחצים על שליחה, ומשמש בכל פעם ששולחים את האימייל הזה.",
+     "לא הצלחנו לשמור את הטקסט. נסו שוב."
     ]
    }
   ]
@@ -4044,6 +4012,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "They get a link to your form from you, and replies come to your email. It does not sign them up for anything.",
      "First name (optional)",
      "Phone, for WhatsApp (optional)",
+     "Write your own words. The greeting with their name, the Open the form button and the link are added for you.",
      "Send by email",
      "Email these instructions to my web person",
      "their email address",
@@ -4059,10 +4028,33 @@ export const APP_PAGES: Record<string, AppPage> = {
      "הם יקבלו מכם קישור לטופס, ותשובות יגיעו לאימייל שלכם. זה לא רושם אותם לשום דבר.",
      "שם פרטי (לא חובה)",
      "טלפון לוואטסאפ (לא חובה)",
+     "כתבו את המילים שלכם. הפתיחה עם השם, כפתור פתיחת הטופס והקישור מתווספים לבד.",
      "שליחה באימייל",
      "שליחת ההוראות במייל לאחראי האתר",
      "כתובת האימייל שלו",
      "שליחת ההוראות"
+    ]
+   },
+   {
+    "part": "Edit email section",
+    "shared": true,
+    "en": [
+     "Write your own words. The greeting with their name, the details, the button and the link are added for you.",
+     "For example: See you in the studio!",
+     "… (written for you)",
+     "We couldn't write the … just now, so it still has the earlier words. You can change it yourself.",
+     "Use our standard text",
+     "Saved when you press Send, and used every time you send this email.",
+     "Could not save your words. Please try again."
+    ],
+    "he": [
+     "כתבו את המילים שלכם. הפתיחה עם השם, הפרטים, הכפתור והקישור מתווספים לבד.",
+     "למשל: נתראה בסטודיו!",
+     "… (נכתב בשבילכם)",
+     "לא הצלחנו לכתוב את ה… כרגע, אז נשאר הטקסט הקודם. אפשר לשנות אותו בעצמכם.",
+     "חזרה לטקסט הרגיל שלנו",
+     "נשמר כשלוחצים על שליחה, ומשמש בכל פעם ששולחים את האימייל הזה.",
+     "לא הצלחנו לשמור את הטקסט. נסו שוב."
     ]
    }
   ]
@@ -4348,6 +4340,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "Show all classes (including age-mismatched)",
      "… already has a place in this class, waiting for payment. Once the money is in, confirm the payment here.",
      "Payment confirmed. …'s enrolment is confirmed.",
+     "Write your own words. The greeting with their name, the child and class, the amount, the pay button and the link are added for you.",
      "Enrol and email the pay link to …",
      "Other ways to pay",
      "Completion link",
@@ -4364,6 +4357,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "הצגת כל השיעורים (גם כשהגיל לא מתאים)",
      "ההרשמה של … לשיעור הזה כבר קיימת וממתינה לתשלום. כשהכסף מגיע, מאשרים את התשלום כאן.",
      "התשלום אושר, וההרשמה של … אושרה.",
+     "כתבו את המילים שלכם. הפתיחה עם השם, הילד/ה והחוג, הסכום, כפתור התשלום והקישור מתווספים לבד.",
      "רישום ושליחת קישור לתשלום ל-…",
      "דרכי תשלום אחרות",
      "קישור השלמה",
@@ -4492,7 +4486,8 @@ export const APP_PAGES: Record<string, AppPage> = {
      "Pick the new class",
      "Hide this note",
      "Same payments, payment plan and discounts. Their price stays as agreed.",
-     "Email the parents the new day and time"
+     "Email the parents the new day and time",
+     "Write your own words. The greeting, both classes, the day, the place and the note that payments stay the same are added for you."
     ],
     "he": [
      "מלא",
@@ -4503,7 +4498,8 @@ export const APP_PAGES: Record<string, AppPage> = {
      "בחירת החוג החדש",
      "הסתרת ההערה",
      "התשלומים, תוכנית התשלום וההנחות נשארים. המחיר נשאר כפי שסוכם.",
-     "לשלוח להורים אימייל עם היום והשעה החדשים"
+     "לשלוח להורים אימייל עם היום והשעה החדשים",
+     "כתבו את המילים שלכם. הפתיחה, שני החוגים, היום, המקום וההודעה שהתשלומים לא משתנים מתווספים לבד."
     ]
    },
    {
@@ -4618,13 +4614,15 @@ export const APP_PAGES: Record<string, AppPage> = {
      "Payment screenshot sent on …",
      "The client chose to pay the studio directly",
      "The client's payment screenshot",
-     "Open screenshot"
+     "Open screenshot",
+     "Confirm payment"
     ],
     "he": [
      "צילום מסך של התשלום נשלח ב-…",
      "נבחר תשלום ישיר לסטודיו",
      "צילום המסך של התשלום ששלח הלקוח",
-     "פתיחת צילום המסך"
+     "פתיחת צילום המסך",
+     "אישור תשלום"
     ]
    },
    {
@@ -4879,17 +4877,25 @@ export const APP_PAGES: Record<string, AppPage> = {
     ]
    },
    {
-    "part": "Job payment format",
+    "part": "Edit email section",
     "shared": true,
     "en": [
-     "… does not take card payments online for this request. Please pay … directly, by bank transfer or as agreed.",
-     "This payment request is no longer open.",
-     "The card payment page couldn't open just now. Please try again in a few minutes, or contact … to pay another way, for example by bank transfer, or as agreed."
+     "Write your own words. The greeting with their name, the details, the button and the link are added for you.",
+     "For example: See you in the studio!",
+     "… (written for you)",
+     "We couldn't write the … just now, so it still has the earlier words. You can change it yourself.",
+     "Use our standard text",
+     "Saved when you press Send, and used every time you send this email.",
+     "Could not save your words. Please try again."
     ],
     "he": [
-     "… לא גובה תשלום בכרטיס אונליין עבור הבקשה הזו. אנא שלמו ישירות ל…, בהעברה בנקאית או כפי שסוכם.",
-     "בקשת התשלום הזו כבר אינה פתוחה.",
-     "דף התשלום בכרטיס לא נפתח כרגע. אפשר לנסות שוב בעוד כמה דקות, או לפנות ל… ולשלם בדרך אחרת, למשל בהעברה בנקאית, או כפי שסוכם."
+     "כתבו את המילים שלכם. הפתיחה עם השם, הפרטים, הכפתור והקישור מתווספים לבד.",
+     "למשל: נתראה בסטודיו!",
+     "… (נכתב בשבילכם)",
+     "לא הצלחנו לכתוב את ה… כרגע, אז נשאר הטקסט הקודם. אפשר לשנות אותו בעצמכם.",
+     "חזרה לטקסט הרגיל שלנו",
+     "נשמר כשלוחצים על שליחה, ומשמש בכל פעם ששולחים את האימייל הזה.",
+     "לא הצלחנו לשמור את הטקסט. נסו שוב."
     ]
    },
    {
@@ -5058,9 +5064,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "Tick one class and the link opens enrolment with that class already picked. Tick more and it shows just those classes. With none ticked it opens the enrol page…",
      "What they will get: …",
      "Email preview",
-     "Edit email text",
-     "Saved when you press Send, and used for every enrol reminder, including the automatic ones.",
-     "Could not save your words. Please try again."
+     "Saved when you press Send, and used for every enrol reminder, including the automatic ones."
     ],
     "he": [
      "רשימת החוגים שלך",
@@ -5076,9 +5080,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "מסמנים חוג אחד, והקישור פותח את ההרשמה כשהחוג כבר נבחר. מסמנים כמה, והקישור מציג רק אותם. בלי סימון הקישור פותח את דף ההרשמה עם כל החוגים.",
      "מה הם יקבלו: …",
      "תצוגה מקדימה של האימייל",
-     "עריכת טקסט האימייל",
-     "נשמר כשלוחצים על שליחה, ומשמש לכל תזכורות ההרשמה, כולל האוטומטיות.",
-     "לא הצלחנו לשמור את הטקסט. נסו שוב."
+     "נשמר כשלוחצים על שליחה, ומשמש לכל תזכורות ההרשמה, כולל האוטומטיות."
     ]
    },
    {
@@ -5095,7 +5097,8 @@ export const APP_PAGES: Record<string, AppPage> = {
      "nothing to send for the classes chosen",
      "Not sent to …: already enrolled, already had a trial, or no email.",
      "Which trial class or classes?",
-     "Each class is its next lesson with a place. A full class puts them on its waiting list, and they get the link automatically when a place frees."
+     "Each class is its next lesson with a place. A full class puts them on its waiting list, and they get the link automatically when a place frees.",
+     "Write your own words. The greeting, the class, the link to sign, the day, the place and what to wear are added for you."
     ],
     "he": [
      "ניסיון …",
@@ -5109,7 +5112,8 @@ export const APP_PAGES: Record<string, AppPage> = {
      "אין מה לשלוח לשיעורים שנבחרו",
      "לא נשלח אל …: כבר רשומים, כבר היה שיעור ניסיון, או שאין מייל.",
      "לאיזה שיעור או שיעורים?",
-     "כל שיעור הוא המפגש הבא שיש בו מקום. שיעור מלא מוסיף לרשימת ההמתנה, והקישור נשלח אוטומטית כשמתפנה מקום."
+     "כל שיעור הוא המפגש הבא שיש בו מקום. שיעור מלא מוסיף לרשימת ההמתנה, והקישור נשלח אוטומטית כשמתפנה מקום.",
+     "כתבו את המילים שלכם. הפתיחה, החוג, הקישור לחתימה, היום, המקום ומה ללבוש מתווספים לבד."
     ]
    },
    {
@@ -5227,7 +5231,6 @@ export const APP_PAGES: Record<string, AppPage> = {
    },
    {
     "part": "Record payment modal",
-    "shared": true,
     "en": [
      "Payment recorded for ….",
      "Payment confirmed. The enrolment is confirmed.",
@@ -5240,7 +5243,22 @@ export const APP_PAGES: Record<string, AppPage> = {
      "התשלום אושר וההרשמה אושרה.",
      "רישום תשלום חודשי",
      "התשלום נרשם לחודש הבא שמגיע לתשלום בתוכנית החודשית של ההרשמה. רישום נוסף משלם חודש נוסף מראש.",
-     "מתחיל במחיר השיעור. אפשר לשנות אם שולם סכום אחר."
+     "מתחיל במחיר השיעור. אפשר לשנות אם שולם סכום אחר.",
+     "אישור התשלום"
+    ]
+   },
+   {
+    "part": "Job payment format",
+    "shared": true,
+    "en": [
+     "… does not take card payments online for this request. Please pay … directly, by bank transfer or as agreed.",
+     "This payment request is no longer open.",
+     "The card payment page couldn't open just now. Please try again in a few minutes, or contact … to pay another way, for example by bank transfer, or as agreed."
+    ],
+    "he": [
+     "… לא גובה תשלום בכרטיס אונליין עבור הבקשה הזו. אנא שלמו ישירות ל…, בהעברה בנקאית או כפי שסוכם.",
+     "בקשת התשלום הזו כבר אינה פתוחה.",
+     "דף התשלום בכרטיס לא נפתח כרגע. אפשר לנסות שוב בעוד כמה דקות, או לפנות ל… ולשלם בדרך אחרת, למשל בהעברה בנקאית, או כפי שסוכם."
     ]
    },
    {
@@ -5250,14 +5268,16 @@ export const APP_PAGES: Record<string, AppPage> = {
      "Card link sent to the parent.",
      "The card link was created but not emailed: …",
      "Send card link",
-     "Emails the parent a link to pay the month that is due by card. The card is saved and later months are charged to it."
+     "Emails the parent a link to pay the month that is due by card. The card is saved and later months are charged to it.",
+     "Your words go above our note about saving the card. The greeting, the class, the amount, the pay button and the link are added for you."
     ],
     "he": [
      "לא הצלחנו לשלוח את הקישור להוספת כרטיס. נסו שוב.",
      "הקישור להוספת כרטיס נשלח להורה.",
      "הקישור נוצר אבל לא נשלח במייל: …",
      "שליחת קישור להוספת כרטיס",
-     "נשלח להורה קישור לתשלום בכרטיס על החודש שמגיע לתשלום. הכרטיס יישמר, והחודשים הבאים יחויבו בו."
+     "נשלח להורה קישור לתשלום בכרטיס על החודש שמגיע לתשלום. הכרטיס יישמר, והחודשים הבאים יחויבו בו.",
+     "המילים שלכם יופיעו מעל ההסבר שלנו על שמירת הכרטיס. הפתיחה, החוג, הסכום, כפתור התשלום והקישור מתווספים לבד."
     ]
    },
    {
@@ -5315,7 +5335,8 @@ export const APP_PAGES: Record<string, AppPage> = {
      "Sent a payment screenshot. It's waiting for you to confirm.",
      "See screenshot",
      "Send reminder",
-     "Copy pay link"
+     "Copy pay link",
+     "Write your own words. The greeting with their name, what they're paying for, the amount and the pay button are added for you."
     ],
     "he": [
      "התזכורת נשלחה אל ….",
@@ -5329,7 +5350,8 @@ export const APP_PAGES: Record<string, AppPage> = {
      "נשלח צילום של התשלום. מחכה לאישור שלכם.",
      "לצילום",
      "שליחת תזכורת",
-     "העתקת קישור לתשלום"
+     "העתקת קישור לתשלום",
+     "כתבו את המילים שלכם. הפתיחה עם השם, על מה משלמים, הסכום וכפתור התשלום מתווספים לבד."
     ]
    },
    {
@@ -5446,6 +5468,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "They get a link to your form from you, and replies come to your email. It does not sign them up for anything.",
      "First name (optional)",
      "Phone, for WhatsApp (optional)",
+     "Write your own words. The greeting with their name, the Open the form button and the link are added for you.",
      "Send by email",
      "Email these instructions to my web person",
      "their email address",
@@ -5462,6 +5485,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "הם יקבלו מכם קישור לטופס, ותשובות יגיעו לאימייל שלכם. זה לא רושם אותם לשום דבר.",
      "שם פרטי (לא חובה)",
      "טלפון לוואטסאפ (לא חובה)",
+     "כתבו את המילים שלכם. הפתיחה עם השם, כפתור פתיחת הטופס והקישור מתווספים לבד.",
      "שליחה באימייל",
      "שליחת ההוראות במייל לאחראי האתר",
      "כתובת האימייל שלו",
@@ -5479,18 +5503,6 @@ export const APP_PAGES: Record<string, AppPage> = {
      "אילו חוגים?",
      "אפשר לסמן אחד או יותר. החוגים שמתאימים כבר מסומנים. הקישור יציג רק אותם, עם אפשרות לראות את כל החוגים. בלי סימון יוצגו כל החוגים.",
      "גילאי …"
-    ]
-   },
-   {
-    "part": "Enrol text editor",
-    "shared": true,
-    "en": [
-     "Write what comes after the greeting. The greeting with their name, the class, the Enrol now button and the link are added for you.",
-     "Use our standard text"
-    ],
-    "he": [
-     "כתבו מה שיבוא אחרי הפתיחה. הפתיחה עם השם, החוג, כפתור ההרשמה והקישור מתווספים לבד.",
-     "חזרה לטקסט הרגיל שלנו"
     ]
    },
    {
@@ -5588,7 +5600,8 @@ export const APP_PAGES: Record<string, AppPage> = {
      "Send form link — …",
      "Form link",
      "Copy form link",
-     "Email a secure link so the guardian can sign the form. The link is for the guardian, not the admin account."
+     "Email a secure link so the guardian can sign the form. The link is for the guardian, not the admin account.",
+     "Write your own words. The greeting with their name, the class, the sign button, the link and the deadline are added for you."
     ],
     "he": [
      "קישור לחתימה נשלח אל ….",
@@ -5596,7 +5609,8 @@ export const APP_PAGES: Record<string, AppPage> = {
      "שליחת קישור לחתימה על הטופס — …",
      "קישור לחתימה",
      "העתקת קישור לחתימה",
-     "שלחו קישור מאובטח כדי שההורה יוכל לחתום על הטופס. הקישור מיועד להורה, לא לחשבון המנהל."
+     "שלחו קישור מאובטח כדי שההורה יוכל לחתום על הטופס. הקישור מיועד להורה, לא לחשבון המנהל.",
+     "כתבו את המילים שלכם. הפתיחה עם השם, החוג, כפתור החתימה, הקישור והתאריך האחרון מתווספים לבד."
     ]
    },
    {
@@ -6168,8 +6182,8 @@ export const APP_PAGES: Record<string, AppPage> = {
      "When a class day falls on a holiday (skipped automatically, as on your timetable) or on one of your closed dates below.",
      "Reminders to enrol",
      "To people who sent an enquiry or came to a trial class but haven't enrolled: 3 days before their class and the day before (or 2, 7 and 14 days after, if we don…",
-     "Edit email text",
-     "Used for every enrol reminder: the ones you send and the automatic ones.",
+     "Write your own words. The greeting with their name, the class, the Enrol now button and the link are added for you.",
+     "Saved when you press Save, and used for every enrol reminder: the ones you send and the automatic ones.",
      "Your own closed dates",
      "Days with no class besides the holidays, for example Shushan Purim in Jerusalem or a day off.",
      "Remove …",
@@ -6186,8 +6200,8 @@ export const APP_PAGES: Record<string, AppPage> = {
      "כשיום שיעור נופל על חג (מדולג אוטומטית, כמו במערכת השעות) או על אחד מימי הסגירה שלכם למטה.",
      "תזכורות להרשמה",
      "למי שהשאירו פנייה או הגיעו לשיעור ניסיון ועדיין לא נרשמו: 3 ימים לפני השיעור שלהם ויום לפניו (או 2, 7 ו-14 ימים אחרי, אם לא ידוע לאיזה שיעור). עד 3 תזכורות, וה…",
-     "עריכת טקסט האימייל",
-     "משמש לכל תזכורות ההרשמה: אלה שאתם שולחים והאוטומטיות.",
+     "כתבו את המילים שלכם. הפתיחה עם השם, החוג, כפתור ההרשמה והקישור מתווספים לבד.",
+     "נשמר כשלוחצים על שמירה, ומשמש לכל תזכורות ההרשמה: אלה שאתם שולחים והאוטומטיות.",
      "ימי סגירה שלכם",
      "ימים בלי שיעור מלבד החגים, למשל שושן פורים בירושלים או יום חופש.",
      "הסרת …",
@@ -6264,15 +6278,25 @@ export const APP_PAGES: Record<string, AppPage> = {
     ]
    },
    {
-    "part": "Enrol text editor",
+    "part": "Edit email section",
     "shared": true,
     "en": [
-     "Write what comes after the greeting. The greeting with their name, the class, the Enrol now button and the link are added for you.",
-     "Use our standard text"
+     "Write your own words. The greeting with their name, the details, the button and the link are added for you.",
+     "For example: See you in the studio!",
+     "… (written for you)",
+     "We couldn't write the … just now, so it still has the earlier words. You can change it yourself.",
+     "Use our standard text",
+     "Saved when you press Send, and used every time you send this email.",
+     "Could not save your words. Please try again."
     ],
     "he": [
-     "כתבו מה שיבוא אחרי הפתיחה. הפתיחה עם השם, החוג, כפתור ההרשמה והקישור מתווספים לבד.",
-     "חזרה לטקסט הרגיל שלנו"
+     "כתבו את המילים שלכם. הפתיחה עם השם, הפרטים, הכפתור והקישור מתווספים לבד.",
+     "למשל: נתראה בסטודיו!",
+     "… (נכתב בשבילכם)",
+     "לא הצלחנו לכתוב את ה… כרגע, אז נשאר הטקסט הקודם. אפשר לשנות אותו בעצמכם.",
+     "חזרה לטקסט הרגיל שלנו",
+     "נשמר כשלוחצים על שליחה, ומשמש בכל פעם ששולחים את האימייל הזה.",
+     "לא הצלחנו לשמור את הטקסט. נסו שוב."
     ]
    },
    {
@@ -6450,20 +6474,6 @@ export const APP_PAGES: Record<string, AppPage> = {
     ]
    },
    {
-    "part": "Job payment format",
-    "shared": true,
-    "en": [
-     "… does not take card payments online for this request. Please pay … directly, by bank transfer or as agreed.",
-     "This payment request is no longer open.",
-     "The card payment page couldn't open just now. Please try again in a few minutes, or contact … to pay another way, for example by bank transfer, or as agreed."
-    ],
-    "he": [
-     "… לא גובה תשלום בכרטיס אונליין עבור הבקשה הזו. אנא שלמו ישירות ל…, בהעברה בנקאית או כפי שסוכם.",
-     "בקשת התשלום הזו כבר אינה פתוחה.",
-     "דף התשלום בכרטיס לא נפתח כרגע. אפשר לנסות שוב בעוד כמה דקות, או לפנות ל… ולשלם בדרך אחרת, למשל בהעברה בנקאית, או כפי שסוכם."
-    ]
-   },
-   {
     "part": "Job details form",
     "en": [
      "Open gallery",
@@ -6502,6 +6512,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "Send to",
      "Sending…",
      "Send contract link",
+     "Write your own words. The greeting with their name, the shoot, the sign button and the link are added for you.",
      "Templates can use …, …, …, … and ….",
      "Contracts",
      "Contract link sent to …"
@@ -6519,6 +6530,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "שליחה אל",
      "שולח…",
      "שליחת קישור לחוזה",
+     "כתבו את המילים שלכם. הפתיחה עם השם, הצילום, כפתור החתימה והקישור מתווספים לבד.",
      "בתבנית אפשר להשתמש ב-…, …, …, … ו-….",
      "חוזים",
      "קישור לחוזה נשלח אל …"
@@ -6549,6 +6561,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "Payments",
      "Paid: … · Outstanding: …",
      "No payment requests yet. Add a deposit and balance to send the client a pay link.",
+     "Write your own words. The greeting with their name, what they're paying for, the amount and the pay button are added for you.",
      "Add payment request"
     ],
     "he": [
@@ -6557,6 +6570,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "תשלומים",
      "שולם: … · יתרה לתשלום: …",
      "אין עדיין בקשות תשלום. הוסיפו מקדמה ויתרה כדי לשלוח ללקוח קישור לתשלום.",
+     "כתבו את המילים שלכם. הפתיחה עם השם, על מה משלמים, הסכום וכפתור התשלום מתווספים לבד.",
      "הוספת בקשת תשלום"
     ]
    },
@@ -6593,6 +6607,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "Change link",
      "Download gallery link",
      "Put the finished photos in a download folder (for example Google Drive or WeTransfer), paste its link and press Send. Your client gets an email with the link.",
+     "Write your own words. The download link and the link to their account are added for you.",
      "Sent the photos yourself another way?",
      "Mark as sent",
      "Add the client's email first, so the link can sign them in.",
@@ -6601,6 +6616,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "Email shop link to client",
      "WhatsApp or copy link",
      "The client opens their photos straight away, without signing in. The link works for 3 days.",
+     "Write your own words. The shop link and how long it works are added for you.",
      "Emailed to …. The link works until ….",
      "We couldn't email it. Copy the link or send it on WhatsApp:",
      "Link for …, works until …:",
@@ -6643,6 +6659,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "שינוי הקישור",
      "קישור לגלריית ההורדה",
      "שמים את התמונות המוכנות בתיקיית הורדה (למשל Google Drive או WeTransfer), מדביקים כאן את הקישור ולוחצים על שליחה. הלקוח מקבל מייל עם הקישור.",
+     "כתבו את המילים שלכם. הקישור להורדה והקישור לחשבון מתווספים לבד.",
      "שלחת את התמונות בעצמך בדרך אחרת?",
      "סימון כנשלח",
      "צריך קודם להוסיף מייל ללקוח, כדי שהקישור יוכל לחבר אותו.",
@@ -6651,6 +6668,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "שליחת הקישור לחנות במייל ללקוח",
      "וואטסאפ או העתקת קישור",
      "הלקוח נכנס ישר לתמונות, בלי להתחבר. הקישור פעיל 3 ימים.",
+     "כתבו את המילים שלכם. הקישור לחנות וכמה זמן הוא פעיל מתווספים לבד.",
      "נשלח במייל אל …. הקישור פעיל עד ….",
      "לא הצלחנו לשלוח במייל. אפשר להעתיק את הקישור או לשלוח בוואטסאפ:",
      "קישור עבור …, פעיל עד …:",
@@ -6813,6 +6831,42 @@ export const APP_PAGES: Record<string, AppPage> = {
     "he": [
      "שם, הורה, דוא\"ל, טלפון, גיל, שיעור…",
      "לא נמצאו אנשים תואמים"
+    ]
+   },
+   {
+    "part": "Edit email section",
+    "shared": true,
+    "en": [
+     "Write your own words. The greeting with their name, the details, the button and the link are added for you.",
+     "For example: See you in the studio!",
+     "… (written for you)",
+     "We couldn't write the … just now, so it still has the earlier words. You can change it yourself.",
+     "Use our standard text",
+     "Saved when you press Send, and used every time you send this email.",
+     "Could not save your words. Please try again."
+    ],
+    "he": [
+     "כתבו את המילים שלכם. הפתיחה עם השם, הפרטים, הכפתור והקישור מתווספים לבד.",
+     "למשל: נתראה בסטודיו!",
+     "… (נכתב בשבילכם)",
+     "לא הצלחנו לכתוב את ה… כרגע, אז נשאר הטקסט הקודם. אפשר לשנות אותו בעצמכם.",
+     "חזרה לטקסט הרגיל שלנו",
+     "נשמר כשלוחצים על שליחה, ומשמש בכל פעם ששולחים את האימייל הזה.",
+     "לא הצלחנו לשמור את הטקסט. נסו שוב."
+    ]
+   },
+   {
+    "part": "Job payment format",
+    "shared": true,
+    "en": [
+     "… does not take card payments online for this request. Please pay … directly, by bank transfer or as agreed.",
+     "This payment request is no longer open.",
+     "The card payment page couldn't open just now. Please try again in a few minutes, or contact … to pay another way, for example by bank transfer, or as agreed."
+    ],
+    "he": [
+     "… לא גובה תשלום בכרטיס אונליין עבור הבקשה הזו. אנא שלמו ישירות ל…, בהעברה בנקאית או כפי שסוכם.",
+     "בקשת התשלום הזו כבר אינה פתוחה.",
+     "דף התשלום בכרטיס לא נפתח כרגע. אפשר לנסות שוב בעוד כמה דקות, או לפנות ל… ולשלם בדרך אחרת, למשל בהעברה בנקאית, או כפי שסוכם."
     ]
    },
    {
@@ -7033,26 +7087,6 @@ export const APP_PAGES: Record<string, AppPage> = {
      "לא הצלחנו להסיר את התמונה. אפשר לנסות שוב.",
      "הסרת …"
     ]
-   },
-   {
-    "part": "Record payment modal",
-    "shared": true,
-    "en": [
-     "Payment recorded for ….",
-     "Payment confirmed. The enrolment is confirmed.",
-     "Record a monthly payment",
-     "This pays the next month due on the enrolment's monthly plan. Record again to pay a further month ahead.",
-     "Enter an amount above zero, for example 350 or 350.50.",
-     "Starts at the class price. Change it if a different amount was paid."
-    ],
-    "he": [
-     "התשלום נרשם עבור ….",
-     "התשלום אושר וההרשמה אושרה.",
-     "רישום תשלום חודשי",
-     "התשלום נרשם לחודש הבא שמגיע לתשלום בתוכנית החודשית של ההרשמה. רישום נוסף משלם חודש נוסף מראש.",
-     "יש להזין סכום גדול מאפס, למשל 350 או 350.50.",
-     "מתחיל במחיר השיעור. אפשר לשנות אם שולם סכום אחר."
-    ]
    }
   ]
  },
@@ -7111,11 +7145,13 @@ export const APP_PAGES: Record<string, AppPage> = {
     "part": "Quote editor",
     "en": [
      "Check the quote: each line needs a description and a valid price, and there must be at least one line.",
+     "Write your own words. The greeting with their name, the quote details, prices and the button are added for you.",
      "Save quote",
      "Save and email quote"
     ],
     "he": [
      "יש לבדוק את ההצעה: לכל שורה נדרשים תיאור ומחיר תקין, ונדרשת לפחות שורה אחת.",
+     "כתבו את המילים שלכם. הפתיחה עם השם, פרטי ההצעה, המחירים והכפתור מתווספים לבד.",
      "שמירת ההצעה",
      "שמירה ושליחה במייל"
     ]
@@ -7123,6 +7159,7 @@ export const APP_PAGES: Record<string, AppPage> = {
    {
     "part": "Quote send panel",
     "en": [
+     "Could not save your words. Please try again.",
      "Quote emailed.",
      "Hi …, here is your quote: …",
      "Quote marked as sent.",
@@ -7133,6 +7170,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "The “Quote sent” email is switched off below."
     ],
     "he": [
+     "לא הצלחנו לשמור את הטקסט. נסו שוב.",
      "ההצעה נשלחה במייל.",
      "שלום …, זו הצעת המחיר שלך: …",
      "ההצעה סומנה כנשלחה.",
@@ -7149,13 +7187,15 @@ export const APP_PAGES: Record<string, AppPage> = {
      "Contract link sent.",
      "Accepted",
      "Open the shoot",
-     "Send contract"
+     "Send contract",
+     "Write your own words. The greeting with their name, the shoot, the sign button and the link are added for you."
     ],
     "he": [
      "הקישור לחוזה נשלח.",
      "ההצעה אושרה",
      "לפתיחת הצילום",
-     "שליחת חוזה"
+     "שליחת חוזה",
+     "כתבו את המילים שלכם. הפתיחה עם השם, הצילום, כפתור החתימה והקישור מתווספים לבד."
     ]
    },
    {
@@ -7240,6 +7280,26 @@ export const APP_PAGES: Record<string, AppPage> = {
      "מקדמה (…%)",
      "יתרה (לתשלום ביום הצילום)",
      "המחירים כוללים מע״מ. הפירוט מופיע במסמך המס."
+    ]
+   },
+   {
+    "part": "Edit email section",
+    "shared": true,
+    "en": [
+     "Write your own words. The greeting with their name, the details, the button and the link are added for you.",
+     "For example: See you in the studio!",
+     "… (written for you)",
+     "We couldn't write the … just now, so it still has the earlier words. You can change it yourself.",
+     "Use our standard text",
+     "Saved when you press Send, and used every time you send this email."
+    ],
+    "he": [
+     "כתבו את המילים שלכם. הפתיחה עם השם, הפרטים, הכפתור והקישור מתווספים לבד.",
+     "למשל: נתראה בסטודיו!",
+     "… (נכתב בשבילכם)",
+     "לא הצלחנו לכתוב את ה… כרגע, אז נשאר הטקסט הקודם. אפשר לשנות אותו בעצמכם.",
+     "חזרה לטקסט הרגיל שלנו",
+     "נשמר כשלוחצים על שליחה, ומשמש בכל פעם ששולחים את האימייל הזה."
     ]
    }
   ]
@@ -9444,20 +9504,6 @@ export const APP_PAGES: Record<string, AppPage> = {
     ]
    },
    {
-    "part": "Job payment format",
-    "shared": true,
-    "en": [
-     "… does not take card payments online for this request. Please pay … directly, by bank transfer or as agreed.",
-     "This payment request is no longer open.",
-     "The card payment page couldn't open just now. Please try again in a few minutes, or contact … to pay another way, for example by bank transfer, or as agreed."
-    ],
-    "he": [
-     "… לא גובה תשלום בכרטיס אונליין עבור הבקשה הזו. אנא שלמו ישירות ל…, בהעברה בנקאית או כפי שסוכם.",
-     "בקשת התשלום הזו כבר אינה פתוחה.",
-     "דף התשלום בכרטיס לא נפתח כרגע. אפשר לנסות שוב בעוד כמה דקות, או לפנות ל… ולשלם בדרך אחרת, למשל בהעברה בנקאית, או כפי שסוכם."
-    ]
-   },
-   {
     "part": "Shop order total",
     "en": [
      "… discount"
@@ -10671,7 +10717,8 @@ export const APP_PAGES: Record<string, AppPage> = {
      "Recipient email",
      "guardian@example.com",
      "Reason for using a different email",
-     "Parent requested alternate email"
+     "Parent requested alternate email",
+     "Write your own words. The greeting with their name, the class, the sign button, the link and the deadline are added for you."
     ],
     "he": [
      "נדרשת כתובת דוא\"ל לשליחת קישור השלמה.",
@@ -10686,7 +10733,8 @@ export const APP_PAGES: Record<string, AppPage> = {
      "דוא\"ל נמען",
      "guardian@example.com",
      "סיבה לשימוש בכתובת אימייל אחרת",
-     "ההורה ביקש כתובת חלופית"
+     "ההורה ביקש כתובת חלופית",
+     "כתבו את המילים שלכם. הפתיחה עם השם, החוג, כפתור החתימה, הקישור והתאריך האחרון מתווספים לבד."
     ]
    },
    {
@@ -10772,6 +10820,28 @@ export const APP_PAGES: Record<string, AppPage> = {
     ],
     "he": [
      "תזכורת: לא נרשם ביטוח לסטודיו. ההורים יראו זאת בטופס. כדאי לשקול ביטוח אחריות וביטוח תאונות אישיות."
+    ]
+   },
+   {
+    "part": "Edit email section",
+    "shared": true,
+    "en": [
+     "Write your own words. The greeting with their name, the details, the button and the link are added for you.",
+     "For example: See you in the studio!",
+     "… (written for you)",
+     "We couldn't write the … just now, so it still has the earlier words. You can change it yourself.",
+     "Use our standard text",
+     "Saved when you press Send, and used every time you send this email.",
+     "Could not save your words. Please try again."
+    ],
+    "he": [
+     "כתבו את המילים שלכם. הפתיחה עם השם, הפרטים, הכפתור והקישור מתווספים לבד.",
+     "למשל: נתראה בסטודיו!",
+     "… (נכתב בשבילכם)",
+     "לא הצלחנו לכתוב את ה… כרגע, אז נשאר הטקסט הקודם. אפשר לשנות אותו בעצמכם.",
+     "חזרה לטקסט הרגיל שלנו",
+     "נשמר כשלוחצים על שליחה, ומשמש בכל פעם ששולחים את האימייל הזה.",
+     "לא הצלחנו לשמור את הטקסט. נסו שוב."
     ]
    },
    {
@@ -11349,6 +11419,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "guardian@example.com",
      "Reason for using a different email",
      "Parent requested alternate email",
+     "Write your own words. The greeting with their name, the child and class, the amount, the pay button and the link are added for you.",
      "Send completion link",
      "Mark as paid when cash, check, or bank transfer was received in person.",
      "Payment method",
@@ -11371,6 +11442,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "guardian@example.com",
      "סיבה לשימוש בכתובת אימייל אחרת",
      "ההורה ביקש כתובת חלופית",
+     "כתבו את המילים שלכם. הפתיחה עם השם, הילד/ה והחוג, הסכום, כפתור התשלום והקישור מתווספים לבד.",
      "שליחת קישור להשלמה",
      "סמנו כשולם כשהתקבל מזומן, צ'ק או העברה בנקאית.",
      "אמצעי תשלום",
@@ -11614,6 +11686,28 @@ export const APP_PAGES: Record<string, AppPage> = {
      "לשלוח למשלם אישור תשלום במייל",
      "הסטודיו שלכם לא מפיק מסמכי מס, ולכן באישור כתוב שהוא אינו קבלה או חשבונית.",
      "כדי להפיק קבלות, חברו את שירות החשבוניות."
+    ]
+   },
+   {
+    "part": "Edit email section",
+    "shared": true,
+    "en": [
+     "Write your own words. The greeting with their name, the details, the button and the link are added for you.",
+     "For example: See you in the studio!",
+     "… (written for you)",
+     "We couldn't write the … just now, so it still has the earlier words. You can change it yourself.",
+     "Use our standard text",
+     "Saved when you press Send, and used every time you send this email.",
+     "Could not save your words. Please try again."
+    ],
+    "he": [
+     "כתבו את המילים שלכם. הפתיחה עם השם, הפרטים, הכפתור והקישור מתווספים לבד.",
+     "למשל: נתראה בסטודיו!",
+     "… (נכתב בשבילכם)",
+     "לא הצלחנו לכתוב את ה… כרגע, אז נשאר הטקסט הקודם. אפשר לשנות אותו בעצמכם.",
+     "חזרה לטקסט הרגיל שלנו",
+     "נשמר כשלוחצים על שליחה, ומשמש בכל פעם ששולחים את האימייל הזה.",
+     "לא הצלחנו לשמור את הטקסט. נסו שוב."
     ]
    },
    {
@@ -11940,6 +12034,7 @@ export const APP_PAGES: Record<string, AppPage> = {
     "en": [
      "This page requires a secure completion link. Open the full link from the email, or sign in to continue.",
      "Login",
+     "Confirm payment",
      "Amount due",
      "Payment confirmed. The enrolment is confirmed.",
      "View in portal",
@@ -11949,6 +12044,7 @@ export const APP_PAGES: Record<string, AppPage> = {
     "he": [
      "הדף הזה נפתח רק מקישור ההשלמה המאובטח. פתחו את הקישור המלא מהאימייל, או התחברו כדי להמשיך.",
      "התחברות",
+     "אישור תשלום",
      "סכום לתשלום",
      "התשלום אושר וההרשמה אושרה.",
      "צפייה בפורטל",
@@ -12167,7 +12263,6 @@ export const APP_PAGES: Record<string, AppPage> = {
    },
    {
     "part": "Record payment modal",
-    "shared": true,
     "en": [
      "Payment recorded for ….",
      "Record a monthly payment",
@@ -12180,7 +12275,8 @@ export const APP_PAGES: Record<string, AppPage> = {
      "רישום תשלום חודשי",
      "התשלום נרשם לחודש הבא שמגיע לתשלום בתוכנית החודשית של ההרשמה. רישום נוסף משלם חודש נוסף מראש.",
      "יש להזין סכום גדול מאפס, למשל 350 או 350.50.",
-     "מתחיל במחיר השיעור. אפשר לשנות אם שולם סכום אחר."
+     "מתחיל במחיר השיעור. אפשר לשנות אם שולם סכום אחר.",
+     "אישור התשלום"
     ]
    },
    {
@@ -13359,20 +13455,6 @@ export const APP_PAGES: Record<string, AppPage> = {
     ]
    },
    {
-    "part": "Job payment format",
-    "shared": true,
-    "en": [
-     "… does not take card payments online for this request. Please pay … directly, by bank transfer or as agreed.",
-     "This payment request is no longer open.",
-     "The card payment page couldn't open just now. Please try again in a few minutes, or contact … to pay another way, for example by bank transfer, or as agreed."
-    ],
-    "he": [
-     "… לא גובה תשלום בכרטיס אונליין עבור הבקשה הזו. אנא שלמו ישירות ל…, בהעברה בנקאית או כפי שסוכם.",
-     "בקשת התשלום הזו כבר אינה פתוחה.",
-     "דף התשלום בכרטיס לא נפתח כרגע. אפשר לנסות שוב בעוד כמה דקות, או לפנות ל… ולשלם בדרך אחרת, למשל בהעברה בנקאית, או כפי שסוכם."
-    ]
-   },
-   {
     "part": "Back to portal button",
     "shared": true,
     "en": [
@@ -13770,40 +13852,6 @@ export const APP_PAGES: Record<string, AppPage> = {
      "… שילם/ה במזומן",
      "שילם/ה במזומן",
      "המשרד יראה את זה ויסמן את התשלום. עד אז זה לא נחשב כשולם."
-    ]
-   },
-   {
-    "part": "Record payment modal",
-    "shared": true,
-    "en": [
-     "Payment recorded for ….",
-     "Payment confirmed. The enrolment is confirmed.",
-     "Record a monthly payment",
-     "This pays the next month due on the enrolment's monthly plan. Record again to pay a further month ahead.",
-     "Enter an amount above zero, for example 350 or 350.50.",
-     "Starts at the class price. Change it if a different amount was paid."
-    ],
-    "he": [
-     "התשלום נרשם עבור ….",
-     "התשלום אושר וההרשמה אושרה.",
-     "רישום תשלום חודשי",
-     "התשלום נרשם לחודש הבא שמגיע לתשלום בתוכנית החודשית של ההרשמה. רישום נוסף משלם חודש נוסף מראש.",
-     "יש להזין סכום גדול מאפס, למשל 350 או 350.50.",
-     "מתחיל במחיר השיעור. אפשר לשנות אם שולם סכום אחר."
-    ]
-   },
-   {
-    "part": "No document confirmation option",
-    "shared": true,
-    "en": [
-     "Email the payer a payment confirmation",
-     "Your studio doesn't issue tax documents, so this confirmation says it is not a receipt or an invoice.",
-     "To issue receipts, connect your invoicing."
-    ],
-    "he": [
-     "לשלוח למשלם אישור תשלום במייל",
-     "הסטודיו שלכם לא מפיק מסמכי מס, ולכן באישור כתוב שהוא אינו קבלה או חשבונית.",
-     "כדי להפיק קבלות, חברו את שירות החשבוניות."
     ]
    }
   ]

@@ -3,7 +3,6 @@ import { useTranslation } from 'react-i18next';
 import { Link, useNavigate } from 'react-router-dom';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Button } from '@/components/ui/button';
-import { formatMinor } from '@/features/jobs/lib/jobPaymentFormat';
 import { ShopOrderTotal } from './ShopOrderTotal';
 import { useStudioShopEnabled } from '../hooks/useStudioShop';
 import { StudioShopService } from '../services/studioShopService';
@@ -15,6 +14,8 @@ import {
   type CatalogueVariant,
   type ShopOrder,
 } from '../services/shopOrdersService';
+import { formatCurrency } from '@shared/format';
+import { shopCartTotalMinor } from '@shared/shopCart';
 
 export interface ShopPerson {
   id: string;
@@ -85,7 +86,7 @@ export function PortalShop({ people }: { people: ShopPerson[] }) {
   const myOrders = orders.data ?? [];
   if (!enabled || (items.length === 0 && myOrders.length === 0)) return null;
 
-  const total = cart.reduce((sum, c) => sum + c.item.price_minor * c.quantity, 0);
+  const total = shopCartTotalMinor(cart);
   const currency = cart[0]?.item.currency ?? items[0]?.currency ?? 'ILS';
   const oneSize = t('studio_shop.items.one_size');
 
@@ -136,7 +137,7 @@ export function PortalShop({ people }: { people: ShopPerson[] }) {
                   {c.quantity > 1 ? ` ×${c.quantity}` : ''}
                 </span>
                 <span className="flex items-center gap-2">
-                  {formatMinor(c.item.price_minor * c.quantity, c.item.currency, i18n.language)}
+                  {formatCurrency(c.item.price_minor * c.quantity, c.item.currency, i18n.language)}
                   <Button
                     size="sm"
                     variant="ghost"
@@ -174,7 +175,7 @@ export function PortalShop({ people }: { people: ShopPerson[] }) {
           <p className="text-sm text-muted-foreground">{t('portal_shop.collect_note')}</p>
           <div className="flex flex-wrap items-center justify-between gap-2">
             <span className="font-semibold">
-              {t('portal_shop.total', { total: formatMinor(total, currency, i18n.language) })}
+              {t('portal_shop.total', { total: formatCurrency(total, currency, i18n.language) })}
             </span>
             <Button variant="primary" isLoading={place.isPending} disabled={!forId} onClick={() => place.mutate()}>
               {t('portal_shop.pay')}
@@ -222,7 +223,7 @@ function ItemCard({
       <div className="min-w-0 flex-1 space-y-2">
         <div>
           <p className="font-medium">{item.name}</p>
-          <p>{formatMinor(item.price_minor, item.currency, i18n.language)}</p>
+          <p>{formatCurrency(item.price_minor, item.currency, i18n.language)}</p>
           {item.description && <p className="text-muted-foreground">{item.description}</p>}
         </div>
         {soldOut ? (

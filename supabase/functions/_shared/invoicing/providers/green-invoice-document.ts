@@ -5,6 +5,7 @@
  * 330 credit invoice (חשבונית זיכוי).
  */
 import type { CanonicalDocumentInput, DocumentKind } from "../types.ts";
+import { minorToMajor } from "../../email-dist/money.js";
 
 export const GI_DOC_TYPE_RECEIPT = 400;
 export const GI_DOC_TYPE_INVOICE_RECEIPT = 320;
@@ -45,7 +46,7 @@ export function giPaymentRows(
   return [
     {
       type: GI_PAYMENT_TYPE[input.paymentMethod ?? "card"] ?? GI_PAYMENT_TYPE.other,
-      price: input.totalAmountMinor / 100,
+      price: minorToMajor(input.totalAmountMinor),
       date: input.paidAt ? input.paidAt.slice(0, 10) : today,
     },
   ];

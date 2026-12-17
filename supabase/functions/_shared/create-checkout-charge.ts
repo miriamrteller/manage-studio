@@ -2,9 +2,9 @@ import { createServiceClient } from "./edge-runtime/supabase.ts";
 import { resolveCheckoutSession } from "./checkout-session.ts";
 import { getPaymentProviderForTenant, isOfflinePaymentProvider } from "./payments/index.ts";
 import { isProviderNotConfiguredError } from "./payments/not-configured.ts";
-import type { CheckoutChargePayload, ClassCouponResult } from "./checkout-bootstrap-types.ts";
+import type { CheckoutChargePayload, ClassCouponResult } from "./email-dist/checkout.js";
 import { ypayEnrolmentReturnUrls } from "./payments/ypay/enrolment-return.ts";
-import { hasDiscount } from "./payments/class-discount.ts";
+import { hasDiscount } from "./email-dist/classCharge.js";
 
 export type CreateCheckoutChargeResult =
   | { ok: true; charge: CheckoutChargePayload; coupon?: ClassCouponResult | null }

@@ -9,6 +9,7 @@
  */
 import type { SupabaseClient } from "https://esm.sh/@supabase/supabase-js@2.105.3";
 import { formatCurrency } from "../email-dist/format.js";
+import { ownWordsFor } from "../email-dist/emailTexts.js";
 import { announcementAlreadySent, sendLoggedAnnouncement } from "../logged-announcement.ts";
 import { resolveEnrolmentNotificationRecipient } from "../enrolment-recipient.ts";
 import { TENANT_SENDER_COLUMNS } from "../notification-from.ts";
@@ -21,14 +22,8 @@ import {
   buildStudioProofEmail,
   type Lang,
 } from "./email-copy.ts";
-import {
-  asksForProof,
-  isPayDirectMethod,
-  type PayDirect,
-  payDirectHow,
-  payDirectWaysText,
-  studioPayDirect,
-} from "./pay-direct.ts";
+import { payDirectHow, payDirectWaysText, studioPayDirect } from "./pay-direct.ts";
+import { asksForProof, isPayDirectMethod, type PayDirect } from "../email-dist/paymentMethods.js";
 import { proofReminderDue } from "./payment-proof.ts";
 import { resolveEmailLanguage } from "../resolve-email-language.ts";
 
@@ -71,7 +66,7 @@ async function load(service: SupabaseClient, orderId: string): Promise<Loaded | 
       .order("created_at"),
     service
       .from("tenants")
-      .select(`id, name, language_default, primary_color, accent_color, ${TENANT_SENDER_COLUMNS}`)
+      .select(`id, name, language_default, primary_color, accent_color, email_texts, ${TENANT_SENDER_COLUMNS}`)
       .eq("id", order.tenant_id)
       .maybeSingle(),
     service.from("engagements").select("person_id").eq("id", order.engagement_id).maybeSingle(),
@@ -135,7 +130,7 @@ export async function notifyStudioPhotoOrderPaid(service: SupabaseClient, orderI
   const email = buildStudioOrderEmail({
     language,
     clientName: (client?.name as string | undefined) ?? "—",
-    totalFormatted: formatCurrency(l.order.total_minor, l.order.currency, language === "he" ? "he-IL" : "en-GB"),
+    totalFormatted: formatCurrency(l.order.total_minor, l.order.currency, language),
     photos: l.items.map((i) => ({ fileName: orderLineName(i, language), key: i.image_key })),
     shootUrl: `${tenantBaseUrl(l.tenant as { subdomain: string; custom_domain?: string | null })}/admin/jobs/${l.order.engagement_id}`,
   });
@@ -161,7 +156,7 @@ export async function notifyStudioPhotoOrderCash(
   const email = buildStudioOrderEmail({
     language,
     clientName: (client?.name as string | undefined) ?? "—",
-    totalFormatted: formatCurrency(l.order.total_minor, l.order.currency, language === "he" ? "he-IL" : "en-GB"),
+    totalFormatted: formatCurrency(l.order.total_minor, l.order.currency, language),
     photos: l.items.map((i) => ({ fileName: orderLineName(i, language), key: i.image_key })),
     shootUrl: `${tenantBaseUrl(l.tenant as { subdomain: string; custom_domain?: string | null })}/admin/jobs/${l.order.engagement_id}`,
     payInCash: true,
@@ -211,7 +206,7 @@ const shootUrl = (l: Loaded) =>
 const payPageUrl = (l: Loaded) =>
   `${tenantBaseUrl(l.tenant as { subdomain: string; custom_domain?: string | null })}/dashboard/portal/photo-order/${l.order.engagement_id}/${l.order.id}`;
 const money = (l: Loaded, language: Lang = lang(l.tenant)) =>
-  formatCurrency(l.order.total_minor, l.order.currency, language === "he" ? "he-IL" : "en-GB");
+  formatCurrency(l.order.total_minor, l.order.currency, language);
 
 /** Tell the studio a client sent a payment screenshot. Each screenshot is sent once. */
 export async function notifyStudioPhotoOrderProof(service: SupabaseClient, orderId: string): Promise<boolean> {
@@ -307,6 +302,8 @@ export async function notifyClientPhotoOrderDelivered(service: SupabaseClient, o
     photoCount: l.order.photo_count,
     downloadUrl: l.order.delivery_url,
     portalUrl: `${tenantBaseUrl(l.tenant as { subdomain: string; custom_domain?: string | null })}/dashboard/portal`,
+    // The studio's own words (owner, 17 Dec 2026).
+    words: ownWordsFor(l.tenant.email_texts, "photos_delivered", language === "he" ? "he" : "en"),
   });
   return send(service, l, {
     to: recipient.email,

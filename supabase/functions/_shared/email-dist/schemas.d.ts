@@ -205,9 +205,9 @@ export declare const AccountMemberSchema: z.ZodObject<{
     user_profile_id: z.ZodNullable<z.ZodString>;
     person_id: z.ZodString;
     role: z.ZodEnum<{
+        sibling: "sibling";
         account_holder: "account_holder";
         member: "member";
-        sibling: "sibling";
         adult_student: "adult_student";
     }>;
     created_at: z.ZodString;
@@ -378,13 +378,13 @@ export declare const EngagementSchema: z.ZodObject<{
     age_review_note: z.ZodOptional<z.ZodNullable<z.ZodString>>;
     age_at_season_start: z.ZodOptional<z.ZodNullable<z.ZodNumber>>;
     status: z.ZodDefault<z.ZodEnum<{
-        active: "active";
-        withdrawn: "withdrawn";
-        cancelled: "cancelled";
+        pending_waiver: "pending_waiver";
         pending_payment: "pending_payment";
+        active: "active";
+        cancelled: "cancelled";
+        withdrawn: "withdrawn";
         admin_review: "admin_review";
         pending_offer: "pending_offer";
-        pending_waiver: "pending_waiver";
     }>>;
     payment_received_at: z.ZodOptional<z.ZodNullable<z.ZodString>>;
     cancelled_at: z.ZodOptional<z.ZodNullable<z.ZodString>>;
@@ -403,10 +403,10 @@ export declare const EngagementSchema: z.ZodObject<{
     coupon_id: z.ZodOptional<z.ZodNullable<z.ZodString>>;
     discount_lines: z.ZodOptional<z.ZodArray<z.ZodObject<{
         kind: z.ZodEnum<{
-            client: "client";
             sibling: "sibling";
             extra_class: "extra_class";
             early_bird: "early_bird";
+            client: "client";
             coupon: "coupon";
         }>;
         amount_minor: z.ZodNumber;
@@ -461,12 +461,12 @@ export declare const NotificationLogSchema: z.ZodObject<{
     body_preview: z.ZodOptional<z.ZodNullable<z.ZodString>>;
     external_msg_id: z.ZodOptional<z.ZodNullable<z.ZodString>>;
     status: z.ZodDefault<z.ZodEnum<{
+        pending: "pending";
         sent: "sent";
         delivered: "delivered";
         read: "read";
         failed: "failed";
         bounced: "bounced";
-        pending: "pending";
     }>>;
     failure_reason: z.ZodOptional<z.ZodNullable<z.ZodString>>;
     created_at: z.ZodOptional<z.ZodString>;
@@ -597,8 +597,8 @@ export declare const PaymentLogRowSchema: z.ZodObject<{
     total_amount_minor: z.ZodNumber;
     currency: z.ZodString;
     status: z.ZodEnum<{
-        failed: "failed";
         pending: "pending";
+        failed: "failed";
         succeeded: "succeeded";
         refunded: "refunded";
         partially_refunded: "partially_refunded";

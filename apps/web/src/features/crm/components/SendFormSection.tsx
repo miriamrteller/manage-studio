@@ -2,6 +2,8 @@ import { useId, useState, type FormEvent } from 'react';
 import { InfoTip } from '@/components/ui/InfoTip';
 import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/button';
+import { EditEmailSection } from '@/features/email-texts/EditEmailSection';
+import { useReleasedEditableEmail } from '@/features/email-texts/useEditableEmail';
 import { supabase } from '@/lib/supabase';
 
 export type Kind = 'form' | 'web_instructions' | 'class_link' | 'booking_link' | 'enrol_reminder';
@@ -84,12 +86,18 @@ export function SendFormSection({
   const [result, setResult] = useState<{ ok: boolean; text: string } | null>(null);
   const H = `h${headingLevel}` as 'h3' | 'h4';
   const wa = whatsappNumber(phone, country);
+  // The studio's own words in the form email (owner, 17 Dec 2026).
+  const words = useReleasedEditableEmail('form_link');
 
   const submit = async (e: FormEvent) => {
     e.preventDefault();
     if (!email.trim() || sending) return;
     setSending(true);
     setResult(null);
+    if (!(await words.save())) {
+      setSending(false);
+      return;
+    }
     const outcome = await sendLink('form', email.trim(), name.trim() || null, lang, formSlug);
     setSending(false);
     if (outcome === 'ok') {
@@ -155,6 +163,7 @@ export function SendFormSection({
           />
         </div>
       </div>
+      <EditEmailSection ed={words} disabled={sending} hint={t('email_texts.hint_form_link')} />
       <div className="flex flex-wrap gap-2">
         <Button type="submit" variant="primary" disabled={!email.trim() || sending}>
           {sending ? t('common.loading') : t('pages.crm.get_leads.send_by_email')}

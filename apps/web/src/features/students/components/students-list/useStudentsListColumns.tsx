@@ -1,4 +1,3 @@
-import { formatMinor } from '@/features/jobs/lib/jobPaymentFormat';
 import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { createColumnHelper } from '@tanstack/react-table';
@@ -14,6 +13,7 @@ import type {
   StudentsListContactPrefs,
   StudentsListFamily,
 } from '../../hooks/useStudentsListLookups';
+import { formatCurrency } from '@shared/format';
 
 const columnHelper = createColumnHelper<Person>();
 
@@ -179,7 +179,7 @@ export function useStudentsListColumns({
               className="font-medium text-amber-800 underline-offset-2 hover:underline"
               onClick={() => openDetails(row.original.id)}
             >
-              {formatMinor(open, currency, i18n.language)}
+              {formatCurrency(open, currency, i18n.language)}
             </button>
           ) : (
             <span className="text-gray-400 text-xs">—</span>

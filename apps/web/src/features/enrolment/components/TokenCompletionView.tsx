@@ -14,7 +14,8 @@ import { monthlyHintKey } from '@/features/enrolment/lib/monthlyHint';
 import { TermPriceSummary } from '@/features/enrolment/components/TermPriceSummary';
 import { ClassDiscountLines } from './ClassDiscountLines';
 import { ClassCouponBox } from './ClassCouponBox';
-import type { CheckoutChargePayload, PayPlan } from '../lib/checkoutBootstrapTypes';
+import type { CheckoutChargePayload } from '@shared/checkout';
+import type { PayPlan } from '@shared/termPricing';
 import { friendlyError } from '@/lib/userError';
 
 interface TokenCompletionViewProps {

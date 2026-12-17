@@ -2,6 +2,7 @@ import { ManualRefundRequiredError } from "../refund-errors.ts";
 import type { SupabaseClient } from "https://esm.sh/@supabase/supabase-js@2.105.3";
 import { getEnv } from "../../edge-runtime/env.ts";
 import type { ChargeParams, ChargeResult, PaymentEvent, PaymentProvider } from "../types.ts";
+import { minorToDecimalString } from "../../email-dist/money.js";
 
 interface IcountCredentials {
   companyId: string;
@@ -10,7 +11,7 @@ interface IcountCredentials {
 }
 
 function amountForCcPage(amountMinor: number): string {
-  return (amountMinor / 100).toFixed(2);
+  return minorToDecimalString(amountMinor);
 }
 
 /** Build CC page redirect URL per SPIKE-ADR (help docs — no REST charge API). */

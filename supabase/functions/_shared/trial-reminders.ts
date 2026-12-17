@@ -140,6 +140,11 @@ export interface TrialEmailInput {
   signLink: string | null;
   /** True on the trial day itself ("today"), false for a later date. */
   isToday: boolean;
+  /**
+   * The studio's own opening and sign-off in each language (trial link email, owner 17 Dec 2026).
+   * The opening replaces the first line; the class, the sign link, the day, where and what to wear stay.
+   */
+  words?: { message: { en: string; he: string }; signoff: { en: string; he: string } } | null;
 }
 
 function first(name: string | null): string {
@@ -171,8 +176,19 @@ function oneLanguage(input: TrialEmailInput, kind: "morning" | "booked", lang: "
   const child = first(input.childName);
   const cls = he ? input.classNameHe || input.className : input.className;
   const lines: string[] = [he ? (parent ? `שלום ${parent},` : "שלום,") : (parent ? `Hi ${parent},` : "Hi,"), ""];
+  const own = input.words?.message[lang]?.trim();
+  const signoff = input.words?.signoff[lang]?.trim();
 
-  if (input.signLink) {
+  if (own) {
+    // Their words, then the class and the next step, which stay locked.
+    lines.push(own, "", he ? `שיעור ניסיון חינמי${child ? ` של ${child}` : ""}: ${cls}` : `${child ? `${child}'s free` : "Free"} trial class: ${cls}`);
+    if (input.signLink) {
+      lines.push(he ? "כדי לשמור את המקום, נא לחתום על הטופס שלנו:" : "To book the place, please sign our form:", input.signLink);
+    } else if (kind === "booked") {
+      lines.push(he ? "המקום שמור." : "The place is booked.");
+    }
+    lines.push("");
+  } else if (input.signLink) {
     lines.push(
       he
         ? `שיעור הניסיון החינמי${child ? ` של ${child}` : ""} (${cls}) ${input.isToday ? "היום" : "מחכה לכם"}. נשאר רק צעד אחד: לחתום על הטופס שלנו, וזה שומר את המקום:`
@@ -195,17 +211,28 @@ function oneLanguage(input: TrialEmailInput, kind: "morning" | "booked", lang: "
       "",
     );
   }
-  lines.push(...details(input, lang), "", input.studio);
+  lines.push(...details(input, lang), "");
+  if (signoff) lines.push(signoff, "");
+  lines.push(input.studio);
 
+  // Owner, 16 Dec 2026: every reminder names the child, in the subject too.
   let subject: string;
   if (input.signLink) {
     subject = he
-      ? (input.isToday ? "שיעור ניסיון היום: צעד אחד קטן" : "שיעור הניסיון: צעד אחד קטן")
-      : (input.isToday ? "Trial class today: one quick step" : "Your trial class: one quick step");
+      ? (input.isToday
+        ? `שיעור ניסיון${child ? ` של ${child}` : ""} היום: צעד אחד קטן`
+        : `שיעור הניסיון${child ? ` של ${child}` : ""}: צעד אחד קטן`)
+      : (input.isToday
+        ? `${child ? `${child}'s trial` : "Trial"} class today: one quick step`
+        : `${child ? `${child}'s` : "Your"} trial class: one quick step`);
   } else if (kind === "booked") {
-    subject = he ? "שיעור הניסיון החינמי שמור" : "Your free trial class is booked";
+    subject = he
+      ? `שיעור הניסיון החינמי${child ? ` של ${child}` : ""} שמור`
+      : `${child ? `${child}'s` : "Your"} free trial class is booked`;
   } else {
-    subject = he ? "נתראה היום בשיעור הניסיון!" : "See you today at the trial class!";
+    subject = he
+      ? `נתראה היום בשיעור הניסיון${child ? ` של ${child}` : ""}!`
+      : `See you today at ${child ? `${child}'s` : "the"} trial class!`;
   }
   return { subject, body: lines.join("\n") };
 }

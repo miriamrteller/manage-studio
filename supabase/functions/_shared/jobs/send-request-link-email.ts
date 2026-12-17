@@ -12,6 +12,7 @@ import {
 import { tenantBaseUrl } from "../tenant-url.ts";
 import type { JobPaymentRequestRow } from "./load-request.ts";
 import { canTransition } from "./payment-request-state.ts";
+import { ownWordsFor } from "../email-dist/emailTexts.js";
 
 export type JobPaymentLinkKind = "admin_send" | "due_soon" | "overdue";
 
@@ -73,7 +74,7 @@ export async function sendJobPaymentRequestLinkEmail(
 ): Promise<SendJobPaymentLinkResult> {
   const { data: tenant } = await service
     .from("tenants")
-    .select(`id, name, subdomain, language_default, currency, primary_color, accent_color, ${TENANT_SENDER_COLUMNS}`)
+    .select(`id, name, subdomain, language_default, currency, primary_color, accent_color, email_texts, ${TENANT_SENDER_COLUMNS}`)
     .eq("id", request.tenant_id)
     .single();
   if (!tenant) return { sent: false, skipped: "tenant_not_found" };
@@ -142,6 +143,13 @@ export async function sendJobPaymentRequestLinkEmail(
     paymentUrl,
     intro: text.intro,
     ctaButton: text.cta,
+    // Sent by hand: the studio's own words, in the client's language (owner, 17 Dec 2026).
+    ...(options.kind === "admin_send"
+      ? (() => {
+        const own = ownWordsFor((tenant as { email_texts?: unknown }).email_texts, "payment_link", language === "he" ? "he" : "en");
+        return { ownMessage: own.message, ownSignoff: own.signoff };
+      })()
+      : {}),
     subject: text.subject,
   };
 

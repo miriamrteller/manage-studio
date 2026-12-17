@@ -13,7 +13,7 @@ import {
 import { useEnrolmentClassPicker } from '../hooks/useEnrolmentClassPicker';
 import { usePersonPendingPayments } from '../hooks/usePersonExistingEnrolments';
 import { buildEnrolledOfferingKey } from '../lib/enrolled-offerings';
-import { enrolmentFirstPaymentMinor } from '../lib/termFirstPayment';
+import { savedEnrolmentFirstPayment } from '@shared/classCharge';
 import { ConfirmDirectPayment } from '@/features/pay-direct/ConfirmDirectPayment';
 import { invalidateAfterOfflinePayment } from '@/features/students/lib/offlinePaymentCaches';
 import { EnrolmentClassSelectList } from './EnrolmentClassSelectList';
@@ -33,6 +33,8 @@ import { useTenant } from '@/hooks/useTenant';
 import { formatOfferingPrice } from '@/lib/formatOfferingPrice';
 import { computeClassTotal } from '../lib/computeClassTotal';
 import { mapEnrolmentFlowError } from '../lib/mapEnrolmentFlowError';
+import { EditEmailSection } from '@/features/email-texts/EditEmailSection';
+import { useReleasedEditableEmail } from '@/features/email-texts/useEditableEmail';
 import type { Engagement, Offering } from '@shared/schemas';
 
 type AdminEnrolStep = 'class' | 'payment' | 'done';
@@ -72,6 +74,8 @@ export function AdminEnrolStudentModal({
   onSuccess,
 }: AdminEnrolStudentModalProps) {
   const { t, i18n } = useTranslation();
+  // The studio's own words in the pay link email (owner, 17 Dec 2026).
+  const linkWords = useReleasedEditableEmail('enrolment_link');
   const tenant = useTenant();
   const queryClient = useQueryClient();
 
@@ -219,6 +223,7 @@ export function AdminEnrolStudentModal({
     setError(null);
     setIsSubmitting(true);
     try {
+      if (!(await linkWords.save())) return;
       const id = await createPendingEnrolment();
       setEnrolmentId(id);
       setStep('payment');
@@ -393,7 +398,7 @@ export function AdminEnrolStudentModal({
               <ConfirmDirectPayment
                 key={selectedPending.id}
                 engagementId={selectedPending.id}
-                defaultAmountMinor={enrolmentFirstPaymentMinor(selectedPending, selectedClass.price_minor)}
+                defaultAmountMinor={savedEnrolmentFirstPayment(selectedPending, selectedClass.price_minor).amountMinor}
                 currency={selectedClass.currency ?? tenant?.currency}
                 onRecorded={() => {
                   invalidateAfterOfflinePayment(queryClient, tenant?.id, personId);
@@ -431,6 +436,7 @@ export function AdminEnrolStudentModal({
             </div>
           ) : quickEmail ? (
             <div className="space-y-2 pt-2">
+              <EditEmailSection ed={linkWords} disabled={isSubmitting} hint={t('email_texts.hint_enrolment_link')} />
               <Button
                 variant="primary"
                 className="w-full"

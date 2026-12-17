@@ -8,6 +8,7 @@ import type { TakbullApi, TakbullTransaction, TakbullValidation } from "./client
 import { takbullApiForTenant } from "./index.ts";
 import { takbullPaymentMethod, type TakbullIpn } from "./ipn.ts";
 import { loadTakbullOrder, loadTakbullPayment, type TakbullOrderRow, type TakbullPaymentRow } from "./pending-charge.ts";
+import { majorToMinor } from "../../email-dist/money.js";
 
 export type TakbullIpnResult =
   | { status: "succeeded"; paymentId: string; duplicate: boolean }
@@ -48,7 +49,7 @@ export function takbullOutcome(input: {
   if (transaction.statusCode !== 0 || transaction.status !== TX_APPROVED) return "pending";
   // A charge (10), or a token/J2 deal (60); refunds and cancellations are never a payment.
   if (transaction.transactionType !== undefined && ![10, 60].includes(transaction.transactionType)) return "unverified";
-  if (Math.round(Number(transaction.amount) * 100) !== input.expectedMinor) return "amount_mismatch";
+  if (majorToMinor(Number(transaction.amount)) !== input.expectedMinor) return "amount_mismatch";
   return "succeeded";
 }
 

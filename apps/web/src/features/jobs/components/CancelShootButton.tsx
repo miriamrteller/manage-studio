@@ -4,9 +4,9 @@ import { Button } from '@/components/ui/button';
 import { Modal } from '@/components/ui/modal';
 import { useJob } from '../hooks/useJobs';
 import { useJobPaymentRequests } from '../hooks/useJobPaymentRequests';
-import { formatMinor } from '../lib/jobPaymentFormat';
 import type { JobRow } from '../services/jobService';
 import { friendlyError } from '@/lib/userError';
+import { formatCurrency } from '@shared/format';
 
 /**
  * "Cancel shoot" on the shoot page. One step: frees the time, stops open pay
@@ -53,7 +53,7 @@ export function CancelShootButton({ job }: { job: JobRow }) {
             <p className="text-sm">{t('pages.jobs.cancel.intro')}</p>
             {paidMinor > 0 && (
               <p className="text-sm text-muted-foreground">
-                {t('pages.jobs.cancel.paid', { amount: formatMinor(paidMinor, currency, i18n.language) })}
+                {t('pages.jobs.cancel.paid', { amount: formatCurrency(paidMinor, currency, i18n.language) })}
               </p>
             )}
             {hasEmail ? (

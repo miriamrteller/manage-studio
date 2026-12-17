@@ -1,4 +1,5 @@
 import { ChargeMetadataSchema, type ChargeMetadata, type PaymentEvent } from "../types.ts";
+import { majorToMinor } from "../../email-dist/money.js";
 
 function parseFormBody(rawBody: string): URLSearchParams {
   return new URLSearchParams(rawBody);
@@ -33,7 +34,7 @@ function metadataFromIpnParams(params: URLSearchParams, sum: number): ChargeMeta
     vat_rate: params.get("vat_rate") ?? "0",
     pretax_amount_minor: params.get("pretax_amount_minor") ?? "0",
     vat_amount_minor: params.get("vat_amount_minor") ?? "0",
-    total_amount_minor: params.get("total_amount_minor") ?? String(Math.round(sum * 100)),
+    total_amount_minor: params.get("total_amount_minor") ?? String(majorToMinor(sum)),
   };
   return ChargeMetadataSchema.parse(metadataRaw);
 }
@@ -71,7 +72,7 @@ export function parseIcountIpn(rawBody: string): PaymentEvent {
     type: "payment.succeeded",
     providerPaymentRef: confirmationCode,
     metadata,
-    amountMinor: Math.round(sum * 100),
+    amountMinor: majorToMinor(sum),
     currency,
     pretaxAmountMinor: 0,
     vatAmountMinor: 0,

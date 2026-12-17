@@ -5,7 +5,7 @@ import { createJobPaymentRequestCharge } from "../_shared/jobs/create-request-ch
 import { jobOnlinePaymentSupported } from "../_shared/provider-pairing.ts";
 import { loadJobPaymentRequestByToken } from "../_shared/jobs/load-request.ts";
 import { withMonitoring } from "../_shared/monitoring.ts";
-import { parseDiscountLines } from "../_shared/payments/class-discount.ts";
+import { parseDiscountLines } from "../_shared/email-dist/classCharge.js";
 import { applyRequestCoupon, studioHasClassCoupons } from "../_shared/payments/class-coupon.ts";
 import { isCollectable } from "../_shared/jobs/payment-request-state.ts";
 

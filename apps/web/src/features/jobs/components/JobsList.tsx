@@ -17,12 +17,12 @@ import { usePhotoShopEnabled, useShootGalleryNames } from '../hooks/usePhotoShop
 import { Checkbox } from '@/components/ui/checkbox';
 import type { JobRow } from '../services/jobService';
 import { latestQuoteByProject, openAmountMinor, useProjectRequests } from '../lib/projectSummary';
-import { formatMinor } from '../lib/jobPaymentFormat';
 import type { JobPaymentRequest } from '../services/jobPaymentService';
 import { useQuoteList } from '@/features/quotes/hooks/useQuotes';
 import { QuoteStatusBadge } from '@/features/quotes/components/QuoteStatusBadge';
 import type { QuoteSummary } from '@/features/quotes/services/quoteService';
 import { friendlyError } from '@/lib/userError';
+import { formatCurrency } from '@shared/format';
 
 export function JobStatusBadge({ status }: { status: JobStatus }) {
   const { t } = useTranslation();
@@ -280,7 +280,7 @@ function QuoteCell({ quote }: { quote: QuoteSummary | undefined }) {
 function ToPayCell({ openMinor, currency }: { openMinor: number; currency: string | null }) {
   const { t, i18n } = useTranslation();
   return openMinor > 0 ? (
-    <span className="font-medium text-amber-800">{formatMinor(openMinor, currency ?? 'ILS', i18n.language)}</span>
+    <span className="font-medium text-amber-800">{formatCurrency(openMinor, currency ?? 'ILS', i18n.language)}</span>
   ) : (
     <span className="text-muted-foreground">{t('pages.people.nothing_to_pay')}</span>
   );

@@ -1,0 +1,161 @@
+/**
+ * Every rule and value has one home, and everything else uses it
+ * (docs/architecture/SINGLE-SOURCE-OF-TRUTH.md). These checks read the source
+ * and fail when a copy creeps back in, naming the file and line.
+ * Run: pnpm -C apps/web test single-source-of-truth.test.ts
+ */
+import { readdirSync, readFileSync, statSync } from 'node:fs';
+import { join, resolve } from 'node:path';
+import { describe, expect, it } from 'vitest';
+
+const REPO = resolve(__dirname, '../../../..');
+const SOURCE_ROOTS = ['apps/web/src', 'apps/marketing/src', 'packages/shared/src', 'supabase/functions'];
+const SKIPPED_DIRS = new Set(['node_modules', 'email-dist', '__tests__', 'dist']);
+
+function sourceFiles(dir: string): string[] {
+  const absolute = join(REPO, dir);
+  let entries: string[];
+  try {
+    entries = readdirSync(absolute);
+  } catch {
+    return [];
+  }
+  return entries.flatMap((name) => {
+    const path = join(dir, name);
+    if (statSync(join(REPO, path)).isDirectory()) return SKIPPED_DIRS.has(name) ? [] : sourceFiles(path);
+    const isSource = /\.(ts|tsx)$/.test(name) && !/\.(d|test)\.tsx?$/.test(name) && !name.endsWith('generated.ts');
+    return isSource ? [path] : [];
+  });
+}
+
+const FILES = SOURCE_ROOTS.flatMap(sourceFiles).map((path) => ({
+  path,
+  lines: readFileSync(join(REPO, path), 'utf8').split('\n'),
+}));
+
+interface Rule {
+  home: string;
+  matches: (line: string) => boolean;
+}
+
+const COMMENT = /^\s*(\/\/|\/\*|\*)/;
+
+function copiesOutsideHome({ home, matches }: Rule): string[] {
+  return FILES.filter(({ path }) => path !== home).flatMap(({ path, lines }) =>
+    lines.flatMap((line, index) =>
+      !COMMENT.test(line) && matches(line) ? [`${path}:${index + 1}: ${line.trim()}`] : [],
+    ),
+  );
+}
+
+const MONEY_HOME = 'packages/shared/src/money.ts';
+const FORMAT_HOME = 'packages/shared/src/format.ts';
+const CLASS_CHARGE_HOME = 'packages/shared/src/classCharge.ts';
+const OWED_HOME = 'packages/shared/src/owed.ts';
+
+const PERCENTAGE = /percent|pct|rate|\w\s*\/\s*\w+\)\s*\*\s*100/i;
+
+const CLASS_CHARGE_RULES = [
+  'enrolmentFirstPayment',
+  'savedEnrolmentFirstPayment',
+  'termMonthlyPayment',
+  'termClassDiscount',
+  'pickMonthAmount',
+  'priceAfterDiscount',
+  'firstPaymentDiscount',
+  'hasDiscount',
+  'parseDiscountLines',
+  'engagementDiscountFromRow',
+];
+const DEFINES_CLASS_CHARGE_RULE = new RegExp(
+  `(function|const|let)\\s+(${CLASS_CHARGE_RULES.join('|')})\\b`,
+);
+
+describe('money has one formatter and one conversion', () => {
+  it('formats currency only in packages/shared/src/format.ts', () => {
+    expect(copiesOutsideHome({ home: FORMAT_HOME, matches: (line) => /style:\s*['"]currency['"]/.test(line) })).toEqual([]);
+  });
+
+  it('turns minor units into major units only in packages/shared/src/money.ts', () => {
+    expect(copiesOutsideHome({ home: MONEY_HOME, matches: (line) => /minor\w*\)?\s*\/\s*100\b/i.test(line) })).toEqual([]);
+  });
+
+  it('turns major units into minor units only in packages/shared/src/money.ts', () => {
+    const matches = (line: string) => /Math\.round\([^;]*\*\s*100\s*\)/.test(line) && !PERCENTAGE.test(line);
+    expect(copiesOutsideHome({ home: MONEY_HOME, matches })).toEqual([]);
+  });
+});
+
+describe('what an enrolment is charged has one home', () => {
+  it('defines each class charge rule only in packages/shared/src/classCharge.ts', () => {
+    expect(copiesOutsideHome({ home: CLASS_CHARGE_HOME, matches: (line) => DEFINES_CLASS_CHARGE_RULE.test(line) })).toEqual([]);
+  });
+
+  it('takes a stored discount off a price only in packages/shared/src/classCharge.ts', () => {
+    const matches = (line: string) => /-\s*\(?\s*[\w.?]*\b(first_)?discount_minor\b/.test(line);
+    expect(copiesOutsideHome({ home: CLASS_CHARGE_HOME, matches })).toEqual([]);
+  });
+
+  it('declares the discount line type only in packages/shared/src/classCharge.ts', () => {
+    const matches = (line: string) => /(interface|type)\s+ClassDiscountLine\b/.test(line);
+    expect(copiesOutsideHome({ home: CLASS_CHARGE_HOME, matches })).toEqual([]);
+  });
+});
+
+describe('what clients owe has one home', () => {
+  it('defines what counts as owed, and its shape, only in packages/shared/src/owed.ts', () => {
+    const matches = (line: string) =>
+      /function\s+(owedItemsFrom|groupOwedByClient|owedTotalMinor)\b/.test(line) || /\b(interface\s+Owed(Item|Client)\b|type\s+Owed(Item|Client)\s*=)/.test(line);
+    expect(copiesOutsideHome({ home: OWED_HOME, matches })).toEqual([]);
+  });
+});
+
+describe('the app and the server share one definition of each shape and list', () => {
+  /** Written in both, still to move to packages/shared (see the roadmap). Only ever shrinks. */
+  const STILL_TO_MOVE = [
+    'AssistantPrefill',
+    'AssistantReply',
+    'BusyInterval',
+    'CLIENT_PORTAL_PATH',
+    'ClassTrialStatus',
+    'ENROLMENT_BLOCKING_DUPLICATE_STATUSES',
+    'EnrolmentWaiverGateResult',
+    'FEEDBACK_KINDS',
+    'FeedbackKind',
+    'GalleryCheckItem',
+    'JOB_ONLINE_PAYMENT_PROVIDERS',
+    'JobNextStep',
+    'LEAD_CHANNELS',
+    'LeadChannel',
+    'LeadTrialSummary',
+    'PAIRABLE_INVOICING_PROVIDERS',
+    'PHOTO_SHOP_BUCKET',
+    'PROOF_MAX_BYTES',
+    'SELF_SERVE_SIGNUP_METADATA',
+    'SMUGMUG_CALLBACK_PATH',
+    'SmugMugAlbum',
+    'TrialState',
+    'UNFINISHED_INVOICING_PROVIDERS',
+    'UNFINISHED_PAYMENT_PROVIDERS',
+  ];
+
+  const DECLARATION = /^export\s+(?:interface|type|const)\s+([A-Za-z_]\w*)/;
+
+  function declaredIn(root: string): Set<string> {
+    return new Set(
+      FILES.filter(({ path }) => path.startsWith(`${root}/`)).flatMap(({ lines }) =>
+        lines.flatMap((line) => {
+          const name = DECLARATION.exec(line)?.[1];
+          const isTypeOrList = name !== undefined && (/^[A-Z][a-z]/.test(name) || /^[A-Z][A-Z0-9_]{3,}$/.test(name));
+          return isTypeOrList ? [name] : [];
+        }),
+      ),
+    );
+  }
+
+  it('declares nothing new in both apps/web and supabase/functions', () => {
+    const server = declaredIn('supabase/functions');
+    const inBoth = [...declaredIn('apps/web/src')].filter((name) => server.has(name)).sort();
+    expect(inBoth).toEqual(STILL_TO_MOVE);
+  });
+});

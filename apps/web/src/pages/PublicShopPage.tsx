@@ -9,7 +9,6 @@ import { useCaptcha } from '@/components/captcha/useCaptcha';
 import { useTenant } from '@/hooks/useTenant';
 import { useFillWhenEmpty, useSignedInPrefill } from '@/hooks/useSignedInPrefill';
 import { currentStudioDisplayName } from '@/lib/studioDisplayName';
-import { formatMinor } from '@/features/jobs/lib/jobPaymentFormat';
 import { StudioShopService } from '@/features/shop/services/studioShopService';
 import {
   ShopOrdersService,
@@ -20,6 +19,8 @@ import {
   type PublicCatalogueItem,
   type PublicCatalogueVariant,
 } from '@/features/shop/services/shopOrdersService';
+import { formatCurrency } from '@shared/format';
+import { shopCartTotalMinor } from '@shared/shopCart';
 
 const MAX_QTY = 20;
 const ERRORS = ['sold_out', 'item_not_found', 'email_required', 'name_required', 'captcha_failed', 'too_many', 'switched_off'];
@@ -96,7 +97,7 @@ export default function PublicShopPage() {
           )}
           {typeof sent.result.totalMinor === 'number' && (
             <p className="font-medium">
-              {t('public_shop.sent_total', { total: formatMinor(sent.result.totalMinor, sent.currency, i18n.language) })}
+              {t('public_shop.sent_total', { total: formatCurrency(sent.result.totalMinor, sent.currency, i18n.language) })}
             </p>
           )}
           <Button variant="outline" size="sm" onClick={() => setSent(null)}>
@@ -128,7 +129,7 @@ export default function PublicShopPage() {
                       {c.quantity > 1 ? ` ×${c.quantity}` : ''}
                     </span>
                     <span className="flex items-center gap-2">
-                      {formatMinor(c.item.price_minor * c.quantity, c.item.currency, i18n.language)}
+                      {formatCurrency(c.item.price_minor * c.quantity, c.item.currency, i18n.language)}
                       <Button
                         size="sm"
                         variant="ghost"
@@ -143,8 +144,8 @@ export default function PublicShopPage() {
               </ul>
               <p className="font-medium">
                 {t('public_shop.total', {
-                  total: formatMinor(
-                    cart.reduce((sum, c) => sum + c.item.price_minor * c.quantity, 0),
+                  total: formatCurrency(
+                    shopCartTotalMinor(cart),
                     cart[0].item.currency,
                     i18n.language,
                   ),
@@ -331,7 +332,7 @@ function PublicItem({
       <div className="min-w-0 flex-1 space-y-2">
         <div className="space-y-1">
           <p className="font-medium" dir="auto">{item.name}</p>
-          <p>{formatMinor(item.price_minor, item.currency, i18n.language)}</p>
+          <p>{formatCurrency(item.price_minor, item.currency, i18n.language)}</p>
           {item.description && <p className="text-muted-foreground" dir="auto">{item.description}</p>}
         </div>
         {!firstInStock ? (

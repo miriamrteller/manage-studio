@@ -4,8 +4,9 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { useTenant } from '@/hooks/useTenant';
 import { usePhotoShopEnabled, useStudioPhotoProducts } from '@/features/jobs/hooks/usePhotoShop';
-import { majorToMinor, minorToMajor, type StudioPhotoProduct } from '@/features/jobs/services/photoShopService';
+import { type StudioPhotoProduct } from '@/features/jobs/services/photoShopService';
 import { friendlyError } from '@/lib/userError';
+import { amountInputFromMinor, parseAmountInput } from '@shared/money';
 
 interface Row {
   key: string;
@@ -24,7 +25,7 @@ const toRows = (list: StudioPhotoProduct[]): Row[] =>
     name_en: p.name_en,
     name_he: p.name_he,
     size: p.size_label ?? '',
-    price: minorToMajor(p.price_minor),
+    price: amountInputFromMinor(p.price_minor),
   }));
 const newKey = () => `row-${++rowSeq}`;
 
@@ -99,7 +100,7 @@ function PhotoProductsForm() {
 
   // A row is saved once it has a name and a price. A name in one language fills the other.
   const ready = rows
-    .map((r) => ({ r, price: majorToMinor(r.price) }))
+    .map((r) => ({ r, price: parseAmountInput(r.price) }))
     .filter(({ r, price }) => price != null && (r.name_en.trim() || r.name_he.trim()));
 
   const onSave = () =>

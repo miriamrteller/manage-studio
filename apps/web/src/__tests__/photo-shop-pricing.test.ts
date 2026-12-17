@@ -3,8 +3,17 @@
  * is the authority; the client must show the same total before paying).
  * Run: pnpm -C apps/web test photo-shop-pricing.test.ts
  */
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
 import { describe, it, expect } from 'vitest';
-import { photoCartTotal, photoCartGrandTotal, photoProductLabel, allPhotosIsBetter, type PhotoShopPrices } from '@shared/photoShop';
+import {
+  photoCartTotal,
+  photoCartGrandTotal,
+  photoProductLabel,
+  allPhotosIsBetter,
+  type PhotoCartTotal,
+  type PhotoShopPrices,
+} from '@shared/photoShop';
 
 const shop = (over: Partial<PhotoShopPrices> = {}): PhotoShopPrices => ({
   includedPhotos: 2,
@@ -104,5 +113,23 @@ describe('photoCartGrandTotal (prints and other products)', () => {
     const p = { name_en: 'Canvas print', name_he: 'הדפסה על קנבס', size: '20x30 cm' };
     expect(photoProductLabel(p, 'en')).toBe('Canvas print · 20x30 cm');
     expect(photoProductLabel({ ...p, size: null }, 'he')).toBe('הדפסה על קנבס');
+  });
+});
+
+describe('the client cart gives the same total as the database', () => {
+  // The same carts run through private.photo_cart_digital() in supabase/tests/photo-shop.
+  const carts = JSON.parse(
+    readFileSync(resolve(__dirname, '../../../../supabase/tests/photo-shop/carts.json'), 'utf8'),
+  ) as Array<{
+    name: string;
+    prices: PhotoShopPrices;
+    count: number;
+    allPhotos: boolean;
+    expected: Pick<PhotoCartTotal, 'includedCount' | 'totalMinor' | 'problem'>;
+  }>;
+
+  it.each(carts)('$name', ({ prices, count, allPhotos, expected }) => {
+    const { includedCount, totalMinor, problem } = photoCartTotal(prices, count, allPhotos);
+    expect({ includedCount, totalMinor, problem }).toEqual(expected);
   });
 });

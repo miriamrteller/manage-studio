@@ -6090,6 +6090,7 @@ export type Database = {
           currency: string
           custom_domain: string | null
           early_features: boolean
+          email_texts: Json
           family_accounts: boolean
           font_pair: string | null
           from_email: string | null
@@ -6190,6 +6191,7 @@ export type Database = {
           currency?: string
           custom_domain?: string | null
           early_features?: boolean
+          email_texts?: Json
           family_accounts?: boolean
           font_pair?: string | null
           from_email?: string | null
@@ -6290,6 +6292,7 @@ export type Database = {
           currency?: string
           custom_domain?: string | null
           early_features?: boolean
+          email_texts?: Json
           family_accounts?: boolean
           font_pair?: string | null
           from_email?: string | null

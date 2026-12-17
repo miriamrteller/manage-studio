@@ -5,6 +5,7 @@ import { takbullPaymentPageUrl } from "../takbull/client.ts";
 import { takbullApiForTenant } from "../takbull/index.ts";
 import { insertPendingTakbullPayment, markTakbullOrderFailed, setTakbullOrderRef } from "../takbull/pending-charge.ts";
 import type { ChargeParams, ChargeResult, PaymentEvent, PaymentProvider } from "../types.ts";
+import { minorToMajor } from "../../email-dist/money.js";
 
 type Env = { get(k: string): string | undefined };
 const env = (): Env | undefined => (globalThis as { Deno?: { env: Env } }).Deno?.env;
@@ -38,7 +39,7 @@ export function buildTakbullRefund(input: {
   const whole = input.alreadyRefundedMinor <= 0 && input.amountMinor === input.totalMinor;
   return {
     RefundType: whole ? 2 : 4,
-    RefundAmount: whole ? null : input.amountMinor / 100,
+    RefundAmount: whole ? null : minorToMajor(input.amountMinor),
     TransactionInternalNumber: input.transactionInternalNumber,
     ...(input.comments ? { Comments: input.comments.slice(0, 200) } : {}),
   };
@@ -80,7 +81,7 @@ export function buildTakbullOrder(input: {
   successUrl: string;
   cancelUrl: string;
 }): TakbullOrderRequest {
-  const total = input.amountMinor / 100;
+  const total = minorToMajor(input.amountMinor);
   const bit = input.payWith === "bit";
   // Bit is one payment: the docs give instalments (DealType 2) for the card page only.
   const instalments = !bit && input.installments && input.installments > 1 ? Math.min(input.installments, 36) : 1;

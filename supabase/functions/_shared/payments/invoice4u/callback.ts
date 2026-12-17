@@ -1,4 +1,5 @@
 import { ChargeMetadataSchema, type ChargeMetadata, type PaymentEvent } from "../types.ts";
+import { majorToMinor, minorToDecimalString } from "../../email-dist/money.js";
 
 /** Invoice4U callback `Data` JSON — values arrive as strings. */
 export interface Invoice4uCallbackData {
@@ -44,7 +45,7 @@ export function minorFromInvoice4uAmount(amount: string | number): number {
   if (!Number.isFinite(n)) {
     throw new Error(`Invalid Invoice4U Amount: ${String(amount)}`);
   }
-  return Math.round(n * 100);
+  return majorToMinor(n);
 }
 
 /** Provisional PDF URL template — U0-live confirms exact host/path (D19). */
@@ -165,7 +166,7 @@ export function buildMockInvoice4uCallbackBody(params: {
     Success: success ? "True" : "False",
     OrderIdClientUsage: params.orderIdClientUsage,
     PaymentId: params.paymentId,
-    Amount: (params.amountMinor / 100).toFixed(2),
+    Amount: minorToDecimalString(params.amountMinor),
     CustomerId: params.customerId ?? "1001",
     CardSuffix: "4242",
     CardBrandName: "Visa",
