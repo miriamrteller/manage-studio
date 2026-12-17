@@ -9,6 +9,9 @@ name: CI
 #   e2e-flows       app or database changes: the real app on a throwaway
 #                   Supabase with every demo studio: every page and every
 #                   Add/New/Create form, for every kind of studio
+#                   (a manual run, workflow_dispatch, is the full regression
+#                   test: every suite, and every page on desktop AND on phone
+#                   in Hebrew)
 #   all-checks      one green/red result for the whole run. Required on PRs;
 #                   deploy-prod releases main only when the whole run is green.
 #
@@ -386,12 +389,13 @@ jobs:
   # studio): every admin page and every Add/New/Create form of every kind of
   # studio, every public page, and the parent portal (apps/web/e2e/every-page.spec.ts).
   # Catches a page that crashes or a database call the new code gets wrong,
-  # before merge.
+  # before merge. A manual run (the full regression test for bug fixes) also
+  # runs it on phone in Hebrew, the same as the release test in deploy-prod.
   e2e-flows:
     needs: checks
     if: needs.checks.outputs.web == 'true' || needs.checks.outputs.db == 'true'
     runs-on: ubuntu-24.04  # Playwright 1.59 cannot install browsers on ubuntu-latest (26.04)
-    timeout-minutes: 40
+    timeout-minutes: ${{ github.event_name == 'workflow_dispatch' && 70 || 40 }}
     steps:
       - uses: actions/checkout@v4
       - uses: pnpm/action-setup@v4
@@ -402,7 +406,7 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - uses: ./.github/actions/e2e-every-page
         with:
-          projects: chromium
+          projects: ${{ github.event_name == 'workflow_dispatch' && 'chromium,Mobile Chrome (RTL)' || 'chromium' }}
 
   # One result for the whole run. A job skipped because the change does not
   # need it counts as passed; a failed or cancelled job fails this.
