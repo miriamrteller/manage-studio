@@ -7,7 +7,7 @@ import { z } from 'zod';
 import { Button } from '@/components/ui/button';
 import { FormInput, FormSelect } from '@/components/ui/form';
 import { useTenant } from '@/hooks/useTenant';
-import { isMonthlyFeesNeedGrowError, monthlyFeesSupported } from '@/lib/providerPairing';
+import { isMonthlyFeesNeedGrowError, monthlyFeesSupported } from '@shared/providerPairing';
 import { getOfferingCoverPublicUrl } from '../lib/offeringImageStorage';
 import { useDefaultClassLocation } from '../hooks/useDefaultClassLocation';
 import { friendlyError } from '@/lib/userError';

@@ -123,20 +123,15 @@ describe('the app and the server share one definition of each shape and list', (
     'FEEDBACK_KINDS',
     'FeedbackKind',
     'GalleryCheckItem',
-    'JOB_ONLINE_PAYMENT_PROVIDERS',
     'JobNextStep',
     'LEAD_CHANNELS',
     'LeadChannel',
     'LeadTrialSummary',
-    'PAIRABLE_INVOICING_PROVIDERS',
     'PHOTO_SHOP_BUCKET',
-    'PROOF_MAX_BYTES',
     'SELF_SERVE_SIGNUP_METADATA',
     'SMUGMUG_CALLBACK_PATH',
     'SmugMugAlbum',
     'TrialState',
-    'UNFINISHED_INVOICING_PROVIDERS',
-    'UNFINISHED_PAYMENT_PROVIDERS',
   ];
 
   const DECLARATION = /^export\s+(?:interface|type|const)\s+([A-Za-z_]\w*)/;

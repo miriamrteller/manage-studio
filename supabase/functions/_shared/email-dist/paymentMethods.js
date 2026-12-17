@@ -28,6 +28,11 @@ export function isPayDirectMethod(value) {
 }
 /** Bit and bank transfer ask for a payment screenshot; cash and cheque just confirm. */
 export const PROOF_METHODS = ['bit', 'bank'];
+export const PROOF_MAX_BYTES = 5 * 1024 * 1024;
+export const PROOF_IMAGE_TYPES = ['image/png', 'image/jpeg', 'image/webp'];
+export function isProofImageType(type) {
+    return PROOF_IMAGE_TYPES.includes(type);
+}
 export const BIT_PHONE_MAX = 30;
 /** Bank details and cash / cheque instructions, like the database check. */
 export const PAY_DETAILS_MAX = 500;

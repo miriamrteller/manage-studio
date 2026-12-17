@@ -1,5 +1,5 @@
 import { supabase } from '@/lib/supabase';
-import { PROOF_MAX_BYTES, PROOF_TYPES } from '@/features/jobs/services/clientPhotoShopService';
+import { PROOF_MAX_BYTES, isProofImageType } from '@shared/paymentMethods';
 import type { PayDirectMethod, PayDirectWay } from '@shared/paymentMethods';
 
 /**
@@ -124,7 +124,7 @@ export const PayDirectService = {
   },
 
   async sendProof(target: PayDirectTarget, file: File, method?: PayDirectMethod): Promise<void> {
-    if (!PROOF_TYPES.includes(file.type)) throw new PayDirectError('proof_not_image');
+    if (!isProofImageType(file.type)) throw new PayDirectError('proof_not_image');
     if (file.size > PROOF_MAX_BYTES) throw new PayDirectError('proof_too_big');
     const image = await fileToBase64(file);
     const { error } = await supabase.functions.invoke('client-pay-direct', {

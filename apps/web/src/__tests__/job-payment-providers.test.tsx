@@ -9,8 +9,7 @@ import { describe, it, expect, vi, afterEach } from 'vitest';
 import { render, screen, cleanup } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import * as web from '@/lib/providerPairing';
-import * as edge from '../../../../supabase/functions/_shared/provider-pairing';
+import * as web from '@shared/providerPairing';
 import {
   createJobPaymentRequestCharge,
   ONLINE_PAYMENT_UNAVAILABLE,
@@ -34,12 +33,10 @@ afterEach(() => {
 });
 
 describe('which providers settle job payment requests', () => {
-  it('YPay and Grow only (web and edge agree)', () => {
-    for (const p of ['ypay', 'grow', 'mock', 'invoice4u', 'icount', 'tranzila', 'offline', null]) {
-      expect(web.jobOnlinePaymentSupported(p)).toBe(edge.jobOnlinePaymentSupported(p));
-    }
+  it('YPay, Grow and Takbull only', () => {
     expect(web.jobOnlinePaymentSupported('ypay')).toBe(true);
     expect(web.jobOnlinePaymentSupported('grow')).toBe(true);
+    expect(web.jobOnlinePaymentSupported('takbull')).toBe(true);
     expect(web.jobOnlinePaymentSupported('invoice4u')).toBe(false);
     expect(web.jobOnlinePaymentSupported('offline')).toBe(false);
   });

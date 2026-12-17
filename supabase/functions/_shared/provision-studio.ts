@@ -1,16 +1,16 @@
 import { z } from "npm:zod@4.6.7";
-import { invoicingPairsWithPayment } from "./provider-pairing.ts";
+import { invoicingPairsWithPayment } from "./email-dist/providerPairing.js";
 
 /**
  * Payment options the setup wizard offers: finished live providers only (never mock or stripe;
- * iCount and Tranzila are not finished, see provider-pairing.ts). Takbull is accepted here, but
+ * iCount and Tranzila are not finished, see packages/shared/src/providerPairing.ts). Takbull is accepted here, but
  * the database refuses it until it is launched for new studios (is_takbull_launched).
  */
 export const STUDIO_PAYMENT_PROVIDERS = ["offline", "grow", "invoice4u", "ypay", "takbull"] as const;
 /**
  * Invoicing options: `none` = no documents through OpalSwift. Yesh and Tranzila invoicing are
  * not built yet, and iCount documents only come with iCount payments, which are not finished:
- * none of the three is offered (see provider-pairing.ts).
+ * none of the three is offered (see packages/shared/src/providerPairing.ts).
  */
 export const STUDIO_INVOICING_PROVIDERS = [
   "none",

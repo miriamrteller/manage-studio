@@ -24,9 +24,8 @@ vi.mock('react-i18next', () => ({
   }),
 }));
 
-import * as web from '@/lib/providerPairing';
+import * as web from '@shared/providerPairing';
 import {
-  CARD_LINK_PROVIDERS,
   buildCardLinkEmailCopy,
   cardLinkPeriod,
   cardLinkRef,
@@ -96,8 +95,7 @@ describe('createCardLinkCharge', () => {
       .toMatchObject({ ok: false, code: 'not_active' });
   });
 
-  it('the web and edge lists of card-link providers agree', () => {
-    expect([...web.CARD_LINK_PAYMENT_PROVIDERS]).toEqual([...CARD_LINK_PROVIDERS]);
+  it('only Grow can save a card through a link', () => {
     expect(web.cardLinkSupported('grow')).toBe(true);
     expect(web.cardLinkSupported('invoice4u')).toBe(false);
     expect(web.cardLinkSupported('ypay')).toBe(false);
