@@ -204,7 +204,7 @@ describe('what clients owe, worked out on the server', () => {
           person_id: 'b',
           status: 'active',
           billing_status: 'past_due',
-          billing_schedule: [{ id: 's2', last_attempt_at: '2026-12-01T05:00:00Z' }],
+          billing_schedule: [{ id: 's2', last_attempt_at: '2026-12-01T05:00:00Z', next_billing_date: '2026-12-01' }],
         }),
       ],
       billing_schedules: [{ id: 's2', engagement_id: 'e2', amount_minor: 25000, amount_note: null }],

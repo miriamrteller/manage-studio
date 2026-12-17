@@ -3,7 +3,7 @@
  * (packages/shared owed.ts and classCharge.ts) the Edge Function uses.
  */
 import { owedItemsFrom, type OwedEngagementRow, type OwedRequestRow } from '@shared/owed';
-import { engagementDiscountFromRow, pickMonthAmount, savedEnrolmentFirstPayment } from '@shared/classCharge';
+import { dueMonth, engagementDiscountFromRow, pickMonthAmount, savedEnrolmentFirstPayment } from '@shared/classCharge';
 import { DemoRpcError, type DemoContext, type FunctionHandler, type Row } from './fakeSupabase';
 
 function rows(ctx: DemoContext, table: string): Row[] {
@@ -29,7 +29,7 @@ function owedByEngagement(ctx: DemoContext, engagement: Row, hasRequest: boolean
   }
   const schedule = rows(ctx, 'billing_schedules').find((s) => s.engagement_id === engagement.id);
   if (!schedule) return 0;
-  const period = ((schedule.last_attempt_at as string | null) ?? ctx.now()).slice(0, 7);
+  const period = dueMonth(schedule.next_billing_date as string);
   const oneOff = rows(ctx, 'billing_month_adjustments').find(
     (a) => a.billing_schedule_id === schedule.id && a.period === period && a.kind === 'one_off',
   );

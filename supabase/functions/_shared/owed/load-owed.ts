@@ -6,8 +6,8 @@ import {
   type OwedRequestRow,
 } from "../email-dist/owed.js";
 import { loadEnrolmentFirstPayment } from "../payments/enrolment-first-payment.ts";
+import { dueMonth } from "../email-dist/classCharge.js";
 import { resolveMonthAmount } from "../payments/month-amount.ts";
-import { israelDate } from "../payments/term-price.ts";
 
 const REQUEST_COLUMNS =
   "id, label, amount_minor, currency, status, due_date, sent_at, created_at, public_token, class_card_id, shop_order_id, " +
@@ -16,7 +16,7 @@ const REQUEST_COLUMNS =
 const ENGAGEMENT_COLUMNS =
   "id, person_id, status, billing_status, created_at, updated_at, " +
   "person:people(name), offering:offerings(name, price_minor, currency), " +
-  "billing_schedule:billing_schedules(id, last_attempt_at)";
+  "billing_schedule:billing_schedules(id, last_attempt_at, next_billing_date)";
 
 /** Ids in chunks, so a long list never makes a URL too long. */
 const CHUNK = 150;
@@ -29,6 +29,7 @@ interface EngagementRow extends Omit<OwedEngagementRow, "last_attempt_at" | "owe
 interface ScheduleRow {
   id: string;
   last_attempt_at: string | null;
+  next_billing_date: string;
 }
 
 function scheduleOf(row: EngagementRow): ScheduleRow | null {
@@ -76,7 +77,7 @@ async function owedByEngagement(
   }
   const schedule = scheduleOf(row);
   if (row.billing_status !== "past_due" || !schedule) return 0;
-  const period = israelDate(schedule.last_attempt_at ?? new Date()).slice(0, 7);
+  const period = dueMonth(schedule.next_billing_date);
   return (await resolveMonthAmount(service, { scheduleId: schedule.id, period, classPriceMinor })).amountMinor;
 }
 

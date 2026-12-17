@@ -150,6 +150,11 @@ export interface MonthAmount {
   note: string | null;
 }
 
+/** The month (YYYY-MM) a monthly schedule is collecting: its next billing date moves on only once paid. */
+export function dueMonth(nextBillingDate: string): string {
+  return nextBillingDate.slice(0, 7);
+}
+
 /**
  * One month of a monthly plan: a one-off amount for that month, else the
  * student's own monthly amount, else the class price less the every-month
