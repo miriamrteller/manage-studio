@@ -1,7 +1,7 @@
 import type { SupabaseClient } from "https://esm.sh/@supabase/supabase-js@2.105.3";
 import { fetchAndStoreBundledDocumentPdf } from "./bundled-document-pdf.ts";
 import { sendPaymentDocumentAdminEmail } from "./send-payment-document-admin-email.ts";
-import type { IssuedDocumentKind } from "./document-kind.ts";
+import type { IssuedDocumentKind } from "../email-dist/documentKind.js";
 
 /** Canonical bundled document fields — shared by Grow, iCount, and Invoice4U. */
 export interface ParsedBundledDocument {

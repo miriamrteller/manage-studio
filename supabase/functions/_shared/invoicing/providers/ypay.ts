@@ -19,7 +19,7 @@ import {
   type ExternalDocumentResult,
   type InvoicingProvider,
 } from "../types.ts";
-import { documentKindFromYpayDocType } from "../../payments/document-kind.ts";
+import { documentKindFromYpayDocType } from "../../email-dist/documentKind.js";
 
 /**
  * YPay invoicing adapter.

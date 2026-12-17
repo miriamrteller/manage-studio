@@ -171,4 +171,31 @@ describe('the app and the server share one definition of each shape and list', (
     const inBoth = [...declaredIn('apps/web/src')].filter((name) => server.has(name)).sort();
     expect(inBoth).toEqual(STILL_TO_MOVE);
   });
+  /** Copied from packages/shared into the server, still to replace with the shared one. Only ever shrinks. */
+  const SERVER_COPIES_STILL_TO_REMOVE = [
+    'EmailLanguage',
+    'SHADE_FLAGS',
+    'SKIP_FLAGS',
+    'escapeHtml',
+    'formatTime',
+    'getHolidayDates',
+    'isHoliday',
+    'isSkippedHoliday',
+  ];
+
+  const ANY_DECLARATION = /^export\s+(?:interface|type|const|function)\s+([A-Za-z_]\w*)/;
+
+  function everythingDeclaredIn(root: string): Set<string> {
+    return new Set(
+      FILES.filter(({ path }) => path.startsWith(`${root}/`)).flatMap(({ lines }) =>
+        lines.flatMap((line) => ANY_DECLARATION.exec(line)?.[1] ?? []),
+      ),
+    );
+  }
+
+  it('the server uses packages/shared instead of declaring its own copy', () => {
+    const shared = everythingDeclaredIn('packages/shared/src');
+    const copied = [...everythingDeclaredIn('supabase/functions')].filter((name) => shared.has(name)).sort();
+    expect(copied).toEqual(SERVER_COPIES_STILL_TO_REMOVE);
+  });
 });

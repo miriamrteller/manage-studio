@@ -21,7 +21,7 @@ import { parseTakbullIpn, takbullPaymentMethod } from '../../../../supabase/func
 import { processTakbullIpn, takbullOutcome } from '../../../../supabase/functions/_shared/payments/takbull/process-ipn';
 import { MockTakbullApi } from '../../../../supabase/functions/_shared/payments/takbull/mock';
 import { TakbullNotConnectedError } from '../../../../supabase/functions/_shared/payments/takbull/credentials';
-import { documentKindFromTakbullType } from '../../../../supabase/functions/_shared/payments/document-kind';
+import { documentKindFromTakbullType } from '@shared/documentKind';
 import type { TakbullApi, TakbullTransaction } from '../../../../supabase/functions/_shared/payments/takbull/client';
 
 const TENANT = '00000000-0000-4000-8000-0000000000aa';

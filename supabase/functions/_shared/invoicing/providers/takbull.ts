@@ -1,5 +1,5 @@
 import type { SupabaseClient } from "https://esm.sh/@supabase/supabase-js@2.105.3";
-import { documentKindFromTakbullType } from "../../payments/document-kind.ts";
+import { documentKindFromTakbullType } from "../../email-dist/documentKind.js";
 import { TakbullApiError, type TakbullApi, type TakbullDocumentRequest } from "../../payments/takbull/client.ts";
 import { TakbullNotConnectedError } from "../../payments/takbull/credentials.ts";
 import { takbullApiForTenant } from "../../payments/takbull/index.ts";

@@ -42,6 +42,7 @@ comes back, and names the file and line.
 | Which providers pair and what each can do (card links, monthly fees, project payment links) | `packages/shared/src/providerPairing.ts` |
 | Payment screenshot size and image types | `packages/shared/src/paymentMethods.ts` |
 | Receipts sent per request from Finance import | `packages/shared/src/importedReceipts.ts` |
+| Which tax document was issued, and each provider's document codes | `packages/shared/src/documentKind.ts` |
 | VAT rate on a date, and the VAT in a paid amount | `packages/shared/src/vat.ts` |
 | Photo shop cart total | `private.photo_cart_digital` in the database; `photoCartTotal` in `packages/shared/src/photoShop.ts` shows it in the cart, checked on the same carts |
 
@@ -149,9 +150,19 @@ comes back, and names the file and line.
   `paidMinor` and `requestedMinor`, and every screen, function and the demo
   use them.
 
+**Tax document kinds (tenth step).**
+
+- The kinds of tax document (receipt, tax invoice-receipt, credit note) were
+  listed on the server and again in the shared schemas. They now live in
+  `packages/shared/src/documentKind.ts` with each provider's document codes,
+  and the schema is built from that list.
+- A new guard check fails when the server declares its own copy of anything
+  `packages/shared` already has. Eight older copies are listed to remove next
+  (the holiday calendar, the email language type, time formatting, HTML escaping).
+
 ## Next
 
-The other finance data (receipts),
+The server's own copies of shared code (the guard's list),
 then the rest of the app (for example, `language === 'he' ? 'he-IL' : 'en-GB'`
 is written out about 50 times; dates have four formatters; the other names in the
 guard's "still to move" list).

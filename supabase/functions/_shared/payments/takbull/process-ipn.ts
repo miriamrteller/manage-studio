@@ -1,7 +1,7 @@
 import type { SupabaseClient } from "https://esm.sh/@supabase/supabase-js@2.105.3";
 import { markJobPaymentRequestPaid } from "../../jobs/mark-request-paid.ts";
 import { applyBundledDocumentNotify } from "../bundled-document.ts";
-import { documentKindFromTakbullType } from "../document-kind.ts";
+import { documentKindFromTakbullType } from "../../email-dist/documentKind.js";
 import { finalisePayment } from "../finalise-payment.ts";
 import { auditPaymentFailed } from "../payment-audit.ts";
 import type { TakbullApi, TakbullTransaction, TakbullValidation } from "./client.ts";
