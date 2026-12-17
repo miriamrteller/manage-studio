@@ -379,8 +379,8 @@ export declare const EngagementSchema: z.ZodObject<{
     age_at_season_start: z.ZodOptional<z.ZodNullable<z.ZodNumber>>;
     status: z.ZodDefault<z.ZodEnum<{
         pending_waiver: "pending_waiver";
-        pending_payment: "pending_payment";
         active: "active";
+        pending_payment: "pending_payment";
         cancelled: "cancelled";
         withdrawn: "withdrawn";
         admin_review: "admin_review";
