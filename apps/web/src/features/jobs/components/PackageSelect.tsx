@@ -1,6 +1,5 @@
 import { useTranslation } from 'react-i18next';
-import { useTenant } from '@/hooks/useTenant';
-import { formatCurrency } from '@shared/format';
+import { formatCurrency, localeFor } from '@shared/format';
 import type { JobPackage } from '../services/jobService';
 
 interface PackageSelectProps {
@@ -15,9 +14,8 @@ interface PackageSelectProps {
 
 /** Package (appointment offering) picker with price, shared by create + convert forms. */
 export function PackageSelect({ id, label, packages, value, onChange, required, disabled }: PackageSelectProps) {
-  const { t } = useTranslation();
-  const tenant = useTenant();
-  const locale = tenant?.locale ?? 'he-IL';
+  const { t, i18n } = useTranslation();
+  const locale = localeFor(i18n.language);
   return (
     <div>
       <label htmlFor={id} className="block text-sm font-medium mb-1">

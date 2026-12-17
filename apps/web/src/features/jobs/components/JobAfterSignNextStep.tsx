@@ -2,8 +2,7 @@ import { useEffect, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
-import { useTenant } from '@/hooks/useTenant';
-import { formatCurrency } from '@shared/format';
+import { formatCurrency, localeFor } from '@shared/format';
 import { fetchJobNextStep, type JobNextStep } from '../services/jobNextStepService';
 import { BackToPortalButton } from './BackToPortalButton';
 
@@ -26,8 +25,7 @@ export function JobAfterSignNextStep({
   /** Rendered when the next step cannot be loaded (today's dashboard button). */
   fallback: ReactNode;
 }) {
-  const { t } = useTranslation();
-  const tenant = useTenant();
+  const { t, i18n } = useTranslation();
   const navigate = useNavigate();
   const [state, setState] = useState<State>({ kind: 'loading' });
 
@@ -69,7 +67,7 @@ export function JobAfterSignNextStep({
     );
   }
 
-  const amount = formatCurrency(step.amountMinor, step.currency, tenant?.locale ?? 'he-IL');
+  const amount = formatCurrency(step.amountMinor, step.currency, localeFor(i18n.language));
   return (
     <section className="space-y-3 text-start" aria-labelledby="after-sign-pay-heading">
       <h3 id="after-sign-pay-heading" className="text-base font-semibold">

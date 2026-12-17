@@ -20,7 +20,6 @@ export type TenantConfig = {
   country: 'IL' | 'US';
   currency: string;
   white_label?: TenantWhiteLabel;
-  locale: string;
   stripe_publishable_key?: string | null;
   stripe_secret_configured?: boolean;
   stripe_webhook_configured?: boolean;

@@ -3,8 +3,7 @@ import { Link, useSearchParams } from 'react-router-dom';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { personPagePath } from '@/features/people/lib/personPagePath';
 import { useEntityLabels } from '@/hooks/useEntityLabels';
-import { useTenant } from '@/hooks/useTenant';
-import { formatCurrency } from '@shared/format';
+import { formatCurrency, localeFor } from '@shared/format';
 import { formatAppointmentWhen } from '@/features/scheduling/lib/formatAppointmentWhen';
 import { useJob } from '../hooks/useJobs';
 import { JobStatusBadge } from './JobsList';
@@ -36,7 +35,6 @@ type ShootTab = (typeof SHOOT_TABS)[number];
 export function JobDetail({ engagementId }: { engagementId: string }) {
   const { t, i18n } = useTranslation();
   const { labels } = useEntityLabels();
-  const tenant = useTenant();
   const { job, isLoading, error } = useJob(engagementId);
   const shopOn = usePhotoShopEnabled();
   const lastSent = useGalleryLastSent([engagementId]);
@@ -55,7 +53,7 @@ export function JobDetail({ engagementId }: { engagementId: string }) {
   }
   if (!job) return <p>{t('pages.jobs.not_found')}</p>;
 
-  const locale = tenant?.locale ?? 'he-IL';
+  const locale = localeFor(i18n.language);
   const price =
     job.price_minor !== null ? formatCurrency(job.price_minor, job.currency ?? 'ILS', locale) : '—';
 

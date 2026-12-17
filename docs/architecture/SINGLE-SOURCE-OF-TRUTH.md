@@ -177,7 +177,17 @@ comes back, and names the file and line.
   server email wrote English times in the American style (`en-US`); it now
   matches the rest.
 
+**Formatters and locales (thirteenth step).**
+
+- `apps/web/src/utils/formatters.ts` (a second date, phone and number
+  formatter) and the two locale helpers (`lib/language-helper.ts`,
+  `lib/locale-helper.ts`) were no longer used, apart from a tenant `locale`
+  worked out from the studio's default language. Three project screens used it
+  for prices, so they showed the studio's language rather than the reader's.
+  They now use `localeFor` like every other screen, and the unused files are
+  deleted.
+
 ## Next
 
-The holiday calendar's server copy (above), then the rest of the app (dates
-have four formatters; the other names in the guard's "still to move" list).
+The holiday calendar's server copy (above), then the other names in the
+guard's "still to move" list.

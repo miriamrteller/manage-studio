@@ -1,7 +1,6 @@
 /// <reference types="vite/client" />
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from '../lib/supabase';
-import { getLocale } from '../lib/language-helper';
 import { rememberCustomHostSubdomain, resolveTenantSite } from '../lib/resolveTenantSubdomain';
 import type { TenantConfig } from '../types/auth';
 import { parseLogoTone } from '../lib/theme/logoTone';
@@ -60,7 +59,6 @@ export function useTenantQuery(): {
         country: row.country,
         currency: row.currency,
         white_label: whiteLabel || undefined,
-        locale: getLocale(row.language_default as 'he' | 'en', row.country as 'IL' | 'US'),
         stripe_publishable_key: row.payment_provider_public_key ?? row.stripe_publishable_key ?? null,
         stripe_secret_configured: Boolean(row.payment_provider_secret_configured ?? row.stripe_secret_configured),
         stripe_webhook_configured: Boolean(row.payment_provider_webhook_configured ?? row.stripe_webhook_configured),
