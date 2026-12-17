@@ -1,8 +1,8 @@
 /**
  * Photo shop cart maths, shared by the client cart and the Edge Functions.
- * Mirror of create_job_photo_order() in
- * supabase/migrations/20261104171055_photo_shop.sql — the database is the
- * authority; this only shows the client the same total before they pay.
+ * The database is the authority (private.photo_cart_digital, used by
+ * create_job_photo_order); this shows the client the same total before they pay.
+ * Both are checked on the same carts: supabase/tests/photo-shop/carts.json.
  * Minor units throughout (agorot).
  */
 

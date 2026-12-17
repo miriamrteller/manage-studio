@@ -20,6 +20,7 @@ import {
   type PublicCatalogueVariant,
 } from '@/features/shop/services/shopOrdersService';
 import { formatCurrency } from '@shared/format';
+import { shopCartTotalMinor } from '@shared/shopCart';
 
 const MAX_QTY = 20;
 const ERRORS = ['sold_out', 'item_not_found', 'email_required', 'name_required', 'captcha_failed', 'too_many', 'switched_off'];
@@ -144,7 +145,7 @@ export default function PublicShopPage() {
               <p className="font-medium">
                 {t('public_shop.total', {
                   total: formatCurrency(
-                    cart.reduce((sum, c) => sum + c.item.price_minor * c.quantity, 0),
+                    shopCartTotalMinor(cart),
                     cart[0].item.currency,
                     i18n.language,
                   ),
