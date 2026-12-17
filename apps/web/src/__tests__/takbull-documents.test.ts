@@ -14,8 +14,7 @@ import { MockTakbullApi } from '../../../../supabase/functions/_shared/payments/
 import { TakbullNotConnectedError } from '../../../../supabase/functions/_shared/payments/takbull/credentials';
 import { documentRouteFor } from '../../../../supabase/functions/_shared/enqueue-document';
 import { clientDocumentKind } from '../../../../supabase/functions/_shared/payments/send-payment-document-client-email';
-import * as edgePairing from '../../../../supabase/functions/_shared/provider-pairing';
-import * as webPairing from '../lib/providerPairing';
+import { invoicingOptionsFor, invoicingPairsWithPayment } from '@shared/providerPairing';
 
 const TENANT = '00000000-0000-4000-8000-0000000000aa';
 const PAYMENT = '00000000-0000-4000-8000-0000000000f1';
@@ -106,13 +105,11 @@ describe('routing, pairing and wording', () => {
     expect(documentRouteFor({ invoicingProvider: 'takbull', paymentProvider: 'manual', documentKind: 'refund' })).toEqual({ route: 'queue' });
   });
 
-  it('pairs with Takbull or pay at the studio, and is not offered yet (web and server agree)', () => {
-    for (const pairing of [edgePairing, webPairing]) {
-      expect(pairing.invoicingPairsWithPayment('takbull', 'takbull')).toBe(true);
-      expect(pairing.invoicingPairsWithPayment('offline', 'takbull')).toBe(true);
-      expect(pairing.invoicingPairsWithPayment('grow', 'takbull')).toBe(false);
-      expect(pairing.invoicingOptionsFor('offline')).not.toContain('takbull');
-    }
+  it('pairs with Takbull or pay at the studio, and is not offered yet', () => {
+    expect(invoicingPairsWithPayment('takbull', 'takbull')).toBe(true);
+    expect(invoicingPairsWithPayment('offline', 'takbull')).toBe(true);
+    expect(invoicingPairsWithPayment('grow', 'takbull')).toBe(false);
+    expect(invoicingOptionsFor('offline')).not.toContain('takbull');
   });
 
   it("the client email names the studio's document type", () => {

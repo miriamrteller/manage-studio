@@ -4,6 +4,7 @@ import {
   manualPaymentMethodFromText,
   type ManualPaymentMethod,
 } from "../email-dist/paymentMethods.js";
+import { MAX_RECEIPTS_PER_REQUEST } from "../email-dist/importedReceipts.js";
 
 /**
  * Finance -> Import -> "Send receipt": an imported income row becomes a payment recorded by
@@ -11,10 +12,6 @@ import {
  * (amount, payer name, date, method); the studio only adds what the sheet didn't have.
  * Pure helpers here; the edge function (send-imported-receipts) does the writes.
  */
-
-
-/** At most this many rows per press, so one request stays well inside the function's time. */
-export const MAX_RECEIPTS_PER_REQUEST = 50;
 
 export const SendImportedReceiptsSchema = z.object({
   rows: z

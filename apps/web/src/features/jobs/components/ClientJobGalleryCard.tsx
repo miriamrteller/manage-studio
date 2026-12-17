@@ -7,6 +7,7 @@ import { JobPaymentService } from '../services/jobPaymentService';
 import { isSmugMugUrl, safeGalleryUrl } from '../lib/galleryUrl';
 import { useClientPhotoShopOpen } from '../hooks/useClientPhotoShopOpen';
 import { formatCurrency } from '@shared/format';
+import { isCollectable } from '@shared/jobPaymentRequestState';
 
 interface Props {
   engagementId: string;
@@ -75,7 +76,7 @@ function FullCard({ engagementId, currency }: { engagementId: string; currency: 
   const language = i18n.language;
   const { gallery, isLoading: galleryLoading } = useJobGallery(engagementId);
   const { requests, isLoading } = useJobPaymentRequests(engagementId);
-  const open = requests.filter((r) => r.status === 'pending' || r.status === 'sent');
+  const open = requests.filter((r) => isCollectable(r.status));
 
   if (isLoading || galleryLoading) return null;
   // Not a photographer job (no requests, no gallery): render nothing.

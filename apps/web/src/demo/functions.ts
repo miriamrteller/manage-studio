@@ -8,6 +8,7 @@ import { sendToOutbox } from './outbox';
 import { canRead } from './rls';
 import { ADMIN_EMAIL, DEMO_CONTRACT_HOST, TENANT_ID } from './seed';
 import { formatCurrency } from '@shared/format';
+import { isCollectable } from '@shared/jobPaymentRequestState';
 
 function rows(ctx: DemoContext, table: string): Row[] {
   return ctx.db[table] ?? (ctx.db[table] = []);
@@ -173,7 +174,7 @@ export const baseFunctions: Record<string, FunctionHandler> = {
     const eng = rows(ctx, 'engagements').find((e) => e.id === engagementId);
     if (!eng) throw new DemoRpcError('not_job');
     const deposit = demoDepositRequest(ctx, engagementId);
-    if (deposit && (deposit.status === 'pending' || deposit.status === 'sent')) {
+    if (deposit && isCollectable(String(deposit.status))) {
       return { next: 'pay_deposit', payPath: `/pay/${String(deposit.public_token)}`, amountMinor: deposit.amount_minor, currency: deposit.currency };
     }
     return { next: 'portal', portalPath: '/dashboard/portal', reason: deposit ? 'deposit_paid' : 'no_deposit' };

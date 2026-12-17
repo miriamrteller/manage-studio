@@ -17,6 +17,7 @@ import { friendlyError } from '@/lib/userError';
 import { formatCurrency } from '@shared/format';
 import { EditEmailSection } from '@/features/email-texts/EditEmailSection';
 import { useReleasedEditableEmail } from '@/features/email-texts/useEditableEmail';
+import { isCollectable, outstandingMinor, paidMinor } from '@shared/jobPaymentRequestState';
 
 interface Props {
   engagementId: string;
@@ -55,14 +56,12 @@ export function JobPaymentsPanel({ engagementId, packagePriceMinor }: Props) {
   });
 
   const busy = sendLink.isPending || setStatus.isPending || recordManualPayment.isPending || recordManualRefund.isPending;
-  const outstanding = requests
-    .filter((r) => r.status === 'pending' || r.status === 'sent')
-    .reduce((sum, r) => sum + r.amount_minor, 0);
-  const paid = requests.filter((r) => r.status === 'paid').reduce((sum, r) => sum + r.amount_minor, 0);
+  const outstanding = outstandingMinor(requests);
+  const paid = paidMinor(requests);
 
   // "Record a payment" (owner, 13 Nov 2026: fewest steps): the next open request,
   // or, with nothing open, a new one for what is left of the package.
-  const openRequest = requests.find((r) => r.status === 'pending' || r.status === 'sent') ?? null;
+  const openRequest = requests.find((r) => isCollectable(r.status)) ?? null;
   const startRecordPayment = () =>
     setManual(
       openRequest
@@ -127,7 +126,7 @@ export function JobPaymentsPanel({ engagementId, packagePriceMinor }: Props) {
             />
           ))}
         </ul>
-        {requests.some((r) => r.status === 'pending' || r.status === 'sent') && (
+        {requests.some((r) => isCollectable(r.status)) && (
           <EditEmailSection ed={words} disabled={busy} hint={t('email_texts.hint_payment_link')} />
         )}
         {notice && <p aria-live="polite" className="text-sm">{notice}</p>}

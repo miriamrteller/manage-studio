@@ -11,6 +11,7 @@ import { getInvoice, subscribeInvoice, closeInvoice, showInvoice, type DemoInvoi
 import { formatIls, signedContractView } from './functions';
 import { DEMO_HOME, DEMO_VIEWS } from './seed';
 import { hostedFormHash } from './hostedForm';
+import { vatSplitFromDocument } from '@shared/vat';
 import './demo.css';
 
 const COPY = {
@@ -106,6 +107,10 @@ export function DemoBar() {
   const contract = useSyncExternalStore(subscribeContract, getContract);
   // Cash / bank transfer get a standalone receipt (קבלה); card payments the provider's tax invoice.
   const offlineReceipt = invoice?.method === 'cash' || invoice?.method === 'bank_transfer' || invoice?.method === 'bit';
+  const vatSplit = invoice
+    ? vatSplitFromDocument(invoice.amountMinor, offlineReceipt ? 'receipt' : 'tax_invoice_receipt', invoice.paidAt)
+    : null;
+  const vatPercent = Math.round((vatSplit?.vatRate ?? 0) * 100);
   const [outboxOpen, setOutboxOpen] = useState(false);
   const [seen, setSeen] = useState(0);
   const [galleryOpen, setGalleryOpen] = useState(false);
@@ -320,12 +325,12 @@ export function DemoBar() {
               <dd>{invoice.description}</dd>
               <dt>{c.method}</dt>
               <dd>{c.methods[invoice.method ?? 'card'] ?? invoice.method}</dd>
-              {!offlineReceipt && (
+              {vatSplit && vatSplit.vatMinor !== 0 && (
                 <>
                   <dt>{lang === 'he' ? 'לפני מע״מ' : 'Before VAT'}</dt>
-                  <dd dir="ltr">{formatIls(Math.round(invoice.amountMinor / 1.18))}</dd>
-                  <dt>{lang === 'he' ? 'מע״מ 18%' : 'VAT 18%'}</dt>
-                  <dd dir="ltr">{formatIls(invoice.amountMinor - Math.round(invoice.amountMinor / 1.18))}</dd>
+                  <dd dir="ltr">{formatIls(vatSplit.pretaxMinor ?? 0)}</dd>
+                  <dt>{lang === 'he' ? `מע״מ ${vatPercent}%` : `VAT ${vatPercent}%`}</dt>
+                  <dd dir="ltr">{formatIls(vatSplit.vatMinor ?? 0)}</dd>
                 </>
               )}
               <dt className="demo-invoice__total">{lang === 'he' ? 'סה״כ' : 'Total'}</dt>

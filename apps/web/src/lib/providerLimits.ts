@@ -23,7 +23,7 @@ const PAYMENT_LIMITS: Record<string, readonly string[]> = {
 const INVOICING_LIMITS: Record<string, readonly string[]> = {
   grow: ['own_charges_only', 'no_refund_documents'],
   invoice4u: ['own_charges_only', 'no_refund_documents'],
-  // Pairing (lib/providerPairing.ts); invoicing/providers/ypay.ts refuses refund documents.
+  // Pairing (packages/shared/src/providerPairing.ts); invoicing/providers/ypay.ts refuses refund documents.
   ypay: ['ypay_payments_only', 'no_refund_documents'],
   // enqueue-document: refunds for receipt (400) studios are not issued.
   green_invoice: ['documents_only', 'receipt_refunds'],

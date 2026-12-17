@@ -12,6 +12,7 @@ import { shootCancelledVariables } from "../_shared/photographer-emails/variable
 import { syncBookingEventDelete } from "../_shared/sync-booking-event.ts";
 import { withMonitoring } from "../_shared/monitoring.ts";
 import { resolveEmailLanguage } from "../_shared/resolve-email-language.ts";
+import { COLLECTABLE_JOB_PAYMENT_STATUSES } from "../_shared/email-dist/jobPaymentRequestState.js";
 
 /**
  * Admin "Cancel shoot". In one step:
@@ -101,7 +102,7 @@ Deno.serve(withMonitoring("cancel-job", async (req) => {
       .from("job_payment_requests")
       .update({ status: "cancelled" })
       .in("id", plan.cancelRequestIds)
-      .in("status", ["pending", "sent"]);
+      .in("status", COLLECTABLE_JOB_PAYMENT_STATUSES);
     if (reqError) console.error("[cancel-job] cancel requests:", reqError.message);
   }
 

@@ -17,7 +17,7 @@ import {
   isUnfinishedPaymentProvider,
   jobOnlinePaymentSupported,
   SWITCH_FREE_PAYMENT_PROVIDERS,
-} from '@/lib/providerPairing';
+} from '@shared/providerPairing';
 import { useTenantHasPayment, TENANT_HAS_PAYMENT_QUERY } from '../hooks/useTenantHasPayment';
 import {
   NO_MONTHLY_FEE_PAYMENT_PROVIDERS,

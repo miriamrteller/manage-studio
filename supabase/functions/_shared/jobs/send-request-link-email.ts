@@ -11,7 +11,7 @@ import {
 } from "../notification-from.ts";
 import { tenantBaseUrl } from "../tenant-url.ts";
 import type { JobPaymentRequestRow } from "./load-request.ts";
-import { canTransition } from "./payment-request-state.ts";
+import { canTransition, COLLECTABLE_JOB_PAYMENT_STATUSES } from "../email-dist/jobPaymentRequestState.js";
 import { ownWordsFor } from "../email-dist/emailTexts.js";
 
 export type JobPaymentLinkKind = "admin_send" | "due_soon" | "overdue";
@@ -209,7 +209,7 @@ export async function sendJobPaymentRequestLinkEmail(
       .from("job_payment_requests")
       .update({ status: "sent", sent_at: new Date().toISOString() })
       .eq("id", request.id)
-      .in("status", ["pending", "sent"]);
+      .in("status", COLLECTABLE_JOB_PAYMENT_STATUSES);
   }
 
   await service.from("audit_log").insert({

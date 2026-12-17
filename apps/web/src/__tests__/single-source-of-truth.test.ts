@@ -52,6 +52,8 @@ const MONEY_HOME = 'packages/shared/src/money.ts';
 const FORMAT_HOME = 'packages/shared/src/format.ts';
 const CLASS_CHARGE_HOME = 'packages/shared/src/classCharge.ts';
 const OWED_HOME = 'packages/shared/src/owed.ts';
+const VAT_HOME = 'packages/shared/src/vat.ts';
+const JOB_PAYMENT_STATE_HOME = 'packages/shared/src/jobPaymentRequestState.ts';
 
 const PERCENTAGE = /percent|pct|rate|\w\s*\/\s*\w+\)\s*\*\s*100/i;
 
@@ -110,6 +112,22 @@ describe('what clients owe has one home', () => {
   });
 });
 
+describe('VAT has one home', () => {
+  it('splits VAT out of an amount only in packages/shared/src/vat.ts', () => {
+    const matches = (line: string) => /\/\s*\(?\s*1(\.1[78]\b|\s*\+\s*\w*rate\b)/i.test(line) || /function\s+(israelVatRateOn|vatSplitFromDocument)\b/.test(line);
+    expect(copiesOutsideHome({ home: VAT_HOME, matches })).toEqual([]);
+  });
+});
+
+describe('payment requests have one home', () => {
+  it('says which requests are still to pay only in packages/shared/src/jobPaymentRequestState.ts', () => {
+    const matches = (line: string) =>
+      /['"]pending['"]\s*\|\|\s*[\w.?]*status\s*===\s*['"]sent['"]/.test(line) ||
+      /\[\s*['"]pending['"]\s*,\s*['"]sent['"]\s*\]/.test(line);
+    expect(copiesOutsideHome({ home: JOB_PAYMENT_STATE_HOME, matches })).toEqual([]);
+  });
+});
+
 describe('the app and the server share one definition of each shape and list', () => {
   /** Written in both, still to move to packages/shared (see the roadmap). Only ever shrinks. */
   const STILL_TO_MOVE = [
@@ -123,20 +141,15 @@ describe('the app and the server share one definition of each shape and list', (
     'FEEDBACK_KINDS',
     'FeedbackKind',
     'GalleryCheckItem',
-    'JOB_ONLINE_PAYMENT_PROVIDERS',
     'JobNextStep',
     'LEAD_CHANNELS',
     'LeadChannel',
     'LeadTrialSummary',
-    'PAIRABLE_INVOICING_PROVIDERS',
     'PHOTO_SHOP_BUCKET',
-    'PROOF_MAX_BYTES',
     'SELF_SERVE_SIGNUP_METADATA',
     'SMUGMUG_CALLBACK_PATH',
     'SmugMugAlbum',
     'TrialState',
-    'UNFINISHED_INVOICING_PROVIDERS',
-    'UNFINISHED_PAYMENT_PROVIDERS',
   ];
 
   const DECLARATION = /^export\s+(?:interface|type|const)\s+([A-Za-z_]\w*)/;

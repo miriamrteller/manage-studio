@@ -6,8 +6,7 @@ import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { makeFakeSupabase } from '../test/fakeSupabase';
 import { buildTakbullOrder, TakbullPaymentProvider } from '../../../../supabase/functions/_shared/payments/providers/takbull';
 import { MockTakbullApi } from '../../../../supabase/functions/_shared/payments/takbull/mock';
-import * as edgePairing from '../../../../supabase/functions/_shared/provider-pairing';
-import * as webPairing from '../lib/providerPairing';
+import { jobOnlinePaymentSupported } from '@shared/providerPairing';
 import { isHostedPageCheckoutReady, isPhoneBrowser } from '../lib/tenantProviderRouting';
 
 const TENANT = '00000000-0000-4000-8000-0000000000aa';
@@ -64,9 +63,8 @@ describe('createCharge with Bit', () => {
 });
 
 describe('where it shows', () => {
-  it('Takbull settles project payment links (web and server agree)', () => {
-    expect(edgePairing.jobOnlinePaymentSupported('takbull')).toBe(true);
-    expect([...webPairing.JOB_ONLINE_PAYMENT_PROVIDERS]).toEqual([...edgePairing.JOB_ONLINE_PAYMENT_PROVIDERS]);
+  it('Takbull settles project payment links', () => {
+    expect(jobOnlinePaymentSupported('takbull')).toBe(true);
   });
 
   it("Takbull's page is a hosted-page checkout; Bit is offered on phones only", () => {

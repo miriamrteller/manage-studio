@@ -13,7 +13,7 @@ import {
   canChoosePaymentProvider,
   isProviderSwitchBlockedError,
   paymentProviderSwitchAllowed,
-} from '@/lib/providerPairing';
+} from '@shared/providerPairing';
 import { GrowSettingsForm } from '../features/settings/components/GrowSettingsForm';
 
 const { rpc, tenantState } = vi.hoisted(() => ({

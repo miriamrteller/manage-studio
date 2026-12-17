@@ -4,12 +4,11 @@
  * Only what the studio filled in is shown, as plain text. Run: pnpm -C apps/web test photo-shop-pay-direct
  */
 import { describe, expect, it } from 'vitest';
-import { asksForProof, bitPhoneInput, cleanBitPhone, cleanDetails, payDirectFromSettings } from '@shared/paymentMethods';
+import { PROOF_MAX_BYTES, asksForProof, bitPhoneInput, cleanBitPhone, cleanDetails, payDirectFromSettings } from '@shared/paymentMethods';
 import { payDirectHow, payDirectWaysText } from '../../../../supabase/functions/_shared/photo-shop/pay-direct.ts';
 import {
   decodeProof,
   detectProofImageType,
-  PROOF_MAX_BYTES,
   proofReminderDue,
 } from '../../../../supabase/functions/_shared/photo-shop/payment-proof.ts';
 import {

@@ -32,6 +32,14 @@ export function isPayDirectMethod(value: unknown): value is PayDirectMethod {
 /** Bit and bank transfer ask for a payment screenshot; cash and cheque just confirm. */
 export const PROOF_METHODS: readonly PayDirectMethod[] = ['bit', 'bank'];
 
+export const PROOF_MAX_BYTES = 5 * 1024 * 1024;
+export const PROOF_IMAGE_TYPES = ['image/png', 'image/jpeg', 'image/webp'] as const;
+export type ProofImageType = (typeof PROOF_IMAGE_TYPES)[number];
+
+export function isProofImageType(type: string): type is ProofImageType {
+  return (PROOF_IMAGE_TYPES as readonly string[]).includes(type);
+}
+
 export interface PayDirectWay {
   method: PayDirectMethod;
   /** Bit: the phone. Bank: the transfer details. Cash / cheque: instructions, or null. */

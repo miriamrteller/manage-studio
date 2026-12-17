@@ -8,7 +8,7 @@ import { render, screen, cleanup, fireEvent } from '@testing-library/react';
 import en from '@/i18n/en.json';
 import he from '@/i18n/he.json';
 import { providerLimitKeys } from '@/lib/providerLimits';
-import { invoicingOptionsFor } from '@/lib/providerPairing';
+import { invoicingOptionsFor } from '@shared/providerPairing';
 
 vi.mock('react-i18next', () => ({
   useTranslation: () => ({ t: (k: string) => k, i18n: { language: 'en' } }),

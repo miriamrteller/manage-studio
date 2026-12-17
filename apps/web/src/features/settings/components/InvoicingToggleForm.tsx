@@ -5,14 +5,14 @@ import { Button } from '@/components/ui/button';
 import { supabase } from '@/lib/supabase';
 import { useTenant } from '@/hooks/useTenant';
 import queryClient from '@/lib/query-client';
-import { invoicingOptionsFor, invoicingPairsWithPayment, isHiddenInvoicingProvider } from '@/lib/providerPairing';
+import { invoicingOptionsFor, invoicingPairsWithPayment, isHiddenInvoicingProvider } from '@shared/providerPairing';
 import { providerLimitKeys } from '@/lib/providerLimits';
 import { ProviderLimits } from '@/components/providers/ProviderLimits';
 import { friendlyError } from '@/lib/userError';
 
 /**
  * Every provider a studio may have stored. Only those that work with the studio's payment
- * provider are offered (lib/providerPairing.ts); Yesh and Tranzila are not offered until built.
+ * provider are offered (packages/shared/src/providerPairing.ts); Yesh and Tranzila are not offered until built.
  */
 export const INVOICING_ON_PROVIDERS = ['grow', 'icount', 'invoice4u', 'ypay', 'tranzila', 'yesh', 'green_invoice'] as const;
 type InvoicingOnProvider = (typeof INVOICING_ON_PROVIDERS)[number];

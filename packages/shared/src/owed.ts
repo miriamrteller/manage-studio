@@ -9,6 +9,9 @@
  * - a class place waiting for its first payment (pending_payment, with no payment request);
  * - a monthly payment that failed (billing_status past_due).
  */
+
+import { isCollectable } from './jobPaymentRequestState.js';
+
 export type OwedKind = 'request' | 'class_place' | 'monthly_failed';
 
 /** What a payment request is for, so the line says so in the studio's own words. */
@@ -96,13 +99,11 @@ export interface OwedInputs {
   defaultCurrency: string;
 }
 
-const OPEN_REQUEST = new Set(['pending', 'sent']);
-
 /** Every item owed. Items worth nothing are left out. */
 export function owedItemsFrom(input: OwedInputs): OwedItem[] {
   const items: OwedItem[] = [];
   for (const r of input.requests) {
-    if (!OPEN_REQUEST.has(r.status) || !r.engagement || r.amount_minor <= 0) continue;
+    if (!isCollectable(r.status) || !r.engagement || r.amount_minor <= 0) continue;
     const forWhat: OwedFor = r.class_card_id
       ? 'class_card'
       : r.shop_order_id

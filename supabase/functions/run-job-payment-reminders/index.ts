@@ -15,6 +15,7 @@ import {
 } from "../_shared/jobs/apply-request-reminder-step.ts";
 import { JOB_PAYMENT_REQUEST_COLUMNS, type JobPaymentRequestRow } from "../_shared/jobs/load-request.ts";
 import { withMonitoring } from "../_shared/monitoring.ts";
+import { COLLECTABLE_JOB_PAYMENT_STATUSES } from "../_shared/email-dist/jobPaymentRequestState.js";
 
 const BATCH_LIMIT = 200;
 
@@ -32,7 +33,7 @@ Deno.serve(withMonitoring("run-job-payment-reminders", async (req) => {
   const { data: rows, error } = await service
     .from("job_payment_requests")
     .select(JOB_PAYMENT_REQUEST_COLUMNS)
-    .in("status", ["pending", "sent"])
+    .in("status", COLLECTABLE_JOB_PAYMENT_STATUSES)
     .not("due_date", "is", null)
     .lte("due_date", horizon.toISOString().slice(0, 10))
     .or("due_reminder_sent_at.is.null,overdue_reminder_sent_at.is.null")

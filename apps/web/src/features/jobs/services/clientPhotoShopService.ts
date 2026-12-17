@@ -1,7 +1,7 @@
 import { supabase } from '@/lib/supabase';
 import type { PhotoProduct } from '@shared/index';
 import type { PhotoOrderStatus } from './photoShopService';
-import type { PayDirectMethod, PayDirectWay } from '@shared/paymentMethods';
+import { PROOF_MAX_BYTES, isProofImageType, type PayDirectMethod, type PayDirectWay } from '@shared/paymentMethods';
 
 /** What the client sees of a shoot's photo shop (get_client_photo_shop). No gallery id. */
 export interface ClientPhotoShopView {
@@ -116,9 +116,6 @@ export function photoOrderPaymentPath(engagementId: string, orderId: string): st
   return `/dashboard/portal/photo-order/${engagementId}/${orderId}`;
 }
 
-export const PROOF_MAX_BYTES = 5 * 1024 * 1024;
-export const PROOF_TYPES = ['image/png', 'image/jpeg', 'image/webp'];
-
 function fileToBase64(file: Blob): Promise<string> {
   return new Promise((resolve, reject) => {
     const reader = new FileReader();
@@ -204,7 +201,7 @@ export class ClientPhotoShopService {
   }
 
   static async sendProof(engagementId: string, orderId: string, file: File, method?: PayDirectMethod): Promise<void> {
-    if (!PROOF_TYPES.includes(file.type)) throw new ClientPhotoShopError('proof_not_image');
+    if (!isProofImageType(file.type)) throw new ClientPhotoShopError('proof_not_image');
     if (file.size > PROOF_MAX_BYTES) throw new ClientPhotoShopError('proof_too_big');
     const image = await fileToBase64(file);
     const { error } = await supabase.functions.invoke('client-photo-shop', {
