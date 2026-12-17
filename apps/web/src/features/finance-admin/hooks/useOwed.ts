@@ -19,7 +19,7 @@ const REQUEST_COLUMNS =
 
 const ENGAGEMENT_COLUMNS =
   'id, person_id, status, billing_status, created_at, updated_at, term_price, discount_minor, first_discount_minor, discount_lines, ' +
-  'person:people(name), offering:offerings(name, price_minor, currency), billing_schedule:billing_schedules(last_attempt_at)';
+  'person:people(name), offering:offerings(name, price_minor, currency), billing_schedule:billing_schedules(last_attempt_at, amount_minor)';
 
 /** Ids in chunks, so a long list never makes a URL too long. */
 function chunks<T>(list: T[], size = 150): T[][] {

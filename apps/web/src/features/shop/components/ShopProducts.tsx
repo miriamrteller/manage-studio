@@ -5,9 +5,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { useTenant } from '@/hooks/useTenant';
-import { formatMinor } from '@/features/jobs/lib/jobPaymentFormat';
 import { makePreview, PREVIEW_ACCEPT, PreviewError } from '@/features/jobs/lib/photoPreview';
-import { majorToMinor, minorToMajor } from '@/features/jobs/services/photoShopService';
 import { useStudioShopProducts } from '../hooks/useStudioShop';
 import {
   SHOP_IMAGE_MAX_EDGE,
@@ -16,6 +14,8 @@ import {
   type ShopVariant,
 } from '../services/studioShopService';
 import { friendlyError } from '@/lib/userError';
+import { formatCurrency } from '@shared/format';
+import { amountInputFromMinor, parseAmountInput } from '@shared/money';
 
 interface SizeDraft {
   id?: string;
@@ -47,7 +47,7 @@ function draftFrom(p: ShopProduct): Draft {
     id: p.id,
     name: p.name,
     description: p.description ?? '',
-    price: minorToMajor(p.price_minor),
+    price: amountInputFromMinor(p.price_minor),
     imagePath: p.image_path,
     active: p.active,
     sizes: p.variants.map((v) => ({ id: v.id, label: v.label, stock: v.stock == null ? '' : String(v.stock) })),
@@ -89,7 +89,7 @@ export function ShopProducts() {
                 id: d.id,
                 name: d.name,
                 description: d.description || null,
-                price_minor: majorToMinor(d.price) ?? 0,
+                price_minor: parseAmountInput(d.price) ?? 0,
                 image_path: d.imagePath,
                 active: d.active,
                 variants: d.sizes.filter((s) => s.label.trim()).map<ShopVariant>((s) => ({
@@ -130,7 +130,7 @@ export function ShopProducts() {
                   <span className="font-medium">{p.name}</span>
                   {!p.active && <Badge variant="secondary">{t('studio_shop.items.hidden')}</Badge>}
                 </div>
-                <p>{formatMinor(p.price_minor, p.currency, i18n.language)}</p>
+                <p>{formatCurrency(p.price_minor, p.currency, i18n.language)}</p>
                 <p className="text-muted-foreground">
                   {p.variants.map((v) => sizeSummary(t, v)).join(' · ')}
                 </p>
@@ -187,7 +187,7 @@ function ProductForm({
   const patch = (p: Partial<Draft>) => setD((cur) => ({ ...cur, ...p }));
   const setSize = (i: number, p: Partial<SizeDraft>) =>
     setD((cur) => ({ ...cur, sizes: cur.sizes.map((s, n) => (n === i ? { ...s, ...p } : s)) }));
-  const price = majorToMinor(d.price);
+  const price = parseAmountInput(d.price);
   const canSave = d.name.trim().length > 0 && price != null && !uploading;
 
   const onPicture = async (files: FileList | null) => {

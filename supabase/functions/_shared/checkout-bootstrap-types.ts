@@ -1,3 +1,4 @@
+import type { ClassDiscountLine } from "./email-dist/classCharge.js";
 export type CheckoutBootstrapPhase = "load" | "pay";
 
 export type PrepareEnrolmentCheckoutBody =
@@ -120,15 +121,6 @@ export interface PrepareEnrolmentCheckoutResponse {
   context: EnrolmentCompletionContext;
   charge: CheckoutChargePayload | null;
   blockReason?: BootstrapBlockReason;
-}
-
-export interface ClassDiscountLine {
-  kind: "sibling" | "extra_class" | "early_bird" | "client" | "coupon";
-  amountMinor: number;
-  /** Off the first payment only (a first-payment coupon). */
-  firstOnly?: boolean;
-  /** The coupon code, for a coupon line. */
-  code?: string;
 }
 
 /** The answer to a coupon code typed at checkout. */

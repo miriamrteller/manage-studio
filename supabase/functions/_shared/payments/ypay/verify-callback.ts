@@ -15,6 +15,7 @@
 import type { SupabaseClient } from "https://esm.sh/@supabase/supabase-js@2.105.3";
 import { getYpayAccessToken, ypayPost } from "./client.ts";
 import { getYpayCredentials } from "./credentials.ts";
+import { majorToMinor } from "../../email-dist/money.js";
 
 export type YpayVerification =
   | { verified: true; amountMinor: number | null }
@@ -31,7 +32,7 @@ function isSuccessfulStatus(row: Record<string, unknown>): boolean {
 function amountMinorFromRow(row: Record<string, unknown>): number | null {
   const raw = row.totalamount ?? row.amount;
   const n = typeof raw === "number" ? raw : Number(raw);
-  return Number.isFinite(n) ? Math.round(n * 100) : null;
+  return Number.isFinite(n) ? majorToMinor(n) : null;
 }
 
 /**

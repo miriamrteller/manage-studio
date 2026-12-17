@@ -10,15 +10,6 @@ function locale(language: EmailLanguage): string {
   return language === "he" ? "he-IL" : "en-GB";
 }
 
-/** Minor units → "₪1,250" style, same rules as packages/shared formatCurrency. */
-export function formatMoney(amountMinor: number, currency: string, language: EmailLanguage): string {
-  return new Intl.NumberFormat(locale(language), {
-    style: "currency",
-    currency,
-    minimumFractionDigits: 0,
-  }).format(amountMinor / 100);
-}
-
 /** "2026-11-20" (a calendar date) → "20 November 2026" / "20 בנובמבר 2026". */
 export function formatCalendarDate(isoDate: string | null | undefined, language: EmailLanguage): string {
   if (!isoDate) return "—";

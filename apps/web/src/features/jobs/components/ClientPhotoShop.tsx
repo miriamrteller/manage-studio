@@ -25,8 +25,9 @@ import {
   type PhotoPayBy,
   type PhotoProductLine,
 } from '../services/clientPhotoShopService';
-import { formatDueDate, formatMinor } from '../lib/jobPaymentFormat';
+import { formatDueDate } from '../lib/jobPaymentFormat';
 import { payWaysLabel } from '../lib/payDirectLabel';
+import { formatCurrency } from '@shared/format';
 
 const galleryKey = (id: string) => ['client-photo-shop', id] as const;
 
@@ -154,7 +155,7 @@ function ShopBody({
   const payById = useId();
   const { shop, photos } = data;
   const lang = i18n.language;
-  const money = (minor: number) => formatMinor(minor, shop.currency, lang);
+  const money = (minor: number) => formatCurrency(minor, shop.currency, lang);
 
   const bought = useMemo(() => new Set(shop.bought_image_keys), [shop.bought_image_keys]);
   const awaiting = useMemo(() => new Set(shop.awaiting_image_keys), [shop.awaiting_image_keys]);
@@ -686,7 +687,7 @@ function ClientPhotoOrders({
             ]
               .filter(Boolean)
               .join(' · ')}{' '}
-            · {formatMinor(o.total_minor, o.currency, i18n.language)}
+            · {formatCurrency(o.total_minor, o.currency, i18n.language)}
           </span>
           {o.delivery_url ? (
             <a href={o.delivery_url} target="_blank" rel="noopener noreferrer" className="font-medium underline">

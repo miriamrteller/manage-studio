@@ -4,7 +4,7 @@ import { getPaymentProviderForTenant, isOfflinePaymentProvider } from "./payment
 import { isProviderNotConfiguredError } from "./payments/not-configured.ts";
 import type { CheckoutChargePayload, ClassCouponResult } from "./checkout-bootstrap-types.ts";
 import { ypayEnrolmentReturnUrls } from "./payments/ypay/enrolment-return.ts";
-import { hasDiscount } from "./payments/class-discount.ts";
+import { hasDiscount } from "./email-dist/classCharge.js";
 
 export type CreateCheckoutChargeResult =
   | { ok: true; charge: CheckoutChargePayload; coupon?: ClassCouponResult | null }

@@ -16,10 +16,11 @@ import { useClientPortal } from '../hooks/useClientPortal';
 import { useClientPhotoShopOpen } from '../hooks/useClientPhotoShopOpen';
 import { ClientPortalService, type ClientBooking, type ClientShoot } from '../services/clientPortalService';
 import { JobPaymentService, type JobPaymentRequest } from '../services/jobPaymentService';
-import { formatDueDate, formatMinor, localeFor } from '../lib/jobPaymentFormat';
+import { formatDueDate } from '../lib/jobPaymentFormat';
 import { JOB_STATUS_BADGE, jobStatusKey } from '../lib/jobStatus';
 import { ClientJobGalleryCard } from './ClientJobGalleryCard';
 import { ClientPhotoShop } from './ClientPhotoShop';
+import { formatCurrency, localeFor } from '@shared/format';
 
 /**
  * ClientPortal — the photographer client's own portal (an adult client: no
@@ -224,7 +225,7 @@ function ToPayNotice({
     <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-amber-200 bg-amber-50 px-4 py-3">
       <p className="font-medium text-amber-900">
         {t('pages.client_portal.to_pay_notice', {
-          amount: formatMinor(total, open[0].currency || currency, i18n.language),
+          amount: formatCurrency(total, open[0].currency || currency, i18n.language),
         })}
       </p>
       {only ? (
@@ -496,7 +497,7 @@ function PaymentsSection({
                   {labelled && shoot && <ShootCaption shoot={shoot} />}
                   <p className="font-medium text-gray-900">
                     <bdi>{r.label}</bdi> ·{' '}
-                    <bdi dir="ltr">{formatMinor(r.amount_minor, r.currency || currency, language)}</bdi>
+                    <bdi dir="ltr">{formatCurrency(r.amount_minor, r.currency || currency, language)}</bdi>
                   </p>
                   {open && r.due_date && (
                     <p className="text-gray-500">

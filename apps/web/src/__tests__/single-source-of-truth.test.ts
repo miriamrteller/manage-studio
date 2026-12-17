@@ -1,0 +1,102 @@
+/**
+ * Every rule and value has one home, and everything else uses it
+ * (docs/architecture/SINGLE-SOURCE-OF-TRUTH.md). These checks read the source
+ * and fail when a copy creeps back in, naming the file and line.
+ * Run: pnpm -C apps/web test single-source-of-truth.test.ts
+ */
+import { readdirSync, readFileSync, statSync } from 'node:fs';
+import { join, resolve } from 'node:path';
+import { describe, expect, it } from 'vitest';
+
+const REPO = resolve(__dirname, '../../../..');
+const SOURCE_ROOTS = ['apps/web/src', 'apps/marketing/src', 'packages/shared/src', 'supabase/functions'];
+const SKIPPED_DIRS = new Set(['node_modules', 'email-dist', '__tests__', 'dist']);
+
+function sourceFiles(dir: string): string[] {
+  const absolute = join(REPO, dir);
+  let entries: string[];
+  try {
+    entries = readdirSync(absolute);
+  } catch {
+    return [];
+  }
+  return entries.flatMap((name) => {
+    const path = join(dir, name);
+    if (statSync(join(REPO, path)).isDirectory()) return SKIPPED_DIRS.has(name) ? [] : sourceFiles(path);
+    const isSource = /\.(ts|tsx)$/.test(name) && !/\.(d|test)\.tsx?$/.test(name) && !name.endsWith('generated.ts');
+    return isSource ? [path] : [];
+  });
+}
+
+const FILES = SOURCE_ROOTS.flatMap(sourceFiles).map((path) => ({
+  path,
+  lines: readFileSync(join(REPO, path), 'utf8').split('\n'),
+}));
+
+interface Rule {
+  home: string;
+  matches: (line: string) => boolean;
+}
+
+const COMMENT = /^\s*(\/\/|\/\*|\*)/;
+
+function copiesOutsideHome({ home, matches }: Rule): string[] {
+  return FILES.filter(({ path }) => path !== home).flatMap(({ path, lines }) =>
+    lines.flatMap((line, index) =>
+      !COMMENT.test(line) && matches(line) ? [`${path}:${index + 1}: ${line.trim()}`] : [],
+    ),
+  );
+}
+
+const MONEY_HOME = 'packages/shared/src/money.ts';
+const FORMAT_HOME = 'packages/shared/src/format.ts';
+const CLASS_CHARGE_HOME = 'packages/shared/src/classCharge.ts';
+
+const PERCENTAGE = /percent|pct|rate|\w\s*\/\s*\w+\)\s*\*\s*100/i;
+
+const CLASS_CHARGE_RULES = [
+  'enrolmentFirstPayment',
+  'savedEnrolmentFirstPayment',
+  'termMonthlyPayment',
+  'termClassDiscount',
+  'pickMonthAmount',
+  'priceAfterDiscount',
+  'firstPaymentDiscount',
+  'hasDiscount',
+  'parseDiscountLines',
+  'engagementDiscountFromRow',
+];
+const DEFINES_CLASS_CHARGE_RULE = new RegExp(
+  `(function|const|let)\\s+(${CLASS_CHARGE_RULES.join('|')})\\b`,
+);
+
+describe('money has one formatter and one conversion', () => {
+  it('formats currency only in packages/shared/src/format.ts', () => {
+    expect(copiesOutsideHome({ home: FORMAT_HOME, matches: (line) => /style:\s*['"]currency['"]/.test(line) })).toEqual([]);
+  });
+
+  it('turns minor units into major units only in packages/shared/src/money.ts', () => {
+    expect(copiesOutsideHome({ home: MONEY_HOME, matches: (line) => /minor\w*\)?\s*\/\s*100\b/i.test(line) })).toEqual([]);
+  });
+
+  it('turns major units into minor units only in packages/shared/src/money.ts', () => {
+    const matches = (line: string) => /Math\.round\([^;]*\*\s*100\s*\)/.test(line) && !PERCENTAGE.test(line);
+    expect(copiesOutsideHome({ home: MONEY_HOME, matches })).toEqual([]);
+  });
+});
+
+describe('what an enrolment is charged has one home', () => {
+  it('defines each class charge rule only in packages/shared/src/classCharge.ts', () => {
+    expect(copiesOutsideHome({ home: CLASS_CHARGE_HOME, matches: (line) => DEFINES_CLASS_CHARGE_RULE.test(line) })).toEqual([]);
+  });
+
+  it('takes a stored discount off a price only in packages/shared/src/classCharge.ts', () => {
+    const matches = (line: string) => /-\s*\(?\s*[\w.?]*\b(first_)?discount_minor\b/.test(line);
+    expect(copiesOutsideHome({ home: CLASS_CHARGE_HOME, matches })).toEqual([]);
+  });
+
+  it('declares the discount line type only in packages/shared/src/classCharge.ts', () => {
+    const matches = (line: string) => /(interface|type)\s+ClassDiscountLine\b/.test(line);
+    expect(copiesOutsideHome({ home: CLASS_CHARGE_HOME, matches })).toEqual([]);
+  });
+});

@@ -357,18 +357,6 @@ export class PhotoShopService {
   }
 }
 
-/** "120.50" → 12050; empty or not a positive number → null. */
-export function majorToMinor(value: string): number | null {
-  const n = Number(value.replace(',', '.').trim());
-  if (!value.trim() || !Number.isFinite(n) || n <= 0) return null;
-  return Math.round(n * 100);
-}
-
-export function minorToMajor(value: number | null): string {
-  if (value == null) return '';
-  return (value / 100).toFixed(value % 100 === 0 ? 0 : 2);
-}
-
 export const BIT_PHONE_MAX = 30;
 /** Bank details and cash / cheque instructions, like the database check. */
 export const PAY_TEXT_MAX = 500;

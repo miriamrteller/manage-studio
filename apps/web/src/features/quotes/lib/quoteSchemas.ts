@@ -65,10 +65,3 @@ export const publicAcceptSchema = z.object({
   selectedLineIds: z.array(z.string().guid()).max(100),
 });
 export type PublicAcceptInput = z.infer<typeof publicAcceptSchema>;
-
-/** Major-unit text input ("1,250.50") → minor units; null when invalid. */
-export function parseMajorToMinor(value: string): number | null {
-  const cleaned = value.replace(/[,\s₪]/g, '');
-  if (!/^\d+(\.\d{1,2})?$/.test(cleaned)) return null;
-  return Math.round(Number(cleaned) * 100);
-}

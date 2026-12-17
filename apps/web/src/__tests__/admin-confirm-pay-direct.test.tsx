@@ -5,7 +5,7 @@ import en from '@/i18n/en.json';
 import he from '@/i18n/he.json';
 import { recordMethodFor } from '@/features/pay-direct/ConfirmDirectPayment';
 import { buildEnrolledOfferingKey, buildPendingPaymentByKey } from '@/features/enrolment/lib/enrolled-offerings';
-import { enrolmentFirstPaymentMinor } from '@/features/enrolment/lib/termFirstPayment';
+import { savedEnrolmentFirstPayment } from '@shared/classCharge';
 import { EnrolmentClassSelectList } from '@/features/enrolment/components/EnrolmentClassSelectList';
 
 /**
@@ -33,8 +33,7 @@ describe('admin confirms a pay-direct payment', () => {
   });
 
   it('fills in the first payment less discounts', () => {
-    expect(enrolmentFirstPaymentMinor({ discount_minor: 2000, first_discount_minor: 1000 }, 22000)).toBe(19000);
-    expect(enrolmentFirstPaymentMinor({}, null)).toBeUndefined();
+    expect(savedEnrolmentFirstPayment({ discount_minor: 2000, first_discount_minor: 1000 }, 22000).amountMinor).toBe(19000);
   });
 
   it('shows "Waiting for payment" on a class the admin can still choose', () => {

@@ -1,5 +1,5 @@
 import type { ConsentTemplate } from '@shared/schemas';
-import type { ClassDiscountLine } from './checkoutBootstrapTypes';
+import type { ClassDiscountLine } from '@shared/classCharge';
 
 export type TokenCompletionData = {
   engagementId: string;

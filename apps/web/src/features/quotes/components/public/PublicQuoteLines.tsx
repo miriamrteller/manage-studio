@@ -1,6 +1,6 @@
 import { useTranslation } from 'react-i18next';
 import type { PublicQuoteLine } from '../../services/publicQuoteService';
-import { formatQuoteMoney } from '../../lib/quoteFormat';
+import { formatCurrency } from '@shared/format';
 
 interface PublicQuoteLinesProps {
   lines: PublicQuoteLine[];
@@ -12,7 +12,7 @@ interface PublicQuoteLinesProps {
 
 export function PublicQuoteLines({ lines, currency, selected, onToggle }: PublicQuoteLinesProps) {
   const { t, i18n } = useTranslation();
-  const money = (minor: number) => <bdi>{formatQuoteMoney(minor, currency, i18n.language)}</bdi>;
+  const money = (minor: number) => <bdi>{formatCurrency(minor, currency, i18n.language)}</bdi>;
   const required = lines.filter((line) => !line.is_optional);
   const addons = lines.filter((line) => line.is_optional);
 

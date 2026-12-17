@@ -28,6 +28,7 @@
  * access for money that never arrived.
  */
 import { invoice4uPost } from "./client.ts";
+import { majorToMinor } from "../../email-dist/money.js";
 
 /** How far back to search. Callbacks arrive within seconds; hours of slack is ample. */
 const LOOKBACK_HOURS = 24;
@@ -139,7 +140,7 @@ export async function verifyInvoice4uPaymentSucceeded(params: {
   // second check compares against what the PROVIDER recorded, which is the number that
   // actually moved — a callback could echo the expected amount while the real charge differed.
   if (expectedAmountMinor !== undefined && amountMajor !== null) {
-    const recordedMinor = Math.round(amountMajor * 100);
+    const recordedMinor = majorToMinor(amountMajor);
     if (recordedMinor !== expectedAmountMinor) {
       return {
         verified: false,

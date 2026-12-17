@@ -22,6 +22,7 @@ import { formatPackagePrice } from '@/lib/formatPackagePrice';
 import { useWorkModes } from '@/hooks/useWorkModes';
 import { usePhotoShopEnabled } from '@/features/jobs/hooks/usePhotoShop';
 import { friendlyError } from '@/lib/userError';
+import { majorToMinor, minorToMajor } from '@shared/money';
 
 /** A new package from Ask OpalSwift: every field optional and still editable. */
 export interface PackagePrefill {
@@ -120,7 +121,7 @@ export default function BookingServicesPage() {
       id: svc.id,
       name: svc.name,
       duration_mins: svc.duration_mins || 60,
-      price_major: svc.price_minor / 100,
+      price_major: minorToMajor(svc.price_minor),
       currency: svc.currency,
       location: svc.location ?? '',
       is_public: svc.is_public,
@@ -143,7 +144,7 @@ export default function BookingServicesPage() {
       const input = {
         name: form.name.trim(),
         duration_mins: form.duration_mins,
-        price_minor: Math.round(form.price_major * 100),
+        price_minor: majorToMinor(form.price_major),
         currency: form.currency,
         location: form.location.trim() || null,
         is_public: form.is_public,

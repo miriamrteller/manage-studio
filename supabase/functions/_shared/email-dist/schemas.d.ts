@@ -205,9 +205,9 @@ export declare const AccountMemberSchema: z.ZodObject<{
     user_profile_id: z.ZodNullable<z.ZodString>;
     person_id: z.ZodString;
     role: z.ZodEnum<{
+        sibling: "sibling";
         account_holder: "account_holder";
         member: "member";
-        sibling: "sibling";
         adult_student: "adult_student";
     }>;
     created_at: z.ZodString;
@@ -403,10 +403,10 @@ export declare const EngagementSchema: z.ZodObject<{
     coupon_id: z.ZodOptional<z.ZodNullable<z.ZodString>>;
     discount_lines: z.ZodOptional<z.ZodArray<z.ZodObject<{
         kind: z.ZodEnum<{
-            client: "client";
             sibling: "sibling";
             extra_class: "extra_class";
             early_bird: "early_bird";
+            client: "client";
             coupon: "coupon";
         }>;
         amount_minor: z.ZodNumber;

@@ -2,10 +2,11 @@ import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { EmptyState } from '@/components/shared';
 import { useQuoteList } from '../hooks/useQuotes';
-import { formatQuoteDate, formatQuoteMoney } from '../lib/quoteFormat';
+import { formatQuoteDate } from '../lib/quoteFormat';
 import { AutomaticEmailSettings } from './AutomaticEmailSettings';
 import { QuoteStatusBadge } from './QuoteStatusBadge';
 import { friendlyError } from '@/lib/userError';
+import { formatCurrency } from '@shared/format';
 
 export function QuotesList() {
   const { t, i18n } = useTranslation();
@@ -48,7 +49,7 @@ export function QuotesList() {
                   </td>
                   <td className="px-3 py-2"><QuoteStatusBadge status={quote.status} /></td>
                   <td className="px-3 py-2">
-                    <bdi>{formatQuoteMoney(quote.total_minor, quote.currency, i18n.language)}</bdi>
+                    <bdi>{formatCurrency(quote.total_minor, quote.currency, i18n.language)}</bdi>
                   </td>
                   <td className="px-3 py-2">{formatQuoteDate(quote.shoot_date, i18n.language)}</td>
                   <td className="px-3 py-2">{formatQuoteDate(quote.valid_until, i18n.language)}</td>

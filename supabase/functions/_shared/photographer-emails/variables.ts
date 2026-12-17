@@ -7,8 +7,8 @@ import {
   formatCalendarDate,
   formatInstantDate,
   formatInstantTime,
-  formatMoney,
 } from "./format.ts";
+import { formatCurrency } from "../email-dist/format.js";
 
 /** Subset of accept_quote()'s result used by the booking confirmation. */
 export interface AcceptQuoteResult {
@@ -57,7 +57,7 @@ export function bookingConfirmedVariables(
 ): Record<string, string> {
   const currency = result.currency ?? "ILS";
   const money = (minor: number | undefined) =>
-    typeof minor === "number" ? formatMoney(minor, currency, input.language) : "—";
+    typeof minor === "number" ? formatCurrency(minor, currency, input.language) : "—";
   return {
     recipientName: input.recipientName?.trim() || (input.language === "he" ? "לקוח/ה יקר/ה" : "there"),
     shootDate: formatCalendarDate(result.shoot_date, input.language),

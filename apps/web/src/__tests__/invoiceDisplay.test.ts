@@ -12,6 +12,7 @@ import {
   getSettlementStatusLabel,
   type GrowSettledCharge,
 } from '../features/finance/lib/invoiceDisplay';
+import { formatCurrency } from '@shared/format';
 
 const BASE: GrowSettledCharge = {
   externalDocumentNumber: 'INV-2024-001',
@@ -23,7 +24,7 @@ const BASE: GrowSettledCharge = {
 describe('buildInvoiceDisplayLines', () => {
   it('includes amount line with correct ILS formatting', () => {
     const lines = buildInvoiceDisplayLines(BASE);
-    expect(lines.some(l => l.includes('117.00'))).toBe(true);
+    expect(lines).toContain(`סכום: ${formatCurrency(11700, 'ILS', 'he')}`);
   });
 
   it('includes document number when present', () => {

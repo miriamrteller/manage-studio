@@ -1,11 +1,12 @@
 import type { SupabaseClient } from "https://esm.sh/@supabase/supabase-js@2.105.3";
 import { encodeIcountIpnBody } from "./ipn.ts";
 import type { ChargeMetadata, ChargeParams, PaymentProvider } from "../types.ts";
+import { minorToDecimalString } from "../../email-dist/money.js";
 
 export const MOCK_ICOUNT_API_V3_BASE = "https://mock.icount.local/api/v3";
 
 export function buildMockCcBillRequest(params: ChargeParams): Record<string, string | number> {
-  const sum = (params.amountMinor / 100).toFixed(2);
+  const sum = minorToDecimalString(params.amountMinor);
   return {
     cc_storage_id: params.savedToken ?? "",
     sum: parseFloat(sum),
@@ -50,7 +51,7 @@ export function buildMockIpnFromCharge(params: {
   doctype?: string;
   docnum?: number;
 }): string {
-  const sum = (params.amountMinor / 100).toFixed(2);
+  const sum = minorToDecimalString(params.amountMinor);
   return encodeIcountIpnBody({
     cp: params.cp ?? 12345,
     sum: parseFloat(sum),
