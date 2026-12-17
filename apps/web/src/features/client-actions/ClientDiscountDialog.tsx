@@ -5,9 +5,13 @@ import { formatCurrency } from '@shared/format';
 import { Modal } from '@/components/ui/modal';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { Checkbox } from '@/components/ui/checkbox';
+import { useIsReleased } from '@/features/whats-new/useEarlyFeatures';
+import { OWED_QUERY_KEY } from '@/features/finance-admin/hooks/useOwed';
 import { useTenant } from '@/hooks/useTenant';
 import { textToValue, valueToText, type DiscountUnit } from '@/features/settings/lib/classDiscounts';
 import {
+  applyClientDiscountNow,
   fetchClientDiscounts,
   removeClientDiscounts,
   saveClientDiscounts,
@@ -36,6 +40,9 @@ export function ClientDiscountDialog({ clients, onClose }: { clients: ClientTarg
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState<{ ok: boolean; text: string } | null>(null);
   const [invalid, setInvalid] = useState(false);
+  // Also on the classes they are in now (owner, 16 Dec 2026): ticked for the studio, can untick.
+  const nowReleased = useIsReleased()('special_price_now');
+  const [applyNow, setApplyNow] = useState(true);
 
   useEffect(() => {
     if (!tenant?.id) return;
@@ -65,9 +72,22 @@ export function ClientDiscountDialog({ clients, onClose }: { clients: ClientTarg
       ? t('settings.class_discounts.percent_off', { value: row.value })
       : t('settings.class_discounts.amount_off', { amount: formatCurrency(row.value, currency, i18n.language) });
 
-  const done = async (text: string) => {
-    setMessage({ ok: true, text });
+  const done = async (text: string, changedEmails: string[]) => {
+    let changed = 0;
+    if (nowReleased && applyNow) {
+      try {
+        changed = await applyClientDiscountNow(changedEmails);
+      } catch {
+        setMessage({ ok: false, text: t('client_actions.discount.now_failed') });
+        return;
+      }
+    }
+    setMessage({ ok: true, text: changed > 0 ? `${text} ${t('client_actions.discount.now_done', { count: changed })}` : text });
     await queryClient.invalidateQueries({ queryKey: ['class-discount-clients', tenant?.id] });
+    if (changed > 0) {
+      await queryClient.invalidateQueries({ queryKey: [OWED_QUERY_KEY] });
+      await queryClient.invalidateQueries({ queryKey: ['student-detail-enrolments'] });
+    }
   };
 
   const save = async () => {
@@ -81,7 +101,7 @@ export function ClientDiscountDialog({ clients, onClose }: { clients: ClientTarg
     setMessage(null);
     try {
       await saveClientDiscounts(tenant.id, emails, { unit, value, note: note.trim() || null });
-      await done(t('client_actions.discount.saved', { count: emails.length }));
+      await done(t('client_actions.discount.saved', { count: emails.length }), emails);
     } catch {
       setMessage({ ok: false, text: t('settings.class_discounts.error') });
     } finally {
@@ -95,7 +115,7 @@ export function ClientDiscountDialog({ clients, onClose }: { clients: ClientTarg
     setMessage(null);
     try {
       await removeClientDiscounts(tenant.id, existing.map((row) => row.email));
-      await done(t('client_actions.discount.removed', { count: existing.length }));
+      await done(t('client_actions.discount.removed', { count: existing.length }), existing.map((row) => row.email));
     } catch {
       setMessage({ ok: false, text: t('settings.class_discounts.error') });
     } finally {
@@ -111,7 +131,9 @@ export function ClientDiscountDialog({ clients, onClose }: { clients: ClientTarg
         <p className="text-sm">
           <span className="font-medium">{t('client_actions.discount.for')}</span> {names}
         </p>
-        <p className="text-xs text-muted-foreground">{t('client_actions.discount.hint')}</p>
+        <p className="text-xs text-muted-foreground">
+          {t(nowReleased ? 'client_actions.discount.hint_now' : 'client_actions.discount.hint')}
+        </p>
         {existing && existing.length > 0 && (
           <ul className="text-sm" aria-label={t('client_actions.discount.on_file')}>
             {existing.map((row) => (
@@ -169,6 +191,15 @@ export function ClientDiscountDialog({ clients, onClose }: { clients: ClientTarg
               <Input id={`${id}-note`} value={note} onChange={(e) => setNote(e.target.value)} />
             </div>
           </div>
+        )}
+        {nowReleased && emails.length > 0 && !message?.ok && (
+          <label className="flex items-start gap-2 text-sm">
+            <Checkbox className="mt-1" checked={applyNow} onCheckedChange={setApplyNow} />
+            <span>
+              {t('client_actions.discount.now_label')}
+              <span className="block text-xs text-muted-foreground">{t('client_actions.discount.now_hint')}</span>
+            </span>
+          </label>
         )}
         {invalid && (
           <p role="alert" className="text-xs text-destructive">

@@ -56,6 +56,7 @@ import {
   notifyStudioPhotoOrderPaid,
   notifyStudioPhotoOrderProof,
 } from "../_shared/photo-shop/emails.ts";
+import { thankClientForProof } from "../_shared/client-thanks/send.ts";
 import { decodeProof, detectProofImageType, PROOF_BUCKET, PROOF_EXTENSION } from "../_shared/photo-shop/payment-proof.ts";
 import {
   asksForProof,
@@ -221,6 +222,22 @@ Deno.serve(withMonitoring("client-photo-shop", async (req) => {
       await notifyStudioPhotoOrderProof(service, orderId).catch((e) =>
         console.error("[client-photo-shop] studio proof email failed", e)
       );
+      // "Thank you, we've got your payment screenshot" to the client (owner, 16 Dec 2026).
+      const { data: paid } = await service
+        .from("job_photo_orders").select("photo_count, total_minor, currency").eq("id", orderId).maybeSingle();
+      await thankClientForProof(service, {
+        tenantId: target.tenant_id as string,
+        personId,
+        key: `photo_order:${orderId}:proof:${sentAt}:client`,
+        what: (language) => {
+          const n = Number(paid?.photo_count ?? 0);
+          if (!n) return "";
+          return language === "he" ? `הזמנת ${n} תמונות` : `your order of ${n} photos`;
+        },
+        amountMinor: (paid?.total_minor as number | null | undefined) ?? null,
+        currency: (paid?.currency as string | null | undefined) ?? null,
+        variables: { photo_order_id: orderId },
+      });
       return jsonResponse({ ok: true, proofSentAt: sentAt });
     }
 

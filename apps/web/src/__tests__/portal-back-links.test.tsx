@@ -244,7 +244,7 @@ describe('menu per vertical', () => {
     '/admin/settings?tab=invoicing', '/admin/settings?tab=legal', '/admin/settings?tab=security',
   ];
   const finance = [
-    '/admin/finance', '/admin/finance/payments', '/admin/finance/discounts', '/admin/finance/expenses', '/admin/finance/expenses/categories',
+    '/admin/finance', '/admin/finance/owed', '/admin/finance/payments', '/admin/finance/discounts', '/admin/finance/expenses', '/admin/finance/expenses/categories',
     '/admin/finance/import', '/admin/finance/accounts',
   ];
   const bookings = ['/admin/bookings/packages', '/admin/bookings/diary'];
