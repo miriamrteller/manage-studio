@@ -21,6 +21,8 @@ export const EMAIL_TEXT_KEYS = [
     'card_link',
     'waiver_link',
     'contract_link',
+    'quote',
+    'payment_link',
 ];
 export const EMAIL_TEXT_SLOTS = ['message', 'signoff'];
 /** Longest message and sign-off a studio can save, per language. */

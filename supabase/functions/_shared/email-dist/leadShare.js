@@ -128,6 +128,14 @@ export function standardEmailWords(key, studio) {
             en: 'Please sign the form using the link below. It only takes a minute.',
             he: 'נא לחתום על הטופס בקישור למטה. זה לוקח רק דקה.',
         },
+        quote: {
+            en: 'Thank you for getting in touch. Your quote is ready: you can choose add-ons and confirm your booking online.',
+            he: 'תודה שפנית אלינו. הצעת המחיר שלך מוכנה: אפשר לבחור תוספות ולאשר את ההזמנה באתר.',
+        },
+        payment_link: {
+            en: 'Here is your payment link. Thank you!',
+            he: 'מצורף קישור לתשלום. תודה!',
+        },
         contract_link: {
             en: 'Please sign the contract using the link below.',
             he: 'נא לחתום על החוזה בקישור למטה.',

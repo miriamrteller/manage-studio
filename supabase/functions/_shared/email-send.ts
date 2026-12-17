@@ -9,7 +9,7 @@ import {
 import { renderPaymentReminderHtml } from "./render-payment-email.ts";
 import { renderAdminAnnouncementHtml } from "./render-admin-announcement-email.ts";
 import { renderWaiverReminderHtml } from "./render-waiver-reminder-email.ts";
-import { applyOwnWordsToShell } from "./own-email-words.ts";
+import { applyOwnWordsAfterGreeting, applyOwnWordsToShell } from "./own-email-words.ts";
 import {
   isPhotographerEmailKey,
   renderPhotographerEmail,
@@ -147,7 +147,8 @@ export async function sendRenderedEmail(
         Object.entries(variables).filter((entry): entry is [string, string] => typeof entry[1] === "string"),
       ),
     });
-    html = rendered.html;
+    // The studio's own words (owner, 17 Dec 2026).
+    html = applyOwnWordsAfterGreeting(rendered.html, { message: str(variables.ownMessage), signoff: str(variables.ownSignoff) });
     subject = subjectOverride ?? renderInput.subject ?? rendered.subject;
   } else if (renderInput.templateName === EMAIL_TEMPLATE_NAMES.ADMIN_ANNOUNCEMENT) {
     html = renderAdminAnnouncementHtml({

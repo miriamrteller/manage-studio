@@ -56,3 +56,48 @@ export function applyOwnWordsToShell(
   }
   return out;
 }
+
+/** The "Hi <name>," / "שלום <name>," paragraph that opens most shells. */
+const GREETING_P = /<p[^>]*>(?:Hi|Hello|Dear|שלום|היי)[^<]*,<\/p>/;
+/** A quieter closing paragraph ("Questions? Just reply ...") that the sign-off goes above. */
+const NEUTRAL_P = /<p style="font-size:14px;line-height:1\.5;color:var\(--email-neutral\)[^"]*">/;
+
+/** Plain text as paragraphs with a given style attribute value. */
+function paragraphsStyled(text: string, style: string): string {
+  return text
+    .split(/\n\s*\n/)
+    .map((p) => p.trim())
+    .filter(Boolean)
+    .map((p) => `<p style="${style}">${p.split("\n").map(esc).join("<br/>")}</p>`)
+    .join("");
+}
+
+/**
+ * For shells whose intro paragraph has its own style (the photographer emails): the paragraph
+ * straight after the greeting is replaced by the studio's message, in the same style. Only a
+ * paragraph of plain text is replaced, so nothing filled in by OpalSwift can be lost. The
+ * sign-off goes above "Questions? Just reply ..." or at the end of the content.
+ */
+export function applyOwnWordsAfterGreeting(
+  html: string,
+  words: { message?: string | null; signoff?: string | null },
+): string {
+  let out = html;
+  const message = words.message?.trim();
+  const greeting = GREETING_P.exec(out);
+  if (message && greeting) {
+    const start = greeting.index + greeting[0].length;
+    const intro = /^<p style="([^"]*)">([^<]*)<\/p>/.exec(out.slice(start));
+    if (intro) {
+      out = out.slice(0, start) + paragraphsStyled(message, intro[1]) + out.slice(start + intro[0].length);
+    }
+  }
+  const signoff = words.signoff?.trim();
+  if (signoff) {
+    const style = greeting ? (/style="([^"]*)"/.exec(greeting[0])?.[1] ?? INTRO_STYLE) : INTRO_STYLE;
+    const neutral = out.search(NEUTRAL_P);
+    const end = neutral >= 0 ? neutral : out.indexOf(CONTENT_END);
+    if (end >= 0) out = out.slice(0, end) + paragraphsStyled(signoff, style) + out.slice(end);
+  }
+  return out;
+}

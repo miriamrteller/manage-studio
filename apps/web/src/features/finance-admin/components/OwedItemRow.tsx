@@ -45,7 +45,9 @@ export function OwedItemRow({ item }: { item: OwedItem }) {
   };
 
   // The studio's own words in the reminder (owner, 17 Dec 2026). One tap still sends it.
-  const words = useReleasedEditableEmail(item.kind === 'class_place' ? 'enrolment_link' : null);
+  const words = useReleasedEditableEmail(
+    item.kind === 'class_place' ? 'enrolment_link' : item.kind === 'request' ? 'payment_link' : null,
+  );
 
   const remind = useMutation({
     mutationFn: async () => {
@@ -116,7 +118,7 @@ export function OwedItemRow({ item }: { item: OwedItem }) {
       )}
 
       {!recording && item.kind !== 'monthly_failed' && (
-        <EditEmailSection ed={words} disabled={remind.isPending} hint={t('email_texts.hint_enrolment_link')} />
+        <EditEmailSection ed={words} disabled={remind.isPending} hint={t(item.kind === 'request' ? 'email_texts.hint_payment_link' : 'email_texts.hint_enrolment_link')} />
       )}
 
       {recording && (

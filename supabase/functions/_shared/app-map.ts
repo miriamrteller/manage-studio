@@ -2662,6 +2662,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "See screenshot",
      "Send reminder",
      "Copy pay link",
+     "Write your own words. The greeting with their name, what they're paying for, the amount and the pay button are added for you.",
      "Write your own words. The greeting with their name, the child and class, the amount, the pay button and the link are added for you.",
      "Record a payment from …"
     ],
@@ -2677,6 +2678,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "לצילום",
      "שליחת תזכורת",
      "העתקת קישור לתשלום",
+     "כתבו את המילים שלכם. הפתיחה עם השם, על מה משלמים, הסכום וכפתור התשלום מתווספים לבד.",
      "כתבו את המילים שלכם. הפתיחה עם השם, הילד/ה והחוג, הסכום, כפתור התשלום והקישור מתווספים לבד.",
      "רישום תשלום מ…"
     ]
@@ -5373,7 +5375,8 @@ export const APP_PAGES: Record<string, AppPage> = {
      "Sent a payment screenshot. It's waiting for you to confirm.",
      "See screenshot",
      "Send reminder",
-     "Copy pay link"
+     "Copy pay link",
+     "Write your own words. The greeting with their name, what they're paying for, the amount and the pay button are added for you."
     ],
     "he": [
      "התזכורת נשלחה אל ….",
@@ -5387,7 +5390,8 @@ export const APP_PAGES: Record<string, AppPage> = {
      "נשלח צילום של התשלום. מחכה לאישור שלכם.",
      "לצילום",
      "שליחת תזכורת",
-     "העתקת קישור לתשלום"
+     "העתקת קישור לתשלום",
+     "כתבו את המילים שלכם. הפתיחה עם השם, על מה משלמים, הסכום וכפתור התשלום מתווספים לבד."
     ]
    },
    {
@@ -6609,6 +6613,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "Payments",
      "Paid: … · Outstanding: …",
      "No payment requests yet. Add a deposit and balance to send the client a pay link.",
+     "Write your own words. The greeting with their name, what they're paying for, the amount and the pay button are added for you.",
      "Add payment request"
     ],
     "he": [
@@ -6617,6 +6622,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "תשלומים",
      "שולם: … · יתרה לתשלום: …",
      "אין עדיין בקשות תשלום. הוסיפו מקדמה ויתרה כדי לשלוח ללקוח קישור לתשלום.",
+     "כתבו את המילים שלכם. הפתיחה עם השם, על מה משלמים, הסכום וכפתור התשלום מתווספים לבד.",
      "הוספת בקשת תשלום"
     ]
    },
@@ -7193,11 +7199,13 @@ export const APP_PAGES: Record<string, AppPage> = {
     "part": "Quote editor",
     "en": [
      "Check the quote: each line needs a description and a valid price, and there must be at least one line.",
+     "Write your own words. The greeting with their name, the quote details, prices and the button are added for you.",
      "Save quote",
      "Save and email quote"
     ],
     "he": [
      "יש לבדוק את ההצעה: לכל שורה נדרשים תיאור ומחיר תקין, ונדרשת לפחות שורה אחת.",
+     "כתבו את המילים שלכם. הפתיחה עם השם, פרטי ההצעה, המחירים והכפתור מתווספים לבד.",
      "שמירת ההצעה",
      "שמירה ושליחה במייל"
     ]
@@ -7205,6 +7213,7 @@ export const APP_PAGES: Record<string, AppPage> = {
    {
     "part": "Quote send panel",
     "en": [
+     "Could not save your words. Please try again.",
      "Quote emailed.",
      "Hi …, here is your quote: …",
      "Quote marked as sent.",
@@ -7215,6 +7224,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "The “Quote sent” email is switched off below."
     ],
     "he": [
+     "לא הצלחנו לשמור את הטקסט. נסו שוב.",
      "ההצעה נשלחה במייל.",
      "שלום …, זו הצעת המחיר שלך: …",
      "ההצעה סומנה כנשלחה.",
@@ -7335,8 +7345,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "… (written for you)",
      "We couldn't write the … just now, so it still has the earlier words. You can change it yourself.",
      "Use our standard text",
-     "Saved when you press Send, and used every time you send this email.",
-     "Could not save your words. Please try again."
+     "Saved when you press Send, and used every time you send this email."
     ],
     "he": [
      "כתבו את המילים שלכם. הפתיחה עם השם, הפרטים, הכפתור והקישור מתווספים לבד.",
@@ -7344,8 +7353,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "… (נכתב בשבילכם)",
      "לא הצלחנו לכתוב את ה… כרגע, אז נשאר הטקסט הקודם. אפשר לשנות אותו בעצמכם.",
      "חזרה לטקסט הרגיל שלנו",
-     "נשמר כשלוחצים על שליחה, ומשמש בכל פעם ששולחים את האימייל הזה.",
-     "לא הצלחנו לשמור את הטקסט. נסו שוב."
+     "נשמר כשלוחצים על שליחה, ומשמש בכל פעם ששולחים את האימייל הזה."
     ]
    }
   ]

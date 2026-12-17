@@ -1,5 +1,6 @@
 import { assert, assertEquals, assertStringIncludes } from "https://deno.land/std@0.224.0/assert/mod.ts";
-import { applyOwnWordsToShell } from "./own-email-words.ts";
+import { applyOwnWordsAfterGreeting, applyOwnWordsToShell } from "./own-email-words.ts";
+import { renderPhotographerEmail } from "./photographer-emails/render.ts";
 import { renderWaiverReminderHtml } from "./render-waiver-reminder-email.ts";
 import { renderPaymentReminderHtml } from "./render-payment-email.ts";
 
@@ -62,4 +63,29 @@ Deno.test("typed words are plain text, and $ signs are kept", () => {
   const html = applyOwnWordsToShell(waiver, { message: "<script>x</script> costs $& $1" });
   assert(!html.includes("<script>"));
   assertStringIncludes(html, "&lt;script&gt;x&lt;/script&gt; costs $&amp; $1");
+});
+
+Deno.test("quote email: own words replace the intro; price, date and button stay", () => {
+  for (const language of ["en", "he"] as const) {
+    const base = renderPhotographerEmail({
+      key: "quote_sent",
+      language,
+      schoolName: "Lens",
+      primaryColor: "#7c3aed",
+      accentColor: "#db2777",
+      variables: {
+        recipientName: "Dana",
+        quoteUrl: "https://app.example.test/q/1",
+        totalFormatted: "₪1,200",
+        validUntil: "1.1.2027",
+        shootDate: "5.1.2027",
+      },
+    }).html;
+    const html = applyOwnWordsAfterGreeting(base, { message: "Lovely to hear from you!", signoff: "Speak soon" });
+    assert(html !== base, language);
+    assertStringIncludes(html, "Lovely to hear from you!");
+    assertStringIncludes(html, "Speak soon");
+    for (const kept of ["Dana", "₪1,200", "https://app.example.test/q/1"]) assertStringIncludes(html, kept);
+    assert(html.indexOf("Lovely to hear from you!") < html.indexOf("Speak soon"));
+  }
 });
