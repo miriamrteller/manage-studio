@@ -88,7 +88,7 @@ jobs:
       - uses: supabase/setup-cli@v1
         if: steps.gate.outputs.ready == 'true'
         with:
-          version: latest
+          version: 2.109.1
 
       # Same script as the pre-deploy backup in deploy-prod.yml: dump schema,
       # data and migration history, encrypt to the v2 key, upload to R2.
