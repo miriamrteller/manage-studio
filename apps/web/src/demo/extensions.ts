@@ -20,6 +20,7 @@ import { sendToOutbox } from './outbox';
 import { insertJob, resolveClient } from './rpcs';
 import { canRead } from './rls';
 import { ADMIN_USER_ID, DEMO_INVOICE_HOST, TENANT_ID } from './seed';
+import { isCollectable, outstandingMinor } from '@shared/jobPaymentRequestState';
 
 function rows(ctx: DemoContext, table: string): Row[] {
   return ctx.db[table] ?? (ctx.db[table] = []);
@@ -77,9 +78,11 @@ function galleryState(ctx: DemoContext, engagementId: string): Row {
   if (!eng) throw new DemoRpcError('get_client_job_gallery: job not found');
   const job = rows(ctx, 'job_details').find((j) => j.engagement_id === engagementId);
   const paid = allPaid(ctx, engagementId);
-  const outstanding = rows(ctx, 'job_payment_requests')
-    .filter((r) => r.engagement_id === engagementId && (r.status === 'pending' || r.status === 'sent'))
-    .reduce((sum, r) => sum + Number(r.amount_minor), 0);
+  const outstanding = outstandingMinor(
+    rows(ctx, 'job_payment_requests')
+      .filter((r) => r.engagement_id === engagementId)
+      .map((r) => ({ status: String(r.status), amount_minor: Number(r.amount_minor) })),
+  );
   const releasedAt = job?.gallery_released_at ?? null;
   const released = releasedAt != null || paid;
   const url = (job?.gallery_url as string | null) ?? null;
@@ -686,7 +689,7 @@ export const extraFunctions: Record<string, FunctionHandler> = {
     const engagementId = String(result.engagement_id);
     const contractSignPath = demoContractSignPath(ctx, engagementId);
     const deposit = demoDepositRequest(ctx, engagementId);
-    const depositPayPath = deposit && (deposit.status === 'pending' || deposit.status === 'sent')
+    const depositPayPath = deposit && isCollectable(String(deposit.status))
       ? `/pay/${String(deposit.public_token)}`
       : null;
     return {

@@ -16,6 +16,7 @@ import { ClassDiscountLines } from '@/features/enrolment/components/ClassDiscoun
 import { CouponCodeBox } from '@/features/enrolment/components/ClassCouponBox';
 import { useQueryClient } from '@tanstack/react-query';
 import { formatCurrency } from '@shared/format';
+import { isCollectable } from '@shared/jobPaymentRequestState';
 
 interface Props {
   token: string;
@@ -81,7 +82,7 @@ export function PublicPayRequest({ token, result }: Props) {
     return <p role="alert" className="p-6 text-center text-error">{t('pages.pay.notFound')}</p>;
   }
 
-  const collectable = (request.status === 'pending' || request.status === 'sent') && !request.jobCancelled;
+  const collectable = isCollectable(request.status) && !request.jobCancelled;
   // Older responses have no flag: treat them as online (the previous behaviour).
   const onlineAvailable = request.onlinePaymentAvailable !== false;
 

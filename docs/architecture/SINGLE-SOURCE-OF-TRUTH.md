@@ -37,6 +37,7 @@ comes back, and names the file and line.
 | Class checkout request and answer | `packages/shared/src/checkout.ts` |
 | Payment ways (cash, bank transfer, Bit, cheque) and the pay-direct rules | `packages/shared/src/paymentMethods.ts` |
 | Payment request statuses | `packages/shared/src/jobPayments.ts` |
+| Which payment requests are still to pay, and what is outstanding, paid or requested | `packages/shared/src/jobPaymentRequestState.ts` |
 | Studio shop cart total | `shopCartTotalMinor` in `packages/shared/src/shopCart.ts` |
 | Which providers pair and what each can do (card links, monthly fees, project payment links) | `packages/shared/src/providerPairing.ts` |
 | Payment screenshot size and image types | `packages/shared/src/paymentMethods.ts` |
@@ -129,9 +130,18 @@ comes back, and names the file and line.
   now uses the same rule, and stores payments as the real app does (no split
   on the payment; the split comes from the document issued).
 
+**Payment request totals (ninth step).**
+
+- Which payment requests are still to pay (pending or sent) was written out in
+  about twenty places, and what is outstanding, paid and requested was added up
+  in eight. The request state rules move from the server to
+  `packages/shared/src/jobPaymentRequestState.ts`, with `outstandingMinor`,
+  `paidMinor` and `requestedMinor`, and every screen, function and the demo
+  use them.
+
 ## Next
 
-The other finance data (payment totals, receipts),
+The other finance data (receipts),
 then the rest of the app (for example, `language === 'he' ? 'he-IL' : 'en-GB'`
 is written out about 50 times; dates have four formatters; the other names in the
 guard's "still to move" list).

@@ -13,6 +13,7 @@ import { isPayDirectMethod, type PayDirectMethod, PROOF_METHODS } from "../_shar
 import { buildStudioPaymentProofEmail } from "../_shared/pay-direct/email-copy.ts";
 import { enrolThanksSent, thankClientForEnrolment, thankClientForProof } from "../_shared/client-thanks/send.ts";
 import type { SupabaseClient } from "https://esm.sh/@supabase/supabase-js@2.105.3";
+import { isCollectable } from "../_shared/email-dist/jobPaymentRequestState.js";
 
 /**
  * Pay the studio directly, from any payment page (owner, 23 Nov 2026: "it should be everywhere").
@@ -66,7 +67,7 @@ async function resolveSubject(req: Request, service: SupabaseClient, body: Recor
     return {
       tenantId: request.tenant_id,
       personId: (engagement?.person_id as string | undefined) ?? null,
-      payable: (request.status === "pending" || request.status === "sent") && !cancelled,
+      payable: isCollectable(request.status) && !cancelled,
       amountMinor: request.amount_minor,
       currency: request.currency,
       what: request.label,

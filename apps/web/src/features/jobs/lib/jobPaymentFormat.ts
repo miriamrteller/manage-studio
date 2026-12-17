@@ -1,5 +1,6 @@
 import { localeFor } from '@shared/format';
 import type { JobPaymentRequestStatus } from '@shared/jobPayments';
+import { requestedMinor } from '@shared/jobPaymentRequestState';
 
 export function formatDueDate(isoDate: string | null, language: string): string {
   if (!isoDate) return '—';
@@ -64,10 +65,7 @@ export function defaultRequestTotalMinor(
   requests: ReadonlyArray<{ amount_minor: number; status: JobPaymentRequestStatus }>,
 ): number | null {
   if (packagePriceMinor == null || !Number.isFinite(packagePriceMinor) || packagePriceMinor <= 0) return null;
-  const requested = requests
-    .filter((r) => r.status === 'pending' || r.status === 'sent' || r.status === 'paid')
-    .reduce((sum, r) => sum + r.amount_minor, 0);
-  const left = packagePriceMinor - requested;
+  const left = packagePriceMinor - requestedMinor(requests);
   return left > 0 ? left : null;
 }
 

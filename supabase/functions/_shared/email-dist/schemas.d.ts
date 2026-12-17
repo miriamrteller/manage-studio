@@ -288,8 +288,8 @@ export declare const OfferingSchema: z.ZodObject<{
     min_price_per_class_minor: z.ZodOptional<z.ZodNullable<z.ZodNumber>>;
     status: z.ZodDefault<z.ZodEnum<{
         full: "full";
-        active: "active";
         cancelled: "cancelled";
+        active: "active";
     }>>;
     waiver_required: z.ZodDefault<z.ZodBoolean>;
     location: z.ZodOptional<z.ZodNullable<z.ZodString>>;
@@ -379,9 +379,9 @@ export declare const EngagementSchema: z.ZodObject<{
     age_at_season_start: z.ZodOptional<z.ZodNullable<z.ZodNumber>>;
     status: z.ZodDefault<z.ZodEnum<{
         pending_waiver: "pending_waiver";
+        cancelled: "cancelled";
         pending_payment: "pending_payment";
         active: "active";
-        cancelled: "cancelled";
         withdrawn: "withdrawn";
         admin_review: "admin_review";
         pending_offer: "pending_offer";

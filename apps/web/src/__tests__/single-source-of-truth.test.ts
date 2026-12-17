@@ -53,6 +53,7 @@ const FORMAT_HOME = 'packages/shared/src/format.ts';
 const CLASS_CHARGE_HOME = 'packages/shared/src/classCharge.ts';
 const OWED_HOME = 'packages/shared/src/owed.ts';
 const VAT_HOME = 'packages/shared/src/vat.ts';
+const JOB_PAYMENT_STATE_HOME = 'packages/shared/src/jobPaymentRequestState.ts';
 
 const PERCENTAGE = /percent|pct|rate|\w\s*\/\s*\w+\)\s*\*\s*100/i;
 
@@ -115,6 +116,15 @@ describe('VAT has one home', () => {
   it('splits VAT out of an amount only in packages/shared/src/vat.ts', () => {
     const matches = (line: string) => /\/\s*\(?\s*1(\.1[78]\b|\s*\+\s*\w*rate\b)/i.test(line) || /function\s+(israelVatRateOn|vatSplitFromDocument)\b/.test(line);
     expect(copiesOutsideHome({ home: VAT_HOME, matches })).toEqual([]);
+  });
+});
+
+describe('payment requests have one home', () => {
+  it('says which requests are still to pay only in packages/shared/src/jobPaymentRequestState.ts', () => {
+    const matches = (line: string) =>
+      /['"]pending['"]\s*\|\|\s*[\w.?]*status\s*===\s*['"]sent['"]/.test(line) ||
+      /\[\s*['"]pending['"]\s*,\s*['"]sent['"]\s*\]/.test(line);
+    expect(copiesOutsideHome({ home: JOB_PAYMENT_STATE_HOME, matches })).toEqual([]);
   });
 });
 
