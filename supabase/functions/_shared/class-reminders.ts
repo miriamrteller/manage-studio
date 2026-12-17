@@ -155,48 +155,148 @@ export interface ReminderEmailInput {
   studio: string;
 }
 
-export function morningReminderEmail(input: ReminderEmailInput): { subject: string; body: string } {
+/** One child's class in a family email. `studentName` null: the parent herself (e.g. the women's class). */
+export interface FamilyClass {
+  studentName: string | null;
+  className: string;
+  startTime: string;
+  endTime: string | null;
+  location: string | null;
+}
+
+export interface FamilyEmailInput {
+  lang: "en" | "he";
+  parentName: string | null;
+  date: string;
+  classes: FamilyClass[];
+  wear: string;
+  studio: string;
+}
+
+/**
+ * "Noa", "Noa and Tamar", "Noa, Tamar and Ella"; Hebrew "נועה ותמר".
+ * `prefix` is a Hebrew preposition joined to every name ("ל" -> "לנועה ולתמר").
+ */
+export function joinNames(names: string[], lang: "en" | "he", prefix = ""): string {
+  const list = names.map((n) => `${prefix}${n}`);
+  if (list.length <= 1) return list[0] ?? "";
+  const last = list[list.length - 1];
+  const rest = list.slice(0, -1);
+  return lang === "he" ? `${rest.join(", ")} ו${last}` : `${rest.join(", ")} and ${last}`;
+}
+
+/** The children's first names in a family email, in order, each once. */
+export function childNames(classes: FamilyClass[]): string[] {
+  return [...new Set(classes.map((c) => firstName(c.studentName)).filter(Boolean))];
+}
+
+function timeRange(c: { startTime: string; endTime: string | null }, lang: "en" | "he"): string {
+  return formatTime(c.startTime, lang) + (c.endTime ? `–${formatTime(c.endTime, lang)}` : "");
+}
+
+/**
+ * The morning-of reminder for one family: every child's class today, named
+ * (owner, 16 Dec 2026: every reminder names the child or children). Sisters get
+ * one email.
+ */
+export function familyMorningReminderEmail(input: FamilyEmailInput): { subject: string; body: string } {
   const he = input.lang === "he";
-  const time = formatTime(input.startTime, input.lang) +
-    (input.endTime ? `–${formatTime(input.endTime, input.lang)}` : "");
-  const who = firstName(input.studentName);
+  const classes = [...input.classes].sort((a, b) => a.startTime.localeCompare(b.startTime));
+  const names = childNames(classes);
+  const first = classes[0];
   const lines: string[] = [greeting(input.parentName, input.lang), ""];
-  if (he) {
-    lines.push(who ? `תזכורת: השיעור של ${who} (${input.className}) היום, ${time}.` : `תזכורת: השיעור (${input.className}) היום, ${time}.`);
+  let subject: string;
+  if (classes.length === 1) {
+    const who = names[0] ?? "";
+    const time = timeRange(first, input.lang);
+    if (he) {
+      lines.push(who ? `תזכורת: השיעור של ${who} (${first.className}) היום, ${time}.` : `תזכורת: השיעור (${first.className}) היום, ${time}.`);
+      subject = who
+        ? `תזכורת: השיעור של ${who} (${first.className}) היום ב-${formatTime(first.startTime, "he")}`
+        : `תזכורת: ${first.className} היום ב-${formatTime(first.startTime, "he")}`;
+    } else {
+      lines.push(who ? `A reminder that ${who}'s class (${first.className}) is today at ${time}.` : `A reminder that ${first.className} is today at ${time}.`);
+      subject = who
+        ? `Reminder: ${who}'s class (${first.className}) today at ${formatTime(first.startTime, "en")}`
+        : `Reminder: ${first.className} today at ${formatTime(first.startTime, "en")}`;
+    }
   } else {
-    lines.push(who ? `A reminder that ${who}'s class (${input.className}) is today at ${time}.` : `A reminder that ${input.className} is today at ${time}.`);
+    const who = joinNames(names, input.lang);
+    lines.push(he ? "תזכורת לשיעורים של היום:" : "A reminder of today's classes:");
+    for (const c of classes) {
+      const n = firstName(c.studentName);
+      lines.push(`- ${n ? `${n}: ` : ""}${c.className}, ${timeRange(c, input.lang)}`);
+    }
+    subject = he
+      ? `תזכורת: השיעורים${who ? ` של ${who}` : ""} היום מ-${formatTime(first.startTime, "he")}`
+      : `Reminder: ${who ? `${who}'s classes` : "classes"} today from ${formatTime(first.startTime, "en")}`;
   }
   lines.push("");
-  if (input.location) lines.push(`${he ? "איפה" : "Where"}: ${input.location}`);
+  const places = [...new Set(classes.map((c) => c.location).filter((l): l is string => !!l))];
+  if (places.length === 1) {
+    lines.push(`${he ? "איפה" : "Where"}: ${places[0]}`);
+  } else {
+    for (const c of classes) {
+      if (c.location) lines.push(`${he ? "איפה" : "Where"} (${c.className}): ${c.location}`);
+    }
+  }
   if (input.wear) lines.push(`${he ? "מה ללבוש" : "What to wear"}: ${input.wear}`);
-  if (input.location || input.wear) lines.push("");
+  if (places.length > 0 || input.wear) lines.push("");
   lines.push(he ? "נתראה!" : "See you soon!", input.studio);
-  return {
-    subject: he
-      ? `תזכורת: ${input.className} היום ב-${formatTime(input.startTime, "he")}`
-      : `Reminder: ${input.className} today at ${formatTime(input.startTime, "en")}`,
-    body: lines.join("\n"),
-  };
+  return { subject, body: lines.join("\n") };
+}
+
+/** The no-class notice for one family, naming each child and her class. */
+export function familyNoClassEmail(input: Omit<FamilyEmailInput, "wear">): { subject: string; body: string } {
+  const he = input.lang === "he";
+  const jd = jewishDate(input.date, input.lang);
+  const day = `${formatDay(input.date, input.lang)}${jd ? ` (${jd})` : ""}`;
+  const names = childNames(input.classes);
+  const parts = input.classes.map((c) => ({ name: firstName(c.studentName), cls: c.className }));
+  let line: string;
+  let subject: string;
+  if (names.length === 0) {
+    const classList = joinNames([...new Set(parts.map((p) => p.cls))], input.lang);
+    line = he ? `לידיעתכם, ב${day} אין שיעור (${classList}).` : `Just so you know, there's no ${classList} class on ${day}.`;
+    subject = he ? `אין שיעור ב${day}` : `No class on ${day}`;
+  } else {
+    const named = parts.map((p) => (p.name ? `${p.name} (${p.cls})` : p.cls));
+    line = he
+      ? `לידיעתכם, ב${day} אין שיעור ${joinNames(named, "he", "ל")}.`
+      : `Just so you know, there's no class for ${joinNames(named, "en")} on ${day}.`;
+    subject = he
+      ? `אין שיעור ${joinNames(names, "he", "ל")} ב${day}`
+      : `No class for ${joinNames(names, "en")} on ${day}`;
+  }
+  return { subject, body: [greeting(input.parentName, input.lang), "", line, "", input.studio].join("\n") };
+}
+
+export function morningReminderEmail(input: ReminderEmailInput): { subject: string; body: string } {
+  return familyMorningReminderEmail({
+    lang: input.lang,
+    parentName: input.parentName,
+    date: input.date,
+    wear: input.wear,
+    studio: input.studio,
+    classes: [{
+      studentName: input.studentName,
+      className: input.className,
+      startTime: input.startTime,
+      endTime: input.endTime,
+      location: input.location,
+    }],
+  });
 }
 
 export function noClassEmail(input: Omit<ReminderEmailInput, "startTime" | "endTime" | "location" | "wear">): {
   subject: string;
   body: string;
 } {
-  const he = input.lang === "he";
-  const jd = jewishDate(input.date, input.lang);
-  const day = `${formatDay(input.date, input.lang)}${jd ? ` (${jd})` : ""}`;
-  const lines = [
-    greeting(input.parentName, input.lang),
-    "",
-    he
-      ? `לידיעתכם, ב${day} אין שיעור (${input.className}).`
-      : `Just so you know, there's no ${input.className} class on ${day}.`,
-    "",
-    input.studio,
-  ];
-  return {
-    subject: he ? `אין שיעור ב${day}` : `No class on ${day}`,
-    body: lines.join("\n"),
-  };
+  return familyNoClassEmail({
+    lang: input.lang,
+    parentName: input.parentName,
+    date: input.date,
+    studio: input.studio,
+    classes: [{ studentName: input.studentName, className: input.className, startTime: "00:00:00", endTime: null, location: null }],
+  });
 }

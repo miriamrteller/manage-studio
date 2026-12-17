@@ -190,6 +190,21 @@ export function enrolStandardText(studio) {
         he: `רצינו להזכיר לכם להירשם ל${studio}. ההרשמה לוקחת רק כמה דקות.`,
     };
 }
+/** The standard paragraph naming the child or children (owner, 16 Dec 2026). */
+export function enrolStandardTextFor(studio, who) {
+    return {
+        en: `A friendly reminder to enrol ${who} at ${studio}. It only takes a few minutes.`,
+        he: `רצינו להזכיר לכם לרשום את ${who} ל${studio}. ההרשמה לוקחת רק כמה דקות.`,
+    };
+}
+/** "Noa", "Noa and Tamar", "Noa, Tamar and Ella"; Hebrew "נועה ותמר". */
+export function joinChildNames(names, he) {
+    if (names.length <= 1)
+        return names[0] ?? '';
+    const rest = names.slice(0, -1).join(', ');
+    const last = names[names.length - 1];
+    return he ? `${rest} ו${last}` : `${rest} and ${last}`;
+}
 /** Plain text a studio typed: no control characters, Windows line ends made plain, trimmed, capped. */
 export function cleanEnrolText(raw) {
     if (typeof raw !== 'string')
@@ -232,6 +247,7 @@ function textParagraphs(text) {
  */
 export function enrolReminderEmail(input) {
     const { studio, url } = input;
+    const kids = [...new Set((input.childNames ?? []).map((n) => n.trim()).filter(Boolean))];
     const stopUrl = input.stopUrl?.trim() || null;
     const chosen = (input.classNames ?? []).map((n) => n.trim()).filter(Boolean);
     const name = input.recipientName?.trim();
@@ -239,7 +255,10 @@ export function enrolReminderEmail(input) {
     const part = (he) => {
         const greeting = name ? (he ? `שלום ${name},` : `Hello ${name},`) : he ? 'שלום,' : 'Hello,';
         const own = cleanEnrolText(he ? input.text?.he : input.text?.en);
-        const line = own || enrolStandardText(studio)[he ? 'he' : 'en'];
+        const who = kids.length ? joinChildNames(kids, he) : '';
+        const line = own || (who ? enrolStandardTextFor(studio, who)[he ? 'he' : 'en'] : enrolStandardText(studio)[he ? 'he' : 'en']);
+        // The studio's own words may not name her: say who it is for.
+        const forLine = own && who ? (he ? `עבור: ${who}` : `For: ${who}`) : null;
         const classLine = chosen.length === 0
             ? null
             : he
@@ -247,7 +266,13 @@ export function enrolReminderEmail(input) {
                 : `${chosen.length === 1 ? 'Class' : 'Classes'}: ${chosen.join(', ')}`;
         const cta = he ? 'להרשמה' : 'Enrol now';
         const reply = he ? 'שאלות? אפשר להשיב למייל הזה.' : 'Questions? Reply to this email.';
-        const subject = he ? `תזכורת להרשמה ל${studio}` : `${studio}: reminder to enrol`;
+        const subject = who
+            ? he
+                ? `תזכורת לרשום את ${who} ל${studio}`
+                : `${studio}: reminder to enrol ${who}`
+            : he
+                ? `תזכורת להרשמה ל${studio}`
+                : `${studio}: reminder to enrol`;
         const link = he ? withLangHe(url) : url;
         const nextLine = input.nextClass ? (he ? `השיעור הבא: ${input.nextClass.he}` : `Next class: ${input.nextClass.en}`) : null;
         // [[LAWYER: confirm]] stop line of the automatic enrol reminders (AWAITING-LAWYER-REVIEW.md row 54).
@@ -256,11 +281,12 @@ export function enrolReminderEmail(input) {
                 ? 'לא רוצים לקבל מאיתנו תזכורות ועדכונים? אפשר להפסיק כאן:'
                 : "Don't want reminders or news from us? Stop them here:"
             : null;
-        return { greeting, line, classLine, nextLine, cta, reply, subject, link, stopLine };
+        return { greeting, line, forLine, classLine, nextLine, cta, reply, subject, link, stopLine };
     };
     const en = part(false);
     const he = part(true);
     const block = (p, dir) => `<div dir="${dir}"><p>${escapeHtml(p.greeting)}</p>${textParagraphs(p.line)}` +
+        (p.forLine ? `<p><b>${escapeHtml(p.forLine)}</b></p>` : '') +
         (p.classLine ? `<p><b>${escapeHtml(p.classLine)}</b></p>` : '') +
         (p.nextLine ? `<p>${escapeHtml(p.nextLine)}</p>` : '') +
         `${button(p.link, p.cta, colour)}` +
@@ -273,7 +299,7 @@ export function enrolReminderEmail(input) {
         block(en, 'ltr') +
         '<hr style="border:none;border-top:1px solid #E5E7EB;margin:20px 0">' +
         block(he, 'rtl'));
-    const textPart = (p) => [p.greeting, p.line, p.classLine, p.nextLine, p.link, p.reply, p.stopLine && stopUrl ? `${p.stopLine} ${stopUrl}` : null]
+    const textPart = (p) => [p.greeting, p.line, p.forLine, p.classLine, p.nextLine, p.link, p.reply, p.stopLine && stopUrl ? `${p.stopLine} ${stopUrl}` : null]
         .filter(Boolean)
         .join('\n\n');
     const text = `${HEBREW_BELOW}\n\n${textPart(en)}\n\n* * *\n\n${textPart(he)}\n`;

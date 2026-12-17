@@ -9,6 +9,9 @@ import {
   addDays,
   classOnDate,
   formatTime,
+  familyMorningReminderEmail,
+  familyNoClassEmail,
+  joinNames,
   morningReminderEmail,
   noClassEmail,
   parseClassReminders,
@@ -97,7 +100,7 @@ describe('emails', () => {
   };
   it('morning reminder (English) has the time, where and what to wear', () => {
     const e = morningReminderEmail({ ...base, lang: 'en' });
-    expect(e.subject).toBe('Reminder: Grades 1–2 today at 4:30');
+    expect(e.subject).toBe("Reminder: Noa's class (Grades 1–2) today at 4:30");
     expect(e.body).toContain("Hi Dana,");
     expect(e.body).toContain("Noa's class (Grades 1–2) is today at 4:30–5:15.");
     expect(e.body).toContain('Where: Abarbanel 23, top floor');
@@ -105,7 +108,7 @@ describe('emails', () => {
   });
   it('morning reminder (Hebrew) uses 24-hour times', () => {
     const e = morningReminderEmail({ ...base, lang: 'he' });
-    expect(e.subject).toBe('תזכורת: Grades 1–2 היום ב-16:30');
+    expect(e.subject).toBe('תזכורת: השיעור של Noa (Grades 1–2) היום ב-16:30');
     expect(e.body).toContain('16:30–17:15');
     expect(e.body).toContain('איפה: Abarbanel 23, top floor');
   });
@@ -116,10 +119,56 @@ describe('emails', () => {
   });
   it('no-class notice names the day', () => {
     expect(noClassEmail({ ...base, date: '2027-03-24', lang: 'en' })).toEqual({
-      subject: 'No class on Wednesday 24 March (15 Adar II)',
-      body: "Hi Dana,\n\nJust so you know, there's no Grades 1–2 class on Wednesday 24 March (15 Adar II).\n\nCreative Ballet Academy",
+      subject: 'No class for Noa on Wednesday 24 March (15 Adar II)',
+      body: "Hi Dana,\n\nJust so you know, there's no class for Noa (Grades 1–2) on Wednesday 24 March (15 Adar II).\n\nCreative Ballet Academy",
     });
     expect(noClassEmail({ ...base, date: '2027-03-24', lang: 'he' }).subject).toContain('24 במרץ');
+  });
+  it('without a child (the parent\'s own class) keeps the class wording', () => {
+    const e = morningReminderEmail({ ...base, studentName: null, lang: 'en' });
+    expect(e.subject).toBe('Reminder: Grades 1–2 today at 4:30');
+    expect(noClassEmail({ ...base, studentName: null, date: '2027-03-24', lang: 'en' }).subject)
+      .toBe('No class on Wednesday 24 March (15 Adar II)');
+  });
+  it('sisters get one morning email naming each girl and her class', () => {
+    const e = familyMorningReminderEmail({
+      lang: 'en', parentName: 'Dana Levi', date: '2026-12-16', wear: 'Leotard', studio: 'CBA',
+      classes: [
+        { studentName: 'Tamar Levi', className: 'Grades 3–5', startTime: '17:15:00', endTime: '18:00:00', location: 'Abarbanel 23' },
+        { studentName: 'Noa Levi', className: 'Grades 1–2', startTime: '16:30:00', endTime: '17:15:00', location: 'Abarbanel 23' },
+      ],
+    });
+    expect(e.subject).toBe("Reminder: Noa and Tamar's classes today from 4:30");
+    expect(e.body).toContain('- Noa: Grades 1–2, 4:30–5:15');
+    expect(e.body).toContain('- Tamar: Grades 3–5, 5:15–6:00');
+    expect(e.body.match(/Where:/g)).toHaveLength(1);
+    const he = familyMorningReminderEmail({
+      lang: 'he', parentName: 'Dana', date: '2026-12-16', wear: '', studio: 'CBA',
+      classes: [
+        { studentName: 'נועה', className: 'א׳–ב׳', startTime: '16:30:00', endTime: null, location: null },
+        { studentName: 'תמר', className: 'ג׳–ה׳', startTime: '17:15:00', endTime: null, location: null },
+      ],
+    });
+    expect(he.subject).toBe('תזכורת: השיעורים של נועה ותמר היום מ-16:30');
+  });
+  it('sisters get one no-class notice naming each girl', () => {
+    const classes = [
+      { studentName: 'Noa', className: 'Grades 1–2', startTime: '16:30:00', endTime: null, location: null },
+      { studentName: 'Tamar', className: 'Grades 3–5', startTime: '17:15:00', endTime: null, location: null },
+    ];
+    const en = familyNoClassEmail({ lang: 'en', parentName: 'Dana', date: '2027-03-24', studio: 'CBA', classes });
+    expect(en.subject).toBe('No class for Noa and Tamar on Wednesday 24 March (15 Adar II)');
+    expect(en.body).toContain("there's no class for Noa (Grades 1–2) and Tamar (Grades 3–5) on");
+    const he = familyNoClassEmail({
+      lang: 'he', parentName: 'Dana', date: '2027-03-24', studio: 'CBA',
+      classes: classes.map((c, i) => ({ ...c, studentName: i ? 'תמר' : 'נועה' })),
+    });
+    expect(he.subject.startsWith('אין שיעור לנועה ולתמר ב')).toBe(true);
+  });
+  it('joinNames', () => {
+    expect(joinNames(['Noa'], 'en')).toBe('Noa');
+    expect(joinNames(['Noa', 'Tamar', 'Ella'], 'en')).toBe('Noa, Tamar and Ella');
+    expect(joinNames(['נועה', 'תמר'], 'he', 'ל')).toBe('לנועה ולתמר');
   });
   it('formatTime', () => {
     expect(formatTime('12:00:00', 'en')).toBe('12:00');

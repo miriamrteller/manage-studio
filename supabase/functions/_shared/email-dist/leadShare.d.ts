@@ -79,6 +79,10 @@ export interface EnrolText {
 }
 /** Our standard words for the enrol reminder, used when the studio has not written its own. */
 export declare function enrolStandardText(studio: string): EnrolText;
+/** The standard paragraph naming the child or children (owner, 16 Dec 2026). */
+export declare function enrolStandardTextFor(studio: string, who: string): EnrolText;
+/** "Noa", "Noa and Tamar", "Noa, Tamar and Ella"; Hebrew "נועה ותמר". */
+export declare function joinChildNames(names: readonly string[], he: boolean): string;
 /** Plain text a studio typed: no control characters, Windows line ends made plain, trimmed, capped. */
 export declare function cleanEnrolText(raw: unknown): string;
 /**
@@ -109,6 +113,8 @@ export declare function enrolReminderEmail(input: {
      * Greeting, class line, button, link and stop line stay automatic around them.
      */
     text?: Partial<EnrolText> | null;
+    /** The child or children it is about (owner, 16 Dec 2026: every reminder names them). */
+    childNames?: readonly string[] | null;
 }): BuiltEmail;
 /** "How to add <Studio>'s enquiry form to the website": the code plus steps per builder. */
 export declare function websiteInstructionsEmail(input: {

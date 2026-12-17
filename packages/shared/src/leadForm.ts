@@ -154,6 +154,8 @@ export const CUSTOM_TYPES: QuestionType[] = ['short_text', 'long_text', 'select'
 export interface PresetSetting {
   enabled: boolean;
   required: boolean;
+  /** The studio's own wording of the ready-made question (e.g. "Daughter's first name"). */
+  label?: Bilingual;
 }
 
 export interface CustomQuestion {
@@ -207,7 +209,8 @@ export function parseLeadFormConfig(raw: unknown): LeadFormConfig {
     for (const [key, value] of Object.entries(raw.presets)) {
       if (!(key in PRESET_QUESTIONS) || !isObj(value)) continue;
       const enabled = value.enabled === true;
-      presets[key as PresetKey] = { enabled, required: enabled && value.required === true };
+      const label = cleanBilingual(value.label);
+      presets[key as PresetKey] = { enabled, required: enabled && value.required === true, ...(label ? { label } : {}) };
     }
   }
   const custom: CustomQuestion[] = [];
@@ -285,7 +288,7 @@ export function formQuestions(config: LeadFormConfig, kind: LeadFormKind, classe
       : (def.options ?? []);
     // A class dropdown with no classes would be unanswerable: leave it out.
     if (def.fromClasses && options.length === 0) continue;
-    out.push({ key, type: def.type, label: def.label, required: setting.required, options, min: def.min, max: def.max, column: def.column });
+    out.push({ key, type: def.type, label: setting.label ?? def.label, required: setting.required, options, min: def.min, max: def.max, column: def.column });
   }
   for (const q of config.custom) {
     out.push({
