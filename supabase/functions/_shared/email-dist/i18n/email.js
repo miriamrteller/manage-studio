@@ -10,6 +10,7 @@ import heTemplates from './email-templates-he.json' with { type: 'json' };
 import enFormDocuments from './email-form-documents-en.json' with { type: 'json' };
 import heFormDocuments from './email-form-documents-he.json' with { type: 'json' };
 import { z } from 'zod';
+import { SUPPORTED_LANGUAGES } from './languages.js';
 /**
  * Supported template names
  * Aligns with actual email template files in packages/shared/src/email-templates/
@@ -43,10 +44,7 @@ export const EMAIL_TEMPLATE_NAMES = {
     CONTRACT_SIGNED_CLIENT: 'contract_signed_client',
     CONTRACT_SIGNED_STUDIO: 'contract_signed_studio',
 };
-/**
- * Supported languages for email templates
- */
-export const SUPPORTED_LANGUAGES = ['en', 'he'];
+export { SUPPORTED_LANGUAGES } from './languages.js';
 /**
  * Get email template strings for a specific template and language
  * @param language - 'en' or 'he'

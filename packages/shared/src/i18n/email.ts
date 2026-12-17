@@ -10,6 +10,7 @@ import heTemplates from './email-templates-he.json' with { type: 'json' };
 import enFormDocuments from './email-form-documents-en.json' with { type: 'json' };
 import heFormDocuments from './email-form-documents-he.json' with { type: 'json' };
 import { z } from 'zod';
+import { SUPPORTED_LANGUAGES, type EmailLanguage } from './languages.js';
 
 /**
  * Supported template names
@@ -47,11 +48,7 @@ export const EMAIL_TEMPLATE_NAMES = {
 
 export type EmailTemplateName = typeof EMAIL_TEMPLATE_NAMES[keyof typeof EMAIL_TEMPLATE_NAMES];
 
-/**
- * Supported languages for email templates
- */
-export const SUPPORTED_LANGUAGES = ['en', 'he'] as const;
-export type EmailLanguage = typeof SUPPORTED_LANGUAGES[number];
+export { SUPPORTED_LANGUAGES, type EmailLanguage } from './languages.js';
 
 /**
  * Get email template strings for a specific template and language

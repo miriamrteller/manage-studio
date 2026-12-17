@@ -1,6 +1,6 @@
 import type { SupabaseClient } from "https://esm.sh/@supabase/supabase-js@2.105.3";
 
-import type { EmailLanguage } from "./email-dist/i18n/email.js";
+import type { EmailLanguage } from "./email-dist/i18n/languages.js";
 
 export type { EmailLanguage };
 

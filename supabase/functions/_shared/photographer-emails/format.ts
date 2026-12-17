@@ -2,7 +2,7 @@
  * Formatting for photographer automatic emails. Pure (no Deno globals) so
  * vitest can cover it. Dates are always rendered in Asia/Jerusalem.
  */
-import type { EmailLanguage } from "../email-dist/i18n/email.js";
+import type { EmailLanguage } from "../email-dist/i18n/languages.js";
 
 export type { EmailLanguage };
 

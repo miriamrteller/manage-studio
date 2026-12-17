@@ -4,6 +4,7 @@
  * Non-async (synchronous) for use in Supabase Edge Functions
  * Adheres to SPEC.md 1.9.1: No hard-coded UI strings
  */
+import { type EmailLanguage } from './languages.js';
 /**
  * Supported template names
  * Aligns with actual email template files in packages/shared/src/email-templates/
@@ -37,11 +38,7 @@ export declare const EMAIL_TEMPLATE_NAMES: {
     readonly CONTRACT_SIGNED_STUDIO: "contract_signed_studio";
 };
 export type EmailTemplateName = typeof EMAIL_TEMPLATE_NAMES[keyof typeof EMAIL_TEMPLATE_NAMES];
-/**
- * Supported languages for email templates
- */
-export declare const SUPPORTED_LANGUAGES: readonly ["en", "he"];
-export type EmailLanguage = typeof SUPPORTED_LANGUAGES[number];
+export { SUPPORTED_LANGUAGES, type EmailLanguage } from './languages.js';
 /**
  * Get email template strings for a specific template and language
  * @param language - 'en' or 'he'
