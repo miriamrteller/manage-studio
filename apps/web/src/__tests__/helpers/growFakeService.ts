@@ -93,6 +93,10 @@ export function makeGrowFakeService(options: GrowFakeOptions = {}) {
         filters.push((row) => valueAt(row, col) === val);
         return builder;
       },
+      gt: (col: string, val: number) => {
+        filters.push((row) => Number(valueAt(row, col)) > val);
+        return builder;
+      },
       in: (col: string, vals: unknown[]) => {
         filters.push((row) => vals.includes(row[col]));
         return builder;

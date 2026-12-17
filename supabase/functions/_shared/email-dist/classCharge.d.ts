@@ -54,8 +54,12 @@ export interface EnrolmentFirstPayment {
 }
 export declare function enrolmentFirstPayment(input: {
     classPriceMinor: number;
-    term: ChosenTermPrice | null;
-    discountRow: EngagementDiscountRow | null | undefined;
+    term: ChosenTermPrice | (ChosenTermPrice & {
+        trialCreditMinor?: number;
+    }) | null;
+    discountRow: (EngagementDiscountRow & {
+        own_monthly_minor?: unknown;
+    }) | null | undefined;
 }): EnrolmentFirstPayment;
 /**
  * The first payment from what is saved on the enrolment. A term-priced class
@@ -64,7 +68,32 @@ export declare function enrolmentFirstPayment(input: {
  */
 export declare function savedEnrolmentFirstPayment(engagement: EngagementDiscountRow & {
     term_price?: unknown;
+    own_monthly_minor?: unknown;
 }, classPriceMinor: number): EnrolmentFirstPayment;
+/** The client's own price a month, when one is set. */
+export declare function ownMonthlyMinor(row: {
+    own_monthly_minor?: unknown;
+} | null | undefined): number | null;
+/**
+ * One month of a monthly plan, from what is saved on the enrolment (before its plan exists, or
+ * where a screen has no plan row): the client's own price a month, else the term's monthly
+ * payment less every-payment client and coupon lines, else the class price less its discount.
+ */
+export declare function savedEnrolmentMonthlyPayment(engagement: EngagementDiscountRow & {
+    term_price?: unknown;
+    own_monthly_minor?: unknown;
+}, classPriceMinor: number): number;
+/**
+ * A term price with the client's own price a month in place of the term's monthly payment.
+ * Paying the whole term up front is then their months at that price less the studio's up-front
+ * discount, rounded DOWN to the studio's rounding (owner, 17 Dec 2026: ₪190 × 5 = ₪950, 5% off
+ * = ₪902.50, so ₪900). The SQL twin is private.set_engagement_own_price.
+ */
+export declare function withOwnMonthlyPrice<T extends TermPrice>(price: T, ownMonthly: number | null | undefined, roundMinor?: number): T;
+/** The month (YYYY-MM) a first payment pays for: 'term' up front, the term's first month, else today's month. */
+export declare function firstPaymentPeriod(row: {
+    term_price?: unknown;
+}, today: string): string;
 /** Each monthly payment of a term plan: the term's equal payment less any every-payment client discount or coupon. */
 export declare function termMonthlyPayment(monthlyMinor: number, discount: EngagementDiscount): number;
 export type MonthAmountSource = 'one_off' | 'student' | 'class';

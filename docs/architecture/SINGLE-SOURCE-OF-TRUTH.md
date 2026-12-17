@@ -56,6 +56,16 @@ comes back, and names the file and line.
   All now use `enrolmentFirstPayment`.
 - Owed to you showed a failed monthly payment as the class price, ignoring the
   student's own monthly amount and term payments. It now uses `pickMonthAmount`.
+- **A client's own price a month** (owner, 17 Dec 2026) is stored once, on
+  `engagements.own_monthly_minor`. `classCharge.ts` reads it for the first
+  payment, each month and the up-front price (`withOwnMonthlyPrice`, rounded
+  down); its SQL twin is `private.set_engagement_own_price`. The student page's
+  old "Still to pay" box now adds up the same items as Owed to you instead of
+  the raw class price, and a missed monthly payment's reminder asks for that
+  month, not the first payment.
+- **Months paid in parts** are worked out once, in the database view
+  `enrolment_month_balances` (each payment's `paid_for_period` and
+  `period_due_minor`). Owed to you, Record a payment and the monthly plan read it.
 - Eight money formatters became one. Amounts with agorot now always show two
   decimals (₪350.50, not ₪350.5).
 - About 45 hand-written ×100 and ÷100 conversions, in the app, the emails and

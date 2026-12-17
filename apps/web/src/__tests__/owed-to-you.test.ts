@@ -237,6 +237,34 @@ describe('what clients owe, worked out on the server', () => {
     expect(items[0].proofSent).toBe(true);
   });
 
+  it('what is left of a month paid in parts is owed (owner, 17 Dec 2026)', async () => {
+    const items = await load({
+      enrolment_month_balances: [
+        {
+          tenant_id: TENANT,
+          engagement_id: 'e3',
+          period: '2026-12',
+          due_minor: 19000,
+          paid_minor: 10000,
+          left_minor: 9000,
+          first_paid_at: '2026-12-17T08:00:00Z',
+          engagement: { id: 'e3', person_id: 'c', status: 'active', person: { name: 'C' }, offering: ballet },
+        },
+        {
+          tenant_id: TENANT,
+          engagement_id: 'e3',
+          period: '2026-11',
+          due_minor: 19000,
+          paid_minor: 19000,
+          left_minor: 0,
+          first_paid_at: '2026-11-17T08:00:00Z',
+          engagement: { id: 'e3', person_id: 'c', status: 'active', person: { name: 'C' }, offering: ballet },
+        },
+      ],
+    });
+    expect(items).toMatchObject([{ key: 'part:e3:2026-12', kind: 'month_part', amountMinor: 9000, paidMinor: 10000 }]);
+  });
+
   it('can be narrowed to one client', async () => {
     const items = await load(
       {

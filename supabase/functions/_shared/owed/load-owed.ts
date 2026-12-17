@@ -1,6 +1,7 @@
 import type { SupabaseClient } from "https://esm.sh/@supabase/supabase-js@2.105.3";
 import {
   owedItemsFrom,
+  type OwedBalanceRow,
   type OwedEngagementRow,
   type OwedItem,
   type OwedRequestRow,
@@ -18,6 +19,11 @@ const ENGAGEMENT_COLUMNS =
   "id, person_id, status, billing_status, created_at, updated_at, " +
   "person:people(name), offering:offerings(name, price_minor, currency), " +
   "billing_schedule:billing_schedules(id, last_attempt_at, next_billing_date)";
+
+/** Months paid in parts, with something still to pay (owner, 17 Dec 2026). */
+const BALANCE_COLUMNS =
+  "engagement_id, period, due_minor, paid_minor, left_minor, first_paid_at, " +
+  "engagement:engagements!inner(id, person_id, status, person:people(name), offering:offerings(name, currency))";
 
 /** Ids in chunks, so a long list never makes a URL too long. */
 const CHUNK = 150;
@@ -103,16 +109,28 @@ export async function loadOwedItems(
     .eq("status", "active")
     .eq("billing_status", "past_due")
     .eq("tenant_id", input.tenantId);
+  let balanceQuery = service
+    .from("enrolment_month_balances")
+    .select(BALANCE_COLUMNS)
+    .eq("tenant_id", input.tenantId)
+    .gt("left_minor", 0);
   if (input.personId) {
+    balanceQuery = balanceQuery.eq("engagement.person_id", input.personId);
     requestQuery = requestQuery.eq("engagement.person_id", input.personId);
     waitingQuery = waitingQuery.eq("person_id", input.personId);
     failedQuery = failedQuery.eq("person_id", input.personId);
   }
 
-  const [requestsResult, waitingResult, failedResult] = await Promise.all([requestQuery, waitingQuery, failedQuery]);
-  for (const result of [requestsResult, waitingResult, failedResult]) {
+  const [requestsResult, waitingResult, failedResult, balancesResult] = await Promise.all([
+    requestQuery,
+    waitingQuery,
+    failedQuery,
+    balanceQuery,
+  ]);
+  for (const result of [requestsResult, waitingResult, failedResult, balancesResult]) {
     if (result.error) throw result.error;
   }
+  const balances = (balancesResult.data ?? []) as unknown as OwedBalanceRow[];
   const requests = (requestsResult.data ?? []) as unknown as OwedRequestRow[];
   const engagementRows = [...(waitingResult.data ?? []), ...(failedResult.data ?? [])] as unknown as EngagementRow[];
 
@@ -140,5 +158,6 @@ export async function loadOwedItems(
     photoOrderRequests,
     proofs: new Set([...requestProofs, ...engagementProofs]),
     defaultCurrency: input.currency,
+    balances,
   });
 }

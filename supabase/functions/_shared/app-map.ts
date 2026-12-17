@@ -309,6 +309,7 @@ export const APP_PAGES: Record<string, AppPage> = {
     "en": [
      "…: first payment",
      "…: monthly fee",
+     "…: rest of … (… paid of …)",
      "Who paid",
      "Their name",
      "Email (optional)",
@@ -328,6 +329,7 @@ export const APP_PAGES: Record<string, AppPage> = {
     "he": [
      "…: תשלום ראשון",
      "…: תשלום חודשי",
+     "…: יתרת … (שולמו … מתוך …)",
      "מי שילם",
      "השם",
      "אימייל (לא חובה)",
@@ -409,6 +411,26 @@ export const APP_PAGES: Record<string, AppPage> = {
      "לשלוח למשלם אישור תשלום במייל",
      "הסטודיו שלכם לא מפיק מסמכי מס, ולכן באישור כתוב שהוא אינו קבלה או חשבונית.",
      "כדי להפיק קבלות, חברו את שירות החשבוניות."
+    ]
+   },
+   {
+    "part": "Record payment modal",
+    "shared": true,
+    "en": [
+     "… is still to pay for …. It stays under Owes.",
+     "Payment recorded for ….",
+     "Payment confirmed. The enrolment is confirmed.",
+     "Record a monthly payment",
+     "This pays the next month due on the enrolment's monthly plan. Record again to pay a further month ahead.",
+     "Starts at the class price. Change it if a different amount was paid."
+    ],
+    "he": [
+     "נותרו לתשלום … עבור …. הסכום נשאר ב\"חייבים\".",
+     "התשלום נרשם עבור ….",
+     "התשלום אושר וההרשמה אושרה.",
+     "רישום תשלום חודשי",
+     "התשלום נרשם לחודש הבא שמגיע לתשלום בתוכנית החודשית של ההרשמה. רישום נוסף משלם חודש נוסף מראש.",
+     "מתחיל במחיר השיעור. אפשר לשנות אם שולם סכום אחר."
     ]
    },
    {
@@ -744,24 +766,24 @@ export const APP_PAGES: Record<string, AppPage> = {
    },
    {
     "part": "Record payment modal",
+    "shared": true,
     "en": [
+     "… is still to pay for …. It stays under Owes.",
      "Payment recorded for ….",
      "Payment confirmed. The enrolment is confirmed.",
      "Record a monthly payment",
-     "Confirm payment",
      "This pays the next month due on the enrolment's monthly plan. Record again to pay a further month ahead.",
      "Enter an amount above zero, for example 350 or 350.50.",
      "Starts at the class price. Change it if a different amount was paid."
     ],
     "he": [
+     "נותרו לתשלום … עבור …. הסכום נשאר ב\"חייבים\".",
      "התשלום נרשם עבור ….",
      "התשלום אושר וההרשמה אושרה.",
      "רישום תשלום חודשי",
-     "אישור תשלום",
      "התשלום נרשם לחודש הבא שמגיע לתשלום בתוכנית החודשית של ההרשמה. רישום נוסף משלם חודש נוסף מראש.",
      "יש להזין סכום גדול מאפס, למשל 350 או 350.50.",
-     "מתחיל במחיר השיעור. אפשר לשנות אם שולם סכום אחר.",
-     "אישור התשלום"
+     "מתחיל במחיר השיעור. אפשר לשנות אם שולם סכום אחר."
     ]
    },
    {
@@ -918,16 +940,21 @@ export const APP_PAGES: Record<string, AppPage> = {
      "For:",
      "It comes off every class payment from now on, and covers the whole family (it is kept on the parent's email).",
      "It comes off every class payment from their next enrolment, and covers the whole family (it is kept on the parent's email).",
+     "Fixed price on file: … a month",
      "Special prices on file",
      "… has …",
      "No email on file for …. Add one on their page first.",
      "Discount in",
      "Percent (%)",
+     "Fixed price a month (…)",
      "Discount",
      "Note (only you see it)",
+     "Their price a month for the classes they're in now, in place of the usual price and any % or amount off. Paying the whole term up front is this price for each …",
      "Also for the classes they're in now",
      "Payments still to come change to the new price. Payments already made stay as they are.",
+     "Enter an amount above zero.",
      "Remove special price",
+     "Remove fixed price",
      "Save special price"
     ],
     "he": [
@@ -938,16 +965,21 @@ export const APP_PAGES: Record<string, AppPage> = {
      "עבור:",
      "ההנחה יורדת מכל תשלום על חוג מעכשיו, ומכסה את כל המשפחה (היא נשמרת לפי המייל של ההורה).",
      "יורד מכל תשלום על חוג מהרישום הבא, ומכסה את כל המשפחה (נשמר לפי האימייל של ההורה).",
+     "מחיר קבוע שמור: … לחודש",
      "מחירים מיוחדים שנשמרו",
      "ל-… יש …",
      "אין אימייל עבור …. צריך להוסיף אימייל בדף שלהם קודם.",
      "סוג ההנחה",
      "אחוזים (%)",
+     "מחיר קבוע לחודש (…)",
      "הנחה",
      "הערה (מוצגת רק לכם)",
+     "המחיר החודשי שלהם לחוגים שהם רשומים אליהם עכשיו, במקום המחיר הרגיל וכל הנחה באחוזים או בסכום. תשלום מראש לכל התקופה הוא המחיר הזה לכל חודש, פחות ההנחה שלכם על …",
      "גם לחוגים שהם כבר רשומים אליהם",
      "התשלומים שעוד לא שולמו יעברו למחיר החדש. תשלומים ששולמו נשארים כמו שהם.",
+     "יש להזין סכום גדול מאפס.",
      "הסרת המחיר המיוחד",
+     "הסרת המחיר הקבוע",
      "שמירת המחיר המיוחד"
     ]
    },
@@ -1113,6 +1145,7 @@ export const APP_PAGES: Record<string, AppPage> = {
     "en": [
      "…: first payment",
      "…: monthly fee",
+     "…: rest of … (… paid of …)",
      "Who paid",
      "Their name",
      "Email (optional)",
@@ -1131,6 +1164,7 @@ export const APP_PAGES: Record<string, AppPage> = {
     "he": [
      "…: תשלום ראשון",
      "…: תשלום חודשי",
+     "…: יתרת … (שולמו … מתוך …)",
      "מי שילם",
      "השם",
      "אימייל (לא חובה)",
@@ -2610,6 +2644,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "Reminder sent.",
      "Pay link copied.",
      "We couldn't copy the link. Please try again.",
+     "…: … paid of …",
      "Place in class, waiting for payment",
      "Monthly payment didn't go through",
      "due …",
@@ -2626,6 +2661,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "התזכורת נשלחה.",
      "הקישור לתשלום הועתק.",
      "לא הצלחנו להעתיק את הקישור. כדאי לנסות שוב.",
+     "…: שולמו … מתוך …",
      "מקום בחוג, ממתין לתשלום",
      "החיוב החודשי לא עבר",
      "לתשלום עד …",
@@ -2643,6 +2679,7 @@ export const APP_PAGES: Record<string, AppPage> = {
     "en": [
      "…: first payment",
      "…: monthly fee",
+     "…: rest of … (… paid of …)",
      "Something went wrong. Please try again.",
      "Who paid",
      "Their name",
@@ -2663,6 +2700,7 @@ export const APP_PAGES: Record<string, AppPage> = {
     "he": [
      "…: תשלום ראשון",
      "…: תשלום חודשי",
+     "…: יתרת … (שולמו … מתוך …)",
      "משהו השתבש. נסו שוב.",
      "מי שילם",
      "השם",
@@ -2679,6 +2717,26 @@ export const APP_PAGES: Record<string, AppPage> = {
      "תאריך התשלום",
      "עבור מה (לא חובה)",
      "בחרו מי שילם, או הוסיפו מישהו שלא ברשימה."
+    ]
+   },
+   {
+    "part": "Record payment modal",
+    "shared": true,
+    "en": [
+     "… is still to pay for …. It stays under Owes.",
+     "Payment recorded for ….",
+     "Payment confirmed. The enrolment is confirmed.",
+     "Record a monthly payment",
+     "This pays the next month due on the enrolment's monthly plan. Record again to pay a further month ahead.",
+     "Starts at the class price. Change it if a different amount was paid."
+    ],
+    "he": [
+     "נותרו לתשלום … עבור …. הסכום נשאר ב\"חייבים\".",
+     "התשלום נרשם עבור ….",
+     "התשלום אושר וההרשמה אושרה.",
+     "רישום תשלום חודשי",
+     "התשלום נרשם לחודש הבא שמגיע לתשלום בתוכנית החודשית של ההרשמה. רישום נוסף משלם חודש נוסף מראש.",
+     "מתחיל במחיר השיעור. אפשר לשנות אם שולם סכום אחר."
     ]
    },
    {
@@ -2893,6 +2951,7 @@ export const APP_PAGES: Record<string, AppPage> = {
     "en": [
      "…: first payment",
      "…: monthly fee",
+     "…: rest of … (… paid of …)",
      "Something went wrong. Please try again.",
      "Who paid",
      "Their name",
@@ -2913,6 +2972,7 @@ export const APP_PAGES: Record<string, AppPage> = {
     "he": [
      "…: תשלום ראשון",
      "…: תשלום חודשי",
+     "…: יתרת … (שולמו … מתוך …)",
      "משהו השתבש. נסו שוב.",
      "מי שילם",
      "השם",
@@ -2961,7 +3021,6 @@ export const APP_PAGES: Record<string, AppPage> = {
      "What clients told you on a payment page. Once the money is in, press Confirm payment (for a class enrolment) or record the payment as usual.",
      "Open screenshot",
      "No screenshot",
-     "Confirm payment",
      "Payment confirmed"
     ],
     "he": [
@@ -2969,7 +3028,6 @@ export const APP_PAGES: Record<string, AppPage> = {
      "מה שהלקוחות סימנו בדף התשלום. כשהכסף מגיע, לוחצים על אישור תשלום (בהרשמה לשיעור) או רושמים את התשלום כרגיל.",
      "פתיחת צילום המסך",
      "אין צילום מסך",
-     "אישור תשלום",
      "התשלום אושר"
     ]
    },
@@ -3006,6 +3064,26 @@ export const APP_PAGES: Record<string, AppPage> = {
      "לשלוח למשלם אישור תשלום במייל",
      "הסטודיו שלכם לא מפיק מסמכי מס, ולכן באישור כתוב שהוא אינו קבלה או חשבונית.",
      "כדי להפיק קבלות, חברו את שירות החשבוניות."
+    ]
+   },
+   {
+    "part": "Record payment modal",
+    "shared": true,
+    "en": [
+     "… is still to pay for …. It stays under Owes.",
+     "Payment recorded for ….",
+     "Payment confirmed. The enrolment is confirmed.",
+     "Record a monthly payment",
+     "This pays the next month due on the enrolment's monthly plan. Record again to pay a further month ahead.",
+     "Starts at the class price. Change it if a different amount was paid."
+    ],
+    "he": [
+     "נותרו לתשלום … עבור …. הסכום נשאר ב\"חייבים\".",
+     "התשלום נרשם עבור ….",
+     "התשלום אושר וההרשמה אושרה.",
+     "רישום תשלום חודשי",
+     "התשלום נרשם לחודש הבא שמגיע לתשלום בתוכנית החודשית של ההרשמה. רישום נוסף משלם חודש נוסף מראש.",
+     "מתחיל במחיר השיעור. אפשר לשנות אם שולם סכום אחר."
     ]
    },
    {
@@ -3297,16 +3375,21 @@ export const APP_PAGES: Record<string, AppPage> = {
      "For:",
      "It comes off every class payment from now on, and covers the whole family (it is kept on the parent's email).",
      "It comes off every class payment from their next enrolment, and covers the whole family (it is kept on the parent's email).",
+     "Fixed price on file: … a month",
      "Special prices on file",
      "… has …",
      "No email on file for …. Add one on their page first.",
      "Discount in",
      "Percent (%)",
+     "Fixed price a month (…)",
      "Discount",
      "Note (only you see it)",
+     "Their price a month for the classes they're in now, in place of the usual price and any % or amount off. Paying the whole term up front is this price for each …",
      "Also for the classes they're in now",
      "Payments still to come change to the new price. Payments already made stay as they are.",
+     "Enter an amount above zero.",
      "Remove special price",
+     "Remove fixed price",
      "Save special price"
     ],
     "he": [
@@ -3317,16 +3400,21 @@ export const APP_PAGES: Record<string, AppPage> = {
      "עבור:",
      "ההנחה יורדת מכל תשלום על חוג מעכשיו, ומכסה את כל המשפחה (היא נשמרת לפי המייל של ההורה).",
      "יורד מכל תשלום על חוג מהרישום הבא, ומכסה את כל המשפחה (נשמר לפי האימייל של ההורה).",
+     "מחיר קבוע שמור: … לחודש",
      "מחירים מיוחדים שנשמרו",
      "ל-… יש …",
      "אין אימייל עבור …. צריך להוסיף אימייל בדף שלהם קודם.",
      "סוג ההנחה",
      "אחוזים (%)",
+     "מחיר קבוע לחודש (…)",
      "הנחה",
      "הערה (מוצגת רק לכם)",
+     "המחיר החודשי שלהם לחוגים שהם רשומים אליהם עכשיו, במקום המחיר הרגיל וכל הנחה באחוזים או בסכום. תשלום מראש לכל התקופה הוא המחיר הזה לכל חודש, פחות ההנחה שלכם על …",
      "גם לחוגים שהם כבר רשומים אליהם",
      "התשלומים שעוד לא שולמו יעברו למחיר החדש. תשלומים ששולמו נשארים כמו שהם.",
+     "יש להזין סכום גדול מאפס.",
      "הסרת המחיר המיוחד",
+     "הסרת המחיר הקבוע",
      "שמירת המחיר המיוחד"
     ]
    },
@@ -3411,6 +3499,7 @@ export const APP_PAGES: Record<string, AppPage> = {
     "en": [
      "…: first payment",
      "…: monthly fee",
+     "…: rest of … (… paid of …)",
      "Who paid",
      "Their name",
      "Email (optional)",
@@ -3430,6 +3519,7 @@ export const APP_PAGES: Record<string, AppPage> = {
     "he": [
      "…: תשלום ראשון",
      "…: תשלום חודשי",
+     "…: יתרת … (שולמו … מתוך …)",
      "מי שילם",
      "השם",
      "אימייל (לא חובה)",
@@ -3558,6 +3648,26 @@ export const APP_PAGES: Record<string, AppPage> = {
      "לשלוח למשלם אישור תשלום במייל",
      "הסטודיו שלכם לא מפיק מסמכי מס, ולכן באישור כתוב שהוא אינו קבלה או חשבונית.",
      "כדי להפיק קבלות, חברו את שירות החשבוניות."
+    ]
+   },
+   {
+    "part": "Record payment modal",
+    "shared": true,
+    "en": [
+     "… is still to pay for …. It stays under Owes.",
+     "Payment recorded for ….",
+     "Payment confirmed. The enrolment is confirmed.",
+     "Record a monthly payment",
+     "This pays the next month due on the enrolment's monthly plan. Record again to pay a further month ahead.",
+     "Starts at the class price. Change it if a different amount was paid."
+    ],
+    "he": [
+     "נותרו לתשלום … עבור …. הסכום נשאר ב\"חייבים\".",
+     "התשלום נרשם עבור ….",
+     "התשלום אושר וההרשמה אושרה.",
+     "רישום תשלום חודשי",
+     "התשלום נרשם לחודש הבא שמגיע לתשלום בתוכנית החודשית של ההרשמה. רישום נוסף משלם חודש נוסף מראש.",
+     "מתחיל במחיר השיעור. אפשר לשנות אם שולם סכום אחר."
     ]
    },
    {
@@ -4233,6 +4343,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "Enrolments",
      "Enrol in class",
      "No enrolments found",
+     "Fixed price: … a month",
      "The whole term is paid.",
      "Parent / Guardian",
      "Open family",
@@ -4270,6 +4381,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "רישומים",
      "הרשמה לשיעור",
      "לא נמצאו רישומים",
+     "מחיר קבוע: … לחודש",
      "כל התקופה שולמה.",
      "הורה / אפוטרופוס",
      "פתיחת המשפחה",
@@ -4614,15 +4726,13 @@ export const APP_PAGES: Record<string, AppPage> = {
      "Payment screenshot sent on …",
      "The client chose to pay the studio directly",
      "The client's payment screenshot",
-     "Open screenshot",
-     "Confirm payment"
+     "Open screenshot"
     ],
     "he": [
      "צילום מסך של התשלום נשלח ב-…",
      "נבחר תשלום ישיר לסטודיו",
      "צילום המסך של התשלום ששלח הלקוח",
-     "פתיחת צילום המסך",
-     "אישור תשלום"
+     "פתיחת צילום המסך"
     ]
    },
    {
@@ -4633,6 +4743,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "Monthly amount",
      "this student's amount",
      "class price",
+     "…: … paid of …, … still to pay.",
      "Different amounts for coming months",
      "This student's monthly amount (instead of the class price)",
      "A different amount for one coming month",
@@ -4648,6 +4759,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "סכום חודשי",
      "סכום מיוחד לתלמיד/ה",
      "מחיר השיעור",
+     "…: שולמו … מתוך …, נותרו … לתשלום.",
      "סכומים שונים לחודשים הבאים",
      "הסכום החודשי לתלמיד/ה (במקום מחיר השיעור)",
      "סכום שונה לחודש אחד מהחודשים הבאים",
@@ -4941,6 +5053,7 @@ export const APP_PAGES: Record<string, AppPage> = {
     "en": [
      "…: first payment",
      "…: monthly fee",
+     "…: rest of … (… paid of …)",
      "Who paid",
      "Their name",
      "Email (optional)",
@@ -4959,6 +5072,7 @@ export const APP_PAGES: Record<string, AppPage> = {
     "he": [
      "…: תשלום ראשון",
      "…: תשלום חודשי",
+     "…: יתרת … (שולמו … מתוך …)",
      "מי שילם",
      "השם",
      "אימייל (לא חובה)",
@@ -5015,16 +5129,21 @@ export const APP_PAGES: Record<string, AppPage> = {
      "For:",
      "It comes off every class payment from now on, and covers the whole family (it is kept on the parent's email).",
      "It comes off every class payment from their next enrolment, and covers the whole family (it is kept on the parent's email).",
+     "Fixed price on file: … a month",
      "Special prices on file",
      "… has …",
      "No email on file for …. Add one on their page first.",
      "Discount in",
      "Percent (%)",
+     "Fixed price a month (…)",
      "Discount",
      "Note (only you see it)",
+     "Their price a month for the classes they're in now, in place of the usual price and any % or amount off. Paying the whole term up front is this price for each …",
      "Also for the classes they're in now",
      "Payments still to come change to the new price. Payments already made stay as they are.",
+     "Enter an amount above zero.",
      "Remove special price",
+     "Remove fixed price",
      "Save special price"
     ],
     "he": [
@@ -5035,16 +5154,21 @@ export const APP_PAGES: Record<string, AppPage> = {
      "עבור:",
      "ההנחה יורדת מכל תשלום על חוג מעכשיו, ומכסה את כל המשפחה (היא נשמרת לפי המייל של ההורה).",
      "יורד מכל תשלום על חוג מהרישום הבא, ומכסה את כל המשפחה (נשמר לפי האימייל של ההורה).",
+     "מחיר קבוע שמור: … לחודש",
      "מחירים מיוחדים שנשמרו",
      "ל-… יש …",
      "אין אימייל עבור …. צריך להוסיף אימייל בדף שלהם קודם.",
      "סוג ההנחה",
      "אחוזים (%)",
+     "מחיר קבוע לחודש (…)",
      "הנחה",
      "הערה (מוצגת רק לכם)",
+     "המחיר החודשי שלהם לחוגים שהם רשומים אליהם עכשיו, במקום המחיר הרגיל וכל הנחה באחוזים או בסכום. תשלום מראש לכל התקופה הוא המחיר הזה לכל חודש, פחות ההנחה שלכם על …",
      "גם לחוגים שהם כבר רשומים אליהם",
      "התשלומים שעוד לא שולמו יעברו למחיר החדש. תשלומים ששולמו נשארים כמו שהם.",
+     "יש להזין סכום גדול מאפס.",
      "הסרת המחיר המיוחד",
+     "הסרת המחיר הקבוע",
      "שמירת המחיר המיוחד"
     ]
    },
@@ -5231,7 +5355,9 @@ export const APP_PAGES: Record<string, AppPage> = {
    },
    {
     "part": "Record payment modal",
+    "shared": true,
     "en": [
+     "… is still to pay for …. It stays under Owes.",
      "Payment recorded for ….",
      "Payment confirmed. The enrolment is confirmed.",
      "Record a monthly payment",
@@ -5239,12 +5365,12 @@ export const APP_PAGES: Record<string, AppPage> = {
      "Starts at the class price. Change it if a different amount was paid."
     ],
     "he": [
+     "נותרו לתשלום … עבור …. הסכום נשאר ב\"חייבים\".",
      "התשלום נרשם עבור ….",
      "התשלום אושר וההרשמה אושרה.",
      "רישום תשלום חודשי",
      "התשלום נרשם לחודש הבא שמגיע לתשלום בתוכנית החודשית של ההרשמה. רישום נוסף משלם חודש נוסף מראש.",
-     "מתחיל במחיר השיעור. אפשר לשנות אם שולם סכום אחר.",
-     "אישור התשלום"
+     "מתחיל במחיר השיעור. אפשר לשנות אם שולם סכום אחר."
     ]
    },
    {
@@ -5328,6 +5454,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "Reminder sent.",
      "Pay link copied.",
      "We couldn't copy the link. Please try again.",
+     "…: … paid of …",
      "Place in class, waiting for payment",
      "Monthly payment didn't go through",
      "due …",
@@ -5343,6 +5470,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "התזכורת נשלחה.",
      "הקישור לתשלום הועתק.",
      "לא הצלחנו להעתיק את הקישור. כדאי לנסות שוב.",
+     "…: שולמו … מתוך …",
      "מקום בחוג, ממתין לתשלום",
      "החיוב החודשי לא עבר",
      "לתשלום עד …",
@@ -12034,7 +12162,6 @@ export const APP_PAGES: Record<string, AppPage> = {
     "en": [
      "This page requires a secure completion link. Open the full link from the email, or sign in to continue.",
      "Login",
-     "Confirm payment",
      "Amount due",
      "Payment confirmed. The enrolment is confirmed.",
      "View in portal",
@@ -12044,7 +12171,6 @@ export const APP_PAGES: Record<string, AppPage> = {
     "he": [
      "הדף הזה נפתח רק מקישור ההשלמה המאובטח. פתחו את הקישור המלא מהאימייל, או התחברו כדי להמשיך.",
      "התחברות",
-     "אישור תשלום",
      "סכום לתשלום",
      "התשלום אושר וההרשמה אושרה.",
      "צפייה בפורטל",
@@ -12263,7 +12389,9 @@ export const APP_PAGES: Record<string, AppPage> = {
    },
    {
     "part": "Record payment modal",
+    "shared": true,
     "en": [
+     "… is still to pay for …. It stays under Owes.",
      "Payment recorded for ….",
      "Record a monthly payment",
      "This pays the next month due on the enrolment's monthly plan. Record again to pay a further month ahead.",
@@ -12271,12 +12399,12 @@ export const APP_PAGES: Record<string, AppPage> = {
      "Starts at the class price. Change it if a different amount was paid."
     ],
     "he": [
+     "נותרו לתשלום … עבור …. הסכום נשאר ב\"חייבים\".",
      "התשלום נרשם עבור ….",
      "רישום תשלום חודשי",
      "התשלום נרשם לחודש הבא שמגיע לתשלום בתוכנית החודשית של ההרשמה. רישום נוסף משלם חודש נוסף מראש.",
      "יש להזין סכום גדול מאפס, למשל 350 או 350.50.",
-     "מתחיל במחיר השיעור. אפשר לשנות אם שולם סכום אחר.",
-     "אישור התשלום"
+     "מתחיל במחיר השיעור. אפשר לשנות אם שולם סכום אחר."
     ]
    },
    {

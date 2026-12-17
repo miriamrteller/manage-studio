@@ -138,3 +138,35 @@ export async function removeClientDiscounts(tenantId: string, emails: string[]):
     .in('email', emails.map((e) => e.trim().toLowerCase()));
   if (error) throw error;
 }
+
+/**
+ * A fixed special price (owner, 17 Dec 2026): the client's own price a month for the classes
+ * they are in now, in place of the usual price and their % or amount off. Paying the whole term
+ * up front is then that price for each month less the studio's up-front discount, rounded down.
+ * Null takes it off. Returns how many classes changed.
+ */
+export async function setOwnMonthlyPrice(personIds: string[], monthlyMinor: number | null, note: string | null): Promise<number> {
+  const { data, error } = await supabase.rpc('set_own_monthly_price', {
+    p_person_ids: personIds,
+    p_monthly_minor: monthlyMinor,
+    p_note: note,
+  } as never);
+  if (error) throw error;
+  return (data as number | null) ?? 0;
+}
+
+/** The own prices a month already set on these clients' classes. */
+export async function fetchOwnMonthlyPrices(
+  tenantId: string,
+  personIds: string[],
+): Promise<Array<{ person_id: string; own_monthly_minor: number; own_price_note: string | null }>> {
+  if (personIds.length === 0) return [];
+  const { data, error } = await supabase
+    .from('engagements')
+    .select('person_id, own_monthly_minor, own_price_note')
+    .eq('tenant_id', tenantId)
+    .in('person_id', personIds)
+    .not('own_monthly_minor', 'is', null);
+  if (error) throw error;
+  return (data ?? []) as unknown as Array<{ person_id: string; own_monthly_minor: number; own_price_note: string | null }>;
+}

@@ -18,7 +18,7 @@ export async function loadEnrolmentFirstPayment(
 ): Promise<EnrolmentFirstPayment> {
   const { data: engagement } = await service
     .from("engagements")
-    .select("discount_minor, first_discount_minor, discount_lines, term_price")
+    .select("discount_minor, first_discount_minor, discount_lines, term_price, own_monthly_minor")
     .eq("id", engagementId)
     .maybeSingle();
   const term = parseTermPriceSnapshot(engagement?.term_price) ?? (await monthlyTermPrice(service, engagementId));
@@ -33,3 +33,4 @@ async function monthlyTermPrice(service: SupabaseClient, engagementId: string) {
   const loaded = await loadTermPrice(service, engagementId);
   return loaded ? { ...loaded.price, plan: "monthly" as const } : null;
 }
+

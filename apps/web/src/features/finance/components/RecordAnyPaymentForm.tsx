@@ -9,6 +9,8 @@ import type { ManualPaymentMethod } from '@shared/paymentMethods';
 import { useManualPaymentMethods } from '../hooks/useManualPaymentMethods';
 import { useLastManualMethod, useOpenItems, useStudioOfferings, type PayableItem } from '../hooks/usePayableItems';
 import { NoDocumentConfirmationOption } from './NoDocumentConfirmationOption';
+import { formatPeriod, partLeftText } from './RecordPaymentModal';
+import { formatCurrency } from '@shared/format';
 import { friendlyError } from '@/lib/userError';
 import { amountInputFromMinor, parseAmountInput } from '@shared/money';
 
@@ -50,6 +52,12 @@ export function recordPaymentRequest(input: {
   const item = input.item;
   if (item?.kind === 'first' || item?.kind === 'monthly') {
     return { fn: 'record-payment', body: { engagement_id: item.engagementId, amount_minor: input.amountMinor, ...shared } };
+  }
+  if (item?.kind === 'part') {
+    return {
+      fn: 'record-payment',
+      body: { engagement_id: item.engagementId, period: item.period, amount_minor: input.amountMinor, ...shared },
+    };
   }
   if (item?.kind === 'job') {
     return { fn: 'record-job-payment', body: { request_id: item.requestId, amount_minor: input.amountMinor, ...shared } };
@@ -96,7 +104,7 @@ export interface RecordPaymentPrefill {
 /** Pure: the item to start with: the open item for the class, else the class, else the first open item. */
 export function prefillItemKey(open: PayableItem[], offeringId: string | undefined): string | null {
   if (offeringId) {
-    const forClass = open.find((i) => (i.kind === 'first' || i.kind === 'monthly') && i.offeringId === offeringId);
+    const forClass = open.find((i) => (i.kind === 'part' || i.kind === 'first' || i.kind === 'monthly') && i.offeringId === offeringId);
     if (forClass) return forClass.key;
     return `offering:${offeringId}`;
   }
@@ -164,7 +172,14 @@ export function RecordAnyPaymentForm({
       ? t('finance.record_payment.any.item_first', { name: i.name })
       : i.kind === 'monthly'
         ? t('finance.record_payment.any.item_monthly', { name: i.name })
-        : i.name;
+        : i.kind === 'part'
+          ? t('finance.record_payment.any.item_part', {
+              name: i.name,
+              what: i.period === 'term' ? t('finance.record_payment.the_term') : formatPeriod(i.period, i18n.language),
+              paid: formatCurrency(i.paidMinor, tenant?.currency ?? 'ILS', i18n.language),
+              due: formatCurrency(i.dueMinor, tenant?.currency ?? 'ILS', i18n.language),
+            })
+          : i.name;
 
   const mutation = useMutation({
     mutationFn: async () => {
@@ -182,11 +197,13 @@ export function RecordAnyPaymentForm({
       const { data, error } = await supabase.functions.invoke(fn, { body });
       if (error) throw error;
       if (data?.error) throw new Error(data.error as string);
-      return (data?.paymentId as string | undefined) ?? undefined;
+      return (data ?? {}) as { paymentId?: string; leftMinor?: number; period?: string };
     },
-    onSuccess: (paymentId) => {
-      setMessage({ kind: 'ok', text: t('finance.record_payment.success') });
-      onRecorded(paymentId);
+    onSuccess: (result) => {
+      // Part of a month: say what is still to pay; it stays under Owes (owner, 17 Dec 2026).
+      const left = partLeftText(t, result, (minor) => formatCurrency(minor, tenant?.currency ?? 'ILS', i18n.language), i18n.language);
+      setMessage({ kind: 'ok', text: left ? `${t('finance.record_payment.success')} ${left}` : t('finance.record_payment.success') });
+      onRecorded(result.paymentId);
     },
     onError: (err: Error) => setMessage({ kind: 'error', text: friendlyError(err, t) }),
   });

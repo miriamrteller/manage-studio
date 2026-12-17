@@ -50,7 +50,8 @@ function studio(overrides: { schedule?: Record<string, unknown> | null; payments
 
 /** Finalise as far as the schedule goes: the real advance, with the recorded month. */
 const deps = {
-  finalise: vi.fn(async (service: never, params: { billingScheduleId?: string; paidForPeriod?: string }) => {
+  finalise: vi.fn(async (service: never, params: { billingScheduleId?: string; paidForPeriod?: string; monthNotYetPaid?: boolean }) => {
+    if (params.monthNotYetPaid) return;
     await advanceBillingSchedule(service, params.billingScheduleId!, new Date('2026-11-15T10:00:00Z'), {
       paidForPeriod: params.paidForPeriod,
     });
@@ -65,7 +66,7 @@ describe('recording a monthly fee paid at the studio', () => {
     const { service, tables } = studio();
     const result = await recordManualRenewal(service, input, deps);
 
-    expect(result).toEqual({ ok: true, paymentId: expect.any(String), period: '2026-12' });
+    expect(result).toEqual({ ok: true, paymentId: expect.any(String), period: '2026-12', leftMinor: 0 });
     const payment = tables.payments.find((p) => p.provider_payment_ref === manualRenewalRef('sched-1', '2026-12'));
     expect(payment).toMatchObject({
       charge_type: 'renewal',
@@ -101,6 +102,25 @@ describe('recording a monthly fee paid at the studio', () => {
     tables.billing_schedules[0].next_billing_date = '2026-12-01';
     const again = await recordManualRenewal(service, input, deps);
     expect(again).toMatchObject({ ok: false, status: 409, code: 'month_already_recorded' });
+  });
+
+  it('paying part of a month keeps the payment, leaves the plan on that month, and the rest completes it', async () => {
+    const { service, tables } = studio();
+    const first = await recordManualRenewal(service, { ...input, amountMinor: 20000 }, deps);
+    expect(first).toMatchObject({ ok: true, period: '2026-12', leftMinor: 15000 });
+    expect(tables.billing_schedules[0].next_billing_date).toBe('2026-12-01');
+    expect(tables.payments.find((p) => p.id === (first as { paymentId: string }).paymentId)).toMatchObject({
+      paid_for_period: '2026-12',
+      period_due_minor: 35000,
+      total_amount_minor: 20000,
+    });
+
+    // Nothing typed: the prefill is what is left of the month, and it completes it.
+    const rest = await recordManualRenewal(service, input, deps);
+    expect(rest).toMatchObject({ ok: true, period: '2026-12', leftMinor: 0 });
+    const restRow = tables.payments.find((p) => p.id === (rest as { paymentId: string }).paymentId);
+    expect(restRow).toMatchObject({ total_amount_minor: 15000, provider_payment_ref: manualRenewalRef('sched-1', '2026-12') });
+    expect(tables.billing_schedules[0].next_billing_date).toBe('2027-01-01');
   });
 
   it('refuses an enrolment with no open monthly plan', async () => {

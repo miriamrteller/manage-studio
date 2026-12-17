@@ -7,7 +7,7 @@ import { supabase } from '@/lib/supabase';
 import { CardLinkButton } from './CardLinkButton';
 import { RecordPaymentModal, formatPeriod } from './RecordPaymentModal';
 import { friendlyError } from '@/lib/userError';
-import { pickMonthAmount } from '@shared/classCharge';
+import { dueMonth, pickMonthAmount } from '@shared/classCharge';
 import { amountInputFromMinor, parseAmountInput } from '@shared/money';
 
 export interface MonthlyPlan {
@@ -19,6 +19,8 @@ export interface MonthlyPlan {
     status: string;
   } | null;
   oneOffs: { period: string; amount_minor: number; note: string }[];
+  /** The month that is due, when part of it is already paid (owner, 17 Dec 2026). */
+  duePart?: { paid_minor: number; due_minor: number; left_minor: number } | null;
 }
 
 export const MONTHLY_PLAN_QUERY = 'monthly-plan';
@@ -36,10 +38,16 @@ export async function fetchMonthlyPlan(engagementId: string): Promise<MonthlyPla
     .select('period, amount_minor, note')
     .eq('billing_schedule_id', schedule.id)
     .eq('kind', 'one_off')
-    .gte('period', String(schedule.next_billing_date).slice(0, 7))
+    .gte('period', dueMonth(String(schedule.next_billing_date)))
     .order('period', { ascending: true });
   if (adjError) throw adjError;
-  return { schedule, oneOffs: oneOffs ?? [] };
+  const { data: part } = await supabase
+    .from('enrolment_month_balances')
+    .select('paid_minor, due_minor, left_minor')
+    .eq('engagement_id', engagementId)
+    .eq('period', dueMonth(String(schedule.next_billing_date)))
+    .maybeSingle();
+  return { schedule, oneOffs: oneOffs ?? [], duePart: (part as MonthlyPlan['duePart']) ?? null };
 }
 
 export function monthAmountFor(plan: MonthlyPlan, period: string, classPriceMinor: number): number {
@@ -97,8 +105,11 @@ export function MonthlyPlanSection({
   });
   const money = (minor: number) => formatCurrency(minor, currency, i18n.language);
   const schedule = plan.data?.schedule ?? null;
-  const duePeriod = schedule?.next_billing_date?.slice(0, 7) ?? null;
-  const dueAmount = plan.data && duePeriod ? monthAmountFor(plan.data, duePeriod, classPriceMinor) : classPriceMinor;
+  const duePeriod = schedule?.next_billing_date ? dueMonth(schedule.next_billing_date) : null;
+  const monthAmount = plan.data && duePeriod ? monthAmountFor(plan.data, duePeriod, classPriceMinor) : classPriceMinor;
+  // Part of the month already paid: the rest is what is due now.
+  const duePart = plan.data?.duePart ?? null;
+  const dueAmount = duePart && duePart.paid_minor > 0 ? duePart.left_minor : monthAmount;
 
   const save = useMutation({
     mutationFn: async (input: { kind: 'student' | 'month'; amountMinor: number | null; period?: string; note?: string }) => {
@@ -132,7 +143,7 @@ export function MonthlyPlanSection({
     setEditing(kind);
     setMessage(null);
     setNote(kind === 'student' ? schedule?.amount_note ?? '' : '');
-    setAmountText(amountInputFromMinor(kind === 'student' ? schedule?.amount_minor ?? classPriceMinor : dueAmount));
+    setAmountText(amountInputFromMinor(kind === 'student' ? schedule?.amount_minor ?? classPriceMinor : monthAmount));
     if (kind === 'month' && schedule) setPeriod(comingMonths(schedule.next_billing_date)[0]);
   };
 
@@ -170,6 +181,16 @@ export function MonthlyPlanSection({
               ? `${money(schedule.amount_minor)} · ${t('finance.monthly_plan.student_amount')}`
               : `${money(classPriceMinor)} · ${t('finance.monthly_plan.class_price')}`}
           </p>
+          {duePart && duePart.paid_minor > 0 && duePart.left_minor > 0 && duePeriod && (
+            <p role="status" className="text-amber-900">
+              {t('finance.monthly_plan.part_paid', {
+                month: formatPeriod(duePeriod, i18n.language),
+                paid: money(duePart.paid_minor),
+                due: money(duePart.due_minor),
+                left: money(duePart.left_minor),
+              })}
+            </p>
+          )}
           {schedule.amount_minor != null && schedule.amount_note && (
             <p className="text-muted-foreground">{schedule.amount_note}</p>
           )}
