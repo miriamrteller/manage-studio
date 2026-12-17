@@ -3,13 +3,8 @@ import { useTranslation } from 'react-i18next';
 import { Link, useParams } from 'react-router-dom';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Button } from '@/components/ui/button';
-import {
-  ClientPhotoShopError,
-  ClientPhotoShopService,
-  payDirectWays,
-  PROOF_METHODS,
-  type PayDirectMethod,
-} from '@/features/jobs/services/clientPhotoShopService';
+import { ClientPhotoShopError, ClientPhotoShopService, payDirectWays } from '@/features/jobs/services/clientPhotoShopService';
+import { PROOF_METHODS, type PayDirectMethod } from '@shared/paymentMethods';
 import { formatDueDate } from '@/features/jobs/lib/jobPaymentFormat';
 import { payWaysLabel } from '@/features/jobs/lib/payDirectLabel';
 import { formatCurrency } from '@shared/format';

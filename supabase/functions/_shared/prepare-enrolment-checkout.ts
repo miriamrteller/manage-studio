@@ -9,7 +9,7 @@ import { termPriceView } from "./enrolment-completion-context.ts";
 import type {
   PrepareEnrolmentCheckoutBody,
   PrepareEnrolmentCheckoutResponse,
-} from "./checkout-bootstrap-types.ts";
+} from "./email-dist/checkout.js";
 
 export { parsePrepareEnrolmentCheckoutBody, resolveBootstrapBlockReason } from "./checkout-bootstrap-parse.ts";
 

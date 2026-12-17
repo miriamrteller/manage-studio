@@ -3,7 +3,7 @@ import { resolveOfferingPrice } from "./email-dist/pricing.js";
 import { enrolmentFirstPayment, hasDiscount } from "./email-dist/classCharge.js";
 import { resolveAllowedTokenRecipientEmails } from "./token-recipient.ts";
 import { pickActiveConsentTemplate } from "./studio-legal.ts";
-import type { EnrolmentCompletionContext, TermPriceView } from "./checkout-bootstrap-types.ts";
+import type { EnrolmentCompletionContext, TermPriceView } from "./email-dist/checkout.js";
 import { loadTermPrice, savedTermPrice } from "./payments/term-price.ts";
 import type { TermPriceSnapshot } from "./email-dist/termPricing.js";
 import {

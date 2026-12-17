@@ -1,6 +1,7 @@
 import { supabase } from '@/lib/supabase';
 import type { PhotoProduct } from '@shared/index';
 import type { PhotoOrderStatus } from './photoShopService';
+import type { PayDirectMethod, PayDirectWay } from '@shared/paymentMethods';
 
 /** What the client sees of a shoot's photo shop (get_client_photo_shop). No gallery id. */
 export interface ClientPhotoShopView {
@@ -93,16 +94,6 @@ export interface PlacedPhotoOrder {
  * Every way but card sends the order in now; it waits until the studio records the payment.
  */
 export type PhotoPayBy = 'card' | 'cash' | 'direct';
-
-/** A way to pay the studio directly that it switched on (Settings > Payment > Photo shop). */
-export type PayDirectMethod = 'bit' | 'bank' | 'cash' | 'cheque';
-export interface PayDirectWay {
-  method: PayDirectMethod;
-  /** Bit: the phone. Bank: the transfer details. Cash / cheque: instructions, or null. */
-  details: string | null;
-}
-/** Bit and bank transfer ask for a payment screenshot; cash and cheque just confirm. */
-export const PROOF_METHODS: readonly PayDirectMethod[] = ['bit', 'bank'];
 
 /** Pure: the ways the studio switched on, in order. */
 export function payDirectWays(shop: Pick<ClientPhotoShopView, 'pay_direct'>): PayDirectWay[] {

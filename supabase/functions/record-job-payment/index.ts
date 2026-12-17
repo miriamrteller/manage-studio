@@ -1,4 +1,5 @@
 import { z } from "npm:zod@4.6.7";
+import { MANUAL_PAYMENT_METHODS } from "../_shared/email-dist/paymentMethods.js";
 import { handleOptions, jsonResponse, internalError } from "../_shared/edge-runtime/cors.ts";
 import { createServiceClient, requireAuthUser } from "../_shared/edge-runtime/supabase.ts";
 import { enqueueDocument } from "../_shared/enqueue-document.ts";
@@ -17,7 +18,7 @@ import { sendNoDocumentPaymentConfirmation } from "../_shared/payments/send-paym
  */
 const BodySchema = z.object({
   request_id: z.string().guid(),
-  method: z.enum(["cash", "bank_transfer", "bit"]),
+  method: z.enum(MANUAL_PAYMENT_METHODS),
   note: z.string().max(500).optional(),
   /** YYYY-MM-DD the money was received; defaults to today. */
   paid_on: z.string().optional(),

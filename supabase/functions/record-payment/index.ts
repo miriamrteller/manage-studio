@@ -3,6 +3,7 @@ import { handleOptions, jsonResponse, internalError } from "../_shared/edge-runt
 import { createServiceClient, requireAuthUser } from "../_shared/edge-runtime/supabase.ts";
 import { resolveOfferingPrice } from "../_shared/email-dist/pricing.js";
 import { enrolmentFirstPayment } from "../_shared/email-dist/classCharge.js";
+import { MANUAL_PAYMENT_METHODS } from "../_shared/email-dist/paymentMethods.js";
 import { finalisePayment } from "../_shared/payments/finalise-payment.ts";
 import { recordManualRenewal } from "../_shared/payments/record-manual-renewal.ts";
 import { withMonitoring } from "../_shared/monitoring.ts";
@@ -14,7 +15,7 @@ import { loadTermPrice, saveTermPlan, savedTermPrice } from "../_shared/payments
 
 const RecordPaymentBodySchema = z.object({
   engagement_id: z.string().guid(),
-  method: z.enum(["cash", "bank_transfer", "bit"]),
+  method: z.enum(MANUAL_PAYMENT_METHODS),
   amount_minor: z.number().int().positive().optional(),
   note: z.string().max(500).optional(),
   /** Email the payer a "not a tax document" confirmation (invoicing "none" only). Default on. */

@@ -1,5 +1,6 @@
 import type { SupabaseClient } from "https://esm.sh/@supabase/supabase-js@2.105.3";
 import { z } from "npm:zod@4.6.7";
+import { MANUAL_PAYMENT_METHODS } from "../email-dist/paymentMethods.js";
 
 /**
  * Finance -> Payments -> "Record a payment" when it isn't linked to an enrolment, monthly plan,
@@ -20,7 +21,7 @@ export const StandalonePaymentSchema = z
       .optional(),
     offering_id: z.string().guid().optional(),
     amount_minor: z.number().int().positive(),
-    method: z.enum(["cash", "bank_transfer", "bit"]),
+    method: z.enum(MANUAL_PAYMENT_METHODS),
     note: z.string().max(500).optional(),
     paid_on: z.string().optional(),
     send_confirmation: z.boolean().optional(),

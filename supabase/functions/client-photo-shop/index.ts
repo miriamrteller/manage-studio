@@ -58,12 +58,8 @@ import {
 } from "../_shared/photo-shop/emails.ts";
 import { thankClientForProof } from "../_shared/client-thanks/send.ts";
 import { decodeProof, detectProofImageType, PROOF_BUCKET, PROOF_EXTENSION } from "../_shared/photo-shop/payment-proof.ts";
-import {
-  asksForProof,
-  isPayDirectMethod,
-  PROOF_METHODS,
-  studioPayDirect,
-} from "../_shared/photo-shop/pay-direct.ts";
+import { studioPayDirect } from "../_shared/photo-shop/pay-direct.ts";
+import { asksForProof, isPayDirectMethod, PROOF_METHODS } from "../_shared/email-dist/paymentMethods.js";
 
 const FEATURE = "billing:photo_shop";
 

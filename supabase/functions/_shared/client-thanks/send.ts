@@ -11,7 +11,8 @@ import { resolveEmailLanguage } from "../resolve-email-language.ts";
 import { tenantBaseUrl } from "../tenant-url.ts";
 import { buildEnrolmentPayUrl } from "../enrolment-pay-url.ts";
 import { buildClassDetailsForEmail } from "../build-enrolment-confirmation-payload.ts";
-import { payDirectHow, type PayDirectMethod, PROOF_METHODS } from "../photo-shop/pay-direct.ts";
+import { payDirectHow } from "../photo-shop/pay-direct.ts";
+import { type PayDirectMethod, PROOF_METHODS } from "../email-dist/paymentMethods.js";
 import { seedScope, type SeedTenant } from "../signed-template-seed.ts";
 import {
   buildClientEnrolThanksEmail,

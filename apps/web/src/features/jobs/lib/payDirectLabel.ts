@@ -1,5 +1,6 @@
 import type { TFunction } from 'i18next';
-import { joinWithOr, type PayDirectMethod } from '../services/clientPhotoShopService';
+import { joinWithOr } from '../services/clientPhotoShopService';
+import type { PayDirectMethod } from '@shared/paymentMethods';
 
 const P = 'pages.client_portal.photo_shop';
 

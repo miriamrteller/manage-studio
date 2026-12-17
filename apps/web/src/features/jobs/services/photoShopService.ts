@@ -357,15 +357,6 @@ export class PhotoShopService {
   }
 }
 
-export const BIT_PHONE_MAX = 30;
-/** Bank details and cash / cheque instructions, like the database check. */
-export const PAY_TEXT_MAX = 500;
-
-/** Keeps only what a phone number may hold (digits, spaces, + - ( )), like the database check. */
-export function bitPhoneInput(value: string): string {
-  return value.replace(/[^0-9+\-() ]/g, '').slice(0, BIT_PHONE_MAX);
-}
-
 /** https only, like deliver_job_photo_order(). */
 export function isDeliveryLink(value: string): boolean {
   return /^https:\/\/[^\s/]+\.[^\s/]+(\/\S*)?$/i.test(value.trim());

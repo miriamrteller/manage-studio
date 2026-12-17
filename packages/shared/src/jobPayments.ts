@@ -5,6 +5,10 @@
  * the remainder so deposit + balance === total exactly.
  */
 
+/** job_payment_requests.status. The database trigger enforces the moves between them. */
+export const JOB_PAYMENT_REQUEST_STATUSES = ['pending', 'sent', 'paid', 'cancelled', 'refunded_manual'] as const;
+export type JobPaymentRequestStatus = (typeof JOB_PAYMENT_REQUEST_STATUSES)[number];
+
 export interface DepositBalanceSplit {
   depositMinor: number;
   balanceMinor: number;

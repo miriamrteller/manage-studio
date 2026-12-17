@@ -8,7 +8,7 @@ import type { EnrolmentConstraints } from '../hooks/useEnrolmentContext';
 import { evaluateCheckoutPreparation } from '../lib/prepareEnrolmentCheckout';
 import { mapEnrolmentFlowError } from '../lib/mapEnrolmentFlowError';
 import { fetchCheckoutBootstrap } from '../lib/fetchCheckoutBootstrap';
-import type { CheckoutChargePayload } from '../lib/checkoutBootstrapTypes';
+import type { CheckoutChargePayload } from '@shared/checkout';
 import type { AgeOverrideState } from './useAgeOverride';
 import type { EnrolmentStep } from '../types/enrolmentStep';
 import type { TenantConfig } from '@/types/auth';

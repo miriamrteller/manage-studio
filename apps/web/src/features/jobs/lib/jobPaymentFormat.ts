@@ -1,5 +1,5 @@
 import { localeFor } from '@shared/format';
-import type { JobPaymentRequestStatus } from '../services/jobPaymentService';
+import type { JobPaymentRequestStatus } from '@shared/jobPayments';
 
 export function formatDueDate(isoDate: string | null, language: string): string {
   if (!isoDate) return '—';

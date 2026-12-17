@@ -8,7 +8,7 @@ import queryClient from '@/lib/query-client';
 import { useManualPaymentMethods } from '@/features/finance/hooks/useManualPaymentMethods';
 import { useLastManualMethod } from '@/features/finance/hooks/usePayableItems';
 import { NoDocumentConfirmationOption } from '@/features/finance/components/NoDocumentConfirmationOption';
-import type { ManualPaymentMethod } from '@/features/finance/lib/manualPaymentMethods';
+import type { ManualPaymentMethod } from '@shared/paymentMethods';
 import { invalidateAfterOfflinePayment } from '@/features/students/lib/offlinePaymentCaches';
 import {
   CardNotGivenError,

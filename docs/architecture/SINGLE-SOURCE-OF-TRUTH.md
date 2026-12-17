@@ -34,6 +34,9 @@ comes back, and names the file and line.
 | Term pricing | `packages/shared/src/termPricing.ts` |
 | Deposit and balance split | `packages/shared/src/jobPayments.ts` |
 | What clients owe | Rules: `packages/shared/src/owed.ts`. Amounts: the `owed` Edge Function (`supabase/functions/_shared/owed/load-owed.ts`), which all screens read through `useOwed` |
+| Class checkout request and answer | `packages/shared/src/checkout.ts` |
+| Payment ways (cash, bank transfer, Bit, cheque) and the pay-direct rules | `packages/shared/src/paymentMethods.ts` |
+| Payment request statuses | `packages/shared/src/jobPayments.ts` |
 | Photo shop cart total | `packages/shared/src/photoShop.ts` (mirrors the database, see below) |
 
 ## Done
@@ -59,25 +62,38 @@ comes back, and names the file and line.
   checkout and monthly billing. So a term-priced class waiting for payment now
   shows its term payment, and a failed month includes a one-off month amount.
 
+**Shapes and lists the app and the server share (third step).**
+
+- Checkout's request and answer were written twice, in the app and in the Edge
+  Functions, with a "keep in sync" note. They now live in `checkout.ts`.
+- The ways a studio is paid outside its card provider were listed in eight
+  places (Record a payment, imported receipts, invoicing, the pay-direct
+  settings and pages). The rule for which pay-direct ways a client sees was
+  written twice, slightly differently. All now use `paymentMethods.ts`.
+- Payment request statuses were listed twice; now in `jobPayments.ts`.
+- A guard fails when a type or list is declared in both `apps/web` and
+  `supabase/functions`. The ones still written twice are listed in the guard
+  and the list may only shrink.
+
 ## Next
 
 Money, in this order:
 
-1. **Checkout request and response types** are written twice, in
-   `apps/web/src/features/enrolment/lib/checkoutBootstrapTypes.ts` and
-   `supabase/functions/_shared/checkout-bootstrap-types.ts`. Move them to
-   `packages/shared`.
-2. **Discount totals** are stored twice on an enrolment: the lines
+1. **Discount totals** are stored twice on an enrolment: the lines
    (`discount_lines`) and their sums (`discount_minor`, `first_discount_minor`).
    Make the sums generated from the lines.
-3. **Photo shop and shop totals** are worked out in SQL and again in
+2. **Photo shop and shop totals** are worked out in SQL and again in
    TypeScript. Add a test that runs both on the same carts, or have the page ask
    the database for the total.
-4. **Photo shop prices** are copied from the studio's defaults to each shoot.
+3. **Photo shop prices** are copied from the studio's defaults to each shoot.
    Decide whether a shoot keeps its own price (a record) or follows the default
    (store nothing, read the default).
-5. **The renewal reminder email** shows the first payment, not the month due.
+4. **The renewal reminder email** shows the first payment, not the month due.
+5. **Provider lists** (`JOB_ONLINE_PAYMENT_PROVIDERS`, `PAIRABLE_INVOICING_PROVIDERS`,
+   `UNFINISHED_*_PROVIDERS`), the payment screenshot size limit and the imported
+   receipts batch size are written in both the app and the server.
 
 Then the other finance data (VAT rates and splits, payment totals, receipts),
 then the rest of the app (for example, `language === 'he' ? 'he-IL' : 'en-GB'`
-is written out about 50 times; dates have four formatters).
+is written out about 50 times; dates have four formatters; the other names in the
+guard's "still to move" list).

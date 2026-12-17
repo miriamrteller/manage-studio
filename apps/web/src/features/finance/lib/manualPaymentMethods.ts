@@ -1,13 +1,4 @@
-/**
- * Ways a studio is paid directly, recorded with "Record a payment" alongside its card provider.
- * Bit / PayBox is one option with one label (`payment_methods.bit`).
- */
-export const MANUAL_PAYMENT_METHODS = ['cash', 'bank_transfer', 'bit'] as const;
-export type ManualPaymentMethod = (typeof MANUAL_PAYMENT_METHODS)[number];
-
-export function isManualPaymentMethod(value: string | null | undefined): value is ManualPaymentMethod {
-  return (MANUAL_PAYMENT_METHODS as readonly string[]).includes(value ?? '');
-}
+import { MANUAL_PAYMENT_METHODS, type ManualPaymentMethod } from '@shared/paymentMethods';
 
 /**
  * Invoicing services that issue documents only with their own card charges (as

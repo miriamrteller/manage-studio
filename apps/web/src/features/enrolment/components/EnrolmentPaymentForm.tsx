@@ -7,7 +7,7 @@ import { useCurrentUser } from '@/hooks/useCurrentUser';
 import { useTenant } from '@/hooks/useTenant';
 import { CheckoutPaymentShell } from './CheckoutPaymentShell';
 import { ProviderCheckoutShell } from './EnrolmentCheckoutShells';
-import type { CheckoutChargePayload } from '../lib/checkoutBootstrapTypes';
+import type { CheckoutChargePayload } from '@shared/checkout';
 import { isHostedPageCheckoutReady } from '@/lib/tenantProviderRouting';
 
 interface BasePaymentFormProps {

@@ -1,34 +1,30 @@
 import { describe, it, expect } from 'vitest';
 import {
   guessClient,
-  offlineMethodFromSheet,
   rowState,
   type ClientContact,
   type ImportedIncome,
 } from '@/features/finance-admin/import/importedReceipts';
 import {
   importedPaymentRow,
-  offlineMethodFromSheet as edgeMethod,
   paidAtForIncomeDate,
   planImportedReceipt,
   SendImportedReceiptsSchema,
   type ImportedIncomeRow,
 } from '../../../../supabase/functions/_shared/payments/imported-receipt.ts';
+import { manualPaymentMethodFromText } from '@shared/paymentMethods';
 import { buildImportRows, guessColumns, type ImportSettings } from '@/features/finance-admin/import/importRows';
-
-const SHEET_METHODS = ['cash', 'Cash', 'BIT', 'Bit / PayBox', 'bank transfer', 'Bank', 'העברה בנקאית', 'מזומן', 'ביט', 'AD', '', null, 'cheque'];
 
 describe('method from the sheet', () => {
   it('reads cash, bank transfer and Bit, and leaves anything else to the studio', () => {
-    expect(offlineMethodFromSheet('BIT')).toBe('bit');
-    expect(offlineMethodFromSheet('bank transfer')).toBe('bank_transfer');
-    expect(offlineMethodFromSheet('מזומן')).toBe('cash');
-    expect(offlineMethodFromSheet('AD')).toBeNull();
-    expect(offlineMethodFromSheet(null)).toBeNull();
-  });
-
-  it('the screen and the edge function read every method the same way', () => {
-    for (const m of SHEET_METHODS) expect(offlineMethodFromSheet(m)).toBe(edgeMethod(m));
+    expect(manualPaymentMethodFromText('BIT')).toBe('bit');
+    expect(manualPaymentMethodFromText('Bit / PayBox')).toBe('bit');
+    expect(manualPaymentMethodFromText('bank transfer')).toBe('bank_transfer');
+    expect(manualPaymentMethodFromText('העברה בנקאית')).toBe('bank_transfer');
+    expect(manualPaymentMethodFromText('מזומן')).toBe('cash');
+    expect(manualPaymentMethodFromText('AD')).toBeNull();
+    expect(manualPaymentMethodFromText('cheque')).toBeNull();
+    expect(manualPaymentMethodFromText(null)).toBeNull();
   });
 });
 
