@@ -16,7 +16,7 @@ import { tenantBaseUrl } from "./tenant-url.ts";
 import { signUnsubscribeToken } from "./unsubscribe-token.ts";
 import { enrolLinkUrl, enrolReminderEmail } from "./email-dist/leadShare.js";
 import { parseEmailTexts } from "./email-dist/emailTexts.js";
-import { addDays, classOnDate, formatDay, formatTime, type ReminderOffering, type ReminderSession } from "./class-reminders.ts";
+import { addDays, classOnDate, formatDay, formatClassTime, type ReminderOffering, type ReminderSession } from "./class-reminders.ts";
 import {
   ENROL_AUTO,
   ENROL_DAYS_BEFORE_CLASS,
@@ -307,8 +307,8 @@ export async function runEnrolReminders(
       const c = classOnDate(offering, decision.classDate, sessions, isOff);
       if (c) {
         nextClass = {
-          en: `${formatDay(decision.classDate, "en")}, ${formatTime(c.occurrence.start_time, "en")}`,
-          he: `${formatDay(decision.classDate, "he")}, ${formatTime(c.occurrence.start_time, "he")}`,
+          en: `${formatDay(decision.classDate, "en")}, ${formatClassTime(c.occurrence.start_time, "en")}`,
+          he: `${formatDay(decision.classDate, "he")}, ${formatClassTime(c.occurrence.start_time, "he")}`,
         };
       }
     }

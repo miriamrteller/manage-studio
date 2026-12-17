@@ -6,6 +6,7 @@
  * It goes to the owner only, never to GitHub (the repository is public) and never to the
  * studio. The message text was already scrubbed in the app before it left the browser.
  */
+import { escapeHtml } from "./email-dist/leadShare.js";
 
 export const DEFAULT_SUPPORT_EMAIL = "support@opalswift.com";
 export const DEFAULT_SENTRY_EVENT_BASE = "https://opalswift.sentry.io/organizations/opalswift/eventids/";
@@ -45,14 +46,6 @@ export interface ProblemReportEmail {
   text: string;
 }
 
-export function escapeHtml(value: string): string {
-  return value
-    .replace(/&/g, "&amp;")
-    .replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;")
-    .replace(/"/g, "&quot;")
-    .replace(/'/g, "&#39;");
-}
 
 /** One line, no control characters: safe for a subject line and a table cell. */
 function oneLine(value: string, max: number): string {

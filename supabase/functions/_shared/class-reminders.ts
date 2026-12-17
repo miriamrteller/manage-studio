@@ -114,7 +114,7 @@ export function classOnDate(
 }
 
 /** "16:30:00" -> "16:30" (Hebrew) or "4:30" (English, as Israeli parents say it for afternoon classes). */
-export function formatTime(time: string, lang: "en" | "he"): string {
+export function formatClassTime(time: string, lang: "en" | "he"): string {
   const [h = "0", m = "00"] = time.split(":");
   const hour = Number(h);
   if (lang === "he") return `${String(hour).padStart(2, "0")}:${m}`;
@@ -191,7 +191,7 @@ export function childNames(classes: FamilyClass[]): string[] {
 }
 
 function timeRange(c: { startTime: string; endTime: string | null }, lang: "en" | "he"): string {
-  return formatTime(c.startTime, lang) + (c.endTime ? `–${formatTime(c.endTime, lang)}` : "");
+  return formatClassTime(c.startTime, lang) + (c.endTime ? `–${formatClassTime(c.endTime, lang)}` : "");
 }
 
 /**
@@ -212,13 +212,13 @@ export function familyMorningReminderEmail(input: FamilyEmailInput): { subject: 
     if (he) {
       lines.push(who ? `תזכורת: השיעור של ${who} (${first.className}) היום, ${time}.` : `תזכורת: השיעור (${first.className}) היום, ${time}.`);
       subject = who
-        ? `תזכורת: השיעור של ${who} (${first.className}) היום ב-${formatTime(first.startTime, "he")}`
-        : `תזכורת: ${first.className} היום ב-${formatTime(first.startTime, "he")}`;
+        ? `תזכורת: השיעור של ${who} (${first.className}) היום ב-${formatClassTime(first.startTime, "he")}`
+        : `תזכורת: ${first.className} היום ב-${formatClassTime(first.startTime, "he")}`;
     } else {
       lines.push(who ? `A reminder that ${who}'s class (${first.className}) is today at ${time}.` : `A reminder that ${first.className} is today at ${time}.`);
       subject = who
-        ? `Reminder: ${who}'s class (${first.className}) today at ${formatTime(first.startTime, "en")}`
-        : `Reminder: ${first.className} today at ${formatTime(first.startTime, "en")}`;
+        ? `Reminder: ${who}'s class (${first.className}) today at ${formatClassTime(first.startTime, "en")}`
+        : `Reminder: ${first.className} today at ${formatClassTime(first.startTime, "en")}`;
     }
   } else {
     const who = joinNames(names, input.lang);
@@ -228,8 +228,8 @@ export function familyMorningReminderEmail(input: FamilyEmailInput): { subject: 
       lines.push(`- ${n ? `${n}: ` : ""}${c.className}, ${timeRange(c, input.lang)}`);
     }
     subject = he
-      ? `תזכורת: השיעורים${who ? ` של ${who}` : ""} היום מ-${formatTime(first.startTime, "he")}`
-      : `Reminder: ${who ? `${who}'s classes` : "classes"} today from ${formatTime(first.startTime, "en")}`;
+      ? `תזכורת: השיעורים${who ? ` של ${who}` : ""} היום מ-${formatClassTime(first.startTime, "he")}`
+      : `Reminder: ${who ? `${who}'s classes` : "classes"} today from ${formatClassTime(first.startTime, "en")}`;
   }
   lines.push("");
   const places = [...new Set(classes.map((c) => c.location).filter((l): l is string => !!l))];

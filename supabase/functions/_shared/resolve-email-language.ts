@@ -1,6 +1,8 @@
 import type { SupabaseClient } from "https://esm.sh/@supabase/supabase-js@2.105.3";
 
-export type EmailLanguage = "en" | "he";
+import type { EmailLanguage } from "./email-dist/i18n/email.js";
+
+export type { EmailLanguage };
 
 export function parseEmailLanguage(value: unknown): EmailLanguage | null {
   return value === "he" || value === "en" ? value : null;

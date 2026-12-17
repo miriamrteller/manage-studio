@@ -10,7 +10,7 @@
  * - The parents' email is English then Hebrew, like every class email (2 Dec 2026).
  */
 import { bilingualEmail, type EmailText } from "./bilingual-email.ts";
-import { formatTime } from "./class-reminders.ts";
+import { formatClassTime } from "./class-reminders.ts";
 import { isolate } from "./bidi.ts";
 
 /** Enrolments in these states can be moved (not cancelled or withdrawn). */
@@ -51,7 +51,7 @@ const DAYS = {
 /** "Tuesday at 5:00" / "יום שלישי ב-17:00", or "" with no fixed day. */
 export function whenText(c: MoveClass, lang: "en" | "he"): string {
   const day = c.day_of_week != null ? DAYS[lang][c.day_of_week] : null;
-  const time = c.start_time ? formatTime(c.start_time, lang) : null;
+  const time = c.start_time ? formatClassTime(c.start_time, lang) : null;
   if (lang === "he") {
     if (day && time) return `יום ${day} ב-${time}`;
     if (day) return `יום ${day}`;
