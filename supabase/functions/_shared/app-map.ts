@@ -1099,6 +1099,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "They get a link to your form from you, and replies come to your email. It does not sign them up for anything.",
      "First name (optional)",
      "Phone, for WhatsApp (optional)",
+     "Write your own words. The greeting with their name, the Open the form button and the link are added for you.",
      "Send by email",
      "Email these instructions to my web person",
      "their email address",
@@ -1115,6 +1116,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "הם יקבלו מכם קישור לטופס, ותשובות יגיעו לאימייל שלכם. זה לא רושם אותם לשום דבר.",
      "שם פרטי (לא חובה)",
      "טלפון לוואטסאפ (לא חובה)",
+     "כתבו את המילים שלכם. הפתיחה עם השם, כפתור פתיחת הטופס והקישור מתווספים לבד.",
      "שליחה באימייל",
      "שליחת ההוראות במייל לאחראי האתר",
      "כתובת האימייל שלו",
@@ -3463,6 +3465,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "They get a link to your form from you, and replies come to your email. It does not sign them up for anything.",
      "First name (optional)",
      "Phone, for WhatsApp (optional)",
+     "Write your own words. The greeting with their name, the Open the form button and the link are added for you.",
      "Send by email",
      "Email these instructions to my web person",
      "their email address",
@@ -3479,6 +3482,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "הם יקבלו מכם קישור לטופס, ותשובות יגיעו לאימייל שלכם. זה לא רושם אותם לשום דבר.",
      "שם פרטי (לא חובה)",
      "טלפון לוואטסאפ (לא חובה)",
+     "כתבו את המילים שלכם. הפתיחה עם השם, כפתור פתיחת הטופס והקישור מתווספים לבד.",
      "שליחה באימייל",
      "שליחת ההוראות במייל לאחראי האתר",
      "כתובת האימייל שלו",
@@ -3910,6 +3914,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "They get a link to your form from you, and replies come to your email. It does not sign them up for anything.",
      "First name (optional)",
      "Phone, for WhatsApp (optional)",
+     "Write your own words. The greeting with their name, the Open the form button and the link are added for you.",
      "Send by email",
      "Email these instructions to my web person",
      "their email address",
@@ -3925,10 +3930,33 @@ export const APP_PAGES: Record<string, AppPage> = {
      "הם יקבלו מכם קישור לטופס, ותשובות יגיעו לאימייל שלכם. זה לא רושם אותם לשום דבר.",
      "שם פרטי (לא חובה)",
      "טלפון לוואטסאפ (לא חובה)",
+     "כתבו את המילים שלכם. הפתיחה עם השם, כפתור פתיחת הטופס והקישור מתווספים לבד.",
      "שליחה באימייל",
      "שליחת ההוראות במייל לאחראי האתר",
      "כתובת האימייל שלו",
      "שליחת ההוראות"
+    ]
+   },
+   {
+    "part": "Edit email section",
+    "shared": true,
+    "en": [
+     "Write your own words. The greeting with their name, the details, the button and the link are added for you.",
+     "For example: See you in the studio!",
+     "… (written for you)",
+     "We couldn't write the … just now, so it still has the earlier words. You can change it yourself.",
+     "Use our standard text",
+     "Saved when you press Send, and used every time you send this email.",
+     "Could not save your words. Please try again."
+    ],
+    "he": [
+     "כתבו את המילים שלכם. הפתיחה עם השם, הפרטים, הכפתור והקישור מתווספים לבד.",
+     "למשל: נתראה בסטודיו!",
+     "… (נכתב בשבילכם)",
+     "לא הצלחנו לכתוב את ה… כרגע, אז נשאר הטקסט הקודם. אפשר לשנות אותו בעצמכם.",
+     "חזרה לטקסט הרגיל שלנו",
+     "נשמר כשלוחצים על שליחה, ומשמש בכל פעם ששולחים את האימייל הזה.",
+     "לא הצלחנו לשמור את הטקסט. נסו שוב."
     ]
    }
   ]
@@ -4086,6 +4114,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "They get a link to your form from you, and replies come to your email. It does not sign them up for anything.",
      "First name (optional)",
      "Phone, for WhatsApp (optional)",
+     "Write your own words. The greeting with their name, the Open the form button and the link are added for you.",
      "Send by email",
      "Email these instructions to my web person",
      "their email address",
@@ -4101,10 +4130,33 @@ export const APP_PAGES: Record<string, AppPage> = {
      "הם יקבלו מכם קישור לטופס, ותשובות יגיעו לאימייל שלכם. זה לא רושם אותם לשום דבר.",
      "שם פרטי (לא חובה)",
      "טלפון לוואטסאפ (לא חובה)",
+     "כתבו את המילים שלכם. הפתיחה עם השם, כפתור פתיחת הטופס והקישור מתווספים לבד.",
      "שליחה באימייל",
      "שליחת ההוראות במייל לאחראי האתר",
      "כתובת האימייל שלו",
      "שליחת ההוראות"
+    ]
+   },
+   {
+    "part": "Edit email section",
+    "shared": true,
+    "en": [
+     "Write your own words. The greeting with their name, the details, the button and the link are added for you.",
+     "For example: See you in the studio!",
+     "… (written for you)",
+     "We couldn't write the … just now, so it still has the earlier words. You can change it yourself.",
+     "Use our standard text",
+     "Saved when you press Send, and used every time you send this email.",
+     "Could not save your words. Please try again."
+    ],
+    "he": [
+     "כתבו את המילים שלכם. הפתיחה עם השם, הפרטים, הכפתור והקישור מתווספים לבד.",
+     "למשל: נתראה בסטודיו!",
+     "… (נכתב בשבילכם)",
+     "לא הצלחנו לכתוב את ה… כרגע, אז נשאר הטקסט הקודם. אפשר לשנות אותו בעצמכם.",
+     "חזרה לטקסט הרגיל שלנו",
+     "נשמר כשלוחצים על שליחה, ומשמש בכל פעם ששולחים את האימייל הזה.",
+     "לא הצלחנו לשמור את הטקסט. נסו שוב."
     ]
    }
   ]
@@ -5516,6 +5568,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "They get a link to your form from you, and replies come to your email. It does not sign them up for anything.",
      "First name (optional)",
      "Phone, for WhatsApp (optional)",
+     "Write your own words. The greeting with their name, the Open the form button and the link are added for you.",
      "Send by email",
      "Email these instructions to my web person",
      "their email address",
@@ -5532,6 +5585,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "הם יקבלו מכם קישור לטופס, ותשובות יגיעו לאימייל שלכם. זה לא רושם אותם לשום דבר.",
      "שם פרטי (לא חובה)",
      "טלפון לוואטסאפ (לא חובה)",
+     "כתבו את המילים שלכם. הפתיחה עם השם, כפתור פתיחת הטופס והקישור מתווספים לבד.",
      "שליחה באימייל",
      "שליחת ההוראות במייל לאחראי האתר",
      "כתובת האימייל שלו",
