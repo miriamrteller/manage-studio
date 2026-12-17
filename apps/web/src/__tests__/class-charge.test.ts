@@ -15,7 +15,7 @@ import {
 import { makeGrowFakeService } from './helpers/growFakeService';
 import { loadEnrolmentFirstPayment } from '../../../../supabase/functions/_shared/payments/enrolment-first-payment.ts';
 import { resolveEnrolmentPaymentEmailDetails } from '../../../../supabase/functions/_shared/enrolment-payment-email.ts';
-import { owedItemsFrom } from '@/features/finance-admin/lib/owed';
+import { loadOwedItems } from '../../../../supabase/functions/_shared/owed/load-owed.ts';
 import { openItemsFrom } from '@/features/finance/hooks/usePayableItems';
 
 const TENANT = '00000000-0000-0000-0000-0000000000aa';
@@ -125,24 +125,23 @@ describe('every reader gives the same first payment as checkout', () => {
     expect(item.amountMinor).toBe(checkoutAmount);
   });
 
-  it('Owed to you', () => {
-    const [item] = owedItemsFrom({
-      requests: [],
-      engagements: [
-        {
-          ...engagement,
-          billing_status: null,
-          created_at: '2026-12-01T00:00:00Z',
-          updated_at: null,
-          person: { name: 'Pupil' },
-          offering: { name: 'Ballet', price_minor: CLASS_PRICE, currency: 'ILS' },
-        },
-      ],
-      engagementsWithRequests: new Set(),
-      photoOrderRequests: new Set(),
-      proofs: new Set(),
-      defaultCurrency: 'ILS',
+  it('Owed to you', async () => {
+    const { service } = makeGrowFakeService({
+      tables: {
+        engagements: [
+          {
+            ...engagement,
+            billing_status: null,
+            created_at: '2026-12-01T00:00:00Z',
+            updated_at: null,
+            person: { name: 'Pupil' },
+            offering: { name: 'Ballet', price_minor: CLASS_PRICE, currency: 'ILS' },
+            billing_schedule: null,
+          },
+        ],
+      },
     });
+    const [item] = await loadOwedItems(service, { tenantId: TENANT, currency: 'ILS', personId: null });
     expect(item.amountMinor).toBe(checkoutAmount);
   });
 });

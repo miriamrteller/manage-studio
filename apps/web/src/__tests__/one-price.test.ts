@@ -12,7 +12,7 @@ import {
   withOwnMonthlyPrice,
 } from '@shared/classCharge';
 import { computeTermPrice, type TermPrice } from '@shared/termPricing';
-import { owedItemsFrom } from '@/features/finance-admin/lib/owed';
+import { owedItemsFrom } from '@shared/owed';
 import { openItemsFrom } from '@/features/finance/hooks/usePayableItems';
 import { recordPaymentRequest } from '@/features/finance/components/RecordAnyPaymentForm';
 

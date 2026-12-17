@@ -1,0 +1,161 @@
+import type { SupabaseClient } from "https://esm.sh/@supabase/supabase-js@2.105.3";
+import {
+  owedItemsFrom,
+  type OwedBalanceRow,
+  type OwedEngagementRow,
+  type OwedItem,
+  type OwedRequestRow,
+} from "../email-dist/owed.js";
+import { loadEnrolmentFirstPayment } from "../payments/enrolment-first-payment.ts";
+import { resolveMonthAmount } from "../payments/month-amount.ts";
+import { israelDate } from "../payments/term-price.ts";
+
+const REQUEST_COLUMNS =
+  "id, label, amount_minor, currency, status, due_date, sent_at, created_at, public_token, class_card_id, shop_order_id, " +
+  "engagement:engagements!inner(id, person_id, person:people(name), offering:offerings(name))";
+
+const ENGAGEMENT_COLUMNS =
+  "id, person_id, status, billing_status, created_at, updated_at, " +
+  "person:people(name), offering:offerings(name, price_minor, currency), " +
+  "billing_schedule:billing_schedules(id, last_attempt_at)";
+
+/** Months paid in parts, with something still to pay (owner, 17 Dec 2026). */
+const BALANCE_COLUMNS =
+  "engagement_id, period, due_minor, paid_minor, left_minor, first_paid_at, " +
+  "engagement:engagements!inner(id, person_id, status, person:people(name), offering:offerings(name, currency))";
+
+/** Ids in chunks, so a long list never makes a URL too long. */
+const CHUNK = 150;
+
+interface EngagementRow extends Omit<OwedEngagementRow, "last_attempt_at" | "owed_minor" | "offering"> {
+  offering: { name: string | null; price_minor: number | null; currency: string | null } | null;
+  billing_schedule: ScheduleRow | ScheduleRow[] | null;
+}
+
+interface ScheduleRow {
+  id: string;
+  last_attempt_at: string | null;
+}
+
+function scheduleOf(row: EngagementRow): ScheduleRow | null {
+  const schedule = row.billing_schedule;
+  return (Array.isArray(schedule) ? schedule[0] : schedule) ?? null;
+}
+
+function chunks<T>(list: T[]): T[][] {
+  return Array.from({ length: Math.ceil(list.length / CHUNK) }, (_, i) => list.slice(i * CHUNK, (i + 1) * CHUNK));
+}
+
+async function idsIn(
+  service: SupabaseClient,
+  table: string,
+  column: string,
+  ids: string[],
+  onlyProofsSent = false,
+): Promise<Set<string>> {
+  const found = new Set<string>();
+  await Promise.all(
+    chunks(ids).map(async (chunk) => {
+      let query = service.from(table).select(column).in(column, chunk);
+      if (onlyProofsSent) query = query.not("proof_sent_at", "is", null);
+      const { data, error } = await query;
+      if (error) throw error;
+      for (const row of (data ?? []) as unknown as Record<string, string | null>[]) {
+        const id = row[column];
+        if (id) found.add(id);
+      }
+    }),
+  );
+  return found;
+}
+
+/** What one enrolment owes now, by the rules checkout and monthly billing charge with. */
+async function owedByEngagement(
+  service: SupabaseClient,
+  row: EngagementRow,
+  hasRequest: boolean,
+): Promise<number> {
+  const classPriceMinor = row.offering?.price_minor;
+  if (classPriceMinor == null) return 0;
+  if (row.status === "pending_payment") {
+    return hasRequest ? 0 : (await loadEnrolmentFirstPayment(service, row.id, classPriceMinor)).amountMinor;
+  }
+  const schedule = scheduleOf(row);
+  if (row.billing_status !== "past_due" || !schedule) return 0;
+  const period = israelDate(schedule.last_attempt_at ?? new Date()).slice(0, 7);
+  return (await resolveMonthAmount(service, { scheduleId: schedule.id, period, classPriceMinor })).amountMinor;
+}
+
+export async function loadOwedItems(
+  service: SupabaseClient,
+  input: { tenantId: string; currency: string; personId: string | null },
+): Promise<OwedItem[]> {
+  let requestQuery = service
+    .from("job_payment_requests")
+    .select(REQUEST_COLUMNS)
+    .eq("tenant_id", input.tenantId)
+    .in("status", ["pending", "sent"]);
+
+  let waitingQuery = service
+    .from("engagements")
+    .select(ENGAGEMENT_COLUMNS)
+    .eq("status", "pending_payment")
+    .eq("tenant_id", input.tenantId);
+  let failedQuery = service
+    .from("engagements")
+    .select(ENGAGEMENT_COLUMNS)
+    .eq("status", "active")
+    .eq("billing_status", "past_due")
+    .eq("tenant_id", input.tenantId);
+  let balanceQuery = service
+    .from("enrolment_month_balances")
+    .select(BALANCE_COLUMNS)
+    .eq("tenant_id", input.tenantId)
+    .gt("left_minor", 0);
+  if (input.personId) {
+    balanceQuery = balanceQuery.eq("engagement.person_id", input.personId);
+    requestQuery = requestQuery.eq("engagement.person_id", input.personId);
+    waitingQuery = waitingQuery.eq("person_id", input.personId);
+    failedQuery = failedQuery.eq("person_id", input.personId);
+  }
+
+  const [requestsResult, waitingResult, failedResult, balancesResult] = await Promise.all([
+    requestQuery,
+    waitingQuery,
+    failedQuery,
+    balanceQuery,
+  ]);
+  for (const result of [requestsResult, waitingResult, failedResult, balancesResult]) {
+    if (result.error) throw result.error;
+  }
+  const balances = (balancesResult.data ?? []) as unknown as OwedBalanceRow[];
+  const requests = (requestsResult.data ?? []) as unknown as OwedRequestRow[];
+  const engagementRows = [...(waitingResult.data ?? []), ...(failedResult.data ?? [])] as unknown as EngagementRow[];
+
+  const requestIds = requests.map((r) => r.id);
+  const pendingIds = engagementRows.filter((e) => e.status === "pending_payment").map((e) => e.id);
+  const [engagementsWithRequests, photoOrderRequests, requestProofs, engagementProofs] = await Promise.all([
+    idsIn(service, "job_payment_requests", "engagement_id", pendingIds),
+    idsIn(service, "job_photo_orders", "job_payment_request_id", requestIds),
+    idsIn(service, "client_payment_proofs", "payment_request_id", requestIds, true),
+    idsIn(service, "client_payment_proofs", "engagement_id", pendingIds, true),
+  ]);
+
+  const engagements: OwedEngagementRow[] = await Promise.all(
+    engagementRows.map(async (row) => ({
+      ...row,
+      last_attempt_at: scheduleOf(row)?.last_attempt_at ?? null,
+      owed_minor: await owedByEngagement(service, row, engagementsWithRequests.has(row.id)),
+    })),
+  );
+
+  return owedItemsFrom({
+    requests,
+    engagements,
+    engagementsWithRequests,
+    photoOrderRequests,
+    proofs: new Set([...requestProofs, ...engagementProofs]),
+    defaultCurrency: input.currency,
+    balances,
+  });
+}

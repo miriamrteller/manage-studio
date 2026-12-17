@@ -33,6 +33,7 @@ comes back, and names the file and line.
 | What an enrolment is charged (discounts, first payment, each month) | `packages/shared/src/classCharge.ts` |
 | Term pricing | `packages/shared/src/termPricing.ts` |
 | Deposit and balance split | `packages/shared/src/jobPayments.ts` |
+| What clients owe | Rules: `packages/shared/src/owed.ts`. Amounts: the `owed` Edge Function (`supabase/functions/_shared/owed/load-owed.ts`), which all screens read through `useOwed` |
 | Photo shop cart total | `packages/shared/src/photoShop.ts` (mirrors the database, see below) |
 
 ## Done
@@ -60,28 +61,32 @@ comes back, and names the file and line.
 - About 45 hand-written ×100 and ÷100 conversions, in the app, the emails and
   the payment provider adapters, now use `money.ts`.
 
+**What is owed (second step).**
+
+- Owed to you, a client's Owes box, the clients list and Home worked out what
+  is owed in the browser, with their own copy of the charge rules. They now all
+  read one answer from the `owed` Edge Function, which uses the same loaders as
+  checkout and monthly billing. So a term-priced class waiting for payment now
+  shows its term payment, and a failed month includes a one-off month amount.
+
 ## Next
 
 Money, in this order:
 
-1. **What is owed** is worked out in the browser from several tables. Move it to
-   one database view that Owed to you, the client page and Home all read. This
-   also covers a term-priced class whose family has not picked a plan yet (today
-   it shows the class price until they open checkout) and one-off month amounts.
-2. **Checkout request and response types** are written twice, in
+1. **Checkout request and response types** are written twice, in
    `apps/web/src/features/enrolment/lib/checkoutBootstrapTypes.ts` and
    `supabase/functions/_shared/checkout-bootstrap-types.ts`. Move them to
    `packages/shared`.
-3. **Discount totals** are stored twice on an enrolment: the lines
+2. **Discount totals** are stored twice on an enrolment: the lines
    (`discount_lines`) and their sums (`discount_minor`, `first_discount_minor`).
    Make the sums generated from the lines.
-4. **Photo shop and shop totals** are worked out in SQL and again in
+3. **Photo shop and shop totals** are worked out in SQL and again in
    TypeScript. Add a test that runs both on the same carts, or have the page ask
    the database for the total.
-5. **Photo shop prices** are copied from the studio's defaults to each shoot.
+4. **Photo shop prices** are copied from the studio's defaults to each shoot.
    Decide whether a shoot keeps its own price (a record) or follows the default
    (store nothing, read the default).
-6. **The renewal reminder email** shows the first payment, not the month due.
+5. **The renewal reminder email** shows the first payment, not the month due.
 
 Then the other finance data (VAT rates and splits, payment totals, receipts),
 then the rest of the app (for example, `language === 'he' ? 'he-IL' : 'en-GB'`

@@ -1,0 +1,138 @@
+/**
+ * What clients owe the studio (owner, 16 Dec 2026: "a clear and thoughtful place"). The `owed`
+ * Edge Function works it out with the same charge rules as checkout and monthly billing, and
+ * Finance > Owed to you, the Owes box on a client's page and Home's money line all read it.
+ *
+ * Owed means:
+ * - a payment request not yet paid (project payments, bookings, photo orders, shop orders,
+ *   class cards): status pending or sent;
+ * - a class place waiting for its first payment (pending_payment, with no payment request);
+ * - a monthly payment that failed (billing_status past_due);
+ * - what is left of a month (or of the term) paid in parts (owner, 17 Dec 2026).
+ */
+export type OwedKind = 'request' | 'class_place' | 'monthly_failed' | 'month_part';
+/** What a payment request is for, so the line says so in the studio's own words. */
+export type OwedFor = 'class_card' | 'shop_order' | 'photo_order' | 'other';
+export interface OwedItem {
+    /** The key RecordAnyPaymentForm uses for the same item (job:<id>, first:<id>, monthly:<id>). */
+    key: string;
+    kind: OwedKind;
+    personId: string;
+    personName: string;
+    /** What it is: the request's own label, or the class name. */
+    name: string;
+    /** For requests: what kind of sale it belongs to. */
+    forWhat: OwedFor | null;
+    /** The package, service or class it belongs to, when that adds something. */
+    context: string | null;
+    amountMinor: number;
+    currency: string;
+    /** Owed since (YYYY-MM-DD or ISO): when it was asked for, or when the charge failed. */
+    since: string;
+    /** Due date the studio set (requests only), else null. */
+    dueDate: string | null;
+    requestId: string | null;
+    engagementId: string;
+    publicToken: string | null;
+    /** The client sent a payment screenshot that waits for the studio to confirm. */
+    proofSent: boolean;
+    /** Paid in parts: the month (YYYY-MM, or 'term'), what it cost and what is in so far. */
+    period?: string | null;
+    dueMinor?: number | null;
+    paidMinor?: number | null;
+}
+export interface OwedClient {
+    personId: string;
+    personName: string;
+    totalMinor: number;
+    currency: string;
+    /** The oldest item's date: how long they have owed. */
+    since: string;
+    items: OwedItem[];
+}
+export interface OwedRequestRow {
+    id: string;
+    label: string;
+    amount_minor: number;
+    currency: string | null;
+    status: string;
+    due_date: string | null;
+    sent_at: string | null;
+    created_at: string;
+    public_token: string | null;
+    class_card_id: string | null;
+    shop_order_id: string | null;
+    engagement: {
+        id: string;
+        person_id: string;
+        person: {
+            name: string | null;
+        } | null;
+        offering: {
+            name: string | null;
+        } | null;
+    } | null;
+}
+export interface OwedEngagementRow {
+    id: string;
+    person_id: string;
+    status: string;
+    billing_status: string | null;
+    created_at: string;
+    updated_at: string | null;
+    person: {
+        name: string | null;
+    } | null;
+    offering: {
+        name: string | null;
+        currency: string | null;
+    } | null;
+    /** When the last monthly charge was tried (failed monthly payments). */
+    last_attempt_at: string | null;
+    /** What it owes now, worked out with the same rules as checkout and monthly billing. */
+    owed_minor: number;
+}
+/** enrolment_month_balances: a month paid in parts, with what is left. */
+export interface OwedBalanceRow {
+    engagement_id: string;
+    period: string;
+    due_minor: number;
+    paid_minor: number;
+    left_minor: number;
+    first_paid_at: string | null;
+    engagement: {
+        id: string;
+        person_id: string;
+        status: string;
+        person: {
+            name: string | null;
+        } | null;
+        offering: {
+            name: string | null;
+            currency: string | null;
+        } | null;
+    } | null;
+}
+export interface OwedInputs {
+    requests: OwedRequestRow[];
+    engagements: OwedEngagementRow[];
+    /** Engagements that have any payment request (any status): their requests say what is owed. */
+    engagementsWithRequests: ReadonlySet<string>;
+    /** Payment requests that came from a photo order. */
+    photoOrderRequests: ReadonlySet<string>;
+    /** Request ids and engagement ids with a payment screenshot waiting to be confirmed. */
+    proofs: ReadonlySet<string>;
+    defaultCurrency: string;
+    /** Months paid in parts (optional: older callers and tests). */
+    balances?: OwedBalanceRow[];
+}
+/** Every item owed. Items worth nothing are left out. */
+export declare function owedItemsFrom(input: OwedInputs): OwedItem[];
+/** Pure: items grouped by client, oldest debt first (ties: biggest first), items oldest first. */
+export declare function groupOwedByClient(items: OwedItem[]): OwedClient[];
+export type OwedSort = 'oldest' | 'biggest' | 'name';
+/** Pure: the clients to show for a search and a sort. */
+export declare function filterOwedClients(clients: OwedClient[], search: string, sort: OwedSort): OwedClient[];
+/** Pure: the total of a list of clients (all in the studio's currency). */
+export declare function owedTotalMinor(clients: OwedClient[]): number;
+//# sourceMappingURL=owed.d.ts.map

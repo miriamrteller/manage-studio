@@ -51,6 +51,7 @@ function copiesOutsideHome({ home, matches }: Rule): string[] {
 const MONEY_HOME = 'packages/shared/src/money.ts';
 const FORMAT_HOME = 'packages/shared/src/format.ts';
 const CLASS_CHARGE_HOME = 'packages/shared/src/classCharge.ts';
+const OWED_HOME = 'packages/shared/src/owed.ts';
 
 const PERCENTAGE = /percent|pct|rate|\w\s*\/\s*\w+\)\s*\*\s*100/i;
 
@@ -98,5 +99,13 @@ describe('what an enrolment is charged has one home', () => {
   it('declares the discount line type only in packages/shared/src/classCharge.ts', () => {
     const matches = (line: string) => /(interface|type)\s+ClassDiscountLine\b/.test(line);
     expect(copiesOutsideHome({ home: CLASS_CHARGE_HOME, matches })).toEqual([]);
+  });
+});
+
+describe('what clients owe has one home', () => {
+  it('defines what counts as owed, and its shape, only in packages/shared/src/owed.ts', () => {
+    const matches = (line: string) =>
+      /function\s+(owedItemsFrom|groupOwedByClient|owedTotalMinor)\b/.test(line) || /\b(interface\s+Owed(Item|Client)\b|type\s+Owed(Item|Client)\s*=)/.test(line);
+    expect(copiesOutsideHome({ home: OWED_HOME, matches })).toEqual([]);
   });
 });

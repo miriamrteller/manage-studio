@@ -360,6 +360,12 @@ enabled = true
 verify_jwt = true
 entrypoint = "./functions/send-admin-enrolment-link/index.ts"
 
+[functions.owed]
+enabled = true
+# Sign-in checked in-function (requireAuthUser / auth.getUser).
+verify_jwt = false
+entrypoint = "./functions/owed/index.ts"
+
 [functions.move-students]
 enabled = true
 verify_jwt = true

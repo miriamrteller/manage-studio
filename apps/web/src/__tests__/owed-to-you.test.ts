@@ -12,8 +12,10 @@ import {
   type OwedEngagementRow,
   type OwedInputs,
   type OwedRequestRow,
-} from '@/features/finance-admin/lib/owed';
+} from '@shared/owed';
 import { payLinkFor } from '@/features/finance-admin/components/OwedItemRow';
+import { makeGrowFakeService } from './helpers/growFakeService';
+import { loadOwedItems } from '../../../../supabase/functions/_shared/owed/load-owed.ts';
 
 const request = (over: Partial<OwedRequestRow> & { id: string; person: string }): OwedRequestRow => ({
   label: 'Deposit',
@@ -35,12 +37,10 @@ const engagement = (over: Partial<OwedEngagementRow> & { id: string; person_id: 
   billing_status: null,
   created_at: '2026-12-10T08:00:00Z',
   updated_at: null,
-  discount_minor: 0,
-  first_discount_minor: 0,
-  discount_lines: [],
   person: { name: over.person_id.toUpperCase() },
-  offering: { name: 'Ballet Tuesday', price_minor: 32000, currency: 'ILS' },
-  billing_schedule: null,
+  offering: { name: 'Ballet Tuesday', currency: 'ILS' },
+  last_attempt_at: null,
+  owed_minor: 32000,
   ...over,
 });
 
@@ -78,12 +78,14 @@ describe('what clients owe', () => {
     expect(items[0].since).toBe('2026-11-12T10:00:00Z');
   });
 
-  it('a class place waiting for payment owes its first payment, less discounts', () => {
-    const items = owedItemsFrom(
-      inputs({ engagements: [engagement({ id: 'e1', person_id: 'a', discount_minor: 3200, first_discount_minor: 1000 })] }),
-    );
+  it('a class place waiting for payment owes what checkout will charge', () => {
+    const items = owedItemsFrom(inputs({ engagements: [engagement({ id: 'e1', person_id: 'a', owed_minor: 27800 })] }));
     expect(items).toHaveLength(1);
-    expect(items[0]).toMatchObject({ key: 'first:e1', kind: 'class_place', amountMinor: 32000 - 3200 - 1000 });
+    expect(items[0]).toMatchObject({ key: 'first:e1', kind: 'class_place', amountMinor: 27800 });
+  });
+
+  it('leaves out anything that owes nothing', () => {
+    expect(owedItemsFrom(inputs({ engagements: [engagement({ id: 'e1', person_id: 'a', owed_minor: 0 })] }))).toEqual([]);
   });
 
   it('a waiting place with a payment request is owed through the request, never twice', () => {
@@ -97,7 +99,7 @@ describe('what clients owe', () => {
     expect(items.map((i) => i.key)).toEqual(['job:r1']);
   });
 
-  it('a failed monthly payment owes one month, less the class discount', () => {
+  it('a failed monthly payment owes that month', () => {
     const items = owedItemsFrom(
       inputs({
         engagements: [
@@ -106,8 +108,8 @@ describe('what clients owe', () => {
             person_id: 'b',
             status: 'active',
             billing_status: 'past_due',
-            discount_minor: 2000,
-            billing_schedule: [{ last_attempt_at: '2026-12-01T05:00:00Z' }],
+            owed_minor: 30000,
+            last_attempt_at: '2026-12-01T05:00:00Z',
           }),
           engagement({ id: 'e3', person_id: 'b', status: 'active', billing_status: 'current' }),
         ],
@@ -163,5 +165,117 @@ describe('what clients owe', () => {
 
   it('builds the public pay link of a request', () => {
     expect(payLinkFor('abc', 'https://studio.example')).toBe('https://studio.example/pay/abc');
+  });
+});
+
+describe('what clients owe, worked out on the server', () => {
+  const TENANT = 'tenant-1';
+  const ballet = { name: 'Ballet Tuesday', price_minor: 32000, currency: 'ILS' };
+  const enrolment = (over: Record<string, unknown> & { id: string; person_id: string }) => ({
+    tenant_id: TENANT,
+    status: 'pending_payment',
+    billing_status: null,
+    created_at: '2026-12-10T08:00:00Z',
+    updated_at: null,
+    discount_minor: 0,
+    first_discount_minor: 0,
+    discount_lines: [],
+    term_price: null,
+    person: { name: over.person_id.toUpperCase() },
+    offering: ballet,
+    billing_schedule: null,
+    ...over,
+  });
+  const load = (tables: Record<string, Record<string, unknown>[]>, personId: string | null = null) =>
+    loadOwedItems(makeGrowFakeService({ tables }).service, { tenantId: TENANT, currency: 'ILS', personId });
+
+  it('a waiting class place owes its first payment, less its discounts', async () => {
+    const items = await load({
+      engagements: [enrolment({ id: 'e1', person_id: 'a', discount_minor: 3200, first_discount_minor: 1000 })],
+    });
+    expect(items).toMatchObject([{ key: 'first:e1', amountMinor: 32000 - 3200 - 1000 }]);
+  });
+
+  it('a failed month owes the amount set for that pupil', async () => {
+    const items = await load({
+      engagements: [
+        enrolment({
+          id: 'e2',
+          person_id: 'b',
+          status: 'active',
+          billing_status: 'past_due',
+          billing_schedule: [{ id: 's2', last_attempt_at: '2026-12-01T05:00:00Z' }],
+        }),
+      ],
+      billing_schedules: [{ id: 's2', engagement_id: 'e2', amount_minor: 25000, amount_note: null }],
+    });
+    expect(items).toMatchObject([{ key: 'monthly:e2', amountMinor: 25000, since: '2026-12-01T05:00:00Z' }]);
+  });
+
+  it('a class place with a payment request is owed through the request only', async () => {
+    const items = await load({
+      engagements: [enrolment({ id: 'e1', person_id: 'a' })],
+      job_payment_requests: [
+        {
+          ...request({ id: 'r1', person: 'a', amount_minor: 12000 }),
+          tenant_id: TENANT,
+          engagement_id: 'e1',
+        },
+      ],
+    });
+    expect(items.map((i) => [i.key, i.amountMinor])).toEqual([['job:r1', 12000]]);
+  });
+
+  it('flags a payment screenshot waiting to be confirmed', async () => {
+    const items = await load({
+      engagements: [enrolment({ id: 'e1', person_id: 'a' })],
+      client_payment_proofs: [
+        { engagement_id: 'e1', proof_sent_at: '2026-12-11T09:00:00Z' },
+        { engagement_id: 'e9', proof_sent_at: null },
+      ],
+    });
+    expect(items[0].proofSent).toBe(true);
+  });
+
+  it('what is left of a month paid in parts is owed (owner, 17 Dec 2026)', async () => {
+    const items = await load({
+      enrolment_month_balances: [
+        {
+          tenant_id: TENANT,
+          engagement_id: 'e3',
+          period: '2026-12',
+          due_minor: 19000,
+          paid_minor: 10000,
+          left_minor: 9000,
+          first_paid_at: '2026-12-17T08:00:00Z',
+          engagement: { id: 'e3', person_id: 'c', status: 'active', person: { name: 'C' }, offering: ballet },
+        },
+        {
+          tenant_id: TENANT,
+          engagement_id: 'e3',
+          period: '2026-11',
+          due_minor: 19000,
+          paid_minor: 19000,
+          left_minor: 0,
+          first_paid_at: '2026-11-17T08:00:00Z',
+          engagement: { id: 'e3', person_id: 'c', status: 'active', person: { name: 'C' }, offering: ballet },
+        },
+      ],
+    });
+    expect(items).toMatchObject([{ key: 'part:e3:2026-12', kind: 'month_part', amountMinor: 9000, paidMinor: 10000 }]);
+  });
+
+  it('can be narrowed to one client', async () => {
+    const items = await load(
+      {
+        engagements: [enrolment({ id: 'e1', person_id: 'a' }), enrolment({ id: 'e2', person_id: 'b' })],
+        job_payment_requests: [
+          { ...request({ id: 'r1', person: 'a' }), tenant_id: TENANT },
+          { ...request({ id: 'r2', person: 'b' }), tenant_id: TENANT },
+        ],
+      },
+      'b',
+    );
+    expect(items.map((i) => i.key)).toEqual(['job:r2', 'first:e2']);
   });
 });

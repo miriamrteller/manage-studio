@@ -11,7 +11,7 @@ import { invalidateAfterOfflinePayment } from '@/features/students/lib/offlinePa
 import { useTenant } from '@/hooks/useTenant';
 import { friendlyError } from '@/lib/userError';
 import { OWED_QUERY_KEY } from '../hooks/useOwed';
-import type { OwedItem } from '../lib/owed';
+import type { OwedItem } from '@shared/owed';
 import { sendOwedReminder } from '../services/owedService';
 import { EditEmailSection } from '@/features/email-texts/EditEmailSection';
 import { useReleasedEditableEmail } from '@/features/email-texts/useEditableEmail';
