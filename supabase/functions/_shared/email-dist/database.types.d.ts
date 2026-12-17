@@ -1707,6 +1707,8 @@ export type Database = {
                     google_event_id: string | null;
                     id: string;
                     offering_id: string;
+                    own_monthly_minor: number | null;
+                    own_price_note: string | null;
                     pay_plan: string | null;
                     payment_dunning_attempt_count: number;
                     payment_dunning_next_at: string | null;
@@ -1746,6 +1748,8 @@ export type Database = {
                     google_event_id?: string | null;
                     id?: string;
                     offering_id: string;
+                    own_monthly_minor?: number | null;
+                    own_price_note?: string | null;
                     pay_plan?: string | null;
                     payment_dunning_attempt_count?: number;
                     payment_dunning_next_at?: string | null;
@@ -1785,6 +1789,8 @@ export type Database = {
                     google_event_id?: string | null;
                     id?: string;
                     offering_id?: string;
+                    own_monthly_minor?: number | null;
+                    own_price_note?: string | null;
                     pay_plan?: string | null;
                     payment_dunning_attempt_count?: number;
                     payment_dunning_next_at?: string | null;
@@ -3891,7 +3897,9 @@ export type Database = {
                     legal_hold: boolean;
                     offering_id: string | null;
                     paid_at: string | null;
+                    paid_for_period: string | null;
                     payment_method: string | null;
+                    period_due_minor: number | null;
                     person_id: string | null;
                     pretax_amount_minor: number;
                     provider: string;
@@ -3940,7 +3948,9 @@ export type Database = {
                     legal_hold?: boolean;
                     offering_id?: string | null;
                     paid_at?: string | null;
+                    paid_for_period?: string | null;
                     payment_method?: string | null;
+                    period_due_minor?: number | null;
                     person_id?: string | null;
                     pretax_amount_minor: number;
                     provider?: string;
@@ -3989,7 +3999,9 @@ export type Database = {
                     legal_hold?: boolean;
                     offering_id?: string | null;
                     paid_at?: string | null;
+                    paid_for_period?: string | null;
                     payment_method?: string | null;
+                    period_due_minor?: number | null;
                     person_id?: string | null;
                     pretax_amount_minor?: number;
                     provider?: string;
@@ -6834,6 +6846,34 @@ export type Database = {
                     }
                 ];
             };
+            enrolment_month_balances: {
+                Row: {
+                    due_minor: number | null;
+                    engagement_id: string | null;
+                    first_paid_at: string | null;
+                    last_paid_at: string | null;
+                    left_minor: number | null;
+                    paid_minor: number | null;
+                    period: string | null;
+                    tenant_id: string | null;
+                };
+                Relationships: [
+                    {
+                        foreignKeyName: "payments_engagement_id_fkey";
+                        columns: ["engagement_id"];
+                        isOneToOne: false;
+                        referencedRelation: "engagements";
+                        referencedColumns: ["id"];
+                    },
+                    {
+                        foreignKeyName: "payments_tenant_id_fkey";
+                        columns: ["tenant_id"];
+                        isOneToOne: false;
+                        referencedRelation: "tenants";
+                        referencedColumns: ["id"];
+                    }
+                ];
+            };
             staff_names: {
                 Row: {
                     id: string | null;
@@ -9019,6 +9059,14 @@ export type Database = {
                     p_tenant_id: string;
                 };
                 Returns: undefined;
+            };
+            set_own_monthly_price: {
+                Args: {
+                    p_monthly_minor: number;
+                    p_note?: string;
+                    p_person_ids: string[];
+                };
+                Returns: number;
             };
             set_platform_charging: {
                 Args: {

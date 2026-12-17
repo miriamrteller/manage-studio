@@ -6,6 +6,7 @@ import { formatCurrency } from '@shared/format';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { RecordAnyPaymentForm } from '@/features/finance/components/RecordAnyPaymentForm';
+import { formatPeriod } from '@/features/finance/components/RecordPaymentModal';
 import { invalidateAfterOfflinePayment } from '@/features/students/lib/offlinePaymentCaches';
 import { useTenant } from '@/hooks/useTenant';
 import { friendlyError } from '@/lib/userError';
@@ -59,7 +60,13 @@ export function OwedItemRow({ item }: { item: OwedItem }) {
   };
 
   const what =
-    item.kind === 'class_place'
+    item.kind === 'month_part'
+      ? t('owed.kind.month_part', {
+          what: item.period === 'term' || !item.period ? t('finance.record_payment.the_term') : formatPeriod(item.period, i18n.language),
+          paid: formatCurrency(item.paidMinor ?? 0, item.currency, locale),
+          due: formatCurrency(item.dueMinor ?? 0, item.currency, locale),
+        })
+      : item.kind === 'class_place'
       ? t('owed.kind.class_place')
       : item.kind === 'monthly_failed'
         ? t('owed.kind.monthly_failed')
@@ -73,7 +80,7 @@ export function OwedItemRow({ item }: { item: OwedItem }) {
         <div className="min-w-0 text-sm">
           <p className="font-medium">{item.name || what}</p>
           <p className="text-muted-foreground">
-            {[item.name ? what : null, item.dueDate ? t('owed.due', { date: owedDate(item.dueDate, i18n.language) }) : t('owed.since', { date: owedDate(item.since, i18n.language) })]
+            {[item.name ? what : null, item.dueDate ? t('owed.due', { date: owedDate(item.dueDate, i18n.language) }) : item.since ? t('owed.since', { date: owedDate(item.since, i18n.language) }) : null]
               .filter(Boolean)
               .join(' · ')}
           </p>
@@ -94,7 +101,7 @@ export function OwedItemRow({ item }: { item: OwedItem }) {
           <Button size="sm" variant="primary" onClick={() => setRecording(true)}>
             {t('owed.record')}
           </Button>
-          {item.kind !== 'monthly_failed' && (
+          {item.kind !== 'monthly_failed' && item.kind !== 'month_part' && (
             <Button size="sm" variant="outline" isLoading={remind.isPending} disabled={remind.isPending} onClick={() => remind.mutate()}>
               {t('owed.remind')}
             </Button>

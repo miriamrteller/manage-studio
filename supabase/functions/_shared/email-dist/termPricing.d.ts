@@ -71,6 +71,10 @@ export interface TermPrice {
     trialCreditMinor: number;
     /** What is paid now, per plan (trial credit already taken off). */
     firstPaymentMinor: Record<PayPlan, number>;
+    /** Set when the client has their own price a month (see enrolmentPrice): it replaced these. */
+    ownMonthlyMinor?: number;
+    termMonthlyMinor?: number;
+    termUpfrontMinor?: number;
 }
 /** Null when the class has no per-class price or no classes are left in the term. */
 export declare function computeTermPrice(input: TermPriceInput): TermPrice | null;

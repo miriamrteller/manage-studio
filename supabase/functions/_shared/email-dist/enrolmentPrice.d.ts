@@ -1,0 +1,45 @@
+import { type TermPrice } from './termPricing.js';
+/**
+ * What one class enrolment costs: the ONE place OpalSwift works this out (owner, 17 Dec 2026:
+ * "make sure we only have a single source of truth"). The student page, Owed to you, Record a
+ * payment, the pay page, payment emails and monthly plans all ask here, so they always agree.
+ *
+ * In order:
+ *  1. the client's own price a month (a fixed special price the studio set), else
+ *  2. the term price saved on the enrolment (term-priced classes), less the client's own
+ *     discount and a coupon, else
+ *  3. the class price less the enrolment's class discounts.
+ * Paying the whole term up front keeps the term's up-front price (never the own monthly price).
+ */
+export interface EnrolmentPriceRow {
+    term_price?: unknown;
+    /** The client's own price a month (minor units), set as a fixed special price. */
+    own_monthly_minor?: number | null;
+    discount_minor?: number | null;
+    first_discount_minor?: number | null;
+    discount_lines?: Array<{
+        kind: string;
+        amount_minor: number;
+        first_only?: boolean;
+    }> | null;
+}
+/**
+ * The first payment of an enrolment waiting for payment. Undefined when nothing is known
+ * (no term price, no own price and no class price).
+ */
+export declare function enrolmentFirstPaymentMinor(row: EnrolmentPriceRow, classPriceMinor: number | null | undefined): number | undefined;
+/**
+ * One month of a monthly plan, from the second month on. A one-off amount for a month
+ * (set on the monthly plan) is the caller's to apply first. Undefined when nothing is known.
+ */
+export declare function enrolmentMonthlyMinor(row: EnrolmentPriceRow, classPriceMinor: number | null | undefined): number | undefined;
+/**
+ * A term price with the client's own price a month in place of the term's monthly payment.
+ * Paying the whole term up front is then their months at that price less the studio's up-front
+ * discount, rounded DOWN to the studio's rounding (owner, 17 Dec 2026: ₪190 × 5 = ₪950, 5% off
+ * = ₪902.50, so ₪900). Used where the term price is worked out, so the pay page shows it.
+ */
+export declare function withOwnMonthlyPrice<T extends TermPrice>(price: T, ownMonthlyMinor: number | null | undefined, roundMinor?: number): T;
+/** The month (YYYY-MM) a first payment pays for: the term's first month, else the given date's month. */
+export declare function firstPaymentPeriod(row: EnrolmentPriceRow, today: string): string;
+//# sourceMappingURL=enrolmentPrice.d.ts.map

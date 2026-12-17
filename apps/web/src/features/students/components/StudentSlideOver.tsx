@@ -4,7 +4,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import { useWorkModes } from '@/hooks/useWorkModes';
 import { useJobs } from '@/features/jobs/hooks/useJobs';
 import { PersonProjects } from '@/features/people/components/PersonProjects';
-import { openAmountMinor, useProjectRequests } from '@/features/jobs/lib/projectSummary';
+import { useOwed } from '@/features/finance-admin/hooks/useOwed';
 import { PersonSignedForms } from '@/features/people/components/PersonSignedForms';
 import { NEW_SHOOT_PATH, newShootState } from '@/features/jobs/lib/newShootRoute';
 import { Button } from '@/components/ui/button';
@@ -24,7 +24,7 @@ import { AgeReviewAdminPanel } from './AgeReviewAdminPanel';
 import { CancelEnrolmentDialog } from './CancelEnrolmentDialog';
 import { formatAgeRange } from '@/features/enrolment/lib/check-requirements';
 import { ConfirmDirectPayment, PendingPaymentPrompt } from '@/features/pay-direct/ConfirmDirectPayment';
-import { enrolmentFirstPaymentMinor, termFirstPaymentMinor } from '@/features/enrolment/lib/termFirstPayment';
+import { enrolmentFirstPaymentMinor, enrolmentMonthlyMinor, termFirstPaymentMinor } from '@/features/enrolment/lib/termFirstPayment';
 import { MonthlyPlanSection } from '@/features/finance/components/MonthlyPlanSection';
 import { ClassDiscountLines, discountLinesFromRow } from '@/features/enrolment/components/ClassDiscountLines';
 import { RefundPaymentModal } from '@/features/finance/components/RefundPaymentModal';
@@ -76,6 +76,7 @@ export function StudentSlideOver({
   const modes = useWorkModes();
   // What they owe, item by item (owner, 16 Dec 2026), once the feature is out for this studio.
   const owedReleased = useIsReleased()('owed_to_you');
+  const ownPriceReleased = useIsReleased()('own_price');
   const { jobs } = useJobs({ enabled: modes.projects });
   const clientShoots = jobs.filter((job) => job.person_id === personId);
   const shootIds = new Set(clientShoots.map((job) => job.engagement_id));
@@ -88,13 +89,10 @@ export function StudentSlideOver({
       !shootIds.has(engagement.id) &&
       (offerings.find((item) => item.id === engagement.offering_id)?.offering_type ?? 'class') === 'class',
   );
-  // "Still to pay" at the top: open payment requests on projects + class places waiting for payment.
-  const { data: projectRequests = [] } = useProjectRequests(clientShoots.map((job) => job.engagement_id));
-  const toPayMinor =
-    openAmountMinor(projectRequests) +
-    classEngagements
-      .filter((engagement) => engagement.status === 'pending_payment')
-      .reduce((sum, engagement) => sum + (offerings.find((item) => item.id === engagement.offering_id)?.price_minor ?? 0), 0);
+  // "Still to pay" at the top: the same numbers as Owed to you and the Owes box (one calculator
+  // for every class price, months paid in parts included; owner, 17 Dec 2026).
+  const { items: owedItems } = useOwed({ personId, enabled: !owedReleased });
+  const toPayMinor = owedItems.reduce((sum, item) => sum + item.amountMinor, 0);
 
   const [recordingEngagementId, setRecordingEngagementId] = useState<string | null>(null);
   const [refundingPaymentId, setRefundingPaymentId] = useState<string | null>(null);
@@ -378,8 +376,8 @@ export function StudentSlideOver({
                         // the first payment also less a first-payment coupon.
                         const discountMinor = engagement.discount_minor ?? 0;
                         const firstDiscountMinor = engagement.first_discount_minor ?? 0;
-                        const pricedMinor =
-                          offering ? Math.max(0, offering.price_minor - discountMinor) : undefined;
+                        // One month, from the one calculator (own price, term plan or class price).
+                        const pricedMinor = enrolmentMonthlyMinor(engagement, offering?.price_minor);
                         const termFirst = termFirstPaymentMinor(engagement);
                         // The first payment the studio records (term plan or class price, less discounts).
                         const firstPricedMinor = enrolmentFirstPaymentMinor(engagement, offering?.price_minor);
@@ -429,13 +427,20 @@ export function StudentSlideOver({
                                   : undefined
                               }
                             />
-                            {offering && termFirst === null && (discountMinor > 0 || firstDiscountMinor > 0) && (
+                            {offering && termFirst === null && !engagement.own_monthly_minor && (discountMinor > 0 || firstDiscountMinor > 0) && (
                               <ClassDiscountLines
                                 listAmountMinor={offering.price_minor}
                                 discounts={discountLinesFromRow(engagement.discount_lines)}
                                 currency={offering.currency ?? tenant?.currency ?? 'ILS'}
                                 monthly={offering.billing_mode === 'recurring'}
                               />
+                            )}
+                            {ownPriceReleased && engagement.own_monthly_minor && (
+                              <p className="text-sm text-muted-foreground">
+                                {t('pages.students.own_price', {
+                                  amount: formatCurrency(engagement.own_monthly_minor, offering?.currency ?? tenant?.currency ?? 'ILS', i18n.language),
+                                })}
+                              </p>
                             )}
                             {engagement.status === 'active' && engagement.pay_plan === 'upfront' && (
                               <p className="text-sm text-muted-foreground">{t('finance.monthly_plan.term_paid')}</p>

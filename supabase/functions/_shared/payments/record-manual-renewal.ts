@@ -1,13 +1,16 @@
 import type { SupabaseClient } from "https://esm.sh/@supabase/supabase-js@2.105.3";
 import { resolveMonthAmount } from "./month-amount.ts";
+import { leftAfter, periodPaid } from "./period-paid.ts";
 import type { FinalisePaymentParams } from "./types.ts";
 
 /**
  * A monthly fee paid at the studio (cash or bank transfer) for an ACTIVE enrolment, recorded
  * by an admin. It pays the month the enrolment's monthly plan is due for (its billing
  * schedule's next_billing_date), as a renewal payment linked to that schedule, and moves the
- * schedule on one month. Recording again pays the next month, so paying ahead works; the same
- * month can never be recorded twice (the reference is unique per schedule and month).
+ * schedule on one month once the month is paid in full. Paying part of a month (owner, 17 Dec
+ * 2026) keeps the payment and leaves the schedule on that month, so what is left stays owed;
+ * the payment that completes the month moves it on. Recording again after that pays the next
+ * month, so paying ahead works; the payment completing a month is unique per schedule and month.
  *
  * Kept free of email / React imports (finalise is passed in) so it is testable in isolation.
  */
@@ -34,7 +37,7 @@ export interface ManualRenewalDeps {
 }
 
 export type ManualRenewalResult =
-  | { ok: true; paymentId: string; period: string }
+  | { ok: true; paymentId: string; period: string; leftMinor: number }
   | { ok: false; status: number; error: string; code: string };
 
 /** Schedules a payment can still be recorded against (cancelled plans are closed). */
@@ -96,7 +99,13 @@ export async function recordManualRenewal(
     period,
     classPriceMinor,
   });
-  const totalMinor = input.amountMinor ?? monthAmount.amountMinor;
+  // Paid in parts: what is already in for this month counts, and the prefill is what is left.
+  const soFar = await periodPaid(service, input.engagement.id, period);
+  const dueMinor = soFar.dueMinor ?? monthAmount.amountMinor;
+  const stillDue = Math.max(0, dueMinor - soFar.paidMinor);
+  const totalMinor = input.amountMinor ?? (stillDue > 0 ? stillDue : monthAmount.amountMinor);
+  const leftMinor = leftAfter(dueMinor, soFar.paidMinor, totalMinor);
+  const completesMonth = leftMinor === 0;
 
   const { data: paymentRow, error: insertError } = await service
     .from("payments")
@@ -109,7 +118,12 @@ export async function recordManualRenewal(
       billing_account_id: billingAccountId,
       charge_type: "renewal",
       provider: "manual",
-      provider_payment_ref: manualRenewalRef(schedule.id as string, period),
+      // The payment that completes the month is unique per month; a part has its own reference.
+      provider_payment_ref: completesMonth
+        ? manualRenewalRef(schedule.id as string, period)
+        : `${manualRenewalRef(schedule.id as string, period)}_part_${Date.now()}`,
+      paid_for_period: period,
+      period_due_minor: dueMinor,
       payment_method: input.method,
       pretax_amount_minor: 0,
       vat_rate: 0,
@@ -158,6 +172,8 @@ export async function recordManualRenewal(
       month_amount_minor: monthAmount.amountMinor,
       month_amount_source: monthAmount.source,
       amount_changed: totalMinor !== monthAmount.amountMinor,
+      paid_before_minor: soFar.paidMinor,
+      left_minor: leftMinor,
     },
   });
 
@@ -169,7 +185,8 @@ export async function recordManualRenewal(
     billingScheduleId: schedule.id as string,
     actorUserId: input.actorUserId,
     paidForPeriod: period,
+    monthNotYetPaid: !completesMonth,
   });
 
-  return { ok: true, paymentId: paymentRow.id as string, period };
+  return { ok: true, paymentId: paymentRow.id as string, period, leftMinor };
 }

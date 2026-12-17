@@ -1,4 +1,4 @@
-import { enrolmentFirstPaymentMinor } from '@/features/enrolment/lib/termFirstPayment';
+import { enrolmentFirstPaymentMinor, enrolmentMonthlyMinor } from '@shared/enrolmentPrice';
 
 /**
  * What clients owe the studio (owner, 16 Dec 2026: "a clear and thoughtful place"). One list
@@ -9,9 +9,11 @@ import { enrolmentFirstPaymentMinor } from '@/features/enrolment/lib/termFirstPa
  * - a payment request not yet paid (project payments, bookings, photo orders, shop orders,
  *   class cards): status pending or sent;
  * - a class place waiting for its first payment (pending_payment, with no payment request);
- * - a monthly payment that failed (billing_status past_due).
+ * - a monthly payment that failed (billing_status past_due);
+ * - what is left of a month (or of the term) paid in parts (owner, 17 Dec 2026).
+ * Every class amount comes from the one calculator (packages/shared enrolmentPrice).
  */
-export type OwedKind = 'request' | 'class_place' | 'monthly_failed';
+export type OwedKind = 'request' | 'class_place' | 'monthly_failed' | 'month_part';
 
 /** What a payment request is for, so the line says so in the studio's own words. */
 export type OwedFor = 'class_card' | 'shop_order' | 'photo_order' | 'other';
@@ -39,6 +41,10 @@ export interface OwedItem {
   publicToken: string | null;
   /** The client sent a payment screenshot that waits for the studio to confirm. */
   proofSent: boolean;
+  /** Paid in parts: the month (YYYY-MM, or 'term'), what it cost and what is in so far. */
+  period?: string | null;
+  dueMinor?: number | null;
+  paidMinor?: number | null;
 }
 
 export interface OwedClient {
@@ -79,12 +85,30 @@ export interface OwedEngagementRow {
   created_at: string;
   updated_at: string | null;
   term_price?: unknown;
+  own_monthly_minor?: number | null;
   discount_minor?: number | null;
   first_discount_minor?: number | null;
   discount_lines?: Array<{ kind: string; amount_minor: number }> | null;
   person: { name: string | null } | null;
   offering: { name: string | null; price_minor: number | null; currency: string | null } | null;
   billing_schedule?: { last_attempt_at: string | null } | Array<{ last_attempt_at: string | null }> | null;
+}
+
+/** enrolment_month_balances: a month paid in parts, with what is left. */
+export interface OwedBalanceRow {
+  engagement_id: string;
+  period: string;
+  due_minor: number;
+  paid_minor: number;
+  left_minor: number;
+  first_paid_at: string | null;
+  engagement: {
+    id: string;
+    person_id: string;
+    status: string;
+    person: { name: string | null } | null;
+    offering: { name: string | null; currency: string | null } | null;
+  } | null;
 }
 
 export interface OwedInputs {
@@ -97,7 +121,12 @@ export interface OwedInputs {
   /** Request ids and engagement ids with a payment screenshot waiting to be confirmed. */
   proofs: ReadonlySet<string>;
   defaultCurrency: string;
+  /** Months paid in parts (optional: older callers and tests). */
+  balances?: OwedBalanceRow[];
 }
+
+/** Enrolments whose months still count (a cancelled one is settled on its own page). */
+const COUNTED_STATUSES = new Set(['active', 'pending_waiver', 'pending_payment', 'paused']);
 
 const OPEN_REQUEST = new Set(['pending', 'sent']);
 
@@ -160,8 +189,7 @@ export function owedItemsFrom(input: OwedInputs): OwedItem[] {
       if (!amount || amount <= 0) continue;
       items.push({ ...base, key: `first:${e.id}`, kind: 'class_place', amountMinor: amount, since: e.created_at });
     } else if (e.status === 'active' && e.billing_status === 'past_due') {
-      const price = e.offering?.price_minor ?? 0;
-      const amount = Math.max(0, price - (e.discount_minor ?? 0));
+      const amount = enrolmentMonthlyMinor(e, e.offering?.price_minor) ?? 0;
       if (amount <= 0) continue;
       items.push({
         ...base,
@@ -171,6 +199,30 @@ export function owedItemsFrom(input: OwedInputs): OwedItem[] {
         since: lastAttempt(e) ?? e.updated_at ?? e.created_at,
       });
     }
+  }
+  for (const b of input.balances ?? []) {
+    const e = b.engagement;
+    if (!e || b.left_minor <= 0 || !COUNTED_STATUSES.has(e.status)) continue;
+    items.push({
+      key: `part:${b.engagement_id}:${b.period}`,
+      kind: 'month_part',
+      personId: e.person_id,
+      personName: e.person?.name ?? '',
+      name: e.offering?.name ?? '',
+      forWhat: null,
+      context: null,
+      amountMinor: b.left_minor,
+      currency: e.offering?.currency ?? input.defaultCurrency,
+      since: b.first_paid_at ?? '',
+      dueDate: null,
+      requestId: null,
+      engagementId: b.engagement_id,
+      publicToken: null,
+      proofSent: input.proofs.has(b.engagement_id),
+      period: b.period,
+      dueMinor: b.due_minor,
+      paidMinor: b.paid_minor,
+    });
   }
   return items;
 }

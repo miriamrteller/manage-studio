@@ -2,7 +2,6 @@ import { z } from "npm:zod@4.6.7";
 import { handleOptions, jsonResponse, internalError } from "../_shared/edge-runtime/cors.ts";
 import { createServiceClient, requireAuthUser } from "../_shared/edge-runtime/supabase.ts";
 import { resolveOfferingPrice } from "../_shared/email-dist/pricing.js";
-import { engagementDiscountFromRow, firstPaymentDiscount, priceAfterDiscount } from "../_shared/payments/class-discount.ts";
 import { finalisePayment } from "../_shared/payments/finalise-payment.ts";
 import { recordManualRenewal } from "../_shared/payments/record-manual-renewal.ts";
 import { withMonitoring } from "../_shared/monitoring.ts";
@@ -10,7 +9,9 @@ import { sendNoDocumentPaymentConfirmation } from "../_shared/payments/send-paym
 import { paidAtFor } from "../_shared/payments/paid-on.ts";
 import { recordStandalonePayment, StandalonePaymentSchema } from "../_shared/payments/record-standalone-payment.ts";
 import { enqueueDocument } from "../_shared/enqueue-document.ts";
-import { loadTermPrice, saveTermPlan, savedTermPrice, termClassDiscount } from "../_shared/payments/term-price.ts";
+import { israelDate, loadTermPrice, saveTermPlan, savedTermPrice } from "../_shared/payments/term-price.ts";
+import { enrolmentFirstPaymentMinor, firstPaymentPeriod } from "../_shared/email-dist/enrolmentPrice.js";
+import { leftAfter, PERIOD_PATTERN, periodPaid } from "../_shared/payments/period-paid.ts";
 
 const RecordPaymentBodySchema = z.object({
   engagement_id: z.string().guid(),
@@ -21,6 +22,11 @@ const RecordPaymentBodySchema = z.object({
   send_confirmation: z.boolean().optional(),
   /** YYYY-MM-DD the money was received; defaults to today. */
   paid_on: z.string().optional(),
+  /**
+   * The rest of a month paid in parts (YYYY-MM, or 'term' for the whole term up front):
+   * from Owed to you, "Paid ₪100 of ₪190". Without it, the month that is due.
+   */
+  period: z.string().regex(PERIOD_PATTERN).optional(),
 });
 
 /** A plain "not a tax document" confirmation for studios with no invoicing; never fails the request. */
@@ -95,12 +101,85 @@ Deno.serve(withMonitoring("record-payment", async (req) => {
 
   const { data: engagement, error: engagementError } = await service
     .from("engagements")
-    .select("id, tenant_id, person_id, offering_id, billing_account_id, status, discount_minor, first_discount_minor, discount_lines")
+    .select("id, tenant_id, person_id, offering_id, billing_account_id, status, discount_minor, first_discount_minor, discount_lines, term_price, own_monthly_minor")
     .eq("id", body.engagement_id)
     .single();
 
   if (engagementError || !engagement || engagement.tenant_id !== tenantId) {
     return jsonResponse({ error: "Engagement not found" }, 404);
+  }
+
+  // The rest of an earlier month (or of the term) paid in parts: a part for that month only.
+  if (body.period && engagement.status !== "pending_payment") {
+    const soFar = await periodPaid(service, engagement.id as string, body.period);
+    const { data: schedule } = await service
+      .from("billing_schedules")
+      .select("id, next_billing_date, status")
+      .eq("engagement_id", engagement.id)
+      .maybeSingle();
+    const scheduleMonth = (schedule?.next_billing_date as string | undefined)?.slice(0, 7) ?? null;
+    // The month the monthly plan is on is recorded the usual way below (it moves the plan on).
+    if (!(schedule && scheduleMonth === body.period) && soFar.dueMinor !== null) {
+      const stillDue = Math.max(0, soFar.dueMinor - soFar.paidMinor);
+      if (stillDue <= 0 && body.amount_minor == null) {
+        return jsonResponse({ error: "That month is already paid", code: "month_already_paid" }, 409);
+      }
+      const totalMinor = body.amount_minor ?? stillDue;
+      const leftMinor = leftAfter(soFar.dueMinor, soFar.paidMinor, totalMinor);
+      const [{ data: offering }, { data: tenant }, { data: person }] = await Promise.all([
+        service.from("offerings").select("currency").eq("id", engagement.offering_id).single(),
+        service.from("tenants").select("currency").eq("id", tenantId).single(),
+        service.from("people").select("account_id").eq("id", engagement.person_id).single(),
+      ]);
+      const { data: partRow, error: partError } = await service
+        .from("payments")
+        .insert({
+          tenant_id: tenantId,
+          account_id: person?.account_id ?? null,
+          person_id: engagement.person_id,
+          offering_id: engagement.offering_id,
+          engagement_id: engagement.id,
+          billing_account_id: engagement.billing_account_id,
+          charge_type: soFar.chargeType ?? "initial",
+          provider: "manual",
+          provider_payment_ref: `manual_part_${engagement.id}_${body.period}_${Date.now()}`,
+          payment_method: body.method,
+          pretax_amount_minor: 0,
+          vat_rate: 0,
+          vat_amount_minor: 0,
+          total_amount_minor: totalMinor,
+          currency: ((offering?.currency as string | null) ?? (tenant?.currency as string | null) ?? "ILS").toUpperCase(),
+          status: "succeeded",
+          paid_at: paid.paidAt,
+          description: body.note ?? `Rest of ${body.period === "term" ? "the term" : body.period}, ${body.method}`,
+          paid_for_period: body.period,
+          period_due_minor: soFar.dueMinor,
+          created_by: auth.user.id,
+          approved_by: auth.user.id,
+        })
+        .select("id")
+        .single();
+      if (partError || !partRow) return internalError("record-payment", partError ?? "Insert failed");
+      await service.from("audit_log").insert({
+        tenant_id: tenantId,
+        action: "manual_payment_part_recorded",
+        entity_type: "payment",
+        entity_id: partRow.id,
+        actor_id: auth.user.id,
+        after_state: {
+          engagement_id: engagement.id,
+          period: body.period,
+          method: body.method,
+          amount_minor: totalMinor,
+          due_minor: soFar.dueMinor,
+          paid_before_minor: soFar.paidMinor,
+          left_minor: leftMinor,
+        },
+      });
+      await enqueueDocument(service, { tenantId, paymentId: partRow.id as string, documentKind: "sale" });
+      await confirmToPayer(service, tenantId, partRow.id as string, body.send_confirmation);
+      return jsonResponse({ ok: true, paymentId: partRow.id, period: body.period, leftMinor });
+    }
   }
 
   // An active enrolment on a monthly plan: record that month's fee paid at the studio.
@@ -124,7 +203,7 @@ Deno.serve(withMonitoring("record-payment", async (req) => {
     });
     if (!result.ok) return jsonResponse({ error: result.error, code: result.code }, result.status);
     await confirmToPayer(service, tenantId, result.paymentId, body.send_confirmation);
-    return jsonResponse({ ok: true, paymentId: result.paymentId, period: result.period });
+    return jsonResponse({ ok: true, paymentId: result.paymentId, period: result.period, leftMinor: result.leftMinor });
   }
 
   if (engagement.status !== "pending_payment") {
@@ -169,17 +248,19 @@ Deno.serve(withMonitoring("record-payment", async (req) => {
       term = await saveTermPlan(service, body.engagement_id, loaded, plan);
     }
   }
-  // The enrolment's first payment: the class price (or the term's first payment) less its class
-  // discount and a first-payment coupon.
-  const classDiscount = engagementDiscountFromRow(engagement);
+  // The enrolment's first payment, worked out in the one place every screen uses
+  // (packages/shared enrolmentPrice): own price, else the term's first payment, else the class
+  // price, less the discounts that still apply.
+  const priced = { ...engagement, term_price: term ?? engagement.term_price };
   const pricing = resolveOfferingPrice({
-    price_minor: priceAfterDiscount(
-      term ? term.firstPaymentMinor[term.plan] : (offering.price_minor as number),
-      firstPaymentDiscount(term ? termClassDiscount(classDiscount) : classDiscount),
-    ),
+    price_minor: enrolmentFirstPaymentMinor(priced, offering.price_minor as number) ?? (offering.price_minor as number),
   });
 
   const totalMinor = body.amount_minor ?? pricing.totalMinor;
+  // Paid in parts: the place goes ahead (nothing blocks), and what is left of the first month
+  // (or of the term) stays owed until it is paid.
+  const period = firstPaymentPeriod(priced, israelDate());
+  const leftMinor = leftAfter(pricing.totalMinor, 0, totalMinor);
 
   const { data: person } = await service
     .from("people")
@@ -210,6 +291,8 @@ Deno.serve(withMonitoring("record-payment", async (req) => {
       status: "succeeded",
       paid_at: paid.paidAt,
       description: body.note ?? `Manual ${body.method} payment`,
+      paid_for_period: period,
+      period_due_minor: pricing.totalMinor,
       created_by: auth.user.id,
       approved_by: auth.user.id,
     })
@@ -233,6 +316,8 @@ Deno.serve(withMonitoring("record-payment", async (req) => {
       amount_minor: totalMinor,
       class_price_minor: pricing.totalMinor,
       amount_changed: totalMinor !== pricing.totalMinor,
+      period,
+      left_minor: leftMinor,
     },
   });
 
@@ -245,5 +330,5 @@ Deno.serve(withMonitoring("record-payment", async (req) => {
   });
 
   await confirmToPayer(service, tenantId, paymentRow.id as string, body.send_confirmation);
-  return jsonResponse({ ok: true, paymentId: paymentRow.id });
+  return jsonResponse({ ok: true, paymentId: paymentRow.id, period, leftMinor });
 }));

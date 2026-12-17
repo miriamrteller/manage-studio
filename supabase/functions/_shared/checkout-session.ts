@@ -140,7 +140,7 @@ export async function resolveCheckoutSession(
 
   const { data: engagement, error: engagementError } = await service
     .from("engagements")
-    .select("id, tenant_id, person_id, offering_id, status, billing_account_id, pay_plan, discount_minor, first_discount_minor, discount_lines")
+    .select("id, tenant_id, person_id, offering_id, status, billing_account_id, pay_plan, discount_minor, first_discount_minor, discount_lines, own_monthly_minor")
     .eq("id", body.engagement_id)
     .single();
 
@@ -245,11 +245,18 @@ export async function resolveCheckoutSession(
     termPrice = await saveTermPlan(service, body.engagement_id, loadedTerm, plan);
   }
 
+  // The same rule as every other screen (packages/shared enrolmentPrice): the client's own price
+  // a month replaces the class price and its discounts (a term price already carries it).
+  const ownMonthlyMinor = (engagement.own_monthly_minor as number | null | undefined) ?? null;
   const classDiscount = engagementDiscountFromRow(discountRow);
-  const discount = termPrice ? termClassDiscount(classDiscount) : classDiscount;
+  const discount = termPrice
+    ? termClassDiscount(classDiscount)
+    : ownMonthlyMinor
+      ? { ...classDiscount, discountMinor: 0, lines: classDiscount.lines.filter((l) => l.firstOnly) }
+      : classDiscount;
   const pricing = resolveOfferingPrice({
     price_minor: priceAfterDiscount(
-      termPrice ? termPrice.firstPaymentMinor[termPrice.plan] : (offering.price_minor as number),
+      termPrice ? termPrice.firstPaymentMinor[termPrice.plan] : (ownMonthlyMinor ?? (offering.price_minor as number)),
       firstPaymentDiscount(discount),
     ),
   });
@@ -302,7 +309,7 @@ export async function resolveCheckoutSession(
       totalMinor: pricing.totalMinor,
       vatRate: pricing.vatRate,
       currency,
-      listMinor: termPrice ? termPrice.firstPaymentMinor[termPrice.plan] : (offering.price_minor as number),
+      listMinor: termPrice ? termPrice.firstPaymentMinor[termPrice.plan] : (ownMonthlyMinor ?? (offering.price_minor as number)),
       discount,
       couponsOffered,
       coupon,

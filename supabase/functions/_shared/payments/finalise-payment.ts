@@ -371,7 +371,7 @@ async function ensureRecurringScheduleStub(
 
   const { data: offering } = await service
     .from("engagements")
-    .select("offering_id")
+    .select("offering_id, own_monthly_minor")
     .eq("id", engagementId)
     .single();
   if (!offering) return;
@@ -412,6 +412,8 @@ async function ensureRecurringScheduleStub(
     engagement_id: engagementId,
     billing_account_id: billingAccountId,
     next_billing_date: nextBillingDate,
+    // The client's own price a month, when the studio set one; else the class price applies.
+    ...(offering.own_monthly_minor ? { amount_minor: offering.own_monthly_minor, amount_note: "Own price a month" } : {}),
     status: "active",
   });
 }
@@ -439,9 +441,11 @@ export async function finalisePayment(
     if (!params.billingScheduleId) {
       throw new Error("billingScheduleId required for renewal finalise");
     }
-    await advanceBillingSchedule(service, params.billingScheduleId, new Date(), {
-      paidForPeriod: params.paidForPeriod,
-    });
+    if (!params.monthNotYetPaid) {
+      await advanceBillingSchedule(service, params.billingScheduleId, new Date(), {
+        paidForPeriod: params.paidForPeriod,
+      });
+    }
   } else {
     const { status, waiverDeadline, skipped } = await activateInitialEngagement(
       service,

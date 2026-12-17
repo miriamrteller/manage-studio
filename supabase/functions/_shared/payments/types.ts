@@ -105,4 +105,9 @@ export interface FinalisePaymentParams {
    * a retry never moves it twice.
    */
   paidForPeriod?: string;
+  /**
+   * A part of a month (owner, 17 Dec 2026): the payment is kept, but the month is not paid in
+   * full yet, so the schedule stays on it.
+   */
+  monthNotYetPaid?: boolean;
 }

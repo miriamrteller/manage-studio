@@ -5,6 +5,7 @@ import { useTenant } from '@/hooks/useTenant';
 import {
   groupOwedByClient,
   owedItemsFrom,
+  type OwedBalanceRow,
   type OwedClient,
   type OwedEngagementRow,
   type OwedItem,
@@ -18,7 +19,7 @@ const REQUEST_COLUMNS =
   'engagement:engagements!inner(id, person_id, person:people(name), offering:offerings(name))';
 
 const ENGAGEMENT_COLUMNS =
-  'id, person_id, status, billing_status, created_at, updated_at, term_price, discount_minor, first_discount_minor, discount_lines, ' +
+  'id, person_id, status, billing_status, created_at, updated_at, term_price, own_monthly_minor, discount_minor, first_discount_minor, discount_lines, ' +
   'person:people(name), offering:offerings(name, price_minor, currency), billing_schedule:billing_schedules(last_attempt_at)';
 
 /** Ids in chunks, so a long list never makes a URL too long. */
@@ -27,6 +28,10 @@ function chunks<T>(list: T[], size = 150): T[][] {
   for (let i = 0; i < list.length; i += size) out.push(list.slice(i, i + size));
   return out;
 }
+
+const BALANCE_COLUMNS =
+  'engagement_id, period, due_minor, paid_minor, left_minor, first_paid_at, ' +
+  'engagement:engagements!inner(id, person_id, status, person:people(name), offering:offerings(name, currency))';
 
 async function loadOwed(tenantId: string, currency: string, personId: string | null): Promise<OwedItem[]> {
   let requestQuery = supabase
@@ -43,9 +48,19 @@ async function loadOwed(tenantId: string, currency: string, personId: string | n
     .or('status.eq.pending_payment,and(status.eq.active,billing_status.eq.past_due)');
   if (personId) engagementQuery = engagementQuery.eq('person_id', personId);
 
-  const [requestsResult, engagementsResult] = await Promise.all([requestQuery, engagementQuery]);
+  // Months paid in parts, with something still to pay (owner, 17 Dec 2026).
+  let balanceQuery = supabase
+    .from('enrolment_month_balances')
+    .select(BALANCE_COLUMNS)
+    .eq('tenant_id', tenantId)
+    .gt('left_minor', 0);
+  if (personId) balanceQuery = balanceQuery.eq('engagement.person_id', personId);
+
+  const [requestsResult, engagementsResult, balancesResult] = await Promise.all([requestQuery, engagementQuery, balanceQuery]);
   if (requestsResult.error) throw requestsResult.error;
   if (engagementsResult.error) throw engagementsResult.error;
+  if (balancesResult.error) throw balancesResult.error;
+  const balances = (balancesResult.data ?? []) as unknown as OwedBalanceRow[];
   const requests = (requestsResult.data ?? []) as unknown as OwedRequestRow[];
   const engagements = (engagementsResult.data ?? []) as unknown as OwedEngagementRow[];
 
@@ -89,7 +104,7 @@ async function loadOwed(tenantId: string, currency: string, personId: string | n
     }),
   ]);
 
-  return owedItemsFrom({ requests, engagements, engagementsWithRequests, photoOrderRequests, proofs, defaultCurrency: currency });
+  return owedItemsFrom({ requests, engagements, engagementsWithRequests, photoOrderRequests, proofs, defaultCurrency: currency, balances });
 }
 
 /**

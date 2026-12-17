@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { formatCurrency } from '@shared/format';
 import type { ManualPaymentMethod } from '../lib/manualPaymentMethods';
 import { useManualPaymentMethods } from '../hooks/useManualPaymentMethods';
 import { NoDocumentConfirmationOption } from './NoDocumentConfirmationOption';
@@ -41,6 +42,21 @@ function minorToText(minor: number): string {
 }
 
 /** Pure: "2026-12" → "December 2026" in the admin's language. */
+/**
+ * After a payment for part of a month (owner, 17 Dec 2026): what is still to pay, and that it
+ * stays under Owes. Empty when the month (or term) is paid in full.
+ */
+export function partLeftText(
+  t: (key: string, options?: Record<string, unknown>) => string,
+  result: { leftMinor?: number | null; period?: string | null },
+  money: (minor: number) => string,
+  language: string,
+): string {
+  if (!result.leftMinor || result.leftMinor <= 0) return '';
+  const what = !result.period || result.period === 'term' ? t('finance.record_payment.the_term') : formatPeriod(result.period, language);
+  return t('finance.record_payment.part_left', { amount: money(result.leftMinor), what });
+}
+
 export function formatPeriod(period: string, language: string): string {
   const [year, month] = period.split('-').map(Number);
   if (!year || !month) return period;
@@ -90,16 +106,17 @@ export function RecordPaymentModal({
       });
       if (error) throw error;
       if (data?.error) throw new Error(data.error as string);
-      return (data ?? {}) as { period?: string };
+      return (data ?? {}) as { period?: string; leftMinor?: number };
     },
     onSuccess: (data) => {
-      setMessage(
+      const done =
         monthly && data.period
           ? t('finance.record_payment.monthly_success', { month: formatPeriod(data.period, i18n.language) })
           : confirming
             ? t('finance.record_payment.confirm_success')
-            : t('finance.record_payment.success', { defaultValue: 'Payment recorded.' }),
-      );
+            : t('finance.record_payment.success', { defaultValue: 'Payment recorded.' });
+      const left = partLeftText(t, data, (minor) => formatCurrency(minor, currency ?? 'ILS', i18n.language), i18n.language);
+      setMessage(left ? `${done} ${left}` : done);
       onRecorded();
     },
     onError: (err: Error) => setMessage(friendlyError(err, t)),

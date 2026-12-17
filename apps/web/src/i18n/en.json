@@ -1304,7 +1304,8 @@
       "cancel_enrolment_reason_placeholder": "e.g. Wrong class selected, duplicate enrolment",
       "cancel_enrolment_success": "Enrolment cancelled.",
       "cancel_enrolment_error_has_payment": "This enrolment cannot be cancelled because payment has already been recorded.",
-      "cancel_enrolment_error_invalid_status": "This enrolment cannot be cancelled in its current state."
+      "cancel_enrolment_error_invalid_status": "This enrolment cannot be cancelled in its current state.",
+      "own_price": "Fixed price: {{amount}} a month"
     },
     "admin_enrol": {
       "title": "Enrol {{name}}",
@@ -3696,7 +3697,8 @@
         "amount_hint": "Starts at the price of what it's for. Change it if a different amount was paid.",
         "date": "Date paid",
         "what_for": "What it's for (optional)",
-        "need_payer": "Choose who paid, or add someone not in the list."
+        "need_payer": "Choose who paid, or add someone not in the list.",
+        "item_part": "{{name}}: rest of {{what}} ({{paid}} paid of {{due}})"
       },
       "open": "Record a payment",
       "title": "Record a payment",
@@ -3714,7 +3716,9 @@
       "monthly_success": "Payment recorded for {{month}}.",
       "confirm_title": "Confirm payment",
       "confirm_submit": "Confirm payment",
-      "confirm_success": "Payment confirmed. The enrolment is confirmed."
+      "confirm_success": "Payment confirmed. The enrolment is confirmed.",
+      "part_left": "{{amount}} is still to pay for {{what}}. It stays under Owes.",
+      "the_term": "the term"
     },
     "monthly_plan": {
       "title": "Monthly plan",
@@ -3736,7 +3740,8 @@
       "error_period_already_due": "That month is already due or past. Choose a coming month.",
       "error_no_monthly_plan": "This enrolment has no monthly plan.",
       "term_paid": "The whole term is paid.",
-      "term_complete": "All the term's monthly payments are paid."
+      "term_complete": "All the term's monthly payments are paid.",
+      "part_paid": "{{month}}: {{paid}} paid of {{due}}, {{left}} still to pay."
     },
     "card_link": {
       "send": "Send card link",
@@ -6236,7 +6241,15 @@
       "now_hint": "Payments still to come change to the new price. Payments already made stay as they are.",
       "now_done_one": "1 class now has the new price.",
       "now_done_other": "{{count}} classes now have the new price.",
-      "now_failed": "The special price is saved, but we couldn't change the classes they're in now. Please try again."
+      "now_failed": "The special price is saved, but we couldn't change the classes they're in now. Please try again.",
+      "unit_fixed": "Fixed price a month ({{currency}})",
+      "fixed_hint": "Their price a month for the classes they're in now, in place of the usual price and any % or amount off. Paying the whole term up front is this price for each month, less your up-front discount, rounded down. Payments already made stay as they are.",
+      "own_has": "Fixed price on file: {{amount}} a month",
+      "own_saved_one": "1 class now has the fixed price.",
+      "own_saved_other": "{{count}} classes now have the fixed price.",
+      "own_removed_one": "Fixed price removed from 1 class.",
+      "own_removed_other": "Fixed price removed from {{count}} classes.",
+      "own_remove": "Remove fixed price"
     },
     "link": {
       "button": "Send a form or link",
@@ -6389,6 +6402,14 @@
       "special_price_now": {
         "title": "Special price for classes they're already in",
         "body": "A client's special price can now also apply to the classes they're in, from their next payment."
+      },
+      "part_payments": {
+        "title": "Payments in parts",
+        "body": "Record part of a month's payment: the rest stays under Owes until it's paid."
+      },
+      "own_price": {
+        "title": "Fixed special price a month",
+        "body": "Special price can now be a fixed price a month for the classes a client is in."
       }
     }
   },
@@ -6414,7 +6435,8 @@
     "due": "due {{date}}",
     "kind": {
       "class_place": "Place in class, waiting for payment",
-      "monthly_failed": "Monthly payment didn't go through"
+      "monthly_failed": "Monthly payment didn't go through",
+      "month_part": "{{what}}: {{paid}} paid of {{due}}"
     },
     "for": {
       "class_card": "Class card",

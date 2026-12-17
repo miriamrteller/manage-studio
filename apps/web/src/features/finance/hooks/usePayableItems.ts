@@ -1,12 +1,15 @@
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/lib/supabase';
 import { useTenant } from '@/hooks/useTenant';
+import { enrolmentFirstPaymentMinor, enrolmentMonthlyMinor } from '@shared/enrolmentPrice';
 import type { ManualPaymentMethod } from '../lib/manualPaymentMethods';
 
 /** Something a payment can be for. Picking it records the payment the way its own screen does. */
 export type PayableItem =
   | { kind: 'first'; key: string; engagementId: string; offeringId?: string; name: string; amountMinor: number | null }
   | { kind: 'monthly'; key: string; engagementId: string; offeringId?: string; name: string; amountMinor: number | null }
+  /** What is left of a month (or of the term, period 'term') paid in parts. */
+  | { kind: 'part'; key: string; engagementId: string; offeringId?: string; name: string; amountMinor: number; period: string; paidMinor: number; dueMinor: number }
   | { kind: 'job'; key: string; requestId: string; name: string; amountMinor: number }
   | { kind: 'offering'; key: string; offeringId: string; name: string; amountMinor: number | null };
 
@@ -17,7 +20,26 @@ interface EngagementRow {
   discount_minor?: number | null;
   /** Extra discount off the first payment only (a first-payment coupon). */
   first_discount_minor?: number | null;
+  discount_lines?: Array<{ kind: string; amount_minor: number; first_only?: boolean }> | null;
+  term_price?: unknown;
+  own_monthly_minor?: number | null;
   offering: { id: string; name: string; price_minor: number | null; billing_mode: string | null } | null;
+  /** The monthly plan: its own amount and the month it is on. */
+  billing_schedule?: { amount_minor: number | null; next_billing_date: string | null } | Array<{ amount_minor: number | null; next_billing_date: string | null }> | null;
+}
+
+/** A month paid in parts, with what is left (enrolment_month_balances). */
+export interface PartBalanceRow {
+  engagement_id: string;
+  period: string;
+  due_minor: number;
+  paid_minor: number;
+  left_minor: number;
+}
+
+function scheduleOf(e: EngagementRow) {
+  const s = e.billing_schedule;
+  return (Array.isArray(s) ? s[0] : s) ?? null;
 }
 
 /**
@@ -28,18 +50,37 @@ interface EngagementRow {
 export function openItemsFrom(
   engagements: EngagementRow[],
   requests: Array<{ id: string; label: string; amount_minor: number; status: string }>,
+  balances: PartBalanceRow[] = [],
 ): PayableItem[] {
   const items: PayableItem[] = [];
   for (const e of engagements) {
     const name = e.offering?.name ?? '';
     const price = e.offering?.price_minor ?? null;
-    const amountMinor = price === null ? null : Math.max(0, price - (e.discount_minor ?? 0));
-    const firstAmountMinor =
-      amountMinor === null ? null : Math.max(0, amountMinor - (e.first_discount_minor ?? 0));
+    // Every amount from the one calculator (own price, term plan or class price).
+    const firstAmountMinor = enrolmentFirstPaymentMinor(e, price) ?? null;
+    const schedule = scheduleOf(e);
+    const amountMinor =
+      schedule?.amount_minor != null && schedule.amount_minor > 0 ? schedule.amount_minor : (enrolmentMonthlyMinor(e, price) ?? null);
     const offeringId = e.offering?.id;
+    // Months paid in parts come first: what is left of each.
+    const parts = balances.filter((b) => b.engagement_id === e.id && b.left_minor > 0);
+    for (const b of parts) {
+      items.push({
+        kind: 'part',
+        key: `part:${e.id}:${b.period}`,
+        engagementId: e.id,
+        offeringId,
+        name,
+        amountMinor: b.left_minor,
+        period: b.period,
+        paidMinor: b.paid_minor,
+        dueMinor: b.due_minor,
+      });
+    }
+    const dueMonth = schedule?.next_billing_date?.slice(0, 7) ?? null;
     if (e.status === 'pending_payment') {
       items.push({ kind: 'first', key: `first:${e.id}`, engagementId: e.id, offeringId, name, amountMinor: firstAmountMinor });
-    } else if (e.status === 'active' && e.offering?.billing_mode === 'recurring') {
+    } else if (e.status === 'active' && e.offering?.billing_mode === 'recurring' && !parts.some((b) => b.period === dueMonth)) {
       items.push({ kind: 'monthly', key: `monthly:${e.id}`, engagementId: e.id, offeringId, name, amountMinor });
     }
   }
@@ -60,11 +101,23 @@ export function useOpenItems(personId: string | null) {
     queryFn: async () => {
       const { data: engagements, error } = await supabase
         .from('engagements')
-        .select('id, status, discount_minor, first_discount_minor, offering:offerings(id, name, price_minor, billing_mode)')
+        .select(
+          'id, status, discount_minor, first_discount_minor, discount_lines, term_price, own_monthly_minor, ' +
+            'offering:offerings(id, name, price_minor, billing_mode), billing_schedule:billing_schedules(amount_minor, next_billing_date)',
+        )
         .eq('tenant_id', tenant!.id)
         .eq('person_id', personId!)
-        .in('status', ['pending_payment', 'active']);
+        .in('status', ['pending_payment', 'active', 'pending_waiver']);
       if (error) throw error;
+      const ids = ((engagements ?? []) as unknown as Array<{ id: string }>).map((e) => e.id);
+      const { data: balances, error: balanceError } = ids.length
+        ? await supabase
+            .from('enrolment_month_balances')
+            .select('engagement_id, period, due_minor, paid_minor, left_minor')
+            .in('engagement_id', ids)
+            .gt('left_minor', 0)
+        : { data: [], error: null };
+      if (balanceError) throw balanceError;
       const { data: requests, error: requestError } = await supabase
         .from('job_payment_requests')
         .select('id, label, amount_minor, status, engagement:engagements!inner(person_id)')
@@ -75,6 +128,7 @@ export function useOpenItems(personId: string | null) {
       return openItemsFrom(
         (engagements ?? []) as unknown as EngagementRow[],
         (requests ?? []) as unknown as Array<{ id: string; label: string; amount_minor: number; status: string }>,
+        (balances ?? []) as unknown as PartBalanceRow[],
       );
     },
   });
