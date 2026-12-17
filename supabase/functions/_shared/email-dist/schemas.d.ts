@@ -405,10 +405,10 @@ export declare const EngagementSchema: z.ZodObject<{
     discount_lines: z.ZodOptional<z.ZodArray<z.ZodObject<{
         kind: z.ZodEnum<{
             client: "client";
+            coupon: "coupon";
             sibling: "sibling";
             extra_class: "extra_class";
             early_bird: "early_bird";
-            coupon: "coupon";
         }>;
         amount_minor: z.ZodNumber;
         first_only: z.ZodOptional<z.ZodBoolean>;
