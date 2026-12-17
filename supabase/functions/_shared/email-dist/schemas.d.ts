@@ -380,8 +380,8 @@ export declare const EngagementSchema: z.ZodObject<{
     status: z.ZodDefault<z.ZodEnum<{
         pending_waiver: "pending_waiver";
         cancelled: "cancelled";
-        pending_payment: "pending_payment";
         active: "active";
+        pending_payment: "pending_payment";
         withdrawn: "withdrawn";
         admin_review: "admin_review";
         pending_offer: "pending_offer";
