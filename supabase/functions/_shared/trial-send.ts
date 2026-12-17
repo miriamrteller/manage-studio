@@ -12,6 +12,7 @@ import { tenantBaseUrl, TENANT_URL_COLUMNS } from "./tenant-url.ts";
 import { signWaiverToken } from "./waiver-token.ts";
 import { TRIAL_LINK_DAYS, trialSignPath } from "./lead-trial.ts";
 import { FORM_TIME_ZONE, todayIn } from "./email-dist/leadForm.js";
+import { parseEmailTexts } from "./email-dist/emailTexts.js";
 import { parseClassReminders, whereFor } from "./class-reminders.ts";
 import type { EmailText } from "./bilingual-email.ts";
 import { loadTrialData, TRIAL_LEAD_COLUMNS, waitlistOffers, type TrialLead as BookingLead } from "./trial-booking.ts";
@@ -32,7 +33,7 @@ export const TRIAL_MORNING = "trial_reminder_morning";
 export const TRIAL_BOOKED = "trial_booked_confirmation";
 
 export const TRIAL_TENANT_COLUMNS =
-  `id, name, primary_color, accent_color, lead_form, class_reminders, ${TENANT_URL_COLUMNS}, ${TENANT_SENDER_COLUMNS}`;
+  `id, name, primary_color, accent_color, lead_form, class_reminders, email_texts, ${TENANT_URL_COLUMNS}, ${TENANT_SENDER_COLUMNS}`;
 
 export interface TrialTenant extends Record<string, unknown> {
   id: string;
@@ -252,6 +253,8 @@ async function buildFor(
   today: string,
   kind: "morning" | "booked",
   previewLink: string | null = null,
+  /** The trial link email only: the studio's own words (owner, 17 Dec 2026). */
+  ownWords = false,
 ): Promise<{ text: EmailText; link: string | null } | null> {
   const email = lead.email?.trim().toLowerCase();
   if (!email || !offering.start_time) return null;
@@ -280,6 +283,7 @@ async function buildFor(
     studio: tenant.name,
     signLink: link,
     isToday: date === today,
+    words: ownWords ? parseEmailTexts(tenant.email_texts, "trial_offer") : null,
   }, kind);
   return { text, link };
 }
@@ -489,7 +493,7 @@ export async function sendTrialOffer(
   if (!offering) return "skipped";
   const today = todayIn(FORM_TIME_ZONE);
   const signed = !!lead.trial_waiver_evidence_id;
-  const built = await buildFor(service, tenant, lead, offering, trial.trial_date, today, signed ? "booked" : "morning");
+  const built = await buildFor(service, tenant, lead, offering, trial.trial_date, today, signed ? "booked" : "morning", null, true);
   if (!built) return "skipped";
   return await claimAndSend(service, tenant, {
     email: lead.email.trim().toLowerCase(),
@@ -515,7 +519,7 @@ export async function previewTrialOffer(
   if (!lead || !offering) return null;
   const today = todayIn(FORM_TIME_ZONE);
   const signed = !!lead.trial_waiver_evidence_id;
-  const built = await buildFor(service, tenant, lead, offering, params.date, today, signed ? "booked" : "morning", PREVIEW_LINK);
+  const built = await buildFor(service, tenant, lead, offering, params.date, today, signed ? "booked" : "morning", PREVIEW_LINK, true);
   return built?.text ?? null;
 }
 

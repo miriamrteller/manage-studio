@@ -146,42 +146,74 @@ export function buildStudioProofEmail(i: {
 }
 
 export function buildClientDeliveredEmail(
-  i: { language: Lang; studioName: string; photoCount: number; downloadUrl: string; portalUrl: string },
+  i: {
+    language: Lang;
+    studioName: string;
+    photoCount: number;
+    downloadUrl: string;
+    portalUrl: string;
+    /** The studio's own opening and sign-off (owner, 17 Dec 2026); the links stay. */
+    words?: OwnWords;
+  },
 ): { subject: string; body: string } {
   if (i.language === "he") {
     return {
       subject: "התמונות שלך מוכנות להורדה",
-      body:
-        `${i.studioName} שלח/ה את ${i.photoCount === 1 ? "התמונה שקנית" : `${i.photoCount} התמונות שקנית`}.\n\n` +
-        `להורדה:\n${i.downloadUrl}\n\n` +
-        `הקישור נמצא גם בחשבון שלך:\n${i.portalUrl}`,
+      body: withSignoff(
+        `${ownMessage(i.words) || `${i.studioName} שלח/ה את ${i.photoCount === 1 ? "התמונה שקנית" : `${i.photoCount} התמונות שקנית`}.`}\n\n` +
+          `להורדה:\n${i.downloadUrl}\n\n` +
+          `הקישור נמצא גם בחשבון שלך:\n${i.portalUrl}`,
+        i.words,
+      ),
     };
   }
   return {
     subject: "Your photos are ready to download",
-    body:
-      `${i.studioName} has sent ${i.photoCount === 1 ? "the photo you bought" : `the ${i.photoCount} photos you bought`}.\n\n` +
-      `Download them here:\n${i.downloadUrl}\n\n` +
-      `The link is also in your account:\n${i.portalUrl}`,
+    body: withSignoff(
+      `${ownMessage(i.words) || `${i.studioName} has sent ${i.photoCount === 1 ? "the photo you bought" : `the ${i.photoCount} photos you bought`}.`}\n\n` +
+        `Download them here:\n${i.downloadUrl}\n\n` +
+        `The link is also in your account:\n${i.portalUrl}`,
+      i.words,
+    ),
   };
+}
+
+/** The studio's own words for a plain email, in the client's language. */
+export interface OwnWords {
+  message?: string | null;
+  signoff?: string | null;
+}
+
+function ownMessage(words: OwnWords | undefined): string {
+  return words?.message?.trim() ?? "";
+}
+
+function withSignoff(body: string, words: OwnWords | undefined): string {
+  const signoff = words?.signoff?.trim();
+  return signoff ? `${body}\n\n${signoff}` : body;
 }
 
 /** "Email shop link to client": the shoot's photos are ready to view and order. */
 export function buildClientShopLinkEmail(
-  i: { language: Lang; studioName: string; url: string; days: number },
+  i: { language: Lang; studioName: string; url: string; days: number; words?: OwnWords },
 ): { subject: string; body: string } {
+  const own = ownMessage(i.words);
   if (i.language === "he") {
     return {
       subject: "התמונות מהצילום מוכנות",
-      body:
-        `התמונות מהצילום ב${i.studioName} מוכנות. אפשר לצפות בהן ולבחור תמונות כאן:\n${i.url}\n\n` +
-        `הקישור פעיל ${i.days} ימים. אחר כך התמונות מחכות בחשבון שלך.`,
+      body: withSignoff(
+        `${own || `התמונות מהצילום ב${i.studioName} מוכנות. אפשר לצפות בהן ולבחור תמונות כאן:`}\n${i.url}\n\n` +
+          `הקישור פעיל ${i.days} ימים. אחר כך התמונות מחכות בחשבון שלך.`,
+        i.words,
+      ),
     };
   }
   return {
     subject: "Your photos are ready",
-    body:
-      `Your photos from your shoot with ${i.studioName} are ready. See them and choose the ones you want here:\n${i.url}\n\n` +
-      `This link works for ${i.days} days. After that, your photos are waiting in your account.`,
+    body: withSignoff(
+      `${own || `Your photos from your shoot with ${i.studioName} are ready. See them and choose the ones you want here:`}\n${i.url}\n\n` +
+        `This link works for ${i.days} days. After that, your photos are waiting in your account.`,
+      i.words,
+    ),
   };
 }

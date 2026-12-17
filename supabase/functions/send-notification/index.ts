@@ -1,4 +1,5 @@
 import { applyBlastSelection, validPersonIds } from "./blast-selection.ts";
+import { ownWordsFor } from "../_shared/email-dist/emailTexts.js";
 import { senderCopyAddress, senderCopyNote } from "./sender-copy.ts";
 import { buildMarketingFooter, loadMarketingFooterContext, withAdvertisementPrefix } from "./marketing.ts";
 import type { SupabaseClient } from "https://esm.sh/@supabase/supabase-js@2.105.3";
@@ -240,10 +241,21 @@ Deno.serve(withMonitoring("send-notification", async (req: Request) => {
               language,
             );
 
-            const variables = (payload.variables ?? {}) as Record<
-              string,
-              unknown
-            >;
+            const variables = { ...((payload.variables ?? {}) as Record<string, unknown>) };
+            // The studio's own words come only from its saved words, never from the request
+            // (owner, 17 Dec 2026: only the message is editable, in Edit email text).
+            delete variables.ownMessage;
+            delete variables.ownSignoff;
+            delete variables.ownMessageBeforeIntro;
+            if (payload.templateName === "quote_sent") {
+              const own = ownWordsFor(
+                (tenantConfig as { email_texts?: unknown } | null)?.email_texts,
+                "quote",
+                language === "he" ? "he" : "en",
+              );
+              variables.ownMessage = own.message;
+              variables.ownSignoff = own.signoff;
+            }
 
             const result = await sendRenderedEmail({
               to: payload.recipientEmail,

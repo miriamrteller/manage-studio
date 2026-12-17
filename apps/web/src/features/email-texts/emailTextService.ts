@@ -1,0 +1,51 @@
+import { useQuery } from '@tanstack/react-query';
+import { mergeEmailTexts, type EmailTextKey, type EmailTextSet, type EmailWordsLang } from '@shared/index';
+import { supabase } from '@/lib/supabase';
+import { useTenant } from '@/hooks/useTenant';
+import queryClient from '@/lib/query-client';
+import { parseFunctionInvokeBody } from '@/lib/parseFunctionInvokeError';
+
+/**
+ * The studio's own words in the emails it sends (owner, 17 Dec 2026), saved in tenants.email_texts.
+ * See packages/shared/src/emailTexts.ts.
+ */
+export const EMAIL_TEXTS_QUERY_KEY = 'email-texts';
+
+/** tenants.email_texts as saved (every email's words). */
+export function useEmailTexts(enabled = true) {
+  const tenant = useTenant();
+  return useQuery({
+    queryKey: [EMAIL_TEXTS_QUERY_KEY, tenant?.id],
+    enabled: enabled && Boolean(tenant?.id),
+    queryFn: async (): Promise<unknown> => {
+      const { data, error } = await supabase.from('tenants').select('email_texts').eq('id', tenant!.id).single();
+      if (error) throw error;
+      return (data as { email_texts?: unknown } | null)?.email_texts ?? {};
+    },
+  });
+}
+
+/** Saves one email's words, keeping every other email's words. */
+export async function saveEmailTexts(tenantId: string, key: EmailTextKey, set: EmailTextSet): Promise<void> {
+  const { data: current, error: readError } = await supabase
+    .from('tenants')
+    .select('email_texts')
+    .eq('id', tenantId)
+    .single();
+  if (readError) throw readError;
+  const merged = mergeEmailTexts((current as { email_texts?: unknown } | null)?.email_texts, key, set);
+  const { error } = await supabase.from('tenants').update({ email_texts: merged as never }).eq('id', tenantId);
+  if (error) throw error;
+  await queryClient.invalidateQueries({ queryKey: [EMAIL_TEXTS_QUERY_KEY] });
+}
+
+/** The same words in the other language, or null when they could not be written. */
+export async function translateWords(text: string, from: EmailWordsLang): Promise<string | null> {
+  try {
+    const { data, error } = await supabase.functions.invoke('translate-email-text', { body: { text, from } });
+    const body = await parseFunctionInvokeBody(data, error);
+    return !error && body && typeof body.text === 'string' && body.text.trim() ? body.text.trim() : null;
+  } catch {
+    return null;
+  }
+}

@@ -6,6 +6,8 @@ import { supabase } from '@/lib/supabase';
 import { cardLinkSupported } from '@/lib/providerPairing';
 import { parseFunctionInvokeBody } from '@/lib/parseFunctionInvokeError';
 import { friendlyError } from '@/lib/userError';
+import { EditEmailSection } from '@/features/email-texts/EditEmailSection';
+import { useReleasedEditableEmail } from '@/features/email-texts/useEditableEmail';
 
 const KNOWN_ERRORS = ['card_already_saved', 'card_link_unsupported', 'no_monthly_plan'] as const;
 
@@ -21,9 +23,12 @@ export function CardLinkButton({ engagementId, paymentProvider }: {
 }) {
   const { t } = useTranslation();
   const [message, setMessage] = useState<string | null>(null);
+  // The studio's own words above the card explanation (owner, 17 Dec 2026).
+  const words = useReleasedEditableEmail('card_link');
 
   const send = useMutation({
     mutationFn: async () => {
+      if (!(await words.save())) throw new Error(t('email_texts.save_error'));
       const { data, error } = await supabase.functions.invoke('send-card-link', {
         body: { engagement_id: engagementId },
       });
@@ -69,6 +74,7 @@ export function CardLinkButton({ engagementId, paymentProvider }: {
       <p id={`card-link-hint-${engagementId}`} className="text-xs text-muted-foreground">
         {t('finance.card_link.hint')}
       </p>
+      <EditEmailSection ed={words} disabled={send.isPending} hint={t('email_texts.hint_card_link')} />
       {message && (
         <p className="text-sm text-muted-foreground" role="status">
           {message}

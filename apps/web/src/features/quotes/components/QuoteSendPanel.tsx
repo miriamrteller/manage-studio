@@ -7,6 +7,8 @@ import { quotePublicUrl, quoteWhatsAppUrl } from '../lib/quoteLinks';
 import type { QuoteDetail } from '../services/quoteService';
 import { sendQuoteEmail } from '../services/sendQuoteEmail';
 import { friendlyError } from '@/lib/userError';
+import { EditEmailSection } from '@/features/email-texts/EditEmailSection';
+import { useReleasedEditableEmail } from '@/features/email-texts/useEditableEmail';
 
 type Feedback = { kind: 'ok' | 'error'; text: string } | null;
 
@@ -17,6 +19,8 @@ export function QuoteSendPanel({ quote }: { quote: QuoteDetail }) {
   const { markSent } = useQuoteMutations();
   const [busy, setBusy] = useState(false);
   const [feedback, setFeedback] = useState<Feedback>(null);
+  // The studio's own words in the quote email (owner, 17 Dec 2026).
+  const words = useReleasedEditableEmail('quote');
 
   if (quote.status !== 'draft' && quote.status !== 'sent') return null;
   const url = quotePublicUrl(quote.public_token);
@@ -39,6 +43,7 @@ export function QuoteSendPanel({ quote }: { quote: QuoteDetail }) {
   const sendEmail = () =>
     run(async () => {
       if (!tenant) throw new Error('Tenant not initialized');
+      if (!(await words.save())) throw new Error(t('email_texts.save_error'));
       await markSent.mutateAsync({ id: quote.id, via: 'email' });
       await sendQuoteEmail(quote, tenant.id, tenant.language_default ?? 'he');
     }, t('pages.quotes.send.email_sent'));
@@ -71,6 +76,7 @@ export function QuoteSendPanel({ quote }: { quote: QuoteDetail }) {
           {t('pages.quotes.send.copy_link')}
         </Button>
       </div>
+      {canEmail && <EditEmailSection ed={words} disabled={busy} hint={t('email_texts.hint_quote')} />}
       {!quote.client_email && <p className="text-sm text-muted-foreground">{t('pages.quotes.send.no_email')}</p>}
       {quote.client_email && !emailEnabled && (
         <p className="text-sm text-muted-foreground">{t('pages.quotes.send.email_disabled')}</p>

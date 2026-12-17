@@ -164,7 +164,7 @@ describe('enrol reminders name the child (owner, 16 Dec 2026)', () => {
   });
   it("the studio's own words get a For line", () => {
     const email = enrolReminderEmail({
-      studio: 'Bella', url: 'https://bella.example/enrol', childNames: ['Noa'], text: { en: 'Places are filling up!', he: 'המקומות מתמלאים!' },
+      studio: 'Bella', url: 'https://bella.example/enrol', childNames: ['Noa'], words: { message: { en: 'Places are filling up!', he: 'המקומות מתמלאים!' } },
     });
     expect(email.text).toContain('For: Noa');
     expect(email.text).toContain('עבור: Noa');
