@@ -75,21 +75,26 @@ comes back, and names the file and line.
   `supabase/functions`. The ones still written twice are listed in the guard
   and the list may only shrink.
 
+**Discount totals (fourth step).**
+
+- An enrolment's discount totals (`discount_minor`, `first_discount_minor`) and
+  a payment request's (`discount_minor`) were stored beside the lines they add
+  up. They are now generated columns worked out from `discount_lines`, so they
+  can never disagree, and nobody can write them. Production had no row where
+  they disagreed, so no amount changes.
+
 ## Next
 
 Money, in this order:
 
-1. **Discount totals** are stored twice on an enrolment: the lines
-   (`discount_lines`) and their sums (`discount_minor`, `first_discount_minor`).
-   Make the sums generated from the lines.
-2. **Photo shop and shop totals** are worked out in SQL and again in
+1. **Photo shop and shop totals** are worked out in SQL and again in
    TypeScript. Add a test that runs both on the same carts, or have the page ask
    the database for the total.
-3. **Photo shop prices** are copied from the studio's defaults to each shoot.
+2. **Photo shop prices** are copied from the studio's defaults to each shoot.
    Decide whether a shoot keeps its own price (a record) or follows the default
    (store nothing, read the default).
-4. **The renewal reminder email** shows the first payment, not the month due.
-5. **Provider lists** (`JOB_ONLINE_PAYMENT_PROVIDERS`, `PAIRABLE_INVOICING_PROVIDERS`,
+3. **The renewal reminder email** shows the first payment, not the month due.
+4. **Provider lists** (`JOB_ONLINE_PAYMENT_PROVIDERS`, `PAIRABLE_INVOICING_PROVIDERS`,
    `UNFINISHED_*_PROVIDERS`), the payment screenshot size limit and the imported
    receipts batch size are written in both the app and the server.
 
