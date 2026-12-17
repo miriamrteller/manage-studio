@@ -378,10 +378,10 @@ export declare const EngagementSchema: z.ZodObject<{
     age_review_note: z.ZodOptional<z.ZodNullable<z.ZodString>>;
     age_at_season_start: z.ZodOptional<z.ZodNullable<z.ZodNumber>>;
     status: z.ZodDefault<z.ZodEnum<{
+        pending_payment: "pending_payment";
         active: "active";
         withdrawn: "withdrawn";
         cancelled: "cancelled";
-        pending_payment: "pending_payment";
         admin_review: "admin_review";
         pending_offer: "pending_offer";
         pending_waiver: "pending_waiver";
@@ -461,12 +461,12 @@ export declare const NotificationLogSchema: z.ZodObject<{
     body_preview: z.ZodOptional<z.ZodNullable<z.ZodString>>;
     external_msg_id: z.ZodOptional<z.ZodNullable<z.ZodString>>;
     status: z.ZodDefault<z.ZodEnum<{
+        pending: "pending";
         sent: "sent";
         delivered: "delivered";
         read: "read";
         failed: "failed";
         bounced: "bounced";
-        pending: "pending";
     }>>;
     failure_reason: z.ZodOptional<z.ZodNullable<z.ZodString>>;
     created_at: z.ZodOptional<z.ZodString>;
@@ -597,8 +597,8 @@ export declare const PaymentLogRowSchema: z.ZodObject<{
     total_amount_minor: z.ZodNumber;
     currency: z.ZodString;
     status: z.ZodEnum<{
-        failed: "failed";
         pending: "pending";
+        failed: "failed";
         succeeded: "succeeded";
         refunded: "refunded";
         partially_refunded: "partially_refunded";

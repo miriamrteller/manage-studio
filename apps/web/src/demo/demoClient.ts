@@ -10,6 +10,7 @@ import { extraFunctions, extraRpcs, hooks, recalcQuote, views } from './extensio
 import { danceFunctions, danceRpcs } from './dance';
 import { leadFunctions, leadRpcs } from './leads';
 import { setupFunctions, setupRpcs } from './setup';
+import { owedFunctions } from './owed';
 
 /**
  * Embedded or private-mode browsers can throw on any storage access. The app
@@ -59,7 +60,7 @@ export const DEMO_FUNCTIONS_BASE = 'https://demo.supabase.invalid/functions/v1/'
 export const demoClient = new FakeSupabaseClient({
   tables: buildSeed(),
   rpcs: { ...baseRpcs, ...extraRpcs, ...danceRpcs, ...leadRpcs, ...setupRpcs },
-  functions: { ...baseFunctions, ...extraFunctions, ...danceFunctions, ...leadFunctions, ...setupFunctions },
+  functions: { ...baseFunctions, ...extraFunctions, ...danceFunctions, ...leadFunctions, ...setupFunctions, ...owedFunctions },
   hooks,
   views,
   debug: new URLSearchParams(window.location.search).has('demo-debug'),

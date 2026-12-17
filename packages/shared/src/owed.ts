@@ -1,9 +1,7 @@
-import { engagementDiscountFromRow, pickMonthAmount, savedEnrolmentFirstPayment } from '@shared/classCharge';
-
 /**
- * What clients owe the studio (owner, 16 Dec 2026: "a clear and thoughtful place"). One list
- * for Finance > Owed to you, the Owes box on a client's page and Home's money line, so the
- * three always agree.
+ * What clients owe the studio (owner, 16 Dec 2026: "a clear and thoughtful place"). The `owed`
+ * Edge Function works it out with the same charge rules as checkout and monthly billing, and
+ * Finance > Owed to you, the Owes box on a client's page and Home's money line all read it.
  *
  * Owed means:
  * - a payment request not yet paid (project payments, bookings, photo orders, shop orders,
@@ -71,11 +69,6 @@ export interface OwedRequestRow {
   } | null;
 }
 
-interface BillingScheduleRow {
-  last_attempt_at: string | null;
-  amount_minor?: number | null;
-}
-
 export interface OwedEngagementRow {
   id: string;
   person_id: string;
@@ -83,13 +76,12 @@ export interface OwedEngagementRow {
   billing_status: string | null;
   created_at: string;
   updated_at: string | null;
-  term_price?: unknown;
-  discount_minor?: number | null;
-  first_discount_minor?: number | null;
-  discount_lines?: Array<{ kind: string; amount_minor: number }> | null;
   person: { name: string | null } | null;
-  offering: { name: string | null; price_minor: number | null; currency: string | null } | null;
-  billing_schedule?: BillingScheduleRow | BillingScheduleRow[] | null;
+  offering: { name: string | null; currency: string | null } | null;
+  /** When the last monthly charge was tried (failed monthly payments). */
+  last_attempt_at: string | null;
+  /** What it owes now, worked out with the same rules as checkout and monthly billing. */
+  owed_minor: number;
 }
 
 export interface OwedInputs {
@@ -106,12 +98,7 @@ export interface OwedInputs {
 
 const OPEN_REQUEST = new Set(['pending', 'sent']);
 
-function billingSchedule(row: OwedEngagementRow): BillingScheduleRow | null {
-  const schedule = row.billing_schedule;
-  return (Array.isArray(schedule) ? schedule[0] : schedule) ?? null;
-}
-
-/** Pure: every item owed, from the rows the hook loads. Items worth nothing are left out. */
+/** Every item owed. Items worth nothing are left out. */
 export function owedItemsFrom(input: OwedInputs): OwedItem[] {
   const items: OwedItem[] = [];
   for (const r of input.requests) {
@@ -159,25 +146,16 @@ export function owedItemsFrom(input: OwedInputs): OwedItem[] {
       publicToken: null,
       proofSent: input.proofs.has(e.id),
     };
+    if (e.owed_minor <= 0) continue;
     if (e.status === 'pending_payment' && !input.engagementsWithRequests.has(e.id)) {
-      const classPriceMinor = e.offering?.price_minor;
-      if (classPriceMinor == null) continue;
-      const amount = savedEnrolmentFirstPayment(e, classPriceMinor).amountMinor;
-      if (amount <= 0) continue;
-      items.push({ ...base, key: `first:${e.id}`, kind: 'class_place', amountMinor: amount, since: e.created_at });
+      items.push({ ...base, key: `first:${e.id}`, kind: 'class_place', amountMinor: e.owed_minor, since: e.created_at });
     } else if (e.status === 'active' && e.billing_status === 'past_due') {
-      const amount = pickMonthAmount({
-        classPriceMinor: e.offering?.price_minor ?? 0,
-        studentAmountMinor: billingSchedule(e)?.amount_minor,
-        classDiscountMinor: engagementDiscountFromRow(e).discountMinor,
-      }).amountMinor;
-      if (amount <= 0) continue;
       items.push({
         ...base,
         key: `monthly:${e.id}`,
         kind: 'monthly_failed',
-        amountMinor: amount,
-        since: billingSchedule(e)?.last_attempt_at ?? e.updated_at ?? e.created_at,
+        amountMinor: e.owed_minor,
+        since: e.last_attempt_at ?? e.updated_at ?? e.created_at,
       });
     }
   }
