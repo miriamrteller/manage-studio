@@ -1,16 +1,4 @@
 /* @ts-self-types="./emailTexts.d.ts" */
-/**
- * The studio's own words in the emails it sends by hand (owner, 17 Dec 2026: "all emails need
- * to be editable on send"). Only the words are editable: a message (after "Hello <name>,") and an
- * optional sign-off (under the button). Names, classes, prices, dates, buttons and links stay
- * locked and are filled in by OpalSwift, so every email looks professional and correct.
- *
- * Saved per studio in tenants.email_texts = { <email key>: { message: {en, he}, signoff: {en, he} } }
- * and used every time that email is sent. An empty language means "our standard words" (message)
- * or "no sign-off" (sign-off).
- *
- * Pure and dependency-free: used by the web app and, through email-dist, by the Edge Functions.
- */
 /** Every email a studio sends by hand that has editable words. */
 export const EMAIL_TEXT_KEYS = [
     'form_link',

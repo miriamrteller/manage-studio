@@ -3,6 +3,7 @@
  * channel server-side (unknown → website); `campaign` is free text. UTM names
  * are accepted too, so a studio can reuse links it already has.
  */
+import { parseLanguage, type Language } from '@shared/i18n/languages';
 export function readInquiryTags(params: URLSearchParams): { src: string | null; campaign: string | null } {
   const pick = (...names: string[]) => {
     for (const name of names) {
@@ -17,12 +18,12 @@ export function readInquiryTags(params: URLSearchParams): { src: string | null; 
   };
 }
 
-export type EmbedLanguage = 'en' | 'he' | null;
+export type EmbedLanguage = Language | null;
 
 /** Language forced by the embed snippet (?lang=), or null to follow the studio default. */
 export function readEmbedLanguage(params: URLSearchParams): EmbedLanguage {
   const lang = params.get('lang');
-  return lang === 'en' || lang === 'he' ? lang : null;
+  return parseLanguage(lang);
 }
 
 /**

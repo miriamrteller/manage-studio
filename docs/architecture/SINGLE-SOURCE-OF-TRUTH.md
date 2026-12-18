@@ -59,6 +59,7 @@ comes back, and names the file and line.
 | Israeli holidays: what is shaded and what has no classes | `packages/shared/src/lib/holidays.ts` |
 | Age on a date, who is under 18, class age bands | `packages/shared/src/age.ts` (the database's `is_minor` uses the same 18 years) |
 | Studio time zone, and the studio's date, month and hour at an instant | `packages/shared/src/studioTime.ts` |
+| The languages (English, Hebrew), and which language a code or locale is | `packages/shared/src/i18n/languages.ts` |
 | Photo shop cart total | `private.photo_cart_digital` in the database; `photoCartTotal` in `packages/shared/src/photoShop.ts` shows it in the cart, checked on the same carts |
 
 ## Done
@@ -261,6 +262,22 @@ comes back, and names the file and line.
 - Nine places (class cards, the home page and two payment emails) picked
   their own `'en-IL'` locale, which the locale guard did not catch. They use `localeFor`
   like the rest, and the guard now catches any `en-XX`.
+
+**Languages (nineteenth step).**
+
+- The type `'he' | 'en'` was written about 150 times, under 25 names
+  (`EmailLanguage`, `AppLanguage`, `LegalLang`, `Lang` five times,
+  `CsvLanguage`, `LeadFormLang`, the six email shell languages and more).
+- "Which language is this code or locale" was written about 100 times, in
+  three ways (`startsWith('he')`, `=== 'he' ? 'he' : 'en'`, and
+  `=== 'he' || === 'en'`), plus `languageFromLocale`, `parseEmailLanguage`,
+  `readerLanguage` and `isValidEmailLanguage`.
+- All use `Language`, `isLanguage`, `parseLanguage`, `languageOf` and
+  `otherLanguage` in `packages/shared/src/i18n/languages.ts` now, including
+  the generated email shells, and a guard keeps the type and the rule there.
+- `languageOf` reads the first two letters, so a locale such as `he-IL` now
+  counts as Hebrew everywhere. Before, a few places compared the whole value
+  and would have treated it as English.
 
 ## Next
 

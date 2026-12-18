@@ -4,6 +4,7 @@ import { corsHeaders, jsonResponse } from "../_shared/edge-runtime/cors.ts";
 import { createServiceClient } from "../_shared/edge-runtime/supabase.ts";
 import { withMonitoring } from "../_shared/monitoring.ts";
 import { cleanEmailText, EMAIL_MESSAGE_MAX } from "../_shared/email-dist/emailTexts.js";
+import type { Language } from "../_shared/email-dist/i18n/languages.js";
 
 /**
  * Writes the other language of a studio's own email words (owner, 17 Dec 2026: "edit only the
@@ -33,7 +34,7 @@ function startOfUtcDay(now: Date): string {
   return new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate())).toISOString();
 }
 
-export function systemPrompt(from: "en" | "he"): string {
+export function systemPrompt(from: Language): string {
   const to = from === "en" ? "Hebrew" : "British English";
   return [
     `You translate short emails that a small studio (dance, art, photography and similar) sends to its clients, from ${

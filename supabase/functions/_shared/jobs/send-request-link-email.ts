@@ -13,6 +13,7 @@ import { tenantBaseUrl } from "../tenant-url.ts";
 import type { JobPaymentRequestRow } from "./load-request.ts";
 import { canTransition, COLLECTABLE_JOB_PAYMENT_STATUSES } from "../email-dist/jobPaymentRequestState.js";
 import { ownWordsFor } from "../email-dist/emailTexts.js";
+import type { Language } from "../email-dist/i18n/languages.js";
 
 export type JobPaymentLinkKind = "admin_send" | "due_soon" | "overdue";
 
@@ -34,7 +35,7 @@ export function buildJobPaymentUrl(
   return `${tenantBaseUrl(tenant)}/pay/${encodeURIComponent(publicToken)}`;
 }
 
-function copy(language: "he" | "en", kind: JobPaymentLinkKind, label: string, amount: string, due: string) {
+function copy(language: Language, kind: JobPaymentLinkKind, label: string, amount: string, due: string) {
   if (language === "he") {
     const intro = kind === "overdue"
       ? `התשלום עבור ${label} (${amount}) היה אמור להתקבל עד ${due}. נשמח להסדיר אותו בקישור למטה.`
@@ -146,7 +147,7 @@ export async function sendJobPaymentRequestLinkEmail(
     // Sent by hand: the studio's own words, in the client's language (owner, 17 Dec 2026).
     ...(options.kind === "admin_send"
       ? (() => {
-        const own = ownWordsFor((tenant as { email_texts?: unknown }).email_texts, "payment_link", language === "he" ? "he" : "en");
+        const own = ownWordsFor((tenant as { email_texts?: unknown }).email_texts, "payment_link", language);
         return { ownMessage: own.message, ownSignoff: own.signoff };
       })()
       : {}),

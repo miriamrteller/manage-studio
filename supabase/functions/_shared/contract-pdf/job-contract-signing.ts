@@ -16,6 +16,7 @@ import { tenantBaseUrl } from "../tenant-url.ts";
 import { CONTRACT_PDF_BUCKET, CONTRACT_PDF_CONTENT_TYPE, contractPdfFilename, hasStoredPdf } from "./evidence.ts";
 import { formatSignedAt } from "./render.ts";
 import { CLIENT_PORTAL_PATH } from "../email-dist/appPaths.js";
+import type { Language } from "../email-dist/i18n/languages.js";
 
 /** Emailed download links live this long; the admin page and client portal mint fresh ones on demand. */
 export const EMAIL_LINK_TTL_SECONDS = 72 * 3600;
@@ -123,7 +124,7 @@ export interface ContractEmailStorage {
 
 export interface NotifyJobContractSignedInput {
   tenant: ContractEmailTenant;
-  language: "he" | "en";
+  language: Language;
   job: JobContractContext;
   evidence: SignedContractEvidence;
   /** Freshly rendered bytes; null on a replay (then fetched from storage for the attachment). */
@@ -132,7 +133,7 @@ export interface NotifyJobContractSignedInput {
    * The client's own email language (resolveEmailLanguage) and the job's fields in it.
    * Unset: the client email uses the contract's language.
    */
-  client?: { language: "he" | "en"; job: JobContractContext };
+  client?: { language: Language; job: JobContractContext };
 }
 
 export interface NotifyDeps {

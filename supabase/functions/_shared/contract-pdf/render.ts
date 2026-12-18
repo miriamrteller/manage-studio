@@ -23,8 +23,7 @@ import {
 } from "./text-layout.ts";
 import { localeFor } from "../email-dist/format.js";
 import { STUDIO_TIME_ZONE } from "../email-dist/studioTime.js";
-
-export type ContractPdfLanguage = "he" | "en";
+import { languageOf, type Language } from "../email-dist/i18n/languages.js";
 
 export interface ContractPdfLogo {
   bytes: Uint8Array;
@@ -33,7 +32,7 @@ export interface ContractPdfLogo {
 }
 
 export interface ContractPdfInput {
-  language: ContractPdfLanguage;
+  language: Language;
   business: { name: string; logo?: ContractPdfLogo | null };
   /** Contract title (the consent template name). */
   title: string;
@@ -73,7 +72,7 @@ export interface ContractPdfInput {
   } | null;
 }
 
-const STRINGS: Record<ContractPdfLanguage, Record<string, string>> = {
+const STRINGS: Record<Language, Record<string, string>> = {
   en: {
     details: "Shoot details",
     client: "Client",
@@ -170,7 +169,7 @@ function decodeBase64(b64: string): Uint8Array {
   return out;
 }
 
-export function formatSignedAt(iso: string, language: ContractPdfLanguage): string {
+export function formatSignedAt(iso: string, language: Language): string {
   const date = new Date(iso);
   if (Number.isNaN(date.getTime())) return iso;
   const formatted = new Intl.DateTimeFormat(localeFor(language), {
@@ -282,7 +281,7 @@ async function embedLogo(doc: PDFDocument, logo: ContractPdfLogo | null | undefi
 }
 
 export async function renderContractPdf(input: ContractPdfInput): Promise<Uint8Array> {
-  const language = input.language === "he" ? "he" : "en";
+  const language = languageOf(input.language);
   const direction: Direction = language === "he" ? "rtl" : "ltr";
   const s = STRINGS[language];
 

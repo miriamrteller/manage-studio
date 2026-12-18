@@ -2,6 +2,7 @@ import type { SupabaseClient } from "https://esm.sh/@supabase/supabase-js@2.105.
 import { formatCurrency, localeFor } from "./email-dist/format.js";
 import { minorToDecimalString } from "./email-dist/money.js";
 import { STUDIO_TIME_ZONE } from "./email-dist/studioTime.js";
+import type { Language } from "./email-dist/i18n/languages.js";
 
 /**
  * Job contracts reuse the consent-template / waiver-evidence stack. The active
@@ -32,7 +33,7 @@ export function renderJobContract(content: string, fields: Partial<JobContractFi
   });
 }
 
-export function formatJobDate(iso: string | null, language: "he" | "en"): string {
+export function formatJobDate(iso: string | null, language: Language): string {
   if (!iso) return language === "he" ? "טרם נקבע" : "To be scheduled";
   const date = new Date(iso);
   if (Number.isNaN(date.getTime())) return iso;
@@ -43,7 +44,7 @@ export function formatJobDate(iso: string | null, language: "he" | "en"): string
   }).format(date);
 }
 
-export function formatJobPrice(priceMinor: number | null, currency: string | null, language: "he" | "en"): string {
+export function formatJobPrice(priceMinor: number | null, currency: string | null, language: Language): string {
   if (priceMinor === null) return "—";
   try {
     return formatCurrency(priceMinor, currency ?? "ILS", language);
@@ -160,7 +161,7 @@ export interface JobContractContext {
  */
 export async function loadJobContractContext(
   service: SupabaseClient,
-  params: { tenantId: string; engagementId: string; language: "he" | "en" },
+  params: { tenantId: string; engagementId: string; language: Language },
 ): Promise<JobContractContext | null> {
   const { tenantId, engagementId, language } = params;
 

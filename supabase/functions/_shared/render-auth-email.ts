@@ -1,16 +1,11 @@
-import {
-  applyMagicLinkShell,
-  applyStudioOwnerWelcomeShell,
-  MAGIC_LINK_SHELLS,
-  STUDIO_OWNER_WELCOME_SHELLS,
-  type AuthEmailLanguage,
-} from "./auth-email-shells/generated.ts";
+import { applyMagicLinkShell, applyStudioOwnerWelcomeShell, MAGIC_LINK_SHELLS, STUDIO_OWNER_WELCOME_SHELLS } from "./auth-email-shells/generated.ts";
 import { deriveEmailBrand, OPALSWIFT_EMAIL_ANCHOR } from "./email-dist/email/brand.js";
+import { languageOf, type Language } from "./email-dist/i18n/languages.js";
 
 export { OPALSWIFT_EMAIL_ANCHOR };
 
 export interface RenderAuthMagicLinkInput {
-  language: AuthEmailLanguage;
+  language: Language;
   schoolName: string;
   magicLinkUrl: string;
   otpCode?: string;
@@ -25,7 +20,7 @@ export interface RenderAuthMagicLinkInput {
  * Shells are pre-built at deploy time via scripts/build-auth-email-shells.mjs.
  */
 export function renderAuthMagicLinkHtml(input: RenderAuthMagicLinkInput): string {
-  const lang = input.language === "he" ? "he" : "en";
+  const lang = languageOf(input.language);
   const shellSet = MAGIC_LINK_SHELLS[lang];
   const shell = input.otpCode ? shellSet.withOtp : shellSet.linkOnly;
   const brand = deriveEmailBrand(input.primaryColor, input.gradientAnchor ?? input.accentColor);
@@ -47,7 +42,7 @@ export const STUDIO_OWNER_WELCOME_REPLY_TO = "hello@opalswift.com";
 export const OPALSWIFT_LOGO_PATH = "/opalswift-gem.png";
 
 export interface RenderStudioOwnerWelcomeInput {
-  language: AuthEmailLanguage;
+  language: Language;
   studioName: string;
   /** e.g. https://<subdomain>.opalswift.com (no trailing slash) */
   studioUrl: string;
@@ -62,7 +57,7 @@ export interface RenderStudioOwnerWelcomeInput {
 export function renderStudioOwnerWelcome(
   input: RenderStudioOwnerWelcomeInput,
 ): { subject: string; html: string; replyTo: string } {
-  const lang = input.language === "he" ? "he" : "en";
+  const lang = languageOf(input.language);
   const { subject, html } = applyStudioOwnerWelcomeShell(STUDIO_OWNER_WELCOME_SHELLS[lang], {
     studioName: input.studioName,
     studioUrl: input.studioUrl,

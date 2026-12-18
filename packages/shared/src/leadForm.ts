@@ -14,8 +14,8 @@
  * Pure and dependency-free: the web app and the crm-lead-capture Edge Function
  * (via the email-dist bundle) run the same rules.
  */
+import type { Language } from './i18n/languages.js';
 
-export type LeadFormLang = 'en' | 'he';
 export interface Bilingual {
   en: string;
   he: string;
@@ -405,7 +405,7 @@ function parseAnswer(q: FormQuestion, value: unknown): { value: AnswerValue; dis
 }
 
 /** Readable text of a stored answer in one language. */
-export function answerText(answer: StoredAnswer, lang: LeadFormLang): string {
+export function answerText(answer: StoredAnswer, lang: Language): string {
   if (answer.display && answer.display.length > 0) return answer.display.map((d) => d[lang] || d.en).join(', ');
   return Array.isArray(answer.value) ? answer.value.join(', ') : String(answer.value);
 }

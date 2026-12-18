@@ -18,6 +18,7 @@ import { resolveTenantSender } from "../notification-from.ts";
 import { tenantBaseUrl } from "../tenant-url.ts";
 import { localeFor } from "../email-dist/format.js";
 import type { LeadChannel } from "../email-dist/leadChannels.js";
+import type { Language } from "../email-dist/i18n/languages.js";
 
 export interface LeadFields {
   name: string;
@@ -68,7 +69,7 @@ export interface LeadWriteOptions {
   /** Named form the lead came from (lead_forms.id), stored on NEW leads only. */
   formId?: string | null;
   /** The language the visitor's browser was in (web forms); emails to them use it. */
-  language?: "en" | "he" | null;
+  language?: Language | null;
 }
 
 export interface LeadFormWrite {

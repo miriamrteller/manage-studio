@@ -1,12 +1,9 @@
-import {
-  applyPaymentReminderShell,
-  PAYMENT_REMINDER_SHELLS,
-  type PaymentEmailLanguage,
-} from "./payment-email-shells/generated.ts";
+import { applyPaymentReminderShell, PAYMENT_REMINDER_SHELLS } from "./payment-email-shells/generated.ts";
 import { applyEmailBrand } from "./email-brand.ts";
+import { languageOf, type Language } from "./email-dist/i18n/languages.js";
 
 export interface RenderPaymentReminderInput {
-  language: PaymentEmailLanguage;
+  language: Language;
   schoolName: string;
   recipientName: string;
   amountFormatted: string;
@@ -29,12 +26,12 @@ export interface RenderPaymentReminderInput {
 // The primary button (EmailPrimaryButton): a gradient table with a solid bgcolor fallback.
 const PAY_BUTTON_BLOCK = /<table role="presentation"[^>]*style="margin:0 auto 28px;border-collapse:separate">[\s\S]*?<\/table>/;
 const PAY_LINK_BOX = /<div style="background-color:#f3f4f6;padding:12px;border-radius:4px;margin-bottom:25px;word-break:break-all"><a [\s\S]*?<\/a><\/div>/;
-const LOGIN_HINT: Record<PaymentEmailLanguage, string> = {
+const LOGIN_HINT: Record<Language, string> = {
   en: "Please log in to your account to make a payment or set up automatic payments.",
   he: "אנא היכנס לחשבונך כדי לבצע תשלום או להגדיר תשלומים אוטומטיים.",
 };
-const OFFLINE_HEADING: Record<PaymentEmailLanguage, string> = { en: "How to pay", he: "איך משלמים" };
-const OFFLINE_FALLBACK: Record<PaymentEmailLanguage, string> = {
+const OFFLINE_HEADING: Record<Language, string> = { en: "How to pay", he: "איך משלמים" };
+const OFFLINE_FALLBACK: Record<Language, string> = {
   en: "Please pay at the studio in cash or by bank transfer. Contact the studio for the details.",
   he: "נא לשלם בסטודיו במזומן או בהעברה בנקאית. לפרטים, פנו לסטודיו.",
 };
@@ -49,7 +46,7 @@ function escapeHtml(value: string): string {
 
 /** Escaped, line breaks kept, so a studio can list bank details on separate lines. */
 export function renderOfflineInstructionsBlock(
-  lang: PaymentEmailLanguage,
+  lang: Language,
   instructions: string | null,
   accentColor: string,
 ): string {
@@ -70,7 +67,7 @@ const HE_INTRO_PATTERN =
 
 /** Render payment reminder HTML without React (Deno-safe). */
 export function renderPaymentReminderHtml(input: RenderPaymentReminderInput): string {
-  const lang = input.language === "he" ? "he" : "en";
+  const lang = languageOf(input.language);
   const shell = PAYMENT_REMINDER_SHELLS[lang];
   let html = applyEmailBrand(applyPaymentReminderShell(shell, input), input.primaryColor, input.accentColor);
 

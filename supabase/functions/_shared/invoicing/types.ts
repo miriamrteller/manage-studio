@@ -1,5 +1,6 @@
 import type { SupabaseClient } from "https://esm.sh/@supabase/supabase-js@2.105.3";
 import type { IssuedDocumentKind } from "../email-dist/documentKind.js";
+import type { Language } from "../email-dist/i18n/languages.js";
 
 export type DocumentKind = "sale" | "refund";
 
@@ -7,7 +8,7 @@ export interface CanonicalDocumentInput {
   tenantId: string;
   paymentId: string;
   documentKind: DocumentKind;
-  language: "he" | "en";
+  language: Language;
   currency: string;
   pretaxAmountMinor: number;
   vatAmountMinor: number;

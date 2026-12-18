@@ -19,6 +19,7 @@ import { decideContractPdfGenerateAccess } from "../_shared/contract-pdf/access.
 import { CONTRACT_PDF_BUCKET, contractPdfFilename } from "../_shared/contract-pdf/evidence.ts";
 import { regenerateContractPdf } from "../_shared/contract-pdf/regenerate.ts";
 import { withMonitoring } from "../_shared/monitoring.ts";
+import { languageOf } from "../_shared/email-dist/i18n/languages.js";
 
 const LINK_TTL_SECONDS = 10 * 60;
 
@@ -52,7 +53,7 @@ Deno.serve(withMonitoring("job-contract-pdf-generate", async (req) => {
       .eq("id", tenantId)
       .maybeSingle();
     if (!tenant) return jsonResponse({ error: "Tenant not found" }, 404);
-    const language = tenant.language_default === "he" ? "he" : "en";
+    const language = languageOf(tenant.language_default);
 
     const job = await loadJobContractContext(service, { tenantId, engagementId, language });
     const access = decideContractPdfGenerateAccess({

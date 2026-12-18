@@ -1,20 +1,4 @@
 /* @ts-self-types="./leadForm.d.ts" */
-/**
- * Enquiry-form questions per studio (docs/plans/LEADS.md, step 2b).
- *
- * Two kinds of extra question on /inquire and /embed/inquire:
- *  - READY-MADE questions per kind of studio. A studio switches each on or off
- *    (and required or not). Several map to real lead columns the pipeline uses
- *    (child_name, child_birth_date, event_date, offering_id); the rest are
- *    stored in leads.answers under their key.
- *  - up to MAX_CUSTOM_QUESTIONS free questions, stored in leads.answers.
- *
- * The built-in fields (name, email, phone, message, marketing consent, source
- * tags, Turnstile) are not configurable and always stay.
- *
- * Pure and dependency-free: the web app and the crm-lead-capture Edge Function
- * (via the email-dist bundle) run the same rules.
- */
 /** Which ready-made set fits the studio. */
 export function leadFormKindFor(vertical, preset) {
     if (vertical === 'photographer')

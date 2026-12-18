@@ -6,6 +6,7 @@
  * demo are not kept.
  */
 import { DemoRpcError, type DemoContext, type FunctionHandler, type Row, type RpcHandler } from './fakeSupabase';
+import { languageOf } from '@shared/i18n/languages';
 
 /** tenant_legal_documents.document CHECK values. */
 const LEGAL_DOCUMENTS = ['studio-privacy', 'enrolment-terms', 'accessibility', 'cookies'];
@@ -90,7 +91,7 @@ export const setupRpcs: Record<string, RpcHandler> = {
     const tenant = adminTenant(ctx);
     const document = String(args.p_document ?? '');
     if (!LEGAL_DOCUMENTS.includes(document)) throw new DemoRpcError('unknown document');
-    const language = args.p_language === 'en' ? 'en' : 'he';
+    const language = languageOf(args.p_language, 'he');
     const kind = args.p_kind === 'pdf' ? 'pdf' : 'text';
     if (kind === 'text' && !String(args.p_content ?? '').trim()) throw new DemoRpcError('content is required');
     const docs = rows(ctx, 'tenant_legal_documents');

@@ -3,11 +3,12 @@ import { Button, Text } from '@react-email/components';
 import BaseEmailTemplate, { type EmailColorConfig, type EmailFooterStrings } from './BaseEmailTemplate.js';
 import { EmailDetailsTable } from './primitives/EmailDetailsTable.js';
 import { localeFor } from '../format.js';
+import type { Language } from '../i18n/languages.js';
 
 interface EnrolmentConfirmationEmailProps {
   schoolName: string;
   schoolLogoUrl?: string;
-  language: 'en' | 'he';
+  language: Language;
   colors?: EmailColorConfig;
   footerStrings?: EmailFooterStrings;
   strings?: {

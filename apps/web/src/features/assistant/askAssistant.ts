@@ -2,6 +2,7 @@ import { supabase } from '@/lib/supabase';
 import { parseFunctionInvokeBody } from '@/lib/parseFunctionInvokeError';
 
 import type { AssistantReply } from '@shared/assistantReply';
+import type { Language } from '@shared/i18n/languages';
 
 export interface AssistantTurn {
   role: 'user' | 'assistant';
@@ -21,7 +22,7 @@ const KNOWN: ReadonlySet<string> = new Set(['daily_limit', 'platform_limit', 'no
 /** Asks the studio's question. Read-only: the server never changes anything. */
 export async function askAssistant(input: {
   question: string;
-  language: 'en' | 'he';
+  language: Language;
   route: string;
   history: AssistantTurn[];
   /** The pages in the admin's menu, by the names they see. */

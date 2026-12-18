@@ -14,7 +14,8 @@
  * must keep working whatever is switched off.
  */
 import { type FeatureKey } from './feature-registry.js';
-import { type EntityLabelLocale, type EntityLabels, type VerticalId } from './tenant-presets.js';
+import { type EntityLabels, type VerticalId } from './tenant-presets.js';
+import type { Language } from '../i18n/languages.js';
 export type PaymentFlow = 'recurring' | 'project' | 'both';
 export interface StudioProfile {
     paymentFlow: PaymentFlow;
@@ -49,7 +50,7 @@ export declare function profileFromTenant(row: {
  * (class vocabulary plus any skin layer). Any other studio starts from the general
  * wording. In both cases the studio's own word overrides win last.
  */
-export declare function resolveStudioLabels(profile: StudioProfile, overrides?: Partial<EntityLabels>, locale?: EntityLabelLocale, vertical?: VerticalId, 
+export declare function resolveStudioLabels(profile: StudioProfile, overrides?: Partial<EntityLabels>, locale?: Language, vertical?: VerticalId, 
 /** A data skin's own wording (skinLabelsFor); the studio's own words still win. */
 skinLabels?: Partial<EntityLabels>): EntityLabels;
 //# sourceMappingURL=studio-profile.d.ts.map

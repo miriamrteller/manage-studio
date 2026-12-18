@@ -10,14 +10,14 @@ import {
   resolveEnrolmentNotificationRecipient,
   resolveTenantAdminNotificationEmails,
 } from "./enrolment-recipient.ts";
-import { resolveEmailLanguage, type EmailLanguage } from "./resolve-email-language.ts";
+import { resolveEmailLanguage } from "./resolve-email-language.ts";
 import { isolateLtr } from "./bidi.ts";
 import { STUDIO_TIME_ZONE } from "./email-dist/studioTime.js";
-
+import { languageOf, type Language } from "./email-dist/i18n/languages.js";
 
 export interface AppointmentConfirmationPayload {
-  language: EmailLanguage;
-  tenantLanguage: EmailLanguage;
+  language: Language;
+  tenantLanguage: Language;
   schoolName: string;
   recipientEmail: string;
   recipientName: string;
@@ -53,7 +53,7 @@ export interface BuildAppointmentConfirmationPayloadInput {
 function formatAppointmentWhen(
   startsAt: string,
   endsAt: string,
-  language: EmailLanguage,
+  language: Language,
 ): string {
   const locale = localeFor(language);
   const start = new Date(startsAt);
@@ -78,7 +78,7 @@ function formatAppointmentWhen(
   return `${datePart}, ${isolateLtr(`${startTime}–${endTime}`)}`;
 }
 
-function formatDeadline(deadlineDate: string | undefined, language: EmailLanguage): string | undefined {
+function formatDeadline(deadlineDate: string | undefined, language: Language): string | undefined {
   if (!deadlineDate) return undefined;
   const d = new Date(deadlineDate);
   if (Number.isNaN(d.getTime())) return undefined;
@@ -94,7 +94,7 @@ function formatDeadline(deadlineDate: string | undefined, language: EmailLanguag
 async function resolvePaymentSummary(
   service: SupabaseClient,
   paymentId: string,
-  language: EmailLanguage,
+  language: Language,
 ): Promise<{
   amountFormatted: string;
   paidOnFormatted: string;
@@ -231,7 +231,7 @@ export async function buildAppointmentConfirmationPayload(
   );
   const resolvedRecipientName = recipientName ?? clientName;
 
-  const tenantLanguage: EmailLanguage = tenantRow.language_default === "he" ? "he" : "en";
+  const tenantLanguage: Language = languageOf(tenantRow.language_default);
   const locationRaw = typeof offeringRow.location === "string" ? offeringRow.location.trim() : "";
   const clientPhoneRaw = typeof hold?.client_phone === "string" ? hold.client_phone.trim() : "";
 

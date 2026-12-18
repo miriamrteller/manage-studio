@@ -16,6 +16,7 @@ import {
 import { useAllSkins, useSaveSkin, useSkinUsage } from './useSkins';
 import { ColoursField, EnquiryQuestionsField, SkinPreview } from './SkinExtras';
 import { isShippedLegalAddon } from '@shared/legal/signed-template';
+import type { Language } from '@shared/i18n/languages';
 
 type Editing = { skin: Skin; isNew: boolean; wasLive: boolean } | null;
 
@@ -151,7 +152,7 @@ function SkinEditor({ initial, isNew, wasLive, studios, takenIds, onDone, onCanc
     setSkin((prev) => ({ ...prev, [key]: value }));
   }
 
-  function setLabel(locale: 'en' | 'he', key: EntityKey, part: 'singular' | 'plural', value: string) {
+  function setLabel(locale: Language, key: EntityKey, part: 'singular' | 'plural', value: string) {
     setSkin((prev) => {
       const current = prev.labels[locale]?.[key] ?? { singular: '', plural: '' };
       const next = { ...current, [part]: value };

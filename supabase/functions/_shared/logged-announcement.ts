@@ -7,6 +7,7 @@ import type { SupabaseClient } from "https://esm.sh/@supabase/supabase-js@2.105.
 import { sendHtmlEmail } from "./email-client.ts";
 import { renderAdminAnnouncementHtml } from "./render-admin-announcement-email.ts";
 import { resolveTenantSender, type TenantSenderInput } from "./notification-from.ts";
+import { languageOf, type Language } from "./email-dist/i18n/languages.js";
 
 /** True when an email with this dunning_key was already sent (or is on its way). */
 export async function announcementAlreadySent(service: SupabaseClient, tenantId: string, key: string): Promise<boolean> {
@@ -32,7 +33,7 @@ export interface LoggedAnnouncement {
   subject: string;
   body: string;
   /** The language subject and body are in. Default: the studio's. Client emails pass the client's. */
-  language?: "en" | "he";
+  language?: Language;
   /** Extra variables stored with the log row (e.g. the order id). */
   variables?: Record<string, unknown>;
 }
@@ -40,7 +41,7 @@ export interface LoggedAnnouncement {
 /** Sends the email and logs it. Returns true when it was sent. */
 export async function sendLoggedAnnouncement(service: SupabaseClient, p: LoggedAnnouncement): Promise<boolean> {
   const sender = resolveTenantSender(p.tenant as unknown as TenantSenderInput);
-  const language = p.language ?? (p.tenant.language_default === "en" ? "en" : "he");
+  const language = p.language ?? languageOf(p.tenant.language_default, "he");
   const variables = { dunning_key: p.key, ...(p.variables ?? {}), subject: p.subject, body: p.body };
   let status = "sent";
   let failure: string | null = null;

@@ -4,6 +4,7 @@ import { buildCsvContent } from '../lib/financeAdminUtils';
 import { getPayerDisplay } from '../lib/paymentsLogDisplay';
 import { formatIsraeliDate, formatMinorAmount } from './accountantExport';
 import { expenseCategoryName, type ExpenseCatalogNames } from './expenseCategoryName';
+import { languageOf } from '@shared/i18n/languages';
 
 /** YYYY-MM-DD (a calendar date) → DD/MM/YYYY. */
 function israeliDay(ymd: string | null | undefined): string {
@@ -85,7 +86,7 @@ export function buildExpensesCsv(
 
   const csvRows = rows.map((row) => [
     israeliDay(row.expense_date),
-    expenseCategoryName(row.category, t('finance.csv.lang_code') === 'he' ? 'he' : 'en'),
+    expenseCategoryName(row.category, languageOf(t('finance.csv.lang_code'))),
     row.description,
     formatMinorAmount(row.pretax_amount_minor),
     formatMinorAmount(row.vat_amount_minor),

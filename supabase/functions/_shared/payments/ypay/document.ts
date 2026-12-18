@@ -29,6 +29,7 @@ import { YPAY_ERROR } from "./errors.ts";
 import { minorToMajor } from "../../email-dist/money.js";
 import type { ManualPaymentMethod } from "../../email-dist/paymentMethods.js";
 import { studioDate } from "../../email-dist/studioTime.js";
+import type { Language } from "../../email-dist/i18n/languages.js";
 
 /** docType 108 = receipt (קבלה). */
 export const YPAY_DOC_TYPE_RECEIPT = 108;
@@ -65,7 +66,7 @@ export interface YpayDocumentPayloadInput {
   paymentMethod: ManualPaymentMethod;
   totalAmountMinor: number;
   currency: string;
-  language: "he" | "en";
+  language: Language;
   /** ISO timestamp the money was received; defaults to now. */
   paidAt?: string | null;
   contact: { name: string; email: string; mobile?: string | null; businessId?: string | null };

@@ -1,4 +1,5 @@
 import type { GalleryPhoto } from "./gallery.ts";
+import type { Language } from "../email-dist/i18n/languages.js";
 
 export type OrderItemsResult =
   | { ok: true; items: { image_key: string; file_name: string }[] }
@@ -77,7 +78,7 @@ export function resolveProductItems(gallery: GalleryPhoto[], requested: unknown)
  * "Photos (3)" in the studio's language: the payment request's label on the receipt and
  * in Finance. With products (prints ...): "Photos and prints (4)", counting every line.
  */
-export function photoOrderLabel(count: number, language: "he" | "en", productCount = 0): string {
+export function photoOrderLabel(count: number, language: Language, productCount = 0): string {
   if (productCount > 0) {
     const n = count + productCount;
     if (count === 0) return language === "he" ? `הדפסות תמונות (${n})` : `Photo prints (${n})`;

@@ -1,4 +1,5 @@
 import { isPlatformAppHost, resolveTenantSubdomain } from '@/lib/resolveTenantSubdomain';
+import { languageOf } from '@shared/i18n/languages';
 
 export interface LoginOtpOptions {
   shouldCreateUser: boolean;
@@ -20,7 +21,7 @@ export function loginOtpOptions(language: string): LoginOtpOptions | null {
   if (isPlatformAppHost()) {
     return {
       shouldCreateUser: false,
-      data: { language: language.startsWith('he') ? 'he' : 'en' },
+      data: { language: languageOf(language) },
     };
   }
   return null;

@@ -14,6 +14,7 @@ import { buildStudioPaymentProofEmail } from "../_shared/pay-direct/email-copy.t
 import { enrolThanksSent, thankClientForEnrolment, thankClientForProof } from "../_shared/client-thanks/send.ts";
 import type { SupabaseClient } from "https://esm.sh/@supabase/supabase-js@2.105.3";
 import { isCollectable } from "../_shared/email-dist/jobPaymentRequestState.js";
+import { languageOf } from "../_shared/email-dist/i18n/languages.js";
 
 /**
  * Pay the studio directly, from any payment page (owner, 23 Nov 2026: "it should be everywhere").
@@ -156,7 +157,7 @@ async function notifyStudio(service: SupabaseClient, s: Subject, proofId: string
   const tenant = tenantRow as unknown as Record<string, unknown>;
   const to = String(tenant.contact_email ?? "").trim();
   if (!to) return;
-  const language = tenant.language_default === "en" ? "en" : "he";
+  const language = languageOf(tenant.language_default, "he");
   const { data: person } = s.personId
     ? await service.from("people").select("name").eq("id", s.personId).maybeSingle()
     : { data: null };

@@ -6,9 +6,10 @@ import { supabase } from '@/lib/supabase';
 import { useTenant } from '@/hooks/useTenant';
 import queryClient from '@/lib/query-client';
 import { friendlyError } from '@/lib/userError';
+import type { Language } from '@shared/i18n/languages';
 
 type LocaleRow = {
-  language_default: 'he' | 'en';
+  language_default: Language;
 };
 
 /**
@@ -19,7 +20,7 @@ type LocaleRow = {
 export function LocaleSettingsForm() {
   const { t } = useTranslation();
   const tenant = useTenant();
-  const [languageDefault, setLanguageDefault] = useState<'he' | 'en'>('he');
+  const [languageDefault, setLanguageDefault] = useState<Language>('he');
   const [message, setMessage] = useState<string | null>(null);
 
   const { data: localeRow } = useQuery({
@@ -76,7 +77,7 @@ export function LocaleSettingsForm() {
           id="language-default"
           className="form-input w-full"
           value={languageDefault}
-          onChange={(e) => setLanguageDefault(e.target.value as 'he' | 'en')}
+          onChange={(e) => setLanguageDefault(e.target.value as Language)}
         >
           <option value="he">{t('settings.hub.language_he')}</option>
           <option value="en">{t('settings.hub.language_en')}</option>

@@ -4,6 +4,7 @@ import {
 } from '@react-email/components';
 import BaseEmailTemplate, { type EmailColorConfig } from './BaseEmailTemplate.js';
 import { EmailPrimaryButton } from './primitives/index.js';
+import type { Language } from '../i18n/languages.js';
 
 interface ClassCancellationEmailProps {
   schoolName: string;
@@ -19,7 +20,7 @@ interface ClassCancellationEmailProps {
    * Language (REQUIRED) - For i18n and direction computation
    * Direction computed in BaseEmailTemplate: language === 'he' ? 'rtl' : 'ltr'
    */
-  language: 'en' | 'he';
+  language: Language;
   
   /**
    * Email color configuration (OPTIONAL)

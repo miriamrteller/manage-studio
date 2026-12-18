@@ -14,6 +14,7 @@
  * sandbox credentials from Takbull support. Tests inject `fetch`; nothing here reaches the
  * network on its own.
  */
+import type { Language } from "../../email-dist/i18n/languages.js";
 
 const DEFAULT_BASE = "https://api.takbull.co.il";
 const DEFAULT_TIMEOUT_MS = 20_000;
@@ -94,7 +95,7 @@ export interface TakbullOrderRequest {
   MaxNumberOfPayments?: number;
   CreateDocument?: boolean;
   DocumentType?: number;
-  Language?: "he" | "en";
+  Language?: Language;
   Currency?: "ILS" | "USD" | "EUR";
   Products?: TakbullProduct[];
 }
@@ -161,7 +162,7 @@ export interface TakbullDocumentRequest {
   sendToCustomer: boolean;
   documentDate?: string;
   currency?: string;
-  language?: "he" | "en";
+  language?: Language;
   isItemIncludeTax?: boolean;
   isNegativeDocument?: boolean;
   totalPriceWithTax?: number;
@@ -244,12 +245,12 @@ export interface TakbullApi {
   chargeToken(request: TakbullChargeTokenRequest): Promise<TakbullValidation>;
   refund(request: TakbullRefundRequest): Promise<TakbullValidation>;
   createDocument(request: TakbullDocumentRequest): Promise<TakbullDocumentResult>;
-  getDocumentSettings(params?: { childMid?: string; lang?: "he" | "en" }): Promise<TakbullDocumentSettings>;
+  getDocumentSettings(params?: { childMid?: string; lang?: Language }): Promise<TakbullDocumentSettings>;
   /** OpalSwift's account only: open a studio's child account. A refusal is an answer, not thrown. */
   createAccount(request: TakbullCreateAccountRequest): Promise<TakbullCreateAccountResult>;
   updateDocumentSettings(params: {
     childMid?: string;
-    language?: "he" | "en";
+    language?: Language;
     settings: TakbullDocumentSettings;
   }): Promise<TakbullDocumentSettings>;
 }
@@ -393,7 +394,7 @@ export class TakbullClient implements TakbullApi {
     return { documentNumber: r.documentNumber, documentVM: r.documentVM };
   }
 
-  async getDocumentSettings(params: { childMid?: string; lang?: "he" | "en" } = {}): Promise<TakbullDocumentSettings> {
+  async getDocumentSettings(params: { childMid?: string; lang?: Language } = {}): Promise<TakbullDocumentSettings> {
     const query: Record<string, string> = { lang: params.lang ?? "he" };
     if (params.childMid) query.childMid = params.childMid;
     return this.accountCall("api/Account/GetDocumentSettings", { method: "GET", query });
@@ -401,7 +402,7 @@ export class TakbullClient implements TakbullApi {
 
   async updateDocumentSettings(params: {
     childMid?: string;
-    language?: "he" | "en";
+    language?: Language;
     settings: TakbullDocumentSettings;
   }): Promise<TakbullDocumentSettings> {
     return this.accountCall("api/Account/UpdateDocumentSettings", {

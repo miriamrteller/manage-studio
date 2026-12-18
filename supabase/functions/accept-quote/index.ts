@@ -42,6 +42,7 @@ import {
 } from "../_shared/jobs/booking-next-steps.ts";
 import { withMonitoring } from "../_shared/monitoring.ts";
 import { resolveEmailLanguage } from "../_shared/resolve-email-language.ts";
+import { languageOf, type Language } from "../_shared/email-dist/i18n/languages.js";
 
 const payloadSchema = z.object({
   token: z.string().regex(/^[0-9a-f]{64}$/),
@@ -121,7 +122,7 @@ async function loadNextSteps(
   tenant: AutomaticEmailTenant | null,
   result: AcceptQuoteResult,
 ): Promise<QuoteNextSteps> {
-  const language = tenant?.language_default === "he" ? "he" : "en";
+  const language = languageOf(tenant?.language_default);
   return await resolveQuoteNextSteps({
     loadJob: (engagementId) => loadJobContractContext(service, { tenantId, engagementId, language }),
     hasActiveTemplate: () => hasActiveContractTemplate(service, tenantId),
@@ -194,7 +195,7 @@ async function sendBookingConfirmation(
 }
 
 /** The "Go to my page" button's wording; it goes above the email's closing line. */
-function signInWording(language: "en" | "he", url: string) {
+function signInWording(language: Language, url: string) {
   const strings = getEmailStrings(language, EMAIL_TEMPLATE_NAMES.BOOKING_CONFIRMED);
   const text = (key: string) => (typeof strings[key] === "string" ? strings[key] as string : "");
   return { url, body: text("sign_in_body"), cta: text("sign_in_cta"), before: text("closing") };

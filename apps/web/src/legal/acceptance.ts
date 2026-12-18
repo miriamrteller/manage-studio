@@ -1,6 +1,7 @@
 import { supabase } from '@/lib/supabase';
 import { loadLegalTemplate } from './templates';
-import { legalTextVersion, type LegalLang } from './render';
+import { legalTextVersion } from './render';
+import type { Language } from '@shared/i18n/languages';
 
 export type AcceptedDocument = 'platform_terms' | 'dpa' | 'opalswift_privacy' | 'enrolment_terms' | 'studio_privacy';
 
@@ -20,7 +21,7 @@ export async function recordLegalAcceptance(input: {
   tenantId: string;
   documents: AcceptedDocument[];
   version: string;
-  language: LegalLang;
+  language: Language;
   engagementId?: string | null;
   role?: 'self' | 'guardian' | 'tenant_admin';
 }): Promise<void> {

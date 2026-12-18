@@ -1,4 +1,5 @@
 import { type EmailColorConfig, type EmailFooterStrings } from './BaseEmailTemplate.js';
+import type { Language } from '../i18n/languages.js';
 export interface MagicLinkEmailProps {
     schoolName: string;
     schoolLogoUrl?: string;
@@ -7,7 +8,7 @@ export interface MagicLinkEmailProps {
     otpCode?: string;
     expiresInMinutes?: number;
     recipientName?: string;
-    language: 'en' | 'he';
+    language: Language;
     colors?: EmailColorConfig;
     footerStrings?: EmailFooterStrings;
     strings?: {

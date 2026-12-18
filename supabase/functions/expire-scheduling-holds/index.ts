@@ -36,6 +36,7 @@ import { withMonitoring } from "../_shared/monitoring.ts";
 import { resolveEmailLanguage } from "../_shared/resolve-email-language.ts";
 import { localeFor } from "../_shared/email-dist/format.js";
 import { STUDIO_TIME_ZONE } from "../_shared/email-dist/studioTime.js";
+import type { Language } from "../_shared/email-dist/i18n/languages.js";
 
 const BATCH_LIMIT = 200;
 
@@ -144,7 +145,7 @@ Deno.serve(withMonitoring("expire-scheduling-holds", async (req) => {
   }
 
   /** The client's own email language: their booking's client record, else found by email. */
-  async function holdEmailLanguage(hold: HoldRow, tenant: TenantInfo | null): Promise<"en" | "he"> {
+  async function holdEmailLanguage(hold: HoldRow, tenant: TenantInfo | null): Promise<Language> {
     let personId: string | null = null;
     if (hold.engagement_id) {
       const { data } = await service.from("engagements").select("person_id").eq("id", hold.engagement_id).maybeSingle();

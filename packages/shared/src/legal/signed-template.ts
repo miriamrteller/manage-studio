@@ -1,7 +1,7 @@
 import { SIGNED_TEMPLATE_FILES, SIGNED_TEMPLATE_SOURCES } from './signed-template-sources.js';
 import { personalIdentity, personalIdentityText } from './personalIdentity.js';
+import type { Language } from '../i18n/languages.js';
 
-export type LegalLang = 'he' | 'en';
 type BusinessStatus = 'not_registered' | 'osek_patur' | 'osek_murshe' | 'company';
 
 /**
@@ -37,7 +37,7 @@ export interface SignedFormSpec {
   addon?: SignedDocId;
   /** Health declarations: who signs this version (picked by the participant's age). */
   audience?: SignedAudience;
-  title: Record<LegalLang, string>;
+  title: Record<Language, string>;
 }
 
 const HEALTH_FORMS: SignedFormSpec[] = [
@@ -68,7 +68,7 @@ export function isSignedAddon(value: unknown): value is SignedAddon {
 }
 
 /** What each add-on's agreement is called. */
-const AGREEMENT_TITLES: Record<SignedAddon | 'none', Record<LegalLang, string>> = {
+const AGREEMENT_TITLES: Record<SignedAddon | 'none', Record<Language, string>> = {
   photographer: { en: 'Photography services agreement', he: 'הסכם שירותי צילום' },
   beautician: { en: 'Treatment services agreement', he: 'הסכם שירותי טיפול' },
   coaching: { en: 'Sessions agreement', he: 'הסכם פגישות' },
@@ -153,14 +153,14 @@ export function insuranceStatus(profile: Record<string, string | undefined> | nu
 }
 
 /** What the service is called in the agreement, by studio type. */
-const SERVICE_TYPE: Record<string, Record<LegalLang, string>> = {
+const SERVICE_TYPE: Record<string, Record<Language, string>> = {
   photographer: { en: 'photography', he: 'צילום' },
   beautician: { en: 'beauty treatment', he: 'טיפול יופי' },
   coaching: { en: 'coaching or tutoring', he: 'אימון או הוראה' },
 };
 
 export interface SignedTemplateContext {
-  lang: LegalLang;
+  lang: Language;
   tenantName: string;
   contactEmail: string;
   profile: Record<string, string | undefined>;
@@ -169,7 +169,6 @@ export interface SignedTemplateContext {
   /** The agreement's add-on (names the service; its own default numbers). Set by prepareSignedForm. */
   addon?: SignedAddon | null;
 }
-
 
 /** A blank the signer or the studio fills in. */
 const BLANK = '______';
@@ -225,7 +224,7 @@ const DEFAULTS: Record<string, string> = {
 const KEEP_INNER = /^(or |או |treatments that require it|טיפולים שמחייבים זאת)/;
 
 /** Placeholders matched by their start (their text varies). */
-const BY_PREFIX: Array<[RegExp, Record<LegalLang, string>]> = [
+const BY_PREFIX: Array<[RegExp, Record<Language, string>]> = [
   [/^(PRICES|מחירים) —/, { en: 'as agreed in the quote', he: 'כפי שסוכם בהצעת המחיר' }],
   [/^(list|רשימה): /, { en: '', he: '' }],
   // Coaching add-on: where sessions happen.
@@ -240,7 +239,7 @@ const NUMBER_DEFAULTS = ['30', '6', '12'];
 /** The coaching add-on's: session minutes, sessions in a package, months it is valid, extension months. */
 const NUMBER_DEFAULTS_BY_ADDON: Partial<Record<SignedAddon, string[]>> = { coaching: ['60', '10', '6', '3'] };
 
-function businessKind(status: BusinessStatus | undefined, lang: LegalLang): string | null {
+function businessKind(status: BusinessStatus | undefined, lang: Language): string | null {
   const he = lang === 'he';
   switch (status) {
     case 'osek_patur':
@@ -280,7 +279,7 @@ export function markdownToPlainText(md: string): string {
 }
 
 /** The template source for a document and language (bundled from docs/legal). */
-export function signedTemplateSource(doc: SignedDocId, lang: LegalLang): string {
+export function signedTemplateSource(doc: SignedDocId, lang: Language): string {
   return SIGNED_TEMPLATE_SOURCES[doc][lang];
 }
 
@@ -319,7 +318,7 @@ export function prepareSignedForm(form: SignedFormSpec, ctx: SignedTemplateConte
  * health declaration's Declaration list tells the signer so, as part of the
  * text they sign (sealed with it). No extra step. Awaiting lawyer review.
  */
-export const NO_INSURANCE_DECLARATION: Record<LegalLang, string> = {
+export const NO_INSURANCE_DECLARATION: Record<Language, string> = {
   en: 'I know that the studio does not currently hold insurance covering participants, and that personal accident insurance is recommended.',
   he: 'ידוע לי שלסטודיו אין כרגע ביטוח המכסה משתתפים, ושמומלץ לעשות ביטוח תאונות אישיות.',
 };

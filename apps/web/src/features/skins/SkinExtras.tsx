@@ -18,6 +18,7 @@ import {
   type Skin,
 } from '@shared/index';
 import { signedFormsForSkin } from '@shared/legal/signed-template';
+import { languageOf } from '@shared/i18n/languages';
 
 const HEX = /^#[0-9A-Fa-f]{6}$/;
 const KINDS: LeadFormKind[] = ['classes', 'photography', 'general'];
@@ -25,7 +26,7 @@ const KINDS: LeadFormKind[] = ['classes', 'photography', 'general'];
 /** Ready-made enquiry questions for new studios on this skin, grouped as in Settings. */
 export function EnquiryQuestionsField({ skin, onChange }: { skin: Skin; onChange: (keys: PresetKey[]) => void }) {
   const { t, i18n } = useTranslation();
-  const lang = i18n.language.startsWith('he') ? 'he' : 'en';
+  const lang = languageOf(i18n.language);
   const toggle = (key: PresetKey, on: boolean) => {
     const next = on ? [...skin.enquiryPresets, key] : skin.enquiryPresets.filter((k) => k !== key);
     // Keep the ready-made order, whatever order they were ticked in.
@@ -124,7 +125,7 @@ export function ColoursField({ skin, onChange }: { skin: Skin; onChange: (colour
 export function SkinPreview({ skin }: { skin: Skin }) {
   const { t, i18n } = useTranslation();
   const uid = useId();
-  const lang = i18n.language.startsWith('he') ? 'he' : 'en';
+  const lang = languageOf(i18n.language);
   const primary = HEX.test(skin.colours.primary ?? '') ? skin.colours.primary! : OPALSWIFT_BRAND.primary;
   const accent = HEX.test(skin.colours.accent ?? '') ? skin.colours.accent! : OPALSWIFT_BRAND.accent;
   const profile = profileFromSkin(skin, GENERAL_PROFILE);

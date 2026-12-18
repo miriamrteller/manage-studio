@@ -22,6 +22,7 @@ import { prepareLegalMarkdown, tokenizeKnownValues } from '@/legal/render';
 import { loadLegalTemplate } from '@/legal/templates';
 import { countLiveDetails, LiveDetailEditor } from './LiveDetailEditor';
 import { localeFor } from '@shared/format';
+import { languageOf, type Language } from '@shared/i18n/languages';
 
 /** i18n key of a pack document's name. */
 export function packDocumentLabelKey(doc: PackDocument, vertical: string | null | undefined): string {
@@ -65,7 +66,7 @@ export function LawyerDocumentsList({ legal }: { legal: TenantLegalProfile }) {
   };
 
   const upload = useMutation({
-    mutationFn: (v: { doc: UploadableDoc; file: File; language: 'he' | 'en' }) =>
+    mutationFn: (v: { doc: UploadableDoc; file: File; language: Language }) =>
       uploadLawyerPdf(tenantId, v.doc, v.language, v.file),
     onSuccess: async () => {
       setMessage({ tone: 'ok', text: t('legal.lawyer.saved') });
@@ -75,7 +76,7 @@ export function LawyerDocumentsList({ legal }: { legal: TenantLegalProfile }) {
   });
 
   const saveText = useMutation({
-    mutationFn: (v: { doc: UploadableDoc; text: string; language: 'he' | 'en' }) => saveLawyerText(v.doc, v.language, v.text),
+    mutationFn: (v: { doc: UploadableDoc; text: string; language: Language }) => saveLawyerText(v.doc, v.language, v.text),
     onSuccess: async () => {
       setEditing(null);
       setMessage({ tone: 'ok', text: t('legal.lawyer.saved') });
@@ -159,23 +160,23 @@ export function LawyerDocumentsList({ legal }: { legal: TenantLegalProfile }) {
 function DocumentActions(props: {
   doc: UploadableDoc;
   legal: TenantLegalProfile;
-  defaultLanguage: 'he' | 'en';
+  defaultLanguage: Language;
   hasUpload: boolean;
   currentText: string;
   editing: boolean;
   busy: boolean;
   onEdit: () => void;
-  onUpload: (file: File, language: 'he' | 'en') => void;
-  onSaveText: (text: string, language: 'he' | 'en') => void;
+  onUpload: (file: File, language: Language) => void;
+  onSaveText: (text: string, language: Language) => void;
   onRevert: () => void;
 }) {
   const { t } = useTranslation();
   const id = useId();
-  const [language, setLanguage] = useState<'he' | 'en'>(props.defaultLanguage);
+  const [language, setLanguage] = useState<Language>(props.defaultLanguage);
   const [text, setText] = useState(props.currentText);
   const [startedFromDraft, setStartedFromDraft] = useState(false);
   const [note, setNote] = useState<string | null>(null);
-  const renderCtx = (lang: 'he' | 'en') => studioRenderContext(props.legal, props.doc, lang);
+  const renderCtx = (lang: Language) => studioRenderContext(props.legal, props.doc, lang);
 
   // Opening the editor: a new version starts from the current draft with the
   // studio's details as live fields; an older text without them gets its
@@ -217,7 +218,7 @@ function DocumentActions(props: {
           className="form-input w-auto"
           value={language}
           onChange={(e) => {
-            setLanguage(e.target.value === 'en' ? 'en' : 'he');
+            setLanguage(languageOf(e.target.value, 'he'));
             // A draft nobody has edited yet follows the language.
             if (startedFromDraft) setText('');
           }}

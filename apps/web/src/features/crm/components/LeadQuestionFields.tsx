@@ -1,4 +1,5 @@
-import type { FormQuestion, LeadFormLang } from '@shared/index';
+import type { FormQuestion } from '@shared/index';
+import type { Language } from '@shared/i18n/languages';
 
 /** Up to this many options show as cards to tap; more stay a dropdown. */
 export const MAX_CARD_OPTIONS = 12;
@@ -24,7 +25,7 @@ export function LeadQuestionFields({
   questions: FormQuestion[];
   values: Record<string, unknown>;
   invalid: string[];
-  lang: LeadFormLang;
+  lang: Language;
   onChange: (key: string, value: unknown) => void;
   requiredHint: string;
   invalidHint: string;

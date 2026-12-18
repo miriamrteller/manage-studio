@@ -17,6 +17,7 @@ import { CouponCodeBox } from '@/features/enrolment/components/ClassCouponBox';
 import { useQueryClient } from '@tanstack/react-query';
 import { formatCurrency } from '@shared/format';
 import { isCollectable } from '@shared/jobPaymentRequestState';
+import { languageOf } from '@shared/i18n/languages';
 
 interface Props {
   token: string;
@@ -48,7 +49,7 @@ export function PublicPayRequest({ token, result }: Props) {
     retry: false,
   });
   const request = query.data?.request ?? null;
-  const language = request?.studio.language ?? (i18n.language === 'he' ? 'he' : 'en');
+  const language = request?.studio.language ?? languageOf(i18n.language);
   const awaitingWebhook = result === 'success' && request !== null && request.status !== 'paid';
 
   useEffect(() => {

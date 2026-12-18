@@ -16,6 +16,7 @@ import { hmacSha256Hex, sha256Hex } from "../edge-runtime/hmac.ts";
 import type { JobContractContext } from "../job-contract.ts";
 import { canonicalJson, maskIdNumber, type SignerDetailsSnapshot } from "../email-dist/signerDetails.js";
 import { type ContractPdfInput, type ContractPdfLogo, renderContractPdf } from "./render.ts";
+import type { Language } from "../email-dist/i18n/languages.js";
 
 /** V1 sentinel pair: stored when no PDF exists (every dance waiver, and every job contract signed before Thread G). */
 export const PDF_DEFERRED_SENTINEL = "v1-deferred";
@@ -167,7 +168,7 @@ export interface ContractPdfTenant {
 
 export interface JobContractPdfInput {
   tenant: ContractPdfTenant;
-  language: "he" | "en";
+  language: Language;
   job: JobContractContext;
   template: { name: string; version: number };
   wordingSnapshot: string;

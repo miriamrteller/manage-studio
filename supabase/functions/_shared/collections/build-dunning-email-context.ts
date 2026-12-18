@@ -4,6 +4,7 @@ import { resolveOfferingPrice } from "../email-dist/pricing.js";
 import { loadEnrolmentFirstPayment } from "../payments/enrolment-first-payment.ts";
 import { resolveDueMonthAmount } from "../payments/month-amount.ts";
 import { resolveEnrolmentNotificationRecipient } from "../enrolment-recipient.ts";
+import type { Language } from "../email-dist/i18n/languages.js";
 
 export type DunningKind = "renewal" | "enrolment_unpaid";
 
@@ -26,14 +27,14 @@ export interface DunningEmailContext {
  * The class as the reminder names it: "Noa's Kita 3-5" / "Kita 3-5 של נועה" when
  * it is a child's place (owner, 16 Dec 2026: every reminder names the child).
  */
-export function classForChild(className: string, childName: string | null | undefined, language: "en" | "he"): string {
+export function classForChild(className: string, childName: string | null | undefined, language: Language): string {
   const child = (childName ?? "").trim().split(/\s+/)[0] ?? "";
   if (!child) return className;
   return language === "he" ? `${className} של ${child}` : `${child}'s ${className}`;
 }
 
 export function buildRenewalDunningEmailCopy(input: {
-  language: "en" | "he";
+  language: Language;
   className: string;
   studentName: string;
   /** Set when the place is a child's (not the parent's own): named in the text. */
@@ -53,7 +54,7 @@ export function buildRenewalDunningEmailCopy(input: {
     ? formatDate(new Date().toISOString(), locale)
     : formatDate(input.nextActionAt, locale);
 
-  const intros: Record<"en" | "he", Record<1 | 2 | 3, string>> = {
+  const intros: Record<Language, Record<1 | 2 | 3, string>> = {
     en: {
       1: `We couldn't process your monthly payment for ${cls}. We'll try again on ${dueDate}.`,
       2: `Your monthly payment for ${cls} is still outstanding. We'll retry on ${dueDate}.`,
@@ -66,7 +67,7 @@ export function buildRenewalDunningEmailCopy(input: {
     },
   };
 
-  const ctaButtons: Record<"en" | "he", Record<"retry" | "portal", string>> = {
+  const ctaButtons: Record<Language, Record<"retry" | "portal", string>> = {
     en: { retry: "Update payment method", portal: "Open parent portal" },
     he: { retry: "עדכון אמצעי תשלום", portal: "כניסה לפורטל" },
   };
@@ -85,7 +86,7 @@ export function buildRenewalDunningEmailCopy(input: {
 }
 
 export function buildEnrolmentUnpaidEmailCopy(input: {
-  language: "en" | "he";
+  language: Language;
   className: string;
   studentName: string;
   /** Set when the place is a child's (not the parent's own): named in the text. */
@@ -103,7 +104,7 @@ export function buildEnrolmentUnpaidEmailCopy(input: {
   const cls = classForChild(input.className, input.childName, input.language);
   const attempt = Math.min(Math.max(input.attemptCount, 1), 2) as 1 | 2;
 
-  const intros: Record<"en" | "he", Record<1 | 2, string>> = input.offline
+  const intros: Record<Language, Record<1 | 2, string>> = input.offline
     ? {
       en: {
         1: `Payment for ${cls} is still outstanding. Please pay at the studio (cash or bank transfer) — the details are below.`,
@@ -157,7 +158,7 @@ export async function buildDunningEmailContext(
     attemptCount: number;
     nextActionAt: string | null;
     paymentUrl: string;
-    language: "en" | "he";
+    language: Language;
     linkExpiresAt?: Date;
     offline?: OfflineDunningInput;
   },

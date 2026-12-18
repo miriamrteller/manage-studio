@@ -1,5 +1,6 @@
 import { studioSignedForms } from "./email-dist/legal/signed-template.js";
 import { studioFormsScope } from "./email-dist/legal/field-defaults.js";
+import type { Language } from "./email-dist/i18n/languages.js";
 
 /** The studio fields a signed template is filled with. */
 export interface SeedTenant {
@@ -60,7 +61,7 @@ export interface SeedDeps {
     version_hash: string;
     status: "active";
     audience: "child" | "adult" | null;
-    language: "he" | "en";
+    language: Language;
   }): Promise<void>;
 }
 
@@ -92,7 +93,7 @@ export async function seedSignedTemplate(
   options: { fillMissing?: boolean } = {},
 ): Promise<number> {
   // The studio's own language first.
-  const languages: Array<"he" | "en"> = tenant.language_default === "en" ? ["en", "he"] : ["he", "en"];
+  const languages: Array<Language> = tenant.language_default === "en" ? ["en", "he"] : ["he", "en"];
   // fillMissing: add only the (audience, language) versions the studio has no
   // active form for; a form with no language counts as the studio's language.
   // Existing forms are never changed or archived.

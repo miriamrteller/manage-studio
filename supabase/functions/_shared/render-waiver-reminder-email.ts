@@ -1,16 +1,10 @@
-import {
-  applyWaiverReminderShell,
-  fillWaiverReminderSubject,
-  WAIVER_REMINDER_SHELLS,
-  WAIVER_REMINDER_SUBJECTS,
-  waiverReminderDocumentKind,
-  type WaiverReminderLanguage,
-} from "./waiver-reminder-email-shells/generated.ts";
+import { applyWaiverReminderShell, fillWaiverReminderSubject, WAIVER_REMINDER_SHELLS, WAIVER_REMINDER_SUBJECTS, waiverReminderDocumentKind } from "./waiver-reminder-email-shells/generated.ts";
 import { applyEmailBrand } from "./email-brand.ts";
 import { localeFor } from "./email-dist/format.js";
+import { languageOf, type Language } from "./email-dist/i18n/languages.js";
 
 export interface RenderWaiverReminderInput {
-  language: WaiverReminderLanguage;
+  language: Language;
   schoolName: string;
   /** tenants.skin: dance studios say health declaration, photographers say contract. */
   vertical?: string | null;
@@ -24,7 +18,7 @@ export interface RenderWaiverReminderInput {
   accentColor: string;
 }
 
-function formatDeadline(deadlineDate: string | undefined, language: WaiverReminderLanguage): string {
+function formatDeadline(deadlineDate: string | undefined, language: Language): string {
   const parsed = deadlineDate ? new Date(deadlineDate) : new Date();
   const d = Number.isNaN(parsed.getTime()) ? new Date() : parsed;
   return d.toLocaleDateString(localeFor(language), {
@@ -41,7 +35,7 @@ function formatDeadline(deadlineDate: string | undefined, language: WaiverRemind
  * HTML is pre-rendered in Node by scripts/build-waiver-reminder-email-shells.mjs.
  */
 export function renderWaiverReminderHtml(input: RenderWaiverReminderInput): { html: string; subject: string } {
-  const language: WaiverReminderLanguage = input.language === "he" ? "he" : "en";
+  const language: Language = languageOf(input.language);
   const kind = waiverReminderDocumentKind(input.vertical);
   const urgency = input.isUrgent ? "urgent" : "normal";
   const shell = WAIVER_REMINDER_SHELLS[language][kind][urgency];

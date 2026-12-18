@@ -4,9 +4,10 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { useTenant } from '@/hooks/useTenant';
 import { usePhotoShopEnabled, useStudioPhotoProducts } from '@/features/jobs/hooks/usePhotoShop';
-import { type StudioPhotoProduct } from '@/features/jobs/services/photoShopService';
+import type { StudioPhotoProduct } from '@/features/jobs/services/photoShopService';
 import { friendlyError } from '@/lib/userError';
 import { amountInputFromMinor, parseAmountInput } from '@shared/money';
+import { languageOf } from '@shared/i18n/languages';
 
 interface Row {
   key: string;
@@ -35,7 +36,7 @@ const newKey = () => `row-${++rowSeq}`;
  * saved.
  */
 function suggestedRows(language: string): Row[] {
-  const cm = language.startsWith('he') ? 'ס״מ' : 'cm';
+  const cm = languageOf(language) === 'he' ? 'ס״מ' : 'cm';
   const make = (name_en: string, name_he: string, size: string): Row => ({
     key: newKey(),
     name_en,

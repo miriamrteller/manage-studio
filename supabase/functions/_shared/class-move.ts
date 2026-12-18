@@ -12,6 +12,7 @@
 import { bilingualEmail, type EmailText } from "./bilingual-email.ts";
 import { formatClassTime } from "./class-reminders.ts";
 import { isolate } from "./bidi.ts";
+import type { Language } from "./email-dist/i18n/languages.js";
 
 /** Enrolments in these states can be moved (not cancelled or withdrawn). */
 export const MOVABLE_STATUSES = ["active", "pending_payment", "pending_waiver", "admin_review", "pending_offer"] as const;
@@ -49,7 +50,7 @@ const DAYS = {
 };
 
 /** "Tuesday at 5:00" / "יום שלישי ב-17:00", or "" with no fixed day. */
-export function whenText(c: MoveClass, lang: "en" | "he"): string {
+export function whenText(c: MoveClass, lang: Language): string {
   const day = c.day_of_week != null ? DAYS[lang][c.day_of_week] : null;
   const time = c.start_time ? formatClassTime(c.start_time, lang) : null;
   if (lang === "he") {
@@ -72,7 +73,7 @@ export interface MoveWords {
 }
 
 function oneLanguage(
-  lang: "en" | "he",
+  lang: Language,
   input: { parentName: string | null; studentName: string | null; from: MoveClass; to: MoveClass; studio: string; words?: MoveWords | null },
 ): EmailText {
   // Their words replace "Any questions? ..."; the classes, day, place and payments line stay.

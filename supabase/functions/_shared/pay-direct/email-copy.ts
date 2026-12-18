@@ -3,10 +3,10 @@
  * (/pay/:token or the enrolment pay step). Pure, plain text: the announcement layout
  * escapes it.
  */
-export type Lang = "en" | "he";
+import type { Language } from "../email-dist/i18n/languages.js";
 
 export function buildStudioPaymentProofEmail(i: {
-  language: Lang;
+  language: Language;
   clientName: string;
   /** What the payment is for: the request's label or the class / booking name. */
   what: string;
@@ -41,7 +41,7 @@ export function buildStudioPaymentProofEmail(i: {
  * and no screenshot has come yet (owner, 23 Nov 2026). Never says anything is blocked.
  */
 export function buildClientPaymentProofReminderEmail(i: {
-  language: Lang;
+  language: Language;
   studioName: string;
   /** What the payment is for: the request's label or the class / booking name. */
   what: string;

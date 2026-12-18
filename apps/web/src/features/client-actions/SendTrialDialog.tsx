@@ -14,6 +14,7 @@ import {
 } from './trialService';
 import type { ClassTrialStatus, LeadTrialSummary } from '@shared/trials';
 import { localeFor } from '@shared/format';
+import { languageOf } from '@shared/i18n/languages';
 
 /** Pure: "Wed 9 Dec" in the admin's language. */
 export function trialDay(date: string, locale: string): string {
@@ -75,7 +76,7 @@ export function SendTrialDialog({
   onSent?: () => void;
 }) {
   const { t, i18n } = useTranslation();
-  const lang = i18n.language?.startsWith('he') ? 'he' : 'en';
+  const lang = languageOf(i18n.language);
   const targets = recipients.filter((r) => r.email && summaries[r.id]?.canSend);
   const skipped = recipients.filter((r) => !targets.includes(r));
   const single = targets.length === 1 ? summaries[targets[0].id] : null;

@@ -24,6 +24,7 @@ import {
   turnstileSiteKey,
   type SelfServeStudioResult,
 } from '@/features/self-serve/selfServeSignup';
+import { languageOf, type Language } from '@shared/i18n/languages';
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
@@ -110,7 +111,7 @@ function SelfServeSignup() {
 
 function StartForm({ linkFailed }: { linkFailed: boolean }) {
   const { t, i18n } = useTranslation();
-  const language: 'he' | 'en' = i18n.language.startsWith('he') ? 'he' : 'en';
+  const language: Language = languageOf(i18n.language);
   const siteKey = turnstileSiteKey();
   const [firstName, setFirstName] = useState('');
   const [lastName, setLastName] = useState('');

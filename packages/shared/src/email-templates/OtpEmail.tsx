@@ -6,6 +6,7 @@ import {
   EmailParagraph,
   EmailWarningText,
 } from './primitives/index.js';
+import type { Language } from '../i18n/languages.js';
 
 interface OtpEmailProps {
   schoolName: string;
@@ -13,7 +14,7 @@ interface OtpEmailProps {
   otpCode: string;
   expiresInMinutes?: number;
   recipientName?: string;
-  language: 'en' | 'he';
+  language: Language;
   colors?: EmailColorConfig;
   footerStrings?: EmailFooterStrings;
   strings?: {

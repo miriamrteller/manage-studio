@@ -1,10 +1,3 @@
-/**
- * Photo shop cart maths, shared by the client cart and the Edge Functions.
- * The database is the authority (private.photo_cart_digital, used by
- * create_job_photo_order); this shows the client the same total before they pay.
- * Both are checked on the same carts: supabase/tests/photo-shop/carts.json.
- * Minor units throughout (agorot).
- */
 export interface PhotoShopPrices {
     /** Photos the package includes at no cost. */
     includedPhotos: number;

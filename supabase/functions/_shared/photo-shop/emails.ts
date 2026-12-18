@@ -14,19 +14,13 @@ import { announcementAlreadySent, sendLoggedAnnouncement } from "../logged-annou
 import { resolveEnrolmentNotificationRecipient } from "../enrolment-recipient.ts";
 import { TENANT_SENDER_COLUMNS } from "../notification-from.ts";
 import { tenantBaseUrl } from "../tenant-url.ts";
-import {
-  buildClientDeliveredEmail,
-  buildClientPayDirectEmail,
-  buildClientProofReminderEmail,
-  buildStudioOrderEmail,
-  buildStudioProofEmail,
-  type Lang,
-} from "./email-copy.ts";
+import { buildClientDeliveredEmail, buildClientPayDirectEmail, buildClientProofReminderEmail, buildStudioOrderEmail, buildStudioProofEmail } from "./email-copy.ts";
 import { payDirectHow, payDirectWaysText, studioPayDirect } from "./pay-direct.ts";
 import { asksForProof, isPayDirectMethod, type PayDirect } from "../email-dist/paymentMethods.js";
 import { proofReminderDue } from "./payment-proof.ts";
 import { resolveEmailLanguage } from "../resolve-email-language.ts";
 import { CLIENT_PORTAL_PATH, photoOrderPaymentPath } from "../email-dist/appPaths.js";
+import { languageOf, type Language } from "../email-dist/i18n/languages.js";
 
 interface Loaded {
   order: {
@@ -91,7 +85,7 @@ function send(
     templateName: string;
     subject: string;
     body: string;
-    language?: Lang;
+    language?: Language;
   },
 ): Promise<boolean> {
   return sendLoggedAnnouncement(service, {
@@ -102,10 +96,10 @@ function send(
   });
 }
 
-const lang = (t: Record<string, unknown>): Lang => (t.language_default === "en" ? "en" : "he");
+const lang = (t: Record<string, unknown>): Language => languageOf(t.language_default, "he");
 
 /** Client emails go in the client's own language (see resolve-email-language.ts). */
-const clientLang = (service: SupabaseClient, l: Loaded, personId: string): Promise<Lang> =>
+const clientLang = (service: SupabaseClient, l: Loaded, personId: string): Promise<Language> =>
   resolveEmailLanguage(service, {
     tenantId: l.order.tenant_id,
     personId,
@@ -113,7 +107,7 @@ const clientLang = (service: SupabaseClient, l: Loaded, personId: string): Promi
   });
 
 /** "IMG_0001.jpg" for a digital file; "IMG_0001.jpg: Canvas print, 20x30 cm" for a product. */
-export function orderLineName(i: Loaded["items"][number], language: Lang): string {
+export function orderLineName(i: Loaded["items"][number], language: Language): string {
   if (i.kind !== "product") return i.file_name;
   const name = (language === "he" ? i.product_name_he : i.product_name_en) ?? i.product_name_en ?? "";
   return `${i.file_name}: ${[name, i.product_size].filter(Boolean).join(", ")}`;
@@ -206,7 +200,7 @@ const shootUrl = (l: Loaded) =>
 /** The order's own payment page in the client's portal (pick Bit / bank transfer, send the screenshot). */
 const payPageUrl = (l: Loaded) =>
   `${tenantBaseUrl(l.tenant as { subdomain: string; custom_domain?: string | null })}${photoOrderPaymentPath(l.order.engagement_id, l.order.id)}`;
-const money = (l: Loaded, language: Lang = lang(l.tenant)) =>
+const money = (l: Loaded, language: Language = lang(l.tenant)) =>
   formatCurrency(l.order.total_minor, l.order.currency, language);
 
 /** Tell the studio a client sent a payment screenshot. Each screenshot is sent once. */
@@ -304,7 +298,7 @@ export async function notifyClientPhotoOrderDelivered(service: SupabaseClient, o
     downloadUrl: l.order.delivery_url,
     portalUrl: `${tenantBaseUrl(l.tenant as { subdomain: string; custom_domain?: string | null })}${CLIENT_PORTAL_PATH}`,
     // The studio's own words (owner, 17 Dec 2026).
-    words: ownWordsFor(l.tenant.email_texts, "photos_delivered", language === "he" ? "he" : "en"),
+    words: ownWordsFor(l.tenant.email_texts, "photos_delivered", language),
   });
   return send(service, l, {
     to: recipient.email,

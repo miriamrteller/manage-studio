@@ -2,11 +2,12 @@ import React from 'react';
 import { Text } from '@react-email/components';
 import BaseEmailTemplate, { type EmailColorConfig, type EmailFooterStrings } from './BaseEmailTemplate.js';
 import { EmailPrimaryButton } from './primitives/index.js';
+import type { Language } from '../i18n/languages.js';
 
 interface EnrolmentAgeReviewApprovedEmailProps {
   schoolName: string;
   schoolLogoUrl?: string;
-  language: 'en' | 'he';
+  language: Language;
   colors?: EmailColorConfig;
   footerStrings?: EmailFooterStrings;
   strings?: {

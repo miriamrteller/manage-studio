@@ -1,4 +1,5 @@
-import { answerText, type LeadFormLang, type StoredAnswer } from '@shared/index';
+import { answerText, type StoredAnswer } from '@shared/index';
+import type { Language } from '@shared/i18n/languages';
 
 interface WithAnswers {
   answers: Record<string, StoredAnswer> | null;
@@ -11,7 +12,7 @@ export interface AnswerFilterOption {
 }
 
 /** Questions that appear in these leads' answers, with the distinct answers given. */
-export function answerFilterOptions(leads: WithAnswers[], lang: LeadFormLang): AnswerFilterOption[] {
+export function answerFilterOptions(leads: WithAnswers[], lang: Language): AnswerFilterOption[] {
   const byKey = new Map<string, { label: string; values: Set<string> }>();
   for (const lead of leads) {
     for (const [key, answer] of Object.entries(lead.answers ?? {})) {
@@ -26,7 +27,7 @@ export function answerFilterOptions(leads: WithAnswers[], lang: LeadFormLang): A
 }
 
 /** Leads whose answer to `key` includes `value` (multi-select answers match any picked option). */
-export function filterByAnswer<T extends WithAnswers>(leads: T[], key: string, value: string, lang: LeadFormLang): T[] {
+export function filterByAnswer<T extends WithAnswers>(leads: T[], key: string, value: string, lang: Language): T[] {
   if (!key || !value) return leads;
   return leads.filter((lead) => {
     const answer = lead.answers?.[key];
@@ -34,7 +35,7 @@ export function filterByAnswer<T extends WithAnswers>(leads: T[], key: string, v
   });
 }
 
-function answerValues(answer: StoredAnswer, lang: LeadFormLang): string[] {
+function answerValues(answer: StoredAnswer, lang: Language): string[] {
   if (answer.display && answer.display.length > 0) return answer.display.map((d) => d[lang] || d.en);
   return [answerText(answer, lang)];
 }

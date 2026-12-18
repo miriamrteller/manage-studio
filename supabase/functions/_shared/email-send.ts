@@ -1,11 +1,4 @@
-import {
-  EMAIL_TEMPLATE_NAMES,
-  isSupportedEmailTemplate,
-  renderEmailTemplate,
-  type EmailLanguage,
-  type EmailTemplateName,
-  type RenderEmailTemplateInput,
-} from "./email-dist/email/render-template.js";
+import { EMAIL_TEMPLATE_NAMES, isSupportedEmailTemplate, renderEmailTemplate, type EmailTemplateName, type RenderEmailTemplateInput } from "./email-dist/email/render-template.js";
 import { renderPaymentReminderHtml } from "./render-payment-email.ts";
 import { renderAdminAnnouncementHtml } from "./render-admin-announcement-email.ts";
 import { renderWaiverReminderHtml } from "./render-waiver-reminder-email.ts";
@@ -24,7 +17,7 @@ export {
   isSupportedEmailTemplate,
   renderEmailTemplate,
 };
-export type { EmailLanguage, EmailTemplateName, RenderEmailTemplateInput };
+export type { Language, EmailTemplateName, RenderEmailTemplateInput };
 
 export interface SendRenderedEmailOptions {
   to: string;
@@ -36,6 +29,7 @@ export interface SendRenderedEmailOptions {
 }
 
 import { sendHtmlEmail, type SendEmailResult } from "./email-client.ts";
+import { languageOf, type Language } from "./email-dist/i18n/languages.js";
 
 export { sendHtmlEmail };
 
@@ -54,7 +48,7 @@ export async function sendRenderedEmail(
 
   if (renderInput.templateName === EMAIL_TEMPLATE_NAMES.PAYMENT_REMINDER) {
     html = renderPaymentReminderHtml({
-      language: renderInput.language === "he" ? "he" : "en",
+      language: languageOf(renderInput.language),
       schoolName: renderInput.schoolName,
       recipientName: str(variables.recipientName, "there"),
       amountFormatted:
@@ -87,7 +81,7 @@ export async function sendRenderedEmail(
       renderInput.subject ??
       `Payment required — ${str(variables.enrolledClassName) || str(variables.className) || "class"}`;
   } else if (renderInput.templateName === EMAIL_TEMPLATE_NAMES.ENROLMENT_CONFIRMATION) {
-    const language = renderInput.language === "he" ? "he" : "en";
+    const language = languageOf(renderInput.language);
     const classDetailsRaw = variables.classDetails;
     const classDetails =
       classDetailsRaw && typeof classDetailsRaw === "object" && !Array.isArray(classDetailsRaw)
@@ -139,7 +133,7 @@ export async function sendRenderedEmail(
   } else if (isPhotographerEmailKey(renderInput.templateName)) {
     const rendered = renderPhotographerEmail({
       key: renderInput.templateName,
-      language: renderInput.language === "he" ? "he" : "en",
+      language: languageOf(renderInput.language),
       schoolName: renderInput.schoolName,
       primaryColor: renderInput.tenantColors?.primary_color ?? "#2563eb",
       accentColor: renderInput.tenantColors?.accent_color ?? "#dc2626",
@@ -152,7 +146,7 @@ export async function sendRenderedEmail(
     subject = subjectOverride ?? renderInput.subject ?? rendered.subject;
   } else if (renderInput.templateName === EMAIL_TEMPLATE_NAMES.ADMIN_ANNOUNCEMENT) {
     html = renderAdminAnnouncementHtml({
-      language: renderInput.language === "he" ? "he" : "en",
+      language: languageOf(renderInput.language),
       schoolName: renderInput.schoolName,
       subject: str(variables.subject),
       body: str(variables.body),
@@ -162,7 +156,7 @@ export async function sendRenderedEmail(
     subject = subjectOverride ?? str(variables.subject) ?? renderInput.subject ?? "Announcement";
   } else if (renderInput.templateName === EMAIL_TEMPLATE_NAMES.WAIVER_REMINDER) {
     const rendered = renderWaiverReminderHtml({
-      language: renderInput.language === "he" ? "he" : "en",
+      language: languageOf(renderInput.language),
       schoolName: renderInput.schoolName,
       vertical: renderInput.vertical ?? null,
       recipientName: str(variables.recipientName) || str(variables.studentName, "there"),

@@ -10,7 +10,7 @@
  *
  * Pure and dependency-free: used by the web app and, through email-dist, by the Edge Functions.
  */
-export type EmailWordsLang = 'en' | 'he';
+import type { Language } from './i18n/languages.js';
 /** Every email a studio sends by hand that has editable words. */
 export declare const EMAIL_TEXT_KEYS: readonly ["form_link", "class_link", "booking_link", "enrol_reminder", "enrolment_link", "card_link", "waiver_link", "contract_link", "quote", "payment_link", "shop_link", "photos_delivered", "trial_offer", "class_move"];
 export type EmailTextKey = (typeof EMAIL_TEXT_KEYS)[number];
@@ -37,7 +37,7 @@ export declare function cleanEmailText(raw: unknown, max?: number): string;
 /** The studio's saved words for one email, from tenants.email_texts. */
 export declare function parseEmailTexts(emailTexts: unknown, key: EmailTextKey): EmailTextSet;
 /** The studio's words for an email that goes out in one language (the client's). */
-export declare function ownWordsFor(emailTexts: unknown, key: EmailTextKey, lang: EmailWordsLang): {
+export declare function ownWordsFor(emailTexts: unknown, key: EmailTextKey, lang: Language): {
     message: string;
     signoff: string;
 };
@@ -57,6 +57,6 @@ export declare const CRITICAL_EMAIL_TEXT_WARNINGS: readonly EmailTextWarning[];
  * Flags things the email already fills in (link, price, date, greeting) because typed copies go
  * out of date or repeat, and the wrong language in a box.
  */
-export declare function checkEmailWords(text: string, lang: EmailWordsLang, slot?: EmailTextSlot): EmailTextWarning[];
+export declare function checkEmailWords(text: string, lang: Language, slot?: EmailTextSlot): EmailTextWarning[];
 export declare function isCriticalEmailTextWarning(w: EmailTextWarning): boolean;
 //# sourceMappingURL=emailTexts.d.ts.map

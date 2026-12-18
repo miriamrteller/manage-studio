@@ -21,6 +21,7 @@ import { insertJob, resolveClient } from './rpcs';
 import { canRead } from './rls';
 import { ADMIN_USER_ID, DEMO_INVOICE_HOST, TENANT_ID } from './seed';
 import { isCollectable, outstandingMinor } from '@shared/jobPaymentRequestState';
+import { languageOf } from '@shared/i18n/languages';
 
 function rows(ctx: DemoContext, table: string): Row[] {
   return ctx.db[table] ?? (ctx.db[table] = []);
@@ -177,7 +178,7 @@ function publicRequest(ctx: DemoContext, req: Row): Row {
     jobCancelled: eng?.status === 'cancelled',
     studio: {
       name: tenant?.name,
-      language: tenant?.language_default === 'he' ? 'he' : 'en',
+      language: languageOf(tenant?.language_default),
       primaryColor: tenant?.primary_color ?? null,
       accentColor: tenant?.accent_color ?? null,
       logoUrl: tenant?.logo_url ?? null,

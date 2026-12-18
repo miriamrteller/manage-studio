@@ -101,7 +101,7 @@ Deno.serve(withMonitoring("send-job-contract-link", async (req) => {
       email: recipientEmail,
       tenantDefault: tenant.language_default as string | null,
     });
-    const own = ownWordsFor((tenant as { email_texts?: unknown } | null)?.email_texts, "contract_link", language === "he" ? "he" : "en");
+    const own = ownWordsFor((tenant as { email_texts?: unknown } | null)?.email_texts, "contract_link", language);
 
     const job = await loadJobContractContext(service, { tenantId, engagementId: body.engagementId, language });
     const blocker = contractLinkBlocker(job, await hasActiveContractTemplate(service, tenantId));

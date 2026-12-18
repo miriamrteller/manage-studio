@@ -13,6 +13,7 @@ import {
 } from '@react-email/components';
 import { deriveEmailBrand, emailGradient, OPALSWIFT_EMAIL_ANCHOR, OPALSWIFT_EMAIL_FILL } from '../email/brand.js';
 import { EmailBrandContext } from './primitives/brand.js';
+import type { Language } from '../i18n/languages.js';
 
 /**
  * Email color configuration
@@ -49,7 +50,7 @@ interface BaseEmailTemplateProps {
    * Language (REQUIRED) - Used for i18n and computing direction
    * Direction is computed from this: language === 'he' ? 'rtl' : 'ltr'
    */
-  language: 'en' | 'he';
+  language: Language;
 
   /**
    * Color configuration object (OPTIONAL)

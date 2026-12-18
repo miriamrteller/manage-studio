@@ -6,8 +6,9 @@ import { safeVertical, type VerticalId } from '@shared/config/tenant-presets';
 import { studioFormsScope } from '@shared/legal/field-defaults';
 import type { SignedAddon } from '@shared/legal/signed-template';
 import type { LegalDocId } from './fields';
-import { prepareLegalMarkdown, type LegalLang, type LegalRenderContext, type PreparedLegalDoc } from './render';
+import { prepareLegalMarkdown, type LegalRenderContext, type PreparedLegalDoc } from './render';
 import { loadLegalTemplate } from './templates';
+import { languageOf, type Language } from '@shared/i18n/languages';
 
 /** Documents that belong to OpalSwift itself, not to a studio. */
 export const PLATFORM_DOCS: LegalDocId[] = ['platform-terms', 'dpa', 'opalswift-privacy'];
@@ -56,7 +57,7 @@ export interface TenantLegalProfile {
   packRequired: boolean;
   packAcknowledgedAt: string | null;
   /** The studio's main language (its clients' signing text is written in it). */
-  languageDefault: 'he' | 'en';
+  languageDefault: Language;
   /** Documents the admin acknowledged as drafts (the others were lawyer-reviewed then). */
   packAckDrafts: string[];
   /** tenants.teaches_classes: enrolment terms and class fields only when true (unknown = true). */
@@ -105,7 +106,7 @@ export async function fetchTenantLegalProfile(tenantId: string): Promise<TenantL
     updatedAt: row.legal_profile_updated_at ?? null,
     packRequired: row.legal_pack_required === true,
     packAcknowledgedAt: row.legal_pack_acknowledged_at ?? null,
-    languageDefault: row.language_default === 'he' ? 'he' : 'en',
+    languageDefault: languageOf(row.language_default),
     packAckDrafts: Array.isArray(row.legal_pack_ack_drafts) ? (row.legal_pack_ack_drafts as string[]) : [],
     // Older databases (before the column was returned): a studio teaches classes.
     teachesClasses: row.teaches_classes !== false,
@@ -140,7 +141,7 @@ export function useTenantLegalProfile(): { data: TenantLegalProfile | null; isLo
   return { data: data ?? null, isLoading: !!tenant?.id && isLoading };
 }
 
-export function useLegalLang(): LegalLang {
+export function useLegalLang(): Language {
   const { i18n } = useTranslation();
   return (i18n.language ?? 'he').startsWith('en') ? 'en' : 'he';
 }
@@ -150,7 +151,7 @@ export function useLegalLang(): LegalLang {
  * with the studio's details, OpalSwift documents as written.
  */
 /** The render context for a studio document (drafts and lawyer versions use the same details). */
-export function studioRenderContext(legal: TenantLegalProfile, doc: LegalDocId, lang: LegalLang): LegalRenderContext {
+export function studioRenderContext(legal: TenantLegalProfile, doc: LegalDocId, lang: Language): LegalRenderContext {
   return {
     doc,
     lang,
@@ -164,7 +165,7 @@ export function studioRenderContext(legal: TenantLegalProfile, doc: LegalDocId, 
   };
 }
 
-export function useLegalDocument(doc: LegalDocId | null, langOverride?: LegalLang) {
+export function useLegalDocument(doc: LegalDocId | null, langOverride?: Language) {
   const tenant = useTenant();
   const { data: legal, isLoading: profileLoading } = useTenantLegalProfile();
   const uiLang = useLegalLang();

@@ -51,12 +51,12 @@ import {
   type SendGallerySkip,
 } from "../_shared/photo-shop/send-gallery.ts";
 import { resolveEmailLanguage } from "../_shared/resolve-email-language.ts";
+import { languageOf, type Language } from "../_shared/email-dist/i18n/languages.js";
 
 const MAX_SHOOTS = 100;
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 type Outcome = "sent" | "failed" | "already_sent" | SendGallerySkip;
-
 
 Deno.serve(withMonitoring("send-shoot-gallery", async (req) => {
   const options = handleOptions(req);
@@ -116,7 +116,7 @@ Deno.serve(withMonitoring("send-shoot-gallery", async (req) => {
     return jsonResponse({ error: "server_error" }, 500);
   }
   const tenant = tenantRow.data as unknown as AutomaticEmailTenant;
-  const language = tenant.language_default === "he" ? "he" : "en";
+  const language = languageOf(tenant.language_default);
   // The box was prefilled with the standard body in the email's language.
   const standardBody = String(getEmailStrings(language, EMAIL_TEMPLATE_NAMES.GALLERY_READY).body ?? "");
   const message = cleanGalleryMessage(body?.message, standardBody);
@@ -124,7 +124,7 @@ Deno.serve(withMonitoring("send-shoot-gallery", async (req) => {
   const photo = photoUrl ? { url: photoUrl, alt: cleanPhotoAlt(body?.photoAlt, tenant.name) } : null;
   // Each client gets the email in their own language. An unchanged box means the standard
   // wording, so it comes in the client's language too; a message she typed goes as typed.
-  const wordingFor = (lang: "en" | "he") => {
+  const wordingFor = (lang: Language) => {
     const strings = getEmailStrings(lang, EMAIL_TEMPLATE_NAMES.GALLERY_READY);
     return {
       body: String(strings.body ?? ""),

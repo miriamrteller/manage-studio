@@ -17,8 +17,7 @@ import {
   type EmailTextSlot,
   type EmailWords,
 } from './emailTexts.js';
-
-export type ShareLang = 'en' | 'he';
+import type { Language } from './i18n/languages.js';
 
 export const WEBSITE_PLATFORMS = ['wix', 'wordpress', 'squarespace', 'google_sites'] as const;
 export type WebsitePlatform = (typeof WEBSITE_PLATFORMS)[number];
@@ -31,7 +30,7 @@ export const WEBSITE_PLATFORM_NAMES: Record<WebsitePlatform, string> = {
 };
 
 /** 3–4 steps per website builder for pasting the embed code. */
-export const WEBSITE_STEPS: Record<ShareLang, Record<WebsitePlatform, string[]>> = {
+export const WEBSITE_STEPS: Record<Language, Record<WebsitePlatform, string[]>> = {
   en: {
     wix: [
       'In the Wix editor, click Add Elements (+) → Embed Code → Embed HTML.',
@@ -98,7 +97,7 @@ export interface BuiltEmail {
   text: string;
 }
 
-function shell(lang: ShareLang, body: string): string {
+function shell(lang: Language, body: string): string {
   const dir = lang === 'he' ? 'rtl' : 'ltr';
   return (
     `<!doctype html><html lang="${lang}" dir="${dir}"><body style="font-family:Arial,Helvetica,sans-serif;` +
@@ -204,7 +203,7 @@ export function formLinkEmail(input: {
   studio: string;
   recipientName?: string | null;
   formUrl: string;
-  lang: ShareLang;
+  lang: Language;
   colour?: string | null;
   /** The studio's own message and sign-off (owner, 17 Dec 2026); greeting, button and link stay. */
   words?: Partial<EmailTextSet> | null;
@@ -260,7 +259,7 @@ export function studioLinkEmail(input: {
   url: string;
   kind: StudioLinkKind;
   /** Kept for callers; every email is English first, then Hebrew (owner, 2 Dec 2026). */
-  lang: ShareLang;
+  lang: Language;
   colour?: string | null;
   /** The classes the studio chose for them (class link only); named in the email. */
   classNames?: readonly string[] | null;
@@ -468,7 +467,7 @@ function withLangHe(url: string): string {
 export function websiteInstructionsEmail(input: {
   studio: string;
   formOrigin: string;
-  lang: ShareLang;
+  lang: Language;
 }): BuiltEmail {
   const { studio, formOrigin, lang } = input;
   const he = lang === 'he';

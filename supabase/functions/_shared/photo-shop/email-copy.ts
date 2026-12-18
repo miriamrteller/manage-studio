@@ -1,9 +1,8 @@
 /** Photo shop email text (EN + HE). No imports, so tests and any function can use it. */
-
-export type Lang = "he" | "en";
+import type { Language } from "../email-dist/i18n/languages.js";
 
 export interface StudioOrderEmailInput {
-  language: Lang;
+  language: Language;
   clientName: string;
   totalFormatted: string;
   photos: { fileName: string; key: string }[];
@@ -55,7 +54,7 @@ export function buildStudioOrderEmail(i: StudioOrderEmailInput): { subject: stri
 }
 
 export interface ClientPayDirectEmailInput {
-  language: Lang;
+  language: Language;
   studioName: string;
   photoCount: number;
   totalFormatted: string;
@@ -119,7 +118,7 @@ export function buildClientProofReminderEmail(i: ClientPayDirectEmailInput): { s
 
 /** To the studio: the client sent a payment screenshot. */
 export function buildStudioProofEmail(i: {
-  language: Lang;
+  language: Language;
   clientName: string;
   photoCount: number;
   totalFormatted: string;
@@ -147,7 +146,7 @@ export function buildStudioProofEmail(i: {
 
 export function buildClientDeliveredEmail(
   i: {
-    language: Lang;
+    language: Language;
     studioName: string;
     photoCount: number;
     downloadUrl: string;
@@ -195,7 +194,7 @@ function withSignoff(body: string, words: OwnWords | undefined): string {
 
 /** "Email shop link to client": the shoot's photos are ready to view and order. */
 export function buildClientShopLinkEmail(
-  i: { language: Lang; studioName: string; url: string; days: number; words?: OwnWords },
+  i: { language: Language; studioName: string; url: string; days: number; words?: OwnWords },
 ): { subject: string; body: string } {
   const own = ownMessage(i.words);
   if (i.language === "he") {

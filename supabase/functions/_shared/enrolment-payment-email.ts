@@ -2,6 +2,7 @@ import type { SupabaseClient } from "https://esm.sh/@supabase/supabase-js@2.105.
 import { formatCurrency, formatDate, localeFor } from "./email-dist/format.js";
 import { resolveOfferingPrice } from "./email-dist/pricing.js";
 import { loadEnrolmentFirstPayment } from "./payments/enrolment-first-payment.ts";
+import type { Language } from "./email-dist/i18n/languages.js";
 
 export interface EnrolmentPaymentEmailDetails {
   className: string;
@@ -16,7 +17,7 @@ export interface EnrolmentPaymentEmailDetails {
 }
 
 export function buildAdminCompletionLinkEmailCopy(input: {
-  language: "en" | "he";
+  language: Language;
   studentName: string;
   className: string;
   dueDate: string;
@@ -46,7 +47,7 @@ export async function resolveEnrolmentPaymentEmailDetails(
     /** The enrolment, so its automatic class discount is in the amount. */
     engagementId?: string;
     studentName: string;
-    language: "en" | "he";
+    language: Language;
     linkExpiresAt?: Date;
   },
 ): Promise<EnrolmentPaymentEmailDetails | null> {

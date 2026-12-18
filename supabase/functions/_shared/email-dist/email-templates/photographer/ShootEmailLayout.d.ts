@@ -1,4 +1,5 @@
 import { type EmailColorConfig, type EmailFooterStrings } from '../BaseEmailTemplate.js';
+import type { Language } from '../../i18n/languages.js';
 /**
  * Shared body for the photographer automatic emails (quote sent, booking
  * confirmed, shoot reminder, thank-you, gallery ready). Every value is a
@@ -7,7 +8,7 @@ import { type EmailColorConfig, type EmailFooterStrings } from '../BaseEmailTemp
 export interface ShootEmailCommonProps {
     schoolName: string;
     schoolLogoUrl?: string;
-    language: 'en' | 'he';
+    language: Language;
     colors?: EmailColorConfig;
     footerStrings?: EmailFooterStrings;
     strings?: Record<string, unknown>;

@@ -17,6 +17,7 @@ import { loadJobContractContext } from "../_shared/job-contract.ts";
 import { decideClientContractLink } from "../_shared/jobs/client-contract-link.ts";
 import { mintJobContractSignLink } from "../_shared/jobs/contract-sign-link.ts";
 import { withMonitoring } from "../_shared/monitoring.ts";
+import { languageOf } from "../_shared/email-dist/i18n/languages.js";
 
 /** Short-lived: the client is redirected to the page immediately. */
 const LINK_TTL_SECONDS = 2 * 3600;
@@ -57,7 +58,7 @@ Deno.serve(withMonitoring("client-job-contract-link", async (req) => {
     const job = await loadJobContractContext(service, {
       tenantId,
       engagementId,
-      language: tenantRow?.language_default === "he" ? "he" : "en",
+      language: languageOf(tenantRow?.language_default),
     });
 
     const decision = decideClientContractLink({

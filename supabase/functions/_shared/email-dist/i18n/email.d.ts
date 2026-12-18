@@ -4,7 +4,7 @@
  * Non-async (synchronous) for use in Supabase Edge Functions
  * Adheres to SPEC.md 1.9.1: No hard-coded UI strings
  */
-import { type EmailLanguage } from './languages.js';
+import type { Language } from './languages.js';
 /**
  * Supported template names
  * Aligns with actual email template files in packages/shared/src/email-templates/
@@ -38,7 +38,6 @@ export declare const EMAIL_TEMPLATE_NAMES: {
     readonly CONTRACT_SIGNED_STUDIO: "contract_signed_studio";
 };
 export type EmailTemplateName = typeof EMAIL_TEMPLATE_NAMES[keyof typeof EMAIL_TEMPLATE_NAMES];
-export { SUPPORTED_LANGUAGES, type EmailLanguage } from './languages.js';
 /**
  * Get email template strings for a specific template and language
  * @param language - 'en' or 'he'
@@ -50,19 +49,13 @@ export { SUPPORTED_LANGUAGES, type EmailLanguage } from './languages.js';
  * const otpStrings = getEmailStrings('he', 'otp');
  * const greeting = otpStrings.greeting_hello; // "שלום,"
  */
-export declare function getEmailStrings(language: EmailLanguage, templateName: EmailTemplateName): Record<string, unknown>;
+export declare function getEmailStrings(language: Language, templateName: EmailTemplateName): Record<string, unknown>;
 /**
  * Get base footer strings (shared across all templates)
  * @param language - 'en' or 'he'
  * @returns Footer string object
  */
-export declare function getEmailFooterStrings(language: EmailLanguage): Record<string, unknown>;
-/**
- * Validate that a language code is supported
- * @param language - Language to validate
- * @returns true if language is supported
- */
-export declare function isValidEmailLanguage(language: unknown): language is EmailLanguage;
+export declare function getEmailFooterStrings(language: Language): Record<string, unknown>;
 /**
  * Validate that a template name is supported
  * @param templateName - Template name to validate
@@ -100,5 +93,5 @@ export declare function formDocumentForVertical(vertical: string | null | undefi
  * strings say "form"; email-form-documents-*.json overrides the keys that name
  * it for health declarations and contracts.
  */
-export declare function getEmailStringsForDocument(language: EmailLanguage, templateName: EmailTemplateName, kind: FormDocumentKind): Record<string, unknown>;
+export declare function getEmailStringsForDocument(language: Language, templateName: EmailTemplateName, kind: FormDocumentKind): Record<string, unknown>;
 //# sourceMappingURL=email.d.ts.map

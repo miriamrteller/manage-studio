@@ -1,9 +1,4 @@
-import {
-  applyEnrolmentConfirmationShell,
-  ENROLMENT_CONFIRMATION_SHELLS,
-  type EnrolmentConfirmationLanguage,
-  type EnrolmentConfirmationVariant,
-} from "./enrolment-confirmation-email-shells/generated.ts";
+import { applyEnrolmentConfirmationShell, ENROLMENT_CONFIRMATION_SHELLS, type EnrolmentConfirmationVariant } from "./enrolment-confirmation-email-shells/generated.ts";
 import { applyEmailBrand } from "./email-brand.ts";
 import { insertBeforeParagraph, isHttpLink, signInBlockHtml } from "./sign-in-email-block.ts";
 import {
@@ -13,9 +8,10 @@ import {
 } from "./email-dist/i18n/email.js";
 import { isolate } from "./bidi.ts";
 import { localeFor } from "./email-dist/format.js";
+import { languageOf, type Language } from "./email-dist/i18n/languages.js";
 
 export interface RenderEnrolmentConfirmationInput {
-  language: EnrolmentConfirmationLanguage;
+  language: Language;
   schoolName: string;
   recipientName: string;
   studentName: string;
@@ -55,7 +51,7 @@ function str(value: unknown): string | undefined {
  */
 export function insertSignInBlock(
   html: string,
-  params: { language: EnrolmentConfirmationLanguage; signInUrl?: string; primaryColor: string },
+  params: { language: Language; signInUrl?: string; primaryColor: string },
 ): string {
   if (!isHttpLink(params.signInUrl)) return html;
   const strings = getEmailStrings(params.language, EMAIL_TEMPLATE_NAMES.ENROLMENT_CONFIRMATION);
@@ -70,7 +66,7 @@ export function insertSignInBlock(
   );
 }
 
-function formatDeadline(deadlineDate: string | undefined, language: EnrolmentConfirmationLanguage): string | undefined {
+function formatDeadline(deadlineDate: string | undefined, language: Language): string | undefined {
   if (!deadlineDate) return undefined;
   const d = new Date(deadlineDate);
   if (Number.isNaN(d.getTime())) return undefined;
@@ -83,7 +79,7 @@ function formatDeadline(deadlineDate: string | undefined, language: EnrolmentCon
 }
 
 function buildHeadline(
-  language: EnrolmentConfirmationLanguage,
+  language: Language,
   input: {
     pendingWaiver: boolean;
     showStudentRow: boolean;
@@ -110,7 +106,7 @@ function buildHeadline(
 
 /** Render enrolment confirmation HTML without React (Deno-safe). */
 export function renderEnrolmentConfirmationHtml(input: RenderEnrolmentConfirmationInput): string {
-  const lang = input.language === "he" ? "he" : "en";
+  const lang = languageOf(input.language);
   const variant: EnrolmentConfirmationVariant = !input.pendingWaiver
     ? "confirmed"
     : input.vertical === "dance-studio"
@@ -152,7 +148,7 @@ export function renderEnrolmentConfirmationHtml(input: RenderEnrolmentConfirmati
 }
 
 export function buildEnrolmentConfirmationSubject(
-  language: EnrolmentConfirmationLanguage,
+  language: Language,
   schoolName: string,
 ): string {
   const strings = getEmailStrings(language, EMAIL_TEMPLATE_NAMES.ENROLMENT_CONFIRMATION);

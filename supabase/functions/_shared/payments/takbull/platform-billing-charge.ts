@@ -10,6 +10,7 @@ import {
   type StudioPayer,
 } from "./platform-billing.ts";
 import { studioDate } from "../../email-dist/studioTime.js";
+import type { Language } from "../../email-dist/i18n/languages.js";
 
 /**
  * OpalSwift's own billing of studios, step B3 (docs/plans/TAKBULL-INTEGRATION.md): the monthly
@@ -77,7 +78,7 @@ export function skipReason(sub: DueSubscription, today: string, force = false): 
 export function buildPlatformTokenCharge(input: {
   paymentId: string;
   amountAgorot: number;
-  language: "he" | "en";
+  language: Language;
   payer: StudioPayer;
   documentType?: number;
   ipnUrl: string;
@@ -308,7 +309,7 @@ async function chargeStudio(
 }
 
 /** Pure: the decline email, in the admin's language. */
-export function declineEmail(input: { language: "he" | "en"; studioName: string; amountAgorot: number; nextTryOn: string | null; settingsUrl: string }) {
+export function declineEmail(input: { language: Language; studioName: string; amountAgorot: number; nextTryOn: string | null; settingsUrl: string }) {
   const amount = `₪${(input.amountAgorot / 100).toFixed(2).replace(/\.00$/, "")}`;
   const date = input.nextTryOn ? input.nextTryOn.split("-").reverse().join("/") : null;
   const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c] as string);

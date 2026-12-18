@@ -251,7 +251,7 @@ Deno.serve(withMonitoring("send-notification", async (req: Request) => {
               const own = ownWordsFor(
                 (tenantConfig as { email_texts?: unknown } | null)?.email_texts,
                 "quote",
-                language === "he" ? "he" : "en",
+                language,
               );
               variables.ownMessage = own.message;
               variables.ownSignoff = own.signoff;

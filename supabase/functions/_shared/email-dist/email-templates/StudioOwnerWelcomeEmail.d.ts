@@ -1,4 +1,5 @@
 import { type EmailColorConfig, type EmailFooterStrings } from './BaseEmailTemplate.js';
+import type { Language } from '../i18n/languages.js';
 /**
  * Sent once, when the platform creates a studio and invites its owner
  * (provision-studio → Supabase "invite" → send-auth-email). OpalSwift-branded:
@@ -11,7 +12,7 @@ export interface StudioOwnerWelcomeEmailProps {
     /** The invite link ("Set up your account"). */
     inviteUrl: string;
     logoUrl?: string;
-    language: 'en' | 'he';
+    language: Language;
     colors?: EmailColorConfig;
     footerStrings?: EmailFooterStrings;
     strings?: Record<string, unknown>;

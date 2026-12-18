@@ -1,21 +1,21 @@
-export type AppLanguage = 'he' | 'en';
+import { isLanguage, parseLanguage, type Language } from '@shared/i18n/languages';
 
 export function resolveLanguage(
-  profileLanguage: AppLanguage | null | undefined,
-  tenantDefault: AppLanguage | null | undefined,
-): AppLanguage {
-  if (profileLanguage === 'he' || profileLanguage === 'en') {
+  profileLanguage: Language | null | undefined,
+  tenantDefault: Language | null | undefined,
+): Language {
+  if (isLanguage(profileLanguage)) {
     return profileLanguage;
   }
-  if (tenantDefault === 'he' || tenantDefault === 'en') {
+  if (isLanguage(tenantDefault)) {
     return tenantDefault;
   }
   return 'en';
 }
 
-function readStoredLanguage(): AppLanguage | null {
+function readStoredLanguage(): Language | null {
   const stored = localStorage.getItem('language');
-  return stored === 'he' || stored === 'en' ? stored : null;
+  return parseLanguage(stored);
 }
 
 /**
@@ -23,14 +23,14 @@ function readStoredLanguage(): AppLanguage | null {
  * Precedence: profile → (guest) localStorage → tenant default → 'en'.
  */
 export function resolveEffectiveLanguage(options: {
-  profileLanguage: AppLanguage | null | undefined;
-  tenantDefault: AppLanguage | null | undefined;
+  profileLanguage: Language | null | undefined;
+  tenantDefault: Language | null | undefined;
   isAuthenticated: boolean;
   isProfileChecked: boolean;
-}): AppLanguage {
+}): Language {
   const { profileLanguage, tenantDefault, isAuthenticated, isProfileChecked } = options;
 
-  if (profileLanguage === 'he' || profileLanguage === 'en') {
+  if (isLanguage(profileLanguage)) {
     return profileLanguage;
   }
 
@@ -45,7 +45,7 @@ export function resolveEffectiveLanguage(options: {
   return resolveLanguage(null, tenantDefault);
 }
 
-export function languageToDir(language: AppLanguage): 'rtl' | 'ltr' {
+export function languageToDir(language: Language): 'rtl' | 'ltr' {
   return language === 'he' ? 'rtl' : 'ltr';
 }
 
@@ -55,13 +55,13 @@ export function languageToDir(language: AppLanguage): 'rtl' | 'ltr' {
  * without the param (so it can be dropped from the address bar). An invalid
  * value is ignored but still dropped. Null `cleaned` means no `lang` param.
  */
-export function readLangParam(href: string): { lang: AppLanguage | null; cleaned: string | null } {
+export function readLangParam(href: string): { lang: Language | null; cleaned: string | null } {
   const url = new URL(href, 'http://localhost');
   if (!url.searchParams.has('lang')) return { lang: null, cleaned: null };
   const value = url.searchParams.get('lang')?.trim().toLowerCase();
   url.searchParams.delete('lang');
   return {
-    lang: value === 'he' || value === 'en' ? value : null,
+    lang: parseLanguage(value),
     cleaned: `${url.pathname}${url.search}${url.hash}`,
   };
 }
@@ -73,7 +73,7 @@ export function readLangParam(href: string): { lang: AppLanguage | null; cleaned
  */
 export function consumeLangParam(
   win: { location: { href: string }; history: Pick<History, 'state' | 'replaceState'> } = window,
-): AppLanguage | null {
+): Language | null {
   try {
     const { lang, cleaned } = readLangParam(win.location.href);
     if (cleaned === null) return null;

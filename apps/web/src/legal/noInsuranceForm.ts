@@ -1,11 +1,10 @@
 import { NO_INSURANCE_DECLARATION } from '@shared/legal/signed-template';
 import type { ConsentTemplate } from '@shared/schemas';
-
-type Lang = 'he' | 'en';
+import type { Language } from '@shared/i18n/languages';
 
 const HEBREW = /[֐-׿]/;
 
-function formLang(template: Pick<ConsentTemplate, 'language' | 'content'>): Lang {
+function formLang(template: Pick<ConsentTemplate, 'language' | 'content'>): Language {
   return template.language ?? (HEBREW.test(template.content) ? 'he' : 'en');
 }
 

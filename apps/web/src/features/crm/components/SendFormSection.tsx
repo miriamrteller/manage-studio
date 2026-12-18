@@ -5,6 +5,7 @@ import { Button } from '@/components/ui/button';
 import { EditEmailSection } from '@/features/email-texts/EditEmailSection';
 import { useReleasedEditableEmail } from '@/features/email-texts/useEditableEmail';
 import { supabase } from '@/lib/supabase';
+import { languageOf, type Language } from '@shared/i18n/languages';
 
 export type Kind = 'form' | 'web_instructions' | 'class_link' | 'booking_link' | 'enrol_reminder';
 
@@ -22,7 +23,7 @@ export async function sendLink(
   kind: Kind,
   email: string,
   name: string | null,
-  lang: 'en' | 'he',
+  lang: Language,
   formSlug?: string | null,
   /** kind 'class_link': the classes chosen; the link shows just those. */
   offeringIds?: string[] | null,
@@ -78,7 +79,7 @@ export function SendFormSection({
 }) {
   const { t, i18n } = useTranslation();
   const id = useId();
-  const lang: 'en' | 'he' = i18n.language?.startsWith('he') ? 'he' : 'en';
+  const lang: Language = languageOf(i18n.language);
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [phone, setPhone] = useState('');
@@ -183,7 +184,7 @@ export function SendFormSection({
 export function EmailInstructionsForm() {
   const { t, i18n } = useTranslation();
   const id = useId();
-  const lang: 'en' | 'he' = i18n.language?.startsWith('he') ? 'he' : 'en';
+  const lang: Language = languageOf(i18n.language);
   const [email, setEmail] = useState('');
   const [sending, setSending] = useState(false);
   const [result, setResult] = useState<{ ok: boolean; text: string } | null>(null);

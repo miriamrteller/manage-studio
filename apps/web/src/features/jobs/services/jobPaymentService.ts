@@ -5,6 +5,7 @@ import type { JobPaymentRequestStatus } from '@shared/jobPayments';
 import type { ManualPaymentMethod } from '@shared/paymentMethods';
 import { supabase } from '@/lib/supabase';
 import { functionInvokeErrorMessage, parseFunctionInvokeBody } from '@/lib/parseFunctionInvokeError';
+import type { Language } from '@shared/i18n/languages';
 
 /**
  * Job (shoot) deposit/balance payment requests — thin client over
@@ -13,7 +14,6 @@ import { functionInvokeErrorMessage, parseFunctionInvokeBody } from '@/lib/parse
  * manual payments and refunds all go through edge functions that write the
  * ledger (payments + audit_log) deterministically.
  */
-
 
 export interface JobPaymentRequest {
   id: string;
@@ -224,7 +224,7 @@ export interface PublicJobPaymentRequest {
   jobCancelled: boolean;
   studio: {
     name: string;
-    language: 'he' | 'en';
+    language: Language;
     primaryColor: string | null;
     accentColor: string | null;
     logoUrl: string | null;

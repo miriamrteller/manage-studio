@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/button';
 import { WaiverStep } from '@/features/enrolment/components/WaiverStep';
 import { WaiverSigningConsentTemplateSchema, type WaiverSigningConsentTemplate } from '@shared/schemas';
+import { languageOf } from '@shared/i18n/languages';
 
 /**
  * The signing step of a free trial class asked for on the enquiry form
@@ -103,7 +104,7 @@ export function TrialWaiver({ token }: { token: string }) {
         name: name.trim(),
         date_of_birth: dob,
         // The reader's language picks the form's language version when the studio has both.
-        language: i18n.language?.startsWith('he') ? 'he' : 'en',
+        language: languageOf(i18n.language),
       });
       if (!ok) {
         if (status === 400 && Array.isArray(data.fields)) {

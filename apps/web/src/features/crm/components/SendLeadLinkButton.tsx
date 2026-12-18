@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/button';
 import { errorKey, sendLink } from './SendFormSection';
+import { languageOf } from '@shared/i18n/languages';
 
 /**
  * The lead's next step for class studios and appointment businesses (13 Nov 2026, fewer
@@ -35,7 +36,7 @@ export function SendLeadLinkButton({
   const send = async () => {
     setState('sending');
     setError(null);
-    const lang = i18n.language === 'he' ? 'he' : 'en';
+    const lang = languageOf(i18n.language);
     const firstName = lead.name.trim().split(/\s+/)[0] || null;
     const result = await sendLink(kind, lead.email as string, firstName, lang);
     if (result === 'ok') {

@@ -14,6 +14,7 @@ import { hostedFormHash } from './hostedForm';
 import { vatSplitFromDocument } from '@shared/vat';
 import './demo.css';
 import { localeFor } from '@shared/format';
+import { languageOf } from '@shared/i18n/languages';
 
 const COPY = {
   en: {
@@ -99,7 +100,7 @@ function switchView(view: DemoView) {
 
 export function DemoBar() {
   const { i18n } = useTranslation();
-  const lang = i18n.language?.startsWith('he') ? 'he' : 'en';
+  const lang = languageOf(i18n.language);
   const c = { ...COPY[lang], ...DEMO_VIEWS[lang] };
   const view = useView();
   const outbox = useOutbox();

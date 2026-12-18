@@ -142,7 +142,7 @@ Deno.serve(withMonitoring("send-waiver-reminder", async (req) => {
       const recipientName = recipient?.name ?? eng.people?.name ?? "there";
       const isChild = !!recipient && recipient.personId !== eng.person_id;
       const className = isChild
-        ? classForChild(eng.offerings?.name ?? (language === "he" ? "השיעור" : "class"), eng.people?.name ?? null, language === "he" ? "he" : "en")
+        ? classForChild(eng.offerings?.name ?? (language === "he" ? "השיעור" : "class"), eng.people?.name ?? null, language)
         : eng.offerings?.name ?? "your class";
       const schoolName = eng.tenants?.name ?? "Studio";
 

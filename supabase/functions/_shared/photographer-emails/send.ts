@@ -7,6 +7,7 @@ import { type EmailAttachment, sendHtmlEmail } from "../email-client.ts";
 import { resolveTenantSender, type TenantSenderInput } from "../notification-from.ts";
 import type { PhotographerEmailKey } from "../photographer-email-shells/generated.ts";
 import { renderPhotographerEmail } from "./render.ts";
+import { languageOf, type Language } from "../email-dist/i18n/languages.js";
 
 /** Structural client type (see rate-limit.ts for why not SupabaseClient). */
 export interface RpcClient {
@@ -46,7 +47,7 @@ export async function sendAutomaticEmail(
      */
     force?: boolean;
     /** The language to write in. Client emails pass the client's (resolveEmailLanguage). Default: the studio's. */
-    language?: "en" | "he";
+    language?: Language;
   },
   /** Transport override for tests; production uses sendHtmlEmail. */
   send: typeof sendHtmlEmail = sendHtmlEmail,
@@ -65,7 +66,7 @@ export async function sendAutomaticEmail(
     const sender = resolveTenantSender(input.tenant);
     const { html, subject } = renderPhotographerEmail({
       key: input.key,
-      language: input.language ?? (input.tenant.language_default === "he" ? "he" : "en"),
+      language: input.language ?? languageOf(input.tenant.language_default),
       schoolName: input.tenant.name,
       primaryColor: input.tenant.primary_color ?? "#2563eb",
       accentColor: input.tenant.accent_color ?? "#dc2626",

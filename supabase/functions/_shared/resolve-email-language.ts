@@ -1,12 +1,6 @@
 import type { SupabaseClient } from "https://esm.sh/@supabase/supabase-js@2.105.3";
 
-import type { EmailLanguage } from "./email-dist/i18n/languages.js";
-
-export type { EmailLanguage };
-
-export function parseEmailLanguage(value: unknown): EmailLanguage | null {
-  return value === "he" || value === "en" ? value : null;
-}
+import { parseLanguage, type Language } from "./email-dist/i18n/languages.js";
 
 /**
  * The language a client email goes out in. Each client gets every email in one
@@ -30,7 +24,7 @@ export async function resolveEmailLanguage(
     userId?: string | null;
     tenantDefault?: string | null;
   },
-): Promise<EmailLanguage> {
+): Promise<Language> {
   try {
     if (input.userId) {
       const { data: profile } = await service
@@ -38,7 +32,7 @@ export async function resolveEmailLanguage(
         .select("language")
         .eq("id", input.userId)
         .maybeSingle();
-      const profileLang = parseEmailLanguage(profile?.language);
+      const profileLang = parseLanguage(profile?.language);
       if (profileLang) return profileLang;
     }
 
@@ -72,11 +66,11 @@ export async function resolveEmailLanguage(
         .select("language")
         .eq("id", person.user_profile_id as string)
         .maybeSingle();
-      const profileLang = parseEmailLanguage(profile?.language);
+      const profileLang = parseLanguage(profile?.language);
       if (profileLang) return profileLang;
     }
 
-    const personLang = parseEmailLanguage(person?.language);
+    const personLang = parseLanguage(person?.language);
     if (personLang) return personLang;
 
     const email = (input.email ?? (person as { email?: unknown } | null)?.email);
@@ -90,7 +84,7 @@ export async function resolveEmailLanguage(
         .order("created_at", { ascending: false })
         .limit(1)
         .maybeSingle();
-      const leadLang = parseEmailLanguage(lead?.language);
+      const leadLang = parseLanguage(lead?.language);
       if (leadLang) return leadLang;
     }
   } catch (err) {
@@ -104,16 +98,16 @@ export async function resolveEmailLanguage(
 async function tenantEmailLanguage(
   service: SupabaseClient,
   input: { tenantId: string; tenantDefault?: string | null },
-): Promise<EmailLanguage> {
+): Promise<Language> {
   if (input.tenantDefault !== undefined) {
-    return parseEmailLanguage(input.tenantDefault) ?? "he";
+    return parseLanguage(input.tenantDefault) ?? "he";
   }
   const { data: tenant } = await service
     .from("tenants")
     .select("language_default")
     .eq("id", input.tenantId)
     .maybeSingle();
-  return parseEmailLanguage(tenant?.language_default) ?? "he";
+  return parseLanguage(tenant?.language_default) ?? "he";
 }
 
 /**
@@ -131,7 +125,7 @@ export async function rememberClientLanguage(
     language: unknown;
   },
 ): Promise<void> {
-  const language = parseEmailLanguage(input.language);
+  const language = parseLanguage(input.language);
   const email = input.email?.trim().toLowerCase();
   if (!language || (!input.personId && !email)) return;
   try {

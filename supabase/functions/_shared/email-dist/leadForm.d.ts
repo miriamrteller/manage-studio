@@ -14,7 +14,7 @@
  * Pure and dependency-free: the web app and the crm-lead-capture Edge Function
  * (via the email-dist bundle) run the same rules.
  */
-export type LeadFormLang = 'en' | 'he';
+import type { Language } from './i18n/languages.js';
 export interface Bilingual {
     en: string;
     he: string;
@@ -140,7 +140,7 @@ export interface ValidatedAnswers {
  */
 export declare function validateLeadAnswers(questions: FormQuestion[], raw: unknown): ValidatedAnswers;
 /** Readable text of a stored answer in one language. */
-export declare function answerText(answer: StoredAnswer, lang: LeadFormLang): string;
+export declare function answerText(answer: StoredAnswer, lang: Language): string;
 /** Mirrors the lead_forms CHECK constraints. */
 export declare const RESERVED_FORM_SLUGS: readonly ["new", "edit", "admin", "api", "embed", "inquire", "f", "form", "forms", "settings", "default", "all", "www", "app", "login", "signup", "null", "undefined"];
 export declare const FORM_SLUG_RE: RegExp;

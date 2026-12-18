@@ -8,6 +8,7 @@ import {
   EmailPrimaryButton,
   EmailWarningText,
 } from './primitives/index.js';
+import type { Language } from '../i18n/languages.js';
 
 /**
  * Sent once, when the platform creates a studio and invites its owner
@@ -21,7 +22,7 @@ export interface StudioOwnerWelcomeEmailProps {
   /** The invite link ("Set up your account"). */
   inviteUrl: string;
   logoUrl?: string;
-  language: 'en' | 'he';
+  language: Language;
   colors?: EmailColorConfig;
   footerStrings?: EmailFooterStrings;
   strings?: Record<string, unknown>;

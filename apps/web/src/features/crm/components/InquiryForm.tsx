@@ -18,6 +18,7 @@ import { validateLeadAnswers, type NamedFormPublic } from '@shared/index';
 import { useLeadFormQuestions } from '../hooks/useLeadFormQuestions';
 import { LeadQuestionFields } from './LeadQuestionFields';
 import { useBookableOfferings } from '@/features/home/useBookableOfferings';
+import type { Language } from '@shared/i18n/languages';
 // Only after "Yes" to a free trial: the signing step loads then, not with the form.
 const TrialWaiver = lazy(() => import('./TrialWaiver').then((m) => ({ default: m.TrialWaiver })));
 
@@ -407,7 +408,7 @@ export function refusedAsOwnEmail(body: unknown): boolean {
   return !!body && typeof body === 'object' && (body as { error?: unknown }).error === 'own_studio_email';
 }
 
-function marketingPayload(state: ConsentState, lang: 'he' | 'en', studio?: string) {
+function marketingPayload(state: ConsentState, lang: Language, studio?: string) {
   const items = MARKETING_KINDS.filter((kind) => state[kind] === true).map((kind) => ({
     kind,
     wording: consentWording(kind, lang, { studio }),

@@ -1,6 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTenant } from '@/hooks/useTenant';
 import { type GalleryEmailExtras, ShootGalleryService } from '../services/shootGalleryService';
+import { languageOf } from '@shared/i18n/languages';
 
 const SENT_KEY = 'job-gallery-sent';
 
@@ -29,7 +30,7 @@ export function useSendShootGallery({ resend = false }: { resend?: boolean } = {
  */
 export function useGalleryEmailStandardBody(enabled: boolean) {
   const tenant = useTenant();
-  const language = tenant?.language_default === 'he' ? 'he' : 'en';
+  const language = languageOf(tenant?.language_default);
   const query = useQuery({
     queryKey: ['gallery-email-standard-body', language],
     queryFn: async () => {

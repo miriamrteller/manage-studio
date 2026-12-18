@@ -18,6 +18,7 @@ import {
   SignerDetailsForm,
   type SignerDraft,
 } from './SignerDetailsForm';
+import { languageOf } from '@shared/i18n/languages';
 
 interface WaiverStepProps {
   personId: string;
@@ -125,7 +126,7 @@ function WaiverStepInner({
   guestSignerPrefill,
 }: WaiverStepProps & { invalidateTenantId?: string }) {
   const { t, i18n } = useTranslation();
-  const appLanguage = i18n.language?.startsWith('he') ? 'he' : 'en';
+  const appLanguage = languageOf(i18n.language);
   const legalLang = useLegalLang();
   const [portfolio, setPortfolio] = useState<ConsentState>({});
   const queryClient = useQueryClient();

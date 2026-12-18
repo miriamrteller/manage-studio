@@ -1,4 +1,5 @@
 import type { SupabaseClient } from "https://esm.sh/@supabase/supabase-js@2.105.3";
+import type { Language } from "./email-dist/i18n/languages.js";
 
 /** Old error code for "legal pack not confirmed"; no longer returned (signing never waits for it). */
 export const STUDIO_LEGAL_NOT_READY = "studio_legal_not_ready";
@@ -29,12 +30,7 @@ export interface ActiveConsentTemplate {
   name: string;
   content: string;
   audience: "child" | "adult" | null;
-  language: "he" | "en" | null;
-}
-
-/** The reader's language from a request value; anything else means "the studio's language". */
-export function readerLanguage(value: unknown): "he" | "en" | null {
-  return value === "he" || value === "en" ? value : null;
+  language: Language | null;
 }
 
 /**
@@ -46,7 +42,7 @@ export async function pickActiveConsentTemplate(
   service: SupabaseClient,
   tenantId: string,
   personId: string | null | undefined,
-  language: "he" | "en" | null = null,
+  language: Language | null = null,
 ): Promise<ActiveConsentTemplate | null> {
   const { data, error } = await service
     .rpc("pick_active_consent_template", { p_tenant_id: tenantId, p_person_id: personId ?? null, p_language: language })

@@ -13,16 +13,10 @@ import { announcementAlreadySent, sendLoggedAnnouncement } from "../logged-annou
 import { resolveEnrolmentNotificationRecipient } from "../enrolment-recipient.ts";
 import { TENANT_SENDER_COLUMNS } from "../notification-from.ts";
 import { tenantBaseUrl } from "../tenant-url.ts";
-import {
-  buildBuyerShopOrderPlacedEmail,
-  buildFamilyShopOrderReadyEmail,
-  buildStudioShopOrderPaidEmail,
-  buildStudioShopOrderSentInEmail,
-  type Lang,
-  type ShopEmailLine,
-} from "./email-copy.ts";
+import { buildBuyerShopOrderPlacedEmail, buildFamilyShopOrderReadyEmail, buildStudioShopOrderPaidEmail, buildStudioShopOrderSentInEmail, type ShopEmailLine } from "./email-copy.ts";
 import { resolveEmailLanguage } from "../resolve-email-language.ts";
 import { CLIENT_PORTAL_PATH } from "../email-dist/appPaths.js";
+import { languageOf, type Language } from "../email-dist/i18n/languages.js";
 
 interface Loaded {
   order: {
@@ -82,7 +76,7 @@ async function load(service: SupabaseClient, orderId: string): Promise<Loaded | 
   };
 }
 
-const lang = (t: Record<string, unknown>): Lang => (t.language_default === "en" ? "en" : "he");
+const lang = (t: Record<string, unknown>): Language => languageOf(t.language_default, "he");
 const baseUrl = (t: Record<string, unknown>) =>
   tenantBaseUrl(t as { subdomain: string; custom_domain?: string | null });
 
@@ -165,7 +159,7 @@ export async function notifyIfShopOrderPaid(service: SupabaseClient, requestId: 
   }
 }
 
-const money = (l: Loaded, language: Lang = lang(l.tenant)) =>
+const money = (l: Loaded, language: Language = lang(l.tenant)) =>
   formatCurrency(l.order.total_minor, l.order.currency, language);
 
 /** Public Shop page: thank the buyer, with the pay link for card orders. Safe to call more than once. */

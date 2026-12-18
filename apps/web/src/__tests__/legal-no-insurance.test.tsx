@@ -43,10 +43,11 @@ vi.mock('@/lib/supabase', () => ({
 import i18n from '@/i18n/i18n';
 import { fieldsForVertical, missingLegalDetails } from '@/legal/fields';
 import { loadLegalTemplate } from '@/legal/templates';
-import { INSURED_TERMS, NO_INSURANCE_TERMS, prepareLegalMarkdown, type LegalLang } from '@/legal/render';
+import { INSURED_TERMS, NO_INSURANCE_TERMS, prepareLegalMarkdown } from '@/legal/render';
 import type { VerticalId } from '@shared/config/tenant-presets';
 import { NO_INSURANCE_DECLARATION, studioSignedForms } from '@shared/legal/signed-template';
 import { LegalSettingsForm } from '@/features/settings/components/LegalSettingsForm';
+import type { Language } from '@shared/i18n/languages';
 
 const BASE: Record<string, string> = {
   legal_name: 'Creative Ballet Ltd',
@@ -61,7 +62,7 @@ const BASE: Record<string, string> = {
 };
 const NONE = { ...BASE, insurance_status: 'none' };
 
-async function terms(lang: LegalLang, profile: Record<string, string>, vertical: VerticalId = 'dance-studio') {
+async function terms(lang: Language, profile: Record<string, string>, vertical: VerticalId = 'dance-studio') {
   return prepareLegalMarkdown(await loadLegalTemplate('enrolment-terms', lang), {
     doc: 'enrolment-terms',
     lang,
@@ -72,7 +73,7 @@ async function terms(lang: LegalLang, profile: Record<string, string>, vertical:
     updatedAt: null,
   });
 }
-const ctx = (lang: LegalLang, profile: Record<string, string>) => ({
+const ctx = (lang: Language, profile: Record<string, string>) => ({
   lang,
   tenantName: 'Creative Ballet',
   contactEmail: 'a@b.c',

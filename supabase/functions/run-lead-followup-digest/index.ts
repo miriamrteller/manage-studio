@@ -18,6 +18,7 @@ import { resolveTenantSender, TENANT_SENDER_COLUMNS, type TenantSenderInput } fr
 import { withMonitoring } from "../_shared/monitoring.ts";
 import { digestEmail, type DigestLead, dueLeads } from "../_shared/crm-contract/lead-digest.ts";
 import { studioDate } from "../_shared/email-dist/studioTime.js";
+import { languageOf } from "../_shared/email-dist/i18n/languages.js";
 
 const TEMPLATE = "lead_followup_digest";
 
@@ -85,7 +86,7 @@ Deno.serve(withMonitoring("run-lead-followup-digest", async (req) => {
       counts.skipped += 1;
       continue;
     }
-    const lang = (admin.language ?? tenant.language_default) === "he" ? "he" : "en";
+    const lang = languageOf(admin.language ?? tenant.language_default);
     const base = `https://${tenant.subdomain}.${rootDomain}`;
     const built = digestEmail({
       studio: (tenant.name as string) || (tenant.subdomain as string),

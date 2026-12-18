@@ -4,7 +4,7 @@
  * Run: cd supabase/functions && deno test _shared/signature-match.test.ts
  */
 import { assertEquals } from "https://deno.land/std@0.224.0/assert/mod.ts";
-import { readerLanguage, signatureMatchesActiveForm } from "./studio-legal.ts";
+import { signatureMatchesActiveForm } from "./studio-legal.ts";
 
 const activeEn = { id: "en-child", version: 1, audience: "child" as const };
 
@@ -25,9 +25,3 @@ Deno.test("the other language version counts while it is active and for the same
   assertEquals(signatureMatchesActiveForm(activeEn, null, 1), false);
 });
 
-Deno.test("only he and en are reader languages", () => {
-  assertEquals(readerLanguage("he"), "he");
-  assertEquals(readerLanguage("en"), "en");
-  assertEquals(readerLanguage("fr"), null);
-  assertEquals(readerLanguage(undefined), null);
-});
