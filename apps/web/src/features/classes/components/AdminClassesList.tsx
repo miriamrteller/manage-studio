@@ -29,6 +29,7 @@ import { formatClassAgeRange } from '../lib/formatClassAgeRange';
 import { deleteOfferingCover, uploadOfferingCover } from '../lib/offeringImageStorage';
 import { ClassRegister } from '@/features/attendance/components/ClassRegister';
 import { friendlyError } from '@/lib/userError';
+import { currencyOf } from '@shared/currency';
 
 export function AdminClassesList() {
   const { t, i18n } = useTranslation();
@@ -195,7 +196,7 @@ export function AdminClassesList() {
   );
 
   const showFormModal = isCreating || editingClass !== null;
-  const currency = tenant?.currency || 'ILS';
+  const currency = currencyOf(tenant?.currency);
   const errorMessage = classesData.error;
 
   return (

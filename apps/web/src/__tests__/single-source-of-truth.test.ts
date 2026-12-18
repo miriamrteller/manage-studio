@@ -57,6 +57,7 @@ const JOB_PAYMENT_STATE_HOME = 'packages/shared/src/jobPaymentRequestState.ts';
 const STUDIO_TIME_HOME = 'packages/shared/src/studioTime.ts';
 const AGE_HOME = 'packages/shared/src/age.ts';
 const LANGUAGES_HOME = 'packages/shared/src/i18n/languages.ts';
+const CURRENCY_HOME = 'packages/shared/src/currency.ts';
 const APP_PATHS_HOME = 'packages/shared/src/appPaths.ts';
 const STORAGE_BUCKETS_HOME = 'packages/shared/src/storageBuckets.ts';
 
@@ -152,6 +153,13 @@ describe('age has one home', () => {
       /getFullYear\(\)\s*-\s*\w+(\.getFullYear\(\)|\b)(?!\s*-?\s*\d)/.test(line) && /birth|dob|age/i.test(line) ||
       /(age|min_age|max_age)\)?\s*[<>]=?\s*18\b/i.test(line);
     expect(copiesOutsideHome({ home: AGE_HOME, matches })).toEqual([]);
+  });
+});
+
+describe('the default currency has one home', () => {
+  it('falls back to the default currency only through packages/shared/src/currency.ts', () => {
+    const matches = (line: string) => /(\?\?|\|\|)\s*['"]ILS['"]|(default|catch)\(\s*['"]ILS['"]/.test(line);
+    expect(copiesOutsideHome({ home: CURRENCY_HOME, matches })).toEqual([]);
   });
 });
 

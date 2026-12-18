@@ -21,6 +21,7 @@ import {
 } from '@/features/shop/services/shopOrdersService';
 import { formatCurrency } from '@shared/format';
 import { shopCartTotalMinor } from '@shared/shopCart';
+import { currencyOf } from '@shared/currency';
 
 const MAX_QTY = 20;
 const ERRORS = ['sold_out', 'item_not_found', 'email_required', 'name_required', 'captcha_failed', 'too_many', 'switched_off'];
@@ -68,7 +69,7 @@ export default function PublicShopPage() {
     });
 
   const onPlaced = async (payBy: GuestPayBy, result: GuestCheckoutResult) => {
-    const currency = cart[0]?.item.currency ?? 'ILS';
+    const currency = currencyOf(cart[0]?.item.currency);
     setCart([]);
     await queryClient.invalidateQueries({ queryKey });
     if (payBy === 'card' && result.payToken) navigate(`/pay/${result.payToken}`);

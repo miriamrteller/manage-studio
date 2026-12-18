@@ -20,6 +20,7 @@ import {
 } from '../service';
 import { amountInputFromMinor, majorToMinor } from '@shared/money';
 import { localeFor } from '@shared/format';
+import { currencyOf } from '@shared/currency';
 
 const KEY = ['class-cards'];
 
@@ -146,7 +147,7 @@ export function ClassCardSettings() {
             </Button>
           </section>
 
-          <CardTypes tenantId={tenant.id} currency={tenant.currency ?? 'ILS'} />
+          <CardTypes tenantId={tenant.id} currency={currencyOf(tenant.currency)} />
         </>
       )}
 

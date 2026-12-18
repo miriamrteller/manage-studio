@@ -7,6 +7,7 @@ import type { JobRow } from '@/features/jobs/services/jobService';
 import { useQuoteList } from '@/features/quotes/hooks/useQuotes';
 import { QuoteStatusBadge } from '@/features/quotes/components/QuoteStatusBadge';
 import { formatCurrency } from '@shared/format';
+import { currencyOf } from '@shared/currency';
 
 /**
  * A client's projects on their page, everything in the row (owner, 13 Nov 2026: see shoots,
@@ -29,7 +30,7 @@ export function PersonProjects({ jobs }: { jobs: JobRow[] }) {
       {jobs.map((job) => {
         const quote = quoteByProject.get(job.engagement_id);
         const open = openAmountMinor(requests.filter((r) => r.engagement_id === job.engagement_id));
-        const currency = job.currency ?? 'ILS';
+        const currency = currencyOf(job.currency);
         return (
           <li key={job.engagement_id} className="rounded border border-gray-100 bg-white px-2 py-1.5 space-y-1">
             <div className="flex flex-wrap items-center justify-between gap-2">

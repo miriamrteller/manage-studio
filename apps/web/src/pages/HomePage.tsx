@@ -26,6 +26,7 @@ import type { PublicOffering } from '@/schemas';
 import { CLIENT_PORTAL_PATH } from '@shared/appPaths';
 import { localeFor } from '@shared/format';
 import { languageOf } from '@shared/i18n/languages';
+import { currencyOf } from '@shared/currency';
 
 const VERTICAL_ICON = { dance: Music, generic: Store, photographer: Camera, beautician: Sparkles } as const;
 const PREVIEW_COUNT = 3;
@@ -58,7 +59,7 @@ export default function HomePage() {
   const { offerings } = useBookableOfferings(hasBooking);
   const takesRequests = useWorkModes().projects;
   const locale = localeFor(i18n.language);
-  const currency = tenant?.currency ?? 'ILS';
+  const currency = currencyOf(tenant?.currency);
 
   const roles = user?.role ?? [];
   const isAdmin = roles.includes('tenant_admin');

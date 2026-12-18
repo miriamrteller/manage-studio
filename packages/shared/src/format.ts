@@ -1,4 +1,5 @@
 import { minorToMajor } from './money.js'
+import { DEFAULT_CURRENCY } from './currency.js';
 
 /**
  * Time formatting for HH:MM strings with locale support
@@ -23,7 +24,7 @@ export function localeFor(languageOrLocale: string | null | undefined): string {
 /** The only money formatter: amounts are always in minor units (agorot for ILS). */
 export function formatCurrency(
   amountMinor: number,
-  currency = 'ILS',
+  currency = DEFAULT_CURRENCY,
   languageOrLocale: string | null | undefined = 'he'
 ): string {
   const wholeAmount = amountMinor % 100 === 0

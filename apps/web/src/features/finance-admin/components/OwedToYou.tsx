@@ -12,6 +12,7 @@ import { friendlyError } from '@/lib/userError';
 import { useOwed } from '../hooks/useOwed';
 import { filterOwedClients, owedTotalMinor, type OwedClient, type OwedSort } from '@shared/owed';
 import { OwedItemRow, owedDate } from './OwedItemRow';
+import { currencyOf } from '@shared/currency';
 
 /**
  * Finance > Owed to you (owner, 16 Dec 2026: "how do I check how much someone owes? We need a
@@ -27,7 +28,7 @@ export function OwedToYou() {
   const [sort, setSort] = useState<OwedSort>('oldest');
   const [open, setOpen] = useState<string | null>(null);
   const locale = localeFor(i18n.language);
-  const currency = tenant?.currency || 'ILS';
+  const currency = currencyOf(tenant?.currency);
 
   const shown = useMemo(() => filterOwedClients(clients, search, sort), [clients, search, sort]);
   const total = owedTotalMinor(clients);

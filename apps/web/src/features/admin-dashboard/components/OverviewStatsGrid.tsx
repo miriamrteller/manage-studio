@@ -1,6 +1,7 @@
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
 import { formatCurrency } from '@shared/format';
+import { DEFAULT_CURRENCY } from '@shared/currency';
 
 interface OverviewStatsGridProps {
   termEnrolments: number;
@@ -8,7 +9,7 @@ interface OverviewStatsGridProps {
   adminReviewCount: number;
   /** Revenue in minor currency units (agorot / cents). */
   revenueMTD: number;
-  /** ISO 4217 currency code. Default: 'ILS' */
+  /** ISO 4217 currency code. Default: DEFAULT_CURRENCY */
   currencyCode?: string;
   isLoading: boolean;
   className?: string;
@@ -19,7 +20,7 @@ export const OverviewStatsGrid = ({
   outstandingPayments,
   adminReviewCount,
   revenueMTD,
-  currencyCode = 'ILS',
+  currencyCode = DEFAULT_CURRENCY,
   isLoading,
   className = '',
 }: OverviewStatsGridProps) => {

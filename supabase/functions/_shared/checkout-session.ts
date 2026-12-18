@@ -10,6 +10,7 @@ import { resolveAllowedTokenRecipientEmails } from "./token-recipient.ts";
 import { loadTermPrice, saveTermPlan } from "./payments/term-price.ts";
 import type { PayPlan, TermPriceSnapshot } from "./email-dist/termPricing.js";
 import { extractWaiverToken, verifyWaiverToken } from "./waiver-token.ts";
+import { currencyOf } from "./email-dist/currency.js";
 
 export interface CheckoutRequestBody {
   offering_id: string;
@@ -247,7 +248,7 @@ export async function resolveCheckoutSession(
   });
   const pricing = resolveOfferingPrice({ price_minor: firstPayment.amountMinor });
 
-  const currency = (offering.currency ?? tenant.currency ?? "ILS").toUpperCase();
+  const currency = currencyOf(offering.currency, tenant.currency);
   const metadata = buildChargeMetadata({
     tenantId,
     engagementId: body.engagement_id,

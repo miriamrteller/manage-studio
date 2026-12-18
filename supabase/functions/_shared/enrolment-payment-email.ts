@@ -3,6 +3,7 @@ import { formatCurrency, formatDate, localeFor } from "./email-dist/format.js";
 import { resolveOfferingPrice } from "./email-dist/pricing.js";
 import { loadEnrolmentFirstPayment } from "./payments/enrolment-first-payment.ts";
 import type { Language } from "./email-dist/i18n/languages.js";
+import { currencyOf } from "./email-dist/currency.js";
 
 export interface EnrolmentPaymentEmailDetails {
   className: string;
@@ -73,7 +74,7 @@ export async function resolveEnrolmentPaymentEmailDetails(
     : classPriceMinor;
   const pricing = resolveOfferingPrice({ price_minor: amountMinor });
 
-  const currency = (offering.currency ?? tenant.currency ?? "ILS").toUpperCase();
+  const currency = currencyOf(offering.currency, tenant.currency);
   const locale = localeFor(input.language);
   const linkExpiresAt = input.linkExpiresAt ?? new Date(Date.now() + 7 * 24 * 3600 * 1000);
   const dueDate = formatDate(linkExpiresAt.toISOString(), locale);

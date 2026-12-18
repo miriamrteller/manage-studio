@@ -8,6 +8,7 @@ import type { JobRow } from '../services/jobService';
 import { friendlyError } from '@/lib/userError';
 import { formatCurrency } from '@shared/format';
 import { isSettled, paidMinor } from '@shared/jobPaymentRequestState';
+import { currencyOf } from '@shared/currency';
 
 /**
  * "Cancel shoot" on the shoot page. One step: frees the time, stops open pay
@@ -29,7 +30,7 @@ export function CancelShootButton({ job }: { job: JobRow }) {
 
   const paid = (requests ?? []).filter((r) => isSettled(r.status));
   const paidTotalMinor = paidMinor(paid);
-  const currency = paid[0]?.currency ?? job.currency ?? 'ILS';
+  const currency = currencyOf(paid[0]?.currency, job.currency);
 
   const confirm = async () => {
     setError(null);

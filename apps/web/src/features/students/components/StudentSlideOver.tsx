@@ -40,6 +40,7 @@ import { DeleteClientDialog } from '@/features/people/components/DeleteClientDia
 import { ClientActions } from '@/features/client-actions/ClientActions';
 import { friendlyError } from '@/lib/userError';
 import { ageAt } from '@shared/age';
+import { currencyOf } from '@shared/currency';
 
 interface StudentSlideOverProps {
   personId: string;
@@ -234,7 +235,7 @@ export function StudentSlideOver({
                   className="rounded border border-amber-200 bg-amber-50 px-3 py-2 text-sm font-medium text-amber-900"
                   role="status"
                 >
-                  {t('pages.people.still_to_pay')}: {formatCurrency(toPayMinor, tenant?.currency ?? 'ILS', i18n.language)}
+                  {t('pages.people.still_to_pay')}: {formatCurrency(toPayMinor, currencyOf(tenant?.currency), i18n.language)}
                 </p>
               )}
               {/* Everything the studio does for this client starts here (owner, 2 Dec 2026). */}
@@ -425,14 +426,14 @@ export function StudentSlideOver({
                               <ClassDiscountLines
                                 listAmountMinor={offering.price_minor}
                                 discounts={parseDiscountLines(engagement.discount_lines)}
-                                currency={offering.currency ?? tenant?.currency ?? 'ILS'}
+                                currency={currencyOf(offering.currency, tenant?.currency)}
                                 monthly={offering.billing_mode === 'recurring'}
                               />
                             )}
                             {ownPriceReleased && engagement.own_monthly_minor && (
                               <p className="text-sm text-muted-foreground">
                                 {t('pages.students.own_price', {
-                                  amount: formatCurrency(engagement.own_monthly_minor, offering?.currency ?? tenant?.currency ?? 'ILS', i18n.language),
+                                  amount: formatCurrency(engagement.own_monthly_minor, currencyOf(offering?.currency, tenant?.currency), i18n.language),
                                 })}
                               </p>
                             )}
@@ -443,7 +444,7 @@ export function StudentSlideOver({
                               <MonthlyPlanSection
                                 engagementId={engagement.id}
                                 classPriceMinor={savedEnrolmentMonthlyPayment(engagement, offering.price_minor)}
-                                currency={offering.currency ?? tenant?.currency ?? 'ILS'}
+                                currency={currencyOf(offering.currency, tenant?.currency)}
                                 paymentProvider={tenant?.payment_provider}
                                 onRecorded={invalidateFinanceCaches}
                               />

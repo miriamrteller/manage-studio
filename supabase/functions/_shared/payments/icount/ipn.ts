@@ -1,5 +1,6 @@
 import { ChargeMetadataSchema, type ChargeMetadata, type PaymentEvent } from "../types.ts";
 import { majorToMinor } from "../../email-dist/money.js";
+import { currencyOf } from "../../email-dist/currency.js";
 
 function parseFormBody(rawBody: string): URLSearchParams {
   return new URLSearchParams(rawBody);
@@ -65,7 +66,7 @@ export function parseIcountIpn(rawBody: string): PaymentEvent {
     throw new Error("iCount IPN missing or invalid sum");
   }
 
-  const currency = (params.get("currency_code") ?? "ILS").toUpperCase();
+  const currency = currencyOf(params.get("currency_code"));
   const metadata = metadataFromIpnParams(params, sum);
 
   return {

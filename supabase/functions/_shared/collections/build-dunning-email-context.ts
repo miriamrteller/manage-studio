@@ -5,6 +5,7 @@ import { loadEnrolmentFirstPayment } from "../payments/enrolment-first-payment.t
 import { resolveDueMonthAmount } from "../payments/month-amount.ts";
 import { resolveEnrolmentNotificationRecipient } from "../enrolment-recipient.ts";
 import type { Language } from "../email-dist/i18n/languages.js";
+import { currencyOf } from "../email-dist/currency.js";
 
 export type DunningKind = "renewal" | "enrolment_unpaid";
 
@@ -201,7 +202,7 @@ export async function buildDunningEmailContext(
     ? await resolveDueMonthAmount(service, { scheduleId: input.billingScheduleId, classPriceMinor })
     : await loadEnrolmentFirstPayment(service, input.engagementId, classPriceMinor);
   const pricing = resolveOfferingPrice({ price_minor: amountMinor });
-  const currency = (offering.currency ?? tenant?.currency ?? "ILS").toUpperCase();
+  const currency = currencyOf(offering.currency, tenant?.currency);
   const locale = localeFor(input.language);
   const className = (offering.name as string) ?? "Class";
   const amountOutstandingFormatted = formatCurrency(pricing.totalMinor, currency, locale);

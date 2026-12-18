@@ -3,6 +3,7 @@ import { resolveMonthAmount } from "./month-amount.ts";
 import { leftAfter, periodPaid } from "./period-paid.ts";
 import { dueMonth } from "../email-dist/classCharge.js";
 import type { FinalisePaymentParams } from "./types.ts";
+import { currencyOf } from "../email-dist/currency.js";
 
 /**
  * A monthly fee paid at the studio (cash or bank transfer) for an ACTIVE enrolment, recorded
@@ -130,8 +131,7 @@ export async function recordManualRenewal(
       vat_rate: 0,
       vat_amount_minor: 0,
       total_amount_minor: totalMinor,
-      currency: ((offering.currency as string | null) ?? (tenant.currency as string | null) ?? "ILS")
-        .toUpperCase(),
+      currency: currencyOf(offering.currency, tenant.currency),
       status: "succeeded",
       paid_at: input.paidAt ?? new Date().toISOString(),
       description: input.note ??

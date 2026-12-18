@@ -1,11 +1,12 @@
 import { z } from 'zod';
 import { supabase } from '@/lib/supabase';
+import { DEFAULT_CURRENCY } from '@shared/currency';
 
 const n = z.coerce.number().catch(0);
 
 /** One day's figures for a studio (studio_daily_stats.stats). */
 export const StudioDayStatsSchema = z.object({
-  currency: z.string().catch('ILS'),
+  currency: z.string().catch(DEFAULT_CURRENCY),
   students_enrolled: n,
   new_enrolments_7d: n,
   new_leads_7d: n,

@@ -12,6 +12,7 @@ import { getOfferingCoverPublicUrl } from '../lib/offeringImageStorage';
 import { useDefaultClassLocation } from '../hooks/useDefaultClassLocation';
 import { friendlyError } from '@/lib/userError';
 import { majorToMinor, minorToMajor } from '@shared/money';
+import { currencyOf } from '@shared/currency';
 
 const optionalUuidField = z.preprocess(
   (val) => (val === '' ? null : val),
@@ -184,7 +185,7 @@ export function ClassForm({
   );
   const form = useForm<z.input<typeof ClassFormSchema>, unknown, OfferingFormValues>({
     resolver: zodResolver(schema),
-    defaultValues: toFormValues(classItem, tenant?.currency || 'ILS', monthlyAllowed),
+    defaultValues: toFormValues(classItem, currencyOf(tenant?.currency), monthlyAllowed),
     mode: 'onBlur',
   });
 
@@ -263,7 +264,7 @@ export function ClassForm({
       setRemoveCover(false);
       if (!classItem?.id) {
         form.reset({
-          ...toFormValues(undefined, tenant?.currency || 'ILS', monthlyAllowed),
+          ...toFormValues(undefined, currencyOf(tenant?.currency), monthlyAllowed),
           location: defaultLocation ?? '',
         });
       }
@@ -585,7 +586,7 @@ export function ClassForm({
           type="reset"
           variant="outline"
           onClick={() => {
-            form.reset(toFormValues(classItem, tenant?.currency || 'ILS'));
+            form.reset(toFormValues(classItem, currencyOf(tenant?.currency)));
             setSubmitError(null);
             setSubmitSuccess(false);
             setPendingFile(null);

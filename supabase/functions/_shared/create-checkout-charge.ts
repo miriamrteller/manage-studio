@@ -5,6 +5,7 @@ import { isProviderNotConfiguredError } from "./payments/not-configured.ts";
 import type { CheckoutChargePayload, ClassCouponResult } from "./email-dist/checkout.js";
 import { ypayEnrolmentReturnUrls } from "./payments/ypay/enrolment-return.ts";
 import { hasDiscount } from "./email-dist/classCharge.js";
+import { currencyOf } from "./email-dist/currency.js";
 
 export type CreateCheckoutChargeResult =
   | { ok: true; charge: CheckoutChargePayload; coupon?: ClassCouponResult | null }
@@ -50,7 +51,7 @@ export async function createCheckoutCharge(
         paymentIntentId: null,
         publishableKey: tenantRow?.payment_provider_public_key ?? null,
         amountMinor: null,
-        currency: (tenantRow?.currency ?? "ILS").toUpperCase(),
+        currency: currencyOf(tenantRow?.currency),
         paymentProvider: tenantRow?.payment_provider ?? "mock",
         mockCompleted: true,
         mockPending: false,

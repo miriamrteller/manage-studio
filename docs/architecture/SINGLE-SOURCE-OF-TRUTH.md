@@ -60,6 +60,7 @@ comes back, and names the file and line.
 | Age on a date, who is under 18, class age bands | `packages/shared/src/age.ts` (the database's `is_minor` uses the same 18 years) |
 | Studio time zone, and the studio's date, month and hour at an instant | `packages/shared/src/studioTime.ts` |
 | The languages (English, Hebrew), and which language a code or locale is | `packages/shared/src/i18n/languages.ts` |
+| The default currency, and which currency a price is in (its own, else the studio's, else the default) | `packages/shared/src/currency.ts` |
 | Photo shop cart total | `private.photo_cart_digital` in the database; `photoCartTotal` in `packages/shared/src/photoShop.ts` shows it in the cart, checked on the same carts |
 
 ## Done
@@ -278,6 +279,21 @@ comes back, and names the file and line.
 - `languageOf` reads the first two letters, so a locale such as `he-IL` now
   counts as Hebrew everywhere. Before, a few places compared the whole value
   and would have treated it as English.
+
+**Currency (twentieth step).**
+
+- The fallback `?? 'ILS'` (or `|| 'ILS'`, `.default('ILS')`) was written
+  about 90 times, often with its own `.toUpperCase()`.
+- All use `DEFAULT_CURRENCY` and `currencyOf` in
+  `packages/shared/src/currency.ts` now: `currencyOf(offering.currency,
+  tenant.currency)` takes the first code given, in capitals, else the
+  default. A guard keeps the fallback there.
+- An empty currency now falls through to the next one instead of being used.
+- Left as they are: what a payment provider itself only accepts (Tranzila,
+  Grow, YPay, Invoice4U, Takbull's platform fees), the shekel spotted in an
+  imported file, Israel's currency when a studio sets up, and demo data rows.
+  The CRM contacts contract's own default (`USD`) is now
+  `CONTACTS_RESPONSE_DEFAULT_CURRENCY`, so it no longer shares the name.
 
 ## Next
 

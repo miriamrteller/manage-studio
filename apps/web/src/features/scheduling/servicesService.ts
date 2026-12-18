@@ -2,6 +2,7 @@ import { z } from 'zod';
 import { BaseService } from '@/services/base.service';
 import { TenantDB } from '@/lib/db';
 import type { Tenant } from '@shared/schemas';
+import { currencyOf, DEFAULT_CURRENCY } from '@shared/currency';
 
 /**
  * Appointment-based services are offerings with offering_type='appointment':
@@ -39,7 +40,7 @@ const ServiceInputSchema = z.object({
   name: z.string().min(1, 'Service name required'),
   duration_mins: z.number().int().positive('Duration must be > 0'),
   price_minor: z.number().int().nonnegative('Price must be >= 0'),
-  currency: z.string().min(1).default('ILS'),
+  currency: z.string().min(1).default(DEFAULT_CURRENCY),
   location: z.string().max(500).nullable().optional(),
   is_public: z.boolean().optional(),
   status: z.enum(['active', 'cancelled']).optional(),
@@ -57,7 +58,7 @@ function toService(row: Record<string, unknown>): AppointmentService {
     name: row.name as string,
     duration_mins: (row.duration_mins as number | null) ?? 0,
     price_minor: (row.price_minor as number) ?? 0,
-    currency: (row.currency as string) ?? 'ILS',
+    currency: currencyOf(row.currency),
     location: (row.location as string | null) ?? null,
     is_public: Boolean(row.is_public),
     status: (row.status as string) ?? 'active',

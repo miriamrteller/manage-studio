@@ -15,6 +15,7 @@ import { BookingService, type BookableOffering } from '../bookingService';
 import { busyDaysFrom, daysOfMonth, weekdayOf } from '../lib/busyDays';
 import { localeFor } from '@shared/format';
 import { studioDate } from '@shared/studioTime';
+import { currencyOf } from '@shared/currency';
 
 interface ShootRequestFormProps {
   subdomain: string;
@@ -190,7 +191,7 @@ export function ShootRequestForm({ subdomain, studioName, offerings, initialOffe
                   >
                     <div className="font-medium leading-snug">{o.name}</div>
                     <div className="text-xs text-gray-500 sm:text-sm">
-                      {formatPackagePrice(t, o.price_minor, o.price_display, o.currency || 'ILS', i18n.language)}
+                      {formatPackagePrice(t, o.price_minor, o.price_display, currencyOf(o.currency), i18n.language)}
                     </div>
                   </button>
                 </li>

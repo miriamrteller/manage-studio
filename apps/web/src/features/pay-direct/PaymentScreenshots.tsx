@@ -6,6 +6,7 @@ import { formatCurrency, localeFor } from '@shared/format';
 import { formatDueDate } from '@/features/jobs/lib/jobPaymentFormat';
 import { payByText } from '@/features/jobs/lib/payDirectLabel';
 import { PayDirectService } from './payDirectService';
+import { currencyOf } from '@shared/currency';
 
 /**
  * Finance › Payments: what clients told the studio on a payment page (owner, 23 Nov 2026):
@@ -32,7 +33,7 @@ export function PaymentScreenshots() {
             <div>
               <p className="font-medium">
                 {r.client_name ?? '—'}
-                {r.amount_minor ? ` · ${formatCurrency(r.amount_minor, r.currency ?? 'ILS', locale)}` : ''}
+                {r.amount_minor ? ` · ${formatCurrency(r.amount_minor, currencyOf(r.currency), locale)}` : ''}
               </p>
               <p className="text-muted-foreground">
                 {[

@@ -9,6 +9,7 @@ import { usePaidPayments } from '../hooks/useAccountantData';
 import { lastMonths, revenueByMethod, revenueByMonth } from '../lib/financeCharts';
 import { majorToMinor, minorToMajor } from '@shared/money';
 import { COLLECTABLE_JOB_PAYMENT_STATUSES, outstandingMinor } from '@shared/jobPaymentRequestState';
+import { currencyOf } from '@shared/currency';
 
 /** One series, one hue (reference palette slot 1, validated on the light surface). */
 const SERIES_COLOR = '#2a78d6';
@@ -29,7 +30,7 @@ function monthLabel(month: string, language: string): string {
 export function FinanceCharts() {
   const { t, i18n } = useTranslation();
   const tenant = useTenant();
-  const currency = tenant?.currency ?? 'ILS';
+  const currency = currencyOf(tenant?.currency);
   const ids = useId();
 
   const months = useMemo(() => lastMonths(12), []);

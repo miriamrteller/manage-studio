@@ -9,6 +9,7 @@ import {
   type RowRefusal,
   SendImportedReceiptsSchema,
 } from "../_shared/payments/imported-receipt.ts";
+import { currencyOf } from "../_shared/email-dist/currency.js";
 
 /**
  * Finance -> Import -> "Send receipt" (one row) or "Send receipts" (ticked rows).
@@ -61,7 +62,7 @@ Deno.serve(withMonitoring("send-imported-receipts", async (req) => {
   if (route.route !== "queue") {
     return jsonResponse({ error: "receipts_unavailable", invoicing_provider: tenant?.invoicing_provider ?? null }, 409);
   }
-  const currency = (tenant?.currency as string | null) ?? "ILS";
+  const currency = currencyOf(tenant?.currency);
 
   const ids = parsed.data.rows.map((r) => r.income_id);
   const { data: rows, error: rowsError } = await service

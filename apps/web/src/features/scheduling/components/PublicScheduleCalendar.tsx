@@ -16,6 +16,7 @@ import { makeDayCellContent, renderDayHeaderContent, shadedDayClassNames } from 
 import { createScheduleColorResolver } from '../lib/eventColors';
 import { STUDIO_TIME_ZONE } from '@shared/studioTime';
 import { languageOf } from '@shared/i18n/languages';
+import { currencyOf } from '@shared/currency';
 
 // Hoisted to module scope so their references are stable across renders.
 // Passing fresh objects/arrays makes FullCalendar reprocess options and re-fire
@@ -173,7 +174,7 @@ export function PublicScheduleCalendar({ offerings }: PublicScheduleCalendarProp
         onClose={() => setSelectedOfferingId(null)}
       >
         {selectedOffering && (
-          <ClassCard class={selectedOffering} currency={tenant?.currency || 'ILS'} />
+          <ClassCard class={selectedOffering} currency={currencyOf(tenant?.currency)} />
         )}
       </Modal>
     </div>

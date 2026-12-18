@@ -3,6 +3,7 @@ import { formatCurrency, localeFor } from '@shared/format';
 import { useTenant } from '@/hooks/useTenant';
 import { useOwed } from '../hooks/useOwed';
 import { OwedItemRow } from './OwedItemRow';
+import { currencyOf } from '@shared/currency';
 
 /**
  * Top of a client's page: what they owe, item by item, each with Record payment and a
@@ -36,7 +37,7 @@ export function ClientOwesBox({ personId }: { personId: string }) {
           {t('owed.box_title')}
         </h3>
         <p className="text-lg font-semibold">
-          {formatCurrency(client.totalMinor, client.currency || tenant?.currency || 'ILS', locale)}
+          {formatCurrency(client.totalMinor, currencyOf(client.currency, tenant?.currency), locale)}
         </p>
       </div>
       <ul className="divide-y divide-amber-200">

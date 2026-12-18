@@ -12,6 +12,7 @@ import { getPaymentProviderForTenant, isOfflinePaymentProvider } from "./index.t
 
 import { renewalIdempotencyKey } from "./billing-time.ts";
 import { resolveMonthAmount } from "./month-amount.ts";
+import { currencyOf } from "../email-dist/currency.js";
 
 
 
@@ -299,7 +300,7 @@ export async function processBillingSchedule(
 
     amountMinor: monthAmount.amountMinor,
 
-    currency: (offering.currency ?? tenant.currency ?? "ILS").toUpperCase(),
+    currency: currencyOf(offering.currency, tenant.currency),
 
     idempotencyKey: renewalIdempotencyKey(engagement.id as string, periodYm),
 

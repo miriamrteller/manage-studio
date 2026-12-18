@@ -21,6 +21,7 @@ import {
   type ClientDiscountRow,
   type ClientTarget,
 } from './clientActionsService';
+import { currencyOf } from '@shared/currency';
 
 /**
  * Give one client, or every ticked client, a special price (owner, 2 Dec 2026: from the client,
@@ -32,7 +33,7 @@ export function ClientDiscountDialog({ clients, onClose }: { clients: ClientTarg
   const tenant = useTenant();
   const queryClient = useQueryClient();
   const id = useId();
-  const currency = tenant?.currency || 'ILS';
+  const currency = currencyOf(tenant?.currency);
   const emails = uniqueEmails(clients);
   const withoutEmail = clients.filter((c) => !c.email?.trim());
   const [existing, setExisting] = useState<ClientDiscountRow[] | null>(null);

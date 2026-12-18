@@ -8,6 +8,7 @@ import { loadTermPrice, savedTermPrice } from "./payments/term-price.ts";
 import type { TermPriceSnapshot } from "./email-dist/termPricing.js";
 import { resolveEnrolmentWaiverGateFromRows } from "./email-dist/enrolmentWaiverGate.js";
 import type { Language } from "./email-dist/i18n/languages.js";
+import { currencyOf } from "./email-dist/currency.js";
 
 interface WaiverTemplateRow {
   id: string;
@@ -226,7 +227,7 @@ export async function loadEnrolmentCompletionContext(
       ...(hasDiscount(discount)
         ? { listAmountMinor: listMinor, discounts: discount.lines }
         : {}),
-      currency: (offering.currency ?? tenant.currency ?? "ILS").toUpperCase(),
+      currency: currencyOf(offering.currency, tenant.currency),
       billingMode: (offering.billing_mode as string | null) ?? null,
       billingInterval: (offering.billing_interval as string | null) ?? null,
       appointment,

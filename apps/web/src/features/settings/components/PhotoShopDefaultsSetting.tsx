@@ -8,6 +8,7 @@ import { usePhotoShopEnabled, useStudioPhotoShopDefaults } from '@/features/jobs
 import { DEFAULT_GALLERY_OPEN_DAYS } from '@/features/jobs/services/photoShopService';
 import { friendlyError } from '@/lib/userError';
 import { amountInputFromMinor, parseAmountInput } from '@shared/money';
+import { currencyOf } from '@shared/currency';
 
 /**
  * Photo shop › Prices: photo shop defaults, copied into each new shoot's shop
@@ -39,7 +40,7 @@ function PhotoShopDefaultsForm() {
     }
   }, [defaults.data, loaded]);
 
-  const currency = tenant?.currency || 'ILS';
+  const currency = currencyOf(tenant?.currency);
   const daysNumber = Math.min(3650, Math.max(1, Math.floor(Number(days) || DEFAULT_GALLERY_OPEN_DAYS)));
   const touch = <T,>(setter: (v: T) => void) => (v: T) => { setSaved(false); setter(v); };
 

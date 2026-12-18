@@ -39,6 +39,7 @@
 
 import type { ChannelV1, ContactsResponseV1, ContactV1, StageV1 } from "./contact.v1.ts";
 import { minorToMajor } from "../email-dist/money.js";
+import { DEFAULT_CURRENCY } from "../email-dist/currency.js";
 
 export interface CrmTenantRow {
   name: string;
@@ -212,7 +213,7 @@ export function mapContacts(input: CrmContactsInput): ContactsResponseV1 {
   }
 
   const currencyRaw = input.tenant.currency ?? "";
-  const currency = /^[A-Z]{3}$/.test(currencyRaw) ? currencyRaw : "ILS";
+  const currency = /^[A-Z]{3}$/.test(currencyRaw) ? currencyRaw : DEFAULT_CURRENCY;
 
   const contacts: ContactV1[] = [];
   for (const unit of units) {

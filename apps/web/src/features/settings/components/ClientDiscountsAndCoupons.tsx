@@ -15,6 +15,7 @@ import {
   type CouponInput,
   type DiscountUnit,
 } from '../lib/classDiscounts';
+import { currencyOf } from '@shared/currency';
 
 interface ClientDiscountListRow {
   id: string;
@@ -41,7 +42,7 @@ const UNIQUE_VIOLATION = '23505';
 function useAmountText() {
   const { t, i18n } = useTranslation();
   const tenant = useTenant();
-  const currency = tenant?.currency || 'ILS';
+  const currency = currencyOf(tenant?.currency);
   return (unit: DiscountUnit, value: number) =>
     unit === 'percent'
       ? t('settings.class_discounts.percent_off', { value })
@@ -67,7 +68,7 @@ function UnitSelect({
       onChange={(e) => onChange(e.target.value as DiscountUnit)}
     >
       <option value="percent">{t('settings.class_discounts.unit_percent')}</option>
-      <option value="amount">{t('settings.class_discounts.unit_amount', { currency: tenant?.currency || 'ILS' })}</option>
+      <option value="amount">{t('settings.class_discounts.unit_amount', { currency: currencyOf(tenant?.currency) })}</option>
     </select>
   );
 }

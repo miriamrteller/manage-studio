@@ -5,6 +5,7 @@
  */
 import { DemoRpcError, type DemoContext, type RpcHandler, type Row } from './fakeSupabase';
 import { TENANT_ID } from './seed';
+import { currencyOf } from '@shared/currency';
 
 function rows(ctx: DemoContext, table: string): Row[] {
   return ctx.db[table] ?? (ctx.db[table] = []);
@@ -341,7 +342,7 @@ export const baseRpcs: Record<string, RpcHandler> = {
       stat_date: today,
       computed_at: new Date(now).toISOString(),
       today: {
-        currency: (rows(ctx, 'tenants')[0]?.currency as string) ?? 'ILS',
+        currency: currencyOf(rows(ctx, 'tenants')[0]?.currency),
         students_enrolled: new Set(
           mine.filter((e) => isClass(e) && activeSeasons.has(e.season_id) && live.includes(String(e.status))).map((e) => e.person_id),
         ).size,

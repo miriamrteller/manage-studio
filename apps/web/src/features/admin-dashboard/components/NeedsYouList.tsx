@@ -19,6 +19,7 @@ import { owedTotalMinor } from '@shared/owed';
 import { useIsReleased } from '@/features/whats-new/useEarlyFeatures';
 import { studioDate } from '@shared/studioTime';
 import { languageOf } from '@shared/i18n/languages';
+import { currencyOf } from '@shared/currency';
 
 const WEEK_MS = 7 * 24 * 60 * 60 * 1000;
 
@@ -145,14 +146,14 @@ function useNeedsYouItems(enrolments: EnrolmentCounts | undefined): NeedsYouItem
     add('money_owed', owedClients.length, '/admin/finance/owed', {
       amount: formatCurrency(
         owedTotalMinor(owedClients),
-        owedClients[0]?.currency ?? 'ILS',
+        currencyOf(owedClients[0]?.currency),
         localeFor(i18n.language),
       ),
     });
   } else if (projects) {
     const owing = liveJobs.filter((j) => openAmountMinor(requests.filter((r) => r.engagement_id === j.engagement_id)) > 0);
     const total = openAmountMinor(requests.filter((r) => owing.some((j) => j.engagement_id === r.engagement_id)));
-    const currency = owing[0]?.currency ?? 'ILS';
+    const currency = currencyOf(owing[0]?.currency);
     add('money_owed', owing.length, '/admin/projects', {
       amount: formatCurrency(total, currency, localeFor(i18n.language)),
     });

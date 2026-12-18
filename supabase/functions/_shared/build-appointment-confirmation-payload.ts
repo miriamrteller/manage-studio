@@ -14,6 +14,7 @@ import { resolveEmailLanguage } from "./resolve-email-language.ts";
 import { isolateLtr } from "./bidi.ts";
 import { STUDIO_TIME_ZONE } from "./email-dist/studioTime.js";
 import { languageOf, type Language } from "./email-dist/i18n/languages.js";
+import { currencyOf } from "./email-dist/currency.js";
 
 export interface AppointmentConfirmationPayload {
   language: Language;
@@ -147,7 +148,7 @@ async function resolvePaymentSummary(
   return {
     amountFormatted: formatCurrency(
       paymentRow.total_amount_minor as number,
-      (paymentRow.currency as string | undefined)?.toUpperCase() ?? "ILS",
+      currencyOf(paymentRow.currency),
       locale,
     ),
     paidOnFormatted: paidAt,

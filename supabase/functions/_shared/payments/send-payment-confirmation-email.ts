@@ -11,6 +11,7 @@ import { paymentNeedsClientDocumentEmail } from "./send-payment-document-client-
 import { resolveEmailLanguage } from "../resolve-email-language.ts";
 import { STUDIO_TIME_ZONE } from "../email-dist/studioTime.js";
 import type { Language } from "../email-dist/i18n/languages.js";
+import { currencyOf } from "../email-dist/currency.js";
 
 export const PAYMENT_CONFIRMATION_EMAIL_SENT = "payment_confirmation_email_sent";
 export const PAYMENT_CONFIRMATION_EMAIL_FAILED = "payment_confirmation_email_failed";
@@ -105,7 +106,7 @@ export async function sendNoDocumentPaymentConfirmation(
     recipientName: (person?.name as string | null)?.trim() ?? "",
     amount: formatCurrency(
       payment.total_amount_minor as number,
-      (payment.currency as string) ?? "ILS",
+      currencyOf(payment.currency),
       language,
     ),
     paymentMethod: payment.payment_method as string | null,

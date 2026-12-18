@@ -13,6 +13,7 @@ import { formatPeriod, partLeftText } from './RecordPaymentModal';
 import { formatCurrency } from '@shared/format';
 import { friendlyError } from '@/lib/userError';
 import { amountInputFromMinor, parseAmountInput } from '@shared/money';
+import { currencyOf } from '@shared/currency';
 
 const OTHER = 'other';
 
@@ -176,8 +177,8 @@ export function RecordAnyPaymentForm({
           ? t('finance.record_payment.any.item_part', {
               name: i.name,
               what: i.period === 'term' ? t('finance.record_payment.the_term') : formatPeriod(i.period, i18n.language),
-              paid: formatCurrency(i.paidMinor, tenant?.currency ?? 'ILS', i18n.language),
-              due: formatCurrency(i.dueMinor, tenant?.currency ?? 'ILS', i18n.language),
+              paid: formatCurrency(i.paidMinor, currencyOf(tenant?.currency), i18n.language),
+              due: formatCurrency(i.dueMinor, currencyOf(tenant?.currency), i18n.language),
             })
           : i.name;
 
@@ -201,7 +202,7 @@ export function RecordAnyPaymentForm({
     },
     onSuccess: (result) => {
       // Part of a month: say what is still to pay; it stays under Owes (owner, 17 Dec 2026).
-      const left = partLeftText(t, result, (minor) => formatCurrency(minor, tenant?.currency ?? 'ILS', i18n.language), i18n.language);
+      const left = partLeftText(t, result, (minor) => formatCurrency(minor, currencyOf(tenant?.currency), i18n.language), i18n.language);
       setMessage({ kind: 'ok', text: left ? `${t('finance.record_payment.success')} ${left}` : t('finance.record_payment.success') });
       onRecorded(result.paymentId);
     },

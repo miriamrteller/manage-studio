@@ -22,6 +22,7 @@ import { canRead } from './rls';
 import { ADMIN_USER_ID, DEMO_INVOICE_HOST, TENANT_ID } from './seed';
 import { isCollectable, outstandingMinor } from '@shared/jobPaymentRequestState';
 import { languageOf } from '@shared/i18n/languages';
+import { DEFAULT_CURRENCY } from '@shared/currency';
 
 function rows(ctx: DemoContext, table: string): Row[] {
   return ctx.db[table] ?? (ctx.db[table] = []);
@@ -347,7 +348,7 @@ function insertRequest(ctx: DemoContext, engagementId: string, r: Row, createdBy
   }
   const row: Row = {
     id: ctx.uuid(), tenant_id: TENANT_ID, engagement_id: engagementId, label, amount_minor: amount,
-    currency: 'ILS', due_date: (r.due_date as string | null) || null, status: 'pending', payment_id: null,
+    currency: DEFAULT_CURRENCY, due_date: (r.due_date as string | null) || null, status: 'pending', payment_id: null,
     sent_at: null, paid_at: null, max_installments: Number(r.max_installments ?? 1), public_token: randomHex(24),
     due_reminder_sent_at: null, overdue_reminder_sent_at: null, refunded_at: null, refund_note: null,
     created_by: createdBy, created_at: ctx.now(), updated_at: ctx.now(),
@@ -546,7 +547,7 @@ export const extraRpcs: Record<string, RpcHandler> = {
       ctx.db.quote_lines = rows(ctx, 'quote_lines').filter((l) => l.quote_id !== q?.id);
     } else {
       q = {
-        id: ctx.uuid(), tenant_id: TENANT_ID, status: 'draft', public_token: randomHex(32), currency: 'ILS',
+        id: ctx.uuid(), tenant_id: TENANT_ID, status: 'draft', public_token: randomHex(32), currency: DEFAULT_CURRENCY,
         sent_at: null, sent_via: null, accepted_at: null, accepted_result: null, declined_at: null,
         decline_reason: null, created_by: ctx.user?.id ?? null, created_at: ctx.now(), ...fields,
       };

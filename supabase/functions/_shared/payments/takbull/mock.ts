@@ -13,6 +13,7 @@ import type {
   TakbullValidation,
 } from "./client.ts";
 import { minorToMajor } from '../../email-dist/money.js';
+import { currencyOf } from "../../email-dist/currency.js";
 
 /**
  * In-memory Takbull for tests and dev (TAKBULL_MOCK=true; never set in prod, see
@@ -51,7 +52,7 @@ export class MockTakbullApi implements TakbullApi {
       transactionId: transactionInternalNumber,
       amount: order.OrderTotalSum,
       transactionType: 10,
-      currency: order.Currency ?? "ILS",
+      currency: currencyOf(order.Currency),
       paymentMethod: order.PaymentMethodType ?? 3,
       numberOfPayments: order.NumberOfPayments ?? 1,
       cardToken: `mock-token-${uniqId.slice(0, 8)}`,

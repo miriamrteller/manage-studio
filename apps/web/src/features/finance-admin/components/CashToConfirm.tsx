@@ -5,6 +5,7 @@ import { Button } from '@/components/ui/button';
 import { formatCurrency, localeFor } from '@shared/format';
 import { RecordAnyPaymentForm } from '@/features/finance/components/RecordAnyPaymentForm';
 import { fetchCashToConfirm, resolveCashNote, type CashNote } from '../services/cashNotesService';
+import { currencyOf } from '@shared/currency';
 
 export const CASH_TO_CONFIRM_KEY = ['cash-to-confirm'] as const;
 
@@ -62,7 +63,7 @@ export function CashToConfirm() {
               <div className="text-sm">
                 <p className="font-medium">
                   {n.person_name}
-                  {n.amount_minor ? ` · ${formatCurrency(n.amount_minor, n.currency ?? 'ILS', locale)}` : ''}
+                  {n.amount_minor ? ` · ${formatCurrency(n.amount_minor, currencyOf(n.currency), locale)}` : ''}
                 </p>
                 <p className="text-muted-foreground">
                   {t('finance.cash_notes.line', {

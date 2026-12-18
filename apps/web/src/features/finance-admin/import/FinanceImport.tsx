@@ -31,6 +31,7 @@ import { FinanceImportService, type ImportResult } from './financeImportService'
 import { ImportedReceipts } from './ImportedReceipts';
 import { friendlyError } from '@/lib/userError';
 import { studioDate } from '@shared/studioTime';
+import { currencyOf } from '@shared/currency';
 
 const SHEET_KINDS: SheetKind[] = ['mixed', 'expenses', 'income', 'receipts'];
 const NEW_CATEGORY = '__new__';
@@ -45,7 +46,7 @@ export function FinanceImport() {
   const { t, i18n } = useTranslation();
   const tenant = useTenant();
   const queryClient = useQueryClient();
-  const currency = tenant?.currency ?? 'ILS';
+  const currency = currencyOf(tenant?.currency);
   const lang = expenseLanguage(i18n.language);
 
   const [loaded, setLoaded] = useState<LoadedFile | null>(null);
