@@ -154,5 +154,20 @@ $$;
 ROLLBACK;
 SQL
 
+# Every function in public/private pins its search_path (Supabase advisor lint
+# 0011 function_search_path_mutable; issue #653). Extension-owned functions
+# are the extension's business and are skipped, as the advisor does.
+unpinned=$("${PSQL[@]}" -c "
+  SELECT string_agg(n.nspname || '.' || p.proname, ', ' ORDER BY 1)
+  FROM pg_proc p JOIN pg_namespace n ON n.oid = p.pronamespace
+  WHERE n.nspname IN ('public', 'private')
+    AND p.prokind IN ('f', 'p')
+    AND NOT EXISTS (SELECT 1 FROM unnest(coalesce(p.proconfig, '{}')) c WHERE c LIKE 'search_path=%')
+    AND NOT EXISTS (SELECT 1 FROM pg_depend d WHERE d.classid = 'pg_proc'::regclass AND d.objid = p.oid AND d.deptype = 'e')")
+if [[ -n "$unpinned" ]]; then
+  echo "FAIL functions without a pinned search_path (add SET search_path = '' or = public): $unpinned"; fail=1
+fi
+echo "function search_path checked"
+
 [[ $fail == 0 ]] && echo "security: all checks passed"
 exit $fail
