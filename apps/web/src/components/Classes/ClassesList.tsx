@@ -9,6 +9,7 @@ import { ClassCard, EmptyState } from '@/components/shared';
 import { PublicScheduleCalendar } from '@/features/scheduling/components/PublicScheduleCalendar';
 import { cn } from '@/lib/utils';
 import type { PublicOffering } from '@/schemas';
+import { currencyOf } from '@shared/currency';
 
 type ClassesView = 'calendar' | 'list';
 
@@ -125,7 +126,7 @@ export function ClassesList() {
         <ul className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
           {offerings.map((classItem) => (
             <li key={classItem.id}>
-              <ClassCard class={classItem} currency={tenant?.currency || 'ILS'} />
+              <ClassCard class={classItem} currency={currencyOf(tenant?.currency)} />
             </li>
           ))}
         </ul>

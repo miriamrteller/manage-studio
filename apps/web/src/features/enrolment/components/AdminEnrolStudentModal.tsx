@@ -30,6 +30,7 @@ import { EditEmailSection } from '@/features/email-texts/EditEmailSection';
 import { useReleasedEditableEmail } from '@/features/email-texts/useEditableEmail';
 import type { Engagement, Offering } from '@shared/schemas';
 import { ageAt, parseLocalDate, personAgeAtSeasonStart } from '@shared/age';
+import { currencyOf } from '@shared/currency';
 
 type AdminEnrolStep = 'class' | 'payment' | 'done';
 
@@ -367,7 +368,7 @@ export function AdminEnrolStudentModal({
                         formatOfferingPrice(
                           t,
                           computeClassTotal(cls, tenant).chargeMinor,
-                          tenant.currency ?? 'ILS',
+                          currencyOf(tenant.currency),
                           i18n.language,
                           cls,
                         )}

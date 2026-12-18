@@ -19,6 +19,7 @@ import {
   type ManualPaymentMethod,
 } from '@shared/paymentMethods';
 import { friendlyError } from '@/lib/userError';
+import { currencyOf } from '@shared/currency';
 
 const EMAIL_RE = /^[^@\s]+@[^@\s]+\.[^@\s]+$/;
 
@@ -31,7 +32,7 @@ export function ImportedReceipts() {
   const { t, i18n } = useTranslation();
   const tenant = useTenant();
   const queryClient = useQueryClient();
-  const currency = tenant?.currency ?? 'ILS';
+  const currency = currencyOf(tenant?.currency);
   const receiptsOff = (tenant?.invoicing_provider ?? 'none') === 'none';
 
   const rowsQuery = useQuery({

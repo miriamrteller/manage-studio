@@ -1,5 +1,6 @@
 import { resolveOfferingPrice, type OfferingPriceBreakdown } from '@shared/pricing';
 import type { Tenant } from '@shared/schemas';
+import { currencyOf } from '@shared/currency';
 
 interface ClassPricing {
   price_minor: number;
@@ -31,6 +32,6 @@ export function computeClassTotal(
     listMinor: breakdown.listMinor,
     vatRate: breakdown.vatRate,
     mode: breakdown.mode,
-    currency: (classRow.currency ?? tenant.currency ?? 'ILS').toUpperCase(),
+    currency: currencyOf(classRow.currency, tenant.currency),
   };
 }

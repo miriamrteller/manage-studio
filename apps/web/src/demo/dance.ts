@@ -9,6 +9,7 @@ import { sendToOutbox } from './outbox';
 import { canRead } from './rls';
 import { TENANT_ID } from './seed';
 import { fitsAgeBand, isMinor, parseLocalDate } from '@shared/age';
+import { currencyOf } from '@shared/currency';
 
 function rows(ctx: DemoContext, table: string): Row[] {
   return ctx.db[table] ?? (ctx.db[table] = []);
@@ -148,7 +149,7 @@ function completionContext(ctx: DemoContext, engagementId: string): Row {
     template,
     isMinorStudent: dob ? isMinor(dob) : false,
     amountMinor: Number(offering.price_minor ?? 0),
-    currency: String(offering.currency ?? tenant?.currency ?? 'ILS').toUpperCase(),
+    currency: currencyOf(offering.currency, tenant?.currency),
     billingMode: offering.billing_mode ?? null,
     billingInterval: offering.billing_interval ?? null,
     appointment: null,
@@ -168,7 +169,7 @@ function offlineCharge(ctx: DemoContext, engagementId: string): Row {
     paymentIntentId: null,
     publishableKey: null,
     amountMinor: Number(offering?.price_minor ?? 0),
-    currency: String(offering?.currency ?? 'ILS'),
+    currency: currencyOf(offering?.currency),
     paymentProvider: 'offline',
     offlineInstructions: (tenant?.offline_payment_instructions as string | null | undefined) ?? null,
     mockCompleted: false,
@@ -326,7 +327,7 @@ function recordDemoMonthlyPayment(eng: Row, method: string, body: Row, ctx: Demo
     offering_id: eng.offering_id, engagement_id: eng.id, billing_account_id: eng.billing_account_id,
     charge_type: 'renewal', provider: 'manual', provider_payment_ref: `manual_renewal_${String(eng.id)}_${period}`,
     payment_method: method, pretax_amount_minor: 0, vat_rate: 0, vat_amount_minor: 0,
-    total_amount_minor: Number(body.amount_minor ?? offering.price_minor ?? 0), currency: String(offering.currency ?? 'ILS').toUpperCase(),
+    total_amount_minor: Number(body.amount_minor ?? offering.price_minor ?? 0), currency: currencyOf(offering.currency),
     status: 'succeeded', paid_at: now, description: (body.note as string | undefined) ?? `Monthly fee ${period}`,
     created_by: ctx.user?.id ?? null, approved_by: ctx.user?.id ?? null, external_document_number: null,
     invoice_url: null, created_at: now, updated_at: now,
@@ -357,7 +358,7 @@ function recordPayment(body: Row, ctx: DemoContext): Row {
     offering_id: eng.offering_id, engagement_id: eng.id, billing_account_id: eng.billing_account_id,
     charge_type: 'initial', provider: 'manual', provider_payment_ref: `manual_${String(eng.id)}_${Date.now()}`,
     payment_method: method, pretax_amount_minor: 0, vat_rate: 0, vat_amount_minor: 0,
-    total_amount_minor: Number(body.amount_minor ?? offering.price_minor ?? 0), currency: String(offering.currency ?? 'ILS').toUpperCase(),
+    total_amount_minor: Number(body.amount_minor ?? offering.price_minor ?? 0), currency: currencyOf(offering.currency),
     status: 'succeeded', paid_at: now, description: (body.note as string | undefined) ?? `Manual ${method} payment`,
     created_by: ctx.user?.id ?? null, approved_by: ctx.user?.id ?? null, external_document_number: null,
     invoice_url: null, created_at: now, updated_at: now,

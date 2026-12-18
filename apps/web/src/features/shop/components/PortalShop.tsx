@@ -16,6 +16,7 @@ import {
 } from '../services/shopOrdersService';
 import { formatCurrency, localeFor } from '@shared/format';
 import { shopCartTotalMinor } from '@shared/shopCart';
+import { currencyOf } from '@shared/currency';
 
 export interface ShopPerson {
   id: string;
@@ -87,7 +88,7 @@ export function PortalShop({ people }: { people: ShopPerson[] }) {
   if (!enabled || (items.length === 0 && myOrders.length === 0)) return null;
 
   const total = shopCartTotalMinor(cart);
-  const currency = cart[0]?.item.currency ?? items[0]?.currency ?? 'ILS';
+  const currency = currencyOf(cart[0]?.item.currency, items[0]?.currency);
   const oneSize = t('studio_shop.items.one_size');
 
   const addToCart = (item: CatalogueItem, variant: CatalogueVariant, quantity: number) => {

@@ -16,6 +16,7 @@ import {
 import { friendlyError } from '@/lib/userError';
 import { formatCurrency } from '@shared/format';
 import { amountInputFromMinor, parseAmountInput } from '@shared/money';
+import { currencyOf } from '@shared/currency';
 
 interface SizeDraft {
   id?: string;
@@ -225,7 +226,7 @@ function ProductForm({
         </div>
         <div className="space-y-1">
           <label htmlFor={`${id}-price`} className="block text-sm font-medium">
-            {t('studio_shop.items.price', { currency: tenant?.currency ?? 'ILS' })}
+            {t('studio_shop.items.price', { currency: currencyOf(tenant?.currency) })}
           </label>
           <Input id={`${id}-price`} type="number" min={0} step="0.01" inputMode="decimal"
             value={d.price} onChange={(e) => patch({ price: e.target.value })} />

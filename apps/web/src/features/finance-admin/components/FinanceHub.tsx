@@ -16,6 +16,7 @@ import { DocumentsNotIssuedCard } from './DocumentsNotIssuedCard';
 import { FinanceCharts } from './FinanceCharts';
 import { VatPeriodSummaryCard } from './VatPeriodSummaryCard';
 import { friendlyError } from '@/lib/userError';
+import { currencyOf } from '@shared/currency';
 
 export function FinanceHub() {
   const { t, i18n } = useTranslation();
@@ -66,7 +67,7 @@ export function FinanceHub() {
   } = useOutstandingEngagements();
 
   const netProfit = summary ? computeNetProfitMinor(summary) : 0;
-  const currency = tenant?.currency ?? 'ILS';
+  const currency = currencyOf(tenant?.currency);
   const showNoSeasonMessage = usesSeasons && period === 'season_active' && !activeSeasonQuery.data;
 
   return (

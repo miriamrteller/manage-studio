@@ -14,6 +14,7 @@ import {
   type ClassDiscountRow,
   type DiscountUnit,
 } from '../lib/classDiscounts';
+import { currencyOf } from '@shared/currency';
 
 const QUERY_KEY = 'class-discount-settings';
 const COLUMNS = Object.keys(DEFAULT_CLASS_DISCOUNTS).join(', ');
@@ -76,7 +77,7 @@ export function ClassDiscountSettings() {
     setInvalid([]);
     setForm((f) => ({ ...f, [key]: value }));
   };
-  const currency = tenant.currency || 'ILS';
+  const currency = currencyOf(tenant.currency);
   const isInvalid = (field: ClassDiscountField) => invalid.includes(field);
 
   const onSave = () => {

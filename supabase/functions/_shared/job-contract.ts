@@ -3,6 +3,7 @@ import { formatCurrency, localeFor } from "./email-dist/format.js";
 import { minorToDecimalString } from "./email-dist/money.js";
 import { STUDIO_TIME_ZONE } from "./email-dist/studioTime.js";
 import type { Language } from "./email-dist/i18n/languages.js";
+import { currencyOf } from "./email-dist/currency.js";
 
 /**
  * Job contracts reuse the consent-template / waiver-evidence stack. The active
@@ -47,9 +48,9 @@ export function formatJobDate(iso: string | null, language: Language): string {
 export function formatJobPrice(priceMinor: number | null, currency: string | null, language: Language): string {
   if (priceMinor === null) return "—";
   try {
-    return formatCurrency(priceMinor, currency ?? "ILS", language);
+    return formatCurrency(priceMinor, currencyOf(currency), language);
   } catch {
-    return `${minorToDecimalString(priceMinor)} ${currency ?? "ILS"}`;
+    return `${minorToDecimalString(priceMinor)} ${currencyOf(currency)}`;
   }
 }
 

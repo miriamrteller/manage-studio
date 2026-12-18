@@ -6,6 +6,7 @@ import { dueMonth } from "../email-dist/classCharge.js";
 import { cardLinkSupported } from "../email-dist/providerPairing.js";
 import { localeFor } from "../email-dist/format.js";
 import type { Language } from "../email-dist/i18n/languages.js";
+import { currencyOf } from "../email-dist/currency.js";
 
 /**
  * Card link (payments B b): an admin sends a parent a link to add a card to an ACTIVE
@@ -123,8 +124,7 @@ export async function createCardLinkCharge(
     period,
     classPriceMinor: deps.priceMinor(offering.price_minor as number),
   });
-  const currency = ((offering.currency as string | null) ?? (tenant.currency as string | null) ?? "ILS")
-    .toUpperCase();
+  const currency = currencyOf(offering.currency, tenant.currency);
 
   const metadata = {
     ...buildChargeMetadata({

@@ -19,6 +19,7 @@ import { EditEmailSection } from '@/features/email-texts/EditEmailSection';
 import { useReleasedEditableEmail } from '@/features/email-texts/useEditableEmail';
 import { isCollectable, outstandingMinor, paidMinor } from '@shared/jobPaymentRequestState';
 import { studioDate } from '@shared/studioTime';
+import { currencyOf } from '@shared/currency';
 
 interface Props {
   engagementId: string;
@@ -37,7 +38,7 @@ export function JobPaymentsPanel({ engagementId, packagePriceMinor }: Props) {
   const words = useReleasedEditableEmail('payment_link');
   const tenant = useTenant();
   const language = i18n.language;
-  const currency = tenant?.currency ?? 'ILS';
+  const currency = currencyOf(tenant?.currency);
   const { requests, isLoading, error, create, setStatus, sendLink, recordManualPayment, recordManualRefund } =
     useJobPaymentRequests(engagementId);
   const [showForm, setShowForm] = useState(false);

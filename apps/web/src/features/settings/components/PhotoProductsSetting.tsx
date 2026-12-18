@@ -8,6 +8,7 @@ import type { StudioPhotoProduct } from '@/features/jobs/services/photoShopServi
 import { friendlyError } from '@/lib/userError';
 import { amountInputFromMinor, parseAmountInput } from '@shared/money';
 import { languageOf } from '@shared/i18n/languages';
+import { currencyOf } from '@shared/currency';
 
 interface Row {
   key: string;
@@ -72,7 +73,7 @@ function PhotoProductsForm() {
   const [loaded, setLoaded] = useState(false);
   const [suggested, setSuggested] = useState(false);
   const [saved, setSaved] = useState(false);
-  const currency = tenant?.currency || 'ILS';
+  const currency = currencyOf(tenant?.currency);
 
   useEffect(() => {
     if (products.data && !loaded) {

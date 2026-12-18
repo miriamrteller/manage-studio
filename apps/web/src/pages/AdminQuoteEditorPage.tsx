@@ -12,6 +12,7 @@ import { QuoteService } from '@/features/quotes/services/quoteService';
 import { sendQuoteEmail } from '@/features/quotes/services/sendQuoteEmail';
 import { draftFromQuote, newQuoteDraft } from '@/features/quotes/lib/quoteDraft';
 import { friendlyError } from '@/lib/userError';
+import { currencyOf } from '@shared/currency';
 
 type Flash = { ok: boolean; text: string };
 
@@ -83,7 +84,7 @@ export default function AdminQuoteEditorPage() {
   const [ownFlash, setFlash] = useState<Flash | null | undefined>(undefined);
   const flash = ownFlash === undefined ? stateFlash : ownFlash;
   const { canEmail, emailing, emailQuote } = useEmailAfterSave();
-  const currency = quote?.currency ?? tenant?.currency ?? 'ILS';
+  const currency = currencyOf(quote?.currency, tenant?.currency);
 
   const back = <Link to="/admin/projects/quotes" className="text-sm underline">{t('pages.quotes.back')}</Link>;
 

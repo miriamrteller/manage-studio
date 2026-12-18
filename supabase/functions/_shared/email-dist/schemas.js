@@ -2,6 +2,7 @@
 import { z } from 'zod';
 import { ISSUED_DOCUMENT_KINDS } from './documentKind.js';
 import { ENGAGEMENT_STATUSES } from './enrolmentStatuses.js';
+import { DEFAULT_CURRENCY } from './currency.js';
 /**
  * Zod schemas for type-safe validation
  * Use on all external data: API responses, form inputs, webhooks
@@ -26,7 +27,7 @@ export const TenantSchema = z.object({
     subdomain: z.string().min(1),
     language: z.enum(['he', 'en']).default('he'),
     country: z.enum(['IL', 'US']).default('IL'),
-    currency: z.string().default('ILS'),
+    currency: z.string().default(DEFAULT_CURRENCY),
 });
 // Tenant white-label configuration (brand customization)
 export const TenantWhiteLabelSchema = z.object({
@@ -254,7 +255,7 @@ export const OfferingSchema = z.object({
     max_age: z.number().int().nonnegative().nullable().optional(),
     cover_image_path: z.string().nullable().optional(),
     price_minor: z.number().nonnegative('Price must be >= 0'),
-    currency: z.string().default('ILS'),
+    currency: z.string().default(DEFAULT_CURRENCY),
     // 'class' = weekly group offering (enrolment); 'appointment' = 1:1 bookable service.
     offering_type: z.enum(['class', 'appointment']).default('class'),
     // Appointment length in minutes; required for appointments, unused for classes.

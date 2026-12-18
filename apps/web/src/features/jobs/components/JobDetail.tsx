@@ -20,6 +20,7 @@ import { hasGalleryToSend } from '../lib/galleryToSend';
 import { useGalleryLastSent } from '../hooks/useSendShootGallery';
 import { ProjectQuoteButton } from '@/features/quotes/components/ProjectQuoteButton';
 import { friendlyError } from '@/lib/userError';
+import { currencyOf } from '@shared/currency';
 
 /**
  * Admin job ("Shoot") detail: client, package, date/time, location, status,
@@ -55,7 +56,7 @@ export function JobDetail({ engagementId }: { engagementId: string }) {
 
   const locale = localeFor(i18n.language);
   const price =
-    job.price_minor !== null ? formatCurrency(job.price_minor, job.currency ?? 'ILS', locale) : '—';
+    job.price_minor !== null ? formatCurrency(job.price_minor, currencyOf(job.currency), locale) : '—';
 
   // An element, not a component: a component made here would remount its forms on each render.
   const details = (

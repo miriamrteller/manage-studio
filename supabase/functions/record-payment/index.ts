@@ -14,6 +14,7 @@ import { enqueueDocument } from "../_shared/enqueue-document.ts";
 import { loadTermPrice, saveTermPlan, savedTermPrice } from "../_shared/payments/term-price.ts";
 import { leftAfter, PERIOD_PATTERN, periodPaid } from "../_shared/payments/period-paid.ts";
 import { studioDate } from "../_shared/email-dist/studioTime.js";
+import { currencyOf } from "../_shared/email-dist/currency.js";
 
 const RecordPaymentBodySchema = z.object({
   engagement_id: z.string().guid(),
@@ -150,7 +151,7 @@ Deno.serve(withMonitoring("record-payment", async (req) => {
           vat_rate: 0,
           vat_amount_minor: 0,
           total_amount_minor: totalMinor,
-          currency: ((offering?.currency as string | null) ?? (tenant?.currency as string | null) ?? "ILS").toUpperCase(),
+          currency: currencyOf(offering?.currency, tenant?.currency),
           status: "succeeded",
           paid_at: paid.paidAt,
           description: body.note ?? `Rest of ${body.period === "term" ? "the term" : body.period}, ${body.method}`,
@@ -288,7 +289,7 @@ Deno.serve(withMonitoring("record-payment", async (req) => {
       vat_rate: 0,
       vat_amount_minor: 0,
       total_amount_minor: totalMinor,
-      currency: (offering.currency ?? tenant.currency ?? "ILS").toUpperCase(),
+      currency: currencyOf(offering.currency, tenant.currency),
       status: "succeeded",
       paid_at: paid.paidAt,
       description: body.note ?? `Manual ${body.method} payment`,

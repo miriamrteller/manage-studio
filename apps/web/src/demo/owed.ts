@@ -5,6 +5,7 @@
 import { owedItemsFrom, type OwedEngagementRow, type OwedRequestRow } from '@shared/owed';
 import { dueMonth, engagementDiscountFromRow, pickMonthAmount, savedEnrolmentFirstPayment } from '@shared/classCharge';
 import { DemoRpcError, type DemoContext, type FunctionHandler, type Row } from './fakeSupabase';
+import { currencyOf } from '@shared/currency';
 
 function rows(ctx: DemoContext, table: string): Row[] {
   return ctx.db[table] ?? (ctx.db[table] = []);
@@ -92,7 +93,7 @@ const owed: FunctionHandler = (body, ctx) => {
     engagementsWithRequests,
     photoOrderRequests: new Set(rows(ctx, 'job_photo_orders').map((o) => o.job_payment_request_id as string)),
     proofs: new Set(proofRows.flatMap((p) => [p.payment_request_id, p.engagement_id].filter(Boolean) as string[])),
-    defaultCurrency: (byId(ctx, 'tenants', tenantId)?.currency as string | null) ?? 'ILS',
+    defaultCurrency: currencyOf(byId(ctx, 'tenants', tenantId)?.currency),
   });
   return { items };
 };

@@ -47,6 +47,7 @@ import { MoveStudentsDialog } from '@/features/classes/components/MoveStudentsDi
 import { fetchClassCounts } from '@/features/classes/moveStudents';
 import { useOwed } from '@/features/finance-admin/hooks/useOwed';
 import { useIsReleased } from '@/features/whats-new/useEarlyFeatures';
+import { currencyOf } from '@shared/currency';
 
 export function StudentsList() {
   const { t } = useTranslation();
@@ -265,7 +266,7 @@ export function StudentsList() {
     contactPrefsMap,
     jobsByPerson,
     toPayByPerson,
-    currency: tenant?.currency ?? 'ILS',
+    currency: currencyOf(tenant?.currency),
     openEnrolModal,
     openNewShoot,
     // A name opens the person's own page, with everything about them.

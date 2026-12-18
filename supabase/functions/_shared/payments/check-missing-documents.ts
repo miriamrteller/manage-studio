@@ -12,6 +12,7 @@ import {
   paymentNeedsClientDocumentEmail,
   sendPaymentDocumentClientEmail,
 } from "./send-payment-document-client-email.ts";
+import { currencyOf } from "../email-dist/currency.js";
 
 /** Succeeded payments without a tax doc after this grace period are alerted. */
 export const MISSING_DOCUMENT_GRACE_MINUTES = 30;
@@ -119,7 +120,7 @@ async function alertAdminsMissingDocument(
   }
 
   const schoolName = (tenant?.name as string | null) ?? "Manage Studio";
-  const amount = formatCurrency(payment.total_amount_minor, payment.currency ?? "ILS", "he-IL");
+  const amount = formatCurrency(payment.total_amount_minor, currencyOf(payment.currency), "he-IL");
   const subject = `${schoolName}: Missing tax invoice for payment`;
   const html = `
     <p><strong>Action required:</strong> a payment succeeded but no tax invoice has been recorded yet.</p>

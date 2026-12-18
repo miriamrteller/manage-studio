@@ -1,5 +1,6 @@
 import { z } from "npm:zod@4.6.7";
 import { invoicingPairsWithPayment } from "./email-dist/providerPairing.js";
+import { DEFAULT_CURRENCY } from "./email-dist/currency.js";
 
 /**
  * Payment options the setup wizard offers: finished live providers only (never mock or stripe;
@@ -100,7 +101,7 @@ const ProvisionStudioFields = z.object({
   ownerEmail: z.string().trim().toLowerCase().email(),
   languageDefault: z.enum(["he", "en"]).default("en"),
   country: z.enum(["IL", "US"]).default("IL"),
-  currency: z.string().trim().toUpperCase().regex(/^[A-Z]{3}$/).default("ILS"),
+  currency: z.string().trim().toUpperCase().regex(/^[A-Z]{3}$/).default(DEFAULT_CURRENCY),
   phoneRegion: z.string().trim().toUpperCase().regex(/^[A-Z]{2}$/).default("IL"),
   paymentProvider: z.enum(STUDIO_PAYMENT_PROVIDERS),
   invoicingProvider: z.enum(STUDIO_INVOICING_PROVIDERS),

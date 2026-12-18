@@ -3,6 +3,7 @@ import { handleOptions, internalError, jsonResponse } from "../_shared/edge-runt
 import { createServiceClient, requireAuthUser } from "../_shared/edge-runtime/supabase.ts";
 import { withMonitoring } from "../_shared/monitoring.ts";
 import { loadOwedItems } from "../_shared/owed/load-owed.ts";
+import { currencyOf } from "../_shared/email-dist/currency.js";
 
 /**
  * What clients owe the studio: the whole studio, or one client. Finance > Owed to you,
@@ -37,7 +38,7 @@ Deno.serve(withMonitoring("owed", async (req) => {
   try {
     const items = await loadOwedItems(service, {
       tenantId,
-      currency: (tenant?.currency as string | null) || "ILS",
+      currency: currencyOf(tenant?.currency),
       personId: body.data.person_id ?? null,
     });
     return jsonResponse({ items });

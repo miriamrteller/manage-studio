@@ -8,6 +8,7 @@ import {
 import { resolveEnrolmentNotificationRecipient, resolveAdminLinkRecipientEmail } from "./enrolment-recipient.ts";
 import { resolveEmailLanguage } from "./resolve-email-language.ts";
 import type { Language } from "./email-dist/i18n/languages.js";
+import { currencyOf } from "./email-dist/currency.js";
 
 const WEEKDAY_NAMES: Record<Language, string[]> = {
   en: ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"],
@@ -225,7 +226,7 @@ export async function buildEnrolmentConfirmationPayload(
       paymentSummary: {
         amountFormatted: formatCurrency(
           paymentRow.total_amount_minor as number,
-          (paymentRow.currency as string | undefined)?.toUpperCase() ?? "ILS",
+          currencyOf(paymentRow.currency),
           locale,
         ),
         paidOnFormatted: paidAt,

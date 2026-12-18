@@ -6,6 +6,7 @@ import queryClient from '@/lib/query-client';
 import { formatCurrency, localeFor } from '@shared/format';
 import { clearCashCollected, setCashCollected, type RegisterStudent } from '../service';
 import { amountInputFromMinor, parseAmountInput } from '@shared/money';
+import { currencyOf } from '@shared/currency';
 
 /**
  * "Cash collected" on the register (teachers). The teacher notes that a pupil paid
@@ -60,7 +61,7 @@ export function CashCollected({
     return (
       <p className="w-full text-xs text-muted-foreground" data-testid="cash-waiting">
         {cash.amount_minor
-          ? t('attendance.cash.noted_amount', { amount: formatCurrency(cash.amount_minor, currency ?? 'ILS', locale) })
+          ? t('attendance.cash.noted_amount', { amount: formatCurrency(cash.amount_minor, currencyOf(currency), locale) })
           : t('attendance.cash.noted')}{' '}
         <button
           type="button"

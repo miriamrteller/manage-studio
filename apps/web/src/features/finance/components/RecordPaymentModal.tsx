@@ -9,6 +9,7 @@ import { Button } from '@/components/ui/button';
 import { supabase } from '@/lib/supabase';
 import { friendlyError } from '@/lib/userError';
 import { amountInputFromMinor, parseAmountInput } from '@shared/money';
+import { currencyOf } from '@shared/currency';
 
 interface RecordPaymentModalProps {
   engagementId: string;
@@ -104,7 +105,7 @@ export function RecordPaymentModal({
           : confirming
             ? t('finance.record_payment.confirm_success')
             : t('finance.record_payment.success', { defaultValue: 'Payment recorded.' });
-      const left = partLeftText(t, data, (minor) => formatCurrency(minor, currency ?? 'ILS', i18n.language), i18n.language);
+      const left = partLeftText(t, data, (minor) => formatCurrency(minor, currencyOf(currency), i18n.language), i18n.language);
       setMessage(left ? `${done} ${left}` : done);
       onRecorded();
     },

@@ -19,6 +19,7 @@ import { PrivacyNotice } from '@/components/PrivacyNotice';
 import { ShootRequestForm } from '@/features/scheduling/components/ShootRequestForm';
 import { friendlyError } from '@/lib/userError';
 import { STUDIO_TIME_ZONE } from '@shared/studioTime';
+import { currencyOf } from '@shared/currency';
 
 function formatWhen(slot: AvailableSlot, language: string): string {
   const start = new Date(slot.starts_at);
@@ -80,7 +81,7 @@ export default function BookingPage() {
     [offeringsQuery.data, takesRequests],
   );
   const priceText = (o: BookableOffering) =>
-    formatPackagePrice(t, o.price_minor, o.price_display, o.currency || 'ILS', i18n.language);
+    formatPackagePrice(t, o.price_minor, o.price_display, currencyOf(o.currency), i18n.language);
   const activeOffering = useMemo(
     () => offerings.find((o) => o.id === selectedOffering) ?? null,
     [offerings, selectedOffering],

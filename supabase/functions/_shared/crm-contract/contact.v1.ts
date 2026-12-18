@@ -75,7 +75,7 @@ export const contactsResponseSchemaV1 = z.object({
   contacts: z.array(contactSchemaV1),
 });
 
-export const DEFAULT_CURRENCY = "USD";
+export const CONTACTS_RESPONSE_DEFAULT_CURRENCY = "USD";
 
 export type StageV1 = z.infer<typeof stageSchemaV1>;
 export type ChannelV1 = z.infer<typeof channelSchemaV1>;

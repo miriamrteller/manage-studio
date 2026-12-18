@@ -1,5 +1,6 @@
 /* @ts-self-types="./format.d.ts" */
 import { minorToMajor } from './money.js';
+import { DEFAULT_CURRENCY } from './currency.js';
 /**
  * Time formatting for HH:MM strings with locale support
  */
@@ -20,7 +21,7 @@ export function localeFor(languageOrLocale) {
     return languageOrLocale?.toLowerCase().startsWith('en') ? 'en-GB' : 'he-IL';
 }
 /** The only money formatter: amounts are always in minor units (agorot for ILS). */
-export function formatCurrency(amountMinor, currency = 'ILS', languageOrLocale = 'he') {
+export function formatCurrency(amountMinor, currency = DEFAULT_CURRENCY, languageOrLocale = 'he') {
     const wholeAmount = amountMinor % 100 === 0;
     return new Intl.NumberFormat(localeFor(languageOrLocale), {
         style: 'currency',

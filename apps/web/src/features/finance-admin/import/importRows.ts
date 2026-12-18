@@ -1,5 +1,6 @@
 import type { Cell } from './readSpreadsheet';
 import { majorToMinor } from '@shared/money';
+import { DEFAULT_CURRENCY } from '@shared/currency';
 
 /** Where a sheet column goes. 'extra' keeps it under its own name; 'skip' leaves it out. */
 export type FieldKey =
@@ -346,7 +347,7 @@ export function buildImportRows(
   headerRow: number,
   settings: ImportSettings,
   today: string,
-  studioCurrency = 'ILS',
+  studioCurrency = DEFAULT_CURRENCY,
 ): BuildResult {
   const col = (field: FieldKey) => settings.columns.find((c) => c.field === field)?.index;
   const idx = {

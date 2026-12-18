@@ -8,6 +8,7 @@ import {
 } from "../notification-from.ts";
 import { sendHtmlEmail } from "../email-client.ts";
 import { formatCurrency } from "../email-dist/format.js";
+import { currencyOf } from "../email-dist/currency.js";
 
 export const PAYMENT_DOCUMENT_ADMIN_EMAIL_SENT = "payment_document_admin_email_sent";
 export const PAYMENT_DOCUMENT_ADMIN_EMAIL_FAILED = "payment_document_admin_email_failed";
@@ -120,7 +121,7 @@ export async function sendPaymentDocumentAdminEmail(
 
   const amount = formatCurrency(
     payment.total_amount_minor as number,
-    (payment.currency as string) ?? "ILS",
+    currencyOf(payment.currency),
     "he-IL",
   );
   const docNumber =

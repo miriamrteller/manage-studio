@@ -5,6 +5,7 @@ import { useTenant } from '@/hooks/useTenant';
 import { usePaidPayments, useVatReportPeriod } from '../hooks/useAccountantData';
 import { accountantPeriodRange } from '../lib/periods';
 import { summariseVatPeriod } from '../lib/financeCharts';
+import { currencyOf } from '@shared/currency';
 
 type VatChoice = 'vat_previous' | 'vat_current';
 
@@ -23,7 +24,7 @@ export function VatPeriodSummaryCard() {
   const { data: rows, isLoading, error } = usePaidPayments(range);
   const summary = useMemo(() => (rows ? summariseVatPeriod(rows, tenant) : null), [rows, tenant]);
 
-  const currency = tenant?.currency ?? 'ILS';
+  const currency = currencyOf(tenant?.currency);
   const money = (minor: number) => formatCurrency(minor, currency, i18n.language);
 
   const lines: Array<{ key: string; value: string; note?: string }> = summary

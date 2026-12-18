@@ -23,6 +23,7 @@ import { ClientPhotoShop } from './ClientPhotoShop';
 import { formatCurrency, localeFor } from '@shared/format';
 import { isCollectable, outstandingMinor } from '@shared/jobPaymentRequestState';
 import { STUDIO_TIME_ZONE } from '@shared/studioTime';
+import { currencyOf } from '@shared/currency';
 
 /**
  * ClientPortal — the photographer client's own portal (an adult client: no
@@ -37,7 +38,7 @@ import { STUDIO_TIME_ZONE } from '@shared/studioTime';
 export function ClientPortal() {
   const { t } = useTranslation();
   const tenant = useTenant();
-  const currency = tenant?.currency ?? 'ILS';
+  const currency = currencyOf(tenant?.currency);
   const { data, isLoading, error } = useClientPortal();
   const { projects, appointments } = useWorkModes();
   const [prefsOpen, setPrefsOpen] = useState(false);

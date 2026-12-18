@@ -24,6 +24,7 @@ import { RecordPaymentModal } from '@/features/finance/components/RecordPaymentM
 import { friendlyError } from '@/lib/userError';
 import { localeFor } from '@shared/format';
 import { STUDIO_TIME_ZONE } from '@shared/studioTime';
+import { currencyOf } from '@shared/currency';
 
 const STATUS_STYLES: Record<string, string> = {
   active: 'bg-green-100 text-green-800',
@@ -237,7 +238,7 @@ export default function AdminAppointmentsPage() {
                       <RecordPaymentModal
                         engagementId={row.id}
                         defaultAmountMinor={row.price_minor ?? undefined}
-                        currency={row.currency ?? tenant?.currency ?? 'ILS'}
+                        currency={currencyOf(row.currency, tenant?.currency)}
                         onRecorded={() => {
                           setRecordingId(null);
                           void queryClient.invalidateQueries({ queryKey: ['appointments'] });

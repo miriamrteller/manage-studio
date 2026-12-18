@@ -23,6 +23,7 @@ import { QuoteStatusBadge } from '@/features/quotes/components/QuoteStatusBadge'
 import type { QuoteSummary } from '@/features/quotes/services/quoteService';
 import { friendlyError } from '@/lib/userError';
 import { formatCurrency } from '@shared/format';
+import { currencyOf } from '@shared/currency';
 
 export function JobStatusBadge({ status }: { status: JobStatus }) {
   const { t } = useTranslation();
@@ -280,7 +281,7 @@ function QuoteCell({ quote }: { quote: QuoteSummary | undefined }) {
 function ToPayCell({ openMinor, currency }: { openMinor: number; currency: string | null }) {
   const { t, i18n } = useTranslation();
   return openMinor > 0 ? (
-    <span className="font-medium text-amber-800">{formatCurrency(openMinor, currency ?? 'ILS', i18n.language)}</span>
+    <span className="font-medium text-amber-800">{formatCurrency(openMinor, currencyOf(currency), i18n.language)}</span>
   ) : (
     <span className="text-muted-foreground">{t('pages.people.nothing_to_pay')}</span>
   );

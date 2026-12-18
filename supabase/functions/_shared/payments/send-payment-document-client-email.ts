@@ -10,6 +10,7 @@ import {
 import { isManualPaymentMethod } from "../email-dist/paymentMethods.js";
 import { resolveEmailLanguage } from "../resolve-email-language.ts";
 import type { Language } from "../email-dist/i18n/languages.js";
+import { currencyOf } from "../email-dist/currency.js";
 
 export const PAYMENT_DOCUMENT_CLIENT_EMAIL_SENT = "payment_document_client_email_sent";
 export const PAYMENT_DOCUMENT_CLIENT_EMAIL_FAILED = "payment_document_client_email_failed";
@@ -129,7 +130,7 @@ export async function sendPaymentDocumentClientEmail(
   const studioName = (tenant?.name as string | null) ?? "Manage Studio";
   const amount = formatCurrency(
     payment.total_amount_minor as number,
-    (payment.currency as string) ?? "ILS",
+    currencyOf(payment.currency),
     language,
   );
   const docNumber =

@@ -23,6 +23,8 @@ import { useWorkModes } from '@/hooks/useWorkModes';
 import { usePhotoShopEnabled } from '@/features/jobs/hooks/usePhotoShop';
 import { friendlyError } from '@/lib/userError';
 import { majorToMinor, minorToMajor } from '@shared/money';
+import { currencyOf } from '@shared/currency';
+import { DEFAULT_CURRENCY } from '@shared/currency';
 
 /** A new package from Ask OpalSwift: every field optional and still editable. */
 export interface PackagePrefill {
@@ -66,7 +68,7 @@ const EMPTY_FORM: ServiceFormState = {
   name: '',
   duration_mins: 60,
   price_major: 0,
-  currency: 'ILS',
+  currency: DEFAULT_CURRENCY,
   location: '',
   is_public: true,
   photos_included: 0,
@@ -235,7 +237,7 @@ export default function BookingServicesPage() {
               <p className="text-sm text-gray-500">
                 {[
                   formatDuration(svc.duration_mins, i18n.language),
-                  formatPackagePrice(t, svc.price_minor, svc.price_display, svc.currency || 'ILS', i18n.language),
+                  formatPackagePrice(t, svc.price_minor, svc.price_display, currencyOf(svc.currency), i18n.language),
                   projects && svc.deposit_percent !== null
                     ? t('scheduling.services.deposit_list', { percent: svc.deposit_percent })
                     : null,

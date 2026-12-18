@@ -1,6 +1,7 @@
 import type { SupabaseClient } from "https://esm.sh/@supabase/supabase-js@2.105.3";
 import { z } from "npm:zod@4.6.7";
 import { MANUAL_PAYMENT_METHODS } from "../email-dist/paymentMethods.js";
+import { currencyOf } from "../email-dist/currency.js";
 
 /**
  * Finance -> Payments -> "Record a payment" when it isn't linked to an enrolment, monthly plan,
@@ -136,7 +137,7 @@ export async function recordStandalonePayment(
     accountId,
     offering,
     amountMinor: body.amount_minor,
-    currency: offering?.currency ?? (tenant?.currency as string | null) ?? "ILS",
+    currency: currencyOf(offering?.currency, tenant?.currency),
     method: body.method,
     note: body.note,
     paidAt: params.paidAt,
