@@ -1,26 +1,16 @@
 import type { PaymentLogRow } from '@shared/schemas';
-import { TIMEZONE } from '@/lib/constants';
 import { paymentDocumentStatus } from './paymentDocuments';
 import { vatSplitFromDocument } from '@shared/vat';
+import { studioMonth } from '@shared/studioTime';
 
 /**
  * Pure aggregations for the finance charts and the VAT-period summary.
  * Amounts are gross minor units; refunds are negative rows and count against their month.
  */
 
-/** YYYY-MM of a timestamp in Israel time. */
-export function jerusalemMonth(iso: string): string {
-  const parts = new Intl.DateTimeFormat('en-CA', {
-    timeZone: TIMEZONE,
-    year: 'numeric',
-    month: '2-digit',
-  }).formatToParts(new Date(iso));
-  return `${parts.find((p) => p.type === 'year')?.value}-${parts.find((p) => p.type === 'month')?.value}`;
-}
-
 /** The last `count` months ending with the month of `reference`, oldest first (YYYY-MM). */
 export function lastMonths(count: number, reference: Date = new Date()): string[] {
-  const [y, m] = jerusalemMonth(reference.toISOString()).split('-').map(Number);
+  const [y, m] = studioMonth(reference).split('-').map(Number);
   const out: string[] = [];
   for (let i = count - 1; i >= 0; i -= 1) {
     const d = new Date(Date.UTC(y, m - 1 - i, 1));
@@ -43,7 +33,7 @@ export function revenueByMonth(rows: PaymentLogRow[], months: string[]): MonthTo
   const map = new Map(months.map((month) => [month, { month, paidMinor: 0, refundsMinor: 0, netMinor: 0 }]));
   for (const row of rows) {
     if (!row.paid_at) continue;
-    const bucket = map.get(jerusalemMonth(row.paid_at));
+    const bucket = map.get(studioMonth(new Date(row.paid_at)));
     if (!bucket) continue;
     if (row.total_amount_minor < 0) bucket.refundsMinor += row.total_amount_minor;
     else bucket.paidMinor += row.total_amount_minor;

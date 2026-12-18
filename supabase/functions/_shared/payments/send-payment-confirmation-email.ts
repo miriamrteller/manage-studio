@@ -9,6 +9,7 @@ import {
 } from "../notification-from.ts";
 import { paymentNeedsClientDocumentEmail } from "./send-payment-document-client-email.ts";
 import { resolveEmailLanguage } from "../resolve-email-language.ts";
+import { STUDIO_TIME_ZONE } from "../email-dist/studioTime.js";
 
 export const PAYMENT_CONFIRMATION_EMAIL_SENT = "payment_confirmation_email_sent";
 export const PAYMENT_CONFIRMATION_EMAIL_FAILED = "payment_confirmation_email_failed";
@@ -104,7 +105,7 @@ export async function sendNoDocumentPaymentConfirmation(
     amount: formatCurrency(
       payment.total_amount_minor as number,
       (payment.currency as string) ?? "ILS",
-      language === "he" ? "he-IL" : "en-IL",
+      language,
     ),
     paymentMethod: payment.payment_method as string | null,
     paidOn: formatPaidOn(payment.paid_at as string | null, language),
@@ -139,7 +140,7 @@ function formatPaidOn(paidAt: string | null, language: "he" | "en"): string {
     day: "numeric",
     month: "long",
     year: "numeric",
-    timeZone: "Asia/Jerusalem",
+    timeZone: STUDIO_TIME_ZONE,
   });
 }
 

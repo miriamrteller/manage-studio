@@ -4,7 +4,8 @@ import { supabase } from '@/lib/supabase';
 import { useTenant } from '@/hooks/useTenant';
 import { RELEASES } from './releases';
 import { isEarlyStudio } from './earlyFeatures';
-import { israelToday, isReleasedFor } from './availability';
+import { isReleasedFor } from './availability';
+import { studioDate } from '@shared/studioTime';
 
 export const EARLY_FEATURES_QUERY = 'early-features';
 
@@ -44,7 +45,7 @@ export function useIsReleased(): (id: string) => boolean {
       const release = RELEASES.find((r) => r.id === id);
       // Unknown ids are not held back: a typo must never hide a live feature.
       if (!release) return true;
-      return isReleasedFor(release, israelToday(), early);
+      return isReleasedFor(release, studioDate(), early);
     },
     [early],
   );

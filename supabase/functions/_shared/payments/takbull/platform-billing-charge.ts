@@ -9,6 +9,7 @@ import {
   platformBillingIpnUrl,
   type StudioPayer,
 } from "./platform-billing.ts";
+import { studioDate } from "../../email-dist/studioTime.js";
 
 /**
  * OpalSwift's own billing of studios, step B3 (docs/plans/TAKBULL-INTEGRATION.md): the monthly
@@ -52,11 +53,6 @@ export function addDays(date: string, n: number): string {
 /** Pure: the first of the month a date falls in. */
 export function monthOf(date: string): string {
   return `${date.slice(0, 7)}-01`;
-}
-
-/** Pure: today in Israel, as "YYYY-MM-DD". */
-export function israelToday(now: Date): string {
-  return new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Jerusalem", year: "numeric", month: "2-digit", day: "2-digit" }).format(now);
 }
 
 /** Pure: when this studio's next attempt is due, or null when it has used its three tries. */
@@ -163,7 +159,7 @@ export async function runPlatformBilling(
   }
 
   const now = deps.now ?? (() => new Date());
-  const today = israelToday(now());
+  const today = studioDate(now());
   let query = service
     .from("studio_subscriptions")
     .select("tenant_id, monthly_amount_agorot, founder, free_until, next_charge_on, failed_attempts")

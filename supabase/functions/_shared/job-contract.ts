@@ -1,6 +1,7 @@
 import type { SupabaseClient } from "https://esm.sh/@supabase/supabase-js@2.105.3";
 import { formatCurrency, localeFor } from "./email-dist/format.js";
 import { minorToDecimalString } from "./email-dist/money.js";
+import { STUDIO_TIME_ZONE } from "./email-dist/studioTime.js";
 
 /**
  * Job contracts reuse the consent-template / waiver-evidence stack. The active
@@ -36,7 +37,7 @@ export function formatJobDate(iso: string | null, language: "he" | "en"): string
   const date = new Date(iso);
   if (Number.isNaN(date.getTime())) return iso;
   return new Intl.DateTimeFormat(localeFor(language), {
-    timeZone: "Asia/Jerusalem",
+    timeZone: STUDIO_TIME_ZONE,
     dateStyle: "full",
     timeStyle: "short",
   }).format(date);

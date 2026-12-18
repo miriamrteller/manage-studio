@@ -26,9 +26,9 @@ import {
   isOpenLead,
   startDay,
 } from "./enrol-reminders.ts";
-import { FORM_TIME_ZONE, todayIn } from "./email-dist/leadForm.js";
 import type { TrialTenant } from "./trial-send.ts";
 import { parseTrialConfig, saidYesToTrial, trialAnswerKey, trialOfferingId } from "./trial-reminders.ts";
+import { studioDate } from "./email-dist/studioTime.js";
 
 type Counts = { sent: number; skipped: number; failed: number };
 
@@ -225,7 +225,7 @@ export async function runEnrolReminders(
   const answerKey = trialAnswerKey(tenant.lead_form);
   const askedForTrial = (lead: LeadRow) =>
     lead.trial_requested_at !== null || lead.trial_waiver_evidence_id !== null || saidYesToTrial(answerKey, lead.answers);
-  const enquiryDay = (lead: LeadRow) => todayIn(FORM_TIME_ZONE, new Date(lead.created_at));
+  const enquiryDay = (lead: LeadRow) => studioDate(new Date(lead.created_at));
   // Their trial days: the studio-sent trials, plus the studio's trial days (on or after
   // the enquiry) when they asked for a trial on the form.
   const trialDaysOf = (lead: LeadRow): string[] => {

@@ -58,6 +58,7 @@ comes back, and names the file and line.
 | Whether checkout shows the waiver to sign | `packages/shared/src/enrolmentWaiverGate.ts` |
 | Israeli holidays: what is shaded and what has no classes | `packages/shared/src/lib/holidays.ts` |
 | Age on a date, who is under 18, class age bands | `packages/shared/src/age.ts` (the database's `is_minor` uses the same 18 years) |
+| Studio time zone, and the studio's date, month and hour at an instant | `packages/shared/src/studioTime.ts` |
 | Photo shop cart total | `private.photo_cart_digital` in the database; `photoCartTotal` in `packages/shared/src/photoShop.ts` shows it in the cart, checked on the same carts |
 
 ## Done
@@ -245,6 +246,21 @@ comes back, and names the file and line.
   `ageRangeToDobBounds`, counted by calendar like the database. Tests pin the
   birthday edges (including 29 February), and a guard keeps age sums in this
   home.
+
+**Studio time (eighteenth step).**
+
+- `'Asia/Jerusalem'` was typed about 50 times, under six names
+  (`FORM_TIME_ZONE`, `ISRAEL_TIME_ZONE`, `TIMEZONE`, `BUSY_DAY_TIME_ZONE`,
+  `RELEASE_TIME_ZONE`, `JERUSALEM_TZ`), and "today's date in Israel" was
+  written about 15 times (`todayIn`, `todayInJerusalem` three times,
+  `israelToday` twice, `israelDate` twice, `jerusalemDate` twice,
+  `studioToday` twice, `isoDateInJerusalem` twice, and inline).
+- All use `STUDIO_TIME_ZONE`, `studioDate`, `studioMonth` and
+  `studioDateAndHour` in `packages/shared/src/studioTime.ts` now, and a guard
+  keeps the zone and the date sums there.
+- Nine places (class cards, the home page and two payment emails) picked
+  their own `'en-IL'` locale, which the locale guard did not catch. They use `localeFor`
+  like the rest, and the guard now catches any `en-XX`.
 
 ## Next
 

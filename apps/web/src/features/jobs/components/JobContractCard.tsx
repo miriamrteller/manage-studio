@@ -8,6 +8,7 @@ import { friendlyError } from '@/lib/userError';
 import { EditEmailSection } from '@/features/email-texts/EditEmailSection';
 import { useReleasedEditableEmail } from '@/features/email-texts/useEditableEmail';
 import { localeFor } from '@shared/format';
+import { STUDIO_TIME_ZONE } from '@shared/studioTime';
 
 function formatSignedDate(iso: string, language: string): string {
   try {
@@ -15,7 +16,7 @@ function formatSignedDate(iso: string, language: string): string {
       day: 'numeric',
       month: 'short',
       year: 'numeric',
-      timeZone: 'Asia/Jerusalem',
+      timeZone: STUDIO_TIME_ZONE,
     });
   } catch {
     return iso;

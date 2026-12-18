@@ -35,6 +35,7 @@ import { buildEnrolmentPayUrl } from "../_shared/enrolment-pay-url.ts";
 import { withMonitoring } from "../_shared/monitoring.ts";
 import { resolveEmailLanguage } from "../_shared/resolve-email-language.ts";
 import { localeFor } from "../_shared/email-dist/format.js";
+import { STUDIO_TIME_ZONE } from "../_shared/email-dist/studioTime.js";
 
 const BATCH_LIMIT = 200;
 
@@ -70,7 +71,7 @@ function reminderHtml(lang: string, schoolName: string, startsAt: string, bookUr
   const he = lang !== "en";
   const dir = he ? "rtl" : "ltr";
   const when = new Date(startsAt).toLocaleString(localeFor(lang), {
-    timeZone: "Asia/Jerusalem",
+    timeZone: STUDIO_TIME_ZONE,
   });
   const body = he
     ? `<p>שריון הפגישה שלך (${when}) יפוג בקרוב. השלם את התשלום כדי לאשר את ההזמנה.</p>`
@@ -83,7 +84,7 @@ function payLaterHtml(lang: string, schoolName: string, startsAt: string, payUrl
   const he = lang !== "en";
   const dir = he ? "rtl" : "ltr";
   const when = new Date(startsAt).toLocaleString(localeFor(lang), {
-    timeZone: "Asia/Jerusalem",
+    timeZone: STUDIO_TIME_ZONE,
   });
   const body = he
     ? `<p>ההזמנה שלך (${when}) שמורה. אפשר לשלם מתי שנוח לך בקישור הזה.</p>`

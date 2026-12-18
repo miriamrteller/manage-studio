@@ -6,6 +6,7 @@
  */
 import type { SupabaseClient } from "https://esm.sh/@supabase/supabase-js@2.105.3";
 import type { BusyInterval } from "./email-dist/calendar.js";
+import { STUDIO_TIME_ZONE } from "./email-dist/studioTime.js";
 
 const CLIENT_ID = Deno.env.get("GOOGLE_CALENDAR_CLIENT_ID") ?? "";
 const CLIENT_SECRET = Deno.env.get("GOOGLE_CALENDAR_CLIENT_SECRET") ?? "";
@@ -189,8 +190,8 @@ export async function insertEvent(
       body: JSON.stringify({
         summary: event.summary,
         description: event.description ?? "",
-        start: { dateTime: event.start, timeZone: "Asia/Jerusalem" },
-        end: { dateTime: event.end, timeZone: "Asia/Jerusalem" },
+        start: { dateTime: event.start, timeZone: STUDIO_TIME_ZONE },
+        end: { dateTime: event.end, timeZone: STUDIO_TIME_ZONE },
         ...(event.attendeeEmail ? { attendees: [{ email: event.attendeeEmail }] } : {}),
       }),
     },

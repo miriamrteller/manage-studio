@@ -23,6 +23,8 @@ import {
   type MyClassCard,
   formatEndDate,
 } from '../service';
+import { STUDIO_TIME_ZONE, studioDate } from '@shared/studioTime';
+import { localeFor } from '@shared/format';
 
 const KEY = ['class-cards', 'mine'];
 
@@ -68,7 +70,7 @@ export function PortalClassCards({ myPersonId }: { myPersonId?: string | null })
 function BuyCard({ cards }: { cards: CardOnSale[] }) {
   const { t, i18n } = useTranslation();
   const navigate = useNavigate();
-  const locale = i18n.language === 'he' ? 'he-IL' : 'en-IL';
+  const locale = localeFor(i18n.language);
   const [open, setOpen] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
 
@@ -129,16 +131,12 @@ function BuyCard({ cards }: { cards: CardOnSale[] }) {
   );
 }
 
-function studioToday(): string {
-  return new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Jerusalem' }).format(new Date());
-}
-
 function CardItem({ card, myPersonId }: { card: MyClassCard; myPersonId: string | null }) {
   const { t, i18n } = useTranslation();
-  const locale = i18n.language === 'he' ? 'he-IL' : 'en-IL';
+  const locale = localeFor(i18n.language);
   const [open, setOpen] = useState(false);
   const [failed, setFailed] = useState(false);
-  const expired = card.valid_until != null && card.valid_until < studioToday();
+  const expired = card.valid_until != null && card.valid_until < studioDate();
   const usable = card.status === 'active' && !expired && card.classes_left > 0;
 
   const ask = useMutation({
@@ -210,7 +208,7 @@ function CardItem({ card, myPersonId }: { card: MyClassCard; myPersonId: string 
 
 function CardSessions({ card, myPersonId }: { card: MyClassCard; myPersonId: string | null }) {
   const { t, i18n } = useTranslation();
-  const locale = i18n.language === 'he' ? 'he-IL' : 'en-IL';
+  const locale = localeFor(i18n.language);
   const [confirmCancel, setConfirmCancel] = useState<string | null>(null);
   const [message, setMessage] = useState<string | null>(null);
   const sessionsKey = ['class-cards', 'sessions', card.id];
@@ -260,7 +258,7 @@ function CardSessions({ card, myPersonId }: { card: MyClassCard; myPersonId: str
       month: 'long',
       hour: '2-digit',
       minute: '2-digit',
-      timeZone: 'Asia/Jerusalem',
+      timeZone: STUDIO_TIME_ZONE,
     }).format(new Date(s.starts_at));
 
   return (

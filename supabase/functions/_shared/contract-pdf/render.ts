@@ -22,6 +22,7 @@ import {
   visualText,
 } from "./text-layout.ts";
 import { localeFor } from "../email-dist/format.js";
+import { STUDIO_TIME_ZONE } from "../email-dist/studioTime.js";
 
 export type ContractPdfLanguage = "he" | "en";
 
@@ -173,7 +174,7 @@ export function formatSignedAt(iso: string, language: ContractPdfLanguage): stri
   const date = new Date(iso);
   if (Number.isNaN(date.getTime())) return iso;
   const formatted = new Intl.DateTimeFormat(localeFor(language), {
-    timeZone: "Asia/Jerusalem",
+    timeZone: STUDIO_TIME_ZONE,
     dateStyle: "long",
     timeStyle: "medium",
   }).format(date);

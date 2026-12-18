@@ -1,13 +1,9 @@
 import type { QuoteDraft, QuoteLineDraft } from './quoteSchemas';
 import type { QuoteDetail, QuotePackage } from '../services/quoteService';
+import { studioDate } from '@shared/studioTime';
 
 const DEFAULT_DEPOSIT_PERCENT = 30;
 const DEFAULT_VALIDITY_DAYS = 14;
-
-function isoDateInJerusalem(date: Date): string {
-  // en-CA renders YYYY-MM-DD.
-  return new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Jerusalem' }).format(date);
-}
 
 /** What OpalSwift already knows about the quote's lead or shoot (all editable in the editor). */
 export interface QuoteDraftPrefill {
@@ -61,7 +57,7 @@ export function quotePrefillFromSource(source: {
   let shootDate: string | null = null;
   if (job?.booked_starts_at) {
     const when = new Date(job.booked_starts_at);
-    shootDate = Number.isNaN(when.getTime()) ? null : isoDateInJerusalem(when);
+    shootDate = Number.isNaN(when.getTime()) ? null : studioDate(when);
   } else if (lead?.event_date) {
     shootDate = ISO_DATE_PREFIX.exec(lead.event_date)?.[1] ?? null;
   }
@@ -87,7 +83,7 @@ export function newQuoteDraft(
     engagement_id: source.engagementId,
     title: prefill?.title ?? null,
     shoot_date: prefill?.shoot_date ?? null,
-    valid_until: isoDateInJerusalem(validUntil),
+    valid_until: studioDate(validUntil),
     notes: null,
     deposit_percent: prefill?.deposit_percent ?? DEFAULT_DEPOSIT_PERCENT,
     balance_max_installments: 1,

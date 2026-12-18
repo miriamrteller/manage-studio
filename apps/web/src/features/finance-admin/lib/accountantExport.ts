@@ -1,10 +1,10 @@
 import type { TFunction } from 'i18next';
 import type { PaymentLogRow } from '@shared/schemas';
-import { TIMEZONE } from '@/lib/constants';
 import { buildCsvContent } from './financeAdminUtils';
 import { getPayerDisplay } from './paymentsLogDisplay';
 import { paymentDocumentStatus } from './paymentDocuments';
 import { vatSplitFromDocument } from '@shared/vat';
+import { STUDIO_TIME_ZONE } from '@shared/studioTime';
 
 /**
  * Accountant export: one row per payment or refund in the period, with the tax document
@@ -52,7 +52,7 @@ export function formatMinorAmount(minor: number | null): string {
 export function formatIsraeliDate(iso: string | null | undefined): string {
   if (!iso) return '';
   const parts = new Intl.DateTimeFormat('en-GB', {
-    timeZone: TIMEZONE,
+    timeZone: STUDIO_TIME_ZONE,
     year: 'numeric',
     month: '2-digit',
     day: '2-digit',

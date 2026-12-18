@@ -19,8 +19,8 @@ import type { SupabaseClient } from "https://esm.sh/@supabase/supabase-js@2.105.
 import { addDays, classOnDate, parseClassReminders, type ReminderOffering } from "./class-reminders.ts";
 import { isSkippedHolidayIsoDate } from "./email-dist/lib/holidays.js";
 import { parseTrialConfig, trialOfferingIds, type TrialConfig } from "./trial-reminders.ts";
-import { FORM_TIME_ZONE, todayIn } from "./email-dist/leadForm.js";
 import type { ClassTrialStatus, LeadTrialSummary } from "./email-dist/trials.js";
+import { STUDIO_TIME_ZONE, studioDate } from "./email-dist/studioTime.js";
 
 export interface CapacityOffering extends ReminderOffering {
   max_capacity: number | null;
@@ -156,7 +156,7 @@ export function triedClasses(data: TrialData, email: string): Set<string> {
   }
   for (const l of data.legacySigned) {
     if (norm(l.email) !== wanted || !l.trial_requested_at) continue;
-    if (todayIn(FORM_TIME_ZONE, new Date(l.trial_requested_at)) >= data.today) continue;
+    if (studioDate(new Date(l.trial_requested_at)) >= data.today) continue;
     for (const id of interestedClasses(data.config, l)) out.add(id);
   }
   return out;
@@ -255,7 +255,7 @@ export function waitlistOffers(data: TrialData, leads: Map<string, TrialLead>): 
 
 function israelNowMinutes(now = new Date()): number {
   const parts = new Intl.DateTimeFormat("en-GB", {
-    timeZone: FORM_TIME_ZONE,
+    timeZone: STUDIO_TIME_ZONE,
     hour: "2-digit",
     minute: "2-digit",
     hourCycle: "h23",
@@ -333,7 +333,7 @@ export async function loadTrialData(service: SupabaseClient, tenantId: string): 
     config: parseTrialConfig(raw),
     isOff: (date) => closed.has(date) || isSkippedHolidayIsoDate(date),
     offerings,
-    today: todayIn(FORM_TIME_ZONE),
+    today: studioDate(),
     nowMinutes: israelNowMinutes(),
     holdFrom: new Date(Date.now() - UNSIGNED_HOLD_DAYS * 24 * 3600 * 1000).toISOString(),
     enrolled: rows<{ person_id: string; offering_id: string }>(engagementRows)

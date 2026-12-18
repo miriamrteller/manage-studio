@@ -9,6 +9,7 @@ import {
   getPaymentCaptureSource,
 } from '../lib/paymentsLogDisplay';
 import { PaymentDocumentCell } from './PaymentDocumentCell';
+import { STUDIO_TIME_ZONE } from '@shared/studioTime';
 
 interface PaymentsLogTableProps {
   rows: PaymentLogRow[];
@@ -91,7 +92,7 @@ export function formatPaymentDate(value: string, language: string): string {
     day: 'numeric',
     month: 'short',
     year: 'numeric',
-    timeZone: 'Asia/Jerusalem',
+    timeZone: STUDIO_TIME_ZONE,
   });
 }
 

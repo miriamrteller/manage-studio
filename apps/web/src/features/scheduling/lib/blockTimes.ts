@@ -1,14 +1,14 @@
+import { STUDIO_TIME_ZONE } from '@shared/studioTime';
 /**
  * Blocked times ("Times you can't do") are entered as Israel local dates and
  * times and stored as timestamptz in scheduling_blocks, like get_available_slots,
  * which works in Asia/Jerusalem.
  */
-const TZ = 'Asia/Jerusalem';
 
 /** Offset of Asia/Jerusalem from UTC at the given moment, in milliseconds. */
 function offsetMs(at: Date): number {
   const parts = new Intl.DateTimeFormat('en-GB', {
-    timeZone: TZ,
+    timeZone: STUDIO_TIME_ZONE,
     hourCycle: 'h23',
     year: 'numeric',
     month: '2-digit',
@@ -56,17 +56,12 @@ export function blockRange(draft: BlockDraft): { start_time: string; end_time: s
   return end > start ? { start_time: start, end_time: end } : null;
 }
 
-/** Today in Israel as 'YYYY-MM-DD'. */
-export function todayInJerusalem(now: Date = new Date()): string {
-  return new Intl.DateTimeFormat('en-CA', { timeZone: TZ }).format(now);
-}
-
 /** A block shown in the list, e.g. "Sun 16 Nov, 10:00 – 12:00", in Israel time. */
 export function formatBlock(start: string, end: string, locale: string): string {
   const s = new Date(start);
   const e = new Date(end);
-  const day = new Intl.DateTimeFormat(locale, { timeZone: TZ, weekday: 'short', day: 'numeric', month: 'short' });
-  const time = new Intl.DateTimeFormat(locale, { timeZone: TZ, hour: '2-digit', minute: '2-digit', hourCycle: 'h23' });
+  const day = new Intl.DateTimeFormat(locale, { timeZone: STUDIO_TIME_ZONE, weekday: 'short', day: 'numeric', month: 'short' });
+  const time = new Intl.DateTimeFormat(locale, { timeZone: STUDIO_TIME_ZONE, hour: '2-digit', minute: '2-digit', hourCycle: 'h23' });
   const startsAtMidnight = time.format(s) === '00:00';
   const endsAtMidnight = time.format(e) === '00:00';
   if (startsAtMidnight && endsAtMidnight) {

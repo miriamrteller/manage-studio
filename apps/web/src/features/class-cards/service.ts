@@ -1,6 +1,7 @@
 import { supabase } from '@/lib/supabase';
 import type { Database } from '@shared/database.types';
 import { isAdultAge } from '@shared/age';
+import { studioDate } from '@shared/studioTime';
 
 export type ClassCardSettingsRow = Database['public']['Tables']['tenant_class_card_settings']['Row'];
 export type ClassCardTypeRow = Database['public']['Tables']['class_card_types']['Row'];
@@ -226,7 +227,7 @@ export interface ClassCardRegister {
 
 /** Today, or the next day the class runs (weekly classes), as YYYY-MM-DD in studio time. */
 export function nextSessionDate(dayOfWeek: number | null, now: Date = new Date()): string {
-  const today = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Jerusalem' }).format(now);
+  const today = studioDate(now);
   if (dayOfWeek == null) return today;
   const d = new Date(`${today}T12:00:00Z`);
   const ahead = (dayOfWeek - d.getUTCDay() + 7) % 7;

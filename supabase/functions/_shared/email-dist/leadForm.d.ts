@@ -148,9 +148,6 @@ export declare const FORM_SLUG_RE: RegExp;
 export declare function formSlugProblem(slug: string): 'empty' | 'format' | 'reserved' | null;
 /** A slug suggestion from a name ("Grade 2 – Sunday" → "grade-2-sunday"); Hebrew-only names give "". */
 export declare function suggestFormSlug(name: string): string;
-/** Today's date (YYYY-MM-DD) in a time zone; the studio's day decides when a form closes. */
-export declare function todayIn(timeZone: string, now?: Date): string;
-export declare const FORM_TIME_ZONE = "Asia/Jerusalem";
 /** Open = switched on and not past its last day (the last day itself is still open). */
 export declare function leadFormIsOpen(form: {
     active: boolean;

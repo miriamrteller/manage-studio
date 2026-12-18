@@ -5,25 +5,11 @@
  * short appointment does not grey out a whole day.
  */
 import type { BusyInterval } from '@shared/calendar';
-export const BUSY_DAY_TIME_ZONE = 'Asia/Jerusalem';
+import { studioDateAndHour } from '@shared/studioTime';
 export const BUSY_DAY_MINUTES = 4 * 60;
 const DAY_START_HOUR = 8;
 const DAY_END_HOUR = 20;
 const STEP_MINUTES = 15;
-
-const partsFormatter = new Intl.DateTimeFormat('en-CA', {
-  timeZone: BUSY_DAY_TIME_ZONE,
-  year: 'numeric',
-  month: '2-digit',
-  day: '2-digit',
-  hour: '2-digit',
-  hourCycle: 'h23',
-});
-
-function localDayAndHour(ms: number): { day: string; hour: number } {
-  const parts = Object.fromEntries(partsFormatter.formatToParts(new Date(ms)).map((p) => [p.type, p.value]));
-  return { day: `${parts.year}-${parts.month}-${parts.day}`, hour: Number(parts.hour) };
-}
 
 /** YYYY-MM-DD days that are taken. Overlapping intervals are counted once. */
 export function busyDaysFrom(intervals: BusyInterval[]): Set<string> {
@@ -37,17 +23,12 @@ export function busyDaysFrom(intervals: BusyInterval[]): Set<string> {
     for (let t = Math.floor(start / step) * step; t < end; t += step) {
       if (seen.has(t)) continue;
       seen.add(t);
-      const { day, hour } = localDayAndHour(t);
+      const { date: day, hour } = studioDateAndHour(new Date(t));
       if (hour < DAY_START_HOUR || hour >= DAY_END_HOUR) continue;
       minutes.set(day, (minutes.get(day) ?? 0) + STEP_MINUTES);
     }
   }
   return new Set([...minutes].filter(([, m]) => m >= BUSY_DAY_MINUTES).map(([day]) => day));
-}
-
-/** Today (YYYY-MM-DD) in studio time. */
-export function studioToday(now: Date = new Date()): string {
-  return localDayAndHour(now.getTime()).day;
 }
 
 /** The days of a month (YYYY-MM-DD), month 1-12. */

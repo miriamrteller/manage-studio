@@ -129,7 +129,7 @@ export async function sendPaymentDocumentClientEmail(
   const amount = formatCurrency(
     payment.total_amount_minor as number,
     (payment.currency as string) ?? "ILS",
-    language === "he" ? "he-IL" : "en-IL",
+    language,
   );
   const docNumber =
     (payment.external_document_number as string | null) ?? (payment.external_document_id as string);

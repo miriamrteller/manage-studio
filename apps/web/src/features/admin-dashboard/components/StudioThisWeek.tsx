@@ -1,11 +1,11 @@
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { FORM_TIME_ZONE } from '@shared/index';
 import { formatCurrency } from '@shared/format';
 import { useWorkModes } from '@/hooks/useWorkModes';
 import { useStudioWeekGlance } from '../hooks/useStudioWeekGlance';
 import { studioWeekTiles, type StudioWeekTile } from '../lib/studioWeekTiles';
 import { localeFor } from '@shared/format';
+import { STUDIO_TIME_ZONE } from '@shared/studioTime';
 
 /**
  * Home "Your studio this week" (owner, 17 Dec 2026): a few figures for what this studio
@@ -41,7 +41,7 @@ export function StudioThisWeek() {
           <p className="text-xs text-gray-500">
             {t('pages.admin.this_week.updated', {
               time: new Intl.DateTimeFormat(locale, {
-                timeZone: FORM_TIME_ZONE,
+                timeZone: STUDIO_TIME_ZONE,
                 day: 'numeric',
                 month: 'short',
                 hour: '2-digit',

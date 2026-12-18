@@ -1,3 +1,4 @@
+import { studioDate } from "../email-dist/studioTime.js";
 /**
  * Enrolment payment dunning ladders (Jerusalem calendar days from engagement.created_at).
  *
@@ -19,20 +20,6 @@ export function dunningLadderFor(paymentProvider: string | null | undefined): Du
     : ENROLMENT_DUNNING_DAY_OFFSETS;
 }
 
-function jerusalemYmdFromInstant(iso: string): string {
-  const parts = new Intl.DateTimeFormat("en-CA", {
-    timeZone: "Asia/Jerusalem",
-    year: "numeric",
-    month: "2-digit",
-    day: "2-digit",
-  }).formatToParts(new Date(iso));
-
-  const y = parts.find((p) => p.type === "year")?.value ?? "1970";
-  const m = parts.find((p) => p.type === "month")?.value ?? "01";
-  const d = parts.find((p) => p.type === "day")?.value ?? "01";
-  return `${y}-${m}-${d}`;
-}
-
 function addCalendarDaysToYmd(ymd: string, days: number): string {
   const [y, m, d] = ymd.split("-").map(Number);
   const dt = new Date(Date.UTC(y, m - 1, d + days));
@@ -49,10 +36,10 @@ export function jerusalemMidnightIso(ymd: string): string {
 
   for (let i = 0; i < 48 * 60; i++) {
     const instant = new Date(startMs + i * 60 * 1000);
-    if (jerusalemYmdFromInstant(instant.toISOString()) !== ymd) continue;
+    if (studioDate(instant) !== ymd) continue;
 
     const prev = new Date(startMs + (i - 1) * 60 * 1000);
-    if (i === 0 || jerusalemYmdFromInstant(prev.toISOString()) !== ymd) {
+    if (i === 0 || studioDate(prev) !== ymd) {
       return instant.toISOString();
     }
   }
@@ -66,7 +53,7 @@ export function enrolmentDunningActionDueAt(
   attemptNumber: 1 | 2 | 3,
   ladder: DunningLadder = ENROLMENT_DUNNING_DAY_OFFSETS,
 ): string {
-  const createdYmd = jerusalemYmdFromInstant(createdAtIso);
+  const createdYmd = studioDate(new Date(createdAtIso));
   const offset = ladder[attemptNumber - 1];
   const dueYmd = addCalendarDaysToYmd(createdYmd, offset);
   return jerusalemMidnightIso(dueYmd);
@@ -77,8 +64,8 @@ export function jerusalemCalendarDaysSinceCreated(
   createdAtIso: string,
   now: Date = new Date(),
 ): number {
-  const startYmd = jerusalemYmdFromInstant(createdAtIso);
-  const nowYmd = jerusalemYmdFromInstant(now.toISOString());
+  const startYmd = studioDate(new Date(createdAtIso));
+  const nowYmd = studioDate(now);
   const [sy, sm, sd] = startYmd.split("-").map(Number);
   const [ny, nm, nd] = nowYmd.split("-").map(Number);
   const start = Date.UTC(sy, sm - 1, sd);

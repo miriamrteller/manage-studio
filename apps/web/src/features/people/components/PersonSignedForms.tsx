@@ -3,6 +3,7 @@ import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/lib/supabase';
 import { useTenant } from '@/hooks/useTenant';
 import { localeFor } from '@shared/format';
+import { STUDIO_TIME_ZONE } from '@shared/studioTime';
 
 interface SignedFormRow {
   id: string;
@@ -16,7 +17,7 @@ function formatSignedDate(iso: string, language: string): string {
       day: 'numeric',
       month: 'short',
       year: 'numeric',
-      timeZone: 'Asia/Jerusalem',
+      timeZone: STUDIO_TIME_ZONE,
     });
   } catch {
     return iso;

@@ -12,8 +12,9 @@ import { cn } from '@/lib/utils';
 import { formatPackagePrice } from '@/lib/formatPackagePrice';
 import { errorBodyFrom, refusedAsOwnEmail, refusedAsSpam } from '@/features/crm/components/InquiryForm';
 import { BookingService, type BookableOffering } from '../bookingService';
-import { busyDaysFrom, daysOfMonth, studioToday, weekdayOf } from '../lib/busyDays';
+import { busyDaysFrom, daysOfMonth, weekdayOf } from '../lib/busyDays';
 import { localeFor } from '@shared/format';
+import { studioDate } from '@shared/studioTime';
 
 interface ShootRequestFormProps {
   subdomain: string;
@@ -45,7 +46,7 @@ function formatDay(day: string, language: string): string {
 export function ShootRequestForm({ subdomain, studioName, offerings, initialOfferingId }: ShootRequestFormProps) {
   const { t, i18n } = useTranslation();
   const captcha = useCaptcha();
-  const today = studioToday();
+  const today = studioDate();
   const [offeringId, setOfferingId] = useState<string>(
     () => (initialOfferingId && offerings.some((o) => o.id === initialOfferingId) ? initialOfferingId : offerings[0]?.id) ?? '',
   );

@@ -9,13 +9,13 @@ import {
   addDays,
   buildPlatformTokenCharge,
   declineEmail,
-  israelToday,
   nextAttemptOn,
   runPlatformBilling,
   skipReason,
 } from '../../../../supabase/functions/_shared/payments/takbull/platform-billing-charge';
 import { MockTakbullApi } from '../../../../supabase/functions/_shared/payments/takbull/mock';
 import { TakbullApiError } from '../../../../supabase/functions/_shared/payments/takbull/client';
+import { studioDate } from '@shared/studioTime';
 
 const TENANT = '00000000-0000-4000-8000-0000000000aa';
 const NOW = new Date('2026-12-01T05:00:00Z');
@@ -52,7 +52,7 @@ describe('when a studio is due', () => {
   });
 
   it('uses the Israeli date', () => {
-    expect(israelToday(new Date('2026-11-30T23:30:00Z'))).toBe('2026-12-01');
+    expect(studioDate(new Date('2026-11-30T23:30:00Z'))).toBe('2026-12-01');
   });
 
   it('skips founders before 2027, free studios, and studios not due yet', () => {

@@ -12,8 +12,8 @@ import {
 } from "./enrolment-recipient.ts";
 import { resolveEmailLanguage, type EmailLanguage } from "./resolve-email-language.ts";
 import { isolateLtr } from "./bidi.ts";
+import { STUDIO_TIME_ZONE } from "./email-dist/studioTime.js";
 
-const JERUSALEM_TZ = "Asia/Jerusalem";
 
 export interface AppointmentConfirmationPayload {
   language: EmailLanguage;
@@ -63,12 +63,12 @@ function formatAppointmentWhen(
     year: "numeric",
     month: "long",
     day: "numeric",
-    timeZone: JERUSALEM_TZ,
+    timeZone: STUDIO_TIME_ZONE,
   });
   const timeOptions: Intl.DateTimeFormatOptions = {
     hour: "2-digit",
     minute: "2-digit",
-    timeZone: JERUSALEM_TZ,
+    timeZone: STUDIO_TIME_ZONE,
     hour12: false,
     hourCycle: "h23",
   };
@@ -87,7 +87,7 @@ function formatDeadline(deadlineDate: string | undefined, language: EmailLanguag
     year: "numeric",
     month: "long",
     day: "numeric",
-    timeZone: JERUSALEM_TZ,
+    timeZone: STUDIO_TIME_ZONE,
   });
 }
 

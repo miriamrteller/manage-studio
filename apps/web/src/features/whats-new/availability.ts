@@ -2,17 +2,6 @@ import type { Release } from './releases';
 import { localeFor } from '@shared/format';
 
 /** Studios' months and the 1st follow Israel time, whatever the browser's clock zone is. */
-export const RELEASE_TIME_ZONE = 'Asia/Jerusalem';
-
-/** Today's date in Israel as YYYY-MM-DD. */
-export function israelToday(now: Date = new Date()): string {
-  return new Intl.DateTimeFormat('en-CA', {
-    timeZone: RELEASE_TIME_ZONE,
-    year: 'numeric',
-    month: '2-digit',
-    day: '2-digit',
-  }).format(now);
-}
 
 /** The 1st of the month on or after a date: a feature live on 16 Dec arrives on 1 Jan. */
 export function monthlyArrival(liveOn: string): string {

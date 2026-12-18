@@ -13,6 +13,7 @@ import {
 import { PREVIEW_ACCEPT } from '../lib/photoPreview';
 import type { GalleryEmailExtras, SendGalleryOutcome, SendGalleryResult } from '../services/shootGalleryService';
 import { localeFor } from '@shared/format';
+import { STUDIO_TIME_ZONE } from '@shared/studioTime';
 
 /** Same as GALLERY_MESSAGE_MAX in supabase/functions/_shared/photo-shop/send-gallery.ts. */
 const GALLERY_MESSAGE_MAX = 2000;
@@ -249,7 +250,7 @@ function formatSentAt(iso: string, language: string): string {
     month: 'short',
     hour: '2-digit',
     minute: '2-digit',
-    timeZone: 'Asia/Jerusalem',
+    timeZone: STUDIO_TIME_ZONE,
   });
 }
 

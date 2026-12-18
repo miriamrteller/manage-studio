@@ -9,6 +9,7 @@
  */
 import { getDayShade } from './holidayShading';
 import type { ScheduleEvent } from '../types';
+import { STUDIO_TIME_ZONE } from '@shared/studioTime';
 
 const ICS_PRODID = '-//OpalSwift//Manage Studio//EN';
 
@@ -71,7 +72,7 @@ export function generateScheduleIcs(
     'CALSCALE:GREGORIAN',
     'METHOD:PUBLISH',
     `X-WR-CALNAME:${escapeIcsText(calendarName)}`,
-    'X-WR-TIMEZONE:Asia/Jerusalem',
+    `X-WR-TIMEZONE:${STUDIO_TIME_ZONE}`,
   ];
 
   for (const event of events) {

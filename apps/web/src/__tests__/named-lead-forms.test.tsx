@@ -16,7 +16,6 @@ import {
   parseNamedForm,
   questionsForForm,
   suggestFormSlug,
-  todayIn,
   type FormQuestion,
 } from '@shared/index';
 
@@ -65,6 +64,7 @@ vi.mock('@/features/crm/services/leadFormsService', () => ({
 import NamedFormPage from '@/pages/NamedFormPage';
 import { InquiryForm } from '@/features/crm/components/InquiryForm';
 import { NamedFormsManager, namedFormState } from '@/features/crm/components/NamedFormsManager';
+import { studioDate } from '@shared/studioTime';
 
 function wrap(ui: ReactNode, url: string, path = '*') {
   return render(
@@ -113,7 +113,7 @@ describe('shared rules', () => {
 
   it("uses the studio's day in Israel", () => {
     // 22:30 UTC on 1 Nov is already 2 Nov in Israel (UTC+2).
-    expect(todayIn('Asia/Jerusalem', new Date('2026-11-01T22:30:00Z'))).toBe('2026-11-02');
+    expect(studioDate(new Date('2026-11-01T22:30:00Z'))).toBe('2026-11-02');
   });
 
   it('a form asks only its chosen questions, in the studio order; null = all', () => {

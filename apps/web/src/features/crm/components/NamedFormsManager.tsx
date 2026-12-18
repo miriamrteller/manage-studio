@@ -3,7 +3,6 @@ import { InfoTip } from '@/components/ui/InfoTip';
 import { useTranslation } from 'react-i18next';
 import { useMutation, useQuery } from '@tanstack/react-query';
 import {
-  FORM_TIME_ZONE,
   presetKeysFor,
   PRESET_QUESTIONS,
   formSlugProblem,
@@ -11,7 +10,6 @@ import {
   leadFormKindFor,
   parseLeadFormConfig,
   suggestFormSlug,
-  todayIn,
 } from '@shared/index';
 import { Button } from '@/components/ui/button';
 import { supabase } from '@/lib/supabase';
@@ -29,6 +27,7 @@ import {
 } from '../services/leadFormsService';
 import { GetLeadsPanel } from './GetLeadsPanel';
 import { friendlyError } from '@/lib/userError';
+import { studioDate } from '@shared/studioTime';
 
 type Draft = NamedLeadFormInput;
 
@@ -91,7 +90,7 @@ export function NamedFormsManager() {
   const { forms, counts, isLoading, error } = useNamedForms();
   const [editing, setEditing] = useState<NamedLeadForm | 'new' | null>(null);
   const [sharing, setSharing] = useState<string | null>(null);
-  const today = todayIn(FORM_TIME_ZONE);
+  const today = studioDate();
   const origin = window.location.origin;
 
   const remove = useMutation({
