@@ -1,6 +1,7 @@
 import { type ClassValue, clsx } from 'clsx';
 import { twMerge } from 'tailwind-merge';
 import { BLACK, WHITE, mix, normalizeHex, onColor } from './theme/color';
+import { ageAt, isAdultAge } from '@shared/age';
 
 export function cn(...inputs: ClassValue[]) {
   return twMerge(clsx(inputs));
@@ -56,27 +57,14 @@ export function deriveColorSystem(primaryInput: string, secondaryInput?: string)
   };
 }
 
-// Date/age utilities
-export function calculateAge(dob: string | Date): number {
-  const birth = typeof dob === 'string' ? new Date(dob) : dob;
-  const now = new Date();
-  let age = now.getFullYear() - birth.getFullYear();
-  const m = now.getMonth() - birth.getMonth();
-  if (m < 0 || (m === 0 && now.getDate() < birth.getDate())) age--;
-  return age;
-}
-
 export type StudentAgeDisplay =
   | { kind: 'age'; value: number }
   | { kind: 'adult' }
   | { kind: 'unknown' };
 
-export function getStudentAgeDisplay(
-  dob: string | null | undefined,
-  adultThreshold = 18,
-): StudentAgeDisplay {
-  if (!dob) return { kind: 'unknown' };
-  const age = calculateAge(dob);
-  if (age >= adultThreshold) return { kind: 'adult' };
+export function getStudentAgeDisplay(dob: string | null | undefined): StudentAgeDisplay {
+  const age = dob ? ageAt(dob) : NaN;
+  if (Number.isNaN(age)) return { kind: 'unknown' };
+  if (isAdultAge(age)) return { kind: 'adult' };
   return { kind: 'age', value: age };
 }

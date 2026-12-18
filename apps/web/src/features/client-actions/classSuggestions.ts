@@ -1,4 +1,4 @@
-import { ageAt } from '@/features/enrolment/lib/check-requirements';
+import { ageAt } from '@shared/age';
 
 /** What we know about someone that points to classes (a lead's enquiry, a child's birthday). */
 export interface ClassHints {

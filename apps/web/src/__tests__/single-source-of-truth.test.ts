@@ -54,6 +54,7 @@ const CLASS_CHARGE_HOME = 'packages/shared/src/classCharge.ts';
 const OWED_HOME = 'packages/shared/src/owed.ts';
 const VAT_HOME = 'packages/shared/src/vat.ts';
 const JOB_PAYMENT_STATE_HOME = 'packages/shared/src/jobPaymentRequestState.ts';
+const AGE_HOME = 'packages/shared/src/age.ts';
 const APP_PATHS_HOME = 'packages/shared/src/appPaths.ts';
 const STORAGE_BUCKETS_HOME = 'packages/shared/src/storageBuckets.ts';
 
@@ -132,6 +133,16 @@ describe('payment requests have one home', () => {
       /['"]pending['"]\s*\|\|\s*[\w.?]*status\s*===\s*['"]sent['"]/.test(line) ||
       /\[\s*['"]pending['"]\s*,\s*['"]sent['"]\s*\]/.test(line);
     expect(copiesOutsideHome({ home: JOB_PAYMENT_STATE_HOME, matches })).toEqual([]);
+  });
+});
+
+describe('age has one home', () => {
+  it('works out ages and who is under 18 only in packages/shared/src/age.ts', () => {
+    const matches = (line: string) =>
+      /365\.25/.test(line) ||
+      /getFullYear\(\)\s*-\s*\w+(\.getFullYear\(\)|\b)(?!\s*-?\s*\d)/.test(line) && /birth|dob|age/i.test(line) ||
+      /(age|min_age|max_age)\)?\s*[<>]=?\s*18\b/i.test(line);
+    expect(copiesOutsideHome({ home: AGE_HOME, matches })).toEqual([]);
   });
 });
 

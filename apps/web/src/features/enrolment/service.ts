@@ -6,7 +6,8 @@ import { z } from 'zod';
 import type { Tenant } from '@shared/schemas';
 import { ensureBillingAccountForStudent } from '@/features/billing/ensureBillingAccountForStudent';
 import { ENROLMENT_BLOCKING_DUPLICATE_STATUSES } from '@shared/enrolmentStatuses';
-import { isAgeEligible, personAgeAtSeasonStart } from './lib/check-requirements';
+import { isAgeEligible } from './lib/check-requirements';
+import { personAgeAtSeasonStart } from '@shared/age';
 
 const EnrolmentStatusSchema = z.enum([
   'pending_payment',

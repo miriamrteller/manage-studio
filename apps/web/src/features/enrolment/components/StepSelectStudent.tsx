@@ -1,7 +1,6 @@
 import { useMemo, useState } from 'react';
 import { useSignedInPrefill } from '@/hooks/useSignedInPrefill';
 import { useGuestEmailRegistrationCheck } from '../hooks/useGuestEmailRegistrationCheck';
-import { ADULT_AGE_THRESHOLD, ageAt } from '@/lib/personAge';
 import { useSelectedClassAgeValidation } from '../lib/selectedClassAgeValidation';
 import { useAdminGuardianEmailLookup } from '../hooks/useAdminGuardianEmailLookup';
 import { useSelectStudentFields } from '../hooks/useSelectStudentFields';
@@ -21,6 +20,7 @@ import type {
   SelectStudentSubMode,
   SharedAgeAlertProps,
 } from './select-student/types';
+import { ADULT_AGE, ageAt } from '@shared/age';
 
 interface StepSelectStudentProps {
   mode: EnrolmentMode;
@@ -167,7 +167,7 @@ export function StepSelectStudent({
   const adultNeedsGuardian = useMemo(() => {
     if (!adultDob) return false;
     if (Number.isNaN(adultAge)) return false;
-    return adultAge < ADULT_AGE_THRESHOLD;
+    return adultAge < ADULT_AGE;
   }, [adultDob, adultAge]);
 
   const { submitAgeReviewRequest, localAgeReviewError } = useStepSelectStudentAgeReview({

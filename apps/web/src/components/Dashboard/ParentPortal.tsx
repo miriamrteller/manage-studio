@@ -22,12 +22,12 @@ import { buildUpcomingSessions } from '@/features/enrolment/lib/upcomingSessions
 import { formatPersonDateOfBirthDisplay } from '@/lib/personAge';
 import { readPortalHighlightState } from '@/lib/portalHighlight';
 import { useTenant } from '@/hooks/useTenant';
-import { calculateAge } from '@/lib/utils';
 import { PersonConsentPanel } from '@/components/legal/PersonConsentPanel';
 import { PortalClassCards } from '@/features/class-cards/components/PortalClassCards';
 import { PortalShop, type ShopPerson } from '@/features/shop/components/PortalShop';
 import { formatCurrency } from '@shared/format';
 import { CLIENT_PORTAL_PATH } from '@shared/appPaths';
+import { isMinor } from '@shared/age';
 
 export function ParentPortal() {
   const tenant = useTenant();
@@ -401,7 +401,7 @@ export function ParentPortal() {
               personId={child.id}
               personName={child.name}
               studioName={tenant.name}
-              isMinor={child.date_of_birth ? calculateAge(child.date_of_birth) < 18 : true}
+              isMinor={child.date_of_birth ? isMinor(child.date_of_birth) : true}
               source="portal"
               title={child.name}
             />

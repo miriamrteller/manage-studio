@@ -8,6 +8,7 @@ import queryClient from '@/lib/query-client';
 import { sendToOutbox } from './outbox';
 import { canRead } from './rls';
 import { TENANT_ID } from './seed';
+import { fitsAgeBand, isMinor, parseLocalDate } from '@shared/age';
 
 function rows(ctx: DemoContext, table: string): Row[] {
   return ctx.db[table] ?? (ctx.db[table] = []);
@@ -27,25 +28,12 @@ function requireAdmin(ctx: DemoContext): void {
   if (!isAdmin(ctx)) throw new DemoRpcError('Forbidden');
 }
 
-/** Age in whole years on `ref` (YYYY-MM-DD). */
-function ageAt(dob: string, ref: string): number {
-  const [by, bm, bd] = dob.split('-').map(Number);
-  const [ry, rm, rd] = ref.split('-').map(Number);
-  let age = ry - by;
-  if (rm < bm || (rm === bm && rd < bd)) age -= 1;
-  return age;
-}
-
-/** _shared/age-eligibility.ts isAgeEligible */
 function isAgeEligible(offering: Row, person: Row | undefined, seasonStart: string | null): boolean | null {
-  const dob = person?.date_of_birth as string | null | undefined;
-  if (!dob) return null;
-  if (offering.min_age == null && offering.max_age == null) return true;
-  if (!seasonStart) return true;
-  const age = ageAt(dob, seasonStart);
-  if (offering.min_age != null && age < Number(offering.min_age)) return false;
-  if (offering.max_age != null && age > Number(offering.max_age)) return false;
-  return true;
+  return fitsAgeBand(
+    person?.date_of_birth as string | null | undefined,
+    { min_age: offering.min_age as number | null, max_age: offering.max_age as number | null },
+    seasonStart ? parseLocalDate(seasonStart) : null,
+  );
 }
 
 /** Can the signed-in user act for this person (admin, themselves, or their family account)? */
@@ -158,7 +146,7 @@ function completionContext(ctx: DemoContext, engagementId: string): Row {
     waiverAlreadySigned: !template || !!evidenceId,
     waiverEvidenceId: evidenceId,
     template,
-    isMinorStudent: dob ? new Date(dob) > new Date(Date.now() - 18 * 365.25 * 86_400_000) : false,
+    isMinorStudent: dob ? isMinor(dob) : false,
     amountMinor: Number(offering.price_minor ?? 0),
     currency: String(offering.currency ?? tenant?.currency ?? 'ILS').toUpperCase(),
     billingMode: offering.billing_mode ?? null,

@@ -7,9 +7,9 @@ import {
   formatPersonAgeLabel,
   formatPersonDateOfBirthDisplay,
   formatPersonSearchAgeLine,
-  isAdultAge,
   personAgeLabel,
 } from '@/lib/personAge';
+import { isAdultAge } from '@shared/age';
 
 const t = fakeT((key, opts) => {
   if (key === 'pages.students.age_adult') return 'Adult';

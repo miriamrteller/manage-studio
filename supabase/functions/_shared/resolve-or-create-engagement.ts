@@ -1,6 +1,6 @@
 import type { SupabaseClient } from "https://esm.sh/@supabase/supabase-js@2.105.3";
 import { ensureBillingAccountForStudent } from "./ensure-billing-account.ts";
-import { isAgeEligible, personAgeAtSeasonStart } from "./age-eligibility.ts";
+import { fitsAgeBand, parseLocalDate, personAgeAtSeasonStart } from "./email-dist/age.js";
 import { ENROLMENT_BLOCKING_DUPLICATE_STATUSES } from "./email-dist/enrolmentStatuses.js";
 import { assertAdminAgeOverride, assertCanCreateEngagement } from "./authorize-engagement-create.ts";
 
@@ -111,13 +111,10 @@ export async function resolveOrCreateEngagement(
     seasonStartDate = (season?.start_date as string | null) ?? null;
   }
 
-  const ageEligible = isAgeEligible(
-    {
-      min_age: offering.min_age as number | null,
-      max_age: offering.max_age as number | null,
-      season_start_date: seasonStartDate,
-    },
-    { date_of_birth: (person?.date_of_birth as string | null) ?? null },
+  const ageEligible = fitsAgeBand(
+    (person?.date_of_birth as string | null) ?? null,
+    { min_age: offering.min_age as number | null, max_age: offering.max_age as number | null },
+    seasonStartDate ? parseLocalDate(seasonStartDate) : null,
   );
 
   const insertPayload: Record<string, unknown> = {

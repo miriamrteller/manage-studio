@@ -1,7 +1,5 @@
 import type { OfferingRequirementWithTemplate } from '@/features/classes/requirements/service';
-import { ageAt, parseLocalDate } from '@/lib/personAge';
-
-export { ageAt };
+import { fitsAgeBand, hasAgeBand, parseLocalDate } from '@shared/age';
 
 export interface PersonContext {
   date_of_birth?: string | null;
@@ -53,12 +51,8 @@ function resolveAgeReferenceDate(
   return null;
 }
 
-export function classHasAgeBand(cls: ClassAgeContext): boolean {
-  return cls.min_age != null || cls.max_age != null;
-}
-
 export function anyClassHasAgeBand(classes: ClassAgeContext[]): boolean {
-  return classes.some(classHasAgeBand);
+  return classes.some(hasAgeBand);
 }
 
 /**
@@ -70,19 +64,7 @@ export function isAgeEligible(
   person: PersonContext,
   options?: AgeCheckOptions,
 ): boolean {
-  if (!person.date_of_birth) return true;
-
-  if (cls.min_age == null && cls.max_age == null) return true;
-
-  const ref = resolveAgeReferenceDate(cls, options);
-  if (!ref) return true;
-
-  const age = ageAt(person.date_of_birth, ref);
-  if (Number.isNaN(age)) return true;
-
-  if (cls.min_age != null && age < cls.min_age) return false;
-  if (cls.max_age != null && age > cls.max_age) return false;
-  return true;
+  return fitsAgeBand(person.date_of_birth, cls, resolveAgeReferenceDate(cls, options)) ?? true;
 }
 
 /** Filter classes by age when at least one class has an age band configured. */
@@ -140,15 +122,7 @@ export function coerceAge(value: unknown): number | null {
 }
 
 export function classAgeBandConfigured(ageBand?: ClassAgeContext | null): boolean {
-  return ageBand != null && (ageBand.min_age != null || ageBand.max_age != null);
-}
-
-export function personAgeAtSeasonStart(
-  dateOfBirth: string,
-  seasonStartDate: string,
-): number | null {
-  const age = ageAt(dateOfBirth, parseLocalDate(seasonStartDate));
-  return Number.isNaN(age) ? null : age;
+  return ageBand != null && hasAgeBand(ageBand);
 }
 
 /**

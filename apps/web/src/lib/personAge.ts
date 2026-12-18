@@ -1,30 +1,6 @@
 import { localeFor } from '@shared/format';
 import type { TFunction } from 'i18next';
-
-/** Parse YYYY-MM-DD as a local calendar date (avoids UTC timezone drift). */
-export function parseLocalDate(isoDate: string): Date {
-  const [y, m, d] = isoDate.split('-').map(Number);
-  if (!y || !m || !d) return new Date(NaN);
-  return new Date(y, m - 1, d);
-}
-
-/** Age in whole years on a reference date (default: today). */
-export function ageAt(dateOfBirth: string, reference = new Date()): number {
-  const [y, m, d] = dateOfBirth.split('-').map(Number);
-  if (!y || !m || !d) return NaN;
-
-  let age = reference.getFullYear() - y;
-  const refMonth = reference.getMonth() + 1;
-  const refDay = reference.getDate();
-  if (refMonth < m || (refMonth === m && refDay < d)) age--;
-  return age;
-}
-
-export const ADULT_AGE_THRESHOLD = 18;
-
-export function isAdultAge(age: number): boolean {
-  return age >= ADULT_AGE_THRESHOLD;
-}
+import { ageAt, isAdultAge, parseLocalDate } from '@shared/age';
 
 /** User-facing age for a person row (never a specific number above 17). */
 export function formatPersonAgeLabel(age: number, t: TFunction): string {

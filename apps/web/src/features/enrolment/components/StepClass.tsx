@@ -6,17 +6,8 @@ import { useRequirements } from '@/features/classes/requirements/hooks/useRequir
 import { useLevels } from '@/features/levels/hooks/useLevels';
 import { useTerms } from '@/features/terms/hooks/useTerms';
 import { useTenant } from '@/hooks/useTenant';
-import {
-  getRequirementInfoNotes,
-  ageAt,
-  formatAgeRange,
-  personAgeAtSeasonStart,
-} from '../lib/check-requirements';
-import {
-  enrolmentNoClassesAgeHint,
-  enrolmentShowingForAgeMessage,
-  parseLocalDate,
-} from '@/lib/personAge';
+import { getRequirementInfoNotes, formatAgeRange } from '../lib/check-requirements';
+import { enrolmentNoClassesAgeHint, enrolmentShowingForAgeMessage } from '@/lib/personAge';
 import { computeClassTotal } from '../lib/computeClassTotal';
 import { formatOfferingPrice } from '@/lib/formatOfferingPrice';
 import { shortWeekdayName } from '@/lib/weekdayName';
@@ -26,6 +17,7 @@ import { useEnrolmentClassPicker } from '../hooks/useEnrolmentClassPicker';
 import { EnrolmentClassSelectList } from './EnrolmentClassSelectList';
 import { AgeOverridePanel } from './AgeOverridePanel';
 import { StepBackButton } from './StepBackButton';
+import { ageAt, parseLocalDate, personAgeAtSeasonStart } from '@shared/age';
 
 
 function formatTime(t: string | null | undefined): string {
