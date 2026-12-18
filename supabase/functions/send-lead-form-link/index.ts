@@ -15,7 +15,7 @@ import {
   websiteInstructionsEmail,
 } from "../_shared/email-dist/leadShare.js";
 import { parseEmailTexts } from "../_shared/email-dist/emailTexts.js";
-import { FORM_TIME_ZONE, leadFormIsOpen, todayIn } from "../_shared/email-dist/leadForm.js";
+import { leadFormIsOpen } from "../_shared/email-dist/leadForm.js";
 import {
   LEAD_LINK_ACTIONS,
   leadLinkLimitError,
@@ -24,6 +24,7 @@ import {
   tenantLimitFor,
 } from "../_shared/crm-contract/lead-link-guard.ts";
 import { INVITE_TTL_DAYS, inviteTokenHash, inviteUrl, newInviteToken } from "../_shared/lead-form-invite.ts";
+import { studioDate } from "../_shared/email-dist/studioTime.js";
 
 /**
  * send-lead-form-link — a studio admin emails, from the studio:
@@ -134,7 +135,7 @@ Deno.serve(withMonitoring("send-lead-form-link", async (req) => {
       .eq("slug", body.formSlug.trim().toLowerCase())
       .maybeSingle();
     if (!form) return jsonResponse({ error: "unknown_form" }, 404);
-    if (!leadFormIsOpen(form as { active: boolean; ends_on: string | null }, todayIn(FORM_TIME_ZONE))) {
+    if (!leadFormIsOpen(form as { active: boolean; ends_on: string | null }, studioDate())) {
       return jsonResponse({ error: "form_closed" }, 409);
     }
     formPath = `/f/${form.slug}`;

@@ -24,6 +24,7 @@ import { useWorkModes } from '@/hooks/useWorkModes';
 import { enquirePath } from '@/lib/enquirePath';
 import type { PublicOffering } from '@/schemas';
 import { CLIENT_PORTAL_PATH } from '@shared/appPaths';
+import { localeFor } from '@shared/format';
 
 const VERTICAL_ICON = { dance: Music, generic: Store, photographer: Camera, beautician: Sparkles } as const;
 const PREVIEW_COUNT = 3;
@@ -55,7 +56,7 @@ export default function HomePage() {
   const { classes } = useClasses({ enabled: hasClasses });
   const { offerings } = useBookableOfferings(hasBooking);
   const takesRequests = useWorkModes().projects;
-  const locale = i18n.language?.startsWith('he') ? 'he-IL' : 'en-IL';
+  const locale = localeFor(i18n.language);
   const currency = tenant?.currency ?? 'ILS';
 
   const roles = user?.role ?? [];

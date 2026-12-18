@@ -11,11 +11,11 @@ import { createServiceClient } from "../_shared/edge-runtime/supabase.ts";
 import {
   applyJobPaymentReminderStep,
   DUE_SOON_DAYS,
-  todayInJerusalem,
 } from "../_shared/jobs/apply-request-reminder-step.ts";
 import { JOB_PAYMENT_REQUEST_COLUMNS, type JobPaymentRequestRow } from "../_shared/jobs/load-request.ts";
 import { withMonitoring } from "../_shared/monitoring.ts";
 import { COLLECTABLE_JOB_PAYMENT_STATUSES } from "../_shared/email-dist/jobPaymentRequestState.js";
+import { studioDate } from "../_shared/email-dist/studioTime.js";
 
 const BATCH_LIMIT = 200;
 
@@ -26,7 +26,7 @@ Deno.serve(withMonitoring("run-job-payment-reminders", async (req) => {
   if (denied) return denied;
 
   const service = createServiceClient();
-  const todayIso = todayInJerusalem();
+  const todayIso = studioDate();
   const horizon = new Date(`${todayIso}T00:00:00Z`);
   horizon.setUTCDate(horizon.getUTCDate() + DUE_SOON_DAYS);
 

@@ -32,7 +32,6 @@ import { EMAIL_TEMPLATE_NAMES, sendRenderedEmail } from "../_shared/email-send.t
 import { resolveTenantSender, type TenantSenderInput } from "../_shared/notification-from.ts";
 import { withMonitoring } from "../_shared/monitoring.ts";
 import { isSkippedHolidayIsoDate } from "../_shared/email-dist/lib/holidays.js";
-import { FORM_TIME_ZONE, todayIn } from "../_shared/email-dist/leadForm.js";
 import {
   addDays,
   classOnDate,
@@ -46,6 +45,7 @@ import {
 import { bilingualEmail } from "../_shared/bilingual-email.ts";
 import { runTrialMorning, runTrialWaitlist, TRIAL_TENANT_COLUMNS, type TrialTenant } from "../_shared/trial-send.ts";
 import { runEnrolReminders } from "../_shared/enrol-reminder-send.ts";
+import { studioDate } from "../_shared/email-dist/studioTime.js";
 
 const MORNING = "class_reminder_morning";
 const NO_CLASS = "class_no_class_notice";
@@ -64,7 +64,7 @@ Deno.serve(withMonitoring("run-class-reminders", async (req) => {
   if (denied) return denied;
 
   const service = createServiceClient();
-  const today = todayIn(FORM_TIME_ZONE);
+  const today = studioDate();
   const noticeDate = addDays(today, NOTICE_DAYS_AHEAD);
 
   const { data: tenantRows, error: tenantError } = await service

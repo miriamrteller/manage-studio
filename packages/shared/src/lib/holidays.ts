@@ -26,6 +26,7 @@
  * @module holidays
  */
 import { HDate, HebrewCalendar, flags, type HolidayEvent } from '@hebcal/core';
+import { studioDate } from '../studioTime.js';
 
 /**
  * Holiday categories that are visually shaded on the calendar. Byte-for-byte the mask
@@ -82,9 +83,6 @@ function skipsSchedule(ev: { getFlags(): number; getDesc(): string }): boolean {
   return !NEVER_SKIPPED_DESCS.has(ev.getDesc());
 }
 
-/** All scheduling data is authored and displayed in Israel time. */
-export const ISRAEL_TIME_ZONE = 'Asia/Jerusalem';
-
 export interface HolidayInfo {
   date: Date;
   hebrewDate: string;
@@ -92,13 +90,6 @@ export interface HolidayInfo {
   nameHe: string;
   category: string;
 }
-
-const israelDateFormat = new Intl.DateTimeFormat('en-CA', {
-  timeZone: ISRAEL_TIME_ZONE,
-  year: 'numeric',
-  month: '2-digit',
-  day: '2-digit',
-});
 
 /** Midnight of the civil day named by `date`'s local Y/M/D parts. */
 function civilDay(date: Date): Date {
@@ -161,7 +152,7 @@ export function isSkippedHolidayInIsrael(instant: Date): boolean {
 
 /** Midnight (local) of the Israel civil day that contains `instant`. */
 export function israelCivilDay(instant: Date): Date {
-  const [year, month, day] = israelDateFormat.format(instant).split('-').map(Number);
+  const [year, month, day] = studioDate(instant).split('-').map(Number);
   return new Date(year, month - 1, day);
 }
 

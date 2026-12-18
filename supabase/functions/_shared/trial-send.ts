@@ -11,7 +11,6 @@ import { resolveTenantSender, TENANT_SENDER_COLUMNS, type TenantSenderInput } fr
 import { tenantBaseUrl, TENANT_URL_COLUMNS } from "./tenant-url.ts";
 import { signWaiverToken } from "./waiver-token.ts";
 import { TRIAL_LINK_DAYS, trialSignPath } from "./lead-trial.ts";
-import { FORM_TIME_ZONE, todayIn } from "./email-dist/leadForm.js";
 import { parseEmailTexts } from "./email-dist/emailTexts.js";
 import { parseClassReminders, whereFor } from "./class-reminders.ts";
 import type { EmailText } from "./bilingual-email.ts";
@@ -28,6 +27,7 @@ import {
   trialEmail,
   type TrialConfig,
 } from "./trial-reminders.ts";
+import { studioDate } from "./email-dist/studioTime.js";
 
 export const TRIAL_MORNING = "trial_reminder_morning";
 export const TRIAL_BOOKED = "trial_booked_confirmation";
@@ -78,11 +78,6 @@ interface TrialRow {
 }
 
 type Counts = { sent: number; skipped: number; failed: number };
-
-/** Israel date of a timestamp. */
-function israelDate(ts: string): string {
-  return todayIn(FORM_TIME_ZONE, new Date(ts));
-}
 
 async function loadOfferings(service: SupabaseClient, tenantId: string, ids: string[]): Promise<Map<string, TrialOffering>> {
   const wanted = [...new Set(ids.filter(Boolean))];
@@ -336,7 +331,7 @@ export async function runTrialMorning(
     if (error) throw error;
     const withRows = new Set(trials.map((t) => t.lead_id));
     legacy = ((leadRows ?? []) as unknown as TrialLead[]).filter((l) =>
-      !withRows.has(l.id) && israelDate(l.created_at) <= today &&
+      !withRows.has(l.id) && studioDate(new Date(l.created_at)) <= today &&
       (l.trial_requested_at !== null || saidYesToTrial(answerKey, l.answers))
     );
   }
@@ -366,7 +361,7 @@ export async function runTrialMorning(
       key: trialRowDayKey(t.id, today),
       // Sent today and not signed yet: they were just emailed the link with everything in it.
       justAsked: !lead.trial_waiver_evidence_id && lead.trial_requested_at !== null &&
-        israelDate(lead.trial_requested_at) === today,
+        studioDate(new Date(lead.trial_requested_at)) === today,
     });
   }
   for (const lead of legacy) {
@@ -375,7 +370,7 @@ export async function runTrialMorning(
       offering: offerings.get(trialOfferingId(config, lead.answers) ?? lead.offering_id ?? ""),
       key: trialDayKey(lead.id, today),
       justAsked: !lead.trial_waiver_evidence_id && lead.trial_requested_at !== null &&
-        israelDate(lead.trial_requested_at) === today,
+        studioDate(new Date(lead.trial_requested_at)) === today,
     });
   }
 
@@ -411,7 +406,7 @@ export async function sendTrialBookedConfirmation(
     const tenant = await loadTenant(service, params.tenantId);
     const config = tenant ? parseTrialConfig(tenant.class_reminders) : null;
     if (!tenant || !config) return;
-    const today = todayIn(FORM_TIME_ZONE);
+    const today = studioDate();
     const lead = await loadLead(service, tenant.id, params.leadId);
     if (!lead || !lead.trial_waiver_evidence_id) return;
 
@@ -491,7 +486,7 @@ export async function sendTrialOffer(
   if (!lead?.email) return "skipped";
   const offering = (await loadOfferings(service, tenant.id, [trial.offering_id])).get(trial.offering_id);
   if (!offering) return "skipped";
-  const today = todayIn(FORM_TIME_ZONE);
+  const today = studioDate();
   const signed = !!lead.trial_waiver_evidence_id;
   const built = await buildFor(service, tenant, lead, offering, trial.trial_date, today, signed ? "booked" : "morning", null, true);
   if (!built) return "skipped";
@@ -517,7 +512,7 @@ export async function previewTrialOffer(
   const lead = await loadLead(service, tenant.id, params.leadId);
   const offering = (await loadOfferings(service, tenant.id, [params.offeringId])).get(params.offeringId);
   if (!lead || !offering) return null;
-  const today = todayIn(FORM_TIME_ZONE);
+  const today = studioDate();
   const signed = !!lead.trial_waiver_evidence_id;
   const built = await buildFor(service, tenant, lead, offering, params.date, today, signed ? "booked" : "morning", PREVIEW_LINK, true);
   return built?.text ?? null;

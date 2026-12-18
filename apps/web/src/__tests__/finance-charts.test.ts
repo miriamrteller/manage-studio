@@ -6,12 +6,12 @@
 import { describe, it, expect } from 'vitest';
 import type { PaymentLogRow } from '@shared/schemas';
 import {
-  jerusalemMonth,
   lastMonths,
   revenueByMethod,
   revenueByMonth,
   summariseVatPeriod,
 } from '@/features/finance-admin/lib/financeCharts';
+import { studioMonth } from '@shared/studioTime';
 
 let n = 0;
 function row(over: Partial<PaymentLogRow>): PaymentLogRow {
@@ -39,7 +39,7 @@ function row(over: Partial<PaymentLogRow>): PaymentLogRow {
 
 describe('months', () => {
   it('Israel time decides the month', () => {
-    expect(jerusalemMonth('2026-10-31T22:30:00Z')).toBe('2026-11');
+    expect(studioMonth(new Date('2026-10-31T22:30:00Z'))).toBe('2026-11');
   });
   it('last 12 months, oldest first, across the year', () => {
     const months = lastMonths(12, new Date('2026-02-10T10:00:00Z'));

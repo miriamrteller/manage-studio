@@ -17,7 +17,7 @@ import { sendHtmlEmail } from "../_shared/email-client.ts";
 import { resolveTenantSender, TENANT_SENDER_COLUMNS, type TenantSenderInput } from "../_shared/notification-from.ts";
 import { withMonitoring } from "../_shared/monitoring.ts";
 import { digestEmail, type DigestLead, dueLeads } from "../_shared/crm-contract/lead-digest.ts";
-import { FORM_TIME_ZONE, todayIn } from "../_shared/email-dist/leadForm.js";
+import { studioDate } from "../_shared/email-dist/studioTime.js";
 
 const TEMPLATE = "lead_followup_digest";
 
@@ -36,7 +36,7 @@ Deno.serve(withMonitoring("run-lead-followup-digest", async (req) => {
   if (!rootDomain) return jsonResponse({ error: "APP_ROOT_DOMAIN is not configured" }, 500);
 
   const service = createServiceClient();
-  const today = todayIn(FORM_TIME_ZONE);
+  const today = studioDate();
   // A timestamp at the end of today in Israel is never more than a day past
   // midnight UTC of tomorrow, so filter generously here and exactly in dueLeads.
   const until = new Date(Date.parse(`${today}T00:00:00Z`) + 2 * 86_400_000).toISOString();

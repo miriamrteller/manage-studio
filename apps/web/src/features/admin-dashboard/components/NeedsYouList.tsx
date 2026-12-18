@@ -1,7 +1,7 @@
 import { useMemo } from 'react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { FEATURES, FORM_TIME_ZONE, todayIn } from '@shared/index';
+import { FEATURES } from '@shared/index';
 import { formatCurrency, localeFor } from '@shared/format';
 import { useHasFeature } from '@/hooks/useHasFeature';
 import { useWorkModes } from '@/hooks/useWorkModes';
@@ -17,6 +17,7 @@ import type { JobRow } from '@/features/jobs/services/jobService';
 import { useOwed } from '@/features/finance-admin/hooks/useOwed';
 import { owedTotalMinor } from '@shared/owed';
 import { useIsReleased } from '@/features/whats-new/useEarlyFeatures';
+import { studioDate } from '@shared/studioTime';
 
 const WEEK_MS = 7 * 24 * 60 * 60 * 1000;
 
@@ -97,7 +98,7 @@ function useNeedsYouItems(enrolments: EnrolmentCounts | undefined): NeedsYouItem
     return null;
   }
 
-  const today = todayIn(FORM_TIME_ZONE);
+  const today = studioDate();
   const items: NeedsYouItem[] = [];
   const add = (key: string, count: number, to: string, extra: Record<string, unknown> = {}) => {
     if (count > 0) items.push({ key, to, text: t(`pages.admin.needs_you.${key}`, { count, ...extra }) });

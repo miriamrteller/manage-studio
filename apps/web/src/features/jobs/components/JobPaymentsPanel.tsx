@@ -7,7 +7,7 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { useJobPaymentRequests } from '../hooks/useJobPaymentRequests';
 import { JOB_CONTACT_SELECT, jobContactFromRow, type JobContact, type JobContactRow } from '../lib/jobContact';
-import { defaultRequestTotalMinor, isoDateInJerusalem } from '../lib/jobPaymentFormat';
+import { defaultRequestTotalMinor } from '../lib/jobPaymentFormat';
 import type { JobPaymentRequest } from '../services/jobPaymentService';
 import { JobGalleryGate } from './JobGalleryGate';
 import { JobPaymentRequestForm } from './JobPaymentRequestForm';
@@ -18,6 +18,7 @@ import { formatCurrency } from '@shared/format';
 import { EditEmailSection } from '@/features/email-texts/EditEmailSection';
 import { useReleasedEditableEmail } from '@/features/email-texts/useEditableEmail';
 import { isCollectable, outstandingMinor, paidMinor } from '@shared/jobPaymentRequestState';
+import { studioDate } from '@shared/studioTime';
 
 interface Props {
   engagementId: string;
@@ -133,7 +134,7 @@ export function JobPaymentsPanel({ engagementId, packagePriceMinor }: Props) {
         {showForm ? (
           <JobPaymentRequestForm
             currency={currency}
-            jobDate={isoDateInJerusalem(contactQuery.data?.bookedStartsAt)}
+            jobDate={contactQuery.data?.bookedStartsAt ? studioDate(new Date(contactQuery.data.bookedStartsAt)) : null}
             defaultTotalMinor={defaultRequestTotalMinor(packagePriceMinor, requests)}
             isSubmitting={create.isPending}
             onCancel={() => setShowForm(false)}

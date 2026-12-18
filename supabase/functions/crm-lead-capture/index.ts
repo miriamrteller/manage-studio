@@ -25,15 +25,14 @@ import { startLeadTrial, type LeadTrialResult } from "../_shared/lead-trial.ts";
 import { parseTrialConfig, trialOfferingId } from "../_shared/trial-reminders.ts";
 import {
   asksForTrial,
-  FORM_TIME_ZONE,
   formQuestions,
   leadFormIsOpen,
   leadFormKindFor,
   parseLeadFormConfig,
   questionsForForm,
-  todayIn,
   validateLeadAnswers,
 } from "../_shared/email-dist/leadForm.js";
+import { studioDate } from "../_shared/email-dist/studioTime.js";
 
 /**
  * crm-lead-capture — PUBLIC inquiry-form endpoint (step 2 of
@@ -299,7 +298,7 @@ Deno.serve(withMonitoring("crm-lead-capture", async (req) => {
         .maybeSingle();
       if (!form) {
         unknownForm = true;
-      } else if (!leadFormIsOpen(form as { active: boolean; ends_on: string | null }, todayIn(FORM_TIME_ZONE))) {
+      } else if (!leadFormIsOpen(form as { active: boolean; ends_on: string | null }, studioDate())) {
         closedFormKeys = (form as { question_keys: string[] | null }).question_keys;
       } else {
         namedForm = form as { id: string; question_keys: string[] | null; offering_id: string | null };
@@ -345,7 +344,7 @@ Deno.serve(withMonitoring("crm-lead-capture", async (req) => {
     // dropped, never the request.
     let shoot: { offeringId: string | null; packageName: string | null; date: string } | null = null;
     if (payload.shootRequest) {
-      if (payload.shootRequest.date < todayIn(FORM_TIME_ZONE)) {
+      if (payload.shootRequest.date < studioDate()) {
         return json({ error: "date_in_past" }, 400);
       }
       const { data: pkg } = await service

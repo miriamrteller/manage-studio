@@ -6,7 +6,7 @@ import { followUpState } from '../lib/followUp';
 import { lastLeadChannel, rememberLeadChannel, tomorrowLocal } from '../lib/leadFormDefaults';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { useNamedForms } from '../hooks/useNamedForms';
-import { answerText, FEATURES, FORM_TIME_ZONE, todayIn } from '@shared/index';
+import { answerText, FEATURES } from '@shared/index';
 import { answerFilterOptions, filterByAnswer } from '../lib/leadAnswers';
 import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/button';
@@ -35,6 +35,7 @@ import type { LeadTrialSummary } from '@shared/trials';
 import { useLeadTrials, type TrialClass } from '@/features/client-actions/trialService';
 import { friendlyError } from '@/lib/userError';
 import { localeFor } from '@shared/format';
+import { studioDate } from '@shared/studioTime';
 
 /** The lead's trials the studio sent: "Free trial Wed 9 Dec, Grades 3–5: form not signed yet". */
 function TrialLines({ summary, classes }: { summary: LeadTrialSummary | undefined; classes: TrialClass[] }) {
@@ -237,7 +238,7 @@ export function LeadsList() {
   const [answerKey, setAnswerKey] = useState('');
   const [answerValue, setAnswerValue] = useState('');
   const answerOptions = useMemo(() => answerFilterOptions(allLeads, lang), [allLeads, lang]);
-  const today = todayIn(FORM_TIME_ZONE);
+  const today = studioDate();
   const followUps = useMemo(() => {
     let overdue = 0;
     let dueToday = 0;

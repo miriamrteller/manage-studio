@@ -10,10 +10,6 @@ export const OVERDUE_GRACE_DAYS = 1;
 
 export type ReminderDecision = "due_soon" | "overdue" | null;
 
-function isoDate(d: Date): string {
-  return d.toISOString().slice(0, 10);
-}
-
 /**
  * Pure decision: which reminder (if any) is due for a request today.
  * `todayIso` is the Asia/Jerusalem calendar date as YYYY-MM-DD.
@@ -37,19 +33,6 @@ export function decideReminder(
     return request.due_reminder_sent_at ? null : "due_soon";
   }
   return null;
-}
-
-/** Today's calendar date in Asia/Jerusalem as YYYY-MM-DD. */
-export function todayInJerusalem(now = new Date()): string {
-  const parts = new Intl.DateTimeFormat("en-CA", {
-    timeZone: "Asia/Jerusalem",
-    year: "numeric",
-    month: "2-digit",
-    day: "2-digit",
-  }).formatToParts(now);
-  const get = (type: string) => parts.find((p) => p.type === type)?.value ?? "";
-  const y = get("year"), m = get("month"), d = get("day");
-  return y && m && d ? `${y}-${m}-${d}` : isoDate(now);
 }
 
 export type ReminderStepOutcome =

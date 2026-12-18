@@ -20,6 +20,8 @@ import {
   type PersonClassCard,
 } from '../service';
 import { amountInputFromMinor, parseAmountInput } from '@shared/money';
+import { studioDate } from '@shared/studioTime';
+import { localeFor } from '@shared/format';
 
 /**
  * Client page: the person's class cards (classes left, expiry) and "Sell a card" paid at the
@@ -75,9 +77,9 @@ export function PersonClassCards({ personId }: { personId: string }) {
 
 function CardRow({ card, personId, extensionMonths }: { card: PersonClassCard; personId: string; extensionMonths: number }) {
   const { t, i18n } = useTranslation();
-  const locale = i18n.language === 'he' ? 'he-IL' : 'en-IL';
+  const locale = localeFor(i18n.language);
   const [failed, setFailed] = useState(false);
-  const today = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Jerusalem' }).format(new Date());
+  const today = studioDate();
   const expired = card.valid_until != null && card.valid_until < today;
   const asked = Boolean(card.extension_requested_at) && !card.extended_at;
   const canExtend = card.status === 'active' && card.valid_until != null && !card.extended_at;
@@ -126,7 +128,7 @@ function SellCardForm({ personId, onDone }: { personId: string; onDone: () => vo
   const id = useId();
   const methods = useManualPaymentMethods();
   const lastMethod = useLastManualMethod();
-  const locale = i18n.language === 'he' ? 'he-IL' : 'en-IL';
+  const locale = localeFor(i18n.language);
 
   const types = useQuery({
     queryKey: ['class-cards', 'types', tenant?.id],

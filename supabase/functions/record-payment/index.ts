@@ -11,8 +11,9 @@ import { sendNoDocumentPaymentConfirmation } from "../_shared/payments/send-paym
 import { paidAtFor } from "../_shared/payments/paid-on.ts";
 import { recordStandalonePayment, StandalonePaymentSchema } from "../_shared/payments/record-standalone-payment.ts";
 import { enqueueDocument } from "../_shared/enqueue-document.ts";
-import { israelDate, loadTermPrice, saveTermPlan, savedTermPrice } from "../_shared/payments/term-price.ts";
+import { loadTermPrice, saveTermPlan, savedTermPrice } from "../_shared/payments/term-price.ts";
 import { leftAfter, PERIOD_PATTERN, periodPaid } from "../_shared/payments/period-paid.ts";
+import { studioDate } from "../_shared/email-dist/studioTime.js";
 
 const RecordPaymentBodySchema = z.object({
   engagement_id: z.string().guid(),
@@ -259,7 +260,7 @@ Deno.serve(withMonitoring("record-payment", async (req) => {
   const totalMinor = body.amount_minor ?? pricing.totalMinor;
   // Paid in parts: the place goes ahead (nothing blocks), and what is left of the first month
   // (or of the term) stays owed until it is paid.
-  const period = firstPaymentPeriod({ term_price: term ?? engagement.term_price }, israelDate());
+  const period = firstPaymentPeriod({ term_price: term ?? engagement.term_price }, studioDate());
   const leftMinor = leftAfter(pricing.totalMinor, 0, totalMinor);
 
   const { data: person } = await service

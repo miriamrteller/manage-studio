@@ -2,9 +2,6 @@
 export const PHONE_REGEX = /^\+?[1-9]\d{1,14}$/;
 export const ISRAELI_PHONE_REGEX = /^05\d{8}$/;
 
-// Timezone
-export const TIMEZONE = 'Asia/Jerusalem';
-
 // Date formats
 export const DATE_FORMAT = 'dd/MM/yyyy';
 export const DATETIME_FORMAT = 'dd/MM/yyyy HH:mm';

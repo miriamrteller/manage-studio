@@ -54,6 +54,7 @@ const CLASS_CHARGE_HOME = 'packages/shared/src/classCharge.ts';
 const OWED_HOME = 'packages/shared/src/owed.ts';
 const VAT_HOME = 'packages/shared/src/vat.ts';
 const JOB_PAYMENT_STATE_HOME = 'packages/shared/src/jobPaymentRequestState.ts';
+const STUDIO_TIME_HOME = 'packages/shared/src/studioTime.ts';
 const AGE_HOME = 'packages/shared/src/age.ts';
 const APP_PATHS_HOME = 'packages/shared/src/appPaths.ts';
 const STORAGE_BUCKETS_HOME = 'packages/shared/src/storageBuckets.ts';
@@ -82,7 +83,7 @@ describe('money has one formatter and one conversion', () => {
   });
 
   it('picks the locale for a language only in packages/shared/src/format.ts', () => {
-    const matches = (line: string) => /['"]he-IL['"]\s*:\s*['"]en-(GB|US)['"]|['"]en-(GB|US)['"]\s*:\s*['"]he-IL['"]/.test(line);
+    const matches = (line: string) => /['"]he-IL['"]\s*:\s*['"]en-[A-Z]{2}['"]|['"]en-[A-Z]{2}['"]\s*:\s*['"]he-IL['"]/.test(line);
     expect(copiesOutsideHome({ home: FORMAT_HOME, matches })).toEqual([]);
   });
 
@@ -133,6 +134,13 @@ describe('payment requests have one home', () => {
       /['"]pending['"]\s*\|\|\s*[\w.?]*status\s*===\s*['"]sent['"]/.test(line) ||
       /\[\s*['"]pending['"]\s*,\s*['"]sent['"]\s*\]/.test(line);
     expect(copiesOutsideHome({ home: JOB_PAYMENT_STATE_HOME, matches })).toEqual([]);
+  });
+});
+
+describe('studio time has one home', () => {
+  it('names the studio time zone and works out its dates only in packages/shared/src/studioTime.ts', () => {
+    const matches = (line: string) => /Asia\/Jerusalem/.test(line) || /['"]en-CA['"]/.test(line) && /timeZone|DateTimeFormat|toLocaleDateString/.test(line);
+    expect(copiesOutsideHome({ home: STUDIO_TIME_HOME, matches })).toEqual([]);
   });
 });
 

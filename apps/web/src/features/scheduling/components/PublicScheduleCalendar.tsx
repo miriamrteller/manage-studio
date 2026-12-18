@@ -14,6 +14,7 @@ import { useNextEventDate } from '../hooks/useNextEventDate';
 import { useFitViewportHeight } from '../hooks/useFitViewportHeight';
 import { makeDayCellContent, renderDayHeaderContent, shadedDayClassNames } from './calendarContent';
 import { createScheduleColorResolver } from '../lib/eventColors';
+import { STUDIO_TIME_ZONE } from '@shared/studioTime';
 
 // Hoisted to module scope so their references are stable across renders.
 // Passing fresh objects/arrays makes FullCalendar reprocess options and re-fire
@@ -149,7 +150,7 @@ export function PublicScheduleCalendar({ offerings }: PublicScheduleCalendarProp
         locales={CALENDAR_LOCALES}
         locale={i18n.language === 'en' ? 'en' : 'he'}
         direction={isRtl ? 'rtl' : 'ltr'}
-        timeZone="Asia/Jerusalem"
+        timeZone={STUDIO_TIME_ZONE}
         headerToolbar={headerToolbar}
         customButtons={customButtons}
         height={fitToScreen ? '100%' : 'auto'}

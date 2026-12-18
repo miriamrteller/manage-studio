@@ -334,12 +334,6 @@ export function suggestFormSlug(name) {
         .slice(0, 40)
         .replace(/-+$/g, '');
 }
-/** Today's date (YYYY-MM-DD) in a time zone; the studio's day decides when a form closes. */
-export function todayIn(timeZone, now = new Date()) {
-    // en-CA formats as YYYY-MM-DD.
-    return new Intl.DateTimeFormat('en-CA', { timeZone, year: 'numeric', month: '2-digit', day: '2-digit' }).format(now);
-}
-export const FORM_TIME_ZONE = 'Asia/Jerusalem';
 /** Open = switched on and not past its last day (the last day itself is still open). */
 export function leadFormIsOpen(form, today) {
     return form.active && (!form.ends_on || form.ends_on >= today);

@@ -12,6 +12,7 @@ import { withOwnMonthlyPrice } from "../email-dist/classCharge.js";
 import { isSkippedHolidayIsoDate } from "../email-dist/lib/holidays.js";
 import { parseClassReminders } from "../class-reminders.ts";
 import { amountInputFromMinor } from "../email-dist/money.js";
+import { studioDate } from "../email-dist/studioTime.js";
 
 /**
  * Term pricing loader (owner decision, 24 Nov 2026): gathers what packages/shared termPricing
@@ -30,17 +31,6 @@ const DEFAULT_RULES: TermPricingRules = {
 
 /** Statuses that count as "enrolled" this term (sisters); a withdrawn one still counts for the early price. */
 const ENROLLED_STATUSES = ["active", "pending_payment", "pending_waiver"];
-
-/** YYYY-MM-DD in Israel for an instant. */
-export function israelDate(at: Date | string = new Date()): string {
-  const d = typeof at === "string" ? new Date(at) : at;
-  return new Intl.DateTimeFormat("en-CA", {
-    timeZone: "Asia/Jerusalem",
-    year: "numeric",
-    month: "2-digit",
-    day: "2-digit",
-  }).format(d);
-}
 
 export interface LoadedTermPrice {
   price: TermPrice;
@@ -89,7 +79,7 @@ export async function loadTermPrice(
     dayOfWeek,
     termStart: season.start_date as string,
     termEnd: season.end_date as string,
-    from: israelDate(now),
+    from: studioDate(now),
     isOff: (d) => closed.has(d) || isSkippedHolidayIsoDate(d),
   });
 
@@ -142,7 +132,7 @@ export async function loadTermPrice(
 
   // Early price: when the family first enrolled (an earlier term counts too).
   const familyFirstEnrolledOn = rows
-    .map((r) => israelDate(r.created_at as string))
+    .map((r) => studioDate(new Date(r.created_at as string)))
     .sort()[0] ?? null;
 
   // Sisters: each girl's first enrolment this term, in order; this girl's place in it.

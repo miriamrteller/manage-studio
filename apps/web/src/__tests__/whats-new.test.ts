@@ -9,12 +9,12 @@ import { HELP_TOPICS } from '@/features/help/helpTopics';
 import { RELEASES, type Release } from '@/features/whats-new/releases';
 import {
   historyByMonth,
-  israelToday,
   isReleasedFor,
   monthlyArrival,
   popupItems,
 } from '@/features/whats-new/availability';
 import { isEarlyStudio } from '@/features/whats-new/earlyFeatures';
+import { studioDate } from '@shared/studioTime';
 
 type Items = Record<string, { title?: string; body?: string; action?: string }>;
 
@@ -71,7 +71,7 @@ describe('when a feature arrives', () => {
 
   it('the 1st follows Israel time, not the browser clock', () => {
     // 31 Dec 23:30 UTC is already 1 Jan in Israel.
-    expect(israelToday(new Date('2026-12-31T23:30:00Z'))).toBe('2027-01-01');
+    expect(studioDate(new Date('2026-12-31T23:30:00Z'))).toBe('2027-01-01');
   });
 });
 

@@ -22,6 +22,7 @@ import { ClientJobGalleryCard } from './ClientJobGalleryCard';
 import { ClientPhotoShop } from './ClientPhotoShop';
 import { formatCurrency, localeFor } from '@shared/format';
 import { isCollectable, outstandingMinor } from '@shared/jobPaymentRequestState';
+import { STUDIO_TIME_ZONE } from '@shared/studioTime';
 
 /**
  * ClientPortal — the photographer client's own portal (an adult client: no
@@ -255,7 +256,7 @@ function useShootDate() {
     return new Intl.DateTimeFormat(localeFor(i18n.language), {
       dateStyle: 'full',
       timeStyle: 'short',
-      timeZone: 'Asia/Jerusalem',
+      timeZone: STUDIO_TIME_ZONE,
     }).format(date);
   };
 }

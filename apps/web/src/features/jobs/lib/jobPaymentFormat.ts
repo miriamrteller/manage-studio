@@ -1,6 +1,7 @@
 import { localeFor } from '@shared/format';
 import type { JobPaymentRequestStatus } from '@shared/jobPayments';
 import { requestedMinor } from '@shared/jobPaymentRequestState';
+import { STUDIO_TIME_ZONE } from '@shared/studioTime';
 
 export function formatDueDate(isoDate: string | null, language: string): string {
   if (!isoDate) return '—';
@@ -9,7 +10,7 @@ export function formatDueDate(isoDate: string | null, language: string): string 
       day: 'numeric',
       month: 'short',
       year: 'numeric',
-      timeZone: 'Asia/Jerusalem',
+      timeZone: STUDIO_TIME_ZONE,
     }).format(new Date(`${isoDate.slice(0, 10)}T00:00:00`));
   } catch {
     return isoDate;
@@ -38,22 +39,6 @@ export function statusBadgeVariant(
 
 export function statusI18nKey(status: JobPaymentRequestStatus): string {
   return `pages.jobs.payments.status.${status}`;
-}
-
-/** Shoot date (booked_starts_at) → YYYY-MM-DD in Asia/Jerusalem for the balance due date. */
-export function isoDateInJerusalem(iso: string | null | undefined): string | null {
-  if (!iso) return null;
-  const parts = new Intl.DateTimeFormat('en-CA', {
-    timeZone: 'Asia/Jerusalem',
-    year: 'numeric',
-    month: '2-digit',
-    day: '2-digit',
-  }).formatToParts(new Date(iso));
-  const get = (t: string) => parts.find((p) => p.type === t)?.value ?? '';
-  const y = get('year');
-  const m = get('month');
-  const d = get('day');
-  return y && m && d ? `${y}-${m}-${d}` : null;
 }
 
 /**

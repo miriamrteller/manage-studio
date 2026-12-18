@@ -23,6 +23,7 @@ import { Button } from '@/components/ui/button';
 import { RecordPaymentModal } from '@/features/finance/components/RecordPaymentModal';
 import { friendlyError } from '@/lib/userError';
 import { localeFor } from '@shared/format';
+import { STUDIO_TIME_ZONE } from '@shared/studioTime';
 
 const STATUS_STYLES: Record<string, string> = {
   active: 'bg-green-100 text-green-800',
@@ -152,7 +153,7 @@ export default function AdminAppointmentsPage() {
     weekday: 'short',
     day: 'numeric',
     month: 'short',
-    timeZone: 'Asia/Jerusalem',
+    timeZone: STUDIO_TIME_ZONE,
   });
 
   function renderRows(list: AppointmentRow[]) {

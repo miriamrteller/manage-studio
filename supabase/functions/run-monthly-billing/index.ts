@@ -5,9 +5,9 @@ import { createServiceClient } from "../_shared/edge-runtime/supabase.ts";
 import { processBillingSchedule } from "../_shared/payments/renewal-billing.ts";
 import {
   currentPeriodYmJerusalem,
-  todayInJerusalem,
 } from "../_shared/payments/billing-time.ts";
 import { withMonitoring } from "../_shared/monitoring.ts";
+import { studioDate } from "../_shared/email-dist/studioTime.js";
 
 const BATCH_LIMIT = 50;
 
@@ -33,7 +33,7 @@ Deno.serve(withMonitoring("run-monthly-billing", async (req) => {
   }
 
   const service = createServiceClient();
-  const today = todayInJerusalem();
+  const today = studioDate();
   const periodYm = currentPeriodYmJerusalem();
 
   let query = service

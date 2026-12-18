@@ -5,7 +5,6 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { formatCurrency } from '@shared/format';
 import { Button } from '@/components/ui/button';
 import { useTenant } from '@/hooks/useTenant';
-import { TIMEZONE } from '@/lib/constants';
 import { useExpenseCategories } from '../hooks/useExpenses';
 import { expenseCategoryName, expenseLanguage } from '../lib/expenseCategoryName';
 import {
@@ -31,13 +30,10 @@ import { readSpreadsheet, SpreadsheetError, type SheetData } from './readSpreads
 import { FinanceImportService, type ImportResult } from './financeImportService';
 import { ImportedReceipts } from './ImportedReceipts';
 import { friendlyError } from '@/lib/userError';
+import { studioDate } from '@shared/studioTime';
 
 const SHEET_KINDS: SheetKind[] = ['mixed', 'expenses', 'income', 'receipts'];
 const NEW_CATEGORY = '__new__';
-
-function todayInJerusalem(): string {
-  return new Intl.DateTimeFormat('en-CA', { timeZone: TIMEZONE }).format(new Date());
-}
 
 interface LoadedFile {
   file: File;
@@ -173,7 +169,7 @@ export function FinanceImport() {
       sheet.rows,
       headerRow,
       { sheetKind, columns, kindValues: kindChoices, categoryChoices, dayFirst },
-      todayInJerusalem(),
+      studioDate(),
       currency,
     );
   }, [sheet, headerRow, sheetKind, columns, kindChoices, categoryChoices, dayFirst, currency]);

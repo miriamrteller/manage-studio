@@ -5,6 +5,7 @@ import { useJobPaymentRequests } from '../hooks/useJobPaymentRequests';
 import { buildBookingProgress } from '../lib/bookingProgress';
 import type { JobRow } from '../services/jobService';
 import { localeFor } from '@shared/format';
+import { STUDIO_TIME_ZONE } from '@shared/studioTime';
 
 function formatStepDate(iso: string, language: string): string {
   try {
@@ -12,7 +13,7 @@ function formatStepDate(iso: string, language: string): string {
       day: 'numeric',
       month: 'short',
       year: 'numeric',
-      timeZone: 'Asia/Jerusalem',
+      timeZone: STUDIO_TIME_ZONE,
     });
   } catch {
     return iso;

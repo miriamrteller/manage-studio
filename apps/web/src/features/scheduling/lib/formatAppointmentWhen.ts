@@ -1,4 +1,4 @@
-import { TIMEZONE } from '@/lib/constants';
+import { STUDIO_TIME_ZONE } from '@shared/studioTime';
 
 function partValue(parts: Intl.DateTimeFormatPart[], type: Intl.DateTimeFormatPartTypes): string {
   return parts.find((p) => p.type === type)?.value ?? '';
@@ -11,7 +11,7 @@ export function formatAppointmentWhen(iso: string, language: string): string {
 
   if (language === 'he') {
     const parts = new Intl.DateTimeFormat('he-IL', {
-      timeZone: TIMEZONE,
+      timeZone: STUDIO_TIME_ZONE,
       weekday: 'long',
       day: 'numeric',
       month: 'long',
@@ -25,7 +25,7 @@ export function formatAppointmentWhen(iso: string, language: string): string {
   }
 
   const parts = new Intl.DateTimeFormat('en-GB', {
-    timeZone: TIMEZONE,
+    timeZone: STUDIO_TIME_ZONE,
     weekday: 'short',
     day: 'numeric',
     month: 'short',

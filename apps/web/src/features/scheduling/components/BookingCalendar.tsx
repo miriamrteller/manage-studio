@@ -20,22 +20,14 @@ import { useNextAvailableSlot } from '../hooks/useNextAvailableSlot';
 import { makeDayCellContent, renderDayHeaderContent, shadedDayClassNames } from './calendarContent';
 import type { AvailableSlot } from '../bookingService';
 import { localeFor } from '@shared/format';
+import { STUDIO_TIME_ZONE, studioDate } from '@shared/studioTime';
 
 const CALENDAR_PLUGINS = [dayGridPlugin, timeGridPlugin, interactionPlugin];
 const CALENDAR_LOCALES = [heLocale];
 
-function jerusalemDate(d: Date): string {
-  return new Intl.DateTimeFormat('en-CA', {
-    timeZone: 'Asia/Jerusalem',
-    year: 'numeric',
-    month: '2-digit',
-    day: '2-digit',
-  }).format(d);
-}
-
 function formatSlotTime(iso: string): string {
   return new Date(iso).toLocaleTimeString([], {
-    timeZone: 'Asia/Jerusalem',
+    timeZone: STUDIO_TIME_ZONE,
     hour: '2-digit',
     minute: '2-digit',
     hourCycle: 'h23',
@@ -46,7 +38,7 @@ function formatDayHeading(isoDate: string, language: string): string {
   // Noon UTC avoids DST edge cases when formatting a calendar date.
   const d = new Date(`${isoDate}T12:00:00Z`);
   return d.toLocaleDateString(localeFor(language), {
-    timeZone: 'Asia/Jerusalem',
+    timeZone: STUDIO_TIME_ZONE,
     weekday: 'long',
     day: 'numeric',
     month: 'long',
@@ -56,7 +48,7 @@ function formatDayHeading(isoDate: string, language: string): string {
 /** Hours/minutes in Asia/Jerusalem for FullCalendar scrollToTime. */
 function jerusalemTimeParts(iso: string): { hours: number; minutes: number } {
   const parts = new Intl.DateTimeFormat('en-GB', {
-    timeZone: 'Asia/Jerusalem',
+    timeZone: STUDIO_TIME_ZONE,
     hour: '2-digit',
     minute: '2-digit',
     hour12: false,
@@ -130,7 +122,7 @@ export function BookingCalendar({
     isNarrow ? 200 : 220,
   );
   const [range, setRange] = useState<{ startDate: string; endDate: string } | null>(null);
-  const [activeDate, setActiveDate] = useState<string>(() => jerusalemDate(new Date()));
+  const [activeDate, setActiveDate] = useState<string>(() => studioDate(new Date()));
   const [fitToScreen, setFitToScreen] = useState(true);
   const nextSlotRef = useRef<AvailableSlot | null>(null);
   const didAutoNavigate = useRef(false);
@@ -162,7 +154,7 @@ export function BookingCalendar({
 
   useEffect(() => {
     if (!nextSlot) return;
-    setActiveDate(jerusalemDate(new Date(nextSlot.starts_at)));
+    setActiveDate(studioDate(new Date(nextSlot.starts_at)));
   }, [nextSlot, offeringId]);
 
   // Once: jump to the next available date (does not change month/week/day).
@@ -173,13 +165,13 @@ export function BookingCalendar({
   }, [nextSlot]);
 
   const daySlots = useMemo(
-    () => slots.filter((s) => jerusalemDate(new Date(s.starts_at)) === activeDate),
+    () => slots.filter((s) => studioDate(new Date(s.starts_at)) === activeDate),
     [slots, activeDate],
   );
 
   const timeWindow = useMemo(() => {
     if (daySlots.length > 0) return timeWindowForSlots(daySlots);
-    if (nextSlot && jerusalemDate(new Date(nextSlot.starts_at)) === activeDate) {
+    if (nextSlot && studioDate(new Date(nextSlot.starts_at)) === activeDate) {
       return timeWindowForSlots([nextSlot]);
     }
     return timeWindowForSlots([]);
@@ -192,7 +184,7 @@ export function BookingCalendar({
 
   const isRtl = i18n.language !== 'en';
   const dayCellContent = useMemo(() => makeDayCellContent(i18n.language), [i18n.language]);
-  const validRange = useMemo(() => ({ start: jerusalemDate(new Date()) }), []);
+  const validRange = useMemo(() => ({ start: studioDate(new Date()) }), []);
 
   const customButtons = useMemo(
     () => ({
@@ -207,7 +199,7 @@ export function BookingCalendar({
         click: () => {
           const slot = nextSlotRef.current;
           if (!slot || !calendarRef.current) return;
-          setActiveDate(jerusalemDate(new Date(slot.starts_at)));
+          setActiveDate(studioDate(new Date(slot.starts_at)));
           goToSlot(calendarRef.current.getApi(), slot);
         },
       },
@@ -245,9 +237,9 @@ export function BookingCalendar({
   }, [slots, selectedSlot]);
 
   function handleDatesSet(arg: DatesSetArg) {
-    const startDate = jerusalemDate(arg.start);
+    const startDate = studioDate(arg.start);
     const lastInclusive = new Date(arg.end.getTime() - 1);
-    const endDate = jerusalemDate(lastInclusive);
+    const endDate = studioDate(lastInclusive);
     setRange((prev) =>
       prev && prev.startDate === startDate && prev.endDate === endDate
         ? prev
@@ -255,28 +247,28 @@ export function BookingCalendar({
     );
 
     if (arg.view.type === 'timeGridDay') {
-      setActiveDate(jerusalemDate(arg.view.currentStart));
+      setActiveDate(studioDate(arg.view.currentStart));
       return;
     }
     setActiveDate((prev) => {
       if (prev >= startDate && prev <= endDate) return prev;
       if (nextSlot) {
-        const nextDay = jerusalemDate(new Date(nextSlot.starts_at));
+        const nextDay = studioDate(new Date(nextSlot.starts_at));
         if (nextDay >= startDate && nextDay <= endDate) return nextDay;
       }
-      const today = jerusalemDate(new Date());
+      const today = studioDate(new Date());
       if (today >= startDate && today <= endDate) return today;
       return startDate;
     });
   }
 
   function handleDateClick(arg: DateClickArg) {
-    setActiveDate(jerusalemDate(arg.date));
+    setActiveDate(studioDate(arg.date));
   }
 
   function handleEventClick(arg: EventClickArg) {
     const props = arg.event.extendedProps as { starts_at: string; ends_at: string };
-    setActiveDate(jerusalemDate(new Date(props.starts_at)));
+    setActiveDate(studioDate(new Date(props.starts_at)));
     onSelectSlot({ starts_at: props.starts_at, ends_at: props.ends_at });
   }
 
@@ -380,7 +372,7 @@ export function BookingCalendar({
           locales={CALENDAR_LOCALES}
           locale={i18n.language === 'en' ? 'en' : 'he'}
           direction={isRtl ? 'rtl' : 'ltr'}
-          timeZone="Asia/Jerusalem"
+          timeZone={STUDIO_TIME_ZONE}
           headerToolbar={headerToolbar}
           customButtons={customButtons}
           height={useFitHeight ? '100%' : 'auto'}

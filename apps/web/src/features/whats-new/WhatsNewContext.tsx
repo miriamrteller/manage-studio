@@ -4,10 +4,11 @@ import { useCurrentUser } from '@/hooks/useCurrentUser';
 import { isFirstRunStepActive, useFirstRunStepActive } from '@/lib/firstRunSteps';
 import { useAssistant } from '@/features/assistant/AssistantContext';
 import { RELEASES } from './releases';
-import { historyByMonth, israelToday, popupItems } from './availability';
+import { historyByMonth, popupItems } from './availability';
 import { useEarlyFeatures } from './useEarlyFeatures';
 import { markSeen, readSeen } from './seen';
 import { WhatsNewDialog } from './WhatsNewDialog';
+import { studioDate } from '@shared/studioTime';
 
 type WhatsNewValue = {
   /** Studio admins only. */
@@ -40,7 +41,7 @@ export function WhatsNewProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     if (!canSeeWhatsNew || isLoading || !onAdminPage || mode) return;
     if (firstRunActive || isFirstRunStepActive()) return;
-    const items = popupItems(RELEASES, israelToday(), early, readSeen(userId!));
+    const items = popupItems(RELEASES, studioDate(), early, readSeen(userId!));
     if (items.length > 0) {
       setPopup(items);
       setMode('popup');
@@ -56,7 +57,7 @@ export function WhatsNewProvider({ children }: { children: ReactNode }) {
   const openWhatsNew = useCallback(() => setMode('history'), []);
   const value = useMemo(() => ({ canSeeWhatsNew, openWhatsNew }), [canSeeWhatsNew, openWhatsNew]);
 
-  const today = israelToday();
+  const today = studioDate();
   const months: [string, typeof popup][] =
     mode === 'popup'
       ? [[today.slice(0, 7), popup]]

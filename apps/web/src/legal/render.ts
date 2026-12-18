@@ -4,6 +4,7 @@ import { fieldApplies, LEGAL_FIELDS, type BusinessStatus, type LegalDocId } from
 import { hasHealthDeclarations, insuranceStatus, stripDraftingFrame } from '@shared/legal/signed-template';
 import { personalIdentity, personalIdentityText } from '@shared/legal/personalIdentity';
 import { localeFor } from '@shared/format';
+import { STUDIO_TIME_ZONE } from '@shared/studioTime';
 
 export type LegalLang = 'he' | 'en';
 
@@ -150,7 +151,7 @@ function formatDate(iso: string | null, lang: LegalLang): string {
   const d = iso ? new Date(iso) : new Date();
   if (Number.isNaN(d.getTime())) return iso ?? '';
   return new Intl.DateTimeFormat(localeFor(lang), {
-    timeZone: 'Asia/Jerusalem',
+    timeZone: STUDIO_TIME_ZONE,
     dateStyle: 'long',
   }).format(d);
 }

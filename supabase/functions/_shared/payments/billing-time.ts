@@ -1,21 +1,9 @@
+import { STUDIO_TIME_ZONE, studioMonth } from "../email-dist/studioTime.js";
 /** Jerusalem calendar helpers for billing (Asia/Jerusalem). */
 export function nowInJerusalem(): Date {
   return new Date(
-    new Date().toLocaleString("en-US", { timeZone: "Asia/Jerusalem" }),
+    new Date().toLocaleString("en-US", { timeZone: STUDIO_TIME_ZONE }),
   );
-}
-
-export function todayInJerusalem(): string {
-  const parts = new Intl.DateTimeFormat("en-CA", {
-    timeZone: "Asia/Jerusalem",
-    year: "numeric",
-    month: "2-digit",
-    day: "2-digit",
-  }).formatToParts(new Date());
-  const y = parts.find((p) => p.type === "year")?.value ?? "1970";
-  const m = parts.find((p) => p.type === "month")?.value ?? "01";
-  const d = parts.find((p) => p.type === "day")?.value ?? "01";
-  return `${y}-${m}-${d}`;
 }
 
 export function firstOfNextMonthJerusalem(from = nowInJerusalem()): string {
@@ -30,7 +18,7 @@ export function renewalIdempotencyKey(engagementId: string, periodYm: string): s
 }
 
 export function currentPeriodYmJerusalem(): string {
-  return todayInJerusalem().slice(0, 7);
+  return studioMonth();
 }
 
 /** Dunning retry offsets from billing due date: Day 4 (+3d), Day 8 (+4d after Day 4). */

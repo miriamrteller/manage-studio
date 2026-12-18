@@ -5,7 +5,7 @@ import { Button } from '@/components/ui/button';
 import { useWorkModes } from '@/hooks/useWorkModes';
 import { useNamedForms } from '@/features/crm/hooks/useNamedForms';
 import { errorKey, sendLink } from '@/features/crm/components/SendFormSection';
-import { classLinkUrl, enrolLinkUrl, enrolReminderEmail, formLinkEmail, studioLinkEmail, todayIn, FORM_TIME_ZONE } from '@shared/index';
+import { classLinkUrl, enrolLinkUrl, enrolReminderEmail, formLinkEmail, studioLinkEmail } from '@shared/index';
 import { useTenant } from '@/hooks/useTenant';
 import { useClasses } from '@/features/classes/hooks/useClasses';
 import { tenantOrigin } from '@/lib/tenantUrl';
@@ -16,6 +16,7 @@ import { EditEmailSection } from '@/features/email-texts/EditEmailSection';
 import { useEditableEmail } from '@/features/email-texts/useEditableEmail';
 import { useIsReleased } from '@/features/whats-new/useEarlyFeatures';
 import type { EmailTextKey } from '@shared/index';
+import { studioDate } from '@shared/studioTime';
 
 type Choice =
   | { kind: 'class_link' }
@@ -70,7 +71,7 @@ export function SendLinkDialog({
   const id = useId();
   const modes = useWorkModes();
   const { forms } = useNamedForms();
-  const choices = linkChoices(modes, forms, todayIn(FORM_TIME_ZONE));
+  const choices = linkChoices(modes, forms, studioDate());
   const [value, setValue] = useState<string | null>(initialChoice ?? null);
   const chosen = choices.find((c) => c.value === (value ?? choices[0]?.value)) ?? null;
   const tenant = useTenant();

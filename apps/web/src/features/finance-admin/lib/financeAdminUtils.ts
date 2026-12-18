@@ -1,10 +1,10 @@
-import { TIMEZONE } from '@/lib/constants';
+import { studioDate } from '@shared/studioTime';
 
 export const CSV_BOM = '\uFEFF';
 
 /** e.g. payments-creativeballet-2026-06-28.csv */
 export function datedCsvFilename(prefix: string, subdomain: string, at: Date = new Date()): string {
-  const date = at.toLocaleDateString('en-CA', { timeZone: TIMEZONE });
+  const date = studioDate(at);
   return `${prefix}-${subdomain}-${date}.csv`;
 }
 

@@ -47,7 +47,7 @@ vi.mock('../../../../supabase/functions/_shared/email-client.ts', () => ({
 
 import i18n from '@/i18n/i18n';
 import BookingPage from '@/pages/BookingPage';
-import { busyDaysFrom, studioToday } from '@/features/scheduling/lib/busyDays';
+import { busyDaysFrom } from '@/features/scheduling/lib/busyDays';
 import { isShootRequest } from '@/features/crm/components/LeadsList';
 import { sendHtmlEmail } from '../../../../supabase/functions/_shared/email-client.ts';
 import {
@@ -55,6 +55,7 @@ import {
   notifyTenantOfLead,
   shootRequestConfirmUrl,
 } from '../../../../supabase/functions/_shared/crm-contract/lead-ingest-core.ts';
+import { studioDate } from '@shared/studioTime';
 
 function renderAt(ui: ReactElement, path = '/book') {
   return render(
@@ -127,7 +128,7 @@ describe('photographer Book page', () => {
   });
 
   it('a day the Google Calendar shows as busy cannot be picked', async () => {
-    const today = studioToday();
+    const today = studioDate();
     const [y, m] = [Number(today.slice(0, 4)), Number(today.slice(5, 7))];
     const next = m === 12 ? `${y + 1}-01` : `${y}-${String(m + 1).padStart(2, '0')}`;
     h.busy = [{ start: `${next}-20T00:00:00Z`, end: `${next}-21T00:00:00Z` }];

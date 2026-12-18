@@ -19,6 +19,7 @@ import {
   formatEndDate,
 } from '../service';
 import { amountInputFromMinor, majorToMinor } from '@shared/money';
+import { localeFor } from '@shared/format';
 
 const KEY = ['class-cards'];
 
@@ -161,7 +162,7 @@ export function ClassCardSettings() {
 function CardTypes({ tenantId, currency }: { tenantId: string; currency: string }) {
   const { t, i18n } = useTranslation();
   const id = useId();
-  const locale = i18n.language === 'he' ? 'he-IL' : 'en-IL';
+  const locale = localeFor(i18n.language);
   const [editing, setEditing] = useState<ClassCardType | 'new5' | 'new10' | null>(null);
 
   const types = useQuery({ queryKey: [...KEY, 'types', tenantId], queryFn: () => fetchClassCardTypes(tenantId) });

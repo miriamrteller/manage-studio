@@ -18,18 +18,19 @@ import { formatPackagePrice } from '@/lib/formatPackagePrice';
 import { PrivacyNotice } from '@/components/PrivacyNotice';
 import { ShootRequestForm } from '@/features/scheduling/components/ShootRequestForm';
 import { friendlyError } from '@/lib/userError';
+import { STUDIO_TIME_ZONE } from '@shared/studioTime';
 
 function formatWhen(slot: AvailableSlot, language: string): string {
   const start = new Date(slot.starts_at);
   const date = start.toLocaleDateString(localeFor(language), {
-    timeZone: 'Asia/Jerusalem',
+    timeZone: STUDIO_TIME_ZONE,
     weekday: 'long',
     year: 'numeric',
     month: 'long',
     day: 'numeric',
   });
   const time = start.toLocaleTimeString(localeFor(language), {
-    timeZone: 'Asia/Jerusalem',
+    timeZone: STUDIO_TIME_ZONE,
     hour: '2-digit',
     minute: '2-digit',
     hourCycle: 'h23',

@@ -11,8 +11,6 @@ export declare const SHADE_FLAGS: number;
  * `ALWAYS_SKIPPED_DESCS`, which skip regardless of this mask.
  */
 export declare const SKIP_FLAGS: number;
-/** All scheduling data is authored and displayed in Israel time. */
-export declare const ISRAEL_TIME_ZONE = "Asia/Jerusalem";
 export interface HolidayInfo {
     date: Date;
     hebrewDate: string;

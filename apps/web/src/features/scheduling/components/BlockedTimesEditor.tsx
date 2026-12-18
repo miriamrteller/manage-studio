@@ -6,9 +6,10 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Checkbox } from '@/components/ui/checkbox';
 import { ScheduleService } from '@/features/scheduling/service';
-import { blockRange, formatBlock, todayInJerusalem, type BlockDraft } from '@/features/scheduling/lib/blockTimes';
+import { blockRange, formatBlock, type BlockDraft } from '@/features/scheduling/lib/blockTimes';
 import { friendlyError } from '@/lib/userError';
 import { localeFor } from '@shared/format';
+import { studioDate } from '@shared/studioTime';
 
 /**
  * "Times you can't do": the owner takes times off her bookable hours.
@@ -19,7 +20,7 @@ export function BlockedTimesEditor({ tenant }: { tenant: Tenant }) {
   const { t, i18n } = useTranslation();
   const qc = useQueryClient();
   const locale = localeFor(i18n.language);
-  const today = todayInJerusalem();
+  const today = studioDate();
   const emptyDraft: BlockDraft = { fromDate: today, toDate: today, allDay: true, fromTime: '09:00', toTime: '12:00' };
   const [draft, setDraft] = useState<BlockDraft>(emptyDraft);
   const [note, setNote] = useState('');

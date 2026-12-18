@@ -28,6 +28,7 @@
 import { YPAY_ERROR } from "./errors.ts";
 import { minorToMajor } from "../../email-dist/money.js";
 import type { ManualPaymentMethod } from "../../email-dist/paymentMethods.js";
+import { studioDate } from "../../email-dist/studioTime.js";
 
 /** docType 108 = receipt (קבלה). */
 export const YPAY_DOC_TYPE_RECEIPT = 108;
@@ -83,12 +84,7 @@ export function ypayMajorAmount(amountMinor: number): number {
 export function ypayDocumentDate(iso: string | null | undefined): string {
   const date = iso ? new Date(iso) : new Date();
   const safe = Number.isNaN(date.getTime()) ? new Date() : date;
-  return new Intl.DateTimeFormat("en-CA", {
-    timeZone: "Asia/Jerusalem",
-    year: "numeric",
-    month: "2-digit",
-    day: "2-digit",
-  }).format(safe);
+  return studioDate(safe);
 }
 
 /** Builds the POST /document body (v2.1 "Document Generator"). Pure. */

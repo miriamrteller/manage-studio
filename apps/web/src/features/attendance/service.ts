@@ -1,4 +1,5 @@
 import { supabase } from '@/lib/supabase';
+import { studioDate } from '@shared/studioTime';
 
 export interface RegisterStudent {
   person_id: string;
@@ -85,7 +86,7 @@ export async function clearCashCollected(offeringId: string, date: string, perso
 
 /** Today if the class runs today, otherwise the last day it ran (weekly classes), YYYY-MM-DD in studio time. */
 export function lastSessionDate(dayOfWeek: number | null, now: Date = new Date()): string {
-  const today = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Jerusalem' }).format(now);
+  const today = studioDate(now);
   if (dayOfWeek == null) return today;
   const d = new Date(`${today}T12:00:00Z`);
   const back = (d.getUTCDay() - dayOfWeek + 7) % 7;
