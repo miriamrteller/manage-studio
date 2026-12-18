@@ -258,8 +258,8 @@ comes back, and names the file and line.
 - All use `STUDIO_TIME_ZONE`, `studioDate`, `studioMonth` and
   `studioDateAndHour` in `packages/shared/src/studioTime.ts` now, and a guard
   keeps the zone and the date sums there.
-- Seven class card, home page and payment email screens picked their own
-  `'en-IL'` locale, which the locale guard did not catch. They use `localeFor`
+- Nine places (class cards, the home page and two payment emails) picked
+  their own `'en-IL'` locale, which the locale guard did not catch. They use `localeFor`
   like the rest, and the guard now catches any `en-XX`.
 
 ## Next
