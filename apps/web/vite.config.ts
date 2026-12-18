@@ -33,8 +33,8 @@ function denoNpmImportMap() {
       if (source === 'zod') {
         return zodEntry;
       }
-      // supabase/functions/_shared/holidays.ts imports npm:@hebcal/core@^6.6.0. That
-      // file lives outside apps/web, so bare-specifier resolution (walking up from the
+      // The email-dist bundle imports npm:@hebcal/core@^6.6.0. That bundle
+      // lives outside apps/web, so bare-specifier resolution (walking up from the
       // importer's directory) never reaches apps/web/node_modules under pnpm's strict,
       // non-hoisted layout. Resolve to an absolute path, same as the zod entry above.
       if (source === '@hebcal/core' || /^npm:@hebcal\/core(@.*)?$/.test(source)) {

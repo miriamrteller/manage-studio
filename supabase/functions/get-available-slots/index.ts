@@ -19,7 +19,7 @@ import { handleOptions, jsonResponse, internalError } from "../_shared/edge-runt
 import { createServiceClient } from "../_shared/edge-runtime/supabase.ts";
 import { freeBusy, getValidAccessToken } from "../_shared/google-calendar.ts";
 import type { BusyInterval } from "../_shared/email-dist/calendar.js";
-import { filterHolidayDates } from "../_shared/holidays.ts";
+import { filterHolidayDates } from "../_shared/email-dist/lib/holidays.js";
 import { withMonitoring } from "../_shared/monitoring.ts";
 
 interface Slot {

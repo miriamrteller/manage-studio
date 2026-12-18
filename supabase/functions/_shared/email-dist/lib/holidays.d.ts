@@ -54,4 +54,17 @@ export declare function getSkippedHolidayDates(start: Date, end: Date): Date[];
 export declare function getHolidayInfo(date: Date): HolidayInfo[];
 /** Coarse category label used by exports and the admin calendar legend. */
 export declare function categoryFromFlags(eventFlags: number): string;
+/** True when a `YYYY-MM-DD` Israel date is a shaded holiday. Invalid input → false. */
+export declare function isHolidayIsoDate(isoDate: string): boolean;
+/**
+ * True when a `YYYY-MM-DD` Israel date has no classes or bookings: the canonical
+ * "no bookable slots today" predicate, matching `DayShade.isSkipped` on the calendar.
+ * Invalid input → false.
+ */
+export declare function isSkippedHolidayIsoDate(isoDate: string): boolean;
+/**
+ * Drops skipped holidays from a `YYYY-MM-DD` list, except dates with an explicit
+ * session override: an admin who adds a session on a holiday wins.
+ */
+export declare function filterHolidayDates(dates: string[], overrideDates: Iterable<string>): string[];
 //# sourceMappingURL=holidays.d.ts.map

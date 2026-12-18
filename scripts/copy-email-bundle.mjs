@@ -34,6 +34,26 @@ function addSelfTypes(dir) {
 }
 addSelfTypes(dest);
 
+// Most functions' own deno.json maps do not list these packages, so a bare import of
+// them would not resolve. Point the bundle straight at npm, at the version
+// supabase/functions/import_map.json pins.
+const NPM_DIRECT = ['@hebcal/core'];
+const pinned = JSON.parse(readFileSync(join(root, 'supabase/functions/import_map.json'), 'utf8')).imports;
+function pointAtNpm(dir) {
+  for (const entry of readdirSync(dir, { withFileTypes: true })) {
+    const path = join(dir, entry.name);
+    if (entry.isDirectory()) { pointAtNpm(path); continue; }
+    if (!/\.(js|d\.ts)$/.test(entry.name)) continue;
+    const code = readFileSync(path, 'utf8');
+    const pointed = NPM_DIRECT.reduce(
+      (text, pkg) => text.replaceAll(`'${pkg}'`, JSON.stringify(pinned[pkg])).replaceAll(`"${pkg}"`, JSON.stringify(pinned[pkg])),
+      code,
+    );
+    if (pointed !== code) writeFileSync(path, pointed);
+  }
+}
+pointAtNpm(dest);
+
 // Pre-render HTML shells (React Email cannot run reliably in Deno Edge).
 await import(pathToFileURL(join(dirname(fileURLToPath(import.meta.url)), 'build-auth-email-shells.mjs')).href);
 await import(pathToFileURL(join(dirname(fileURLToPath(import.meta.url)), 'build-payment-email-shells.mjs')).href);

@@ -3,27 +3,26 @@
  * Spec test IDs T-20, T-21, T-22.
  *
  * Run: deno test --allow-net supabase/functions/get-available-slots/index.test.ts
- * (CI runs the Vitest mirror in apps/web/src/__tests__/holiday-slot-filter.test.ts;
- * this file exercises the same pure functions under the real Deno + npm: resolution,
- * which is also the cheapest way to verify `npm:@hebcal/core` works in the edge runtime.)
+ * (apps/web/src/__tests__/holiday-slot-filter.test.ts covers the same rules in Vitest;
+ * this file runs them through the email-dist bundle under real Deno + npm: resolution,
+ * the cheapest check that the bundle's `@hebcal/core` import works in the edge runtime.)
  *
  * T-22 note: the end-to-end override path (offering_sessions row → date stays bookable →
  * RPC returns slots) needs a linked Supabase environment and is therefore a HITL gate.
  * The pure override logic is fully covered here via `filterHolidayDates`.
  */
 import { assertEquals } from "https://deno.land/std@0.224.0/assert/mod.ts";
-import { filterHolidayDates, isHoliday, isHolidayIsoDate } from "../_shared/holidays.ts";
+import { filterHolidayDates, isHolidayIsoDate } from "../_shared/email-dist/lib/holidays.js";
 
 // T-20: Rosh Hashana 5786 → no slots for that date.
 Deno.test("T-20 Rosh Hashana (2025-09-23) is filtered out", () => {
-  assertEquals(isHoliday(new Date("2025-09-23")), true);
   assertEquals(isHolidayIsoDate("2025-09-23"), true);
   assertEquals(filterHolidayDates(["2025-09-23"], []), []);
 });
 
 // T-21: a regular day keeps its slots.
 Deno.test("T-21 a regular day (2024-11-15) is kept", () => {
-  assertEquals(isHoliday(new Date("2024-11-15")), false);
+  assertEquals(isHolidayIsoDate("2024-11-15"), false);
   assertEquals(filterHolidayDates(["2024-11-15"], []), ["2024-11-15"]);
 });
 

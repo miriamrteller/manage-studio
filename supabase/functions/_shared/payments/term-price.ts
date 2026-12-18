@@ -9,7 +9,7 @@ import {
   type TermPricingRules,
 } from "../email-dist/termPricing.js";
 import { withOwnMonthlyPrice } from "../email-dist/classCharge.js";
-import { isSkippedHolidayIsoDate } from "../holidays.ts";
+import { isSkippedHolidayIsoDate } from "../email-dist/lib/holidays.js";
 import { parseClassReminders } from "../class-reminders.ts";
 import { amountInputFromMinor } from "../email-dist/money.js";
 
