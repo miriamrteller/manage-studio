@@ -18,6 +18,7 @@ import { useOwed } from '@/features/finance-admin/hooks/useOwed';
 import { owedTotalMinor } from '@shared/owed';
 import { useIsReleased } from '@/features/whats-new/useEarlyFeatures';
 import { studioDate } from '@shared/studioTime';
+import { languageOf } from '@shared/i18n/languages';
 
 const WEEK_MS = 7 * 24 * 60 * 60 * 1000;
 
@@ -122,7 +123,7 @@ function useNeedsYouItems(enrolments: EnrolmentCounts | undefined): NeedsYouItem
   }
 
   if (projects) {
-    const he = i18n.language.startsWith('he');
+    const he = languageOf(i18n.language) === 'he';
     const word = (w: string) => (he ? w : w.toLowerCase());
     add('coming_up', liveJobs.filter((j) => isWithinAWeek(j)).length, '/admin/projects', {
       thing: word(labels.engagement.singular),

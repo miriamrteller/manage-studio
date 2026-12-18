@@ -1,5 +1,6 @@
 import type { StudioProfile } from '@shared/index';
 import type { LogoTone } from '../lib/theme/logoTone';
+import type { Language } from '@shared/i18n/languages';
 
 export type TenantWhiteLabel = {
   primary_color: string;
@@ -15,8 +16,8 @@ export type TenantConfig = {
   id: string;
   name: string;
   subdomain: string;
-  language: 'he' | 'en';
-  language_default?: 'he' | 'en';
+  language: Language;
+  language_default?: Language;
   country: 'IL' | 'US';
   currency: string;
   white_label?: TenantWhiteLabel;
@@ -78,7 +79,7 @@ export type UserProfile = {
   full_name?: string;
   avatar_url?: string;
   role: string[];
-  language?: 'he' | 'en';
+  language?: Language;
   tenant_id?: string;
   person_id?: string;
   /** The studio's "OpalSwift support" login (platform owner after the confirm step). */

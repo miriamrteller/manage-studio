@@ -21,6 +21,7 @@ import { makeDayCellContent, renderDayHeaderContent, shadedDayClassNames } from 
 import type { AvailableSlot } from '../bookingService';
 import { localeFor } from '@shared/format';
 import { STUDIO_TIME_ZONE, studioDate } from '@shared/studioTime';
+import { languageOf } from '@shared/i18n/languages';
 
 const CALENDAR_PLUGINS = [dayGridPlugin, timeGridPlugin, interactionPlugin];
 const CALENDAR_LOCALES = [heLocale];
@@ -370,7 +371,7 @@ export function BookingCalendar({
           initialView="dayGridMonth"
           initialDate={nextSlot.starts_at}
           locales={CALENDAR_LOCALES}
-          locale={i18n.language === 'en' ? 'en' : 'he'}
+          locale={languageOf(i18n.language, 'he')}
           direction={isRtl ? 'rtl' : 'ltr'}
           timeZone={STUDIO_TIME_ZONE}
           headerToolbar={headerToolbar}

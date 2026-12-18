@@ -87,7 +87,7 @@ Deno.serve(withMonitoring("send-card-link", async (req) => {
     personId: recipient?.personId ?? result.personId,
     tenantDefault: (tenant?.language_default as string | null) ?? null,
   });
-  const own = ownWordsFor((tenant as { email_texts?: unknown } | null)?.email_texts, "card_link", language === "he" ? "he" : "en");
+  const own = ownWordsFor((tenant as { email_texts?: unknown } | null)?.email_texts, "card_link", language);
   const sender = (() => {
     try {
       return tenant ? resolveTenantSender(tenant as unknown as TenantSenderInput) : null;

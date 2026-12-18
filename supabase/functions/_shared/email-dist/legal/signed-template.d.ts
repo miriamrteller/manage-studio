@@ -1,5 +1,5 @@
 import { SIGNED_TEMPLATE_FILES } from './signed-template-sources.js';
-export type LegalLang = 'he' | 'en';
+import type { Language } from '../i18n/languages.js';
 /**
  * Drop the drafting frame: the leading "Draft, not legal advice" quote block and
  * the notes after the last `---` (the same rule as the marketing site).
@@ -20,7 +20,7 @@ export interface SignedFormSpec {
     addon?: SignedDocId;
     /** Health declarations: who signs this version (picked by the participant's age). */
     audience?: SignedAudience;
-    title: Record<LegalLang, string>;
+    title: Record<Language, string>;
 }
 /** The add-on documents a studio's agreement can carry (verticals.legal_addon). */
 export declare const ADDON_DOCS: {
@@ -68,7 +68,7 @@ export declare function isShippedLegalAddon(legalAddon: string | null | undefine
  */
 export declare function insuranceStatus(profile: Record<string, string | undefined> | null | undefined): 'insured' | 'none';
 export interface SignedTemplateContext {
-    lang: LegalLang;
+    lang: Language;
     tenantName: string;
     contactEmail: string;
     profile: Record<string, string | undefined>;
@@ -80,7 +80,7 @@ export interface SignedTemplateContext {
 /** Markdown → the plain text the signing step shows (it renders text, not markdown). */
 export declare function markdownToPlainText(md: string): string;
 /** The template source for a document and language (bundled from docs/legal). */
-export declare function signedTemplateSource(doc: SignedDocId, lang: LegalLang): string;
+export declare function signedTemplateSource(doc: SignedDocId, lang: Language): string;
 /** One filled form, ready to store as an active consent template. */
 export interface StudioSignedForm {
     key: string;
@@ -97,7 +97,7 @@ export declare function prepareSignedForm(form: SignedFormSpec, ctx: SignedTempl
  * health declaration's Declaration list tells the signer so, as part of the
  * text they sign (sealed with it). No extra step. Awaiting lawyer review.
  */
-export declare const NO_INSURANCE_DECLARATION: Record<LegalLang, string>;
+export declare const NO_INSURANCE_DECLARATION: Record<Language, string>;
 /** Fill a signed document's placeholders and turn it into plain text. */
 export declare function fillSignedText(markdown: string, ctx: SignedTemplateContext): string;
 //# sourceMappingURL=signed-template.d.ts.map

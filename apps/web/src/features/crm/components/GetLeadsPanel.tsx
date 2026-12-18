@@ -18,6 +18,7 @@ import { WEBSITE_PLATFORMS, WEBSITE_PLATFORM_NAMES, WEBSITE_STEPS } from '@share
 import { EmailInstructionsForm, SendFormSection } from './SendFormSection';
 import { markFirstLeadsStep } from '../lib/firstLeads';
 import { InfoTip } from '@/components/ui/InfoTip';
+import { languageOf, otherLanguage, type Language } from '@shared/i18n/languages';
 
 /** Copy text; returns false when the clipboard is not available (the text stays selectable). */
 async function copyText(value: string): Promise<boolean> {
@@ -51,7 +52,7 @@ export function GetLeadsPanel({
   const id = useId();
   const [status, setStatus] = useState('');
   const [busy, setBusy] = useState<string | null>(null);
-  const lang: 'en' | 'he' = i18n.language?.startsWith('he') ? 'he' : 'en';
+  const lang: Language = languageOf(i18n.language);
   const origin = window.location.origin;
   const studio = tenant?.name || tenant?.subdomain || '';
 
@@ -97,7 +98,7 @@ export function GetLeadsPanel({
   };
 
   const posterContent = (): PosterContent => {
-    const other = lang === 'he' ? 'en' : 'he';
+    const other = otherLanguage(lang);
     return {
       studioName: studio,
       formTitle: target.title ?? null,
@@ -281,7 +282,6 @@ export function GetLeadsPanel({
     </section>
   );
 }
-
 
 function ChannelRow({
   channel,

@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/button';
 import { useTenant } from '@/hooks/useTenant';
 import { buildEmbedSnippet, type EmbedLanguage } from '@/features/crm/lib/inquiryTags';
+import { parseLanguage } from '@shared/i18n/languages';
 
 /**
  * Settings → "Enquiry form on your website": a copy-paste <iframe> for the
@@ -82,7 +83,7 @@ export function WebsiteFormSettings({
             id={`${id}-lang`}
             className="w-full border rounded px-3 py-2"
             value={lang ?? ''}
-            onChange={(e) => setLang(e.target.value === 'en' || e.target.value === 'he' ? e.target.value : null)}
+            onChange={(e) => setLang(parseLanguage(e.target.value))}
           >
             <option value="">{t('settings.website_form.language_default')}</option>
             <option value="en">{t('settings.website_form.language_en')}</option>

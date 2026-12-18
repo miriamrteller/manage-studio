@@ -19,6 +19,7 @@ import {
 } from '@/legal/lawyerDocuments';
 import { LawyerDocumentsList, packDocumentLabelKey } from './LawyerDocumentsList';
 import { localeFor } from '@shared/format';
+import { languageOf } from '@shared/i18n/languages';
 
 export interface LegalPackPanelProps {
   tenantId: string;
@@ -90,7 +91,7 @@ export function LegalPackPanel({ tenantId, mode, detailsHref, offerUploads }: Le
       }
       const { error } = await supabase.rpc('acknowledge_studio_legal_pack', {
         p_version: confirmed.version,
-        p_language: i18n.language?.startsWith('he') ? 'he' : 'en',
+        p_language: languageOf(i18n.language),
         p_drafts: drafts,
       });
       if (error) throw error;
@@ -105,7 +106,7 @@ export function LegalPackPanel({ tenantId, mode, detailsHref, offerUploads }: Le
   });
 
   const acknowledgedAt = legal?.packAcknowledgedAt ?? null;
-  const lang = i18n.language?.startsWith('he') ? 'he' : 'en';
+  const lang = languageOf(i18n.language);
   // Confirming publishes the documents, so the details they are filled from must be there first.
   const missing = legal ? missingLegalDetails(legal.vertical, profile, 'confirm', null, { teachesClasses: legal.teachesClasses !== false, healthDeclarations: legal.healthDeclarations }) : [];
   const doc = t(`legal.pack.doc.${signedDocNoun(legal?.vertical)}`);

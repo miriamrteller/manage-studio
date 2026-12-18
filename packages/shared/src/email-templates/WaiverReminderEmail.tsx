@@ -2,11 +2,12 @@ import React from 'react';
 import { Button, Text } from '@react-email/components';
 import BaseEmailTemplate, { type EmailColorConfig, type EmailFooterStrings } from './BaseEmailTemplate.js';
 import { localeFor } from '../format.js';
+import type { Language } from '../i18n/languages.js';
 
 interface WaiverReminderEmailProps {
   schoolName: string;
   schoolLogoUrl?: string;
-  language: 'en' | 'he';
+  language: Language;
   colors?: EmailColorConfig;
   footerStrings?: EmailFooterStrings;
   strings?: {

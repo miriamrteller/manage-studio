@@ -1,23 +1,10 @@
 import { useCallback, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import {
-  checkEmailWords,
-  cleanEmailText,
-  EMAIL_TEXT_SLOTS,
-  emailSlotMax,
-  emptyEmailTextSet,
-  isCriticalEmailTextWarning,
-  parseEmailTexts,
-  standardEmailWords,
-  type EmailTextKey,
-  type EmailTextSet,
-  type EmailTextSlot,
-  type EmailTextWarning,
-  type EmailWordsLang,
-} from '@shared/index';
+import { checkEmailWords, cleanEmailText, EMAIL_TEXT_SLOTS, emailSlotMax, emptyEmailTextSet, isCriticalEmailTextWarning, parseEmailTexts, standardEmailWords, type EmailTextKey, type EmailTextSet, type EmailTextSlot, type EmailTextWarning } from '@shared/index';
 import { useTenant } from '@/hooks/useTenant';
 import { useIsReleased } from '@/features/whats-new/useEarlyFeatures';
 import { saveEmailTexts, translateWords, useEmailTexts } from './emailTextService';
+import { languageOf, otherLanguage, type Language } from '@shared/i18n/languages';
 
 type PerSlot<T> = Record<EmailTextSlot, T>;
 
@@ -68,8 +55,8 @@ export function useEditableEmail(key: EmailTextKey | null, enabled = true) {
   const { i18n } = useTranslation();
   const tenant = useTenant();
   const studio = tenant?.name || tenant?.subdomain || '';
-  const lang: EmailWordsLang = i18n.language?.startsWith('he') ? 'he' : 'en';
-  const other: EmailWordsLang = lang === 'he' ? 'en' : 'he';
+  const lang: Language = languageOf(i18n.language);
+  const other: Language = otherLanguage(lang);
   const query = useEmailTexts(enabled && key !== null);
   const saved = useMemo(() => (key ? parseEmailTexts(query.data, key) : emptyEmailTextSet()), [query.data, key]);
   const standard = useMemo(() => (key ? standardEmailWords(key, studio) : emptyEmailTextSet()), [key, studio]);

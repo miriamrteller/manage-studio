@@ -5,6 +5,7 @@ import { useQuery } from '@tanstack/react-query';
 import { useAuthSession } from '@/hooks/useAuth';
 import { buildLegalPack, type LegalPackSection } from '@/legal/legalPack';
 import { fetchTenantLegalProfile } from '@/legal/useLegalDocument';
+import type { Language } from '@shared/i18n/languages';
 
 const LANGS = ['en', 'he'] as const;
 
@@ -38,7 +39,7 @@ const COVER = {
   },
 };
 
-function SectionBody({ section, lang }: { section: LegalPackSection; lang: 'en' | 'he' }) {
+function SectionBody({ section, lang }: { section: LegalPackSection; lang: Language }) {
   const body = section.body[lang];
   if (body.html) {
     // renderLegalHtml escapes studio values; the templates are ours.

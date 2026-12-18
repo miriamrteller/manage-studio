@@ -8,6 +8,7 @@ import {
   EmailPrimaryButton,
   EmailWarningText,
 } from './primitives/index.js';
+import type { Language } from '../i18n/languages.js';
 
 export interface MagicLinkEmailProps {
   schoolName: string;
@@ -17,7 +18,7 @@ export interface MagicLinkEmailProps {
   otpCode?: string;
   expiresInMinutes?: number;
   recipientName?: string;
-  language: 'en' | 'he';
+  language: Language;
   colors?: EmailColorConfig;
   footerStrings?: EmailFooterStrings;
   strings?: {

@@ -2,6 +2,7 @@ import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/lib/supabase';
 import type { VerticalId } from '@shared/config/tenant-presets';
 import { tenantHasEnrolmentTerms, type TenantLegalProfile } from './useLegalDocument';
+import { languageOf, type Language } from '@shared/i18n/languages';
 
 /**
  * Lawyer-reviewed versions of a studio's legal documents (legal pack, part 2).
@@ -22,7 +23,7 @@ export const MAX_LEGAL_PDF_BYTES = 10 * 1024 * 1024;
 
 export interface LawyerDocument {
   document: UploadableDoc;
-  language: 'he' | 'en';
+  language: Language;
   kind: 'pdf' | 'text';
   content: string | null;
   storagePath: string | null;
@@ -46,7 +47,7 @@ export async function fetchLawyerDocuments(tenantId: string): Promise<LawyerDocu
   if (error) throw error;
   return ((data ?? []) as Array<Record<string, unknown>>).map((row) => ({
     document: row.document as UploadableDoc,
-    language: row.language === 'en' ? 'en' : 'he',
+    language: languageOf(row.language, 'he'),
     kind: row.kind === 'pdf' ? 'pdf' : 'text',
     content: (row.content as string | null) ?? null,
     storagePath: (row.storage_path as string | null) ?? null,
@@ -134,7 +135,7 @@ function randomId(): string {
 export async function uploadLawyerPdf(
   tenantId: string,
   document: UploadableDoc,
-  language: 'he' | 'en',
+  language: Language,
   file: File,
 ): Promise<void> {
   if (file.type !== 'application/pdf') throw new Error('legal_document_not_pdf');
@@ -155,7 +156,7 @@ export async function uploadLawyerPdf(
 }
 
 /** Store the lawyer's edited text as the document's current version. */
-export async function saveLawyerText(document: UploadableDoc, language: 'he' | 'en', content: string): Promise<void> {
+export async function saveLawyerText(document: UploadableDoc, language: Language, content: string): Promise<void> {
   const { error } = await supabase.rpc('save_tenant_legal_document', {
     p_document: document,
     p_language: language,

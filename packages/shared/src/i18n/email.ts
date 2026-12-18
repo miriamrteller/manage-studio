@@ -10,7 +10,7 @@ import heTemplates from './email-templates-he.json' with { type: 'json' };
 import enFormDocuments from './email-form-documents-en.json' with { type: 'json' };
 import heFormDocuments from './email-form-documents-he.json' with { type: 'json' };
 import { z } from 'zod';
-import { SUPPORTED_LANGUAGES, type EmailLanguage } from './languages.js';
+import type { Language } from './languages.js';
 
 /**
  * Supported template names
@@ -48,8 +48,6 @@ export const EMAIL_TEMPLATE_NAMES = {
 
 export type EmailTemplateName = typeof EMAIL_TEMPLATE_NAMES[keyof typeof EMAIL_TEMPLATE_NAMES];
 
-export { SUPPORTED_LANGUAGES, type EmailLanguage } from './languages.js';
-
 /**
  * Get email template strings for a specific template and language
  * @param language - 'en' or 'he'
@@ -62,7 +60,7 @@ export { SUPPORTED_LANGUAGES, type EmailLanguage } from './languages.js';
  * const greeting = otpStrings.greeting_hello; // "שלום,"
  */
 export function getEmailStrings(
-  language: EmailLanguage,
+  language: Language,
   templateName: EmailTemplateName,
 ): Record<string, unknown> {
   const templates = language === 'he' ? heTemplates : enTemplates;
@@ -83,7 +81,7 @@ export function getEmailStrings(
  * @param language - 'en' or 'he'
  * @returns Footer string object
  */
-export function getEmailFooterStrings(language: EmailLanguage): Record<string, unknown> {
+export function getEmailFooterStrings(language: Language): Record<string, unknown> {
   const templates = language === 'he' ? heTemplates : enTemplates;
   const footer = (templates as Record<string, unknown>).base;
 
@@ -92,15 +90,6 @@ export function getEmailFooterStrings(language: EmailLanguage): Record<string, u
   }
 
   return footer as Record<string, unknown>;
-}
-
-/**
- * Validate that a language code is supported
- * @param language - Language to validate
- * @returns true if language is supported
- */
-export function isValidEmailLanguage(language: unknown): language is EmailLanguage {
-  return typeof language === 'string' && SUPPORTED_LANGUAGES.includes(language as EmailLanguage);
 }
 
 /**
@@ -208,7 +197,7 @@ export function formDocumentForVertical(vertical: string | null | undefined): Fo
  * it for health declarations and contracts.
  */
 export function getEmailStringsForDocument(
-  language: EmailLanguage,
+  language: Language,
   templateName: EmailTemplateName,
   kind: FormDocumentKind,
 ): Record<string, unknown> {

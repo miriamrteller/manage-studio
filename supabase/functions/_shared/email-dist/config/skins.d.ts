@@ -1,6 +1,7 @@
-import type { EntityKey, EntityLabelLocale, EntityLabels, VerticalId } from './tenant-presets.js';
+import type { EntityKey, EntityLabels, VerticalId } from './tenant-presets.js';
 import type { PaymentFlow, StudioProfile } from './studio-profile.js';
 import { type PresetKey } from '../leadForm.js';
+import { type Language } from '../i18n/languages.js';
 /** Any skin id (tenants.skin / verticals.id). Built-in ones are also a VerticalId. */
 export type SkinId = string;
 export declare const BUILT_IN_SKINS: readonly VerticalId[];
@@ -21,7 +22,7 @@ export interface SkinSwitches {
     /** The health-declaration setting (being added in another change); optional until then. */
     healthDeclaration?: boolean;
 }
-export type SkinLabels = Partial<Record<EntityLabelLocale, Partial<EntityLabels>>>;
+export type SkinLabels = Partial<Record<Language, Partial<EntityLabels>>>;
 export interface Skin {
     id: SkinId;
     nameEn: string;
@@ -67,7 +68,7 @@ export declare function toSkinRow(skin: Skin): {
 /** Problems that stop a skin from being saved (keys for the form's messages). */
 export declare function skinErrors(skin: Skin): string[];
 /** The skin's own main-noun wording. Empty for built-in skins: their code wording stays. */
-export declare function skinLabelsFor(skin: Pick<Skin, 'id' | 'labels'> | null | undefined, locale: EntityLabelLocale): Partial<EntityLabels>;
+export declare function skinLabelsFor(skin: Pick<Skin, 'id' | 'labels'> | null | undefined, locale: Language): Partial<EntityLabels>;
 /** The business profile the wizard prefills for a skin; missing switches keep the fallback. */
 export declare function profileFromSkin(skin: Pick<Skin, 'switches'>, fallback: StudioProfile): StudioProfile;
 /** The live skin a marketing industry page points to (by page slug), if any. */

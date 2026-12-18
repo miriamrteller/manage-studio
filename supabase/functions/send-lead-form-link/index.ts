@@ -25,6 +25,7 @@ import {
 } from "../_shared/crm-contract/lead-link-guard.ts";
 import { INVITE_TTL_DAYS, inviteTokenHash, inviteUrl, newInviteToken } from "../_shared/lead-form-invite.ts";
 import { studioDate } from "../_shared/email-dist/studioTime.js";
+import { languageOf } from "../_shared/email-dist/i18n/languages.js";
 
 /**
  * send-lead-form-link — a studio admin emails, from the studio:
@@ -122,7 +123,7 @@ Deno.serve(withMonitoring("send-lead-form-link", async (req) => {
   const rootDomain = Deno.env.get("APP_ROOT_DOMAIN")?.trim();
   if (!rootDomain) return jsonResponse({ error: "APP_ROOT_DOMAIN is not configured" }, 500);
   const formOrigin = `https://${tenant.subdomain}.${rootDomain}`;
-  const lang = body.lang ?? (tenant.language_default === "he" ? "he" : "en");
+  const lang = body.lang ?? languageOf(tenant.language_default);
   const studio = (tenant.name as string) || (tenant.subdomain as string);
 
   let formPath = "/inquire";

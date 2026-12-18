@@ -1,10 +1,11 @@
-import { EMAIL_TEMPLATE_NAMES, type EmailLanguage, type EmailTemplateName } from '../i18n/email.js';
-export type { EmailTemplateName, EmailLanguage };
+import { EMAIL_TEMPLATE_NAMES, type EmailTemplateName } from '../i18n/email.js';
+import type { Language } from '../i18n/languages.js';
+export type { EmailTemplateName, Language };
 export { EMAIL_TEMPLATE_NAMES };
 export declare function isSupportedEmailTemplate(name: string): name is EmailTemplateName;
 export interface RenderEmailTemplateInput {
     templateName: EmailTemplateName;
-    language: EmailLanguage;
+    language: Language;
     schoolName: string;
     schoolLogoUrl?: string;
     /** Tenant primary/accent from DB */

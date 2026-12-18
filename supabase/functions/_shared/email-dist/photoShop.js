@@ -6,6 +6,7 @@
  * Both are checked on the same carts: supabase/tests/photo-shop/carts.json.
  * Minor units throughout (agorot).
  */
+import { languageOf } from './i18n/languages.js';
 /**
  * Total for `photoCount` new photos. With `allPhotos`, `photoCount` must be
  * every photo in the gallery not bought yet; the total is then the "all photos"
@@ -78,6 +79,6 @@ export function photoCartGrandTotal(prices, digitalCount, productPricesMinor, al
 }
 /** "Canvas print · 20x30 cm" in the client's language. */
 export function photoProductLabel(p, language) {
-    const name = language.startsWith('he') ? p.name_he : p.name_en;
+    const name = languageOf(language) === 'he' ? p.name_he : p.name_en;
     return p.size ? `${name} · ${p.size}` : name;
 }

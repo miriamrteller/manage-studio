@@ -2,6 +2,7 @@ import React from 'react';
 import BaseEmailTemplate, { type EmailColorConfig, type EmailFooterStrings } from '../BaseEmailTemplate.js';
 import { EmailDetailsTable, EmailMutedText, EmailParagraph, EmailPrimaryButton } from '../primitives/index.js';
 import { interpolateTemplate } from '../../i18n/email.js';
+import type { Language } from '../../i18n/languages.js';
 
 /**
  * Shared body for the photographer automatic emails (quote sent, booking
@@ -11,7 +12,7 @@ import { interpolateTemplate } from '../../i18n/email.js';
 export interface ShootEmailCommonProps {
   schoolName: string;
   schoolLogoUrl?: string;
-  language: 'en' | 'he';
+  language: Language;
   colors?: EmailColorConfig;
   footerStrings?: EmailFooterStrings;
   strings?: Record<string, unknown>;

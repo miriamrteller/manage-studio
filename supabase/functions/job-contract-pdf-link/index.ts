@@ -22,6 +22,7 @@ import {
   type RegeneratedContractPdf,
 } from "../_shared/contract-pdf/evidence.ts";
 import { withMonitoring } from "../_shared/monitoring.ts";
+import { languageOf } from "../_shared/email-dist/i18n/languages.js";
 
 const LINK_TTL_SECONDS = 10 * 60;
 
@@ -58,7 +59,7 @@ Deno.serve(withMonitoring("job-contract-pdf-link", async (req) => {
     const job = await loadJobContractContext(service, {
       tenantId,
       engagementId,
-      language: tenantRow?.language_default === "he" ? "he" : "en",
+      language: languageOf(tenantRow?.language_default),
     });
 
     // The sealed PDF, or — when the PDF failed at signing — the one the admin

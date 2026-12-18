@@ -121,7 +121,7 @@ Deno.serve(withMonitoring("photo-shop-link", async (req) => {
       url,
       days: LINK_DAYS,
       // The studio's own words (owner, 17 Dec 2026).
-      words: ownWordsFor(t.email_texts, "shop_link", language === "he" ? "he" : "en"),
+      words: ownWordsFor(t.email_texts, "shop_link", language),
     });
     emailed = await sendLoggedAnnouncement(service, {
       tenant: t,

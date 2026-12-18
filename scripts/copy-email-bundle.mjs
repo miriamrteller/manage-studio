@@ -18,7 +18,7 @@ cpSync(src, dest, { recursive: true });
 console.log(`Copied email bundle: ${src} -> ${dest}`);
 
 // Point Deno at each module's emitted .d.ts. Without this, `deno check` sees
-// the bundle as untyped JS and type-only exports (EmailLanguage, ...) vanish.
+// the bundle as untyped JS and type-only exports (Language, ...) vanish.
 // Comment only; no runtime effect.
 function addSelfTypes(dir) {
   for (const entry of readdirSync(dir, { withFileTypes: true })) {

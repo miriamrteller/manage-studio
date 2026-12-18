@@ -170,7 +170,7 @@ Deno.serve(withMonitoring("send-admin-waiver-link", async (req) => {
       personId: engagement.person_id as string,
       tenantDefault: tenant.language_default as string | null,
     });
-    const own = ownWordsFor((tenant as { email_texts?: unknown } | null)?.email_texts, "waiver_link", language === "he" ? "he" : "en");
+    const own = ownWordsFor((tenant as { email_texts?: unknown } | null)?.email_texts, "waiver_link", language);
     const className = (offering?.name as string | null) ?? "your class";
 
     let emailSent = false;

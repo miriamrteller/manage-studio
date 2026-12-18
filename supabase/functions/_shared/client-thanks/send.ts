@@ -14,13 +14,8 @@ import { buildClassDetailsForEmail } from "../build-enrolment-confirmation-paylo
 import { payDirectHow } from "../photo-shop/pay-direct.ts";
 import { type PayDirectMethod, PROOF_METHODS } from "../email-dist/paymentMethods.js";
 import { seedScope, type SeedTenant } from "../signed-template-seed.ts";
-import {
-  buildClientEnrolThanksEmail,
-  buildClientFormSignedEmail,
-  buildClientProofThanksEmail,
-  type EnrolPayStage,
-  type Lang,
-} from "./copy.ts";
+import { buildClientEnrolThanksEmail, buildClientFormSignedEmail, buildClientProofThanksEmail, type EnrolPayStage } from "./copy.ts";
+import type { Language } from "../email-dist/i18n/languages.js";
 
 export const PROOF_THANKS_TEMPLATE = "payment_proof_thanks";
 export const ENROL_THANKS_TEMPLATE = "enrol_thanks";
@@ -38,7 +33,7 @@ async function loadTenant(service: SupabaseClient, tenantId: string): Promise<Re
   return (data as Record<string, unknown> | null) ?? null;
 }
 
-const money = (minor: number | null, currency: string | null, language: Lang) =>
+const money = (minor: number | null, currency: string | null, language: Language) =>
   minor && currency ? formatCurrency(minor, currency, language) : "";
 
 /** Whose name goes in the email: the child's when the recipient is a parent, else none. */
@@ -61,7 +56,7 @@ export async function thankClientForProof(service: SupabaseClient, p: {
   tenantId: string;
   personId: string;
   key: string;
-  what: (language: Lang) => string;
+  what: (language: Language) => string;
   amountMinor: number | null;
   currency: string | null;
   variables?: Record<string, unknown>;

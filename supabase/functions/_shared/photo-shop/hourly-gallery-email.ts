@@ -10,6 +10,7 @@ import { requireFeature } from "../feature-gate.ts";
 import type { DueShootEmail } from "../photographer-emails/variables.ts";
 import { createShopLink } from "./shop-link.ts";
 import { cleanSignature, galleryEmailVariables, planGallerySend } from "./send-gallery.ts";
+import type { Language } from "../email-dist/i18n/languages.js";
 
 type Service = ReturnType<typeof createServiceClient>;
 
@@ -17,7 +18,7 @@ export async function hourlyGalleryEmailVariables(
   service: Service,
   row: DueShootEmail,
   tenant: { id: string; name: string },
-  language: "en" | "he",
+  language: Language,
 ): Promise<Record<string, string> | null> {
   const [shopRow, uploads, settings] = await Promise.all([
     service.from("job_photo_shops")

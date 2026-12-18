@@ -6,6 +6,7 @@ import { resolveTenantSender } from "./notification-from.ts";
 import { tenantBaseUrl, TENANT_URL_COLUMNS } from "./tenant-url.ts";
 import type { LeadTenant } from "./crm-contract/lead-ingest-core.ts";
 import { bilingualEmail } from "./bilingual-email.ts";
+import { languageOf, type Language } from "./email-dist/i18n/languages.js";
 
 /**
  * Free trial class from the enquiry form (owner, 28 Nov 2026).
@@ -67,7 +68,7 @@ export async function startLeadTrial(
     leadId: string;
     email: string;
     name: string;
-    lang: "en" | "he" | null;
+    lang: Language | null;
   },
 ): Promise<LeadTrialResult | null> {
   const { tenant, leadId, email, name, lang } = params;
@@ -113,7 +114,7 @@ export async function startLeadTrial(
 }
 
 export function trialSignEmailText(
-  language: "en" | "he",
+  language: Language,
   vars: { name: string; studio: string; link: string },
 ): { subject: string; body: string } {
   const he = {
@@ -139,11 +140,11 @@ export function trialSignEmailText(
 
 async function sendTrialSignEmail(
   service: SupabaseClient,
-  params: { tenant: LeadTenant; email: string; name: string; lang: "en" | "he" | null; token: string },
+  params: { tenant: LeadTenant; email: string; name: string; lang: Language | null; token: string },
 ): Promise<void> {
   const { tenant, email, name, token } = params;
   try {
-    const language = params.lang ?? (tenant.language_default === "he" ? "he" : "en");
+    const language = params.lang ?? languageOf(tenant.language_default);
     const { data: urlRow } = await service
       .from("tenants")
       .select(TENANT_URL_COLUMNS)

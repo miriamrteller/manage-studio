@@ -9,7 +9,7 @@
  */
 import { z } from "npm:zod@4.6.7";
 import { APP_PAGES, type AppPage, SKIN_WORDING } from "./app-map.ts";
-import type { AssistantLanguage } from "./assistant.ts";
+import type { Language } from "./email-dist/i18n/languages.js";
 
 /** Pages passed with one question. */
 export const MAX_PAGES = 4;
@@ -178,7 +178,7 @@ function menuParentLabel(path: string, labels: Map<string, string>): string | un
  */
 export function findPages(
   question: string,
-  language: AssistantLanguage,
+  language: Language,
   skin: string,
   menu: MenuPage[] | null | undefined,
   route?: string | null,

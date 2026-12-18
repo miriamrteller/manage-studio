@@ -18,6 +18,7 @@ import queryClient from '@/lib/query-client';
 import { DemoRpcError, type DemoContext, type FunctionHandler, type Row, type RpcHandler } from './fakeSupabase';
 import { sendToOutbox } from './outbox';
 import { ADMIN_EMAIL } from './seed';
+import { isLanguage, languageOf } from '@shared/i18n/languages';
 
 function rows(ctx: DemoContext, table: string): Row[] {
   return ctx.db[table] ?? (ctx.db[table] = []);
@@ -191,7 +192,7 @@ leadFunctions['send-lead-form-link'] = (body, ctx) => {
   const recipient = nonEmpty(body.email)?.toLowerCase() ?? '';
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(recipient)) return { error: 'invalid_email' };
   if (body.kind === 'class_link' || body.kind === 'booking_link') {
-    const lang = body.lang === 'he' || body.lang === 'en' ? body.lang : tenant.language_default === 'he' ? 'he' : 'en';
+    const lang = isLanguage(body.lang) ? body.lang : languageOf(tenant.language_default);
     const path = STUDIO_LINK_PATHS[body.kind];
     const email = studioLinkEmail({
       studio: String(tenant.name || tenant.subdomain),
@@ -205,7 +206,7 @@ leadFunctions['send-lead-form-link'] = (body, ctx) => {
     return { ok: true };
   }
   const kind = body.kind === 'web_instructions' ? 'web_instructions' : 'form';
-  const lang = body.lang === 'he' || body.lang === 'en' ? body.lang : tenant.language_default === 'he' ? 'he' : 'en';
+  const lang = isLanguage(body.lang) ? body.lang : languageOf(tenant.language_default);
   const studio = String(tenant.name || tenant.subdomain);
   // The studio's own host: the demo's origin, as the Settings snippet uses.
   const formOrigin = window.location.origin;

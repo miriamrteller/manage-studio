@@ -9,8 +9,7 @@ import { z } from "npm:zod@4.6.7";
 import { HELP_GUIDES, HELP_GUIDE_VERTICALS, type HelpGuide } from "./help-guides.ts";
 import { type FoundPage, menuSchema, pagesText } from "./app-pages.ts";
 import type { AssistantPrefill, AssistantReply, UnknownReason } from "./email-dist/assistantReply.js";
-
-export type AssistantLanguage = "en" | "he";
+import type { Language } from "./email-dist/i18n/languages.js";
 
 /** Questions per person per day (owner pick, 24 Nov 2026). */
 export const DAILY_QUESTION_LIMIT = 20;
@@ -21,7 +20,6 @@ export const MAX_REPLY_TOKENS = 800;
 export const MAX_QUESTION_CHARS = 1000;
 export const MAX_HISTORY_TURNS = 6;
 export const AUDIT_ACTION = "assistant_question";
-
 
 /** "Fill it in for me" forms (new shoot, new package) exist for photographers only. */
 const PREFILL_SKINS: ReadonlySet<string> = new Set(["photographer"]);
@@ -108,7 +106,6 @@ const prefillSchema = z.object({
   duration_hours: short(10),
 });
 
-
 const keep = (value: string, pattern?: RegExp): string | undefined => {
   const v = value.trim();
   if (!v) return undefined;
@@ -188,7 +185,7 @@ function guideText(id: string, guide: HelpGuide): string {
 }
 
 /** The fixed instructions plus the guides for this kind of business, in the asker's language. Stable, so it can be cached. */
-export function buildSystemPrompt(language: AssistantLanguage, skin: string): string {
+export function buildSystemPrompt(language: Language, skin: string): string {
   const guides = HELP_GUIDES[language];
   const body = guideIdsFor(language, skin).map((id) => guideText(id, guides[id])).join("\n\n");
   const prefillRule = PREFILL_SKINS.has(skin)
@@ -222,7 +219,7 @@ export function buildUserContent(question: string, route: string | null | undefi
 }
 
 /** The guides for one kind of business, in reading order. */
-export function guideIdsFor(language: AssistantLanguage, skin: string): string[] {
+export function guideIdsFor(language: Language, skin: string): string[] {
   return Object.keys(HELP_GUIDES[language]).filter((id) => (HELP_GUIDE_VERTICALS[id] ?? []).includes(skin));
 }
 

@@ -6,6 +6,7 @@ import { takbullApiForTenant } from "../takbull/index.ts";
 import { insertPendingTakbullPayment, markTakbullOrderFailed, setTakbullOrderRef } from "../takbull/pending-charge.ts";
 import type { ChargeParams, ChargeResult, PaymentEvent, PaymentProvider } from "../types.ts";
 import { minorToMajor } from "../../email-dist/money.js";
+import { languageOf, type Language } from "../../email-dist/i18n/languages.js";
 
 type Env = { get(k: string): string | undefined };
 const env = (): Env | undefined => (globalThis as { Deno?: { env: Env } }).Deno?.env;
@@ -68,7 +69,7 @@ export function buildTakbullOrder(input: {
   paymentId: string;
   amountMinor: number;
   currency: string;
-  language: "he" | "en";
+  language: Language;
   documentType: number;
   payer: TakbullPayer;
   lineName: string;
@@ -187,7 +188,7 @@ export class TakbullPaymentProvider implements PaymentProvider {
       paymentId,
       amountMinor: params.amountMinor,
       currency: params.currency,
-      language: tenant?.language_default === "en" ? "en" : "he",
+      language: languageOf(tenant?.language_default, "he"),
       documentType: Number(tenant?.takbull_document_type) === 400 ? 400 : 320,
       payer,
       lineName: params.lineItem?.name ?? "Enrolment",

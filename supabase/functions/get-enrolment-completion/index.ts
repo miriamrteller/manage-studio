@@ -6,7 +6,7 @@ import {
   loadEnrolmentCompletionContext,
 } from "../_shared/enrolment-completion-context.ts";
 import { withMonitoring } from "../_shared/monitoring.ts";
-import { readerLanguage } from "../_shared/studio-legal.ts";
+import { parseLanguage } from "../_shared/email-dist/i18n/languages.js";
 
 Deno.serve(withMonitoring("get-enrolment-completion", async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: corsHeaders });
@@ -22,7 +22,7 @@ Deno.serve(withMonitoring("get-enrolment-completion", async (req) => {
 
     const body = await req.json().catch(() => null) as { language?: unknown } | null;
     const result = await loadEnrolmentCompletionContext(service, {
-      language: readerLanguage(body?.language),
+      language: parseLanguage(body?.language),
       engagementId: payload.eid,
       tenantId: payload.tid,
       tokenEmail: payload.em.trim().toLowerCase(),

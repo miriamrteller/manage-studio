@@ -5,6 +5,7 @@ import { sendHtmlEmail } from "../_shared/email-client.ts";
 import { withMonitoring } from "../_shared/monitoring.ts";
 import { declineEmail, type DeclineEmail, runPlatformBilling } from "../_shared/payments/takbull/platform-billing-charge.ts";
 import { tenantBaseUrlFor } from "../_shared/tenant-url.ts";
+import { languageOf } from "../_shared/email-dist/i18n/languages.js";
 
 /**
  * OpalSwift's own billing, step B3: the monthly charge on each studio's saved card
@@ -69,7 +70,7 @@ async function sendDeclineEmails(service: ReturnType<typeof createServiceClient>
   const settingsUrl = `${(await tenantBaseUrlFor(service, email.tenantId)).replace(/\/+$/, "")}/admin/setup/payments`;
   for (const admin of (admins ?? []) as Array<{ email: string | null; language: string | null }>) {
     if (!admin.email) continue;
-    const language = (admin.language ?? tenant?.language_default) === "en" ? "en" : "he";
+    const language = languageOf(admin.language ?? tenant?.language_default, "he");
     const message = declineEmail({
       language,
       studioName: (tenant?.name as string | undefined) ?? "",

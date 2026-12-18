@@ -160,7 +160,7 @@ Deno.serve(withMonitoring("send-admin-enrolment-link", async (req) => {
       personId: engagement.person_id as string,
       tenantDefault: tenant.language_default as string | null,
     });
-    const own = ownWordsFor((tenant as { email_texts?: unknown } | null)?.email_texts, "enrolment_link", language === "he" ? "he" : "en");
+    const own = ownWordsFor((tenant as { email_texts?: unknown } | null)?.email_texts, "enrolment_link", language);
     const paymentDetails = await resolveEnrolmentPaymentEmailDetails(service, {
       tenantId,
       offeringId: engagement.offering_id as string,

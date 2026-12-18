@@ -11,6 +11,7 @@
  */
 import { z } from 'zod';
 import { PRESET_QUESTIONS } from '../leadForm.js';
+import { languageOf } from '../i18n/languages.js';
 export const BUILT_IN_SKINS = ['dance-studio', 'photographer', 'beautician', 'generic'];
 export function isBuiltInSkin(id) {
     return BUILT_IN_SKINS.includes(id);
@@ -185,10 +186,10 @@ export function skinForMarketingPage(skins, page) {
     return skins.find((s) => s.status === 'live' && s.marketingPages.includes(slug)) ?? null;
 }
 export function skinName(skin, locale) {
-    return locale.startsWith('he') ? skin.nameHe : skin.nameEn;
+    return languageOf(locale) === 'he' ? skin.nameHe : skin.nameEn;
 }
 export function skinHint(skin, locale) {
-    return locale.startsWith('he') ? skin.hintHe : skin.hintEn;
+    return languageOf(locale) === 'he' ? skin.hintHe : skin.hintEn;
 }
 /** A blank new skin: draft, general switches, no extras. */
 export function emptySkin() {

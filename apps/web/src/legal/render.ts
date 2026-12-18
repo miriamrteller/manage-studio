@@ -5,12 +5,11 @@ import { hasHealthDeclarations, insuranceStatus, stripDraftingFrame } from '@sha
 import { personalIdentity, personalIdentityText } from '@shared/legal/personalIdentity';
 import { localeFor } from '@shared/format';
 import { STUDIO_TIME_ZONE } from '@shared/studioTime';
-
-export type LegalLang = 'he' | 'en';
+import type { Language } from '@shared/i18n/languages';
 
 export interface LegalRenderContext {
   doc: LegalDocId;
-  lang: LegalLang;
+  lang: Language;
   vertical: VerticalId;
   tenantName: string;
   contactEmail: string;
@@ -147,7 +146,7 @@ function rewriteDocLinks(text: string): string {
   });
 }
 
-function formatDate(iso: string | null, lang: LegalLang): string {
+function formatDate(iso: string | null, lang: Language): string {
   const d = iso ? new Date(iso) : new Date();
   if (Number.isNaN(d.getTime())) return iso ?? '';
   return new Intl.DateTimeFormat(localeFor(lang), {
@@ -159,7 +158,7 @@ function formatDate(iso: string | null, lang: LegalLang): string {
 function businessLine(
   status: BusinessStatus | undefined,
   num: string,
-  lang: LegalLang,
+  lang: Language,
   person: string | null,
 ): string | null {
   if (!status) return null;
@@ -233,13 +232,13 @@ function receiptsValue(ctx: LegalRenderContext): string {
  * "We don't have insurance": the enrolment terms say so instead of naming a
  * policy (owner decision; awaiting lawyer review).
  */
-export const NO_INSURANCE_TERMS: Record<LegalLang, string> = {
+export const NO_INSURANCE_TERMS: Record<Language, string> = {
   en: 'The studio does not currently hold insurance covering participants. We recommend personal accident insurance.',
   he: 'לסטודיו אין כרגע ביטוח המכסה משתתפים. אנו ממליצים לעשות ביטוח תאונות אישיות.',
 };
 
 /** "We have insurance" with no insurer named yet: a plain statement, never a blank to fill. */
-export const INSURED_TERMS: Record<LegalLang, string> = {
+export const INSURED_TERMS: Record<Language, string> = {
   en: 'The studio holds third-party liability insurance.',
   he: 'לסטודיו ביטוח אחריות כלפי צד שלישי.',
 };
@@ -269,7 +268,7 @@ function applyInsurance(text: string, ctx: LegalRenderContext): string {
 }
 
 /** How a detail still to be filled in shows in the draft: "[Season name – to be completed]". */
-function toBeCompleted(label: string, lang: LegalLang): string {
+function toBeCompleted(label: string, lang: Language): string {
   return lang === 'he' ? `${label} – להשלמה` : `${label} – to be completed`;
 }
 
@@ -313,7 +312,7 @@ export const DETAIL_TOKEN_RE = /\{\{detail:([a-z_]+)\}\}/g;
 export const detailToken = (id: string) => `{{detail:${id}}}`;
 
 /** Derived details (several fields or the tenant itself) by id: their template placeholders. */
-const DERIVED_DETAILS: Record<string, { placeholders: string[]; label: Record<LegalLang, string> }> = {
+const DERIVED_DETAILS: Record<string, { placeholders: string[]; label: Record<Language, string> }> = {
   studio_name: {
     placeholders: ['[[STUDIO NAME]]', '[[שם הסטודיו]]'],
     label: { en: 'Studio name', he: 'שם הסטודיו' },
@@ -350,7 +349,7 @@ const DERIVED_ID_BY_PLACEHOLDER: Record<string, string> = Object.fromEntries(
 /** The details a lawyer version can hold, for the editor's "Insert a detail" list. */
 export function liveDetailOptions(
   vertical: VerticalId,
-  lang: LegalLang,
+  lang: Language,
   healthDeclarations?: boolean,
 ): { id: string; label: string }[] {
   const derived = Object.entries(DERIVED_DETAILS)
@@ -367,7 +366,7 @@ export function liveDetailOptions(
 }
 
 /** A detail's label (chips in the editor). */
-export function liveDetailLabel(id: string, lang: LegalLang): string {
+export function liveDetailLabel(id: string, lang: Language): string {
   return DERIVED_DETAILS[id]?.label[lang] ?? LEGAL_FIELDS.find((f) => f.key === id)?.label[lang] ?? id;
 }
 

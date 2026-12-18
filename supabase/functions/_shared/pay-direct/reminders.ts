@@ -128,7 +128,7 @@ export async function remindClientPaymentProofs(service: SupabaseClient, now = n
         studioName: (tenant.name as string) ?? "",
         // A child's place: name her (owner, 16 Dec 2026: every reminder names the child).
         what: "studentName" in target && target.what && recipient.personId !== target.personId
-          ? classForChild(target.what, target.studentName, language === "he" ? "he" : "en")
+          ? classForChild(target.what, target.studentName, language)
           : target.what,
         totalFormatted: target.amountMinor && target.currency
           ? formatCurrency(target.amountMinor, target.currency, language)

@@ -56,6 +56,7 @@ import {
   type SelfServeStudioResult,
 } from '@/features/self-serve/selfServeSignup';
 import { friendlyError } from '@/lib/userError';
+import { languageOf, type Language } from '@shared/i18n/languages';
 
 const SUBDOMAIN_RE = /^[a-z0-9]([a-z0-9-]*[a-z0-9])?$/;
 const HEX_COLOR = /^#[0-9A-Fa-f]{6}$/;
@@ -229,7 +230,7 @@ export function OperatorOnboardingWizard({ mode = 'operator', onSelfServeCreated
       return createSelfServeStudio({
         ...(request as Omit<ReturnType<typeof toSetupRequest>, 'ownerEmail'>),
         termsVersion: await platformTermsVersion(),
-        termsLanguage: i18n.language.startsWith('he') ? 'he' : 'en',
+        termsLanguage: languageOf(i18n.language),
         ...(captchaToken ? { captchaToken } : {}),
       });
     },
@@ -459,7 +460,7 @@ export function OperatorOnboardingWizard({ mode = 'operator', onSelfServeCreated
           {/* The studio's country is Israel (sent as IL); only the main language is a choice. */}
           <div className="space-y-2">
             <label className="block text-sm font-medium" htmlFor="ss-language">{t('studio_setup.language')}</label>
-            <select id="ss-language" className="form-input w-full" value={form.languageDefault} onChange={(e) => update('languageDefault', e.target.value as 'he' | 'en')}>
+            <select id="ss-language" className="form-input w-full" value={form.languageDefault} onChange={(e) => update('languageDefault', e.target.value as Language)}>
               <option value="en">English</option>
               <option value="he">עברית</option>
             </select>
@@ -766,7 +767,7 @@ export function OperatorOnboardingWizard({ mode = 'operator', onSelfServeCreated
               {siteKey && (
                 <TurnstileWidget
                   siteKey={siteKey}
-                  language={i18n.language.startsWith('he') ? 'he' : 'en'}
+                  language={languageOf(i18n.language)}
                   onToken={setCaptchaToken}
                 />
               )}

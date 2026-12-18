@@ -7,6 +7,7 @@ import type { EnrolmentCompletionContext, TermPriceView } from "./email-dist/che
 import { loadTermPrice, savedTermPrice } from "./payments/term-price.ts";
 import type { TermPriceSnapshot } from "./email-dist/termPricing.js";
 import { resolveEnrolmentWaiverGateFromRows } from "./email-dist/enrolmentWaiverGate.js";
+import type { Language } from "./email-dist/i18n/languages.js";
 
 interface WaiverTemplateRow {
   id: string;
@@ -14,7 +15,7 @@ interface WaiverTemplateRow {
   name: string;
   content: string;
   /** Language of the text (he / en), or null for the studio's language. */
-  language?: "he" | "en" | null;
+  language?: Language | null;
 }
 
 async function evidenceIsValidForEnrolment(
@@ -47,7 +48,7 @@ export async function loadEnrolmentCompletionContext(
     tokenEmail?: string | null;
     useRecentEvidenceFallback: boolean;
     /** The reader's app language: the form is shown in it when the studio has that version. */
-    language?: "he" | "en" | null;
+    language?: Language | null;
   },
 ): Promise<
   | { ok: true; context: EnrolmentCompletionContext }

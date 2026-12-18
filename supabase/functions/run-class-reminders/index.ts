@@ -46,6 +46,7 @@ import { bilingualEmail } from "../_shared/bilingual-email.ts";
 import { runTrialMorning, runTrialWaitlist, TRIAL_TENANT_COLUMNS, type TrialTenant } from "../_shared/trial-send.ts";
 import { runEnrolReminders } from "../_shared/enrol-reminder-send.ts";
 import { studioDate } from "../_shared/email-dist/studioTime.js";
+import type { Language } from "../_shared/email-dist/i18n/languages.js";
 
 const MORNING = "class_reminder_morning";
 const NO_CLASS = "class_no_class_notice";
@@ -241,7 +242,7 @@ async function runTenant(
     const { kind, date } = items[0].job;
     // Owner, 2 Dec 2026: English first, then Hebrew, for everyone.
     const lang = "en" as const;
-    const build = (l: "en" | "he", list: Item[]) => {
+    const build = (l: Language, list: Item[]) => {
       const classes = list.map((it) => ({
         studentName: it.studentName,
         className: it.job.offering.name,

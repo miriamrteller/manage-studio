@@ -1,6 +1,6 @@
 import { useId } from 'react';
 import { consentWording, type ConsentKind, type ConsentState } from '@/legal/consents';
-import type { LegalLang } from '@/legal/render';
+import type { Language } from '@shared/i18n/languages';
 
 export interface ConsentCheckboxesProps {
   legend: string;
@@ -8,7 +8,7 @@ export interface ConsentCheckboxesProps {
   kinds: ConsentKind[];
   value: ConsentState;
   onChange: (next: ConsentState) => void;
-  lang: LegalLang;
+  lang: Language;
   vars?: { student?: string; studio?: string };
   /** Shown above the options, e.g. the guardian declaration for a minor. */
   preface?: string;

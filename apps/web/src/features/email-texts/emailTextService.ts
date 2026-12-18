@@ -1,9 +1,10 @@
 import { useQuery } from '@tanstack/react-query';
-import { mergeEmailTexts, type EmailTextKey, type EmailTextSet, type EmailWordsLang } from '@shared/index';
+import { mergeEmailTexts, type EmailTextKey, type EmailTextSet } from '@shared/index';
 import { supabase } from '@/lib/supabase';
 import { useTenant } from '@/hooks/useTenant';
 import queryClient from '@/lib/query-client';
 import { parseFunctionInvokeBody } from '@/lib/parseFunctionInvokeError';
+import type { Language } from '@shared/i18n/languages';
 
 /**
  * The studio's own words in the emails it sends (owner, 17 Dec 2026), saved in tenants.email_texts.
@@ -40,7 +41,7 @@ export async function saveEmailTexts(tenantId: string, key: EmailTextKey, set: E
 }
 
 /** The same words in the other language, or null when they could not be written. */
-export async function translateWords(text: string, from: EmailWordsLang): Promise<string | null> {
+export async function translateWords(text: string, from: Language): Promise<string | null> {
   try {
     const { data, error } = await supabase.functions.invoke('translate-email-text', { body: { text, from } });
     const body = await parseFunctionInvokeBody(data, error);

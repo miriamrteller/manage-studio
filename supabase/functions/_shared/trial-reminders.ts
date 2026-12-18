@@ -16,6 +16,7 @@
  */
 import { bilingualEmail, jewishDate, type EmailText } from "./bilingual-email.ts";
 import { formatDay, formatClassTime } from "./class-reminders.ts";
+import type { Language } from "./email-dist/i18n/languages.js";
 
 export interface TrialConfig {
   dates: string[];
@@ -151,7 +152,7 @@ function first(name: string | null): string {
   return (name ?? "").trim().split(/\s+/)[0] ?? "";
 }
 
-function when(input: TrialEmailInput, lang: "en" | "he"): string {
+function when(input: TrialEmailInput, lang: Language): string {
   const time = formatClassTime(input.startTime, lang) + (input.endTime ? `–${formatClassTime(input.endTime, lang)}` : "");
   const jd = jewishDate(input.date, lang);
   const day = `${formatDay(input.date, lang)}${jd ? ` (${jd})` : ""}`;
@@ -159,7 +160,7 @@ function when(input: TrialEmailInput, lang: "en" | "he"): string {
   return input.isToday ? `today, ${day}, at ${time}` : `${day}, at ${time}`;
 }
 
-function details(input: TrialEmailInput, lang: "en" | "he"): string[] {
+function details(input: TrialEmailInput, lang: Language): string[] {
   const he = lang === "he";
   const lines: string[] = [];
   lines.push(`${he ? "מתי" : "When"}: ${when(input, lang)}`);
@@ -170,7 +171,7 @@ function details(input: TrialEmailInput, lang: "en" | "he"): string[] {
   return lines;
 }
 
-function oneLanguage(input: TrialEmailInput, kind: "morning" | "booked", lang: "en" | "he"): EmailText {
+function oneLanguage(input: TrialEmailInput, kind: "morning" | "booked", lang: Language): EmailText {
   const he = lang === "he";
   const parent = first(input.parentName);
   const child = first(input.childName);

@@ -25,20 +25,12 @@ import ShootCancelledEmail from '../email-templates/photographer/ShootCancelledE
 import ContractSignedEmail from '../email-templates/photographer/ContractSignedEmail.js';
 import ContractSignedStudioEmail from '../email-templates/photographer/ContractSignedStudioEmail.js';
 import { getEmailColors } from '../config/email-colors.js';
-import {
-  EMAIL_TEMPLATE_NAMES,
-  type EmailLanguage,
-  type EmailTemplateName,
-  getEmailFooterStrings,
-  getEmailStrings,
-  getEmailStringsForDocument,
-  formDocumentForVertical,
-  interpolateTemplate,
-} from '../i18n/email.js';
+import { EMAIL_TEMPLATE_NAMES, type EmailTemplateName, getEmailFooterStrings, getEmailStrings, getEmailStringsForDocument, formDocumentForVertical, interpolateTemplate } from '../i18n/email.js';
 import { deepMergeStrings } from './merge-strings.js';
 import { normalizeEmailColors } from './normalize-colors.js';
+import type { Language } from '../i18n/languages.js';
 
-export type { EmailTemplateName, EmailLanguage };
+export type { EmailTemplateName, Language };
 export { EMAIL_TEMPLATE_NAMES };
 
 export function isSupportedEmailTemplate(
@@ -49,7 +41,7 @@ export function isSupportedEmailTemplate(
 
 export interface RenderEmailTemplateInput {
   templateName: EmailTemplateName;
-  language: EmailLanguage;
+  language: Language;
   schoolName: string;
   schoolLogoUrl?: string;
   /** Tenant primary/accent from DB */
@@ -81,7 +73,7 @@ function num(value: unknown, fallback: number): number {
   return typeof value === 'number' && !Number.isNaN(value) ? value : fallback;
 }
 
-function getFooterStrings(language: EmailLanguage): EmailFooterStrings {
+function getFooterStrings(language: Language): EmailFooterStrings {
   const base = getEmailFooterStrings(language) as {
     footer?: EmailFooterStrings;
   };
@@ -98,7 +90,7 @@ function buildSubject(
 }
 
 function mergeTemplateStrings(
-  language: EmailLanguage,
+  language: Language,
   templateName: EmailTemplateName,
   overrides: Record<string, unknown> | null | undefined,
   vertical?: string | null,

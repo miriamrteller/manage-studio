@@ -5,6 +5,7 @@
  * Tax Delegation Doctrine: OpalSwift NEVER computes VAT, ITA thresholds, or eligibility.
  * Adapter Mandate: IPaymentProvider + IInvoicingProvider are the ONLY types visible to callers.
  */
+import type { Language } from "../../email-dist/i18n/languages.js";
 
 // ── Enums and Union Types ─────────────────────────────────────────────────────
 
@@ -94,7 +95,7 @@ export interface InvoiceData {
    */
   b2bFlag:     boolean;
   dueDate?:    string;  // ISO date
-  language?:   'he' | 'en';
+  language?:   Language;
   /**
    * Tranzila document type code — e.g. 'IR' (Invoice + Receipt), 'I' (Invoice only).
    * Optional: defaults to 'IR' if not supplied. Caller-supplied values are passed through
@@ -237,19 +238,6 @@ export interface IPaymentProvider {
   issueRefund(paymentId: string, amount?: number): Promise<RefundResponse>;
 }
 
-
-
-
-
-
-
-
-
-
-
-
-
-
 // ── Yesh Internal Types ───────────────────────────────────────────────────────
 
 export interface YeshCreateDocumentRequest {
@@ -332,8 +320,6 @@ export interface YeshVATReportResponse {
 }
 
 // ── Tenant Config Types ───────────────────────────────────────────────────────
-
-
 
 export interface YeshConfig {
   api_key_ref:  string;  // vault reference — NEVER plaintext

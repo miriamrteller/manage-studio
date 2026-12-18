@@ -8,6 +8,7 @@ import { withMonitoring } from "../_shared/monitoring.ts";
 import { parseDiscountLines } from "../_shared/email-dist/classCharge.js";
 import { applyRequestCoupon, studioHasClassCoupons } from "../_shared/payments/class-coupon.ts";
 import { isCollectable } from "../_shared/email-dist/jobPaymentRequestState.js";
+import { languageOf } from "../_shared/email-dist/i18n/languages.js";
 
 /**
  * Public pay page backend for /pay/:token (no session — the token IS the capability).
@@ -84,7 +85,7 @@ Deno.serve(withMonitoring("job-payment-request-public", async (req) => {
       jobCancelled: engagement?.status === "cancelled" || engagement?.status === "withdrawn",
       studio: {
         name: tenant.name,
-        language: tenant.language_default === "he" ? "he" : "en",
+        language: languageOf(tenant.language_default),
         primaryColor: tenant.primary_color,
         accentColor: tenant.accent_color,
         logoUrl: tenant.logo_url ?? null,

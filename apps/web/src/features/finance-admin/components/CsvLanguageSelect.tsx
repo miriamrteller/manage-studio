@@ -1,14 +1,15 @@
 import { useId } from 'react';
 import { useTranslation } from 'react-i18next';
-import type { CsvLanguage } from '../lib/csvLanguage';
+
+import { languageOf, type Language } from '@shared/i18n/languages';
 
 /** "File language: עברית / English" next to a CSV download. */
 export function CsvLanguageSelect({
   value,
   onChange,
 }: {
-  value: CsvLanguage;
-  onChange: (value: CsvLanguage) => void;
+  value: Language;
+  onChange: (value: Language) => void;
 }) {
   const { t } = useTranslation();
   const id = useId();
@@ -19,7 +20,7 @@ export function CsvLanguageSelect({
         id={id}
         className="rounded border px-3 py-2"
         value={value}
-        onChange={(e) => onChange(e.target.value === 'he' ? 'he' : 'en')}
+        onChange={(e) => onChange(languageOf(e.target.value))}
       >
         <option value="he">עברית</option>
         <option value="en">English</option>

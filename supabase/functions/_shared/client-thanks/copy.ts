@@ -10,10 +10,9 @@
  *    Never repeats what was answered on the form.
  */
 import { isolate } from "../bidi.ts";
+import type { Language } from "../email-dist/i18n/languages.js";
 
-export type Lang = "en" | "he";
-
-function greeting(language: Lang, name: string): string {
+function greeting(language: Language, name: string): string {
   const n = name.trim();
   if (language === "he") return n ? `שלום ${isolate(n)},` : "שלום,";
   return n ? `Hi ${n},` : "Hi,";
@@ -21,7 +20,7 @@ function greeting(language: Lang, name: string): string {
 
 /** The client sent a payment screenshot. */
 export function buildClientProofThanksEmail(i: {
-  language: Lang;
+  language: Language;
   studioName: string;
   recipientName: string;
   /** What the payment is for: the request's label, the class name or "3 photos". */
@@ -64,7 +63,7 @@ export interface ClassLines {
   startDate?: string;
 }
 
-function classLines(language: Lang, c: ClassLines): string {
+function classLines(language: Language, c: ClassLines): string {
   const rows = language === "he"
     ? [c.day && `יום: ${c.day}`, c.time && `שעה: ${c.time}`, c.startDate && `תאריך התחלה: ${c.startDate}`]
     : [c.day && `Day: ${c.day}`, c.time && `Time: ${c.time}`, c.startDate && `Starts: ${c.startDate}`];
@@ -73,7 +72,7 @@ function classLines(language: Lang, c: ClassLines): string {
 
 /** The family enrolled and pays the studio directly (not by card). */
 export function buildClientEnrolThanksEmail(i: {
-  language: Lang;
+  language: Language;
   studioName: string;
   recipientName: string;
   /** The child's name when a parent enrolled them; null when the client enrolled themselves. */
@@ -128,7 +127,7 @@ export function buildClientEnrolThanksEmail(i: {
 
 /** A signed form came in. Health declaration wording when the studio asks for one. */
 export function buildClientFormSignedEmail(i: {
-  language: Lang;
+  language: Language;
   studioName: string;
   recipientName: string;
   /** Whose form it is; null when the signer signed for themselves. */

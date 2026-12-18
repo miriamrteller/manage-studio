@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import type { Language } from '../i18n/languages.js';
 
 export type BusinessPreset = 'programs' | 'services' | 'catalog';
 
@@ -25,8 +26,6 @@ export type PresetModules = {
   staff: boolean;
 };
 
-export type EntityLabelLocale = 'en' | 'he';
-
 /**
  * Vertical (tenants.skin / verticals.id). Appointment-based verticals reuse
  * the `services` preset's modules but carry their own vocabulary: a
@@ -48,7 +47,7 @@ export function isAppointmentVertical(vertical: VerticalId): boolean {
 }
 
 /** Vertical vocabulary layered over the preset defaults (before tenant overrides). */
-const VERTICAL_LABELS: Partial<Record<VerticalId, Record<EntityLabelLocale, Partial<EntityLabels>>>> = {
+const VERTICAL_LABELS: Partial<Record<VerticalId, Record<Language, Partial<EntityLabels>>>> = {
   photographer: {
     en: {
       // The photographer's people are their clients (owner wording), so the
@@ -142,7 +141,7 @@ const DEFAULT_LABELS_HE: Record<BusinessPreset, EntityLabels> = {
   },
 };
 
-const DEFAULT_LABELS_BY_LOCALE: Record<EntityLabelLocale, Record<BusinessPreset, EntityLabels>> = {
+const DEFAULT_LABELS_BY_LOCALE: Record<Language, Record<BusinessPreset, EntityLabels>> = {
   en: DEFAULT_LABELS_EN,
   he: DEFAULT_LABELS_HE,
 };
@@ -219,7 +218,7 @@ export function resolvePresetModules(preset: BusinessPreset): PresetModules {
 }
 
 /** The skin's own vocabulary on top of the base wording (empty for skins without one). */
-export function resolveVerticalLabels(vertical: VerticalId, locale: EntityLabelLocale): Partial<EntityLabels> {
+export function resolveVerticalLabels(vertical: VerticalId, locale: Language): Partial<EntityLabels> {
   return VERTICAL_LABELS[vertical]?.[locale] ?? {};
 }
 
@@ -229,7 +228,7 @@ export function resolveVerticalLabels(vertical: VerticalId, locale: EntityLabelL
  */
 export function resolveClassLabels(
   overrides: Partial<EntityLabels> = {},
-  locale: EntityLabelLocale = 'en',
+  locale: Language = 'en',
 ): EntityLabels['offering'] {
   return overrides.offering ?? DEFAULT_LABELS_BY_LOCALE[locale].programs.offering;
 }
@@ -237,7 +236,7 @@ export function resolveClassLabels(
 export function resolveEntityLabels(
   preset: BusinessPreset,
   overrides: Partial<EntityLabels> = {},
-  locale: EntityLabelLocale = 'en',
+  locale: Language = 'en',
   vertical: VerticalId = 'generic',
 ): EntityLabels {
   const defaults = DEFAULT_LABELS_BY_LOCALE[locale][preset];

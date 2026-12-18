@@ -3,6 +3,7 @@ import { takbullPaymentPageUrl, type TakbullApi, type TakbullOrderRequest, type 
 import { takbullApiForPlatform } from "./index.ts";
 import type { TakbullIpn } from "./ipn.ts";
 import { takbullOutcome } from "./process-ipn.ts";
+import { languageOf, type Language } from "../../email-dist/i18n/languages.js";
 
 /**
  * OpalSwift's own billing of studios (docs/plans/TAKBULL-INTEGRATION.md, step B2): a studio
@@ -59,7 +60,7 @@ export interface StudioPayer {
 export function buildPlatformCardOrder(input: {
   paymentId: string;
   amountAgorot: number;
-  language: "he" | "en";
+  language: Language;
   payer: StudioPayer;
   documentType?: number;
   ipnUrl: string;
@@ -96,7 +97,7 @@ export type StartCardResult =
   | { ok: false; code: "already_paid" | "not_set_up" | "takbull_error"; message?: string };
 
 /** The studio's name, email and business number for OpalSwift's receipt (from its legal details). */
-export async function loadStudioPayer(service: SupabaseClient, tenantId: string): Promise<{ payer: StudioPayer; language: "he" | "en" }> {
+export async function loadStudioPayer(service: SupabaseClient, tenantId: string): Promise<{ payer: StudioPayer; language: Language }> {
   const { data } = await service
     .from("tenants")
     .select("name, contact_email, legal_profile, language_default")
@@ -110,7 +111,7 @@ export async function loadStudioPayer(service: SupabaseClient, tenantId: string)
       email: text(profile.email) ?? text(data?.contact_email),
       businessNumber: text(profile.business_number),
     },
-    language: data?.language_default === "en" ? "en" : "he",
+    language: languageOf(data?.language_default, "he"),
   };
 }
 

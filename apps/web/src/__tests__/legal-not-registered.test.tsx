@@ -45,8 +45,9 @@ import { isValidIsraeliId, personalIdentity } from '@shared/legal/personalIdenti
 import { fillSignedText, signedTemplateSource } from '@shared/legal/signed-template';
 import { missingLegalDetails } from '@/legal/fields';
 import { loadLegalTemplate } from '@/legal/templates';
-import { prepareLegalMarkdown, type LegalLang } from '@/legal/render';
+import { prepareLegalMarkdown } from '@/legal/render';
 import { LegalSettingsForm } from '@/features/settings/components/LegalSettingsForm';
+import type { Language } from '@shared/i18n/languages';
 
 const BASE: Record<string, string> = {
   legal_name: 'Dana Levi',
@@ -61,7 +62,7 @@ const BASE: Record<string, string> = {
 };
 const ID = '123456782';
 
-async function rendered(doc: 'studio-privacy' | 'enrolment-terms', lang: LegalLang, profile: Record<string, string>) {
+async function rendered(doc: 'studio-privacy' | 'enrolment-terms', lang: Language, profile: Record<string, string>) {
   return prepareLegalMarkdown(await loadLegalTemplate(doc, lang), {
     doc,
     lang,

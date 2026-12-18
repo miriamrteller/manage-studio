@@ -7,6 +7,7 @@ import type { AssistantPrefill, AssistantReply } from '@shared/assistantReply';
 import { askAssistant, type AssistantTurn } from './askAssistant';
 import type { AssistantExchange } from './AssistantContext';
 import { useAssistantMenu } from './useAssistantMenu';
+import { languageOf, type Language } from '@shared/i18n/languages';
 
 const MAX_QUESTION_CHARS = 1000;
 
@@ -69,7 +70,7 @@ export function AssistantPanel({ isOpen, onOpen, onClose, exchanges, setExchange
     endRef.current?.scrollIntoView?.({ block: 'end' });
   }, [exchanges.length, busy]);
 
-  const language: 'en' | 'he' = i18n.language?.startsWith('he') ? 'he' : 'en';
+  const language: Language = languageOf(i18n.language);
 
   const submit = async (event: FormEvent) => {
     event.preventDefault();

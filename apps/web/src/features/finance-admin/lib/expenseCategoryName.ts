@@ -1,4 +1,5 @@
 /** A common category's names (expense_category_catalog). */
+import { languageOf, type Language } from '@shared/i18n/languages';
 export interface ExpenseCatalogNames {
   name_en: string;
   name_he: string;
@@ -10,10 +11,8 @@ export interface ExpenseCatalogItem extends ExpenseCatalogNames {
   sort_order: number;
 }
 
-export type ExpenseLanguage = 'en' | 'he';
-
-export function expenseLanguage(appLanguage: string | undefined): ExpenseLanguage {
-  return appLanguage?.startsWith('he') ? 'he' : 'en';
+export function expenseLanguage(appLanguage: string | undefined): Language {
+  return languageOf(appLanguage);
 }
 
 /**
@@ -22,7 +21,7 @@ export function expenseLanguage(appLanguage: string | undefined): ExpenseLanguag
  */
 export function expenseCategoryName(
   category: { name: string; catalog?: ExpenseCatalogNames | null } | null | undefined,
-  language: ExpenseLanguage,
+  language: Language,
 ): string {
   if (!category) return '';
   if (category.catalog) return language === 'he' ? category.catalog.name_he : category.catalog.name_en;

@@ -1,6 +1,7 @@
 import type { SupabaseClient } from "https://esm.sh/@supabase/supabase-js@2.105.3";
 import type { CanonicalDocumentInput, DocumentKind } from "./types.ts";
 import { InvoicingProviderError } from "./types.ts";
+import { languageOf } from "../email-dist/i18n/languages.js";
 
 interface BuildParams {
   paymentId: string;
@@ -37,10 +38,6 @@ function parsePaymentMethod(value: string | null): CanonicalDocumentInput["payme
     default:
       return null;
   }
-}
-
-function parseLanguage(value: string | null | undefined): "he" | "en" {
-  return value === "en" ? "en" : "he";
 }
 
 export async function buildCanonicalDocumentInput(
@@ -129,7 +126,7 @@ export async function buildCanonicalDocumentInput(
     tenantId: row.tenant_id,
     paymentId: row.id,
     documentKind: params.documentKind,
-    language: parseLanguage(tenant.language_default as string | null),
+    language: languageOf(tenant.language_default, "he"),
     currency: row.currency,
     pretaxAmountMinor: row.pretax_amount_minor,
     vatAmountMinor: row.vat_amount_minor,

@@ -15,7 +15,7 @@
  * must keep working whatever is switched off.
  */
 import { FEATURES } from './feature-registry.js';
-import { resolveEntityLabels, resolveVerticalLabels, } from './tenant-presets.js';
+import { resolveEntityLabels, resolveVerticalLabels } from './tenant-presets.js';
 /** A new studio starts general: both payment flows, every switch off. */
 export const GENERAL_PROFILE = {
     paymentFlow: 'both',

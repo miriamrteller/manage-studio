@@ -1,13 +1,5 @@
 /** Render a photographer automatic email from its pre-built shell (Deno-safe, no React). */
-import {
-  applyPhotographerEmailShell,
-  PHOTOGRAPHER_EMAIL_SHELLS,
-  PHOTOGRAPHER_EMAIL_SUBJECTS,
-  PHOTOGRAPHER_EMAIL_VARIANT_SHELLS,
-  PHOTOGRAPHER_EMAIL_VARIANTS,
-  type PhotographerEmailKey,
-  type PhotographerEmailLanguage,
-} from "../photographer-email-shells/generated.ts";
+import { applyPhotographerEmailShell, PHOTOGRAPHER_EMAIL_SHELLS, PHOTOGRAPHER_EMAIL_SUBJECTS, PHOTOGRAPHER_EMAIL_VARIANT_SHELLS, PHOTOGRAPHER_EMAIL_VARIANTS, type PhotographerEmailKey } from "../photographer-email-shells/generated.ts";
 import { applyEmailBrand } from "../email-brand.ts";
 import {
   insertAfterParagraph,
@@ -18,6 +10,7 @@ import {
   signatureHtml,
   signInBlockHtml,
 } from "../sign-in-email-block.ts";
+import { languageOf, type Language } from "../email-dist/i18n/languages.js";
 
 /** Emails that carry a sign-in button when signInUrl is set ("Go to my page"; gallery_ready: the photo shop). */
 const SIGN_IN_EMAILS: readonly PhotographerEmailKey[] = ["booking_confirmed", "gallery_ready"];
@@ -89,7 +82,7 @@ export function isPhotographerEmailKey(name: string): name is PhotographerEmailK
 
 export interface RenderPhotographerEmailInput {
   key: PhotographerEmailKey;
-  language: PhotographerEmailLanguage;
+  language: Language;
   schoolName: string;
   primaryColor: string;
   accentColor: string;
@@ -117,7 +110,7 @@ export function selectPhotographerEmailVariant(
 }
 
 export function renderPhotographerEmail(input: RenderPhotographerEmailInput): { html: string; subject: string } {
-  const language: PhotographerEmailLanguage = input.language === "he" ? "he" : "en";
+  const language: Language = languageOf(input.language);
   const variant = selectPhotographerEmailVariant(input.key, input.variables);
   const shell = (variant ? PHOTOGRAPHER_EMAIL_VARIANT_SHELLS[input.key]?.[variant]?.[language] : undefined) ??
     PHOTOGRAPHER_EMAIL_SHELLS[input.key][language];

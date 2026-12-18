@@ -56,6 +56,7 @@ const VAT_HOME = 'packages/shared/src/vat.ts';
 const JOB_PAYMENT_STATE_HOME = 'packages/shared/src/jobPaymentRequestState.ts';
 const STUDIO_TIME_HOME = 'packages/shared/src/studioTime.ts';
 const AGE_HOME = 'packages/shared/src/age.ts';
+const LANGUAGES_HOME = 'packages/shared/src/i18n/languages.ts';
 const APP_PATHS_HOME = 'packages/shared/src/appPaths.ts';
 const STORAGE_BUCKETS_HOME = 'packages/shared/src/storageBuckets.ts';
 
@@ -151,6 +152,23 @@ describe('age has one home', () => {
       /getFullYear\(\)\s*-\s*\w+(\.getFullYear\(\)|\b)(?!\s*-?\s*\d)/.test(line) && /birth|dob|age/i.test(line) ||
       /(age|min_age|max_age)\)?\s*[<>]=?\s*18\b/i.test(line);
     expect(copiesOutsideHome({ home: AGE_HOME, matches })).toEqual([]);
+  });
+});
+
+describe('languages have one home', () => {
+  const LANGUAGE = `['"](he|en)['"]`;
+
+  it('lists the languages as a type only in packages/shared/src/i18n/languages.ts', () => {
+    const matches = (line: string) => new RegExp(`${LANGUAGE}\\s*\\|\\s*${LANGUAGE}`).test(line);
+    expect(copiesOutsideHome({ home: LANGUAGES_HOME, matches })).toEqual([]);
+  });
+
+  it('works out a language from a code or locale only in packages/shared/src/i18n/languages.ts', () => {
+    const matches = (line: string) =>
+      /startsWith\(['"]he['"]\)/.test(line) ||
+      new RegExp(`===\\s*${LANGUAGE}\\s*\\?\\s*${LANGUAGE}\\s*:\\s*${LANGUAGE}`).test(line) ||
+      new RegExp(`${LANGUAGE}\\s*\\|\\|\\s*[\\w.?]+\\s*===\\s*${LANGUAGE}`).test(line);
+    expect(copiesOutsideHome({ home: LANGUAGES_HOME, matches })).toEqual([]);
   });
 });
 

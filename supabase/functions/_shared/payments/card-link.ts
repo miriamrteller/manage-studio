@@ -5,6 +5,7 @@ import { resolveMonthAmount } from "./month-amount.ts";
 import { dueMonth } from "../email-dist/classCharge.js";
 import { cardLinkSupported } from "../email-dist/providerPairing.js";
 import { localeFor } from "../email-dist/format.js";
+import type { Language } from "../email-dist/i18n/languages.js";
 
 /**
  * Card link (payments B b): an admin sends a parent a link to add a card to an ACTIVE
@@ -166,7 +167,7 @@ export async function createCardLinkCharge(
 
 /** Email wording for the card link (en + he). `month` is already formatted, e.g. "December 2026". */
 export function buildCardLinkEmailCopy(input: {
-  language: "en" | "he";
+  language: Language;
   studentName: string;
   className: string;
   month: string;
@@ -191,7 +192,7 @@ export function buildCardLinkEmailCopy(input: {
 }
 
 /** "2026-12" → "December 2026" / "דצמבר 2026". */
-export function formatCardLinkMonth(period: string, language: "en" | "he"): string {
+export function formatCardLinkMonth(period: string, language: Language): string {
   const [year, month] = period.split("-").map(Number);
   return new Date(Date.UTC(year, month - 1, 1)).toLocaleDateString(localeFor(language), {
     month: "long",

@@ -1,11 +1,12 @@
 import type { SupabaseClient } from "https://esm.sh/@supabase/supabase-js@2.105.3";
 import { SELF_SERVE_SIGNUP_METADATA } from "./email-dist/selfServeSignup.js";
+import { languageOf, type Language } from "./email-dist/i18n/languages.js";
 
 export interface TenantEmailConfig {
   id: string;
   name: string;
   subdomain: string;
-  language: "en" | "he";
+  language: Language;
   primary_color: string;
   accent_color: string;
   // Sender identity — see _shared/notification-from.ts. Optional so the
@@ -30,7 +31,7 @@ const DEFAULT_TENANT: TenantEmailConfig = {
  * (app.opalswift.com), i.e. the platform owner's account. OpalSwift's own name and
  * brand colours; `id` is empty because there is no tenant.
  */
-export function platformEmailConfig(language: "en" | "he" = "en"): TenantEmailConfig {
+export function platformEmailConfig(language: Language = "en"): TenantEmailConfig {
   return {
     id: "",
     name: "OpalSwift",
@@ -43,12 +44,6 @@ export function platformEmailConfig(language: "en" | "he" = "en"): TenantEmailCo
 
 export function isPlatformEmailConfig(config: TenantEmailConfig): boolean {
   return config.id === "";
-}
-
-export function languageFromLocale(locale: string | null | undefined): "en" | "he" {
-  if (!locale) return "en";
-  if (locale.startsWith("he")) return "he";
-  return "en";
 }
 
 export async function getTenantEmailConfig(
@@ -70,7 +65,7 @@ export async function getTenantEmailConfig(
     id: data.id,
     name: data.name,
     subdomain: data.subdomain,
-    language: data.language_default === "he" ? "he" : "en",
+    language: languageOf(data.language_default),
     primary_color: data.primary_color || DEFAULT_TENANT.primary_color,
     accent_color: data.accent_color || DEFAULT_TENANT.accent_color,
     contact_email: data.contact_email,
@@ -97,7 +92,7 @@ export async function getTenantBySubdomain(
     id: data.id,
     name: data.name,
     subdomain: data.subdomain,
-    language: data.language_default === "he" ? "he" : "en",
+    language: languageOf(data.language_default),
     primary_color: data.primary_color || DEFAULT_TENANT.primary_color,
     accent_color: data.accent_color || DEFAULT_TENANT.accent_color,
     contact_email: data.contact_email,
@@ -119,7 +114,7 @@ export async function getTenantForAuthUser(
     if (bySubdomain) return bySubdomain;
   }
 
-  const metaLanguage = user.user_metadata?.language === "he" ? "he" : "en";
+  const metaLanguage = languageOf(user.user_metadata?.language);
 
   if (user.email) {
     const { data: profile } = await supabase

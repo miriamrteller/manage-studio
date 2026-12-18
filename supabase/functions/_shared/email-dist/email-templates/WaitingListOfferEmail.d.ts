@@ -1,4 +1,5 @@
 import { type EmailColorConfig } from './BaseEmailTemplate.js';
+import type { Language } from '../i18n/languages.js';
 interface WaitingListOfferEmailProps {
     schoolName: string;
     schoolLogoUrl?: string;
@@ -19,7 +20,7 @@ interface WaitingListOfferEmailProps {
      * Language (REQUIRED) - For i18n and direction computation
      * Direction computed in BaseEmailTemplate: language === 'he' ? 'rtl' : 'ltr'
      */
-    language: 'en' | 'he';
+    language: Language;
     /**
      * Email color configuration (OPTIONAL)
      * Passed from edge function based on tenant config

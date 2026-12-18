@@ -1,6 +1,5 @@
 /** Studio shop email text (EN + HE). No imports, so tests and any function can use it. */
-
-export type Lang = "he" | "en";
+import type { Language } from "../email-dist/i18n/languages.js";
 
 export interface ShopEmailLine {
   name: string;
@@ -8,14 +7,14 @@ export interface ShopEmailLine {
   quantity: number;
 }
 
-function lineText(l: ShopEmailLine, lang: Lang): string {
+function lineText(l: ShopEmailLine, lang: Language): string {
   const size = l.size === "One size" ? "" : lang === "he" ? ` (מידה ${l.size})` : ` (${l.size})`;
   return `• ${l.name}${size}${l.quantity > 1 ? ` ×${l.quantity}` : ""}`;
 }
 
 /** To the studio when a family has paid: what to get ready, for whom. */
 export function buildStudioShopOrderPaidEmail(i: {
-  language: Lang;
+  language: Language;
   forName: string;
   totalFormatted: string;
   lines: ShopEmailLine[];
@@ -42,7 +41,7 @@ export function buildStudioShopOrderPaidEmail(i: {
 
 /** To the family when the studio has the order ready. */
 export function buildFamilyShopOrderReadyEmail(i: {
-  language: Lang;
+  language: Language;
   studioName: string;
   forName: string;
   lines: ShopEmailLine[];
@@ -72,7 +71,7 @@ export function buildFamilyShopOrderReadyEmail(i: {
  * items are kept for 48 hours. Paying the studio directly: how to pay and collect.
  */
 export function buildBuyerShopOrderPlacedEmail(i: {
-  language: Lang;
+  language: Language;
   studioName: string;
   buyerName: string;
   totalFormatted: string;
@@ -110,7 +109,7 @@ export function buildBuyerShopOrderPlacedEmail(i: {
 
 /** To the studio when a public Shop page buyer will pay the studio directly. */
 export function buildStudioShopOrderSentInEmail(i: {
-  language: Lang;
+  language: Language;
   buyerName: string;
   buyerEmail: string;
   buyerPhone: string | null;

@@ -33,6 +33,7 @@ import {
   validateLeadAnswers,
 } from "../_shared/email-dist/leadForm.js";
 import { studioDate } from "../_shared/email-dist/studioTime.js";
+import { languageOf, type Language } from "../_shared/email-dist/i18n/languages.js";
 
 /**
  * crm-lead-capture — PUBLIC inquiry-form endpoint (step 2 of
@@ -482,12 +483,12 @@ async function sendLeadThankYou(
   tenant: LeadTenant & { lead_thank_you: unknown },
   email: string,
   name: string,
-  lang: "en" | "he" | null,
+  lang: Language | null,
 ): Promise<void> {
   try {
     const email_ = buildLeadThankYou(
       parseLeadThankYou(tenant.lead_thank_you),
-      lang ?? (tenant.language_default === "he" ? "he" : "en"),
+      lang ?? languageOf(tenant.language_default),
       { name, studio: tenant.name },
     );
     if (!email_) return;

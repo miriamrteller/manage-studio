@@ -2,13 +2,9 @@
  * Template variables for each automatic email, built from RPC results.
  * Pure — covered by apps/web/src/__tests__/photographer-email-variables.test.ts.
  */
-import {
-  type EmailLanguage,
-  formatCalendarDate,
-  formatInstantDate,
-  formatInstantTime,
-} from "./format.ts";
+import { formatCalendarDate, formatInstantDate, formatInstantTime } from "./format.ts";
 import { formatCurrency } from "../email-dist/format.js";
+import type { Language } from "../email-dist/i18n/languages.js";
 
 /** Subset of accept_quote()'s result used by the booking confirmation. */
 export interface AcceptQuoteResult {
@@ -46,7 +42,7 @@ export function bookingConfirmedVariables(
   input: {
     recipientName: string | null;
     quoteUrl: string;
-    language: EmailLanguage;
+    language: Language;
     /** Absolute contract signing link (step 1), when the client should sign. */
     signUrl?: string | null;
     /** Absolute deposit pay link (step 2), while the deposit is unpaid. */
@@ -82,7 +78,7 @@ export function bookingConfirmedVariables(
 
 export function dueShootEmailVariables(
   row: DueShootEmail,
-  language: EmailLanguage,
+  language: Language,
   /** The studio's review link (tenants.review_url); used by review_request only. */
   reviewUrl?: string | null,
 ): Record<string, string> {
@@ -111,7 +107,7 @@ export function dueShootEmailVariables(
 /** Shoot cancelled email: who, and the date/time that no longer goes ahead. */
 export function shootCancelledVariables(
   input: { recipientName: string | null; startsAt: string | null },
-  language: EmailLanguage,
+  language: Language,
 ): Record<string, string> {
   return {
     recipientName: input.recipientName?.trim() || (language === "he" ? "לקוח/ה יקר/ה" : "there"),

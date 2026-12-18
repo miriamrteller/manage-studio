@@ -1,5 +1,6 @@
 import type { StudioProfile } from '@shared/index';
 import { supabase } from '@/lib/supabase';
+import type { Language } from '@shared/i18n/languages';
 
 /**
  * Payment choices, in the order the wizard shows them. Mirrors STUDIO_PAYMENT_PROVIDERS (edge).
@@ -28,7 +29,7 @@ export interface StudioSetupRequest {
   plan: 'essential' | 'professional';
   vertical: string;
   ownerEmail: string;
-  languageDefault: 'he' | 'en';
+  languageDefault: Language;
   country: 'IL' | 'US';
   currency: string;
   phoneRegion: string;

@@ -11,6 +11,7 @@ import {
   type InvoicingProvider,
 } from "../types.ts";
 import { minorToMajor } from "../../email-dist/money.js";
+import type { Language } from "../../email-dist/i18n/languages.js";
 
 /**
  * Takbull invoicing adapter (docs/plans/TAKBULL-INTEGRATION.md, PR 5).
@@ -55,7 +56,7 @@ export function buildTakbullDocument(input: {
   paymentMethod: DocumentPaymentMethod;
   totalAmountMinor: number;
   currency: string;
-  language: "he" | "en";
+  language: Language;
   paidAt: string | null;
   customer: { name: string; email?: string; identityNumber?: string };
   lineDescription: string;

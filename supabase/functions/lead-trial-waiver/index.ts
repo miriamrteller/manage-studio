@@ -21,11 +21,12 @@
 import { corsHeaders, jsonResponse } from "../_shared/edge-runtime/cors.ts";
 import { createServiceClient } from "../_shared/edge-runtime/supabase.ts";
 import { extractWaiverToken, verifyWaiverToken } from "../_shared/waiver-token.ts";
-import { pickActiveConsentTemplate, readerLanguage } from "../_shared/studio-legal.ts";
+import { pickActiveConsentTemplate } from "../_shared/studio-legal.ts";
 import { loadGuestSignerPrefill } from "../_shared/guest-signer-prefill.ts";
 import { withMonitoring } from "../_shared/monitoring.ts";
 import { parseTrialParticipant, isMinorOn, townOf } from "./participant.ts";
 import { parseClassReminders } from "../_shared/class-reminders.ts";
+import { parseLanguage } from "../_shared/email-dist/i18n/languages.js";
 
 type Service = ReturnType<typeof createServiceClient>;
 
@@ -81,13 +82,13 @@ Deno.serve(withMonitoring("lead-trial-waiver", async (req) => {
     await service.from("leads").update({ trial_person_id: personId })
       .eq("id", lead.id).eq("tenant_id", tenantId);
 
-    const template = await pickActiveConsentTemplate(service, tenantId, personId, readerLanguage(body.language));
+    const template = await pickActiveConsentTemplate(service, tenantId, personId, parseLanguage(body.language));
     if (!template) return jsonResponse({ error: "No active consent template" }, 404);
 
     const signerPrefill = {
       ...(await loadGuestSignerPrefill(service, { tenantId, personId, tokenEmail: email })),
       // Owner, 2 Dec 2026: the address starts as the studio's town, editable.
-      address: await studioTown(service, tenantId, readerLanguage(body.language)),
+      address: await studioTown(service, tenantId, parseLanguage(body.language)),
     };
 
     return jsonResponse({

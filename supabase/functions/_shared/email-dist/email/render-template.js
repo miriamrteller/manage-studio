@@ -25,7 +25,7 @@ import ShootCancelledEmail from '../email-templates/photographer/ShootCancelledE
 import ContractSignedEmail from '../email-templates/photographer/ContractSignedEmail.js';
 import ContractSignedStudioEmail from '../email-templates/photographer/ContractSignedStudioEmail.js';
 import { getEmailColors } from '../config/email-colors.js';
-import { EMAIL_TEMPLATE_NAMES, getEmailFooterStrings, getEmailStringsForDocument, formDocumentForVertical, interpolateTemplate, } from '../i18n/email.js';
+import { EMAIL_TEMPLATE_NAMES, getEmailFooterStrings, getEmailStringsForDocument, formDocumentForVertical, interpolateTemplate } from '../i18n/email.js';
 import { deepMergeStrings } from './merge-strings.js';
 import { normalizeEmailColors } from './normalize-colors.js';
 export { EMAIL_TEMPLATE_NAMES };

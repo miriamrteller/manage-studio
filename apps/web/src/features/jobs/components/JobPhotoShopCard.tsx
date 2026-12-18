@@ -15,6 +15,7 @@ import { formatDueDate } from '../lib/jobPaymentFormat';
 import { friendlyError } from '@/lib/userError';
 import { formatCurrency } from '@shared/format';
 import { amountInputFromMinor, parseAmountInput } from '@shared/money';
+import { languageOf } from '@shared/i18n/languages';
 
 /** yyyy-mm-dd in the browser's calendar. */
 function toDateInput(iso: string): string {
@@ -340,7 +341,7 @@ function PhotoOrderRow({
               {(order.product_count ?? 0) > 0 && (
                 <p className="text-xs font-medium" dir="auto">
                   {i.kind === 'product'
-                    ? [i18n.language.startsWith('he') ? i.product_name_he : i.product_name_en, i.product_size]
+                    ? [languageOf(i18n.language) === 'he' ? i.product_name_he : i.product_name_en, i.product_size]
                         .filter(Boolean)
                         .join(' · ')
                     : t('pages.jobs.photo_shop.item_digital')}

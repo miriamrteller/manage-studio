@@ -9,9 +9,10 @@
  * plus its own wording, switches and choices from the row.
  */
 import { z } from 'zod'
-import type { EntityKey, EntityLabelLocale, EntityLabels, VerticalId } from './tenant-presets.js'
+import type { EntityKey, EntityLabels, VerticalId } from './tenant-presets.js'
 import type { PaymentFlow, StudioProfile } from './studio-profile.js'
 import { PRESET_QUESTIONS, type PresetKey } from '../leadForm.js'
+import { languageOf, type Language } from '../i18n/languages.js';
 
 /** Any skin id (tenants.skin / verticals.id). Built-in ones are also a VerticalId. */
 export type SkinId = string
@@ -53,7 +54,7 @@ export interface SkinSwitches {
   healthDeclaration?: boolean
 }
 
-export type SkinLabels = Partial<Record<EntityLabelLocale, Partial<EntityLabels>>>
+export type SkinLabels = Partial<Record<Language, Partial<EntityLabels>>>
 
 export interface Skin {
   id: SkinId
@@ -197,7 +198,7 @@ export function skinErrors(skin: Skin): string[] {
 }
 
 /** The skin's own main-noun wording. Empty for built-in skins: their code wording stays. */
-export function skinLabelsFor(skin: Pick<Skin, 'id' | 'labels'> | null | undefined, locale: EntityLabelLocale): Partial<EntityLabels> {
+export function skinLabelsFor(skin: Pick<Skin, 'id' | 'labels'> | null | undefined, locale: Language): Partial<EntityLabels> {
   if (!skin || isBuiltInSkin(skin.id)) return {}
   return skin.labels[locale] ?? {}
 }
@@ -220,11 +221,11 @@ export function skinForMarketingPage<T extends Pick<Skin, 'status' | 'marketingP
 }
 
 export function skinName(skin: Pick<Skin, 'nameEn' | 'nameHe'>, locale: string): string {
-  return locale.startsWith('he') ? skin.nameHe : skin.nameEn
+  return languageOf(locale) === 'he' ? skin.nameHe : skin.nameEn
 }
 
 export function skinHint(skin: Pick<Skin, 'hintEn' | 'hintHe'>, locale: string): string {
-  return locale.startsWith('he') ? skin.hintHe : skin.hintEn
+  return languageOf(locale) === 'he' ? skin.hintHe : skin.hintEn
 }
 
 /** A blank new skin: draft, general switches, no extras. */

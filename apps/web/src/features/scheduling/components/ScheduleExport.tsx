@@ -6,6 +6,7 @@ import {
   exportScheduleIcal,
 } from '@/features/scheduling/lib/exportSchedule';
 import type { ScheduleEvent } from '@/features/scheduling/types';
+import { languageOf } from '@shared/i18n/languages';
 
 interface ScheduleExportProps {
   /** Holiday-filtered timetable events currently in view. */
@@ -28,7 +29,7 @@ interface ScheduleExportProps {
  */
 export function ScheduleExport({ events, range, tenantSlug, calendarName }: ScheduleExportProps) {
   const { i18n } = useTranslation();
-  const he = i18n.language?.startsWith('he') ?? false;
+  const he = languageOf(i18n.language) === 'he';
 
   const labels = he
     ? {

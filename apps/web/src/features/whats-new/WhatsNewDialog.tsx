@@ -5,6 +5,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/u
 import { sendFeedback } from '@/lib/monitoring/sendFeedback';
 import type { Release } from './releases';
 import { monthName } from './availability';
+import { languageOf } from '@shared/i18n/languages';
 
 export interface WhatsNewDialogProps {
   open: boolean;
@@ -26,7 +27,7 @@ export function WhatsNewDialog({ open, onClose, months, mode, tenantId, onShowMe
   const id = useId();
   const [feedback, setFeedback] = useState('');
   const [status, setStatus] = useState<'idle' | 'sending' | 'sent' | 'failed'>('idle');
-  const language = i18n.language?.startsWith('he') ? 'he' : 'en';
+  const language = languageOf(i18n.language);
 
   const title =
     mode === 'popup' && months[0]

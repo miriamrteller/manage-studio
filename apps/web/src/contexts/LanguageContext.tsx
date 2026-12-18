@@ -5,20 +5,21 @@ import { useCurrentUser } from '@/hooks/useCurrentUser';
 import { useTenant } from '@/hooks/useTenant';
 import { supabase } from '@/lib/supabase';
 import queryClient from '@/lib/query-client';
-import { consumeLangParam, resolveEffectiveLanguage, type AppLanguage } from '@/lib/resolve-language';
+import { consumeLangParam, resolveEffectiveLanguage } from '@/lib/resolve-language';
 import { DocumentLanguageSync } from '@/components/DocumentLanguageSync';
 import type { UserProfile } from '@/types/auth';
+import { parseLanguage, type Language } from '@shared/i18n/languages';
 
 interface LanguageContextType {
-  language: AppLanguage;
-  setLanguage: (lang: AppLanguage) => Promise<void>;
+  language: Language;
+  setLanguage: (lang: Language) => Promise<void>;
 }
 
 export const LanguageContext = createContext<LanguageContextType | null>(null);
 
-function readStoredLanguage(): AppLanguage | null {
+function readStoredLanguage(): Language | null {
   const stored = localStorage.getItem('language');
-  return stored === 'he' || stored === 'en' ? stored : null;
+  return parseLanguage(stored);
 }
 
 export function LanguageProvider({ children }: { children: ReactNode }) {
@@ -26,7 +27,7 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
   const { session } = useAuthSession();
   const { user, isProfileChecked, isLoading: profileLoading } = useCurrentUser();
 
-  const [language, setLanguageState] = useState<AppLanguage>(
+  const [language, setLanguageState] = useState<Language>(
     () => consumeLangParam() ?? readStoredLanguage() ?? 'en',
   );
 
@@ -48,7 +49,7 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
       isProfileChecked,
     });
 
-    setLanguageState((resolved ?? 'en') as AppLanguage);
+    setLanguageState((resolved ?? 'en') as Language);
     localStorage.setItem('language', resolved);
   }, [
     isProfileChecked,
@@ -65,7 +66,7 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
   }, [language]);
 
   const setLanguage = useCallback(
-    async (lang: AppLanguage) => {
+    async (lang: Language) => {
       setLanguageState(lang);
       await i18n.changeLanguage(lang);
       localStorage.setItem('language', lang);

@@ -3,6 +3,7 @@
  * small Hebrew note that the Hebrew is below, then the English, then the
  * Hebrew. Pure, no I/O.
  */
+import type { Language } from "./email-dist/i18n/languages.js";
 
 export interface EmailText {
   subject: string;
@@ -43,7 +44,7 @@ export function hebrewNumeral(n: number): string {
 }
 
 /** The Jewish date of an ISO date: "22 Kislev" / "כ״ב בכסלו". */
-export function jewishDate(isoDate: string, lang: "en" | "he"): string {
+export function jewishDate(isoDate: string, lang: Language): string {
   const d = new Date(`${isoDate}T12:00:00Z`);
   try {
     if (lang === "en") {

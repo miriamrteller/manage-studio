@@ -1,8 +1,9 @@
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/lib/supabase';
 import { useCurrentUser } from '@/hooks/useCurrentUser';
-import type { LegalLang } from './render';
+
 import type { TenantLegalProfile } from './useLegalDocument';
+import type { Language } from '@shared/i18n/languages';
 
 /**
  * Legal details the studio already gave us elsewhere: the studio's name and
@@ -56,7 +57,7 @@ const PROVIDER_NAMES: Record<string, string> = {
 const providerName = (id: string | null | undefined) => (id ? PROVIDER_NAMES[id.toLowerCase()] : undefined);
 
 /** Suggested values by legal field key (only keys we can fill). */
-export function legalAutofill(src: LegalAutofillSources, lang: LegalLang): Record<string, string> {
+export function legalAutofill(src: LegalAutofillSources, lang: Language): Record<string, string> {
   const he = lang === 'he';
   const out: Record<string, string> = {};
   const set = (key: string, value: string | null | undefined) => {

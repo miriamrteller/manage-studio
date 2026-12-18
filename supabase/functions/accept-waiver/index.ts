@@ -28,6 +28,7 @@ import { withMonitoring } from "../_shared/monitoring.ts";
 import { resolveEmailLanguage } from "../_shared/resolve-email-language.ts";
 import { thankClientForSignedForm } from "../_shared/client-thanks/send.ts";
 import { isMinor } from "../_shared/email-dist/age.js";
+import { languageOf, type Language } from "../_shared/email-dist/i18n/languages.js";
 
 // PDF policy (see _shared/contract-pdf/evidence.ts):
 // - Dance waivers: V1 behaviour — the waiver_evidence row IS the tamper-evident
@@ -153,7 +154,7 @@ Deno.serve(withMonitoring("accept-waiver", async (req) => {
       jobContract = await loadJobContractContext(service, {
         tenantId,
         engagementId: contractEngagementId,
-        language: tenantRow?.language_default === "he" ? "he" : "en",
+        language: languageOf(tenantRow?.language_default),
       });
       if (jobContract && jobContract.personId !== body.person_id) {
         return jsonResponse({ error: "person_id does not match job" }, 401);
@@ -290,7 +291,7 @@ Deno.serve(withMonitoring("accept-waiver", async (req) => {
     const consent_version_hash = await sha256Hex(wordingSnapshot);
 
     const evidenceId = crypto.randomUUID();
-    const contractLanguage: "he" | "en" = contractTenant?.language_default === "he" ? "he" : "en";
+    const contractLanguage: Language = languageOf(contractTenant?.language_default);
 
     // --- PDF: job contracts render + upload before the insert; everything else keeps the sentinel ---
     // A replay (same idempotency_key) reuses the stored row instead of rendering again.

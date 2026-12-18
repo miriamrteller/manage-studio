@@ -9,6 +9,7 @@ import {
 } from "../notification-from.ts";
 import { isManualPaymentMethod } from "../email-dist/paymentMethods.js";
 import { resolveEmailLanguage } from "../resolve-email-language.ts";
+import type { Language } from "../email-dist/i18n/languages.js";
 
 export const PAYMENT_DOCUMENT_CLIENT_EMAIL_SENT = "payment_document_client_email_sent";
 export const PAYMENT_DOCUMENT_CLIENT_EMAIL_FAILED = "payment_document_client_email_failed";
@@ -179,7 +180,7 @@ export async function sendPaymentDocumentClientEmail(
 }
 
 export interface ClientDocumentEmailInput {
-  language: "he" | "en";
+  language: Language;
   studioName: string;
   recipientName: string;
   amount: string;
@@ -225,7 +226,7 @@ export function clientDocumentKind(
   return null;
 }
 
-const DOC_LABELS: Record<"he" | "en", Record<ClientDocumentKind | "document", string>> = {
+const DOC_LABELS: Record<Language, Record<ClientDocumentKind | "document", string>> = {
   he: { receipt: "קבלה", invoice_receipt: "חשבונית מס קבלה", document: "מסמך" },
   en: { receipt: "Receipt", invoice_receipt: "Invoice-receipt", document: "Document" },
 };

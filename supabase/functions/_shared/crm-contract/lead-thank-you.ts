@@ -6,6 +6,7 @@
  * {studio} the studio's name.
  */
 import { bilingualEmail } from "../bilingual-email.ts";
+import type { Language } from "../email-dist/i18n/languages.js";
 export interface LeadThankYouConfig {
   enabled: boolean;
   subject_en: string;
@@ -48,9 +49,9 @@ function fill(template: string, name: string, studio: string): string {
  */
 export function buildLeadThankYou(
   config: LeadThankYouConfig,
-  lang: "en" | "he",
+  lang: Language,
   vars: { name: string; studio: string },
-): { subject: string; body: string; language: "en" | "he" } | null {
+): { subject: string; body: string; language: Language } | null {
   if (!config.enabled) return null;
   if (config.subject_en && config.body_en && config.subject_he && config.body_he) {
     const both = bilingualEmail(
@@ -59,7 +60,7 @@ export function buildLeadThankYou(
     );
     return { ...both, language: "en" };
   }
-  const sides: Array<"en" | "he"> = lang === "he" ? ["he", "en"] : ["en", "he"];
+  const sides: Array<Language> = lang === "he" ? ["he", "en"] : ["en", "he"];
   for (const side of sides) {
     const subject = side === "he" ? config.subject_he : config.subject_en;
     const body = side === "he" ? config.body_he : config.body_en;

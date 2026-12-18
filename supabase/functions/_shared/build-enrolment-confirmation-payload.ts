@@ -6,14 +6,15 @@ import {
   getEmailStrings,
 } from "./email-dist/i18n/email.js";
 import { resolveEnrolmentNotificationRecipient, resolveAdminLinkRecipientEmail } from "./enrolment-recipient.ts";
-import { resolveEmailLanguage, type EmailLanguage } from "./resolve-email-language.ts";
+import { resolveEmailLanguage } from "./resolve-email-language.ts";
+import type { Language } from "./email-dist/i18n/languages.js";
 
-const WEEKDAY_NAMES: Record<EmailLanguage, string[]> = {
+const WEEKDAY_NAMES: Record<Language, string[]> = {
   en: ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"],
   he: ["ראשון", "שני", "שלישי", "רביעי", "חמישי", "שישי", "שבת"],
 };
 
-function formatWeekday(dow: number | null | undefined, language: EmailLanguage): string | undefined {
+function formatWeekday(dow: number | null | undefined, language: Language): string | undefined {
   if (dow == null || dow < 0 || dow > 6) return undefined;
   return WEEKDAY_NAMES[language][dow];
 }
@@ -30,7 +31,7 @@ function formatTimeRange(
   return s ?? e;
 }
 
-function formatStartDate(iso: string | null | undefined, language: EmailLanguage): string | undefined {
+function formatStartDate(iso: string | null | undefined, language: Language): string | undefined {
   if (!iso) return undefined;
   const d = new Date(iso);
   if (Number.isNaN(d.getTime())) return undefined;
@@ -51,7 +52,7 @@ export async function buildClassDetailsForEmail(
     season_id?: string | null;
     staff_id?: string | null;
   },
-  language: EmailLanguage,
+  language: Language,
 ): Promise<{ day?: string; time?: string; startDate?: string; teacher?: string }> {
   const [seasonRes, staffRes] = await Promise.all([
     offering.season_id
@@ -101,7 +102,7 @@ export interface BuildEnrolmentConfirmationPayloadInput {
 }
 
 export interface BuildEnrolmentConfirmationPayloadResult {
-  language: EmailLanguage;
+  language: Language;
   schoolName: string;
   recipientEmail: string;
   variables: EnrolmentConfirmationEmailVariables;

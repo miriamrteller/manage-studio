@@ -2,6 +2,7 @@ import { OPALSWIFT_BRAND } from '@/lib/theme/opalswiftBrand';
 import { profileFromSkin, type PaymentFlow, type Skin, type StudioProfile } from '@shared/index';
 import { fieldHealthDeclarations } from '@shared/legal/field-defaults';
 import type { StudioInvoicingProvider, StudioPaymentProvider } from '../services/studioSetupService';
+import { languageOf, type Language } from '@shared/i18n/languages';
 
 /** A skin id (verticals.id). The wizard lists the live skins; VERTICALS is the built-in fallback. */
 export type StudioVertical = string;
@@ -10,7 +11,7 @@ export const VERTICALS: StudioVertical[] = ['dance-studio', 'photographer', 'bea
 export interface StudioSetupForm {
   name: string;
   subdomain: string;
-  languageDefault: 'he' | 'en';
+  languageDefault: Language;
   country: 'IL' | 'US';
   vertical: StudioVertical;
   paymentProvider: StudioPaymentProvider;
@@ -170,5 +171,5 @@ export function suggestSubdomain(name: string): string {
 
 /** The studio's main language: the language the person is using now. */
 export function defaultStudioLanguage(uiLanguage: string | null | undefined): StudioSetupForm['languageDefault'] {
-  return (uiLanguage ?? '').toLowerCase().startsWith('he') ? 'he' : 'en';
+  return languageOf(uiLanguage);
 }

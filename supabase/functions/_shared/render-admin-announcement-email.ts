@@ -1,12 +1,9 @@
-import {
-  applyAdminAnnouncementShell,
-  ADMIN_ANNOUNCEMENT_SHELLS,
-  type AdminAnnouncementEmailLanguage,
-} from "./admin-announcement-email-shells/generated.ts";
+import { applyAdminAnnouncementShell, ADMIN_ANNOUNCEMENT_SHELLS } from "./admin-announcement-email-shells/generated.ts";
 import { applyEmailBrand } from "./email-brand.ts";
+import { languageOf, type Language } from "./email-dist/i18n/languages.js";
 
 export interface RenderAdminAnnouncementInput {
-  language: AdminAnnouncementEmailLanguage;
+  language: Language;
   schoolName: string;
   subject: string;
   body: string;
@@ -16,7 +13,7 @@ export interface RenderAdminAnnouncementInput {
 
 /** Render admin announcement HTML without React (Deno-safe). */
 export function renderAdminAnnouncementHtml(input: RenderAdminAnnouncementInput): string {
-  const lang = input.language === "he" ? "he" : "en";
+  const lang = languageOf(input.language);
   const shell = ADMIN_ANNOUNCEMENT_SHELLS[lang];
   return applyEmailBrand(applyAdminAnnouncementShell(shell, input), input.primaryColor, input.accentColor);
 }

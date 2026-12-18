@@ -11,6 +11,7 @@
  */
 import { jewishDate } from "./bilingual-email.ts";
 import { localeFor } from "./email-dist/format.js";
+import type { Language } from "./email-dist/i18n/languages.js";
 
 export interface ClassRemindersConfig {
   morning: boolean;
@@ -67,7 +68,7 @@ export interface ReminderSession {
 }
 
 /** The address for an email in `lang`: the studio's own wording, else the class's location. */
-export function whereFor(config: ClassRemindersConfig, lang: "en" | "he", classLocation: string | null): string | null {
+export function whereFor(config: ClassRemindersConfig, lang: Language, classLocation: string | null): string | null {
   const own = lang === "he" ? config.where_he || config.where_en : config.where_en || config.where_he;
   return own || classLocation;
 }
@@ -115,7 +116,7 @@ export function classOnDate(
 }
 
 /** "16:30:00" -> "16:30" (Hebrew) or "4:30" (English, as Israeli parents say it for afternoon classes). */
-export function formatClassTime(time: string, lang: "en" | "he"): string {
+export function formatClassTime(time: string, lang: Language): string {
   const [h = "0", m = "00"] = time.split(":");
   const hour = Number(h);
   if (lang === "he") return `${String(hour).padStart(2, "0")}:${m}`;
@@ -123,7 +124,7 @@ export function formatClassTime(time: string, lang: "en" | "he"): string {
   return `${twelve}:${m}`;
 }
 
-export function formatDay(isoDate: string, lang: "en" | "he"): string {
+export function formatDay(isoDate: string, lang: Language): string {
   const d = new Date(`${isoDate}T12:00:00Z`);
   return new Intl.DateTimeFormat(localeFor(lang), {
     weekday: "long",
@@ -137,14 +138,14 @@ function firstName(name: string | null): string {
   return (name ?? "").trim().split(/\s+/)[0] ?? "";
 }
 
-function greeting(name: string | null, lang: "en" | "he"): string {
+function greeting(name: string | null, lang: Language): string {
   const first = firstName(name);
   if (lang === "he") return first ? `שלום ${first},` : "שלום,";
   return first ? `Hi ${first},` : "Hi,";
 }
 
 export interface ReminderEmailInput {
-  lang: "en" | "he";
+  lang: Language;
   parentName: string | null;
   studentName: string | null;
   className: string;
@@ -166,7 +167,7 @@ export interface FamilyClass {
 }
 
 export interface FamilyEmailInput {
-  lang: "en" | "he";
+  lang: Language;
   parentName: string | null;
   date: string;
   classes: FamilyClass[];
@@ -178,7 +179,7 @@ export interface FamilyEmailInput {
  * "Noa", "Noa and Tamar", "Noa, Tamar and Ella"; Hebrew "נועה ותמר".
  * `prefix` is a Hebrew preposition joined to every name ("ל" -> "לנועה ולתמר").
  */
-export function joinNames(names: string[], lang: "en" | "he", prefix = ""): string {
+export function joinNames(names: string[], lang: Language, prefix = ""): string {
   const list = names.map((n) => `${prefix}${n}`);
   if (list.length <= 1) return list[0] ?? "";
   const last = list[list.length - 1];
@@ -191,7 +192,7 @@ export function childNames(classes: FamilyClass[]): string[] {
   return [...new Set(classes.map((c) => firstName(c.studentName)).filter(Boolean))];
 }
 
-function timeRange(c: { startTime: string; endTime: string | null }, lang: "en" | "he"): string {
+function timeRange(c: { startTime: string; endTime: string | null }, lang: Language): string {
   return formatClassTime(c.startTime, lang) + (c.endTime ? `–${formatClassTime(c.endTime, lang)}` : "");
 }
 

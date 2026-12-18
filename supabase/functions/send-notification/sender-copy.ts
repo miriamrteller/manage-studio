@@ -6,6 +6,7 @@
  * admin was already one of the recipients (they got it then).
  */
 import { normaliseBlastEmail } from "./blast-selection.ts";
+import type { Language } from "../_shared/email-dist/i18n/languages.js";
 
 export function senderCopyAddress(
   senderEmail: string | null | undefined,
@@ -19,7 +20,7 @@ export function senderCopyAddress(
 }
 
 /** The line at the top of the copy, in the studio's email language. */
-export function senderCopyNote(language: "en" | "he", sent: number): string {
+export function senderCopyNote(language: Language, sent: number): string {
   if (language === "he") {
     return sent === 1
       ? "זה העותק שלך. ההודעה נשלחה לנמען אחד."

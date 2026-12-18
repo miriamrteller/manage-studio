@@ -5,6 +5,7 @@ import { chooseDevStudio, isDevPickerActive } from '@/lib/devStudioPicker';
 import { dropSavedSession } from '@/lib/inactivity/signOutForInactivity';
 import { functionError, type StudioSetupRequest } from '@/features/platform/services/studioSetupService';
 import { SELF_SERVE_SIGNUP_METADATA } from '@shared/selfServeSignup';
+import type { Language } from '@shared/i18n/languages';
 
 /**
  * Self-serve studio signup (free beta, no card) on app.opalswift.com.
@@ -26,7 +27,7 @@ export interface SelfServeStartInput {
   email: string;
   firstName: string;
   lastName: string;
-  language: 'he' | 'en';
+  language: Language;
   captchaToken?: string | null;
 }
 
@@ -54,7 +55,7 @@ export async function sendSelfServeConfirmation(input: SelfServeStartInput): Pro
 
 export type SelfServeStudioRequest = Omit<StudioSetupRequest, 'ownerEmail'> & {
   termsVersion: string;
-  termsLanguage: 'he' | 'en';
+  termsLanguage: Language;
   captchaToken?: string;
 };
 

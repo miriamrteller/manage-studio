@@ -20,6 +20,7 @@ import { supabase } from '@/lib/supabase';
 import { useTenant } from '@/hooks/useTenant';
 import queryClient from '@/lib/query-client';
 import { friendlyError } from '@/lib/userError';
+import { languageOf } from '@shared/i18n/languages';
 
 /** Options are typed one per line as "English | עברית" (one side is enough). */
 export function parseOptionLines(text: string): Bilingual[] {
@@ -52,7 +53,7 @@ export function LeadFormSettings() {
   const tenant = useTenant();
   const id = useId();
   const kind = leadFormKindFor(tenant?.vertical, tenant?.business_preset);
-  const lang = i18n.language?.startsWith('he') ? 'he' : 'en';
+  const lang = languageOf(i18n.language);
 
   const saved = useQuery({
     queryKey: ['lead-form-config', tenant?.id],

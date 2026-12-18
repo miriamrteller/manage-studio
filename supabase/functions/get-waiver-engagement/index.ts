@@ -18,7 +18,6 @@ import { corsHeaders, jsonResponse } from "../_shared/edge-runtime/cors.ts";
 import { createServiceClient } from "../_shared/edge-runtime/supabase.ts";
 import {
   pickActiveConsentTemplate,
-  readerLanguage,
 } from "../_shared/studio-legal.ts";
 import {
   extractWaiverToken,
@@ -28,6 +27,7 @@ import { resolveAllowedTokenRecipientEmails } from "../_shared/token-recipient.t
 import { loadGuestSignerPrefill } from "../_shared/guest-signer-prefill.ts";
 import { loadJobContractContext, renderJobContract } from "../_shared/job-contract.ts";
 import { withMonitoring } from "../_shared/monitoring.ts";
+import { languageOf, parseLanguage } from "../_shared/email-dist/i18n/languages.js";
 
 Deno.serve(withMonitoring("get-waiver-engagement", async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: corsHeaders });
@@ -62,7 +62,7 @@ Deno.serve(withMonitoring("get-waiver-engagement", async (req) => {
       .select("language_default")
       .eq("id", payload.tid)
       .maybeSingle();
-    const language = tenantRow?.language_default === "he" ? "he" : "en";
+    const language = languageOf(tenantRow?.language_default);
     const job = await loadJobContractContext(service, {
       tenantId: payload.tid,
       engagementId: eng.id as string,
@@ -109,7 +109,7 @@ Deno.serve(withMonitoring("get-waiver-engagement", async (req) => {
       service,
       payload.tid,
       eng.person_id as string,
-      readerLanguage(body?.language),
+      parseLanguage(body?.language),
     );
 
     if (!template) {

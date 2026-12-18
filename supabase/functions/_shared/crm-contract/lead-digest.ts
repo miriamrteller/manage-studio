@@ -3,8 +3,7 @@
  * are due and the email text. Used by run-lead-followup-digest; tested from
  * apps/web.
  */
-
-export type DigestLang = "en" | "he";
+import type { Language } from "../email-dist/i18n/languages.js";
 
 export interface DigestLead {
   id: string;
@@ -30,7 +29,7 @@ export function dueLeads<T extends DigestLead>(leads: T[], today: string): T[] {
     .sort((a, b) => (a.next_follow_up_at ?? "").localeCompare(b.next_follow_up_at ?? ""));
 }
 
-const STAGES: Record<DigestLang, Record<string, string>> = {
+const STAGES: Record<Language, Record<string, string>> = {
   en: {
     new: "New",
     contacted: "Contacted",
@@ -60,7 +59,7 @@ export function digestEmail(input: {
   today: string;
   leadsUrl: string;
   settingsUrl: string;
-  lang: DigestLang;
+  lang: Language;
 }): { subject: string; html: string; text: string } {
   const { studio, leads, today, leadsUrl, settingsUrl, lang } = input;
   const he = lang === "he";

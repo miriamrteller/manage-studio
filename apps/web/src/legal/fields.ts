@@ -1,6 +1,7 @@
 import type { VerticalId } from '@shared/config/tenant-presets';
 import { personalIdentity } from '@shared/legal/personalIdentity';
 import { hasHealthDeclarations, insuranceStatus } from '@shared/legal/signed-template';
+import type { Language } from '@shared/i18n/languages';
 
 /**
  * Studio legal fields: what a studio fills in once (Settings → Legal, or the
@@ -63,7 +64,6 @@ export type BusinessStatus = (typeof BUSINESS_STATUSES)[number];
 /** Every studio type that can teach classes (photographers don't). */
 const CLASS_VERTICALS: VerticalId[] = ['dance-studio', 'generic', 'beautician'];
 /** Studios that collect health declarations; only they see anything about insurance. */
-
 
 export const LEGAL_FIELDS: LegalFieldDef[] = [
   // ---------------------------------------------------------------- identity
@@ -447,7 +447,7 @@ export function fieldsForVertical(vertical: VerticalId, scope: LegalFieldScope =
 export function legalFieldLabel(
   f: LegalFieldDef,
   profile: Record<string, string | undefined>,
-  lang: 'en' | 'he',
+  lang: Language,
 ): string {
   return (f.labelWhen?.when(profile) ? f.labelWhen.label : f.label)[lang];
 }

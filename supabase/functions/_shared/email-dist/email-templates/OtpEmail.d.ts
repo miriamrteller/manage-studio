@@ -1,11 +1,12 @@
 import { type EmailColorConfig, type EmailFooterStrings } from './BaseEmailTemplate.js';
+import type { Language } from '../i18n/languages.js';
 interface OtpEmailProps {
     schoolName: string;
     schoolLogoUrl?: string;
     otpCode: string;
     expiresInMinutes?: number;
     recipientName?: string;
-    language: 'en' | 'he';
+    language: Language;
     colors?: EmailColorConfig;
     footerStrings?: EmailFooterStrings;
     strings?: {

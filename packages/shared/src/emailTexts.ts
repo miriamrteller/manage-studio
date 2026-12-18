@@ -10,8 +10,7 @@
  *
  * Pure and dependency-free: used by the web app and, through email-dist, by the Edge Functions.
  */
-
-export type EmailWordsLang = 'en' | 'he';
+import type { Language } from './i18n/languages.js';
 
 /** Every email a studio sends by hand that has editable words. */
 export const EMAIL_TEXT_KEYS = [
@@ -95,7 +94,7 @@ export function parseEmailTexts(emailTexts: unknown, key: EmailTextKey): EmailTe
 }
 
 /** The studio's words for an email that goes out in one language (the client's). */
-export function ownWordsFor(emailTexts: unknown, key: EmailTextKey, lang: EmailWordsLang): { message: string; signoff: string } {
+export function ownWordsFor(emailTexts: unknown, key: EmailTextKey, lang: Language): { message: string; signoff: string } {
   const set = parseEmailTexts(emailTexts, key);
   return { message: set.message[lang], signoff: set.signoff[lang] };
 }
@@ -144,7 +143,7 @@ const LATIN_RE = /[A-Za-z]/g;
  * Flags things the email already fills in (link, price, date, greeting) because typed copies go
  * out of date or repeat, and the wrong language in a box.
  */
-export function checkEmailWords(text: string, lang: EmailWordsLang, slot: EmailTextSlot = 'message'): EmailTextWarning[] {
+export function checkEmailWords(text: string, lang: Language, slot: EmailTextSlot = 'message'): EmailTextWarning[] {
   const v = text.trim();
   const out: EmailTextWarning[] = [];
   if (!v) return slot === 'message' ? ['empty'] : [];

@@ -6,6 +6,7 @@ import { OPALSWIFT_BRAND } from '@/lib/theme/opalswiftBrand';
 import opalswiftGem from '@/assets/opalswift-gem.png';
 
 import { OPALSWIFT_SITE_URL } from '@/lib/opalswiftSite';
+import { otherLanguage } from '@shared/i18n/languages';
 
 export { OPALSWIFT_SITE_URL };
 
@@ -52,7 +53,7 @@ export function OpalSwiftShell({
             <Button
               variant="outline"
               size="sm"
-              onClick={() => void setLanguage(language === 'he' ? 'en' : 'he')}
+              onClick={() => void setLanguage(otherLanguage(language))}
               aria-label={t('common.language')}
             >
               {language === 'he' ? 'English' : 'עברית'}

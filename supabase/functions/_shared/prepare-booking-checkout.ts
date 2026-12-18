@@ -4,7 +4,8 @@ import { ensureBillingAccountForStudent } from "./ensure-billing-account.ts";
 import { requireFeature } from "./feature-gate.ts";
 import { signWaiverToken } from "./waiver-token.ts";
 import { ensureClientLogin } from "./client-login.ts";
-import { parseEmailLanguage, rememberClientLanguage, type EmailLanguage } from "./resolve-email-language.ts";
+import { rememberClientLanguage } from "./resolve-email-language.ts";
+import { parseLanguage, type Language } from "./email-dist/i18n/languages.js";
 
 export interface PrepareBookingCheckoutBody {
   subdomain: string;
@@ -13,7 +14,7 @@ export interface PrepareBookingCheckoutBody {
   client_email: string;
   client_phone?: string | null;
   /** The language the client's browser was in; every later email to them uses it. */
-  client_language?: EmailLanguage | null;
+  client_language?: Language | null;
 }
 
 export interface PrepareBookingCheckoutResponse {
@@ -34,7 +35,7 @@ export function parsePrepareBookingCheckoutBody(
   const client_name = typeof b.client_name === "string" ? b.client_name.trim() : "";
   const client_email = typeof b.client_email === "string" ? b.client_email.trim().toLowerCase() : "";
   const client_phone = typeof b.client_phone === "string" ? b.client_phone.trim() : null;
-  const client_language = parseEmailLanguage(b.client_language);
+  const client_language = parseLanguage(b.client_language);
 
   if (!subdomain) return { ok: false, error: "subdomain is required" };
   if (!hold_id) return { ok: false, error: "hold_id is required" };

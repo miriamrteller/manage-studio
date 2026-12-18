@@ -1,4 +1,5 @@
 import { useEffect, useRef } from 'react';
+import type { Language } from '@shared/i18n/languages';
 
 interface TurnstileApi {
   render(el: HTMLElement, options: Record<string, unknown>): string;
@@ -51,7 +52,7 @@ export function TurnstileWidget({
   appearance = 'interaction-only',
 }: {
   siteKey: string;
-  language: 'he' | 'en';
+  language: Language;
   onToken: (token: string | null) => void;
   appearance?: TurnstileAppearance;
 }) {

@@ -23,6 +23,7 @@ import {
   type RegeneratedContractPdf,
   regeneratedContractPdfStoragePath,
 } from "./evidence.ts";
+import type { Language } from "../email-dist/i18n/languages.js";
 
 /** Loosely typed query client (see tenant-url.ts for why not SupabaseClient). */
 export interface RegenerateClient {
@@ -54,7 +55,7 @@ export async function regenerateContractPdf(
   input: {
     tenantId: string;
     tenant: ContractPdfTenant;
-    language: "he" | "en";
+    language: Language;
     job: JobContractContext;
     actorId: string | null;
     now?: Date;

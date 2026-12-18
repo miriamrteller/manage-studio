@@ -5,6 +5,7 @@
  * Both are checked on the same carts: supabase/tests/photo-shop/carts.json.
  * Minor units throughout (agorot).
  */
+import { languageOf } from './i18n/languages.js';
 
 export interface PhotoShopPrices {
   /** Photos the package includes at no cost. */
@@ -131,6 +132,6 @@ export function photoProductLabel(
   p: { name_en: string; name_he: string; size: string | null },
   language: string,
 ): string {
-  const name = language.startsWith('he') ? p.name_he : p.name_en;
+  const name = languageOf(language) === 'he' ? p.name_he : p.name_en;
   return p.size ? `${name} · ${p.size}` : name;
 }

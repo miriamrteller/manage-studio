@@ -1,4 +1,5 @@
 import React from 'react';
+import type { Language } from '../i18n/languages.js';
 /**
  * Email color configuration
  * All colors default to CSS variables with hex fallbacks
@@ -31,7 +32,7 @@ interface BaseEmailTemplateProps {
      * Language (REQUIRED) - Used for i18n and computing direction
      * Direction is computed from this: language === 'he' ? 'rtl' : 'ltr'
      */
-    language: 'en' | 'he';
+    language: Language;
     /**
      * Color configuration object (OPTIONAL)
      * If not provided, uses defaults

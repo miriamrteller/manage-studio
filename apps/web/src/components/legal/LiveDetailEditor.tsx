@@ -1,14 +1,15 @@
 import { useEffect, useId, useRef, useState, type ClipboardEvent, type KeyboardEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/button';
-import { DETAIL_TOKEN_RE, liveDetailLabel, liveDetailOptions, type LegalLang } from '@/legal/render';
+import { DETAIL_TOKEN_RE, liveDetailLabel, liveDetailOptions } from '@/legal/render';
 import type { VerticalId } from '@shared/config/tenant-presets';
+import type { Language } from '@shared/i18n/languages';
 
 const TOKEN_SPLIT = /(\{\{detail:[a-z_]+\}\})/g;
 const TOKEN_ONE = /^\{\{detail:([a-z_]+)\}\}$/;
 
 /** A non-editable chip for one live detail. */
-function chip(doc: Document, id: string, lang: LegalLang): HTMLSpanElement {
+function chip(doc: Document, id: string, lang: Language): HTMLSpanElement {
   const el = doc.createElement('span');
   el.setAttribute('contenteditable', 'false');
   el.dataset.detail = id;
@@ -21,7 +22,7 @@ function chip(doc: Document, id: string, lang: LegalLang): HTMLSpanElement {
 }
 
 /** Text with {{detail:…}} tokens → DOM nodes (text + chips; newlines kept as text). */
-function fill(root: HTMLElement, text: string, lang: LegalLang) {
+function fill(root: HTMLElement, text: string, lang: Language) {
   root.replaceChildren();
   for (const part of text.split(TOKEN_SPLIT)) {
     if (!part) continue;
@@ -50,7 +51,7 @@ export function serialiseDetailEditor(node: Node): string {
 }
 
 /** Insert text (which may hold tokens) at the caret, as text nodes and chips. */
-function insertAtCaret(root: HTMLElement, text: string, lang: LegalLang) {
+function insertAtCaret(root: HTMLElement, text: string, lang: Language) {
   const sel = root.ownerDocument.getSelection();
   const frag = root.ownerDocument.createDocumentFragment();
   const holder = root.ownerDocument.createElement('div');
@@ -84,7 +85,7 @@ export function LiveDetailEditor(props: {
   describedBy?: string;
   value: string;
   onChange: (value: string) => void;
-  language: LegalLang;
+  language: Language;
   vertical: VerticalId;
   /** Clients sign a health declaration (offers the insurance sentence). */
   healthDeclarations?: boolean;

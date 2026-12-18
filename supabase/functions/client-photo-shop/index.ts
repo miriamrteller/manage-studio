@@ -60,6 +60,7 @@ import { thankClientForProof } from "../_shared/client-thanks/send.ts";
 import { decodeProof, detectProofImageType, PROOF_BUCKET, PROOF_EXTENSION } from "../_shared/photo-shop/payment-proof.ts";
 import { studioPayDirect } from "../_shared/photo-shop/pay-direct.ts";
 import { asksForProof, isPayDirectMethod, PROOF_METHODS } from "../_shared/email-dist/paymentMethods.js";
+import { languageOf } from "../_shared/email-dist/i18n/languages.js";
 
 const FEATURE = "billing:photo_shop";
 
@@ -366,7 +367,7 @@ Deno.serve(withMonitoring("client-photo-shop", async (req) => {
       .select("language_default")
       .eq("id", shopRow.tenant_id as string)
       .maybeSingle();
-    const language = tenant?.language_default === "en" ? "en" : "he";
+    const language = languageOf(tenant?.language_default, "he");
 
     // Paying the studio directly while it has Bit / bank transfer details: the client goes on
     // to the payment page, picks one, pays and sends a screenshot (owner, 22 Nov 2026).

@@ -15,6 +15,7 @@ import { useFitViewportHeight } from '../hooks/useFitViewportHeight';
 import { makeDayCellContent, renderDayHeaderContent, shadedDayClassNames } from './calendarContent';
 import { createScheduleColorResolver } from '../lib/eventColors';
 import { STUDIO_TIME_ZONE } from '@shared/studioTime';
+import { languageOf } from '@shared/i18n/languages';
 
 // Hoisted to module scope so their references are stable across renders.
 // Passing fresh objects/arrays makes FullCalendar reprocess options and re-fire
@@ -148,7 +149,7 @@ export function PublicScheduleCalendar({ offerings }: PublicScheduleCalendarProp
         plugins={CALENDAR_PLUGINS}
         initialView="dayGridMonth"
         locales={CALENDAR_LOCALES}
-        locale={i18n.language === 'en' ? 'en' : 'he'}
+        locale={languageOf(i18n.language, 'he')}
         direction={isRtl ? 'rtl' : 'ltr'}
         timeZone={STUDIO_TIME_ZONE}
         headerToolbar={headerToolbar}

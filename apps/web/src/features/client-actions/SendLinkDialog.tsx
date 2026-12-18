@@ -17,6 +17,7 @@ import { useEditableEmail } from '@/features/email-texts/useEditableEmail';
 import { useIsReleased } from '@/features/whats-new/useEarlyFeatures';
 import type { EmailTextKey } from '@shared/index';
 import { studioDate } from '@shared/studioTime';
+import { languageOf } from '@shared/i18n/languages';
 
 type Choice =
   | { kind: 'class_link' }
@@ -114,7 +115,7 @@ export function SendLinkDialog({
         recipientName: greet,
         // The real link also carries a personal prefill token, added when it is sent.
         formUrl: `${tenantOrigin(tenant.subdomain)}${chosen.choice.slug ? `/f/${chosen.choice.slug}` : '/inquire'}?src=direct`,
-        lang: i18n.language?.startsWith('he') ? 'he' : 'en',
+        lang: languageOf(i18n.language),
         colour: (tenant as { primary_color?: string | null }).primary_color ?? null,
         words: ed.words,
       });
@@ -171,7 +172,7 @@ export function SendLinkDialog({
       setSending(false);
       return;
     }
-    const lang = i18n.language?.startsWith('he') ? 'he' : 'en';
+    const lang = languageOf(i18n.language);
     const out: Array<{ email: string; ok: boolean; text: string }> = [];
     for (const email of emails) {
       const outcome = await sendLink(

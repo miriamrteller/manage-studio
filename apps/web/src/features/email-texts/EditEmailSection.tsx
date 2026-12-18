@@ -4,6 +4,7 @@ import { EMAIL_TEXT_SLOTS, emailSlotMax, type EmailTextSlot } from '@shared/inde
 import { Button } from '@/components/ui/button';
 import { FormTextarea } from '@/components/ui/form';
 import type { EditableEmail } from './useEditableEmail';
+import type { Language } from '@shared/i18n/languages';
 
 /**
  * "Edit email text" in a send window (owner, 17 Dec 2026). Two boxes, in the language the studio
@@ -31,7 +32,7 @@ export function EditEmailSection({
   const [dismissed, setDismissed] = useState<Record<EmailTextSlot, boolean>>({ message: false, signoff: false });
   const [left, setLeft] = useState<Record<EmailTextSlot, boolean>>({ message: false, signoff: false });
   if (!ed.key) return null;
-  const langName = (lng: 'en' | 'he') => t(`email_texts.lang_${lng}`);
+  const langName = (lng: Language) => t(`email_texts.lang_${lng}`);
 
   return (
     <div className="space-y-2">

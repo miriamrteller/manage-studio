@@ -28,6 +28,7 @@ import {
 import { GetLeadsPanel } from './GetLeadsPanel';
 import { friendlyError } from '@/lib/userError';
 import { studioDate } from '@shared/studioTime';
+import { languageOf } from '@shared/i18n/languages';
 
 type Draft = NamedLeadFormInput;
 
@@ -56,7 +57,7 @@ export function namedFormState(form: Pick<NamedLeadForm, 'active' | 'ends_on'>, 
 function useStudioQuestionChoices() {
   const tenant = useTenant();
   const { i18n } = useTranslation();
-  const lang = i18n.language?.startsWith('he') ? 'he' : 'en';
+  const lang = languageOf(i18n.language);
   const kind = leadFormKindFor(tenant?.vertical, tenant?.business_preset);
   const query = useQuery({
     queryKey: ['lead-form-config', tenant?.id],

@@ -25,6 +25,7 @@ import { enquirePath } from '@/lib/enquirePath';
 import type { PublicOffering } from '@/schemas';
 import { CLIENT_PORTAL_PATH } from '@shared/appPaths';
 import { localeFor } from '@shared/format';
+import { languageOf } from '@shared/i18n/languages';
 
 const VERTICAL_ICON = { dance: Music, generic: Store, photographer: Camera, beautician: Sparkles } as const;
 const PREVIEW_COUNT = 3;
@@ -68,7 +69,7 @@ export default function HomePage() {
       : null;
 
   // "See classes" in the middle of a sentence: lower case in English (Hebrew has no case).
-  const itemsWord = classLabels.plural.toLocaleLowerCase(i18n.language?.startsWith('he') ? 'he' : 'en');
+  const itemsWord = classLabels.plural.toLocaleLowerCase(languageOf(i18n.language));
   const buttonLabel = (cta: HomeCta) =>
     cta.kind === 'classes'
       ? t('pages.home.cta_classes', { items: itemsWord })

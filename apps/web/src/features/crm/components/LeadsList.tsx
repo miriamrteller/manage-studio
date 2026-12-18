@@ -36,11 +36,12 @@ import { useLeadTrials, type TrialClass } from '@/features/client-actions/trialS
 import { friendlyError } from '@/lib/userError';
 import { localeFor } from '@shared/format';
 import { studioDate } from '@shared/studioTime';
+import { languageOf, type Language } from '@shared/i18n/languages';
 
 /** The lead's trials the studio sent: "Free trial Wed 9 Dec, Grades 3–5: form not signed yet". */
 function TrialLines({ summary, classes }: { summary: LeadTrialSummary | undefined; classes: TrialClass[] }) {
   const { t, i18n } = useTranslation();
-  const lang = i18n.language?.startsWith('he') ? 'he' : 'en';
+  const lang = languageOf(i18n.language);
   const shown = (summary?.classes ?? []).filter((c) => c.state === 'booked' || c.state === 'sent' || c.state === 'waitlisted');
   if (shown.length === 0) return null;
   return (
@@ -64,7 +65,7 @@ function TrialLines({ summary, classes }: { summary: LeadTrialSummary | undefine
 }
 
 /** A lead as an action target, with what points to classes (the class asked about, answers, birthday). */
-function leadTarget(lead: Lead, lang: 'en' | 'he'): ClientTarget {
+function leadTarget(lead: Lead, lang: Language): ClientTarget {
   return {
     personId: null,
     name: lead.name,
@@ -96,7 +97,6 @@ function formatDate(value: string | null, locale: string): string {
     return '—';
   }
 }
-
 
 interface LeadRowGroupProps {
   lead: Pick<Lead, 'id' | 'name' | 'offering_id' | 'answers' | 'event_date' | 'converted_account_id'>;
@@ -144,7 +144,7 @@ function answerPlain(answer: { value: unknown } | undefined): string | null {
 }
 
 /** Enquiry-form answers for one lead: typed fields first, then the rest. */
-function LeadAnswers({ lead, lang }: { lead: Lead; lang: 'en' | 'he' }) {
+function LeadAnswers({ lead, lang }: { lead: Lead; lang: Language }) {
   const { t, i18n } = useTranslation();
   const rows: Array<[string, string]> = [];
   if (lead.child_name) rows.push([t('pages.crm.leads.child_name'), lead.child_name]);
@@ -234,7 +234,7 @@ export function LeadsList() {
       : deleteError
         ? t('pages.crm.leads.delete_failed')
         : null;
-  const lang: 'en' | 'he' = i18n.language?.startsWith('he') ? 'he' : 'en';
+  const lang: Language = languageOf(i18n.language);
   const [answerKey, setAnswerKey] = useState('');
   const [answerValue, setAnswerValue] = useState('');
   const answerOptions = useMemo(() => answerFilterOptions(allLeads, lang), [allLeads, lang]);
@@ -315,7 +315,6 @@ export function LeadsList() {
   // A lead added by hand gets a follow-up tomorrow (editable or clearable).
   const [followUp, setFollowUp] = useState(() => tomorrowLocal());
 
-
   const resetForm = () => {
     setName('');
     setEmail('');
@@ -369,7 +368,6 @@ export function LeadsList() {
           {t('pages.crm.leads.follow_up_summary', { overdue: followUps.overdue, today: followUps.dueToday })}
         </p>
       )}
-
 
       {showForm && (
         <form onSubmit={handleCreate} className="card p-4 space-y-3" aria-label={t('pages.crm.leads.add')}>

@@ -10,6 +10,7 @@ import {
 import { paymentNeedsClientDocumentEmail } from "./send-payment-document-client-email.ts";
 import { resolveEmailLanguage } from "../resolve-email-language.ts";
 import { STUDIO_TIME_ZONE } from "../email-dist/studioTime.js";
+import type { Language } from "../email-dist/i18n/languages.js";
 
 export const PAYMENT_CONFIRMATION_EMAIL_SENT = "payment_confirmation_email_sent";
 export const PAYMENT_CONFIRMATION_EMAIL_FAILED = "payment_confirmation_email_failed";
@@ -134,7 +135,7 @@ export async function sendNoDocumentPaymentConfirmation(
   return { sent: true };
 }
 
-function formatPaidOn(paidAt: string | null, language: "he" | "en"): string {
+function formatPaidOn(paidAt: string | null, language: Language): string {
   const date = paidAt ? new Date(paidAt) : new Date();
   return date.toLocaleDateString(localeFor(language), {
     day: "numeric",
@@ -148,7 +149,7 @@ function escapeHtml(value: string): string {
   return value.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 }
 
-const METHOD_TEXT: Record<"he" | "en", Record<string, string>> = {
+const METHOD_TEXT: Record<Language, Record<string, string>> = {
   en: { cash: "in cash", bank_transfer: "by bank transfer", bit: "by Bit / PayBox" },
   he: { cash: "במזומן", bank_transfer: "בהעברה בנקאית", bit: "בביט / פייבוקס" },
 };
@@ -158,7 +159,7 @@ const METHOD_TEXT: Record<"he" | "en", Record<string, string>> = {
  * listed in docs/legal/AWAITING-LAWYER-REVIEW.md.
  */
 export function renderNoDocumentConfirmation(input: {
-  language: "he" | "en";
+  language: Language;
   studioName: string;
   recipientName: string;
   amount: string;

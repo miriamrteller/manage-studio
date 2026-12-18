@@ -1,6 +1,7 @@
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/lib/supabase';
-import { legalTextVersion, type LegalLang } from './render';
+import { legalTextVersion } from './render';
+import type { Language } from '@shared/i18n/languages';
 
 /**
  * Consent kinds and their exact wording (docs/legal/09-in-app-consent-texts.md
@@ -31,7 +32,7 @@ interface WordingVars {
   studio?: string;
 }
 
-const WORDING: Record<ConsentKind, Record<LegalLang, string>> = {
+const WORDING: Record<ConsentKind, Record<Language, string>> = {
   photo_internal: {
     en: 'The studio may photograph/film {student} in class and at performances for internal use (teaching, feedback).',
     he: 'הסטודיו רשאי לצלם את {student} בשיעורים ובמופעים לשימוש פנימי (הוראה, משוב).',
@@ -63,7 +64,7 @@ const WORDING: Record<ConsentKind, Record<LegalLang, string>> = {
 };
 
 /** Short labels for compact lists (admin/portal). */
-const SHORT_LABEL: Record<ConsentKind, Record<LegalLang, string>> = {
+const SHORT_LABEL: Record<ConsentKind, Record<Language, string>> = {
   photo_internal: { en: 'Photos for internal use', he: 'צילום לשימוש פנימי' },
   photo_parents_group: { en: "Photos in the parents' group", he: 'צילומים בקבוצת ההורים' },
   photo_public: { en: 'Photos on website and social media', he: 'צילומים באתר וברשתות החברתיות' },
@@ -75,13 +76,13 @@ const SHORT_LABEL: Record<ConsentKind, Record<LegalLang, string>> = {
 
 export const CONSENT_WORDING_VERSION = legalTextVersion(JSON.stringify(WORDING));
 
-export function consentWording(kind: ConsentKind, lang: LegalLang, vars: WordingVars = {}): string {
+export function consentWording(kind: ConsentKind, lang: Language, vars: WordingVars = {}): string {
   return WORDING[kind][lang]
     .replace('{student}', vars.student?.trim() || (lang === 'he' ? 'התלמיד/ה' : 'the student'))
     .replace('{studio}', vars.studio?.trim() || (lang === 'he' ? 'הסטודיו' : 'the studio'));
 }
 
-export function consentShortLabel(kind: ConsentKind, lang: LegalLang): string {
+export function consentShortLabel(kind: ConsentKind, lang: Language): string {
   return SHORT_LABEL[kind][lang];
 }
 
@@ -89,7 +90,7 @@ export async function recordConsents(input: {
   tenantId: string;
   personId: string;
   items: Array<{ kind: ConsentKind; granted: boolean }>;
-  lang: LegalLang;
+  lang: Language;
   vars?: WordingVars;
   source: ConsentSource;
   engagementId?: string | null;

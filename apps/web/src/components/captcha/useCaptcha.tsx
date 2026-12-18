@@ -1,6 +1,7 @@
 import { useCallback, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { TurnstileWidget, type TurnstileAppearance } from './TurnstileWidget';
+import { languageOf } from '@shared/i18n/languages';
 
 /**
  * Cloudflare Turnstile site key. When unset, no CAPTCHA is shown and auth calls
@@ -45,7 +46,7 @@ export function useCaptcha({
     <TurnstileWidget
       key={round}
       siteKey={siteKey}
-      language={i18n.language?.startsWith('he') ? 'he' : 'en'}
+      language={languageOf(i18n.language)}
       onToken={setToken}
       appearance={appearance}
     />

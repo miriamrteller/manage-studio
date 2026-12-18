@@ -15,6 +15,7 @@ import {
   type PayDirectMethod,
   type PayDirectSettingsRow,
 } from "../email-dist/paymentMethods.js";
+import type { Language } from "../email-dist/i18n/languages.js";
 
 export const PAY_DIRECT_COLUMNS =
   "accepts_bit, bit_phone, accepts_bank, bank_details, accepts_cash, cash_instructions, accepts_cheque, cheque_instructions";
@@ -32,15 +33,13 @@ export async function studioPayDirect(service: SupabaseClient, tenantId: string)
   return payDirectFromSettings(data as PayDirectSettingsRow | null);
 }
 
-type Lang = "en" | "he";
-
-const BY: Record<Lang, Record<PayDirectMethod, string>> = {
+const BY: Record<Language, Record<PayDirectMethod, string>> = {
   en: { bit: "by Bit", bank: "by bank transfer", cash: "in cash", cheque: "by cheque" },
   he: { bit: "בביט", bank: "בהעברה בנקאית", cash: "במזומן", cheque: "בצ'ק" },
 };
 
 /** Pure: "by Bit, by bank transfer or in cash" (he: "בביט, בהעברה בנקאית או במזומן"). */
-export function payDirectHow(language: Lang, methods: readonly PayDirectMethod[]): string {
+export function payDirectHow(language: Language, methods: readonly PayDirectMethod[]): string {
   const parts = methods.map((m) => BY[language][m]);
   if (parts.length <= 1) return parts[0] ?? "";
   const or = language === "he" ? " או " : " or ";
@@ -48,7 +47,7 @@ export function payDirectHow(language: Lang, methods: readonly PayDirectMethod[]
 }
 
 /** Pure: each way with its details, one paragraph each, for emails. */
-export function payDirectWaysText(language: Lang, pay: PayDirect | null): string {
+export function payDirectWaysText(language: Language, pay: PayDirect | null): string {
   if (!pay) return "";
   return pay.ways
     .map((w) => {

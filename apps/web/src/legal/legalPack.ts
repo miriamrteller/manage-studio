@@ -1,19 +1,20 @@
 import { consentWording, MARKETING_KINDS, PHOTO_KINDS, type ConsentKind } from './consents';
 import type { LegalDocId } from './fields';
-import { legalTextVersion, prepareLegalMarkdown, renderLegalHtml, type LegalLang } from './render';
+import { legalTextVersion, prepareLegalMarkdown, renderLegalHtml } from './render';
 import { prepareSignedForm, signedFormsFor } from './signedTemplates';
 import { loadLegalTemplate } from './templates';
 import { tenantHasEnrolmentTerms, type TenantLegalProfile } from './useLegalDocument';
+import type { Language } from '@shared/i18n/languages';
 
 /** One document of the pack, in both languages (English prevails). */
 export interface LegalPackSection {
   /** Informational document id, a signed form's key (e.g. health-child), or 'consents'. */
   id: string;
-  title: Record<LegalLang, string>;
+  title: Record<Language, string>;
   /** HTML (informational documents) or plain text (signed documents and consents). */
-  body: Record<LegalLang, { html?: string; text?: string }>;
+  body: Record<Language, { html?: string; text?: string }>;
   /** Placeholders the studio has not filled yet (per language). */
-  missing: Record<LegalLang, string[]>;
+  missing: Record<Language, string[]>;
 }
 
 export interface LegalPack {
@@ -24,7 +25,7 @@ export interface LegalPack {
   signedForms: Array<{ key: string; name: string }>;
 }
 
-const INFO_TITLES: Partial<Record<LegalDocId, Record<LegalLang, string>>> = {
+const INFO_TITLES: Partial<Record<LegalDocId, Record<Language, string>>> = {
   'studio-privacy': { en: 'Privacy policy', he: 'מדיניות פרטיות' },
   'enrolment-terms': { en: 'Enrolment terms', he: 'תנאי הרשמה' },
   accessibility: { en: 'Accessibility statement', he: 'הצהרת נגישות' },
@@ -47,7 +48,7 @@ function consentKinds(vertical: TenantLegalProfile['vertical']): ConsentKind[] {
   return [...photo, ...MARKETING_KINDS];
 }
 
-const LANGS: LegalLang[] = ['en', 'he'];
+const LANGS: Language[] = ['en', 'he'];
 
 /** Every document of the studio's legal pack, filled with its details, in English and Hebrew. */
 export async function buildLegalPack(legal: TenantLegalProfile): Promise<LegalPack> {

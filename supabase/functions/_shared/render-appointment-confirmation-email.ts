@@ -7,8 +7,7 @@ import {
 import type { AppointmentConfirmationPayload } from "./build-appointment-confirmation-payload.ts";
 import { isHttpLink, signInBlockHtml } from "./sign-in-email-block.ts";
 import { isolate } from "./bidi.ts";
-
-type EmailLanguage = "en" | "he";
+import { languageOf, type Language } from "./email-dist/i18n/languages.js";
 
 function str(value: unknown): string | undefined {
   return typeof value === "string" && value.trim() ? value.trim() : undefined;
@@ -37,7 +36,7 @@ function renderDetailsTable(rows: string): string {
 }
 
 function renderShell(params: {
-  language: EmailLanguage;
+  language: Language;
   schoolName: string;
   greeting: string;
   headline: string;
@@ -71,7 +70,7 @@ export function renderAppointmentClientConfirmationHtml(
   payload: AppointmentConfirmationPayload,
   primaryColor: string,
 ): string {
-  const language = payload.language === "he" ? "he" : "en";
+  const language = languageOf(payload.language);
   const strings = getEmailStrings(language, EMAIL_TEMPLATE_NAMES.APPOINTMENT_CONFIRMATION);
 
   const headline = payload.pendingWaiver
@@ -135,7 +134,7 @@ export function renderAppointmentClientConfirmationHtml(
 export function buildAppointmentClientSubject(
   payload: AppointmentConfirmationPayload,
 ): string {
-  const language = payload.language === "he" ? "he" : "en";
+  const language = languageOf(payload.language);
   const strings = getEmailStrings(language, EMAIL_TEMPLATE_NAMES.APPOINTMENT_CONFIRMATION);
   return interpolateTemplate(str(strings.subject) ?? "Your appointment at {schoolName}", {
     schoolName: isolate(payload.schoolName),
@@ -146,7 +145,7 @@ export function renderAppointmentTenantNotificationHtml(
   payload: AppointmentConfirmationPayload,
   primaryColor: string,
 ): string {
-  const language = payload.tenantLanguage === "he" ? "he" : "en";
+  const language = languageOf(payload.tenantLanguage);
   const strings = getEmailStrings(language, EMAIL_TEMPLATE_NAMES.APPOINTMENT_TENANT_NOTIFICATION);
 
   const detailsRows = [
@@ -180,7 +179,7 @@ export function renderAppointmentTenantNotificationHtml(
 export function buildAppointmentTenantSubject(
   payload: AppointmentConfirmationPayload,
 ): string {
-  const language = payload.tenantLanguage === "he" ? "he" : "en";
+  const language = languageOf(payload.tenantLanguage);
   const strings = getEmailStrings(language, EMAIL_TEMPLATE_NAMES.APPOINTMENT_TENANT_NOTIFICATION);
   return interpolateTemplate(str(strings.subject) ?? "New appointment — {serviceName}", {
     serviceName: payload.serviceName,

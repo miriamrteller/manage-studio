@@ -3,11 +3,12 @@
  * "45 min"; in Hebrew "שעה", "שעתיים", "שעה וחצי", "5 שעות" (24 Nov 2026 audit:
  * "300 min" made people work out the hours themselves).
  */
+import { languageOf } from '@shared/i18n/languages';
 export function formatDuration(totalMinutes: number, language: string): string {
   const mins = Math.max(0, Math.round(totalMinutes));
   const h = Math.floor(mins / 60);
   const m = mins % 60;
-  return language.startsWith('he') ? hebrew(h, m) : english(h, m);
+  return languageOf(language) === 'he' ? hebrew(h, m) : english(h, m);
 }
 
 function english(h: number, m: number): string {

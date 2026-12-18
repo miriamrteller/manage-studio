@@ -1,11 +1,4 @@
 /* @ts-self-types="./personalIdentity.d.ts" */
-/**
- * The identity of a studio run by an individual who is not yet a registered
- * business (legal_profile.business_status = 'not_registered'): an Israeli ID
- * number (ת.ז.), or, for someone without one, a passport number and country.
- * The legal documents print it in place of a business number.
- * Keys: personal_id, no_israeli_id ('yes'), passport_number, passport_country.
- */
 /** Israeli ID (ת.ז.) check digit: up to 9 digits, zero-padded, Luhn-style weights 1,2,1,2… */
 export function isValidIsraeliId(value) {
     const digits = (value ?? '').replace(/[\s-]/g, '');

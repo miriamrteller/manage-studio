@@ -14,13 +14,8 @@
  * must keep working whatever is switched off.
  */
 import { FEATURES, type FeatureKey } from './feature-registry.js'
-import {
-  resolveEntityLabels,
-  resolveVerticalLabels,
-  type EntityLabelLocale,
-  type EntityLabels,
-  type VerticalId,
-} from './tenant-presets.js'
+import { resolveEntityLabels, resolveVerticalLabels, type EntityLabels, type VerticalId } from './tenant-presets.js'
+import type { Language } from '../i18n/languages.js';
 
 export type PaymentFlow = 'recurring' | 'project' | 'both'
 
@@ -120,7 +115,7 @@ export function profileFromTenant(row: {
  * General wording for a studio that does not teach classes: a Client buys a Service
  * and has Projects and Sessions. Nothing here is class vocabulary.
  */
-const GENERAL_LABELS: Record<EntityLabelLocale, EntityLabels> = {
+const GENERAL_LABELS: Record<Language, EntityLabels> = {
   en: {
     contact: { singular: 'Client', plural: 'Clients' },
     account: { singular: 'Client', plural: 'Clients' },
@@ -151,7 +146,7 @@ const GENERAL_LABELS: Record<EntityLabelLocale, EntityLabels> = {
 export function resolveStudioLabels(
   profile: StudioProfile,
   overrides: Partial<EntityLabels> = {},
-  locale: EntityLabelLocale = 'en',
+  locale: Language = 'en',
   vertical: VerticalId = 'generic',
   /** A data skin's own wording (skinLabelsFor); the studio's own words still win. */
   skinLabels: Partial<EntityLabels> = {},

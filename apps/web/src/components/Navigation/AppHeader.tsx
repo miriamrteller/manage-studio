@@ -9,6 +9,7 @@ import { supabase } from '@/lib/supabase';
 import { useNavDrawer } from './NavDrawerContext';
 import { HeaderLogo } from './HeaderLogo';
 import { OpalSwiftLogoLink } from '@/components/OpalSwiftShell';
+import { otherLanguage } from '@shared/i18n/languages';
 
 /** Class sets for the two header styles (tenants.chrome_style). */
 const CHROME = {
@@ -41,7 +42,7 @@ export function AppHeader() {
   const c = soft ? CHROME.soft : CHROME.solid;
 
   const toggleLanguage = async () => {
-    await setLanguage(language === 'he' ? 'en' : 'he');
+    await setLanguage(otherLanguage(language));
   };
 
   const handleLogout = async () => {
