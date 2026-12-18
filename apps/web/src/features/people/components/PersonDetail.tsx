@@ -9,8 +9,8 @@ import { PersonService } from '../service';
 import { MedicalNotes } from './MedicalNotes';
 import { supabase } from '@/lib/supabase';
 import { PersonConsentPanel } from '@/components/legal/PersonConsentPanel';
-import { calculateAge } from '@/lib/utils';
 import { formatPersonAgeLabel, formatPersonDateOfBirthDisplay } from '@/lib/personAge';
+import { ageAt, isMinor } from '@shared/age';
 
 interface PersonDetailProps {
   id: string;
@@ -107,9 +107,7 @@ export function PersonDetail({ id, onClose }: PersonDetailProps) {
     );
   }
 
-  const age = person.date_of_birth
-    ? calculateAge(person.date_of_birth)
-    : undefined;
+  const age = person.date_of_birth ? ageAt(person.date_of_birth) : undefined;
 
   return (
     <div className="space-y-6 p-4">
@@ -215,7 +213,7 @@ export function PersonDetail({ id, onClose }: PersonDetailProps) {
           personName={person.name}
           studioName={tenant.name}
           photographer={tenant.vertical === 'photographer'}
-          isMinor={person.date_of_birth ? calculateAge(person.date_of_birth) < 18 : false}
+          isMinor={person.date_of_birth ? isMinor(person.date_of_birth) : false}
           source="admin"
         />
       )}

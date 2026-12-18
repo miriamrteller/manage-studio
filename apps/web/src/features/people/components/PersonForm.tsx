@@ -6,9 +6,9 @@ import { useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { PersonFormFields } from './PersonFormFields';
 import { PersonFormMessages } from './PersonFormMessages';
-import { calculateAge } from '@/lib/utils';
 import { bindFormSubmit } from '@/lib/bindFormSubmit';
 import { friendlyError } from '@/lib/userError';
+import { isMinor } from '@shared/age';
 
 // Schema source: SPEC.md Migration 002
 // Notes: System fields (id, tenant_id, account_id, user_profile_id) are NOT in form.
@@ -51,8 +51,7 @@ export const PersonForm = ({ person, onSubmit, isLoading, variant = 'default' }:
 
       // Check if creating a minor without waiver
       if (isCreating && data.date_of_birth) {
-        const age = calculateAge(data.date_of_birth);
-        if (age !== null && age < 18 && !waiverAccepted) {
+        if (isMinor(data.date_of_birth) && !waiverAccepted) {
           setShowWaiverModal(true);
           return;
         }

@@ -5,11 +5,7 @@ import { Modal } from '@/components/ui/modal';
 import { Button } from '@/components/ui/button';
 import { EnrolmentService } from '../service';
 import { AdminEnrolmentService, buildPaymentLink } from '../lib/adminEnrolmentService';
-import {
-  ageAt,
-  formatAgeRange,
-  personAgeAtSeasonStart,
-} from '../lib/check-requirements';
+import { formatAgeRange } from '../lib/check-requirements';
 import { useEnrolmentClassPicker } from '../hooks/useEnrolmentClassPicker';
 import { usePersonPendingPayments } from '../hooks/usePersonExistingEnrolments';
 import { buildEnrolledOfferingKey } from '../lib/enrolled-offerings';
@@ -25,10 +21,7 @@ import {
 import { useClasses } from '@/features/classes/hooks/useClasses';
 import { useLevels } from '@/features/levels/hooks/useLevels';
 import { useTerms } from '@/features/terms/hooks/useTerms';
-import {
-  enrolmentShowingForAgeMessage,
-  parseLocalDate,
-} from '@/lib/personAge';
+import { enrolmentShowingForAgeMessage } from '@/lib/personAge';
 import { useTenant } from '@/hooks/useTenant';
 import { formatOfferingPrice } from '@/lib/formatOfferingPrice';
 import { computeClassTotal } from '../lib/computeClassTotal';
@@ -36,6 +29,7 @@ import { mapEnrolmentFlowError } from '../lib/mapEnrolmentFlowError';
 import { EditEmailSection } from '@/features/email-texts/EditEmailSection';
 import { useReleasedEditableEmail } from '@/features/email-texts/useEditableEmail';
 import type { Engagement, Offering } from '@shared/schemas';
+import { ageAt, parseLocalDate, personAgeAtSeasonStart } from '@shared/age';
 
 type AdminEnrolStep = 'class' | 'payment' | 'done';
 

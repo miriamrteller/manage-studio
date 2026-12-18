@@ -2,9 +2,9 @@ import {
   classAgeBandConfigured,
   formatAgeRange,
   isPersonEligibleForSelectedClass,
-  personAgeAtSeasonStart,
   type ClassAgeContext,
 } from './check-requirements';
+import { personAgeAtSeasonStart } from '@shared/age';
 
 export type AgeEnrolmentActor = 'guest' | 'parent' | 'admin';
 

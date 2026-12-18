@@ -5,8 +5,8 @@ import type { SortOrder } from '@/lib/list-query';
 import { PersonSchema, type Person } from '@shared/schemas';
 import { z } from 'zod';
 import type { Tenant } from '@shared/schemas';
+import { ageRangeToDobBounds } from '@shared/age';
 import {
-  ageRangeToDobBounds,
   DEFAULT_PERSON_SORT,
   personSortOrderForField,
   type PersonSortField,

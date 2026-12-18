@@ -26,7 +26,7 @@ import { useEnrolmentPersonCreation } from '../hooks/useEnrolmentPersonCreation'
 import { useTenant } from '@/hooks/useTenant';
 import { useCurrentUser } from '@/hooks/useCurrentUser';
 import { isOfferingEnrolled } from '../lib/enrolled-offerings';
-import { isUnder18 } from '../lib/isUnder18';
+import { isMinor } from '@shared/age';
 import { usePersonExistingEnrolments } from '../hooks/usePersonExistingEnrolments';
 import { getSelectedClassAgeError } from '../lib/selectedClassAgeValidation';
 import type { AgeEnrolmentActor } from '../lib/ageEnrolmentPolicy';
@@ -454,7 +454,7 @@ export function EnrolmentStepper({
             checkoutError={checkoutError}
             isPreparing={isCheckoutPreparing || (isCreating && !checkoutEnrolmentId)}
             requireAuth={enrolmentContext.mode !== 'guest' && Boolean(user)}
-            acceptedByRole={isUnder18(personDateOfBirth) ? 'guardian' : 'self'}
+            acceptedByRole={personDateOfBirth && isMinor(personDateOfBirth) ? 'guardian' : 'self'}
             studentName={waiverFlow.waiverPersonDisplay?.name ?? undefined}
             onPaymentSuccess={handlePaymentSuccess}
             onPrevious={handlePreviousStep}

@@ -1,13 +1,8 @@
 /* @ts-self-types="./enrolmentWaiverGate.d.ts" */
-const MINOR_AGE_MS = 18 * 365.25 * 24 * 60 * 60 * 1000;
-function isMinorDateOfBirth(dateOfBirth) {
-    if (!dateOfBirth)
-        return false;
-    return new Date(dateOfBirth) > new Date(Date.now() - MINOR_AGE_MS);
-}
+import { isMinor } from './age.js';
 export function resolveEnrolmentWaiverGateFromRows(input) {
     const student = {
-        isMinorStudent: isMinorDateOfBirth(input.personDateOfBirth),
+        isMinorStudent: input.personDateOfBirth ? isMinor(input.personDateOfBirth) : false,
         studentName: input.personName,
     };
     if (!input.offeringWaiverRequired || !input.template) {

@@ -1,5 +1,6 @@
 import { supabase } from '@/lib/supabase';
 import type { Database } from '@shared/database.types';
+import { isAdultAge } from '@shared/age';
 
 export type ClassCardSettingsRow = Database['public']['Tables']['tenant_class_card_settings']['Row'];
 export type ClassCardTypeRow = Database['public']['Tables']['class_card_types']['Row'];
@@ -23,7 +24,7 @@ export const DEFAULT_CLASS_CARD_SETTINGS = {
 
 /** Classes ticked on a new card: the adult classes (18+). If the studio has none marked 18+, all of them. */
 export function defaultCoveredClasses(classes: StudioClass[]): string[] {
-  const adult = classes.filter((c) => c.min_age != null && c.min_age >= 18);
+  const adult = classes.filter((c) => c.min_age != null && isAdultAge(c.min_age));
   return (adult.length > 0 ? adult : classes).map((c) => c.id);
 }
 

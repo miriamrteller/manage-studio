@@ -1,6 +1,6 @@
 import { supabase } from '@/lib/supabase';
 import { parseFunctionInvokeBody } from '@/lib/parseFunctionInvokeError';
-import { ageAt } from '@/lib/personAge';
+import { ageAt } from '@shared/age';
 
 /**
  * Moving students to another class (owner, 15 Dec 2026): People › Students ›

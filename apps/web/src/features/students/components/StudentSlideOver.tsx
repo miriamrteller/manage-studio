@@ -17,7 +17,6 @@ import { useQueryClient } from '@tanstack/react-query';
 import { useStudentDetail } from '../hooks/useStudentDetail';
 import { AdminEnrolStudentModal } from '@/features/enrolment/components/AdminEnrolStudentModal';
 import { resolveGuardianEmail } from '@/features/enrolment/lib/resolveGuardianEmail';
-import { calculateAge } from '@/lib/utils';
 import { formatPersonAgeLabel, formatPersonDateOfBirthDisplay } from '@/lib/personAge';
 import { EnrolmentRowActions, canCancelActiveEnrolment, canShowCancelEnrolment } from './EnrolmentRowActions';
 import { AgeReviewAdminPanel } from './AgeReviewAdminPanel';
@@ -40,6 +39,7 @@ import { useIsReleased } from '@/features/whats-new/useEarlyFeatures';
 import { DeleteClientDialog } from '@/features/people/components/DeleteClientDialog';
 import { ClientActions } from '@/features/client-actions/ClientActions';
 import { friendlyError } from '@/lib/userError';
+import { ageAt } from '@shared/age';
 
 interface StudentSlideOverProps {
   personId: string;
@@ -156,7 +156,7 @@ export function StudentSlideOver({
   );
   const billingAccounts = [...billingAccountsMap.values()];
 
-  const age = person?.date_of_birth ? calculateAge(person.date_of_birth) : undefined;
+  const age = person?.date_of_birth ? ageAt(person.date_of_birth) : undefined;
   const dobDisplay = formatPersonDateOfBirthDisplay(person?.date_of_birth, t, i18n.language);
   const adultLabel = t('pages.students.age_adult');
   const dobSuffix =

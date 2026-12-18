@@ -57,6 +57,7 @@ comes back, and names the file and line.
 | Where a client goes after signing a job contract | `packages/shared/src/jobNextStep.ts` |
 | Whether checkout shows the waiver to sign | `packages/shared/src/enrolmentWaiverGate.ts` |
 | Israeli holidays: what is shaded and what has no classes | `packages/shared/src/lib/holidays.ts` |
+| Age on a date, who is under 18, class age bands | `packages/shared/src/age.ts` (the database's `is_minor` uses the same 18 years) |
 | Photo shop cart total | `private.photo_cart_digital` in the database; `photoCartTotal` in `packages/shared/src/photoShop.ts` shows it in the cart, checked on the same carts |
 
 ## Done
@@ -233,7 +234,18 @@ comes back, and names the file and line.
   `supabase/functions/import_map.json`. The guard's list of server copies is
   empty, so a new copy fails the test.
 
+**Ages (seventeenth step).**
+
+- Age was worked out in five places and "under 18" in about eight, two ways:
+  by calendar (like the database's `is_minor`) and by `18 × 365.25` days, which
+  can disagree on the days around an 18th birthday. The class age band check
+  was also written in the app, the server and the demo.
+- They all use `packages/shared/src/age.ts` now: `ageAt`, `isMinor`,
+  `isAdultAge`, `fitsAgeBand`, `personAgeAtSeasonStart` and
+  `ageRangeToDobBounds`, counted by calendar like the database. Tests pin the
+  birthday edges (including 29 February), and a guard keeps age sums in this
+  home.
+
 ## Next
 
-"Under 18": the same age rule is written about eight times across the app and
-the server.
+To choose: the next area of the app to check for values written twice.

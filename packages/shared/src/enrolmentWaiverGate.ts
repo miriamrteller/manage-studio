@@ -1,3 +1,5 @@
+import { isMinor } from './age.js';
+
 /** What decides whether checkout shows the waiver (health declaration) to sign. */
 export interface EnrolmentWaiverGateInput<Template> {
   offeringWaiverRequired: boolean;
@@ -18,18 +20,11 @@ export interface EnrolmentWaiverGateResult<Template> {
   studentName: string | null;
 }
 
-const MINOR_AGE_MS = 18 * 365.25 * 24 * 60 * 60 * 1000;
-
-function isMinorDateOfBirth(dateOfBirth: string | null | undefined): boolean {
-  if (!dateOfBirth) return false;
-  return new Date(dateOfBirth) > new Date(Date.now() - MINOR_AGE_MS);
-}
-
 export function resolveEnrolmentWaiverGateFromRows<Template>(
   input: EnrolmentWaiverGateInput<Template>,
 ): EnrolmentWaiverGateResult<Template> {
   const student = {
-    isMinorStudent: isMinorDateOfBirth(input.personDateOfBirth),
+    isMinorStudent: input.personDateOfBirth ? isMinor(input.personDateOfBirth) : false,
     studentName: input.personName,
   };
 

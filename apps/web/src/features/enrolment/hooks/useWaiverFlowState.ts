@@ -4,6 +4,7 @@ import { useCurrentUser } from '@/hooks/useCurrentUser';
 import { useTenant } from '@/hooks/useTenant';
 import { TenantDB } from '@/lib/db';
 import { useWaiverStatus } from './useWaiverStatus';
+import { isMinor } from '@shared/age';
 
 interface UseWaiverFlowStateParams {
   enrolmentContextWaiverRequired: boolean | null | undefined;
@@ -67,10 +68,7 @@ export function useWaiverFlowState({
     staleTime: 60_000,
   });
 
-  const isMinorStudent: boolean = waiverPersonDisplay?.date_of_birth
-    ? new Date(waiverPersonDisplay.date_of_birth) >
-      new Date(Date.now() - 18 * 365.25 * 24 * 60 * 60 * 1000)
-    : false;
+  const isMinorStudent = waiverPersonDisplay?.date_of_birth ? isMinor(waiverPersonDisplay.date_of_birth) : false;
 
   const signerIsTheStudent: boolean = !!user?.person_id && user.person_id === personId;
 

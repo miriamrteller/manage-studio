@@ -1,8 +1,9 @@
 import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { enrolmentAgeMismatchMessage } from '@/lib/personAge';
-import { formatAgeRange, personAgeAtSeasonStart } from '../lib/check-requirements';
+import { formatAgeRange } from '../lib/check-requirements';
 import type { EnrolmentClassPickerClass } from '../hooks/useEnrolmentClassPicker';
+import { personAgeAtSeasonStart } from '@shared/age';
 
 export interface ClassAvailabilityState {
   alreadyEnrolled: boolean;

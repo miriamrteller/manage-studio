@@ -2,16 +2,14 @@ import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import {
-  ageAt,
   filterClassesByAge,
   formatAgeRange,
   formatLevelWithAge,
   isAgeEligible,
   anyClassHasAgeBand,
   isPersonEligibleForSelectedClass,
-  personAgeAtSeasonStart,
 } from '@/features/enrolment/lib/check-requirements';
-import { parseLocalDate } from '@/lib/personAge';
+import { ageAt, parseLocalDate, personAgeAtSeasonStart } from '@shared/age';
 
 /** Summer 2026 season start from seed.sql */
 const SEASON_START = '2026-05-01';

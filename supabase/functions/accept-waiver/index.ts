@@ -27,6 +27,7 @@ import { AUTOMATIC_EMAIL_TENANT_COLUMNS } from "../_shared/photographer-emails/s
 import { withMonitoring } from "../_shared/monitoring.ts";
 import { resolveEmailLanguage } from "../_shared/resolve-email-language.ts";
 import { thankClientForSignedForm } from "../_shared/client-thanks/send.ts";
+import { isMinor } from "../_shared/email-dist/age.js";
 
 // PDF policy (see _shared/contract-pdf/evidence.ts):
 // - Dance waivers: V1 behaviour — the waiver_evidence row IS the tamper-evident
@@ -194,10 +195,7 @@ Deno.serve(withMonitoring("accept-waiver", async (req) => {
       .eq("tenant_id", tenantId)
       .single();
 
-    const isMinor: boolean = student?.date_of_birth
-      ? new Date(student.date_of_birth as string) >
-        new Date(Date.now() - 18 * 365.25 * 24 * 60 * 60 * 1000)
-      : false;
+    const studentIsMinor = student?.date_of_birth ? isMinor(student.date_of_birth as string) : false;
 
     const guardianConfirmed: boolean = body.guardian_confirmed === true;
 
@@ -216,7 +214,7 @@ Deno.serve(withMonitoring("accept-waiver", async (req) => {
     }
     const signerDetails = sealSignerDetails(signerValidation.value, student?.date_of_birth as string | null);
 
-    if (isMinor && !guardianConfirmed) {
+    if (studentIsMinor && !guardianConfirmed) {
       return jsonResponse(
         {
           error: "guardian_confirmation_required",
@@ -272,7 +270,7 @@ Deno.serve(withMonitoring("accept-waiver", async (req) => {
 
     // --- Plan 4: block a minor from signing their own waiver (authenticated path only) ---
     // Guest path is exempt — guests signing via magic link are always adult guardians.
-    if (!rawWaiverToken && signedByRole === "self" && isMinor) {
+    if (!rawWaiverToken && signedByRole === "self" && studentIsMinor) {
       return jsonResponse(
         {
           error: "minor_cannot_self_sign",
