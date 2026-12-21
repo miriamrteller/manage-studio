@@ -330,8 +330,11 @@ jobs:
       actions: read
     env:
       DRY_RUN: ${{ inputs.dry_run == true }}
-      DEPLOY_FUNCTIONS: ${{ inputs.deploy_functions != false }}
-      DEPLOY_WEB: ${{ inputs.deploy_web != false }}
+      # Inputs are null on workflow_run / push, and null == false in GitHub
+      # expressions, so automatic releases must default to true explicitly
+      # (scripts/ci/check-dispatch-inputs.mjs guards this).
+      DEPLOY_FUNCTIONS: ${{ github.event_name != 'workflow_dispatch' || inputs.deploy_functions }}
+      DEPLOY_WEB: ${{ github.event_name != 'workflow_dispatch' || inputs.deploy_web }}
     steps:
       # After the hour (not when the owner released early) the full test of
       # every page must have passed. It started with the hour, so it is
