@@ -3,7 +3,8 @@ import { useTranslation } from 'react-i18next';
 import { useMutation } from '@tanstack/react-query';
 import { Button } from '@/components/ui/button';
 import { supabase } from '@/lib/supabase';
-import { cardLinkSupported } from '@shared/providerPairing';
+import { cardLinkShown } from '@shared/providerPairing';
+import { isDevSite } from '@/lib/devStudioPicker';
 import { parseFunctionInvokeBody } from '@/lib/parseFunctionInvokeError';
 import { friendlyError } from '@/lib/userError';
 import { EditEmailSection } from '@/features/email-texts/EditEmailSection';
@@ -56,7 +57,7 @@ export function CardLinkButton({ engagementId, paymentProvider }: {
   if (paymentProvider === 'offline' || !paymentProvider) return null;
 
   // No card saving with this provider: no button (monthly payments are recorded instead).
-  if (!cardLinkSupported(paymentProvider)) return null;
+  if (!cardLinkShown(paymentProvider, isDevSite())) return null;
 
   return (
     <div className="space-y-1">
