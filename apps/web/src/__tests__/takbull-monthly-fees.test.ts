@@ -47,7 +47,14 @@ import { MockTakbullApi } from '../../../../supabase/functions/_shared/payments/
 import { TakbullApiError } from '../../../../supabase/functions/_shared/payments/takbull/client';
 import { processBillingSchedule, providerUsesSavedTokenRenewal } from '../../../../supabase/functions/_shared/payments/renewal-billing';
 import { cardLinkRef } from '../../../../supabase/functions/_shared/payments/card-link';
-import { CARD_LINK_PAYMENT_PROVIDERS, cardLinkSupported, monthlyFeesSupported } from '@shared/providerPairing';
+import {
+  CARD_LINK_PAYMENT_PROVIDERS,
+  cardLinkShown,
+  cardLinkSupported,
+  monthlyFeesShown,
+  monthlyFeesSupported,
+  TAKBULL_MONTHLY_FEES_CONFIRMED,
+} from '@shared/providerPairing';
 
 const TENANT = '00000000-0000-4000-8000-0000000000aa';
 const ENGAGEMENT = '00000000-0000-4000-8000-0000000000e1';
@@ -312,6 +319,18 @@ describe('card link and monthly classes', () => {
     expect(monthlyFeesSupported('takbull')).toBe(true);
     expect(cardLinkSupported('takbull')).toBe(true);
     expect(CARD_LINK_PAYMENT_PROVIDERS).toContain('takbull');
+  });
+
+  it('until a sandbox charge confirms the paid answer, shows them on the dev site only', () => {
+    expect(TAKBULL_MONTHLY_FEES_CONFIRMED).toBe(false);
+    expect(monthlyFeesShown('takbull', false)).toBe(false);
+    expect(cardLinkShown('takbull', false)).toBe(false);
+    expect(monthlyFeesShown('takbull', true)).toBe(true);
+    expect(cardLinkShown('takbull', true)).toBe(true);
+    // Other providers are not held back.
+    expect(monthlyFeesShown('grow', false)).toBe(true);
+    expect(cardLinkShown('grow', false)).toBe(true);
+    expect(monthlyFeesShown('ypay', true)).toBe(false);
   });
 
   it('sending the card link again reuses the page still waiting to be paid', async () => {

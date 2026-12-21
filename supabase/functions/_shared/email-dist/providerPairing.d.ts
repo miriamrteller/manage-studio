@@ -78,6 +78,15 @@ export declare function canChoosePaymentProvider(tenant: {
  */
 export declare const MONTHLY_FEE_PAYMENT_PROVIDERS: readonly ["grow", "takbull", "offline", "mock"];
 export declare function monthlyFeesSupported(paymentProvider: string | null | undefined): boolean;
+/**
+ * Monthly fees on Takbull wait for a sandbox charge to confirm ChargeToken's paid answer
+ * (orderStatus 3, see providers/takbull.ts). Owner rule: nothing claims a feature until it is
+ * finished. Until then the class form and the card link show them on the dev site only.
+ * Set to true once the sandbox charge has confirmed it.
+ */
+export declare const TAKBULL_MONTHLY_FEES_CONFIRMED = false;
+/** The class form offers monthly fees (see TAKBULL_MONTHLY_FEES_CONFIRMED). */
+export declare function monthlyFeesShown(paymentProvider: string | null | undefined, devSite: boolean): boolean;
 /** Pre-filled answer to "Will you charge monthly fees?" by studio type; null = must answer. */
 export declare function monthlyFeesDefaultFor(vertical: string | null | undefined): boolean | null;
 /** The database refuses a monthly class for a YPay / Invoice4U studio with this message. */
@@ -92,4 +101,6 @@ export declare function isProviderSwitchBlockedError(error: unknown): boolean;
  */
 export declare const CARD_LINK_PAYMENT_PROVIDERS: readonly ["grow", "takbull"];
 export declare function cardLinkSupported(paymentProvider: string | null | undefined): boolean;
+/** The "Send card link" button shows (see TAKBULL_MONTHLY_FEES_CONFIRMED). */
+export declare function cardLinkShown(paymentProvider: string | null | undefined, devSite: boolean): boolean;
 //# sourceMappingURL=providerPairing.d.ts.map

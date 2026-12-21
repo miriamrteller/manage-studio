@@ -116,6 +116,20 @@ export const MONTHLY_FEE_PAYMENT_PROVIDERS = ['grow', 'takbull', 'offline', 'moc
 export function monthlyFeesSupported(paymentProvider) {
     return MONTHLY_FEE_PAYMENT_PROVIDERS.includes(paymentProvider ?? '');
 }
+/**
+ * Monthly fees on Takbull wait for a sandbox charge to confirm ChargeToken's paid answer
+ * (orderStatus 3, see providers/takbull.ts). Owner rule: nothing claims a feature until it is
+ * finished. Until then the class form and the card link show them on the dev site only.
+ * Set to true once the sandbox charge has confirmed it.
+ */
+export const TAKBULL_MONTHLY_FEES_CONFIRMED = false;
+function heldBack(paymentProvider, devSite) {
+    return paymentProvider === 'takbull' && !TAKBULL_MONTHLY_FEES_CONFIRMED && !devSite;
+}
+/** The class form offers monthly fees (see TAKBULL_MONTHLY_FEES_CONFIRMED). */
+export function monthlyFeesShown(paymentProvider, devSite) {
+    return monthlyFeesSupported(paymentProvider) && !heldBack(paymentProvider, devSite);
+}
 /** Pre-filled answer to "Will you charge monthly fees?" by studio type; null = must answer. */
 export function monthlyFeesDefaultFor(vertical) {
     if (vertical === 'dance-studio')
@@ -143,4 +157,8 @@ export function isProviderSwitchBlockedError(error) {
 export const CARD_LINK_PAYMENT_PROVIDERS = ['grow', 'takbull'];
 export function cardLinkSupported(paymentProvider) {
     return CARD_LINK_PAYMENT_PROVIDERS.includes(paymentProvider ?? '');
+}
+/** The "Send card link" button shows (see TAKBULL_MONTHLY_FEES_CONFIRMED). */
+export function cardLinkShown(paymentProvider, devSite) {
+    return cardLinkSupported(paymentProvider) && !heldBack(paymentProvider, devSite);
 }
