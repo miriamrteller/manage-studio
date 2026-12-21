@@ -27,6 +27,16 @@ The files in `public/` were copied unchanged from the live site on
 or `_redirects` (unknown paths fall back to the home page). Fonts load from
 Google Fonts.
 
+## "Join the beta" buttons
+
+Every "Join the beta" / "הצטרפו לבטא" button goes to `https://app.opalswift.com/signup`
+(industry pages add `?from=<page>`, for example `?from=photographer`).
+- Self-serve signup **on** (see [SELF-SERVE-SIGNUP.md](SELF-SERVE-SIGNUP.md)): the app opens
+  `/create-studio?from=<page>` and the setup wizard starts with that studio type chosen.
+- Self-serve signup **off**: the app sends the visitor to OpalSwift HQ's enquiry form, which files a lead.
+
+The contact form below stays on the home page for questions.
+
 ## The contact form
 
 The beta signup form on the home page (`#contact-form`) sends `name`,
