@@ -38,6 +38,4 @@ export const RELEASES: readonly Release[] = [
   // Paying a month in parts (owner, 17 Dec 2026): it fixes money being forgotten, so it can't wait.
   { id: 'part_payments', liveOn: '2026-12-17', gated: false },
   { id: 'own_price', liveOn: '2026-12-17' },
-  // Monthly fees on Takbull (owner, 21 Dec 2026: "an absolute must"), so it can't wait.
-  { id: 'takbull_monthly_fees', liveOn: '2026-12-21', gated: false },
 ];

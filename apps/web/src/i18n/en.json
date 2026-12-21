@@ -6461,10 +6461,6 @@
         "title": "Payments in parts",
         "body": "Record part of a month's payment: the rest stays under Owes until it's paid."
       },
-      "takbull_monthly_fees": {
-        "title": "Monthly fees charged to the saved card",
-        "body": "With Takbull, a monthly class is charged to the card the parent saved, each month, automatically."
-      },
       "own_price": {
         "title": "Fixed special price a month",
         "body": "Special price can now be a fixed price a month for the classes a client is in."
