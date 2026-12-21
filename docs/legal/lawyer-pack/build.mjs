@@ -140,7 +140,7 @@ function coverHtml() {
 <p class="meta">Built ${buildDate} from the <code>docs/legal</code> folder of the OpalSwift repository.</p>
 <p class="warn"><strong>All documents are drafts, not legal advice.</strong> Each appears in English and then in Hebrew. Hebrew is what users read; <strong>the English version prevails</strong> (owner decision). Yellow <mark>[[…]]</mark> marks are fill-ins the owner or the studio completes.</p>
 <h2>What OpalSwift is</h2>
-<p>A web app for small studios in Israel (a ballet school first, then a photographer): client and student records, classes and bookings, enrolment, forms and health declarations, contracts, payment requests through third-party providers, messages, and galleries. The studio is the controller of its clients' data; OpalSwift is the holder (מחזיק). OpalSwift runs as a <strong>free beta</strong> and is not yet a registered business; it will register before any paid service.</p>
+<p>A web app for small studios in Israel (a ballet school first, then a photographer): client and student records, classes and bookings, enrolment, forms and health declarations, contracts, payment requests through third-party providers, messages, and galleries. The studio is the controller of its clients' data; OpalSwift is the holder (מחזיק). OpalSwift runs as a <strong>free beta</strong> and is a registered business (since December 2026).</p>
 <h2>What we ask you to check</h2>
 <ol>
 <li>Platform terms §9 and the beta notice: which of "as is / as available", the liability cap and the exclusions hold under the Standard Contracts Law, and whether an unregistered individual running a studio could claim consumer protection.</li>

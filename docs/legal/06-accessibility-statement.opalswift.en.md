@@ -44,7 +44,7 @@ Date of last accessibility review: November 2026.
 ---
 
 ### Awaiting lawyer review (see [AWAITING-LAWYER-REVIEW](AWAITING-LAWYER-REVIEW.md))
-- [[LAWYER: confirm]] Operator identity removed at the owner's request; OpalSwift is about to be registered. Add the registered business name and number here on registration.
+- [[LAWYER: confirm]] OpalSwift is now a registered business (owner, 21 Dec 2026), so "not yet registered" was replaced. The registered business name and number are still to be added once the owner says how they are shown.
 
 ### Sources relied on
 - Equal Rights for Persons with Disabilities Law 5758-1998.

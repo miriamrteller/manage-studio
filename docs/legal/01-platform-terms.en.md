@@ -5,11 +5,11 @@
 
 Last updated: 2 November 2026 · Version Beta 1.0
 
-These terms are an agreement between **OpalSwift** (not yet registered as a business; free beta), Jerusalem, Israel, hello@opalswift.com ("**OpalSwift**", "we") and the business or person that opens a studio account ("**Studio**", "you"). They apply to the OpalSwift web app at `*.opalswift.com` and any related service (the "**Platform**").
+These terms are an agreement between **OpalSwift** (a registered business; free beta), Jerusalem, Israel, hello@opalswift.com ("**OpalSwift**", "we") and the business or person that opens a studio account ("**Studio**", "you"). They apply to the OpalSwift web app at `*.opalswift.com` and any related service (the "**Platform**").
 
 The Platform is a business tool. You use it for your business, not as a consumer. If you are an individual who has not yet registered a business, you still use the Platform for business purposes.
 
-**Beta notice.** OpalSwift is in beta and free to use. It will be registered as a business (עוסק) before it becomes a paid service. During the beta:
+**Beta notice.** OpalSwift is in beta and free to use. OpalSwift is a registered business (עוסק). During the beta:
 
 - the Platform is provided **"as is" and "as available"**, without warranties of any kind, to the extent the law allows (section 9);
 - we give **no uptime guarantee** and cannot promise that data will never be lost: **export your data regularly** (section 10) and keep your own copies;
@@ -104,7 +104,7 @@ These terms, the DPA and any order form are the whole agreement. If a clause is 
 ---
 
 ### Awaiting lawyer review (see [AWAITING-LAWYER-REVIEW](AWAITING-LAWYER-REVIEW.md))
-- [[LAWYER: confirm]] Operator identity removed at the owner's request; OpalSwift is about to be registered. Add the registered business name and number here on registration.
+- [[LAWYER: confirm]] OpalSwift is now a registered business (owner, 21 Dec 2026), so "not yet registered" was replaced. The registered business name and number are still to be added once the owner says how they are shown.
 - [[LAWYER: confirm]] Menu name only: "Settings → Security" is now "Settings → Sign-in & security" (the tab was renamed). Nothing else changed. (section on OpalSwift access to your data.)
 
 ### Sources relied on
