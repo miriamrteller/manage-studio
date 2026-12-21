@@ -6286,7 +6286,9 @@
       "now_done_other": "{{count}} classes now have the new price.",
       "now_failed": "The special price is saved, but we couldn't change the classes they're in now. Please try again.",
       "unit_fixed": "Fixed price a month ({{currency}})",
-      "fixed_hint": "Their price a month for the classes they're in now, in place of the usual price and any % or amount off. Paying the whole term up front is this price for each month, less your up-front discount, rounded down. Payments already made stay as they are.",
+      "fixed_hint": "Their price a month for the classes they're in now, in place of the usual price and any % or amount off. Payments already made stay as they are.",
+      "upfront_label": "Up front for the whole term ({{currency}})",
+      "upfront_hint": "Worked out: {{amount}} ({{months}} months at this price, less {{pct}}% for paying up front, rounded down). Change it to set your own.",
       "own_has": "Fixed price on file: {{amount}} a month",
       "own_saved_one": "1 class now has the fixed price.",
       "own_saved_other": "{{count}} classes now have the fixed price.",
@@ -6490,6 +6492,10 @@
       "own_price": {
         "title": "Fixed special price a month",
         "body": "Special price can now be a fixed price a month for the classes a client is in."
+      },
+      "own_upfront": {
+        "title": "Your own up-front price",
+        "body": "A fixed price a month now shows what paying the whole term up front comes to, and you can change it."
       },
       "studio_this_week": {
         "title": "Your studio this week, on Home",

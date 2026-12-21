@@ -44,7 +44,7 @@ export async function loadTermPrice(
 ): Promise<LoadedTermPrice | null> {
   const { data: engagement } = await service
     .from("engagements")
-    .select("id, tenant_id, person_id, offering_id, season_id, created_at, own_monthly_minor")
+    .select("id, tenant_id, person_id, offering_id, season_id, created_at, own_monthly_minor, own_upfront_minor")
     .eq("id", engagementId)
     .maybeSingle();
   if (!engagement) return null;
@@ -198,7 +198,8 @@ export async function loadTermPrice(
   if (!price) return null;
   // The client's own price a month (a fixed special price) replaces the monthly payment.
   const own = (engagement.own_monthly_minor as number | null | undefined) ?? null;
-  return { price: withOwnMonthlyPrice(price, own, rules.round_minor), trialPaymentId };
+  const ownUpfront = (engagement.own_upfront_minor as number | null | undefined) ?? null;
+  return { price: withOwnMonthlyPrice(price, own, rules.round_minor, ownUpfront), trialPaymentId };
 }
 
 /** The plan the family picked (or monthly), with the price shown, saved on the enrolment. */
