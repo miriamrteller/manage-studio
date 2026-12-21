@@ -7,7 +7,8 @@ import { z } from 'zod';
 import { Button } from '@/components/ui/button';
 import { FormInput, FormSelect } from '@/components/ui/form';
 import { useTenant } from '@/hooks/useTenant';
-import { isMonthlyFeesNeedGrowError, monthlyFeesSupported } from '@shared/providerPairing';
+import { isMonthlyFeesNeedGrowError, monthlyFeesShown } from '@shared/providerPairing';
+import { isDevSite } from '@/lib/devStudioPicker';
 import { getOfferingCoverPublicUrl } from '../lib/offeringImageStorage';
 import { useDefaultClassLocation } from '../hooks/useDefaultClassLocation';
 import { friendlyError } from '@/lib/userError';
@@ -171,9 +172,9 @@ export function ClassForm({
   const [pendingFile, setPendingFile] = useState<File | null>(null);
   const [removeCover, setRemoveCover] = useState(false);
 
-  // Monthly fees need Grow (or pay at the studio): a YPay / Invoice4U studio cannot make a
-  // class monthly. A class that is monthly already stays editable.
-  const monthlyAllowed = monthlyFeesSupported(tenant?.payment_provider) || classItem?.billing_mode === 'recurring';
+  // Monthly fees need Grow, Takbull (dev site only until confirmed) or pay at the studio: a
+  // YPay / Invoice4U studio cannot make a class monthly. A class that is monthly already stays editable.
+  const monthlyAllowed = monthlyFeesShown(tenant?.payment_provider, isDevSite()) || classItem?.billing_mode === 'recurring';
   // With terms, one must be chosen; with none, the class goes in "Ongoing" (season_id empty).
   const hasTerms = terms.length > 0;
   const schema = useMemo(

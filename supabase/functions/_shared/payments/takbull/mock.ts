@@ -1,11 +1,13 @@
 import type {
   TakbullApi,
   TakbullChargeTokenRequest,
+  TakbullChargeTokenResult,
   TakbullCreateAccountRequest,
   TakbullCreateAccountResult,
   TakbullDocumentRequest,
   TakbullDocumentResult,
   TakbullDocumentSettings,
+  TakbullOrder,
   TakbullOrderRequest,
   TakbullRedirectUrlResult,
   TakbullRefundRequest,
@@ -86,10 +88,29 @@ export class MockTakbullApi implements TakbullApi {
     return this.orders.get(uniqId)?.transactionInternalNumber;
   }
 
-  chargeToken(request: TakbullChargeTokenRequest): Promise<TakbullValidation> {
+  /** The next ChargeToken answer (tests): defaults to a completed order. */
+  nextTokenAnswer: Partial<TakbullChargeTokenResult> | Error | null = null;
+
+  chargeToken(request: TakbullChargeTokenRequest): Promise<TakbullChargeTokenResult> {
     this.checkKeys();
     this.tokenCharges.push(request);
-    return Promise.resolve({ internalCode: 0, internalDescription: "OK" });
+    const next = this.nextTokenAnswer;
+    this.nextTokenAnswer = null;
+    if (next instanceof Error) return Promise.reject(next);
+    const orderId = 700000 + this.tokenCharges.length;
+    return Promise.resolve({ orderId, internalCode: 0, internalDescription: "OK", orderStatus: 3, ...(next ?? {}) });
+  }
+
+  getOrder(orderUniqId: string): Promise<TakbullOrder> {
+    const order = this.orders.get(orderUniqId);
+    if (!order) return Promise.resolve({});
+    return Promise.resolve({
+      uniqId: orderUniqId,
+      orderStatus: 3,
+      order_reference: order.order_reference,
+      orderTotalSum: order.OrderTotalSum,
+      transactions: [{ transactionId: order.transactionInternalNumber, amount: order.OrderTotalSum, status: 1 }],
+    });
   }
 
   refund(request: TakbullRefundRequest): Promise<TakbullValidation> {
@@ -142,10 +163,10 @@ export class MockTakbullApi implements TakbullApi {
  * Dev / CI only (TAKBULL_MOCK): an account that confirms one known order, so the notice for a
  * payment created in an earlier request settles (the in-memory mock forgets between requests).
  */
-export function mockTakbullApproving(order: { uniqId: string; amountMinor: number; currency: string }): MockTakbullApi {
+export function mockTakbullApproving(order: { uniqId: string; amountMinor: number; currency: string; orderReference?: string }): MockTakbullApi {
   const api = new MockTakbullApi();
   api.orders.set(order.uniqId, {
-    order_reference: "mock",
+    order_reference: order.orderReference ?? "mock",
     OrderTotalSum: minorToMajor(order.amountMinor),
     RedirectAddress: "",
     transactionInternalNumber: "mock",

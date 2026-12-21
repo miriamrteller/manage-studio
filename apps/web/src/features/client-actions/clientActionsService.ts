@@ -3,6 +3,7 @@ import { functionInvokeErrorMessage, parseFunctionInvokeBody } from '@/lib/parse
 import type { BlastRecipientPreview } from '@/features/notifications-admin/lib/notificationBlastSchema';
 import type { DiscountUnit } from '@/features/settings/lib/classDiscounts';
 import type { ClassHints } from './classSuggestions';
+import { parseTermPriceSnapshot, type TermPrice, type TermPriceSnapshot } from '@shared/termPricing';
 
 /**
  * Actions that start from the client (owner, 2 Dec 2026): from a client's own page, or from the
@@ -142,31 +143,67 @@ export async function removeClientDiscounts(tenantId: string, emails: string[]):
 /**
  * A fixed special price (owner, 17 Dec 2026): the client's own price a month for the classes
  * they are in now, in place of the usual price and their % or amount off. Paying the whole term
- * up front is then that price for each month less the studio's up-front discount, rounded down.
+ * up front is the studio's own up-front price when given (owner, 21 Dec 2026), else that price
+ * for each month less the studio's up-front discount, rounded down.
  * Null takes it off. Returns how many classes changed.
  */
-export async function setOwnMonthlyPrice(personIds: string[], monthlyMinor: number | null, note: string | null): Promise<number> {
+export async function setOwnMonthlyPrice(
+  personIds: string[],
+  monthlyMinor: number | null,
+  note: string | null,
+  upfrontMinor: number | null = null,
+): Promise<number> {
   const { data, error } = await supabase.rpc('set_own_monthly_price', {
     p_person_ids: personIds,
     p_monthly_minor: monthlyMinor,
     p_note: note,
+    p_upfront_minor: upfrontMinor,
   } as never);
   if (error) throw error;
   return (data as number | null) ?? 0;
 }
 
-/** The own prices a month already set on these clients' classes. */
-export async function fetchOwnMonthlyPrices(
-  tenantId: string,
-  personIds: string[],
-): Promise<Array<{ person_id: string; own_monthly_minor: number; own_price_note: string | null }>> {
-  if (personIds.length === 0) return [];
-  const { data, error } = await supabase
-    .from('engagements')
-    .select('person_id, own_monthly_minor, own_price_note')
-    .eq('tenant_id', tenantId)
-    .in('person_id', personIds)
-    .not('own_monthly_minor', 'is', null);
+export interface OwnPriceOnFile {
+  person_id: string;
+  own_monthly_minor: number;
+  own_upfront_minor: number | null;
+  own_price_note: string | null;
+}
+
+export interface OwnPriceContext {
+  /** The own prices already set on these clients' classes. */
+  onFile: OwnPriceOnFile[];
+  /** A term price saved on one of their open classes, to work out paying up front from. */
+  term: TermPrice | null;
+  /** The studio's rounding for term prices. */
+  roundMinor: number;
+}
+
+/** What the fixed price form starts from: own prices on file, and the term they pay for. */
+export async function fetchOwnPriceContext(tenantId: string, personIds: string[]): Promise<OwnPriceContext> {
+  if (personIds.length === 0) return { onFile: [], term: null, roundMinor: 500 };
+  const [{ data, error }, { data: rules }] = await Promise.all([
+    supabase
+      .from('engagements')
+      .select('person_id, own_monthly_minor, own_upfront_minor, own_price_note, term_price')
+      .eq('tenant_id', tenantId)
+      .in('person_id', personIds)
+      .in('status', ['pending_payment', 'pending_waiver', 'active']),
+    supabase.from('tenant_term_pricing').select('round_minor').eq('tenant_id', tenantId).maybeSingle(),
+  ]);
   if (error) throw error;
-  return (data ?? []) as unknown as Array<{ person_id: string; own_monthly_minor: number; own_price_note: string | null }>;
+  const rows = (data ?? []) as unknown as Array<OwnPriceOnFile & { own_monthly_minor: number | null; term_price: unknown }>;
+  const term = rows.map((r) => parseTermPriceSnapshot(r.term_price)).find((t): t is TermPriceSnapshot => t !== null) ?? null;
+  return {
+    onFile: rows
+      .filter((r): r is typeof r & { own_monthly_minor: number } => r.own_monthly_minor != null)
+      .map(({ person_id, own_monthly_minor, own_upfront_minor, own_price_note }) => ({
+        person_id,
+        own_monthly_minor,
+        own_upfront_minor: own_upfront_minor ?? null,
+        own_price_note,
+      })),
+    term,
+    roundMinor: (rules?.round_minor as number | null | undefined) ?? 500,
+  };
 }
