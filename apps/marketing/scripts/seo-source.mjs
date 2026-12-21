@@ -123,6 +123,11 @@ export const PAGES = {
     { title: "הצעות מחיר ותשלומים לבעלי מקצוע", lead: "לבעלי מקצוע." },
     PROJECT,
   ),
+  "translator.html": field(
+    { title: "Software for writers and translators", lead: "For writers and translators." },
+    { title: "תוכנה לכותבים ולמתרגמים", lead: "לכותבים ולמתרגמים." },
+    PROJECT,
+  ),
   "adviser.html": field(
     { title: "Software for independent advisers", lead: "For independent advisers." },
     { title: "תוכנה ליועצים עצמאיים", lead: "ליועצים עצמאיים." },
