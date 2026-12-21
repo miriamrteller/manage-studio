@@ -74,6 +74,8 @@ export function ClassCard({ class: cls, currency }: ClassCardProps) {
         <div className="space-y-2 mb-4 text-sm text-gray-600">
           <p>
             <span className="font-semibold">{t('pages.classes.time')}:</span>{' '}
+            {/* The day first: the same class often runs on two days, and the cards looked the same. */}
+            {cls.day_of_week != null && <>{t(`form.class.day_${cls.day_of_week}`)}, </>}
             {/* Isolated left-to-right so a Hebrew page shows 16:00 – 16:40, not 16:40 – 16:00. */}
             <bdi dir="ltr">
               {formatTime(cls.start_time, i18n.language)} – {formatTime(cls.end_time, i18n.language)}
