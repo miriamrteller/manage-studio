@@ -76,6 +76,29 @@ describe('class card', () => {
     expect(container.querySelector('.bg-gray-100')).toBeNull();
     expect(container.querySelector('img')).toBeNull();
   });
+
+  it('shows the day, so the same class on two days reads differently (EN and HE)', async () => {
+    const sunday = { ...(cls as object), day_of_week: 0 } as never;
+    const wednesday = { ...(cls as object), id: 'c2', day_of_week: 3 } as never;
+    const { container, unmount } = wrap(
+      <>
+        <ClassCard class={sunday} currency="ILS" />
+        <ClassCard class={wednesday} currency="ILS" />
+      </>,
+    );
+    expect(container.textContent).toContain('Sunday, ');
+    expect(container.textContent).toContain('Wednesday, ');
+    unmount();
+    await i18n.changeLanguage('he');
+    const he = wrap(<ClassCard class={sunday} currency="ILS" />);
+    expect(he.container.textContent).toContain(`${i18n.t('form.class.day_0')}, `);
+    expect(i18n.t('form.class.day_0')).not.toBe('Sunday');
+  });
+
+  it('shows no day when the class has none', () => {
+    const { container } = wrap(<ClassCard class={cls} currency="ILS" />);
+    expect(container.textContent).not.toMatch(/day, /);
+  });
 });
 
 describe('declaration title', () => {
