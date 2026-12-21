@@ -3106,40 +3106,6 @@ export const APP_PAGES: Record<string, AppPage> = {
    }
   ]
  },
- "/admin/ideas": {
-  "kind": "admin",
-  "parts": [
-   {
-    "part": "Studio idea page",
-    "en": [
-     "We couldn't find this idea.",
-     "Your idea",
-     "What you sent",
-     "The plan",
-     "Yes, that's it",
-     "Suggest changes",
-     "What should be different?",
-     "Round … of …",
-     "For example: also show it on the receipt email",
-     "Next, OpalSwift decides whether to build it. We'll email you either way.",
-     "That didn't go through. Please try again."
-    ],
-    "he": [
-     "לא מצאנו את הרעיון הזה.",
-     "הרעיון שלך",
-     "מה ששלחת",
-     "התוכנית",
-     "כן, בדיוק",
-     "להציע שינויים",
-     "מה כדאי לשנות?",
-     "סבב … מתוך …",
-     "למשל: להראות את זה גם במייל הקבלה",
-     "אחרי זה OpalSwift מחליטים אם לבנות אותו. נעדכן אותך בכל מקרה.",
-     "זה לא עבר. אפשר לנסות שוב."
-    ]
-   }
-  ]
- },
  "/admin/leads": {
   "kind": "admin",
   "parts": [
