@@ -8,6 +8,7 @@ import { Textarea } from '@/components/ui/textarea';
 import { SCREENSHOT_TYPES, checkScreenshot } from '@/lib/monitoring';
 import { FEEDBACK_KINDS, type FeedbackKind } from '@shared/feedback';
 import { sendFeedback } from '@/lib/monitoring/sendFeedback';
+import { useIsReleased } from '@/features/whats-new/useEarlyFeatures';
 
 // Loaded only when the admin opens "Hide details", so it adds nothing to the normal app load.
 const ScreenshotRedactor = lazy(() => import('./ScreenshotRedactor').then((m) => ({ default: m.ScreenshotRedactor })));
@@ -32,6 +33,10 @@ export function ReportProblemDialog({
   initialKind?: FeedbackKind | null;
 }) {
   const { t } = useTranslation();
+  // Studio ideas get a plan to confirm (owner, 21 Dec 2026): the Idea box says so in one line.
+  const ideaPlans = useIsReleased()('idea_plans');
+  const kindText = (k: FeedbackKind, part: 'description' | 'sent') =>
+    t(k === 'idea' && ideaPlans ? `report_problem.kinds.idea.${part}_plans` : `report_problem.kinds.${k}.${part}`);
   const ids = useId();
   const descriptionId = `${ids}-description`;
   const fieldId = `${ids}-message`;
@@ -135,7 +140,7 @@ export function ReportProblemDialog({
 
       <div aria-live="polite" role="status">
         {status === 'sent' && kind && (
-          <p className="mb-4 font-medium text-foreground">{t(`report_problem.kinds.${kind}.sent`)}</p>
+          <p className="mb-4 font-medium text-foreground">{kindText(kind, 'sent')}</p>
         )}
         {status === 'failed' && <p className="mb-4 font-medium text-red-700">{t('report_problem.failed')}</p>}
       </div>
@@ -199,7 +204,7 @@ export function ReportProblemDialog({
 
           {kind && (
             <>
-              <p className="text-sm text-muted-foreground">{t(`report_problem.kinds.${kind}.description`)}</p>
+              <p className="text-sm text-muted-foreground">{kindText(kind, 'description')}</p>
               <Label htmlFor={fieldId} required>
                 {t(`report_problem.kinds.${kind}.label`)}
               </Label>

@@ -1,25 +1,9 @@
 import type { Release } from './releases';
 import { localeFor } from '@shared/format';
+import { arrivalFor, isReleasedFor } from '@shared/releases';
 
 /** Studios' months and the 1st follow Israel time, whatever the browser's clock zone is. */
-
-/** The 1st of the month on or after a date: a feature live on 16 Dec arrives on 1 Jan. */
-export function monthlyArrival(liveOn: string): string {
-  const [y, m, d] = liveOn.split('-').map(Number);
-  if (d === 1) return liveOn;
-  const next = m === 12 ? { y: y + 1, m: 1 } : { y, m: m + 1 };
-  return `${next.y}-${String(next.m).padStart(2, '0')}-01`;
-}
-
-/** The day this studio gets the feature. */
-export function arrivalFor(release: Release, early: boolean): string {
-  return early || release.gated === false ? release.liveOn : monthlyArrival(release.liveOn);
-}
-
-/** True when the studio has the feature today. Dates compare as text (YYYY-MM-DD). */
-export function isReleasedFor(release: Release, today: string, early: boolean): boolean {
-  return today >= arrivalFor(release, early);
-}
+export { arrivalFor, isReleasedFor, monthlyArrival } from '@shared/releases';
 
 /** Days from a to b (both YYYY-MM-DD). */
 function daysBetween(a: string, b: string): number {

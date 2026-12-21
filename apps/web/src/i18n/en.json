@@ -175,7 +175,9 @@
         "label": "What's your idea?",
         "placeholder": "For example: let clients move their booking to another day themselves.",
         "required": "Please describe your idea.",
-        "sent": "Thanks for your idea. We read every one."
+        "sent": "Thanks for your idea. We read every one.",
+        "description_plans": "We read every idea, check it suits similar businesses, and send you a plan before we decide.",
+        "sent_plans": "Thanks. We'll email you a plan to confirm."
       },
       "help": {
         "button": "Help",
@@ -5354,7 +5356,31 @@
     "empty": "Nothing here yet.",
     "load_failed": "Feedback couldn't be loaded. Please refresh the page.",
     "status_failed": "The status couldn't be changed. Please try again.",
-    "count": "{{count}} messages"
+    "count": "{{count}} messages",
+    "idea_stages": {
+      "drafting": "Writing plan",
+      "with_studio": "With the studio",
+      "with_owner": "Waiting for you",
+      "building": "Building",
+      "live": "Live",
+      "declined": "Not doing"
+    },
+    "plan": "Plan",
+    "helps": "Helps",
+    "helps_item": "{{name}} ({{count}})",
+    "only_this": "Only this studio",
+    "sensible": "Sensible addition for similar businesses",
+    "breaking": "Changes something studios rely on",
+    "recommended": "Recommended",
+    "rec_build": "Build it",
+    "rec_not_doing": "Not doing",
+    "studio_changes": "Studio's changes",
+    "build": "Build it",
+    "not_doing": "Not doing",
+    "note_label": "Line for the studio (optional)",
+    "send_not_doing": "Send Not doing",
+    "decide_failed": "That didn't go through. Please refresh and try again.",
+    "no_plan": "No plan could be written. This is the studio's own text."
   },
   "skins": {
     "title": "Skins",
@@ -6478,6 +6504,10 @@
       "edit_emails": {
         "title": "Write your own words in every email",
         "body": "Press Edit email text before you send. Write in your language and we write the other one. Names, classes and links stay filled in for you."
+      },
+      "idea_plans": {
+        "title": "Your ideas, planned with you",
+        "body": "Send an idea and we'll email you a plan to confirm before we decide."
       }
     }
   },
@@ -6524,5 +6554,30 @@
     "client_page": "Open their page",
     "box_title": "Owes",
     "box_nothing": "nothing, all paid"
+  },
+  "studio_idea": {
+    "title": "Your idea",
+    "your_words": "What you sent",
+    "plan": "The plan",
+    "what": "What it does",
+    "where": "Where",
+    "todo": "What you do",
+    "yes": "Yes, that's it",
+    "suggest": "Suggest changes",
+    "changes_label": "What should be different?",
+    "changes_placeholder": "For example: also show it on the receipt email",
+    "round": "Round {{round}} of {{max}}",
+    "send": "Send",
+    "next": "Next, OpalSwift decides whether to build it. We'll email you either way.",
+    "not_found": "We couldn't find this idea.",
+    "failed": "That didn't go through. Please try again.",
+    "stages": {
+      "drafting": "We're updating the plan. We'll email it to you shortly.",
+      "with_studio": "Is this what you meant?",
+      "with_owner": "Thanks. It's now with OpalSwift for a decision. We'll email you either way.",
+      "building": "We're building it. We'll email you when it's ready.",
+      "live": "It's now in OpalSwift. Thank you!",
+      "declined": "We won't build it for now. Thanks for the idea."
+    }
   }
 }

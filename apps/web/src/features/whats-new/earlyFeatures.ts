@@ -1,7 +1,8 @@
 import { isDevStudioPickerOn } from '@/lib/devStudioPicker';
+import { ALWAYS_EARLY_SUBDOMAINS } from '@shared/releases';
 
 /** OpalSwift's own studio always gets new features early (owner, 16 Dec 2026). */
-export const ALWAYS_EARLY_SUBDOMAINS: ReadonlySet<string> = new Set(['hq']);
+export { ALWAYS_EARLY_SUBDOMAINS };
 
 /**
  * True when the studio gets new features the day they go live: its own switch, OpalSwift HQ,
