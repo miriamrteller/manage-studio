@@ -184,7 +184,7 @@ export function TakbullPaymentShell({
       <Modal isOpen={open} title={title} onClose={() => setOpen(false)} size="xl" describedById="takbull-pay-hint">
         <p id="takbull-pay-hint" className="text-sm text-muted-foreground mb-3">
           {t('enrolment.takbull_window_hint', {
-            defaultValue: 'Enter your card details on Takbull’s secure page.',
+            defaultValue: 'Enter your card details on the secure payment page.',
           })}
         </p>
         {declined && (
@@ -196,7 +196,7 @@ export function TakbullPaymentShell({
         )}
         <iframe
           ref={frameRef}
-          title={t('enrolment.takbull_frame_title', { defaultValue: 'Takbull secure card payment page' })}
+          title={t('enrolment.takbull_frame_title', { defaultValue: 'Secure card payment page' })}
           src={pageUrl}
           allow="payment"
           style={{ height }}

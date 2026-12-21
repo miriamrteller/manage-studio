@@ -71,7 +71,7 @@ describe('TakbullPaymentShell', () => {
   it('shows Takbull’s page in a titled window that allows payment', () => {
     invoke.mockResolvedValue({ data: { paid: false }, error: null });
     render(<TakbullPaymentShell engagementId="eng-1" pageUrl={PAGE} onPaid={() => {}} onPrevious={() => {}} />);
-    const iframe = screen.getByTitle('Takbull secure card payment page') as HTMLIFrameElement;
+    const iframe = screen.getByTitle('Secure card payment page') as HTMLIFrameElement;
     expect(iframe.src).toBe(PAGE);
     expect(iframe.getAttribute('allow')).toBe('payment');
     expect(screen.getByRole('button', { name: 'common.close' })).toBeTruthy();
@@ -82,7 +82,7 @@ describe('TakbullPaymentShell', () => {
     invoke.mockResolvedValue({ data: { paid: false }, error: null });
     const onPaid = vi.fn();
     render(<TakbullPaymentShell engagementId="eng-1" pageUrl={PAGE} onPaid={onPaid} onPrevious={() => {}} />);
-    const iframe = screen.getByTitle('Takbull secure card payment page') as HTMLIFrameElement;
+    const iframe = screen.getByTitle('Secure card payment page') as HTMLIFrameElement;
 
     await act(async () => {
       window.dispatchEvent(new MessageEvent('message', {
