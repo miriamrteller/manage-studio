@@ -3,7 +3,12 @@ import type { TakbullApi, TakbullOrderRequest, TakbullRefundRequest } from "../t
 import { ManualRefundRequiredError } from "../refund-errors.ts";
 import { takbullPaymentPageUrl } from "../takbull/client.ts";
 import { takbullApiForTenant } from "../takbull/index.ts";
-import { insertPendingTakbullPayment, markTakbullOrderFailed, setTakbullOrderRef } from "../takbull/pending-charge.ts";
+import {
+  findReusableTakbullOrder,
+  insertPendingTakbullPayment,
+  markTakbullOrderFailed,
+  setTakbullOrderRef,
+} from "../takbull/pending-charge.ts";
 import type { ChargeParams, ChargeResult, PaymentEvent, PaymentProvider } from "../types.ts";
 import { minorToMajor } from "../../email-dist/money.js";
 import { languageOf, type Language } from "../../email-dist/i18n/languages.js";
@@ -78,6 +83,8 @@ export function buildTakbullOrder(input: {
   /** Bit (PaymentMethodType 21); on a phone, IsMobile asks for the link that opens the Bit app. */
   payWith?: "bit";
   isMobile?: boolean;
+  /** Shown inside our checkout: Takbull posts the result to the page (no redirect). */
+  embed?: boolean;
   ipnUrl: string;
   successUrl: string;
   cancelUrl: string;
@@ -93,8 +100,11 @@ export function buildTakbullOrder(input: {
     RedirectAddress: input.successUrl,
     CancelReturnAddress: input.cancelUrl,
     IPNAddress: input.ipnUrl,
-    DisplayType: "redirect",
-    PostProcessMethod: "0",
+    // Inside our checkout, Takbull posts the result to the page (PostProcessMethod 1); a page
+    // opened on its own redirects back (0). Neither one settles anything: only takbull-ipn does.
+    ...(input.embed && !bit
+      ? { DisplayType: "iframe" as const, PostProcessMethod: "1" as const }
+      : { DisplayType: "redirect" as const, PostProcessMethod: "0" as const }),
     ...(bit ? { PaymentMethodType: 21 as const, ...(input.isMobile ? { IsMobile: true } : {}) } : {}),
     Language: input.language,
     ...(currency === "ILS" || currency === "USD" || currency === "EUR" ? { Currency: currency } : {}),
@@ -170,6 +180,22 @@ export class TakbullPaymentProvider implements PaymentProvider {
     // First: no keys means "not configured" (checkout then falls back to pay at the studio).
     const api = await this.apiFor(metadata.tenant_id);
 
+    // The same charge asked for again (Pay pressed twice, back, reload): show the same unpaid
+    // page rather than make a second order the client could also pay.
+    const embedded = params.embed === true && params.payWith !== "bit";
+    if (embedded && metadata.engagement_id) {
+      const reusable = await findReusableTakbullOrder(this.service, {
+        tenantId: metadata.tenant_id,
+        engagementId: metadata.engagement_id,
+        chargeType: metadata.charge_type,
+        amountMinor: params.amountMinor,
+        currency: params.currency,
+      });
+      if (reusable) {
+        return { providerPaymentRef: reusable.uniqId, pageUrl: takbullPaymentPageUrl(reusable.uniqId), pendingWebhook: true };
+      }
+    }
+
     const { data: tenant } = await this.service
       .from("tenants")
       .select("language_default, takbull_document_type")
@@ -182,6 +208,8 @@ export class TakbullPaymentProvider implements PaymentProvider {
       currency: params.currency,
       metadata,
       saveCard,
+      payWith: params.payWith,
+      embedded,
     });
 
     const order = buildTakbullOrder({
@@ -196,6 +224,7 @@ export class TakbullPaymentProvider implements PaymentProvider {
       installments: params.installments,
       payWith: params.payWith,
       isMobile: params.isMobile,
+      embed: embedded,
       ipnUrl: takbullIpnUrl(),
       successUrl: params.returnUrls?.success ?? appUrl("/enrol/complete"),
       cancelUrl: params.returnUrls?.failure ?? appUrl("/enrol/failed"),

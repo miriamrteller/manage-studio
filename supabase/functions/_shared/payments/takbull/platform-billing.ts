@@ -241,7 +241,8 @@ export async function processPlatformBillingIpn(
   const api = deps.api ?? (await takbullApiForPlatform(service));
   const validation = await api.validateNotification(uniqId);
   const transaction = ipn.transactionInternalNumber ? await api.getTransaction(ipn.transactionInternalNumber) : null;
-  const outcome = takbullOutcome({ expectedMinor: row.amount_agorot, validation, transaction });
+  // Platform charges are always in shekels (amount_agorot).
+  const outcome = takbullOutcome({ expectedMinor: row.amount_agorot, expectedCurrency: "ILS", validation, transaction });
   const nowIso = (deps.now ?? (() => new Date()))().toISOString();
 
   if (outcome === "unverified") {

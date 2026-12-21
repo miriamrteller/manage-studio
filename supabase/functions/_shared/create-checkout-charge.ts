@@ -114,7 +114,7 @@ export async function createCheckoutCharge(
       currency: session.currency,
       idempotencyKey: session.idempotencyKey,
       metadata: session.metadata,
-      ...(body.pay_with === "bit" ? { payWith: "bit" as const, isMobile: body.is_mobile === true } : {}),
+      ...(body.pay_with === "bit" ? { payWith: "bit" as const, isMobile: body.is_mobile === true } : { embed: true }),
       ...(tenant.payment_provider === "ypay"
         ? { returnUrls: await ypayEnrolmentReturnUrls(service, session.tenantId, body.engagement_id) }
         : {}),

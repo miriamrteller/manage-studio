@@ -184,6 +184,39 @@ Takbull support answered most of the open questions by email. These are support'
 - **Payment notices:** retried if our server doesn't answer. Takbull recommends always confirming with a second check call, which `takbull-ipn` already does (`ValidateNotification`, and `GetOrder` for token charges).
 - **Sandbox:** test keys, a test card and a demo login were sent to the owner. Test charges are limited to 5 ILS. They are for testing only and are never kept in this repo.
 
+## Takbull's own integration guide (checked 2026-12-21)
+
+Takbull publishes a guide for building with Claude (https://takbull.co.il/claude/). Every rule in it was checked against the code and the ApiDocs (https://api.takbull.co.il/ApiDocs, read 2026-12-21). What each rule maps to:
+
+| Takbull's rule | How OpalSwift meets it |
+|---|---|
+| Keys only on the server | Each studio's `API_Key` / `API_Secret` are stored encrypted in the database and used only in Edge Functions (`_shared/payments/takbull/credentials.ts`). OpalSwift's own keys are in `platform_billing_settings`. No key is in the browser, the repo or `.env` files. |
+| Amount and currency from our own data | The payment row (amount, currency) is written before the order is sent; the order uses those values (`providers/takbull.ts`). |
+| Check HTTP errors, `responseCode` 0 and a `uniqId` | `TakbullClient.getPaymentPageRedirectUrl` throws otherwise; the pending payment is then marked failed. |
+| Save `uniqId` before returning the page | `setTakbullOrderRef` runs before the page address is returned. |
+| No duplicate payable orders | The same charge asked for again within 15 minutes (Pay pressed twice, back, reload) gets the same unpaid page (`findReusableTakbullOrder`). Bit orders, project payment requests and pay links always get a new order. |
+| `DisplayType` "iframe", `PostProcessMethod` "1" | Used for the card page inside the enrolment checkout. Pages opened on their own (project payment requests, pay links, Bit on a phone) keep `redirect` / `0`, so the client is sent back. |
+| Accessible window, `allow="payment"`, focus trap, Escape, labelled close, focus returned | `TakbullPaymentShell` (uses the app's `Modal`, a native `<dialog>`). |
+| Check `event.origin`, `event.source`, `paymentreplay`, matching `uniqId`; heights as numbers or numeric strings; listeners removed | `readTakbullResult` and `takbullFrameHeight` in `TakbullPaymentShell.tsx`. Nothing from the message is logged. |
+| `InternalCode` 0 is only a hint | The window closes and asks our server at once; "paid" shows only when `get-payment-status` says so. Polling stops after 2 minutes with a clear message and a Try again button. |
+| Public GET callback, no login, untrusted input | `takbull-ipn` (no JWT, see `config.toml`). It finds our payment by `order_reference`, and refuses a notice naming a different `uniqId`. |
+| `ValidateNotification`, then `GetTransaction` with amount, currency and charge type | `processTakbullIpn`. Paid only when `ValidateNotification.internalCode` is 0 and `GetTransaction` has `statusCode` 0, `status` 1, `transactionType` 10 or 60, our amount and our currency. |
+| No guessing undocumented statuses; fail closed | ValidateNotification's `orderStatus` / `tranSactionStatus` have no documented values, so they are not read. Only `GetTransaction.status` 2 (declined) or 6 (failed) marks a payment failed. Anything else stays pending. |
+| Idempotent, duplicate notices, either arrival order | The settle is a conditional update (`status = 'pending'`), so a repeated or racing notice settles once. The browser never settles anything. |
+
+**Server-only secrets and settings.** None are new. Studio keys: Settings → Payments (encrypted in the database). OpalSwift's keys: Platform → Billing. `TAKBULL_API_BASE` (optional, default `https://api.takbull.co.il`) and `TAKBULL_MOCK` (dev and tests only) are listed in `.env.example`.
+
+**Callback addresses.** These are sent on every order (`IPNAddress`), so nothing is set in Takbull's dashboard: `<SUPABASE_URL>/functions/v1/takbull-ipn` (studio payments) and `<SUPABASE_URL>/functions/v1/platform-billing-ipn` (OpalSwift billing studios).
+
+**Docs facts confirmed on 2026-12-21:**
+- `GetTransaction.status`: 1 Approved, 2 Declined, 3 partially refunded, 4 pending, 5 refunded, 6 failed. `statusCode` 0 means a successful transaction. `transactionType`: 10 Charge, 20 Refund, 30 chargeback/cancellation, 60 Token/J2, 70 Suspended.
+- `ValidateNotification` returns `orderStatus` and `tranSactionStatus` with no listed values. (Get Order lists `orderStatus` values, but the docs don't say they apply here.)
+- Payment page message (`PostProcessMethod` 1): `InternalCode`, `InternalDescription`, `transactionInternalId`, `uniqId`, inside `{ message: "paymentreplay", value }`. The page also posts its height on load.
+- No per-order business name or logo, on the page or on documents. Branding belongs to the account. Separate branding needs a separate (child) account.
+- Webhooks (SuccessPayment, FailedPayment, PendingOrder, AbandonedOrder, NewInvoice) exist, signed with `X-Takbull-Signature` (HMAC-SHA256). They are not used; the per-order IPN is.
+
+**Before launch: sandbox tests not yet run.** These need the sandbox keys on dev, and nobody may call the integration ready until they pass: success; decline; pending; cancel; closing the window or the browser mid-payment; the same notice twice; a wrong amount; a message from another origin or window; a notice with a different `uniqId`; Takbull not answering (timeout); the window on a phone. Also to confirm in the sandbox: how long an unpaid Takbull page stays payable (we reuse one for up to 15 minutes).
+
 ## Open questions (still for Takbull)
 
 2. Can the owner's ID and bank details be entered on a Takbull-hosted page instead of passing through us? (Not answered.)
