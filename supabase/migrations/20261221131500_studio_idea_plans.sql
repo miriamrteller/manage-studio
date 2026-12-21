@@ -1,5 +1,5 @@
 -- =============================================================================
--- 20261221123600: studio ideas get a plan, the studio confirms it, the platform
+-- 20261221131500: studio ideas get a plan, the studio confirms it, the platform
 -- owner decides, and approved ideas are built (owner, 21 Dec 2026).
 --
 -- Flow (supabase/functions/_shared/ideas/):
