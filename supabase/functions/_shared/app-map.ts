@@ -497,11 +497,10 @@ export const APP_PAGES: Record<string, AppPage> = {
      "Mark no-show",
      "Diary",
      "Your business doesn’t use this page. You can switch it on in Settings › Business.",
+     "Payment retained",
      "When",
      "Service",
      "Client",
-     "Payment retained",
-     "Everything with a date: requests to confirm, what’s coming up, and your days off.",
      "Requests to confirm",
      "Confirm",
      "Coming up",
@@ -516,11 +515,10 @@ export const APP_PAGES: Record<string, AppPage> = {
      "סימון כלא הגיע/ה",
      "יומן",
      "העסק לא משתמש בעמוד הזה. אפשר להפעיל אותו בהגדרות › העסק.",
+     "התשלום נשמר",
      "מתי",
      "שירות",
      "לקוח",
-     "התשלום נשמר",
-     "כל מה שיש לו תאריך: בקשות לאישור, מה שמתוכנן בהמשך וימי החופש.",
      "בקשות לאישור",
      "לאשר",
      "בקרוב",
@@ -649,6 +647,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "Not available",
      "The end must be after the start.",
      "Times you can't do",
+     "Add the days you can't work. Clients sending a request won't be able to pick them.",
      "Clients can book any free time in your hours. Add the times you can't do and clients won't see them.",
      "First day",
      "Last day",
@@ -662,6 +661,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "לא פנוי",
      "הסיום צריך להיות אחרי ההתחלה.",
      "זמנים שאתם לא פנויים",
+     "הוסיפו את הימים שבהם אתם לא עובדים. לקוחות ששולחים בקשה לא יוכלו לבחור אותם.",
      "לקוחות יכולים להזמין כל זמן פנוי בשעות שלכם. הוסיפו כאן את הזמנים שבהם אתם לא פנויים, והם לא יוצגו ללקוחות.",
      "מיום",
      "עד יום",
@@ -1055,6 +1055,33 @@ export const APP_PAGES: Record<string, AppPage> = {
     ]
    },
    {
+    "part": "Slot picker",
+    "en": [
+     "Pick a day",
+     "Earlier days",
+     "Later days",
+     "nothing free",
+     "Something went wrong while checking open times. Please try again.",
+     "Try Again",
+     "No free times on these days.",
+     "First free day: …",
+     "There are no free times in the next two months.",
+     "Pick a time on …"
+    ],
+    "he": [
+     "בחרו יום",
+     "ימים קודמים",
+     "ימים מאוחרים יותר",
+     "אין זמנים פנויים",
+     "אירעה שגיאה בבדיקת השעות הפנויות. נסו שוב.",
+     "לנסות שוב",
+     "אין זמנים פנויים בימים האלה.",
+     "היום הפנוי הראשון: …",
+     "אין זמנים פנויים בחודשיים הקרובים.",
+     "בחרו שעה ב…"
+    ]
+   },
+   {
     "part": "Booking calendar",
     "en": [
      "Show all",
@@ -1064,8 +1091,6 @@ export const APP_PAGES: Record<string, AppPage> = {
      "Available",
      "Checking availability…",
      "Couldn’t load availability",
-     "Something went wrong while checking open times. Please try again.",
-     "Try Again",
      "No availability for this service",
      "There are no open times in the booking window. Try another service, or check back later.",
      "Available times",
@@ -1081,8 +1106,6 @@ export const APP_PAGES: Record<string, AppPage> = {
      "פנוי",
      "בודקים זמינות…",
      "לא ניתן לטעון זמינות",
-     "אירעה שגיאה בבדיקת השעות הפנויות. נסו שוב.",
-     "לנסות שוב",
      "אין זמינות לשירות זה",
      "אין שעות פנויות בחלון ההזמנה. נסו שירות אחר, או בדקו שוב מאוחר יותר.",
      "שעות פנויות",
@@ -1350,7 +1373,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "Remove this service? Existing bookings are kept.",
      "Service removed.",
      "Your business doesn’t use this page. You can switch it on in Settings › Business.",
-     "What clients can book with you, each with its price. These show on your Book page.",
+     "They show on your Book page.",
      "Nothing here yet. Press “Add …” to add your first one.",
      "Deposit …%",
      "Not bookable online",
@@ -1374,7 +1397,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "להסיר שירות זה? הזמנות קיימות יישמרו.",
      "השירות הוסר.",
      "העסק לא משתמש בעמוד הזה. אפשר להפעיל אותו בהגדרות › העסק.",
-     "מה שלקוחות יכולים להזמין, כל אחד עם המחיר שלו. הם מופיעים בעמוד ההזמנה שלך.",
+     "הן מופיעות בעמוד ההזמנה שלכם.",
      "עוד אין כאן כלום. לוחצים על “הוספת …” כדי להוסיף את הראשון.",
      "מקדמה …%",
      "לא להזמנה אונליין",
@@ -9924,6 +9947,29 @@ export const APP_PAGES: Record<string, AppPage> = {
      "שעות ב-…",
      "… פנויות",
      "אין שעות פנויות בתאריך זה."
+    ]
+   },
+   {
+    "part": "Slot picker",
+    "en": [
+     "Pick a day",
+     "Earlier days",
+     "Later days",
+     "nothing free",
+     "No free times on these days.",
+     "First free day: …",
+     "There are no free times in the next two months.",
+     "Pick a time on …"
+    ],
+    "he": [
+     "בחרו יום",
+     "ימים קודמים",
+     "ימים מאוחרים יותר",
+     "אין זמנים פנויים",
+     "אין זמנים פנויים בימים האלה.",
+     "היום הפנוי הראשון: …",
+     "אין זמנים פנויים בחודשיים הקרובים.",
+     "בחרו שעה ב…"
     ]
    },
    {

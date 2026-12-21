@@ -28,3 +28,10 @@ export function studioDateAndHour(instant: Date): { date: string; hour: number }
 export function studioMonth(instant: Date = new Date()): string {
   return studioDate(instant).slice(0, 7);
 }
+
+/** A calendar date (YYYY-MM-DD) moved by whole days. Noon UTC keeps it clear of DST edges. */
+export function addStudioDays(isoDate: string, days: number): string {
+  const d = new Date(`${isoDate}T12:00:00Z`);
+  d.setUTCDate(d.getUTCDate() + days);
+  return d.toISOString().slice(0, 10);
+}

@@ -48,6 +48,8 @@ export const RELEASES: readonly Release[] = [
   { id: 'own_upfront', liveOn: '2026-12-21' },
   // Studio ideas: plan, studio confirms, owner decides, built (owner, 21 Dec 2026).
   { id: 'idea_plans', liveOn: '2026-12-21' },
+  // Diary and bookings plan (owner, 21 Dec 2026), phase 1: clients pick a day, then a time.
+  { id: 'easy_booking', liveOn: '2026-12-21' },
 ];
 
 /** OpalSwift's own studio always gets new features early (owner, 16 Dec 2026). */

@@ -3106,7 +3106,8 @@
       "save": "Save settings",
       "manage_services": "Manage bookable services",
       "manage_services_hint": "Add and edit the 1:1 services clients can book on your booking page.",
-      "availability_subtitle": "When clients can book: online booking on or off, the booking rules, your opening hours, times you are away, and your Google Calendar."
+      "availability_subtitle": "When clients can book: online booking on or off, the booking rules, your opening hours, times you are away, and your Google Calendar.",
+      "blocks_hint_requests": "Add the days you can't work. Clients sending a request won't be able to pick them."
     },
     "services": {
       "photographer_note": "Photographers don’t use bookable services. Your clients enquire, you send a quote, and they accept it online.",
@@ -3142,7 +3143,8 @@
       "enquiry_only": "Not bookable online",
       "deposit_percent": "Deposit (%)",
       "deposit_percent_hint": "Used for quotes for this package. We filled in the usual 30%.",
-      "deposit_list": "Deposit {{percent}}%"
+      "deposit_list": "Deposit {{percent}}%",
+      "packages_on_book_page": "They show on your Book page."
     },
     "price_display": {
       "show": "Show the price",
@@ -3209,7 +3211,17 @@
       "request_date_in_past": "That day has passed. Please choose another day.",
       "enquire_title": "Ask about these",
       "enquire_hint": "These can’t be booked online. Send an enquiry and we’ll get back to you.",
-      "enquire": "Enquire"
+      "enquire": "Enquire",
+      "pick_day": "Pick a day",
+      "earlier_days": "Earlier days",
+      "later_days": "Later days",
+      "free_count_one": "{{count}} free",
+      "free_count_other": "{{count}} free",
+      "day_full": "nothing free",
+      "none_these_days": "No free times on these days.",
+      "first_free": "First free day: {{when}}",
+      "none_two_months": "There are no free times in the next two months.",
+      "pick_time_on": "Pick a time on {{day}}"
     },
     "appointments": {
       "title": "Appointments",
@@ -6513,6 +6525,10 @@
       "idea_plans": {
         "title": "Your ideas, planned with you",
         "body": "Send an idea and we'll email you a plan to confirm before we decide."
+      },
+      "easy_booking": {
+        "title": "Easier online booking",
+        "body": "Clients now pick a day, then a time, with every service in view. It's quicker on a phone."
       }
     }
   },
