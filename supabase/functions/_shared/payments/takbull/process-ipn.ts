@@ -4,7 +4,8 @@ import { applyBundledDocumentNotify } from "../bundled-document.ts";
 import { documentKindFromTakbullType } from "../../email-dist/documentKind.js";
 import { finalisePayment } from "../finalise-payment.ts";
 import { auditPaymentFailed } from "../payment-audit.ts";
-import type { TakbullApi, TakbullTransaction, TakbullValidation } from "./client.ts";
+import { applyBillingScheduleDunningFailure } from "../apply-billing-schedule-dunning-failure.ts";
+import type { TakbullApi, TakbullOrder, TakbullTransaction, TakbullValidation } from "./client.ts";
 import { takbullApiForTenant } from "./index.ts";
 import { takbullPaymentMethod, type TakbullIpn } from "./ipn.ts";
 import { loadTakbullOrder, loadTakbullPayment, type TakbullOrderRow, type TakbullPaymentRow } from "./pending-charge.ts";
@@ -59,6 +60,20 @@ export function takbullOutcome(input: {
   const theirs = transaction.currency?.trim().toUpperCase();
   if (input.expectedCurrency && theirs && theirs !== input.expectedCurrency.toUpperCase()) return "amount_mismatch";
   return "succeeded";
+}
+
+/**
+ * Pure: a saved-card order (ChargeToken answers with Takbull's order number, not its uniqId, so
+ * we learn the uniqId only from the notice) is ours only when Takbull's own GetOrder for that
+ * uniqId names our payment as its order_reference.
+ */
+export function takbullOrderIsOurs(order: Pick<TakbullOrder, "uniqId" | "order_reference">, uniqId: string, paymentId: string): boolean {
+  return order.order_reference === paymentId && (order.uniqId === undefined || order.uniqId === uniqId);
+}
+
+/** A saved-card renewal attempt (key ends in -a<attempt>), as opposed to a page payment. */
+function isTokenRenewal(order: TakbullOrderRow): boolean {
+  return order.metadata.charge_type === "renewal" && /-a\d+$/.test(order.charge_key ?? "");
 }
 
 async function audit(
@@ -126,6 +141,8 @@ async function settle(
     engagementId: order.metadata.engagement_id,
     chargeType: order.metadata.charge_type,
     billingScheduleId: order.metadata.billing_schedule_id,
+    // A renewal or card link pays one month: the plan moves past exactly that month.
+    ...(order.paid_for_period ? { paidForPeriod: order.paid_for_period } : {}),
     // Takbull issued the document with the charge: nothing to queue.
     skipDocumentEnqueue: tx.isDocumentCreated === true,
   });
@@ -163,6 +180,16 @@ export async function processTakbullIpn(
   }
 
   const api = await (deps.apiFor ?? ((r: TakbullPaymentRow) => takbullApiForTenant(service, r.tenant_id)))(row);
+  if (!order.uniq_id) {
+    // A saved-card order: confirm with Takbull that this order is ours, then pin it.
+    const takbullOrder = await api.getOrder(uniqId);
+    if (!takbullOrderIsOurs(takbullOrder, uniqId, row.id)) {
+      await audit(service, row, "payment.unverified_callback", { reason: "order is not this payment", notice_uniq_id: uniqId });
+      return { status: "unverified", paymentId: row.id, reason: "order is not this payment" };
+    }
+    const { error: pinError } = await service.from("takbull_orders").update({ uniq_id: uniqId }).eq("payment_id", row.id);
+    if (pinError) throw pinError;
+  }
   const validation = await api.validateNotification(uniqId);
   const transaction = ipn.transactionInternalNumber ? await api.getTransaction(ipn.transactionInternalNumber) : null;
   const outcome = takbullOutcome({
@@ -191,7 +218,21 @@ export async function processTakbullIpn(
     return { status: "amount_mismatch", paymentId: row.id };
   }
   if (outcome === "failed") {
-    await service.from("payments").update({ status: "failed" }).eq("id", row.id).eq("status", "pending");
+    const { data: failedNow } = await service
+      .from("payments")
+      .update({ status: "failed" })
+      .eq("id", row.id)
+      .eq("status", "pending")
+      .select("id")
+      .maybeSingle();
+    if (failedNow && isTokenRenewal(order) && order.metadata.billing_schedule_id) {
+      // A monthly charge declined after all: count one failed attempt (once), like a direct decline.
+      await service.from("takbull_orders").update({ charge_key: null }).eq("payment_id", row.id);
+      await applyBillingScheduleDunningFailure(service, {
+        billingScheduleId: order.metadata.billing_schedule_id,
+        failureMessage: ipn.statusDescription ?? "Takbull: the card charge did not go through",
+      });
+    }
     await auditPaymentFailed(service, {
       tenantId: row.tenant_id,
       entityId: row.id,
