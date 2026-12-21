@@ -3,13 +3,13 @@
 
 # OpalSwift Platform Terms of Service (for studios)
 
-Last updated: 2 November 2026 · Version Beta 1.0
+Last updated: 21 December 2026 · Version 1.1
 
-These terms are an agreement between **OpalSwift** (a registered business; free beta), Jerusalem, Israel, hello@opalswift.com ("**OpalSwift**", "we") and the business or person that opens a studio account ("**Studio**", "you"). They apply to the OpalSwift web app at `*.opalswift.com` and any related service (the "**Platform**").
+These terms are an agreement between **OpalSwift** (a registered business), Jerusalem, Israel, hello@opalswift.com ("**OpalSwift**", "we") and the business or person that opens a studio account ("**Studio**", "you"). They apply to the OpalSwift web app at `*.opalswift.com` and any related service (the "**Platform**").
 
 The Platform is a business tool. You use it for your business, not as a consumer. If you are an individual who has not yet registered a business, you still use the Platform for business purposes.
 
-**Beta notice.** OpalSwift is in beta and free to use. OpalSwift is a registered business (עוסק). During the beta:
+**Beta notice.** OpalSwift is in beta. OpalSwift is a registered business (עוסק). New studios get a one-month free trial; the price is in section 3. During the beta:
 
 - the Platform is provided **"as is" and "as available"**, without warranties of any kind, to the extent the law allows (section 9);
 - we give **no uptime guarantee** and cannot promise that data will never be lost: **export your data regularly** (section 10) and keep your own copies;
@@ -31,12 +31,16 @@ We may improve, change or remove features. If a change materially reduces a feat
 
 ## 3. Fees
 
-- Plan and price: **free during the beta.** If we introduce a paid plan we will give at least 30 days' notice, and it applies to you only if you agree to it.
-- Payment method and timing: set out in the paid plan, when one is offered.
+- **Plan and price.** One plan with every feature: **₪229 a month**, or **₪2,290 a year** (two months free).
+- **Free trial.** A new studio uses the Platform free for its first month. You don't need a card to start. To keep using the Platform after the trial, you choose monthly or yearly and add a card.
+- **Studios that joined in the free beta.** If your studio opened before the paid plan started, you keep using the Platform free until at least 30 days after we tell you that the paid plan starts. The paid plan applies to you only if you agree to it.
+- **How you pay.** By card, in advance: each month on the monthly plan, once a year on the yearly plan. Your plan renews automatically until you cancel.
+- **Cancelling.** You can cancel at any time (section 10). You keep access until the end of the period you paid for, and you are not charged again.
+- **Failed payments.** If a charge fails, we try again and tell you by email.
 - We will give at least 30 days' notice of a price increase. It applies from the next billing period. You may cancel before then.
 - Fees paid are non-refundable except as these terms or the law say.
 - Third-party charges (payment providers, invoicing services, SMS/WhatsApp, domain) are between you and those providers.
-- Once we charge fees, we will issue a receipt or tax invoice for every payment.
+- We issue a receipt or tax invoice for every payment.
 
 ## 4. Your data and our role
 
@@ -105,6 +109,8 @@ These terms, the DPA and any order form are the whole agreement. If a clause is 
 
 ### Awaiting lawyer review (see [AWAITING-LAWYER-REVIEW](AWAITING-LAWYER-REVIEW.md))
 - [[LAWYER: confirm]] OpalSwift is now a registered business (owner, 21 Dec 2026), so "not yet registered" was replaced. The registered business name and number are still to be added once the owner says how they are shown.
+- [[LAWYER: confirm]] Paid plan (owner decision, 21 Dec 2026): section 3 now sets out the price (₪229 a month or ₪2,290 a year), the one-month free trial, the free period for beta studios (30 days' notice and their agreement), automatic renewal, cancelling and failed payments. The beta notice and the parties line no longer say "free". See row 56.
+- [[ACCOUNTANT: confirm]] Whether ₪229 / ₪2,290 include VAT or VAT is added, given OpalSwift's dealer type. Row 56.
 - [[LAWYER: confirm]] Menu name only: "Settings → Security" is now "Settings → Sign-in & security" (the tab was renamed). Nothing else changed. (section on OpalSwift access to your data.)
 
 ### Sources relied on
