@@ -88,10 +88,13 @@ export interface ClientBooking {
   startsAt: string;
   status: string;
   serviceName: string | null;
+  /** The package booked, for picking a new time. */
+  offeringId: string | null;
 }
 
 const ClientBookingRowSchema = z.object({
   id: z.string(),
+  offering_id: z.string().nullable().optional(),
   person_id: z.string(),
   status: z.string(),
   booked_starts_at: z.string(),
@@ -132,7 +135,7 @@ export class ClientPortalService extends BaseService {
     return this.withRetry(async () => {
       const { data, error } = await supabase
         .from('engagements')
-        .select('id, person_id, status, booked_starts_at, offerings(name), people(account_id)')
+        .select('id, person_id, offering_id, status, booked_starts_at, offerings(name), people(account_id)')
         .eq('tenant_id', tenantId)
         .not('booked_starts_at', 'is', null);
       if (error) throw new Error(error.message);
@@ -149,6 +152,7 @@ export class ClientPortalService extends BaseService {
           startsAt: row.booked_starts_at,
           status: row.status,
           serviceName: one(row.offerings)?.name ?? null,
+          offeringId: row.offering_id ?? null,
         });
       }
       return sortBookings(bookings);

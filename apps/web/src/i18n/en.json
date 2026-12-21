@@ -618,7 +618,18 @@
       "book_again": "Book a time",
       "no_bookings": "No bookings yet.",
       "to_pay_notice": "{{amount}} still to pay",
-      "to_pay_see": "See payments"
+      "to_pay_see": "See payments",
+      "change": {
+        "move": "Change the time",
+        "cancel": "Cancel booking",
+        "cancel_question": "Cancel this booking? Any payment stays as it is: the studio will be in touch about it.",
+        "cancel_yes": "Yes, cancel it",
+        "cancel_no": "No, keep it",
+        "moved": "Your booking has moved. The studio has been told.",
+        "cancelled": "Your booking is cancelled. The studio has been told.",
+        "too_late_one": "It is less than {{count}} hour to go. To change this booking, please contact the studio.",
+        "too_late_other": "It is less than {{count}} hours to go. To change this booking, please contact the studio."
+      }
     },
     "admin": {
       "setup": {
@@ -3106,7 +3117,8 @@
       "save": "Save settings",
       "manage_services": "Manage bookable services",
       "manage_services_hint": "Add and edit the 1:1 services clients can book on your booking page.",
-      "availability_subtitle": "When clients can book: online booking on or off, the booking rules, your opening hours, times you are away, and your Google Calendar."
+      "availability_subtitle": "When clients can book: online booking on or off, the booking rules, your opening hours, times you are away, and your Google Calendar.",
+      "blocks_hint_requests": "Add the days you can't work. Clients sending a request won't be able to pick them."
     },
     "services": {
       "photographer_note": "Photographers don’t use bookable services. Your clients enquire, you send a quote, and they accept it online.",
@@ -3142,7 +3154,8 @@
       "enquiry_only": "Not bookable online",
       "deposit_percent": "Deposit (%)",
       "deposit_percent_hint": "Used for quotes for this package. We filled in the usual 30%.",
-      "deposit_list": "Deposit {{percent}}%"
+      "deposit_list": "Deposit {{percent}}%",
+      "packages_on_book_page": "They show on your Book page."
     },
     "price_display": {
       "show": "Show the price",
@@ -3209,7 +3222,17 @@
       "request_date_in_past": "That day has passed. Please choose another day.",
       "enquire_title": "Ask about these",
       "enquire_hint": "These can’t be booked online. Send an enquiry and we’ll get back to you.",
-      "enquire": "Enquire"
+      "enquire": "Enquire",
+      "pick_day": "Pick a day",
+      "earlier_days": "Earlier days",
+      "later_days": "Later days",
+      "free_count_one": "{{count}} free",
+      "free_count_other": "{{count}} free",
+      "day_full": "nothing free",
+      "none_these_days": "No free times on these days.",
+      "first_free": "First free day: {{when}}",
+      "none_two_months": "There are no free times in the next two months.",
+      "pick_time_on": "Pick a time on {{day}}"
     },
     "appointments": {
       "title": "Appointments",
@@ -3266,6 +3289,41 @@
       "copy_pay_link": "Copy pay link",
       "pay_link_copied": "Pay link copied",
       "book_another": "Book another"
+    },
+    "diary2": {
+      "pick_day": "Pick a day",
+      "today": "Today",
+      "previous": "Previous",
+      "next": "Next",
+      "week": "Week",
+      "day": "Day",
+      "block_time": "Block time",
+      "needs_you": "Needs you",
+      "nothing_needs_you": "Nothing needs you right now.",
+      "request": "Request",
+      "waiting_payment": "Waiting for payment",
+      "nothing_on_day": "Nothing on this day.",
+      "pick_event": "Tap anything in the Diary to see it here.",
+      "take_register": "Take the register",
+      "remove_block": "Remove this block",
+      "legend_classes": "Classes",
+      "legend_bookings": "Bookings",
+      "legend_blocked": "Blocked",
+      "settings_hint": "Hours, days off and Google Calendar:",
+      "settings": "Booking settings",
+      "back_to_diary": "Back to the Diary"
+    },
+    "move": {
+      "button": "Move",
+      "pick_new_time": "Pick the new day and time",
+      "notify_client": "Email the client the new time",
+      "confirm": "Move to this time",
+      "moving": "Moving…",
+      "keep_time": "Keep the current time",
+      "done": "Moved. The diary shows the new time.",
+      "problem_taken": "That time has just been taken. Please pick another one.",
+      "problem_too_late": "It is too close to the time to change this booking online. Please contact the studio.",
+      "problem_not_changeable": "This booking can no longer be changed."
     }
   },
   "billing": {
@@ -6430,6 +6488,7 @@
     "hint_photos_delivered": "Write your own words. The download link and the link to their account are added for you.",
     "hint_trial_offer": "Write your own words. The greeting, the class, the link to sign, the day, the place and what to wear are added for you.",
     "hint_class_move": "Write your own words. The greeting, both classes, the day, the place and the note that payments stay the same are added for you.",
+    "hint_booking_moved": "Write your own words. The greeting, the service, the new time, the old time and the place are added for you.",
     "label_message": "Your message ({{lang}})",
     "label_signoff": "Sign-off ({{lang}}, optional)",
     "signoff_placeholder": "For example: See you in the studio!",
@@ -6513,6 +6572,19 @@
       "idea_plans": {
         "title": "Your ideas, planned with you",
         "body": "Send an idea and we'll email you a plan to confirm before we decide."
+      },
+      "easy_booking": {
+        "title": "Easier online booking",
+        "body": "Clients now pick a day, then a time, with every service in view. It's quicker on a phone."
+      },
+      "new_diary": {
+        "title": "Your week in the Diary",
+        "body": "The Diary now shows your week or your day, with classes, bookings and blocked time together, and what needs you beside it.",
+        "action": "Booking hours, days off and Google Calendar have moved to Diary › Booking settings."
+      },
+      "client_change_booking": {
+        "title": "Clients can move or cancel their booking",
+        "body": "In My bookings, clients can pick a new time or cancel, up to your late cancellation window. You get an email each time. Payments do not change."
       }
     }
   },

@@ -7,6 +7,8 @@ const svc = vi.hoisted(() => ({
   prepareCheckout: vi.fn(),
   listBookableOfferings: vi.fn(),
 }));
+// The month calendar path (before "Pick a day, pick a time" reaches the studio).
+vi.mock('@/features/whats-new/useEarlyFeatures', () => ({ useIsReleased: () => () => false }));
 vi.mock('react-i18next', () => ({
   useTranslation: () => ({ t: (k: string) => k, i18n: { language: 'en' } }),
 }));

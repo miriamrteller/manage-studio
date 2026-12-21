@@ -50,6 +50,7 @@ const TermsPage = lazy(() => import("./pages/TermsPage"));
 const AdminClassesPage = lazy(() => import("./pages/AdminClassesPage"));
 const AdminAppointmentsPage = lazy(() => import("./pages/AdminAppointmentsPage"));
 const BookingServicesPage = lazy(() => import("./pages/BookingServicesPage"));
+const BookingSettingsPage = lazy(() => import("./pages/BookingSettingsPage"));
 const GoogleCalendarCallbackPage = lazy(() => import("./pages/GoogleCalendarCallbackPage"));
 const SmugMugCallbackPage = lazy(() => import("./pages/SmugMugCallbackPage"));
 const PhotoShopPage = lazy(() => import("./pages/PhotoShopPage"));
@@ -272,6 +273,7 @@ const router = createBrowserRouter([
           { path: "admin/bookings", element: <AdminRoute><Navigate to="/admin/bookings/packages" replace /></AdminRoute> },
           { path: "admin/bookings/packages", element: <AdminRoute><BookingServicesPage /></AdminRoute> },
           { path: "admin/bookings/diary", element: <AdminRoute><AdminAppointmentsPage /></AdminRoute> },
+          { path: "admin/bookings/diary/settings", element: <AdminRoute><BookingSettingsPage /></AdminRoute> },
           // Shop
           { path: "admin/shop/photos", element: <AdminRoute><PhotoShopPage /></AdminRoute> },
           { path: "admin/shop/studio", element: <AdminRoute><StudioShopPage /></AdminRoute> },

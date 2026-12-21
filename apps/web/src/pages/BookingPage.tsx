@@ -10,6 +10,8 @@ import { useFillWhenEmpty, useSignedInPrefill } from '@/hooks/useSignedInPrefill
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { BookingCalendar } from '@/features/scheduling/components/BookingCalendar';
+import { SlotPicker } from '@/features/scheduling/components/SlotPicker';
+import { useIsReleased } from '@/features/whats-new/useEarlyFeatures';
 import { enquirePath } from '@/lib/enquirePath';
 import { BookingService, type AvailableSlot, type BookableOffering } from '@/features/scheduling/bookingService';
 import { useIsNarrowViewport } from '@/features/scheduling/hooks/useIsNarrowViewport';
@@ -47,6 +49,9 @@ export default function BookingPage() {
   const takesRequests = useWorkModes().projects;
   const navigate = useNavigate();
   const isNarrow = useIsNarrowViewport();
+  // Pick a day, pick a time (Diary and bookings plan, phase 1). Until it reaches this studio,
+  // the month calendar stays.
+  const dayPicker = useIsReleased()('easy_booking');
   const subdomain = tenant?.subdomain ?? '';
   const detailsRef = useRef<HTMLElement>(null);
 
@@ -234,8 +239,13 @@ export default function BookingPage() {
             )}
           </div>
           <ul
-            className="grid max-h-[9.5rem] grid-cols-1 gap-2 overflow-y-auto overscroll-contain rounded-md border border-gray-200 bg-[var(--color-bg-primary,#fff)] p-2 sm:max-h-[11rem] sm:grid-cols-2 lg:grid-cols-3"
-            style={{ scrollbarWidth: 'thin' }}
+            className={cn(
+              'grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3',
+              // The new page shows every service; the old one kept them in a small scroll box.
+              !dayPicker &&
+                'max-h-[9.5rem] overflow-y-auto overscroll-contain rounded-md border border-gray-200 bg-[var(--color-bg-primary,#fff)] p-2 sm:max-h-[11rem]',
+            )}
+            style={dayPicker ? undefined : { scrollbarWidth: 'thin' }}
             aria-label={t('scheduling.book.choose_service')}
           >
             {offerings.map((o) => {
@@ -269,7 +279,11 @@ export default function BookingPage() {
         </div>
         )}
 
-        {selectedOffering && subdomain ? (
+        {selectedOffering && subdomain && dayPicker ? (
+          <div className="border-t border-gray-200 pt-4 sm:pt-5">
+            <SlotPicker subdomain={subdomain} offeringId={selectedOffering} selectedSlot={slot} onSelectSlot={setSlot} />
+          </div>
+        ) : selectedOffering && subdomain ? (
           <div className="space-y-2 border-t border-gray-200 pt-4 sm:pt-5">
             <h2 className="text-base font-semibold sm:text-lg">{t('scheduling.book.choose_slot')}</h2>
             <p className="text-sm text-gray-500">{t('scheduling.book.choose_slot_hint')}</p>
@@ -340,6 +354,33 @@ export default function BookingPage() {
             {t('scheduling.book.continue')}
           </Button>
         </section>
+      )}
+
+      {/* Phone: what was picked stays in view at the bottom, with one button to carry on. */}
+      {dayPicker && isNarrow && slot && activeOffering && (
+        <>
+          <div className="h-20" aria-hidden />
+          <div
+            className="fixed inset-x-0 bottom-0 z-20 flex items-center justify-between gap-3 border-t border-gray-200 bg-white px-4 py-3"
+            data-testid="booking-bar"
+          >
+            <div className="min-w-0 text-sm">
+              <div className="truncate font-semibold">{activeOffering.name}</div>
+              <div className="truncate text-gray-600">{formatWhen(slot, i18n.language)}</div>
+            </div>
+            <Button
+              variant="primary"
+              className="shrink-0"
+              isLoading={submitting}
+              onClick={() => {
+                if (detailsValid) void handleSubmit();
+                else detailsRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+              }}
+            >
+              {detailsValid ? t('scheduling.book.continue') : t('scheduling.book.your_details')}
+            </Button>
+          </div>
+        </>
       )}
     </div>
   );

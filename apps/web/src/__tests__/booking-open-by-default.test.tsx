@@ -13,6 +13,7 @@ import { BlockedTimesEditor } from '@/features/scheduling/components/BlockedTime
 import { useTenant } from '@/hooks/useTenant';
 import { renderInApp, setLanguage, setTenant } from './helpers/verticalHarness';
 
+vi.mock('@/features/scheduling/hooks/useIsNarrowViewport', () => ({ useIsNarrowViewport: () => false }));
 vi.mock('@/hooks/useTenant', async () => (await import('./helpers/fakeTenantState')).tenantHookMock());
 vi.mock('@/hooks/useLanguage', async () => (await import('./helpers/fakeTenantState')).languageHookMock());
 vi.mock('@/lib/supabase', () => ({ supabase: { from: vi.fn(), rpc: vi.fn(), functions: { invoke: vi.fn() } } }));

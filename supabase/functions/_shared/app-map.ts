@@ -349,6 +349,7 @@ export const APP_PAGES: Record<string, AppPage> = {
    },
    {
     "part": "Class register",
+    "shared": true,
     "en": [
      "Register: …",
      "Class date",
@@ -435,6 +436,7 @@ export const APP_PAGES: Record<string, AppPage> = {
    },
    {
     "part": "Class card register",
+    "shared": true,
     "en": [
      "walked in",
      "came",
@@ -464,6 +466,7 @@ export const APP_PAGES: Record<string, AppPage> = {
    },
    {
     "part": "Cash collected",
+    "shared": true,
     "en": [
      "Paid",
      "Cash noted (…), waiting for the office.",
@@ -497,11 +500,10 @@ export const APP_PAGES: Record<string, AppPage> = {
      "Mark no-show",
      "Diary",
      "Your business doesn’t use this page. You can switch it on in Settings › Business.",
+     "Payment retained",
      "When",
      "Service",
      "Client",
-     "Payment retained",
-     "Everything with a date: requests to confirm, what’s coming up, and your days off.",
      "Requests to confirm",
      "Confirm",
      "Coming up",
@@ -516,17 +518,63 @@ export const APP_PAGES: Record<string, AppPage> = {
      "סימון כלא הגיע/ה",
      "יומן",
      "העסק לא משתמש בעמוד הזה. אפשר להפעיל אותו בהגדרות › העסק.",
+     "התשלום נשמר",
      "מתי",
      "שירות",
      "לקוח",
-     "התשלום נשמר",
-     "כל מה שיש לו תאריך: בקשות לאישור, מה שמתוכנן בהמשך וימי החופש.",
      "בקשות לאישור",
      "לאשר",
      "בקרוב",
      "עוד אין שום דבר ביומן.",
      "שעות לקביעת תורים",
      "מתי לקוחות יכולים לקבוע תור באתר. הכול כבר ממולא, צריך לפתוח רק כדי לשנות משהו."
+    ]
+   },
+   {
+    "part": "Diary view",
+    "en": [
+     "Pick a day",
+     "Today",
+     "Nothing on this day.",
+     "Week",
+     "Day",
+     "Block time",
+     "Classes",
+     "Bookings",
+     "Blocked",
+     "Move",
+     "Moved. The diary shows the new time.",
+     "Take the register",
+     "Remove this block",
+     "Tap anything in the Diary to see it here.",
+     "Needs you",
+     "Nothing needs you right now.",
+     "Request",
+     "Waiting for payment",
+     "Hours, days off and Google Calendar:",
+     "Booking settings"
+    ],
+    "he": [
+     "בחירת יום",
+     "היום",
+     "אין כלום ביום הזה.",
+     "שבוע",
+     "יום",
+     "חסימת זמן",
+     "חוגים",
+     "הזמנות",
+     "חסום",
+     "הזזה",
+     "הוזז. היומן מציג את המועד החדש.",
+     "רישום נוכחות",
+     "הסרת החסימה",
+     "לחצו על משהו ביומן כדי לראות אותו כאן.",
+     "מחכה לך",
+     "כרגע אין משהו שמחכה לך.",
+     "בקשה",
+     "ממתין לתשלום",
+     "שעות, ימי חופש ו-Google Calendar:",
+     "הגדרות הזמנות"
     ]
    },
    {
@@ -649,6 +697,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "Not available",
      "The end must be after the start.",
      "Times you can't do",
+     "Add the days you can't work. Clients sending a request won't be able to pick them.",
      "Clients can book any free time in your hours. Add the times you can't do and clients won't see them.",
      "First day",
      "Last day",
@@ -662,6 +711,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "לא פנוי",
      "הסיום צריך להיות אחרי ההתחלה.",
      "זמנים שאתם לא פנויים",
+     "הוסיפו את הימים שבהם אתם לא עובדים. לקוחות ששולחים בקשה לא יוכלו לבחור אותם.",
      "לקוחות יכולים להזמין כל זמן פנוי בשעות שלכם. הוסיפו כאן את הזמנים שבהם אתם לא פנויים, והם לא יוצגו ללקוחות.",
      "מיום",
      "עד יום",
@@ -784,6 +834,57 @@ export const APP_PAGES: Record<string, AppPage> = {
      "התשלום נרשם לחודש הבא שמגיע לתשלום בתוכנית החודשית של ההרשמה. רישום נוסף משלם חודש נוסף מראש.",
      "יש להזין סכום גדול מאפס, למשל 350 או 350.50.",
      "מתחיל במחיר השיעור. אפשר לשנות אם שולם סכום אחר."
+    ]
+   },
+   {
+    "part": "Class register",
+    "shared": true,
+    "en": [
+     "Register: …",
+     "Class date",
+     "Could not load the register. Please try again.",
+     "This class does not run on that day.",
+     "No students are enrolled in this class yet.",
+     "… here · … not here · … not marked",
+     "Mark the rest as here",
+     "No longer in this class",
+     "Attendance for …",
+     "Here",
+     "Not here",
+     "Could not save. Please try again."
+    ],
+    "he": [
+     "נוכחות: …",
+     "תאריך השיעור",
+     "לא הצלחנו לטעון את הנוכחות. נסו שוב.",
+     "השיעור לא מתקיים ביום הזה.",
+     "עדיין אין תלמידים רשומים לשיעור.",
+     "… הגיעו · … לא הגיעו · … עוד לא סומנו",
+     "סימון כל השאר כנוכחים",
+     "כבר לא בשיעור הזה",
+     "נוכחות של …",
+     "הגיע/ה",
+     "לא הגיע/ה",
+     "השמירה לא הצליחה. נסו שוב."
+    ]
+   },
+   {
+    "part": "Move booking panel",
+    "en": [
+     "Pick the new day and time",
+     "Email the client the new time",
+     "Write your own words. The greeting, the service, the new time, the old time and the place are added for you.",
+     "Moving…",
+     "Move to this time",
+     "Keep the current time"
+    ],
+    "he": [
+     "בחרו יום ושעה חדשים",
+     "לשלוח ללקוח/ה מייל עם המועד החדש",
+     "כתבו את המילים שלכם. הפתיחה, השירות, המועד החדש, המועד הקודם והמקום מתווספים לבד.",
+     "מזיזים…",
+     "להזיז למועד הזה",
+     "להשאיר את המועד הנוכחי"
     ]
    },
    {
@@ -1042,16 +1143,40 @@ export const APP_PAGES: Record<string, AppPage> = {
     "en": [
      "Weekly availability hours",
      "Add time range",
-     "Day",
      "From",
      "To"
     ],
     "he": [
      "שעות זמינות שבועיות",
      "הוספת טווח שעות",
-     "יום",
      "משעה",
      "עד שעה"
+    ]
+   },
+   {
+    "part": "Slot picker",
+    "en": [
+     "Earlier days",
+     "Later days",
+     "nothing free",
+     "Something went wrong while checking open times. Please try again.",
+     "Try Again",
+     "No free times on these days.",
+     "First free day: …",
+     "There are no free times in the next two months.",
+     "Pick a time on …"
+    ],
+    "he": [
+     "בחרו יום",
+     "ימים קודמים",
+     "ימים מאוחרים יותר",
+     "אין זמנים פנויים",
+     "אירעה שגיאה בבדיקת השעות הפנויות. נסו שוב.",
+     "לנסות שוב",
+     "אין זמנים פנויים בימים האלה.",
+     "היום הפנוי הראשון: …",
+     "אין זמנים פנויים בחודשיים הקרובים.",
+     "בחרו שעה ב…"
     ]
    },
    {
@@ -1064,8 +1189,6 @@ export const APP_PAGES: Record<string, AppPage> = {
      "Available",
      "Checking availability…",
      "Couldn’t load availability",
-     "Something went wrong while checking open times. Please try again.",
-     "Try Again",
      "No availability for this service",
      "There are no open times in the booking window. Try another service, or check back later.",
      "Available times",
@@ -1081,8 +1204,6 @@ export const APP_PAGES: Record<string, AppPage> = {
      "פנוי",
      "בודקים זמינות…",
      "לא ניתן לטעון זמינות",
-     "אירעה שגיאה בבדיקת השעות הפנויות. נסו שוב.",
-     "לנסות שוב",
      "אין זמינות לשירות זה",
      "אין שעות פנויות בחלון ההזמנה. נסו שירות אחר, או בדקו שוב מאוחר יותר.",
      "שעות פנויות",
@@ -1103,6 +1224,80 @@ export const APP_PAGES: Record<string, AppPage> = {
      "לשלוח למשלם אישור תשלום במייל",
      "הסטודיו שלכם לא מפיק מסמכי מס, ולכן באישור כתוב שהוא אינו קבלה או חשבונית.",
      "כדי להפיק קבלות, חברו את שירות החשבוניות."
+    ]
+   },
+   {
+    "part": "Class card register",
+    "shared": true,
+    "en": [
+     "walked in",
+     "came",
+     "Class card holders",
+     "Class cards register: …",
+     "No card holders booked yet.",
+     "Did not come",
+     "Give the class back",
+     "Tick in a walk-in",
+     "No other card holders can use their card for this class.",
+     "Choose a card holder",
+     "… · … · … left",
+     "Tick in"
+    ],
+    "he": [
+     "הגיע/ה בלי הרשמה",
+     "בעלי כרטיסייה",
+     "רישום נוכחות בכרטיסיות: …",
+     "עדיין אין בעלי כרטיסייה שנרשמו.",
+     "החזרת השיעור לכרטיסייה",
+     "רישום מי שהגיע בלי הרשמה",
+     "אין בעלי כרטיסייה נוספים שיכולים להשתמש בה לשיעור הזה.",
+     "בחירת בעל/ת כרטיסייה",
+     "… · … · נשארו …",
+     "רישום"
+    ]
+   },
+   {
+    "part": "Cash collected",
+    "shared": true,
+    "en": [
+     "Paid",
+     "Cash noted (…), waiting for the office.",
+     "Cash noted, waiting for the office.",
+     "Undo",
+     "… paid in cash",
+     "Paid in cash",
+     "The office sees this and marks the payment. Until then it does not count as paid."
+    ],
+    "he": [
+     "שולם",
+     "נרשם מזומן (…), ממתין למשרד.",
+     "נרשם מזומן, ממתין למשרד.",
+     "ביטול הרישום",
+     "… שילם/ה במזומן",
+     "שילם/ה במזומן",
+     "המשרד יראה את זה ויסמן את התשלום. עד אז זה לא נחשב כשולם."
+    ]
+   },
+   {
+    "part": "Edit email section",
+    "shared": true,
+    "en": [
+     "Write your own words. The greeting with their name, the details, the button and the link are added for you.",
+     "For example: See you in the studio!",
+     "… (written for you)",
+     "We couldn't write the … just now, so it still has the earlier words. You can change it yourself.",
+     "Use our standard text",
+     "Saved when you press Send, and used every time you send this email.",
+     "Could not save your words. Please try again."
+    ],
+    "he": [
+     "כתבו את המילים שלכם. הפתיחה עם השם, הפרטים, הכפתור והקישור מתווספים לבד.",
+     "למשל: נתראה בסטודיו!",
+     "… (נכתב בשבילכם)",
+     "לא הצלחנו לכתוב את ה… כרגע, אז נשאר הטקסט הקודם. אפשר לשנות אותו בעצמכם.",
+     "חזרה לטקסט הרגיל שלנו",
+     "נשמר כשלוחצים על שליחה, ומשמש בכל פעם ששולחים את האימייל הזה.",
+     "לא הצלחנו לשמור את הטקסט. נסו שוב."
     ]
    },
    {
@@ -1251,28 +1446,6 @@ export const APP_PAGES: Record<string, AppPage> = {
     ]
    },
    {
-    "part": "Edit email section",
-    "shared": true,
-    "en": [
-     "Write your own words. The greeting with their name, the details, the button and the link are added for you.",
-     "For example: See you in the studio!",
-     "… (written for you)",
-     "We couldn't write the … just now, so it still has the earlier words. You can change it yourself.",
-     "Use our standard text",
-     "Saved when you press Send, and used every time you send this email.",
-     "Could not save your words. Please try again."
-    ],
-    "he": [
-     "כתבו את המילים שלכם. הפתיחה עם השם, הפרטים, הכפתור והקישור מתווספים לבד.",
-     "למשל: נתראה בסטודיו!",
-     "… (נכתב בשבילכם)",
-     "לא הצלחנו לכתוב את ה… כרגע, אז נשאר הטקסט הקודם. אפשר לשנות אותו בעצמכם.",
-     "חזרה לטקסט הרגיל שלנו",
-     "נשמר כשלוחצים על שליחה, ומשמש בכל פעם ששולחים את האימייל הזה.",
-     "לא הצלחנו לשמור את הטקסט. נסו שוב."
-    ]
-   },
-   {
     "part": "Person search combobox",
     "shared": true,
     "en": [
@@ -1340,6 +1513,143 @@ export const APP_PAGES: Record<string, AppPage> = {
    }
   ]
  },
+ "/admin/bookings/diary/settings": {
+  "kind": "admin",
+  "parts": [
+   {
+    "part": "Booking settings page",
+    "en": [
+     "Booking settings",
+     "Your business doesn’t use this page. You can switch it on in Settings › Business.",
+     "Back to the Diary",
+     "Booking hours",
+     "When clients can book a time slot online. It’s already filled in, so open it only to change something."
+    ],
+    "he": [
+     "הגדרות הזמנות",
+     "העסק לא משתמש בעמוד הזה. אפשר להפעיל אותו בהגדרות › העסק.",
+     "חזרה ליומן",
+     "שעות לקביעת תורים",
+     "מתי לקוחות יכולים לקבוע תור באתר. הכול כבר ממולא, צריך לפתוח רק כדי לשנות משהו."
+    ]
+   },
+   {
+    "part": "Blocked times editor",
+    "en": [
+     "Not available",
+     "The end must be after the start.",
+     "Times you can't do",
+     "Add the days you can't work. Clients sending a request won't be able to pick them.",
+     "Clients can book any free time in your hours. Add the times you can't do and clients won't see them.",
+     "First day",
+     "Last day",
+     "All day",
+     "Start",
+     "End",
+     "Block this time",
+     "No blocked times yet."
+    ],
+    "he": [
+     "לא פנוי",
+     "הסיום צריך להיות אחרי ההתחלה.",
+     "זמנים שאתם לא פנויים",
+     "הוסיפו את הימים שבהם אתם לא עובדים. לקוחות ששולחים בקשה לא יוכלו לבחור אותם.",
+     "לקוחות יכולים להזמין כל זמן פנוי בשעות שלכם. הוסיפו כאן את הזמנים שבהם אתם לא פנויים, והם לא יוצגו ללקוחות.",
+     "מיום",
+     "עד יום",
+     "כל היום",
+     "שעת התחלה",
+     "שעת סיום",
+     "חסימת הזמן",
+     "עדיין אין זמנים חסומים."
+    ]
+   },
+   {
+    "part": "Booking hours section",
+    "en": [
+     "Settings saved.",
+     "Booking is currently disabled. Clients will not see any services on the booking page until you enable booking and save these settings.",
+     "Enable appointment booking",
+     "When enabled, clients can book through your public booking page.",
+     "Appointment length (minutes)",
+     "Buffer between appointments (minutes)",
+     "Max appointments per day",
+     "Minimum advance notice (hours)",
+     "Booking window (days ahead)",
+     "Payment hold expiry (minutes)",
+     "Pre-expiry reminder",
+     "Off",
+     "No hours saved yet, so clients can book Sunday to Thursday, 9:00 to 18:00. We filled these in for you. Change them if you like.",
+     "Save settings"
+    ],
+    "he": [
+     "ההגדרות נשמרו.",
+     "ההזמנה כבויה כרגע. לקוחות לא יראו שירותים בעמוד ההזמנה עד שתפעיל/י הזמנה ותשמור/י את ההגדרות.",
+     "אפשר הזמנת פגישות",
+     "כאשר מופעל, לקוחות יכולים להזמין דרך עמוד ההזמנה הציבורי.",
+     "משך פגישה (דקות)",
+     "זמן מרווח בין פגישות (דקות)",
+     "מקסימום פגישות ביום",
+     "התראה מוקדמת מינימלית (שעות)",
+     "חלון הזמנה (ימים קדימה)",
+     "פקיעת שריון תשלום (דקות)",
+     "תזכורת לפני פקיעה",
+     "כבוי",
+     "עדיין לא נשמרו שעות, ולכן לקוחות יכולים להזמין בימים ראשון עד חמישי, 9:00–18:00. מילאנו את השעות בשבילכם, ואפשר לשנות אותן.",
+     "שמירת ההגדרות"
+    ]
+   },
+   {
+    "part": "Google calendar settings",
+    "en": [
+     "Google Calendar",
+     "Sync confirmed appointments and check availability against your calendar.",
+     "Connected as …",
+     "Disconnect",
+     "Not connected",
+     "Connect Google Calendar"
+    ],
+    "he": [
+     "Google Calendar",
+     "סנכרן פגישות מאושרות ובדוק זמינות מול היומן שלך.",
+     "מחובר כ־…",
+     "נתק",
+     "לא מחובר",
+     "חבר את Google Calendar"
+    ]
+   },
+   {
+    "part": "Booking penalty settings fields",
+    "en": [
+     "Late cancellation window (hours before start)",
+     "Retain payment on no-show / late cancellation",
+     "Records a retained-payment marker only — does not charge or refund via the payment provider."
+    ],
+    "he": [
+     "חלון ביטול מאוחר (שעות לפני ההתחלה)",
+     "לשמור את התשלום באי-הגעה או בביטול מאוחר",
+     "רושם סימון תשלום שנשמר בלבד — ללא חיוב או החזר דרך ספק התשלום."
+    ]
+   },
+   {
+    "part": "Booking hours editor",
+    "en": [
+     "Weekly availability hours",
+     "Add time range",
+     "Day",
+     "From",
+     "To"
+    ],
+    "he": [
+     "שעות זמינות שבועיות",
+     "הוספת טווח שעות",
+     "יום",
+     "משעה",
+     "עד שעה"
+    ]
+   }
+  ]
+ },
  "/admin/bookings/packages": {
   "kind": "admin",
   "parts": [
@@ -1350,7 +1660,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "Remove this service? Existing bookings are kept.",
      "Service removed.",
      "Your business doesn’t use this page. You can switch it on in Settings › Business.",
-     "What clients can book with you, each with its price. These show on your Book page.",
+     "They show on your Book page.",
      "Nothing here yet. Press “Add …” to add your first one.",
      "Deposit …%",
      "Not bookable online",
@@ -1374,7 +1684,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "להסיר שירות זה? הזמנות קיימות יישמרו.",
      "השירות הוסר.",
      "העסק לא משתמש בעמוד הזה. אפשר להפעיל אותו בהגדרות › העסק.",
-     "מה שלקוחות יכולים להזמין, כל אחד עם המחיר שלו. הם מופיעים בעמוד ההזמנה שלך.",
+     "הן מופיעות בעמוד ההזמנה שלכם.",
      "עוד אין כאן כלום. לוחצים על “הוספת …” כדי להוסיף את הראשון.",
      "מקדמה …%",
      "לא להזמנה אונליין",
@@ -1633,6 +1943,7 @@ export const APP_PAGES: Record<string, AppPage> = {
    },
    {
     "part": "Class register",
+    "shared": true,
     "en": [
      "Register: …",
      "Class date",
@@ -1697,6 +2008,7 @@ export const APP_PAGES: Record<string, AppPage> = {
    },
    {
     "part": "Class card register",
+    "shared": true,
     "en": [
      "walked in",
      "came",
@@ -1726,6 +2038,7 @@ export const APP_PAGES: Record<string, AppPage> = {
    },
    {
     "part": "Cash collected",
+    "shared": true,
     "en": [
      "Paid",
      "Cash noted (…), waiting for the office.",
@@ -9927,6 +10240,29 @@ export const APP_PAGES: Record<string, AppPage> = {
     ]
    },
    {
+    "part": "Slot picker",
+    "en": [
+     "Pick a day",
+     "Earlier days",
+     "Later days",
+     "nothing free",
+     "No free times on these days.",
+     "First free day: …",
+     "There are no free times in the next two months.",
+     "Pick a time on …"
+    ],
+    "he": [
+     "בחרו יום",
+     "ימים קודמים",
+     "ימים מאוחרים יותר",
+     "אין זמנים פנויים",
+     "אין זמנים פנויים בימים האלה.",
+     "היום הפנוי הראשון: …",
+     "אין זמנים פנויים בחודשיים הקרובים.",
+     "בחרו שעה ב…"
+    ]
+   },
+   {
     "part": "Privacy notice",
     "shared": true,
     "en": [
@@ -10738,6 +11074,22 @@ export const APP_PAGES: Record<string, AppPage> = {
     ]
    },
    {
+    "part": "Client booking change",
+    "en": [
+     "Change the time",
+     "Cancel booking",
+     "Cancel this booking? Any payment stays as it is: the studio will be in touch about it.",
+     "Yes, cancel it",
+     "No, keep it"
+    ],
+    "he": [
+     "שינוי מועד",
+     "ביטול התור",
+     "לבטל את התור? התשלום נשאר כמו שהוא, והסטודיו ייצור קשר לגביו.",
+     "לא, להשאיר"
+    ]
+   },
+   {
     "part": "Person form",
     "en": [
      "Create",
@@ -10827,6 +11179,25 @@ export const APP_PAGES: Record<string, AppPage> = {
     ],
     "he": [
      "הנחה של …"
+    ]
+   },
+   {
+    "part": "Move booking panel",
+    "en": [
+     "Pick the new day and time",
+     "Email the client the new time",
+     "Write your own words. The greeting, the service, the new time, the old time and the place are added for you.",
+     "Moving…",
+     "Move to this time",
+     "Keep the current time"
+    ],
+    "he": [
+     "בחרו יום ושעה חדשים",
+     "לשלוח ללקוח/ה מייל עם המועד החדש",
+     "כתבו את המילים שלכם. הפתיחה, השירות, המועד החדש, המועד הקודם והמקום מתווספים לבד.",
+     "מזיזים…",
+     "להזיז למועד הזה",
+     "להשאיר את המועד הנוכחי"
     ]
    },
    {
@@ -10979,15 +11350,6 @@ export const APP_PAGES: Record<string, AppPage> = {
     ]
    },
    {
-    "part": "No insurance send reminder",
-    "en": [
-     "Reminder: your studio has no insurance recorded. Parents will see this in the form. Consider getting liability and personal-accident insurance."
-    ],
-    "he": [
-     "תזכורת: לא נרשם ביטוח לסטודיו. ההורים יראו זאת בטופס. כדאי לשקול ביטוח אחריות וביטוח תאונות אישיות."
-    ]
-   },
-   {
     "part": "Edit email section",
     "shared": true,
     "en": [
@@ -11007,6 +11369,42 @@ export const APP_PAGES: Record<string, AppPage> = {
      "חזרה לטקסט הרגיל שלנו",
      "נשמר כשלוחצים על שליחה, ומשמש בכל פעם ששולחים את האימייל הזה.",
      "לא הצלחנו לשמור את הטקסט. נסו שוב."
+    ]
+   },
+   {
+    "part": "Slot picker",
+    "en": [
+     "Pick a day",
+     "Earlier days",
+     "Later days",
+     "nothing free",
+     "Something went wrong while checking open times. Please try again.",
+     "Try Again",
+     "No free times on these days.",
+     "First free day: …",
+     "There are no free times in the next two months.",
+     "Pick a time on …"
+    ],
+    "he": [
+     "בחרו יום",
+     "ימים קודמים",
+     "ימים מאוחרים יותר",
+     "אין זמנים פנויים",
+     "אירעה שגיאה בבדיקת השעות הפנויות. נסו שוב.",
+     "לנסות שוב",
+     "אין זמנים פנויים בימים האלה.",
+     "היום הפנוי הראשון: …",
+     "אין זמנים פנויים בחודשיים הקרובים.",
+     "בחרו שעה ב…"
+    ]
+   },
+   {
+    "part": "No insurance send reminder",
+    "en": [
+     "Reminder: your studio has no insurance recorded. Parents will see this in the form. Consider getting liability and personal-accident insurance."
+    ],
+    "he": [
+     "תזכורת: לא נרשם ביטוח לסטודיו. ההורים יראו זאת בטופס. כדאי לשקול ביטוח אחריות וביטוח תאונות אישיות."
     ]
    },
    {
@@ -13963,6 +14361,7 @@ export const APP_PAGES: Record<string, AppPage> = {
    },
    {
     "part": "Class register",
+    "shared": true,
     "en": [
      "Register: …",
      "Class date",
@@ -13994,6 +14393,7 @@ export const APP_PAGES: Record<string, AppPage> = {
    },
    {
     "part": "Class card register",
+    "shared": true,
     "en": [
      "walked in",
      "came",
@@ -14023,6 +14423,7 @@ export const APP_PAGES: Record<string, AppPage> = {
    },
    {
     "part": "Cash collected",
+    "shared": true,
     "en": [
      "Paid",
      "Cash noted (…), waiting for the office.",

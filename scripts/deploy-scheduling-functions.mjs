@@ -26,6 +26,7 @@ const FUNCTIONS = [
   'google-calendar-disconnect',
   'google-calendar-freebusy',
   'google-calendar-sync-event',
+  'change-booking',
   // Redeployed because they bundle the shared finalise-payment.ts (Google Calendar sync hook).
   'handle-payment-event',
   'record-payment',
