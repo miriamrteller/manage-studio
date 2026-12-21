@@ -22,6 +22,7 @@ vi.mock('@/features/scheduling/googleCalendarService', () => ({
 }));
 vi.mock('@/features/scheduling/components/BookForClientPanel', () => ({ BookForClientPanel: () => null }));
 vi.mock('@/features/attendance/components/ClassRegister', () => ({ ClassRegister: () => <p>register-open</p> }));
+vi.mock('@/features/scheduling/components/diary/MoveBookingPanel', () => ({ MoveBookingPanel: () => <p>move-open</p> }));
 vi.mock('@/features/scheduling/bookingSettingsService', async (orig) => {
   const real = await orig<typeof import('@/features/scheduling/bookingSettingsService')>();
   return { ...real, BookingSettingsService: { getSettings: async () => null, getHours: async () => [] } };
@@ -89,7 +90,7 @@ describe('The Diary week', () => {
     // Needs you: the shoot request and the booking waiting for payment.
     expect(screen.getByRole('link', { name: 'Confirm' })).toHaveAttribute('href', '/admin/leads?lead=l1&confirm=1');
     expect(screen.getByText('Waiting for payment')).toBeTruthy();
-    expect(screen.getByRole('link', { name: 'Booking settings' })).toHaveAttribute('href', '/admin/bookings/settings');
+    expect(screen.getByRole('link', { name: 'Booking settings' })).toHaveAttribute('href', '/admin/bookings/diary/settings');
   });
 
   it('a booking opens with its buttons; a class opens its register; a block can be removed', async () => {
@@ -99,6 +100,8 @@ describe('The Diary week', () => {
     const card = screen.getByTestId('diary-selected');
     expect(within(card).getByRole('button', { name: 'Cancel' })).toBeTruthy();
     expect(within(card).getByRole('button', { name: /Record a payment/ })).toBeTruthy();
+    fireEvent.click(within(card).getByRole('button', { name: 'Move' }));
+    expect(within(card).getByText('move-open')).toBeTruthy();
 
     fireEvent.click(within(week).getByText('Mini ballet'));
     fireEvent.click(screen.getByRole('button', { name: 'Take the register' }));

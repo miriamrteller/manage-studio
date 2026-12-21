@@ -28,6 +28,7 @@ export const EMAIL_TEXT_KEYS = [
   'photos_delivered',
   'trial_offer',
   'class_move',
+  'booking_moved',
 ] as const;
 export type EmailTextKey = (typeof EMAIL_TEXT_KEYS)[number];
 

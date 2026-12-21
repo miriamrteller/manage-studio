@@ -618,7 +618,18 @@
       "book_again": "Book a time",
       "no_bookings": "No bookings yet.",
       "to_pay_notice": "{{amount}} still to pay",
-      "to_pay_see": "See payments"
+      "to_pay_see": "See payments",
+      "change": {
+        "move": "Change the time",
+        "cancel": "Cancel booking",
+        "cancel_question": "Cancel this booking? Any payment stays as it is: the studio will be in touch about it.",
+        "cancel_yes": "Yes, cancel it",
+        "cancel_no": "No, keep it",
+        "moved": "Your booking has moved. The studio has been told.",
+        "cancelled": "Your booking is cancelled. The studio has been told.",
+        "too_late_one": "It is less than {{count}} hour to go. To change this booking, please contact the studio.",
+        "too_late_other": "It is less than {{count}} hours to go. To change this booking, please contact the studio."
+      }
     },
     "admin": {
       "setup": {
@@ -3301,6 +3312,18 @@
       "settings_hint": "Hours, days off and Google Calendar:",
       "settings": "Booking settings",
       "back_to_diary": "Back to the Diary"
+    },
+    "move": {
+      "button": "Move",
+      "pick_new_time": "Pick the new day and time",
+      "notify_client": "Email the client the new time",
+      "confirm": "Move to this time",
+      "moving": "Moving…",
+      "keep_time": "Keep the current time",
+      "done": "Moved. The diary shows the new time.",
+      "problem_taken": "That time has just been taken. Please pick another one.",
+      "problem_too_late": "It is too close to the time to change this booking online. Please contact the studio.",
+      "problem_not_changeable": "This booking can no longer be changed."
     }
   },
   "billing": {
@@ -6465,6 +6488,7 @@
     "hint_photos_delivered": "Write your own words. The download link and the link to their account are added for you.",
     "hint_trial_offer": "Write your own words. The greeting, the class, the link to sign, the day, the place and what to wear are added for you.",
     "hint_class_move": "Write your own words. The greeting, both classes, the day, the place and the note that payments stay the same are added for you.",
+    "hint_booking_moved": "Write your own words. The greeting, the service, the new time, the old time and the place are added for you.",
     "label_message": "Your message ({{lang}})",
     "label_signoff": "Sign-off ({{lang}}, optional)",
     "signoff_placeholder": "For example: See you in the studio!",
@@ -6557,6 +6581,10 @@
         "title": "Your week in the Diary",
         "body": "The Diary now shows your week or your day, with classes, bookings and blocked time together, and what needs you beside it.",
         "action": "Booking hours, days off and Google Calendar have moved to Diary › Booking settings."
+      },
+      "client_change_booking": {
+        "title": "Clients can move or cancel their booking",
+        "body": "In My bookings, clients can pick a new time or cancel, up to your late cancellation window. You get an email each time. Payments do not change."
       }
     }
   },

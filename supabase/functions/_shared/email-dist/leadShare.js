@@ -157,6 +157,10 @@ export function standardEmailWords(key, studio) {
             en: 'Any questions? Just reply to this email.',
             he: 'יש שאלות? אפשר פשוט להשיב למייל הזה.',
         },
+        booking_moved: {
+            en: 'Any questions? Just reply to this email.',
+            he: 'יש שאלות? אפשר פשוט להשיב למייל הזה.',
+        },
     };
     return { message: message[key], signoff: emptyEmailWords() };
 }

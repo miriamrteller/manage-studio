@@ -22,7 +22,7 @@ describe('Booking settings', () => {
 
   it('time-slot studios get hours, days off and Google', async () => {
     setTenant('beautician');
-    renderInApp(<BookingSettingsPage />, { path: '/admin/bookings/settings' });
+    renderInApp(<BookingSettingsPage />, { path: '/admin/bookings/diary/settings' });
     expect(await screen.findByRole('heading', { name: 'Booking settings' })).toBeTruthy();
     expect(screen.getByText('hours-card')).toBeTruthy();
     expect(screen.getByText('google-card')).toBeTruthy();
@@ -32,7 +32,7 @@ describe('Booking settings', () => {
 
   it('studios that take requests get no hours', async () => {
     setTenant('photographer');
-    renderInApp(<BookingSettingsPage />, { path: '/admin/bookings/settings' });
+    renderInApp(<BookingSettingsPage />, { path: '/admin/bookings/diary/settings' });
     await screen.findByRole('heading', { name: 'Booking settings' });
     expect(screen.queryByText('hours-card')).toBeNull();
   });
@@ -40,7 +40,7 @@ describe('Booking settings', () => {
   it('has Hebrew text', async () => {
     await setLanguage('he');
     setTenant('beautician');
-    renderInApp(<BookingSettingsPage />, { path: '/admin/bookings/settings' });
+    renderInApp(<BookingSettingsPage />, { path: '/admin/bookings/diary/settings' });
     expect(await screen.findByRole('heading', { name: 'הגדרות הזמנות' })).toBeTruthy();
   });
 });

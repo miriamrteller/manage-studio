@@ -20,6 +20,10 @@ import { formatDueDate } from '../lib/jobPaymentFormat';
 import { JOB_STATUS_BADGE, jobStatusKey } from '../lib/jobStatus';
 import { ClientJobGalleryCard } from './ClientJobGalleryCard';
 import { ClientPhotoShop } from './ClientPhotoShop';
+import { ClientBookingChange } from './ClientBookingChange';
+import { useQuery } from '@tanstack/react-query';
+import { useIsReleased } from '@/features/whats-new/useEarlyFeatures';
+import { ChangeBookingService } from '@/features/scheduling/changeBookingService';
 import { formatCurrency, localeFor } from '@shared/format';
 import { isCollectable, outstandingMinor } from '@shared/jobPaymentRequestState';
 import { STUDIO_TIME_ZONE } from '@shared/studioTime';
@@ -275,6 +279,16 @@ function ShootCaption({ shoot }: { shoot: ClientShoot }) {
 
 function BookingsSection({ bookings }: { bookings: ClientBooking[] }) {
   const { t, i18n } = useTranslation();
+  const tenant = useTenant();
+  // Clients move or cancel their own booking (owner, 21 Dec 2026, phase 3).
+  const canChange = useIsReleased()('client_change_booking') && Boolean(tenant?.subdomain);
+  const anyUpcoming = bookings.some((b) => new Date(b.startsAt).getTime() > Date.now());
+  const { data: lateCancelHours } = useQuery({
+    queryKey: ['bookingLateCancelHours', tenant?.id],
+    queryFn: () => ChangeBookingService.lateCancelHours(),
+    enabled: canChange && anyUpcoming,
+    staleTime: 5 * 60 * 1000,
+  });
   return (
     <section aria-labelledby="client-bookings-heading">
       <div className="mb-4 flex flex-wrap items-baseline justify-between gap-2">
@@ -300,6 +314,9 @@ function BookingsSection({ bookings }: { bookings: ClientBooking[] }) {
               <span className="text-gray-500">
                 {t(`scheduling.appointments.status_${booking.status}`, { defaultValue: booking.status })}
               </span>
+              {canChange && tenant?.subdomain && lateCancelHours !== undefined && (
+                <ClientBookingChange booking={booking} subdomain={tenant.subdomain} lateCancelHours={lateCancelHours} />
+              )}
             </li>
           ))}
         </ul>

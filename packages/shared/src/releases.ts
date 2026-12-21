@@ -53,6 +53,8 @@ export const RELEASES: readonly Release[] = [
   // Phase 2: the Diary shows the week or the day. Booking hours, days off and Google Calendar
   // move to Booking settings, so studios are told where they went.
   { id: 'new_diary', liveOn: '2026-12-21', needsAction: true },
+  // Phase 3: clients move or cancel their own booking from My bookings, up to the late-cancel time.
+  { id: 'client_change_booking', liveOn: '2026-12-21' },
 ];
 
 /** OpalSwift's own studio always gets new features early (owner, 16 Dec 2026). */

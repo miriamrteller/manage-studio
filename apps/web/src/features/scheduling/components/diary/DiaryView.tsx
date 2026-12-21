@@ -24,6 +24,8 @@ import {
   weekdayOfDate,
 } from '@/features/scheduling/lib/diaryTime';
 import { friendlyError } from '@/lib/userError';
+import { BOOKING_CHANGEABLE_STATUSES } from '@shared/bookingChange';
+import { MoveBookingPanel } from './MoveBookingPanel';
 
 /** Pixels per hour in the week grid. */
 const HOUR_PX = 48;
@@ -111,6 +113,8 @@ export function DiaryView(props: DiaryViewProps) {
   const [blocking, setBlocking] = useState(false);
   const [registerOpen, setRegisterOpen] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [moving, setMoving] = useState(false);
+  const [moved, setMoved] = useState(false);
   const view = isNarrow ? 'day' : mode;
 
   const days = useMemo(() => weekDays(weekStart), [weekStart]);
@@ -172,6 +176,8 @@ export function DiaryView(props: DiaryViewProps) {
   function select(item: DiaryItem) {
     setSelectedId(item.id);
     setRegisterOpen(false);
+    setMoving(false);
+    setMoved(false);
     setError(null);
   }
 
@@ -379,6 +385,33 @@ export function DiaryView(props: DiaryViewProps) {
                     {props.renderActions(selected.row)}
                   </div>
                   {props.recordingId === selected.row.id && <div>{props.renderRecording(selected.row)}</div>}
+                  {selected.event.offering_id &&
+                    tenant.subdomain &&
+                    (BOOKING_CHANGEABLE_STATUSES as readonly string[]).includes(selected.row.status) &&
+                    (moving ? (
+                      <MoveBookingPanel
+                        subdomain={tenant.subdomain}
+                        engagementId={selected.row.id}
+                        offeringId={selected.event.offering_id}
+                        asStudio
+                        onCancel={() => setMoving(false)}
+                        onMoved={async () => {
+                          setMoving(false);
+                          setMoved(true);
+                          await qc.invalidateQueries({ queryKey: ['appointments'] });
+                          await qc.invalidateQueries({ queryKey: ['diaryEvents'] });
+                        }}
+                      />
+                    ) : (
+                      <Button type="button" variant="outline" size="sm" onClick={() => { setMoving(true); setMoved(false); }}>
+                        {t('scheduling.move.button')}
+                      </Button>
+                    ))}
+                  {moved && (
+                    <p role="status" className="text-green-700">
+                      {t('scheduling.move.done')}
+                    </p>
+                  )}
                 </>
               )}
               {selected.kind === 'class' && selected.event.offering_id && (
@@ -463,7 +496,7 @@ export function DiaryView(props: DiaryViewProps) {
 
           <p className="text-sm text-gray-600">
             {t('scheduling.diary2.settings_hint')}{' '}
-            <Link to="/admin/bookings/settings" className="underline">
+            <Link to="/admin/bookings/diary/settings" className="underline">
               {t('scheduling.diary2.settings')}
             </Link>
           </p>

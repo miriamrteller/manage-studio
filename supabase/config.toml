@@ -577,6 +577,12 @@ enabled = true
 verify_jwt = false
 entrypoint = "./functions/cancel-job/index.ts"
 
+[functions.change-booking]
+enabled = true
+# Sign-in checked in-function (requireAuthUser / auth.getUser).
+verify_jwt = false
+entrypoint = "./functions/change-booking/index.ts"
+
 [functions.send-imported-receipts]
 enabled = true
 # Sign-in checked in-function (requireAuthUser / auth.getUser).
