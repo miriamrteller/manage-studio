@@ -399,6 +399,7 @@ export declare const EngagementSchema: z.ZodObject<{
     }>>>;
     term_price: z.ZodOptional<z.ZodNullable<z.ZodRecord<z.ZodString, z.ZodUnknown>>>;
     own_monthly_minor: z.ZodOptional<z.ZodNullable<z.ZodNumber>>;
+    own_upfront_minor: z.ZodOptional<z.ZodNullable<z.ZodNumber>>;
     discount_minor: z.ZodOptional<z.ZodNumber>;
     first_discount_minor: z.ZodOptional<z.ZodNumber>;
     coupon_id: z.ZodOptional<z.ZodNullable<z.ZodString>>;

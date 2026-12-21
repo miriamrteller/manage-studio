@@ -13,14 +13,17 @@ import { textToValue, valueToText, type DiscountUnit } from '@/features/settings
 import {
   applyClientDiscountNow,
   fetchClientDiscounts,
-  fetchOwnMonthlyPrices,
+  fetchOwnPriceContext,
   removeClientDiscounts,
   saveClientDiscounts,
   setOwnMonthlyPrice,
   uniqueEmails,
   type ClientDiscountRow,
   type ClientTarget,
+  type OwnPriceContext,
+  type OwnPriceOnFile,
 } from './clientActionsService';
+import { ownUpfrontFromMonthly } from '@shared/classCharge';
 import { currencyOf } from '@shared/currency';
 
 /**
@@ -40,8 +43,14 @@ export function ClientDiscountDialog({ clients, onClose }: { clients: ClientTarg
   // 'fixed' = their own price a month (owner, 17 Dec 2026), for the classes they're in now.
   const [unit, setUnit] = useState<DiscountUnit | 'fixed'>('percent');
   const ownReleased = useIsReleased()('own_price');
+  const upfrontReleased = useIsReleased()('own_upfront');
   const personIds = clients.map((c) => c.personId).filter((pid): pid is string => !!pid);
-  const [ownOnFile, setOwnOnFile] = useState<Array<{ person_id: string; own_monthly_minor: number; own_price_note: string | null }>>([]);
+  const [ownOnFile, setOwnOnFile] = useState<OwnPriceOnFile[]>([]);
+  // Paying the whole term up front (owner, 21 Dec 2026): worked out from the price a month and
+  // editable; shown when they pay for a term.
+  const [ownTerm, setOwnTerm] = useState<Pick<OwnPriceContext, 'term' | 'roundMinor'>>({ term: null, roundMinor: 500 });
+  const [upfrontText, setUpfrontText] = useState('');
+  const [upfrontEdited, setUpfrontEdited] = useState(false);
   const [valueText, setValueText] = useState('10');
   const [note, setNote] = useState('');
   const [busy, setBusy] = useState(false);
@@ -69,14 +78,20 @@ export function ClientDiscountDialog({ clients, onClose }: { clients: ClientTarg
       () => !cancelled && setExisting([]),
     );
     if (ownReleased && personIds.length > 0) {
-      fetchOwnMonthlyPrices(tenant.id, personIds).then(
-        (rows) => {
-          if (cancelled || rows.length === 0) return;
+      fetchOwnPriceContext(tenant.id, personIds).then(
+        ({ onFile: rows, term, roundMinor }) => {
+          if (cancelled) return;
+          setOwnTerm({ term: upfrontReleased ? term : null, roundMinor });
+          if (rows.length === 0) return;
           setOwnOnFile(rows);
           // An own price on file is what they pay: start from it.
           setUnit('fixed');
           setValueText(valueToText('amount', rows[0].own_monthly_minor));
           setNote(rows[0].own_price_note ?? '');
+          if (rows[0].own_upfront_minor != null) {
+            setUpfrontText(valueToText('amount', rows[0].own_upfront_minor));
+            setUpfrontEdited(true);
+          }
         },
         () => undefined,
       );
@@ -86,6 +101,13 @@ export function ClientDiscountDialog({ clients, onClose }: { clients: ClientTarg
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps -- the clients are fixed for the dialog's life
   }, [tenant?.id]);
+
+  // Up front worked out from the price a month typed so far (the prefill until it is edited).
+  const workedOutUpfront = (() => {
+    const monthly = textToValue('amount', valueText);
+    return ownTerm.term && monthly !== null ? ownUpfrontFromMonthly(monthly, ownTerm.term, ownTerm.roundMinor) : null;
+  })();
+  const upfrontShown = upfrontEdited ? upfrontText : workedOutUpfront !== null ? valueToText('amount', workedOutUpfront) : '';
 
   const showForm = (emails.length > 0 || (unit === 'fixed' && personIds.length > 0)) && !message?.ok;
 
@@ -118,11 +140,11 @@ export function ClientDiscountDialog({ clients, onClose }: { clients: ClientTarg
     await queryClient.invalidateQueries({ queryKey: ['class-discount-clients', tenant?.id] });
   };
 
-  const saveOwn = async (monthlyMinor: number | null) => {
+  const saveOwn = async (monthlyMinor: number | null, upfrontMinor: number | null = null) => {
     setBusy(true);
     setMessage(null);
     try {
-      const changed = await setOwnMonthlyPrice(personIds, monthlyMinor, note.trim() || null);
+      const changed = await setOwnMonthlyPrice(personIds, monthlyMinor, note.trim() || null, upfrontMinor);
       setMessage({
         ok: true,
         text: monthlyMinor === null ? t('client_actions.discount.own_removed', { count: changed }) : t('client_actions.discount.own_saved', { count: changed }),
@@ -142,7 +164,15 @@ export function ClientDiscountDialog({ clients, onClose }: { clients: ClientTarg
         setInvalid(true);
         return;
       }
-      await saveOwn(monthly);
+      // Up front: kept only when it differs from the worked-out amount, so a later change to the
+      // price a month works it out again.
+      const upfront = ownTerm.term ? textToValue('amount', upfrontShown) : null;
+      if (ownTerm.term && upfrontShown.trim() !== '' && upfront === null) {
+        setInvalid(true);
+        return;
+      }
+      const workedOut = ownTerm.term ? ownUpfrontFromMonthly(monthly, ownTerm.term, ownTerm.roundMinor) : null;
+      await saveOwn(monthly, upfront !== null && upfront !== workedOut ? upfront : null);
       return;
     }
     if (!tenant?.id || emails.length === 0) return;
@@ -254,6 +284,34 @@ export function ClientDiscountDialog({ clients, onClose }: { clients: ClientTarg
               </label>
               <Input id={`${id}-note`} value={note} onChange={(e) => setNote(e.target.value)} />
             </div>
+          </div>
+        )}
+        {unit === 'fixed' && showForm && ownTerm.term && (
+          <div className="space-y-1">
+            <label htmlFor={`${id}-upfront`} className="block text-sm font-medium">
+              {t('client_actions.discount.upfront_label', { currency })}
+            </label>
+            <Input
+              id={`${id}-upfront`}
+              type="number"
+              className="w-28"
+              inputMode="decimal"
+              value={upfrontShown}
+              onChange={(e) => {
+                setUpfrontText(e.target.value);
+                setUpfrontEdited(true);
+                setInvalid(false);
+              }}
+            />
+            {workedOutUpfront !== null && (
+              <p className="text-xs text-muted-foreground">
+                {t('client_actions.discount.upfront_hint', {
+                  amount: formatCurrency(workedOutUpfront, currency, i18n.language),
+                  months: ownTerm.term.months.length,
+                  pct: ownTerm.term.upfrontPct,
+                })}
+              </p>
+            )}
           </div>
         )}
         {unit === 'fixed' && showForm && (

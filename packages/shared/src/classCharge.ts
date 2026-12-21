@@ -168,20 +168,33 @@ export function savedEnrolmentMonthlyPayment(
 }
 
 /**
+ * Paying the whole term up front at an own price a month: the months at that price less the
+ * studio's up-front discount, rounded DOWN to the studio's rounding (owner, 17 Dec 2026: ₪190 × 5
+ * = ₪950, 5% off = ₪902.50, so ₪900). The SQL twin is private.set_engagement_own_price.
+ */
+export function ownUpfrontFromMonthly(
+  ownMonthly: number,
+  price: Pick<TermPrice, 'months' | 'upfrontPct'>,
+  roundMinor = 500,
+): number {
+  const step = Math.max(1, Math.round(roundMinor));
+  const months = Math.max(1, price.months.length);
+  return Math.floor((ownMonthly * months * (1 - Math.max(0, price.upfrontPct) / 100)) / step) * step;
+}
+
+/**
  * A term price with the client's own price a month in place of the term's monthly payment.
- * Paying the whole term up front is then their months at that price less the studio's up-front
- * discount, rounded DOWN to the studio's rounding (owner, 17 Dec 2026: ₪190 × 5 = ₪950, 5% off
- * = ₪902.50, so ₪900). The SQL twin is private.set_engagement_own_price.
+ * Up front is the studio's own up-front price for them when it set one (owner, 21 Dec 2026:
+ * ₪190 a month, ₪940 up front), else worked out by ownUpfrontFromMonthly.
  */
 export function withOwnMonthlyPrice<T extends TermPrice>(
   price: T,
   ownMonthly: number | null | undefined,
   roundMinor = 500,
+  ownUpfront?: number | null,
 ): T {
   if (ownMonthly == null || !(ownMonthly > 0)) return price;
-  const step = Math.max(1, Math.round(roundMinor));
-  const months = Math.max(1, price.months.length);
-  const upfrontMinor = Math.floor((ownMonthly * months * (1 - Math.max(0, price.upfrontPct) / 100)) / step) * step;
+  const upfrontMinor = ownUpfront != null && ownUpfront > 0 ? ownUpfront : ownUpfrontFromMonthly(ownMonthly, price, roundMinor);
   const credit = Math.max(0, price.trialCreditMinor ?? 0);
   return {
     ...price,
