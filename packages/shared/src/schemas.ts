@@ -431,6 +431,7 @@ export const EngagementSchema = z.object({
   term_price: z.record(z.string(), z.unknown()).nullable().optional(),
   /** The client's own price a month (a fixed special price), minor units. */
   own_monthly_minor: z.number().int().positive().nullable().optional(),
+  own_upfront_minor: z.number().int().positive().nullable().optional(),
   /** Class discount off the class price, set by the database at enrolment (per month for monthly classes). */
   discount_minor: z.number().int().nonnegative().optional(),
   /** A first-payment coupon: comes off the first payment only. */

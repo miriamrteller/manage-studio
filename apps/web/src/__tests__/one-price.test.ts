@@ -9,6 +9,7 @@ import {
   firstPaymentPeriod,
   savedEnrolmentFirstPayment,
   savedEnrolmentMonthlyPayment,
+  ownUpfrontFromMonthly,
   withOwnMonthlyPrice,
 } from '@shared/classCharge';
 import { computeTermPrice, type TermPrice } from '@shared/termPricing';
@@ -61,6 +62,14 @@ describe('one calculator for what a class costs', () => {
     expect(own.termMonthlyMinor).toBe(18500);
     const upfront = { term_price: { ...own, plan: 'upfront' }, own_monthly_minor: 19000 };
     expect(enrolmentFirstPaymentMinor(upfront, 22000)).toBe(90000);
+  });
+
+  it('the studio can set its own up-front price: ₪190 a month, ₪940 up front (owner, 21 Dec 2026)', () => {
+    const own = withOwnMonthlyPrice(TERM as unknown as TermPrice, 19000, 500, 94000);
+    expect(own.upfrontMinor).toBe(94000);
+    expect(own.firstPaymentMinor).toEqual({ monthly: 19000, upfront: 94000 });
+    expect(withOwnMonthlyPrice(TERM as unknown as TermPrice, 19000, 500, null).upfrontMinor).toBe(90000);
+    expect(ownUpfrontFromMonthly(19000, TERM as unknown as TermPrice, 500)).toBe(90000);
   });
 
   it('the pay page works it out the same way (computeTermPrice + own price)', () => {
