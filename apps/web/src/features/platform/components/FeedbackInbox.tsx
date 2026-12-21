@@ -2,8 +2,9 @@ import { useId, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Bug, LifeBuoy, Lightbulb, type LucideIcon } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import { Textarea } from '@/components/ui/textarea';
 import { FEEDBACK_KINDS, type FeedbackKind } from '@shared/feedback';
-import { useFeedback, useSetFeedbackStatus } from '../hooks/useFeedbackAdmin';
+import { useDecideIdea, useFeedback, useSetFeedbackStatus } from '../hooks/useFeedbackAdmin';
 import {
   FEEDBACK_STATUSES,
   screenshotUrl,
@@ -11,6 +12,7 @@ import {
   type FeedbackStatus,
 } from '../services/feedbackAdminService';
 import { localeFor } from '@shared/format';
+import { MAX_OWNER_NOTE_CHARS } from '@shared/ideas';
 
 const KIND_ICONS: Record<FeedbackKind, LucideIcon> = { bug: Bug, idea: Lightbulb, help: LifeBuoy };
 
@@ -137,24 +139,30 @@ function FeedbackCard({ item, locale }: { item: FeedbackItem; locale: string }) 
           <Icon size={18} aria-hidden />
           {t(`platform_feedback.kinds.${item.kind}`)}
         </span>
-        <span className="flex items-center gap-2">
-          <label htmlFor={statusId} className="text-sm">
-            {t('platform_feedback.status_for')}
-          </label>
-          <select
-            id={statusId}
-            className="form-input py-1"
-            value={item.status}
-            disabled={setStatus.isPending}
-            onChange={(e) => setStatus.mutate({ id: item.id, status: e.target.value as FeedbackStatus })}
-          >
-            {FEEDBACK_STATUSES.map((s) => (
-              <option key={s} value={s}>
-                {t(`platform_feedback.statuses.${s}`)}
-              </option>
-            ))}
-          </select>
-        </span>
+        {item.idea_stage ? (
+          <span className="rounded-full bg-muted px-3 py-1 text-sm font-medium">
+            {t(`platform_feedback.idea_stages.${item.idea_stage}`)}
+          </span>
+        ) : (
+          <span className="flex items-center gap-2">
+            <label htmlFor={statusId} className="text-sm">
+              {t('platform_feedback.status_for')}
+            </label>
+            <select
+              id={statusId}
+              className="form-input py-1"
+              value={item.status}
+              disabled={setStatus.isPending}
+              onChange={(e) => setStatus.mutate({ id: item.id, status: e.target.value as FeedbackStatus })}
+            >
+              {FEEDBACK_STATUSES.map((s) => (
+                <option key={s} value={s}>
+                  {t(`platform_feedback.statuses.${s}`)}
+                </option>
+              ))}
+            </select>
+          </span>
+        )}
       </div>
       <p className="mb-3 whitespace-pre-wrap break-words" dir="auto">
         {item.message}
@@ -171,6 +179,7 @@ function FeedbackCard({ item, locale }: { item: FeedbackItem; locale: string }) 
             </div>
           ))}
       </dl>
+      {item.idea_stage && <IdeaPlanPanel item={item} />}
       {item.screenshot_path && (
         <Button type="button" variant="outline" size="sm" className="mt-3" onClick={openScreenshot}>
           {t('platform_feedback.screenshot')}
@@ -181,5 +190,127 @@ function FeedbackCard({ item, locale }: { item: FeedbackItem; locale: string }) 
         {setStatus.isError ? t('platform_feedback.status_failed') : ''}
       </p>
     </li>
+  );
+}
+
+/** A studio idea's plan and the owner's check; Build it / Not doing once the studio's version is final. */
+function IdeaPlanPanel({ item }: { item: FeedbackItem }) {
+  const { t } = useTranslation();
+  const ids = useId();
+  const decide = useDecideIdea();
+  const plan = item.idea_plan;
+  const [declining, setDeclining] = useState(false);
+  // Prefilled with the plan's kind one-liner; she can change or clear it.
+  const [note, setNote] = useState(plan?.decline_line ?? '');
+  const final = item.idea_stage === 'with_owner';
+  // Before the studio's version is final only the stage shows (owner, 21 Dec 2026).
+  if (item.idea_stage === 'drafting' || item.idea_stage === 'with_studio') return null;
+
+  const fits = plan?.fit_counts ?? [];
+  const facts: Array<[string, string]> = plan
+    ? [
+        [
+          t('platform_feedback.helps'),
+          fits.length
+            ? fits.map((f) => t('platform_feedback.helps_item', { name: f.name, count: f.studios })).join(', ')
+            : t('platform_feedback.only_this'),
+        ],
+        [t('platform_feedback.sensible'), plan.sensible ? t('common.yes') : t('common.no')],
+        [t('platform_feedback.breaking'), plan.breaking ? `${t('common.yes')}. ${plan.breaking_note}` : t('common.no')],
+        [
+          t('platform_feedback.recommended'),
+          `${plan.recommend === 'build' ? t('platform_feedback.rec_build') : t('platform_feedback.rec_not_doing')}. ${plan.reason}`,
+        ],
+      ]
+    : [];
+
+  return (
+    <section className="mt-3 space-y-3 rounded-lg bg-muted/40 p-3" aria-labelledby={`${ids}-plan`}>
+      <h3 id={`${ids}-plan`} className="text-sm font-semibold">
+        {t('platform_feedback.plan')}
+      </h3>
+      {plan ? (
+        <ul className="list-disc space-y-1 ps-5 text-sm" dir="auto">
+          <li>{plan.what}</li>
+          <li>{plan.where}</li>
+          <li>{plan.todo}</li>
+        </ul>
+      ) : (
+        <p className="text-sm">{t('platform_feedback.no_plan')}</p>
+      )}
+      {plan?.breaking && (
+        <p role="note" className="rounded border border-amber-300 bg-amber-50 p-2 text-sm font-medium">
+          {t('platform_feedback.breaking')}: {plan.breaking_note}
+        </p>
+      )}
+      {facts.length > 0 && (
+        <dl className="grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 text-sm">
+          {facts.map(([k, v]) => (
+            <div key={k} className="contents">
+              <dt className="text-muted-foreground">{k}</dt>
+              <dd>{v}</dd>
+            </div>
+          ))}
+        </dl>
+      )}
+      {item.idea_changes.length > 0 && (
+        <div className="text-sm">
+          <p className="text-muted-foreground">{t('platform_feedback.studio_changes')}</p>
+          <ol className="list-decimal ps-5" dir="auto">
+            {item.idea_changes.map((c, i) => (
+              <li key={i} className="whitespace-pre-wrap break-words">
+                {c}
+              </li>
+            ))}
+          </ol>
+        </div>
+      )}
+      {final && !declining && (
+        <div className="flex flex-wrap gap-2">
+          <Button
+            type="button"
+            disabled={decide.isPending}
+            onClick={() => decide.mutate({ id: item.id, decision: 'build' })}
+          >
+            {t('platform_feedback.build')}
+          </Button>
+          <Button type="button" variant="outline" disabled={decide.isPending} onClick={() => setDeclining(true)}>
+            {t('platform_feedback.not_doing')}
+          </Button>
+        </div>
+      )}
+      {final && declining && (
+        <form
+          className="space-y-2"
+          onSubmit={(e) => {
+            e.preventDefault();
+            decide.mutate({ id: item.id, decision: 'not_doing', note });
+          }}
+        >
+          <label htmlFor={`${ids}-note`} className="text-sm font-medium">
+            {t('platform_feedback.note_label')}
+          </label>
+          <Textarea
+            id={`${ids}-note`}
+            value={note}
+            maxLength={MAX_OWNER_NOTE_CHARS}
+            rows={2}
+            dir="auto"
+            onChange={(e) => setNote(e.target.value)}
+          />
+          <div className="flex flex-wrap gap-2">
+            <Button type="submit" disabled={decide.isPending}>
+              {t('platform_feedback.send_not_doing')}
+            </Button>
+            <Button type="button" variant="outline" disabled={decide.isPending} onClick={() => setDeclining(false)}>
+              {t('common.cancel')}
+            </Button>
+          </div>
+        </form>
+      )}
+      <p role="alert" className="text-sm text-red-700">
+        {decide.isError ? t('platform_feedback.decide_failed') : ''}
+      </p>
+    </section>
   );
 }

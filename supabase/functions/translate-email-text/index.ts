@@ -1,3 +1,4 @@
+import { AI_MODEL } from "../_shared/ai-model.ts";
 import Anthropic from "npm:@anthropic-ai/sdk@1.13.0";
 import { z } from "npm:zod@4.6.7";
 import { corsHeaders, jsonResponse } from "../_shared/edge-runtime/cors.ts";
@@ -19,7 +20,7 @@ import type { Language } from "../_shared/email-dist/i18n/languages.js";
  */
 
 /** Same model as Ask OpalSwift (owner, 24 Nov 2026: Haiku by default). */
-const MODEL = "claude-haiku-5-5";
+const MODEL = AI_MODEL;
 const AUDIT_ACTION = "email_text_translate";
 const STUDIO_DAILY_LIMIT = 60;
 const PLATFORM_DAILY_LIMIT = 400;

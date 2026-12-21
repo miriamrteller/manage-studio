@@ -8,7 +8,7 @@ Agent-optimized implementation plans. Create before coding (see `.instructions.m
 ## Every plan answers (owner, 16 Dec 2026)
 
 1. **Breaking change?** Will this change something studios already rely on (a flow, a price, a page they use, a setting)? If yes, put a warning at the top of the plan with what studios must do, and raise it with the owner before building.
-2. **What's new:** the release-list id, the go-live date, and the short EN and HE notes (see `apps/web/src/features/whats-new/releases.ts`). Studios with "Get new features early" off get it on the 1st of the next month.
+2. **What's new:** the release-list id, the go-live date, and the short EN and HE notes (see `packages/shared/src/releases.ts`). Studios with "Get new features early" off get it on the 1st of the next month.
 
 ## Active & upcoming
 

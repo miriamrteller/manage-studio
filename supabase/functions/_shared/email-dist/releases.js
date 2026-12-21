@@ -1,0 +1,36 @@
+/* @ts-self-types="./releases.d.ts" */
+export const RELEASES = [
+    { id: 'early_features', liveOn: '2026-12-16', gated: false },
+    { id: 'owed_to_you', liveOn: '2026-12-16' },
+    { id: 'special_price_now', liveOn: '2026-12-16' },
+    { id: 'studio_this_week', liveOn: '2026-12-17' },
+    { id: 'edit_emails', liveOn: '2026-12-17' },
+    // Paying a month in parts (owner, 17 Dec 2026): it fixes money being forgotten, so it can't wait.
+    { id: 'part_payments', liveOn: '2026-12-17', gated: false },
+    { id: 'own_price', liveOn: '2026-12-17' },
+    // Studio ideas: plan, studio confirms, owner decides, built (owner, 21 Dec 2026).
+    { id: 'idea_plans', liveOn: '2026-12-21' },
+];
+/** OpalSwift's own studio always gets new features early (owner, 16 Dec 2026). */
+export const ALWAYS_EARLY_SUBDOMAINS = new Set(['hq']);
+/** The 1st of the month on or after a date: a feature live on 16 Dec arrives on 1 Jan. */
+export function monthlyArrival(liveOn) {
+    const [y, m, d] = liveOn.split('-').map(Number);
+    if (d === 1)
+        return liveOn;
+    const next = m === 12 ? { y: y + 1, m: 1 } : { y, m: m + 1 };
+    return `${next.y}-${String(next.m).padStart(2, '0')}-01`;
+}
+/** The day this studio gets the feature. */
+export function arrivalFor(release, early) {
+    return early || release.gated === false ? release.liveOn : monthlyArrival(release.liveOn);
+}
+/** True when the studio has the feature today. Dates compare as text (YYYY-MM-DD). */
+export function isReleasedFor(release, today, early) {
+    return today >= arrivalFor(release, early);
+}
+/** True when the release with this id has reached the studio today (false for an unknown id). */
+export function isReleaseIdFor(id, today, early, releases = RELEASES) {
+    const release = releases.find((r) => r.id === id);
+    return release ? isReleasedFor(release, today, early) : false;
+}

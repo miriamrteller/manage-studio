@@ -1,5 +1,6 @@
 import { supabase } from '../../../lib/supabase';
 import { FEEDBACK_SCREENSHOT_BUCKET } from '@shared/storageBuckets';
+import type { IdeaPlan, IdeaStage } from '@shared/ideas';
 
 export const FEEDBACK_STATUSES = ['new', 'planned', 'done', 'not_doing'] as const;
 export type FeedbackStatus = (typeof FEEDBACK_STATUSES)[number];
@@ -19,6 +20,11 @@ export interface FeedbackItem {
   industry: string | null;
   /** Login email of the admin who sent it, so the owner can reply. */
   sender_email: string | null;
+  /** Ideas sent once the plan flow reached the studio; null otherwise. */
+  idea_stage: IdeaStage | null;
+  idea_plan: IdeaPlan | null;
+  /** The studio's suggested changes, oldest first. */
+  idea_changes: string[];
 }
 
 type Row = {
@@ -29,6 +35,9 @@ type Row = {
   screenshot_path: string | null;
   status: FeedbackStatus;
   created_at: string;
+  idea_stage: IdeaStage | null;
+  idea_plan: IdeaPlan | null;
+  idea_changes: string[] | null;
   tenants: { name: string; subdomain: string; skin: string; verticals: { display_name: string } | null } | null;
   user_profiles: { email: string | null } | null;
 };
@@ -38,7 +47,7 @@ export async function fetchFeedback(): Promise<FeedbackItem[]> {
   const { data, error } = await supabase
     .from('studio_feedback')
     .select(
-      'id, kind, message, route, screenshot_path, status, created_at, tenants(name, subdomain, skin, verticals(display_name)), user_profiles(email)',
+      'id, kind, message, route, screenshot_path, status, created_at, idea_stage, idea_plan, idea_changes, tenants(name, subdomain, skin, verticals(display_name)), user_profiles(email)',
     )
     .order('created_at', { ascending: false })
     .limit(500);
@@ -55,6 +64,9 @@ export async function fetchFeedback(): Promise<FeedbackItem[]> {
     subdomain: r.tenants?.subdomain ?? '',
     industry: r.tenants?.verticals?.display_name ?? r.tenants?.skin ?? null,
     sender_email: r.user_profiles?.email ?? null,
+    idea_stage: r.idea_stage ?? null,
+    idea_plan: r.idea_plan ?? null,
+    idea_changes: Array.isArray(r.idea_changes) ? r.idea_changes : [],
   }));
 }
 

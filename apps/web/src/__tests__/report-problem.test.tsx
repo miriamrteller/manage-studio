@@ -9,6 +9,8 @@ vi.mock('@/lib/monitoring/sendFeedback', async (orig) => ({
   ...(await orig<typeof import('@/lib/monitoring/sendFeedback')>()),
   sendFeedback: (i: unknown) => sendFeedback(i),
 }));
+const released = { ideaPlans: false };
+vi.mock('@/features/whats-new/useEarlyFeatures', () => ({ useIsReleased: () => () => released.ideaPlans }));
 vi.mock('react-i18next', () => ({
   useTranslation: () => ({ t: (key: string) => key, i18n: { language: 'en' } }),
 }));
