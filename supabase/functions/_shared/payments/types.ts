@@ -41,6 +41,12 @@ export interface ChargeParams {
   isMobile?: boolean;
   /** Hosted-page return URLs; defaults to the enrolment completion pages. */
   returnUrls?: { success: string; failure: string };
+  /**
+   * Takbull only: the page is shown inside our checkout (DisplayType "iframe", PostProcessMethod
+   * "1", so Takbull posts the result to the page instead of redirecting). Leave unset for a page
+   * opened in its own tab or by a link, which must redirect back.
+   */
+  embed?: boolean;
 }
 
 export interface ChargeResult {

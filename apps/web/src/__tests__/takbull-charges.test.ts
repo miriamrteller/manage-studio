@@ -79,7 +79,18 @@ describe('the notice and what Takbull says', () => {
     expect(takbullOutcome({ expectedMinor: 35000, validation: { internalCode: 1400101 }, transaction: tx() })).toBe('unverified');
     expect(takbullOutcome({ expectedMinor: 35000, validation: ok, transaction: tx({ amount: 1 }) })).toBe('amount_mismatch');
     expect(takbullOutcome({ expectedMinor: 35000, validation: ok, transaction: tx({ status: 2, statusCode: 33 }) })).toBe('failed');
-    expect(takbullOutcome({ expectedMinor: 35000, validation: { internalCode: 0, orderStatus: 9 }, transaction: null })).toBe('failed');
+    // ValidateNotification's orderStatus has no documented values: it never decides on its own.
+    expect(takbullOutcome({ expectedMinor: 35000, validation: { internalCode: 0, orderStatus: 9 }, transaction: null })).toBe('pending');
+    expect(takbullOutcome({ expectedMinor: 35000, validation: { internalCode: 0, orderStatus: 1 }, transaction: tx() })).toBe('succeeded');
+    expect(takbullOutcome({ expectedMinor: 35000, validation: ok, transaction: tx({ status: 6, statusCode: 1 }) })).toBe('failed');
+    // Not clearly approved: stays pending, never paid.
+    expect(takbullOutcome({ expectedMinor: 35000, validation: ok, transaction: tx({ statusCode: 7 }) })).toBe('pending');
+    expect(takbullOutcome({ expectedMinor: 35000, validation: ok, transaction: tx({ status: undefined }) })).toBe('pending');
+    expect(takbullOutcome({ expectedMinor: 35000, validation: ok, transaction: tx({ status: 3 }) })).toBe('pending');
+    // No charge type at all, or the wrong currency, is never a payment.
+    expect(takbullOutcome({ expectedMinor: 35000, validation: ok, transaction: tx({ transactionType: undefined }) })).toBe('unverified');
+    expect(takbullOutcome({ expectedMinor: 35000, expectedCurrency: 'ILS', validation: ok, transaction: tx({ currency: 'USD' }) })).toBe('amount_mismatch');
+    expect(takbullOutcome({ expectedMinor: 35000, expectedCurrency: 'ILS', validation: ok, transaction: tx({ currency: 'ils' }) })).toBe('succeeded');
     expect(takbullOutcome({ expectedMinor: 35000, validation: ok, transaction: tx({ status: 4 }) })).toBe('pending');
     expect(takbullOutcome({ expectedMinor: 35000, validation: ok, transaction: null })).toBe('pending');
     // A refund transaction is never a payment.
@@ -125,6 +136,42 @@ describe('createCharge', () => {
     expect(payment.provider_payment_ref).toBe(result.providerPaymentRef);
     expect(db.tables.takbull_orders[0]).toMatchObject({ payment_id: payment.id, uniq_id: result.providerPaymentRef, save_card: true });
     expect(result.pageUrl).toContain(`PaymentGateway?orderUniqId=${result.providerPaymentRef}`);
+  });
+
+  it('a page opened on its own redirects back; one inside our checkout posts its result instead', async () => {
+    const { client } = seedForCharge();
+    const api = new MockTakbullApi();
+    const spy = vi.spyOn(api, 'getPaymentPageRedirectUrl');
+    const provider = new TakbullPaymentProvider(client as never, async () => api);
+    await provider.createCharge({ amountMinor: 35000, currency: 'ILS', idempotencyKey: 'k', metadata });
+    expect(spy.mock.calls[0][0]).toMatchObject({ DisplayType: 'redirect', PostProcessMethod: '0' });
+    await provider.createCharge({ amountMinor: 20000, currency: 'ILS', idempotencyKey: 'k2', metadata, embed: true });
+    expect(spy.mock.calls[1][0]).toMatchObject({ DisplayType: 'iframe', PostProcessMethod: '1', Currency: 'ILS', DealType: 1 });
+    // Bit is never embedded: on a phone it opens the Bit app.
+    await provider.createCharge({ amountMinor: 20000, currency: 'ILS', idempotencyKey: 'k3', metadata, embed: true, payWith: 'bit', isMobile: true });
+    expect(spy.mock.calls[2][0]).toMatchObject({ DisplayType: 'redirect', PaymentMethodType: 21 });
+  });
+
+  it('asking again for the same charge shows the same unpaid page, not a second order', async () => {
+    const { db, client } = seedForCharge();
+    const api = new MockTakbullApi();
+    const spy = vi.spyOn(api, 'getPaymentPageRedirectUrl');
+    const provider = new TakbullPaymentProvider(client as never, async () => api);
+    const first = await provider.createCharge({ amountMinor: 35000, currency: 'ILS', idempotencyKey: 'k', metadata, embed: true });
+    db.tables.payments[0].created_at = new Date().toISOString();
+    const again = await provider.createCharge({ amountMinor: 35000, currency: 'ILS', idempotencyKey: 'k', metadata, embed: true });
+    expect(again.pageUrl).toBe(first.pageUrl);
+    expect(spy).toHaveBeenCalledTimes(1);
+    expect(db.tables.payments).toHaveLength(1);
+
+    // A different amount (say a coupon) is a new order.
+    await provider.createCharge({ amountMinor: 30000, currency: 'ILS', idempotencyKey: 'k', metadata, embed: true });
+    expect(spy).toHaveBeenCalledTimes(2);
+
+    // After 15 minutes the old page is not offered again.
+    db.tables.payments.forEach((p) => { p.created_at = new Date(Date.now() - 16 * 60 * 1000).toISOString(); });
+    await provider.createCharge({ amountMinor: 35000, currency: 'ILS', idempotencyKey: 'k', metadata, embed: true });
+    expect(spy).toHaveBeenCalledTimes(3);
   });
 
   it('a refused order leaves no pending payment; no keys reads as "not configured"', async () => {
@@ -198,6 +245,25 @@ describe('the notice settles a payment once, and only when Takbull confirms it',
     const { db, client } = seedForIpn();
     const result = await processTakbullIpn(client as never, notice, { apiFor: async () => takbull({ amount: 3.5 }) });
     expect(result.status).toBe('amount_mismatch');
+    expect(db.tables.payments[0].status).toBe('pending');
+  });
+
+  it('a charge in another currency never settles', async () => {
+    const { db, client } = seedForIpn();
+    const result = await processTakbullIpn(client as never, notice, { apiFor: async () => takbull({ currency: 'USD' }) });
+    expect(result.status).toBe('amount_mismatch');
+    expect(db.tables.payments[0].status).toBe('pending');
+  });
+
+  it('an unclear answer from Takbull leaves the payment pending, never paid', async () => {
+    const { db, client } = seedForIpn();
+    const abandoned = await processTakbullIpn(client as never, notice, {
+      apiFor: async () => takbull({ status: 4 }, { internalCode: 0, orderStatus: 9 }),
+    });
+    expect(abandoned.status).toBe('pending');
+    expect(db.tables.payments[0].status).toBe('pending');
+    const noTransaction = parseTakbullIpn(`https://fn/takbull-ipn?uniqId=${UNIQ}&order_reference=${PAYMENT}&statusCode=0`);
+    expect((await processTakbullIpn(client as never, noTransaction, { apiFor: async () => takbull() })).status).toBe('pending');
     expect(db.tables.payments[0].status).toBe('pending');
   });
 

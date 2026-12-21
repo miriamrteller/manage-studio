@@ -5820,6 +5820,31 @@ export const APP_PAGES: Record<string, AppPage> = {
     ]
    },
    {
+    "part": "Takbull payment shell",
+    "en": [
+     "Secure payment",
+     "Enter your card details on the secure payment page.",
+     "The payment didn’t go through. Check the details and try again.",
+     "Secure card payment page",
+     "Pay by card",
+     "Checking your payment…",
+     "Waiting for payment confirmation… this can take a few seconds.",
+     "We haven't received confirmation yet. If you've paid, wait a moment and try again.",
+     "Try again"
+    ],
+    "he": [
+     "תשלום מאובטח",
+     "מזינים את פרטי הכרטיס בעמוד התשלום המאובטח.",
+     "התשלום לא עבר. כדאי לבדוק את הפרטים ולנסות שוב.",
+     "עמוד תשלום מאובטח בכרטיס",
+     "תשלום בכרטיס",
+     "בודקים את התשלום…",
+     "ממתינים לאישור התשלום… זה יכול לקחת כמה שניות.",
+     "עדיין לא קיבלנו אישור. אם כבר שילמתם, חכו רגע ונסו שוב.",
+     "לנסות שוב"
+    ]
+   },
+   {
     "part": "Ypay redirect shell",
     "en": [
      "You'll pay on YPay's secure page, then come back here.",
@@ -11927,6 +11952,31 @@ export const APP_PAGES: Record<string, AppPage> = {
     ]
    },
    {
+    "part": "Takbull payment shell",
+    "en": [
+     "Secure payment",
+     "Enter your card details on the secure payment page.",
+     "The payment didn’t go through. Check the details and try again.",
+     "Secure card payment page",
+     "Pay by card",
+     "Checking your payment…",
+     "Waiting for payment confirmation… this can take a few seconds.",
+     "We haven't received confirmation yet. If you've paid, wait a moment and try again.",
+     "Try again"
+    ],
+    "he": [
+     "תשלום מאובטח",
+     "מזינים את פרטי הכרטיס בעמוד התשלום המאובטח.",
+     "התשלום לא עבר. כדאי לבדוק את הפרטים ולנסות שוב.",
+     "עמוד תשלום מאובטח בכרטיס",
+     "תשלום בכרטיס",
+     "בודקים את התשלום…",
+     "ממתינים לאישור התשלום… זה יכול לקחת כמה שניות.",
+     "עדיין לא קיבלנו אישור. אם כבר שילמתם, חכו רגע ונסו שוב.",
+     "לנסות שוב"
+    ]
+   },
+   {
     "part": "Ypay redirect shell",
     "en": [
      "You'll pay on YPay's secure page, then come back here."
@@ -12461,6 +12511,31 @@ export const APP_PAGES: Record<string, AppPage> = {
     "he": [
      "לא הצלחנו לפתוח את ביט. אפשר לשלם בכרטיס למטה, או לנסות שוב.",
      "תשלום בביט"
+    ]
+   },
+   {
+    "part": "Takbull payment shell",
+    "en": [
+     "Secure payment",
+     "Enter your card details on the secure payment page.",
+     "The payment didn’t go through. Check the details and try again.",
+     "Secure card payment page",
+     "Pay by card",
+     "Checking your payment…",
+     "Waiting for payment confirmation… this can take a few seconds.",
+     "We haven't received confirmation yet. If you've paid, wait a moment and try again.",
+     "Try again"
+    ],
+    "he": [
+     "תשלום מאובטח",
+     "מזינים את פרטי הכרטיס בעמוד התשלום המאובטח.",
+     "התשלום לא עבר. כדאי לבדוק את הפרטים ולנסות שוב.",
+     "עמוד תשלום מאובטח בכרטיס",
+     "תשלום בכרטיס",
+     "בודקים את התשלום…",
+     "ממתינים לאישור התשלום… זה יכול לקחת כמה שניות.",
+     "עדיין לא קיבלנו אישור. אם כבר שילמתם, חכו רגע ונסו שוב.",
+     "לנסות שוב"
     ]
    },
    {

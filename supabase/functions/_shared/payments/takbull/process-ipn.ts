@@ -26,31 +26,39 @@ export interface TakbullIpnDeps {
   now?: () => Date;
 }
 
-/** Takbull ValidateNotification orderStatus that means the order will not be paid. */
-const ORDER_NOT_PAID = new Set([1, 5, 9]); // failed · cancelled · abandoned
-/** GetTransaction status: 1 approved · 2 declined · 4 pending · 6 failed. */
+/**
+ * GetTransaction `status` (ApiDocs, "Get Transaction"): 1 Approved · 2 Declined · 3 partially
+ * refunded · 4 pending · 5 refunded · 6 failed; `statusCode` 0 is a successful transaction.
+ * ValidateNotification's `orderStatus` / `tranSactionStatus` have no documented values, so they
+ * are never read as paid or as failed: only GetTransaction decides.
+ */
 const TX_APPROVED = 1;
 const TX_DECLINED = new Set([2, 6]);
+/** GetTransaction `transactionType`: 10 Charge · 60 Token/J2. Anything else is not a payment. */
+const TX_PAYMENT_TYPES = new Set([10, 60]);
 
 /**
  * Pure: what Takbull's own answers say about the payment. The notice itself only names the
- * order; the validation and the transaction decide. An approved charge must also be for the
- * amount we asked (minor units, rounded from Takbull's decimal amount).
+ * order; the validation and the transaction decide. Fails closed: anything not clearly an
+ * approved charge for our amount and currency stays pending (or unverified), never paid.
  */
 export function takbullOutcome(input: {
   expectedMinor: number;
+  /** Our currency for the payment (ISO code). Takbull's must match when it states one. */
+  expectedCurrency?: string;
   validation: TakbullValidation;
   transaction: TakbullTransaction | null;
 }): "succeeded" | "failed" | "pending" | "unverified" | "amount_mismatch" {
   const { validation, transaction } = input;
   if (validation.internalCode !== 0) return "unverified";
-  if (validation.orderStatus !== undefined && ORDER_NOT_PAID.has(validation.orderStatus)) return "failed";
   if (!transaction) return "pending";
   if (transaction.status !== undefined && TX_DECLINED.has(transaction.status)) return "failed";
   if (transaction.statusCode !== 0 || transaction.status !== TX_APPROVED) return "pending";
-  // A charge (10), or a token/J2 deal (60); refunds and cancellations are never a payment.
-  if (transaction.transactionType !== undefined && ![10, 60].includes(transaction.transactionType)) return "unverified";
+  // Refunds, cancellations, suspended deals, or no type at all are never a payment.
+  if (transaction.transactionType === undefined || !TX_PAYMENT_TYPES.has(transaction.transactionType)) return "unverified";
   if (majorToMinor(Number(transaction.amount)) !== input.expectedMinor) return "amount_mismatch";
+  const theirs = transaction.currency?.trim().toUpperCase();
+  if (input.expectedCurrency && theirs && theirs !== input.expectedCurrency.toUpperCase()) return "amount_mismatch";
   return "succeeded";
 }
 
@@ -184,7 +192,12 @@ export async function processTakbullIpn(
   }
   const validation = await api.validateNotification(uniqId);
   const transaction = ipn.transactionInternalNumber ? await api.getTransaction(ipn.transactionInternalNumber) : null;
-  const outcome = takbullOutcome({ expectedMinor: row.total_amount_minor, validation, transaction });
+  const outcome = takbullOutcome({
+    expectedMinor: row.total_amount_minor,
+    expectedCurrency: row.currency,
+    validation,
+    transaction,
+  });
 
   if (outcome === "unverified") {
     await audit(service, row, "payment.unverified_callback", {
@@ -197,7 +210,9 @@ export async function processTakbullIpn(
   if (outcome === "amount_mismatch") {
     await audit(service, row, "payment.amount_mismatch", {
       expected_minor: row.total_amount_minor,
+      expected_currency: row.currency,
       takbull_amount: transaction?.amount ?? null,
+      takbull_currency: transaction?.currency ?? null,
       transaction_internal_number: ipn.transactionInternalNumber,
     });
     return { status: "amount_mismatch", paymentId: row.id };
