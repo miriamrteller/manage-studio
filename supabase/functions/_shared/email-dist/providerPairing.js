@@ -108,11 +108,11 @@ export function canChoosePaymentProvider(tenant, hasPayment = true) {
     return tenant?.payment_provider === 'offline' && (tenant?.invoicing_provider ?? 'none') === 'none';
 }
 /**
- * Providers a studio with monthly fees can use (owner decision): Grow charges a saved card each
- * month and pay at the studio records them by hand. YPay and Invoice4U cannot, so a studio on
+ * Providers a studio with monthly fees can use (owner decision): Grow and Takbull charge a saved
+ * card each month and pay at the studio records them by hand. YPay and Invoice4U cannot, so a studio on
  * either cannot create a monthly class (backstop trigger on offerings).
  */
-export const MONTHLY_FEE_PAYMENT_PROVIDERS = ['grow', 'offline', 'mock'];
+export const MONTHLY_FEE_PAYMENT_PROVIDERS = ['grow', 'takbull', 'offline', 'mock'];
 export function monthlyFeesSupported(paymentProvider) {
     return MONTHLY_FEE_PAYMENT_PROVIDERS.includes(paymentProvider ?? '');
 }
@@ -137,10 +137,10 @@ export function isProviderSwitchBlockedError(error) {
 }
 /**
  * Payment providers that can save a card on an active monthly enrolment through a card link,
- * so later months are charged to it (payments B b). Grow only: YPay has no saved cards, and
- * Invoice4U cannot charge a saved card yet.
+ * so later months are charged to it (payments B b). Grow and Takbull: YPay has no saved cards,
+ * and Invoice4U cannot charge a saved card yet.
  */
-export const CARD_LINK_PAYMENT_PROVIDERS = ['grow'];
+export const CARD_LINK_PAYMENT_PROVIDERS = ['grow', 'takbull'];
 export function cardLinkSupported(paymentProvider) {
     return CARD_LINK_PAYMENT_PROVIDERS.includes(paymentProvider ?? '');
 }

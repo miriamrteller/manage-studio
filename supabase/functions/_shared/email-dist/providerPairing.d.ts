@@ -72,11 +72,11 @@ export declare function canChoosePaymentProvider(tenant: {
     invoicing_provider?: string | null;
 } | null | undefined, hasPayment?: boolean | undefined): boolean;
 /**
- * Providers a studio with monthly fees can use (owner decision): Grow charges a saved card each
- * month and pay at the studio records them by hand. YPay and Invoice4U cannot, so a studio on
+ * Providers a studio with monthly fees can use (owner decision): Grow and Takbull charge a saved
+ * card each month and pay at the studio records them by hand. YPay and Invoice4U cannot, so a studio on
  * either cannot create a monthly class (backstop trigger on offerings).
  */
-export declare const MONTHLY_FEE_PAYMENT_PROVIDERS: readonly ["grow", "offline", "mock"];
+export declare const MONTHLY_FEE_PAYMENT_PROVIDERS: readonly ["grow", "takbull", "offline", "mock"];
 export declare function monthlyFeesSupported(paymentProvider: string | null | undefined): boolean;
 /** Pre-filled answer to "Will you charge monthly fees?" by studio type; null = must answer. */
 export declare function monthlyFeesDefaultFor(vertical: string | null | undefined): boolean | null;
@@ -87,9 +87,9 @@ export declare const PROVIDER_SWITCH_BLOCKED_ERROR = "payment_provider_switch_bl
 export declare function isProviderSwitchBlockedError(error: unknown): boolean;
 /**
  * Payment providers that can save a card on an active monthly enrolment through a card link,
- * so later months are charged to it (payments B b). Grow only: YPay has no saved cards, and
- * Invoice4U cannot charge a saved card yet.
+ * so later months are charged to it (payments B b). Grow and Takbull: YPay has no saved cards,
+ * and Invoice4U cannot charge a saved card yet.
  */
-export declare const CARD_LINK_PAYMENT_PROVIDERS: readonly ["grow"];
+export declare const CARD_LINK_PAYMENT_PROVIDERS: readonly ["grow", "takbull"];
 export declare function cardLinkSupported(paymentProvider: string | null | undefined): boolean;
 //# sourceMappingURL=providerPairing.d.ts.map

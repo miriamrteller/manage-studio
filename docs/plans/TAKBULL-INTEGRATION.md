@@ -84,7 +84,14 @@ What already exists and Takbull plugs into:
    - What: the `takbull-ipn` function (validate → transaction → amount check → settle → document fields → save the card token when asked); first payments for enrolments and bookings.
    - Tests: replay, amount mismatch, unverified notice, late redirect.
 3. **Monthly fees.**
-   - What: `chargeWithToken` → `ChargeToken`; the result comes back through the same notice handler, with dunning on failure; `takbull` in the renewal and card-link lists.
+   - What: `chargeWithToken` → `ChargeToken`, decided by its own answer, with dunning on failure; `takbull` in the renewal, card-link and monthly-fee lists.
+   - How (built):
+     - Paid only when the answer has `internalCode` 0 **and** `orderStatus` 3 ("Completed" in the order table under GetOrder). The ChargeToken section doesn't map its statuses, so this one mapping must be confirmed by a sandbox charge before launch (open question 12). The payment settles at once and the plan moves past exactly that month.
+     - Refused (`internalCode` not 0, or Takbull rejects the request): the payment fails and the monthly run applies dunning.
+     - Anything else, or no answer (timeout, network): fail closed. The payment stays pending, is never marked paid, and that attempt is never sent again (`takbull_orders.charge_key`, unique, one key per attempt).
+     - A notice may still come for it (we pass `IPNAddress`). `takbull-ipn` then asks `GetOrder` for the notice's `uniqId`; the order must name our payment as `order_reference` before the usual checks (`ValidateNotification`, `GetTransaction`, amount) settle it. A declined notice counts one dunning attempt, once.
+     - ChargeToken gives Takbull's `orderId`, not a transaction number, so the payment keeps `takbull_order_<orderId>` and a refund of it is done in Takbull (unless a notice later settled it with the transaction number).
+     - Card link: sending it again reuses the page still waiting to be paid, so one month can't be paid twice.
 4. **Refunds.**
    - What: `refundCharge` → `Refund`, full (type 2) or partial (type 4) with document. It needs Takbull's `transactionInternalNumber`, stored as `provider_payment_ref` once the notice settles; `refundDocumentNoteKey` covers Takbull too.
    - How (built):
@@ -193,5 +200,6 @@ Takbull support answered most of the open questions by email. These are support'
 9. Does `ChargeToken` send a payment notice to `IPNAddress`? Is `DocumentType` honoured on `ChargeToken`, or only the account's `DefaultDocumentType`? (Can also be checked in the sandbox.)
 10. Bit on a computer: does Takbull's page show Bit (for example, a QR code)? And on the card page, does `MaxNumberOfPayments` let the client choose up to that many instalments?
 11. Fees for Bit, Apple Pay and Google Pay, and whether they differ from card.
+12. On `ChargeToken`, is `orderStatus` 3 the answer for a charge that went through, and what do 0 and 2 mean there? Until confirmed in the sandbox, only 3 is treated as paid; anything else stays pending.
 
 The sample keys in the docs' examples look like real keys. Takbull should confirm they aren't live.
