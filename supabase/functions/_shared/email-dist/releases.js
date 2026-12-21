@@ -12,6 +12,13 @@ export const RELEASES = [
     { id: 'own_upfront', liveOn: '2026-12-21' },
     // Studio ideas: plan, studio confirms, owner decides, built (owner, 21 Dec 2026).
     { id: 'idea_plans', liveOn: '2026-12-21' },
+    // Diary and bookings plan (owner, 21 Dec 2026), phase 1: clients pick a day, then a time.
+    { id: 'easy_booking', liveOn: '2026-12-21' },
+    // Phase 2: the Diary shows the week or the day. Booking hours, days off and Google Calendar
+    // move to Booking settings, so studios are told where they went.
+    { id: 'new_diary', liveOn: '2026-12-21', needsAction: true },
+    // Phase 3: clients move or cancel their own booking from My bookings, up to the late-cancel time.
+    { id: 'client_change_booking', liveOn: '2026-12-21' },
 ];
 /** OpalSwift's own studio always gets new features early (owner, 16 Dec 2026). */
 export const ALWAYS_EARLY_SUBDOMAINS = new Set(['hq']);
