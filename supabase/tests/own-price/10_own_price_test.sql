@@ -60,6 +60,31 @@ BEGIN
     RAISE EXCEPTION 'FAIL own price off: %', e.term_price;
   END IF;
 
+  -- The studio's own up-front price (owner, 21 Dec 2026: ₪190 a month, ₪940 up front).
+  PERFORM private.set_engagement_own_price(v.e1, 19000, 'Founding price', 94000);
+  SELECT * INTO e FROM engagements WHERE id = v.e1;
+  IF e.own_upfront_minor <> 94000 OR (e.term_price->>'upfrontMinor')::int <> 94000
+     OR (e.term_price->'firstPaymentMinor'->>'upfront')::int <> 94000
+     OR (e.term_price->>'monthlyMinor')::int <> 19000 THEN
+    RAISE EXCEPTION 'FAIL own up front: % %', e.own_upfront_minor, e.term_price;
+  END IF;
+  -- Left empty, it is worked out again; taking the own price off clears it.
+  PERFORM private.set_engagement_own_price(v.e1, 19000, NULL);
+  SELECT * INTO e FROM engagements WHERE id = v.e1;
+  IF e.own_upfront_minor IS NOT NULL OR (e.term_price->>'upfrontMinor')::int <> 90000 THEN
+    RAISE EXCEPTION 'FAIL own up front worked out: % %', e.own_upfront_minor, e.term_price;
+  END IF;
+  PERFORM private.set_engagement_own_price(v.e1, 19000, NULL, 94000);
+  PERFORM private.set_engagement_own_price(v.e1, NULL, NULL);
+  IF (SELECT own_upfront_minor FROM engagements WHERE id = v.e1) IS NOT NULL THEN
+    RAISE EXCEPTION 'FAIL own up front kept after own price off';
+  END IF;
+  BEGIN
+    PERFORM private.set_engagement_own_price(v.e1, 19000, NULL, 0);
+    RAISE EXCEPTION 'FAIL zero up front accepted';
+  EXCEPTION WHEN check_violation THEN NULL;
+  END;
+
   -- Monthly plan follows the own price.
   PERFORM private.set_engagement_own_price(v.e1, 19000, NULL);
   UPDATE engagements SET status = 'active' WHERE id = v.e1;

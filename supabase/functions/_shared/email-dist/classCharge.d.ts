@@ -84,12 +84,17 @@ export declare function savedEnrolmentMonthlyPayment(engagement: EngagementDisco
     own_monthly_minor?: unknown;
 }, classPriceMinor: number): number;
 /**
- * A term price with the client's own price a month in place of the term's monthly payment.
- * Paying the whole term up front is then their months at that price less the studio's up-front
- * discount, rounded DOWN to the studio's rounding (owner, 17 Dec 2026: ₪190 × 5 = ₪950, 5% off
- * = ₪902.50, so ₪900). The SQL twin is private.set_engagement_own_price.
+ * Paying the whole term up front at an own price a month: the months at that price less the
+ * studio's up-front discount, rounded DOWN to the studio's rounding (owner, 17 Dec 2026: ₪190 × 5
+ * = ₪950, 5% off = ₪902.50, so ₪900). The SQL twin is private.set_engagement_own_price.
  */
-export declare function withOwnMonthlyPrice<T extends TermPrice>(price: T, ownMonthly: number | null | undefined, roundMinor?: number): T;
+export declare function ownUpfrontFromMonthly(ownMonthly: number, price: Pick<TermPrice, 'months' | 'upfrontPct'>, roundMinor?: number): number;
+/**
+ * A term price with the client's own price a month in place of the term's monthly payment.
+ * Up front is the studio's own up-front price for them when it set one (owner, 21 Dec 2026:
+ * ₪190 a month, ₪940 up front), else worked out by ownUpfrontFromMonthly.
+ */
+export declare function withOwnMonthlyPrice<T extends TermPrice>(price: T, ownMonthly: number | null | undefined, roundMinor?: number, ownUpfront?: number | null): T;
 /** The month (YYYY-MM) a first payment pays for: 'term' up front, the term's first month, else today's month. */
 export declare function firstPaymentPeriod(row: {
     term_price?: unknown;

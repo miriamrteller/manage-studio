@@ -1716,6 +1716,7 @@ export type Database = {
           offering_id: string
           own_monthly_minor: number | null
           own_price_note: string | null
+          own_upfront_minor: number | null
           pay_plan: string | null
           payment_dunning_attempt_count: number
           payment_dunning_next_at: string | null
@@ -1757,6 +1758,7 @@ export type Database = {
           offering_id: string
           own_monthly_minor?: number | null
           own_price_note?: string | null
+          own_upfront_minor?: number | null
           pay_plan?: string | null
           payment_dunning_attempt_count?: number
           payment_dunning_next_at?: string | null
@@ -1798,6 +1800,7 @@ export type Database = {
           offering_id?: string
           own_monthly_minor?: number | null
           own_price_note?: string | null
+          own_upfront_minor?: number | null
           pay_plan?: string | null
           payment_dunning_attempt_count?: number
           payment_dunning_next_at?: string | null
@@ -8589,6 +8592,7 @@ export type Database = {
           p_monthly_minor: number
           p_note?: string
           p_person_ids: string[]
+          p_upfront_minor?: number
         }
         Returns: number
       }
