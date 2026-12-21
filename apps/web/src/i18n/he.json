@@ -3314,6 +3314,29 @@
       "copy_pay_link": "העתקת קישור לתשלום",
       "pay_link_copied": "הקישור לתשלום הועתק",
       "book_another": "קביעת תור נוסף"
+    },
+    "diary2": {
+      "pick_day": "בחירת יום",
+      "today": "היום",
+      "previous": "הקודם",
+      "next": "הבא",
+      "week": "שבוע",
+      "day": "יום",
+      "block_time": "חסימת זמן",
+      "needs_you": "מחכה לך",
+      "nothing_needs_you": "כרגע אין משהו שמחכה לך.",
+      "request": "בקשה",
+      "waiting_payment": "ממתין לתשלום",
+      "nothing_on_day": "אין כלום ביום הזה.",
+      "pick_event": "לחצו על משהו ביומן כדי לראות אותו כאן.",
+      "take_register": "רישום נוכחות",
+      "remove_block": "הסרת החסימה",
+      "legend_classes": "חוגים",
+      "legend_bookings": "הזמנות",
+      "legend_blocked": "חסום",
+      "settings_hint": "שעות, ימי חופש ו-Google Calendar:",
+      "settings": "הגדרות הזמנות",
+      "back_to_diary": "חזרה ליומן"
     }
   },
   "billing": {
@@ -6657,6 +6680,11 @@
       "easy_booking": {
         "title": "קביעת תור קלה יותר",
         "body": "לקוחות בוחרים עכשיו יום ואז שעה, וכל השירותים מוצגים. מהיר יותר בטלפון."
+      },
+      "new_diary": {
+        "title": "השבוע שלכם ביומן",
+        "body": "היומן מציג עכשיו את השבוע או את היום, עם חוגים, הזמנות וזמנים חסומים יחד, ולצידם מה שמחכה לכם.",
+        "action": "שעות ההזמנה, ימי החופש ו-Google Calendar עברו ליומן › הגדרות הזמנות."
       }
     }
   },

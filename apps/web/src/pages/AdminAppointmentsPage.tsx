@@ -8,6 +8,8 @@ import { useTenant } from '@/hooks/useTenant';
 import { useHasFeature } from '@/hooks/useHasFeature';
 import { useWorkModes } from '@/hooks/useWorkModes';
 import { useIsNarrowViewport } from '@/features/scheduling/hooks/useIsNarrowViewport';
+import { DiaryView } from '@/features/scheduling/components/diary/DiaryView';
+import { useIsReleased } from '@/features/whats-new/useEarlyFeatures';
 import { useLeads } from '@/features/crm/hooks/useLeads';
 import { isShootRequest } from '@/features/crm/components/LeadsList';
 import { BlockedTimesEditor } from '@/features/scheduling/components/BlockedTimesEditor';
@@ -64,6 +66,8 @@ export default function AdminAppointmentsPage() {
   const modes = useWorkModes();
   // Phone: one card per booking, so every button is on screen (the table ran off the edge).
   const isNarrow = useIsNarrowViewport();
+  // The week and day Diary (plan phase 2); until it reaches this studio, the list stays.
+  const newDiary = useIsReleased()('new_diary');
   const { leads } = useLeads();
   const [closingId, setClosingId] = useState<string | null>(null);
   const [syncingId, setSyncingId] = useState<string | null>(null);
@@ -299,6 +303,26 @@ export default function AdminAppointmentsPage() {
           </table>
         </div>
       );
+  }
+
+  if (newDiary && tenant?.id) {
+    return (
+      <DiaryView
+        tenant={tenant as never}
+        rows={rows}
+        requests={requests}
+        canBook={showHours}
+        takesRequests={modes.projects}
+        recordingId={recordingId}
+        renderStatus={renderStatus}
+        renderActions={renderActions}
+        renderRecording={renderRecording}
+        onBooked={() => {
+          void queryClient.invalidateQueries({ queryKey: ['appointments'] });
+          void queryClient.invalidateQueries({ queryKey: ['diaryEvents'] });
+        }}
+      />
+    );
   }
 
   return (

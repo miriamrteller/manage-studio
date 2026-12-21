@@ -3278,6 +3278,29 @@
       "copy_pay_link": "Copy pay link",
       "pay_link_copied": "Pay link copied",
       "book_another": "Book another"
+    },
+    "diary2": {
+      "pick_day": "Pick a day",
+      "today": "Today",
+      "previous": "Previous",
+      "next": "Next",
+      "week": "Week",
+      "day": "Day",
+      "block_time": "Block time",
+      "needs_you": "Needs you",
+      "nothing_needs_you": "Nothing needs you right now.",
+      "request": "Request",
+      "waiting_payment": "Waiting for payment",
+      "nothing_on_day": "Nothing on this day.",
+      "pick_event": "Tap anything in the Diary to see it here.",
+      "take_register": "Take the register",
+      "remove_block": "Remove this block",
+      "legend_classes": "Classes",
+      "legend_bookings": "Bookings",
+      "legend_blocked": "Blocked",
+      "settings_hint": "Hours, days off and Google Calendar:",
+      "settings": "Booking settings",
+      "back_to_diary": "Back to the Diary"
     }
   },
   "billing": {
@@ -6529,6 +6552,11 @@
       "easy_booking": {
         "title": "Easier online booking",
         "body": "Clients now pick a day, then a time, with every service in view. It's quicker on a phone."
+      },
+      "new_diary": {
+        "title": "Your week in the Diary",
+        "body": "The Diary now shows your week or your day, with classes, bookings and blocked time together, and what needs you beside it.",
+        "action": "Booking hours, days off and Google Calendar have moved to Diary › Booking settings."
       }
     }
   },
