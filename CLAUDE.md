@@ -13,7 +13,7 @@ OpalSwift (manage-studio): React app in `apps/web`, Supabase in `supabase/`, sha
 ## New features (owner, 16 Dec 2026)
 
 - **Breaking changes are flagged at planning.** Every feature plan (and the UI/flow shown to the owner for a yes) answers: "Will this change something studios already rely on (a flow, a price, a page they use, a setting)?" If yes, say so at the top of the plan as a warning, with what studios must do. That entry gets `needsAction: true` in the release list.
-- **Every new feature studios will notice goes on the release list**: an entry in `apps/web/src/features/whats-new/releases.ts` with the day it goes live, and short notes in EN and HE (`whats_new.items.<id>`). Show the feature only when `useIsReleased()('<id>')` is true, so studios with "Get new features early" off get it on the 1st of the next month. Fixes are not listed and never wait.
+- **Every new feature studios will notice goes on the release list**: an entry in `packages/shared/src/releases.ts` with the day it goes live, and short notes in EN and HE (`whats_new.items.<id>`). Show the feature only when `useIsReleased()('<id>')` is true, so studios with "Get new features early" off get it on the 1st of the next month. Fixes are not listed and never wait.
 
 ## Code rules
 

@@ -9,6 +9,8 @@ import {
   MAX_REPORT_CHARS,
 } from "../_shared/problem-report-email.ts";
 import { FEEDBACK_KINDS } from "../_shared/email-dist/feedback.js";
+import { languageOf } from "../_shared/email-dist/i18n/languages.js";
+import { draftAndSend, IDEA_COLUMNS, ideaFlowOn, type IdeaRow } from "../_shared/ideas/flow.ts";
 
 /**
  * notify-problem-report — a studio admin's "Send feedback" (bug, idea or help).
@@ -23,6 +25,10 @@ import { FEEDBACK_KINDS } from "../_shared/email-dist/feedback.js";
  * At most 10 per studio per hour, so a loop cannot flood the owner's inbox.
  * Goes to SUPPORT_EMAIL (default support@opalswift.com), from the platform sender, with
  * Reply-To set to the sender so the owner can answer by replying.
+ *
+ * Ideas, once the idea flow has reached the studio (release "idea_plans"), are not emailed to
+ * the owner now: a plan is written and emailed to the studio to confirm, and the owner hears
+ * when the studio's version is final (owner, 21 Dec 2026; _shared/ideas/flow.ts).
  */
 
 const bodySchema = z.object({
@@ -49,7 +55,7 @@ Deno.serve(withMonitoring("notify-problem-report", async (req) => {
 
   const { data: profile } = await service
     .from("user_profiles")
-    .select("id, tenant_id, role, email")
+    .select("id, tenant_id, role, email, language")
     .eq("id", user.id)
     .single();
   const roles = (profile?.role as string[] | null) ?? [];
@@ -85,10 +91,11 @@ Deno.serve(withMonitoring("notify-problem-report", async (req) => {
 
   const { data: tenant } = await service
     .from("tenants")
-    .select("name, subdomain, skin, verticals(display_name)")
+    .select("name, subdomain, skin, early_features, language_default, verticals(display_name)")
     .eq("id", tenantId)
     .single();
   const vertical = (tenant as { verticals?: { display_name?: string } | null } | null)?.verticals;
+  const ideaFlow = kind === "idea" && !!tenant && ideaFlowOn(tenant as { early_features?: boolean; subdomain?: string });
 
   const { data: saved, error: saveError } = await service
     .from("studio_feedback")
@@ -100,10 +107,35 @@ Deno.serve(withMonitoring("notify-problem-report", async (req) => {
       route: body.route ?? null,
       screenshot_path: screenshotPath,
       sentry_event_id: eventId,
+      ...(ideaFlow
+        ? {
+          idea_stage: "drafting",
+          idea_language: languageOf((profile.language as string | null) ?? tenant?.language_default, "he"),
+        }
+        : {}),
     })
-    .select("id")
+    .select(IDEA_COLUMNS)
     .single();
   if (saveError) console.error("notify-problem-report: save failed", saveError.message);
+
+  if (ideaFlow && saved) {
+    // The plan is written and emailed to the studio after the answer (the hourly run retries).
+    const work = draftAndSend(service, saved as unknown as IdeaRow).catch((err) =>
+      console.error("notify-problem-report: plan failed", err instanceof Error ? err.message : err)
+    );
+    const runtime = (globalThis as { EdgeRuntime?: { waitUntil?: (p: Promise<unknown>) => void } }).EdgeRuntime;
+    if (runtime?.waitUntil) runtime.waitUntil(work);
+    else await work;
+    await service.from("audit_log").insert({
+      tenant_id: tenantId,
+      actor_id: profile.id,
+      actor_email: profile.email as string | null,
+      action: ACTION,
+      entity_type: "problem_report",
+      after_state: { outcome: "plan_started", kind, feedback_id: saved.id, event_id: null },
+    });
+    return jsonResponse({ ok: true, id: saved.id, email: "plan" });
+  }
 
   const from = Deno.env.get("NOTIFICATION_FROM_EMAIL")?.trim();
   if (!from) {

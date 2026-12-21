@@ -1,3 +1,4 @@
+import { AI_MODEL } from "../_shared/ai-model.ts";
 import Anthropic from "npm:@anthropic-ai/sdk@1.13.0";
 import { corsHeaders, jsonResponse } from "../_shared/edge-runtime/cors.ts";
 import { createServiceClient } from "../_shared/edge-runtime/supabase.ts";
@@ -38,7 +39,7 @@ import { findPages } from "../_shared/app-pages.ts";
  */
 
 /** Haiku by default (owner, 24 Nov 2026): the answers come from a short set of guides. */
-const MODEL = "claude-haiku-5-5";
+const MODEL = AI_MODEL;
 const FEATURE = "platform:assistant.help";
 /** Marks the Feedback entries the assistant filed, so they read as guide gaps. */
 const GUIDE_GAP_PREFIX = "[Ask OpalSwift: no guide yet] ";

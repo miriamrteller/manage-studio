@@ -5254,6 +5254,16 @@ export type Database = {
                 Row: {
                     created_at: string;
                     id: string;
+                    idea_changes: Json;
+                    idea_decided_at: string | null;
+                    idea_draft_attempts: number;
+                    idea_language: string | null;
+                    idea_live_at: string | null;
+                    idea_owner_note: string | null;
+                    idea_plan: Json | null;
+                    idea_plan_sent_at: string | null;
+                    idea_rounds: number;
+                    idea_stage: string | null;
                     kind: string;
                     message: string;
                     route: string | null;
@@ -5267,6 +5277,16 @@ export type Database = {
                 Insert: {
                     created_at?: string;
                     id?: string;
+                    idea_changes?: Json;
+                    idea_decided_at?: string | null;
+                    idea_draft_attempts?: number;
+                    idea_language?: string | null;
+                    idea_live_at?: string | null;
+                    idea_owner_note?: string | null;
+                    idea_plan?: Json | null;
+                    idea_plan_sent_at?: string | null;
+                    idea_rounds?: number;
+                    idea_stage?: string | null;
                     kind: string;
                     message: string;
                     route?: string | null;
@@ -5280,6 +5300,16 @@ export type Database = {
                 Update: {
                     created_at?: string;
                     id?: string;
+                    idea_changes?: Json;
+                    idea_decided_at?: string | null;
+                    idea_draft_attempts?: number;
+                    idea_language?: string | null;
+                    idea_live_at?: string | null;
+                    idea_owner_note?: string | null;
+                    idea_plan?: Json | null;
+                    idea_plan_sent_at?: string | null;
+                    idea_rounds?: number;
+                    idea_stage?: string | null;
                     kind?: string;
                     message?: string;
                     route?: string | null;
