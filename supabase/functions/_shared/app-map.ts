@@ -5376,6 +5376,43 @@ export const APP_PAGES: Record<string, AppPage> = {
     ]
    },
    {
+    "part": "Owed item row",
+    "en": [
+     "Could not save your words. Please try again.",
+     "Reminder sent to ….",
+     "Reminder sent.",
+     "Pay link copied.",
+     "We couldn't copy the link. Please try again.",
+     "…: … paid of …",
+     "Place in class, waiting for payment",
+     "Monthly payment didn't go through",
+     "due …",
+     "since …",
+     "Sent a payment screenshot. It's waiting for you to confirm.",
+     "See screenshot",
+     "Send reminder",
+     "Copy pay link",
+     "Write your own words. The greeting with their name, what they're paying for, the amount and the pay button are added for you."
+    ],
+    "he": [
+     "לא הצלחנו לשמור את הטקסט. נסו שוב.",
+     "התזכורת נשלחה אל ….",
+     "התזכורת נשלחה.",
+     "הקישור לתשלום הועתק.",
+     "לא הצלחנו להעתיק את הקישור. כדאי לנסות שוב.",
+     "…: שולמו … מתוך …",
+     "מקום בחוג, ממתין לתשלום",
+     "החיוב החודשי לא עבר",
+     "לתשלום עד …",
+     "מאז …",
+     "נשלח צילום של התשלום. מחכה לאישור שלכם.",
+     "לצילום",
+     "שליחת תזכורת",
+     "העתקת קישור לתשלום",
+     "כתבו את המילים שלכם. הפתיחה עם השם, על מה משלמים, הסכום וכפתור התשלום מתווספים לבד."
+    ]
+   },
+   {
     "part": "Delete client dialog",
     "en": [
      "Delete …?",
@@ -5487,8 +5524,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "… (written for you)",
      "We couldn't write the … just now, so it still has the earlier words. You can change it yourself.",
      "Use our standard text",
-     "Saved when you press Send, and used every time you send this email.",
-     "Could not save your words. Please try again."
+     "Saved when you press Send, and used every time you send this email."
     ],
     "he": [
      "כתבו את המילים שלכם. הפתיחה עם השם, הפרטים, הכפתור והקישור מתווספים לבד.",
@@ -5496,8 +5532,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "… (נכתב בשבילכם)",
      "לא הצלחנו לכתוב את ה… כרגע, אז נשאר הטקסט הקודם. אפשר לשנות אותו בעצמכם.",
      "חזרה לטקסט הרגיל שלנו",
-     "נשמר כשלוחצים על שליחה, ומשמש בכל פעם ששולחים את האימייל הזה.",
-     "לא הצלחנו לשמור את הטקסט. נסו שוב."
+     "נשמר כשלוחצים על שליחה, ומשמש בכל פעם ששולחים את האימייל הזה."
     ]
    },
    {
@@ -5927,41 +5962,6 @@ export const APP_PAGES: Record<string, AppPage> = {
      "לשלוח למשלם אישור תשלום במייל",
      "הסטודיו שלכם לא מפיק מסמכי מס, ולכן באישור כתוב שהוא אינו קבלה או חשבונית.",
      "כדי להפיק קבלות, חברו את שירות החשבוניות."
-    ]
-   },
-   {
-    "part": "Owed item row",
-    "en": [
-     "Reminder sent to ….",
-     "Reminder sent.",
-     "Pay link copied.",
-     "We couldn't copy the link. Please try again.",
-     "…: … paid of …",
-     "Place in class, waiting for payment",
-     "Monthly payment didn't go through",
-     "due …",
-     "since …",
-     "Sent a payment screenshot. It's waiting for you to confirm.",
-     "See screenshot",
-     "Send reminder",
-     "Copy pay link",
-     "Write your own words. The greeting with their name, what they're paying for, the amount and the pay button are added for you."
-    ],
-    "he": [
-     "התזכורת נשלחה אל ….",
-     "התזכורת נשלחה.",
-     "הקישור לתשלום הועתק.",
-     "לא הצלחנו להעתיק את הקישור. כדאי לנסות שוב.",
-     "…: שולמו … מתוך …",
-     "מקום בחוג, ממתין לתשלום",
-     "החיוב החודשי לא עבר",
-     "לתשלום עד …",
-     "מאז …",
-     "נשלח צילום של התשלום. מחכה לאישור שלכם.",
-     "לצילום",
-     "שליחת תזכורת",
-     "העתקת קישור לתשלום",
-     "כתבו את המילים שלכם. הפתיחה עם השם, על מה משלמים, הסכום וכפתור התשלום מתווספים לבד."
     ]
    },
    {

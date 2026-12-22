@@ -3,7 +3,7 @@
 
 # OpalSwift Privacy Policy
 
-Last updated: 3 November 2026
+Last updated: 22 December 2026
 
 This policy covers personal information that **OpalSwift** (a registered business; free beta), Jerusalem, Israel ("**OpalSwift**", "we") handles **for itself**: about studio owners, admins and staff who use the platform, people who sign up or contact us, and visitors to `opalswift.com`.
 
@@ -31,6 +31,19 @@ We do **not** use advertising or analytics trackers, and we do not sell personal
 ## 2. Who we share it with
 
 Only service providers who help us run the platform: Supabase (database and sign-in; EU, Frankfurt), Cloudflare (hosting, email, encrypted backups), Resend (sending email, including contact-form enquiries), GitHub (backup job and code), and if you use them, Twilio (SMS/WhatsApp) and Google (calendar); and Sentry (error monitoring, EU region, configured to exclude IP addresses and personal details). A problem report sent to Sentry includes a screenshot only if a studio admin chooses to attach one; the admin can black out details first, or send a snapshot with all text and images hidden. A screenshot may still show personal data visible on that screen. Some are US companies and may access data from outside Israel; we rely on transfers allowed by Israeli regulations (EU adequacy / Convention 108 countries, and the providers' written undertakings). We also disclose information if the law requires it.
+
+## 2a. Google Calendar (only if you connect it)
+
+A studio admin can connect the studio's Google Calendar under **Bookings → Diary**. Connecting is optional, and nothing else in OpalSwift needs it. If you connect it, OpalSwift uses your Google data only to run the calendar sync for your studio:
+
+- **Your Google account's email address**, to show which account is connected.
+- **The busy times in your calendar**, so that times you are busy elsewhere are not offered to clients. We ask Google only for busy and free times, not for the details of your events, and we do not store them.
+- **Adding and removing events.** When a client's booking is paid, we add an event to your calendar with the package name, the client's name and the client's email address (added as a guest). If the booking is cancelled, we remove that event.
+- **Sign-in tokens** that Google gives us so the sync keeps working. They are stored encrypted in our database (EU, Frankfurt) and are never shown in the app.
+
+We do not sell your Google data, use it for advertising, or share it with anyone except as needed to run the sync, for security, or if the law requires it. Our staff do not read it, except with your permission, for security, or if the law requires it. We do not use it to train AI models. Our use of information received from Google APIs follows the [Google API Services User Data Policy](https://developers.google.com/terms/api-services-user-data-policy), including its Limited Use requirements.
+
+You can disconnect at any time under **Bookings → Diary → Disconnect**. We then cancel our access with Google and delete the stored tokens. Events already added stay in your calendar until you delete them. You can also remove OpalSwift's access in your Google account at [myaccount.google.com/permissions](https://myaccount.google.com/permissions).
 
 ## 3. How long we keep it
 
@@ -60,6 +73,7 @@ We will post updates here and email account owners about significant changes.
 - [[LAWYER: confirm]] OpalSwift is now a registered business (owner, 21 Dec 2026), so "not yet registered" was replaced. The registered business name and number are still to be added once the owner says how they are shown.
 - [[LAWYER: confirm]] §1, the contact-form enquiries row (purpose; kept in OpalSwift's own customer list).
 - [[LAWYER: confirm]] §2, Resend added as a provider, and the Sentry screenshot sentence (matches the DPA).
+- [[LAWYER: confirm]] §2a, Google Calendar: what Google data is used, kept and deleted, and the Limited Use statement.
 - [[LAWYER: confirm]] §3, the retention period for website enquiries (24 months after the last contact; owner decision).
 
 ### Sources relied on
