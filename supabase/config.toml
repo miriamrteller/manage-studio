@@ -550,6 +550,19 @@ enabled = true
 verify_jwt = false
 entrypoint = "./functions/run-class-reminders/index.ts"
 
+# Cron: the studio's own automatic emails (owner, 22 Dec 2026). CRON_SECRET auth.
+[functions.run-auto-emails]
+enabled = true
+# Scheduled job: CRON_SECRET checked in-function (rejectUnlessCron), refused when unset.
+verify_jwt = false
+entrypoint = "./functions/run-auto-emails/index.ts"
+
+# "Send a test to me" for an own automatic email: signed-in studio admin only.
+[functions.send-auto-email-test]
+enabled = true
+verify_jwt = true
+entrypoint = "./functions/send-auto-email-test/index.ts"
+
 # --- Photographer beta: job (shoot) deposit/balance payments ---------------
 [functions.photo-shop-link]
 # Photo shop "Send shop link": "open" is public (the link's token is the credential);

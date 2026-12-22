@@ -237,5 +237,14 @@ export default defineConfig({
       VITE_SUPABASE_URL: 'https://placeholder.supabase.co',
       VITE_SUPABASE_PUBLISHABLE_KEY: 'placeholder-anon-key',
     },
+    // Off unless asked for (--coverage): CI measures it on main only, as information.
+    coverage: {
+      provider: 'v8',
+      allowExternal: true,
+      include: ['src/**/*.{ts,tsx}', '../../packages/shared/src/**/*.ts', '../../supabase/functions/_shared/**/*.ts'],
+      exclude: ['**/*.test.{ts,tsx}', '**/__tests__/**', 'src/test/**', 'src/demo/**', '**/email-dist/**', '**/*-email-shells/**', '**/*.d.ts'],
+      reporter: ['text-summary', 'json-summary'],
+      reportsDirectory: 'coverage',
+    },
   },
 })

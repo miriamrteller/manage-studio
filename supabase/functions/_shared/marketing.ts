@@ -1,13 +1,15 @@
 import type { SupabaseClient } from "https://esm.sh/@supabase/supabase-js@2.105.3";
-import { signUnsubscribeToken } from "../_shared/unsubscribe-token.ts";
-import { tenantBaseUrl } from "../_shared/tenant-url.ts";
+import { signUnsubscribeToken } from "./unsubscribe-token.ts";
+import { tenantBaseUrl } from "./tenant-url.ts";
+import { marketingFooterText, withAdvertisementPrefix } from "./email-dist/autoEmails.js";
+import { languageOf } from "./email-dist/i18n/languages.js";
+
+export { withAdvertisementPrefix };
 
 // --- Marketing (Communications Law §30A) -----------------------------------
 
-/** Marketing subject must say it is an advertisement ("פרסומת"). */
-export function withAdvertisementPrefix(subject: string): string {
-  return /^\s*פרסומת/.test(subject) ? subject : `פרסומת: ${subject}`;
-}
+// The "פרסומת" subject and the footer words are kept once in packages/shared/src/autoEmails.ts
+// (also used by the studio's own automatic emails).
 
 export interface MarketingFooterContext {
   subdomain: string;
@@ -49,7 +51,5 @@ export async function buildMarketingFooter(
   });
   const url = `${tenantBaseUrl(ctx)}/unsubscribe/${token}`;
   const details = [input.studioName, ctx.address, ctx.phone].filter(Boolean).join(", ");
-  return input.language === "he"
-    ? `\n\n—\nהודעה זו נשלחה אליך כי הסכמת לקבל עדכונים מ-${details}.\nלהסרה מרשימת התפוצה: ${url}`
-    : `\n\n—\nYou are receiving this because you agreed to hear from ${details}.\nUnsubscribe: ${url}`;
+  return `\n\n—\n${marketingFooterText(languageOf(input.language), details, url)}`;
 }
