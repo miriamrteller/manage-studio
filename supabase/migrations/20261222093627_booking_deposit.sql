@@ -38,6 +38,8 @@ BEGIN
   ELSIF NEW.booked_starts_at IS NOT NULL
         AND NEW.booked_starts_at IS DISTINCT FROM OLD.booked_starts_at THEN
     UPDATE job_payment_requests
+       -- The studio's day: studios have no time zone of their own; Asia/Jerusalem is the one
+       -- studio time zone (STUDIO_TIME_ZONE in packages/shared/src/studioTime.ts, as #681).
        SET due_date = (NEW.booked_starts_at AT TIME ZONE 'Asia/Jerusalem')::date,
            due_reminder_sent_at = NULL,
            overdue_reminder_sent_at = NULL

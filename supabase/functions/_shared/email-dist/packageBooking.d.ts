@@ -1,4 +1,5 @@
 import type { Language } from './i18n/languages.js';
+import { type EngagementDiscountRow } from './classCharge.js';
 export type PackageBookingMode = 'book' | 'quote' | 'enquire';
 export interface PackageBookingInput {
     /** offerings.quote_request: true, false, or null (not chosen). */
@@ -34,9 +35,32 @@ export interface BookingPayment {
 /**
  * What a client pays when they book a package at a time (owner, 22 Dec 2026, step 3): the full
  * price, or the package's deposit with the rest due on the day. The same one deposit rule as
- * quotes (splitDepositBalance). A deposit of 0% or 100% means the full price now.
+ * quotes (splitDepositBalance). A deposit of 0% or 100% means the full price now, and so does a
+ * booking with no booked time: the rest is due on the booked day, so without one nothing could
+ * ever be owed.
  */
-export declare function bookingPayment(pkg: BookingPaymentPackage, totalMinor: number): BookingPayment;
+export declare function bookingPayment(pkg: BookingPaymentPackage, totalMinor: number, hasBookedTime: boolean): BookingPayment;
 /** The payment-due label for the rest of a booking, in the client's language (as quotes say "Balance"). */
 export declare function bookingBalanceLabel(language: Language, packageName: string): string;
+/**
+ * The booking's price after its discounts (automatic ones and a coupon, both kept on the
+ * engagement), the same sum checkout starts from. A coupon is already in it, so it is never
+ * owed again in the rest.
+ */
+export declare function bookingTotalMinor(priceMinor: number, discountRow: EngagementDiscountRow | null | undefined): number;
+/**
+ * What is still owed after a first payment on a booking that takes a deposit: the booking's
+ * price (after discounts and any coupon) less what was paid. 0 when the package does not take a
+ * deposit at booking, there is no booked time, nothing was paid, or it was paid in full.
+ */
+export declare function bookingRestMinor(input: {
+    pkg: BookingPaymentPackage;
+    priceMinor: number;
+    discountRow: EngagementDiscountRow | null | undefined;
+    hasBookedTime: boolean;
+    paidMinor: number;
+}): {
+    totalMinor: number;
+    restMinor: number;
+};
 //# sourceMappingURL=packageBooking.d.ts.map

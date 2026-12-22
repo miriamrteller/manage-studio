@@ -9,7 +9,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { I18nextProvider } from 'react-i18next';
 import type { ReactElement } from 'react';
-import { bookingBalanceLabel, bookingPayment } from '@shared/packageBooking';
+import { bookingBalanceLabel, bookingPayment, bookingRestMinor } from '@shared/packageBooking';
 
 const h = vi.hoisted(() => ({
   offerings: [] as Array<Record<string, unknown>>,
@@ -84,17 +84,37 @@ describe('the rule', () => {
   const appt = { offering_type: 'appointment', booking_deposit: true, deposit_percent: 30 };
 
   it('full price unless the package takes a deposit at booking', () => {
-    expect(bookingPayment({ ...appt, booking_deposit: false }, 50000)).toEqual({ nowMinor: 50000, laterMinor: 0 });
-    expect(bookingPayment({ ...appt, offering_type: 'class' }, 50000)).toEqual({ nowMinor: 50000, laterMinor: 0 });
-    expect(bookingPayment({ ...appt, deposit_percent: 0 }, 50000)).toEqual({ nowMinor: 50000, laterMinor: 0 });
-    expect(bookingPayment({ ...appt, deposit_percent: 100 }, 50000)).toEqual({ nowMinor: 50000, laterMinor: 0 });
+    expect(bookingPayment({ ...appt, booking_deposit: false }, 50000, true)).toEqual({ nowMinor: 50000, laterMinor: 0 });
+    expect(bookingPayment({ ...appt, offering_type: 'class' }, 50000, true)).toEqual({ nowMinor: 50000, laterMinor: 0 });
+    expect(bookingPayment({ ...appt, deposit_percent: 0 }, 50000, true)).toEqual({ nowMinor: 50000, laterMinor: 0 });
+    expect(bookingPayment({ ...appt, deposit_percent: 100 }, 50000, true)).toEqual({ nowMinor: 50000, laterMinor: 0 });
   });
 
   it('the deposit uses the same rule as quotes, and the rest adds up to the price', () => {
-    expect(bookingPayment(appt, 50000)).toEqual({ nowMinor: 15000, laterMinor: 35000 });
-    expect(bookingPayment({ ...appt, deposit_percent: null }, 50000)).toEqual({ nowMinor: 15000, laterMinor: 35000 });
-    const odd = bookingPayment({ ...appt, deposit_percent: 33 }, 12345);
+    expect(bookingPayment(appt, 50000, true)).toEqual({ nowMinor: 15000, laterMinor: 35000 });
+    expect(bookingPayment({ ...appt, deposit_percent: null }, 50000, true)).toEqual({ nowMinor: 15000, laterMinor: 35000 });
+    const odd = bookingPayment({ ...appt, deposit_percent: 33 }, 12345, true);
     expect(odd.nowMinor + odd.laterMinor).toBe(12345);
+  });
+
+  it('no booked time: the full price, so a deposit is never left with nothing owed', () => {
+    expect(bookingPayment(appt, 50000, false)).toEqual({ nowMinor: 50000, laterMinor: 0 });
+    expect(bookingRestMinor({ pkg: appt, priceMinor: 50000, discountRow: null, hasBookedTime: false, paidMinor: 15000 }).restMinor).toBe(0);
+  });
+
+  it('a coupon comes off the price once: the rest is the discounted price less the deposit', () => {
+    // A first-payment coupon of 100 off a 500 booking: 400 to pay, 30% deposit = 120, rest 280.
+    const coupon = { discount_minor: 0, first_discount_minor: 10000, discount_lines: [{ kind: 'coupon', amount_minor: 10000, first_only: true, code: 'WELCOME' }] };
+    const deposit = bookingPayment(appt, 40000, true);
+    expect(deposit).toEqual({ nowMinor: 12000, laterMinor: 28000 });
+    expect(bookingRestMinor({ pkg: appt, priceMinor: 50000, discountRow: coupon, hasBookedTime: true, paidMinor: deposit.nowMinor }))
+      .toEqual({ totalMinor: 40000, restMinor: 28000 });
+  });
+
+  it('nothing is owed when paid in full, or for a package without a deposit', () => {
+    expect(bookingRestMinor({ pkg: appt, priceMinor: 50000, discountRow: null, hasBookedTime: true, paidMinor: 50000 }).restMinor).toBe(0);
+    expect(bookingRestMinor({ pkg: { ...appt, booking_deposit: false }, priceMinor: 50000, discountRow: null, hasBookedTime: true, paidMinor: 15000 }).restMinor).toBe(0);
+    expect(bookingRestMinor({ pkg: appt, priceMinor: 50000, discountRow: null, hasBookedTime: true, paidMinor: 15000 }).restMinor).toBe(35000);
   });
 
   it('names the balance in the client\u2019s language', () => {

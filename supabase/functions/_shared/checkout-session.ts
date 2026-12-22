@@ -142,7 +142,7 @@ export async function resolveCheckoutSession(
 
   const { data: engagement, error: engagementError } = await service
     .from("engagements")
-    .select("id, tenant_id, person_id, offering_id, status, billing_account_id, pay_plan, discount_minor, first_discount_minor, discount_lines, own_monthly_minor")
+    .select("id, tenant_id, person_id, offering_id, status, billing_account_id, pay_plan, discount_minor, first_discount_minor, discount_lines, own_monthly_minor, booked_starts_at")
     .eq("id", body.engagement_id)
     .single();
 
@@ -252,8 +252,13 @@ export async function resolveCheckoutSession(
     term: termPrice,
     discountRow,
   });
-  // A booking at a time can take the package's deposit now and the rest on the day.
-  const payment = bookingPayment(offering, resolveOfferingPrice({ price_minor: firstPayment.amountMinor }).totalMinor);
+  // A booking at a time can take the package's deposit now and the rest on the booked day
+  // (only with a booked time, so the rest is always owed somewhere).
+  const payment = bookingPayment(
+    offering,
+    resolveOfferingPrice({ price_minor: firstPayment.amountMinor }).totalMinor,
+    Boolean(engagement.booked_starts_at),
+  );
   const pricing = payment.laterMinor > 0
     ? resolveOfferingPrice({ price_minor: payment.nowMinor })
     : resolveOfferingPrice({ price_minor: firstPayment.amountMinor });

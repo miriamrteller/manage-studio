@@ -137,7 +137,7 @@ export async function loadEnrolmentCompletionContext(
   });
   const pricing = resolveOfferingPrice({ price_minor: amountMinor });
   // A booking at a time can take the package's deposit now and the rest on the day.
-  const payment = bookingPayment(offering, pricing.totalMinor);
+  const payment = bookingPayment(offering, pricing.totalMinor, Boolean(engagement.booked_starts_at));
 
   let template: WaiverTemplateRow | null = null;
   if (offering.waiver_required) {

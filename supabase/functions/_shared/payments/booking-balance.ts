@@ -1,7 +1,5 @@
 import type { SupabaseClient } from "https://esm.sh/@supabase/supabase-js@2.105.3";
-import { enrolmentFirstPayment } from "../email-dist/classCharge.js";
-import { resolveOfferingPrice } from "../email-dist/pricing.js";
-import { bookingBalanceLabel, bookingPayment } from "../email-dist/packageBooking.js";
+import { bookingBalanceLabel, bookingRestMinor } from "../email-dist/packageBooking.js";
 import { currencyOf } from "../email-dist/currency.js";
 import { studioDate } from "../email-dist/studioTime.js";
 import { resolveEmailLanguage } from "../resolve-email-language.ts";
@@ -40,22 +38,22 @@ export async function ensureBookingBalance(
     .maybeSingle();
   if (job) return;
 
-  const first = enrolmentFirstPayment({
-    classPriceMinor: offering.price_minor as number,
-    term: null,
-    discountRow: engagement,
-  });
-  const totalMinor = resolveOfferingPrice({ price_minor: first.amountMinor }).totalMinor;
-  if (bookingPayment(offering, totalMinor).laterMinor <= 0) return;
-
   const { data: payment } = await service
     .from("payments")
     .select("total_amount_minor")
     .eq("id", params.paymentId)
     .maybeSingle();
   const paidMinor = Number(payment?.total_amount_minor ?? 0);
-  const restMinor = totalMinor - paidMinor;
-  if (!(paidMinor > 0) || restMinor <= 0) return;
+  // The booking's price after its discounts and any coupon (kept on the engagement), less what
+  // was paid: a coupon is never owed again in the rest.
+  const { totalMinor, restMinor } = bookingRestMinor({
+    pkg: offering,
+    priceMinor: offering.price_minor as number,
+    discountRow: engagement,
+    hasBookedTime: true,
+    paidMinor,
+  });
+  if (restMinor <= 0) return;
 
   const { data: existing } = await service
     .from("job_payment_requests")
@@ -95,4 +93,29 @@ export async function ensureBookingBalance(
     entity_id: params.engagementId,
     after_state: { payment_id: params.paymentId, total_minor: totalMinor, paid_minor: paidMinor, balance_minor: restMinor },
   });
+}
+
+/**
+ * The rest could not be saved: the deposit must never read as the full price paid, so the
+ * studio's history gets a row saying what is still owed. Never throws.
+ */
+export async function recordBookingBalanceFailure(
+  service: SupabaseClient,
+  params: { tenantId: string; engagementId: string; paymentId: string; message: string },
+): Promise<void> {
+  try {
+    await service.from("audit_log").insert({
+      tenant_id: params.tenantId,
+      action: "booking_balance_failed",
+      entity_type: "engagement",
+      entity_id: params.engagementId,
+      after_state: {
+        payment_id: params.paymentId,
+        error: params.message.slice(0, 500),
+        note: "Deposit paid, but the rest could not be added to Owed. Ask the client for the rest.",
+      },
+    });
+  } catch (err) {
+    console.error("[booking-balance] could not record the failure:", err instanceof Error ? err.message : err);
+  }
 }
