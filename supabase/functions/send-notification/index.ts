@@ -1,7 +1,7 @@
 import { applyBlastSelection, validPersonIds } from "./blast-selection.ts";
 import { ownWordsFor } from "../_shared/email-dist/emailTexts.js";
 import { senderCopyAddress, senderCopyNote } from "./sender-copy.ts";
-import { buildMarketingFooter, loadMarketingFooterContext, withAdvertisementPrefix } from "./marketing.ts";
+import { buildMarketingFooter, loadMarketingFooterContext, withAdvertisementPrefix } from "../_shared/marketing.ts";
 import type { SupabaseClient } from "https://esm.sh/@supabase/supabase-js@2.105.3";
 import { handleOptions, jsonResponse } from "../_shared/edge-runtime/cors.ts";
 import { createServiceClient, requireAuthUser } from "../_shared/edge-runtime/supabase.ts";

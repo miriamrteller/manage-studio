@@ -114,6 +114,14 @@ function button(href: string, label: string, colour: string): string {
 
 const HEX_RE = /^#[0-9a-f]{6}$/i;
 
+/** The plain email page every built email uses (also the studio's own automatic emails). */
+export const emailPageShell = shell;
+
+/** A studio colour for buttons and links, or OpalSwift's blue when it isn't a full #rrggbb. */
+export function emailColour(colour: string | null | undefined): string {
+  return colour && HEX_RE.test(colour) ? colour : '#4A58E8';
+}
+
 /** The studio's own words for one language, or null when it uses ours (message) / has none (sign-off). */
 function ownWords(words: Partial<EmailTextSet> | null | undefined, slot: EmailTextSlot, he: boolean): string {
   const w = words?.[slot];

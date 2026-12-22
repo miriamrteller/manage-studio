@@ -21,6 +21,11 @@ export interface BuiltEmail {
     html: string;
     text: string;
 }
+declare function shell(lang: Language, body: string): string;
+/** The plain email page every built email uses (also the studio's own automatic emails). */
+export declare const emailPageShell: typeof shell;
+/** A studio colour for buttons and links, or OpalSwift's blue when it isn't a full #rrggbb. */
+export declare function emailColour(colour: string | null | undefined): string;
 /**
  * Our standard words for each email the studio can edit (owner, 17 Dec 2026). The message is the
  * paragraph after "Hello <name>,"; the sign-off is empty (none) unless the studio writes one.
@@ -121,4 +126,5 @@ export declare function websiteInstructionsEmail(input: {
     formOrigin: string;
     lang: Language;
 }): BuiltEmail;
+export {};
 //# sourceMappingURL=leadShare.d.ts.map

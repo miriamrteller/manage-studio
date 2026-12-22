@@ -82,6 +82,12 @@ function button(href, label, colour) {
         `text-decoration:none;padding:12px 20px;border-radius:8px;font-weight:bold">${escapeHtml(label)}</a></p>`);
 }
 const HEX_RE = /^#[0-9a-f]{6}$/i;
+/** The plain email page every built email uses (also the studio's own automatic emails). */
+export const emailPageShell = shell;
+/** A studio colour for buttons and links, or OpalSwift's blue when it isn't a full #rrggbb. */
+export function emailColour(colour) {
+    return colour && HEX_RE.test(colour) ? colour : '#4A58E8';
+}
 /** The studio's own words for one language, or null when it uses ours (message) / has none (sign-off). */
 function ownWords(words, slot, he) {
     const w = words?.[slot];
