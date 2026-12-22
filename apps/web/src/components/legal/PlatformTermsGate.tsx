@@ -8,14 +8,20 @@ import { useCurrentUser } from '@/hooks/useCurrentUser';
 import { hasAcceptedPlatformTerms, platformTermsVersion, recordLegalAcceptance } from '@/legal/acceptance';
 import { useLegalLang } from '@/legal/useLegalDocument';
 import { useFirstRunStep } from '@/lib/firstRunSteps';
+import { isDevSite } from '@/lib/devStudioPicker';
 
 /**
  * Before a studio admin uses the admin area, someone at the studio must have
  * accepted the current OpalSwift Terms of Service and DPA. Covers studios set
  * up by hand (no signup form). Fails open on errors so a backend hiccup never
  * locks admins out; the acceptance is recorded the next time it loads.
+ *
+ * Never shown on the dev website (owner, 22 Dec 2026): dev studios are test
+ * studios, so the terms count as accepted there for every studio and every
+ * terms version. A live build never counts as dev (see isDevSite). Tests pass
+ * devSite={false} to cover the box itself.
  */
-export function PlatformTermsGate({ children }: { children: ReactNode }) {
+export function PlatformTermsGate({ children, devSite = isDevSite() }: { children: ReactNode; devSite?: boolean }) {
   const { t } = useTranslation();
   const tenant = useTenant();
   const { user } = useCurrentUser();
@@ -24,7 +30,7 @@ export function PlatformTermsGate({ children }: { children: ReactNode }) {
   const [checked, setChecked] = useState(false);
 
   const isSuperAdmin = !!user?.role?.includes('super_admin');
-  const enabled = !!tenant?.id && !!user && !isSuperAdmin;
+  const enabled = !devSite && !!tenant?.id && !!user && !isSuperAdmin;
 
   const { data, isLoading } = useQuery({
     queryKey: ['platform-terms-acceptance', tenant?.id],
