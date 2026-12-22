@@ -21,6 +21,7 @@ import { proofReminderDue } from "./payment-proof.ts";
 import { resolveEmailLanguage } from "../resolve-email-language.ts";
 import { CLIENT_PORTAL_PATH, photoOrderPaymentPath } from "../email-dist/appPaths.js";
 import { languageOf, type Language } from "../email-dist/i18n/languages.js";
+import { personGetsAutomaticReminders } from "../person-reminders.ts";
 
 interface Loaded {
   order: {
@@ -254,6 +255,8 @@ export async function remindPhotoOrderProofs(service: SupabaseClient, now = new 
     try {
       const l = await load(service, o.id as string);
       if (!l || l.order.status !== "awaiting_payment") continue;
+      // Nothing delivered yet and the studio made the client inactive: stop asking.
+      if (!(await personGetsAutomaticReminders(service, l.order.tenant_id, l.personId))) continue;
       const key = `photo_order:${o.id}:proof_reminder:${n + 1}`;
       // Counted first, so a failed send never repeats every hour.
       await service.from("job_photo_orders")

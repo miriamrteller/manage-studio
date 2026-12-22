@@ -17,6 +17,7 @@ import {
   type DunningLadder,
 } from "./enrolment-dunning-time.ts";
 import { sendPaymentDunningReminder } from "./send-payment-dunning-reminder.ts";
+import { personGetsAutomaticReminders } from "../person-reminders.ts";
 
 export async function applyEnrolmentPaymentDunningStep(
   service: SupabaseClient,
@@ -42,6 +43,18 @@ export async function applyEnrolmentPaymentDunningStep(
 
   if (engagement.status !== "pending_payment") {
     return { outcome: "skipped", reason: "not_pending_payment" };
+  }
+
+  // The pupil was made inactive or withdrawn: no reminders and no cancellation email for a
+  // place that never started. Nothing is changed, so the ladder carries on if she comes back.
+  if (
+    !(await personGetsAutomaticReminders(
+      service,
+      engagement.tenant_id as string,
+      engagement.person_id as string,
+    ))
+  ) {
+    return { outcome: "skipped", reason: "person_inactive" };
   }
 
   // Pay-at-the-studio tenants run a longer ladder (reminders on day 14 and 25, cancel on
