@@ -437,6 +437,18 @@ export const APP_PAGES: Record<string, AppPage> = {
     ]
    },
    {
+    "part": "Paid amount choice",
+    "shared": true,
+    "en": [
+     "How much did they pay?",
+     "… will still be owed. It stays under Owes until it is paid."
+    ],
+    "he": [
+     "כמה שילמו?",
+     "נשארו … לתשלום. הסכום יופיע בחובות עד שישולם."
+    ]
+   },
+   {
     "part": "Class card register",
     "shared": true,
     "en": [
@@ -1254,6 +1266,18 @@ export const APP_PAGES: Record<string, AppPage> = {
      "לשלוח למשלם אישור תשלום במייל",
      "הסטודיו שלכם לא מפיק מסמכי מס, ולכן באישור כתוב שהוא אינו קבלה או חשבונית.",
      "כדי להפיק קבלות, חברו את שירות החשבוניות."
+    ]
+   },
+   {
+    "part": "Paid amount choice",
+    "shared": true,
+    "en": [
+     "How much did they pay?",
+     "… will still be owed. It stays under Owes until it is paid."
+    ],
+    "he": [
+     "כמה שילמו?",
+     "נשארו … לתשלום. הסכום יופיע בחובות עד שישולם."
     ]
    },
    {
@@ -3264,6 +3288,18 @@ export const APP_PAGES: Record<string, AppPage> = {
      "הסטודיו שלכם לא מפיק מסמכי מס, ולכן באישור כתוב שהוא אינו קבלה או חשבונית.",
      "כדי להפיק קבלות, חברו את שירות החשבוניות."
     ]
+   },
+   {
+    "part": "Paid amount choice",
+    "shared": true,
+    "en": [
+     "How much did they pay?",
+     "… will still be owed. It stays under Owes until it is paid."
+    ],
+    "he": [
+     "כמה שילמו?",
+     "נשארו … לתשלום. הסכום יופיע בחובות עד שישולם."
+    ]
    }
   ]
  },
@@ -3579,6 +3615,18 @@ export const APP_PAGES: Record<string, AppPage> = {
      "רישום תשלום חודשי",
      "התשלום נרשם לחודש הבא שמגיע לתשלום בתוכנית החודשית של ההרשמה. רישום נוסף משלם חודש נוסף מראש.",
      "מתחיל במחיר השיעור. אפשר לשנות אם שולם סכום אחר."
+    ]
+   },
+   {
+    "part": "Paid amount choice",
+    "shared": true,
+    "en": [
+     "How much did they pay?",
+     "… will still be owed. It stays under Owes until it is paid."
+    ],
+    "he": [
+     "כמה שילמו?",
+     "נשארו … לתשלום. הסכום יופיע בחובות עד שישולם."
     ]
    },
    {
@@ -4165,6 +4213,18 @@ export const APP_PAGES: Record<string, AppPage> = {
      "רישום תשלום חודשי",
      "התשלום נרשם לחודש הבא שמגיע לתשלום בתוכנית החודשית של ההרשמה. רישום נוסף משלם חודש נוסף מראש.",
      "מתחיל במחיר השיעור. אפשר לשנות אם שולם סכום אחר."
+    ]
+   },
+   {
+    "part": "Paid amount choice",
+    "shared": true,
+    "en": [
+     "How much did they pay?",
+     "… will still be owed. It stays under Owes until it is paid."
+    ],
+    "he": [
+     "כמה שילמו?",
+     "נשארו … לתשלום. הסכום יופיע בחובות עד שישולם."
     ]
    },
    {
@@ -6010,6 +6070,18 @@ export const APP_PAGES: Record<string, AppPage> = {
     "he": [
      "שם, הורה, דוא\"ל, טלפון, גיל, שיעור…",
      "לא נמצאו אנשים תואמים"
+    ]
+   },
+   {
+    "part": "Paid amount choice",
+    "shared": true,
+    "en": [
+     "How much did they pay?",
+     "… will still be owed. It stays under Owes until it is paid."
+    ],
+    "he": [
+     "כמה שילמו?",
+     "נשארו … לתשלום. הסכום יופיע בחובות עד שישולם."
     ]
    },
    {
@@ -13242,6 +13314,18 @@ export const APP_PAGES: Record<string, AppPage> = {
      "לשלוח למשלם אישור תשלום במייל",
      "הסטודיו שלכם לא מפיק מסמכי מס, ולכן באישור כתוב שהוא אינו קבלה או חשבונית.",
      "כדי להפיק קבלות, חברו את שירות החשבוניות."
+    ]
+   },
+   {
+    "part": "Paid amount choice",
+    "shared": true,
+    "en": [
+     "How much did they pay?",
+     "… will still be owed. It stays under Owes until it is paid."
+    ],
+    "he": [
+     "כמה שילמו?",
+     "נשארו … לתשלום. הסכום יופיע בחובות עד שישולם."
     ]
    }
   ]

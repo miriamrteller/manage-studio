@@ -72,6 +72,9 @@ export const RELEASES: readonly Release[] = [
   { id: 'tidier_parent_account', liveOn: '2026-12-22' },
   // C19: the public Classes page groups classes by age, shows places left, and the address once.
   { id: 'class_places_left', liveOn: '2026-12-22' },
+  // Record payment asks "How much did they pay?": All of it, or Part of it with what will still
+  // be owed (owner, 22 Dec 2026). Nothing studios rely on changes: All of it is the default.
+  { id: 'part_payment_choice', liveOn: '2026-12-22' },
 ];
 
 /** OpalSwift's own studio always gets new features early (owner, 16 Dec 2026). */

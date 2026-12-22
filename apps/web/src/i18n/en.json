@@ -3836,7 +3836,14 @@
       "confirm_submit": "Confirm payment",
       "confirm_success": "Payment confirmed. The enrolment is confirmed.",
       "part_left": "{{amount}} is still to pay for {{what}}. It stays under Owes.",
-      "the_term": "the term"
+      "the_term": "the term",
+      "choice": {
+        "question": "How much did they pay?",
+        "all": "All of it",
+        "part": "Part of it",
+        "amount": "Amount paid ({{currency}})",
+        "left": "{{amount}} will still be owed. It stays under Owes until it is paid."
+      }
     },
     "monthly_plan": {
       "title": "Monthly plan",
@@ -6666,6 +6673,10 @@
       "class_places_left": {
         "title": "Places left on your Classes page",
         "body": "Parents see your classes grouped by age, how many places are left in each, and your address once at the top."
+      },
+      "part_payment_choice": {
+        "title": "All of it or part of it",
+        "body": "Record payment asks how much they paid. Choose Part of it to see what will still be owed."
       }
     }
   },
