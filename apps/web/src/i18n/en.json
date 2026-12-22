@@ -1957,7 +1957,7 @@
           "title": "Gallery link",
           "released": "Released",
           "locked": "Locked",
-          "noUrl": "No gallery URL on this job yet. Paste it on the job page; it is shown to the client only once all requests are paid.",
+          "noUrl": "No gallery link yet. Paste it above; the client sees it once everything is paid.",
           "releasedByAdmin": "Released manually — the client can open the gallery even with an outstanding balance.",
           "allPaid": "All requests paid — the client can open the gallery.",
           "outstanding": "Hidden from the client until {{amount}} outstanding is paid.",
