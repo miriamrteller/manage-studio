@@ -150,7 +150,7 @@ function sentryUpload() {
 /** Libraries every page needs, cached apart from the app code. */
 const VENDOR_CHUNKS: [string, string[]][] = [
   ['react-vendor', ['react', 'react-dom', 'react-router-dom', 'react-router', '@remix-run/router', 'scheduler']],
-  ['query-vendor', ['@tanstack/react-query', '@tanstack/react-query-devtools', '@tanstack/query-core']],
+  ['query-vendor', ['@tanstack/react-query', '@tanstack/query-core']],
   ['form-vendor', ['react-hook-form', '@hookform/resolvers', 'zod']],
   ['i18n-vendor', ['i18next', 'react-i18next']],
   ['ui-vendor', ['lucide-react']],
