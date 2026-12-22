@@ -271,6 +271,7 @@
       "saved_form_expired": "This saved form has expired. Please start again.",
       "link_expired": "This link doesn't work any more. Ask the studio for a new one.",
       "wait_before_resend": "You've just sent one. Wait a few minutes before sending another.",
+      "too_many_tries": "Too many tries from this connection. Please try again in an hour.",
       "too_many_recipients": "You can send to up to 500 people at a time.",
       "no_recipients": "Choose who to send to.",
       "no_eligible_recipients": "None of the people you chose can get this email.",
