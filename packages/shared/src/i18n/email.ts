@@ -13,6 +13,7 @@ import enPhotographer from './email-templates-photographer-en.json' with { type:
 import hePhotographer from './email-templates-photographer-he.json' with { type: 'json' };
 import { z } from 'zod';
 import type { Language } from './languages.js';
+import { formDocumentForStudio } from '../legal/signed-template.js';
 
 /**
  * Supported template names
@@ -187,10 +188,12 @@ export function getEmailStringsValidated(
  */
 export type FormDocumentKind = 'form' | 'health_declaration' | 'contract';
 
-export function formDocumentForVertical(vertical: string | null | undefined): FormDocumentKind {
-  if (vertical === 'dance-studio') return 'health_declaration';
-  if (vertical === 'photographer') return 'contract';
-  return 'form';
+/** The studio's form, from its own Forms to sign setting (see formDocumentForStudio). */
+export function formDocumentForVertical(
+  vertical: string | null | undefined,
+  healthDeclarations?: boolean | null,
+): FormDocumentKind {
+  return formDocumentForStudio(vertical, { healthDeclarations });
 }
 
 /**
@@ -223,8 +226,9 @@ export function getStudioEmailStrings(
   language: Language,
   templateName: EmailTemplateName,
   vertical: string | null | undefined,
+  healthDeclarations?: boolean | null,
 ): Record<string, unknown> {
-  const strings = getEmailStringsForDocument(language, templateName, formDocumentForVertical(vertical));
+  const strings = getEmailStringsForDocument(language, templateName, formDocumentForVertical(vertical, healthDeclarations));
   if (vertical !== 'photographer') return strings;
   const overlay = (language === 'he' ? hePhotographer : enPhotographer) as Record<string, Record<string, unknown>>;
   const overrides = overlay[templateName];

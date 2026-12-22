@@ -73,13 +73,6 @@ export const WAIVER_REMINDER_SUBJECTS: Record<
   }
 } as const;
 
-/** Same mapping as formDocumentForVertical in packages/shared/src/i18n/email.ts. */
-export function waiverReminderDocumentKind(vertical: string | null | undefined): WaiverReminderDocumentKind {
-  if (vertical === 'dance-studio') return 'health_declaration';
-  if (vertical === 'photographer') return 'contract';
-  return 'form';
-}
-
 /** Fill {className} / {schoolName} / {studioName} in a subject line. */
 export function fillWaiverReminderSubject(
   template: string,

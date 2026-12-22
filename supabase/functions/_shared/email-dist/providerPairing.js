@@ -130,14 +130,6 @@ function heldBack(paymentProvider, devSite) {
 export function monthlyFeesShown(paymentProvider, devSite) {
     return monthlyFeesSupported(paymentProvider) && !heldBack(paymentProvider, devSite);
 }
-/** Pre-filled answer to "Will you charge monthly fees?" by studio type; null = must answer. */
-export function monthlyFeesDefaultFor(vertical) {
-    if (vertical === 'dance-studio')
-        return true;
-    if (vertical === 'photographer' || vertical === 'beautician')
-        return false;
-    return null;
-}
 /** The database refuses a monthly class for a YPay / Invoice4U studio with this message. */
 export function isMonthlyFeesNeedGrowError(error) {
     const message = error && typeof error === 'object' && 'message' in error ? String(error.message) : '';

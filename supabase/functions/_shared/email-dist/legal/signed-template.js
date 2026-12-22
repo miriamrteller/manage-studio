@@ -75,6 +75,20 @@ export function signedFormsFor(vertical, scope = {}) {
     }
     return forms;
 }
+/**
+ * What emails call the form a studio's clients sign (audit N7): from the forms the studio actually
+ * has (its own "Clients sign a health declaration" setting, else its skin's default), never a
+ * separate skin check. Health declaration first; a service agreement with a field add-on is a
+ * contract; anything else is a neutral form.
+ */
+export function formDocumentForStudio(vertical, scope = {}) {
+    const forms = signedFormsFor(vertical, scope);
+    if (forms.some((f) => f.doc.startsWith('health-declaration')))
+        return 'health_declaration';
+    if (forms.some((f) => f.key === 'agreement' && f.addon))
+        return 'contract';
+    return 'form';
+}
 /** The forms a studio type signs by default (unknown types: the general studio's). */
 export function signedFormsForVertical(vertical) {
     return signedFormsFor(vertical);

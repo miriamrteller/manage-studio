@@ -1,11 +1,15 @@
 /* @ts-self-types="./leadForm.d.ts" */
-/** Which ready-made set fits the studio. */
-export function leadFormKindFor(vertical, preset) {
-    if (vertical === 'photographer')
-        return 'photography';
-    if (vertical === 'dance-studio')
+/**
+ * Which ready-made set fits the studio (audit N8, owner rule 22 Dec 2026: a skin changes
+ * wording only). Classes ticked: the class questions. Projects only: the project questions
+ * (kind of event, date, place, budget). Otherwise the preset decides, as before.
+ */
+export function leadFormKindFor(input) {
+    if (input.teachesClasses)
         return 'classes';
-    if (vertical === 'generic' && (preset ?? 'programs') === 'programs')
+    if (input.paymentFlow === 'project' || input.paymentFlow === 'both')
+        return 'photography';
+    if ((input.preset ?? 'programs') === 'programs')
         return 'classes';
     return 'general';
 }

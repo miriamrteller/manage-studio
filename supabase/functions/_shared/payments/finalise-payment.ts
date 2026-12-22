@@ -136,7 +136,7 @@ async function sendConfirmationEmail(
 
   const { data: tenantRow } = await service
     .from("tenants")
-    .select(`primary_color, accent_color, skin, ${TENANT_SENDER_COLUMNS}`)
+    .select(`primary_color, accent_color, skin, health_declaration, ${TENANT_SENDER_COLUMNS}`)
     .eq("id", params.tenantId)
     .single();
 
@@ -192,6 +192,7 @@ async function sendConfirmationEmail(
         templateName: EMAIL_TEMPLATE_NAMES.ENROLMENT_CONFIRMATION,
         language: payload.language,
         vertical: (tenantRow as { skin?: string | null }).skin ?? null,
+        healthDeclarations: (tenantRow as { health_declaration?: boolean | null }).health_declaration ?? null,
         schoolName: payload.schoolName,
         tenantColors: {
           primary_color: tenantRow.primary_color,

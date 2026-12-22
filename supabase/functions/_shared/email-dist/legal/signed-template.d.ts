@@ -46,6 +46,13 @@ export interface SignedFormsScope {
  * with its field's add-on (photography, treatments, coaching), if any.
  */
 export declare function signedFormsFor(vertical: string | null | undefined, scope?: SignedFormsScope): SignedFormSpec[];
+/**
+ * What emails call the form a studio's clients sign (audit N7): from the forms the studio actually
+ * has (its own "Clients sign a health declaration" setting, else its skin's default), never a
+ * separate skin check. Health declaration first; a service agreement with a field add-on is a
+ * contract; anything else is a neutral form.
+ */
+export declare function formDocumentForStudio(vertical: string | null | undefined, scope?: SignedFormsScope): 'form' | 'health_declaration' | 'contract';
 /** The forms a studio type signs by default (unknown types: the general studio's). */
 export declare function signedFormsForVertical(vertical: string | null | undefined): SignedFormSpec[];
 /**
