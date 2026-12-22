@@ -838,7 +838,8 @@
       "no_students": "No students linked to this family.",
       "no_members": "No guardian records found.",
       "data_retention_note": "Family records cannot be deleted. To have a family's details removed, contact support.",
-      "search_placeholder": "Search by family name, contact, or email"
+      "search_placeholder": "Search by family name, contact, or email",
+      "payment_section": "Who pays"
     },
     "crm": {
       "leads": {
@@ -6615,6 +6616,11 @@
       "health_fund_apps": {
         "title": "Health fund apps",
         "body": "Sports and fitness studios can note bookings from health fund apps on the register and see what each app owes them."
+      },
+      "one_families_list": {
+        "title": "One Families list",
+        "body": "Each family's page now shows who pays and the business name for invoices, so there is one list of families instead of two.",
+        "action": "Payers has moved from Finance to each family's page under Students › Families."
       }
     }
   },
