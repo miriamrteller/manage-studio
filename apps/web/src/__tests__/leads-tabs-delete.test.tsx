@@ -47,6 +47,7 @@ vi.mock('@/hooks/useWorkModes', () => ({
   useWorkModes: () => ({ classes: true, projects: false, appointments: false, families: true }),
 }));
 vi.mock('@/hooks/useHasFeature', () => ({ useHasFeature: () => ({ hasFeature: () => false, isLoading: false }) }));
+vi.mock('@/features/scheduling/useBookingEnabled', () => ({ useBookingEnabled: () => true }));
 vi.mock('@/features/crm/components/GetLeadsPanel', () => ({ GetLeadsPanel: () => <div data-testid="get-leads-panel" /> }));
 vi.mock('@/features/crm/components/FirstLeadsChecklist', () => ({
   FirstLeadsChecklist: () => <div data-testid="first-leads" />,

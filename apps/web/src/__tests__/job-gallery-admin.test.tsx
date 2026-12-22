@@ -53,6 +53,7 @@ vi.mock('@/features/jobs/hooks/useJobPaymentRequests', () => ({
     gallery: { released: state.released, has_gallery: true, all_paid: state.released, released_by_admin: false, outstanding_minor: 0, gallery_url: null, engagement_id: 'e1' },
     isLoading: false,
     error: null,
+    release: { isPending: false, mutate: () => undefined, error: null },
   }),
 }));
 // The panel is its own "Payments" card: the shoot page adds no second heading.
@@ -178,13 +179,14 @@ describe('JobDetail (photographer admin shoot page)', () => {
     expect(link).toHaveAttribute('href', 'https://gallery.example/pat');
     expect(link).toHaveAttribute('target', '_blank');
     expect(link).toHaveAttribute('rel', 'noopener noreferrer');
-    expect(screen.getByText('Not visible to the client yet')).toBeInTheDocument();
+    // One gallery box (audit C5): the link and its locked or shared state together.
+    expect(screen.getByText(baseValue('pages.jobs.payments.gallery.locked'))).toBeInTheDocument();
   });
 
   it('shows "Visible to the client" once released', () => {
     state.released = true;
     renderInApp(<JobDetail engagementId="e1" />, { path: '/admin/projects/:id', initialEntry: '/admin/projects/e1' });
-    expect(screen.getByText('Visible to the client')).toBeInTheDocument();
+    expect(screen.getByText(baseValue('pages.jobs.payments.gallery.released'))).toBeInTheDocument();
   });
 
   it('is disabled when empty and never links a javascript: URL', () => {
