@@ -256,3 +256,30 @@ Deno.test("news and offers never reach someone who unsubscribed or never agreed"
   await runAutoEmails(fakeSendingService(tables, ["p1"]).service, sendingTenant, [rule("enrolled", "after", 1, null, { enabled_since: "2027-01-01T00:00:00Z" })], "2027-01-05", zero(), deps(sentOff));
   assertEquals(sentOff, []);
 });
+
+Deno.test("inactive or withdrawn people get nothing, except an email meant for people who left", async () => {
+  for (const status of ["inactive", "withdrawn"]) {
+    const tables = enrolledOn("2027-01-04");
+    tables.people = [{ ...tables.people[0], status }];
+    const sent: string[] = [];
+    const out = zero();
+    await runAutoEmails(fakeSendingService(tables).service, sendingTenant, [rule("enrolled", "after", 1, null, { enabled_since: "2027-01-01T00:00:00Z" })], "2027-01-05", out, deps(sent));
+    assertEquals(sent, [], status);
+    assertEquals(out.skipped, 1);
+  }
+
+  // "We miss you": their class ended 30 days ago and the studio marked them Withdrawn. It still goes.
+  const left = {
+    offerings,
+    engagements: [
+      { id: "e1", tenant_id: "t1", person_id: "p1", offering_id: "ballet", status: "withdrawn", cancelled_at: "2027-01-05T10:00:00Z", updated_at: "2027-01-05T10:00:00Z" },
+    ],
+    people: [{ id: "p1", tenant_id: "t1", name: "Dana Levi", email: "dana@example.com", account_id: null, status: "withdrawn" }],
+    accounts: [],
+    contact_preferences: [],
+    consent_records: [],
+  };
+  const sent: string[] = [];
+  await runAutoEmails(fakeSendingService(left).service, sendingTenant, [rule("last_visit", "after", 30, null, { enabled_since: "2027-01-01T00:00:00Z" })], "2027-02-04", zero(), deps(sent));
+  assertEquals(sent, ["dana@example.com"]);
+});

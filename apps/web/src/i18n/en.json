@@ -6844,9 +6844,9 @@
     "summary_before_other": "{{count}} days before {{event}}",
     "summary_after_one": "1 day after {{event}}",
     "summary_after_other": "{{count}} days after {{event}}",
-    "event_hint": "The list shows only what your studio does: classes, appointments or projects.",
+    "event_hint": "The list shows only what your studio does: classes, appointments or projects. Not sent to people you marked Inactive or Withdrawn.",
     "birthday_hint": "Pupils enrolled now, with a date of birth on their details.",
-    "last_visit_hint": "Only if they haven't enrolled or booked again since.",
+    "last_visit_hint": "It also goes to people you marked Inactive or Withdrawn, as long as they haven't enrolled or booked again since.",
     "for": "For",
     "for_all": "Everyone",
     "for_hint": "Or one class, service or package.",
@@ -6874,6 +6874,7 @@
     "save_failed": "Could not save. Please try again.",
     "words_needed": "Add a subject and a message first.",
     "cancel": "Cancel",
-    "off": "Off"
+    "off": "Off",
+    "left_note": "Also goes to people you marked Inactive or Withdrawn."
   }
 }

@@ -35,6 +35,7 @@ import {
   type AutoEmailRule,
 } from "./email-dist/autoEmails.js";
 import { studioDate, studioDayStart, studioTimeOfDay } from "./email-dist/studioTime.js";
+import { personGetsReminders } from "./email-dist/personStatus.js";
 import type { Language } from "./email-dist/i18n/languages.js";
 import { isSkippedHolidayIsoDate } from "./email-dist/lib/holidays.js";
 import { addDays, classOnDate, formatClassTime, formatDay, parseClassReminders, type ReminderOffering, type ReminderSession } from "./class-reminders.ts";
@@ -339,14 +340,18 @@ interface Recipient {
 async function resolveRecipients(service: Service, tenantId: string, personIds: string[]): Promise<{
   recipientOf: Map<string, Recipient>;
   nameOf: Map<string, string | null>;
+  statusOf: Map<string, string | null>;
 }> {
   const recipientOf = new Map<string, Recipient>();
   const nameOf = new Map<string, string | null>();
-  if (personIds.length === 0) return { recipientOf, nameOf };
-  const { data: peopleRows, error } = await service.from("people").select("id, name, email, account_id")
+  const statusOf = new Map<string, string | null>();
+  if (personIds.length === 0) return { recipientOf, nameOf, statusOf };
+  const { data: peopleRows, error } = await service.from("people").select("id, name, email, account_id, status")
     .eq("tenant_id", tenantId).in("id", personIds);
   if (error) throw error;
-  const people = (peopleRows ?? []) as Array<{ id: string; name: string | null; email: string | null; account_id: string | null }>;
+  const people = (peopleRows ?? []) as Array<
+    { id: string; name: string | null; email: string | null; account_id: string | null; status?: string | null }
+  >;
   const accountIds = [...new Set(people.map((p) => p.account_id).filter((id): id is string => !!id))];
   const { data: accountRows } = accountIds.length
     ? await service.from("accounts").select("id, person_id").eq("tenant_id", tenantId).in("id", accountIds)
@@ -359,6 +364,7 @@ async function resolveRecipients(service: Service, tenantId: string, personIds: 
   const contacts = new Map(((contactRows ?? []) as Array<{ id: string; name: string | null; email: string | null }>).map((c) => [c.id, c]));
   for (const p of people) {
     nameOf.set(p.id, p.name);
+    statusOf.set(p.id, p.status ?? null);
     const own = p.email?.trim().toLowerCase();
     if (own) {
       recipientOf.set(p.id, { contactId: p.id, leadId: null, email: own, name: p.name });
@@ -369,7 +375,7 @@ async function resolveRecipients(service: Service, tenantId: string, personIds: 
     const email = contact?.email?.trim().toLowerCase();
     if (contact && email) recipientOf.set(p.id, { contactId: contact.id, leadId: null, email, name: contact.name });
   }
-  return { recipientOf, nameOf };
+  return { recipientOf, nameOf, statusOf };
 }
 
 function firstNameOf(name: string | null | undefined): string {
@@ -408,7 +414,10 @@ export async function runAutoEmails(
     if (dues.length === 0) continue;
 
     const personIds = [...new Set(dues.map((d) => d.personId).filter((id): id is string => !!id))];
-    const { recipientOf, nameOf } = await resolveRecipients(service, tenant.id, personIds);
+    const { recipientOf, nameOf, statusOf } = await resolveRecipients(service, tenant.id, personIds);
+    // Inactive or withdrawn people get nothing (the same rule as every automatic reminder), except
+    // an email meant for people who left ("We miss you"), which the studio sees goes to them too.
+    const forPeopleWhoLeft = rule.event === "last_visit";
 
     // Who said no to email, and (for news and offers) who agreed to it.
     const contactIds = [...new Set([...recipientOf.values()].map((r) => r.contactId).filter((id): id is string => !!id))];
@@ -452,7 +461,8 @@ export async function runAutoEmails(
         : due.personId
         ? recipientOf.get(due.personId)
         : undefined;
-      const blocked = !recipient ||
+      const stopped = !forPeopleWhoLeft && due.personId !== null && !personGetsReminders(statusOf.get(due.personId));
+      const blocked = stopped || !recipient ||
         (recipient.contactId !== null && emailOff.has(recipient.contactId)) ||
         (recipient.leadId !== null && leadAnswer.get(recipient.leadId) === false) ||
         (marketing && (recipient.contactId !== null ? !agreed.has(recipient.contactId) : leadAnswer.get(recipient.leadId!) !== true));

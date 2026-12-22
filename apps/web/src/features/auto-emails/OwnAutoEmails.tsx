@@ -63,6 +63,7 @@ export function OwnAutoEmails() {
               <div className="min-w-0 flex-1">
                 <p className="font-medium">{rule.name || rule.words.subject.en || rule.words.subject.he}</p>
                 <p className="text-xs text-muted-foreground">{whenText(rule, modes)}</p>
+                {rule.event === 'last_visit' && <p className="text-xs text-muted-foreground">{t('auto_emails.left_note')}</p>}
               </div>
               <span
                 className={`rounded-full px-2 py-0.5 text-xs ${rule.kind === 'marketing' ? 'bg-orange-100 text-orange-900' : 'bg-primary/10 text-foreground'}`}

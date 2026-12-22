@@ -15,6 +15,7 @@ export * from './quote-pricing.js';
 export * from './jobPayments.js';
 export * from './photoShop.js';
 export * from './schemas.js';
+export * from './personStatus.js';
 export * from './leadForm.js';
 export * from './emailTexts.js';
 export * from './leadShare.js';
