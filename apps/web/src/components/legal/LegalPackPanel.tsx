@@ -109,7 +109,7 @@ export function LegalPackPanel({ tenantId, mode, detailsHref, offerUploads }: Le
   const lang = languageOf(i18n.language);
   // Confirming publishes the documents, so the details they are filled from must be there first.
   const missing = legal ? missingLegalDetails(legal.vertical, profile, 'confirm', null, { teachesClasses: legal.teachesClasses !== false, healthDeclarations: legal.healthDeclarations }) : [];
-  const doc = t(`legal.pack.doc.${signedDocNoun(legal?.vertical)}`);
+  const doc = t(`legal.pack.doc.${signedDocNoun(legal)}`);
   const dateFormat = new Intl.DateTimeFormat(localeFor(i18n.language), {
     dateStyle: 'medium',
   });
@@ -171,7 +171,7 @@ export function LegalPackPanel({ tenantId, mode, detailsHref, offerUploads }: Le
               <span>
                 {drafts.length > 0
                   ? t('legal.pack.checkbox_drafts', {
-                      list: drafts.map((d) => t(packDocumentLabelKey(d, legal?.vertical))).join(', '),
+                      list: drafts.map((d) => t(packDocumentLabelKey(d, legal))).join(', '),
                     })
                   : t('legal.pack.checkbox_all_reviewed')}
               </span>

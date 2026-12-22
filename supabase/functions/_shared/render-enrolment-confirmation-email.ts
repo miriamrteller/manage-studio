@@ -1,3 +1,4 @@
+import { formDocumentForStudio } from "./email-dist/legal/signed-template.js";
 import { applyEnrolmentConfirmationShell, ENROLMENT_CONFIRMATION_SHELLS, type EnrolmentConfirmationVariant } from "./enrolment-confirmation-email-shells/generated.ts";
 import { applyEmailBrand } from "./email-brand.ts";
 import { insertBeforeParagraph, isHttpLink, signInBlockHtml } from "./sign-in-email-block.ts";
@@ -31,6 +32,8 @@ export interface RenderEnrolmentConfirmationInput {
   };
   pendingWaiver: boolean;
   /** tenants.skin: dance studios name the document a health declaration. */
+  /** tenants.health_declaration: the studio's own Forms to sign setting (NULL: its skin's default). */
+  healthDeclarations?: boolean | null;
   vertical?: string | null;
   signUrl?: string;
   /** 3-day sign-in link to the client's page (client-login.ts). Unset: no button. */
@@ -109,7 +112,7 @@ export function renderEnrolmentConfirmationHtml(input: RenderEnrolmentConfirmati
   const lang = languageOf(input.language);
   const variant: EnrolmentConfirmationVariant = !input.pendingWaiver
     ? "confirmed"
-    : input.vertical === "dance-studio"
+    : formDocumentForStudio(input.vertical, { healthDeclarations: input.healthDeclarations }) === "health_declaration"
       ? "pending_health_declaration"
       : "pending_waiver";
   const shell = ENROLMENT_CONFIRMATION_SHELLS[lang][variant];

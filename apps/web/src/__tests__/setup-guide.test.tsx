@@ -42,34 +42,37 @@ vi.mock('@/lib/supabase', () => {
 import i18n from '@/i18n/i18n';
 import { SetupGuideCard, useSetupGuide } from '@/features/setup-guide';
 
-const ids = (v: string) => buildSetupRows(v, EMPTY_FACTS).map((r) => r.id);
+// The three live studios' ticks (22 Dec 2026). Rows come from the ticks, never the skin (audit N5).
+const DANCE = { classes: true, projects: false, appointments: true };
+const PHOTOGRAPHER = { classes: false, projects: true, appointments: true };
+const GENERIC = { classes: false, projects: false, appointments: false };
+const ids = (m: typeof GENERIC) => buildSetupRows(EMPTY_FACTS, m).map((r) => r.id);
 
 describe('setup checklist rows', () => {
-  it('has different rows for dance, photographer and everyone else', () => {
-    expect(ids('dance-studio')).toEqual(['branding', 'levels', 'season', 'classes', 'payments', 'legal', 'test_enrolment']);
-    expect(ids('photographer')).toEqual(['branding', 'packages', 'payments', 'legal', 'leads', 'first_quote']);
-    expect(ids('generic')).toEqual(['branding', 'offerings', 'payments', 'legal', 'leads']);
-    expect(ids('beautician')).toEqual(ids('generic'));
+  it('keeps the rows each live studio sees, from its ticks', () => {
+    expect(ids(DANCE)).toEqual(['branding', 'levels', 'season', 'classes', 'payments', 'legal', 'test_enrolment']);
+    expect(ids(PHOTOGRAPHER)).toEqual(['branding', 'packages', 'payments', 'legal', 'leads', 'first_quote']);
+    expect(ids(GENERIC)).toEqual(['branding', 'offerings', 'payments', 'legal', 'leads']);
     expect(setupFlavour(undefined)).toBe('general');
   });
 
   it('ticks rows from real data', () => {
-    const rows = buildSetupRows('dance-studio', { ...EMPTY_FACTS, hasLogo: true, levels: 2, offerings: 1 });
+    const rows = buildSetupRows({ ...EMPTY_FACTS, hasLogo: true, levels: 2, offerings: 1 }, DANCE);
     expect(rows.filter((r) => r.done).map((r) => r.id)).toEqual(['branding', 'levels', 'classes']);
   });
 
   it('adds "Connect online payments" only for studios on online payment, and ticks it when keys are saved', () => {
-    const off = buildSetupRows('generic', { ...EMPTY_FACTS });
+    const off = buildSetupRows({ ...EMPTY_FACTS }, GENERIC);
     expect(off.map((r) => r.id)).not.toContain('connect_payments');
-    const on = buildSetupRows('generic', { ...EMPTY_FACTS, onlinePayments: true, paymentsReady: true });
+    const on = buildSetupRows({ ...EMPTY_FACTS, onlinePayments: true, paymentsReady: true }, GENERIC);
     expect(on.map((r) => r.id)).toEqual(['branding', 'offerings', 'payments', 'connect_payments', 'legal', 'leads']);
     expect(on.find((r) => r.id === 'connect_payments')?.done).toBe(false);
-    const saved = buildSetupRows('generic', { ...EMPTY_FACTS, onlinePayments: true, paymentsReady: true, paymentsConnected: true });
+    const saved = buildSetupRows({ ...EMPTY_FACTS, onlinePayments: true, paymentsReady: true, paymentsConnected: true }, GENERIC);
     expect(saved.find((r) => r.id === 'connect_payments')?.done).toBe(true);
   });
 
   it('counts skipped rows as resolved, and points at the first open row', () => {
-    const rows = buildSetupRows('photographer', { ...EMPTY_FACTS, hasLogo: true });
+    const rows = buildSetupRows({ ...EMPTY_FACTS, hasLogo: true }, PHOTOGRAPHER);
     const p = setupProgress(rows, ['packages']);
     expect(p).toMatchObject({ resolved: 2, total: 6, complete: false });
     expect(p.next?.id).toBe('payments');
@@ -79,11 +82,11 @@ describe('setup checklist rows', () => {
   });
 
   it('the legal row cannot be skipped: going live depends on it', () => {
-    const rows = buildSetupRows('photographer', { ...EMPTY_FACTS, hasLogo: true });
+    const rows = buildSetupRows({ ...EMPTY_FACTS, hasLogo: true }, PHOTOGRAPHER);
     const p = setupProgress(rows, ['packages', 'payments', 'legal', 'leads', 'first_quote']);
     expect(p.complete).toBe(false);
     expect(p.next?.id).toBe('legal');
-    const done = setupProgress(buildSetupRows('photographer', { ...EMPTY_FACTS, hasLogo: true, legalPublished: true }), [
+    const done = setupProgress(buildSetupRows({ ...EMPTY_FACTS, hasLogo: true, legalPublished: true }, PHOTOGRAPHER), [
       'packages', 'payments', 'leads', 'first_quote',
     ]);
     expect(done.complete).toBe(true);

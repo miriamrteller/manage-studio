@@ -285,8 +285,9 @@ function EvidenceSection() {
       <div className="rounded-lg border border-border bg-muted/30 p-3 space-y-2">
         <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
           <div className="space-y-1">
-            <label className="text-xs font-medium text-muted-foreground">{t('pages.waivers.filter_student')}</label>
+            <label htmlFor="waivers-filter-student" className="text-xs font-medium text-muted-foreground">{t('pages.waivers.filter_student')}</label>
             <input
+              id="waivers-filter-student"
               type="text"
               value={rawStudent}
               onChange={(e) => setRawStudent(e.target.value)}
@@ -295,8 +296,9 @@ function EvidenceSection() {
             />
           </div>
           <div className="space-y-1">
-            <label className="text-xs font-medium text-muted-foreground">{t('pages.waivers.filter_signer_email')}</label>
+            <label htmlFor="waivers-filter-email" className="text-xs font-medium text-muted-foreground">{t('pages.waivers.filter_signer_email')}</label>
             <input
+              id="waivers-filter-email"
               type="text"
               value={rawEmail}
               onChange={(e) => setRawEmail(e.target.value)}
@@ -305,8 +307,8 @@ function EvidenceSection() {
             />
           </div>
           <div className="space-y-1">
-            <label className="text-xs font-medium text-muted-foreground">{t('pages.waivers.filter_class')}</label>
-            <select value={offeringId} onChange={(e) => setOfferingId(e.target.value)} className={selectCls}>
+            <label htmlFor="waivers-filter-class" className="text-xs font-medium text-muted-foreground">{t('pages.waivers.filter_class')}</label>
+            <select id="waivers-filter-class" value={offeringId} onChange={(e) => setOfferingId(e.target.value)} className={selectCls}>
               <option value="">{t('pages.waivers.filter_all')}</option>
               {(offerings ?? []).map((o) => (
                 <option key={o.id} value={o.id}>{o.name}</option>
@@ -315,8 +317,8 @@ function EvidenceSection() {
           </div>
           {teachesClasses && (
           <div className="space-y-1">
-            <label className="text-xs font-medium text-muted-foreground">{t('pages.waivers.filter_term')}</label>
-            <select value={seasonId} onChange={(e) => setSeasonId(e.target.value)} className={selectCls}>
+            <label htmlFor="waivers-filter-term" className="text-xs font-medium text-muted-foreground">{t('pages.waivers.filter_term')}</label>
+            <select id="waivers-filter-term" value={seasonId} onChange={(e) => setSeasonId(e.target.value)} className={selectCls}>
               <option value="">{t('pages.waivers.filter_all')}</option>
               {(seasons ?? []).map((s) => (
                 <option key={s.id} value={s.id}>{s.name}</option>

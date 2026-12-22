@@ -75,6 +75,20 @@ export class BillingAccountService extends BaseService {
     }, 'BillingAccountService.list');
   }
 
+  /** The billing accounts of one family (billing_accounts.account_id): who pays for its children. */
+  static async idsForFamily(tenant: Tenant, familyId: string): Promise<string[]> {
+    return this.withRetry(async () => {
+      const { data, error } = await supabase
+        .from('billing_accounts')
+        .select('id')
+        .eq('tenant_id', tenant.id)
+        .eq('account_id', familyId)
+        .order('created_at', { ascending: true });
+      if (error) throw error;
+      return (data ?? []).map((row) => row.id);
+    }, 'BillingAccountService.idsForFamily');
+  }
+
   static async get(tenant: Tenant, id: string) {
     return this.withRetry(async () => {
       const { data, error } = await supabase

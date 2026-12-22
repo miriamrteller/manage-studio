@@ -109,8 +109,8 @@ These terms, the DPA and any order form are the whole agreement. If a clause is 
 
 ### Awaiting lawyer review (see [AWAITING-LAWYER-REVIEW](AWAITING-LAWYER-REVIEW.md))
 - [[LAWYER: confirm]] OpalSwift is now a registered business (owner, 21 Dec 2026), so "not yet registered" was replaced. The registered business name and number are still to be added once the owner says how they are shown.
-- [[LAWYER: confirm]] Paid plan (owner decision, 21 Dec 2026): section 3 now sets out the price (₪229 a month or ₪2,290 a year), the one-month free trial, the free period for beta studios (30 days' notice and their agreement), automatic renewal, cancelling and failed payments. The beta notice and the parties line no longer say "free". See row 57.
-- [[ACCOUNTANT: confirm]] Whether ₪229 / ₪2,290 include VAT or VAT is added, given OpalSwift's dealer type. Row 57.
+- [[LAWYER: confirm]] Paid plan (owner decision, 21 Dec 2026): section 3 now sets out the price (₪229 a month or ₪2,290 a year), the one-month free trial, the free period for beta studios (30 days' notice and their agreement), automatic renewal, cancelling and failed payments. The beta notice and the parties line no longer say "free". See row 58.
+- [[ACCOUNTANT: confirm]] Whether ₪229 / ₪2,290 include VAT or VAT is added, given OpalSwift's dealer type. Row 58.
 - [[LAWYER: confirm]] Menu name only: "Settings → Security" is now "Settings → Sign-in & security" (the tab was renamed). Nothing else changed. (section on OpalSwift access to your data.)
 
 ### Sources relied on

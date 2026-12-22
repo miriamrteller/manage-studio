@@ -189,3 +189,27 @@ BEGIN
   RAISE NOTICE 'ok  undo removes income, corrects expenses, and allows a fresh import';
 END;
 $$;
+
+-- 7. A payment at 00:30 Israel time on 1 January counts in January, not December.
+SET session_replication_role = replica;
+INSERT INTO payments (person_id, tenant_id, provider, status, pretax_amount_minor, total_amount_minor, paid_at, charge_type)
+SELECT gen_random_uuid(), studio, 'manual', 'succeeded', 10000, 10000, '2026-12-31T22:30:00Z', 'initial' FROM ids;
+SET session_replication_role = origin;
+
+DO $$
+DECLARE
+  v ids%ROWTYPE;
+  v_jan record;
+  v_dec record;
+BEGIN
+  SELECT * INTO v FROM ids;
+  PERFORM pg_temp.act_as(v.admin);
+  SELECT * INTO v_jan FROM get_finance_summary('2027-01-01', '2027-01-31');
+  SELECT * INTO v_dec FROM get_finance_summary('2026-12-01', '2026-12-31');
+  IF v_jan.net_revenue_minor <> 10000 OR v_jan.payment_count <> 1 OR v_dec.net_revenue_minor <> 0 OR v_dec.payment_count <> 0 THEN
+    RAISE EXCEPTION 'FAIL studio day: january % (%), december % (%)',
+      v_jan.net_revenue_minor, v_jan.payment_count, v_dec.net_revenue_minor, v_dec.payment_count;
+  END IF;
+  RAISE NOTICE 'ok  finance summary counts a payment on the studio''s day';
+END;
+$$;

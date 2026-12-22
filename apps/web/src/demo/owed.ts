@@ -15,11 +15,24 @@ function byId(ctx: DemoContext, table: string, id: unknown): Row | undefined {
   return rows(ctx, table).find((row) => row.id === id);
 }
 
-function adminTenant(ctx: DemoContext): string {
+/** The studio, and for a client (not an admin) the people they may see: as the Edge Function. */
+function caller(ctx: DemoContext): { tenantId: string; mine: Set<string> | null } {
   const profile = byId(ctx, 'user_profiles', ctx.user?.id);
-  const roles = (profile?.role as string[] | undefined) ?? [];
-  if (!profile?.tenant_id || !roles.includes('tenant_admin')) throw new DemoRpcError('tenant_admin role required');
-  return profile.tenant_id as string;
+  if (!profile?.tenant_id) throw new DemoRpcError('No studio');
+  const tenantId = profile.tenant_id as string;
+  const roles = (profile.role as string[] | undefined) ?? [];
+  if (roles.includes('tenant_admin')) return { tenantId, mine: null };
+  const accounts = new Set(
+    rows(ctx, 'account_members')
+      .filter((m) => m.tenant_id === tenantId && m.user_profile_id === ctx.user?.id)
+      .map((m) => m.account_id as string),
+  );
+  const mine = new Set(
+    rows(ctx, 'people')
+      .filter((p) => p.tenant_id === tenantId && (p.user_profile_id === ctx.user?.id || accounts.has(p.account_id as string)))
+      .map((p) => p.id as string),
+  );
+  return { tenantId, mine };
 }
 
 function owedByEngagement(ctx: DemoContext, engagement: Row, hasRequest: boolean): number {
@@ -44,9 +57,11 @@ function owedByEngagement(ctx: DemoContext, engagement: Row, hasRequest: boolean
 }
 
 const owed: FunctionHandler = (body, ctx) => {
-  const tenantId = adminTenant(ctx);
+  const { tenantId, mine } = caller(ctx);
   const personId = (body.person_id as string | null | undefined) ?? null;
-  const forClient = (row: Row) => !personId || row.person_id === personId;
+  if (personId && mine && !mine.has(personId)) throw new DemoRpcError('Not your family');
+  const forClient = (row: Row) =>
+    (!personId || row.person_id === personId) && (!mine || mine.has(row.person_id as string));
   const personName = (id: unknown) => ({ name: (byId(ctx, 'people', id)?.name as string | null) ?? null });
   const offeringOf = (row: Row) => byId(ctx, 'offerings', row.offering_id);
 

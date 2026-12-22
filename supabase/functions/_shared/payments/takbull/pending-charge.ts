@@ -39,6 +39,10 @@ export async function insertPendingTakbullPayment(
     currency: string;
     metadata: ChargeMetadata;
     saveCard: boolean;
+    /** Bit (PaymentMethodType 21) instead of the card page. */
+    payWith?: "bit";
+    /** The card page shown inside our checkout (see findReusableTakbullOrder). */
+    embedded?: boolean;
     /** One charge attempt (unique): a renewal month + attempt, or a card link + month. */
     chargeKey?: string | null;
     /** The month (YYYY-MM) a renewal or card-link payment pays. */
@@ -74,7 +78,7 @@ export async function insertPendingTakbullPayment(
       charge_type: metadata.charge_type,
       provider: "takbull",
       provider_payment_ref: ref,
-      payment_method: "card",
+      payment_method: params.payWith === "bit" ? "bit" : "card",
       pretax_amount_minor: Number(metadata.pretax_amount_minor ?? 0),
       vat_rate: Number(metadata.vat_rate ?? 0),
       vat_amount_minor: Number(metadata.vat_amount_minor ?? 0),
@@ -91,7 +95,7 @@ export async function insertPendingTakbullPayment(
   const { error: orderError } = await service.from("takbull_orders").insert({
     payment_id: paymentId,
     tenant_id: metadata.tenant_id,
-    metadata,
+    metadata: params.embedded ? { ...metadata, [EMBEDDED_PAGE_KEY]: "1" } : metadata,
     save_card: params.saveCard,
     charge_key: params.chargeKey ?? null,
     paid_for_period: params.paidForPeriod ?? null,
@@ -113,6 +117,50 @@ export async function insertPendingTakbullPayment(
     currency: currency.toUpperCase(),
   });
   return { paymentId, ref };
+}
+
+/** Marks a Takbull order whose card page was made for our in-checkout window. */
+const EMBEDDED_PAGE_KEY = "takbull_embedded_page";
+
+/** How long an unpaid in-checkout card page is offered again instead of making a new order. */
+export const REUSE_PENDING_ORDER_MS = 15 * 60 * 1000;
+
+/**
+ * An unpaid Takbull card page, made in the last 15 minutes for the same enrolment, charge and
+ * amount, to show again. Pressing Pay twice, going back or reloading then never makes a second
+ * payable order for one charge. Bit orders, project payment requests and pay links never match.
+ */
+export async function findReusableTakbullOrder(
+  service: SupabaseClient,
+  params: { tenantId: string; engagementId: string; chargeType: string; amountMinor: number; currency: string; now?: Date },
+): Promise<{ paymentId: string; uniqId: string } | null> {
+  const since = new Date((params.now ?? new Date()).getTime() - REUSE_PENDING_ORDER_MS).toISOString();
+  const { data: rows, error } = await service
+    .from("payments")
+    .select("id, provider_payment_ref, created_at")
+    .eq("tenant_id", params.tenantId)
+    .eq("engagement_id", params.engagementId)
+    .eq("charge_type", params.chargeType)
+    .eq("provider", "takbull")
+    .eq("status", "pending")
+    .eq("payment_method", "card")
+    .eq("total_amount_minor", params.amountMinor)
+    .eq("currency", params.currency.toUpperCase())
+    .is("job_payment_request_id", null)
+    .gte("created_at", since)
+    .order("created_at", { ascending: false })
+    .limit(5);
+  if (error) throw error;
+  for (const row of rows ?? []) {
+    const ref = row.provider_payment_ref as string;
+    if (!ref || ref.startsWith("takbull_new_")) continue;
+    const order = await loadTakbullOrder(service, row.id as string);
+    const meta = order?.metadata as Record<string, unknown> | undefined;
+    if (order?.uniq_id && order.uniq_id === ref && meta?.[EMBEDDED_PAGE_KEY] === "1") {
+      return { paymentId: row.id as string, uniqId: order.uniq_id };
+    }
+  }
+  return null;
 }
 
 /** The same charge attempt was already sent to Takbull: nothing is charged again. */

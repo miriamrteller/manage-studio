@@ -144,6 +144,14 @@ describe('studio time has one home', () => {
     const matches = (line: string) => /Asia\/Jerusalem/.test(line) || /['"]en-CA['"]/.test(line) && /timeZone|DateTimeFormat|toLocaleDateString/.test(line);
     expect(copiesOutsideHome({ home: STUDIO_TIME_HOME, matches })).toEqual([]);
   });
+
+  it('takes the studio date of an instant only through packages/shared/src/studioTime.ts', () => {
+    const UTC_DAY_OF_NOW = /new Date\(\)\.toISOString\(\)\.(slice\(0, ?10\)|substring\(0, ?10\)|split\(['"]T['"]\)\[0\])/;
+    const UTC_DAY_OF_TIMESTAMP = /(paid|created|issued|starts|ends|sent|updated)_?[aA]t\??\.(slice\(0, ?10\)|substring\(0, ?10\)|split\(['"]T['"]\)\[0\])/;
+    const UTC_DAY_BOUNDARY = /\$\{[^}]+\}T(00:00:00|23:59:59)[^Z+]/;
+    const matches = (line: string) => UTC_DAY_OF_NOW.test(line) || UTC_DAY_OF_TIMESTAMP.test(line) || UTC_DAY_BOUNDARY.test(line);
+    expect(copiesOutsideHome({ home: STUDIO_TIME_HOME, matches })).toEqual([]);
+  });
 });
 
 describe('age has one home', () => {

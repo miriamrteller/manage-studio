@@ -5,11 +5,23 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { NotificationLog } from '@/components/shared/NotificationLog';
 import { NotificationBlastForm } from '@/features/notifications-admin/components/NotificationBlastForm';
 import { ClassRemindersSetting } from '@/features/notifications-admin/components/ClassRemindersSetting';
+import { AutomaticEmailSettings } from '@/features/quotes/components/AutomaticEmailSettings';
+import { useIsReleased } from '@/features/whats-new/useEarlyFeatures';
+import { useHasFeature } from '@/hooks/useHasFeature';
+import { FEATURES } from '@shared/index';
+import { useSearchParams } from 'react-router-dom';
 
 export default function NotificationsPage() {
   const { t } = useTranslation();
   const queryClient = useQueryClient();
-  const [tab, setTab] = useState<'compose' | 'history' | 'reminders'>('compose');
+  // ?tab=reminders opens Automatic emails straight away (the link from Quotes).
+  const [params] = useSearchParams();
+  const [tab, setTab] = useState<'compose' | 'history' | 'reminders'>(
+    params.get('tab') === 'reminders' ? 'reminders' : 'compose',
+  );
+  // All automatic emails in one place (audit C8): the quote emails join the class reminders here.
+  const { hasFeature } = useHasFeature();
+  const quoteEmailsHere = useIsReleased()('automatic_emails_one_place') && hasFeature(FEATURES.billing.quotes);
 
   const handleBlastSent = () => {
     void queryClient.invalidateQueries({ queryKey: ['notificationLog'] });
@@ -35,8 +47,9 @@ export default function NotificationsPage() {
         <TabsContent value="history" className="pt-4">
           <NotificationLog />
         </TabsContent>
-        <TabsContent value="reminders" className="pt-4">
+        <TabsContent value="reminders" className="space-y-4 pt-4">
           <ClassRemindersSetting />
+          {quoteEmailsHere && <AutomaticEmailSettings />}
         </TabsContent>
       </Tabs>
     </div>

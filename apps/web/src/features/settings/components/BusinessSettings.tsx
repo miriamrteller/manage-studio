@@ -1,6 +1,6 @@
 import { useEffect, useId, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { useMutation } from '@tanstack/react-query';
+import { useMutation, useQuery } from '@tanstack/react-query';
 import { EXISTING_STUDIO_PROFILE, type StudioProfile } from '@shared/index';
 import { Button } from '@/components/ui/button';
 import { useTenant } from '@/hooks/useTenant';
@@ -8,6 +8,8 @@ import { supabase } from '@/lib/supabase';
 import queryClient from '@/lib/query-client';
 import { useTenantLegalProfile } from '@/legal/useLegalDocument';
 import { profileOf, workModesOf, type WorkModes } from '../lib/workModes';
+import { useIsReleased } from '@/features/whats-new/useEarlyFeatures';
+import { HEALTH_FUND_KEY, fetchSportsFitness } from '@/features/health-fund/service';
 
 /** Active enrolments, so switching classes off can say they keep running. Never blocks. */
 async function countActiveEnrolments(): Promise<number> {
@@ -36,6 +38,15 @@ export function BusinessSettings() {
   const { data: legal } = useTenantLegalProfile();
   const savedHealth = legal?.healthDeclarations;
   const [health, setHealth] = useState<boolean | undefined>(savedHealth);
+  // "Sports or fitness classes" (owner, 22 Dec 2026): shows Health fund apps under Classes.
+  const sportsReleased = useIsReleased()('health_fund_apps');
+  const sportsQuery = useQuery({
+    queryKey: [...HEALTH_FUND_KEY, 'sports', tenant?.id],
+    enabled: Boolean(tenant?.id) && sportsReleased,
+    queryFn: () => fetchSportsFitness(tenant!.id),
+  });
+  const savedSports = sportsQuery.data;
+  const [sports, setSports] = useState<boolean | undefined>(savedSports);
 
   useEffect(() => {
     if (saved) setDraft(saved);
@@ -43,6 +54,9 @@ export function BusinessSettings() {
   useEffect(() => {
     if (savedHealth !== undefined) setHealth(savedHealth);
   }, [savedHealth]);
+  useEffect(() => {
+    if (savedSports !== undefined) setSports(savedSports);
+  }, [savedSports]);
 
   const save = useMutation({
     mutationFn: async (profile: StudioProfile) => {
@@ -54,6 +68,7 @@ export function BusinessSettings() {
         p_client_booking: profile.clientBooking,
         // Sent only when changed, so a studio that never chose keeps following its field.
         ...(health !== undefined && health !== savedHealth ? { p_health_declaration: health } : {}),
+        ...(sports !== undefined && sports !== savedSports ? { p_sports_fitness: sports } : {}),
       });
       if (error) throw error;
       // Informational only: running enrolments keep running when classes are hidden.
@@ -63,6 +78,8 @@ export function BusinessSettings() {
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: ['tenant'] });
       void queryClient.invalidateQueries({ queryKey: ['tenant-legal-profile'] });
+      void queryClient.invalidateQueries({ queryKey: HEALTH_FUND_KEY });
+      void queryClient.invalidateQueries({ queryKey: ['featureGate'] });
     },
   });
 
@@ -73,7 +90,7 @@ export function BusinessSettings() {
     draft.teachesClasses === saved.teachesClasses &&
     draft.familyAccounts === saved.familyAccounts &&
     draft.clientBooking === saved.clientBooking;
-  const dirty = !sameProfile || health !== savedHealth;
+  const dirty = !sameProfile || health !== savedHealth || sports !== savedSports;
 
   const modes = workModesOf(draft);
   const setMode = (patch: Partial<WorkModes>) => setDraft(profileOf({ ...modes, ...patch }));
@@ -116,6 +133,22 @@ export function BusinessSettings() {
                 <p id={`${id}-families-hint`} className="ms-6 text-xs text-muted-foreground">
                   {t('settings.business.families_hint')}
                 </p>
+                {sports !== undefined && (
+                  <>
+                    <label className="mt-2 flex items-center gap-2">
+                      <input
+                        type="checkbox"
+                        checked={sports}
+                        onChange={(e) => setSports(e.target.checked)}
+                        aria-describedby={`${id}-sports-hint`}
+                      />
+                      <span>{t('settings.business.sports_label')}</span>
+                    </label>
+                    <p id={`${id}-sports-hint`} className="ms-6 text-xs text-muted-foreground">
+                      {t('settings.business.sports_hint')}
+                    </p>
+                  </>
+                )}
               </div>
             )}
           </div>

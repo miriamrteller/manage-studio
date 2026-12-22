@@ -7,6 +7,7 @@ import { managePackagesPath } from '@/features/classes/lib/managePackagesPath';
 import { useTenant } from '@/hooks/useTenant';
 import { canSkipRow, setupFlavour, type SetupRowId } from '../lib/setupChecklist';
 import { legalBlockedKey } from '@/legal/packWording';
+import { useWorkModes } from '@/hooks/useWorkModes';
 import type { SetupGuide as SetupGuideState } from '../hooks/useSetupGuide';
 import { funProgress, newlyDone, ROW_MINUTES } from '../lib/setupFun';
 import { GemBadge } from './Celebration';
@@ -97,6 +98,7 @@ export function SetupGuideCard({
   const tenant = useTenant();
   const vertical = tenant?.vertical;
   const flavour = setupFlavour(vertical);
+  const { families } = useWorkModes();
   const { rows, skipped, progress } = guide;
   const fun = funProgress(progress);
   const levelName = t(`setup_guide.levels.${fun.level}`);
@@ -208,7 +210,7 @@ export function SetupGuideCard({
                 </Link>
                 <p className="text-sm text-muted-foreground">{t(`setup_guide.rows.${key}.hint`)}</p>
                 {row.id === 'legal' && !row.done && (
-                  <p className="text-sm font-medium text-amber-800">{t(legalBlockedKey(vertical))}</p>
+                  <p className="text-sm font-medium text-amber-800">{t(legalBlockedKey(families))}</p>
                 )}
               </div>
               {!row.done &&

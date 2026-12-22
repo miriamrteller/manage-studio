@@ -24,10 +24,19 @@ export interface StudioProfile {
   teachesClasses: boolean
   familyAccounts: boolean
   clientBooking: boolean
+  /** Teaches sports or fitness classes (tenants.sports_fitness). Optional: read where it is needed. */
+  sportsFitness?: boolean
 }
 
 /** opt_in: never switched on by the profile or plan, only by a per-studio override (beta features). */
-export type ProfileGate = 'recurring' | 'project' | 'teaches_classes' | 'family_accounts' | 'client_booking' | 'opt_in'
+export type ProfileGate =
+  | 'recurring'
+  | 'project'
+  | 'teaches_classes'
+  | 'family_accounts'
+  | 'client_booking'
+  | 'sports_fitness'
+  | 'opt_in'
 
 /** A new studio starts general: both payment flows, every switch off. */
 export const GENERAL_PROFILE: StudioProfile = {
@@ -52,6 +61,7 @@ export const PROFILE_GATES: Partial<Record<FeatureKey, ProfileGate>> = {
   [FEATURES.offerings.publicBooking]: 'teaches_classes',
   [FEATURES.scheduling.calendarView]: 'teaches_classes',
   [FEATURES.people.families]: 'family_accounts',
+  [FEATURES.offerings.healthFundApps]: 'sports_fitness',
   [FEATURES.billing.photoShop]: 'opt_in',
   [FEATURES.billing.studioShop]: 'opt_in',
   [FEATURES.billing.takbullTesting]: 'opt_in',
@@ -70,6 +80,8 @@ export function profileHasGate(profile: StudioProfile, gate: ProfileGate): boole
       return profile.familyAccounts
     case 'client_booking':
       return profile.clientBooking
+    case 'sports_fitness':
+      return profile.sportsFitness === true
     case 'opt_in':
       return false
   }

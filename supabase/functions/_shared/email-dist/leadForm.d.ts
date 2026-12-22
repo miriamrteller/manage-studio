@@ -20,8 +20,21 @@ export interface Bilingual {
     he: string;
 }
 export type LeadFormKind = 'classes' | 'photography' | 'general';
-/** Which ready-made set fits the studio. */
-export declare function leadFormKindFor(vertical: string | null | undefined, preset?: string | null): LeadFormKind;
+/** What decides the ready-made set: the studio's own ticks and preset, never its skin. */
+export interface LeadFormKindInput {
+    /** The Classes tick (tenants.teaches_classes). */
+    teachesClasses?: boolean | null;
+    /** tenants.payment_flow: 'project' or 'both' = the Projects tick. */
+    paymentFlow?: string | null;
+    /** tenants.business_preset. */
+    preset?: string | null;
+}
+/**
+ * Which ready-made set fits the studio (audit N8, owner rule 22 Dec 2026: a skin changes
+ * wording only). Classes ticked: the class questions. Projects only: the project questions
+ * (kind of event, date, place, budget). Otherwise the preset decides, as before.
+ */
+export declare function leadFormKindFor(input: LeadFormKindInput): LeadFormKind;
 export type QuestionType = 'short_text' | 'long_text' | 'select' | 'multi_select' | 'number' | 'date';
 export type PresetKey = 'child_name' | 'child_age' | 'child_birth_date' | 'class_interest' | 'experience' | 'preferred_days' | 'event_type' | 'event_date' | 'event_location' | 'budget_range' | 'service_interest' | 'preferred_date';
 /** Lead column a ready-made answer is written to; others go to leads.answers. */
@@ -111,7 +124,18 @@ export interface FormQuestion {
 export interface ClassOption {
     id: string;
     name: string;
+    /** 0 = Sunday. With start_time, tells apart two classes with the same name (audit C18). */
+    day_of_week?: number | null;
+    start_time?: string | null;
 }
+/**
+ * The class's name in a dropdown. When two classes share a name, the day and start time are
+ * added ("Primary · Monday 16:00"), so parents can tell them apart (audit C18).
+ */
+export declare function classOptionLabels(classes: readonly ClassOption[]): Array<{
+    en: string;
+    he: string;
+}>;
 /** The questions shown for this studio, in order: ready-made first, then custom. */
 export declare function formQuestions(config: LeadFormConfig, kind: LeadFormKind, classes?: ClassOption[]): FormQuestion[];
 /**

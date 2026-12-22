@@ -5,6 +5,8 @@ import { useTenant } from '@/hooks/useTenant';
 import { supabase } from '@/lib/supabase';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { SlotPicker } from './SlotPicker';
+import { useIsReleased } from '@/features/whats-new/useEarlyFeatures';
 import { BookingCalendar } from './BookingCalendar';
 import { BookingService, type AvailableSlot } from '../bookingService';
 import { formatAppointmentWhen } from '../lib/formatAppointmentWhen';
@@ -27,6 +29,8 @@ export function BookForClientPanel({ onBooked }: { onBooked: () => void }) {
   const tenant = useTenant();
   const subdomain = tenant?.subdomain ?? '';
   const listId = useId();
+  // Pick a day, pick a time (phase 1), the same as clients see.
+  const dayPicker = useIsReleased()('easy_booking');
   const [open, setOpen] = useState(false);
   const [offeringId, setOfferingId] = useState<string | null>(null);
   const [slot, setSlot] = useState<AvailableSlot | null>(null);
@@ -222,7 +226,10 @@ export function BookForClientPanel({ onBooked }: { onBooked: () => void }) {
         </div>
       )}
 
-      {chosenOffering && subdomain && (
+      {chosenOffering && subdomain && dayPicker && (
+        <SlotPicker subdomain={subdomain} offeringId={chosenOffering} selectedSlot={slot} onSelectSlot={setSlot} />
+      )}
+      {chosenOffering && subdomain && !dayPicker && (
         <BookingCalendar subdomain={subdomain} offeringId={chosenOffering} selectedSlot={slot} onSelectSlot={setSlot} />
       )}
 

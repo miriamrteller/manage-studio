@@ -33,6 +33,7 @@ export const SERVER_MESSAGES: ReadonlyArray<readonly [RegExp, string]> = [
   [/^resume draft (expired|not found)$/i, 'errors.server.saved_form_expired'],
   [/^(invalid or unknown link|waivertoken invalid or expired|missing or invalid waivertoken|invalid or expired state|valid enrolment token is required)$/i, 'errors.server.link_expired'],
   [/^please wait before sending another|^too many (enrolment|waiver) links|^too many links sent/i, 'errors.server.wait_before_resend'],
+  [/^too many tries from this connection$/i, 'errors.server.too_many_tries'],
   [/^too many recipients/i, 'errors.server.too_many_recipients'],
   [/^no recipients selected$|^must provide recipient/i, 'errors.server.no_recipients'],
   [/^no eligible recipients$/i, 'errors.server.no_eligible_recipients'],

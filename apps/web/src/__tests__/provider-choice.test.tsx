@@ -48,11 +48,11 @@ vi.mock('react-i18next', () => ({
 import {
   canChoosePaymentProvider,
   isMonthlyFeesNeedGrowError,
-  monthlyFeesDefaultFor,
   monthlyFeesSupported,
   paymentProviderSwitchAllowed,
 } from '@shared/providerPairing';
 import { providerForMonthlyAnswer } from '../features/settings/components/PaymentProviderChoice';
+import { monthlyFeesForFlow } from '../features/platform/lib/studioSetupForm';
 import { OfflinePaymentsSettingsForm } from '../features/settings/components/OfflinePaymentsSettingsForm';
 import { bundledProviderChoices } from '../features/settings/components/BundledPaymentsSettings';
 import { ClassForm } from '../features/classes/components/ClassForm';
@@ -84,11 +84,11 @@ describe('rules', () => {
     expect(canChoosePaymentProvider({ payment_provider: 'icount', invoicing_provider: 'icount' }, false)).toBe(false);
   });
 
-  it('"monthly fees?" is pre-filled by studio type, and decides the providers', () => {
-    expect(monthlyFeesDefaultFor('dance-studio')).toBe(true);
-    expect(monthlyFeesDefaultFor('photographer')).toBe(false);
-    expect(monthlyFeesDefaultFor('beautician')).toBe(false);
-    expect(monthlyFeesDefaultFor('generic')).toBeNull();
+  it('"monthly fees?" follows the payment way, never the skin, and decides the providers', () => {
+    // Live studios (22 Dec 2026): dance pays monthly, photographer per project, generic monthly.
+    expect(monthlyFeesForFlow('recurring')).toBe(true);
+    expect(monthlyFeesForFlow('project')).toBe(false);
+    expect(monthlyFeesForFlow('both')).toBe(true);
     expect(providerForMonthlyAnswer(true, 'ypay')).toBe('ypay');
     expect(providerForMonthlyAnswer(true, 'invoice4u')).toBe('ypay');
     expect(providerForMonthlyAnswer(true, 'grow')).toBe('grow');

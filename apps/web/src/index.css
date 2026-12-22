@@ -303,7 +303,8 @@
   .alert-error {
     @apply alert;
     background-color: var(--color-error-light);
-    color: var(--color-error);
+    /* The darker red: the plain one is under 4.5:1 on the light red (WCAG AA). */
+    color: var(--color-error-hover);
     border: 1px solid var(--color-error);
   }
 

@@ -12,6 +12,7 @@ import { GrowPaymentShell } from './GrowPaymentShell';
 import { IcountPaymentShell } from './IcountPaymentShell';
 import { Invoice4uPaymentShell } from './Invoice4uPaymentShell';
 import { TakbullBitButton } from './TakbullBitButton';
+import { TakbullPaymentShell } from './TakbullPaymentShell';
 import { YpayRedirectShell } from './YpayRedirectShell';
 import { isMockHostedPaymentPage } from '@/lib/tenantProviderRouting';
 import { OfflinePaymentNotice } from './OfflinePaymentNotice';
@@ -363,8 +364,7 @@ function ProviderCheckoutShellBody({
 
   if (paymentProvider === 'takbull' && pageUrl) {
     return (
-      <GrowPaymentShell
-        provider="takbull"
+      <TakbullPaymentShell
         engagementId={engagementId}
         pageUrl={pageUrl}
         enrolmentToken={enrolmentToken}

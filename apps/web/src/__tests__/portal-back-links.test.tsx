@@ -143,7 +143,9 @@ describe('/pay/:token after paying', () => {
     payRequest.status = 'sent';
     renderPay();
     expect(await screen.findByRole('button', { name: 'Pay now' })).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Sign in to see my bookings' })).toBeInTheDocument();
+    // A plain link under Pay now, not a second button (audit C22).
+    expect(screen.getByRole('link', { name: 'Sign in to see my bookings' })).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Sign in to see my bookings' })).toBeNull();
   });
 });
 
@@ -254,7 +256,7 @@ describe('menu per vertical', () => {
       '/admin',
       '/admin/leads', '/admin/leads/get', '/admin/leads/settings',
       '/admin/people', '/admin/people/families', '/admin/people/notifications',
-      '/admin/classes', '/admin/classes/levels', '/admin/classes/seasons', '/admin/classes/teachers', '/admin/classes/cards',
+      '/admin/classes', '/admin/classes/levels', '/admin/classes/seasons', '/admin/classes/teachers', '/admin/classes/cards', '/admin/classes/health-funds',
       ...bookings,
       '/admin/shop/studio',
       ...finance,

@@ -16,7 +16,8 @@ import { studioDate } from '@shared/studioTime';
  * Each block is saved straight away (no page Save), and get_available_slots /
  * create_scheduling_hold already skip blocks.
  */
-export function BlockedTimesEditor({ tenant }: { tenant: Tenant }) {
+/** takesRequests: clients send a request for a day (Projects), so the hint talks about days. */
+export function BlockedTimesEditor({ tenant, takesRequests = false }: { tenant: Tenant; takesRequests?: boolean }) {
   const { t, i18n } = useTranslation();
   const qc = useQueryClient();
   const locale = localeFor(i18n.language);
@@ -74,7 +75,7 @@ export function BlockedTimesEditor({ tenant }: { tenant: Tenant }) {
     <section className="card space-y-4 border border-gray-200 p-4" data-testid="blocked-times">
       <div className="space-y-1">
         <h2 className="text-lg font-semibold">{t('scheduling.booking.blocks_title')}</h2>
-        <p className="text-sm text-gray-500">{t('scheduling.booking.blocks_hint')}</p>
+        <p className="text-sm text-gray-500">{t(takesRequests ? 'scheduling.booking.blocks_hint_requests' : 'scheduling.booking.blocks_hint')}</p>
       </div>
 
       <div className="flex flex-wrap items-end gap-3">

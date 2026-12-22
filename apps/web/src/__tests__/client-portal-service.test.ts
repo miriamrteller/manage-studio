@@ -163,8 +163,8 @@ describe('ClientPortalService.listBookings (My bookings for appointment clients)
     const now = new Date('2026-11-13T12:00:00Z');
     const sorted = sortBookings(
       [
-        { engagementId: 'a', startsAt: '2026-11-01T10:00:00Z', status: 'active', serviceName: null },
-        { engagementId: 'b', startsAt: '2026-11-20T10:00:00Z', status: 'active', serviceName: null },
+        { engagementId: 'a', startsAt: '2026-11-01T10:00:00Z', status: 'active', serviceName: null, offeringId: null },
+        { engagementId: 'b', startsAt: '2026-11-20T10:00:00Z', status: 'active', serviceName: null, offeringId: null },
       ],
       now,
     );

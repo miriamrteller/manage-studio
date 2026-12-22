@@ -1,6 +1,6 @@
 import { useMemo, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
-import { useSearchParams } from 'react-router-dom';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import { FEATURES } from '@shared/index';
 import { useClasses } from '@/features/classes/hooks';
 import { useTenant } from '@/hooks/useTenant';
@@ -10,6 +10,22 @@ import { PublicScheduleCalendar } from '@/features/scheduling/components/PublicS
 import { cn } from '@/lib/utils';
 import type { PublicOffering } from '@/schemas';
 import { currencyOf } from '@shared/currency';
+import { useQuery } from '@tanstack/react-query';
+import { supabase } from '@/lib/supabase';
+import { useIsReleased } from '@/features/whats-new/useEarlyFeatures';
+import { formatClassAgeRange } from '@/features/classes/lib/formatClassAgeRange';
+
+/** Classes by age, youngest first; classes with no age last (audit C19). */
+function groupByAge(offerings: PublicOffering[], label: (o: PublicOffering) => string | null) {
+  const groups = new Map<string, { label: string | null; min: number; items: PublicOffering[] }>();
+  for (const o of offerings) {
+    const key = `${o.min_age ?? ''}-${o.max_age ?? ''}`;
+    const group = groups.get(key) ?? { label: label(o), min: o.min_age ?? o.max_age ?? Number.MAX_SAFE_INTEGER, items: [] };
+    group.items.push(o);
+    groups.set(key, group);
+  }
+  return [...groups.values()].sort((a, b) => a.min - b.min);
+}
 
 type ClassesView = 'calendar' | 'list';
 
@@ -34,6 +50,7 @@ type ClassesView = 'calendar' | 'list';
 export function ClassesList() {
   const { t } = useTranslation();
   const tenant = useTenant();
+  const navigate = useNavigate();
   const { classLabels } = useEntityLabels();
   const { classes, isLoading, error } = useClasses();
 
@@ -60,6 +77,31 @@ export function ClassesList() {
     setSearchParams(next);
   };
   const activeView: ClassesView = calendarEnabled && !showingChosen ? view : 'list';
+
+  // Grouped by age, places left on each class, the address once (audit C19).
+  const placesShown = useIsReleased()('class_places_left');
+  const subdomain = tenant?.subdomain ?? '';
+  const placesQuery = useQuery({
+    queryKey: ['public-class-places', subdomain],
+    enabled: placesShown && !!subdomain,
+    queryFn: async () => {
+      const { data, error: placesError } = await supabase.rpc('get_public_class_places', { p_subdomain: subdomain });
+      if (placesError) throw placesError;
+      const rows = (data ?? []) as Array<{ offering_id: string; places_left: number }>;
+      return new Map<string, number>(rows.map((row) => [row.offering_id, row.places_left]));
+    },
+  });
+  const locations = new Set(offerings.map((o) => o.location?.trim()).filter(Boolean));
+  const sharedLocation = placesShown && locations.size === 1 && offerings.every((o) => o.location?.trim()) ? [...locations][0] : null;
+  const ageGroups = placesShown ? groupByAge(offerings, (o) => formatClassAgeRange(t, o.min_age, o.max_age)) : null;
+  const card = (classItem: PublicOffering) => (
+    <ClassCard
+      class={classItem}
+      currency={currencyOf(tenant?.currency)}
+      placesLeft={placesQuery.data?.get(classItem.id)}
+      hideLocation={!!sharedLocation}
+    />
+  );
 
   return (
     <section>
@@ -116,20 +158,47 @@ export function ClassesList() {
         <EmptyState
           title={t('pages.classes.no_classes_title', { entity: classLabels.plural })}
           message={t('pages.classes.no_classes_message', { entity: classLabels.plural.toLowerCase() })}
-          actionLabel={t('pages.classes.contact_support')}
-          onAction={() => window.open('mailto:support@creativeballetacademy.com')}
+          actionLabel={t('pages.home.cta_enquiry')}
+          onAction={() => navigate('/inquire')}
         />
       )}
 
       {/* List view: render classes as cards */}
-      {!error && !isLoading && activeView === 'list' && offerings.length > 0 && (
+      {!error && !isLoading && activeView === 'list' && offerings.length > 0 && sharedLocation && (
+        <p className="mb-4 text-sm text-gray-700">
+          <span className="font-semibold">{t('pages.classes.location')}:</span> {sharedLocation}
+        </p>
+      )}
+      {!error && !isLoading && activeView === 'list' && offerings.length > 0 && !ageGroups && (
         <ul className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
           {offerings.map((classItem) => (
-            <li key={classItem.id}>
-              <ClassCard class={classItem} currency={currencyOf(tenant?.currency)} />
-            </li>
+            <li key={classItem.id}>{card(classItem)}</li>
           ))}
         </ul>
+      )}
+      {!error && !isLoading && activeView === 'list' && offerings.length > 0 && ageGroups && (
+        <div className="space-y-8">
+          {ageGroups.map((group) => (
+            <section key={group.label ?? 'any'} aria-label={group.label ? t('pages.classes.ages_group', { ages: group.label }) : t('pages.classes.any_age')}>
+              {ageGroups.length > 1 && (
+                <h2 className="mb-3 text-lg font-semibold">
+                  {group.label ? (
+                    <>
+                      {t('pages.classes.ages')}: <bdi dir="ltr">{group.label}</bdi>
+                    </>
+                  ) : (
+                    t('pages.classes.any_age')
+                  )}
+                </h2>
+              )}
+              <ul className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
+                {group.items.map((classItem) => (
+                  <li key={classItem.id}>{card(classItem)}</li>
+                ))}
+              </ul>
+            </section>
+          ))}
+        </div>
       )}
     </section>
   );

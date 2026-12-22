@@ -120,6 +120,7 @@ export async function sendRenderedEmail(
       },
       pendingWaiver: Boolean(variables.pendingWaiver),
       vertical: renderInput.vertical ?? null,
+      healthDeclarations: renderInput.healthDeclarations ?? null,
       signUrl: str(variables.signUrl) || undefined,
       signInUrl: str(variables.signInUrl) || undefined,
       deadlineDate: str(variables.deadlineDate) || undefined,
@@ -140,6 +141,7 @@ export async function sendRenderedEmail(
       variables: Object.fromEntries(
         Object.entries(variables).filter((entry): entry is [string, string] => typeof entry[1] === "string"),
       ),
+      vertical: renderInput.vertical ?? null,
     });
     // The studio's own words (owner, 17 Dec 2026).
     html = applyOwnWordsAfterGreeting(rendered.html, { message: str(variables.ownMessage), signoff: str(variables.ownSignoff) });
@@ -159,6 +161,7 @@ export async function sendRenderedEmail(
       language: languageOf(renderInput.language),
       schoolName: renderInput.schoolName,
       vertical: renderInput.vertical ?? null,
+      healthDeclarations: renderInput.healthDeclarations ?? null,
       recipientName: str(variables.recipientName) || str(variables.studentName, "there"),
       className: str(variables.className) || str(variables.enrolledClassName),
       signUrl: str(variables.signUrl, "#"),

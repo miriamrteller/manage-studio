@@ -1,3 +1,4 @@
+import { StillToPayBar } from '@/components/shared/StillToPayBar';
 import { PersonConsentPanel } from '@/components/legal/PersonConsentPanel';
 import { useState, type ReactNode } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
@@ -20,6 +21,10 @@ import { formatDueDate } from '../lib/jobPaymentFormat';
 import { JOB_STATUS_BADGE, jobStatusKey } from '../lib/jobStatus';
 import { ClientJobGalleryCard } from './ClientJobGalleryCard';
 import { ClientPhotoShop } from './ClientPhotoShop';
+import { ClientBookingChange } from './ClientBookingChange';
+import { useQuery } from '@tanstack/react-query';
+import { useIsReleased } from '@/features/whats-new/useEarlyFeatures';
+import { ChangeBookingService } from '@/features/scheduling/changeBookingService';
 import { formatCurrency, localeFor } from '@shared/format';
 import { isCollectable, outstandingMinor } from '@shared/jobPaymentRequestState';
 import { STUDIO_TIME_ZONE } from '@shared/studioTime';
@@ -165,7 +170,7 @@ export function ClientPortal() {
     <div className="space-y-8">
       <section className="flex flex-wrap items-start justify-between gap-4">
         <div>
-          <h2 className="text-2xl font-bold text-primary mb-2">{t('pages.client_portal.title')}</h2>
+          <h1 className="text-2xl font-bold text-primary mb-2">{t('pages.client_portal.title')}</h1>
           <p className="text-gray-600">{t('pages.client_portal.subtitle')}</p>
         </div>
         <div className="flex flex-wrap gap-2">
@@ -219,32 +224,23 @@ function ToPayNotice({
   currency: string;
   onSeeAll: () => void;
 }) {
-  const { t, i18n } = useTranslation();
+  const { t } = useTranslation();
   const open = requests.filter((r) => isCollectable(r.status));
   if (open.length === 0) return null;
-  const total = outstandingMinor(open);
   const only = open.length === 1 ? open[0] : null;
   return (
-    <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-amber-200 bg-amber-50 px-4 py-3">
-      <p className="font-medium text-amber-900">
-        {t('pages.client_portal.to_pay_notice', {
-          amount: formatCurrency(total, open[0].currency || currency, i18n.language),
-        })}
-      </p>
-      {only ? (
-        <Button
-          size="sm"
-          variant="primary"
-          onClick={() => window.location.assign(JobPaymentService.payUrlFor(only.public_token))}
-        >
-          {t('pages.jobs.client_portal.pay')}
-        </Button>
-      ) : (
-        <Button size="sm" variant="primary" onClick={onSeeAll}>
-          {t('pages.client_portal.to_pay_see')}
-        </Button>
-      )}
-    </div>
+    <StillToPayBar
+      amountMinor={outstandingMinor(open)}
+      currency={open[0].currency || currency}
+      action={
+        only
+          ? {
+              label: t('pages.jobs.client_portal.pay'),
+              onClick: () => window.location.assign(JobPaymentService.payUrlFor(only.public_token)),
+            }
+          : { label: t('pages.client_portal.to_pay_see'), onClick: onSeeAll }
+      }
+    />
   );
 }
 
@@ -275,6 +271,16 @@ function ShootCaption({ shoot }: { shoot: ClientShoot }) {
 
 function BookingsSection({ bookings }: { bookings: ClientBooking[] }) {
   const { t, i18n } = useTranslation();
+  const tenant = useTenant();
+  // Clients move or cancel their own booking (owner, 21 Dec 2026, phase 3).
+  const canChange = useIsReleased()('client_change_booking') && Boolean(tenant?.subdomain);
+  const anyUpcoming = bookings.some((b) => new Date(b.startsAt).getTime() > Date.now());
+  const { data: lateCancelHours } = useQuery({
+    queryKey: ['bookingLateCancelHours', tenant?.id],
+    queryFn: () => ChangeBookingService.lateCancelHours(),
+    enabled: canChange && anyUpcoming,
+    staleTime: 5 * 60 * 1000,
+  });
   return (
     <section aria-labelledby="client-bookings-heading">
       <div className="mb-4 flex flex-wrap items-baseline justify-between gap-2">
@@ -300,6 +306,9 @@ function BookingsSection({ bookings }: { bookings: ClientBooking[] }) {
               <span className="text-gray-500">
                 {t(`scheduling.appointments.status_${booking.status}`, { defaultValue: booking.status })}
               </span>
+              {canChange && tenant?.subdomain && lateCancelHours !== undefined && (
+                <ClientBookingChange booking={booking} subdomain={tenant.subdomain} lateCancelHours={lateCancelHours} />
+              )}
             </li>
           ))}
         </ul>

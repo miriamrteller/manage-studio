@@ -53,6 +53,23 @@ export function formatDate(
 }
 
 /**
+ * A calendar day stored as "YYYY-MM-DD" (a season's start, a VAT period's end), shown in words:
+ * "1 Sept 2026" / "1 בספט׳ 2026". Read as that day itself, so no time zone can move it.
+ */
+export function formatCalendarDay(day: string, locale = 'he-IL', options?: Intl.DateTimeFormatOptions): string {
+  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(day)
+  if (!match) return day
+  const [, y, m, d] = match
+  return new Intl.DateTimeFormat(locale, {
+    day: 'numeric',
+    month: 'short',
+    year: 'numeric',
+    ...options,
+    timeZone: 'UTC',
+  }).format(new Date(Date.UTC(Number(y), Number(m) - 1, Number(d))))
+}
+
+/**
  * Israeli phone number formatting
  * Ensures +972 prefix format
  */

@@ -14,8 +14,10 @@ const { rows, modalProps } = vi.hoisted(() => ({
   modalProps: { current: null as Record<string, unknown> | null },
 }));
 
+vi.mock('@/features/scheduling/hooks/useIsNarrowViewport', () => ({ useIsNarrowViewport: () => false }));
 vi.mock('@/hooks/useTenant', () => ({
-  useTenant: () => ({ id: 't1', currency: 'ILS' }),
+  // Appointments not ticked: no booking hours on the page (they follow the ticks).
+  useTenant: () => ({ id: 't1', currency: 'ILS', profile: { paymentFlow: 'recurring', teachesClasses: false, familyAccounts: false, clientBooking: false } }),
   useTenantQuery: () => ({ tenant: { id: 't1', currency: 'ILS' }, isLoading: false }),
 }));
 vi.mock('@/hooks/useEntityLabels', () => ({

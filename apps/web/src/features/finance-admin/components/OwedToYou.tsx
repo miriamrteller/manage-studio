@@ -13,6 +13,7 @@ import { useOwed } from '../hooks/useOwed';
 import { filterOwedClients, owedTotalMinor, type OwedClient, type OwedSort } from '@shared/owed';
 import { OwedItemRow, owedDate } from './OwedItemRow';
 import { currencyOf } from '@shared/currency';
+import { HealthFundOwed } from '@/features/health-fund/components/HealthFundOwed';
 
 /**
  * Finance > Owed to you (owner, 16 Dec 2026: "how do I check how much someone owes? We need a
@@ -91,6 +92,8 @@ export function OwedToYou() {
           )}
         </>
       )}
+
+      <HealthFundOwed />
     </div>
   );
 }
