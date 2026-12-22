@@ -1,3 +1,4 @@
+import type { TFunction } from 'i18next';
 import { useId, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Badge } from '@/components/ui/badge';
@@ -159,7 +160,7 @@ export function ShopProducts() {
   );
 }
 
-function sizeSummary(t: (k: string, o?: Record<string, unknown>) => string, v: ShopVariant): string {
+function sizeSummary(t: TFunction, v: ShopVariant): string {
   if (v.stock == null) return v.label;
   if (v.stock === 0) return t('studio_shop.items.size_sold_out', { size: v.label });
   return t('studio_shop.items.size_stock', { size: v.label, count: v.stock });

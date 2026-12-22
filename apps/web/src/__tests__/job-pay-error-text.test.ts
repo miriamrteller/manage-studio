@@ -1,7 +1,9 @@
+import type { TFunction } from 'i18next';
 import { describe, expect, it } from 'vitest';
 import { payErrorText } from '@/features/jobs/lib/jobPaymentFormat';
 
-const t = (key: string, opts?: Record<string, string>) => (opts?.studio ? `${key}|${opts.studio}` : key);
+const t = ((key: string, opts?: Record<string, string>) =>
+  (opts?.studio ? `${key}|${opts.studio}` : key)) as unknown as TFunction;
 
 describe('payErrorText (client pay page)', () => {
   it('never shows a raw "Internal error"', () => {
