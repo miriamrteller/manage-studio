@@ -11,7 +11,7 @@ export function formatDueDate(isoDate: string | null, language: string): string 
       month: 'short',
       year: 'numeric',
       timeZone: STUDIO_TIME_ZONE,
-    }).format(new Date(`${isoDate.slice(0, 10)}T00:00:00`));
+    }).format(new Date(`${isoDate.slice(0, 10)}T12:00:00Z`));
   } catch {
     return isoDate;
   }

@@ -25,7 +25,8 @@ import { useTenant } from '@/hooks/useTenant';
 import { PersonConsentPanel } from '@/components/legal/PersonConsentPanel';
 import { PortalClassCards } from '@/features/class-cards/components/PortalClassCards';
 import { PortalShop, type ShopPerson } from '@/features/shop/components/PortalShop';
-import { formatCurrency } from '@shared/format';
+import { formatCurrency, formatDate } from '@shared/format';
+import { STUDIO_TIME_ZONE } from '@shared/studioTime';
 import { CLIENT_PORTAL_PATH } from '@shared/appPaths';
 import { isMinor } from '@shared/age';
 
@@ -166,9 +167,9 @@ export function ParentPortal() {
 
       <section className="flex flex-wrap items-start justify-between gap-4">
         <div>
-          <h2 className="text-2xl font-bold text-primary mb-2">
+          <h1 className="text-2xl font-bold text-primary mb-2">
             {t('pages.portal_dashboard')}
-          </h2>
+          </h1>
           <p className="text-gray-600">{t('pages.portal.subtitle')}</p>
         </div>
         <div className="flex flex-wrap gap-2">
@@ -346,13 +347,15 @@ export function ParentPortal() {
                   <tr key={payment.id} className="border-t border-gray-100">
                     <td className="px-4 py-2 text-gray-700">
                       {payment.paid_at
-                        ? new Date(payment.paid_at).toLocaleDateString(localeFor(i18n.language))
+                        ? formatDate(payment.paid_at, localeFor(i18n.language), { month: 'short', timeZone: STUDIO_TIME_ZONE })
                         : '—'}
                     </td>
                     <td className="px-4 py-2 font-medium text-gray-900">
                       {formatCurrency(payment.total_amount_minor, payment.currency, i18n.language)}
                     </td>
-                    <td className="px-4 py-2 capitalize text-gray-700">{payment.status}</td>
+                    <td className="px-4 py-2 text-gray-700">
+                      {t(`finance.payment_status.${payment.status}`, { defaultValue: payment.status })}
+                    </td>
                     <td className="px-4 py-2 text-gray-600">
                       {payment.external_document_number ? (
                         payment.invoice_url ? (

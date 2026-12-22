@@ -17,6 +17,21 @@ import { formatCurrency } from '@shared/format';
 
 const columnHelper = createColumnHelper<Person>();
 
+/** The person asked not to get studio emails (the same test the email blast uses). */
+function optedOut(prefs: StudentsListContactPrefs | undefined): boolean {
+  return prefs?.email_opted_in === false || prefs?.notify_announcements === false;
+}
+
+/** How to reach a client: their own email, else their family's email, else the family's phone (audit C3). */
+function contactFor(person: Person, family: StudentsListFamily | undefined): string | null {
+  return (
+    person.email?.trim() ||
+    family?.contact_email?.trim() ||
+    family?.contact_phone?.trim() ||
+    null
+  );
+}
+
 /** Column definitions for the Students (or photographer Clients) table. */
 export function useStudentsListColumns({
   withoutClasses,
@@ -92,10 +107,19 @@ export function useStudentsListColumns({
       columnHelper.accessor('name', {
         header: t('pages.people.name_label'),
         cell: ({ row }) => {
-          const email = row.original.email?.trim();
+          const email = contactFor(
+            row.original,
+            row.original.account_id ? familyMap.get(row.original.account_id) : undefined,
+          );
           return (
             <>
               <span className="font-medium">{row.original.name}</span>
+              {/* Only people who opted out of studio emails are marked (audit C13). */}
+              {optedOut(contactPrefsMap.get(row.original.id)) && (
+                <span className="ms-2 rounded bg-gray-100 px-1.5 py-0.5 text-xs text-gray-700">
+                  {t('pages.students.no_emails')}
+                </span>
+              )}
               {/* Phones: the email column is hidden, so show the email under the name. */}
               {email && (
                 <span className="block break-all text-xs text-gray-500 sm:hidden" dir="ltr">
@@ -108,9 +132,12 @@ export function useStudentsListColumns({
       }),
       columnHelper.accessor('email', {
         id: 'email',
-        header: t('pages.people.email_label'),
-        cell: (info) => {
-          const email = info.getValue()?.trim();
+        header: t('pages.people.contact_label'),
+        cell: ({ row }) => {
+          const email = contactFor(
+            row.original,
+            row.original.account_id ? familyMap.get(row.original.account_id) : undefined,
+          );
           return email ? (
             <span className="break-all" dir="ltr">{email}</span>
           ) : (
@@ -185,24 +212,6 @@ export function useStudentsListColumns({
             <span className="text-gray-400 text-xs">—</span>
           );
         },
-      }),
-      columnHelper.accessor('id', {
-        id: 'notifications',
-        header: t('pages.students.notifications_column'),
-        cell: ({ row }) => {
-          const cp = contactPrefsMap.get(row.original.id);
-          if (!cp) return <span className="text-gray-400 text-xs">—</span>;
-          const channel = cp.preferred_channel;
-          if (channel === 'whatsapp') {
-            return (
-              <span className="flex items-center gap-1 text-xs text-green-700">
-                💬 WhatsApp{cp.whatsapp_verified ? ' ✓' : ''}
-              </span>
-            );
-          }
-          return <span className="text-xs text-blue-700">✉ {t('pages.students.email_channel')}</span>;
-        },
-        size: 120,
       }),
       columnHelper.display({
         id: 'actions',

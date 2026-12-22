@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/button';
 import { supabase } from '@/lib/supabase';
 import { friendlyError } from '@/lib/userError';
+import { studioDate } from '@shared/studioTime';
 
 interface TotpFactor {
   id: string;
@@ -52,7 +53,7 @@ export function TwoFactorSettings({ onEnabled }: { onEnabled?: () => void } = {}
   const startEnrolment = async () => {
     setBusy(true);
     setMessage(null);
-    const { data, error } = await mfa.enroll({ factorType: 'totp', friendlyName: `OpalSwift ${new Date().toISOString().slice(0, 10)}` });
+    const { data, error } = await mfa.enroll({ factorType: 'totp', friendlyName: `OpalSwift ${studioDate()}` });
     setBusy(false);
     if (error || !data) {
       setMessage(friendlyError(error, t));

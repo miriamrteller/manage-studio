@@ -6,7 +6,8 @@ import { useJob } from '../hooks/useJobs';
 import { JOB_STATUSES, type JobRow, type JobStatus } from '../services/jobService';
 import { fromDateTimeLocal, jobStatusKey, toDateTimeLocal } from '../lib/jobStatus';
 import { safeGalleryUrl } from '../lib/galleryUrl';
-import { JobGalleryReleaseBadge } from './JobGalleryLink';
+import { JobGalleryGate } from './JobGalleryGate';
+import { currencyOf } from '@shared/currency';
 import { usePhotoShopEnabled } from '../hooks/usePhotoShop';
 import { PhotoShopService } from '../services/photoShopService';
 import { friendlyError } from '@/lib/userError';
@@ -36,7 +37,7 @@ function OpenGalleryButton({ url }: { url: string }) {
 
 /** Editable job fields: status, schedule, location, notes, gallery link. */
 export function JobDetailsForm({ job }: { job: JobRow }) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const { updateDetails, updateSchedule, isUpdatingDetails, isUpdatingSchedule } = useJob(job.engagement_id);
 
   const [status, setStatus] = useState<JobStatus>(job.job_status);
@@ -161,9 +162,11 @@ export function JobDetailsForm({ job }: { job: JobRow }) {
           <div id="job-gallery-url-status" className="mt-1 flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
             {galleryUrl.trim() && !safeGalleryUrl(galleryUrl) ? (
               <span className="text-error">{t('pages.jobs.gallery_url_invalid')}</span>
-            ) : (
-              <JobGalleryReleaseBadge engagementId={job.engagement_id} />
-            )}
+            ) : null}
+          </div>
+          {/* One gallery box (audit C5): the link above, its locked or shared state here. */}
+          <div className="mt-2">
+            <JobGalleryGate engagementId={job.engagement_id} currency={currencyOf(job.currency)} language={i18n.language} />
           </div>
         </div>
         <div className="sm:col-span-2">

@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import { packageBookingMode, type PackageBookingInput } from '@shared/packageBooking';
 import { formatDuration } from '@/lib/formatDuration';
 import { useTranslation } from 'react-i18next';
 import { Link, useNavigate } from 'react-router-dom';
@@ -79,7 +80,8 @@ export default function HomePage() {
   const classPreview = ((classes as PublicOffering[]) ?? []).slice(0, PREVIEW_COUNT);
   // Every package shows; one that can't be booked instantly online gets Enquire (package filled in).
   const services = offerings.slice(0, SERVICE_COUNT);
-  const canBook = (o: { online_booking: boolean }) => takesRequests || o.online_booking;
+  // Book a time or ask for a quote both start on /book; an enquiry opens the enquiry form.
+  const canBook = (o: PackageBookingInput) => packageBookingMode(o, takesRequests) !== 'enquire';
   const profile = legal?.profile ?? {};
   const address = legal?.published ? profile.address : undefined;
   const phone = legal?.published ? profile.phone : undefined;

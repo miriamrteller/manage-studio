@@ -25,6 +25,8 @@ import { friendlyError } from '@/lib/userError';
 import { majorToMinor, minorToMajor } from '@shared/money';
 import { currencyOf } from '@shared/currency';
 import { DEFAULT_CURRENCY } from '@shared/currency';
+import { packageBookingMode } from '@shared/packageBooking';
+import { useIsReleased } from '@/features/whats-new/useEarlyFeatures';
 
 /** A new package from Ask OpalSwift: every field optional and still editable. */
 export interface PackagePrefill {
@@ -58,6 +60,8 @@ interface ServiceFormState {
   online_booking: boolean;
   price_display: PriceDisplay;
   deposit_percent: number;
+  /** How clients book this package (projects studios). */
+  booking_mode: 'book' | 'quote';
 }
 
 /** The deposit quotes use unless a package says otherwise (quoteDraft's default). */
@@ -75,6 +79,7 @@ const EMPTY_FORM: ServiceFormState = {
   online_booking: true,
   price_display: 'show',
   deposit_percent: USUAL_DEPOSIT_PERCENT,
+  booking_mode: 'quote',
 };
 
 export default function BookingServicesPage() {
@@ -90,6 +95,9 @@ export default function BookingServicesPage() {
   // which the Book page uses when the studio takes Appointments and not Projects (shoot requests).
   const { projects, appointments } = useWorkModes();
   const instantBooking = appointments && !projects;
+  // Projects studios choose per package: pick a time, or ask for a quote (owner, 22 Dec 2026).
+  const isReleased = useIsReleased();
+  const chooseMode = projects && appointments && isReleased('package_booking_mode');
 
   const [form, setForm] = useState<ServiceFormState | null>(null);
   // Ask OpalSwift's "Fill it in for me" lands here with a new package filled in; the admin saves it.
@@ -131,6 +139,8 @@ export default function BookingServicesPage() {
       online_booking: svc.online_booking,
       price_display: svc.price_display,
       deposit_percent: svc.deposit_percent ?? USUAL_DEPOSIT_PERCENT,
+      // Starts on what the package does today (owner, 22 Dec 2026).
+      booking_mode: packageBookingMode(svc, projects) === 'quote' ? 'quote' : 'book',
     });
   }
 
@@ -152,6 +162,11 @@ export default function BookingServicesPage() {
         is_public: form.is_public,
         price_display: form.price_display,
         ...(instantBooking ? { online_booking: form.online_booking } : {}),
+        ...(chooseMode
+          ? form.booking_mode === 'quote'
+            ? { quote_request: true }
+            : { quote_request: false, online_booking: true }
+          : {}),
         ...(projects
           ? { deposit_percent: Math.min(100, Math.max(0, Math.round(form.deposit_percent || 0))) }
           : {}),
@@ -244,6 +259,7 @@ export default function BookingServicesPage() {
                   instantBooking && (!svc.online_booking || svc.price_display === 'on_request')
                     ? t('scheduling.services.enquiry_only')
                     : null,
+                  chooseMode ? t(`scheduling.services.mode_${packageBookingMode(svc, projects)}_short`) : null,
                 ]
                   .filter(Boolean)
                   .join(' · ')}
@@ -312,6 +328,26 @@ export default function BookingServicesPage() {
               </Select>
             </Field>
           </div>
+          {chooseMode && (
+            <fieldset className="space-y-2">
+              <legend className="text-sm font-medium">{t('scheduling.services.how_clients_book')}</legend>
+              {(['book', 'quote'] as const).map((mode) => (
+                <label key={mode} className="flex items-start gap-2 rounded-md border border-gray-200 p-3">
+                  <input
+                    type="radio"
+                    name="booking_mode"
+                    className="mt-1"
+                    checked={form.booking_mode === mode}
+                    onChange={() => patchForm({ booking_mode: mode })}
+                  />
+                  <span className="text-sm font-medium">
+                    {t(`scheduling.services.mode_${mode}`)}
+                    <small className="block text-sm font-normal text-gray-500">{t(`scheduling.services.mode_${mode}_hint`)}</small>
+                  </span>
+                </label>
+              ))}
+            </fieldset>
+          )}
           {instantBooking && (
             <div className="space-y-1">
               <label className="flex items-center gap-2">

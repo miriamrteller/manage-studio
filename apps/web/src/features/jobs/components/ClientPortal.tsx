@@ -169,7 +169,7 @@ export function ClientPortal() {
     <div className="space-y-8">
       <section className="flex flex-wrap items-start justify-between gap-4">
         <div>
-          <h2 className="text-2xl font-bold text-primary mb-2">{t('pages.client_portal.title')}</h2>
+          <h1 className="text-2xl font-bold text-primary mb-2">{t('pages.client_portal.title')}</h1>
           <p className="text-gray-600">{t('pages.client_portal.subtitle')}</p>
         </div>
         <div className="flex flex-wrap gap-2">

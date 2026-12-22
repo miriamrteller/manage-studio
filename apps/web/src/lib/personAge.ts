@@ -1,4 +1,4 @@
-import { localeFor } from '@shared/format';
+import { formatDate, localeFor } from '@shared/format';
 import type { TFunction } from 'i18next';
 import { ageAt, isAdultAge, parseLocalDate } from '@shared/age';
 
@@ -36,7 +36,8 @@ export function formatPersonDateOfBirthDisplay(
   const age = ageAt(dateOfBirth);
   if (Number.isNaN(age)) return null;
   if (isAdultAge(age)) return t('pages.students.age_adult');
-  return parseLocalDate(dateOfBirth).toLocaleDateString(localeFor(locale));
+  // "12 September 2020": never 12/09/2020, which reads as December in some places.
+  return formatDate(parseLocalDate(dateOfBirth), localeFor(locale));
 }
 
 export function enrolmentShowingForAgeMessage(studentAge: number, t: TFunction): string {

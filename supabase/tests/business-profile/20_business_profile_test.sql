@@ -122,7 +122,7 @@ BEGIN
     RAISE EXCEPTION 'FAIL an anonymous caller changed the profile';
   EXCEPTION WHEN insufficient_privilege THEN NULL;
   END;
-  IF has_function_privilege('anon', 'set_business_profile(uuid,text,boolean,boolean,boolean,boolean)', 'EXECUTE') THEN
+  IF has_function_privilege('anon', 'set_business_profile(uuid,text,boolean,boolean,boolean,boolean,boolean)', 'EXECUTE') THEN
     RAISE EXCEPTION 'FAIL anon can execute the setter';
   END IF;
   RAISE NOTICE 'ok  clients and anonymous callers cannot change the profile';

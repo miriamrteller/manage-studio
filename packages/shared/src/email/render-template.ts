@@ -25,7 +25,7 @@ import ShootCancelledEmail from '../email-templates/photographer/ShootCancelledE
 import ContractSignedEmail from '../email-templates/photographer/ContractSignedEmail.js';
 import ContractSignedStudioEmail from '../email-templates/photographer/ContractSignedStudioEmail.js';
 import { getEmailColors } from '../config/email-colors.js';
-import { EMAIL_TEMPLATE_NAMES, type EmailTemplateName, getEmailFooterStrings, getEmailStrings, getEmailStringsForDocument, formDocumentForVertical, interpolateTemplate } from '../i18n/email.js';
+import { EMAIL_TEMPLATE_NAMES, type EmailTemplateName, getEmailFooterStrings, getEmailStrings, getStudioEmailStrings, interpolateTemplate } from '../i18n/email.js';
 import { deepMergeStrings } from './merge-strings.js';
 import { normalizeEmailColors } from './normalize-colors.js';
 import type { Language } from '../i18n/languages.js';
@@ -95,7 +95,7 @@ function mergeTemplateStrings(
   overrides: Record<string, unknown> | null | undefined,
   vertical?: string | null,
 ): Record<string, unknown> {
-  const base = getEmailStringsForDocument(language, templateName, formDocumentForVertical(vertical));
+  const base = getStudioEmailStrings(language, templateName, vertical);
   return deepMergeStrings(base, overrides ?? undefined);
 }
 

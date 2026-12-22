@@ -90,6 +90,7 @@ const StudioIdeaPage = lazy(() => import("./pages/StudioIdeaPage"));
 const LeadSettingsPage = lazy(() => import("./pages/LeadSettingsPage"));
 const PersonPage = lazy(() => import("./pages/PersonPage"));
 const ClassCardsSettingsPage = lazy(() => import("./pages/ClassCardsSettingsPage"));
+const HealthFundAppsPage = lazy(() => import("./pages/HealthFundAppsPage"));
 const ClassDiscountsPage = lazy(() => import("./pages/ClassDiscountsPage"));
 const GetLeadsPage = lazy(() => import("./pages/GetLeadsPage"));
 const AdminQuotesPage = lazy(() => import("./pages/AdminQuotesPage"));
@@ -263,6 +264,7 @@ const router = createBrowserRouter([
           { path: "admin/classes/seasons", element: <AdminRoute><TermsPage /></AdminRoute> },
           { path: "admin/classes/teachers", element: <AdminRoute><TeachersPage /></AdminRoute> },
           { path: "admin/classes/cards", element: <AdminRoute><ClassCardsSettingsPage /></AdminRoute> },
+          { path: "admin/classes/health-funds", element: <AdminRoute><HealthFundAppsPage /></AdminRoute> },
           { path: "admin/classes/discounts", element: <Navigate to="/admin/finance/discounts" replace /> },
           // Projects (shoots) and quotes
           { path: "admin/projects", element: <AdminRoute><JobsPage /></AdminRoute> },
