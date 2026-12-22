@@ -267,7 +267,7 @@ describe('PortalDashboard — photographer tenant renders ClientPortal', () => {
     expect(screen.queryByRole('button', { name: baseValue('pages.portal.enrol_new') })).toBeNull();
     expect(screen.queryByText(baseValue('pages.portal.myself_dob_missing'))).toBeNull();
     expect(screen.queryByText(new RegExp(baseValue('form.person.date_of_birth')))).toBeNull();
-    const main = screen.getByRole('heading', { level: 2 }).closest('div.space-y-8') as HTMLElement;
+    const main = screen.getByRole('heading', { level: 1 }).closest('div.space-y-8') as HTMLElement;
     expect(main.textContent).not.toMatch(/child|enrol|class|student|waiver/i);
   });
 

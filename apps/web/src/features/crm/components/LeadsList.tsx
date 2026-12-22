@@ -753,7 +753,8 @@ export function LeadsList() {
                         {t('pages.crm.leads.shoot_request', { day: formatDate(lead.event_date, i18n.language) })}
                       </span>
                     )}
-                    {!canConvert && (
+                    {/* Enrolments exist only in studios with classes. */}
+                    {!canConvert && classes && (
                       <LeadEnrolmentLink
                         lead={lead}
                         enrolmentsById={enrolmentsById}

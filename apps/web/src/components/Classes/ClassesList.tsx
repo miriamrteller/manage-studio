@@ -1,6 +1,6 @@
 import { useMemo, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
-import { useSearchParams } from 'react-router-dom';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import { FEATURES } from '@shared/index';
 import { useClasses } from '@/features/classes/hooks';
 import { useTenant } from '@/hooks/useTenant';
@@ -34,6 +34,7 @@ type ClassesView = 'calendar' | 'list';
 export function ClassesList() {
   const { t } = useTranslation();
   const tenant = useTenant();
+  const navigate = useNavigate();
   const { classLabels } = useEntityLabels();
   const { classes, isLoading, error } = useClasses();
 
@@ -116,8 +117,8 @@ export function ClassesList() {
         <EmptyState
           title={t('pages.classes.no_classes_title', { entity: classLabels.plural })}
           message={t('pages.classes.no_classes_message', { entity: classLabels.plural.toLowerCase() })}
-          actionLabel={t('pages.classes.contact_support')}
-          onAction={() => window.open('mailto:support@creativeballetacademy.com')}
+          actionLabel={t('pages.home.cta_enquiry')}
+          onAction={() => navigate('/inquire')}
         />
       )}
 

@@ -1,6 +1,6 @@
 import { useId, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { formatCurrency } from '@shared/format';
+import { formatCurrency, formatCalendarDay, localeFor } from '@shared/format';
 import { useTenant } from '@/hooks/useTenant';
 import { usePaidPayments, useVatReportPeriod } from '../hooks/useAccountantData';
 import { accountantPeriodRange } from '../lib/periods';
@@ -66,7 +66,7 @@ export function VatPeriodSummaryCard() {
         </label>
       </div>
       <p className="text-sm text-gray-600">
-        {range.startDate} – {range.endDate}
+        {formatCalendarDay(range.startDate, localeFor(i18n.language))} – {formatCalendarDay(range.endDate, localeFor(i18n.language))}
       </p>
 
       {error && <div className="alert-error" role="alert">{t('finance.charts.load_failed')}</div>}

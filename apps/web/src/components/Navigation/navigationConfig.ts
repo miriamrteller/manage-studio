@@ -715,6 +715,17 @@ export function navHintKey(item: NavItem, vertical?: string | null): string | nu
   return id ? `nav.hint.${id}` : null;
 }
 
+/**
+ * The line for a page that has its own line but is not one of the area's tabs (Finance ›
+ * Discounts, Settings › Online payments). Null when the page is a tab, or has no line of its
+ * own (a detail page such as one shoot keeps its tab's line).
+ */
+export function ownPageHintKey(pathname: string, activeItem: NavItem | null): string | null {
+  if (activeItem && basePath(activeItem.path) === pathname) return null;
+  const id = PAGE_HINTS[pathname];
+  return id ? `nav.hint.${id}` : null;
+}
+
 export function foldBookingsIntoProjects(items: NavItem[]): NavItem[] {
   const projects = items.filter((item) => item.area === 'projects');
   const bookings = items.filter((item) => item.area === 'bookings');
