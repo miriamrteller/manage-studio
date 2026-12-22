@@ -1,1 +1,0 @@
-export { useTerms } from './useTerms';

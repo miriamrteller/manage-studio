@@ -21,9 +21,6 @@
   },
   "dependencies": {
     "@base-ui/react": "1.9.0",
-    "@dnd-kit/core": "^6.3.1",
-    "@dnd-kit/sortable": "^10.0.0",
-    "@dnd-kit/utilities": "^3.2.2",
     "@fontsource/assistant": "^5.3.0",
     "@fontsource/crimson-text": "^5.3.0",
     "@fontsource/frank-ruhl-libre": "^5.3.0",
@@ -48,13 +45,10 @@
     "@stripe/stripe-js": "^2.1.11",
     "@supabase/supabase-js": "^2.118.0",
     "@tanstack/react-query": "^5.25.0",
-    "@tanstack/react-query-devtools": "^5.25.0",
     "@tanstack/react-table": "^8.21.3",
     "clsx": "^2.0.0",
-    "cmdk": "^1.1.1",
     "fflate": "^0.8.3",
     "i18next": "^23.7.6",
-    "libphonenumber-js": "^1.13.1",
     "lucide-react": "^0.294.0",
     "marked": "^15.0.12",
     "qrcode-generator": "1.4.4",
@@ -68,7 +62,6 @@
     "zod": "^4.6.7"
   },
   "devDependencies": {
-    "@axe-core/react": "^4.8.0",
     "@eslint/js": "^9.39.5",
     "@playwright/test": "^1.40.1",
     "@sentry/vite-plugin": "^11.10.0",
