@@ -18,8 +18,8 @@ export declare const TenantSchema: z.ZodObject<{
     name: z.ZodString;
     subdomain: z.ZodString;
     language: z.ZodDefault<z.ZodEnum<{
-        he: "he";
         en: "en";
+        he: "he";
     }>>;
     country: z.ZodDefault<z.ZodEnum<{
         IL: "IL";
@@ -49,8 +49,8 @@ export declare const UserProfileSchema: z.ZodObject<{
     role: z.ZodArray<z.ZodString>;
     person_id: z.ZodNullable<z.ZodString>;
     language: z.ZodOptional<z.ZodNullable<z.ZodEnum<{
-        he: "he";
         en: "en";
+        he: "he";
     }>>>;
     country: z.ZodOptional<z.ZodNullable<z.ZodEnum<{
         IL: "IL";
@@ -90,8 +90,8 @@ export declare const PublicOfferingSchema: z.ZodObject<{
     max_age: z.ZodOptional<z.ZodNullable<z.ZodNumber>>;
     cover_image_path: z.ZodOptional<z.ZodNullable<z.ZodString>>;
     billing_mode: z.ZodDefault<z.ZodEnum<{
-        one_time: "one_time";
         recurring: "recurring";
+        one_time: "one_time";
     }>>;
     billing_interval: z.ZodOptional<z.ZodNullable<z.ZodEnum<{
         monthly: "monthly";
@@ -119,8 +119,8 @@ export declare const PersonSchema: z.ZodObject<{
     media_consent: z.ZodDefault<z.ZodBoolean>;
     status: z.ZodDefault<z.ZodEnum<{
         active: "active";
-        inactive: "inactive";
         withdrawn: "withdrawn";
+        inactive: "inactive";
     }>>;
     waiver_accepted_at: z.ZodOptional<z.ZodNullable<z.ZodString>>;
     waiver_version: z.ZodOptional<z.ZodNullable<z.ZodString>>;
@@ -184,8 +184,8 @@ export declare const ContactPreferencesSchema: z.ZodObject<{
         voice: "voice";
     }>>;
     language: z.ZodDefault<z.ZodEnum<{
-        he: "he";
         en: "en";
+        he: "he";
     }>>;
 }, z.core.$strip>;
 export type ContactPreferences = z.infer<typeof ContactPreferencesSchema>;
@@ -205,9 +205,9 @@ export declare const AccountMemberSchema: z.ZodObject<{
     user_profile_id: z.ZodNullable<z.ZodString>;
     person_id: z.ZodString;
     role: z.ZodEnum<{
+        sibling: "sibling";
         account_holder: "account_holder";
         member: "member";
-        sibling: "sibling";
         adult_student: "adult_student";
     }>;
     created_at: z.ZodString;
@@ -271,8 +271,8 @@ export declare const OfferingSchema: z.ZodObject<{
     end_time: z.ZodOptional<z.ZodNullable<z.ZodPipe<z.ZodString, z.ZodTransform<string, string>>>>;
     is_public: z.ZodDefault<z.ZodBoolean>;
     billing_mode: z.ZodDefault<z.ZodEnum<{
-        one_time: "one_time";
         recurring: "recurring";
+        one_time: "one_time";
     }>>;
     delivery_mode: z.ZodDefault<z.ZodEnum<{
         scheduled: "scheduled";
@@ -379,12 +379,12 @@ export declare const EngagementSchema: z.ZodObject<{
     age_at_season_start: z.ZodOptional<z.ZodNullable<z.ZodNumber>>;
     status: z.ZodDefault<z.ZodEnum<{
         active: "active";
-        withdrawn: "withdrawn";
-        cancelled: "cancelled";
         pending_payment: "pending_payment";
+        pending_waiver: "pending_waiver";
         admin_review: "admin_review";
         pending_offer: "pending_offer";
-        pending_waiver: "pending_waiver";
+        cancelled: "cancelled";
+        withdrawn: "withdrawn";
     }>>;
     payment_received_at: z.ZodOptional<z.ZodNullable<z.ZodString>>;
     cancelled_at: z.ZodOptional<z.ZodNullable<z.ZodString>>;
@@ -463,12 +463,12 @@ export declare const NotificationLogSchema: z.ZodObject<{
     body_preview: z.ZodOptional<z.ZodNullable<z.ZodString>>;
     external_msg_id: z.ZodOptional<z.ZodNullable<z.ZodString>>;
     status: z.ZodDefault<z.ZodEnum<{
+        pending: "pending";
         sent: "sent";
         delivered: "delivered";
         read: "read";
         failed: "failed";
         bounced: "bounced";
-        pending: "pending";
     }>>;
     failure_reason: z.ZodOptional<z.ZodNullable<z.ZodString>>;
     created_at: z.ZodOptional<z.ZodString>;
@@ -598,8 +598,8 @@ export declare const PaymentLogRowSchema: z.ZodObject<{
     total_amount_minor: z.ZodNumber;
     currency: z.ZodString;
     status: z.ZodEnum<{
-        failed: "failed";
         pending: "pending";
+        failed: "failed";
         succeeded: "succeeded";
         refunded: "refunded";
         partially_refunded: "partially_refunded";
@@ -614,11 +614,11 @@ export declare const PaymentLogRowSchema: z.ZodObject<{
     }>;
     provider: z.ZodString;
     payment_method: z.ZodOptional<z.ZodNullable<z.ZodEnum<{
+        other: "other";
         card: "card";
         cash: "cash";
         bank_transfer: "bank_transfer";
         bit: "bit";
-        other: "other";
     }>>>;
     paid_at: z.ZodOptional<z.ZodNullable<z.ZodString>>;
     created_at: z.ZodString;
@@ -722,17 +722,17 @@ export declare const ConsentTemplateSchema: z.ZodObject<{
     version_hash: z.ZodString;
     status: z.ZodEnum<{
         active: "active";
+        draft: "draft";
         archived: "archived";
         approved: "approved";
-        draft: "draft";
     }>;
     audience: z.ZodOptional<z.ZodNullable<z.ZodEnum<{
         child: "child";
         adult: "adult";
     }>>>;
     language: z.ZodOptional<z.ZodNullable<z.ZodEnum<{
-        he: "he";
         en: "en";
+        he: "he";
     }>>>;
     lawyer_reviewed_at: z.ZodOptional<z.ZodNullable<z.ZodString>>;
     created_at: z.ZodString;
@@ -744,8 +744,8 @@ export declare const WaiverSigningConsentTemplateSchema: z.ZodObject<{
     id: z.ZodString;
     name: z.ZodString;
     language: z.ZodOptional<z.ZodNullable<z.ZodEnum<{
-        he: "he";
         en: "en";
+        he: "he";
     }>>>;
     version: z.ZodNumber;
     content: z.ZodString;
