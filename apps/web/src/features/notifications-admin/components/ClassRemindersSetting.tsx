@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { Button } from '@/components/ui/button';
 import { FormTextarea } from '@/components/ui/form';
-import { supabase } from '@/lib/supabase';
+import { readTenantSetting, saveTenantSettings } from '@/services/tenantSettings';
 import { useTenant } from '@/hooks/useTenant';
 import queryClient from '@/lib/query-client';
 import { EditEmailSection } from '@/features/email-texts/EditEmailSection';
@@ -65,9 +65,7 @@ export function ClassRemindersSetting() {
     queryKey: queryKeys.classReminders(tenant?.id),
     enabled: Boolean(tenant?.id),
     queryFn: async () => {
-      const { data, error } = await supabase.from('tenants').select('class_reminders').eq('id', tenant!.id).single();
-      if (error) throw error;
-      return parseClassRemindersSetting((data as { class_reminders?: unknown } | null)?.class_reminders);
+      return parseClassRemindersSetting(await readTenantSetting(tenant!.id, 'class_reminders'));
     },
   });
 
@@ -78,15 +76,8 @@ export function ClassRemindersSetting() {
   const save = useMutation({
     mutationFn: async (next: ClassReminders) => {
       // Keep settings this page does not show (e.g. the free trial dates, class_reminders.trial).
-      const { data: current, error: readError } = await supabase
-        .from('tenants')
-        .select('class_reminders')
-        .eq('id', tenant!.id)
-        .single();
-      if (readError) throw readError;
-      const merged = mergeClassReminders((current as { class_reminders?: unknown } | null)?.class_reminders, next);
-      const { error } = await supabase.from('tenants').update({ class_reminders: merged as never }).eq('id', tenant!.id);
-      if (error) throw error;
+      const merged = mergeClassReminders(await readTenantSetting(tenant!.id, 'class_reminders'), next);
+      await saveTenantSettings(tenant!.id, { class_reminders: merged });
       if (!(await enrolEd.save())) throw new Error('enrol words not saved');
     },
     onSuccess: async () => {

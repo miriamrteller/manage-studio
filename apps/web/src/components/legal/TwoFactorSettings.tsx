@@ -47,7 +47,7 @@ export function TwoFactorSettings({ onEnabled }: { onEnabled?: () => void } = {}
 
   useEffect(() => {
     void load();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- loads once when the panel opens; later loads follow each change
   }, []);
 
   const startEnrolment = async () => {

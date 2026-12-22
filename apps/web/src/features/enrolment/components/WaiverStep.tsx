@@ -210,7 +210,7 @@ function WaiverStepInner({
     );
     observer.observe(el);
     return () => observer.disconnect();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- watches the end of the text once, when the step opens
   }, []);
 
   async function callWaiverViewed(): Promise<boolean> {

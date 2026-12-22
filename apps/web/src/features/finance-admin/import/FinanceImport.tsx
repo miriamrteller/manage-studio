@@ -115,7 +115,7 @@ export function FinanceImport() {
     const col = colOf('kind');
     if (!sheet || col === undefined) return [];
     return distinctValues(sheet.rows, headerRow, col).filter((v) => v.key !== '');
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- colOf reads columns, which is listed
   }, [sheet, headerRow, columns]);
   const kindChoices = useMemo(() => {
     const out: Record<string, KindChoice> = {};
@@ -135,7 +135,7 @@ export function FinanceImport() {
     const values = col === undefined ? [] : distinctValues(expenseRows, headerRow, col);
     if (!values.some((v) => v.key === '')) values.push({ key: '', label: '', count: 0 });
     return values;
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- colOf reads columns, which is listed
   }, [sheet, headerRow, columns, sheetKind, kindChoices]);
 
   const fallbackCategory = activeCategories.find((c) => c.catalog_key === 'other') ?? activeCategories[0];
@@ -156,13 +156,13 @@ export function FinanceImport() {
       else out[v.key] = { newName: v.label || t('finance.import.other_category') };
     }
     return out;
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- fallbackCategory comes from categories, which is listed
   }, [categoryValues, categoryOverrides, categories]);
 
   const showDateOrder = useMemo(() => {
     const col = colOf('date');
     return !!sheet && col !== undefined && hasAmbiguousDates(sheet.rows, headerRow, col);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- colOf reads columns, which is listed
   }, [sheet, headerRow, columns]);
 
   const built = useMemo(() => {

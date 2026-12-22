@@ -16,7 +16,7 @@ import {
   type PresetKey,
 } from '@shared/index';
 import { Button } from '@/components/ui/button';
-import { supabase } from '@/lib/supabase';
+import { readTenantSetting, saveTenantSettings } from '@/services/tenantSettings';
 import { useTenant } from '@/hooks/useTenant';
 import queryClient from '@/lib/query-client';
 import { friendlyError } from '@/lib/userError';
@@ -64,9 +64,7 @@ export function LeadFormSettings() {
     queryKey: queryKeys.leadFormConfig(tenant?.id),
     enabled: Boolean(tenant?.id),
     queryFn: async (): Promise<LeadFormConfig> => {
-      const { data, error } = await supabase.from('tenants').select('lead_form').eq('id', tenant!.id).single();
-      if (error) throw error;
-      return parseLeadFormConfig((data as { lead_form?: unknown } | null)?.lead_form);
+      return parseLeadFormConfig(await readTenantSetting(tenant!.id, 'lead_form'));
     },
   });
 
@@ -83,8 +81,7 @@ export function LeadFormSettings() {
 
   const save = useMutation({
     mutationFn: async (next: LeadFormConfig) => {
-      const { error } = await supabase.from('tenants').update({ lead_form: next as never }).eq('id', tenant!.id);
-      if (error) throw error;
+      await saveTenantSettings(tenant!.id, { lead_form: next });
     },
     onSuccess: async () => {
       setMessage(t('settings.lead_form.saved'));
