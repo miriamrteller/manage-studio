@@ -76,7 +76,7 @@ vi.mock('@/features/classes/hooks/useClasses', () => ({
 vi.mock('@/features/levels/hooks/useLevels', () => ({ useLevels: () => ({ levels: [], isLoading: false }) }));
 vi.mock('@/features/notifications-admin/hooks/useNotificationBlast', () => ({
   useNotificationBlast: () => ({
-    previewRecipients: vi.fn(),
+    previewRecipients: vi.fn().mockResolvedValue([]),
     explainAccountExclusion: vi.fn(),
     isPreviewing: false,
     sendBlast: vi.fn(),

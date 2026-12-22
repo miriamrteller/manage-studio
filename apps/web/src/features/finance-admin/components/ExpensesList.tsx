@@ -13,14 +13,14 @@ import { exportExpensesCsv } from '../lib/csvExport';
 import { expenseCategoryName, expenseLanguage } from '../lib/expenseCategoryName';
 import { datedCsvFilename } from '../lib/financeAdminUtils';
 import { fetchAllPages } from '../lib/pagedFetch';
-import { csvT, useCsvLanguage } from '../lib/csvLanguage';
-import { CsvLanguageSelect } from './CsvLanguageSelect';
+import { csvT } from '../lib/csvLanguage';
+import type { Language } from '@shared/i18n/languages';
+import { ExportPanel } from './ExportPanel';
 import type { Expense } from '@shared/schemas';
 import { friendlyError } from '@/lib/userError';
 
 export function ExpensesList() {
   const { t, i18n } = useTranslation();
-  const { language: csvLanguage, setLanguage: setCsvLanguage } = useCsvLanguage(i18n.language);
   const tenant = useTenant();
   const [page, setPage] = useState(1);
   const [dateFrom, setDateFrom] = useState<string | null>(null);
@@ -53,7 +53,7 @@ export function ExpensesList() {
     label: cat.name,
   }));
 
-  const handleExport = async () => {
+  const handleExport = async (csvLanguage: Language) => {
     if (!tenant) return;
     setExportError(null);
     try {
@@ -77,15 +77,18 @@ export function ExpensesList() {
           </Link>
         </div>
         <div className="flex flex-wrap items-end gap-2">
-          <CsvLanguageSelect value={csvLanguage} onChange={setCsvLanguage} />
-          <Button variant="outline" onClick={handleExport}>{t('finance.expenses.export')}</Button>
           <Button variant="primary" onClick={() => setShowForm(true)}>
             {t('finance.expenses.add')}
           </Button>
         </div>
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+      {/* One Export button, filters folded (audit C10). */}
+      <ExportPanel files={[{ key: 'list', label: t('finance.expenses.export'), onDownload: handleExport }]} />
+
+      <details className="rounded border border-gray-200 bg-white p-3">
+        <summary className="cursor-pointer text-sm font-medium">{t('common.filters.title')}</summary>
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-4 pt-3">
         <label className="block text-sm">
           <span className="block font-medium mb-1">{t('finance.expenses.filter_date_from')}</span>
           <input
@@ -121,6 +124,7 @@ export function ExpensesList() {
           }}
         />
       </div>
+      </details>
 
       {exportError && <div className="alert-error" role="alert">{exportError}</div>}
       {isLoading && <p role="status">{t('common.loading')}</p>}

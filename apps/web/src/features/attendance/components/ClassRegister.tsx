@@ -5,6 +5,8 @@ import { Button } from '@/components/ui/button';
 import queryClient from '@/lib/query-client';
 import { ClassCardRegister } from '@/features/class-cards/components/ClassCardRegister';
 import { useClassCardsEnabled } from '@/features/class-cards/hooks/useClassCardsEnabled';
+import { HealthFundRegister } from '@/features/health-fund/components/HealthFundRegister';
+import { useHealthFundAppsOn } from '@/features/health-fund/hooks/useHealthFundApps';
 import { CashCollected } from './CashCollected';
 import { fetchClassRegister, lastSessionDate, setClassAttendance, type RegisterStudent } from '../service';
 
@@ -12,7 +14,8 @@ import { fetchClassRegister, lastSessionDate, setClassAttendance, type RegisterS
  * The register for one class date: mark each enrolled student here or not here
  * (tap the chosen button again to clear it), or everyone at once. A teacher can
  * also note "cash collected" for a pupil (the office confirms it). When class
- * cards are on, the card holders' register is shown below for the same date.
+ * cards are on, the card holders' register is shown below for the same date; when health fund
+ * apps are on (sports or fitness studios), so are the people who booked through those apps.
  */
 export function ClassRegister({
   offeringId,
@@ -30,6 +33,7 @@ export function ClassRegister({
   const { t, i18n } = useTranslation();
   const id = useId();
   const classCardsOn = useClassCardsEnabled();
+  const healthFundOn = useHealthFundAppsOn();
   const [date, setDate] = useState(() => initialDate ?? lastSessionDate(dayOfWeek));
   const [failed, setFailed] = useState(false);
   const key = ['attendance', 'register', offeringId, date];
@@ -152,6 +156,8 @@ export function ClassRegister({
           {t('attendance.register.error')}
         </p>
       )}
+
+      {healthFundOn && data?.runs && <HealthFundRegister offeringId={offeringId} date={date} />}
 
       {classCardsOn && data?.runs && (
         <ClassCardRegister

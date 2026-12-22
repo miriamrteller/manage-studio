@@ -3,7 +3,8 @@
  *
  * Daily cron (06:00 UTC, see 20261030000200). Sends the balance/deposit pay
  * link DUE_SOON_DAYS before due_date and one overdue reminder afterwards, for
- * every collectable job payment request. Idempotent per request/kind.
+ * every collectable job payment request. Idempotent per request/kind. First it retries any
+ * booking whose rest could not be saved when its deposit was paid (booking-balance.ts).
  */
 import { jsonResponse, internalError } from "../_shared/edge-runtime/cors.ts";
 import { rejectUnlessCron } from "../_shared/edge-runtime/cron-auth.ts";
@@ -16,6 +17,7 @@ import { JOB_PAYMENT_REQUEST_COLUMNS, type JobPaymentRequestRow } from "../_shar
 import { withMonitoring } from "../_shared/monitoring.ts";
 import { COLLECTABLE_JOB_PAYMENT_STATUSES } from "../_shared/email-dist/jobPaymentRequestState.js";
 import { studioDate } from "../_shared/email-dist/studioTime.js";
+import { retryFailedBookingBalances } from "../_shared/payments/booking-balance.ts";
 
 const BATCH_LIMIT = 200;
 
@@ -26,6 +28,9 @@ Deno.serve(withMonitoring("run-job-payment-reminders", async (req) => {
   if (denied) return denied;
 
   const service = createServiceClient();
+  // A booking's rest that could not be saved when its deposit was paid: try again first, so
+  // it is in Owed to you and gets its reminder in this same run.
+  const balances = await retryFailedBookingBalances(service);
   const todayIso = studioDate();
   const horizon = new Date(`${todayIso}T00:00:00Z`);
   horizon.setUTCDate(horizon.getUTCDate() + DUE_SOON_DAYS);
@@ -57,6 +62,6 @@ Deno.serve(withMonitoring("run-job-payment-reminders", async (req) => {
     }
   }
 
-  console.log("[run-job-payment-reminders] done:", { processed: rows?.length ?? 0, ...results });
-  return jsonResponse({ ok: true, today: todayIso, processed: rows?.length ?? 0, results });
+  console.log("[run-job-payment-reminders] done:", { processed: rows?.length ?? 0, balances, ...results });
+  return jsonResponse({ ok: true, today: todayIso, processed: rows?.length ?? 0, balances, results });
 }));

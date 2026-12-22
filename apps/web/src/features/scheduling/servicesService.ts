@@ -25,8 +25,12 @@ export interface AppointmentService {
   online_booking: boolean;
   /** How the price shows to clients. */
   price_display: PriceDisplay;
-  /** Deposit percent for quotes made from this package; null = the usual 30%. */
+  /** Deposit percent for quotes and deposits at booking; null = the usual 30%. */
   deposit_percent: number | null;
+  /** Clients ask for a quote (true), or not (false); null = follow the studio's ticks. */
+  quote_request: boolean | null;
+  /** Booked at a time: clients pay the deposit when they book, the rest on the day. */
+  booking_deposit: boolean;
 }
 
 export const PRICE_DISPLAYS = ['show', 'from', 'on_request'] as const;
@@ -48,6 +52,8 @@ const ServiceInputSchema = z.object({
   online_booking: z.boolean().optional(),
   price_display: z.enum(PRICE_DISPLAYS).optional(),
   deposit_percent: z.number().int().min(0).max(100).nullable().optional(),
+  quote_request: z.boolean().nullable().optional(),
+  booking_deposit: z.boolean().optional(),
 });
 
 export type ServiceInput = z.input<typeof ServiceInputSchema>;
@@ -66,6 +72,8 @@ function toService(row: Record<string, unknown>): AppointmentService {
     online_booking: row.online_booking === undefined ? true : Boolean(row.online_booking),
     price_display: safePriceDisplay(row.price_display),
     deposit_percent: (row.deposit_percent as number | null | undefined) ?? null,
+    quote_request: typeof row.quote_request === 'boolean' ? row.quote_request : null,
+    booking_deposit: row.booking_deposit === true,
   };
 }
 

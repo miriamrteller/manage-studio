@@ -59,7 +59,9 @@ describe('photographer overlay files', () => {
   });
 
   it('en and he overlays define exactly the same keys', () => {
-    expect(Object.keys(overlay.he).sort()).toEqual(Object.keys(overlay.en).sort());
+    // Hebrew has a dual plural (_two) that English doesn't: he-plural-two.test.ts requires it.
+    const heKeys = Object.keys(overlay.he).filter((k) => !k.endsWith('_two'));
+    expect(heKeys.sort()).toEqual(Object.keys(overlay.en).sort());
   });
 
   it('only holds keys whose wording actually differs from the base', () => {
@@ -210,9 +212,9 @@ describe('dance overlay: health declaration for dance, neutral form for everyone
     }
   });
 
-  it('the admin template editor is neutral "Forms" for every vertical (not overridden for dance)', () => {
-    expect(base.en['pages.waivers.title']).toBe('Forms');
-    expect(base.he['pages.waivers.title']).toBe('טפסים');
+  it('the admin template editor is neutral "Forms to sign", in the menu and the heading, for every vertical (not overridden for dance)', () => {
+    expect(base.en['pages.waivers.title']).toBe('Forms to sign');
+    expect(base.he['pages.waivers.title']).toBe('טפסים לחתימה');
     expect(base.en['nav.waivers']).toBe('Forms to sign');
     expect(danceFlat.en['pages.waivers.title']).toBeUndefined();
     expect(danceFlat.en['nav.waivers']).toBeUndefined();

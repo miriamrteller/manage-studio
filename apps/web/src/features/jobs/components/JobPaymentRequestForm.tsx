@@ -41,7 +41,7 @@ export function JobPaymentRequestForm({ currency, jobDate, defaultTotalMinor, on
   const totalMinor = parseAmountInput(amount);
   const percent = Number(depositPercent);
   const split =
-    mode === 'split' && totalMinor !== null && percent > 0 && percent < 100
+    mode === 'split' && totalMinor !== null && Number.isInteger(percent) && percent > 0 && percent < 100
       ? splitDepositBalance(totalMinor, percent)
       : null;
 

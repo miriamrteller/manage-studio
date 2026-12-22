@@ -12,6 +12,11 @@ export declare function formatCurrency(amountMinor: number, currency?: string, l
  */
 export declare function formatDate(date: Date | string, locale?: string, options?: Intl.DateTimeFormatOptions): string;
 /**
+ * A calendar day stored as "YYYY-MM-DD" (a season's start, a VAT period's end), shown in words:
+ * "1 Sept 2026" / "1 בספט׳ 2026". Read as that day itself, so no time zone can move it.
+ */
+export declare function formatCalendarDay(day: string, locale?: string, options?: Intl.DateTimeFormatOptions): string;
+/**
  * Israeli phone number formatting
  * Ensures +972 prefix format
  */

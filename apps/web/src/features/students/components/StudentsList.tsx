@@ -325,7 +325,7 @@ export function StudentsList() {
       {/* Header */}
       <div className="space-y-1">
         <h1 className="text-3xl font-bold">{labels.contact.plural}</h1>
-        <p className="text-gray-600">{t('pages.students.description')}</p>
+        <p className="text-gray-600">{t(withoutClasses ? 'pages.students.description_clients' : 'pages.students.description')}</p>
       </div>
 
       {/* Compact toolbar + collapsible filter drawer */}

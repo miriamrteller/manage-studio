@@ -82,6 +82,8 @@ export const FEATURES = {
         guestEnrollment: 'offerings:enrollment.guest',
         /** Public self-service booking pages */
         publicBooking: 'offerings:booking.public',
+        /** Health fund apps: bookings from the health funds' fitness apps, noted on the register (sports or fitness studios) */
+        healthFundApps: 'offerings:health_fund.apps',
     },
     // Scheduling — native booking + optional Google Calendar sync (Cal.com out of scope)
     scheduling: {

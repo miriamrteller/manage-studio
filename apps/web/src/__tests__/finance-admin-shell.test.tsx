@@ -45,12 +45,12 @@ afterEach(() => {
 });
 
 describe('finance-admin shell (F1)', () => {
-  it('FinanceHub renders title and navigation actions', () => {
+  it('FinanceHub has one heading and no "Manage" cards (the tabs above go there; audit C1)', () => {
     renderWithClient(<FinanceHub />);
-    expect(screen.getByText('finance.hub.title')).toBeInTheDocument();
-    expect(screen.getByText('finance.hub.card_payments')).toBeInTheDocument();
-    expect(screen.getByText('finance.hub.card_expenses')).toBeInTheDocument();
-    expect(screen.getAllByRole('button').length).toBeGreaterThanOrEqual(2);
+    expect(screen.getAllByRole('heading', { level: 1 })).toHaveLength(1);
+    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('finance.hub.title');
+    expect(screen.queryByText('finance.hub.card_payments')).not.toBeInTheDocument();
+    expect(screen.queryByText('finance.hub.card_expenses')).not.toBeInTheDocument();
   });
 
   it('shows outstanding enrolments only when the studio has levels, terms and sessions switched on', () => {
@@ -62,7 +62,7 @@ describe('finance-admin shell (F1)', () => {
     renderWithClient(<FinanceHub />);
     expect(screen.queryByText('finance.hub.outstanding_title')).not.toBeInTheDocument();
     expect(screen.queryByText('finance.hub.no_active_season')).not.toBeInTheDocument();
-    expect(screen.getByText('finance.hub.card_payments')).toBeInTheDocument();
+    expect(screen.getByRole('heading', { level: 1 })).toBeInTheDocument();
   });
 
   it('includes finance nav item for tenant_admin', () => {

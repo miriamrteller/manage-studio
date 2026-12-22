@@ -22,9 +22,11 @@ export interface StudioProfile {
     teachesClasses: boolean;
     familyAccounts: boolean;
     clientBooking: boolean;
+    /** Teaches sports or fitness classes (tenants.sports_fitness). Optional: read where it is needed. */
+    sportsFitness?: boolean;
 }
 /** opt_in: never switched on by the profile or plan, only by a per-studio override (beta features). */
-export type ProfileGate = 'recurring' | 'project' | 'teaches_classes' | 'family_accounts' | 'client_booking' | 'opt_in';
+export type ProfileGate = 'recurring' | 'project' | 'teaches_classes' | 'family_accounts' | 'client_booking' | 'sports_fitness' | 'opt_in';
 /** A new studio starts general: both payment flows, every switch off. */
 export declare const GENERAL_PROFILE: StudioProfile;
 /** Keys that need a profile setting. Anything not listed here is core. */

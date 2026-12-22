@@ -55,6 +55,23 @@ export const RELEASES: readonly Release[] = [
   { id: 'new_diary', liveOn: '2026-12-21', needsAction: true },
   // Phase 3: clients move or cancel their own booking from My bookings, up to the late-cancel time.
   { id: 'client_change_booking', liveOn: '2026-12-21' },
+  // Classes, bookings and quotes (owner, 22 Dec 2026): each package says how clients book it.
+  { id: 'package_booking_mode', liveOn: '2026-12-22' },
+  // Classes, bookings and quotes, step 3 (owner, 22 Dec 2026): a deposit when clients book a time.
+  { id: 'booking_deposit', liveOn: '2026-12-22' },
+  // Health fund apps (owner, 22 Dec 2026): sports or fitness studios only, off until the studio switches it on.
+  { id: 'health_fund_apps', liveOn: '2026-12-22' },
+  // Workflow audit (owner, 22 Dec 2026), C2: one Families list. Payer details move onto each
+  // family's page and Finance loses its Payers tab, so studios are told where it went.
+  { id: 'one_families_list', liveOn: '2026-12-22', needsAction: true },
+  // C8: the quote emails (sent, reminder, thank you, gallery ready, review) move from Quotes to
+  // Notifications › Automatic emails, beside the class reminders.
+  { id: 'automatic_emails_one_place', liveOn: '2026-12-22', needsAction: true },
+  // C14 to C17: the parent's account page. One Enrol per person, a "still to pay" bar, and
+  // consents under My details (prefilled into enrolment). Parents use this page, so it is listed.
+  { id: 'tidier_parent_account', liveOn: '2026-12-22' },
+  // C19: the public Classes page groups classes by age, shows places left, and the address once.
+  { id: 'class_places_left', liveOn: '2026-12-22' },
 ];
 
 /** OpalSwift's own studio always gets new features early (owner, 16 Dec 2026). */

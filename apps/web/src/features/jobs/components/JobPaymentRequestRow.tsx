@@ -118,9 +118,7 @@ export function JobPaymentRequestRow({
           </a>
         )}
       </div>
-      {collectable && (
-        <code className="text-xs break-all text-muted-foreground" dir="ltr">{payUrl}</code>
-      )}
+      {/* The link itself stays behind "Copy link" (audit C6). */}
       <span aria-live="polite" className="sr-only">{copied ? t('pages.crm.leads.copied') : ''}</span>
     </li>
   );

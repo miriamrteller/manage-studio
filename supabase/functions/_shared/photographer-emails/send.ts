@@ -20,12 +20,14 @@ export interface AutomaticEmailTenant extends TenantSenderInput {
   language_default: string | null;
   primary_color: string | null;
   accent_color: string | null;
+  /** The studio's skin (vertical): photographers keep their own email wording. */
+  skin?: string | null;
   /** Link the review request email opens; NULL = no review request. */
   review_url?: string | null;
 }
 
 export const AUTOMATIC_EMAIL_TENANT_COLUMNS =
-  "id, name, language_default, primary_color, accent_color, review_url, subdomain, custom_domain, contact_email, from_email, from_email_verified_at";
+  "id, name, language_default, primary_color, accent_color, skin, review_url, subdomain, custom_domain, contact_email, from_email, from_email_verified_at";
 
 export type AutomaticEmailOutcome = "sent" | "skipped" | "failed";
 
@@ -71,6 +73,7 @@ export async function sendAutomaticEmail(
       primaryColor: input.tenant.primary_color ?? "#2563eb",
       accentColor: input.tenant.accent_color ?? "#dc2626",
       variables: input.variables,
+      vertical: input.tenant.skin ?? null,
     });
     const result = await send({
       to: input.to,

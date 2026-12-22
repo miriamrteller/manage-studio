@@ -18,6 +18,7 @@ import { useQueryClient } from '@tanstack/react-query';
 import { formatCurrency } from '@shared/format';
 import { isCollectable } from '@shared/jobPaymentRequestState';
 import { languageOf } from '@shared/i18n/languages';
+import { studioDate } from '@shared/studioTime';
 
 interface Props {
   token: string;
@@ -107,10 +108,18 @@ export function PublicPayRequest({ token, result }: Props) {
             {formatCurrency(request.amountMinor, request.currency, language)}
           </p>
           <p className="text-sm text-muted-foreground">
-            {t('pages.jobs.payments.dueOn', { date: formatDueDate(request.dueDate, language) })}
+            {t(
+              request.dueDate && request.status !== 'paid' && request.dueDate.slice(0, 10) < studioDate()
+                ? 'pages.pay.wasDue'
+                : 'pages.jobs.payments.dueOn',
+              { date: formatDueDate(request.dueDate, language) },
+            )}
             {request.jobDate && ` · ${t('pages.pay.jobDate', { date: formatDueDate(request.jobDate, language) })}`}
           </p>
-          <Badge variant={statusBadgeVariant(request.status)}>{t(statusI18nKey(request.status))}</Badge>
+          {/* "Not sent" and "Link sent" are the studio's own words for its requests; the client sees only an outcome. */}
+          {request.status !== 'pending' && request.status !== 'sent' && (
+            <Badge variant={statusBadgeVariant(request.status)}>{t(statusI18nKey(request.status))}</Badge>
+          )}
 
           {request.status === 'paid' && <p className="text-sm">{t('pages.pay.paidThanks')}</p>}
           {awaitingWebhook && polls < POLL_LIMIT && (
@@ -170,9 +179,8 @@ export function PublicPayRequest({ token, result }: Props) {
               <span className="text-muted-foreground"> · {t('pages.pay.sign_later')}</span>
             </p>
           )}
-          {!awaitingWebhook && (
-            <BackToPortalButton variant={request.status === 'paid' ? 'primary' : 'secondary'} />
-          )}
+          {!awaitingWebhook &&
+            (request.status === 'paid' ? <BackToPortalButton variant="primary" /> : <BackToPortalButton asLink />)}
         </CardContent>
       </Card>
     </main>

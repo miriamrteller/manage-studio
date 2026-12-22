@@ -9,7 +9,10 @@ import enTemplates from './email-templates-en.json' with { type: 'json' };
 import heTemplates from './email-templates-he.json' with { type: 'json' };
 import enFormDocuments from './email-form-documents-en.json' with { type: 'json' };
 import heFormDocuments from './email-form-documents-he.json' with { type: 'json' };
+import enPhotographer from './email-templates-photographer-en.json' with { type: 'json' };
+import hePhotographer from './email-templates-photographer-he.json' with { type: 'json' };
 import { z } from 'zod';
+import { formDocumentForStudio } from '../legal/signed-template.js';
 /**
  * Supported template names
  * Aligns with actual email template files in packages/shared/src/email-templates/
@@ -147,12 +150,9 @@ export function getEmailStringsValidated(language, templateName) {
     const validatedTemplate = TemplateNameSchema.parse(templateName);
     return getEmailStrings(validatedLanguage, validatedTemplate);
 }
-export function formDocumentForVertical(vertical) {
-    if (vertical === 'dance-studio')
-        return 'health_declaration';
-    if (vertical === 'photographer')
-        return 'contract';
-    return 'form';
+/** The studio's form, from its own Forms to sign setting (see formDocumentForStudio). */
+export function formDocumentForVertical(vertical, healthDeclarations) {
+    return formDocumentForStudio(vertical, { healthDeclarations });
 }
 /**
  * Template strings with the document named for the studio's type: the base
@@ -166,4 +166,18 @@ export function getEmailStringsForDocument(language, templateName, kind) {
     const overlays = (language === 'he' ? heFormDocuments : enFormDocuments);
     const overrides = overlays[kind]?.[templateName];
     return overrides ? { ...base, ...overrides } : base;
+}
+/**
+ * Template strings for one studio: the document overlay above, then the
+ * photographer's own wording (shoot), the same rule as the app's
+ * photographer overlay. Every other studio reads the base wording
+ * (project for the studio, booking for the client).
+ */
+export function getStudioEmailStrings(language, templateName, vertical, healthDeclarations) {
+    const strings = getEmailStringsForDocument(language, templateName, formDocumentForVertical(vertical, healthDeclarations));
+    if (vertical !== 'photographer')
+        return strings;
+    const overlay = (language === 'he' ? hePhotographer : enPhotographer);
+    const overrides = overlay[templateName];
+    return overrides ? { ...strings, ...overrides } : strings;
 }

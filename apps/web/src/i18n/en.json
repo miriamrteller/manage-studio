@@ -81,7 +81,8 @@
     "delete_class_confirm": "Are you sure you want to delete the class \"{{name}}\"?",
     "add_entity": "Add {{entity}}",
     "empty_title_entity": "No {{entity}} yet",
-    "age_18_plus": "18+"
+    "age_18_plus": "18+",
+    "more": "More"
   },
   "person_search": {
     "label": "Search people",
@@ -238,12 +239,12 @@
     "server_busy": "We couldn't finish that just now. Try again in a minute.",
     "generic": "Something went wrong. Please try again.",
     "server": {
-      "shoot_cancelled": "This shoot has been cancelled.",
-      "shoot_already_cancelled": "This shoot is already cancelled.",
+      "shoot_cancelled": "This booking has been cancelled.",
+      "shoot_already_cancelled": "This project is already cancelled.",
       "contract_already_signed": "This contract is already signed.",
       "contract_not_signed": "The contract hasn't been signed yet.",
       "contract_has_pdf": "This contract already has its PDF.",
-      "contract_no_pdf": "The signed contract has no PDF yet. The studio can create one from the shoot page.",
+      "contract_no_pdf": "The signed contract has no PDF yet. The studio can create one from the project page.",
       "pdf_link_failed": "The PDF is ready, but the download link didn't work. Please try again.",
       "form_updated": "The form has been updated. Reload the page and sign again.",
       "payment_already_recorded": "This payment is already recorded.",
@@ -271,6 +272,7 @@
       "saved_form_expired": "This saved form has expired. Please start again.",
       "link_expired": "This link doesn't work any more. Ask the studio for a new one.",
       "wait_before_resend": "You've just sent one. Wait a few minutes before sending another.",
+      "too_many_tries": "Too many tries from this connection. Please try again in an hour.",
       "too_many_recipients": "You can send to up to 500 people at a time.",
       "no_recipients": "Choose who to send to.",
       "no_eligible_recipients": "None of the people you chose can get this email.",
@@ -280,7 +282,7 @@
       "no_client_email": "This client has no email address. Add one first.",
       "email_failed": "The email didn't send. Please try again.",
       "cancel_booking_failed": "We couldn't cancel the booking. Please try again.",
-      "cancel_shoot_failed": "We couldn't cancel the shoot. Please try again.",
+      "cancel_shoot_failed": "We couldn't cancel the project. Please try again.",
       "load_payments_failed": "We couldn't load the payments. Please try again.",
       "load_failed": "We couldn't load this list. Please try again.",
       "download_failed": "We couldn't prepare the download. Please try again.",
@@ -801,7 +803,7 @@
         "checking": "Checking what is linked…",
         "confirm": "This can't be undone.",
         "family_too": "Everyone else in their family account is deleted too.",
-        "shoots_too": "Their shoots and bookings are deleted too.",
+        "shoots_too": "Their projects and bookings are deleted too.",
         "kept": "This client has payments, orders or signed forms, so the record is kept. You can set them to Inactive instead.",
         "set_inactive": "Set to Inactive",
         "delete_for_good": "Delete for good"
@@ -821,7 +823,8 @@
       "nothing_to_pay": "Nothing",
       "signed_forms": "Signed forms",
       "no_signed_forms": "No signed forms yet.",
-      "signed_on": "Signed {{date}}"
+      "signed_on": "Signed {{date}}",
+      "contact_label": "Contact"
     },
     "families": {
       "email_family": "Email this family",
@@ -838,7 +841,8 @@
       "no_students": "No students linked to this family.",
       "no_members": "No guardian records found.",
       "data_retention_note": "Family records cannot be deleted. To have a family's details removed, contact support.",
-      "search_placeholder": "Search by family name, contact, or email"
+      "search_placeholder": "Search by family name, contact, or email",
+      "payment_section": "Who pays"
     },
     "crm": {
       "leads": {
@@ -909,7 +913,7 @@
         "capture_linkedin": "LinkedIn link",
         "empty_title": "No leads yet",
         "empty_message": "Share your capture links, or add a lead manually when someone calls or messages.",
-        "open_job": "Open shoot",
+        "open_job": "Open project",
         "empty_message_get": "Share your enquiry link or QR code, and new enquiries will appear here.",
         "empty_action": "Get leads",
         "actions": "Actions",
@@ -921,9 +925,9 @@
         "delete_blocked_converted": "This lead became a client, so it can't be deleted.",
         "delete_blocked_has_quote_or_job": "This lead has a quote or a job. Delete those first.",
         "delete_blocked_not_deleted": "The lead couldn't be deleted. It may already be gone; refresh the page.",
-        "shoot_request": "Shoot request: {{day}}",
+        "shoot_request": "Project request: {{day}}",
         "confirm_shoot": "Confirm",
-        "confirm_hint": "Books the shoot on the day they asked for and emails the client the quote at the package price, to accept and pay the deposit.",
+        "confirm_hint": "Books the project on the day they asked for and emails the client the quote at the package price, to accept and pay the deposit.",
         "send_quote": "Send quote",
         "send_quote_hint": "Books it in and emails the client the quote at the package price, to accept and pay the deposit.",
         "edit_before_sending": "Edit before sending",
@@ -940,7 +944,7 @@
         "trial_line_waitlisted": "Waiting list for a free trial: {{name}}"
       },
       "named_forms": {
-        "title": "Forms",
+        "title": "Enquiry forms",
         "intro": "Make a form for one class, event or campaign, with its own link and QR code. Your general form at /inquire stays as it is.",
         "add": "New form",
         "empty": "No forms yet. Your general enquiry form is always available.",
@@ -1019,7 +1023,8 @@
         "step_test_enquiry": "Send yourself a test enquiry",
         "hint_test_enquiry": "Fill in your own form once. It appears on this page within seconds.",
         "step_website": "Add the form to your website",
-        "hint_website": "Only if you have one. Copy the code under \"Have your own website?\"."
+        "hint_website": "Only if you have one. Copy the code under \"Have your own website?\".",
+        "see_steps": "See the steps"
       },
       "help": {
         "link": "How leads work",
@@ -1152,8 +1157,7 @@
         "get_leads": "Lead forms",
         "more_title": "Forms and help",
         "forms_hint": "Make enquiry forms for different classes or events, each with its own link.",
-        "help_hint": "Step by step: where leads come from and what to do with them.",
-        "back_to_get": "Back to Get leads"
+        "help_hint": "Step by step: where leads come from and what to do with them."
       },
       "trial": {
         "title": "Book your free trial class",
@@ -1256,9 +1260,8 @@
       "subject_label": "Subject",
       "body_label": "Message",
       "preview_section_title": "Who will get this email?",
-      "preview_section_hint": "Load the list below, uncheck anyone you want to skip, then send.",
-      "preview_empty_state": "When you're ready, load the list to see who will receive this message.",
-      "preview_button": "See who will receive this",
+      "preview_section_hint": "Everyone on the list is ticked. Untick anyone you want to skip, then send.",
+      "preview_empty_state": "Choose who to send to and the list shows here.",
       "preview_button_update": "Refresh list",
       "preview_validation_error": "Choose who should receive this email first (e.g. pick a level, class, or account).",
       "preview_select_all": "Select all recipients",
@@ -1271,7 +1274,7 @@
       "exclusion_no_marketing_consent": "This account's contact has not agreed to marketing email, so this advertisement will not be sent to them. Choose \"Service update\" for an operational message.",
       "preview_over_limit": "Maximum {{max}} recipients per send. Narrow your selection.",
       "send_button": "Send email",
-      "send_disabled_no_preview": "Load the list above to see who will receive this email before sending.",
+      "send_disabled_no_preview": "Choose who to send to above; the list loads by itself.",
       "send_disabled_no_recipients": "No one matches your current filters. Try adjusting recipients or filters, then refresh the list.",
       "send_disabled_none_selected": "Select at least one person to send to.",
       "send_disabled_compose_incomplete": "Add a subject and message before sending.",
@@ -1286,6 +1289,7 @@
     "students": {
       "title": "Students",
       "description": "View and manage all students. Use class buttons to filter, expand a row for a quick summary, or click Details for full info.",
+      "description_clients": "View and manage your clients. Expand a row for a quick summary, or click Details for full info.",
       "status_active": "Active",
       "status_inactive": "Inactive",
       "status_all": "All",
@@ -1302,8 +1306,6 @@
       "contact_section": "Contact details",
       "contact_section_guardian": "Parent / Guardian",
       "no_contact": "No contact details",
-      "notifications_column": "Notifications",
-      "email_channel": "Email",
       "expand_row": "Expand row",
       "details_button": "Details",
       "empty_title": "No students found",
@@ -1335,7 +1337,8 @@
       "cancel_enrolment_success": "Enrolment cancelled.",
       "cancel_enrolment_error_has_payment": "This enrolment cannot be cancelled because payment has already been recorded.",
       "cancel_enrolment_error_invalid_status": "This enrolment cannot be cancelled in its current state.",
-      "own_price": "Fixed price: {{amount}} a month"
+      "own_price": "Fixed price: {{amount}} a month",
+      "no_emails": "No emails"
     },
     "admin_enrol": {
       "title": "Enrol {{name}}",
@@ -1500,7 +1503,12 @@
       "next_class": "Next class",
       "fit_to_screen": "Fit to screen",
       "show_all_events": "Show all",
-      "see_all_classes": "See all classes"
+      "see_all_classes": "See all classes",
+      "places_left_one": "{{count}} place left",
+      "places_left_other": "{{count}} places left",
+      "full": "Full",
+      "ages_group": "Ages {{ages}}",
+      "any_age": "Any age"
     },
     "enrolment": {
       "person_desc": "Who are you enrolling today?",
@@ -1575,7 +1583,8 @@
       "showing_for_age": "Showing classes suitable for age {{age}}.",
       "showing_for_age_18_plus": "Showing classes suitable for ages 18+.",
       "age_filter_inactive": "Age filtering is not active — no classes have min/max age set. Edit each class under Manage Classes and set Minimum age / Maximum age (not the Requirements panel). Apply the latest database migration if those fields are missing.",
-      "classes_filtered_by_age": "{{count}} class(es) hidden — not in this student's age range.",
+      "classes_filtered_by_age_one": "1 class hidden — not in this student's age range.",
+      "classes_filtered_by_age_other": "{{count}} classes hidden — not in this student's age range.",
       "no_classes_for_age": "No classes match this student's age.",
       "no_classes_for_age_hint": "This student is age {{age}}. Check that the class min/max age range includes {{age}} (e.g. min 3 and max 5, not max 3 only). Set ages on the class form under Manage Classes.",
       "no_classes_for_age_hint_adult": "This student is an adult (18+). Check that the class minimum age is 18 or lower and the maximum age (if set) allows adults. Set ages on the class form under Manage Classes.",
@@ -1681,7 +1690,10 @@
       "requirements_button": "Requirements",
       "requirements_for": "Requirements for {{name}}",
       "requirements_empty": "No requirements — all students can enrol.",
-      "requirements_add_title": "Add requirement"
+      "requirements_add_title": "Add requirement",
+      "more_label": "More for {{name}}",
+      "places_taken": "{{taken}} of {{capacity}} places taken",
+      "delete_class": "Delete this {{entity}}"
     },
     "portal_dashboard": "My Account",
     "coming_soon_portal": "Your portal dashboard is coming soon. You will be able to view enrolments, attendance, and payments here.",
@@ -1689,7 +1701,6 @@
       "subtitle": "View your classes, your children's enrolments, and payment history.",
       "children_heading": "My children",
       "myself_heading": "Myself",
-      "myself_dob_missing": "Add your date of birth when registering for an adult class.",
       "myself_setup_required": "Complete your profile to register yourself for adult classes.",
       "myself_setup_cta": "Complete profile",
       "enrolments_for_self": "My enrolments",
@@ -1779,10 +1790,13 @@
         "error_current_invalid": "Current password is incorrect",
         "error_no_email": "No email on your account — contact the studio for help.",
         "error_save": "We couldn't save your password. Please try again."
-      }
+      },
+      "my_details": "My details",
+      "enrol_someone_else": "Enrol someone else",
+      "account_settings": "Account settings"
     },
     "waivers": {
-      "title": "Forms",
+      "title": "Forms to sign",
       "description": "Manage form templates and view signed forms.",
       "draft_form_title": "New Form",
       "name_label": "Template name",
@@ -1873,11 +1887,11 @@
         "waiting": "Waiting for the client",
         "no_deposit": "No deposit on this booking"
       },
-      "title": "Shoots",
-      "subtitle": "Every enquiry and booked shoot, from first contact to delivered gallery.",
-      "new": "New shoot",
-      "empty_title": "No shoots yet",
-      "empty_message": "Create a shoot or convert a lead to get started.",
+      "title": "Projects",
+      "subtitle": "Every enquiry and booked project, from first contact to delivery.",
+      "new": "New project",
+      "empty_title": "No projects yet",
+      "empty_message": "Create a project or convert a lead to get started.",
       "client": "Client",
       "package": "Package",
       "when": "Date & time",
@@ -1925,7 +1939,7 @@
           "defaultLabel": "Payment",
           "depositPercent": "Deposit %",
           "depositDue": "Deposit due",
-          "balanceDue": "Balance due (shoot date)",
+          "balanceDue": "Balance due (project date)",
           "due": "Due date",
           "installments": "Max card installments",
           "splitPreview": "Deposit {{deposit}} {{currency}} now · balance {{balance}} {{currency}}",
@@ -1949,7 +1963,7 @@
           "title": "Gallery link",
           "released": "Released",
           "locked": "Locked",
-          "noUrl": "No gallery URL on this job yet. Paste it on the job page; it is shown to the client only once all requests are paid.",
+          "noUrl": "No gallery link yet. Paste it above; the client sees it once everything is paid.",
           "releasedByAdmin": "Released manually — the client can open the gallery even with an outstanding balance.",
           "allPaid": "All requests paid — the client can open the gallery.",
           "outstanding": "Hidden from the client until {{amount}} outstanding is paid.",
@@ -1975,17 +1989,17 @@
       "status_delivered": "Delivered",
       "status_cancelled": "Cancelled",
       "cancel": {
-        "button": "Cancel shoot",
-        "title": "Cancel this shoot?",
+        "button": "Cancel project",
+        "title": "Cancel this project?",
         "intro": "The time goes back on your calendar, so it can be booked again. Open pay links stop working and payment reminders stop.",
         "paid": "{{amount}} has already been paid. It is not refunded automatically. To give money back, use Record refund on the payment.",
         "notify": "Email {{name}} to let them know",
         "no_email": "This client has no email address, so no email will be sent.",
-        "confirm": "Cancel shoot",
-        "keep": "Keep shoot",
-        "done": "Shoot cancelled.",
-        "done_emailed": "Shoot cancelled. We emailed the client.",
-        "done_not_emailed": "Shoot cancelled, but the email to the client was not sent."
+        "confirm": "Cancel project",
+        "keep": "Keep project",
+        "done": "Project cancelled.",
+        "done_emailed": "Project cancelled. We emailed the client.",
+        "done_not_emailed": "Project cancelled, but the email to the client was not sent."
       },
       "existing_client": "Existing client",
       "new_client": "New client",
@@ -2000,8 +2014,8 @@
       "save": "Save",
       "saving": "Saving…",
       "saved": "Saved",
-      "back": "Back to shoots",
-      "not_found": "Shoot not found",
+      "back": "Back to projects",
+      "not_found": "Project not found",
       "contract_signed": "Signed",
       "contract_signed_at": "Signed on {{date}}",
       "contract_unsigned": "Not signed",
@@ -2020,7 +2034,7 @@
       "contract_pdf_generate": "Generate PDF",
       "contract_pdf_generating": "Generating…",
       "contract_pdf_generate_error": "We couldn't create the PDF. Please try again.",
-      "payments_placeholder": "Payment requests for this shoot will appear here.",
+      "payments_placeholder": "Payment requests for this project will appear here.",
       "schedule": "Schedule",
       "details": "Details",
       "price": "Price",
@@ -2042,7 +2056,7 @@
         "summary_all": "all photos {{price}}",
         "summary_open_until": "open until {{date}}",
         "no_price_hint": "Clients can only take the included photos until you set a price per photo.",
-        "filled_hint": "From the package and your Photo shop prices. You can change them for this shoot.",
+        "filled_hint": "From the package and your Photo shop prices. You can change them for this project.",
         "included": "Photos included",
         "included_hint": "At no extra cost. 0 means every photo is paid for.",
         "per_photo": "Price per photo ({{currency}})",
@@ -2068,7 +2082,7 @@
         "send": "Send",
         "change_link": "Change link",
         "source": {
-          "title": "Where are this shoot's photos?",
+          "title": "Where are this project's photos?",
           "smugmug": "In a SmugMug gallery",
           "upload": "Upload them here",
           "connect_hint": "Already have the photos in SmugMug? Connect it in Photo shop > SmugMug and pick the gallery here instead of uploading.",
@@ -2102,8 +2116,8 @@
               "ok_one": "{{count}} photo read",
               "ok_other": "{{count}} photos read",
               "fix": "We couldn't read the gallery's photos at a preview size.",
-              "fix_empty": "This gallery has no photos in SmugMug yet. Add the shoot's photos to it, then press Check again.",
-              "fix_videos_only": "This gallery only has videos. The shop sells photos, so add the shoot's photos to the gallery, then press Check again.",
+              "fix_empty": "This gallery has no photos in SmugMug yet. Add the project's photos to it, then press Check again.",
+              "fix_videos_only": "This gallery only has videos. The shop sells photos, so add the project's photos to the gallery, then press Check again.",
               "fix_unreadable": "SmugMug listed this gallery's photos but didn't send their sizes. Please press Check again; if it still fails, we've logged it and will look."
             },
             "preview_public": {
@@ -2134,7 +2148,7 @@
         },
         "photos": {
           "title": "Photos",
-          "hint": "Pick the shoot's photos. Your browser makes small watermarked copies before uploading, so your originals stay on your computer. Your client only sees these copies.",
+          "hint": "Pick the project's photos. Your browser makes small watermarked copies before uploading, so your originals stay on your computer. Your client only sees these copies.",
           "add": "Add photos",
           "working": "Preparing and uploading {{done}} of {{total}}…",
           "added_one": "{{count}} photo added.",
@@ -2186,7 +2200,7 @@
       },
       "create_and_quote": "Create and send quote",
       "create_without_quote": "Create without a quote",
-      "status_auto_hint": "This moves on by itself: Shot the day after the shoot, and Delivered once your client has the photos. You can still change it.",
+      "status_auto_hint": "This moves on by itself: Shot the day after the project date, and Delivered once your client has the photos. You can still change it.",
       "use_shop_gallery": "Use the photo shop's SmugMug gallery",
       "send_gallery": {
         "button": "Send gallery",
@@ -2232,6 +2246,7 @@
       }
     },
     "pay": {
+      "wasDue": "Was due {{date}}",
       "notFound": "This payment link is not valid.",
       "noPage": "The payment page didn't open. Please try again.",
       "payNow": "Pay now",
@@ -2246,12 +2261,12 @@
       "invoiceNote": "A receipt or invoice for this payment is issued automatically and emailed to you.",
       "payStudioDirectly": "{{studio}} does not take card payments online for this request. Please pay {{studio}} directly, by bank transfer or as agreed.",
       "pageUnavailable": "The card payment page couldn't open just now. Please try again in a few minutes, or contact {{studio}} to pay another way, for example by bank transfer, or as agreed.",
-      "jobDate": "Shoot {{date}}",
+      "jobDate": "Booking {{date}}",
       "sign_later": "now or later, whichever suits you"
     },
     "quotes": {
       "title": "Quotes",
-      "description": "Priced proposals for leads and shoots. The client picks add-ons and accepts online; accepting books the shoot and creates the deposit and balance payment requests.",
+      "description": "Priced proposals for leads and projects. The client picks add-ons and accepts online; accepting books the project and creates the deposit and balance payment requests.",
       "create": "Create quote",
       "new_title": "New quote",
       "editor_title": "Quote",
@@ -2259,12 +2274,12 @@
       "from_leads": "Start from a lead",
       "save": "Save quote",
       "empty_title": "No quotes yet",
-      "empty_message": "Create a quote from a lead or a shoot.",
+      "empty_message": "Create a quote from a lead or a project.",
       "columns": {
         "client": "Client",
         "status": "Status",
         "total": "Total",
-        "shoot_date": "Shoot date",
+        "shoot_date": "Project date",
         "valid_until": "Valid until"
       },
       "status": {
@@ -2276,7 +2291,7 @@
       },
       "fields": {
         "title": "Title (optional)",
-        "shoot_date": "Shoot date",
+        "shoot_date": "Project date",
         "valid_until": "Valid until",
         "deposit_percent": "Deposit (%)",
         "balance_installments": "Max installments for the balance",
@@ -2301,7 +2316,7 @@
         "addons": "Selected add-ons",
         "total": "Total",
         "deposit": "Deposit ({{percent}}%)",
-        "balance": "Balance (due on the shoot date)",
+        "balance": "Balance (due on the project date)",
         "vat_note": "Prices include VAT. The tax document shows the breakdown.",
         "your_discount": "Your discount",
         "total_after_discount": "Total after your discount"
@@ -2325,26 +2340,27 @@
         "quote_sent_hint": "When you send a quote by email.",
         "booking_confirmed": "Booking confirmed",
         "booking_confirmed_hint": "When the client accepts a quote.",
-        "shoot_reminder": "Shoot reminder",
-        "shoot_reminder_hint": "Two days before the shoot.",
+        "shoot_reminder": "Project reminder",
+        "shoot_reminder_hint": "Two days before the project date.",
         "shoot_thank_you": "Thank you",
-        "shoot_thank_you_hint": "The day after the shoot.",
+        "shoot_thank_you_hint": "The day after the project date.",
         "gallery_ready": "Gallery ready",
         "gallery_ready_hint": "When you release the gallery.",
         "review_request": "Review request",
         "review_request_hint": "Five days after you release the gallery. Asks the client for a review.",
         "review_url_label": "Review link",
         "review_url_hint": "Where clients leave a review, for example your Google reviews link. Without a link, this email isn't sent.",
-        "review_url_invalid": "Enter a full link starting with https://"
+        "review_url_invalid": "Enter a full link starting with https://",
+        "moved_link": "Automatic emails are now under Notifications › Automatic emails"
       },
       "errors": {
         "invalid": "Check the quote: each line needs a description and a valid price, and there must be at least one line.",
-        "no_source": "Open a quote from a lead or a shoot.",
+        "no_source": "Open a quote from a lead or a project.",
         "not_found": "Quote not found."
       },
       "accepted": {
         "title": "Accepted",
-        "open_shoot": "Open the shoot",
+        "open_shoot": "Open the project",
         "send_contract": "Send contract",
         "contract_sent": "Contract link sent."
       },
@@ -2367,7 +2383,7 @@
       },
       "title": "Your quote",
       "for": "Prepared for {{name}}",
-      "shoot_date": "Shoot date: {{date}}",
+      "shoot_date": "Date: {{date}}",
       "valid_until": "Valid until {{date}}",
       "addons": "Optional add-ons",
       "accept": "Accept and book",
@@ -2384,7 +2400,7 @@
         "not_open": "This quote can no longer be accepted.",
         "not_found": "This quote link is not valid.",
         "invalid_selection": "Something went wrong with your selection. Please refresh and try again.",
-        "shoot_cancelled": "This shoot was cancelled. Please get in touch.",
+        "shoot_cancelled": "This booking was cancelled. Please get in touch.",
         "no_package": "This quote is missing a package. Please get in touch.",
         "invalid_request": "Something went wrong. Please refresh and try again.",
         "server_error": "Something went wrong on our side. Please try again in a moment.",
@@ -2515,7 +2531,7 @@
   },
   "photo_shop_admin": {
     "title": "Photo shop",
-    "intro": "Each shoot's photos are sold privately to that shoot's own client, under \"My shoots\". Nobody else can see them.",
+    "intro": "Each project's photos are sold privately to that project's own client, under \"My bookings\". Nobody else can see them.",
     "tabs": {
       "overview": "Overview",
       "orders": "Orders",
@@ -2527,28 +2543,28 @@
       "done": "Done",
       "to_do": "To do",
       "prices": "Set your price per photo",
-      "private": "Add each shoot's photos on its shoot page. Its own prices and orders are there too.",
-      "shoots_link": "Go to Shoots"
+      "private": "Add each project's photos on its project page. Its own prices and orders are there too.",
+      "shoots_link": "Go to Projects"
     },
     "orders": {
-      "intro": "Every photo order from all your shoots, newest first. Open the shoot to send the photos or record a cash payment.",
+      "intro": "Every photo order from all your projects, newest first. Open the project to send the photos or record a cash payment.",
       "none": "No photo orders yet.",
       "failed": "The orders couldn't be loaded. Please try again.",
-      "open": "Open shoot",
-      "shoot_unknown": "Shoot",
+      "open": "Open project",
+      "shoot_unknown": "Project",
       "cash": "Paying you directly",
       "bit": "Paying you by Bit",
       "bank": "Paying you by bank transfer"
     },
     "preview": {
-      "intro": "Choose a shoot to see its photo shop exactly as that client sees it. You can pick photos and try the buttons; nothing is ordered or charged.",
-      "shoot": "Shoot",
-      "choose": "Choose a shoot",
+      "intro": "Choose a project to see its photo shop exactly as that client sees it. You can pick photos and try the buttons; nothing is ordered or charged.",
+      "shoot": "Project",
+      "choose": "Choose a project",
       "note": "Preview: this is exactly what your client sees. You can try everything; nothing is ordered or charged.",
-      "sample": "These are sample photos until you add this shoot's photos.",
+      "sample": "These are sample photos until you add this project's photos.",
       "photos_failed": "None of this gallery's photos would load from SmugMug, even after fetching fresh links, so your client sees none either. Check in SmugMug that the gallery and its photos aren't hidden or private, then press \"Check gallery\" on the Photo shop tab.",
       "smugmug_lost": "SmugMug has stopped accepting the connection, so photos can't be refreshed. Connect SmugMug again in Photo shop > SmugMug.",
-      "no_shop": "This shoot has no photos yet. Open the shoot and add photos in its Photo shop card.",
+      "no_shop": "This project has no photos yet. Open the project and add photos in its Photo shop card.",
       "failed": "The preview couldn't be loaded. Please try again.",
       "tried": "Preview only: nothing was ordered or charged.",
       "tried_card": "Your client would now go to the secure payment page.",
@@ -2603,7 +2619,7 @@
       "account": "Account",
       "teaching": "Teaching"
     },
-    "jobs": "Shoots",
+    "jobs": "Projects",
     "contracts": "Contracts",
     "quotes": "Quotes",
     "photo_shop": "Photo shop",
@@ -2647,7 +2663,7 @@
       "diary": "Everything with a date: requests to confirm, what’s coming up, and days off.",
       "packages": "What clients can book with you, each with its price.",
       "quotes": "Price offers you’ve sent. Clients accept and pay online.",
-      "photo_shop": "Sell each shoot’s photos to its client.",
+      "photo_shop": "Sell each project's photos to its client.",
       "studio_shop": "Items clients can buy from the studio, like uniforms.",
       "finance": "Money in and out at a glance.",
       "payments": "Every payment clients have made.",
@@ -2667,7 +2683,8 @@
       "forms": "Forms clients sign, like waivers or contracts.",
       "payment_setup": "The provider that takes payments and issues invoices.",
       "discounts": "Per-client discounts and coupon codes for every sale, plus sibling, extra class and early bird discounts for classes.",
-      "owed": "Who still owes you money, and what for."
+      "owed": "Who still owes you money, and what for.",
+      "health_funds": "Note bookings from the health funds' fitness apps."
     }
   },
   "platform_billing": {
@@ -3153,9 +3170,23 @@
       "online_booking_hint": "When this is off, clients can't book this online.",
       "enquiry_only": "Not bookable online",
       "deposit_percent": "Deposit (%)",
-      "deposit_percent_hint": "Used for quotes for this package. We filled in the usual 30%.",
+      "deposit_percent_hint": "Used for quotes and for deposits when clients book. We filled in the usual 30%.",
       "deposit_list": "Deposit {{percent}}%",
-      "packages_on_book_page": "They show on your Book page."
+      "packages_on_book_page": "They show on your Book page.",
+      "how_clients_book": "How clients book this",
+      "mode_book": "Pick a time and book",
+      "mode_book_hint": "Clients choose a free time on your Book page and pay.",
+      "mode_quote": "Ask for a quote",
+      "mode_quote_hint": "Clients send a request. You send a quote, they accept it and pay the deposit.",
+      "mode_book_short": "Booked online",
+      "mode_quote_short": "Quote",
+      "mode_enquire_short": "Enquiry",
+      "pay_when_booking": "When clients book, they pay",
+      "pay_full": "The full price",
+      "pay_full_hint": "Clients pay it all when they book.",
+      "pay_deposit": "A deposit, then the rest on the day",
+      "pay_deposit_hint": "Clients pay the deposit when they book. The rest is a payment due on the day of the booking, and we remind them.",
+      "pay_deposit_short": "Deposit {{percent}}% when booking"
     },
     "price_display": {
       "show": "Show the price",
@@ -3202,7 +3233,7 @@
       "add_to_google_calendar": "Add to Google Calendar",
       "download_calendar_file": "Download calendar file (.ics)",
       "calendar_event_description": "Appointment at {{schoolName}}",
-      "request_title": "Request a shoot",
+      "request_title": "Request a booking",
       "request_intro": "Choose a package and a day. Nothing is charged now. {{studio}} will confirm the date and email you the details and how to pay.",
       "request_intro_generic": "Choose a package and a day. Nothing is charged now. The photographer will confirm the date and email you the details and how to pay.",
       "request_choose_package": "Choose a package",
@@ -3213,7 +3244,7 @@
       "request_day_taken": "Taken",
       "request_selected_day": "Day: {{day}}",
       "request_message": "Anything the photographer should know (optional)",
-      "request_message_placeholder": "For example where you would like the shoot, or a time that suits you.",
+      "request_message_placeholder": "For example a place or a time that suits you.",
       "request_send": "Send request",
       "request_sent_title": "Request sent",
       "request_sent_message": "Thank you. Nothing has been charged. {{studio}} will confirm {{day}} and email you the details and how to pay.",
@@ -3232,7 +3263,10 @@
       "none_these_days": "No free times on these days.",
       "first_free": "First free day: {{when}}",
       "none_two_months": "There are no free times in the next two months.",
-      "pick_time_on": "Pick a time on {{day}}"
+      "pick_time_on": "Pick a time on {{day}}",
+      "quote_title": "Ask for a quote",
+      "quote_hint": "Send a request for these and you will get a quote back.",
+      "ask_quote": "Ask for a quote"
     },
     "appointments": {
       "title": "Appointments",
@@ -3311,7 +3345,11 @@
       "legend_blocked": "Blocked",
       "settings_hint": "Hours, days off and Google Calendar:",
       "settings": "Booking settings",
-      "back_to_diary": "Back to the Diary"
+      "back_to_diary": "Back to the Diary",
+      "show": "Show",
+      "show_all": "Everything",
+      "show_class": "Classes",
+      "show_booking": "Bookings"
     },
     "move": {
       "button": "Move",
@@ -3596,7 +3634,10 @@
     },
     "export": {
       "preparing": "Preparing the file… {{count}} rows",
-      "failed": "Couldn't prepare the file. Try again."
+      "failed": "Couldn't prepare the file. Try again.",
+      "button": "Export",
+      "which_file": "Which file",
+      "file_payments": "Payments list (CSV)"
     },
     "charts": {
       "title": "Money in",
@@ -4032,7 +4073,8 @@
       "lowest": "Lowest price for this class: {{price}} a class.",
       "trial": "Your trial class ({{amount}}) is taken off this payment.",
       "pay_now": "To pay now: {{amount}}"
-    }
+    },
+    "booking_later": "The rest, {{amount}}, is due on {{date}}. We’ll send you a reminder."
   },
   "settings": {
     "custom_domain": {
@@ -4275,7 +4317,9 @@
       "work_projects_label": "Projects",
       "work_projects_hint": "Each job is tailor-made. The client sends a request and gets a quote, pays a deposit to book, and pays the balance later.",
       "work_appointments_label": "Appointments",
-      "work_appointments_hint": "Clients pick a free time slot online, and it’s booked as soon as they pay."
+      "work_appointments_hint": "Clients pick a free time slot online, and it’s booked as soon as they pay.",
+      "sports_label": "Sports or fitness classes",
+      "sports_hint": "For example Pilates, yoga, gym or martial arts. Shows Health fund apps under Classes."
     },
     "lead_thank_you": {
       "title": "Thank-you email to new sign-ups",
@@ -4710,7 +4754,7 @@
     },
     "photo_shop": {
       "title": "Photo shop",
-      "intro": "Suggested prices for each new shoot's photo shop. You can change them on any shoot.",
+      "intro": "Suggested prices for each new project's photo shop. You can change them on any project.",
       "per_photo": "Price per photo ({{currency}})",
       "all_photos": "All photos price ({{currency}}, optional)",
       "all_photos_hint": "Leave empty to sell photos one by one only.",
@@ -4979,7 +5023,7 @@
       "duplicate_code": "You already have this code.",
       "invalid_uses": "Enter a whole number above zero, or leave it empty.",
       "general_title": "How discounts add up",
-      "general_intro": "Client discounts and coupon codes come off every kind of sale: bookings, packages, shoots, the photo shop and the clothes shop. The client sees each discount before paying."
+      "general_intro": "Client discounts and coupon codes come off every kind of sale: bookings, packages, projects, the photo shop and the clothes shop. The client sees each discount before paying."
     }
   },
   "accessibility": {
@@ -5074,7 +5118,8 @@
     "enrolment": {
       "agree_prefix": "I agree to the",
       "read_prefix": ", and I have read the",
-      "continue": "Continue to payment"
+      "continue": "Continue to payment",
+      "reserve": "Reserve my place"
     },
     "settings": {
       "title": "Legal details",
@@ -5145,7 +5190,9 @@
       "save": "Save consents",
       "admin_note": "Record a change only on the person's own instruction (e.g. a written request). Every change is kept in the history.",
       "portal_heading": "Consents",
-      "portal_hint": "Choose what you agree to. You can change this at any time; marketing can also be stopped from the link in any marketing message."
+      "portal_hint": "Choose what you agree to. You can change this at any time; marketing can also be stopped from the link in any marketing message.",
+      "saved_photo_summary": "Photo and video choices for {{name}}, as saved before: {{allowed}} of {{total}} uses allowed.",
+      "change": "Change"
     },
     "unsubscribe": {
       "working": "Unsubscribing…",
@@ -5758,8 +5805,8 @@
   },
   "public_shop": {
     "title": "Shop",
-    "intro": "Uniforms and items from {{studio}}. Order here and collect at the studio.",
-    "intro_no_name": "Uniforms and items from the studio. Order here and collect at the studio.",
+    "intro": "Items from {{studio}}. Order here and collect at the studio.",
+    "intro_no_name": "Items from the studio. Order here and collect at the studio.",
     "empty": "Nothing is on sale right now.",
     "sold_out": "Sold out",
     "size_sold_out": "{{size}} (sold out)",
@@ -5821,8 +5868,8 @@
       "phone": "Phone",
       "student_name": "Student's name",
       "student_dob": "Student's date of birth",
-      "shoot_name": "Shoot name",
-      "shoot_date": "Shoot date",
+      "shoot_name": "Project name",
+      "shoot_date": "Project date",
       "shoot_gallery": "SmugMug gallery",
       "skip": "Leave out"
     },
@@ -5847,7 +5894,7 @@
       "bad_email": "the email doesn't look right, so the client is added without it",
       "repeat": "the same person as an earlier row, so it is left out",
       "bad_dob": "the date of birth couldn't be read, so the student is added without it",
-      "bad_shoot_date": "the shoot date couldn't be read or is in the future, so the shoot is added without it"
+      "bad_shoot_date": "the project date couldn't be read or is in the future, so the project is added without it"
     },
     "done_clients_one": "{{count}} client added",
     "done_clients_other": "{{count}} clients added",
@@ -5860,40 +5907,40 @@
     "error_empty": "This file has no rows to import.",
     "problems_one": "{{count}} row needs a look",
     "problems_other": "{{count}} rows need a look",
-    "button_shoots": "Import past shoots",
-    "shoots_hint": "To add past shoots, add a \"Shoot\" column with the shoot name on each row, and a \"Shoot date\" column if you have the dates. Each client gets one shoot, marked Shot, on your package with that name. It moves to Delivered once you share the gallery. Clients already here are not added again. Nothing is emailed.",
-    "default_shoot_name": "Shoot",
-    "already_clients_shoots_one": "{{count}} is already a client: not added again, but their shoot is",
-    "already_clients_shoots_other": "{{count}} are already clients: not added again, but their shoots are",
-    "preview_shoots_one": "{{count}} past shoot will be added. A client who already has it won't get it twice.",
-    "preview_shoots_other": "{{count}} past shoots will be added. A client who already has one won't get it twice.",
-    "import_button_shoots_one": "Add {{count}} past shoot",
-    "import_button_shoots_other": "Add {{count}} past shoots",
-    "done_shoots_one": "{{count}} past shoot added",
-    "done_shoots_other": "{{count}} past shoots added",
+    "button_shoots": "Import past projects",
+    "shoots_hint": "To add past projects, add a \"Project\" column with the project name on each row, and a \"Project date\" column if you have the dates. Each client gets one project, marked Shot, on your package with that name. It moves to Delivered once you share the gallery. Clients already here are not added again. Nothing is emailed.",
+    "default_shoot_name": "Project",
+    "already_clients_shoots_one": "{{count}} is already a client: not added again, but their project is",
+    "already_clients_shoots_other": "{{count}} are already clients: not added again, but their projects are",
+    "preview_shoots_one": "{{count}} past project will be added. A client who already has it won't get it twice.",
+    "preview_shoots_other": "{{count}} past projects will be added. A client who already has one won't get it twice.",
+    "import_button_shoots_one": "Add {{count}} past project",
+    "import_button_shoots_other": "Add {{count}} past projects",
+    "done_shoots_one": "{{count}} past project added",
+    "done_shoots_other": "{{count}} past projects added",
     "done_emails_one": "Email added to {{count}} client who had none",
     "done_emails_other": "Emails added to {{count}} clients who had none",
     "done_already_one": "{{count}} was already a client, not added again",
     "done_already_other": "{{count}} were already clients, not added again",
-    "preview_galleries_one": "{{found}} of {{count}} gallery name found in SmugMug. Each shoot gets its gallery straight after the import.",
-    "preview_galleries_other": "{{found}} of {{count}} gallery names found in SmugMug. Each shoot gets its gallery straight after the import.",
-    "galleries_not_connected": "SmugMug isn't connected, so the galleries can't be linked yet. The clients and shoots are still imported. Connect SmugMug in Settings, then import the same sheet again to link them.",
-    "galleries_unreadable": "We couldn't read your SmugMug galleries just now. The clients and shoots are still imported, and you can import the same sheet again later to link the galleries.",
+    "preview_galleries_one": "{{found}} of {{count}} gallery name found in SmugMug. Each project gets its gallery straight after the import.",
+    "preview_galleries_other": "{{found}} of {{count}} gallery names found in SmugMug. Each project gets its gallery straight after the import.",
+    "galleries_not_connected": "SmugMug isn't connected, so the galleries can't be linked yet. The clients and projects are still imported. Connect SmugMug in Settings, then import the same sheet again to link them.",
+    "galleries_unreadable": "We couldn't read your SmugMug galleries just now. The clients and projects are still imported, and you can import the same sheet again later to link the galleries.",
     "galleries_missing_one": "{{count}} gallery name wasn't matched",
     "galleries_missing_other": "{{count}} gallery names weren't matched",
     "gallery_not_found": "\"{{name}}\": no SmugMug gallery has this name",
-    "gallery_several": "\"{{name}}\": more than one SmugMug gallery has this name, so pick it on the shoot",
+    "gallery_several": "\"{{name}}\": more than one SmugMug gallery has this name, so pick it on the project",
     "import_button_galleries_one": "Link {{count}} gallery",
     "import_button_galleries_other": "Link {{count}} galleries",
     "galleries_linking": "Linking galleries: {{done}} of {{total}}…",
     "done_galleries_one": "{{count}} SmugMug gallery linked and checked",
     "done_galleries_other": "{{count}} SmugMug galleries linked and checked",
-    "done_galleries_already_one": "{{count}} shoot already had a gallery, left as it is",
-    "done_galleries_already_other": "{{count}} shoots already had a gallery, left as they are",
-    "done_galleries_not_found_one": "{{count}} gallery wasn't found: choose it on the shoot",
-    "done_galleries_not_found_other": "{{count}} galleries weren't found: choose them on the shoot",
-    "done_galleries_failed_one": "{{count}} gallery couldn't be linked: choose it on the shoot",
-    "done_galleries_failed_other": "{{count}} galleries couldn't be linked: choose them on the shoot"
+    "done_galleries_already_one": "{{count}} project already had a gallery, left as it is",
+    "done_galleries_already_other": "{{count}} projects already had a gallery, left as they are",
+    "done_galleries_not_found_one": "{{count}} gallery wasn't found: choose it on the project",
+    "done_galleries_not_found_other": "{{count}} galleries weren't found: choose them on the project",
+    "done_galleries_failed_one": "{{count}} gallery couldn't be linked: choose it on the project",
+    "done_galleries_failed_other": "{{count}} galleries couldn't be linked: choose them on the project"
   },
   "help": {
     "title": "Help",
@@ -6481,7 +6528,7 @@
     "hint_enrolment_link": "Write your own words. The greeting with their name, the child and class, the amount, the pay button and the link are added for you.",
     "hint_card_link": "Your words go above our note about saving the card. The greeting, the class, the amount, the pay button and the link are added for you.",
     "hint_waiver_link": "Write your own words. The greeting with their name, the class, the sign button, the link and the deadline are added for you.",
-    "hint_contract_link": "Write your own words. The greeting with their name, the shoot, the sign button and the link are added for you.",
+    "hint_contract_link": "Write your own words. The greeting with their name, the booking, the sign button and the link are added for you.",
     "hint_quote": "Write your own words. The greeting with their name, the quote details, prices and the button are added for you.",
     "hint_payment_link": "Write your own words. The greeting with their name, what they're paying for, the amount and the pay button are added for you.",
     "hint_shop_link": "Write your own words. The shop link and how long it works are added for you.",
@@ -6585,6 +6632,36 @@
       "client_change_booking": {
         "title": "Clients can move or cancel their booking",
         "body": "In My bookings, clients can pick a new time or cancel, up to your late cancellation window. You get an email each time. Payments do not change."
+      },
+      "package_booking_mode": {
+        "title": "Choose how clients book each package",
+        "body": "In Packages, each package can be booked at a time straight away or by asking for a quote. Every package starts on what it does today."
+      },
+      "health_fund_apps": {
+        "title": "Health fund apps",
+        "body": "Sports and fitness studios can note bookings from health fund apps on the register and see what each app owes them."
+      },
+      "booking_deposit": {
+        "title": "Take a deposit when clients book",
+        "body": "A package clients book at a time can take a deposit. The rest is due on the day, with reminders. Packages take the full price until you change them."
+      },
+      "one_families_list": {
+        "title": "One Families list",
+        "body": "Each family's page now shows who pays and the business name for invoices, so there is one list of families instead of two.",
+        "action": "Payers has moved from Finance to each family's page under Students › Families."
+      },
+      "automatic_emails_one_place": {
+        "title": "All automatic emails in one place",
+        "body": "The emails OpalSwift sends by itself, for quotes and for classes, are now switched on and off in one place.",
+        "action": "The quote emails have moved from the bottom of Quotes to Notifications › Automatic emails."
+      },
+      "tidier_parent_account": {
+        "title": "A simpler account page for parents",
+        "body": "Parents see one Enrol for each child, what is still to pay with a Pay button, and photo choices under Account settings › My details."
+      },
+      "class_places_left": {
+        "title": "Places left on your Classes page",
+        "body": "Parents see your classes grouped by age, how many places are left in each, and your address once at the top."
       }
     }
   },
@@ -6655,6 +6732,55 @@
       "building": "We're building it. We'll email you when it's ready.",
       "live": "It's now in OpalSwift. Thank you!",
       "declined": "We won't build it for now. Thanks for the idea."
+    }
+  },
+  "health_fund": {
+    "funds": {
+      "maccabi": "Maccabi",
+      "meuhedet": "Meuhedet",
+      "leumit": "Leumit",
+      "clalit": "Clalit"
+    },
+    "app_of_fund": "{{app}} ({{fund}})",
+    "settings": {
+      "title": "Health fund apps",
+      "intro": "Members of some health funds book classes in their fund's app and pay there. These apps are for members aged {{age}} and over. OpalSwift is not connected to the apps: you note each booking on the class register, so your numbers stay right and you can see what each app owes you.",
+      "switch": "Use health fund apps",
+      "off_hint": "Off. Switch it on to note health fund bookings on your class registers.",
+      "apps_title": "Apps you are on",
+      "rate_hint": "Tick the apps your studio is on. The amount each pays you per visit is optional. Add it to see what you are owed.",
+      "how_to_join": "About it on {{fund}}'s website",
+      "rate_label": "Paid to you per visit (optional)",
+      "save": "Save",
+      "saved": "Saved.",
+      "error": "We couldn't save that. Please try again."
+    },
+    "register": {
+      "title": "Booked through a health fund app",
+      "count_one": "1 booked through a health fund app",
+      "count_other": "{{count}} booked through a health fund app",
+      "none": "Nobody booked through a health fund app for this date.",
+      "add": "Add a health fund booking",
+      "app_label": "App",
+      "name_label": "Name",
+      "age_note": "Health fund apps are for members aged {{age}} and over.",
+      "save": "Add",
+      "cancel": "Cancel",
+      "remove": "Remove",
+      "remove_label": "Remove {{name}}",
+      "paid": "Paid",
+      "no_apps": "Tick the apps you are on in Classes > Health fund apps first.",
+      "error": "We couldn't save that. Please try again."
+    },
+    "owed": {
+      "title": "Health fund apps",
+      "description": "Visits the apps have not paid you for yet.",
+      "visits_one": "1 visit",
+      "visits_other": "{{count}} visits",
+      "no_rate": "Add what this app pays per visit to see the amount.",
+      "mark_paid": "Mark as paid",
+      "marked": "Marked as paid.",
+      "error": "We couldn't mark that as paid. Please try again."
     }
   }
 }

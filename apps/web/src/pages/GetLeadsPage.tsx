@@ -12,12 +12,9 @@ export default function GetLeadsPage() {
     <div className="space-y-6">
       <h1 className="text-3xl font-bold">{t('pages.crm.get_leads.title')}</h1>
       {!isLoading && <FirstLeadsChecklist leadCount={leads.length} />}
-      <section id="get-leads" aria-labelledby="get-leads-links" className="space-y-3">
-        <h2 id="get-leads-links" className="sr-only">
-          {t('pages.crm.get_leads.title')}
-        </h2>
-        <GetLeadsPanel headingLevel={3} />
-      </section>
+      <div id="get-leads">
+        <GetLeadsPanel showTitle={false} />
+      </div>
       <section aria-labelledby="get-leads-more" className="space-y-2">
         <h2 id="get-leads-more" className="text-xl font-semibold">
           {t('pages.crm.tabs.more_title')}

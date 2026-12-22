@@ -40,10 +40,13 @@ async function copyText(value: string): Promise<boolean> {
 export function GetLeadsPanel({
   target = DEFAULT_FORM,
   headingLevel = 2,
+  showTitle = true,
   formSlug = null,
 }: {
   target?: FormTarget;
   headingLevel?: 2 | 3;
+  /** False when the page's own heading already says "Get leads" (audit C9): only the intro shows. */
+  showTitle?: boolean;
   /** Set for a named form: sharing, sending and embedding use /f/<slug>; the lead email section is left out. */
   formSlug?: string | null;
 }) {
@@ -129,7 +132,7 @@ export function GetLeadsPanel({
   return (
     <section aria-labelledby={`${id}-title`} className="space-y-4">
       <div className="space-y-1">
-        <div className="flex flex-wrap items-center gap-1">
+        <div className={showTitle ? 'flex flex-wrap items-center gap-1' : 'sr-only'}>
           <H id={`${id}-title`} className="text-lg font-semibold text-foreground">
             {t('pages.crm.get_leads.title')}
           </H>

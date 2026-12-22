@@ -10,11 +10,12 @@ import { render, screen, cleanup, fireEvent, waitFor } from '@testing-library/re
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { BusinessSettings } from '../features/settings/components/BusinessSettings';
 
-const { rpc, countResult, tenantState, legal } = vi.hoisted(() => ({
+const { rpc, countResult, tenantState, legal, sports } = vi.hoisted(() => ({
   rpc: vi.fn(),
   countResult: { count: 0 },
   tenantState: {} as Record<string, unknown>,
   legal: { data: null as null | { healthDeclarations: boolean } },
+  sports: { released: false, saved: false },
 }));
 
 vi.mock('@/lib/supabase', () => ({
@@ -26,6 +27,11 @@ vi.mock('@/lib/supabase', () => ({
 vi.mock('@/hooks/useTenant', () => ({ useTenant: () => ({ id: 'tenant-1', ...tenantState }) }));
 vi.mock('@/legal/useLegalDocument', () => ({ useTenantLegalProfile: () => ({ data: legal.data, isLoading: false }) }));
 vi.mock('@/lib/query-client', () => ({ default: { invalidateQueries: vi.fn() } }));
+vi.mock('@/features/whats-new/useEarlyFeatures', () => ({ useIsReleased: () => () => sports.released }));
+vi.mock('@/features/health-fund/service', () => ({
+  HEALTH_FUND_KEY: ['health-fund'],
+  fetchSportsFitness: async () => sports.saved,
+}));
 vi.mock('react-i18next', () => ({
   useTranslation: () => ({ t: (k: string, o?: { count?: number }) => (o?.count !== undefined ? `${k}:${o.count}` : k) }),
 }));
@@ -35,6 +41,8 @@ afterEach(() => {
   rpc.mockReset();
   countResult.count = 0;
   legal.data = null;
+  sports.released = false;
+  sports.saved = false;
   for (const k of Object.keys(tenantState)) delete tenantState[k];
 });
 
@@ -130,5 +138,30 @@ describe('BusinessSettings', () => {
     fireEvent.click(screen.getByRole('button', { name: 'settings.business.save' }));
     await waitFor(() => expect(rpc).toHaveBeenCalledTimes(2));
     expect(rpc.mock.calls[1][1]).toMatchObject({ p_health_declaration: false });
+  });
+
+  it('"Sports or fitness classes": under Classes once it is out, off to start with, saved only when changed', async () => {
+    tenantState.profile = profile();
+    sports.released = true;
+    rpc.mockResolvedValue({ error: null });
+    wrap();
+    const tick = await screen.findByRole('checkbox', { name: 'settings.business.sports_label' });
+    expect(tick).not.toBeChecked();
+    fireEvent.click(tick);
+    fireEvent.click(screen.getByRole('button', { name: 'settings.business.save' }));
+    await waitFor(() => expect(rpc).toHaveBeenCalledTimes(1));
+    expect(rpc.mock.calls[0][1]).toMatchObject({ p_sports_fitness: true });
+  });
+
+  it('"Sports or fitness classes" is not shown before it is out, or without classes', () => {
+    tenantState.profile = profile({ teachesClasses: false, familyAccounts: false });
+    sports.released = true;
+    wrap();
+    expect(screen.queryByRole('checkbox', { name: 'settings.business.sports_label' })).toBeNull();
+    cleanup();
+    sports.released = false;
+    tenantState.profile = profile();
+    wrap();
+    expect(screen.queryByRole('checkbox', { name: 'settings.business.sports_label' })).toBeNull();
   });
 });

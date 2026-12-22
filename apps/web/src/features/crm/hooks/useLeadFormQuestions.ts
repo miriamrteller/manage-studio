@@ -20,7 +20,11 @@ export function useLeadFormQuestions(
   keys?: readonly string[] | null,
 ): { questions: FormQuestion[]; loading: boolean } {
   const tenant = useTenant();
-  const kind = leadFormKindFor(tenant?.vertical, tenant?.business_preset);
+  const kind = leadFormKindFor({
+    teachesClasses: tenant?.profile?.teachesClasses,
+    paymentFlow: tenant?.profile?.paymentFlow,
+    preset: tenant?.business_preset,
+  });
   const query = useQuery({
     queryKey: ['lead-form-questions', tenant?.id, kind],
     enabled: Boolean(tenant?.id),
@@ -32,9 +36,11 @@ export function useLeadFormQuestions(
       let classes: ClassOption[] = [];
       if (kind === 'classes' && config.presets.class_interest?.enabled && tenant?.subdomain) {
         const res = await supabase.rpc('get_public_offerings_by_subdomain', { p_subdomain: tenant.subdomain });
-        const rows = (res.data ?? []) as Array<{ id: string; name: string }>;
+        const rows = (res.data ?? []) as Array<{ id: string; name: string; day_of_week?: number | null; start_time?: string | null }>;
         const seen = new Set<string>();
-        classes = rows.filter((r) => !seen.has(r.id) && seen.add(r.id)).map((r) => ({ id: r.id, name: r.name }));
+        classes = rows
+          .filter((r) => !seen.has(r.id) && seen.add(r.id))
+          .map((r) => ({ id: r.id, name: r.name, day_of_week: r.day_of_week ?? null, start_time: r.start_time ?? null }));
       }
       return formQuestions(config, kind, classes);
     },

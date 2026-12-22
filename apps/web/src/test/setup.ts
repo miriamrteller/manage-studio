@@ -52,7 +52,7 @@ if (!i18next.isInitialized) {
     ns: [BASE_NAMESPACE],
     defaultNS: BASE_NAMESPACE,
     interpolation: { escapeValue: false },
-    initImmediate: false,
+    initAsync: false,
   });
 }
 await i18next.changeLanguage('en');

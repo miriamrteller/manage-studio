@@ -67,7 +67,11 @@ export const leadFunctions: Record<string, FunctionHandler> = {
     if (!tenant) return { error: 'Unknown tenant' };
 
     const config = parseLeadFormConfig(tenant.lead_form);
-    const kind = leadFormKindFor(tenant.skin as string | null, tenant.business_preset as string | null);
+    const kind = leadFormKindFor({
+      teachesClasses: tenant.teaches_classes as boolean | null,
+      paymentFlow: tenant.payment_flow as string | null,
+      preset: tenant.business_preset as string | null,
+    });
     const needsClasses = config.presets.class_interest?.enabled === true && kind === 'classes';
     const questions = formQuestions(config, kind, needsClasses ? publicClasses(ctx, String(tenant.id)) : []);
     const checked = validateLeadAnswers(questions, body.answers ?? {});

@@ -1,3 +1,4 @@
+import { StillToPayBar } from '@/components/shared/StillToPayBar';
 import { PersonConsentPanel } from '@/components/legal/PersonConsentPanel';
 import { useState, type ReactNode } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
@@ -169,7 +170,7 @@ export function ClientPortal() {
     <div className="space-y-8">
       <section className="flex flex-wrap items-start justify-between gap-4">
         <div>
-          <h2 className="text-2xl font-bold text-primary mb-2">{t('pages.client_portal.title')}</h2>
+          <h1 className="text-2xl font-bold text-primary mb-2">{t('pages.client_portal.title')}</h1>
           <p className="text-gray-600">{t('pages.client_portal.subtitle')}</p>
         </div>
         <div className="flex flex-wrap gap-2">
@@ -223,32 +224,23 @@ function ToPayNotice({
   currency: string;
   onSeeAll: () => void;
 }) {
-  const { t, i18n } = useTranslation();
+  const { t } = useTranslation();
   const open = requests.filter((r) => isCollectable(r.status));
   if (open.length === 0) return null;
-  const total = outstandingMinor(open);
   const only = open.length === 1 ? open[0] : null;
   return (
-    <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-amber-200 bg-amber-50 px-4 py-3">
-      <p className="font-medium text-amber-900">
-        {t('pages.client_portal.to_pay_notice', {
-          amount: formatCurrency(total, open[0].currency || currency, i18n.language),
-        })}
-      </p>
-      {only ? (
-        <Button
-          size="sm"
-          variant="primary"
-          onClick={() => window.location.assign(JobPaymentService.payUrlFor(only.public_token))}
-        >
-          {t('pages.jobs.client_portal.pay')}
-        </Button>
-      ) : (
-        <Button size="sm" variant="primary" onClick={onSeeAll}>
-          {t('pages.client_portal.to_pay_see')}
-        </Button>
-      )}
-    </div>
+    <StillToPayBar
+      amountMinor={outstandingMinor(open)}
+      currency={open[0].currency || currency}
+      action={
+        only
+          ? {
+              label: t('pages.jobs.client_portal.pay'),
+              onClick: () => window.location.assign(JobPaymentService.payUrlFor(only.public_token)),
+            }
+          : { label: t('pages.client_portal.to_pay_see'), onClick: onSeeAll }
+      }
+    />
   );
 }
 

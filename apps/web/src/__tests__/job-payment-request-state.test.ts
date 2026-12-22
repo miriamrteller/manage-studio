@@ -20,6 +20,7 @@ import {
   DUE_SOON_DAYS,
 } from '../../../../supabase/functions/_shared/jobs/apply-request-reminder-step.ts';
 import { splitDepositBalance, isoDateMinusDays } from '@shared/jobPayments';
+import { quoteDepositMinor } from '@shared/quote-pricing';
 
 describe('job payment request transitions', () => {
   it('pending → sent → paid → refunded_manual is the happy path', () => {
@@ -117,10 +118,10 @@ describe('deposit + balance split', () => {
     expect(depositMinor + balanceMinor).toBe(45000);
   });
 
-  it('rounds awkward percentages without losing an agora', () => {
+  it('uses the same deposit rule as quotes, without losing an agora', () => {
     const total = 123457;
     const { depositMinor, balanceMinor } = splitDepositBalance(total, 33);
-    expect(depositMinor % 100).toBe(0);
+    expect(depositMinor).toBe(quoteDepositMinor(total, 33));
     expect(depositMinor + balanceMinor).toBe(total);
     expect(balanceMinor).toBeGreaterThan(0);
   });

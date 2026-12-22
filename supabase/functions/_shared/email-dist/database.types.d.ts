@@ -2272,6 +2272,57 @@ export type Database = {
                     }
                 ];
             };
+            health_fund_visits: {
+                Row: {
+                    app: string;
+                    created_at: string;
+                    created_by: string | null;
+                    id: string;
+                    offering_id: string;
+                    paid_at: string | null;
+                    session_date: string;
+                    tenant_id: string;
+                    visitor_name: string;
+                };
+                Insert: {
+                    app: string;
+                    created_at?: string;
+                    created_by?: string | null;
+                    id?: string;
+                    offering_id: string;
+                    paid_at?: string | null;
+                    session_date: string;
+                    tenant_id: string;
+                    visitor_name: string;
+                };
+                Update: {
+                    app?: string;
+                    created_at?: string;
+                    created_by?: string | null;
+                    id?: string;
+                    offering_id?: string;
+                    paid_at?: string | null;
+                    session_date?: string;
+                    tenant_id?: string;
+                    visitor_name?: string;
+                };
+                Relationships: [
+                    {
+                        foreignKeyName: "health_fund_visits_offering_id_fkey";
+                        columns: ["offering_id"];
+                        isOneToOne: false;
+                        referencedRelation: "offerings";
+                        referencedColumns: ["id"];
+                    },
+                    {
+                        foreignKeyName: "health_fund_visits_tenant_id_fkey";
+                        columns: ["tenant_id"];
+                        isOneToOne: false;
+                        referencedRelation: "tenants";
+                        referencedColumns: ["id"];
+                    }
+                ];
+            };
             imported_income: {
                 Row: {
                     amount_minor: number;
@@ -3564,6 +3615,7 @@ export type Database = {
                 Row: {
                     billing_interval: string | null;
                     billing_mode: string;
+                    booking_deposit: boolean;
                     category_id: string | null;
                     cover_image_path: string | null;
                     created_at: string;
@@ -3588,6 +3640,7 @@ export type Database = {
                     price_display: string;
                     price_minor: number;
                     price_per_class_minor: number | null;
+                    quote_request: boolean | null;
                     renewal_policy: string;
                     season_id: string | null;
                     setup_fee_minor: number;
@@ -3601,6 +3654,7 @@ export type Database = {
                 Insert: {
                     billing_interval?: string | null;
                     billing_mode?: string;
+                    booking_deposit?: boolean;
                     category_id?: string | null;
                     cover_image_path?: string | null;
                     created_at?: string;
@@ -3625,6 +3679,7 @@ export type Database = {
                     price_display?: string;
                     price_minor?: number;
                     price_per_class_minor?: number | null;
+                    quote_request?: boolean | null;
                     renewal_policy?: string;
                     season_id?: string | null;
                     setup_fee_minor?: number;
@@ -3638,6 +3693,7 @@ export type Database = {
                 Update: {
                     billing_interval?: string | null;
                     billing_mode?: string;
+                    booking_deposit?: boolean;
                     category_id?: string | null;
                     cover_image_path?: string | null;
                     created_at?: string;
@@ -3662,6 +3718,7 @@ export type Database = {
                     price_display?: string;
                     price_minor?: number;
                     price_per_class_minor?: number | null;
+                    quote_request?: boolean | null;
                     renewal_policy?: string;
                     season_id?: string | null;
                     setup_fee_minor?: number;
@@ -5706,6 +5763,38 @@ export type Database = {
                     }
                 ];
             };
+            tenant_health_fund_settings: {
+                Row: {
+                    apps: string[];
+                    enabled: boolean;
+                    rates_minor: Json;
+                    tenant_id: string;
+                    updated_at: string;
+                };
+                Insert: {
+                    apps?: string[];
+                    enabled?: boolean;
+                    rates_minor?: Json;
+                    tenant_id: string;
+                    updated_at?: string;
+                };
+                Update: {
+                    apps?: string[];
+                    enabled?: boolean;
+                    rates_minor?: Json;
+                    tenant_id?: string;
+                    updated_at?: string;
+                };
+                Relationships: [
+                    {
+                        foreignKeyName: "tenant_health_fund_settings_tenant_id_fkey";
+                        columns: ["tenant_id"];
+                        isOneToOne: true;
+                        referencedRelation: "tenants";
+                        referencedColumns: ["id"];
+                    }
+                ];
+            };
             tenant_legal_documents: {
                 Row: {
                     content: string | null;
@@ -6198,6 +6287,7 @@ export type Database = {
                     smugmug_connected_at: string | null;
                     smugmug_credentials_updated_at: string | null;
                     smugmug_oauth_pending_enc: string | null;
+                    sports_fitness: boolean;
                     sub_status: string;
                     subdomain: string;
                     takbull_account_opened_at: string | null;
@@ -6299,6 +6389,7 @@ export type Database = {
                     smugmug_connected_at?: string | null;
                     smugmug_credentials_updated_at?: string | null;
                     smugmug_oauth_pending_enc?: string | null;
+                    sports_fitness?: boolean;
                     sub_status?: string;
                     subdomain: string;
                     takbull_account_opened_at?: string | null;
@@ -6400,6 +6491,7 @@ export type Database = {
                     smugmug_connected_at?: string | null;
                     smugmug_credentials_updated_at?: string | null;
                     smugmug_oauth_pending_enc?: string | null;
+                    sports_fitness?: boolean;
                     sub_status?: string;
                     subdomain?: string;
                     takbull_account_opened_at?: string | null;
@@ -6989,6 +7081,15 @@ export type Database = {
                 };
                 Returns: string;
             };
+            add_health_fund_visit: {
+                Args: {
+                    p_app: string;
+                    p_offering_id: string;
+                    p_session_date: string;
+                    p_visitor_name: string;
+                };
+                Returns: string;
+            };
             add_job_photo_shop_photos: {
                 Args: {
                     p_engagement_id: string;
@@ -7546,6 +7647,7 @@ export type Database = {
                     online_booking: boolean;
                     price_display: string;
                     price_minor: number;
+                    quote_request: boolean;
                 }[];
             };
             get_cash_to_confirm: {
@@ -7623,6 +7725,13 @@ export type Database = {
                 Returns: {
                     webhook_secret: string;
                 }[];
+            };
+            get_health_fund_visits: {
+                Args: {
+                    p_offering_id: string;
+                    p_session_date: string;
+                };
+                Returns: Json;
             };
             get_job_photo_shop: {
                 Args: {
@@ -7773,6 +7882,15 @@ export type Database = {
                     p_version: string;
                 };
                 Returns: boolean;
+            };
+            get_public_class_places: {
+                Args: {
+                    p_subdomain: string;
+                };
+                Returns: {
+                    offering_id: string;
+                    places_left: number;
+                }[];
             };
             get_public_offerings_by_subdomain: {
                 Args: {
@@ -8377,6 +8495,12 @@ export type Database = {
                 };
                 Returns: string;
             };
+            mark_health_fund_paid: {
+                Args: {
+                    p_app: string;
+                };
+                Returns: number;
+            };
             mark_job_photo_order_sent: {
                 Args: {
                     p_order_id: string;
@@ -8705,6 +8829,12 @@ export type Database = {
             release_stale_shop_orders: {
                 Args: never;
                 Returns: number;
+            };
+            remove_health_fund_visit: {
+                Args: {
+                    p_visit_id: string;
+                };
+                Returns: undefined;
             };
             replace_tenant_scheduling_hours: {
                 Args: {
@@ -9081,6 +9211,7 @@ export type Database = {
                     p_family_accounts?: boolean;
                     p_health_declaration?: boolean;
                     p_payment_flow?: string;
+                    p_sports_fitness?: boolean;
                     p_teaches_classes?: boolean;
                     p_tenant_id: string;
                 };

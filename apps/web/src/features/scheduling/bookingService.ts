@@ -12,6 +12,8 @@ export interface BookableOffering {
   /** Clients can pick a time and book instantly (false = they can't book online). */
   online_booking: boolean;
   price_display: 'show' | 'from' | 'on_request';
+  /** Clients ask for a quote (true), or not (false); null = follow the studio's ticks. */
+  quote_request?: boolean | null;
 }
 
 export interface AvailableSlot {

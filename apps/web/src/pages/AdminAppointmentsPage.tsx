@@ -1,3 +1,4 @@
+import { studioBooksTimes } from '@shared/packageBooking';
 import { Fragment, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
@@ -83,7 +84,8 @@ export default function AdminAppointmentsPage() {
   // Booking hours only when clients pick a time slot: Appointments ticked and not Projects
   // (with Projects, clients send a request instead; the same rule as the Book page). The ticks
   // decide, never the business type (owner, 13 Nov 2026).
-  const showHours = modes.appointments && !modes.projects;
+  const isReleasedFn = useIsReleased();
+  const showHours = studioBooksTimes(modes, isReleasedFn('package_booking_mode'));
   const googleCalendarEnabled = hasFeature(FEATURES.scheduling.googleCalendar);
   const penaltiesEnabled = hasFeature(FEATURES.scheduling.penalties);
 
@@ -313,6 +315,7 @@ export default function AdminAppointmentsPage() {
         requests={requests}
         canBook={showHours}
         takesRequests={modes.projects}
+        works={{ classes: modes.classes, bookings: modes.appointments || modes.projects }}
         recordingId={recordingId}
         renderStatus={renderStatus}
         renderActions={renderActions}

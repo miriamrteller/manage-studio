@@ -52,7 +52,11 @@ export function LeadFormSettings() {
   const { t, i18n } = useTranslation();
   const tenant = useTenant();
   const id = useId();
-  const kind = leadFormKindFor(tenant?.vertical, tenant?.business_preset);
+  const kind = leadFormKindFor({
+    teachesClasses: tenant?.profile?.teachesClasses,
+    paymentFlow: tenant?.profile?.paymentFlow,
+    preset: tenant?.business_preset,
+  });
   const lang = languageOf(i18n.language);
 
   const saved = useQuery({

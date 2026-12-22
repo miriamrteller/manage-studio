@@ -15,10 +15,12 @@ export interface RenderEmailTemplateInput {
     };
     stringOverrides?: Record<string, unknown> | null;
     /**
-     * The studio's vertical (tenants.skin). Names the document a client signs:
-     * health declaration (dance), contract (photographer) or form (others).
+     * The studio's vertical (tenants.skin). With healthDeclarations, names the document a client
+     * signs (formDocumentForStudio): health declaration, contract or form.
      */
     vertical?: string | null;
+    /** tenants.health_declaration: the studio's own Forms to sign setting (NULL: its skin's default). */
+    healthDeclarations?: boolean | null;
     /** Template-specific fields (snake_case from edge payloads) */
     variables?: Record<string, unknown>;
     subject?: string;

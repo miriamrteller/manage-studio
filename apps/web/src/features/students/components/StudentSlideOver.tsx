@@ -35,6 +35,7 @@ import { PersonClassCards } from '@/features/class-cards/components/PersonClassC
 import { personPagePath } from '@/features/people/lib/personPagePath';
 import { PersonBookings } from './PersonBookings';
 import { ClientOwesBox } from '@/features/finance-admin/components/ClientOwesBox';
+import { OwedItemRow } from '@/features/finance-admin/components/OwedItemRow';
 import { useIsReleased } from '@/features/whats-new/useEarlyFeatures';
 import { DeleteClientDialog } from '@/features/people/components/DeleteClientDialog';
 import { ClientActions } from '@/features/client-actions/ClientActions';
@@ -92,8 +93,9 @@ export function StudentSlideOver({
       (offerings.find((item) => item.id === engagement.offering_id)?.offering_type ?? 'class') === 'class',
   );
   // "Still to pay" at the top: the same numbers as Owed to you and the Owes box (one calculator
-  // for every class price, months paid in parts included; owner, 17 Dec 2026).
-  const { items: owedItems } = useOwed({ personId, enabled: !owedReleased });
+  // for every class price, months paid in parts included; owner, 17 Dec 2026). The same items
+  // give each class what is left of a month paid in parts, with Record payment right there.
+  const { items: owedItems } = useOwed({ personId });
   const toPayMinor = owedItems.reduce((sum, item) => sum + item.amountMinor, 0);
 
   const [recordingEngagementId, setRecordingEngagementId] = useState<string | null>(null);
@@ -376,6 +378,15 @@ export function StudentSlideOver({
                           : null;
                         const termPriced = parseTermPriceSnapshot(engagement.term_price) !== null;
                         const discounted = hasDiscount(engagementDiscountFromRow(engagement));
+                        // What is left of a month (or the term) paid in parts, whatever the
+                        // enrolment's state (waiting for a form, active, paused).
+                        const partsLeft = owedItems.filter(
+                          (item) => item.kind === 'month_part' && item.engagementId === engagement.id,
+                        );
+                        const onMonthlyPlan =
+                          engagement.status === 'active' &&
+                          offering?.billing_mode === 'recurring' &&
+                          engagement.pay_plan !== 'upfront';
                         return (
                           <li key={engagement.id} className="space-y-2 py-1">
                             {engagement.status === 'admin_review' && person && (
@@ -437,17 +448,29 @@ export function StudentSlideOver({
                                 })}
                               </p>
                             )}
-                            {engagement.status === 'active' && engagement.pay_plan === 'upfront' && (
+                            {engagement.status === 'active' && engagement.pay_plan === 'upfront' && partsLeft.length === 0 && (
                               <p className="text-sm text-muted-foreground">{t('finance.monthly_plan.term_paid')}</p>
                             )}
-                            {engagement.status === 'active' && offering?.billing_mode === 'recurring' && engagement.pay_plan !== 'upfront' && (
+                            {onMonthlyPlan && offering && (
                               <MonthlyPlanSection
                                 engagementId={engagement.id}
                                 classPriceMinor={savedEnrolmentMonthlyPayment(engagement, offering.price_minor)}
                                 currency={currencyOf(offering.currency, tenant?.currency)}
                                 paymentProvider={tenant?.payment_provider}
                                 onRecorded={invalidateFinanceCaches}
+                                partsLeft={partsLeft}
                               />
+                            )}
+                            {/* Paid in parts: Record payment stays until it is all paid (owner, 22 Dec 2026). */}
+                            {!onMonthlyPlan && partsLeft.length > 0 && (
+                              <ul
+                                className="divide-y divide-amber-200 rounded border border-amber-200 bg-amber-50 px-3 text-amber-900"
+                                data-testid="parts-left"
+                              >
+                                {partsLeft.map((item) => (
+                                  <OwedItemRow key={item.key} item={item} />
+                                ))}
+                              </ul>
                             )}
                             {engagement.status === 'pending_payment' && (
                               recordingEngagementId === engagement.id ? (

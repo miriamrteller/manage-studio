@@ -22,9 +22,13 @@ import type { PublicOffering } from '@/schemas';
 interface ClassCardProps {
   class: PublicOffering;
   currency: string;
+  /** Places left (audit C19); undefined when not known. */
+  placesLeft?: number;
+  /** The page shows the address once at the top, so the card leaves it out. */
+  hideLocation?: boolean;
 }
 
-export function ClassCard({ class: cls, currency }: ClassCardProps) {
+export function ClassCard({ class: cls, currency, placesLeft, hideLocation = false }: ClassCardProps) {
   const { t, i18n } = useTranslation();
   const navigate = useNavigate();
   const { user, isLoading } = useCurrentUser();
@@ -93,10 +97,16 @@ export function ClassCard({ class: cls, currency }: ClassCardProps) {
               <bdi dir="ltr">{ageLabel}</bdi>
             </p>
           )}
-          {cls.location && (
+          {cls.location && !hideLocation && (
             <p>
               <span className="font-semibold">{t('pages.classes.location')}:</span>{' '}
               {cls.location}
+            </p>
+          )}
+
+          {placesLeft !== undefined && (
+            <p className={placesLeft > 0 ? 'font-medium text-gray-800' : 'font-medium text-amber-800'}>
+              {placesLeft > 0 ? t('pages.classes.places_left', { count: placesLeft }) : t('pages.classes.full')}
             </p>
           )}
 
