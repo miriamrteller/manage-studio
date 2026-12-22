@@ -1,6 +1,6 @@
 import { assertEquals } from "https://deno.land/std@0.224.0/assert/mod.ts";
 import type { SupabaseClient } from "https://esm.sh/@supabase/supabase-js@2.105.3";
-import { findDue, type AutoEmailTenant } from "./auto-email-send.ts";
+import { findDue, runAutoEmails, type AutoEmailDeps, type AutoEmailTenant, type Counts } from "./auto-email-send.ts";
 import { parseAutoEmailRule, type AutoEmailRule } from "./email-dist/autoEmails.js";
 
 type Row = Record<string, unknown>;
@@ -23,6 +23,7 @@ function fakeService(tables: Record<string, Row[]>): SupabaseClient {
         }
         return q;
       },
+      is: (c: string, v: unknown) => ((out = out.filter((r) => (r[c] ?? null) === v)), q),
       order: () => q,
       then: (resolve: (v: { data: Row[]; error: null }) => unknown) => resolve({ data: out, error: null }),
     };
@@ -33,8 +34,24 @@ function fakeService(tables: Record<string, Row[]>): SupabaseClient {
 
 const tenant: AutoEmailTenant = { id: "t1", name: "Bella", primary_color: null, class_reminders: {} };
 
-function rule(event: string, direction: string, days: number, offering_id: string | null = null): AutoEmailRule {
-  return parseAutoEmailRule({ id: "r1", event, direction, days, offering_id, kind: "service", words: {}, enabled: true })!;
+function rule(
+  event: string,
+  direction: string,
+  days: number,
+  offering_id: string | null = null,
+  extra: Record<string, unknown> = {},
+): AutoEmailRule {
+  return parseAutoEmailRule({
+    id: "r1",
+    event,
+    direction,
+    days,
+    offering_id,
+    kind: "service",
+    words: { subject: { en: "Welcome", he: "ברוכים הבאים" }, message: { en: "Hi", he: "היי" } },
+    enabled: true,
+    ...extra,
+  })!;
 }
 
 const offerings: Row[] = [
@@ -103,4 +120,139 @@ Deno.test("birthday: current pupils born on that day of the year", async () => {
   });
   const due = await findDue(service, tenant, rule("birthday", "on", 0), "2027-01-05");
   assertEquals(due.map((d) => d.personId), ["p1"]);
+});
+
+// --- Sending: the three promises to clients (coordinator, 22 Dec 2026) -----------------------
+
+/** A fuller stand-in: notification_log claims are unique per studio, template and dunning_key, as in the database. */
+function fakeSendingService(tables: Record<string, Row[]>, optedIn: string[] = []) {
+  const log: Row[] = [];
+  const base = fakeService(tables) as unknown as { from: (t: string) => Record<string, unknown> };
+  const service = {
+    rpc: (_fn: string, args: { p_person_ids: string[] }) =>
+      Promise.resolve({ data: args.p_person_ids.filter((id) => optedIn.includes(id)), error: null }),
+    from: (t: string) => {
+      if (t === "notification_log") {
+        return {
+          insert: (row: Row) => {
+            const key = (row.variables as Row).dunning_key;
+            const taken = log.some((r) =>
+              r.tenant_id === row.tenant_id && r.template_name === row.template_name &&
+              (r.variables as Row).dunning_key === key && ["pending", "sent"].includes(r.status as string)
+            );
+            const saved = { ...row, id: `log${log.length + 1}` };
+            if (!taken) log.push(saved);
+            const result = taken ? { data: null, error: { message: "duplicate key" } } : { data: { id: saved.id }, error: null };
+            return { select: () => ({ single: () => Promise.resolve(result) }) };
+          },
+          update: (patch: Row) => ({
+            in: (_c: string, ids: string[]) => {
+              for (const r of log) if (ids.includes(r.id as string)) Object.assign(r, patch);
+              return Promise.resolve({ error: null });
+            },
+          }),
+        };
+      }
+      if (t === "tenants") {
+        return { select: () => ({ eq: () => ({ single: () => Promise.resolve({ data: { subdomain: "bella", custom_domain: null, legal_profile: {} }, error: null }) }) }) };
+      }
+      return base.from(t);
+    },
+  } as unknown as SupabaseClient;
+  return { service, log };
+}
+
+function deps(sent: string[]): AutoEmailDeps {
+  return {
+    send: ((o: { to: string }) => {
+      sent.push(o.to);
+      return Promise.resolve({ id: "m" });
+    }) as unknown as AutoEmailDeps["send"],
+    signToken: (() => Promise.resolve("tok")) as unknown as AutoEmailDeps["signToken"],
+  };
+}
+
+const sendingTenant: AutoEmailTenant = {
+  ...tenant,
+  subdomain: "bella",
+  custom_domain: null,
+  contact_email: "studio@example.com",
+  from_email: null,
+  from_email_verified_at: null,
+};
+
+function enrolledOn(day: string): Record<string, Row[]> {
+  return {
+    offerings,
+    engagements: [{ id: "e1", tenant_id: "t1", person_id: "p1", offering_id: "ballet", status: "active", created_at: `${day}T08:00:00Z` }],
+    people: [{ id: "p1", tenant_id: "t1", name: "Dana Levi", email: "dana@example.com", account_id: null }],
+    accounts: [],
+    contact_preferences: [],
+    consent_records: [],
+  };
+}
+
+Deno.env.set("APP_ROOT_DOMAIN", "opalswift.test");
+Deno.env.set("PLATFORM_EMAIL_DOMAIN", "opalswift.test");
+const zero = (): Counts => ({ sent: 0, skipped: 0, failed: 0 });
+
+Deno.test("never sends for a day before the email was switched on (no catching up on past days)", async () => {
+  // Sunday 3 Jan 2027 covers Shabbat 2 Jan too. Someone enrolled on Friday 1 Jan, so a
+  // "1 day after someone enrols" email was due on Shabbat and moves to Sunday...
+  const sent: string[] = [];
+  const { service } = fakeSendingService(enrolledOn("2027-01-01"));
+  await runAutoEmails(service, sendingTenant, [rule("enrolled", "after", 1, null, { enabled_since: "2027-01-01T10:00:00Z" })], "2027-01-03", zero(), deps(sent));
+  assertEquals(sent, ["dana@example.com"]);
+
+  // ...but not when the email was only added (or switched back on) on Sunday itself.
+  const sentNew: string[] = [];
+  const fresh = fakeSendingService(enrolledOn("2027-01-01"));
+  await runAutoEmails(fresh.service, sendingTenant, [rule("enrolled", "after", 1, null, { enabled_since: "2027-01-03T06:00:00Z" })], "2027-01-03", zero(), deps(sentNew));
+  assertEquals(sentNew, []);
+});
+
+Deno.test("a repeated morning run never sends the same email twice", async () => {
+  const sent: string[] = [];
+  const { service, log } = fakeSendingService(enrolledOn("2027-01-04"));
+  const r = rule("enrolled", "after", 1, null, { enabled_since: "2027-01-01T00:00:00Z" });
+  const first = zero();
+  await runAutoEmails(service, sendingTenant, [r], "2027-01-05", first, deps(sent));
+  const second = zero();
+  await runAutoEmails(service, sendingTenant, [r], "2027-01-05", second, deps(sent));
+  assertEquals(sent, ["dana@example.com"]);
+  assertEquals(first.sent, 1);
+  assertEquals(second, { sent: 0, skipped: 1, failed: 0 });
+  assertEquals(log.length, 1);
+  assertEquals(log[0].status, "sent");
+});
+
+Deno.test("news and offers never reach someone who unsubscribed or never agreed", async () => {
+  const offer = rule("enrolled", "after", 1, null, { enabled_since: "2027-01-01T00:00:00Z", kind: "marketing" });
+  // Unsubscribed: their latest marketing answer is no, so marketing_optins leaves them out.
+  const sent: string[] = [];
+  const out = zero();
+  await runAutoEmails(fakeSendingService(enrolledOn("2027-01-04"), []).service, sendingTenant, [offer], "2027-01-05", out, deps(sent));
+  assertEquals(sent, []);
+  assertEquals(out.skipped, 1);
+
+  // Agreed: they get it, marked as an advertisement with the unsubscribe link.
+  const subjects: string[] = [];
+  const agreedDeps: AutoEmailDeps = {
+    ...deps([]),
+    send: ((o: { subject: string; text: string }) => {
+      subjects.push(o.subject);
+      assertEquals(o.text.includes("/unsubscribe/tok"), true);
+      return Promise.resolve({ id: "m" });
+    }) as unknown as AutoEmailDeps["send"],
+  };
+  await runAutoEmails(fakeSendingService(enrolledOn("2027-01-04"), ["p1"]).service, sendingTenant, [offer], "2027-01-05", zero(), agreedDeps);
+  assertEquals(subjects.length, 1);
+  assertEquals(subjects[0].startsWith("פרסומת: "), true);
+
+  // Turned all email off: nothing, not even an email about their class.
+  const tables = enrolledOn("2027-01-04");
+  tables.contact_preferences = [{ tenant_id: "t1", person_id: "p1", email_opted_in: false, account_member_id: null }];
+  const sentOff: string[] = [];
+  await runAutoEmails(fakeSendingService(tables, ["p1"]).service, sendingTenant, [rule("enrolled", "after", 1, null, { enabled_since: "2027-01-01T00:00:00Z" })], "2027-01-05", zero(), deps(sentOff));
+  assertEquals(sentOff, []);
 });

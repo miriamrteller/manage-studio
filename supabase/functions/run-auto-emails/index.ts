@@ -26,7 +26,7 @@ Deno.serve(withMonitoring("run-auto-emails", async (req) => {
 
   const { data: ruleRows, error: ruleError } = await service
     .from("auto_emails")
-    .select("id, tenant_id, name, event, direction, days, offering_id, kind, words, enabled")
+    .select("id, tenant_id, name, event, direction, days, offering_id, kind, words, enabled, enabled_since")
     .eq("enabled", true);
   if (ruleError) return internalError("run-auto-emails", ruleError);
 

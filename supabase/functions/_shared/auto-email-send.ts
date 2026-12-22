@@ -27,7 +27,7 @@ import { loadMarketingFooterContext } from "./marketing.ts";
 import {
   AUTO_EMAIL_TEMPLATE,
   autoEmailKey,
-  autoEmailSendDays,
+  autoEmailSendDaysFor,
   autoEmailWordsReady,
   birthdayIn,
   buildAutoEmail,
@@ -377,6 +377,14 @@ function firstNameOf(name: string | null | undefined): string {
   return (name ?? "").trim().split(/\s+/)[0] ?? "";
 }
 
+/** What sends and signs; tests pass stand-ins. */
+export interface AutoEmailDeps {
+  send: typeof sendHtmlEmail;
+  signToken: typeof signUnsubscribeToken;
+}
+
+const DEFAULT_DEPS: AutoEmailDeps = { send: sendHtmlEmail, signToken: signUnsubscribeToken };
+
 /** One studio: every switched-on own email for today's run. Throws only on a failed read. */
 export async function runAutoEmails(
   service: Service,
@@ -384,15 +392,16 @@ export async function runAutoEmails(
   rules: AutoEmailRule[],
   today: string,
   counts: Counts,
+  deps: AutoEmailDeps = DEFAULT_DEPS,
 ): Promise<void> {
-  const sendDays = autoEmailSendDays(today);
-  if (sendDays.length === 0) return;
   const sender = resolveTenantSender(tenant as unknown as TenantSenderInput);
   const origin = tenantBaseUrl(tenant as never);
   let footerDetails: string | null = null;
 
   for (const rule of rules) {
     if (!rule.enabled || !autoEmailWordsReady(rule.words)) continue;
+    // Today, plus the Shabbat or holiday just before it, but never a day before it was switched on.
+    const sendDays = autoEmailSendDaysFor(today, rule.enabled_since);
     const dues: Due[] = [];
     for (const day of sendDays) {
       dues.push(...await findDue(service, tenant, rule, eventDayFor(day, rule.direction, rule.days)));
@@ -495,7 +504,7 @@ export async function runAutoEmails(
       try {
         let unsubscribeUrl: string | null = null;
         if (marketing) {
-          const token = await signUnsubscribeToken(
+          const token = await deps.signToken(
             service,
             recipient.contactId ? { v: 1, tid: tenant.id, pid: recipient.contactId, ch: "email" } : { v: 1, tid: tenant.id, lid: recipient.leadId!, ch: "email" },
           );
@@ -517,7 +526,7 @@ export async function runAutoEmails(
           colour: tenant.primary_color,
           marketing: unsubscribeUrl ? { details: footerDetails ?? tenant.name, unsubscribeUrl } : null,
         });
-        const sent = await sendHtmlEmail({
+        const sent = await deps.send({
           to: recipient.email,
           from: sender.from,
           replyTo: sender.replyTo,

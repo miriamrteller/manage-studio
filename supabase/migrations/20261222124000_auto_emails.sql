@@ -26,6 +26,9 @@ CREATE TABLE IF NOT EXISTS auto_emails (
   -- { subject: {en, he}, message: {en, he}, signoff: {en, he} }
   words JSONB NOT NULL DEFAULT '{}'::jsonb CHECK (jsonb_typeof(words) = 'object' AND pg_column_size(words) < 20000),
   enabled BOOLEAN NOT NULL DEFAULT true,
+  -- When it was last switched on (or added): it never sends for a day before that,
+  -- so a new email never catches up on past days. Set by the app on every switch-on.
+  enabled_since TIMESTAMPTZ NOT NULL DEFAULT now(),
   created_by UUID REFERENCES auth.users(id) ON DELETE SET NULL,
   created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
   updated_at TIMESTAMPTZ NOT NULL DEFAULT now(),

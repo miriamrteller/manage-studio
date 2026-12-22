@@ -28,7 +28,7 @@ export type AutoEmailDirection = (typeof AUTO_EMAIL_DIRECTIONS)[number];
 /**
  * About their class or booking (sent to everyone it applies to), or news and offers (only to people who agreed).
  * [[LAWYER: confirm]] Which kind each email is, and the advertising rules for news and offers
- * (docs/legal/AWAITING-LAWYER-REVIEW.md row 57).
+ * (docs/legal/AWAITING-LAWYER-REVIEW.md row 60).
  */
 export declare const AUTO_EMAIL_KINDS: readonly ["service", "marketing"];
 export type AutoEmailKind = (typeof AUTO_EMAIL_KINDS)[number];
@@ -78,6 +78,8 @@ export interface AutoEmailRule {
     kind: AutoEmailKind;
     words: AutoEmailWords;
     enabled: boolean;
+    /** When it was last switched on (or added): it never sends for a day before that. */
+    enabled_since: string | null;
 }
 /** A row as read from auto_emails, or null when it can't be used. */
 export declare function parseAutoEmailRule(raw: unknown): AutoEmailRule | null;
@@ -90,6 +92,11 @@ export declare function isAutoEmailRestDay(isoDate: string): boolean;
  * moved to today. On a rest day, none (they wait for the next working day).
  */
 export declare function autoEmailSendDays(today: string): string[];
+/**
+ * The send days today's run covers for one email: as autoEmailSendDays, but never a day before
+ * it was switched on, so a new (or switched back on) email never catches up on days it was off.
+ */
+export declare function autoEmailSendDaysFor(today: string, enabledSince: string | null): string[];
 /**
  * The event day a birthday falls on in a given year: the same month and day; 29 February is the
  * 28th in other years. Null when the date of birth isn't a date.
@@ -108,7 +115,7 @@ export declare function withAdvertisementPrefix(subject: string): string;
 export declare function marketingFooterText(lang: Language, details: string, url: string): string;
 /**
  * The starting points in the Add window. Every field is filled in.
- * [[LAWYER: confirm]] Birthday and We miss you start as news and offers (AWAITING-LAWYER-REVIEW.md row 57).
+ * [[LAWYER: confirm]] Birthday and We miss you start as news and offers (AWAITING-LAWYER-REVIEW.md row 60).
  */
 export declare const AUTO_EMAIL_STARTERS: readonly ["welcome", "trial_thanks", "before_first", "birthday", "miss_you", "blank"];
 export type AutoEmailStarterId = (typeof AUTO_EMAIL_STARTERS)[number];

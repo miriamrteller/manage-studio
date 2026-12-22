@@ -30,7 +30,7 @@ export interface AutoEmailDraft {
   words: AutoEmailWords;
 }
 
-const COLUMNS = 'id, name, event, direction, days, offering_id, kind, words, enabled, created_at';
+const COLUMNS = 'id, name, event, direction, days, offering_id, kind, words, enabled, enabled_since, created_at';
 
 export function useAutoEmails() {
   const tenant = useTenant();
@@ -84,10 +84,12 @@ export function useAutoEmailMutations() {
 
   const setEnabled = useMutation({
     mutationFn: async ({ id, enabled }: { id: string; enabled: boolean }) => {
+      const now = () => new Date().toISOString();
       if (!tenant?.id) throw new Error('No studio');
       const { error } = await supabase
         .from('auto_emails')
-        .update({ enabled, updated_at: new Date().toISOString() })
+        // Switched back on: it starts from today and never catches up on the days it was off.
+        .update(enabled ? { enabled, enabled_since: now(), updated_at: now() } : { enabled, updated_at: now() })
         .eq('id', id)
         .eq('tenant_id', tenant.id);
       if (error) throw error;

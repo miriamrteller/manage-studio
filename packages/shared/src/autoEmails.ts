@@ -25,7 +25,7 @@ import {
 } from './emailTexts.js';
 import { emailColour, emailPageShell, escapeHtml, joinChildNames, type BuiltEmail } from './leadShare.js';
 import { isSkippedHolidayIsoDate } from './lib/holidays.js';
-import { addStudioDays } from './studioTime.js';
+import { addStudioDays, studioDate } from './studioTime.js';
 import type { Language } from './i18n/languages.js';
 
 /** What an automatic email can follow. */
@@ -39,7 +39,7 @@ export type AutoEmailDirection = (typeof AUTO_EMAIL_DIRECTIONS)[number];
 /**
  * About their class or booking (sent to everyone it applies to), or news and offers (only to people who agreed).
  * [[LAWYER: confirm]] Which kind each email is, and the advertising rules for news and offers
- * (docs/legal/AWAITING-LAWYER-REVIEW.md row 57).
+ * (docs/legal/AWAITING-LAWYER-REVIEW.md row 60).
  */
 export const AUTO_EMAIL_KINDS = ['service', 'marketing'] as const;
 export type AutoEmailKind = (typeof AUTO_EMAIL_KINDS)[number];
@@ -139,6 +139,8 @@ export interface AutoEmailRule {
   kind: AutoEmailKind;
   words: AutoEmailWords;
   enabled: boolean;
+  /** When it was last switched on (or added): it never sends for a day before that. */
+  enabled_since: string | null;
 }
 
 function oneOf<T extends string>(list: readonly T[], value: unknown): T | null {
@@ -164,6 +166,7 @@ export function parseAutoEmailRule(raw: unknown): AutoEmailRule | null {
     kind,
     words: parseAutoEmailWords(row.words),
     enabled: row.enabled === true,
+    enabled_since: typeof row.enabled_since === 'string' ? row.enabled_since : null,
   };
 }
 
@@ -192,6 +195,17 @@ export function autoEmailSendDays(today: string): string[] {
     day = addStudioDays(day, -1);
   }
   return days;
+}
+
+/**
+ * The send days today's run covers for one email: as autoEmailSendDays, but never a day before
+ * it was switched on, so a new (or switched back on) email never catches up on days it was off.
+ */
+export function autoEmailSendDaysFor(today: string, enabledSince: string | null): string[] {
+  const days = autoEmailSendDays(today);
+  if (!enabledSince) return days;
+  const since = studioDate(new Date(enabledSince));
+  return days.filter((d) => d >= since);
 }
 
 /**
@@ -233,7 +247,7 @@ export function marketingFooterText(lang: Language, details: string, url: string
 
 /**
  * The starting points in the Add window. Every field is filled in.
- * [[LAWYER: confirm]] Birthday and We miss you start as news and offers (AWAITING-LAWYER-REVIEW.md row 57).
+ * [[LAWYER: confirm]] Birthday and We miss you start as news and offers (AWAITING-LAWYER-REVIEW.md row 60).
  */
 export const AUTO_EMAIL_STARTERS = ['welcome', 'trial_thanks', 'before_first', 'birthday', 'miss_you', 'blank'] as const;
 export type AutoEmailStarterId = (typeof AUTO_EMAIL_STARTERS)[number];

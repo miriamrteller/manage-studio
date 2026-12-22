@@ -20,7 +20,7 @@
 import { cleanEmailText, emailWordsHtml, EMAIL_MESSAGE_MAX, EMAIL_SIGNOFF_MAX, } from './emailTexts.js';
 import { emailColour, emailPageShell, escapeHtml, joinChildNames } from './leadShare.js';
 import { isSkippedHolidayIsoDate } from './lib/holidays.js';
-import { addStudioDays } from './studioTime.js';
+import { addStudioDays, studioDate } from './studioTime.js';
 /** What an automatic email can follow. */
 export const AUTO_EMAIL_EVENTS = ['enrolled', 'first_class', 'trial_class', 'birthday', 'last_visit', 'booking'];
 /** Days before the event, days after it, or on the day itself (days = 0). */
@@ -28,7 +28,7 @@ export const AUTO_EMAIL_DIRECTIONS = ['before', 'after', 'on'];
 /**
  * About their class or booking (sent to everyone it applies to), or news and offers (only to people who agreed).
  * [[LAWYER: confirm]] Which kind each email is, and the advertising rules for news and offers
- * (docs/legal/AWAITING-LAWYER-REVIEW.md row 57).
+ * (docs/legal/AWAITING-LAWYER-REVIEW.md row 60).
  */
 export const AUTO_EMAIL_KINDS = ['service', 'marketing'];
 /** Longest gap a studio can set, and how many own emails a studio can have. */
@@ -106,6 +106,7 @@ export function parseAutoEmailRule(raw) {
         kind,
         words: parseAutoEmailWords(row.words),
         enabled: row.enabled === true,
+        enabled_since: typeof row.enabled_since === 'string' ? row.enabled_since : null,
     };
 }
 /** The day the event must fall on for the email to go out on `sendDay`. */
@@ -133,6 +134,17 @@ export function autoEmailSendDays(today) {
         day = addStudioDays(day, -1);
     }
     return days;
+}
+/**
+ * The send days today's run covers for one email: as autoEmailSendDays, but never a day before
+ * it was switched on, so a new (or switched back on) email never catches up on days it was off.
+ */
+export function autoEmailSendDaysFor(today, enabledSince) {
+    const days = autoEmailSendDays(today);
+    if (!enabledSince)
+        return days;
+    const since = studioDate(new Date(enabledSince));
+    return days.filter((d) => d >= since);
 }
 /**
  * The event day a birthday falls on in a given year: the same month and day; 29 February is the
@@ -170,7 +182,7 @@ export function marketingFooterText(lang, details, url) {
 }
 /**
  * The starting points in the Add window. Every field is filled in.
- * [[LAWYER: confirm]] Birthday and We miss you start as news and offers (AWAITING-LAWYER-REVIEW.md row 57).
+ * [[LAWYER: confirm]] Birthday and We miss you start as news and offers (AWAITING-LAWYER-REVIEW.md row 60).
  */
 export const AUTO_EMAIL_STARTERS = ['welcome', 'trial_thanks', 'before_first', 'birthday', 'miss_you', 'blank'];
 function w(en, he) {

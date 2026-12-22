@@ -282,6 +282,7 @@ export type Database = {
           days: number
           direction: string
           enabled: boolean
+          enabled_since: string
           event: string
           id: string
           kind: string
@@ -297,6 +298,7 @@ export type Database = {
           days?: number
           direction: string
           enabled?: boolean
+          enabled_since?: string
           event: string
           id?: string
           kind?: string
@@ -312,6 +314,7 @@ export type Database = {
           days?: number
           direction?: string
           enabled?: boolean
+          enabled_since?: string
           event?: string
           id?: string
           kind?: string
