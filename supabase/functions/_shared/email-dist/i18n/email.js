@@ -9,6 +9,8 @@ import enTemplates from './email-templates-en.json' with { type: 'json' };
 import heTemplates from './email-templates-he.json' with { type: 'json' };
 import enFormDocuments from './email-form-documents-en.json' with { type: 'json' };
 import heFormDocuments from './email-form-documents-he.json' with { type: 'json' };
+import enPhotographer from './email-templates-photographer-en.json' with { type: 'json' };
+import hePhotographer from './email-templates-photographer-he.json' with { type: 'json' };
 import { z } from 'zod';
 /**
  * Supported template names
@@ -166,4 +168,18 @@ export function getEmailStringsForDocument(language, templateName, kind) {
     const overlays = (language === 'he' ? heFormDocuments : enFormDocuments);
     const overrides = overlays[kind]?.[templateName];
     return overrides ? { ...base, ...overrides } : base;
+}
+/**
+ * Template strings for one studio: the document overlay above, then the
+ * photographer's own wording (shoot), the same rule as the app's
+ * photographer overlay. Every other studio reads the base wording
+ * (project for the studio, booking for the client).
+ */
+export function getStudioEmailStrings(language, templateName, vertical) {
+    const strings = getEmailStringsForDocument(language, templateName, formDocumentForVertical(vertical));
+    if (vertical !== 'photographer')
+        return strings;
+    const overlay = (language === 'he' ? hePhotographer : enPhotographer);
+    const overrides = overlay[templateName];
+    return overrides ? { ...strings, ...overrides } : strings;
 }

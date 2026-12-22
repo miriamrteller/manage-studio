@@ -94,4 +94,11 @@ export declare function formDocumentForVertical(vertical: string | null | undefi
  * it for health declarations and contracts.
  */
 export declare function getEmailStringsForDocument(language: Language, templateName: EmailTemplateName, kind: FormDocumentKind): Record<string, unknown>;
+/**
+ * Template strings for one studio: the document overlay above, then the
+ * photographer's own wording (shoot), the same rule as the app's
+ * photographer overlay. Every other studio reads the base wording
+ * (project for the studio, booking for the client).
+ */
+export declare function getStudioEmailStrings(language: Language, templateName: EmailTemplateName, vertical: string | null | undefined): Record<string, unknown>;
 //# sourceMappingURL=email.d.ts.map

@@ -1,5 +1,15 @@
 /** Render a photographer automatic email from its pre-built shell (Deno-safe, no React). */
-import { applyPhotographerEmailShell, PHOTOGRAPHER_EMAIL_SHELLS, PHOTOGRAPHER_EMAIL_SUBJECTS, PHOTOGRAPHER_EMAIL_VARIANT_SHELLS, PHOTOGRAPHER_EMAIL_VARIANTS, type PhotographerEmailKey } from "../photographer-email-shells/generated.ts";
+import {
+  applyPhotographerEmailShell,
+  PHOTOGRAPHER_EMAIL_SHELLS,
+  PHOTOGRAPHER_EMAIL_SUBJECTS,
+  PHOTOGRAPHER_EMAIL_VARIANT_SHELLS,
+  PHOTOGRAPHER_EMAIL_VARIANTS,
+  PHOTOGRAPHER_WORDING_SHELLS,
+  PHOTOGRAPHER_WORDING_SUBJECTS,
+  PHOTOGRAPHER_WORDING_VARIANT_SHELLS,
+  type PhotographerEmailKey,
+} from "../photographer-email-shells/generated.ts";
 import { applyEmailBrand } from "../email-brand.ts";
 import {
   insertAfterParagraph,
@@ -87,6 +97,8 @@ export interface RenderPhotographerEmailInput {
   primaryColor: string;
   accentColor: string;
   variables: Record<string, string>;
+  /** The studio's skin: photographers keep their own wording (shoot); every other studio gets project / booking. */
+  vertical?: string | null;
 }
 
 /**
@@ -112,7 +124,11 @@ export function selectPhotographerEmailVariant(
 export function renderPhotographerEmail(input: RenderPhotographerEmailInput): { html: string; subject: string } {
   const language: Language = languageOf(input.language);
   const variant = selectPhotographerEmailVariant(input.key, input.variables);
-  const shell = (variant ? PHOTOGRAPHER_EMAIL_VARIANT_SHELLS[input.key]?.[variant]?.[language] : undefined) ??
+  const photographer = input.vertical === "photographer";
+  const variantShells = photographer ? PHOTOGRAPHER_WORDING_VARIANT_SHELLS : PHOTOGRAPHER_EMAIL_VARIANT_SHELLS;
+  const shells = photographer ? PHOTOGRAPHER_WORDING_SHELLS : PHOTOGRAPHER_EMAIL_SHELLS;
+  const shell = (variant ? variantShells[input.key]?.[variant]?.[language] : undefined) ??
+    shells[input.key]?.[language] ??
     PHOTOGRAPHER_EMAIL_SHELLS[input.key][language];
   const shellHtml = applyPhotographerEmailShell(shell, {
     schoolName: input.schoolName,
@@ -134,7 +150,9 @@ export function renderPhotographerEmail(input: RenderPhotographerEmailInput): { 
     input.accentColor,
   );
   // Subjects interpolate {schoolName} and any template variable (e.g. {clientName}).
-  let subject = PHOTOGRAPHER_EMAIL_SUBJECTS[input.key][language].split("{schoolName}").join(input.schoolName);
+  const subjectTemplate = (photographer ? PHOTOGRAPHER_WORDING_SUBJECTS[input.key]?.[language] : undefined) ??
+    PHOTOGRAPHER_EMAIL_SUBJECTS[input.key][language];
+  let subject = subjectTemplate.split("{schoolName}").join(input.schoolName);
   for (const [name, value] of Object.entries(input.variables)) {
     subject = subject.split(`{${name}}`).join(value);
   }
