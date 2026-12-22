@@ -11,6 +11,8 @@ import { addStudioDays, studioDate } from '@shared/studioTime';
 import { weekStartOf } from '@/features/scheduling/lib/diaryTime';
 
 const view = vi.hoisted(() => ({ narrow: false }));
+const modes = vi.hoisted(() => ({ classes: true, projects: true, appointments: true, families: false }));
+vi.mock('@/hooks/useWorkModes', () => ({ useWorkModes: () => modes }));
 vi.mock('@/features/scheduling/hooks/useIsNarrowViewport', () => ({ useIsNarrowViewport: () => view.narrow }));
 vi.mock('@/features/whats-new/useEarlyFeatures', () => ({ useIsReleased: () => () => true }));
 vi.mock('@/hooks/useTenant', async () => (await import('./helpers/fakeTenantState')).tenantHookMock());
@@ -77,6 +79,8 @@ vi.mock('@/features/scheduling/service', () => ({
 describe('The Diary week', () => {
   beforeEach(async () => {
     view.narrow = false;
+    Object.assign(modes, { classes: true, projects: true, appointments: true });
+    window.localStorage.clear();
     deleteBlock.mockClear();
     setTenant('beautician');
     await setLanguage('en');
@@ -110,6 +114,30 @@ describe('The Diary week', () => {
     fireEvent.click(within(week).getByText('Dentist'));
     fireEvent.click(screen.getByRole('button', { name: 'Remove this block' }));
     expect(deleteBlock).toHaveBeenCalled();
+  });
+
+  it('a studio with classes and bookings can show just one kind', async () => {
+    renderInApp(<AdminAppointmentsPage />, { path: '/admin/bookings/diary' });
+    const week = await screen.findByTestId('diary-week');
+    expect(await within(week).findByText('Mini ballet')).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'Classes' }));
+    expect(within(week).queryByText('Facial — Sample Client')).toBeNull();
+    expect(within(week).getByText('Mini ballet')).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'Bookings' }));
+    expect(within(week).queryByText('Mini ballet')).toBeNull();
+    expect(within(week).getByText('Facial — Sample Client')).toBeTruthy();
+    // Blocked time always shows.
+    expect(within(week).getByText('Dentist')).toBeTruthy();
+    expect(window.localStorage.getItem('opalswift.diary.show')).toBe('booking');
+  });
+
+  it('a studio without classes sees no classes and no Show filter', async () => {
+    Object.assign(modes, { classes: false });
+    renderInApp(<AdminAppointmentsPage />, { path: '/admin/bookings/diary' });
+    const week = await screen.findByTestId('diary-week');
+    expect(await within(week).findByText('Facial — Sample Client')).toBeTruthy();
+    expect(within(week).queryByText('Mini ballet')).toBeNull();
+    expect(screen.queryByRole('group', { name: 'Show' })).toBeNull();
   });
 
   it('on a phone shows a day strip and the day list', async () => {

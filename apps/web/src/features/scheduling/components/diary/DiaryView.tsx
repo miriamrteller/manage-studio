@@ -48,6 +48,23 @@ export interface DiaryViewProps {
   renderActions: (row: AppointmentRow) => ReactNode;
   renderRecording: (row: AppointmentRow) => ReactNode;
   onBooked: () => void;
+  /**
+   * What this studio does, from "How do clients work with you?" (owner, 22 Dec 2026: split or not
+   * by class or project based). Only those kinds show; a studio with both gets a Show filter.
+   */
+  works?: { classes: boolean; bookings: boolean };
+}
+
+type ShowFilter = 'all' | 'class' | 'booking';
+const SHOW_KEY = 'opalswift.diary.show';
+
+function savedShow(): ShowFilter {
+  try {
+    const v = window.localStorage.getItem(SHOW_KEY);
+    return v === 'class' || v === 'booking' ? v : 'all';
+  } catch {
+    return 'all';
+  }
 }
 
 type Kind = 'class' | 'booking' | 'blocked';
@@ -115,6 +132,18 @@ export function DiaryView(props: DiaryViewProps) {
   const [error, setError] = useState<string | null>(null);
   const [moving, setMoving] = useState(false);
   const [moved, setMoved] = useState(false);
+  const works = props.works ?? { classes: true, bookings: true };
+  const both = works.classes && works.bookings;
+  const [show, setShow] = useState<ShowFilter>(() => (both ? savedShow() : 'all'));
+  function changeShow(next: ShowFilter) {
+    setShow(next);
+    setSelectedId(null);
+    try {
+      window.localStorage.setItem(SHOW_KEY, next);
+    } catch {
+      // Private mode: the choice lasts until the page is left.
+    }
+  }
   const view = isNarrow ? 'day' : mode;
 
   const days = useMemo(() => weekDays(weekStart), [weekStart]);
@@ -133,9 +162,13 @@ export function DiaryView(props: DiaryViewProps) {
       const start = studioMinutes(event.starts_at);
       // An event running past midnight ends at the bottom of its day.
       const end = studioDate(new Date(event.ends_at)) === eventDay ? studioMinutes(event.ends_at) : 24 * 60;
+      const kind = kindOf(event);
+      // Only what the studio does, and what the Show filter picks. Blocked time always shows.
+      if (kind === 'class' && (!works.classes || (both && show === 'booking'))) continue;
+      if (kind === 'booking' && (!works.bookings || (both && show === 'class'))) continue;
       list.push({
         id: event.id,
-        kind: kindOf(event),
+        kind,
         title: event.title,
         day: eventDay,
         start,
@@ -145,7 +178,7 @@ export function DiaryView(props: DiaryViewProps) {
       });
     }
     return list;
-  }, [eventsQuery.data, days, rowsById]);
+  }, [eventsQuery.data, days, rowsById, works.classes, works.bookings, both, show]);
 
   const byDay = useMemo(() => {
     const map = new Map<string, DiaryItem[]>();
@@ -348,6 +381,23 @@ export function DiaryView(props: DiaryViewProps) {
         </div>
       </div>
 
+      {both && (
+        <div role="group" aria-label={t('scheduling.diary2.show')} className="flex flex-wrap items-center gap-2 text-sm">
+          <span className="text-gray-600">{t('scheduling.diary2.show')}</span>
+          {(['all', 'class', 'booking'] as const).map((value) => (
+            <Button
+              key={value}
+              type="button"
+              size="sm"
+              variant={show === value ? 'secondary' : 'outline'}
+              aria-pressed={show === value}
+              onClick={() => changeShow(value)}
+            >
+              {t(`scheduling.diary2.show_${value}`)}
+            </Button>
+          ))}
+        </div>
+      )}
       {canBook && <BookForClientPanel onBooked={props.onBooked} />}
       {blocking && <BlockedTimesEditor tenant={tenant} takesRequests={takesRequests} />}
 
@@ -365,8 +415,8 @@ export function DiaryView(props: DiaryViewProps) {
             </>
           )}
           <p className="flex flex-wrap gap-3 text-xs text-gray-600" aria-hidden>
-            <span className={cn('rounded px-2', KIND_STYLES.class)}>{t('scheduling.diary2.legend_classes')}</span>
-            <span className={cn('rounded px-2', KIND_STYLES.booking)}>{t('scheduling.diary2.legend_bookings')}</span>
+            {works.classes && <span className={cn('rounded px-2', KIND_STYLES.class)}>{t('scheduling.diary2.legend_classes')}</span>}
+            {works.bookings && <span className={cn('rounded px-2', KIND_STYLES.booking)}>{t('scheduling.diary2.legend_bookings')}</span>}
             <span className={cn('rounded px-2', KIND_STYLES.blocked)}>{t('scheduling.diary2.legend_blocked')}</span>
           </p>
         </div>
