@@ -11,6 +11,8 @@ import { supabase } from '@/lib/supabase';
 import { friendlyError } from '@/lib/userError';
 import { amountInputFromMinor, parseAmountInput } from '@shared/money';
 import { currencyOf } from '@shared/currency';
+import { useIsReleased } from '@/features/whats-new/useEarlyFeatures';
+import { PaidAmountChoice, paidAmountMinor, type PaidMode } from './PaidAmountChoice';
 
 interface RecordPaymentModalProps {
   engagementId: string;
@@ -30,6 +32,11 @@ interface RecordPaymentModalProps {
    * ("Confirm payment") rather than records a new one. Same action.
    */
   wording?: 'record' | 'confirm';
+  /**
+   * A class payment, where what is not paid stays owed: ask "How much did they pay?" (All of
+   * it / Part of it) instead of a bare amount (owner, 22 Dec 2026).
+   */
+  partChoice?: boolean;
 }
 
 /**
@@ -66,13 +73,18 @@ export function RecordPaymentModal({
   currency,
   defaultMethod,
   wording = 'record',
+  partChoice = false,
 }: RecordPaymentModalProps) {
   const { t, i18n } = useTranslation();
   const monthly = kind === 'monthly';
   const [amountText, setAmountText] = useState(
     amountInputFromMinor(defaultAmountMinor),
   );
-  const amountMinor = parseAmountInput(amountText);
+  const choiceReleased = useIsReleased()('part_payment_choice');
+  const fullMinor = partChoice && choiceReleased && defaultAmountMinor != null && defaultAmountMinor > 0 ? defaultAmountMinor : null;
+  const [paidMode, setPaidMode] = useState<PaidMode>('all');
+  const [partText, setPartText] = useState('');
+  const amountMinor = fullMinor != null ? paidAmountMinor(paidMode, fullMinor, partText) : parseAmountInput(amountText);
   const methods = useManualPaymentMethods();
   // Until the admin picks, the way the client said they paid (when the studio offers it), else cash.
   const [pickedMethod, setMethod] = useState<ManualPaymentMethod | null>(null);
@@ -135,23 +147,34 @@ export function RecordPaymentModal({
           {methods.includes('bit') && <option value="bit">{t('payment_methods.bit')}</option>}
         </select>
       </label>
-      <label className="block text-sm">
-        {t('finance.record_payment.amount', { currency: currency ?? '' })}
-        <input
-          className="mt-1 w-full border border-border rounded px-3 py-2"
-          inputMode="decimal"
-          dir="ltr"
-          value={amountText}
-          aria-invalid={amountMinor == null}
-          aria-describedby={`record-payment-amount-hint-${engagementId}`}
-          onChange={(e) => setAmountText(e.target.value)}
+      {fullMinor != null ? (
+        <PaidAmountChoice
+          fullMinor={fullMinor}
+          currency={currencyOf(currency)}
+          mode={paidMode}
+          onMode={setPaidMode}
+          partText={partText}
+          onPartText={setPartText}
         />
-        <span id={`record-payment-amount-hint-${engagementId}`} className="mt-1 block text-xs text-muted-foreground">
-          {amountMinor == null
-            ? t('finance.record_payment.amount_invalid')
-            : t('finance.record_payment.amount_hint')}
-        </span>
-      </label>
+      ) : (
+        <label className="block text-sm">
+          {t('finance.record_payment.amount', { currency: currency ?? '' })}
+          <input
+            className="mt-1 w-full border border-border rounded px-3 py-2"
+            inputMode="decimal"
+            dir="ltr"
+            value={amountText}
+            aria-invalid={amountMinor == null}
+            aria-describedby={`record-payment-amount-hint-${engagementId}`}
+            onChange={(e) => setAmountText(e.target.value)}
+          />
+          <span id={`record-payment-amount-hint-${engagementId}`} className="mt-1 block text-xs text-muted-foreground">
+            {amountMinor == null
+              ? t('finance.record_payment.amount_invalid')
+              : t('finance.record_payment.amount_hint')}
+          </span>
+        </label>
+      )}
       <label className="block text-sm">
         {t('finance.record_payment.note', { defaultValue: 'Note (optional)' })}
         <input

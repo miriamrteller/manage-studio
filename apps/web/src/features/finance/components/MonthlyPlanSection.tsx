@@ -164,6 +164,7 @@ export function MonthlyPlanSection({
     return (
       <RecordPaymentModal
         kind="monthly"
+        partChoice
         engagementId={engagementId}
         defaultAmountMinor={dueAmount}
         currency={currency}

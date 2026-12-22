@@ -228,8 +228,8 @@ describe('CSV language (owner request: English or Hebrew)', () => {
   it('the same rows in Hebrew and English: labels change, dates and amounts do not', async () => {
     const { csvT } = await import('@/features/finance-admin/lib/csvLanguage');
     const rows = [row({ total_amount_minor: 11800, payment_method: 'cash' })];
-    const he = buildAccountantCsv(rows, { tenant: { invoicing_provider: 'ypay' }, t: csvT(i18n, 'he') });
-    const en = buildAccountantCsv(rows, { tenant: { invoicing_provider: 'ypay' }, t: csvT(i18n, 'en') });
+    const he = buildAccountantCsv(rows, { tenant: { invoicing_provider: 'ypay' }, t: await csvT(i18n, 'he') });
+    const en = buildAccountantCsv(rows, { tenant: { invoicing_provider: 'ypay' }, t: await csvT(i18n, 'en') });
     expect(he).toContain('סוג מסמך');
     expect(he).toContain('חשבונית מס-קבלה');
     expect(he).toContain('מזומן');
@@ -247,9 +247,9 @@ describe('CSV language (owner request: English or Hebrew)', () => {
     const { csvT } = await import('@/features/finance-admin/lib/csvLanguage');
     const { buildPaymentsCsv, buildExpensesCsv } = await import('@/features/finance-admin/lib/csvExport');
     const payments = [row({ total_amount_minor: 5000, payment_method: 'bank_transfer' })];
-    expect(buildPaymentsCsv(payments, csvT(i18n, 'he'))).toContain('העברה בנקאית');
-    expect(buildPaymentsCsv(payments, csvT(i18n, 'en'))).toContain('Bank transfer');
-    expect(buildPaymentsCsv(payments, csvT(i18n, 'en'))).toContain('50.00');
+    expect(buildPaymentsCsv(payments, await csvT(i18n, 'he'))).toContain('העברה בנקאית');
+    expect(buildPaymentsCsv(payments, await csvT(i18n, 'en'))).toContain('Bank transfer');
+    expect(buildPaymentsCsv(payments, await csvT(i18n, 'en'))).toContain('50.00');
 
     const expense = {
       id: 'e1',
@@ -262,8 +262,8 @@ describe('CSV language (owner request: English or Hebrew)', () => {
       currency: 'ILS',
       category: { name: 'Rent' },
     } as never;
-    const heExp = buildExpensesCsv([expense], csvT(i18n, 'he'));
-    const enExp = buildExpensesCsv([expense], csvT(i18n, 'en'));
+    const heExp = buildExpensesCsv([expense], await csvT(i18n, 'he'));
+    const enExp = buildExpensesCsv([expense], await csvT(i18n, 'en'));
     expect(heExp).toContain('תאריך הוצאה');
     expect(enExp).toContain('Expense date');
     for (const csv of [heExp, enExp]) {

@@ -1,62 +1,69 @@
-import i18n from 'i18next'
+import i18n, { type BackendModule } from 'i18next'
 import { initReactI18next } from 'react-i18next'
-import heLang from './he.json'
-import enLang from './en.json'
-import photographerHe from './verticals/photographer.he.json'
-import photographerEn from './verticals/photographer.en.json'
-import danceHe from './verticals/dance.he.json'
-import danceEn from './verticals/dance.en.json'
-import noFamiliesHe from './verticals/no-families.he.json'
-import noFamiliesEn from './verticals/no-families.en.json'
-import {
-  BASE_NAMESPACE,
-  DANCE_NAMESPACE,
-  NO_FAMILIES_NAMESPACE,
-  PHOTOGRAPHER_NAMESPACE,
-  withoutFamiliesNamespace,
-} from './verticalNamespace'
-
-type Bundle = Record<string, unknown>
-
-const isBundle = (value: unknown): value is Bundle =>
-  typeof value === 'object' && value !== null && !Array.isArray(value)
-
-/** Deep merge: keys in `top` win over `under`. */
-function layer(top: Bundle, under: Bundle): Bundle {
-  const out: Bundle = { ...under }
-  for (const [key, value] of Object.entries(top)) {
-    const below = out[key]
-    out[key] = isBundle(value) && isBundle(below) ? layer(value, below) : value
-  }
-  return out
-}
-
-function bundlesFor(base: Bundle, photographer: Bundle, dance: Bundle, noFamilies: Bundle) {
-  return {
-    [BASE_NAMESPACE]: base,
-    [PHOTOGRAPHER_NAMESPACE]: photographer,
-    [DANCE_NAMESPACE]: dance,
-    // Family accounts off: the no-families wording, under the vertical's own wording.
-    [NO_FAMILIES_NAMESPACE]: noFamilies,
-    [withoutFamiliesNamespace(PHOTOGRAPHER_NAMESPACE)]: layer(photographer, noFamilies),
-    [withoutFamiliesNamespace(DANCE_NAMESPACE)]: layer(dance, noFamilies),
-  }
-}
-
-const heBundles = bundlesFor(heLang, photographerHe, danceHe, noFamiliesHe)
-const enBundles = bundlesFor(enLang, photographerEn, danceEn, noFamiliesEn)
+import { isLanguage, parseLanguage, type Language } from '@shared/i18n/languages'
+import { readLangParam } from '@/lib/resolve-language'
+import { BASE_NAMESPACE } from './verticalNamespace'
+import { NAMESPACES, type Bundle } from './bundles'
 
 // Note: FullCalendar locales are registered in plugins/calendar configuration
 
-i18n
+/**
+ * Each language's wording is its own file, downloaded only when that language is needed:
+ * a visitor reading Hebrew never downloads the English wording, and the other way round.
+ * Hebrew and English hold the same keys (i18n-parity test), so no language falls back to
+ * another.
+ */
+const loaders: Record<Language, () => Promise<{ bundles: Record<string, Bundle> }>> = {
+  en: () => import('./bundles.en'),
+  he: () => import('./bundles.he'),
+}
+
+const loading = new Map<Language, Promise<Record<string, Bundle>>>()
+
+function bundlesOf(language: Language): Promise<Record<string, Bundle>> {
+  let pending = loading.get(language)
+  if (!pending) {
+    pending = loaders[language]().then((module) => module.bundles)
+    // A failed download (e.g. offline) is tried again next time, not remembered.
+    pending.catch(() => loading.delete(language))
+    loading.set(language, pending)
+  }
+  return pending
+}
+
+const lazyWording: BackendModule = {
+  type: 'backend',
+  init() {},
+  read(language, namespace, callback) {
+    if (!isLanguage(language)) {
+      callback(null, {})
+      return
+    }
+    bundlesOf(language).then(
+      (bundles) => callback(null, bundles[namespace] ?? {}),
+      (error: unknown) => callback(error instanceof Error ? error : new Error(String(error)), false),
+    )
+  },
+}
+
+/** The language the first screen is drawn in: a ?lang= link, else this browser's last choice. */
+function firstLanguage(): Language {
+  if (typeof window === 'undefined') return 'en'
+  return readLangParam(window.location.href).lang ?? parseLanguage(window.localStorage.getItem('language')) ?? 'en'
+}
+
+/** Resolves once the first language's wording is in; main.tsx waits for it before drawing. */
+export const i18nReady = i18n
+  .use(lazyWording)
   .use(initReactI18next)
   .init({
-    resources: {
-      he: heBundles,
-      en: enBundles,
-    },
-    fallbackLng: 'en',
-    ns: Object.keys(enBundles),
+    lng: firstLanguage(),
+    supportedLngs: ['en', 'he'],
+    load: 'currentOnly',
+    fallbackLng: false,
+    // Wording already in (the test set-up pre-fills English) is kept; the rest is loaded.
+    partialBundledLanguages: true,
+    ns: NAMESPACES,
     defaultNS: BASE_NAMESPACE,
     // Vertical overlays (e.g. 'photographer') hold only the keys whose wording
     // differs; anything they don't define resolves from the base namespace.
@@ -65,6 +72,8 @@ i18n
     interpolation: {
       escapeValue: false,
     },
+    // A language switch keeps the current wording on screen until the new one has loaded.
+    react: { useSuspense: false },
     saveMissing: import.meta.env.DEV,
     missingKeyHandler: import.meta.env.DEV
       ? (_lngs, _ns, key) => {
@@ -72,5 +81,10 @@ i18n
         }
       : undefined,
   })
+
+/** Loads a language's wording if it is not in yet (for text in a language other than the screen's). */
+export function loadLanguages(languages: Language | readonly Language[]): Promise<void> {
+  return i18n.loadLanguages(typeof languages === 'string' ? languages : [...languages])
+}
 
 export default i18n

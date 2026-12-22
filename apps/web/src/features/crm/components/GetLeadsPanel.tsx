@@ -100,8 +100,10 @@ export function GetLeadsPanel({
     }
   };
 
-  const posterContent = (): PosterContent => {
+  const posterContent = async (): Promise<PosterContent> => {
     const other = otherLanguage(lang);
+    // The poster is in both languages; the other one may not have loaded yet.
+    await i18n.loadLanguages([lang, other]);
     return {
       studioName: studio,
       formTitle: target.title ?? null,
@@ -120,7 +122,7 @@ export function GetLeadsPanel({
       const base = fileSlug(tenant.subdomain || studio);
       tick('poster');
       if (kind === 'qr') downloadBlob(await qrPng(flyerLink), `${base}-qr.png`);
-      else downloadBlob(await posterPdf(posterContent()), `${base}-poster.pdf`);
+      else downloadBlob(await posterPdf(await posterContent()), `${base}-poster.pdf`);
       announce(t('pages.crm.get_leads.downloaded'));
     } catch {
       announce(t('pages.crm.get_leads.download_failed'));
