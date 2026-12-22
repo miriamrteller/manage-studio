@@ -522,7 +522,14 @@ enabled = true
 verify_jwt = true
 entrypoint = "./functions/studio-idea/index.ts"
 
-# Cron: hourly studio idea steps (retry plans, 7-day answers, live emails). CRON_SECRET auth.
+# Studio ideas: the scheduled planning run hands in each plan. Planner key checked in-function.
+[functions.idea-plan]
+enabled = true
+# Called by the scheduled planning run: planner key (SHA-256 in code) checked in-function, refused without it.
+verify_jwt = false
+entrypoint = "./functions/idea-plan/index.ts"
+
+# Cron: hourly studio idea steps (no plan in 48h, 7-day answers, live emails). CRON_SECRET auth.
 [functions.run-idea-steps]
 enabled = true
 # Scheduled job: CRON_SECRET checked in-function (rejectUnlessCron), refused when unset.

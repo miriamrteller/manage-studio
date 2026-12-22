@@ -178,7 +178,7 @@
         "required": "Please describe your idea.",
         "sent": "Thanks for your idea. We read every one.",
         "description_plans": "We read every idea, check it suits similar businesses, and send you a plan before we decide.",
-        "sent_plans": "Thanks. We'll email you a plan to confirm."
+        "sent_plans": "Thanks. We'll check it carefully and email you a plan within a day."
       },
       "help": {
         "button": "Help",
@@ -5468,7 +5468,7 @@
     "status_failed": "The status couldn't be changed. Please try again.",
     "count": "{{count}} messages",
     "idea_stages": {
-      "drafting": "Writing plan",
+      "drafting": "Being planned",
       "with_studio": "With the studio",
       "with_owner": "Waiting for you",
       "building": "Building",
@@ -5484,6 +5484,10 @@
     "recommended": "Recommended",
     "rec_build": "Build it",
     "rec_not_doing": "Not doing",
+    "already": "Already in OpalSwift",
+    "part_of": "Part of",
+    "concerns": "Concerns",
+    "full_plan": "Full plan",
     "studio_changes": "Studio's changes",
     "build": "Build it",
     "not_doing": "Not doing",
@@ -6726,7 +6730,7 @@
     "not_found": "We couldn't find this idea.",
     "failed": "That didn't go through. Please try again.",
     "stages": {
-      "drafting": "We're updating the plan. We'll email it to you shortly.",
+      "drafting": "We're working on the plan. We'll email it to you within a day.",
       "with_studio": "Is this what you meant?",
       "with_owner": "Thanks. It's now with OpalSwift for a decision. We'll email you either way.",
       "building": "We're building it. We'll email you when it's ready.",
