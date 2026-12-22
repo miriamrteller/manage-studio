@@ -56,8 +56,14 @@ export function NewChildForm({
       )}
       <fieldset className="border rounded p-4 space-y-3">
         <legend className="text-sm font-semibold px-1">{t('pages.enrolment.student_section')}</legend>
-        <input type="text" required className="form-input w-full" value={studentName} onChange={(e) => setStudentName(e.target.value)} aria-label={t('form.person.name')} />
-        <input type="date" required className="form-input w-full" value={studentDob} onChange={(e) => setStudentDob(e.target.value)} aria-label={t('form.person.date_of_birth')} />
+        <label className="block text-sm">
+          <span className="block font-medium mb-1">{t('form.person.name')}</span>
+          <input type="text" required autoComplete="off" className="form-input w-full" value={studentName} onChange={(e) => setStudentName(e.target.value)} />
+        </label>
+        <label className="block text-sm">
+          <span className="block font-medium mb-1">{t('form.person.date_of_birth')}</span>
+          <input type="date" required className="form-input w-full" value={studentDob} onChange={(e) => setStudentDob(e.target.value)} />
+        </label>
         <SelectedClassAgeAlert
           {...ageAlert}
           dateOfBirth={studentDob}

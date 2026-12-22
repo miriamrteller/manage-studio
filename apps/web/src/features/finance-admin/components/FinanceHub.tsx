@@ -73,7 +73,7 @@ export function FinanceHub() {
   return (
     <div className="space-y-8">
       <section>
-        <h2 className="text-2xl font-bold text-primary mb-2">{t('finance.hub.title')}</h2>
+        <h1 className="text-2xl font-bold text-primary mb-2">{t('finance.hub.title')}</h1>
         <p className="text-gray-600">{t('finance.hub.description')}</p>
       </section>
 
@@ -113,10 +113,14 @@ export function FinanceHub() {
             value={formatCurrency(netProfit, currency, i18n.language)}
           />
           <MetricCard label={t('finance.hub.metric_payment_count')} value={String(summary.payment_count)} />
-          <MetricCard
-            label={t('finance.hub.metric_outstanding')}
-            value={String(summary.outstanding_engagements)}
-          />
+          {/* Counts class enrolments waiting for payment. Studios without classes would always read 0,
+              next to the real figure under "Waiting for payment" below, so they don't get it. */}
+          {usesSeasons && (
+            <MetricCard
+              label={t('finance.hub.metric_outstanding')}
+              value={String(summary.outstanding_engagements)}
+            />
+          )}
           <MetricCard
             label={t('finance.hub.metric_failed')}
             value={String(summary.failed_payments_7d)}

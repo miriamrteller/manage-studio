@@ -6,6 +6,8 @@ import { useTranslation } from 'react-i18next';
 import { useQuery } from '@tanstack/react-query';
 import { useTenant } from '@/hooks/useTenant';
 import { useWorkModes } from '@/hooks/useWorkModes';
+import { useEntityLabels } from '@/hooks/useEntityLabels';
+import { languageOf } from '@shared/i18n/languages';
 import { useFillWhenEmpty, useSignedInPrefill } from '@/hooks/useSignedInPrefill';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -46,7 +48,8 @@ export default function BookingPage() {
   const { offeringId: offeringParam } = useParams<{ offeringId?: string }>();
   const tenant = useTenant();
   // Projects ticked: clients send a request and get a quote (owner: the feature set decides, not the business type).
-  const takesRequests = useWorkModes().projects;
+  const { projects: takesRequests, classes: teachesClasses } = useWorkModes();
+  const { classLabels } = useEntityLabels();
   const navigate = useNavigate();
   const isNarrow = useIsNarrowViewport();
   // Pick a day, pick a time (Diary and bookings plan, phase 1). Until it reaches this studio,
@@ -178,7 +181,20 @@ export default function BookingPage() {
         ) : enquireOnly.length > 0 ? (
           <EnquireList offerings={enquireOnly} priceText={priceText} />
         ) : (
-          <p className="text-gray-600">{t('scheduling.book.not_enabled')}</p>
+          <>
+            <p className="text-gray-600">{t('scheduling.book.not_enabled')}</p>
+            {/* Never a dead end: class studios point to their classes, everyone to the enquiry form. */}
+            <p className="flex flex-wrap gap-x-4 gap-y-1">
+              {teachesClasses && (
+                <Link className="underline" to="/classes">
+                  {t('pages.home.cta_classes', {
+                    items: classLabels.plural.toLocaleLowerCase(languageOf(i18n.language)),
+                  })}
+                </Link>
+              )}
+              <Link className="underline" to="/inquire">{t('pages.home.cta_enquiry')}</Link>
+            </p>
+          </>
         )}
       </div>
     );

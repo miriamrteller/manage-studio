@@ -4623,6 +4623,7 @@ export const APP_PAGES: Record<string, AppPage> = {
     "en": [
      "Add client",
      "Enrol new student",
+     "View and manage your clients. Expand a row for a quick summary, or click Details for full info.",
      "View and manage all students. Use class buttons to filter, expand a row for a quick summary, or click Details for full info.",
      "Import from a spreadsheet",
      "Add",
@@ -4637,6 +4638,7 @@ export const APP_PAGES: Record<string, AppPage> = {
     "he": [
      "הוספת לקוח",
      "הרשמת תלמיד חדש",
+     "צפייה וניהול של הלקוחות שלכם. פתחו שורה לתקציר מהיר, או לחצו על פרטים לצפייה מלאה.",
      "צפייה וניהול של כל התלמידים. סננו לפי כיתה, פתחו שורה לתקציר מהיר, או לחצו על פרטים לצפייה מלאה.",
      "ייבוא מגיליון",
      "הוספה",
@@ -10164,6 +10166,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "This studio doesn’t take online bookings. Send an enquiry instead and you’ll get a quote back.",
      "Send an enquiry",
      "Appointment booking is not currently available.",
+     "See …",
      "That service isn’t available to book. Showing available services instead.",
      "… minutes",
      "Choose a service",
@@ -10186,6 +10189,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "הסטודיו הזה לא מקבל הזמנות אונליין. שלחו פנייה ותקבלו הצעת מחיר.",
      "שליחת פנייה",
      "הזמנת פגישות אינה זמינה כרגע.",
+     "לצפייה ב…",
      "השירות הזה אינו זמין להזמנה. מציגים את השירותים הזמינים.",
      "… דקות",
      "בחרו שירות",
@@ -10483,7 +10487,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "We couldn't load the classes. Please try again.",
      "No … Scheduled",
      "There are currently no upcoming …. Please check back soon or contact us for more information.",
-     "Contact Support"
+     "Send an enquiry"
     ],
     "he": [
      "לכל החוגים",
@@ -10493,7 +10497,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "לא הצלחנו לטעון את השיעורים. נסו שוב.",
      "אין שיעורים מתוכננים",
      "אין שיעורים קרובים כרגע. חזרו לבדוק בהמשך או צרו קשר למידע נוסף.",
-     "פנייה לתמיכה"
+     "שליחת פנייה"
     ]
    },
    {
@@ -11611,7 +11615,6 @@ export const APP_PAGES: Record<string, AppPage> = {
     "en": [
      "Select the class you would like to enrol in.",
      "Age filtering is not active — no classes have min/max age set. Edit each class under Manage Classes and set Minimum age / Maximum age (not the Requirements pan…",
-     "… class(es) hidden — not in this student's age range.",
      "Show all classes (including age-mismatched)",
      "No classes match this student's age.",
      "No classes are currently available for enrolment.",
@@ -11622,7 +11625,6 @@ export const APP_PAGES: Record<string, AppPage> = {
     "he": [
      "בחרו את השיעור שתרצו להירשם אליו.",
      "סינון גילאים לא פעיל — לא הוגדר גיל מינימום/מקסימום לשיעורים. ערכו כל שיעור בניהול שיעורים (לא בדרישות). יש להחיל את מיגרציית מסד הנתונים העדכנית אם השדות חסרי…",
-     "… שיעורים לא מוצגים — מחוץ לטווח הגילאים של התלמיד.",
      "הצגת כל השיעורים (גם כשהגיל לא מתאים)",
      "אין שיעורים המתאימים לגיל התלמיד.",
      "אין שיעורים זמינים להרשמה כרגע.",
@@ -11659,11 +11661,13 @@ export const APP_PAGES: Record<string, AppPage> = {
     "part": "Step checkout",
     "en": [
      "Review and complete payment",
-     "Total"
+     "Total",
+     "Reserve my place"
     ],
     "he": [
      "סקירה ותשלום",
-     "סה״כ"
+     "סה״כ",
+     "שמירת מקום"
     ]
    },
    {
@@ -13526,6 +13530,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "The payment page didn't open. Please try again.",
      "This payment link is not valid.",
      "Price",
+     "Was due …",
      "Due …",
      "Shoot …",
      "Thank you. This payment was received. Your receipt or invoice is on its way by email.",
@@ -13545,6 +13550,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "דף התשלום לא נפתח. נסו שוב.",
      "קישור התשלום אינו תקין.",
      "מחיר",
+     "מועד התשלום היה …",
      "לתשלום עד …",
      "צילום …",
      "תודה, התשלום התקבל. הקבלה או החשבונית בדרך אליך במייל.",
@@ -13954,8 +13960,8 @@ export const APP_PAGES: Record<string, AppPage> = {
     "part": "Public shop page",
     "en": [
      "Shop",
-     "Uniforms and items from …. Order here and collect at the studio.",
-     "Uniforms and items from the studio. Order here and collect at the studio.",
+     "Items from …. Order here and collect at the studio.",
+     "Items from the studio. Order here and collect at the studio.",
      "Thank you, your order is in",
      "Pay the studio directly by cash, bank transfer or another way they accept. We've emailed you the details, and we'll email you again when it's ready to collect.",
      "We've emailed you the details. We'll email you again when it's ready to collect.",
@@ -13992,8 +13998,8 @@ export const APP_PAGES: Record<string, AppPage> = {
     ],
     "he": [
      "חנות",
-     "תלבושות ופריטים של …. מזמינים כאן ואוספים בסטודיו.",
-     "תלבושות ופריטים של הסטודיו. מזמינים כאן ואוספים בסטודיו.",
+     "פריטים של …. מזמינים כאן ואוספים בסטודיו.",
+     "פריטים של הסטודיו. מזמינים כאן ואוספים בסטודיו.",
      "תודה, ההזמנה התקבלה",
      "התשלום ישירות לסטודיו, במזומן, בהעברה בנקאית או בדרך אחרת שהם מקבלים. שלחנו לך את הפרטים במייל, ונשלח מייל נוסף כשההזמנה תהיה מוכנה לאיסוף.",
      "שלחנו לך את הפרטים במייל, ונשלח מייל נוסף כשההזמנה תהיה מוכנה לאיסוף.",

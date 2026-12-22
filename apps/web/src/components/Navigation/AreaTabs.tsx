@@ -1,7 +1,7 @@
 import { useTranslation } from 'react-i18next';
 import { Link, useLocation } from 'react-router-dom';
 import { cn } from '@/lib/utils';
-import { groupNavEntries, navHintKey, resolveActiveTab } from './navigationConfig';
+import { groupNavEntries, navHintKey, ownPageHintKey, resolveActiveTab } from './navigationConfig';
 import { useVisibleNav } from './useVisibleNav';
 
 /**
@@ -26,7 +26,10 @@ export function AreaTabs() {
   const { entry, activePath } = found;
   const activeItem = entry.items.find((item) => item.path === activePath);
   // One line saying what the open page is for (owner, 13 Nov 2026).
-  const hintKey = activeItem ? navHintKey(activeItem, vertical) : null;
+  // A page reached from inside an area but not one of its tabs (Finance › Discounts) gets its
+  // own line, and no tab is shown as open.
+  const ownHintKey = ownPageHintKey(pathname, activeItem ?? null);
+  const hintKey = ownHintKey ?? (activeItem ? navHintKey(activeItem, vertical) : null);
 
   return (
     <>
@@ -39,7 +42,7 @@ export function AreaTabs() {
       className="flex gap-1 overflow-x-auto border-b border-border"
     >
       {entry.items.map((item) => {
-        const active = item.path === activePath;
+        const active = !ownHintKey && item.path === activePath;
         return (
           <Link
             key={item.path}

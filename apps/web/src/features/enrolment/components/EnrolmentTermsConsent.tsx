@@ -23,6 +23,8 @@ export interface EnrolmentTermsConsentProps {
   studentName?: string;
   /** 'guardian' when a parent enrols a child under 18. */
   acceptedByRole: 'self' | 'guardian';
+  /** The button's words; "Continue to payment" unless the studio takes payment in person. */
+  continueLabel?: string;
   children: ReactNode;
 }
 
@@ -53,6 +55,7 @@ export function EnrolmentTermsConsent({
   studentPersonId,
   studentName,
   acceptedByRole,
+  continueLabel,
   children,
 }: EnrolmentTermsConsentProps) {
   const { t } = useTranslation();
@@ -193,7 +196,7 @@ export function EnrolmentTermsConsent({
         disabled={(termsApply && !termsChecked) || saving}
         onClick={handleContinue}
       >
-        {t('legal.enrolment.continue')}
+        {continueLabel ?? t('legal.enrolment.continue')}
       </Button>
     </div>
   );
