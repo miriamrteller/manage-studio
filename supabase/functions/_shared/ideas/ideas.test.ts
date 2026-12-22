@@ -1,7 +1,7 @@
 import { assert, assertEquals, assertStringIncludes } from "https://deno.land/std@0.224.0/assert/mod.ts";
 import { buildingEmail, declinedEmail, finalPlanEmail, liveEmail, ownerDecideEmail, planEmail } from "./copy.ts";
-import { buildPlanUserContent, type ModelPlan, parsePlan, planJsonSchema, writePlan } from "./plan.ts";
-import { ideaFlowOn, isEarlyTenant, releaseForIdea } from "./flow.ts";
+import { buildPlanSystemPrompt, buildPlanUserContent, type ModelPlan, parsePlan, planJsonSchema, writePlan } from "./plan.ts";
+import { ideaFlowOn, ideaPages, isEarlyTenant, releaseForIdea } from "./flow.ts";
 
 const plan: ModelPlan = {
   what: "Parents see how many classes are left on their class card.",
@@ -114,4 +114,25 @@ Deno.test("flow: a release names the idea it was built from", () => {
   const releases = [{ id: "a", liveOn: "2027-01-05", idea: "11111111-1111-4111-8111-111111111111" }];
   assertEquals(releaseForIdea("11111111-1111-4111-8111-111111111111", releases)?.id, "a");
   assertEquals(releaseForIdea("other", releases), null);
+});
+
+Deno.test("plan: the check is given the app pages that match the idea", () => {
+  const pages = ideaPages({
+    message: "Clients who book an appointment online or from the diary get an email reminder a day before it.",
+    idea_changes: [],
+  }, "generic");
+  assertStringIncludes(pages, 'path="/admin/bookings/diary"');
+  const user = buildPlanUserContent({
+    idea: "x", language: "en", skin: "generic", skinName: "Other", skins: [{ id: "generic", name: "Other" }], features: [], pages,
+  });
+  assert(user.indexOf("/admin/bookings/diary") < user.indexOf("<idea>"));
+});
+
+Deno.test("plan: a Hebrew idea is matched against the Hebrew wording", () => {
+  const pages = ideaPages({ message: "שליחת תזכורת ללקוחות שעוד חייבים כסף", idea_changes: [] }, "generic");
+  assertStringIncludes(pages, "/admin/finance/owed");
+});
+
+Deno.test("plan: something similar for another thing does not count as already built", () => {
+  assertStringIncludes(buildPlanSystemPrompt(), "a reminder for classes is not a reminder for appointments");
 });

@@ -30,6 +30,7 @@ import {
   planEmail,
 } from "./copy.ts";
 import { type IdeaPlan, type IdeaStage, MAX_OWNER_NOTE_CHARS, type PlanFit } from "../email-dist/ideas.js";
+import { findPages, pagesText } from "../app-pages.ts";
 import { MAX_CHANGE_ROUNDS, type ModelPlan, PLAN_MAX_TOKENS, type PlanModel, STUDIO_ANSWER_DAYS, writePlan } from "./plan.ts";
 
 // deno-lint-ignore no-explicit-any -- the service client's builder types are not worth threading through
@@ -173,6 +174,7 @@ async function draft(service: Service, row: IdeaRow, model: PlanModel | null): P
   const skin = (tenant?.skin as string | undefined) ?? "general";
   const skinList = ((skins ?? []) as Array<{ id: string; display_name: string }>).map((s) => ({ id: s.id, name: s.display_name }));
   return await writePlan(model, {
+    pages: ideaPages(row, skin),
     idea: row.message,
     language: languageFor(row),
     skin,
@@ -182,6 +184,17 @@ async function draft(service: Service, row: IdeaRow, model: PlanModel | null): P
     previous: row.idea_plan,
     changes: row.idea_changes ?? [],
   });
+}
+
+/**
+ * The app pages that best match the idea and its changes (Ask OpalSwift's app map, plain word
+ * matching, no extra model call), so the plan's check knows what is really built. Every page
+ * counts (no menu): the idea may be about a part of OpalSwift this studio hasn't switched on.
+ */
+export function ideaPages(row: Pick<IdeaRow, "message" | "idea_changes">, skin: string): string {
+  const text = [row.message, ...(row.idea_changes ?? [])].join(" ");
+  const language: Language = /[\u05d0-\u05ea]/.test(text) ? "he" : "en";
+  return pagesText(findPages(text, language, skin, null));
 }
 
 /** How many studios on OpalSwift are each kind of business the plan fits. */

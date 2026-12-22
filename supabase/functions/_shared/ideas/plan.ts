@@ -75,6 +75,8 @@ export interface PlanContext {
   skins: ReadonlyArray<{ id: string; name: string }>;
   /** What OpalSwift already does: feature key and its description (trimmed). */
   features: ReadonlyArray<{ key: string; description: string }>;
+  /** The app pages that best match the idea, from the app map (app-pages.ts pagesText); empty when none. */
+  pages?: string;
   /** The plan the studio saw last, when rewriting. */
   previous?: ModelPlan | null;
   /** The studio's suggested changes, oldest first. */
@@ -97,6 +99,7 @@ export function buildPlanSystemPrompt(): string {
     "Then check it for the OpalSwift owner, in British English:",
     "- fits: the kinds of business (ids from the list) this would help. Usually the asking studio's kind; add others only when it clearly helps them too.",
     "- sensible: true when it is a reasonable addition that would help other businesses of those kinds, not only the one asking, and it does not duplicate something OpalSwift already does.",
+    "- Already in OpalSwift means the pages you are given show that exact thing, for the same kind of booking, client or business. Something similar for something else does not count (a reminder for classes is not a reminder for appointments). When the pages don't show it, treat it as not built.",
     "- breaking: true when it would change something studios already rely on (a flow, a price, a page or a setting). breaking_note says what, or is empty.",
     "- recommend: build or not_doing. reason: one sentence why. Recommend not_doing for anything unsafe, unlawful, off-topic, only useful to one studio, or already in OpalSwift (then say where).",
     "",
@@ -111,6 +114,7 @@ export function buildPlanUserContent(c: PlanContext): string {
     `Asking studio's kind of business: ${c.skin} (${c.skinName})`,
     `Kinds of business: ${c.skins.map((s) => `${s.id} (${s.name})`).join("; ")}`,
     `What OpalSwift already has (feature: description):\n${c.features.map((f) => `- ${f.key}: ${f.description.slice(0, 120)}`).join("\n")}`,
+    ...(c.pages ? [c.pages] : []),
     `<idea>\n${c.idea}\n</idea>`,
   ];
   if (c.previous) {
