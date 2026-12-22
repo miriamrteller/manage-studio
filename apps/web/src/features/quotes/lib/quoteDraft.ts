@@ -1,8 +1,8 @@
 import type { QuoteDraft, QuoteLineDraft } from './quoteSchemas';
 import type { QuoteDetail, QuotePackage } from '../services/quoteService';
 import { studioDate } from '@shared/studioTime';
+import { USUAL_DEPOSIT_PERCENT as DEFAULT_DEPOSIT_PERCENT } from '@shared/jobPayments';
 
-const DEFAULT_DEPOSIT_PERCENT = 30;
 const DEFAULT_VALIDITY_DAYS = 14;
 
 /** What OpalSwift already knows about the quote's lead or shoot (all editable in the editor). */

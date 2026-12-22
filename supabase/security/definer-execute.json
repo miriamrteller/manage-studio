@@ -254,6 +254,7 @@
       "admin_open_billing_schedule",
       "allow_public_attempt",
       "assert_studio_admin",
+      "booking_balance_follows_booking",
       "class_cards_follow_request",
       "client_import_add_shoots",
       "client_import_admin_tenant",

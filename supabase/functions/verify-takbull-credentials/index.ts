@@ -4,47 +4,6 @@ import { withMonitoring } from "../_shared/monitoring.ts";
 import { takbullApiForPlatform, takbullApiForTenant } from "../_shared/payments/takbull/index.ts";
 import { PlatformTakbullNotConnectedError, TakbullNotConnectedError } from "../_shared/payments/takbull/credentials.ts";
 import { verifyTakbullConnection } from "../_shared/payments/takbull/verify.ts";
-import type { TakbullOrderRequest } from "../_shared/payments/takbull/client.ts";
-
-// TEMPORARY (22 Dec 2026), DEV ONLY: finds which field makes Takbull's sandbox answer
-// "...not expected (500)" on GetTakbullPaymentPageRedirectUrl. Remove once answered.
-const DEV_PROJECT_REF = "acmujrhavgbamdilzuew";
-function isDevProject(): boolean {
-  return (Deno.env.get("SUPABASE_URL") ?? "").includes(DEV_PROJECT_REF);
-}
-function probeOrders(): Array<{ step: string; order: TakbullOrderRequest }> {
-  const base = (Deno.env.get("SUPABASE_URL") ?? "").replace(/\/+$/, "");
-  const app = (Deno.env.get("APP_URL") ?? base).replace(/\/+$/, "");
-  const ref = () => `probe-${crypto.randomUUID()}`;
-  const minimal = { OrderTotalSum: 1, RedirectAddress: `${app}/enrol/complete` };
-  const page = {
-    ...minimal,
-    CancelReturnAddress: `${app}/enrol/failed`,
-    IPNAddress: `${base}/functions/v1/takbull-ipn`,
-    DisplayType: "redirect" as const,
-    PostProcessMethod: "0" as const,
-    Language: "he" as const,
-    Currency: "ILS" as const,
-  };
-  const customer = {
-    ...page,
-    CustomerFullName: "Test Parent",
-    Customer: { CustomerFullName: "Test Parent", Email: "test@example.com" },
-  };
-  const deal = { ...customer, DealType: 1 as const };
-  const products = { ...deal, Products: [{ ProductName: "Test", Description: "Test", Price: 1, Quantity: 1 }] };
-  const doc320 = { ...products, CreateDocument: true, DocumentType: 320 };
-  const doc400 = { ...products, CreateDocument: true, DocumentType: 400 };
-  return [
-    { step: "1 minimal (order_reference, OrderTotalSum, RedirectAddress)", order: { order_reference: ref(), ...minimal } },
-    { step: "2 + page fields (Cancel, IPN, DisplayType, PostProcessMethod, Language, Currency)", order: { order_reference: ref(), ...page } },
-    { step: "3 + customer", order: { order_reference: ref(), ...customer } },
-    { step: "4 + DealType 1", order: { order_reference: ref(), ...deal } },
-    { step: "5 + Products", order: { order_reference: ref(), ...products } },
-    { step: "6 + CreateDocument, DocumentType 320", order: { order_reference: ref(), ...doc320 } },
-    { step: "7 + CreateDocument, DocumentType 400", order: { order_reference: ref(), ...doc400 } },
-  ] as Array<{ step: string; order: TakbullOrderRequest }>;
-}
 
 /**
  * "Test connection" for a studio's Takbull keys: a read-only GetDocumentSettings call with
@@ -101,22 +60,6 @@ Deno.serve(withMonitoring("verify-takbull-credentials", async (req) => {
     // Only whether the encrypted columns are filled; their contents never leave this function.
     const saved = tenant?.takbull_api_key_enc != null && tenant?.takbull_api_secret_enc != null;
     return jsonResponse({ ok: true, saved, saved_at: saved ? tenant?.takbull_credentials_updated_at ?? null : null });
-  }
-
-  // TEMPORARY, dev only: { action: "probe_payment_page" } (see probeOrders above).
-  if (body?.action === "probe_payment_page") {
-    if (!isDevProject()) return jsonResponse({ error: "dev only" }, 404);
-    const api = await takbullApiForTenant(service, profile.tenant_id as string);
-    const results: Array<{ step: string; ok: boolean; answer: string }> = [];
-    for (const { step, order } of probeOrders()) {
-      try {
-        await api.getPaymentPageRedirectUrl(order);
-        results.push({ step, ok: true, answer: "responseCode 0" });
-      } catch (err) {
-        results.push({ step, ok: false, answer: err instanceof Error ? err.message.slice(0, 200) : "error" });
-      }
-    }
-    return jsonResponse({ ok: true, at: new Date().toISOString(), results });
   }
 
   try {
