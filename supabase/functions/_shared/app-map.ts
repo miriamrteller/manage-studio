@@ -465,10 +465,37 @@ export const APP_PAGES: Record<string, AppPage> = {
     ]
    },
    {
+    "part": "Health fund register",
+    "shared": true,
+    "en": [
+     "Booked through a health fund app",
+     "Nobody booked through a health fund app for this date.",
+     "Paid",
+     "Remove …",
+     "Tick the apps you are on in Classes > Health fund apps first.",
+     "Add a health fund booking",
+     "App",
+     "… (…)",
+     "Health fund apps are for members aged … and over.",
+     "We couldn't save that. Please try again."
+    ],
+    "he": [
+     "הוזמנו דרך אפליקציה של קופת חולים",
+     "אף אחד לא הזמין דרך אפליקציה של קופת חולים לתאריך הזה.",
+     "שולם",
+     "הסרת …",
+     "קודם סמנו את האפליקציות שאתם בהן בחוגים > אפליקציות קופות חולים.",
+     "הוספת הזמנה מקופת חולים",
+     "אפליקציה",
+     "… (…)",
+     "האפליקציות של קופות החולים מיועדות לחברים מגיל … ומעלה.",
+     "לא הצלחנו לשמור. נסו שוב."
+    ]
+   },
+   {
     "part": "Cash collected",
     "shared": true,
     "en": [
-     "Paid",
      "Cash noted (…), waiting for the office.",
      "Cash noted, waiting for the office.",
      "Undo",
@@ -477,7 +504,6 @@ export const APP_PAGES: Record<string, AppPage> = {
      "The office sees this and marks the payment. Until then it does not count as paid."
     ],
     "he": [
-     "שולם",
      "נרשם מזומן (…), ממתין למשרד.",
      "נרשם מזומן, ממתין למשרד.",
      "ביטול הרישום",
@@ -1259,10 +1285,37 @@ export const APP_PAGES: Record<string, AppPage> = {
     ]
    },
    {
+    "part": "Health fund register",
+    "shared": true,
+    "en": [
+     "Booked through a health fund app",
+     "Nobody booked through a health fund app for this date.",
+     "Paid",
+     "Remove …",
+     "Tick the apps you are on in Classes > Health fund apps first.",
+     "Add a health fund booking",
+     "App",
+     "… (…)",
+     "Health fund apps are for members aged … and over.",
+     "We couldn't save that. Please try again."
+    ],
+    "he": [
+     "הוזמנו דרך אפליקציה של קופת חולים",
+     "אף אחד לא הזמין דרך אפליקציה של קופת חולים לתאריך הזה.",
+     "שולם",
+     "הסרת …",
+     "קודם סמנו את האפליקציות שאתם בהן בחוגים > אפליקציות קופות חולים.",
+     "הוספת הזמנה מקופת חולים",
+     "אפליקציה",
+     "… (…)",
+     "האפליקציות של קופות החולים מיועדות לחברים מגיל … ומעלה.",
+     "לא הצלחנו לשמור. נסו שוב."
+    ]
+   },
+   {
     "part": "Cash collected",
     "shared": true,
     "en": [
-     "Paid",
      "Cash noted (…), waiting for the office.",
      "Cash noted, waiting for the office.",
      "Undo",
@@ -1271,7 +1324,6 @@ export const APP_PAGES: Record<string, AppPage> = {
      "The office sees this and marks the payment. Until then it does not count as paid."
     ],
     "he": [
-     "שולם",
      "נרשם מזומן (…), ממתין למשרד.",
      "נרשם מזומן, ממתין למשרד.",
      "ביטול הרישום",
@@ -2039,10 +2091,37 @@ export const APP_PAGES: Record<string, AppPage> = {
     ]
    },
    {
+    "part": "Health fund register",
+    "shared": true,
+    "en": [
+     "Booked through a health fund app",
+     "Nobody booked through a health fund app for this date.",
+     "Paid",
+     "Remove …",
+     "Tick the apps you are on in Classes > Health fund apps first.",
+     "Add a health fund booking",
+     "App",
+     "… (…)",
+     "Health fund apps are for members aged … and over.",
+     "We couldn't save that. Please try again."
+    ],
+    "he": [
+     "הוזמנו דרך אפליקציה של קופת חולים",
+     "אף אחד לא הזמין דרך אפליקציה של קופת חולים לתאריך הזה.",
+     "שולם",
+     "הסרת …",
+     "קודם סמנו את האפליקציות שאתם בהן בחוגים > אפליקציות קופות חולים.",
+     "הוספת הזמנה מקופת חולים",
+     "אפליקציה",
+     "… (…)",
+     "האפליקציות של קופות החולים מיועדות לחברים מגיל … ומעלה.",
+     "לא הצלחנו לשמור. נסו שוב."
+    ]
+   },
+   {
     "part": "Cash collected",
     "shared": true,
     "en": [
-     "Paid",
      "Cash noted (…), waiting for the office.",
      "Cash noted, waiting for the office.",
      "Undo",
@@ -2051,7 +2130,6 @@ export const APP_PAGES: Record<string, AppPage> = {
      "The office sees this and marks the payment. Until then it does not count as paid."
     ],
     "he": [
-     "שולם",
      "נרשם מזומן (…), ממתין למשרד.",
      "נרשם מזומן, ממתין למשרד.",
      "ביטול הרישום",
@@ -2137,6 +2215,45 @@ export const APP_PAGES: Record<string, AppPage> = {
      "השיעורים שאפשר להשתמש בהם בכרטיסייה",
      "קודם מוסיפים שיעור, ואז בוחרים אותו כאן.",
      "שמירת הכרטיסייה"
+    ]
+   }
+  ]
+ },
+ "/admin/classes/health-funds": {
+  "kind": "admin",
+  "parts": [
+   {
+    "part": "Health fund apps page",
+    "en": [
+     "Health fund apps"
+    ],
+    "he": [
+     "אפליקציות קופות חולים"
+    ]
+   },
+   {
+    "part": "Health fund settings",
+    "en": [
+     "Members of some health funds book classes in their fund's app and pay there. These apps are for members aged … and over. OpalSwift is not connected to the apps…",
+     "Use health fund apps",
+     "Off. Switch it on to note health fund bookings on your class registers.",
+     "Apps you are on",
+     "Tick the apps your studio is on. The amount each pays you per visit is optional. Add it to see what you are owed.",
+     "… (…)",
+     "About it on …'s website",
+     "Paid to you per visit (optional)",
+     "We couldn't save that. Please try again."
+    ],
+    "he": [
+     "חברי חלק מקופות החולים מזמינים שיעורים באפליקציה של הקופה ומשלמים שם. האפליקציות מיועדות לחברים מגיל … ומעלה. OpalSwift לא מחוברת לאפליקציות: רושמים כל הזמנה ב…",
+     "להשתמש באפליקציות קופות חולים",
+     "כבוי. אפשר להפעיל כדי לרשום הזמנות מקופות החולים ביומני הנוכחות.",
+     "האפליקציות שאתם בהן",
+     "סמנו את האפליקציות שהסטודיו שלכם נמצא בהן. הסכום שכל אחת משלמת לכם על כניסה הוא לא חובה. אם תוסיפו אותו, תראו כמה מגיע לכם.",
+     "… (…)",
+     "מידע באתר של …",
+     "משולם לכם על כל כניסה (לא חובה)",
+     "לא הצלחנו לשמור. נסו שוב."
     ]
    }
   ]
@@ -2990,6 +3107,25 @@ export const APP_PAGES: Record<string, AppPage> = {
      "כתבו את המילים שלכם. הפתיחה עם השם, על מה משלמים, הסכום וכפתור התשלום מתווספים לבד.",
      "כתבו את המילים שלכם. הפתיחה עם השם, הילד/ה והחוג, הסכום, כפתור התשלום והקישור מתווספים לבד.",
      "רישום תשלום מ…"
+    ]
+   },
+   {
+    "part": "Health fund owed",
+    "en": [
+     "Health fund apps",
+     "Visits the apps have not paid you for yet.",
+     "Add what this app pays per visit to see the amount.",
+     "Mark as paid",
+     "Marked as paid.",
+     "We couldn't mark that as paid. Please try again."
+    ],
+    "he": [
+     "אפליקציות קופות חולים",
+     "כניסות שהאפליקציות עוד לא שילמו לכם עליהן.",
+     "הוסיפו כמה האפליקציה משלמת על כניסה כדי לראות את הסכום.",
+     "סימון כשולם",
+     "סומן כשולם.",
+     "לא הצלחנו לסמן כשולם. נסו שוב."
     ]
    },
    {
@@ -4626,7 +4762,6 @@ export const APP_PAGES: Record<string, AppPage> = {
      "View and manage your clients. Expand a row for a quick summary, or click Details for full info.",
      "View and manage all students. Use class buttons to filter, expand a row for a quick summary, or click Details for full info.",
      "Import from a spreadsheet",
-     "Add",
      "No students found",
      "Enrol a student to get started, or adjust your filters.",
      "Move the whole class (…)",
@@ -4641,7 +4776,6 @@ export const APP_PAGES: Record<string, AppPage> = {
      "צפייה וניהול של הלקוחות שלכם. פתחו שורה לתקציר מהיר, או לחצו על פרטים לצפייה מלאה.",
      "צפייה וניהול של כל התלמידים. סננו לפי כיתה, פתחו שורה לתקציר מהיר, או לחצו על פרטים לצפייה מלאה.",
      "ייבוא מגיליון",
-     "הוספה",
      "לא נמצאו תלמידים",
      "רשום תלמיד כדי להתחיל, או שנה את הסינון.",
      "העברת כל החוג (…)",
@@ -6669,8 +6803,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "Your own closed dates",
      "Days with no class besides the holidays, for example Shushan Purim in Jerusalem or a day off.",
      "Remove …",
-     "Add a date",
-     "Add"
+     "Add a date"
     ],
     "he": [
      "השמירה לא הצליחה. נסו שוב.",
@@ -6687,8 +6820,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "ימי סגירה שלכם",
      "ימים בלי שיעור מלבד החגים, למשל שושן פורים בירושלים או יום חופש.",
      "הסרת …",
-     "הוספת תאריך",
-     "הוספה"
+     "הוספת תאריך"
     ]
    },
    {
@@ -7207,7 +7339,6 @@ export const APP_PAGES: Record<string, AppPage> = {
      "Pay …",
      "Buy this photo",
      "Added ✓",
-     "Add",
      "Remove one …",
      "Download your photos",
      "Sent in, paying the studio directly.",
@@ -7260,7 +7391,6 @@ export const APP_PAGES: Record<string, AppPage> = {
      "תשלום …",
      "קנייה של התמונה",
      "נוסף ✓",
-     "הוספה",
      "הסרת עותק אחד של …",
      "הורדת התמונות שלך",
      "נשלחה, תשלום ישירות לסטודיו.",
@@ -7890,6 +8020,8 @@ export const APP_PAGES: Record<string, AppPage> = {
      "Tick all that fit.",
      "Parents pay for children",
      "One parent account pays for several children.",
+     "Sports or fitness classes",
+     "For example Pilates, yoga, gym or martial arts. Shows Health fund apps under Classes.",
      "Details we filled in for you",
      "Clients sign a health declaration",
      "Before they start, clients (or a parent, for children) fill in a short health form. Usual for dance, fitness, yoga, swimming and martial arts.",
@@ -7903,6 +8035,8 @@ export const APP_PAGES: Record<string, AppPage> = {
      "סמנו את כל מה שמתאים.",
      "הורים משלמים עבור ילדים",
      "חשבון הורה אחד משלם על כמה ילדים.",
+     "שיעורי ספורט או כושר",
+     "למשל פילאטיס, יוגה, חדר כושר או אומנויות לחימה. מוסיף את \"אפליקציות קופות חולים\" תחת חוגים.",
      "פרטים שמילאנו בשבילך",
      "לקוחות חותמים על הצהרת בריאות",
      "לפני שמתחילים, הלקוחות (או הורה, לילדים) ממלאים טופס בריאות קצר. מקובל במחול, כושר, יוגה, שחייה ואומנויות לחימה.",
@@ -9684,7 +9818,6 @@ export const APP_PAGES: Record<string, AppPage> = {
      "Something went wrong. Please try again.",
      "Buy this photo",
      "Added ✓",
-     "Add",
      "Remove one …",
      "Download your photos",
      "Sent in, paying the studio directly.",
@@ -9740,7 +9873,6 @@ export const APP_PAGES: Record<string, AppPage> = {
      "משהו השתבש. נסו שוב.",
      "קנייה של התמונה",
      "נוסף ✓",
-     "הוספה",
      "הסרת עותק אחד של …",
      "סיום",
      "הורדת התמונות שלך",
@@ -11009,7 +11141,6 @@ export const APP_PAGES: Record<string, AppPage> = {
      "Pay …",
      "Buy this photo",
      "Added ✓",
-     "Add",
      "Remove one …",
      "Done",
      "Download your photos",
@@ -11065,7 +11196,6 @@ export const APP_PAGES: Record<string, AppPage> = {
      "תשלום …",
      "קנייה של התמונה",
      "נוסף ✓",
-     "הוספה",
      "הסרת עותק אחד של …",
      "סיום",
      "הורדת התמונות שלך",
@@ -13734,7 +13864,6 @@ export const APP_PAGES: Record<string, AppPage> = {
      "Something went wrong. Please try again.",
      "Buy this photo",
      "Added ✓",
-     "Add",
      "Remove one …",
      "Done",
      "Download your photos",
@@ -13791,7 +13920,6 @@ export const APP_PAGES: Record<string, AppPage> = {
      "משהו השתבש. נסו שוב.",
      "קנייה של התמונה",
      "נוסף ✓",
-     "הוספה",
      "הסרת עותק אחד של …",
      "סיום",
      "הורדת התמונות שלך",
@@ -14430,10 +14558,37 @@ export const APP_PAGES: Record<string, AppPage> = {
     ]
    },
    {
+    "part": "Health fund register",
+    "shared": true,
+    "en": [
+     "Booked through a health fund app",
+     "Nobody booked through a health fund app for this date.",
+     "Paid",
+     "Remove …",
+     "Tick the apps you are on in Classes > Health fund apps first.",
+     "Add a health fund booking",
+     "App",
+     "… (…)",
+     "Health fund apps are for members aged … and over.",
+     "We couldn't save that. Please try again."
+    ],
+    "he": [
+     "הוזמנו דרך אפליקציה של קופת חולים",
+     "אף אחד לא הזמין דרך אפליקציה של קופת חולים לתאריך הזה.",
+     "שולם",
+     "הסרת …",
+     "קודם סמנו את האפליקציות שאתם בהן בחוגים > אפליקציות קופות חולים.",
+     "הוספת הזמנה מקופת חולים",
+     "אפליקציה",
+     "… (…)",
+     "האפליקציות של קופות החולים מיועדות לחברים מגיל … ומעלה.",
+     "לא הצלחנו לשמור. נסו שוב."
+    ]
+   },
+   {
     "part": "Cash collected",
     "shared": true,
     "en": [
-     "Paid",
      "Cash noted (…), waiting for the office.",
      "Cash noted, waiting for the office.",
      "Undo",
@@ -14442,7 +14597,6 @@ export const APP_PAGES: Record<string, AppPage> = {
      "The office sees this and marks the payment. Until then it does not count as paid."
     ],
     "he": [
-     "שולם",
      "נרשם מזומן (…), ממתין למשרד.",
      "נרשם מזומן, ממתין למשרד.",
      "ביטול הרישום",
