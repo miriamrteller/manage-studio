@@ -5321,6 +5321,7 @@ export type Database = {
           idea_changes: Json
           idea_decided_at: string | null
           idea_draft_attempts: number
+          idea_full_plan: string | null
           idea_language: string | null
           idea_live_at: string | null
           idea_owner_note: string | null
@@ -5344,6 +5345,7 @@ export type Database = {
           idea_changes?: Json
           idea_decided_at?: string | null
           idea_draft_attempts?: number
+          idea_full_plan?: string | null
           idea_language?: string | null
           idea_live_at?: string | null
           idea_owner_note?: string | null
@@ -5367,6 +5369,7 @@ export type Database = {
           idea_changes?: Json
           idea_decided_at?: string | null
           idea_draft_attempts?: number
+          idea_full_plan?: string | null
           idea_language?: string | null
           idea_live_at?: string | null
           idea_owner_note?: string | null
