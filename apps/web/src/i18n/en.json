@@ -3155,7 +3155,15 @@
       "deposit_percent": "Deposit (%)",
       "deposit_percent_hint": "Used for quotes for this package. We filled in the usual 30%.",
       "deposit_list": "Deposit {{percent}}%",
-      "packages_on_book_page": "They show on your Book page."
+      "packages_on_book_page": "They show on your Book page.",
+      "how_clients_book": "How clients book this",
+      "mode_book": "Pick a time and book",
+      "mode_book_hint": "Clients choose a free time on your Book page and pay.",
+      "mode_quote": "Ask for a quote",
+      "mode_quote_hint": "Clients send a request. You send a quote, they accept it and pay the deposit.",
+      "mode_book_short": "Booked online",
+      "mode_quote_short": "Quote",
+      "mode_enquire_short": "Enquiry"
     },
     "price_display": {
       "show": "Show the price",
@@ -3232,7 +3240,10 @@
       "none_these_days": "No free times on these days.",
       "first_free": "First free day: {{when}}",
       "none_two_months": "There are no free times in the next two months.",
-      "pick_time_on": "Pick a time on {{day}}"
+      "pick_time_on": "Pick a time on {{day}}",
+      "quote_title": "Ask for a quote",
+      "quote_hint": "Send a request for these and you will get a quote back.",
+      "ask_quote": "Ask for a quote"
     },
     "appointments": {
       "title": "Appointments",
@@ -6589,6 +6600,10 @@
       "client_change_booking": {
         "title": "Clients can move or cancel their booking",
         "body": "In My bookings, clients can pick a new time or cancel, up to your late cancellation window. You get an email each time. Payments do not change."
+      },
+      "package_booking_mode": {
+        "title": "Choose how clients book each package",
+        "body": "In Packages, each package can be booked at a time straight away or by asking for a quote. Every package starts on what it does today."
       }
     }
   },

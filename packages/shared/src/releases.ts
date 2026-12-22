@@ -55,6 +55,8 @@ export const RELEASES: readonly Release[] = [
   { id: 'new_diary', liveOn: '2026-12-21', needsAction: true },
   // Phase 3: clients move or cancel their own booking from My bookings, up to the late-cancel time.
   { id: 'client_change_booking', liveOn: '2026-12-21' },
+  // Classes, bookings and quotes (owner, 22 Dec 2026): each package says how clients book it.
+  { id: 'package_booking_mode', liveOn: '2026-12-22' },
 ];
 
 /** OpalSwift's own studio always gets new features early (owner, 16 Dec 2026). */
