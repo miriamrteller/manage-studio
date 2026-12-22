@@ -121,8 +121,10 @@ Deno.serve(withMonitoring("record-payment", async (req) => {
       .eq("engagement_id", engagement.id)
       .maybeSingle();
     const scheduleMonth = schedule?.next_billing_date ? dueMonth(schedule.next_billing_date as string) : null;
-    // The month the monthly plan is on is recorded the usual way below (it moves the plan on).
-    if (!(schedule && scheduleMonth === body.period) && soFar.dueMinor !== null) {
+    // The month an active monthly plan is on is recorded the usual way below (it moves the plan
+    // on). An enrolment waiting for a form (pending_waiver) or paused takes the part here.
+    const planMonth = engagement.status === "active" && schedule && scheduleMonth === body.period;
+    if (!planMonth && soFar.dueMinor !== null) {
       const stillDue = Math.max(0, soFar.dueMinor - soFar.paidMinor);
       if (stillDue <= 0 && body.amount_minor == null) {
         return jsonResponse({ error: "That month is already paid", code: "month_already_paid" }, 409);
