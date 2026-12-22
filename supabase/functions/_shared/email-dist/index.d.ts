@@ -22,4 +22,5 @@ export * from './checkout.js';
 export * from './paymentMethods.js';
 export * from './shopCart.js';
 export * from './bookingChange.js';
+export * from './packageBooking.js';
 //# sourceMappingURL=index.d.ts.map
