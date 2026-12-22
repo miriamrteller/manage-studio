@@ -22,6 +22,7 @@ import { SmugMugService } from '@/features/settings/services/smugmugService';
 import { planGalleryLinks, previewGalleries, type GalleryLinkPlan } from './galleryLinks';
 import { friendlyError } from '@/lib/userError';
 
+import { queryKeys } from '@/lib/queryKeys';
 /** Same key as the shoot page's "already watermarked" tick (JobPhotoShopSource). */
 const IN_PHOTOS_KEY = 'os_photo_shop_watermark_in_photos';
 
@@ -52,7 +53,7 @@ export function ClientImport() {
   // SmugMug gallery column (owner, 18 Nov 2026): links each imported shoot to its gallery.
   const photoShop = projects && hasFeature(FEATURES.billing.photoShop);
   const smugmugStatus = useQuery({
-    queryKey: ['smugmug-status'],
+    queryKey: queryKeys.smugmugStatus(),
     queryFn: () => SmugMugService.getStatus(),
     enabled: photoShop,
   });
@@ -70,7 +71,7 @@ export function ClientImport() {
   const [galleryProgress, setGalleryProgress] = useState<{ done: number; total: number } | null>(null);
 
   const batchesQuery = useQuery({
-    queryKey: ['client-import-batches', tenant?.id],
+    queryKey: queryKeys.clientImportBatches(tenant?.id),
     queryFn: () => ClientImportService.listBatches(tenant!.id),
     enabled: !!tenant?.id,
   });
@@ -129,7 +130,7 @@ export function ClientImport() {
 
   // The duplicate check: which rows are already clients.
   const matchesQuery = useQuery({
-    queryKey: ['client-import-matches', tenant?.id, built?.clients.map((c) => [c.name, c.email, c.phone])],
+    queryKey: queryKeys.clientImportMatches(tenant?.id, built?.clients.map((c) => [c.name, c.email, c.phone])),
     queryFn: () => ClientImportService.matches(built!.clients),
     enabled: !!tenant?.id && !!built && built.clients.length > 0 && !result,
     staleTime: 60_000,
@@ -161,7 +162,7 @@ export function ClientImport() {
   // The studio's SmugMug galleries, read once when the sheet has a gallery column.
   const hasGalleryColumn = photoShop && columns.some((c) => c.field === 'shoot_gallery');
   const galleriesQuery = useQuery({
-    queryKey: ['smugmug-albums', 'import'],
+    queryKey: queryKeys.smugmugAlbums('import'),
     queryFn: async () => (await SmugMugService.listAlbums('')).albums,
     enabled: hasGalleryColumn && smugmugConnected && !result,
     staleTime: 5 * 60_000,
@@ -195,7 +196,7 @@ export function ClientImport() {
     }
     setGalleryProgress(null);
     setGalleryResult({ linked, failed, plan });
-    void queryClient.invalidateQueries({ queryKey: ['photo-shop'] });
+    void queryClient.invalidateQueries({ queryKey: queryKeys.photoShop() });
   };
 
   const importMutation = useMutation({
@@ -212,12 +213,12 @@ export function ClientImport() {
     onSuccess: ({ res, sent }) => {
       setResult(res);
       if (hasGalleryColumn && smugmugConnected) void linkGalleries(sent, res);
-      void queryClient.invalidateQueries({ queryKey: ['client-import-batches', tenant?.id] });
-      void queryClient.invalidateQueries({ queryKey: ['people'] });
-      void queryClient.invalidateQueries({ queryKey: ['students'] });
-      void queryClient.invalidateQueries({ queryKey: ['families'] });
-      void queryClient.invalidateQueries({ queryKey: ['jobs'] });
-      void queryClient.invalidateQueries({ queryKey: ['job-packages'] });
+      void queryClient.invalidateQueries({ queryKey: queryKeys.clientImportBatches(tenant?.id) });
+      void queryClient.invalidateQueries({ queryKey: queryKeys.people() });
+      void queryClient.invalidateQueries({ queryKey: queryKeys.students() });
+      void queryClient.invalidateQueries({ queryKey: queryKeys.families() });
+      void queryClient.invalidateQueries({ queryKey: queryKeys.jobs() });
+      void queryClient.invalidateQueries({ queryKey: queryKeys.jobPackages() });
     },
   });
 

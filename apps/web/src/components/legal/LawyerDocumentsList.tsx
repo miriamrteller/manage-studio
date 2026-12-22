@@ -24,6 +24,7 @@ import { countLiveDetails, LiveDetailEditor } from './LiveDetailEditor';
 import { localeFor } from '@shared/format';
 import { languageOf, type Language } from '@shared/i18n/languages';
 
+import { queryKeys } from '@/lib/queryKeys';
 /** i18n key of a pack document's name. */
 export function packDocumentLabelKey(doc: PackDocument, owner: SignedFormsOwner | null | undefined): string {
   return doc === 'signed-forms' ? `legal.lawyer.forms_title.${signedDocNoun(owner)}` : `legal.docs.${doc.replace('-', '_')}`;
@@ -52,9 +53,9 @@ export function LawyerDocumentsList({ legal }: { legal: TenantLegalProfile }) {
   const refresh = async () => {
     await Promise.all([
       queryClient.invalidateQueries({ queryKey: lawyerDocumentsKey(tenantId) }),
-      queryClient.invalidateQueries({ queryKey: ['tenant-legal-profile-by-id', tenantId] }),
-      queryClient.invalidateQueries({ queryKey: ['tenant-legal-profile'] }),
-      queryClient.invalidateQueries({ queryKey: ['legal-doc'] }),
+      queryClient.invalidateQueries({ queryKey: queryKeys.tenantLegalProfileById(tenantId) }),
+      queryClient.invalidateQueries({ queryKey: queryKeys.tenantLegalProfile() }),
+      queryClient.invalidateQueries({ queryKey: queryKeys.legalDoc() }),
     ]);
   };
 

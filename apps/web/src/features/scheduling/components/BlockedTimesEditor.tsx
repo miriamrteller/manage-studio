@@ -11,6 +11,7 @@ import { friendlyError } from '@/lib/userError';
 import { localeFor } from '@shared/format';
 import { studioDate } from '@shared/studioTime';
 
+import { queryKeys } from '@/lib/queryKeys';
 /**
  * "Times you can't do": the owner takes times off her bookable hours.
  * Each block is saved straight away (no page Save), and get_available_slots /
@@ -27,7 +28,7 @@ export function BlockedTimesEditor({ tenant, takesRequests = false }: { tenant: 
   const [note, setNote] = useState('');
   const [error, setError] = useState<string | null>(null);
 
-  const key = ['schedulingBlocks', tenant.id];
+  const key = queryKeys.schedulingBlocks(tenant.id);
   const blocksQuery = useQuery({ queryKey: key, queryFn: () => ScheduleService.listUpcomingBlocks(tenant) });
 
   const add = useMutation({

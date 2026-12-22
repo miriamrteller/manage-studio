@@ -10,6 +10,7 @@ import { payWaysLabel } from '@/features/jobs/lib/payDirectLabel';
 import { formatCurrency } from '@shared/format';
 import { CLIENT_PORTAL_PATH } from '@shared/appPaths';
 
+import { queryKeys } from '@/lib/queryKeys';
 /**
  * The payment page of one photo order (owner, 22 Nov 2026): after sending the order from the
  * gallery, the client picks one of the ways the studio switched on (Bit, bank transfer, cash,
@@ -49,7 +50,7 @@ export default function PhotoOrderPaymentPage() {
     mutationFn: (file: File) => ClientPhotoShopService.sendProof(engagementId, orderId, file, way ?? undefined),
     onSuccess: async () => {
       await queryClient.invalidateQueries({ queryKey: key });
-      await queryClient.invalidateQueries({ queryKey: ['client-photo-shop', engagementId] });
+      await queryClient.invalidateQueries({ queryKey: queryKeys.clientPhotoShop(engagementId) });
     },
   });
   const failed = send.error ?? confirm.error;

@@ -15,6 +15,7 @@ import {
 import { isProviderSwitchBlockedError } from '@shared/providerPairing';
 import { friendlyError } from '@/lib/userError';
 
+import { queryKeys } from '@/lib/queryKeys';
 function StatusRow({ label, value }: { label: string; value: string }) {
   return (
     <div className="flex justify-between gap-4">
@@ -63,7 +64,7 @@ export function GrowSettingsForm({ embedded = false }: { embedded?: boolean }) {
             })
           : t('settings.grow.saved', { defaultValue: 'Grow credentials saved.' }),
       );
-      await queryClient.invalidateQueries({ queryKey: ['tenant'] });
+      await queryClient.invalidateQueries({ queryKey: queryKeys.tenant() });
       await queryClient.invalidateQueries({ queryKey: GROW_WEBHOOK_KEY_STATUS_QUERY });
     },
     onError: (err: Error) => setMessage(isProviderSwitchBlockedError(err) ? t('settings.offline_payments.switch_contact_support') : friendlyError(err, t)),

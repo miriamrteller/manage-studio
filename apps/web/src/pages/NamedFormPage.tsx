@@ -7,6 +7,7 @@ import { supabase } from '@/lib/supabase';
 import { useTenant } from '@/hooks/useTenant';
 import { InquiryForm } from '@/features/crm/components/InquiryForm';
 
+import { queryKeys } from '@/lib/queryKeys';
 /**
  * /f/<slug> (with the app header) and /embed/f/<slug> (iframe): a studio's
  * named enquiry form. Closed forms say so and link to the general form.
@@ -16,7 +17,7 @@ export default function NamedFormPage({ embedded = false }: { embedded?: boolean
   const { t } = useTranslation();
   const tenant = useTenant();
   const query = useQuery({
-    queryKey: ['named-form-public', tenant?.id, slug],
+    queryKey: queryKeys.namedFormPublic(tenant?.id, slug),
     enabled: Boolean(tenant?.id && slug),
     queryFn: async () => {
       const { data, error } = await supabase.rpc('get_named_lead_form', { p_tenant_id: tenant!.id, p_slug: slug });

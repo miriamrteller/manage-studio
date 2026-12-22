@@ -7,6 +7,7 @@ import { fetchAllPages } from '../lib/pagedFetch';
 import { ACCOUNTANT_EXPORT_STATUSES } from '../lib/accountantExport';
 import { parseVatReportPeriod, type VatReportPeriod } from '../lib/periods';
 
+import { queryKeys } from '@/lib/queryKeys';
 /** The studio's VAT reporting period (tenants.vat_report_period), prefilled "every 2 months". */
 export function useVatReportPeriod() {
   const tenant = useTenant();
@@ -42,7 +43,7 @@ export function useVatReportPeriod() {
 export function usePaidPayments(range: { startDate: string; endDate: string } | null) {
   const tenant = useTenant();
   return useQuery({
-    queryKey: ['paid-payments', tenant?.id, range?.startDate, range?.endDate],
+    queryKey: queryKeys.paidPayments(tenant?.id, range?.startDate, range?.endDate),
     queryFn: (): Promise<PaymentLogRow[]> =>
       fetchAllPages((page, pageSize) =>
         PaymentsLogService.list(tenant!, {

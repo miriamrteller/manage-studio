@@ -9,6 +9,7 @@ import { functionInvokeErrorMessage, parseFunctionInvokeBody } from '@/lib/parse
 import { isProviderSwitchBlockedError } from '@shared/providerPairing';
 import { friendlyError } from '@/lib/userError';
 
+import { queryKeys } from '@/lib/queryKeys';
 /** The platform's encryption key is not set, so nothing can be stored or read back. */
 export function isEncryptionKeyMissing(message: string | null | undefined): boolean {
   return /encryption_key|encryption key/i.test(message ?? '');
@@ -46,7 +47,7 @@ export function YpaySettingsForm() {
     onSuccess: async () => {
       setClientSecret('');
       setMessage({ kind: 'ok', text: t('settings.ypay.saved') });
-      await queryClient.invalidateQueries({ queryKey: ['tenant'] });
+      await queryClient.invalidateQueries({ queryKey: queryKeys.tenant() });
     },
     onError: (err: Error) => setMessage({ kind: 'error', text: friendly(err.message) }),
   });
@@ -63,7 +64,7 @@ export function YpaySettingsForm() {
   });
 
   const docQuery = useQuery({
-    queryKey: ['ypay-document-type', tenant?.id],
+    queryKey: queryKeys.ypayDocumentType(tenant?.id),
     enabled: !!tenant?.id,
     queryFn: async () => {
       const { data, error } = await supabase
@@ -84,7 +85,7 @@ export function YpaySettingsForm() {
     },
     onSuccess: async () => {
       setDocMessage({ kind: 'ok', text: t('settings.ypay.document_saved') });
-      await queryClient.invalidateQueries({ queryKey: ['ypay-document-type'] });
+      await queryClient.invalidateQueries({ queryKey: queryKeys.ypayDocumentType() });
     },
     onError: (err: Error) => setDocMessage({ kind: 'error', text: friendly(err.message) }),
   });

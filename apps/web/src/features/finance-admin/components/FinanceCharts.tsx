@@ -11,6 +11,7 @@ import { majorToMinor, minorToMajor } from '@shared/money';
 import { COLLECTABLE_JOB_PAYMENT_STATUSES, outstandingMinor } from '@shared/jobPaymentRequestState';
 import { currencyOf } from '@shared/currency';
 
+import { queryKeys } from '@/lib/queryKeys';
 /** One series, one hue (reference palette slot 1, validated on the light surface). */
 const SERIES_COLOR = '#2a78d6';
 const GRID_COLOR = '#e5e7eb';
@@ -42,7 +43,7 @@ export function FinanceCharts() {
   const { data: rows, isLoading, error } = usePaidPayments(range);
 
   const openRequests = useQuery({
-    queryKey: ['open-payment-requests', tenant?.id],
+    queryKey: queryKeys.openPaymentRequests(tenant?.id),
     queryFn: async () => {
       const { data, error: e } = await supabase
         .from('job_payment_requests')

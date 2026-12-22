@@ -10,7 +10,7 @@ import {
 } from "../_shared/problem-report-email.ts";
 import { FEEDBACK_KINDS } from "../_shared/email-dist/feedback.js";
 import { languageOf } from "../_shared/email-dist/i18n/languages.js";
-import { draftAndSend, IDEA_COLUMNS, ideaFlowOn, type IdeaRow } from "../_shared/ideas/flow.ts";
+import { IDEA_COLUMNS, ideaFlowOn, type IdeaRow, sendReceived } from "../_shared/ideas/flow.ts";
 
 /**
  * notify-problem-report — a studio admin's "Send feedback" (bug, idea or help).
@@ -27,8 +27,9 @@ import { draftAndSend, IDEA_COLUMNS, ideaFlowOn, type IdeaRow } from "../_shared
  * Reply-To set to the sender so the owner can answer by replying.
  *
  * Ideas, once the idea flow has reached the studio (release "idea_plans"), are not emailed to
- * the owner now: a plan is written and emailed to the studio to confirm, and the owner hears
- * when the studio's version is final (owner, 21 Dec 2026; _shared/ideas/flow.ts).
+ * the owner now: the studio is told at once that it arrived, the scheduled planning run reads
+ * the code and writes the plan (within a day), and the owner hears when the studio's version is
+ * final (owner, 21 and 22 Dec 2026; _shared/ideas/flow.ts).
  */
 
 const bodySchema = z.object({
@@ -119,9 +120,9 @@ Deno.serve(withMonitoring("notify-problem-report", async (req) => {
   if (saveError) console.error("notify-problem-report: save failed", saveError.message);
 
   if (ideaFlow && saved) {
-    // The plan is written and emailed to the studio after the answer (the hourly run retries).
-    const work = draftAndSend(service, saved as unknown as IdeaRow).catch((err) =>
-      console.error("notify-problem-report: plan failed", err instanceof Error ? err.message : err)
+    // "We got your idea" goes after the answer; the planning run writes the plan.
+    const work = sendReceived(service, saved as unknown as IdeaRow).catch((err) =>
+      console.error("notify-problem-report: received email failed", err instanceof Error ? err.message : err)
     );
     const runtime = (globalThis as { EdgeRuntime?: { waitUntil?: (p: Promise<unknown>) => void } }).EdgeRuntime;
     if (runtime?.waitUntil) runtime.waitUntil(work);
@@ -132,9 +133,9 @@ Deno.serve(withMonitoring("notify-problem-report", async (req) => {
       actor_email: profile.email as string | null,
       action: ACTION,
       entity_type: "problem_report",
-      after_state: { outcome: "plan_started", kind, feedback_id: saved.id, event_id: null },
+      after_state: { outcome: "idea_received", kind, feedback_id: saved.id, event_id: null },
     });
-    return jsonResponse({ ok: true, id: saved.id, email: "plan" });
+    return jsonResponse({ ok: true, id: saved.id, email: "received" });
   }
 
   const from = Deno.env.get("NOTIFICATION_FROM_EMAIL")?.trim();

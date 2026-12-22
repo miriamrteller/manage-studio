@@ -20,6 +20,7 @@ import {
   type AccountMember,
 } from '@shared/schemas';
 
+import { queryKeys } from '@/lib/queryKeys';
 export interface AccountMemberWithName {
   id: string;
   role: AccountMember['role'];
@@ -60,7 +61,7 @@ export function useStudentDetail(personId: string | null) {
   const isReady = !!tenant?.id && !!personId;
 
   const personQuery = useQuery({
-    queryKey: ['student-detail-person', tenant?.id, personId],
+    queryKey: queryKeys.studentDetailPerson(tenant?.id, personId),
     queryFn: async () => {
       if (!tenant || !personId) throw new Error('Missing params');
       const { data, error } = await TenantDB.selectFor('people', tenant)
@@ -73,7 +74,7 @@ export function useStudentDetail(personId: string | null) {
   });
 
   const familyQuery = useQuery({
-    queryKey: ['student-detail-family', tenant?.id, personQuery.data?.account_id],
+    queryKey: queryKeys.studentDetailFamily(tenant?.id, personQuery.data?.account_id),
     queryFn: async () => {
       if (!tenant || !personQuery.data?.account_id) return null;
       const { data, error } = await TenantDB.selectFor('accounts', tenant)
@@ -86,7 +87,7 @@ export function useStudentDetail(personId: string | null) {
   });
 
   const membersQuery = useQuery({
-    queryKey: ['student-detail-members', tenant?.id, personQuery.data?.account_id],
+    queryKey: queryKeys.studentDetailMembers(tenant?.id, personQuery.data?.account_id),
     queryFn: async () => {
       if (!tenant || !personQuery.data?.account_id) return [];
       const { data, error } = await TenantDB.selectFor('account_members', tenant)
@@ -98,7 +99,7 @@ export function useStudentDetail(personId: string | null) {
   });
 
   const guardianQuery = useQuery({
-    queryKey: ['student-detail-guardian', tenant?.id, familyQuery.data?.person_id],
+    queryKey: queryKeys.studentDetailGuardian(tenant?.id, familyQuery.data?.person_id),
     queryFn: async () => {
       if (!tenant || !familyQuery.data?.person_id) return null;
       const { data, error } = await TenantDB.selectFor('people', tenant)
@@ -111,11 +112,8 @@ export function useStudentDetail(personId: string | null) {
   });
 
   const memberPeopleQuery = useQuery({
-    queryKey: [
-      'student-detail-member-people',
-      tenant?.id,
-      (membersQuery.data ?? []).map((m) => m.person_id).join(','),
-    ],
+    queryKey: queryKeys.studentDetailMemberPeople(tenant?.id,
+      (membersQuery.data ?? []).map((m) => m.person_id).join(',')),
     queryFn: async () => {
       const members = membersQuery.data ?? [];
       if (!tenant || members.length === 0) return new Map<string, Person>();
@@ -135,7 +133,7 @@ export function useStudentDetail(personId: string | null) {
   });
 
   const contactPrefsQuery = useQuery({
-    queryKey: ['student-detail-contact-prefs', tenant?.id, personId],
+    queryKey: queryKeys.studentDetailContactPrefs(tenant?.id, personId),
     queryFn: async () => {
       if (!tenant || !personId) return null;
       const { data, error } = await TenantDB.selectFor('contact_preferences', tenant)
@@ -149,7 +147,7 @@ export function useStudentDetail(personId: string | null) {
   });
 
   const enrolmentsQuery = useQuery({
-    queryKey: ['student-detail-enrolments', tenant?.id, personId],
+    queryKey: queryKeys.studentDetailEnrolments(tenant?.id, personId),
     queryFn: async () => {
       if (!tenant || !personId) return [];
       const { data, error } = await TenantDB.selectFor('engagements', tenant)
@@ -162,7 +160,7 @@ export function useStudentDetail(personId: string | null) {
   });
 
   const paymentsQuery = useQuery({
-    queryKey: ['student-detail-payments', tenant?.id, personId],
+    queryKey: queryKeys.studentDetailPayments(tenant?.id, personId),
     queryFn: async (): Promise<StudentPayment[]> => {
       if (!tenant || !personId) return [];
       const { data, error } = await TenantDB.selectFor('payments', tenant)
@@ -187,7 +185,7 @@ export function useStudentDetail(personId: string | null) {
   ];
 
   const classesQuery = useQuery({
-    queryKey: ['student-detail-classes', tenant?.id, classIdsToFetch],
+    queryKey: queryKeys.studentDetailClasses(tenant?.id, classIdsToFetch),
     queryFn: async () => {
       if (!tenant || classIdsToFetch.length === 0) return [];
       const { data, error } = await TenantDB.selectFor('offerings', tenant).in(
@@ -201,7 +199,7 @@ export function useStudentDetail(personId: string | null) {
   });
 
   const billingAccountsQuery = useQuery({
-    queryKey: ['student-detail-billing', tenant?.id, billingIdsToFetch],
+    queryKey: queryKeys.studentDetailBilling(tenant?.id, billingIdsToFetch),
     queryFn: async () => {
       if (!tenant || billingIdsToFetch.length === 0) return [];
       const { data, error } = await supabase

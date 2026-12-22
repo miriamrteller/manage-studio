@@ -17,6 +17,12 @@ export const MAX_CHANGE_CHARS = 1000;
 /** Days a plan waits for the studio before its latest version counts as final. */
 export const STUDIO_ANSWER_DAYS = 7;
 
+/** Longest full plan (markdown) the planning run may store for the owner and the build. */
+export const MAX_FULL_PLAN_CHARS = 20000;
+
+/** Hours an idea may wait for its plan before it goes to the owner as the studio's own words. */
+export const PLAN_WAIT_HOURS = 48;
+
 /** Longest line the owner may add when she says Not doing. */
 export const MAX_OWNER_NOTE_CHARS = 500;
 
@@ -44,6 +50,12 @@ export interface IdeaPlan {
   reason: string;
   /** Kind one-liner for the studio, prefilled when the owner taps Not doing. */
   decline_line: string;
+  /** From the planning run's read of the code: where OpalSwift already does this ('' when new). */
+  already?: string;
+  /** The existing feature this belongs inside ('' when it stands on its own). */
+  part_of?: string;
+  /** Safety, legal, money or provider concerns found ('' when none). */
+  concerns?: string;
   /** Filled in when the plan goes to the owner. */
   fit_counts?: PlanFit[];
 }

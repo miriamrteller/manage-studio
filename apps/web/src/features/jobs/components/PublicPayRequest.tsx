@@ -20,6 +20,7 @@ import { isCollectable } from '@shared/jobPaymentRequestState';
 import { languageOf } from '@shared/i18n/languages';
 import { studioDate } from '@shared/studioTime';
 
+import { queryKeys } from '@/lib/queryKeys';
 interface Props {
   token: string;
   /** `result` query param set by the hosted page return URL. */
@@ -45,7 +46,7 @@ export function PublicPayRequest({ token, result }: Props) {
 
   const queryClient = useQueryClient();
   const query = useQuery({
-    queryKey: ['public-pay-request', token],
+    queryKey: queryKeys.publicPayRequest(token),
     queryFn: () => JobPaymentService.publicRequest(token, 'get'),
     retry: false,
   });
@@ -140,7 +141,7 @@ export function PublicPayRequest({ token, result }: Props) {
             <CouponCodeBox
               onApply={async (code) => {
                 const res = await JobPaymentService.applyPublicCoupon(token, code);
-                if (res.coupon?.ok) queryClient.setQueryData(['public-pay-request', token], { request: res.request });
+                if (res.coupon?.ok) queryClient.setQueryData(queryKeys.publicPayRequest(token), { request: res.request });
                 return res.coupon ?? null;
               }}
             />

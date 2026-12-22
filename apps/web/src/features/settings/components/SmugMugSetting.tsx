@@ -16,7 +16,8 @@ import {
 } from '../services/smugmugService';
 import { localeFor } from '@shared/format';
 
-const STATUS_KEY = ['smugmug-status'] as const;
+import { queryKeys } from '@/lib/queryKeys';
+const STATUS_KEY = queryKeys.smugmugStatus();
 
 /**
  * Photo shop → SmugMug: the studio's own SmugMug connection for the photo shop (beta).

@@ -15,6 +15,7 @@ import {
 import { useLegalLang } from '@/legal/useLegalDocument';
 import { friendlyError } from '@/lib/userError';
 
+import { queryKeys } from '@/lib/queryKeys';
 export interface PersonConsentPanelProps {
   tenantId: string;
   personId: string;
@@ -90,8 +91,8 @@ export function PersonConsentPanel({
     const items = changes();
     if (items.length === 0) return false;
     await recordConsents({ tenantId, personId, items, lang, vars, source });
-    await queryClient.invalidateQueries({ queryKey: ['person-consents', personId] });
-    await queryClient.invalidateQueries({ queryKey: ['person', personId] });
+    await queryClient.invalidateQueries({ queryKey: queryKeys.personConsents(personId) });
+    await queryClient.invalidateQueries({ queryKey: queryKeys.person(personId) });
     return true;
   };
 

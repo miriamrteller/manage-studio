@@ -7,6 +7,7 @@ import { buildLegalPack, type LegalPackSection } from '@/legal/legalPack';
 import { fetchTenantLegalProfile } from '@/legal/useLegalDocument';
 import type { Language } from '@shared/i18n/languages';
 
+import { queryKeys } from '@/lib/queryKeys';
 const LANGS = ['en', 'he'] as const;
 
 /** What the lawyer should check (cover page), always in both languages. */
@@ -61,12 +62,12 @@ export default function LegalPackPrintPage() {
   const { session, isLoading: sessionLoading } = useAuthSession();
 
   const { data: legal, isLoading: legalLoading } = useQuery({
-    queryKey: ['tenant-legal-profile-by-id', tenantId],
+    queryKey: queryKeys.tenantLegalProfileById(tenantId),
     enabled: !!tenantId && !!session,
     queryFn: () => fetchTenantLegalProfile(tenantId),
   });
   const { data: pack } = useQuery({
-    queryKey: ['legal-pack', tenantId, legal?.updatedAt, legal?.vertical],
+    queryKey: queryKeys.legalPack(tenantId, legal?.updatedAt, legal?.vertical),
     enabled: !!legal,
     queryFn: () => buildLegalPack(legal!),
   });

@@ -12,6 +12,7 @@ import { ClientDiscountDialog } from './ClientDiscountDialog';
 import { SendLinkDialog } from './SendLinkDialog';
 import type { ClientTarget } from './clientActionsService';
 
+import { queryKeys } from '@/lib/queryKeys';
 type Open = 'email' | 'discount' | 'link' | 'enrol_reminder' | 'payment' | null;
 
 /**
@@ -84,7 +85,7 @@ export function ClientActions({
             prefill={{ person: { id: one.personId, name: one.name } }}
             onRecorded={() => {
               invalidateAfterOfflinePayment(queryClient, tenant?.id, one.personId);
-              void queryClient.invalidateQueries({ queryKey: ['payments-log'] });
+              void queryClient.invalidateQueries({ queryKey: queryKeys.paymentsLog() });
             }}
           />
         </Modal>

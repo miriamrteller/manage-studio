@@ -17,6 +17,7 @@ import { linkGuardianForEngagement, linkMyGuardianAccounts } from '@/features/en
 import { hasParentRole } from '@/lib/parentRoles';
 import { CLIENT_PORTAL_PATH } from '@shared/appPaths';
 
+import { queryKeys } from '@/lib/queryKeys';
 /**
  * AuthCallbackPage: Handles magic link callback after Supabase email auth
  */
@@ -56,7 +57,7 @@ export default function AuthCallbackPage() {
       }
 
       clearAuthCallbackUrl();
-      await queryClient.invalidateQueries({ queryKey: ['currentUser'] });
+      await queryClient.invalidateQueries({ queryKey: queryKeys.currentUser() });
       setSessionReady(true);
     };
 

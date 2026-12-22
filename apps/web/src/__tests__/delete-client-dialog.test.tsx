@@ -6,6 +6,7 @@ import { PersonService } from '@/features/people/service';
 import { useTenant } from '@/hooks/useTenant';
 import { renderInApp, setTenant } from './helpers/verticalHarness';
 
+import { queryKeys } from '@/lib/queryKeys';
 vi.mock('@/hooks/useTenant', async () => (await import('./helpers/fakeTenantState')).tenantHookMock());
 vi.mock('@/hooks/useLanguage', async () => (await import('./helpers/fakeTenantState')).languageHookMock());
 vi.mock('@/lib/supabase', () => ({ supabase: { from: vi.fn(), rpc: vi.fn(), functions: { invoke: vi.fn() } } }));
@@ -18,7 +19,7 @@ const loadPerson = vi.fn(async () => ({ id: 'p-1' }));
 /** Stands in for the client page, which keeps reading the person while the dialog is open. */
 function PersonReader() {
   const tenant = useTenant();
-  useQuery({ queryKey: ['student-detail-person', tenant?.id, 'p-1'], queryFn: loadPerson });
+  useQuery({ queryKey: queryKeys.studentDetailPerson(tenant?.id, 'p-1'), queryFn: loadPerson });
   return null;
 }
 

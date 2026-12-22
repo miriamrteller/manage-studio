@@ -30,6 +30,7 @@ import { localeFor } from '@shared/format';
 import { STUDIO_TIME_ZONE } from '@shared/studioTime';
 import { currencyOf } from '@shared/currency';
 
+import { queryKeys } from '@/lib/queryKeys';
 const STATUS_STYLES: Record<string, string> = {
   active: 'bg-green-100 text-green-800',
   pending_payment: 'bg-amber-100 text-amber-800',
@@ -90,7 +91,7 @@ export default function AdminAppointmentsPage() {
   const penaltiesEnabled = hasFeature(FEATURES.scheduling.penalties);
 
   const { data: rows = [] } = useQuery<AppointmentRow[]>({
-    queryKey: ['appointments', tenant?.id],
+    queryKey: queryKeys.appointments(tenant?.id),
     queryFn: () => AppointmentsService.list(tenant as never),
     enabled: !!tenant?.id && canView,
   });
@@ -106,13 +107,13 @@ export default function AdminAppointmentsPage() {
   const past = rows.filter((row) => !isUpcoming(row));
 
   const { data: bookingSettings } = useQuery({
-    queryKey: ['bookingSettings', tenant?.id],
+    queryKey: queryKeys.bookingSettings(tenant?.id),
     queryFn: () => BookingSettingsService.getSettings(tenant as never),
     enabled: !!tenant?.id && penaltiesEnabled,
   });
 
   const { data: googleConnection } = useQuery({
-    queryKey: ['googleCalendarConnection'],
+    queryKey: queryKeys.googleCalendarConnection(),
     queryFn: () => GoogleCalendarService.getConnection(),
     enabled: googleCalendarEnabled,
   });
@@ -132,7 +133,7 @@ export default function AdminAppointmentsPage() {
         penaltiesEnabled,
         settings: bookingSettings ?? null,
       });
-      await queryClient.invalidateQueries({ queryKey: ['appointments'] });
+      await queryClient.invalidateQueries({ queryKey: queryKeys.appointments() });
     } finally {
       setClosingId(null);
     }
@@ -143,7 +144,7 @@ export default function AdminAppointmentsPage() {
     setSyncingId(row.id);
     try {
       await GoogleCalendarService.syncAppointment(row.id, 'insert');
-      await queryClient.invalidateQueries({ queryKey: ['appointments'] });
+      await queryClient.invalidateQueries({ queryKey: queryKeys.appointments() });
     } catch (e) {
       window.alert(friendlyError(e, t));
     } finally {
@@ -242,7 +243,7 @@ export default function AdminAppointmentsPage() {
           currency={currencyOf(row.currency, tenant?.currency)}
           onRecorded={() => {
             setRecordingId(null);
-            void queryClient.invalidateQueries({ queryKey: ['appointments'] });
+            void queryClient.invalidateQueries({ queryKey: queryKeys.appointments() });
           }}
         />
         <Button type="button" variant="ghost" size="sm" className="mt-2" onClick={() => setRecordingId(null)}>
@@ -321,8 +322,8 @@ export default function AdminAppointmentsPage() {
         renderActions={renderActions}
         renderRecording={renderRecording}
         onBooked={() => {
-          void queryClient.invalidateQueries({ queryKey: ['appointments'] });
-          void queryClient.invalidateQueries({ queryKey: ['diaryEvents'] });
+          void queryClient.invalidateQueries({ queryKey: queryKeys.appointments() });
+          void queryClient.invalidateQueries({ queryKey: queryKeys.diaryEvents() });
         }}
       />
     );
@@ -334,7 +335,7 @@ export default function AdminAppointmentsPage() {
       <h1 className="text-3xl font-bold">{t('scheduling.diary.title')}</h1>
 
       {showHours && (
-        <BookForClientPanel onBooked={() => void queryClient.invalidateQueries({ queryKey: ['appointments'] })} />
+        <BookForClientPanel onBooked={() => void queryClient.invalidateQueries({ queryKey: queryKeys.appointments() })} />
       )}
 
       {requests.length > 0 && (

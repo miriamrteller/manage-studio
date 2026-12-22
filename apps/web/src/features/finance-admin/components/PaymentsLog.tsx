@@ -23,6 +23,7 @@ import { CashToConfirm } from './CashToConfirm';
 import { PaymentScreenshots } from '@/features/pay-direct/PaymentScreenshots';
 import { friendlyError } from '@/lib/userError';
 
+import { queryKeys } from '@/lib/queryKeys';
 export function PaymentsLog() {
   const { t, i18n } = useTranslation();
   const tenant = useTenant();
@@ -41,7 +42,7 @@ export function PaymentsLog() {
   const queryClient = useQueryClient();
 
   const payerIdsQuery = useQuery({
-    queryKey: ['payments-payer-search', tenant?.id, debouncedPayerSearch],
+    queryKey: queryKeys.paymentsPayerSearch(tenant?.id, debouncedPayerSearch),
     queryFn: async () => {
       if (!tenant) throw new Error('Tenant not initialized');
       return PaymentsLogService.searchPayerPersonIds(tenant, debouncedPayerSearch);
@@ -90,7 +91,7 @@ export function PaymentsLog() {
       {recording && (
         <RecordAnyPaymentForm
           onRecorded={() => {
-            void queryClient.invalidateQueries({ queryKey: ['payments-log'] });
+            void queryClient.invalidateQueries({ queryKey: queryKeys.paymentsLog() });
           }}
         />
       )}

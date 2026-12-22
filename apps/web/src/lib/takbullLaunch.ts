@@ -1,6 +1,7 @@
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/lib/supabase';
 
+import { queryKeys } from '@/lib/queryKeys';
 /**
  * Takbull PR 8 (docs/plans/TAKBULL-INTEGRATION.md): whether new studios are offered Takbull,
  * pre-selected, in the setup wizard (platform_billing_settings.takbull_launched, read through
@@ -11,7 +12,7 @@ import { supabase } from '@/lib/supabase';
  */
 export function useTakbullLaunched(): boolean {
   const query = useQuery({
-    queryKey: ['takbull-launched'],
+    queryKey: queryKeys.takbullLaunched(),
     staleTime: 5 * 60_000,
     retry: false,
     queryFn: async () => {

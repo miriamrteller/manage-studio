@@ -12,6 +12,7 @@ import { functionInvokeErrorMessage, parseFunctionInvokeBody } from '@/lib/parse
 import { isEncryptionKeyMissing } from './YpaySettingsForm';
 import { friendlyError } from '@/lib/userError';
 
+import { queryKeys } from '@/lib/queryKeys';
 /**
  * Settings -> Payments, testing only (beta switch billing:takbull_testing, off for every studio
  * unless switched on in Platform -> Features). Dev website only: never shown on the live site,
@@ -46,7 +47,7 @@ function TakbullKeysForm({ live }: { live: boolean }) {
   // Asked of the server (no Takbull call): a studio can't read the keys' row directly on every
   // database, and the page must never say "no keys" when keys are saved.
   const status = useQuery({
-    queryKey: ['takbull-credentials-status', tenant?.id],
+    queryKey: queryKeys.takbullCredentialsStatus(tenant?.id),
     enabled: !!tenant?.id,
     queryFn: async () => {
       const { data, error } = await supabase.functions.invoke('verify-takbull-credentials', {
@@ -71,7 +72,7 @@ function TakbullKeysForm({ live }: { live: boolean }) {
       setApiSecret('');
       setJustSaved(true);
       setMessage({ kind: 'ok', text: t('settings.takbull.saved') });
-      await queryClient.invalidateQueries({ queryKey: ['takbull-credentials-status'] });
+      await queryClient.invalidateQueries({ queryKey: queryKeys.takbullCredentialsStatus() });
     },
     onError: (err: Error) => setMessage({ kind: 'error', text: friendly(err.message) }),
   });

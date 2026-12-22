@@ -2,12 +2,13 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTenant } from '@/hooks/useTenant';
 import { LeadService, type EnrolmentChoice, type LeadCreateInput, type LeadStage } from '../services/leadService';
 
+import { queryKeys } from '@/lib/queryKeys';
 export function useLeads() {
   const tenant = useTenant();
   const queryClient = useQueryClient();
 
   const listQuery = useQuery({
-    queryKey: ['leads', tenant?.id],
+    queryKey: queryKeys.leads(tenant?.id),
     queryFn: async () => {
       if (!tenant) throw new Error('Tenant not initialized');
       return LeadService.list(tenant);
@@ -15,7 +16,7 @@ export function useLeads() {
     enabled: !!tenant?.id,
   });
 
-  const invalidate = () => queryClient.invalidateQueries({ queryKey: ['leads', tenant?.id] });
+  const invalidate = () => queryClient.invalidateQueries({ queryKey: queryKeys.leads(tenant?.id) });
 
   const createMutation = useMutation({
     mutationFn: async (input: LeadCreateInput) => {
@@ -42,7 +43,7 @@ export function useLeads() {
     ),
   ).sort();
   const enrolmentsQuery = useQuery({
-    queryKey: ['lead-enrolments', tenant?.id, linkedIds.join(',')],
+    queryKey: queryKeys.leadEnrolments(tenant?.id, linkedIds.join(',')),
     queryFn: async () => (tenant && linkedIds.length ? LeadService.enrolments(tenant, linkedIds) : []),
     enabled: !!tenant?.id && linkedIds.length > 0,
   });

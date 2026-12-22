@@ -4,6 +4,7 @@ import { formatCurrency } from '@shared/format';
 import { supabase } from '@/lib/supabase';
 import { useTenant } from '@/hooks/useTenant';
 
+import { queryKeys } from '@/lib/queryKeys';
 export interface DocumentNotIssuedRow {
   id: string;
   status: 'not_issued' | 'dead';
@@ -42,7 +43,7 @@ export function DocumentsNotIssuedCard() {
   const { t, i18n } = useTranslation();
   const tenant = useTenant();
   const { data: rows = [] } = useQuery({
-    queryKey: ['documents-not-issued', tenant?.id],
+    queryKey: queryKeys.documentsNotIssued(tenant?.id),
     queryFn: () => fetchDocumentsNotIssued(tenant!.id),
     enabled: !!tenant?.id,
   });

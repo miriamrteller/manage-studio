@@ -7,6 +7,7 @@ import { useTenant } from '@/hooks/useTenant';
 import queryClient from '@/lib/query-client';
 import { friendlyError } from '@/lib/userError';
 
+import { queryKeys } from '@/lib/queryKeys';
 const FIELDS = [
   { key: 'privacy_policy_url', label: 'legal.settings_privacy_url' },
   { key: 'terms_url', label: 'legal.settings_terms_url' },
@@ -61,7 +62,7 @@ export function LegalLinksSettingsForm() {
     },
     onSuccess: async () => {
       setMessage(t('legal.settings_saved'));
-      await queryClient.invalidateQueries({ queryKey: ['tenant'] });
+      await queryClient.invalidateQueries({ queryKey: queryKeys.tenant() });
     },
     onError: (err: Error) => setMessage(friendlyError(err, t)),
   });

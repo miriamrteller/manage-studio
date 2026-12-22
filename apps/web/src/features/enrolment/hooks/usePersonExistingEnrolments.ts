@@ -4,6 +4,7 @@ import { useTenant } from '@/hooks/useTenant';
 import { EnrolmentService } from '../service';
 import { buildEnrolledOfferingKeys, buildPendingPaymentByKey } from '../lib/enrolled-offerings';
 
+import { queryKeys } from '@/lib/queryKeys';
 /** One fetch of the person's enrolments, shared by both hooks below (same query key). */
 function usePersonEnrolmentsQuery<T>(
   personId: string | undefined,
@@ -13,7 +14,7 @@ function usePersonEnrolmentsQuery<T>(
   const tenant = useTenant();
 
   return useQuery({
-    queryKey: ['person-existing-enrolments', tenant?.id, personId],
+    queryKey: queryKeys.personExistingEnrolments(tenant?.id, personId),
     queryFn: async (): Promise<Engagement[]> => {
       if (!tenant || !personId) return [];
 

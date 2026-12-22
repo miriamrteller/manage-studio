@@ -10,6 +10,7 @@ import { useHealthFundAppsOn } from '@/features/health-fund/hooks/useHealthFundA
 import { CashCollected } from './CashCollected';
 import { fetchClassRegister, lastSessionDate, setClassAttendance, type RegisterStudent } from '../service';
 
+import { queryKeys } from '@/lib/queryKeys';
 /**
  * The register for one class date: mark each enrolled student here or not here
  * (tap the chosen button again to clear it), or everyone at once. A teacher can
@@ -36,7 +37,7 @@ export function ClassRegister({
   const healthFundOn = useHealthFundAppsOn();
   const [date, setDate] = useState(() => initialDate ?? lastSessionDate(dayOfWeek));
   const [failed, setFailed] = useState(false);
-  const key = ['attendance', 'register', offeringId, date];
+  const key = queryKeys.attendance('register', offeringId, date);
 
   const register = useQuery({ queryKey: key, queryFn: () => fetchClassRegister(offeringId, date) });
 
@@ -45,7 +46,7 @@ export function ClassRegister({
       setClassAttendance(offeringId, date, ids, attended),
     onMutate: () => setFailed(false),
     onSuccess: async () => {
-      await queryClient.invalidateQueries({ queryKey: ['attendance'] });
+      await queryClient.invalidateQueries({ queryKey: queryKeys.attendance() });
     },
     onError: () => setFailed(true),
   });

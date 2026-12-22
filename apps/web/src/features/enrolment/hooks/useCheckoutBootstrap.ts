@@ -9,6 +9,7 @@ import type {
 } from '@shared/checkout';
 import type { PayPlan } from '@shared/termPricing';
 
+import { queryKeys } from '@/lib/queryKeys';
 export function useCheckoutBootstrap(params: {
   phase: CheckoutBootstrapPhase;
   mode: PrepareEnrolmentCheckoutBody['mode'];
@@ -57,9 +58,7 @@ export function useCheckoutBootstrap(params: {
   const queryEnabled = params.enabled && body != null;
 
   const query = useQuery({
-    queryKey: [
-      'checkout-bootstrap',
-      body?.mode,
+    queryKey: queryKeys.checkoutBootstrap(body?.mode,
       params.phase,
       params.engagementId,
       params.offeringId,
@@ -68,8 +67,7 @@ export function useCheckoutBootstrap(params: {
       params.enrolmentToken ?? null,
       params.waiverEvidenceId ?? null,
       params.ageOverrideConfirmed ?? false,
-      params.payPlan ?? null,
-    ],
+      params.payPlan ?? null),
     placeholderData: (previous) => previous,
     queryFn: () =>
       fetchCheckoutBootstrap(body!, {

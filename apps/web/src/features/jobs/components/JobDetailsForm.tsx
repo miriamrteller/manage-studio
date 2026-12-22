@@ -12,6 +12,7 @@ import { usePhotoShopEnabled } from '../hooks/usePhotoShop';
 import { PhotoShopService } from '../services/photoShopService';
 import { friendlyError } from '@/lib/userError';
 
+import { queryKeys } from '@/lib/queryKeys';
 /** Opens the typed gallery link in a new tab; disabled unless it is an http(s) URL. */
 function OpenGalleryButton({ url }: { url: string }) {
   const { t } = useTranslation();
@@ -54,7 +55,7 @@ export function JobDetailsForm({ job }: { job: JobRow }) {
   // The photo shop's SmugMug gallery, offered as the gallery link (one click, no copy and paste).
   const shopOn = usePhotoShopEnabled();
   const { data: shop } = useQuery({
-    queryKey: ['photo-shop', job.engagement_id],
+    queryKey: queryKeys.photoShop(job.engagement_id),
     queryFn: () => PhotoShopService.getShop(job.engagement_id),
     enabled: shopOn,
   });

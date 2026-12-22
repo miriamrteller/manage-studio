@@ -17,6 +17,7 @@ import { friendlyError } from '@/lib/userError';
 
 
 
+import { queryKeys } from '@/lib/queryKeys';
 function StatusRow({ label, value }: { label: string; value: string }) {
 
   return (
@@ -87,7 +88,7 @@ export function IcountSettingsForm({ embedded = false }: { embedded?: boolean })
 
       setMessage(t('settings.icount.saved', { defaultValue: 'iCount credentials saved.' }));
 
-      await queryClient.invalidateQueries({ queryKey: ['tenant'] });
+      await queryClient.invalidateQueries({ queryKey: queryKeys.tenant() });
 
     },
 

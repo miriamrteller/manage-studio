@@ -6,6 +6,7 @@ import queryClient from '@/lib/query-client';
 import { PayDirectChoice } from '@/features/pay-direct/PayDirectChoice';
 import type { PayDirectTarget } from '@/features/pay-direct/payDirectService';
 
+import { queryKeys } from '@/lib/queryKeys';
 /**
  * Shown instead of a card form when the studio takes payment at the studio
  * (payment_provider = "offline"). The place is reserved as "pending payment";
@@ -33,7 +34,7 @@ export function OfflinePaymentNotice({
   // the parent portal so the new place shows at once.
   useEffect(() => {
     clearEnrollmentIntent();
-    void queryClient.invalidateQueries({ queryKey: ['parent-portal'] });
+    void queryClient.invalidateQueries({ queryKey: queryKeys.parentPortal() });
   }, []);
 
   return (

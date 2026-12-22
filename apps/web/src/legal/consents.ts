@@ -3,6 +3,7 @@ import { supabase } from '@/lib/supabase';
 import { legalTextVersion } from './render';
 import type { Language } from '@shared/i18n/languages';
 
+import { queryKeys } from '@/lib/queryKeys';
 /**
  * Consent kinds and their exact wording (docs/legal/09-in-app-consent-texts.md
  * and 08-marketing-consent.md). The wording shown is stored with every record,
@@ -124,7 +125,7 @@ export type ConsentState = Partial<Record<ConsentKind, boolean>>;
 
 export function usePersonConsents(personId: string | null | undefined) {
   return useQuery({
-    queryKey: ['person-consents', personId],
+    queryKey: queryKeys.personConsents(personId),
     enabled: !!personId,
     queryFn: async (): Promise<ConsentState> => {
       const { data, error } = await supabase.rpc('get_person_consents', { p_person_id: personId });

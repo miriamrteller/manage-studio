@@ -8,6 +8,7 @@ import { ChangeBookingError, ChangeBookingService } from '@/features/scheduling/
 import { friendlyError } from '@/lib/userError';
 import type { ClientBooking } from '../services/clientPortalService';
 
+import { queryKeys } from '@/lib/queryKeys';
 /**
  * A client moves or cancels their own booking from My bookings (owner, 21 Dec 2026, phase 3).
  * Up to the studio's late-cancel time they can do it here; closer to the time they are told to
@@ -44,7 +45,7 @@ export function ClientBookingChange({
   async function refresh(result: 'moved' | 'cancelled') {
     setMode('idle');
     setDone(result);
-    await qc.invalidateQueries({ queryKey: ['client-portal'] });
+    await qc.invalidateQueries({ queryKey: queryKeys.clientPortal() });
   }
 
   async function cancel() {

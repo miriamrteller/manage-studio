@@ -3,6 +3,7 @@ import { useCurrentUser } from '@/hooks/useCurrentUser';
 import { useTenant } from '@/hooks/useTenant';
 import { BookingSettingsService } from './bookingSettingsService';
 
+import { queryKeys } from '@/lib/queryKeys';
 /**
  * Whether the tenant has online booking turned on in Booking Settings.
  *
@@ -19,7 +20,7 @@ export function useBookingEnabled(): boolean | undefined {
   const isTenantAdmin = user?.role?.includes('tenant_admin') ?? false;
 
   const query = useQuery({
-    queryKey: ['bookingSettings', tenant?.id],
+    queryKey: queryKeys.bookingSettings(tenant?.id),
     queryFn: async () => {
       if (!tenant?.id) return null;
       return BookingSettingsService.getSettings(tenant as never);

@@ -8,6 +8,7 @@ import {
 } from '../services/jobService';
 import { jobPaymentRequestsKey } from './useJobPaymentRequests';
 
+import { queryKeys } from '@/lib/queryKeys';
 const KEY = 'jobs';
 
 /** `enabled: false` skips the list fetch (e.g. pages shared with dance tenants). */
@@ -45,7 +46,7 @@ export function useJobs({ enabled = true }: { enabled?: boolean } = {}) {
 export function useJobPackages() {
   const tenant = useTenant();
   return useQuery({
-    queryKey: ['job-packages', tenant?.id],
+    queryKey: queryKeys.jobPackages(tenant?.id),
     queryFn: async () => {
       if (!tenant) throw new Error('Tenant not initialized');
       return JobService.listPackages(tenant);
@@ -132,7 +133,7 @@ export function useConvertLead() {
       return JobService.convertLead(tenant, input);
     },
     onSuccess: () => {
-      void queryClient.invalidateQueries({ queryKey: ['leads', tenant?.id] });
+      void queryClient.invalidateQueries({ queryKey: queryKeys.leads(tenant?.id) });
       void queryClient.invalidateQueries({ queryKey: [KEY, tenant?.id] });
     },
   });

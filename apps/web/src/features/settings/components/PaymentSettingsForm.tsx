@@ -18,6 +18,7 @@ import { tenantUsesBundledPayments } from '@/lib/tenantProviderRouting';
 import { BUNDLED_PAYMENTS_SETUP_PATH } from '@/lib/bundledProviderUi';
 import { friendlyError } from '@/lib/userError';
 
+import { queryKeys } from '@/lib/queryKeys';
 function StatusRow({ label, value }: { label: string; value: string }) {
   return (
     <div className="flex justify-between gap-4">
@@ -124,7 +125,7 @@ function ProviderKeysForm() {
       setSecretKey('');
       setWebhookSecret('');
       setMessage(t('settings.payments.saved', { defaultValue: 'Payment credentials saved.' }));
-      await queryClient.invalidateQueries({ queryKey: ['tenant'] });
+      await queryClient.invalidateQueries({ queryKey: queryKeys.tenant() });
     },
     onError: (err: Error) => setMessage(friendlyError(err, t)),
   });

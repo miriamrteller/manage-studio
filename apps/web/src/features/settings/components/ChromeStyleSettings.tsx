@@ -7,6 +7,7 @@ import type { ChromeStyle } from '@/types/auth';
 import { analyzeLogo, chooseLogoTreatment, type LogoTone } from '@/lib/theme/logoTone';
 import { HeaderLogo, headerSurface } from '@/components/Navigation/HeaderLogo';
 
+import { queryKeys } from '@/lib/queryKeys';
 type TenantPatch = {
   chrome_style?: ChromeStyle;
   logo_autofix?: boolean;
@@ -29,7 +30,7 @@ export function ChromeStyleSettings() {
     if (!tenant) return;
     const { error } = await supabase.from('tenants').update(patch).eq('id', tenant.id);
     if (!quiet) setStatus(error ? 'error' : 'saved');
-    if (!error) queryClient.invalidateQueries({ queryKey: ['tenant'] });
+    if (!error) queryClient.invalidateQueries({ queryKey: queryKeys.tenant() });
   };
 
   // One-off backfill: logos uploaded before tones were measured.

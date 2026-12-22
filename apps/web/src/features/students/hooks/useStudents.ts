@@ -12,6 +12,7 @@ import {
 } from '../lib/personSort';
 import type { Person } from '@shared/schemas';
 
+import { queryKeys } from '@/lib/queryKeys';
 const PAGE_SIZE = 50;
 
 export interface StudentRow extends Person {
@@ -54,7 +55,7 @@ export function useStudents({
     classIds.length > 0 || categoryIds.length > 0 || enrolmentStatuses.length > 0;
 
   const allEnrolledIdsQuery = useQuery({
-    queryKey: ['all-enrolled-person-ids', tenant?.id],
+    queryKey: queryKeys.allEnrolledPersonIds(tenant?.id),
     queryFn: async () => {
       if (!tenant) throw new Error('Tenant not initialized');
       return resolveAllEnrolledPersonIds(tenant);
@@ -63,7 +64,7 @@ export function useStudents({
   });
 
   const enrolledIdsQuery = useQuery({
-    queryKey: ['enrolled-person-ids', tenant?.id, classIds, categoryIds, enrolmentStatuses],
+    queryKey: queryKeys.enrolledPersonIds(tenant?.id, classIds, categoryIds, enrolmentStatuses),
     queryFn: async () => {
       if (!tenant) throw new Error('Tenant not initialized');
       return resolveEnrolledPersonIds(tenant, { classIds, categoryIds, enrolmentStatuses });
@@ -72,9 +73,7 @@ export function useStudents({
   });
 
   const peopleQuery = useQuery({
-    queryKey: [
-      'students',
-      tenant?.id,
+    queryKey: queryKeys.students(tenant?.id,
       page,
       status,
       classIds,
@@ -85,8 +84,7 @@ export function useStudents({
       maxAge,
       searchQuery,
       sortField,
-      sortOrder,
-    ],
+      sortOrder),
     queryFn: async () => {
       if (!tenant) throw new Error('Tenant not initialized');
 

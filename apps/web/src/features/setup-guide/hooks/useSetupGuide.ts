@@ -12,6 +12,7 @@ import {
   type SetupRow,
 } from '../lib/setupChecklist';
 
+import { queryKeys } from '@/lib/queryKeys';
 interface Saved {
   skipped: string[];
   closed: boolean;
@@ -75,7 +76,7 @@ export function useSetupFacts(): { facts: SetupFacts; isLoading: boolean } {
   const { classes, projects } = useWorkModes();
 
   const query = useQuery({
-    queryKey: ['setup-guide-facts', tenantId, classes, projects],
+    queryKey: queryKeys.setupGuideFacts(tenantId, classes, projects),
     enabled: !!tenantId,
     staleTime: 30 * 1000,
     queryFn: async (): Promise<Omit<SetupFacts, 'hasLogo' | 'paymentsReady' | 'onlinePayments' | 'paymentsConnected'> & { legalPublished: boolean }> => {

@@ -3,6 +3,7 @@ import { TeacherService } from '../service';
 import { type Staff } from '@shared/schemas';
 import { useTenant } from '@/hooks/useTenant';
 
+import { queryKeys } from '@/lib/queryKeys';
 const PAGE_SIZE = 50;
 
 interface UseTeachersOptions {
@@ -21,7 +22,7 @@ export function useTeachers({ page = 1, enabled = true }: UseTeachersOptions = {
   const queryClient = useQueryClient();
 
   const listQuery = useQuery({
-    queryKey: ['teachers', tenant?.id, page],
+    queryKey: queryKeys.teachers(tenant?.id, page),
     queryFn: async () => {
       if (!tenant) throw new Error('Tenant not initialized');
       return TeacherService.list(tenant, { page, pageSize: PAGE_SIZE });
@@ -36,7 +37,7 @@ export function useTeachers({ page = 1, enabled = true }: UseTeachersOptions = {
       return TeacherService.create(tenant, newTeacher);
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['teachers', tenant?.id] });
+      queryClient.invalidateQueries({ queryKey: queryKeys.teachers(tenant?.id) });
     },
   });
 
@@ -47,7 +48,7 @@ export function useTeachers({ page = 1, enabled = true }: UseTeachersOptions = {
       return TeacherService.update(tenant, teacherData.id, teacherData);
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['teachers', tenant?.id] });
+      queryClient.invalidateQueries({ queryKey: queryKeys.teachers(tenant?.id) });
     },
   });
 
@@ -58,7 +59,7 @@ export function useTeachers({ page = 1, enabled = true }: UseTeachersOptions = {
       return TeacherService.delete(tenant, teacherId);
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['teachers', tenant?.id] });
+      queryClient.invalidateQueries({ queryKey: queryKeys.teachers(tenant?.id) });
     },
   });
 
@@ -81,7 +82,7 @@ export function useTeachers({ page = 1, enabled = true }: UseTeachersOptions = {
 export function useMyTeaching() {
   const tenant = useTenant();
   return useQuery({
-    queryKey: ['my-teaching', tenant?.id],
+    queryKey: queryKeys.myTeaching(tenant?.id),
     queryFn: () => TeacherService.getMyTeaching(),
     enabled: !!tenant?.id,
   });

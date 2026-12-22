@@ -26,6 +26,7 @@ import { invalidateAfterOfflinePayment } from '@/features/students/lib/offlinePa
 import { friendlyError } from '@/lib/userError';
 import { CLIENT_PORTAL_PATH } from '@shared/appPaths';
 
+import { queryKeys } from '@/lib/queryKeys';
 interface AuthenticatedCompletionViewProps {
   engagementId: string | undefined;
 }
@@ -148,7 +149,7 @@ export function AuthenticatedCompletionView({ engagementId }: AuthenticatedCompl
 
   const finishCompletion = async () => {
     if (user && hasParentRole(user.role)) {
-      await queryClient.invalidateQueries({ queryKey: ['parent-portal'] });
+      await queryClient.invalidateQueries({ queryKey: queryKeys.parentPortal() });
       navigate(CLIENT_PORTAL_PATH, {
         state: buildPortalHighlightState({
           id: context.engagementId,

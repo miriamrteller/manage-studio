@@ -25,6 +25,8 @@ export interface FeedbackItem {
   idea_plan: IdeaPlan | null;
   /** The studio's suggested changes, oldest first. */
   idea_changes: string[];
+  /** The planning run's full plan (markdown), for the owner; null until it is written. */
+  idea_full_plan: string | null;
 }
 
 type Row = {
@@ -38,6 +40,7 @@ type Row = {
   idea_stage: IdeaStage | null;
   idea_plan: IdeaPlan | null;
   idea_changes: string[] | null;
+  idea_full_plan: string | null;
   tenants: { name: string; subdomain: string; skin: string; verticals: { display_name: string } | null } | null;
   user_profiles: { email: string | null } | null;
 };
@@ -47,7 +50,7 @@ export async function fetchFeedback(): Promise<FeedbackItem[]> {
   const { data, error } = await supabase
     .from('studio_feedback')
     .select(
-      'id, kind, message, route, screenshot_path, status, created_at, idea_stage, idea_plan, idea_changes, tenants(name, subdomain, skin, verticals(display_name)), user_profiles(email)',
+      'id, kind, message, route, screenshot_path, status, created_at, idea_stage, idea_plan, idea_changes, idea_full_plan, tenants(name, subdomain, skin, verticals(display_name)), user_profiles(email)',
     )
     .order('created_at', { ascending: false })
     .limit(500);
@@ -67,6 +70,7 @@ export async function fetchFeedback(): Promise<FeedbackItem[]> {
     idea_stage: r.idea_stage ?? null,
     idea_plan: r.idea_plan ?? null,
     idea_changes: Array.isArray(r.idea_changes) ? r.idea_changes : [],
+    idea_full_plan: r.idea_full_plan ?? null,
   }));
 }
 

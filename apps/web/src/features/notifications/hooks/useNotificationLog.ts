@@ -4,6 +4,7 @@ import { useTenant } from '@/hooks/useTenant';
 import type { NotificationLog } from '@shared/schemas';
 import { applyRecipientFilter, resolveRecipientSearchIds } from '@/features/notifications/lib/notificationLogQuery';
 
+import { queryKeys } from '@/lib/queryKeys';
 interface UseNotificationLogOptions {
   pageSize?: number;
   page?: number;
@@ -34,16 +35,13 @@ export function useNotificationLog(options: UseNotificationLogOptions = {}) {
   const offset = (page - 1) * pageSize;
 
   const query = useQuery({
-    queryKey: [
-      'notificationLog',
-      tenant?.id,
+    queryKey: queryKeys.notificationLog(tenant?.id,
       page,
       pageSize,
       options.channel,
       options.status,
       options.recipientQuery,
-      sortOrder,
-    ],
+      sortOrder),
     queryFn: async (): Promise<NotificationLogResponse> => {
       if (!tenant?.id) throw new Error('Tenant not found');
 

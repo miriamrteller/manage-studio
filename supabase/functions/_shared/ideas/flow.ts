@@ -1,5 +1,10 @@
 /**
- * Studio ideas (owner, 21 Dec 2026): the steps, from a studio's idea to the feature going live.
+ * Studio ideas (owner, 21 and 22 Dec 2026): the steps, from a studio's idea to the feature going live.
+ *
+ * drafting means the idea waits for its plan. The studio is told at once that the idea arrived;
+ * the scheduled planning run reads the code and hands the plan to the idea-plan function
+ * (acceptPlan), which emails it. A plan that hasn't come within PLAN_WAIT_HOURS goes to the
+ * owner as the studio's own words.
  *
  *   drafting -> with_studio -> (up to 2 rounds of changes) -> with_owner -> building -> live
  *                                                                        \-> declined
@@ -12,8 +17,6 @@
  * Every write here uses the service role. A step only moves an idea from the stage it expects
  * (the update is filtered on it), so a double click or two runs at once cannot send twice.
  */
-import Anthropic from "npm:@anthropic-ai/sdk@1.13.0";
-import { AI_MODEL } from "../ai-model.ts";
 import { sendHtmlEmail } from "../email-client.ts";
 import { tenantBaseUrl, tenantBaseUrlFor, TENANT_URL_COLUMNS } from "../tenant-url.ts";
 import { DEFAULT_SUPPORT_EMAIL } from "../problem-report-email.ts";
@@ -28,19 +31,17 @@ import {
   liveEmail,
   ownerDecideEmail,
   planEmail,
+  receivedEmail,
 } from "./copy.ts";
 import { type IdeaPlan, type IdeaStage, MAX_OWNER_NOTE_CHARS, type PlanFit } from "../email-dist/ideas.js";
-import { MAX_CHANGE_ROUNDS, type ModelPlan, PLAN_MAX_TOKENS, type PlanModel, STUDIO_ANSWER_DAYS, writePlan } from "./plan.ts";
+import { MAX_CHANGE_ROUNDS, type ModelPlan, PLAN_WAIT_HOURS, STUDIO_ANSWER_DAYS } from "./plan.ts";
 
 // deno-lint-ignore no-explicit-any -- the service client's builder types are not worth threading through
 type Service = { from: (t: string) => any };
 
 export const IDEA_RELEASE_ID = "idea_plans";
-/** Plans that fail this many times go to the owner as the studio's own words. */
-export const MAX_DRAFT_ATTEMPTS = 3;
-
 export const IDEA_COLUMNS =
-  "id, tenant_id, sent_by, message, idea_stage, idea_plan, idea_rounds, idea_changes, idea_language, idea_draft_attempts, idea_plan_sent_at, idea_decided_at, idea_live_at";
+  "id, tenant_id, sent_by, message, idea_stage, idea_plan, idea_rounds, idea_changes, idea_language, idea_draft_attempts, idea_plan_sent_at, idea_decided_at, idea_live_at, updated_at";
 
 export interface IdeaRow {
   id: string;
@@ -56,6 +57,7 @@ export interface IdeaRow {
   idea_plan_sent_at: string | null;
   idea_decided_at: string | null;
   idea_live_at: string | null;
+  updated_at?: string;
 }
 
 /** The studio gets new features early: its own switch or OpalSwift HQ (same rule as the app). */
@@ -71,24 +73,6 @@ export function ideaFlowOn(t: { early_features?: boolean | null; subdomain?: str
 /** The release built from this idea, if any. */
 export function releaseForIdea(ideaId: string, releases: readonly Release[] = RELEASES): Release | null {
   return releases.find((r) => r.idea === ideaId) ?? null;
-}
-
-/** The model call in production. Null when no API key is set (plans then wait for the cron). */
-export function anthropicPlanModel(): PlanModel | null {
-  const apiKey = Deno.env.get("ANTHROPIC_API_KEY")?.trim();
-  if (!apiKey) return null;
-  const client = new Anthropic({ apiKey });
-  return async ({ system, user, schema }) => {
-    const message = await client.messages.create({
-      model: AI_MODEL,
-      max_tokens: PLAN_MAX_TOKENS,
-      system: [{ type: "text", text: system, cache_control: { type: "ephemeral" } }],
-      messages: [{ role: "user", content: user }],
-      output_config: { effort: "low", format: { type: "json_schema", schema } },
-    });
-    if (message.stop_reason === "refusal") return null;
-    return message.content.find((b): b is Anthropic.TextBlock => b.type === "text")?.text ?? null;
-  };
 }
 
 /** Sends one email from OpalSwift. Never throws: a failed email is logged. */
@@ -162,28 +146,6 @@ async function move(service: Service, id: string, from: IdeaRow["idea_stage"], p
   return Array.isArray(data) && data.length > 0;
 }
 
-/** Writes the plan for the idea (first time, or after changes). Null when it failed. */
-async function draft(service: Service, row: IdeaRow, model: PlanModel | null): Promise<ModelPlan | null> {
-  if (!model) return null;
-  const [{ data: tenant }, { data: skins }, { data: features }] = await Promise.all([
-    service.from("tenants").select("skin, verticals(display_name)").eq("id", row.tenant_id).single(),
-    service.from("verticals").select("id, display_name").eq("is_active", true).order("sort_order"),
-    service.from("feature_definitions").select("key, description").is("deprecated_at", null).order("key"),
-  ]);
-  const skin = (tenant?.skin as string | undefined) ?? "general";
-  const skinList = ((skins ?? []) as Array<{ id: string; display_name: string }>).map((s) => ({ id: s.id, name: s.display_name }));
-  return await writePlan(model, {
-    idea: row.message,
-    language: languageFor(row),
-    skin,
-    skinName: (tenant as { verticals?: { display_name?: string } | null } | null)?.verticals?.display_name ?? skin,
-    skins: skinList.length ? skinList : [{ id: skin, name: skin }],
-    features: (features ?? []) as Array<{ key: string; description: string }>,
-    previous: row.idea_plan,
-    changes: row.idea_changes ?? [],
-  });
-}
-
 /** How many studios on OpalSwift are each kind of business the plan fits. */
 async function fitCounts(service: Service, fits: readonly string[]): Promise<PlanFit[]> {
   if (!fits.length) return [];
@@ -219,34 +181,36 @@ async function toOwner(service: Service, row: IdeaRow, from: IdeaRow["idea_stage
   return true;
 }
 
+/** The idea arrived: tell the studio, with a link to its page, that a plan follows within a day. */
+export async function sendReceived(service: Service, row: IdeaRow): Promise<boolean> {
+  return await send(await studioRecipient(service, row), receivedEmail({ language: languageFor(row), pageUrl: await ideaPageUrl(service, row) }));
+}
+
 /**
- * Writes the plan and emails it to the studio. After the last round of changes the plan is
- * final: the studio gets the final plan and it goes to the owner. When the plan can't be
- * written, the idea stays in drafting for the hourly run; after 3 tries it goes to the owner
- * as the studio's own words.
+ * The planning run's plan for an idea waiting in drafting: store it and email it to the studio.
+ * After the last round of changes the plan is final: the studio gets the final plan and it goes
+ * to the owner. "not_open" when the idea isn't waiting for a plan (already planned, or gone).
  */
-export async function draftAndSend(service: Service, row: IdeaRow, model: PlanModel | null = anthropicPlanModel()): Promise<"sent" | "final" | "failed"> {
-  if (row.idea_stage !== "drafting") return "failed";
-  const plan = await draft(service, row, model);
-  if (!plan) {
-    const attempts = (row.idea_draft_attempts ?? 0) + 1;
-    await service.from("studio_feedback").update({ idea_draft_attempts: attempts }).eq("id", row.id).eq("idea_stage", "drafting");
-    if (attempts >= MAX_DRAFT_ATTEMPTS) await toOwner(service, { ...row, idea_draft_attempts: attempts }, "drafting", row.idea_plan);
-    return "failed";
-  }
+export async function acceptPlan(service: Service, row: IdeaRow, plan: ModelPlan, fullPlan: string): Promise<"sent" | "final" | "not_open"> {
+  if (row.idea_stage !== "drafting") return "not_open";
   const language = languageFor(row);
   const to = await studioRecipient(service, row);
   if (row.idea_rounds >= MAX_CHANGE_ROUNDS) {
+    const stored = await service.from("studio_feedback").update({ idea_full_plan: fullPlan }).eq("id", row.id).eq("idea_stage", "drafting");
+    if (stored.error) return "not_open";
     const moved = await toOwner(service, row, "drafting", plan);
-    if (moved) await send(to, finalPlanEmail({ language, plan }));
+    if (!moved) return "not_open";
+    await send(to, finalPlanEmail({ language, plan }));
     return "final";
   }
   const moved = await move(service, row.id, "drafting", {
     idea_stage: "with_studio",
     idea_plan: plan,
+    idea_full_plan: fullPlan,
     idea_plan_sent_at: new Date().toISOString(),
   });
-  if (moved) await send(to, planEmail({ language, plan, round: row.idea_rounds, pageUrl: await ideaPageUrl(service, row) }));
+  if (!moved) return "not_open";
+  await send(to, planEmail({ language, plan, round: row.idea_rounds, pageUrl: await ideaPageUrl(service, row) }));
   return "sent";
 }
 
@@ -256,8 +220,8 @@ export async function studioAccept(service: Service, row: IdeaRow): Promise<bool
   return await toOwner(service, row, "with_studio", row.idea_plan);
 }
 
-/** The studio sent changes: rewrite the plan (one of at most 2 rounds). */
-export async function studioSuggest(service: Service, row: IdeaRow, text: string, model?: PlanModel | null): Promise<"sent" | "final" | "failed" | "not_open"> {
+/** The studio sent changes: back to the planning run for a new plan (one of at most 2 rounds). */
+export async function studioSuggest(service: Service, row: IdeaRow, text: string): Promise<"planning" | "not_open"> {
   if (row.idea_stage !== "with_studio" || row.idea_rounds >= MAX_CHANGE_ROUNDS) return "not_open";
   const changes = [...(row.idea_changes ?? []), text.trim()];
   const rounds = row.idea_rounds + 1;
@@ -267,8 +231,7 @@ export async function studioSuggest(service: Service, row: IdeaRow, text: string
     idea_rounds: rounds,
     idea_draft_attempts: 0,
   });
-  if (!moved) return "not_open";
-  return await draftAndSend(service, { ...row, idea_stage: "drafting", idea_changes: changes, idea_rounds: rounds, idea_draft_attempts: 0 }, model);
+  return moved ? "planning" : "not_open";
 }
 
 /** The owner tapped Build it or Not doing. The studio is emailed either way. */
@@ -288,22 +251,23 @@ export async function ownerDecide(service: Service, row: IdeaRow, decision: "bui
 }
 
 /**
- * The hourly run: plans that failed are written again, plans the studio hasn't answered in
- * 7 days go to the owner, and ideas whose feature reached the studio are marked live and emailed.
+ * The hourly run: ideas with no plan after PLAN_WAIT_HOURS and plans the studio hasn't answered
+ * in 7 days go to the owner, and ideas whose feature reached the studio are marked live and emailed.
  */
 export async function runIdeaSteps(service: Service, now = new Date()): Promise<Record<string, number>> {
-  const counts = { drafted: 0, timed_out: 0, live: 0 };
-  const model = anthropicPlanModel();
+  const counts = { no_plan: 0, timed_out: 0, live: 0 };
 
-  const fiveMinutesAgo = new Date(now.getTime() - 5 * 60 * 1000).toISOString();
+  // No plan from the planning run in time: the owner gets the idea as the studio's own words
+  // (with the last plan, after a round of changes), so an idea never waits for ever.
+  const planDue = new Date(now.getTime() - PLAN_WAIT_HOURS * 60 * 60 * 1000).toISOString();
   const { data: drafting } = await service
     .from("studio_feedback")
     .select(IDEA_COLUMNS)
     .eq("idea_stage", "drafting")
-    .lt("updated_at", fiveMinutesAgo)
+    .lt("updated_at", planDue)
     .limit(20);
   for (const row of (drafting ?? []) as IdeaRow[]) {
-    if ((await draftAndSend(service, row, model)) !== "failed") counts.drafted++;
+    if (await toOwner(service, row, "drafting", row.idea_plan)) counts.no_plan++;
   }
 
   const expiry = new Date(now.getTime() - STUDIO_ANSWER_DAYS * 24 * 60 * 60 * 1000).toISOString();

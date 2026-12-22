@@ -3,6 +3,7 @@ import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/lib/supabase';
 import { useTenant } from '@/hooks/useTenant';
 
+import { queryKeys } from '@/lib/queryKeys';
 const LIMIT = 200;
 
 type Row = { id: string; at: string; kind: 'view' | 'change'; area: string };
@@ -17,7 +18,7 @@ export function PlatformAccessLog() {
   const tenant = useTenant();
 
   const { data, isLoading, error } = useQuery({
-    queryKey: ['platform-access-log', tenant?.id],
+    queryKey: queryKeys.platformAccessLog(tenant?.id),
     enabled: !!tenant?.id,
     queryFn: async () => {
       const { data, error } = await supabase

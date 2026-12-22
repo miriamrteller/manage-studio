@@ -11,6 +11,7 @@ import { isDevSite } from '@/lib/devStudioPicker';
 import { functionInvokeErrorMessage, parseFunctionInvokeBody } from '@/lib/parseFunctionInvokeError';
 import { friendlyError } from '@/lib/userError';
 
+import { queryKeys } from '@/lib/queryKeys';
 /**
  * Settings → Payments, dev website only (Takbull PR 7, docs/plans/TAKBULL-INTEGRATION.md):
  * "Open my Takbull account (testing)". OpalSwift opens the studio's own Takbull account with
@@ -80,7 +81,7 @@ function OpenAccount() {
   const [badFields, setBadFields] = useState<string[]>([]);
 
   const prefill = useQuery({
-    queryKey: ['takbull-open-account-prefill', tenant?.id],
+    queryKey: queryKeys.takbullOpenAccountPrefill(tenant?.id),
     enabled: !!tenant?.id,
     queryFn: async (): Promise<Prefill> => {
       const { data, error } = await supabase.functions.invoke('takbull-open-account', { body: { action: 'prefill' } });
@@ -128,9 +129,9 @@ function OpenAccount() {
       setFields((f) => ({ ...f, password: '', ownerIdNumber: '', bankCode: '', branchCode: '', accountNumber: '' }));
       setMessage({ kind: 'ok', text: t('settings.takbull_open.opened') });
       await Promise.all([
-        queryClient.invalidateQueries({ queryKey: ['takbull-open-account-prefill'] }),
-        queryClient.invalidateQueries({ queryKey: ['takbull-credentials-status'] }),
-        queryClient.invalidateQueries({ queryKey: ['tenant'] }),
+        queryClient.invalidateQueries({ queryKey: queryKeys.takbullOpenAccountPrefill() }),
+        queryClient.invalidateQueries({ queryKey: queryKeys.takbullCredentialsStatus() }),
+        queryClient.invalidateQueries({ queryKey: queryKeys.tenant() }),
       ]);
     },
     onError: (err: Error) => setMessage({ kind: 'error', text: friendlyError(err, t) }),

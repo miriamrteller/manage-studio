@@ -10,13 +10,14 @@ import {
 } from '../services/photoShopService';
 import { JobPaymentService } from '../services/jobPaymentService';
 
+import { queryKeys } from '@/lib/queryKeys';
 /** The photo shop is a beta: only studios the owner switched it on for. */
 export function usePhotoShopEnabled(): boolean {
   const { hasFeature } = useFeatureGate();
   return hasFeature(FEATURES.billing.photoShop);
 }
 
-const shopKey = (id: string) => ['photo-shop', id] as const;
+const shopKey = (id: string) => queryKeys.photoShop(id);
 const ordersKey = (id: string) => ['photo-shop-orders', id] as const;
 const photosKey = (id: string) => ['photo-shop-photos', id] as const;
 const defaultsKey = (tenantId: string | undefined) => ['photo-shop-defaults', tenantId] as const;
@@ -66,7 +67,7 @@ export function useJobPhotoShop(engagementId: string, enabled = true) {
     mutationFn: (requestId: string) => JobPaymentService.recordManualPayment(requestId, 'cash'),
     onSuccess: async () => {
       await queryClient.invalidateQueries({ queryKey: ordersKey(engagementId) });
-      await queryClient.invalidateQueries({ queryKey: ['job-payment-requests', engagementId] });
+      await queryClient.invalidateQueries({ queryKey: queryKeys.jobPaymentRequests(engagementId) });
     },
   });
   return { shop, orders, save, deliver, markSent, recordCash };
@@ -95,7 +96,7 @@ export function useJobPhotoShopPhotos(engagementId: string) {
 export function useStudioPhotoOrders() {
   const tenant = useTenant();
   return useQuery({
-    queryKey: ['photo-shop-studio-orders', tenant?.id],
+    queryKey: queryKeys.photoShopStudioOrders(tenant?.id),
     queryFn: () => PhotoShopService.listStudioOrders(tenant!.id),
     enabled: Boolean(tenant?.id),
   });

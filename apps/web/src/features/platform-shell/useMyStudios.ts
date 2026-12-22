@@ -3,6 +3,7 @@ import { supabase } from '@/lib/supabase';
 import { tenantOrigin } from '@/lib/tenantUrl';
 import type { UserProfile } from '@/types/auth';
 
+import { queryKeys } from '@/lib/queryKeys';
 export interface StudioLink {
   id: string;
   name: string;
@@ -23,7 +24,7 @@ export interface StudioLink {
 export function useMyStudios(user: Pick<UserProfile, 'id' | 'role' | 'tenant_id'> | null) {
   const isSuperAdmin = Boolean(user?.role.includes('super_admin'));
   return useQuery({
-    queryKey: ['my-studios', user?.id, isSuperAdmin],
+    queryKey: queryKeys.myStudios(user?.id, isSuperAdmin),
     enabled: Boolean(user),
     queryFn: async (): Promise<StudioLink[]> => {
       let query = supabase.from('tenants').select('id, name, subdomain, signup_source, sub_status, created_at').order('name');

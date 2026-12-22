@@ -26,6 +26,7 @@ import {
 } from './PaymentProviderChoice';
 import { friendlyError } from '@/lib/userError';
 
+import { queryKeys } from '@/lib/queryKeys';
 export const OFFLINE_PAYMENTS = 'offline';
 /** Every online provider a studio may have stored; `mock` is never offered. */
 export const ONLINE_PAYMENT_PROVIDERS = ['grow', 'icount', 'invoice4u', 'ypay', 'tranzila'] as const;
@@ -164,7 +165,7 @@ export function OfflinePaymentsSettingsForm() {
     },
     onSuccess: async () => {
       setMessage(t('settings.offline_payments.saved'));
-      await queryClient.invalidateQueries({ queryKey: ['tenant'] });
+      await queryClient.invalidateQueries({ queryKey: queryKeys.tenant() });
       await queryClient.invalidateQueries({ queryKey: [TENANT_HAS_PAYMENT_QUERY] });
     },
     onError: (err: Error) => setMessage(friendlyError(err, t)),

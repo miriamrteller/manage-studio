@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { QuoteService } from '../services/quoteService';
 import { CreateQuoteButton } from './CreateQuoteButton';
 
+import { queryKeys } from '@/lib/queryKeys';
 /**
  * The quote button on a project page: "Open quote" once the project has a live
  * quote (draft, sent or accepted), so a second one is never started by mistake;
@@ -12,7 +13,7 @@ import { CreateQuoteButton } from './CreateQuoteButton';
 export function ProjectQuoteButton({ engagementId }: { engagementId: string }) {
   const { t } = useTranslation();
   const { data: quote, isLoading } = useQuery({
-    queryKey: ['engagement-open-quote', engagementId],
+    queryKey: queryKeys.engagementOpenQuote(engagementId),
     queryFn: () => QuoteService.openForEngagement(engagementId),
   });
   if (isLoading) return null;
