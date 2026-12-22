@@ -943,7 +943,7 @@
         "trial_line_waitlisted": "Waiting list for a free trial: {{name}}"
       },
       "named_forms": {
-        "title": "Forms",
+        "title": "Enquiry forms",
         "intro": "Make a form for one class, event or campaign, with its own link and QR code. Your general form at /inquire stays as it is.",
         "add": "New form",
         "empty": "No forms yet. Your general enquiry form is always available.",
@@ -1259,9 +1259,8 @@
       "subject_label": "Subject",
       "body_label": "Message",
       "preview_section_title": "Who will get this email?",
-      "preview_section_hint": "Load the list below, uncheck anyone you want to skip, then send.",
-      "preview_empty_state": "When you're ready, load the list to see who will receive this message.",
-      "preview_button": "See who will receive this",
+      "preview_section_hint": "Everyone on the list is ticked. Untick anyone you want to skip, then send.",
+      "preview_empty_state": "Choose who to send to and the list shows here.",
       "preview_button_update": "Refresh list",
       "preview_validation_error": "Choose who should receive this email first (e.g. pick a level, class, or account).",
       "preview_select_all": "Select all recipients",
@@ -1274,7 +1273,7 @@
       "exclusion_no_marketing_consent": "This account's contact has not agreed to marketing email, so this advertisement will not be sent to them. Choose \"Service update\" for an operational message.",
       "preview_over_limit": "Maximum {{max}} recipients per send. Narrow your selection.",
       "send_button": "Send email",
-      "send_disabled_no_preview": "Load the list above to see who will receive this email before sending.",
+      "send_disabled_no_preview": "Choose who to send to above; the list loads by itself.",
       "send_disabled_no_recipients": "No one matches your current filters. Try adjusting recipients or filters, then refresh the list.",
       "send_disabled_none_selected": "Select at least one person to send to.",
       "send_disabled_compose_incomplete": "Add a subject and message before sending.",
@@ -1306,8 +1305,6 @@
       "contact_section": "Contact details",
       "contact_section_guardian": "Parent / Guardian",
       "no_contact": "No contact details",
-      "notifications_column": "Notifications",
-      "email_channel": "Email",
       "expand_row": "Expand row",
       "details_button": "Details",
       "empty_title": "No students found",
@@ -1339,7 +1336,8 @@
       "cancel_enrolment_success": "Enrolment cancelled.",
       "cancel_enrolment_error_has_payment": "This enrolment cannot be cancelled because payment has already been recorded.",
       "cancel_enrolment_error_invalid_status": "This enrolment cannot be cancelled in its current state.",
-      "own_price": "Fixed price: {{amount}} a month"
+      "own_price": "Fixed price: {{amount}} a month",
+      "no_emails": "No emails"
     },
     "admin_enrol": {
       "title": "Enrol {{name}}",
@@ -1790,7 +1788,7 @@
       }
     },
     "waivers": {
-      "title": "Forms",
+      "title": "Forms to sign",
       "description": "Manage form templates and view signed forms.",
       "draft_form_title": "New Form",
       "name_label": "Template name",

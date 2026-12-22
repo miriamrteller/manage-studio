@@ -961,7 +961,7 @@
         "trial_line_waitlisted": "רשימת המתנה לשיעור ניסיון: {{name}}"
       },
       "named_forms": {
-        "title": "טפסים",
+        "title": "טפסי פנייה",
         "intro": "צרו טופס לחוג, לאירוע או לקמפיין אחד, עם קישור וקוד QR משלו. הטופס הכללי שלכם ב-/inquire נשאר כמו שהוא.",
         "add": "טופס חדש",
         "empty": "אין עדיין טפסים. טופס הפנייה הכללי תמיד זמין.",
@@ -1277,9 +1277,8 @@
       "subject_label": "נושא",
       "body_label": "הודעה",
       "preview_section_title": "למי נשלח האימייל?",
-      "preview_section_hint": "טענו את הרשימה למטה, בטלו את הסימון של מי שלא צריך לקבל, ואז שלחו.",
-      "preview_empty_state": "כשתהיו מוכנים, טענו את הרשימה כדי לראות מי יקבל את ההודעה.",
-      "preview_button": "ראה מי יקבל את זה",
+      "preview_section_hint": "כל מי שברשימה מסומן. בטלו את הסימון של מי שלא צריך לקבל, ואז שלחו.",
+      "preview_empty_state": "בחרו למי לשלוח והרשימה תופיע כאן.",
       "preview_button_update": "רענון הרשימה",
       "preview_validation_error": "יש לבחור קודם למי נשלח האימייל (למשל רמה, שיעור או חשבון).",
       "preview_select_all": "בחירת כל הנמענים",
@@ -1292,7 +1291,7 @@
       "exclusion_no_marketing_consent": "איש הקשר של החשבון לא הסכים לקבל דיוור שיווקי, ולכן הפרסומת לא תישלח אליו. לבחירת הודעה תפעולית, בחרו \"עדכון שירות\".",
       "preview_over_limit": "מקסימום {{max}} נמענים לשליחה. צמצם את הבחירה.",
       "send_button": "שליחת האימייל",
-      "send_disabled_no_preview": "טענו את הרשימה למעלה כדי לראות למי יישלח האימייל לפני השליחה.",
+      "send_disabled_no_preview": "בחרו למעלה למי לשלוח; הרשימה נטענת לבד.",
       "send_disabled_no_recipients": "אף אחד לא מתאים למסננים הנוכחיים. עדכנו את הנמענים או המסננים, ואז רעננו את הרשימה.",
       "send_disabled_none_selected": "יש לבחור לפחות אדם אחד לשליחה.",
       "send_disabled_compose_incomplete": "יש להוסיף נושא והודעה לפני השליחה.",
@@ -1324,8 +1323,6 @@
       "contact_section": "פרטי קשר",
       "contact_section_guardian": "הורה / אפוטרופוס",
       "no_contact": "אין פרטי קשר",
-      "notifications_column": "התראות",
-      "email_channel": "אימייל",
       "expand_row": "פתיחת השורה",
       "details_button": "פרטים",
       "empty_title": "לא נמצאו תלמידים",
@@ -1357,7 +1354,8 @@
       "cancel_enrolment_success": "ההרשמה בוטלה.",
       "cancel_enrolment_error_has_payment": "לא ניתן לבטל הרשמה זו כי כבר נרשם תשלום.",
       "cancel_enrolment_error_invalid_status": "לא ניתן לבטל הרשמה זו במצבה הנוכחי.",
-      "own_price": "מחיר קבוע: {{amount}} לחודש"
+      "own_price": "מחיר קבוע: {{amount}} לחודש",
+      "no_emails": "ללא מיילים"
     },
     "admin_enrol": {
       "title": "הרשמת {{name}}",
@@ -1809,7 +1807,7 @@
       }
     },
     "waivers": {
-      "title": "טפסים",
+      "title": "טפסים לחתימה",
       "description": "ניהול תבניות טפסים וצפייה בטפסים חתומים.",
       "draft_form_title": "תבנית הסכמה חדשה",
       "name_label": "שם התבנית",

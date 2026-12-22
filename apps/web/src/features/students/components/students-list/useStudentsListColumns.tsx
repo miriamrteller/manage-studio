@@ -17,6 +17,11 @@ import { formatCurrency } from '@shared/format';
 
 const columnHelper = createColumnHelper<Person>();
 
+/** The person asked not to get studio emails (the same test the email blast uses). */
+function optedOut(prefs: StudentsListContactPrefs | undefined): boolean {
+  return prefs?.email_opted_in === false || prefs?.notify_announcements === false;
+}
+
 /** How to reach a client: their own email, else their family's email, else the family's phone (audit C3). */
 function contactFor(person: Person, family: StudentsListFamily | undefined): string | null {
   return (
@@ -109,6 +114,12 @@ export function useStudentsListColumns({
           return (
             <>
               <span className="font-medium">{row.original.name}</span>
+              {/* Only people who opted out of studio emails are marked (audit C13). */}
+              {optedOut(contactPrefsMap.get(row.original.id)) && (
+                <span className="ms-2 rounded bg-gray-100 px-1.5 py-0.5 text-xs text-gray-700">
+                  {t('pages.students.no_emails')}
+                </span>
+              )}
               {/* Phones: the email column is hidden, so show the email under the name. */}
               {email && (
                 <span className="block break-all text-xs text-gray-500 sm:hidden" dir="ltr">
@@ -201,24 +212,6 @@ export function useStudentsListColumns({
             <span className="text-gray-400 text-xs">—</span>
           );
         },
-      }),
-      columnHelper.accessor('id', {
-        id: 'notifications',
-        header: t('pages.students.notifications_column'),
-        cell: ({ row }) => {
-          const cp = contactPrefsMap.get(row.original.id);
-          if (!cp) return <span className="text-gray-400 text-xs">—</span>;
-          const channel = cp.preferred_channel;
-          if (channel === 'whatsapp') {
-            return (
-              <span className="flex items-center gap-1 text-xs text-green-700">
-                💬 WhatsApp{cp.whatsapp_verified ? ' ✓' : ''}
-              </span>
-            );
-          }
-          return <span className="text-xs text-blue-700">✉ {t('pages.students.email_channel')}</span>;
-        },
-        size: 120,
       }),
       columnHelper.display({
         id: 'actions',
