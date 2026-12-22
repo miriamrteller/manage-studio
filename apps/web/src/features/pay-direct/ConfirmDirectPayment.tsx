@@ -90,6 +90,8 @@ export function ConfirmDirectPayment({
         currency={currency}
         defaultMethod={recordMethodFor(proof?.payMethod)}
         wording={clientSaidPaid ? 'confirm' : 'record'}
+        // A class place: what is not paid now stays owed for that month (or term).
+        partChoice
         onRecorded={onRecorded}
       />
     </div>

@@ -74,6 +74,9 @@ export const RELEASES: readonly Release[] = [
   { id: 'class_places_left', liveOn: '2026-12-22' },
   // The studio's own automatic emails (owner, 22 Dec 2026): written once, sent by themselves.
   { id: 'own_auto_emails', liveOn: '2026-12-22' },
+  // Record payment asks "How much did they pay?": All of it, or Part of it with what will still
+  // be owed (owner, 22 Dec 2026). Nothing studios rely on changes: All of it is the default.
+  { id: 'part_payment_choice', liveOn: '2026-12-22' },
 ];
 
 /** OpalSwift's own studio always gets new features early (owner, 16 Dec 2026). */

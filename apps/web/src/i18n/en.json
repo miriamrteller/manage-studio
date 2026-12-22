@@ -3836,7 +3836,14 @@
       "confirm_submit": "Confirm payment",
       "confirm_success": "Payment confirmed. The enrolment is confirmed.",
       "part_left": "{{amount}} is still to pay for {{what}}. It stays under Owes.",
-      "the_term": "the term"
+      "the_term": "the term",
+      "choice": {
+        "question": "How much did they pay?",
+        "all": "All of it",
+        "part": "Part of it",
+        "amount": "Amount paid ({{currency}})",
+        "left": "{{amount}} will still be owed. It stays under Owes until it is paid."
+      }
     },
     "monthly_plan": {
       "title": "Monthly plan",
@@ -6670,6 +6677,10 @@
       "own_auto_emails": {
         "title": "Your own automatic emails",
         "body": "Write your own emails, like a welcome or a birthday wish, and pick when they go. They send by themselves."
+      },
+      "part_payment_choice": {
+        "title": "All of it or part of it",
+        "body": "Record payment asks how much they paid. Choose Part of it to see what will still be owed."
       }
     }
   },
