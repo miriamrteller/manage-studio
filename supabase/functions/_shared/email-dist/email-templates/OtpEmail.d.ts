@@ -1,3 +1,4 @@
+import React from 'react';
 import { type EmailColorConfig, type EmailFooterStrings } from './BaseEmailTemplate.js';
 import type { Language } from '../i18n/languages.js';
 interface OtpEmailProps {
@@ -21,6 +22,6 @@ interface OtpEmailProps {
     };
     usageContext?: 'whatsapp_verification' | 'email_verification' | 'security_reset';
 }
-export default function OtpEmail({ schoolName, schoolLogoUrl, otpCode, expiresInMinutes, recipientName, language, colors, footerStrings, strings, usageContext, }: OtpEmailProps): import("react/jsx-runtime").JSX.Element;
+export default function OtpEmail({ schoolName, schoolLogoUrl, otpCode, expiresInMinutes, recipientName, language, colors, footerStrings, strings, usageContext, }: OtpEmailProps): React.JSX.Element;
 export {};
 //# sourceMappingURL=OtpEmail.d.ts.map

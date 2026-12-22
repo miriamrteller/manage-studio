@@ -1,3 +1,4 @@
+import React from 'react';
 import { type EmailColorConfig, type EmailFooterStrings } from '../BaseEmailTemplate.js';
 import type { Language } from '../../i18n/languages.js';
 /**
@@ -32,6 +33,6 @@ interface ShootEmailLayoutProps extends ShootEmailCommonProps {
     bodyKey?: string;
     steps?: ShootEmailStep[];
 }
-export default function ShootEmailLayout({ schoolName, schoolLogoUrl, language, colors, footerStrings, strings, defaults, values, rows, ctaHref, bodyKey, steps, }: ShootEmailLayoutProps): import("react/jsx-runtime").JSX.Element;
+export default function ShootEmailLayout({ schoolName, schoolLogoUrl, language, colors, footerStrings, strings, defaults, values, rows, ctaHref, bodyKey, steps, }: ShootEmailLayoutProps): React.JSX.Element;
 export {};
 //# sourceMappingURL=ShootEmailLayout.d.ts.map

@@ -13,12 +13,13 @@
     "@hebcal/core": "^6.6.0",
     "@react-email/components": "^1.0.12",
     "@react-email/render": "~2.0.8",
-    "react": "^18.2.0",
+    "react": "18.3.1",
+    "react-dom": "18.3.1",
     "zod": "^4.6.7"
   },
   "devDependencies": {
     "@types/node": "^25.0.0",
-    "@types/react": "^18.2.0",
+    "@types/react": "^19.3.4",
     "typescript": "^5.3.3"
   }
 }

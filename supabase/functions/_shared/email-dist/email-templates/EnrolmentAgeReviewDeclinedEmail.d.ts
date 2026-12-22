@@ -1,3 +1,4 @@
+import React from 'react';
 import { type EmailColorConfig, type EmailFooterStrings } from './BaseEmailTemplate.js';
 import type { Language } from '../i18n/languages.js';
 interface EnrolmentAgeReviewDeclinedEmailProps {
@@ -19,6 +20,6 @@ interface EnrolmentAgeReviewDeclinedEmailProps {
     className: string;
     declineReason?: string;
 }
-export default function EnrolmentAgeReviewDeclinedEmail({ schoolName, schoolLogoUrl, language, colors, footerStrings, strings, recipientName, studentName, className, declineReason, }: EnrolmentAgeReviewDeclinedEmailProps): import("react/jsx-runtime").JSX.Element;
+export default function EnrolmentAgeReviewDeclinedEmail({ schoolName, schoolLogoUrl, language, colors, footerStrings, strings, recipientName, studentName, className, declineReason, }: EnrolmentAgeReviewDeclinedEmailProps): React.JSX.Element;
 export {};
 //# sourceMappingURL=EnrolmentAgeReviewDeclinedEmail.d.ts.map

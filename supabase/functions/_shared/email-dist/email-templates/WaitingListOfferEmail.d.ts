@@ -1,3 +1,4 @@
+import React from 'react';
 import { type EmailColorConfig } from './BaseEmailTemplate.js';
 import type { Language } from '../i18n/languages.js';
 interface WaitingListOfferEmailProps {
@@ -58,6 +59,6 @@ interface WaitingListOfferEmailProps {
  * - No hardcoded text (uses i18n)
  * - All colors via CSS variables
  */
-export default function WaitingListOfferEmail({ schoolName, schoolLogoUrl, recipientName, className, availableSlots, offerExpiryDate, enrollNowUrl, termName, classDetails, language, colors, strings, }: WaitingListOfferEmailProps): import("react/jsx-runtime").JSX.Element;
+export default function WaitingListOfferEmail({ schoolName, schoolLogoUrl, recipientName, className, availableSlots, offerExpiryDate, enrollNowUrl, termName, classDetails, language, colors, strings, }: WaitingListOfferEmailProps): React.JSX.Element;
 export {};
 //# sourceMappingURL=WaitingListOfferEmail.d.ts.map

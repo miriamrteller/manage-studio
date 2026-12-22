@@ -1,3 +1,4 @@
+import React from 'react';
 import { type EmailColorConfig, type EmailFooterStrings } from './BaseEmailTemplate.js';
 import type { Language } from '../i18n/languages.js';
 interface WaiverReminderEmailProps {
@@ -28,6 +29,6 @@ interface WaiverReminderEmailProps {
     /** true = 48h reminder (most urgent); false = 5-day reminder (first notice) */
     isUrgent: boolean;
 }
-export default function WaiverReminderEmail({ schoolName, schoolLogoUrl, language, colors, footerStrings, strings, recipientName, className, signUrl, deadlineDate, isUrgent, }: WaiverReminderEmailProps): import("react/jsx-runtime").JSX.Element;
+export default function WaiverReminderEmail({ schoolName, schoolLogoUrl, language, colors, footerStrings, strings, recipientName, className, signUrl, deadlineDate, isUrgent, }: WaiverReminderEmailProps): React.JSX.Element;
 export {};
 //# sourceMappingURL=WaiverReminderEmail.d.ts.map

@@ -9,6 +9,6 @@ interface EmailPrimaryButtonProps {
  * gradient, and the link inside fills it. White text is AA on the solid fill and
  * on the gradient end. Otherwise the flat primary-colour button.
  */
-export declare function EmailPrimaryButton({ href, children }: EmailPrimaryButtonProps): import("react/jsx-runtime").JSX.Element;
+export declare function EmailPrimaryButton({ href, children }: EmailPrimaryButtonProps): React.JSX.Element;
 export {};
 //# sourceMappingURL=EmailPrimaryButton.d.ts.map

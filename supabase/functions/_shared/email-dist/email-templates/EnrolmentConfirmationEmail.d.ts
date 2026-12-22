@@ -1,3 +1,4 @@
+import React from 'react';
 import { type EmailColorConfig, type EmailFooterStrings } from './BaseEmailTemplate.js';
 import type { Language } from '../i18n/languages.js';
 interface EnrolmentConfirmationEmailProps {
@@ -57,6 +58,6 @@ interface EnrolmentConfirmationEmailProps {
     signUrl?: string;
     deadlineDate?: string;
 }
-export default function EnrolmentConfirmationEmail({ schoolName, schoolLogoUrl, language, colors, footerStrings, strings, recipientName, studentName, headline, showStudentRow, className, classDetails, location, paymentSummary, pendingWaiver, signUrl, deadlineDate, }: EnrolmentConfirmationEmailProps): import("react/jsx-runtime").JSX.Element;
+export default function EnrolmentConfirmationEmail({ schoolName, schoolLogoUrl, language, colors, footerStrings, strings, recipientName, studentName, headline, showStudentRow, className, classDetails, location, paymentSummary, pendingWaiver, signUrl, deadlineDate, }: EnrolmentConfirmationEmailProps): React.JSX.Element;
 export {};
 //# sourceMappingURL=EnrolmentConfirmationEmail.d.ts.map

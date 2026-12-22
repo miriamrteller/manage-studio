@@ -3,6 +3,6 @@ interface EmailParagraphProps {
     children: React.ReactNode;
     style?: React.CSSProperties;
 }
-export declare function EmailParagraph({ children, style }: EmailParagraphProps): import("react/jsx-runtime").JSX.Element;
+export declare function EmailParagraph({ children, style }: EmailParagraphProps): React.JSX.Element;
 export {};
 //# sourceMappingURL=EmailParagraph.d.ts.map

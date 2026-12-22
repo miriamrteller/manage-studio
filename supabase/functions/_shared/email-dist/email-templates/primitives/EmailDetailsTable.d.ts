@@ -1,3 +1,4 @@
+import React from 'react';
 export interface EmailDetailsTableRow {
     label: string;
     value: string;
@@ -11,5 +12,5 @@ export interface EmailDetailsTableProps {
 /**
  * Key/value detail block used across transactional emails (class info, payment summary).
  */
-export declare function EmailDetailsTable({ heading, rows }: EmailDetailsTableProps): import("react/jsx-runtime").JSX.Element | null;
+export declare function EmailDetailsTable({ heading, rows }: EmailDetailsTableProps): React.JSX.Element | null;
 //# sourceMappingURL=EmailDetailsTable.d.ts.map

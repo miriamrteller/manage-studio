@@ -1,3 +1,4 @@
+import React from 'react';
 import { type EmailColorConfig } from './BaseEmailTemplate.js';
 import type { Language } from '../i18n/languages.js';
 interface ClassCancellationEmailProps {
@@ -45,6 +46,6 @@ interface ClassCancellationEmailProps {
  * - No hardcoded text (uses i18n)
  * - All colors via CSS variables
  */
-export default function ClassCancellationEmail({ schoolName, schoolLogoUrl, recipientName, cancelledClassName, cancelledDate, cancellationReason, makeupCreditAmount, rebookUrl, language, colors, strings, }: ClassCancellationEmailProps): import("react/jsx-runtime").JSX.Element;
+export default function ClassCancellationEmail({ schoolName, schoolLogoUrl, recipientName, cancelledClassName, cancelledDate, cancellationReason, makeupCreditAmount, rebookUrl, language, colors, strings, }: ClassCancellationEmailProps): React.JSX.Element;
 export {};
 //# sourceMappingURL=ClassCancellationEmail.d.ts.map

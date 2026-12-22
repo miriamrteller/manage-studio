@@ -1,3 +1,4 @@
+import React from 'react';
 import { type EmailColorConfig, type EmailFooterStrings } from './BaseEmailTemplate.js';
 import type { Language } from '../i18n/languages.js';
 interface AdminAnnouncementEmailProps {
@@ -12,6 +13,6 @@ interface AdminAnnouncementEmailProps {
     subject: string;
     body: string;
 }
-export default function AdminAnnouncementEmail({ schoolName, schoolLogoUrl, language, colors, footerStrings, strings, subject, body, }: AdminAnnouncementEmailProps): import("react/jsx-runtime").JSX.Element;
+export default function AdminAnnouncementEmail({ schoolName, schoolLogoUrl, language, colors, footerStrings, strings, subject, body, }: AdminAnnouncementEmailProps): React.JSX.Element;
 export {};
 //# sourceMappingURL=AdminAnnouncementEmail.d.ts.map

@@ -55,6 +55,6 @@ interface BaseEmailTemplateProps {
  * Base email template component
  * Provides consistent branding, header/footer, and RTL support
  */
-export default function BaseEmailTemplate({ previewText, children, schoolName, schoolLogoUrl, language, colors, footerStrings, gradient, gradientAnchor, }: BaseEmailTemplateProps): import("react/jsx-runtime").JSX.Element;
+export default function BaseEmailTemplate({ previewText, children, schoolName, schoolLogoUrl, language, colors, footerStrings, gradient, gradientAnchor, }: BaseEmailTemplateProps): React.JSX.Element;
 export {};
 //# sourceMappingURL=BaseEmailTemplate.d.ts.map
