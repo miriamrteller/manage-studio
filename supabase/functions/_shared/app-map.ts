@@ -6294,6 +6294,17 @@ export const APP_PAGES: Record<string, AppPage> = {
     ]
    },
    {
+    "part": "Checkout payment shell",
+    "en": [
+     "terms",
+     "Continue to payment"
+    ],
+    "he": [
+     "תנאים",
+     "המשך לתשלום"
+    ]
+   },
+   {
     "part": "Enrolment checkout shells",
     "en": [
      "Payment failed",
@@ -6349,6 +6360,22 @@ export const APP_PAGES: Record<string, AppPage> = {
     ]
    },
    {
+    "part": "Terms tick",
+    "shared": true,
+    "en": [
+     "I agree to the",
+     ", and I have read the",
+     "Privacy Policy",
+     "To pay, please tick the box to agree to the terms."
+    ],
+    "he": [
+     "אני מסכים/ה ל",
+     ", וקראתי את",
+     "מדיניות הפרטיות",
+     "כדי לשלם, סמנו את התיבה ואשרו את התנאים."
+    ]
+   },
+   {
     "part": "Takbull bit button",
     "en": [
      "We couldn't open Bit. Please pay by card below, or try again.",
@@ -6387,8 +6414,7 @@ export const APP_PAGES: Record<string, AppPage> = {
    {
     "part": "Ypay redirect shell",
     "en": [
-     "You'll pay on YPay's secure page, then come back here.",
-     "Continue to payment"
+     "You'll pay on YPay's secure page, then come back here."
     ],
     "he": [
      "התשלום מתבצע בעמוד המאובטח של YPay, ואחריו חוזרים לכאן.",
@@ -12653,6 +12679,15 @@ export const APP_PAGES: Record<string, AppPage> = {
     ]
    },
    {
+    "part": "Checkout payment shell",
+    "en": [
+     "terms"
+    ],
+    "he": [
+     "תנאים"
+    ]
+   },
+   {
     "part": "Enrolment checkout shells",
     "en": [
      "Payment failed",
@@ -12673,6 +12708,7 @@ export const APP_PAGES: Record<string, AppPage> = {
    },
    {
     "part": "Terms tick",
+    "shared": true,
     "en": [
      "I agree to the",
      ", and I have read the",
@@ -13060,6 +13096,17 @@ export const APP_PAGES: Record<string, AppPage> = {
     ]
    },
    {
+    "part": "Checkout payment shell",
+    "en": [
+     "terms",
+     "Continue to payment"
+    ],
+    "he": [
+     "תנאים",
+     "המשך לתשלום"
+    ]
+   },
+   {
     "part": "Pending enrolment action",
     "en": [
      "Sign form"
@@ -13231,6 +13278,22 @@ export const APP_PAGES: Record<string, AppPage> = {
     ]
    },
    {
+    "part": "Terms tick",
+    "shared": true,
+    "en": [
+     "I agree to the",
+     ", and I have read the",
+     "Privacy Policy",
+     "To pay, please tick the box to agree to the terms."
+    ],
+    "he": [
+     "אני מסכים/ה ל",
+     ", וקראתי את",
+     "מדיניות הפרטיות",
+     "כדי לשלם, סמנו את התיבה ואשרו את התנאים."
+    ]
+   },
+   {
     "part": "Enrolment checkout shells",
     "en": [
      "Payment failed",
@@ -13342,8 +13405,7 @@ export const APP_PAGES: Record<string, AppPage> = {
    {
     "part": "Ypay redirect shell",
     "en": [
-     "You'll pay on YPay's secure page, then come back here.",
-     "Continue to payment"
+     "You'll pay on YPay's secure page, then come back here."
     ],
     "he": [
      "התשלום מתבצע בעמוד המאובטח של YPay, ואחריו חוזרים לכאן.",
@@ -14011,6 +14073,7 @@ export const APP_PAGES: Record<string, AppPage> = {
    },
    {
     "part": "Terms tick",
+    "shared": true,
     "en": [
      "I agree to the",
      ", and I have read the",
