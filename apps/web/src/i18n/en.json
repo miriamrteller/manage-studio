@@ -3311,7 +3311,11 @@
       "legend_blocked": "Blocked",
       "settings_hint": "Hours, days off and Google Calendar:",
       "settings": "Booking settings",
-      "back_to_diary": "Back to the Diary"
+      "back_to_diary": "Back to the Diary",
+      "show": "Show",
+      "show_all": "Everything",
+      "show_class": "Classes",
+      "show_booking": "Bookings"
     },
     "move": {
       "button": "Move",

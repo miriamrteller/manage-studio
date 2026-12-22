@@ -313,6 +313,7 @@ export default function AdminAppointmentsPage() {
         requests={requests}
         canBook={showHours}
         takesRequests={modes.projects}
+        works={{ classes: modes.classes, bookings: modes.appointments || modes.projects }}
         recordingId={recordingId}
         renderStatus={renderStatus}
         renderActions={renderActions}

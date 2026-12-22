@@ -3349,7 +3349,11 @@
       "legend_blocked": "חסום",
       "settings_hint": "שעות, ימי חופש ו-Google Calendar:",
       "settings": "הגדרות הזמנות",
-      "back_to_diary": "חזרה ליומן"
+      "back_to_diary": "חזרה ליומן",
+      "show": "הצגה",
+      "show_all": "הכול",
+      "show_class": "חוגים",
+      "show_booking": "תורים"
     },
     "move": {
       "button": "הזזה",
