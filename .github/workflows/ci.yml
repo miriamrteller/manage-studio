@@ -180,13 +180,13 @@ jobs:
       - name: Type-check the tests (tsconfig.test.json)
         run: pnpm --filter web typecheck:tests
       - name: Run unit tests
-        if: github.event_name != 'push'
         run: pnpm --filter web test
-      # On main, the same run also measures how much code the tests reach. Information
-      # only: no minimum, so it never blocks a merge or a release.
-      - name: Run unit tests with coverage (main)
+      # On main only, a second run measures how much code the tests reach. Information
+      # only: no minimum, and continue-on-error, so it never blocks a merge or a release.
+      - name: Measure unit test coverage (main)
         if: github.event_name == 'push'
-        run: pnpm --filter web exec vitest run --coverage
+        continue-on-error: true
+        run: pnpm --filter web exec vitest run --coverage --reporter=dot
       - name: Coverage summary
         if: github.event_name == 'push' && always()
         working-directory: apps/web
