@@ -98,9 +98,6 @@ export function StudentsTable({
                 {toPayLabel ?? t('pages.people.still_to_pay')}
               </th>
             )}
-            <th className="hidden sm:table-cell px-2 sm:px-3 py-3 text-start font-medium text-gray-700" style={{ width: 120 }}>
-              {t('pages.students.notifications_column')}
-            </th>
             <th className="px-2 sm:px-3 py-3" />
           </tr>
         </thead>
@@ -115,7 +112,7 @@ export function StudentsTable({
                   <td
                     key={cell.id}
                     className={`${cell.column.id === 'expander' || cell.column.id === 'select' ? 'px-1' : 'px-2'} sm:px-3 py-3${
-                      cell.column.id === 'notifications' || cell.column.id === 'email' ? ' hidden sm:table-cell' : ''
+                      cell.column.id === 'email' ? ' hidden sm:table-cell' : ''
                     }`}
                   >
                     {flexRender(cell.column.columnDef.cell, cell.getContext())}

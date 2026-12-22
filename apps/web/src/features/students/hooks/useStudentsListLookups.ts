@@ -18,6 +18,9 @@ export interface StudentsListContactPrefs {
   preferred_channel: string;
   whatsapp_verified: boolean;
   whatsapp_number: string | null;
+  /** False when the person asked not to get studio emails (the blast skips them). */
+  email_opted_in?: boolean;
+  notify_announcements?: boolean;
 }
 
 interface EnrolmentRow {

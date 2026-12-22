@@ -23,6 +23,12 @@ export const RELEASES = [
     { id: 'package_booking_mode', liveOn: '2026-12-22' },
     // Health fund apps (owner, 22 Dec 2026): sports or fitness studios only, off until the studio switches it on.
     { id: 'health_fund_apps', liveOn: '2026-12-22' },
+    // Workflow audit (owner, 22 Dec 2026), C2: one Families list. Payer details move onto each
+    // family's page and Finance loses its Payers tab, so studios are told where it went.
+    { id: 'one_families_list', liveOn: '2026-12-22', needsAction: true },
+    // C8: the quote emails (sent, reminder, thank you, gallery ready, review) move from Quotes to
+    // Notifications › Automatic emails, beside the class reminders.
+    { id: 'automatic_emails_one_place', liveOn: '2026-12-22', needsAction: true },
 ];
 /** OpalSwift's own studio always gets new features early (owner, 16 Dec 2026). */
 export const ALWAYS_EARLY_SUBDOMAINS = new Set(['hq']);

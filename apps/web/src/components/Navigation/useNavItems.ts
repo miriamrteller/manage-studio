@@ -53,6 +53,7 @@ export function useNavItems({
           hasFeature === undefined ||
           item.anyFeatureKeys.some((key) => hasFeature(key))) &&
         (item.releaseId === undefined || isReleased === undefined || isReleased(item.releaseId)) &&
+        (item.retiredBy === undefined || isReleased === undefined || !isReleased(item.retiredBy)) &&
         matchesTenantFilter(item, tenant) &&
         matchesProfile(item, profile) &&
         // Platform pages are for the OpalSwift HQ address only, never a studio's menu,

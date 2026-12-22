@@ -9,7 +9,6 @@ import { useJobPaymentRequests } from '../hooks/useJobPaymentRequests';
 import { JOB_CONTACT_SELECT, jobContactFromRow, type JobContact, type JobContactRow } from '../lib/jobContact';
 import { defaultRequestTotalMinor } from '../lib/jobPaymentFormat';
 import type { JobPaymentRequest } from '../services/jobPaymentService';
-import { JobGalleryGate } from './JobGalleryGate';
 import { JobPaymentRequestForm } from './JobPaymentRequestForm';
 import { JobPaymentRequestRow } from './JobPaymentRequestRow';
 import { ManualPaymentDialog, type ManualAction } from './ManualPaymentDialog';
@@ -146,15 +145,17 @@ export function JobPaymentsPanel({ engagementId, packagePriceMinor }: Props) {
           />
         ) : (
           <div className="flex flex-wrap gap-2">
-            <Button size="sm" variant="primary" disabled={busy} onClick={startRecordPayment}>
-              {t('finance.record_payment.title')}
-            </Button>
+            {/* Each open request has its own "Record a payment" (audit C6); this one is for money with no request. */}
+            {!openRequest && (
+              <Button size="sm" variant="primary" disabled={busy} onClick={startRecordPayment}>
+                {t('finance.record_payment.title')}
+              </Button>
+            )}
             <Button size="sm" variant="outline" onClick={() => setShowForm(true)}>
               {t('pages.jobs.payments.add')}
             </Button>
           </div>
         )}
-        <JobGalleryGate engagementId={engagementId} currency={currency} language={language} />
       </CardContent>
       <ManualPaymentDialog
         action={manual}
