@@ -5329,6 +5329,10 @@
       "later": "Not now",
       "failed": "The form could not be updated. Please try again.",
       "done": "Done. The new version with the insurance note is in use; parents will sign it next time."
+    },
+    "terms_tick": {
+      "terms": "terms",
+      "tick_first": "To pay, please tick the box to agree to the terms."
     }
   },
   "provider_limits": {
@@ -6670,6 +6674,10 @@
       "own_auto_emails": {
         "title": "Your own automatic emails",
         "body": "Write your own emails, like a welcome or a birthday wish, and pick when they go. They send by themselves."
+      },
+      "terms_before_pay": {
+        "title": "Clients agree to your terms before paying",
+        "body": "Pay links now have one tick box above Pay, linking to your published terms. Card companies ask for it."
       }
     }
   },

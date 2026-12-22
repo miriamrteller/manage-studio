@@ -13,6 +13,7 @@ Last updated: [[DATE]]
 ## 1. The class
 
 - Class, level, day, time and place: as shown on the enrolment page and in the confirmation email.
+- When and how the class is given: in person (or online, where the enrolment page says so) at the times above, from the start of the season or the start date shown. There is nothing to deliver or ship.
 - Season: as published by the studio for the current season, including the class schedule and the days without classes (for example public and school holidays).
 - The studio may change a teacher, time or room for good reason. If a change makes the class unsuitable for you, you may cancel under section 4 without a fee.
 - [[DANCE CLASSES ONLY]] Events (for example an end-of-year performance, show or tournament): [[DETAILS / costume fees, if any]].
@@ -81,11 +82,14 @@ We send service messages about classes, payments and changes by email, SMS or Wh
 
 Israeli law applies. If these terms and the law differ, the law that protects the consumer prevails. Questions: [[EMAIL / PHONE]].
 
+**Who is responsible.** The studio is responsible for its classes, its prices, the sale, its service to you, and what it publishes on its pages. The pages run on OpalSwift's software.
+
 **Language.** This document is published in English and Hebrew. If the two versions differ, the English version prevails.
 
 ---
 
 ### Awaiting lawyer review (see [AWAITING-LAWYER-REVIEW](AWAITING-LAWYER-REVIEW.md))
+- [[LAWYER: confirm]] New lines for the card company (UPay, for Bit and Diners): §1 "When and how the class is given" and §10 "Who is responsible". Row 62.
 - [[LAWYER: confirm]] One template for every class business: the dance lines (performances and costume fees; dress code, watching and filming rules) apply only to dance studios; other class businesses get the general lines ("Events … as the studio announces them"; "Clothing and equipment … Watching or filming classes only with the studio's permission"). Studios that don't teach classes use the service agreement instead of these terms. File renamed from 07a-dance-enrolment-terms.
 - [[LAWYER: confirm]] "We don't have insurance": the terms then say "The studio does not currently hold insurance covering participants. We recommend personal accident insurance." and the health declaration's Declaration adds "I know that the studio does not currently hold insurance covering participants, and that personal accident insurance is recommended." (part of what the signer signs; no separate step).
 - [[LAWYER: confirm]] Insurance is optional and never blocks (owner decision). Only studios whose clients sign a health declaration (dance and other movement classes) are asked about it. An unanswered choice counts as "We don't have insurance" and uses the sentence above. "We have insurance" with no insurer named yet reads "The studio holds third-party liability insurance." Studios without health declarations (general, beauty) have no insurance sentence in their terms.

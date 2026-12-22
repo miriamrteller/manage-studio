@@ -1,5 +1,4 @@
 import { useEffect, useState, type ReactNode } from 'react';
-import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/button';
 import { useTenant } from '@/hooks/useTenant';
@@ -19,6 +18,7 @@ import { legalHasEnrolmentTerms, useLegalDocument } from '@/legal/useLegalDocume
 import { useLegalLinks } from '@/legal/useLegalLinks';
 import { isInternalLegalLink } from '@/lib/legalLinks';
 import { ConsentCheckboxes } from '@/components/legal/ConsentCheckboxes';
+import { TermsTick } from '@/components/legal/TermsTick';
 
 export interface EnrolmentTermsConsentProps {
   engagementId: string;
@@ -30,18 +30,6 @@ export interface EnrolmentTermsConsentProps {
   /** The button's words; "Continue to payment" unless the studio takes payment in person. */
   continueLabel?: string;
   children: ReactNode;
-}
-
-function DocLink({ href, children }: { href: string; children: ReactNode }) {
-  return isInternalLegalLink(href) ? (
-    <Link to={href} target="_blank" rel="noopener noreferrer" className="underline">
-      {children}
-    </Link>
-  ) : (
-    <a href={href} target="_blank" rel="noopener noreferrer" className="underline">
-      {children}
-    </a>
-  );
 }
 
 /**
@@ -164,27 +152,13 @@ export function EnrolmentTermsConsent({
 
   return (
     <div className="space-y-4 rounded-lg border p-4">
-      {termsApply && termsHref && (
-        <label className="flex items-start gap-2 text-sm">
-          <input
-            type="checkbox"
-            className="mt-1"
-            checked={termsChecked}
-            onChange={(e) => setTermsChecked(e.target.checked)}
-            aria-required="true"
-            data-testid="enrolment-terms-checkbox"
-          />
-          <span>
-            {t('legal.enrolment.agree_prefix')} <DocLink href={termsHref}>{t('legal.docs.enrolment_terms')}</DocLink>
-            {privacyHref && (
-              <>
-                {t('legal.enrolment.read_prefix')} <DocLink href={privacyHref}>{t('legal.docs.studio_privacy')}</DocLink>
-              </>
-            )}
-            .
-          </span>
-        </label>
-      )}
+      <TermsTick
+        target={{ applies: termsApply, termsHref: termsHref ?? null, privacyHref: privacyHref ?? null }}
+        checked={termsChecked}
+        onChange={setTermsChecked}
+        termsLabel={t('legal.docs.enrolment_terms')}
+        testId="enrolment-terms-checkbox"
+      />
 
       {photoApplies && savedPhoto && !changingPhoto && (
         <p className="text-sm">

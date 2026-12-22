@@ -38,6 +38,8 @@ export const RELEASES = [
     { id: 'class_places_left', liveOn: '2026-12-22' },
     // The studio's own automatic emails (owner, 22 Dec 2026): written once, sent by themselves.
     { id: 'own_auto_emails', liveOn: '2026-12-22' },
+    // "I agree to the terms" above Pay on pay links (owner, 22 Dec 2026): card companies ask for it.
+    { id: 'terms_before_pay', liveOn: '2026-12-22' },
 ];
 /** OpalSwift's own studio always gets new features early (owner, 16 Dec 2026). */
 export const ALWAYS_EARLY_SUBDOMAINS = new Set(['hq']);

@@ -12326,10 +12326,7 @@ export const APP_PAGES: Record<string, AppPage> = {
    {
     "part": "Enrolment terms consent",
     "en": [
-     "I agree to the",
      "Enrolment Terms",
-     ", and I have read the",
-     "Privacy Policy",
      "Photo and video choices for …, as saved before: … of … uses allowed.",
      "Photos and video (optional)",
      "Taking part does not depend on this. You can change it at any time.",
@@ -12337,10 +12334,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "News and offers (optional)"
     ],
     "he": [
-     "אני מסכים/ה ל",
      "תנאי ההרשמה",
-     ", וקראתי את",
-     "מדיניות הפרטיות",
      "הבחירות לצילום ולווידאו עבור …, כפי שנשמרו קודם: … מתוך … שימושים מותרים.",
      "צילום ווידאו (רשות)",
      "ההשתתפות אינה תלויה בכך. אפשר לשנות בכל עת.",
@@ -12603,6 +12597,21 @@ export const APP_PAGES: Record<string, AppPage> = {
      "מספר כרטיס לבדיקה",
      "השתמשו ב-4580458045804580 לתשלום מוצלח.",
      "השתמשו ב-4580000000000000 כדי לדמות כרטיס שסורב."
+    ]
+   },
+   {
+    "part": "Terms tick",
+    "en": [
+     "I agree to the",
+     ", and I have read the",
+     "Privacy Policy",
+     "To pay, please tick the box to agree to the terms."
+    ],
+    "he": [
+     "אני מסכים/ה ל",
+     ", וקראתי את",
+     "מדיניות הפרטיות",
+     "כדי לשלם, סמנו את התיבה ואשרו את התנאים."
     ]
    },
    {
@@ -13857,6 +13866,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "This payment request is no longer open.",
      "… does not take card payments online for this request. Please pay … directly, by bank transfer or as agreed.",
      "Pay in up to … card installments.",
+     "terms",
      "Pay with Bit",
      "A receipt or invoice for this payment is issued automatically and emailed to you.",
      "Sign the contract",
@@ -13877,6 +13887,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "בקשת התשלום הזו כבר אינה פתוחה.",
      "… לא גובה תשלום בכרטיס אונליין עבור הבקשה הזו. אנא שלמו ישירות ל…, בהעברה בנקאית או כפי שסוכם.",
      "ניתן לשלם עד … תשלומים בכרטיס.",
+     "תנאים",
      "תשלום בביט",
      "קבלה או חשבונית על התשלום מופקת אוטומטית ונשלחת אליך במייל.",
      "לחתימה על החוזה",
@@ -13912,6 +13923,21 @@ export const APP_PAGES: Record<string, AppPage> = {
     ],
     "he": [
      "אנו משתמשים בפרטים שלכם רק לטיפול בפנייה ובהרשמה."
+    ]
+   },
+   {
+    "part": "Terms tick",
+    "en": [
+     "I agree to the",
+     ", and I have read the",
+     "Privacy Policy",
+     "To pay, please tick the box to agree to the terms."
+    ],
+    "he": [
+     "אני מסכים/ה ל",
+     ", וקראתי את",
+     "מדיניות הפרטיות",
+     "כדי לשלם, סמנו את התיבה ואשרו את התנאים."
     ]
    },
    {
