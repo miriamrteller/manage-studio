@@ -1,6 +1,8 @@
 -- Guest enrolment limits: each internet connection gets a set number of tries
--- per hour per studio. Checking an email past the limit just answers "not registered", so
--- a real parent is never stopped; creating a family past the limit is refused.
+-- per hour per studio, set far above what one place's families can reach (an
+-- open evening on one Wi-Fi). Checking an email past the limit just answers
+-- "not registered", so the form carries on; adding a family past the limit is
+-- refused. A request with no client address is never counted or limited.
 -- The unused guest_enrolment_create_engagement RPC is closed to the public: the
 -- create-enrolment-intake Edge Function does that job.
 
@@ -15,7 +17,8 @@ CREATE TABLE IF NOT EXISTS private.public_attempts (
 ALTER TABLE private.public_attempts ENABLE ROW LEVEL SECURITY;
 REVOKE ALL ON private.public_attempts FROM PUBLIC, anon, authenticated;
 
--- One more try by this connection for this action. True while within p_limit an hour.
+-- One more try by this connection for this action. True while within p_limit an hour,
+-- and always true when the request carries no client address.
 CREATE OR REPLACE FUNCTION private.allow_public_attempt(p_tenant_id UUID, p_action TEXT, p_limit INT)
 RETURNS BOOLEAN
 LANGUAGE plpgsql
@@ -32,10 +35,10 @@ BEGIN
   EXCEPTION WHEN others THEN
     v_headers := NULL;
   END;
-  v_key := coalesce(
-    nullif(trim(split_part(coalesce(v_headers->>'cf-connecting-ip', v_headers->>'x-forwarded-for', ''), ',', 1)), ''),
-    'unknown'
-  );
+  v_key := nullif(trim(split_part(coalesce(v_headers->>'cf-connecting-ip', v_headers->>'x-forwarded-for', ''), ',', 1)), '');
+  IF v_key IS NULL THEN
+    RETURN true;
+  END IF;
 
   INSERT INTO private.public_attempts AS a (tenant_id, client_key, action, window_start, attempt_count)
   VALUES (p_tenant_id, v_key, p_action, now(), 1)
@@ -69,7 +72,7 @@ BEGIN
     RETURN jsonb_build_object('registered', false);
   END IF;
 
-  IF NOT private.allow_public_attempt(v_tenant_id, 'check_email', 60) THEN
+  IF NOT private.allow_public_attempt(v_tenant_id, 'check_email', 200) THEN
     RETURN jsonb_build_object('registered', false);
   END IF;
 
@@ -107,7 +110,7 @@ BEGIN
     RAISE EXCEPTION 'Email is required';
   END IF;
 
-  IF NOT private.allow_public_attempt(v_tenant_id, 'create_person', 30) THEN
+  IF NOT private.allow_public_attempt(v_tenant_id, 'create_person', 200) THEN
     RAISE EXCEPTION 'Too many tries from this connection';
   END IF;
 
@@ -169,7 +172,7 @@ BEGIN
     RAISE EXCEPTION 'Student date of birth is required';
   END IF;
 
-  IF NOT private.allow_public_attempt(v_tenant_id, 'create_person', 30) THEN
+  IF NOT private.allow_public_attempt(v_tenant_id, 'create_person', 200) THEN
     RAISE EXCEPTION 'Too many tries from this connection';
   END IF;
 

@@ -44,38 +44,6 @@ function isValidDate(value: string): boolean {
   return /^\d{4}-\d{2}-\d{2}$/.test(value) && !Number.isNaN(Date.parse(value));
 }
 
-/** How long after a guest adds a family or person they can still start an enrolment for it. */
-const GUEST_ENROLMENT_WINDOW_MS = 24 * 60 * 60 * 1000;
-
-interface GuestStudentRow {
-  account_id: string | null;
-  created_at: string;
-  user_profile_id: string | null;
-}
-
-/**
- * A guest may only enrol someone they have just added, and only while nobody in
- * that family has a login. Anyone with a login enrols signed in.
- */
-async function isNewGuest(
-  service: ReturnType<typeof createServiceClient>,
-  tenantId: string,
-  student: GuestStudentRow,
-): Promise<boolean> {
-  if (student.user_profile_id) return false;
-  if (Date.now() - Date.parse(student.created_at) > GUEST_ENROLMENT_WINDOW_MS) return false;
-  if (!student.account_id) return true;
-  const { data: members } = await service
-    .from("account_members")
-    .select("user_profile_id, person:people!account_members_person_id_fkey(user_profile_id)")
-    .eq("tenant_id", tenantId)
-    .eq("account_id", student.account_id);
-  return (members ?? []).every((m) => {
-    const person = (Array.isArray(m.person) ? m.person[0] : m.person) as { user_profile_id: string | null } | null;
-    return !m.user_profile_id && !person?.user_profile_id;
-  });
-}
-
 Deno.serve(withMonitoring("create-enrolment-intake", async (req) => {
   const options = handleOptions(req);
   if (options) return options;
@@ -189,12 +157,12 @@ Deno.serve(withMonitoring("create-enrolment-intake", async (req) => {
 
       const { data: student, error: studentError } = await service
         .from("people")
-        .select("id, tenant_id, account_id, created_at, user_profile_id")
+        .select("id, tenant_id, account_id")
         .eq("id", studentPersonId)
         .eq("tenant_id", tenantId)
         .single();
 
-      if (studentError || !student || !(await isNewGuest(service, tenantId, student))) {
+      if (studentError || !student) {
         return jsonResponse({ error: "Student not found" }, 404);
       }
 

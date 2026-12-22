@@ -34,9 +34,9 @@ DECLARE
 BEGIN
   SELECT * INTO v FROM ids;
 
-  -- 1. Email checks answer truthfully up to 60 an hour, then always "not registered".
+  -- 1. Email checks answer truthfully up to 200 an hour, then always "not registered".
   PERFORM pg_temp.from_ip('203.0.113.7');
-  FOR i IN 1..60 LOOP
+  FOR i IN 1..200 LOOP
     v_res := guest_enrolment_check_email(v.sub, 'known@example.test');
     IF (v_res->>'registered')::boolean IS NOT TRUE THEN
       RAISE EXCEPTION 'FAIL check % should find the known email: %', i, v_res;
@@ -44,9 +44,9 @@ BEGIN
   END LOOP;
   v_res := guest_enrolment_check_email(v.sub, 'known@example.test');
   IF (v_res->>'registered')::boolean IS NOT FALSE THEN
-    RAISE EXCEPTION 'FAIL check 61 should answer not registered: %', v_res;
+    RAISE EXCEPTION 'FAIL check 201 should answer not registered: %', v_res;
   END IF;
-  RAISE NOTICE 'ok  email checks stop telling after 60 an hour';
+  RAISE NOTICE 'ok  email checks stop telling after 200 an hour';
 
   -- 2. Another connection, and the same connection on another studio, are not affected.
   PERFORM pg_temp.from_ip('198.51.100.2');
@@ -63,31 +63,45 @@ BEGIN
   END IF;
   RAISE NOTICE 'ok  limits are per connection and per studio';
 
-  -- 3. New families and adults: 30 an hour per connection, then refused.
+  -- 3. New families and adults: 200 an hour per connection (one open evening on one
+  --    Wi-Fi stays far below it), then refused.
   PERFORM pg_temp.from_ip('192.0.2.9');
-  FOR i IN 1..30 LOOP
+  FOR i IN 1..200 LOOP
     v_res := guest_enrolment_create_adult(v.sub, 'Adult ' || i, 'adult' || i || '@example.test', NULL, NULL);
   END LOOP;
   v_err := pg_temp.error_of(format(
     'SELECT guest_enrolment_create_family(%L, %L, %L, %L, %L, %L::date)',
-    v.sub, 'Parent', 'parent31@example.test', '', 'Child', '2018-01-01'));
+    v.sub, 'Parent', 'parent201@example.test', '', 'Child', '2018-01-01'));
   IF v_err IS DISTINCT FROM 'Too many tries from this connection' THEN
-    RAISE EXCEPTION 'FAIL family 31: %', v_err;
+    RAISE EXCEPTION 'FAIL family 201: %', v_err;
   END IF;
-  RAISE NOTICE 'ok  new families and adults stop after 30 an hour';
+  RAISE NOTICE 'ok  new families and adults stop after 200 an hour';
 
   -- 4. After an hour the count starts again.
   UPDATE private.public_attempts SET window_start = now() - interval '61 minutes'
   WHERE tenant_id = v.studio AND client_key = '192.0.2.9';
-  v_res := guest_enrolment_create_family(v.sub, 'Parent', 'parent32@example.test', '', 'Child', '2018-01-01');
+  v_res := guest_enrolment_create_family(v.sub, 'Parent', 'parent202@example.test', '', 'Child', '2018-01-01');
   IF v_res->>'studentPersonId' IS NULL THEN
     RAISE EXCEPTION 'FAIL family after the hour: %', v_res;
   END IF;
   RAISE NOTICE 'ok  the limit lifts after an hour';
+
+  -- 5. A request with no client address is never counted or limited.
+  PERFORM set_config('request.headers', '{}', false);
+  FOR i IN 1..205 LOOP
+    v_res := guest_enrolment_create_adult(v.sub, 'No address ' || i, 'noaddr' || i || '@example.test', NULL, NULL);
+  END LOOP;
+  IF (guest_enrolment_check_email(v.sub, 'known@example.test')->>'registered')::boolean IS NOT TRUE THEN
+    RAISE EXCEPTION 'FAIL email check without an address was limited';
+  END IF;
+  IF EXISTS (SELECT 1 FROM private.public_attempts WHERE client_key IN ('', 'unknown')) THEN
+    RAISE EXCEPTION 'FAIL a request without an address was counted';
+  END IF;
+  RAISE NOTICE 'ok  requests without a client address are never limited';
 END;
 $$;
 
--- 5. The public can't call the limiter or the old engagement RPC.
+-- 6. The public can't call the limiter or the old engagement RPC.
 DO $$
 BEGIN
   IF has_function_privilege('anon', 'private.allow_public_attempt(uuid, text, integer)', 'EXECUTE') THEN
