@@ -1,16 +1,4 @@
-/**
- * How clients book a package (owner, 22 Dec 2026: "Build classes, bookings and quotes as drawn").
- * One rule, used by the Book page, the home page and the Packages page.
- *
- * - book:    the client picks a free time and books it online.
- * - quote:   the client sends a request; the studio sends a quote (deposit, then balance).
- * - enquire: the client sends an enquiry about the package.
- *
- * Each package can choose (offerings.quote_request, offerings.online_booking). A package that has
- * not chosen (quote_request null) follows the studio's ticks, as before: a studio with Projects
- * ticked takes quote requests, any other studio follows the package's "book online" switch.
- * Quotes only exist in a studio with Projects ticked.
- */
+import type { Language } from './i18n/languages.js';
 export type PackageBookingMode = 'book' | 'quote' | 'enquire';
 export interface PackageBookingInput {
     /** offerings.quote_request: true, false, or null (not chosen). */
@@ -28,4 +16,27 @@ export declare function studioBooksTimes(modes: {
     appointments: boolean;
     projects: boolean;
 }, packagesChoose: boolean): boolean;
+/** The package fields that decide what a client pays when they book a time. */
+export interface BookingPaymentPackage {
+    /** offerings.offering_type: only bookings at a time ('appointment') take a deposit. */
+    offering_type?: string | null;
+    /** offerings.booking_deposit: the client pays the deposit when they book, the rest by the day. */
+    booking_deposit?: boolean | null;
+    /** offerings.deposit_percent (NULL = the usual percent). */
+    deposit_percent?: number | null;
+}
+export interface BookingPayment {
+    /** Paid when the client books. */
+    nowMinor: number;
+    /** Due on the day of the booking (0 when the full price is paid now). */
+    laterMinor: number;
+}
+/**
+ * What a client pays when they book a package at a time (owner, 22 Dec 2026, step 3): the full
+ * price, or the package's deposit with the rest due on the day. The same one deposit rule as
+ * quotes (splitDepositBalance). A deposit of 0% or 100% means the full price now.
+ */
+export declare function bookingPayment(pkg: BookingPaymentPackage, totalMinor: number): BookingPayment;
+/** The payment-due label for the rest of a booking, in the client's language (as quotes say "Balance"). */
+export declare function bookingBalanceLabel(language: Language, packageName: string): string;
 //# sourceMappingURL=packageBooking.d.ts.map

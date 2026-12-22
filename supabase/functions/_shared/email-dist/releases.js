@@ -21,6 +21,8 @@ export const RELEASES = [
     { id: 'client_change_booking', liveOn: '2026-12-21' },
     // Classes, bookings and quotes (owner, 22 Dec 2026): each package says how clients book it.
     { id: 'package_booking_mode', liveOn: '2026-12-22' },
+    // Classes, bookings and quotes, step 3 (owner, 22 Dec 2026): a deposit when clients book a time.
+    { id: 'booking_deposit', liveOn: '2026-12-22' },
     // Health fund apps (owner, 22 Dec 2026): sports or fitness studios only, off until the studio switches it on.
     { id: 'health_fund_apps', liveOn: '2026-12-22' },
 ];

@@ -18,6 +18,7 @@ import { sendRenderedEmail, EMAIL_TEMPLATE_NAMES } from "../email-send.ts";
 import { signWaiverToken } from "../waiver-token.ts";
 import { advanceBillingSchedule } from "./advance-billing-schedule.ts";
 import { syncBookingEventInsert } from "../sync-booking-event.ts";
+import { ensureBookingBalance } from "./booking-balance.ts";
 import { tenantBaseUrlFor } from "../tenant-url.ts";
 import { clientSignInUrlFor } from "../client-login.ts";
 import type { FinalisePaymentParams } from "./types.ts";
@@ -467,6 +468,18 @@ export async function finalisePayment(
           params.tenantId,
           engagement.billing_account_id as string,
         );
+      }
+
+      // A booking paid by deposit: the rest becomes a payment due on the day. Never in the
+      // way of the booking: a failure is logged and the studio can still ask for the rest.
+      try {
+        await ensureBookingBalance(service, {
+          tenantId: params.tenantId,
+          engagementId: params.engagementId,
+          paymentId,
+        });
+      } catch (err) {
+        console.error("[finalise-payment] booking balance:", err instanceof Error ? err.message : err);
       }
 
       await sendConfirmationEmail(service, {

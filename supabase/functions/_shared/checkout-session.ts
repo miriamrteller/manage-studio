@@ -11,6 +11,7 @@ import { loadTermPrice, saveTermPlan } from "./payments/term-price.ts";
 import type { PayPlan, TermPriceSnapshot } from "./email-dist/termPricing.js";
 import { extractWaiverToken, verifyWaiverToken } from "./waiver-token.ts";
 import { currencyOf } from "./email-dist/currency.js";
+import { bookingPayment } from "./email-dist/packageBooking.js";
 
 export interface CheckoutRequestBody {
   offering_id: string;
@@ -64,6 +65,11 @@ export interface ResolvedCheckoutSession {
   idempotencyKey: string;
   /** Set for a term-priced class: the calculation and the plan this charge is for. */
   termPrice: TermPriceSnapshot | null;
+  /**
+   * A booking paid by deposit (offerings.booking_deposit): what is left after this payment,
+   * due on the day of the booking. 0 when the full price is paid now.
+   */
+  laterMinor: number;
 }
 
 type CheckoutError = { ok: false; status: number; error: string };
@@ -204,7 +210,7 @@ export async function resolveCheckoutSession(
 
   const { data: offering, error: offeringError } = await service
     .from("offerings")
-    .select("id, tenant_id, price_minor, currency, billing_mode, billing_interval, offering_type")
+    .select("id, tenant_id, price_minor, currency, billing_mode, billing_interval, offering_type, booking_deposit, deposit_percent")
     .eq("id", body.offering_id)
     .single();
 
@@ -246,7 +252,11 @@ export async function resolveCheckoutSession(
     term: termPrice,
     discountRow,
   });
-  const pricing = resolveOfferingPrice({ price_minor: firstPayment.amountMinor });
+  // A booking at a time can take the package's deposit now and the rest on the day.
+  const payment = bookingPayment(offering, resolveOfferingPrice({ price_minor: firstPayment.amountMinor }).totalMinor);
+  const pricing = payment.laterMinor > 0
+    ? resolveOfferingPrice({ price_minor: payment.nowMinor })
+    : resolveOfferingPrice({ price_minor: firstPayment.amountMinor });
 
   const currency = currencyOf(offering.currency, tenant.currency);
   const metadata = buildChargeMetadata({
@@ -303,6 +313,7 @@ export async function resolveCheckoutSession(
       metadata,
       idempotencyKey: `engagement-${body.engagement_id}-${pricing.totalMinor}-${currency}${termPrice ? `-${termPrice.plan}` : ""}`,
       termPrice,
+      laterMinor: payment.laterMinor,
     },
   };
 }

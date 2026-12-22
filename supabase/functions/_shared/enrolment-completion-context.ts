@@ -1,6 +1,8 @@
 import type { SupabaseClient } from "https://esm.sh/@supabase/supabase-js@2.105.3";
 import { resolveOfferingPrice } from "./email-dist/pricing.js";
 import { enrolmentFirstPayment, hasDiscount } from "./email-dist/classCharge.js";
+import { bookingPayment } from "./email-dist/packageBooking.js";
+import { studioDate } from "./email-dist/studioTime.js";
 import { resolveAllowedTokenRecipientEmails } from "./token-recipient.ts";
 import { pickActiveConsentTemplate } from "./studio-legal.ts";
 import type { EnrolmentCompletionContext, TermPriceView } from "./email-dist/checkout.js";
@@ -98,7 +100,7 @@ export async function loadEnrolmentCompletionContext(
 
   const { data: offering } = await service
     .from("offerings")
-    .select("id, name, currency, price_minor, waiver_required, location, billing_mode, billing_interval")
+    .select("id, name, currency, price_minor, waiver_required, location, billing_mode, billing_interval, offering_type, booking_deposit, deposit_percent")
     .eq("id", engagement.offering_id)
     .eq("tenant_id", tenantId)
     .single();
@@ -134,6 +136,8 @@ export async function loadEnrolmentCompletionContext(
     discountRow: engagement,
   });
   const pricing = resolveOfferingPrice({ price_minor: amountMinor });
+  // A booking at a time can take the package's deposit now and the rest on the day.
+  const payment = bookingPayment(offering, pricing.totalMinor);
 
   let template: WaiverTemplateRow | null = null;
   if (offering.waiver_required) {
@@ -223,7 +227,10 @@ export async function loadEnrolmentCompletionContext(
       waiverEvidenceId,
       template: template as Record<string, unknown> | null,
       isMinorStudent,
-      amountMinor: pricing.totalMinor,
+      amountMinor: payment.nowMinor,
+      ...(payment.laterMinor > 0 && bookedStartsAt
+        ? { later: { amountMinor: payment.laterMinor, dueDate: studioDate(new Date(bookedStartsAt)) } }
+        : {}),
       ...(hasDiscount(discount)
         ? { listAmountMinor: listMinor, discounts: discount.lines }
         : {}),

@@ -3154,7 +3154,7 @@
       "online_booking_hint": "When this is off, clients can't book this online.",
       "enquiry_only": "Not bookable online",
       "deposit_percent": "Deposit (%)",
-      "deposit_percent_hint": "Used for quotes for this package. We filled in the usual 30%.",
+      "deposit_percent_hint": "Used for quotes and for deposits when clients book. We filled in the usual 30%.",
       "deposit_list": "Deposit {{percent}}%",
       "packages_on_book_page": "They show on your Book page.",
       "how_clients_book": "How clients book this",
@@ -3164,7 +3164,13 @@
       "mode_quote_hint": "Clients send a request. You send a quote, they accept it and pay the deposit.",
       "mode_book_short": "Booked online",
       "mode_quote_short": "Quote",
-      "mode_enquire_short": "Enquiry"
+      "mode_enquire_short": "Enquiry",
+      "pay_when_booking": "When clients book, they pay",
+      "pay_full": "The full price",
+      "pay_full_hint": "Clients pay it all when they book.",
+      "pay_deposit": "A deposit, then the rest on the day",
+      "pay_deposit_hint": "Clients pay the deposit when they book. The rest is a payment due on the day of the booking, and we remind them.",
+      "pay_deposit_short": "Deposit {{percent}}% when booking"
     },
     "price_display": {
       "show": "Show the price",
@@ -4048,7 +4054,8 @@
       "lowest": "Lowest price for this class: {{price}} a class.",
       "trial": "Your trial class ({{amount}}) is taken off this payment.",
       "pay_now": "To pay now: {{amount}}"
-    }
+    },
+    "booking_later": "The rest, {{amount}}, is due on {{date}}. We’ll send you a reminder."
   },
   "settings": {
     "custom_domain": {
@@ -6611,6 +6618,10 @@
       "health_fund_apps": {
         "title": "Health fund apps",
         "body": "Sports and fitness studios can note bookings from health fund apps on the register and see what each app owes them."
+      },
+      "booking_deposit": {
+        "title": "Take a deposit when clients book",
+        "body": "A package clients book at a time can take a deposit. The rest is due on the day, with reminders. Packages take the full price until you change them."
       }
     }
   },

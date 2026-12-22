@@ -11,6 +11,9 @@
  * ticked takes quote requests, any other studio follows the package's "book online" switch.
  * Quotes only exist in a studio with Projects ticked.
  */
+import { splitDepositBalance, USUAL_DEPOSIT_PERCENT } from './jobPayments.js';
+import type { Language } from './i18n/languages.js';
+
 export type PackageBookingMode = 'book' | 'quote' | 'enquire';
 
 export interface PackageBookingInput {
@@ -32,4 +35,48 @@ export function packageBookingMode(pkg: PackageBookingInput, studioTakesQuotes: 
  */
 export function studioBooksTimes(modes: { appointments: boolean; projects: boolean }, packagesChoose: boolean): boolean {
   return modes.appointments && (!modes.projects || packagesChoose);
+}
+
+/** The package fields that decide what a client pays when they book a time. */
+export interface BookingPaymentPackage {
+  /** offerings.offering_type: only bookings at a time ('appointment') take a deposit. */
+  offering_type?: string | null;
+  /** offerings.booking_deposit: the client pays the deposit when they book, the rest by the day. */
+  booking_deposit?: boolean | null;
+  /** offerings.deposit_percent (NULL = the usual percent). */
+  deposit_percent?: number | null;
+}
+
+export interface BookingPayment {
+  /** Paid when the client books. */
+  nowMinor: number;
+  /** Due on the day of the booking (0 when the full price is paid now). */
+  laterMinor: number;
+}
+
+/**
+ * What a client pays when they book a package at a time (owner, 22 Dec 2026, step 3): the full
+ * price, or the package's deposit with the rest due on the day. The same one deposit rule as
+ * quotes (splitDepositBalance). A deposit of 0% or 100% means the full price now.
+ */
+export function bookingPayment(pkg: BookingPaymentPackage, totalMinor: number): BookingPayment {
+  const percent = pkg.deposit_percent ?? USUAL_DEPOSIT_PERCENT;
+  const takesDeposit =
+    pkg.offering_type === 'appointment' &&
+    pkg.booking_deposit === true &&
+    Number.isInteger(percent) &&
+    percent > 0 &&
+    percent < 100 &&
+    Number.isInteger(totalMinor) &&
+    totalMinor >= 2;
+  if (!takesDeposit) return { nowMinor: totalMinor, laterMinor: 0 };
+  const split = splitDepositBalance(totalMinor, percent);
+  return { nowMinor: split.depositMinor, laterMinor: split.balanceMinor };
+}
+
+/** The payment-due label for the rest of a booking, in the client's language (as quotes say "Balance"). */
+export function bookingBalanceLabel(language: Language, packageName: string): string {
+  const name = packageName.trim();
+  const word = language === 'he' ? 'יתרה' : 'Balance';
+  return name ? `${word}: ${name}` : word;
 }

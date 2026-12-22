@@ -1718,16 +1718,22 @@ export const APP_PAGES: Record<string, AppPage> = {
      "Nothing here yet. Press “Add …” to add your first one.",
      "Deposit …%",
      "Not bookable online",
+     "Deposit …% when booking",
      "Edit …",
      "Service name",
      "Price",
      "Deposit (%)",
-     "Used for quotes for this package. We filled in the usual 30%.",
+     "Used for quotes and for deposits when clients book. We filled in the usual 30%.",
      "Duration (minutes)",
      "How the price shows",
      "How clients book this",
      "Clients can book a time online",
      "When this is off, clients can't book this online.",
+     "When clients book, they pay",
+     "A deposit, then the rest on the day",
+     "The full price",
+     "Clients pay the deposit when they book. The rest is a payment due on the day of the booking, and we remind them.",
+     "Clients pay it all when they book.",
      "Details we filled in for you",
      "Location (optional)",
      "Photos included in the package",
@@ -1743,16 +1749,22 @@ export const APP_PAGES: Record<string, AppPage> = {
      "עוד אין כאן כלום. לוחצים על “הוספת …” כדי להוסיף את הראשון.",
      "מקדמה …%",
      "לא להזמנה אונליין",
+     "מקדמה …% בהזמנה",
      "עריכת …",
      "שם השירות",
      "מחיר",
      "מקדמה (%)",
-     "משמשת בהצעות מחיר לחבילה הזו. מילאנו את ה־30% הרגילים.",
+     "משמשת בהצעות מחיר ובמקדמה כשלקוחות מזמינים. מילאנו את ה־30% הרגילים.",
      "משך (דקות)",
      "איך המחיר מוצג",
      "איך לקוחות מזמינים את זה",
      "לקוחות יכולים לקבוע מועד אונליין",
      "כשזה כבוי, אי אפשר להזמין את זה אונליין.",
+     "כשלקוחות מזמינים, הם משלמים",
+     "מקדמה, ואת היתרה ביום עצמו",
+     "את המחיר המלא",
+     "הלקוחות משלמים מקדמה בזמן ההזמנה. את היתרה משלמים עד יום ההזמנה, ואנחנו שולחים להם תזכורת.",
+     "הלקוחות משלמים הכול בזמן ההזמנה.",
      "פרטים שמילאנו בשבילך",
      "מיקום (אופציונלי)",
      "תמונות כלולות בחבילה",
@@ -12862,6 +12874,15 @@ export const APP_PAGES: Record<string, AppPage> = {
      "… (תשלום ראשון)",
      "אחרי התשלום הראשון: … לחודש.",
      "ההנחה ניתנת בכל חודש."
+    ]
+   },
+   {
+    "part": "Booking later note",
+    "en": [
+     "The rest, …, is due on …. We’ll send you a reminder."
+    ],
+    "he": [
+     "את היתרה, …, משלמים עד …. נשלח לכם תזכורת."
     ]
    },
    {

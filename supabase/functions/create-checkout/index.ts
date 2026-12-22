@@ -59,6 +59,7 @@ Deno.serve(withMonitoring("create-checkout", async (req) => {
       ...(charge.listAmountMinor != null ? { listAmountMinor: charge.listAmountMinor } : {}),
       ...(charge.discounts ? { discounts: charge.discounts } : {}),
       ...(charge.couponsOffered ? { couponsOffered: true } : {}),
+      ...(charge.laterMinor ? { laterMinor: charge.laterMinor } : {}),
       ...(coupon ? { coupon } : {}),
     });
   } catch (error) {
