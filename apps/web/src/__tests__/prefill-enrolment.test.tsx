@@ -25,6 +25,8 @@ const h = vi.hoisted(() => ({
   rpc: vi.fn(),
 }));
 
+// The month calendar path (before "Pick a day, pick a time" reaches the studio).
+vi.mock('@/features/whats-new/useEarlyFeatures', () => ({ useIsReleased: () => () => false }));
 vi.mock('@/hooks/useCurrentUser', () => ({
   useCurrentUser: () => ({ user: h.user, isLoading: false, isProfileChecked: true }),
 }));

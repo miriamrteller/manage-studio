@@ -19,6 +19,8 @@ const h = vi.hoisted(() => ({
   invoke: vi.fn(async (_fn: string, _opts: { body: Record<string, unknown> }) => ({ data: { ok: true }, error: null })),
 }));
 
+// The month calendar path (before "Pick a day, pick a time" reaches the studio).
+vi.mock('@/features/whats-new/useEarlyFeatures', () => ({ useIsReleased: () => () => false }));
 vi.mock('@/hooks/useTenant', () => ({
   useTenant: () => ({ id: 't1', name: 'Studio', subdomain: 'studio', vertical: 'generic', profile: { paymentFlow: 'recurring', teachesClasses: false, familyAccounts: false, clientBooking: true } }),
   useTenantQuery: () => ({ tenant: { id: 't1', subdomain: 'studio', vertical: 'generic', profile: { paymentFlow: 'recurring', teachesClasses: false } }, isLoading: false }),

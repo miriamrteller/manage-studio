@@ -6,7 +6,10 @@ import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { FEATURES } from '@shared/index';
 import { useTenant } from '@/hooks/useTenant';
 import { useHasFeature } from '@/hooks/useHasFeature';
-import { useEntityLabels } from '@/hooks/useEntityLabels';
+import { useWorkModes } from '@/hooks/useWorkModes';
+import { useIsNarrowViewport } from '@/features/scheduling/hooks/useIsNarrowViewport';
+import { DiaryView } from '@/features/scheduling/components/diary/DiaryView';
+import { useIsReleased } from '@/features/whats-new/useEarlyFeatures';
 import { useLeads } from '@/features/crm/hooks/useLeads';
 import { isShootRequest } from '@/features/crm/components/LeadsList';
 import { BlockedTimesEditor } from '@/features/scheduling/components/BlockedTimesEditor';
@@ -60,7 +63,11 @@ export default function AdminAppointmentsPage() {
   const tenant = useTenant();
   const queryClient = useQueryClient();
   const { hasFeature, hasAnyFeature, isLoading: gateLoading } = useHasFeature();
-  const { profile, vertical } = useEntityLabels();
+  const modes = useWorkModes();
+  // Phone: one card per booking, so every button is on screen (the table ran off the edge).
+  const isNarrow = useIsNarrowViewport();
+  // The week and day Diary (plan phase 2); until it reaches this studio, the list stays.
+  const newDiary = useIsReleased()('new_diary');
   const { leads } = useLeads();
   const [closingId, setClosingId] = useState<string | null>(null);
   const [syncingId, setSyncingId] = useState<string | null>(null);
@@ -73,8 +80,10 @@ export default function AdminAppointmentsPage() {
     FEATURES.scheduling.clientBooking,
     FEATURES.scheduling.adminBooking,
   ]);
-  // Booking hours only for Appointments businesses (clients pick a time slot).
-  const showHours = profile.clientBooking && vertical !== 'photographer';
+  // Booking hours only when clients pick a time slot: Appointments ticked and not Projects
+  // (with Projects, clients send a request instead; the same rule as the Book page). The ticks
+  // decide, never the business type (owner, 13 Nov 2026).
+  const showHours = modes.appointments && !modes.projects;
   const googleCalendarEnabled = hasFeature(FEATURES.scheduling.googleCalendar);
   const penaltiesEnabled = hasFeature(FEATURES.scheduling.penalties);
 
@@ -157,113 +166,169 @@ export default function AdminAppointmentsPage() {
     timeZone: STUDIO_TIME_ZONE,
   });
 
-  function renderRows(list: AppointmentRow[]) {
+  function renderClient(row: AppointmentRow) {
     return (
-      <div className="overflow-x-auto">
-        <table className="w-full text-sm">
-          <thead>
-            <tr className="border-b border-gray-200 text-start text-gray-500">
-              <th className="p-2 text-start">{t('scheduling.appointments.when')}</th>
-              <th className="p-2 text-start">{t('scheduling.appointments.service')}</th>
-              <th className="p-2 text-start">{t('scheduling.appointments.client')}</th>
-              <th className="p-2 text-start">{t('scheduling.appointments.status')}</th>
-              <th className="p-2" />
-            </tr>
-          </thead>
-          <tbody>
-            {list.map((row) => (
-              <Fragment key={row.id}>
-                <tr className="border-b border-gray-100">
-                  <td className="p-2">
-                    {formatAppointmentWhen(row.booked_starts_at, i18n.language)}
-                  </td>
-                  <td className="p-2">{row.offering_name ?? '—'}</td>
-                  <td className="p-2">
-                    <div>
-                      {row.person_id && row.client_name ? (
-                        <Link to={personPagePath(row.person_id)} className="underline">
-                          {row.client_name}
-                        </Link>
-                      ) : (
-                        (row.client_name ?? '—')
-                      )}
-                    </div>
-                    <div className="text-gray-500">{row.client_email}</div>
-                  </td>
-                  <td className="p-2">
-                    <span
-                      className={`rounded-full px-2 py-0.5 text-xs ${STATUS_STYLES[row.status] ?? 'bg-gray-100 text-gray-600'}`}
-                    >
-                      {t(`scheduling.appointments.status_${row.status}`, {
-                        defaultValue: row.status,
-                      })}
-                    </span>
-                    {row.status === 'cancelled' && row.cancellation_reason && (
-                      <div className="mt-1 text-xs text-gray-500">
-                        {t(`scheduling.appointments.reason_${row.cancellation_reason}`, {
-                          defaultValue: row.cancellation_reason,
-                        })}
-                        {row.penalty_applied_at
-                          ? ` · ${t('scheduling.appointments.payment_retained')}`
-                          : ''}
-                      </div>
-                    )}
-                  </td>
-                  <td className="p-2 text-end">
-                    <AppointmentRowActions
-                      row={row}
-                      penaltiesEnabled={penaltiesEnabled}
-                      googleCalendarEnabled={googleCalendarEnabled}
-                      canAddToGoogleCalendar={
-                        googleCalendarConnected &&
-                        isSyncableAppointment(row.status) &&
-                        !row.google_event_id
-                      }
-                      calendarTitle={calendarButtonTitle(row, googleCalendarConnected, t)}
-                      closingId={closingId}
-                      syncingId={syncingId}
-                      onClose={closeAppointment}
-                      onAddToGoogle={addToGoogleCalendar}
-                    />
-                    {row.status === 'pending_payment' && recordingId !== row.id && (
-                      <Button type="button" variant="outline" size="sm" className="mt-1" onClick={() => setRecordingId(row.id)}>
-                        {t('finance.record_payment.open')}
-                      </Button>
-                    )}
-                  </td>
-                </tr>
-                {recordingId === row.id && (
+      <>
+        <div>
+          {row.person_id && row.client_name ? (
+            <Link to={personPagePath(row.person_id)} className="underline">
+              {row.client_name}
+            </Link>
+          ) : (
+            (row.client_name ?? '—')
+          )}
+        </div>
+        <div className="break-all text-gray-500">{row.client_email}</div>
+      </>
+    );
+  }
+
+  function renderStatus(row: AppointmentRow) {
+    return (
+      <>
+        <span
+          className={`rounded-full px-2 py-0.5 text-xs ${STATUS_STYLES[row.status] ?? 'bg-gray-100 text-gray-600'}`}
+        >
+          {t(`scheduling.appointments.status_${row.status}`, {
+            defaultValue: row.status,
+          })}
+        </span>
+        {row.status === 'cancelled' && row.cancellation_reason && (
+          <div className="mt-1 text-xs text-gray-500">
+            {t(`scheduling.appointments.reason_${row.cancellation_reason}`, {
+              defaultValue: row.cancellation_reason,
+            })}
+            {row.penalty_applied_at ? ` · ${t('scheduling.appointments.payment_retained')}` : ''}
+          </div>
+        )}
+      </>
+    );
+  }
+
+  function renderActions(row: AppointmentRow) {
+    return (
+      <>
+        <AppointmentRowActions
+          row={row}
+          penaltiesEnabled={penaltiesEnabled}
+          // Not connected: no greyed-out button on every row (the card below connects it).
+          googleCalendarEnabled={googleCalendarEnabled && googleCalendarConnected}
+          canAddToGoogleCalendar={
+            googleCalendarConnected && isSyncableAppointment(row.status) && !row.google_event_id
+          }
+          calendarTitle={calendarButtonTitle(row, googleCalendarConnected, t)}
+          closingId={closingId}
+          syncingId={syncingId}
+          onClose={closeAppointment}
+          onAddToGoogle={addToGoogleCalendar}
+        />
+        {row.status === 'pending_payment' && recordingId !== row.id && (
+          <Button type="button" variant="outline" size="sm" className="mt-1" onClick={() => setRecordingId(row.id)}>
+            {t('finance.record_payment.open')}
+          </Button>
+        )}
+      </>
+    );
+  }
+
+  function renderRecording(row: AppointmentRow) {
+    return (
+      <>
+        <RecordPaymentModal
+          engagementId={row.id}
+          defaultAmountMinor={row.price_minor ?? undefined}
+          currency={currencyOf(row.currency, tenant?.currency)}
+          onRecorded={() => {
+            setRecordingId(null);
+            void queryClient.invalidateQueries({ queryKey: ['appointments'] });
+          }}
+        />
+        <Button type="button" variant="ghost" size="sm" className="mt-2" onClick={() => setRecordingId(null)}>
+          {t('common.cancel')}
+        </Button>
+      </>
+    );
+  }
+
+  function renderRows(list: AppointmentRow[]) {
+    return isNarrow ? (
+        <ul className="space-y-2" data-testid="diary-cards">
+          {list.map((row) => (
+            <li key={row.id} className="card space-y-2 border border-gray-200 p-3 text-sm">
+              <div className="flex items-start justify-between gap-2">
+                <span className="font-semibold">{formatAppointmentWhen(row.booked_starts_at, i18n.language)}</span>
+                <span className="shrink-0">{renderStatus(row)}</span>
+              </div>
+              <div>{row.offering_name ?? '—'}</div>
+              {renderClient(row)}
+              <div className="flex flex-wrap items-center gap-2 [&>div]:flex-row [&>div]:flex-wrap [&>div]:items-center">
+                {renderActions(row)}
+              </div>
+              {recordingId === row.id && <div>{renderRecording(row)}</div>}
+            </li>
+          ))}
+        </ul>
+    ) : (
+        <div className="overflow-x-auto">
+          <table className="w-full text-sm">
+            <thead>
+              <tr className="border-b border-gray-200 text-start text-gray-500">
+                <th className="p-2 text-start">{t('scheduling.appointments.when')}</th>
+                <th className="p-2 text-start">{t('scheduling.appointments.service')}</th>
+                <th className="p-2 text-start">{t('scheduling.appointments.client')}</th>
+                <th className="p-2 text-start">{t('scheduling.appointments.status')}</th>
+                <th className="p-2" />
+              </tr>
+            </thead>
+            <tbody>
+              {list.map((row) => (
+                <Fragment key={row.id}>
                   <tr className="border-b border-gray-100">
-                    <td colSpan={5} className="p-2">
-                      <RecordPaymentModal
-                        engagementId={row.id}
-                        defaultAmountMinor={row.price_minor ?? undefined}
-                        currency={currencyOf(row.currency, tenant?.currency)}
-                        onRecorded={() => {
-                          setRecordingId(null);
-                          void queryClient.invalidateQueries({ queryKey: ['appointments'] });
-                        }}
-                      />
-                      <Button type="button" variant="ghost" size="sm" className="mt-2" onClick={() => setRecordingId(null)}>
-                        {t('common.cancel')}
-                      </Button>
-                    </td>
+                    <td className="p-2">{formatAppointmentWhen(row.booked_starts_at, i18n.language)}</td>
+                    <td className="p-2">{row.offering_name ?? '—'}</td>
+                    <td className="p-2">{renderClient(row)}</td>
+                    <td className="p-2">{renderStatus(row)}</td>
+                    <td className="p-2 text-end">{renderActions(row)}</td>
                   </tr>
-                )}
-              </Fragment>
-            ))}
-          </tbody>
-        </table>
-      </div>
+                  {recordingId === row.id && (
+                    <tr className="border-b border-gray-100">
+                      <td colSpan={5} className="p-2">
+                        {renderRecording(row)}
+                      </td>
+                    </tr>
+                  )}
+                </Fragment>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      );
+  }
+
+  if (newDiary && tenant?.id) {
+    return (
+      <DiaryView
+        tenant={tenant as never}
+        rows={rows}
+        requests={requests}
+        canBook={showHours}
+        takesRequests={modes.projects}
+        recordingId={recordingId}
+        renderStatus={renderStatus}
+        renderActions={renderActions}
+        renderRecording={renderRecording}
+        onBooked={() => {
+          void queryClient.invalidateQueries({ queryKey: ['appointments'] });
+          void queryClient.invalidateQueries({ queryKey: ['diaryEvents'] });
+        }}
+      />
     );
   }
 
   return (
     <div className="max-w-4xl space-y-8 p-2">
-      <header className="space-y-1">
-        <h1 className="text-3xl font-bold">{t('scheduling.diary.title')}</h1>
-        <p className="text-gray-600">{t('scheduling.diary.subtitle')}</p>
-      </header>
+      {/* The line under the tabs already says what the Diary is for: not repeated here. */}
+      <h1 className="text-3xl font-bold">{t('scheduling.diary.title')}</h1>
 
       {showHours && (
         <BookForClientPanel onBooked={() => void queryClient.invalidateQueries({ queryKey: ['appointments'] })} />
@@ -319,7 +384,7 @@ export default function AdminAppointmentsPage() {
         </details>
       )}
 
-      {tenant?.id && <BlockedTimesEditor tenant={tenant as never} />}
+      {tenant?.id && <BlockedTimesEditor tenant={tenant as never} takesRequests={modes.projects} />}
 
       <GoogleCalendarSettings />
 

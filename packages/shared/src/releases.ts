@@ -1,0 +1,87 @@
+/**
+ * Every new feature studios will notice, with the day it went live. Used by the app (gates and
+ * "What's new") and by Edge Functions (a feature built from a studio's idea, and the idea flow
+ * itself), so it lives here once.
+ *
+ * "Get new features early" (owner, 16 Dec 2026): a studio with it ON gets each feature on
+ * its `liveOn` day. A studio with it OFF (the default) gets it on the 1st of the next month,
+ * together with that month's "What's new". Fixes are never listed here: they reach every
+ * studio straight away.
+ *
+ * How to add a feature (see CLAUDE.md, "New features"):
+ * 1. Add an entry here with the day it goes live (Israel date, YYYY-MM-DD).
+ * 2. Add its words in EN and HE: whats_new.items.<id>.title and .body (short: one line each),
+ *    plus .action when `needsAction` is set (what the studio must do).
+ * 3. Show the feature only when useIsReleased('<id>') is true, unless `gated` is false.
+ * 4. Optional: `tour` names a help guide (features/help/helpTopics) for "Show me".
+ * 5. Built from a studio's idea: set `idea` to the idea's id (Platform > Feedback), so the
+ *    studio gets "Your idea is now in OpalSwift" on the day the feature reaches it.
+ */
+export interface Release {
+  /** Stable id: i18n key part, so letters, digits and underscores only. */
+  id: string;
+  /** Israel date the feature went live for early studios (YYYY-MM-DD). */
+  liveOn: string;
+  /** Help guide id for "Show me" (a guided tour that only points). */
+  tour?: string;
+  /** The change needs the studio to do something; shown first, in a warning box. */
+  needsAction?: boolean;
+  /**
+   * False when the feature can't wait for the 1st (e.g. the early switch itself, or a change
+   * every studio needs at once): it is only listed in "What's new", never held back.
+   */
+  gated?: boolean;
+  /** The studio idea (studio_feedback.id) this feature was built from. */
+  idea?: string;
+}
+
+export const RELEASES: readonly Release[] = [
+  { id: 'early_features', liveOn: '2026-12-16', gated: false },
+  { id: 'owed_to_you', liveOn: '2026-12-16' },
+  { id: 'special_price_now', liveOn: '2026-12-16' },
+  { id: 'studio_this_week', liveOn: '2026-12-17' },
+  { id: 'edit_emails', liveOn: '2026-12-17' },
+  // Paying a month in parts (owner, 17 Dec 2026): it fixes money being forgotten, so it can't wait.
+  { id: 'part_payments', liveOn: '2026-12-17', gated: false },
+  { id: 'own_price', liveOn: '2026-12-17' },
+  // Fixed price a month: the studio's own up-front price for the term (owner, 21 Dec 2026).
+  { id: 'own_upfront', liveOn: '2026-12-21' },
+  // Studio ideas: plan, studio confirms, owner decides, built (owner, 21 Dec 2026).
+  { id: 'idea_plans', liveOn: '2026-12-21' },
+  // Diary and bookings plan (owner, 21 Dec 2026), phase 1: clients pick a day, then a time.
+  { id: 'easy_booking', liveOn: '2026-12-21' },
+  // Phase 2: the Diary shows the week or the day. Booking hours, days off and Google Calendar
+  // move to Booking settings, so studios are told where they went.
+  { id: 'new_diary', liveOn: '2026-12-21', needsAction: true },
+  // Phase 3: clients move or cancel their own booking from My bookings, up to the late-cancel time.
+  { id: 'client_change_booking', liveOn: '2026-12-21' },
+  // Health fund apps (owner, 22 Dec 2026): sports or fitness studios only, off until the studio switches it on.
+  { id: 'health_fund_apps', liveOn: '2026-12-22' },
+];
+
+/** OpalSwift's own studio always gets new features early (owner, 16 Dec 2026). */
+export const ALWAYS_EARLY_SUBDOMAINS: ReadonlySet<string> = new Set(['hq']);
+
+/** The 1st of the month on or after a date: a feature live on 16 Dec arrives on 1 Jan. */
+export function monthlyArrival(liveOn: string): string {
+  const [y, m, d] = liveOn.split('-').map(Number);
+  if (d === 1) return liveOn;
+  const next = m === 12 ? { y: y + 1, m: 1 } : { y, m: m + 1 };
+  return `${next.y}-${String(next.m).padStart(2, '0')}-01`;
+}
+
+/** The day this studio gets the feature. */
+export function arrivalFor(release: Release, early: boolean): string {
+  return early || release.gated === false ? release.liveOn : monthlyArrival(release.liveOn);
+}
+
+/** True when the studio has the feature today. Dates compare as text (YYYY-MM-DD). */
+export function isReleasedFor(release: Release, today: string, early: boolean): boolean {
+  return today >= arrivalFor(release, early);
+}
+
+/** True when the release with this id has reached the studio today (false for an unknown id). */
+export function isReleaseIdFor(id: string, today: string, early: boolean, releases: readonly Release[] = RELEASES): boolean {
+  const release = releases.find((r) => r.id === id);
+  return release ? isReleasedFor(release, today, early) : false;
+}

@@ -389,10 +389,12 @@ export function AdminClassesList() {
                   currentOrder={sortOrder}
                   onSort={handleSort}
                 />
-                <th className="px-4 py-3 text-start font-medium">{t('form.class.term')}</th>
+                {/* Season and location only on wide screens: on a laptop the table ran off the edge
+                    and hid Edit. The Season filter above still shows the season. */}
+                <th className="hidden px-4 py-3 text-start font-medium xl:table-cell">{t('form.class.term')}</th>
                 <th className="px-4 py-3 text-start font-medium">{t('form.class.level')}</th>
                 <th className="px-4 py-3 text-start font-medium">{t('pages.classes.ages')}</th>
-                <th className="px-4 py-3 text-start font-medium">{t('form.class.location')}</th>
+                <th className="hidden px-4 py-3 text-start font-medium xl:table-cell">{t('form.class.location')}</th>
                 <SortableHeader
                   label={t('pages.classes.time')}
                   sortKey="schedule"
@@ -434,14 +436,14 @@ export function AdminClassesList() {
                   style={{ borderColor: 'var(--color-border-default)' }}
                 >
                   <td className="px-4 py-3">{classItem.name}</td>
-                  <td className="px-4 py-3">
+                  <td className="hidden px-4 py-3 xl:table-cell">
                     {termById.get(classItem.season_id) || '—'}
                   </td>
                   <td className="px-4 py-3">
                     {classItem.category_id ? levelById.get(classItem.category_id) || '—' : '—'}
                   </td>
                   <td className="px-4 py-3">{ageRange ? <bdi dir="ltr">{ageRange}</bdi> : '—'}</td>
-                  <td className="px-4 py-3">{classItem.location || '—'}</td>
+                  <td className="hidden px-4 py-3 xl:table-cell">{classItem.location || '—'}</td>
                   <td className="px-4 py-3">
                     {classItem.day_of_week != null
                       ? `${t(`form.class.day_${classItem.day_of_week}`)}, `

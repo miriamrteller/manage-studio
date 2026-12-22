@@ -349,6 +349,7 @@ export const APP_PAGES: Record<string, AppPage> = {
    },
    {
     "part": "Class register",
+    "shared": true,
     "en": [
      "Register: …",
      "Class date",
@@ -435,6 +436,7 @@ export const APP_PAGES: Record<string, AppPage> = {
    },
    {
     "part": "Class card register",
+    "shared": true,
     "en": [
      "walked in",
      "came",
@@ -463,9 +465,37 @@ export const APP_PAGES: Record<string, AppPage> = {
     ]
    },
    {
-    "part": "Cash collected",
+    "part": "Health fund register",
+    "shared": true,
     "en": [
+     "Booked through a health fund app",
+     "Nobody booked through a health fund app for this date.",
      "Paid",
+     "Remove …",
+     "Tick the apps you are on in Classes > Health fund apps first.",
+     "Add a health fund booking",
+     "App",
+     "… (…)",
+     "Health fund apps are for members aged … and over.",
+     "We couldn't save that. Please try again."
+    ],
+    "he": [
+     "הוזמנו דרך אפליקציה של קופת חולים",
+     "אף אחד לא הזמין דרך אפליקציה של קופת חולים לתאריך הזה.",
+     "שולם",
+     "הסרת …",
+     "קודם סמנו את האפליקציות שאתם בהן בחוגים > אפליקציות קופות חולים.",
+     "הוספת הזמנה מקופת חולים",
+     "אפליקציה",
+     "… (…)",
+     "האפליקציות של קופות החולים מיועדות לחברים מגיל … ומעלה.",
+     "לא הצלחנו לשמור. נסו שוב."
+    ]
+   },
+   {
+    "part": "Cash collected",
+    "shared": true,
+    "en": [
      "Cash noted (…), waiting for the office.",
      "Cash noted, waiting for the office.",
      "Undo",
@@ -474,7 +504,6 @@ export const APP_PAGES: Record<string, AppPage> = {
      "The office sees this and marks the payment. Until then it does not count as paid."
     ],
     "he": [
-     "שולם",
      "נרשם מזומן (…), ממתין למשרד.",
      "נרשם מזומן, ממתין למשרד.",
      "ביטול הרישום",
@@ -497,11 +526,10 @@ export const APP_PAGES: Record<string, AppPage> = {
      "Mark no-show",
      "Diary",
      "Your business doesn’t use this page. You can switch it on in Settings › Business.",
+     "Payment retained",
      "When",
      "Service",
      "Client",
-     "Payment retained",
-     "Everything with a date: requests to confirm, what’s coming up, and your days off.",
      "Requests to confirm",
      "Confirm",
      "Coming up",
@@ -516,17 +544,63 @@ export const APP_PAGES: Record<string, AppPage> = {
      "סימון כלא הגיע/ה",
      "יומן",
      "העסק לא משתמש בעמוד הזה. אפשר להפעיל אותו בהגדרות › העסק.",
+     "התשלום נשמר",
      "מתי",
      "שירות",
      "לקוח",
-     "התשלום נשמר",
-     "כל מה שיש לו תאריך: בקשות לאישור, מה שמתוכנן בהמשך וימי החופש.",
      "בקשות לאישור",
      "לאשר",
      "בקרוב",
      "עוד אין שום דבר ביומן.",
      "שעות לקביעת תורים",
      "מתי לקוחות יכולים לקבוע תור באתר. הכול כבר ממולא, צריך לפתוח רק כדי לשנות משהו."
+    ]
+   },
+   {
+    "part": "Diary view",
+    "en": [
+     "Pick a day",
+     "Today",
+     "Nothing on this day.",
+     "Week",
+     "Day",
+     "Block time",
+     "Classes",
+     "Bookings",
+     "Blocked",
+     "Move",
+     "Moved. The diary shows the new time.",
+     "Take the register",
+     "Remove this block",
+     "Tap anything in the Diary to see it here.",
+     "Needs you",
+     "Nothing needs you right now.",
+     "Request",
+     "Waiting for payment",
+     "Hours, days off and Google Calendar:",
+     "Booking settings"
+    ],
+    "he": [
+     "בחירת יום",
+     "היום",
+     "אין כלום ביום הזה.",
+     "שבוע",
+     "יום",
+     "חסימת זמן",
+     "חוגים",
+     "הזמנות",
+     "חסום",
+     "הזזה",
+     "הוזז. היומן מציג את המועד החדש.",
+     "רישום נוכחות",
+     "הסרת החסימה",
+     "לחצו על משהו ביומן כדי לראות אותו כאן.",
+     "מחכה לך",
+     "כרגע אין משהו שמחכה לך.",
+     "בקשה",
+     "ממתין לתשלום",
+     "שעות, ימי חופש ו-Google Calendar:",
+     "הגדרות הזמנות"
     ]
    },
    {
@@ -649,6 +723,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "Not available",
      "The end must be after the start.",
      "Times you can't do",
+     "Add the days you can't work. Clients sending a request won't be able to pick them.",
      "Clients can book any free time in your hours. Add the times you can't do and clients won't see them.",
      "First day",
      "Last day",
@@ -662,6 +737,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "לא פנוי",
      "הסיום צריך להיות אחרי ההתחלה.",
      "זמנים שאתם לא פנויים",
+     "הוסיפו את הימים שבהם אתם לא עובדים. לקוחות ששולחים בקשה לא יוכלו לבחור אותם.",
      "לקוחות יכולים להזמין כל זמן פנוי בשעות שלכם. הוסיפו כאן את הזמנים שבהם אתם לא פנויים, והם לא יוצגו ללקוחות.",
      "מיום",
      "עד יום",
@@ -784,6 +860,57 @@ export const APP_PAGES: Record<string, AppPage> = {
      "התשלום נרשם לחודש הבא שמגיע לתשלום בתוכנית החודשית של ההרשמה. רישום נוסף משלם חודש נוסף מראש.",
      "יש להזין סכום גדול מאפס, למשל 350 או 350.50.",
      "מתחיל במחיר השיעור. אפשר לשנות אם שולם סכום אחר."
+    ]
+   },
+   {
+    "part": "Class register",
+    "shared": true,
+    "en": [
+     "Register: …",
+     "Class date",
+     "Could not load the register. Please try again.",
+     "This class does not run on that day.",
+     "No students are enrolled in this class yet.",
+     "… here · … not here · … not marked",
+     "Mark the rest as here",
+     "No longer in this class",
+     "Attendance for …",
+     "Here",
+     "Not here",
+     "Could not save. Please try again."
+    ],
+    "he": [
+     "נוכחות: …",
+     "תאריך השיעור",
+     "לא הצלחנו לטעון את הנוכחות. נסו שוב.",
+     "השיעור לא מתקיים ביום הזה.",
+     "עדיין אין תלמידים רשומים לשיעור.",
+     "… הגיעו · … לא הגיעו · … עוד לא סומנו",
+     "סימון כל השאר כנוכחים",
+     "כבר לא בשיעור הזה",
+     "נוכחות של …",
+     "הגיע/ה",
+     "לא הגיע/ה",
+     "השמירה לא הצליחה. נסו שוב."
+    ]
+   },
+   {
+    "part": "Move booking panel",
+    "en": [
+     "Pick the new day and time",
+     "Email the client the new time",
+     "Write your own words. The greeting, the service, the new time, the old time and the place are added for you.",
+     "Moving…",
+     "Move to this time",
+     "Keep the current time"
+    ],
+    "he": [
+     "בחרו יום ושעה חדשים",
+     "לשלוח ללקוח/ה מייל עם המועד החדש",
+     "כתבו את המילים שלכם. הפתיחה, השירות, המועד החדש, המועד הקודם והמקום מתווספים לבד.",
+     "מזיזים…",
+     "להזיז למועד הזה",
+     "להשאיר את המועד הנוכחי"
     ]
    },
    {
@@ -949,7 +1076,9 @@ export const APP_PAGES: Record<string, AppPage> = {
      "Fixed price a month (…)",
      "Discount",
      "Note (only you see it)",
-     "Their price a month for the classes they're in now, in place of the usual price and any % or amount off. Paying the whole term up front is this price for each …",
+     "Up front for the whole term (…)",
+     "Worked out: … (… months at this price, less …% for paying up front, rounded down). Change it to set your own.",
+     "Their price a month for the classes they're in now, in place of the usual price and any % or amount off. Payments already made stay as they are.",
      "Also for the classes they're in now",
      "Payments still to come change to the new price. Payments already made stay as they are.",
      "Enter an amount above zero.",
@@ -974,7 +1103,9 @@ export const APP_PAGES: Record<string, AppPage> = {
      "מחיר קבוע לחודש (…)",
      "הנחה",
      "הערה (מוצגת רק לכם)",
-     "המחיר החודשי שלהם לחוגים שהם רשומים אליהם עכשיו, במקום המחיר הרגיל וכל הנחה באחוזים או בסכום. תשלום מראש לכל התקופה הוא המחיר הזה לכל חודש, פחות ההנחה שלכם על …",
+     "תשלום מראש לכל התקופה (…)",
+     "לפי החישוב: … (… חודשים במחיר הזה, פחות …% על תשלום מראש, מעוגל כלפי מטה). אפשר לשנות ולקבוע סכום משלכם.",
+     "המחיר החודשי שלהם לחוגים שהם רשומים אליהם עכשיו, במקום המחיר הרגיל וכל הנחה באחוזים או בסכום. תשלומים ששולמו כבר לא משתנים.",
      "גם לחוגים שהם כבר רשומים אליהם",
      "התשלומים שעוד לא שולמו יעברו למחיר החדש. תשלומים ששולמו נשארים כמו שהם.",
      "יש להזין סכום גדול מאפס.",
@@ -1038,16 +1169,40 @@ export const APP_PAGES: Record<string, AppPage> = {
     "en": [
      "Weekly availability hours",
      "Add time range",
-     "Day",
      "From",
      "To"
     ],
     "he": [
      "שעות זמינות שבועיות",
      "הוספת טווח שעות",
-     "יום",
      "משעה",
      "עד שעה"
+    ]
+   },
+   {
+    "part": "Slot picker",
+    "en": [
+     "Earlier days",
+     "Later days",
+     "nothing free",
+     "Something went wrong while checking open times. Please try again.",
+     "Try Again",
+     "No free times on these days.",
+     "First free day: …",
+     "There are no free times in the next two months.",
+     "Pick a time on …"
+    ],
+    "he": [
+     "בחרו יום",
+     "ימים קודמים",
+     "ימים מאוחרים יותר",
+     "אין זמנים פנויים",
+     "אירעה שגיאה בבדיקת השעות הפנויות. נסו שוב.",
+     "לנסות שוב",
+     "אין זמנים פנויים בימים האלה.",
+     "היום הפנוי הראשון: …",
+     "אין זמנים פנויים בחודשיים הקרובים.",
+     "בחרו שעה ב…"
     ]
    },
    {
@@ -1060,8 +1215,6 @@ export const APP_PAGES: Record<string, AppPage> = {
      "Available",
      "Checking availability…",
      "Couldn’t load availability",
-     "Something went wrong while checking open times. Please try again.",
-     "Try Again",
      "No availability for this service",
      "There are no open times in the booking window. Try another service, or check back later.",
      "Available times",
@@ -1077,8 +1230,6 @@ export const APP_PAGES: Record<string, AppPage> = {
      "פנוי",
      "בודקים זמינות…",
      "לא ניתן לטעון זמינות",
-     "אירעה שגיאה בבדיקת השעות הפנויות. נסו שוב.",
-     "לנסות שוב",
      "אין זמינות לשירות זה",
      "אין שעות פנויות בחלון ההזמנה. נסו שירות אחר, או בדקו שוב מאוחר יותר.",
      "שעות פנויות",
@@ -1099,6 +1250,106 @@ export const APP_PAGES: Record<string, AppPage> = {
      "לשלוח למשלם אישור תשלום במייל",
      "הסטודיו שלכם לא מפיק מסמכי מס, ולכן באישור כתוב שהוא אינו קבלה או חשבונית.",
      "כדי להפיק קבלות, חברו את שירות החשבוניות."
+    ]
+   },
+   {
+    "part": "Class card register",
+    "shared": true,
+    "en": [
+     "walked in",
+     "came",
+     "Class card holders",
+     "Class cards register: …",
+     "No card holders booked yet.",
+     "Did not come",
+     "Give the class back",
+     "Tick in a walk-in",
+     "No other card holders can use their card for this class.",
+     "Choose a card holder",
+     "… · … · … left",
+     "Tick in"
+    ],
+    "he": [
+     "הגיע/ה בלי הרשמה",
+     "בעלי כרטיסייה",
+     "רישום נוכחות בכרטיסיות: …",
+     "עדיין אין בעלי כרטיסייה שנרשמו.",
+     "החזרת השיעור לכרטיסייה",
+     "רישום מי שהגיע בלי הרשמה",
+     "אין בעלי כרטיסייה נוספים שיכולים להשתמש בה לשיעור הזה.",
+     "בחירת בעל/ת כרטיסייה",
+     "… · … · נשארו …",
+     "רישום"
+    ]
+   },
+   {
+    "part": "Health fund register",
+    "shared": true,
+    "en": [
+     "Booked through a health fund app",
+     "Nobody booked through a health fund app for this date.",
+     "Paid",
+     "Remove …",
+     "Tick the apps you are on in Classes > Health fund apps first.",
+     "Add a health fund booking",
+     "App",
+     "… (…)",
+     "Health fund apps are for members aged … and over.",
+     "We couldn't save that. Please try again."
+    ],
+    "he": [
+     "הוזמנו דרך אפליקציה של קופת חולים",
+     "אף אחד לא הזמין דרך אפליקציה של קופת חולים לתאריך הזה.",
+     "שולם",
+     "הסרת …",
+     "קודם סמנו את האפליקציות שאתם בהן בחוגים > אפליקציות קופות חולים.",
+     "הוספת הזמנה מקופת חולים",
+     "אפליקציה",
+     "… (…)",
+     "האפליקציות של קופות החולים מיועדות לחברים מגיל … ומעלה.",
+     "לא הצלחנו לשמור. נסו שוב."
+    ]
+   },
+   {
+    "part": "Cash collected",
+    "shared": true,
+    "en": [
+     "Cash noted (…), waiting for the office.",
+     "Cash noted, waiting for the office.",
+     "Undo",
+     "… paid in cash",
+     "Paid in cash",
+     "The office sees this and marks the payment. Until then it does not count as paid."
+    ],
+    "he": [
+     "נרשם מזומן (…), ממתין למשרד.",
+     "נרשם מזומן, ממתין למשרד.",
+     "ביטול הרישום",
+     "… שילם/ה במזומן",
+     "שילם/ה במזומן",
+     "המשרד יראה את זה ויסמן את התשלום. עד אז זה לא נחשב כשולם."
+    ]
+   },
+   {
+    "part": "Edit email section",
+    "shared": true,
+    "en": [
+     "Write your own words. The greeting with their name, the details, the button and the link are added for you.",
+     "For example: See you in the studio!",
+     "… (written for you)",
+     "We couldn't write the … just now, so it still has the earlier words. You can change it yourself.",
+     "Use our standard text",
+     "Saved when you press Send, and used every time you send this email.",
+     "Could not save your words. Please try again."
+    ],
+    "he": [
+     "כתבו את המילים שלכם. הפתיחה עם השם, הפרטים, הכפתור והקישור מתווספים לבד.",
+     "למשל: נתראה בסטודיו!",
+     "… (נכתב בשבילכם)",
+     "לא הצלחנו לכתוב את ה… כרגע, אז נשאר הטקסט הקודם. אפשר לשנות אותו בעצמכם.",
+     "חזרה לטקסט הרגיל שלנו",
+     "נשמר כשלוחצים על שליחה, ומשמש בכל פעם ששולחים את האימייל הזה.",
+     "לא הצלחנו לשמור את הטקסט. נסו שוב."
     ]
    },
    {
@@ -1247,28 +1498,6 @@ export const APP_PAGES: Record<string, AppPage> = {
     ]
    },
    {
-    "part": "Edit email section",
-    "shared": true,
-    "en": [
-     "Write your own words. The greeting with their name, the details, the button and the link are added for you.",
-     "For example: See you in the studio!",
-     "… (written for you)",
-     "We couldn't write the … just now, so it still has the earlier words. You can change it yourself.",
-     "Use our standard text",
-     "Saved when you press Send, and used every time you send this email.",
-     "Could not save your words. Please try again."
-    ],
-    "he": [
-     "כתבו את המילים שלכם. הפתיחה עם השם, הפרטים, הכפתור והקישור מתווספים לבד.",
-     "למשל: נתראה בסטודיו!",
-     "… (נכתב בשבילכם)",
-     "לא הצלחנו לכתוב את ה… כרגע, אז נשאר הטקסט הקודם. אפשר לשנות אותו בעצמכם.",
-     "חזרה לטקסט הרגיל שלנו",
-     "נשמר כשלוחצים על שליחה, ומשמש בכל פעם ששולחים את האימייל הזה.",
-     "לא הצלחנו לשמור את הטקסט. נסו שוב."
-    ]
-   },
-   {
     "part": "Person search combobox",
     "shared": true,
     "en": [
@@ -1336,6 +1565,143 @@ export const APP_PAGES: Record<string, AppPage> = {
    }
   ]
  },
+ "/admin/bookings/diary/settings": {
+  "kind": "admin",
+  "parts": [
+   {
+    "part": "Booking settings page",
+    "en": [
+     "Booking settings",
+     "Your business doesn’t use this page. You can switch it on in Settings › Business.",
+     "Back to the Diary",
+     "Booking hours",
+     "When clients can book a time slot online. It’s already filled in, so open it only to change something."
+    ],
+    "he": [
+     "הגדרות הזמנות",
+     "העסק לא משתמש בעמוד הזה. אפשר להפעיל אותו בהגדרות › העסק.",
+     "חזרה ליומן",
+     "שעות לקביעת תורים",
+     "מתי לקוחות יכולים לקבוע תור באתר. הכול כבר ממולא, צריך לפתוח רק כדי לשנות משהו."
+    ]
+   },
+   {
+    "part": "Blocked times editor",
+    "en": [
+     "Not available",
+     "The end must be after the start.",
+     "Times you can't do",
+     "Add the days you can't work. Clients sending a request won't be able to pick them.",
+     "Clients can book any free time in your hours. Add the times you can't do and clients won't see them.",
+     "First day",
+     "Last day",
+     "All day",
+     "Start",
+     "End",
+     "Block this time",
+     "No blocked times yet."
+    ],
+    "he": [
+     "לא פנוי",
+     "הסיום צריך להיות אחרי ההתחלה.",
+     "זמנים שאתם לא פנויים",
+     "הוסיפו את הימים שבהם אתם לא עובדים. לקוחות ששולחים בקשה לא יוכלו לבחור אותם.",
+     "לקוחות יכולים להזמין כל זמן פנוי בשעות שלכם. הוסיפו כאן את הזמנים שבהם אתם לא פנויים, והם לא יוצגו ללקוחות.",
+     "מיום",
+     "עד יום",
+     "כל היום",
+     "שעת התחלה",
+     "שעת סיום",
+     "חסימת הזמן",
+     "עדיין אין זמנים חסומים."
+    ]
+   },
+   {
+    "part": "Booking hours section",
+    "en": [
+     "Settings saved.",
+     "Booking is currently disabled. Clients will not see any services on the booking page until you enable booking and save these settings.",
+     "Enable appointment booking",
+     "When enabled, clients can book through your public booking page.",
+     "Appointment length (minutes)",
+     "Buffer between appointments (minutes)",
+     "Max appointments per day",
+     "Minimum advance notice (hours)",
+     "Booking window (days ahead)",
+     "Payment hold expiry (minutes)",
+     "Pre-expiry reminder",
+     "Off",
+     "No hours saved yet, so clients can book Sunday to Thursday, 9:00 to 18:00. We filled these in for you. Change them if you like.",
+     "Save settings"
+    ],
+    "he": [
+     "ההגדרות נשמרו.",
+     "ההזמנה כבויה כרגע. לקוחות לא יראו שירותים בעמוד ההזמנה עד שתפעיל/י הזמנה ותשמור/י את ההגדרות.",
+     "אפשר הזמנת פגישות",
+     "כאשר מופעל, לקוחות יכולים להזמין דרך עמוד ההזמנה הציבורי.",
+     "משך פגישה (דקות)",
+     "זמן מרווח בין פגישות (דקות)",
+     "מקסימום פגישות ביום",
+     "התראה מוקדמת מינימלית (שעות)",
+     "חלון הזמנה (ימים קדימה)",
+     "פקיעת שריון תשלום (דקות)",
+     "תזכורת לפני פקיעה",
+     "כבוי",
+     "עדיין לא נשמרו שעות, ולכן לקוחות יכולים להזמין בימים ראשון עד חמישי, 9:00–18:00. מילאנו את השעות בשבילכם, ואפשר לשנות אותן.",
+     "שמירת ההגדרות"
+    ]
+   },
+   {
+    "part": "Google calendar settings",
+    "en": [
+     "Google Calendar",
+     "Sync confirmed appointments and check availability against your calendar.",
+     "Connected as …",
+     "Disconnect",
+     "Not connected",
+     "Connect Google Calendar"
+    ],
+    "he": [
+     "Google Calendar",
+     "סנכרן פגישות מאושרות ובדוק זמינות מול היומן שלך.",
+     "מחובר כ־…",
+     "נתק",
+     "לא מחובר",
+     "חבר את Google Calendar"
+    ]
+   },
+   {
+    "part": "Booking penalty settings fields",
+    "en": [
+     "Late cancellation window (hours before start)",
+     "Retain payment on no-show / late cancellation",
+     "Records a retained-payment marker only — does not charge or refund via the payment provider."
+    ],
+    "he": [
+     "חלון ביטול מאוחר (שעות לפני ההתחלה)",
+     "לשמור את התשלום באי-הגעה או בביטול מאוחר",
+     "רושם סימון תשלום שנשמר בלבד — ללא חיוב או החזר דרך ספק התשלום."
+    ]
+   },
+   {
+    "part": "Booking hours editor",
+    "en": [
+     "Weekly availability hours",
+     "Add time range",
+     "Day",
+     "From",
+     "To"
+    ],
+    "he": [
+     "שעות זמינות שבועיות",
+     "הוספת טווח שעות",
+     "יום",
+     "משעה",
+     "עד שעה"
+    ]
+   }
+  ]
+ },
  "/admin/bookings/packages": {
   "kind": "admin",
   "parts": [
@@ -1346,7 +1712,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "Remove this service? Existing bookings are kept.",
      "Service removed.",
      "Your business doesn’t use this page. You can switch it on in Settings › Business.",
-     "What clients can book with you, each with its price. These show on your Book page.",
+     "They show on your Book page.",
      "Nothing here yet. Press “Add …” to add your first one.",
      "Deposit …%",
      "Not bookable online",
@@ -1370,7 +1736,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "להסיר שירות זה? הזמנות קיימות יישמרו.",
      "השירות הוסר.",
      "העסק לא משתמש בעמוד הזה. אפשר להפעיל אותו בהגדרות › העסק.",
-     "מה שלקוחות יכולים להזמין, כל אחד עם המחיר שלו. הם מופיעים בעמוד ההזמנה שלך.",
+     "הן מופיעות בעמוד ההזמנה שלכם.",
      "עוד אין כאן כלום. לוחצים על “הוספת …” כדי להוסיף את הראשון.",
      "מקדמה …%",
      "לא להזמנה אונליין",
@@ -1629,6 +1995,7 @@ export const APP_PAGES: Record<string, AppPage> = {
    },
    {
     "part": "Class register",
+    "shared": true,
     "en": [
      "Register: …",
      "Class date",
@@ -1693,6 +2060,7 @@ export const APP_PAGES: Record<string, AppPage> = {
    },
    {
     "part": "Class card register",
+    "shared": true,
     "en": [
      "walked in",
      "came",
@@ -1721,9 +2089,37 @@ export const APP_PAGES: Record<string, AppPage> = {
     ]
    },
    {
-    "part": "Cash collected",
+    "part": "Health fund register",
+    "shared": true,
     "en": [
+     "Booked through a health fund app",
+     "Nobody booked through a health fund app for this date.",
      "Paid",
+     "Remove …",
+     "Tick the apps you are on in Classes > Health fund apps first.",
+     "Add a health fund booking",
+     "App",
+     "… (…)",
+     "Health fund apps are for members aged … and over.",
+     "We couldn't save that. Please try again."
+    ],
+    "he": [
+     "הוזמנו דרך אפליקציה של קופת חולים",
+     "אף אחד לא הזמין דרך אפליקציה של קופת חולים לתאריך הזה.",
+     "שולם",
+     "הסרת …",
+     "קודם סמנו את האפליקציות שאתם בהן בחוגים > אפליקציות קופות חולים.",
+     "הוספת הזמנה מקופת חולים",
+     "אפליקציה",
+     "… (…)",
+     "האפליקציות של קופות החולים מיועדות לחברים מגיל … ומעלה.",
+     "לא הצלחנו לשמור. נסו שוב."
+    ]
+   },
+   {
+    "part": "Cash collected",
+    "shared": true,
+    "en": [
      "Cash noted (…), waiting for the office.",
      "Cash noted, waiting for the office.",
      "Undo",
@@ -1732,7 +2128,6 @@ export const APP_PAGES: Record<string, AppPage> = {
      "The office sees this and marks the payment. Until then it does not count as paid."
     ],
     "he": [
-     "שולם",
      "נרשם מזומן (…), ממתין למשרד.",
      "נרשם מזומן, ממתין למשרד.",
      "ביטול הרישום",
@@ -1818,6 +2213,45 @@ export const APP_PAGES: Record<string, AppPage> = {
      "השיעורים שאפשר להשתמש בהם בכרטיסייה",
      "קודם מוסיפים שיעור, ואז בוחרים אותו כאן.",
      "שמירת הכרטיסייה"
+    ]
+   }
+  ]
+ },
+ "/admin/classes/health-funds": {
+  "kind": "admin",
+  "parts": [
+   {
+    "part": "Health fund apps page",
+    "en": [
+     "Health fund apps"
+    ],
+    "he": [
+     "אפליקציות קופות חולים"
+    ]
+   },
+   {
+    "part": "Health fund settings",
+    "en": [
+     "Members of some health funds book classes in their fund's app and pay there. These apps are for members aged … and over. OpalSwift is not connected to the apps…",
+     "Use health fund apps",
+     "Off. Switch it on to note health fund bookings on your class registers.",
+     "Apps you are on",
+     "Tick the apps your studio is on. The amount each pays you per visit is optional. Add it to see what you are owed.",
+     "… (…)",
+     "About it on …'s website",
+     "Paid to you per visit (optional)",
+     "We couldn't save that. Please try again."
+    ],
+    "he": [
+     "חברי חלק מקופות החולים מזמינים שיעורים באפליקציה של הקופה ומשלמים שם. האפליקציות מיועדות לחברים מגיל … ומעלה. OpalSwift לא מחוברת לאפליקציות: רושמים כל הזמנה ב…",
+     "להשתמש באפליקציות קופות חולים",
+     "כבוי. אפשר להפעיל כדי לרשום הזמנות מקופות החולים ביומני הנוכחות.",
+     "האפליקציות שאתם בהן",
+     "סמנו את האפליקציות שהסטודיו שלכם נמצא בהן. הסכום שכל אחת משלמת לכם על כניסה הוא לא חובה. אם תוסיפו אותו, תראו כמה מגיע לכם.",
+     "… (…)",
+     "מידע באתר של …",
+     "משולם לכם על כל כניסה (לא חובה)",
+     "לא הצלחנו לשמור. נסו שוב."
     ]
    }
   ]
@@ -2674,6 +3108,25 @@ export const APP_PAGES: Record<string, AppPage> = {
     ]
    },
    {
+    "part": "Health fund owed",
+    "en": [
+     "Health fund apps",
+     "Visits the apps have not paid you for yet.",
+     "Add what this app pays per visit to see the amount.",
+     "Mark as paid",
+     "Marked as paid.",
+     "We couldn't mark that as paid. Please try again."
+    ],
+    "he": [
+     "אפליקציות קופות חולים",
+     "כניסות שהאפליקציות עוד לא שילמו לכם עליהן.",
+     "הוסיפו כמה האפליקציה משלמת על כניסה כדי לראות את הסכום.",
+     "סימון כשולם",
+     "סומן כשולם.",
+     "לא הצלחנו לסמן כשולם. נסו שוב."
+    ]
+   },
+   {
     "part": "Record any payment form",
     "shared": true,
     "en": [
@@ -3384,7 +3837,9 @@ export const APP_PAGES: Record<string, AppPage> = {
      "Fixed price a month (…)",
      "Discount",
      "Note (only you see it)",
-     "Their price a month for the classes they're in now, in place of the usual price and any % or amount off. Paying the whole term up front is this price for each …",
+     "Up front for the whole term (…)",
+     "Worked out: … (… months at this price, less …% for paying up front, rounded down). Change it to set your own.",
+     "Their price a month for the classes they're in now, in place of the usual price and any % or amount off. Payments already made stay as they are.",
      "Also for the classes they're in now",
      "Payments still to come change to the new price. Payments already made stay as they are.",
      "Enter an amount above zero.",
@@ -3409,7 +3864,9 @@ export const APP_PAGES: Record<string, AppPage> = {
      "מחיר קבוע לחודש (…)",
      "הנחה",
      "הערה (מוצגת רק לכם)",
-     "המחיר החודשי שלהם לחוגים שהם רשומים אליהם עכשיו, במקום המחיר הרגיל וכל הנחה באחוזים או בסכום. תשלום מראש לכל התקופה הוא המחיר הזה לכל חודש, פחות ההנחה שלכם על …",
+     "תשלום מראש לכל התקופה (…)",
+     "לפי החישוב: … (… חודשים במחיר הזה, פחות …% על תשלום מראש, מעוגל כלפי מטה). אפשר לשנות ולקבוע סכום משלכם.",
+     "המחיר החודשי שלהם לחוגים שהם רשומים אליהם עכשיו, במקום המחיר הרגיל וכל הנחה באחוזים או בסכום. תשלומים ששולמו כבר לא משתנים.",
      "גם לחוגים שהם כבר רשומים אליהם",
      "התשלומים שעוד לא שולמו יעברו למחיר החדש. תשלומים ששולמו נשארים כמו שהם.",
      "יש להזין סכום גדול מאפס.",
@@ -4302,7 +4759,6 @@ export const APP_PAGES: Record<string, AppPage> = {
      "Enrol new student",
      "View and manage all students. Use class buttons to filter, expand a row for a quick summary, or click Details for full info.",
      "Import from a spreadsheet",
-     "Add",
      "No students found",
      "Enrol a student to get started, or adjust your filters.",
      "Move the whole class (…)",
@@ -4316,7 +4772,6 @@ export const APP_PAGES: Record<string, AppPage> = {
      "הרשמת תלמיד חדש",
      "צפייה וניהול של כל התלמידים. סננו לפי כיתה, פתחו שורה לתקציר מהיר, או לחצו על פרטים לצפייה מלאה.",
      "ייבוא מגיליון",
-     "הוספה",
      "לא נמצאו תלמידים",
      "רשום תלמיד כדי להתחיל, או שנה את הסינון.",
      "העברת כל החוג (…)",
@@ -5138,7 +5593,9 @@ export const APP_PAGES: Record<string, AppPage> = {
      "Fixed price a month (…)",
      "Discount",
      "Note (only you see it)",
-     "Their price a month for the classes they're in now, in place of the usual price and any % or amount off. Paying the whole term up front is this price for each …",
+     "Up front for the whole term (…)",
+     "Worked out: … (… months at this price, less …% for paying up front, rounded down). Change it to set your own.",
+     "Their price a month for the classes they're in now, in place of the usual price and any % or amount off. Payments already made stay as they are.",
      "Also for the classes they're in now",
      "Payments still to come change to the new price. Payments already made stay as they are.",
      "Enter an amount above zero.",
@@ -5163,7 +5620,9 @@ export const APP_PAGES: Record<string, AppPage> = {
      "מחיר קבוע לחודש (…)",
      "הנחה",
      "הערה (מוצגת רק לכם)",
-     "המחיר החודשי שלהם לחוגים שהם רשומים אליהם עכשיו, במקום המחיר הרגיל וכל הנחה באחוזים או בסכום. תשלום מראש לכל התקופה הוא המחיר הזה לכל חודש, פחות ההנחה שלכם על …",
+     "תשלום מראש לכל התקופה (…)",
+     "לפי החישוב: … (… חודשים במחיר הזה, פחות …% על תשלום מראש, מעוגל כלפי מטה). אפשר לשנות ולקבוע סכום משלכם.",
+     "המחיר החודשי שלהם לחוגים שהם רשומים אליהם עכשיו, במקום המחיר הרגיל וכל הנחה באחוזים או בסכום. תשלומים ששולמו כבר לא משתנים.",
      "גם לחוגים שהם כבר רשומים אליהם",
      "התשלומים שעוד לא שולמו יעברו למחיר החדש. תשלומים ששולמו נשארים כמו שהם.",
      "יש להזין סכום גדול מאפס.",
@@ -5808,6 +6267,31 @@ export const APP_PAGES: Record<string, AppPage> = {
     ]
    },
    {
+    "part": "Takbull payment shell",
+    "en": [
+     "Secure payment",
+     "Enter your card details on the secure payment page.",
+     "The payment didn’t go through. Check the details and try again.",
+     "Secure card payment page",
+     "Pay by card",
+     "Checking your payment…",
+     "Waiting for payment confirmation… this can take a few seconds.",
+     "We haven't received confirmation yet. If you've paid, wait a moment and try again.",
+     "Try again"
+    ],
+    "he": [
+     "תשלום מאובטח",
+     "מזינים את פרטי הכרטיס בעמוד התשלום המאובטח.",
+     "התשלום לא עבר. כדאי לבדוק את הפרטים ולנסות שוב.",
+     "עמוד תשלום מאובטח בכרטיס",
+     "תשלום בכרטיס",
+     "בודקים את התשלום…",
+     "ממתינים לאישור התשלום… זה יכול לקחת כמה שניות.",
+     "עדיין לא קיבלנו אישור. אם כבר שילמתם, חכו רגע ונסו שוב.",
+     "לנסות שוב"
+    ]
+   },
+   {
     "part": "Ypay redirect shell",
     "en": [
      "You'll pay on YPay's secure page, then come back here.",
@@ -6315,8 +6799,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "Your own closed dates",
      "Days with no class besides the holidays, for example Shushan Purim in Jerusalem or a day off.",
      "Remove …",
-     "Add a date",
-     "Add"
+     "Add a date"
     ],
     "he": [
      "השמירה לא הצליחה. נסו שוב.",
@@ -6333,8 +6816,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "ימי סגירה שלכם",
      "ימים בלי שיעור מלבד החגים, למשל שושן פורים בירושלים או יום חופש.",
      "הסרת …",
-     "הוספת תאריך",
-     "הוספה"
+     "הוספת תאריך"
     ]
    },
    {
@@ -6853,7 +7335,6 @@ export const APP_PAGES: Record<string, AppPage> = {
      "Pay …",
      "Buy this photo",
      "Added ✓",
-     "Add",
      "Remove one …",
      "Download your photos",
      "Sent in, paying the studio directly.",
@@ -6906,7 +7387,6 @@ export const APP_PAGES: Record<string, AppPage> = {
      "תשלום …",
      "קנייה של התמונה",
      "נוסף ✓",
-     "הוספה",
      "הסרת עותק אחד של …",
      "הורדת התמונות שלך",
      "נשלחה, תשלום ישירות לסטודיו.",
@@ -7536,6 +8016,8 @@ export const APP_PAGES: Record<string, AppPage> = {
      "Tick all that fit.",
      "Parents pay for children",
      "One parent account pays for several children.",
+     "Sports or fitness classes",
+     "For example Pilates, yoga, gym or martial arts. Shows Health fund apps under Classes.",
      "Details we filled in for you",
      "Clients sign a health declaration",
      "Before they start, clients (or a parent, for children) fill in a short health form. Usual for dance, fitness, yoga, swimming and martial arts.",
@@ -7549,6 +8031,8 @@ export const APP_PAGES: Record<string, AppPage> = {
      "סמנו את כל מה שמתאים.",
      "הורים משלמים עבור ילדים",
      "חשבון הורה אחד משלם על כמה ילדים.",
+     "שיעורי ספורט או כושר",
+     "למשל פילאטיס, יוגה, חדר כושר או אומנויות לחימה. מוסיף את \"אפליקציות קופות חולים\" תחת חוגים.",
      "פרטים שמילאנו בשבילך",
      "לקוחות חותמים על הצהרת בריאות",
      "לפני שמתחילים, הלקוחות (או הורה, לילדים) ממלאים טופס בריאות קצר. מקובל במחול, כושר, יוגה, שחייה ואומנויות לחימה.",
@@ -9330,7 +9814,6 @@ export const APP_PAGES: Record<string, AppPage> = {
      "Something went wrong. Please try again.",
      "Buy this photo",
      "Added ✓",
-     "Add",
      "Remove one …",
      "Download your photos",
      "Sent in, paying the studio directly.",
@@ -9386,7 +9869,6 @@ export const APP_PAGES: Record<string, AppPage> = {
      "משהו השתבש. נסו שוב.",
      "קנייה של התמונה",
      "נוסף ✓",
-     "הוספה",
      "הסרת עותק אחד של …",
      "סיום",
      "הורדת התמונות שלך",
@@ -9887,6 +10369,29 @@ export const APP_PAGES: Record<string, AppPage> = {
      "שעות ב-…",
      "… פנויות",
      "אין שעות פנויות בתאריך זה."
+    ]
+   },
+   {
+    "part": "Slot picker",
+    "en": [
+     "Pick a day",
+     "Earlier days",
+     "Later days",
+     "nothing free",
+     "No free times on these days.",
+     "First free day: …",
+     "There are no free times in the next two months.",
+     "Pick a time on …"
+    ],
+    "he": [
+     "בחרו יום",
+     "ימים קודמים",
+     "ימים מאוחרים יותר",
+     "אין זמנים פנויים",
+     "אין זמנים פנויים בימים האלה.",
+     "היום הפנוי הראשון: …",
+     "אין זמנים פנויים בחודשיים הקרובים.",
+     "בחרו שעה ב…"
     ]
    },
    {
@@ -10630,7 +11135,6 @@ export const APP_PAGES: Record<string, AppPage> = {
      "Pay …",
      "Buy this photo",
      "Added ✓",
-     "Add",
      "Remove one …",
      "Done",
      "Download your photos",
@@ -10686,7 +11190,6 @@ export const APP_PAGES: Record<string, AppPage> = {
      "תשלום …",
      "קנייה של התמונה",
      "נוסף ✓",
-     "הוספה",
      "הסרת עותק אחד של …",
      "סיום",
      "הורדת התמונות שלך",
@@ -10698,6 +11201,22 @@ export const APP_PAGES: Record<string, AppPage> = {
      "צילום המסך של התשלום נשלח ב-…. הסטודיו יבדוק אותו.",
      "לתשלום ולשליחת צילום המסך",
      "שליחת צילום מסך אחר"
+    ]
+   },
+   {
+    "part": "Client booking change",
+    "en": [
+     "Change the time",
+     "Cancel booking",
+     "Cancel this booking? Any payment stays as it is: the studio will be in touch about it.",
+     "Yes, cancel it",
+     "No, keep it"
+    ],
+    "he": [
+     "שינוי מועד",
+     "ביטול התור",
+     "לבטל את התור? התשלום נשאר כמו שהוא, והסטודיו ייצור קשר לגביו.",
+     "לא, להשאיר"
     ]
    },
    {
@@ -10790,6 +11309,25 @@ export const APP_PAGES: Record<string, AppPage> = {
     ],
     "he": [
      "הנחה של …"
+    ]
+   },
+   {
+    "part": "Move booking panel",
+    "en": [
+     "Pick the new day and time",
+     "Email the client the new time",
+     "Write your own words. The greeting, the service, the new time, the old time and the place are added for you.",
+     "Moving…",
+     "Move to this time",
+     "Keep the current time"
+    ],
+    "he": [
+     "בחרו יום ושעה חדשים",
+     "לשלוח ללקוח/ה מייל עם המועד החדש",
+     "כתבו את המילים שלכם. הפתיחה, השירות, המועד החדש, המועד הקודם והמקום מתווספים לבד.",
+     "מזיזים…",
+     "להזיז למועד הזה",
+     "להשאיר את המועד הנוכחי"
     ]
    },
    {
@@ -10942,15 +11480,6 @@ export const APP_PAGES: Record<string, AppPage> = {
     ]
    },
    {
-    "part": "No insurance send reminder",
-    "en": [
-     "Reminder: your studio has no insurance recorded. Parents will see this in the form. Consider getting liability and personal-accident insurance."
-    ],
-    "he": [
-     "תזכורת: לא נרשם ביטוח לסטודיו. ההורים יראו זאת בטופס. כדאי לשקול ביטוח אחריות וביטוח תאונות אישיות."
-    ]
-   },
-   {
     "part": "Edit email section",
     "shared": true,
     "en": [
@@ -10970,6 +11499,42 @@ export const APP_PAGES: Record<string, AppPage> = {
      "חזרה לטקסט הרגיל שלנו",
      "נשמר כשלוחצים על שליחה, ומשמש בכל פעם ששולחים את האימייל הזה.",
      "לא הצלחנו לשמור את הטקסט. נסו שוב."
+    ]
+   },
+   {
+    "part": "Slot picker",
+    "en": [
+     "Pick a day",
+     "Earlier days",
+     "Later days",
+     "nothing free",
+     "Something went wrong while checking open times. Please try again.",
+     "Try Again",
+     "No free times on these days.",
+     "First free day: …",
+     "There are no free times in the next two months.",
+     "Pick a time on …"
+    ],
+    "he": [
+     "בחרו יום",
+     "ימים קודמים",
+     "ימים מאוחרים יותר",
+     "אין זמנים פנויים",
+     "אירעה שגיאה בבדיקת השעות הפנויות. נסו שוב.",
+     "לנסות שוב",
+     "אין זמנים פנויים בימים האלה.",
+     "היום הפנוי הראשון: …",
+     "אין זמנים פנויים בחודשיים הקרובים.",
+     "בחרו שעה ב…"
+    ]
+   },
+   {
+    "part": "No insurance send reminder",
+    "en": [
+     "Reminder: your studio has no insurance recorded. Parents will see this in the form. Consider getting liability and personal-accident insurance."
+    ],
+    "he": [
+     "תזכורת: לא נרשם ביטוח לסטודיו. ההורים יראו זאת בטופס. כדאי לשקול ביטוח אחריות וביטוח תאונות אישיות."
     ]
    },
    {
@@ -11915,6 +12480,31 @@ export const APP_PAGES: Record<string, AppPage> = {
     ]
    },
    {
+    "part": "Takbull payment shell",
+    "en": [
+     "Secure payment",
+     "Enter your card details on the secure payment page.",
+     "The payment didn’t go through. Check the details and try again.",
+     "Secure card payment page",
+     "Pay by card",
+     "Checking your payment…",
+     "Waiting for payment confirmation… this can take a few seconds.",
+     "We haven't received confirmation yet. If you've paid, wait a moment and try again.",
+     "Try again"
+    ],
+    "he": [
+     "תשלום מאובטח",
+     "מזינים את פרטי הכרטיס בעמוד התשלום המאובטח.",
+     "התשלום לא עבר. כדאי לבדוק את הפרטים ולנסות שוב.",
+     "עמוד תשלום מאובטח בכרטיס",
+     "תשלום בכרטיס",
+     "בודקים את התשלום…",
+     "ממתינים לאישור התשלום… זה יכול לקחת כמה שניות.",
+     "עדיין לא קיבלנו אישור. אם כבר שילמתם, חכו רגע ונסו שוב.",
+     "לנסות שוב"
+    ]
+   },
+   {
     "part": "Ypay redirect shell",
     "en": [
      "You'll pay on YPay's secure page, then come back here."
@@ -12449,6 +13039,31 @@ export const APP_PAGES: Record<string, AppPage> = {
     "he": [
      "לא הצלחנו לפתוח את ביט. אפשר לשלם בכרטיס למטה, או לנסות שוב.",
      "תשלום בביט"
+    ]
+   },
+   {
+    "part": "Takbull payment shell",
+    "en": [
+     "Secure payment",
+     "Enter your card details on the secure payment page.",
+     "The payment didn’t go through. Check the details and try again.",
+     "Secure card payment page",
+     "Pay by card",
+     "Checking your payment…",
+     "Waiting for payment confirmation… this can take a few seconds.",
+     "We haven't received confirmation yet. If you've paid, wait a moment and try again.",
+     "Try again"
+    ],
+    "he": [
+     "תשלום מאובטח",
+     "מזינים את פרטי הכרטיס בעמוד התשלום המאובטח.",
+     "התשלום לא עבר. כדאי לבדוק את הפרטים ולנסות שוב.",
+     "עמוד תשלום מאובטח בכרטיס",
+     "תשלום בכרטיס",
+     "בודקים את התשלום…",
+     "ממתינים לאישור התשלום… זה יכול לקחת כמה שניות.",
+     "עדיין לא קיבלנו אישור. אם כבר שילמתם, חכו רגע ונסו שוב.",
+     "לנסות שוב"
     ]
    },
    {
@@ -13241,7 +13856,6 @@ export const APP_PAGES: Record<string, AppPage> = {
      "Something went wrong. Please try again.",
      "Buy this photo",
      "Added ✓",
-     "Add",
      "Remove one …",
      "Done",
      "Download your photos",
@@ -13298,7 +13912,6 @@ export const APP_PAGES: Record<string, AppPage> = {
      "משהו השתבש. נסו שוב.",
      "קנייה של התמונה",
      "נוסף ✓",
-     "הוספה",
      "הסרת עותק אחד של …",
      "סיום",
      "הורדת התמונות שלך",
@@ -13876,6 +14489,7 @@ export const APP_PAGES: Record<string, AppPage> = {
    },
    {
     "part": "Class register",
+    "shared": true,
     "en": [
      "Register: …",
      "Class date",
@@ -13907,6 +14521,7 @@ export const APP_PAGES: Record<string, AppPage> = {
    },
    {
     "part": "Class card register",
+    "shared": true,
     "en": [
      "walked in",
      "came",
@@ -13935,9 +14550,37 @@ export const APP_PAGES: Record<string, AppPage> = {
     ]
    },
    {
-    "part": "Cash collected",
+    "part": "Health fund register",
+    "shared": true,
     "en": [
+     "Booked through a health fund app",
+     "Nobody booked through a health fund app for this date.",
      "Paid",
+     "Remove …",
+     "Tick the apps you are on in Classes > Health fund apps first.",
+     "Add a health fund booking",
+     "App",
+     "… (…)",
+     "Health fund apps are for members aged … and over.",
+     "We couldn't save that. Please try again."
+    ],
+    "he": [
+     "הוזמנו דרך אפליקציה של קופת חולים",
+     "אף אחד לא הזמין דרך אפליקציה של קופת חולים לתאריך הזה.",
+     "שולם",
+     "הסרת …",
+     "קודם סמנו את האפליקציות שאתם בהן בחוגים > אפליקציות קופות חולים.",
+     "הוספת הזמנה מקופת חולים",
+     "אפליקציה",
+     "… (…)",
+     "האפליקציות של קופות החולים מיועדות לחברים מגיל … ומעלה.",
+     "לא הצלחנו לשמור. נסו שוב."
+    ]
+   },
+   {
+    "part": "Cash collected",
+    "shared": true,
+    "en": [
      "Cash noted (…), waiting for the office.",
      "Cash noted, waiting for the office.",
      "Undo",
@@ -13946,7 +14589,6 @@ export const APP_PAGES: Record<string, AppPage> = {
      "The office sees this and marks the payment. Until then it does not count as paid."
     ],
     "he": [
-     "שולם",
      "נרשם מזומן (…), ממתין למשרד.",
      "נרשם מזומן, ממתין למשרד.",
      "ביטול הרישום",

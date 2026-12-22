@@ -13,12 +13,13 @@ import { getPaymentProviderForTenant, isOfflinePaymentProvider } from "./index.t
 import { renewalIdempotencyKey } from "./billing-time.ts";
 import { resolveMonthAmount } from "./month-amount.ts";
 import { currencyOf } from "../email-dist/currency.js";
+import { takbullRenewalKey } from "./providers/takbull.ts";
 
 
 
 /** Bundled providers that charge renewals via a saved card token (mock or live). */
 
-export const RENEWAL_TOKEN_PROVIDERS = ["grow", "icount", "invoice4u"] as const;
+export const RENEWAL_TOKEN_PROVIDERS = ["grow", "icount", "invoice4u", "takbull"] as const;
 
 export type RenewalTokenProvider = (typeof RENEWAL_TOKEN_PROVIDERS)[number];
 
@@ -94,9 +95,12 @@ export async function loadRenewalSavedToken(
 
   billingAccountId: string,
 
+  /** Only this provider's card (Takbull: a card saved with another provider can't be charged). */
+  provider?: string,
+
 ): Promise<string | undefined> {
 
-  const { data: tokenRow } = await service
+  let query = service
 
     .from("payment_method_tokens")
 
@@ -106,9 +110,11 @@ export async function loadRenewalSavedToken(
 
     .is("revoked_at", null)
 
-    .eq("is_default", true)
+    .eq("is_default", true);
 
-    .maybeSingle();
+  if (provider) query = query.eq("provider", provider);
+
+  const { data: tokenRow } = await query.maybeSingle();
 
   return (tokenRow?.provider_token as string | null) ?? undefined;
 
@@ -240,7 +246,11 @@ export async function processBillingSchedule(
 
   if (providerUsesSavedTokenRenewal(paymentProvider)) {
 
-    savedToken = await loadRenewalSavedToken(service, billingAccountId);
+    savedToken = await loadRenewalSavedToken(
+      service,
+      billingAccountId,
+      paymentProvider === "takbull" ? "takbull" : undefined,
+    );
 
     if (!savedToken) {
       // V1 accept: Grow may surface the same failure via sync throw and later webhook;
@@ -362,6 +372,16 @@ export async function processBillingSchedule(
 
       }
 
+    } else if (paymentProvider === "takbull") {
+      // ChargeToken: its own answer settles the month or fails it (dunning below). One key per
+      // attempt, so an attempt whose result is unclear is never charged again.
+      if (!provider.chargeWithToken) {
+        throw new Error("Takbull chargeWithToken not implemented");
+      }
+      await provider.chargeWithToken({
+        ...chargeParams,
+        idempotencyKey: takbullRenewalKey(chargeParams.idempotencyKey, schedule.attempt_count),
+      });
     } else {
 
       const result = await provider.createCharge(chargeParams);
@@ -379,6 +399,10 @@ export async function processBillingSchedule(
     return { outcome: "charged" };
 
   } catch (err) {
+    // This attempt was already sent (paid, or its result still unclear): not a failure.
+    if (err instanceof Error && err.name === "TakbullDuplicateChargeError") {
+      return { outcome: "skipped" };
+    }
     const { applyBillingScheduleDunningFailure } = await import(
       "./apply-billing-schedule-dunning-failure.ts"
     );

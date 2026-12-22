@@ -516,6 +516,19 @@ enabled = true
 verify_jwt = true
 entrypoint = "./functions/notify-problem-report/index.ts"
 
+# Studio ideas: the studio's plan page (Yes / Suggest changes) and the owner's Build it / Not doing.
+[functions.studio-idea]
+enabled = true
+verify_jwt = true
+entrypoint = "./functions/studio-idea/index.ts"
+
+# Cron: hourly studio idea steps (retry plans, 7-day answers, live emails). CRON_SECRET auth.
+[functions.run-idea-steps]
+enabled = true
+# Scheduled job: CRON_SECRET checked in-function (rejectUnlessCron), refused when unset.
+verify_jwt = false
+entrypoint = "./functions/run-idea-steps/index.ts"
+
 # Cron: daily lead follow-up digest to studio admins (step 4). CRON_SECRET auth.
 [functions.run-lead-followup-digest]
 enabled = true
@@ -563,6 +576,12 @@ enabled = true
 # Sign-in checked in-function (requireAuthUser / auth.getUser).
 verify_jwt = false
 entrypoint = "./functions/cancel-job/index.ts"
+
+[functions.change-booking]
+enabled = true
+# Sign-in checked in-function (requireAuthUser / auth.getUser).
+verify_jwt = false
+entrypoint = "./functions/change-booking/index.ts"
 
 [functions.send-imported-receipts]
 enabled = true

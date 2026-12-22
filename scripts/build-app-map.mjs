@@ -33,8 +33,8 @@ const IMPORT_DEPTH = 8;
 /** Short wording (a few words) used on more pages than this is left out: Save, Cancel, Loading. */
 const COMMON_TEXT_PAGES = 6;
 const COMMON_TEXT_WORDS = 3;
-/** Pages left out: the Help page is the guides themselves; a student sees the portal page; legal texts and sign-in plumbing say nothing about how to do things. */
-const LEFT_OUT = new Set(['/admin/help', '/dashboard', '/dashboard/student', '/legal', '/unsubscribe']);
+/** Pages left out: the Help page is the guides themselves; a student sees the portal page; legal texts and sign-in plumbing say nothing about how to do things; an idea's plan page is only reached from its email. */
+const LEFT_OUT = new Set(['/admin/help', '/admin/ideas', '/dashboard', '/dashboard/student', '/legal', '/unsubscribe']);
 const LEFT_OUT_PREFIXES = ['/admin/dev', '/dashboard/admin', '/platform', '/auth', '/embed', '/legal-pack'];
 /** Characters per string kept; long hints are cut. */
 const MAX_STRING_CHARS = 160;

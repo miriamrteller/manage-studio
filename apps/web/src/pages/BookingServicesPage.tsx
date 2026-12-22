@@ -201,7 +201,7 @@ export default function BookingServicesPage() {
       <header className="flex flex-wrap items-start justify-between gap-3">
         <div className="space-y-1">
           <h1 className="text-3xl font-bold">{labels.offering.plural}</h1>
-          <p className="text-gray-600">{t('scheduling.services.packages_subtitle')}</p>
+          <p className="text-gray-600">{t('scheduling.services.packages_on_book_page')}</p>
         </div>
         {!form && (
           <Button variant="primary" data-tour="packages-add" onClick={startAdd}>

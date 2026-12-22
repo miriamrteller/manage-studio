@@ -1,3 +1,5 @@
+import { isLateCancellation } from '@shared/bookingChange';
+
 export type AppointmentCloseAction = 'cancel' | 'no_show';
 
 export type AppointmentCancellationReason =
@@ -23,17 +25,8 @@ export interface ResolveAppointmentPenaltyResult {
   penalty_applied_at: string | null;
 }
 
-/** True when `now` is within `lateCancelHours` before `bookedStartsAt` (or after start). */
-export function isLateCancellation(
-  bookedStartsAt: string,
-  lateCancelHours: number,
-  nowMs: number = Date.now(),
-): boolean {
-  const startMs = new Date(bookedStartsAt).getTime();
-  if (Number.isNaN(startMs)) return false;
-  const windowMs = Math.max(0, lateCancelHours) * 60 * 60 * 1000;
-  return nowMs >= startMs - windowMs;
-}
+/** One rule for "late", shared with the Edge Functions. */
+export { isLateCancellation };
 
 /**
  * Resolve cancellation_reason + whether payment is retained as penalty.

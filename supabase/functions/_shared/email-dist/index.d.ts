@@ -21,4 +21,5 @@ export * from './legal/personalIdentity.js';
 export * from './checkout.js';
 export * from './paymentMethods.js';
 export * from './shopCart.js';
+export * from './bookingChange.js';
 //# sourceMappingURL=index.d.ts.map

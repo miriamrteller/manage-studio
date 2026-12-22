@@ -12,7 +12,7 @@
  */
 import type { Language } from './i18n/languages.js';
 /** Every email a studio sends by hand that has editable words. */
-export declare const EMAIL_TEXT_KEYS: readonly ["form_link", "class_link", "booking_link", "enrol_reminder", "enrolment_link", "card_link", "waiver_link", "contract_link", "quote", "payment_link", "shop_link", "photos_delivered", "trial_offer", "class_move"];
+export declare const EMAIL_TEXT_KEYS: readonly ["form_link", "class_link", "booking_link", "enrol_reminder", "enrolment_link", "card_link", "waiver_link", "contract_link", "quote", "payment_link", "shop_link", "photos_delivered", "trial_offer", "class_move", "booking_moved"];
 export type EmailTextKey = (typeof EMAIL_TEXT_KEYS)[number];
 /** One piece of text in both languages. */
 export interface EmailWords {

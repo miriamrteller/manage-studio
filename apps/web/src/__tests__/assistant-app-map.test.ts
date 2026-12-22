@@ -22,7 +22,7 @@ describe('assistant app map', () => {
     const router = readFileSync(join(__dirname, '../router.tsx'), 'utf8');
     const missing: string[] = [];
     // Pages with nothing to read: the guides themselves, dev pages, and an old address that only forwards.
-    const leftOut = new Set(['/admin/help', '/admin/settings', '/admin/settings/stripe']);
+    const leftOut = new Set(['/admin/help', '/admin/ideas', '/admin/settings', '/admin/settings/stripe']);
     for (const m of router.matchAll(/path: "((?:admin|teach)[^"]*)", element: <(?:AdminRoute|TeacherRoute)><\w+ \/>/g)) {
       const path = `/${m[1].split('/:')[0]}`;
       if (leftOut.has(path) || path.startsWith('/admin/dev')) continue;

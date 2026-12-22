@@ -22,6 +22,7 @@ vi.mock('@/lib/monitoring/sendFeedback', async (orig) => ({
   ...(await orig<typeof import('@/lib/monitoring/sendFeedback')>()),
   sendFeedback: (i: { message: string; screenshot?: File | null }) => sendProblemReport(i.message, i.screenshot ?? null),
 }));
+vi.mock('@/features/whats-new/useEarlyFeatures', () => ({ useIsReleased: () => () => false }));
 vi.mock('react-i18next', () => ({
   useTranslation: () => ({
     t: (key: string, vars?: Record<string, unknown>) => {

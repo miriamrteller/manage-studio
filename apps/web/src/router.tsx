@@ -50,6 +50,7 @@ const TermsPage = lazy(() => import("./pages/TermsPage"));
 const AdminClassesPage = lazy(() => import("./pages/AdminClassesPage"));
 const AdminAppointmentsPage = lazy(() => import("./pages/AdminAppointmentsPage"));
 const BookingServicesPage = lazy(() => import("./pages/BookingServicesPage"));
+const BookingSettingsPage = lazy(() => import("./pages/BookingSettingsPage"));
 const GoogleCalendarCallbackPage = lazy(() => import("./pages/GoogleCalendarCallbackPage"));
 const SmugMugCallbackPage = lazy(() => import("./pages/SmugMugCallbackPage"));
 const PhotoShopPage = lazy(() => import("./pages/PhotoShopPage"));
@@ -85,6 +86,7 @@ const NamedFormPage = lazy(() => import("./pages/NamedFormPage"));
 const LeadFormsPage = lazy(() => import("./pages/LeadFormsPage"));
 const LeadsHelpPage = lazy(() => import("./pages/LeadsHelpPage"));
 const HelpPage = lazy(() => import("./pages/HelpPage"));
+const StudioIdeaPage = lazy(() => import("./pages/StudioIdeaPage"));
 const LeadSettingsPage = lazy(() => import("./pages/LeadSettingsPage"));
 const PersonPage = lazy(() => import("./pages/PersonPage"));
 const ClassCardsSettingsPage = lazy(() => import("./pages/ClassCardsSettingsPage"));
@@ -241,6 +243,7 @@ const router = createBrowserRouter([
           // Admin addresses follow the menu: /admin/<area>/<tab> (owner, 13 Nov 2026).
           { path: "admin", element: <AdminRoute><AdminDashboard /></AdminRoute> },
           { path: "admin/help", element: <AdminRoute><HelpPage /></AdminRoute> },
+          { path: "admin/ideas/:id", element: <AdminRoute><StudioIdeaPage /></AdminRoute> },
           // Leads
           { path: "admin/leads", element: <AdminRoute><LeadsPage /></AdminRoute> },
           { path: "admin/leads/get", element: <AdminRoute><GetLeadsPage /></AdminRoute> },
@@ -272,6 +275,7 @@ const router = createBrowserRouter([
           { path: "admin/bookings", element: <AdminRoute><Navigate to="/admin/bookings/packages" replace /></AdminRoute> },
           { path: "admin/bookings/packages", element: <AdminRoute><BookingServicesPage /></AdminRoute> },
           { path: "admin/bookings/diary", element: <AdminRoute><AdminAppointmentsPage /></AdminRoute> },
+          { path: "admin/bookings/diary/settings", element: <AdminRoute><BookingSettingsPage /></AdminRoute> },
           // Shop
           { path: "admin/shop/photos", element: <AdminRoute><PhotoShopPage /></AdminRoute> },
           { path: "admin/shop/studio", element: <AdminRoute><StudioShopPage /></AdminRoute> },

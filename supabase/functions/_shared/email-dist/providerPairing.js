@@ -108,13 +108,27 @@ export function canChoosePaymentProvider(tenant, hasPayment = true) {
     return tenant?.payment_provider === 'offline' && (tenant?.invoicing_provider ?? 'none') === 'none';
 }
 /**
- * Providers a studio with monthly fees can use (owner decision): Grow charges a saved card each
- * month and pay at the studio records them by hand. YPay and Invoice4U cannot, so a studio on
+ * Providers a studio with monthly fees can use (owner decision): Grow and Takbull charge a saved
+ * card each month and pay at the studio records them by hand. YPay and Invoice4U cannot, so a studio on
  * either cannot create a monthly class (backstop trigger on offerings).
  */
-export const MONTHLY_FEE_PAYMENT_PROVIDERS = ['grow', 'offline', 'mock'];
+export const MONTHLY_FEE_PAYMENT_PROVIDERS = ['grow', 'takbull', 'offline', 'mock'];
 export function monthlyFeesSupported(paymentProvider) {
     return MONTHLY_FEE_PAYMENT_PROVIDERS.includes(paymentProvider ?? '');
+}
+/**
+ * Monthly fees on Takbull wait for a sandbox charge to confirm ChargeToken's paid answer
+ * (orderStatus 3, see providers/takbull.ts). Owner rule: nothing claims a feature until it is
+ * finished. Until then the class form and the card link show them on the dev site only.
+ * Set to true once the sandbox charge has confirmed it.
+ */
+export const TAKBULL_MONTHLY_FEES_CONFIRMED = false;
+function heldBack(paymentProvider, devSite) {
+    return paymentProvider === 'takbull' && !TAKBULL_MONTHLY_FEES_CONFIRMED && !devSite;
+}
+/** The class form offers monthly fees (see TAKBULL_MONTHLY_FEES_CONFIRMED). */
+export function monthlyFeesShown(paymentProvider, devSite) {
+    return monthlyFeesSupported(paymentProvider) && !heldBack(paymentProvider, devSite);
 }
 /** Pre-filled answer to "Will you charge monthly fees?" by studio type; null = must answer. */
 export function monthlyFeesDefaultFor(vertical) {
@@ -137,10 +151,14 @@ export function isProviderSwitchBlockedError(error) {
 }
 /**
  * Payment providers that can save a card on an active monthly enrolment through a card link,
- * so later months are charged to it (payments B b). Grow only: YPay has no saved cards, and
- * Invoice4U cannot charge a saved card yet.
+ * so later months are charged to it (payments B b). Grow and Takbull: YPay has no saved cards,
+ * and Invoice4U cannot charge a saved card yet.
  */
-export const CARD_LINK_PAYMENT_PROVIDERS = ['grow'];
+export const CARD_LINK_PAYMENT_PROVIDERS = ['grow', 'takbull'];
 export function cardLinkSupported(paymentProvider) {
     return CARD_LINK_PAYMENT_PROVIDERS.includes(paymentProvider ?? '');
+}
+/** The "Send card link" button shows (see TAKBULL_MONTHLY_FEES_CONFIRMED). */
+export function cardLinkShown(paymentProvider, devSite) {
+    return cardLinkSupported(paymentProvider) && !heldBack(paymentProvider, devSite);
 }

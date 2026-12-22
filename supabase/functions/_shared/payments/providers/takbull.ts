@@ -1,9 +1,24 @@
 import type { SupabaseClient } from "https://esm.sh/@supabase/supabase-js@2.105.3";
-import type { TakbullApi, TakbullOrderRequest, TakbullRefundRequest } from "../takbull/client.ts";
+import type {
+  TakbullApi,
+  TakbullChargeTokenRequest,
+  TakbullChargeTokenResult,
+  TakbullOrderRequest,
+  TakbullRefundRequest,
+} from "../takbull/client.ts";
 import { ManualRefundRequiredError } from "../refund-errors.ts";
-import { takbullPaymentPageUrl } from "../takbull/client.ts";
+import { TakbullApiError, takbullPaymentPageUrl } from "../takbull/client.ts";
 import { takbullApiForTenant } from "../takbull/index.ts";
-import { insertPendingTakbullPayment, markTakbullOrderFailed, setTakbullOrderRef } from "../takbull/pending-charge.ts";
+import {
+  findReusableTakbullOrder,
+  findTakbullChargeAttempt,
+  insertPendingTakbullPayment,
+  markTakbullOrderFailed,
+  releaseTakbullChargeKey,
+  setTakbullOrderRef,
+  TakbullDuplicateChargeError,
+} from "../takbull/pending-charge.ts";
+import { finalisePayment } from "../finalise-payment.ts";
 import type { ChargeParams, ChargeResult, PaymentEvent, PaymentProvider } from "../types.ts";
 import { minorToMajor } from "../../email-dist/money.js";
 import { languageOf, type Language } from "../../email-dist/i18n/languages.js";
@@ -51,6 +66,48 @@ function isTakbullTransactionNumber(ref: string): boolean {
   return /^\d+$/.test(ref);
 }
 
+/**
+ * Pure: the month a charge pays, from its key. Renewals: `renewal-<enrolment>-<YYYY-MM>` (with
+ * `-a<attempt>` for Takbull); card links: `cardlink_<plan>_<YYYY-MM>`. Null for anything else.
+ */
+export function takbullChargePeriod(key: string | null | undefined): string | null {
+  const match = /^(?:renewal-[0-9a-f-]{36}-|cardlink_[0-9a-f-]{36}_)(\d{4}-(?:0[1-9]|1[0-2]))(?:-a\d+)?$/.exec(key ?? "");
+  return match ? match[1] : null;
+}
+
+/**
+ * Pure: one key per renewal attempt. A first try and each retry after a decline are separate
+ * charges; the same attempt is never sent twice, even while its result is still unclear.
+ */
+export function takbullRenewalKey(renewalKey: string, attemptCount: number): string {
+  return `${renewalKey}-a${Math.max(0, Math.trunc(attemptCount))}`;
+}
+
+/**
+ * The only ChargeToken answer treated as paid: internalCode 0 ("OK") with orderStatus 3, which
+ * Takbull's order table (GetOrder section of the docs) calls "Completed". The ChargeToken section
+ * itself does not map its statuses, so this one mapping must be confirmed with a sandbox charge
+ * and Takbull support before launch. Fail closed: anything else is never marked paid.
+ */
+export const TAKBULL_TOKEN_PAID_STATUS = 3;
+
+/**
+ * Pure: what ChargeToken's own answer says.
+ *  - paid: internalCode 0 and orderStatus 3 (see TAKBULL_TOKEN_PAID_STATUS);
+ *  - declined: Takbull refused the charge (internalCode not 0), so nothing was charged;
+ *  - unclear: anything else (any other status, or none). The payment stays pending, is never
+ *    marked paid, and the same attempt is never charged again.
+ */
+export function takbullTokenOutcome(answer: Pick<TakbullChargeTokenResult, "internalCode" | "orderStatus">): "paid" | "declined" | "unclear" {
+  if (answer.internalCode !== 0) return "declined";
+  return Number(answer.orderStatus) === TAKBULL_TOKEN_PAID_STATUS && answer.orderStatus != null ? "paid" : "unclear";
+}
+
+/** The reference a saved-card payment keeps: Takbull's order number (not a transaction number). */
+export function takbullTokenOrderRef(orderId: number | string | null | undefined, fallback: string): string {
+  return orderId != null && String(orderId) !== "" && String(orderId) !== "0" ? `takbull_order_${orderId}` : fallback;
+}
+
 export interface TakbullPayer {
   name: string;
   email: string | null;
@@ -78,6 +135,8 @@ export function buildTakbullOrder(input: {
   /** Bit (PaymentMethodType 21); on a phone, IsMobile asks for the link that opens the Bit app. */
   payWith?: "bit";
   isMobile?: boolean;
+  /** Shown inside our checkout: Takbull posts the result to the page (no redirect). */
+  embed?: boolean;
   ipnUrl: string;
   successUrl: string;
   cancelUrl: string;
@@ -93,8 +152,11 @@ export function buildTakbullOrder(input: {
     RedirectAddress: input.successUrl,
     CancelReturnAddress: input.cancelUrl,
     IPNAddress: input.ipnUrl,
-    DisplayType: "redirect",
-    PostProcessMethod: "0",
+    // Inside our checkout, Takbull posts the result to the page (PostProcessMethod 1); a page
+    // opened on its own redirects back (0). Neither one settles anything: only takbull-ipn does.
+    ...(input.embed && !bit
+      ? { DisplayType: "iframe" as const, PostProcessMethod: "1" as const }
+      : { DisplayType: "redirect" as const, PostProcessMethod: "0" as const }),
     ...(bit ? { PaymentMethodType: 21 as const, ...(input.isMobile ? { IsMobile: true } : {}) } : {}),
     Language: input.language,
     ...(currency === "ILS" || currency === "USD" || currency === "EUR" ? { Currency: currency } : {}),
@@ -119,6 +181,25 @@ export function buildTakbullOrder(input: {
       },
     ],
   };
+}
+
+/**
+ * Pure: the saved-card charge (ChargeToken). The same order as the page, without page-only
+ * settings, plus the card. One regular payment.
+ */
+export function buildTakbullTokenCharge(
+  input: Omit<Parameters<typeof buildTakbullOrder>[0], "installments" | "payWith" | "isMobile"> & { cardToken: string },
+): TakbullChargeTokenRequest {
+  const {
+    DisplayType: _display,
+    PostProcessMethod: _post,
+    IsMobile: _mobile,
+    PaymentMethodType: _method,
+    MaxNumberOfPayments: _max,
+    NumberOfPayments: _n,
+    ...order
+  } = buildTakbullOrder({ ...input, installments: 1 });
+  return { ...order, DealType: 1, CreditCard: { CardExternalToken: input.cardToken } };
 }
 
 /** The payer on the order: the billing account's contact person (name, email, phone, ID). */
@@ -149,9 +230,10 @@ async function loadPayer(service: SupabaseClient, billingAccountId: string): Pro
 }
 
 /**
- * Takbull card payments (docs/plans/TAKBULL-INTEGRATION.md, PR 2). A hosted Takbull page per
- * payment; the result arrives only through the takbull-ipn function, which re-checks it with
- * Takbull before anything settles. Refunds go through Refund (PR 4); saved-card charges come in PR 3.
+ * Takbull card payments (docs/plans/TAKBULL-INTEGRATION.md). A hosted Takbull page per payment
+ * (PR 2), whose result arrives only through the takbull-ipn function, which re-checks it with
+ * Takbull before anything settles. Monthly fees are charged to the saved card (PR 3,
+ * chargeWithToken), decided by ChargeToken's own answer. Refunds go through Refund (PR 4).
  */
 export class TakbullPaymentProvider implements PaymentProvider {
   readonly slug = "takbull";
@@ -160,15 +242,43 @@ export class TakbullPaymentProvider implements PaymentProvider {
     private readonly service: SupabaseClient,
     private readonly apiFor: (tenantId: string) => Promise<TakbullApi> = (tenantId) =>
       takbullApiForTenant(service, tenantId),
+    private readonly finalise: typeof finalisePayment = finalisePayment,
   ) {}
 
   async createCharge(params: ChargeParams): Promise<ChargeResult> {
-    if (params.savedToken) {
-      throw new Error("Takbull saved-card charges go through chargeWithToken (not built yet)");
-    }
+    if (params.savedToken) return await this.chargeWithToken(params);
     const { metadata } = params;
     // First: no keys means "not configured" (checkout then falls back to pay at the studio).
     const api = await this.apiFor(metadata.tenant_id);
+
+    // A card link pays one month: sending it again reuses the page still waiting to be paid,
+    // so a parent can never pay the same month twice from two links.
+    const period = params.idempotencyKey?.startsWith("cardlink_") ? takbullChargePeriod(params.idempotencyKey) : null;
+    const chargeKey = period ? params.idempotencyKey : null;
+    if (chargeKey) {
+      const existing = await findTakbullChargeAttempt(this.service, chargeKey);
+      if (existing?.status === "pending" && existing.uniq_id) {
+        return { providerPaymentRef: existing.uniq_id, pageUrl: takbullPaymentPageUrl(existing.uniq_id), pendingWebhook: true };
+      }
+      if (existing?.status === "succeeded") throw new TakbullDuplicateChargeError();
+      if (existing) await releaseTakbullChargeKey(this.service, existing.payment_id);
+    }
+
+    // The same charge asked for again (Pay pressed twice, back, reload): show the same unpaid
+    // page rather than make a second order the client could also pay.
+    const embedded = params.embed === true && params.payWith !== "bit";
+    if (embedded && metadata.engagement_id) {
+      const reusable = await findReusableTakbullOrder(this.service, {
+        tenantId: metadata.tenant_id,
+        engagementId: metadata.engagement_id,
+        chargeType: metadata.charge_type,
+        amountMinor: params.amountMinor,
+        currency: params.currency,
+      });
+      if (reusable) {
+        return { providerPaymentRef: reusable.uniqId, pageUrl: takbullPaymentPageUrl(reusable.uniqId), pendingWebhook: true };
+      }
+    }
 
     const { data: tenant } = await this.service
       .from("tenants")
@@ -182,6 +292,10 @@ export class TakbullPaymentProvider implements PaymentProvider {
       currency: params.currency,
       metadata,
       saveCard,
+      payWith: params.payWith,
+      embedded,
+      chargeKey,
+      paidForPeriod: period,
     });
 
     const order = buildTakbullOrder({
@@ -196,6 +310,7 @@ export class TakbullPaymentProvider implements PaymentProvider {
       installments: params.installments,
       payWith: params.payWith,
       isMobile: params.isMobile,
+      embed: embedded,
       ipnUrl: takbullIpnUrl(),
       successUrl: params.returnUrls?.success ?? appUrl("/enrol/complete"),
       cancelUrl: params.returnUrls?.failure ?? appUrl("/enrol/failed"),
@@ -214,6 +329,121 @@ export class TakbullPaymentProvider implements PaymentProvider {
     // Bit on a phone: Takbull's link opens the Bit app; otherwise its payment page.
     const pageUrl = params.payWith === "bit" && params.isMobile && bitAppUrl ? bitAppUrl : takbullPaymentPageUrl(uniqId);
     return { providerPaymentRef: uniqId, pageUrl, pendingWebhook: true };
+  }
+
+  /**
+   * A month charged to the saved card (ChargeToken), with no client present. ChargeToken's own
+   * answer decides (see takbullTokenOutcome):
+   *  - paid: the payment settles here and the plan moves past that month;
+   *  - declined (or Takbull refused the request): the payment fails and this throws, so the
+   *    monthly run counts a failed attempt and tries again later;
+   *  - no answer, or a status that is not final: the payment stays pending, nothing throws,
+   *    and this attempt is never sent again (it may have gone through). If Takbull later sends
+   *    a notice for it, takbull-ipn checks it with Takbull and settles it.
+   * The same attempt (idempotencyKey) is never sent twice.
+   */
+  async chargeWithToken(params: ChargeParams): Promise<ChargeResult> {
+    const { metadata } = params;
+    if (!params.savedToken) throw new Error("Takbull: no saved card to charge");
+    const api = await this.apiFor(metadata.tenant_id);
+
+    const existing = await findTakbullChargeAttempt(this.service, params.idempotencyKey);
+    if (existing && existing.status !== "failed") throw new TakbullDuplicateChargeError();
+    if (existing) await releaseTakbullChargeKey(this.service, existing.payment_id);
+
+    const { data: tenant } = await this.service
+      .from("tenants")
+      .select("language_default, takbull_document_type")
+      .eq("id", metadata.tenant_id)
+      .single();
+    const payer = await loadPayer(this.service, metadata.billing_account_id);
+    const period = takbullChargePeriod(params.idempotencyKey);
+    const { paymentId, ref } = await insertPendingTakbullPayment(this.service, {
+      amountMinor: params.amountMinor,
+      currency: params.currency,
+      metadata,
+      saveCard: false,
+      chargeKey: params.idempotencyKey,
+      paidForPeriod: period,
+    });
+    const language = languageOf(tenant?.language_default, "he");
+
+    const request = buildTakbullTokenCharge({
+      paymentId,
+      amountMinor: params.amountMinor,
+      currency: params.currency,
+      language,
+      documentType: Number(tenant?.takbull_document_type) === 400 ? 400 : 320,
+      payer,
+      lineName: params.lineItem?.name ?? (language === "he" ? "תשלום חודשי" : "Monthly fee"),
+      lineDescription: params.lineItem?.description,
+      ipnUrl: takbullIpnUrl(),
+      successUrl: params.returnUrls?.success ?? appUrl("/enrol/complete"),
+      cancelUrl: params.returnUrls?.failure ?? appUrl("/enrol/failed"),
+      cardToken: params.savedToken,
+    });
+
+    let answer: TakbullChargeTokenResult;
+    try {
+      answer = await api.chargeToken(request);
+    } catch (err) {
+      const details = err instanceof TakbullApiError ? err.details : null;
+      const refused = details?.code != null ||
+        (details?.httpStatus != null && details.httpStatus < 500 && details.httpStatus !== 429);
+      if (refused) {
+        // Takbull answered: nothing was charged.
+        await markTakbullOrderFailed(this.service, paymentId);
+        throw err;
+      }
+      // No answer (network, timeout, server error): it may have gone through. Keep it pending.
+      await this.auditUnclear(metadata.tenant_id, paymentId, err instanceof Error ? err.message : "no answer");
+      return { providerPaymentRef: ref, pendingWebhook: true };
+    }
+
+    const outcome = takbullTokenOutcome(answer);
+    if (outcome === "declined") {
+      await markTakbullOrderFailed(this.service, paymentId);
+      throw new Error(answer.internalDescription || "Takbull: the card charge did not go through");
+    }
+    const orderRef = takbullTokenOrderRef(answer.orderId, ref);
+    if (outcome === "unclear") {
+      await this.service.from("payments").update({ provider_payment_ref: orderRef }).eq("id", paymentId).eq("status", "pending");
+      await this.auditUnclear(metadata.tenant_id, paymentId, `order status ${answer.orderStatus ?? "missing"}`);
+      return { providerPaymentRef: orderRef, pendingWebhook: true };
+    }
+
+    const { data: upgraded, error } = await this.service
+      .from("payments")
+      .update({ provider_payment_ref: orderRef, status: "succeeded", paid_at: new Date().toISOString(), payment_method: "card" })
+      .eq("id", paymentId)
+      .eq("status", "pending")
+      .select("id")
+      .maybeSingle();
+    if (error) throw error;
+    // Settled already by Takbull's notice: nothing more to do here.
+    if (!upgraded) return { providerPaymentRef: orderRef };
+
+    await this.finalise(this.service, {
+      tenantId: metadata.tenant_id,
+      paymentRow: { id: paymentId, engagement_id: metadata.engagement_id, charge_type: metadata.charge_type },
+      engagementId: metadata.engagement_id,
+      chargeType: metadata.charge_type,
+      billingScheduleId: metadata.billing_schedule_id,
+      ...(period ? { paidForPeriod: period } : {}),
+      // Takbull issues the document with the charge (CreateDocument): nothing to queue.
+      skipDocumentEnqueue: true,
+    });
+    return { providerPaymentRef: orderRef };
+  }
+
+  private async auditUnclear(tenantId: string, paymentId: string, reason: string): Promise<void> {
+    await this.service.from("audit_log").insert({
+      tenant_id: tenantId,
+      action: "payment.charge_unclear",
+      entity_type: "payment",
+      entity_id: paymentId,
+      after_state: { provider: "takbull", reason: reason.slice(0, 200) },
+    });
   }
 
   /**

@@ -1709,6 +1709,7 @@ export type Database = {
                     offering_id: string;
                     own_monthly_minor: number | null;
                     own_price_note: string | null;
+                    own_upfront_minor: number | null;
                     pay_plan: string | null;
                     payment_dunning_attempt_count: number;
                     payment_dunning_next_at: string | null;
@@ -1750,6 +1751,7 @@ export type Database = {
                     offering_id: string;
                     own_monthly_minor?: number | null;
                     own_price_note?: string | null;
+                    own_upfront_minor?: number | null;
                     pay_plan?: string | null;
                     payment_dunning_attempt_count?: number;
                     payment_dunning_next_at?: string | null;
@@ -1791,6 +1793,7 @@ export type Database = {
                     offering_id?: string;
                     own_monthly_minor?: number | null;
                     own_price_note?: string | null;
+                    own_upfront_minor?: number | null;
                     pay_plan?: string | null;
                     payment_dunning_attempt_count?: number;
                     payment_dunning_next_at?: string | null;
@@ -5302,6 +5305,16 @@ export type Database = {
                 Row: {
                     created_at: string;
                     id: string;
+                    idea_changes: Json;
+                    idea_decided_at: string | null;
+                    idea_draft_attempts: number;
+                    idea_language: string | null;
+                    idea_live_at: string | null;
+                    idea_owner_note: string | null;
+                    idea_plan: Json | null;
+                    idea_plan_sent_at: string | null;
+                    idea_rounds: number;
+                    idea_stage: string | null;
                     kind: string;
                     message: string;
                     route: string | null;
@@ -5315,6 +5328,16 @@ export type Database = {
                 Insert: {
                     created_at?: string;
                     id?: string;
+                    idea_changes?: Json;
+                    idea_decided_at?: string | null;
+                    idea_draft_attempts?: number;
+                    idea_language?: string | null;
+                    idea_live_at?: string | null;
+                    idea_owner_note?: string | null;
+                    idea_plan?: Json | null;
+                    idea_plan_sent_at?: string | null;
+                    idea_rounds?: number;
+                    idea_stage?: string | null;
                     kind: string;
                     message: string;
                     route?: string | null;
@@ -5328,6 +5351,16 @@ export type Database = {
                 Update: {
                     created_at?: string;
                     id?: string;
+                    idea_changes?: Json;
+                    idea_decided_at?: string | null;
+                    idea_draft_attempts?: number;
+                    idea_language?: string | null;
+                    idea_live_at?: string | null;
+                    idea_owner_note?: string | null;
+                    idea_plan?: Json | null;
+                    idea_plan_sent_at?: string | null;
+                    idea_rounds?: number;
+                    idea_stage?: string | null;
                     kind?: string;
                     message?: string;
                     route?: string | null;
@@ -5413,24 +5446,30 @@ export type Database = {
             };
             takbull_orders: {
                 Row: {
+                    charge_key: string | null;
                     created_at: string;
                     metadata: Json;
+                    paid_for_period: string | null;
                     payment_id: string;
                     save_card: boolean;
                     tenant_id: string;
                     uniq_id: string | null;
                 };
                 Insert: {
+                    charge_key?: string | null;
                     created_at?: string;
                     metadata: Json;
+                    paid_for_period?: string | null;
                     payment_id: string;
                     save_card?: boolean;
                     tenant_id: string;
                     uniq_id?: string | null;
                 };
                 Update: {
+                    charge_key?: string | null;
                     created_at?: string;
                     metadata?: Json;
+                    paid_for_period?: string | null;
                     payment_id?: string;
                     save_card?: boolean;
                     tenant_id?: string;
@@ -9227,6 +9266,7 @@ export type Database = {
                     p_monthly_minor: number;
                     p_note?: string;
                     p_person_ids: string[];
+                    p_upfront_minor?: number;
                 };
                 Returns: number;
             };
