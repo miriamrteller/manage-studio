@@ -6,10 +6,12 @@ import { formatQuoteDate } from '../lib/quoteFormat';
 import { AutomaticEmailSettings } from './AutomaticEmailSettings';
 import { QuoteStatusBadge } from './QuoteStatusBadge';
 import { friendlyError } from '@/lib/userError';
+import { useIsReleased } from '@/features/whats-new/useEarlyFeatures';
 import { formatCurrency } from '@shared/format';
 
 export function QuotesList() {
   const { t, i18n } = useTranslation();
+  const emailsMoved = useIsReleased()('automatic_emails_one_place');
   const { data: quotes = [], isLoading, error } = useQuoteList();
 
   return (
@@ -60,7 +62,15 @@ export function QuotesList() {
         </div>
       )}
 
-      <AutomaticEmailSettings />
+      {emailsMoved ? (
+        <p className="text-sm" data-tour="quotes-automatic">
+          <Link to="/admin/people/notifications?tab=reminders" className="font-medium underline">
+            {t('pages.quotes.automatic.moved_link')}
+          </Link>
+        </p>
+      ) : (
+        <AutomaticEmailSettings />
+      )}
     </div>
   );
 }
