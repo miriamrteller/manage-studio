@@ -181,6 +181,17 @@ jobs:
         run: pnpm --filter web typecheck:tests
       - name: Run unit tests
         run: pnpm --filter web test
+      # On main only, a second run measures how much code the tests reach. Information
+      # only: no minimum, and continue-on-error, so it never blocks a merge or a release.
+      - name: Measure unit test coverage (main)
+        if: github.event_name == 'push'
+        continue-on-error: true
+        run: pnpm --filter web exec vitest run --coverage --reporter=dot
+      - name: Coverage summary
+        if: github.event_name == 'push' && always()
+        continue-on-error: true
+        working-directory: apps/web
+        run: node scripts/coverage-summary.mjs >> "$GITHUB_STEP_SUMMARY"
 
   # Also the exact deploy path deploy-web uses (pnpm exec wrangler), minus the
   # upload: proves wrangler resolves and the Worker config + assets are valid.

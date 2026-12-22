@@ -10,7 +10,7 @@ import {
   signUnsubscribeToken,
   verifyUnsubscribeToken,
 } from '../../../../supabase/functions/_shared/unsubscribe-token.ts';
-import { withAdvertisementPrefix } from '../../../../supabase/functions/send-notification/marketing.ts';
+import { withAdvertisementPrefix } from '../../../../packages/shared/src/autoEmails';
 import { CONSENT_WORDING_VERSION, consentWording, MARKETING_KINDS, PHOTO_KINDS } from '@/legal/consents';
 
 const TENANT = '00000000-0000-0000-0000-000000000001';
