@@ -36,6 +36,13 @@ export const PAGES = {
       he: "הצעות מחיר, מקדמות, קישורי תשלום, תזכורות והרשמה אונליין לעצמאים ולסטודיואים בישראל, בעברית ובאנגלית.",
     },
   },
+  "about.html": {
+    title: { en: "About OpalSwift", he: "אודות OpalSwift" },
+    description: {
+      en: "What OpalSwift does, what you get and when, and how to contact us: by email or through the contact form.",
+      he: "מה OpalSwift עושה, מה מקבלים ומתי, ואיך יוצרים קשר: במייל או בטופס יצירת הקשר.",
+    },
+  },
   "skins.html": {
     title: { en: "Choose your field | OpalSwift", he: "בחרו את התחום שלכם | OpalSwift" },
     description: {

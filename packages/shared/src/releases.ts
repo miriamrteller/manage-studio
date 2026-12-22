@@ -77,6 +77,8 @@ export const RELEASES: readonly Release[] = [
   // Record payment asks "How much did they pay?": All of it, or Part of it with what will still
   // be owed (owner, 22 Dec 2026). Nothing studios rely on changes: All of it is the default.
   { id: 'part_payment_choice', liveOn: '2026-12-22' },
+  // "I agree to the terms" above Pay on pay links (owner, 22 Dec 2026): card companies ask for it.
+  { id: 'terms_before_pay', liveOn: '2026-12-22', needsAction: true },
 ];
 
 /** OpalSwift's own studio always gets new features early (owner, 16 Dec 2026). */

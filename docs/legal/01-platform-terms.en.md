@@ -21,6 +21,10 @@ The Platform is a business tool. You use it for your business, not as a consumer
 
 OpalSwift provides software for running a studio: client and student records, classes and bookings, enrolment, waivers and health declarations, contracts, payment requests through third-party payment providers, messages (email, and optionally SMS/WhatsApp), and image or gallery links. Features vary by plan and by studio type (for example, dance school or photographer).
 
+**When the service is given.** The Platform is an online service; nothing is shipped. You can use it as soon as your studio account is opened, for as long as your account is active.
+
+**Who is responsible.** OpalSwift is responsible for the Platform, for the content of opalswift.com, for selling the service and for support (hello@opalswift.com). Each studio is responsible for its own services to its clients, its prices and what it publishes on its pages.
+
 We may improve, change or remove features. If a change materially reduces a feature you pay for, we will tell you at least 30 days in advance and you may cancel and get a pro-rata refund of prepaid fees for the unused period.
 
 ## 2. Your account
@@ -104,6 +108,7 @@ These terms, the DPA and any order form are the whole agreement. If a clause is 
 ---
 
 ### Awaiting lawyer review (see [AWAITING-LAWYER-REVIEW](AWAITING-LAWYER-REVIEW.md))
+- [[LAWYER: confirm]] New lines for the card company (UPay, for Bit and Diners): §1 "When the service is given" and "Who is responsible". Row 62.
 - [[LAWYER: confirm]] Operator identity removed at the owner's request; OpalSwift is about to be registered. Add the registered business name and number here on registration.
 - [[LAWYER: confirm]] Menu name only: "Settings → Security" is now "Settings → Sign-in & security" (the tab was renamed). Nothing else changed. (section on OpalSwift access to your data.)
 

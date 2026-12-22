@@ -5336,6 +5336,10 @@
       "later": "Not now",
       "failed": "The form could not be updated. Please try again.",
       "done": "Done. The new version with the insurance note is in use; parents will sign it next time."
+    },
+    "terms_tick": {
+      "terms": "terms",
+      "tick_first": "To pay, please tick the box to agree to the terms."
     }
   },
   "provider_limits": {
@@ -6681,6 +6685,11 @@
       "part_payment_choice": {
         "title": "All of it or part of it",
         "body": "Record payment asks how much they paid. Choose Part of it to see what will still be owed."
+      },
+      "terms_before_pay": {
+        "title": "Clients agree to your terms before paying",
+        "body": "Pay links now have one tick box above Pay, linking to your published terms. Card companies ask for it.",
+        "action": "Check your terms are published in Settings › Legal documents. If they are not, clients see no box and can still pay."
       }
     }
   },
