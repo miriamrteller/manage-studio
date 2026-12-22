@@ -19,6 +19,9 @@ import type { JobPaymentRequest } from '../services/jobPaymentService';
 import { friendlyError } from '@/lib/userError';
 import { formatCurrency } from '@shared/format';
 import { amountInputFromMinor, parseAmountInput } from '@shared/money';
+import { useIsReleased } from '@/features/whats-new/useEarlyFeatures';
+import { PaidAmountChoice, paidAmountMinor, type PaidMode } from '@/features/finance/components/PaidAmountChoice';
+import { afterPartKey } from '@/features/finance/lib/afterPart';
 
 export type ManualAction =
   | { kind: 'mark_paid'; request: JobPaymentRequest }
@@ -31,7 +34,14 @@ interface Props {
   language: string;
   isSubmitting: boolean;
   onClose: () => void;
-  onMarkPaid: (requestId: string, method: ManualPaymentMethod, note?: string, sendConfirmation?: boolean) => Promise<unknown>;
+  onMarkPaid: (
+    requestId: string,
+    method: ManualPaymentMethod,
+    note?: string,
+    sendConfirmation?: boolean,
+    /** Part of it: what was paid; the rest stays owed as a new payment due. Omitted = all of it. */
+    amountMinor?: number,
+  ) => Promise<unknown>;
   onRefund: (paymentId: string, reason?: string, amountMinor?: number) => Promise<unknown>;
   /** Makes a payment request for the amount and records it as paid. */
   onRecordNew?: (amountMinor: number, method: ManualPaymentMethod, note?: string, sendConfirmation?: boolean) => Promise<unknown>;
@@ -80,6 +90,13 @@ function ManualPaymentForm({ action, language, isSubmitting, onClose, onMarkPaid
   const refundedMinor = request?.payment?.refund_amount_minor ?? 0;
   const remainingMinor = Math.max(paidMinor - refundedMinor, 0);
   const refundMinor = refundAmountToSend(refundAmount, remainingMinor);
+  // "How much did they pay?" (owner, 22 Dec 2026): all of it, or part with the rest still owed.
+  const choiceReleased = useIsReleased()('part_payment_choice');
+  const choosing = choiceReleased && action.kind === 'mark_paid' && request !== null;
+  const [paidMode, setPaidMode] = useState<PaidMode>('all');
+  const [partText, setPartText] = useState('');
+  const partMinor = request && paidMode === 'part' ? paidAmountMinor('part', request.amount_minor, partText) : null;
+  const afterPart = request ? afterPartKey({ classCard: !!request.class_card_id, shopOrder: !!request.shop_order_id }) : null;
 
   const submit = async (e: FormEvent) => {
     e.preventDefault();
@@ -96,7 +113,22 @@ function ManualPaymentForm({ action, language, isSubmitting, onClose, onMarkPaid
         if (refundMinor === null) return;
         await onRefund(request.payment_id, note || undefined, refundMinor);
       } else if (request) {
-        await onMarkPaid(request.id, method, note || undefined, sendConfirmation);
+        if (choosing && paidMode === 'part') {
+          if (partMinor === null) {
+            setError(t('pages.jobs.payments.form.amountInvalid'));
+            return;
+          }
+          // All of it typed as a part is simply all of it.
+          await onMarkPaid(
+            request.id,
+            method,
+            note || undefined,
+            sendConfirmation,
+            partMinor < request.amount_minor ? partMinor : undefined,
+          );
+        } else {
+          await onMarkPaid(request.id, method, note || undefined, sendConfirmation);
+        }
       }
       setNote('');
       onClose();
@@ -133,6 +165,17 @@ function ManualPaymentForm({ action, language, isSubmitting, onClose, onMarkPaid
               <bdi>{request.label}</bdi> · <bdi dir="ltr">{amount}</bdi>
             </p>
           )
+        )}
+        {choosing && request && (
+          <PaidAmountChoice
+            fullMinor={request.amount_minor}
+            currency={request.currency}
+            mode={paidMode}
+            onMode={setPaidMode}
+            partText={partText}
+            onPartText={setPartText}
+            afterPart={afterPart ? t(afterPart) : null}
+          />
         )}
         {isRefund ? (
           <>

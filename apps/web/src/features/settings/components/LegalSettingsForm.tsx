@@ -8,7 +8,7 @@ import { NoInsuranceFormUpdate } from '@/components/legal/NoInsuranceFormUpdate'
 import { LegalPackPanel } from '@/components/legal/LegalPackPanel';
 import { LawyerDocumentsList, packDocumentLabelKey } from '@/components/legal/LawyerDocumentsList';
 import { pdfsAffectedByChange, useLawyerDocuments, type UploadableDoc } from '@/legal/lawyerDocuments';
-import { supabase } from '@/lib/supabase';
+import { saveTenantSettings } from '@/services/tenantSettings';
 import { useTenant } from '@/hooks/useTenant';
 import {
   fieldsForVertical,
@@ -148,8 +148,7 @@ export function LegalSettingsForm() {
       }
       const update: Record<string, unknown> = { legal_profile: clean };
       if (opts.publish !== undefined) update.legal_pages_published = opts.publish;
-      const { error } = await supabase.from('tenants').update(update).eq('id', tenant.id);
-      if (error) throw error;
+      await saveTenantSettings(tenant.id, update);
     },
     onSuccess: async (_d, opts) => {
       // Lawyer-reviewed PDFs don't update with the details: say which ones to replace.

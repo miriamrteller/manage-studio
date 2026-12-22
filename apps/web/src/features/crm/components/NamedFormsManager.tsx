@@ -12,7 +12,7 @@ import {
   suggestFormSlug,
 } from '@shared/index';
 import { Button } from '@/components/ui/button';
-import { supabase } from '@/lib/supabase';
+import { readTenantSetting } from '@/services/tenantSettings';
 import { useTenant } from '@/hooks/useTenant';
 import queryClient from '@/lib/query-client';
 import { useNamedForms } from '../hooks/useNamedForms';
@@ -68,9 +68,7 @@ function useStudioQuestionChoices() {
     queryKey: queryKeys.leadFormConfig(tenant?.id),
     enabled: Boolean(tenant?.id),
     queryFn: async () => {
-      const { data, error } = await supabase.from('tenants').select('lead_form').eq('id', tenant!.id).single();
-      if (error) throw error;
-      return parseLeadFormConfig((data as { lead_form?: unknown } | null)?.lead_form);
+      return parseLeadFormConfig(await readTenantSetting(tenant!.id, 'lead_form'));
     },
   });
   return useMemo(() => {

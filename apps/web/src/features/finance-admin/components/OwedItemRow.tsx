@@ -88,7 +88,9 @@ export function OwedItemRow({ item }: { item: OwedItem }) {
     <li className="space-y-2 py-3" data-testid="owed-item">
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0 text-sm">
-          <p className="font-medium">{item.name || what}</p>
+          <p className="font-medium">
+            {item.restOf && item.name ? t('pages.jobs.payments.rest_of', { label: item.name }) : item.name || what}
+          </p>
           <p className="text-muted-foreground">
             {[item.name ? what : null, item.dueDate ? t('owed.due', { date: owedDate(item.dueDate, i18n.language) }) : item.since ? t('owed.since', { date: owedDate(item.since, i18n.language) }) : null]
               .filter(Boolean)

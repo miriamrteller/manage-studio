@@ -17,7 +17,17 @@ export type PayableItem =
   | { kind: 'monthly'; key: string; engagementId: string; offeringId?: string; name: string; amountMinor: number | null }
   /** What is left of a month (or of the term, period 'term') paid in parts. */
   | { kind: 'part'; key: string; engagementId: string; offeringId?: string; name: string; amountMinor: number; period: string; paidMinor: number; dueMinor: number }
-  | { kind: 'job'; key: string; requestId: string; name: string; amountMinor: number }
+  | {
+      kind: 'job';
+      key: string;
+      requestId: string;
+      name: string;
+      amountMinor: number;
+      /** A class card or shop order: what the customer gets after part of it is paid. */
+      forWhat?: 'class_card' | 'shop_order' | null;
+      /** The rest of a payment due that was paid in part. */
+      restOf?: boolean;
+    }
   | { kind: 'offering'; key: string; offeringId: string; name: string; amountMinor: number | null };
 
 interface EngagementRow extends EngagementDiscountRow {
@@ -51,7 +61,15 @@ function scheduleOf(e: EngagementRow) {
  */
 export function openItemsFrom(
   engagements: EngagementRow[],
-  requests: Array<{ id: string; label: string; amount_minor: number; status: string }>,
+  requests: Array<{
+    id: string;
+    label: string;
+    amount_minor: number;
+    status: string;
+    class_card_id?: string | null;
+    shop_order_id?: string | null;
+    rest_of_request_id?: string | null;
+  }>,
   balances: PartBalanceRow[] = [],
 ): PayableItem[] {
   const items: PayableItem[] = [];
@@ -92,7 +110,15 @@ export function openItemsFrom(
   }
   for (const r of requests) {
     if (isCollectable(r.status)) {
-      items.push({ kind: 'job', key: `job:${r.id}`, requestId: r.id, name: r.label, amountMinor: r.amount_minor });
+      items.push({
+        kind: 'job',
+        key: `job:${r.id}`,
+        requestId: r.id,
+        name: r.label,
+        amountMinor: r.amount_minor,
+        forWhat: r.class_card_id ? 'class_card' : r.shop_order_id ? 'shop_order' : null,
+        restOf: Boolean(r.rest_of_request_id),
+      });
     }
   }
   return items;
@@ -126,14 +152,14 @@ export function useOpenItems(personId: string | null) {
       if (balanceError) throw balanceError;
       const { data: requests, error: requestError } = await supabase
         .from('job_payment_requests')
-        .select('id, label, amount_minor, status, engagement:engagements!inner(person_id)')
+        .select('id, label, amount_minor, status, class_card_id, shop_order_id, rest_of_request_id, engagement:engagements!inner(person_id)')
         .eq('tenant_id', tenant!.id)
         .eq('engagement.person_id', personId!)
         .in('status', COLLECTABLE_JOB_PAYMENT_STATUSES);
       if (requestError) throw requestError;
       return openItemsFrom(
         (engagements ?? []) as unknown as EngagementRow[],
-        (requests ?? []) as unknown as Array<{ id: string; label: string; amount_minor: number; status: string }>,
+        (requests ?? []) as unknown as Parameters<typeof openItemsFrom>[1],
         (balances ?? []) as unknown as PartBalanceRow[],
       );
     },

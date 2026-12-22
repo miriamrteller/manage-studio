@@ -2610,12 +2610,14 @@ export type Database = {
           label: string
           list_amount_minor: number | null
           max_installments: number
+          original_amount_minor: number | null
           overdue_reminder_sent_at: string | null
           paid_at: string | null
           payment_id: string | null
           public_token: string
           refund_note: string | null
           refunded_at: string | null
+          rest_of_request_id: string | null
           sent_at: string | null
           shop_order_id: string | null
           status: string
@@ -2638,12 +2640,14 @@ export type Database = {
           label: string
           list_amount_minor?: number | null
           max_installments?: number
+          original_amount_minor?: number | null
           overdue_reminder_sent_at?: string | null
           paid_at?: string | null
           payment_id?: string | null
           public_token?: string
           refund_note?: string | null
           refunded_at?: string | null
+          rest_of_request_id?: string | null
           sent_at?: string | null
           shop_order_id?: string | null
           status?: string
@@ -2666,12 +2670,14 @@ export type Database = {
           label?: string
           list_amount_minor?: number | null
           max_installments?: number
+          original_amount_minor?: number | null
           overdue_reminder_sent_at?: string | null
           paid_at?: string | null
           payment_id?: string | null
           public_token?: string
           refund_note?: string | null
           refunded_at?: string | null
+          rest_of_request_id?: string | null
           sent_at?: string | null
           shop_order_id?: string | null
           status?: string
@@ -2712,6 +2718,13 @@ export type Database = {
             columns: ["payment_id"]
             isOneToOne: false
             referencedRelation: "payments"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "job_payment_requests_rest_of_request_id_fkey"
+            columns: ["rest_of_request_id"]
+            isOneToOne: false
+            referencedRelation: "job_payment_requests"
             referencedColumns: ["id"]
           },
           {
@@ -8416,6 +8429,17 @@ export type Database = {
           p_wording_version: string
         }
         Returns: number
+      }
+      record_job_request_part: {
+        Args: {
+          p_actor: string
+          p_amount_minor: number
+          p_description: string
+          p_method: string
+          p_paid_at: string
+          p_request_id: string
+        }
+        Returns: Json
       }
       record_legal_acceptance: {
         Args: {

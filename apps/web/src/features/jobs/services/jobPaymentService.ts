@@ -31,6 +31,12 @@ export interface JobPaymentRequest {
   public_token: string;
   refunded_at: string | null;
   created_at: string;
+  /** Paid in part: what it asked for before; amount_minor is then what was received. */
+  original_amount_minor?: number | null;
+  /** The rest of an earlier payment due that was paid in part. */
+  rest_of_request_id?: string | null;
+  class_card_id?: string | null;
+  shop_order_id?: string | null;
   /** Joined from payments (admin only): invoice link + method for the paid row. */
   payment?: {
     id: string;
@@ -63,6 +69,7 @@ export interface JobGalleryState {
 const COLUMNS =
   'id, tenant_id, engagement_id, label, amount_minor, currency, due_date, status, payment_id, ' +
   'sent_at, paid_at, max_installments, public_token, refunded_at, created_at, ' +
+  'original_amount_minor, rest_of_request_id, class_card_id, shop_order_id, ' +
   'payment:payments!job_payment_requests_payment_id_fkey(id, payment_method, invoice_url, external_document_number, status, total_amount_minor, refund_amount_minor)';
 
 async function invoke<T>(name: string, body: Record<string, unknown>, fallback: string): Promise<T> {
@@ -138,10 +145,18 @@ export class JobPaymentService extends BaseService {
     method: ManualPaymentMethod,
     note?: string,
     sendConfirmation?: boolean,
-  ): Promise<{ paymentId: string }> {
+    /** Part of it (owner, 22 Dec 2026): the rest stays owed as a new payment due. */
+    amountMinor?: number,
+  ): Promise<{ paymentId: string; leftMinor?: number }> {
     return invoke(
       'record-job-payment',
-      { request_id: id, method, note, ...(sendConfirmation === false ? { send_confirmation: false } : {}) },
+      {
+        request_id: id,
+        method,
+        note,
+        ...(sendConfirmation === false ? { send_confirmation: false } : {}),
+        ...(amountMinor !== undefined ? { amount_minor: amountMinor } : {}),
+      },
       'Could not record the payment',
     );
   }

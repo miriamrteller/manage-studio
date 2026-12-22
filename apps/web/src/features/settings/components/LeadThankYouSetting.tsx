@@ -5,7 +5,7 @@ import { SUPPORTED_LANGUAGES } from '@shared/i18n/languages';
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { Button } from '@/components/ui/button';
 import { FormInput, FormTextarea } from '@/components/ui/form';
-import { supabase } from '@/lib/supabase';
+import { readTenantSetting, saveTenantSettings } from '@/services/tenantSettings';
 import { useTenant } from '@/hooks/useTenant';
 import queryClient from '@/lib/query-client';
 
@@ -59,9 +59,7 @@ export function LeadThankYouSetting() {
     queryKey: queryKeys.leadThankYou(tenant?.id),
     enabled: Boolean(tenant?.id),
     queryFn: async () => {
-      const { data, error } = await supabase.from('tenants').select('lead_thank_you').eq('id', tenant!.id).single();
-      if (error) throw error;
-      return (data as { lead_thank_you?: unknown } | null)?.lead_thank_you ?? {};
+      return (await readTenantSetting(tenant!.id, 'lead_thank_you')) ?? {};
     },
   });
 
@@ -73,8 +71,7 @@ export function LeadThankYouSetting() {
 
   const save = useMutation({
     mutationFn: async (next: LeadThankYou) => {
-      const { error } = await supabase.from('tenants').update({ lead_thank_you: next as never }).eq('id', tenant!.id);
-      if (error) throw error;
+      await saveTenantSettings(tenant!.id, { lead_thank_you: next });
     },
     onSuccess: async () => {
       setMessage(t('settings.lead_thank_you.saved'));

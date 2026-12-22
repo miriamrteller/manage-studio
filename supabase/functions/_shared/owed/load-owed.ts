@@ -12,7 +12,7 @@ import { resolveMonthAmount } from "../payments/month-amount.ts";
 import { COLLECTABLE_JOB_PAYMENT_STATUSES } from "../email-dist/jobPaymentRequestState.js";
 
 const REQUEST_COLUMNS =
-  "id, label, amount_minor, currency, status, due_date, sent_at, created_at, public_token, class_card_id, shop_order_id, " +
+  "id, label, amount_minor, currency, status, due_date, sent_at, created_at, public_token, class_card_id, shop_order_id, rest_of_request_id, " +
   "engagement:engagements!inner(id, person_id, person:people(name), offering:offerings(name))";
 
 const ENGAGEMENT_COLUMNS =
