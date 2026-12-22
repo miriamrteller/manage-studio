@@ -11,7 +11,14 @@ import { ChangeLoginEmailDialog } from '@/components/shared/ChangeLoginEmail';
  * It opens a short list: messages and reminders, password, login email.
  * The contact-preferences dialog stays with the page, which opens it from other places too.
  */
-export function AccountMenu({ onPreferences }: { onPreferences: () => void }) {
+export function AccountMenu({
+  onPreferences,
+  onDetails,
+}: {
+  onPreferences: () => void;
+  /** My details (consents), where the page offers it (audit C16). */
+  onDetails?: () => void;
+}) {
   const { t } = useTranslation();
   const [open, setOpen] = useState(false);
   const [passwordOpen, setPasswordOpen] = useState(false);
@@ -56,6 +63,17 @@ export function AccountMenu({ onPreferences }: { onPreferences: () => void }) {
           id={listId}
           className='absolute end-0 z-20 mt-1 min-w-[14rem] rounded-md border border-gray-200 bg-white p-1 shadow-lg'
         >
+          {onDetails && (
+            <li>
+              <button
+                type='button'
+                className='w-full rounded px-3 py-2 text-start text-sm hover:bg-gray-100'
+                onClick={pick(onDetails)}
+              >
+                {t('pages.portal.my_details')}
+              </button>
+            </li>
+          )}
           <li>
             <button
               type='button'

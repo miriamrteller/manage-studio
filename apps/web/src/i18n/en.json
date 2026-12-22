@@ -1696,7 +1696,6 @@
       "subtitle": "View your classes, your children's enrolments, and payment history.",
       "children_heading": "My children",
       "myself_heading": "Myself",
-      "myself_dob_missing": "Add your date of birth when registering for an adult class.",
       "myself_setup_required": "Complete your profile to register yourself for adult classes.",
       "myself_setup_cta": "Complete profile",
       "enrolments_for_self": "My enrolments",
@@ -1786,7 +1785,9 @@
         "error_current_invalid": "Current password is incorrect",
         "error_no_email": "No email on your account — contact the studio for help.",
         "error_save": "We couldn't save your password. Please try again."
-      }
+      },
+      "my_details": "My details",
+      "enrol_someone_else": "Enrol someone else"
     },
     "waivers": {
       "title": "Forms to sign",
@@ -5176,7 +5177,9 @@
       "save": "Save consents",
       "admin_note": "Record a change only on the person's own instruction (e.g. a written request). Every change is kept in the history.",
       "portal_heading": "Consents",
-      "portal_hint": "Choose what you agree to. You can change this at any time; marketing can also be stopped from the link in any marketing message."
+      "portal_hint": "Choose what you agree to. You can change this at any time; marketing can also be stopped from the link in any marketing message.",
+      "saved_photo_summary": "Photo and video choices for {{name}}, as saved before: {{allowed}} of {{total}} uses allowed.",
+      "change": "Change"
     },
     "unsubscribe": {
       "working": "Unsubscribing…",
@@ -6634,6 +6637,10 @@
         "title": "All automatic emails in one place",
         "body": "The emails OpalSwift sends by itself, for quotes and for classes, are now switched on and off in one place.",
         "action": "The quote emails have moved from the bottom of Quotes to Notifications › Automatic emails."
+      },
+      "tidier_parent_account": {
+        "title": "A simpler account page for parents",
+        "body": "Parents see one Enrol button for each child, how much is still to pay with a Pay button, and their photo and marketing choices under My account › My details. Choices saved there are filled in when they enrol."
       }
     }
   },
