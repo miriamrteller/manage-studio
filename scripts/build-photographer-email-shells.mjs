@@ -54,12 +54,16 @@ const { renderEmailTemplate } = await import(
   pathToFileURL(join(root, 'packages/shared/dist/email/render-template.js')).href,
 );
 
-const strings = {
-  en: JSON.parse(readFileSync(join(root, 'packages/shared/src/i18n/email-templates-en.json'), 'utf8')),
-  he: JSON.parse(readFileSync(join(root, 'packages/shared/src/i18n/email-templates-he.json'), 'utf8')),
+const readStrings = (name) => JSON.parse(readFileSync(join(root, `packages/shared/src/i18n/${name}.json`), 'utf8'));
+const strings = { en: readStrings('email-templates-en'), he: readStrings('email-templates-he') };
+/** The photographer's own wording (shoot); every other studio gets the base wording. */
+const photographerStrings = {
+  en: readStrings('email-templates-photographer-en'),
+  he: readStrings('email-templates-photographer-he'),
 };
+const PHOTOGRAPHER_TEMPLATES = Object.keys(TEMPLATES).filter((name) => photographerStrings.en[name]);
 
-async function renderShell(templateName, language, include = []) {
+async function renderShell(templateName, language, include = [], vertical = null) {
   const optional = OPTIONAL[templateName] ?? new Set();
   const variables = Object.fromEntries(
     TEMPLATES[templateName]
@@ -73,6 +77,7 @@ async function renderShell(templateName, language, include = []) {
     tenantColors: { primary_color: BUILD_PRIMARY, accent_color: BUILD_ACCENT },
     variables,
     subject: 'unused',
+    vertical,
   });
   const branded = await brandShellHtml(html, root, BUILD_PRIMARY, BUILD_ACCENT);
   return branded
@@ -106,6 +111,29 @@ for (const [templateName, variants] of Object.entries(VARIANTS)) {
   }
 }
 
+const photographerShells = {};
+const photographerSubjects = {};
+const photographerVariantShells = {};
+for (const templateName of PHOTOGRAPHER_TEMPLATES) {
+  photographerShells[templateName] = {
+    en: await renderShell(templateName, 'en', [], 'photographer'),
+    he: await renderShell(templateName, 'he', [], 'photographer'),
+  };
+  photographerSubjects[templateName] = {
+    en: photographerStrings.en[templateName].subject ?? strings.en[templateName].subject,
+    he: photographerStrings.he[templateName].subject ?? strings.he[templateName].subject,
+  };
+  const variants = VARIANTS[templateName];
+  if (!variants) continue;
+  photographerVariantShells[templateName] = {};
+  for (const [variant, include] of Object.entries(variants)) {
+    photographerVariantShells[templateName][variant] = {
+      en: await renderShell(templateName, 'en', include, 'photographer'),
+      he: await renderShell(templateName, 'he', include, 'photographer'),
+    };
+  }
+}
+
 const placeholders = Object.fromEntries(
   [...new Set(Object.values(TEMPLATES).flat())].map((name) => [name, placeholder(name)]),
 );
@@ -129,6 +157,13 @@ export const PHOTOGRAPHER_EMAIL_SHELLS: Record<PhotographerEmailKey, Record<Lang
 export const PHOTOGRAPHER_EMAIL_VARIANTS: Partial<Record<PhotographerEmailKey, Record<string, readonly string[]>>> = ${JSON.stringify(VARIANTS, null, 2)};
 
 export const PHOTOGRAPHER_EMAIL_VARIANT_SHELLS: Partial<Record<PhotographerEmailKey, Record<string, Record<Language, string>>>> = ${JSON.stringify(variantShells, null, 2)};
+
+/** Photographer studios' own wording (shoot): the same emails with email-templates-photographer-*.json on top. */
+export const PHOTOGRAPHER_WORDING_SUBJECTS: Partial<Record<PhotographerEmailKey, Record<Language, string>>> = ${JSON.stringify(photographerSubjects, null, 2)};
+
+export const PHOTOGRAPHER_WORDING_SHELLS: Partial<Record<PhotographerEmailKey, Record<Language, string>>> = ${JSON.stringify(photographerShells, null, 2)};
+
+export const PHOTOGRAPHER_WORDING_VARIANT_SHELLS: Partial<Record<PhotographerEmailKey, Record<string, Record<Language, string>>>> = ${JSON.stringify(photographerVariantShells, null, 2)};
 
 function escapeHtml(value: string): string {
   return value

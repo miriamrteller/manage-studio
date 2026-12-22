@@ -1,0 +1,37 @@
+{
+  "quote_sent": {
+    "shoot_date_label": "Shoot date"
+  },
+  "booking_confirmed": {
+    "body": "Thank you for accepting the quote. Your shoot is booked! Payment details will follow in a separate message.",
+    "shoot_date_label": "Shoot date",
+    "body_next_steps": "Thank you for accepting the quote. Your shoot is booked! To finish, please:"
+  },
+  "shoot_reminder": {
+    "subject": "Reminder: your shoot with {schoolName}",
+    "preview": "Your shoot with {schoolName} is coming up",
+    "body": "A quick reminder that your shoot is coming up in two days.",
+    "details_heading": "Shoot details"
+  },
+  "shoot_thank_you": {
+    "body": "Thank you for the shoot! We are editing your photos now and will let you know as soon as your gallery is ready."
+  },
+  "shoot_cancelled": {
+    "subject": "Your shoot with {schoolName} is cancelled",
+    "preview": "Your shoot with {schoolName} is cancelled",
+    "body": "Your shoot with us has been cancelled. Any payment links we sent you for it no longer work.",
+    "details_heading": "Cancelled shoot"
+  },
+  "review_request": {
+    "subject": "How was your shoot with {schoolName}?",
+    "preview": "How was your shoot with {schoolName}?",
+    "body": "We hope you're enjoying your photos! If you have a minute, a few words about your experience would mean a lot to us and help others find us."
+  },
+  "contract_signed_client": {
+    "shoot_date_label": "Shoot date"
+  },
+  "contract_signed_studio": {
+    "body": "{clientName} has signed the shoot contract. Download the signed PDF with the button below or from the shoot page at any time.",
+    "shoot_date_label": "Shoot date"
+  }
+}
