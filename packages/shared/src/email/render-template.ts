@@ -51,10 +51,12 @@ export interface RenderEmailTemplateInput {
   };
   stringOverrides?: Record<string, unknown> | null;
   /**
-   * The studio's vertical (tenants.skin). Names the document a client signs:
-   * health declaration (dance), contract (photographer) or form (others).
+   * The studio's vertical (tenants.skin). With healthDeclarations, names the document a client
+   * signs (formDocumentForStudio): health declaration, contract or form.
    */
   vertical?: string | null;
+  /** tenants.health_declaration: the studio's own Forms to sign setting (NULL: its skin's default). */
+  healthDeclarations?: boolean | null;
   /** Template-specific fields (snake_case from edge payloads) */
   variables?: Record<string, unknown>;
   subject?: string;
@@ -94,8 +96,9 @@ function mergeTemplateStrings(
   templateName: EmailTemplateName,
   overrides: Record<string, unknown> | null | undefined,
   vertical?: string | null,
+  healthDeclarations?: boolean | null,
 ): Record<string, unknown> {
-  const base = getStudioEmailStrings(language, templateName, vertical);
+  const base = getStudioEmailStrings(language, templateName, vertical, healthDeclarations);
   return deepMergeStrings(base, overrides ?? undefined);
 }
 
@@ -392,6 +395,7 @@ export async function renderEmailTemplate(
     input.templateName,
     input.stringOverrides,
     input.vertical,
+    input.healthDeclarations,
   );
 
   const rawColors = input.tenantColors

@@ -26,6 +26,7 @@ import { majorToMinor, minorToMajor } from '@shared/money';
 import { currencyOf } from '@shared/currency';
 import { DEFAULT_CURRENCY } from '@shared/currency';
 import { packageBookingMode } from '@shared/packageBooking';
+import { USUAL_DEPOSIT_PERCENT } from '@shared/jobPayments';
 import { useIsReleased } from '@/features/whats-new/useEarlyFeatures';
 
 /** A new package from Ask OpalSwift: every field optional and still editable. */
@@ -62,10 +63,9 @@ interface ServiceFormState {
   deposit_percent: number;
   /** How clients book this package (projects studios). */
   booking_mode: 'book' | 'quote';
+  /** Booked at a time: pay the deposit when booking (true) or the full price (false). */
+  pay_deposit: boolean;
 }
-
-/** The deposit quotes use unless a package says otherwise (quoteDraft's default). */
-const USUAL_DEPOSIT_PERCENT = 30;
 
 const EMPTY_FORM: ServiceFormState = {
   id: null,
@@ -80,6 +80,7 @@ const EMPTY_FORM: ServiceFormState = {
   price_display: 'show',
   deposit_percent: USUAL_DEPOSIT_PERCENT,
   booking_mode: 'quote',
+  pay_deposit: false,
 };
 
 export default function BookingServicesPage() {
@@ -98,6 +99,8 @@ export default function BookingServicesPage() {
   // Projects studios choose per package: pick a time, or ask for a quote (owner, 22 Dec 2026).
   const isReleased = useIsReleased();
   const chooseMode = projects && appointments && isReleased('package_booking_mode');
+  // Packages booked at a time can take a deposit when booking (owner, 22 Dec 2026, step 3).
+  const depositAtBooking = isReleased('booking_deposit');
 
   const [form, setForm] = useState<ServiceFormState | null>(null);
   // Ask OpalSwift's "Fill it in for me" lands here with a new package filled in; the admin saves it.
@@ -141,6 +144,7 @@ export default function BookingServicesPage() {
       deposit_percent: svc.deposit_percent ?? USUAL_DEPOSIT_PERCENT,
       // Starts on what the package does today (owner, 22 Dec 2026).
       booking_mode: packageBookingMode(svc, projects) === 'quote' ? 'quote' : 'book',
+      pay_deposit: svc.booking_deposit,
     });
   }
 
@@ -148,10 +152,19 @@ export default function BookingServicesPage() {
     setForm((prev) => (prev ? { ...prev, ...patch } : prev));
   }
 
+  /** The package is booked at a time online, so it can take a deposit when booking. */
+  function choosesPayment(f: ServiceFormState): boolean {
+    if (!depositAtBooking) return false;
+    if (chooseMode) return f.booking_mode === 'book';
+    return instantBooking && f.online_booking;
+  }
+
   async function handleSave() {
     if (!tenant?.id || !form) return;
     setSaving(true);
     setStatus(null);
+    const showsPay = choosesPayment(form);
+    const showsDeposit = projects || (showsPay && form.pay_deposit);
     try {
       const input = {
         name: form.name.trim(),
@@ -167,7 +180,8 @@ export default function BookingServicesPage() {
             ? { quote_request: true }
             : { quote_request: false, online_booking: true }
           : {}),
-        ...(projects
+        ...(showsPay ? { booking_deposit: form.pay_deposit } : {}),
+        ...(showsDeposit
           ? { deposit_percent: Math.min(100, Math.max(0, Math.round(form.deposit_percent || 0))) }
           : {}),
         ...(photoShop ? { photos_included: Math.max(0, Math.floor(form.photos_included || 0)) } : {}),
@@ -260,6 +274,9 @@ export default function BookingServicesPage() {
                     ? t('scheduling.services.enquiry_only')
                     : null,
                   chooseMode ? t(`scheduling.services.mode_${packageBookingMode(svc, projects)}_short`) : null,
+                  depositAtBooking && svc.booking_deposit && packageBookingMode(svc, projects) === 'book'
+                    ? t('scheduling.services.pay_deposit_short', { percent: svc.deposit_percent ?? USUAL_DEPOSIT_PERCENT })
+                    : null,
                 ]
                   .filter(Boolean)
                   .join(' · ')}
@@ -295,7 +312,7 @@ export default function BookingServicesPage() {
                 onChange={(e) => patchForm({ price_major: Number(e.target.value) })}
               />
             </Field>
-            {projects && (
+            {(projects || (choosesPayment(form) && form.pay_deposit)) && (
               <Field label={t('scheduling.services.deposit_percent')} hint={t('scheduling.services.deposit_percent_hint')}>
                 <Input
                   type="number"
@@ -359,6 +376,28 @@ export default function BookingServicesPage() {
               </label>
               <p className="text-sm text-gray-500">{t('scheduling.services.online_booking_hint')}</p>
             </div>
+          )}
+          {choosesPayment(form) && (
+            <fieldset className="space-y-2" data-testid="booking-pay">
+              <legend className="text-sm font-medium">{t('scheduling.services.pay_when_booking')}</legend>
+              {([false, true] as const).map((deposit) => (
+                <label key={String(deposit)} className="flex items-start gap-2 rounded-md border border-gray-200 p-3">
+                  <input
+                    type="radio"
+                    name="pay_deposit"
+                    className="mt-1"
+                    checked={form.pay_deposit === deposit}
+                    onChange={() => patchForm({ pay_deposit: deposit })}
+                  />
+                  <span className="text-sm font-medium">
+                    {t(deposit ? 'scheduling.services.pay_deposit' : 'scheduling.services.pay_full')}
+                    <small className="block text-sm font-normal text-gray-500">
+                      {t(deposit ? 'scheduling.services.pay_deposit_hint' : 'scheduling.services.pay_full_hint')}
+                    </small>
+                  </span>
+                </label>
+              ))}
+            </fieldset>
           )}
           <details className="rounded-md border border-gray-200 p-3">
             <summary className="cursor-pointer text-sm font-medium">{t('studio_setup.filled_for_you')}</summary>

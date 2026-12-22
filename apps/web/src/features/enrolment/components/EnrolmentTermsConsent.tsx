@@ -1,16 +1,20 @@
-import { useState, type ReactNode } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/button';
 import { useTenant } from '@/hooks/useTenant';
+import { useWorkModes } from '@/hooks/useWorkModes';
 import { recordLegalAcceptance } from '@/legal/acceptance';
 import { legalTextVersion } from '@/legal/render';
 import {
   MARKETING_KINDS,
   PHOTO_KINDS,
   recordConsents,
+  usePersonConsents,
+  photoConsentMode,
   type ConsentState,
 } from '@/legal/consents';
+import { useIsReleased } from '@/features/whats-new/useEarlyFeatures';
 import { legalHasEnrolmentTerms, useLegalDocument } from '@/legal/useLegalDocument';
 import { useLegalLinks } from '@/legal/useLegalLinks';
 import { isInternalLegalLink } from '@/lib/legalLinks';
@@ -60,6 +64,7 @@ export function EnrolmentTermsConsent({
 }: EnrolmentTermsConsentProps) {
   const { t } = useTranslation();
   const tenant = useTenant();
+  const workModes = useWorkModes();
   const links = useLegalLinks();
   const terms = useLegalDocument('enrolment-terms');
   const privacy = useLegalDocument('studio-privacy');
@@ -71,8 +76,23 @@ export function EnrolmentTermsConsent({
 
   const legal = terms.legal;
   const termsApply = !!tenant && !!links.terms && (legal ? legalHasEnrolmentTerms(legal) : true);
-  const photoApplies = !!studentPersonId && legal?.vertical !== 'photographer';
+  // Enrolment is for a class, so the class photo uses apply (audit N4: never decided by the skin).
+  const photoApplies = !!studentPersonId && photoConsentMode(workModes) === 'class';
   const marketingApplies = !!studentPersonId;
+
+  // Photo choices already saved for this person are filled in, with a one-line summary and
+  // "Change" (audit C17). Nothing is asked twice; the parent can still change them here.
+  const prefillSaved = useIsReleased()('tidier_parent_account');
+  const saved = usePersonConsents(prefillSaved && photoApplies ? studentPersonId : null);
+  const savedPhoto =
+    saved.data && PHOTO_KINDS.every((kind) => saved.data[kind] !== undefined) ? saved.data : null;
+  const [changingPhoto, setChangingPhoto] = useState(false);
+  useEffect(() => {
+    if (!savedPhoto) return;
+    setPhoto(Object.fromEntries(PHOTO_KINDS.map((kind) => [kind, savedPhoto[kind] === true])));
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- fill once, when the saved choices arrive
+  }, [saved.data]);
+  const photoUnchanged = !!savedPhoto && PHOTO_KINDS.every((kind) => (photo[kind] === true) === (savedPhoto[kind] === true));
 
   if (!tenant || done || (!termsApply && !photoApplies && !marketingApplies)) return <>{children}</>;
 
@@ -118,7 +138,8 @@ export function EnrolmentTermsConsent({
       }
       if (studentPersonId) {
         const items = [
-          ...(photoApplies ? PHOTO_KINDS.map((kind) => ({ kind, granted: photo[kind] === true })) : []),
+          // Saved choices left as they were are not recorded again.
+          ...(photoApplies && !photoUnchanged ? PHOTO_KINDS.map((kind) => ({ kind, granted: photo[kind] === true })) : []),
           // Record only channels the person opted in to; not ticking isn't a "no" to store.
           ...MARKETING_KINDS.filter((kind) => marketing[kind] === true).map((kind) => ({ kind, granted: true })),
         ];
@@ -165,7 +186,21 @@ export function EnrolmentTermsConsent({
         </label>
       )}
 
-      {photoApplies && (
+      {photoApplies && savedPhoto && !changingPhoto && (
+        <p className="text-sm">
+          {/* [[LAWYER: confirm]] summary of saved photo consents at enrolment (AWAITING-LAWYER-REVIEW). */}
+          {t('legal.consents.saved_photo_summary', {
+            name: studentName ?? '',
+            allowed: PHOTO_KINDS.filter((kind) => photo[kind] === true).length,
+            total: PHOTO_KINDS.length,
+          })}{' '}
+          <button type="button" className="underline" onClick={() => setChangingPhoto(true)}>
+            {t('legal.consents.change')}
+          </button>
+        </p>
+      )}
+
+      {photoApplies && (!savedPhoto || changingPhoto) && (
         <ConsentCheckboxes
           legend={t('legal.consents.photo_legend')}
           hint={t('legal.consents.photo_hint')}

@@ -16,7 +16,7 @@ import {
   type PackDocument,
   type UploadableDoc,
 } from '@/legal/lawyerDocuments';
-import { signedDocNoun } from '@/legal/packWording';
+import { signedDocNoun, type SignedFormsOwner } from '@/legal/packWording';
 import { studioRenderContext, type TenantLegalProfile } from '@/legal/useLegalDocument';
 import { prepareLegalMarkdown, tokenizeKnownValues } from '@/legal/render';
 import { loadLegalTemplate } from '@/legal/templates';
@@ -25,8 +25,8 @@ import { localeFor } from '@shared/format';
 import { languageOf, type Language } from '@shared/i18n/languages';
 
 /** i18n key of a pack document's name. */
-export function packDocumentLabelKey(doc: PackDocument, vertical: string | null | undefined): string {
-  return doc === 'signed-forms' ? `legal.lawyer.forms_title.${signedDocNoun(vertical)}` : `legal.docs.${doc.replace('-', '_')}`;
+export function packDocumentLabelKey(doc: PackDocument, owner: SignedFormsOwner | null | undefined): string {
+  return doc === 'signed-forms' ? `legal.lawyer.forms_title.${signedDocNoun(owner)}` : `legal.docs.${doc.replace('-', '_')}`;
 }
 
 /**
@@ -114,7 +114,7 @@ export function LawyerDocumentsList({ legal }: { legal: TenantLegalProfile }) {
           return (
             <li key={doc} className="space-y-2 p-3">
               <div className="flex flex-wrap items-baseline justify-between gap-2">
-                <span className="font-medium">{t(packDocumentLabelKey(doc, legal.vertical))}</span>
+                <span className="font-medium">{t(packDocumentLabelKey(doc, legal))}</span>
                 <span
                   className={status.kind === 'reviewed' ? 'text-sm text-green-800' : 'text-sm text-amber-800'}
                   data-testid={`status-${doc}`}

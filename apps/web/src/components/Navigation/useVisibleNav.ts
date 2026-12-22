@@ -8,6 +8,7 @@ import { useBookingEnabled } from '@/features/scheduling/useBookingEnabled';
 import { useIsReleased } from '@/features/whats-new/useEarlyFeatures';
 import { useNavItems } from './useNavItems';
 import { foldBookingsIntoProjects, type NavEntry, type NavItem } from './navigationConfig';
+import { CLIENT_PORTAL_PATH } from '@shared/appPaths';
 
 /**
  * The menu the signed-in person sees, with the studio's own words. Shared by the sidebar and
@@ -68,6 +69,9 @@ export function useVisibleNav() {
             : t(item.labelKey);
         case '/admin/settings/waivers':
           return vertical === 'photographer' ? t('nav.contracts') : t(item.labelKey);
+        case CLIENT_PORTAL_PATH:
+          // A client without classes opens their bookings page: the menu uses its title (audit C21).
+          return profile.teachesClasses ? t(item.labelKey) : t('pages.client_portal.title');
         case '/admin/people/families':
           return labels.account.plural;
         case '/admin/classes/levels':

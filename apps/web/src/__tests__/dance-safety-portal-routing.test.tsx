@@ -209,7 +209,8 @@ describe.each<FakeTenantKind>(['dance', 'generic', 'none'])(
       expect(screen.getByRole('button', { name: baseValue('pages.portal.enrol_new') })).toBeInTheDocument();
       expect(screen.getByText('Little Dancer')).toBeInTheDocument();
       expect(screen.getByText('Ballet 1')).toBeInTheDocument();
-      expect(screen.getByText(baseValue('pages.portal.myself_dob_missing'))).toBeInTheDocument();
+      // No standing "add your date of birth" note (audit C23): an adult class asks for it.
+      expect(screen.queryByText('Add your date of birth when registering for an adult class.')).toBeNull();
       // EnrolmentRow is main's again: no job payments / gallery card, even on a services preset.
       expect(screen.queryByTestId('gallery-card')).toBeNull();
       expect(screen.queryByText(baseValue('pages.client_portal.shoots_heading'))).toBeNull();
@@ -265,7 +266,6 @@ describe('PortalDashboard — photographer tenant renders ClientPortal', () => {
     fireEvent.click(screen.getByRole('tab', { name: 'My shoots' }));
     expect(screen.queryByRole('button', { name: baseValue('pages.portal.add_child') })).toBeNull();
     expect(screen.queryByRole('button', { name: baseValue('pages.portal.enrol_new') })).toBeNull();
-    expect(screen.queryByText(baseValue('pages.portal.myself_dob_missing'))).toBeNull();
     expect(screen.queryByText(new RegExp(baseValue('form.person.date_of_birth')))).toBeNull();
     const main = screen.getByRole('heading', { level: 1 }).closest('div.space-y-8') as HTMLElement;
     expect(main.textContent).not.toMatch(/child|enrol|class|student|waiver/i);

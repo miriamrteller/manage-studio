@@ -129,13 +129,6 @@ export const WAIVER_REMINDER_SUBJECTS: Record<
   Record<WaiverReminderDocumentKind, Record<WaiverReminderUrgency, string>>
 > = ${JSON.stringify(subjects, null, 2)} as const;
 
-/** Same mapping as formDocumentForVertical in packages/shared/src/i18n/email.ts. */
-export function waiverReminderDocumentKind(vertical: string | null | undefined): WaiverReminderDocumentKind {
-  if (vertical === 'dance-studio') return 'health_declaration';
-  if (vertical === 'photographer') return 'contract';
-  return 'form';
-}
-
 /** Fill {className} / {schoolName} / {studioName} in a subject line. */
 export function fillWaiverReminderSubject(
   template: string,

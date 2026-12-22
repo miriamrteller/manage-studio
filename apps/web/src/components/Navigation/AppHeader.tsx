@@ -75,12 +75,17 @@ export function AppHeader() {
               <Bell size={20} aria-hidden />
             </Button>
           )}
-          <Button variant="outline" size="sm" onClick={toggleLanguage} aria-label={t('common.language')} className={c.pill}>
-            {language === 'he' && '🇬🇧 English'}
-            {language === 'en' && '🇮🇱 עברית'}
-          </Button>
+          {/* Phones, signed in: language and log out are in the menu, so the studio's name fits (audit C24). */}
+          {(isPinned || !user) && (
+            <Button variant="outline" size="sm" onClick={toggleLanguage} aria-label={t('common.language')} className={c.pill}>
+              {language === 'he' && '🇬🇧 English'}
+              {language === 'en' && '🇮🇱 עברית'}
+            </Button>
+          )}
           {user ? (
+            isPinned && (
             <Button variant={c.action} size="sm" onClick={handleLogout} className={soft ? c.pill : undefined} aria-label={t('nav.logout')}>{t('nav.logout')}</Button>
+            )
           ) : (
             <Button variant={c.action} size="sm" onClick={() => navigate('/login')} className={soft ? c.pill : undefined} aria-label={t('nav.login')}>{t('nav.login')}</Button>
           )}

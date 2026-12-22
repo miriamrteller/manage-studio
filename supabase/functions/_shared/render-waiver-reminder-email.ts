@@ -1,4 +1,5 @@
-import { applyWaiverReminderShell, fillWaiverReminderSubject, WAIVER_REMINDER_SHELLS, WAIVER_REMINDER_SUBJECTS, waiverReminderDocumentKind } from "./waiver-reminder-email-shells/generated.ts";
+import { applyWaiverReminderShell, fillWaiverReminderSubject, WAIVER_REMINDER_SHELLS, WAIVER_REMINDER_SUBJECTS } from "./waiver-reminder-email-shells/generated.ts";
+import { formDocumentForStudio } from "./email-dist/legal/signed-template.js";
 import { applyEmailBrand } from "./email-brand.ts";
 import { localeFor } from "./email-dist/format.js";
 import { languageOf, type Language } from "./email-dist/i18n/languages.js";
@@ -6,8 +7,10 @@ import { languageOf, type Language } from "./email-dist/i18n/languages.js";
 export interface RenderWaiverReminderInput {
   language: Language;
   schoolName: string;
-  /** tenants.skin: dance studios say health declaration, photographers say contract. */
+  /** tenants.skin; with healthDeclarations names the form (formDocumentForStudio). */
   vertical?: string | null;
+  /** tenants.health_declaration: the studio's own Forms to sign setting (NULL: its skin's default). */
+  healthDeclarations?: boolean | null;
   recipientName: string;
   className: string;
   signUrl: string;
@@ -36,7 +39,7 @@ function formatDeadline(deadlineDate: string | undefined, language: Language): s
  */
 export function renderWaiverReminderHtml(input: RenderWaiverReminderInput): { html: string; subject: string } {
   const language: Language = languageOf(input.language);
-  const kind = waiverReminderDocumentKind(input.vertical);
+  const kind = formDocumentForStudio(input.vertical, { healthDeclarations: input.healthDeclarations });
   const urgency = input.isUrgent ? "urgent" : "normal";
   const shell = WAIVER_REMINDER_SHELLS[language][kind][urgency];
 

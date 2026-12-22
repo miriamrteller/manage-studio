@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useQueryClient } from '@tanstack/react-query';
 import { Button } from '@/components/ui/button';
@@ -26,6 +26,12 @@ export interface PersonConsentPanelProps {
   isMinor?: boolean;
   source: Extract<ConsentSource, 'admin' | 'portal'>;
   title?: string;
+  /**
+   * Several people saved with one button (audit C16, My details): the panel hands its save
+   * to the parent form instead of showing its own Save. The function resolves true when it
+   * recorded a change.
+   */
+  register?: (personId: string, save: (() => Promise<boolean>) | null) => void;
 }
 
 /**
@@ -43,6 +49,7 @@ export function PersonConsentPanel({
   isMinor = false,
   source,
   title,
+  register,
 }: PersonConsentPanelProps) {
   const { t } = useTranslation();
   const lang = useLegalLang();
@@ -62,9 +69,9 @@ export function PersonConsentPanel({
   const photoKinds: ConsentKind[] = photographer ? ['portfolio'] : PHOTO_KINDS;
   const vars = { student: personName, studio: studioName };
 
-  const save = async () => {
-    if (!current) return;
-    // Record only what changed (or was never recorded and is now ticked).
+  // Record only what changed (or was never recorded and is now ticked).
+  const changes = (): Array<{ kind: ConsentKind; granted: boolean }> => {
+    if (!current) return [];
     const items: Array<{ kind: ConsentKind; granted: boolean }> = [];
     for (const kind of photoKinds) {
       const next = photo[kind] === true;
@@ -76,16 +83,36 @@ export function PersonConsentPanel({
         if (current[kind] !== next && !(current[kind] === undefined && !next)) items.push({ kind, granted: next });
       }
     }
-    if (items.length === 0) {
+    return items;
+  };
+
+  const persist = async (): Promise<boolean> => {
+    const items = changes();
+    if (items.length === 0) return false;
+    await recordConsents({ tenantId, personId, items, lang, vars, source });
+    await queryClient.invalidateQueries({ queryKey: ['person-consents', personId] });
+    await queryClient.invalidateQueries({ queryKey: ['person', personId] });
+    return true;
+  };
+
+  // The latest persist, for a parent form's one Save.
+  const persistRef = useRef(persist);
+  persistRef.current = persist;
+  useEffect(() => {
+    if (!register) return;
+    register(personId, () => persistRef.current());
+    return () => register(personId, null);
+  }, [register, personId]);
+
+  const save = async () => {
+    if (changes().length === 0) {
       setMessage(t('legal.consents.no_changes'));
       return;
     }
     setSaving(true);
     setMessage(null);
     try {
-      await recordConsents({ tenantId, personId, items, lang, vars, source });
-      await queryClient.invalidateQueries({ queryKey: ['person-consents', personId] });
-      await queryClient.invalidateQueries({ queryKey: ['person', personId] });
+      await persist();
       setMessage(t('legal.consents.saved'));
     } catch (err) {
       setMessage(friendlyError(err, t));
@@ -118,14 +145,16 @@ export function PersonConsentPanel({
         />
       )}
       {source === 'admin' && <p className="text-xs text-muted-foreground">{t('legal.consents.admin_note')}</p>}
-      {message && (
+      {!register && message && (
         <p className="text-sm" role="status">
           {message}
         </p>
       )}
-      <Button type="button" variant="secondary" disabled={saving} onClick={() => void save()}>
-        {t('legal.consents.save')}
-      </Button>
+      {!register && (
+        <Button type="button" variant="secondary" disabled={saving} onClick={() => void save()}>
+          {t('legal.consents.save')}
+        </Button>
+      )}
     </section>
   );
 }

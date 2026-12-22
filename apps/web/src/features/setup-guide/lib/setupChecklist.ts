@@ -56,18 +56,12 @@ export const EMPTY_FACTS: SetupFacts = {
 
 export type SetupFlavour = 'dance' | 'photographer' | 'general';
 
+/** Wording only (the legal row's title): which rows show comes from the ticks (rowsForModes). */
 export function setupFlavour(vertical: string | null | undefined): SetupFlavour {
   if (vertical === 'dance-studio') return 'dance';
   if (vertical === 'photographer') return 'photographer';
   return 'general';
 }
-
-/** Row order per kind of studio. "Connect online payments" is added after "payments" only for studios on online payment. Dance follows the order the owner must build things in. */
-const ROWS: Record<SetupFlavour, readonly SetupRowId[]> = {
-  dance: ['branding', 'levels', 'season', 'classes', 'payments', 'legal', 'test_enrolment'],
-  photographer: ['branding', 'packages', 'payments', 'legal', 'leads', 'first_quote'],
-  general: ['branding', 'offerings', 'payments', 'legal', 'leads'],
-};
 
 export interface SetupRow {
   id: SetupRowId;
@@ -125,12 +119,9 @@ export function rowsForModes(modes: SetupModes): SetupRowId[] {
   return rows;
 }
 
-export function buildSetupRows(
-  vertical: string | null | undefined,
-  facts: SetupFacts,
-  modes?: SetupModes,
-): SetupRow[] {
-  return (modes ? rowsForModes(modes) : ROWS[setupFlavour(vertical)])
+/** The rows, from the studio's ticks only (audit N5: never from its skin). */
+export function buildSetupRows(facts: SetupFacts, modes: SetupModes): SetupRow[] {
+  return rowsForModes(modes)
     .flatMap((id): SetupRowId[] => (id === 'payments' && facts.onlinePayments ? [id, 'connect_payments'] : [id]))
     .map((id) => ({ id, done: isRowDone(id, facts) }));
 }

@@ -5,7 +5,7 @@
  * Run: pnpm -C apps/web test inquiry-placeholder.test.tsx
  */
 import { describe, it, expect, vi } from 'vitest';
-import { render } from '@testing-library/react';
+import { render, cleanup } from '@testing-library/react';
 import { I18nextProvider } from 'react-i18next';
 import { MemoryRouter } from 'react-router-dom';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
@@ -59,11 +59,17 @@ describe('enquiry message example', () => {
     expect(placeholder()).not.toMatch(/class|daughter/);
   });
 
-  it('photographers never see the class example', () => {
-    h.teaches = true;
+  it('follows the Classes tick, not the skin (audit N1)', () => {
+    // The live photographer studio has no Classes tick: unchanged.
+    h.teaches = false;
     h.vertical = 'photographer';
     renderForm();
     expect(placeholder()).toBe("e.g. what you're looking for and when");
+    cleanup();
+    // A photographer who also teaches classes gets the class example.
+    h.teaches = true;
+    renderForm();
+    expect(placeholder()).toMatch(/class/);
   });
 
   it('in Hebrew', async () => {

@@ -1503,7 +1503,12 @@
       "next_class": "Next class",
       "fit_to_screen": "Fit to screen",
       "show_all_events": "Show all",
-      "see_all_classes": "See all classes"
+      "see_all_classes": "See all classes",
+      "places_left_one": "{{count}} place left",
+      "places_left_other": "{{count}} places left",
+      "full": "Full",
+      "ages_group": "Ages {{ages}}",
+      "any_age": "Any age"
     },
     "enrolment": {
       "person_desc": "Who are you enrolling today?",
@@ -1696,7 +1701,6 @@
       "subtitle": "View your classes, your children's enrolments, and payment history.",
       "children_heading": "My children",
       "myself_heading": "Myself",
-      "myself_dob_missing": "Add your date of birth when registering for an adult class.",
       "myself_setup_required": "Complete your profile to register yourself for adult classes.",
       "myself_setup_cta": "Complete profile",
       "enrolments_for_self": "My enrolments",
@@ -1786,7 +1790,10 @@
         "error_current_invalid": "Current password is incorrect",
         "error_no_email": "No email on your account — contact the studio for help.",
         "error_save": "We couldn't save your password. Please try again."
-      }
+      },
+      "my_details": "My details",
+      "enrol_someone_else": "Enrol someone else",
+      "account_settings": "Account settings"
     },
     "waivers": {
       "title": "Forms to sign",
@@ -3163,7 +3170,7 @@
       "online_booking_hint": "When this is off, clients can't book this online.",
       "enquiry_only": "Not bookable online",
       "deposit_percent": "Deposit (%)",
-      "deposit_percent_hint": "Used for quotes for this package. We filled in the usual 30%.",
+      "deposit_percent_hint": "Used for quotes and for deposits when clients book. We filled in the usual 30%.",
       "deposit_list": "Deposit {{percent}}%",
       "packages_on_book_page": "They show on your Book page.",
       "how_clients_book": "How clients book this",
@@ -3173,7 +3180,13 @@
       "mode_quote_hint": "Clients send a request. You send a quote, they accept it and pay the deposit.",
       "mode_book_short": "Booked online",
       "mode_quote_short": "Quote",
-      "mode_enquire_short": "Enquiry"
+      "mode_enquire_short": "Enquiry",
+      "pay_when_booking": "When clients book, they pay",
+      "pay_full": "The full price",
+      "pay_full_hint": "Clients pay it all when they book.",
+      "pay_deposit": "A deposit, then the rest on the day",
+      "pay_deposit_hint": "Clients pay the deposit when they book. The rest is a payment due on the day of the booking, and we remind them.",
+      "pay_deposit_short": "Deposit {{percent}}% when booking"
     },
     "price_display": {
       "show": "Show the price",
@@ -4060,7 +4073,8 @@
       "lowest": "Lowest price for this class: {{price}} a class.",
       "trial": "Your trial class ({{amount}}) is taken off this payment.",
       "pay_now": "To pay now: {{amount}}"
-    }
+    },
+    "booking_later": "The rest, {{amount}}, is due on {{date}}. We’ll send you a reminder."
   },
   "settings": {
     "custom_domain": {
@@ -5176,7 +5190,9 @@
       "save": "Save consents",
       "admin_note": "Record a change only on the person's own instruction (e.g. a written request). Every change is kept in the history.",
       "portal_heading": "Consents",
-      "portal_hint": "Choose what you agree to. You can change this at any time; marketing can also be stopped from the link in any marketing message."
+      "portal_hint": "Choose what you agree to. You can change this at any time; marketing can also be stopped from the link in any marketing message.",
+      "saved_photo_summary": "Photo and video choices for {{name}}, as saved before: {{allowed}} of {{total}} uses allowed.",
+      "change": "Change"
     },
     "unsubscribe": {
       "working": "Unsubscribing…",
@@ -6625,6 +6641,10 @@
         "title": "Health fund apps",
         "body": "Sports and fitness studios can note bookings from health fund apps on the register and see what each app owes them."
       },
+      "booking_deposit": {
+        "title": "Take a deposit when clients book",
+        "body": "A package clients book at a time can take a deposit. The rest is due on the day, with reminders. Packages take the full price until you change them."
+      },
       "one_families_list": {
         "title": "One Families list",
         "body": "Each family's page now shows who pays and the business name for invoices, so there is one list of families instead of two.",
@@ -6634,6 +6654,14 @@
         "title": "All automatic emails in one place",
         "body": "The emails OpalSwift sends by itself, for quotes and for classes, are now switched on and off in one place.",
         "action": "The quote emails have moved from the bottom of Quotes to Notifications › Automatic emails."
+      },
+      "tidier_parent_account": {
+        "title": "A simpler account page for parents",
+        "body": "Parents see one Enrol for each child, what is still to pay with a Pay button, and photo choices under Account settings › My details."
+      },
+      "class_places_left": {
+        "title": "Places left on your Classes page",
+        "body": "Parents see your classes grouped by age, how many places are left in each, and your address once at the top."
       }
     }
   },
