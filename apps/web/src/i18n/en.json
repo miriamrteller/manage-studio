@@ -81,7 +81,8 @@
     "delete_class_confirm": "Are you sure you want to delete the class \"{{name}}\"?",
     "add_entity": "Add {{entity}}",
     "empty_title_entity": "No {{entity}} yet",
-    "age_18_plus": "18+"
+    "age_18_plus": "18+",
+    "more": "More"
   },
   "person_search": {
     "label": "Search people",
@@ -271,6 +272,7 @@
       "saved_form_expired": "This saved form has expired. Please start again.",
       "link_expired": "This link doesn't work any more. Ask the studio for a new one.",
       "wait_before_resend": "You've just sent one. Wait a few minutes before sending another.",
+      "too_many_tries": "Too many tries from this connection. Please try again in an hour.",
       "too_many_recipients": "You can send to up to 500 people at a time.",
       "no_recipients": "Choose who to send to.",
       "no_eligible_recipients": "None of the people you chose can get this email.",
@@ -821,7 +823,8 @@
       "nothing_to_pay": "Nothing",
       "signed_forms": "Signed forms",
       "no_signed_forms": "No signed forms yet.",
-      "signed_on": "Signed {{date}}"
+      "signed_on": "Signed {{date}}",
+      "contact_label": "Contact"
     },
     "families": {
       "email_family": "Email this family",
@@ -838,7 +841,8 @@
       "no_students": "No students linked to this family.",
       "no_members": "No guardian records found.",
       "data_retention_note": "Family records cannot be deleted. To have a family's details removed, contact support.",
-      "search_placeholder": "Search by family name, contact, or email"
+      "search_placeholder": "Search by family name, contact, or email",
+      "payment_section": "Who pays"
     },
     "crm": {
       "leads": {
@@ -940,7 +944,7 @@
         "trial_line_waitlisted": "Waiting list for a free trial: {{name}}"
       },
       "named_forms": {
-        "title": "Forms",
+        "title": "Enquiry forms",
         "intro": "Make a form for one class, event or campaign, with its own link and QR code. Your general form at /inquire stays as it is.",
         "add": "New form",
         "empty": "No forms yet. Your general enquiry form is always available.",
@@ -1019,7 +1023,8 @@
         "step_test_enquiry": "Send yourself a test enquiry",
         "hint_test_enquiry": "Fill in your own form once. It appears on this page within seconds.",
         "step_website": "Add the form to your website",
-        "hint_website": "Only if you have one. Copy the code under \"Have your own website?\"."
+        "hint_website": "Only if you have one. Copy the code under \"Have your own website?\".",
+        "see_steps": "See the steps"
       },
       "help": {
         "link": "How leads work",
@@ -1152,8 +1157,7 @@
         "get_leads": "Lead forms",
         "more_title": "Forms and help",
         "forms_hint": "Make enquiry forms for different classes or events, each with its own link.",
-        "help_hint": "Step by step: where leads come from and what to do with them.",
-        "back_to_get": "Back to Get leads"
+        "help_hint": "Step by step: where leads come from and what to do with them."
       },
       "trial": {
         "title": "Book your free trial class",
@@ -1256,9 +1260,8 @@
       "subject_label": "Subject",
       "body_label": "Message",
       "preview_section_title": "Who will get this email?",
-      "preview_section_hint": "Load the list below, uncheck anyone you want to skip, then send.",
-      "preview_empty_state": "When you're ready, load the list to see who will receive this message.",
-      "preview_button": "See who will receive this",
+      "preview_section_hint": "Everyone on the list is ticked. Untick anyone you want to skip, then send.",
+      "preview_empty_state": "Choose who to send to and the list shows here.",
       "preview_button_update": "Refresh list",
       "preview_validation_error": "Choose who should receive this email first (e.g. pick a level, class, or account).",
       "preview_select_all": "Select all recipients",
@@ -1271,7 +1274,7 @@
       "exclusion_no_marketing_consent": "This account's contact has not agreed to marketing email, so this advertisement will not be sent to them. Choose \"Service update\" for an operational message.",
       "preview_over_limit": "Maximum {{max}} recipients per send. Narrow your selection.",
       "send_button": "Send email",
-      "send_disabled_no_preview": "Load the list above to see who will receive this email before sending.",
+      "send_disabled_no_preview": "Choose who to send to above; the list loads by itself.",
       "send_disabled_no_recipients": "No one matches your current filters. Try adjusting recipients or filters, then refresh the list.",
       "send_disabled_none_selected": "Select at least one person to send to.",
       "send_disabled_compose_incomplete": "Add a subject and message before sending.",
@@ -1286,6 +1289,7 @@
     "students": {
       "title": "Students",
       "description": "View and manage all students. Use class buttons to filter, expand a row for a quick summary, or click Details for full info.",
+      "description_clients": "View and manage your clients. Expand a row for a quick summary, or click Details for full info.",
       "status_active": "Active",
       "status_inactive": "Inactive",
       "status_all": "All",
@@ -1302,8 +1306,6 @@
       "contact_section": "Contact details",
       "contact_section_guardian": "Parent / Guardian",
       "no_contact": "No contact details",
-      "notifications_column": "Notifications",
-      "email_channel": "Email",
       "expand_row": "Expand row",
       "details_button": "Details",
       "empty_title": "No students found",
@@ -1335,7 +1337,8 @@
       "cancel_enrolment_success": "Enrolment cancelled.",
       "cancel_enrolment_error_has_payment": "This enrolment cannot be cancelled because payment has already been recorded.",
       "cancel_enrolment_error_invalid_status": "This enrolment cannot be cancelled in its current state.",
-      "own_price": "Fixed price: {{amount}} a month"
+      "own_price": "Fixed price: {{amount}} a month",
+      "no_emails": "No emails"
     },
     "admin_enrol": {
       "title": "Enrol {{name}}",
@@ -1575,7 +1578,8 @@
       "showing_for_age": "Showing classes suitable for age {{age}}.",
       "showing_for_age_18_plus": "Showing classes suitable for ages 18+.",
       "age_filter_inactive": "Age filtering is not active — no classes have min/max age set. Edit each class under Manage Classes and set Minimum age / Maximum age (not the Requirements panel). Apply the latest database migration if those fields are missing.",
-      "classes_filtered_by_age": "{{count}} class(es) hidden — not in this student's age range.",
+      "classes_filtered_by_age_one": "1 class hidden — not in this student's age range.",
+      "classes_filtered_by_age_other": "{{count}} classes hidden — not in this student's age range.",
       "no_classes_for_age": "No classes match this student's age.",
       "no_classes_for_age_hint": "This student is age {{age}}. Check that the class min/max age range includes {{age}} (e.g. min 3 and max 5, not max 3 only). Set ages on the class form under Manage Classes.",
       "no_classes_for_age_hint_adult": "This student is an adult (18+). Check that the class minimum age is 18 or lower and the maximum age (if set) allows adults. Set ages on the class form under Manage Classes.",
@@ -1681,7 +1685,10 @@
       "requirements_button": "Requirements",
       "requirements_for": "Requirements for {{name}}",
       "requirements_empty": "No requirements — all students can enrol.",
-      "requirements_add_title": "Add requirement"
+      "requirements_add_title": "Add requirement",
+      "more_label": "More for {{name}}",
+      "places_taken": "{{taken}} of {{capacity}} places taken",
+      "delete_class": "Delete this {{entity}}"
     },
     "portal_dashboard": "My Account",
     "coming_soon_portal": "Your portal dashboard is coming soon. You will be able to view enrolments, attendance, and payments here.",
@@ -1782,7 +1789,7 @@
       }
     },
     "waivers": {
-      "title": "Forms",
+      "title": "Forms to sign",
       "description": "Manage form templates and view signed forms.",
       "draft_form_title": "New Form",
       "name_label": "Template name",
@@ -1949,7 +1956,7 @@
           "title": "Gallery link",
           "released": "Released",
           "locked": "Locked",
-          "noUrl": "No gallery URL on this job yet. Paste it on the job page; it is shown to the client only once all requests are paid.",
+          "noUrl": "No gallery link yet. Paste it above; the client sees it once everything is paid.",
           "releasedByAdmin": "Released manually — the client can open the gallery even with an outstanding balance.",
           "allPaid": "All requests paid — the client can open the gallery.",
           "outstanding": "Hidden from the client until {{amount}} outstanding is paid.",
@@ -2232,6 +2239,7 @@
       }
     },
     "pay": {
+      "wasDue": "Was due {{date}}",
       "notFound": "This payment link is not valid.",
       "noPage": "The payment page didn't open. Please try again.",
       "payNow": "Pay now",
@@ -2335,7 +2343,8 @@
         "review_request_hint": "Five days after you release the gallery. Asks the client for a review.",
         "review_url_label": "Review link",
         "review_url_hint": "Where clients leave a review, for example your Google reviews link. Without a link, this email isn't sent.",
-        "review_url_invalid": "Enter a full link starting with https://"
+        "review_url_invalid": "Enter a full link starting with https://",
+        "moved_link": "Automatic emails are now under Notifications › Automatic emails"
       },
       "errors": {
         "invalid": "Check the quote: each line needs a description and a valid price, and there must be at least one line.",
@@ -3618,7 +3627,10 @@
     },
     "export": {
       "preparing": "Preparing the file… {{count}} rows",
-      "failed": "Couldn't prepare the file. Try again."
+      "failed": "Couldn't prepare the file. Try again.",
+      "button": "Export",
+      "which_file": "Which file",
+      "file_payments": "Payments list (CSV)"
     },
     "charts": {
       "title": "Money in",
@@ -5099,7 +5111,8 @@
     "enrolment": {
       "agree_prefix": "I agree to the",
       "read_prefix": ", and I have read the",
-      "continue": "Continue to payment"
+      "continue": "Continue to payment",
+      "reserve": "Reserve my place"
     },
     "settings": {
       "title": "Legal details",
@@ -5783,8 +5796,8 @@
   },
   "public_shop": {
     "title": "Shop",
-    "intro": "Uniforms and items from {{studio}}. Order here and collect at the studio.",
-    "intro_no_name": "Uniforms and items from the studio. Order here and collect at the studio.",
+    "intro": "Items from {{studio}}. Order here and collect at the studio.",
+    "intro_no_name": "Items from the studio. Order here and collect at the studio.",
     "empty": "Nothing is on sale right now.",
     "sold_out": "Sold out",
     "size_sold_out": "{{size}} (sold out)",
@@ -6622,6 +6635,16 @@
       "booking_deposit": {
         "title": "Take a deposit when clients book",
         "body": "A package clients book at a time can take a deposit. The rest is due on the day, with reminders. Packages take the full price until you change them."
+      },
+      "one_families_list": {
+        "title": "One Families list",
+        "body": "Each family's page now shows who pays and the business name for invoices, so there is one list of families instead of two.",
+        "action": "Payers has moved from Finance to each family's page under Students › Families."
+      },
+      "automatic_emails_one_place": {
+        "title": "All automatic emails in one place",
+        "body": "The emails OpalSwift sends by itself, for quotes and for classes, are now switched on and off in one place.",
+        "action": "The quote emails have moved from the bottom of Quotes to Notifications › Automatic emails."
       }
     }
   },

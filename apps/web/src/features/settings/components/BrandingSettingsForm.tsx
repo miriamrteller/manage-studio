@@ -189,6 +189,7 @@ export function BrandingSettingsForm() {
               <input
                 type="text"
                 dir="ltr"
+                aria-label={t('settings.branding.primaryColor', 'Primary Color')}
                 value={formData.primary_color}
                 onChange={(e) => handleColorChange('primary_color', e.target.value)}
                 className="flex-1 h-10 px-3 rounded border border-[var(--border-default)] bg-[var(--surface-raised)] text-[var(--color-text-primary)] focus:outline-none focus:ring-2 focus:ring-[var(--state-focus)]"
@@ -215,6 +216,7 @@ export function BrandingSettingsForm() {
               <input
                 type="text"
                 dir="ltr"
+                aria-label={t('settings.branding.accentColor', 'Accent Color')}
                 value={formData.accent_color}
                 onChange={(e) => handleColorChange('accent_color', e.target.value)}
                 className="flex-1 h-10 px-3 rounded border border-[var(--border-default)] bg-[var(--surface-raised)] text-[var(--color-text-primary)] focus:outline-none focus:ring-2 focus:ring-[var(--state-focus)]"

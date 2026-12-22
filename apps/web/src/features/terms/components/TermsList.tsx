@@ -10,9 +10,10 @@ import { DEFAULT_TERM_SORT, type SeasonSortField } from '../service';
 import { TermForm } from './TermForm';
 import type { Season } from '@shared/schemas';
 import { friendlyError } from '@/lib/userError';
+import { formatCalendarDay, localeFor } from '@shared/format';
 
 export const TermsList = () => {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const { labels } = useEntityLabels();
   const [page, setPage] = useState(1);
   const [searchQuery, setSearchQuery] = useState('');
@@ -197,8 +198,8 @@ export const TermsList = () => {
               {termsData.terms.map((term) => (
                 <tr key={term.id} className="border-b hover:bg-opacity-50" style={{ borderColor: 'var(--color-border-default)' }}>
                   <td className="px-4 py-3">{term.name}</td>
-                  <td className="px-4 py-3">{term.start_date}</td>
-                  <td className="px-4 py-3">{term.end_date}</td>
+                  <td className="px-4 py-3">{term.start_date ? formatCalendarDay(term.start_date, localeFor(i18n.language)) : '—'}</td>
+                  <td className="px-4 py-3">{term.end_date ? formatCalendarDay(term.end_date, localeFor(i18n.language)) : '—'}</td>
                   <td className="px-4 py-3">
                     <span
                       className="px-2 py-1 rounded text-xs font-medium"
@@ -211,7 +212,7 @@ export const TermsList = () => {
                         color: term.status === 'active'
                           ? 'var(--color-success)'
                           : term.status === 'upcoming'
-                            ? 'var(--color-info)'
+                            ? 'var(--color-info-active)'
                             : 'var(--color-text-primary)',
                       }}
                     >

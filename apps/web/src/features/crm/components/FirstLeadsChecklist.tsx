@@ -86,7 +86,12 @@ export function FirstLeadsChecklist({ leadCount }: { leadCount: number }) {
           </Button>
         </div>
       </div>
-      <ol className="space-y-2">
+      {/* Once every step is done the list folds away (audit C9); it can still be opened. */}
+      <details open={!progress.complete}>
+        <summary className={progress.complete ? 'cursor-pointer text-sm' : 'sr-only'}>
+          {t('pages.crm.first_leads.see_steps')}
+        </summary>
+      <ol className="space-y-2 pt-2">
         {FIRST_LEADS_STEPS.map((step) => {
           const checked = done.has(step);
           const auto = step === 'test_enquiry' && leadCount > 0;
@@ -117,6 +122,7 @@ export function FirstLeadsChecklist({ leadCount }: { leadCount: number }) {
           );
         })}
       </ol>
+      </details>
     </section>
   );
 }

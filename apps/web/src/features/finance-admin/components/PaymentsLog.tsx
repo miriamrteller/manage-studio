@@ -15,16 +15,16 @@ import { exportPaymentsCsv } from '../lib/csvExport';
 import { datedCsvFilename } from '../lib/financeAdminUtils';
 import { fetchAllPages } from '../lib/pagedFetch';
 import { AccountantExportCard } from './AccountantExportCard';
-import { CsvLanguageSelect } from './CsvLanguageSelect';
+import { ExportPanel } from './ExportPanel';
 import { RecordAnyPaymentForm } from '@/features/finance/components/RecordAnyPaymentForm';
-import { csvT, useCsvLanguage } from '../lib/csvLanguage';
+import { csvT } from '../lib/csvLanguage';
+import type { Language } from '@shared/i18n/languages';
 import { CashToConfirm } from './CashToConfirm';
 import { PaymentScreenshots } from '@/features/pay-direct/PaymentScreenshots';
 import { friendlyError } from '@/lib/userError';
 
 export function PaymentsLog() {
   const { t, i18n } = useTranslation();
-  const { language: csvLanguage, setLanguage: setCsvLanguage } = useCsvLanguage(i18n.language);
   const tenant = useTenant();
   const {
     filters,
@@ -64,7 +64,7 @@ export function PaymentsLog() {
     enabled: !debouncedPayerSearch.trim() || payerIdsQuery.isFetched,
   });
 
-  const handleExport = async () => {
+  const handleExport = async (csvLanguage: Language) => {
     if (!tenant) return;
     setExportError(null);
     try {
@@ -99,21 +99,29 @@ export function PaymentsLog() {
 
       <PaymentScreenshots />
 
-      <AccountantExportCard />
-
-      <PaymentsLogFiltersBar
-        filters={filters}
-        onChange={setFilters}
-        payerSearch={payerSearch}
-        onPayerSearchChange={setPayerSearch}
+      {/* One Export button, filters folded (audit C10). */}
+      <ExportPanel
+        files={[
+          { key: 'list', label: t('finance.export.file_payments'), onDownload: handleExport },
+          {
+            key: 'accountant',
+            label: t('finance.accountant_export.title'),
+            render: (language) => <AccountantExportCard language={language} />,
+          },
+        ]}
       />
 
-      <div className="flex flex-wrap items-end gap-3">
-        <CsvLanguageSelect value={csvLanguage} onChange={setCsvLanguage} />
-        <Button variant="outline" onClick={handleExport}>
-          {t('finance.payments.export')}
-        </Button>
-      </div>
+      <details className="rounded border border-gray-200 bg-white p-3">
+        <summary className="cursor-pointer text-sm font-medium">{t('common.filters.title')}</summary>
+        <div className="pt-3">
+          <PaymentsLogFiltersBar
+            filters={filters}
+            onChange={setFilters}
+            payerSearch={payerSearch}
+            onPayerSearchChange={setPayerSearch}
+          />
+        </div>
+      </details>
 
       {exportError && (
         <div className="alert-error" role="alert">{exportError}</div>

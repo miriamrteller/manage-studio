@@ -118,6 +118,8 @@ export function StepCheckout({
         studentPersonId={enrolmentData.person_id ?? null}
         studentName={studentName}
         acceptedByRole={acceptedByRole}
+        // Paying at the studio: nothing is paid online, so the button reserves the place.
+        continueLabel={checkoutCharge?.paymentProvider === 'offline' ? t('legal.enrolment.reserve') : undefined}
       >
         <EnrolmentPaymentForm
           key={checkoutCharge?.amountMinor ?? 'none'}

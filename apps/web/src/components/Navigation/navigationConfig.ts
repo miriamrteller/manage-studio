@@ -81,6 +81,8 @@ export interface NavItem {
   needs?: ProfileGate;
   /** A new feature on the release list (features/whats-new/releases.ts): shown once it is out for the studio. */
   releaseId?: string;
+  /** A page that a released feature replaces: hidden once that feature is out for the studio (its address still works). */
+  retiredBy?: string;
   /** Show only when there is no studio (app.opalswift.com): e.g. the platform home at "/". */
   withoutStudioOnly?: boolean;
   /** Signed-out item that also works with no studio (app.opalswift.com): log in, sign up. */
@@ -399,6 +401,8 @@ export const navigationConfig: NavItem[] = [
   {
     path: '/admin/finance/accounts',
     labelKey: 'nav.billing',
+    // Payers are shown on each family's page once "one_families_list" is out (audit C2).
+    retiredBy: 'one_families_list',
     featureKey: FEATURES.people.families,
     requiredRoles: ['tenant_admin'],
     sectionKey: 'main',
@@ -712,6 +716,17 @@ export function navHintKey(item: NavItem, vertical?: string | null): string | nu
   if (item.path.startsWith(`${SETTINGS_PATH}?tab=`)) return `nav.hint.settings_${item.path.split('=')[1]}`;
   if (item.path === SETTINGS_PATH) return `nav.hint.settings_${SETTINGS_TAB_IDS[0]}`;
   const id = PAGE_HINTS[item.path];
+  return id ? `nav.hint.${id}` : null;
+}
+
+/**
+ * The line for a page that has its own line but is not one of the area's tabs (Finance ›
+ * Discounts, Settings › Online payments). Null when the page is a tab, or has no line of its
+ * own (a detail page such as one shoot keeps its tab's line).
+ */
+export function ownPageHintKey(pathname: string, activeItem: NavItem | null): string | null {
+  if (activeItem && basePath(activeItem.path) === pathname) return null;
+  const id = PAGE_HINTS[pathname];
   return id ? `nav.hint.${id}` : null;
 }
 
