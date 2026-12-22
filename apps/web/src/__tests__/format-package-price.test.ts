@@ -1,5 +1,8 @@
-import { describe, expect, it } from 'vitest';
-import i18n from '@/i18n/i18n';
+import { beforeAll, describe, expect, it } from 'vitest';
+import i18n, { loadLanguages } from '@/i18n/i18n';
+
+// Each language loads on its own; these tests read both.
+beforeAll(() => loadLanguages(['en', 'he']));
 import { formatPackagePrice } from '@/lib/formatPackagePrice';
 
 describe('formatPackagePrice', () => {

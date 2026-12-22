@@ -1,6 +1,7 @@
 import { useWorkModes } from '@/hooks/useWorkModes';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { useLanguagesLoaded } from '@/i18n/useLanguagesLoaded';
 import { ProviderLimits } from '@/components/providers/ProviderLimits';
 import { providerLimitKeys } from '@/lib/providerLimits';
 import { useMutation } from '@tanstack/react-query';
@@ -116,7 +117,9 @@ export function OfflinePaymentsSettingsForm() {
   const [edited, setEdited] = useState(false);
   const { data: legal } = useTenantLegalProfile();
   const legalProfile = legal?.profile ?? {};
-  const draft = savedInstructions.trim()
+  // The draft is in the studio's own language, which may not be the one on screen.
+  const draftLanguageLoaded = useLanguagesLoaded(legal?.languageDefault ? [legal.languageDefault] : []);
+  const draft = savedInstructions.trim() || !draftLanguageLoaded
     ? ''
     : draftOfflineInstructions(
         {
