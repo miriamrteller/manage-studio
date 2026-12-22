@@ -113,10 +113,11 @@ export function monthlyFeesForFlow(flow: PaymentFlow): boolean {
   return flow !== 'project';
 }
 
-/** Class-based studios (terms, family billing) use the Professional layout. */
-export function planForVertical(vertical: StudioVertical): 'essential' | 'professional' {
-  return vertical === 'dance-studio' ? 'professional' : 'essential';
-}
+/**
+ * Every new studio gets the one plan (owner, 21 Dec 2026: ₪229 a month, everything included), so
+ * the plan never follows the studio type (audit N9). What a studio sees comes from its ticks.
+ */
+export const NEW_STUDIO_PLAN = 'professional' as const;
 
 function localeForCountry(country: 'IL' | 'US') {
   return country === 'US' ? { currency: 'USD', phoneRegion: 'US' } : { currency: 'ILS', phoneRegion: 'IL' };
@@ -127,7 +128,7 @@ export function toSetupRequest(form: StudioSetupForm) {
   return {
     name: form.name.trim(),
     subdomain: form.subdomain.trim().toLowerCase(),
-    plan: planForVertical(form.vertical),
+    plan: NEW_STUDIO_PLAN,
     vertical: form.vertical,
     ownerEmail: form.ownerEmail.trim().toLowerCase(),
     languageDefault: form.languageDefault,

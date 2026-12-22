@@ -41,3 +41,10 @@ Deno.test("urgent reminder uses the urgent subject", () => {
   const { subject } = renderWaiverReminderHtml({ ...base, language: "en", vertical: null, isUrgent: true });
   assertStringIncludes(subject, "URGENT");
 });
+
+Deno.test("the studio's own Forms to sign setting names the form, not its skin (audit N7)", () => {
+  const on = renderWaiverReminderHtml({ ...base, language: "en", vertical: "generic", healthDeclarations: true });
+  assertEquals(on.subject, "Reminder: sign your health declaration for Kita 3-5");
+  const off = renderWaiverReminderHtml({ ...base, language: "en", vertical: "dance-studio", healthDeclarations: false });
+  assert(!off.subject.includes("health declaration"));
+});

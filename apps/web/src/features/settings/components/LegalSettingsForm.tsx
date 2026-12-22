@@ -390,7 +390,7 @@ export function LegalSettingsForm() {
         <div role="status" className="rounded-md border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900">
           <p>
             {t('legal.lawyer.pdf_not_updated', {
-              docs: pdfsToUpdate.map((d) => t(packDocumentLabelKey(d, legal.vertical))).join(', '),
+              docs: pdfsToUpdate.map((d) => t(packDocumentLabelKey(d, legal))).join(', '),
             })}
           </p>
           <a href="#lawyer-documents" className="font-medium underline">

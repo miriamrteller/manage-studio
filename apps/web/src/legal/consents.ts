@@ -25,6 +25,15 @@ export const PHOTO_KINDS: ConsentKind[] = ['photo_internal', 'photo_parents_grou
  */
 export const MARKETING_KINDS: ConsentKind[] = ['marketing_email', 'marketing_whatsapp'];
 
+/**
+ * Which photo consent a studio asks (audit N3, owner rule 22 Dec 2026: from the studio's ticks,
+ * never its skin): a studio that teaches classes asks the class photo uses; one with Projects and
+ * no classes (galleries of a client's own shoot) asks the portfolio opt-in.
+ */
+export function photoConsentMode(modes: { classes: boolean; projects: boolean }): 'class' | 'portfolio' {
+  return !modes.classes && modes.projects ? 'portfolio' : 'class';
+}
+
 export type ConsentSource = 'enrolment' | 'booking' | 'signup' | 'portal' | 'admin' | 'contract';
 
 interface WordingVars {

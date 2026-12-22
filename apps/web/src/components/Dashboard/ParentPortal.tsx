@@ -29,6 +29,12 @@ import { formatCurrency, formatDate } from '@shared/format';
 import { STUDIO_TIME_ZONE } from '@shared/studioTime';
 import { CLIENT_PORTAL_PATH } from '@shared/appPaths';
 import { isMinor } from '@shared/age';
+import { useIsReleased } from '@/features/whats-new/useEarlyFeatures';
+import { StillToPayBar } from '@/components/shared/StillToPayBar';
+import { JobPaymentService } from '@/features/jobs/services/jobPaymentService';
+import { currencyOf } from '@shared/currency';
+import { MyDetailsDialog } from './MyDetailsDialog';
+import { useMyOwed } from './useMyOwed';
 
 export function ParentPortal() {
   const tenant = useTenant();
@@ -42,6 +48,11 @@ export function ParentPortal() {
   const [editingChildId, setEditingChildId] = useState<string | null>(null);
   const [showAddChild, setShowAddChild] = useState(false);
   const [prefsOpen, setPrefsOpen] = useState(false);
+  const [detailsOpen, setDetailsOpen] = useState(false);
+  // A tidier parent account (audit C14 to C17): one Enrol per person, a "still to pay" bar,
+  // and consents under My details. On the release list, so studios see it on the same day.
+  const tidier = useIsReleased()('tidier_parent_account');
+  const owedQuery = useMyOwed(tidier);
   const [selectedEnrolmentStatuses, setSelectedEnrolmentStatuses] = useState<FilterOption[]>([]);
   const [showSuccessBanner, setShowSuccessBanner] = useState(Boolean(portalHighlight?.enrolmentSuccess));
   const scrolledRef = useRef(false);
@@ -144,6 +155,51 @@ export function ParentPortal() {
 
   const editingChild = (children ?? []).find((child) => child.id === editingChildId) ?? null;
 
+  const owed = owedQuery.data ?? [];
+  const owedTotal = owed.reduce((sum, item) => sum + item.amountMinor, 0);
+  const onlyOwed = owed.length === 1 ? owed[0] : null;
+  const owedPath = onlyOwed
+    ? onlyOwed.publicToken
+      ? JobPaymentService.payUrlFor(onlyOwed.publicToken)
+      : onlyOwed.kind === 'class_place'
+        ? `/enrol/pay/${encodeURIComponent(onlyOwed.engagementId)}`
+        : null
+    : null;
+  const owedAction = owedPath
+    ? {
+        label: t('pages.jobs.client_portal.pay'),
+        onClick: () =>
+          owedPath.startsWith('/enrol/') ? navigate(owedPath, { state: { from: CLIENT_PORTAL_PATH } }) : window.location.assign(owedPath),
+      }
+    : owed.length > 1
+      ? {
+          label: t('pages.client_portal.to_pay_see'),
+          onClick: () => document.getElementById('portal-children-heading')?.scrollIntoView({ behavior: 'smooth' }),
+        }
+      : null;
+
+  const myDetailsPeople = [
+    ...(guardian ? [{ id: guardian.personId, name: guardian.name, dateOfBirth: guardian.dateOfBirth, self: true }] : []),
+    ...(children ?? []).map((child) => ({ id: child.id, name: child.name, dateOfBirth: child.date_of_birth })),
+  ];
+
+  const guardianSection = guardian ? (
+    <GuardianSelfSection
+      guardian={guardian}
+      enrolments={getVisibleEnrolments(guardian.personId)}
+      highlightedEngagementId={portalHighlight?.highlightEngagementId}
+      onEnrol={() =>
+        navigate('/enrol', {
+          state: {
+            personId: guardian.personId,
+            from: CLIENT_PORTAL_PATH,
+            mode: 'parent',
+          },
+        })
+      }
+    />
+  ) : null;
+
   return (
     <div className="space-y-8">
       {showSuccessBanner && (
@@ -173,31 +229,34 @@ export function ParentPortal() {
           <p className="text-gray-600">{t('pages.portal.subtitle')}</p>
         </div>
         <div className="flex flex-wrap gap-2">
-          <AccountMenu onPreferences={() => setPrefsOpen(true)} />
-          <Button variant="primary" onClick={() => navigate('/enrol')}>
-            {t('pages.portal.enrol_new')}
-          </Button>
+          <AccountMenu
+            onPreferences={() => setPrefsOpen(true)}
+            onDetails={tidier && tenant && myDetailsPeople.length > 0 ? () => setDetailsOpen(true) : undefined}
+          />
+          {!tidier && (
+            <Button variant="primary" onClick={() => navigate('/enrol')}>
+              {t('pages.portal.enrol_new')}
+            </Button>
+          )}
         </div>
       </section>
 
-      <ContactPreferencesEditor open={prefsOpen} onOpenChange={setPrefsOpen} />
+      {tidier && owed.length > 0 && (
+        <StillToPayBar amountMinor={owedTotal} currency={currencyOf(owed[0].currency)} action={owedAction} />
+      )}
 
-      {guardian && (
-        <GuardianSelfSection
-          guardian={guardian}
-          enrolments={getVisibleEnrolments(guardian.personId)}
-          highlightedEngagementId={portalHighlight?.highlightEngagementId}
-          onEnrol={() =>
-            navigate('/enrol', {
-              state: {
-                personId: guardian.personId,
-                from: CLIENT_PORTAL_PATH,
-                mode: 'parent',
-              },
-            })
-          }
+      <ContactPreferencesEditor open={prefsOpen} onOpenChange={setPrefsOpen} />
+      {tidier && tenant && (
+        <MyDetailsDialog
+          open={detailsOpen}
+          onOpenChange={setDetailsOpen}
+          tenantId={tenant.id}
+          studioName={tenant.name}
+          people={myDetailsPeople}
         />
       )}
+
+      {!tidier && guardianSection}
 
       {guardianMissing && !guardian && (
         <GuardianSetupRequiredCard
@@ -311,7 +370,16 @@ export function ParentPortal() {
             })}
           </ul>
         )}
+        {tidier && (children ?? []).length > 0 && (
+          <div className="mt-4">
+            <Button variant="outline" onClick={() => navigate('/enrol', { state: { from: CLIENT_PORTAL_PATH, mode: 'parent' } })}>
+              {t('pages.portal.enrol_someone_else')}
+            </Button>
+          </div>
+        )}
       </section>
+
+      {tidier && guardianSection}
 
       {editingChild && (
         <EditChildModal child={editingChild} onClose={() => setEditingChildId(null)} />
@@ -381,7 +449,7 @@ export function ParentPortal() {
           </div>
         )}
       </section>
-      {tenant && (guardian || (children ?? []).length > 0) && (
+      {!tidier && tenant && (guardian || (children ?? []).length > 0) && (
         <section aria-labelledby="portal-consents-heading" className="space-y-3">
           <h3 id="portal-consents-heading" className="text-lg font-semibold text-gray-900">
             {t('legal.consents.portal_heading')}

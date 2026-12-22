@@ -26,11 +26,22 @@ function texts(strings: Record<string, unknown>): string[] {
   return Object.values(strings).filter((v): v is string => typeof v === 'string');
 }
 
-describe('document kind by studio type', () => {
-  it('maps verticals', () => {
-    expect(formDocumentForVertical('dance-studio')).toBe('health_declaration');
-    expect(formDocumentForVertical('photographer')).toBe('contract');
-    for (const v of ['generic', 'beautician', null, undefined]) expect(formDocumentForVertical(v)).toBe('form');
+describe('document kind follows the studio\'s own Forms to sign setting (audit N7)', () => {
+  it('keeps what the three live studios see (setting not set: the skin default)', () => {
+    expect(formDocumentForVertical('dance-studio', null)).toBe('health_declaration');
+    expect(formDocumentForVertical('photographer', null)).toBe('contract');
+    expect(formDocumentForVertical('generic', null)).toBe('form');
+  });
+
+  it('follows the setting when the studio changes it', () => {
+    expect(formDocumentForVertical('generic', true)).toBe('health_declaration');
+    expect(formDocumentForVertical('dance-studio', false)).toBe('form');
+    expect(formDocumentForVertical('photographer', true)).toBe('health_declaration');
+  });
+
+  it('names a service agreement with a field add-on a contract, the same as the app does', () => {
+    expect(formDocumentForVertical('beautician')).toBe('contract');
+    for (const v of [null, undefined, 'private-tutor']) expect(formDocumentForVertical(v)).toBe('form');
   });
 });
 
