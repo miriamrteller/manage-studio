@@ -13,6 +13,7 @@ import type { ConsentTemplate } from '@shared/schemas';
 import { monthlyHintKey } from '@/features/enrolment/lib/monthlyHint';
 import { TermPriceSummary } from '@/features/enrolment/components/TermPriceSummary';
 import { ClassDiscountLines } from './ClassDiscountLines';
+import { BookingLaterNote } from './BookingLaterNote';
 import { ClassCouponBox } from './ClassCouponBox';
 import type { CheckoutChargePayload } from '@shared/checkout';
 import type { PayPlan } from '@shared/termPricing';
@@ -275,6 +276,7 @@ export function TokenCompletionView({ engagementId, effectiveToken }: TokenCompl
           {context.billingMode === 'recurring' && context.billingInterval === 'monthly' && (
             <p className="text-xs text-gray-500">{t(monthlyHintKey(charge?.paymentProvider))}</p>
           )}
+          <BookingLaterNote later={context.later} laterMinor={couponCharge ? (couponCharge.laterMinor ?? 0) : null} currency={context.currency} />
         </div>
       )}
       {charge.couponsOffered && (

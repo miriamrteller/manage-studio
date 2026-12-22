@@ -3622,6 +3622,7 @@ export type Database = {
         Row: {
           billing_interval: string | null
           billing_mode: string
+          booking_deposit: boolean
           category_id: string | null
           cover_image_path: string | null
           created_at: string
@@ -3660,6 +3661,7 @@ export type Database = {
         Insert: {
           billing_interval?: string | null
           billing_mode?: string
+          booking_deposit?: boolean
           category_id?: string | null
           cover_image_path?: string | null
           created_at?: string
@@ -3698,6 +3700,7 @@ export type Database = {
         Update: {
           billing_interval?: string | null
           billing_mode?: string
+          booking_deposit?: boolean
           category_id?: string | null
           cover_image_path?: string | null
           created_at?: string

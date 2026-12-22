@@ -46,6 +46,8 @@ export interface CheckoutChargePayload {
     discounts?: ClassDiscountLine[];
     /** The studio has coupon codes for classes: checkout offers a box to type one. */
     couponsOffered?: boolean;
+    /** A booking paid by deposit: what is left after this payment, due on the day of the booking. */
+    laterMinor?: number;
     /** From offering — drives "/ month" on checkout UI. */
     billingMode?: string | null;
     billingInterval?: string | null;
@@ -90,6 +92,14 @@ export interface EnrolmentCompletionContext {
     appointment?: AppointmentCalendarDetails | null;
     /** Term-priced class: the calculation and the plan picked so far. */
     termPrice?: TermPriceView | null;
+    /**
+     * A booking paid by deposit: amountMinor is the deposit, and this is the rest, due on the
+     * day of the booking (studio date, YYYY-MM-DD).
+     */
+    later?: {
+        amountMinor: number;
+        dueDate: string;
+    } | null;
 }
 export type BootstrapBlockReason = 'waiver_required' | 'not_payable' | 'already_complete' | 'pending_waiver';
 export interface PrepareEnrolmentCheckoutResponse {

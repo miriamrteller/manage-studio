@@ -22,6 +22,7 @@
     "public.apply_request_coupon",
     "public.approve_age_review_engagement",
     "public.assert_age_ineligible_for_offering",
+    "public.booking_balance_follows_booking",
     "public.cancel_active_engagement",
     "public.cancel_engagement",
     "public.check_in_with_class_card",

@@ -1,6 +1,8 @@
 /** job_payment_requests.status. The database trigger enforces the moves between them. */
 export declare const JOB_PAYMENT_REQUEST_STATUSES: readonly ["pending", "sent", "paid", "cancelled", "refunded_manual"];
 export type JobPaymentRequestStatus = (typeof JOB_PAYMENT_REQUEST_STATUSES)[number];
+/** The deposit percent a package uses when it has not set its own (offerings.deposit_percent NULL). */
+export declare const USUAL_DEPOSIT_PERCENT = 30;
 export interface DepositBalanceSplit {
     depositMinor: number;
     balanceMinor: number;
