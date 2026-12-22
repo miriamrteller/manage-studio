@@ -131,7 +131,7 @@ Migrations: `03200`–`03600` (GCal + booking), `03700`–`04200` (offering_type
 - Signed OAuth `state` (tenant + admin user + expiry)
 - Encrypted refresh/access tokens; service-role RPCs only
 - Feature gate on oauth start **and** callback
-- Minimal scopes: `calendar.events`, `calendar.readonly`, `userinfo.email`
+- Minimal scopes: `calendar.freebusy` (busy times only), `calendar.events.owned` (add/remove the booking event on the studio's own calendar), `userinfo.email`
 - Hold checkout bound to hold `client_email`
 - Free/busy error never blocks booking (owner, 11 Nov 2026)
 - Disconnect revokes DB credentials
