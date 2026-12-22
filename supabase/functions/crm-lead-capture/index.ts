@@ -263,7 +263,7 @@ Deno.serve(withMonitoring("crm-lead-capture", async (req) => {
 
     const { data: tenant, error: tenantError } = await service
       .from("tenants")
-      .select(`${LEAD_TENANT_COLUMNS}, skin, business_preset, lead_form, lead_thank_you, class_reminders`)
+      .select(`${LEAD_TENANT_COLUMNS}, skin, business_preset, payment_flow, teaches_classes, lead_form, lead_thank_you, class_reminders`)
       .eq("subdomain", payload.tenantSubdomain.toLowerCase())
       .single();
     if (tenantError || !tenant) {
@@ -272,6 +272,8 @@ Deno.serve(withMonitoring("crm-lead-capture", async (req) => {
     const leadTenant = tenant as unknown as LeadTenant & {
       skin: string | null;
       business_preset: string | null;
+      payment_flow: string | null;
+      teaches_classes: boolean | null;
       lead_form: unknown;
       lead_thank_you: unknown;
       class_reminders: unknown;
@@ -310,7 +312,11 @@ Deno.serve(withMonitoring("crm-lead-capture", async (req) => {
     // question left empty or an invalid answer refuses the enquiry (400), so
     // the form can show which field to fix.
     const formConfig = parseLeadFormConfig(leadTenant.lead_form);
-    const kind = leadFormKindFor(leadTenant.skin, leadTenant.business_preset);
+    const kind = leadFormKindFor({
+      teachesClasses: leadTenant.teaches_classes,
+      paymentFlow: leadTenant.payment_flow,
+      preset: leadTenant.business_preset,
+    });
     const needsClasses = formConfig.presets.class_interest?.enabled === true && kind === "classes";
     let classes: Array<{ id: string; name: string; day_of_week: number | null; start_time: string | null }> = [];
     if (needsClasses) {

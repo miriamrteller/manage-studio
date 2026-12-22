@@ -1,3 +1,5 @@
+import { photoConsentMode } from '@/legal/consents';
+import { useWorkModes } from '@/hooks/useWorkModes';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useQueryClient } from '@tanstack/react-query';
@@ -29,6 +31,7 @@ interface PersonDetailProps {
 export function PersonDetail({ id, onClose }: PersonDetailProps) {
   const { t, i18n } = useTranslation();
   const tenant = useTenant();
+  const workModes = useWorkModes();
   const queryClient = useQueryClient();
   const [isEditing, setIsEditing] = useState(false);
 
@@ -212,7 +215,7 @@ export function PersonDetail({ id, onClose }: PersonDetailProps) {
           personId={person.id}
           personName={person.name}
           studioName={tenant.name}
-          photographer={tenant.vertical === 'photographer'}
+          photographer={photoConsentMode(workModes) === 'portfolio'}
           isMinor={person.date_of_birth ? isMinor(person.date_of_birth) : false}
           source="admin"
         />

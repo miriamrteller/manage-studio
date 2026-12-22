@@ -20,7 +20,11 @@ export function useLeadFormQuestions(
   keys?: readonly string[] | null,
 ): { questions: FormQuestion[]; loading: boolean } {
   const tenant = useTenant();
-  const kind = leadFormKindFor(tenant?.vertical, tenant?.business_preset);
+  const kind = leadFormKindFor({
+    teachesClasses: tenant?.profile?.teachesClasses,
+    paymentFlow: tenant?.profile?.paymentFlow,
+    preset: tenant?.business_preset,
+  });
   const query = useQuery({
     queryKey: ['lead-form-questions', tenant?.id, kind],
     enabled: Boolean(tenant?.id),

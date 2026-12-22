@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/button';
 import { useTenant } from '@/hooks/useTenant';
+import { useWorkModes } from '@/hooks/useWorkModes';
 import { recordLegalAcceptance } from '@/legal/acceptance';
 import { legalTextVersion } from '@/legal/render';
 import {
@@ -10,6 +11,7 @@ import {
   PHOTO_KINDS,
   recordConsents,
   usePersonConsents,
+  photoConsentMode,
   type ConsentState,
 } from '@/legal/consents';
 import { useIsReleased } from '@/features/whats-new/useEarlyFeatures';
@@ -62,6 +64,7 @@ export function EnrolmentTermsConsent({
 }: EnrolmentTermsConsentProps) {
   const { t } = useTranslation();
   const tenant = useTenant();
+  const workModes = useWorkModes();
   const links = useLegalLinks();
   const terms = useLegalDocument('enrolment-terms');
   const privacy = useLegalDocument('studio-privacy');
@@ -73,7 +76,8 @@ export function EnrolmentTermsConsent({
 
   const legal = terms.legal;
   const termsApply = !!tenant && !!links.terms && (legal ? legalHasEnrolmentTerms(legal) : true);
-  const photoApplies = !!studentPersonId && legal?.vertical !== 'photographer';
+  // Enrolment is for a class, so the class photo uses apply (audit N4: never decided by the skin).
+  const photoApplies = !!studentPersonId && photoConsentMode(workModes) === 'class';
   const marketingApplies = !!studentPersonId;
 
   // Photo choices already saved for this person are filled in, with a one-line summary and
