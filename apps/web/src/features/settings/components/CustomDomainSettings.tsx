@@ -150,7 +150,7 @@ export function CustomDomainSettings() {
   useEffect(() => {
     if (!hostname && tenant) setHostname(suggestCustomDomain(tenant as unknown as DomainHints));
     // only once, when the studio loads
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- only once, when the studio loads
   }, [tenant?.id]);
 
   const run = useMutation({

@@ -65,7 +65,7 @@ export function ImportedReceipts() {
       out[r.id] = r.payer_email ?? guessClient(r, clientsQuery.data ?? [])?.email ?? '';
     }
     return out;
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- open comes from rows, which is listed
   }, [rows, clientsQuery.data]);
 
   const emailFor = (r: ImportedIncome) => (emails[r.id] ?? prefilled[r.id] ?? '').trim().toLowerCase();

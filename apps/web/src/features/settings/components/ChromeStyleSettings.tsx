@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useQueryClient } from '@tanstack/react-query';
-import { supabase } from '@/lib/supabase';
+import { saveTenantSettings } from '@/services/tenantSettings';
 import { useTenant } from '@/hooks/useTenant';
 import type { ChromeStyle } from '@/types/auth';
 import { analyzeLogo, chooseLogoTreatment, type LogoTone } from '@/lib/theme/logoTone';
@@ -28,9 +28,12 @@ export function ChromeStyleSettings() {
 
   const save = async (patch: TenantPatch, quiet = false) => {
     if (!tenant) return;
-    const { error } = await supabase.from('tenants').update(patch).eq('id', tenant.id);
-    if (!quiet) setStatus(error ? 'error' : 'saved');
-    if (!error) queryClient.invalidateQueries({ queryKey: queryKeys.tenant() });
+    const saved = await saveTenantSettings(tenant.id, patch).then(
+      () => true,
+      () => false,
+    );
+    if (!quiet) setStatus(saved ? 'saved' : 'error');
+    if (saved) queryClient.invalidateQueries({ queryKey: queryKeys.tenant() });
   };
 
   // One-off backfill: logos uploaded before tones were measured.

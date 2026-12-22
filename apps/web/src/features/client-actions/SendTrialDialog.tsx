@@ -111,7 +111,7 @@ export function SendTrialDialog({
     return () => {
       live = false;
     };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- previewKey stands for chosen
   }, [previewLead, previewKey]);
 
   const [sending, setSending] = useState(false);

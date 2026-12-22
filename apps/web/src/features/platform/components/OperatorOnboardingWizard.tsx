@@ -219,7 +219,7 @@ export function OperatorOnboardingWizard({ mode = 'operator', onSelfServeCreated
     }, 400);
     return () => window.clearTimeout(timer);
     // checkSubdomain is a stable mutation object; re-run only for a new address.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- checkSubdomain is a stable mutation object
   }, [checkLive, liveSubdomain]);
 
   const selfServeCreate = useMutation({

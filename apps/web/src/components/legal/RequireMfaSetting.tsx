@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { supabase } from '@/lib/supabase';
+import { readTenantSetting, saveTenantSettings } from '@/services/tenantSettings';
 import { useTenant } from '@/hooks/useTenant';
 import { friendlyError } from '@/lib/userError';
 
@@ -21,20 +21,13 @@ export function RequireMfaSetting() {
     queryKey: queryKeys.tenantRequireMfa(tenant?.id),
     enabled: !!tenant?.id,
     queryFn: async () => {
-      const { data, error } = await supabase
-        .from('tenants')
-        .select('require_admin_mfa')
-        .eq('id', tenant!.id)
-        .maybeSingle();
-      if (error) throw error;
-      return data?.require_admin_mfa === true;
+      return (await readTenantSetting(tenant!.id, 'require_admin_mfa')) === true;
     },
   });
 
   const save = useMutation({
     mutationFn: async (next: boolean) => {
-      const { error } = await supabase.from('tenants').update({ require_admin_mfa: next }).eq('id', tenant!.id);
-      if (error) throw error;
+      await saveTenantSettings(tenant!.id, { require_admin_mfa: next });
       return next;
     },
     onSuccess: async (next) => {
