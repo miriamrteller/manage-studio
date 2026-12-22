@@ -9,6 +9,9 @@ import { RecordPaymentModal, formatPeriod } from './RecordPaymentModal';
 import { friendlyError } from '@/lib/userError';
 import { dueMonth, pickMonthAmount } from '@shared/classCharge';
 import { amountInputFromMinor, parseAmountInput } from '@shared/money';
+import type { OwedItem } from '@shared/owed';
+import { OwedItemRow } from '@/features/finance-admin/components/OwedItemRow';
+import { MONTHLY_PLAN_QUERY } from '../lib/monthlyPlanQuery';
 
 export interface MonthlyPlan {
   schedule: {
@@ -23,7 +26,7 @@ export interface MonthlyPlan {
   duePart?: { paid_minor: number; due_minor: number; left_minor: number } | null;
 }
 
-export const MONTHLY_PLAN_QUERY = 'monthly-plan';
+export { MONTHLY_PLAN_QUERY };
 
 export async function fetchMonthlyPlan(engagementId: string): Promise<MonthlyPlan> {
   const { data: schedule, error } = await supabase
@@ -83,12 +86,18 @@ export function MonthlyPlanSection({
   currency,
   paymentProvider,
   onRecorded,
+  partsLeft = [],
 }: {
   engagementId: string;
   classPriceMinor: number;
   currency: string;
   paymentProvider: string | null | undefined;
   onRecorded: () => void;
+  /**
+   * What is left of months paid in parts (Owed to you items for this enrolment). An earlier
+   * month gets its own line and Record payment here; the month that is due is the plan's own.
+   */
+  partsLeft?: OwedItem[];
 }) {
   const { t, i18n } = useTranslation();
   const queryClient = useQueryClient();
@@ -110,6 +119,7 @@ export function MonthlyPlanSection({
   // Part of the month already paid: the rest is what is due now.
   const duePart = plan.data?.duePart ?? null;
   const dueAmount = duePart && duePart.paid_minor > 0 ? duePart.left_minor : monthAmount;
+  const earlierParts = plan.data ? partsLeft.filter((item) => item.period !== duePeriod) : [];
 
   const save = useMutation({
     mutationFn: async (input: { kind: 'student' | 'month'; amountMinor: number | null; period?: string; note?: string }) => {
@@ -214,6 +224,14 @@ export function MonthlyPlanSection({
             </ul>
           )}
         </div>
+      )}
+
+      {earlierParts.length > 0 && (
+        <ul className="divide-y divide-amber-200 rounded border border-amber-200 bg-amber-50 px-3 text-amber-900" data-testid="parts-left">
+          {earlierParts.map((item) => (
+            <OwedItemRow key={item.key} item={item} />
+          ))}
+        </ul>
       )}
 
       {editing ? (
