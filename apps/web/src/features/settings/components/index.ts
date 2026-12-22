@@ -1,5 +1,0 @@
-export { GrowSettingsForm } from './GrowSettingsForm';
-export { IcountSettingsForm } from './IcountSettingsForm';
-export { SchoolProfileForm } from './SchoolProfileForm';
-export { BrandingSettingsForm } from './BrandingSettingsForm';
-export { LocaleSettingsForm } from './LocaleSettingsForm';
