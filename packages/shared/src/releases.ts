@@ -57,6 +57,8 @@ export const RELEASES: readonly Release[] = [
   { id: 'client_change_booking', liveOn: '2026-12-21' },
   // Classes, bookings and quotes (owner, 22 Dec 2026): each package says how clients book it.
   { id: 'package_booking_mode', liveOn: '2026-12-22' },
+  // Health fund apps (owner, 22 Dec 2026): sports or fitness studios only, off until the studio switches it on.
+  { id: 'health_fund_apps', liveOn: '2026-12-22' },
 ];
 
 /** OpalSwift's own studio always gets new features early (owner, 16 Dec 2026). */

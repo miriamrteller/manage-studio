@@ -78,6 +78,8 @@ export declare const FEATURES: {
         readonly guestEnrollment: "offerings:enrollment.guest";
         /** Public self-service booking pages */
         readonly publicBooking: "offerings:booking.public";
+        /** Health fund apps: bookings from the health funds' fitness apps, noted on the register (sports or fitness studios) */
+        readonly healthFundApps: "offerings:health_fund.apps";
     };
     readonly scheduling: {
         /** Month/week timetable (FullCalendar) — offerings + sessions, read-only */
