@@ -17,6 +17,16 @@ import { formatCurrency } from '@shared/format';
 
 const columnHelper = createColumnHelper<Person>();
 
+/** How to reach a client: their own email, else their family's email, else the family's phone (audit C3). */
+function contactFor(person: Person, family: StudentsListFamily | undefined): string | null {
+  return (
+    person.email?.trim() ||
+    family?.contact_email?.trim() ||
+    family?.contact_phone?.trim() ||
+    null
+  );
+}
+
 /** Column definitions for the Students (or photographer Clients) table. */
 export function useStudentsListColumns({
   withoutClasses,
@@ -92,7 +102,10 @@ export function useStudentsListColumns({
       columnHelper.accessor('name', {
         header: t('pages.people.name_label'),
         cell: ({ row }) => {
-          const email = row.original.email?.trim();
+          const email = contactFor(
+            row.original,
+            row.original.account_id ? familyMap.get(row.original.account_id) : undefined,
+          );
           return (
             <>
               <span className="font-medium">{row.original.name}</span>
@@ -108,9 +121,12 @@ export function useStudentsListColumns({
       }),
       columnHelper.accessor('email', {
         id: 'email',
-        header: t('pages.people.email_label'),
-        cell: (info) => {
-          const email = info.getValue()?.trim();
+        header: t('pages.people.contact_label'),
+        cell: ({ row }) => {
+          const email = contactFor(
+            row.original,
+            row.original.account_id ? familyMap.get(row.original.account_id) : undefined,
+          );
           return email ? (
             <span className="break-all" dir="ltr">{email}</span>
           ) : (

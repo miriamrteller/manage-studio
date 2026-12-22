@@ -81,7 +81,8 @@
     "delete_class_confirm": "Are you sure you want to delete the class \"{{name}}\"?",
     "add_entity": "Add {{entity}}",
     "empty_title_entity": "No {{entity}} yet",
-    "age_18_plus": "18+"
+    "age_18_plus": "18+",
+    "more": "More"
   },
   "person_search": {
     "label": "Search people",
@@ -821,7 +822,8 @@
       "nothing_to_pay": "Nothing",
       "signed_forms": "Signed forms",
       "no_signed_forms": "No signed forms yet.",
-      "signed_on": "Signed {{date}}"
+      "signed_on": "Signed {{date}}",
+      "contact_label": "Contact"
     },
     "families": {
       "email_family": "Email this family",
@@ -1684,7 +1686,10 @@
       "requirements_button": "Requirements",
       "requirements_for": "Requirements for {{name}}",
       "requirements_empty": "No requirements — all students can enrol.",
-      "requirements_add_title": "Add requirement"
+      "requirements_add_title": "Add requirement",
+      "more_label": "More for {{name}}",
+      "places_taken": "{{taken}} of {{capacity}} places taken",
+      "delete_class": "Delete this {{entity}}"
     },
     "portal_dashboard": "My Account",
     "coming_soon_portal": "Your portal dashboard is coming soon. You will be able to view enrolments, attendance, and payments here.",

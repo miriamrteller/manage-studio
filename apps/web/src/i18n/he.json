@@ -81,7 +81,8 @@
     "delete_class_confirm": "האם אתה בטוח שברצונך למחוק את השיעור \"{{name}}\"?",
     "add_entity": "הוספת {{entity}}",
     "empty_title_entity": "אין {{entity}} עדיין",
-    "age_18_plus": "18+"
+    "age_18_plus": "18+",
+    "more": "עוד"
   },
   "person_search": {
     "label": "חיפוש אנשים",
@@ -839,7 +840,8 @@
       "nothing_to_pay": "אין",
       "signed_forms": "טפסים חתומים",
       "no_signed_forms": "עדיין אין טפסים חתומים.",
-      "signed_on": "נחתם ב-{{date}}"
+      "signed_on": "נחתם ב-{{date}}",
+      "contact_label": "פרטי קשר"
     },
     "families": {
       "email_family": "שליחת מייל למשפחה",
@@ -1703,7 +1705,10 @@
       "requirements_button": "דרישות",
       "requirements_for": "דרישות עבור {{name}}",
       "requirements_empty": "אין דרישות — כל הסטודנטים יכולים להירשם.",
-      "requirements_add_title": "הוספת דרישה"
+      "requirements_add_title": "הוספת דרישה",
+      "more_label": "עוד פעולות עבור {{name}}",
+      "places_taken": "{{taken}} מתוך {{capacity}} מקומות תפוסים",
+      "delete_class": "מחיקת {{entity}}"
     },
     "portal_dashboard": "החשבון שלי",
     "coming_soon_portal": "לוח הבקרה של הפורטל בדרך. כאן תוכלו לצפות בהרשמות, נוכחות ותשלומים.",
