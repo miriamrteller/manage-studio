@@ -1,3 +1,4 @@
+import React from 'react';
 import { type EmailColorConfig, type EmailFooterStrings } from './BaseEmailTemplate.js';
 import type { Language } from '../i18n/languages.js';
 interface PaymentReminderEmailProps {
@@ -54,6 +55,6 @@ interface PaymentReminderEmailProps {
  * - No hardcoded text (uses i18n)
  * - All colors via CSS variables
  */
-export default function PaymentReminderEmail({ schoolName, schoolLogoUrl, recipientName, amountOutstandingFormatted, enrolledClassName, dueDate, paymentUrl, invoiceId, language, colors, footerStrings, strings, daysSinceOverdue, }: PaymentReminderEmailProps): import("react/jsx-runtime").JSX.Element;
+export default function PaymentReminderEmail({ schoolName, schoolLogoUrl, recipientName, amountOutstandingFormatted, enrolledClassName, dueDate, paymentUrl, invoiceId, language, colors, footerStrings, strings, daysSinceOverdue, }: PaymentReminderEmailProps): React.JSX.Element;
 export {};
 //# sourceMappingURL=PaymentReminderEmail.d.ts.map

@@ -1,3 +1,4 @@
+import React from 'react';
 import { type EmailColorConfig, type EmailFooterStrings } from './BaseEmailTemplate.js';
 import type { Language } from '../i18n/languages.js';
 export interface MagicLinkEmailProps {
@@ -24,5 +25,5 @@ export interface MagicLinkEmailProps {
         security_notice?: string;
     };
 }
-export default function MagicLinkEmail({ schoolName, schoolLogoUrl, magicLinkUrl, otpCode, expiresInMinutes, recipientName, language, colors, footerStrings, strings, }: MagicLinkEmailProps): import("react/jsx-runtime").JSX.Element;
+export default function MagicLinkEmail({ schoolName, schoolLogoUrl, magicLinkUrl, otpCode, expiresInMinutes, recipientName, language, colors, footerStrings, strings, }: MagicLinkEmailProps): React.JSX.Element;
 //# sourceMappingURL=MagicLinkEmail.d.ts.map
