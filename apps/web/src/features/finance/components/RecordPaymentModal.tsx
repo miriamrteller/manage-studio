@@ -1,3 +1,4 @@
+import type { TFunction } from 'i18next';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { formatCurrency } from '@shared/format';
@@ -36,7 +37,7 @@ interface RecordPaymentModalProps {
  * stays under Owes. Empty when the month (or term) is paid in full.
  */
 export function partLeftText(
-  t: (key: string, options?: Record<string, unknown>) => string,
+  t: TFunction,
   result: { leftMinor?: number | null; period?: string | null },
   money: (minor: number) => string,
   language: string,

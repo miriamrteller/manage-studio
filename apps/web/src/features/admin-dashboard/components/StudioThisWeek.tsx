@@ -1,3 +1,4 @@
+import type { TFunction } from 'i18next';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { formatCurrency } from '@shared/format';
@@ -84,7 +85,7 @@ function Tile({ tile, currency, locale }: { tile: StudioWeekTile; currency: stri
 
 function noteText(
   tile: StudioWeekTile,
-  t: (key: string, o?: Record<string, unknown>) => string,
+  t: TFunction,
   money: (minor: number) => string,
 ): string | null {
   const n = tile.note;
