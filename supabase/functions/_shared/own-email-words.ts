@@ -7,7 +7,7 @@
  *   intro says something the client must know (e.g. the card is saved and charged each month).
  * - locked: a line OpalSwift fills in (e.g. "Noa — Kita 3-5") shown in bold under the studio's
  *   message, so the names and class the intro carried are never lost.
- * - signoff: goes at the end of the main content (before "Best regards" when there is one).
+ * - signoff: goes at the end of the main content (before the "Thank you," sign-off when there is one).
  * Everything else in the email (names, class, amount, dates, buttons, links) stays as it is.
  * The words are plain text: escaped, blank lines start a new paragraph.
  */
@@ -31,7 +31,8 @@ export function ownWordsParagraphs(text: string): string {
 }
 
 const CONTENT_END = "</td></tr></tbody></table></td></tr></tbody></table><hr";
-const BEST_REGARDS = /<p[^>]*>Best regards,<br\/>/;
+// The payment reminder's sign-off line (payment_reminder.sign_off: "Thank you," / "תודה,").
+const BEST_REGARDS = /<p[^>]*>(?:Thank you,|תודה,)<br\/>/;
 
 export function applyOwnWordsToShell(
   html: string,

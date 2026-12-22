@@ -37,6 +37,15 @@ export function buildStudioPaymentProofEmail(i: {
 }
 
 /**
+ * Last line of every screenshot reminder: it may reach someone who already paid, or by mistake.
+ * Shared with the photo shop reminder.
+ */
+export const PROOF_REMINDER_ENDING: Record<Language, string> = {
+  en: "Already sent it, or paid another way? Thank you, and please ignore this email. If you think it reached you by mistake, just reply and we'll sort it out.",
+  he: "כבר שלחתם, או ששילמתם בדרך אחרת? תודה רבה, ואפשר להתעלם מהמייל. נראה לכם שהוא הגיע בטעות? פשוט השיבו למייל ונסדר את זה.",
+};
+
+/**
  * To the client, at 1, 3 and 7 days: Bit / bank transfer were on offer on their payment page
  * and no screenshot has come yet (owner, 23 Nov 2026). Never says anything is blocked.
  */
@@ -54,21 +63,21 @@ export function buildClientPaymentProofReminderEmail(i: {
   if (i.language === "he") {
     const about = [i.what, i.totalFormatted].filter(Boolean).join(", ");
     return {
-      subject: `צילום מסך של התשלום ל${i.studioName}`,
+      subject: `תזכורת קטנה מ${i.studioName}: צילום מסך של התשלום`,
       body:
-        `עדיין לא קיבלנו צילום מסך של התשלום${about ? ` (${about})` : ""}.\n\n` +
-        (i.ways ? `אם עוד לא שילמת, משלמים לסטודיו:\n${i.ways}\n\n` : "") +
+        `תזכורת קטנה לגבי התשלום${about ? ` (${about})` : ""}. אם שילמתם בביט או בהעברה בנקאית, נשמח לקבל צילום מסך של התשלום. כך הסטודיו יוכל לשייך אותו אליכם.\n\n` +
+        (i.ways ? `אם עוד לא שילמתם, ככה משלמים לסטודיו:\n${i.ways}\n\n` : "") +
         `לשליחת צילום המסך:\n${i.payUrl}\n\n` +
-        `כבר שילמת והסטודיו רשם את התשלום? אפשר להתעלם מהמייל הזה.`,
+        PROOF_REMINDER_ENDING.he,
     };
   }
   const about = [i.what, i.totalFormatted].filter(Boolean).join(", ");
   return {
-    subject: `Payment screenshot for ${i.studioName}`,
+    subject: `A small reminder from ${i.studioName}: your payment screenshot`,
     body:
-      `We haven't had a screenshot of your payment yet${about ? ` (${about})` : ""}.\n\n` +
-      (i.ways ? `If you haven't paid yet, pay the studio:\n${i.ways}\n\n` : "") +
+      `A small reminder about your payment${about ? ` (${about})` : ""}. If you've paid by Bit or bank transfer, could you send us a screenshot of the payment? It helps the studio match it to you.\n\n` +
+      (i.ways ? `If you haven't paid yet, here's how to pay the studio:\n${i.ways}\n\n` : "") +
       `Send the screenshot here:\n${i.payUrl}\n\n` +
-      `Already paid and the studio has recorded it? You can ignore this email.`,
+      PROOF_REMINDER_ENDING.en,
   };
 }

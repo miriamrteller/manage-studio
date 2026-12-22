@@ -64,7 +64,7 @@ describe("renderEnrolmentConfirmationHtml", () => {
     expect(html).toContain("Hi Miriam");
     // The class name is wrapped in invisible bidi isolates (U+2068 … U+2069), so mixed
     // Hebrew/English text keeps its order.
-    expect(html).toContain("Your enrollment in \u2068Primary (Monthly)\u2069 is confirmed!");
+    expect(html).toContain("Your enrolment in \u2068Primary (Monthly)\u2069 is confirmed!");
     expect(html).toContain("Class details");
     expect(html).toContain("padding:28px 32px");
     expect(html).not.toMatch(/Student[\s\S]*Primary \(Monthly\)/);
@@ -86,7 +86,7 @@ describe("renderEnrolmentConfirmationHtml", () => {
       accentColor: "#e99ac4",
     });
 
-    expect(html).toContain("Sign Your Form");
+    expect(html).toContain("Sign the form");
     expect(html).not.toMatch(/waiver/i);
     expect(html).toContain("https://example.com/enrol/complete?wt=test");
   });

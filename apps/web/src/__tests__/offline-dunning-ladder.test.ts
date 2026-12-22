@@ -100,7 +100,7 @@ describe('offline reminder email', () => {
       language, className: 'Ballet 1', studentName: 'Dana', attemptCount: 2, dueDate: 'x',
       offline: { cancelAfterDays: 30 },
     });
-    expect(copy.intro).toContain(language === 'he' ? 'בסטודיו' : 'at the studio');
+    expect(copy.intro).toContain(language === 'he' ? 'לסטודיו' : 'pay the studio');
     expect(copy.intro).toContain('30');
   });
 
@@ -112,7 +112,7 @@ describe('offline reminder email', () => {
       offline: { instructions: 'Bank 12-345\n<b>cash</b>' },
     });
     expect(html).not.toContain('enrol/pay');
-    expect(html).not.toContain(language === 'he' ? 'בצע תשלום' : 'Make Payment');
+    expect(html).not.toContain(language === 'he' ? '>לתשלום<' : '>Pay now<');
     expect(html).toContain('Bank 12-345<br/>&lt;b&gt;cash&lt;/b&gt;');
   });
 
@@ -121,7 +121,7 @@ describe('offline reminder email', () => {
       language: 'en', schoolName: 'S', recipientName: 'P', amountFormatted: '₪350', className: 'C',
       dueDate: 'x', paymentUrl: 'https://s/enrol/pay/e1', description: 'd', primaryColor: '#1', accentColor: '#2',
     });
-    expect(html).toContain('Make Payment');
+    expect(html).toContain('Pay now');
     expect(html).toContain('enrol/pay');
   });
 });

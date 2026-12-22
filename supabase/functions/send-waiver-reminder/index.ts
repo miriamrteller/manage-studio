@@ -180,7 +180,7 @@ Deno.serve(withMonitoring("send-waiver-reminder", async (req) => {
           results.kept_unsigned.push(eng.id);
           continue;
         }
-        const refundNote = "No payment was taken.";
+        const refundNote = language === "he" ? "לא נגבה שום תשלום." : "No payment was taken.";
 
         // Mark engagement cancelled
         await service

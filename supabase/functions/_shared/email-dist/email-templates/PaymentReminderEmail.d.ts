@@ -1,4 +1,4 @@
-import { type EmailColorConfig } from './BaseEmailTemplate.js';
+import { type EmailColorConfig, type EmailFooterStrings } from './BaseEmailTemplate.js';
 import type { Language } from '../i18n/languages.js';
 interface PaymentReminderEmailProps {
     schoolName: string;
@@ -19,6 +19,7 @@ interface PaymentReminderEmailProps {
      * Passed from edge function based on tenant config
      */
     colors?: EmailColorConfig;
+    footerStrings?: EmailFooterStrings;
     /**
      * Template strings (from i18n + tenant overrides)
      * Schema matches packages/shared/src/i18n/email-templates-*.json
@@ -33,7 +34,10 @@ interface PaymentReminderEmailProps {
         due_date_value?: string;
         payment_details?: string;
         cta_button?: string;
-        late_notice?: string;
+        details_heading?: string;
+        class_label?: string;
+        sign_off?: string;
+        team?: string;
         questions_text?: string;
         payment_methods?: string;
     };
@@ -43,13 +47,13 @@ interface PaymentReminderEmailProps {
  * Payment Reminder Email Template
  * Dunning notice for outstanding class payments
  * Includes payment link and invoice reference
- * Escalates in tone if overdue (optional daysSinceOverdue parameter)
+ * Friendly in every case: it may reach someone who has already paid.
  *
  * Adheres to:
  * - SPEC.md 2.1: Direction computed from language in BaseEmailTemplate only
  * - No hardcoded text (uses i18n)
  * - All colors via CSS variables
  */
-export default function PaymentReminderEmail({ schoolName, schoolLogoUrl, recipientName, amountOutstandingFormatted, enrolledClassName, dueDate, paymentUrl, invoiceId, language, colors, strings, daysSinceOverdue, }: PaymentReminderEmailProps): import("react/jsx-runtime").JSX.Element;
+export default function PaymentReminderEmail({ schoolName, schoolLogoUrl, recipientName, amountOutstandingFormatted, enrolledClassName, dueDate, paymentUrl, invoiceId, language, colors, footerStrings, strings, daysSinceOverdue, }: PaymentReminderEmailProps): import("react/jsx-runtime").JSX.Element;
 export {};
 //# sourceMappingURL=PaymentReminderEmail.d.ts.map

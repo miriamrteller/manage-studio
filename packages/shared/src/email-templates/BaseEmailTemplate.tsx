@@ -6,7 +6,6 @@ import {
   Hr,
   Html,
   Img,
-  Link,
   Preview,
   Section,
   Text,
@@ -31,8 +30,6 @@ export interface EmailColorConfig {
 export interface EmailFooterStrings {
   copyright?: string;
   automated_notice?: string;
-  preferences_link?: string;
-  preferences_url?: string;
 }
 
 /**
@@ -89,9 +86,7 @@ const DEFAULT_EMAIL_COLORS: EmailColorConfig = {
 };
 
 const DEFAULT_FOOTER: EmailFooterStrings = {
-  automated_notice: 'This is an automated email. Please do not reply directly.',
-  preferences_link: 'Manage your notification preferences at',
-  preferences_url: 'https://manage-studio.app/preferences',
+  automated_notice: 'This email was sent automatically by {schoolName}. You can reply to it to reach the studio.',
 };
 
 /**
@@ -144,7 +139,9 @@ export default function BaseEmailTemplate({
     footer.copyright?.replace('{year}', String(year)).replace('{schoolName}', schoolName) ??
     `© ${year} ${schoolName}. All rights reserved.`;
 
-  const preferencesUrl = footer.preferences_url ?? DEFAULT_FOOTER.preferences_url!;
+  // Replies reach the studio (reply-to is its contact email), so the footer says so.
+  const automatedNotice = (footer.automated_notice ?? DEFAULT_FOOTER.automated_notice!)
+    .replace('{schoolName}', schoolName);
 
   return (
     <EmailBrandContext.Provider value={brand}>
@@ -280,22 +277,7 @@ export default function BaseEmailTemplate({
                 margin: '4px 0',
               }}
             >
-              {footer.automated_notice}
-            </Text>
-            <Text
-              style={{
-                fontSize: '12px',
-                color: emailColors.neutral,
-                margin: '8px 0 0 0',
-              }}
-            >
-              {footer.preferences_link}{' '}
-              <Link
-                href={preferencesUrl}
-                style={{ color: emailColors.primary }}
-              >
-                {preferencesUrl.replace(/^https?:\/\//, '')}
-              </Link>
+              {automatedNotice}
             </Text>
           </Section>
         </Container>
