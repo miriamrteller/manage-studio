@@ -6677,7 +6677,8 @@
       },
       "terms_before_pay": {
         "title": "Clients agree to your terms before paying",
-        "body": "Pay links now have one tick box above Pay, linking to your published terms. Card companies ask for it."
+        "body": "Pay links now have one tick box above Pay, linking to your published terms. Card companies ask for it.",
+        "action": "Check your terms are published in Settings › Legal documents. If they are not, clients see no box and can still pay."
       }
     }
   },
