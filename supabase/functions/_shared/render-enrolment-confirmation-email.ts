@@ -1,4 +1,4 @@
-import { formDocumentForVertical } from "./email-dist/i18n/email.js";
+import { formDocumentForStudio } from "./email-dist/legal/signed-template.js";
 import { applyEnrolmentConfirmationShell, ENROLMENT_CONFIRMATION_SHELLS, type EnrolmentConfirmationVariant } from "./enrolment-confirmation-email-shells/generated.ts";
 import { applyEmailBrand } from "./email-brand.ts";
 import { insertBeforeParagraph, isHttpLink, signInBlockHtml } from "./sign-in-email-block.ts";
@@ -112,7 +112,7 @@ export function renderEnrolmentConfirmationHtml(input: RenderEnrolmentConfirmati
   const lang = languageOf(input.language);
   const variant: EnrolmentConfirmationVariant = !input.pendingWaiver
     ? "confirmed"
-    : formDocumentForVertical(input.vertical, input.healthDeclarations) === "health_declaration"
+    : formDocumentForStudio(input.vertical, { healthDeclarations: input.healthDeclarations }) === "health_declaration"
       ? "pending_health_declaration"
       : "pending_waiver";
   const shell = ENROLMENT_CONFIRMATION_SHELLS[lang][variant];

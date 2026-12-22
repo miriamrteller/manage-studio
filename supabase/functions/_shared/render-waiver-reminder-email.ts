@@ -1,5 +1,5 @@
 import { applyWaiverReminderShell, fillWaiverReminderSubject, WAIVER_REMINDER_SHELLS, WAIVER_REMINDER_SUBJECTS } from "./waiver-reminder-email-shells/generated.ts";
-import { formDocumentForVertical } from "./email-dist/i18n/email.js";
+import { formDocumentForStudio } from "./email-dist/legal/signed-template.js";
 import { applyEmailBrand } from "./email-brand.ts";
 import { localeFor } from "./email-dist/format.js";
 import { languageOf, type Language } from "./email-dist/i18n/languages.js";
@@ -39,7 +39,7 @@ function formatDeadline(deadlineDate: string | undefined, language: Language): s
  */
 export function renderWaiverReminderHtml(input: RenderWaiverReminderInput): { html: string; subject: string } {
   const language: Language = languageOf(input.language);
-  const kind = formDocumentForVertical(input.vertical, input.healthDeclarations);
+  const kind = formDocumentForStudio(input.vertical, { healthDeclarations: input.healthDeclarations });
   const urgency = input.isUrgent ? "urgent" : "normal";
   const shell = WAIVER_REMINDER_SHELLS[language][kind][urgency];
 
