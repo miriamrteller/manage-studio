@@ -3,6 +3,7 @@ import { useTenant } from '@/hooks/useTenant';
 import type { PaymentsLogFilters } from '../services/paymentsLogService';
 import { PaymentsLogService, PAYMENTS_LOG_PAGE_SIZE } from '../services/paymentsLogService';
 
+import { queryKeys } from '@/lib/queryKeys';
 export function usePaymentsLog({
   page = 1,
   filters = {},
@@ -15,7 +16,7 @@ export function usePaymentsLog({
   const tenant = useTenant();
 
   const query = useQuery({
-    queryKey: ['payments-log', tenant?.id, page, filters],
+    queryKey: queryKeys.paymentsLog(tenant?.id, page, filters),
     queryFn: async () => {
       if (!tenant) throw new Error('Tenant not initialized');
       return PaymentsLogService.list(tenant, { page, filters });

@@ -5,6 +5,7 @@ import { useCurrentUser } from '@/hooks/useCurrentUser';
 import type { TenantLegalProfile } from './useLegalDocument';
 import type { Language } from '@shared/i18n/languages';
 
+import { queryKeys } from '@/lib/queryKeys';
 /**
  * Legal details the studio already gave us elsewhere: the studio's name and
  * contact email, the owner's name, the payment and invoicing providers and
@@ -211,7 +212,7 @@ export function useLegalAutofill(
   const studioSuggestions = !!opts.studioSuggestions;
   const ownerUserId = studioSuggestions && user && tenantId && user.tenant_id === tenantId ? user.id : null;
   const { data, isLoading } = useQuery({
-    queryKey: ['legal-autofill-sources', tenantId, studioSuggestions, ownerUserId],
+    queryKey: queryKeys.legalAutofillSources(tenantId, studioSuggestions, ownerUserId),
     enabled: !!tenantId,
     staleTime: 5 * 60 * 1000,
     // Suggestions only: if a source can't be read, the admin simply types the detail.

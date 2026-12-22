@@ -7,6 +7,7 @@ import { useCurrentUser } from '@/hooks/useCurrentUser';
 import { EnrolmentOnboardingService } from '@/features/enrolment/onboardingService';
 import { friendlyError } from '@/lib/userError';
 
+import { queryKeys } from '@/lib/queryKeys';
 interface AddChildModalProps {
   onClose: () => void;
 }
@@ -34,10 +35,10 @@ export function AddChildModal({ onClose }: AddChildModalProps) {
         student_date_of_birth: dateOfBirth,
       });
       void queryClient.invalidateQueries({
-        queryKey: ['parent-portal', tenant.id, user.id],
+        queryKey: queryKeys.parentPortal(tenant.id, user.id),
       });
       void queryClient.invalidateQueries({
-        queryKey: ['account-students', tenant.id, user.id],
+        queryKey: queryKeys.accountStudents(tenant.id, user.id),
       });
       onClose();
     } catch (err) {

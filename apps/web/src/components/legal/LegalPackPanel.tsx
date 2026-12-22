@@ -21,6 +21,7 @@ import { LawyerDocumentsList, packDocumentLabelKey } from './LawyerDocumentsList
 import { localeFor } from '@shared/format';
 import { languageOf } from '@shared/i18n/languages';
 
+import { queryKeys } from '@/lib/queryKeys';
 export interface LegalPackPanelProps {
   tenantId: string;
   /**
@@ -50,14 +51,14 @@ export function LegalPackPanel({ tenantId, mode, detailsHref, offerUploads }: Le
   const [checked, setChecked] = useState(false);
 
   const { data: legal } = useQuery({
-    queryKey: ['tenant-legal-profile-by-id', tenantId],
+    queryKey: queryKeys.tenantLegalProfileById(tenantId),
     queryFn: () => fetchTenantLegalProfile(tenantId),
   });
   // Empty details filled from what the studio already gave us (saved on Confirm).
   const { autofill } = useLegalAutofill(legal);
   const profile = legal ? withLegalAutofill(legal.profile, autofill) : {};
   const { data: pack } = useQuery({
-    queryKey: ['legal-pack', tenantId, legal?.updatedAt, legal?.vertical, JSON.stringify(profile)],
+    queryKey: queryKeys.legalPack(tenantId, legal?.updatedAt, legal?.vertical, JSON.stringify(profile)),
     enabled: !!legal,
     queryFn: () => buildLegalPack({ ...legal!, profile }),
   });
@@ -98,9 +99,9 @@ export function LegalPackPanel({ tenantId, mode, detailsHref, offerUploads }: Le
     },
     onSuccess: async () => {
       await Promise.all([
-        queryClient.invalidateQueries({ queryKey: ['tenant-legal-profile-by-id', tenantId] }),
-        queryClient.invalidateQueries({ queryKey: ['tenant-legal-profile'] }),
-        queryClient.invalidateQueries({ queryKey: ['lawyer-documents', tenantId] }),
+        queryClient.invalidateQueries({ queryKey: queryKeys.tenantLegalProfileById(tenantId) }),
+        queryClient.invalidateQueries({ queryKey: queryKeys.tenantLegalProfile() }),
+        queryClient.invalidateQueries({ queryKey: queryKeys.lawyerDocuments(tenantId) }),
       ]);
     },
   });

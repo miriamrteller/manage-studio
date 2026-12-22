@@ -17,6 +17,7 @@ import {
 } from '../lib/classDiscounts';
 import { currencyOf } from '@shared/currency';
 
+import { queryKeys } from '@/lib/queryKeys';
 interface ClientDiscountListRow {
   id: string;
   email: string;
@@ -83,7 +84,7 @@ export function ClientDiscountsSection() {
   const queryClient = useQueryClient();
   const id = useId();
   const amountText = useAmountText();
-  const key = ['class-discount-clients', tenant?.id];
+  const key = queryKeys.classDiscountClients(tenant?.id);
 
   const list = useQuery({
     queryKey: key,
@@ -103,7 +104,7 @@ export function ClientDiscountsSection() {
   // the parent's family's children too, through the client's own page).
   const emails = (list.data ?? []).map((row) => row.email);
   const owners = useQuery({
-    queryKey: ['class-discount-client-names', tenant?.id, emails.join(',')],
+    queryKey: queryKeys.classDiscountClientNames(tenant?.id, emails.join(',')),
     enabled: Boolean(tenant?.id) && emails.length > 0,
     queryFn: async () => {
       const { data, error } = await supabase

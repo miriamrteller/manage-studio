@@ -10,6 +10,7 @@ import {
   type OfferingSortOrder,
 } from '../utils/sortClasses';
 
+import { queryKeys } from '@/lib/queryKeys';
 function coerceAge(value: unknown): number | null {
   if (value == null || value === '') return null;
   const n = Number(value);
@@ -67,7 +68,7 @@ export function useClasses({
 
   // Public classes from function (returns array)
   const publicQuery = useQuery<any[]>({
-    queryKey: ['public_classes', tenant?.subdomain, sortField, sortOrder],
+    queryKey: queryKeys.publicClasses(tenant?.subdomain, sortField, sortOrder),
     queryFn: async () => {
       if (!tenant?.subdomain) throw new Error('Tenant subdomain required');
       const { data, error } = await supabase.rpc('get_public_offerings_by_subdomain', { p_subdomain: tenant.subdomain });
@@ -81,7 +82,7 @@ export function useClasses({
 
   // Authenticated classes query (returns object with classes array)
   const listQuery = useQuery<{ classes: Offering[]; total: number }>({
-    queryKey: ['classes', tenant?.id, page, seasonIds, categoryIds, statuses, searchQuery, sortField, sortOrder],
+    queryKey: queryKeys.classes(tenant?.id, page, seasonIds, categoryIds, statuses, searchQuery, sortField, sortOrder),
     queryFn: async () => {
       if (!tenant) throw new Error('Tenant not initialized');
       return ClassService.list(tenant, {
@@ -106,8 +107,8 @@ export function useClasses({
       return ClassService.create(tenant, newClass);
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['classes', tenant?.id] });
-      queryClient.invalidateQueries({ queryKey: ['public_classes', tenant?.subdomain] });
+      queryClient.invalidateQueries({ queryKey: queryKeys.classes(tenant?.id) });
+      queryClient.invalidateQueries({ queryKey: queryKeys.publicClasses(tenant?.subdomain) });
     },
   });
 
@@ -118,8 +119,8 @@ export function useClasses({
       return ClassService.update(tenant, classData.id, classData);
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['classes', tenant?.id] });
-      queryClient.invalidateQueries({ queryKey: ['public_classes', tenant?.subdomain] });
+      queryClient.invalidateQueries({ queryKey: queryKeys.classes(tenant?.id) });
+      queryClient.invalidateQueries({ queryKey: queryKeys.publicClasses(tenant?.subdomain) });
     },
   });
 
@@ -130,8 +131,8 @@ export function useClasses({
       return ClassService.delete(tenant, classId);
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['classes', tenant?.id] });
-      queryClient.invalidateQueries({ queryKey: ['public_classes', tenant?.subdomain] });
+      queryClient.invalidateQueries({ queryKey: queryKeys.classes(tenant?.id) });
+      queryClient.invalidateQueries({ queryKey: queryKeys.publicClasses(tenant?.subdomain) });
     },
   });
 
@@ -178,8 +179,8 @@ export function useClasses({
     setCoverImagePath: async (classId: string, path: string | null) => {
       if (!tenant) throw new Error('Tenant not initialized');
       const updated = await ClassService.setCoverImagePath(tenant, classId, path);
-      queryClient.invalidateQueries({ queryKey: ['classes', tenant?.id] });
-      queryClient.invalidateQueries({ queryKey: ['public_classes', tenant?.subdomain] });
+      queryClient.invalidateQueries({ queryKey: queryKeys.classes(tenant?.id) });
+      queryClient.invalidateQueries({ queryKey: queryKeys.publicClasses(tenant?.subdomain) });
       return updated;
     },
     isCreating: createMutation.isPending,

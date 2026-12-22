@@ -49,6 +49,7 @@ import { useOwed } from '@/features/finance-admin/hooks/useOwed';
 import { useIsReleased } from '@/features/whats-new/useEarlyFeatures';
 import { currencyOf } from '@shared/currency';
 
+import { queryKeys } from '@/lib/queryKeys';
 export function StudentsList() {
   const { t } = useTranslation();
   const { labels } = useEntityLabels();
@@ -114,7 +115,7 @@ export function StudentsList() {
   // Filtered by one class (e.g. from Classes › Students): offer "Move the whole class".
   const singleClassId = teachesClasses && selectedClasses.length === 1 ? selectedClasses[0].value : null;
   const classCounts = useQuery({
-    queryKey: ['class-counts', tenant?.id],
+    queryKey: queryKeys.classCounts(tenant?.id),
     queryFn: () => fetchClassCounts(tenant!.id),
     enabled: Boolean(tenant?.id) && Boolean(singleClassId),
   });
@@ -137,7 +138,7 @@ export function StudentsList() {
   // Fetch enrolments for current page students + class names in one batch
   const personIds = students.map((s) => s.id);
   const enrolmentsQuery = useQuery({
-    queryKey: ['students-list-enrolments', tenant?.id, personIds],
+    queryKey: queryKeys.studentsListEnrolments(tenant?.id, personIds),
     queryFn: async () => {
       if (!tenant || personIds.length === 0) return [];
       const { data, error } = await TenantDB.selectFor('engagements', tenant)
@@ -492,7 +493,7 @@ export function StudentsList() {
           guardianName={enrolModalStudent.guardianName}
           onClose={() => setEnrolModalStudent(null)}
           onSuccess={() => {
-            void queryClient.invalidateQueries({ queryKey: ['students', tenant?.id] });
+            void queryClient.invalidateQueries({ queryKey: queryKeys.students(tenant?.id) });
           }}
         />
       )}

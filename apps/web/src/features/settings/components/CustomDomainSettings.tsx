@@ -8,6 +8,7 @@ import { parseFunctionInvokeBody } from '@/lib/parseFunctionInvokeError';
 import { DNS_PROVIDERS, type DnsProvider, type DomainHints, problemKey, suggestCustomDomain } from '../lib/customDomain';
 import { localeFor } from '@shared/format';
 
+import { queryKeys } from '@/lib/queryKeys';
 /** What custom-domain returns for the studio (no Cloudflare ids). */
 export interface CustomDomainView {
   id: string;
@@ -35,7 +36,7 @@ async function callFunction(body: Record<string, unknown>): Promise<Reply> {
 /** Whether this studio is in the custom-domain rollout (its own admins only). */
 export function useCustomDomainEnabled(tenantId: string | undefined) {
   return useQuery({
-    queryKey: ['custom-domain-enabled', tenantId],
+    queryKey: queryKeys.customDomainEnabled(tenantId),
     queryFn: async () => {
       const { data } = await supabase.rpc('custom_domain_enabled', { p_tenant_id: tenantId! });
       return data === true;
@@ -140,7 +141,7 @@ export function CustomDomainSettings() {
   const [message, setMessage] = useState<string | null>(null);
 
   const statusQuery = useQuery({
-    queryKey: ['custom-domain', tenant?.id],
+    queryKey: queryKeys.customDomain(tenant?.id),
     queryFn: () => callFunction({ action: 'status' }),
     enabled: enabled.data === true,
   });
@@ -161,8 +162,8 @@ export function CustomDomainSettings() {
       }
       setMessage(null);
       setConfirm('');
-      qc.setQueryData(['custom-domain', tenant?.id], { domain: reply.domain ?? null });
-      void qc.invalidateQueries({ queryKey: ['tenant'] });
+      qc.setQueryData(queryKeys.customDomain(tenant?.id), { domain: reply.domain ?? null });
+      void qc.invalidateQueries({ queryKey: queryKeys.tenant() });
     },
     onError: () => setMessage(t('settings.custom_domain.codes.cloudflare_unavailable')),
   });

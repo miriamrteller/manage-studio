@@ -4,6 +4,7 @@ import type { EnrolmentCreateInput } from '../service';
 import { type Engagement } from '@shared/schemas';
 import { useTenant } from '@/hooks/useTenant';
 
+import { queryKeys } from '@/lib/queryKeys';
 const PAGE_SIZE = 20;
 
 interface UseEnrolmentOptions {
@@ -31,7 +32,7 @@ export function useEnrolment({
   const queryClient = useQueryClient();
 
   const listQuery = useQuery({
-    queryKey: ['enrolments', tenant?.id, page, seasonId, personId, status],
+    queryKey: queryKeys.enrolments(tenant?.id, page, seasonId, personId, status),
     queryFn: async () => {
       if (!tenant) throw new Error('Tenant not initialized');
       return EnrolmentService.list(tenant, {
@@ -52,7 +53,7 @@ export function useEnrolment({
       return EnrolmentService.create(tenant, newEnrolment);
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['enrolments', tenant?.id] });
+      queryClient.invalidateQueries({ queryKey: queryKeys.enrolments(tenant?.id) });
     },
   });
 
@@ -63,7 +64,7 @@ export function useEnrolment({
       return EnrolmentService.update(tenant, enrolmentData.id, enrolmentData);
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['enrolments', tenant?.id] });
+      queryClient.invalidateQueries({ queryKey: queryKeys.enrolments(tenant?.id) });
     },
   });
 
@@ -74,7 +75,7 @@ export function useEnrolment({
       return EnrolmentService.delete(tenant, engagementId);
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['enrolments', tenant?.id] });
+      queryClient.invalidateQueries({ queryKey: queryKeys.enrolments(tenant?.id) });
     },
   });
 

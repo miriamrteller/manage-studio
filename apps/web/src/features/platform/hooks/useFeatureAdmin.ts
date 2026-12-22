@@ -10,13 +10,14 @@ import {
 import { profilePatch, type WholeFeature } from '../lib/wholeFeatures';
 import type { FeatureState } from '../types/feature-admin';
 
+import { queryKeys } from '@/lib/queryKeys';
 export function useTenants() {
-  return useQuery({ queryKey: ['platform', 'tenants'], queryFn: fetchTenants, staleTime: 2 * 60 * 1000 });
+  return useQuery({ queryKey: queryKeys.platform('tenants'), queryFn: fetchTenants, staleTime: 2 * 60 * 1000 });
 }
 
 export function useFeatureStates(tenantId: string | null) {
   return useQuery({
-    queryKey: ['platform', 'feature-states', tenantId],
+    queryKey: queryKeys.platform('feature-states', tenantId),
     queryFn: () => fetchFeatureStates(tenantId!),
     enabled: !!tenantId,
     staleTime: 0,
@@ -49,10 +50,10 @@ export function useSetWholeFeature(tenantId: string | null) {
       await setFeatureOverride(tenantId, feature.featureKey!, overrideFor({ default_on: state?.default_on ?? false }, on));
     },
     onSuccess: () => {
-      void queryClient.invalidateQueries({ queryKey: ['platform', 'tenants'] });
-      void queryClient.invalidateQueries({ queryKey: ['platform', 'feature-states', tenantId] });
-      void queryClient.invalidateQueries({ queryKey: ['featureGate', tenantId] });
-      void queryClient.invalidateQueries({ queryKey: ['tenant'] });
+      void queryClient.invalidateQueries({ queryKey: queryKeys.platform('tenants') });
+      void queryClient.invalidateQueries({ queryKey: queryKeys.platform('feature-states', tenantId) });
+      void queryClient.invalidateQueries({ queryKey: queryKeys.featureGate(tenantId) });
+      void queryClient.invalidateQueries({ queryKey: queryKeys.tenant() });
     },
   });
 }

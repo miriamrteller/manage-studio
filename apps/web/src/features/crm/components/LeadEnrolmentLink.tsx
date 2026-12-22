@@ -5,6 +5,7 @@ import { Button } from '@/components/ui/button';
 import { useTenant } from '@/hooks/useTenant';
 import { LeadService, type EnrolmentChoice, type Lead } from '../services/leadService';
 
+import { queryKeys } from '@/lib/queryKeys';
 /**
  * Class studios: where a lead stands against enrolments.
  *  - won by enrolment → "Enrolled: <student> · <class>"
@@ -89,7 +90,7 @@ function EnrolmentPicker({
   const id = useId();
   const [search, setSearch] = useState('');
   const query = useQuery({
-    queryKey: ['class-enrolments', tenant?.id],
+    queryKey: queryKeys.classEnrolments(tenant?.id),
     enabled: Boolean(tenant?.id),
     queryFn: () => LeadService.enrolments(tenant!),
   });

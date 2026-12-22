@@ -8,6 +8,7 @@ import queryClient from '@/lib/query-client';
 import { friendlyError } from '@/lib/userError';
 import type { Language } from '@shared/i18n/languages';
 
+import { queryKeys } from '@/lib/queryKeys';
 type LocaleRow = {
   language_default: Language;
 };
@@ -24,7 +25,7 @@ export function LocaleSettingsForm() {
   const [message, setMessage] = useState<string | null>(null);
 
   const { data: localeRow } = useQuery({
-    queryKey: ['tenant-locale', tenant?.id],
+    queryKey: queryKeys.tenantLocale(tenant?.id),
     queryFn: async (): Promise<LocaleRow | null> => {
       if (!tenant?.id) return null;
       const { data, error } = await supabase
@@ -54,8 +55,8 @@ export function LocaleSettingsForm() {
     },
     onSuccess: async () => {
       setMessage(t('settings.hub.locale_saved'));
-      await queryClient.invalidateQueries({ queryKey: ['tenant'] });
-      await queryClient.invalidateQueries({ queryKey: ['tenant-locale', tenant?.id] });
+      await queryClient.invalidateQueries({ queryKey: queryKeys.tenant() });
+      await queryClient.invalidateQueries({ queryKey: queryKeys.tenantLocale(tenant?.id) });
     },
     onError: (err: Error) => {
       setMessage(friendlyError(err, t));

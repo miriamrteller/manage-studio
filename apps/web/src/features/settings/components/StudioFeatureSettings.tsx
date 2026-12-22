@@ -5,6 +5,7 @@ import { useTenant } from '@/hooks/useTenant';
 import { supabase } from '@/lib/supabase';
 import { EarlyFeaturesSetting } from '@/features/whats-new/EarlyFeaturesSetting';
 
+import { queryKeys } from '@/lib/queryKeys';
 export interface StudioFeature {
   feature_key: string;
   description: string;
@@ -77,7 +78,7 @@ export function StudioFeatureSettings() {
     },
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: [STUDIO_FEATURES_QUERY, tenant?.id] });
-      void queryClient.invalidateQueries({ queryKey: ['featureGate', tenant?.id] });
+      void queryClient.invalidateQueries({ queryKey: queryKeys.featureGate(tenant?.id) });
     },
   });
 

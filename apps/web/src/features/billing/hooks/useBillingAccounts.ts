@@ -3,6 +3,7 @@ import { BillingAccountService, type BillingSortField, DEFAULT_BILLING_SORT } fr
 import { useTenant } from '@/hooks/useTenant';
 import type { SortOrder } from '@/lib/list-query';
 
+import { queryKeys } from '@/lib/queryKeys';
 const PAGE_SIZE = 20;
 
 interface UseBillingAccountsOptions {
@@ -25,15 +26,12 @@ export function useBillingAccounts({
   const tenant = useTenant();
 
   return useQuery({
-    queryKey: [
-      'billingAccounts',
-      tenant?.id,
+    queryKey: queryKeys.billingAccounts(tenant?.id,
       page,
       searchQuery,
       statuses,
       sortField,
-      sortOrder,
-    ],
+      sortOrder),
     queryFn: async () => {
       if (!tenant) throw new Error('Tenant not initialized');
       return BillingAccountService.list(tenant, {

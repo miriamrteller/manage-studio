@@ -11,6 +11,7 @@ import { supabase } from '@/lib/supabase';
 import { useTenant } from '@/hooks/useTenant';
 import { useTeachers } from '../hooks/useTeachers';
 
+import { queryKeys } from '@/lib/queryKeys';
 type TeacherStatus = 'linked' | 'waiting' | 'no_email';
 
 export function teacherStatus(teacher: Pick<Staff, 'email' | 'user_profile_id'>): TeacherStatus {
@@ -31,7 +32,7 @@ function OwnClassesOnlySetting() {
   const [message, setMessage] = useState<string | null>(null);
 
   const { data: ownOnly, isLoading } = useQuery({
-    queryKey: ['tenant-teachers-own-classes-only', tenant?.id],
+    queryKey: queryKeys.tenantTeachersOwnClassesOnly(tenant?.id),
     enabled: !!tenant?.id,
     queryFn: async () => {
       const { data, error } = await supabase
@@ -54,7 +55,7 @@ function OwnClassesOnlySetting() {
     },
     onSuccess: async () => {
       setMessage(t('teachers.saved'));
-      await queryClient.invalidateQueries({ queryKey: ['tenant-teachers-own-classes-only'] });
+      await queryClient.invalidateQueries({ queryKey: queryKeys.tenantTeachersOwnClassesOnly() });
     },
     onError: () => setMessage(t('teachers.error')),
   });

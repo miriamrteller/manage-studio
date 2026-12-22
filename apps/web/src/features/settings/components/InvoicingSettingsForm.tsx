@@ -7,6 +7,7 @@ import { useTenant } from '@/hooks/useTenant';
 import queryClient from '@/lib/query-client';
 import { friendlyError } from '@/lib/userError';
 
+import { queryKeys } from '@/lib/queryKeys';
 /** With no invoicing service there are no credentials to enter. */
 export function InvoicingSettingsForm() {
   const { t } = useTranslation();
@@ -45,7 +46,7 @@ function InvoicingKeysForm() {
       setApiKey('');
       setSecret('');
       setMessage(t('settings.invoicing.saved', { defaultValue: 'Invoicing credentials saved.' }));
-      await queryClient.invalidateQueries({ queryKey: ['tenant'] });
+      await queryClient.invalidateQueries({ queryKey: queryKeys.tenant() });
     },
     onError: (err: Error) => setMessage(friendlyError(err, t)),
   });

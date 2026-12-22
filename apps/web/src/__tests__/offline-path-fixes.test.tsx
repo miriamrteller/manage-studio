@@ -16,6 +16,7 @@ import { OfflinePaymentNotice } from '../features/enrolment/components/OfflinePa
 import { monthlyHintKey } from '../features/enrolment/lib/monthlyHint';
 import { parseStudentBillingAccount } from '../features/students/lib/studentBillingAccount';
 
+import { queryKeys } from '@/lib/queryKeys';
 const { invalidateQueries } = vi.hoisted(() => ({ invalidateQueries: vi.fn() }));
 vi.mock('@/lib/query-client', () => ({ default: { invalidateQueries } }));
 vi.mock('react-i18next', () => ({
@@ -37,7 +38,7 @@ describe('1 + 2: finishing with "Pay at the studio"', () => {
 
   it('refreshes the parent portal so the new place shows at once', () => {
     render(<MemoryRouter><OfflinePaymentNotice /></MemoryRouter>);
-    expect(invalidateQueries).toHaveBeenCalledWith({ queryKey: ['parent-portal'] });
+    expect(invalidateQueries).toHaveBeenCalledWith({ queryKey: queryKeys.parentPortal() });
   });
 });
 

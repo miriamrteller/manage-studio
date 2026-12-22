@@ -5,10 +5,11 @@ import type { AutomaticEmailKey, QuoteDraft } from '../lib/quoteSchemas';
 import { quotePrefillFromSource, type QuoteDraftPrefill } from '../lib/quoteDraft';
 import { QuoteService, type QuoteSendVia } from '../services/quoteService';
 
+import { queryKeys } from '@/lib/queryKeys';
 export function useQuoteList() {
   const tenant = useTenant();
   return useQuery({
-    queryKey: ['quotes', tenant?.id],
+    queryKey: queryKeys.quotes(tenant?.id),
     queryFn: () => QuoteService.list(),
     enabled: !!tenant?.id,
   });
@@ -16,7 +17,7 @@ export function useQuoteList() {
 
 export function useQuote(id: string | null) {
   return useQuery({
-    queryKey: ['quote', id],
+    queryKey: queryKeys.quote(id),
     queryFn: () => (id ? QuoteService.get(id) : Promise.resolve(null)),
     enabled: !!id,
   });
@@ -25,7 +26,7 @@ export function useQuote(id: string | null) {
 export function useQuotePackages() {
   const tenant = useTenant();
   return useQuery({
-    queryKey: ['quote-packages', tenant?.id],
+    queryKey: queryKeys.quotePackages(tenant?.id),
     queryFn: () => (tenant ? QuoteService.packages(tenant.id) : Promise.resolve([])),
     enabled: !!tenant?.id,
   });
@@ -42,7 +43,7 @@ export function useNewQuotePrefill(source: { leadId: string | null; engagementId
   const tenant = useTenant();
   const packages = useQuotePackages();
   const leadQuery = useQuery({
-    queryKey: ['quote-source-lead', tenant?.id, source.leadId],
+    queryKey: queryKeys.quoteSourceLead(tenant?.id, source.leadId),
     queryFn: () => (tenant && source.leadId ? QuoteService.sourceLead(tenant.id, source.leadId) : Promise.resolve(null)),
     enabled: !!tenant?.id && !!source.leadId,
   });
@@ -60,8 +61,8 @@ export function useNewQuotePrefill(source: { leadId: string | null; engagementId
 export function useQuoteMutations() {
   const queryClient = useQueryClient();
   const invalidate = (id?: string) => {
-    void queryClient.invalidateQueries({ queryKey: ['quotes'] });
-    if (id) void queryClient.invalidateQueries({ queryKey: ['quote', id] });
+    void queryClient.invalidateQueries({ queryKey: queryKeys.quotes() });
+    if (id) void queryClient.invalidateQueries({ queryKey: queryKeys.quote(id) });
   };
   const save = useMutation({
     mutationFn: (draft: QuoteDraft) => QuoteService.save(draft),

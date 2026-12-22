@@ -4,6 +4,7 @@ import { useAuthSession } from './useAuth';
 import { AUTH_WAIT_MS, withTimeout } from '../lib/withTimeout';
 import type { UserProfile } from '../types/auth';
 
+import { queryKeys } from '@/lib/queryKeys';
 /** The profile call did not answer in time (the session itself is fine). Not retried: waiting again is the same wait. */
 export class ProfileTimeoutError extends Error {
   constructor() {
@@ -35,7 +36,7 @@ export function useCurrentUser(): {
     isFetched: profileFetched,
     error: profileError,
   } = useQuery({
-    queryKey: ['currentUser', session?.user.id],
+    queryKey: queryKeys.currentUser(session?.user.id),
     queryFn: async () => {
       // Read session from the client at query time so the REST call carries the user JWT.
       const {

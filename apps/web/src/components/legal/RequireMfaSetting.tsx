@@ -5,6 +5,7 @@ import { supabase } from '@/lib/supabase';
 import { useTenant } from '@/hooks/useTenant';
 import { friendlyError } from '@/lib/userError';
 
+import { queryKeys } from '@/lib/queryKeys';
 /**
  * Settings → Security: "Require two-step sign-in for all admins of this
  * studio" (tenants.require_admin_mfa, off by default). Only studio admins can
@@ -17,7 +18,7 @@ export function RequireMfaSetting() {
   const [message, setMessage] = useState<string | null>(null);
 
   const { data: required, isLoading } = useQuery({
-    queryKey: ['tenant-require-mfa', tenant?.id],
+    queryKey: queryKeys.tenantRequireMfa(tenant?.id),
     enabled: !!tenant?.id,
     queryFn: async () => {
       const { data, error } = await supabase
@@ -38,8 +39,8 @@ export function RequireMfaSetting() {
     },
     onSuccess: async (next) => {
       setMessage(next ? t('legal.security.require_saved_on') : t('legal.security.require_saved_off'));
-      await queryClient.invalidateQueries({ queryKey: ['tenant-require-mfa'] });
-      await queryClient.invalidateQueries({ queryKey: ['mfa-assurance'] });
+      await queryClient.invalidateQueries({ queryKey: queryKeys.tenantRequireMfa() });
+      await queryClient.invalidateQueries({ queryKey: queryKeys.mfaAssurance() });
     },
     onError: (err: Error) => setMessage(friendlyError(err, t)),
   });

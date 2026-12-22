@@ -10,6 +10,7 @@ import { EditEmailSection } from '@/features/email-texts/EditEmailSection';
 import { useEditableEmail } from '@/features/email-texts/useEditableEmail';
 import { localeFor } from '@shared/format';
 
+import { queryKeys } from '@/lib/queryKeys';
 export interface ClassReminders {
   morning: boolean;
   no_class: boolean;
@@ -61,7 +62,7 @@ export function ClassRemindersSetting() {
   const enrolEd = useEditableEmail('enrol_reminder');
 
   const saved = useQuery({
-    queryKey: ['class-reminders', tenant?.id],
+    queryKey: queryKeys.classReminders(tenant?.id),
     enabled: Boolean(tenant?.id),
     queryFn: async () => {
       const { data, error } = await supabase.from('tenants').select('class_reminders').eq('id', tenant!.id).single();
@@ -91,7 +92,7 @@ export function ClassRemindersSetting() {
     onSuccess: async () => {
       setMessage(t('pages.notifications.reminders.saved'));
       await Promise.all([
-        queryClient.invalidateQueries({ queryKey: ['class-reminders'] }),
+        queryClient.invalidateQueries({ queryKey: queryKeys.classReminders() }),
       ]);
     },
     onError: () => setMessage(t('pages.notifications.reminders.error')),

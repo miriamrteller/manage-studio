@@ -7,6 +7,7 @@ import { Button } from '@/components/ui/button';
 import { GoogleCalendarService } from '../googleCalendarService';
 import { friendlyError } from '@/lib/userError';
 
+import { queryKeys } from '@/lib/queryKeys';
 export function GoogleCalendarSettings() {
   const { t } = useTranslation();
   const queryClient = useQueryClient();
@@ -17,7 +18,7 @@ export function GoogleCalendarSettings() {
   const enabled = hasFeature(FEATURES.scheduling.googleCalendar);
 
   const { data } = useQuery({
-    queryKey: ['googleCalendarConnection'],
+    queryKey: queryKeys.googleCalendarConnection(),
     queryFn: () => GoogleCalendarService.getConnection(),
     enabled,
   });
@@ -40,7 +41,7 @@ export function GoogleCalendarSettings() {
     setError(null);
     try {
       await GoogleCalendarService.disconnect();
-      await queryClient.invalidateQueries({ queryKey: ['googleCalendarConnection'] });
+      await queryClient.invalidateQueries({ queryKey: queryKeys.googleCalendarConnection() });
     } catch (e) {
       setError(friendlyError(e, t));
     } finally {

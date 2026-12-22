@@ -7,6 +7,7 @@ import { useTenant } from '@/hooks/useTenant';
 import { useAuthSession } from '@/hooks/useAuth';
 import queryClient from '@/lib/query-client';
 
+import { queryKeys } from '@/lib/queryKeys';
 /**
  * Settings: "Daily follow-up email". On by default for every studio admin; a
  * row in lead_digest_optouts switches it off for this admin only.
@@ -19,7 +20,7 @@ export function LeadDigestSetting() {
   const id = useId();
 
   const optedOut = useQuery({
-    queryKey: ['lead-digest-optout', userId],
+    queryKey: queryKeys.leadDigestOptout(userId),
     enabled: Boolean(userId),
     queryFn: async () => {
       const { data, error } = await supabase.from('lead_digest_optouts').select('user_id').eq('user_id', userId!).maybeSingle();
@@ -35,7 +36,7 @@ export function LeadDigestSetting() {
         : await supabase.from('lead_digest_optouts').insert({ user_id: userId!, tenant_id: tenant!.id });
       if (error) throw error;
     },
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: ['lead-digest-optout'] }),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: queryKeys.leadDigestOptout() }),
   });
 
   if (!tenant || !userId) return null;

@@ -7,6 +7,7 @@ import { useTenant } from '@/hooks/useTenant';
 import { useCurrentUser } from '@/hooks/useCurrentUser';
 import type { Person } from '@shared/schemas';
 
+import { queryKeys } from '@/lib/queryKeys';
 interface EditChildModalProps {
   child: Person;
   onClose: () => void;
@@ -49,10 +50,10 @@ export function EditChildModal({ child, onClose }: EditChildModalProps) {
             if (!tenant) throw new Error('Tenant not initialized');
             await PersonService.updateForParent(tenant, child.id, data);
             void queryClient.invalidateQueries({
-              queryKey: ['parent-portal', tenant.id, user?.id],
+              queryKey: queryKeys.parentPortal(tenant.id, user?.id),
             });
             void queryClient.invalidateQueries({
-              queryKey: ['account-students', tenant.id, user?.id],
+              queryKey: queryKeys.accountStudents(tenant.id, user?.id),
             });
             onClose();
           }}

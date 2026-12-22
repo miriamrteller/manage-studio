@@ -8,6 +8,7 @@ import { isDevSite } from '@/lib/devStudioPicker';
 import { functionInvokeErrorMessage, parseFunctionInvokeBody } from '@/lib/parseFunctionInvokeError';
 import { friendlyError } from '@/lib/userError';
 
+import { queryKeys } from '@/lib/queryKeys';
 /**
  * /platform/billing, dev website only (step B1 of OpalSwift's own billing,
  * docs/plans/TAKBULL-INTEGRATION.md). The platform owner saves and tests OpalSwift's own
@@ -41,7 +42,7 @@ function PlatformKeys() {
   const [message, setMessage] = useState<{ kind: 'ok' | 'error'; text: string } | null>(null);
 
   const status = useQuery({
-    queryKey: ['platform-billing-status'],
+    queryKey: queryKeys.platformBillingStatus(),
     queryFn: async (): Promise<Status | null> => {
       const { data, error } = await supabase.rpc('platform_billing_status');
       if (error) throw error;
@@ -61,7 +62,7 @@ function PlatformKeys() {
       setApiKey('');
       setApiSecret('');
       setMessage({ kind: 'ok', text: t('platform_billing.saved') });
-      await queryClient.invalidateQueries({ queryKey: ['platform-billing-status'] });
+      await queryClient.invalidateQueries({ queryKey: queryKeys.platformBillingStatus() });
     },
     onError: (err: Error) => setMessage({ kind: 'error', text: friendlyError(err, t) }),
   });
@@ -159,7 +160,7 @@ function ChargingSwitch({ enabled }: { enabled: boolean }) {
       const { error } = await supabase.rpc('set_platform_charging', { p_enabled: !enabled });
       if (error) throw error;
     },
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: ['platform-billing-status'] }),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: queryKeys.platformBillingStatus() }),
   });
   return (
     <div className="space-y-2">
@@ -187,7 +188,7 @@ function ChildPackage() {
   const [value, setValue] = useState<string | null>(null);
   const [message, setMessage] = useState<{ kind: 'ok' | 'error'; text: string } | null>(null);
   const current = useQuery({
-    queryKey: ['platform-child-package'],
+    queryKey: queryKeys.platformChildPackage(),
     queryFn: async (): Promise<string> => {
       const { data, error } = await supabase.rpc('platform_child_package');
       if (error) throw error;
@@ -201,7 +202,7 @@ function ChildPackage() {
     },
     onSuccess: async () => {
       setMessage({ kind: 'ok', text: t('platform_billing.package_saved') });
-      await queryClient.invalidateQueries({ queryKey: ['platform-child-package'] });
+      await queryClient.invalidateQueries({ queryKey: queryKeys.platformChildPackage() });
     },
     onError: () => setMessage({ kind: 'error', text: t('platform_billing.package_failed') }),
   });
@@ -268,7 +269,7 @@ function ChargeNow({ tenantId }: { tenantId: string }) {
         setMessage({ kind: 'ok', text: t(`platform_billing.skip_${r.reason ?? 'other'}`, { defaultValue: t('platform_billing.skip_other') }) });
       } else if (r.result === 'unclear') setMessage({ kind: 'error', text: t('platform_billing.charge_unclear') });
       else setMessage({ kind: 'error', text: t('platform_billing.charge_failed') });
-      await queryClient.invalidateQueries({ queryKey: ['platform-billing-overview'] });
+      await queryClient.invalidateQueries({ queryKey: queryKeys.platformBillingOverview() });
     },
     onError: (err: Error) => setMessage({ kind: 'error', text: friendlyError(err, t) }),
   });
@@ -317,7 +318,7 @@ type StudioRow = {
 function StudiosBilling() {
   const { t } = useTranslation();
   const rows = useQuery({
-    queryKey: ['platform-billing-overview'],
+    queryKey: queryKeys.platformBillingOverview(),
     queryFn: async (): Promise<StudioRow[]> => {
       const { data, error } = await supabase.rpc('platform_billing_overview');
       if (error) throw error;

@@ -2,6 +2,7 @@ import type { QueryClient } from '@tanstack/react-query';
 import type { AccountMemberWithPerson } from '../service';
 import { type AccountWithContact, type GuardianContactFields } from './accountContact';
 
+import { queryKeys } from '@/lib/queryKeys';
 function contactFields(family: AccountWithContact): GuardianContactFields {
   return {
     contact_person_name: family.contact_person_name,
@@ -18,11 +19,11 @@ export function syncFamilyContactInCache(
 ) {
   const patch = contactFields(family);
 
-  queryClient.setQueryData(['family', tenantId, family.id], family);
-  queryClient.setQueryData(['student-detail-family', tenantId, family.id], family);
+  queryClient.setQueryData(queryKeys.family(tenantId, family.id), family);
+  queryClient.setQueryData(queryKeys.studentDetailFamily(tenantId, family.id), family);
 
   queryClient.setQueriesData<Array<{ id: string } & GuardianContactFields>>(
-    { queryKey: ['students-list-families', tenantId] },
+    { queryKey: queryKeys.studentsListFamilies(tenantId) },
     (old) => {
       if (!old) return old;
       return old.map((row) => (row.id === family.id ? { ...row, ...patch } : row));
@@ -30,7 +31,7 @@ export function syncFamilyContactInCache(
   );
 
   queryClient.setQueriesData<{ families: AccountWithContact[]; total: number }>(
-    { queryKey: ['families', tenantId] },
+    { queryKey: queryKeys.families(tenantId) },
     (old) => {
       if (!old) return old;
       return {
@@ -43,7 +44,7 @@ export function syncFamilyContactInCache(
   );
 
   queryClient.setQueriesData<AccountWithContact[]>(
-    { queryKey: ['familySearch', tenantId] },
+    { queryKey: queryKeys.familySearch(tenantId) },
     (old) => {
       if (!old) return old;
       return old.map((row) => (row.id === family.id ? { ...row, ...patch } : row));
@@ -57,8 +58,8 @@ export function syncFamilyMembersInCache(
   familyId: string,
   members: AccountMemberWithPerson[],
 ) {
-  queryClient.setQueryData(['family-members', tenantId, familyId], members);
-  queryClient.setQueryData(['student-detail-members', tenantId, familyId], members);
+  queryClient.setQueryData(queryKeys.familyMembers(tenantId, familyId), members);
+  queryClient.setQueryData(queryKeys.studentDetailMembers(tenantId, familyId), members);
 }
 
 /** Invalidate all list/detail queries that show family or guardian contact data. */
@@ -68,15 +69,15 @@ export async function invalidateFamilyCaches(
   familyId: string,
 ) {
   await Promise.all([
-    queryClient.invalidateQueries({ queryKey: ['family', tenantId, familyId] }),
-    queryClient.invalidateQueries({ queryKey: ['family-people', tenantId, familyId] }),
-    queryClient.invalidateQueries({ queryKey: ['family-members', tenantId, familyId] }),
-    queryClient.invalidateQueries({ queryKey: ['student-detail-family', tenantId, familyId] }),
-    queryClient.invalidateQueries({ queryKey: ['student-detail-guardian', tenantId] }),
-    queryClient.invalidateQueries({ queryKey: ['student-detail-members', tenantId, familyId] }),
-    queryClient.invalidateQueries({ queryKey: ['students-list-families', tenantId] }),
-    queryClient.invalidateQueries({ queryKey: ['families', tenantId] }),
-    queryClient.invalidateQueries({ queryKey: ['familySearch', tenantId] }),
+    queryClient.invalidateQueries({ queryKey: queryKeys.family(tenantId, familyId) }),
+    queryClient.invalidateQueries({ queryKey: queryKeys.familyPeople(tenantId, familyId) }),
+    queryClient.invalidateQueries({ queryKey: queryKeys.familyMembers(tenantId, familyId) }),
+    queryClient.invalidateQueries({ queryKey: queryKeys.studentDetailFamily(tenantId, familyId) }),
+    queryClient.invalidateQueries({ queryKey: queryKeys.studentDetailGuardian(tenantId) }),
+    queryClient.invalidateQueries({ queryKey: queryKeys.studentDetailMembers(tenantId, familyId) }),
+    queryClient.invalidateQueries({ queryKey: queryKeys.studentsListFamilies(tenantId) }),
+    queryClient.invalidateQueries({ queryKey: queryKeys.families(tenantId) }),
+    queryClient.invalidateQueries({ queryKey: queryKeys.familySearch(tenantId) }),
   ]);
 }
 

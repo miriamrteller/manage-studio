@@ -6,6 +6,7 @@ import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } f
 import { supabase } from '@/lib/supabase';
 import type { SignerDetailsSnapshot } from '@shared/signerDetails';
 
+import { queryKeys } from '@/lib/queryKeys';
 interface SignedDetailsDialogProps {
   evidenceId: string | null;
   signerName: string;
@@ -30,7 +31,7 @@ export function SignedDetailsDialog({ evidenceId, signerName, onClose }: SignedD
   }, [evidenceId]);
 
   const { data, isLoading, error } = useQuery({
-    queryKey: ['signed-record-details', evidenceId],
+    queryKey: queryKeys.signedRecordDetails(evidenceId),
     enabled: Boolean(evidenceId),
     // Sensitive: never keep it around once the dialog is closed.
     gcTime: 0,

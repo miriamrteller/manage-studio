@@ -3,6 +3,7 @@ import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/lib/supabase';
 import type { BlastAccountSearchResult } from '../lib/notificationBlastSchema';
 
+import { queryKeys } from '@/lib/queryKeys';
 export function useAccountBlastSearch(query: string, enabled = true) {
   const [debouncedQuery, setDebouncedQuery] = useState(query);
 
@@ -12,7 +13,7 @@ export function useAccountBlastSearch(query: string, enabled = true) {
   }, [query]);
 
   const result = useQuery({
-    queryKey: ['notificationBlastAccountSearch', debouncedQuery],
+    queryKey: queryKeys.notificationBlastAccountSearch(debouncedQuery),
     queryFn: async () => {
       const { data, error } = await supabase.rpc('search_notification_blast_accounts', {
         p_query: debouncedQuery,

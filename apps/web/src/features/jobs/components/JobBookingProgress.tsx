@@ -7,6 +7,7 @@ import type { JobRow } from '../services/jobService';
 import { localeFor } from '@shared/format';
 import { STUDIO_TIME_ZONE } from '@shared/studioTime';
 
+import { queryKeys } from '@/lib/queryKeys';
 function formatStepDate(iso: string, language: string): string {
   try {
     return new Date(iso).toLocaleDateString(localeFor(language), {
@@ -28,7 +29,7 @@ function formatStepDate(iso: string, language: string): string {
 export function JobBookingProgress({ job }: { job: JobRow }) {
   const { t, i18n } = useTranslation();
   const { data: acceptedQuote } = useQuery({
-    queryKey: ['job-accepted-quote', job.engagement_id],
+    queryKey: queryKeys.jobAcceptedQuote(job.engagement_id),
     queryFn: () => QuoteService.acceptedForEngagement(job.engagement_id),
   });
   const { requests } = useJobPaymentRequests(job.engagement_id);

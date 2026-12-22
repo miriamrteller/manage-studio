@@ -10,6 +10,7 @@ import {
 import type { ManualPaymentMethod } from '@shared/paymentMethods';
 import { COLLECTABLE_JOB_PAYMENT_STATUSES, isCollectable } from '@shared/jobPaymentRequestState';
 
+import { queryKeys } from '@/lib/queryKeys';
 /** Something a payment can be for. Picking it records the payment the way its own screen does. */
 export type PayableItem =
   | { kind: 'first'; key: string; engagementId: string; offeringId?: string; name: string; amountMinor: number | null }
@@ -101,7 +102,7 @@ export function openItemsFrom(
 export function useOpenItems(personId: string | null) {
   const tenant = useTenant();
   return useQuery({
-    queryKey: ['record-payment-open-items', tenant?.id, personId],
+    queryKey: queryKeys.recordPaymentOpenItems(tenant?.id, personId),
     enabled: !!tenant?.id && !!personId,
     queryFn: async () => {
       const { data: engagements, error } = await supabase
@@ -143,7 +144,7 @@ export function useOpenItems(personId: string | null) {
 export function useStudioOfferings() {
   const tenant = useTenant();
   return useQuery({
-    queryKey: ['record-payment-offerings', tenant?.id],
+    queryKey: queryKeys.recordPaymentOfferings(tenant?.id),
     enabled: !!tenant?.id,
     queryFn: async (): Promise<PayableItem[]> => {
       const { data, error } = await supabase
@@ -168,7 +169,7 @@ export function useStudioOfferings() {
 export function useLastManualMethod(): ManualPaymentMethod | null {
   const tenant = useTenant();
   const query = useQuery({
-    queryKey: ['record-payment-last-method', tenant?.id],
+    queryKey: queryKeys.recordPaymentLastMethod(tenant?.id),
     enabled: !!tenant?.id,
     queryFn: async () => {
       const { data, error } = await supabase

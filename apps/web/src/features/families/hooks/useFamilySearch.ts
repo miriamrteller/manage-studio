@@ -3,6 +3,7 @@ import { useQuery } from '@tanstack/react-query';
 import { FamilyService } from '../service';
 import { useTenant } from '@/hooks/useTenant';
 
+import { queryKeys } from '@/lib/queryKeys';
 interface UseFamilySearchOptions {
   enabled?: boolean;
   limit?: number;
@@ -21,7 +22,7 @@ export function useFamilySearch(
   }, [searchQuery]);
 
   const query = useQuery({
-    queryKey: ['familySearch', tenant?.id, debouncedQuery, limit],
+    queryKey: queryKeys.familySearch(tenant?.id, debouncedQuery, limit),
     queryFn: async () => {
       if (!tenant) throw new Error('Tenant not initialized');
       const result = await FamilyService.list(tenant, {

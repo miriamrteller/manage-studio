@@ -4,6 +4,7 @@ import { resolveTenantSubdomain } from '@/lib/resolveTenantSubdomain';
 import { useTenant } from '@/hooks/useTenant';
 import type { SignupForm } from '@/schemas/auth';
 
+import { queryKeys } from '@/lib/queryKeys';
 export function useSignup() {
   const queryClient = useQueryClient();
   const tenant = useTenant();
@@ -51,7 +52,7 @@ export function useSignup() {
       return response;
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['signup-state'] });
+      queryClient.invalidateQueries({ queryKey: queryKeys.signupState() });
     },
   });
 
@@ -77,8 +78,8 @@ export function useSignup() {
       return response;
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['user'] });
-      queryClient.invalidateQueries({ queryKey: ['signup-state'] });
+      queryClient.invalidateQueries({ queryKey: queryKeys.user() });
+      queryClient.invalidateQueries({ queryKey: queryKeys.signupState() });
     },
   });
 

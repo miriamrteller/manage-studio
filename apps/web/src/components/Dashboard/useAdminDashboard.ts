@@ -6,6 +6,7 @@ import {
 import { useTenant } from '@/hooks/useTenant';
 import type { AdminDashboardOverview } from '@shared/schemas';
 
+import { queryKeys } from '@/lib/queryKeys';
 export interface AdminDashboardState {
   overview: AdminDashboardOverview | undefined;
   isLoading: boolean;
@@ -18,7 +19,7 @@ export interface AdminDashboardState {
 export function useAdminDashboard(): AdminDashboardState {
   const tenant = useTenant();
   const { data: overview, isLoading, error, refetch } = useQuery({
-    queryKey: ['admin-dashboard-overview', tenant?.id],
+    queryKey: queryKeys.adminDashboardOverview(tenant?.id),
     queryFn: () => AdminDashboardService.getOverview(),
     retry: false, // AdminDashboardService.withRetry handles retries internally
   });

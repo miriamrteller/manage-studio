@@ -6,6 +6,7 @@ import { Alert } from '@/components/ui/alert';
 import { supabase } from '@/lib/supabase';
 import { useTenant } from '@/hooks/useTenant';
 
+import { queryKeys } from '@/lib/queryKeys';
 /**
  * For a studio admin whose monthly OpalSwift plan charge was declined (step B3 of OpalSwift's
  * own billing). Information only: the studio keeps working, and the banner can be closed.
@@ -26,7 +27,7 @@ export function PlanPaymentBanner() {
   const tenant = useTenant();
   const [dismissed, setDismissed] = useState(dismissedFor);
   const sub = useQuery({
-    queryKey: ['my-studio-subscription', tenant?.id],
+    queryKey: queryKeys.myStudioSubscription(tenant?.id),
     enabled: !!tenant?.id,
     retry: false,
     queryFn: async () => {

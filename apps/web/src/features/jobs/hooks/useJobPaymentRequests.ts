@@ -7,12 +7,13 @@ import {
   type JobPaymentRequestInput,
 } from '../services/jobPaymentService';
 
+import { queryKeys } from '@/lib/queryKeys';
 export function jobPaymentRequestsKey(engagementId: string | undefined) {
-  return ['job-payment-requests', engagementId] as const;
+  return queryKeys.jobPaymentRequests(engagementId);
 }
 
 export function jobGalleryKey(engagementId: string | undefined) {
-  return ['job-gallery', engagementId] as const;
+  return queryKeys.jobGallery(engagementId);
 }
 
 export function useJobPaymentRequests(engagementId: string | undefined) {
@@ -29,7 +30,7 @@ export function useJobPaymentRequests(engagementId: string | undefined) {
     await queryClient.invalidateQueries({ queryKey: jobPaymentRequestsKey(engagementId) });
     await queryClient.invalidateQueries({ queryKey: jobGalleryKey(engagementId) });
     // Thread A's job detail query (JobService) shows payment state too.
-    await queryClient.invalidateQueries({ queryKey: ['jobs', tenant?.id, engagementId] });
+    await queryClient.invalidateQueries({ queryKey: queryKeys.jobs(tenant?.id, engagementId) });
   };
 
   const create = useMutation({

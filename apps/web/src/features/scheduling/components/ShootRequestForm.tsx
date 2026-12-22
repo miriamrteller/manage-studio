@@ -17,6 +17,7 @@ import { localeFor } from '@shared/format';
 import { studioDate } from '@shared/studioTime';
 import { currencyOf } from '@shared/currency';
 
+import { queryKeys } from '@/lib/queryKeys';
 interface ShootRequestFormProps {
   subdomain: string;
   studioName: string | null;
@@ -71,7 +72,7 @@ export function ShootRequestForm({ subdomain, studioName, offerings, initialOffe
 
   const days = useMemo(() => daysOfMonth(month.year, month.month), [month]);
   const busyQuery = useQuery({
-    queryKey: ['shootRequestBusy', subdomain, month.year, month.month],
+    queryKey: queryKeys.shootRequestBusy(subdomain, month.year, month.month),
     // A day either side covers the studio's time zone at the month's edges.
     queryFn: () =>
       BookingService.getCalendarBusy(

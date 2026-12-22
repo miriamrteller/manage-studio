@@ -11,6 +11,7 @@ import {
 import { knownSuppliers, type KnownSupplier } from '../lib/expenseSuppliers';
 import { splitExpenseCatalog, type ExpenseCatalogItem } from '../lib/expenseCategoryName';
 
+import { queryKeys } from '@/lib/queryKeys';
 export function useExpenses({
   page = 1,
   filters = {},
@@ -24,7 +25,7 @@ export function useExpenses({
   const queryClient = useQueryClient();
 
   const listQuery = useQuery({
-    queryKey: ['expenses', tenant?.id, page, filters],
+    queryKey: queryKeys.expenses(tenant?.id, page, filters),
     queryFn: async () => {
       if (!tenant) throw new Error('Tenant not initialized');
       return ExpenseService.list(tenant, { page, filters });
@@ -41,8 +42,8 @@ export function useExpenses({
       return ExpenseService.createExpense(tenant, params.input, params.receiptPath);
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['expenses', tenant?.id] });
-      queryClient.invalidateQueries({ queryKey: ['finance-summary', tenant?.id] });
+      queryClient.invalidateQueries({ queryKey: queryKeys.expenses(tenant?.id) });
+      queryClient.invalidateQueries({ queryKey: queryKeys.financeSummary(tenant?.id) });
     },
   });
 
@@ -64,7 +65,7 @@ export function useExpenseCategories(enabled = true) {
   const queryClient = useQueryClient();
 
   const listQuery = useQuery({
-    queryKey: ['expense-categories', tenant?.id],
+    queryKey: queryKeys.expenseCategories(tenant?.id),
     queryFn: async () => {
       if (!tenant) throw new Error('Tenant not initialized');
       return ExpenseCategoryService.list(tenant);
@@ -73,7 +74,7 @@ export function useExpenseCategories(enabled = true) {
   });
 
   const invalidate = () =>
-    queryClient.invalidateQueries({ queryKey: ['expense-categories', tenant?.id] });
+    queryClient.invalidateQueries({ queryKey: queryKeys.expenseCategories(tenant?.id) });
 
   const createMutation = useMutation({
     mutationFn: async (input: Partial<ExpenseCategory>) => {
@@ -140,7 +141,7 @@ export function useExpenseCategories(enabled = true) {
 export function useKnownSuppliers(enabled = true): KnownSupplier[] {
   const tenant = useTenant();
   const query = useQuery({
-    queryKey: ['expense-suppliers', tenant?.id],
+    queryKey: queryKeys.expenseSuppliers(tenant?.id),
     queryFn: async () => {
       if (!tenant) throw new Error('Tenant not initialized');
       return knownSuppliers(await ExpenseService.supplierHistory(tenant));
@@ -156,7 +157,7 @@ export function useExpenseCatalog(enabled = true) {
   const tenant = useTenant();
   const skin = (tenant as { skin?: string | null } | null)?.skin ?? null;
   const query = useQuery({
-    queryKey: ['expense-category-catalog', skin],
+    queryKey: queryKeys.expenseCategoryCatalog(skin),
     enabled: enabled && !!tenant?.id,
     staleTime: 60 * 60 * 1000,
     queryFn: async () => {

@@ -9,6 +9,7 @@ import { consumeLangParam, resolveEffectiveLanguage } from '@/lib/resolve-langua
 import { DocumentLanguageSync } from '@/components/DocumentLanguageSync';
 import type { UserProfile } from '@/types/auth';
 import { parseLanguage, type Language } from '@shared/i18n/languages';
+import { queryKeys } from '@/lib/queryKeys';
 
 interface LanguageContextType {
   language: Language;
@@ -73,7 +74,7 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
 
       const userId = session?.user?.id;
       if (user && userId) {
-        queryClient.setQueryData<UserProfile | null>(['currentUser', userId], (old: UserProfile | null | undefined) =>
+        queryClient.setQueryData<UserProfile | null>(queryKeys.currentUser(userId), (old: UserProfile | null | undefined) =>
           old ? { ...old, language: lang } : old,
         );
 

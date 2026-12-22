@@ -23,6 +23,7 @@ import { useTenant } from './useTenant';
 import { useAuthSession } from './useAuth';
 import type { FeatureKey } from '@shared/index';
 
+import { queryKeys } from '@/lib/queryKeys';
 export interface FeatureGateResult {
   hasFeature: (key: FeatureKey) => boolean;
   isLoading: boolean;
@@ -34,7 +35,7 @@ export function useFeatureGate(): FeatureGateResult {
   const userId = session?.user.id ?? null;
 
   const { data: featureList = [], isLoading } = useQuery<string[]>({
-    queryKey: ['featureGate', tenant?.id, userId],
+    queryKey: queryKeys.featureGate(tenant?.id, userId),
     queryFn: async () => {
       if (!tenant?.id || !userId) return [];
       const { data, error } = await supabase.rpc('get_tenant_features', {

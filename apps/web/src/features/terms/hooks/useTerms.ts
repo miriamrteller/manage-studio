@@ -4,6 +4,7 @@ import { type Season } from '@shared/schemas';
 import { useTenant } from '@/hooks/useTenant';
 import type { SortOrder } from '@/lib/list-query';
 
+import { queryKeys } from '@/lib/queryKeys';
 const PAGE_SIZE = 50;
 
 interface UseTermsOptions {
@@ -27,7 +28,7 @@ export function useTerms({
   const queryClient = useQueryClient();
 
   const listQuery = useQuery({
-    queryKey: ['terms', tenant?.id, page, searchQuery, statuses, sortField, sortOrder],
+    queryKey: queryKeys.terms(tenant?.id, page, searchQuery, statuses, sortField, sortOrder),
     queryFn: async () => {
       if (!tenant) throw new Error('Tenant not initialized');
       return TermService.list(tenant, {
@@ -49,7 +50,7 @@ export function useTerms({
       return TermService.create(tenant, newTerm);
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['terms', tenant?.id] });
+      queryClient.invalidateQueries({ queryKey: queryKeys.terms(tenant?.id) });
     },
   });
 
@@ -60,7 +61,7 @@ export function useTerms({
       return TermService.update(tenant, term.id, term);
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['terms', tenant?.id] });
+      queryClient.invalidateQueries({ queryKey: queryKeys.terms(tenant?.id) });
     },
   });
 
@@ -71,7 +72,7 @@ export function useTerms({
       return TermService.delete(tenant, seasonId);
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['terms', tenant?.id] });
+      queryClient.invalidateQueries({ queryKey: queryKeys.terms(tenant?.id) });
     },
   });
 

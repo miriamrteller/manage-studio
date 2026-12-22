@@ -8,6 +8,7 @@ import { useFillWhenEmpty, useSignedInPrefill } from '@/hooks/useSignedInPrefill
 import { EnrolmentOnboardingService } from '../onboardingService';
 import { friendlyError } from '@/lib/userError';
 
+import { queryKeys } from '@/lib/queryKeys';
 interface GuardianProfileSetupPanelProps {
   mode: 'create' | 'update_dob';
   personId?: string;
@@ -63,9 +64,9 @@ export function GuardianProfileSetupPanel({
           phone: phone.trim() || null,
         });
         await Promise.all([
-          queryClient.invalidateQueries({ queryKey: ['enrolment-guardian', tenant.id, user.id] }),
-          queryClient.invalidateQueries({ queryKey: ['account-students', tenant.id, user.id] }),
-          queryClient.invalidateQueries({ queryKey: ['parent-portal', tenant.id, user.id] }),
+          queryClient.invalidateQueries({ queryKey: queryKeys.enrolmentGuardian(tenant.id, user.id) }),
+          queryClient.invalidateQueries({ queryKey: queryKeys.accountStudents(tenant.id, user.id) }),
+          queryClient.invalidateQueries({ queryKey: queryKeys.parentPortal(tenant.id, user.id) }),
         ]);
         onComplete(profile.personId, dateOfBirth);
         return;
@@ -81,8 +82,8 @@ export function GuardianProfileSetupPanel({
         dateOfBirth,
       );
       await Promise.all([
-        queryClient.invalidateQueries({ queryKey: ['enrolment-guardian', tenant.id, user.id] }),
-        queryClient.invalidateQueries({ queryKey: ['parent-portal', tenant.id, user.id] }),
+        queryClient.invalidateQueries({ queryKey: queryKeys.enrolmentGuardian(tenant.id, user.id) }),
+        queryClient.invalidateQueries({ queryKey: queryKeys.parentPortal(tenant.id, user.id) }),
       ]);
       onComplete(person.id, person.date_of_birth ?? dateOfBirth);
     } catch (err) {
