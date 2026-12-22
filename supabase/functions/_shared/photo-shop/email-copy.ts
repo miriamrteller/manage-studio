@@ -1,5 +1,6 @@
-/** Photo shop email text (EN + HE). No imports, so tests and any function can use it. */
+/** Photo shop email text (EN + HE). Pure text only, so tests and any function can use it. */
 import type { Language } from "../email-dist/i18n/languages.js";
+import { PROOF_REMINDER_ENDING } from "../pay-direct/email-copy.ts";
 
 export interface StudioOrderEmailInput {
   language: Language;
@@ -98,21 +99,21 @@ export function buildClientProofReminderEmail(i: ClientPayDirectEmailInput): { s
   const ways = i.ways;
   if (i.language === "he") {
     return {
-      subject: `צילום מסך של התשלום להזמנת התמונות מ${i.studioName}`,
+      subject: `תזכורת קטנה מ${i.studioName}: צילום מסך של התשלום על התמונות`,
       body:
-        `עדיין לא קיבלנו צילום מסך של התשלום על ההזמנה שלך (${i.photoCount === 1 ? "תמונה אחת" : `${i.photoCount} תמונות`}, ${i.totalFormatted}).\n\n` +
-        (ways ? `אם עוד לא שילמת, משלמים לסטודיו:\n${ways}\n\n` : "") +
+        `תודה על ההזמנה (${i.photoCount === 1 ? "תמונה אחת" : `${i.photoCount} תמונות`}, ${i.totalFormatted}). אם שילמתם בביט או בהעברה בנקאית, נשמח לקבל צילום מסך של התשלום. כך הסטודיו יוכל לשייך אותו אליכם.\n\n` +
+        (ways ? `אם עוד לא שילמתם, ככה משלמים לסטודיו:\n${ways}\n\n` : "") +
         `לשליחת צילום המסך:\n${i.payUrl}\n\n` +
-        `כבר שילמת והסטודיו רשם את התשלום? אפשר להתעלם מהמייל הזה.`,
+        PROOF_REMINDER_ENDING.he,
     };
   }
   return {
-    subject: `Payment screenshot for your photo order from ${i.studioName}`,
+    subject: `A small reminder from ${i.studioName}: your photo order payment screenshot`,
     body:
-      `We haven't had a screenshot of your payment for your order yet (${i.photoCount === 1 ? "1 photo" : `${i.photoCount} photos`}, ${i.totalFormatted}).\n\n` +
-      (ways ? `If you haven't paid yet, pay the studio:\n${ways}\n\n` : "") +
+      `Thank you for your order (${i.photoCount === 1 ? "1 photo" : `${i.photoCount} photos`}, ${i.totalFormatted}). If you've paid by Bit or bank transfer, could you send us a screenshot of the payment? It helps the studio match it to you.\n\n` +
+      (ways ? `If you haven't paid yet, here's how to pay the studio:\n${ways}\n\n` : "") +
       `Send the screenshot here:\n${i.payUrl}\n\n` +
-      `Already paid and the studio has recorded it? You can ignore this email.`,
+      PROOF_REMINDER_ENDING.en,
   };
 }
 

@@ -3,7 +3,7 @@ import {
   Link,
   Text,
 } from '@react-email/components';
-import BaseEmailTemplate, { type EmailColorConfig } from './BaseEmailTemplate.js';
+import BaseEmailTemplate, { type EmailColorConfig, type EmailFooterStrings } from './BaseEmailTemplate.js';
 import { EmailPrimaryButton } from './primitives/index.js';
 import type { Language } from '../i18n/languages.js';
 
@@ -28,6 +28,7 @@ interface PaymentReminderEmailProps {
    * Passed from edge function based on tenant config
    */
   colors?: EmailColorConfig;
+  footerStrings?: EmailFooterStrings;
   
   /**
    * Template strings (from i18n + tenant overrides)
@@ -43,7 +44,10 @@ interface PaymentReminderEmailProps {
     due_date_value?: string;
     payment_details?: string;
     cta_button?: string;
-    late_notice?: string;
+    details_heading?: string;
+    class_label?: string;
+    sign_off?: string;
+    team?: string;
     questions_text?: string;
     payment_methods?: string;
   };
@@ -56,25 +60,28 @@ interface PaymentReminderEmailProps {
  * Matches structure in email-templates-en.json
  */
 const DEFAULT_STRINGS = {
-  preview: 'Payment Reminder - {schoolName}',
-  greeting: 'Hello {recipientName},',
-  intro: 'This is a reminder that payment for {description} is due soon.',
-  intro_overdue: 'Your account with {schoolName} has an outstanding balance of {amount} that is now {daysSinceOverdue} days overdue.',
-  amount_label: 'Amount Due:',
-  due_date_label: 'Due Date:',
-  due_date_value: '{dueDate}',
-  payment_details: 'Please log in to your account to make a payment or set up automatic payments.',
-  cta_button: 'Make Payment',
-  late_notice: 'If payment is not received by {dueDate}, your enrollment may be subject to cancellation.',
-  questions_text: 'If you have questions about your payment or need to discuss payment arrangements, please contact us.',
-  payment_methods: 'We accept the following payment methods:',
+  preview: "A reminder from {schoolName}",
+  greeting: "Hello {recipientName},",
+  intro: "Just a friendly reminder about the payment for {description}.",
+  intro_overdue: "Just a friendly reminder about the payment of {amount} to {schoolName}.",
+  amount_label: "Amount:",
+  due_date_label: "Due by:",
+  due_date_value: "{dueDate}",
+  payment_details: "You can also pay from your account on our website.",
+  cta_button: "Pay now",
+  questions_text: "Already paid? Thank you, and please ignore this email. If you think it reached you by mistake, or another way of paying would suit you better, just reply and we'll sort it out.",
+  payment_methods: "We accept the following payment methods:",
+  details_heading: "Payment details",
+  class_label: "For:",
+  sign_off: "Thank you,",
+  team: "The {schoolName} team",
 };
 
 /**
  * Payment Reminder Email Template
  * Dunning notice for outstanding class payments
  * Includes payment link and invoice reference
- * Escalates in tone if overdue (optional daysSinceOverdue parameter)
+ * Friendly in every case: it may reach someone who has already paid.
  * 
  * Adheres to:
  * - SPEC.md 2.1: Direction computed from language in BaseEmailTemplate only
@@ -92,6 +99,7 @@ export default function PaymentReminderEmail({
   invoiceId,
   language,
   colors,
+  footerStrings,
   strings,
   daysSinceOverdue,
 }: PaymentReminderEmailProps) {
@@ -115,7 +123,6 @@ export default function PaymentReminderEmail({
 
   const previewText = (finalStrings.preview || '').replace('{schoolName}', schoolName);
 
-  const lateNotice = (finalStrings.late_notice || '').replace('{dueDate}', dueDate);
 
   return (
     <BaseEmailTemplate
@@ -124,6 +131,7 @@ export default function PaymentReminderEmail({
       schoolLogoUrl={schoolLogoUrl}
       language={language}
       colors={colors}
+      footerStrings={footerStrings}
     >
       <Text
         style={{
@@ -163,7 +171,7 @@ export default function PaymentReminderEmail({
             margin: '0 0 15px 0',
           }}
         >
-          Payment Details:
+          {finalStrings.details_heading || DEFAULT_STRINGS.details_heading}
         </Text>
 
         <Text
@@ -204,7 +212,7 @@ export default function PaymentReminderEmail({
             margin: '8px 0',
           }}
         >
-          <strong>Class:</strong> {enrolledClassName}
+          <strong>{finalStrings.class_label || DEFAULT_STRINGS.class_label}</strong> {enrolledClassName}
         </Text>
       </div>
 
@@ -244,21 +252,6 @@ export default function PaymentReminderEmail({
         </Link>
       </div>
 
-      {isOverdue && (
-        <Text
-          style={{
-            fontSize: '14px',
-            marginBottom: '20px',
-            padding: '15px',
-            backgroundColor: '#fee2e2',
-            borderRadius: '6px',
-            color: 'var(--email-accent)',
-            lineHeight: '1.6',
-          }}
-        >
-          ⚠️ {lateNotice}
-        </Text>
-      )}
 
       <Text
         style={{
@@ -278,9 +271,9 @@ export default function PaymentReminderEmail({
           color: 'var(--email-neutral)',
         }}
       >
-        Best regards,
+        {finalStrings.sign_off || DEFAULT_STRINGS.sign_off}
         <br />
-        {schoolName} Team
+        {(finalStrings.team || DEFAULT_STRINGS.team).replace('{schoolName}', schoolName)}
       </Text>
     </BaseEmailTemplate>
   );

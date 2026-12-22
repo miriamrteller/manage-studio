@@ -33,19 +33,19 @@ interface WaiverReminderEmailProps {
   isUrgent: boolean;
 }
 
+// [[LAWYER: confirm]] wording of the form reminders (docs/legal/AWAITING-LAWYER-REVIEW.md row 61).
 const DEFAULT_STRINGS = {
-  subject: 'Reminder: sign your form for {className}',
-  subject_urgent: 'URGENT: Final reminder — sign your form for {className}',
-  preview: 'Action needed: your enrollment in {className} is not yet active',
-  greeting: 'Hi {recipientName},',
-  body: 'This is a reminder that your enrollment in {className} will not be active until you sign the form.',
-  body_urgent: 'This is your final reminder to sign the form for {className}. Your place is paid and kept; the studio just needs your signed form.',
-  waiver_warning:
-    'Your spot is reserved but your enrollment is NOT active. You will not be permitted to attend class until the form is signed. Classes missed while your form is pending are not eligible for refund, credit, or makeup.',
-  cta: 'Sign Your Form Now',
-  link_expires: 'This link expires in 1 hour. If it has expired, click the link and enter your email to receive a new one.',
-  deadline_note: 'Your deadline is {deadlineDate}.',
-  cancellation_warning: 'Your place will not be cancelled if you miss this date, but please sign so the studio has your form.',
+  subject: "A reminder: your form for {className}",
+  subject_urgent: "A last reminder: your form for {className}",
+  preview: "One more step: your form",
+  greeting: "Hi {recipientName},",
+  body: "A quick reminder about the form for {className}. The studio just needs it signed, and it only takes a minute.",
+  body_urgent: "A last reminder about the form for {className}. The studio just needs it signed, and it only takes a minute.",
+  waiver_warning: "Please sign the studio's form with the button below.",
+  cta: "Sign the form",
+  link_expires: "The button works for 1 hour. After that, open the link and enter your email, and we'll send you a new one.",
+  deadline_note: "Please sign it by {deadlineDate}.",
+  cancellation_warning: "Already signed? Thank you, and please ignore this email. If you think it reached you by mistake, just reply and we'll sort it out.",
 };
 
 export default function WaiverReminderEmail({
@@ -71,10 +71,11 @@ export default function WaiverReminderEmail({
     { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' },
   );
 
-  const borderColor = isUrgent ? '#dc2626' : '#f59e0b';
-  const bgColor = isUrgent ? '#fef2f2' : '#fef3c7';
-  const headingColor = isUrgent ? '#991b1b' : '#92400e';
-  const textColor = isUrgent ? '#7f1d1d' : '#78350f';
+  // Same calm colours for both reminders: a red "final" box reads as a telling-off.
+  const borderColor = '#f59e0b';
+  const bgColor = '#fef3c7';
+  const headingColor = '#92400e';
+  const textColor = '#78350f';
 
   return (
     <BaseEmailTemplate
@@ -114,7 +115,7 @@ export default function WaiverReminderEmail({
           <Button
             href={signUrl}
             style={{
-              backgroundColor: isUrgent ? '#dc2626' : '#b45309',
+              backgroundColor: '#b45309',
               color: '#ffffff',
               padding: '12px 28px',
               borderRadius: '6px',

@@ -19,10 +19,10 @@ const DEFAULT_STRINGS = {
     dates_label: 'Dates:',
     teacher_label: 'Instructor:',
     cta_text: 'Was waiting for this? All you need to do is click the button below to secure your spot now!',
-    cta_button: 'Enroll Now',
+    cta_button: 'Enrol Now',
     expiry_heading: '⏰ Limited Time Offer:',
     expiry_notice: 'This offer expires on {offerExpiryDate}. After that date, the spot may be offered to other waitlisted students.',
-    support_text: 'If you have any questions or need help with enrollment, please don\'t hesitate to contact our support team.',
+    support_text: 'If you have any questions or need help with enrolment, please don\'t hesitate to contact our support team.',
 };
 /**
  * Waiting List Offer Email Template

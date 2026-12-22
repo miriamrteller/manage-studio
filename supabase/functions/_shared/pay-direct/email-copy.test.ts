@@ -37,7 +37,7 @@ Deno.test("client screenshot reminder: EN and HE carry the ways and the link", (
     ways: "• By Bit to 000-000-0000",
     payUrl: "https://studio.example/pay/abc",
   });
-  assertEquals(en.subject, "Payment screenshot for Studio");
+  assertEquals(en.subject, "A small reminder from Studio: your payment screenshot");
   assertStringIncludes(en.body, "(Class card, ₪300.00)");
   assertStringIncludes(en.body, "• By Bit to 000-000-0000");
   assertStringIncludes(en.body, "https://studio.example/pay/abc");
@@ -49,6 +49,7 @@ Deno.test("client screenshot reminder: EN and HE carry the ways and the link", (
     ways: "",
     payUrl: "https://studio.example/pay/abc",
   });
-  assertStringIncludes(he.body, "עדיין לא קיבלנו צילום מסך של התשלום.");
+  assertStringIncludes(he.body, "תזכורת קטנה לגבי התשלום. אם שילמתם בביט");
+  assertStringIncludes(he.body, "הגיע בטעות");
   assertStringIncludes(he.body, "https://studio.example/pay/abc");
 });
