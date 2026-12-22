@@ -107,7 +107,7 @@ describe('busyDaysFrom', () => {
 describe('photographer Book page', () => {
   it('shows packages and a day picker, never time slots, and sends a request without charging', async () => {
     renderAt(<BookingPage />);
-    expect(await screen.findByRole('heading', { name: 'Request a shoot' })).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { name: 'Request a booking' })).toBeInTheDocument();
     expect(screen.queryByText('Choose a time')).toBeNull();
 
     fireEvent.click(screen.getByRole('button', { name: /Newborn shoot/ }));
@@ -133,7 +133,7 @@ describe('photographer Book page', () => {
     const next = m === 12 ? `${y + 1}-01` : `${y}-${String(m + 1).padStart(2, '0')}`;
     h.busy = [{ start: `${next}-20T00:00:00Z`, end: `${next}-21T00:00:00Z` }];
     renderAt(<BookingPage />);
-    await screen.findByRole('heading', { name: 'Request a shoot' });
+    await screen.findByRole('heading', { name: 'Request a booking' });
     fireEvent.click(screen.getByRole('button', { name: 'Next month' }));
     const taken = await screen.findByRole('button', { name: /, Taken$/ });
     expect(taken).toBeDisabled();
@@ -150,7 +150,7 @@ describe('photographer Book page', () => {
     h.vertical = 'dance-studio';
     renderAt(<BookingPage />);
     expect(await screen.findByText('Choose a service')).toBeInTheDocument();
-    expect(screen.queryByRole('heading', { name: 'Request a shoot' })).toBeNull();
+    expect(screen.queryByRole('heading', { name: 'Request a booking' })).toBeNull();
   });
 });
 
