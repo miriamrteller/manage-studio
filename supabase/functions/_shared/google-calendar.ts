@@ -13,9 +13,16 @@ const CLIENT_SECRET = Deno.env.get("GOOGLE_CALENDAR_CLIENT_SECRET") ?? "";
 const MOCK = (Deno.env.get("GOOGLE_CALENDAR_MOCK") ?? "").toLowerCase() === "true";
 const REFRESH_SKEW_MS = 5 * 60 * 1000;
 
+/**
+ * The narrowest scopes that cover what we call (Google asks for this at verification):
+ * - calendar.freebusy: freeBusy.query on the studio's own calendar (busy times only, no event details);
+ * - calendar.events.owned: events.insert / events.delete on the studio's own calendar ("primary");
+ * - userinfo.email: show which Google account is connected.
+ * Each method's accepted scopes: developers.google.com/workspace/calendar/api/v3/reference.
+ */
 export const GOOGLE_SCOPES = [
-  "https://www.googleapis.com/auth/calendar.events",
-  "https://www.googleapis.com/auth/calendar.readonly",
+  "https://www.googleapis.com/auth/calendar.freebusy",
+  "https://www.googleapis.com/auth/calendar.events.owned",
   "https://www.googleapis.com/auth/userinfo.email",
 ];
 
