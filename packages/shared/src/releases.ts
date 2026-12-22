@@ -68,6 +68,8 @@ export const RELEASES: readonly Release[] = [
   // C14 to C17: the parent's account page. One Enrol per person, a "still to pay" bar, and
   // consents under My details (prefilled into enrolment). Parents use this page, so it is listed.
   { id: 'tidier_parent_account', liveOn: '2026-12-22' },
+  // C19: the public Classes page groups classes by age, shows places left, and the address once.
+  { id: 'class_places_left', liveOn: '2026-12-22' },
 ];
 
 /** OpalSwift's own studio always gets new features early (owner, 16 Dec 2026). */

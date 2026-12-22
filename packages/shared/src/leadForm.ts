@@ -274,6 +274,31 @@ export interface FormQuestion {
 export interface ClassOption {
   id: string;
   name: string;
+  /** 0 = Sunday. With start_time, tells apart two classes with the same name (audit C18). */
+  day_of_week?: number | null;
+  start_time?: string | null;
+}
+
+// 1 Jan 2023 was a Sunday: day_of_week 0..6 maps onto 1..7 Jan 2023.
+function weekdayName(day: number, locale: string): string {
+  return new Intl.DateTimeFormat(locale, { weekday: 'long', timeZone: 'UTC' }).format(new Date(Date.UTC(2023, 0, 1 + day)));
+}
+
+/**
+ * The class's name in a dropdown. When two classes share a name, the day and start time are
+ * added ("Primary · Monday 16:00"), so parents can tell them apart (audit C18).
+ */
+export function classOptionLabels(classes: readonly ClassOption[]): Array<{ en: string; he: string }> {
+  const count = new Map<string, number>();
+  for (const c of classes) count.set(c.name.trim(), (count.get(c.name.trim()) ?? 0) + 1);
+  return classes.map((c) => {
+    if ((count.get(c.name.trim()) ?? 0) < 2 || c.day_of_week == null) return { en: c.name, he: c.name };
+    const time = c.start_time ? ` ${c.start_time.slice(0, 5)}` : '';
+    return {
+      en: `${c.name} · ${weekdayName(c.day_of_week, 'en-GB')}${time}`,
+      he: `${c.name} · ${weekdayName(c.day_of_week, 'he-IL')}${time}`,
+    };
+  });
 }
 
 /** The questions shown for this studio, in order: ready-made first, then custom. */
@@ -284,7 +309,10 @@ export function formQuestions(config: LeadFormConfig, kind: LeadFormKind, classe
     if (!setting?.enabled) continue;
     const def = PRESET_QUESTIONS[key];
     const options = def.fromClasses
-      ? classes.map((c) => ({ value: c.id, label: { en: c.name, he: c.name } }))
+      ? (() => {
+          const labels = classOptionLabels(classes);
+          return classes.map((c, i) => ({ value: c.id, label: labels[i] }));
+        })()
       : (def.options ?? []);
     // A class dropdown with no classes would be unanswerable: leave it out.
     if (def.fromClasses && options.length === 0) continue;

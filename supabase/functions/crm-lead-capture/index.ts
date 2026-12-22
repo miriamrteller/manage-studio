@@ -312,16 +312,16 @@ Deno.serve(withMonitoring("crm-lead-capture", async (req) => {
     const formConfig = parseLeadFormConfig(leadTenant.lead_form);
     const kind = leadFormKindFor(leadTenant.skin, leadTenant.business_preset);
     const needsClasses = formConfig.presets.class_interest?.enabled === true && kind === "classes";
-    let classes: Array<{ id: string; name: string }> = [];
+    let classes: Array<{ id: string; name: string; day_of_week: number | null; start_time: string | null }> = [];
     if (needsClasses) {
       const { data: rows } = await service
         .from("offerings")
-        .select("id, name")
+        .select("id, name, day_of_week, start_time")
         .eq("tenant_id", leadTenant.id)
         .eq("offering_type", "class")
         .eq("is_public", true)
         .eq("status", "active");
-      classes = (rows ?? []) as Array<{ id: string; name: string }>;
+      classes = (rows ?? []) as typeof classes;
     }
     const allQuestions = formQuestions(formConfig, kind, classes);
     const questions = unknownForm

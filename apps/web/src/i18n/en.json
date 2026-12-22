@@ -1503,7 +1503,12 @@
       "next_class": "Next class",
       "fit_to_screen": "Fit to screen",
       "show_all_events": "Show all",
-      "see_all_classes": "See all classes"
+      "see_all_classes": "See all classes",
+      "places_left_one": "{{count}} place left",
+      "places_left_other": "{{count}} places left",
+      "full": "Full",
+      "ages_group": "Ages {{ages}}",
+      "any_age": "Any age"
     },
     "enrolment": {
       "person_desc": "Who are you enrolling today?",
@@ -1787,7 +1792,8 @@
         "error_save": "We couldn't save your password. Please try again."
       },
       "my_details": "My details",
-      "enrol_someone_else": "Enrol someone else"
+      "enrol_someone_else": "Enrol someone else",
+      "account_settings": "Account settings"
     },
     "waivers": {
       "title": "Forms to sign",
@@ -6640,7 +6646,11 @@
       },
       "tidier_parent_account": {
         "title": "A simpler account page for parents",
-        "body": "Parents see one Enrol button for each child, how much is still to pay with a Pay button, and their photo and marketing choices under My account › My details. Choices saved there are filled in when they enrol."
+        "body": "Parents see one Enrol button for each child, how much is still to pay with a Pay button, and their photo and marketing choices under Account settings › My details. Choices saved there are filled in when they enrol."
+      },
+      "class_places_left": {
+        "title": "Places left on your Classes page",
+        "body": "Parents see your classes grouped by age, how many places are left in each, and your address once at the top."
       }
     }
   },
