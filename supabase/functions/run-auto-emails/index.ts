@@ -1,0 +1,58 @@
+/**
+ * run-auto-emails — pg_cron every morning (…_auto_emails.sql): the studio's own automatic emails
+ * (owner, 22 Dec 2026). Sends each switched-on email to whoever it is due for today, once each.
+ * Nothing goes out on Shabbat or holidays; those emails go the next working day.
+ * See _shared/auto-email-send.ts and packages/shared/src/autoEmails.ts.
+ *
+ * Auth: x-cron-secret / Bearer CRON_SECRET. Fails closed when unset.
+ */
+import { internalError, jsonResponse } from "../_shared/edge-runtime/cors.ts";
+import { rejectUnlessCron } from "../_shared/edge-runtime/cron-auth.ts";
+import { createServiceClient } from "../_shared/edge-runtime/supabase.ts";
+import { withMonitoring } from "../_shared/monitoring.ts";
+import { TENANT_SENDER_COLUMNS } from "../_shared/notification-from.ts";
+import { TENANT_URL_COLUMNS } from "../_shared/tenant-url.ts";
+import { runAutoEmails, type AutoEmailTenant, type Counts } from "../_shared/auto-email-send.ts";
+import { parseAutoEmailRule, type AutoEmailRule } from "../_shared/email-dist/autoEmails.js";
+import { studioDate } from "../_shared/email-dist/studioTime.js";
+
+Deno.serve(withMonitoring("run-auto-emails", async (req) => {
+  if (req.method !== "POST") return jsonResponse({ error: "Method not allowed" }, 405);
+  const denied = rejectUnlessCron(req);
+  if (denied) return denied;
+
+  const service = createServiceClient();
+  const today = studioDate();
+
+  const { data: ruleRows, error: ruleError } = await service
+    .from("auto_emails")
+    .select("id, tenant_id, name, event, direction, days, offering_id, kind, words, enabled")
+    .eq("enabled", true);
+  if (ruleError) return internalError("run-auto-emails", ruleError);
+
+  const rulesOf = new Map<string, AutoEmailRule[]>();
+  for (const row of (ruleRows ?? []) as Array<Record<string, unknown>>) {
+    const rule = parseAutoEmailRule(row);
+    if (!rule) continue;
+    const tenantId = row.tenant_id as string;
+    rulesOf.set(tenantId, [...(rulesOf.get(tenantId) ?? []), rule]);
+  }
+  const counts: Counts = { sent: 0, skipped: 0, failed: 0 };
+  if (rulesOf.size === 0) return jsonResponse({ studios: 0, ...counts });
+
+  const { data: tenantRows, error: tenantError } = await service
+    .from("tenants")
+    .select(`id, name, primary_color, class_reminders, ${TENANT_URL_COLUMNS}, ${TENANT_SENDER_COLUMNS}`)
+    .in("id", [...rulesOf.keys()]);
+  if (tenantError) return internalError("run-auto-emails", tenantError);
+
+  for (const tenant of (tenantRows ?? []) as AutoEmailTenant[]) {
+    try {
+      await runAutoEmails(service, tenant, rulesOf.get(tenant.id) ?? [], today, counts);
+    } catch (err) {
+      console.error(`[run-auto-emails] ${tenant.id}:`, err);
+      counts.failed += 1;
+    }
+  }
+  return jsonResponse({ studios: (tenantRows ?? []).length, ...counts });
+}));

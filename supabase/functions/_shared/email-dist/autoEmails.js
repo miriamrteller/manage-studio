@@ -1,0 +1,273 @@
+/* @ts-self-types="./autoEmails.d.ts" */
+/**
+ * The studio's own automatic emails (owner, 22 Dec 2026: "add her own automatic emails").
+ *
+ * A studio writes an email once and picks when it goes: a number of days before or after
+ * something OpalSwift already knows (someone enrols, their first class, a trial class, a
+ * birthday, their last class or booking, an appointment or project), or on the day itself. Every
+ * morning the run-auto-emails job finds who it is due for and sends it once to each of them.
+ *
+ * Rules kept here once, for the app (the Add window) and the Edge Function (via email-dist):
+ * - which events a studio can pick (only what it does: classes, appointments, projects),
+ * - the starting points (all words filled in, English and Hebrew),
+ * - which day an event must fall on for the email to go today, and the catch-up after Shabbat
+ *   and holidays (nothing is sent on them; it goes the next working day),
+ * - the email itself: the studio's subject, message and sign-off, with the greeting, who it is
+ *   for, the class or booking line and (for news and offers) the advertising rules locked.
+ *
+ * Pure and dependency-free.
+ */
+import { cleanEmailText, emailWordsHtml, EMAIL_MESSAGE_MAX, EMAIL_SIGNOFF_MAX, } from './emailTexts.js';
+import { emailColour, emailPageShell, escapeHtml, joinChildNames } from './leadShare.js';
+import { isSkippedHolidayIsoDate } from './lib/holidays.js';
+import { addStudioDays } from './studioTime.js';
+/** What an automatic email can follow. */
+export const AUTO_EMAIL_EVENTS = ['enrolled', 'first_class', 'trial_class', 'birthday', 'last_visit', 'booking'];
+/** Days before the event, days after it, or on the day itself (days = 0). */
+export const AUTO_EMAIL_DIRECTIONS = ['before', 'after', 'on'];
+/**
+ * About their class or booking (sent to everyone it applies to), or news and offers (only to people who agreed).
+ * [[LAWYER: confirm]] Which kind each email is, and the advertising rules for news and offers
+ * (docs/legal/AWAITING-LAWYER-REVIEW.md row 57).
+ */
+export const AUTO_EMAIL_KINDS = ['service', 'marketing'];
+/** Longest gap a studio can set, and how many own emails a studio can have. */
+export const AUTO_EMAIL_MAX_DAYS = 365;
+export const AUTO_EMAIL_MAX_PER_STUDIO = 30;
+export const AUTO_EMAIL_NAME_MAX = 80;
+export const AUTO_EMAIL_SUBJECT_MAX = 150;
+export const AUTO_EMAIL_EVENT_RULES = {
+    // An enrolment is made (any status that holds a place).
+    enrolled: { directions: ['after', 'on'], shownFor: (m) => m.classes, narrows: true },
+    // The first time the class meets on or after the enrolment (holidays and closed days left out).
+    first_class: { directions: ['before', 'after', 'on'], shownFor: (m) => m.classes, narrows: true },
+    // A free trial the studio sent (lead_trials).
+    trial_class: { directions: ['before', 'after', 'on'], shownFor: (m) => m.classes, narrows: true },
+    // A current pupil's birthday (date of birth on their details).
+    birthday: { directions: ['before', 'on'], shownFor: (m) => m.classes, narrows: true },
+    // Their enrolment ended, or their last appointment or project, with nothing booked since.
+    last_visit: { directions: ['after'], shownFor: () => true, narrows: true },
+    // An appointment or project date.
+    booking: { directions: ['before', 'after', 'on'], shownFor: (m) => m.appointments || m.projects, narrows: true },
+};
+/** The events a studio can pick, in the order the list shows them. */
+export function autoEmailEventsFor(modes) {
+    return AUTO_EMAIL_EVENTS.filter((e) => AUTO_EMAIL_EVENT_RULES[e].shownFor(modes));
+}
+export const AUTO_EMAIL_SLOTS = ['subject', 'message', 'signoff'];
+export function autoEmailSlotMax(slot) {
+    return slot === 'subject' ? AUTO_EMAIL_SUBJECT_MAX : slot === 'signoff' ? EMAIL_SIGNOFF_MAX : EMAIL_MESSAGE_MAX;
+}
+function asObject(raw) {
+    return raw && typeof raw === 'object' && !Array.isArray(raw) ? raw : {};
+}
+/** A subject is one line. */
+function cleanSubject(raw) {
+    return cleanEmailText(raw, AUTO_EMAIL_SUBJECT_MAX).replace(/\s*\n\s*/g, ' ');
+}
+export function emptyAutoEmailWords() {
+    return { subject: { en: '', he: '' }, message: { en: '', he: '' }, signoff: { en: '', he: '' } };
+}
+/** auto_emails.words as saved, cleaned. */
+export function parseAutoEmailWords(raw) {
+    const obj = asObject(raw);
+    const words = (slot) => {
+        const w = asObject(obj[slot]);
+        const clean = (v) => (slot === 'subject' ? cleanSubject(v) : cleanEmailText(v, autoEmailSlotMax(slot)));
+        return { en: clean(w.en), he: clean(w.he) };
+    };
+    return { subject: words('subject'), message: words('message'), signoff: words('signoff') };
+}
+/** Ready to send: a subject and a message in at least one language. */
+export function autoEmailWordsReady(words) {
+    return Boolean((words.subject.en || words.subject.he) && (words.message.en || words.message.he));
+}
+function oneOf(list, value) {
+    return typeof value === 'string' && list.includes(value) ? value : null;
+}
+/** A row as read from auto_emails, or null when it can't be used. */
+export function parseAutoEmailRule(raw) {
+    const row = asObject(raw);
+    const event = oneOf(AUTO_EMAIL_EVENTS, row.event);
+    const direction = oneOf(AUTO_EMAIL_DIRECTIONS, row.direction);
+    const kind = oneOf(AUTO_EMAIL_KINDS, row.kind);
+    const days = typeof row.days === 'number' && Number.isInteger(row.days) ? row.days : NaN;
+    if (typeof row.id !== 'string' || !event || !direction || !kind)
+        return null;
+    if (!(days >= 0 && days <= AUTO_EMAIL_MAX_DAYS))
+        return null;
+    return {
+        id: row.id,
+        name: typeof row.name === 'string' ? row.name.trim().slice(0, AUTO_EMAIL_NAME_MAX) : '',
+        event,
+        direction,
+        days: direction === 'on' ? 0 : days,
+        offering_id: typeof row.offering_id === 'string' ? row.offering_id : null,
+        kind,
+        words: parseAutoEmailWords(row.words),
+        enabled: row.enabled === true,
+    };
+}
+/** The day the event must fall on for the email to go out on `sendDay`. */
+export function eventDayFor(sendDay, direction, days) {
+    if (direction === 'on' || days === 0)
+        return sendDay;
+    return addStudioDays(sendDay, direction === 'before' ? days : -days);
+}
+/** Saturday (Shabbat) or a holiday the studio calendar skips: no automatic email goes out. */
+export function isAutoEmailRestDay(isoDate) {
+    return new Date(`${isoDate}T12:00:00Z`).getUTCDay() === 6 || isSkippedHolidayIsoDate(isoDate);
+}
+/**
+ * The send days today's run covers: today, plus the rest days just before it, whose emails
+ * moved to today. On a rest day, none (they wait for the next working day).
+ */
+export function autoEmailSendDays(today) {
+    if (isAutoEmailRestDay(today))
+        return [];
+    const days = [today];
+    let day = addStudioDays(today, -1);
+    // A holiday next to Shabbat makes the longest run (three days at Rosh Hashanah).
+    for (let i = 0; i < 5 && isAutoEmailRestDay(day); i += 1) {
+        days.push(day);
+        day = addStudioDays(day, -1);
+    }
+    return days;
+}
+/**
+ * The event day a birthday falls on in a given year: the same month and day; 29 February is the
+ * 28th in other years. Null when the date of birth isn't a date.
+ */
+export function birthdayIn(dateOfBirth, year) {
+    const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(dateOfBirth);
+    if (!m)
+        return null;
+    const month = m[2];
+    let day = m[3];
+    const leap = (year % 4 === 0 && year % 100 !== 0) || year % 400 === 0;
+    if (month === '02' && day === '29' && !leap)
+        day = '28';
+    return `${String(year).padStart(4, '0')}-${month}-${day}`;
+}
+/** Unique per email, person (or enquiry) and event day: a later run never sends it twice. */
+export function autoEmailKey(ruleId, subjectId, eventDay) {
+    return `auto:${ruleId}:${subjectId}:${eventDay}`;
+}
+/** The template name automatic emails are logged under (Notifications › History). */
+export const AUTO_EMAIL_TEMPLATE = 'auto_email';
+/** Marketing subject must say it is an advertisement (Communications Law §30A). */
+export function withAdvertisementPrefix(subject) {
+    return /^\s*פרסומת/.test(subject) ? subject : `פרסומת: ${subject}`;
+}
+/**
+ * The footer of every news-and-offers email: who is sending, how to reach them, and a one-click
+ * unsubscribe link. The same words as Notifications › Compose.
+ */
+export function marketingFooterText(lang, details, url) {
+    return lang === 'he'
+        ? `הודעה זו נשלחה אליך כי הסכמת לקבל עדכונים מ-${details}.\nלהסרה מרשימת התפוצה: ${url}`
+        : `You are receiving this because you agreed to hear from ${details}.\nUnsubscribe: ${url}`;
+}
+/**
+ * The starting points in the Add window. Every field is filled in.
+ * [[LAWYER: confirm]] Birthday and We miss you start as news and offers (AWAITING-LAWYER-REVIEW.md row 57).
+ */
+export const AUTO_EMAIL_STARTERS = ['welcome', 'trial_thanks', 'before_first', 'birthday', 'miss_you', 'blank'];
+function w(en, he) {
+    return { en, he };
+}
+/** One starting point, with the studio's name in the subject. Null when the studio can't use it. */
+export function autoEmailStarter(id, studio, modes) {
+    const s = studio.trim();
+    const none = w('', '');
+    const make = (event, direction, days, kind, subject, message) => AUTO_EMAIL_EVENT_RULES[event].shownFor(modes)
+        ? { id, event, direction, days, kind, words: { subject, message, signoff: { ...none } } }
+        : null;
+    switch (id) {
+        case 'welcome':
+            return make('enrolled', 'after', 1, 'service', w(`Welcome to ${s}!`, `ברוכים הבאים ל${s}!`), w("We're so glad you've joined us, and we can't wait to see you in class.", 'אנחנו שמחים מאוד שהצטרפתם אלינו, ומחכים לראות אתכם בשיעור.'));
+        case 'trial_thanks':
+            return make('trial_class', 'after', 1, 'service', w(`Thank you for coming to ${s}`, `תודה שבאתם ל${s}`), w('Thank you for coming to the trial class. We hope you enjoyed it as much as we did, and we would love to see you again.', 'תודה שהגעתם לשיעור הניסיון. אנחנו מקווים שנהניתם כמו שאנחנו נהנינו, ונשמח מאוד לראות אתכם שוב.'));
+        case 'before_first':
+            return make('first_class', 'before', 2, 'service', w(`Your first class at ${s}`, `השיעור הראשון שלכם ב${s}`), w('Your first class is coming up. Please arrive a few minutes early and bring a bottle of water.', 'השיעור הראשון מתקרב. כדאי להגיע כמה דקות לפני, ולהביא בקבוק מים.'));
+        case 'birthday':
+            return make('birthday', 'on', 0, 'marketing', w(`Happy birthday from ${s}!`, `יום הולדת שמח מ${s}!`), w('Wishing a very happy birthday and a wonderful year ahead, from all of us!', 'יום הולדת שמח ושנה נפלאה, מכולנו!'));
+        case 'miss_you':
+            return make('last_visit', 'after', 30, 'marketing', w(`We miss you at ${s}`, `מתגעגעים אליכם ב${s}`), w("It's been a while since we last saw you, and we would love to have you back.", 'עבר זמן מאז שראינו אתכם לאחרונה, ונשמח מאוד שתחזרו.'));
+        case 'blank': {
+            const first = autoEmailEventsFor(modes)[0] ?? 'last_visit';
+            const direction = AUTO_EMAIL_EVENT_RULES[first].directions.includes('after') ? 'after' : 'on';
+            return make(first, direction, direction === 'on' ? 0 : 1, 'service', { ...none }, { ...none });
+        }
+    }
+}
+/** The starting points this studio can use, in order. */
+export function autoEmailStartersFor(studio, modes) {
+    return AUTO_EMAIL_STARTERS.map((id) => autoEmailStarter(id, studio, modes)).filter((s) => s !== null);
+}
+function firstName(name) {
+    return (name ?? '').trim().split(/\s+/)[0] ?? '';
+}
+/**
+ * The email: English first, then Hebrew (owner, 2 Dec 2026: every automatic email), each with the
+ * greeting, the studio's message, who it is for, the class or booking line, the sign-off and the
+ * reply line. A language the studio left empty uses the other language's words.
+ */
+export function buildAutoEmail(input) {
+    const colour = emailColour(input.colour);
+    const kids = [...new Set((input.forNames ?? []).map((n) => n.trim()).filter(Boolean))];
+    const first = firstName(input.recipientName);
+    const pick = (slot, lang) => {
+        const v = input.words[slot];
+        return lang === 'he' ? v.he || v.en : v.en || v.he;
+    };
+    const part = (lang) => {
+        const he = lang === 'he';
+        return {
+            greeting: first ? (he ? `שלום ${first},` : `Hello ${first},`) : he ? 'שלום,' : 'Hello,',
+            message: pick('message', lang),
+            forLine: kids.length ? (he ? `עבור: ${joinChildNames(kids, true)}` : `For: ${joinChildNames(kids, false)}`) : null,
+            about: input.about ? input.about[lang] : null,
+            signoff: pick('signoff', lang),
+            reply: he ? 'שאלות? אפשר להשיב למייל הזה.' : 'Questions? Reply to this email.',
+            footer: input.marketing ? marketingFooterText(lang, input.marketing.details, input.marketing.unsubscribeUrl) : null,
+            subject: pick('subject', lang) || input.studio,
+        };
+    };
+    const en = part('en');
+    const he = part('he');
+    const block = (p, dir) => `<div dir="${dir}"><p>${escapeHtml(p.greeting)}</p>${emailWordsHtml(p.message)}` +
+        (p.forLine ? `<p><b>${escapeHtml(p.forLine)}</b></p>` : '') +
+        (p.about ? `<p style="border-inline-start:4px solid ${colour};padding-inline-start:10px"><b>${escapeHtml(p.about)}</b></p>` : '') +
+        (p.signoff ? emailWordsHtml(p.signoff) : '') +
+        `<p>${escapeHtml(p.reply)}</p>` +
+        (p.footer
+            ? `<p style="font-size:12px;color:#6B7280">${p.footer
+                .split('\n')
+                .map((line) => linkify(line))
+                .join('<br>')}</p>`
+            : '') +
+        '</div>';
+    const html = emailPageShell('en', `<p dir="rtl" style="font-size:13px;color:#4B5563">${escapeHtml(HEBREW_BELOW)}</p>` +
+        block(en, 'ltr') +
+        '<hr style="border:none;border-top:1px solid #E5E7EB;margin:20px 0">' +
+        block(he, 'rtl'));
+    const textPart = (p) => [p.greeting, p.message, p.forLine, p.about, p.signoff, p.reply, p.footer].filter(Boolean).join('\n\n');
+    const text = `${HEBREW_BELOW}\n\n${textPart(en)}\n\n* * *\n\n${textPart(he)}\n`;
+    let subject = en.subject === he.subject ? en.subject : `${en.subject} | ${he.subject}`;
+    if (input.marketing)
+        subject = withAdvertisementPrefix(subject);
+    if (input.test)
+        subject = `[Test / ניסיון] ${subject}`;
+    return { subject, html, text };
+}
+const HEBREW_BELOW = 'עברית בהמשך ⬇';
+/** Escaped text with its one https link made clickable (the unsubscribe link). */
+function linkify(line) {
+    const m = /(https?:\/\/\S+)/.exec(line);
+    if (!m)
+        return escapeHtml(line);
+    const url = m[1];
+    const [before, after] = [line.slice(0, m.index), line.slice(m.index + url.length)];
+    return `${escapeHtml(before)}<a href="${escapeHtml(url)}" style="color:#6B7280">${escapeHtml(url)}</a>${escapeHtml(after)}`;
+}

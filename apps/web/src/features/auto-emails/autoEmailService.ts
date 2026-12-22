@@ -1,0 +1,176 @@
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import {
+  AUTO_EMAIL_EVENT_RULES,
+  parseAutoEmailRule,
+  type AutoEmailDirection,
+  type AutoEmailEvent,
+  type AutoEmailKind,
+  type AutoEmailModes,
+  type AutoEmailRule,
+  type AutoEmailWords,
+} from '@shared/index';
+import { supabase } from '@/lib/supabase';
+import { useTenant } from '@/hooks/useTenant';
+import { parseFunctionInvokeBody } from '@/lib/parseFunctionInvokeError';
+
+/**
+ * The studio's own automatic emails (owner, 22 Dec 2026), saved in auto_emails and sent each
+ * morning by run-auto-emails. Rules: packages/shared/src/autoEmails.ts.
+ */
+export const AUTO_EMAILS_QUERY_KEY = 'auto-emails';
+
+/** What the Add / Edit window saves. */
+export interface AutoEmailDraft {
+  name: string;
+  event: AutoEmailEvent;
+  direction: AutoEmailDirection;
+  days: number;
+  offering_id: string | null;
+  kind: AutoEmailKind;
+  words: AutoEmailWords;
+}
+
+const COLUMNS = 'id, name, event, direction, days, offering_id, kind, words, enabled, created_at';
+
+export function useAutoEmails() {
+  const tenant = useTenant();
+  return useQuery({
+    queryKey: [AUTO_EMAILS_QUERY_KEY, tenant?.id],
+    enabled: Boolean(tenant?.id),
+    queryFn: async (): Promise<AutoEmailRule[]> => {
+      const { data, error } = await supabase
+        .from('auto_emails')
+        .select(COLUMNS)
+        .eq('tenant_id', tenant!.id)
+        .order('created_at', { ascending: true });
+      if (error) throw error;
+      return (data ?? []).map(parseAutoEmailRule).filter((r): r is AutoEmailRule => r !== null);
+    },
+  });
+}
+
+/** Add, change, switch on or off, and delete. Each refreshes the list. */
+export function useAutoEmailMutations() {
+  const tenant = useTenant();
+  const queryClient = useQueryClient();
+  const refresh = () => queryClient.invalidateQueries({ queryKey: [AUTO_EMAILS_QUERY_KEY] });
+  const row = (d: AutoEmailDraft) => ({
+    name: d.name.trim().slice(0, 80),
+    event: d.event,
+    direction: d.direction,
+    days: d.direction === 'on' ? 0 : d.days,
+    offering_id: AUTO_EMAIL_EVENT_RULES[d.event].narrows ? d.offering_id : null,
+    kind: d.kind,
+    words: d.words as never,
+    updated_at: new Date().toISOString(),
+  });
+
+  const save = useMutation({
+    mutationFn: async ({ id, draft }: { id: string | null; draft: AutoEmailDraft }) => {
+      if (!tenant?.id) throw new Error('No studio');
+      if (id) {
+        const { error } = await supabase.from('auto_emails').update(row(draft)).eq('id', id).eq('tenant_id', tenant.id);
+        if (error) throw error;
+        return;
+      }
+      const { data: auth } = await supabase.auth.getUser();
+      const { error } = await supabase
+        .from('auto_emails')
+        .insert({ ...row(draft), tenant_id: tenant.id, enabled: true, created_by: auth.user?.id ?? null });
+      if (error) throw error;
+    },
+    onSuccess: refresh,
+  });
+
+  const setEnabled = useMutation({
+    mutationFn: async ({ id, enabled }: { id: string; enabled: boolean }) => {
+      if (!tenant?.id) throw new Error('No studio');
+      const { error } = await supabase
+        .from('auto_emails')
+        .update({ enabled, updated_at: new Date().toISOString() })
+        .eq('id', id)
+        .eq('tenant_id', tenant.id);
+      if (error) throw error;
+    },
+    onSuccess: refresh,
+  });
+
+  const remove = useMutation({
+    mutationFn: async (id: string) => {
+      if (!tenant?.id) throw new Error('No studio');
+      const { error } = await supabase.from('auto_emails').delete().eq('id', id).eq('tenant_id', tenant.id);
+      if (error) throw error;
+    },
+    onSuccess: refresh,
+  });
+
+  return { save, setEnabled, remove };
+}
+
+/** The studio's classes, services and packages, for "For". */
+export interface OfferingChoice {
+  id: string;
+  name: string;
+  isClass: boolean;
+}
+
+export function useOfferingChoices() {
+  const tenant = useTenant();
+  return useQuery({
+    queryKey: [AUTO_EMAILS_QUERY_KEY, 'offerings', tenant?.id],
+    enabled: Boolean(tenant?.id),
+    queryFn: async (): Promise<OfferingChoice[]> => {
+      const { data, error } = await supabase
+        .from('offerings')
+        .select('id, name, offering_type, status')
+        .eq('tenant_id', tenant!.id)
+        .in('offering_type', ['class', 'appointment'])
+        .neq('status', 'archived')
+        .order('name', { ascending: true });
+      if (error) throw error;
+      return ((data ?? []) as Array<{ id: string; name: string | null; offering_type: string }>).map((o) => ({
+        id: o.id,
+        name: o.name ?? '',
+        isClass: o.offering_type === 'class',
+      }));
+    },
+  });
+}
+
+/** Which offerings fit an event: classes for class events, services and packages for bookings. */
+export function offeringsForEvent(event: AutoEmailEvent, all: readonly OfferingChoice[]): OfferingChoice[] {
+  if (event === 'booking') return all.filter((o) => !o.isClass);
+  if (event === 'last_visit') return [...all];
+  return all.filter((o) => o.isClass);
+}
+
+/** The i18n key of an event's words, by what the studio does (appointments, projects, classes). */
+export function eventKey(event: AutoEmailEvent, modes: AutoEmailModes): string {
+  if (event === 'booking') {
+    const k = `${modes.appointments ? 'a' : ''}${modes.projects ? 'p' : ''}` || 'a';
+    return `auto_emails.event.booking_${k}`;
+  }
+  if (event === 'last_visit') {
+    const k = `${modes.classes ? 'c' : ''}${modes.appointments ? 'a' : ''}${modes.projects ? 'p' : ''}` || 'c';
+    return `auto_emails.event.last_visit_${k}`;
+  }
+  return `auto_emails.event.${event}`;
+}
+
+export type TestResult = { ok: true; to: string } | { ok: false; reason: 'daily_limit' | 'failed' };
+
+/** "Send a test to me": the email as clients get it, to the signed-in admin only. */
+export async function sendAutoEmailTest(input: {
+  words: AutoEmailWords;
+  kind: AutoEmailKind;
+  offering_id: string | null;
+}): Promise<TestResult> {
+  try {
+    const { data, error } = await supabase.functions.invoke('send-auto-email-test', { body: input });
+    const body = await parseFunctionInvokeBody(data, error);
+    if (!error && body && typeof body.to === 'string') return { ok: true, to: body.to };
+    return { ok: false, reason: body?.error === 'daily_limit' ? 'daily_limit' : 'failed' };
+  } catch {
+    return { ok: false, reason: 'failed' };
+  }
+}

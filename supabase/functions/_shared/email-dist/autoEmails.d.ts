@@ -1,0 +1,155 @@
+/**
+ * The studio's own automatic emails (owner, 22 Dec 2026: "add her own automatic emails").
+ *
+ * A studio writes an email once and picks when it goes: a number of days before or after
+ * something OpalSwift already knows (someone enrols, their first class, a trial class, a
+ * birthday, their last class or booking, an appointment or project), or on the day itself. Every
+ * morning the run-auto-emails job finds who it is due for and sends it once to each of them.
+ *
+ * Rules kept here once, for the app (the Add window) and the Edge Function (via email-dist):
+ * - which events a studio can pick (only what it does: classes, appointments, projects),
+ * - the starting points (all words filled in, English and Hebrew),
+ * - which day an event must fall on for the email to go today, and the catch-up after Shabbat
+ *   and holidays (nothing is sent on them; it goes the next working day),
+ * - the email itself: the studio's subject, message and sign-off, with the greeting, who it is
+ *   for, the class or booking line and (for news and offers) the advertising rules locked.
+ *
+ * Pure and dependency-free.
+ */
+import { type EmailWords } from './emailTexts.js';
+import { type BuiltEmail } from './leadShare.js';
+import type { Language } from './i18n/languages.js';
+/** What an automatic email can follow. */
+export declare const AUTO_EMAIL_EVENTS: readonly ["enrolled", "first_class", "trial_class", "birthday", "last_visit", "booking"];
+export type AutoEmailEvent = (typeof AUTO_EMAIL_EVENTS)[number];
+/** Days before the event, days after it, or on the day itself (days = 0). */
+export declare const AUTO_EMAIL_DIRECTIONS: readonly ["before", "after", "on"];
+export type AutoEmailDirection = (typeof AUTO_EMAIL_DIRECTIONS)[number];
+/**
+ * About their class or booking (sent to everyone it applies to), or news and offers (only to people who agreed).
+ * [[LAWYER: confirm]] Which kind each email is, and the advertising rules for news and offers
+ * (docs/legal/AWAITING-LAWYER-REVIEW.md row 57).
+ */
+export declare const AUTO_EMAIL_KINDS: readonly ["service", "marketing"];
+export type AutoEmailKind = (typeof AUTO_EMAIL_KINDS)[number];
+/** "How do clients work with you?" (Settings › Business). */
+export interface AutoEmailModes {
+    classes: boolean;
+    projects: boolean;
+    appointments: boolean;
+}
+/** Longest gap a studio can set, and how many own emails a studio can have. */
+export declare const AUTO_EMAIL_MAX_DAYS = 365;
+export declare const AUTO_EMAIL_MAX_PER_STUDIO = 30;
+export declare const AUTO_EMAIL_NAME_MAX = 80;
+export declare const AUTO_EMAIL_SUBJECT_MAX = 150;
+interface EventRule {
+    directions: readonly AutoEmailDirection[];
+    /** Shown only to studios that do this. */
+    shownFor: (m: AutoEmailModes) => boolean;
+    /** A class, service or package can narrow it ("For"). */
+    narrows: boolean;
+}
+export declare const AUTO_EMAIL_EVENT_RULES: Readonly<Record<AutoEmailEvent, EventRule>>;
+/** The events a studio can pick, in the order the list shows them. */
+export declare function autoEmailEventsFor(modes: AutoEmailModes): AutoEmailEvent[];
+/** The words of one automatic email, in both languages. */
+export interface AutoEmailWords {
+    subject: EmailWords;
+    message: EmailWords;
+    signoff: EmailWords;
+}
+export type AutoEmailSlot = keyof AutoEmailWords;
+export declare const AUTO_EMAIL_SLOTS: readonly AutoEmailSlot[];
+export declare function autoEmailSlotMax(slot: AutoEmailSlot): number;
+export declare function emptyAutoEmailWords(): AutoEmailWords;
+/** auto_emails.words as saved, cleaned. */
+export declare function parseAutoEmailWords(raw: unknown): AutoEmailWords;
+/** Ready to send: a subject and a message in at least one language. */
+export declare function autoEmailWordsReady(words: AutoEmailWords): boolean;
+/** One saved automatic email (a row of auto_emails). */
+export interface AutoEmailRule {
+    id: string;
+    name: string;
+    event: AutoEmailEvent;
+    direction: AutoEmailDirection;
+    days: number;
+    offering_id: string | null;
+    kind: AutoEmailKind;
+    words: AutoEmailWords;
+    enabled: boolean;
+}
+/** A row as read from auto_emails, or null when it can't be used. */
+export declare function parseAutoEmailRule(raw: unknown): AutoEmailRule | null;
+/** The day the event must fall on for the email to go out on `sendDay`. */
+export declare function eventDayFor(sendDay: string, direction: AutoEmailDirection, days: number): string;
+/** Saturday (Shabbat) or a holiday the studio calendar skips: no automatic email goes out. */
+export declare function isAutoEmailRestDay(isoDate: string): boolean;
+/**
+ * The send days today's run covers: today, plus the rest days just before it, whose emails
+ * moved to today. On a rest day, none (they wait for the next working day).
+ */
+export declare function autoEmailSendDays(today: string): string[];
+/**
+ * The event day a birthday falls on in a given year: the same month and day; 29 February is the
+ * 28th in other years. Null when the date of birth isn't a date.
+ */
+export declare function birthdayIn(dateOfBirth: string, year: number): string | null;
+/** Unique per email, person (or enquiry) and event day: a later run never sends it twice. */
+export declare function autoEmailKey(ruleId: string, subjectId: string, eventDay: string): string;
+/** The template name automatic emails are logged under (Notifications › History). */
+export declare const AUTO_EMAIL_TEMPLATE = "auto_email";
+/** Marketing subject must say it is an advertisement (Communications Law §30A). */
+export declare function withAdvertisementPrefix(subject: string): string;
+/**
+ * The footer of every news-and-offers email: who is sending, how to reach them, and a one-click
+ * unsubscribe link. The same words as Notifications › Compose.
+ */
+export declare function marketingFooterText(lang: Language, details: string, url: string): string;
+/**
+ * The starting points in the Add window. Every field is filled in.
+ * [[LAWYER: confirm]] Birthday and We miss you start as news and offers (AWAITING-LAWYER-REVIEW.md row 57).
+ */
+export declare const AUTO_EMAIL_STARTERS: readonly ["welcome", "trial_thanks", "before_first", "birthday", "miss_you", "blank"];
+export type AutoEmailStarterId = (typeof AUTO_EMAIL_STARTERS)[number];
+export interface AutoEmailStarter {
+    id: AutoEmailStarterId;
+    event: AutoEmailEvent;
+    direction: AutoEmailDirection;
+    days: number;
+    kind: AutoEmailKind;
+    words: AutoEmailWords;
+}
+/** One starting point, with the studio's name in the subject. Null when the studio can't use it. */
+export declare function autoEmailStarter(id: AutoEmailStarterId, studio: string, modes: AutoEmailModes): AutoEmailStarter | null;
+/** The starting points this studio can use, in order. */
+export declare function autoEmailStartersFor(studio: string, modes: AutoEmailModes): AutoEmailStarter[];
+export interface AutoEmailInput {
+    studio: string;
+    /** Who it goes to (first name used in the greeting). */
+    recipientName?: string | null;
+    words: AutoEmailWords;
+    /** The children (or pupil) it is about, when the email goes to someone else (a parent). */
+    forNames?: readonly string[] | null;
+    /** The locked line about their class or booking, already worded per language. */
+    about?: {
+        en: string;
+        he: string;
+    } | null;
+    colour?: string | null;
+    /** News and offers: "פרסומת" in the subject and the footer with the unsubscribe link. */
+    marketing?: {
+        details: string;
+        unsubscribeUrl: string;
+    } | null;
+    /** "Send a test to me": the subject says it is a test. */
+    test?: boolean;
+}
+/**
+ * The email: English first, then Hebrew (owner, 2 Dec 2026: every automatic email), each with the
+ * greeting, the studio's message, who it is for, the class or booking line, the sign-off and the
+ * reply line. A language the studio left empty uses the other language's words.
+ */
+export declare function buildAutoEmail(input: AutoEmailInput): BuiltEmail;
+export {};
+//# sourceMappingURL=autoEmails.d.ts.map

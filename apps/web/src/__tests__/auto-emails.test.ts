@@ -1,0 +1,155 @@
+import { describe, expect, it } from 'vitest';
+import {
+  AUTO_EMAIL_STARTERS,
+  autoEmailEventsFor,
+  autoEmailKey,
+  autoEmailSendDays,
+  autoEmailStarter,
+  autoEmailStartersFor,
+  autoEmailWordsReady,
+  birthdayIn,
+  buildAutoEmail,
+  emptyAutoEmailWords,
+  eventDayFor,
+  isAutoEmailRestDay,
+  parseAutoEmailRule,
+  parseAutoEmailWords,
+} from '@shared/index';
+import en from '@/i18n/en.json';
+import he from '@/i18n/he.json';
+
+const classes = { classes: true, projects: false, appointments: false };
+const projects = { classes: false, projects: true, appointments: false };
+
+describe('own automatic emails: when they go', () => {
+  it('works out the event day from the send day', () => {
+    expect(eventDayFor('2027-01-04', 'after', 1)).toBe('2027-01-03');
+    expect(eventDayFor('2027-01-04', 'before', 2)).toBe('2027-01-06');
+    expect(eventDayFor('2027-01-04', 'on', 0)).toBe('2027-01-04');
+    expect(eventDayFor('2027-03-01', 'after', 30)).toBe('2027-01-30');
+  });
+
+  it('sends nothing on Shabbat and catches up the next working day', () => {
+    // 2 Jan 2027 is a Saturday.
+    expect(isAutoEmailRestDay('2027-01-02')).toBe(true);
+    expect(autoEmailSendDays('2027-01-02')).toEqual([]);
+    expect(autoEmailSendDays('2027-01-03')).toEqual(['2027-01-03', '2027-01-02']);
+    expect(autoEmailSendDays('2027-01-04')).toEqual(['2027-01-04']);
+  });
+
+  it('keeps a 29 February birthday on the 28th in other years', () => {
+    expect(birthdayIn('2016-02-29', 2027)).toBe('2027-02-28');
+    expect(birthdayIn('2016-02-29', 2028)).toBe('2028-02-29');
+    expect(birthdayIn('2019-07-14', 2027)).toBe('2027-07-14');
+    expect(birthdayIn('not a date', 2027)).toBeNull();
+  });
+
+  it('claims each email once per rule, person and event day', () => {
+    expect(autoEmailKey('r1', 'p1', '2027-01-03')).toBe('auto:r1:p1:2027-01-03');
+  });
+});
+
+describe('own automatic emails: what a studio can pick', () => {
+  it('shows only what the studio does', () => {
+    expect(autoEmailEventsFor(classes)).toEqual(['enrolled', 'first_class', 'trial_class', 'birthday', 'last_visit']);
+    expect(autoEmailEventsFor(projects)).toEqual(['last_visit', 'booking']);
+  });
+
+  it('fills in every starting point, with the studio name in the subject', () => {
+    const starters = autoEmailStartersFor('Bella Dance', classes);
+    expect(starters.map((s) => s.id)).toEqual([...AUTO_EMAIL_STARTERS]);
+    const welcome = starters[0];
+    expect(welcome).toMatchObject({ event: 'enrolled', direction: 'after', days: 1, kind: 'service' });
+    expect(welcome.words.subject).toEqual({ en: 'Welcome to Bella Dance!', he: 'ברוכים הבאים לBella Dance!' });
+    for (const s of starters.filter((x) => x.id !== 'blank')) expect(autoEmailWordsReady(s.words)).toBe(true);
+    expect(autoEmailStarter('birthday', 'X', classes)?.kind).toBe('marketing');
+  });
+
+  it('leaves out class starting points for a projects studio', () => {
+    const ids = autoEmailStartersFor('Lens', projects).map((s) => s.id);
+    expect(ids).toEqual(['miss_you', 'blank']);
+    expect(autoEmailStarter('blank', 'Lens', projects)?.event).toBe('last_visit');
+  });
+
+  it('has the words for every starting point and event in English and Hebrew', () => {
+    type Words = { auto_emails: { starter: Record<string, string>; event: Record<string, string> }; whats_new: { items: Record<string, { title: string }> } };
+    for (const lang of [en, he] as unknown as Words[]) {
+      for (const id of AUTO_EMAIL_STARTERS) expect(lang.auto_emails.starter[id]).toBeTruthy();
+      for (const k of ['enrolled', 'first_class', 'trial_class', 'birthday', 'booking_a', 'booking_p', 'booking_ap', 'last_visit_cap']) {
+        expect(lang.auto_emails.event[k]).toBeTruthy();
+      }
+      expect(lang.whats_new.items.own_auto_emails.title).toBeTruthy();
+    }
+  });
+});
+
+describe('own automatic emails: saved rows', () => {
+  it('reads a saved row and refuses a broken one', () => {
+    const rule = parseAutoEmailRule({
+      id: 'r1',
+      name: ' Welcome ',
+      event: 'enrolled',
+      direction: 'on',
+      days: 4,
+      offering_id: null,
+      kind: 'service',
+      words: { subject: { en: 'Hi\nthere', he: '' }, message: { en: 'Text', he: 'טקסט' } },
+      enabled: true,
+    });
+    expect(rule).toMatchObject({ name: 'Welcome', days: 0, enabled: true });
+    expect(rule?.words.subject.en).toBe('Hi there');
+    expect(rule?.words.signoff).toEqual({ en: '', he: '' });
+    expect(parseAutoEmailRule({ id: 'r', event: 'nope', direction: 'after', days: 1, kind: 'service' })).toBeNull();
+    expect(parseAutoEmailRule({ id: 'r', event: 'enrolled', direction: 'after', days: 400, kind: 'service' })).toBeNull();
+  });
+
+  it('needs a subject and a message to send', () => {
+    expect(autoEmailWordsReady(emptyAutoEmailWords())).toBe(false);
+    expect(autoEmailWordsReady(parseAutoEmailWords({ subject: { he: 'שלום' }, message: { he: 'טקסט' } }))).toBe(true);
+  });
+});
+
+describe('own automatic emails: the email', () => {
+  const words = parseAutoEmailWords({
+    subject: { en: 'Welcome', he: 'ברוכים הבאים' },
+    message: { en: 'Glad you <joined>.', he: 'שמחים שהצטרפתם.' },
+    signoff: { en: 'See you!', he: '' },
+  });
+
+  it('is English then Hebrew, with the locked parts around the studio words', () => {
+    const built = buildAutoEmail({
+      studio: 'Bella Dance',
+      recipientName: 'Dana Cohen',
+      words,
+      forNames: ['Noa'],
+      about: { en: 'Ballet 4-6 · Sunday', he: 'בלט 4-6 · יום ראשון' },
+    });
+    expect(built.subject).toBe('Welcome | ברוכים הבאים');
+    expect(built.text).toContain('Hello Dana,');
+    expect(built.text).toContain('שלום Dana,');
+    expect(built.text).toContain('For: Noa');
+    expect(built.text).toContain('עבור: Noa');
+    expect(built.text).toContain('Ballet 4-6 · Sunday');
+    // An empty Hebrew sign-off uses the English one.
+    expect(built.text.split('* * *')[1]).toContain('See you!');
+    expect(built.html).toContain('Glad you &lt;joined&gt;.');
+    expect(built.html).not.toContain('<joined>');
+    expect(built.text).not.toContain('Unsubscribe');
+  });
+
+  it('marks news and offers as an advertisement, with the unsubscribe footer', () => {
+    const built = buildAutoEmail({
+      studio: 'Bella Dance',
+      words,
+      marketing: { details: 'Bella Dance, 1 Main St', unsubscribeUrl: 'https://bella.example/unsubscribe/abc' },
+    });
+    expect(built.subject.startsWith('פרסומת: ')).toBe(true);
+    expect(built.text).toContain('Unsubscribe: https://bella.example/unsubscribe/abc');
+    expect(built.text).toContain('להסרה מרשימת התפוצה: https://bella.example/unsubscribe/abc');
+    expect(built.html).toContain('href="https://bella.example/unsubscribe/abc"');
+  });
+
+  it('says a test is a test', () => {
+    expect(buildAutoEmail({ studio: 'S', words, test: true }).subject.startsWith('[Test / ניסיון]')).toBe(true);
+  });
+});

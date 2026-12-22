@@ -16,6 +16,7 @@ export * from './schemas.js';
 export * from './leadForm.js';
 export * from './emailTexts.js';
 export * from './leadShare.js';
+export * from './autoEmails.js';
 export * from './signerDetails.js';
 export * from './legal/personalIdentity.js';
 export * from './checkout.js';

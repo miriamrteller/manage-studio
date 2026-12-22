@@ -268,6 +268,69 @@ export type Database = {
                     }
                 ];
             };
+            auto_emails: {
+                Row: {
+                    created_at: string;
+                    created_by: string | null;
+                    days: number;
+                    direction: string;
+                    enabled: boolean;
+                    event: string;
+                    id: string;
+                    kind: string;
+                    name: string;
+                    offering_id: string | null;
+                    tenant_id: string;
+                    updated_at: string;
+                    words: Json;
+                };
+                Insert: {
+                    created_at?: string;
+                    created_by?: string | null;
+                    days?: number;
+                    direction: string;
+                    enabled?: boolean;
+                    event: string;
+                    id?: string;
+                    kind?: string;
+                    name?: string;
+                    offering_id?: string | null;
+                    tenant_id: string;
+                    updated_at?: string;
+                    words?: Json;
+                };
+                Update: {
+                    created_at?: string;
+                    created_by?: string | null;
+                    days?: number;
+                    direction?: string;
+                    enabled?: boolean;
+                    event?: string;
+                    id?: string;
+                    kind?: string;
+                    name?: string;
+                    offering_id?: string | null;
+                    tenant_id?: string;
+                    updated_at?: string;
+                    words?: Json;
+                };
+                Relationships: [
+                    {
+                        foreignKeyName: "auto_emails_offering_id_fkey";
+                        columns: ["offering_id"];
+                        isOneToOne: false;
+                        referencedRelation: "offerings";
+                        referencedColumns: ["id"];
+                    },
+                    {
+                        foreignKeyName: "auto_emails_tenant_id_fkey";
+                        columns: ["tenant_id"];
+                        isOneToOne: false;
+                        referencedRelation: "tenants";
+                        referencedColumns: ["id"];
+                    }
+                ];
+            };
             automatic_email_log: {
                 Row: {
                     attempts: number;

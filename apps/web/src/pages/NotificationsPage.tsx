@@ -6,6 +6,7 @@ import { NotificationLog } from '@/components/shared/NotificationLog';
 import { NotificationBlastForm } from '@/features/notifications-admin/components/NotificationBlastForm';
 import { ClassRemindersSetting } from '@/features/notifications-admin/components/ClassRemindersSetting';
 import { AutomaticEmailSettings } from '@/features/quotes/components/AutomaticEmailSettings';
+import { OwnAutoEmails } from '@/features/auto-emails/OwnAutoEmails';
 import { useIsReleased } from '@/features/whats-new/useEarlyFeatures';
 import { useHasFeature } from '@/hooks/useHasFeature';
 import { FEATURES } from '@shared/index';
@@ -21,7 +22,10 @@ export default function NotificationsPage() {
   );
   // All automatic emails in one place (audit C8): the quote emails join the class reminders here.
   const { hasFeature } = useHasFeature();
-  const quoteEmailsHere = useIsReleased()('automatic_emails_one_place') && hasFeature(FEATURES.billing.quotes);
+  const isReleased = useIsReleased();
+  const quoteEmailsHere = isReleased('automatic_emails_one_place') && hasFeature(FEATURES.billing.quotes);
+  // The studio's own automatic emails (owner, 22 Dec 2026): a box at the top, the set emails below it.
+  const ownEmails = isReleased('own_auto_emails');
 
   const handleBlastSent = () => {
     void queryClient.invalidateQueries({ queryKey: ['notificationLog'] });
@@ -48,6 +52,7 @@ export default function NotificationsPage() {
           <NotificationLog />
         </TabsContent>
         <TabsContent value="reminders" className="space-y-4 pt-4">
+          {ownEmails && <OwnAutoEmails />}
           <ClassRemindersSetting />
           {quoteEmailsHere && <AutomaticEmailSettings />}
         </TabsContent>
