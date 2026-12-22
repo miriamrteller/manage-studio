@@ -9,6 +9,7 @@ import {
   type PipelineSummary,
 } from '@/features/finance/lib/walkthroughPipeline';
 
+import { queryKeys } from '@/lib/queryKeys';
 const WALKTHROUGH_ENABLED =
   import.meta.env.DEV || import.meta.env.VITE_ENABLE_FINANCE_WALKTHROUGH === 'true';
 
@@ -48,7 +49,7 @@ export default function FinanceWalkthroughPage() {
   const [actionMessage, setActionMessage] = useState<string | null>(null);
 
   const pipeline = useQuery({
-    queryKey: ['finance-walkthrough-pipeline', engagementId],
+    queryKey: queryKeys.financeWalkthroughPipeline(engagementId),
     queryFn: () => fetchPipeline(engagementId.trim()),
     enabled: false,
   });

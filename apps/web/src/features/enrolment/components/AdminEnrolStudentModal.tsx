@@ -32,6 +32,7 @@ import type { Engagement, Offering } from '@shared/schemas';
 import { ageAt, parseLocalDate, personAgeAtSeasonStart } from '@shared/age';
 import { currencyOf } from '@shared/currency';
 
+import { queryKeys } from '@/lib/queryKeys';
 type AdminEnrolStep = 'class' | 'payment' | 'done';
 
 export type { AdminPaymentChoice };
@@ -181,10 +182,10 @@ export function AdminEnrolStudentModal({
   const invalidateStudentCaches = async () => {
     if (!tenant) return;
     await Promise.all([
-      queryClient.invalidateQueries({ queryKey: ['student-detail-enrolments', tenant.id, personId] }),
-      queryClient.invalidateQueries({ queryKey: ['students-list-enrolments', tenant.id] }),
-      queryClient.invalidateQueries({ queryKey: ['enrolments', tenant.id] }),
-      queryClient.invalidateQueries({ queryKey: ['person-existing-enrolments', tenant.id, personId] }),
+      queryClient.invalidateQueries({ queryKey: queryKeys.studentDetailEnrolments(tenant.id, personId) }),
+      queryClient.invalidateQueries({ queryKey: queryKeys.studentsListEnrolments(tenant.id) }),
+      queryClient.invalidateQueries({ queryKey: queryKeys.enrolments(tenant.id) }),
+      queryClient.invalidateQueries({ queryKey: queryKeys.personExistingEnrolments(tenant.id, personId) }),
     ]);
   };
 

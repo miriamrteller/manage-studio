@@ -22,7 +22,8 @@ import { amountInputFromMinor, majorToMinor } from '@shared/money';
 import { localeFor } from '@shared/format';
 import { currencyOf } from '@shared/currency';
 
-const KEY = ['class-cards'];
+import { queryKeys } from '@/lib/queryKeys';
+const KEY = queryKeys.classCards();
 
 /**
  * Settings → Class cards. The studio admin switches class cards on (off to start with),

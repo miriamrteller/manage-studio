@@ -5,6 +5,7 @@ import { useTenant } from '@/hooks/useTenant';
 import { localeFor } from '@shared/format';
 import { STUDIO_TIME_ZONE } from '@shared/studioTime';
 
+import { queryKeys } from '@/lib/queryKeys';
 interface SignedFormRow {
   id: string;
   signed_at: string;
@@ -29,7 +30,7 @@ export function PersonSignedForms({ personId }: { personId: string }) {
   const { t, i18n } = useTranslation();
   const tenant = useTenant();
   const { data: rows = [], isLoading } = useQuery({
-    queryKey: ['person-signed-forms', tenant?.id, personId],
+    queryKey: queryKeys.personSignedForms(tenant?.id, personId),
     queryFn: async (): Promise<SignedFormRow[]> => {
       const { data, error } = await supabase
         .from('waiver_evidence')

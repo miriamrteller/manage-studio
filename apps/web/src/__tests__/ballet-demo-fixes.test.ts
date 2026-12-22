@@ -89,9 +89,9 @@ describe('recording an offline payment', () => {
 
   it('the keys match the queries the Students list and Finance pages use', () => {
     const read = (f: string) => readFileSync(resolve(__dirname, f), 'utf8');
-    expect(read('../features/finance-admin/hooks/useFinanceSummary.ts')).toMatch(/\['finance-summary', tenant\?\.id/);
-    expect(read('../features/finance-admin/hooks/useFinanceSummary.ts')).toMatch(/\['outstanding-engagements', tenant\?\.id/);
-    expect(read('../features/finance-admin/hooks/usePaymentsLog.ts')).toMatch(/\['payments-log', tenant\?\.id/);
-    expect(read('../features/students/components/StudentsList.tsx')).toMatch(/\['students-list-enrolments', tenant\?\.id/);
+    expect(read('../features/finance-admin/hooks/useFinanceSummary.ts')).toMatch(/queryKeys\.financeSummary\(tenant\?\.id/);
+    expect(read('../features/finance-admin/hooks/useFinanceSummary.ts')).toMatch(/queryKeys\.outstandingEngagements\(tenant\?\.id/);
+    expect(read('../features/finance-admin/hooks/usePaymentsLog.ts')).toMatch(/queryKeys\.paymentsLog\(tenant\?\.id/);
+    expect(read('../features/students/components/StudentsList.tsx')).toMatch(/queryKeys\.studentsListEnrolments\(tenant\?\.id/);
   });
 });

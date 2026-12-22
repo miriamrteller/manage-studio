@@ -21,6 +21,7 @@ import {
 import { friendlyError } from '@/lib/userError';
 import { currencyOf } from '@shared/currency';
 
+import { queryKeys } from '@/lib/queryKeys';
 const EMAIL_RE = /^[^@\s]+@[^@\s]+\.[^@\s]+$/;
 
 /**
@@ -36,12 +37,12 @@ export function ImportedReceipts() {
   const receiptsOff = (tenant?.invoicing_provider ?? 'none') === 'none';
 
   const rowsQuery = useQuery({
-    queryKey: ['imported-income', tenant?.id],
+    queryKey: queryKeys.importedIncome(tenant?.id),
     queryFn: () => ImportedReceiptsService.list(tenant!.id),
     enabled: !!tenant?.id,
   });
   const clientsQuery = useQuery({
-    queryKey: ['imported-income-clients', tenant?.id],
+    queryKey: queryKeys.importedIncomeClients(tenant?.id),
     queryFn: () => ImportedReceiptsService.clients(tenant!.id),
     enabled: !!tenant?.id,
   });
@@ -82,8 +83,8 @@ export function ImportedReceipts() {
       setRefusals((prev) => ({ ...prev, ...next }));
       setSummary({ sent: results.filter((r) => r.ok).length, failed: Object.keys(next).length });
       setSelected(new Set());
-      await queryClient.invalidateQueries({ queryKey: ['imported-income'] });
-      await queryClient.invalidateQueries({ queryKey: ['imported-income-clients'] });
+      await queryClient.invalidateQueries({ queryKey: queryKeys.importedIncome() });
+      await queryClient.invalidateQueries({ queryKey: queryKeys.importedIncomeClients() });
     },
   });
 

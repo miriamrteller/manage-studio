@@ -14,6 +14,7 @@ import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/lib/supabase';
 import { useIsReleased } from '@/features/whats-new/useEarlyFeatures';
 import { formatClassAgeRange } from '@/features/classes/lib/formatClassAgeRange';
+import { queryKeys } from '@/lib/queryKeys';
 
 /** Classes by age, youngest first; classes with no age last (audit C19). */
 function groupByAge(offerings: PublicOffering[], label: (o: PublicOffering) => string | null) {
@@ -82,7 +83,7 @@ export function ClassesList() {
   const placesShown = useIsReleased()('class_places_left');
   const subdomain = tenant?.subdomain ?? '';
   const placesQuery = useQuery({
-    queryKey: ['public-class-places', subdomain],
+    queryKey: queryKeys.publicClassPlaces(subdomain),
     enabled: placesShown && !!subdomain,
     queryFn: async () => {
       const { data, error: placesError } = await supabase.rpc('get_public_class_places', { p_subdomain: subdomain });

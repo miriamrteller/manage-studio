@@ -8,6 +8,7 @@ import { payByText } from '@/features/jobs/lib/payDirectLabel';
 import { PayDirectService } from './payDirectService';
 import { currencyOf } from '@shared/currency';
 
+import { queryKeys } from '@/lib/queryKeys';
 /**
  * Finance › Payments: what clients told the studio on a payment page (owner, 23 Nov 2026):
  * the way they picked (Bit, bank transfer, cash, cheque) and, for Bit / bank transfer, the
@@ -18,7 +19,7 @@ import { currencyOf } from '@shared/currency';
 export function PaymentScreenshots() {
   const { t, i18n } = useTranslation();
   const id = useId();
-  const list = useQuery({ queryKey: ['client-payment-proofs'], queryFn: () => PayDirectService.listProofs(30) });
+  const list = useQuery({ queryKey: queryKeys.clientPaymentProofs(), queryFn: () => PayDirectService.listProofs(30) });
   const rows = list.data ?? [];
   if (rows.length === 0) return null;
   const locale = localeFor(i18n.language);

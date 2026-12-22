@@ -7,6 +7,7 @@ import { supabase } from '@/lib/supabase';
 import { useTenant } from '@/hooks/useTenant';
 import queryClient from '@/lib/query-client';
 
+import { queryKeys } from '@/lib/queryKeys';
 export interface LeadThankYou {
   enabled: boolean;
   subject_en: string;
@@ -52,7 +53,7 @@ export function LeadThankYouSetting() {
   };
 
   const saved = useQuery({
-    queryKey: ['lead-thank-you', tenant?.id],
+    queryKey: queryKeys.leadThankYou(tenant?.id),
     enabled: Boolean(tenant?.id),
     queryFn: async () => {
       const { data, error } = await supabase.from('tenants').select('lead_thank_you').eq('id', tenant!.id).single();
@@ -74,7 +75,7 @@ export function LeadThankYouSetting() {
     },
     onSuccess: async () => {
       setMessage(t('settings.lead_thank_you.saved'));
-      await queryClient.invalidateQueries({ queryKey: ['lead-thank-you'] });
+      await queryClient.invalidateQueries({ queryKey: queryKeys.leadThankYou() });
     },
     onError: () => setMessage(t('settings.lead_thank_you.error')),
   });

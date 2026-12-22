@@ -22,6 +22,7 @@ import queryClient from '@/lib/query-client';
 import { friendlyError } from '@/lib/userError';
 import { languageOf } from '@shared/i18n/languages';
 
+import { queryKeys } from '@/lib/queryKeys';
 /** Options are typed one per line as "English | עברית" (one side is enough). */
 export function parseOptionLines(text: string): Bilingual[] {
   return text
@@ -60,7 +61,7 @@ export function LeadFormSettings() {
   const lang = languageOf(i18n.language);
 
   const saved = useQuery({
-    queryKey: ['lead-form-config', tenant?.id],
+    queryKey: queryKeys.leadFormConfig(tenant?.id),
     enabled: Boolean(tenant?.id),
     queryFn: async (): Promise<LeadFormConfig> => {
       const { data, error } = await supabase.from('tenants').select('lead_form').eq('id', tenant!.id).single();
@@ -87,8 +88,8 @@ export function LeadFormSettings() {
     },
     onSuccess: async () => {
       setMessage(t('settings.lead_form.saved'));
-      await queryClient.invalidateQueries({ queryKey: ['lead-form-config'] });
-      await queryClient.invalidateQueries({ queryKey: ['lead-form-questions'] });
+      await queryClient.invalidateQueries({ queryKey: queryKeys.leadFormConfig() });
+      await queryClient.invalidateQueries({ queryKey: queryKeys.leadFormQuestions() });
     },
     onError: (err: Error) => setMessage(friendlyError(err, t)),
   });

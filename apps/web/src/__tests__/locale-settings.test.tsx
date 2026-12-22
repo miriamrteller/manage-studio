@@ -38,6 +38,7 @@ import i18n from '@/i18n/i18n';
 import queryClient from '@/lib/query-client';
 import { LocaleSettingsForm } from '@/features/settings/components/LocaleSettingsForm';
 
+import { queryKeys } from '@/lib/queryKeys';
 function renderForm() {
   return render(
     <I18nextProvider i18n={i18n}>
@@ -60,7 +61,7 @@ afterEach(async () => {
 describe('Settings → Language & Region', () => {
   it('only the main language is a choice; saving writes only it', async () => {
     renderForm();
-    await waitFor(() => expect(queryClient.getQueryData(['tenant-locale', 't-1'])).toBeTruthy());
+    await waitFor(() => expect(queryClient.getQueryData(queryKeys.tenantLocale('t-1'))).toBeTruthy());
     expect(screen.getAllByRole('combobox')).toHaveLength(1);
     expect(screen.queryByRole('textbox')).toBeNull();
     for (const label of ['Country', 'Currency', 'Phone region']) expect(screen.queryByText(label)).toBeNull();
@@ -72,7 +73,7 @@ describe('Settings → Language & Region', () => {
   it('works in Hebrew', async () => {
     await i18n.changeLanguage('he');
     renderForm();
-    await waitFor(() => expect(queryClient.getQueryData(['tenant-locale', 't-1'])).toBeTruthy());
+    await waitFor(() => expect(queryClient.getQueryData(queryKeys.tenantLocale('t-1'))).toBeTruthy());
     expect(screen.getByLabelText('שפת ברירת מחדל')).toBeInTheDocument();
     for (const label of ['מדינה', 'מטבע', 'אזור טלפון']) expect(screen.queryByText(label)).toBeNull();
   });

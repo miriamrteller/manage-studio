@@ -8,6 +8,7 @@ import { useTenant } from '@/hooks/useTenant';
 import { functionInvokeErrorMessage, parseFunctionInvokeBody } from '@/lib/parseFunctionInvokeError';
 import { friendlyError } from '@/lib/userError';
 
+import { queryKeys } from '@/lib/queryKeys';
 /**
  * Settings → Payments, dev website only (OpalSwift's own billing, step B2,
  * docs/plans/TAKBULL-INTEGRATION.md): the studio's card for its OpalSwift plan. "Add a card"
@@ -46,7 +47,7 @@ function PlanCard() {
   const [polls, setPolls] = useState(returned === 'done' ? 12 : 0);
 
   const sub = useQuery({
-    queryKey: ['my-studio-subscription', tenant?.id],
+    queryKey: queryKeys.myStudioSubscription(tenant?.id),
     enabled: !!tenant?.id,
     queryFn: async (): Promise<Subscription | null> => {
       const { data, error } = await supabase.rpc('my_studio_subscription');

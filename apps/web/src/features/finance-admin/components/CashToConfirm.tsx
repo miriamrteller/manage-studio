@@ -7,6 +7,7 @@ import { RecordAnyPaymentForm } from '@/features/finance/components/RecordAnyPay
 import { fetchCashToConfirm, resolveCashNote, type CashNote } from '../services/cashNotesService';
 import { currencyOf } from '@shared/currency';
 
+import { queryKeys } from '@/lib/queryKeys';
 export const CASH_TO_CONFIRM_KEY = ['cash-to-confirm'] as const;
 
 export function useCashToConfirm(enabled = true) {
@@ -33,7 +34,7 @@ export function CashToConfirm() {
 
   const refresh = async () => {
     await queryClient.invalidateQueries({ queryKey: CASH_TO_CONFIRM_KEY });
-    await queryClient.invalidateQueries({ queryKey: ['payments-log'] });
+    await queryClient.invalidateQueries({ queryKey: queryKeys.paymentsLog() });
   };
   const resolve = useMutation({
     mutationFn: (v: { id: string; outcome: 'paid' | 'not_received'; paymentId?: string }) =>

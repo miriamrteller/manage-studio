@@ -10,6 +10,7 @@ import { formatDueDate } from '../lib/jobPaymentFormat';
 import type { JobPhotoShop } from '../services/photoShopService';
 import { JobPhotoShopPhotos } from './JobPhotoShopPhotos';
 
+import { queryKeys } from '@/lib/queryKeys';
 /** Remembers the "already watermarked" tick for the studio's next shoots (prefill). */
 const IN_PHOTOS_KEY = 'os_photo_shop_watermark_in_photos';
 
@@ -36,7 +37,7 @@ const CHECK_ORDER: GalleryCheckItem['code'][] = [
  */
 export function JobPhotoShopSource({ engagementId, shop }: { engagementId: string; shop: JobPhotoShop }) {
   const { t } = useTranslation();
-  const status = useQuery({ queryKey: ['smugmug-status'], queryFn: () => SmugMugService.getStatus() });
+  const status = useQuery({ queryKey: queryKeys.smugmugStatus(), queryFn: () => SmugMugService.getStatus() });
   const connected = status.data?.connected === true;
   const [source, setSource] = useState<Source | null>(null);
   const groupName = useId();
@@ -81,7 +82,7 @@ function SmugMugGallery({ engagementId, shop }: { engagementId: string; shop: Jo
   const queryClient = useQueryClient();
   const selectId = useId();
   const albums = useQuery({
-    queryKey: ['smugmug-albums', engagementId],
+    queryKey: queryKeys.smugmugAlbums(engagementId),
     queryFn: () => SmugMugService.listAlbums(engagementId),
     retry: false,
   });
@@ -101,7 +102,7 @@ function SmugMugGallery({ engagementId, shop }: { engagementId: string; shop: Jo
 
   const check = useMutation({
     mutationFn: (key: string) => SmugMugService.checkGallery(engagementId, key, inPhotos),
-    onSettled: () => queryClient.invalidateQueries({ queryKey: ['photo-shop', engagementId] }),
+    onSettled: () => queryClient.invalidateQueries({ queryKey: queryKeys.photoShop(engagementId) }),
   });
 
   const saved = shop.smugmug_check && shop.smugmug_check.album_key === current ? shop.smugmug_check : null;

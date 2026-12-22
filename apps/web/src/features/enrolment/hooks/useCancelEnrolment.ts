@@ -4,6 +4,7 @@ import { EnrolmentCancellationService } from '../lib/cancelEnrolment';
 import type { CancelEnrolmentInputSchema } from '@shared/schemas';
 import type { z } from 'zod';
 
+import { queryKeys } from '@/lib/queryKeys';
 interface UseCancelEnrolmentOptions {
   personId: string;
   onSuccess?: () => void;
@@ -26,12 +27,12 @@ export function useCancelEnrolment({ personId, onSuccess, active = false }: UseC
       if (!tenant?.id) return;
       const tenantId = tenant.id;
       await Promise.all([
-        queryClient.invalidateQueries({ queryKey: ['student-detail-enrolments', tenantId, personId] }),
-        queryClient.invalidateQueries({ queryKey: ['students-list-enrolments', tenantId] }),
-        queryClient.invalidateQueries({ queryKey: ['students', tenantId] }),
-        queryClient.invalidateQueries({ queryKey: ['all-enrolled-person-ids', tenantId] }),
-        queryClient.invalidateQueries({ queryKey: ['enrolled-person-ids', tenantId] }),
-        queryClient.invalidateQueries({ queryKey: ['enrolments', tenantId] }),
+        queryClient.invalidateQueries({ queryKey: queryKeys.studentDetailEnrolments(tenantId, personId) }),
+        queryClient.invalidateQueries({ queryKey: queryKeys.studentsListEnrolments(tenantId) }),
+        queryClient.invalidateQueries({ queryKey: queryKeys.students(tenantId) }),
+        queryClient.invalidateQueries({ queryKey: queryKeys.allEnrolledPersonIds(tenantId) }),
+        queryClient.invalidateQueries({ queryKey: queryKeys.enrolledPersonIds(tenantId) }),
+        queryClient.invalidateQueries({ queryKey: queryKeys.enrolments(tenantId) }),
       ]);
       onSuccess?.();
     },

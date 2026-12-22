@@ -3,6 +3,7 @@ import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/lib/supabase';
 import { useCurrentUser } from '@/hooks/useCurrentUser';
 
+import { queryKeys } from '@/lib/queryKeys';
 export interface SignedInPrefill {
   name: string;
   email: string;
@@ -21,7 +22,7 @@ export function useSignedInPrefill(): SignedInPrefill {
   const userId = user?.id;
 
   const phoneQuery = useQuery({
-    queryKey: ['signed-in-prefill-phone', userId],
+    queryKey: queryKeys.signedInPrefillPhone(userId),
     enabled: !!userId,
     staleTime: 5 * 60 * 1000,
     retry: false,

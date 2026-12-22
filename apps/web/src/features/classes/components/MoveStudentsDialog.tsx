@@ -20,6 +20,7 @@ import {
   type MoveResult,
 } from '../moveStudents';
 
+import { queryKeys } from '@/lib/queryKeys';
 export interface MoveStudent {
   id: string;
   name: string;
@@ -69,12 +70,12 @@ export function MoveStudentsDialog({
   const [ticked] = useState<MoveStudent[]>(() => (wholeClass ? [] : (students ?? [])));
 
   const counts = useQuery({
-    queryKey: ['class-counts', tenant?.id],
+    queryKey: queryKeys.classCounts(tenant?.id),
     queryFn: () => fetchClassCounts(tenant!.id),
     enabled: Boolean(tenant?.id),
   });
   const classesOf = useQuery({
-    queryKey: ['move-students-classes-of', tenant?.id, ticked.map((s) => s.id)],
+    queryKey: queryKeys.moveStudentsClassesOf(tenant?.id, ticked.map((s) => s.id)),
     queryFn: () => fetchClassesOf(tenant!.id, ticked.map((s) => s.id)),
     enabled: Boolean(tenant?.id) && !wholeClass && ticked.length > 0,
   });
@@ -168,11 +169,11 @@ export function MoveStudentsDialog({
       setResult(res);
       onMoved?.();
       await Promise.all([
-        queryClient.invalidateQueries({ queryKey: ['students'] }),
-        queryClient.invalidateQueries({ queryKey: ['students-list-enrolments'] }),
-        queryClient.invalidateQueries({ queryKey: ['class-counts'] }),
-        queryClient.invalidateQueries({ queryKey: ['attendance'] }),
-        queryClient.invalidateQueries({ queryKey: ['move-students-classes-of'] }),
+        queryClient.invalidateQueries({ queryKey: queryKeys.students() }),
+        queryClient.invalidateQueries({ queryKey: queryKeys.studentsListEnrolments() }),
+        queryClient.invalidateQueries({ queryKey: queryKeys.classCounts() }),
+        queryClient.invalidateQueries({ queryKey: queryKeys.attendance() }),
+        queryClient.invalidateQueries({ queryKey: queryKeys.moveStudentsClassesOf() }),
       ]);
     } catch (err) {
       setError(friendlyError(err, t));

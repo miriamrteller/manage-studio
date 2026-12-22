@@ -13,6 +13,7 @@ import {
 import { isProviderSwitchBlockedError } from '@shared/providerPairing';
 import { friendlyError } from '@/lib/userError';
 
+import { queryKeys } from '@/lib/queryKeys';
 function StatusRow({ label, value }: { label: string; value: string }) {
   return (
     <div className="flex justify-between gap-4">
@@ -57,7 +58,7 @@ export function Invoice4uSettingsForm({ embedded = false }: { embedded?: boolean
       setMessage(
         t('settings.invoice4u.saved', { defaultValue: 'Invoice4U credentials saved.' }),
       );
-      await queryClient.invalidateQueries({ queryKey: ['tenant'] });
+      await queryClient.invalidateQueries({ queryKey: queryKeys.tenant() });
     },
     onError: (err: Error) => setMessage(isProviderSwitchBlockedError(err) ? t('settings.offline_payments.switch_contact_support') : friendlyError(err, t)),
   });

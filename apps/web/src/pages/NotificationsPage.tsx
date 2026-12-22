@@ -11,6 +11,7 @@ import { useHasFeature } from '@/hooks/useHasFeature';
 import { FEATURES } from '@shared/index';
 import { useSearchParams } from 'react-router-dom';
 
+import { queryKeys } from '@/lib/queryKeys';
 export default function NotificationsPage() {
   const { t } = useTranslation();
   const queryClient = useQueryClient();
@@ -24,7 +25,7 @@ export default function NotificationsPage() {
   const quoteEmailsHere = useIsReleased()('automatic_emails_one_place') && hasFeature(FEATURES.billing.quotes);
 
   const handleBlastSent = () => {
-    void queryClient.invalidateQueries({ queryKey: ['notificationLog'] });
+    void queryClient.invalidateQueries({ queryKey: queryKeys.notificationLog() });
     setTab('history');
   };
 

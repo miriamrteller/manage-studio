@@ -32,6 +32,7 @@ import { ClassRegister } from '@/features/attendance/components/ClassRegister';
 import { friendlyError } from '@/lib/userError';
 import { currencyOf } from '@shared/currency';
 
+import { queryKeys } from '@/lib/queryKeys';
 export function AdminClassesList() {
   const { t, i18n } = useTranslation();
   const tenant = useTenant();
@@ -67,7 +68,7 @@ export function AdminClassesList() {
   const navigate = useNavigate();
   // Students (12) on each class opens its students (owner, 15 Dec 2026), where they can be moved.
   const classCounts = useQuery({
-    queryKey: ['class-counts', tenant?.id],
+    queryKey: queryKeys.classCounts(tenant?.id),
     queryFn: () => fetchClassCounts(tenant!.id),
     enabled: Boolean(tenant?.id),
   });
@@ -125,7 +126,7 @@ export function AdminClassesList() {
     if (!data.season_id) {
       const ongoing = await TermService.ensureOngoing(tenant, t('form.class.ongoing_term_name'));
       data = { ...data, season_id: ongoing.id };
-      void queryClient.invalidateQueries({ queryKey: ['terms', tenant.id] });
+      void queryClient.invalidateQueries({ queryKey: queryKeys.terms(tenant.id) });
     }
 
     if (editingClass?.id) {

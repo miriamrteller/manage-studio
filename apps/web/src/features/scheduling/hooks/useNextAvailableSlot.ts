@@ -2,6 +2,7 @@ import { useQuery } from '@tanstack/react-query';
 import { BookingService, type AvailableSlot } from '../bookingService';
 import { addStudioDays, studioDate } from '@shared/studioTime';
 
+import { queryKeys } from '@/lib/queryKeys';
 /** Matches get-available-slots max inclusive range; covers default booking_window_days. */
 const SEARCH_DAYS = 61;
 
@@ -12,7 +13,7 @@ const SEARCH_DAYS = 61;
  */
 export function useNextAvailableSlot(subdomain: string, offeringId: string | null, enabled = true) {
   return useQuery<AvailableSlot | null>({
-    queryKey: ['nextAvailableSlot', subdomain, offeringId],
+    queryKey: queryKeys.nextAvailableSlot(subdomain, offeringId),
     queryFn: async () => {
       const startDate = studioDate(new Date());
       const endDate = addStudioDays(startDate, SEARCH_DAYS);

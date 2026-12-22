@@ -30,6 +30,7 @@ import { isCollectable, outstandingMinor } from '@shared/jobPaymentRequestState'
 import { STUDIO_TIME_ZONE } from '@shared/studioTime';
 import { currencyOf } from '@shared/currency';
 
+import { queryKeys } from '@/lib/queryKeys';
 /**
  * ClientPortal — the photographer client's own portal (an adult client: no
  * children, no date of birth, no "enrol"). Rendered by PortalDashboard for
@@ -276,7 +277,7 @@ function BookingsSection({ bookings }: { bookings: ClientBooking[] }) {
   const canChange = useIsReleased()('client_change_booking') && Boolean(tenant?.subdomain);
   const anyUpcoming = bookings.some((b) => new Date(b.startsAt).getTime() > Date.now());
   const { data: lateCancelHours } = useQuery({
-    queryKey: ['bookingLateCancelHours', tenant?.id],
+    queryKey: queryKeys.bookingLateCancelHours(tenant?.id),
     queryFn: () => ChangeBookingService.lateCancelHours(),
     enabled: canChange && anyUpcoming,
     staleTime: 5 * 60 * 1000,

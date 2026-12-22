@@ -7,6 +7,7 @@ import { resolveGuardianProfile } from '@/features/enrolment/lib/resolveGuardian
 import { ClientPortalService, type ClientBooking, type ClientShoot } from '../services/clientPortalService';
 import type { JobPaymentRequest } from '../services/jobPaymentService';
 
+import { queryKeys } from '@/lib/queryKeys';
 export interface ClientSelf {
   personId: string;
   accountId: string | null;
@@ -67,7 +68,7 @@ async function resolveSelf(params: {
 }
 
 export function clientPortalKey(tenantId: string | undefined, userId: string | undefined) {
-  return ['client-portal', tenantId, userId] as const;
+  return queryKeys.clientPortal(tenantId, userId);
 }
 
 export function useClientPortal() {

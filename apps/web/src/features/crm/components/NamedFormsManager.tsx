@@ -30,6 +30,7 @@ import { friendlyError } from '@/lib/userError';
 import { studioDate } from '@shared/studioTime';
 import { languageOf } from '@shared/i18n/languages';
 
+import { queryKeys } from '@/lib/queryKeys';
 type Draft = NamedLeadFormInput;
 
 const EMPTY: Draft = {
@@ -64,7 +65,7 @@ function useStudioQuestionChoices() {
     preset: tenant?.business_preset,
   });
   const query = useQuery({
-    queryKey: ['lead-form-config', tenant?.id],
+    queryKey: queryKeys.leadFormConfig(tenant?.id),
     enabled: Boolean(tenant?.id),
     queryFn: async () => {
       const { data, error } = await supabase.from('tenants').select('lead_form').eq('id', tenant!.id).single();
@@ -100,7 +101,7 @@ export function NamedFormsManager() {
 
   const remove = useMutation({
     mutationFn: (id: string) => deleteNamedForm(tenant!.id, id),
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: ['named-lead-forms'] }),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: queryKeys.namedLeadForms() }),
   });
 
   if (!tenant) return null;
@@ -209,7 +210,7 @@ function NamedFormEditor({ form, onDone }: { form: NamedLeadForm | null; onDone:
   const [uploading, setUploading] = useState(false);
   const choices = useStudioQuestionChoices();
   const offerings = useQuery({
-    queryKey: ['form-offerings', tenant?.id],
+    queryKey: queryKeys.formOfferings(tenant?.id),
     enabled: Boolean(tenant?.id),
     queryFn: () => listFormOfferings(tenant!.id),
   });
@@ -254,7 +255,7 @@ function NamedFormEditor({ form, onDone }: { form: NamedLeadForm | null; onDone:
         form?.id,
       ),
     onSuccess: async () => {
-      await queryClient.invalidateQueries({ queryKey: ['named-lead-forms'] });
+      await queryClient.invalidateQueries({ queryKey: queryKeys.namedLeadForms() });
       onDone();
     },
     onError: (err: Error) => {

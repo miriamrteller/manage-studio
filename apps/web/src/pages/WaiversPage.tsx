@@ -13,6 +13,7 @@ import { SignedDetailsDialog } from '@/features/waivers/components/SignedDetails
 import { NoInsuranceFormUpdate } from '@/components/legal/NoInsuranceFormUpdate';
 import { friendlyError } from '@/lib/userError';
 
+import { queryKeys } from '@/lib/queryKeys';
 /** Compute SHA-256 hex of a string in the browser. */
 async function sha256Hex(text: string): Promise<string> {
   const bytes = new TextEncoder().encode(text);
@@ -209,7 +210,7 @@ function EvidenceSection() {
 
   // Dropdown data for class + term selects
   const { data: offerings } = useQuery({
-    queryKey: ['waiver-filter-offerings', tenant?.id],
+    queryKey: queryKeys.waiverFilterOfferings(tenant?.id),
     queryFn: async () => {
       const { data } = await TenantDB.selectFor('offerings', tenant!)
         .select('id, name')
@@ -223,7 +224,7 @@ function EvidenceSection() {
   // Seasons are part of Classes: no season filter without it.
   const { classes: teachesClasses } = useWorkModes();
   const { data: seasons } = useQuery({
-    queryKey: ['waiver-filter-seasons', tenant?.id],
+    queryKey: queryKeys.waiverFilterSeasons(tenant?.id),
     queryFn: async () => {
       const { data } = await TenantDB.selectFor('seasons', tenant!)
         .select('id, name')

@@ -10,6 +10,7 @@ import {
 import { supabase } from '@/lib/supabase';
 import { useTenant } from '@/hooks/useTenant';
 
+import { queryKeys } from '@/lib/queryKeys';
 /**
  * The studio's extra enquiry questions for the public form: its saved config
  * (get_lead_form) and, when the class question is on, its public classes.
@@ -26,7 +27,7 @@ export function useLeadFormQuestions(
     preset: tenant?.business_preset,
   });
   const query = useQuery({
-    queryKey: ['lead-form-questions', tenant?.id, kind],
+    queryKey: queryKeys.leadFormQuestions(tenant?.id, kind),
     enabled: Boolean(tenant?.id),
     staleTime: 5 * 60 * 1000,
     queryFn: async (): Promise<FormQuestion[]> => {

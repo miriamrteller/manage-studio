@@ -10,6 +10,7 @@ import { ProviderCheckoutShell } from './EnrolmentCheckoutShells';
 import type { CheckoutChargePayload } from '@shared/checkout';
 import { isHostedPageCheckoutReady } from '@/lib/tenantProviderRouting';
 
+import { queryKeys } from '@/lib/queryKeys';
 interface BasePaymentFormProps {
   classId: string;
   engagementId: string;
@@ -133,7 +134,7 @@ function useCheckoutIntent({
   const queryEnabled = enabled && Boolean(classId && engagementId);
 
   const { data, error, isPending } = useQuery({
-    queryKey: ['checkout-intent', engagementId, classId, enrolmentToken ?? null],
+    queryKey: queryKeys.checkoutIntent(engagementId, classId, enrolmentToken ?? null),
     queryFn: () =>
       fetchCheckoutIntent({
         classId,

@@ -15,6 +15,7 @@ import { isAdultOffering } from '../lib/offering-intake';
 import type { ClassAgeContext } from '../lib/check-requirements';
 import { resolveTenantSubdomain } from '@/lib/resolveTenantSubdomain';
 
+import { queryKeys } from '@/lib/queryKeys';
 export type EnrolmentMode = 'guest' | 'parent' | 'admin' | 'adult_student';
 
 export interface EnrolmentConstraints {
@@ -56,7 +57,7 @@ export function useEnrolmentContext(intent: EnrollmentIntent | null): EnrolmentC
   const tenant = useTenant();
 
   const offeringQuery = useQuery({
-    queryKey: ['enrolment-offering', tenant?.id, intent?.classId, user?.id],
+    queryKey: queryKeys.enrolmentOffering(tenant?.id, intent?.classId, user?.id),
     queryFn: async () => {
       if (!intent?.classId) return null;
 
@@ -110,7 +111,7 @@ export function useEnrolmentContext(intent: EnrollmentIntent | null): EnrolmentC
     !(user.role.includes('tenant_admin') && isAdminEnrolmentMode(intent, user));
 
   const guardianQuery = useQuery({
-    queryKey: ['enrolment-guardian', tenant?.id, user?.id],
+    queryKey: queryKeys.enrolmentGuardian(tenant?.id, user?.id),
     queryFn: async (): Promise<ResolveGuardianProfileResult | null> => {
       if (!tenant || !user?.id) return null;
       return resolveGuardianProfile({

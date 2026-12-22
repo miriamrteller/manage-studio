@@ -11,6 +11,7 @@ import { uploadTenantLogo } from '@/lib/tenantLogoUpload';
 import { ChromeStyleSettings } from './ChromeStyleSettings';
 import { DEFAULT_FONT_PAIR, FONT_PAIRS, FontPairId, resolveFontPair } from '@/hooks/useFontLoader';
 
+import { queryKeys } from '@/lib/queryKeys';
 interface BrandingFormData {
   primary_color: string;
   accent_color: string;
@@ -59,7 +60,7 @@ export function BrandingSettingsForm() {
       if (error) throw error;
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['tenant'] });
+      queryClient.invalidateQueries({ queryKey: queryKeys.tenant() });
     },
   });
 
@@ -109,7 +110,7 @@ export function BrandingSettingsForm() {
       const publicUrl = await uploadTenantLogo(tenant.id, file, variant);
 
       await removeOldLogo(previousUrl, publicUrl);
-      queryClient.invalidateQueries({ queryKey: ['tenant'] });
+      queryClient.invalidateQueries({ queryKey: queryKeys.tenant() });
     } catch (err) {
       setUploadError(
         t('settings.branding.uploadFailed', 'Upload failed. Please try again.')
@@ -142,7 +143,7 @@ export function BrandingSettingsForm() {
 
       await removeOldLogo(variant === 'light' ? tenant.logo_url : tenant.logo_dark_url, null);
 
-      queryClient.invalidateQueries({ queryKey: ['tenant'] });
+      queryClient.invalidateQueries({ queryKey: queryKeys.tenant() });
     } catch (err) {
       console.error('Remove logo error:', err);
     } finally {

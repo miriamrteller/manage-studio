@@ -26,6 +26,7 @@ import { friendlyError } from '@/lib/userError';
 import { STUDIO_TIME_ZONE } from '@shared/studioTime';
 import { currencyOf } from '@shared/currency';
 
+import { queryKeys } from '@/lib/queryKeys';
 function formatWhen(slot: AvailableSlot, language: string): string {
   const start = new Date(slot.starts_at);
   const date = start.toLocaleDateString(localeFor(language), {
@@ -74,7 +75,7 @@ export default function BookingPage() {
   const [invalidDeepLink, setInvalidDeepLink] = useState(false);
 
   const offeringsQuery = useQuery<BookableOffering[]>({
-    queryKey: ['bookableOfferings', subdomain],
+    queryKey: queryKeys.bookableOfferings(subdomain),
     queryFn: () => BookingService.listBookableOfferings(subdomain),
     enabled: !!subdomain,
   });

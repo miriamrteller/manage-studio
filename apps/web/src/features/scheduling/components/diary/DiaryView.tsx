@@ -27,6 +27,7 @@ import { friendlyError } from '@/lib/userError';
 import { BOOKING_CHANGEABLE_STATUSES } from '@shared/bookingChange';
 import { MoveBookingPanel } from './MoveBookingPanel';
 
+import { queryKeys } from '@/lib/queryKeys';
 /** Pixels per hour in the week grid. */
 const HOUR_PX = 48;
 
@@ -149,7 +150,7 @@ export function DiaryView(props: DiaryViewProps) {
   const days = useMemo(() => weekDays(weekStart), [weekStart]);
   const range = useMemo(() => loadRange(days[0], days[6]), [days]);
   const eventsQuery = useQuery({
-    queryKey: ['diaryEvents', tenant.id, days[0]],
+    queryKey: queryKeys.diaryEvents(tenant.id, days[0]),
     queryFn: () => ScheduleService.listEvents(tenant, range),
   });
 
@@ -220,8 +221,8 @@ export function DiaryView(props: DiaryViewProps) {
     try {
       await ScheduleService.deleteBlock(tenant, item.event.ref_id);
       setSelectedId(null);
-      await qc.invalidateQueries({ queryKey: ['diaryEvents'] });
-      await qc.invalidateQueries({ queryKey: ['schedulingBlocks'] });
+      await qc.invalidateQueries({ queryKey: queryKeys.diaryEvents() });
+      await qc.invalidateQueries({ queryKey: queryKeys.schedulingBlocks() });
     } catch (e) {
       setError(friendlyError(e, t));
     }
@@ -448,8 +449,8 @@ export function DiaryView(props: DiaryViewProps) {
                         onMoved={async () => {
                           setMoving(false);
                           setMoved(true);
-                          await qc.invalidateQueries({ queryKey: ['appointments'] });
-                          await qc.invalidateQueries({ queryKey: ['diaryEvents'] });
+                          await qc.invalidateQueries({ queryKey: queryKeys.appointments() });
+                          await qc.invalidateQueries({ queryKey: queryKeys.diaryEvents() });
                         }}
                       />
                     ) : (

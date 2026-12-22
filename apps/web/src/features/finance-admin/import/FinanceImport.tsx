@@ -33,6 +33,7 @@ import { friendlyError } from '@/lib/userError';
 import { studioDate } from '@shared/studioTime';
 import { currencyOf } from '@shared/currency';
 
+import { queryKeys } from '@/lib/queryKeys';
 const SHEET_KINDS: SheetKind[] = ['mixed', 'expenses', 'income', 'receipts'];
 const NEW_CATEGORY = '__new__';
 
@@ -64,7 +65,7 @@ export function FinanceImport() {
   const activeCategories = categories.filter((c) => c.is_active);
 
   const batchesQuery = useQuery({
-    queryKey: ['finance-import-batches', tenant?.id],
+    queryKey: queryKeys.financeImportBatches(tenant?.id),
     queryFn: () => FinanceImportService.listBatches(tenant!.id),
     enabled: !!tenant?.id,
   });
@@ -204,11 +205,11 @@ export function FinanceImport() {
   });
 
   function invalidateFinance() {
-    void queryClient.invalidateQueries({ queryKey: ['finance-import-batches', tenant?.id] });
-    void queryClient.invalidateQueries({ queryKey: ['expense-categories', tenant?.id] });
-    void queryClient.invalidateQueries({ queryKey: ['expenses', tenant?.id] });
-    void queryClient.invalidateQueries({ queryKey: ['finance-summary'] });
-    void queryClient.invalidateQueries({ queryKey: ['imported-income', tenant?.id] });
+    void queryClient.invalidateQueries({ queryKey: queryKeys.financeImportBatches(tenant?.id) });
+    void queryClient.invalidateQueries({ queryKey: queryKeys.expenseCategories(tenant?.id) });
+    void queryClient.invalidateQueries({ queryKey: queryKeys.expenses(tenant?.id) });
+    void queryClient.invalidateQueries({ queryKey: queryKeys.financeSummary() });
+    void queryClient.invalidateQueries({ queryKey: queryKeys.importedIncome(tenant?.id) });
   }
 
   const setField = (index: number, field: FieldKey) => {

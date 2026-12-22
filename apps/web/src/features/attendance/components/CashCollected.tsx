@@ -8,6 +8,7 @@ import { clearCashCollected, setCashCollected, type RegisterStudent } from '../s
 import { amountInputFromMinor, parseAmountInput } from '@shared/money';
 import { currencyOf } from '@shared/currency';
 
+import { queryKeys } from '@/lib/queryKeys';
 /**
  * "Cash collected" on the register (teachers). The teacher notes that a pupil paid
  * in cash; it is not a payment, and the pupil counts as paid only once the office
@@ -36,7 +37,7 @@ export function CashCollected({
   const locale = localeFor(i18n.language);
   const cash = student.cash ?? null;
 
-  const refresh = () => queryClient.invalidateQueries({ queryKey: ['attendance'] });
+  const refresh = () => queryClient.invalidateQueries({ queryKey: queryKeys.attendance() });
   const save = useMutation({
     mutationFn: () => setCashCollected(offeringId, date, student.person_id, amountMinor, note),
     onSuccess: async () => {

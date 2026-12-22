@@ -6,12 +6,13 @@ import { filterStudentCandidates } from '../lib/filterStudentCandidates';
 import type { EnrolmentConstraints } from './useEnrolmentContext';
 import type { StudentWithEnrolments } from './useAccountStudents';
 
+import { queryKeys } from '@/lib/queryKeys';
 /** Load children for a family account (admin enrolment child picker). */
 export function useFamilyStudents(accountId: string | undefined, enabled = true) {
   const tenant = useTenant();
 
   return useQuery({
-    queryKey: ['family-students', tenant?.id, accountId],
+    queryKey: queryKeys.familyStudents(tenant?.id, accountId),
     queryFn: async (): Promise<{
       accountId: string;
       guardianPersonId: string | null;

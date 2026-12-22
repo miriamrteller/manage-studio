@@ -14,6 +14,7 @@ import { vatSplitFromDocument } from '@shared/vat';
 import { getProviderLabelKey, PaymentsLogService } from '../services/paymentsLogService';
 import { PaymentDocumentCell } from './PaymentDocumentCell';
 
+import { queryKeys } from '@/lib/queryKeys';
 interface PaymentDetailDrawerProps {
   row: PaymentLogRow;
   onClose: () => void;
@@ -32,7 +33,7 @@ export function PaymentDetailDrawer({ row, onClose }: PaymentDetailDrawerProps) 
     row.paid_at ?? row.created_at,
   );
   const originalQuery = useQuery({
-    queryKey: ['payment-original-document', tenant?.id, row.refunds_payment_id],
+    queryKey: queryKeys.paymentOriginalDocument(tenant?.id, row.refunds_payment_id),
     queryFn: async () => {
       const map = await PaymentsLogService.documentNumbersByPaymentIds(tenant!, [row.refunds_payment_id!]);
       return map.get(row.refunds_payment_id!) ?? null;

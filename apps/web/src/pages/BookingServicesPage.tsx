@@ -29,6 +29,7 @@ import { packageBookingMode } from '@shared/packageBooking';
 import { USUAL_DEPOSIT_PERCENT } from '@shared/jobPayments';
 import { useIsReleased } from '@/features/whats-new/useEarlyFeatures';
 
+import { queryKeys } from '@/lib/queryKeys';
 /** A new package from Ask OpalSwift: every field optional and still editable. */
 export interface PackagePrefill {
   name?: string;
@@ -115,7 +116,7 @@ export default function BookingServicesPage() {
   const [status, setStatus] = useState<{ kind: 'ok' | 'error'; msg: string } | null>(null);
 
   const servicesQuery = useQuery({
-    queryKey: ['appointmentServices', tenant?.id],
+    queryKey: queryKeys.appointmentServices(tenant?.id),
     queryFn: async () => {
       if (!tenant?.id) return [];
       return ServicesService.list(tenant as never);

@@ -17,6 +17,7 @@ import { VatPeriodSummaryCard } from './VatPeriodSummaryCard';
 import { friendlyError } from '@/lib/userError';
 import { currencyOf } from '@shared/currency';
 
+import { queryKeys } from '@/lib/queryKeys';
 export function FinanceHub() {
   const { t, i18n } = useTranslation();
   const tenant = useTenant();
@@ -26,7 +27,7 @@ export function FinanceHub() {
   const usesSeasons = hasFeature(FEATURES.offerings.structure);
 
   const activeSeasonQuery = useQuery({
-    queryKey: ['active-season-range', tenant?.id],
+    queryKey: queryKeys.activeSeasonRange(tenant?.id),
     queryFn: async () => {
       if (!tenant) throw new Error('Tenant not initialized');
       const { data, error } = await supabase

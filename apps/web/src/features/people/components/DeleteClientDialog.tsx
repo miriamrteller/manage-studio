@@ -12,6 +12,7 @@ import { Button } from '@/components/ui/button';
 import { useTenant } from '@/hooks/useTenant';
 import { PersonService, type DeleteClientResult } from '../service';
 
+import { queryKeys } from '@/lib/queryKeys';
 interface DeleteClientDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
@@ -50,9 +51,9 @@ export function DeleteClientDialog({ open, onOpenChange, personId, personName, o
   const refreshLists = async () => {
     if (!tenant) return;
     await Promise.all([
-      queryClient.invalidateQueries({ queryKey: ['students', tenant.id] }),
-      queryClient.invalidateQueries({ queryKey: ['people', tenant.id] }),
-      queryClient.invalidateQueries({ queryKey: ['student-detail-person', tenant.id, personId] }),
+      queryClient.invalidateQueries({ queryKey: queryKeys.students(tenant.id) }),
+      queryClient.invalidateQueries({ queryKey: queryKeys.people(tenant.id) }),
+      queryClient.invalidateQueries({ queryKey: queryKeys.studentDetailPerson(tenant.id, personId) }),
     ]);
   };
 
@@ -77,8 +78,8 @@ export function DeleteClientDialog({ open, onOpenChange, personId, personName, o
       await queryClient.cancelQueries({ predicate: (query) => query.queryKey.includes(personId) });
       queryClient.removeQueries({ predicate: (query) => query.queryKey.includes(personId) });
       if (tenant) {
-        void queryClient.invalidateQueries({ queryKey: ['students', tenant.id] });
-        void queryClient.invalidateQueries({ queryKey: ['people', tenant.id] });
+        void queryClient.invalidateQueries({ queryKey: queryKeys.students(tenant.id) });
+        void queryClient.invalidateQueries({ queryKey: queryKeys.people(tenant.id) });
       }
     } catch {
       setFailed(true);

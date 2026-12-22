@@ -20,6 +20,7 @@ import { isCollectable, outstandingMinor, paidMinor } from '@shared/jobPaymentRe
 import { studioDate } from '@shared/studioTime';
 import { currencyOf } from '@shared/currency';
 
+import { queryKeys } from '@/lib/queryKeys';
 interface Props {
   engagementId: string;
   /** The shoot's package price (minor units): a new request starts from what is left of it. */
@@ -45,7 +46,7 @@ export function JobPaymentsPanel({ engagementId, packagePriceMinor }: Props) {
   const [notice, setNotice] = useState<string | null>(null);
 
   const contactQuery = useQuery({
-    queryKey: ['job-contact', engagementId],
+    queryKey: queryKeys.jobContact(engagementId),
     queryFn: async (): Promise<JobContact> => {
       const { data } = await supabase
         .from('engagements')

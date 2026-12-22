@@ -14,6 +14,7 @@ import { draftFromQuote, newQuoteDraft } from '@/features/quotes/lib/quoteDraft'
 import { friendlyError } from '@/lib/userError';
 import { currencyOf } from '@shared/currency';
 
+import { queryKeys } from '@/lib/queryKeys';
 type Flash = { ok: boolean; text: string };
 
 /**
@@ -40,8 +41,8 @@ function useEmailAfterSave() {
     } catch (error) {
       return { ok: false, text: t('pages.quotes.saved_not_emailed', { reason: friendlyError(error, t) }) };
     } finally {
-      void queryClient.invalidateQueries({ queryKey: ['quotes'] });
-      void queryClient.invalidateQueries({ queryKey: ['quote', id] });
+      void queryClient.invalidateQueries({ queryKey: queryKeys.quotes() });
+      void queryClient.invalidateQueries({ queryKey: queryKeys.quote(id) });
       setEmailing(false);
     }
   };

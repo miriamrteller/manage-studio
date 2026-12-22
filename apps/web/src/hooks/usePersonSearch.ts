@@ -4,6 +4,7 @@ import { useTenant } from '@/hooks/useTenant';
 import { PersonService } from '@/features/people/service';
 import type { PersonSearchResult } from '@/features/people/types';
 
+import { queryKeys } from '@/lib/queryKeys';
 export function usePersonSearch(searchQuery: string, enabled = true) {
   const tenant = useTenant();
   const [debouncedQuery, setDebouncedQuery] = useState(searchQuery);
@@ -14,7 +15,7 @@ export function usePersonSearch(searchQuery: string, enabled = true) {
   }, [searchQuery]);
 
   const query = useQuery({
-    queryKey: ['person-search', tenant?.id, debouncedQuery],
+    queryKey: queryKeys.personSearch(tenant?.id, debouncedQuery),
     queryFn: async (): Promise<PersonSearchResult[]> => {
       if (!tenant) throw new Error('Tenant not initialized');
       return PersonService.searchPeople(tenant, debouncedQuery);

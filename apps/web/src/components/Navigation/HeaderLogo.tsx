@@ -6,13 +6,14 @@ import { OPALSWIFT_BRAND } from '@/lib/theme/opalswiftBrand';
 import { currentStudioDisplayName } from '@/lib/studioDisplayName';
 import { analyzeLogo, chooseLogoTreatment, type HeaderSurface, type LogoTone } from '@/lib/theme/logoTone';
 
+import { queryKeys } from '@/lib/queryKeys';
 const LOGO_HEIGHT = 32;
 const LOGO_MAX_WIDTH = 160;
 
 /** Tone stored on the tenant, or measured in the browser when it isn't (null if unreadable). */
 function useLogoTone(url: string | null | undefined, stored: LogoTone | null | undefined) {
   const { data } = useQuery({
-    queryKey: ['logo-tone', url],
+    queryKey: queryKeys.logoTone(url),
     queryFn: () => analyzeLogo(url as string),
     enabled: Boolean(url) && !stored,
     staleTime: Infinity,

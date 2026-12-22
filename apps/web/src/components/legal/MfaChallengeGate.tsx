@@ -8,6 +8,7 @@ import { useCurrentUser } from '@/hooks/useCurrentUser';
 import { useTenant } from '@/hooks/useTenant';
 import { TwoFactorSettings } from './TwoFactorSettings';
 
+import { queryKeys } from '@/lib/queryKeys';
 type GateState =
   | { mode: 'pass'; factorId: null }
   | { mode: 'challenge'; factorId: string }
@@ -36,7 +37,7 @@ export function MfaChallengeGate({ children }: { children: ReactNode }) {
   const [busy, setBusy] = useState(false);
 
   const { data, isLoading } = useQuery({
-    queryKey: ['mfa-assurance', tenantId, isSuperAdmin],
+    queryKey: queryKeys.mfaAssurance(tenantId, isSuperAdmin),
     retry: false,
     staleTime: 60 * 1000,
     queryFn: async (): Promise<GateState> => {
@@ -70,7 +71,7 @@ export function MfaChallengeGate({ children }: { children: ReactNode }) {
 
   if (isLoading || !data || data.mode === 'pass') return <>{children}</>;
 
-  const recheck = () => queryClient.invalidateQueries({ queryKey: ['mfa-assurance'] });
+  const recheck = () => queryClient.invalidateQueries({ queryKey: queryKeys.mfaAssurance() });
 
   if (data.mode === 'enrol') {
     return (
