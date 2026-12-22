@@ -1,10 +1,11 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { supabase } from '@/lib/supabase';
+import { readTenantSetting, saveTenantSettings } from '@/services/tenantSettings';
 import { useTenant } from '@/hooks/useTenant';
 import { friendlyError } from '@/lib/userError';
 
+import { queryKeys } from '@/lib/queryKeys';
 /**
  * Settings → Security: "Require two-step sign-in for all admins of this
  * studio" (tenants.require_admin_mfa, off by default). Only studio admins can
@@ -17,29 +18,22 @@ export function RequireMfaSetting() {
   const [message, setMessage] = useState<string | null>(null);
 
   const { data: required, isLoading } = useQuery({
-    queryKey: ['tenant-require-mfa', tenant?.id],
+    queryKey: queryKeys.tenantRequireMfa(tenant?.id),
     enabled: !!tenant?.id,
     queryFn: async () => {
-      const { data, error } = await supabase
-        .from('tenants')
-        .select('require_admin_mfa')
-        .eq('id', tenant!.id)
-        .maybeSingle();
-      if (error) throw error;
-      return data?.require_admin_mfa === true;
+      return (await readTenantSetting(tenant!.id, 'require_admin_mfa')) === true;
     },
   });
 
   const save = useMutation({
     mutationFn: async (next: boolean) => {
-      const { error } = await supabase.from('tenants').update({ require_admin_mfa: next }).eq('id', tenant!.id);
-      if (error) throw error;
+      await saveTenantSettings(tenant!.id, { require_admin_mfa: next });
       return next;
     },
     onSuccess: async (next) => {
       setMessage(next ? t('legal.security.require_saved_on') : t('legal.security.require_saved_off'));
-      await queryClient.invalidateQueries({ queryKey: ['tenant-require-mfa'] });
-      await queryClient.invalidateQueries({ queryKey: ['mfa-assurance'] });
+      await queryClient.invalidateQueries({ queryKey: queryKeys.tenantRequireMfa() });
+      await queryClient.invalidateQueries({ queryKey: queryKeys.mfaAssurance() });
     },
     onError: (err: Error) => setMessage(friendlyError(err, t)),
   });

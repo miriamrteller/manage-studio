@@ -1,6 +1,6 @@
 /* @ts-self-types="./BaseEmailTemplate.d.ts" */
 import { jsx as _jsx, jsxs as _jsxs } from "react/jsx-runtime";
-import { Body, Container, Head, Hr, Html, Img, Link, Preview, Section, Text, } from '@react-email/components';
+import { Body, Container, Head, Hr, Html, Img, Preview, Section, Text, } from '@react-email/components';
 import { deriveEmailBrand, emailGradient, OPALSWIFT_EMAIL_ANCHOR, OPALSWIFT_EMAIL_FILL } from '../email/brand.js';
 import { EmailBrandContext } from './primitives/brand.js';
 /**
@@ -15,9 +15,7 @@ const DEFAULT_EMAIL_COLORS = {
     neutral: '#6b7280',
 };
 const DEFAULT_FOOTER = {
-    automated_notice: 'This is an automated email. Please do not reply directly.',
-    preferences_link: 'Manage your notification preferences at',
-    preferences_url: 'https://manage-studio.app/preferences',
+    automated_notice: 'This email was sent automatically by {schoolName}. You can reply to it to reach the studio.',
 };
 /**
  * Base email template component
@@ -54,7 +52,9 @@ export default function BaseEmailTemplate({ previewText, children, schoolName, s
     const year = new Date().getFullYear();
     const displayCopyright = footer.copyright?.replace('{year}', String(year)).replace('{schoolName}', schoolName) ??
         `© ${year} ${schoolName}. All rights reserved.`;
-    const preferencesUrl = footer.preferences_url ?? DEFAULT_FOOTER.preferences_url;
+    // Replies reach the studio (reply-to is its contact email), so the footer says so.
+    const automatedNotice = (footer.automated_notice ?? DEFAULT_FOOTER.automated_notice)
+        .replace('{schoolName}', schoolName);
     return (_jsx(EmailBrandContext.Provider, { value: brand, children: _jsxs(Html, { lang: language, dir: dir, children: [_jsx(Head, { children: _jsx("style", { children: `
           :root {
             --email-primary: ${emailColors.primary};
@@ -117,9 +117,5 @@ export default function BaseEmailTemplate({ previewText, children, schoolName, s
                                             fontSize: '12px',
                                             color: emailColors.neutral,
                                             margin: '4px 0',
-                                        }, children: footer.automated_notice }), _jsxs(Text, { style: {
-                                            fontSize: '12px',
-                                            color: emailColors.neutral,
-                                            margin: '8px 0 0 0',
-                                        }, children: [footer.preferences_link, ' ', _jsx(Link, { href: preferencesUrl, style: { color: emailColors.primary }, children: preferencesUrl.replace(/^https?:\/\//, '') })] })] })] }) })] }) }));
+                                        }, children: automatedNotice })] })] }) })] }) }));
 }

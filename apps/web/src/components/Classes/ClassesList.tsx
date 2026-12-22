@@ -11,9 +11,10 @@ import { cn } from '@/lib/utils';
 import type { PublicOffering } from '@/schemas';
 import { currencyOf } from '@shared/currency';
 import { useQuery } from '@tanstack/react-query';
-import { supabase } from '@/lib/supabase';
+import { fetchPublicClassPlaces } from '@/features/classes/publicClassPlaces';
 import { useIsReleased } from '@/features/whats-new/useEarlyFeatures';
 import { formatClassAgeRange } from '@/features/classes/lib/formatClassAgeRange';
+import { queryKeys } from '@/lib/queryKeys';
 
 /** Classes by age, youngest first; classes with no age last (audit C19). */
 function groupByAge(offerings: PublicOffering[], label: (o: PublicOffering) => string | null) {
@@ -82,14 +83,9 @@ export function ClassesList() {
   const placesShown = useIsReleased()('class_places_left');
   const subdomain = tenant?.subdomain ?? '';
   const placesQuery = useQuery({
-    queryKey: ['public-class-places', subdomain],
+    queryKey: queryKeys.publicClassPlaces(subdomain),
     enabled: placesShown && !!subdomain,
-    queryFn: async () => {
-      const { data, error: placesError } = await supabase.rpc('get_public_class_places', { p_subdomain: subdomain });
-      if (placesError) throw placesError;
-      const rows = (data ?? []) as Array<{ offering_id: string; places_left: number }>;
-      return new Map<string, number>(rows.map((row) => [row.offering_id, row.places_left]));
-    },
+    queryFn: () => fetchPublicClassPlaces(subdomain),
   });
   const locations = new Set(offerings.map((o) => o.location?.trim()).filter(Boolean));
   const sharedLocation = placesShown && locations.size === 1 && offerings.every((o) => o.location?.trim()) ? [...locations][0] : null;

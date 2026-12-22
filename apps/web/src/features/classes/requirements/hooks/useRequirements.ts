@@ -6,6 +6,7 @@ import {
 import { useTenant } from '@/hooks/useTenant';
 import type { RequirementTemplate } from '@shared/schemas';
 
+import { queryKeys } from '@/lib/queryKeys';
 // ── Templates (tenant library) ────────────────────────────────────────────────
 
 export function useRequirementTemplates(enabled = true) {
@@ -13,7 +14,7 @@ export function useRequirementTemplates(enabled = true) {
   const queryClient = useQueryClient();
 
   const listQuery = useQuery({
-    queryKey: ['requirement_templates', tenant?.id],
+    queryKey: queryKeys.requirementTemplates(tenant?.id),
     queryFn: async () => {
       if (!tenant) throw new Error('Tenant not initialized');
       return RequirementTemplateService.list(tenant);
@@ -27,7 +28,7 @@ export function useRequirementTemplates(enabled = true) {
       return RequirementTemplateService.create(tenant, data);
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['requirement_templates', tenant?.id] });
+      queryClient.invalidateQueries({ queryKey: queryKeys.requirementTemplates(tenant?.id) });
     },
   });
 
@@ -37,7 +38,7 @@ export function useRequirementTemplates(enabled = true) {
       return RequirementTemplateService.delete(tenant, id);
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['requirement_templates', tenant?.id] });
+      queryClient.invalidateQueries({ queryKey: queryKeys.requirementTemplates(tenant?.id) });
     },
   });
 
@@ -59,7 +60,7 @@ export function useRequirements(classId: string | undefined, enabled = true) {
   const queryClient = useQueryClient();
 
   const listQuery = useQuery({
-    queryKey: ['offering_requirements', tenant?.id, classId],
+    queryKey: queryKeys.offeringRequirements(tenant?.id, classId),
     queryFn: async () => {
       if (!tenant || !classId) throw new Error('Tenant or classId missing');
       return RequirementService.list(tenant, classId);
@@ -73,7 +74,7 @@ export function useRequirements(classId: string | undefined, enabled = true) {
       return RequirementService.linkTemplate(tenant, classId, templateId);
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['offering_requirements', tenant?.id, classId] });
+      queryClient.invalidateQueries({ queryKey: queryKeys.offeringRequirements(tenant?.id, classId) });
     },
   });
 
@@ -83,7 +84,7 @@ export function useRequirements(classId: string | undefined, enabled = true) {
       return RequirementService.delete(tenant, requirementId);
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['offering_requirements', tenant?.id, classId] });
+      queryClient.invalidateQueries({ queryKey: queryKeys.offeringRequirements(tenant?.id, classId) });
     },
   });
 

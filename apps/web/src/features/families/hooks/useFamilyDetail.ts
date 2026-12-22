@@ -2,11 +2,12 @@ import { useQuery } from '@tanstack/react-query';
 import { FamilyService } from '../service';
 import { useTenant } from '@/hooks/useTenant';
 
+import { queryKeys } from '@/lib/queryKeys';
 export function useFamilyDetail(familyId: string) {
   const tenant = useTenant();
 
   const familyQuery = useQuery({
-    queryKey: ['family', tenant?.id, familyId],
+    queryKey: queryKeys.family(tenant?.id, familyId),
     queryFn: () => {
       if (!tenant) throw new Error('Tenant not initialized');
       return FamilyService.get(tenant, familyId);
@@ -15,7 +16,7 @@ export function useFamilyDetail(familyId: string) {
   });
 
   const peopleQuery = useQuery({
-    queryKey: ['family-people', tenant?.id, familyId],
+    queryKey: queryKeys.familyPeople(tenant?.id, familyId),
     queryFn: () => {
       if (!tenant) throw new Error('Tenant not initialized');
       return FamilyService.getPeople(tenant, familyId);
@@ -24,7 +25,7 @@ export function useFamilyDetail(familyId: string) {
   });
 
   const membersQuery = useQuery({
-    queryKey: ['family-members', tenant?.id, familyId],
+    queryKey: queryKeys.familyMembers(tenant?.id, familyId),
     queryFn: () => {
       if (!tenant) throw new Error('Tenant not initialized');
       return FamilyService.getMembers(tenant, familyId);

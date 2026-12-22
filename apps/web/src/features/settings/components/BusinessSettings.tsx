@@ -11,6 +11,7 @@ import { profileOf, workModesOf, type WorkModes } from '../lib/workModes';
 import { useIsReleased } from '@/features/whats-new/useEarlyFeatures';
 import { HEALTH_FUND_KEY, fetchSportsFitness } from '@/features/health-fund/service';
 
+import { queryKeys } from '@/lib/queryKeys';
 /** Active enrolments, so switching classes off can say they keep running. Never blocks. */
 async function countActiveEnrolments(): Promise<number> {
   const { count, error } = await supabase
@@ -76,10 +77,10 @@ export function BusinessSettings() {
       setNotice(switchedClassesOff ? await countActiveEnrolments() : null);
     },
     onSuccess: () => {
-      void queryClient.invalidateQueries({ queryKey: ['tenant'] });
-      void queryClient.invalidateQueries({ queryKey: ['tenant-legal-profile'] });
+      void queryClient.invalidateQueries({ queryKey: queryKeys.tenant() });
+      void queryClient.invalidateQueries({ queryKey: queryKeys.tenantLegalProfile() });
       void queryClient.invalidateQueries({ queryKey: HEALTH_FUND_KEY });
-      void queryClient.invalidateQueries({ queryKey: ['featureGate'] });
+      void queryClient.invalidateQueries({ queryKey: queryKeys.featureGate() });
     },
   });
 

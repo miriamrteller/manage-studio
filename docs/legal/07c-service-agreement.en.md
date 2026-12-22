@@ -59,6 +59,8 @@ Personal information is handled under the Provider's [Privacy Policy](03-studio-
 
 ## 8. General
 
+**Who is responsible.** The Provider is responsible for the service, its prices, the sale, its service to the Client, and what it publishes on its pages. The pages run on OpalSwift's software.
+
 Israeli law applies. If these terms and the law differ, the law that protects the consumer prevails. Competent courts in [[CITY]]. This agreement is signed electronically; both sides receive a PDF copy.
 
 **Language.** This document is published in English and Hebrew. If the two versions differ, the English version prevails.
@@ -70,6 +72,7 @@ Israeli law applies. If these terms and the law differ, the law that protects th
 ---
 
 ### Awaiting lawyer review (see [AWAITING-LAWYER-REVIEW](AWAITING-LAWYER-REVIEW.md))
+- [[LAWYER: confirm]] New line for the card company (UPay, for Bit and Diners): §8 "Who is responsible". Row 62.
 - [[LAWYER: confirm]] A studio that is not yet a registered business is identified as "<studio>, run by <full name>" with the person's Israeli ID number (ת.ז.), or, for someone without one, a passport number and the issuing country. This number appears in the published document. Confirm the wording, that publishing an ID number is required or justified here, and the foreign-resident (passport) case.
 
 ### Drafting notes

@@ -55,8 +55,17 @@ export function JobPaymentRequestRow({
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div>
           <p className="font-medium">
-            <bdi>{request.label}</bdi> · <bdi dir="ltr">{amount}</bdi>
+            <bdi>{request.rest_of_request_id ? t('pages.jobs.payments.rest_of', { label: request.label }) : request.label}</bdi> ·{' '}
+            <bdi dir="ltr">{amount}</bdi>
           </p>
+          {request.original_amount_minor != null && request.original_amount_minor > request.amount_minor && (
+            <p className="text-sm text-muted-foreground">
+              {t('pages.jobs.payments.paid_part_of', {
+                paid: amount,
+                original: formatCurrency(request.original_amount_minor, request.currency, language),
+              })}
+            </p>
+          )}
           <p className="text-sm text-muted-foreground">
             {t('pages.jobs.payments.dueOn', { date: formatDueDate(request.due_date, language) })}
             {request.max_installments > 1 && ` · ${t('pages.jobs.payments.installments', { count: request.max_installments })}`}

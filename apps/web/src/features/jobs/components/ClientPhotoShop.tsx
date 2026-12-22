@@ -29,7 +29,8 @@ import { payWaysLabel } from '../lib/payDirectLabel';
 import { formatCurrency } from '@shared/format';
 import { photoOrderPaymentPath } from '@shared/appPaths';
 
-const galleryKey = (id: string) => ['client-photo-shop', id] as const;
+import { queryKeys } from '@/lib/queryKeys';
+const galleryKey = (id: string) => queryKeys.clientPhotoShop(id);
 
 /**
  * "My shoots": the client buys downloads from the studio's gallery. Previews
@@ -68,7 +69,7 @@ export function PhotoShopPreview({ engagementId }: { engagementId: string }) {
   const { t } = useTranslation();
   const [refresh, setRefresh] = useState(false);
   const preview = useQuery({
-    queryKey: ['photo-shop-preview', engagementId, refresh ? 'refresh' : 'saved'],
+    queryKey: queryKeys.photoShopPreview(engagementId, refresh ? 'refresh' : 'saved'),
     queryFn: () => ClientPhotoShopService.preview(engagementId, refresh),
     retry: false,
   });

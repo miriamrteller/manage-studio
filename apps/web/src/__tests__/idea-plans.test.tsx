@@ -53,6 +53,7 @@ const idea = (stage: string) => ({
   idea_stage: stage,
   idea_plan: plan,
   idea_changes: ['Also on receipts'],
+  idea_full_plan: '## Screens\nA classes-left line on the portal home.',
 });
 
 function wrap(ui: React.ReactNode) {
@@ -82,6 +83,9 @@ describe('Platform > Feedback: studio ideas', () => {
     expect(within(card).getByText('Parents see classes left')).toBeTruthy();
     expect(within(card).getByText('Dance studio (6)')).toBeTruthy();
     expect(within(card).getByText('Also on receipts')).toBeTruthy();
+    // The planning run's full plan, folded away under its heading.
+    expect(within(card).getByText('platform_feedback.full_plan')).toBeTruthy();
+    expect(within(card).getByText(/A classes-left line on the portal home/)).toBeTruthy();
     fireEvent.click(within(card).getByText('platform_feedback.build'));
     await waitFor(() => expect(svc.decide).toHaveBeenCalledWith('i1', 'build', undefined));
   });

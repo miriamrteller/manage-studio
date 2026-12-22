@@ -178,7 +178,7 @@
         "required": "Please describe your idea.",
         "sent": "Thanks for your idea. We read every one.",
         "description_plans": "We read every idea, check it suits similar businesses, and send you a plan before we decide.",
-        "sent_plans": "Thanks. We'll email you a plan to confirm."
+        "sent_plans": "Thanks. We'll check it carefully and email you a plan within a day."
       },
       "help": {
         "button": "Help",
@@ -1969,7 +1969,9 @@
           "outstanding": "Hidden from the client until {{amount}} outstanding is paid.",
           "releaseAnyway": "Release anyway",
           "unrelease": "Lock again"
-        }
+        },
+        "rest_of": "Rest of {{label}}",
+        "paid_part_of": "{{paid}} paid of {{original}}. The rest is a new payment due below."
       },
       "gallery": "Gallery",
       "gallery_url": "Gallery link",
@@ -3836,7 +3838,16 @@
       "confirm_submit": "Confirm payment",
       "confirm_success": "Payment confirmed. The enrolment is confirmed.",
       "part_left": "{{amount}} is still to pay for {{what}}. It stays under Owes.",
-      "the_term": "the term"
+      "the_term": "the term",
+      "choice": {
+        "question": "How much did they pay?",
+        "all": "All of it",
+        "part": "Part of it",
+        "amount": "Amount paid ({{currency}})",
+        "left": "{{amount}} will still be owed. It stays under Owes until it is paid.",
+        "gets_class_card": "The card starts now, as with a full payment. The rest stays owed.",
+        "gets_shop_order": "The order counts as paid and can be handed over. The rest stays owed."
+      }
     },
     "monthly_plan": {
       "title": "Monthly plan",
@@ -5329,6 +5340,10 @@
       "later": "Not now",
       "failed": "The form could not be updated. Please try again.",
       "done": "Done. The new version with the insurance note is in use; parents will sign it next time."
+    },
+    "terms_tick": {
+      "terms": "terms",
+      "tick_first": "To pay, please tick the box to agree to the terms."
     }
   },
   "provider_limits": {
@@ -5468,7 +5483,7 @@
     "status_failed": "The status couldn't be changed. Please try again.",
     "count": "{{count}} messages",
     "idea_stages": {
-      "drafting": "Writing plan",
+      "drafting": "Being planned",
       "with_studio": "With the studio",
       "with_owner": "Waiting for you",
       "building": "Building",
@@ -5484,6 +5499,10 @@
     "recommended": "Recommended",
     "rec_build": "Build it",
     "rec_not_doing": "Not doing",
+    "already": "Already in OpalSwift",
+    "part_of": "Part of",
+    "concerns": "Concerns",
+    "full_plan": "Full plan",
     "studio_changes": "Studio's changes",
     "build": "Build it",
     "not_doing": "Not doing",
@@ -6662,6 +6681,19 @@
       "class_places_left": {
         "title": "Places left on your Classes page",
         "body": "Parents see your classes grouped by age, how many places are left in each, and your address once at the top."
+      },
+      "own_auto_emails": {
+        "title": "Your own automatic emails",
+        "body": "Write your own emails, like a welcome or a birthday wish, and pick when they go. They send by themselves."
+      },
+      "part_payment_choice": {
+        "title": "All of it or part of it",
+        "body": "Record payment asks how much they paid. Choose Part of it to see what will still be owed."
+      },
+      "terms_before_pay": {
+        "title": "Clients agree to your terms before paying",
+        "body": "Pay links now have one tick box above Pay, linking to your published terms. Card companies ask for it.",
+        "action": "Check your terms are published in Settings › Legal documents. If they are not, clients see no box and can still pay."
       }
     }
   },
@@ -6726,7 +6758,7 @@
     "not_found": "We couldn't find this idea.",
     "failed": "That didn't go through. Please try again.",
     "stages": {
-      "drafting": "We're updating the plan. We'll email it to you shortly.",
+      "drafting": "We're working on the plan. We'll email it to you within a day.",
       "with_studio": "Is this what you meant?",
       "with_owner": "Thanks. It's now with OpalSwift for a decision. We'll email you either way.",
       "building": "We're building it. We'll email you when it's ready.",
@@ -6782,5 +6814,95 @@
       "marked": "Marked as paid.",
       "error": "We couldn't mark that as paid. Please try again."
     }
+  },
+  "auto_emails": {
+    "title": "Your own automatic emails",
+    "description": "Emails you write once, sent by themselves when something happens. English first, then Hebrew, like every automatic email. Not sent on Shabbat or holidays: they go the next day.",
+    "empty": "None yet. Add one and it starts the next morning.",
+    "add": "Add an automatic email",
+    "add_title": "Add an automatic email",
+    "edit_title": "Edit automatic email",
+    "edit": "Edit",
+    "delete": "Delete",
+    "delete_confirm": "Delete \"{{name}}\"? It stops straight away.",
+    "delete_yes": "Yes, delete",
+    "keep": "Keep it",
+    "switch_label": "Send \"{{name}}\"",
+    "limit": "You have the most own automatic emails a studio can have ({{max}}). Delete one to add another.",
+    "start_from": "Start from",
+    "starter": {
+      "welcome": "Welcome after enrolling",
+      "trial_thanks": "Thank you after a trial",
+      "before_first": "Before the first class",
+      "birthday": "Happy birthday",
+      "miss_you": "We miss you",
+      "blank": "Blank"
+    },
+    "start_hint": "Everything is filled in from the start you pick. You only check the words.",
+    "name_label": "Name (only you see it)",
+    "when": "When",
+    "days_label": "How many days",
+    "direction_label": "Before or after",
+    "event_label": "What happens",
+    "direction": {
+      "before": "before",
+      "after": "after",
+      "on": "on the day of"
+    },
+    "days_unit_one": "day",
+    "days_unit_other": "days",
+    "event": {
+      "enrolled": "someone enrols",
+      "first_class": "their first class",
+      "trial_class": "a trial class",
+      "birthday": "each pupil's birthday",
+      "booking_a": "an appointment",
+      "booking_p": "a project",
+      "booking_ap": "an appointment or project",
+      "last_visit_c": "their last class",
+      "last_visit_a": "their last appointment",
+      "last_visit_p": "their last project",
+      "last_visit_ca": "their last class or appointment",
+      "last_visit_cp": "their last class or project",
+      "last_visit_ap": "their last appointment or project",
+      "last_visit_cap": "their last class, appointment or project"
+    },
+    "summary_on": "On the day of {{event}}",
+    "summary_before_one": "1 day before {{event}}",
+    "summary_before_other": "{{count}} days before {{event}}",
+    "summary_after_one": "1 day after {{event}}",
+    "summary_after_other": "{{count}} days after {{event}}",
+    "event_hint": "The list shows only what your studio does: classes, appointments or projects. Not sent to people you marked Inactive or Withdrawn.",
+    "birthday_hint": "Pupils enrolled now, with a date of birth on their details.",
+    "last_visit_hint": "It also goes to people you marked Inactive or Withdrawn, as long as they haven't enrolled or booked again since.",
+    "for": "For",
+    "for_all": "Everyone",
+    "for_hint": "Or one class, service or package.",
+    "kind_legend": "What kind of email?",
+    "kind": {
+      "service": "About their class or booking",
+      "service_hint": "Sent to everyone it applies to, unless they turned email off.",
+      "marketing": "News or offers",
+      "marketing_hint": "Only to people who agreed to get offers. \"פרסומת\" starts the subject, and your details and an unsubscribe link are added at the bottom."
+    },
+    "kind_service_short": "About their class",
+    "kind_marketing_short": "News or offers",
+    "subject_label": "Subject ({{lang}})",
+    "locked_greeting": "Hello and their first name",
+    "locked_about": "Who it is for, and the class or booking with its day and time",
+    "locked_footer": "Your sign-off, \"Questions? Reply to this email.\" and, for offers, the unsubscribe line",
+    "locked_hint": "Added for you, so it is always right:",
+    "send_test": "Send a test to me",
+    "test_sent": "Test sent to {{email}}.",
+    "test_failed": "The test couldn't be sent just now. Please try again.",
+    "test_limit": "That's the most tests for today. You can send more tomorrow.",
+    "save": "Save (on)",
+    "save_changes": "Save",
+    "saved": "Saved.",
+    "save_failed": "Could not save. Please try again.",
+    "words_needed": "Add a subject and a message first.",
+    "cancel": "Cancel",
+    "off": "Off",
+    "left_note": "Also goes to people you marked Inactive or Withdrawn."
   }
 }

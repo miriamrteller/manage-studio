@@ -10,6 +10,7 @@ import { providerLimitKeys } from '@/lib/providerLimits';
 import { ProviderLimits } from '@/components/providers/ProviderLimits';
 import { friendlyError } from '@/lib/userError';
 
+import { queryKeys } from '@/lib/queryKeys';
 /**
  * Every provider a studio may have stored. Only those that work with the studio's payment
  * provider are offered (packages/shared/src/providerPairing.ts); Yesh and Tranzila are not offered until built.
@@ -86,7 +87,7 @@ export function InvoicingToggleForm() {
   const [message, setMessage] = useState<string | null>(null);
 
   const docQuery = useQuery({
-    queryKey: ['green-invoice-document-type', tenant?.id],
+    queryKey: queryKeys.greenInvoiceDocumentType(tenant?.id),
     enabled: !!tenant?.id,
     queryFn: async () => {
       const { data, error } = await supabase
@@ -136,8 +137,8 @@ export function InvoicingToggleForm() {
     onSuccess: async () => {
       setMessage(t('settings.invoicing_toggle.saved'));
       setGiType(null);
-      await queryClient.invalidateQueries({ queryKey: ['tenant'] });
-      await queryClient.invalidateQueries({ queryKey: ['green-invoice-document-type'] });
+      await queryClient.invalidateQueries({ queryKey: queryKeys.tenant() });
+      await queryClient.invalidateQueries({ queryKey: queryKeys.greenInvoiceDocumentType() });
     },
     onError: (err: Error) => setMessage(friendlyError(err, t)),
   });

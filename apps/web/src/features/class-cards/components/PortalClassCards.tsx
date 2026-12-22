@@ -26,7 +26,8 @@ import {
 import { STUDIO_TIME_ZONE, studioDate } from '@shared/studioTime';
 import { localeFor } from '@shared/format';
 
-const KEY = ['class-cards', 'mine'];
+import { queryKeys } from '@/lib/queryKeys';
+const KEY = queryKeys.classCards('mine');
 
 /**
  * Client portal: "Your class cards". Buy a card (paid on the usual pay page), classes left and
@@ -41,7 +42,7 @@ export function PortalClassCards({ myPersonId }: { myPersonId?: string | null })
   const enabled = useClassCardsEnabled();
   const cards = useQuery({ queryKey: KEY, queryFn: fetchMyClassCards, enabled });
   const onSale = useQuery({
-    queryKey: ['class-cards', 'on-sale', tenant?.id],
+    queryKey: queryKeys.classCards('on-sale', tenant?.id),
     enabled: enabled && Boolean(tenant?.id),
     queryFn: () => fetchCardsOnSale(tenant!.id),
   });
@@ -211,7 +212,7 @@ function CardSessions({ card, myPersonId }: { card: MyClassCard; myPersonId: str
   const locale = localeFor(i18n.language);
   const [confirmCancel, setConfirmCancel] = useState<string | null>(null);
   const [message, setMessage] = useState<string | null>(null);
-  const sessionsKey = ['class-cards', 'sessions', card.id];
+  const sessionsKey = queryKeys.classCards('sessions', card.id);
   const sessions = useQuery({ queryKey: sessionsKey, queryFn: () => fetchMyCardSessions(card.id) });
 
   const refresh = () =>

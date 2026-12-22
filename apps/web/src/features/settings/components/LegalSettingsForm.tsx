@@ -8,7 +8,7 @@ import { NoInsuranceFormUpdate } from '@/components/legal/NoInsuranceFormUpdate'
 import { LegalPackPanel } from '@/components/legal/LegalPackPanel';
 import { LawyerDocumentsList, packDocumentLabelKey } from '@/components/legal/LawyerDocumentsList';
 import { pdfsAffectedByChange, useLawyerDocuments, type UploadableDoc } from '@/legal/lawyerDocuments';
-import { supabase } from '@/lib/supabase';
+import { saveTenantSettings } from '@/services/tenantSettings';
 import { useTenant } from '@/hooks/useTenant';
 import {
   fieldsForVertical,
@@ -30,6 +30,7 @@ import {
 } from '@/legal/useLegalDocument';
 import { friendlyError } from '@/lib/userError';
 
+import { queryKeys } from '@/lib/queryKeys';
 const SECTION_ORDER: LegalFieldSection[] = ['identity', 'contacts', 'enrolment', 'photography', 'retention'];
 
 /** "Email on your legal pages" lives on Settings → Studio profile, under "Details we filled in for you". */
@@ -105,7 +106,7 @@ export function LegalSettingsForm() {
 
   // What is still missing, checked against the real templates in both languages.
   const { data: missing } = useQuery({
-    queryKey: ['legal-missing', legal?.tenantId, JSON.stringify(values), vertical, teachesClasses, healthDeclarations],
+    queryKey: queryKeys.legalMissing(legal?.tenantId, JSON.stringify(values), vertical, teachesClasses, healthDeclarations),
     enabled: !!legal,
     queryFn: async () => {
       const keys = new Set<string>();
@@ -147,8 +148,7 @@ export function LegalSettingsForm() {
       }
       const update: Record<string, unknown> = { legal_profile: clean };
       if (opts.publish !== undefined) update.legal_pages_published = opts.publish;
-      const { error } = await supabase.from('tenants').update(update).eq('id', tenant.id);
-      if (error) throw error;
+      await saveTenantSettings(tenant.id, update);
     },
     onSuccess: async (_d, opts) => {
       // Lawyer-reviewed PDFs don't update with the details: say which ones to replace.
@@ -168,9 +168,9 @@ export function LegalSettingsForm() {
             ? t('legal.settings.unpublished')
             : t('legal.settings.saved'),
       );
-      await queryClient.invalidateQueries({ queryKey: ['tenant-legal-profile'] });
-      await queryClient.invalidateQueries({ queryKey: ['tenant-legal-profile-by-id'] });
-      await queryClient.invalidateQueries({ queryKey: ['legal-doc'] });
+      await queryClient.invalidateQueries({ queryKey: queryKeys.tenantLegalProfile() });
+      await queryClient.invalidateQueries({ queryKey: queryKeys.tenantLegalProfileById() });
+      await queryClient.invalidateQueries({ queryKey: queryKeys.legalDoc() });
     },
     onError: (err: Error) => setMessage(friendlyError(err, t)),
   });

@@ -23,6 +23,7 @@ import { formatCurrency } from '@shared/format';
 import { shopCartTotalMinor } from '@shared/shopCart';
 import { currencyOf } from '@shared/currency';
 
+import { queryKeys } from '@/lib/queryKeys';
 const MAX_QTY = 20;
 const ERRORS = ['sold_out', 'item_not_found', 'email_required', 'name_required', 'captcha_failed', 'too_many', 'switched_off'];
 
@@ -42,7 +43,7 @@ export default function PublicShopPage() {
   const { t, i18n } = useTranslation();
   const tenant = useTenant();
   const studioName = currentStudioDisplayName(tenant);
-  const queryKey = ['studio-shop', 'public-catalogue', tenant?.id];
+  const queryKey = queryKeys.studioShop('public-catalogue', tenant?.id);
   const queryClient = useQueryClient();
   const navigate = useNavigate();
   const catalogue = useQuery({
@@ -55,7 +56,7 @@ export default function PublicShopPage() {
   const [cart, setCart] = useState<CartItem[]>([]);
   const [sent, setSent] = useState<{ payBy: GuestPayBy; result: GuestCheckoutResult; currency: string } | null>(null);
   const coupons = useQuery({
-    queryKey: ['studio-shop', 'offers-coupons', tenant?.id],
+    queryKey: queryKeys.studioShop('offers-coupons', tenant?.id),
     queryFn: () => ShopOrdersService.studioOffersCoupons(tenant!.id),
     enabled: !!tenant?.id,
   });

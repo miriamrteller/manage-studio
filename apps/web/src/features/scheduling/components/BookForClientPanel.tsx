@@ -12,6 +12,7 @@ import { BookingService, type AvailableSlot } from '../bookingService';
 import { formatAppointmentWhen } from '../lib/formatAppointmentWhen';
 import { friendlyError } from '@/lib/userError';
 
+import { queryKeys } from '@/lib/queryKeys';
 interface KnownClient {
   name: string;
   email: string | null;
@@ -43,7 +44,7 @@ export function BookForClientPanel({ onBooked }: { onBooked: () => void }) {
   const [copied, setCopied] = useState(false);
 
   const { data: offerings = [] } = useQuery({
-    queryKey: ['bookableOfferings', subdomain],
+    queryKey: queryKeys.bookableOfferings(subdomain),
     queryFn: () => BookingService.listBookableOfferings(subdomain),
     enabled: open && !!subdomain,
   });
@@ -51,7 +52,7 @@ export function BookForClientPanel({ onBooked }: { onBooked: () => void }) {
   const chosenOffering = offeringId ?? offerings[0]?.id ?? null;
 
   const { data: clients = [] } = useQuery({
-    queryKey: ['book-for-client-people', tenant?.id],
+    queryKey: queryKeys.bookForClientPeople(tenant?.id),
     queryFn: async (): Promise<KnownClient[]> => {
       const { data, error: err } = await supabase
         .from('people')

@@ -71,6 +71,7 @@
     "public.quote_client_contact",
     "public.quote_job_offering_id",
     "public.record_consents",
+    "public.record_job_request_part",
     "public.record_legal_acceptance",
     "public.release_job_gallery",
     "public.request_age_review_engagement",

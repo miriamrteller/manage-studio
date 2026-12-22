@@ -6,6 +6,7 @@ import { PersonSchema, type Person } from '@shared/schemas';
 import { EnrolmentOnboardingService } from '../onboardingService';
 import { coalesceGuardianPersonId } from '../lib/resolveGuardianProfile';
 
+import { queryKeys } from '@/lib/queryKeys';
 export interface StudentWithEnrolments extends Person {
   activeClassNames: string[];
 }
@@ -16,7 +17,7 @@ export function useAccountStudents(options: { accountId?: string; enabled?: bool
   const { accountId: accountIdOverride, enabled = true } = options;
 
   return useQuery({
-    queryKey: ['account-students', tenant?.id, user?.id, accountIdOverride],
+    queryKey: queryKeys.accountStudents(tenant?.id, user?.id, accountIdOverride),
     queryFn: async (): Promise<{
       accountId: string;
       guardianPersonId: string | null;

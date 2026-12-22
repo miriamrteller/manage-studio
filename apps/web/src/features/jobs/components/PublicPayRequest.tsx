@@ -10,6 +10,8 @@ import { formatDueDate, payErrorText, statusBadgeVariant, statusI18nKey } from '
 import { JobPaymentService } from '../services/jobPaymentService';
 import { BackToPortalButton } from './BackToPortalButton';
 import { PrivacyNotice } from '@/components/PrivacyNotice';
+import { TermsTick, useTermsTick } from '@/components/legal/TermsTick';
+import { useIsReleased } from '@/features/whats-new/useEarlyFeatures';
 import { isPhoneBrowser } from '@/lib/tenantProviderRouting';
 import { PayDirectChoice } from '@/features/pay-direct/PayDirectChoice';
 import { ClassDiscountLines } from '@/features/enrolment/components/ClassDiscountLines';
@@ -20,6 +22,7 @@ import { isCollectable } from '@shared/jobPaymentRequestState';
 import { languageOf } from '@shared/i18n/languages';
 import { studioDate } from '@shared/studioTime';
 
+import { queryKeys } from '@/lib/queryKeys';
 interface Props {
   token: string;
   /** `result` query param set by the hosted page return URL. */
@@ -39,13 +42,19 @@ export function PublicPayRequest({ token, result }: Props) {
   const [polls, setPolls] = useState(0);
   const [redirecting, setRedirecting] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  // "I agree to the terms" above Pay (owner, 22 Dec 2026; card company asks for it). Only when
+  // the studio's published terms have loaded, so the client can always pay.
+  const tickTarget = useTermsTick(true);
+  const tickApplies = useIsReleased()('terms_before_pay') && tickTarget.applies;
+  const [agreed, setAgreed] = useState(false);
+  const [tickError, setTickError] = useState(false);
   // Straight from "Accept and pay deposit": the contract can be signed from here, now or later.
   const location = useLocation();
   const signPath = safeSignPath((location.state as { signPath?: unknown } | null)?.signPath);
 
   const queryClient = useQueryClient();
   const query = useQuery({
-    queryKey: ['public-pay-request', token],
+    queryKey: queryKeys.publicPayRequest(token),
     queryFn: () => JobPaymentService.publicRequest(token, 'get'),
     retry: false,
   });
@@ -64,6 +73,10 @@ export function PublicPayRequest({ token, result }: Props) {
 
   const pay = async (payWith?: 'bit') => {
     setError(null);
+    if (tickApplies && !agreed) {
+      setTickError(true);
+      return;
+    }
     setRedirecting(true);
     try {
       const res = await JobPaymentService.publicRequest(
@@ -140,7 +153,7 @@ export function PublicPayRequest({ token, result }: Props) {
             <CouponCodeBox
               onApply={async (code) => {
                 const res = await JobPaymentService.applyPublicCoupon(token, code);
-                if (res.coupon?.ok) queryClient.setQueryData(['public-pay-request', token], { request: res.request });
+                if (res.coupon?.ok) queryClient.setQueryData(queryKeys.publicPayRequest(token), { request: res.request });
                 return res.coupon ?? null;
               }}
             />
@@ -154,6 +167,19 @@ export function PublicPayRequest({ token, result }: Props) {
                 <p className="text-sm text-muted-foreground">
                   {t('pages.pay.installmentsAvailable', { count: request.maxInstallments })}
                 </p>
+              )}
+              {tickApplies && (
+                <TermsTick
+                  target={tickTarget}
+                  checked={agreed}
+                  onChange={(v) => {
+                    setAgreed(v);
+                    if (v) setTickError(false);
+                  }}
+                  termsLabel={t('legal.terms_tick.terms')}
+                  showError={tickError}
+                  testId="pay-terms-checkbox"
+                />
               )}
               <Button variant="primary" fullWidth isLoading={redirecting} onClick={() => void pay()}>
                 {t('pages.pay.payNow')}

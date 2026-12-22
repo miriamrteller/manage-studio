@@ -3,6 +3,7 @@ import { useTenant } from '@/hooks/useTenant';
 import { type GalleryEmailExtras, ShootGalleryService } from '../services/shootGalleryService';
 import { languageOf } from '@shared/i18n/languages';
 
+import { queryKeys } from '@/lib/queryKeys';
 const SENT_KEY = 'job-gallery-sent';
 
 /**
@@ -17,8 +18,8 @@ export function useSendShootGallery({ resend = false }: { resend?: boolean } = {
       ShootGalleryService.send(engagementIds, { resend, ...extras }),
     onSuccess: () => {
       // 'jobs' is useJobs' key: the list and every shoot page under it.
-      void queryClient.invalidateQueries({ queryKey: ['jobs', tenant?.id] });
-      void queryClient.invalidateQueries({ queryKey: ['job-gallery'] });
+      void queryClient.invalidateQueries({ queryKey: queryKeys.jobs(tenant?.id) });
+      void queryClient.invalidateQueries({ queryKey: queryKeys.jobGallery() });
       void queryClient.invalidateQueries({ queryKey: [SENT_KEY] });
     },
   });
@@ -32,7 +33,7 @@ export function useGalleryEmailStandardBody(enabled: boolean) {
   const tenant = useTenant();
   const language = languageOf(tenant?.language_default);
   const query = useQuery({
-    queryKey: ['gallery-email-standard-body', language],
+    queryKey: queryKeys.galleryEmailStandardBody(language),
     queryFn: async () => {
       const strings = language === 'he'
         ? (await import('@shared/i18n/email-templates-he.json')).default
@@ -49,7 +50,7 @@ export function useGalleryEmailStandardBody(enabled: boolean) {
 export function useGalleryEmailSignature(enabled: boolean) {
   const tenant = useTenant();
   const query = useQuery({
-    queryKey: ['gallery-email-signature', tenant?.id],
+    queryKey: queryKeys.galleryEmailSignature(tenant?.id),
     queryFn: () => ShootGalleryService.signatureDefault(tenant!.id),
     enabled: enabled && Boolean(tenant?.id),
   });

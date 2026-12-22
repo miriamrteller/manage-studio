@@ -26,6 +26,7 @@ import {
 import { ownUpfrontFromMonthly } from '@shared/classCharge';
 import { currencyOf } from '@shared/currency';
 
+import { queryKeys } from '@/lib/queryKeys';
 /**
  * Give one client, or every ticked client, a special price (owner, 2 Dec 2026: from the client,
  * never by typing their email into Settings). The discount is kept on the family's email, so it
@@ -127,17 +128,17 @@ export function ClientDiscountDialog({ clients, onClose }: { clients: ClientTarg
       }
     }
     setMessage({ ok: true, text: changed > 0 ? `${text} ${t('client_actions.discount.now_done', { count: changed })}` : text });
-    await queryClient.invalidateQueries({ queryKey: ['class-discount-clients', tenant?.id] });
+    await queryClient.invalidateQueries({ queryKey: queryKeys.classDiscountClients(tenant?.id) });
     if (changed > 0) {
       await queryClient.invalidateQueries({ queryKey: [OWED_QUERY_KEY] });
-      await queryClient.invalidateQueries({ queryKey: ['student-detail-enrolments'] });
+      await queryClient.invalidateQueries({ queryKey: queryKeys.studentDetailEnrolments() });
     }
   };
 
   const refreshClasses = async () => {
     await queryClient.invalidateQueries({ queryKey: [OWED_QUERY_KEY] });
-    await queryClient.invalidateQueries({ queryKey: ['student-detail-enrolments'] });
-    await queryClient.invalidateQueries({ queryKey: ['class-discount-clients', tenant?.id] });
+    await queryClient.invalidateQueries({ queryKey: queryKeys.studentDetailEnrolments() });
+    await queryClient.invalidateQueries({ queryKey: queryKeys.classDiscountClients(tenant?.id) });
   };
 
   const saveOwn = async (monthlyMinor: number | null, upfrontMinor: number | null = null) => {

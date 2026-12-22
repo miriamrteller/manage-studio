@@ -38,24 +38,24 @@ export function buildJobPaymentUrl(
 function copy(language: Language, kind: JobPaymentLinkKind, label: string, amount: string, due: string) {
   if (language === "he") {
     const intro = kind === "overdue"
-      ? `התשלום עבור ${label} (${amount}) היה אמור להתקבל עד ${due}. נשמח להסדיר אותו בקישור למטה.`
+      ? `תזכורת קטנה לגבי התשלום על ${label} (${amount}), שמועדו היה ב-${due}. אפשר לשלם בקישור למטה.`
       : kind === "due_soon"
-      ? `תזכורת: התשלום עבור ${label} (${amount}) מגיע לתשלום ב-${due}.`
+      ? `רק תזכורת קטנה: התשלום על ${label} (${amount}) הוא עד ${due}.`
       : `מצורף קישור לתשלום עבור ${label} בסך ${amount}.`;
     const subject = kind === "overdue"
-      ? `תזכורת תשלום — ${label}`
+      ? `תזכורת לגבי ${label}`
       : kind === "due_soon"
       ? `תשלום קרוב — ${label}`
       : `קישור לתשלום — ${label}`;
     return { intro, subject, cta: "לתשלום" };
   }
   const intro = kind === "overdue"
-    ? `Payment for ${label} (${amount}) was due on ${due}. Please settle it using the link below.`
+    ? `A friendly reminder about the payment for ${label} (${amount}), which was due on ${due}. You can pay with the link below.`
     : kind === "due_soon"
-    ? `Reminder: payment for ${label} (${amount}) is due on ${due}.`
+    ? `Just a friendly reminder that the payment for ${label} (${amount}) is due on ${due}.`
     : `Here is your payment link for ${label} (${amount}).`;
   const subject = kind === "overdue"
-    ? `Payment reminder — ${label}`
+    ? `A reminder about ${label}`
     : kind === "due_soon"
     ? `Payment due soon — ${label}`
     : `Payment link — ${label}`;

@@ -3,6 +3,7 @@ import { JobPaymentService, type JobPaymentRequest } from '../services/jobPaymen
 import type { QuoteSummary } from '@/features/quotes/services/quoteService';
 import { outstandingMinor } from '@shared/jobPaymentRequestState';
 
+import { queryKeys } from '@/lib/queryKeys';
 /** What is still to pay on a project: its payment requests that are not paid or cancelled. */
 export function openAmountMinor(requests: readonly Pick<JobPaymentRequest, 'status' | 'amount_minor'>[]): number {
   return outstandingMinor(requests);
@@ -22,7 +23,7 @@ export function latestQuoteByProject(quotes: readonly QuoteSummary[]): Map<strin
 /** The payment requests of several projects, one query for all of them. */
 export function useProjectRequests(engagementIds: string[]) {
   return useQuery({
-    queryKey: ['project-requests', [...engagementIds].sort()],
+    queryKey: queryKeys.projectRequests([...engagementIds].sort()),
     queryFn: () => JobPaymentService.listForEngagements(engagementIds),
     enabled: engagementIds.length > 0,
   });

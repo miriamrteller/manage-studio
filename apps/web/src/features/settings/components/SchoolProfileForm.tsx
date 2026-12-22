@@ -12,6 +12,7 @@ import { LEGAL_FIELDS } from '@/legal/fields';
 import { useLegalLang } from '@/legal/useLegalDocument';
 import { friendlyError } from '@/lib/userError';
 
+import { queryKeys } from '@/lib/queryKeys';
 /** Legal-page emails that were filled from the studio email (they follow it when it changes). */
 export const LEGAL_EMAIL_KEYS = ['email', 'privacy_contact_email', 'accessibility_contact_email'] as const;
 
@@ -65,7 +66,7 @@ export function SchoolProfileForm() {
 
   // The studio email (tenants.contact_email): Reply-To on client emails and where enquiry alerts go.
   const studioQuery = useQuery({
-    queryKey: ['tenant-studio-email', tenant?.id],
+    queryKey: queryKeys.tenantStudioEmail(tenant?.id),
     enabled: !!tenant?.id,
     queryFn: async (): Promise<StudioRow | null> => {
       const { data, error } = await supabase
@@ -130,9 +131,9 @@ export function SchoolProfileForm() {
       setMessage(t('settings.hub.profile_saved'));
       setLegalOffer(change && change.keys.length > 0 ? change : null);
       await Promise.all([
-        queryClient.invalidateQueries({ queryKey: ['tenant'] }),
-        queryClient.invalidateQueries({ queryKey: ['tenant-studio-email'] }),
-        queryClient.invalidateQueries({ queryKey: ['tenant-legal-profile'] }),
+        queryClient.invalidateQueries({ queryKey: queryKeys.tenant() }),
+        queryClient.invalidateQueries({ queryKey: queryKeys.tenantStudioEmail() }),
+        queryClient.invalidateQueries({ queryKey: queryKeys.tenantLegalProfile() }),
       ]);
     },
     onError: (err: Error) => {
@@ -155,14 +156,14 @@ export function SchoolProfileForm() {
     onSuccess: async () => {
       setLegalOffer(null);
       setMessage(t('settings.hub.studio_email_legal_updated'));
-      await queryClient.invalidateQueries({ queryKey: ['tenant-legal-profile'] });
+      await queryClient.invalidateQueries({ queryKey: queryKeys.tenantLegalProfile() });
     },
     onError: () => setMessage(t('settings.hub.studio_email_legal_error')),
   });
 
   // Read-only: a platform administrator sets tenants.custom_domain (docs/deployment/CUSTOM-DOMAIN.md).
   const customDomainQuery = useQuery({
-    queryKey: ['tenant-custom-domain', tenant?.id],
+    queryKey: queryKeys.tenantCustomDomain(tenant?.id),
     queryFn: async () => {
       if (!tenant?.id) return null;
       const { data } = await supabase

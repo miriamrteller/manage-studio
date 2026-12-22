@@ -268,6 +268,72 @@ export type Database = {
                     }
                 ];
             };
+            auto_emails: {
+                Row: {
+                    created_at: string;
+                    created_by: string | null;
+                    days: number;
+                    direction: string;
+                    enabled: boolean;
+                    enabled_since: string;
+                    event: string;
+                    id: string;
+                    kind: string;
+                    name: string;
+                    offering_id: string | null;
+                    tenant_id: string;
+                    updated_at: string;
+                    words: Json;
+                };
+                Insert: {
+                    created_at?: string;
+                    created_by?: string | null;
+                    days?: number;
+                    direction: string;
+                    enabled?: boolean;
+                    enabled_since?: string;
+                    event: string;
+                    id?: string;
+                    kind?: string;
+                    name?: string;
+                    offering_id?: string | null;
+                    tenant_id: string;
+                    updated_at?: string;
+                    words?: Json;
+                };
+                Update: {
+                    created_at?: string;
+                    created_by?: string | null;
+                    days?: number;
+                    direction?: string;
+                    enabled?: boolean;
+                    enabled_since?: string;
+                    event?: string;
+                    id?: string;
+                    kind?: string;
+                    name?: string;
+                    offering_id?: string | null;
+                    tenant_id?: string;
+                    updated_at?: string;
+                    words?: Json;
+                };
+                Relationships: [
+                    {
+                        foreignKeyName: "auto_emails_offering_id_fkey";
+                        columns: ["offering_id"];
+                        isOneToOne: false;
+                        referencedRelation: "offerings";
+                        referencedColumns: ["id"];
+                    },
+                    {
+                        foreignKeyName: "auto_emails_tenant_id_fkey";
+                        columns: ["tenant_id"];
+                        isOneToOne: false;
+                        referencedRelation: "tenants";
+                        referencedColumns: ["id"];
+                    }
+                ];
+            };
             automatic_email_log: {
                 Row: {
                     attempts: number;
@@ -2537,12 +2603,14 @@ export type Database = {
                     label: string;
                     list_amount_minor: number | null;
                     max_installments: number;
+                    original_amount_minor: number | null;
                     overdue_reminder_sent_at: string | null;
                     paid_at: string | null;
                     payment_id: string | null;
                     public_token: string;
                     refund_note: string | null;
                     refunded_at: string | null;
+                    rest_of_request_id: string | null;
                     sent_at: string | null;
                     shop_order_id: string | null;
                     status: string;
@@ -2565,12 +2633,14 @@ export type Database = {
                     label: string;
                     list_amount_minor?: number | null;
                     max_installments?: number;
+                    original_amount_minor?: number | null;
                     overdue_reminder_sent_at?: string | null;
                     paid_at?: string | null;
                     payment_id?: string | null;
                     public_token?: string;
                     refund_note?: string | null;
                     refunded_at?: string | null;
+                    rest_of_request_id?: string | null;
                     sent_at?: string | null;
                     shop_order_id?: string | null;
                     status?: string;
@@ -2593,12 +2663,14 @@ export type Database = {
                     label?: string;
                     list_amount_minor?: number | null;
                     max_installments?: number;
+                    original_amount_minor?: number | null;
                     overdue_reminder_sent_at?: string | null;
                     paid_at?: string | null;
                     payment_id?: string | null;
                     public_token?: string;
                     refund_note?: string | null;
                     refunded_at?: string | null;
+                    rest_of_request_id?: string | null;
                     sent_at?: string | null;
                     shop_order_id?: string | null;
                     status?: string;
@@ -2639,6 +2711,13 @@ export type Database = {
                         columns: ["payment_id"];
                         isOneToOne: false;
                         referencedRelation: "payments";
+                        referencedColumns: ["id"];
+                    },
+                    {
+                        foreignKeyName: "job_payment_requests_rest_of_request_id_fkey";
+                        columns: ["rest_of_request_id"];
+                        isOneToOne: false;
+                        referencedRelation: "job_payment_requests";
                         referencedColumns: ["id"];
                     },
                     {
@@ -5314,6 +5393,7 @@ export type Database = {
                     idea_changes: Json;
                     idea_decided_at: string | null;
                     idea_draft_attempts: number;
+                    idea_full_plan: string | null;
                     idea_language: string | null;
                     idea_live_at: string | null;
                     idea_owner_note: string | null;
@@ -5337,6 +5417,7 @@ export type Database = {
                     idea_changes?: Json;
                     idea_decided_at?: string | null;
                     idea_draft_attempts?: number;
+                    idea_full_plan?: string | null;
                     idea_language?: string | null;
                     idea_live_at?: string | null;
                     idea_owner_note?: string | null;
@@ -5360,6 +5441,7 @@ export type Database = {
                     idea_changes?: Json;
                     idea_decided_at?: string | null;
                     idea_draft_attempts?: number;
+                    idea_full_plan?: string | null;
                     idea_language?: string | null;
                     idea_live_at?: string | null;
                     idea_owner_note?: string | null;
@@ -8797,6 +8879,17 @@ export type Database = {
                     p_wording_version: string;
                 };
                 Returns: number;
+            };
+            record_job_request_part: {
+                Args: {
+                    p_actor: string;
+                    p_amount_minor: number;
+                    p_description: string;
+                    p_method: string;
+                    p_paid_at: string;
+                    p_request_id: string;
+                };
+                Returns: Json;
             };
             record_legal_acceptance: {
                 Args: {

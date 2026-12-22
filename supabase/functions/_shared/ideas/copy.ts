@@ -50,6 +50,25 @@ function planList(language: Language, plan: Pick<IdeaPlan, "what" | "where" | "t
     : [`What it does: ${plan.what}`, `Where: ${plan.where}`, `What you do: ${plan.todo}`];
 }
 
+/** At once, when the idea arrives: we got it, a plan follows within a day. */
+export function receivedEmail(i: { language: Language; pageUrl: string }): IdeaEmail {
+  return i.language === "he"
+    ? {
+      subject: "קיבלנו את הרעיון שלך",
+      html: ideaEmailHtml("rtl", {
+        lines: ["תודה, קיבלנו את הרעיון שלך. נבדוק אותו לעומק ונשלח לך תוכנית במייל תוך יום."],
+        buttons: [{ label: "לרעיון שלך", url: i.pageUrl, primary: false }],
+      }),
+    }
+    : {
+      subject: "We got your idea",
+      html: ideaEmailHtml("ltr", {
+        lines: ["Thanks, we got your idea. We'll check it carefully and email you a plan within a day."],
+        buttons: [{ label: "See your idea", url: i.pageUrl, primary: false }],
+      }),
+    };
+}
+
 /** The plan for the studio to confirm. `round` is 0 for the first plan, 1 after one set of changes. */
 export function planEmail(i: { language: Language; plan: IdeaPlan; round: number; pageUrl: string }): IdeaEmail {
   const yesUrl = `${i.pageUrl}?answer=yes`;
@@ -142,12 +161,20 @@ export function ownerDecideEmail(i: {
       `Helps: ${(plan.fit_counts ?? []).map((f) => `${f.name} (${f.studios} ${f.studios === 1 ? "studio" : "studios"})`).join(", ") || "only this studio"}`,
       `Sensible addition for similar businesses: ${plan.sensible ? "yes" : "no"}`,
       `Changes something studios rely on: ${plan.breaking ? `YES. ${plan.breaking_note}` : "no"}`,
+      ...(plan.already ? [`Already in OpalSwift: ${plan.already}`] : []),
+      ...(plan.part_of ? [`Part of: ${plan.part_of}`] : []),
+      ...(plan.concerns ? [`Concerns: ${plan.concerns}`] : []),
       `Recommended: ${plan.recommend === "build" ? "Build it" : "Not doing"}. ${plan.reason}`,
     ]
-    : ["No plan could be written, so this is the studio's own text."];
+    : ["No plan came in time, so this is the studio's own text."];
   if (i.changes.length) list.push(`Studio's changes: ${i.changes.join(" / ")}`);
   return {
     subject: `Idea to decide: ${i.studioName}`.replace(/[\r\n]+/g, " ").slice(0, 150),
-    html: ideaEmailHtml("ltr", { lines, list, buttons: [{ label: "Build it or Not doing", url: i.url }] }),
+    html: ideaEmailHtml("ltr", {
+      lines,
+      list,
+      buttons: [{ label: "Build it or Not doing", url: i.url }],
+      after: plan ? ["The full plan is on Platform > Feedback."] : [],
+    }),
   };
 }

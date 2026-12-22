@@ -18,6 +18,7 @@ import { formatCurrency, localeFor } from '@shared/format';
 import { shopCartTotalMinor } from '@shared/shopCart';
 import { currencyOf } from '@shared/currency';
 
+import { queryKeys } from '@/lib/queryKeys';
 export interface ShopPerson {
   id: string;
   name: string;
@@ -31,8 +32,8 @@ interface CartItem {
   quantity: number;
 }
 
-const catalogueKey = ['studio-shop', 'catalogue'] as const;
-const myOrdersKey = ['studio-shop', 'my-orders'] as const;
+const catalogueKey = queryKeys.studioShop('catalogue');
+const myOrdersKey = queryKeys.studioShop('my-orders');
 const MAX_QTY = 20;
 
 const available = (v: CatalogueVariant) => v.stock == null || v.stock > 0;

@@ -4,12 +4,13 @@ import { supabase } from '@/lib/supabase';
 import { useTenantLegalProfile } from '@/legal/useLegalDocument';
 import { defaultClassLocation } from '../lib/defaultLocation';
 
+import { queryKeys } from '@/lib/queryKeys';
 /** Where a new class most likely happens: see defaultClassLocation. Null while unknown. */
 export function useDefaultClassLocation(enabled = true): string | null {
   const tenant = useTenant();
   const { data: legal } = useTenantLegalProfile();
   const { data: locations } = useQuery({
-    queryKey: ['class-locations', tenant?.id],
+    queryKey: queryKeys.classLocations(tenant?.id),
     enabled: enabled && !!tenant?.id,
     staleTime: 5 * 60 * 1000,
     queryFn: async () => {

@@ -23,6 +23,7 @@ import { amountInputFromMinor, parseAmountInput } from '@shared/money';
 import { studioDate } from '@shared/studioTime';
 import { localeFor } from '@shared/format';
 
+import { queryKeys } from '@/lib/queryKeys';
 /**
  * Client page: the person's class cards (classes left, expiry) and "Sell a card" paid at the
  * studio. Shows nothing while the studio has class cards switched off.
@@ -35,13 +36,13 @@ export function PersonClassCards({ personId }: { personId: string }) {
   const [selling, setSelling] = useState(false);
 
   const settings = useQuery({
-    queryKey: ['class-cards', 'settings', tenantId],
+    queryKey: queryKeys.classCards('settings', tenantId),
     enabled: Boolean(tenantId),
     queryFn: () => fetchClassCardSettings(tenantId!),
   });
   const enabled = settings.data?.enabled === true;
   const cards = useQuery({
-    queryKey: ['class-cards', 'person', personId],
+    queryKey: queryKeys.classCards('person', personId),
     enabled: enabled,
     queryFn: () => fetchPersonClassCards(personId),
   });
@@ -86,7 +87,7 @@ function CardRow({ card, personId, extensionMonths }: { card: PersonClassCard; p
   const extend = useMutation({
     mutationFn: () => extendClassCard(card.id),
     onMutate: () => setFailed(false),
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: ['class-cards', 'person', personId] }),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: queryKeys.classCards('person', personId) }),
     onError: () => setFailed(true),
   });
   const parts = [
@@ -131,7 +132,7 @@ function SellCardForm({ personId, onDone }: { personId: string; onDone: () => vo
   const locale = localeFor(i18n.language);
 
   const types = useQuery({
-    queryKey: ['class-cards', 'types', tenant?.id],
+    queryKey: queryKeys.classCards('types', tenant?.id),
     enabled: Boolean(tenant?.id),
     queryFn: () => fetchClassCardTypes(tenant!.id),
   });
@@ -169,7 +170,7 @@ function SellCardForm({ personId, onDone }: { personId: string; onDone: () => vo
       }),
     onSuccess: async () => {
       invalidateAfterOfflinePayment(queryClient, tenant?.id, personId);
-      await queryClient.invalidateQueries({ queryKey: ['class-cards', 'person', personId] });
+      await queryClient.invalidateQueries({ queryKey: queryKeys.classCards('person', personId) });
       onDone();
     },
     onError: (err: Error) => {

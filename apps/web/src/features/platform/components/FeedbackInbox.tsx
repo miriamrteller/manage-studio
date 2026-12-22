@@ -217,6 +217,9 @@ function IdeaPlanPanel({ item }: { item: FeedbackItem }) {
         ],
         [t('platform_feedback.sensible'), plan.sensible ? t('common.yes') : t('common.no')],
         [t('platform_feedback.breaking'), plan.breaking ? `${t('common.yes')}. ${plan.breaking_note}` : t('common.no')],
+        ...(plan.already ? [[t('platform_feedback.already'), plan.already] as [string, string]] : []),
+        ...(plan.part_of ? [[t('platform_feedback.part_of'), plan.part_of] as [string, string]] : []),
+        ...(plan.concerns ? [[t('platform_feedback.concerns'), plan.concerns] as [string, string]] : []),
         [
           t('platform_feedback.recommended'),
           `${plan.recommend === 'build' ? t('platform_feedback.rec_build') : t('platform_feedback.rec_not_doing')}. ${plan.reason}`,
@@ -252,6 +255,14 @@ function IdeaPlanPanel({ item }: { item: FeedbackItem }) {
             </div>
           ))}
         </dl>
+      )}
+      {item.idea_full_plan && (
+        <details className="text-sm">
+          <summary className="cursor-pointer font-medium">{t('platform_feedback.full_plan')}</summary>
+          <div className="mt-2 whitespace-pre-wrap break-words" dir="auto">
+            {item.idea_full_plan}
+          </div>
+        </details>
       )}
       {item.idea_changes.length > 0 && (
         <div className="text-sm">

@@ -2,6 +2,7 @@ import { useQueries } from '@tanstack/react-query';
 import { usePhotoShopEnabled } from './usePhotoShop';
 import { ClientPhotoShopService } from '../services/clientPhotoShopService';
 
+import { queryKeys } from '@/lib/queryKeys';
 /**
  * Whether any of these shoots has a shop the client can open: the photo shop feature
  * is on and the gallery service returns a gallery (it passed Check gallery).
@@ -11,7 +12,7 @@ export function useClientPhotoShopOpen(engagementIds: string[]): { open: boolean
   const enabled = usePhotoShopEnabled();
   const results = useQueries({
     queries: engagementIds.map((id) => ({
-      queryKey: ['client-photo-shop', id] as const,
+      queryKey: queryKeys.clientPhotoShop(id),
       queryFn: () => ClientPhotoShopService.gallery(id),
       enabled,
     })),

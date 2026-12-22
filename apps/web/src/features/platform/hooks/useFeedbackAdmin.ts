@@ -2,7 +2,8 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { decideIdea } from '@/features/ideas/ideaService';
 import { fetchFeedback, setFeedbackStatus, type FeedbackStatus } from '../services/feedbackAdminService';
 
-const KEY = ['platform', 'feedback'] as const;
+import { queryKeys } from '@/lib/queryKeys';
+const KEY = queryKeys.platform('feedback');
 
 export function useFeedback() {
   return useQuery({ queryKey: KEY, queryFn: fetchFeedback, staleTime: 30 * 1000 });

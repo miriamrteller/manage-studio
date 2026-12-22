@@ -11,6 +11,7 @@ import {
   type RegisterVisit,
 } from '../service';
 
+import { queryKeys } from '@/lib/queryKeys';
 /**
  * Class register for card holders: who booked a session, tick them in, mark a no-show, give a
  * class back, and tick in a walk-in (one class comes off their card).
@@ -36,7 +37,7 @@ export function ClassCardRegister({
   const embedded = fixedDate !== undefined;
   const [walkInCard, setWalkInCard] = useState('');
   const [failed, setFailed] = useState(false);
-  const key = ['class-cards', 'register', offeringId, date];
+  const key = queryKeys.classCards('register', offeringId, date);
 
   const register = useQuery({ queryKey: key, queryFn: () => fetchClassCardRegister(offeringId, date) });
 
@@ -45,7 +46,7 @@ export function ClassCardRegister({
     onMutate: () => setFailed(false),
     onSuccess: async () => {
       setWalkInCard('');
-      await queryClient.invalidateQueries({ queryKey: ['class-cards'] });
+      await queryClient.invalidateQueries({ queryKey: queryKeys.classCards() });
     },
     onError: () => setFailed(true),
   });

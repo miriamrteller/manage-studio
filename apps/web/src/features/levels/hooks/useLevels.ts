@@ -5,6 +5,7 @@ import { useTenant } from '@/hooks/useTenant';
 import type { SortOrder } from '@/lib/list-query';
 import { DEFAULT_LEVEL_SORT } from '../service';
 
+import { queryKeys } from '@/lib/queryKeys';
 const PAGE_SIZE = 50;
 
 interface UseLevelsOptions {
@@ -26,7 +27,7 @@ export function useLevels({
   const queryClient = useQueryClient();
 
   const listQuery = useQuery({
-    queryKey: ['levels', tenant?.id, page, searchQuery, sortField, sortOrder],
+    queryKey: queryKeys.levels(tenant?.id, page, searchQuery, sortField, sortOrder),
     queryFn: async () => {
       if (!tenant) throw new Error('Tenant not initialized');
       return LevelService.list(tenant, {
@@ -47,7 +48,7 @@ export function useLevels({
       return LevelService.create(tenant, newLevel);
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['levels', tenant?.id] });
+      queryClient.invalidateQueries({ queryKey: queryKeys.levels(tenant?.id) });
     },
   });
 
@@ -58,7 +59,7 @@ export function useLevels({
       return LevelService.update(tenant, level.id, level);
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['levels', tenant?.id] });
+      queryClient.invalidateQueries({ queryKey: queryKeys.levels(tenant?.id) });
     },
   });
 
@@ -69,7 +70,7 @@ export function useLevels({
       return LevelService.delete(tenant, levelId);
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['levels', tenant?.id] });
+      queryClient.invalidateQueries({ queryKey: queryKeys.levels(tenant?.id) });
     },
   });
 

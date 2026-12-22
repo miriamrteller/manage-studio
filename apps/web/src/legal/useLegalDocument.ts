@@ -10,6 +10,7 @@ import { prepareLegalMarkdown, type LegalRenderContext, type PreparedLegalDoc } 
 import { loadLegalTemplate } from './templates';
 import { languageOf, type Language } from '@shared/i18n/languages';
 
+import { queryKeys } from '@/lib/queryKeys';
 /** Documents that belong to OpalSwift itself, not to a studio. */
 export const PLATFORM_DOCS: LegalDocId[] = ['platform-terms', 'dpa', 'opalswift-privacy'];
 /** Studio documents that must be reviewed and published before they go live. */
@@ -133,7 +134,7 @@ function legalScopeFromRow(row: Record<string, unknown>) {
 export function useTenantLegalProfile(): { data: TenantLegalProfile | null; isLoading: boolean } {
   const tenant = useTenant();
   const { data, isLoading } = useQuery({
-    queryKey: ['tenant-legal-profile', tenant?.id],
+    queryKey: queryKeys.tenantLegalProfile(tenant?.id),
     enabled: !!tenant?.id,
     staleTime: 5 * 60 * 1000,
     queryFn: () => fetchTenantLegalProfile(tenant!.id),
@@ -174,10 +175,8 @@ export function useLegalDocument(doc: LegalDocId | null, langOverride?: Language
   const needsProfile = !!tenant && !platformDoc;
 
   const query = useQuery({
-    queryKey: [
-      'legal-doc', doc, lang, platformDoc ? 'platform' : legal?.tenantId, legal?.updatedAt, legal?.teachesClasses,
-      legal?.healthDeclarations,
-    ],
+    queryKey: queryKeys.legalDoc(doc, lang, platformDoc ? 'platform' : legal?.tenantId, legal?.updatedAt, legal?.teachesClasses,
+      legal?.healthDeclarations),
     enabled: !!doc && (!needsProfile || !!legal),
     staleTime: 5 * 60 * 1000,
     queryFn: async (): Promise<PreparedLegalDoc> => {

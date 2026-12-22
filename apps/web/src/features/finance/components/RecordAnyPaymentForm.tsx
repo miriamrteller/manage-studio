@@ -14,6 +14,9 @@ import { formatCurrency } from '@shared/format';
 import { friendlyError } from '@/lib/userError';
 import { amountInputFromMinor, parseAmountInput } from '@shared/money';
 import { currencyOf } from '@shared/currency';
+import { useIsReleased } from '@/features/whats-new/useEarlyFeatures';
+import { PaidAmountChoice, paidAmountMinor, type PaidMode } from './PaidAmountChoice';
+import { afterPartKey } from '../lib/afterPart';
 
 const OTHER = 'other';
 
@@ -153,7 +156,27 @@ export function RecordAnyPaymentForm({
   const item = [...open, ...sells].find((i) => i.key === chosenKey) ?? null;
   // Prefilled from the item, always editable (a partial payment, a discount).
   const shownAmount = amountText ?? amountInputFromMinor(item?.amountMinor);
-  const amountMinor = parseAmountInput(shownAmount);
+  // Something owed (a class's first or monthly payment, the rest of a month, a payment due on a
+  // project, booking, class card or shop order): "How much did they pay?", since what is not
+  // paid stays owed (owner, 22 Dec 2026). A sale with nothing owed keeps the plain amount.
+  const choiceReleased = useIsReleased()('part_payment_choice');
+  const [pickedMode, setPaidMode] = useState<PaidMode | null>(null);
+  const [partText, setPartText] = useState(prefill?.amountMinor ? amountInputFromMinor(prefill.amountMinor) : '');
+  const fullMinor =
+    choiceReleased &&
+    chosenKey !== OTHER &&
+    (item?.kind === 'first' || item?.kind === 'monthly' || item?.kind === 'part' || item?.kind === 'job') &&
+    item.amountMinor != null &&
+    item.amountMinor > 0
+      ? item.amountMinor
+      : null;
+  // A known amount below the item's (e.g. a teacher's cash note) starts on "Part of it".
+  const paidMode: PaidMode =
+    pickedMode ??
+    (prefill?.amountMinor && fullMinor != null && prefill.amountMinor < fullMinor ? 'part' : 'all');
+  const afterPart = item?.kind === 'job' ? afterPartKey({ forWhat: item.forWhat }) : null;
+  const afterPartText = afterPart ? t(afterPart) : null;
+  const amountMinor = fullMinor != null ? paidAmountMinor(paidMode, fullMinor, partText) : parseAmountInput(shownAmount);
   const method: ManualPaymentMethod =
     methodChoice && methods.includes(methodChoice)
       ? methodChoice
@@ -180,7 +203,9 @@ export function RecordAnyPaymentForm({
               paid: formatCurrency(i.paidMinor, currencyOf(tenant?.currency), i18n.language),
               due: formatCurrency(i.dueMinor, currencyOf(tenant?.currency), i18n.language),
             })
-          : i.name;
+          : i.kind === 'job' && i.restOf
+            ? t('pages.jobs.payments.rest_of', { label: i.name })
+            : i.name;
 
   const mutation = useMutation({
     mutationFn: async () => {
@@ -212,6 +237,8 @@ export function RecordAnyPaymentForm({
   const chooseItem = (key: string) => {
     setItemKey(key);
     setAmountText(null); // the new item's amount, until the admin types one
+    setPaidMode('all');
+    setPartText('');
   };
 
   return (
@@ -322,23 +349,35 @@ export function RecordAnyPaymentForm({
         </select>
       </label>
 
-      <label className="block text-sm">
-        {t('finance.record_payment.amount', { currency: tenant?.currency ?? '' })}
-        <input
-          className="mt-1 w-full rounded border border-border px-3 py-2"
-          inputMode="decimal"
-          dir="ltr"
-          value={shownAmount}
-          aria-invalid={amountMinor === null}
-          aria-describedby={`${id}-amount-hint`}
-          onChange={(e) => setAmountText(e.target.value)}
+      {fullMinor != null ? (
+        <PaidAmountChoice
+          fullMinor={fullMinor}
+          currency={currencyOf(tenant?.currency)}
+          mode={paidMode}
+          onMode={setPaidMode}
+          partText={partText}
+          onPartText={setPartText}
+          afterPart={afterPartText}
         />
-        <span id={`${id}-amount-hint`} className="mt-1 block text-xs text-muted-foreground">
-          {amountMinor === null
-            ? t('finance.record_payment.amount_invalid')
-            : t('finance.record_payment.any.amount_hint')}
-        </span>
-      </label>
+      ) : (
+        <label className="block text-sm">
+          {t('finance.record_payment.amount', { currency: tenant?.currency ?? '' })}
+          <input
+            className="mt-1 w-full rounded border border-border px-3 py-2"
+            inputMode="decimal"
+            dir="ltr"
+            value={shownAmount}
+            aria-invalid={amountMinor === null}
+            aria-describedby={`${id}-amount-hint`}
+            onChange={(e) => setAmountText(e.target.value)}
+          />
+          <span id={`${id}-amount-hint`} className="mt-1 block text-xs text-muted-foreground">
+            {amountMinor === null
+              ? t('finance.record_payment.amount_invalid')
+              : t('finance.record_payment.any.amount_hint')}
+          </span>
+        </label>
+      )}
 
       <label className="block text-sm">
         {t('finance.record_payment.method')}

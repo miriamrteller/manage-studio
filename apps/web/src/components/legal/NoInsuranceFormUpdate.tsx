@@ -10,6 +10,7 @@ import { WaiverService } from '@/features/waivers/service';
 import { formsMissingNoInsuranceNote, withNoInsuranceNote } from '@/legal/noInsuranceForm';
 import { hasHealthDeclarations, insuranceStatus } from '@shared/legal/signed-template';
 
+import { queryKeys } from '@/lib/queryKeys';
 async function sha256Hex(text: string): Promise<string> {
   const hash = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text));
   return Array.from(new Uint8Array(hash))
@@ -51,7 +52,7 @@ export function NoInsuranceFormUpdate() {
     onSuccess: async () => {
       setConfirming(false);
       setDone(true);
-      await queryClient.invalidateQueries({ queryKey: ['waiver-templates', tenant?.id] });
+      await queryClient.invalidateQueries({ queryKey: queryKeys.waiverTemplates(tenant?.id) });
     },
   });
 

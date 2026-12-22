@@ -3,6 +3,7 @@ import { FamilyService, type AccountSortField, DEFAULT_FAMILY_SORT } from '../se
 import { useTenant } from '@/hooks/useTenant';
 import type { SortOrder } from '@/lib/list-query';
 
+import { queryKeys } from '@/lib/queryKeys';
 const DEFAULT_PAGE_SIZE = 20;
 
 interface UseFamiliesOptions {
@@ -25,7 +26,7 @@ export function useFamilies({
   const tenant = useTenant();
 
   const listQuery = useQuery({
-    queryKey: ['families', tenant?.id, page, pageSize, searchQuery, sortField, sortOrder],
+    queryKey: queryKeys.families(tenant?.id, page, pageSize, searchQuery, sortField, sortOrder),
     queryFn: async () => {
       if (!tenant) throw new Error('Tenant not initialized');
       return FamilyService.list(tenant, {

@@ -12,6 +12,7 @@ import type { GuardianProfile } from '@/features/enrolment/onboardingService';
 import { collectPortalPersonIds, NoFamilyAccountError } from '@/features/enrolment/lib/resolveGuardianProfile';
 import { resolveGuardianWithLink } from '@/features/enrolment/lib/resolveGuardianWithLink';
 
+import { queryKeys } from '@/lib/queryKeys';
 export interface EngagementWithOffering extends Engagement {
   className: string | null;
   classDay: number | null;
@@ -71,7 +72,7 @@ export function useParentPortal(): ParentPortalState {
   const tenant = useTenant();
 
   const query = useQuery({
-    queryKey: ['parent-portal', tenant?.id, user?.id],
+    queryKey: queryKeys.parentPortal(tenant?.id, user?.id),
     queryFn: async (): Promise<ParentPortalData> => {
       if (!tenant?.id || !user?.id) {
         throw new Error('User not authenticated');

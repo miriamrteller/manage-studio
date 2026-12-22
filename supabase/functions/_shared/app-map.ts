@@ -437,6 +437,30 @@ export const APP_PAGES: Record<string, AppPage> = {
     ]
    },
    {
+    "part": "Paid amount choice",
+    "shared": true,
+    "en": [
+     "How much did they pay?",
+     "… will still be owed. It stays under Owes until it is paid."
+    ],
+    "he": [
+     "כמה שילמו?",
+     "נשארו … לתשלום. הסכום יופיע בחובות עד שישולם."
+    ]
+   },
+   {
+    "part": "After part",
+    "shared": true,
+    "en": [
+     "The card starts now, as with a full payment. The rest stays owed.",
+     "The order counts as paid and can be handed over. The rest stays owed."
+    ],
+    "he": [
+     "הכרטיסייה מתחילה עכשיו, כמו בתשלום מלא. היתרה נשארת בחוב.",
+     "ההזמנה נחשבת משולמת ואפשר למסור אותה. היתרה נשארת בחוב."
+    ]
+   },
+   {
     "part": "Class card register",
     "shared": true,
     "en": [
@@ -1257,6 +1281,18 @@ export const APP_PAGES: Record<string, AppPage> = {
     ]
    },
    {
+    "part": "Paid amount choice",
+    "shared": true,
+    "en": [
+     "How much did they pay?",
+     "… will still be owed. It stays under Owes until it is paid."
+    ],
+    "he": [
+     "כמה שילמו?",
+     "נשארו … לתשלום. הסכום יופיע בחובות עד שישולם."
+    ]
+   },
+   {
     "part": "Class card register",
     "shared": true,
     "en": [
@@ -1509,6 +1545,18 @@ export const APP_PAGES: Record<string, AppPage> = {
     "he": [
      "שם, הורה, דוא\"ל, טלפון, גיל, שיעור…",
      "לא נמצאו אנשים תואמים"
+    ]
+   },
+   {
+    "part": "After part",
+    "shared": true,
+    "en": [
+     "The card starts now, as with a full payment. The rest stays owed.",
+     "The order counts as paid and can be handed over. The rest stays owed."
+    ],
+    "he": [
+     "הכרטיסייה מתחילה עכשיו, כמו בתשלום מלא. היתרה נשארת בחוב.",
+     "ההזמנה נחשבת משולמת ואפשר למסור אותה. היתרה נשארת בחוב."
     ]
    },
    {
@@ -3264,6 +3312,30 @@ export const APP_PAGES: Record<string, AppPage> = {
      "הסטודיו שלכם לא מפיק מסמכי מס, ולכן באישור כתוב שהוא אינו קבלה או חשבונית.",
      "כדי להפיק קבלות, חברו את שירות החשבוניות."
     ]
+   },
+   {
+    "part": "Paid amount choice",
+    "shared": true,
+    "en": [
+     "How much did they pay?",
+     "… will still be owed. It stays under Owes until it is paid."
+    ],
+    "he": [
+     "כמה שילמו?",
+     "נשארו … לתשלום. הסכום יופיע בחובות עד שישולם."
+    ]
+   },
+   {
+    "part": "After part",
+    "shared": true,
+    "en": [
+     "The card starts now, as with a full payment. The rest stays owed.",
+     "The order counts as paid and can be handed over. The rest stays owed."
+    ],
+    "he": [
+     "הכרטיסייה מתחילה עכשיו, כמו בתשלום מלא. היתרה נשארת בחוב.",
+     "ההזמנה נחשבת משולמת ואפשר למסור אותה. היתרה נשארת בחוב."
+    ]
    }
   ]
  },
@@ -3579,6 +3651,30 @@ export const APP_PAGES: Record<string, AppPage> = {
      "רישום תשלום חודשי",
      "התשלום נרשם לחודש הבא שמגיע לתשלום בתוכנית החודשית של ההרשמה. רישום נוסף משלם חודש נוסף מראש.",
      "מתחיל במחיר השיעור. אפשר לשנות אם שולם סכום אחר."
+    ]
+   },
+   {
+    "part": "Paid amount choice",
+    "shared": true,
+    "en": [
+     "How much did they pay?",
+     "… will still be owed. It stays under Owes until it is paid."
+    ],
+    "he": [
+     "כמה שילמו?",
+     "נשארו … לתשלום. הסכום יופיע בחובות עד שישולם."
+    ]
+   },
+   {
+    "part": "After part",
+    "shared": true,
+    "en": [
+     "The card starts now, as with a full payment. The rest stays owed.",
+     "The order counts as paid and can be handed over. The rest stays owed."
+    ],
+    "he": [
+     "הכרטיסייה מתחילה עכשיו, כמו בתשלום מלא. היתרה נשארת בחוב.",
+     "ההזמנה נחשבת משולמת ואפשר למסור אותה. היתרה נשארת בחוב."
     ]
    },
    {
@@ -4165,6 +4261,30 @@ export const APP_PAGES: Record<string, AppPage> = {
      "רישום תשלום חודשי",
      "התשלום נרשם לחודש הבא שמגיע לתשלום בתוכנית החודשית של ההרשמה. רישום נוסף משלם חודש נוסף מראש.",
      "מתחיל במחיר השיעור. אפשר לשנות אם שולם סכום אחר."
+    ]
+   },
+   {
+    "part": "Paid amount choice",
+    "shared": true,
+    "en": [
+     "How much did they pay?",
+     "… will still be owed. It stays under Owes until it is paid."
+    ],
+    "he": [
+     "כמה שילמו?",
+     "נשארו … לתשלום. הסכום יופיע בחובות עד שישולם."
+    ]
+   },
+   {
+    "part": "After part",
+    "shared": true,
+    "en": [
+     "The card starts now, as with a full payment. The rest stays owed.",
+     "The order counts as paid and can be handed over. The rest stays owed."
+    ],
+    "he": [
+     "הכרטיסייה מתחילה עכשיו, כמו בתשלום מלא. היתרה נשארת בחוב.",
+     "ההזמנה נחשבת משולמת ואפשר למסור אותה. היתרה נשארת בחוב."
     ]
    },
    {
@@ -6013,6 +6133,30 @@ export const APP_PAGES: Record<string, AppPage> = {
     ]
    },
    {
+    "part": "Paid amount choice",
+    "shared": true,
+    "en": [
+     "How much did they pay?",
+     "… will still be owed. It stays under Owes until it is paid."
+    ],
+    "he": [
+     "כמה שילמו?",
+     "נשארו … לתשלום. הסכום יופיע בחובות עד שישולם."
+    ]
+   },
+   {
+    "part": "After part",
+    "shared": true,
+    "en": [
+     "The card starts now, as with a full payment. The rest stays owed.",
+     "The order counts as paid and can be handed over. The rest stays owed."
+    ],
+    "he": [
+     "הכרטיסייה מתחילה עכשיו, כמו בתשלום מלא. היתרה נשארת בחוב.",
+     "ההזמנה נחשבת משולמת ואפשר למסור אותה. היתרה נשארת בחוב."
+    ]
+   },
+   {
     "part": "Notification blast form",
     "shared": true,
     "en": [
@@ -6886,6 +7030,39 @@ export const APP_PAGES: Record<string, AppPage> = {
     ]
    },
    {
+    "part": "Own auto emails",
+    "en": [
+     "On the day of …",
+     "Your own automatic emails",
+     "Emails you write once, sent by themselves when something happens. English first, then Hebrew, like every automatic email. Not sent on Shabbat or holidays: they…",
+     "None yet. Add one and it starts the next morning.",
+     "Also goes to people you marked Inactive or Withdrawn.",
+     "News or offers",
+     "About their class",
+     "Send \"…\"",
+     "Delete \"…\"? It stops straight away.",
+     "Yes, delete",
+     "Keep it",
+     "You have the most own automatic emails a studio can have (…). Delete one to add another.",
+     "Add an automatic email"
+    ],
+    "he": [
+     "ביום של …",
+     "המיילים האוטומטיים שלכם",
+     "מיילים שכותבים פעם אחת, והם יוצאים לבד כשמשהו קורה. קודם באנגלית ואחר כך בעברית, כמו כל מייל אוטומטי. לא נשלחים בשבת ובחגים: הם יוצאים למחרת.",
+     "עדיין אין. מוסיפים אחד, והוא מתחיל לפעול כבר מחר בבוקר.",
+     "נשלח גם למי שסימנתם \"לא פעיל\" או \"הפסיק\".",
+     "חדשות ומבצעים",
+     "על השיעור",
+     "שליחת \"…\"",
+     "למחוק את \"…\"? הוא יפסיק מיד.",
+     "כן, למחוק",
+     "להשאיר",
+     "הגעתם למספר המרבי של מיילים אוטומטיים משלכם (…). כדי להוסיף חדש, צריך למחוק אחד.",
+     "הוספת מייל אוטומטי"
+    ]
+   },
+   {
     "part": "Notification log detail dialog",
     "en": [
      "Message details",
@@ -6973,6 +7150,66 @@ export const APP_PAGES: Record<string, AppPage> = {
      "חזרה לטקסט הרגיל שלנו",
      "נשמר כשלוחצים על שליחה, ומשמש בכל פעם ששולחים את האימייל הזה.",
      "לא הצלחנו לשמור את הטקסט. נסו שוב."
+    ]
+   },
+   {
+    "part": "Auto email dialog",
+    "en": [
+     "Add a subject and a message first.",
+     "Test sent to ….",
+     "That's the most tests for today. You can send more tomorrow.",
+     "The test couldn't be sent just now. Please try again.",
+     "Pupils enrolled now, with a date of birth on their details.",
+     "It also goes to people you marked Inactive or Withdrawn, as long as they haven't enrolled or booked again since.",
+     "The list shows only what your studio does: classes, appointments or projects. Not sent to people you marked Inactive or Withdrawn.",
+     "Edit automatic email",
+     "Start from",
+     "Everything is filled in from the start you pick. You only check the words.",
+     "When",
+     "How many days",
+     "Before or after",
+     "What happens",
+     "For",
+     "Everyone",
+     "Or one class, service or package.",
+     "What kind of email?",
+     "Subject (…)",
+     "Added for you, so it is always right:",
+     "Hello and their first name",
+     "Who it is for, and the class or booking with its day and time",
+     "Your sign-off, \"Questions? Reply to this email.\" and, for offers, the unsubscribe line",
+     "Name (only you see it)",
+     "Send a test to me",
+     "Save (on)"
+    ],
+    "he": [
+     "צריך קודם נושא והודעה.",
+     "מייל ניסיון נשלח אל ….",
+     "זה המספר המרבי של מיילי ניסיון להיום. אפשר לשלוח עוד מחר.",
+     "לא הצלחנו לשלוח את מייל הניסיון כרגע. אפשר לנסות שוב.",
+     "לא הצלחנו לשמור. אפשר לנסות שוב.",
+     "תלמידים שרשומים עכשיו, שתאריך הלידה שלהם מופיע בפרטים.",
+     "הוא נשלח גם למי שסימנתם \"לא פעיל\" או \"הפסיק\", כל עוד הם לא נרשמו ולא הזמינו שוב מאז.",
+     "ברשימה מופיע רק מה שהסטודיו שלכם עושה: שיעורים, תורים או פרויקטים. לא נשלח למי שסימנתם \"לא פעיל\" או \"הפסיק\".",
+     "עריכת מייל אוטומטי",
+     "להתחיל מ",
+     "הכול כבר ממולא לפי נקודת ההתחלה שבחרתם. נשאר רק לעבור על הנוסח.",
+     "מתי",
+     "כמה ימים",
+     "לפני או אחרי",
+     "מה קורה",
+     "למי",
+     "כולם",
+     "או שיעור, שירות או חבילה אחת.",
+     "איזה סוג מייל?",
+     "נושא (…)",
+     "מתווסף לבד, כך שזה תמיד נכון:",
+     "שלום והשם הפרטי",
+     "למי זה מיועד, והשיעור או ההזמנה עם היום והשעה",
+     "שורת הסיום שלכם, \"שאלות? אפשר להשיב למייל הזה.\" ובמבצעים גם שורת ההסרה",
+     "שם (רק אתם רואים אותו)",
+     "שליחת ניסיון אליי",
+     "שמירה (פעיל)"
     ]
    },
    {
@@ -7609,6 +7846,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "Receipt pending",
      "Invoice pending",
      "Hi, here is your payment link from … for … (…): …",
+     "… paid of …. The rest is a new payment due below.",
      "Due …",
      "Up to … installments",
      "Paid …",
@@ -7625,6 +7863,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "הקבלה בהפקה",
      "החשבונית בהפקה",
      "היי, מצורף קישור לתשלום מ… עבור … (…): …",
+     "שולמו … מתוך …. היתרה מופיעה למטה כתשלום חדש לגבייה.",
      "לתשלום עד …",
      "עד … תשלומים",
      "שולם …",
@@ -7733,6 +7972,32 @@ export const APP_PAGES: Record<string, AppPage> = {
      "לשלוח למשלם אישור תשלום במייל",
      "הסטודיו שלכם לא מפיק מסמכי מס, ולכן באישור כתוב שהוא אינו קבלה או חשבונית.",
      "כדי להפיק קבלות, חברו את שירות החשבוניות."
+    ]
+   },
+   {
+    "part": "Paid amount choice",
+    "shared": true,
+    "en": [
+     "How much did they pay?",
+     "Enter an amount above zero, for example 350 or 350.50.",
+     "… will still be owed. It stays under Owes until it is paid."
+    ],
+    "he": [
+     "כמה שילמו?",
+     "יש להזין סכום גדול מאפס, למשל 350 או 350.50.",
+     "נשארו … לתשלום. הסכום יופיע בחובות עד שישולם."
+    ]
+   },
+   {
+    "part": "After part",
+    "shared": true,
+    "en": [
+     "The card starts now, as with a full payment. The rest stays owed.",
+     "The order counts as paid and can be handed over. The rest stays owed."
+    ],
+    "he": [
+     "הכרטיסייה מתחילה עכשיו, כמו בתשלום מלא. היתרה נשארת בחוב.",
+     "ההזמנה נחשבת משולמת ואפשר למסור אותה. היתרה נשארת בחוב."
     ]
    },
    {
@@ -12233,10 +12498,7 @@ export const APP_PAGES: Record<string, AppPage> = {
    {
     "part": "Enrolment terms consent",
     "en": [
-     "I agree to the",
      "Enrolment Terms",
-     ", and I have read the",
-     "Privacy Policy",
      "Photo and video choices for …, as saved before: … of … uses allowed.",
      "Photos and video (optional)",
      "Taking part does not depend on this. You can change it at any time.",
@@ -12244,10 +12506,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "News and offers (optional)"
     ],
     "he": [
-     "אני מסכים/ה ל",
      "תנאי ההרשמה",
-     ", וקראתי את",
-     "מדיניות הפרטיות",
      "הבחירות לצילום ולווידאו עבור …, כפי שנשמרו קודם: … מתוך … שימושים מותרים.",
      "צילום ווידאו (רשות)",
      "ההשתתפות אינה תלויה בכך. אפשר לשנות בכל עת.",
@@ -12510,6 +12769,21 @@ export const APP_PAGES: Record<string, AppPage> = {
      "מספר כרטיס לבדיקה",
      "השתמשו ב-4580458045804580 לתשלום מוצלח.",
      "השתמשו ב-4580000000000000 כדי לדמות כרטיס שסורב."
+    ]
+   },
+   {
+    "part": "Terms tick",
+    "en": [
+     "I agree to the",
+     ", and I have read the",
+     "Privacy Policy",
+     "To pay, please tick the box to agree to the terms."
+    ],
+    "he": [
+     "אני מסכים/ה ל",
+     ", וקראתי את",
+     "מדיניות הפרטיות",
+     "כדי לשלם, סמנו את התיבה ואשרו את התנאים."
     ]
    },
    {
@@ -13243,6 +13517,18 @@ export const APP_PAGES: Record<string, AppPage> = {
      "הסטודיו שלכם לא מפיק מסמכי מס, ולכן באישור כתוב שהוא אינו קבלה או חשבונית.",
      "כדי להפיק קבלות, חברו את שירות החשבוניות."
     ]
+   },
+   {
+    "part": "Paid amount choice",
+    "shared": true,
+    "en": [
+     "How much did they pay?",
+     "… will still be owed. It stays under Owes until it is paid."
+    ],
+    "he": [
+     "כמה שילמו?",
+     "נשארו … לתשלום. הסכום יופיע בחובות עד שישולם."
+    ]
    }
   ]
  },
@@ -13764,6 +14050,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "This payment request is no longer open.",
      "… does not take card payments online for this request. Please pay … directly, by bank transfer or as agreed.",
      "Pay in up to … card installments.",
+     "terms",
      "Pay with Bit",
      "A receipt or invoice for this payment is issued automatically and emailed to you.",
      "Sign the contract",
@@ -13784,6 +14071,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "בקשת התשלום הזו כבר אינה פתוחה.",
      "… לא גובה תשלום בכרטיס אונליין עבור הבקשה הזו. אנא שלמו ישירות ל…, בהעברה בנקאית או כפי שסוכם.",
      "ניתן לשלם עד … תשלומים בכרטיס.",
+     "תנאים",
      "תשלום בביט",
      "קבלה או חשבונית על התשלום מופקת אוטומטית ונשלחת אליך במייל.",
      "לחתימה על החוזה",
@@ -13819,6 +14107,21 @@ export const APP_PAGES: Record<string, AppPage> = {
     ],
     "he": [
      "אנו משתמשים בפרטים שלכם רק לטיפול בפנייה ובהרשמה."
+    ]
+   },
+   {
+    "part": "Terms tick",
+    "en": [
+     "I agree to the",
+     ", and I have read the",
+     "Privacy Policy",
+     "To pay, please tick the box to agree to the terms."
+    ],
+    "he": [
+     "אני מסכים/ה ל",
+     ", וקראתי את",
+     "מדיניות הפרטיות",
+     "כדי לשלם, סמנו את התיבה ואשרו את התנאים."
     ]
    },
    {

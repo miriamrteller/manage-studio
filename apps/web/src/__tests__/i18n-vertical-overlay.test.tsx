@@ -9,7 +9,7 @@
  * "health declaration" for dance only (docs/legal/07b); every other vertical
  * sees the neutral base "form", and nothing anywhere calls it a waiver.
  */
-import { describe, it, expect, vi, beforeEach } from 'vitest';
+import { beforeAll, describe, it, expect, vi, beforeEach } from 'vitest';
 import { screen } from '@testing-library/react';
 import { useContext } from 'react';
 import { I18nContext, useTranslation } from 'react-i18next';
@@ -19,7 +19,10 @@ import enOverlay from '@/i18n/verticals/photographer.en.json';
 import heOverlay from '@/i18n/verticals/photographer.he.json';
 import enDance from '@/i18n/verticals/dance.en.json';
 import heDance from '@/i18n/verticals/dance.he.json';
-import i18n from '@/i18n/i18n';
+import i18n, { loadLanguages } from '@/i18n/i18n';
+
+// Each language loads on its own; these tests read both.
+beforeAll(() => loadLanguages(['en', 'he']));
 import { BASE_NAMESPACE, DANCE_NAMESPACE, PHOTOGRAPHER_NAMESPACE, overlayNamespaceFor } from '@/i18n/verticalNamespace';
 import { renderInApp, setLanguage, setTenant, type FakeTenantKind } from './helpers/verticalHarness';
 

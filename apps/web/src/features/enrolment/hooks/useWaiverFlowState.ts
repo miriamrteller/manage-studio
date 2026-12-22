@@ -6,6 +6,7 @@ import { TenantDB } from '@/lib/db';
 import { useWaiverStatus } from './useWaiverStatus';
 import { isMinor } from '@shared/age';
 
+import { queryKeys } from '@/lib/queryKeys';
 interface UseWaiverFlowStateParams {
   enrolmentContextWaiverRequired: boolean | null | undefined;
   personId?: string;
@@ -43,7 +44,7 @@ export function useWaiverFlowState({
   });
 
   const { data: waiverPersonDisplay } = useQuery({
-    queryKey: ['waiver-person-display', tenant?.id, personId],
+    queryKey: queryKeys.waiverPersonDisplay(tenant?.id, personId),
     queryFn: async () => {
       const { data } = await TenantDB.selectFor('people', tenant!)
         .select('name, date_of_birth')
@@ -56,7 +57,7 @@ export function useWaiverFlowState({
   });
 
   const { data: waiverTermDisplay } = useQuery({
-    queryKey: ['waiver-term-display', tenant?.id, seasonId],
+    queryKey: queryKeys.waiverTermDisplay(tenant?.id, seasonId),
     queryFn: async () => {
       const { data } = await TenantDB.selectFor('seasons', tenant!)
         .select('name')

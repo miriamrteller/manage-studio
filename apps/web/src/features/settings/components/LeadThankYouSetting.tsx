@@ -1,12 +1,15 @@
 import { useEffect, useId, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { useLanguagesLoaded } from '@/i18n/useLanguagesLoaded';
+import { SUPPORTED_LANGUAGES } from '@shared/i18n/languages';
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { Button } from '@/components/ui/button';
 import { FormInput, FormTextarea } from '@/components/ui/form';
-import { supabase } from '@/lib/supabase';
+import { readTenantSetting, saveTenantSettings } from '@/services/tenantSettings';
 import { useTenant } from '@/hooks/useTenant';
 import queryClient from '@/lib/query-client';
 
+import { queryKeys } from '@/lib/queryKeys';
 export interface LeadThankYou {
   enabled: boolean;
   subject_en: string;
@@ -44,6 +47,7 @@ export function LeadThankYouSetting() {
   const [draft, setDraft] = useState<LeadThankYou | null>(null);
   const [message, setMessage] = useState<string | null>(null);
 
+  const bothLanguages = useLanguagesLoaded(SUPPORTED_LANGUAGES);
   const defaults: Record<TextField, string> = {
     subject_en: i18n.t('settings.lead_thank_you.default_subject', { lng: 'en' }),
     body_en: i18n.t('settings.lead_thank_you.default_body', { lng: 'en' }),
@@ -52,29 +56,26 @@ export function LeadThankYouSetting() {
   };
 
   const saved = useQuery({
-    queryKey: ['lead-thank-you', tenant?.id],
+    queryKey: queryKeys.leadThankYou(tenant?.id),
     enabled: Boolean(tenant?.id),
     queryFn: async () => {
-      const { data, error } = await supabase.from('tenants').select('lead_thank_you').eq('id', tenant!.id).single();
-      if (error) throw error;
-      return (data as { lead_thank_you?: unknown } | null)?.lead_thank_you ?? {};
+      return (await readTenantSetting(tenant!.id, 'lead_thank_you')) ?? {};
     },
   });
 
   useEffect(() => {
-    if (saved.data === undefined) return;
+    if (saved.data === undefined || !bothLanguages) return;
     setDraft(withThankYouDefaults(saved.data, defaults));
     // eslint-disable-next-line react-hooks/exhaustive-deps -- defaults come from static translations
-  }, [saved.data]);
+  }, [saved.data, bothLanguages]);
 
   const save = useMutation({
     mutationFn: async (next: LeadThankYou) => {
-      const { error } = await supabase.from('tenants').update({ lead_thank_you: next as never }).eq('id', tenant!.id);
-      if (error) throw error;
+      await saveTenantSettings(tenant!.id, { lead_thank_you: next });
     },
     onSuccess: async () => {
       setMessage(t('settings.lead_thank_you.saved'));
-      await queryClient.invalidateQueries({ queryKey: ['lead-thank-you'] });
+      await queryClient.invalidateQueries({ queryKey: queryKeys.leadThankYou() });
     },
     onError: () => setMessage(t('settings.lead_thank_you.error')),
   });

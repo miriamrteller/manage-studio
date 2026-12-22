@@ -21,6 +21,7 @@ vi.mock('@/lib/supabase', () => ({ supabase: { rpc: (...args: unknown[]) => h.rp
 
 import { useFeatureGate } from '@/hooks/useFeatureGate';
 
+import { queryKeys } from '@/lib/queryKeys';
 const KEY = 'platform:assistant.help' as const;
 
 describe('useFeatureGate', () => {
@@ -48,7 +49,7 @@ describe('useFeatureGate', () => {
   it('never reuses a refused (guest) answer after sign-in', async () => {
     const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
     // What an older page left in the cache: the empty list from before sign-in.
-    client.setQueryData(['featureGate', 'tenant-1', null], []);
+    client.setQueryData(queryKeys.featureGate('tenant-1', null), []);
     h.session = { user: { id: 'user-1' } };
     const wrapper = ({ children }: { children: ReactNode }) => (
       <QueryClientProvider client={client}>{children}</QueryClientProvider>

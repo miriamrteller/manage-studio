@@ -2,6 +2,7 @@ import { useQuery } from '@tanstack/react-query';
 import { BillingAccountService } from '../service';
 import { useTenant } from '@/hooks/useTenant';
 
+import { queryKeys } from '@/lib/queryKeys';
 interface UseBillingAccountOptions {
   enabled?: boolean;
 }
@@ -19,7 +20,7 @@ export function useBillingAccount(
   const tenant = useTenant();
 
   return useQuery({
-    queryKey: ['billingAccount', tenant?.id, accountId],
+    queryKey: queryKeys.billingAccount(tenant?.id, accountId),
     queryFn: async () => {
       if (!tenant) throw new Error('Tenant not initialized');
       if (!accountId) throw new Error('Account ID required');

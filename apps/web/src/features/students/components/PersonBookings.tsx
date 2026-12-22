@@ -5,6 +5,7 @@ import { useTenant } from '@/hooks/useTenant';
 import { AppointmentsService } from '@/features/scheduling/appointmentsService';
 import { formatAppointmentWhen } from '@/features/scheduling/lib/formatAppointmentWhen';
 
+import { queryKeys } from '@/lib/queryKeys';
 /**
  * A person's bookings (appointments), newest first, each linking to the calendar.
  * `excludeIds`: engagements shown elsewhere on the page (their projects), so nothing shows twice.
@@ -13,7 +14,7 @@ export function PersonBookings({ personId, excludeIds }: { personId: string; exc
   const { t, i18n } = useTranslation();
   const tenant = useTenant();
   const { data: allRows = [], isLoading } = useQuery({
-    queryKey: ['person-bookings', tenant?.id, personId],
+    queryKey: queryKeys.personBookings(tenant?.id, personId),
     queryFn: () => AppointmentsService.list(tenant as never, personId),
     enabled: !!tenant?.id,
   });

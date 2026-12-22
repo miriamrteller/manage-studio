@@ -41,6 +41,18 @@ export default tseslint.config(
       'jsx-a11y/label-has-associated-control': 'warn',
       'jsx-a11y/click-events-have-key-events': 'warn',
       'jsx-a11y/no-static-element-interactions': 'warn',
+      // Cache keys come from src/lib/queryKeys.ts, so two screens can't spell one differently.
+      'no-restricted-syntax': [
+        'error',
+        {
+          selector: "Property[key.name='queryKey'] > ArrayExpression[elements.0.type='Literal']",
+          message: 'Build cache keys with queryKeys from @/lib/queryKeys.',
+        },
+        {
+          selector: "CallExpression[callee.property.name=/^(setQueryData|getQueryData|removeQueries|cancelQueries|refetchQueries|prefetchQuery|ensureQueryData|getQueriesData|setQueriesData)$/] > ArrayExpression.arguments:first-child[elements.0.type='Literal']",
+          message: 'Build cache keys with queryKeys from @/lib/queryKeys.',
+        },
+      ],
     },
   },
 );

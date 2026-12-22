@@ -10,6 +10,7 @@ import { useLegalLang } from '@/legal/useLegalDocument';
 import { useFirstRunStep } from '@/lib/firstRunSteps';
 import { isDevSite } from '@/lib/devStudioPicker';
 
+import { queryKeys } from '@/lib/queryKeys';
 /**
  * Before a studio admin uses the admin area, someone at the studio must have
  * accepted the current OpalSwift Terms of Service and DPA. Covers studios set
@@ -33,7 +34,7 @@ export function PlatformTermsGate({ children, devSite = isDevSite() }: { childre
   const enabled = !devSite && !!tenant?.id && !!user && !isSuperAdmin;
 
   const { data, isLoading } = useQuery({
-    queryKey: ['platform-terms-acceptance', tenant?.id],
+    queryKey: queryKeys.platformTermsAcceptance(tenant?.id),
     enabled,
     staleTime: 30 * 60 * 1000,
     retry: false,
@@ -60,7 +61,7 @@ export function PlatformTermsGate({ children, devSite = isDevSite() }: { childre
       });
     },
     onSuccess: async () => {
-      await queryClient.invalidateQueries({ queryKey: ['platform-terms-acceptance', tenant?.id] });
+      await queryClient.invalidateQueries({ queryKey: queryKeys.platformTermsAcceptance(tenant?.id) });
     },
   });
 

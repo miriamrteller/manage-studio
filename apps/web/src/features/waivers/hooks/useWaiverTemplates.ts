@@ -3,6 +3,7 @@ import { WaiverService } from '../service';
 import { useTenant } from '@/hooks/useTenant';
 import { supabase } from '@/lib/supabase';
 
+import { queryKeys } from '@/lib/queryKeys';
 const TEMPLATES_KEY = 'waiver-templates';
 
 export function useWaiverTemplates() {
@@ -39,9 +40,9 @@ export function useWaiverTemplates() {
     onSuccess: () =>
       Promise.all([
         queryClient.invalidateQueries({ queryKey: [TEMPLATES_KEY, tenant?.id] }),
-        queryClient.invalidateQueries({ queryKey: ['signed-forms-review', tenant?.id] }),
-        queryClient.invalidateQueries({ queryKey: ['tenant-legal-profile'] }),
-        queryClient.invalidateQueries({ queryKey: ['tenant-legal-profile-by-id', tenant?.id] }),
+        queryClient.invalidateQueries({ queryKey: queryKeys.signedFormsReview(tenant?.id) }),
+        queryClient.invalidateQueries({ queryKey: queryKeys.tenantLegalProfile() }),
+        queryClient.invalidateQueries({ queryKey: queryKeys.tenantLegalProfileById(tenant?.id) }),
       ]),
   });
 

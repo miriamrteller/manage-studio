@@ -52,14 +52,14 @@ interface WelcomeEmailProps {
 const DEFAULT_STRINGS = {
   preview: 'Welcome to {enrolledClassName} - {schoolName}',
   greeting: 'Welcome, {recipientName}!',
-  confirmation: 'Your enrollment in {enrolledClassName} for {enrolledTermName} has been successfully confirmed!',
+  confirmation: 'Your enrolment in {enrolledClassName} for {enrolledTermName} has been successfully confirmed!',
   class_details_heading: 'Class Details:',
   class_name_label: 'Class:',
   class_term_label: 'Term:',
   next_steps_heading: 'Next Steps:',
-  next_steps_text: 'You can now view your class schedule and manage your enrollment through your account dashboard.',
+  next_steps_text: 'You can now view your class schedule and manage your enrolment through your account dashboard.',
   cta_button: 'View Dashboard',
-  contact_notice: 'If you have any questions about your enrollment, please contact us.',
+  contact_notice: 'If you have any questions about your enrolment, please contact us.',
   questions_text: 'Questions? Contact our support team for more information about your class and the session schedule.',
 };
 

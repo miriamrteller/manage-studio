@@ -64,11 +64,11 @@ interface EnrolmentConfirmationEmailProps {
 }
 
 const DEFAULT_STRINGS = {
-  subject: 'Your enrollment at {schoolName}',
-  preview: 'Enrollment confirmation for {className}',
+  subject: 'Your enrolment at {schoolName}',
+  preview: 'Enrolment confirmation for {className}',
   greeting: 'Hi {recipientName},',
-  enrollment_confirmed: 'Your enrollment in {className} is confirmed!',
-  enrollment_confirmed_for_student: "{studentName}'s enrollment in {className} is confirmed!",
+  enrollment_confirmed: 'Your enrolment in {className} is confirmed!',
+  enrollment_confirmed_for_student: "{studentName}'s enrolment in {className} is confirmed!",
   enrollment_reserved: 'Your spot in {className} is reserved.',
   enrollment_reserved_for_student: "{studentName}'s spot in {className} is reserved.",
   class_details_heading: 'Class details',
@@ -87,14 +87,12 @@ const DEFAULT_STRINGS = {
   // studio's settings, so this wording names neither (lawyer list row 52).
   tax_invoice_label: 'Receipt or invoice',
   tax_invoice_notice: 'Your receipt or invoice will be sent to this email address in a separate message once it has been issued.',
-  waiver_warning_heading: 'ACTION REQUIRED: Sign your form',
-  waiver_warning_body:
-    'Your spot is reserved but your enrollment is NOT active. You will not be permitted to attend class until the form is signed. Classes missed while your form is pending are not eligible for refund, credit, or makeup.',
-  waiver_cta: 'Sign Your Form Now',
-  link_expires:
-    'This link expires in 1 hour. If it has expired, visit the link in this email and enter your email address to receive a new one.',
-  no_show_policy:
-    'Deadline: {deadlineDate}. If the form is not signed by this date, your enrollment will be automatically cancelled and a full refund issued.',
+  // [[LAWYER: confirm]] form box wording (docs/legal/AWAITING-LAWYER-REVIEW.md row 61).
+  waiver_warning_heading: "One more step: your form",
+  waiver_warning_body: "Please sign the studio's form. It only takes a minute.",
+  waiver_cta: "Sign the form",
+  link_expires: "The button works for 1 hour. After that, open the link and enter your email, and we'll send you a new one.",
+  no_show_policy: "Please sign it by {deadlineDate}.",
   confirmation_note: 'Please contact us if you have any questions.',
 };
 

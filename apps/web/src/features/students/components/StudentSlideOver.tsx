@@ -43,6 +43,7 @@ import { friendlyError } from '@/lib/userError';
 import { ageAt } from '@shared/age';
 import { currencyOf } from '@shared/currency';
 
+import { queryKeys } from '@/lib/queryKeys';
 interface StudentSlideOverProps {
   personId: string;
   highlightEngagementId?: string | null;
@@ -141,7 +142,7 @@ export function StudentSlideOver({
         });
       await refreshFamilyCaches(queryClient, tenant.id, updatedFamily, updatedMembers);
       await queryClient.invalidateQueries({
-        queryKey: ['student-detail-guardian', tenant.id],
+        queryKey: queryKeys.studentDetailGuardian(tenant.id),
       });
       setIsEditingContact(false);
     } catch (err) {
@@ -283,9 +284,9 @@ export function StudentSlideOver({
                       if (!tenant) throw new Error('Tenant not initialized');
                       await PersonService.update(tenant, person.id, data);
                       await queryClient.invalidateQueries({
-                        queryKey: ['student-detail-person', tenant.id, personId],
+                        queryKey: queryKeys.studentDetailPerson(tenant.id, personId),
                       });
-                      await queryClient.invalidateQueries({ queryKey: ['students', tenant.id] });
+                      await queryClient.invalidateQueries({ queryKey: queryKeys.students(tenant.id) });
                       setIsEditingPerson(false);
                     }}
                   />
@@ -401,7 +402,7 @@ export function StudentSlideOver({
                                 highlighted={highlightEngagementId === engagement.id}
                                 onUpdated={() => {
                                   void queryClient.invalidateQueries({
-                                    queryKey: ['student-detail-enrolments', tenant?.id, personId],
+                                    queryKey: queryKeys.studentDetailEnrolments(tenant?.id, personId),
                                   });
                                 }}
                               />
@@ -796,9 +797,9 @@ export function StudentSlideOver({
           onClose={() => setEnrolModalOpen(false)}
           onSuccess={() => {
             void queryClient.invalidateQueries({
-              queryKey: ['student-detail-enrolments', tenant?.id, personId],
+              queryKey: queryKeys.studentDetailEnrolments(tenant?.id, personId),
             });
-            void queryClient.invalidateQueries({ queryKey: ['students-list-enrolments', tenant?.id] });
+            void queryClient.invalidateQueries({ queryKey: queryKeys.studentsListEnrolments(tenant?.id) });
           }}
         />
       )}

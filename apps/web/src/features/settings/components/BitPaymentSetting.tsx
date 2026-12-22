@@ -2,7 +2,7 @@ import { useId } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useTenant } from '@/hooks/useTenant';
-import { supabase } from '@/lib/supabase';
+import { saveTenantSettings } from '@/services/tenantSettings';
 import {
   ACCEPT_UNRECEIPTED_BIT_QUERY,
   useAcceptUnreceiptedBit,
@@ -23,8 +23,7 @@ export function BitPaymentSetting() {
 
   const save = useMutation({
     mutationFn: async (on: boolean) => {
-      const { error } = await supabase.from('tenants').update({ accept_unreceipted_bit: on }).eq('id', tenant!.id);
-      if (error) throw error;
+      await saveTenantSettings(tenant!.id, { accept_unreceipted_bit: on });
     },
     onSuccess: () => queryClient.invalidateQueries({ queryKey: [ACCEPT_UNRECEIPTED_BIT_QUERY, tenant?.id] }),
   });

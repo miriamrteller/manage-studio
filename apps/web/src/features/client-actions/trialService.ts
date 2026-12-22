@@ -3,6 +3,7 @@ import { supabase } from '@/lib/supabase';
 import { useTenant } from '@/hooks/useTenant';
 import type { LeadTrialSummary, TrialState } from '@shared/trials';
 
+import { queryKeys } from '@/lib/queryKeys';
 export interface TrialClass {
   id: string;
   en: string;
@@ -39,7 +40,7 @@ export const TrialService = {
 export function useLeadTrials(leadIds: string[], enabled: boolean) {
   const tenant = useTenant();
   const queryClient = useQueryClient();
-  const key = ['lead-trials', tenant?.id, [...leadIds].sort().join(',')];
+  const key = queryKeys.leadTrials(tenant?.id, [...leadIds].sort().join(','));
   const query = useQuery({
     queryKey: key,
     queryFn: () => TrialService.statuses(leadIds),
@@ -48,7 +49,7 @@ export function useLeadTrials(leadIds: string[], enabled: boolean) {
   });
   return {
     data: query.data ?? null,
-    refresh: () => queryClient.invalidateQueries({ queryKey: ['lead-trials', tenant?.id] }),
+    refresh: () => queryClient.invalidateQueries({ queryKey: queryKeys.leadTrials(tenant?.id) }),
   };
 }
 

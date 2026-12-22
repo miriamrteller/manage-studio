@@ -2,6 +2,7 @@ import { useQuery } from '@tanstack/react-query';
 import type { Tenant } from '@shared/schemas';
 import { ScheduleService } from '../service';
 
+import { queryKeys } from '@/lib/queryKeys';
 const FORWARD_WINDOW_DAYS = 180;
 
 type NextEventParams =
@@ -17,7 +18,7 @@ export function useNextEventDate(params: NextEventParams) {
   const keyPart = params.source === 'public' ? params.subdomain : params.tenant?.id;
 
   return useQuery<Date | null>({
-    queryKey: ['nextEventDate', params.source, keyPart],
+    queryKey: queryKeys.nextEventDate(params.source, keyPart),
     queryFn: async () => {
       const now = new Date();
       const end = new Date(now.getTime() + FORWARD_WINDOW_DAYS * 24 * 60 * 60 * 1000);

@@ -20,6 +20,7 @@ import {
 } from '@/features/enrolment/lib/enrolmentResumeState';
 import { CLIENT_PORTAL_PATH } from '@shared/appPaths';
 
+import { queryKeys } from '@/lib/queryKeys';
 export default function EnrolPage() {
   const { t } = useTranslation();
   const navigate = useNavigate();
@@ -32,7 +33,7 @@ export default function EnrolPage() {
       // parent back to /enrol.
       clearEnrollmentIntent();
       if (user && hasParentRole(user.role)) {
-        await queryClient.invalidateQueries({ queryKey: ['parent-portal'] });
+        await queryClient.invalidateQueries({ queryKey: queryKeys.parentPortal() });
         navigate(CLIENT_PORTAL_PATH, { state: buildPortalHighlightState(enrolment) });
         return;
       }

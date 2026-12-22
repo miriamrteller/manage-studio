@@ -84,3 +84,10 @@ export function paidMinor(requests) {
 export function requestedMinor(requests) {
     return totalMinorWhere(requests, (status) => isCollectable(status) || isSettled(status));
 }
+/**
+ * Less than a payment due was paid (owner, 22 Dec 2026): the request is paid for what came in
+ * and the rest becomes a new payment due, so it stays owed.
+ */
+export function isPartOfRequest(paidMinor, dueMinor) {
+    return paidMinor != null && paidMinor > 0 && paidMinor < dueMinor;
+}

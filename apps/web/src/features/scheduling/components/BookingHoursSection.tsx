@@ -22,6 +22,7 @@ import { BookingPenaltySettingsFields } from './BookingPenaltySettingsFields';
 import { BookingHoursEditor } from './BookingHoursEditor';
 import { friendlyError } from '@/lib/userError';
 
+import { queryKeys } from '@/lib/queryKeys';
 const DAY_LABELS_HE = ['ראשון', 'שני', 'שלישי', 'רביעי', 'חמישי', 'שישי', 'שבת'];
 const DAY_LABELS_EN = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
 
@@ -50,7 +51,7 @@ export function BookingHoursSection() {
     // Not ['bookingSettings', id]: BookingServicesPage and useBookingEnabled cache
     // the bare settings object under that key, and this query caches {s, h} —
     // sharing the key serves the wrong shape from cache and crashes the page.
-    queryKey: ['bookingSettings', tenant?.id, 'withHours'],
+    queryKey: queryKeys.bookingSettings(tenant?.id, 'withHours'),
     queryFn: async () => {
       if (!tenant?.id) return null;
       const [s, h] = await Promise.all([
@@ -98,7 +99,7 @@ export function BookingHoursSection() {
       setHoursAreDefault(false);
       // Prefix match also refreshes the services page and the nav drawer's
       // booking-enabled state, which cache under ['bookingSettings', id].
-      await queryClient.invalidateQueries({ queryKey: ['bookingSettings', tenant.id] });
+      await queryClient.invalidateQueries({ queryKey: queryKeys.bookingSettings(tenant.id) });
       setStatus({ kind: 'ok', msg: t('scheduling.booking.saved') });
     } catch (e) {
       setStatus({ kind: 'error', msg: friendlyError(e, t) });

@@ -11,6 +11,7 @@ import { StepBackButton } from './StepBackButton';
 import type { CheckoutChargePayload } from '@shared/checkout';
 import { friendlyError } from '@/lib/userError';
 
+import { queryKeys } from '@/lib/queryKeys';
 export interface StepAdminCheckoutProps {
   enrolmentData: Partial<Engagement>;
   checkoutEnrolmentId: string | null;
@@ -42,12 +43,9 @@ export function StepAdminCheckout({
   const tenant = useTenant();
 
   const detailQuery = useQuery({
-    queryKey: [
-      'admin-enrol-checkout',
-      tenant?.id,
+    queryKey: queryKeys.adminEnrolCheckout(tenant?.id,
       enrolmentData.person_id,
-      enrolmentData.offering_id,
-    ],
+      enrolmentData.offering_id),
     queryFn: async () => {
       if (!tenant || !enrolmentData.person_id || !enrolmentData.offering_id) {
         throw new Error('Missing enrolment details');

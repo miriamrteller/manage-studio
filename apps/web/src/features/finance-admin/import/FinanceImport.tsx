@@ -33,6 +33,7 @@ import { friendlyError } from '@/lib/userError';
 import { studioDate } from '@shared/studioTime';
 import { currencyOf } from '@shared/currency';
 
+import { queryKeys } from '@/lib/queryKeys';
 const SHEET_KINDS: SheetKind[] = ['mixed', 'expenses', 'income', 'receipts'];
 const NEW_CATEGORY = '__new__';
 
@@ -64,7 +65,7 @@ export function FinanceImport() {
   const activeCategories = categories.filter((c) => c.is_active);
 
   const batchesQuery = useQuery({
-    queryKey: ['finance-import-batches', tenant?.id],
+    queryKey: queryKeys.financeImportBatches(tenant?.id),
     queryFn: () => FinanceImportService.listBatches(tenant!.id),
     enabled: !!tenant?.id,
   });
@@ -114,7 +115,7 @@ export function FinanceImport() {
     const col = colOf('kind');
     if (!sheet || col === undefined) return [];
     return distinctValues(sheet.rows, headerRow, col).filter((v) => v.key !== '');
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- colOf reads columns, which is listed
   }, [sheet, headerRow, columns]);
   const kindChoices = useMemo(() => {
     const out: Record<string, KindChoice> = {};
@@ -134,7 +135,7 @@ export function FinanceImport() {
     const values = col === undefined ? [] : distinctValues(expenseRows, headerRow, col);
     if (!values.some((v) => v.key === '')) values.push({ key: '', label: '', count: 0 });
     return values;
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- colOf reads columns, which is listed
   }, [sheet, headerRow, columns, sheetKind, kindChoices]);
 
   const fallbackCategory = activeCategories.find((c) => c.catalog_key === 'other') ?? activeCategories[0];
@@ -155,13 +156,13 @@ export function FinanceImport() {
       else out[v.key] = { newName: v.label || t('finance.import.other_category') };
     }
     return out;
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- fallbackCategory comes from categories, which is listed
   }, [categoryValues, categoryOverrides, categories]);
 
   const showDateOrder = useMemo(() => {
     const col = colOf('date');
     return !!sheet && col !== undefined && hasAmbiguousDates(sheet.rows, headerRow, col);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- colOf reads columns, which is listed
   }, [sheet, headerRow, columns]);
 
   const built = useMemo(() => {
@@ -204,11 +205,11 @@ export function FinanceImport() {
   });
 
   function invalidateFinance() {
-    void queryClient.invalidateQueries({ queryKey: ['finance-import-batches', tenant?.id] });
-    void queryClient.invalidateQueries({ queryKey: ['expense-categories', tenant?.id] });
-    void queryClient.invalidateQueries({ queryKey: ['expenses', tenant?.id] });
-    void queryClient.invalidateQueries({ queryKey: ['finance-summary'] });
-    void queryClient.invalidateQueries({ queryKey: ['imported-income', tenant?.id] });
+    void queryClient.invalidateQueries({ queryKey: queryKeys.financeImportBatches(tenant?.id) });
+    void queryClient.invalidateQueries({ queryKey: queryKeys.expenseCategories(tenant?.id) });
+    void queryClient.invalidateQueries({ queryKey: queryKeys.expenses(tenant?.id) });
+    void queryClient.invalidateQueries({ queryKey: queryKeys.financeSummary() });
+    void queryClient.invalidateQueries({ queryKey: queryKeys.importedIncome(tenant?.id) });
   }
 
   const setField = (index: number, field: FieldKey) => {

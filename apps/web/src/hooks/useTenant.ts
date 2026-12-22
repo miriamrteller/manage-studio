@@ -6,6 +6,7 @@ import type { TenantConfig } from '../types/auth';
 import { parseLogoTone } from '../lib/theme/logoTone';
 import { parseEntityLabelOverrides, profileFromTenant, resolvePresetModules, resolveStudioLabels, safePreset, safeVertical } from '@shared/index';
 
+import { queryKeys } from '@/lib/queryKeys';
 export function useTenant(): TenantConfig | null {
   return useTenantQuery().tenant;
 }
@@ -24,7 +25,7 @@ export function useTenantQuery(): {
   const site = resolveTenantSite();
   const siteKey = site ? (site.kind === 'subdomain' ? site.subdomain : `host:${site.host}`) : null;
   const { data: tenantConfig, isLoading, isSuccess } = useQuery({
-    queryKey: ['tenant', siteKey],
+    queryKey: queryKeys.tenant(siteKey),
     queryFn: async () => {
       if (!site) return null;
       // Custom domain (e.g. app.creativeballetacademy.com) → look up by host; otherwise by subdomain.

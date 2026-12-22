@@ -8,6 +8,7 @@ import {
 } from '@/features/enrolment/lib/enrolmentFilterOptions';
 import type { Person } from '@shared/schemas';
 
+import { queryKeys } from '@/lib/queryKeys';
 export interface StudentsListFamily {
   contact_person_name: string | null;
   contact_phone: string | null;
@@ -50,7 +51,7 @@ export function useStudentsListLookups({
   // Fetch families for students that have a account_id
   const accountIds = [...new Set(students.flatMap((s) => (s.account_id ? [s.account_id] : [])))];
   const familiesQuery = useQuery({
-    queryKey: ['students-list-families', tenant?.id, accountIds],
+    queryKey: queryKeys.studentsListFamilies(tenant?.id, accountIds),
     queryFn: async () => {
       if (!tenant || accountIds.length === 0) return [];
       const { data, error } = await TenantDB.selectFor('accounts', tenant)
@@ -79,7 +80,7 @@ export function useStudentsListLookups({
     ...new Set((enrolments ?? []).map((e: { offering_id: string }) => e.offering_id)),
   ];
   const classNamesQuery = useQuery({
-    queryKey: ['students-list-class-names', tenant?.id, classIds],
+    queryKey: queryKeys.studentsListClassNames(tenant?.id, classIds),
     queryFn: async () => {
       if (!tenant || classIds.length === 0) return [];
       const { data, error } = await TenantDB.selectFor('offerings', tenant).in('id', classIds);
@@ -91,7 +92,7 @@ export function useStudentsListLookups({
 
   // Fetch contact_preferences for current page
   const contactPrefsQuery = useQuery({
-    queryKey: ['students-list-contact-prefs', tenant?.id, personIds],
+    queryKey: queryKeys.studentsListContactPrefs(tenant?.id, personIds),
     queryFn: async () => {
       if (!tenant || personIds.length === 0) return [];
       const { data, error } = await TenantDB.selectFor('contact_preferences', tenant).in(

@@ -4,6 +4,7 @@ import type { VerticalId } from '@shared/config/tenant-presets';
 import { tenantHasEnrolmentTerms, type TenantLegalProfile } from './useLegalDocument';
 import { languageOf, type Language } from '@shared/i18n/languages';
 
+import { queryKeys } from '@/lib/queryKeys';
 /**
  * Lawyer-reviewed versions of a studio's legal documents (legal pack, part 2).
  * Informational documents get a PDF or edited text (tenant_legal_documents);
@@ -56,7 +57,7 @@ export async function fetchLawyerDocuments(tenantId: string): Promise<LawyerDocu
   }));
 }
 
-export const lawyerDocumentsKey = (tenantId: string | undefined) => ['lawyer-documents', tenantId];
+export const lawyerDocumentsKey = (tenantId: string | undefined) => queryKeys.lawyerDocuments(tenantId);
 
 export function useLawyerDocuments(tenantId: string | undefined) {
   return useQuery({
@@ -91,7 +92,7 @@ export async function fetchSignedFormsReview(tenantId: string): Promise<SignedFo
   };
 }
 
-export const signedFormsReviewKey = (tenantId: string | undefined) => ['signed-forms-review', tenantId];
+export const signedFormsReviewKey = (tenantId: string | undefined) => queryKeys.signedFormsReview(tenantId);
 
 export type PackDocumentStatus =
   | { kind: 'reviewed'; date: string }

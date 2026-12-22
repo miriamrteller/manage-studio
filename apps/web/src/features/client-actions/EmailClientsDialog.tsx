@@ -52,7 +52,7 @@ export function EmailClientsDialog({
       cancelled = true;
     };
     // The target is fixed for the dialog's life.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- the target is fixed for the dialog's life
   }, []);
 
   const canSend =

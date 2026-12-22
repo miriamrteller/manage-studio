@@ -2,6 +2,7 @@ import { z } from 'zod';
 import { ISSUED_DOCUMENT_KINDS } from './documentKind.js';
 import { ENGAGEMENT_STATUSES } from './enrolmentStatuses.js';
 import { DEFAULT_CURRENCY } from './currency.js';
+import { PERSON_STATUSES } from './personStatus.js';
 
 /**
  * Zod schemas for type-safe validation
@@ -150,7 +151,7 @@ export const PersonSchema = z.object({
   emergency_contact_phone: z.string().nullable().optional(),
   photo_consent: z.boolean().default(false),
   media_consent: z.boolean().default(false),
-  status: z.enum(['active', 'inactive', 'withdrawn']).default('active'),
+  status: z.enum(PERSON_STATUSES).default('active'),
   waiver_accepted_at: TimestampSchema.nullable().optional(),
   waiver_version: z.string().nullable().optional(),
   created_at: TimestampSchema,

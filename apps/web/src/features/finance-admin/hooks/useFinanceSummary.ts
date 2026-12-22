@@ -2,6 +2,7 @@ import { useQuery } from '@tanstack/react-query';
 import { useTenant } from '@/hooks/useTenant';
 import { FinanceSummaryService } from '../services/financeSummaryService';
 
+import { queryKeys } from '@/lib/queryKeys';
 export function useFinanceSummary({
   startDate,
   endDate,
@@ -14,7 +15,7 @@ export function useFinanceSummary({
   const tenant = useTenant();
 
   const query = useQuery({
-    queryKey: ['finance-summary', tenant?.id, startDate, endDate],
+    queryKey: queryKeys.financeSummary(tenant?.id, startDate, endDate),
     queryFn: async () => {
       if (!tenant) throw new Error('Tenant not initialized');
       return FinanceSummaryService.getSummary(tenant, startDate, endDate);
@@ -34,7 +35,7 @@ export function useOutstandingEngagements(enabled = true) {
   const tenant = useTenant();
 
   const seasonQuery = useQuery({
-    queryKey: ['active-season-id', tenant?.id],
+    queryKey: queryKeys.activeSeasonId(tenant?.id),
     queryFn: async () => {
       if (!tenant) throw new Error('Tenant not initialized');
       return FinanceSummaryService.getActiveSeasonId(tenant);
@@ -43,7 +44,7 @@ export function useOutstandingEngagements(enabled = true) {
   });
 
   const listQuery = useQuery({
-    queryKey: ['outstanding-engagements', tenant?.id, seasonQuery.data],
+    queryKey: queryKeys.outstandingEngagements(tenant?.id, seasonQuery.data),
     queryFn: async () => {
       if (!tenant) throw new Error('Tenant not initialized');
       return FinanceSummaryService.listOutstandingEngagements(tenant, seasonQuery.data ?? null);
