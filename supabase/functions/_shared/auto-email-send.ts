@@ -45,6 +45,8 @@ export type Counts = { sent: number; skipped: number; failed: number };
 const ENROLLED = ["active", "pending_payment"];
 /** Enrolments that have ended. */
 const ENDED = ["cancelled", "withdrawn"];
+/** Enrolments and bookings still open (never the hidden shop records, status 'shop'). */
+const OPEN = ["pending_payment", "active", "admin_review", "pending_offer", "pending_waiver"];
 /** How far back a first class is looked for (an enrolment made long before its class starts). */
 const FIRST_CLASS_LOOKBACK_DAYS = 200;
 
@@ -86,16 +88,13 @@ function roughRange(day: string): { from: string; to: string } {
   return { from: studioDayStart(day), to: studioDayStart(addDays(day, 1)) };
 }
 
-async function loadOfferings(service: Service, tenantId: string, ids?: string[]): Promise<Map<string, OfferingInfo>> {
-  let q = service
+async function loadOfferings(service: Service, tenantId: string, ids: string[]): Promise<Map<string, OfferingInfo>> {
+  if (ids.length === 0) return new Map();
+  const { data, error } = await service
     .from("offerings")
     .select("id, name, offering_type, day_of_week, start_time, end_time, location, seasons(start_date, end_date)")
+    .in("id", ids)
     .eq("tenant_id", tenantId);
-  if (ids) {
-    if (ids.length === 0) return new Map();
-    q = q.in("id", ids);
-  }
-  const { data, error } = await q;
   if (error) throw error;
   const out = new Map<string, OfferingInfo>();
   for (const o of (data ?? []) as Array<Record<string, unknown>>) {
@@ -269,7 +268,7 @@ export async function findDue(
       let endedQ = service.from("engagements").select(ENGAGEMENT_COLUMNS).eq("tenant_id", tenantId).in("status", ENDED)
         .gte("updated_at", r.from);
       let bookedQ = service.from("engagements").select(ENGAGEMENT_COLUMNS).eq("tenant_id", tenantId)
-        .not("status", "in", `(${ENDED.join(",")})`).gte("booked_starts_at", r.from).lt("booked_starts_at", r.to);
+        .in("status", OPEN).gte("booked_starts_at", r.from).lt("booked_starts_at", r.to);
       if (only) {
         endedQ = endedQ.eq("offering_id", only);
         bookedQ = bookedQ.eq("offering_id", only);
@@ -291,7 +290,7 @@ export async function findDue(
       // Nothing since: no class place held now and no appointment or project after that day.
       const { data: laterRows, error: laterError } = await service.from("engagements")
         .select("person_id, status, booked_starts_at, offering_id").eq("tenant_id", tenantId).in("person_id", people)
-        .not("status", "in", `(${ENDED.join(",")})`);
+        .in("status", OPEN);
       if (laterError) throw laterError;
       const laterOfferings = await loadOfferings(service, tenantId, [
         ...new Set(((laterRows ?? []) as Array<{ offering_id: string }>).map((e) => e.offering_id)),
