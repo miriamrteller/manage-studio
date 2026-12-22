@@ -27,6 +27,7 @@ export function PaidAmountChoice({
   onMode,
   partText,
   onPartText,
+  afterPart,
 }: {
   fullMinor: number;
   currency: string;
@@ -34,6 +35,8 @@ export function PaidAmountChoice({
   onMode: (mode: PaidMode) => void;
   partText: string;
   onPartText: (text: string) => void;
+  /** With Part of it: what the customer gets now (a class card starts, an order is paid). */
+  afterPart?: string | null;
 }) {
   const { t, i18n } = useTranslation();
   const id = useId();
@@ -86,6 +89,7 @@ export function PaidAmountChoice({
                 ? t('finance.record_payment.choice.left', { amount: money(left) })
                 : ''}
           </p>
+          {afterPart && <p className="text-xs text-muted-foreground">{afterPart}</p>}
         </div>
       )}
     </fieldset>

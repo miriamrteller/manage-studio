@@ -9,6 +9,9 @@ import { markJobPaymentRequestPaid } from "../_shared/jobs/mark-request-paid.ts"
 import { canTransition } from "../_shared/email-dist/jobPaymentRequestState.js";
 import { withMonitoring } from "../_shared/monitoring.ts";
 import { sendNoDocumentPaymentConfirmation } from "../_shared/payments/send-payment-confirmation-email.ts";
+import { notifyIfPhotoOrderPaid } from "../_shared/photo-shop/emails.ts";
+import { notifyIfShopOrderPaid } from "../_shared/studio-shop/emails.ts";
+import { isPartOfRequest } from "../_shared/email-dist/jobPaymentRequestState.js";
 
 /**
  * Admin "mark paid (cash / bank transfer)" for one job payment request.
@@ -74,6 +77,50 @@ Deno.serve(withMonitoring("record-job-payment", async (req) => {
   }
   if (!canTransition(request.status, "mark_paid_manual")) {
     return jsonResponse({ error: `Request is ${request.status}` }, 409);
+  }
+
+  // Less than the request was paid (owner, 22 Dec 2026): in one transaction, the payment is
+  // saved, the request is paid for what came in and the rest becomes a new payment due, so it
+  // stays under Owed to you. Pressing Save twice changes nothing the second time.
+  if (isPartOfRequest(body.amount_minor, request.amount_minor)) {
+    const { data: part, error: partError } = await service.rpc("record_job_request_part", {
+      p_request_id: request.id,
+      p_amount_minor: body.amount_minor,
+      p_method: body.method,
+      p_paid_at: paid.paidAt,
+      p_description: body.note ?? `${request.label} — manual ${body.method} (part)`,
+      p_actor: auth.user.id,
+    });
+    if (partError) return internalError("record-job-payment", partError);
+    const result = part as { ok: boolean; reason?: string; status?: string; payment_id?: string; rest_minor?: number; rest_request_id?: string };
+    if (!result?.ok || !result.payment_id) {
+      return jsonResponse({ error: result?.status ? `Request is ${result.status}` : (result?.reason ?? "Not recorded") }, 409);
+    }
+    await service.from("audit_log").insert({
+      tenant_id: tenantId,
+      action: "payment_succeeded",
+      entity_type: "payment",
+      entity_id: result.payment_id,
+      actor_id: auth.user.id,
+      after_state: {
+        charge_type: "initial",
+        engagement_id: request.engagement_id,
+        job_payment_request_id: request.id,
+        method: body.method,
+        manual: true,
+        amount_minor: body.amount_minor,
+        request_amount_minor: request.amount_minor,
+        amount_changed: true,
+        rest_minor: result.rest_minor,
+        rest_request_id: result.rest_request_id,
+      },
+    });
+    // The order follows its request as with a full payment; tell the studio what to hand over.
+    await notifyIfPhotoOrderPaid(service, request.id);
+    await notifyIfShopOrderPaid(service, request.id);
+    await enqueueDocument(service, { tenantId, paymentId: result.payment_id, documentKind: "sale" });
+    await confirmToPayer(service, tenantId, result.payment_id, body.send_confirmation);
+    return jsonResponse({ ok: true, paymentId: result.payment_id, leftMinor: result.rest_minor });
   }
 
   const { data: engagement } = await service

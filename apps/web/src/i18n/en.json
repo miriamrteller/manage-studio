@@ -1969,7 +1969,9 @@
           "outstanding": "Hidden from the client until {{amount}} outstanding is paid.",
           "releaseAnyway": "Release anyway",
           "unrelease": "Lock again"
-        }
+        },
+        "rest_of": "Rest of {{label}}",
+        "paid_part_of": "{{paid}} paid of {{original}}. The rest is a new payment due below."
       },
       "gallery": "Gallery",
       "gallery_url": "Gallery link",
@@ -3842,7 +3844,9 @@
         "all": "All of it",
         "part": "Part of it",
         "amount": "Amount paid ({{currency}})",
-        "left": "{{amount}} will still be owed. It stays under Owes until it is paid."
+        "left": "{{amount}} will still be owed. It stays under Owes until it is paid.",
+        "gets_class_card": "The card starts now, as with a full payment. The rest stays owed.",
+        "gets_shop_order": "The order counts as paid and can be handed over. The rest stays owed."
       }
     },
     "monthly_plan": {

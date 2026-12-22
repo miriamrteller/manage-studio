@@ -16,6 +16,7 @@ import { amountInputFromMinor, parseAmountInput } from '@shared/money';
 import { currencyOf } from '@shared/currency';
 import { useIsReleased } from '@/features/whats-new/useEarlyFeatures';
 import { PaidAmountChoice, paidAmountMinor, type PaidMode } from './PaidAmountChoice';
+import { afterPartKey } from '../lib/afterPart';
 
 const OTHER = 'other';
 
@@ -155,15 +156,16 @@ export function RecordAnyPaymentForm({
   const item = [...open, ...sells].find((i) => i.key === chosenKey) ?? null;
   // Prefilled from the item, always editable (a partial payment, a discount).
   const shownAmount = amountText ?? amountInputFromMinor(item?.amountMinor);
-  // A class payment (first, monthly, the rest of a month): "How much did they pay?", since what
-  // is not paid stays owed (owner, 22 Dec 2026). Project payments and sales keep the amount.
+  // Something owed (a class's first or monthly payment, the rest of a month, a payment due on a
+  // project, booking, class card or shop order): "How much did they pay?", since what is not
+  // paid stays owed (owner, 22 Dec 2026). A sale with nothing owed keeps the plain amount.
   const choiceReleased = useIsReleased()('part_payment_choice');
   const [pickedMode, setPaidMode] = useState<PaidMode | null>(null);
   const [partText, setPartText] = useState(prefill?.amountMinor ? amountInputFromMinor(prefill.amountMinor) : '');
   const fullMinor =
     choiceReleased &&
     chosenKey !== OTHER &&
-    (item?.kind === 'first' || item?.kind === 'monthly' || item?.kind === 'part') &&
+    (item?.kind === 'first' || item?.kind === 'monthly' || item?.kind === 'part' || item?.kind === 'job') &&
     item.amountMinor != null &&
     item.amountMinor > 0
       ? item.amountMinor
@@ -172,6 +174,8 @@ export function RecordAnyPaymentForm({
   const paidMode: PaidMode =
     pickedMode ??
     (prefill?.amountMinor && fullMinor != null && prefill.amountMinor < fullMinor ? 'part' : 'all');
+  const afterPart = item?.kind === 'job' ? afterPartKey({ forWhat: item.forWhat }) : null;
+  const afterPartText = afterPart ? t(afterPart) : null;
   const amountMinor = fullMinor != null ? paidAmountMinor(paidMode, fullMinor, partText) : parseAmountInput(shownAmount);
   const method: ManualPaymentMethod =
     methodChoice && methods.includes(methodChoice)
@@ -199,7 +203,9 @@ export function RecordAnyPaymentForm({
               paid: formatCurrency(i.paidMinor, currencyOf(tenant?.currency), i18n.language),
               due: formatCurrency(i.dueMinor, currencyOf(tenant?.currency), i18n.language),
             })
-          : i.name;
+          : i.kind === 'job' && i.restOf
+            ? t('pages.jobs.payments.rest_of', { label: i.name })
+            : i.name;
 
   const mutation = useMutation({
     mutationFn: async () => {
@@ -351,6 +357,7 @@ export function RecordAnyPaymentForm({
           onMode={setPaidMode}
           partText={partText}
           onPartText={setPartText}
+          afterPart={afterPartText}
         />
       ) : (
         <label className="block text-sm">

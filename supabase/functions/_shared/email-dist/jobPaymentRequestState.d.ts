@@ -41,5 +41,10 @@ export declare function outstandingMinor(requests: ReadonlyArray<RequestAmount>)
 export declare function paidMinor(requests: ReadonlyArray<RequestAmount>): number;
 /** Asked for so far: still to pay or paid. */
 export declare function requestedMinor(requests: ReadonlyArray<RequestAmount>): number;
+/**
+ * Less than a payment due was paid (owner, 22 Dec 2026): the request is paid for what came in
+ * and the rest becomes a new payment due, so it stays owed.
+ */
+export declare function isPartOfRequest(paidMinor: number | null | undefined, dueMinor: number): boolean;
 export {};
 //# sourceMappingURL=jobPaymentRequestState.d.ts.map
