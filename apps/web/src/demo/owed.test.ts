@@ -24,8 +24,36 @@ describe('demo: what clients owe', () => {
     for (const item of items) expect(item).toMatchObject({ kind: 'class_place', amountMinor: expect.any(Number) });
   });
 
-  it('refuses anyone who is not a studio admin', async () => {
-    const { error } = await client('parent').functions.invoke('owed', { body: {} });
-    expect(error?.message).toMatch(/tenant_admin/);
+  it('gives a parent only what their own family owes (audit C15)', async () => {
+    const { data, error } = await client('parent').functions.invoke('owed', { body: {} });
+    expect(error).toBeNull();
+    const items = (data as { items: { personId: string }[] }).items;
+    const all = ((await client('admin').functions.invoke('owed', { body: { person_id: null } })).data as {
+      items: { personId: string }[];
+    }).items;
+    expect(items.length).toBeLessThanOrEqual(all.length);
+    const seed = buildSeed();
+    const parentProfileId = CLIENT_USER_ID;
+    const accounts = new Set(
+      (seed.account_members ?? []).filter((m) => m.user_profile_id === parentProfileId).map((m) => m.account_id),
+    );
+    const mine = new Set(
+      (seed.people ?? [])
+        .filter((p) => p.user_profile_id === parentProfileId || accounts.has(p.account_id))
+        .map((p) => p.id),
+    );
+    for (const item of items) expect(mine.has(item.personId)).toBe(true);
+  });
+
+  it("refuses another family's person", async () => {
+    const seed = buildSeed();
+    const other = (seed.people ?? []).find(
+      (p) => p.user_profile_id !== CLIENT_USER_ID && !(seed.account_members ?? []).some(
+        (m) => m.user_profile_id === CLIENT_USER_ID && m.account_id === p.account_id,
+      ),
+    );
+    expect(other).toBeTruthy();
+    const { error } = await client('parent').functions.invoke('owed', { body: { person_id: other!.id } });
+    expect(error?.message).toMatch(/Not your family/);
   });
 });

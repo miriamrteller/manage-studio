@@ -6,11 +6,34 @@ import { loadOwedItems } from "../_shared/owed/load-owed.ts";
 import { currencyOf } from "../_shared/email-dist/currency.js";
 
 /**
- * What clients owe the studio: the whole studio, or one client. Finance > Owed to you,
+ * What clients owe the studio: the whole studio, or one client. A signed-in client gets only
+ * their own family's lines. Finance > Owed to you,
  * a client's Owes box, the clients list and Home all read this, so they always agree,
  * and every amount comes from the same rules checkout and monthly billing charge with.
  */
 const BodySchema = z.object({ person_id: z.string().guid().nullable().optional() });
+
+/** The people a signed-in client may see: themselves and everyone in their family accounts. */
+async function myPersonIds(
+  service: ReturnType<typeof createServiceClient>,
+  tenantId: string,
+  userId: string,
+): Promise<string[]> {
+  const { data: memberships, error: memberError } = await service
+    .from("account_members")
+    .select("account_id")
+    .eq("tenant_id", tenantId)
+    .eq("user_profile_id", userId);
+  if (memberError) throw memberError;
+  const accountIds = (memberships ?? []).map((m) => m.account_id as string).filter(Boolean);
+  let query = service.from("people").select("id").eq("tenant_id", tenantId);
+  query = accountIds.length
+    ? query.or(`user_profile_id.eq.${userId},account_id.in.(${accountIds.join(",")})`)
+    : query.eq("user_profile_id", userId);
+  const { data: people, error } = await query;
+  if (error) throw error;
+  return [...new Set((people ?? []).map((p) => p.id as string))];
+}
 
 Deno.serve(withMonitoring("owed", async (req) => {
   const options = handleOptions(req);
@@ -29,18 +52,26 @@ Deno.serve(withMonitoring("owed", async (req) => {
     .select("tenant_id, role")
     .eq("id", auth.user.id)
     .single();
-  if (!profile?.tenant_id || !Array.isArray(profile.role) || !profile.role.includes("tenant_admin")) {
-    return jsonResponse({ error: "tenant_admin role required" }, 403);
-  }
+  if (!profile?.tenant_id) return jsonResponse({ error: "No studio" }, 403);
   const tenantId = profile.tenant_id as string;
+  const isAdmin = Array.isArray(profile.role) && profile.role.includes("tenant_admin");
   const { data: tenant } = await service.from("tenants").select("currency").eq("id", tenantId).single();
+  const currency = currencyOf(tenant?.currency);
 
   try {
-    const items = await loadOwedItems(service, {
-      tenantId,
-      currency: currencyOf(tenant?.currency),
-      personId: body.data.person_id ?? null,
-    });
+    if (isAdmin) {
+      const items = await loadOwedItems(service, { tenantId, currency, personId: body.data.person_id ?? null });
+      return jsonResponse({ items });
+    }
+    // A parent or client (audit C15): only what they and their family owe, worked out by the same
+    // rules as the studio's view, so the "still to pay" bar and the studio always agree.
+    const mine = await myPersonIds(service, tenantId, auth.user.id);
+    const asked = body.data.person_id ?? null;
+    if (asked && !mine.includes(asked)) return jsonResponse({ error: "Not your family" }, 403);
+    const items = [];
+    for (const personId of asked ? [asked] : mine) {
+      items.push(...(await loadOwedItems(service, { tenantId, currency, personId })));
+    }
     return jsonResponse({ items });
   } catch (err) {
     return internalError("owed", err);

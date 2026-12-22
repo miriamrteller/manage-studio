@@ -46,8 +46,8 @@ function buildSubject(templateStrings, schoolName, fallback) {
     const subjectTemplate = str(templateStrings.subject) || str(templateStrings.preview) || fallback;
     return interpolateTemplate(subjectTemplate, { schoolName, studioName: schoolName });
 }
-function mergeTemplateStrings(language, templateName, overrides, vertical) {
-    const base = getStudioEmailStrings(language, templateName, vertical);
+function mergeTemplateStrings(language, templateName, overrides, vertical, healthDeclarations) {
+    const base = getStudioEmailStrings(language, templateName, vertical, healthDeclarations);
     return deepMergeStrings(base, overrides ?? undefined);
 }
 function buildComponent(input, strings, colors, footerStrings) {
@@ -288,7 +288,7 @@ function buildComponent(input, strings, colors, footerStrings) {
  * Render a React Email template to HTML + subject line.
  */
 export async function renderEmailTemplate(input) {
-    const strings = mergeTemplateStrings(input.language, input.templateName, input.stringOverrides, input.vertical);
+    const strings = mergeTemplateStrings(input.language, input.templateName, input.stringOverrides, input.vertical, input.healthDeclarations);
     const rawColors = input.tenantColors
         ? getEmailColors(input.tenantColors)
         : getEmailColors();

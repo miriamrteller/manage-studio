@@ -31,6 +31,11 @@ export const RELEASES = [
     // C8: the quote emails (sent, reminder, thank you, gallery ready, review) move from Quotes to
     // Notifications › Automatic emails, beside the class reminders.
     { id: 'automatic_emails_one_place', liveOn: '2026-12-22', needsAction: true },
+    // C14 to C17: the parent's account page. One Enrol per person, a "still to pay" bar, and
+    // consents under My details (prefilled into enrolment). Parents use this page, so it is listed.
+    { id: 'tidier_parent_account', liveOn: '2026-12-22' },
+    // C19: the public Classes page groups classes by age, shows places left, and the address once.
+    { id: 'class_places_left', liveOn: '2026-12-22' },
 ];
 /** OpalSwift's own studio always gets new features early (owner, 16 Dec 2026). */
 export const ALWAYS_EARLY_SUBDOMAINS = new Set(['hq']);

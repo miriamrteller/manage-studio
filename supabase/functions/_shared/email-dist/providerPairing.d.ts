@@ -87,8 +87,6 @@ export declare function monthlyFeesSupported(paymentProvider: string | null | un
 export declare const TAKBULL_MONTHLY_FEES_CONFIRMED = false;
 /** The class form offers monthly fees (see TAKBULL_MONTHLY_FEES_CONFIRMED). */
 export declare function monthlyFeesShown(paymentProvider: string | null | undefined, devSite: boolean): boolean;
-/** Pre-filled answer to "Will you charge monthly fees?" by studio type; null = must answer. */
-export declare function monthlyFeesDefaultFor(vertical: string | null | undefined): boolean | null;
 /** The database refuses a monthly class for a YPay / Invoice4U studio with this message. */
 export declare function isMonthlyFeesNeedGrowError(error: unknown): boolean;
 /** The database refuses a switch with this message (tenants_guard_payment_provider_switch). */

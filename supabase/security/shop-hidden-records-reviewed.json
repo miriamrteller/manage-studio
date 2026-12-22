@@ -51,6 +51,7 @@
     "public.get_my_class_card_sessions",
     "public.get_my_teaching",
     "public.get_pending_waiver_engagement",
+    "public.get_public_class_places",
     "public.get_public_offerings_by_subdomain",
     "public.get_public_schedule_events_by_subdomain",
     "public.get_schedule_events",

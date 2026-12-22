@@ -92,15 +92,19 @@ const classesConfig: LeadFormConfig = {
 };
 
 describe('which ready-made set a studio gets', () => {
+  // From the studio's ticks, never its skin (audit N8). The three live studios (22 Dec 2026,
+  // read-only check) keep the set they had: dance → classes, photographer → photography,
+  // generic (recurring, no classes, preset programs) → classes.
   it.each([
-    ['photographer', 'services', 'photography'],
-    ['dance-studio', 'programs', 'classes'],
-    ['generic', 'programs', 'classes'],
-    ['generic', 'services', 'general'],
-    ['beautician', 'services', 'general'],
-    [null, null, 'general'],
-  ])('%s / %s → %s', (vertical, preset, kind) => {
-    expect(leadFormKindFor(vertical, preset)).toBe(kind);
+    ['live dance', { teachesClasses: true, paymentFlow: 'recurring', preset: 'programs' }, 'classes'],
+    ['live photographer', { teachesClasses: false, paymentFlow: 'project', preset: 'programs' }, 'photography'],
+    ['live generic', { teachesClasses: false, paymentFlow: 'recurring', preset: 'programs' }, 'classes'],
+    ['services, no classes', { teachesClasses: false, paymentFlow: 'recurring', preset: 'services' }, 'general'],
+    ['a photographer skin that ticks Classes', { teachesClasses: true, paymentFlow: 'both', preset: 'services' }, 'classes'],
+    ['projects and monthly, no classes', { teachesClasses: false, paymentFlow: 'both', preset: 'services' }, 'photography'],
+    ['nothing known', { preset: 'services' }, 'general'],
+  ] as const)('%s → %s', (_name, input, kind) => {
+    expect(leadFormKindFor(input)).toBe(kind);
   });
 });
 

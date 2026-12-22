@@ -7671,6 +7671,13 @@ export type Database = {
         Args: { p_tenant_id: string; p_version: string }
         Returns: boolean
       }
+      get_public_class_places: {
+        Args: { p_subdomain: string }
+        Returns: {
+          offering_id: string
+          places_left: number
+        }[]
+      }
       get_public_offerings_by_subdomain: {
         Args: { p_subdomain: string }
         Returns: {
