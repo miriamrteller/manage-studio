@@ -50,11 +50,11 @@ export default function HomePage() {
   const sectionInput = { vertical: tenant?.vertical, enabledFeatures: tenant?.enabled_features, profile: tenant?.profile };
   const hasClasses = studioHasClasses(sectionInput);
   const hasBooking = studioHasBooking(sectionInput);
-  const introKey = homeIntroKey(sectionInput);
-  const Icon = VERTICAL_ICON[introKey];
+  const skinIntro = homeIntroKey(sectionInput);
+  const Icon = VERTICAL_ICON[skinIntro];
   // Never an empty heading: a studio with no name on record (or one still loading) reads as "our studio".
   const studioName = currentStudioDisplayName(tenant) || t('pages.home.fallback_name');
-  const { primary, secondary } = homeButtons(sectionInput);
+  const buttons = homeButtons(sectionInput);
 
   const { classes } = useClasses({ enabled: hasClasses });
   const { offerings } = useBookableOfferings(hasBooking);
@@ -82,6 +82,18 @@ export default function HomePage() {
   const services = offerings.slice(0, SERVICE_COUNT);
   // Book a time or ask for a quote both start on /book; an enquiry opens the enquiry form.
   const canBook = (o: PackageBookingInput) => packageBookingMode(o, takesRequests) !== 'enquire';
+  // Book, and the line that promises it, only when something can really be booked online (audit C20):
+  // otherwise the Book page only says the studio doesn't take online bookings.
+  const booksOnline = hasBooking && offerings.some(canBook);
+  const enquiry: HomeCta = { kind: 'enquiry', path: '/inquire' };
+  const primary = buttons.primary.kind === 'book' && !booksOnline ? enquiry : buttons.primary;
+  const secondary =
+    buttons.secondary?.kind === 'book' && !booksOnline
+      ? null
+      : primary === enquiry && buttons.secondary?.kind === 'enquiry'
+        ? null
+        : buttons.secondary;
+  const introKey = skinIntro === 'beautician' && !booksOnline ? 'generic' : skinIntro;
   const profile = legal?.profile ?? {};
   const address = legal?.published ? profile.address : undefined;
   const phone = legal?.published ? profile.phone : undefined;
@@ -98,7 +110,13 @@ export default function HomePage() {
           )}
           {portalPath && (
             <Link to={portalPath} className="font-medium underline">
-              {t(portalPath === '/dashboard/student' ? 'nav.student_dashboard' : 'nav.my_account')}
+              {t(
+                portalPath === '/dashboard/student'
+                  ? 'nav.student_dashboard'
+                  : hasClasses
+                    ? 'nav.my_account'
+                    : 'pages.client_portal.title',
+              )}
             </Link>
           )}
         </nav>

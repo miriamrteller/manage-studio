@@ -1,5 +1,5 @@
 import { useTranslation } from 'react-i18next';
-import { useNavigate } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { Button, type ButtonProps } from '@/components/ui/button';
 import { useCurrentUser } from '@/hooks/useCurrentUser';
 import { hasParentRole } from '@/lib/parentRoles';
@@ -24,11 +24,28 @@ export function backToPortalTarget(roles: string[] | null | undefined): {
  * Way back to the client portal from the public pay / quote / contract
  * pages, so a client who finished an action isn't left on a dead end.
  */
-export function BackToPortalButton({ variant = 'secondary' }: { variant?: ButtonProps['variant'] }) {
+export function BackToPortalButton({
+  variant = 'secondary',
+  asLink = false,
+}: {
+  variant?: ButtonProps['variant'];
+  /** A plain link, for pages whose main action (Pay now) must stand out (audit C22). */
+  asLink?: boolean;
+}) {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const { user } = useCurrentUser();
   const target = backToPortalTarget(user?.role ?? null);
+  const label = user ? t('pages.booking_flow.back_to_portal') : t('pages.booking_flow.back_to_portal_signin');
+  if (asLink) {
+    return (
+      <p className="text-center text-sm">
+        <Link to={target.to} state={target.state} className="underline">
+          {label}
+        </Link>
+      </p>
+    );
+  }
   return (
     <Button
       type="button"
@@ -36,7 +53,7 @@ export function BackToPortalButton({ variant = 'secondary' }: { variant?: Button
       fullWidth
       onClick={() => navigate(target.to, target.state ? { state: target.state } : undefined)}
     >
-      {user ? t('pages.booking_flow.back_to_portal') : t('pages.booking_flow.back_to_portal_signin')}
+      {label}
     </Button>
   );
 }

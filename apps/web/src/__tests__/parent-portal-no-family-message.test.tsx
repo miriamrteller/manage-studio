@@ -11,6 +11,8 @@ const portal = vi.hoisted(() => ({ error: null as Error | null }));
 vi.mock('@/components/Dashboard/useParentPortal', () => ({
   useParentPortal: () => ({ data: null, isLoading: false, error: portal.error }),
 }));
+vi.mock('@/features/whats-new/useEarlyFeatures', () => ({ useIsReleased: () => () => false }));
+vi.mock('@/components/Dashboard/useMyOwed', () => ({ useMyOwed: () => ({ data: [] }) }));
 vi.mock('@/hooks/useTenant', () => ({ useTenant: () => ({ id: 't1', subdomain: 'ballet' }) }));
 vi.mock('@/hooks/useWorkModes', () => ({ useWorkModes: () => ({ classes: true, projects: false, appointments: false, families: true }) }));
 vi.mock('react-i18next', () => ({

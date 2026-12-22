@@ -41,9 +41,10 @@ export function ClientImport() {
   const { t, i18n } = useTranslation();
   const tenant = useTenant();
   const queryClient = useQueryClient();
-  const { labels, vertical, profile } = useEntityLabels();
+  const { labels, profile } = useEntityLabels();
   // Photographers never have families; other studios do when family accounts are on.
-  const families = vertical !== 'photographer' && profile.familyAccounts;
+  // The Families tick decides, never the skin (audit N2).
+  const families = profile.familyAccounts;
   // Past shoots (owner, 17 Nov 2026): a "Shoot" column gives each client a shoot marked Shot.
   // Follows the feature set, like the Shoots page.
   const { hasFeature } = useHasFeature();

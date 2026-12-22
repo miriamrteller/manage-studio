@@ -143,7 +143,9 @@ describe('/pay/:token after paying', () => {
     payRequest.status = 'sent';
     renderPay();
     expect(await screen.findByRole('button', { name: 'Pay now' })).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Sign in to see my bookings' })).toBeInTheDocument();
+    // A plain link under Pay now, not a second button (audit C22).
+    expect(screen.getByRole('link', { name: 'Sign in to see my bookings' })).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Sign in to see my bookings' })).toBeNull();
   });
 });
 

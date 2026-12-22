@@ -3615,6 +3615,7 @@ export type Database = {
                 Row: {
                     billing_interval: string | null;
                     billing_mode: string;
+                    booking_deposit: boolean;
                     category_id: string | null;
                     cover_image_path: string | null;
                     created_at: string;
@@ -3653,6 +3654,7 @@ export type Database = {
                 Insert: {
                     billing_interval?: string | null;
                     billing_mode?: string;
+                    booking_deposit?: boolean;
                     category_id?: string | null;
                     cover_image_path?: string | null;
                     created_at?: string;
@@ -3691,6 +3693,7 @@ export type Database = {
                 Update: {
                     billing_interval?: string | null;
                     billing_mode?: string;
+                    booking_deposit?: boolean;
                     category_id?: string | null;
                     cover_image_path?: string | null;
                     created_at?: string;
@@ -7879,6 +7882,15 @@ export type Database = {
                     p_version: string;
                 };
                 Returns: boolean;
+            };
+            get_public_class_places: {
+                Args: {
+                    p_subdomain: string;
+                };
+                Returns: {
+                    offering_id: string;
+                    places_left: number;
+                }[];
             };
             get_public_offerings_by_subdomain: {
                 Args: {

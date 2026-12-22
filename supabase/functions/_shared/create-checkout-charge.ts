@@ -77,6 +77,8 @@ export async function createCheckoutCharge(
       ? { listAmountMinor: session.listMinor, discounts: session.discount.lines }
       : {}),
     ...(session.couponsOffered ? { couponsOffered: true } : {}),
+    // A booking paid by deposit: the rest, due on the day.
+    ...(session.laterMinor > 0 ? { laterMinor: session.laterMinor } : {}),
   };
 
   // Pay at the studio: nothing to charge online. The place stays reserved

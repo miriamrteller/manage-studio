@@ -8,6 +8,8 @@ import { cn } from '@/lib/utils';
 import { useReportProblem } from '@/components/ReportProblem';
 import { useWhatsNew } from '@/features/whats-new/WhatsNewContext';
 import { useNavDrawer } from './NavDrawerContext';
+import { useLanguage } from '@/hooks/useLanguage';
+import { otherLanguage } from '@shared/i18n/languages';
 import { useVisibleNav } from './useVisibleNav';
 import { NavDrawerMenu } from './NavDrawerMenu';
 import { groupNavEntries, resolveActiveNavPath } from './navigationConfig';
@@ -39,6 +41,7 @@ function trapFocus(container: HTMLElement, event: KeyboardEvent) {
 
 export function NavDrawer() {
   const { t } = useTranslation();
+  const { language, setLanguage } = useLanguage();
   const { canReport, openReportProblem } = useReportProblem();
   const { canSeeWhatsNew, openWhatsNew } = useWhatsNew();
   const navigate = useNavigate();
@@ -265,6 +268,19 @@ export function NavDrawer() {
               <MessageSquare size={18} aria-hidden className="shrink-0" />
               {!isIconsOnly && <span className="truncate">{t('report_problem.menu_item')}</span>}
             </button>
+          )}
+          {/* Phones: language and log out live here, so the header has room for the studio's name (audit C24). */}
+          {!isPinned && (
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              onClick={() => void setLanguage(otherLanguage(language))}
+              aria-label={t('common.language')}
+              className="w-full"
+            >
+              {language === 'he' ? '🇬🇧 English' : '🇮🇱 עברית'}
+            </Button>
           )}
           <Button
             type="button"

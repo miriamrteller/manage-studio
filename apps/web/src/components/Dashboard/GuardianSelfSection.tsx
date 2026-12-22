@@ -34,12 +34,11 @@ export function GuardianSelfSection({
               ({t('pages.enrolment.enrol_myself')})
             </span>
           </p>
-          {birthLabel ? (
+          {/* No standing note when the date is missing: enrolling in an adult class asks for it (audit C23). */}
+          {birthLabel && (
             <p className="text-sm text-gray-500">
               {t('form.person.date_of_birth')}: {birthLabel}
             </p>
-          ) : (
-            <p className="text-sm text-amber-700">{t('pages.portal.myself_dob_missing')}</p>
           )}
         </div>
         <Button variant="outline" size="sm" onClick={onEnrol}>

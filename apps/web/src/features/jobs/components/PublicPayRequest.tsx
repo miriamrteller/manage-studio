@@ -179,9 +179,8 @@ export function PublicPayRequest({ token, result }: Props) {
               <span className="text-muted-foreground"> · {t('pages.pay.sign_later')}</span>
             </p>
           )}
-          {!awaitingWebhook && (
-            <BackToPortalButton variant={request.status === 'paid' ? 'primary' : 'secondary'} />
-          )}
+          {!awaitingWebhook &&
+            (request.status === 'paid' ? <BackToPortalButton variant="primary" /> : <BackToPortalButton asLink />)}
         </CardContent>
       </Card>
     </main>

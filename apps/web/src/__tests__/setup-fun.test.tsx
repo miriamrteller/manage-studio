@@ -42,7 +42,7 @@ import { CelebrationBanner, SetupGuideCard, useCelebrations } from '@/features/s
 import type { SetupGuide } from '@/features/setup-guide/hooks/useSetupGuide';
 
 function guideFor(facts = EMPTY_FACTS, skipped: string[] = []): SetupGuide {
-  const rows = buildSetupRows('generic', facts);
+  const rows = buildSetupRows(facts, { classes: false, projects: false, appointments: false });
   return {
     rows,
     facts,
@@ -83,7 +83,7 @@ afterEach(async () => {
 
 describe('progress and levels', () => {
   it('counts the set-up wizard as done', () => {
-    const fun = funProgress(setupProgress(buildSetupRows('generic', EMPTY_FACTS), []));
+    const fun = funProgress(setupProgress(buildSetupRows(EMPTY_FACTS, { classes: false, projects: false, appointments: false }), []));
     expect([fun.done, fun.total, fun.percent]).toEqual([1, 6, 17]);
     expect(fun.level).toBe('getting_started');
   });

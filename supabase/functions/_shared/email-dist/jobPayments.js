@@ -8,6 +8,8 @@
 import { quoteDepositMinor } from './quote-pricing.js';
 /** job_payment_requests.status. The database trigger enforces the moves between them. */
 export const JOB_PAYMENT_REQUEST_STATUSES = ['pending', 'sent', 'paid', 'cancelled', 'refunded_manual'];
+/** The deposit percent a package uses when it has not set its own (offerings.deposit_percent NULL). */
+export const USUAL_DEPOSIT_PERCENT = 30;
 /**
  * Split a total into a deposit of `depositPercent` (1–99) and the balance. The deposit uses the
  * one deposit rule (quoteDepositMinor), so a quote and a payment request for the same price

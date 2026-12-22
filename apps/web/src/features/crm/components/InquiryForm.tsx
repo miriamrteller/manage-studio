@@ -74,7 +74,8 @@ export function InquiryForm({
     setEmail((v) => v || invitedEmail);
   }, [invite.prefill]);
   // The class example only for studios that teach classes; a general one for everyone else.
-  const teachesClasses = (tenant?.profile?.teachesClasses ?? true) && tenant?.vertical !== 'photographer';
+  // The Classes tick decides, never the skin (audit N1).
+  const teachesClasses = tenant?.profile?.teachesClasses ?? true;
   const [status, setStatus] = useState<'idle' | 'sending' | 'sent' | 'error' | 'captcha' | 'answers' | 'spam' | 'own_email' | 'email'>('idle');
 
   // Embedded on a studio's own website: once sent, show the thank-you at the

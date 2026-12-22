@@ -162,7 +162,7 @@ export function useSetupGuide(): SetupGuide {
     [tenantId],
   );
 
-  const rows = buildSetupRows(tenant?.vertical, facts, modes);
+  const rows = buildSetupRows(facts, modes);
   const progress = setupProgress(rows, saved.skipped);
   const close = useCallback(() => {
     setPinned(false);

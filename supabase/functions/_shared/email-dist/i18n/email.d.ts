@@ -87,7 +87,8 @@ export declare function getEmailStringsValidated(language: unknown, templateName
  * photographers for a contract, every other studio for a neutral form.
  */
 export type FormDocumentKind = 'form' | 'health_declaration' | 'contract';
-export declare function formDocumentForVertical(vertical: string | null | undefined): FormDocumentKind;
+/** The studio's form, from its own Forms to sign setting (see formDocumentForStudio). */
+export declare function formDocumentForVertical(vertical: string | null | undefined, healthDeclarations?: boolean | null): FormDocumentKind;
 /**
  * Template strings with the document named for the studio's type: the base
  * strings say "form"; email-form-documents-*.json overrides the keys that name
@@ -100,5 +101,5 @@ export declare function getEmailStringsForDocument(language: Language, templateN
  * photographer overlay. Every other studio reads the base wording
  * (project for the studio, booking for the client).
  */
-export declare function getStudioEmailStrings(language: Language, templateName: EmailTemplateName, vertical: string | null | undefined): Record<string, unknown>;
+export declare function getStudioEmailStrings(language: Language, templateName: EmailTemplateName, vertical: string | null | undefined, healthDeclarations?: boolean | null): Record<string, unknown>;
 //# sourceMappingURL=email.d.ts.map

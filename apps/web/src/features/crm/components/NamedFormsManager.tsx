@@ -58,7 +58,11 @@ function useStudioQuestionChoices() {
   const tenant = useTenant();
   const { i18n } = useTranslation();
   const lang = languageOf(i18n.language);
-  const kind = leadFormKindFor(tenant?.vertical, tenant?.business_preset);
+  const kind = leadFormKindFor({
+    teachesClasses: tenant?.profile?.teachesClasses,
+    paymentFlow: tenant?.profile?.paymentFlow,
+    preset: tenant?.business_preset,
+  });
   const query = useQuery({
     queryKey: ['lead-form-config', tenant?.id],
     enabled: Boolean(tenant?.id),
