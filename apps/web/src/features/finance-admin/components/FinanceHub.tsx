@@ -1,9 +1,8 @@
 import { useMemo } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useQuery } from '@tanstack/react-query';
 import { formatCurrency } from '@shared/format';
-import { Button } from '@/components/ui/button';
 import { useTenant } from '@/hooks/useTenant';
 import { useHasFeature } from '@/hooks/useHasFeature';
 import { FEATURES } from '@shared/index';
@@ -20,7 +19,6 @@ import { currencyOf } from '@shared/currency';
 
 export function FinanceHub() {
   const { t, i18n } = useTranslation();
-  const navigate = useNavigate();
   const tenant = useTenant();
   const period = useFinancePeriodFromUrl();
   // Seasons and class enrolments follow the feature set: no "Levels, terms and sessions", no season notes.
@@ -72,15 +70,8 @@ export function FinanceHub() {
 
   return (
     <div className="space-y-8">
-      <section>
-        <h1 className="text-2xl font-bold text-primary mb-2">{t('finance.hub.title')}</h1>
-        <p className="text-gray-600">{t('finance.hub.description')}</p>
-      </section>
-
-      <div className="space-y-3 rounded border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900">
-        <p>{t('finance.disclaimer.management_pl')}</p>
-        <p>{t('finance.disclaimer.input_vat')}</p>
-      </div>
+      {/* The tabs' own line already says what this page is: the heading is for screen readers only. */}
+      <h1 className="sr-only">{t('finance.hub.title')}</h1>
 
       <FinancePeriodSelector />
 
@@ -172,20 +163,10 @@ export function FinanceHub() {
       </section>
       )}
 
-      <section className="grid grid-cols-1 md:grid-cols-2 gap-6">
-        <div className="card border border-gray-200 p-4 space-y-4">
-          <h3 className="text-lg font-semibold text-gray-900">{t('finance.hub.card_payments')}</h3>
-          <Button variant="primary" onClick={() => navigate('/admin/finance/payments')}>
-            {t('common.manage')} →
-          </Button>
-        </div>
-        <div className="card border border-gray-200 p-4 space-y-4">
-          <h3 className="text-lg font-semibold text-gray-900">{t('finance.hub.card_expenses')}</h3>
-          <Button variant="primary" onClick={() => navigate('/admin/finance/expenses')}>
-            {t('common.manage')} →
-          </Button>
-        </div>
-      </section>
+      {/* One short note for the accountant, at the end rather than before the figures. */}
+      <p className="text-xs text-muted-foreground">
+        {t('finance.disclaimer.management_pl')} {t('finance.disclaimer.input_vat')}
+      </p>
     </div>
   );
 }

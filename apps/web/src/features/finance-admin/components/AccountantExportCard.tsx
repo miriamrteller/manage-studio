@@ -16,6 +16,7 @@ import { downloadCsv } from '../lib/csvExport';
 import { datedCsvFilename } from '../lib/financeAdminUtils';
 import { csvT, useCsvLanguage } from '../lib/csvLanguage';
 import { CsvLanguageSelect } from './CsvLanguageSelect';
+import type { Language } from '@shared/i18n/languages';
 
 type PeriodChoice = AccountantPeriodKey | 'custom';
 
@@ -25,9 +26,11 @@ type PeriodChoice = AccountantPeriodKey | 'custom';
  * (from the studio's VAT reporting setting, itself prefilled "every 2 months"); everything
  * is editable and nothing blocks the download.
  */
-export function AccountantExportCard() {
+export function AccountantExportCard({ language: fixedLanguage }: { language?: Language } = {}) {
   const { t, i18n } = useTranslation();
-  const { language, setLanguage } = useCsvLanguage(i18n.language);
+  const own = useCsvLanguage(i18n.language);
+  // Inside the Export box the language is chosen there, once (audit C10).
+  const language = fixedLanguage ?? own.language;
   const tenant = useTenant();
   const ids = useId();
 
@@ -153,7 +156,7 @@ export function AccountantExportCard() {
           </select>
         </label>
 
-        <CsvLanguageSelect value={language} onChange={setLanguage} />
+        {!fixedLanguage && <CsvLanguageSelect value={language} onChange={own.setLanguage} />}
 
         <Button variant="outline" onClick={handleDownload} disabled={progress !== null}>
           {t('finance.accountant_export.download')}

@@ -81,6 +81,8 @@ export interface NavItem {
   needs?: ProfileGate;
   /** A new feature on the release list (features/whats-new/releases.ts): shown once it is out for the studio. */
   releaseId?: string;
+  /** A page that a released feature replaces: hidden once that feature is out for the studio (its address still works). */
+  retiredBy?: string;
   /** Show only when there is no studio (app.opalswift.com): e.g. the platform home at "/". */
   withoutStudioOnly?: boolean;
   /** Signed-out item that also works with no studio (app.opalswift.com): log in, sign up. */
@@ -399,6 +401,8 @@ export const navigationConfig: NavItem[] = [
   {
     path: '/admin/finance/accounts',
     labelKey: 'nav.billing',
+    // Payers are shown on each family's page once "one_families_list" is out (audit C2).
+    retiredBy: 'one_families_list',
     featureKey: FEATURES.people.families,
     requiredRoles: ['tenant_admin'],
     sectionKey: 'main',

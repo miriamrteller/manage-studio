@@ -9,6 +9,9 @@ import { refreshFamilyCaches } from '../lib/invalidateFamilyCaches';
 import { useTenant } from '@/hooks/useTenant';
 import { useQueryClient } from '@tanstack/react-query';
 import { friendlyError } from '@/lib/userError';
+import { useIsReleased } from '@/features/whats-new/useEarlyFeatures';
+import { BillingAccountDetail } from '@/features/billing/components/BillingAccountDetail';
+import { useFamilyBillingAccountIds } from '@/features/billing/hooks';
 
 interface FamilyDetailProps {
   id: string;
@@ -29,6 +32,9 @@ export function FamilyDetail({ id }: FamilyDetailProps) {
   const [saveError, setSaveError] = useState<string | null>(null);
 
   const { family, people, members, isLoading, error } = useFamilyDetail(id);
+  // One Families list (audit C2): who pays, and their invoice details, live on the family's page.
+  const showPayers = useIsReleased()('one_families_list');
+  const { data: billingAccountIds = [] } = useFamilyBillingAccountIds(id, showPayers);
 
   const [contactName, setContactName] = useState('');
   const [contactEmail, setContactEmail] = useState('');
@@ -201,6 +207,17 @@ export function FamilyDetail({ id }: FamilyDetailProps) {
           </ul>
         )}
       </section>
+
+      {showPayers && billingAccountIds.length > 0 && (
+        <section className="card space-y-3" aria-labelledby="family-payers-heading">
+          <h2 id="family-payers-heading" className="px-4 pt-4 font-semibold text-gray-700">
+            {t('pages.families.payment_section')}
+          </h2>
+          {billingAccountIds.map((billingId) => (
+            <BillingAccountDetail key={billingId} id={billingId} />
+          ))}
+        </section>
+      )}
 
       {/* Data retention note */}
       <p className="text-xs text-gray-400">{t('pages.families.data_retention_note')}</p>

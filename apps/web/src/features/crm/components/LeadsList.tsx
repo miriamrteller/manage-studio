@@ -1,4 +1,5 @@
-﻿import { useEffect, useMemo, useState, type FormEvent, type ReactNode } from 'react';
+﻿import { useBookingEnabled } from '@/features/scheduling/useBookingEnabled';
+import { useEffect, useMemo, useState, type FormEvent, type ReactNode } from 'react';
 import '@/styles/stack-on-phone.css';
 import { useWorkModes } from '@/hooks/useWorkModes';
 import { SendLeadLinkButton } from './SendLeadLinkButton';
@@ -180,11 +181,13 @@ export function LeadsList() {
   const canConvert = hasFeature(FEATURES.billing.quotes);
   // Without quotes, the next step emails the class list (Classes) or the booking page (Appointments).
   const { classes, appointments } = useWorkModes();
+  // The booking page says "no online bookings" when booking is off, so don't offer its link then (audit C7).
+  const bookingEnabled = useBookingEnabled();
   const linkKind: 'class_link' | 'booking_link' | null = canConvert
     ? null
     : classes
       ? 'class_link'
-      : appointments
+      : appointments && bookingEnabled !== false
         ? 'booking_link'
         : null;
   const [convertingId, setConvertingId] = useState<string | null>(null);

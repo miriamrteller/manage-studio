@@ -1448,13 +1448,12 @@ export const APP_PAGES: Record<string, AppPage> = {
      "Sent only to people who opted in to email marketing. The subject starts with \"פרסומת\" and an unsubscribe link is added automatically.",
      "We started your message with a greeting and your studio’s name. Write between them and change anything.",
      "Who will get this email?",
-     "Load the list below, uncheck anyone you want to skip, then send.",
-     "When you're ready, load the list to see who will receive this message.",
+     "Everyone on the list is ticked. Untick anyone you want to skip, then send.",
+     "Choose who to send to and the list shows here.",
      "Maximum … recipients per send. Narrow your selection.",
-     "See who will receive this",
      "Refresh list",
      "Send email",
-     "Load the list above to see who will receive this email before sending.",
+     "Choose who to send to above; the list loads by itself.",
      "Add a subject and message before sending.",
      "No one matches your current filters. Try adjusting recipients or filters, then refresh the list.",
      "Select at least one person to send to.",
@@ -1472,13 +1471,12 @@ export const APP_PAGES: Record<string, AppPage> = {
      "נשלח רק למי שהסכים לקבל דיוור בדוא\"ל. שורת הנושא מתחילה ב\"פרסומת\" ומתווסף קישור הסרה אוטומטית.",
      "פתחנו את ההודעה בברכה ובשם הסטודיו שלך. אפשר לכתוב ביניהם ולשנות הכול.",
      "למי נשלח האימייל?",
-     "טענו את הרשימה למטה, בטלו את הסימון של מי שלא צריך לקבל, ואז שלחו.",
-     "כשתהיו מוכנים, טענו את הרשימה כדי לראות מי יקבל את ההודעה.",
+     "כל מי שברשימה מסומן. בטלו את הסימון של מי שלא צריך לקבל, ואז שלחו.",
+     "בחרו למי לשלוח והרשימה תופיע כאן.",
      "מקסימום … נמענים לשליחה. צמצם את הבחירה.",
-     "ראה מי יקבל את זה",
      "רענון הרשימה",
      "שליחת האימייל",
-     "טענו את הרשימה למעלה כדי לראות למי יישלח האימייל לפני השליחה.",
+     "בחרו למעלה למי לשלוח; הרשימה נטענת לבד.",
      "יש להוסיף נושא והודעה לפני השליחה.",
      "אף אחד לא מתאים למסננים הנוכחיים. עדכנו את הנמענים או המסננים, ואז רעננו את הרשימה.",
      "יש לבחור לפחות אדם אחד לשליחה.",
@@ -1768,6 +1766,10 @@ export const APP_PAGES: Record<string, AppPage> = {
    {
     "part": "Admin classes list",
     "en": [
+     "More for …",
+     "Requirements",
+     "Email participants",
+     "… of … places taken",
      "See the students in …",
      "Students (…)",
      "Loading studio information...",
@@ -1780,21 +1782,23 @@ export const APP_PAGES: Record<string, AppPage> = {
      "Season",
      "No … yet",
      "Add your first … to make it available for enrolment.",
-     "Capacity",
-     "Requirements",
      "Register",
-     "Email the participants of …",
-     "Email participants",
      "Class Name",
      "Ages",
      "Time",
+     "Capacity",
      "Price",
      "Showing … of …",
      "Edit …",
+     "Delete this …",
      "Confirm Delete",
      "Are you sure you want to delete the class \"…\"?"
     ],
     "he": [
+     "עוד פעולות עבור …",
+     "דרישות",
+     "מייל למשתתפים",
+     "… מתוך … מקומות תפוסים",
      "התלמידים בחוג …",
      "תלמידים (…)",
      "טוען את פרטי הסטודיו...",
@@ -1807,17 +1811,15 @@ export const APP_PAGES: Record<string, AppPage> = {
      "עונה",
      "אין שיעורים עדיין",
      "הוסיפו את השיעור הראשון כדי לפתוח אותו להרשמה.",
-     "קיבולת",
-     "דרישות",
      "נוכחות",
-     "שליחת מייל למשתתפים ב…",
-     "מייל למשתתפים",
      "שם השיעור",
      "גילאים",
      "שעה",
+     "קיבולת",
      "מחיר",
      "מציג … מתוך …",
      "עריכת שיעור",
+     "מחיקת …",
      "אישור מחיקה",
      "האם אתה בטוח שברצונך למחוק את השיעור \"…\"?"
     ]
@@ -2419,9 +2421,6 @@ export const APP_PAGES: Record<string, AppPage> = {
     "part": "Finance hub",
     "en": [
      "Finance dashboard",
-     "Revenue, expenses, and outstanding payments for your studio.",
-     "Management P&L — not a tax return. Your accountant should validate figures.",
-     "Expense VAT is recorded for bookkeeping; reclaim rules are your accountant's domain.",
      "No active season — outstanding enrolments are not shown.",
      "Net revenue",
      "Net expenses",
@@ -2434,15 +2433,11 @@ export const APP_PAGES: Record<string, AppPage> = {
      "Payer",
      "Collect payment",
      "View students",
-     "Payments log",
-     "Manage",
-     "Expenses"
+     "Management P&L — not a tax return. Your accountant should validate figures.",
+     "Expense VAT is recorded for bookkeeping; reclaim rules are your accountant's domain."
     ],
     "he": [
      "לוח כספים",
-     "הכנסות, הוצאות ותשלומים ממתינים לסטודיו.",
-     "דוח ניהולי — לא דוח מס. רואה החשבון צריך לאמת המספרים.",
-     "מע״מ הוצאות מתועד לצורכי הנהלת חשבונות; כללי החזר הם בתחום רואה החשבון.",
      "אין עונה פעילה, ולכן הרשמות שממתינות לתשלום לא מוצגות.",
      "הכנסה נטו",
      "הוצאות נטו",
@@ -2455,9 +2450,8 @@ export const APP_PAGES: Record<string, AppPage> = {
      "משלם",
      "גביית תשלום",
      "צפייה בתלמידים",
-     "יומן תשלומים",
-     "ניהול",
-     "הוצאות"
+     "דוח ניהולי — לא דוח מס. רואה החשבון צריך לאמת המספרים.",
+     "מע״מ הוצאות מתועד לצורכי הנהלת חשבונות; כללי החזר הם בתחום רואה החשבון."
     ]
    },
    {
@@ -2766,8 +2760,9 @@ export const APP_PAGES: Record<string, AppPage> = {
     "en": [
      "Expenses",
      "Manage categories",
-     "Export CSV",
      "Add expense",
+     "Export CSV",
+     "Filters",
      "From",
      "To",
      "Category",
@@ -2782,8 +2777,9 @@ export const APP_PAGES: Record<string, AppPage> = {
     "he": [
      "הוצאות",
      "ניהול קטגוריות",
-     "ייצוא CSV",
      "הוספת הוצאה",
+     "ייצוא CSV",
+     "מסננים",
      "מ-",
      "עד",
      "קטגוריה",
@@ -2838,12 +2834,16 @@ export const APP_PAGES: Record<string, AppPage> = {
     ]
    },
    {
-    "part": "Csv language select",
+    "part": "Export panel",
     "en": [
-     "File language"
+     "Export",
+     "Which file",
+     "Download"
     ],
     "he": [
-     "שפת הקובץ"
+     "ייצוא",
+     "איזה קובץ",
+     "הורדה"
     ]
    },
    {
@@ -2868,6 +2868,15 @@ export const APP_PAGES: Record<string, AppPage> = {
     "he": [
      "מסמך שהפיק …",
      "(המקור ללא מסמך)"
+    ]
+   },
+   {
+    "part": "Csv language select",
+    "en": [
+     "File language"
+    ],
+    "he": [
+     "שפת הקובץ"
     ]
    }
   ]
@@ -3251,13 +3260,17 @@ export const APP_PAGES: Record<string, AppPage> = {
     "part": "Payments log",
     "en": [
      "Payments received",
-     "Export CSV",
+     "Payments list (CSV)",
+     "For your accountant",
+     "Filters",
      "Loading payments…",
      "No payments match your filters."
     ],
     "he": [
      "תשלומים שהתקבלו",
-     "ייצוא CSV",
+     "רשימת התשלומים (CSV)",
+     "לרואה החשבון",
+     "מסננים",
      "טוען תשלומים…",
      "אין תשלומים התואמים לסינון."
     ]
@@ -3363,7 +3376,6 @@ export const APP_PAGES: Record<string, AppPage> = {
     "en": [
      "No payments in this period.",
      "Couldn't prepare the file. Try again.",
-     "For your accountant",
      "Every payment and refund in the period, with its tax document (type, number, link) or why there is none, and the VAT from the document issued.",
      "Period",
      "Custom dates",
@@ -3379,7 +3391,6 @@ export const APP_PAGES: Record<string, AppPage> = {
     "he": [
      "אין תשלומים בתקופה הזו.",
      "לא הצלחנו להכין את הקובץ. נסו שוב.",
-     "לרואה החשבון",
      "כל התשלומים וההחזרים בתקופה, עם מסמך המס (סוג, מספר, קישור) או הסיבה שאין, והמע\"מ לפי המסמך שהופק.",
      "תקופה",
      "תאריכים אחרים",
@@ -3394,12 +3405,16 @@ export const APP_PAGES: Record<string, AppPage> = {
     ]
    },
    {
-    "part": "Csv language select",
+    "part": "Export panel",
     "en": [
-     "File language"
+     "Export",
+     "Which file",
+     "Download"
     ],
     "he": [
-     "שפת הקובץ"
+     "ייצוא",
+     "איזה קובץ",
+     "הורדה"
     ]
    },
    {
@@ -3495,6 +3510,15 @@ export const APP_PAGES: Record<string, AppPage> = {
     ],
     "he": [
      "מסמך שהפיק …"
+    ]
+   },
+   {
+    "part": "Csv language select",
+    "en": [
+     "File language"
+    ],
+    "he": [
+     "שפת הקובץ"
     ]
    },
    {
@@ -4012,13 +4036,12 @@ export const APP_PAGES: Record<string, AppPage> = {
      "Sent only to people who opted in to email marketing. The subject starts with \"פרסומת\" and an unsubscribe link is added automatically.",
      "We started your message with a greeting and your studio’s name. Write between them and change anything.",
      "Who will get this email?",
-     "Load the list below, uncheck anyone you want to skip, then send.",
-     "When you're ready, load the list to see who will receive this message.",
+     "Everyone on the list is ticked. Untick anyone you want to skip, then send.",
+     "Choose who to send to and the list shows here.",
      "Maximum … recipients per send. Narrow your selection.",
-     "See who will receive this",
      "Refresh list",
      "Send email",
-     "Load the list above to see who will receive this email before sending.",
+     "Choose who to send to above; the list loads by itself.",
      "Add a subject and message before sending.",
      "No one matches your current filters. Try adjusting recipients or filters, then refresh the list.",
      "Select at least one person to send to.",
@@ -4036,13 +4059,12 @@ export const APP_PAGES: Record<string, AppPage> = {
      "נשלח רק למי שהסכים לקבל דיוור בדוא\"ל. שורת הנושא מתחילה ב\"פרסומת\" ומתווסף קישור הסרה אוטומטית.",
      "פתחנו את ההודעה בברכה ובשם הסטודיו שלך. אפשר לכתוב ביניהם ולשנות הכול.",
      "למי נשלח האימייל?",
-     "טענו את הרשימה למטה, בטלו את הסימון של מי שלא צריך לקבל, ואז שלחו.",
-     "כשתהיו מוכנים, טענו את הרשימה כדי לראות מי יקבל את ההודעה.",
+     "כל מי שברשימה מסומן. בטלו את הסימון של מי שלא צריך לקבל, ואז שלחו.",
+     "בחרו למי לשלוח והרשימה תופיע כאן.",
      "מקסימום … נמענים לשליחה. צמצם את הבחירה.",
-     "ראה מי יקבל את זה",
      "רענון הרשימה",
      "שליחת האימייל",
-     "טענו את הרשימה למעלה כדי לראות למי יישלח האימייל לפני השליחה.",
+     "בחרו למעלה למי לשלוח; הרשימה נטענת לבד.",
      "יש להוסיף נושא והודעה לפני השליחה.",
      "אף אחד לא מתאים למסננים הנוכחיים. עדכנו את הנמענים או המסננים, ואז רעננו את הרשימה.",
      "יש לבחור לפחות אדם אחד לשליחה.",
@@ -4191,18 +4213,9 @@ export const APP_PAGES: Record<string, AppPage> = {
   "kind": "admin",
   "parts": [
    {
-    "part": "Lead forms page",
-    "en": [
-     "Back to Get leads"
-    ],
-    "he": [
-     "חזרה להשגת לידים"
-    ]
-   },
-   {
     "part": "Named forms manager",
     "en": [
-     "Forms",
+     "Enquiry forms",
      "Help: …",
      "Every lead shows which form it came from, so you can see which class, event or campaign brought it in. Each form can also ask its own extra questions.",
      "Make a form for one class, event or campaign, with its own link and QR code. Your general form at /inquire stays as it is.",
@@ -4238,7 +4251,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "Saving..."
     ],
     "he": [
-     "טפסים",
+     "טפסי פנייה",
      "עזרה: …",
      "כל ליד מראה מאיזה טופס הגיע, כך שרואים איזה חוג, אירוע או קמפיין הביא אותו. כל טופס יכול גם לשאול שאלות נוספות משלו.",
      "צרו טופס לחוג, לאירוע או לקמפיין אחד, עם קישור וקוד QR משלו. הטופס הכללי שלכם ב-/inquire נשאר כמו שהוא.",
@@ -4438,7 +4451,7 @@ export const APP_PAGES: Record<string, AppPage> = {
     "en": [
      "Get leads",
      "Forms and help",
-     "Forms",
+     "Enquiry forms",
      "Make enquiry forms for different classes or events, each with its own link.",
      "How leads work",
      "Step by step: where leads come from and what to do with them."
@@ -4446,7 +4459,7 @@ export const APP_PAGES: Record<string, AppPage> = {
     "he": [
      "קבלת לידים",
      "טפסים ועזרה",
-     "טפסים",
+     "טפסי פנייה",
      "יצירת טפסי פנייה לחוגים או לאירועים שונים, לכל אחד קישור משלו.",
      "איך לידים עובדים",
      "צעד אחר צעד: מאיפה מגיעים לידים ומה עושים איתם."
@@ -4461,6 +4474,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "Get your first leads",
      "… of … done",
      "Hide this list",
+     "See the steps",
      "(optional)"
     ],
     "he": [
@@ -4470,6 +4484,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "הלידים הראשונים שלכם",
      "… מתוך … בוצעו",
      "הסתרת הרשימה",
+     "הצגת השלבים",
      "(לא חובה)"
     ]
    },
@@ -4636,13 +4651,11 @@ export const APP_PAGES: Record<string, AppPage> = {
    {
     "part": "Leads help page",
     "en": [
-     "Back to Get leads",
      "How leads work",
      "A lead is someone who asked about your studio but has not signed up yet. Here is how they reach you and how to follow up.",
      "Questions? Write to hello@opalswift.com."
     ],
     "he": [
-     "חזרה להשגת לידים",
      "איך לידים עובדים",
      "ליד הוא מי ששאל על הסטודיו אבל עוד לא נרשם. כך הם מגיעים אליכם וכך עוקבים אחריהם.",
      "שאלות? כתבו ל-hello@opalswift.com."
@@ -4943,17 +4956,19 @@ export const APP_PAGES: Record<string, AppPage> = {
     "en": [
      "Tick …",
      "Expand row",
+     "No emails",
+     "Contact",
      "Classes",
      "Guardian",
-     "Notifications",
      "Details"
     ],
     "he": [
      "סימון …",
      "פתיחת השורה",
+     "ללא מיילים",
+     "פרטי קשר",
      "כיתות",
      "אפוטרופוס",
-     "התראות",
      "פרטים"
     ]
    },
@@ -5494,7 +5509,6 @@ export const APP_PAGES: Record<string, AppPage> = {
      "Not enrolled in any classes"
     ],
     "he": [
-     "פרטי קשר",
      "אין פרטי קשר",
      "לא רשום לאף כיתה"
     ]
@@ -5998,13 +6012,12 @@ export const APP_PAGES: Record<string, AppPage> = {
      "Sent only to people who opted in to email marketing. The subject starts with \"פרסומת\" and an unsubscribe link is added automatically.",
      "We started your message with a greeting and your studio’s name. Write between them and change anything.",
      "Who will get this email?",
-     "Load the list below, uncheck anyone you want to skip, then send.",
-     "When you're ready, load the list to see who will receive this message.",
+     "Everyone on the list is ticked. Untick anyone you want to skip, then send.",
+     "Choose who to send to and the list shows here.",
      "Maximum … recipients per send. Narrow your selection.",
-     "See who will receive this",
      "Refresh list",
      "Send email",
-     "Load the list above to see who will receive this email before sending.",
+     "Choose who to send to above; the list loads by itself.",
      "Add a subject and message before sending.",
      "No one matches your current filters. Try adjusting recipients or filters, then refresh the list.",
      "Select at least one person to send to.",
@@ -6022,13 +6035,12 @@ export const APP_PAGES: Record<string, AppPage> = {
      "נשלח רק למי שהסכים לקבל דיוור בדוא\"ל. שורת הנושא מתחילה ב\"פרסומת\" ומתווסף קישור הסרה אוטומטית.",
      "פתחנו את ההודעה בברכה ובשם הסטודיו שלך. אפשר לכתוב ביניהם ולשנות הכול.",
      "למי נשלח האימייל?",
-     "טענו את הרשימה למטה, בטלו את הסימון של מי שלא צריך לקבל, ואז שלחו.",
-     "כשתהיו מוכנים, טענו את הרשימה כדי לראות מי יקבל את ההודעה.",
+     "כל מי שברשימה מסומן. בטלו את הסימון של מי שלא צריך לקבל, ואז שלחו.",
+     "בחרו למי לשלוח והרשימה תופיע כאן.",
      "מקסימום … נמענים לשליחה. צמצם את הבחירה.",
-     "ראה מי יקבל את זה",
      "רענון הרשימה",
      "שליחת האימייל",
-     "טענו את הרשימה למעלה כדי לראות למי יישלח האימייל לפני השליחה.",
+     "בחרו למעלה למי לשלוח; הרשימה נטענת לבד.",
      "יש להוסיף נושא והודעה לפני השליחה.",
      "אף אחד לא מתאים למסננים הנוכחיים. עדכנו את הנמענים או המסננים, ואז רעננו את הרשימה.",
      "יש לבחור לפחות אדם אחד לשליחה.",
@@ -6399,6 +6411,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "No students linked to this family.",
      "Guardians & Members",
      "No guardian records found.",
+     "Who pays",
      "Family records cannot be deleted. To have a family's details removed, contact support."
     ],
     "he": [
@@ -6410,6 +6423,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "אין תלמידים מקושרים למשפחה זו.",
      "הורים וחברים",
      "לא נמצאו רשומות אפוטרופוס.",
+     "מי משלם",
      "לא ניתן למחוק רשומות משפחה. כדי להסיר את פרטי המשפחה, פנו לתמיכה."
     ]
    },
@@ -6456,6 +6470,25 @@ export const APP_PAGES: Record<string, AppPage> = {
     ]
    },
    {
+    "part": "Billing account detail",
+    "en": [
+     "Something went wrong on our side. Try again in a minute.",
+     "Unnamed payer",
+     "Saved card",
+     "No saved card",
+     "Business name (for invoices)",
+     "Business tax ID (ח.פ / ע.מ)"
+    ],
+    "he": [
+     "משהו השתבש אצלנו. נסו שוב בעוד דקה.",
+     "משלם ללא שם",
+     "כרטיס שמור",
+     "אין כרטיס שמור",
+     "שם העסק (לחשבוניות)",
+     "מספר עוסק / ח.פ"
+    ]
+   },
+   {
     "part": "Notification blast form",
     "shared": true,
     "en": [
@@ -6469,13 +6502,12 @@ export const APP_PAGES: Record<string, AppPage> = {
      "Sent only to people who opted in to email marketing. The subject starts with \"פרסומת\" and an unsubscribe link is added automatically.",
      "We started your message with a greeting and your studio’s name. Write between them and change anything.",
      "Who will get this email?",
-     "Load the list below, uncheck anyone you want to skip, then send.",
-     "When you're ready, load the list to see who will receive this message.",
+     "Everyone on the list is ticked. Untick anyone you want to skip, then send.",
+     "Choose who to send to and the list shows here.",
      "Maximum … recipients per send. Narrow your selection.",
-     "See who will receive this",
      "Refresh list",
      "Send email",
-     "Load the list above to see who will receive this email before sending.",
+     "Choose who to send to above; the list loads by itself.",
      "Add a subject and message before sending.",
      "No one matches your current filters. Try adjusting recipients or filters, then refresh the list.",
      "Select at least one person to send to.",
@@ -6493,18 +6525,28 @@ export const APP_PAGES: Record<string, AppPage> = {
      "נשלח רק למי שהסכים לקבל דיוור בדוא\"ל. שורת הנושא מתחילה ב\"פרסומת\" ומתווסף קישור הסרה אוטומטית.",
      "פתחנו את ההודעה בברכה ובשם הסטודיו שלך. אפשר לכתוב ביניהם ולשנות הכול.",
      "למי נשלח האימייל?",
-     "טענו את הרשימה למטה, בטלו את הסימון של מי שלא צריך לקבל, ואז שלחו.",
-     "כשתהיו מוכנים, טענו את הרשימה כדי לראות מי יקבל את ההודעה.",
+     "כל מי שברשימה מסומן. בטלו את הסימון של מי שלא צריך לקבל, ואז שלחו.",
+     "בחרו למי לשלוח והרשימה תופיע כאן.",
      "מקסימום … נמענים לשליחה. צמצם את הבחירה.",
-     "ראה מי יקבל את זה",
      "רענון הרשימה",
      "שליחת האימייל",
-     "טענו את הרשימה למעלה כדי לראות למי יישלח האימייל לפני השליחה.",
+     "בחרו למעלה למי לשלוח; הרשימה נטענת לבד.",
      "יש להוסיף נושא והודעה לפני השליחה.",
      "אף אחד לא מתאים למסננים הנוכחיים. עדכנו את הנמענים או המסננים, ואז רעננו את הרשימה.",
      "יש לבחור לפחות אדם אחד לשליחה.",
      "יותר מדי נמענים (מקסימום …). צמצם את הבחירה ורענן את הרשימה.",
      "לשלוח ל-… נמענים?"
+    ]
+   },
+   {
+    "part": "Billing account edit form",
+    "en": [
+     "Edit Billing Account",
+     "Only when the payer wants invoices in a business name. Leave empty for private payers."
+    ],
+    "he": [
+     "עריכת חשבון תשלום",
+     "רק כשהמשלם רוצה חשבונית על שם עסק. להשאיר ריק עבור משלמים פרטיים."
     ]
    },
    {
@@ -6732,13 +6774,12 @@ export const APP_PAGES: Record<string, AppPage> = {
      "Message",
      "We started your message with a greeting and your studio’s name. Write between them and change anything.",
      "Who will get this email?",
-     "Load the list below, uncheck anyone you want to skip, then send.",
-     "When you're ready, load the list to see who will receive this message.",
+     "Everyone on the list is ticked. Untick anyone you want to skip, then send.",
+     "Choose who to send to and the list shows here.",
      "Maximum … recipients per send. Narrow your selection.",
-     "See who will receive this",
      "Refresh list",
      "Send email",
-     "Load the list above to see who will receive this email before sending.",
+     "Choose who to send to above; the list loads by itself.",
      "Add a subject and message before sending.",
      "No one matches your current filters. Try adjusting recipients or filters, then refresh the list.",
      "Select at least one person to send to.",
@@ -6763,13 +6804,12 @@ export const APP_PAGES: Record<string, AppPage> = {
      "הודעה",
      "פתחנו את ההודעה בברכה ובשם הסטודיו שלך. אפשר לכתוב ביניהם ולשנות הכול.",
      "למי נשלח האימייל?",
-     "טענו את הרשימה למטה, בטלו את הסימון של מי שלא צריך לקבל, ואז שלחו.",
-     "כשתהיו מוכנים, טענו את הרשימה כדי לראות מי יקבל את ההודעה.",
+     "כל מי שברשימה מסומן. בטלו את הסימון של מי שלא צריך לקבל, ואז שלחו.",
+     "בחרו למי לשלוח והרשימה תופיע כאן.",
      "מקסימום … נמענים לשליחה. צמצם את הבחירה.",
-     "ראה מי יקבל את זה",
      "רענון הרשימה",
      "שליחת האימייל",
-     "טענו את הרשימה למעלה כדי לראות למי יישלח האימייל לפני השליחה.",
+     "בחרו למעלה למי לשלוח; הרשימה נטענת לבד.",
      "יש להוסיף נושא והודעה לפני השליחה.",
      "אף אחד לא מתאים למסננים הנוכחיים. עדכנו את הנמענים או המסננים, ואז רעננו את הרשימה.",
      "יש לבחור לפחות אדם אחד לשליחה.",
@@ -6812,6 +6852,23 @@ export const APP_PAGES: Record<string, AppPage> = {
      "ימים בלי שיעור מלבד החגים, למשל שושן פורים בירושלים או יום חופש.",
      "הסרת …",
      "הוספת תאריך"
+    ]
+   },
+   {
+    "part": "Automatic email settings",
+    "en": [
+     "Emails your clients get automatically, in your studio's language. Switch off any you don't want.",
+     "Review link",
+     "Where clients leave a review, for example your Google reviews link. Without a link, this email isn't sent.",
+     "Enter a full link starting with https://",
+     "Saved!"
+    ],
+    "he": [
+     "מיילים שהלקוחות מקבלים אוטומטית, בשפת הסטודיו. אפשר לכבות כל מייל שלא צריך.",
+     "קישור לחוות דעת",
+     "המקום שבו לקוחות כותבים חוות דעת, למשל הקישור לביקורות שלכם בגוגל. בלי קישור, המייל הזה לא נשלח.",
+     "יש להזין קישור מלא שמתחיל ב-https://",
+     "נשמר!"
     ]
    },
    {
@@ -7023,13 +7080,9 @@ export const APP_PAGES: Record<string, AppPage> = {
    {
     "part": "Job gallery link",
     "en": [
-     "Visible to the client",
-     "Not visible to the client yet",
      "Open the gallery for …"
     ],
     "he": [
-     "גלוי ללקוח",
-     "עדיין לא גלוי ללקוח",
      "פתיחת הגלריה של …"
     ]
    },
@@ -7439,6 +7492,29 @@ export const APP_PAGES: Record<string, AppPage> = {
     ]
    },
    {
+    "part": "Job gallery gate",
+    "en": [
+     "Released",
+     "Locked",
+     "No gallery link yet. Paste it above; the client sees it once everything is paid.",
+     "Released manually — the client can open the gallery even with an outstanding balance.",
+     "All requests paid — the client can open the gallery.",
+     "Hidden from the client until … outstanding is paid.",
+     "Lock again",
+     "Release anyway"
+    ],
+    "he": [
+     "משוחרר",
+     "נעול",
+     "עדיין אין קישור לגלריה. הדביקו אותו למעלה; הלקוח יראה אותו אחרי שהכול שולם.",
+     "שוחרר ידנית — הלקוח יכול לפתוח את הגלריה גם עם יתרה פתוחה.",
+     "כל הבקשות שולמו — הלקוח יכול לפתוח את הגלריה.",
+     "מוסתר מהלקוח עד לתשלום היתרה של ….",
+     "נעילה מחדש",
+     "שחרור בכל זאת"
+    ]
+   },
+   {
     "part": "Edit email section",
     "shared": true,
     "en": [
@@ -7472,29 +7548,6 @@ export const APP_PAGES: Record<string, AppPage> = {
      "… לא גובה תשלום בכרטיס אונליין עבור הבקשה הזו. אנא שלמו ישירות ל…, בהעברה בנקאית או כפי שסוכם.",
      "בקשת התשלום הזו כבר אינה פתוחה.",
      "דף התשלום בכרטיס לא נפתח כרגע. אפשר לנסות שוב בעוד כמה דקות, או לפנות ל… ולשלם בדרך אחרת, למשל בהעברה בנקאית, או כפי שסוכם."
-    ]
-   },
-   {
-    "part": "Job gallery gate",
-    "en": [
-     "Released",
-     "Locked",
-     "No gallery URL on this job yet. Paste it on the job page; it is shown to the client only once all requests are paid.",
-     "Released manually — the client can open the gallery even with an outstanding balance.",
-     "All requests paid — the client can open the gallery.",
-     "Hidden from the client until … outstanding is paid.",
-     "Lock again",
-     "Release anyway"
-    ],
-    "he": [
-     "משוחרר",
-     "נעול",
-     "עדיין אין קישור לגלריה בצילום זה. הדביקו אותו בדף הצילום; הוא יוצג ללקוח רק לאחר שכל הבקשות שולמו.",
-     "שוחרר ידנית — הלקוח יכול לפתוח את הגלריה גם עם יתרה פתוחה.",
-     "כל הבקשות שולמו — הלקוח יכול לפתוח את הגלריה.",
-     "מוסתר מהלקוח עד לתשלום היתרה של ….",
-     "נעילה מחדש",
-     "שחרור בכל זאת"
     ]
    },
    {
@@ -7732,7 +7785,8 @@ export const APP_PAGES: Record<string, AppPage> = {
      "Client",
      "Total",
      "Project date",
-     "Valid until"
+     "Valid until",
+     "Automatic emails are now under Notifications › Automatic emails"
     ],
     "he": [
      "הצעות מחיר",
@@ -7743,7 +7797,8 @@ export const APP_PAGES: Record<string, AppPage> = {
      "לקוח",
      "סה״כ",
      "תאריך הפרויקט",
-     "בתוקף עד"
+     "בתוקף עד",
+     "המיילים האוטומטיים נמצאים עכשיו בהתראות › מיילים אוטומטיים"
     ]
    },
    {
@@ -9606,7 +9661,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "Signed details",
      "Signed details of …",
      "Details",
-     "Forms",
+     "Forms to sign",
      "Manage form templates and view signed forms.",
      "All active classes use the same form for now. Choosing a different form for each class is coming later.",
      "The forms could not be loaded. Refresh the page to try again.",
@@ -9646,7 +9701,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "פרטי החותם/ת",
      "פרטי החתימה של …",
      "פרטים",
-     "טפסים",
+     "טפסים לחתימה",
      "ניהול תבניות טפסים וצפייה בטפסים חתומים.",
      "כל השיעורים הפעילים חולקים תבנית טופס זו. הקצאת תבנית לכל שיעור בנפרד זמינה בגרסה הבאה.",
      "לא הצלחנו לטעון את הטפסים. רעננו את הדף כדי לנסות שוב.",
@@ -14800,7 +14855,7 @@ export const SKIN_WORDING: Record<string, { en: Record<string, string>; he: Reco
    "Season": "Period",
    "No forms match the current filters.": "No contracts match the current filters.",
    "No signed forms yet.": "No signed contracts yet.",
-   "Forms": "Contracts",
+   "Forms to sign": "Contracts",
    "Manage form templates and view signed forms.": "Manage contract templates and view signed contracts.",
    "All active classes use the same form for now. Choosing a different form for each class is coming later.": "All packages share this contract template. Client name, shoot date, location, package and price are filled in from each shoot.",
    "No forms yet. Create one to get started.": "No contract templates yet. Create one to get started.",
@@ -14925,7 +14980,7 @@ export const SKIN_WORDING: Record<string, { en: Record<string, string>; he: Reco
    "עונה": "תקופה",
    "לא נמצאו טפסים התואמים את הסינון.": "לא נמצאו חוזים התואמים את הסינון.",
    "אין טפסים חתומים עדיין.": "אין חוזים חתומים עדיין.",
-   "טפסים": "חוזים",
+   "טפסים לחתימה": "חוזים",
    "ניהול תבניות טפסים וצפייה בטפסים חתומים.": "ניהול תבניות חוזה וצפייה בחוזים חתומים.",
    "כל השיעורים הפעילים חולקים תבנית טופס זו. הקצאת תבנית לכל שיעור בנפרד זמינה בגרסה הבאה.": "כל החבילות משתמשות בתבנית חוזה זו. שם הלקוח, תאריך הצילום, המיקום, החבילה והמחיר מתמלאים מפרטי כל צילום.",
    "אין עדיין טפסים. צרו טופס כדי להתחיל.": "אין תבניות חוזה עדיין. צרו אחת כדי להתחיל.",

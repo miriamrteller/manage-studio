@@ -178,13 +178,16 @@ export function NotificationBlastForm({ onSentSuccess }: NotificationBlastFormPr
     setSendSuccess(null);
   };
 
-  const handlePreview = async () => {
-    setActionError(null);
-    setPreviewError(null);
-    setSendSuccess(null);
-
+  // Each load gets a number, so an older answer never replaces a newer list.
+  const previewSeq = useRef(0);
+  const handlePreview = async ({ silent = false }: { silent?: boolean } = {}) => {
     const values = form.getValues();
     const parsed = notificationBlastPreviewSchema.safeParse(values);
+    // Loading by itself (audit C12): wait quietly until the recipients are chosen.
+    if (silent && !parsed.success) return;
+    setActionError(null);
+    setPreviewError(null);
+    if (!silent) setSendSuccess(null);
     if (!parsed.success) {
       for (const issue of parsed.error.issues) {
         const field = issue.path[0];
@@ -201,22 +204,37 @@ export function NotificationBlastForm({ onSentSuccess }: NotificationBlastFormPr
       return;
     }
 
-    resetPreview();
-
+    const seq = ++previewSeq.current;
     try {
       const rows = await previewRecipients(parsed.data);
+      if (seq !== previewSeq.current || !mounted.current) return;
       setPreviewRows(rows);
       setSelectedRecipientEmails(
         new Set(rows.map((row) => normalizeRecipientEmail(row.recipient_email))),
       );
       setPreviewValidated(true);
+      setAccountExclusion(null);
       if (parsed.data.scope === 'account' && parsed.data.accountId) {
         setAccountExclusion(await explainAccountExclusion(parsed.data.accountId, form.getValues('purpose') ?? 'service'));
       }
     } catch (error) {
+      if (seq !== previewSeq.current) return;
       setPreviewError(friendlyError(error, t, 'pages.notifications.error_generic'));
     }
   };
+
+  // The list loads as soon as the recipients are chosen, everyone ticked; untick to skip (audit C12).
+  const [watchScope, watchCategory, watchOffering, watchAccount, watchPurpose] = form.watch([
+    'scope',
+    'categoryId',
+    'offeringId',
+    'accountId',
+    'purpose',
+  ]);
+  useEffect(() => {
+    void handlePreview({ silent: true });
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- reload only when the recipients change
+  }, [watchScope, watchCategory, watchOffering, watchAccount, watchPurpose]);
 
   const handleSend = async () => {
     setActionError(null);
@@ -400,7 +418,7 @@ export function NotificationBlastForm({ onSentSuccess }: NotificationBlastFormPr
             error={form.formState.errors.subject?.message}
             maxLength={200}
             required
-            {...form.register('subject', { onChange: () => resetPreview() })}
+            {...form.register('subject')}
           />
 
           <div className="space-y-1">
@@ -412,7 +430,7 @@ export function NotificationBlastForm({ onSentSuccess }: NotificationBlastFormPr
               className="form-input w-full min-h-[160px]"
               maxLength={5000}
               aria-describedby={bodyTemplate ? 'blast-body-hint' : undefined}
-              {...form.register('body', { onChange: () => resetPreview() })}
+              {...form.register('body')}
             />
             {bodyTemplate && (
               <p id="blast-body-hint" className="text-xs text-muted-foreground">
@@ -468,13 +486,11 @@ export function NotificationBlastForm({ onSentSuccess }: NotificationBlastFormPr
           <Button
             type="button"
             variant="outline"
-            onClick={handlePreview}
+            onClick={() => void handlePreview()}
             isLoading={isPreviewing}
             disabled={isPreviewing || isSending}
           >
-            {previewRows === null
-              ? t('pages.notifications.preview_button')
-              : t('pages.notifications.preview_button_update')}
+            {t('pages.notifications.preview_button_update')}
           </Button>
 
           <div className="space-y-2 border-t border-gray-100 pt-4">

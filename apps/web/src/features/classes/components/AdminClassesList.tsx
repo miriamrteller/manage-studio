@@ -1,10 +1,11 @@
 import { Fragment, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Link, useNavigate } from 'react-router-dom';
+import { useNavigate } from 'react-router-dom';
 import { fetchClassCounts } from '../moveStudents';
 import { formatTime } from '@shared/format';
 import { formatOfferingPrice } from '@/lib/formatOfferingPrice';
 import { Button } from '@/components/ui/button';
+import { MoreMenu } from '@/components/ui/more-menu';
 import { EmptyState } from '@/components/shared';
 import { FilterMultiSelect, ListSearchInput, SortableHeader, type FilterOption } from '@/components/shared/table';
 import { useTenant } from '@/hooks/useTenant';
@@ -70,6 +71,29 @@ export function AdminClassesList() {
     queryFn: () => fetchClassCounts(tenant!.id),
     enabled: Boolean(tenant?.id),
   });
+  // Each class row keeps its two everyday buttons, Register and Students; the rest is under More (audit C4).
+  const moreMenu = (classItem: { id: string; name: string }) => (
+    <MoreMenu
+      label={t('pages.admin_classes.more_label', { name: classItem.name })}
+      items={[
+        { label: t('common.edit'), onSelect: () => setEditingClass(classItem as Offering) },
+        {
+          label: t('pages.admin_classes.requirements_button'),
+          onSelect: () => setExpandedClassId(expandedClassId === classItem.id ? null : classItem.id),
+        },
+        {
+          label: t('pages.admin_classes.email_class'),
+          onSelect: () => navigate(`/admin/people/notifications?offering=${encodeURIComponent(classItem.id)}`),
+        },
+      ]}
+    />
+  );
+  const placesTaken = (classItem: { id: string; max_capacity: number }) =>
+    t('pages.admin_classes.places_taken', {
+      taken: classCounts.data?.get(classItem.id) ?? 0,
+      capacity: classItem.max_capacity,
+    });
+
   const studentsButton = (classItem: { id: string; name: string }) => (
     <Button
       variant="primary"
@@ -321,21 +345,9 @@ export function AdminClassesList() {
                   {classItem.location ? ` · ${classItem.location}` : ''}
                 </p>
                 <p className="text-sm text-gray-700">
-                  {t(`form.class.status_${classItem.status}`)} · {t('pages.classes.capacity')}: {classItem.max_capacity}
+                  {t(`form.class.status_${classItem.status}`)} · {placesTaken(classItem)}
                 </p>
                 <div className="flex flex-wrap gap-2 pt-1">
-                  {studentsButton(classItem)}
-                  <Button variant="secondary" size="sm" onClick={() => setEditingClass(classItem as Offering)}>
-                    {t('common.edit')}
-                  </Button>
-                  <Button
-                    variant="outline"
-                    size="sm"
-                    onClick={() => setExpandedClassId(expandedClassId === classItem.id ? null : classItem.id)}
-                    aria-expanded={expandedClassId === classItem.id}
-                  >
-                    {t('pages.admin_classes.requirements_button')}
-                  </Button>
                   <Button
                     variant="outline"
                     size="sm"
@@ -344,16 +356,8 @@ export function AdminClassesList() {
                   >
                     {t('attendance.register.button')}
                   </Button>
-                  <Link
-                    to={`/admin/people/notifications?offering=${encodeURIComponent(classItem.id)}`}
-                    className="inline-flex items-center rounded-[var(--radius-button)] border border-[var(--border-hairline)] px-3 py-1 text-sm whitespace-nowrap text-[var(--color-text-primary)] hover:bg-[var(--tint-primary-05)] focus-visible:outline-2 outline-offset-2"
-                    aria-label={t('pages.admin_classes.email_class_label', { name: classItem.name })}
-                  >
-                    {t('pages.admin_classes.email_class')}
-                  </Link>
-                  <Button variant="destructive" size="sm" onClick={() => setDeleteConfirmId(classItem.id)}>
-                    {t('common.delete')}
-                  </Button>
+                  {studentsButton(classItem)}
+                  {moreMenu(classItem)}
                 </div>
                 {expandedClassId === classItem.id && (
                   <ClassRequirementsPanel
@@ -453,7 +457,7 @@ export function AdminClassesList() {
                       {formatTime(classItem.end_time, i18n.language)}
                     </bdi>
                   </td>
-                  <td className="px-4 py-3">{classItem.max_capacity}</td>
+                  <td className="px-4 py-3">{placesTaken(classItem)}</td>
                   <td className="px-4 py-3">
                     {tenant &&
                       formatOfferingPrice(
@@ -469,28 +473,6 @@ export function AdminClassesList() {
                   </td>
                   <td className="px-4 py-3">
                     <div className="flex justify-center gap-2">
-                      {studentsButton(classItem)}
-                      <Button
-                        variant="secondary"
-                        size="sm"
-                        onClick={() => setEditingClass(classItem as Offering)}
-                        title={t('common.edit')}
-                      >
-                        {t('common.edit')}
-                      </Button>
-                      <Button
-                        variant="outline"
-                        size="sm"
-                        onClick={() =>
-                          setExpandedClassId(
-                            expandedClassId === classItem.id ? null : classItem.id
-                          )
-                        }
-                        title={t('pages.admin_classes.requirements_button')}
-                        aria-expanded={expandedClassId === classItem.id}
-                      >
-                        {t('pages.admin_classes.requirements_button')}
-                      </Button>
                       <Button
                         variant="outline"
                         size="sm"
@@ -499,21 +481,8 @@ export function AdminClassesList() {
                       >
                         {t('attendance.register.button')}
                       </Button>
-                      <Link
-                        to={`/admin/people/notifications?offering=${encodeURIComponent(classItem.id)}`}
-                        className="inline-flex items-center rounded-[var(--radius-button)] border border-[var(--border-hairline)] px-3 py-1 text-sm whitespace-nowrap text-[var(--color-text-primary)] hover:bg-[var(--tint-primary-05)] focus-visible:outline-2 outline-offset-2"
-                        aria-label={t('pages.admin_classes.email_class_label', { name: classItem.name })}
-                      >
-                        {t('pages.admin_classes.email_class')}
-                      </Link>
-                      <Button
-                        variant="destructive"
-                        size="sm"
-                        onClick={() => setDeleteConfirmId(classItem.id)}
-                        title={t('common.delete')}
-                      >
-                        {t('common.delete')}
-                      </Button>
+                      {studentsButton(classItem)}
+                      {moreMenu(classItem)}
                     </div>
                   </td>
                 </tr>
@@ -609,6 +578,20 @@ export function AdminClassesList() {
               onSubmit={handleFormSubmit}
               isLoading={classesData.isCreating || classesData.isUpdating}
             />
+            {editingClass && (
+              <div className="border-t p-4">
+                <Button
+                  variant="destructive"
+                  size="sm"
+                  onClick={() => {
+                    setDeleteConfirmId(editingClass.id);
+                    setEditingClass(null);
+                  }}
+                >
+                  {t('pages.admin_classes.delete_class', { entity: classLabels.singular.toLowerCase() })}
+                </Button>
+              </div>
+            )}
           </div>
         </div>
       )}
