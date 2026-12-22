@@ -8,6 +8,8 @@ import {
 } from '../services/jobPaymentService';
 
 import { queryKeys } from '@/lib/queryKeys';
+import { OWED_QUERY_KEY } from '@/features/finance-admin/hooks/useOwed';
+
 export function jobPaymentRequestsKey(engagementId: string | undefined) {
   return queryKeys.jobPaymentRequests(engagementId);
 }
@@ -31,6 +33,8 @@ export function useJobPaymentRequests(engagementId: string | undefined) {
     await queryClient.invalidateQueries({ queryKey: jobGalleryKey(engagementId) });
     // Thread A's job detail query (JobService) shows payment state too.
     await queryClient.invalidateQueries({ queryKey: queryKeys.jobs(tenant?.id, engagementId) });
+    // What is still owed (a part payment leaves the rest there).
+    await queryClient.invalidateQueries({ queryKey: [OWED_QUERY_KEY] });
   };
 
   const create = useMutation({
@@ -57,8 +61,8 @@ export function useJobPaymentRequests(engagementId: string | undefined) {
   });
 
   const recordManualPayment = useMutation({
-    mutationFn: (params: { id: string; method: ManualPaymentMethod; note?: string; sendConfirmation?: boolean }) =>
-      JobPaymentService.recordManualPayment(params.id, params.method, params.note, params.sendConfirmation),
+    mutationFn: (params: { id: string; method: ManualPaymentMethod; note?: string; sendConfirmation?: boolean; amountMinor?: number }) =>
+      JobPaymentService.recordManualPayment(params.id, params.method, params.note, params.sendConfirmation, params.amountMinor),
     onSuccess: invalidate,
   });
 

@@ -45,6 +45,7 @@ export function owedItemsFrom(input) {
             engagementId: r.engagement.id,
             publicToken: r.public_token,
             proofSent: input.proofs.has(r.id),
+            restOf: Boolean(r.rest_of_request_id),
         });
     }
     for (const e of input.engagements) {

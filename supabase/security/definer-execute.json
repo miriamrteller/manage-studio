@@ -231,6 +231,7 @@
       "provision_studio",
       "provision_tenant",
       "quote_client_contact",
+      "record_job_request_part",
       "refresh_studio_daily_stats",
       "refuse_platform_support_password",
       "release_stale_shop_orders",

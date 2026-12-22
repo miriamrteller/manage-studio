@@ -163,8 +163,8 @@ export function JobPaymentsPanel({ engagementId, packagePriceMinor }: Props) {
         language={language}
         isSubmitting={create.isPending || recordManualPayment.isPending || recordManualRefund.isPending}
         onClose={() => setManual(null)}
-        onMarkPaid={(id, method, note, sendConfirmation) =>
-          recordManualPayment.mutateAsync({ id, method, note, sendConfirmation })
+        onMarkPaid={(id, method, note, sendConfirmation, amountMinor) =>
+          recordManualPayment.mutateAsync({ id, method, note, sendConfirmation, amountMinor })
         }
         onRefund={(paymentId, reason, amountMinor) => recordManualRefund.mutateAsync({ paymentId, reason, amountMinor })}
         onRecordNew={recordNewPayment}

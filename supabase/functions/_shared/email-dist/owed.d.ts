@@ -36,6 +36,8 @@ export interface OwedItem {
     publicToken: string | null;
     /** The client sent a payment screenshot that waits for the studio to confirm. */
     proofSent: boolean;
+    /** The rest of a payment due that was paid in part (owner, 22 Dec 2026). */
+    restOf?: boolean;
     /** Paid in parts: the month (YYYY-MM, or 'term'), what it cost and what is in so far. */
     period?: string | null;
     dueMinor?: number | null;
@@ -62,6 +64,8 @@ export interface OwedRequestRow {
     public_token: string | null;
     class_card_id: string | null;
     shop_order_id: string | null;
+    /** The rest of an earlier payment due that was paid in part. */
+    rest_of_request_id?: string | null;
     engagement: {
         id: string;
         person_id: string;
