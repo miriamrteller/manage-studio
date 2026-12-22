@@ -1,5 +1,7 @@
 import { useEffect, useId, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { useLanguagesLoaded } from '@/i18n/useLanguagesLoaded';
+import { SUPPORTED_LANGUAGES } from '@shared/i18n/languages';
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { Button } from '@/components/ui/button';
 import { FormInput, FormTextarea } from '@/components/ui/form';
@@ -45,6 +47,7 @@ export function LeadThankYouSetting() {
   const [draft, setDraft] = useState<LeadThankYou | null>(null);
   const [message, setMessage] = useState<string | null>(null);
 
+  const bothLanguages = useLanguagesLoaded(SUPPORTED_LANGUAGES);
   const defaults: Record<TextField, string> = {
     subject_en: i18n.t('settings.lead_thank_you.default_subject', { lng: 'en' }),
     body_en: i18n.t('settings.lead_thank_you.default_body', { lng: 'en' }),
@@ -63,10 +66,10 @@ export function LeadThankYouSetting() {
   });
 
   useEffect(() => {
-    if (saved.data === undefined) return;
+    if (saved.data === undefined || !bothLanguages) return;
     setDraft(withThankYouDefaults(saved.data, defaults));
     // eslint-disable-next-line react-hooks/exhaustive-deps -- defaults come from static translations
-  }, [saved.data]);
+  }, [saved.data, bothLanguages]);
 
   const save = useMutation({
     mutationFn: async (next: LeadThankYou) => {

@@ -10,7 +10,7 @@
  *   and a greeting + sign-off with the studio's name.
  * Run: pnpm -C apps/web test prefill-settings.test.tsx
  */
-import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
+import { beforeAll, describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { cleanup, fireEvent, renderHook, screen, waitFor } from '@testing-library/react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import type { ReactNode } from 'react';
@@ -87,7 +87,10 @@ vi.mock('@/features/notifications-admin/services/notificationBlastService', () =
   fetchBlastAccount: h.fetchBlastAccount,
 }));
 
-import i18n from '@/i18n/i18n';
+import i18n, { loadLanguages } from '@/i18n/i18n';
+
+// Each language loads on its own; these tests read both.
+beforeAll(() => loadLanguages(['en', 'he']));
 import { legalAutofill, sharedClassLocation, useLegalAutofill } from '@/legal/autofill';
 import type { TenantLegalProfile } from '@/legal/useLegalDocument';
 import {

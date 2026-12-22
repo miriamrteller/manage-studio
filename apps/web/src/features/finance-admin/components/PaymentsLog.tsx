@@ -73,7 +73,7 @@ export function PaymentsLog() {
       const exportRows = await fetchAllPages((p, pageSize) =>
         PaymentsLogService.list(tenant, { page: p, pageSize, filters: effectiveFilters }),
       );
-      exportPaymentsCsv(exportRows, datedCsvFilename('payments', tenant.subdomain), csvT(i18n, csvLanguage));
+      exportPaymentsCsv(exportRows, datedCsvFilename('payments', tenant.subdomain), await csvT(i18n, csvLanguage));
     } catch (err) {
       setExportError(friendlyError(err, t));
     }

@@ -26,7 +26,7 @@ vi.mock('react-i18next', () => ({
       if (o && 'lng' in o) return `${k}@${o.lng}`;
       return o && Object.keys(o).length ? `${k}(${Object.values(o).join(',')})` : k;
     },
-    i18n: { language: 'en' },
+    i18n: { language: 'en', loadLanguages: async () => undefined },
   }),
 }));
 vi.mock('@/hooks/useTenant', () => ({

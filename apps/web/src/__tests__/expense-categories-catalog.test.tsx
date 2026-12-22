@@ -5,7 +5,7 @@
  * the skin's set first with on/off switches.
  * Run: pnpm -C apps/web test expense-categories-catalog.test.tsx
  */
-import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
+import { beforeAll, describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { I18nextProvider } from 'react-i18next';
 import type { ExpenseCategory } from '@shared/schemas';
@@ -46,7 +46,10 @@ vi.mock('@/features/finance-admin/hooks/useExpenses', () => ({
   }),
 }));
 
-import i18n from '@/i18n/i18n';
+import i18n, { loadLanguages } from '@/i18n/i18n';
+
+// Each language loads on its own; these tests read both.
+beforeAll(() => loadLanguages(['en', 'he']));
 import { ExpenseCategoriesList } from '@/features/finance-admin/components/ExpenseCategoriesList';
 import { buildExpensesCsv } from '@/features/finance-admin/lib/csvExport';
 import { expenseCategoryName, splitExpenseCatalog } from '@/features/finance-admin/lib/expenseCategoryName';

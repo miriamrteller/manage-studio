@@ -78,7 +78,7 @@ export function AccountantExportCard({ language: fixedLanguage }: { language?: L
       const originalDocumentNumbers = missingOriginals.length
         ? await PaymentsLogService.documentNumbersByPaymentIds(tenant, missingOriginals)
         : undefined;
-      const csv = buildAccountantCsv(rows, { tenant, originalDocumentNumbers, t: csvT(i18n, language) });
+      const csv = buildAccountantCsv(rows, { tenant, originalDocumentNumbers, t: await csvT(i18n, language) });
       downloadCsv(csv, datedCsvFilename(`accountant-${from}-${to}`, tenant.subdomain));
     } catch {
       setError(t('finance.export.failed'));

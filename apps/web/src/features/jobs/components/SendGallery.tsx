@@ -77,8 +77,11 @@ function useGalleryMessage() {
       upload.mutate(file, {
         onSuccess: (url) => {
           setPhotoUrl(url);
-          const inEmailLanguage = i18n.getFixedT(standard.language);
-          setPhotoAlt(inEmailLanguage('pages.jobs.send_gallery.photo_alt_default', { studio: tenant?.name ?? '' }));
+          // The email's language may not be the screen's: load its wording first.
+          void i18n.loadLanguages(standard.language).then(() => {
+            const inEmailLanguage = i18n.getFixedT(standard.language);
+            setPhotoAlt(inEmailLanguage('pages.jobs.send_gallery.photo_alt_default', { studio: tenant?.name ?? '' }));
+          });
         },
       });
     },
