@@ -36,6 +36,8 @@ export const RELEASES = [
     { id: 'tidier_parent_account', liveOn: '2026-12-22' },
     // C19: the public Classes page groups classes by age, shows places left, and the address once.
     { id: 'class_places_left', liveOn: '2026-12-22' },
+    // The studio's own automatic emails (owner, 22 Dec 2026): written once, sent by themselves.
+    { id: 'own_auto_emails', liveOn: '2026-12-22' },
 ];
 /** OpalSwift's own studio always gets new features early (owner, 16 Dec 2026). */
 export const ALWAYS_EARLY_SUBDOMAINS = new Set(['hq']);

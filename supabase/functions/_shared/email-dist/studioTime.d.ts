@@ -13,4 +13,6 @@ export declare function studioMonth(instant?: Date): string;
 export declare function addStudioDays(isoDate: string, days: number): string;
 /** The instant (ISO, UTC) the studio's calendar date begins: midnight Israel time. */
 export declare function studioDayStart(isoDate: string): string;
+/** The studio's clock time ("16:30") at an instant. */
+export declare function studioTimeOfDay(instant: Date): string;
 //# sourceMappingURL=studioTime.d.ts.map

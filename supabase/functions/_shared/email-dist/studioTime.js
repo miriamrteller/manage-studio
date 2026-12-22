@@ -52,3 +52,8 @@ export function studioDayStart(isoDate) {
     const firstGuess = utcMidnight - studioOffsetMs(new Date(utcMidnight));
     return new Date(utcMidnight - studioOffsetMs(new Date(firstGuess))).toISOString();
 }
+/** The studio's clock time ("16:30") at an instant. */
+export function studioTimeOfDay(instant) {
+    const part = (type) => studioClockFormat.formatToParts(instant).find((p) => p.type === type)?.value ?? '00';
+    return `${part('hour')}:${part('minute')}`;
+}
