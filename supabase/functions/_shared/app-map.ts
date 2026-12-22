@@ -16,6 +16,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "Open your dashboard",
      "Student Dashboard",
      "My Account",
+     "My bookings",
      "All …",
      "Book online",
      "Book",
@@ -29,6 +30,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "פתיחת לוח הבקרה",
      "לוח התלמיד",
      "החשבון שלי",
+     "ההזמנות שלי",
      "כל ה…",
      "קביעת תור אונליין",
      "קביעת תור",
@@ -10672,7 +10674,10 @@ export const APP_PAGES: Record<string, AppPage> = {
      "We couldn't load the classes. Please try again.",
      "No … Scheduled",
      "There are currently no upcoming …. Please check back soon or contact us for more information.",
-     "Send an enquiry"
+     "Send an enquiry",
+     "Ages …",
+     "Any age",
+     "Ages"
     ],
     "he": [
      "לכל החוגים",
@@ -10682,7 +10687,10 @@ export const APP_PAGES: Record<string, AppPage> = {
      "לא הצלחנו לטעון את השיעורים. נסו שוב.",
      "אין שיעורים מתוכננים",
      "אין שיעורים קרובים כרגע. חזרו לבדוק בהמשך או צרו קשר למידע נוסף.",
-     "שליחת פנייה"
+     "שליחת פנייה",
+     "גילאי …",
+     "כל הגילים",
+     "גילאים"
     ]
    },
    {
@@ -10691,13 +10699,13 @@ export const APP_PAGES: Record<string, AppPage> = {
      "View students",
      "Enrol",
      "Time",
-     "Ages"
+     "Full"
     ],
     "he": [
      "צפייה בתלמידים",
      "הרשמה",
      "שעה",
-     "גילאים"
+     "מלא"
     ]
    },
    {
@@ -10754,6 +10762,8 @@ export const APP_PAGES: Record<string, AppPage> = {
     "en": [
      "We couldn't find your family account. Please sign in with the same email you used to enrol, or contact the studio.",
      "We couldn't load your home page. Please refresh the page.",
+     "Pay",
+     "See payments",
      "Enrollment confirmed",
      "Your payment was received. The new class appears below for your child.",
      "My Account",
@@ -10769,6 +10779,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "Enrol",
      "No active enrolments.",
      "Enrolments for …",
+     "Enrol someone else",
      "Payment history",
      "No payments yet.",
      "Date",
@@ -10780,6 +10791,8 @@ export const APP_PAGES: Record<string, AppPage> = {
     "he": [
      "לא מצאנו את חשבון המשפחה שלך. נא להתחבר עם אותה כתובת דוא\"ל שבה נרשמתם, או ליצור קשר עם הסטודיו.",
      "לא הצלחנו לטעון את דף הבית. נסו לרענן את הדף.",
+     "לתשלום",
+     "לתשלומים",
      "ההרשמה אושרה",
      "התשלום התקבל. השיעור החדש מופיע למטה עבור ילד/ה.",
      "החשבון שלי",
@@ -10795,6 +10808,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "הרשמה",
      "אין הרשמות פעילות.",
      "הרשמות עבור …",
+     "רישום של מישהו אחר",
      "היסטוריית תשלומים",
      "אין תשלומים עדיין.",
      "תאריך",
@@ -10813,9 +10827,6 @@ export const APP_PAGES: Record<string, AppPage> = {
      "Gallery",
      "My details",
      "Your bookings, forms, payments and files in one place.",
-     "… still to pay",
-     "Pay",
-     "See payments",
      "Date to be confirmed",
      "For …",
      "Book a time",
@@ -10851,9 +10862,6 @@ export const APP_PAGES: Record<string, AppPage> = {
      "גלריה",
      "הפרטים שלי",
      "ההזמנות, הטפסים, התשלומים והקבצים שלכם במקום אחד.",
-     "נשאר לשלם …",
-     "לתשלום",
-     "לתשלומים",
      "התאריך ייקבע בהמשך",
      "עבור …",
      "לקביעת תור",
@@ -10906,7 +10914,6 @@ export const APP_PAGES: Record<string, AppPage> = {
     "part": "Guardian self section",
     "en": [
      "Myself",
-     "Add your date of birth when registering for an adult class.",
      "My enrolments",
      "Complete your profile to register yourself for adult classes.",
      "Complete profile"
@@ -10914,7 +10921,6 @@ export const APP_PAGES: Record<string, AppPage> = {
     "he": [
      "עצמי",
      "אני",
-     "יש להוסיף תאריך לידה בעת הרשמה לשיעור למבוגרים.",
      "ההרשמות שלי",
      "השלימו את הפרופיל שלכם כדי להירשם לשיעורי מבוגרים.",
      "השלמת פרופיל"
@@ -10977,11 +10983,13 @@ export const APP_PAGES: Record<string, AppPage> = {
    {
     "part": "Account menu",
     "en": [
+     "Account settings",
      "Notification preferences",
      "Login password",
      "Change login email"
     ],
     "he": [
+     "הגדרות החשבון",
      "סיסמת כניסה",
      "שינוי אימייל ההתחברות"
     ]
@@ -11115,6 +11123,15 @@ export const APP_PAGES: Record<string, AppPage> = {
      "הזמנה עבור …",
      "ביטול ההזמנה",
      "משהו השתבש. אפשר לנסות שוב."
+    ]
+   },
+   {
+    "part": "Still to pay bar",
+    "en": [
+     "… still to pay"
+    ],
+    "he": [
+     "נשאר לשלם …"
     ]
    },
    {
@@ -12208,6 +12225,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "Enrolment Terms",
      ", and I have read the",
      "Privacy Policy",
+     "Photo and video choices for …, as saved before: … of … uses allowed.",
      "Photos and video (optional)",
      "Taking part does not depend on this. You can change it at any time.",
      "I give this consent as the parent/legal guardian of ….",
@@ -12218,6 +12236,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "תנאי ההרשמה",
      ", וקראתי את",
      "מדיניות הפרטיות",
+     "הבחירות לצילום ולווידאו עבור …, כפי שנשמרו קודם: … מתוך … שימושים מותרים.",
      "צילום ווידאו (רשות)",
      "ההשתתפות אינה תלויה בכך. אפשר לשנות בכל עת.",
      "אני נותן/ת הסכמה זו כהורה/אפוטרופוס של ….",
@@ -14781,6 +14800,7 @@ export const SKIN_WORDING: Record<string, { en: Record<string, string>; he: Reco
  "photographer": {
   "en": {
    "My Account": "My bookings",
+   "My bookings": "My shoots",
    "Today's classes": "Today's shoots",
    "Enrolments this season": "Bookings this period",
    "Manage classes": "Manage packages",
@@ -14877,7 +14897,6 @@ export const SKIN_WORDING: Record<string, { en: Record<string, string>; he: Reco
    "Request a booking": "Request a shoot",
    "For example a place or a time that suits you.": "For example where you would like the shoot, or a time that suits you.",
    "View your classes, your children's enrolments, and payment history.": "Your shoots, contract, payments and gallery in one place.",
-   "My bookings": "My shoots",
    "Your bookings, forms, payments and files in one place.": "Your shoots, contract, payments and gallery in one place.",
    "You don't have any bookings yet. They'll show here as soon as they're confirmed.": "You don't have any shoots booked yet. We'll add your shoot here as soon as it's confirmed.",
    "Booking cancelled": "Shoot cancelled",
@@ -14906,6 +14925,7 @@ export const SKIN_WORDING: Record<string, { en: Record<string, string>; he: Reco
   },
   "he": {
    "החשבון שלי": "ההזמנות שלי",
+   "ההזמנות שלי": "הצילומים שלי",
    "שיעורים היום": "הצילומים של היום",
    "הרשמות לעונה": "הזמנות בתקופה",
    "ניהול שיעורים": "ניהול חבילות",
@@ -15002,7 +15022,6 @@ export const SKIN_WORDING: Record<string, { en: Record<string, string>; he: Reco
    "בקשת הזמנה": "בקשה לצילום",
    "למשל מקום או שעה שנוחים לכם.": "למשל איפה תרצו לצלם, או שעה שנוחה לכם.",
    "צפייה בשיעורים שלך, בני משפחתך ובהיסטוריית התשלומים.": "הצילומים, החוזה, התשלומים והגלריה שלכם — במקום אחד.",
-   "ההזמנות שלי": "הצילומים שלי",
    "ההזמנות, הטפסים, התשלומים והקבצים שלכם במקום אחד.": "הצילומים, החוזה, התשלומים והגלריה שלכם — במקום אחד.",
    "עדיין אין לכם הזמנות. הן יופיעו כאן ברגע שיאושרו.": "עדיין אין צילום שמור. הצילום יופיע כאן ברגע שיאושר.",
    "ההזמנה בוטלה": "הצילום בוטל",

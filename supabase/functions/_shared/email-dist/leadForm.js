@@ -172,6 +172,28 @@ export function leadFormConfigErrors(config) {
     });
     return errors;
 }
+// 1 Jan 2023 was a Sunday: day_of_week 0..6 maps onto 1..7 Jan 2023.
+function weekdayName(day, locale) {
+    return new Intl.DateTimeFormat(locale, { weekday: 'long', timeZone: 'UTC' }).format(new Date(Date.UTC(2023, 0, 1 + day)));
+}
+/**
+ * The class's name in a dropdown. When two classes share a name, the day and start time are
+ * added ("Primary · Monday 16:00"), so parents can tell them apart (audit C18).
+ */
+export function classOptionLabels(classes) {
+    const count = new Map();
+    for (const c of classes)
+        count.set(c.name.trim(), (count.get(c.name.trim()) ?? 0) + 1);
+    return classes.map((c) => {
+        if ((count.get(c.name.trim()) ?? 0) < 2 || c.day_of_week == null)
+            return { en: c.name, he: c.name };
+        const time = c.start_time ? ` ${c.start_time.slice(0, 5)}` : '';
+        return {
+            en: `${c.name} · ${weekdayName(c.day_of_week, 'en-GB')}${time}`,
+            he: `${c.name} · ${weekdayName(c.day_of_week, 'he-IL')}${time}`,
+        };
+    });
+}
 /** The questions shown for this studio, in order: ready-made first, then custom. */
 export function formQuestions(config, kind, classes = []) {
     const out = [];
@@ -181,7 +203,10 @@ export function formQuestions(config, kind, classes = []) {
             continue;
         const def = PRESET_QUESTIONS[key];
         const options = def.fromClasses
-            ? classes.map((c) => ({ value: c.id, label: { en: c.name, he: c.name } }))
+            ? (() => {
+                const labels = classOptionLabels(classes);
+                return classes.map((c, i) => ({ value: c.id, label: labels[i] }));
+            })()
             : (def.options ?? []);
         // A class dropdown with no classes would be unanswerable: leave it out.
         if (def.fromClasses && options.length === 0)

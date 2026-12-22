@@ -102,8 +102,9 @@ describe('homepage per business type', () => {
     renderHome('photographer', { enabled_features: ['scheduling:booking.client'] });
     expect(screen.getByText(/Photography by Test Studio/)).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Send an enquiry' })).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Book' })).toBeInTheDocument();
+    // Book shows once there is something to book online (audit C20).
     expect(await screen.findByText('Family session')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Book' })).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Book' })).toHaveAttribute('href', '/book/s1');
     expect(screen.queryByText('Ballet Grade 2')).toBeNull();
     expect(screen.queryByRole('link', { name: /^All / })).toBeNull();
@@ -112,9 +113,17 @@ describe('homepage per business type', () => {
   it('beautician with booking: Book first and services listed', async () => {
     h.bookable = [SERVICE];
     renderHome('beautician', { enabled_features: ['scheduling:booking.client'] });
-    expect(screen.getByText(/Book your next appointment online/)).toBeInTheDocument();
     expect(await screen.findByText('Family session')).toBeInTheDocument();
+    expect(screen.getByText(/Book your next appointment online/)).toBeInTheDocument();
     expect(screen.getAllByRole('button').map((b) => b.textContent)[0]).toBe('Book');
+  });
+
+  it('beautician with nothing bookable online: no Book button and no promise of online booking (audit C20)', async () => {
+    h.bookable = [{ ...SERVICE, online_booking: false }];
+    renderHome('beautician', { enabled_features: ['scheduling:booking.client'] });
+    expect(await screen.findByText('Family session')).toBeInTheDocument();
+    expect(screen.queryByText(/Book your next appointment online/)).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Book' })).toBeNull();
   });
 
   it('beautician: a package not bookable online shows with Enquire (package filled in)', async () => {

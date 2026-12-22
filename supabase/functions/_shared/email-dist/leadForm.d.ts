@@ -111,7 +111,18 @@ export interface FormQuestion {
 export interface ClassOption {
     id: string;
     name: string;
+    /** 0 = Sunday. With start_time, tells apart two classes with the same name (audit C18). */
+    day_of_week?: number | null;
+    start_time?: string | null;
 }
+/**
+ * The class's name in a dropdown. When two classes share a name, the day and start time are
+ * added ("Primary · Monday 16:00"), so parents can tell them apart (audit C18).
+ */
+export declare function classOptionLabels(classes: readonly ClassOption[]): Array<{
+    en: string;
+    he: string;
+}>;
 /** The questions shown for this studio, in order: ready-made first, then custom. */
 export declare function formQuestions(config: LeadFormConfig, kind: LeadFormKind, classes?: ClassOption[]): FormQuestion[];
 /**

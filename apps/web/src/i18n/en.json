@@ -6646,7 +6646,7 @@
       },
       "tidier_parent_account": {
         "title": "A simpler account page for parents",
-        "body": "Parents see one Enrol button for each child, how much is still to pay with a Pay button, and their photo and marketing choices under Account settings › My details. Choices saved there are filled in when they enrol."
+        "body": "Parents see one Enrol for each child, what is still to pay with a Pay button, and photo choices under Account settings › My details."
       },
       "class_places_left": {
         "title": "Places left on your Classes page",
