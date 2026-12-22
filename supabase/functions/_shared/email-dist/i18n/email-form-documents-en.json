@@ -1,40 +1,41 @@
 {
     "health_declaration": {
         "enrolment_confirmation": {
-            "waiver_warning_heading": "ACTION REQUIRED: Sign your health declaration",
-            "waiver_warning_body": "Your spot is reserved but your enrollment is NOT active. You will not be permitted to attend class until the health declaration is signed. Classes missed while your health declaration is pending are not eligible for refund, credit, or makeup.",
-            "waiver_cta": "Sign Your Health Declaration Now",
-            "no_show_policy": "Deadline: {deadlineDate}. If the health declaration is not signed by this date, your enrollment will be automatically cancelled and a full refund issued."
+            "waiver_warning_heading": "One more step: your health declaration",
+            "waiver_warning_body": "Please sign the studio's health declaration. It only takes a minute.",
+            "waiver_cta": "Sign the health declaration",
+            "no_show_policy": "Please sign it by {deadlineDate}."
         },
         "waiver_reminder": {
-            "subject": "Reminder: sign your health declaration for {className}",
-            "subject_urgent": "URGENT: Final reminder — sign your health declaration for {className}",
-            "body": "This is a reminder that your enrollment in {className} will not be active until you sign the health declaration.",
-            "body_urgent": "This is your final reminder to sign the health declaration for {className}. Your place is paid and kept; the studio just needs your signed health declaration.",
-            "waiver_warning": "Your spot is reserved but your enrollment is NOT active. You will not be permitted to attend class until the health declaration is signed. Classes missed while your health declaration is pending are not eligible for refund, credit, or makeup.",
-            "cta": "Sign Your Health Declaration Now",
-            "cancellation_warning": "Your place will not be cancelled if you miss this date, but please sign so the studio has your health declaration."
+            "subject": "A reminder: your health declaration for {className}",
+            "subject_urgent": "A last reminder: your health declaration for {className}",
+            "preview": "One more step: your health declaration",
+            "body": "A quick reminder about the health declaration for {className}. The studio just needs it signed, and it only takes a minute.",
+            "body_urgent": "A last reminder about the health declaration for {className}. The studio just needs it signed, and it only takes a minute.",
+            "waiver_warning": "Please sign the studio's health declaration with the button below.",
+            "cta": "Sign the health declaration",
+            "cancellation_warning": "Already signed? Thank you, and please ignore this email. If you think it reached you by mistake, just reply and we'll sort it out."
         },
         "waiver_cancelled": {
-            "preview": "Enrollment cancelled — health declaration not signed",
-            "body": "Your enrollment in {className} has been automatically cancelled because the required health declaration was not signed before the deadline."
+            "preview": "About your place in {className}",
+            "body": "We didn't receive the payment or the signed health declaration for {className}, so the place has been freed up."
         }
     },
     "contract": {
         "waiver_reminder": {
-            "subject": "Reminder: sign your contract for {className}",
-            "subject_urgent": "URGENT: Final reminder — sign your contract for {className}",
-            "preview": "Action needed: your booking is not yet confirmed",
-            "body": "This is a reminder that your booking for {className} is not confirmed until you sign the contract.",
-            "body_urgent": "This is your final reminder to sign the contract for {className}. Your booking is kept; the studio just needs your signed contract.",
-            "waiver_warning": "Your date is held but your booking is NOT confirmed until the contract is signed.",
-            "cta": "Sign Your Contract Now",
-            "cancellation_warning": "Your booking will not be cancelled if you miss this date, but please sign so the studio has your contract."
+            "subject": "A reminder: your contract for {className}",
+            "subject_urgent": "A last reminder: your contract for {className}",
+            "preview": "One more step: your contract",
+            "body": "A quick reminder about the contract for {className}. The studio just needs it signed, and it only takes a minute.",
+            "body_urgent": "A last reminder about the contract for {className}. Your booking is kept; the studio just needs the signed contract.",
+            "waiver_warning": "Please sign the contract with the button below.",
+            "cta": "Sign the contract",
+            "cancellation_warning": "Already signed? Thank you, and please ignore this email. If you think it reached you by mistake, just reply and we'll sort it out."
         },
         "waiver_cancelled": {
-            "subject": "Your booking for {className} has been cancelled",
-            "preview": "Booking cancelled — contract not signed",
-            "body": "Your booking for {className} has been automatically cancelled because the contract was not signed before the deadline."
+            "subject": "Your booking for {className}",
+            "preview": "About your booking for {className}",
+            "body": "We didn't receive the payment or the signed contract for {className}, so the date has been freed up."
         }
     }
 }

@@ -32,19 +32,19 @@ Deno.test("waiver reminder renders without React and fills every placeholder", (
 
 Deno.test("dance studios get the health declaration wording", () => {
   const { html, subject } = renderWaiverReminderHtml({ ...base, language: "en", vertical: "dance-studio" });
-  assertEquals(subject, "Reminder: sign your health declaration for Kita 3-5");
-  assertStringIncludes(html, "Sign Your Health Declaration Now");
+  assertEquals(subject, "A reminder: your health declaration for Kita 3-5");
+  assertStringIncludes(html, "Sign the health declaration");
   assertStringIncludes(html, "Monday, 1 February 2027");
 });
 
 Deno.test("urgent reminder uses the urgent subject", () => {
   const { subject } = renderWaiverReminderHtml({ ...base, language: "en", vertical: null, isUrgent: true });
-  assertStringIncludes(subject, "URGENT");
+  assertStringIncludes(subject, "A last reminder");
 });
 
 Deno.test("the studio's own Forms to sign setting names the form, not its skin (audit N7)", () => {
   const on = renderWaiverReminderHtml({ ...base, language: "en", vertical: "generic", healthDeclarations: true });
-  assertEquals(on.subject, "Reminder: sign your health declaration for Kita 3-5");
+  assertEquals(on.subject, "A reminder: your health declaration for Kita 3-5");
   const off = renderWaiverReminderHtml({ ...base, language: "en", vertical: "dance-studio", healthDeclarations: false });
   assert(!off.subject.includes("health declaration"));
 });

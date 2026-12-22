@@ -40,6 +40,8 @@ type EngagementState = {
   payment_dunning_next_at: string | null;
   created_at: string;
   cancellation_reason?: string | null;
+  /** The pupil's own status (people.status). */
+  person_status?: string;
 };
 
 function makeEnrolmentDunningService(initial: Partial<EngagementState> = {}) {
@@ -135,7 +137,7 @@ function makeEnrolmentDunningService(initial: Partial<EngagementState> = {}) {
                   error: null,
                 }),
                 maybeSingle: async () => ({
-                  data: { name: 'Parent' },
+                  data: { name: 'Parent', status: state.person_status ?? 'active' },
                   error: null,
                 }),
               }),
@@ -258,6 +260,38 @@ describe('applyEnrolmentPaymentDunningStep', () => {
       'https://app.test',
     );
     expect(result).toEqual({ outcome: 'skipped', reason: 'not_pending_payment' });
+  });
+
+  it('sends nothing and changes nothing for an inactive pupil', async () => {
+    vi.setSystemTime(new Date(enrolmentDunningActionDueAt(CREATED_AT, 3)));
+    const service = makeEnrolmentDunningService({
+      payment_dunning_attempt_count: 2,
+      payment_dunning_next_at: enrolmentDunningActionDueAt(CREATED_AT, 3),
+      person_status: 'inactive',
+    });
+
+    const result = await applyEnrolmentPaymentDunningStep(
+      service as never,
+      ENGAGEMENT_ID,
+      'https://app.test',
+    );
+
+    expect(result).toEqual({ outcome: 'skipped', reason: 'person_inactive' });
+    expect(service.state.status).toBe('pending_payment');
+    expect(service.state.payment_dunning_attempt_count).toBe(2);
+    expect(sendPaymentDunningReminder).not.toHaveBeenCalled();
+    expect(sendRenderedEmail).not.toHaveBeenCalled();
+  });
+
+  it('sends nothing for a withdrawn pupil', async () => {
+    vi.setSystemTime(new Date(enrolmentDunningActionDueAt(CREATED_AT, 1)));
+    const service = makeEnrolmentDunningService({
+      payment_dunning_next_at: enrolmentDunningActionDueAt(CREATED_AT, 1),
+      person_status: 'withdrawn',
+    });
+    const result = await applyEnrolmentPaymentDunningStep(service as never, ENGAGEMENT_ID, 'https://app.test');
+    expect(result).toEqual({ outcome: 'skipped', reason: 'person_inactive' });
+    expect(sendPaymentDunningReminder).not.toHaveBeenCalled();
   });
 
   it('sends day 3 reminder and sets attempt 1', async () => {

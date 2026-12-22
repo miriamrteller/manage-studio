@@ -20,6 +20,7 @@ import { PROOF_REMINDER_DAYS, proofReminderDue } from "../photo-shop/payment-pro
 import { buildClientPaymentProofReminderEmail } from "./email-copy.ts";
 import { resolveEmailLanguage } from "../resolve-email-language.ts";
 import { classForChild } from "../collections/build-dunning-email-context.ts";
+import { personGetsAutomaticReminders } from "../person-reminders.ts";
 
 interface DueRow {
   id: string;
@@ -56,6 +57,8 @@ async function loadTarget(service: SupabaseClient, r: DueRow, tenant: Record<str
     const { data: eng } = await service
       .from("engagements").select("id, person_id, offering_id, status").eq("id", r.engagement_id).maybeSingle();
     if (!eng?.person_id || eng.status !== "pending_payment") return null;
+    // A place that never started, for a pupil the studio made inactive: stop asking.
+    if (!(await personGetsAutomaticReminders(service, r.tenant_id, eng.person_id as string))) return null;
     const { data: offering } = await service.from("offerings").select("name").eq("id", eng.offering_id as string).maybeSingle();
     const { data: student } = await service.from("people").select("name").eq("id", eng.person_id as string).maybeSingle();
     return {
