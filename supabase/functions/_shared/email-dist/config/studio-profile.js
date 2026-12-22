@@ -38,6 +38,7 @@ export const PROFILE_GATES = {
     [FEATURES.offerings.publicBooking]: 'teaches_classes',
     [FEATURES.scheduling.calendarView]: 'teaches_classes',
     [FEATURES.people.families]: 'family_accounts',
+    [FEATURES.offerings.healthFundApps]: 'sports_fitness',
     [FEATURES.billing.photoShop]: 'opt_in',
     [FEATURES.billing.studioShop]: 'opt_in',
     [FEATURES.billing.takbullTesting]: 'opt_in',
@@ -55,6 +56,8 @@ export function profileHasGate(profile, gate) {
             return profile.familyAccounts;
         case 'client_booking':
             return profile.clientBooking;
+        case 'sports_fitness':
+            return profile.sportsFitness === true;
         case 'opt_in':
             return false;
     }
