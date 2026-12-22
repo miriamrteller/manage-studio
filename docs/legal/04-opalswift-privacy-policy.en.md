@@ -34,7 +34,7 @@ Only service providers who help us run the platform: Supabase (database and sign
 
 ## 2a. Google Calendar (only if you connect it)
 
-[[LAWYER: confirm]] A studio admin can connect the studio's Google Calendar under **Bookings → Diary**. Connecting is optional, and nothing else in OpalSwift needs it. If you connect it, OpalSwift uses your Google data only to run the calendar sync for your studio:
+A studio admin can connect the studio's Google Calendar under **Bookings → Diary**. Connecting is optional, and nothing else in OpalSwift needs it. If you connect it, OpalSwift uses your Google data only to run the calendar sync for your studio:
 
 - **Your Google account's email address**, to show which account is connected.
 - **The busy times in your calendar**, so that times you are busy elsewhere are not offered to clients. We ask Google only for busy and free times, not for the details of your events, and we do not store them.
