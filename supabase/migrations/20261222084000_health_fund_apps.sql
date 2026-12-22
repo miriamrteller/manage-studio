@@ -30,6 +30,7 @@ GRANT SELECT (sports_fitness) ON TABLE public.tenants TO authenticated;
 CREATE OR REPLACE FUNCTION guard_tenant_business_profile()
 RETURNS TRIGGER
 LANGUAGE plpgsql
+SET search_path = ''
 AS $$
 BEGIN
   IF current_user IN ('authenticated', 'anon')
