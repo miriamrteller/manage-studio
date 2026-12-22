@@ -3,7 +3,6 @@ import { useTranslation } from 'react-i18next';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
 import { EmptyState } from '@/components/shared';
-import { useEntityLabels } from '@/hooks/useEntityLabels';
 import { formatAppointmentWhen } from '@/features/scheduling/lib/formatAppointmentWhen';
 import { useJobs } from '../hooks/useJobs';
 import { JOB_STATUSES, type JobStatus } from '../services/jobService';
@@ -40,7 +39,6 @@ export function JobStatusBadge({ status }: { status: JobStatus }) {
  */
 export function JobsList() {
   const { t, i18n } = useTranslation();
-  const { labels } = useEntityLabels();
   const { jobs, isLoading, error } = useJobs();
   // "Add client" / "New shoot" on the Clients page land here with the form
   // open (and the client preselected) via router state.
@@ -92,7 +90,7 @@ export function JobsList() {
   return (
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-3xl font-bold">{labels.engagement.plural}</h1>
+        <h1 className="text-3xl font-bold">{t('pages.jobs.title')}</h1>
         <div className="flex flex-wrap gap-2">
           {/* Past shoots come in with the client sheet (owner, 17 Nov 2026). */}
           <Button variant="outline" onClick={() => navigate('/admin/people/import')}>
@@ -146,7 +144,7 @@ export function JobsList() {
 
       {visible.length > 0 && (
         // Phones: one stacked card per shoot (no sideways scrolling).
-        <ul className="space-y-3 sm:hidden" aria-label={labels.engagement.plural}>
+        <ul className="space-y-3 sm:hidden" aria-label={t('pages.jobs.title')}>
           {visible.map((job) => (
             <JobCard
               key={job.engagement_id}

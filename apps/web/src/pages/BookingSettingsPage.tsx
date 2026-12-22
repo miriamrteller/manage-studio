@@ -1,3 +1,5 @@
+import { studioBooksTimes } from '@shared/packageBooking';
+import { useIsReleased } from '@/features/whats-new/useEarlyFeatures';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
 import { FEATURES } from '@shared/index';
@@ -24,7 +26,8 @@ export default function BookingSettingsPage() {
     FEATURES.scheduling.adminBooking,
   ]);
   // The same rule as the Diary and the Book page: time slots without Projects.
-  const showHours = modes.appointments && !modes.projects;
+  const isReleasedFn = useIsReleased();
+  const showHours = studioBooksTimes(modes, isReleasedFn('package_booking_mode'));
 
   if (!canView) {
     return (

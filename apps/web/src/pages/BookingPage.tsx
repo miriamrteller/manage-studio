@@ -13,6 +13,7 @@ import { BookingCalendar } from '@/features/scheduling/components/BookingCalenda
 import { SlotPicker } from '@/features/scheduling/components/SlotPicker';
 import { useIsReleased } from '@/features/whats-new/useEarlyFeatures';
 import { enquirePath } from '@/lib/enquirePath';
+import { packageBookingMode } from '@shared/packageBooking';
 import { BookingService, type AvailableSlot, type BookableOffering } from '@/features/scheduling/bookingService';
 import { useIsNarrowViewport } from '@/features/scheduling/hooks/useIsNarrowViewport';
 import { cn } from '@/lib/utils';
@@ -75,16 +76,19 @@ export default function BookingPage() {
     enabled: !!subdomain,
   });
 
-  // Instant booking only offers packages that can be booked online; a shoot request lists them all.
-  const offerings = useMemo(
-    () => (offeringsQuery.data ?? []).filter((o) => takesRequests || o.online_booking),
-    [offeringsQuery.data, takesRequests],
-  );
-  // Instant booking: packages that can't be booked online (or price on request) get an Enquire link instead.
-  const enquireOnly = useMemo(
-    () => (takesRequests ? [] : (offeringsQuery.data ?? []).filter((o) => !o.online_booking)),
-    [offeringsQuery.data, takesRequests],
-  );
+  // Each package says how clients book it (owner, 22 Dec 2026): pick a time, ask for a quote, or
+  // send an enquiry. One rule, in @shared/packageBooking.
+  const { offerings, quotable, enquireOnly } = useMemo(() => {
+    const all = offeringsQuery.data ?? [];
+    const modeOf = (o: BookableOffering) => packageBookingMode(o, takesRequests);
+    return {
+      offerings: all.filter((o) => modeOf(o) === 'book'),
+      quotable: all.filter((o) => modeOf(o) === 'quote'),
+      enquireOnly: all.filter((o) => modeOf(o) === 'enquire'),
+    };
+  }, [offeringsQuery.data, takesRequests]);
+  // A link to a package that takes quote requests opens the request form with it chosen.
+  const requestFor = offeringParam && quotable.some((o) => o.id === offeringParam) ? offeringParam : null;
   const priceText = (o: BookableOffering) =>
     formatPackagePrice(t, o.price_minor, o.price_display, currencyOf(o.currency), i18n.language);
   const activeOffering = useMemo(
@@ -100,6 +104,7 @@ export default function BookingPage() {
       navigate(enquirePath(offeringParam), { replace: true });
       return;
     }
+    if (requestFor) return;
     if (offerings.length === 0) return;
 
     if (offeringParam && offerings.some((o) => o.id === offeringParam)) {
@@ -118,7 +123,7 @@ export default function BookingPage() {
     setSelectedOffering((prev) =>
       prev && offerings.some((o) => o.id === prev) ? prev : offerings[0].id,
     );
-  }, [offerings, enquireOnly, offeringParam, navigate]);
+  }, [offerings, enquireOnly, requestFor, offeringParam, navigate]);
 
   function selectOffering(id: string) {
     setSelectedOffering(id);
@@ -164,7 +169,7 @@ export default function BookingPage() {
     }
   }
 
-  if (offeringsQuery.isSuccess && offerings.length === 0) {
+  if (offeringsQuery.isSuccess && offerings.length === 0 && quotable.length === 0) {
     return (
       <div className="mx-auto max-w-xl space-y-2 p-6">
         <h1 className="text-3xl font-bold">{t('scheduling.book.title')}</h1>
@@ -186,13 +191,14 @@ export default function BookingPage() {
 
   // Projects: the client sends a request (package + day) and the studio confirms
   // it with a quote. No slots, no booking rules, nothing charged now.
-  if (takesRequests && offerings.length > 0 && subdomain) {
+  // When nothing can be booked straight away, or the link is to one of them, that is the whole page.
+  if (quotable.length > 0 && subdomain && (offerings.length === 0 || requestFor)) {
     return (
       <ShootRequestForm
         subdomain={subdomain}
         studioName={tenant?.name ?? null}
-        offerings={offerings}
-        initialOfferingId={offeringParam ?? null}
+        offerings={quotable}
+        initialOfferingId={requestFor}
       />
     );
   }
@@ -306,6 +312,19 @@ export default function BookingPage() {
         )}
       </section>
 
+      {quotable.length > 0 && (
+        <section className="border-t border-gray-200 pt-4 sm:pt-5">
+          <EnquireList
+            offerings={quotable}
+            priceText={priceText}
+            title={t('scheduling.book.quote_title')}
+            hint={t('scheduling.book.quote_hint')}
+            linkLabel={t('scheduling.book.ask_quote')}
+            linkTo={(id) => `/book/${id}`}
+            testId="quote-packages"
+          />
+        </section>
+      )}
       {enquireOnly.length > 0 && (
         <section className="border-t border-gray-200 pt-4 sm:pt-5">
           <EnquireList offerings={enquireOnly} priceText={priceText} />
@@ -390,15 +409,25 @@ export default function BookingPage() {
 function EnquireList({
   offerings,
   priceText,
+  title,
+  hint,
+  linkLabel,
+  linkTo = enquirePath,
+  testId = 'enquire-packages',
 }: {
   offerings: BookableOffering[];
   priceText: (o: BookableOffering) => string | null;
+  title?: string;
+  hint?: string;
+  linkLabel?: string;
+  linkTo?: (id: string) => string;
+  testId?: string;
 }) {
   const { t, i18n } = useTranslation();
   return (
-    <div className="space-y-2" data-testid="enquire-packages">
-      <h2 className="text-base font-semibold sm:text-lg">{t('scheduling.book.enquire_title')}</h2>
-      <p className="text-sm text-gray-500">{t('scheduling.book.enquire_hint')}</p>
+    <div className="space-y-2" data-testid={testId}>
+      <h2 className="text-base font-semibold sm:text-lg">{title ?? t('scheduling.book.enquire_title')}</h2>
+      <p className="text-sm text-gray-500">{hint ?? t('scheduling.book.enquire_hint')}</p>
       <ul className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3">
         {offerings.map((o) => (
           <li key={o.id} className="rounded-md border border-gray-200 bg-white px-3 py-2.5">
@@ -408,8 +437,8 @@ function EnquireList({
                 .filter(Boolean)
                 .join(' · ')}
             </div>
-            <Link className="mt-1 inline-block text-sm font-medium underline" to={enquirePath(o.id)}>
-              {t('scheduling.book.enquire')}
+            <Link className="mt-1 inline-block text-sm font-medium underline" to={linkTo(o.id)}>
+              {linkLabel ?? t('scheduling.book.enquire')}
             </Link>
           </li>
         ))}

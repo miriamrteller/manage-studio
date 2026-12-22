@@ -3646,6 +3646,7 @@ export type Database = {
           price_display: string
           price_minor: number
           price_per_class_minor: number | null
+          quote_request: boolean | null
           renewal_policy: string
           season_id: string | null
           setup_fee_minor: number
@@ -3683,6 +3684,7 @@ export type Database = {
           price_display?: string
           price_minor?: number
           price_per_class_minor?: number | null
+          quote_request?: boolean | null
           renewal_policy?: string
           season_id?: string | null
           setup_fee_minor?: number
@@ -3720,6 +3722,7 @@ export type Database = {
           price_display?: string
           price_minor?: number
           price_per_class_minor?: number | null
+          quote_request?: boolean | null
           renewal_policy?: string
           season_id?: string | null
           setup_fee_minor?: number
@@ -7501,6 +7504,7 @@ export type Database = {
           online_booking: boolean
           price_display: string
           price_minor: number
+          quote_request: boolean
         }[]
       }
       get_cash_to_confirm: { Args: never; Returns: Json }

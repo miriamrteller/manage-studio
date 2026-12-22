@@ -3,6 +3,7 @@ import { TenantDB } from '@/lib/db';
 import type { SortOrder } from '@/lib/list-query';
 import { SeasonSchema, type Season } from '@shared/schemas';
 import { z } from 'zod';
+import { studioDate } from '@shared/studioTime';
 import type { Tenant } from '@shared/schemas';
 
 // Validation schema for term creation/update (without system fields)
@@ -121,7 +122,7 @@ export class TermService extends BaseService {
       .maybeSingle();
     return this.create(tenant, {
       name,
-      start_date: new Date().toISOString().slice(0, 10),
+      start_date: studioDate(),
       end_date: ONGOING_TERM_END_DATE,
       status: active ? 'upcoming' : 'active',
     });

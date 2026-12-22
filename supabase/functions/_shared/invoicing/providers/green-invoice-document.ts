@@ -6,6 +6,7 @@
  */
 import type { CanonicalDocumentInput, DocumentKind } from "../types.ts";
 import { minorToMajor } from "../../email-dist/money.js";
+import { studioDate } from "../../email-dist/studioTime.js";
 
 export const GI_DOC_TYPE_RECEIPT = 400;
 export const GI_DOC_TYPE_INVOICE_RECEIPT = 320;
@@ -40,14 +41,14 @@ export const GI_PAYMENT_TYPE: Record<NonNullable<CanonicalDocumentInput["payment
  */
 export function giPaymentRows(
   input: Pick<CanonicalDocumentInput, "documentKind" | "paymentMethod" | "paidAt" | "totalAmountMinor">,
-  today: string = new Date().toISOString().slice(0, 10),
+  today: string = studioDate(),
 ): Array<{ type: number; price: number; date: string }> {
   if (input.documentKind === "refund") return [];
   return [
     {
       type: GI_PAYMENT_TYPE[input.paymentMethod ?? "card"] ?? GI_PAYMENT_TYPE.other,
       price: minorToMajor(input.totalAmountMinor),
-      date: input.paidAt ? input.paidAt.slice(0, 10) : today,
+      date: input.paidAt ? studioDate(new Date(input.paidAt)) : today,
     },
   ];
 }
