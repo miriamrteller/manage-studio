@@ -12,7 +12,11 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 
 const h = vi.hoisted(() => ({
   publicRequest: vi.fn(),
-  tick: { applies: true, termsHref: '/legal/enrolment-terms', privacyHref: '/legal/privacy' },
+  tick: {
+    applies: true,
+    termsHref: '/legal/enrolment-terms' as string | null,
+    privacyHref: '/legal/privacy' as string | null,
+  },
   released: true,
 }));
 vi.mock('@/features/jobs/services/jobPaymentService', async (orig) => {
