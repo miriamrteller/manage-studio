@@ -11,7 +11,8 @@ import { resolveEmailLanguage } from "../resolve-email-language.ts";
  *
  * Runs for every first payment (all providers, pay-direct and Record a payment go through
  * finalise-payment). Does nothing unless the package takes a deposit at booking and less than
- * the booking's price was paid. Safe to run twice: a booking gets one balance.
+ * the booking's price was paid. Safe to run twice: a booking gets one balance, ever (one the
+ * studio later cancels is not made again).
  */
 export async function ensureBookingBalance(
   service: SupabaseClient,
@@ -19,10 +20,12 @@ export async function ensureBookingBalance(
 ): Promise<void> {
   const { data: engagement } = await service
     .from("engagements")
-    .select("id, tenant_id, person_id, offering_id, booked_starts_at, discount_minor, first_discount_minor, discount_lines, own_monthly_minor")
+    .select("id, tenant_id, person_id, offering_id, status, booked_starts_at, discount_minor, first_discount_minor, discount_lines, own_monthly_minor")
     .eq("id", params.engagementId)
     .maybeSingle();
   if (!engagement?.booked_starts_at || engagement.tenant_id !== params.tenantId) return;
+  // A cancelled booking owes nothing more (a retry must not bring its rest back).
+  if (engagement.status === "cancelled" || engagement.status === "withdrawn") return;
 
   const { data: offering } = await service
     .from("offerings")
@@ -60,7 +63,6 @@ export async function ensureBookingBalance(
     .select("id")
     .eq("engagement_id", params.engagementId)
     .is("created_by", null)
-    .neq("status", "cancelled")
     .limit(1);
   if (existing && existing.length > 0) return;
 
@@ -118,4 +120,47 @@ export async function recordBookingBalanceFailure(
   } catch (err) {
     console.error("[booking-balance] could not record the failure:", err instanceof Error ? err.message : err);
   }
+}
+
+/** How far back the daily retry looks for a rest that could not be saved. */
+export const BOOKING_BALANCE_RETRY_DAYS = 30;
+
+/**
+ * Puts right a rest that could not be saved when the deposit was paid: the daily payment
+ * reminders run tries every recent booking_balance_failed again, so it still reaches Owed to
+ * you and gets its reminders. ensureBookingBalance is safe to run twice, so a booking that
+ * already has its rest is left as it is. Never throws.
+ */
+export async function retryFailedBookingBalances(
+  service: SupabaseClient,
+  now: Date = new Date(),
+): Promise<{ tried: number; failed: number }> {
+  const since = new Date(now.getTime() - BOOKING_BALANCE_RETRY_DAYS * 86_400_000).toISOString();
+  const { data: rows, error } = await service
+    .from("audit_log")
+    .select("tenant_id, entity_id, after_state")
+    .eq("action", "booking_balance_failed")
+    .gte("created_at", since)
+    .limit(200);
+  if (error) {
+    console.error("[booking-balance] retry list:", error.message);
+    return { tried: 0, failed: 0 };
+  }
+  const seen = new Set<string>();
+  let tried = 0;
+  let failed = 0;
+  for (const row of rows ?? []) {
+    const engagementId = row.entity_id as string | null;
+    const paymentId = (row.after_state as { payment_id?: unknown } | null)?.payment_id;
+    if (!engagementId || typeof paymentId !== "string" || seen.has(engagementId)) continue;
+    seen.add(engagementId);
+    tried += 1;
+    try {
+      await ensureBookingBalance(service, { tenantId: row.tenant_id as string, engagementId, paymentId });
+    } catch (err) {
+      failed += 1;
+      console.error("[booking-balance] retry failed:", err instanceof Error ? err.message : err, { engagementId });
+    }
+  }
+  return { tried, failed };
 }

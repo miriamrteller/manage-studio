@@ -471,13 +471,12 @@ export async function finalisePayment(
       }
 
       // A booking paid by deposit: the rest becomes a payment due on the day. Never in the
-      // way of the booking: a failure is saved in the studio's history (audit_log).
+      // way of the booking: a failure is saved (audit_log) and retried by the daily payment
+      // reminders run, so the rest still reaches Owed to you.
+      const balanceParams = { tenantId: params.tenantId, engagementId: params.engagementId, paymentId };
       try {
-        await ensureBookingBalance(service, {
-          tenantId: params.tenantId,
-          engagementId: params.engagementId,
-          paymentId,
-        });
+        // One quick second try; if it still fails, the daily reminders run tries again.
+        await ensureBookingBalance(service, balanceParams).catch(() => ensureBookingBalance(service, balanceParams));
       } catch (err) {
         const message = err instanceof Error ? err.message : String(err);
         console.error("[finalise-payment] booking balance:", message);
