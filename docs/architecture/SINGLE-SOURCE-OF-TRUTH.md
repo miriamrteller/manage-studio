@@ -58,7 +58,7 @@ comes back, and names the file and line.
 | Whether checkout shows the waiver to sign | `packages/shared/src/enrolmentWaiverGate.ts` |
 | Israeli holidays: what is shaded and what has no classes | `packages/shared/src/lib/holidays.ts` |
 | Age on a date, who is under 18, class age bands | `packages/shared/src/age.ts` (the database's `is_minor` uses the same 18 years) |
-| Studio time zone, and the studio's date, month and hour at an instant | `packages/shared/src/studioTime.ts` |
+| Studio time zone, the studio's date, month and hour at an instant, and when a studio date starts | `packages/shared/src/studioTime.ts` |
 | The languages (English, Hebrew), and which language a code or locale is | `packages/shared/src/i18n/languages.ts` |
 | The default currency, and which currency a price is in (its own, else the studio's, else the default) | `packages/shared/src/currency.ts` |
 | Photo shop cart total | `private.photo_cart_digital` in the database; `photoCartTotal` in `packages/shared/src/photoShop.ts` shows it in the cart, checked on the same carts |
@@ -263,6 +263,13 @@ comes back, and names the file and line.
 - Nine places (class cards, the home page and two payment emails) picked
   their own `'en-IL'` locale, which the locale guard did not catch. They use `localeFor`
   like the rest, and the guard now catches any `en-XX`.
+- December 2026 audit: four places still cut a payment's UTC timestamp to a
+  date (Green Invoice receipt payment date, Payments log filter, accountant
+  export, `get_finance_summary`). A payment just after midnight Israel time
+  landed on the day before. They use `studioDate` and `studioDayStart` (and
+  `AT TIME ZONE 'Asia/Jerusalem'` in SQL) now, and a second guard bans
+  `new Date().toISOString().slice(0, 10)`, `paidAt.slice(0, 10)` and
+  `T00:00:00` day boundaries without a zone.
 
 **Languages (nineteenth step).**
 

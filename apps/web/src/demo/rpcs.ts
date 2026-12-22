@@ -6,6 +6,7 @@
 import { DemoRpcError, type DemoContext, type RpcHandler, type Row } from './fakeSupabase';
 import { TENANT_ID } from './seed';
 import { currencyOf } from '@shared/currency';
+import { studioDate } from '@shared/studioTime';
 
 function rows(ctx: DemoContext, table: string): Row[] {
   return ctx.db[table] ?? (ctx.db[table] = []);
@@ -305,7 +306,7 @@ export const baseRpcs: Record<string, RpcHandler> = {
       .filter((s) => s.tenant_id === TENANT_ID && s.status === 'active')
       .sort((a, b) => String(b.created_at ?? '').localeCompare(String(a.created_at ?? '')))[0];
     if (!season) throw new DemoRpcError('No active season found for this tenant', 'P0001');
-    const today = new Date().toISOString().slice(0, 10);
+    const today = studioDate();
     const inSeason = rows(ctx, 'engagements').filter((e) => e.tenant_id === TENANT_ID && e.season_id === season.id);
     const count = (status: string) => inSeason.filter((e) => e.status === status).length;
     return {

@@ -1,4 +1,5 @@
 import type { PaymentLogRow } from '@shared/schemas';
+import { studioDate } from '@shared/studioTime';
 
 /** Shared styling for invoice/receipt links in the payments log UI. */
 export const paymentDocumentLinkClassName =
@@ -46,7 +47,7 @@ export function shouldIncludeInPaidDateFilter(
 ): boolean {
   if (!dateFrom && !dateTo) return true;
   if (!paidAt) return false;
-  const paidDate = paidAt.slice(0, 10);
+  const paidDate = studioDate(new Date(paidAt));
   if (dateFrom && paidDate < dateFrom) return false;
   if (dateTo && paidDate > dateTo) return false;
   return true;
