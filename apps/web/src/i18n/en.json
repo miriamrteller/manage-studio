@@ -2654,7 +2654,8 @@
       "forms": "Forms clients sign, like waivers or contracts.",
       "payment_setup": "The provider that takes payments and issues invoices.",
       "discounts": "Per-client discounts and coupon codes for every sale, plus sibling, extra class and early bird discounts for classes.",
-      "owed": "Who still owes you money, and what for."
+      "owed": "Who still owes you money, and what for.",
+      "health_funds": "Note bookings from the health funds' fitness apps."
     }
   },
   "platform_billing": {
@@ -4210,7 +4211,9 @@
       "work_projects_label": "Projects",
       "work_projects_hint": "Each job is tailor-made. The client sends a request and gets a quote, pays a deposit to book, and pays the balance later.",
       "work_appointments_label": "Appointments",
-      "work_appointments_hint": "Clients pick a free time slot online, and it’s booked as soon as they pay."
+      "work_appointments_hint": "Clients pick a free time slot online, and it’s booked as soon as they pay.",
+      "sports_label": "Sports or fitness classes",
+      "sports_hint": "For example Pilates, yoga, gym or martial arts. Shows Health fund apps under Classes."
     },
     "lead_thank_you": {
       "title": "Thank-you email to new sign-ups",
@@ -6472,6 +6475,10 @@
       "edit_emails": {
         "title": "Write your own words in every email",
         "body": "Press Edit email text before you send. Write in your language and we write the other one. Names, classes and links stay filled in for you."
+      },
+      "health_fund_apps": {
+        "title": "Health fund apps",
+        "body": "Sports and fitness studios can note bookings from health fund apps on the register and see what each app owes them."
       }
     }
   },
@@ -6518,5 +6525,54 @@
     "client_page": "Open their page",
     "box_title": "Owes",
     "box_nothing": "nothing, all paid"
+  },
+  "health_fund": {
+    "funds": {
+      "maccabi": "Maccabi",
+      "meuhedet": "Meuhedet",
+      "leumit": "Leumit",
+      "clalit": "Clalit"
+    },
+    "app_of_fund": "{{app}} ({{fund}})",
+    "settings": {
+      "title": "Health fund apps",
+      "intro": "Members of some health funds book classes in their fund's app and pay there. These apps are for members aged {{age}} and over. OpalSwift is not connected to the apps: you note each booking on the class register, so your numbers stay right and you can see what each app owes you.",
+      "switch": "Use health fund apps",
+      "off_hint": "Off. Switch it on to note health fund bookings on your class registers.",
+      "apps_title": "Apps you are on",
+      "rate_hint": "Tick the apps your studio is on. The amount each pays you per visit is optional. Add it to see what you are owed.",
+      "how_to_join": "About it on {{fund}}'s website",
+      "rate_label": "Paid to you per visit (optional)",
+      "save": "Save",
+      "saved": "Saved.",
+      "error": "We couldn't save that. Please try again."
+    },
+    "register": {
+      "title": "Booked through a health fund app",
+      "count_one": "1 booked through a health fund app",
+      "count_other": "{{count}} booked through a health fund app",
+      "none": "Nobody booked through a health fund app for this date.",
+      "add": "Add a health fund booking",
+      "app_label": "App",
+      "name_label": "Name",
+      "age_note": "Health fund apps are for members aged {{age}} and over.",
+      "save": "Add",
+      "cancel": "Cancel",
+      "remove": "Remove",
+      "remove_label": "Remove {{name}}",
+      "paid": "Paid",
+      "no_apps": "Tick the apps you are on in Classes > Health fund apps first.",
+      "error": "We couldn't save that. Please try again."
+    },
+    "owed": {
+      "title": "Health fund apps",
+      "description": "Visits the apps have not paid you for yet.",
+      "visits_one": "1 visit",
+      "visits_other": "{{count}} visits",
+      "no_rate": "Add what this app pays per visit to see the amount.",
+      "mark_paid": "Mark as paid",
+      "marked": "Marked as paid.",
+      "error": "We couldn't mark that as paid. Please try again."
+    }
   }
 }

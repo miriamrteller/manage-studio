@@ -276,6 +276,17 @@ export const navigationConfig: NavItem[] = [
     area: 'classes',
   },
   {
+    // Health fund apps (owner, 22 Dec 2026): only for studios that answered "Sports or fitness".
+    path: '/admin/classes/health-funds',
+    needs: 'teaches_classes',
+    labelKey: 'health_fund.settings.title',
+    requiredRoles: ['tenant_admin'],
+    sectionKey: 'main',
+    area: 'classes',
+    featureKey: FEATURES.offerings.healthFundApps,
+    releaseId: 'health_fund_apps',
+  },
+  {
     path: '/admin/projects',
     labelKey: 'nav.jobs',
     requiredRoles: ['tenant_admin'],
@@ -671,6 +682,7 @@ const PAGE_HINTS: Record<string, string> = {
   '/admin/classes/seasons': 'seasons',
   '/admin/classes/teachers': 'teachers',
   '/admin/classes/cards': 'class_cards',
+  '/admin/classes/health-funds': 'health_funds',
   '/admin/projects': 'projects',
   '/admin/bookings/diary': 'diary',
   '/admin/bookings/packages': 'packages',
