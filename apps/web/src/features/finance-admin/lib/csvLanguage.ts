@@ -10,8 +10,9 @@ export function csvLanguageFromApp(appLanguage: string | undefined): Language {
   return languageOf(appLanguage);
 }
 
-/** A translator fixed to the CSV's language, whatever the app is showing. */
-export function csvT(i18n: Pick<I18n, 'getFixedT'>, language: Language): TFunction {
+/** A translator fixed to the CSV's language, whatever the app is showing (loads it if needed). */
+export async function csvT(i18n: Pick<I18n, 'getFixedT' | 'loadLanguages'>, language: Language): Promise<TFunction> {
+  await i18n.loadLanguages(language);
   return i18n.getFixedT(language);
 }
 

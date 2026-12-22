@@ -8,6 +8,7 @@ import { installStaleBuildReload } from './lib/staleBuildReload'
 import { enforceInactivityOnLoad } from './lib/inactivity/enforceOnLoad'
 import { isDevPickerActive, readDevStudioChoice } from './lib/devStudioPicker'
 import { DevSiteBar, DevStudioPickerPage } from './components/DevStudioPicker'
+import { i18nReady } from './i18n/i18n'
 
 initMonitoring()
 installStaleBuildReload()
@@ -17,6 +18,7 @@ if (!rootElement) throw new Error('Root element not found')
 
 // A browser reopened after a long break still holds a valid saved session. Sign it out BEFORE
 // anything is drawn, so no signed-in page flashes up. Normally this returns at once.
+// The first screen's wording (one language only) loads at the same time, so no bare keys show.
 // The dev website (one address, studio picked from a list) shows the picker until a studio is
 // chosen, then a thin bar above the app. Live builds never have the picker (devStudioPicker.ts).
 const devPicker = isDevPickerActive()
@@ -43,8 +45,8 @@ const renderOnce = () => {
 }
 const safetyTimer = window.setTimeout(renderOnce, 8000)
 
-enforceInactivityOnLoad()
-  .then((signedOut) => {
+Promise.all([enforceInactivityOnLoad(), i18nReady.catch(() => undefined)])
+  .then(([signedOut]) => {
     // After a sign-out the page is reloading onto the sign-in address; drawing now would flash the old page.
     if (signedOut) return
     window.clearTimeout(safetyTimer)

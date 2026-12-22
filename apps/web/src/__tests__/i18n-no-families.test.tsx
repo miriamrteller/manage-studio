@@ -4,7 +4,7 @@
  * family accounts switched off never reads "family" or "parents" in admin.
  * Studios with family accounts on (dance) keep the base wording.
  */
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { screen } from '@testing-library/react';
 import { useTranslation } from 'react-i18next';
 import enBase from '@/i18n/en.json';
@@ -12,7 +12,10 @@ import heBase from '@/i18n/he.json';
 import enNoFamilies from '@/i18n/verticals/no-families.en.json';
 import heNoFamilies from '@/i18n/verticals/no-families.he.json';
 import enPhotographer from '@/i18n/verticals/photographer.en.json';
-import i18n from '@/i18n/i18n';
+import i18n, { loadLanguages } from '@/i18n/i18n';
+
+// Each language loads on its own; these tests read both.
+beforeAll(() => loadLanguages(['en', 'he']));
 import { NO_FAMILIES_NAMESPACE, overlayNamespaceFor } from '@/i18n/verticalNamespace';
 import { renderInApp, setLanguage, setTenant } from './helpers/verticalHarness';
 

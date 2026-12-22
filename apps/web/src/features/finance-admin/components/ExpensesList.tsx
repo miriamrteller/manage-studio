@@ -61,7 +61,7 @@ export function ExpensesList() {
       const rows = await fetchAllPages((page, pageSize) =>
         ExpenseService.list(tenant, { page, pageSize, filters }),
       );
-      exportExpensesCsv(rows, datedCsvFilename('expenses', tenant.subdomain), csvT(i18n, csvLanguage));
+      exportExpensesCsv(rows, datedCsvFilename('expenses', tenant.subdomain), await csvT(i18n, csvLanguage));
     } catch (err) {
       setExportError(friendlyError(err, t));
     }
