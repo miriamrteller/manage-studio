@@ -325,7 +325,15 @@
     "done_galleries_not_found_one": "גלריה אחת לא נמצאה: אפשר לבחור אותה בצילום",
     "done_galleries_not_found_other": "{{count}} גלריות לא נמצאו: אפשר לבחור אותן בצילום",
     "done_galleries_failed_one": "לא הצלחנו לקשר גלריה אחת: אפשר לבחור אותה בצילום",
-    "done_galleries_failed_other": "לא הצלחנו לקשר {{count}} גלריות: אפשר לבחור אותן בצילום"
+    "done_galleries_failed_other": "לא הצלחנו לקשר {{count}} גלריות: אפשר לבחור אותן בצילום",
+    "already_clients_shoots_two": "שניים מהם כבר לקוחות: הם לא יתווספו שוב, אבל הצילומים שלהם יתווספו",
+    "preview_shoots_two": "יתווספו שני צילומים קודמים. לקוח שכבר יש לו את הצילום הזה לא יקבל אותו פעמיים.",
+    "import_button_shoots_two": "להוסיף שני צילומים קודמים",
+    "done_shoots_two": "נוספו שני צילומים קודמים",
+    "preview_galleries_two": "נמצאו ב-SmugMug {{found}} משני שמות הגלריות. כל צילום יקבל את הגלריה שלו מיד אחרי הייבוא.",
+    "done_galleries_already_two": "לשני צילומים כבר הייתה גלריה, והיא נשארה כמו שהיא",
+    "done_galleries_not_found_two": "שתי גלריות לא נמצאו: אפשר לבחור אותן בצילום",
+    "done_galleries_failed_two": "לא הצלחנו לקשר שתי גלריות: אפשר לבחור אותן בצילום"
   },
   "email_texts": {
     "hint_contract_link": "כתבו את המילים שלכם. הפתיחה עם השם, הצילום, כפתור החתימה והקישור מתווספים לבד."

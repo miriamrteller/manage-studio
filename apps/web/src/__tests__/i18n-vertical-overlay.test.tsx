@@ -59,7 +59,9 @@ describe('photographer overlay files', () => {
   });
 
   it('en and he overlays define exactly the same keys', () => {
-    expect(Object.keys(overlay.he).sort()).toEqual(Object.keys(overlay.en).sort());
+    // Hebrew has a dual plural (_two) that English doesn't: he-plural-two.test.ts requires it.
+    const heKeys = Object.keys(overlay.he).filter((k) => !k.endsWith('_two'));
+    expect(heKeys.sort()).toEqual(Object.keys(overlay.en).sort());
   });
 
   it('only holds keys whose wording actually differs from the base', () => {
