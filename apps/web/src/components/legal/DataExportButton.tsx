@@ -4,6 +4,7 @@ import { Button } from '@/components/ui/button';
 import { supabase } from '@/lib/supabase';
 import { useTenant } from '@/hooks/useTenant';
 import { friendlyError } from '@/lib/userError';
+import { studioDate } from '@shared/studioTime';
 
 /**
  * "Download all studio data" (Terms §10 / DPA §9 data export): one JSON file
@@ -28,7 +29,7 @@ export function DataExportButton() {
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = `${tenant?.subdomain ?? 'studio'}-export-${new Date().toISOString().slice(0, 10)}.json`;
+    a.download = `${tenant?.subdomain ?? 'studio'}-export-${studioDate()}.json`;
     document.body.appendChild(a);
     a.click();
     a.remove();

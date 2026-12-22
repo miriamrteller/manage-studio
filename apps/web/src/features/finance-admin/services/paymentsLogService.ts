@@ -1,6 +1,7 @@
 import { BaseService } from '@/services/base.service';
 import { supabase } from '@/lib/supabase';
 import { PaymentLogRowSchema } from '@shared/schemas';
+import { addStudioDays, studioDayStart } from '@shared/studioTime';
 import type { Tenant } from '@shared/schemas';
 import type { PaymentCaptureSource } from '../lib/paymentsLogDisplay';
 
@@ -75,10 +76,10 @@ export class PaymentsLogService extends BaseService {
         }
       }
       if (filters.dateFrom) {
-        query = query.gte('paid_at', `${filters.dateFrom}T00:00:00`);
+        query = query.gte('paid_at', studioDayStart(filters.dateFrom));
       }
       if (filters.dateTo) {
-        query = query.lte('paid_at', `${filters.dateTo}T23:59:59.999`);
+        query = query.lt('paid_at', studioDayStart(addStudioDays(filters.dateTo, 1)));
       }
       if (filters.personIds?.length) {
         query = query.in('person_id', filters.personIds);
