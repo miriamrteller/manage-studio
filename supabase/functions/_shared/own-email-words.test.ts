@@ -35,7 +35,7 @@ Deno.test("no own words: the email is unchanged", () => {
 
 Deno.test("own message replaces only the intro; greeting, class, link and footer stay", () => {
   const html = applyOwnWordsToShell(waiver, { message: "Please sign today!\n\nThank you.", signoff: "See you soon", locked: "Kita 3-5" });
-  assert(!html.includes("This is a reminder that your enrollment"));
+  assert(!html.includes("A quick reminder about the form"));
   assertStringIncludes(html, ">Please sign today!</p>");
   assertStringIncludes(html, ">Thank you.</p>");
   for (const kept of ["Hi Dana,", "Kita 3-5", "https://app.example.test/sign?x=1", "©"]) assertStringIncludes(html, kept);
@@ -52,11 +52,11 @@ Deno.test("before: the intro stays under the studio's words (card link)", () => 
   for (const kept of ["₪250", "Kita 3-5", "https://app.example.test/pay?x=1"]) assertStringIncludes(html, kept);
 });
 
-Deno.test("replace: names and class come back in a locked line; sign-off goes before Best regards", () => {
+Deno.test("replace: names and class come back in a locked line; sign-off goes before the Thank you line", () => {
   const html = applyOwnWordsToShell(payment, { message: "שלום!", signoff: "נתראה", locked: "Noa — Kita 3-5" });
   assert(!html.includes("נא להשלים את ההרשמה."));
   assertStringIncludes(html, "<strong>Noa — Kita 3-5</strong>");
-  assert(html.indexOf("נתראה") < html.indexOf("Best regards,"));
+  assert(html.indexOf("נתראה") < html.indexOf("תודה,<br/>"));
 });
 
 Deno.test("typed words are plain text, and $ signs are kept", () => {

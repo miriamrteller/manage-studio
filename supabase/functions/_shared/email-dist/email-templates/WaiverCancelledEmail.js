@@ -2,17 +2,18 @@
 import { jsx as _jsx, jsxs as _jsxs } from "react/jsx-runtime";
 import { Text } from '@react-email/components';
 import BaseEmailTemplate from './BaseEmailTemplate.js';
+// [[LAWYER: confirm]] wording of this email (docs/legal/AWAITING-LAWYER-REVIEW.md row 61).
 const DEFAULT_STRINGS = {
-    subject: 'Your enrollment in {className} has been cancelled',
-    preview: 'Enrollment cancelled — form not signed',
-    greeting: 'Hi {recipientName},',
-    body: 'Your enrollment in {className} has been automatically cancelled because the required form was not signed before the deadline.',
-    refund_note: '{refundNote}',
-    contact_note: 'If you believe this is an error, or if you would like to re-enroll, please contact us.',
+    subject: "Your place in {className}",
+    preview: "About your place in {className}",
+    greeting: "Hi {recipientName},",
+    body: "We didn't receive the payment or the signed form for {className}, so the place has been freed up.",
+    refund_note: "{refundNote}",
+    contact_note: "We'd love to see you, so if you'd still like to join, just reply or enrol again. If you think this reached you by mistake, just reply and we'll sort it out.",
 };
 export default function WaiverCancelledEmail({ schoolName, schoolLogoUrl, language, colors, footerStrings, strings, recipientName, className, refundNote, }) {
     const s = { ...DEFAULT_STRINGS, ...strings };
-    return (_jsxs(BaseEmailTemplate, { previewText: s.preview, schoolName: schoolName, schoolLogoUrl: schoolLogoUrl, language: language, colors: colors, footerStrings: footerStrings, children: [_jsx(Text, { style: { fontSize: '16px', marginBottom: '10px' }, children: s.greeting.replace('{recipientName}', recipientName) }), _jsx(Text, { style: { fontSize: '16px', marginBottom: '20px', lineHeight: '1.6' }, children: s.body.replace('{className}', className) }), _jsx("div", { style: {
+    return (_jsxs(BaseEmailTemplate, { previewText: s.preview.replace('{className}', className), schoolName: schoolName, schoolLogoUrl: schoolLogoUrl, language: language, colors: colors, footerStrings: footerStrings, children: [_jsx(Text, { style: { fontSize: '16px', marginBottom: '10px' }, children: s.greeting.replace('{recipientName}', recipientName) }), _jsx(Text, { style: { fontSize: '16px', marginBottom: '20px', lineHeight: '1.6' }, children: s.body.replace('{className}', className) }), _jsx("div", { style: {
                     backgroundColor: '#fee2e2',
                     border: '2px solid #dc2626',
                     borderRadius: '8px',

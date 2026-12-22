@@ -18,14 +18,14 @@ describe('payment reminders name the child', () => {
       language: 'en', className: 'Kita 3-5', studentName: 'Noa Levi', childName: 'Noa Levi', attemptCount: 1, dueDate: '1 Jan',
       offline: { cancelAfterDays: 7 },
     });
-    expect(copy.subject).toBe("Complete enrollment — Noa's Kita 3-5");
-    expect(copy.intro).toContain("Payment for Noa's Kita 3-5 is still outstanding");
+    expect(copy.subject).toBe("Your place in Noa's Kita 3-5");
+    expect(copy.intro).toContain("Thank you for choosing Noa's Kita 3-5");
   });
   it("the parent's own place stays as it was", () => {
     const copy = buildRenewalDunningEmailCopy({
       language: 'en', className: 'Women', studentName: 'Dana', attemptCount: 1, nextActionAt: null,
     });
-    expect(copy.subject).toBe('Payment failed — Women');
+    expect(copy.subject).toBe("About this month's payment for Women");
   });
 });
 

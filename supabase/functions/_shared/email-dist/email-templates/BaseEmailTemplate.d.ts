@@ -15,8 +15,6 @@ export interface EmailColorConfig {
 export interface EmailFooterStrings {
     copyright?: string;
     automated_notice?: string;
-    preferences_link?: string;
-    preferences_url?: string;
 }
 /**
  * Base email template properties

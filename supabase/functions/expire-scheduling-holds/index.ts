@@ -68,40 +68,75 @@ interface TenantInfo {
   language_default: string | null;
 }
 
-function reminderHtml(lang: string, schoolName: string, startsAt: string, bookUrl: string): string {
-  const he = lang !== "en";
-  const dir = he ? "rtl" : "ltr";
-  const when = new Date(startsAt).toLocaleString(localeFor(lang), {
-    timeZone: STUDIO_TIME_ZONE,
-  });
-  const body = he
-    ? `<p>שריון הפגישה שלך (${when}) יפוג בקרוב. השלם את התשלום כדי לאשר את ההזמנה.</p>`
-    : `<p>Your held appointment (${when}) is about to expire. Complete payment to confirm your booking.</p>`;
-  const cta = he ? "השלם הזמנה" : "Complete booking";
-  return `<div dir="${dir}"><h2>${schoolName}</h2>${body}<p><a href="${bookUrl}">${cta}</a></p></div>`;
+function escapeHtml(value: string): string {
+  return value.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 }
 
-function payLaterHtml(lang: string, schoolName: string, startsAt: string, payUrl: string): string {
-  const he = lang !== "en";
-  const dir = he ? "rtl" : "ltr";
-  const when = new Date(startsAt).toLocaleString(localeFor(lang), {
-    timeZone: STUDIO_TIME_ZONE,
-  });
-  const body = he
-    ? `<p>ההזמנה שלך (${when}) שמורה. אפשר לשלם מתי שנוח לך בקישור הזה.</p>`
-    : `<p>Your booking (${when}) is saved. You can pay whenever suits you with this link.</p>`;
-  const cta = he ? "לתשלום" : "Pay now";
-  return `<div dir="${dir}"><h2>${schoolName}</h2>${body}<p><a href="${payUrl}">${cta}</a></p></div>`;
+/** "Hello Dana," / "שלום דנה," — or a plain hello when the name is not known. */
+function greeting(he: boolean, name: string | null | undefined): string {
+  const n = (name ?? "").trim().split(/\s+/)[0] ?? "";
+  return he ? (n ? `שלום ${escapeHtml(n)},` : "שלום,") : (n ? `Hello ${escapeHtml(n)},` : "Hello,");
 }
 
-function releasedHtml(lang: string, schoolName: string, bookUrl: string): string {
+/** Every hold email may reach someone who already paid, or by mistake (owner, 22 Dec 2026). */
+function mistakeLine(he: boolean): string {
+  return he
+    ? "כבר שילמתם? תודה רבה, ואפשר להתעלם מהמייל הזה. נראה לכם שהוא הגיע בטעות? פשוט השיבו למייל ונסדר את זה."
+    : "Already paid? Thank you, and please ignore this email. If you think it reached you by mistake, just reply and we'll sort it out.";
+}
+
+function holdEmail(he: boolean, schoolName: string, name: string | null | undefined, body: string, cta: string, url: string): string {
+  return `<div dir="${he ? "rtl" : "ltr"}"><h2>${escapeHtml(schoolName)}</h2><p>${greeting(he, name)}</p><p>${body}</p>` +
+    `<p><a href="${escapeHtml(url)}">${cta}</a></p><p style="color:#6b7280;font-size:14px">${mistakeLine(he)}</p></div>`;
+}
+
+function whenText(lang: string, startsAt: string): string {
+  return escapeHtml(new Date(startsAt).toLocaleString(localeFor(lang), { timeZone: STUDIO_TIME_ZONE }));
+}
+
+function reminderHtml(lang: string, schoolName: string, name: string | null | undefined, startsAt: string, bookUrl: string): string {
   const he = lang !== "en";
-  const dir = he ? "rtl" : "ltr";
-  const body = he
-    ? `<p>שריון הפגישה שלך פג ולא הושלם תשלום. השעה שוחררה — ניתן להזמין שוב.</p>`
-    : `<p>Your appointment hold expired without payment. The slot has been released — feel free to book again.</p>`;
-  const cta = he ? "הזמן שוב" : "Book again";
-  return `<div dir="${dir}"><h2>${schoolName}</h2>${body}<p><a href="${bookUrl}">${cta}</a></p></div>`;
+  const when = whenText(lang, startsAt);
+  return holdEmail(
+    he,
+    schoolName,
+    name,
+    he
+      ? `שמרנו לכם את ${when}. כדי שהשעה תישאר שלכם, אפשר להשלים את ההזמנה בקישור למטה.`
+      : `We're holding ${when} for you. To keep it, please finish booking with the link below.`,
+    he ? "להשלמת ההזמנה" : "Finish booking",
+    bookUrl,
+  );
+}
+
+function payLaterHtml(lang: string, schoolName: string, name: string | null | undefined, startsAt: string, payUrl: string): string {
+  const he = lang !== "en";
+  const when = whenText(lang, startsAt);
+  return holdEmail(
+    he,
+    schoolName,
+    name,
+    he
+      ? `ההזמנה שלכם (${when}) שמורה. אפשר לשלם מתי שנוח לכם בקישור הזה.`
+      : `Your booking (${when}) is saved. You can pay whenever suits you with this link.`,
+    he ? "לתשלום" : "Pay now",
+    payUrl,
+  );
+}
+
+function releasedHtml(lang: string, schoolName: string, name: string | null | undefined, startsAt: string, bookUrl: string): string {
+  const he = lang !== "en";
+  const when = whenText(lang, startsAt);
+  return holdEmail(
+    he,
+    schoolName,
+    name,
+    he
+      ? `שמרנו לכם את ${when}, אבל התשלום לא הגיע, אז השעה התפנתה. אפשר להזמין שוב מתי שנוח לכם.`
+      : `We held ${when} for you, but the payment didn't come through, so the time is free again. You're welcome to book again whenever suits you.`,
+    he ? "להזמנה חדשה" : "Book again",
+    bookUrl,
+  );
 }
 
 Deno.serve(withMonitoring("expire-scheduling-holds", async (req) => {
@@ -189,11 +224,12 @@ Deno.serve(withMonitoring("expire-scheduling-holds", async (req) => {
             from: sender.from,
             replyTo: sender.replyTo,
             subject: (lang !== "en")
-              ? "שריון הפגישה שלך עומד לפוג"
-              : "Your appointment hold is expiring soon",
+              ? `שמרנו לכם את התור ב${tenant?.name ?? ""}`
+              : `We're holding your time at ${tenant?.name ?? ""}`,
             html: reminderHtml(
               lang,
               tenant?.name ?? "",
+              hold.client_name,
               hold.starts_at,
               `${tenantBaseUrl(tenant)}/book`,
             ),
@@ -266,9 +302,9 @@ Deno.serve(withMonitoring("expire-scheduling-holds", async (req) => {
             from: sender.from,
             replyTo: sender.replyTo,
             subject: (lang !== "en")
-              ? "ההזמנה שלך שמורה"
+              ? "ההזמנה שלכם שמורה"
               : "Your booking is saved",
-            html: payLaterHtml(lang, tenant.name ?? "", hold.starts_at, paymentUrl),
+            html: payLaterHtml(lang, tenant.name ?? "", hold.client_name, hold.starts_at, paymentUrl),
           });
         } catch (e) {
           console.error("[expire-scheduling-holds] pay-later send failed", hold.id, String(e));
@@ -290,9 +326,9 @@ Deno.serve(withMonitoring("expire-scheduling-holds", async (req) => {
             from: releasedSender.from,
             replyTo: releasedSender.replyTo,
             subject: (lang !== "en")
-              ? "שריון הפגישה שוחרר"
-              : "Your appointment hold was released",
-            html: releasedHtml(lang, tenant.name ?? "", `${tenantBaseUrl(tenant)}/book`),
+              ? `לגבי התור שלכם ב${tenant.name ?? ""}`
+              : `About your time at ${tenant.name ?? ""}`,
+            html: releasedHtml(lang, tenant.name ?? "", hold.client_name, hold.starts_at, `${tenantBaseUrl(tenant)}/book`),
           });
         } catch (e) {
           console.error("[expire-scheduling-holds] released send failed", hold.id, String(e));

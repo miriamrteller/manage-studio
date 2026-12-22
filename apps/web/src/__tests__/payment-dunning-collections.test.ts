@@ -192,10 +192,10 @@ describe('buildRenewalDunningEmailCopy', () => {
       attemptCount: 1,
       nextActionAt: '2026-06-04T21:00:00.000Z',
     });
-    expect(copy.intro).toContain('monthly payment');
+    expect(copy.intro).toContain("This month's payment");
     expect(copy.intro).toContain('Ballet A');
-    expect(copy.ctaButton).toBe('Update payment method');
-    expect(copy.subject).toBe('Payment failed — Ballet A');
+    expect(copy.ctaButton).toBe('Update my card');
+    expect(copy.subject).toBe("About this month's payment for Ballet A");
   });
 
   it('uses attempt 3 suspend HE copy', () => {
@@ -206,9 +206,9 @@ describe('buildRenewalDunningEmailCopy', () => {
       attemptCount: 3,
       nextActionAt: null,
     });
-    expect(copy.intro).toContain('הושעה');
-    expect(copy.ctaButton).toBe('כניסה לפורטל');
-    expect(copy.subject).toBe('החיוב הושעה — בלט');
+    expect(copy.intro).toContain('עצרנו את החיוב החודשי');
+    expect(copy.ctaButton).toBe('לחשבון שלי');
+    expect(copy.subject).toBe('לגבי התשלום החודשי על בלט');
   });
 });
 
