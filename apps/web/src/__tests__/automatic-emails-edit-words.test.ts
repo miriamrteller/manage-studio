@@ -20,6 +20,9 @@ import {
   familyNoClassEmail,
   hasClassAfter,
 } from '../../../../supabase/functions/_shared/class-reminders.ts';
+import { renderEnrolmentConfirmationHtml } from '../../../../supabase/functions/_shared/render-enrolment-confirmation-email.ts';
+import { closingNote } from '../../../../supabase/functions/_shared/render-appointment-confirmation-email.ts';
+import { enrolmentConfirmationWords } from '../../../../supabase/functions/_shared/build-enrolment-confirmation-payload.ts';
 import { WORDED_AUTOMATIC_EMAIL_KEYS, WORDS_ONLY_EMAIL_KEYS } from '@/features/quotes/lib/quoteSchemas';
 import en from '@/i18n/en.json';
 import he from '@/i18n/he.json';
@@ -187,5 +190,33 @@ describe('no-class notice when it is the season\'s last class', () => {
     expect(last).toContain('Thank you, and enjoy the break!');
     expect(familyNoClassEmail({ ...base, lang: 'he', noNextClass: true }).body).toContain('תודה, ותיהנו מהחופשה!');
     expect(familyNoClassEmail(base).body).toContain('See you at the next class!');
+  });
+});
+
+describe('enrolment and appointment confirmations', () => {
+  const input = {
+    language: 'en' as const, schoolName: 'Studio', recipientName: 'Dana', studentName: 'Noa', showStudentRow: true,
+    className: 'Ballet', paymentSummary: { amountFormatted: '₪100', paidOnFormatted: '1 Jan', paymentMethodLabel: 'Cash' },
+    pendingWaiver: false, primaryColor: '#2563eb', accentColor: '#dc2626',
+  };
+
+  it('standard words are the closing note sent today', () => {
+    expect(renderEnrolmentConfirmationHtml(input)).toContain(standardEmailWords('enrolment_confirmation', 'Studio').message.en);
+  });
+
+  it('put the studio words in place of the note and keep the details', () => {
+    const html = renderEnrolmentConfirmationHtml({ ...input, words: { message: 'So glad Noa is joining us!', signoff: 'Miss R' } });
+    expect(html).toContain('So glad Noa is joining us!');
+    expect(html).toContain('Miss R');
+    expect(html).not.toContain('Please contact us if you have any questions.');
+    expect(html).toContain('Ballet');
+    expect(html).toContain('₪100');
+  });
+
+  it('sends nothing extra when the studio saved nothing', () => {
+    expect(enrolmentConfirmationWords({}, 'en')).toEqual({});
+    expect(enrolmentConfirmationWords({ enrolment_confirmation: words('Hi!') }, 'en')).toEqual({ ownMessage: 'Hi!' });
+    expect(closingNote('Please contact us.', undefined)).toBe('Please contact us.');
+    expect(closingNote('Please contact us.', { message: 'Any questions, just reply!', signoff: 'Dana' })).toBe('Any questions, just reply!\n\nDana');
   });
 });

@@ -4586,6 +4586,28 @@ hello@opalswift.com
     "he": ""
   }
 }
+[29]
+{
+  "message": {
+    "en": "Please contact us if you have any questions.",
+    "he": "לשאלות, צרו קשר."
+  },
+  "signoff": {
+    "en": "",
+    "he": ""
+  }
+}
+[30]
+{
+  "message": {
+    "en": "Please contact us if you have any questions.",
+    "he": "לשאלות, צרו קשר."
+  },
+  "signoff": {
+    "en": "",
+    "he": ""
+  }
+}
 
 ===== lead: standard words [he]
 [0]
@@ -4901,6 +4923,28 @@ hello@opalswift.com
   "message": {
     "en": "See you at the next class!",
     "he": "נתראה בשיעור הבא!"
+  },
+  "signoff": {
+    "en": "",
+    "he": ""
+  }
+}
+[29]
+{
+  "message": {
+    "en": "Please contact us if you have any questions.",
+    "he": "לשאלות, צרו קשר."
+  },
+  "signoff": {
+    "en": "",
+    "he": ""
+  }
+}
+[30]
+{
+  "message": {
+    "en": "Please contact us if you have any questions.",
+    "he": "לשאלות, צרו קשר."
   },
   "signoff": {
     "en": "",
