@@ -32,6 +32,7 @@ import { withMonitoring } from "../_shared/monitoring.ts";
 import { hourlyGalleryEmailVariables } from "../_shared/photo-shop/hourly-gallery-email.ts";
 import { resolveEmailLanguage } from "../_shared/resolve-email-language.ts";
 import { personGetsReminders } from "../_shared/email-dist/personStatus.js";
+import { shootEmailGoesToClient } from "../_shared/person-reminders.ts";
 
 Deno.serve(withMonitoring("run-shoot-emails", async (req) => {
   if (req.method !== "POST") return jsonResponse({ error: "Method not allowed" }, 405);
@@ -61,16 +62,16 @@ Deno.serve(withMonitoring("run-shoot-emails", async (req) => {
     ((tenants ?? []) as unknown as AutomaticEmailTenant[]).map((tenant) => [tenant.id, tenant]),
   );
 
-  // Only active clients get the shoot reminder, thank-you and review request (owner rule,
-  // 22 Dec 2026). "Gallery ready" still goes: they may have paid for those photos.
+  // Inactive clients get no thank-you or review request (owner rule, 22 Dec 2026). The shoot
+  // reminder (a booking still to come) and "gallery ready" (photos they may have paid for) still go.
   const inactiveEngagements = await engagementsOfInactiveClients(
     service,
-    rows.filter((row) => row.email_key !== "gallery_ready").map((row) => row.engagement_id),
+    rows.filter((row) => !shootEmailGoesToClient(row.email_key, "inactive")).map((row) => row.engagement_id),
   );
 
   const counts: Record<AutomaticEmailOutcome | "invalid" | "inactive", number> = { sent: 0, skipped: 0, failed: 0, invalid: 0, inactive: 0 };
   for (const row of rows) {
-    if (row.email_key !== "gallery_ready" && inactiveEngagements.has(row.engagement_id)) {
+    if (inactiveEngagements.has(row.engagement_id) && !shootEmailGoesToClient(row.email_key, "inactive")) {
       counts.inactive += 1;
       continue;
     }

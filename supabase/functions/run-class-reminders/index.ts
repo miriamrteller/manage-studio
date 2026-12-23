@@ -46,7 +46,7 @@ import { bilingualEmail } from "../_shared/bilingual-email.ts";
 import { runTrialMorning, runTrialWaitlist, TRIAL_TENANT_COLUMNS, type TrialTenant } from "../_shared/trial-send.ts";
 import { runEnrolReminders } from "../_shared/enrol-reminder-send.ts";
 import { studioDate } from "../_shared/email-dist/studioTime.js";
-import { personGetsReminders } from "../_shared/email-dist/personStatus.js";
+import { classEmailGoesToPupil } from "../_shared/person-reminders.ts";
 import type { Language } from "../_shared/email-dist/i18n/languages.js";
 
 const MORNING = "class_reminder_morning";
@@ -224,8 +224,9 @@ async function runTenant(
   for (const job of jobs) {
     for (const engagement of engagements.filter((e) => e.offering_id === job.offering.id)) {
       const student = students.get(engagement.person_id);
-      // Only active pupils get class reminders and no-class notices (owner rule, 22 Dec 2026).
-      if (!student || !personGetsReminders(student.status)) {
+      // Inactive pupils get no morning reminder (owner rule, 22 Dec 2026), but the no-class
+      // notice still goes to anyone holding a place, so nobody comes to a closed studio.
+      if (!student || !classEmailGoesToPupil(job.kind === NO_CLASS ? "no_class" : "morning", student.status)) {
         counts.skipped += 1;
         continue;
       }
