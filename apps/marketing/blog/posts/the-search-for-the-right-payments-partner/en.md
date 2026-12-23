@@ -11,7 +11,9 @@ Payments were the reason I started OpalSwift. They were also the slowest part to
 
 A Pay button is only the start. The money has to actually reach you, in an Israeli bank account. And every payment needs a proper receipt or tax invoice, the right one for an osek patur or an osek murshe. Some businesses need monthly payments that run by themselves. And all of it has to suit a one-person business, not a big company.
 
-Then there are cards. The best-known online card payment service from abroad doesn't open accounts for businesses in Israel at all. And the tools from abroad I looked at didn't do Israeli tax documents, receipts or expense tracking either. You name it, it was missing. The Israeli companies I tried each did part of the job well. Most came with a catch: every studio would need its own paid subscription with them, on top of OpalSwift, before taking a single payment. One more sign-up and one more monthly bill, standing between a new studio and its first paying client.
+Then there are cards. The best-known online card payment service from abroad doesn't open accounts for businesses in Israel at all. And the tools from abroad I looked at didn't do Israeli tax documents, receipts or expense tracking either. You name it, it was missing.
+
+The Israeli companies I tried each did part of the job well. Most came with a catch: every studio would need its own paid subscription with them, on top of OpalSwift, before taking a single payment. One more sign-up and one more monthly bill, standing between a new studio and its first paying client.
 
 So my list got short and strict:
 
