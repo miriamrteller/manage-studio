@@ -2,5 +2,6 @@
 -- days after. Which ones a studio has had, so a rerun never sends one twice.
 ALTER TABLE public.tenants
   ADD COLUMN IF NOT EXISTS trial_emails_sent TEXT[] NOT NULL DEFAULT '{}';
+GRANT SELECT (trial_emails_sent) ON TABLE public.tenants TO authenticated;
 COMMENT ON COLUMN public.tenants.trial_emails_sent IS
   'Trial-end emails already sent to this studio''s admins: before, ended, bookings_pause.';
