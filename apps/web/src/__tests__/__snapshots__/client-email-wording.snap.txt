@@ -6648,6 +6648,100 @@ Pay now
 [cta]
 לתשלום
 
+===== studio: idea emails [en]
+[0]
+{
+  "subject": "We got your idea",
+  "html": "<!doctype html><html dir=\"ltr\"><body style=\"font-family:Arial,sans-serif;font-size:15px;line-height:1.5;color:#1f2937;max-width:560px\"><p style=\"margin:0 0 12px\">Thanks, we got your idea. We&#39;ll check it carefully and email you a plan within a day.</p><p style=\"margin:16px 0\"><a href=\"https://x.test/idea\" style=\"display:inline-block;margin:0 0 8px;margin-right:8px;padding:10px 16px;border:1px solid #9ca3af;color:#111827;background:#ffffff;text-decoration:none;border-radius:6px;font-weight:bold\">See your idea</a></p></body></html>"
+}
+[1]
+{
+  "subject": "Your idea: is this what you meant?",
+  "html": "<!doctype html><html dir=\"ltr\"><body style=\"font-family:Arial,sans-serif;font-size:15px;line-height:1.5;color:#1f2937;max-width:560px\"><p style=\"margin:0 0 12px\">Thanks for your idea. Here&#39;s the plan:</p><ul style=\"margin:0 0 12px;padding-left:20px\"><li style=\"margin:0 0 4px\">What it does: Sends a reminder</li><li style=\"margin:0 0 4px\">Where: Settings</li><li style=\"margin:0 0 4px\">What you do: Switch it on</li></ul><p style=\"margin:16px 0\"><a href=\"https://x.test/idea?answer=yes\" style=\"display:inline-block;margin:0 0 8px;margin-right:8px;padding:10px 16px;background:#111827;color:#ffffff;border:1px solid #111827;text-decoration:none;border-radius:6px;font-weight:bold\">Yes, that&#39;s it</a><a href=\"https://x.test/idea\" style=\"display:inline-block;margin:0 0 8px;margin-right:8px;padding:10px 16px;border:1px solid #9ca3af;color:#111827;background:#ffffff;text-decoration:none;border-radius:6px;font-weight:bold\">Suggest changes</a></p><p style=\"margin:0 0 12px;font-size:13px;color:#4b5563\">Next, OpalSwift decides whether to build it. We&#39;ll email you either way.</p></body></html>"
+}
+[2]
+{
+  "subject": "Your idea: the updated plan",
+  "html": "<!doctype html><html dir=\"ltr\"><body style=\"font-family:Arial,sans-serif;font-size:15px;line-height:1.5;color:#1f2937;max-width:560px\"><p style=\"margin:0 0 12px\">We&#39;ve updated the plan with your changes:</p><ul style=\"margin:0 0 12px;padding-left:20px\"><li style=\"margin:0 0 4px\">What it does: Sends a reminder</li><li style=\"margin:0 0 4px\">Where: Settings</li><li style=\"margin:0 0 4px\">What you do: Switch it on</li></ul><p style=\"margin:16px 0\"><a href=\"https://x.test/idea?answer=yes\" style=\"display:inline-block;margin:0 0 8px;margin-right:8px;padding:10px 16px;background:#111827;color:#ffffff;border:1px solid #111827;text-decoration:none;border-radius:6px;font-weight:bold\">Yes, that&#39;s it</a><a href=\"https://x.test/idea\" style=\"display:inline-block;margin:0 0 8px;margin-right:8px;padding:10px 16px;border:1px solid #9ca3af;color:#111827;background:#ffffff;text-decoration:none;border-radius:6px;font-weight:bold\">Suggest changes</a></p><p style=\"margin:0 0 12px;font-size:13px;color:#4b5563\">Next, OpalSwift decides whether to build it. We&#39;ll email you either way.</p></body></html>"
+}
+[3]
+{
+  "subject": "Your idea: the final plan",
+  "html": "<!doctype html><html dir=\"ltr\"><body style=\"font-family:Arial,sans-serif;font-size:15px;line-height:1.5;color:#1f2937;max-width:560px\"><p style=\"margin:0 0 12px\">Here&#39;s the final plan, with your changes:</p><ul style=\"margin:0 0 12px;padding-left:20px\"><li style=\"margin:0 0 4px\">What it does: Sends a reminder</li><li style=\"margin:0 0 4px\">Where: Settings</li><li style=\"margin:0 0 4px\">What you do: Switch it on</li></ul><p style=\"margin:0 0 12px;font-size:13px;color:#4b5563\">OpalSwift now decides whether to build it. We&#39;ll email you either way.</p></body></html>"
+}
+[4]
+{
+  "subject": "Your idea: we're building it",
+  "html": "<!doctype html><html dir=\"ltr\"><body style=\"font-family:Arial,sans-serif;font-size:15px;line-height:1.5;color:#1f2937;max-width:560px\"><p style=\"margin:0 0 12px\">Good news: we&#39;re building your idea. We&#39;ll email you when it&#39;s ready.</p></body></html>"
+}
+[5]
+{
+  "subject": "Your idea: not this time",
+  "html": "<!doctype html><html dir=\"ltr\"><body style=\"font-family:Arial,sans-serif;font-size:15px;line-height:1.5;color:#1f2937;max-width:560px\"><p style=\"margin:0 0 12px\">Thanks for your idea. We won&#39;t build it for now.</p></body></html>"
+}
+[6]
+{
+  "subject": "Your idea: not this time",
+  "html": "<!doctype html><html dir=\"ltr\"><body style=\"font-family:Arial,sans-serif;font-size:15px;line-height:1.5;color:#1f2937;max-width:560px\"><p style=\"margin:0 0 12px\">Thanks for your idea. We won&#39;t build it for now.</p><p style=\"margin:0 0 12px\">Maybe next year.</p></body></html>"
+}
+[7]
+{
+  "subject": "Your idea is now in OpalSwift",
+  "html": "<!doctype html><html dir=\"ltr\"><body style=\"font-family:Arial,sans-serif;font-size:15px;line-height:1.5;color:#1f2937;max-width:560px\"><p style=\"margin:0 0 12px\">Your idea is now in OpalSwift. Thank you!</p><p style=\"margin:0 0 12px\">Sends a reminder</p><p style=\"margin:16px 0\"><a href=\"https://x.test/live\" style=\"display:inline-block;margin:0 0 8px;margin-right:8px;padding:10px 16px;background:#111827;color:#ffffff;border:1px solid #111827;text-decoration:none;border-radius:6px;font-weight:bold\">Take a look</a></p></body></html>"
+}
+[8]
+{
+  "subject": "Your idea is now in OpalSwift",
+  "html": "<!doctype html><html dir=\"ltr\"><body style=\"font-family:Arial,sans-serif;font-size:15px;line-height:1.5;color:#1f2937;max-width:560px\"><p style=\"margin:0 0 12px\">Your idea is now in OpalSwift. Thank you!</p><p style=\"margin:16px 0\"><a href=\"https://x.test/live\" style=\"display:inline-block;margin:0 0 8px;margin-right:8px;padding:10px 16px;background:#111827;color:#ffffff;border:1px solid #111827;text-decoration:none;border-radius:6px;font-weight:bold\">Take a look</a></p></body></html>"
+}
+
+===== studio: idea emails [he]
+[0]
+{
+  "subject": "קיבלנו את הרעיון שלך",
+  "html": "<!doctype html><html dir=\"rtl\"><body style=\"font-family:Arial,sans-serif;font-size:15px;line-height:1.5;color:#1f2937;max-width:560px\"><p style=\"margin:0 0 12px\">תודה, קיבלנו את הרעיון שלך. נבדוק אותו לעומק ונשלח לך תוכנית במייל תוך יום.</p><p style=\"margin:16px 0\"><a href=\"https://x.test/idea\" style=\"display:inline-block;margin:0 0 8px;margin-left:8px;padding:10px 16px;border:1px solid #9ca3af;color:#111827;background:#ffffff;text-decoration:none;border-radius:6px;font-weight:bold\">לרעיון שלך</a></p></body></html>"
+}
+[1]
+{
+  "subject": "הרעיון שלך: זה מה שהתכוונת?",
+  "html": "<!doctype html><html dir=\"rtl\"><body style=\"font-family:Arial,sans-serif;font-size:15px;line-height:1.5;color:#1f2937;max-width:560px\"><p style=\"margin:0 0 12px\">תודה על הרעיון. זו התוכנית:</p><ul style=\"margin:0 0 12px;padding-right:20px\"><li style=\"margin:0 0 4px\">מה זה עושה: Sends a reminder</li><li style=\"margin:0 0 4px\">איפה: Settings</li><li style=\"margin:0 0 4px\">מה צריך לעשות: Switch it on</li></ul><p style=\"margin:16px 0\"><a href=\"https://x.test/idea?answer=yes\" style=\"display:inline-block;margin:0 0 8px;margin-left:8px;padding:10px 16px;background:#111827;color:#ffffff;border:1px solid #111827;text-decoration:none;border-radius:6px;font-weight:bold\">כן, בדיוק</a><a href=\"https://x.test/idea\" style=\"display:inline-block;margin:0 0 8px;margin-left:8px;padding:10px 16px;border:1px solid #9ca3af;color:#111827;background:#ffffff;text-decoration:none;border-radius:6px;font-weight:bold\">להציע שינויים</a></p><p style=\"margin:0 0 12px;font-size:13px;color:#4b5563\">אחרי זה OpalSwift מחליטים אם לבנות אותו. נעדכן אותך בכל מקרה.</p></body></html>"
+}
+[2]
+{
+  "subject": "הרעיון שלך: התוכנית המעודכנת",
+  "html": "<!doctype html><html dir=\"rtl\"><body style=\"font-family:Arial,sans-serif;font-size:15px;line-height:1.5;color:#1f2937;max-width:560px\"><p style=\"margin:0 0 12px\">עדכנו את התוכנית לפי מה שכתבת:</p><ul style=\"margin:0 0 12px;padding-right:20px\"><li style=\"margin:0 0 4px\">מה זה עושה: Sends a reminder</li><li style=\"margin:0 0 4px\">איפה: Settings</li><li style=\"margin:0 0 4px\">מה צריך לעשות: Switch it on</li></ul><p style=\"margin:16px 0\"><a href=\"https://x.test/idea?answer=yes\" style=\"display:inline-block;margin:0 0 8px;margin-left:8px;padding:10px 16px;background:#111827;color:#ffffff;border:1px solid #111827;text-decoration:none;border-radius:6px;font-weight:bold\">כן, בדיוק</a><a href=\"https://x.test/idea\" style=\"display:inline-block;margin:0 0 8px;margin-left:8px;padding:10px 16px;border:1px solid #9ca3af;color:#111827;background:#ffffff;text-decoration:none;border-radius:6px;font-weight:bold\">להציע שינויים</a></p><p style=\"margin:0 0 12px;font-size:13px;color:#4b5563\">אחרי זה OpalSwift מחליטים אם לבנות אותו. נעדכן אותך בכל מקרה.</p></body></html>"
+}
+[3]
+{
+  "subject": "הרעיון שלך: התוכנית הסופית",
+  "html": "<!doctype html><html dir=\"rtl\"><body style=\"font-family:Arial,sans-serif;font-size:15px;line-height:1.5;color:#1f2937;max-width:560px\"><p style=\"margin:0 0 12px\">זו התוכנית הסופית, עם השינויים שלך:</p><ul style=\"margin:0 0 12px;padding-right:20px\"><li style=\"margin:0 0 4px\">מה זה עושה: Sends a reminder</li><li style=\"margin:0 0 4px\">איפה: Settings</li><li style=\"margin:0 0 4px\">מה צריך לעשות: Switch it on</li></ul><p style=\"margin:0 0 12px;font-size:13px;color:#4b5563\">עכשיו OpalSwift מחליטים אם לבנות אותו. נעדכן אותך בכל מקרה.</p></body></html>"
+}
+[4]
+{
+  "subject": "הרעיון שלך: אנחנו בונים אותו",
+  "html": "<!doctype html><html dir=\"rtl\"><body style=\"font-family:Arial,sans-serif;font-size:15px;line-height:1.5;color:#1f2937;max-width:560px\"><p style=\"margin:0 0 12px\">חדשות טובות: אנחנו בונים את הרעיון שלך. נשלח לך מייל כשהוא מוכן.</p></body></html>"
+}
+[5]
+{
+  "subject": "הרעיון שלך: לא הפעם",
+  "html": "<!doctype html><html dir=\"rtl\"><body style=\"font-family:Arial,sans-serif;font-size:15px;line-height:1.5;color:#1f2937;max-width:560px\"><p style=\"margin:0 0 12px\">תודה על הרעיון. כרגע לא נבנה אותו.</p></body></html>"
+}
+[6]
+{
+  "subject": "הרעיון שלך: לא הפעם",
+  "html": "<!doctype html><html dir=\"rtl\"><body style=\"font-family:Arial,sans-serif;font-size:15px;line-height:1.5;color:#1f2937;max-width:560px\"><p style=\"margin:0 0 12px\">תודה על הרעיון. כרגע לא נבנה אותו.</p><p style=\"margin:0 0 12px\">Maybe next year.</p></body></html>"
+}
+[7]
+{
+  "subject": "הרעיון שלך נמצא עכשיו ב־OpalSwift",
+  "html": "<!doctype html><html dir=\"rtl\"><body style=\"font-family:Arial,sans-serif;font-size:15px;line-height:1.5;color:#1f2937;max-width:560px\"><p style=\"margin:0 0 12px\">הרעיון שלך נמצא עכשיו ב־OpalSwift. תודה!</p><p style=\"margin:0 0 12px\">Sends a reminder</p><p style=\"margin:16px 0\"><a href=\"https://x.test/live\" style=\"display:inline-block;margin:0 0 8px;margin-left:8px;padding:10px 16px;background:#111827;color:#ffffff;border:1px solid #111827;text-decoration:none;border-radius:6px;font-weight:bold\">לצפייה</a></p></body></html>"
+}
+[8]
+{
+  "subject": "הרעיון שלך נמצא עכשיו ב־OpalSwift",
+  "html": "<!doctype html><html dir=\"rtl\"><body style=\"font-family:Arial,sans-serif;font-size:15px;line-height:1.5;color:#1f2937;max-width:560px\"><p style=\"margin:0 0 12px\">הרעיון שלך נמצא עכשיו ב־OpalSwift. תודה!</p><p style=\"margin:16px 0\"><a href=\"https://x.test/live\" style=\"display:inline-block;margin:0 0 8px;margin-left:8px;padding:10px 16px;background:#111827;color:#ffffff;border:1px solid #111827;text-decoration:none;border-radius:6px;font-weight:bold\">לצפייה</a></p></body></html>"
+}
+
 ===== payment: offline instructions block [en]
 [0]
 <div style="background-color:#f0f9ff;padding:20px;border-radius:8px;margin-bottom:25px;border-inline-start:4px solid #123456"><p style="font-size:14px;line-height:24px;margin:0 0 10px 0;font-weight:600">How to pay</p><p style="font-size:14px;line-height:1.6;margin:0">Please pay at the studio in cash or by bank transfer. Contact the studio for the details.</p></div>

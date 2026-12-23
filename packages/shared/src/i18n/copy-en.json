@@ -409,5 +409,30 @@
     "subject_due_soon": "Payment due soon — {label}",
     "subject_admin_send": "Payment link — {label}",
     "cta": "Pay now"
+  },
+  "ideas": {
+    "plan_what": "What it does: {text}",
+    "plan_where": "Where: {text}",
+    "plan_todo": "What you do: {text}",
+    "received_subject": "We got your idea",
+    "received_line": "Thanks, we got your idea. We'll check it carefully and email you a plan within a day.",
+    "received_button": "See your idea",
+    "plan_subject": "Your idea: is this what you meant?",
+    "plan_subject_updated": "Your idea: the updated plan",
+    "plan_line": "Thanks for your idea. Here's the plan:",
+    "plan_line_updated": "We've updated the plan with your changes:",
+    "plan_yes": "Yes, that's it",
+    "plan_changes": "Suggest changes",
+    "plan_after": "Next, OpalSwift decides whether to build it. We'll email you either way.",
+    "final_subject": "Your idea: the final plan",
+    "final_line": "Here's the final plan, with your changes:",
+    "final_after": "OpalSwift now decides whether to build it. We'll email you either way.",
+    "building_subject": "Your idea: we're building it",
+    "building_line": "Good news: we're building your idea. We'll email you when it's ready.",
+    "declined_subject": "Your idea: not this time",
+    "declined_line": "Thanks for your idea. We won't build it for now.",
+    "live_subject": "Your idea is now in OpalSwift",
+    "live_line": "Your idea is now in OpalSwift. Thank you!",
+    "live_button": "Take a look"
   }
 }

@@ -54,6 +54,14 @@ import {
   noClassEmail,
 } from '../../../../supabase/functions/_shared/class-reminders.ts';
 import { trialEmail } from '../../../../supabase/functions/_shared/trial-reminders.ts';
+import {
+  buildingEmail,
+  declinedEmail,
+  finalPlanEmail,
+  liveEmail,
+  planEmail,
+  receivedEmail,
+} from '../../../../supabase/functions/_shared/ideas/copy.ts';
 import { jobPaymentLinkCopy } from '../../../../supabase/functions/_shared/jobs/send-request-link-email.ts';
 import { digestEmail } from '../../../../supabase/functions/_shared/crm-contract/lead-digest.ts';
 import { composeLoginEmailChangedNotice } from '../../../../supabase/functions/send-auth-email/compose.ts';
@@ -472,6 +480,24 @@ const CASES: Case[] = [
     name: `job payment link: ${kind}`,
     render: (language: Language) => jobPaymentLinkCopy(language, kind, 'Wedding shoot', '₪1,000', '30/12/2026'),
   })),
+  // Studio-facing: ideas
+  {
+    name: 'studio: idea emails',
+    render: (language) => {
+      const plan = { what: 'Sends a reminder', where: 'Settings', todo: 'Switch it on' } as Parameters<typeof planEmail>[0]['plan'];
+      return [
+        receivedEmail({ language, pageUrl: 'https://x.test/idea' }),
+        planEmail({ language, plan, round: 0, pageUrl: 'https://x.test/idea' }),
+        planEmail({ language, plan, round: 1, pageUrl: 'https://x.test/idea' }),
+        finalPlanEmail({ language, plan }),
+        buildingEmail(language),
+        declinedEmail(language, ''),
+        declinedEmail(language, 'Maybe next year.'),
+        liveEmail({ language, plan, url: 'https://x.test/live' }),
+        liveEmail({ language, plan: null, url: 'https://x.test/live' }),
+      ];
+    },
+  },
   // Payment reminders
   {
     name: 'payment: offline instructions block',
