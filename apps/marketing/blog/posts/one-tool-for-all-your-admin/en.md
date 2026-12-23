@@ -18,7 +18,7 @@ No headache working out the best combination of apps, then stitching them togeth
 ## What's in one place
 
 - **A sign-up link.** A new client fills in their details, signs your forms, health form included, and pays, all in one go.
-- **Quotes and contracts** that clients accept and pay online.
+- **Quotes** that clients accept and pay online, and **contracts** they sign online.
 - **Your classes, seasons and diary**, with each client on their own page.
 - **A pay link** with one button: "Send pay link".
 - **Receipts and invoices** from the same screen, through the invoicing service you connect.
@@ -26,13 +26,11 @@ No headache working out the best combination of apps, then stitching them togeth
 - **Who still owes you**, and the automatic emails you choose to send.
 - **Every email in your client's own language**, Hebrew or English.
 
-## One tool, one bill
+## One tool, the usual fees
 
-When you sign up, you get everything above, with no second app to pay for.
+When you sign up, you get everything above in one tool.
 
-If we ever add something that costs us money to run, such as automatic WhatsApp messages, it will be an optional extra. You'll see the price before you switch it on, and you can say no. If it's really worth having, it'll be worth paying for. If it isn't, you won't miss it.
-
-The only other cost is the usual one: when a client pays by card, the card clearing company takes a percentage of that payment, as it would anywhere.
+The other costs are the usual ones: when a client pays by card, the card clearing company takes a percentage of that payment, as it would anywhere. If the invoicing service you connect charges a fee, that's between you and it.
 
 ## Try it
 
