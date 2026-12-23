@@ -4473,17 +4473,17 @@ export type Database = {
             };
             platform_payments: {
                 Row: {
-                    billing_interval: string | null;
-                    period_start: string | null;
-                    setup_agorot: number;
                     amount_agorot: number;
                     attempt: number;
+                    billing_interval: string | null;
                     created_at: string;
                     document_url: string | null;
                     error_code: string | null;
                     error_message: string | null;
                     id: string;
                     period_month: string;
+                    period_start: string | null;
+                    setup_agorot: number;
                     status: string;
                     takbull_order_ref: string | null;
                     takbull_transaction_id: string | null;
@@ -4491,17 +4491,17 @@ export type Database = {
                     updated_at: string;
                 };
                 Insert: {
-                    billing_interval?: string | null;
-                    period_start?: string | null;
-                    setup_agorot?: number;
                     amount_agorot: number;
                     attempt?: number;
+                    billing_interval?: string | null;
                     created_at?: string;
                     document_url?: string | null;
                     error_code?: string | null;
                     error_message?: string | null;
                     id?: string;
                     period_month: string;
+                    period_start?: string | null;
+                    setup_agorot?: number;
                     status?: string;
                     takbull_order_ref?: string | null;
                     takbull_transaction_id?: string | null;
@@ -4509,17 +4509,17 @@ export type Database = {
                     updated_at?: string;
                 };
                 Update: {
-                    billing_interval?: string | null;
-                    period_start?: string | null;
-                    setup_agorot?: number;
                     amount_agorot?: number;
                     attempt?: number;
+                    billing_interval?: string | null;
                     created_at?: string;
                     document_url?: string | null;
                     error_code?: string | null;
                     error_message?: string | null;
                     id?: string;
                     period_month?: string;
+                    period_start?: string | null;
+                    setup_agorot?: number;
                     status?: string;
                     takbull_order_ref?: string | null;
                     takbull_transaction_id?: string | null;
@@ -5048,12 +5048,6 @@ export type Database = {
                     }
                 ];
             };
-            set_my_plan_cancelled: {
-                Args: {
-                    p_cancel: boolean;
-                };
-                Returns: undefined;
-            };
             shop_order_lines: {
                 Row: {
                     created_at: string;
@@ -5495,8 +5489,6 @@ export type Database = {
                 Row: {
                     billing_interval: string;
                     cancel_at_period_end: boolean;
-                    paid_through: string | null;
-                    setup_included: boolean;
                     card_expiry: string | null;
                     card_last4: string | null;
                     card_saved_at: string | null;
@@ -5508,14 +5500,14 @@ export type Database = {
                     last_failed_at: string | null;
                     monthly_amount_agorot: number | null;
                     next_charge_on: string | null;
+                    paid_through: string | null;
+                    setup_included: boolean;
                     tenant_id: string;
                     updated_at: string;
                 };
                 Insert: {
                     billing_interval?: string;
                     cancel_at_period_end?: boolean;
-                    paid_through?: string | null;
-                    setup_included?: boolean;
                     card_expiry?: string | null;
                     card_last4?: string | null;
                     card_saved_at?: string | null;
@@ -5527,14 +5519,14 @@ export type Database = {
                     last_failed_at?: string | null;
                     monthly_amount_agorot?: number | null;
                     next_charge_on?: string | null;
+                    paid_through?: string | null;
+                    setup_included?: boolean;
                     tenant_id: string;
                     updated_at?: string;
                 };
                 Update: {
                     billing_interval?: string;
                     cancel_at_period_end?: boolean;
-                    paid_through?: string | null;
-                    setup_included?: boolean;
                     card_expiry?: string | null;
                     card_last4?: string | null;
                     card_saved_at?: string | null;
@@ -5546,6 +5538,8 @@ export type Database = {
                     last_failed_at?: string | null;
                     monthly_amount_agorot?: number | null;
                     next_charge_on?: string | null;
+                    paid_through?: string | null;
+                    setup_included?: boolean;
                     tenant_id?: string;
                     updated_at?: string;
                 };
@@ -6317,11 +6311,11 @@ export type Database = {
             };
             tenants: {
                 Row: {
-                    bookings_close_at: string | null;
                     accent_color: string;
                     accept_unreceipted_bit: boolean;
                     accessibility_statement_url: string | null;
                     billing_policy: Json;
+                    bookings_close_at: string | null;
                     business_preset: string;
                     celebrations: Json;
                     chrome_style: string;
@@ -6420,11 +6414,11 @@ export type Database = {
                     ypay_document_type: number;
                 };
                 Insert: {
-                    bookings_close_at?: string | null;
                     accent_color?: string;
                     accept_unreceipted_bit?: boolean;
                     accessibility_statement_url?: string | null;
                     billing_policy?: Json;
+                    bookings_close_at?: string | null;
                     business_preset?: string;
                     celebrations?: Json;
                     chrome_style?: string;
@@ -6523,11 +6517,11 @@ export type Database = {
                     ypay_document_type?: number;
                 };
                 Update: {
-                    bookings_close_at?: string | null;
                     accent_color?: string;
                     accept_unreceipted_bit?: boolean;
                     accessibility_statement_url?: string | null;
                     billing_policy?: Json;
+                    bookings_close_at?: string | null;
                     business_preset?: string;
                     celebrations?: Json;
                     chrome_style?: string;
@@ -7574,6 +7568,7 @@ export type Database = {
             create_self_serve_studio: {
                 Args: {
                     p_accent_color: string;
+                    p_bookings_close_at?: string;
                     p_country: string;
                     p_currency: string;
                     p_invoicing_provider: string;
@@ -7586,9 +7581,8 @@ export type Database = {
                     p_primary_color: string;
                     p_subdomain: string;
                     p_terms_language: string;
-                    p_bookings_close_at?: string;
-                    p_trial_ends_at?: string;
                     p_terms_version: string;
+                    p_trial_ends_at?: string;
                     p_user_agent?: string;
                     p_user_id: string;
                     p_vertical: string;
@@ -8643,24 +8637,24 @@ export type Database = {
             my_studio_subscription: {
                 Args: never;
                 Returns: {
+                    billing_interval: string;
+                    cancel_at_period_end: boolean;
                     card_expiry: string;
                     card_last4: string;
                     card_saved_at: string;
                     failed_attempts: number;
                     founder: boolean;
                     free_until: string;
+                    has_subscription: boolean;
                     last_payment_agorot: number;
                     last_payment_at: string;
                     last_payment_status: string;
+                    monthly_amount_agorot: number;
                     next_charge_on: string;
+                    paid_through: string;
+                    setup_included: boolean;
                     sub_status: string;
                     trial_ends_at: string;
-                    billing_interval: string;
-                    setup_included: boolean;
-                    cancel_at_period_end: boolean;
-                    paid_through: string;
-                    monthly_amount_agorot: number;
-                    has_subscription: boolean;
                 }[];
             };
             payment_provider_switch_allowed: {
@@ -9407,6 +9401,12 @@ export type Database = {
                     p_feature_key: string;
                     p_off: boolean;
                     p_tenant_id: string;
+                };
+                Returns: undefined;
+            };
+            set_my_plan_cancelled: {
+                Args: {
+                    p_cancel: boolean;
                 };
                 Returns: undefined;
             };
