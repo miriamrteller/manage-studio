@@ -8560,8 +8560,8 @@ export type Database = {
                     p_now?: string;
                 };
                 Returns: {
-                    engagement_id: string;
                     ends_at: string;
+                    engagement_id: string;
                     location: string;
                     offering_name: string;
                     person_id: string;

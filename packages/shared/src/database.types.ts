@@ -8190,8 +8190,8 @@ export type Database = {
       list_due_appointment_reminders: {
         Args: { p_days_before?: number; p_now?: string }
         Returns: {
-          engagement_id: string
           ends_at: string
+          engagement_id: string
           location: string
           offering_name: string
           person_id: string
