@@ -23,13 +23,11 @@ I wanted to reduce the annoying admin tasks and just do what makes money, but st
 
 Most of all, I needed to streamline my client onboarding process. Every new client meant messages back and forth: a form here, a signature there, then bank details, then a reminder. I wanted that to be one link, and done.
 
-Then there were health forms. A sporty dance chug needs them.
-
-> What if I don't want parents to have to come into the studio, take the paper, sign it, and then I need to scan it or save it somewhere somehow? I'm sure this can be done digitally.
+Then there were health forms. Plenty of studios and classes need them. On paper, that means clients coming in to sign, then someone scanning it or filing it somewhere. Surely this could be done digitally.
 
 So, it can. And it's more secure too: each form is sealed the moment it's signed, so any later change would show, and nobody can edit it.
 
-And I wanted it in English for me, while the parents could have it in Hebrew.
+And I wanted it in English for me, while my clients could have it in Hebrew.
 
 ## What OpalSwift does today
 
