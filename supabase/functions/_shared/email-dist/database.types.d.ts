@@ -7536,6 +7536,15 @@ export type Database = {
                 };
                 Returns: Json;
             };
+            ask_for_payment: {
+                Args: {
+                    p_amount_minor: number;
+                    p_engagement_id?: string;
+                    p_label: string;
+                    p_person_id: string;
+                };
+                Returns: Json;
+            };
             assert_age_ineligible_for_offering: {
                 Args: {
                     p_offering_id: string;
@@ -9028,6 +9037,12 @@ export type Database = {
                     sub_status: string;
                     trial_ends_at: string;
                 }[];
+            };
+            pay_through_engagement_id: {
+                Args: {
+                    p_person_id: string;
+                };
+                Returns: string;
             };
             payment_provider_switch_allowed: {
                 Args: {

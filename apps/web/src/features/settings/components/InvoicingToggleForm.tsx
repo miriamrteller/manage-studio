@@ -15,7 +15,7 @@ import { queryKeys } from '@/lib/queryKeys';
  * Every provider a studio may have stored. Only those that work with the studio's payment
  * provider are offered (packages/shared/src/providerPairing.ts); Yesh and Tranzila are not offered until built.
  */
-export const INVOICING_ON_PROVIDERS = ['grow', 'icount', 'invoice4u', 'ypay', 'tranzila', 'yesh', 'green_invoice'] as const;
+export const INVOICING_ON_PROVIDERS = ['takbull', 'grow', 'icount', 'invoice4u', 'ypay', 'tranzila', 'yesh', 'green_invoice'] as const;
 type InvoicingOnProvider = (typeof INVOICING_ON_PROVIDERS)[number];
 
 export const INVOICING_OFF = 'none';
@@ -76,7 +76,7 @@ export function resolveInvoicingProviderToSave(input: {
 export function InvoicingToggleForm() {
   const { t } = useTranslation();
   const tenant = useTenant();
-  const current = tenant?.invoicing_provider ?? 'grow';
+  const current = tenant?.invoicing_provider ?? INVOICING_OFF;
   const paymentProvider = tenant?.payment_provider ?? null;
   const [enabled, setEnabled] = useState(current !== INVOICING_OFF);
   const choices = invoicingChoicesFor(paymentProvider, current);

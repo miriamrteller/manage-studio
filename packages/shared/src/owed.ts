@@ -77,7 +77,8 @@ export interface OwedRequestRow {
     id: string;
     person_id: string;
     person: { name: string | null } | null;
-    offering: { name: string | null } | null;
+    /** offering_type 'shop' is the hidden pay-through record (shop orders, Ask for a payment). */
+    offering: { name: string | null; offering_type?: string | null } | null;
   } | null;
 }
 
@@ -142,7 +143,9 @@ export function owedItemsFrom(input: OwedInputs): OwedItem[] {
         : input.photoOrderRequests.has(r.id)
           ? 'photo_order'
           : 'other';
-    const offeringName = r.engagement.offering?.name?.trim() || null;
+    // The hidden pay-through record's name ("Shop") is never shown: the label says what it is for.
+    const offeringName =
+      r.engagement.offering?.offering_type === 'shop' ? null : r.engagement.offering?.name?.trim() || null;
     items.push({
       key: `job:${r.id}`,
       kind: 'request',
