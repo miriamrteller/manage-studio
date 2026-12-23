@@ -12,6 +12,7 @@ import {
   type PlatformIpnResult,
 } from "./platform-billing.ts";
 import { minorToMajor } from "../../email-dist/money.js";
+import { recordHqPayment, recordHqRefund } from "./platform-hq-ledger.ts";
 
 /**
  * "Change card" for a studio's OpalSwift plan (coordinator, 23 Dec 2026): Takbull's docs only
@@ -118,6 +119,13 @@ export async function refundCardCheck(
       TransactionInternalNumber: row.takbull_transaction_id,
       Comments: "OpalSwift card check",
     });
+    await recordHqRefund(service, {
+      studioTenantId: row.tenant_id,
+      originalRef: row.takbull_transaction_id,
+      amountAgorot: row.amount_agorot,
+      refundRef: `refund_${row.takbull_transaction_id}`,
+      description: "OpalSwift card check refunded",
+    });
     await service.from("platform_card_checks")
       .update({ refund_status: "refunded", refund_attempts: attempts, refund_error: null, refunded_at: now, updated_at: now })
       .eq("id", row.id);
@@ -172,6 +180,16 @@ export async function processCardCheckIpn(
     .maybeSingle();
   if (error) throw error;
   if (!upgraded) return { status: "succeeded", paymentId: row.id, duplicate: true };
+  await recordHqPayment(service, {
+    studioTenantId: row.tenant_id,
+    chargeType: "adjustment",
+    amountAgorot: row.amount_agorot,
+    description: "OpalSwift card check (refunded straight away)",
+    providerRef: ipn.transactionInternalNumber as string,
+    documentId: tx.invoiceUniqId ?? null,
+    documentNumber: tx.documentNumber != null ? String(tx.documentNumber) : null,
+    paidAt: nowIso,
+  });
   // The new card replaces the old one only now; dates, plan and a cancellation stay as they are.
   if (tx.cardToken) {
     const { error: saveError } = await service.rpc("save_studio_card_token", {

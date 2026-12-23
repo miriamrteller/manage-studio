@@ -4,6 +4,7 @@ import { takbullApiForPlatform } from "./index.ts";
 import type { TakbullIpn } from "./ipn.ts";
 import { takbullOutcome } from "./process-ipn.ts";
 import { processCardCheckIpn, type RefundAlert } from "./platform-card-check.ts";
+import { recordHqPayment } from "./platform-hq-ledger.ts";
 import { languageOf, type Language } from "../../email-dist/i18n/languages.js";
 import {
   firstPaymentAgorot,
@@ -348,6 +349,17 @@ export async function processPlatformBillingIpn(
     });
     if (saveError) throw saveError;
   }
+  const plan = row.billing_interval === "year" ? "OpalSwift yearly plan" : "OpalSwift monthly plan";
+  await recordHqPayment(service, {
+    studioTenantId: row.tenant_id,
+    chargeType: "initial",
+    amountAgorot: row.amount_agorot,
+    description: Number(row.setup_agorot) > 0 ? `${plan} and set-up` : plan,
+    providerRef: ipn.transactionInternalNumber as string,
+    documentId: tx.invoiceUniqId ?? null,
+    documentNumber: tx.documentNumber != null ? String(tx.documentNumber) : null,
+    paidAt: nowIso,
+  });
   await deps.onPaid?.({ tenantId: row.tenant_id, paymentId: row.id, setupAgorot: Number(row.setup_agorot) || 0 })
     .catch((e) => console.error("platform billing: after-payment step failed", row.id, e));
   return { status: "succeeded", paymentId: row.id, duplicate: false };

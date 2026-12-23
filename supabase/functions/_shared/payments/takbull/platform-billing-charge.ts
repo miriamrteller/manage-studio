@@ -1,6 +1,7 @@
 import type { SupabaseClient } from "https://esm.sh/@supabase/supabase-js@2.105.3";
 import { TakbullApiError, type TakbullApi, type TakbullChargeTokenRequest } from "./client.ts";
 import { takbullApiForPlatform } from "./index.ts";
+import { recordHqPayment } from "./platform-hq-ledger.ts";
 import {
   loadStudioPayer,
   PLATFORM_ORDER_PREFIX,
@@ -307,6 +308,15 @@ async function chargeStudio(
     .from("studio_subscriptions")
     .update({ next_charge_on: next, paid_through: next, failed_attempts: 0, last_failed_at: null, ...switched, updated_at: stamp() })
     .eq("tenant_id", tenantId);
+  await recordHqPayment(service, {
+    studioTenantId: tenantId,
+    chargeType: "renewal",
+    amountAgorot,
+    description: interval === "year" ? "OpalSwift yearly plan" : "OpalSwift monthly plan",
+    providerRef: orderId != null ? `takbull_order_${orderId}` : `${PLATFORM_ORDER_PREFIX}${paymentId}`,
+    documentId: answer.documentId != null ? String(answer.documentId) : null,
+    paidAt: stamp(),
+  });
   return { tenantId, result: "succeeded", paymentId, period };
 
   async function declined(code: string, message: string): Promise<StudioOutcome> {
