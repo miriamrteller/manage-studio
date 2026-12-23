@@ -108,5 +108,44 @@
     },
     "ways_if_unpaid": "אם עוד לא שילמתם, ככה משלמים לסטודיו:\n{ways}",
     "send_screenshot": "לשליחת צילום המסך:\n{url}"
+  },
+  "booking_change": {
+    "greeting_named": "שלום {name},",
+    "greeting": "שלום,",
+    "changed_service": "המועד של {service} השתנה.",
+    "changed": "מועד התור השתנה.",
+    "new_time": "המועד החדש: {when}",
+    "instead_of": "במקום: {when}",
+    "where": "איפה: {where}",
+    "questions": "יש שאלות? אפשר פשוט להשיב למייל הזה.",
+    "subject_service": "מועד חדש: {service}",
+    "subject": "מועד חדש לתור שלך",
+    "a_client": "לקוח/ה",
+    "cancelled_subject": "{client} ביטל/ה תור",
+    "cancelled_body": "{client} ביטל/ה את התור{what}.\nהמועד שבוטל: {when}\n\nהתשלום לא השתנה. אם צריך החזר, אפשר לעשות אותו מהתשלום.",
+    "moved_subject": "{client} הזיז/ה תור",
+    "moved_body": "{client} הזיז/ה את התור{what}.\nהמועד החדש: {new}\nבמקום: {when}"
+  },
+  "class_move": {
+    "days": {
+      "0": "ראשון",
+      "1": "שני",
+      "2": "שלישי",
+      "3": "רביעי",
+      "4": "חמישי",
+      "5": "שישי",
+      "6": "שבת"
+    },
+    "day_time": "יום {day} ב-{time}",
+    "day": "יום {day}",
+    "greeting_named": "שלום {name},",
+    "greeting": "שלום,",
+    "moving_student": "ההרשמה של {student} עוברת מהחוג {from} לחוג {to}.",
+    "moving": "ההרשמה עוברת מהחוג {from} לחוג {to}.",
+    "from_next": "מהשיעור הבא: {when}.",
+    "where": "איפה: {where}",
+    "payments": "התשלומים נשארים כמו שהם.",
+    "questions": "יש שאלות? אפשר פשוט להשיב למייל הזה.",
+    "subject": "שינוי חוג: {class}"
   }
 }

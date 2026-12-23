@@ -106,5 +106,44 @@
     },
     "ways_if_unpaid": "If you haven't paid yet, here's how to pay the studio:\n{ways}",
     "send_screenshot": "Send the screenshot here:\n{url}"
+  },
+  "booking_change": {
+    "greeting_named": "Hi {name},",
+    "greeting": "Hi,",
+    "changed_service": "The time of your {service} has changed.",
+    "changed": "The time of your booking has changed.",
+    "new_time": "New time: {when}",
+    "instead_of": "Instead of: {when}",
+    "where": "Where: {where}",
+    "questions": "Any questions? Just reply to this email.",
+    "subject_service": "New time: {service}",
+    "subject": "New time for your booking",
+    "a_client": "A client",
+    "cancelled_subject": "{client} cancelled a booking",
+    "cancelled_body": "{client} cancelled their booking{what}.\nCancelled time: {when}\n\nThe payment has not changed. If a refund is due, you can give it from the payment.",
+    "moved_subject": "{client} moved a booking",
+    "moved_body": "{client} moved their booking{what}.\nNew time: {new}\nInstead of: {when}"
+  },
+  "class_move": {
+    "days": {
+      "0": "Sunday",
+      "1": "Monday",
+      "2": "Tuesday",
+      "3": "Wednesday",
+      "4": "Thursday",
+      "5": "Friday",
+      "6": "Saturday"
+    },
+    "day_time": "{day} at {time}",
+    "day": "{day}",
+    "greeting_named": "Hi {name},",
+    "greeting": "Hi,",
+    "moving_student": "{student} is moving from {from} to {to}.",
+    "moving": "The class is changing from {from} to {to}.",
+    "from_next": "From the next class: {when}.",
+    "where": "Where: {where}",
+    "payments": "Payments stay as they are.",
+    "questions": "Any questions? Just reply to this email.",
+    "subject": "Class change: {class}"
   }
 }
