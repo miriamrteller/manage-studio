@@ -4,8 +4,8 @@
  * docs/legal/01-platform-terms §3); change them together.
  *
  * - Monthly: ₪229 a month, billed every month.
- * - Yearly: ₪199 a month, billed as ₪2,388 once a year (saves ₪360). Set-up included.
- * - Set-up: ₪390 once, optional on the monthly plan.
+ * - Yearly: ₪199 a month, billed as ₪2,388 once a year (saves ₪360).
+ * - Set-up: ₪390 once, optional on either plan (owner, 23 Dec 2026: no longer free with yearly).
  * - New self-serve studios get 14 days free, no card needed.
  */
 export type PlanInterval = 'month' | 'year';
@@ -16,7 +16,7 @@ export declare const PLAN_PRICE_AGOROT: Readonly<Record<PlanInterval, number>>;
 export declare const PLAN_YEARLY_PER_MONTH_AGOROT: number;
 /** What the yearly plan saves over twelve monthly payments. */
 export declare const PLAN_YEARLY_SAVING_AGOROT: number;
-/** The optional set-up: a 1-hour session, data moved in, 30 days of support. Included yearly. */
+/** The optional set-up: a 1-hour session, data moved in, 30 days of email support. */
 export declare const SETUP_FEE_AGOROT = 39000;
 /** A new self-serve studio's free trial. */
 export declare const PLATFORM_TRIAL_DAYS = 14;
@@ -31,10 +31,10 @@ export declare const PLATFORM_PRICES_LIVE = false;
 export declare const PLATFORM_TEST_AMOUNT_AGOROT = 100;
 /** How many months one payment of the plan pays for. */
 export declare function planMonths(interval: PlanInterval): number;
-/** Whether the set-up fee is charged: only when asked for, and never on the yearly plan. */
-export declare function setupCharged(interval: PlanInterval, withSetup: boolean): boolean;
-/** Whether the studio gets the set-up session: asked for on monthly, always on yearly. */
-export declare function setupIncluded(interval: PlanInterval, withSetup: boolean): boolean;
+/** Whether the set-up fee is charged: only when the studio ticks it, on either plan. */
+export declare function setupCharged(_interval: PlanInterval, withSetup: boolean): boolean;
+/** Whether the studio gets the set-up session: when it paid for it. */
+export declare function setupIncluded(_interval: PlanInterval, withSetup: boolean): boolean;
 /**
  * The plan's own price for one payment (no set-up), in agorot. `overrideAgorot` is a price the
  * platform owner set for one studio; otherwise the plan price, or ₪1 while prices are not live.

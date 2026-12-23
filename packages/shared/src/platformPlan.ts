@@ -4,8 +4,8 @@
  * docs/legal/01-platform-terms §3); change them together.
  *
  * - Monthly: ₪229 a month, billed every month.
- * - Yearly: ₪199 a month, billed as ₪2,388 once a year (saves ₪360). Set-up included.
- * - Set-up: ₪390 once, optional on the monthly plan.
+ * - Yearly: ₪199 a month, billed as ₪2,388 once a year (saves ₪360).
+ * - Set-up: ₪390 once, optional on either plan (owner, 23 Dec 2026: no longer free with yearly).
  * - New self-serve studios get 14 days free, no card needed.
  */
 
@@ -22,7 +22,7 @@ export const PLAN_YEARLY_PER_MONTH_AGOROT = PLAN_PRICE_AGOROT.year / 12;
 /** What the yearly plan saves over twelve monthly payments. */
 export const PLAN_YEARLY_SAVING_AGOROT = PLAN_PRICE_AGOROT.month * 12 - PLAN_PRICE_AGOROT.year;
 
-/** The optional set-up: a 1-hour session, data moved in, 30 days of support. Included yearly. */
+/** The optional set-up: a 1-hour session, data moved in, 30 days of email support. */
 export const SETUP_FEE_AGOROT = 39_000;
 
 /** A new self-serve studio's free trial. */
@@ -45,14 +45,14 @@ export function planMonths(interval: PlanInterval): number {
   return interval === 'year' ? 12 : 1;
 }
 
-/** Whether the set-up fee is charged: only when asked for, and never on the yearly plan. */
-export function setupCharged(interval: PlanInterval, withSetup: boolean): boolean {
-  return interval === 'month' && withSetup;
+/** Whether the set-up fee is charged: only when the studio ticks it, on either plan. */
+export function setupCharged(_interval: PlanInterval, withSetup: boolean): boolean {
+  return withSetup;
 }
 
-/** Whether the studio gets the set-up session: asked for on monthly, always on yearly. */
-export function setupIncluded(interval: PlanInterval, withSetup: boolean): boolean {
-  return interval === 'year' || withSetup;
+/** Whether the studio gets the set-up session: when it paid for it. */
+export function setupIncluded(_interval: PlanInterval, withSetup: boolean): boolean {
+  return withSetup;
 }
 
 /**
