@@ -8415,6 +8415,23 @@ export const APP_PAGES: Record<string, AppPage> = {
      "עדיין יש לכם הרשמות פעילות (…). הן נשארות כמות שהן וממשיכות להיגבות; רק דפי השיעורים מוסתרים.",
      "השמירה לא הצליחה. נסו שוב."
     ]
+   },
+   {
+    "part": "Business field setting",
+    "en": [
+     "Your field",
+     "Changes the wording, the details your legal pack asks for and the ready-made enquiry questions. Clients, bookings, payments and your choices below stay as they…",
+     "Save field",
+     "Field saved. Your new field may ask for other legal details.",
+     "Check Legal documents"
+    ],
+    "he": [
+     "התחום שלכם",
+     "משנה את הניסוח, את הפרטים שחבילת המסמכים המשפטיים מבקשת ואת שאלות הפנייה המוכנות. לקוחות, הזמנות, תשלומים והבחירות שלכם למטה נשארים כמו שהם.",
+     "שמירת התחום",
+     "התחום נשמר. ייתכן שהתחום החדש מבקש פרטים משפטיים אחרים.",
+     "לבדיקת המסמכים המשפטיים"
+    ]
    }
   ]
  },

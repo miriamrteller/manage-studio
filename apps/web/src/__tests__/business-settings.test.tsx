@@ -28,6 +28,8 @@ vi.mock('@/hooks/useTenant', () => ({ useTenant: () => ({ id: 'tenant-1', ...ten
 vi.mock('@/legal/useLegalDocument', () => ({ useTenantLegalProfile: () => ({ data: legal.data, isLoading: false }) }));
 vi.mock('@/lib/query-client', () => ({ default: { invalidateQueries: vi.fn() } }));
 vi.mock('@/features/whats-new/useEarlyFeatures', () => ({ useIsReleased: () => () => sports.released }));
+// "Your field" has its own test (business-field-setting.test.tsx).
+vi.mock('@/features/settings/components/BusinessFieldSetting', () => ({ BusinessFieldSetting: () => null }));
 vi.mock('@/features/health-fund/service', () => ({
   HEALTH_FUND_KEY: ['health-fund'],
   fetchSportsFitness: async () => sports.saved,

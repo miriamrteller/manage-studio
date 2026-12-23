@@ -20,6 +20,7 @@ GRANT ALL ON tenant_previous_subdomains TO service_role;
 CREATE OR REPLACE FUNCTION guard_tenant_subdomain()
 RETURNS TRIGGER
 LANGUAGE plpgsql
+SET search_path = public
 AS $$
 BEGIN
   IF current_user IN ('authenticated', 'anon') AND NEW.subdomain IS DISTINCT FROM OLD.subdomain THEN

@@ -145,8 +145,13 @@ jobs:
       - name: verify:env
         run: node scripts/verify-env.mjs
 
-      # Supabase Free plan: at most 100 Edge Functions per project (limit kept
-      # in scripts/ci/edge-function-limit.mjs). Over it, every deploy fails.
+      # At most 99 Edge Functions per project: Supabase refused a deploy at 100
+      # (limit kept in scripts/ci/edge-function-limit.mjs). Over it, deploys fail.
+      # Warns only: a bug's permanent test must not be dropped quietly (CLAUDE.md, "Bug loops").
+      - name: Tests deleted or skipped
+        if: github.event_name == 'pull_request'
+        run: node scripts/ci/removed-tests.mjs "origin/${{ github.base_ref }}"
+
       - name: Edge Function count (Supabase plan limit)
         run: node scripts/ci/edge-function-limit.mjs repo
 
