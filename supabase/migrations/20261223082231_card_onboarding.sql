@@ -31,6 +31,22 @@ SET search_path = ''
 AS $$ SELECT false $$;
 GRANT EXECUTE ON FUNCTION card_onboarding_live() TO authenticated;
 
+-- Whether this studio may start card onboarding now: everyone once live, before that only
+-- studios the platform owner switched billing:takbull_testing on for. An onboarding lock, not
+-- a billing rule: nothing that charges or records a payment calls it.
+CREATE OR REPLACE FUNCTION card_onboarding_open_for(p_tenant_id UUID)
+RETURNS BOOLEAN
+LANGUAGE sql
+STABLE
+SECURITY DEFINER
+SET search_path = public
+AS $$
+  SELECT card_onboarding_live() OR EXISTS (
+    SELECT 1 FROM tenant_feature_overrides
+     WHERE tenant_id = p_tenant_id AND feature_key = 'billing:takbull_testing' AND is_enabled);
+$$;
+REVOKE ALL ON FUNCTION card_onboarding_open_for(UUID) FROM PUBLIC, anon, authenticated;
+
 CREATE OR REPLACE FUNCTION set_card_payments_state(p_tenant_id UUID, p_state TEXT)
 RETURNS TEXT
 LANGUAGE plpgsql
@@ -52,10 +68,8 @@ BEGIN
 
   -- Asking for cards or turning them on: the same lock as takbull-open-account. "Not now"
   -- (null) is always allowed.
-  IF p_state IS NOT NULL AND NOT card_onboarding_live() AND NOT COALESCE(is_super_admin(), false)
-     AND NOT EXISTS (SELECT 1 FROM tenant_feature_overrides
-                      WHERE tenant_id = p_tenant_id AND feature_key = 'billing:takbull_testing'
-                        AND is_enabled) THEN
+  IF p_state IS NOT NULL AND NOT COALESCE(is_super_admin(), false)
+     AND NOT card_onboarding_open_for(p_tenant_id) THEN
     RAISE EXCEPTION 'card_payments_not_available' USING ERRCODE = 'insufficient_privilege';
   END IF;
 
