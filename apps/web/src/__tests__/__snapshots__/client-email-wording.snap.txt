@@ -4608,6 +4608,17 @@ hello@opalswift.com
     "he": ""
   }
 }
+[31]
+{
+  "message": {
+    "en": "A quick reminder about the form. The studio just needs it signed, and it only takes a minute.",
+    "he": "תזכורת קטנה לגבי הטופס. הסטודיו רק צריך אותו חתום, וזה לוקח דקה."
+  },
+  "signoff": {
+    "en": "",
+    "he": ""
+  }
+}
 
 ===== lead: standard words [he]
 [0]
@@ -4945,6 +4956,17 @@ hello@opalswift.com
   "message": {
     "en": "Please contact us if you have any questions.",
     "he": "לשאלות, צרו קשר."
+  },
+  "signoff": {
+    "en": "",
+    "he": ""
+  }
+}
+[31]
+{
+  "message": {
+    "en": "A quick reminder about the form. The studio just needs it signed, and it only takes a minute.",
+    "he": "תזכורת קטנה לגבי הטופס. הסטודיו רק צריך אותו חתום, וזה לוקח דקה."
   },
   "signoff": {
     "en": "",
