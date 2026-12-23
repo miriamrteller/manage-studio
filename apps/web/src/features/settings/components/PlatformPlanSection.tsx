@@ -29,6 +29,7 @@ import {
   PLATFORM_PRICES_LIVE,
   planPaymentAgorot,
   SETUP_FEE_AGOROT,
+  SETUP_FOR_SALE,
   setupChargeAgorot,
   type PlanInterval,
 } from '@shared/platformPlan';
@@ -174,7 +175,7 @@ function ChoosePlan({ s, returned }: { s: MyStudioSubscription | null; returned:
           <p className="text-sm text-muted-foreground">{t('settings.platform_plan.billed_monthly')}</p>
         </div>
       )}
-      <HelpChoice value={help} onChange={setHelp} />
+      {SETUP_FOR_SALE && <HelpChoice value={help} onChange={setHelp} />}
       {!PLATFORM_PRICES_LIVE && <p className="text-xs text-muted-foreground">{t('settings.platform_plan.test_amounts')}</p>}
       {status && <p className="text-sm text-muted-foreground" role="status">{status}</p>}
       {error && <p className="text-sm text-destructive" role="alert">{error}</p>}
@@ -262,7 +263,7 @@ function CurrentPlan({ s, returned }: { s: MyStudioSubscription; returned: Retur
       {!cancelled && nextInterval === 'year' && <p className="text-sm text-muted-foreground">{t('settings.platform_plan.no_refund_year')}</p>}
       {error && <p className="text-sm text-destructive" role="alert">{error}</p>}
 
-      {!s.setup_included && (
+      {SETUP_FOR_SALE && !s.setup_included && (
         <div className="space-y-2 border-t border-gray-200 pt-3">
           <p className="text-sm text-muted-foreground">{t('settings.platform_plan.setup_option', { price: f.money(SETUP_FEE_AGOROT) })}</p>
           {setupNote === 'offer_open' && (
@@ -287,7 +288,7 @@ function CurrentPlan({ s, returned }: { s: MyStudioSubscription; returned: Retur
         </div>
       )}
 
-      {!s.setup_included && (
+      {SETUP_FOR_SALE && !s.setup_included && (
         <HelpPartsLater owned={parseHelpParts(s.help_parts ?? [])} paidForHelpAgorot={s.help_paid_agorot ?? 0} last4={s.card_last4 ?? ''} onPaid={refresh} />
       )}
 

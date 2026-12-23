@@ -17,6 +17,12 @@ import { LANGUAGES, LIVE_LANGUAGES, parseLanguage, type Language } from './i18n/
 /** OpalSwift's marketing site. */
 export const OPALSWIFT_SITE_URL = 'https://opalswift.com';
 
+/** The site's questions and answers. */
+export const OPALSWIFT_FAQ_URL = `${OPALSWIFT_SITE_URL}/#faq`;
+
+/** OpalSwift's contact address, known to arrive (23 Dec 2026; support@ has no mail route yet). */
+export const OPALSWIFT_CONTACT_EMAIL = 'hello@opalswift.com';
+
 /**
  * The OpalSwift gem, 64px, as served by opalswift.com (apps/marketing/public/favicon-64.png).
  * Emails show it at 16px; 64px keeps it sharp on high-density screens.

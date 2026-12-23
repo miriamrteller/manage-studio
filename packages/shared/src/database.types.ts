@@ -7572,6 +7572,7 @@ export type Database = {
       assign_setup_offers: {
         Args: {
           p_days: number
+          p_gap_days?: number
           p_part_price: number
           p_places: number
           p_price_agorot: number

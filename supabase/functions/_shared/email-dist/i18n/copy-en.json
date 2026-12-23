@@ -471,5 +471,25 @@
     },
     "quote_nudge": {
         "subject": "About your quote from {studio}"
+    },
+    "platform_setup_offer": {
+        "offer_subject": "Getting started with OpalSwift",
+        "offer_intro": "Hello, thank you for choosing OpalSwift for {studio}. Here's where to find help whenever you need it:",
+        "help_guides": "Help guides: short guides for the main jobs, each opening the right page.",
+        "help_faq": "Questions and answers on our website.",
+        "help_contact": "Stuck, or something isn't working? Email us at {email}. We read every message.",
+        "offer_paid_intro": "If you'd like a hand getting started, we're offering our first few studios a video call for {price}, paid once. It's optional:",
+        "offer_full": "Full set-up: a 1-hour call where we import your client list together and show you how to apply for card payments, plus 30 days of email support (answers within 2 working days).",
+        "offer_part": "Help with one part: a 30-minute call on one part you pick: card payments, moving your data in, or what you offer and prices.",
+        "offer_pace": "We run one call a week, so we'll email you within 2 working days with a time. If you change your mind before the call, we refund the {price} in full.",
+        "offer_after": "You choose on the next page. The offer is open until {date}. You pay only if you accept, with the card you already use for your plan.",
+        "offer_accept": "Choose a call for {price}",
+        "offer_decline": "No thanks",
+        "refund_subject_full": "We're refunding {amount} of your set-up fee",
+        "refund_subject_part": "We're refunding {amount} of what you paid for help",
+        "refund_intro_full": "Hello, thank you for choosing OpalSwift for {studio}. You're one of our first paying studios, so your set-up costs {price} instead of {usual}.",
+        "refund_intro_part": "Hello, thank you for choosing OpalSwift for {studio}. You're one of our first paying studios, so your help with one part costs {price} instead of {usual}.",
+        "refund_body": "We're refunding the difference, {amount}, to the card you paid with. You don't need to do anything. We'll email you to arrange your session.",
+        "charge_line": "Set-up session and 30 days of email support"
     }
 }

@@ -5108,10 +5108,11 @@
       "general_intro": "Client discounts and coupon codes come off every kind of sale: bookings, packages, projects, the photo shop and the clothes shop. The client sees each discount before paying."
     },
     "setup_offer": {
-      "title": "Set-up offer",
-      "intro": "As one of our first paying studios, you can have one of these for {{price}}.",
-      "package": "It's a 1-hour live session where we import your client list together and show you how to apply for card payments, plus 30 days of email support (answers within 2 working days).",
+      "title": "A video call to get started",
+      "intro": "We're offering our first few studios a video call for {{price}}, paid once. It's optional.",
+      "package": "A 1-hour call where we import your client list together and show you how to apply for card payments, plus 30 days of email support (answers within 2 working days).",
       "until": "The offer is open until {{date}}.",
+      "pace": "We run one call a week. We'll email you within 2 working days with a time. If you change your mind before the call, we refund the {{price}} in full.",
       "pay": "Pay {{price}} with card •••• {{last4}}",
       "decline": "No thanks",
       "paid": "Paid. We'll email you to arrange your session.",
@@ -5127,9 +5128,9 @@
       "unclear": "We couldn't confirm the payment. You won't be charged twice. We'll check it and email you.",
       "failed": "That didn't work. Try again.",
       "choice_legend": "What would you like?",
-      "full_option": "Full set-up (usually {{full}})",
-      "part_option": "Help with one part (usually {{part}}): {{name}}",
-      "part_session": "A 30-minute video session.",
+      "full_option": "Full set-up",
+      "part_option": "Help with one part: {{name}}",
+      "part_session": "A 30-minute call.",
       "paid_part": "Paid. We'll email you to arrange your 30-minute session.",
       "refund_part": "Your help with one part costs {{price}} instead of {{part}}. We're refunding {{amount}} to the card you paid with. We'll email you to arrange your session.",
       "bad_choice": "You already have that. Please pick another option."

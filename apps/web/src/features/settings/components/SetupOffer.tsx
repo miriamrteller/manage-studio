@@ -82,10 +82,10 @@ export function SetupOffer() {
   const part = f.money(PLATFORM_HELP_PART_AGOROT);
   const owned = o?.help_parts ?? [];
   const options: Array<{ value: SetupOfferChoice; label: string; hint: string }> = [
-    { value: 'full', label: t('settings.setup_offer.full_option', { full }), hint: t('settings.setup_offer.package') },
+    { value: 'full', label: t('settings.setup_offer.full_option'), hint: t('settings.setup_offer.package') },
     ...HELP_PARTS.filter((p) => !owned.includes(p)).map((p) => ({
       value: p,
-      label: t('settings.setup_offer.part_option', { part, name: parts.name(p) }),
+      label: t('settings.setup_offer.part_option', { name: parts.name(p) }),
       hint: `${parts.hint(p)} ${t('settings.setup_offer.part_session')}`,
     })),
   ];
@@ -172,6 +172,7 @@ export function SetupOffer() {
               {t('settings.setup_offer.decline')}
             </Button>
           </div>
+          <p className="text-sm text-muted-foreground">{t('settings.setup_offer.pace', { price })}</p>
         </div>
       )}
       {note && <p className="text-sm text-destructive" role="alert">{note}</p>}
