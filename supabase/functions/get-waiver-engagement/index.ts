@@ -24,7 +24,7 @@ import {
 } from "../_shared/studio-legal.ts";
 import {
   extractWaiverToken,
-  verifyWaiverToken,
+  verifyWaiverTokenForForm,
 } from "../_shared/waiver-token.ts";
 import { resolveAllowedTokenRecipientEmails } from "../_shared/token-recipient.ts";
 import { loadGuestSignerPrefill } from "../_shared/guest-signer-prefill.ts";
@@ -42,13 +42,13 @@ Deno.serve(withMonitoring("get-waiver-engagement", async (req) => {
     if (!rawToken) return jsonResponse({ error: "Missing or invalid WaiverToken" }, 401);
 
     const service = createServiceClient();
-    const payload = await verifyWaiverToken(service, rawToken);
+    const payload = await verifyWaiverTokenForForm(service, rawToken);
     if (!payload) return jsonResponse({ error: "WaiverToken invalid or expired" }, 401);
 
     // Load the engagement and verify it belongs to this token's tenant + engagement
     const { data: eng, error: engError } = await service
       .from("engagements")
-      .select("id, person_id, offering_id, status, tenant_id")
+      .select("id, person_id, offering_id, status, tenant_id, form_missing_since")
       .eq("id", payload.eid)
       .eq("tenant_id", payload.tid)
       .single();
@@ -81,7 +81,10 @@ Deno.serve(withMonitoring("get-waiver-engagement", async (req) => {
         return jsonResponse({ cancelled: true, isJob: true }, 200);
       }
     } else {
-      if (eng.status === "active") {
+      // "Already signed" only when it was: a paid place kept past the deadline without a form
+      // is active too, and still opens the form.
+      const formStillOwed = eng.status === "active" && Boolean(eng.form_missing_since);
+      if (eng.status === "active" && !formStillOwed) {
         return jsonResponse({ alreadySigned: true }, 200);
       }
 
@@ -89,7 +92,7 @@ Deno.serve(withMonitoring("get-waiver-engagement", async (req) => {
         return jsonResponse({ cancelled: true }, 200);
       }
 
-      if (eng.status !== "pending_waiver") {
+      if (eng.status !== "pending_waiver" && !formStillOwed) {
         return jsonResponse({ error: "Engagement is not pending waiver" }, 409);
       }
     }

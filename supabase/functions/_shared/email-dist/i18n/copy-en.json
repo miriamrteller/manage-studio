@@ -102,7 +102,8 @@
         },
         "reminder": {
             "subject": "A small reminder from {studio}: your payment screenshot",
-            "opening": "A small reminder about your payment{about}. If you've paid by Bit or bank transfer, could you send us a screenshot of the payment? It helps the studio match it to you."
+            "opening": "A small reminder about your payment{about}. If you've paid by Bit or bank transfer, could you send us a screenshot of the payment? It helps the studio match it to you.",
+            "for": "For: {about}"
         },
         "ways_if_unpaid": "If you haven't paid yet, here's how to pay the studio:\n{ways}",
         "send_screenshot": "Send the screenshot here:\n{url}",
@@ -174,7 +175,9 @@
         "no_class_list": "Just so you know, there's no {classes} class on {day}.",
         "no_class_subject": "No class on {day}",
         "no_class_named": "Just so you know, there's no class for {names} on {day}.",
-        "no_class_subject_named": "No class for {names} on {day}"
+        "no_class_subject_named": "No class for {names} on {day}",
+        "no_class_closing": "See you at the next class!",
+        "no_class_closing_last": "Thank you, and enjoy the break!"
     },
     "trial": {
         "when_today": "today, {day}, at {time}",
@@ -214,7 +217,15 @@
         "unpaid_link_1": "Thank you for choosing {cls}. Just a friendly reminder that the payment hasn't come through yet. You can pay with the link below whenever suits you.",
         "unpaid_link_2": "Another quick reminder about the payment for {cls}. Paying with the link below keeps the place yours.",
         "pay_now": "Pay now",
-        "unpaid_subject": "Your place in {cls}"
+        "unpaid_subject": "Your place in {cls}",
+        "most_paid_group": "Most people in this class have already paid.",
+        "locked": {
+            "unpaid_link_2": "Paying with the link below keeps the place yours.",
+            "unpaid_offline_2": "We keep the place for {days} days from enrolling, so please pay the studio when you can.",
+            "renewal_1": "We'll try again on {date}, or you can update your card with the button below.",
+            "renewal_2": "We'll try once more on {date}.",
+            "renewal_3": "We've paused the monthly charge for now. Nothing else changes."
+        }
     },
     "payment_reminder": {
         "offline_heading": "How to pay",
@@ -298,7 +309,21 @@
             "photos_delivered": "{studio} has sent the photos you bought.",
             "trial_offer": "Thank you for your interest in {studio}. We can't wait to see you!",
             "class_move": "Any questions? Just reply to this email.",
-            "booking_moved": "Any questions? Just reply to this email."
+            "booking_moved": "Any questions? Just reply to this email.",
+            "most_paid_line": "Most families in this class have already paid.",
+            "appointment_reminder": "A quick reminder about your appointment tomorrow. We look forward to seeing you!",
+            "quote_nudge": "We wanted to make sure our quote reached you. If it suits you, you can approve it online with the button below. If you have any questions, we'd be glad to answer them.",
+            "unpaid_reminder": "Thank you for choosing this class. Just a friendly reminder that the payment hasn't come through yet.",
+            "card_renewal": "This month's payment didn't go through. This often happens when a card is renewed.",
+            "payment_due_reminder": "Just a friendly reminder about your payment.",
+            "payment_proof_reminder": "A small reminder about your payment. If you've paid by Bit or bank transfer, could you send us a screenshot of the payment? It helps the studio match it to you.",
+            "shoot_reminder": "A quick reminder that your booking is in two days.",
+            "shoot_thank_you": "Thank you for choosing us! We'll let you know as soon as everything is ready.",
+            "gallery_ready": "Your photos are ready! Open your gallery to choose your photos.",
+            "review_request": "We hope you enjoyed working with us! If you have a minute, a few words about your experience would mean a lot to us and help others find us.",
+            "booking_confirmed": "Thank you for accepting the quote. Your booking is confirmed! Payment details will follow in a separate message.",
+            "class_morning": "See you soon!",
+            "no_class": "See you at the next class!"
         },
         "greeting_named": "Hello {name},",
         "greeting": "Hello,",
@@ -438,5 +463,13 @@
     "sender_copy": {
         "note_one": "This is your copy. It was sent to 1 person.",
         "note_other": "This is your copy. It was sent to {count} people."
+    },
+    "appointment_reminder": {
+        "subject": "Reminder: your appointment tomorrow at {studio}",
+        "sign_in_body": "Need to change or cancel? You can do it from your own page with this button.",
+        "sign_in_cta": "Change or cancel"
+    },
+    "quote_nudge": {
+        "subject": "About your quote from {studio}"
     }
 }

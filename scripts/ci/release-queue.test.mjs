@@ -81,6 +81,7 @@ test('deploy-prod: only the deploy job queues, and it checks order and its turn'
   assert.match(job('wait-turn'), /release-queue\.mjs wait-turn/);
   assert.match(job('notify'), /release-queue\.mjs stopped/, 'the issue flags stopped releases it ships');
   assert.match(job('close-release-issue'), /Included in release/);
+  assert.ok(deploy.includes('- name: Every part of the release went out'), 'live is read from this step; keep its name');
 });
 
 test('wait-turn yields to every other workflow in the supabase-deploy-prod queue', async () => {
@@ -98,4 +99,43 @@ test('a manual full regression on main is never replaced by push CI', async () =
   const ci = readFileSync(new URL('../../.github/workflows/ci.yml', import.meta.url), 'utf8');
   const group = ci.match(/^concurrency:\s*\n\s*group: (.+)$/m)?.[1] ?? '';
   assert.match(group, /github\.event_name == 'workflow_dispatch' && format\('regression-\{0\}', github\.run_id\)/);
+});
+
+// Bug 23 Dec 2026: deploy-marketing's "production" deployment of e6de533 (website only)
+// was taken as live, so f1272e4 was skipped as "included" and c05e7bb (carrying the
+// critical fix #762) would have been too. Only a deploy-prod run that deployed every
+// part counts; a skipped, dry or half-done run never does.
+test('bug: a website-only production deployment never counts as live', async () => {
+  const { fullyDeployed } = await import('./release-queue.mjs');
+  const deploy = (step) => [{ name: 'deploy', steps: [{ name: 'Every part of the release went out', conclusion: step }] }];
+  const runs = [
+    { head_sha: 'd', jobs: [{ name: 'deploy', steps: [{ name: 'Deploy', conclusion: 'success' }] }] }, // deploy-marketing-like
+    { head_sha: 'c', jobs: deploy('skipped') }, // skipped as included, or a dry run
+    { head_sha: 'b', jobs: deploy('success') }, // a real release
+    { head_sha: 'a', jobs: deploy('failure') }, // half done
+    { head_sha: 'e', jobs: [{ name: 'plan' }] }, // plan only
+  ];
+  const shas = fullyDeployed(runs);
+  assert.deepEqual(shas, ['b']);
+  assert.equal(decide('c', newestByHistory(shas, isAncestor), isAncestor), 'deploy');
+});
+
+test('live is read from deploy-prod runs, never from production deployments', async () => {
+  const { readFileSync } = await import('node:fs');
+  const src = readFileSync(new URL('./release-queue.mjs', import.meta.url), 'utf8');
+  const live = src.slice(src.indexOf('function liveSha()'), src.indexOf('function runsOf('));
+  assert.match(live, /runsOf\('deploy-prod\.yml', 'success'\)/);
+  assert.match(live, /fullyDeployed\(/);
+  assert.ok(!/deployments/.test(live), 'other workflows also record production deployments');
+});
+
+test('a skip is confirmed by prod: missing migrations mean the release deploys', async () => {
+  const { confirmIncluded } = await import('./release-queue.mjs');
+  assert.equal(confirmIncluded('included', 2), 'deploy');
+  assert.equal(confirmIncluded('included', 0), 'included');
+  assert.equal(confirmIncluded('deploy', 0), 'deploy');
+  const { readFileSync } = await import('node:fs');
+  const wf = readFileSync(new URL('../../.github/workflows/deploy-prod.yml', import.meta.url), 'utf8');
+  assert.match(wf, /migration-drift\.mjs --env prod --json/);
+  assert.match(wf, /release-queue\.mjs confirm/);
 });

@@ -393,6 +393,7 @@ export declare const EngagementSchema: z.ZodObject<{
     payment_dunning_attempt_count: z.ZodOptional<z.ZodDefault<z.ZodNumber>>;
     payment_dunning_next_at: z.ZodOptional<z.ZodNullable<z.ZodString>>;
     waiver_evidence_id: z.ZodOptional<z.ZodNullable<z.ZodString>>;
+    form_missing_since: z.ZodOptional<z.ZodNullable<z.ZodString>>;
     pay_plan: z.ZodOptional<z.ZodNullable<z.ZodEnum<{
         monthly: "monthly";
         upfront: "upfront";

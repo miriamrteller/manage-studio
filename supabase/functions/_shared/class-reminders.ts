@@ -116,6 +116,27 @@ export function classOnDate(
   return { occurrence: { offering: o, start_time: o.start_time, end_time: o.end_time }, off: isOff(date) };
 }
 
+/**
+ * Whether the class meets again after `date` (a later session, or a regular class day in its
+ * season that is not off). False when the day off is the season's last class: the no-class
+ * notice then doesn't say "see you at the next class". Looks a year ahead at most.
+ */
+export function hasClassAfter(
+  o: ReminderOffering,
+  date: string,
+  sessions: ReminderSession[],
+  isOff: (date: string) => boolean,
+): boolean {
+  if (sessions.some((s) => s.offering_id === o.id && s.session_date > date)) return true;
+  for (let i = 1; i <= 366; i++) {
+    const day = addDays(date, i);
+    if (o.season_end && day > o.season_end) return false;
+    const c = classOnDate(o, day, sessions, isOff);
+    if (c && !c.off) return true;
+  }
+  return false;
+}
+
 /** "16:30:00" -> "16:30" (Hebrew) or "4:30" (English, as Israeli parents say it for afternoon classes). */
 export function formatClassTime(time: string, lang: Language): string {
   const [h = "0", m = "00"] = time.split(":");
@@ -173,6 +194,21 @@ export interface FamilyEmailInput {
   classes: FamilyClass[];
   wear: string;
   studio: string;
+  /**
+   * The studio's own words (emailTexts class_morning / no_class, owner 23 Dec 2026): the message
+   * replaces our closing line, the sign-off goes under it. The class, the day, the time, the
+   * place and the children's names stay locked.
+   */
+  words?: { message?: string | null; signoff?: string | null } | null;
+  /** No-class notice: none of these classes meets again this season (our closing changes). */
+  noNextClass?: boolean;
+}
+
+/** The closing lines: the studio's message (else ours), its sign-off, then the studio's name. */
+function closing(ours: string, input: { words?: FamilyEmailInput["words"]; studio: string }): string[] {
+  const message = input.words?.message?.trim() || ours;
+  const signoff = input.words?.signoff?.trim();
+  return [message, ...(signoff ? ["", signoff] : []), input.studio];
 }
 
 /**
@@ -236,7 +272,7 @@ export function familyMorningReminderEmail(input: FamilyEmailInput): { subject: 
   }
   if (input.wear) lines.push(`${t("class_reminders.what_to_wear")}: ${input.wear}`);
   if (places.length > 0 || input.wear) lines.push("");
-  lines.push(t("class_reminders.see_you"), input.studio);
+  lines.push(...closing(t("class_reminders.see_you"), input));
   return { subject, body: lines.join("\n") };
 }
 
@@ -259,7 +295,10 @@ export function familyNoClassEmail(input: Omit<FamilyEmailInput, "wear">): { sub
     line = t("class_reminders.no_class_named", { names: joinNames(named, input.lang, prefix), day });
     subject = t("class_reminders.no_class_subject_named", { names: joinNames(names, input.lang, prefix), day });
   }
-  return { subject, body: [greeting(input.parentName, input.lang), "", line, "", input.studio].join("\n") };
+  return {
+    subject,
+    body: [greeting(input.parentName, input.lang), "", line, "", ...closing(t(input.noNextClass ? "class_reminders.no_class_closing_last" : "class_reminders.no_class_closing"), input)].join("\n"),
+  };
 }
 
 export function morningReminderEmail(input: ReminderEmailInput): { subject: string; body: string } {

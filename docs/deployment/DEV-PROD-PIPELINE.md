@@ -132,7 +132,12 @@ is still waiting. Only the last step queues:
   pending prod-task, and releases go out first come, first served.
 - **Never backwards.** Right before deploying, a release already contained in
   what is live (a newer release went first, e.g. released early) is skipped,
-  and its issue says "Included in release abc1234".
+  and its issue says "Included in release abc1234". "Live" is the newest
+  deploy-prod run that deployed every part ("Every part of the release went
+  out" passed). GitHub's production deployments are not used: deploy-marketing,
+  deploy-web, backups, db-health and skipped or dry runs record them too
+  (bug of 23 Dec 2026). Before skipping, prod's database is asked as well: if
+  any of the release's migrations is not applied there, it deploys instead.
 - **One commit per release.** Database, functions and web app still come from
   the same commit, in the same job.
 - **Stop stops only that release.** Its changes are still in the next one, so
