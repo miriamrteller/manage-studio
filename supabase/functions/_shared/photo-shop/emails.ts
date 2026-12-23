@@ -35,7 +35,7 @@ interface Loaded {
     delivery_url: string | null;
     delivered_at: string | null;
     /** The order's payment request: its token opens the payment page with no sign-in. */
-    job_payment_request?: { public_token: string | null } | null;
+    job_payment_request?: { public_token: string | null } | { public_token: string | null }[] | null;
   };
   items: {
     image_key: string;
@@ -71,7 +71,7 @@ async function load(service: SupabaseClient, orderId: string): Promise<Loaded | 
   ]);
   if (!tenant || !engagement?.person_id) return null;
   return {
-    order: order as Loaded["order"],
+    order: order as unknown as Loaded["order"],
     items: (items ?? []) as Loaded["items"],
     tenant: tenant as Record<string, unknown>,
     personId: engagement.person_id as string,
@@ -203,7 +203,8 @@ const shootUrl = (l: Loaded) =>
 /** The order's own payment page in the client's portal (pick Bit / bank transfer, send the screenshot). */
 // A secure link straight to this order's payment, no sign-in (owner, 23 Dec 2026: signed links).
 const payPageUrl = (l: Loaded) => {
-  const token = l.order.job_payment_request?.public_token ?? null;
+  const link = l.order.job_payment_request;
+  const token = (Array.isArray(link) ? link[0]?.public_token : link?.public_token) ?? null;
   const path = token ? photoOrderPayLinkPath(token) : photoOrderPaymentPath(l.order.engagement_id, l.order.id);
   return `${tenantBaseUrl(l.tenant as { subdomain: string; custom_domain?: string | null })}${path}`;
 };
