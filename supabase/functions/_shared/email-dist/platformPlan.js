@@ -101,3 +101,16 @@ export function trialDaysLeft(trialEndsAt, now = new Date()) {
     const end = typeof trialEndsAt === 'string' ? Date.parse(trialEndsAt) : trialEndsAt.getTime();
     return Math.max(0, Math.ceil((end - now.getTime()) / 86400000));
 }
+export function trialAccess(s, now = new Date()) {
+    if (!s.trialEndsAt || s.hasPlan)
+        return 'open';
+    const t = now.getTime();
+    if (Date.parse(s.trialEndsAt) > t)
+        return 'trial';
+    const close = s.bookingsCloseAt ? Date.parse(s.bookingsCloseAt) : Date.parse(s.trialEndsAt) + TRIAL_GRACE_DAYS * 86400000;
+    return close > t ? 'ended' : 'bookings_closed';
+}
+/** When new bookings pause for a trial that ends at `trialEndsAt` with no plan. */
+export function bookingsCloseAfterTrial(trialEndsAt) {
+    return new Date(Date.parse(trialEndsAt) + TRIAL_GRACE_DAYS * 86400000).toISOString();
+}

@@ -11,7 +11,9 @@ import {
   planStartDay,
   setupCharged,
   setupIncluded,
+  trialAccess,
   trialDaysLeft,
+  bookingsCloseAfterTrial,
 } from '@shared/platformPlan';
 
 describe('OpalSwift plan prices', () => {
@@ -60,5 +62,19 @@ describe('OpalSwift plan dates', () => {
     expect(trialDaysLeft('2027-01-06T10:00:00Z', now)).toBe(14);
     expect(trialDaysLeft('2026-12-23T11:00:00Z', now)).toBe(1);
     expect(trialDaysLeft('2026-12-01T00:00:00Z', now)).toBe(0);
+  });
+});
+
+describe('trial access', () => {
+  const now = new Date('2027-01-10T10:00:00Z');
+  it('open without a trial end date or with a plan', () => {
+    expect(trialAccess({ trialEndsAt: null, hasPlan: false }, now)).toBe('open');
+    expect(trialAccess({ trialEndsAt: '2027-01-01T00:00:00Z', hasPlan: true }, now)).toBe('open');
+  });
+  it('trial, then ended for 14 days, then bookings closed', () => {
+    expect(trialAccess({ trialEndsAt: '2027-01-11T00:00:00Z', hasPlan: false }, now)).toBe('trial');
+    expect(trialAccess({ trialEndsAt: '2027-01-01T00:00:00Z', hasPlan: false }, now)).toBe('ended');
+    expect(trialAccess({ trialEndsAt: '2026-12-20T00:00:00Z', hasPlan: false }, now)).toBe('bookings_closed');
+    expect(bookingsCloseAfterTrial('2027-01-01T00:00:00.000Z')).toBe('2027-01-15T00:00:00.000Z');
   });
 });
