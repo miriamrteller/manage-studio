@@ -31,6 +31,19 @@ describe("buildAdminCompletionLinkEmailCopy", () => {
     expect(copy.ctaButton).toBe("השלמת הרשמה ותשלום");
     expect(copy.dueDate).toBe("23 ביוני 2026");
   });
+
+  // A booking's pay link (Diary "Book and send pay link", Owed to you) never says "class" or
+  // "enrolment" (23 Dec 2026, fewest steps to payment).
+  it("asks a booking to pay, without class or enrolment words", () => {
+    for (const language of ["en", "he"] as const) {
+      const copy = buildAdminCompletionLinkEmailCopy({ language, studentName: "Dana", className: "Haircut", dueDate: "30/12/2026", booking: true });
+      expect(copy.intro).toContain("Haircut");
+      expect(copy.subject).toContain("Haircut");
+      expect(`${copy.intro} ${copy.subject} ${copy.ctaButton}`).not.toMatch(/enrol|class|הרשמ|שיעור|חוג/i);
+    }
+    const cls = buildAdminCompletionLinkEmailCopy({ language: "en", studentName: "Dana", className: "Mini", dueDate: "x" });
+    expect(cls.subject).toBe("Complete enrollment — Mini");
+  });
 });
 
 describe("renderPaymentReminderHtml (admin completion link)", () => {
