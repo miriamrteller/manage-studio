@@ -43,8 +43,12 @@ interface WaiverStepProps {
   className?: string;
   /** Display name of the term/season. */
   termName?: string;
-  /** True when the enrolled student is under 18 — shows the mandatory guardian declaration checkbox. */
-  isMinorStudent?: boolean;
+  /**
+   * True when the person the form is for is under 18: shows the child's details and the
+   * parent's tick. Required (not optional) so every page that opens the form has to say who it
+   * is for. Bug 23 Dec 2026: the reminder-email page left it out and parents could not sign.
+   */
+  isMinorStudent: boolean;
   /** True when the signed-in user's own person record IS the student. Triggers the hard block UI. */
   signerIsTheStudent?: boolean;
   /** When set, invalidates waiver-status cache after signing without calling useTenant(). */
