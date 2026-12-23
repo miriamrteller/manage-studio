@@ -5,7 +5,9 @@
 // page is a warning only: the live site already has a few, and fixing content
 // is a separate change. External links, mailto:/tel:, data: and /api/*
 // (Pages Functions) are skipped. A dead link (href="#" or href="") is an
-// error: every button must go somewhere.
+// error: every button must go somewhere. The blog's two front pages (/blog,
+// /en/blog) are built at deploy time from blog/posts (scripts/build-blog.mjs),
+// so links to them count as present once an article is in the repo.
 //
 //   node scripts/ci/check-marketing-links.mjs apps/marketing/public
 import { readFileSync, readdirSync, existsSync, statSync } from "node:fs";
@@ -36,6 +38,9 @@ function idsOf(file) {
 }
 
 const skip = /^(?:[a-z][a-z0-9+.-]*:|\/\/|\/api\/|\$\{|\{)/i;
+const postsDir = join(root, "..", "blog", "posts");
+const blogBuilt = existsSync(postsDir) && readdirSync(postsDir).some((d) => statSync(join(postsDir, d)).isDirectory());
+const BLOG_FRONT = new Set(["/blog", "/en/blog"]);
 const problems = [];
 const warnings = [];
 
@@ -53,6 +58,7 @@ for (const file of files.filter((f) => [".html", ".js", ".css"].includes(extname
     if (!ref || skip.test(ref)) continue;
     const [pathPart, hash] = ref.split("#");
     const clean = pathPart.split("?")[0];
+    if (blogBuilt && BLOG_FRONT.has(clean)) continue;
     const target = clean
       ? clean.startsWith("/")
         ? join(root, clean)

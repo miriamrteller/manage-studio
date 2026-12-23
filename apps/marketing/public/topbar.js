@@ -46,6 +46,10 @@
       var val = isHe ? el.getAttribute('data-he') : el.getAttribute('data-en');
       if (val !== null) el.innerHTML = val;
     });
+    // Links with a page per language (the blog) follow the page language.
+    document.querySelectorAll('[data-he-href]').forEach(function (el) {
+      el.setAttribute('href', el.getAttribute(isHe ? 'data-he-href' : 'data-en-href'));
+    });
     // The search description follows the page language too (build-seo.mjs writes both).
     var desc = document.querySelector('meta[name="description"]');
     var d = desc && desc.getAttribute(isHe ? 'data-he-content' : 'data-en-content');
@@ -77,6 +81,7 @@
     '      <button id="btn-he" onclick="setLang(\'he\', true)">עברית</button>' +
     '      <button id="btn-en" onclick="setLang(\'en\', true)">EN</button>' +
     '    </div>' +
+    '    <a href="/blog" class="nav-signin nav-blog" data-he-href="/blog" data-en-href="/en/blog" data-he="בלוג" data-en="Blog">בלוג</a>' +
     '    <a href="https://app.opalswift.com" class="nav-signin" data-he="כניסה" data-en="Sign in">כניסה</a>' +
     '    <a href="index.html?from=' + page + '#contact" class="btn btn-primary" style="padding:10px 20px"' +
     '       data-he="הצטרפו לבטא החינמית" data-en="Join the free beta">הצטרפו לבטא החינמית</a>' +
@@ -105,6 +110,8 @@
     '.lang-toggle button{display:inline-block}',
     '.nav-signin{color:inherit;opacity:.8;text-decoration:none;font-size:15px;font-weight:600;white-space:nowrap}',
     '.nav-signin:hover{opacity:1}',
+    /* no room for the Blog link on small phones: it stays on wider screens */
+    '@media(max-width:560px){.nav-blog{display:none}}',
     '@media(max-width:640px){',
     '  html,body{overflow-x:hidden}',
     '  .nav-in{height:58px}',
