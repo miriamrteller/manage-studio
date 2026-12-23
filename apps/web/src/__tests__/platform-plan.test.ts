@@ -1,6 +1,10 @@
 /** OpalSwift's own plan (packages/shared/platformPlan.ts): prices, set-up fee and payment dates. */
 import { describe, it, expect } from 'vitest';
 import {
+  helpPartsChargeAgorot,
+  helpPartsMakeFullSetup,
+  setupChargeAgorot,
+  HELP_TOTAL_CAP_AGOROT,
   addMonthsToDay,
   firstPaymentAgorot,
   nextPaymentDay,
@@ -77,5 +81,37 @@ describe('trial access', () => {
     expect(trialAccess({ trialEndsAt: '2027-01-01T00:00:00Z', hasPlan: false }, now)).toBe('ended');
     expect(trialAccess({ trialEndsAt: '2026-12-20T00:00:00Z', hasPlan: false }, now)).toBe('bookings_closed');
     expect(bookingsCloseAfterTrial('2027-01-01T00:00:00.000Z')).toBe('2027-01-15T00:00:00.000Z');
+  });
+});
+
+describe('help never adds up to more than the full set-up (owner, 23 Dec 2026)', () => {
+  const live = { live: true };
+  it('₪149 a part, then only what is left: ₪149, ₪298, ₪390', () => {
+    expect(HELP_TOTAL_CAP_AGOROT).toBe(39_000);
+    expect(helpPartsChargeAgorot(['cards'], live)).toBe(14_900);
+    expect(helpPartsChargeAgorot(['cards', 'data'], live)).toBe(29_800);
+    expect(helpPartsChargeAgorot(['cards', 'data', 'offer'], live)).toBe(39_000);
+    // Bought one at a time: the third costs ₪92.
+    expect(helpPartsChargeAgorot(['offer'], { ...live, paidForHelpAgorot: 29_800 })).toBe(9_200);
+    expect(helpPartsChargeAgorot(['data', 'offer'], { ...live, paidForHelpAgorot: 14_900 })).toBe(24_100);
+    // Whatever was paid before (a ₪99 offer part, say), never past ₪390.
+    expect(helpPartsChargeAgorot(['data', 'offer'], { ...live, paidForHelpAgorot: 9_900 })).toBe(29_100);
+    expect(helpPartsChargeAgorot(['offer'], { ...live, paidForHelpAgorot: 39_000 })).toBe(0);
+  });
+
+  it('full set-up after some parts costs only the rest', () => {
+    expect(setupChargeAgorot(live)).toBe(39_000);
+    expect(setupChargeAgorot({ ...live, paidForHelpAgorot: 14_900 })).toBe(24_100);
+    expect(setupChargeAgorot({ ...live, paidForHelpAgorot: 29_800 })).toBe(9_200);
+  });
+
+  it('₪1 test amounts while prices are not live', () => {
+    expect(helpPartsChargeAgorot(['cards', 'data'], { live: false, paidForHelpAgorot: 38_000 })).toBe(200);
+    expect(setupChargeAgorot({ live: false, paidForHelpAgorot: 29_800 })).toBe(100);
+  });
+
+  it('all three parts are the full set-up', () => {
+    expect(helpPartsMakeFullSetup(['cards', 'data', 'offer'])).toBe(true);
+    expect(helpPartsMakeFullSetup(['cards', 'data'])).toBe(false);
   });
 });

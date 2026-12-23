@@ -43,7 +43,27 @@ ALTER TABLE platform_help_purchases ENABLE ROW LEVEL SECURITY;
 REVOKE ALL ON platform_help_purchases FROM PUBLIC, anon, authenticated;
 GRANT ALL ON platform_help_purchases TO service_role;
 
--- The admin's own plan now also says which help parts are paid for.
+-- What the studio has paid for help so far, in agorot: the one place the ₪390 limit reads it
+-- (helpPartsChargeAgorot / setupChargeAgorot in packages/shared/src/platformPlan.ts take it).
+-- Succeeded payments only; failed and waiting ones never count.
+CREATE OR REPLACE FUNCTION studio_help_paid_agorot(p_tenant_id UUID)
+RETURNS INT
+LANGUAGE sql
+STABLE
+SECURITY DEFINER
+SET search_path = public
+AS $$
+  SELECT (
+    coalesce((SELECT sum(help_agorot) FROM platform_payments
+               WHERE tenant_id = p_tenant_id AND status = 'succeeded'), 0)
+  + coalesce((SELECT sum(amount_agorot) FROM platform_help_purchases
+               WHERE tenant_id = p_tenant_id AND status = 'succeeded'), 0)
+  )::INT;
+$$;
+REVOKE ALL ON FUNCTION studio_help_paid_agorot(UUID) FROM PUBLIC, anon, authenticated;
+GRANT EXECUTE ON FUNCTION studio_help_paid_agorot(UUID) TO service_role;
+
+-- The admin's own plan now also says which help parts are paid for, and what they cost so far.
 DROP FUNCTION IF EXISTS my_studio_subscription();
 CREATE OR REPLACE FUNCTION my_studio_subscription()
 RETURNS TABLE (
@@ -66,7 +86,8 @@ RETURNS TABLE (
   monthly_amount_agorot INT,
   has_subscription     BOOLEAN,
   pending_interval     TEXT,
-  help_parts           TEXT[]
+  help_parts           TEXT[],
+  help_paid_agorot     INT
 )
 LANGUAGE plpgsql
 STABLE
@@ -88,7 +109,7 @@ BEGIN
          p.status, p.updated_at, p.amount_agorot,
          s.billing_interval, coalesce(s.setup_included, false), coalesce(s.cancel_at_period_end, false),
          s.paid_through, s.monthly_amount_agorot, (s.tenant_id IS NOT NULL), s.pending_interval,
-         coalesce(s.help_parts, '{}'::TEXT[])
+         coalesce(s.help_parts, '{}'::TEXT[]), studio_help_paid_agorot(t.id)
   FROM tenants t
   LEFT JOIN studio_subscriptions s ON s.tenant_id = t.id
   LEFT JOIN LATERAL (
@@ -116,6 +137,8 @@ BEGIN
      SET help_parts = ARRAY(
            SELECT DISTINCT x FROM unnest(help_parts || coalesce(p_parts, '{}'::TEXT[])) AS x ORDER BY x
          ),
+         -- All three parts include everything the full set-up does (owner, 23 Dec 2026).
+         setup_included = setup_included OR (help_parts || coalesce(p_parts, '{}'::TEXT[])) @> ARRAY['cards', 'data', 'offer']::TEXT[],
          updated_at = now()
    WHERE tenant_id = p_tenant_id;
 END;

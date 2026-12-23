@@ -23,6 +23,8 @@ export type MyStudioSubscription = {
   has_subscription: boolean | null;
   pending_interval?: PlanInterval | null;
   help_parts?: string[] | null;
+  /** What the studio has paid for help so far (the ₪390 limit). */
+  help_paid_agorot?: number | null;
 };
 
 /** The signed-in admin's studio plan, or null. */

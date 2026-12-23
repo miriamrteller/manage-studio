@@ -38,8 +38,21 @@ BEGIN
   END;
   RAISE NOTICE 'ok  parts merge once each, only known parts, one charge waiting at a time';
 
+  SELECT * INTO r FROM studio_subscriptions WHERE tenant_id = photo;
+  IF NOT r.setup_included THEN RAISE EXCEPTION 'FAIL all three parts did not include the full set-up'; END IF;
+  RAISE NOTICE 'ok  all three parts include the full set-up';
+
+  -- What was paid for help: succeeded only (the waiting ₪1 above never counts).
+  UPDATE platform_help_purchases SET status = 'succeeded', amount_agorot = 14900 WHERE tenant_id = photo AND status = 'pending';
+  INSERT INTO platform_help_purchases (tenant_id, parts, amount_agorot, status) VALUES (photo, ARRAY['offer'], 9200, 'failed');
+  IF studio_help_paid_agorot(photo) IS DISTINCT FROM 14900 THEN
+    RAISE EXCEPTION 'FAIL help paid %', studio_help_paid_agorot(photo);
+  END IF;
+  RAISE NOTICE 'ok  help paid so far counts only payments that went through';
+
   PERFORM set_config('request.jwt.claims', '{"role":"authenticated"}', false);
   SELECT * INTO r FROM my_studio_subscription();
   IF r.help_parts IS DISTINCT FROM ARRAY['cards', 'data', 'offer']::TEXT[] THEN RAISE EXCEPTION 'FAIL admin view parts %', r.help_parts; END IF;
-  RAISE NOTICE 'ok  the admin sees their help parts';
+  IF r.help_paid_agorot IS DISTINCT FROM 14900 THEN RAISE EXCEPTION 'FAIL admin view paid %', r.help_paid_agorot; END IF;
+  RAISE NOTICE 'ok  the admin sees their help parts and what they paid for them';
 END $$;

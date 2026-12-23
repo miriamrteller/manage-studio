@@ -392,6 +392,17 @@ async function chargeSetup(
   }
 }
 
+/**
+ * What the studio has paid for help so far (real payments that went through), from the one
+ * database function the ₪390 limit reads: studio_help_paid_agorot. Unknown counts as nothing
+ * paid only when the database has no answer at all.
+ */
+export async function helpPaidSoFar(service: SupabaseClient, tenantId: string): Promise<number> {
+  const { data, error } = await service.rpc("studio_help_paid_agorot", { p_tenant_id: tenantId });
+  if (error) throw new Error(`help paid so far: ${error.message}`);
+  return Math.max(0, Number(data) || 0);
+}
+
 export type BuySetupResult =
   | { ok: true; status: "paid" }
   | { ok: false; code: "no_plan" | "already_included" | "offer_open" | "no_card" | "declined" | "unclear" | "not_set_up"; message?: string };
@@ -417,7 +428,7 @@ export async function buySetupLater(service: SupabaseClient, tenantId: string, d
   } catch {
     return { ok: false, code: "not_set_up" };
   }
-  const amount = setupChargeAgorot({ live: PLATFORM_PRICES_LIVE });
+  const amount = setupChargeAgorot({ live: PLATFORM_PRICES_LIVE, paidForHelpAgorot: await helpPaidSoFar(service, tenantId) });
   // The unique index allows one waiting or paid row: a second press can't charge twice.
   const { data: row, error } = await service.from("platform_setup_purchases")
     .insert({ tenant_id: tenantId, amount_agorot: amount, live_price: isLivePrice(amount), status: "pending" })
@@ -471,7 +482,13 @@ export async function buyHelpPartsLater(
   } catch {
     return { ok: false, code: "not_set_up" };
   }
-  const amount = helpPartsChargeAgorot(parts, { live: PLATFORM_PRICES_LIVE });
+  const amount = helpPartsChargeAgorot(parts, { live: PLATFORM_PRICES_LIVE, paidForHelpAgorot: await helpPaidSoFar(service, tenantId) });
+  if (amount <= 0) {
+    // Already paid the full set-up price in parts: nothing more to charge (never happens with
+    // ₪149 parts, kept so the limit can never charge ₪0 on a card).
+    await service.rpc("add_studio_help_parts", { p_tenant_id: tenantId, p_parts: parts });
+    return { ok: true, status: "paid" };
+  }
   // The unique index allows one waiting row: a second press can't charge twice.
   const { data: row, error } = await service.from("platform_help_purchases")
     .insert({ tenant_id: tenantId, parts, amount_agorot: amount, live_price: isLivePrice(amount), status: "pending" })
