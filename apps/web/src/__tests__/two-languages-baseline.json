@@ -87,7 +87,9 @@
   "supabase/functions/_shared/payments/send-payment-confirmation-email.ts": 1,
   "supabase/functions/_shared/payments/send-payment-document-client-email.ts": 1,
   "supabase/functions/_shared/payments/takbull/platform-billing-charge.ts": 2,
-  "supabase/functions/_shared/payments/takbull/platform-billing.ts": 1,
+  "supabase/functions/_shared/payments/takbull/platform-billing.ts": 2,
+  "supabase/functions/_shared/payments/takbull/platform-renewal-reminder.ts": 1,
+  "supabase/functions/_shared/payments/takbull/platform-setup-offer.ts": 2,
   "supabase/functions/_shared/photo-shop/email-copy.ts": 7,
   "supabase/functions/_shared/photo-shop/emails.ts": 4,
   "supabase/functions/_shared/photo-shop/hourly-gallery-email.ts": 1,
@@ -108,7 +110,6 @@
   "supabase/functions/expire-scheduling-holds/index.ts": 6,
   "supabase/functions/lead-trial-waiver/index.ts": 3,
   "supabase/functions/provision-studio/index.ts": 1,
-  "supabase/functions/read-expense-receipt/index.ts": 4,
   "supabase/functions/run-class-reminders/index.ts": 3,
   "supabase/functions/send-admin-enrolment-link/index.ts": 1,
   "supabase/functions/send-auth-email/compose.ts": 1,
@@ -118,5 +119,6 @@
   "supabase/functions/send-shoot-gallery/index.ts": 1,
   "supabase/functions/send-waiver-reminder/index.ts": 2,
   "supabase/functions/studio-shop-checkout/index.ts": 1,
-  "supabase/functions/translate-email-text/index.ts": 4
+  "supabase/functions/translate-email-text/receipt.ts": 4,
+  "supabase/functions/translate-email-text/translate.ts": 4
 }

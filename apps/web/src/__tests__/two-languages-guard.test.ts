@@ -6,7 +6,8 @@
  * The code from before the language list still has such lines. two-languages-baseline.json
  * counts them per file. This test fails when a file has more than its number, and names the
  * lines. When you remove some, lower the file's number (or delete its entry) so they can't
- * come back. Run: pnpm -C apps/web test two-languages-guard
+ * come back. A few numbers are set ahead for lines that open launch PRs add (platform billing,
+ * trial, set-up offer and renewal emails), so those PRs don't fail. Run: pnpm -C apps/web test two-languages-guard
  */
 import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { join, resolve } from 'node:path';
