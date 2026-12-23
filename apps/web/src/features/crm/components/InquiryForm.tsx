@@ -18,7 +18,7 @@ import { validateLeadAnswers, type NamedFormPublic } from '@shared/index';
 import { useLeadFormQuestions } from '../hooks/useLeadFormQuestions';
 import { LeadQuestionFields } from './LeadQuestionFields';
 import { useBookableOfferings } from '@/features/home/useBookableOfferings';
-import type { Language } from '@shared/i18n/languages';
+import { pickText, type Language } from '@shared/i18n/languages';
 // Only after "Yes" to a free trial: the signing step loads then, not with the form.
 const TrialWaiver = lazy(() => import('./TrialWaiver').then((m) => ({ default: m.TrialWaiver })));
 
@@ -176,8 +176,8 @@ export function InquiryForm({
     }
   };
 
-  const namedTitle = namedForm ? (lang === 'he' ? namedForm.title_he || namedForm.title_en : namedForm.title_en || namedForm.title_he) : null;
-  const namedIntro = namedForm ? (lang === 'he' ? namedForm.intro_he || namedForm.intro_en : namedForm.intro_en || namedForm.intro_he) : null;
+  const namedTitle = namedForm ? pickText({ en: namedForm.title_en, he: namedForm.title_he }, lang) : null;
+  const namedIntro = namedForm ? pickText({ en: namedForm.intro_en, he: namedForm.intro_he }, lang) : null;
   const wrapper = embedded ? 'w-full max-w-lg mx-auto p-4 space-y-6' : 'max-w-lg mx-auto py-8 px-4 space-y-6';
 
   if (status === 'sent') {
