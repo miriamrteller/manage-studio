@@ -82,6 +82,8 @@ export const RELEASES: readonly Release[] = [
   // Photograph a receipt: AI fills in a new expense, with the VAT printed on it (owner, 23 Dec 2026).
   // Nothing studios rely on changes: Add expense works as before, with a VAT field added.
   { id: 'receipt_photo', liveOn: '2026-12-23' },
+  // Nothing studios rely on changes: a new choice in Settings > Business, set at sign-up before.
+  { id: 'field_in_settings', liveOn: '2026-12-23' },
 ];
 
 /** OpalSwift's own studio always gets new features early (owner, 16 Dec 2026). */
