@@ -1,3 +1,4 @@
+import React from 'react';
 import { type ShootEmailCommonProps } from './ShootEmailLayout.js';
 export interface ShootReminderEmailProps extends ShootEmailCommonProps {
     recipientName: string;
@@ -5,5 +6,5 @@ export interface ShootReminderEmailProps extends ShootEmailCommonProps {
     shootTime: string;
     location: string;
 }
-export default function ShootReminderEmail(props: ShootReminderEmailProps): import("react/jsx-runtime").JSX.Element;
+export default function ShootReminderEmail(props: ShootReminderEmailProps): React.JSX.Element;
 //# sourceMappingURL=ShootReminderEmail.d.ts.map

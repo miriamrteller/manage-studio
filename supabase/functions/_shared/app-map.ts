@@ -2822,6 +2822,7 @@ export const APP_PAGES: Record<string, AppPage> = {
     "en": [
      "Expenses",
      "Manage categories",
+     "Photograph a receipt",
      "Add expense",
      "Export CSV",
      "Filters",
@@ -2833,12 +2834,14 @@ export const APP_PAGES: Record<string, AppPage> = {
      "Date",
      "Description",
      "Total",
+     "VAT",
      "Correct expense",
      "New expense"
     ],
     "he": [
      "הוצאות",
      "ניהול קטגוריות",
+     "צילום קבלה",
      "הוספת הוצאה",
      "ייצוא CSV",
      "מסננים",
@@ -2850,6 +2853,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "תאריך",
      "תיאור",
      "סה״כ",
+     "מע״מ",
      "תיקון הוצאה",
      "הוצאה חדשה"
     ]
@@ -2857,7 +2861,15 @@ export const APP_PAGES: Record<string, AppPage> = {
    {
     "part": "Expense form",
     "en": [
+     "The VAT must be less than the amount.",
+     "Reading your receipt…",
+     "This takes a few seconds. You can start filling in the form meanwhile.",
+     "Filled in from your receipt by AI. Check it and save.",
+     "We couldn't read this receipt. It is attached; please fill in the rest.",
      "Amount",
+     "What you paid, VAT included.",
+     "VAT on the receipt",
+     "As printed on the receipt. Leave it empty if the receipt shows no VAT.",
      "Supplier name",
      "Supplier tax ID (ח.פ.)",
      "9-digit ID from the supplier's invoice or receipt",
@@ -2866,7 +2878,15 @@ export const APP_PAGES: Record<string, AppPage> = {
      "Save expense"
     ],
     "he": [
+     "המע\"מ צריך להיות קטן מהסכום.",
+     "קוראים את הקבלה…",
+     "זה לוקח כמה שניות. אפשר להתחיל למלא בינתיים.",
+     "מילאנו לפי הקבלה בעזרת AI. כדאי לבדוק ואז לשמור.",
+     "לא הצלחנו לקרוא את הקבלה. היא צורפה, אפשר להשלים את השאר.",
      "סכום",
+     "כמה שילמתם, כולל מע\"מ.",
+     "מע\"מ בקבלה",
+     "כפי שמופיע בקבלה. אם אין בקבלה מע\"מ, משאירים ריק.",
      "שם ספק",
      "מספר עוסק / ח.פ.",
      "9 ספרות מחשבונית או קבלה של הספק",
@@ -2881,7 +2901,6 @@ export const APP_PAGES: Record<string, AppPage> = {
      "Enrolment ID",
      "Family payment",
      "Before VAT",
-     "VAT",
      "Currency",
      "en"
     ],
@@ -6366,6 +6385,17 @@ export const APP_PAGES: Record<string, AppPage> = {
     ]
    },
    {
+    "part": "Checkout payment shell",
+    "en": [
+     "terms",
+     "Continue to payment"
+    ],
+    "he": [
+     "תנאים",
+     "המשך לתשלום"
+    ]
+   },
+   {
     "part": "Enrolment checkout shells",
     "en": [
      "Payment failed",
@@ -6421,6 +6451,22 @@ export const APP_PAGES: Record<string, AppPage> = {
     ]
    },
    {
+    "part": "Terms tick",
+    "shared": true,
+    "en": [
+     "I agree to the",
+     ", and I have read the",
+     "Privacy Policy",
+     "To pay, please tick the box to agree to the terms."
+    ],
+    "he": [
+     "אני מסכים/ה ל",
+     ", וקראתי את",
+     "מדיניות הפרטיות",
+     "כדי לשלם, סמנו את התיבה ואשרו את התנאים."
+    ]
+   },
+   {
     "part": "Takbull bit button",
     "en": [
      "We couldn't open Bit. Please pay by card below, or try again.",
@@ -6459,8 +6505,7 @@ export const APP_PAGES: Record<string, AppPage> = {
    {
     "part": "Ypay redirect shell",
     "en": [
-     "You'll pay on YPay's secure page, then come back here.",
-     "Continue to payment"
+     "You'll pay on YPay's secure page, then come back here."
     ],
     "he": [
      "התשלום מתבצע בעמוד המאובטח של YPay, ואחריו חוזרים לכאן.",
@@ -12753,6 +12798,15 @@ export const APP_PAGES: Record<string, AppPage> = {
     ]
    },
    {
+    "part": "Checkout payment shell",
+    "en": [
+     "terms"
+    ],
+    "he": [
+     "תנאים"
+    ]
+   },
+   {
     "part": "Enrolment checkout shells",
     "en": [
      "Payment failed",
@@ -12773,6 +12827,7 @@ export const APP_PAGES: Record<string, AppPage> = {
    },
    {
     "part": "Terms tick",
+    "shared": true,
     "en": [
      "I agree to the",
      ", and I have read the",
@@ -13160,6 +13215,17 @@ export const APP_PAGES: Record<string, AppPage> = {
     ]
    },
    {
+    "part": "Checkout payment shell",
+    "en": [
+     "terms",
+     "Continue to payment"
+    ],
+    "he": [
+     "תנאים",
+     "המשך לתשלום"
+    ]
+   },
+   {
     "part": "Pending enrolment action",
     "en": [
      "Sign form"
@@ -13331,6 +13397,22 @@ export const APP_PAGES: Record<string, AppPage> = {
     ]
    },
    {
+    "part": "Terms tick",
+    "shared": true,
+    "en": [
+     "I agree to the",
+     ", and I have read the",
+     "Privacy Policy",
+     "To pay, please tick the box to agree to the terms."
+    ],
+    "he": [
+     "אני מסכים/ה ל",
+     ", וקראתי את",
+     "מדיניות הפרטיות",
+     "כדי לשלם, סמנו את התיבה ואשרו את התנאים."
+    ]
+   },
+   {
     "part": "Enrolment checkout shells",
     "en": [
      "Payment failed",
@@ -13442,8 +13524,7 @@ export const APP_PAGES: Record<string, AppPage> = {
    {
     "part": "Ypay redirect shell",
     "en": [
-     "You'll pay on YPay's secure page, then come back here.",
-     "Continue to payment"
+     "You'll pay on YPay's secure page, then come back here."
     ],
     "he": [
      "התשלום מתבצע בעמוד המאובטח של YPay, ואחריו חוזרים לכאן.",
@@ -14111,6 +14192,7 @@ export const APP_PAGES: Record<string, AppPage> = {
    },
    {
     "part": "Terms tick",
+    "shared": true,
     "en": [
      "I agree to the",
      ", and I have read the",

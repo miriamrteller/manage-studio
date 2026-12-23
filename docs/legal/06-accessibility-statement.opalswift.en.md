@@ -34,7 +34,7 @@ We are working to fix these. If something does not work for you, please tell us 
 ## Accessibility coordinator
 
 - Name: OpalSwift accessibility contact
-- Phone: coming soon; in the meantime, please contact us by email · Email: hello@opalswift.com
+- Phone: 058-442-1987 · Email: hello@opalswift.com
 - Address: Jerusalem, Israel
 
 We aim to reply within 5 business days.
@@ -53,4 +53,4 @@ Date of last accessibility review: November 2026.
 - **Exemptions:** the regulations contain exemptions for small businesses (by turnover) and for sites launched before the regulations; secondary sources disagree on the thresholds (figures of ₪100,000 and ₪1,000,000 are both reported). *Verify with lawyer before relying on any exemption — recommended to publish the statement regardless.*
 - The CI facts above come from `.github/workflows/ci.yml` (job `accessibility`) and `apps/web/e2e/accessibility-compliance.spec.ts`.
 
-**For the lawyer.** A phone number must be added to the coordinator details (Service Accessibility Regulations); the statement says "coming soon" until the owner's virtual number is live.
+**For the lawyer.** [[LAWYER: confirm]] The coordinator details now include a phone number (owner, 23 Dec 2026), as the Service Accessibility Regulations ask. Row 63.

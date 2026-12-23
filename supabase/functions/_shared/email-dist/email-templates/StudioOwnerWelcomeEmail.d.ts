@@ -1,3 +1,4 @@
+import React from 'react';
 import { type EmailColorConfig, type EmailFooterStrings } from './BaseEmailTemplate.js';
 import type { Language } from '../i18n/languages.js';
 /**
@@ -17,5 +18,5 @@ export interface StudioOwnerWelcomeEmailProps {
     footerStrings?: EmailFooterStrings;
     strings?: Record<string, unknown>;
 }
-export default function StudioOwnerWelcomeEmail({ studioName, studioUrl, inviteUrl, logoUrl, language, colors, footerStrings, strings, }: StudioOwnerWelcomeEmailProps): import("react/jsx-runtime").JSX.Element;
+export default function StudioOwnerWelcomeEmail({ studioName, studioUrl, inviteUrl, logoUrl, language, colors, footerStrings, strings, }: StudioOwnerWelcomeEmailProps): React.JSX.Element;
 //# sourceMappingURL=StudioOwnerWelcomeEmail.d.ts.map

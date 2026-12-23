@@ -1,3 +1,4 @@
+import React from 'react';
 import { type ShootEmailCommonProps } from './ShootEmailLayout.js';
 export interface BookingConfirmedEmailProps extends ShootEmailCommonProps {
     recipientName: string;
@@ -12,5 +13,5 @@ export interface BookingConfirmedEmailProps extends ShootEmailCommonProps {
     /** Step 2: deposit pay link (omit when there is no unpaid deposit). */
     payUrl?: string;
 }
-export default function BookingConfirmedEmail(props: BookingConfirmedEmailProps): import("react/jsx-runtime").JSX.Element;
+export default function BookingConfirmedEmail(props: BookingConfirmedEmailProps): React.JSX.Element;
 //# sourceMappingURL=BookingConfirmedEmail.d.ts.map

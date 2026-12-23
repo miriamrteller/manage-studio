@@ -48,7 +48,7 @@ interface NavDrawerContextValue {
   isOverlay: boolean;
   /** Pinned at icons only (names show on hover). */
   isIconsOnly: boolean;
-  menuButtonRef: RefObject<HTMLButtonElement>;
+  menuButtonRef: RefObject<HTMLButtonElement | null>;
   openOverlay: () => void;
   close: () => void;
   toggle: () => void;

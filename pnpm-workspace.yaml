@@ -6,3 +6,9 @@ allowBuilds:
   esbuild: true
   ffmpeg-static: true
   workerd: false   # local Workers runtime for `wrangler dev`; deploys do not need it
+packageExtensions:
+  # tailwindcss-rtl loads tailwindcss without declaring it, so it could pick up the
+  # Tailwind 4 that the email package brings in. As a peer it uses the app's own Tailwind.
+  tailwindcss-rtl:
+    peerDependencies:
+      tailwindcss: '*'

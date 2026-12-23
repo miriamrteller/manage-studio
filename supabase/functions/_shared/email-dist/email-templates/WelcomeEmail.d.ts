@@ -1,3 +1,4 @@
+import React from 'react';
 import { type EmailColorConfig } from './BaseEmailTemplate.js';
 import type { Language } from '../i18n/languages.js';
 interface WelcomeEmailProps {
@@ -45,6 +46,6 @@ interface WelcomeEmailProps {
  * - No hardcoded text (uses i18n)
  * - All colors via CSS variables
  */
-export default function WelcomeEmail({ schoolName, schoolLogoUrl, recipientName, enrolledClassName, enrolledTermName, dashboardUrl, language, colors, strings, }: WelcomeEmailProps): import("react/jsx-runtime").JSX.Element;
+export default function WelcomeEmail({ schoolName, schoolLogoUrl, recipientName, enrolledClassName, enrolledTermName, dashboardUrl, language, colors, strings, }: WelcomeEmailProps): React.JSX.Element;
 export {};
 //# sourceMappingURL=WelcomeEmail.d.ts.map
