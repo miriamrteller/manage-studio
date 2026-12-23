@@ -5705,6 +5705,7 @@ export type Database = {
           next_charge_on: string | null
           paid_through: string | null
           pending_interval: string | null
+          renewal_reminder_for: string | null
           setup_included: boolean
           tenant_id: string
           updated_at: string
@@ -5725,6 +5726,7 @@ export type Database = {
           next_charge_on?: string | null
           paid_through?: string | null
           pending_interval?: string | null
+          renewal_reminder_for?: string | null
           setup_included?: boolean
           tenant_id: string
           updated_at?: string
@@ -5745,6 +5747,7 @@ export type Database = {
           next_charge_on?: string | null
           paid_through?: string | null
           pending_interval?: string | null
+          renewal_reminder_for?: string | null
           setup_included?: boolean
           tenant_id?: string
           updated_at?: string

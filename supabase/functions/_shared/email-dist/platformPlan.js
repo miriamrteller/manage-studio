@@ -29,6 +29,8 @@ export const SETUP_OFFER_PLACES = 3;
 export const SETUP_OFFER_DAYS = 7;
 /** What a studio that already paid the full set-up fee gets back when it takes an offer place. */
 export const SETUP_OFFER_REFUND_AGOROT = SETUP_FEE_AGOROT - SETUP_OFFER_PRICE_AGOROT;
+/** A yearly plan's renewal reminder goes this many days before the payment (platform terms §3). */
+export const YEARLY_RENEWAL_REMINDER_DAYS = 14;
 /** A new self-serve studio's free trial. */
 export const PLATFORM_TRIAL_DAYS = 14;
 /** After a trial ends without a plan, the studio's pages still take bookings for this long. */
