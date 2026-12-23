@@ -13,6 +13,7 @@ import {
 import { deriveEmailBrand, emailGradient, OPALSWIFT_EMAIL_ANCHOR, OPALSWIFT_EMAIL_FILL } from '../email/brand.js';
 import { EmailBrandContext } from './primitives/brand.js';
 import type { Language } from '../i18n/languages.js';
+import { directionOf } from '../i18n/languages.js';
 
 /**
  * Email color configuration
@@ -45,7 +46,7 @@ interface BaseEmailTemplateProps {
 
   /**
    * Language (REQUIRED) - Used for i18n and computing direction
-   * Direction is computed from this: language === 'he' ? 'rtl' : 'ltr'
+   * Direction is computed from this with directionOf (language list)
    */
   language: Language;
 
@@ -104,7 +105,7 @@ export default function BaseEmailTemplate({
   gradient = true,
   gradientAnchor,
 }: BaseEmailTemplateProps) {
-  const dir = language === 'he' ? 'rtl' : 'ltr';
+  const dir = directionOf(language);
 
   const emailColors: EmailColorConfig = colors
     ? {

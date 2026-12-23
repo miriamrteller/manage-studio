@@ -18,6 +18,7 @@ import {
 } from '@/legal/useLegalDocument';
 import type { LegalDocId } from '@/legal/fields';
 import { localeFor } from '@shared/format';
+import { directionOf } from '@shared/i18n/languages';
 
 /**
  * /legal/:doc — a studio's legal page, generated from the templates in
@@ -99,7 +100,7 @@ export default function LegalPage() {
         <article
           className="legal-document"
           lang={lang}
-          dir={lang === 'he' ? 'rtl' : 'ltr'}
+          dir={directionOf(lang)}
           // Generated from our own templates; every studio-entered value is escaped
           // and raw HTML in the templates is escaped too (see legal/render.ts).
           dangerouslySetInnerHTML={{ __html: renderLegalHtml(doc) }}
@@ -146,7 +147,7 @@ function LawyerVersion({
         <article
           className="legal-document"
           lang={version.language}
-          dir={version.language === 'he' ? 'rtl' : 'ltr'}
+          dir={directionOf(version.language)}
           // The studio's own text: raw HTML is escaped and links are checked (legal/render.ts).
           // Its studio details are live fields, filled from the current settings.
           dangerouslySetInnerHTML={{
