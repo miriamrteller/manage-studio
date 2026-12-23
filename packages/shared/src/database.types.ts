@@ -9257,7 +9257,10 @@ export type Database = {
           is_on: boolean
         }[]
       }
-      studio_help_paid_agorot: { Args: { p_tenant_id: string }; Returns: number }
+      studio_help_paid_agorot: {
+        Args: { p_tenant_id: string }
+        Returns: number
+      }
       studio_offers_coupons: { Args: { p_tenant_id: string }; Returns: boolean }
       studio_paid_between: {
         Args: { p_from: string; p_tenant_id: string; p_to: string }
