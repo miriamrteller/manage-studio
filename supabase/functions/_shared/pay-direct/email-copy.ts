@@ -44,15 +44,22 @@ export function buildClientPaymentProofReminderEmail(i: {
   /** The studio's ways, one paragraph each (payDirectWaysText). */
   ways: string;
   payUrl: string;
+  /** The studio's own words (emailTexts payment_proof_reminder): they replace our opening. */
+  words?: { message: string; signoff: string } | null;
 }): { subject: string; body: string } {
   const t = copyIn(i.language);
   const about = [i.what, i.totalFormatted].filter(Boolean).join(", ");
+  const message = i.words?.message?.trim();
+  const signoff = i.words?.signoff?.trim();
   return {
     subject: t("pay_direct.reminder.subject", { studio: i.studioName }),
     body:
-      t("pay_direct.reminder.opening", { about: about ? ` (${about})` : "" }) + "\n\n" +
+      (message
+        ? message + (about ? "\n\n" + t("pay_direct.reminder.for", { about }) : "")
+        : t("pay_direct.reminder.opening", { about: about ? ` (${about})` : "" })) + "\n\n" +
       (i.ways ? copy(i.language, "pay_direct.ways_if_unpaid", { ways: i.ways }) + "\n\n" : "") +
       copy(i.language, "pay_direct.send_screenshot", { url: i.payUrl }) + "\n\n" +
-      proofReminderEnding(i.language),
+      proofReminderEnding(i.language) +
+      (signoff ? "\n\n" + signoff : ""),
   };
 }

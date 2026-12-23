@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/button';
-import { AUTOMATIC_EMAIL_KEYS, reviewUrlSchema } from '../lib/quoteSchemas';
+import { AUTOMATIC_EMAIL_KEYS, WORDED_AUTOMATIC_EMAIL_KEYS, reviewUrlSchema } from '../lib/quoteSchemas';
 import { useAutomaticEmails, useReviewUrl } from '../hooks/useQuotes';
 import { friendlyError } from '@/lib/userError';
 import { useIsReleased } from '@/features/whats-new/useEarlyFeatures';
@@ -14,6 +14,10 @@ export function AutomaticEmailSettings() {
   const isReleased = useIsReleased();
   // The quote nudge (owner, 23 Dec 2026) shows once it has reached the studio.
   const keys = AUTOMATIC_EMAIL_KEYS.filter((key) => key !== 'quote_nudge' || isReleased('quote_nudge'));
+  // Edit words under each email (owner, 23 Dec 2026); the quote nudge had it from the start.
+  const worded = (key: (typeof AUTOMATIC_EMAIL_KEYS)[number]): key is (typeof WORDED_AUTOMATIC_EMAIL_KEYS)[number] =>
+    (WORDED_AUTOMATIC_EMAIL_KEYS as readonly string[]).includes(key) &&
+    (key === 'quote_nudge' || isReleased('edit_automatic_emails'));
 
   return (
     <section aria-labelledby="automatic-emails-heading" data-tour="quotes-automatic" className="card p-4 space-y-3">
@@ -43,8 +47,8 @@ export function AutomaticEmailSettings() {
                   {t(`pages.quotes.automatic.${key}_hint`)}
                 </p>
                 {key === 'review_request' && settings.review_request && <ReviewUrlField />}
-                {key === 'quote_nudge' && settings.quote_nudge && (
-                  <AutomaticEmailWords emailKey="quote_nudge" hint={t('email_texts.hint_quote_nudge')} />
+                {worded(key) && settings[key] && (
+                  <AutomaticEmailWords emailKey={key} hint={t(`email_texts.hint_${key}`)} />
                 )}
               </div>
             </li>

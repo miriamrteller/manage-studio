@@ -125,13 +125,17 @@ export async function sendJobPaymentRequestLinkEmail(
     paymentUrl,
     intro: text.intro,
     ctaButton: text.cta,
-    // Sent by hand: the studio's own words, in the client's language (owner, 17 Dec 2026).
-    ...(options.kind === "admin_send"
-      ? (() => {
-        const own = ownWordsFor((tenant as { email_texts?: unknown }).email_texts, "payment_link", language);
-        return { ownMessage: own.message, ownSignoff: own.signoff };
-      })()
-      : {}),
+    // The studio's own words, in the client's language: the link sent by hand (owner, 17 Dec
+    // 2026) and the automatic due / overdue reminders (Notifications › Automatic emails, 23 Dec).
+    // The amount, the due date and the button stay in the email's details.
+    ...(() => {
+      const own = ownWordsFor(
+        (tenant as { email_texts?: unknown }).email_texts,
+        options.kind === "admin_send" ? "payment_link" : "payment_due_reminder",
+        language,
+      );
+      return { ownMessage: own.message, ownSignoff: own.signoff };
+    })(),
     subject: text.subject,
   };
 

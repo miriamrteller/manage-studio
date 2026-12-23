@@ -12,13 +12,14 @@ import { createShopLink } from "./shop-link.ts";
 import { cleanSignature, galleryEmailVariables, planGallerySend } from "./send-gallery.ts";
 import type { Language } from "../email-dist/i18n/languages.js";
 import { copy } from "../email-dist/i18n/copy.js";
+import { ownWordsFor } from "../email-dist/emailTexts.js";
 
 type Service = ReturnType<typeof createServiceClient>;
 
 export async function hourlyGalleryEmailVariables(
   service: Service,
   row: DueShootEmail,
-  tenant: { id: string; name: string },
+  tenant: { id: string; name: string; email_texts?: unknown },
   language: Language,
 ): Promise<Record<string, string> | null> {
   const [shopRow, uploads, settings] = await Promise.all([
@@ -65,7 +66,8 @@ export async function hourlyGalleryEmailVariables(
     galleryUrl: plan.galleryUrl,
     shopUrl: shopLink?.url ?? null,
     wording: { body: text("body"), closing: text("closing"), sign_off: text("sign_off") },
-    message: null,
+    // The studio's own words for the automatic gallery email (Edit words), else ours.
+    message: ownWordsFor(tenant.email_texts, "gallery_ready", language).message || null,
     photo: null,
     signature: cleanSignature((settings.data as { email_signature?: unknown } | null)?.email_signature) ??
       cleanSignature(tenant.name),

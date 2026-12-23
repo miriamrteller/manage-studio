@@ -21,6 +21,7 @@ import { buildClientPaymentProofReminderEmail } from "./email-copy.ts";
 import { resolveEmailLanguage } from "../resolve-email-language.ts";
 import { classForChild } from "../collections/build-dunning-email-context.ts";
 import { personGetsAutomaticReminders } from "../person-reminders.ts";
+import { ownWordsFor } from "../email-dist/emailTexts.js";
 
 interface DueRow {
   id: string;
@@ -102,7 +103,7 @@ export async function remindClientPaymentProofs(service: SupabaseClient, now = n
     try {
       const { data: tenantRow } = await service
         .from("tenants")
-        .select(`id, name, language_default, primary_color, accent_color, ${TENANT_SENDER_COLUMNS}`)
+        .select(`id, name, language_default, primary_color, accent_color, email_texts, ${TENANT_SENDER_COLUMNS}`)
         .eq("id", r.tenant_id)
         .maybeSingle();
       if (!tenantRow) continue;
@@ -138,6 +139,7 @@ export async function remindClientPaymentProofs(service: SupabaseClient, now = n
           : "",
         ways: payDirectWaysText(language, pay),
         payUrl: await target.payUrl(recipient.email),
+        words: ownWordsFor(tenant.email_texts, "payment_proof_reminder", language),
       });
       if (
         await sendLoggedAnnouncement(service, {
