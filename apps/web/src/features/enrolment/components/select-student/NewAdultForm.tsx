@@ -1,4 +1,4 @@
-import { EmailPurposeHint } from '@/components/PrivacyNotice';
+import { EmailPurposeHint } from '@/components/EmailPurposeHint';
 import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/button';
 import { isExistingEmailError } from '../../intakeService';
