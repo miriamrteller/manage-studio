@@ -5,7 +5,8 @@
  * Pure: builds subject and HTML, the caller sends.
  */
 import { isolate } from "../bidi.ts";
-import type { Language } from "../email-dist/i18n/languages.js";
+import { directionOf, type Language } from "../email-dist/i18n/languages.js";
+import { copyIn } from "../email-dist/i18n/copy.js";
 import type { IdeaPlan } from "./plan.ts";
 
 export interface IdeaEmail {
@@ -45,104 +46,72 @@ export function ideaEmailHtml(dir: "ltr" | "rtl", parts: { lines: string[]; list
 
 
 function planList(language: Language, plan: Pick<IdeaPlan, "what" | "where" | "todo">): string[] {
-  return language === "he"
-    ? [`מה זה עושה: ${plan.what}`, `איפה: ${plan.where}`, `מה צריך לעשות: ${plan.todo}`]
-    : [`What it does: ${plan.what}`, `Where: ${plan.where}`, `What you do: ${plan.todo}`];
+  const t = copyIn(language);
+  return [t("ideas.plan_what", { text: plan.what }), t("ideas.plan_where", { text: plan.where }), t("ideas.plan_todo", { text: plan.todo })];
 }
 
 /** At once, when the idea arrives: we got it, a plan follows within a day. */
 export function receivedEmail(i: { language: Language; pageUrl: string }): IdeaEmail {
-  return i.language === "he"
-    ? {
-      subject: "קיבלנו את הרעיון שלך",
-      html: ideaEmailHtml("rtl", {
-        lines: ["תודה, קיבלנו את הרעיון שלך. נבדוק אותו לעומק ונשלח לך תוכנית במייל תוך יום."],
-        buttons: [{ label: "לרעיון שלך", url: i.pageUrl, primary: false }],
-      }),
-    }
-    : {
-      subject: "We got your idea",
-      html: ideaEmailHtml("ltr", {
-        lines: ["Thanks, we got your idea. We'll check it carefully and email you a plan within a day."],
-        buttons: [{ label: "See your idea", url: i.pageUrl, primary: false }],
-      }),
-    };
+  const t = copyIn(i.language);
+  return {
+    subject: t("ideas.received_subject"),
+    html: ideaEmailHtml(directionOf(i.language), {
+      lines: [t("ideas.received_line")],
+      buttons: [{ label: t("ideas.received_button"), url: i.pageUrl, primary: false }],
+    }),
+  };
 }
 
 /** The plan for the studio to confirm. `round` is 0 for the first plan, 1 after one set of changes. */
 export function planEmail(i: { language: Language; plan: IdeaPlan; round: number; pageUrl: string }): IdeaEmail {
+  const t = copyIn(i.language);
   const yesUrl = `${i.pageUrl}?answer=yes`;
-  if (i.language === "he") {
-    return {
-      subject: i.round > 0 ? "הרעיון שלך: התוכנית המעודכנת" : "הרעיון שלך: זה מה שהתכוונת?",
-      html: ideaEmailHtml("rtl", {
-        lines: [i.round > 0 ? "עדכנו את התוכנית לפי מה שכתבת:" : "תודה על הרעיון. זו התוכנית:"],
-        list: planList("he", i.plan),
-        buttons: [{ label: "כן, בדיוק", url: yesUrl }, { label: "להציע שינויים", url: i.pageUrl, primary: false }],
-        after: ["אחרי זה OpalSwift מחליטים אם לבנות אותו. נעדכן אותך בכל מקרה."],
-      }),
-    };
-  }
+  const updated = i.round > 0;
   return {
-    subject: i.round > 0 ? "Your idea: the updated plan" : "Your idea: is this what you meant?",
-    html: ideaEmailHtml("ltr", {
-      lines: [i.round > 0 ? "We've updated the plan with your changes:" : "Thanks for your idea. Here's the plan:"],
-      list: planList("en", i.plan),
-      buttons: [{ label: "Yes, that's it", url: yesUrl }, { label: "Suggest changes", url: i.pageUrl, primary: false }],
-      after: ["Next, OpalSwift decides whether to build it. We'll email you either way."],
+    subject: t(updated ? "ideas.plan_subject_updated" : "ideas.plan_subject"),
+    html: ideaEmailHtml(directionOf(i.language), {
+      lines: [t(updated ? "ideas.plan_line_updated" : "ideas.plan_line")],
+      list: planList(i.language, i.plan),
+      buttons: [{ label: t("ideas.plan_yes"), url: yesUrl }, { label: t("ideas.plan_changes"), url: i.pageUrl, primary: false }],
+      after: [t("ideas.plan_after")],
     }),
   };
 }
 
 /** After the last round of changes: the final plan, now with the owner. */
 export function finalPlanEmail(i: { language: Language; plan: IdeaPlan }): IdeaEmail {
-  if (i.language === "he") {
-    return {
-      subject: "הרעיון שלך: התוכנית הסופית",
-      html: ideaEmailHtml("rtl", {
-        lines: ["זו התוכנית הסופית, עם השינויים שלך:"],
-        list: planList("he", i.plan),
-        after: ["עכשיו OpalSwift מחליטים אם לבנות אותו. נעדכן אותך בכל מקרה."],
-      }),
-    };
-  }
+  const t = copyIn(i.language);
   return {
-    subject: "Your idea: the final plan",
-    html: ideaEmailHtml("ltr", {
-      lines: ["Here's the final plan, with your changes:"],
-      list: planList("en", i.plan),
-      after: ["OpalSwift now decides whether to build it. We'll email you either way."],
+    subject: t("ideas.final_subject"),
+    html: ideaEmailHtml(directionOf(i.language), {
+      lines: [t("ideas.final_line")],
+      list: planList(i.language, i.plan),
+      after: [t("ideas.final_after")],
     }),
   };
 }
 
 /** The owner tapped Build it. */
 export function buildingEmail(language: Language): IdeaEmail {
-  return language === "he"
-    ? { subject: "הרעיון שלך: אנחנו בונים אותו", html: ideaEmailHtml("rtl", { lines: ["חדשות טובות: אנחנו בונים את הרעיון שלך. נשלח לך מייל כשהוא מוכן."] }) }
-    : { subject: "Your idea: we're building it", html: ideaEmailHtml("ltr", { lines: ["Good news: we're building your idea. We'll email you when it's ready."] }) };
+  const t = copyIn(language);
+  return { subject: t("ideas.building_subject"), html: ideaEmailHtml(directionOf(language), { lines: [t("ideas.building_line")] }) };
 }
 
 /** The owner tapped Not doing. `note` is her line (prefilled with the plan's decline line). */
 export function declinedEmail(language: Language, note: string): IdeaEmail {
+  const t = copyIn(language);
   const extra = note.trim() ? [note.trim()] : [];
-  return language === "he"
-    ? { subject: "הרעיון שלך: לא הפעם", html: ideaEmailHtml("rtl", { lines: ["תודה על הרעיון. כרגע לא נבנה אותו.", ...extra] }) }
-    : { subject: "Your idea: not this time", html: ideaEmailHtml("ltr", { lines: ["Thanks for your idea. We won't build it for now.", ...extra] }) };
+  return { subject: t("ideas.declined_subject"), html: ideaEmailHtml(directionOf(language), { lines: [t("ideas.declined_line"), ...extra] }) };
 }
 
 /** The feature built from the idea reached the studio. */
 export function liveEmail(i: { language: Language; plan: Pick<IdeaPlan, "what"> | null; url: string }): IdeaEmail {
+  const t = copyIn(i.language);
   const what = i.plan?.what ? [i.plan.what] : [];
-  return i.language === "he"
-    ? {
-      subject: "הרעיון שלך נמצא עכשיו ב־OpalSwift",
-      html: ideaEmailHtml("rtl", { lines: ["הרעיון שלך נמצא עכשיו ב־OpalSwift. תודה!", ...what], buttons: [{ label: "לצפייה", url: i.url }] }),
-    }
-    : {
-      subject: "Your idea is now in OpalSwift",
-      html: ideaEmailHtml("ltr", { lines: ["Your idea is now in OpalSwift. Thank you!", ...what], buttons: [{ label: "Take a look", url: i.url }] }),
-    };
+  return {
+    subject: t("ideas.live_subject"),
+    html: ideaEmailHtml(directionOf(i.language), { lines: [t("ideas.live_line"), ...what], buttons: [{ label: t("ideas.live_button"), url: i.url }] }),
+  };
 }
 
 /** To the owner: the studio's version is final, decide. English, like her other Feedback emails. */

@@ -82,11 +82,16 @@ export const RELEASES: readonly Release[] = [
   // Photograph a receipt: AI fills in a new expense, with the VAT printed on it (owner, 23 Dec 2026).
   // Nothing studios rely on changes: Add expense works as before, with a VAT field added.
   { id: 'receipt_photo', liveOn: '2026-12-23' },
-  // Nothing studios rely on changes: a new choice in Settings > Business, set at sign-up before.
-  { id: 'field_in_settings', liveOn: '2026-12-23' },
   // "Powered by OpalSwift" under every email and document (owner, 23 Dec 2026): it is on
   // everywhere at once, so studios are only told about it.
   { id: 'powered_by', liveOn: '2026-12-23', gated: false },
+  // What the blog articles promise (owner, 23 Dec 2026). Nothing studios rely on changes: three
+  // new automatic emails, each with its own switch and words in Notifications › Automatic emails.
+  { id: 'most_paid_line', liveOn: '2026-12-23' },
+  { id: 'appointment_reminder', liveOn: '2026-12-23' },
+  { id: 'quote_nudge', liveOn: '2026-12-23' },
+  // Edit words for the automatic payment reminders and project emails (owner, 23 Dec 2026).
+  { id: 'edit_automatic_emails', liveOn: '2026-12-23' },
 ];
 
 /** OpalSwift's own studio always gets new features early (owner, 16 Dec 2026). */

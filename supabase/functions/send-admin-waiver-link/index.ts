@@ -1,3 +1,4 @@
+import { classForChild } from "../_shared/collections/build-dunning-email-context.ts";
 import { corsHeaders, jsonResponse, internalError } from "../_shared/edge-runtime/cors.ts";
 import { ownWordsFor } from "../_shared/email-dist/emailTexts.js";
 import { createServiceClient } from "../_shared/edge-runtime/supabase.ts";
@@ -94,12 +95,14 @@ Deno.serve(withMonitoring("send-admin-waiver-link", async (req) => {
 
     const { data: engagement } = await service
       .from("engagements")
-      .select("id, tenant_id, person_id, status, offering_id, waiver_deadline")
+      .select("id, tenant_id, person_id, status, offering_id, waiver_deadline, form_missing_since")
       .eq("id", body.engagementId)
       .eq("tenant_id", tenantId)
       .single();
     if (!engagement) return jsonResponse({ error: "Engagement not found" }, 404);
-    if (engagement.status !== "pending_waiver") {
+    // A paid place kept past its deadline still owes its form: the studio can send a fresh link.
+    const formStillOwed = engagement.status === "active" && Boolean(engagement.form_missing_since);
+    if (engagement.status !== "pending_waiver" && !formStillOwed) {
       return jsonResponse({ error: "Engagement is not pending waiver" }, 409);
     }
 
@@ -171,7 +174,12 @@ Deno.serve(withMonitoring("send-admin-waiver-link", async (req) => {
       tenantDefault: tenant.language_default as string | null,
     });
     const own = ownWordsFor((tenant as { email_texts?: unknown } | null)?.email_texts, "waiver_link", language);
-    const className = (offering?.name as string | null) ?? "your class";
+    // A child's place: name the child, as the automatic reminders do ("Kita 3-5 for Tamar").
+    const isChild = !!resolvedRecipient && resolvedRecipient.personId !== engagement.person_id;
+    const plainClassName = (offering?.name as string | null) ?? "your class";
+    const className = isChild && offering?.name
+      ? classForChild(offering.name as string, student.name as string, language)
+      : plainClassName;
 
     let emailSent = false;
     let emailError: string | null = null;

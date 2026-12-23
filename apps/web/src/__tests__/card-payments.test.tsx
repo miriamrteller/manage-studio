@@ -37,6 +37,7 @@ vi.mock('@/lib/supabase', () => ({
 import i18n from '@/i18n/i18n';
 import { CardPaymentsSettingsCard } from '@/features/card-payments/CardPaymentsSettingsCard';
 import { CardPaymentsHomeCard } from '@/features/card-payments/CardPaymentsHomeCard';
+import { PoweredByTakbull } from '@/features/card-payments/PoweredByTakbull';
 
 const PREFILL = {
   opened: false, openedAt: null, businessName: 'Harbour Yoga', businessNumber: '512345678', businessStatus: 'osek_murshe',
@@ -97,13 +98,15 @@ describe('Settings → Payments → Card payments', () => {
     await waitFor(() => expect(h.rpc).toHaveBeenCalledWith('set_card_payments_state', { p_tenant_id: 't-1', p_state: 'wanted' }));
   });
 
-  it('waiting for your details: the form, never naming the provider, with "Not now"', async () => {
+  it('waiting for your details: the form, naming the provider only in "powered by", with "Not now"', async () => {
     h.row.card_payments_state = 'wanted';
     renderWith(<CardPaymentsSettingsCard />);
     expect(await screen.findByText('Waiting for your details')).toBeInTheDocument();
     expect(await screen.findByRole('button', { name: 'Open my card account' })).toBeInTheDocument();
     expect(screen.getByText(/OpalSwift doesn't save them anywhere/)).toBeInTheDocument();
-    expect(document.body.textContent).not.toMatch(/Takbull/);
+    // Takbull is named only in the "powered by" line (owner, 23 Dec 2026), shown with the card steps.
+    expect(screen.getByText('Card payments and receipts powered by Takbull')).toBeInTheDocument();
+    expect(document.body.textContent!.replace('Card payments and receipts powered by Takbull', '')).not.toMatch(/Takbull/);
     fireEvent.click(screen.getByRole('button', { name: 'Not now' }));
     await waitFor(() => expect(h.rpc).toHaveBeenCalledWith('set_card_payments_state', { p_tenant_id: 't-1', p_state: null }));
   });
@@ -162,6 +165,12 @@ describe('Settings → Payments → Card payments', () => {
     await waitFor(() => expect(h.invoke).not.toHaveBeenCalled());
     await new Promise((r) => setTimeout(r, 20));
     expect(container).toBeEmptyDOMElement();
+  });
+
+  it('"Powered by Takbull" stays off the live website until the card steps go live there', () => {
+    h.devSite = false;
+    const { container } = renderWith(<PoweredByTakbull />);
+    expect(container.textContent).toBe('');
   });
 
   it('live website: hidden until CARD_ONBOARDING_LIVE', async () => {
