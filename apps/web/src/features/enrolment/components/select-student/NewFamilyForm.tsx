@@ -1,3 +1,4 @@
+import { EmailPurposeHint } from '@/components/EmailPurposeHint';
 import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/button';
 import { isExistingEmailError } from '../../intakeService';
@@ -177,6 +178,7 @@ export function NewFamilyForm({
               aria-label={t('form.person.email')}
             />
           )}
+          {mode !== 'admin' && <EmailPurposeHint purpose="enrolment" />}
           {showGuardianExistingPrompt && onSignInRequest && (
             <GuestExistingAccountPrompt onSignIn={onSignInRequest} />
           )}

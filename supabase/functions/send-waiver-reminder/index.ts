@@ -38,6 +38,7 @@ import { signWaiverToken } from "../_shared/waiver-token.ts";
 import { withMonitoring } from "../_shared/monitoring.ts";
 import { resolveEmailLanguage } from "../_shared/resolve-email-language.ts";
 import { personGetsReminders } from "../_shared/email-dist/personStatus.js";
+import { ownWordsVariables } from "../_shared/own-email-words.ts";
 
 const BATCH_LIMIT = 100;
 
@@ -60,6 +61,8 @@ interface PendingEngagement {
   };
   tenants: {
     name: string | null;
+    /** The studio's own words for its emails (emailTexts form_reminder). */
+    email_texts?: unknown;
     subdomain: string;
     custom_domain?: string | null;
     contact_email: string;
@@ -103,7 +106,7 @@ Deno.serve(withMonitoring("send-waiver-reminder", async (req) => {
        waiver_48h_reminded_at, waiver_5d_reminded_at,
        people ( email, name, account_id, status ),
        offerings ( name ),
-       tenants ( name, skin, health_declaration, language_default, primary_color, accent_color, subdomain, custom_domain, contact_email, from_email, from_email_verified_at ),
+       tenants ( name, skin, health_declaration, language_default, email_texts, primary_color, accent_color, subdomain, custom_domain, contact_email, from_email, from_email_verified_at ),
        payments ( id, status, total_amount_minor, currency )`,
     )
     .eq("status", "pending_waiver")
@@ -280,6 +283,9 @@ Deno.serve(withMonitoring("send-waiver-reminder", async (req) => {
                   signUrl,
                   deadlineDate: eng.waiver_deadline,
                   isUrgent: true,
+                  // The studio's own words (Edit words, owner 23 Dec 2026); the class, the deadline,
+                  // the button and the "Already signed?" line stay locked.
+                  ...ownWordsVariables(eng.tenants?.email_texts, "form_reminder", language),
                 },
               },
             });
@@ -331,6 +337,9 @@ Deno.serve(withMonitoring("send-waiver-reminder", async (req) => {
                   signUrl,
                   deadlineDate: eng.waiver_deadline,
                   isUrgent: false,
+                  // The studio's own words (Edit words, owner 23 Dec 2026); the class, the deadline,
+                  // the button and the "Already signed?" line stay locked.
+                  ...ownWordsVariables(eng.tenants?.email_texts, "form_reminder", language),
                 },
               },
             });
@@ -356,3 +365,4 @@ Deno.serve(withMonitoring("send-waiver-reminder", async (req) => {
   console.log("[send-waiver-reminder] done:", results);
   return jsonResponse({ ok: true, processed: rows.length, results });
 }));
+

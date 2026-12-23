@@ -1,11 +1,18 @@
 import '@testing-library/jest-dom/vitest';
 import { afterEach } from 'vitest';
-import { cleanup } from '@testing-library/react';
+import { cleanup, configure } from '@testing-library/react';
 import i18next from 'i18next';
 import { initReactI18next } from 'react-i18next';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { BASE_NAMESPACE } from '@/i18n/verticalNamespace';
+
+/**
+ * findBy and waitFor wait up to 5 s instead of the library's 1 s. On a busy CI runner a page
+ * can take just over 1 s to render, which failed tests that pass every time locally
+ * (prefill-enrolment "row 18", 23 Dec 2026, 1,025 ms). A test that passes is not slowed.
+ */
+configure({ asyncUtilTimeout: 5000 });
 
 /**
  * Edge-function modules read `Deno.env` at import time. Vitest runs in Node —
