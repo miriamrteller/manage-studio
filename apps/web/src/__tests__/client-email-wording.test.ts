@@ -42,6 +42,10 @@ import {
   noClassEmail,
 } from '../../../../supabase/functions/_shared/class-reminders.ts';
 import { trialEmail } from '../../../../supabase/functions/_shared/trial-reminders.ts';
+import { composeLoginEmailChangedNotice } from '../../../../supabase/functions/send-auth-email/compose.ts';
+import { payDirectHow, payDirectWaysText } from '../../../../supabase/functions/_shared/photo-shop/pay-direct.ts';
+import { photoOrderLabel } from '../../../../supabase/functions/_shared/photo-shop/order-items.ts';
+import { buildAdminCompletionLinkEmailCopy } from '../../../../supabase/functions/_shared/enrolment-payment-email.ts';
 import { renderClientDocumentEmail } from '../../../../supabase/functions/_shared/payments/send-payment-document-client-email.ts';
 import { buildCardLinkEmailCopy } from '../../../../supabase/functions/_shared/payments/card-link.ts';
 import { trialSignEmailText } from '../../../../supabase/functions/_shared/lead-trial.ts';
@@ -342,6 +346,38 @@ const CASES: Case[] = [
   {
     name: 'trial sign email',
     render: (language) => trialSignEmailText(language, { name: 'Noa', studio: 'Studio Ray', link: 'https://x.test/sign' }),
+  },
+  {
+    name: 'pay direct: ways',
+    render: (language) => [
+      payDirectHow(language, ['bit']),
+      payDirectHow(language, ['bit', 'bank']),
+      payDirectHow(language, ['bit', 'bank', 'cash', 'cheque']),
+      payDirectWaysText(language, {
+        ways: [
+          { method: 'bit', details: '050-0000000' },
+          { method: 'bank', details: 'Bank 12, branch 345' },
+          { method: 'cash', details: '' },
+          { method: 'cheque', details: 'To Studio Ray' },
+        ],
+      } as Parameters<typeof payDirectWaysText>[1]),
+    ],
+  },
+  {
+    name: 'photo order label',
+    render: (language) => [photoOrderLabel(3, language), photoOrderLabel(3, language, 1), photoOrderLabel(0, language, 2)],
+  },
+  {
+    name: 'enrolment completion link email',
+    render: (language) => buildAdminCompletionLinkEmailCopy({ language, studentName: 'Maya', className: 'Ballet 1', dueDate: '30/12/2026' }),
+  },
+  {
+    name: 'login email changed notice',
+    render: (language) =>
+      composeLoginEmailChangedNotice({
+        tenant: { name: 'Studio Ray', language } as Parameters<typeof composeLoginEmailChangedNotice>[0]['tenant'],
+        newEmail: 'new@x.test',
+      }),
   },
   // Payment reminders
   {

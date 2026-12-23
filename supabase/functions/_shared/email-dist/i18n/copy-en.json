@@ -105,7 +105,17 @@
             "opening": "A small reminder about your payment{about}. If you've paid by Bit or bank transfer, could you send us a screenshot of the payment? It helps the studio match it to you."
         },
         "ways_if_unpaid": "If you haven't paid yet, here's how to pay the studio:\n{ways}",
-        "send_screenshot": "Send the screenshot here:\n{url}"
+        "send_screenshot": "Send the screenshot here:\n{url}",
+        "by_bit": "by Bit",
+        "by_bank": "by bank transfer",
+        "by_cash": "in cash",
+        "by_cheque": "by cheque",
+        "way_bit": "By Bit",
+        "way_bank": "By bank transfer",
+        "way_cash": "In cash",
+        "way_cheque": "By cheque",
+        "way_bit_to": "{way} to {details}",
+        "or_join": "{rest} or {last}"
     },
     "booking_change": {
         "greeting_named": "Hi {name},",
@@ -251,5 +261,25 @@
     "trial_sign": {
         "subject": "Your free trial class at {studio}",
         "body": "Hello {name},\n\nThank you for asking for a free trial class. To book it, sign {studio}'s form here:\n{link}\n\nIf you have already signed it, there is nothing more to do."
+    },
+    "photo_order": {
+        "prints": "Photo prints ({count})",
+        "photos_and_prints": "Photos and prints ({count})",
+        "photos": "Photos ({count})",
+        "proof_what": "your order of {count} photos"
+    },
+    "enrolment_link": {
+        "intro": "Please complete enrollment for {student} in {cls} using the link below.",
+        "button": "Complete enrollment",
+        "subject": "Complete enrollment — {cls}"
+    },
+    "recipient_fallback": {
+        "there": "there",
+        "client": "client"
+    },
+    "login_email_changed": {
+        "subject": "Your login email was changed — {studio}",
+        "changed": "Your login email for {studio} was changed to <strong>{email}</strong>.",
+        "not_you": "If this wasn't you, contact OpalSwift: {help}."
     }
 }

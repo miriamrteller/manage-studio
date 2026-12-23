@@ -4144,6 +4144,94 @@ If you have already signed it, there is nothing more to do.
 
 ‏אם כבר חתמתם, אין צורך לעשות שום דבר נוסף.
 
+===== pay direct: ways [en]
+[0]
+by Bit
+[1]
+by Bit or by bank transfer
+[2]
+by Bit, by bank transfer, in cash or by cheque
+[3]
+• By Bit to 050-0000000
+
+• By bank transfer:
+Bank 12, branch 345
+
+• In cash
+
+• By cheque:
+To Studio Ray
+
+===== pay direct: ways [he]
+[0]
+בביט
+[1]
+בביט או בהעברה בנקאית
+[2]
+בביט, בהעברה בנקאית, במזומן או בצ'ק
+[3]
+• בביט למספר 050-0000000
+
+• בהעברה בנקאית:
+Bank 12, branch 345
+
+• במזומן
+
+• בצ'ק:
+To Studio Ray
+
+===== photo order label [en]
+[0]
+Photos (3)
+[1]
+Photos and prints (4)
+[2]
+Photo prints (2)
+
+===== photo order label [he]
+[0]
+תמונות (3)
+[1]
+תמונות והדפסות (4)
+[2]
+הדפסות תמונות (2)
+
+===== enrolment completion link email [en]
+[intro]
+Please complete enrollment for Maya in Ballet 1 using the link below.
+[ctaButton]
+Complete enrollment
+[description]
+Maya — Ballet 1
+[dueDate]
+30/12/2026
+
+===== enrolment completion link email [he]
+[intro]
+נא להשלים את הרשמת Maya לשיעור Ballet 1 באמצעות הקישור למטה.
+[ctaButton]
+השלמת הרשמה ותשלום
+[description]
+Maya — Ballet 1
+[dueDate]
+30/12/2026
+
+===== login email changed notice [en]
+[subject]
+Your login email was changed — Studio Ray
+[html]
+<!doctype html><html lang="en" dir="ltr"><body style="font-family:Arial,sans-serif;font-size:16px;line-height:1.5;color:#1f2937;padding:24px"><p>Your login email for Studio Ray was changed to <strong>new@x.test</strong>.</p><p>If this wasn't you, contact OpalSwift: <a href="mailto:hello@opalswift.com">hello@opalswift.com</a>.</p></body></html>
+[replyTo]
+hello@opalswift.com
+
+===== login email changed notice [he]
+[subject]
+אימייל ההתחברות שלך שונה — Studio Ray
+[html]
+<!doctype html><html lang="he" dir="rtl"><body style="font-family:Arial,sans-serif;font-size:16px;line-height:1.5;color:#1f2937;padding:24px"><p>אימייל ההתחברות שלך ב-Studio Ray שונה ל-<strong dir="ltr">new@x.test</strong>.</p><p>אם לא ביצעת את השינוי, יש לפנות ל-OpalSwift: <a href="mailto:hello@opalswift.com">hello@opalswift.com</a>.</p></body></html>
+[replyTo]
+hello@opalswift.com
+
 ===== payment: offline instructions block [en]
 [0]
 <div style="background-color:#f0f9ff;padding:20px;border-radius:8px;margin-bottom:25px;border-inline-start:4px solid #123456"><p style="font-size:14px;line-height:24px;margin:0 0 10px 0;font-weight:600">How to pay</p><p style="font-size:14px;line-height:1.6;margin:0">Please pay at the studio in cash or by bank transfer. Contact the studio for the details.</p></div>

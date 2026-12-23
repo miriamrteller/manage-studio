@@ -3,6 +3,7 @@ import { formatCurrency, formatDate, localeFor } from "./email-dist/format.js";
 import { resolveOfferingPrice } from "./email-dist/pricing.js";
 import { loadEnrolmentFirstPayment } from "./payments/enrolment-first-payment.ts";
 import type { Language } from "./email-dist/i18n/languages.js";
+import { copy } from "./email-dist/i18n/copy.js";
 import { currencyOf } from "./email-dist/currency.js";
 
 export interface EnrolmentPaymentEmailDetails {
@@ -24,17 +25,9 @@ export function buildAdminCompletionLinkEmailCopy(input: {
   dueDate: string;
 }): Pick<EnrolmentPaymentEmailDetails, "intro" | "ctaButton" | "description" | "dueDate"> {
   const { language, studentName, className, dueDate } = input;
-  if (language === "he") {
-    return {
-      intro: `נא להשלים את הרשמת ${studentName} לשיעור ${className} באמצעות הקישור למטה.`,
-      ctaButton: "השלמת הרשמה ותשלום",
-      description: `${studentName} — ${className}`,
-      dueDate,
-    };
-  }
   return {
-    intro: `Please complete enrollment for ${studentName} in ${className} using the link below.`,
-    ctaButton: "Complete enrollment",
+    intro: copy(language, "enrolment_link.intro", { student: studentName, cls: className }),
+    ctaButton: copy(language, "enrolment_link.button"),
     description: `${studentName} — ${className}`,
     dueDate,
   };

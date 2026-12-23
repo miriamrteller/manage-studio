@@ -107,7 +107,17 @@
       "opening": "תזכורת קטנה לגבי התשלום{about}. אם שילמתם בביט או בהעברה בנקאית, נשמח לקבל צילום מסך של התשלום. כך הסטודיו יוכל לשייך אותו אליכם."
     },
     "ways_if_unpaid": "אם עוד לא שילמתם, ככה משלמים לסטודיו:\n{ways}",
-    "send_screenshot": "לשליחת צילום המסך:\n{url}"
+    "send_screenshot": "לשליחת צילום המסך:\n{url}",
+    "by_bit": "בביט",
+    "by_bank": "בהעברה בנקאית",
+    "by_cash": "במזומן",
+    "by_cheque": "בצ'ק",
+    "way_bit": "בביט",
+    "way_bank": "בהעברה בנקאית",
+    "way_cash": "במזומן",
+    "way_cheque": "בצ'ק",
+    "way_bit_to": "{way} למספר {details}",
+    "or_join": "{rest} או {last}"
   },
   "booking_change": {
     "greeting_named": "שלום {name},",
@@ -253,5 +263,25 @@
   "trial_sign": {
     "subject": "שיעור הניסיון החינמי שלכם ב{studio}",
     "body": "שלום {name},\n\nתודה שביקשתם שיעור ניסיון חינמי. כדי לשריין אותו, חתמו על הטופס של {studio} כאן:\n{link}\n\nאם כבר חתמתם, אין צורך לעשות שום דבר נוסף."
+  },
+  "photo_order": {
+    "prints": "הדפסות תמונות ({count})",
+    "photos_and_prints": "תמונות והדפסות ({count})",
+    "photos": "תמונות ({count})",
+    "proof_what": "הזמנת {count} תמונות"
+  },
+  "enrolment_link": {
+    "intro": "נא להשלים את הרשמת {student} לשיעור {cls} באמצעות הקישור למטה.",
+    "button": "השלמת הרשמה ותשלום",
+    "subject": "השלמת הרשמה — {cls}"
+  },
+  "recipient_fallback": {
+    "there": "לקוח/ה יקר/ה",
+    "client": "לקוח/ה יקר/ה"
+  },
+  "login_email_changed": {
+    "subject": "אימייל ההתחברות שלך שונה — {studio}",
+    "changed": "אימייל ההתחברות שלך ב-{studio} שונה ל-<strong dir=\"ltr\">{email}</strong>.",
+    "not_you": "אם לא ביצעת את השינוי, יש לפנות ל-OpalSwift: {help}."
   }
 }
