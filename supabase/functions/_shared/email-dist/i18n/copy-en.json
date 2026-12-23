@@ -1,0 +1,42 @@
+{
+    "photo_shop": {
+        "photos_one": "1 photo",
+        "photos_other": "{count} photos",
+        "studio_order": {
+            "in_cash": "in cash",
+            "cash_subject": "New photo order, paying {how}: {client} ({count})",
+            "cash_body": "{client} ordered {count} photos, {total} in total, and will pay you {how}.\n\nThe photos:\n{list}\n\nWhen you have the money, press \"Record cash payment\" on the order:\n{url}",
+            "subject": "New photo order: {client} ({count})",
+            "body": "{client} bought {count} photos, {total} in total.\n\nThe photos:\n{list}\n\nMake a download gallery on SmugMug with these photos, paste its link into the order and press Send:\n{url}"
+        },
+        "pay_direct": {
+            "subject": "Your photo order from {studio}: how to pay",
+            "thanks": "Thank you for your order: {photos}, {total} in total.",
+            "ways": "You can pay the studio:\n{ways}",
+            "choose_and_send": "Choose how you'll pay on the payment page. For Bit or bank transfer, send a screenshot of your payment there:\n{url}",
+            "choose": "Choose how you'll pay on the payment page:\n{url}",
+            "then": "When the studio has your payment, they prepare your photos and email you a download link."
+        },
+        "proof_reminder": {
+            "subject": "A small reminder from {studio}: your photo order payment screenshot",
+            "thanks": "Thank you for your order ({photos}, {total}). If you've paid by Bit or bank transfer, could you send us a screenshot of the payment? It helps the studio match it to you.",
+            "ways": "If you haven't paid yet, here's how to pay the studio:\n{ways}",
+            "send": "Send the screenshot here:\n{url}"
+        },
+        "studio_proof": {
+            "subject": "Payment screenshot: {client}",
+            "body": "{client} sent a screenshot of their payment{how} for {count} photos, {total} in total.\n\nThe screenshot is on the order. Once you've checked the money is in, press \"Record cash payment\":\n{url}"
+        },
+        "delivered": {
+            "subject": "Your photos are ready to download",
+            "sent_one": "{studio} has sent the photo you bought.",
+            "sent_other": "{studio} has sent the {count} photos you bought.",
+            "links": "Download them here:\n{download}\n\nThe link is also in your account:\n{portal}"
+        },
+        "shop_link": {
+            "subject": "Your photos are ready",
+            "ready": "Your photos from your shoot with {studio} are ready. See them and choose the ones you want here:",
+            "days": "This link works for {days} days. After that, your photos are waiting in your account."
+        }
+    }
+}

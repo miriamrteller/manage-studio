@@ -43,7 +43,6 @@
   "supabase/functions/_shared/payments/takbull/platform-billing.ts": 8,
   "supabase/functions/_shared/payments/takbull/platform-renewal-reminder.ts": 5,
   "supabase/functions/_shared/payments/takbull/platform-setup-offer.ts": 10,
-  "supabase/functions/_shared/photo-shop/email-copy.ts": 29,
   "supabase/functions/_shared/photo-shop/hourly-gallery-email.ts": 1,
   "supabase/functions/_shared/photo-shop/order-items.ts": 3,
   "supabase/functions/_shared/photo-shop/pay-direct.ts": 3,
