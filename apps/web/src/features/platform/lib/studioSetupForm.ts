@@ -114,7 +114,7 @@ export function monthlyFeesForFlow(flow: PaymentFlow): boolean {
 }
 
 /**
- * Every new studio gets the one plan (owner, 21 Dec 2026: ₪199 a month, everything included), so
+ * Every new studio gets the one plan (owner, 21 Dec 2026: ₪229 a month, everything included), so
  * the plan never follows the studio type (audit N9). What a studio sees comes from its ticks.
  */
 export const NEW_STUDIO_PLAN = 'professional' as const;
