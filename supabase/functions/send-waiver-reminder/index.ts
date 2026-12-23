@@ -165,7 +165,7 @@ Deno.serve(withMonitoring("send-waiver-reminder", async (req) => {
         if (paidPayment) {
           const { error: keepError } = await service
             .from("engagements")
-            .update({ status: "active", waiver_deadline: null })
+            .update({ status: "active", waiver_deadline: null, form_missing_since: now.toISOString() })
             .eq("id", eng.id)
             .eq("status", "pending_waiver");
           if (keepError) throw keepError;

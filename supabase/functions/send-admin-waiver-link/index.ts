@@ -94,12 +94,14 @@ Deno.serve(withMonitoring("send-admin-waiver-link", async (req) => {
 
     const { data: engagement } = await service
       .from("engagements")
-      .select("id, tenant_id, person_id, status, offering_id, waiver_deadline")
+      .select("id, tenant_id, person_id, status, offering_id, waiver_deadline, form_missing_since")
       .eq("id", body.engagementId)
       .eq("tenant_id", tenantId)
       .single();
     if (!engagement) return jsonResponse({ error: "Engagement not found" }, 404);
-    if (engagement.status !== "pending_waiver") {
+    // A paid place kept past its deadline still owes its form: the studio can send a fresh link.
+    const formStillOwed = engagement.status === "active" && Boolean(engagement.form_missing_since);
+    if (engagement.status !== "pending_waiver" && !formStillOwed) {
       return jsonResponse({ error: "Engagement is not pending waiver" }, 409);
     }
 

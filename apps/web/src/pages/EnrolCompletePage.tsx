@@ -168,7 +168,18 @@ export default function EnrolCompletePage() {
         current_status: string;
       };
 
-      if (eng.current_status === 'active')    { setState({ kind: 'already_signed' }); return; }
+      if (eng.current_status === 'active') {
+        // A paid place kept past its deadline without a form is active too: it still opens the form.
+        const { data: kept } = await TenantDB.selectFor('engagements', tenant!)
+          .select('form_missing_since')
+          .eq('id', engagementId)
+          .maybeSingle();
+        if (cancelled) return;
+        if (!(kept as { form_missing_since?: string | null } | null)?.form_missing_since) {
+          setState({ kind: 'already_signed' });
+          return;
+        }
+      }
       if (eng.current_status === 'cancelled') { setState({ kind: 'cancelled' });      return; }
 
       // The active form for this participant (child or adult health declaration by age).

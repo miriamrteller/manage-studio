@@ -412,6 +412,7 @@ export function StudentSlideOver({
                               status={engagement.status}
                               engagementId={engagement.id}
                               ageOverrideAt={engagement.age_override_at}
+                              formMissing={Boolean(engagement.form_missing_since)}
                               billingLabel={
                                 summary?.billingAccount?.savedCard
                                   ? formatSavedCard(summary.billingAccount.savedCard)
