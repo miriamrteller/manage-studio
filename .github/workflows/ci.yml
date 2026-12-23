@@ -34,8 +34,12 @@ permissions:
   actions: read # tested-tree lookup
 
 # A newer PR push cancels the superseded run; runs on main always finish.
+# A manual run (the full regression) gets a group of its own, so the next
+# merge's push CI can never replace it while it waits (run 51297534800 was
+# cancelled that way on 23 Dec 2026 without running a job). PR and push runs
+# keep their groups unchanged.
 concurrency:
-  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  group: ${{ github.workflow }}-${{ github.event_name == 'workflow_dispatch' && format('regression-{0}', github.run_id) || github.event.pull_request.number || github.ref }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 env:

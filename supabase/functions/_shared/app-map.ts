@@ -431,6 +431,15 @@ export const APP_PAGES: Record<string, AppPage> = {
     ]
    },
    {
+    "part": "Powered by takbull",
+    "en": [
+     "Card payments and receipts powered by Takbull"
+    ],
+    "he": [
+     "תשלומי כרטיס וקבלות מופעלים על ידי Takbull"
+    ]
+   },
+   {
     "part": "Class register",
     "shared": true,
     "en": [
@@ -8501,17 +8510,11 @@ export const APP_PAGES: Record<string, AppPage> = {
     "part": "Business field setting",
     "en": [
      "Your field",
-     "Changes the wording, the details your legal pack asks for and the ready-made enquiry questions. Clients, bookings, payments and your choices below stay as they…",
-     "Save field",
-     "Field saved. Your new field may ask for other legal details.",
-     "Check Legal documents"
+     "Your field is fixed once you've signed up. For a different kind of business, open another account with a different email address."
     ],
     "he": [
      "התחום שלכם",
-     "משנה את הניסוח, את הפרטים שחבילת המסמכים המשפטיים מבקשת ואת שאלות הפנייה המוכנות. לקוחות, הזמנות, תשלומים והבחירות שלכם למטה נשארים כמו שהם.",
-     "שמירת התחום",
-     "התחום נשמר. ייתכן שהתחום החדש מבקש פרטים משפטיים אחרים.",
-     "לבדיקת המסמכים המשפטיים"
+     "תחום העיסוק נקבע בהרשמה ואי אפשר לשנות אותו. לעסק מסוג אחר אפשר לפתוח חשבון נוסף עם כתובת אימייל אחרת."
     ]
    }
   ]
@@ -9210,6 +9213,15 @@ export const APP_PAGES: Record<string, AppPage> = {
      "בקרוב",
      "OpalSwift עדיין לא גובה תשלום חודשי דרך YPay. לחוג חודשי בחרו תשלום בסטודיו.",
      "אפשר להחליף את ספק התשלומים עד התשלום הראשון. אחרי זה, החלפה דורשת פנייה לתמיכה של OpalSwift."
+    ]
+   },
+   {
+    "part": "Powered by takbull",
+    "en": [
+     "Card payments and receipts powered by Takbull"
+    ],
+    "he": [
+     "תשלומי כרטיס וקבלות מופעלים על ידי Takbull"
     ]
    },
    {
@@ -10096,6 +10108,15 @@ export const APP_PAGES: Record<string, AppPage> = {
      "בקרוב",
      "OpalSwift עדיין לא גובה תשלום חודשי דרך YPay. לחוג חודשי בחרו תשלום בסטודיו.",
      "אפשר להחליף את ספק התשלומים עד התשלום הראשון. אחרי זה, החלפה דורשת פנייה לתמיכה של OpalSwift."
+    ]
+   },
+   {
+    "part": "Powered by takbull",
+    "en": [
+     "Card payments and receipts powered by Takbull"
+    ],
+    "he": [
+     "תשלומי כרטיס וקבלות מופעלים על ידי Takbull"
     ]
    },
    {

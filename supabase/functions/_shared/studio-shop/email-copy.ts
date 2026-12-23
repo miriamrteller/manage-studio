@@ -1,5 +1,6 @@
-/** Studio shop email text (EN + HE). No imports, so tests and any function can use it. */
+/** Studio shop emails. Pure text, so tests and any function can use it. Wording: studio_shop in packages/shared/src/i18n/copy-*.json. */
 import type { Language } from "../email-dist/i18n/languages.js";
+import { copyIn } from "../email-dist/i18n/copy.js";
 
 export interface ShopEmailLine {
   name: string;
@@ -8,8 +9,12 @@ export interface ShopEmailLine {
 }
 
 function lineText(l: ShopEmailLine, lang: Language): string {
-  const size = l.size === "One size" ? "" : lang === "he" ? ` (מידה ${l.size})` : ` (${l.size})`;
+  const size = l.size === "One size" ? "" : copyIn(lang)("studio_shop.size", { size: l.size });
   return `• ${l.name}${size}${l.quantity > 1 ? ` ×${l.quantity}` : ""}`;
+}
+
+function items(lines: ShopEmailLine[], lang: Language): string {
+  return copyIn(lang)("studio_shop.items", { list: lines.map((l) => lineText(l, lang)).join("\n") });
 }
 
 /** To the studio when a family has paid: what to get ready, for whom. */
@@ -20,22 +25,13 @@ export function buildStudioShopOrderPaidEmail(i: {
   lines: ShopEmailLine[];
   shopUrl: string;
 }): { subject: string; body: string } {
-  const list = i.lines.map((l) => lineText(l, i.language)).join("\n");
-  if (i.language === "he") {
-    return {
-      subject: `הזמנה חדשה מהחנות: ${i.forName}`,
-      body:
-        `הזמנה עבור ${i.forName} שולמה, בסך ${i.totalFormatted}.\n\n` +
-        `הפריטים:\n${list}\n\n` +
-        `כשהפריטים מוכנים לאיסוף, יש ללחוץ על "מוכן לאיסוף" בחנות והמשפחה תקבל הודעה:\n${i.shopUrl}`,
-    };
-  }
+  const t = copyIn(i.language);
   return {
-    subject: `New shop order: ${i.forName}`,
+    subject: t("studio_shop.paid.subject", { name: i.forName }),
     body:
-      `An order for ${i.forName} has been paid, ${i.totalFormatted} in total.\n\n` +
-      `The items:\n${list}\n\n` +
-      `When they are ready, press "Ready to collect" in the shop and the family will be told:\n${i.shopUrl}`,
+      t("studio_shop.paid.opening", { name: i.forName, total: i.totalFormatted }) + "\n\n" +
+      items(i.lines, i.language) + "\n\n" +
+      t("studio_shop.paid.then", { url: i.shopUrl }),
   };
 }
 
@@ -47,22 +43,13 @@ export function buildFamilyShopOrderReadyEmail(i: {
   lines: ShopEmailLine[];
   portalUrl: string;
 }): { subject: string; body: string } {
-  const list = i.lines.map((l) => lineText(l, i.language)).join("\n");
-  if (i.language === "he") {
-    return {
-      subject: "ההזמנה שלך מוכנה לאיסוף",
-      body:
-        `ההזמנה עבור ${i.forName} מוכנה לאיסוף ב${i.studioName}.\n\n` +
-        `הפריטים:\n${list}\n\n` +
-        `ההזמנות שלך נמצאות גם בחשבון:\n${i.portalUrl}`,
-    };
-  }
+  const t = copyIn(i.language);
   return {
-    subject: "Your order is ready to collect",
+    subject: t("studio_shop.ready.subject"),
     body:
-      `The order for ${i.forName} is ready to collect at ${i.studioName}.\n\n` +
-      `The items:\n${list}\n\n` +
-      `Your orders are also in your account:\n${i.portalUrl}`,
+      t("studio_shop.ready.opening", { name: i.forName, studio: i.studioName }) + "\n\n" +
+      items(i.lines, i.language) + "\n\n" +
+      t("studio_shop.ready.then", { url: i.portalUrl }),
   };
 }
 
@@ -80,30 +67,13 @@ export function buildBuyerShopOrderPlacedEmail(i: {
   /** Card orders only. */
   payUrl: string | null;
 }): { subject: string; body: string } {
-  const list = i.lines.map((l) => lineText(l, i.language)).join("\n");
-  if (i.language === "he") {
-    return {
-      subject: `ההזמנה שלך מ${i.studioName}`,
-      body:
-        `שלום ${i.buyerName},\n\nקיבלנו את ההזמנה שלך, בסך ${i.totalFormatted}.\n\n` +
-        `הפריטים:\n${list}\n\n` +
-        (i.payByCash
-          ? `התשלום ישירות לסטודיו (מזומן, העברה בנקאית או דרך אחרת). ` +
-            `נשלח לך מייל כשההזמנה תהיה מוכנה לאיסוף בסטודיו.`
-          : `אפשר לשלם כאן:\n${i.payUrl}\n\n` +
-            `שומרים לך את הפריטים 48 שעות. נשלח לך מייל כשההזמנה תהיה מוכנה לאיסוף בסטודיו.`),
-    };
-  }
+  const t = copyIn(i.language);
   return {
-    subject: `Your order from ${i.studioName}`,
+    subject: t("studio_shop.placed.subject", { studio: i.studioName }),
     body:
-      `Hello ${i.buyerName},\n\nThank you for your order, ${i.totalFormatted} in total.\n\n` +
-      `The items:\n${list}\n\n` +
-      (i.payByCash
-        ? `You pay the studio directly (cash, bank transfer or another way they accept). ` +
-          `We'll email you when your order is ready to collect at the studio.`
-        : `You can pay here:\n${i.payUrl}\n\n` +
-          `Your items are kept for you for 48 hours. We'll email you when your order is ready to collect at the studio.`),
+      t("studio_shop.placed.opening", { name: i.buyerName, total: i.totalFormatted }) + "\n\n" +
+      items(i.lines, i.language) + "\n\n" +
+      (i.payByCash ? t("studio_shop.placed.pay_studio") : t("studio_shop.placed.pay_card", { url: String(i.payUrl) })),
   };
 }
 
@@ -117,22 +87,13 @@ export function buildStudioShopOrderSentInEmail(i: {
   lines: ShopEmailLine[];
   shopUrl: string;
 }): { subject: string; body: string } {
-  const list = i.lines.map((l) => lineText(l, i.language)).join("\n");
+  const t = copyIn(i.language);
   const contact = [i.buyerEmail, i.buyerPhone].filter(Boolean).join(", ");
-  if (i.language === "he") {
-    return {
-      subject: `הזמנה חדשה מהחנות: ${i.buyerName}`,
-      body:
-        `${i.buyerName} (${contact}) הזמינו בסך ${i.totalFormatted}, ותשלום ישירות לסטודיו.\n\n` +
-        `הפריטים:\n${list}\n\n` +
-        `כשמתקבל התשלום, יש ללחוץ על "רישום תשלום במזומן" בהזמנה:\n${i.shopUrl}`,
-    };
-  }
   return {
-    subject: `New shop order: ${i.buyerName}`,
+    subject: t("studio_shop.sent_in.subject", { name: i.buyerName }),
     body:
-      `${i.buyerName} (${contact}) ordered ${i.totalFormatted} and will pay you directly.\n\n` +
-      `The items:\n${list}\n\n` +
-      `When they pay, press "Record cash payment" on the order:\n${i.shopUrl}`,
+      t("studio_shop.sent_in.opening", { name: i.buyerName, contact, total: i.totalFormatted }) + "\n\n" +
+      items(i.lines, i.language) + "\n\n" +
+      t("studio_shop.sent_in.then", { url: i.shopUrl }),
   };
 }

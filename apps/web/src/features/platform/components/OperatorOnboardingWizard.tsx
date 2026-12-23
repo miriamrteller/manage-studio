@@ -523,6 +523,8 @@ export function OperatorOnboardingWizard({ mode = 'operator', onSelfServeCreated
       {step === 'type' && (
         <fieldset className="space-y-3">
           <legend className="mb-2 text-sm font-medium">{t('studio_setup.type_question')}</legend>
+          {/* The field is fixed after sign-up (owner, 23 Dec 2026); going back a step here still changes it. */}
+          <p className="text-sm text-gray-700">{t('studio_setup.type_fixed')}</p>
           <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
             {fieldOptions.map(({ id: vertical, name, hint }) => (
               <label

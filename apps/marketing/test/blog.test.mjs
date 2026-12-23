@@ -12,6 +12,7 @@ import { execFileSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import {
   readPosts, validate, duePosts, render, write, israelTime, isoIsrael, parseArticle, PUBLIC,
+  liveManifest, missingFrom,
 } from "../scripts/build-blog.mjs";
 
 const FIXTURES = fileURLToPath(new URL("./fixtures/blog/posts", import.meta.url));
@@ -103,6 +104,8 @@ test("written site: every link resolves, sitemap lists the blog", () => {
     const files = write(duePosts(readPosts(FIXTURES), at("2026-12-25T00:00:00+02:00")), site);
     assert.ok(Object.keys(files).length > 0);
     assert.ok(existsSync(join(site, "blog/covers/reminder-letters-trial.png")));
+    const live = JSON.parse(readFileSync(join(site, "blog/live.json"), "utf8"));
+    assert.deepEqual(live.slugs, ["reminder-letters-trial", "simple-photography-quote"], "the deploy publishes live.json for the next scheduled run");
     const sitemap = readFileSync(join(site, "sitemap.xml"), "utf8");
     assert.match(sitemap, /<loc>https:\/\/opalswift.com\/blog<\/loc>/);
     assert.match(sitemap, /<loc>https:\/\/opalswift.com\/en\/blog\/simple-photography-quote<\/loc>/);
@@ -110,4 +113,18 @@ test("written site: every link resolves, sitemap lists the blog", () => {
   } finally {
     rmSync(site, { recursive: true, force: true });
   }
+});
+
+// GitHub can delay or drop a scheduled run, so the schedule publishes whatever
+// the live site is missing, however late, instead of "due in the last 2 hours".
+test("schedule: a due article missing from the live site is published, however late", () => {
+  const posts = readPosts(FIXTURES);
+  const due = duePosts(posts, at("2026-12-26T12:00:00Z")); // two days after both
+  assert.equal(due.length, 2);
+  const slugs = (list) => list.map((p) => p.slug).sort();
+  assert.deepEqual(slugs(missingFrom(due, "")), slugs(due), "no live.json yet: both missing");
+  assert.deepEqual(slugs(missingFrom(due, "not json")), slugs(due));
+  assert.deepEqual(missingFrom(due, liveManifest(due)), [], "after the deploy nothing is missing");
+  const one = liveManifest(due.filter((p) => p.slug === "reminder-letters-trial"));
+  assert.deepEqual(slugs(missingFrom(due, one)), ["simple-photography-quote"]);
 });

@@ -6,6 +6,7 @@ import { dueMonth } from "../email-dist/classCharge.js";
 import { cardLinkSupported } from "../email-dist/providerPairing.js";
 import { localeFor } from "../email-dist/format.js";
 import type { Language } from "../email-dist/i18n/languages.js";
+import { copyIn } from "../email-dist/i18n/copy.js";
 import { currencyOf } from "../email-dist/currency.js";
 
 /**
@@ -165,7 +166,7 @@ export async function createCardLinkCharge(
   };
 }
 
-/** Email wording for the card link (en + he). `month` is already formatted, e.g. "December 2026". */
+/** Email wording for the card link (card_link.* in the translation files). `month` is already formatted, e.g. "December 2026". */
 export function buildCardLinkEmailCopy(input: {
   language: Language;
   studentName: string;
@@ -173,20 +174,12 @@ export function buildCardLinkEmailCopy(input: {
   month: string;
 }): { subject: string; intro: string; ctaButton: string; description: string } {
   const { language, studentName, className, month } = input;
-  if (language === "he") {
-    return {
-      subject: `הוספת כרטיס לתשלום החודשי — ${className}`,
-      intro: `כדי לשלם על ${className} של ${studentName} בכרטיס בכל חודש, שלמו כאן על ${month}. ` +
-        "הכרטיס יישמר, והחודשים הבאים יחויבו בו אוטומטית.",
-      ctaButton: "תשלום ושמירת הכרטיס",
-      description: `${studentName} — ${className}, ${month}`,
-    };
-  }
+  const t = copyIn(language);
+  const vars = { student: studentName, cls: className, month };
   return {
-    subject: `Add a card for monthly payments — ${className}`,
-    intro: `To pay for ${studentName}'s ${className} by card each month, pay for ${month} here. ` +
-      "Your card will be saved and the following months will be charged to it automatically.",
-    ctaButton: "Pay and save card",
+    subject: t("card_link.subject", vars),
+    intro: t("card_link.intro", vars),
+    ctaButton: t("card_link.button"),
     description: `${studentName} — ${className}, ${month}`,
   };
 }

@@ -7,8 +7,11 @@
 #   - automatically on a push to main that touches apps/marketing/**
 #   - Actions → deploy-marketing → Run workflow
 #   - on a schedule, so blog articles go live on their day (08:00 and 18:00
-#     Israel time). A scheduled run deploys only when an article became due in
-#     the last two hours; otherwise it stops after the check (about 30 seconds).
+#     Israel time). A scheduled run compares the articles that are due with
+#     /blog/live.json on the live site and deploys when any is missing, however
+#     late the run is; otherwise it stops after the check (about 30 seconds).
+#     An article published more than 2 hours late gets a warning in the run
+#     summary; the run fails only if a due article is not live after deploying.
 #
 # The deploy job uses environment "production": the owner approves it.
 # Secrets (same as deploy-web): CLOUDFLARE_API_TOKEN, CLOUDFLARE_ACCOUNT_ID.
@@ -25,10 +28,13 @@ name: deploy-marketing
 
 on:
   workflow_dispatch:
-  # 05:05, 06:05, 15:05 and 16:05 UTC: just after 08:00 and 18:00 in Israel,
-  # in both winter (UTC+2) and summer (UTC+3) time.
+  # Just after 08:00 and 18:00 in Israel, in winter (UTC+2) and summer (UTC+3)
+  # time, plus catch-up runs at 09:23 and 19:23 UTC. GitHub delays scheduled
+  # runs under load ("High load times include the start of every hour") and
+  # may drop them, so they run at :23, and every run publishes whatever is
+  # missing: https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#schedule
   schedule:
-    - cron: "5 5,6,15,16 * * *"
+    - cron: "23 5,6,9,15,16,19 * * *"
   push:
     branches: [main]
     paths:
@@ -52,6 +58,7 @@ jobs:
     timeout-minutes: 5
     outputs:
       deploy: ${{ github.event_name != 'schedule' || steps.due.outputs.due == 'true' }}
+      overdue: ${{ steps.due.outputs.overdue == 'true' }}
     steps:
       - uses: actions/checkout@v4
       - name: Contact-form function must be in git
@@ -75,13 +82,13 @@ jobs:
       - name: Blog articles pass their checks
         working-directory: apps/marketing
         run: node scripts/build-blog.mjs --check
-      # Scheduled runs only: deploy if an article went live in the last 2 hours
-      # (wide enough for GitHub's schedule delays; a second deploy is harmless).
-      - name: Did a blog article become due?
+      # Scheduled runs only: deploy if a due article is not on the live site
+      # yet, however late this run is (a second deploy is harmless).
+      - name: Is a due blog article missing from the live site?
         id: due
         if: github.event_name == 'schedule'
         working-directory: apps/marketing
-        run: node scripts/build-blog.mjs --due-within=120
+        run: node scripts/build-blog.mjs --missing-on=https://opalswift.com
 
   deploy:
     needs: check
@@ -226,3 +233,17 @@ jobs:
 
           echo "### Smoke: home 200, release ${SHA::7} live, /api/contact answering — $([ $ok = 1 ] && echo all OK || echo FAILED)" >> "$GITHUB_STEP_SUMMARY"
           [ $ok = 1 ] || { echo "::error::Deployed, but the smoke check failed. Roll back: Cloudflare → Workers & Pages → $PAGES_PROJECT → Deployments → Rollback (docs/deployment/MARKETING-SITE.md)."; exit 1; }
+
+      # Every due article must be served in both languages, or the run fails.
+      - name: Blog articles are live
+        if: steps.gate.outputs.ready == 'true'
+        working-directory: apps/marketing
+        run: node scripts/build-blog.mjs --verify-live="$SITE"
+
+      # Published now, but later than it should have been: a warning in the
+      # run summary, not a red run (red is kept for an article really missing).
+      - name: Note a blog article published late
+        if: needs.check.outputs.overdue == 'true'
+        run: |
+          echo "::warning::A blog article went out more than 2 hours late (an earlier scheduled run was delayed, dropped or failed). It is live now; see the check job's log for which one."
+          echo "### Blog: an article went out more than 2 hours late, and is live now" >> "$GITHUB_STEP_SUMMARY"
