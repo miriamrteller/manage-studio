@@ -475,8 +475,9 @@ decision about which suites a change needs (`scripts/ci/classify-changes.mjs`).
   repository's `ci.yml`, not from a fork, fully green, with every suite the push
   needs concluded success. Otherwise everything runs. Run CI by hand
   (*Run workflow*) to force a full run.
-- A manual run is the full regression test (owner rule, 17 Dec 2026: every bug
-  fix passes it before merging; a critical fix may merge first and the full run
-  follows on `main`). On top of every suite, its every-page test runs on phone
+- A manual run is the full regression test. Owner rule, 23 Dec 2026 (replaces
+  the 17 Dec one): a bug fix merges once its own test and the PR checks are
+  green, and the full regression runs on `main` straight after (see "Bug fixes"
+  in CLAUDE.md). On top of every suite, its every-page test runs on phone
   in Hebrew (`Mobile Chrome (RTL)`) as well as desktop, as the release test in
   `deploy-prod` does.

@@ -1,10 +1,11 @@
 #!/usr/bin/env node
 // Edge Function count vs the Supabase plan limit.
 //
-// Supabase allows at most 100 Edge Functions per project on the Free plan
+// Supabase documents at most 100 Edge Functions per project on the Free plan
 // ("Maximum number of functions per project — Free: 100, Pro: 1000",
-// https://supabase.com/docs/guides/functions/limits). Over the limit, a
-// deploy fails with 402 "Max number of functions reached for project".
+// https://supabase.com/docs/guides/functions/limits), and a deploy was refused
+// at 100 too (see EDGE_FUNCTION_LIMIT). Over the limit, a deploy fails with
+// 402 "Max number of functions reached for project".
 // The limit is written once, here; every check below reads it from here.
 //
 //   node scripts/ci/edge-function-limit.mjs repo
@@ -28,8 +29,13 @@ import { readdirSync, existsSync, appendFileSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-/** Supabase Free plan: maximum Edge Functions per project. */
-export const EDGE_FUNCTION_LIMIT = 100;
+/**
+ * Most Edge Functions we allow on one project. Supabase documents 100 for the Free plan, but
+ * on 23 Dec 2026 deploy-dev (run 51284024346) was refused with 402 at exactly 100 functions,
+ * all of them in the repo. So 100 is already too many in practice (observed, not documented):
+ * 99 is the most we allow.
+ */
+export const EDGE_FUNCTION_LIMIT = 99;
 /** Warn when this few places (or fewer) are left. */
 export const EDGE_FUNCTION_WARN_HEADROOM = 5;
 
@@ -51,7 +57,7 @@ export function assessRepo(count, limit = EDGE_FUNCTION_LIMIT, headroom = EDGE_F
     return {
       level: 'error',
       message:
-        `The repo has ${count} Edge Functions, ${-left} more than the Supabase limit of ${limit} per project. ` +
+        `The repo has ${count} Edge Functions, ${-left} more than the ${limit} we allow per project (Supabase refuses deploys at 100). ` +
         `Deploys will fail with "Max number of functions reached". Fold the new function into an existing one, ` +
         `or remove one that is no longer used.`,
     };
@@ -61,8 +67,8 @@ export function assessRepo(count, limit = EDGE_FUNCTION_LIMIT, headroom = EDGE_F
       level: 'warning',
       message:
         left === 0
-          ? `The repo has ${count} Edge Functions: the Supabase limit of ${limit} is reached. A new function needs one removed or folded into another first.`
-          : `The repo has ${count} Edge Functions: ${left} place${left === 1 ? '' : 's'} left before the Supabase limit of ${limit}.`,
+          ? `The repo has ${count} Edge Functions: the most we allow (${limit}) is reached. A new function needs one removed or folded into another first.`
+          : `The repo has ${count} Edge Functions: ${left} place${left === 1 ? '' : 's'} left before the most we allow (${limit}).`,
     };
   }
   return { level: 'ok', message: `The repo has ${count} Edge Functions (limit ${limit}, ${left} places left).` };
