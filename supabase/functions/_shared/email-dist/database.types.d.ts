@@ -9520,6 +9520,12 @@ export type Database = {
                 };
                 Returns: number;
             };
+            studio_taking_new_bookings: {
+                Args: {
+                    p_tenant_id: string;
+                };
+                Returns: boolean;
+            };
             tenant_early_features: {
                 Args: {
                     p_tenant_id: string;
