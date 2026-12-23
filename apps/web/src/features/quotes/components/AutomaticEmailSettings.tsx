@@ -1,14 +1,23 @@
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/button';
-import { AUTOMATIC_EMAIL_KEYS, reviewUrlSchema } from '../lib/quoteSchemas';
+import { AUTOMATIC_EMAIL_KEYS, WORDED_AUTOMATIC_EMAIL_KEYS, reviewUrlSchema } from '../lib/quoteSchemas';
 import { useAutomaticEmails, useReviewUrl } from '../hooks/useQuotes';
 import { friendlyError } from '@/lib/userError';
+import { useIsReleased } from '@/features/whats-new/useEarlyFeatures';
+import { AutomaticEmailWords } from '@/features/email-texts/AutomaticEmailWords';
 
 /** Per-tenant on/off switches for the fixed set of automatic emails. */
 export function AutomaticEmailSettings() {
   const { t } = useTranslation();
   const { settings, isLoading, error, toggle } = useAutomaticEmails();
+  const isReleased = useIsReleased();
+  // The quote nudge (owner, 23 Dec 2026) shows once it has reached the studio.
+  const keys = AUTOMATIC_EMAIL_KEYS.filter((key) => key !== 'quote_nudge' || isReleased('quote_nudge'));
+  // Edit words under each email (owner, 23 Dec 2026); the quote nudge had it from the start.
+  const worded = (key: (typeof AUTOMATIC_EMAIL_KEYS)[number]): key is (typeof WORDED_AUTOMATIC_EMAIL_KEYS)[number] =>
+    (WORDED_AUTOMATIC_EMAIL_KEYS as readonly string[]).includes(key) &&
+    (key === 'quote_nudge' || isReleased('edit_automatic_emails'));
 
   return (
     <section aria-labelledby="automatic-emails-heading" data-tour="quotes-automatic" className="card p-4 space-y-3">
@@ -18,7 +27,7 @@ export function AutomaticEmailSettings() {
       {error instanceof Error && <div className="alert-error" role="alert">{friendlyError(error, t)}</div>}
       {settings && (
         <ul className="space-y-2">
-          {AUTOMATIC_EMAIL_KEYS.map((key) => (
+          {keys.map((key) => (
             <li key={key} className="flex items-start gap-3">
               <input
                 id={`automatic-email-${key}`}
@@ -38,6 +47,9 @@ export function AutomaticEmailSettings() {
                   {t(`pages.quotes.automatic.${key}_hint`)}
                 </p>
                 {key === 'review_request' && settings.review_request && <ReviewUrlField />}
+                {worded(key) && settings[key] && (
+                  <AutomaticEmailWords emailKey={key} hint={t(`email_texts.hint_${key}`)} />
+                )}
               </div>
             </li>
           ))}

@@ -1,6 +1,7 @@
-/** Photo shop email text (EN + HE). Pure text only, so tests and any function can use it. */
+/** Photo shop emails. Pure text only, so tests and any function can use it. Wording: photo_shop in packages/shared/src/i18n/copy-*.json. */
 import type { Language } from "../email-dist/i18n/languages.js";
-import { PROOF_REMINDER_ENDING } from "../pay-direct/email-copy.ts";
+import { copyIn } from "../email-dist/i18n/copy.js";
+import { proofReminderEnding } from "../pay-direct/email-copy.ts";
 
 export interface StudioOrderEmailInput {
   language: Language;
@@ -15,43 +16,17 @@ export interface StudioOrderEmailInput {
 }
 
 export function buildStudioOrderEmail(i: StudioOrderEmailInput): { subject: string; body: string } {
+  const t = copyIn(i.language);
   const list = i.photos.map((p) => `• ${p.fileName} (${p.key})`).join("\n");
+  const vars = { client: i.clientName, count: i.photos.length, total: i.totalFormatted, list, url: i.shootUrl };
   if (i.payInCash) {
-    if (i.language === "he") {
-      const how = i.payHow || "במזומן";
-      return {
-        subject: `הזמנת תמונות חדשה, תשלום ${how}: ${i.clientName} (${i.photos.length})`,
-        body:
-          `${i.clientName} הזמין/ה ${i.photos.length} תמונות, בסך ${i.totalFormatted}, וישלם/תשלם ${how}.\n\n` +
-          `התמונות:\n${list}\n\n` +
-          `כשמקבלים את הכסף, יש ללחוץ על "רישום תשלום במזומן" בהזמנה:\n${i.shootUrl}`,
-      };
-    }
-    const how = i.payHow || "in cash";
+    const how = i.payHow || t("photo_shop.studio_order.in_cash");
     return {
-      subject: `New photo order, paying ${how}: ${i.clientName} (${i.photos.length})`,
-      body:
-        `${i.clientName} ordered ${i.photos.length} photos, ${i.totalFormatted} in total, and will pay you ${how}.\n\n` +
-        `The photos:\n${list}\n\n` +
-        `When you have the money, press "Record cash payment" on the order:\n${i.shootUrl}`,
+      subject: t("photo_shop.studio_order.cash_subject", { ...vars, how }),
+      body: t("photo_shop.studio_order.cash_body", { ...vars, how }),
     };
   }
-  if (i.language === "he") {
-    return {
-      subject: `הזמנת תמונות חדשה: ${i.clientName} (${i.photos.length})`,
-      body:
-        `${i.clientName} קנה/תה ${i.photos.length} תמונות, בסך ${i.totalFormatted}.\n\n` +
-        `התמונות:\n${list}\n\n` +
-        `יש ליצור ב-SmugMug גלריית הורדה עם התמונות האלה, להדביק את הקישור בהזמנה וללחוץ על שליחה:\n${i.shootUrl}`,
-    };
-  }
-  return {
-    subject: `New photo order: ${i.clientName} (${i.photos.length})`,
-    body:
-      `${i.clientName} bought ${i.photos.length} photos, ${i.totalFormatted} in total.\n\n` +
-      `The photos:\n${list}\n\n` +
-      `Make a download gallery on SmugMug with these photos, paste its link into the order and press Send:\n${i.shootUrl}`,
-  };
+  return { subject: t("photo_shop.studio_order.subject", vars), body: t("photo_shop.studio_order.body", vars) };
 }
 
 export interface ClientPayDirectEmailInput {
@@ -65,55 +40,38 @@ export interface ClientPayDirectEmailInput {
   asksForProof: boolean;
   /** The order's payment page: pick a way, pay, send the screenshot. */
   payUrl: string;
+  /** The reminder only: the studio's own words (emailTexts payment_proof_reminder). */
+  words?: { message: string; signoff: string } | null;
 }
 
 /** To the client, an order to pay the studio by Bit or bank transfer: how to pay. */
 export function buildClientPayDirectEmail(i: ClientPayDirectEmailInput): { subject: string; body: string } {
-  const ways = i.ways;
-  if (i.language === "he") {
-    return {
-      subject: `הזמנת התמונות שלך מ${i.studioName}: איך משלמים`,
-      body:
-        `תודה על ההזמנה: ${i.photoCount === 1 ? "תמונה אחת" : `${i.photoCount} תמונות`}, בסך ${i.totalFormatted}.\n\n` +
-        `אפשר לשלם לסטודיו:\n${ways}\n\n` +
-        (i.asksForProof
-          ? `בוחרים איך לשלם בעמוד התשלום. בביט או בהעברה בנקאית, שולחים שם צילום מסך של התשלום:\n${i.payUrl}\n\n`
-          : `בוחרים איך לשלם בעמוד התשלום:\n${i.payUrl}\n\n`) +
-        `כשהסטודיו יקבל את התשלום, הוא יכין את התמונות וישלח לך במייל קישור להורדה.`,
-    };
-  }
+  const t = copyIn(i.language);
+  const photos = t("photo_shop.photos", { count: i.photoCount });
   return {
-    subject: `Your photo order from ${i.studioName}: how to pay`,
+    subject: t("photo_shop.pay_direct.subject", { studio: i.studioName }),
     body:
-      `Thank you for your order: ${i.photoCount === 1 ? "1 photo" : `${i.photoCount} photos`}, ${i.totalFormatted} in total.\n\n` +
-      `You can pay the studio:\n${ways}\n\n` +
-      (i.asksForProof
-        ? `Choose how you'll pay on the payment page. For Bit or bank transfer, send a screenshot of your payment there:\n${i.payUrl}\n\n`
-        : `Choose how you'll pay on the payment page:\n${i.payUrl}\n\n`) +
-      `When the studio has your payment, they prepare your photos and email you a download link.`,
+      t("photo_shop.pay_direct.thanks", { photos, total: i.totalFormatted }) + "\n\n" +
+      t("photo_shop.pay_direct.ways", { ways: i.ways }) + "\n\n" +
+      t(i.asksForProof ? "photo_shop.pay_direct.choose_and_send" : "photo_shop.pay_direct.choose", { url: i.payUrl }) + "\n\n" +
+      t("photo_shop.pay_direct.then"),
   };
 }
 
 /** Reminder to the client: please send the payment screenshot. */
 export function buildClientProofReminderEmail(i: ClientPayDirectEmailInput): { subject: string; body: string } {
-  const ways = i.ways;
-  if (i.language === "he") {
-    return {
-      subject: `תזכורת קטנה מ${i.studioName}: צילום מסך של התשלום על התמונות`,
-      body:
-        `תודה על ההזמנה (${i.photoCount === 1 ? "תמונה אחת" : `${i.photoCount} תמונות`}, ${i.totalFormatted}). אם שילמתם בביט או בהעברה בנקאית, נשמח לקבל צילום מסך של התשלום. כך הסטודיו יוכל לשייך אותו אליכם.\n\n` +
-        (ways ? `אם עוד לא שילמתם, ככה משלמים לסטודיו:\n${ways}\n\n` : "") +
-        `לשליחת צילום המסך:\n${i.payUrl}\n\n` +
-        PROOF_REMINDER_ENDING.he,
-    };
-  }
+  const t = copyIn(i.language);
+  const photos = t("photo_shop.photos", { count: i.photoCount });
   return {
-    subject: `A small reminder from ${i.studioName}: your photo order payment screenshot`,
+    subject: t("photo_shop.proof_reminder.subject", { studio: i.studioName }),
     body:
-      `Thank you for your order (${i.photoCount === 1 ? "1 photo" : `${i.photoCount} photos`}, ${i.totalFormatted}). If you've paid by Bit or bank transfer, could you send us a screenshot of the payment? It helps the studio match it to you.\n\n` +
-      (ways ? `If you haven't paid yet, here's how to pay the studio:\n${ways}\n\n` : "") +
-      `Send the screenshot here:\n${i.payUrl}\n\n` +
-      PROOF_REMINDER_ENDING.en,
+      (i.words?.message?.trim()
+        ? i.words.message.trim() + "\n\n" + t("pay_direct.reminder.for", { about: `${photos}, ${i.totalFormatted}` })
+        : t("photo_shop.proof_reminder.thanks", { photos, total: i.totalFormatted })) + "\n\n" +
+      (i.ways ? t("pay_direct.ways_if_unpaid", { ways: i.ways }) + "\n\n" : "") +
+      t("pay_direct.send_screenshot", { url: i.payUrl }) + "\n\n" +
+      proofReminderEnding(i.language) +
+      (i.words?.signoff?.trim() ? "\n\n" + i.words.signoff.trim() : ""),
   };
 }
 
@@ -127,22 +85,9 @@ export function buildStudioProofEmail(i: {
   payHow: string;
   shootUrl: string;
 }): { subject: string; body: string } {
-  if (i.language === "he") {
-    const how = i.payHow;
-    return {
-      subject: `צילום מסך של תשלום: ${i.clientName}`,
-      body:
-        `${i.clientName} שלח/ה צילום מסך של התשלום${how ? ` ${how}` : ""} על הזמנת ${i.photoCount} תמונות, בסך ${i.totalFormatted}.\n\n` +
-        `צילום המסך נמצא בהזמנה. אחרי שבודקים שהכסף התקבל, יש ללחוץ על "רישום תשלום במזומן":\n${i.shootUrl}`,
-    };
-  }
-  const how = i.payHow ? ` ${i.payHow}` : "";
-  return {
-    subject: `Payment screenshot: ${i.clientName}`,
-    body:
-      `${i.clientName} sent a screenshot of their payment${how} for ${i.photoCount} photos, ${i.totalFormatted} in total.\n\n` +
-      `The screenshot is on the order. Once you've checked the money is in, press "Record cash payment":\n${i.shootUrl}`,
-  };
+  const t = copyIn(i.language);
+  const vars = { client: i.clientName, how: i.payHow ? ` ${i.payHow}` : "", count: i.photoCount, total: i.totalFormatted, url: i.shootUrl };
+  return { subject: t("photo_shop.studio_proof.subject", vars), body: t("photo_shop.studio_proof.body", vars) };
 }
 
 export function buildClientDeliveredEmail(
@@ -156,23 +101,12 @@ export function buildClientDeliveredEmail(
     words?: OwnWords;
   },
 ): { subject: string; body: string } {
-  if (i.language === "he") {
-    return {
-      subject: "התמונות שלך מוכנות להורדה",
-      body: withSignoff(
-        `${ownMessage(i.words) || `${i.studioName} שלח/ה את ${i.photoCount === 1 ? "התמונה שקנית" : `${i.photoCount} התמונות שקנית`}.`}\n\n` +
-          `להורדה:\n${i.downloadUrl}\n\n` +
-          `הקישור נמצא גם בחשבון שלך:\n${i.portalUrl}`,
-        i.words,
-      ),
-    };
-  }
+  const t = copyIn(i.language);
+  const opening = ownMessage(i.words) || t("photo_shop.delivered.sent", { studio: i.studioName, count: i.photoCount });
   return {
-    subject: "Your photos are ready to download",
+    subject: t("photo_shop.delivered.subject"),
     body: withSignoff(
-      `${ownMessage(i.words) || `${i.studioName} has sent ${i.photoCount === 1 ? "the photo you bought" : `the ${i.photoCount} photos you bought`}.`}\n\n` +
-        `Download them here:\n${i.downloadUrl}\n\n` +
-        `The link is also in your account:\n${i.portalUrl}`,
+      `${opening}\n\n` + t("photo_shop.delivered.links", { download: i.downloadUrl, portal: i.portalUrl }),
       i.words,
     ),
   };
@@ -197,23 +131,10 @@ function withSignoff(body: string, words: OwnWords | undefined): string {
 export function buildClientShopLinkEmail(
   i: { language: Language; studioName: string; url: string; days: number; words?: OwnWords },
 ): { subject: string; body: string } {
-  const own = ownMessage(i.words);
-  if (i.language === "he") {
-    return {
-      subject: "התמונות מהצילום מוכנות",
-      body: withSignoff(
-        `${own || `התמונות מהצילום ב${i.studioName} מוכנות. אפשר לצפות בהן ולבחור תמונות כאן:`}\n${i.url}\n\n` +
-          `הקישור פעיל ${i.days} ימים. אחר כך התמונות מחכות בחשבון שלך.`,
-        i.words,
-      ),
-    };
-  }
+  const t = copyIn(i.language);
+  const opening = ownMessage(i.words) || t("photo_shop.shop_link.ready", { studio: i.studioName });
   return {
-    subject: "Your photos are ready",
-    body: withSignoff(
-      `${own || `Your photos from your shoot with ${i.studioName} are ready. See them and choose the ones you want here:`}\n${i.url}\n\n` +
-        `This link works for ${i.days} days. After that, your photos are waiting in your account.`,
-      i.words,
-    ),
+    subject: t("photo_shop.shop_link.subject"),
+    body: withSignoff(`${opening}\n${i.url}\n\n` + t("photo_shop.shop_link.days", { days: i.days }), i.words),
   };
 }

@@ -29,10 +29,60 @@ export const PLAN_YEARLY_SAVING_AGOROT = PLAN_PRICE_AGOROT.month * 12 - PLAN_PRI
 export const SETUP_FEE_AGOROT = 39_000;
 
 /**
+ * Help with one part (owner, 23 Dec 2026): a 30-minute video session on one part of getting
+ * started, for PLATFORM_HELP_PART_AGOROT a part, instead of the full set-up. Paid with the plan
+ * payment, or later on the saved card. Each part is bought once; full set-up covers them all.
+ */
+export const PLATFORM_HELP_PART_AGOROT = 14_900;
+export type HelpPart = 'cards' | 'data' | 'offer';
+export const HELP_PARTS: readonly HelpPart[] = ['cards', 'data', 'offer'];
+
+/** The valid, distinct parts in a fixed order (anything else is dropped). */
+export function parseHelpParts(value: unknown): HelpPart[] {
+  if (!Array.isArray(value)) return [];
+  return HELP_PARTS.filter((p) => value.includes(p));
+}
+
+/**
+ * The most a studio ever pays for help in total (owner, 23 Dec 2026): the full set-up price.
+ * Parts cost PLATFORM_HELP_PART_AGOROT each until the total would pass this, so the third part
+ * costs only what is left (₪149, ₪149, ₪92), and set-up bought after some parts costs only the
+ * rest. All three parts include everything the full set-up does.
+ */
+export const HELP_TOTAL_CAP_AGOROT = SETUP_FEE_AGOROT;
+
+/**
+ * What the next help charge is, given what the studio has already paid for help
+ * (`paidForHelpAgorot`, real money only: the server reads it with studio_help_paid_agorot).
+ * The part price each, never past HELP_TOTAL_CAP_AGOROT in total; ₪1 a part while prices are
+ * not live.
+ */
+export function helpPartsChargeAgorot(
+  parts: readonly HelpPart[],
+  opts: { live?: boolean; paidForHelpAgorot?: number } = {},
+): number {
+  const count = parseHelpParts(parts).length;
+  if (!(opts.live ?? PLATFORM_PRICES_LIVE)) return count * PLATFORM_TEST_AMOUNT_AGOROT;
+  const left = Math.max(0, HELP_TOTAL_CAP_AGOROT - Math.max(0, opts.paidForHelpAgorot ?? 0));
+  return Math.min(count * PLATFORM_HELP_PART_AGOROT, left);
+}
+
+/** All three parts: the studio has everything the full set-up includes. */
+export function helpPartsMakeFullSetup(parts: readonly HelpPart[]): boolean {
+  return parseHelpParts(parts).length === HELP_PARTS.length;
+}
+
+/** From two parts on, full set-up is suggested (it costs no more than the rest of the parts). */
+export function helpPartsSuggestFullSetup(parts: readonly HelpPart[]): boolean {
+  return parseHelpParts(parts).length >= 2;
+}
+
+/**
  * The set-up offer (owner, 23 Dec 2026): the first SETUP_OFFER_PLACES studios whose first real
  * plan payment goes through are emailed an offer of set-up for SETUP_OFFER_PRICE_AGOROT, open
  * for SETUP_OFFER_DAYS. A declined or expired place passes to the next paying studio. Never
- * mentioned on the website, the terms or the payment page.
+ * mentioned on the website, the terms or the payment page. The studio picks what the price buys
+ * (owner, 23 Dec 2026): the full set-up, or help with one part.
  */
 export const SETUP_OFFER_PRICE_AGOROT = 9_900;
 export const SETUP_OFFER_PLACES = 3;
@@ -43,6 +93,18 @@ export const SETUP_OFFER_REFUND_AGOROT = SETUP_FEE_AGOROT - SETUP_OFFER_PRICE_AG
 
 /** A yearly plan's renewal reminder goes this many days before the payment (platform terms §3). */
 export const YEARLY_RENEWAL_REMINDER_DAYS = 14;
+
+/** What a studio that already paid for help with a part gets back: one part at the offer price. */
+export const SETUP_OFFER_PART_REFUND_AGOROT = PLATFORM_HELP_PART_AGOROT - SETUP_OFFER_PRICE_AGOROT;
+
+/** What the offer price buys: the full set-up, or help with one part. */
+export type SetupOfferChoice = 'full' | HelpPart;
+
+/** A valid choice, or null. */
+export function parseSetupOfferChoice(value: unknown): SetupOfferChoice | null {
+  if (value === 'full') return 'full';
+  return typeof value === 'string' && (HELP_PARTS as readonly string[]).includes(value) ? (value as HelpPart) : null;
+}
 
 /** A new self-serve studio's free trial. */
 export const PLATFORM_TRIAL_DAYS = 14;
@@ -65,9 +127,13 @@ export function isLivePrice(amountAgorot: number, opts: { live?: boolean } = {})
   return (opts.live ?? PLATFORM_PRICES_LIVE) && amountAgorot > PLATFORM_TEST_AMOUNT_AGOROT;
 }
 
-/** What set-up bought on its own (after the plan payment) charges: the fee, or ₪1 while not live. */
-export function setupChargeAgorot(opts: { live?: boolean } = {}): number {
-  return (opts.live ?? PLATFORM_PRICES_LIVE) ? SETUP_FEE_AGOROT : PLATFORM_TEST_AMOUNT_AGOROT;
+/**
+ * What set-up bought on its own (after the plan payment) charges: the fee less what the studio
+ * already paid for help parts, or ₪1 while not live.
+ */
+export function setupChargeAgorot(opts: { live?: boolean; paidForHelpAgorot?: number } = {}): number {
+  if (!(opts.live ?? PLATFORM_PRICES_LIVE)) return PLATFORM_TEST_AMOUNT_AGOROT;
+  return Math.max(0, SETUP_FEE_AGOROT - Math.max(0, opts.paidForHelpAgorot ?? 0));
 }
 
 /** What the set-up offer charges: its price, or ₪1 while prices are not live. */
@@ -101,15 +167,16 @@ export function planPaymentAgorot(
   return (opts.live ?? PLATFORM_PRICES_LIVE) ? PLAN_PRICE_AGOROT[interval] : PLATFORM_TEST_AMOUNT_AGOROT;
 }
 
-/** The first payment: the plan's price plus the set-up fee when charged. */
+/** The first payment: the plan's price plus the set-up fee, or the help parts, when chosen. */
 export function firstPaymentAgorot(
   interval: PlanInterval,
   withSetup: boolean,
-  opts: { live?: boolean; overrideAgorot?: number | null } = {},
+  opts: { live?: boolean; overrideAgorot?: number | null; helpParts?: readonly HelpPart[] } = {},
 ): number {
   const live = opts.live ?? PLATFORM_PRICES_LIVE;
   const setup = setupCharged(interval, withSetup) ? (live ? SETUP_FEE_AGOROT : PLATFORM_TEST_AMOUNT_AGOROT) : 0;
-  return planPaymentAgorot(interval, opts) + setup;
+  const help = withSetup ? 0 : helpPartsChargeAgorot(opts.helpParts ?? [], { live });
+  return planPaymentAgorot(interval, opts) + setup + help;
 }
 
 function parseDay(day: string): [number, number, number] {

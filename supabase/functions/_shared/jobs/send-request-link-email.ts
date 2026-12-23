@@ -14,6 +14,7 @@ import type { JobPaymentRequestRow } from "./load-request.ts";
 import { canTransition, COLLECTABLE_JOB_PAYMENT_STATUSES } from "../email-dist/jobPaymentRequestState.js";
 import { ownWordsFor } from "../email-dist/emailTexts.js";
 import type { Language } from "../email-dist/i18n/languages.js";
+import { copyIn } from "../email-dist/i18n/copy.js";
 
 export type JobPaymentLinkKind = "admin_send" | "due_soon" | "overdue";
 
@@ -35,31 +36,11 @@ export function buildJobPaymentUrl(
   return `${tenantBaseUrl(tenant)}/pay/${encodeURIComponent(publicToken)}`;
 }
 
-function copy(language: Language, kind: JobPaymentLinkKind, label: string, amount: string, due: string) {
-  if (language === "he") {
-    const intro = kind === "overdue"
-      ? `תזכורת קטנה לגבי התשלום על ${label} (${amount}), שמועדו היה ב-${due}. אפשר לשלם בקישור למטה.`
-      : kind === "due_soon"
-      ? `רק תזכורת קטנה: התשלום על ${label} (${amount}) הוא עד ${due}.`
-      : `מצורף קישור לתשלום עבור ${label} בסך ${amount}.`;
-    const subject = kind === "overdue"
-      ? `תזכורת לגבי ${label}`
-      : kind === "due_soon"
-      ? `תשלום קרוב — ${label}`
-      : `קישור לתשלום — ${label}`;
-    return { intro, subject, cta: "לתשלום" };
-  }
-  const intro = kind === "overdue"
-    ? `A friendly reminder about the payment for ${label} (${amount}), which was due on ${due}. You can pay with the link below.`
-    : kind === "due_soon"
-    ? `Just a friendly reminder that the payment for ${label} (${amount}) is due on ${due}.`
-    : `Here is your payment link for ${label} (${amount}).`;
-  const subject = kind === "overdue"
-    ? `A reminder about ${label}`
-    : kind === "due_soon"
-    ? `Payment due soon — ${label}`
-    : `Payment link — ${label}`;
-  return { intro, subject, cta: "Pay now" };
+/** The pay-link email's words (job_payment_link.* in the translation files). */
+export function jobPaymentLinkCopy(language: Language, kind: JobPaymentLinkKind, label: string, amount: string, due: string) {
+  const t = copyIn(language);
+  const vars = { label, amount, due };
+  return { intro: t(`job_payment_link.intro_${kind}`, vars), subject: t(`job_payment_link.subject_${kind}`, vars), cta: t("job_payment_link.cta") };
 }
 
 /**
@@ -129,7 +110,7 @@ export async function sendJobPaymentRequestLinkEmail(
   const locale = localeFor(language);
   const amountFormatted = formatCurrency(request.amount_minor, request.currency, locale);
   const dueFormatted = request.due_date ? formatDate(request.due_date, locale) : "—";
-  const text = copy(language, options.kind, request.label, amountFormatted, dueFormatted);
+  const text = jobPaymentLinkCopy(language, options.kind, request.label, amountFormatted, dueFormatted);
 
   const variables: Record<string, unknown> = {
     dunning_key: dunningKey,
@@ -144,13 +125,17 @@ export async function sendJobPaymentRequestLinkEmail(
     paymentUrl,
     intro: text.intro,
     ctaButton: text.cta,
-    // Sent by hand: the studio's own words, in the client's language (owner, 17 Dec 2026).
-    ...(options.kind === "admin_send"
-      ? (() => {
-        const own = ownWordsFor((tenant as { email_texts?: unknown }).email_texts, "payment_link", language);
-        return { ownMessage: own.message, ownSignoff: own.signoff };
-      })()
-      : {}),
+    // The studio's own words, in the client's language: the link sent by hand (owner, 17 Dec
+    // 2026) and the automatic due / overdue reminders (Notifications › Automatic emails, 23 Dec).
+    // The amount, the due date and the button stay in the email's details.
+    ...(() => {
+      const own = ownWordsFor(
+        (tenant as { email_texts?: unknown }).email_texts,
+        options.kind === "admin_send" ? "payment_link" : "payment_due_reminder",
+        language,
+      );
+      return { ownMessage: own.message, ownSignoff: own.signoff };
+    })(),
     subject: text.subject,
   };
 

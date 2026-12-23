@@ -1,5 +1,6 @@
 import { useTranslation } from 'react-i18next';
 import { CHOICE_LEGEND } from '@/features/settings/components/choiceStyles';
+import { PoweredByTakbull } from './PoweredByTakbull';
 
 /**
  * Sign-up, payments step (owner, 23 Dec 2026): cash, cheque, Bit and bank transfer are always
@@ -31,6 +32,7 @@ export function CardPaymentsWayChoice({ wantsCards, onChange }: { wantsCards: bo
       </label>
       <p id="ss-cards-hint" className="-mt-1 ps-12 text-sm text-muted-foreground">{t('card_payments.want_cards_hint')}</p>
       <p className="text-sm text-muted-foreground">{t('card_payments.needs_registered')}</p>
+      <PoweredByTakbull />
     </fieldset>
   );
 }

@@ -10,6 +10,8 @@
  *                     the shoot has one, never to SmugMug (skipped if that is all).
  *   review_request  — 5–12 days after the gallery is shared, when the studio
  *                     has a review link (tenants.review_url)
+ * Then the appointment reminder (the day before an appointment booked online) and the quote
+ * nudge (a week after an unanswered quote), see _shared/automatic-nudges.ts (owner, 23 Dec 2026).
  * First it moves project statuses on (advance_job_statuses: booked → shot the
  * day after the shoot, → delivered once the gallery or photos reach the client).
  * Windows tolerate missed runs; claim_automatic_email() makes each send happen
@@ -33,6 +35,7 @@ import { hourlyGalleryEmailVariables } from "../_shared/photo-shop/hourly-galler
 import { resolveEmailLanguage } from "../_shared/resolve-email-language.ts";
 import { personGetsReminders } from "../_shared/email-dist/personStatus.js";
 import { shootEmailGoesToClient } from "../_shared/person-reminders.ts";
+import { type NudgeCounts, runAppointmentReminders, runQuoteNudges } from "../_shared/automatic-nudges.ts";
 
 Deno.serve(withMonitoring("run-shoot-emails", async (req) => {
   if (req.method !== "POST") return jsonResponse({ error: "Method not allowed" }, 405);
@@ -52,7 +55,19 @@ Deno.serve(withMonitoring("run-shoot-emails", async (req) => {
     return internalError("run-shoot-emails", error);
   }
   const rows = (data ?? []) as DueShootEmail[];
-  if (rows.length === 0) return jsonResponse({ processed: 0 });
+  // The appointment reminder and the quote nudge run every hour too; a failure in one never
+  // stops the other or the shoot emails.
+  const nudges: Record<string, NudgeCounts | { error: string }> = {};
+  for (const [name, run] of [["appointment_reminder", runAppointmentReminders], ["quote_nudge", runQuoteNudges]] as const) {
+    try {
+      nudges[name] = await run(service);
+    } catch (nudgeError) {
+      console.error(`[run-shoot-emails] ${name}:`, nudgeError);
+      nudges[name] = { error: nudgeError instanceof Error ? nudgeError.message : String(nudgeError) };
+    }
+  }
+  console.log("[run-shoot-emails] nudges", JSON.stringify(nudges));
+  if (rows.length === 0) return jsonResponse({ processed: 0, nudges });
 
   const tenantIds = [...new Set(rows.map((row) => row.tenant_id))];
   const { data: tenants, error: tenantError } = await service
@@ -115,7 +130,7 @@ Deno.serve(withMonitoring("run-shoot-emails", async (req) => {
   }
 
   console.log("[run-shoot-emails]", JSON.stringify(counts));
-  return jsonResponse({ processed: rows.length, ...counts });
+  return jsonResponse({ processed: rows.length, ...counts, nudges });
 }));
 
 /** The engagements (of those given) whose client is not active. A failed read counts all as inactive: nothing is sent this run. */

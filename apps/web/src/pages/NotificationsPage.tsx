@@ -5,6 +5,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { NotificationLog } from '@/components/shared/NotificationLog';
 import { NotificationBlastForm } from '@/features/notifications-admin/components/NotificationBlastForm';
 import { ClassRemindersSetting } from '@/features/notifications-admin/components/ClassRemindersSetting';
+import { ReminderEmailSettings } from '@/features/notifications-admin/components/ReminderEmailSettings';
 import { AutomaticEmailSettings } from '@/features/quotes/components/AutomaticEmailSettings';
 import { OwnAutoEmails } from '@/features/auto-emails/OwnAutoEmails';
 import { useIsReleased } from '@/features/whats-new/useEarlyFeatures';
@@ -55,6 +56,7 @@ export default function NotificationsPage() {
         <TabsContent value="reminders" className="space-y-4 pt-4">
           {ownEmails && <OwnAutoEmails />}
           <ClassRemindersSetting />
+          <ReminderEmailSettings />
           {quoteEmailsHere && <AutomaticEmailSettings />}
         </TabsContent>
       </Tabs>

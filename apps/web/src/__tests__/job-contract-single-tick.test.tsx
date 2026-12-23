@@ -45,6 +45,7 @@ const calls = (name: string) => invoke.mock.calls.filter((c) => c[0] === name);
 function renderContract() {
   return renderInApp(
     <WaiverStep
+      isMinorStudent={false}
       personId="22222222-2222-4222-8222-222222222222"
       template={TEMPLATE}
       offeringId="33333333-3333-4333-8333-333333333333"

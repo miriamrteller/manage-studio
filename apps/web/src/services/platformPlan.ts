@@ -1,6 +1,6 @@
 import { supabase } from '@/lib/supabase';
 import { parseFunctionInvokeBody } from '@/lib/parseFunctionInvokeError';
-import type { PlanInterval } from '@shared/platformPlan';
+import type { HelpPart, PlanInterval, SetupOfferChoice } from '@shared/platformPlan';
 
 /**
  * The studio's own OpalSwift plan (what it pays OpalSwift): screens read it and act on it
@@ -22,6 +22,9 @@ export type MyStudioSubscription = {
   monthly_amount_agorot: number | null;
   has_subscription: boolean | null;
   pending_interval?: PlanInterval | null;
+  help_parts?: string[] | null;
+  /** What the studio has paid for help so far (the ₪390 limit). */
+  help_paid_agorot?: number | null;
 };
 
 /** The signed-in admin's studio plan, or null. */
@@ -32,9 +35,9 @@ export async function fetchMyStudioSubscription(): Promise<MyStudioSubscription 
 }
 
 /** Opens a payment for the chosen plan: the edge function's answer body and any invoke error. */
-export async function startPlanPayment(choice: { interval: PlanInterval; withSetup: boolean }) {
+export async function startPlanPayment(choice: { interval: PlanInterval; withSetup: boolean; helpParts?: HelpPart[] }) {
   const { data, error } = await supabase.functions.invoke('platform-billing-card', {
-    body: { interval: choice.interval, with_setup: choice.withSetup },
+    body: { interval: choice.interval, with_setup: choice.withSetup, help_parts: choice.helpParts ?? [] },
   });
   const body = await parseFunctionInvokeBody(data, error);
   return { body, error };
@@ -66,6 +69,13 @@ export async function buySetupLater() {
   return { body, error };
 }
 
+/** Add help parts later: charges the part price for each on the saved card. */
+export async function buyHelpPartsLater(parts: HelpPart[]) {
+  const { data, error } = await supabase.functions.invoke('platform-billing-card', { body: { action: 'buy_help', help_parts: parts } });
+  const body = await parseFunctionInvokeBody(data, error);
+  return { body, error };
+}
+
 /** The studio's set-up offer (first paying studios only), or null. */
 export type MySetupOffer = {
   kind: 'offer' | 'refund';
@@ -75,6 +85,10 @@ export type MySetupOffer = {
   charge_status: 'none' | 'pending' | 'succeeded' | 'failed';
   refund_agorot: number | null;
   card_last4: string | null;
+  /** The part the offer paid for; null is the full set-up. */
+  chosen_part: HelpPart | null;
+  /** Parts the studio already has (they can't be picked again). */
+  help_parts: HelpPart[];
 };
 
 export async function fetchMySetupOffer(): Promise<MySetupOffer | null> {
@@ -83,10 +97,18 @@ export async function fetchMySetupOffer(): Promise<MySetupOffer | null> {
   return ((data as MySetupOffer[] | null) ?? [])[0] ?? null;
 }
 
-/** Accept, No thanks (with the optional "Did you manage on your own?") or Pay. */
-export async function answerSetupOffer(answer: 'accept' | 'decline' | 'pay', managedAlone?: boolean) {
+/** Accept, No thanks (with the optional "Did you manage on your own?") or Pay (for the chosen option). */
+export async function answerSetupOffer(
+  answer: 'accept' | 'decline' | 'pay',
+  opts: { managedAlone?: boolean; choice?: SetupOfferChoice } = {},
+) {
   const { data, error } = await supabase.functions.invoke('platform-billing-card', {
-    body: { action: 'setup_offer', answer, ...(managedAlone === undefined ? {} : { managed_alone: managedAlone }) },
+    body: {
+      action: 'setup_offer',
+      answer,
+      ...(opts.managedAlone === undefined ? {} : { managed_alone: opts.managedAlone }),
+      ...(opts.choice ? { choice: opts.choice } : {}),
+    },
   });
   const body = await parseFunctionInvokeBody(data, error);
   return { body, error };

@@ -12,6 +12,9 @@
  *   (version is a positive integer). Job contracts also carry isJob: true.
  *   signerPrefill: { full_name, email, phone } of the person the link was sent
  *   to. Never the ID number or address: those are typed by whoever signs.
+ *   student: { name, dateOfBirth, childRequired } of the person the form is for,
+ *   and className. The page shows who the form is for, and the child fields and
+ *   the parent's tick when childRequired (the same rule accept-waiver enforces).
  */
 
 import { corsHeaders, jsonResponse } from "../_shared/edge-runtime/cors.ts";
@@ -21,13 +24,14 @@ import {
 } from "../_shared/studio-legal.ts";
 import {
   extractWaiverToken,
-  verifyWaiverToken,
+  verifyWaiverTokenForForm,
 } from "../_shared/waiver-token.ts";
 import { resolveAllowedTokenRecipientEmails } from "../_shared/token-recipient.ts";
 import { loadGuestSignerPrefill } from "../_shared/guest-signer-prefill.ts";
 import { loadJobContractContext, renderJobContract } from "../_shared/job-contract.ts";
 import { withMonitoring } from "../_shared/monitoring.ts";
 import { languageOf, parseLanguage } from "../_shared/email-dist/i18n/languages.js";
+import { signerChildRequired } from "../_shared/email-dist/signerDetails.js";
 
 Deno.serve(withMonitoring("get-waiver-engagement", async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: corsHeaders });
@@ -38,13 +42,13 @@ Deno.serve(withMonitoring("get-waiver-engagement", async (req) => {
     if (!rawToken) return jsonResponse({ error: "Missing or invalid WaiverToken" }, 401);
 
     const service = createServiceClient();
-    const payload = await verifyWaiverToken(service, rawToken);
+    const payload = await verifyWaiverTokenForForm(service, rawToken);
     if (!payload) return jsonResponse({ error: "WaiverToken invalid or expired" }, 401);
 
     // Load the engagement and verify it belongs to this token's tenant + engagement
     const { data: eng, error: engError } = await service
       .from("engagements")
-      .select("id, person_id, offering_id, status, tenant_id")
+      .select("id, person_id, offering_id, status, tenant_id, form_missing_since")
       .eq("id", payload.eid)
       .eq("tenant_id", payload.tid)
       .single();
@@ -77,7 +81,10 @@ Deno.serve(withMonitoring("get-waiver-engagement", async (req) => {
         return jsonResponse({ cancelled: true, isJob: true }, 200);
       }
     } else {
-      if (eng.status === "active") {
+      // "Already signed" only when it was: a paid place kept past the deadline without a form
+      // is active too, and still opens the form.
+      const formStillOwed = eng.status === "active" && Boolean(eng.form_missing_since);
+      if (eng.status === "active" && !formStillOwed) {
         return jsonResponse({ alreadySigned: true }, 200);
       }
 
@@ -85,7 +92,7 @@ Deno.serve(withMonitoring("get-waiver-engagement", async (req) => {
         return jsonResponse({ cancelled: true }, 200);
       }
 
-      if (eng.status !== "pending_waiver") {
+      if (eng.status !== "pending_waiver" && !formStillOwed) {
         return jsonResponse({ error: "Engagement is not pending waiver" }, 409);
       }
     }
@@ -123,8 +130,34 @@ Deno.serve(withMonitoring("get-waiver-engagement", async (req) => {
       tokenEmail,
     });
 
+    // Who the form is for (a child when a parent signs). Without this the page could not show
+    // the child fields, and accept-waiver refused the parent's signature.
+    const [{ data: studentRow }, { data: offeringRow }] = await Promise.all([
+      service
+        .from("people")
+        .select("name, date_of_birth")
+        .eq("id", eng.person_id as string)
+        .eq("tenant_id", payload.tid)
+        .maybeSingle(),
+      eng.offering_id
+        ? service
+          .from("offerings")
+          .select("name")
+          .eq("id", eng.offering_id as string)
+          .eq("tenant_id", payload.tid)
+          .maybeSingle()
+        : Promise.resolve({ data: null }),
+    ]);
+    const studentDob = (studentRow?.date_of_birth as string | null) ?? null;
+
     return jsonResponse({
       ...(job ? { isJob: true } : {}),
+      student: {
+        name: (studentRow?.name as string | null) ?? null,
+        dateOfBirth: studentDob ? studentDob.slice(0, 10) : null,
+        childRequired: signerChildRequired(studentDob),
+      },
+      className: (offeringRow?.name as string | null) ?? null,
       personId: eng.person_id as string,
       offeringId: eng.offering_id as string,
       tenantId: payload.tid,

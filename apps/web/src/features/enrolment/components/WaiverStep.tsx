@@ -43,8 +43,12 @@ interface WaiverStepProps {
   className?: string;
   /** Display name of the term/season. */
   termName?: string;
-  /** True when the enrolled student is under 18 — shows the mandatory guardian declaration checkbox. */
-  isMinorStudent?: boolean;
+  /**
+   * True when the person the form is for is under 18: shows the child's details and the
+   * parent's tick. Required (not optional) so every page that opens the form has to say who it
+   * is for. Bug 23 Dec 2026: the reminder-email page left it out and parents could not sign.
+   */
+  isMinorStudent: boolean;
   /** True when the signed-in user's own person record IS the student. Triggers the hard block UI. */
   signerIsTheStudent?: boolean;
   /** When set, invalidates waiver-status cache after signing without calling useTenant(). */
@@ -100,6 +104,13 @@ export function WaiverStep(props: WaiverStepProps) {
   return <WaiverStepWithTenant {...props} />;
 }
 
+interface InvokeErrorBody {
+  error?: string;
+  message?: string;
+  /** signer_details_invalid: field key -> error code (same codes as the form). */
+  fields?: unknown;
+}
+
 function WaiverStepWithTenant(props: WaiverStepProps) {
   const tenant = useTenant();
   return <WaiverStepInner {...props} invalidateTenantId={props.tenantIdForInvalidation ?? tenant?.id} />;
@@ -153,6 +164,13 @@ function WaiverStepInner({
     address: guestPrefill?.address ?? '',
   });
   const [signerErrors, setSignerErrors] = useState<SignerDetailsErrors>({});
+  // The server decides from the stored date of birth whether the form is for a child. If it
+  // says so and this page did not know, show the child fields and the parent's tick instead of
+  // leaving the signer stuck on a refusal (bug: reminder-email page never showed them).
+  const [serverNeedsChild, setServerNeedsChild] = useState(false);
+  const [serverNeedsGuardian, setServerNeedsGuardian] = useState(false);
+  const needsChild = Boolean(isMinorStudent) || serverNeedsChild;
+  const needsGuardian = Boolean(isMinorStudent) || serverNeedsGuardian;
   // Every signed form is one tick instead of the long scrolling text: photography contracts
   // (owner decision, 11 Nov 2026) and, since 13 Nov 2026, class waivers and health forms too
   // (fewer steps; lawyer list row 42). The full text stays one click away.
@@ -234,31 +252,50 @@ function WaiverStepInner({
     return true;
   }
 
-  async function readInvokeErrorMessage(error: unknown, fallback: string): Promise<string> {
+  /** The JSON body of a failed Edge Function call, or null. Read once: a body can't be read twice. */
+  async function readInvokeErrorBody(error: unknown): Promise<InvokeErrorBody | null> {
     if (error && typeof error === 'object' && 'context' in error) {
       try {
         const response = (error as { context?: Response }).context;
-        if (response) {
-          const body = (await response.json()) as { message?: string; error?: string };
-          if (body.message) return body.message;
-          if (body.error === 'guardian_confirmation_required') {
-            return t('enrolment.waiver_guardian_required', {
-              defaultValue:
-                'This student is a minor. Please confirm you are signing as their parent or guardian.',
-            });
-          }
-          if (body.error === 'studio_legal_not_ready') return t('legal.pack.signing_not_ready');
-          if (body.error === 'signer_details_invalid') return t('enrolment.signer.error.server');
-          if (body.error) return body.error;
-        }
+        if (response) return (await response.json()) as InvokeErrorBody;
       } catch {
         // fall through
       }
     }
+    return null;
+  }
+
+  /**
+   * Turns a refusal into something the signer can act on: the fields it names are marked on the
+   * form (and the child fields or the parent's tick appear when they were missing), with a plain
+   * message. Never a bare code.
+   */
+  function handleSubmitRefusal(body: InvokeErrorBody | null, error: unknown): string {
+    if (body?.error === 'signer_details_invalid') {
+      const fields = (body.fields && typeof body.fields === 'object' ? body.fields : {}) as SignerDetailsErrors;
+      const childMissing = Object.keys(fields).some((k) => k.startsWith('child.'));
+      if (childMissing && !needsChild) {
+        setServerNeedsChild(true);
+        setServerNeedsGuardian(true);
+      }
+      setSignerErrors(fields);
+      const focusId = firstErrorFieldId(fields);
+      if (focusId) window.setTimeout(() => document.getElementById(focusId)?.focus(), 0);
+      return t(childMissing && !needsChild ? 'enrolment.signer.error.server_child' : 'enrolment.signer.error.server');
+    }
+    if (body?.error === 'guardian_confirmation_required') {
+      setServerNeedsGuardian(true);
+      return t('enrolment.waiver_guardian_required', {
+        defaultValue: 'This student is a minor. Please confirm you are signing as their parent or guardian.',
+      });
+    }
+    if (body?.message) return body.message;
+    if (body?.error === 'studio_legal_not_ready') return t('legal.pack.signing_not_ready');
+    if (body?.error) return body.error;
     if (error instanceof Error && error.message && !error.message.includes('non-2xx')) {
       return error.message;
     }
-    return fallback;
+    return t('common.error');
   }
 
   async function handleSubmit() {
@@ -278,9 +315,9 @@ function WaiverStepInner({
       singleTick ? { ...signerDraft, confirmed: affirmed } : signerDraft,
       typedName.trim(),
       confirmedWording,
-      Boolean(isMinorStudent),
+      needsChild,
     );
-    const checked = validateSignerDetails(signerInput, { requireChild: Boolean(isMinorStudent) });
+    const checked = validateSignerDetails(signerInput, { requireChild: needsChild });
     if (!checked.ok) {
       setSignerErrors(checked.errors);
       const focusId = firstErrorFieldId(checked.errors);
@@ -323,7 +360,7 @@ function WaiverStepInner({
       setViewTokenReady(false);
       setTokenExpired(true);
     } else if (error) {
-      setSubmitError(await readInvokeErrorMessage(error, t('common.error')));
+      setSubmitError(handleSubmitRefusal(await readInvokeErrorBody(error), error));
     } else if (data?.evidence_id) {
       if (invalidateTenantId) {
         void invalidateWaiverStatus(queryClient, invalidateTenantId, personId, offeringId);
@@ -338,7 +375,7 @@ function WaiverStepInner({
     (viewTokenReady || singleTick) &&
     affirmed &&
     typedName.trim().length >= 2 &&
-    (!isMinorStudent || guardianConfirmed) &&
+    (!needsGuardian || guardianConfirmed) &&
     (singleTick || signerDraft.confirmed) &&
     !isSubmitting;
 
@@ -462,7 +499,7 @@ function WaiverStepInner({
           )}
 
           {/* Guardian declaration — required when signing on behalf of a minor */}
-          {isMinorStudent && (
+          {needsGuardian && (
             <label className="flex items-start gap-2 cursor-pointer rounded-md border border-amber-300 bg-amber-50 p-3">
               <input
                 type="checkbox"
@@ -497,7 +534,7 @@ function WaiverStepInner({
             draft={signerDraft}
             onChange={setSignerDraft}
             errors={signerErrors}
-            showChild={Boolean(isMinorStudent)}
+            showChild={needsChild}
             hideConfirm={singleTick}
           />
 

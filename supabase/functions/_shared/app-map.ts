@@ -302,13 +302,13 @@ export const APP_PAGES: Record<string, AppPage> = {
      "… a month",
      "… billed once a year",
      "Billed every month",
-     "Add set-up: … once, for a 1-hour live session where we import your client list together and show you how to apply for card payments, plus 30 days of email supp…",
      "Dev website: test payments of ₪1 only.",
      "If you cancel, the plan runs to the end of the paid year, with no refund for the rest.",
      "The card was declined. Nothing was charged. You can try again.",
      "Set-up included: we'll email you to book your session.",
      "Cancelled. Your plan runs until … and won't renew.",
      "Next payment: … on ….",
+     "Add set-up: … once, for a 1-hour live session where we import your client list together and show you how to apply for card payments, plus 30 days of email supp…",
      "You have a set-up offer waiting.",
      "See the offer",
      "We couldn't confirm the payment. You won't be charged twice. We'll check it and email you.",
@@ -337,13 +337,13 @@ export const APP_PAGES: Record<string, AppPage> = {
      "… לחודש",
      "… בתשלום אחד לשנה",
      "בתשלום כל חודש",
-     "הוספת הקמה: … חד-פעמי, לפגישה חיה של שעה שבה נייבא יחד את רשימת הלקוחות ונראה איך מגישים בקשה לסליקת אשראי, ועוד 30 ימי תמיכה במייל (תשובה תוך 2 ימי עבודה). לא…",
      "אתר הפיתוח: תשלומי בדיקה של ₪1 בלבד.",
      "אם תבטלו, המנוי ממשיך עד סוף השנה ששולמה, בלי החזר על היתרה.",
      "הכרטיס נדחה. לא חויבתם. אפשר לנסות שוב.",
      "כולל הקמה: נשלח לכם מייל לקביעת הפגישה.",
      "המנוי בוטל. הוא פעיל עד … ולא יתחדש.",
      "התשלום הבא: … ב-….",
+     "הוספת הקמה: … חד-פעמי, לפגישה חיה של שעה שבה נייבא יחד את רשימת הלקוחות ונראה איך מגישים בקשה לסליקת אשראי, ועוד 30 ימי תמיכה במייל (תשובה תוך 2 ימי עבודה). לא…",
      "מחכה לכם הצעת הקמה.",
      "להצעה",
      "לא הצלחנו לאשר את התשלום. לא תחויבו פעמיים. נבדוק ונשלח לכם מייל.",
@@ -513,6 +513,43 @@ export const APP_PAGES: Record<string, AppPage> = {
      "תאריך התשלום",
      "עבור מה (לא חובה)",
      "בחרו מי שילם, או הוסיפו מישהו שלא ברשימה."
+    ]
+   },
+   {
+    "part": "Platform help choice",
+    "shared": true,
+    "en": [
+     "No help for now",
+     "Help with one part: … a part",
+     "Help getting started",
+     "A 30-minute video session where we do that part with you. Not refunded after the session.",
+     "You'll never pay more than … in total.",
+     "Pick the parts you want. With none picked, you pay for the plan only.",
+     "Two or more parts? Full set-up covers all three for ….",
+     "Help booked: …. We'll email you to arrange it.",
+     "Two or more parts? Full set-up covers all three: … more.",
+     "Pay … with card •••• …"
+    ],
+    "he": [
+     "בלי עזרה כרגע",
+     "עזרה בחלק אחד: … לחלק",
+     "עזרה בהתחלה",
+     "פגישת וידאו של 30 דקות שבה נעשה את החלק הזה יחד איתכם. לא מוחזר אחרי הפגישה.",
+     "לא תשלמו יותר מ-… בסך הכול.",
+     "בוחרים את החלקים הרצויים. בלי בחירה, משלמים רק על המנוי.",
+     "שני חלקים או יותר? הקמה מלאה כוללת את שלושתם ב-….",
+     "העזרה הוזמנה: …. נשלח לכם מייל כדי לקבוע מועד.",
+     "שני חלקים או יותר? הקמה מלאה כוללת את שלושתם: עוד ….",
+     "לתשלום … בכרטיס •••• …"
+    ]
+   },
+   {
+    "part": "Powered by takbull",
+    "en": [
+     "Card payments and receipts powered by Takbull"
+    ],
+    "he": [
+     "תשלומי כרטיס וקבלות מופעלים על ידי Takbull"
     ]
    },
    {
@@ -5464,10 +5501,12 @@ export const APP_PAGES: Record<string, AppPage> = {
     "part": "Enrolment row actions",
     "en": [
      "Age exception",
+     "Form not signed yet",
      "Cancel enrolment"
     ],
     "he": [
      "חריגת גיל",
+     "הטופס עוד לא נחתם",
      "ביטול הרשמה"
     ]
    },
@@ -7192,8 +7231,10 @@ export const APP_PAGES: Record<string, AppPage> = {
      "Sent to enrolled families every morning, to the family's main contact, in their language.",
      "Morning-of reminder",
      "On each class day: the time, where (the class's location) and what to wear.",
+     "Write your own words. The greeting, the class, the time, the place and what to wear are added for you.",
      "\"No class\" notice, the day after the previous class (6 days ahead)",
      "When a class day falls on a holiday (skipped automatically, as on your timetable) or on one of your closed dates below.",
+     "Write your own words. The greeting, the class, the day and the names are added for you.",
      "Reminders to enrol",
      "To people who sent an enquiry or came to a trial class but haven't enrolled: 3 days before their class and the day before (or 2, 7 and 14 days after, if we don…",
      "Write your own words. The greeting with their name, the class, the Enrol now button and the link are added for you.",
@@ -7209,8 +7250,10 @@ export const APP_PAGES: Record<string, AppPage> = {
      "נשלחים כל בוקר למשפחות הרשומות, לאיש הקשר הראשי של המשפחה, בשפה שלו.",
      "תזכורת בבוקר יום השיעור",
      "בכל יום שיש שיעור: השעה, המקום (המיקום של השיעור) ומה ללבוש.",
+     "כתבו במילים שלכם. הפנייה, החוג, השעה, המקום ומה ללבוש נוספים בשבילכם.",
      "הודעת \"אין שיעור\", יום אחרי השיעור הקודם (6 ימים מראש)",
      "כשיום שיעור נופל על חג (מדולג אוטומטית, כמו במערכת השעות) או על אחד מימי הסגירה שלכם למטה.",
+     "כתבו במילים שלכם. הפנייה, החוג, היום והשמות נוספים בשבילכם.",
      "תזכורות להרשמה",
      "למי שהשאירו פנייה או הגיעו לשיעור ניסיון ועדיין לא נרשמו: 3 ימים לפני השיעור שלהם ויום לפניו (או 2, 7 ו-14 ימים אחרי, אם לא ידוע לאיזה שיעור). עד 3 תזכורות, וה…",
      "כתבו את המילים שלכם. הפתיחה עם השם, החוג, כפתור ההרשמה והקישור מתווספים לבד.",
@@ -7219,6 +7262,19 @@ export const APP_PAGES: Record<string, AppPage> = {
      "ימים בלי שיעור מלבד החגים, למשל שושן פורים בירושלים או יום חופש.",
      "הסרת …",
      "הוספת תאריך"
+    ]
+   },
+   {
+    "part": "Reminder email settings",
+    "en": [
+     "Reminders",
+     "Sent for you automatically, in your client's language. Switch off any you don't want, or change their words.",
+     "Write your own words. The greeting with their name, the amounts, the dates, the button and what happens to the place or payment are added for you."
+    ],
+    "he": [
+     "תזכורות",
+     "נשלחות בשבילכם אוטומטית, בשפה של הלקוח. אפשר לכבות כל אחת או לשנות את הנוסח.",
+     "כתבו במילים שלכם. הפנייה בשם, הסכומים, התאריכים, הכפתור ומה שקורה למקום או לתשלום נוספים בשבילכם."
     ]
    },
    {
@@ -7359,6 +7415,15 @@ export const APP_PAGES: Record<string, AppPage> = {
      "חזרה לטקסט הרגיל שלנו",
      "נשמר כשלוחצים על שליחה, ומשמש בכל פעם ששולחים את האימייל הזה.",
      "לא הצלחנו לשמור את הטקסט. נסו שוב."
+    ]
+   },
+   {
+    "part": "Automatic email words",
+    "en": [
+     "Saved when you press Save, and used every time this email is sent automatically."
+    ],
+    "he": [
+     "נשמר כשלוחצים על שמירה, ומשמש בכל פעם שהמייל נשלח אוטומטית."
     ]
    },
    {
@@ -8447,6 +8512,15 @@ export const APP_PAGES: Record<string, AppPage> = {
      "חזרה לטקסט הרגיל שלנו",
      "נשמר כשלוחצים על שליחה, ומשמש בכל פעם ששולחים את האימייל הזה."
     ]
+   },
+   {
+    "part": "Automatic email words",
+    "en": [
+     "Saved when you press Save, and used every time this email is sent automatically."
+    ],
+    "he": [
+     "נשמר כשלוחצים על שמירה, ומשמש בכל פעם שהמייל נשלח אוטומטית."
+    ]
    }
   ]
  },
@@ -8582,17 +8656,11 @@ export const APP_PAGES: Record<string, AppPage> = {
     "part": "Business field setting",
     "en": [
      "Your field",
-     "Changes the wording, the details your legal pack asks for and the ready-made enquiry questions. Clients, bookings, payments and your choices below stay as they…",
-     "Save field",
-     "Field saved. Your new field may ask for other legal details.",
-     "Check Legal documents"
+     "Your field is fixed once you've signed up. For a different kind of business, open another account with a different email address."
     ],
     "he": [
      "התחום שלכם",
-     "משנה את הניסוח, את הפרטים שחבילת המסמכים המשפטיים מבקשת ואת שאלות הפנייה המוכנות. לקוחות, הזמנות, תשלומים והבחירות שלכם למטה נשארים כמו שהם.",
-     "שמירת התחום",
-     "התחום נשמר. ייתכן שהתחום החדש מבקש פרטים משפטיים אחרים.",
-     "לבדיקת המסמכים המשפטיים"
+     "תחום העיסוק נקבע בהרשמה ואי אפשר לשנות אותו. לעסק מסוג אחר אפשר לפתוח חשבון נוסף עם כתובת אימייל אחרת."
     ]
    }
   ]
@@ -8604,14 +8672,14 @@ export const APP_PAGES: Record<string, AppPage> = {
     "part": "Studio feature settings",
     "en": [
      "Features",
-     "Everything your studio has, beyond the basics. Switch off what you don't use and turn it back on any time. Switching off only hides it: monthly fees, payments …",
+     "Switch off anything you don't use, so you only see what you need. Everything is included, so switching something off never changes what you pay. Nothing is del…",
      "Your features couldn't be loaded. Please try again.",
      "That change wasn't saved. Please try again.",
      "There is nothing to switch off yet."
     ],
     "he": [
      "תכונות",
-     "כל מה שיש לסטודיו שלכם מעבר לבסיס. כבו את מה שאתם לא משתמשים בו, ואפשר להפעיל שוב בכל עת. כיבוי רק מסתיר: דמי חודש, תשלומים וקבלות ממשיכים, ושום דבר לא נמחק.",
+     "כבו כל מה שאתם לא משתמשים בו, כדי לראות רק את מה שאתם צריכים. הכול כלול, כך שכיבוי לא משנה את מה שאתם משלמים. שום דבר לא נמחק, ואפשר להפעיל שוב בכל עת.",
      "לא הצלחנו לטעון את התכונות. נסו שוב.",
      "השינוי לא נשמר. נסו שוב.",
      "עדיין אין מה לכבות."
@@ -9227,13 +9295,13 @@ export const APP_PAGES: Record<string, AppPage> = {
      "… a month",
      "… billed once a year",
      "Billed every month",
-     "Add set-up: … once, for a 1-hour live session where we import your client list together and show you how to apply for card payments, plus 30 days of email supp…",
      "Dev website: test payments of ₪1 only.",
      "If you cancel, the plan runs to the end of the paid year, with no refund for the rest.",
      "The card was declined. Nothing was charged. You can try again.",
      "Set-up included: we'll email you to book your session.",
      "Cancelled. Your plan runs until … and won't renew.",
      "Next payment: … on ….",
+     "Add set-up: … once, for a 1-hour live session where we import your client list together and show you how to apply for card payments, plus 30 days of email supp…",
      "You have a set-up offer waiting.",
      "See the offer",
      "We couldn't confirm the payment. You won't be charged twice. We'll check it and email you.",
@@ -9262,13 +9330,13 @@ export const APP_PAGES: Record<string, AppPage> = {
      "… לחודש",
      "… בתשלום אחד לשנה",
      "בתשלום כל חודש",
-     "הוספת הקמה: … חד-פעמי, לפגישה חיה של שעה שבה נייבא יחד את רשימת הלקוחות ונראה איך מגישים בקשה לסליקת אשראי, ועוד 30 ימי תמיכה במייל (תשובה תוך 2 ימי עבודה). לא…",
      "אתר הפיתוח: תשלומי בדיקה של ₪1 בלבד.",
      "אם תבטלו, המנוי ממשיך עד סוף השנה ששולמה, בלי החזר על היתרה.",
      "הכרטיס נדחה. לא חויבתם. אפשר לנסות שוב.",
      "כולל הקמה: נשלח לכם מייל לקביעת הפגישה.",
      "המנוי בוטל. הוא פעיל עד … ולא יתחדש.",
      "התשלום הבא: … ב-….",
+     "הוספת הקמה: … חד-פעמי, לפגישה חיה של שעה שבה נייבא יחד את רשימת הלקוחות ונראה איך מגישים בקשה לסליקת אשראי, ועוד 30 ימי תמיכה במייל (תשובה תוך 2 ימי עבודה). לא…",
      "מחכה לכם הצעת הקמה.",
      "להצעה",
      "לא הצלחנו לאשר את התשלום. לא תחויבו פעמיים. נבדוק ונשלח לכם מייל.",
@@ -9332,6 +9400,43 @@ export const APP_PAGES: Record<string, AppPage> = {
      "בקרוב",
      "OpalSwift עדיין לא גובה תשלום חודשי דרך YPay. לחוג חודשי בחרו תשלום בסטודיו.",
      "אפשר להחליף את ספק התשלומים עד התשלום הראשון. אחרי זה, החלפה דורשת פנייה לתמיכה של OpalSwift."
+    ]
+   },
+   {
+    "part": "Platform help choice",
+    "shared": true,
+    "en": [
+     "No help for now",
+     "Help with one part: … a part",
+     "Help getting started",
+     "A 30-minute video session where we do that part with you. Not refunded after the session.",
+     "You'll never pay more than … in total.",
+     "Pick the parts you want. With none picked, you pay for the plan only.",
+     "Two or more parts? Full set-up covers all three for ….",
+     "Help booked: …. We'll email you to arrange it.",
+     "Two or more parts? Full set-up covers all three: … more.",
+     "Pay … with card •••• …"
+    ],
+    "he": [
+     "בלי עזרה כרגע",
+     "עזרה בחלק אחד: … לחלק",
+     "עזרה בהתחלה",
+     "פגישת וידאו של 30 דקות שבה נעשה את החלק הזה יחד איתכם. לא מוחזר אחרי הפגישה.",
+     "לא תשלמו יותר מ-… בסך הכול.",
+     "בוחרים את החלקים הרצויים. בלי בחירה, משלמים רק על המנוי.",
+     "שני חלקים או יותר? הקמה מלאה כוללת את שלושתם ב-….",
+     "העזרה הוזמנה: …. נשלח לכם מייל כדי לקבוע מועד.",
+     "שני חלקים או יותר? הקמה מלאה כוללת את שלושתם: עוד ….",
+     "לתשלום … בכרטיס •••• …"
+    ]
+   },
+   {
+    "part": "Powered by takbull",
+    "en": [
+     "Card payments and receipts powered by Takbull"
+    ],
+    "he": [
+     "תשלומי כרטיס וקבלות מופעלים על ידי Takbull"
     ]
    },
    {
@@ -10115,13 +10220,13 @@ export const APP_PAGES: Record<string, AppPage> = {
      "… a month",
      "… billed once a year",
      "Billed every month",
-     "Add set-up: … once, for a 1-hour live session where we import your client list together and show you how to apply for card payments, plus 30 days of email supp…",
      "Dev website: test payments of ₪1 only.",
      "If you cancel, the plan runs to the end of the paid year, with no refund for the rest.",
      "The card was declined. Nothing was charged. You can try again.",
      "Set-up included: we'll email you to book your session.",
      "Cancelled. Your plan runs until … and won't renew.",
      "Next payment: … on ….",
+     "Add set-up: … once, for a 1-hour live session where we import your client list together and show you how to apply for card payments, plus 30 days of email supp…",
      "You have a set-up offer waiting.",
      "See the offer",
      "We couldn't confirm the payment. You won't be charged twice. We'll check it and email you.",
@@ -10150,13 +10255,13 @@ export const APP_PAGES: Record<string, AppPage> = {
      "… לחודש",
      "… בתשלום אחד לשנה",
      "בתשלום כל חודש",
-     "הוספת הקמה: … חד-פעמי, לפגישה חיה של שעה שבה נייבא יחד את רשימת הלקוחות ונראה איך מגישים בקשה לסליקת אשראי, ועוד 30 ימי תמיכה במייל (תשובה תוך 2 ימי עבודה). לא…",
      "אתר הפיתוח: תשלומי בדיקה של ₪1 בלבד.",
      "אם תבטלו, המנוי ממשיך עד סוף השנה ששולמה, בלי החזר על היתרה.",
      "הכרטיס נדחה. לא חויבתם. אפשר לנסות שוב.",
      "כולל הקמה: נשלח לכם מייל לקביעת הפגישה.",
      "המנוי בוטל. הוא פעיל עד … ולא יתחדש.",
      "התשלום הבא: … ב-….",
+     "הוספת הקמה: … חד-פעמי, לפגישה חיה של שעה שבה נייבא יחד את רשימת הלקוחות ונראה איך מגישים בקשה לסליקת אשראי, ועוד 30 ימי תמיכה במייל (תשובה תוך 2 ימי עבודה). לא…",
      "מחכה לכם הצעת הקמה.",
      "להצעה",
      "לא הצלחנו לאשר את התשלום. לא תחויבו פעמיים. נבדוק ונשלח לכם מייל.",
@@ -10223,6 +10328,43 @@ export const APP_PAGES: Record<string, AppPage> = {
     ]
    },
    {
+    "part": "Platform help choice",
+    "shared": true,
+    "en": [
+     "No help for now",
+     "Help with one part: … a part",
+     "Help getting started",
+     "A 30-minute video session where we do that part with you. Not refunded after the session.",
+     "You'll never pay more than … in total.",
+     "Pick the parts you want. With none picked, you pay for the plan only.",
+     "Two or more parts? Full set-up covers all three for ….",
+     "Help booked: …. We'll email you to arrange it.",
+     "Two or more parts? Full set-up covers all three: … more.",
+     "Pay … with card •••• …"
+    ],
+    "he": [
+     "בלי עזרה כרגע",
+     "עזרה בחלק אחד: … לחלק",
+     "עזרה בהתחלה",
+     "פגישת וידאו של 30 דקות שבה נעשה את החלק הזה יחד איתכם. לא מוחזר אחרי הפגישה.",
+     "לא תשלמו יותר מ-… בסך הכול.",
+     "בוחרים את החלקים הרצויים. בלי בחירה, משלמים רק על המנוי.",
+     "שני חלקים או יותר? הקמה מלאה כוללת את שלושתם ב-….",
+     "העזרה הוזמנה: …. נשלח לכם מייל כדי לקבוע מועד.",
+     "שני חלקים או יותר? הקמה מלאה כוללת את שלושתם: עוד ….",
+     "לתשלום … בכרטיס •••• …"
+    ]
+   },
+   {
+    "part": "Powered by takbull",
+    "en": [
+     "Card payments and receipts powered by Takbull"
+    ],
+    "he": [
+     "תשלומי כרטיס וקבלות מופעלים על ידי Takbull"
+    ]
+   },
+   {
     "part": "Card payments waiting",
     "en": [
      "Your details are with UPay. Until card payments are on, take cash, cheque, Bit and bank transfer as usual.",
@@ -10268,18 +10410,25 @@ export const APP_PAGES: Record<string, AppPage> = {
      "The card was declined. Nothing was charged. You can try again.",
      "We couldn't confirm the payment. You won't be charged twice. We'll check it and email you.",
      "This offer has ended.",
+     "You already have that. Please pick another option.",
      "That didn't work. Try again.",
+     "Full set-up (usually …)",
+     "It's a 1-hour live session where we import your client list together and show you how to apply for card payments, plus 30 days of email support (answers within…",
+     "Help with one part (usually …): …",
+     "A 30-minute video session.",
      "Set-up offer",
      "There's no set-up offer for your studio.",
+     "Your help with one part costs … instead of …. We're refunding … to the card you paid with. We'll email you to arrange your session.",
      "Your set-up costs … instead of …. We're refunding … to the card you paid with. We'll email you to arrange your session.",
+     "Paid. We'll email you to arrange your 30-minute session.",
      "Paid. We'll email you to arrange your session.",
      "Thanks for letting us know. The offer is closed.",
      "Thanks.",
      "Did you manage on your own?",
      "Yes",
      "No",
-     "As one of our first paying studios, you can have set-up for … instead of ….",
-     "It's a 1-hour live session where we import your client list together and show you how to apply for card payments, plus 30 days of email support (answers within…",
+     "As one of our first paying studios, you can have one of these for ….",
+     "What would you like?",
      "The offer is open until ….",
      "Pay … with card •••• …",
      "No thanks"
@@ -10288,18 +10437,25 @@ export const APP_PAGES: Record<string, AppPage> = {
      "הכרטיס נדחה. לא חויבתם. אפשר לנסות שוב.",
      "לא הצלחנו לאשר את התשלום. לא תחויבו פעמיים. נבדוק ונשלח לכם מייל.",
      "ההצעה הסתיימה.",
+     "זה כבר קיים אצלכם. בחרו אפשרות אחרת.",
      "זה לא הצליח. כדאי לנסות שוב.",
+     "הקמה מלאה (בדרך כלל …)",
+     "זו פגישה חיה של שעה שבה נייבא יחד את רשימת הלקוחות ונראה איך מגישים בקשה לסליקת אשראי, ועוד 30 ימי תמיכה במייל (תשובה תוך 2 ימי עבודה).",
+     "עזרה בחלק אחד (בדרך כלל …): …",
+     "פגישת וידאו של 30 דקות.",
      "הצעת הקמה",
      "אין הצעת הקמה לעסק שלכם.",
+     "העזרה בחלק אחד עולה לכם … במקום …. אנחנו מחזירים … לכרטיס ששילמתם בו. נשלח לכם מייל כדי לקבוע את הפגישה.",
      "ההקמה עולה לכם … במקום …. אנחנו מחזירים … לכרטיס ששילמתם בו. נשלח לכם מייל כדי לקבוע את הפגישה.",
+     "שולם. נשלח לכם מייל כדי לקבוע את פגישת 30 הדקות.",
      "שולם. נשלח לכם מייל כדי לקבוע את הפגישה.",
      "תודה שעדכנתם. ההצעה נסגרה.",
      "תודה.",
      "הסתדרתם לבד?",
      "כן",
      "לא",
-     "כאחד העסקים הראשונים שמשלמים, אפשר לקבל את ההקמה ב-… במקום ….",
-     "זו פגישה חיה של שעה שבה נייבא יחד את רשימת הלקוחות ונראה איך מגישים בקשה לסליקת אשראי, ועוד 30 ימי תמיכה במייל (תשובה תוך 2 ימי עבודה).",
+     "כאחד העסקים הראשונים שמשלמים, אפשר לקבל אחת מהאפשרויות האלה ב-….",
+     "מה תרצו?",
      "ההצעה בתוקף עד ….",
      "לשלם … בכרטיס •••• …",
      "לא תודה"
@@ -10321,12 +10477,12 @@ export const APP_PAGES: Record<string, AppPage> = {
      "… a month",
      "… billed once a year",
      "Billed every month",
-     "Add set-up: … once, for a 1-hour live session where we import your client list together and show you how to apply for card payments, plus 30 days of email supp…",
      "Dev website: test payments of ₪1 only.",
      "If you cancel, the plan runs to the end of the paid year, with no refund for the rest.",
      "Set-up included: we'll email you to book your session.",
      "Cancelled. Your plan runs until … and won't renew.",
      "Next payment: … on ….",
+     "Add set-up: … once, for a 1-hour live session where we import your client list together and show you how to apply for card payments, plus 30 days of email supp…",
      "You have a set-up offer waiting.",
      "See the offer",
      "Add set-up and pay … with card •••• …",
@@ -10354,12 +10510,12 @@ export const APP_PAGES: Record<string, AppPage> = {
      "… לחודש",
      "… בתשלום אחד לשנה",
      "בתשלום כל חודש",
-     "הוספת הקמה: … חד-פעמי, לפגישה חיה של שעה שבה נייבא יחד את רשימת הלקוחות ונראה איך מגישים בקשה לסליקת אשראי, ועוד 30 ימי תמיכה במייל (תשובה תוך 2 ימי עבודה). לא…",
      "אתר הפיתוח: תשלומי בדיקה של ₪1 בלבד.",
      "אם תבטלו, המנוי ממשיך עד סוף השנה ששולמה, בלי החזר על היתרה.",
      "כולל הקמה: נשלח לכם מייל לקביעת הפגישה.",
      "המנוי בוטל. הוא פעיל עד … ולא יתחדש.",
      "התשלום הבא: … ב-….",
+     "הוספת הקמה: … חד-פעמי, לפגישה חיה של שעה שבה נייבא יחד את רשימת הלקוחות ונראה איך מגישים בקשה לסליקת אשראי, ועוד 30 ימי תמיכה במייל (תשובה תוך 2 ימי עבודה). לא…",
      "מחכה לכם הצעת הקמה.",
      "להצעה",
      "להוסיף הקמה ולשלם … בכרטיס •••• …",
@@ -10373,6 +10529,33 @@ export const APP_PAGES: Record<string, AppPage> = {
      "החלפת כרטיס",
      "השארת המנוי",
      "ביטול המנוי"
+    ]
+   },
+   {
+    "part": "Platform help choice",
+    "shared": true,
+    "en": [
+     "No help for now",
+     "Help with one part: … a part",
+     "Help getting started",
+     "A 30-minute video session where we do that part with you. Not refunded after the session.",
+     "You'll never pay more than … in total.",
+     "Pick the parts you want. With none picked, you pay for the plan only.",
+     "Two or more parts? Full set-up covers all three for ….",
+     "Help booked: …. We'll email you to arrange it.",
+     "Two or more parts? Full set-up covers all three: … more."
+    ],
+    "he": [
+     "בלי עזרה כרגע",
+     "עזרה בחלק אחד: … לחלק",
+     "עזרה בהתחלה",
+     "פגישת וידאו של 30 דקות שבה נעשה את החלק הזה יחד איתכם. לא מוחזר אחרי הפגישה.",
+     "לא תשלמו יותר מ-… בסך הכול.",
+     "בוחרים את החלקים הרצויים. בלי בחירה, משלמים רק על המנוי.",
+     "שני חלקים או יותר? הקמה מלאה כוללת את שלושתם ב-….",
+     "העזרה הוזמנה: …. נשלח לכם מייל כדי לקבוע מועד.",
+     "שני חלקים או יותר? הקמה מלאה כוללת את שלושתם: עוד ….",
+     "לתשלום … בכרטיס •••• …"
     ]
    }
   ]
@@ -10949,9 +11132,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "This email address belongs to the studio, so it isn't saved as an enquiry. Please send it from a different email address.",
      "Please check the highlighted questions.",
      "Please complete the security check.",
-     "News and offers (optional)",
-     "Powered by OpalSwift",
-     "(opens in a new tab)"
+     "News and offers (optional)"
     ],
     "he": [
      "תודה!",
@@ -10972,9 +11153,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "כתובת המייל הזו שייכת לסטודיו, ולכן היא לא נשמרת כפנייה. אפשר לשלוח עם כתובת מייל אחרת.",
      "נא לבדוק את השאלות המסומנות.",
      "יש להשלים את בדיקת האבטחה.",
-     "עדכונים והצעות (רשות)",
-     "מופעל על ידי OpalSwift",
-     "(נפתח בכרטיסייה חדשה)"
+     "עדכונים והצעות (רשות)"
     ]
    },
    {
@@ -10985,6 +11164,20 @@ export const APP_PAGES: Record<string, AppPage> = {
     ],
     "he": [
      "אנו משתמשים בפרטים שלכם רק לטיפול בפנייה ובהרשמה."
+    ]
+   },
+   {
+    "part": "Powered by opal swift",
+    "shared": true,
+    "en": [
+     "OpalSwift logo",
+     "Powered by OpalSwift",
+     "(opens in a new tab)"
+    ],
+    "he": [
+     "הלוגו של OpalSwift",
+     "מופעל על ידי OpalSwift",
+     "(נפתח בכרטיסייה חדשה)"
     ]
    },
    {
@@ -11028,8 +11221,9 @@ export const APP_PAGES: Record<string, AppPage> = {
      "We couldn't load the contract. Please refresh the page and try again.",
      "Could not load the form. Please refresh the page and try again.",
      "Could not confirm reading. Please try scrolling again.",
+     "This form is for a child. Please add the child's name and date of birth below, tick that you are their parent or guardian, then sign again.",
+     "Some details were not accepted. They are marked below. Please check them and sign again.",
      "This studio isn't ready to collect signatures yet. Please try again later or contact the studio.",
-     "Some details were not accepted. Please check them and try again.",
      "These details are correct",
      "A parent or guardian must sign",
      "… is under 18. Israeli law requires a parent or legal guardian to sign the form. Please ask a parent or guardian to log in and complete the enrolment.",
@@ -11050,10 +11244,11 @@ export const APP_PAGES: Record<string, AppPage> = {
      "לא הצלחנו לטעון את החוזה. נא לרענן את הדף ולנסות שוב.",
      "לא הצלחנו לטעון את הטופס. נא לרענן את העמוד ולנסות שוב.",
      "לא הצלחנו לאשר שהטופס נקרא. נסו לגלול אותו שוב.",
+     "הטופס הזה הוא עבור ילד או ילדה. נא להוסיף למטה את השם ותאריך הלידה, לסמן שאתם ההורה או האפוטרופוס, ולחתום שוב.",
+     "חלק מהפרטים לא התקבלו. הם מסומנים למטה. נא לבדוק אותם ולחתום שוב.",
      "הסטודיו עדיין לא מוכן לקבל חתימות. נסו שוב מאוחר יותר או פנו לסטודיו.",
-     "חלק מהפרטים לא התקבלו. נא לבדוק אותם ולנסות שוב.",
-     "הפרטים נכונים",
      "משהו השתבש. נסו שוב.",
+     "הפרטים נכונים",
      "נדרשת חתימת הורה או אפוטרופוס",
      "… מתחת לגיל 18. על פי חוק, הורה או אפוטרופוס חוקי צריך לחתום על הטופס. אנא בקשו מהורה להתחבר ולהשלים את ההרשמה.",
      "הטופס הזה בעברית: הסטודיו עוד לא הוסיף גרסה באנגלית.",
@@ -11284,9 +11479,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "Something went wrong sending your enquiry. Please try again.",
      "Please add a valid email address so the studio can reply to you.",
      "Please check the highlighted questions.",
-     "News and offers (optional)",
-     "Powered by OpalSwift",
-     "(opens in a new tab)"
+     "News and offers (optional)"
     ],
     "he": [
      "תודה!",
@@ -11304,7 +11497,19 @@ export const APP_PAGES: Record<string, AppPage> = {
      "משהו השתבש בשליחת הפנייה. נסו שוב.",
      "צריך להוסיף כתובת מייל תקינה, כדי שהסטודיו יוכל לחזור אליכם.",
      "נא לבדוק את השאלות המסומנות.",
-     "עדכונים והצעות (רשות)",
+     "עדכונים והצעות (רשות)"
+    ]
+   },
+   {
+    "part": "Powered by opal swift",
+    "shared": true,
+    "en": [
+     "OpalSwift logo",
+     "Powered by OpalSwift",
+     "(opens in a new tab)"
+    ],
+    "he": [
+     "הלוגו של OpalSwift",
      "מופעל על ידי OpalSwift",
      "(נפתח בכרטיסייה חדשה)"
     ]
@@ -11350,10 +11555,11 @@ export const APP_PAGES: Record<string, AppPage> = {
      "We couldn't load the contract. Please refresh the page and try again.",
      "Could not load the form. Please refresh the page and try again.",
      "Could not confirm reading. Please try scrolling again.",
+     "This form is for a child. Please add the child's name and date of birth below, tick that you are their parent or guardian, then sign again.",
+     "Some details were not accepted. They are marked below. Please check them and sign again.",
      "This studio isn't ready to collect signatures yet. Please try again later or contact the studio.",
-     "Some details were not accepted. Please check them and try again.",
-     "These details are correct",
      "Something went wrong. Please try again.",
+     "These details are correct",
      "A parent or guardian must sign",
      "… is under 18. Israeli law requires a parent or legal guardian to sign the form. Please ask a parent or guardian to log in and complete the enrolment.",
      "This form is in Hebrew: the studio hasn't added an English version.",
@@ -11373,10 +11579,11 @@ export const APP_PAGES: Record<string, AppPage> = {
      "לא הצלחנו לטעון את החוזה. נא לרענן את הדף ולנסות שוב.",
      "לא הצלחנו לטעון את הטופס. נא לרענן את העמוד ולנסות שוב.",
      "לא הצלחנו לאשר שהטופס נקרא. נסו לגלול אותו שוב.",
+     "הטופס הזה הוא עבור ילד או ילדה. נא להוסיף למטה את השם ותאריך הלידה, לסמן שאתם ההורה או האפוטרופוס, ולחתום שוב.",
+     "חלק מהפרטים לא התקבלו. הם מסומנים למטה. נא לבדוק אותם ולחתום שוב.",
      "הסטודיו עדיין לא מוכן לקבל חתימות. נסו שוב מאוחר יותר או פנו לסטודיו.",
-     "חלק מהפרטים לא התקבלו. נא לבדוק אותם ולנסות שוב.",
-     "הפרטים נכונים",
      "משהו השתבש. נסו שוב.",
+     "הפרטים נכונים",
      "נדרשת חתימת הורה או אפוטרופוס",
      "… מתחת לגיל 18. על פי חוק, הורה או אפוטרופוס חוקי צריך לחתום על הטופס. אנא בקשו מהורה להתחבר ולהשלים את ההרשמה.",
      "הטופס הזה בעברית: הסטודיו עוד לא הוסיף גרסה באנגלית.",
@@ -12277,9 +12484,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "This looks like it was typed by mistake. Please check your name and message, then send again.",
      "This email address belongs to the studio, so it isn't saved as an enquiry. Please send it from a different email address.",
      "Please check the highlighted questions.",
-     "Please complete the security check.",
-     "Powered by OpalSwift",
-     "(opens in a new tab)"
+     "Please complete the security check."
     ],
     "he": [
      "תודה!",
@@ -12299,9 +12504,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "נראה שמשהו הוקלד בטעות. כדאי לבדוק את השם וההודעה ולשלוח שוב.",
      "כתובת המייל הזו שייכת לסטודיו, ולכן היא לא נשמרת כפנייה. אפשר לשלוח עם כתובת מייל אחרת.",
      "נא לבדוק את השאלות המסומנות.",
-     "יש להשלים את בדיקת האבטחה.",
-     "מופעל על ידי OpalSwift",
-     "(נפתח בכרטיסייה חדשה)"
+     "יש להשלים את בדיקת האבטחה."
     ]
    },
    {
@@ -12373,6 +12576,20 @@ export const APP_PAGES: Record<string, AppPage> = {
     ]
    },
    {
+    "part": "Powered by opal swift",
+    "shared": true,
+    "en": [
+     "OpalSwift logo",
+     "Powered by OpalSwift",
+     "(opens in a new tab)"
+    ],
+    "he": [
+     "הלוגו של OpalSwift",
+     "מופעל על ידי OpalSwift",
+     "(נפתח בכרטיסייה חדשה)"
+    ]
+   },
+   {
     "part": "Trial waiver",
     "shared": true,
     "en": [
@@ -12413,8 +12630,9 @@ export const APP_PAGES: Record<string, AppPage> = {
      "We couldn't load the contract. Please refresh the page and try again.",
      "Could not load the form. Please refresh the page and try again.",
      "Could not confirm reading. Please try scrolling again.",
+     "This form is for a child. Please add the child's name and date of birth below, tick that you are their parent or guardian, then sign again.",
+     "Some details were not accepted. They are marked below. Please check them and sign again.",
      "This studio isn't ready to collect signatures yet. Please try again later or contact the studio.",
-     "Some details were not accepted. Please check them and try again.",
      "These details are correct",
      "A parent or guardian must sign",
      "… is under 18. Israeli law requires a parent or legal guardian to sign the form. Please ask a parent or guardian to log in and complete the enrolment.",
@@ -12435,8 +12653,9 @@ export const APP_PAGES: Record<string, AppPage> = {
      "לא הצלחנו לטעון את החוזה. נא לרענן את הדף ולנסות שוב.",
      "לא הצלחנו לטעון את הטופס. נא לרענן את העמוד ולנסות שוב.",
      "לא הצלחנו לאשר שהטופס נקרא. נסו לגלול אותו שוב.",
+     "הטופס הזה הוא עבור ילד או ילדה. נא להוסיף למטה את השם ותאריך הלידה, לסמן שאתם ההורה או האפוטרופוס, ולחתום שוב.",
+     "חלק מהפרטים לא התקבלו. הם מסומנים למטה. נא לבדוק אותם ולחתום שוב.",
      "הסטודיו עדיין לא מוכן לקבל חתימות. נסו שוב מאוחר יותר או פנו לסטודיו.",
-     "חלק מהפרטים לא התקבלו. נא לבדוק אותם ולנסות שוב.",
      "הפרטים נכונים",
      "נדרשת חתימת הורה או אפוטרופוס",
      "… מתחת לגיל 18. על פי חוק, הורה או אפוטרופוס חוקי צריך לחתום על הטופס. אנא בקשו מהורה להתחבר ולהשלים את ההרשמה.",
@@ -13041,8 +13260,9 @@ export const APP_PAGES: Record<string, AppPage> = {
      "We couldn't load the contract. Please refresh the page and try again.",
      "Could not load the form. Please refresh the page and try again.",
      "Could not confirm reading. Please try scrolling again.",
+     "This form is for a child. Please add the child's name and date of birth below, tick that you are their parent or guardian, then sign again.",
+     "Some details were not accepted. They are marked below. Please check them and sign again.",
      "This studio isn't ready to collect signatures yet. Please try again later or contact the studio.",
-     "Some details were not accepted. Please check them and try again.",
      "These details are correct",
      "A parent or guardian must sign",
      "… is under 18. Israeli law requires a parent or legal guardian to sign the form. Please ask a parent or guardian to log in and complete the enrolment.",
@@ -13063,8 +13283,9 @@ export const APP_PAGES: Record<string, AppPage> = {
      "לא הצלחנו לטעון את החוזה. נא לרענן את הדף ולנסות שוב.",
      "לא הצלחנו לטעון את הטופס. נא לרענן את העמוד ולנסות שוב.",
      "לא הצלחנו לאשר שהטופס נקרא. נסו לגלול אותו שוב.",
+     "הטופס הזה הוא עבור ילד או ילדה. נא להוסיף למטה את השם ותאריך הלידה, לסמן שאתם ההורה או האפוטרופוס, ולחתום שוב.",
+     "חלק מהפרטים לא התקבלו. הם מסומנים למטה. נא לבדוק אותם ולחתום שוב.",
      "הסטודיו עדיין לא מוכן לקבל חתימות. נסו שוב מאוחר יותר או פנו לסטודיו.",
-     "חלק מהפרטים לא התקבלו. נא לבדוק אותם ולנסות שוב.",
      "הפרטים נכונים",
      "נדרשת חתימת הורה או אפוטרופוס",
      "… מתחת לגיל 18. על פי חוק, הורה או אפוטרופוס חוקי צריך לחתום על הטופס. אנא בקשו מהורה להתחבר ולהשלים את ההרשמה.",
@@ -13494,7 +13715,8 @@ export const APP_PAGES: Record<string, AppPage> = {
      "We couldn't load the contract. Please refresh the page and try again.",
      "Could not load the form. Please refresh the page and try again.",
      "Could not confirm reading. Please try scrolling again.",
-     "Some details were not accepted. Please check them and try again.",
+     "This form is for a child. Please add the child's name and date of birth below, tick that you are their parent or guardian, then sign again.",
+     "Some details were not accepted. They are marked below. Please check them and sign again.",
      "These details are correct",
      "A parent or guardian must sign",
      "… is under 18. Israeli law requires a parent or legal guardian to sign the form. Please ask a parent or guardian to log in and complete the enrolment.",
@@ -13515,7 +13737,8 @@ export const APP_PAGES: Record<string, AppPage> = {
      "לא הצלחנו לטעון את החוזה. נא לרענן את הדף ולנסות שוב.",
      "לא הצלחנו לטעון את הטופס. נא לרענן את העמוד ולנסות שוב.",
      "לא הצלחנו לאשר שהטופס נקרא. נסו לגלול אותו שוב.",
-     "חלק מהפרטים לא התקבלו. נא לבדוק אותם ולנסות שוב.",
+     "הטופס הזה הוא עבור ילד או ילדה. נא להוסיף למטה את השם ותאריך הלידה, לסמן שאתם ההורה או האפוטרופוס, ולחתום שוב.",
+     "חלק מהפרטים לא התקבלו. הם מסומנים למטה. נא לבדוק אותם ולחתום שוב.",
      "הפרטים נכונים",
      "נדרשת חתימת הורה או אפוטרופוס",
      "… מתחת לגיל 18. על פי חוק, הורה או אפוטרופוס חוקי צריך לחתום על הטופס. אנא בקשו מהורה להתחבר ולהשלים את ההרשמה.",
@@ -13769,10 +13992,11 @@ export const APP_PAGES: Record<string, AppPage> = {
      "We couldn't load the contract. Please refresh the page and try again.",
      "Could not load the form. Please refresh the page and try again.",
      "Could not confirm reading. Please try scrolling again.",
+     "This form is for a child. Please add the child's name and date of birth below, tick that you are their parent or guardian, then sign again.",
+     "Some details were not accepted. They are marked below. Please check them and sign again.",
      "This studio isn't ready to collect signatures yet. Please try again later or contact the studio.",
-     "Some details were not accepted. Please check them and try again.",
-     "These details are correct",
      "Something went wrong. Please try again.",
+     "These details are correct",
      "A parent or guardian must sign",
      "… is under 18. Israeli law requires a parent or legal guardian to sign the form. Please ask a parent or guardian to log in and complete the enrolment.",
      "This form is in Hebrew: the studio hasn't added an English version.",
@@ -13792,10 +14016,11 @@ export const APP_PAGES: Record<string, AppPage> = {
      "לא הצלחנו לטעון את החוזה. נא לרענן את הדף ולנסות שוב.",
      "לא הצלחנו לטעון את הטופס. נא לרענן את העמוד ולנסות שוב.",
      "לא הצלחנו לאשר שהטופס נקרא. נסו לגלול אותו שוב.",
+     "הטופס הזה הוא עבור ילד או ילדה. נא להוסיף למטה את השם ותאריך הלידה, לסמן שאתם ההורה או האפוטרופוס, ולחתום שוב.",
+     "חלק מהפרטים לא התקבלו. הם מסומנים למטה. נא לבדוק אותם ולחתום שוב.",
      "הסטודיו עדיין לא מוכן לקבל חתימות. נסו שוב מאוחר יותר או פנו לסטודיו.",
-     "חלק מהפרטים לא התקבלו. נא לבדוק אותם ולנסות שוב.",
-     "הפרטים נכונים",
      "משהו השתבש. נסו שוב.",
+     "הפרטים נכונים",
      "נדרשת חתימת הורה או אפוטרופוס",
      "… מתחת לגיל 18. על פי חוק, הורה או אפוטרופוס חוקי צריך לחתום על הטופס. אנא בקשו מהורה להתחבר ולהשלים את ההרשמה.",
      "הטופס הזה בעברית: הסטודיו עוד לא הוסיף גרסה באנגלית.",
@@ -14128,9 +14353,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "This email address belongs to the studio, so it isn't saved as an enquiry. Please send it from a different email address.",
      "Please check the highlighted questions.",
      "Please complete the security check.",
-     "News and offers (optional)",
-     "Powered by OpalSwift",
-     "(opens in a new tab)"
+     "News and offers (optional)"
     ],
     "he": [
      "תודה!",
@@ -14151,9 +14374,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "כתובת המייל הזו שייכת לסטודיו, ולכן היא לא נשמרת כפנייה. אפשר לשלוח עם כתובת מייל אחרת.",
      "נא לבדוק את השאלות המסומנות.",
      "יש להשלים את בדיקת האבטחה.",
-     "עדכונים והצעות (רשות)",
-     "מופעל על ידי OpalSwift",
-     "(נפתח בכרטיסייה חדשה)"
+     "עדכונים והצעות (רשות)"
     ]
    },
    {
@@ -14164,6 +14385,20 @@ export const APP_PAGES: Record<string, AppPage> = {
     ],
     "he": [
      "אנו משתמשים בפרטים שלכם רק לטיפול בפנייה ובהרשמה."
+    ]
+   },
+   {
+    "part": "Powered by opal swift",
+    "shared": true,
+    "en": [
+     "OpalSwift logo",
+     "Powered by OpalSwift",
+     "(opens in a new tab)"
+    ],
+    "he": [
+     "הלוגו של OpalSwift",
+     "מופעל על ידי OpalSwift",
+     "(נפתח בכרטיסייה חדשה)"
     ]
    },
    {
@@ -14207,10 +14442,11 @@ export const APP_PAGES: Record<string, AppPage> = {
      "We couldn't load the contract. Please refresh the page and try again.",
      "Could not load the form. Please refresh the page and try again.",
      "Could not confirm reading. Please try scrolling again.",
+     "This form is for a child. Please add the child's name and date of birth below, tick that you are their parent or guardian, then sign again.",
+     "Some details were not accepted. They are marked below. Please check them and sign again.",
      "This studio isn't ready to collect signatures yet. Please try again later or contact the studio.",
-     "Some details were not accepted. Please check them and try again.",
-     "These details are correct",
      "Something went wrong. Please try again.",
+     "These details are correct",
      "A parent or guardian must sign",
      "… is under 18. Israeli law requires a parent or legal guardian to sign the form. Please ask a parent or guardian to log in and complete the enrolment.",
      "This form is in Hebrew: the studio hasn't added an English version.",
@@ -14230,10 +14466,11 @@ export const APP_PAGES: Record<string, AppPage> = {
      "לא הצלחנו לטעון את החוזה. נא לרענן את הדף ולנסות שוב.",
      "לא הצלחנו לטעון את הטופס. נא לרענן את העמוד ולנסות שוב.",
      "לא הצלחנו לאשר שהטופס נקרא. נסו לגלול אותו שוב.",
+     "הטופס הזה הוא עבור ילד או ילדה. נא להוסיף למטה את השם ותאריך הלידה, לסמן שאתם ההורה או האפוטרופוס, ולחתום שוב.",
+     "חלק מהפרטים לא התקבלו. הם מסומנים למטה. נא לבדוק אותם ולחתום שוב.",
      "הסטודיו עדיין לא מוכן לקבל חתימות. נסו שוב מאוחר יותר או פנו לסטודיו.",
-     "חלק מהפרטים לא התקבלו. נא לבדוק אותם ולנסות שוב.",
-     "הפרטים נכונים",
      "משהו השתבש. נסו שוב.",
+     "הפרטים נכונים",
      "נדרשת חתימת הורה או אפוטרופוס",
      "… מתחת לגיל 18. על פי חוק, הורה או אפוטרופוס חוקי צריך לחתום על הטופס. אנא בקשו מהורה להתחבר ולהשלים את ההרשמה.",
      "הטופס הזה בעברית: הסטודיו עוד לא הוסיף גרסה באנגלית.",
@@ -14294,9 +14531,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "This email address belongs to the studio, so it isn't saved as an enquiry. Please send it from a different email address.",
      "Please check the highlighted questions.",
      "Please complete the security check.",
-     "News and offers (optional)",
-     "Powered by OpalSwift",
-     "(opens in a new tab)"
+     "News and offers (optional)"
     ],
     "he": [
      "תודה!",
@@ -14317,9 +14552,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "כתובת המייל הזו שייכת לסטודיו, ולכן היא לא נשמרת כפנייה. אפשר לשלוח עם כתובת מייל אחרת.",
      "נא לבדוק את השאלות המסומנות.",
      "יש להשלים את בדיקת האבטחה.",
-     "עדכונים והצעות (רשות)",
-     "מופעל על ידי OpalSwift",
-     "(נפתח בכרטיסייה חדשה)"
+     "עדכונים והצעות (רשות)"
     ]
    },
    {
@@ -14330,6 +14563,20 @@ export const APP_PAGES: Record<string, AppPage> = {
     ],
     "he": [
      "אנו משתמשים בפרטים שלכם רק לטיפול בפנייה ובהרשמה."
+    ]
+   },
+   {
+    "part": "Powered by opal swift",
+    "shared": true,
+    "en": [
+     "OpalSwift logo",
+     "Powered by OpalSwift",
+     "(opens in a new tab)"
+    ],
+    "he": [
+     "הלוגו של OpalSwift",
+     "מופעל על ידי OpalSwift",
+     "(נפתח בכרטיסייה חדשה)"
     ]
    },
    {
@@ -14373,10 +14620,11 @@ export const APP_PAGES: Record<string, AppPage> = {
      "We couldn't load the contract. Please refresh the page and try again.",
      "Could not load the form. Please refresh the page and try again.",
      "Could not confirm reading. Please try scrolling again.",
+     "This form is for a child. Please add the child's name and date of birth below, tick that you are their parent or guardian, then sign again.",
+     "Some details were not accepted. They are marked below. Please check them and sign again.",
      "This studio isn't ready to collect signatures yet. Please try again later or contact the studio.",
-     "Some details were not accepted. Please check them and try again.",
-     "These details are correct",
      "Something went wrong. Please try again.",
+     "These details are correct",
      "A parent or guardian must sign",
      "… is under 18. Israeli law requires a parent or legal guardian to sign the form. Please ask a parent or guardian to log in and complete the enrolment.",
      "This form is in Hebrew: the studio hasn't added an English version.",
@@ -14396,10 +14644,11 @@ export const APP_PAGES: Record<string, AppPage> = {
      "לא הצלחנו לטעון את החוזה. נא לרענן את הדף ולנסות שוב.",
      "לא הצלחנו לטעון את הטופס. נא לרענן את העמוד ולנסות שוב.",
      "לא הצלחנו לאשר שהטופס נקרא. נסו לגלול אותו שוב.",
+     "הטופס הזה הוא עבור ילד או ילדה. נא להוסיף למטה את השם ותאריך הלידה, לסמן שאתם ההורה או האפוטרופוס, ולחתום שוב.",
+     "חלק מהפרטים לא התקבלו. הם מסומנים למטה. נא לבדוק אותם ולחתום שוב.",
      "הסטודיו עדיין לא מוכן לקבל חתימות. נסו שוב מאוחר יותר או פנו לסטודיו.",
-     "חלק מהפרטים לא התקבלו. נא לבדוק אותם ולנסות שוב.",
-     "הפרטים נכונים",
      "משהו השתבש. נסו שוב.",
+     "הפרטים נכונים",
      "נדרשת חתימת הורה או אפוטרופוס",
      "… מתחת לגיל 18. על פי חוק, הורה או אפוטרופוס חוקי צריך לחתום על הטופס. אנא בקשו מהורה להתחבר ולהשלים את ההרשמה.",
      "הטופס הזה בעברית: הסטודיו עוד לא הוסיף גרסה באנגלית.",
@@ -15108,9 +15357,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "This looks like it was typed by mistake. Please check your name and message, then send again.",
      "This email address belongs to the studio, so it isn't saved as an enquiry. Please send it from a different email address.",
      "Please check the highlighted questions.",
-     "News and offers (optional)",
-     "Powered by OpalSwift",
-     "(opens in a new tab)"
+     "News and offers (optional)"
     ],
     "he": [
      "תודה!",
@@ -15130,7 +15377,19 @@ export const APP_PAGES: Record<string, AppPage> = {
      "נראה שמשהו הוקלד בטעות. כדאי לבדוק את השם וההודעה ולשלוח שוב.",
      "כתובת המייל הזו שייכת לסטודיו, ולכן היא לא נשמרת כפנייה. אפשר לשלוח עם כתובת מייל אחרת.",
      "נא לבדוק את השאלות המסומנות.",
-     "עדכונים והצעות (רשות)",
+     "עדכונים והצעות (רשות)"
+    ]
+   },
+   {
+    "part": "Powered by opal swift",
+    "shared": true,
+    "en": [
+     "OpalSwift logo",
+     "Powered by OpalSwift",
+     "(opens in a new tab)"
+    ],
+    "he": [
+     "הלוגו של OpalSwift",
      "מופעל על ידי OpalSwift",
      "(נפתח בכרטיסייה חדשה)"
     ]
@@ -15176,10 +15435,11 @@ export const APP_PAGES: Record<string, AppPage> = {
      "We couldn't load the contract. Please refresh the page and try again.",
      "Could not load the form. Please refresh the page and try again.",
      "Could not confirm reading. Please try scrolling again.",
+     "This form is for a child. Please add the child's name and date of birth below, tick that you are their parent or guardian, then sign again.",
+     "Some details were not accepted. They are marked below. Please check them and sign again.",
      "This studio isn't ready to collect signatures yet. Please try again later or contact the studio.",
-     "Some details were not accepted. Please check them and try again.",
-     "These details are correct",
      "Something went wrong. Please try again.",
+     "These details are correct",
      "A parent or guardian must sign",
      "… is under 18. Israeli law requires a parent or legal guardian to sign the form. Please ask a parent or guardian to log in and complete the enrolment.",
      "This form is in Hebrew: the studio hasn't added an English version.",
@@ -15199,10 +15459,11 @@ export const APP_PAGES: Record<string, AppPage> = {
      "לא הצלחנו לטעון את החוזה. נא לרענן את הדף ולנסות שוב.",
      "לא הצלחנו לטעון את הטופס. נא לרענן את העמוד ולנסות שוב.",
      "לא הצלחנו לאשר שהטופס נקרא. נסו לגלול אותו שוב.",
+     "הטופס הזה הוא עבור ילד או ילדה. נא להוסיף למטה את השם ותאריך הלידה, לסמן שאתם ההורה או האפוטרופוס, ולחתום שוב.",
+     "חלק מהפרטים לא התקבלו. הם מסומנים למטה. נא לבדוק אותם ולחתום שוב.",
      "הסטודיו עדיין לא מוכן לקבל חתימות. נסו שוב מאוחר יותר או פנו לסטודיו.",
-     "חלק מהפרטים לא התקבלו. נא לבדוק אותם ולנסות שוב.",
-     "הפרטים נכונים",
      "משהו השתבש. נסו שוב.",
+     "הפרטים נכונים",
      "נדרשת חתימת הורה או אפוטרופוס",
      "… מתחת לגיל 18. על פי חוק, הורה או אפוטרופוס חוקי צריך לחתום על הטופס. אנא בקשו מהורה להתחבר ולהשלים את ההרשמה.",
      "הטופס הזה בעברית: הסטודיו עוד לא הוסיף גרסה באנגלית.",
@@ -15559,10 +15820,11 @@ export const APP_PAGES: Record<string, AppPage> = {
      "We couldn't load the contract. Please refresh the page and try again.",
      "Could not load the form. Please refresh the page and try again.",
      "Could not confirm reading. Please try scrolling again.",
+     "This form is for a child. Please add the child's name and date of birth below, tick that you are their parent or guardian, then sign again.",
+     "Some details were not accepted. They are marked below. Please check them and sign again.",
      "This studio isn't ready to collect signatures yet. Please try again later or contact the studio.",
-     "Some details were not accepted. Please check them and try again.",
-     "These details are correct",
      "Something went wrong. Please try again.",
+     "These details are correct",
      "A parent or guardian must sign",
      "… is under 18. Israeli law requires a parent or legal guardian to sign the form. Please ask a parent or guardian to log in and complete the enrolment.",
      "This form is in Hebrew: the studio hasn't added an English version.",
@@ -15582,10 +15844,11 @@ export const APP_PAGES: Record<string, AppPage> = {
      "לא הצלחנו לטעון את החוזה. נא לרענן את הדף ולנסות שוב.",
      "לא הצלחנו לטעון את הטופס. נא לרענן את העמוד ולנסות שוב.",
      "לא הצלחנו לאשר שהטופס נקרא. נסו לגלול אותו שוב.",
+     "הטופס הזה הוא עבור ילד או ילדה. נא להוסיף למטה את השם ותאריך הלידה, לסמן שאתם ההורה או האפוטרופוס, ולחתום שוב.",
+     "חלק מהפרטים לא התקבלו. הם מסומנים למטה. נא לבדוק אותם ולחתום שוב.",
      "הסטודיו עדיין לא מוכן לקבל חתימות. נסו שוב מאוחר יותר או פנו לסטודיו.",
-     "חלק מהפרטים לא התקבלו. נא לבדוק אותם ולנסות שוב.",
-     "הפרטים נכונים",
      "משהו השתבש. נסו שוב.",
+     "הפרטים נכונים",
      "נדרשת חתימת הורה או אפוטרופוס",
      "… מתחת לגיל 18. על פי חוק, הורה או אפוטרופוס חוקי צריך לחתום על הטופס. אנא בקשו מהורה להתחבר ולהשלים את ההרשמה.",
      "הטופס הזה בעברית: הסטודיו עוד לא הוסיף גרסה באנגלית.",

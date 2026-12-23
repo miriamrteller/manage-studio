@@ -12,6 +12,7 @@ import {
   type MyStudioSubscription,
 } from '@/services/platformPlan';
 import { Link } from 'react-router-dom';
+import { HelpChoice, HelpPartsLater, type HelpChoiceValue } from '@/features/settings/components/PlatformHelpChoice';
 import { isDevSite } from '@/lib/devStudioPicker';
 import { useTenant } from '@/hooks/useTenant';
 import { functionInvokeErrorMessage } from '@/lib/parseFunctionInvokeError';
@@ -24,6 +25,7 @@ import {
   PLAN_INTERVALS,
   PLAN_PRICE_AGOROT,
   PLAN_YEARLY_PER_MONTH_AGOROT,
+  parseHelpParts,
   PLATFORM_PRICES_LIVE,
   planPaymentAgorot,
   SETUP_FEE_AGOROT,
@@ -117,16 +119,18 @@ function ChoosePlan({ s, returned }: { s: MyStudioSubscription | null; returned:
   const { t } = useTranslation();
   const f = useFormat();
   const [interval, setBill] = useState<PlanInterval>('year');
-  const [withSetup, setWithSetup] = useState(false);
+  const [help, setHelp] = useState<HelpChoiceValue>({ kind: 'none', parts: [] });
+  const withSetup = help.kind === 'full';
+  const helpParts = help.kind === 'part' ? help.parts : [];
   const [error, setError] = useState<string | null>(null);
 
   const trialEnds = s?.trial_ends_at && Date.parse(s.trial_ends_at) > Date.now() ? s.trial_ends_at : null;
   const override = s?.monthly_amount_agorot ?? null;
-  const pay = firstPaymentAgorot(interval, withSetup, { overrideAgorot: override });
+  const pay = firstPaymentAgorot(interval, withSetup, { overrideAgorot: override, helpParts });
 
   const start = useMutation({
     mutationFn: async () => {
-      const { body, error: invokeError } = await startPlanPayment({ interval, withSetup });
+      const { body, error: invokeError } = await startPlanPayment({ interval, withSetup, helpParts });
       if (body?.ok === true && typeof body.url === 'string') return body.url as string;
       if (body?.code === 'already_paid') throw new Error(t('settings.platform_plan.already_paid'));
       if (body?.code === 'not_set_up') throw new Error(t('settings.platform_plan.not_set_up'));
@@ -170,10 +174,7 @@ function ChoosePlan({ s, returned }: { s: MyStudioSubscription | null; returned:
           <p className="text-sm text-muted-foreground">{t('settings.platform_plan.billed_monthly')}</p>
         </div>
       )}
-      <label className="flex items-start gap-2 text-sm">
-        <input type="checkbox" className="mt-1" checked={withSetup} onChange={(e) => setWithSetup(e.target.checked)} />
-        <span>{t('settings.platform_plan.setup_option', { price: f.money(SETUP_FEE_AGOROT) })}</span>
-      </label>
+      <HelpChoice value={help} onChange={setHelp} />
       {!PLATFORM_PRICES_LIVE && <p className="text-xs text-muted-foreground">{t('settings.platform_plan.test_amounts')}</p>}
       {status && <p className="text-sm text-muted-foreground" role="status">{status}</p>}
       {error && <p className="text-sm text-destructive" role="alert">{error}</p>}
@@ -281,9 +282,13 @@ function CurrentPlan({ s, returned }: { s: MyStudioSubscription; returned: Retur
               addSetup.mutate();
             }}
           >
-            {t('settings.platform_plan.add_setup', { amount: f.money(setupChargeAgorot()), last4: s.card_last4 ?? '' })}
+            {t('settings.platform_plan.add_setup', { amount: f.money(setupChargeAgorot({ paidForHelpAgorot: s.help_paid_agorot ?? 0 })), last4: s.card_last4 ?? '' })}
           </Button>
         </div>
+      )}
+
+      {!s.setup_included && (
+        <HelpPartsLater owned={parseHelpParts(s.help_parts ?? [])} paidForHelpAgorot={s.help_paid_agorot ?? 0} last4={s.card_last4 ?? ''} onPaid={refresh} />
       )}
 
       {!cancelled && interval === 'month' && nextDay && (
