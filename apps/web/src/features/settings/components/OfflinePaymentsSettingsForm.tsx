@@ -30,15 +30,22 @@ import { friendlyError } from '@/lib/userError';
 import { queryKeys } from '@/lib/queryKeys';
 export const OFFLINE_PAYMENTS = 'offline';
 /** Every online provider a studio may have stored; `mock` is never offered. */
-export const ONLINE_PAYMENT_PROVIDERS = ['grow', 'icount', 'invoice4u', 'ypay', 'tranzila'] as const;
+export const ONLINE_PAYMENT_PROVIDERS = ['takbull', 'ypay', 'grow', 'icount', 'invoice4u', 'tranzila'] as const;
 
 /**
- * Pure: the online providers to list. Unfinished ones (iCount, Tranzila) are not offered as a
- * new choice; a studio that already uses one still sees it, so the form shows what is stored.
+ * Online providers listed for every studio (owner 23 Dec 2026: Takbull is the default, YPay is
+ * for a studio's existing account). Grow and Invoice4U are no longer offered, and iCount and
+ * Tranzila are not finished.
+ */
+export const LISTED_ONLINE_PAYMENT_PROVIDERS = ['takbull', 'ypay'] as const;
+
+/**
+ * Pure: the online providers to list. Only Takbull and YPay, plus the studio's saved provider
+ * when it is another one, so the form always shows what is stored (never a different name).
  */
 export function onlinePaymentChoices(savedProvider: string | null | undefined): string[] {
   return ONLINE_PAYMENT_PROVIDERS.filter(
-    (slug) => !isUnfinishedPaymentProvider(slug) || slug === savedProvider,
+    (slug) => (LISTED_ONLINE_PAYMENT_PROVIDERS as readonly string[]).includes(slug) || slug === savedProvider,
   );
 }
 const MAX_INSTRUCTIONS = 2000;
@@ -100,7 +107,7 @@ export function OfflinePaymentsSettingsForm() {
   // Projects (Settings › Business), not the business type: the project pay-link note.
   const { projects } = useWorkModes();
   const hasPayment = useTenantHasPayment(tenant?.id);
-  const savedProvider = tenant?.payment_provider ?? 'grow';
+  const savedProvider = tenant?.payment_provider ?? OFFLINE_PAYMENTS;
   const savedInstructions = tenant?.offline_payment_instructions ?? '';
   const savedOffline = savedProvider === OFFLINE_PAYMENTS;
   const locked =

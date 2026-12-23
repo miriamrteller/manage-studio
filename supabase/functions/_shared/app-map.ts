@@ -8861,7 +8861,7 @@ export const APP_PAGES: Record<string, AppPage> = {
    {
     "part": "Invoicing toggle form",
     "en": [
-     "This invoicing service cannot issue documents for the way customers pay now. Grow, iCount and Invoice4U only issue documents with their own card payments; YPay…",
+     "This invoicing service can't issue documents for the way customers pay now. Choose another service, or turn tax documents off.",
      "Tax document setting saved.",
      "Tax documents",
      "Whether the app issues a receipt or invoice for every payment through your invoicing provider.",
@@ -8877,7 +8877,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "Invoicing is off. If the studio is a registered business, it must issue its own receipts for every payment."
     ],
     "he": [
-     "שירות החשבוניות הזה לא יכול להפיק מסמכים לאופן שבו הלקוחות משלמים עכשיו. Grow,‏ iCount ו‑Invoice4U מפיקים מסמכים רק עם תשלומי הכרטיס שלהם; YPay עובד עם תשלומי …",
+     "שירות החשבוניות הזה לא יכול להפיק מסמכים לאופן שבו הלקוחות משלמים עכשיו. בחרו שירות אחר, או כבו את מסמכי המס.",
      "הגדרת מסמכי המס נשמרה.",
      "מסמכי מס",
      "האם האפליקציה מוציאה קבלה או חשבונית על כל תשלום דרך ספק החשבוניות שלכם.",
@@ -9312,7 +9312,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "We drafted this from your studio details. Add your bank details and edit as needed.",
      "Shown on the enrolment page and in payment reminders. Write it in the language your parents read.",
      "If the studio is a registered business, it must issue its own receipts for every payment.",
-     "Online deposit and balance links for your jobs work with YPay or Grow. With this provider, clients see a note asking them to pay you directly."
+     "Online deposit and balance links for your jobs work with Takbull or YPay. With this provider, clients see a note asking them to pay you directly."
     ],
     "he": [
      "שירות החשבוניות שלכם לא יכול להפיק מסמכים לאמצעי התשלום הזה. כדי לשנות, קודם כבו את מסמכי המס (או בחרו חשבונית ירוקה) תחת מסמכי מס, שמרו כאן את אמצעי התשלום הח…",
@@ -9328,7 +9328,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "ניסחנו את זה מפרטי הסטודיו שלך. כדאי להוסיף את פרטי חשבון הבנק ולערוך לפי הצורך.",
      "מוצג בעמוד ההרשמה ובתזכורות תשלום. כתבו בשפה שההורים קוראים.",
      "אם הסטודיו הוא עסק רשום, עליו להוציא קבלות בעצמו על כל תשלום.",
-     "קישורי תשלום אונליין למקדמה ולתשלום הסופי של עבודות עובדים עם YPay או Grow. עם הספק הזה, הלקוחות יראו הודעה שמבקשת לשלם לכם ישירות."
+     "קישורי תשלום אונליין למקדמה ולתשלום הסופי של עבודות עובדים עם תקבול או YPay. עם הספק הזה, הלקוחות יראו הודעה שמבקשת לשלם לכם ישירות."
     ]
    },
    {
@@ -10168,7 +10168,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "We drafted this from your studio details. Add your bank details and edit as needed.",
      "Shown on the enrolment page and in payment reminders. Write it in the language your parents read.",
      "If the studio is a registered business, it must issue its own receipts for every payment.",
-     "Online deposit and balance links for your jobs work with YPay or Grow. With this provider, clients see a note asking them to pay you directly."
+     "Online deposit and balance links for your jobs work with Takbull or YPay. With this provider, clients see a note asking them to pay you directly."
     ],
     "he": [
      "שירות החשבוניות שלכם לא יכול להפיק מסמכים לאמצעי התשלום הזה. כדי לשנות, קודם כבו את מסמכי המס (או בחרו חשבונית ירוקה) תחת מסמכי מס, שמרו כאן את אמצעי התשלום הח…",
@@ -10184,7 +10184,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "ניסחנו את זה מפרטי הסטודיו שלך. כדאי להוסיף את פרטי חשבון הבנק ולערוך לפי הצורך.",
      "מוצג בעמוד ההרשמה ובתזכורות תשלום. כתבו בשפה שההורים קוראים.",
      "אם הסטודיו הוא עסק רשום, עליו להוציא קבלות בעצמו על כל תשלום.",
-     "קישורי תשלום אונליין למקדמה ולתשלום הסופי של עבודות עובדים עם YPay או Grow. עם הספק הזה, הלקוחות יראו הודעה שמבקשת לשלם לכם ישירות."
+     "קישורי תשלום אונליין למקדמה ולתשלום הסופי של עבודות עובדים עם תקבול או YPay. עם הספק הזה, הלקוחות יראו הודעה שמבקשת לשלם לכם ישירות."
     ]
    },
    {

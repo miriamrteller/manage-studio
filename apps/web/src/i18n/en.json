@@ -4475,10 +4475,11 @@
       "receipts_note": "If the studio is a registered business, it must issue its own receipts for every payment.",
       "provider_hint": "Enter the provider's keys on its settings page.",
       "saved": "Payment settings saved.",
-      "job_payments_hint": "Online deposit and balance links for your jobs work with YPay or Grow. With this provider, clients see a note asking them to pay you directly.",
+      "job_payments_hint": "Online deposit and balance links for your jobs work with Takbull or YPay. With this provider, clients see a note asking them to pay you directly.",
       "provider_not_finished": "{{provider}} (not finished: card payments may not be confirmed)",
       "pairing_problem": "Your invoicing service cannot issue documents for this way of paying. To change it, first turn tax documents off (or choose Green Invoice) under Tax documents, save the new payment choice here, then choose the invoicing service again.",
       "providers": {
+        "takbull": "Takbull",
         "grow": "Grow (Meshulam)",
         "icount": "iCount",
         "invoice4u": "Invoice4U",
@@ -4500,8 +4501,9 @@
       "off_note": "Invoicing is off. If the studio is a registered business, it must issue its own receipts for every payment.",
       "credentials_hint": "Enter the provider's credentials under Invoicing provider.",
       "saved": "Tax document setting saved.",
-      "pairing_problem": "This invoicing service cannot issue documents for the way customers pay now. Grow, iCount and Invoice4U only issue documents with their own card payments; YPay works with YPay payments or payments at the studio; Green Invoice works with any. Choose another service, or turn tax documents off.",
+      "pairing_problem": "This invoicing service can't issue documents for the way customers pay now. Choose another service, or turn tax documents off.",
       "providers": {
+        "takbull": "Takbull",
         "grow": "Grow (Meshulam)",
         "icount": "iCount",
         "invoice4u": "Invoice4U",
