@@ -79,7 +79,7 @@ export function buildPlatformCardOrder(input: {
     : input.interval === "month"
       ? (he ? "מנוי OpalSwift חודשי" : "OpalSwift monthly plan")
       : (he ? "מנוי OpalSwift" : "OpalSwift plan");
-  const setupLine = he ? "הקמה ו-30 ימי תמיכה" : "Set-up and 30 days of support";
+  const setupLine = he ? "פגישת הקמה ו-30 ימי תמיכה במייל" : "Set-up session and 30 days of email support";
   const products = [{ ProductName: line, Description: line, Price: minorToMajor(input.amountAgorot - (input.setupAgorot ?? 0)), Quantity: 1 }];
   if (setup > 0) products.push({ ProductName: setupLine, Description: setupLine, Price: setup, Quantity: 1 });
   return {
