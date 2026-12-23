@@ -1,0 +1,100 @@
+# Prod functions cleanup: list the Edge Functions on the PROD project that are NOT in the repo on
+# main, and delete only the ones you name. deploy-prod deploys every function but never deletes
+# one, so a function removed from the repo stays live and still counts towards the Free plan's
+# 100 (https://supabase.com/docs/guides/functions/limits).
+#
+# Deleting on live is the owner's call: run it with names only after the owner has said yes, and
+# only once the web build that no longer calls the function is live. Threads never run it.
+#
+# Start it: Actions → prod-functions-cleanup → Run workflow (branch: main).
+#   delete empty      list only: prints the prod-only functions, changes nothing
+#   delete "a,b"      deletes a and b, and only if each one is on prod AND not in the repo on main
+#
+# Same queue as deploy-prod and prod-task. The project ref is fixed to prod.
+# Management API (official docs):
+#   list    GET    /v1/projects/{ref}/functions         https://supabase.com/docs/reference/api/v1-list-all-functions
+#   delete  DELETE /v1/projects/{ref}/functions/{slug}  https://supabase.com/docs/reference/api/v1-delete-a-function
+
+name: prod-functions-cleanup
+
+on:
+  workflow_dispatch:
+    inputs:
+      delete:
+        description: "Prod-only functions to delete, comma-separated. Leave empty to list only."
+        required: false
+        type: string
+        default: ""
+
+permissions:
+  contents: read
+
+# Same queue as deploy-prod and prod-task, so it never runs during a release.
+concurrency:
+  group: supabase-deploy-prod
+  cancel-in-progress: false
+
+env:
+  PROD_REF: oogxajjanbyqhljxcmql
+  DEV_REF: acmujrhavgbamdilzuew
+
+jobs:
+  cleanup:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment: production
+    steps:
+      - name: Runs from main only
+        run: |
+          if [ "$GITHUB_REF" != "refs/heads/main" ]; then
+            echo "::error::Run this from main (got $GITHUB_REF)."; exit 1
+          fi
+          [ "$DEV_REF" != "$PROD_REF" ] || { echo "::error::Refusing: dev and prod refs are the same."; exit 1; }
+
+      - uses: actions/checkout@v4
+
+      - name: List prod-only functions
+        id: list
+        env:
+          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+        run: |
+          set -euo pipefail
+          [ -n "$SUPABASE_ACCESS_TOKEN" ] || { echo "::error::SUPABASE_ACCESS_TOKEN is not set in the 'production' environment."; exit 1; }
+          curl -sSf -H "Authorization: Bearer $SUPABASE_ACCESS_TOKEN" \
+            "https://api.supabase.com/v1/projects/$PROD_REF/functions" > prod.json
+          jq -r '.[].slug' prod.json | sort -u > prod.txt
+          for d in supabase/functions/*/; do
+            n=$(basename "$d")
+            case "$n" in _*) continue ;; esac
+            [ -f "$d/index.ts" ] && echo "$n"
+          done | sort -u > repo.txt
+          comm -23 prod.txt repo.txt > prod-only.txt
+          comm -13 prod.txt repo.txt > repo-only.txt
+          {
+            echo "## Prod Edge Functions"
+            echo "- on prod: $(wc -l < prod.txt), in the repo on main: $(wc -l < repo.txt)"
+            echo "- on prod but not in the repo ($(wc -l < prod-only.txt)):"
+            sed "s/^/  - \`/; s/\$/\`/" prod-only.txt
+            echo "- in the repo but not on prod yet ($(wc -l < repo-only.txt)):"
+            sed "s/^/  - \`/; s/\$/\`/" repo-only.txt
+          } | tee -a "$GITHUB_STEP_SUMMARY"
+
+      - name: Delete the named prod-only functions
+        if: inputs.delete != ''
+        env:
+          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+          DELETE: ${{ inputs.delete }}
+        run: |
+          set -euo pipefail
+          names=$(echo "$DELETE" | tr ',' '\n' | sed 's/^ *//; s/ *$//' | grep -v '^$' | sort -u)
+          # Check every name first; delete nothing if any one is wrong.
+          for n in $names; do
+            [[ "$n" =~ ^[a-z0-9][a-z0-9_-]*$ ]] || { echo "::error::Not a function name: $n"; exit 1; }
+            grep -qx -- "$n" prod-only.txt || { echo "::error::$n is not a prod-only function (it is in the repo on main, or not on prod). Nothing was deleted."; exit 1; }
+          done
+          echo "### Deleted on prod" >> "$GITHUB_STEP_SUMMARY"
+          for n in $names; do
+            curl -sSf -X DELETE -H "Authorization: Bearer $SUPABASE_ACCESS_TOKEN" \
+              "https://api.supabase.com/v1/projects/$PROD_REF/functions/$n" > /dev/null
+            echo "- \`$n\`" | tee -a "$GITHUB_STEP_SUMMARY"
+          done

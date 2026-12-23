@@ -2,6 +2,13 @@ import { EMAIL_TEMPLATE_NAMES, isSupportedEmailTemplate, renderEmailTemplate, ty
 import { renderPaymentReminderHtml } from "./render-payment-email.ts";
 import { renderAdminAnnouncementHtml } from "./render-admin-announcement-email.ts";
 import { renderWaiverReminderHtml } from "./render-waiver-reminder-email.ts";
+import {
+  renderAgeReviewRequestedNotice,
+  renderClassCancellationNotice,
+  renderOtpNotice,
+  renderWaiverCancelledNotice,
+  type OtpUsageContext,
+} from "./render-notice-emails.ts";
 import { applyOwnWordsAfterGreeting, applyOwnWordsToShell } from "./own-email-words.ts";
 import {
   isPhotographerEmailKey,
@@ -35,6 +42,14 @@ export { sendHtmlEmail };
 
 function str(value: unknown, fallback = ""): string {
   return typeof value === "string" ? value : fallback;
+}
+
+/** Studio colours for a pre-rendered shell, with the same defaults as the other shells. */
+function shellColours(renderInput: RenderEmailTemplateInput): { primaryColor: string; accentColor: string } {
+  return {
+    primaryColor: renderInput.tenantColors?.primary_color ?? "#2563eb",
+    accentColor: renderInput.tenantColors?.accent_color ?? "#dc2626",
+  };
 }
 
 export async function sendRenderedEmail(
@@ -176,6 +191,61 @@ export async function sendRenderedEmail(
       signoff: str(variables.ownSignoff),
       locked: str(variables.className) || str(variables.enrolledClassName),
     });
+    subject = subjectOverride ?? renderInput.subject ?? rendered.subject;
+  } else if (renderInput.templateName === EMAIL_TEMPLATE_NAMES.OTP) {
+    const expiry = typeof variables.expiresInMinutes === "number"
+      ? variables.expiresInMinutes
+      : typeof variables.expiryMinutes === "number"
+      ? variables.expiryMinutes
+      : 10;
+    const rendered = renderOtpNotice({
+      language: languageOf(renderInput.language),
+      schoolName: renderInput.schoolName,
+      code: str(variables.otpCode) || str(variables.code),
+      expiresInMinutes: expiry,
+      recipientName: str(variables.recipientName) || undefined,
+      usageContext: (str(variables.usageContext) || undefined) as OtpUsageContext | undefined,
+      ...shellColours(renderInput),
+    });
+    html = rendered.html;
+    subject = subjectOverride ?? renderInput.subject ?? rendered.subject;
+  } else if (renderInput.templateName === EMAIL_TEMPLATE_NAMES.CLASS_CANCELLATION) {
+    const rendered = renderClassCancellationNotice({
+      language: languageOf(renderInput.language),
+      schoolName: renderInput.schoolName,
+      recipientName: str(variables.recipientName, "there"),
+      className: str(variables.cancelledClassName) || str(variables.className),
+      cancellationReason: str(variables.cancellationReason) || undefined,
+      ...shellColours(renderInput),
+    });
+    html = rendered.html;
+    subject = subjectOverride ?? renderInput.subject ?? rendered.subject;
+  } else if (renderInput.templateName === EMAIL_TEMPLATE_NAMES.WAIVER_CANCELLED) {
+    const rendered = renderWaiverCancelledNotice({
+      language: languageOf(renderInput.language),
+      schoolName: renderInput.schoolName,
+      vertical: renderInput.vertical ?? null,
+      healthDeclarations: renderInput.healthDeclarations ?? null,
+      recipientName: str(variables.recipientName) || str(variables.studentName, "there"),
+      className: str(variables.className) || str(variables.enrolledClassName),
+      refundNote: str(variables.refundNote, "A full refund has been issued to your original payment method."),
+      ...shellColours(renderInput),
+    });
+    html = rendered.html;
+    subject = subjectOverride ?? renderInput.subject ?? rendered.subject;
+  } else if (renderInput.templateName === EMAIL_TEMPLATE_NAMES.ENROLMENT_AGE_REVIEW_REQUESTED) {
+    const rendered = renderAgeReviewRequestedNotice({
+      language: languageOf(renderInput.language),
+      schoolName: renderInput.schoolName,
+      studentName: str(variables.studentName),
+      className: str(variables.className),
+      studentAge: typeof variables.studentAge === "number" ? variables.studentAge : str(variables.studentAge) || undefined,
+      classAgeRange: str(variables.classAgeRange) || undefined,
+      parentNote: str(variables.parentNote),
+      reviewUrl: str(variables.reviewUrl, "#"),
+      ...shellColours(renderInput),
+    });
+    html = rendered.html;
     subject = subjectOverride ?? renderInput.subject ?? rendered.subject;
   } else {
     const rendered = await renderEmailTemplate({

@@ -20,6 +20,7 @@ import {
 } from "../_shared/notification-from.ts";
 import { withMonitoring } from "../_shared/monitoring.ts";
 import { resolveEmailLanguage } from "../_shared/resolve-email-language.ts";
+import { directionOf } from "../_shared/email-dist/i18n/languages.js";
 
 interface NotificationPayload {
   tenantId: string;
@@ -420,7 +421,7 @@ async function getTenantConfig(
     const language_default = data.language_default || "en";
     const country = data.country || "IL";
     const locale = language_default === "he" ? `he-${country}` : `en-${country}`;
-    const dir = language_default === "he" ? "rtl" : "ltr";
+    const dir = directionOf(language_default);
 
     return {
       id: data.id,

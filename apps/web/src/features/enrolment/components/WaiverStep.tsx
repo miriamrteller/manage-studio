@@ -18,7 +18,7 @@ import {
   SignerDetailsForm,
   type SignerDraft,
 } from './SignerDetailsForm';
-import { languageOf } from '@shared/i18n/languages';
+import { directionOf, languageOf } from '@shared/i18n/languages';
 
 interface WaiverStepProps {
   personId: string;
@@ -401,7 +401,7 @@ function WaiverStepInner({
         // eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex -- scrollable region requires tabIndex for keyboard navigation per WAI-ARIA best practices
         tabIndex={0}
         lang={template.language ?? undefined}
-        dir={template.language ? (template.language === 'he' ? 'rtl' : 'ltr') : undefined}
+        dir={template.language ? directionOf(template.language) : undefined}
       >
         {template.content}
         {/* Sentinel: signing form only unlocks once this is fully visible */}
