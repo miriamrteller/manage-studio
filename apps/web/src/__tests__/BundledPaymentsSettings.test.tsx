@@ -57,12 +57,12 @@ describe('bundledProviderChoices', () => {
 });
 
 describe('BundledPaymentsSettings', () => {
-  it('a Grow studio sees only its Grow details and the support message', () => {
+  it('a Grow studio sees no Grow keys form (Grow is not used, 23 Dec 2026), only the support message', () => {
     Object.assign(tenantState, { payment_provider: 'grow', invoicing_provider: 'grow' });
     renderSettings();
 
     expect(screen.getByRole('heading', { level: 1, name: 'Payments & invoices' })).toBeTruthy();
-    expect(screen.getByLabelText('Grow user ID')).toBeTruthy();
+    expect(screen.queryByLabelText('Grow user ID')).toBeNull();
     expect(screen.queryByRole('radio')).toBeNull();
     expect(screen.getByRole('note')).toHaveTextContent('settings.offline_payments.switch_contact_support');
   });

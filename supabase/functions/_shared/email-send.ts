@@ -138,6 +138,7 @@ export async function sendRenderedEmail(
       healthDeclarations: renderInput.healthDeclarations ?? null,
       signUrl: str(variables.signUrl) || undefined,
       signInUrl: str(variables.signInUrl) || undefined,
+      words: { message: str(variables.ownMessage), signoff: str(variables.ownSignoff) },
       deadlineDate: str(variables.deadlineDate) || undefined,
       primaryColor: renderInput.tenantColors?.primary_color ?? "#2563eb",
       accentColor: renderInput.tenantColors?.accent_color ?? "#dc2626",

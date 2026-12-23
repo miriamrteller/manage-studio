@@ -13,7 +13,7 @@ import { COLLECTABLE_JOB_PAYMENT_STATUSES } from "../email-dist/jobPaymentReques
 
 const REQUEST_COLUMNS =
   "id, label, amount_minor, currency, status, due_date, sent_at, created_at, public_token, class_card_id, shop_order_id, rest_of_request_id, " +
-  "engagement:engagements!inner(id, person_id, person:people(name), offering:offerings(name))";
+  "engagement:engagements!inner(id, person_id, person:people(name), offering:offerings(name, offering_type))";
 
 const ENGAGEMENT_COLUMNS =
   "id, person_id, status, billing_status, created_at, updated_at, " +

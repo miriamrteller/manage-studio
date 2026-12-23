@@ -4207,6 +4207,8 @@ Photo prints (2)
 Please complete enrollment for Maya in Ballet 1 using the link below.
 [ctaButton]
 Complete enrollment
+[subject]
+Complete enrollment — Ballet 1
 [description]
 Maya — Ballet 1
 [dueDate]
@@ -4217,8 +4219,34 @@ Maya — Ballet 1
 נא להשלים את הרשמת Maya לשיעור Ballet 1 באמצעות הקישור למטה.
 [ctaButton]
 השלמת הרשמה ותשלום
+[subject]
+השלמת הרשמה — Ballet 1
 [description]
 Maya — Ballet 1
+[dueDate]
+30/12/2026
+
+===== booking pay link email [en]
+[intro]
+Please pay for Haircut using the link below.
+[ctaButton]
+Pay now
+[subject]
+Pay for your booking — Haircut
+[description]
+Maya — Haircut
+[dueDate]
+30/12/2026
+
+===== booking pay link email [he]
+[intro]
+אפשר לשלם על Haircut בקישור שלמטה.
+[ctaButton]
+לתשלום
+[subject]
+תשלום על ההזמנה — Haircut
+[description]
+Maya — Haircut
 [dueDate]
 30/12/2026
 
@@ -4558,6 +4586,39 @@ hello@opalswift.com
     "he": ""
   }
 }
+[29]
+{
+  "message": {
+    "en": "Please contact us if you have any questions.",
+    "he": "לשאלות, צרו קשר."
+  },
+  "signoff": {
+    "en": "",
+    "he": ""
+  }
+}
+[30]
+{
+  "message": {
+    "en": "Please contact us if you have any questions.",
+    "he": "לשאלות, צרו קשר."
+  },
+  "signoff": {
+    "en": "",
+    "he": ""
+  }
+}
+[31]
+{
+  "message": {
+    "en": "A quick reminder about the form. The studio just needs it signed, and it only takes a minute.",
+    "he": "תזכורת קטנה לגבי הטופס. הסטודיו רק צריך אותו חתום, וזה לוקח דקה."
+  },
+  "signoff": {
+    "en": "",
+    "he": ""
+  }
+}
 
 ===== lead: standard words [he]
 [0]
@@ -4873,6 +4934,39 @@ hello@opalswift.com
   "message": {
     "en": "See you at the next class!",
     "he": "נתראה בשיעור הבא!"
+  },
+  "signoff": {
+    "en": "",
+    "he": ""
+  }
+}
+[29]
+{
+  "message": {
+    "en": "Please contact us if you have any questions.",
+    "he": "לשאלות, צרו קשר."
+  },
+  "signoff": {
+    "en": "",
+    "he": ""
+  }
+}
+[30]
+{
+  "message": {
+    "en": "Please contact us if you have any questions.",
+    "he": "לשאלות, צרו קשר."
+  },
+  "signoff": {
+    "en": "",
+    "he": ""
+  }
+}
+[31]
+{
+  "message": {
+    "en": "A quick reminder about the form. The studio just needs it signed, and it only takes a minute.",
+    "he": "תזכורת קטנה לגבי הטופס. הסטודיו רק צריך אותו חתום, וזה לוקח דקה."
   },
   "signoff": {
     "en": "",

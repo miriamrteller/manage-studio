@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { Link, useParams } from 'react-router-dom';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Button } from '@/components/ui/button';
-import { ClientPhotoShopError, ClientPhotoShopService, payDirectWays } from '@/features/jobs/services/clientPhotoShopService';
+import { ClientPhotoShopError, ClientPhotoShopService, payDirectWays, type PhotoOrderRef } from '@/features/jobs/services/clientPhotoShopService';
 import { PROOF_METHODS, type PayDirectMethod } from '@shared/paymentMethods';
 import { formatDueDate } from '@/features/jobs/lib/jobPaymentFormat';
 import { payWaysLabel } from '@/features/jobs/lib/payDirectLabel';
@@ -17,20 +17,25 @@ import { queryKeys } from '@/lib/queryKeys';
  * cheque), sees its details, and pays. Bit / bank transfer: the client sends a screenshot of
  * the payment here. Cash / cheque: the client confirms. Never required: the order waits for
  * the studio to record the payment either way.
- * Also opened from the order email and the reminders. Route: /dashboard/portal/photo-order/:engagementId/:orderId
+ * Signed in from the photo shop: /dashboard/portal/photo-order/:engagementId/:orderId.
+ * From the order email and the reminders, with no sign-in: /photo-order/:token (the order's
+ * payment token opens this order's payment only; the gallery and downloads need sign-in).
  */
 export default function PhotoOrderPaymentPage() {
   const { t, i18n } = useTranslation();
-  const { engagementId = '', orderId = '' } = useParams();
+  const { engagementId = '', orderId = '', token = '' } = useParams();
+  // From the order's email: the token opens this order's payment with no sign-in.
+  const byLink = Boolean(token);
+  const ref: PhotoOrderRef = byLink ? { token } : { engagementId, orderId };
   const queryClient = useQueryClient();
   const headingId = useId();
   const wayId = useId();
   const fileId = useId();
-  const key = ['photo-order-payment', engagementId, orderId] as const;
+  const key = ['photo-order-payment', engagementId, orderId, token] as const;
   const page = useQuery({
     queryKey: key,
-    queryFn: () => ClientPhotoShopService.payment(engagementId, orderId),
-    enabled: Boolean(engagementId && orderId),
+    queryFn: () => ClientPhotoShopService.payment(ref),
+    enabled: byLink || Boolean(engagementId && orderId),
   });
   const data = page.data;
   const allWays = data ? payDirectWays(data) : [];
@@ -43,11 +48,11 @@ export default function PhotoOrderPaymentPage() {
   const needsProof = way !== null && PROOF_METHODS.includes(way);
 
   const confirm = useMutation({
-    mutationFn: (method: PayDirectMethod) => ClientPhotoShopService.chooseMethod(engagementId, orderId, method),
+    mutationFn: (method: PayDirectMethod) => ClientPhotoShopService.chooseMethod(ref, method),
     onSuccess: () => queryClient.invalidateQueries({ queryKey: key }),
   });
   const send = useMutation({
-    mutationFn: (file: File) => ClientPhotoShopService.sendProof(engagementId, orderId, file, way ?? undefined),
+    mutationFn: (file: File) => ClientPhotoShopService.sendProof(ref, file, way ?? undefined),
     onSuccess: async () => {
       await queryClient.invalidateQueries({ queryKey: key });
       await queryClient.invalidateQueries({ queryKey: queryKeys.clientPhotoShop(engagementId) });
