@@ -1,0 +1,24 @@
+---
+title: Nothing should block payment
+description: The sign-up step I fixed first: the account a client had to make right before paying.
+coverAlt: A form, then a pay button with no extra step in between
+author: miriam
+publish: 2026-12-23 16:03
+ownStory: true
+---
+
+A new client is filling in your sign-up on their phone. Details, done. Forms, signed. They press Pay, and up comes a screen: create an account, choose a password.
+
+That's the moment the phone goes back in the bag.
+
+I found exactly that step in OpalSwift's own sign-up. Right where a client was about to pay me. Of all the places to get in someone's way.
+
+So it went. The pay button is now a signed link. Pressing it creates the client's account in the background, filled in with everything they've just typed. No extra screen, no password to invent. They just pay.
+
+And when they come back? Still no password. They sign in with a link or a six-digit code sent to their email.
+
+Every step in a sign-up is a place where a client can drift off. The one just before the money costs the most. So that's where I looked hardest, and that's the step that's gone.
+
+Your client came to pay you. Let them.
+
+Miriam, founder of OpalSwift
