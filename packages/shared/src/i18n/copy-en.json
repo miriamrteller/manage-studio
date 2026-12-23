@@ -209,5 +209,19 @@
   "payment_reminder": {
     "offline_heading": "How to pay",
     "offline_fallback": "Please pay at the studio in cash or by bank transfer. Contact the studio for the details."
+  },
+  "booking_hold": {
+    "greeting_named": "Hello {name},",
+    "greeting": "Hello,",
+    "mistake": "Already paid? Thank you, and please ignore this email. If you think it reached you by mistake, just reply and we'll sort it out.",
+    "reminder_body": "We're holding {when} for you. To keep it, please finish booking with the link below.",
+    "reminder_button": "Finish booking",
+    "reminder_subject": "We're holding your time at {studio}",
+    "pay_later_body": "Your booking ({when}) is saved. You can pay whenever suits you with this link.",
+    "pay_later_button": "Pay now",
+    "pay_later_subject": "Your booking is saved",
+    "released_body": "We held {when} for you, but the payment didn't come through, so the time is free again. You're welcome to book again whenever suits you.",
+    "released_button": "Book again",
+    "released_subject": "About your time at {studio}"
   }
 }

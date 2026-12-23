@@ -3604,6 +3604,62 @@ Studio Ray
 
 ‏Studio Ray
 
+===== booking hold: name null [en]
+[0]
+We're holding your time at Studio Ray
+[1]
+<div dir="ltr"><h2>Studio Ray</h2><p>Hello,</p><p>We're holding 24/12/2026, 16:30:00 for you. To keep it, please finish booking with the link below.</p><p><a href="https://x.test/book">Finish booking</a></p><p style="color:#6b7280;font-size:14px">Already paid? Thank you, and please ignore this email. If you think it reached you by mistake, just reply and we'll sort it out.</p></div>
+[2]
+Your booking is saved
+[3]
+<div dir="ltr"><h2>Studio Ray</h2><p>Hello,</p><p>Your booking (24/12/2026, 16:30:00) is saved. You can pay whenever suits you with this link.</p><p><a href="https://x.test/pay">Pay now</a></p><p style="color:#6b7280;font-size:14px">Already paid? Thank you, and please ignore this email. If you think it reached you by mistake, just reply and we'll sort it out.</p></div>
+[4]
+About your time at Studio Ray
+[5]
+<div dir="ltr"><h2>Studio Ray</h2><p>Hello,</p><p>We held 24/12/2026, 16:30:00 for you, but the payment didn't come through, so the time is free again. You're welcome to book again whenever suits you.</p><p><a href="https://x.test/book">Book again</a></p><p style="color:#6b7280;font-size:14px">Already paid? Thank you, and please ignore this email. If you think it reached you by mistake, just reply and we'll sort it out.</p></div>
+
+===== booking hold: name null [he]
+[0]
+שמרנו לכם את התור בStudio Ray
+[1]
+<div dir="rtl"><h2>Studio Ray</h2><p>שלום,</p><p>שמרנו לכם את 24.12.2026, 16:30:00. כדי שהשעה תישאר שלכם, אפשר להשלים את ההזמנה בקישור למטה.</p><p><a href="https://x.test/book">להשלמת ההזמנה</a></p><p style="color:#6b7280;font-size:14px">כבר שילמתם? תודה רבה, ואפשר להתעלם מהמייל הזה. נראה לכם שהוא הגיע בטעות? פשוט השיבו למייל ונסדר את זה.</p></div>
+[2]
+ההזמנה שלכם שמורה
+[3]
+<div dir="rtl"><h2>Studio Ray</h2><p>שלום,</p><p>ההזמנה שלכם (24.12.2026, 16:30:00) שמורה. אפשר לשלם מתי שנוח לכם בקישור הזה.</p><p><a href="https://x.test/pay">לתשלום</a></p><p style="color:#6b7280;font-size:14px">כבר שילמתם? תודה רבה, ואפשר להתעלם מהמייל הזה. נראה לכם שהוא הגיע בטעות? פשוט השיבו למייל ונסדר את זה.</p></div>
+[4]
+לגבי התור שלכם בStudio Ray
+[5]
+<div dir="rtl"><h2>Studio Ray</h2><p>שלום,</p><p>שמרנו לכם את 24.12.2026, 16:30:00, אבל התשלום לא הגיע, אז השעה התפנתה. אפשר להזמין שוב מתי שנוח לכם.</p><p><a href="https://x.test/book">להזמנה חדשה</a></p><p style="color:#6b7280;font-size:14px">כבר שילמתם? תודה רבה, ואפשר להתעלם מהמייל הזה. נראה לכם שהוא הגיע בטעות? פשוט השיבו למייל ונסדר את זה.</p></div>
+
+===== booking hold: name Noa Levi [en]
+[0]
+We're holding your time at Studio Ray
+[1]
+<div dir="ltr"><h2>Studio Ray</h2><p>Hello Noa,</p><p>We're holding 24/12/2026, 16:30:00 for you. To keep it, please finish booking with the link below.</p><p><a href="https://x.test/book">Finish booking</a></p><p style="color:#6b7280;font-size:14px">Already paid? Thank you, and please ignore this email. If you think it reached you by mistake, just reply and we'll sort it out.</p></div>
+[2]
+Your booking is saved
+[3]
+<div dir="ltr"><h2>Studio Ray</h2><p>Hello Noa,</p><p>Your booking (24/12/2026, 16:30:00) is saved. You can pay whenever suits you with this link.</p><p><a href="https://x.test/pay">Pay now</a></p><p style="color:#6b7280;font-size:14px">Already paid? Thank you, and please ignore this email. If you think it reached you by mistake, just reply and we'll sort it out.</p></div>
+[4]
+About your time at Studio Ray
+[5]
+<div dir="ltr"><h2>Studio Ray</h2><p>Hello Noa,</p><p>We held 24/12/2026, 16:30:00 for you, but the payment didn't come through, so the time is free again. You're welcome to book again whenever suits you.</p><p><a href="https://x.test/book">Book again</a></p><p style="color:#6b7280;font-size:14px">Already paid? Thank you, and please ignore this email. If you think it reached you by mistake, just reply and we'll sort it out.</p></div>
+
+===== booking hold: name Noa Levi [he]
+[0]
+שמרנו לכם את התור בStudio Ray
+[1]
+<div dir="rtl"><h2>Studio Ray</h2><p>שלום Noa,</p><p>שמרנו לכם את 24.12.2026, 16:30:00. כדי שהשעה תישאר שלכם, אפשר להשלים את ההזמנה בקישור למטה.</p><p><a href="https://x.test/book">להשלמת ההזמנה</a></p><p style="color:#6b7280;font-size:14px">כבר שילמתם? תודה רבה, ואפשר להתעלם מהמייל הזה. נראה לכם שהוא הגיע בטעות? פשוט השיבו למייל ונסדר את זה.</p></div>
+[2]
+ההזמנה שלכם שמורה
+[3]
+<div dir="rtl"><h2>Studio Ray</h2><p>שלום Noa,</p><p>ההזמנה שלכם (24.12.2026, 16:30:00) שמורה. אפשר לשלם מתי שנוח לכם בקישור הזה.</p><p><a href="https://x.test/pay">לתשלום</a></p><p style="color:#6b7280;font-size:14px">כבר שילמתם? תודה רבה, ואפשר להתעלם מהמייל הזה. נראה לכם שהוא הגיע בטעות? פשוט השיבו למייל ונסדר את זה.</p></div>
+[4]
+לגבי התור שלכם בStudio Ray
+[5]
+<div dir="rtl"><h2>Studio Ray</h2><p>שלום Noa,</p><p>שמרנו לכם את 24.12.2026, 16:30:00, אבל התשלום לא הגיע, אז השעה התפנתה. אפשר להזמין שוב מתי שנוח לכם.</p><p><a href="https://x.test/book">להזמנה חדשה</a></p><p style="color:#6b7280;font-size:14px">כבר שילמתם? תודה רבה, ואפשר להתעלם מהמייל הזה. נראה לכם שהוא הגיע בטעות? פשוט השיבו למייל ונסדר את זה.</p></div>
+
 ===== payment: offline instructions block [en]
 [0]
 <div style="background-color:#f0f9ff;padding:20px;border-radius:8px;margin-bottom:25px;border-inline-start:4px solid #123456"><p style="font-size:14px;line-height:24px;margin:0 0 10px 0;font-weight:600">How to pay</p><p style="font-size:14px;line-height:1.6;margin:0">Please pay at the studio in cash or by bank transfer. Contact the studio for the details.</p></div>

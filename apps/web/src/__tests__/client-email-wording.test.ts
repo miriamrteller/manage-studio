@@ -42,6 +42,14 @@ import {
   noClassEmail,
 } from '../../../../supabase/functions/_shared/class-reminders.ts';
 import { trialEmail } from '../../../../supabase/functions/_shared/trial-reminders.ts';
+import {
+  payLaterHtml,
+  payLaterSubject,
+  releasedHtml,
+  releasedSubject,
+  reminderHtml,
+  reminderSubject,
+} from '../../../../supabase/functions/_shared/scheduling-hold-emails.ts';
 import { jewishDate } from '../../../../supabase/functions/_shared/bilingual-email.ts';
 import { renderOfflineInstructionsBlock, renderPaymentReminderHtml } from '../../../../supabase/functions/_shared/render-payment-email.ts';
 import {
@@ -295,6 +303,18 @@ const CASES: Case[] = [
       })),
     ),
   ),
+  // Held booking times
+  ...[null, 'Noa Levi'].map((name) => ({
+    name: `booking hold: name ${name}`,
+    render: (language: Language) => [
+      reminderSubject(language, 'Studio Ray'),
+      reminderHtml(language, 'Studio Ray', name, '2026-12-24T14:30:00Z', 'https://x.test/book'),
+      payLaterSubject(language),
+      payLaterHtml(language, 'Studio Ray', name, '2026-12-24T14:30:00Z', 'https://x.test/pay'),
+      releasedSubject(language, 'Studio Ray'),
+      releasedHtml(language, 'Studio Ray', name, '2026-12-24T14:30:00Z', 'https://x.test/book'),
+    ],
+  })),
   // Payment reminders
   {
     name: 'payment: offline instructions block',
