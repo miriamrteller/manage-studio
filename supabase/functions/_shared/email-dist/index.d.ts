@@ -26,4 +26,5 @@ export * from './shopCart.js';
 export * from './bookingChange.js';
 export * from './packageBooking.js';
 export * from './platformPlan.js';
+export * from './poweredBy.js';
 //# sourceMappingURL=index.d.ts.map
