@@ -13,6 +13,7 @@
  * Quotes only exist in a studio with Projects ticked.
  */
 import { splitDepositBalance, USUAL_DEPOSIT_PERCENT } from './jobPayments.js';
+import { copy } from './i18n/copy.js';
 import { enrolmentFirstPayment } from './classCharge.js';
 import { resolveOfferingPrice } from './pricing.js';
 export function packageBookingMode(pkg, studioTakesQuotes) {
@@ -53,8 +54,7 @@ export function bookingPayment(pkg, totalMinor, hasBookedTime) {
 /** The payment-due label for the rest of a booking, in the client's language (as quotes say "Balance"). */
 export function bookingBalanceLabel(language, packageName) {
     const name = packageName.trim();
-    const word = language === 'he' ? 'יתרה' : 'Balance';
-    return name ? `${word}: ${name}` : word;
+    return name ? copy(language, 'package_booking.balance_for', { name }) : copy(language, 'package_booking.balance');
 }
 /**
  * The booking's price after its discounts (automatic ones and a coupon, both kept on the

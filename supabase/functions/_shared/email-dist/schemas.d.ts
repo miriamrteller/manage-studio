@@ -405,10 +405,10 @@ export declare const EngagementSchema: z.ZodObject<{
     coupon_id: z.ZodOptional<z.ZodNullable<z.ZodString>>;
     discount_lines: z.ZodOptional<z.ZodArray<z.ZodObject<{
         kind: z.ZodEnum<{
+            client: "client";
             sibling: "sibling";
             extra_class: "extra_class";
             early_bird: "early_bird";
-            client: "client";
             coupon: "coupon";
         }>;
         amount_minor: z.ZodNumber;
@@ -463,9 +463,9 @@ export declare const NotificationLogSchema: z.ZodObject<{
     body_preview: z.ZodOptional<z.ZodNullable<z.ZodString>>;
     external_msg_id: z.ZodOptional<z.ZodNullable<z.ZodString>>;
     status: z.ZodDefault<z.ZodEnum<{
+        delivered: "delivered";
         pending: "pending";
         sent: "sent";
-        delivered: "delivered";
         read: "read";
         failed: "failed";
         bounced: "bounced";
@@ -741,8 +741,8 @@ export declare const ConsentTemplateSchema: z.ZodObject<{
 export type ConsentTemplate = z.infer<typeof ConsentTemplateSchema>;
 /** Minimal consent template fields required for the waiver signing UI. */
 export declare const WaiverSigningConsentTemplateSchema: z.ZodObject<{
-    id: z.ZodString;
     name: z.ZodString;
+    id: z.ZodString;
     language: z.ZodOptional<z.ZodNullable<z.ZodEnum<{
         en: "en";
         he: "he";
