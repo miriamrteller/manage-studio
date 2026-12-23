@@ -6562,6 +6562,7 @@ export type Database = {
                     billing_policy: Json;
                     bookings_close_at: string | null;
                     business_preset: string;
+                    card_payments_state: string | null;
                     celebrations: Json;
                     chrome_style: string;
                     class_reminders: Json;
@@ -6666,6 +6667,7 @@ export type Database = {
                     billing_policy?: Json;
                     bookings_close_at?: string | null;
                     business_preset?: string;
+                    card_payments_state?: string | null;
                     celebrations?: Json;
                     chrome_style?: string;
                     class_reminders?: Json;
@@ -6770,6 +6772,7 @@ export type Database = {
                     billing_policy?: Json;
                     bookings_close_at?: string | null;
                     business_preset?: string;
+                    card_payments_state?: string | null;
                     celebrations?: Json;
                     chrome_style?: string;
                     class_reminders?: Json;
@@ -7647,6 +7650,16 @@ export type Database = {
                     p_order_id: string;
                 };
                 Returns: undefined;
+            };
+            card_onboarding_live: {
+                Args: never;
+                Returns: boolean;
+            };
+            card_onboarding_open_for: {
+                Args: {
+                    p_tenant_id: string;
+                };
+                Returns: boolean;
             };
             check_in_with_class_card: {
                 Args: {
@@ -9644,6 +9657,13 @@ export type Database = {
                     p_tenant_id: string;
                 };
                 Returns: Json;
+            };
+            set_card_payments_state: {
+                Args: {
+                    p_state: string;
+                    p_tenant_id: string;
+                };
+                Returns: string;
             };
             set_cash_collected: {
                 Args: {

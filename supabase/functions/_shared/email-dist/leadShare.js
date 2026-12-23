@@ -8,6 +8,7 @@
  * Pure and dependency-free.
  */
 import { cleanEmailText, emailSlotMax, emailWordsHtml, emptyEmailWords, } from './emailTexts.js';
+import { directionOf } from './i18n/languages.js';
 export const WEBSITE_PLATFORMS = ['wix', 'wordpress', 'squarespace', 'google_sites'];
 export const WEBSITE_PLATFORM_NAMES = {
     wix: 'Wix',
@@ -73,7 +74,7 @@ export function embedIframe(formOrigin, title) {
         `style="border:0;max-width:640px" loading="lazy"></iframe>`);
 }
 function shell(lang, body) {
-    const dir = lang === 'he' ? 'rtl' : 'ltr';
+    const dir = directionOf(lang);
     return (`<!doctype html><html lang="${lang}" dir="${dir}"><body style="font-family:Arial,Helvetica,sans-serif;` +
         `font-size:15px;line-height:1.5;color:#111827;max-width:560px;margin:0 auto;padding:16px">${body}</body></html>`);
 }

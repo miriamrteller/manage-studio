@@ -18,7 +18,7 @@
  */
 import { type EmailWords } from './emailTexts.js';
 import { type BuiltEmail } from './leadShare.js';
-import type { Language } from './i18n/languages.js';
+import { type Language } from './i18n/languages.js';
 /** What an automatic email can follow. */
 export declare const AUTO_EMAIL_EVENTS: readonly ["enrolled", "first_class", "trial_class", "birthday", "last_visit", "booking"];
 export type AutoEmailEvent = (typeof AUTO_EMAIL_EVENTS)[number];

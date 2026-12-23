@@ -21,6 +21,7 @@ vi.mock('@/features/finance-admin/hooks/useExpenses', () => ({
 }));
 vi.mock('@/features/finance-admin/components/ExpenseCategorySelect', () => ({ ExpenseCategorySelect: () => null }));
 vi.mock('@/features/finance-admin/services/expenseService', () => ({ ExpenseService: {} }));
+vi.mock('@/features/whats-new/useEarlyFeatures', () => ({ useIsReleased: () => () => true }));
 vi.mock('@/features/jobs/hooks/useJobs', () => ({
   useJobPackages: () => ({
     data: [
