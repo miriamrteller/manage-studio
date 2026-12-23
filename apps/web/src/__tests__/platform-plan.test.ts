@@ -21,17 +21,18 @@ describe('OpalSwift plan prices', () => {
     expect(PLAN_YEARLY_SAVING_AGOROT).toBe(36_000);
   });
 
-  it('charges set-up only on the monthly plan when ticked; yearly always includes it', () => {
+  it('charges set-up only when ticked, on either plan (no longer free with yearly)', () => {
     expect(setupCharged('month', true)).toBe(true);
-    expect(setupCharged('year', true)).toBe(false);
-    expect(setupIncluded('year', false)).toBe(true);
-    expect(setupIncluded('month', false)).toBe(false);
+    expect(setupCharged('year', true)).toBe(true);
+    expect(setupCharged('year', false)).toBe(false);
+    expect(setupIncluded('year', false)).toBe(false);
   });
 
   it('first payment: plan plus set-up when charged', () => {
     expect(firstPaymentAgorot('month', true, { live: true })).toBe(61_900);
     expect(firstPaymentAgorot('month', false, { live: true })).toBe(22_900);
-    expect(firstPaymentAgorot('year', true, { live: true })).toBe(238_800);
+    expect(firstPaymentAgorot('year', true, { live: true })).toBe(277_800);
+    expect(firstPaymentAgorot('year', false, { live: true })).toBe(238_800);
   });
 
   it('charges ₪1 test amounts until prices are live, and a studio\'s own price when set', () => {
