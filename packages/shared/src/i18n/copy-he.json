@@ -225,5 +225,33 @@
     "released_body": "שמרנו לכם את {when}, אבל התשלום לא הגיע, אז השעה התפנתה. אפשר להזמין שוב מתי שנוח לכם.",
     "released_button": "להזמנה חדשה",
     "released_subject": "לגבי התור שלכם ב{studio}"
+  },
+  "payment_document": {
+    "doc_receipt": "קבלה",
+    "doc_invoice_receipt": "חשבונית מס קבלה",
+    "doc_document": "מסמך",
+    "doc_line_receipt": "{doc} מספר {number} מצורפת בקישור:",
+    "doc_line_invoice_receipt": "{doc} מספר {number} מצורפת בקישור:",
+    "doc_line_document": "{doc} מספר {number} מצורף בקישור:",
+    "open_receipt": "לצפייה בקבלה",
+    "open_invoice_receipt": "לצפייה בחשבונית מס קבלה",
+    "open_document": "לצפייה במסמך",
+    "method_cash": "במזומן",
+    "method_bank_transfer": "בהעברה בנקאית",
+    "method_bit": "בביט / פייבוקס",
+    "greeting_named": "שלום {name},",
+    "greeting": "שלום,",
+    "intro_method": "קיבלנו את התשלום שלך על סך {amount} {method}. תודה!",
+    "intro": "קיבלנו את התשלום שלך על סך {amount}. תודה!",
+    "no_link": "המסמך זמין באזור האישי שלך."
+  },
+  "card_link": {
+    "subject": "הוספת כרטיס לתשלום החודשי — {cls}",
+    "intro": "כדי לשלם על {cls} של {student} בכרטיס בכל חודש, שלמו כאן על {month}. הכרטיס יישמר, והחודשים הבאים יחויבו בו אוטומטית.",
+    "button": "תשלום ושמירת הכרטיס"
+  },
+  "trial_sign": {
+    "subject": "שיעור הניסיון החינמי שלכם ב{studio}",
+    "body": "שלום {name},\n\nתודה שביקשתם שיעור ניסיון חינמי. כדי לשריין אותו, חתמו על הטופס של {studio} כאן:\n{link}\n\nאם כבר חתמתם, אין צורך לעשות שום דבר נוסף."
   }
 }

@@ -42,6 +42,9 @@ import {
   noClassEmail,
 } from '../../../../supabase/functions/_shared/class-reminders.ts';
 import { trialEmail } from '../../../../supabase/functions/_shared/trial-reminders.ts';
+import { renderClientDocumentEmail } from '../../../../supabase/functions/_shared/payments/send-payment-document-client-email.ts';
+import { buildCardLinkEmailCopy } from '../../../../supabase/functions/_shared/payments/card-link.ts';
+import { trialSignEmailText } from '../../../../supabase/functions/_shared/lead-trial.ts';
 import {
   payLaterHtml,
   payLaterSubject,
@@ -315,6 +318,31 @@ const CASES: Case[] = [
       releasedHtml(language, 'Studio Ray', name, '2026-12-24T14:30:00Z', 'https://x.test/book'),
     ],
   })),
+  // Payment documents and card links
+  ...([null, 'receipt', 'invoice_receipt'] as const).flatMap((documentKind) =>
+    [null, 'cash', 'bank_transfer', 'bit', 'card'].map((paymentMethod, n) => ({
+      name: `payment document: ${documentKind}, method ${paymentMethod}`,
+      render: (language: Language) =>
+        renderClientDocumentEmail({
+          language,
+          studioName: 'Studio Ray',
+          recipientName: n % 2 ? 'Noa' : '',
+          amount: '₪100',
+          paymentMethod,
+          docNumber: '1001',
+          docUrl: n % 2 ? '' : 'https://x.test/doc',
+          documentKind,
+        }),
+    })),
+  ),
+  {
+    name: 'card link email',
+    render: (language) => buildCardLinkEmailCopy({ language, studentName: 'Maya', className: 'Ballet 1', month: 'December 2026' }),
+  },
+  {
+    name: 'trial sign email',
+    render: (language) => trialSignEmailText(language, { name: 'Noa', studio: 'Studio Ray', link: 'https://x.test/sign' }),
+  },
   // Payment reminders
   {
     name: 'payment: offline instructions block',

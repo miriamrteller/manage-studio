@@ -223,5 +223,33 @@
     "released_body": "We held {when} for you, but the payment didn't come through, so the time is free again. You're welcome to book again whenever suits you.",
     "released_button": "Book again",
     "released_subject": "About your time at {studio}"
+  },
+  "payment_document": {
+    "doc_receipt": "Receipt",
+    "doc_invoice_receipt": "Invoice-receipt",
+    "doc_document": "Document",
+    "doc_line_receipt": "{doc} number {number} is available here:",
+    "doc_line_invoice_receipt": "{doc} number {number} is available here:",
+    "doc_line_document": "{doc} number {number} is available here:",
+    "open_receipt": "Open the receipt",
+    "open_invoice_receipt": "Open the invoice-receipt",
+    "open_document": "Open the document",
+    "method_cash": "in cash",
+    "method_bank_transfer": "by bank transfer",
+    "method_bit": "by Bit / PayBox",
+    "greeting_named": "Hi {name},",
+    "greeting": "Hi,",
+    "intro_method": "We received your payment of {amount} {method}. Thank you!",
+    "intro": "We received your payment of {amount}. Thank you!",
+    "no_link": "The document is available in your client portal."
+  },
+  "card_link": {
+    "subject": "Add a card for monthly payments — {cls}",
+    "intro": "To pay for {student}'s {cls} by card each month, pay for {month} here. Your card will be saved and the following months will be charged to it automatically.",
+    "button": "Pay and save card"
+  },
+  "trial_sign": {
+    "subject": "Your free trial class at {studio}",
+    "body": "Hello {name},\n\nThank you for asking for a free trial class. To book it, sign {studio}'s form here:\n{link}\n\nIf you have already signed it, there is nothing more to do."
   }
 }

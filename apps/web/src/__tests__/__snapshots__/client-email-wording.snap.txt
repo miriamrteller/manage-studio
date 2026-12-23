@@ -3660,6 +3660,490 @@ About your time at Studio Ray
 [5]
 <div dir="rtl"><h2>Studio Ray</h2><p>שלום Noa,</p><p>שמרנו לכם את 24.12.2026, 16:30:00, אבל התשלום לא הגיע, אז השעה התפנתה. אפשר להזמין שוב מתי שנוח לכם.</p><p><a href="https://x.test/book">להזמנה חדשה</a></p><p style="color:#6b7280;font-size:14px">כבר שילמתם? תודה רבה, ואפשר להתעלם מהמייל הזה. נראה לכם שהוא הגיע בטעות? פשוט השיבו למייל ונסדר את זה.</p></div>
 
+===== payment document: null, method null [en]
+[subject]
+Studio Ray: Document 1001
+[html]
+
+    <div dir="ltr" lang="en" style="font-family: Arial, Helvetica, sans-serif; font-size: 15px; line-height: 1.5; color: #1f2937;">
+      <p>Hi,</p>
+      <p>We received your payment of ₪100. Thank you!</p>
+      <p>Document number 1001 is available here:</p>
+      <p><a href="https://x.test/doc">Open the document</a></p>
+      <p>Studio Ray</p>
+    </div>
+  
+
+===== payment document: null, method null [he]
+[subject]
+Studio Ray: מסמך 1001
+[html]
+
+    <div dir="rtl" lang="he" style="font-family: Arial, Helvetica, sans-serif; font-size: 15px; line-height: 1.5; color: #1f2937;">
+      <p>שלום,</p>
+      <p>קיבלנו את התשלום שלך על סך ₪100. תודה!</p>
+      <p>מסמך מספר 1001 מצורף בקישור:</p>
+      <p><a href="https://x.test/doc">לצפייה במסמך</a></p>
+      <p>Studio Ray</p>
+    </div>
+  
+
+===== payment document: null, method cash [en]
+[subject]
+Studio Ray: Document 1001
+[html]
+
+    <div dir="ltr" lang="en" style="font-family: Arial, Helvetica, sans-serif; font-size: 15px; line-height: 1.5; color: #1f2937;">
+      <p>Hi Noa,</p>
+      <p>We received your payment of ₪100 in cash. Thank you!</p>
+      <p>Document number 1001 is available here:</p>
+      <p>The document is available in your client portal.</p>
+      <p>Studio Ray</p>
+    </div>
+  
+
+===== payment document: null, method cash [he]
+[subject]
+Studio Ray: מסמך 1001
+[html]
+
+    <div dir="rtl" lang="he" style="font-family: Arial, Helvetica, sans-serif; font-size: 15px; line-height: 1.5; color: #1f2937;">
+      <p>שלום Noa,</p>
+      <p>קיבלנו את התשלום שלך על סך ₪100 במזומן. תודה!</p>
+      <p>מסמך מספר 1001 מצורף בקישור:</p>
+      <p>המסמך זמין באזור האישי שלך.</p>
+      <p>Studio Ray</p>
+    </div>
+  
+
+===== payment document: null, method bank_transfer [en]
+[subject]
+Studio Ray: Document 1001
+[html]
+
+    <div dir="ltr" lang="en" style="font-family: Arial, Helvetica, sans-serif; font-size: 15px; line-height: 1.5; color: #1f2937;">
+      <p>Hi,</p>
+      <p>We received your payment of ₪100 by bank transfer. Thank you!</p>
+      <p>Document number 1001 is available here:</p>
+      <p><a href="https://x.test/doc">Open the document</a></p>
+      <p>Studio Ray</p>
+    </div>
+  
+
+===== payment document: null, method bank_transfer [he]
+[subject]
+Studio Ray: מסמך 1001
+[html]
+
+    <div dir="rtl" lang="he" style="font-family: Arial, Helvetica, sans-serif; font-size: 15px; line-height: 1.5; color: #1f2937;">
+      <p>שלום,</p>
+      <p>קיבלנו את התשלום שלך על סך ₪100 בהעברה בנקאית. תודה!</p>
+      <p>מסמך מספר 1001 מצורף בקישור:</p>
+      <p><a href="https://x.test/doc">לצפייה במסמך</a></p>
+      <p>Studio Ray</p>
+    </div>
+  
+
+===== payment document: null, method bit [en]
+[subject]
+Studio Ray: Document 1001
+[html]
+
+    <div dir="ltr" lang="en" style="font-family: Arial, Helvetica, sans-serif; font-size: 15px; line-height: 1.5; color: #1f2937;">
+      <p>Hi Noa,</p>
+      <p>We received your payment of ₪100 by Bit / PayBox. Thank you!</p>
+      <p>Document number 1001 is available here:</p>
+      <p>The document is available in your client portal.</p>
+      <p>Studio Ray</p>
+    </div>
+  
+
+===== payment document: null, method bit [he]
+[subject]
+Studio Ray: מסמך 1001
+[html]
+
+    <div dir="rtl" lang="he" style="font-family: Arial, Helvetica, sans-serif; font-size: 15px; line-height: 1.5; color: #1f2937;">
+      <p>שלום Noa,</p>
+      <p>קיבלנו את התשלום שלך על סך ₪100 בביט / פייבוקס. תודה!</p>
+      <p>מסמך מספר 1001 מצורף בקישור:</p>
+      <p>המסמך זמין באזור האישי שלך.</p>
+      <p>Studio Ray</p>
+    </div>
+  
+
+===== payment document: null, method card [en]
+[subject]
+Studio Ray: Document 1001
+[html]
+
+    <div dir="ltr" lang="en" style="font-family: Arial, Helvetica, sans-serif; font-size: 15px; line-height: 1.5; color: #1f2937;">
+      <p>Hi,</p>
+      <p>We received your payment of ₪100. Thank you!</p>
+      <p>Document number 1001 is available here:</p>
+      <p><a href="https://x.test/doc">Open the document</a></p>
+      <p>Studio Ray</p>
+    </div>
+  
+
+===== payment document: null, method card [he]
+[subject]
+Studio Ray: מסמך 1001
+[html]
+
+    <div dir="rtl" lang="he" style="font-family: Arial, Helvetica, sans-serif; font-size: 15px; line-height: 1.5; color: #1f2937;">
+      <p>שלום,</p>
+      <p>קיבלנו את התשלום שלך על סך ₪100. תודה!</p>
+      <p>מסמך מספר 1001 מצורף בקישור:</p>
+      <p><a href="https://x.test/doc">לצפייה במסמך</a></p>
+      <p>Studio Ray</p>
+    </div>
+  
+
+===== payment document: receipt, method null [en]
+[subject]
+Studio Ray: Receipt 1001
+[html]
+
+    <div dir="ltr" lang="en" style="font-family: Arial, Helvetica, sans-serif; font-size: 15px; line-height: 1.5; color: #1f2937;">
+      <p>Hi,</p>
+      <p>We received your payment of ₪100. Thank you!</p>
+      <p>Receipt number 1001 is available here:</p>
+      <p><a href="https://x.test/doc">Open the receipt</a></p>
+      <p>Studio Ray</p>
+    </div>
+  
+
+===== payment document: receipt, method null [he]
+[subject]
+Studio Ray: קבלה 1001
+[html]
+
+    <div dir="rtl" lang="he" style="font-family: Arial, Helvetica, sans-serif; font-size: 15px; line-height: 1.5; color: #1f2937;">
+      <p>שלום,</p>
+      <p>קיבלנו את התשלום שלך על סך ₪100. תודה!</p>
+      <p>קבלה מספר 1001 מצורפת בקישור:</p>
+      <p><a href="https://x.test/doc">לצפייה בקבלה</a></p>
+      <p>Studio Ray</p>
+    </div>
+  
+
+===== payment document: receipt, method cash [en]
+[subject]
+Studio Ray: Receipt 1001
+[html]
+
+    <div dir="ltr" lang="en" style="font-family: Arial, Helvetica, sans-serif; font-size: 15px; line-height: 1.5; color: #1f2937;">
+      <p>Hi Noa,</p>
+      <p>We received your payment of ₪100 in cash. Thank you!</p>
+      <p>Receipt number 1001 is available here:</p>
+      <p>The document is available in your client portal.</p>
+      <p>Studio Ray</p>
+    </div>
+  
+
+===== payment document: receipt, method cash [he]
+[subject]
+Studio Ray: קבלה 1001
+[html]
+
+    <div dir="rtl" lang="he" style="font-family: Arial, Helvetica, sans-serif; font-size: 15px; line-height: 1.5; color: #1f2937;">
+      <p>שלום Noa,</p>
+      <p>קיבלנו את התשלום שלך על סך ₪100 במזומן. תודה!</p>
+      <p>קבלה מספר 1001 מצורפת בקישור:</p>
+      <p>המסמך זמין באזור האישי שלך.</p>
+      <p>Studio Ray</p>
+    </div>
+  
+
+===== payment document: receipt, method bank_transfer [en]
+[subject]
+Studio Ray: Receipt 1001
+[html]
+
+    <div dir="ltr" lang="en" style="font-family: Arial, Helvetica, sans-serif; font-size: 15px; line-height: 1.5; color: #1f2937;">
+      <p>Hi,</p>
+      <p>We received your payment of ₪100 by bank transfer. Thank you!</p>
+      <p>Receipt number 1001 is available here:</p>
+      <p><a href="https://x.test/doc">Open the receipt</a></p>
+      <p>Studio Ray</p>
+    </div>
+  
+
+===== payment document: receipt, method bank_transfer [he]
+[subject]
+Studio Ray: קבלה 1001
+[html]
+
+    <div dir="rtl" lang="he" style="font-family: Arial, Helvetica, sans-serif; font-size: 15px; line-height: 1.5; color: #1f2937;">
+      <p>שלום,</p>
+      <p>קיבלנו את התשלום שלך על סך ₪100 בהעברה בנקאית. תודה!</p>
+      <p>קבלה מספר 1001 מצורפת בקישור:</p>
+      <p><a href="https://x.test/doc">לצפייה בקבלה</a></p>
+      <p>Studio Ray</p>
+    </div>
+  
+
+===== payment document: receipt, method bit [en]
+[subject]
+Studio Ray: Receipt 1001
+[html]
+
+    <div dir="ltr" lang="en" style="font-family: Arial, Helvetica, sans-serif; font-size: 15px; line-height: 1.5; color: #1f2937;">
+      <p>Hi Noa,</p>
+      <p>We received your payment of ₪100 by Bit / PayBox. Thank you!</p>
+      <p>Receipt number 1001 is available here:</p>
+      <p>The document is available in your client portal.</p>
+      <p>Studio Ray</p>
+    </div>
+  
+
+===== payment document: receipt, method bit [he]
+[subject]
+Studio Ray: קבלה 1001
+[html]
+
+    <div dir="rtl" lang="he" style="font-family: Arial, Helvetica, sans-serif; font-size: 15px; line-height: 1.5; color: #1f2937;">
+      <p>שלום Noa,</p>
+      <p>קיבלנו את התשלום שלך על סך ₪100 בביט / פייבוקס. תודה!</p>
+      <p>קבלה מספר 1001 מצורפת בקישור:</p>
+      <p>המסמך זמין באזור האישי שלך.</p>
+      <p>Studio Ray</p>
+    </div>
+  
+
+===== payment document: receipt, method card [en]
+[subject]
+Studio Ray: Receipt 1001
+[html]
+
+    <div dir="ltr" lang="en" style="font-family: Arial, Helvetica, sans-serif; font-size: 15px; line-height: 1.5; color: #1f2937;">
+      <p>Hi,</p>
+      <p>We received your payment of ₪100. Thank you!</p>
+      <p>Receipt number 1001 is available here:</p>
+      <p><a href="https://x.test/doc">Open the receipt</a></p>
+      <p>Studio Ray</p>
+    </div>
+  
+
+===== payment document: receipt, method card [he]
+[subject]
+Studio Ray: קבלה 1001
+[html]
+
+    <div dir="rtl" lang="he" style="font-family: Arial, Helvetica, sans-serif; font-size: 15px; line-height: 1.5; color: #1f2937;">
+      <p>שלום,</p>
+      <p>קיבלנו את התשלום שלך על סך ₪100. תודה!</p>
+      <p>קבלה מספר 1001 מצורפת בקישור:</p>
+      <p><a href="https://x.test/doc">לצפייה בקבלה</a></p>
+      <p>Studio Ray</p>
+    </div>
+  
+
+===== payment document: invoice_receipt, method null [en]
+[subject]
+Studio Ray: Invoice-receipt 1001
+[html]
+
+    <div dir="ltr" lang="en" style="font-family: Arial, Helvetica, sans-serif; font-size: 15px; line-height: 1.5; color: #1f2937;">
+      <p>Hi,</p>
+      <p>We received your payment of ₪100. Thank you!</p>
+      <p>Invoice-receipt number 1001 is available here:</p>
+      <p><a href="https://x.test/doc">Open the invoice-receipt</a></p>
+      <p>Studio Ray</p>
+    </div>
+  
+
+===== payment document: invoice_receipt, method null [he]
+[subject]
+Studio Ray: חשבונית מס קבלה 1001
+[html]
+
+    <div dir="rtl" lang="he" style="font-family: Arial, Helvetica, sans-serif; font-size: 15px; line-height: 1.5; color: #1f2937;">
+      <p>שלום,</p>
+      <p>קיבלנו את התשלום שלך על סך ₪100. תודה!</p>
+      <p>חשבונית מס קבלה מספר 1001 מצורפת בקישור:</p>
+      <p><a href="https://x.test/doc">לצפייה בחשבונית מס קבלה</a></p>
+      <p>Studio Ray</p>
+    </div>
+  
+
+===== payment document: invoice_receipt, method cash [en]
+[subject]
+Studio Ray: Invoice-receipt 1001
+[html]
+
+    <div dir="ltr" lang="en" style="font-family: Arial, Helvetica, sans-serif; font-size: 15px; line-height: 1.5; color: #1f2937;">
+      <p>Hi Noa,</p>
+      <p>We received your payment of ₪100 in cash. Thank you!</p>
+      <p>Invoice-receipt number 1001 is available here:</p>
+      <p>The document is available in your client portal.</p>
+      <p>Studio Ray</p>
+    </div>
+  
+
+===== payment document: invoice_receipt, method cash [he]
+[subject]
+Studio Ray: חשבונית מס קבלה 1001
+[html]
+
+    <div dir="rtl" lang="he" style="font-family: Arial, Helvetica, sans-serif; font-size: 15px; line-height: 1.5; color: #1f2937;">
+      <p>שלום Noa,</p>
+      <p>קיבלנו את התשלום שלך על סך ₪100 במזומן. תודה!</p>
+      <p>חשבונית מס קבלה מספר 1001 מצורפת בקישור:</p>
+      <p>המסמך זמין באזור האישי שלך.</p>
+      <p>Studio Ray</p>
+    </div>
+  
+
+===== payment document: invoice_receipt, method bank_transfer [en]
+[subject]
+Studio Ray: Invoice-receipt 1001
+[html]
+
+    <div dir="ltr" lang="en" style="font-family: Arial, Helvetica, sans-serif; font-size: 15px; line-height: 1.5; color: #1f2937;">
+      <p>Hi,</p>
+      <p>We received your payment of ₪100 by bank transfer. Thank you!</p>
+      <p>Invoice-receipt number 1001 is available here:</p>
+      <p><a href="https://x.test/doc">Open the invoice-receipt</a></p>
+      <p>Studio Ray</p>
+    </div>
+  
+
+===== payment document: invoice_receipt, method bank_transfer [he]
+[subject]
+Studio Ray: חשבונית מס קבלה 1001
+[html]
+
+    <div dir="rtl" lang="he" style="font-family: Arial, Helvetica, sans-serif; font-size: 15px; line-height: 1.5; color: #1f2937;">
+      <p>שלום,</p>
+      <p>קיבלנו את התשלום שלך על סך ₪100 בהעברה בנקאית. תודה!</p>
+      <p>חשבונית מס קבלה מספר 1001 מצורפת בקישור:</p>
+      <p><a href="https://x.test/doc">לצפייה בחשבונית מס קבלה</a></p>
+      <p>Studio Ray</p>
+    </div>
+  
+
+===== payment document: invoice_receipt, method bit [en]
+[subject]
+Studio Ray: Invoice-receipt 1001
+[html]
+
+    <div dir="ltr" lang="en" style="font-family: Arial, Helvetica, sans-serif; font-size: 15px; line-height: 1.5; color: #1f2937;">
+      <p>Hi Noa,</p>
+      <p>We received your payment of ₪100 by Bit / PayBox. Thank you!</p>
+      <p>Invoice-receipt number 1001 is available here:</p>
+      <p>The document is available in your client portal.</p>
+      <p>Studio Ray</p>
+    </div>
+  
+
+===== payment document: invoice_receipt, method bit [he]
+[subject]
+Studio Ray: חשבונית מס קבלה 1001
+[html]
+
+    <div dir="rtl" lang="he" style="font-family: Arial, Helvetica, sans-serif; font-size: 15px; line-height: 1.5; color: #1f2937;">
+      <p>שלום Noa,</p>
+      <p>קיבלנו את התשלום שלך על סך ₪100 בביט / פייבוקס. תודה!</p>
+      <p>חשבונית מס קבלה מספר 1001 מצורפת בקישור:</p>
+      <p>המסמך זמין באזור האישי שלך.</p>
+      <p>Studio Ray</p>
+    </div>
+  
+
+===== payment document: invoice_receipt, method card [en]
+[subject]
+Studio Ray: Invoice-receipt 1001
+[html]
+
+    <div dir="ltr" lang="en" style="font-family: Arial, Helvetica, sans-serif; font-size: 15px; line-height: 1.5; color: #1f2937;">
+      <p>Hi,</p>
+      <p>We received your payment of ₪100. Thank you!</p>
+      <p>Invoice-receipt number 1001 is available here:</p>
+      <p><a href="https://x.test/doc">Open the invoice-receipt</a></p>
+      <p>Studio Ray</p>
+    </div>
+  
+
+===== payment document: invoice_receipt, method card [he]
+[subject]
+Studio Ray: חשבונית מס קבלה 1001
+[html]
+
+    <div dir="rtl" lang="he" style="font-family: Arial, Helvetica, sans-serif; font-size: 15px; line-height: 1.5; color: #1f2937;">
+      <p>שלום,</p>
+      <p>קיבלנו את התשלום שלך על סך ₪100. תודה!</p>
+      <p>חשבונית מס קבלה מספר 1001 מצורפת בקישור:</p>
+      <p><a href="https://x.test/doc">לצפייה בחשבונית מס קבלה</a></p>
+      <p>Studio Ray</p>
+    </div>
+  
+
+===== card link email [en]
+[subject]
+Add a card for monthly payments — Ballet 1
+[intro]
+To pay for Maya's Ballet 1 by card each month, pay for December 2026 here. Your card will be saved and the following months will be charged to it automatically.
+[ctaButton]
+Pay and save card
+[description]
+Maya — Ballet 1, December 2026
+
+===== card link email [he]
+[subject]
+הוספת כרטיס לתשלום החודשי — Ballet 1
+[intro]
+כדי לשלם על Ballet 1 של Maya בכרטיס בכל חודש, שלמו כאן על December 2026. הכרטיס יישמר, והחודשים הבאים יחויבו בו אוטומטית.
+[ctaButton]
+תשלום ושמירת הכרטיס
+[description]
+Maya — Ballet 1, December 2026
+
+===== trial sign email [en]
+[subject]
+Your free trial class at Studio Ray | שיעור הניסיון החינמי שלכם בStudio Ray
+[body]
+‏עברית בהמשך ⬇
+
+Hello Noa,
+
+Thank you for asking for a free trial class. To book it, sign Studio Ray's form here:
+https://x.test/sign
+
+If you have already signed it, there is nothing more to do.
+
+* * *
+
+‏שלום Noa,
+
+‏תודה שביקשתם שיעור ניסיון חינמי. כדי לשריין אותו, חתמו על הטופס של Studio Ray כאן:
+‏https://x.test/sign
+
+‏אם כבר חתמתם, אין צורך לעשות שום דבר נוסף.
+
+===== trial sign email [he]
+[subject]
+Your free trial class at Studio Ray | שיעור הניסיון החינמי שלכם בStudio Ray
+[body]
+‏עברית בהמשך ⬇
+
+Hello Noa,
+
+Thank you for asking for a free trial class. To book it, sign Studio Ray's form here:
+https://x.test/sign
+
+If you have already signed it, there is nothing more to do.
+
+* * *
+
+‏שלום Noa,
+
+‏תודה שביקשתם שיעור ניסיון חינמי. כדי לשריין אותו, חתמו על הטופס של Studio Ray כאן:
+‏https://x.test/sign
+
+‏אם כבר חתמתם, אין צורך לעשות שום דבר נוסף.
+
 ===== payment: offline instructions block [en]
 [0]
 <div style="background-color:#f0f9ff;padding:20px;border-radius:8px;margin-bottom:25px;border-inline-start:4px solid #123456"><p style="font-size:14px;line-height:24px;margin:0 0 10px 0;font-weight:600">How to pay</p><p style="font-size:14px;line-height:1.6;margin:0">Please pay at the studio in cash or by bank transfer. Contact the studio for the details.</p></div>
