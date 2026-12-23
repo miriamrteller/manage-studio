@@ -12,6 +12,9 @@ import type { Tenant } from '@shared/schemas';
 import { receiptStoragePath } from '../lib/financeAdminUtils';
 import type { SupplierExpenseRow } from '../lib/expenseSuppliers';
 import type { ExpenseCatalogItem, ExpenseCatalogNames } from '../lib/expenseCategoryName';
+import type { ReceiptReading } from '@shared/receiptReading';
+import type { Language } from '@shared/i18n/languages';
+import { fileToBase64, isReadableReceipt } from '../lib/receiptPhoto';
 
 export const EXPENSES_PAGE_SIZE = 50;
 export const RECEIPT_BUCKET = 'expense-receipts';
@@ -152,6 +155,24 @@ export class ExpenseService extends BaseService {
 
     if (error) throw error;
     return path;
+  }
+
+  /**
+   * Reads a receipt photo or PDF with AI to fill in a new expense. Null when it couldn't be
+   * read (not a receipt, unclear, daily limit, AI not set up): the studio then types it in.
+   */
+  static async readReceipt(file: File, language: Language): Promise<ReceiptReading | null> {
+    if (!isReadableReceipt(file) || file.size > RECEIPT_MAX_BYTES) return null;
+    try {
+      // The AI helpers share one server function (Free plan: 100 functions per project).
+      const { data, error } = await supabase.functions.invoke('translate-email-text', {
+        body: { task: 'read_receipt', file_base64: await fileToBase64(file), media_type: file.type, language },
+      });
+      if (error || !data?.reading) return null;
+      return data.reading as ReceiptReading;
+    } catch {
+      return null;
+    }
   }
 
   static async removeReceipt(path: string): Promise<void> {

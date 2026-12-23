@@ -52,6 +52,9 @@ BEGIN
 
   -- project flow: the reverse; delivery now on for a studio whose skin is not photographer
   UPDATE tenants SET skin = 'generic' WHERE id = photo;
+  -- Changing the field saves the health declaration choice (supabase/tests/field-change); the
+  -- health declaration checks below start from a studio that never set it.
+  UPDATE tenants SET health_declaration = NULL WHERE id = photo;
   PERFORM set_business_profile(photo, 'project');
   f := get_tenant_features(photo);
   IF 'billing:recurring.enabled' = ANY(f) OR 'billing:dunning.enabled' = ANY(f)

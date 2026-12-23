@@ -6,6 +6,9 @@ import { usePaidPayments, useVatReportPeriod } from '../hooks/useAccountantData'
 import { accountantPeriodRange } from '../lib/periods';
 import { summariseVatPeriod } from '../lib/financeCharts';
 import { currencyOf } from '@shared/currency';
+import { useExpenseVatTotals } from '../hooks/useExpenses';
+import { useIsReleased } from '@/features/whats-new/useEarlyFeatures';
+import { RECEIPT_PHOTO_RELEASE } from '../lib/receiptPhoto';
 
 type VatChoice = 'vat_previous' | 'vat_current';
 
@@ -23,6 +26,9 @@ export function VatPeriodSummaryCard() {
   const range = useMemo(() => accountantPeriodRange(choice, vatPeriod), [choice, vatPeriod]);
   const { data: rows, isLoading, error } = usePaidPayments(range);
   const summary = useMemo(() => (rows ? summariseVatPeriod(rows, tenant) : null), [rows, tenant]);
+  // Expenses with the VAT printed on their receipts (owner, 23 Dec 2026), for the accountant.
+  const expensesShown = useIsReleased()(RECEIPT_PHOTO_RELEASE);
+  const { data: expenseTotals } = useExpenseVatTotals(range, expensesShown);
 
   const currency = currencyOf(tenant?.currency);
   const money = (minor: number) => formatCurrency(minor, currency, i18n.language);
@@ -43,6 +49,12 @@ export function VatPeriodSummaryCard() {
           value: money(summary.withoutDocumentMinor),
           note: t('finance.vat_summary.without_document_count', { count: summary.withoutDocumentCount }),
         },
+        ...(expensesShown && expenseTotals
+          ? [
+              { key: 'expenses', value: money(expenseTotals.totalMinor) },
+              { key: 'expenses_vat', value: money(expenseTotals.vatMinor) },
+            ]
+          : []),
       ]
     : [];
 
