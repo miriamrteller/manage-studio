@@ -163,6 +163,7 @@
       "set_billing_month_amount",
       "set_billing_schedule_amount",
       "set_business_profile",
+      "set_card_payments_state",
       "set_cash_collected",
       "set_class_attendance",
       "set_class_card_visit_status",
