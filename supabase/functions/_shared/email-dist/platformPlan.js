@@ -1,0 +1,103 @@
+/* @ts-self-types="./platformPlan.d.ts" */
+/**
+ * OpalSwift's own plan for studios (owner, 23 Dec 2026): the one place for its prices, trial and
+ * set-up fee. The website and the platform terms state the same numbers (apps/marketing,
+ * docs/legal/01-platform-terms §3); change them together.
+ *
+ * - Monthly: ₪229 a month, billed every month.
+ * - Yearly: ₪199 a month, billed as ₪2,388 once a year (saves ₪360). Set-up included.
+ * - Set-up: ₪390 once, optional on the monthly plan.
+ * - New self-serve studios get 14 days free, no card needed.
+ */
+export const PLAN_INTERVALS = ['year', 'month'];
+/** What one payment of each plan costs, in agorot. */
+export const PLAN_PRICE_AGOROT = { month: 22900, year: 238800 };
+/** The yearly plan's price per month, shown with its yearly total (never on its own). */
+export const PLAN_YEARLY_PER_MONTH_AGOROT = PLAN_PRICE_AGOROT.year / 12;
+/** What the yearly plan saves over twelve monthly payments. */
+export const PLAN_YEARLY_SAVING_AGOROT = PLAN_PRICE_AGOROT.month * 12 - PLAN_PRICE_AGOROT.year;
+/** The optional set-up: a 1-hour session, data moved in, 30 days of support. Included yearly. */
+export const SETUP_FEE_AGOROT = 39000;
+/** A new self-serve studio's free trial. */
+export const PLATFORM_TRIAL_DAYS = 14;
+/** After a trial ends without a plan, the studio's pages still take bookings for this long. */
+export const TRIAL_GRACE_DAYS = 14;
+/**
+ * False until OpalSwift's billing launches (with the price on the website): until then every
+ * charge is the ₪1 test amount, which the Takbull sandbox allows. Flip it in the launch change.
+ */
+export const PLATFORM_PRICES_LIVE = false;
+/** The test amount charged while prices are not live (and for a studio with no price set). */
+export const PLATFORM_TEST_AMOUNT_AGOROT = 100;
+/** How many months one payment of the plan pays for. */
+export function planMonths(interval) {
+    return interval === 'year' ? 12 : 1;
+}
+/** Whether the set-up fee is charged: only when asked for, and never on the yearly plan. */
+export function setupCharged(interval, withSetup) {
+    return interval === 'month' && withSetup;
+}
+/** Whether the studio gets the set-up session: asked for on monthly, always on yearly. */
+export function setupIncluded(interval, withSetup) {
+    return interval === 'year' || withSetup;
+}
+/**
+ * The plan's own price for one payment (no set-up), in agorot. `overrideAgorot` is a price the
+ * platform owner set for one studio; otherwise the plan price, or ₪1 while prices are not live.
+ */
+export function planPaymentAgorot(interval, opts = {}) {
+    if (opts.overrideAgorot != null && opts.overrideAgorot > 0)
+        return opts.overrideAgorot;
+    return (opts.live ?? PLATFORM_PRICES_LIVE) ? PLAN_PRICE_AGOROT[interval] : PLATFORM_TEST_AMOUNT_AGOROT;
+}
+/** The first payment: the plan's price plus the set-up fee when charged. */
+export function firstPaymentAgorot(interval, withSetup, opts = {}) {
+    const live = opts.live ?? PLATFORM_PRICES_LIVE;
+    const setup = setupCharged(interval, withSetup) ? (live ? SETUP_FEE_AGOROT : PLATFORM_TEST_AMOUNT_AGOROT) : 0;
+    return planPaymentAgorot(interval, opts) + setup;
+}
+function parseDay(day) {
+    const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(day);
+    if (!m)
+        throw new Error(`not a day: ${day}`);
+    return [Number(m[1]), Number(m[2]), Number(m[3])];
+}
+function isoDay(y, m, d) {
+    return `${y}-${String(m).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+}
+/** "YYYY-MM-DD" plus whole months, kept on the same day of the month (31 Jan + 1 → 28/29 Feb). */
+export function addMonthsToDay(day, months) {
+    const [y, m, d] = parseDay(day);
+    const index = y * 12 + (m - 1) + months;
+    const year = Math.floor(index / 12);
+    const month = (index % 12) + 1;
+    const last = new Date(Date.UTC(year, month, 0)).getUTCDate();
+    return isoDay(year, month, Math.min(d, last));
+}
+/** "YYYY-MM-DD" plus days. */
+export function addDaysToDay(day, days) {
+    const [y, m, d] = parseDay(day);
+    const date = new Date(Date.UTC(y, m - 1, d + days));
+    return isoDay(date.getUTCFullYear(), date.getUTCMonth() + 1, date.getUTCDate());
+}
+/** The first day of that day's month: the label of the period a payment is for. */
+export function monthOfDay(day) {
+    const [y, m] = parseDay(day);
+    return isoDay(y, m, 1);
+}
+/**
+ * When a plan bought today starts: today, or the day the free trial ends if that is later, so no
+ * free day is lost. Days are Israel calendar days ("YYYY-MM-DD").
+ */
+export function planStartDay(today, trialEndDay) {
+    return trialEndDay && trialEndDay > today ? trialEndDay : today;
+}
+/** The next payment after a paid period that started on `startDay`. */
+export function nextPaymentDay(startDay, interval) {
+    return addMonthsToDay(startDay, planMonths(interval));
+}
+/** Whole days left in a trial ending at `trialEndsAt` (0 once it has ended). */
+export function trialDaysLeft(trialEndsAt, now = new Date()) {
+    const end = typeof trialEndsAt === 'string' ? Date.parse(trialEndsAt) : trialEndsAt.getTime();
+    return Math.max(0, Math.ceil((end - now.getTime()) / 86400000));
+}

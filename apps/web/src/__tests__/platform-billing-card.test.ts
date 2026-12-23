@@ -8,8 +8,6 @@ import { makeFakeSupabase } from '../test/fakeSupabase';
 import {
   buildPlatformCardOrder,
   cardExpiry,
-  nextMonth,
-  periodMonth,
   processPlatformBillingIpn,
   startPlatformCardSetup,
 } from '../../../../supabase/functions/_shared/payments/takbull/platform-billing';
@@ -35,11 +33,6 @@ function seed(extra: Record<string, unknown[]> = {}) {
 }
 
 describe('dates', () => {
-  it('pays for the month of the charge, then the first of the next month', () => {
-    expect(periodMonth(NOW)).toBe('2026-11-01');
-    expect(nextMonth('2026-11-01')).toBe('2026-12-01');
-    expect(nextMonth('2026-12-01')).toBe('2027-01-01');
-  });
   it('reads the card expiry as MM/YY', () => {
     expect(cardExpiry({ cardTokenExpirationMonth: 3, cardTokenExpirationYear: 2030 })).toBe('03/30');
     expect(cardExpiry({ cardTokenExpirationMonth: 13, cardTokenExpirationYear: 30 })).toBeNull();
@@ -58,6 +51,40 @@ describe('the order', () => {
       IPNAddress: 'https://ipn', RedirectAddress: 'https://ok', CancelReturnAddress: 'https://no', Currency: 'ILS',
       Customer: { CustomerFullName: 'Lens Studio Ltd', Email: 'b@x.test', IdentityNumber: '515555555' },
     });
+  });
+});
+
+describe('choosing a plan', () => {
+  it('yearly: one payment for the year, set-up included, next payment a year on', async () => {
+    const { db, client } = seed();
+    const api = new MockTakbullApi();
+    const r = await startPlatformCardSetup(client as never, { tenantId: TENANT, returnBaseUrl: 'https://lens.example.test/', now: NOW, interval: 'year' }, { api });
+    expect(r.ok).toBe(true);
+    const row = db.tables.platform_payments[0];
+    expect(row).toMatchObject({ billing_interval: 'year', period_start: '2026-11-10', period_month: '2026-11-01', setup_agorot: 0 });
+    const order = api.orders.get(row.takbull_order_ref as string);
+    expect(order?.Products).toHaveLength(1);
+  });
+
+  it('monthly with set-up: the set-up fee is its own line on the receipt', async () => {
+    const { db, client } = seed();
+    const api = new MockTakbullApi();
+    const r = await startPlatformCardSetup(client as never, { tenantId: TENANT, returnBaseUrl: 'https://lens.example.test/', now: NOW, interval: 'month', withSetup: true }, { api });
+    expect(r.ok).toBe(true);
+    const row = db.tables.platform_payments[0];
+    expect(Number(row.setup_agorot)).toBeGreaterThan(0);
+    expect(Number(row.amount_agorot)).toBe(100 + Number(row.setup_agorot));
+    const order = api.orders.get(row.takbull_order_ref as string);
+    expect(order?.Products).toHaveLength(2);
+  });
+
+  it('starts the paid period when the free trial ends, not before', async () => {
+    const { db, client } = seed({
+      tenants: [{ id: TENANT, name: 'Lens Studio', contact_email: 'studio@example.test', language_default: 'en', trial_ends_at: '2026-11-20T12:00:00Z', legal_profile: {} }],
+    });
+    const api = new MockTakbullApi();
+    await startPlatformCardSetup(client as never, { tenantId: TENANT, returnBaseUrl: 'https://lens.example.test/', now: NOW, interval: 'month' }, { api });
+    expect(db.tables.platform_payments[0]).toMatchObject({ period_start: '2026-11-20', period_month: '2026-11-01' });
   });
 });
 
@@ -129,7 +156,7 @@ describe('the payment notice', () => {
     expect(row.status).toBe('succeeded');
     expect(row.takbull_transaction_id).toBe(ipn.transactionInternalNumber);
     expect(rpc).toHaveBeenCalledWith('save_studio_card_token', expect.objectContaining({
-      p_tenant_id: TENANT, p_last4: '4242', p_expiry: '12/30', p_next_charge_on: '2026-12-01',
+      p_tenant_id: TENANT, p_last4: '4242', p_expiry: '12/30', p_next_charge_on: '2026-12-10', p_billing_interval: 'month', p_setup_included: false,
     }));
     // A second notice changes nothing.
     const again = await processPlatformBillingIpn(client as never, ipn, { api });

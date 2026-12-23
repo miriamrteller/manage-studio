@@ -4480,6 +4480,9 @@ export type Database = {
       }
       platform_payments: {
         Row: {
+          billing_interval: string | null
+          period_start: string | null
+          setup_agorot: number
           amount_agorot: number
           attempt: number
           created_at: string
@@ -4495,6 +4498,9 @@ export type Database = {
           updated_at: string
         }
         Insert: {
+          billing_interval?: string | null
+          period_start?: string | null
+          setup_agorot?: number
           amount_agorot: number
           attempt?: number
           created_at?: string
@@ -4510,6 +4516,9 @@ export type Database = {
           updated_at?: string
         }
         Update: {
+          billing_interval?: string | null
+          period_start?: string | null
+          setup_agorot?: number
           amount_agorot?: number
           attempt?: number
           created_at?: string
@@ -5046,6 +5055,7 @@ export type Database = {
           },
         ]
       }
+      set_my_plan_cancelled: { Args: { p_cancel: boolean }; Returns: undefined }
       shop_order_lines: {
         Row: {
           created_at: string
@@ -5485,6 +5495,10 @@ export type Database = {
       }
       studio_subscriptions: {
         Row: {
+          billing_interval: string
+          cancel_at_period_end: boolean
+          paid_through: string | null
+          setup_included: boolean
           card_expiry: string | null
           card_last4: string | null
           card_saved_at: string | null
@@ -5500,6 +5514,10 @@ export type Database = {
           updated_at: string
         }
         Insert: {
+          billing_interval?: string
+          cancel_at_period_end?: boolean
+          paid_through?: string | null
+          setup_included?: boolean
           card_expiry?: string | null
           card_last4?: string | null
           card_saved_at?: string | null
@@ -5515,6 +5533,10 @@ export type Database = {
           updated_at?: string
         }
         Update: {
+          billing_interval?: string
+          cancel_at_period_end?: boolean
+          paid_through?: string | null
+          setup_included?: boolean
           card_expiry?: string | null
           card_last4?: string | null
           card_saved_at?: string | null
@@ -8228,6 +8250,12 @@ export type Database = {
           next_charge_on: string
           sub_status: string
           trial_ends_at: string
+          billing_interval: string
+          setup_included: boolean
+          cancel_at_period_end: boolean
+          paid_through: string
+          monthly_amount_agorot: number
+          has_subscription: boolean
         }[]
       }
       payment_provider_switch_allowed: {
@@ -8624,9 +8652,11 @@ export type Database = {
       save_shop_product: { Args: { p_product: Json }; Returns: string }
       save_studio_card_token: {
         Args: {
+          p_billing_interval?: string
           p_expiry: string
           p_last4: string
           p_next_charge_on: string
+          p_setup_included?: boolean
           p_tenant_id: string
           p_token: string
         }
