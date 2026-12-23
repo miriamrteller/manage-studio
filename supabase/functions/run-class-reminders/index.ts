@@ -46,6 +46,7 @@ import { bilingualEmail } from "../_shared/bilingual-email.ts";
 import { runTrialMorning, runTrialWaitlist, TRIAL_TENANT_COLUMNS, type TrialTenant } from "../_shared/trial-send.ts";
 import { runEnrolReminders } from "../_shared/enrol-reminder-send.ts";
 import { studioDate } from "../_shared/email-dist/studioTime.js";
+import { classEmailGoesToPupil } from "../_shared/person-reminders.ts";
 import { pickText, type Language } from "../_shared/email-dist/i18n/languages.js";
 
 const MORNING = "class_reminder_morning";
@@ -182,10 +183,12 @@ async function runTenant(
 
   const { data: studentRows } = await service
     .from("people")
-    .select("id, name, account_id")
+    .select("id, name, account_id, status")
     .eq("tenant_id", tenant.id)
     .in("id", [...new Set(engagements.map((e) => e.person_id))]);
-  const students = new Map(((studentRows ?? []) as Array<{ id: string; name: string | null; account_id: string | null }>).map((p) => [p.id, p]));
+  const students = new Map(
+    ((studentRows ?? []) as Array<{ id: string; name: string | null; account_id: string | null; status: string | null }>).map((p) => [p.id, p]),
+  );
 
   const accountIds = [...new Set([...students.values()].map((s) => s.account_id).filter((id): id is string => Boolean(id)))];
   const { data: accountRows } = accountIds.length
@@ -221,6 +224,12 @@ async function runTenant(
   for (const job of jobs) {
     for (const engagement of engagements.filter((e) => e.offering_id === job.offering.id)) {
       const student = students.get(engagement.person_id);
+      // Inactive pupils get no morning reminder (owner rule, 22 Dec 2026), but the no-class
+      // notice still goes to anyone holding a place, so nobody comes to a closed studio.
+      if (!student || !classEmailGoesToPupil(job.kind === NO_CLASS ? "no_class" : "morning", student.status)) {
+        counts.skipped += 1;
+        continue;
+      }
       const account = student?.account_id ? accounts.get(student.account_id) : undefined;
       const contact = account?.person_id ? contacts.get(account.person_id) : undefined;
       const email = contact?.email?.trim().toLowerCase();

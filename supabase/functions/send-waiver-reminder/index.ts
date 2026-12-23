@@ -37,6 +37,7 @@ import { tenantBaseUrl } from "../_shared/tenant-url.ts";
 import { signWaiverToken } from "../_shared/waiver-token.ts";
 import { withMonitoring } from "../_shared/monitoring.ts";
 import { resolveEmailLanguage } from "../_shared/resolve-email-language.ts";
+import { personGetsReminders } from "../_shared/email-dist/personStatus.js";
 
 const BATCH_LIMIT = 100;
 
@@ -52,6 +53,7 @@ interface PendingEngagement {
     email: string | null;
     name: string | null;
     account_id: string | null;
+    status?: string | null;
   };
   offerings: {
     name: string | null;
@@ -99,7 +101,7 @@ Deno.serve(withMonitoring("send-waiver-reminder", async (req) => {
     .select(
       `id, tenant_id, person_id, offering_id, waiver_deadline,
        waiver_48h_reminded_at, waiver_5d_reminded_at,
-       people ( email, name, account_id ),
+       people ( email, name, account_id, status ),
        offerings ( name ),
        tenants ( name, skin, health_declaration, language_default, primary_color, accent_color, subdomain, custom_domain, contact_email, from_email, from_email_verified_at ),
        payments ( id, status, total_amount_minor, currency )`,
@@ -122,7 +124,7 @@ Deno.serve(withMonitoring("send-waiver-reminder", async (req) => {
     );
   }
 
-  const results: Record<string, string[]> = { cancelled: [], kept_unsigned: [], reminded_5d: [], reminded_48h: [], errors: [] };
+  const results: Record<string, string[]> = { cancelled: [], kept_unsigned: [], reminded_5d: [], reminded_48h: [], skipped_inactive: [], errors: [] };
 
   for (const eng of rows) {
     try {
@@ -232,6 +234,13 @@ Deno.serve(withMonitoring("send-waiver-reminder", async (req) => {
         }
 
         results.cancelled.push(eng.id);
+        continue;
+      }
+
+      // Only active pupils get the form reminders (owner rule, 22 Dec 2026). The deadline
+      // above still applies to everyone: a paid place is kept, an unpaid one ends.
+      if (!personGetsReminders(eng.people?.status)) {
+        results.skipped_inactive.push(eng.id);
         continue;
       }
 
