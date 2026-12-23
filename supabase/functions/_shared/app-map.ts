@@ -431,6 +431,15 @@ export const APP_PAGES: Record<string, AppPage> = {
     ]
    },
    {
+    "part": "Powered by takbull",
+    "en": [
+     "Card payments and receipts powered by Takbull"
+    ],
+    "he": [
+     "תשלומי כרטיס וקבלות מופעלים על ידי Takbull"
+    ]
+   },
+   {
     "part": "Class register",
     "shared": true,
     "en": [
@@ -9213,6 +9222,15 @@ export const APP_PAGES: Record<string, AppPage> = {
     ]
    },
    {
+    "part": "Powered by takbull",
+    "en": [
+     "Card payments and receipts powered by Takbull"
+    ],
+    "he": [
+     "תשלומי כרטיס וקבלות מופעלים על ידי Takbull"
+    ]
+   },
+   {
     "part": "Card payments waiting",
     "en": [
      "Your details are with UPay. Until card payments are on, take cash, cheque, Bit and bank transfer as usual.",
@@ -10057,6 +10075,15 @@ export const APP_PAGES: Record<string, AppPage> = {
      "בקרוב",
      "OpalSwift עדיין לא גובה תשלום חודשי דרך YPay. לחוג חודשי בחרו תשלום בסטודיו.",
      "אפשר להחליף את ספק התשלומים עד התשלום הראשון. אחרי זה, החלפה דורשת פנייה לתמיכה של OpalSwift."
+    ]
+   },
+   {
+    "part": "Powered by takbull",
+    "en": [
+     "Card payments and receipts powered by Takbull"
+    ],
+    "he": [
+     "תשלומי כרטיס וקבלות מופעלים על ידי Takbull"
     ]
    },
    {

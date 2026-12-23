@@ -7028,6 +7028,7 @@
     },
     "upay_phone_hours": "Sunday to Thursday 08:30 to 17:00.",
     "upay_whatsapp_hours": "Sunday to Thursday 08:30 to 16:00, Friday until 13:00.",
-    "review_with_cards": "Cash, cheque, Bit and bank transfer, plus card payments"
+    "review_with_cards": "Cash, cheque, Bit and bank transfer, plus card payments",
+    "powered_by_takbull": "Card payments and receipts powered by Takbull"
   }
 }
