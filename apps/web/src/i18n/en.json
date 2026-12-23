@@ -1287,7 +1287,7 @@
       "send_copy_sent": "A copy went to your email.",
       "error_generic": "Something went wrong. Please try again.",
       "standard_reminders": {
-        "title": "Reminders",
+        "title": "Reminders and confirmations",
         "description": "Sent for you automatically, in your client's language. Switch off any you don't want, or change their words.",
         "appointment_reminder": "Appointment reminder",
         "appointment_reminder_hint": "The day before an appointment booked online, with the time, the place and a \"Change or cancel\" button. Not sent to inactive clients.",
@@ -1300,7 +1300,11 @@
         "payment_due_reminder": "Project payment reminders",
         "payment_due_reminder_hint": "Sent when a project payment is due or overdue. The amount, the date and the Pay button stay as they are.",
         "payment_proof_reminder": "Payment screenshot reminders",
-        "payment_proof_reminder_hint": "Sent after an order paid by Bit or bank transfer when no screenshot has been added yet."
+        "payment_proof_reminder_hint": "Sent after an order paid by Bit or bank transfer when no screenshot has been added yet.",
+        "enrolment_confirmation": "Enrolment confirmation",
+        "enrolment_confirmation_hint": "Sent when a class place is booked or paid.",
+        "appointment_confirmation": "Appointment confirmation",
+        "appointment_confirmation_hint": "Sent when an appointment is booked online."
       }
     },
     "students": {
@@ -6607,7 +6611,8 @@
     "hint_gallery_ready": "Write your own words. The greeting with their name and the Gallery button are added for you.",
     "hint_review_request": "Write your own words. The greeting with their name and the review button are added for you.",
     "hint_class_morning": "Write your own words. The greeting, the class, the time, the place and what to wear are added for you.",
-    "hint_no_class": "Write your own words. The greeting, the class, the day and the names are added for you."
+    "hint_no_class": "Write your own words. The greeting, the class, the day and the names are added for you.",
+    "hint_confirmation": "Your words go in place of \"Please contact us if you have any questions.\" The booking details, the payment and the form button are added for you."
   },
   "whats_new": {
     "title": "What's new",
@@ -6741,7 +6746,7 @@
       },
       "edit_automatic_emails": {
         "title": "Change the words of your automatic emails",
-        "body": "Payment reminders, class reminders and project emails now have Edit words in Notifications. Names, dates, amounts and buttons stay as they are."
+        "body": "Payment reminders, class reminders, confirmations and project emails now have Edit words in Notifications. Names, dates, amounts and buttons stay."
       }
     }
   },

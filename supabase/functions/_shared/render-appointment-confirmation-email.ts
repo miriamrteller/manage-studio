@@ -62,7 +62,7 @@ function renderShell(params: {
   ${params.paymentHeading && params.paymentRows ? `<h2 style="margin:24px 0 8px;font-size:14px;color:#374151;text-transform:uppercase;letter-spacing:0.05em;">${escapeHtml(params.paymentHeading)}</h2>${renderDetailsTable(params.paymentRows)}` : ""}
   ${params.waiverBlock ?? ""}
   ${params.signInBlock ?? ""}
-  ${params.footerNote ? `<p style="margin:24px 0 0;color:#6b7280;font-size:14px;">${escapeHtml(params.footerNote)}</p>` : ""}
+  ${params.footerNote ? `<p style="margin:24px 0 0;color:#6b7280;font-size:14px;">${escapeHtml(params.footerNote).split("\n").join("<br>")}</p>` : ""}
 </div></body></html>`;
 }
 
@@ -126,9 +126,19 @@ export function renderAppointmentClientConfirmationHtml(
     paymentRows,
     waiverBlock,
     signInBlock,
-    footerNote: str(strings.confirmation_note),
+    footerNote: closingNote(str(strings.confirmation_note), payload.words),
     primaryColor,
   });
+}
+
+/** Our closing note, or the studio's message in its place, then its sign-off (owner, 23 Dec 2026). */
+export function closingNote(
+  ours: string | undefined,
+  words: { message?: string | null; signoff?: string | null } | undefined,
+): string | undefined {
+  const message = words?.message?.trim() || ours;
+  const signoff = words?.signoff?.trim();
+  return [message, signoff].filter(Boolean).join("\n\n") || undefined;
 }
 
 export function buildAppointmentClientSubject(
