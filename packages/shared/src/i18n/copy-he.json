@@ -403,5 +403,14 @@
     "open": "פתיחת עמוד הלידים",
     "footer": "קיבלתם את המייל כי אתם מנהלי הסטודיו. אפשר לכבות אותו בהגדרות.",
     "settings": "הגדרות"
+  },
+  "job_payment_link": {
+    "intro_overdue": "תזכורת קטנה לגבי התשלום על {label} ({amount}), שמועדו היה ב-{due}. אפשר לשלם בקישור למטה.",
+    "intro_due_soon": "רק תזכורת קטנה: התשלום על {label} ({amount}) הוא עד {due}.",
+    "intro_admin_send": "מצורף קישור לתשלום עבור {label} בסך {amount}.",
+    "subject_overdue": "תזכורת לגבי {label}",
+    "subject_due_soon": "תשלום קרוב — {label}",
+    "subject_admin_send": "קישור לתשלום — {label}",
+    "cta": "לתשלום"
   }
 }

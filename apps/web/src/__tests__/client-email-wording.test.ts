@@ -54,6 +54,7 @@ import {
   noClassEmail,
 } from '../../../../supabase/functions/_shared/class-reminders.ts';
 import { trialEmail } from '../../../../supabase/functions/_shared/trial-reminders.ts';
+import { jobPaymentLinkCopy } from '../../../../supabase/functions/_shared/jobs/send-request-link-email.ts';
 import { digestEmail } from '../../../../supabase/functions/_shared/crm-contract/lead-digest.ts';
 import { composeLoginEmailChangedNotice } from '../../../../supabase/functions/send-auth-email/compose.ts';
 import { payDirectHow, payDirectWaysText } from '../../../../supabase/functions/_shared/photo-shop/pay-direct.ts';
@@ -466,6 +467,10 @@ const CASES: Case[] = [
           { id: '3', name: 'Tal', stage: 'odd_stage', phone: null, email: 'tal@x.test', next_follow_up_at: '2026-12-23T09:00:00Z' },
         ].slice(0, n) as Parameters<typeof digestEmail>[0]['leads'],
       }),
+  })),
+  ...(['admin_send', 'due_soon', 'overdue'] as const).map((kind) => ({
+    name: `job payment link: ${kind}`,
+    render: (language: Language) => jobPaymentLinkCopy(language, kind, 'Wedding shoot', '₪1,000', '30/12/2026'),
   })),
   // Payment reminders
   {

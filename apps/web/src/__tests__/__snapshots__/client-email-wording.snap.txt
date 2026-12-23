@@ -6600,6 +6600,54 @@ You get this email because you manage this studio. You can turn it off in Settin
 קיבלתם את המייל כי אתם מנהלי הסטודיו. אפשר לכבות אותו בהגדרות. https://x.test/settings
 
 
+===== job payment link: admin_send [en]
+[intro]
+Here is your payment link for Wedding shoot (₪1,000).
+[subject]
+Payment link — Wedding shoot
+[cta]
+Pay now
+
+===== job payment link: admin_send [he]
+[intro]
+מצורף קישור לתשלום עבור Wedding shoot בסך ₪1,000.
+[subject]
+קישור לתשלום — Wedding shoot
+[cta]
+לתשלום
+
+===== job payment link: due_soon [en]
+[intro]
+Just a friendly reminder that the payment for Wedding shoot (₪1,000) is due on 30/12/2026.
+[subject]
+Payment due soon — Wedding shoot
+[cta]
+Pay now
+
+===== job payment link: due_soon [he]
+[intro]
+רק תזכורת קטנה: התשלום על Wedding shoot (₪1,000) הוא עד 30/12/2026.
+[subject]
+תשלום קרוב — Wedding shoot
+[cta]
+לתשלום
+
+===== job payment link: overdue [en]
+[intro]
+A friendly reminder about the payment for Wedding shoot (₪1,000), which was due on 30/12/2026. You can pay with the link below.
+[subject]
+A reminder about Wedding shoot
+[cta]
+Pay now
+
+===== job payment link: overdue [he]
+[intro]
+תזכורת קטנה לגבי התשלום על Wedding shoot (₪1,000), שמועדו היה ב-30/12/2026. אפשר לשלם בקישור למטה.
+[subject]
+תזכורת לגבי Wedding shoot
+[cta]
+לתשלום
+
 ===== payment: offline instructions block [en]
 [0]
 <div style="background-color:#f0f9ff;padding:20px;border-radius:8px;margin-bottom:25px;border-inline-start:4px solid #123456"><p style="font-size:14px;line-height:24px;margin:0 0 10px 0;font-weight:600">How to pay</p><p style="font-size:14px;line-height:1.6;margin:0">Please pay at the studio in cash or by bank transfer. Contact the studio for the details.</p></div>

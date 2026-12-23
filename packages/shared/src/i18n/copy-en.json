@@ -400,5 +400,14 @@
     "open": "Open your leads",
     "footer": "You get this email because you manage this studio. You can turn it off in Settings.",
     "settings": "Settings"
+  },
+  "job_payment_link": {
+    "intro_overdue": "A friendly reminder about the payment for {label} ({amount}), which was due on {due}. You can pay with the link below.",
+    "intro_due_soon": "Just a friendly reminder that the payment for {label} ({amount}) is due on {due}.",
+    "intro_admin_send": "Here is your payment link for {label} ({amount}).",
+    "subject_overdue": "A reminder about {label}",
+    "subject_due_soon": "Payment due soon — {label}",
+    "subject_admin_send": "Payment link — {label}",
+    "cta": "Pay now"
   }
 }
