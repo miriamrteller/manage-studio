@@ -3,7 +3,7 @@ title: "Why not just get AI to do it all?"
 description: The fair question, answered honestly by someone who builds with AI every day.
 coverAlt: A tangle of connected app pieces next to one simple app
 author: miriam
-publish: 2026-12-23 16:08
+publish: 2026-12-23 16:07
 ownStory: true
 ---
 
