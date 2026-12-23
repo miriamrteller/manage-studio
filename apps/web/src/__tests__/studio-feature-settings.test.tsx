@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 /**
- * Settings → Features (plans thread): a studio admin sees the non-core features the studio has,
+ * Settings → Features: a studio admin sees only the switches that do something, each with one line,
  * by set, and switches one off or back on through the audited set_feature_optout. Fakes only.
  * Run: pnpm -C apps/web test studio-feature-settings.test.tsx
  */
@@ -20,6 +20,8 @@ vi.mock('react-i18next', () => ({
 import {
   StudioFeatureSettings,
   featureLabelKey,
+  featureWhatKey,
+  STUDIO_SWITCHES,
   groupStudioFeatures,
   type StudioFeature,
 } from '../features/settings/components/StudioFeatureSettings';
@@ -37,37 +39,36 @@ afterEach(() => {
 });
 
 describe('rules', () => {
-  it('groups by set in order', () => {
-    expect(groupStudioFeatures([f('x', 'extras'), f('m', 'monthly'), f('b', 'booking')]).map(([s]) => s)).toEqual([
-      'monthly',
-      'booking',
-      'extras',
-    ]);
+  it('groups by set, in the order of STUDIO_SWITCHES', () => {
+    expect(
+      groupStudioFeatures([
+        f('billing:quotes.generate', 'projects'),
+        f('scheduling:calendar.view', 'classes'),
+        f('scheduling:booking.client', 'booking'),
+      ]).map(([s]) => s),
+    ).toEqual(['booking', 'classes', 'projects']);
   });
 
-  it('never lists a feature that is not built yet', () => {
+  it('never lists a switch that does nothing in the app (less is more, owner 23 Dec 2026)', () => {
     const groups = groupStudioFeatures([
       f('finance:export.bkmv', 'extras'),
-      f('ui:content.ai', 'extras'),
-      f('scheduling:ai.assistant', 'extras'),
+      f('comms:reminders.whatsapp', 'extras'),
+      f('billing:dunning.enabled', 'monthly'),
+      f('media:gallery.gated', 'projects'),
       f('billing:quotes.generate', 'projects'),
     ]);
     expect(groups).toEqual([['projects', [f('billing:quotes.generate', 'projects')]]]);
   });
 
-  it('every switchable feature has an English and a Hebrew label', () => {
-    const keys = [
-      'billing:recurring.enabled', 'billing:dunning.enabled', 'billing:quotes.generate', 'billing:delivery.gated',
-      'media:gallery.gated', 'scheduling:booking.client', 'scheduling:booking.admin',
-      'scheduling:integration.google_calendar', 'scheduling:penalties.capture', 'offerings:structure.configure',
-      'offerings:booking.public', 'scheduling:calendar.view', 'people:families.manage', 'finance:export.bkmv',
-      'ui:theme.dance-studio',
-    ];
+  it('every switch has an English and a Hebrew name and "what it does" line', () => {
     const get = (obj: unknown, path: string) =>
       path.split('.').reduce<unknown>((o, k) => (o as Record<string, unknown> | undefined)?.[k], obj);
-    for (const key of keys) {
-      expect(get(en, featureLabelKey(key)), key).toEqual(expect.any(String));
-      expect(get(he, featureLabelKey(key)), key).toEqual(expect.any(String));
+    for (const { key, set } of STUDIO_SWITCHES) {
+      for (const lang of [en, he]) {
+        expect(get(lang, featureLabelKey(key)), key).toEqual(expect.any(String));
+        expect(get(lang, featureWhatKey(key)), key).toEqual(expect.any(String));
+        expect(get(lang, `settings.features.sets.${set}`), set).toEqual(expect.any(String));
+      }
     }
   });
 });
@@ -77,7 +78,7 @@ describe('StudioFeatureSettings', () => {
     rpc.mockImplementation(async (name: string) => {
       if (name === 'studio_feature_states') {
         return {
-          data: [f('billing:dunning.enabled', 'monthly'), f('scheduling:integration.google_calendar', 'booking', false)],
+          data: [f('billing:quotes.generate', 'projects'), f('scheduling:integration.google_calendar', 'booking', false)],
           error: null,
         };
       }
@@ -88,16 +89,16 @@ describe('StudioFeatureSettings', () => {
         <StudioFeatureSettings />
       </QueryClientProvider>,
     );
-    const dunning = await screen.findByRole('switch', { name: 'billing:dunning.enabled' });
-    expect(dunning).toBeChecked();
+    const quotes = await screen.findByRole('switch', { name: 'billing:quotes.generate' });
+    expect(quotes).toBeChecked();
     expect(screen.getByRole('switch', { name: 'scheduling:integration.google_calendar' })).not.toBeChecked();
-    expect(screen.getByRole('group', { name: 'monthly' })).toBeTruthy();
+    expect(screen.getByRole('group', { name: 'projects' })).toBeTruthy();
 
-    fireEvent.click(dunning);
+    fireEvent.click(quotes);
     await waitFor(() =>
       expect(rpc).toHaveBeenCalledWith('set_feature_optout', {
         p_tenant_id: 't1',
-        p_feature_key: 'billing:dunning.enabled',
+        p_feature_key: 'billing:quotes.generate',
         p_off: true,
       }),
     );

@@ -426,6 +426,12 @@ export const EngagementSchema = z.object({
   payment_dunning_attempt_count: z.number().int().nonnegative().default(0).optional(),
   payment_dunning_next_at: TimestampSchema.nullable().optional(),
   waiver_evidence_id: UUIDSchema.nullable().optional(),
+  /**
+   * Set when a paid place was kept past the form deadline without a signed form (owner rule: a
+   * paid place is kept). The place is active; the form is still owed and its link still works.
+   * Cleared when the form is signed.
+   */
+  form_missing_since: TimestampSchema.nullable().optional(),
   /** Term pricing: monthly payments or the whole term up front (null = not term-priced). */
   pay_plan: z.enum(['monthly', 'upfront']).nullable().optional(),
   /** Term pricing: the calculation the family saw (see termPricing.ts). */

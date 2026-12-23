@@ -12,6 +12,7 @@ import {
 } from '../components/Navigation';
 import { cn } from '../lib/utils';
 import { LegalFooterLinks } from '../components/LegalFooterLinks';
+import { PoweredByOpalSwift } from '../components/PoweredByOpalSwift';
 import { AssistantProvider } from '@/features/assistant/AssistantContext';
 import { WhatsNewProvider } from '@/features/whats-new/WhatsNewContext';
 import { ReportProblemProvider } from '../components/ReportProblem';
@@ -28,6 +29,11 @@ function isPublicRoute(pathname: string): boolean {
     pathname.startsWith('/legal/') ||
     pathname.startsWith('/unsubscribe/')
   );
+}
+
+/** The studio's own working pages (admin, teacher), where "Powered by OpalSwift" isn't shown. */
+export function isStudioWorkspace(pathname: string): boolean {
+  return /^\/(admin|teach)(\/|$)/.test(pathname);
 }
 
 /**
@@ -99,6 +105,10 @@ function AppLayoutContent({ children }: { children: ReactNode }) {
                   {studioName && <><bdi>{studioName}</bdi>. </>}
                   {t('footer.all_rights')}
                 </p>
+                {/* Quotes, forms, pay and enrol pages are the studio's documents on the web:
+                    each carries "Powered by OpalSwift" under the studio's own footer (owner,
+                    23 Dec 2026). The studio's own admin pages don't. */}
+                {!isStudioWorkspace(pathname) && <PoweredByOpalSwift />}
               </div>
             </div>
           </div>
