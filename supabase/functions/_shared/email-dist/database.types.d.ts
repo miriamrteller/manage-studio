@@ -6371,6 +6371,7 @@ export type Database = {
                     accept_unreceipted_bit: boolean;
                     accessibility_statement_url: string | null;
                     billing_policy: Json;
+                    bookings_close_at: string | null;
                     business_preset: string;
                     celebrations: Json;
                     chrome_style: string;
@@ -6459,6 +6460,7 @@ export type Database = {
                     teaches_classes: boolean;
                     terms_url: string | null;
                     tranzila_terminal_name: string | null;
+                    trial_emails_sent: string[];
                     trial_ends_at: string | null;
                     updated_at: string;
                     vat_report_period: string;
@@ -6473,6 +6475,7 @@ export type Database = {
                     accept_unreceipted_bit?: boolean;
                     accessibility_statement_url?: string | null;
                     billing_policy?: Json;
+                    bookings_close_at?: string | null;
                     business_preset?: string;
                     celebrations?: Json;
                     chrome_style?: string;
@@ -6561,6 +6564,7 @@ export type Database = {
                     teaches_classes?: boolean;
                     terms_url?: string | null;
                     tranzila_terminal_name?: string | null;
+                    trial_emails_sent?: string[];
                     trial_ends_at?: string | null;
                     updated_at?: string;
                     vat_report_period?: string;
@@ -6575,6 +6579,7 @@ export type Database = {
                     accept_unreceipted_bit?: boolean;
                     accessibility_statement_url?: string | null;
                     billing_policy?: Json;
+                    bookings_close_at?: string | null;
                     business_preset?: string;
                     celebrations?: Json;
                     chrome_style?: string;
@@ -6663,6 +6668,7 @@ export type Database = {
                     teaches_classes?: boolean;
                     terms_url?: string | null;
                     tranzila_terminal_name?: string | null;
+                    trial_emails_sent?: string[];
                     trial_ends_at?: string | null;
                     updated_at?: string;
                     vat_report_period?: string;
@@ -7621,6 +7627,7 @@ export type Database = {
             create_self_serve_studio: {
                 Args: {
                     p_accent_color: string;
+                    p_bookings_close_at?: string;
                     p_country: string;
                     p_currency: string;
                     p_invoicing_provider: string;
@@ -7634,6 +7641,7 @@ export type Database = {
                     p_subdomain: string;
                     p_terms_language: string;
                     p_terms_version: string;
+                    p_trial_ends_at?: string;
                     p_user_agent?: string;
                     p_user_id: string;
                     p_vertical: string;
@@ -9577,6 +9585,12 @@ export type Database = {
                     p_to: string;
                 };
                 Returns: number;
+            };
+            studio_taking_new_bookings: {
+                Args: {
+                    p_tenant_id: string;
+                };
+                Returns: boolean;
             };
             tenant_early_features: {
                 Args: {

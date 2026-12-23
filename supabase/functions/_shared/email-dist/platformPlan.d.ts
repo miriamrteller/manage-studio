@@ -63,4 +63,21 @@ export declare function planStartDay(today: string, trialEndDay: string | null):
 export declare function nextPaymentDay(startDay: string, interval: PlanInterval): string;
 /** Whole days left in a trial ending at `trialEndsAt` (0 once it has ended). */
 export declare function trialDaysLeft(trialEndsAt: string | Date, now?: Date): number;
+/**
+ * Where a studio stands with its free trial (owner, 23 Dec 2026, "Ask admins for a plan"):
+ * - "open": no trial end date (studios OpalSwift set up), or a plan is paid for.
+ * - "trial": the free trial is running.
+ * - "ended": the trial ended with no plan. Admin pages show only Choose a plan and Download
+ *   your data; client pages still take bookings until `bookingsCloseAt`.
+ * - "bookings_closed": as "ended", and client pages take no new bookings. Links to pay money
+ *   already owed always keep working.
+ */
+export type TrialAccess = 'open' | 'trial' | 'ended' | 'bookings_closed';
+export declare function trialAccess(s: {
+    trialEndsAt: string | null;
+    bookingsCloseAt?: string | null;
+    hasPlan: boolean;
+}, now?: Date): TrialAccess;
+/** When new bookings pause for a trial that ends at `trialEndsAt` with no plan. */
+export declare function bookingsCloseAfterTrial(trialEndsAt: string): string;
 //# sourceMappingURL=platformPlan.d.ts.map
