@@ -99,3 +99,22 @@ test('a manual full regression on main is never replaced by push CI', async () =
   const group = ci.match(/^concurrency:\s*\n\s*group: (.+)$/m)?.[1] ?? '';
   assert.match(group, /github\.event_name == 'workflow_dispatch' && format\('regression-\{0\}', github\.run_id\)/);
 });
+
+// Bug 23 Dec 2026: deploy-marketing's "production" deployment of e6de533 (website only)
+// was taken as live, so c05e7bb (carrying the critical fix #762) would have been skipped.
+test('bug: a website-only production deployment never counts as live', async () => {
+  const { releaseDeployments } = await import('./release-queue.mjs');
+  const url = (id) => `https://github.com/o/r/actions/runs/${id}/job/1`;
+  const workflows = { 1: '.github/workflows/deploy-prod.yml', 2: '.github/workflows/deploy-marketing.yml', 3: '.github/workflows/deploy-web.yml' };
+  const items = [
+    { sha: 'd', status: { state: 'success', target_url: url(2) } },
+    { sha: 'c', status: { state: 'success', target_url: url(3) } },
+    { sha: 'b', status: { state: 'success', target_url: url(1) } },
+    { sha: 'a', status: { state: 'failure', target_url: url(1) } },
+    { sha: 'e', status: { state: 'success' } },
+  ];
+  const shas = releaseDeployments(items, (id) => workflows[id]);
+  assert.deepEqual(shas, ['b']);
+  assert.equal(newestByHistory(shas, isAncestor), 'b');
+  assert.equal(decide('c', newestByHistory(shas, isAncestor), isAncestor), 'deploy');
+});

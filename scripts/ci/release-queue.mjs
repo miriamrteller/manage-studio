@@ -5,7 +5,8 @@
  * waits its turn. These rules keep that safe:
  *
  *   live                     the commit that is live on prod: the newest (by git
- *                            history) of the successful production deployments
+ *                            history) of deploy-prod's successful production
+ *                            deployments (website-only deploys never count)
  *   decide <release> [live]  "deploy", or "included" when <release> is already in
  *                            what is live (prod never goes backwards)
  *   wait-turn <run-id>       exit 0 when this run may queue its deploy; prints why
@@ -36,6 +37,23 @@ export function newestByHistory(shas, isAncestor) {
     if (best === null || (sha !== best && isAncestor(best, sha))) best = sha;
   }
   return best;
+}
+
+/**
+ * The commits deploy-prod itself put live. Other workflows (deploy-marketing, deploy-web)
+ * also record "production" deployments, but they ship only the website or the web app,
+ * never the database and functions, so they must never count as the live release.
+ * Each item: { sha, status } where status is the deployment's latest status.
+ */
+export const RELEASE_WORKFLOW = '.github/workflows/deploy-prod.yml';
+export function releaseDeployments(items, workflowOfRun) {
+  const shas = [];
+  for (const { sha, status } of items) {
+    if (status?.state !== 'success') continue;
+    const runId = String(status.target_url ?? status.log_url ?? '').match(/\/actions\/runs\/(\d+)/)?.[1];
+    if (runId && workflowOfRun(runId) === RELEASE_WORKFLOW) shas.push(sha);
+  }
+  return shas;
 }
 
 /** "included" when the release is the live commit or an ancestor of it: deploying it would go backwards. */
@@ -99,12 +117,24 @@ const known = (sha) => {
 
 function liveSha() {
   const deployments = json(`repos/${repo()}/deployments?environment=production&per_page=50`);
-  const ok = [];
-  for (const d of deployments) {
-    const state = json(`repos/${repo()}/deployments/${d.id}/statuses?per_page=1`)[0]?.state;
-    if (state === 'success' && known(d.sha)) ok.push(d.sha);
-  }
-  return newestByHistory(ok, isAncestor);
+  const withStatus = deployments.map((d) => ({
+    sha: d.sha,
+    status: json(`repos/${repo()}/deployments/${d.id}/statuses?per_page=1`)[0],
+  }));
+  const paths = new Map();
+  const workflowOfRun = (runId) => {
+    if (!paths.has(runId)) {
+      let path = null;
+      try {
+        path = json(`repos/${repo()}/actions/runs/${runId}`).path ?? null;
+      } catch {
+        path = null;
+      }
+      paths.set(runId, path);
+    }
+    return paths.get(runId);
+  };
+  return newestByHistory(releaseDeployments(withStatus, workflowOfRun).filter(known), isAncestor);
 }
 
 function runsOf(workflow, status) {
