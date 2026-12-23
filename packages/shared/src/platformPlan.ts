@@ -25,6 +25,19 @@ export const PLAN_YEARLY_SAVING_AGOROT = PLAN_PRICE_AGOROT.month * 12 - PLAN_PRI
 /** The optional set-up: a 1-hour session, data moved in, 30 days of email support. */
 export const SETUP_FEE_AGOROT = 39_000;
 
+/**
+ * The set-up offer (owner, 23 Dec 2026): the first SETUP_OFFER_PLACES studios whose first real
+ * plan payment goes through are emailed an offer of set-up for SETUP_OFFER_PRICE_AGOROT, open
+ * for SETUP_OFFER_DAYS. A declined or expired place passes to the next paying studio. Never
+ * mentioned on the website, the terms or the payment page.
+ */
+export const SETUP_OFFER_PRICE_AGOROT = 9_900;
+export const SETUP_OFFER_PLACES = 3;
+export const SETUP_OFFER_DAYS = 7;
+
+/** What a studio that already paid the full set-up fee gets back when it takes an offer place. */
+export const SETUP_OFFER_REFUND_AGOROT = SETUP_FEE_AGOROT - SETUP_OFFER_PRICE_AGOROT;
+
 /** A new self-serve studio's free trial. */
 export const PLATFORM_TRIAL_DAYS = 14;
 
@@ -41,6 +54,21 @@ export const PLATFORM_PRICES_LIVE = false;
 export const PLATFORM_TEST_AMOUNT_AGOROT = 100;
 
 /** How many months one payment of the plan pays for. */
+/** A real payment (not a ₪1 test): prices are live and it is more than the test amount. */
+export function isLivePrice(amountAgorot: number, opts: { live?: boolean } = {}): boolean {
+  return (opts.live ?? PLATFORM_PRICES_LIVE) && amountAgorot > PLATFORM_TEST_AMOUNT_AGOROT;
+}
+
+/** What set-up bought on its own (after the plan payment) charges: the fee, or ₪1 while not live. */
+export function setupChargeAgorot(opts: { live?: boolean } = {}): number {
+  return (opts.live ?? PLATFORM_PRICES_LIVE) ? SETUP_FEE_AGOROT : PLATFORM_TEST_AMOUNT_AGOROT;
+}
+
+/** What the set-up offer charges: its price, or ₪1 while prices are not live. */
+export function setupOfferChargeAgorot(opts: { live?: boolean } = {}): number {
+  return (opts.live ?? PLATFORM_PRICES_LIVE) ? SETUP_OFFER_PRICE_AGOROT : PLATFORM_TEST_AMOUNT_AGOROT;
+}
+
 export function planMonths(interval: PlanInterval): number {
   return interval === 'year' ? 12 : 1;
 }
