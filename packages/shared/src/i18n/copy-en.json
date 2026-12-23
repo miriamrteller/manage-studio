@@ -214,7 +214,8 @@
     "unpaid_link_1": "Thank you for choosing {cls}. Just a friendly reminder that the payment hasn't come through yet. You can pay with the link below whenever suits you.",
     "unpaid_link_2": "Another quick reminder about the payment for {cls}. Paying with the link below keeps the place yours.",
     "pay_now": "Pay now",
-    "unpaid_subject": "Your place in {cls}"
+    "unpaid_subject": "Your place in {cls}",
+    "most_paid_group": "Most people in this class have already paid."
   },
   "payment_reminder": {
     "offline_heading": "How to pay",
@@ -298,7 +299,10 @@
       "photos_delivered": "{studio} has sent the photos you bought.",
       "trial_offer": "Thank you for your interest in {studio}. We can't wait to see you!",
       "class_move": "Any questions? Just reply to this email.",
-      "booking_moved": "Any questions? Just reply to this email."
+      "booking_moved": "Any questions? Just reply to this email.",
+      "most_paid_line": "Most families in this class have already paid.",
+      "appointment_reminder": "A quick reminder about your appointment tomorrow. We look forward to seeing you!",
+      "quote_nudge": "We wanted to make sure our quote reached you. If it suits you, you can approve it online with the button below. If you have any questions, we'd be glad to answer them."
     },
     "greeting_named": "Hello {name},",
     "greeting": "Hello,",
@@ -438,5 +442,13 @@
   "sender_copy": {
     "note_one": "This is your copy. It was sent to 1 person.",
     "note_other": "This is your copy. It was sent to {count} people."
+  },
+  "appointment_reminder": {
+    "subject": "Reminder: your appointment tomorrow at {studio}",
+    "sign_in_body": "Need to change or cancel? You can do it from your own page with this button.",
+    "sign_in_cta": "Change or cancel"
+  },
+  "quote_nudge": {
+    "subject": "About your quote from {studio}"
   }
 }

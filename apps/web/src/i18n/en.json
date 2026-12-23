@@ -1285,7 +1285,15 @@
       "send_success": "Sent {{sent}} of {{total}}",
       "send_partial": "{{failed}} failed",
       "send_copy_sent": "A copy went to your email.",
-      "error_generic": "Something went wrong. Please try again."
+      "error_generic": "Something went wrong. Please try again.",
+      "standard_reminders": {
+        "title": "Reminders",
+        "description": "Sent for you automatically, in your client's language. Switch off any you don't want, or change their words.",
+        "appointment_reminder": "Appointment reminder",
+        "appointment_reminder_hint": "The day before an appointment booked online, with the time, the place and a \"Change or cancel\" button. Not sent to inactive clients.",
+        "most_paid_line": "\"Most families have already paid\"",
+        "most_paid_line_hint": "Added to the 1st and 2nd reminder for an unpaid class place, only when at least 5 people are in the class and more than half have paid."
+      }
     },
     "students": {
       "title": "Students",
@@ -2355,7 +2363,9 @@
         "review_url_label": "Review link",
         "review_url_hint": "Where clients leave a review, for example your Google reviews link. Without a link, this email isn't sent.",
         "review_url_invalid": "Enter a full link starting with https://",
-        "moved_link": "Automatic emails are now under Notifications › Automatic emails"
+        "moved_link": "Automatic emails are now under Notifications › Automatic emails",
+        "quote_nudge": "Quote follow-up",
+        "quote_nudge_hint": "Once, 7 days after you send a quote, if the client hasn't approved or declined it and it's still valid."
       },
       "errors": {
         "invalid": "Check the quote: each line needs a description and a valid price, and there must be at least one line.",
@@ -6601,7 +6611,11 @@
       "placeholder": "Something looks like a placeholder or code (like {name} or <b>). It will appear exactly as you typed it.",
       "wrong_language": "This box looks like it's in the other language.",
       "long": "This is quite long. Short messages are more likely to be read."
-    }
+    },
+    "hint_quote_nudge": "Write your own words. The greeting with their name, the quote details, the total and the button are added for you.",
+    "hint_appointment_reminder": "Write your own words. The greeting with their name, the date, the time, the place and the Change or cancel button are added for you.",
+    "hint_most_paid_line": "This one line is added after our reminder text. It is only added when it is true for that class.",
+    "automatic_note": "Saved when you press Save, and used every time this email is sent automatically."
   },
   "whats_new": {
     "title": "What's new",
@@ -6720,6 +6734,18 @@
       "powered_by": {
         "title": "\"Powered by OpalSwift\" on emails and documents",
         "body": "Your emails, contracts and client pages now end with a small \"Powered by OpalSwift\" line, under your own branding."
+      },
+      "most_paid_line": {
+        "title": "\"Most families have already paid\" in payment reminders",
+        "body": "Reminders for an unpaid class place now say so when most of the class has paid. You can switch it off or change the words in Notifications."
+      },
+      "appointment_reminder": {
+        "title": "A reminder the day before an appointment",
+        "body": "Clients who book online get a reminder the day before, with a button to change or cancel. You can switch it off or change the words in Notifications."
+      },
+      "quote_nudge": {
+        "title": "A gentle follow-up on unanswered quotes",
+        "body": "If a client hasn't answered a quote after 7 days, they get one polite follow-up. You can switch it off or change the words in Notifications."
       }
     }
   },

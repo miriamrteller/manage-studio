@@ -8,6 +8,10 @@ import { resolveTenantSender, type TenantSenderInput } from "../notification-fro
 import type { PhotographerEmailKey } from "../photographer-email-shells/generated.ts";
 import { renderPhotographerEmail } from "./render.ts";
 import { languageOf, type Language } from "../email-dist/i18n/languages.js";
+import { applyOwnWordsAfterGreeting } from "../own-email-words.ts";
+
+/** Automatic emails that are claimed under their own key but drawn with another email's shell. */
+export type ExtraAutomaticEmailKey = "appointment_reminder" | "quote_nudge";
 
 /** Structural client type (see rate-limit.ts for why not SupabaseClient). */
 export interface RpcClient {
@@ -35,7 +39,17 @@ export async function sendAutomaticEmail(
   client: RpcClient,
   input: {
     tenant: AutomaticEmailTenant;
-    key: PhotographerEmailKey;
+    /** The email's key: its switch and its once-only claim. */
+    key: PhotographerEmailKey | ExtraAutomaticEmailKey;
+    /** The shell it is drawn with, when that is another email's (default: key). */
+    template?: PhotographerEmailKey;
+    /** Replaces the shell's subject. */
+    subject?: string;
+    /**
+     * Words in place of the paragraph after the greeting, and a sign-off under the main
+     * content (the studio's own from emailTexts, or our standard words). Everything else stays.
+     */
+    words?: { message?: string | null; signoff?: string | null };
     quoteId?: string | null;
     engagementId?: string | null;
     to: string;
@@ -66,8 +80,9 @@ export async function sendAutomaticEmail(
 
   try {
     const sender = resolveTenantSender(input.tenant);
-    const { html, subject } = renderPhotographerEmail({
-      key: input.key,
+    const template = input.template ?? (input.key as PhotographerEmailKey);
+    const rendered = renderPhotographerEmail({
+      key: template,
       language: input.language ?? languageOf(input.tenant.language_default),
       schoolName: input.tenant.name,
       primaryColor: input.tenant.primary_color ?? "#2563eb",
@@ -75,11 +90,12 @@ export async function sendAutomaticEmail(
       variables: input.variables,
       vertical: input.tenant.skin ?? null,
     });
+    const html = input.words ? applyOwnWordsAfterGreeting(rendered.html, input.words) : rendered.html;
     const result = await send({
       to: input.to,
       from: sender.from,
       replyTo: sender.replyTo,
-      subject,
+      subject: input.subject?.trim() || rendered.subject,
       html,
       attachments: input.attachments,
     });

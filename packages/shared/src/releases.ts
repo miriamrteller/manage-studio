@@ -85,6 +85,11 @@ export const RELEASES: readonly Release[] = [
   // "Powered by OpalSwift" under every email and document (owner, 23 Dec 2026): it is on
   // everywhere at once, so studios are only told about it.
   { id: 'powered_by', liveOn: '2026-12-23', gated: false },
+  // What the blog articles promise (owner, 23 Dec 2026). Nothing studios rely on changes: three
+  // new automatic emails, each with its own switch and words in Notifications › Automatic emails.
+  { id: 'most_paid_line', liveOn: '2026-12-23' },
+  { id: 'appointment_reminder', liveOn: '2026-12-23' },
+  { id: 'quote_nudge', liveOn: '2026-12-23' },
 ];
 
 /** OpalSwift's own studio always gets new features early (owner, 16 Dec 2026). */
