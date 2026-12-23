@@ -5,6 +5,7 @@ OpalSwift (manage-studio): React app in `apps/web`, Supabase in `supabase/`, sha
 ## Product rules (owner)
 
 - **Prefill everything we can.** Any field whose value OpalSwift already knows (from the studio, the person, a previous signed form, the class, the season, etc.) must be prefilled and editable, never asked blank. Fully inferable settings are hidden behind "Details we filled in for you".
+- **Fewest steps possible to payment** (owner, 11 Nov and 23 Dec 2026), for every way of working: classes, projects, appointments, packages and anything else. The studio asks for money in as few taps as possible ("Ask for a payment" on the client's page and in Owed to you, or one button where the flow already knows what is owed). The client pays from a secure link that opens their own payment: no sign-in, nothing to fill in again, nothing in front of Pay. `fewest-steps-to-payment.test.ts` guards it.
 - **Never block the flow.** Warnings, reminders and notices are informational and dismissible. Don't add required ticks or extra steps unless the owner asked for that specific step.
 - **No images of people, anywhere:** icons, illustrations, avatars, demo data, marketing.
 - **Everything legal goes on the lawyer list.** Any change to legal wording (`docs/legal`, templates, consent/waiver text, DPA, privacy, terms) is marked `[[LAWYER: confirm]]` and added to `docs/legal/AWAITING-LAWYER-REVIEW.md`.

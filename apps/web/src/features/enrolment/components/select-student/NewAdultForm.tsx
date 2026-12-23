@@ -1,3 +1,4 @@
+import { EmailPurposeHint } from '@/components/EmailPurposeHint';
 import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/button';
 import { isExistingEmailError } from '../../intakeService';
@@ -135,6 +136,7 @@ export function NewAdultForm({
           }}
           placeholder={t('form.person.email')}
         />
+        {mode !== 'admin' && <EmailPurposeHint purpose="enrolment" />}
         {showAdultExistingPrompt && onSignInRequest && (
           <GuestExistingAccountPrompt onSignIn={onSignInRequest} />
         )}
@@ -198,6 +200,7 @@ export function NewAdultForm({
             onChange={(e) => setGuardianEmail(e.target.value)}
             placeholder={t('form.person.email')}
           />
+          {mode !== 'admin' && <EmailPurposeHint purpose="enrolment" />}
           <input
             type="tel"
             className="form-input w-full"
