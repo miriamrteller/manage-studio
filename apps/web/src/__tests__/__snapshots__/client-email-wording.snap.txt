@@ -6570,6 +6570,244 @@ Balance
 [1]
 יתרה
 
+===== studio: lead digest, 1 leads [en]
+[subject]
+1 lead to follow up today – Studio Ray
+[html]
+<!doctype html><html lang="en" dir="ltr"><body style="font-family:Arial,Helvetica,sans-serif;font-size:15px;line-height:1.5;color:#111827;max-width:560px;margin:0 auto;padding:16px"><p>These leads are waiting for you today:</p><table cellpadding="6" style="border-collapse:collapse;width:100%"><tr style="border-top:1px solid #E5E7EB"><td><b>Noa</b> <span style="color:#B91C1C">(overdue)</span><br><span style="color:#4B5563;font-size:13px">New · <span dir="ltr">050-0000000 · noa@x.test</span></span></td></tr></table><p><a href="https://x.test/leads" style="display:inline-block;background:#4A58E8;color:#ffffff;text-decoration:none;padding:12px 20px;border-radius:8px;font-weight:bold">Open your leads</a></p><p style="font-size:12px;color:#6B7280">You get this email because you manage this studio. You can turn it off in Settings. <a href="https://x.test/settings">Settings</a></p></body></html>
+[text]
+These leads are waiting for you today:
+
+- Noa (overdue): New · 050-0000000 · noa@x.test
+
+Open your leads: https://x.test/leads
+
+You get this email because you manage this studio. You can turn it off in Settings. https://x.test/settings
+
+
+===== studio: lead digest, 1 leads [he]
+[subject]
+ליד אחד למעקב היום – Studio Ray
+[html]
+<!doctype html><html lang="he" dir="rtl"><body style="font-family:Arial,Helvetica,sans-serif;font-size:15px;line-height:1.5;color:#111827;max-width:560px;margin:0 auto;padding:16px"><p>הלידים האלה מחכים לכם היום:</p><table cellpadding="6" style="border-collapse:collapse;width:100%"><tr style="border-top:1px solid #E5E7EB"><td><b>Noa</b> <span style="color:#B91C1C">(באיחור)</span><br><span style="color:#4B5563;font-size:13px">חדש · <span dir="ltr">050-0000000 · noa@x.test</span></span></td></tr></table><p><a href="https://x.test/leads" style="display:inline-block;background:#4A58E8;color:#ffffff;text-decoration:none;padding:12px 20px;border-radius:8px;font-weight:bold">פתיחת עמוד הלידים</a></p><p style="font-size:12px;color:#6B7280">קיבלתם את המייל כי אתם מנהלי הסטודיו. אפשר לכבות אותו בהגדרות. <a href="https://x.test/settings">הגדרות</a></p></body></html>
+[text]
+הלידים האלה מחכים לכם היום:
+
+- Noa (באיחור): חדש · 050-0000000 · noa@x.test
+
+פתיחת עמוד הלידים: https://x.test/leads
+
+קיבלתם את המייל כי אתם מנהלי הסטודיו. אפשר לכבות אותו בהגדרות. https://x.test/settings
+
+
+===== studio: lead digest, 2 leads [en]
+[subject]
+2 leads to follow up today – Studio Ray
+[html]
+<!doctype html><html lang="en" dir="ltr"><body style="font-family:Arial,Helvetica,sans-serif;font-size:15px;line-height:1.5;color:#111827;max-width:560px;margin:0 auto;padding:16px"><p>These leads are waiting for you today:</p><table cellpadding="6" style="border-collapse:collapse;width:100%"><tr style="border-top:1px solid #E5E7EB"><td><b>Noa</b> <span style="color:#B91C1C">(overdue)</span><br><span style="color:#4B5563;font-size:13px">New · <span dir="ltr">050-0000000 · noa@x.test</span></span></td></tr><tr style="border-top:1px solid #E5E7EB"><td><b>Ori</b><br><span style="color:#4B5563;font-size:13px">Trial booked</span></td></tr></table><p><a href="https://x.test/leads" style="display:inline-block;background:#4A58E8;color:#ffffff;text-decoration:none;padding:12px 20px;border-radius:8px;font-weight:bold">Open your leads</a></p><p style="font-size:12px;color:#6B7280">You get this email because you manage this studio. You can turn it off in Settings. <a href="https://x.test/settings">Settings</a></p></body></html>
+[text]
+These leads are waiting for you today:
+
+- Noa (overdue): New · 050-0000000 · noa@x.test
+- Ori: Trial booked
+
+Open your leads: https://x.test/leads
+
+You get this email because you manage this studio. You can turn it off in Settings. https://x.test/settings
+
+
+===== studio: lead digest, 2 leads [he]
+[subject]
+2 לידים למעקב היום – Studio Ray
+[html]
+<!doctype html><html lang="he" dir="rtl"><body style="font-family:Arial,Helvetica,sans-serif;font-size:15px;line-height:1.5;color:#111827;max-width:560px;margin:0 auto;padding:16px"><p>הלידים האלה מחכים לכם היום:</p><table cellpadding="6" style="border-collapse:collapse;width:100%"><tr style="border-top:1px solid #E5E7EB"><td><b>Noa</b> <span style="color:#B91C1C">(באיחור)</span><br><span style="color:#4B5563;font-size:13px">חדש · <span dir="ltr">050-0000000 · noa@x.test</span></span></td></tr><tr style="border-top:1px solid #E5E7EB"><td><b>Ori</b><br><span style="color:#4B5563;font-size:13px">נקבע שיעור ניסיון</span></td></tr></table><p><a href="https://x.test/leads" style="display:inline-block;background:#4A58E8;color:#ffffff;text-decoration:none;padding:12px 20px;border-radius:8px;font-weight:bold">פתיחת עמוד הלידים</a></p><p style="font-size:12px;color:#6B7280">קיבלתם את המייל כי אתם מנהלי הסטודיו. אפשר לכבות אותו בהגדרות. <a href="https://x.test/settings">הגדרות</a></p></body></html>
+[text]
+הלידים האלה מחכים לכם היום:
+
+- Noa (באיחור): חדש · 050-0000000 · noa@x.test
+- Ori: נקבע שיעור ניסיון
+
+פתיחת עמוד הלידים: https://x.test/leads
+
+קיבלתם את המייל כי אתם מנהלי הסטודיו. אפשר לכבות אותו בהגדרות. https://x.test/settings
+
+
+===== studio: lead digest, 3 leads [en]
+[subject]
+3 leads to follow up today – Studio Ray
+[html]
+<!doctype html><html lang="en" dir="ltr"><body style="font-family:Arial,Helvetica,sans-serif;font-size:15px;line-height:1.5;color:#111827;max-width:560px;margin:0 auto;padding:16px"><p>These leads are waiting for you today:</p><table cellpadding="6" style="border-collapse:collapse;width:100%"><tr style="border-top:1px solid #E5E7EB"><td><b>Noa</b> <span style="color:#B91C1C">(overdue)</span><br><span style="color:#4B5563;font-size:13px">New · <span dir="ltr">050-0000000 · noa@x.test</span></span></td></tr><tr style="border-top:1px solid #E5E7EB"><td><b>Ori</b><br><span style="color:#4B5563;font-size:13px">Trial booked</span></td></tr><tr style="border-top:1px solid #E5E7EB"><td><b>Tal</b><br><span style="color:#4B5563;font-size:13px">odd_stage · <span dir="ltr">tal@x.test</span></span></td></tr></table><p><a href="https://x.test/leads" style="display:inline-block;background:#4A58E8;color:#ffffff;text-decoration:none;padding:12px 20px;border-radius:8px;font-weight:bold">Open your leads</a></p><p style="font-size:12px;color:#6B7280">You get this email because you manage this studio. You can turn it off in Settings. <a href="https://x.test/settings">Settings</a></p></body></html>
+[text]
+These leads are waiting for you today:
+
+- Noa (overdue): New · 050-0000000 · noa@x.test
+- Ori: Trial booked
+- Tal: odd_stage · tal@x.test
+
+Open your leads: https://x.test/leads
+
+You get this email because you manage this studio. You can turn it off in Settings. https://x.test/settings
+
+
+===== studio: lead digest, 3 leads [he]
+[subject]
+3 לידים למעקב היום – Studio Ray
+[html]
+<!doctype html><html lang="he" dir="rtl"><body style="font-family:Arial,Helvetica,sans-serif;font-size:15px;line-height:1.5;color:#111827;max-width:560px;margin:0 auto;padding:16px"><p>הלידים האלה מחכים לכם היום:</p><table cellpadding="6" style="border-collapse:collapse;width:100%"><tr style="border-top:1px solid #E5E7EB"><td><b>Noa</b> <span style="color:#B91C1C">(באיחור)</span><br><span style="color:#4B5563;font-size:13px">חדש · <span dir="ltr">050-0000000 · noa@x.test</span></span></td></tr><tr style="border-top:1px solid #E5E7EB"><td><b>Ori</b><br><span style="color:#4B5563;font-size:13px">נקבע שיעור ניסיון</span></td></tr><tr style="border-top:1px solid #E5E7EB"><td><b>Tal</b><br><span style="color:#4B5563;font-size:13px">odd_stage · <span dir="ltr">tal@x.test</span></span></td></tr></table><p><a href="https://x.test/leads" style="display:inline-block;background:#4A58E8;color:#ffffff;text-decoration:none;padding:12px 20px;border-radius:8px;font-weight:bold">פתיחת עמוד הלידים</a></p><p style="font-size:12px;color:#6B7280">קיבלתם את המייל כי אתם מנהלי הסטודיו. אפשר לכבות אותו בהגדרות. <a href="https://x.test/settings">הגדרות</a></p></body></html>
+[text]
+הלידים האלה מחכים לכם היום:
+
+- Noa (באיחור): חדש · 050-0000000 · noa@x.test
+- Ori: נקבע שיעור ניסיון
+- Tal: odd_stage · tal@x.test
+
+פתיחת עמוד הלידים: https://x.test/leads
+
+קיבלתם את המייל כי אתם מנהלי הסטודיו. אפשר לכבות אותו בהגדרות. https://x.test/settings
+
+
+===== job payment link: admin_send [en]
+[intro]
+Here is your payment link for Wedding shoot (₪1,000).
+[subject]
+Payment link — Wedding shoot
+[cta]
+Pay now
+
+===== job payment link: admin_send [he]
+[intro]
+מצורף קישור לתשלום עבור Wedding shoot בסך ₪1,000.
+[subject]
+קישור לתשלום — Wedding shoot
+[cta]
+לתשלום
+
+===== job payment link: due_soon [en]
+[intro]
+Just a friendly reminder that the payment for Wedding shoot (₪1,000) is due on 30/12/2026.
+[subject]
+Payment due soon — Wedding shoot
+[cta]
+Pay now
+
+===== job payment link: due_soon [he]
+[intro]
+רק תזכורת קטנה: התשלום על Wedding shoot (₪1,000) הוא עד 30/12/2026.
+[subject]
+תשלום קרוב — Wedding shoot
+[cta]
+לתשלום
+
+===== job payment link: overdue [en]
+[intro]
+A friendly reminder about the payment for Wedding shoot (₪1,000), which was due on 30/12/2026. You can pay with the link below.
+[subject]
+A reminder about Wedding shoot
+[cta]
+Pay now
+
+===== job payment link: overdue [he]
+[intro]
+תזכורת קטנה לגבי התשלום על Wedding shoot (₪1,000), שמועדו היה ב-30/12/2026. אפשר לשלם בקישור למטה.
+[subject]
+תזכורת לגבי Wedding shoot
+[cta]
+לתשלום
+
+===== studio: idea emails [en]
+[0]
+{
+  "subject": "We got your idea",
+  "html": "<!doctype html><html dir=\"ltr\"><body style=\"font-family:Arial,sans-serif;font-size:15px;line-height:1.5;color:#1f2937;max-width:560px\"><p style=\"margin:0 0 12px\">Thanks, we got your idea. We&#39;ll check it carefully and email you a plan within a day.</p><p style=\"margin:16px 0\"><a href=\"https://x.test/idea\" style=\"display:inline-block;margin:0 0 8px;margin-right:8px;padding:10px 16px;border:1px solid #9ca3af;color:#111827;background:#ffffff;text-decoration:none;border-radius:6px;font-weight:bold\">See your idea</a></p></body></html>"
+}
+[1]
+{
+  "subject": "Your idea: is this what you meant?",
+  "html": "<!doctype html><html dir=\"ltr\"><body style=\"font-family:Arial,sans-serif;font-size:15px;line-height:1.5;color:#1f2937;max-width:560px\"><p style=\"margin:0 0 12px\">Thanks for your idea. Here&#39;s the plan:</p><ul style=\"margin:0 0 12px;padding-left:20px\"><li style=\"margin:0 0 4px\">What it does: Sends a reminder</li><li style=\"margin:0 0 4px\">Where: Settings</li><li style=\"margin:0 0 4px\">What you do: Switch it on</li></ul><p style=\"margin:16px 0\"><a href=\"https://x.test/idea?answer=yes\" style=\"display:inline-block;margin:0 0 8px;margin-right:8px;padding:10px 16px;background:#111827;color:#ffffff;border:1px solid #111827;text-decoration:none;border-radius:6px;font-weight:bold\">Yes, that&#39;s it</a><a href=\"https://x.test/idea\" style=\"display:inline-block;margin:0 0 8px;margin-right:8px;padding:10px 16px;border:1px solid #9ca3af;color:#111827;background:#ffffff;text-decoration:none;border-radius:6px;font-weight:bold\">Suggest changes</a></p><p style=\"margin:0 0 12px;font-size:13px;color:#4b5563\">Next, OpalSwift decides whether to build it. We&#39;ll email you either way.</p></body></html>"
+}
+[2]
+{
+  "subject": "Your idea: the updated plan",
+  "html": "<!doctype html><html dir=\"ltr\"><body style=\"font-family:Arial,sans-serif;font-size:15px;line-height:1.5;color:#1f2937;max-width:560px\"><p style=\"margin:0 0 12px\">We&#39;ve updated the plan with your changes:</p><ul style=\"margin:0 0 12px;padding-left:20px\"><li style=\"margin:0 0 4px\">What it does: Sends a reminder</li><li style=\"margin:0 0 4px\">Where: Settings</li><li style=\"margin:0 0 4px\">What you do: Switch it on</li></ul><p style=\"margin:16px 0\"><a href=\"https://x.test/idea?answer=yes\" style=\"display:inline-block;margin:0 0 8px;margin-right:8px;padding:10px 16px;background:#111827;color:#ffffff;border:1px solid #111827;text-decoration:none;border-radius:6px;font-weight:bold\">Yes, that&#39;s it</a><a href=\"https://x.test/idea\" style=\"display:inline-block;margin:0 0 8px;margin-right:8px;padding:10px 16px;border:1px solid #9ca3af;color:#111827;background:#ffffff;text-decoration:none;border-radius:6px;font-weight:bold\">Suggest changes</a></p><p style=\"margin:0 0 12px;font-size:13px;color:#4b5563\">Next, OpalSwift decides whether to build it. We&#39;ll email you either way.</p></body></html>"
+}
+[3]
+{
+  "subject": "Your idea: the final plan",
+  "html": "<!doctype html><html dir=\"ltr\"><body style=\"font-family:Arial,sans-serif;font-size:15px;line-height:1.5;color:#1f2937;max-width:560px\"><p style=\"margin:0 0 12px\">Here&#39;s the final plan, with your changes:</p><ul style=\"margin:0 0 12px;padding-left:20px\"><li style=\"margin:0 0 4px\">What it does: Sends a reminder</li><li style=\"margin:0 0 4px\">Where: Settings</li><li style=\"margin:0 0 4px\">What you do: Switch it on</li></ul><p style=\"margin:0 0 12px;font-size:13px;color:#4b5563\">OpalSwift now decides whether to build it. We&#39;ll email you either way.</p></body></html>"
+}
+[4]
+{
+  "subject": "Your idea: we're building it",
+  "html": "<!doctype html><html dir=\"ltr\"><body style=\"font-family:Arial,sans-serif;font-size:15px;line-height:1.5;color:#1f2937;max-width:560px\"><p style=\"margin:0 0 12px\">Good news: we&#39;re building your idea. We&#39;ll email you when it&#39;s ready.</p></body></html>"
+}
+[5]
+{
+  "subject": "Your idea: not this time",
+  "html": "<!doctype html><html dir=\"ltr\"><body style=\"font-family:Arial,sans-serif;font-size:15px;line-height:1.5;color:#1f2937;max-width:560px\"><p style=\"margin:0 0 12px\">Thanks for your idea. We won&#39;t build it for now.</p></body></html>"
+}
+[6]
+{
+  "subject": "Your idea: not this time",
+  "html": "<!doctype html><html dir=\"ltr\"><body style=\"font-family:Arial,sans-serif;font-size:15px;line-height:1.5;color:#1f2937;max-width:560px\"><p style=\"margin:0 0 12px\">Thanks for your idea. We won&#39;t build it for now.</p><p style=\"margin:0 0 12px\">Maybe next year.</p></body></html>"
+}
+[7]
+{
+  "subject": "Your idea is now in OpalSwift",
+  "html": "<!doctype html><html dir=\"ltr\"><body style=\"font-family:Arial,sans-serif;font-size:15px;line-height:1.5;color:#1f2937;max-width:560px\"><p style=\"margin:0 0 12px\">Your idea is now in OpalSwift. Thank you!</p><p style=\"margin:0 0 12px\">Sends a reminder</p><p style=\"margin:16px 0\"><a href=\"https://x.test/live\" style=\"display:inline-block;margin:0 0 8px;margin-right:8px;padding:10px 16px;background:#111827;color:#ffffff;border:1px solid #111827;text-decoration:none;border-radius:6px;font-weight:bold\">Take a look</a></p></body></html>"
+}
+[8]
+{
+  "subject": "Your idea is now in OpalSwift",
+  "html": "<!doctype html><html dir=\"ltr\"><body style=\"font-family:Arial,sans-serif;font-size:15px;line-height:1.5;color:#1f2937;max-width:560px\"><p style=\"margin:0 0 12px\">Your idea is now in OpalSwift. Thank you!</p><p style=\"margin:16px 0\"><a href=\"https://x.test/live\" style=\"display:inline-block;margin:0 0 8px;margin-right:8px;padding:10px 16px;background:#111827;color:#ffffff;border:1px solid #111827;text-decoration:none;border-radius:6px;font-weight:bold\">Take a look</a></p></body></html>"
+}
+
+===== studio: idea emails [he]
+[0]
+{
+  "subject": "קיבלנו את הרעיון שלך",
+  "html": "<!doctype html><html dir=\"rtl\"><body style=\"font-family:Arial,sans-serif;font-size:15px;line-height:1.5;color:#1f2937;max-width:560px\"><p style=\"margin:0 0 12px\">תודה, קיבלנו את הרעיון שלך. נבדוק אותו לעומק ונשלח לך תוכנית במייל תוך יום.</p><p style=\"margin:16px 0\"><a href=\"https://x.test/idea\" style=\"display:inline-block;margin:0 0 8px;margin-left:8px;padding:10px 16px;border:1px solid #9ca3af;color:#111827;background:#ffffff;text-decoration:none;border-radius:6px;font-weight:bold\">לרעיון שלך</a></p></body></html>"
+}
+[1]
+{
+  "subject": "הרעיון שלך: זה מה שהתכוונת?",
+  "html": "<!doctype html><html dir=\"rtl\"><body style=\"font-family:Arial,sans-serif;font-size:15px;line-height:1.5;color:#1f2937;max-width:560px\"><p style=\"margin:0 0 12px\">תודה על הרעיון. זו התוכנית:</p><ul style=\"margin:0 0 12px;padding-right:20px\"><li style=\"margin:0 0 4px\">מה זה עושה: Sends a reminder</li><li style=\"margin:0 0 4px\">איפה: Settings</li><li style=\"margin:0 0 4px\">מה צריך לעשות: Switch it on</li></ul><p style=\"margin:16px 0\"><a href=\"https://x.test/idea?answer=yes\" style=\"display:inline-block;margin:0 0 8px;margin-left:8px;padding:10px 16px;background:#111827;color:#ffffff;border:1px solid #111827;text-decoration:none;border-radius:6px;font-weight:bold\">כן, בדיוק</a><a href=\"https://x.test/idea\" style=\"display:inline-block;margin:0 0 8px;margin-left:8px;padding:10px 16px;border:1px solid #9ca3af;color:#111827;background:#ffffff;text-decoration:none;border-radius:6px;font-weight:bold\">להציע שינויים</a></p><p style=\"margin:0 0 12px;font-size:13px;color:#4b5563\">אחרי זה OpalSwift מחליטים אם לבנות אותו. נעדכן אותך בכל מקרה.</p></body></html>"
+}
+[2]
+{
+  "subject": "הרעיון שלך: התוכנית המעודכנת",
+  "html": "<!doctype html><html dir=\"rtl\"><body style=\"font-family:Arial,sans-serif;font-size:15px;line-height:1.5;color:#1f2937;max-width:560px\"><p style=\"margin:0 0 12px\">עדכנו את התוכנית לפי מה שכתבת:</p><ul style=\"margin:0 0 12px;padding-right:20px\"><li style=\"margin:0 0 4px\">מה זה עושה: Sends a reminder</li><li style=\"margin:0 0 4px\">איפה: Settings</li><li style=\"margin:0 0 4px\">מה צריך לעשות: Switch it on</li></ul><p style=\"margin:16px 0\"><a href=\"https://x.test/idea?answer=yes\" style=\"display:inline-block;margin:0 0 8px;margin-left:8px;padding:10px 16px;background:#111827;color:#ffffff;border:1px solid #111827;text-decoration:none;border-radius:6px;font-weight:bold\">כן, בדיוק</a><a href=\"https://x.test/idea\" style=\"display:inline-block;margin:0 0 8px;margin-left:8px;padding:10px 16px;border:1px solid #9ca3af;color:#111827;background:#ffffff;text-decoration:none;border-radius:6px;font-weight:bold\">להציע שינויים</a></p><p style=\"margin:0 0 12px;font-size:13px;color:#4b5563\">אחרי זה OpalSwift מחליטים אם לבנות אותו. נעדכן אותך בכל מקרה.</p></body></html>"
+}
+[3]
+{
+  "subject": "הרעיון שלך: התוכנית הסופית",
+  "html": "<!doctype html><html dir=\"rtl\"><body style=\"font-family:Arial,sans-serif;font-size:15px;line-height:1.5;color:#1f2937;max-width:560px\"><p style=\"margin:0 0 12px\">זו התוכנית הסופית, עם השינויים שלך:</p><ul style=\"margin:0 0 12px;padding-right:20px\"><li style=\"margin:0 0 4px\">מה זה עושה: Sends a reminder</li><li style=\"margin:0 0 4px\">איפה: Settings</li><li style=\"margin:0 0 4px\">מה צריך לעשות: Switch it on</li></ul><p style=\"margin:0 0 12px;font-size:13px;color:#4b5563\">עכשיו OpalSwift מחליטים אם לבנות אותו. נעדכן אותך בכל מקרה.</p></body></html>"
+}
+[4]
+{
+  "subject": "הרעיון שלך: אנחנו בונים אותו",
+  "html": "<!doctype html><html dir=\"rtl\"><body style=\"font-family:Arial,sans-serif;font-size:15px;line-height:1.5;color:#1f2937;max-width:560px\"><p style=\"margin:0 0 12px\">חדשות טובות: אנחנו בונים את הרעיון שלך. נשלח לך מייל כשהוא מוכן.</p></body></html>"
+}
+[5]
+{
+  "subject": "הרעיון שלך: לא הפעם",
+  "html": "<!doctype html><html dir=\"rtl\"><body style=\"font-family:Arial,sans-serif;font-size:15px;line-height:1.5;color:#1f2937;max-width:560px\"><p style=\"margin:0 0 12px\">תודה על הרעיון. כרגע לא נבנה אותו.</p></body></html>"
+}
+[6]
+{
+  "subject": "הרעיון שלך: לא הפעם",
+  "html": "<!doctype html><html dir=\"rtl\"><body style=\"font-family:Arial,sans-serif;font-size:15px;line-height:1.5;color:#1f2937;max-width:560px\"><p style=\"margin:0 0 12px\">תודה על הרעיון. כרגע לא נבנה אותו.</p><p style=\"margin:0 0 12px\">Maybe next year.</p></body></html>"
+}
+[7]
+{
+  "subject": "הרעיון שלך נמצא עכשיו ב־OpalSwift",
+  "html": "<!doctype html><html dir=\"rtl\"><body style=\"font-family:Arial,sans-serif;font-size:15px;line-height:1.5;color:#1f2937;max-width:560px\"><p style=\"margin:0 0 12px\">הרעיון שלך נמצא עכשיו ב־OpalSwift. תודה!</p><p style=\"margin:0 0 12px\">Sends a reminder</p><p style=\"margin:16px 0\"><a href=\"https://x.test/live\" style=\"display:inline-block;margin:0 0 8px;margin-left:8px;padding:10px 16px;background:#111827;color:#ffffff;border:1px solid #111827;text-decoration:none;border-radius:6px;font-weight:bold\">לצפייה</a></p></body></html>"
+}
+[8]
+{
+  "subject": "הרעיון שלך נמצא עכשיו ב־OpalSwift",
+  "html": "<!doctype html><html dir=\"rtl\"><body style=\"font-family:Arial,sans-serif;font-size:15px;line-height:1.5;color:#1f2937;max-width:560px\"><p style=\"margin:0 0 12px\">הרעיון שלך נמצא עכשיו ב־OpalSwift. תודה!</p><p style=\"margin:16px 0\"><a href=\"https://x.test/live\" style=\"display:inline-block;margin:0 0 8px;margin-left:8px;padding:10px 16px;background:#111827;color:#ffffff;border:1px solid #111827;text-decoration:none;border-radius:6px;font-weight:bold\">לצפייה</a></p></body></html>"
+}
+
 ===== payment: offline instructions block [en]
 [0]
 <div style="background-color:#f0f9ff;padding:20px;border-radius:8px;margin-bottom:25px;border-inline-start:4px solid #123456"><p style="font-size:14px;line-height:24px;margin:0 0 10px 0;font-weight:600">How to pay</p><p style="font-size:14px;line-height:1.6;margin:0">Please pay at the studio in cash or by bank transfer. Contact the studio for the details.</p></div>

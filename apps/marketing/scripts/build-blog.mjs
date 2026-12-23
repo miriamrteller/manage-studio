@@ -2,7 +2,7 @@
 // Builds the opalswift.com blog from apps/marketing/blog at deploy time.
 //
 // Source (in git):
-//   blog/authors.mjs                  the two authors (pen names) and their time slots
+//   blog/authors.mjs                  the authors (pen names and the founder) and their time slots
 //   blog/posts/<slug>/he.md, en.md    one article, both languages, same slug
 //   blog/posts/<slug>/cover.png       its cover picture (never a person)
 //   blog/posts/<slug>/notes.md        optional, NEVER published: lawyer/accountant
@@ -153,7 +153,7 @@ export function validate(post) {
   if (!author) at(`author "${he.meta.author}" is not in blog/authors.mjs`);
   try {
     israelTime(he.meta.publish);
-    if (author && he.meta.publish.slice(11) !== author.slot) at(`${he.meta.author} publishes at ${author.slot} Israel time, not ${he.meta.publish.slice(11)}`);
+    if (author?.slot && he.meta.publish.slice(11) !== author.slot) at(`${he.meta.author} publishes at ${author.slot} Israel time, not ${he.meta.publish.slice(11)}`);
   } catch (e) { at(e.message); }
   if (!existsSync(join(post.folder, "cover.png"))) at("cover.png is missing");
   if ((he.meta.taxOrLegal || en.meta.taxOrLegal) === "true") {
@@ -192,6 +192,7 @@ const postUrl = (lang, slug) => `${base(lang)}/${slug}`;
 const authorUrl = (lang, id) => `${base(lang)}/authors/${id}`;
 const minutes = (body) => Math.max(1, Math.round(body.split(/\s+/).filter(Boolean).length / 200));
 const disclosure = (lang, id) => {
+  if (AUTHORS[id].disclosure) return AUTHORS[id].disclosure[lang];
   const name = AUTHORS[id].name[lang];
   return lang === "he" && FEMININE_HE.has(id) ? T.he.disclosureF(name) : T[lang].disclosure(name);
 };

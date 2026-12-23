@@ -381,6 +381,68 @@
     "balance": "Balance",
     "balance_for": "Balance: {name}"
   },
+  "duration": {
+    "hours_one": "1 hour",
+    "hours_other": "{count} hours",
+    "minutes": "{m} min",
+    "hours_minutes": "{hours} {m} min",
+    "hours_half": "{hours} 30 min"
+  },
+  "lead_digest": {
+    "stages": {
+      "new": "New",
+      "contacted": "Contacted",
+      "qualified": "Qualified",
+      "proposal": "Proposal",
+      "trial_booked": "Trial booked",
+      "trial_done": "Trial done"
+    },
+    "subject_one": "{count} lead to follow up today – {studio}",
+    "subject_other": "{count} leads to follow up today – {studio}",
+    "intro": "These leads are waiting for you today:",
+    "overdue": "overdue",
+    "open": "Open your leads",
+    "footer": "You get this email because you manage this studio. You can turn it off in Settings.",
+    "settings": "Settings"
+  },
+  "job_payment_link": {
+    "intro_overdue": "A friendly reminder about the payment for {label} ({amount}), which was due on {due}. You can pay with the link below.",
+    "intro_due_soon": "Just a friendly reminder that the payment for {label} ({amount}) is due on {due}.",
+    "intro_admin_send": "Here is your payment link for {label} ({amount}).",
+    "subject_overdue": "A reminder about {label}",
+    "subject_due_soon": "Payment due soon — {label}",
+    "subject_admin_send": "Payment link — {label}",
+    "cta": "Pay now"
+  },
+  "ideas": {
+    "plan_what": "What it does: {text}",
+    "plan_where": "Where: {text}",
+    "plan_todo": "What you do: {text}",
+    "received_subject": "We got your idea",
+    "received_line": "Thanks, we got your idea. We'll check it carefully and email you a plan within a day.",
+    "received_button": "See your idea",
+    "plan_subject": "Your idea: is this what you meant?",
+    "plan_subject_updated": "Your idea: the updated plan",
+    "plan_line": "Thanks for your idea. Here's the plan:",
+    "plan_line_updated": "We've updated the plan with your changes:",
+    "plan_yes": "Yes, that's it",
+    "plan_changes": "Suggest changes",
+    "plan_after": "Next, OpalSwift decides whether to build it. We'll email you either way.",
+    "final_subject": "Your idea: the final plan",
+    "final_line": "Here's the final plan, with your changes:",
+    "final_after": "OpalSwift now decides whether to build it. We'll email you either way.",
+    "building_subject": "Your idea: we're building it",
+    "building_line": "Good news: we're building your idea. We'll email you when it's ready.",
+    "declined_subject": "Your idea: not this time",
+    "declined_line": "Thanks for your idea. We won't build it for now.",
+    "live_subject": "Your idea is now in OpalSwift",
+    "live_line": "Your idea is now in OpalSwift. Thank you!",
+    "live_button": "Take a look"
+  },
+  "sender_copy": {
+    "note_one": "This is your copy. It was sent to 1 person.",
+    "note_other": "This is your copy. It was sent to {count} people."
+  },
   "appointment_reminder": {
     "subject": "Reminder: your appointment tomorrow at {studio}",
     "sign_in_body": "Need to change or cancel? You can do it from your own page with this button.",
