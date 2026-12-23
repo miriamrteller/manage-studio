@@ -378,5 +378,70 @@
     "package_booking": {
         "balance": "יתרה",
         "balance_for": "יתרה: {name}"
+    },
+    "duration": {
+        "hours_one": "שעה",
+        "hours_two": "שעתיים",
+        "hours_other": "{count} שעות",
+        "minutes": "{m} דק׳",
+        "hours_minutes": "{hours} ו-{m} דק׳",
+        "hours_half": "{hours} וחצי"
+    },
+    "lead_digest": {
+        "stages": {
+            "new": "חדש",
+            "contacted": "נוצר קשר",
+            "qualified": "מתאים",
+            "proposal": "הצעה",
+            "trial_booked": "נקבע שיעור ניסיון",
+            "trial_done": "היה שיעור ניסיון"
+        },
+        "subject_one": "ליד אחד למעקב היום – {studio}",
+        "subject_other": "{count} לידים למעקב היום – {studio}",
+        "intro": "הלידים האלה מחכים לכם היום:",
+        "overdue": "באיחור",
+        "open": "פתיחת עמוד הלידים",
+        "footer": "קיבלתם את המייל כי אתם מנהלי הסטודיו. אפשר לכבות אותו בהגדרות.",
+        "settings": "הגדרות",
+        "subject_two": "{count} לידים למעקב היום – {studio}"
+    },
+    "job_payment_link": {
+        "intro_overdue": "תזכורת קטנה לגבי התשלום על {label} ({amount}), שמועדו היה ב-{due}. אפשר לשלם בקישור למטה.",
+        "intro_due_soon": "רק תזכורת קטנה: התשלום על {label} ({amount}) הוא עד {due}.",
+        "intro_admin_send": "מצורף קישור לתשלום עבור {label} בסך {amount}.",
+        "subject_overdue": "תזכורת לגבי {label}",
+        "subject_due_soon": "תשלום קרוב — {label}",
+        "subject_admin_send": "קישור לתשלום — {label}",
+        "cta": "לתשלום"
+    },
+    "ideas": {
+        "plan_what": "מה זה עושה: {text}",
+        "plan_where": "איפה: {text}",
+        "plan_todo": "מה צריך לעשות: {text}",
+        "received_subject": "קיבלנו את הרעיון שלך",
+        "received_line": "תודה, קיבלנו את הרעיון שלך. נבדוק אותו לעומק ונשלח לך תוכנית במייל תוך יום.",
+        "received_button": "לרעיון שלך",
+        "plan_subject": "הרעיון שלך: זה מה שהתכוונת?",
+        "plan_subject_updated": "הרעיון שלך: התוכנית המעודכנת",
+        "plan_line": "תודה על הרעיון. זו התוכנית:",
+        "plan_line_updated": "עדכנו את התוכנית לפי מה שכתבת:",
+        "plan_yes": "כן, בדיוק",
+        "plan_changes": "להציע שינויים",
+        "plan_after": "אחרי זה OpalSwift מחליטים אם לבנות אותו. נעדכן אותך בכל מקרה.",
+        "final_subject": "הרעיון שלך: התוכנית הסופית",
+        "final_line": "זו התוכנית הסופית, עם השינויים שלך:",
+        "final_after": "עכשיו OpalSwift מחליטים אם לבנות אותו. נעדכן אותך בכל מקרה.",
+        "building_subject": "הרעיון שלך: אנחנו בונים אותו",
+        "building_line": "חדשות טובות: אנחנו בונים את הרעיון שלך. נשלח לך מייל כשהוא מוכן.",
+        "declined_subject": "הרעיון שלך: לא הפעם",
+        "declined_line": "תודה על הרעיון. כרגע לא נבנה אותו.",
+        "live_subject": "הרעיון שלך נמצא עכשיו ב־OpalSwift",
+        "live_line": "הרעיון שלך נמצא עכשיו ב־OpalSwift. תודה!",
+        "live_button": "לצפייה"
+    },
+    "sender_copy": {
+        "note_one": "זה העותק שלך. ההודעה נשלחה לנמען אחד.",
+        "note_other": "זה העותק שלך. ההודעה נשלחה ל-{count} נמענים.",
+        "note_two": "זה העותק שלך. ההודעה נשלחה ל-{count} נמענים."
     }
 }
