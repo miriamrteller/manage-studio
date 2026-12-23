@@ -25,6 +25,7 @@ export async function sendSetupOfferEmails(service: SupabaseClient, row: SetupOf
       studioName: (tenant?.name as string | undefined) ?? "",
       expiresAt: row.expires_at,
       refundAgorot: row.refund_agorot,
+      chosenPart: row.chosen_part,
       pageUrl,
     });
     await sendHtmlEmail({ to: admin.email, from, replyTo, subject: message.subject, html: message.html });

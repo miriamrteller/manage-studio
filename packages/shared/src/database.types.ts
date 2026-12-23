@@ -4659,6 +4659,7 @@ export type Database = {
           charge_amount_agorot: number | null
           charge_error: string | null
           charge_status: string
+          chosen_part: string | null
           created_at: string
           email_sent_at: string | null
           expires_at: string | null
@@ -4685,6 +4686,7 @@ export type Database = {
           charge_amount_agorot?: number | null
           charge_error?: string | null
           charge_status?: string
+          chosen_part?: string | null
           created_at?: string
           email_sent_at?: string | null
           expires_at?: string | null
@@ -4711,6 +4713,7 @@ export type Database = {
           charge_amount_agorot?: number | null
           charge_error?: string | null
           charge_status?: string
+          chosen_part?: string | null
           created_at?: string
           email_sent_at?: string | null
           expires_at?: string | null
@@ -7517,6 +7520,7 @@ export type Database = {
       assign_setup_offers: {
         Args: {
           p_days: number
+          p_part_price: number
           p_places: number
           p_price_agorot: number
           p_setup_fee: number
@@ -7527,6 +7531,7 @@ export type Database = {
           charge_amount_agorot: number | null
           charge_error: string | null
           charge_status: string
+          chosen_part: string | null
           created_at: string
           email_sent_at: string | null
           expires_at: string | null
@@ -8546,7 +8551,9 @@ export type Database = {
         Returns: {
           card_last4: string
           charge_status: string
+          chosen_part: string
           expires_at: string
+          help_parts: string[]
           kind: string
           price_agorot: number
           refund_agorot: number
