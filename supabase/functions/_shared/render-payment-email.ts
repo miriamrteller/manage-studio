@@ -2,7 +2,7 @@ import { applyPaymentReminderShell, PAYMENT_REMINDER_SHELLS } from "./payment-em
 import { applyEmailBrand } from "./email-brand.ts";
 import { languageOf, type Language } from "./email-dist/i18n/languages.js";
 import { copy } from "./email-dist/i18n/copy.js";
-import { EMAIL_TEMPLATE_NAMES, getEmailStrings } from "./email-dist/i18n/email.js";
+import { EMAIL_TEMPLATE_NAMES, getEmailStrings } from "./email-dist/i18n/email-wording.js";
 
 export interface RenderPaymentReminderInput {
   language: Language;
