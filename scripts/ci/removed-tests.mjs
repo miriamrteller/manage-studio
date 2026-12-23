@@ -13,6 +13,9 @@ import { fileURLToPath } from 'node:url';
 const TEST_FILE = /(\.test\.(ts|tsx|mjs|js)|\.spec\.(ts|tsx)|_test\.sql)$/;
 const SKIP = /\b(?:it|test|describe)\s*\.\s*(?:skip|todo)\s*\(|\b(?:xit|xdescribe|xtest)\s*\(|\.skip\s*\(\s*\)|test\.fixme\s*\(/;
 
+/** Code only: string contents are blanked, so a test's sample text is not taken for a skip. */
+const withoutStrings = (code) => code.replace(/(['"`])(?:\\.|(?!\1).)*\1/g, '""');
+
 /** From `git diff --name-status` and the unified diff, what to warn about. */
 export function findRemovedTests(nameStatus, diff) {
   const deleted = nameStatus
@@ -25,7 +28,7 @@ export function findRemovedTests(nameStatus, diff) {
   for (const line of diff.split('\n')) {
     const m = line.match(/^\+\+\+ b\/(.+)$/);
     if (m) file = TEST_FILE.test(m[1]) ? m[1] : null;
-    else if (file && line.startsWith('+') && !line.startsWith('+++') && SKIP.test(line)) skipped.push(`${file}: ${line.slice(1).trim()}`);
+    else if (file && line.startsWith('+') && !line.startsWith('+++') && SKIP.test(withoutStrings(line.slice(1)))) skipped.push(`${file}: ${line.slice(1).trim()}`);
   }
   return { deleted, skipped };
 }

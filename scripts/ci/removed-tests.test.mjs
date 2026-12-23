@@ -21,3 +21,8 @@ test('a newly skipped test is reported', () => {
   assert.equal(r.skipped.length, 2);
   assert.match(r.skipped[0], /a\.test\.ts: it\.skip/);
 });
+
+test('a skip written inside a string is not reported', () => {
+  const diff = ['+++ b/scripts/ci/x.test.mjs', `+    "+  it.skip('sample', () => {",`].join('\n');
+  assert.deepEqual(findRemovedTests('', diff).skipped, []);
+});
