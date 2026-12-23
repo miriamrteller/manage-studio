@@ -40,6 +40,8 @@ export const EMAIL_TEXT_KEYS = [
     // the booking, payment and form details stay locked.
     'enrolment_confirmation',
     'appointment_confirmation',
+    // The automatic form reminders (5 days and 48 hours before the deadline).
+    'form_reminder',
 ];
 export const EMAIL_TEXT_SLOTS = ['message', 'signoff'];
 /** Longest message and sign-off a studio can save, per language. */

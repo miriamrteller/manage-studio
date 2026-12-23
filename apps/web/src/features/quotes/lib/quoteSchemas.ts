@@ -27,6 +27,7 @@ export const WORDS_ONLY_EMAIL_KEYS = [
   'payment_proof_reminder',
   'enrolment_confirmation',
   'appointment_confirmation',
+  'form_reminder',
 ] as const;
 /** The project emails here whose words a studio can change (gallery_ready: the automatic one, not Send gallery). */
 export const WORDED_AUTOMATIC_EMAIL_KEYS = ['quote_nudge', 'booking_confirmed', 'shoot_reminder', 'shoot_thank_you', 'gallery_ready', 'review_request'] as const;
