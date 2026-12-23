@@ -10,6 +10,7 @@ import { makeFakeSupabase } from '../test/fakeSupabase';
 import { MockTakbullApi } from '../../../../supabase/functions/_shared/payments/takbull/mock';
 import {
   acceptSetupOffer,
+  buyHelpPartsLater,
   buySetupLater,
   declineSetupOffer,
   ownerSetupEmail,
@@ -34,11 +35,12 @@ function seed(offer: Record<string, unknown> | null, extra: Record<string, Array
     studio_subscriptions: [{ tenant_id: TENANT, card_last4: '1111', setup_included: false }],
     platform_payments: [{ id: 'pay-1', tenant_id: TENANT, status: 'succeeded', takbull_transaction_id: 'tx-1', setup_agorot: 0 }],
     platform_setup_purchases: [],
+    platform_help_purchases: [],
     platform_setup_offers: offer
       ? [{
         id: 'offer-1', tenant_id: TENANT, kind: 'offer', status: 'open', first_payment_id: 'pay-1',
         price_agorot: SETUP_OFFER_PRICE_AGOROT, expires_at: '2027-01-10T10:00:00Z', charge_status: 'none',
-        refund_agorot: null, refund_status: 'none', refund_attempts: 0, managed_alone: null, ...offer,
+        refund_agorot: null, refund_status: 'none', refund_attempts: 0, managed_alone: null, chosen_part: null, ...offer,
       }]
       : [],
     ...extra,
@@ -60,8 +62,10 @@ describe('the emails', () => {
   it('the offer gives the price, the package, the end date and both buttons, in English and Hebrew', () => {
     const en = setupOfferEmail({ kind: 'offer', language: 'en', studioName: 'Lens', expiresAt: '2027-01-12T10:00:00Z', refundAgorot: null, pageUrl: 'https://lens.example.test/admin/settings/setup-offer' });
     expect(en.subject).toContain('99');
-    expect(en.html).toContain('instead of');
+    expect(en.html).toContain('Full set-up (usually ₪390');
     expect(en.html).toContain('1-hour live session');
+    expect(en.html).toContain('Help with one part (usually ₪149');
+    expect(en.html).toContain('30-minute video session');
     expect(en.html).toContain('open until');
     expect(en.html).toContain('/admin/settings/setup-offer?answer=accept');
     expect(en.html).toContain('/admin/settings/setup-offer?answer=decline');
@@ -70,6 +74,15 @@ describe('the emails', () => {
     expect(he.html).toContain('dir="rtl"');
     expect(he.html).toContain('לא תודה');
     expect(he.html).toContain('בתוקף עד');
+    expect(he.html).toContain('עזרה בחלק אחד');
+  });
+
+  it('the refund notice for a help part names the part price', () => {
+    const en = setupOfferEmail({ kind: 'refund', language: 'en', studioName: 'Lens', expiresAt: null, refundAgorot: 5000, chosenPart: 'data', pageUrl: 'https://x.test/admin/settings/setup-offer' });
+    expect(en.subject).toContain('₪50');
+    expect(en.html).toContain('help with one part costs');
+    expect(en.html).toContain('instead of ₪149');
+    expect(en.html).not.toContain('answer=');
   });
 
   it('the refund notice says how much comes back and has no buttons', () => {
@@ -80,7 +93,7 @@ describe('the emails', () => {
   });
 
   it("OpalSwift's emails name the studio and what to do", () => {
-    expect(ownerSetupEmail({ type: 'paid', tenantId: TENANT, amountAgorot: 9900 }, 'Lens').subject).toContain('arrange the session');
+    expect(ownerSetupEmail({ type: 'paid', tenantId: TENANT, amountAgorot: 9900, choice: 'full' }, 'Lens').subject).toContain('arrange the session');
     expect(ownerSetupEmail({ type: 'declined', tenantId: TENANT, managedAlone: true }, 'Lens').text).toContain('managed on their own');
     expect(ownerSetupEmail({ type: 'refund_failed', tenantId: TENANT, amountAgorot: 29100, attempts: 5, message: 'x', final: true }, 'Lens').subject).toContain('by hand');
   });
@@ -98,25 +111,41 @@ describe('answering the offer', () => {
 
   it('Pay charges ₪1 while prices are not live, once, and OpalSwift is told to arrange the session', async () => {
     const s = seed({ status: 'accepted' });
-    expect(await paySetupOffer(s.client as never, TENANT, s.deps)).toEqual({ ok: true, status: 'paid' });
+    expect(await paySetupOffer(s.client as never, TENANT, 'full', s.deps)).toEqual({ ok: true, status: 'paid' });
     expect(s.deps.api.tokenCharges).toHaveLength(1);
     expect(s.deps.api.tokenCharges[0].OrderTotalSum).toBe(1);
     expect(s.deps.api.tokenCharges[0].order_reference).toBe('so_offer-1');
     expect(s.deps.api.tokenCharges[0].CreditCard.CardExternalToken).toBe('tok-1');
     expect(s.offer()).toMatchObject({ status: 'paid', charge_status: 'succeeded' });
     expect(s.db.tables.studio_subscriptions[0].setup_included).toBe(true);
-    expect(s.events).toEqual([{ type: 'paid', tenantId: TENANT, amountAgorot: 100 }]);
-    expect(await paySetupOffer(s.client as never, TENANT, s.deps)).toEqual({ ok: true, status: 'paid' });
+    expect(s.events).toEqual([{ type: 'paid', tenantId: TENANT, amountAgorot: 100, choice: 'full' }]);
+    expect(await paySetupOffer(s.client as never, TENANT, 'full', s.deps)).toEqual({ ok: true, status: 'paid' });
     expect(s.deps.api.tokenCharges).toHaveLength(1);
+  });
+
+  it('Pay for one part charges the offer price for that part and adds it to the studio', async () => {
+    const s = seed({ status: 'accepted' }, { studio_subscriptions: [{ tenant_id: TENANT, card_last4: '1111', setup_included: false, help_parts: ['data'] }] });
+    expect(await paySetupOffer(s.client as never, TENANT, 'data', s.deps)).toEqual({ ok: false, code: 'bad_choice' });
+    expect(await paySetupOffer(s.client as never, TENANT, null, s.deps)).toEqual({ ok: false, code: 'bad_choice' });
+    expect(s.deps.api.tokenCharges).toHaveLength(0);
+    expect(await paySetupOffer(s.client as never, TENANT, 'cards', s.deps)).toEqual({ ok: true, status: 'paid' });
+    expect(s.deps.api.tokenCharges).toHaveLength(1);
+    expect(s.deps.api.tokenCharges[0].OrderTotalSum).toBe(1);
+    expect(s.deps.api.tokenCharges[0].Products![0].ProductName).toContain('card payments');
+    expect(s.offer()).toMatchObject({ status: 'paid', chosen_part: 'cards' });
+    expect(s.db.tables.studio_subscriptions[0].setup_included).toBe(false);
+    expect(s.rpc).toHaveBeenCalledWith('add_studio_help_parts', { p_tenant_id: TENANT, p_parts: ['cards'] });
+    expect(s.events).toEqual([{ type: 'paid', tenantId: TENANT, amountAgorot: 100, choice: 'cards' }]);
+    expect(ownerSetupEmail(s.events[0], 'Lens').text).toContain('help with card payments');
   });
 
   it('a refused card can be tried again; an unclear answer is never charged again', async () => {
     const s = seed({});
     s.deps.api.nextTokenAnswer = { internalCode: 1, orderStatus: 1, internalDescription: 'refused' };
-    expect(await paySetupOffer(s.client as never, TENANT, s.deps)).toMatchObject({ ok: false, code: 'declined' });
+    expect(await paySetupOffer(s.client as never, TENANT, 'full', s.deps)).toMatchObject({ ok: false, code: 'declined' });
     s.deps.api.nextTokenAnswer = { internalCode: 0, orderStatus: 2 };
-    expect(await paySetupOffer(s.client as never, TENANT, s.deps)).toMatchObject({ ok: false, code: 'unclear' });
-    expect(await paySetupOffer(s.client as never, TENANT, s.deps)).toMatchObject({ ok: false, code: 'unclear' });
+    expect(await paySetupOffer(s.client as never, TENANT, 'full', s.deps)).toMatchObject({ ok: false, code: 'unclear' });
+    expect(await paySetupOffer(s.client as never, TENANT, 'full', s.deps)).toMatchObject({ ok: false, code: 'unclear' });
     expect(s.deps.api.tokenCharges).toHaveLength(2);
     expect(s.events.map((e) => e.type)).toEqual(['charge_unclear']);
   });
@@ -124,7 +153,7 @@ describe('answering the offer', () => {
   it('an offer past its end date can no longer be accepted or paid', async () => {
     const s = seed({ expires_at: '2027-01-05T09:00:00Z' });
     expect(await acceptSetupOffer(s.client as never, TENANT, s.deps)).toEqual({ ok: false, code: 'closed' });
-    expect(await paySetupOffer(s.client as never, TENANT, s.deps)).toEqual({ ok: false, code: 'closed' });
+    expect(await paySetupOffer(s.client as never, TENANT, 'full', s.deps)).toEqual({ ok: false, code: 'closed' });
     expect(s.deps.api.tokenCharges).toHaveLength(0);
   });
 
@@ -132,7 +161,7 @@ describe('answering the offer', () => {
     const s = seed({});
     expect(await declineSetupOffer(s.client as never, TENANT, null, s.deps)).toEqual({ ok: true, status: 'declined' });
     expect(s.offer().status).toBe('declined');
-    expect(s.rpc).toHaveBeenCalledWith('assign_setup_offers', { p_places: 3, p_days: 7, p_price_agorot: 9900, p_setup_fee: 39000 });
+    expect(s.rpc).toHaveBeenCalledWith('assign_setup_offers', { p_places: 3, p_days: 7, p_price_agorot: 9900, p_setup_fee: 39000, p_part_price: 14900 });
     expect(await declineSetupOffer(s.client as never, TENANT, true, s.deps)).toEqual({ ok: true, status: 'declined' });
     expect(s.offer().managed_alone).toBe(true);
     expect(s.events).toEqual([
@@ -174,6 +203,20 @@ describe('new places', () => {
     expect(s.events[1]).toMatchObject({ type: 'refund_failed', final: true });
     expect(s.offer().refund_attempts).toBe(5);
   });
+
+  it('a studio that paid for a help part with its plan gets ₪50 back from that payment; one bought later is refunded by hand', async () => {
+    const s = seed(null, {
+      platform_payments: [{ id: 'pay-1', tenant_id: TENANT, status: 'succeeded', takbull_transaction_id: 'tx-1', setup_agorot: 0, help_agorot: 14900 }],
+    });
+    s.db.tables.platform_setup_offers.push({ id: 'o', tenant_id: TENANT, refund_attempts: 0 });
+    const row = { id: 'o', tenant_id: TENANT, first_payment_id: 'pay-1', refund_agorot: 5000, refund_attempts: 0, chosen_part: 'data' as const };
+    expect(await refundSetupDifference(s.client as never, row, s.deps)).toBe(true);
+    expect(s.deps.api.refunds).toEqual([expect.objectContaining({ RefundType: 4, RefundAmount: 50, TransactionInternalNumber: 'tx-1' })]);
+
+    s.db.tables.platform_payments[0].help_agorot = 0;
+    expect(await refundSetupDifference(s.client as never, row, s.deps)).toBe(false);
+    expect(s.events[1]).toMatchObject({ type: 'refund_failed', final: true, message: 'help was bought after the plan payment' });
+  });
 });
 
 describe('set-up bought later', () => {
@@ -193,5 +236,42 @@ describe('set-up bought later', () => {
     const offered = seed({});
     expect(await buySetupLater(offered.client as never, TENANT, offered.deps)).toEqual({ ok: false, code: 'offer_open' });
     expect(offered.deps.api.tokenCharges).toHaveLength(0);
+  });
+});
+
+describe('help with one part bought later', () => {
+  it('charges ₪1 a part while prices are not live, one receipt line a part, and tells OpalSwift', async () => {
+    const s = seed(null);
+    expect(await buyHelpPartsLater(s.client as never, TENANT, ['data', 'cards', 'nope'], s.deps)).toEqual({ ok: true, status: 'paid' });
+    const charge = s.deps.api.tokenCharges[0];
+    expect(charge.order_reference).toMatch(/^hp_/);
+    expect(charge.OrderTotalSum).toBe(2);
+    expect(charge.Products?.map((p) => p.ProductName)).toEqual([
+      'Help with one part: card payments (30 minutes)',
+      'Help with one part: moving data in (30 minutes)',
+    ]);
+    expect(s.db.tables.platform_help_purchases[0]).toMatchObject({ parts: ['cards', 'data'], amount_agorot: 200, status: 'succeeded' });
+    expect(s.rpc).toHaveBeenCalledWith('add_studio_help_parts', { p_tenant_id: TENANT, p_parts: ['cards', 'data'] });
+    expect(s.events).toEqual([{ type: 'help_paid', tenantId: TENANT, parts: ['cards', 'data'], later: true }]);
+    // A part never counts as a paid set-up.
+    expect(s.db.tables.studio_subscriptions[0].setup_included).toBe(false);
+    // The price reads what was already paid for help from the one database function.
+    expect(s.rpc).toHaveBeenCalledWith('studio_help_paid_agorot', { p_tenant_id: TENANT });
+  });
+
+  it('never a part already paid for, nothing with full set-up, and not before the plan is paid', async () => {
+    const owned = seed(null, { studio_subscriptions: [{ tenant_id: TENANT, card_last4: '1111', setup_included: false, help_parts: ['cards'] }] });
+    expect(await buyHelpPartsLater(owned.client as never, TENANT, ['cards'], owned.deps)).toEqual({ ok: false, code: 'no_parts' });
+    const full = seed(null, { studio_subscriptions: [{ tenant_id: TENANT, card_last4: '1111', setup_included: true }] });
+    expect(await buyHelpPartsLater(full.client as never, TENANT, ['data'], full.deps)).toEqual({ ok: false, code: 'already_included' });
+    const unpaid = seed(null, { platform_payments: [] });
+    expect(await buyHelpPartsLater(unpaid.client as never, TENANT, ['data'], unpaid.deps)).toEqual({ ok: false, code: 'no_plan' });
+    expect([...owned.deps.api.tokenCharges, ...full.deps.api.tokenCharges, ...unpaid.deps.api.tokenCharges]).toHaveLength(0);
+  });
+
+  it("OpalSwift's email names the parts", () => {
+    const mail = ownerSetupEmail({ type: 'help_paid', tenantId: TENANT, parts: ['cards', 'offer'], later: false }, 'Lens Studio');
+    expect(mail.subject).toBe('Help paid: arrange 2 30-minute sessions with Lens Studio');
+    expect(mail.text).toContain('help with card payments, what they offer and prices together with its plan');
   });
 });

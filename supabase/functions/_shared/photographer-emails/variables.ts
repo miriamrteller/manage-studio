@@ -5,6 +5,7 @@
 import { formatCalendarDate, formatInstantDate, formatInstantTime } from "./format.ts";
 import { formatCurrency } from "../email-dist/format.js";
 import type { Language } from "../email-dist/i18n/languages.js";
+import { copy } from "../email-dist/i18n/copy.js";
 import { currencyOf } from "../email-dist/currency.js";
 
 /** Subset of accept_quote()'s result used by the booking confirmation. */
@@ -56,7 +57,7 @@ export function bookingConfirmedVariables(
   const money = (minor: number | undefined) =>
     typeof minor === "number" ? formatCurrency(minor, currency, input.language) : "—";
   return {
-    recipientName: input.recipientName?.trim() || (input.language === "he" ? "לקוח/ה יקר/ה" : "there"),
+    recipientName: input.recipientName?.trim() || copy(input.language, "recipient_fallback.there"),
     shootDate: formatCalendarDate(result.shoot_date, input.language),
     totalFormatted: money(result.total_minor),
     depositFormatted: money(result.deposit_minor),
@@ -83,7 +84,7 @@ export function dueShootEmailVariables(
   /** The studio's review link (tenants.review_url); used by review_request only. */
   reviewUrl?: string | null,
 ): Record<string, string> {
-  const recipientName = row.recipient_name?.trim() || (language === "he" ? "לקוח/ה יקר/ה" : "there");
+  const recipientName = row.recipient_name?.trim() || copy(language, "recipient_fallback.there");
   switch (row.email_key) {
     case "shoot_reminder":
       return {
@@ -111,7 +112,7 @@ export function shootCancelledVariables(
   language: Language,
 ): Record<string, string> {
   return {
-    recipientName: input.recipientName?.trim() || (language === "he" ? "לקוח/ה יקר/ה" : "there"),
+    recipientName: input.recipientName?.trim() || copy(language, "recipient_fallback.there"),
     shootDate: formatInstantDate(input.startsAt, language),
     shootTime: formatInstantTime(input.startsAt, language),
   };

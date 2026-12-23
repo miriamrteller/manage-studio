@@ -147,6 +147,30 @@ Owner step, once: add `opalswift.com` to Google Search Console
 with the DNS record Google shows (Cloudflare, DNS, Records, Add record), then
 Sitemaps, enter `sitemap.xml`, Submit.
 
+## Blog (/blog, /en/blog)
+
+Articles live in `apps/marketing/blog/posts/<slug>/` (Hebrew, English, cover;
+rules in `apps/marketing/blog/README.md`). `scripts/build-blog.mjs` writes the
+pages into `public/blog/` and `public/en/blog/` **at deploy time** (both folders
+are git-ignored) and adds them to the sitemap. Only articles whose publish time
+(Israel time) has passed are written, so until the first one is due the site
+has no blog at all.
+
+`deploy-marketing` also runs on a schedule (05:23, 06:23, 09:23, 15:23, 16:23,
+19:23 UTC). Each run compares the articles that are due with `/blog/live.json`
+on the live site (written by every deploy) and deploys when any is missing,
+however late the run is, so each article goes live just after 08:00 or 18:00
+Israel time without a merge. GitHub can delay scheduled runs under load and
+drop some ([docs](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#schedule)),
+hence the :23 minute and the catch-up runs. After a deploy, "Blog articles are
+live" fails the run unless every due article answers in both languages. An
+article published more than 2 hours after its time gets a warning in the run
+summary (not a red run, so no failure email).
+Articles are added in batches through one PR, which means one CI run per batch
+rather than one per article. PR CI and the deploy run
+`build-blog.mjs --check`, which fails on a missing language or cover, lawyer
+marks, provider names, prices (until launch), and missing sources.
+
 ## How to edit
 
 1. Branch from `main`, edit files in `apps/marketing/public/`.

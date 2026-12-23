@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 /**
- * Settings → Payments, "Your OpalSwift plan": Yearly / Monthly, the set-up tick, the exact amount
+ * Settings → Payments, "Your OpalSwift plan": Yearly / Monthly, set-up or help with one part, the exact amount
  * on the Pay button, what renews when, and Cancel plan / Keep my plan. Dev website, or the live
  * site only for studios with a trial end or a plan once prices are live.
  */
@@ -83,10 +83,28 @@ describe('choosing a plan', () => {
   it('pays exactly what was chosen (test amounts on dev)', async () => {
     renderIt();
     fireEvent.click(await screen.findByRole('button', { name: 'Monthly' }));
-    fireEvent.click(screen.getByRole('checkbox'));
+    fireEvent.click(screen.getByRole('radio', { name: /390 once/ }));
     fireEvent.click(screen.getByRole('button', { name: /^Pay .*2/ }));
     await waitFor(() => expect(h.assign).toHaveBeenCalledWith('https://pay.example/PaymentGateway?orderUniqId=u1'));
-    expect(h.invoke).toHaveBeenCalledWith('platform-billing-card', { body: { interval: 'month', with_setup: true } });
+    expect(h.invoke).toHaveBeenCalledWith('platform-billing-card', { body: { interval: 'month', with_setup: true, help_parts: [] } });
+  });
+
+  it('help with one part: ₪149 a part, named after how clients work with you, paid with the plan', async () => {
+    renderIt();
+    expect(await screen.findByRole('radio', { name: 'No help for now' })).toBeChecked();
+    fireEvent.click(screen.getByRole('radio', { name: /^Help with one part: ₪149(\.00)? a part$/ }));
+    expect(screen.getByText('A 30-minute video session where we do that part with you. Not refunded after the session.')).toBeInTheDocument();
+    expect(screen.getByText("You'll never pay more than ₪390 in total.")).toBeInTheDocument();
+    expect(screen.getByText(/Pick the parts you want/)).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('checkbox', { name: /^Card payments/ }));
+    expect(screen.getByRole('button', { name: /^Pay ₪2(\.00)?$/ })).toBeInTheDocument();
+    expect(screen.queryByText(/Full set-up covers all three/)).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole('checkbox', { name: /^Moving data in/ }));
+    expect(screen.getByText(/Two or more parts\? Full set-up covers all three for ₪390/)).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: /^Pay ₪3(\.00)?$/ }));
+    await waitFor(() => expect(h.invoke).toHaveBeenCalledWith('platform-billing-card', {
+      body: { interval: 'year', with_setup: false, help_parts: ['cards', 'data'] },
+    }));
   });
 
   it('says the plan starts when the free trial ends', async () => {
@@ -168,6 +186,29 @@ describe('adding set-up later', () => {
     renderIt();
     expect(await screen.findByText(/Set-up included/)).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: /Add set-up/ })).not.toBeInTheDocument();
+  });
+
+  it('help parts can be added later too, only the ones not yet paid for', async () => {
+    h.sub = { ...PAID, help_parts: ['cards'] };
+    h.invoke.mockResolvedValue({ data: { ok: true, status: 'paid' }, error: null });
+    renderIt();
+    expect(await screen.findByText(/^Help booked: Card payments\./)).toBeInTheDocument();
+    expect(screen.queryByRole('checkbox', { name: /^Card payments/ })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /^Pay ₪/ })).not.toBeInTheDocument();
+    // The refund rule is shown before paying here too.
+    expect(screen.getByText('A 30-minute video session where we do that part with you. Not refunded after the session.')).toBeInTheDocument();
+    expect(screen.getByText("You'll never pay more than ₪390 in total.")).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('checkbox', { name: /^What you offer and prices/ }));
+    expect(screen.getByText(/Full set-up covers all three: ₪1(\.00)? more\./)).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: /^Pay ₪1(\.00)? with card •••• 4242$/ }));
+    await waitFor(() => expect(h.invoke).toHaveBeenCalledWith('platform-billing-card', { body: { action: 'buy_help', help_parts: ['offer'] } }));
+  });
+
+  it('with full set-up there is no help to add', async () => {
+    h.sub = { ...PAID, setup_included: true };
+    renderIt();
+    expect(await screen.findByText(/Set-up included/)).toBeInTheDocument();
+    expect(screen.queryByText(/Help with one part/)).not.toBeInTheDocument();
   });
 
   it('a refused card says nothing was charged', async () => {

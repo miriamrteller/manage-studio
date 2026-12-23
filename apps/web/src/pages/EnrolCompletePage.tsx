@@ -13,6 +13,8 @@ import { BackToPortalButton } from '@/features/jobs/components/BackToPortalButto
 import { resolveTenantSubdomain } from '@/lib/resolveTenantSubdomain';
 import { useCaptcha } from '@/components/captcha/useCaptcha';
 import { readerLanguage } from '@/legal/readerLanguage';
+import { TenantDB } from '@/lib/db';
+import { readFormStudent, type FormStudent } from '@/features/enrolment/lib/formStudent';
 
 type PageState =
   | { kind: 'loading' }
@@ -27,6 +29,9 @@ type PageState =
     isJob?: boolean;
     /** Guest link: name and phone of the person the link was sent to. */
     signerPrefill?: { fullName: string | null; phone: string | null };
+    /** Who the form is for (a child when a parent signs) and the class. */
+    student?: FormStudent;
+    className?: string | null;
   }
   | { kind: 'already_signed'; isJob?: boolean }
   | { kind: 'cancelled' }
@@ -113,6 +118,8 @@ export default function EnrolCompletePage() {
             waiverToken,
             ...(data.isJob === true ? { isJob: true } : {}),
             signerPrefill: readSignerPrefill(data.signerPrefill),
+            student: readFormStudent(data.student),
+            className: typeof data.className === 'string' ? data.className : null,
           });
         } catch (err) {
           if (cancelled) return;
@@ -161,7 +168,18 @@ export default function EnrolCompletePage() {
         current_status: string;
       };
 
-      if (eng.current_status === 'active')    { setState({ kind: 'already_signed' }); return; }
+      if (eng.current_status === 'active') {
+        // A paid place kept past its deadline without a form is active too: it still opens the form.
+        const { data: kept } = await TenantDB.selectFor('engagements', tenant!)
+          .select('form_missing_since')
+          .eq('id', engagementId)
+          .maybeSingle();
+        if (cancelled) return;
+        if (!(kept as { form_missing_since?: string | null } | null)?.form_missing_since) {
+          setState({ kind: 'already_signed' });
+          return;
+        }
+      }
       if (eng.current_status === 'cancelled') { setState({ kind: 'cancelled' });      return; }
 
       // The active form for this participant (child or adult health declaration by age).
@@ -185,12 +203,21 @@ export default function EnrolCompletePage() {
         return;
       }
 
+      // Who the form is for, so a parent sees the child's name and the child fields.
+      const { data: personRow } = await TenantDB.selectFor('people', tenant!)
+        .select('name, date_of_birth')
+        .eq('id', eng.person_id)
+        .maybeSingle();
+      if (cancelled) return;
+      const person = personRow as { name: string | null; date_of_birth: string | null } | null;
+
       setState({
         kind: 'ready',
         personId: eng.person_id,
         offeringId: eng.offering_id,
         template: parsedTemplate.data,
         waiverToken: null,
+        student: readFormStudent(person ? { name: person.name, dateOfBirth: person.date_of_birth } : null),
       });
     };
 
@@ -374,6 +401,10 @@ export default function EnrolCompletePage() {
           waiverToken={state.waiverToken ?? undefined}
           isJobContract={state.isJob === true}
           guestSignerPrefill={state.signerPrefill}
+          studentName={state.student?.name ?? undefined}
+          studentDateOfBirth={state.student?.dateOfBirth ?? undefined}
+          className={state.className ?? undefined}
+          isMinorStudent={state.student?.isMinor ?? false}
           onComplete={() => setState(state.isJob ? { kind: 'signed', isJob: true } : { kind: 'signed' })}
           onPrevious={() => { /* no back on standalone page */ }}
           canGoBack={false}

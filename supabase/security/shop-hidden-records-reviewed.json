@@ -64,6 +64,8 @@
     "public.link_auth_user_to_guardian_for_engagement",
     "public.link_auth_user_to_person",
     "public.link_lead_on_enrolment",
+    "public.list_due_appointment_reminders",
+    "public.list_due_quote_nudges",
     "public.list_due_shoot_emails",
     "public.photo_shop_is_client",
     "public.photo_shop_prefill",

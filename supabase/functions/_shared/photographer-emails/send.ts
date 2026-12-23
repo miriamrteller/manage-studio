@@ -8,6 +8,29 @@ import { resolveTenantSender, type TenantSenderInput } from "../notification-fro
 import type { PhotographerEmailKey } from "../photographer-email-shells/generated.ts";
 import { renderPhotographerEmail } from "./render.ts";
 import { languageOf, type Language } from "../email-dist/i18n/languages.js";
+import { applyOwnWordsAfterGreeting } from "../own-email-words.ts";
+import { ownWordsFor } from "../email-dist/emailTexts.js";
+
+/**
+ * Automatic project emails whose words the studio can change (Notifications > Automatic
+ * emails > Edit words, owner 23 Dec 2026). Dates, place, links and buttons stay locked.
+ * gallery_ready takes them as its own message (hourly-gallery-email.ts), not here.
+ */
+const STUDIO_WORDED_EMAILS = ["shoot_reminder", "shoot_thank_you", "review_request", "booking_confirmed"] as const;
+
+/** The studio's saved words for one of its automatic project emails, or undefined (our wording stays). */
+export function savedAutomaticWords(
+  tenant: Pick<AutomaticEmailTenant, "email_texts">,
+  key: string,
+  language: Language,
+): { message: string; signoff: string } | undefined {
+  if (!(STUDIO_WORDED_EMAILS as readonly string[]).includes(key)) return undefined;
+  const own = ownWordsFor(tenant.email_texts, key as (typeof STUDIO_WORDED_EMAILS)[number], language);
+  return own.message || own.signoff ? own : undefined;
+}
+
+/** Automatic emails that are claimed under their own key but drawn with another email's shell. */
+export type ExtraAutomaticEmailKey = "appointment_reminder" | "quote_nudge";
 
 /** Structural client type (see rate-limit.ts for why not SupabaseClient). */
 export interface RpcClient {
@@ -24,10 +47,12 @@ export interface AutomaticEmailTenant extends TenantSenderInput {
   skin?: string | null;
   /** Link the review request email opens; NULL = no review request. */
   review_url?: string | null;
+  /** The studio's own words for its emails (emailTexts). */
+  email_texts?: unknown;
 }
 
 export const AUTOMATIC_EMAIL_TENANT_COLUMNS =
-  "id, name, language_default, primary_color, accent_color, skin, review_url, subdomain, custom_domain, contact_email, from_email, from_email_verified_at";
+  "id, name, language_default, primary_color, accent_color, skin, review_url, email_texts, subdomain, custom_domain, contact_email, from_email, from_email_verified_at";
 
 export type AutomaticEmailOutcome = "sent" | "skipped" | "failed";
 
@@ -35,7 +60,17 @@ export async function sendAutomaticEmail(
   client: RpcClient,
   input: {
     tenant: AutomaticEmailTenant;
-    key: PhotographerEmailKey;
+    /** The email's key: its switch and its once-only claim. */
+    key: PhotographerEmailKey | ExtraAutomaticEmailKey;
+    /** The shell it is drawn with, when that is another email's (default: key). */
+    template?: PhotographerEmailKey;
+    /** Replaces the shell's subject. */
+    subject?: string;
+    /**
+     * Words in place of the paragraph after the greeting, and a sign-off under the main
+     * content (the studio's own from emailTexts, or our standard words). Everything else stays.
+     */
+    words?: { message?: string | null; signoff?: string | null };
     quoteId?: string | null;
     engagementId?: string | null;
     to: string;
@@ -66,20 +101,25 @@ export async function sendAutomaticEmail(
 
   try {
     const sender = resolveTenantSender(input.tenant);
-    const { html, subject } = renderPhotographerEmail({
-      key: input.key,
-      language: input.language ?? languageOf(input.tenant.language_default),
+    const template = input.template ?? (input.key as PhotographerEmailKey);
+    const language = input.language ?? languageOf(input.tenant.language_default);
+    const rendered = renderPhotographerEmail({
+      key: template,
+      language,
       schoolName: input.tenant.name,
       primaryColor: input.tenant.primary_color ?? "#2563eb",
       accentColor: input.tenant.accent_color ?? "#dc2626",
       variables: input.variables,
       vertical: input.tenant.skin ?? null,
     });
+    // Words passed in win; otherwise the words the studio saved for this email, else our own.
+    const words = input.words ?? savedAutomaticWords(input.tenant, input.key, language);
+    const html = words ? applyOwnWordsAfterGreeting(rendered.html, words) : rendered.html;
     const result = await send({
       to: input.to,
       from: sender.from,
       replyTo: sender.replyTo,
-      subject,
+      subject: input.subject?.trim() || rendered.subject,
       html,
       attachments: input.attachments,
     });

@@ -10,11 +10,11 @@ import {
 } from "../_shared/edge-runtime/hmac.ts";
 import {
   extractWaiverToken,
-  verifyWaiverToken,
+  verifyWaiverTokenForForm,
 } from "../_shared/waiver-token.ts";
 import { markTrialBooked } from "../_shared/lead-trial.ts";
 import { sendTrialBookedConfirmation } from "../_shared/trial-send.ts";
-import { sealSignerDetails, validateSignerDetails } from "../_shared/email-dist/signerDetails.js";
+import { sealSignerDetails, signerChildRequired, validateSignerDetails } from "../_shared/email-dist/signerDetails.js";
 import { NO_PDF, prepareWaiverPdf, waiverRecordHmac, type WaiverPdfArtifact } from "../_shared/contract-pdf/evidence.ts";
 import {
   type ContractEmailTenant,
@@ -58,7 +58,7 @@ Deno.serve(withMonitoring("accept-waiver", async (req) => {
     const rawWaiverToken = extractWaiverToken(authHeader);
     if (rawWaiverToken) {
       // Guest path — validate the waiver link token
-      const wtp = await verifyWaiverToken(service, rawWaiverToken);
+      const wtp = await verifyWaiverTokenForForm(service, rawWaiverToken);
       if (!wtp) return jsonResponse({ error: "WaiverToken invalid or expired" }, 401);
       tenantId = wtp.tid;
       signedByEmail = wtp.em;
@@ -204,11 +204,7 @@ Deno.serve(withMonitoring("accept-waiver", async (req) => {
     // Validated here with the same rules as the form; the database repeats them in sign_waiver().
     // The child block is required when the person is clearly a minor (2 day margin, matching the
     // database). NEVER log `body.signer_details` or the sealed copy: it holds the ID number.
-    const adultCutoff = new Date();
-    adultCutoff.setUTCFullYear(adultCutoff.getUTCFullYear() - 18);
-    adultCutoff.setUTCDate(adultCutoff.getUTCDate() + 2);
-    const clearlyMinor: boolean = Boolean(student?.date_of_birth) &&
-      String(student!.date_of_birth).slice(0, 10) > adultCutoff.toISOString().slice(0, 10);
+    const clearlyMinor: boolean = signerChildRequired(student?.date_of_birth as string | null);
     const signerValidation = validateSignerDetails(body.signer_details, { requireChild: clearlyMinor });
     if (!signerValidation.ok) {
       return jsonResponse({ error: "signer_details_invalid", fields: signerValidation.errors }, 400);
@@ -530,6 +526,21 @@ Deno.serve(withMonitoring("accept-waiver", async (req) => {
           activateError,
           { personId: body.person_id, tenantId },
         );
+      }
+    }
+
+    // A paid place kept past its deadline without a form: the form is now signed.
+    if (!jobContract && !waiverTokenLeadId && returnedId) {
+      let clear = service
+        .from("engagements")
+        .update({ form_missing_since: null })
+        .eq("tenant_id", tenantId)
+        .eq("person_id", body.person_id)
+        .not("form_missing_since", "is", null);
+      if (offeringId) clear = clear.eq("offering_id", offeringId);
+      const { error: clearError } = await clear;
+      if (clearError) {
+        console.error("[accept-waiver] could not clear form_missing_since:", clearError, { personId: body.person_id, tenantId });
       }
     }
 

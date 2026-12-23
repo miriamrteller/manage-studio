@@ -1770,6 +1770,7 @@ export type Database = {
                     discount_lines: Json;
                     discount_minor: number;
                     first_discount_minor: number;
+                    form_missing_since: string | null;
                     google_event_id: string | null;
                     id: string;
                     offering_id: string;
@@ -1812,6 +1813,7 @@ export type Database = {
                     discount_lines?: Json;
                     discount_minor?: number;
                     first_discount_minor?: number;
+                    form_missing_since?: string | null;
                     google_event_id?: string | null;
                     id?: string;
                     offering_id: string;
@@ -1854,6 +1856,7 @@ export type Database = {
                     discount_lines?: Json;
                     discount_minor?: number;
                     first_discount_minor?: number;
+                    form_missing_since?: string | null;
                     google_event_id?: string | null;
                     id?: string;
                     offering_id?: string;
@@ -4506,6 +4509,53 @@ export type Database = {
                     }
                 ];
             };
+            platform_help_purchases: {
+                Row: {
+                    amount_agorot: number;
+                    created_at: string;
+                    error_message: string | null;
+                    id: string;
+                    live_price: boolean;
+                    parts: string[];
+                    status: string;
+                    takbull_order_ref: string | null;
+                    tenant_id: string;
+                    updated_at: string;
+                };
+                Insert: {
+                    amount_agorot: number;
+                    created_at?: string;
+                    error_message?: string | null;
+                    id?: string;
+                    live_price?: boolean;
+                    parts: string[];
+                    status?: string;
+                    takbull_order_ref?: string | null;
+                    tenant_id: string;
+                    updated_at?: string;
+                };
+                Update: {
+                    amount_agorot?: number;
+                    created_at?: string;
+                    error_message?: string | null;
+                    id?: string;
+                    live_price?: boolean;
+                    parts?: string[];
+                    status?: string;
+                    takbull_order_ref?: string | null;
+                    tenant_id?: string;
+                    updated_at?: string;
+                };
+                Relationships: [
+                    {
+                        foreignKeyName: "platform_help_purchases_tenant_id_fkey";
+                        columns: ["tenant_id"];
+                        isOneToOne: false;
+                        referencedRelation: "tenants";
+                        referencedColumns: ["id"];
+                    }
+                ];
+            };
             platform_owner_emails: {
                 Row: {
                     added_at: string;
@@ -4533,6 +4583,8 @@ export type Database = {
                     document_url: string | null;
                     error_code: string | null;
                     error_message: string | null;
+                    help_agorot: number;
+                    help_parts: string[];
                     id: string;
                     live_price: boolean;
                     period_month: string;
@@ -4552,6 +4604,8 @@ export type Database = {
                     document_url?: string | null;
                     error_code?: string | null;
                     error_message?: string | null;
+                    help_agorot?: number;
+                    help_parts?: string[];
                     id?: string;
                     live_price?: boolean;
                     period_month: string;
@@ -4571,6 +4625,8 @@ export type Database = {
                     document_url?: string | null;
                     error_code?: string | null;
                     error_message?: string | null;
+                    help_agorot?: number;
+                    help_parts?: string[];
                     id?: string;
                     live_price?: boolean;
                     period_month?: string;
@@ -4599,6 +4655,7 @@ export type Database = {
                     charge_amount_agorot: number | null;
                     charge_error: string | null;
                     charge_status: string;
+                    chosen_part: string | null;
                     created_at: string;
                     email_sent_at: string | null;
                     expires_at: string | null;
@@ -4625,6 +4682,7 @@ export type Database = {
                     charge_amount_agorot?: number | null;
                     charge_error?: string | null;
                     charge_status?: string;
+                    chosen_part?: string | null;
                     created_at?: string;
                     email_sent_at?: string | null;
                     expires_at?: string | null;
@@ -4651,6 +4709,7 @@ export type Database = {
                     charge_amount_agorot?: number | null;
                     charge_error?: string | null;
                     charge_status?: string;
+                    chosen_part?: string | null;
                     created_at?: string;
                     email_sent_at?: string | null;
                     expires_at?: string | null;
@@ -5693,6 +5752,7 @@ export type Database = {
                     failed_attempts: number;
                     founder: boolean;
                     free_until: string | null;
+                    help_parts: string[];
                     last_failed_at: string | null;
                     monthly_amount_agorot: number | null;
                     next_charge_on: string | null;
@@ -5714,6 +5774,7 @@ export type Database = {
                     failed_attempts?: number;
                     founder?: boolean;
                     free_until?: string | null;
+                    help_parts?: string[];
                     last_failed_at?: string | null;
                     monthly_amount_agorot?: number | null;
                     next_charge_on?: string | null;
@@ -5735,6 +5796,7 @@ export type Database = {
                     failed_attempts?: number;
                     founder?: boolean;
                     free_until?: string | null;
+                    help_parts?: string[];
                     last_failed_at?: string | null;
                     monthly_amount_agorot?: number | null;
                     next_charge_on?: string | null;
@@ -7411,6 +7473,13 @@ export type Database = {
                 };
                 Returns: Json;
             };
+            add_studio_help_parts: {
+                Args: {
+                    p_parts: string[];
+                    p_tenant_id: string;
+                };
+                Returns: undefined;
+            };
             admin_enrolment_lookup_email: {
                 Args: {
                     p_email: string;
@@ -7491,6 +7560,7 @@ export type Database = {
             assign_setup_offers: {
                 Args: {
                     p_days: number;
+                    p_part_price: number;
                     p_places: number;
                     p_price_agorot: number;
                     p_setup_fee: number;
@@ -7501,6 +7571,7 @@ export type Database = {
                     charge_amount_agorot: number | null;
                     charge_error: string | null;
                     charge_status: string;
+                    chosen_part: string | null;
                     created_at: string;
                     email_sent_at: string | null;
                     expires_at: string | null;
@@ -8825,6 +8896,42 @@ export type Database = {
                 Args: never;
                 Returns: Json;
             };
+            list_due_appointment_reminders: {
+                Args: {
+                    p_days_before?: number;
+                    p_now?: string;
+                };
+                Returns: {
+                    ends_at: string;
+                    engagement_id: string;
+                    location: string;
+                    offering_name: string;
+                    person_id: string;
+                    recipient_email: string;
+                    recipient_name: string;
+                    recipient_person_id: string;
+                    starts_at: string;
+                    tenant_id: string;
+                }[];
+            };
+            list_due_quote_nudges: {
+                Args: {
+                    p_after_days?: number;
+                    p_now?: string;
+                    p_window_days?: number;
+                };
+                Returns: {
+                    currency: string;
+                    public_token: string;
+                    quote_id: string;
+                    recipient_email: string;
+                    recipient_name: string;
+                    shoot_date: string;
+                    tenant_id: string;
+                    total_minor: number;
+                    valid_until: string;
+                }[];
+            };
             list_due_shoot_emails: {
                 Args: {
                     p_now?: string;
@@ -8897,7 +9004,9 @@ export type Database = {
                 Returns: {
                     card_last4: string;
                     charge_status: string;
+                    chosen_part: string;
                     expires_at: string;
+                    help_parts: string[];
                     kind: string;
                     price_agorot: number;
                     refund_agorot: number;
@@ -8916,6 +9025,8 @@ export type Database = {
                     founder: boolean;
                     free_until: string;
                     has_subscription: boolean;
+                    help_paid_agorot: number;
+                    help_parts: string[];
                     last_payment_agorot: number;
                     last_payment_at: string;
                     last_payment_status: string;
@@ -9789,6 +9900,12 @@ export type Database = {
                     feature_set: string;
                     is_on: boolean;
                 }[];
+            };
+            studio_help_paid_agorot: {
+                Args: {
+                    p_tenant_id: string;
+                };
+                Returns: number;
             };
             studio_offers_coupons: {
                 Args: {

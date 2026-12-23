@@ -26,9 +26,11 @@ Deno.serve(withMonitoring("platform-billing-ipn", async (req) => {
   const service = createServiceClient();
   const result = await processPlatformBillingIpn(service, ipn, {
     alert: alertCardCheckRefundFailed,
-    onPaid: async ({ tenantId, setupAgorot }) => {
+    onPaid: async ({ tenantId, setupAgorot, helpParts }) => {
       // Set-up paid with the plan: both are confirmed, so OpalSwift arranges the session.
       if (setupAgorot > 0) await notifyOwnerSetup(service, { type: "setup_paid_with_plan", tenantId, amountAgorot: setupAgorot });
+      // Help parts paid with the plan: the same, one short session per part.
+      if (helpParts.length) await notifyOwnerSetup(service, { type: "help_paid", tenantId, parts: helpParts, later: false });
       // A first real payment may earn one of the set-up offer places.
       await runSetupOffers(service, setupOfferDeps(service));
     },

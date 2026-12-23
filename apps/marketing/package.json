@@ -12,7 +12,9 @@
     "build:icons": "node scripts/build-icons.mjs",
     "check:icons": "node scripts/build-icons.mjs --check",
     "build:seo": "node scripts/build-seo.mjs",
-    "check:seo": "node scripts/build-seo.mjs --check"
+    "check:seo": "node scripts/build-seo.mjs --check",
+    "build:blog": "node scripts/build-blog.mjs",
+    "check:blog": "node scripts/build-blog.mjs --check"
   },
   "devDependencies": {
     "marked": "15.0.12",

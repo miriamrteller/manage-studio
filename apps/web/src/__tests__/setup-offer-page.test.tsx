@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 /**
  * The set-up offer page: the email's Accept is recorded on arrival and charges nothing; Pay
- * charges; the email's No thanks declines in one press, then asks the optional question.
+ * charges for the option picked (full set-up, or one part the studio doesn't have yet); the email's No thanks declines in one press, then asks the optional question.
  */
 import { describe, it, expect, vi, afterEach, beforeEach } from 'vitest';
 import { render, screen, cleanup, fireEvent, waitFor } from '@testing-library/react';
@@ -10,12 +10,13 @@ import { I18nextProvider } from 'react-i18next';
 
 const h = vi.hoisted(() => ({ offer: null as Record<string, unknown> | null, rpc: vi.fn(), invoke: vi.fn() }));
 vi.mock('@/hooks/useTenant', () => ({ useTenant: () => ({ id: 't1' }) }));
+vi.mock('@/hooks/useWorkModes', () => ({ useWorkModes: () => ({ classes: true, projects: false, appointments: false }) }));
 vi.mock('@/lib/supabase', () => ({ supabase: { rpc: h.rpc, functions: { invoke: h.invoke } } }));
 
 import i18n from '@/i18n/i18n';
 import { SetupOffer } from '@/features/settings/components/SetupOffer';
 
-const OPEN = { kind: 'offer', status: 'open', price_agorot: 9900, expires_at: '2099-01-12T10:00:00Z', charge_status: 'none', refund_agorot: null, card_last4: '4242' };
+const OPEN = { kind: 'offer', status: 'open', price_agorot: 9900, expires_at: '2099-01-12T10:00:00Z', charge_status: 'none', refund_agorot: null, card_last4: '4242', chosen_part: null, help_parts: ['data'] };
 
 function renderIt(search = '') {
   Object.defineProperty(window, 'location', { value: { ...window.location, search }, writable: true });
@@ -45,13 +46,22 @@ describe('the set-up offer page', () => {
   it('Accept from the email is recorded, shows the price, the package and the end date, and charges only on Pay', async () => {
     renderIt('?answer=accept');
     await waitFor(() => expect(h.invoke).toHaveBeenCalledWith('platform-billing-card', { body: { action: 'setup_offer', answer: 'accept' } }));
-    expect(await screen.findByText(/instead of ₪390/)).toBeInTheDocument();
+    expect(await screen.findByText(/Full set-up \(usually ₪390/)).toBeInTheDocument();
     expect(screen.getByText(/1-hour live session/)).toBeInTheDocument();
     expect(screen.getByText(/The offer is open until/)).toBeInTheDocument();
     expect(h.invoke).toHaveBeenCalledTimes(1);
     fireEvent.click(screen.getByRole('button', { name: /^Pay ₪1(\.00)? with card •••• 4242$/ }));
     expect(await screen.findByText("Paid. We'll email you to arrange your session.")).toBeInTheDocument();
-    expect(h.invoke).toHaveBeenLastCalledWith('platform-billing-card', { body: { action: 'setup_offer', answer: 'pay' } });
+    expect(h.invoke).toHaveBeenLastCalledWith('platform-billing-card', { body: { action: 'setup_offer', answer: 'pay', choice: 'full' } });
+  });
+
+  it('one part can be picked instead; parts the studio already has are not offered', async () => {
+    renderIt();
+    expect(await screen.findByText(/Help with one part \(usually ₪149(\.00)?\): Classes and prices/)).toBeInTheDocument();
+    expect(screen.queryByText(/Moving data in/)).not.toBeInTheDocument();
+    fireEvent.click(screen.getByLabelText(/Card payments/));
+    fireEvent.click(screen.getByRole('button', { name: /^Pay ₪1(\.00)? with card •••• 4242$/ }));
+    await waitFor(() => expect(h.invoke).toHaveBeenLastCalledWith('platform-billing-card', { body: { action: 'setup_offer', answer: 'pay', choice: 'cards' } }));
   });
 
   it('No thanks from the email declines at once, then asks the optional question', async () => {
