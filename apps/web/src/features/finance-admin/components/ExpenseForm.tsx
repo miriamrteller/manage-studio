@@ -150,7 +150,7 @@ export function ExpenseForm({ correctsExpense, initialReceipt, onSuccess, onCanc
     if (!initialReceipt || initialHandled.current) return;
     initialHandled.current = true;
     void handleReceipt(initialReceipt);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- read the photo once, when the form opens
   }, [initialReceipt]);
 
   const handleSubmit = async (e: FormEvent) => {
