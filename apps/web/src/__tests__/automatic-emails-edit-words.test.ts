@@ -15,6 +15,11 @@ import {
   savedAutomaticWords,
   sendAutomaticEmail,
 } from '../../../../supabase/functions/_shared/photographer-emails/send.ts';
+import {
+  familyMorningReminderEmail,
+  familyNoClassEmail,
+  hasClassAfter,
+} from '../../../../supabase/functions/_shared/class-reminders.ts';
 import { WORDED_AUTOMATIC_EMAIL_KEYS, WORDS_ONLY_EMAIL_KEYS } from '@/features/quotes/lib/quoteSchemas';
 import en from '@/i18n/en.json';
 import he from '@/i18n/he.json';
@@ -127,5 +132,60 @@ describe('project emails', () => {
     const html = (send.mock.calls[0][0] as { html: string }).html;
     expect(html).toContain('Looking forward to seeing you!');
     expect(html).toContain('Warmly');
+  });
+});
+
+describe('class morning and no-class emails', () => {
+  const classes = [{ studentName: 'Noa Levi', className: 'Ballet', startTime: '16:30:00', endTime: '17:15:00', location: 'Hall 1' }];
+  const base = { lang: 'en' as const, parentName: 'Dana', date: '2026-12-30', classes, studio: 'Studio' };
+
+  it('have keys and standard words that match what is sent today', () => {
+    for (const key of ['class_morning', 'no_class'] as const) {
+      expect(EMAIL_TEXT_KEYS).toContain(key);
+      expect(standardEmailWords(key, 'Studio').message.he.trim()).not.toBe('');
+    }
+    expect(familyMorningReminderEmail({ ...base, wear: '' }).body).toContain(standardEmailWords('class_morning', 'Studio').message.en);
+    expect(familyNoClassEmail(base).body).toContain(standardEmailWords('no_class', 'Studio').message.en);
+  });
+
+  it('use the studio words and keep the class, time, place and names locked', () => {
+    const morning = familyMorningReminderEmail({ ...base, wear: 'Pink tights', words: { message: 'Can\'t wait!', signoff: 'Miss R' } }).body;
+    expect(morning).toContain("Can't wait!");
+    expect(morning).toContain('Miss R');
+    expect(morning).not.toContain('See you soon!');
+    for (const locked of ['Noa', 'Ballet', 'Hall 1', 'Pink tights', 'Studio']) expect(morning).toContain(locked);
+
+    const none = familyNoClassEmail({ ...base, words: { message: 'Enjoy the break!', signoff: '' } }).body;
+    expect(none).toContain('Enjoy the break!');
+    expect(none).toContain('Noa');
+    expect(none).toContain('Ballet');
+  });
+});
+
+describe('no-class notice when it is the season\'s last class', () => {
+  const offering = {
+    id: 'o', name: 'Ballet', day_of_week: 3, start_time: '16:30:00', end_time: '17:15:00',
+    location: null, season_start: '2026-09-01', season_end: '2027-06-30',
+  };
+  const never = () => false;
+
+  it('knows whether the class meets again after the day off', () => {
+    expect(hasClassAfter(offering, '2027-06-23', [], never)).toBe(true); // 30 June is still a Wednesday in season
+    expect(hasClassAfter(offering, '2027-06-30', [], never)).toBe(false); // the last Wednesday
+    expect(hasClassAfter(offering, '2027-06-23', [], (d) => d === '2027-06-30')).toBe(false); // the last one is off too
+    expect(hasClassAfter(offering, '2027-06-30', [{ offering_id: 'o', session_date: '2027-07-02', start_time: '10:00:00', end_time: '11:00:00' }], never)).toBe(true);
+    expect(hasClassAfter({ ...offering, season_end: null }, '2027-06-30', [], never)).toBe(true);
+  });
+
+  it('does not say "see you at the next class" when there is none', () => {
+    const base = {
+      lang: 'en' as const, parentName: 'Dana', date: '2027-06-30', studio: 'Studio',
+      classes: [{ studentName: 'Noa', className: 'Ballet', startTime: '16:30:00', endTime: null, location: null }],
+    };
+    const last = familyNoClassEmail({ ...base, noNextClass: true }).body;
+    expect(last).not.toContain('next class');
+    expect(last).toContain('Thank you, and enjoy the break!');
+    expect(familyNoClassEmail({ ...base, lang: 'he', noNextClass: true }).body).toContain('תודה, ותיהנו מהחופשה!');
+    expect(familyNoClassEmail(base).body).toContain('See you at the next class!');
   });
 });

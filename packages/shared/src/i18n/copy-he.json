@@ -177,7 +177,9 @@
     "no_class_list": "לידיעתכם, ב{day} אין שיעור ({classes}).",
     "no_class_subject": "אין שיעור ב{day}",
     "no_class_named": "לידיעתכם, ב{day} אין שיעור {names}.",
-    "no_class_subject_named": "אין שיעור {names} ב{day}"
+    "no_class_subject_named": "אין שיעור {names} ב{day}",
+    "no_class_closing": "נתראה בשיעור הבא!",
+    "no_class_closing_last": "תודה, ותיהנו מהחופשה!"
   },
   "trial": {
     "when_today": "היום, {day}, {time}",
@@ -321,7 +323,9 @@
       "shoot_thank_you": "תודה שבחרתם בנו! נעדכן ברגע שהכול יהיה מוכן.",
       "gallery_ready": "התמונות מוכנות! אפשר לפתוח את הגלריה ולבחור את התמונות שלך.",
       "review_request": "מקווים שנהניתם לעבוד איתנו! אם יש לכם דקה, נשמח מאוד לכמה מילים על החוויה. זה עוזר לאחרים למצוא אותנו.",
-      "booking_confirmed": "תודה שאישרת את הצעת המחיר. ההזמנה שלך אושרה! פרטי התשלום יישלחו בהודעה נפרדת."
+      "booking_confirmed": "תודה שאישרת את הצעת המחיר. ההזמנה שלך אושרה! פרטי התשלום יישלחו בהודעה נפרדת.",
+      "class_morning": "נתראה!",
+      "no_class": "נתראה בשיעור הבא!"
     },
     "greeting_named": "שלום {name},",
     "greeting": "שלום,",

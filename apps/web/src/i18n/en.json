@@ -6605,7 +6605,9 @@
     "hint_shoot_reminder": "Write your own words. The greeting with their name, the date, the time and the place are added for you.",
     "hint_shoot_thank_you": "Write your own words. The greeting with their name is added for you.",
     "hint_gallery_ready": "Write your own words. The greeting with their name and the Gallery button are added for you.",
-    "hint_review_request": "Write your own words. The greeting with their name and the review button are added for you."
+    "hint_review_request": "Write your own words. The greeting with their name and the review button are added for you.",
+    "hint_class_morning": "Write your own words. The greeting, the class, the time, the place and what to wear are added for you.",
+    "hint_no_class": "Write your own words. The greeting, the class, the day and the names are added for you."
   },
   "whats_new": {
     "title": "What's new",
@@ -6739,7 +6741,7 @@
       },
       "edit_automatic_emails": {
         "title": "Change the words of your automatic emails",
-        "body": "Payment reminders and project emails now have Edit words in Notifications. Names, dates, amounts and buttons stay as they are."
+        "body": "Payment reminders, class reminders and project emails now have Edit words in Notifications. Names, dates, amounts and buttons stay as they are."
       }
     }
   },

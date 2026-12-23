@@ -8,6 +8,8 @@ import { useTenant } from '@/hooks/useTenant';
 import queryClient from '@/lib/query-client';
 import { EditEmailSection } from '@/features/email-texts/EditEmailSection';
 import { useEditableEmail } from '@/features/email-texts/useEditableEmail';
+import { AutomaticEmailWords } from '@/features/email-texts/AutomaticEmailWords';
+import { useIsReleased } from '@/features/whats-new/useEarlyFeatures';
 import { localeFor } from '@shared/format';
 
 import { queryKeys } from '@/lib/queryKeys';
@@ -62,6 +64,8 @@ export function ClassRemindersSetting() {
   const [message, setMessage] = useState<string | null>(null);
   // The enrol reminder's words (owner, 16 and 17 Dec 2026): saved in tenants.email_texts with Save.
   const enrolEd = useEditableEmail('enrol_reminder');
+  // Edit words for the class emails, once saved as on (owner, 23 Dec 2026).
+  const editWords = useIsReleased()('edit_automatic_emails');
 
   const saved = useQuery({
     queryKey: queryKeys.classReminders(tenant?.id),
@@ -137,6 +141,9 @@ export function ClassRemindersSetting() {
           <p id={`${id}-morning-hint`} className="text-xs text-muted-foreground">
             {t('pages.notifications.reminders.morning_hint')}
           </p>
+          {editWords && saved.data?.morning && (
+            <AutomaticEmailWords emailKey="class_morning" hint={t('email_texts.hint_class_morning')} />
+          )}
         </div>
       </div>
 
@@ -171,6 +178,9 @@ export function ClassRemindersSetting() {
           <p id={`${id}-no_class-hint`} className="text-xs text-muted-foreground">
             {t('pages.notifications.reminders.no_class_hint')}
           </p>
+          {editWords && saved.data?.no_class && (
+            <AutomaticEmailWords emailKey="no_class" hint={t('email_texts.hint_no_class')} />
+          )}
         </div>
       </div>
 
