@@ -13,6 +13,8 @@
  */
 
 /** The intro paragraph style shared by the generated shells. */
+import { ownWordsFor, type EmailTextKey } from "./email-dist/emailTexts.js";
+import type { Language } from "./email-dist/i18n/languages.js";
 const INTRO_STYLE = "font-size:16px;line-height:1.6;margin-bottom:20px;margin-top:16px";
 const INTRO_P = new RegExp(`<p style="${INTRO_STYLE.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}">[\\s\\S]*?</p>`);
 
@@ -101,4 +103,20 @@ export function applyOwnWordsAfterGreeting(
     if (end >= 0) out = out.slice(0, end) + paragraphsStyled(signoff, style) + out.slice(end);
   }
   return out;
+}
+
+/**
+ * ownMessage / ownSignoff variables for an automatic email (email-send.ts), only when the studio
+ * saved words for it (Edit words, owner 23 Dec 2026). Nothing saved: our wording stays.
+ */
+export function ownWordsVariables(
+  emailTexts: unknown,
+  key: EmailTextKey,
+  language: Language,
+): { ownMessage?: string; ownSignoff?: string } {
+  const own = ownWordsFor(emailTexts, key, language);
+  return {
+    ...(own.message ? { ownMessage: own.message } : {}),
+    ...(own.signoff ? { ownSignoff: own.signoff } : {}),
+  };
 }

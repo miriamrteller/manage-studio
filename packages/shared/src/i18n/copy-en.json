@@ -323,7 +323,10 @@
       "review_request": "We hope you enjoyed working with us! If you have a minute, a few words about your experience would mean a lot to us and help others find us.",
       "booking_confirmed": "Thank you for accepting the quote. Your booking is confirmed! Payment details will follow in a separate message.",
       "class_morning": "See you soon!",
-      "no_class": "See you at the next class!"
+      "no_class": "See you at the next class!",
+      "enrolment_confirmation": "Please contact us if you have any questions.",
+      "appointment_confirmation": "Please contact us if you have any questions.",
+      "form_reminder": "A quick reminder about the form. The studio just needs it signed, and it only takes a minute."
     },
     "greeting_named": "Hello {name},",
     "greeting": "Hello,",

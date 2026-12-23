@@ -21,6 +21,7 @@ import { useIsNarrowViewport } from '@/features/scheduling/hooks/useIsNarrowView
 import { cn } from '@/lib/utils';
 import { formatPackagePrice } from '@/lib/formatPackagePrice';
 import { PrivacyNotice } from '@/components/PrivacyNotice';
+import { EmailPurposeHint } from '@/components/EmailPurposeHint';
 import { ShootRequestForm } from '@/features/scheduling/components/ShootRequestForm';
 import { friendlyError } from '@/lib/userError';
 import { STUDIO_TIME_ZONE } from '@shared/studioTime';
@@ -368,6 +369,7 @@ export default function BookingPage() {
               inputMode="email"
             />
           </label>
+          <EmailPurposeHint purpose="booking" className="-mt-2" />
           <label className="block space-y-1">
             <span className="text-sm font-medium text-gray-700">{t('scheduling.book.phone')}</span>
             <Input

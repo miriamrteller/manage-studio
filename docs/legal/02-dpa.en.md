@@ -88,7 +88,7 @@ If this DPA and the Platform Terms conflict, this DPA governs on data-protection
 
 ### Awaiting lawyer review (see [AWAITING-LAWYER-REVIEW](AWAITING-LAWYER-REVIEW.md))
 - [[LAWYER: confirm]] Menu name only: "Settings → Security" is now "Settings → Sign-in & security" (the tab was renamed). Nothing else changed. (Platform-owner access log.)
-- [[LAWYER: confirm]] Grow is no longer named as an example payment provider (owner, 23 Dec 2026: OpalSwift no longer uses Grow). Nothing else in the passage changed. (Row 71)
+- [[LAWYER: confirm]] Grow is no longer named as an example payment provider (owner, 23 Dec 2026: OpalSwift no longer uses Grow). Nothing else in the passage changed. (Row 72)
 
 ### Sources relied on
 - Privacy Protection Law 5741-1981, as amended by Amendment 13 (Privacy Protection (Amendment No. 13) Law 5784-2024, in force 14 August 2025): definitions of controller and holder (מחזיק); §17 (holder's duty for security); "information of special sensitivity" (includes health data). *Section numbers after Amendment 13: verify with lawyer.*
