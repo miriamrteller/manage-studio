@@ -4,6 +4,7 @@
 -- (PLATFORM_TRIAL_DAYS, TRIAL_GRACE_DAYS); provision-studio passes the two moments.
 
 ALTER TABLE public.tenants ADD COLUMN IF NOT EXISTS bookings_close_at TIMESTAMPTZ;
+GRANT SELECT (bookings_close_at) ON TABLE public.tenants TO authenticated;
 COMMENT ON COLUMN public.tenants.bookings_close_at IS
   'Self-serve trial: from this moment, with no OpalSwift plan, the studio takes no new bookings (pay links for money owed keep working). NULL = never.';
 --
