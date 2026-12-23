@@ -49,6 +49,7 @@ function acceptCalls() {
 function renderStep(props: { isMinorStudent?: boolean; studentDateOfBirth?: string | null; studentName?: string } = {}) {
   return renderInApp(
     <WaiverStep
+      isMinorStudent={false}
       personId="22222222-2222-4222-8222-222222222222"
       template={TEMPLATE}
       offeringId="33333333-3333-4333-8333-333333333333"
@@ -217,6 +218,7 @@ describe('signer details on the signing step', () => {
   it('a guest link (no session) does not ask for a pre-fill', async () => {
     renderInApp(
       <WaiverStep
+        isMinorStudent={false}
         personId="22222222-2222-4222-8222-222222222222"
         template={TEMPLATE}
         offeringId="33333333-3333-4333-8333-333333333333"
