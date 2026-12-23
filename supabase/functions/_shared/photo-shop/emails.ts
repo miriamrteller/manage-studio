@@ -19,7 +19,7 @@ import { payDirectHow, payDirectWaysText, studioPayDirect } from "./pay-direct.t
 import { asksForProof, isPayDirectMethod, type PayDirect } from "../email-dist/paymentMethods.js";
 import { proofReminderDue } from "./payment-proof.ts";
 import { resolveEmailLanguage } from "../resolve-email-language.ts";
-import { CLIENT_PORTAL_PATH, photoOrderPaymentPath } from "../email-dist/appPaths.js";
+import { CLIENT_PORTAL_PATH, photoOrderPayLinkPath, photoOrderPaymentPath } from "../email-dist/appPaths.js";
 import { languageOf, type Language } from "../email-dist/i18n/languages.js";
 import { personGetsAutomaticReminders } from "../person-reminders.ts";
 
@@ -34,6 +34,8 @@ interface Loaded {
     currency: string;
     delivery_url: string | null;
     delivered_at: string | null;
+    /** The order's payment request: its token opens the payment page with no sign-in. */
+    job_payment_request?: { public_token: string | null } | null;
   };
   items: {
     image_key: string;
@@ -50,7 +52,7 @@ interface Loaded {
 async function load(service: SupabaseClient, orderId: string): Promise<Loaded | null> {
   const { data: order } = await service
     .from("job_photo_orders")
-    .select("id, tenant_id, engagement_id, status, photo_count, total_minor, currency, delivery_url, delivered_at")
+    .select("id, tenant_id, engagement_id, status, photo_count, total_minor, currency, delivery_url, delivered_at, job_payment_request:job_payment_requests!job_payment_request_id(public_token)")
     .eq("id", orderId)
     .maybeSingle();
   if (!order) return null;
@@ -199,8 +201,12 @@ export async function notifyClientPhotoOrderPayDirect(
 const shootUrl = (l: Loaded) =>
   `${tenantBaseUrl(l.tenant as { subdomain: string; custom_domain?: string | null })}/admin/jobs/${l.order.engagement_id}`;
 /** The order's own payment page in the client's portal (pick Bit / bank transfer, send the screenshot). */
-const payPageUrl = (l: Loaded) =>
-  `${tenantBaseUrl(l.tenant as { subdomain: string; custom_domain?: string | null })}${photoOrderPaymentPath(l.order.engagement_id, l.order.id)}`;
+// A secure link straight to this order's payment, no sign-in (owner, 23 Dec 2026: signed links).
+const payPageUrl = (l: Loaded) => {
+  const token = l.order.job_payment_request?.public_token ?? null;
+  const path = token ? photoOrderPayLinkPath(token) : photoOrderPaymentPath(l.order.engagement_id, l.order.id);
+  return `${tenantBaseUrl(l.tenant as { subdomain: string; custom_domain?: string | null })}${path}`;
+};
 const money = (l: Loaded, language: Language = lang(l.tenant)) =>
   formatCurrency(l.order.total_minor, l.order.currency, language);
 

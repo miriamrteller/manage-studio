@@ -22,6 +22,9 @@
  *     → { ok, proofSentAt } — the client's payment screenshot (PNG, JPEG or WebP, up to
  *       5 MB) for their own Bit / bank transfer order. Saved on the order (private bucket
  *       photo-order-proofs) and the studio is emailed. The order itself is unchanged.
+ *   { action: "payment" | "method" | "proof", token, ... }   (no sign-in)
+ *     The same three, from the order's email link: token is the order's payment request
+ *     token (as on /pay/:token). Opens that order's payment only; any other action → 400.
  *   { action: "preview", engagementId }   (studio admins only)
  *     → { shop, photos, sample } — what the shoot's client sees. While the shoot's gallery
  *       is not ready (none chosen, or SmugMug still locked) the photos are the sample
@@ -59,6 +62,7 @@ import {
 import { thankClientForProof } from "../_shared/client-thanks/send.ts";
 import { decodeProof, detectProofImageType, PROOF_BUCKET, PROOF_EXTENSION } from "../_shared/photo-shop/payment-proof.ts";
 import { studioPayDirect } from "../_shared/photo-shop/pay-direct.ts";
+import { photoOrderByToken } from "../_shared/photo-shop/order-by-token.ts";
 import { asksForProof, isPayDirectMethod, PROOF_METHODS } from "../_shared/email-dist/paymentMethods.js";
 import { languageOf } from "../_shared/email-dist/i18n/languages.js";
 import { copy } from "../_shared/email-dist/i18n/copy.js";
@@ -80,16 +84,146 @@ function orderErrorCode(message: string): string {
   return m ? m[1] : "order_failed";
 }
 
+
+type Service = ReturnType<typeof createServiceClient>;
+interface OrderCtx {
+  engagementId: string;
+  orderId: string;
+  personId: string;
+}
+
+/** The order's payment page: the studio's Bit / bank transfer details. Read only. */
+async function paymentPage(service: Service, tenantId: string, orderId: string, mine: Record<string, unknown>) {
+  const [{ data: proofRow }, { data: settings }, pay, { data: studio }] = await Promise.all([
+    service.from("job_photo_orders").select("pay_method, proof_requested, proof_sent_at").eq("id", orderId).maybeSingle(),
+    service.from("tenant_photo_shop_settings").select("card_payments").eq("tenant_id", tenantId).maybeSingle(),
+    studioPayDirect(service, tenantId),
+    service.from("tenants").select("name").eq("id", tenantId).maybeSingle(),
+  ]);
+  return {
+    studioName: (studio?.name as string | undefined) ?? "",
+    order: {
+      ...mine,
+      pay_method: proofRow?.pay_method ?? null,
+      proof_requested: proofRow?.proof_requested === true,
+      proof_sent_at: proofRow?.proof_sent_at ?? null,
+    },
+    pay_direct: pay,
+    card_payments: (settings as { card_payments?: boolean } | null)?.card_payments === true,
+  };
+}
+
+/** The client picks cash or cheque on the payment page: no screenshot needed. */
+async function saveMethod(service: Service, ctx: OrderCtx, method: unknown): Promise<Response> {
+  const { engagementId, orderId, personId } = ctx;
+  if (!isPayDirectMethod(method)) return jsonResponse({ error: "bad_request" }, 400);
+  const { data: target } = await service
+    .from("job_photo_orders")
+    .select("id, status, pay_by_cash")
+    .eq("id", orderId)
+    .eq("engagement_id", engagementId)
+    .eq("person_id", personId)
+    .maybeSingle();
+  if (!target || target.pay_by_cash !== true) return jsonResponse({ error: "not_found" }, 404);
+  if (target.status !== "awaiting_payment") return jsonResponse({ error: "already_paid" }, 409);
+  // Bit / bank transfer keep asking for the screenshot; cash / cheque stop the reminders.
+  const { error: saveError } = await service
+    .from("job_photo_orders")
+    .update({ pay_method: method, ...(PROOF_METHODS.includes(method) ? {} : { proof_requested: false }) })
+    .eq("id", orderId);
+  if (saveError) return jsonResponse({ error: "server_error" }, 500);
+  return jsonResponse({ ok: true });
+}
+
+/** Payment screenshot for an order paid by Bit / bank transfer. Saved on the order; the studio is emailed. */
+async function saveProof(service: Service, ctx: OrderCtx, body: Record<string, unknown> | null): Promise<Response> {
+  const { engagementId, orderId, personId } = ctx;
+  const { data: target } = await service
+    .from("job_photo_orders")
+    .select("id, tenant_id, status, pay_by_cash, proof_path")
+    .eq("id", orderId)
+    .eq("engagement_id", engagementId)
+    .eq("person_id", personId)
+    .maybeSingle();
+  if (!target || target.pay_by_cash !== true) return jsonResponse({ error: "not_found" }, 404);
+  if (target.status !== "awaiting_payment") return jsonResponse({ error: "already_paid" }, 409);
+  const bytes = decodeProof(body?.image);
+  if (!bytes) return jsonResponse({ error: "proof_too_big" }, 413);
+  const type = detectProofImageType(bytes);
+  if (!type) return jsonResponse({ error: "proof_not_image" }, 422);
+  const path = `${target.tenant_id}/${orderId}/${crypto.randomUUID()}.${PROOF_EXTENSION[type]}`;
+  const { error: upError } = await service.storage.from(PROOF_BUCKET).upload(path, bytes, {
+    contentType: type,
+    upsert: false,
+  });
+  if (upError) {
+    console.error("[client-photo-shop] proof upload failed", upError.message);
+    return jsonResponse({ error: "server_error" }, 500);
+  }
+  const sentAt = new Date().toISOString();
+  const method = isPayDirectMethod(body?.method) && PROOF_METHODS.includes(body.method) ? body.method : null;
+  const { error: saveError } = await service
+    .from("job_photo_orders")
+    .update({ proof_path: path, proof_sent_at: sentAt, proof_requested: true, ...(method ? { pay_method: method } : {}) })
+    .eq("id", orderId);
+  if (saveError) {
+    await service.storage.from(PROOF_BUCKET).remove([path]);
+    return jsonResponse({ error: "server_error" }, 500);
+  }
+  // A new screenshot replaces the old one.
+  if (typeof target.proof_path === "string" && target.proof_path) {
+    await service.storage.from(PROOF_BUCKET).remove([target.proof_path]).catch(() => undefined);
+  }
+  await notifyStudioPhotoOrderProof(service, orderId).catch((e) =>
+    console.error("[client-photo-shop] studio proof email failed", e)
+  );
+  // "Thank you, we've got your payment screenshot" to the client (owner, 16 Dec 2026).
+  const { data: paid } = await service
+    .from("job_photo_orders").select("photo_count, total_minor, currency").eq("id", orderId).maybeSingle();
+  await thankClientForProof(service, {
+    tenantId: target.tenant_id as string,
+    personId,
+    key: `photo_order:${orderId}:proof:${sentAt}:client`,
+    what: (language) => {
+      const n = Number(paid?.photo_count ?? 0);
+      if (!n) return "";
+      return copy(language, "photo_order.proof_what", { count: String(n) });
+    },
+    amountMinor: (paid?.total_minor as number | null | undefined) ?? null,
+    currency: (paid?.currency as string | null | undefined) ?? null,
+    variables: { photo_order_id: orderId },
+  });
+  return jsonResponse({ ok: true, proofSentAt: sentAt });
+}
+
 Deno.serve(withMonitoring("client-photo-shop", async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: corsHeaders });
   if (req.method !== "POST") return jsonResponse({ error: "Method not allowed" }, 405);
 
   try {
+    const body = (await req.json().catch(() => null)) as Record<string, unknown> | null;
+    const action = body?.action;
+
+    // Opened from an email with no sign-in (owner, 23 Dec 2026: signed links): the order's
+    // payment token is the credential, for this order's payment page only. Never the gallery,
+    // the downloads or a new order: those stay behind sign-in.
+    if (typeof body?.token === "string") {
+      if (action !== "payment" && action !== "method" && action !== "proof") {
+        return jsonResponse({ error: "bad_request" }, 400);
+      }
+      const service = createServiceClient();
+      const found = await photoOrderByToken(service, body.token);
+      if (!found) return jsonResponse({ error: "not_found" }, 404);
+      const features = await getTenantFeatures(found.tenantId, service);
+      if (!features.has(FEATURE)) return jsonResponse({ error: "feature_not_available" }, 403);
+      if (action === "payment") return jsonResponse(await paymentPage(service, found.tenantId, found.orderId, found.order));
+      const ctx = { engagementId: found.engagementId, orderId: found.orderId, personId: found.personId };
+      return action === "method" ? await saveMethod(service, ctx, body.method) : await saveProof(service, ctx, body);
+    }
+
     const auth = await requireAuthUser(req);
     if ("error" in auth) return jsonResponse({ error: auth.error }, auth.status);
 
-    const body = (await req.json().catch(() => null)) as Record<string, unknown> | null;
-    const action = body?.action;
     const engagementId = typeof body?.engagementId === "string" ? body.engagementId : "";
     if (!engagementId || (action !== "gallery" && action !== "order" && action !== "preview" && action !== "proof" && action !== "payment" && action !== "method")) {
       return jsonResponse({ error: "bad_request" }, 400);
@@ -126,117 +260,18 @@ Deno.serve(withMonitoring("client-photo-shop", async (req) => {
 
     // ── the order's payment page: the studio's Bit / bank transfer details ──
     // Read only; the client's own orders only (get_client_photo_shop let them in above).
-    if (action === "payment") {
+    if (action === "payment" || action === "method" || action === "proof") {
       const orderId = typeof body?.orderId === "string" ? body.orderId : "";
-      const orders = Array.isArray(view.orders) ? (view.orders as Array<Record<string, unknown>>) : [];
-      const mine = orders.find((o) => o.id === orderId);
-      if (!mine) return jsonResponse({ error: "not_found" }, 404);
-      const [{ data: proofRow }, { data: settings }, pay, { data: studio }] = await Promise.all([
-        service.from("job_photo_orders").select("pay_method, proof_requested, proof_sent_at").eq("id", orderId).maybeSingle(),
-        service.from("tenant_photo_shop_settings").select("card_payments")
-          .eq("tenant_id", shopRow.tenant_id as string).maybeSingle(),
-        studioPayDirect(service, shopRow.tenant_id as string),
-        service.from("tenants").select("name").eq("id", shopRow.tenant_id as string).maybeSingle(),
-      ]);
-      return jsonResponse({
-        studioName: (studio?.name as string | undefined) ?? "",
-        order: {
-          ...mine,
-          pay_method: proofRow?.pay_method ?? null,
-          proof_requested: proofRow?.proof_requested === true,
-          proof_sent_at: proofRow?.proof_sent_at ?? null,
-        },
-        pay_direct: pay,
-        card_payments: (settings as { card_payments?: boolean } | null)?.card_payments === true,
-      });
-    }
-
-    // ── the client picks cash or cheque on the payment page: no screenshot needed ──
-    if (action === "method") {
-      const orderId = typeof body?.orderId === "string" ? body.orderId : "";
-      const method = body?.method;
+      if (action === "payment") {
+        const orders = Array.isArray(view.orders) ? (view.orders as Array<Record<string, unknown>>) : [];
+        const mine = orders.find((o) => o.id === orderId);
+        if (!mine) return jsonResponse({ error: "not_found" }, 404);
+        return jsonResponse(await paymentPage(service, shopRow.tenant_id as string, orderId, mine));
+      }
       const personId = await orderPersonId(auth.supabase, service, engagementId);
-      if (!orderId || !personId || !isPayDirectMethod(method)) return jsonResponse({ error: "bad_request" }, 400);
-      const { data: target } = await service
-        .from("job_photo_orders")
-        .select("id, status, pay_by_cash")
-        .eq("id", orderId)
-        .eq("engagement_id", engagementId)
-        .eq("person_id", personId)
-        .maybeSingle();
-      if (!target || target.pay_by_cash !== true) return jsonResponse({ error: "not_found" }, 404);
-      if (target.status !== "awaiting_payment") return jsonResponse({ error: "already_paid" }, 409);
-      // Bit / bank transfer keep asking for the screenshot; cash / cheque stop the reminders.
-      const { error: saveError } = await service
-        .from("job_photo_orders")
-        .update({ pay_method: method, ...(PROOF_METHODS.includes(method) ? {} : { proof_requested: false }) })
-        .eq("id", orderId);
-      if (saveError) return jsonResponse({ error: "server_error" }, 500);
-      return jsonResponse({ ok: true });
-    }
-
-    // ── payment screenshot for an order paid by Bit / bank transfer ─────────
-    // Saved on the order; the studio is emailed. Never changes the order's status.
-    if (action === "proof") {
-      const orderId = typeof body?.orderId === "string" ? body.orderId : "";
-      const personId = await orderPersonId(auth.supabase, service, engagementId);
-      if (!orderId || !personId) return jsonResponse({ error: "not_found" }, 404);
-      const { data: target } = await service
-        .from("job_photo_orders")
-        .select("id, tenant_id, status, pay_by_cash, proof_path")
-        .eq("id", orderId)
-        .eq("engagement_id", engagementId)
-        .eq("person_id", personId)
-        .maybeSingle();
-      if (!target || target.pay_by_cash !== true) return jsonResponse({ error: "not_found" }, 404);
-      if (target.status !== "awaiting_payment") return jsonResponse({ error: "already_paid" }, 409);
-      const bytes = decodeProof(body?.image);
-      if (!bytes) return jsonResponse({ error: "proof_too_big" }, 413);
-      const type = detectProofImageType(bytes);
-      if (!type) return jsonResponse({ error: "proof_not_image" }, 422);
-      const path = `${target.tenant_id}/${orderId}/${crypto.randomUUID()}.${PROOF_EXTENSION[type]}`;
-      const { error: upError } = await service.storage.from(PROOF_BUCKET).upload(path, bytes, {
-        contentType: type,
-        upsert: false,
-      });
-      if (upError) {
-        console.error("[client-photo-shop] proof upload failed", upError.message);
-        return jsonResponse({ error: "server_error" }, 500);
-      }
-      const sentAt = new Date().toISOString();
-      const method = isPayDirectMethod(body?.method) && PROOF_METHODS.includes(body.method) ? body.method : null;
-      const { error: saveError } = await service
-        .from("job_photo_orders")
-        .update({ proof_path: path, proof_sent_at: sentAt, proof_requested: true, ...(method ? { pay_method: method } : {}) })
-        .eq("id", orderId);
-      if (saveError) {
-        await service.storage.from(PROOF_BUCKET).remove([path]);
-        return jsonResponse({ error: "server_error" }, 500);
-      }
-      // A new screenshot replaces the old one.
-      if (typeof target.proof_path === "string" && target.proof_path) {
-        await service.storage.from(PROOF_BUCKET).remove([target.proof_path]).catch(() => undefined);
-      }
-      await notifyStudioPhotoOrderProof(service, orderId).catch((e) =>
-        console.error("[client-photo-shop] studio proof email failed", e)
-      );
-      // "Thank you, we've got your payment screenshot" to the client (owner, 16 Dec 2026).
-      const { data: paid } = await service
-        .from("job_photo_orders").select("photo_count, total_minor, currency").eq("id", orderId).maybeSingle();
-      await thankClientForProof(service, {
-        tenantId: target.tenant_id as string,
-        personId,
-        key: `photo_order:${orderId}:proof:${sentAt}:client`,
-        what: (language) => {
-          const n = Number(paid?.photo_count ?? 0);
-          if (!n) return "";
-          return copy(language, "photo_order.proof_what", { count: String(n) });
-        },
-        amountMinor: (paid?.total_minor as number | null | undefined) ?? null,
-        currency: (paid?.currency as string | null | undefined) ?? null,
-        variables: { photo_order_id: orderId },
-      });
-      return jsonResponse({ ok: true, proofSentAt: sentAt });
+      if (!orderId || !personId) return jsonResponse({ error: action === "method" ? "bad_request" : "not_found" }, action === "method" ? 400 : 404);
+      const ctx = { engagementId, orderId, personId };
+      return action === "method" ? await saveMethod(service, ctx, body?.method) : await saveProof(service, ctx, body);
     }
 
     // A checked SmugMug gallery: fresh preview links from SmugMug instead of only the ones
