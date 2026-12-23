@@ -350,5 +350,31 @@
         "4": "Click Publish."
       }
     }
+  },
+  "auto_emails": {
+    "welcome": {
+      "subject": "Welcome to {studio}!",
+      "message": "We're so glad you've joined us, and we can't wait to see you in class."
+    },
+    "trial_thanks": {
+      "subject": "Thank you for coming to {studio}",
+      "message": "Thank you for coming to the trial class. We hope you enjoyed it as much as we did, and we would love to see you again."
+    },
+    "before_first": {
+      "subject": "Your first class at {studio}",
+      "message": "Your first class is coming up. Please arrive a few minutes early and bring a bottle of water."
+    },
+    "birthday": {
+      "subject": "Happy birthday from {studio}!",
+      "message": "Wishing a very happy birthday and a wonderful year ahead, from all of us!"
+    },
+    "miss_you": {
+      "subject": "We miss you at {studio}",
+      "message": "It's been a while since we last saw you, and we would love to have you back."
+    }
+  },
+  "package_booking": {
+    "balance": "Balance",
+    "balance_for": "Balance: {name}"
   }
 }

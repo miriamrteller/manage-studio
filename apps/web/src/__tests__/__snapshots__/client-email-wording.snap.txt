@@ -5968,6 +5968,542 @@ Google Sites
 הטופס מתאים את עצמו לגודל המסך. שאלות? השיבו למייל הזה.
 
 
+===== auto emails: starters [en]
+[0]
+{
+  "id": "welcome",
+  "event": "enrolled",
+  "direction": "after",
+  "days": 1,
+  "kind": "service",
+  "words": {
+    "subject": {
+      "en": "Welcome to Studio Ray!",
+      "he": "ברוכים הבאים לStudio Ray!"
+    },
+    "message": {
+      "en": "We're so glad you've joined us, and we can't wait to see you in class.",
+      "he": "אנחנו שמחים מאוד שהצטרפתם אלינו, ומחכים לראות אתכם בשיעור."
+    },
+    "signoff": {
+      "en": "",
+      "he": ""
+    }
+  }
+}
+[1]
+{
+  "id": "trial_thanks",
+  "event": "trial_class",
+  "direction": "after",
+  "days": 1,
+  "kind": "service",
+  "words": {
+    "subject": {
+      "en": "Thank you for coming to Studio Ray",
+      "he": "תודה שבאתם לStudio Ray"
+    },
+    "message": {
+      "en": "Thank you for coming to the trial class. We hope you enjoyed it as much as we did, and we would love to see you again.",
+      "he": "תודה שהגעתם לשיעור הניסיון. אנחנו מקווים שנהניתם כמו שאנחנו נהנינו, ונשמח מאוד לראות אתכם שוב."
+    },
+    "signoff": {
+      "en": "",
+      "he": ""
+    }
+  }
+}
+[2]
+{
+  "id": "before_first",
+  "event": "first_class",
+  "direction": "before",
+  "days": 2,
+  "kind": "service",
+  "words": {
+    "subject": {
+      "en": "Your first class at Studio Ray",
+      "he": "השיעור הראשון שלכם בStudio Ray"
+    },
+    "message": {
+      "en": "Your first class is coming up. Please arrive a few minutes early and bring a bottle of water.",
+      "he": "השיעור הראשון מתקרב. כדאי להגיע כמה דקות לפני, ולהביא בקבוק מים."
+    },
+    "signoff": {
+      "en": "",
+      "he": ""
+    }
+  }
+}
+[3]
+{
+  "id": "birthday",
+  "event": "birthday",
+  "direction": "on",
+  "days": 0,
+  "kind": "marketing",
+  "words": {
+    "subject": {
+      "en": "Happy birthday from Studio Ray!",
+      "he": "יום הולדת שמח מStudio Ray!"
+    },
+    "message": {
+      "en": "Wishing a very happy birthday and a wonderful year ahead, from all of us!",
+      "he": "יום הולדת שמח ושנה נפלאה, מכולנו!"
+    },
+    "signoff": {
+      "en": "",
+      "he": ""
+    }
+  }
+}
+[4]
+{
+  "id": "miss_you",
+  "event": "last_visit",
+  "direction": "after",
+  "days": 30,
+  "kind": "marketing",
+  "words": {
+    "subject": {
+      "en": "We miss you at Studio Ray",
+      "he": "מתגעגעים אליכם בStudio Ray"
+    },
+    "message": {
+      "en": "It's been a while since we last saw you, and we would love to have you back.",
+      "he": "עבר זמן מאז שראינו אתכם לאחרונה, ונשמח מאוד שתחזרו."
+    },
+    "signoff": {
+      "en": "",
+      "he": ""
+    }
+  }
+}
+[5]
+{
+  "id": "blank",
+  "event": "enrolled",
+  "direction": "after",
+  "days": 1,
+  "kind": "service",
+  "words": {
+    "subject": {
+      "en": "",
+      "he": ""
+    },
+    "message": {
+      "en": "",
+      "he": ""
+    },
+    "signoff": {
+      "en": "",
+      "he": ""
+    }
+  }
+}
+
+===== auto emails: starters [he]
+[0]
+{
+  "id": "welcome",
+  "event": "enrolled",
+  "direction": "after",
+  "days": 1,
+  "kind": "service",
+  "words": {
+    "subject": {
+      "en": "Welcome to Studio Ray!",
+      "he": "ברוכים הבאים לStudio Ray!"
+    },
+    "message": {
+      "en": "We're so glad you've joined us, and we can't wait to see you in class.",
+      "he": "אנחנו שמחים מאוד שהצטרפתם אלינו, ומחכים לראות אתכם בשיעור."
+    },
+    "signoff": {
+      "en": "",
+      "he": ""
+    }
+  }
+}
+[1]
+{
+  "id": "trial_thanks",
+  "event": "trial_class",
+  "direction": "after",
+  "days": 1,
+  "kind": "service",
+  "words": {
+    "subject": {
+      "en": "Thank you for coming to Studio Ray",
+      "he": "תודה שבאתם לStudio Ray"
+    },
+    "message": {
+      "en": "Thank you for coming to the trial class. We hope you enjoyed it as much as we did, and we would love to see you again.",
+      "he": "תודה שהגעתם לשיעור הניסיון. אנחנו מקווים שנהניתם כמו שאנחנו נהנינו, ונשמח מאוד לראות אתכם שוב."
+    },
+    "signoff": {
+      "en": "",
+      "he": ""
+    }
+  }
+}
+[2]
+{
+  "id": "before_first",
+  "event": "first_class",
+  "direction": "before",
+  "days": 2,
+  "kind": "service",
+  "words": {
+    "subject": {
+      "en": "Your first class at Studio Ray",
+      "he": "השיעור הראשון שלכם בStudio Ray"
+    },
+    "message": {
+      "en": "Your first class is coming up. Please arrive a few minutes early and bring a bottle of water.",
+      "he": "השיעור הראשון מתקרב. כדאי להגיע כמה דקות לפני, ולהביא בקבוק מים."
+    },
+    "signoff": {
+      "en": "",
+      "he": ""
+    }
+  }
+}
+[3]
+{
+  "id": "birthday",
+  "event": "birthday",
+  "direction": "on",
+  "days": 0,
+  "kind": "marketing",
+  "words": {
+    "subject": {
+      "en": "Happy birthday from Studio Ray!",
+      "he": "יום הולדת שמח מStudio Ray!"
+    },
+    "message": {
+      "en": "Wishing a very happy birthday and a wonderful year ahead, from all of us!",
+      "he": "יום הולדת שמח ושנה נפלאה, מכולנו!"
+    },
+    "signoff": {
+      "en": "",
+      "he": ""
+    }
+  }
+}
+[4]
+{
+  "id": "miss_you",
+  "event": "last_visit",
+  "direction": "after",
+  "days": 30,
+  "kind": "marketing",
+  "words": {
+    "subject": {
+      "en": "We miss you at Studio Ray",
+      "he": "מתגעגעים אליכם בStudio Ray"
+    },
+    "message": {
+      "en": "It's been a while since we last saw you, and we would love to have you back.",
+      "he": "עבר זמן מאז שראינו אתכם לאחרונה, ונשמח מאוד שתחזרו."
+    },
+    "signoff": {
+      "en": "",
+      "he": ""
+    }
+  }
+}
+[5]
+{
+  "id": "blank",
+  "event": "enrolled",
+  "direction": "after",
+  "days": 1,
+  "kind": "service",
+  "words": {
+    "subject": {
+      "en": "",
+      "he": ""
+    },
+    "message": {
+      "en": "",
+      "he": ""
+    },
+    "signoff": {
+      "en": "",
+      "he": ""
+    }
+  }
+}
+
+===== auto email: name null, extras false [en]
+[subject]
+Hello there
+[html]
+<!doctype html><html lang="en" dir="ltr"><body style="font-family:Arial,Helvetica,sans-serif;font-size:15px;line-height:1.5;color:#111827;max-width:560px;margin:0 auto;padding:16px"><p dir="rtl" style="font-size:13px;color:#4B5563">עברית בהמשך ⬇</p><div dir="ltr"><p>Hello,</p><p>A note.</p><p>Questions? Reply to this email.</p></div><hr style="border:none;border-top:1px solid #E5E7EB;margin:20px 0"><div dir="rtl"><p>שלום,</p><p>הודעה.</p><p>שאלות? אפשר להשיב למייל הזה.</p></div></body></html>
+[text]
+עברית בהמשך ⬇
+
+Hello,
+
+A note.
+
+Questions? Reply to this email.
+
+* * *
+
+שלום,
+
+הודעה.
+
+שאלות? אפשר להשיב למייל הזה.
+
+
+===== auto email: name null, extras false [he]
+[subject]
+Hello there
+[html]
+<!doctype html><html lang="en" dir="ltr"><body style="font-family:Arial,Helvetica,sans-serif;font-size:15px;line-height:1.5;color:#111827;max-width:560px;margin:0 auto;padding:16px"><p dir="rtl" style="font-size:13px;color:#4B5563">עברית בהמשך ⬇</p><div dir="ltr"><p>Hello,</p><p>A note.</p><p>Questions? Reply to this email.</p></div><hr style="border:none;border-top:1px solid #E5E7EB;margin:20px 0"><div dir="rtl"><p>שלום,</p><p>הודעה.</p><p>שאלות? אפשר להשיב למייל הזה.</p></div></body></html>
+[text]
+עברית בהמשך ⬇
+
+Hello,
+
+A note.
+
+Questions? Reply to this email.
+
+* * *
+
+שלום,
+
+הודעה.
+
+שאלות? אפשר להשיב למייל הזה.
+
+
+===== auto email: name null, extras true [en]
+[subject]
+[Test / ניסיון] פרסומת: Hello there | שלום לכם
+[html]
+<!doctype html><html lang="en" dir="ltr"><body style="font-family:Arial,Helvetica,sans-serif;font-size:15px;line-height:1.5;color:#111827;max-width:560px;margin:0 auto;padding:16px"><p dir="rtl" style="font-size:13px;color:#4B5563">עברית בהמשך ⬇</p><div dir="ltr"><p>Hello,</p><p>A note.</p><p><b>For: Maya and Ori</b></p><p style="border-inline-start:4px solid #4A58E8;padding-inline-start:10px"><b>Ballet 1, Thursday</b></p><p>Dana</p><p>Questions? Reply to this email.</p><p style="font-size:12px;color:#6B7280">You are receiving this because you agreed to hear from Studio Ray, 1 Main St.<br>Unsubscribe: <a href="https://x.test/stop" style="color:#6B7280">https://x.test/stop</a></p></div><hr style="border:none;border-top:1px solid #E5E7EB;margin:20px 0"><div dir="rtl"><p>שלום,</p><p>הודעה.</p><p><b>עבור: Maya וOri</b></p><p style="border-inline-start:4px solid #4A58E8;padding-inline-start:10px"><b>בלט 1, יום חמישי</b></p><p>דנה</p><p>שאלות? אפשר להשיב למייל הזה.</p><p style="font-size:12px;color:#6B7280">הודעה זו נשלחה אליך כי הסכמת לקבל עדכונים מ-Studio Ray, 1 Main St.<br>להסרה מרשימת התפוצה: <a href="https://x.test/stop" style="color:#6B7280">https://x.test/stop</a></p></div></body></html>
+[text]
+עברית בהמשך ⬇
+
+Hello,
+
+A note.
+
+For: Maya and Ori
+
+Ballet 1, Thursday
+
+Dana
+
+Questions? Reply to this email.
+
+You are receiving this because you agreed to hear from Studio Ray, 1 Main St.
+Unsubscribe: https://x.test/stop
+
+* * *
+
+שלום,
+
+הודעה.
+
+עבור: Maya וOri
+
+בלט 1, יום חמישי
+
+דנה
+
+שאלות? אפשר להשיב למייל הזה.
+
+הודעה זו נשלחה אליך כי הסכמת לקבל עדכונים מ-Studio Ray, 1 Main St.
+להסרה מרשימת התפוצה: https://x.test/stop
+
+
+===== auto email: name null, extras true [he]
+[subject]
+[Test / ניסיון] פרסומת: Hello there | שלום לכם
+[html]
+<!doctype html><html lang="en" dir="ltr"><body style="font-family:Arial,Helvetica,sans-serif;font-size:15px;line-height:1.5;color:#111827;max-width:560px;margin:0 auto;padding:16px"><p dir="rtl" style="font-size:13px;color:#4B5563">עברית בהמשך ⬇</p><div dir="ltr"><p>Hello,</p><p>A note.</p><p><b>For: Maya and Ori</b></p><p style="border-inline-start:4px solid #4A58E8;padding-inline-start:10px"><b>Ballet 1, Thursday</b></p><p>Dana</p><p>Questions? Reply to this email.</p><p style="font-size:12px;color:#6B7280">You are receiving this because you agreed to hear from Studio Ray, 1 Main St.<br>Unsubscribe: <a href="https://x.test/stop" style="color:#6B7280">https://x.test/stop</a></p></div><hr style="border:none;border-top:1px solid #E5E7EB;margin:20px 0"><div dir="rtl"><p>שלום,</p><p>הודעה.</p><p><b>עבור: Maya וOri</b></p><p style="border-inline-start:4px solid #4A58E8;padding-inline-start:10px"><b>בלט 1, יום חמישי</b></p><p>דנה</p><p>שאלות? אפשר להשיב למייל הזה.</p><p style="font-size:12px;color:#6B7280">הודעה זו נשלחה אליך כי הסכמת לקבל עדכונים מ-Studio Ray, 1 Main St.<br>להסרה מרשימת התפוצה: <a href="https://x.test/stop" style="color:#6B7280">https://x.test/stop</a></p></div></body></html>
+[text]
+עברית בהמשך ⬇
+
+Hello,
+
+A note.
+
+For: Maya and Ori
+
+Ballet 1, Thursday
+
+Dana
+
+Questions? Reply to this email.
+
+You are receiving this because you agreed to hear from Studio Ray, 1 Main St.
+Unsubscribe: https://x.test/stop
+
+* * *
+
+שלום,
+
+הודעה.
+
+עבור: Maya וOri
+
+בלט 1, יום חמישי
+
+דנה
+
+שאלות? אפשר להשיב למייל הזה.
+
+הודעה זו נשלחה אליך כי הסכמת לקבל עדכונים מ-Studio Ray, 1 Main St.
+להסרה מרשימת התפוצה: https://x.test/stop
+
+
+===== auto email: name Noa Levi, extras false [en]
+[subject]
+Hello there
+[html]
+<!doctype html><html lang="en" dir="ltr"><body style="font-family:Arial,Helvetica,sans-serif;font-size:15px;line-height:1.5;color:#111827;max-width:560px;margin:0 auto;padding:16px"><p dir="rtl" style="font-size:13px;color:#4B5563">עברית בהמשך ⬇</p><div dir="ltr"><p>Hello Noa,</p><p>A note.</p><p>Questions? Reply to this email.</p></div><hr style="border:none;border-top:1px solid #E5E7EB;margin:20px 0"><div dir="rtl"><p>שלום Noa,</p><p>הודעה.</p><p>שאלות? אפשר להשיב למייל הזה.</p></div></body></html>
+[text]
+עברית בהמשך ⬇
+
+Hello Noa,
+
+A note.
+
+Questions? Reply to this email.
+
+* * *
+
+שלום Noa,
+
+הודעה.
+
+שאלות? אפשר להשיב למייל הזה.
+
+
+===== auto email: name Noa Levi, extras false [he]
+[subject]
+Hello there
+[html]
+<!doctype html><html lang="en" dir="ltr"><body style="font-family:Arial,Helvetica,sans-serif;font-size:15px;line-height:1.5;color:#111827;max-width:560px;margin:0 auto;padding:16px"><p dir="rtl" style="font-size:13px;color:#4B5563">עברית בהמשך ⬇</p><div dir="ltr"><p>Hello Noa,</p><p>A note.</p><p>Questions? Reply to this email.</p></div><hr style="border:none;border-top:1px solid #E5E7EB;margin:20px 0"><div dir="rtl"><p>שלום Noa,</p><p>הודעה.</p><p>שאלות? אפשר להשיב למייל הזה.</p></div></body></html>
+[text]
+עברית בהמשך ⬇
+
+Hello Noa,
+
+A note.
+
+Questions? Reply to this email.
+
+* * *
+
+שלום Noa,
+
+הודעה.
+
+שאלות? אפשר להשיב למייל הזה.
+
+
+===== auto email: name Noa Levi, extras true [en]
+[subject]
+[Test / ניסיון] פרסומת: Hello there | שלום לכם
+[html]
+<!doctype html><html lang="en" dir="ltr"><body style="font-family:Arial,Helvetica,sans-serif;font-size:15px;line-height:1.5;color:#111827;max-width:560px;margin:0 auto;padding:16px"><p dir="rtl" style="font-size:13px;color:#4B5563">עברית בהמשך ⬇</p><div dir="ltr"><p>Hello Noa,</p><p>A note.</p><p><b>For: Maya and Ori</b></p><p style="border-inline-start:4px solid #4A58E8;padding-inline-start:10px"><b>Ballet 1, Thursday</b></p><p>Dana</p><p>Questions? Reply to this email.</p><p style="font-size:12px;color:#6B7280">You are receiving this because you agreed to hear from Studio Ray, 1 Main St.<br>Unsubscribe: <a href="https://x.test/stop" style="color:#6B7280">https://x.test/stop</a></p></div><hr style="border:none;border-top:1px solid #E5E7EB;margin:20px 0"><div dir="rtl"><p>שלום Noa,</p><p>הודעה.</p><p><b>עבור: Maya וOri</b></p><p style="border-inline-start:4px solid #4A58E8;padding-inline-start:10px"><b>בלט 1, יום חמישי</b></p><p>דנה</p><p>שאלות? אפשר להשיב למייל הזה.</p><p style="font-size:12px;color:#6B7280">הודעה זו נשלחה אליך כי הסכמת לקבל עדכונים מ-Studio Ray, 1 Main St.<br>להסרה מרשימת התפוצה: <a href="https://x.test/stop" style="color:#6B7280">https://x.test/stop</a></p></div></body></html>
+[text]
+עברית בהמשך ⬇
+
+Hello Noa,
+
+A note.
+
+For: Maya and Ori
+
+Ballet 1, Thursday
+
+Dana
+
+Questions? Reply to this email.
+
+You are receiving this because you agreed to hear from Studio Ray, 1 Main St.
+Unsubscribe: https://x.test/stop
+
+* * *
+
+שלום Noa,
+
+הודעה.
+
+עבור: Maya וOri
+
+בלט 1, יום חמישי
+
+דנה
+
+שאלות? אפשר להשיב למייל הזה.
+
+הודעה זו נשלחה אליך כי הסכמת לקבל עדכונים מ-Studio Ray, 1 Main St.
+להסרה מרשימת התפוצה: https://x.test/stop
+
+
+===== auto email: name Noa Levi, extras true [he]
+[subject]
+[Test / ניסיון] פרסומת: Hello there | שלום לכם
+[html]
+<!doctype html><html lang="en" dir="ltr"><body style="font-family:Arial,Helvetica,sans-serif;font-size:15px;line-height:1.5;color:#111827;max-width:560px;margin:0 auto;padding:16px"><p dir="rtl" style="font-size:13px;color:#4B5563">עברית בהמשך ⬇</p><div dir="ltr"><p>Hello Noa,</p><p>A note.</p><p><b>For: Maya and Ori</b></p><p style="border-inline-start:4px solid #4A58E8;padding-inline-start:10px"><b>Ballet 1, Thursday</b></p><p>Dana</p><p>Questions? Reply to this email.</p><p style="font-size:12px;color:#6B7280">You are receiving this because you agreed to hear from Studio Ray, 1 Main St.<br>Unsubscribe: <a href="https://x.test/stop" style="color:#6B7280">https://x.test/stop</a></p></div><hr style="border:none;border-top:1px solid #E5E7EB;margin:20px 0"><div dir="rtl"><p>שלום Noa,</p><p>הודעה.</p><p><b>עבור: Maya וOri</b></p><p style="border-inline-start:4px solid #4A58E8;padding-inline-start:10px"><b>בלט 1, יום חמישי</b></p><p>דנה</p><p>שאלות? אפשר להשיב למייל הזה.</p><p style="font-size:12px;color:#6B7280">הודעה זו נשלחה אליך כי הסכמת לקבל עדכונים מ-Studio Ray, 1 Main St.<br>להסרה מרשימת התפוצה: <a href="https://x.test/stop" style="color:#6B7280">https://x.test/stop</a></p></div></body></html>
+[text]
+עברית בהמשך ⬇
+
+Hello Noa,
+
+A note.
+
+For: Maya and Ori
+
+Ballet 1, Thursday
+
+Dana
+
+Questions? Reply to this email.
+
+You are receiving this because you agreed to hear from Studio Ray, 1 Main St.
+Unsubscribe: https://x.test/stop
+
+* * *
+
+שלום Noa,
+
+הודעה.
+
+עבור: Maya וOri
+
+בלט 1, יום חמישי
+
+דנה
+
+שאלות? אפשר להשיב למייל הזה.
+
+הודעה זו נשלחה אליך כי הסכמת לקבל עדכונים מ-Studio Ray, 1 Main St.
+להסרה מרשימת התפוצה: https://x.test/stop
+
+
+===== package booking: balance label [en]
+[0]
+Balance: Gold
+[1]
+Balance
+
+===== package booking: balance label [he]
+[0]
+יתרה: Gold
+[1]
+יתרה
+
 ===== payment: offline instructions block [en]
 [0]
 <div style="background-color:#f0f9ff;padding:20px;border-radius:8px;margin-bottom:25px;border-inline-start:4px solid #123456"><p style="font-size:14px;line-height:24px;margin:0 0 10px 0;font-weight:600">How to pay</p><p style="font-size:14px;line-height:1.6;margin:0">Please pay at the studio in cash or by bank transfer. Contact the studio for the details.</p></div>

@@ -16,6 +16,8 @@ import {
   websiteInstructionsEmail,
 } from '@shared/leadShare';
 import { EMAIL_TEXT_KEYS } from '@shared/emailTexts';
+import { autoEmailStartersFor, buildAutoEmail } from '@shared/autoEmails';
+import { bookingBalanceLabel } from '@shared/packageBooking';
 import {
   buildClientDeliveredEmail,
   buildClientPayDirectEmail,
@@ -425,6 +427,28 @@ const CASES: Case[] = [
     })),
   ),
   { name: 'lead: website instructions', render: (language) => websiteInstructionsEmail({ studio: 'Studio Ray', formOrigin: 'https://x.test', lang: language }) },
+  // Studio's own automatic emails (autoEmails)
+  { name: 'auto emails: starters', render: () => autoEmailStartersFor('Studio Ray', { classes: true, projects: true, appointments: true }) },
+  ...[null, 'Noa Levi'].flatMap((recipientName) =>
+    [false, true].map((extra) => ({
+      name: `auto email: name ${recipientName}, extras ${extra}`,
+      render: () =>
+        buildAutoEmail({
+          studio: 'Studio Ray',
+          recipientName,
+          words: {
+            subject: { en: 'Hello there', he: extra ? 'שלום לכם' : '' },
+            message: { en: 'A note.', he: 'הודעה.' },
+            signoff: { en: extra ? 'Dana' : '', he: extra ? 'דנה' : '' },
+          },
+          forNames: extra ? ['Maya', 'Ori'] : null,
+          about: extra ? { en: 'Ballet 1, Thursday', he: 'בלט 1, יום חמישי' } : null,
+          marketing: extra ? { details: 'Studio Ray, 1 Main St', unsubscribeUrl: 'https://x.test/stop' } : null,
+          test: extra,
+        }),
+    })),
+  ),
+  { name: 'package booking: balance label', render: (language) => [bookingBalanceLabel(language, 'Gold'), bookingBalanceLabel(language, ' ')] },
   // Payment reminders
   {
     name: 'payment: offline instructions block',
