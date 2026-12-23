@@ -25,6 +25,16 @@ export function parseCardPaymentsState(value) {
  */
 export const CARD_ONBOARDING_LIVE = false;
 /** Whether card onboarding shows here (dev website always, live only once confirmed). */
+/**
+ * Before CARD_ONBOARDING_LIVE, a card account can only be opened for a studio the platform owner
+ * switched this test feature on for (Platform → Features; only the platform owner can). The
+ * Edge Function checks it, so nobody can open an account on the live site by calling it directly.
+ */
+export const CARD_ACCOUNT_TEST_FEATURE = 'billing:takbull_testing';
+/** Whether a studio may open its card account now. */
+export function cardAccountOpeningAllowed(testFeatureOn, live = CARD_ONBOARDING_LIVE) {
+    return live || testFeatureOn;
+}
 export function cardOnboardingShown(devSite, live = CARD_ONBOARDING_LIVE) {
     return devSite || live;
 }

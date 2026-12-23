@@ -59,10 +59,14 @@ export function CardPaymentsSettingsCard() {
         <>
           <Status label={t('card_payments.status_wanted')} />
           <p className="text-sm text-muted-foreground">{t('card_payments.wanted_hint')}</p>
-          <CardAccountForm textKey="card_payments.form" showTitle={false} onOpened={() => {
-              setJustOpened(true);
-              void queryClient.invalidateQueries({ queryKey: queryKeys.cardPayments() });
-            }} />
+          {info.canOpenAccount ? (
+            <CardAccountForm textKey="card_payments.form" showTitle={false} onOpened={() => {
+                setJustOpened(true);
+                void queryClient.invalidateQueries({ queryKey: queryKeys.cardPayments() });
+              }} />
+          ) : (
+            <p className="text-sm" role="status">{t('card_payments.form.error_not_available')}</p>
+          )}
           {!justOpened && (
             <Button type="button" variant="ghost" disabled={setState.isPending} onClick={() => setState.mutate(null)}>
               {t('card_payments.not_now')}

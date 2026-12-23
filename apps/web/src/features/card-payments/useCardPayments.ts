@@ -1,5 +1,7 @@
 import { useMutation, useQuery } from '@tanstack/react-query';
-import { cardOnboardingShown, parseCardPaymentsState, type CardPaymentsState } from '@shared/cardOnboarding';
+import { cardAccountOpeningAllowed, cardOnboardingShown, parseCardPaymentsState, type CardPaymentsState } from '@shared/cardOnboarding';
+import { FEATURES } from '@shared/index';
+import { useFeatureGate } from '@/hooks/useFeatureGate';
 import { fetchCardPaymentsRow, saveCardPaymentsState } from './services/cardPaymentsService';
 import queryClient from '@/lib/query-client';
 import { useTenant } from '@/hooks/useTenant';
@@ -20,12 +22,15 @@ export interface CardPaymentsInfo {
    * open without cards waits until Takbull confirms cards can be added to it (asked 23 Dec 2026).
    */
   canAdd: boolean;
+  /** The card account may be opened now (the server checks the same: takbull-open-account). */
+  canOpenAccount: boolean;
   isLoading: boolean;
 }
 
 export function useCardPayments(): CardPaymentsInfo {
   const tenant = useTenant();
   const shown = cardOnboardingShown(isDevSite());
+  const { hasFeature } = useFeatureGate();
   const query = useQuery({
     queryKey: queryKeys.cardPayments(tenant?.id),
     enabled: shown && !!tenant?.id,
@@ -39,6 +44,7 @@ export function useCardPayments(): CardPaymentsInfo {
     state,
     accountOpen,
     canAdd: !!row && !accountOpen && STARTS_FROM.includes(row.payment_provider ?? ''),
+    canOpenAccount: cardAccountOpeningAllowed(hasFeature(FEATURES.billing.takbullTesting)),
     isLoading: query.isLoading,
   };
 }

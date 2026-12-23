@@ -16,9 +16,12 @@ const h = vi.hoisted(() => ({
   rpc: vi.fn(),
   invoke: vi.fn(),
   devSite: true,
+  testFeature: true,
 }));
 
 vi.mock('@/hooks/useTenant', () => ({ useTenant: () => ({ id: 't-1', subdomain: 'harbour' }) }));
+// The platform owner's test switch: card accounts open only with it until card onboarding is live.
+vi.mock('@/hooks/useFeatureGate', () => ({ useFeatureGate: () => ({ hasFeature: () => h.testFeature }) }));
 vi.mock('@/lib/devStudioPicker', async (importOriginal) => ({
   ...(await importOriginal<typeof import('@/lib/devStudioPicker')>()),
   isDevSite: () => h.devSite,
@@ -53,6 +56,7 @@ function renderWith(ui: React.ReactElement) {
 beforeEach(async () => {
   await i18n.changeLanguage('en');
   h.devSite = true;
+  h.testFeature = true;
   h.row = { card_payments_state: null, takbull_account_opened_at: null, payment_provider: 'offline' };
   h.rpc.mockReset();
   h.rpc.mockResolvedValue({ data: null, error: null });
@@ -102,6 +106,14 @@ describe('Settings → Payments → Card payments', () => {
     expect(document.body.textContent).not.toMatch(/Takbull/);
     fireEvent.click(screen.getByRole('button', { name: 'Not now' }));
     await waitFor(() => expect(h.rpc).toHaveBeenCalledWith('set_card_payments_state', { p_tenant_id: 't-1', p_state: null }));
+  });
+
+  it('before launch, a studio without the test switch sees a note instead of the form', async () => {
+    h.row.card_payments_state = 'wanted';
+    h.testFeature = false;
+    renderWith(<CardPaymentsSettingsCard />);
+    expect(await screen.findByText("Card payments aren't open for your studio yet.")).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Open my card account' })).toBeNull();
   });
 
   it('waiting for UPay: contacts, a WhatsApp link with our details only, and "UPay approved me"', async () => {
