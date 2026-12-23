@@ -2,10 +2,10 @@ import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Button } from '@/components/ui/button';
-import { supabase } from '@/lib/supabase';
+import { fetchMyStudioSubscription, setPlanCancelled, startPlanPayment, type MyStudioSubscription } from '@/services/platformPlan';
 import { isDevSite } from '@/lib/devStudioPicker';
 import { useTenant } from '@/hooks/useTenant';
-import { functionInvokeErrorMessage, parseFunctionInvokeBody } from '@/lib/parseFunctionInvokeError';
+import { functionInvokeErrorMessage } from '@/lib/parseFunctionInvokeError';
 import { friendlyError } from '@/lib/userError';
 import { queryKeys } from '@/lib/queryKeys';
 import { STUDIO_TIME_ZONE } from '@shared/studioTime';
@@ -30,21 +30,7 @@ import {
  * Shown on the dev website, and on the live site only once prices are live and the studio has a
  * trial end date or a plan: studios with neither (the studios OpalSwift set up itself) never see it.
  */
-export type MyStudioSubscription = {
-  sub_status: string | null;
-  trial_ends_at: string | null;
-  card_last4: string | null;
-  card_expiry: string | null;
-  next_charge_on: string | null;
-  last_payment_status: string | null;
-  last_payment_agorot: number | null;
-  billing_interval: PlanInterval | null;
-  setup_included: boolean | null;
-  cancel_at_period_end: boolean | null;
-  paid_through: string | null;
-  monthly_amount_agorot: number | null;
-  has_subscription: boolean | null;
-};
+export type { MyStudioSubscription };
 
 function returnState(): 'done' | 'cancelled' | null {
   try {
@@ -71,11 +57,7 @@ export function PlatformPlanSection() {
   const sub = useQuery({
     queryKey: queryKeys.myStudioSubscription(tenant?.id),
     enabled: !!tenant?.id && (devSite || PLATFORM_PRICES_LIVE),
-    queryFn: async (): Promise<MyStudioSubscription | null> => {
-      const { data, error } = await supabase.rpc('my_studio_subscription');
-      if (error) throw error;
-      return ((data as MyStudioSubscription[] | null) ?? [])[0] ?? null;
-    },
+    queryFn: fetchMyStudioSubscription,
     refetchInterval: polls > 0 ? 5000 : false,
   });
 
@@ -133,10 +115,7 @@ function ChoosePlan({ s, returned }: { s: MyStudioSubscription | null; returned:
 
   const start = useMutation({
     mutationFn: async () => {
-      const { data, error: invokeError } = await supabase.functions.invoke('platform-billing-card', {
-        body: { interval, with_setup: interval === 'month' && withSetup },
-      });
-      const body = await parseFunctionInvokeBody(data, invokeError);
+      const { body, error: invokeError } = await startPlanPayment({ interval, withSetup });
       if (body?.ok === true && typeof body.url === 'string') return body.url as string;
       if (body?.code === 'already_paid') throw new Error(t('settings.platform_plan.already_paid'));
       if (body?.code === 'not_set_up') throw new Error(t('settings.platform_plan.not_set_up'));
@@ -219,10 +198,7 @@ function CurrentPlan({ s }: { s: MyStudioSubscription }) {
   const [error, setError] = useState<string | null>(null);
 
   const cancel = useMutation({
-    mutationFn: async (value: boolean) => {
-      const { error: rpcError } = await supabase.rpc('set_my_plan_cancelled', { p_cancel: value });
-      if (rpcError) throw rpcError;
-    },
+    mutationFn: setPlanCancelled,
     onSuccess: () => qc.invalidateQueries({ queryKey: queryKeys.myStudioSubscription(tenant?.id) }),
     onError: (err: Error) => setError(friendlyError(err, t)),
   });

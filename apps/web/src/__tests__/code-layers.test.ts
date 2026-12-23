@@ -75,7 +75,6 @@ const SCREENS_STILL_CALLING_THE_DATABASE = [
   'features/settings/components/LocaleSettingsForm.tsx',
   'features/settings/components/OfflinePaymentsSettingsForm.tsx',
   'features/settings/components/PaymentSettingsForm.tsx',
-  'features/settings/components/PlatformPlanSection.tsx',
   'features/settings/components/SchoolProfileForm.tsx',
   'features/settings/components/StudioFeatureSettings.tsx',
   'features/settings/components/TakbullOpenAccountForm.tsx',
