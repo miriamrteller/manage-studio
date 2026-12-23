@@ -64,8 +64,6 @@ const SCREENS_STILL_CALLING_THE_DATABASE = [
   'features/settings/components/ClassDiscountSettings.tsx',
   'features/settings/components/ClientDiscountsAndCoupons.tsx',
   'features/settings/components/CustomDomainSettings.tsx',
-  'features/settings/components/GrowSettingsForm.tsx',
-  'features/settings/components/GrowWebhookKeyPanel.tsx',
   'features/settings/components/IcountSettingsForm.tsx',
   'features/settings/components/Invoice4uSettingsForm.tsx',
   'features/settings/components/InvoicingSettingsForm.tsx',

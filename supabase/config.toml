@@ -196,12 +196,6 @@ enabled = true
 verify_jwt = false
 entrypoint = "./functions/get-payment-status/index.ts"
 
-[functions.verify-grow-credentials]
-enabled = true
-# Sign-in checked in-function (requireAuthUser / auth.getUser).
-verify_jwt = false
-entrypoint = "./functions/verify-grow-credentials/index.ts"
-
 [functions.verify-icount-credentials]
 enabled = true
 # Sign-in checked in-function (requireAuthUser / auth.getUser).

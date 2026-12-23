@@ -119,8 +119,6 @@ export const APP_PAGES: Record<string, AppPage> = {
     "part": "Finance health card",
     "en": [
      "Connection status",
-     "Connected to Grow.",
-     "Could not connect to Grow.",
      "Connected to iCount.",
      "Could not connect to iCount.",
      "Connected to Invoice4U.",
@@ -128,8 +126,6 @@ export const APP_PAGES: Record<string, AppPage> = {
     ],
     "he": [
      "סטטוס חיבור",
-     "מחובר ל‑Grow.",
-     "לא ניתן להתחבר ל‑Grow.",
      "מחובר ל‑iCount.",
      "לא ניתן להתחבר ל‑iCount.",
      "מחובר ל‑Invoice4U.",
@@ -6876,7 +6872,6 @@ export const APP_PAGES: Record<string, AppPage> = {
      "Once you have paid, please send a screenshot of your payment.",
      "Send a different screenshot",
      "Send payment screenshot",
-     "Sending…",
      "Thank you. The studio knows you will ….",
      "Confirm: I'll pay this way",
      "The studio records your payment once it arrives."
@@ -6892,7 +6887,6 @@ export const APP_PAGES: Record<string, AppPage> = {
      "אחרי התשלום, צריך לשלוח צילום מסך של התשלום.",
      "שליחת צילום מסך אחר",
      "שליחת צילום מסך של התשלום",
-     "שולחים…",
      "תודה! הסטודיו יודע שבחרת: ….",
      "אישור: אשלם בדרך הזאת",
      "הסטודיו רושם את התשלום כשהוא מגיע."
@@ -7827,7 +7821,6 @@ export const APP_PAGES: Record<string, AppPage> = {
      "Opens a private link that works for 10 minutes. A copy was emailed to the client and to you when it was signed.",
      "Add an email to the client before sending a contract.",
      "Send to",
-     "Sending…",
      "Send contract link",
      "Write your own words. The greeting with their name, the booking, the sign button and the link are added for you.",
      "Templates can use …, …, …, … and ….",
@@ -7845,7 +7838,6 @@ export const APP_PAGES: Record<string, AppPage> = {
      "פותח קישור פרטי שתקף ל-10 דקות. עותק נשלח בדוא\"ל ללקוח/ה ואליכם עם החתימה.",
      "הוסיפו אימייל ללקוח לפני שליחת חוזה.",
      "שליחה אל",
-     "שולח…",
      "שליחת קישור לחוזה",
      "כתבו את המילים שלכם. הפתיחה עם השם, פרטי ההזמנה, כפתור החתימה והקישור מתווספים לבד.",
      "בתבנית אפשר להשתמש ב-…, …, …, … ו-….",
@@ -9858,37 +9850,14 @@ export const APP_PAGES: Record<string, AppPage> = {
     ]
    },
    {
-    "part": "Grow settings form",
-    "en": [
-     "Grow credentials saved. Now add the webhook key below to your Grow account.",
-     "Grow credentials saved.",
-     "Payments & invoices (Grow)",
-     "Grow captures card payments and issues the tax document together. Enter your Grow (Meshulam) credentials below.",
-     "API key",
-     "Configured",
-     "Not configured",
-     "Grow user ID",
-     "Page code"
-    ],
-    "he": [
-     "פרטי Grow נשמרו. עכשיו יש להוסיף את מפתח ה‑Webhook שלמטה לחשבון Grow שלך.",
-     "פרטי Grow נשמרו.",
-     "תשלומים וחשבוניות (Grow)",
-     "Grow גובה תשלומי כרטיס ומפיקה את מסמך המס יחד. הזינו את פרטי Grow (משולם) למטה.",
-     "מפתח API",
-     "מוגדר",
-     "לא מוגדר",
-     "מזהה משתמש Grow",
-     "קוד עמוד"
-    ]
-   },
-   {
     "part": "Icount settings form",
     "en": [
      "iCount credentials saved.",
      "Payments & invoices (iCount)",
      "iCount captures card payments and issues the tax document together. Enter your iCount company id, CC page id, and API token.",
      "API token",
+     "Configured",
+     "Not configured",
      "Company id (cid)",
      "CC page id (cp)"
     ],
@@ -9896,6 +9865,9 @@ export const APP_PAGES: Record<string, AppPage> = {
      "פרטי iCount נשמרו.",
      "תשלומים וחשבוניות (iCount)",
      "iCount גובה תשלומי כרטיס ומפיקה את מסמך המס יחד. הזינו מזהה חברה, מזהה עמוד CC ומפתח API.",
+     "מפתח API",
+     "מוגדר",
+     "לא מוגדר",
      "מזהה חברה (cid)",
      "מזהה עמוד CC (cp)"
     ]
@@ -9906,6 +9878,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "Invoice4U credentials saved.",
      "Payments & invoices (Invoice4U)",
      "Invoice4U captures card payments and issues the tax document together. Enter your organisation API key and clearing company.",
+     "API key",
      "Organisation API key",
      "Clearing company",
      "Account label (optional)"
@@ -9923,8 +9896,6 @@ export const APP_PAGES: Record<string, AppPage> = {
     "part": "Finance health card",
     "en": [
      "Connection status",
-     "Connected to Grow.",
-     "Could not connect to Grow.",
      "Connected to iCount.",
      "Could not connect to iCount.",
      "Connected to Invoice4U.",
@@ -9932,47 +9903,10 @@ export const APP_PAGES: Record<string, AppPage> = {
     ],
     "he": [
      "סטטוס חיבור",
-     "מחובר ל‑Grow.",
-     "לא ניתן להתחבר ל‑Grow.",
      "מחובר ל‑iCount.",
      "לא ניתן להתחבר ל‑iCount.",
      "מחובר ל‑Invoice4U.",
      "לא ניתן להתחבר ל‑Invoice4U."
-    ]
-   },
-   {
-    "part": "Grow webhook key panel",
-    "en": [
-     "Copy …",
-     "Copied",
-     "Copy",
-     "Payment notifications",
-     "Grow tells OpalSwift when a payment goes through. In your Grow account, set the notification address and webhook key below. OpalSwift ignores notifications wit…",
-     "Notification address (URL)",
-     "Webhook key",
-     "Copy this key into Grow now. For your security it is shown only once. If you lose it, make a new one.",
-     "Checking…",
-     "A webhook key is set. It is not shown again.",
-     "No webhook key yet. Payments cannot be confirmed until you make one and add it to Grow.",
-     "Make a new webhook key",
-     "Make a webhook key",
-     "The previous key keeps working for 24 hours, so you have time to update Grow."
-    ],
-    "he": [
-     "העתקת …",
-     "הועתק",
-     "העתקה",
-     "הודעות על תשלומים",
-     "Grow מודיעה ל‑OpalSwift כשתשלום עובר. בחשבון Grow שלך יש להגדיר את כתובת ההודעות ואת מפתח ה‑Webhook שלמטה. OpalSwift מתעלמת מהודעות בלי המפתח הנכון, ולכן תשלומ…",
-     "כתובת להודעות (URL)",
-     "מפתח Webhook",
-     "יש להעתיק את המפתח ל‑Grow עכשיו. מטעמי אבטחה הוא מוצג פעם אחת בלבד. אם הוא אבד, אפשר ליצור מפתח חדש.",
-     "בודק…",
-     "מוגדר מפתח Webhook. הוא לא יוצג שוב.",
-     "עדיין אין מפתח Webhook. לא ניתן לאשר תשלומים עד שתיצרו מפתח ותוסיפו אותו ל‑Grow.",
-     "יצירת מפתח Webhook חדש",
-     "יצירת מפתח Webhook",
-     "המפתח הקודם ממשיך לעבוד 24 שעות, כדי שיהיה זמן לעדכן את Grow."
     ]
    }
   ]
@@ -12546,7 +12480,6 @@ export const APP_PAGES: Record<string, AppPage> = {
      "Once you have paid, please send a screenshot of your payment.",
      "Send a different screenshot",
      "Send payment screenshot",
-     "Sending…",
      "Thank you. The studio knows you will ….",
      "Confirm: I'll pay this way",
      "Something went wrong. Please try again.",
@@ -12567,7 +12500,6 @@ export const APP_PAGES: Record<string, AppPage> = {
      "צילום המסך של התשלום נשלח ב-…. הסטודיו יבדוק אותו.",
      "אחרי התשלום, צריך לשלוח צילום מסך של התשלום.",
      "שליחת צילום מסך אחר",
-     "שולחים…",
      "תודה! הסטודיו יודע שבחרת: ….",
      "אישור: אשלם בדרך הזאת",
      "משהו השתבש. נסו שוב.",
@@ -13446,7 +13378,6 @@ export const APP_PAGES: Record<string, AppPage> = {
      "Once you have paid, please send a screenshot of your payment.",
      "Send a different screenshot",
      "Send payment screenshot",
-     "Sending…",
      "Thank you. The studio knows you will ….",
      "Confirm: I'll pay this way",
      "The studio records your payment once it arrives."
@@ -13462,7 +13393,6 @@ export const APP_PAGES: Record<string, AppPage> = {
      "אחרי התשלום, צריך לשלוח צילום מסך של התשלום.",
      "שליחת צילום מסך אחר",
      "שליחת צילום מסך של התשלום",
-     "שולחים…",
      "תודה! הסטודיו יודע שבחרת: ….",
      "אישור: אשלם בדרך הזאת",
      "הסטודיו רושם את התשלום כשהוא מגיע."
@@ -14048,7 +13978,6 @@ export const APP_PAGES: Record<string, AppPage> = {
      "Once you have paid, please send a screenshot of your payment.",
      "Send a different screenshot",
      "Send payment screenshot",
-     "Sending…",
      "Thank you. The studio knows you will ….",
      "Confirm: I'll pay this way",
      "The studio records your payment once it arrives."
@@ -14063,7 +13992,6 @@ export const APP_PAGES: Record<string, AppPage> = {
      "אחרי התשלום, צריך לשלוח צילום מסך של התשלום.",
      "שליחת צילום מסך אחר",
      "שליחת צילום מסך של התשלום",
-     "שולחים…",
      "תודה! הסטודיו יודע שבחרת: ….",
      "אישור: אשלם בדרך הזאת",
      "הסטודיו רושם את התשלום כשהוא מגיע."
@@ -14728,7 +14656,6 @@ export const APP_PAGES: Record<string, AppPage> = {
      "Once you have paid, please send a screenshot of your payment.",
      "Send a different screenshot",
      "Send payment screenshot",
-     "Sending…",
      "Thank you. The studio knows you will ….",
      "Confirm: I'll pay this way",
      "Something went wrong. Please try again.",
@@ -14745,7 +14672,6 @@ export const APP_PAGES: Record<string, AppPage> = {
      "אחרי התשלום, צריך לשלוח צילום מסך של התשלום.",
      "שליחת צילום מסך אחר",
      "שליחת צילום מסך של התשלום",
-     "שולחים…",
      "תודה! הסטודיו יודע שבחרת: ….",
      "אישור: אשלם בדרך הזאת",
      "משהו השתבש. נסו שוב.",
@@ -14785,6 +14711,69 @@ export const APP_PAGES: Record<string, AppPage> = {
      "הקופון הופעל והמחיר עודכן.",
      "קוד קופון",
      "הפעלה"
+    ]
+   }
+  ]
+ },
+ "/photo-order": {
+  "kind": "client",
+  "parts": [
+   {
+    "part": "Photo order payment page",
+    "en": [
+     "Back to my photos",
+     "We couldn't find this order. Please open it from your account.",
+     "Pay for your order",
+     "The studio has recorded your payment. Thank you.",
+     "How will you pay?",
+     "You pay the studio directly (cash, bank transfer or other).",
+     "Amount: …",
+     "Bit to …",
+     "Bank transfer:",
+     "Send a screenshot of your payment",
+     "Payment screenshot sent on …. The studio will check it.",
+     "Once you have paid, please send a screenshot of your payment.",
+     "Send a different screenshot",
+     "Send payment screenshot",
+     "Thank you. The studio knows you will ….",
+     "Confirm: I'll pay this way",
+     "Something went wrong. Please try again.",
+     "Pay by card instead",
+     "When the studio has your payment, they prepare your photos and email you a download link."
+    ],
+    "he": [
+     "חזרה לתמונות שלי",
+     "לא מצאנו את ההזמנה. אפשר לפתוח אותה מהחשבון שלך.",
+     "תשלום על ההזמנה",
+     "הסטודיו רשם את התשלום. תודה!",
+     "איך תרצו לשלם?",
+     "התשלום ישירות לסטודיו (מזומן, העברה בנקאית או אחר).",
+     "סכום: …",
+     "בביט למספר …",
+     "בהעברה בנקאית:",
+     "שליחת צילום מסך של התשלום",
+     "צילום המסך של התשלום נשלח ב-…. הסטודיו יבדוק אותו.",
+     "אחרי התשלום, צריך לשלוח צילום מסך של התשלום.",
+     "שליחת צילום מסך אחר",
+     "תודה! הסטודיו יודע שבחרת: ….",
+     "אישור: אשלם בדרך הזאת",
+     "משהו השתבש. נסו שוב.",
+     "לתשלום בכרטיס במקום",
+     "כשהסטודיו יקבל את התשלום, הוא יכין את התמונות וישלח לך במייל קישור להורדה."
+    ]
+   },
+   {
+    "part": "Job payment format",
+    "shared": true,
+    "en": [
+     "… does not take card payments online for this request. Please pay … directly, by bank transfer or as agreed.",
+     "This payment request is no longer open.",
+     "The card payment page couldn't open just now. Please try again in a few minutes, or contact … to pay another way, for example by bank transfer, or as agreed."
+    ],
+    "he": [
+     "… לא גובה תשלום בכרטיס אונליין עבור הבקשה הזו. אנא שלמו ישירות ל…, בהעברה בנקאית או כפי שסוכם.",
+     "בקשת התשלום הזו כבר אינה פתוחה.",
+     "דף התשלום בכרטיס לא נפתח כרגע. אפשר לנסות שוב בעוד כמה דקות, או לפנות ל… ולשלם בדרך אחרת, למשל בהעברה בנקאית, או כפי שסוכם."
     ]
    }
   ]

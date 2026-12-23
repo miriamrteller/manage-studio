@@ -25,7 +25,9 @@ export function AdminPanel() {
   const { overview, isLoading, error, refetch } = useAdminDashboard();
   const { classes: teachesClasses } = useWorkModes();
   const tenant = useTenant();
-  const healthProvider = getBundledPaymentProviderSlug(tenant);
+  // Grow has no connection check any more (owner 23 Dec 2026: Grow is not used).
+  const bundledSlug = getBundledPaymentProviderSlug(tenant);
+  const healthProvider = bundledSlug === 'grow' ? undefined : bundledSlug;
   // "Your studio this week" (owner, 17 Dec 2026): every studio's figures, from the daily read.
   // It carries the old class stat cards' figures, so those go when it shows.
   const thisWeek = useIsReleased()('studio_this_week');

@@ -21,7 +21,7 @@ const CLIENT_PAY_SCREENS = [
 ];
 
 /** The links clients get by email: they must open without signing in. */
-const SIGNED_PAY_ROUTES = ["'pay/:token'", "'enrol/pay/:engagementId'"];
+const SIGNED_PAY_ROUTES = ["'pay/:token'", "'enrol/pay/:engagementId'", "'photo-order/:token'"];
 
 describe('fewest steps to payment', () => {
   it.each(CLIENT_PAY_SCREENS)('%s asks the client to fill in nothing', (file) => {
