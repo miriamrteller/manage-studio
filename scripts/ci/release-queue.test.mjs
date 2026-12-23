@@ -128,3 +128,14 @@ test('live is read from deploy-prod runs, never from production deployments', as
   assert.match(live, /fullyDeployed\(/);
   assert.ok(!/deployments/.test(live), 'other workflows also record production deployments');
 });
+
+test('a skip is confirmed by prod: missing migrations mean the release deploys', async () => {
+  const { confirmIncluded } = await import('./release-queue.mjs');
+  assert.equal(confirmIncluded('included', 2), 'deploy');
+  assert.equal(confirmIncluded('included', 0), 'included');
+  assert.equal(confirmIncluded('deploy', 0), 'deploy');
+  const { readFileSync } = await import('node:fs');
+  const wf = readFileSync(new URL('../../.github/workflows/deploy-prod.yml', import.meta.url), 'utf8');
+  assert.match(wf, /migration-drift\.mjs --env prod --json/);
+  assert.match(wf, /release-queue\.mjs confirm/);
+});

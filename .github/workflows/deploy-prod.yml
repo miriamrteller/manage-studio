@@ -434,10 +434,25 @@ jobs:
         if: github.event_name == 'workflow_run'
         env:
           GH_TOKEN: ${{ github.token }}
+          DB_URL: ${{ secrets.SUPABASE_PROD_DB_URL }}
         run: |
           git fetch -q origin main
           live=$(node scripts/ci/release-queue.mjs live)
-          if [ "$(node scripts/ci/release-queue.mjs decide "$RELEASE_SHA" "$live")" = included ]; then
+          decision=$(node scripts/ci/release-queue.mjs decide "$RELEASE_SHA" "$live")
+          # Before skipping, ask prod's database too: a release whose migrations are
+          # not all applied there is not live, whatever GitHub's records say.
+          if [ "$decision" = included ] && [ -n "$DB_URL" ]; then
+            if node scripts/ci/migration-drift.mjs --env prod --json migrations.json >/dev/null; then
+              pending=$(jq '.pending | length' migrations.json)
+              decision=$(node scripts/ci/release-queue.mjs confirm "$decision" "$pending")
+              if [ "$decision" = deploy ]; then
+                echo "::warning::GitHub says ${RELEASE_SHA::7} is live inside ${live::7}, but $pending of its migrations are not on prod. Deploying it."
+              fi
+            else
+              echo "::warning::Could not read prod's migrations to confirm the skip; going by GitHub's records."
+            fi
+          fi
+          if [ "$decision" = included ]; then
             echo "::notice::${RELEASE_SHA::7} is already live inside release ${live::7}. Skipped; prod does not go backwards."
             echo "### Skipped — already live inside release \`${live::7}\`" >> "$GITHUB_STEP_SUMMARY"
             echo "go=false" >> "$GITHUB_OUTPUT"
