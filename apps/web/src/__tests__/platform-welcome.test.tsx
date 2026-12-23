@@ -95,16 +95,16 @@ describe('app.opalswift.com welcome', () => {
     expect(document.body).not.toHaveTextContent(/Ballet|Classes|Studio$/);
   });
 
-  it('signed out, self-serve signup on: "Start free beta" next to Sign in', () => {
+  it('signed out, self-serve signup on: "Start your 14-day free trial" next to Sign in', () => {
     vi.stubEnv('VITE_ENABLE_SELF_SERVE_SIGNUP', 'true');
     renderAt();
-    expect(screen.getByRole('button', { name: 'Start free beta' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Start your 14-day free trial' })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Sign in' })).toBeInTheDocument();
   });
 
-  it('signed out, self-serve signup off: no "Start free beta"', () => {
+  it('signed out, self-serve signup off: no "Start your 14-day free trial"', () => {
     renderAt();
-    expect(screen.queryByRole('button', { name: 'Start free beta' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Start your 14-day free trial' })).not.toBeInTheDocument();
   });
 
   it('signed out, Hebrew', async () => {
