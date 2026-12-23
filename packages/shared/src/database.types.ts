@@ -1777,6 +1777,7 @@ export type Database = {
           discount_lines: Json
           discount_minor: number
           first_discount_minor: number
+          form_missing_since: string | null
           google_event_id: string | null
           id: string
           offering_id: string
@@ -1819,6 +1820,7 @@ export type Database = {
           discount_lines?: Json
           discount_minor?: number
           first_discount_minor?: number
+          form_missing_since?: string | null
           google_event_id?: string | null
           id?: string
           offering_id: string
@@ -1861,6 +1863,7 @@ export type Database = {
           discount_lines?: Json
           discount_minor?: number
           first_discount_minor?: number
+          form_missing_since?: string | null
           google_event_id?: string | null
           id?: string
           offering_id?: string

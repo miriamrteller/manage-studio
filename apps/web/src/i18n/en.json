@@ -1338,6 +1338,7 @@
       "enrol_button": "Enrol in class",
       "enrol_new_button": "Enrol new student",
       "cancel_enrolment_button": "Cancel enrolment",
+      "form_not_signed_badge": "Form not signed yet",
       "cancel_enrolment_title": "Cancel enrolment",
       "cancel_enrolment_confirm": "Cancel {{studentName}}'s enrolment in {{className}}? This releases the class slot before payment.",
       "cancel_enrolment_confirm_active": "Cancel {{studentName}}'s enrolment in {{className}}? The place is released and monthly charges stop. Payments already made are not refunded automatically: refund them separately if needed.",
