@@ -281,5 +281,74 @@
     "subject": "Your login email was changed — {studio}",
     "changed": "Your login email for {studio} was changed to <strong>{email}</strong>.",
     "not_you": "If this wasn't you, contact OpalSwift: {help}."
+  },
+  "lead_share": {
+    "standard": {
+      "form_link": "{studio} sent you their enquiry form. Fill it in and they will get back to you.",
+      "class_link": "Thank you for contacting {studio}. Here you can see the classes and sign up.",
+      "booking_link": "Thank you for contacting {studio}. Here you can pick a time that suits you.",
+      "enrol_reminder": "A friendly reminder to enrol at {studio}. It only takes a few minutes.",
+      "enrolment_link": "Please complete the enrolment using the link below.",
+      "card_link": "Thank you for choosing to pay by card each month.",
+      "waiver_link": "Please sign the form using the link below. It only takes a minute.",
+      "quote": "Thank you for getting in touch. Your quote is ready: you can choose add-ons and confirm your booking online.",
+      "payment_link": "Here is your payment link. Thank you!",
+      "contract_link": "Please sign the contract using the link below.",
+      "shop_link": "Your photos from your shoot with {studio} are ready. See them and choose the ones you want here:",
+      "photos_delivered": "{studio} has sent the photos you bought.",
+      "trial_offer": "Thank you for your interest in {studio}. We can't wait to see you!",
+      "class_move": "Any questions? Just reply to this email.",
+      "booking_moved": "Any questions? Just reply to this email."
+    },
+    "greeting_named": "Hello {name},",
+    "greeting": "Hello,",
+    "form_subject": "{studio}: enquiry form",
+    "form_cta": "Open the form",
+    "form_reply": "You can also reply to this email.",
+    "class_line_one": "Class: {list}",
+    "class_line_many": "Classes: {list}",
+    "picked": "Thank you for contacting {studio}. We picked for you: {list}. Here you can see the details and sign up.",
+    "cta_classes": "See the classes",
+    "cta_book": "Book a time",
+    "reply": "Questions? Reply to this email.",
+    "subject_classes": "{studio}: our classes",
+    "subject_book": "{studio}: book a time",
+    "enrol_standard_named": "A friendly reminder to enrol {who} at {studio}. It only takes a few minutes.",
+    "and_join": "{rest} and {last}",
+    "for_line": "For: {who}",
+    "cta_enrol": "Enrol now",
+    "subject_enrol_named": "{studio}: reminder to enrol {who}",
+    "subject_enrol": "{studio}: reminder to enrol",
+    "next_class": "Next class: {when}",
+    "website_iframe_title": "{studio} – enquiry form",
+    "website_subject": "Adding {studio}'s enquiry form to the website",
+    "website_intro": "{studio} would like their enquiry form on the website. This is the code to paste:",
+    "website_steps_title": "How to paste it:",
+    "website_outro": "The form adjusts to the screen size. Questions? Reply to this email.",
+    "website_steps": {
+      "wix": {
+        "1": "In the Wix editor, click Add Elements (+) → Embed Code → Embed HTML.",
+        "2": "Choose \"Code\" and paste the code.",
+        "3": "Drag the box larger so the whole form shows.",
+        "4": "Click Publish."
+      },
+      "wordpress": {
+        "1": "Open the page in the editor.",
+        "2": "Add a \"Custom HTML\" block.",
+        "3": "Paste the code.",
+        "4": "Click Update or Publish."
+      },
+      "squarespace": {
+        "1": "Edit the page and add a Code block (needs a plan that allows Code blocks).",
+        "2": "Paste the code; leave \"Display source\" off.",
+        "3": "Save, then publish the page."
+      },
+      "google_sites": {
+        "1": "Open your site and click Insert → Embed.",
+        "2": "Choose \"Embed code\", paste the code, then Next → Insert.",
+        "3": "Drag the box larger so the whole form shows.",
+        "4": "Click Publish."
+      }
+    }
   }
 }

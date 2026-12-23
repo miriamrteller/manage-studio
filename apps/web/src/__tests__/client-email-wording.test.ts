@@ -7,6 +7,16 @@
 import { describe, expect, it } from 'vitest';
 import { SUPPORTED_LANGUAGES, type Language } from '@shared/i18n/languages';
 import {
+  enrolReminderEmail,
+  enrolStandardTextFor,
+  formLinkEmail,
+  joinChildNames,
+  standardEmailWords,
+  studioLinkEmail,
+  websiteInstructionsEmail,
+} from '@shared/leadShare';
+import { EMAIL_TEXT_KEYS } from '@shared/emailTexts';
+import {
   buildClientDeliveredEmail,
   buildClientPayDirectEmail,
   buildClientProofReminderEmail,
@@ -66,6 +76,8 @@ import {
 } from '../../../../supabase/functions/_shared/collections/build-dunning-email-context.ts';
 
 type Case = { name: string; render: (language: Language) => unknown };
+
+const WORDS = { message: { en: 'Our own words.', he: 'המילים שלנו.' }, signoff: { en: 'Dana', he: 'דנה' } };
 
 /** One case per builder and input variant. Add cases here before moving a builder's wording. */
 const photos = [
@@ -379,6 +391,40 @@ const CASES: Case[] = [
         newEmail: 'new@x.test',
       }),
   },
+  // Lead links (leadShare)
+  { name: 'lead: standard words', render: () => EMAIL_TEXT_KEYS.map((key) => standardEmailWords(key, 'Studio Ray')) },
+  { name: 'lead: enrol standard text', render: () => [enrolStandardTextFor('Studio Ray', 'Maya'), joinChildNames(['Maya'], false), joinChildNames(['Maya', 'Ori', 'Tal'], false), joinChildNames(['Maya', 'Ori', 'Tal'], true)] },
+  ...[null, 'Noa'].flatMap((recipientName) =>
+    [null, WORDS].map((words, n) => ({
+      name: `lead: form link, name ${recipientName}, words ${n}`,
+      render: (language: Language) => formLinkEmail({ studio: 'Studio Ray', recipientName, formUrl: 'https://x.test/form', lang: language, colour: '#123456', words }),
+    })),
+  ),
+  ...(['class_link', 'booking_link'] as const).flatMap((kind) =>
+    [[], ['Ballet 1'], ['Ballet 1', 'Jazz']].flatMap((classNames) =>
+      [null, WORDS].map((words, n) => ({
+        name: `lead: studio link ${kind}, classes ${classNames.length}, words ${n}`,
+        render: () => studioLinkEmail({ studio: 'Studio Ray', recipientName: n ? 'Noa' : null, url: 'https://x.test/classes', kind, lang: 'en', classNames, words }),
+      })),
+    ),
+  ),
+  ...[[], ['Maya'], ['Maya', 'Ori']].flatMap((childNames) =>
+    [null, WORDS].map((words, n) => ({
+      name: `lead: enrol reminder, children ${childNames.length}, words ${n}`,
+      render: () =>
+        enrolReminderEmail({
+          studio: 'Studio Ray',
+          recipientName: n ? 'Noa' : null,
+          url: 'https://x.test/enrol',
+          classNames: n ? ['Ballet 1', 'Jazz'] : ['Ballet 1'],
+          nextClass: n ? { en: 'Thursday 4:30', he: 'יום חמישי 16:30' } : null,
+          stopUrl: n ? 'https://x.test/stop' : null,
+          words,
+          childNames,
+        }),
+    })),
+  ),
+  { name: 'lead: website instructions', render: (language) => websiteInstructionsEmail({ studio: 'Studio Ray', formOrigin: 'https://x.test', lang: language }) },
   // Payment reminders
   {
     name: 'payment: offline instructions block',

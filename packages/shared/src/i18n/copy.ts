@@ -46,3 +46,21 @@ export function copy(language: Language, key: string, vars: Record<string, strin
 export function copyIn(language: Language): (key: string, vars?: Record<string, string | number>) => string {
   return (key, vars) => copy(language, key, vars);
 }
+
+/**
+ * A numbered list of wording ("1", "2", ...) in a language, in order: the first of its
+ * fallback languages that has the list. Empty when none has it.
+ */
+export function copyList(language: Language, key: string): string[] {
+  for (const code of fallbackChain(language)) {
+    let node: string | Tree | undefined = COPY[code];
+    for (const part of key.split('.')) node = typeof node === 'object' && node !== null ? node[part] : undefined;
+    if (node && typeof node === 'object') {
+      return Object.keys(node)
+        .sort((a, b) => Number(a) - Number(b))
+        .map((k) => (node as Tree)[k])
+        .filter((v): v is string => typeof v === 'string');
+    }
+  }
+  return [];
+}
