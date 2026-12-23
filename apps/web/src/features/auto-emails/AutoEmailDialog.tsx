@@ -19,7 +19,7 @@ import {
   type AutoEmailStarter,
   type AutoEmailWords,
 } from '@shared/index';
-import { languageOf, otherLanguage, type Language } from '@shared/i18n/languages';
+import { directionOf, languageOf, otherLanguage, type Language } from '@shared/i18n/languages';
 import { Modal } from '@/components/ui/modal';
 import { Button } from '@/components/ui/button';
 import { FormInput, FormSelect, FormTextarea } from '@/components/ui/form';
@@ -337,7 +337,7 @@ export function AutoEmailDialog({
                 : t(`email_texts.label_${slot}`, { lang: langName(other) });
             const notes = slot === 'subject' ? [] : checkEmailWords(draft.words[slot][lang], lang, slot).filter((w) => w !== 'empty');
             const box = (l: Language, value: string, onChange: (v: string) => void, lbl: string, suffix: string) => (
-              <div dir={l === 'he' ? 'rtl' : 'ltr'} lang={l}>
+              <div dir={directionOf(l)} lang={l}>
                 {slot === 'subject' ? (
                   <FormInput
                     htmlFor={`${id}-${slot}-${suffix}`}
@@ -383,7 +383,7 @@ export function AutoEmailDialog({
                   box(other, draft.words[slot][other], (v) => setOther(slot, v), otherLabel, 'other')
                 ) : (
                   <p
-                    dir={other === 'he' ? 'rtl' : 'ltr'}
+                    dir={directionOf(other)}
                     lang={other}
                     className="whitespace-pre-line rounded border border-dashed bg-muted/40 px-3 py-2 text-sm text-muted-foreground"
                   >

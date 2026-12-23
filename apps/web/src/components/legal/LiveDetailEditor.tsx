@@ -4,6 +4,7 @@ import { Button } from '@/components/ui/button';
 import { DETAIL_TOKEN_RE, liveDetailLabel, liveDetailOptions } from '@/legal/render';
 import type { VerticalId } from '@shared/config/tenant-presets';
 import type { Language } from '@shared/i18n/languages';
+import { directionOf } from '@shared/i18n/languages';
 
 const TOKEN_SPLIT = /(\{\{detail:[a-z_]+\}\})/g;
 const TOKEN_ONE = /^\{\{detail:([a-z_]+)\}\}$/;
@@ -164,7 +165,7 @@ export function LiveDetailEditor(props: {
         contentEditable
         suppressContentEditableWarning
         tabIndex={0}
-        dir={props.language === 'he' ? 'rtl' : 'ltr'}
+        dir={directionOf(props.language)}
         lang={props.language}
         className="form-input min-h-[12rem] w-full whitespace-pre-wrap font-mono text-sm"
         onInput={emit}
