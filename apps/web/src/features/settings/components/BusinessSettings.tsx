@@ -10,6 +10,7 @@ import { useTenantLegalProfile } from '@/legal/useLegalDocument';
 import { profileOf, workModesOf, type WorkModes } from '../lib/workModes';
 import { useIsReleased } from '@/features/whats-new/useEarlyFeatures';
 import { HEALTH_FUND_KEY, fetchSportsFitness } from '@/features/health-fund/service';
+import { BusinessFieldSetting } from './BusinessFieldSetting';
 
 import { queryKeys } from '@/lib/queryKeys';
 /** Active enrolments, so switching classes off can say they keep running. Never blocks. */
@@ -102,6 +103,8 @@ export function BusinessSettings() {
         <h2 id={`${id}-title`} className="text-lg font-semibold text-foreground">{t('settings.business.title')}</h2>
         <p className="text-sm text-muted-foreground">{t('settings.business.intro')}</p>
       </header>
+
+      <BusinessFieldSetting />
 
       <fieldset className="space-y-3">
         <legend className="text-sm font-medium">{t('settings.business.work_legend')}</legend>

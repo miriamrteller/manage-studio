@@ -14,6 +14,7 @@ import { YpaySettingsForm } from './YpaySettingsForm';
 import { TakbullTestingForm } from './TakbullTestingForm';
 import { PlatformPlanSection } from './PlatformPlanSection';
 import { TakbullOpenAccountForm } from './TakbullOpenAccountForm';
+import { CardPaymentsSettingsCard } from '@/features/card-payments/CardPaymentsSettingsCard';
 import { tenantUsesBundledPayments } from '@/lib/tenantProviderRouting';
 import { BUNDLED_PAYMENTS_SETUP_PATH } from '@/lib/bundledProviderUi';
 import { friendlyError } from '@/lib/userError';
@@ -39,6 +40,7 @@ export function PaymentSettingsForm() {
     <div className="space-y-8">
       <PlatformPlanSection />
       <PaymentSettingsBody />
+      <CardPaymentsSettingsCard />
       <PayWaysSetting />
       <TermPricingSetting />
       <BitPaymentSetting />

@@ -14,7 +14,7 @@ import { hostedFormHash } from './hostedForm';
 import { vatSplitFromDocument } from '@shared/vat';
 import './demo.css';
 import { localeFor } from '@shared/format';
-import { languageOf } from '@shared/i18n/languages';
+import { directionOf, languageOf } from '@shared/i18n/languages';
 
 const COPY = {
   en: {
@@ -202,7 +202,7 @@ export function DemoBar() {
 
   return (
     <>
-      <div className="demo-bar" role="region" aria-label="Demo controls" dir={lang === 'he' ? 'rtl' : 'ltr'}>
+      <div className="demo-bar" role="region" aria-label="Demo controls" dir={directionOf(lang)}>
         <p className="demo-bar__note">
           <span className="demo-bar__badge">DEMO</span>
           {c.banner}
@@ -234,7 +234,7 @@ export function DemoBar() {
       </div>
 
       {outboxOpen && (
-        <div className="demo-panel" role="dialog" aria-label={c.outbox} dir={lang === 'he' ? 'rtl' : 'ltr'}>
+        <div className="demo-panel" role="dialog" aria-label={c.outbox} dir={directionOf(lang)}>
           <div className="demo-panel__head">
             <h2>{c.outbox}</h2>
             <button type="button" className="demo-btn" onClick={() => setOutboxOpen(false)}>{c.close}</button>
@@ -311,7 +311,7 @@ export function DemoBar() {
 
       {invoice && (
         <div className="demo-modal" role="dialog" aria-modal="true" aria-label={offlineReceipt ? c.receiptTitle : c.invoiceTitle}>
-          <div className="demo-modal__inner demo-invoice" dir={lang === 'he' ? 'rtl' : 'ltr'}>
+          <div className="demo-modal__inner demo-invoice" dir={directionOf(lang)}>
             <div className="demo-panel__head">
               <h2>{offlineReceipt ? c.receiptTitle : c.invoiceTitle} #{invoice.number}</h2>
               <button type="button" className="demo-btn" onClick={closeInvoice}>{c.close}</button>

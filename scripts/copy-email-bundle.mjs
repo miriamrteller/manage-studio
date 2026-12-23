@@ -61,3 +61,4 @@ await import(pathToFileURL(join(dirname(fileURLToPath(import.meta.url)), 'build-
 await import(pathToFileURL(join(dirname(fileURLToPath(import.meta.url)), 'build-admin-announcement-email-shells.mjs')).href);
 await import(pathToFileURL(join(dirname(fileURLToPath(import.meta.url)), 'build-photographer-email-shells.mjs')).href);
 await import(pathToFileURL(join(dirname(fileURLToPath(import.meta.url)), 'build-waiver-reminder-email-shells.mjs')).href);
+await import(pathToFileURL(join(dirname(fileURLToPath(import.meta.url)), 'build-notice-email-shells.mjs')).href);
