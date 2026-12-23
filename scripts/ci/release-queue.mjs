@@ -5,7 +5,8 @@
  * waits its turn. These rules keep that safe:
  *
  *   live                     the commit that is live on prod: the newest (by git
- *                            history) of the successful production deployments
+ *                            history) of the deploy-prod runs that deployed every
+ *                            part (website-only, skipped, dry or half-done runs never count)
  *   decide <release> [live]  "deploy", or "included" when <release> is already in
  *                            what is live (prod never goes backwards)
  *   wait-turn <run-id>       exit 0 when this run may queue its deploy; prints why
@@ -36,6 +37,23 @@ export function newestByHistory(shas, isAncestor) {
     if (best === null || (sha !== best && isAncestor(best, sha))) best = sha;
   }
   return best;
+}
+
+/**
+ * The commits that are fully live: deploy-prod runs whose deploy job passed "Every part of
+ * the release went out". GitHub's "production" deployments can't be used: deploy-marketing,
+ * deploy-web, backups and db-health record them too, and a deploy-prod run that skipped
+ * (already included), a dry run, or a release that failed half way records one as well.
+ */
+export const FULL_RELEASE_STEP = 'Every part of the release went out';
+export function fullyDeployed(runs) {
+  return runs
+    .filter((r) =>
+      (r.jobs ?? []).some(
+        (j) => j.name === 'deploy' && (j.steps ?? []).some((st) => st.name === FULL_RELEASE_STEP && st.conclusion === 'success'),
+      ),
+    )
+    .map((r) => r.head_sha);
 }
 
 /** "included" when the release is the live commit or an ancestor of it: deploying it would go backwards. */
@@ -98,13 +116,8 @@ const known = (sha) => {
 };
 
 function liveSha() {
-  const deployments = json(`repos/${repo()}/deployments?environment=production&per_page=50`);
-  const ok = [];
-  for (const d of deployments) {
-    const state = json(`repos/${repo()}/deployments/${d.id}/statuses?per_page=1`)[0]?.state;
-    if (state === 'success' && known(d.sha)) ok.push(d.sha);
-  }
-  return newestByHistory(ok, isAncestor);
+  const runs = runsOf('deploy-prod.yml', 'success').map(withJobs);
+  return newestByHistory(fullyDeployed(runs).filter(known), isAncestor);
 }
 
 function runsOf(workflow, status) {
