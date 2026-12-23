@@ -9,7 +9,7 @@ ownStory: true
 
 A new client is filling in your sign-up on their phone. Details, done. Forms, signed. They press Pay, and up comes a screen: create an account, choose a password.
 
-That's the moment the phone goes back in the bag.
+That's the moment the phone goes back in the bag. It's not just a feeling: in a large study of online shoppers, [18% of shoppers who gave up at checkout](https://baymard.com/blog/cart-abandonment-rate) said it was because "the site wanted me to create an account".
 
 I found exactly that step in OpalSwift's own sign-up. Right where a client was about to pay me. Of all the places to get in someone's way.
 
@@ -22,3 +22,7 @@ Every step in a sign-up is a place where a client can drift off. The one just be
 Your client came to pay you. Let them.
 
 Miriam, founder of OpalSwift
+
+## Sources
+
+- [Cart abandonment statistics, Baymard Institute](https://baymard.com/blog/cart-abandonment-rate)

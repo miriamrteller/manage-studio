@@ -7,7 +7,7 @@ publish: 2026-12-23 16:04
 ownStory: true
 ---
 
-You might remember the friend with all the spreadsheets. She's a photographer, and her business lived in five places: a sheet for clients, one for shoots, one for income, one for expenses, and an online gallery service that knew nothing about any of them.
+You might remember the friend with all the spreadsheets. She's a photographer, and her business lived in five places: a sheet for clients, one for shoots, one for income, one for expenses, and an online gallery service that knew nothing about any of them. Five places that never check each other, and spreadsheets are famously fragile: in recent audits of real business spreadsheets, researchers [found errors in most of them](https://arxiv.org/pdf/0802.3457).
 
 She didn't retype a thing. Here's how it came together.
 
@@ -26,3 +26,7 @@ None of this was built just for her. Every piece works for any business that run
 Five places became one, and not a single line was retyped.
 
 Miriam, founder of OpalSwift
+
+## Sources
+
+- [Spreadsheet Errors: What We Know. What We Think We Can Do, Raymond Panko](https://arxiv.org/pdf/0802.3457)

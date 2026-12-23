@@ -17,9 +17,9 @@ Here's what that looks like on an ordinary day.
 
 **Buttons say what they do.** "Send pay link." "Record a payment." "Send gallery." Nothing to decode.
 
-**It's built for everyone.** Every time the screens change, automatic tests check the pages your clients use, in English and Hebrew, for serious accessibility problems and for colour contrast. Other tests check that it all works by keyboard, that every field has a label, and that a screen reader can find its way round.
+**It's built for everyone.** Every time the screens change, automatic tests check the pages your clients use, in English and Hebrew, for serious accessibility problems and for [colour contrast](https://www.w3.org/wai/wcag22/understanding/contrast-minimum.html). Other tests check that it all works by keyboard, that every field has a label, and that a screen reader can find its way round.
 
-**Your colours stay readable.** Pick your own brand colour and OpalSwift works out the shades, so text on it can still be read.
+**Your colours stay readable.** Pick your own brand colour and OpalSwift works out the shades, so text on it still meets the [4.5 to 1 contrast](https://www.w3.org/wai/wcag22/understanding/contrast-minimum.html) that accessibility guidelines ask for.
 
 Am I a perfectionist? Maybe. But it's often the smallest details that make the biggest difference. Take setting up. Whatever OpalSwift can work out is already filled in and tucked under "Details we filled in for you". Want to change something? Open it. Happy as it is? Leave it closed and carry on.
 
@@ -28,3 +28,7 @@ I don't have it all right. Nobody does. So if anything in OpalSwift ever made yo
 The best compliment a screen can get is that nobody notices it.
 
 Miriam, founder of OpalSwift
+
+## Sources
+
+- [Contrast (Minimum), Web Content Accessibility Guidelines 2.2, W3C](https://www.w3.org/wai/wcag22/understanding/contrast-minimum.html)
