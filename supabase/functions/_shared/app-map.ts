@@ -7148,9 +7148,21 @@ export const APP_PAGES: Record<string, AppPage> = {
     ]
    },
    {
+    "part": "Reminder email settings",
+    "en": [
+     "Reminders",
+     "Sent for you automatically, in your client's language. Switch off any you don't want, or change their words."
+    ],
+    "he": [
+     "תזכורות",
+     "נשלחות בשבילכם אוטומטית, בשפה של הלקוח. אפשר לכבות כל אחת או לשנות את הנוסח."
+    ]
+   },
+   {
     "part": "Automatic email settings",
     "en": [
      "Emails your clients get automatically, in your studio's language. Switch off any you don't want.",
+     "Write your own words. The greeting with their name, the quote details, the total and the button are added for you.",
      "Review link",
      "Where clients leave a review, for example your Google reviews link. Without a link, this email isn't sent.",
      "Enter a full link starting with https://",
@@ -7158,6 +7170,7 @@ export const APP_PAGES: Record<string, AppPage> = {
     ],
     "he": [
      "מיילים שהלקוחות מקבלים אוטומטית, בשפת הסטודיו. אפשר לכבות כל מייל שלא צריך.",
+     "כתבו במילים שלכם. הפנייה בשם, פרטי ההצעה, הסכום והכפתור נוספים בשבילכם.",
      "קישור לחוות דעת",
      "המקום שבו לקוחות כותבים חוות דעת, למשל הקישור לביקורות שלכם בגוגל. בלי קישור, המייל הזה לא נשלח.",
      "יש להזין קישור מלא שמתחיל ב-https://",
@@ -7285,6 +7298,15 @@ export const APP_PAGES: Record<string, AppPage> = {
      "חזרה לטקסט הרגיל שלנו",
      "נשמר כשלוחצים על שליחה, ומשמש בכל פעם ששולחים את האימייל הזה.",
      "לא הצלחנו לשמור את הטקסט. נסו שוב."
+    ]
+   },
+   {
+    "part": "Automatic email words",
+    "en": [
+     "Saved when you press Save, and used every time this email is sent automatically."
+    ],
+    "he": [
+     "נשמר כשלוחצים על שמירה, ומשמש בכל פעם שהמייל נשלח אוטומטית."
     ]
    },
    {
@@ -8277,6 +8299,7 @@ export const APP_PAGES: Record<string, AppPage> = {
     "en": [
      "Automatic emails",
      "Emails your clients get automatically, in your studio's language. Switch off any you don't want.",
+     "Write your own words. The greeting with their name, the quote details, the total and the button are added for you.",
      "Review link",
      "Where clients leave a review, for example your Google reviews link. Without a link, this email isn't sent.",
      "Enter a full link starting with https://",
@@ -8285,6 +8308,7 @@ export const APP_PAGES: Record<string, AppPage> = {
     "he": [
      "מיילים אוטומטיים",
      "מיילים שהלקוחות מקבלים אוטומטית, בשפת הסטודיו. אפשר לכבות כל מייל שלא צריך.",
+     "כתבו במילים שלכם. הפנייה בשם, פרטי ההצעה, הסכום והכפתור נוספים בשבילכם.",
      "קישור לחוות דעת",
      "המקום שבו לקוחות כותבים חוות דעת, למשל הקישור לביקורות שלכם בגוגל. בלי קישור, המייל הזה לא נשלח.",
      "יש להזין קישור מלא שמתחיל ב-https://",
@@ -8374,6 +8398,15 @@ export const APP_PAGES: Record<string, AppPage> = {
      "לא הצלחנו לכתוב את ה… כרגע, אז נשאר הטקסט הקודם. אפשר לשנות אותו בעצמכם.",
      "חזרה לטקסט הרגיל שלנו",
      "נשמר כשלוחצים על שליחה, ומשמש בכל פעם ששולחים את האימייל הזה."
+    ]
+   },
+   {
+    "part": "Automatic email words",
+    "en": [
+     "Saved when you press Save, and used every time this email is sent automatically."
+    ],
+    "he": [
+     "נשמר כשלוחצים על שמירה, ומשמש בכל פעם שהמייל נשלח אוטומטית."
     ]
    }
   ]

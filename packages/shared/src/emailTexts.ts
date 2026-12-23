@@ -29,6 +29,10 @@ export const EMAIL_TEXT_KEYS = [
   'trial_offer',
   'class_move',
   'booking_moved',
+  // Automatic emails (owner, 23 Dec 2026): their words are edited in Notifications › Automatic emails.
+  'most_paid_line',
+  'appointment_reminder',
+  'quote_nudge',
 ] as const;
 export type EmailTextKey = (typeof EMAIL_TEXT_KEYS)[number];
 

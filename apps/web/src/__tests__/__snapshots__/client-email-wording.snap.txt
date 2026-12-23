@@ -4398,6 +4398,39 @@ hello@opalswift.com
     "he": ""
   }
 }
+[15]
+{
+  "message": {
+    "en": "Most families in this class have already paid.",
+    "he": "רוב המשפחות בחוג כבר שילמו."
+  },
+  "signoff": {
+    "en": "",
+    "he": ""
+  }
+}
+[16]
+{
+  "message": {
+    "en": "A quick reminder about your appointment tomorrow. We look forward to seeing you!",
+    "he": "תזכורת קטנה: התור שלכם מחר. מחכים לראות אתכם!"
+  },
+  "signoff": {
+    "en": "",
+    "he": ""
+  }
+}
+[17]
+{
+  "message": {
+    "en": "We wanted to make sure our quote reached you. If it suits you, you can approve it online with the button below. If you have any questions, we'd be glad to answer them.",
+    "he": "רצינו לוודא שהצעת המחיר שלנו הגיעה אליכם. אם היא מתאימה לכם, אפשר לאשר אותה באתר בכפתור למטה. אם יש שאלות, נשמח לענות."
+  },
+  "signoff": {
+    "en": "",
+    "he": ""
+  }
+}
 
 ===== lead: standard words [he]
 [0]
@@ -4559,6 +4592,39 @@ hello@opalswift.com
   "message": {
     "en": "Any questions? Just reply to this email.",
     "he": "יש שאלות? אפשר פשוט להשיב למייל הזה."
+  },
+  "signoff": {
+    "en": "",
+    "he": ""
+  }
+}
+[15]
+{
+  "message": {
+    "en": "Most families in this class have already paid.",
+    "he": "רוב המשפחות בחוג כבר שילמו."
+  },
+  "signoff": {
+    "en": "",
+    "he": ""
+  }
+}
+[16]
+{
+  "message": {
+    "en": "A quick reminder about your appointment tomorrow. We look forward to seeing you!",
+    "he": "תזכורת קטנה: התור שלכם מחר. מחכים לראות אתכם!"
+  },
+  "signoff": {
+    "en": "",
+    "he": ""
+  }
+}
+[17]
+{
+  "message": {
+    "en": "We wanted to make sure our quote reached you. If it suits you, you can approve it online with the button below. If you have any questions, we'd be glad to answer them.",
+    "he": "רצינו לוודא שהצעת המחיר שלנו הגיעה אליכם. אם היא מתאימה לכם, אפשר לאשר אותה באתר בכפתור למטה. אם יש שאלות, נשמח לענות."
   },
   "signoff": {
     "en": "",
