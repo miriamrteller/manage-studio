@@ -12,7 +12,7 @@ interface PaymentReminderEmailProps {
     invoiceId?: string;
     /**
      * Language (REQUIRED) - For i18n and direction computation
-     * Direction computed in BaseEmailTemplate: language === 'he' ? 'rtl' : 'ltr'
+     * Direction computed in BaseEmailTemplate from the language list (directionOf)
      */
     language: Language;
     /**

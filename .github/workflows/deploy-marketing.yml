@@ -3,9 +3,12 @@
 # Source: apps/marketing/public (static files) + apps/marketing/functions
 # (Pages Functions; the contact form posts to /api/contact).
 #
-# Two ways in:
+# Three ways in:
 #   - automatically on a push to main that touches apps/marketing/**
 #   - Actions → deploy-marketing → Run workflow
+#   - on a schedule, so blog articles go live on their day (08:00 and 18:00
+#     Israel time). A scheduled run deploys only when an article became due in
+#     the last two hours; otherwise it stops after the check (about 30 seconds).
 #
 # The deploy job uses environment "production": the owner approves it.
 # Secrets (same as deploy-web): CLOUDFLARE_API_TOKEN, CLOUDFLARE_ACCOUNT_ID.
@@ -22,6 +25,10 @@ name: deploy-marketing
 
 on:
   workflow_dispatch:
+  # 05:05, 06:05, 15:05 and 16:05 UTC: just after 08:00 and 18:00 in Israel,
+  # in both winter (UTC+2) and summer (UTC+3) time.
+  schedule:
+    - cron: "5 5,6,15,16 * * *"
   push:
     branches: [main]
     paths:
@@ -43,6 +50,8 @@ jobs:
   check:
     runs-on: ubuntu-latest
     timeout-minutes: 5
+    outputs:
+      deploy: ${{ github.event_name != 'schedule' || steps.due.outputs.due == 'true' }}
     steps:
       - uses: actions/checkout@v4
       - name: Contact-form function must be in git
@@ -60,12 +69,23 @@ jobs:
           node-version: "22"
           cache: "pnpm"
       - run: pnpm install --frozen-lockfile --filter @opalswift/marketing
-      - name: Function and legal-page tests
+      - name: Function, legal-page and blog tests
         working-directory: apps/marketing
         run: node --test test/*.test.mjs
+      - name: Blog articles pass their checks
+        working-directory: apps/marketing
+        run: node scripts/build-blog.mjs --check
+      # Scheduled runs only: deploy if an article went live in the last 2 hours
+      # (wide enough for GitHub's schedule delays; a second deploy is harmless).
+      - name: Did a blog article become due?
+        id: due
+        if: github.event_name == 'schedule'
+        working-directory: apps/marketing
+        run: node scripts/build-blog.mjs --due-within=120
 
   deploy:
     needs: check
+    if: needs.check.outputs.deploy == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 15
     environment: production
@@ -152,6 +172,13 @@ jobs:
             exit 1
           fi
           echo "RESEND_API_KEY is set on the Pages project."
+
+      # Writes only the articles whose time has come (Israel time); the rest
+      # stay in git until a later deploy. Not committed.
+      - name: Build the blog
+        if: steps.gate.outputs.ready == 'true'
+        working-directory: apps/marketing
+        run: node scripts/build-blog.mjs
 
       - name: Stamp release id
         if: steps.gate.outputs.ready == 'true'

@@ -5,6 +5,7 @@ import { Button } from '@/components/ui/button';
 import { FormTextarea } from '@/components/ui/form';
 import type { EditableEmail } from './useEditableEmail';
 import type { Language } from '@shared/i18n/languages';
+import { directionOf } from '@shared/i18n/languages';
 
 /**
  * "Edit email text" in a send window (owner, 17 Dec 2026). Two boxes, in the language the studio
@@ -48,7 +49,7 @@ export function EditEmailSection({
             const otherText = ed.shown[slot][ed.other];
             return (
               <div key={slot} className="space-y-1">
-                <div dir={ed.lang === 'he' ? 'rtl' : 'ltr'} lang={ed.lang}>
+                <div dir={directionOf(ed.lang)} lang={ed.lang}>
                   <FormTextarea
                     htmlFor={`${id}-${slot}`}
                     label={t(`email_texts.label_${slot}`, { lang: langName(ed.lang) })}
@@ -72,7 +73,7 @@ export function EditEmailSection({
                     {t(ed.ownOther[slot] ? 'email_texts.other_yours' : 'email_texts.other_written', { lang: langName(ed.other) })}
                   </p>
                   {changingOther[slot] ? (
-                    <div dir={ed.other === 'he' ? 'rtl' : 'ltr'} lang={ed.other}>
+                    <div dir={directionOf(ed.other)} lang={ed.other}>
                       <FormTextarea
                         htmlFor={`${id}-${slot}-other`}
                         label={t(`email_texts.label_${slot}`, { lang: langName(ed.other) })}
@@ -86,7 +87,7 @@ export function EditEmailSection({
                     </div>
                   ) : (
                     <p
-                      dir={ed.other === 'he' ? 'rtl' : 'ltr'}
+                      dir={directionOf(ed.other)}
                       lang={ed.other}
                       className="whitespace-pre-line rounded border border-dashed bg-muted/40 px-3 py-2 text-sm text-muted-foreground"
                     >

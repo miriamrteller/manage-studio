@@ -8,6 +8,8 @@ import { fetchTenantLegalProfile } from '@/legal/useLegalDocument';
 import type { Language } from '@shared/i18n/languages';
 
 import { queryKeys } from '@/lib/queryKeys';
+import { directionOf } from '@shared/i18n/languages';
+
 const LANGS = ['en', 'he'] as const;
 
 /** What the lawyer should check (cover page), always in both languages. */
@@ -103,7 +105,7 @@ export default function LegalPackPrintPage() {
       </header>
       <section aria-label={COVER.en.title}>
         {LANGS.map((lang) => (
-          <div key={lang} dir={lang === 'he' ? 'rtl' : 'ltr'} lang={lang} className="mt-6">
+          <div key={lang} dir={directionOf(lang)} lang={lang} className="mt-6">
             <h1 className="text-2xl font-bold">{COVER[lang].title}</h1>
             <p className="mt-2 text-sm">{COVER[lang].intro}</p>
             <ol className="mt-3 list-decimal space-y-1 ps-5 text-sm">
@@ -125,7 +127,7 @@ export default function LegalPackPrintPage() {
           <section
             key={`${section.id}-${lang}`}
             className="legal-pack-break mt-10"
-            dir={lang === 'he' ? 'rtl' : 'ltr'}
+            dir={directionOf(lang)}
             lang={lang}
             aria-label={`${section.title[lang]} (${lang === 'he' ? 'עברית' : 'English'})`}
           >

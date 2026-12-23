@@ -1,7 +1,8 @@
 // @vitest-environment jsdom
 /**
- * The public enquiry form ends with a small "Powered by OpalSwift" link to the
- * marketing site, opening in a new tab.
+ * The enquiry form embedded on a studio's own website ends with a small "Powered by
+ * OpalSwift" link to the marketing site, opening in a new tab. On the studio's OpalSwift
+ * pages the page footer carries it instead, so the form doesn't show it twice.
  * Run: pnpm -C apps/web test inquiry-powered-by.test.tsx
  */
 import { afterEach, describe, it, expect, vi } from 'vitest';
@@ -29,12 +30,12 @@ vi.mock('@/components/PrivacyNotice', () => ({ PrivacyNotice: () => null }));
 import i18n from '@/i18n/i18n';
 import { InquiryForm } from '@/features/crm/components/InquiryForm';
 
-function renderForm() {
+function renderForm(embedded = true) {
   return render(
     <I18nextProvider i18n={i18n}>
       <QueryClientProvider client={new QueryClient()}>
         <MemoryRouter>
-          <InquiryForm />
+          <InquiryForm embedded={embedded} />
         </MemoryRouter>
       </QueryClientProvider>
     </I18nextProvider>,
@@ -57,5 +58,15 @@ describe('Powered by OpalSwift', () => {
     await i18n.changeLanguage('he');
     renderForm();
     expect(screen.getByRole('link', { name: /מופעל על ידי OpalSwift/ })).toBeTruthy();
+  });
+
+  it('shows the OpalSwift logo with alt text', () => {
+    renderForm();
+    expect(screen.getByRole('img', { name: 'OpalSwift logo' })).toBeTruthy();
+  });
+
+  it('leaves it to the page footer when not embedded', () => {
+    renderForm(false);
+    expect(screen.queryByRole('link', { name: /Powered by OpalSwift/ })).toBeNull();
   });
 });

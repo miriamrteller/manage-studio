@@ -26,6 +26,7 @@ export const queryKeys = {
   bookForClientPeople: key('book-for-client-people'),
   bookingLateCancelHours: key('bookingLateCancelHours'),
   bookingSettings: key('bookingSettings'),
+  cardPayments: key('card-payments'),
   checkoutBootstrap: key('checkout-bootstrap'),
   checkoutIntent: key('checkout-intent'),
   classCards: key('class-cards'),

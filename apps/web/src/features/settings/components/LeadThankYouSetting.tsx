@@ -1,7 +1,7 @@
 import { useEffect, useId, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useLanguagesLoaded } from '@/i18n/useLanguagesLoaded';
-import { SUPPORTED_LANGUAGES } from '@shared/i18n/languages';
+import { directionOf, SUPPORTED_LANGUAGES } from '@shared/i18n/languages';
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { Button } from '@/components/ui/button';
 import { FormInput, FormTextarea } from '@/components/ui/form';
@@ -111,7 +111,7 @@ export function LeadThankYouSetting() {
       </p>
       <div className="grid gap-4 md:grid-cols-2">
         {(['en', 'he'] as const).map((lng) => (
-          <div key={lng} className="space-y-2" dir={lng === 'he' ? 'rtl' : 'ltr'} lang={lng}>
+          <div key={lng} className="space-y-2" dir={directionOf(lng)} lang={lng}>
             <FormInput
               htmlFor={`${id}-subject-${lng}`}
               label={t(`settings.lead_thank_you.subject_${lng}`)}

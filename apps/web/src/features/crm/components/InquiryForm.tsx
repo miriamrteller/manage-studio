@@ -5,7 +5,7 @@ import { useTranslation } from 'react-i18next';
 import { ConsentCheckboxes } from '@/components/legal/ConsentCheckboxes';
 import { PrivacyNotice } from '@/components/PrivacyNotice';
 import { Button } from '@/components/ui/button';
-import { OPALSWIFT_SITE_URL } from '@/lib/opalswiftSite';
+import { PoweredByOpalSwift } from '@/components/PoweredByOpalSwift';
 import { useCaptcha } from '@/components/captcha/useCaptcha';
 import { useTenant } from '@/hooks/useTenant';
 import { useFillWhenEmpty, useSignedInPrefill } from '@/hooks/useSignedInPrefill';
@@ -18,7 +18,7 @@ import { validateLeadAnswers, type NamedFormPublic } from '@shared/index';
 import { useLeadFormQuestions } from '../hooks/useLeadFormQuestions';
 import { LeadQuestionFields } from './LeadQuestionFields';
 import { useBookableOfferings } from '@/features/home/useBookableOfferings';
-import type { Language } from '@shared/i18n/languages';
+import { pickText, type Language } from '@shared/i18n/languages';
 // Only after "Yes" to a free trial: the signing step loads then, not with the form.
 const TrialWaiver = lazy(() => import('./TrialWaiver').then((m) => ({ default: m.TrialWaiver })));
 
@@ -176,8 +176,8 @@ export function InquiryForm({
     }
   };
 
-  const namedTitle = namedForm ? (lang === 'he' ? namedForm.title_he || namedForm.title_en : namedForm.title_en || namedForm.title_he) : null;
-  const namedIntro = namedForm ? (lang === 'he' ? namedForm.intro_he || namedForm.intro_en : namedForm.intro_en || namedForm.intro_he) : null;
+  const namedTitle = namedForm ? pickText({ en: namedForm.title_en, he: namedForm.title_he }, lang) : null;
+  const namedIntro = namedForm ? pickText({ en: namedForm.intro_en, he: namedForm.intro_he }, lang) : null;
   const wrapper = embedded ? 'w-full max-w-lg mx-auto p-4 space-y-6' : 'max-w-lg mx-auto py-8 px-4 space-y-6';
 
   if (status === 'sent') {
@@ -347,17 +347,8 @@ export function InquiryForm({
         </Button>
       </form>
 
-      <p className="text-center text-xs text-muted-foreground">
-        <a
-          href={OPALSWIFT_SITE_URL}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="underline-offset-2 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2"
-        >
-          {t('pages.crm.inquire.powered_by')}
-          <span className="sr-only"> {t('pages.crm.inquire.powered_by_new_tab')}</span>
-        </a>
-      </p>
+      {/* On the studio's own pages the page footer carries it; an embedded form has no footer. */}
+      {embedded && <PoweredByOpalSwift className="text-center text-muted-foreground" />}
     </div>
   );
 }
