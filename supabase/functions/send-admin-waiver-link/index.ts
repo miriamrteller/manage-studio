@@ -143,9 +143,12 @@ Deno.serve(withMonitoring("send-admin-waiver-link", async (req) => {
     }
 
     const waiverDeadline = engagement.waiver_deadline as string | null;
-    const expireAt = waiverDeadline
-      ? Math.floor(new Date(waiverDeadline).getTime() / 1000)
-      : Math.floor(Date.now() / 1000) + 7 * 24 * 3600;
+    // The link lasts until the form deadline, or 7 days when there is none or it has already
+    // passed. Bug 23 Dec 2026: a link sent after the deadline (before the 6-hourly job had kept
+    // the paid place) was already expired when the parent opened it.
+    const nowSec = Math.floor(Date.now() / 1000);
+    const deadlineSec = waiverDeadline ? Math.floor(new Date(waiverDeadline).getTime() / 1000) : 0;
+    const expireAt = deadlineSec > nowSec ? deadlineSec : nowSec + 7 * 24 * 3600;
 
     const wt = await signWaiverToken(service, {
       eid: engagement.id as string,
@@ -206,7 +209,8 @@ Deno.serve(withMonitoring("send-admin-waiver-link", async (req) => {
               recipientName: guardianName,
               className,
               signUrl,
-              deadlineDate: waiverDeadline ?? undefined,
+              // Never a date that has already passed.
+              deadlineDate: deadlineSec > nowSec ? (waiverDeadline ?? undefined) : new Date(expireAt * 1000).toISOString(),
               isUrgent: false,
               // The studio's own words, in the client's language (owner, 17 Dec 2026).
               ownMessage: own.message,

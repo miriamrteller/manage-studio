@@ -34,6 +34,12 @@ by hand. It can also set `CRM_INGEST_SECRET` on the worker and prod Supabase in
 one run. `CRM_INGEST_URL` in `wrangler.jsonc` is the **prod** function;
 `scripts/check-config.mjs` refuses anything else.
 
+Mail to any other address with no Email Routing rule of its own is forwarded
+to `FORWARD_UNROUTED_TO` (a verified destination address), so it is never
+silently lost. Its value lives only in the GitHub `production` secret
+`UNROUTED_MAIL_FORWARD_TO`; each deploy-lead-email run sets it on the worker.
+Without it, the worker logs an error for each lost email.
+
 Owner steps (catch-all binding, first run, test email):
 [docs/deployment/LEAD-EMAIL.md](../../docs/deployment/LEAD-EMAIL.md).
 

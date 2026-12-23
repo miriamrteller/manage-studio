@@ -12,14 +12,14 @@ import {
 } from '@/lib/tenantProviderRouting';
 import { canChoosePaymentProvider } from '@shared/providerPairing';
 import { useTenantHasPayment } from '../hooks/useTenantHasPayment';
-import { GrowSettingsForm } from './GrowSettingsForm';
 import { IcountSettingsForm } from './IcountSettingsForm';
 import { Invoice4uSettingsForm } from './Invoice4uSettingsForm';
 
 function BundledProviderForm({ slug }: { slug: BundledPaymentProviderSlug }) {
   switch (slug) {
     case 'grow':
-      return <GrowSettingsForm embedded />;
+      // Grow is not used any more (owner 23 Dec 2026); its settings form was removed.
+      return null;
     case 'icount':
       return <IcountSettingsForm embedded />;
     case 'invoice4u':

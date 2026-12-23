@@ -1,7 +1,7 @@
 import { formDocumentForStudio } from "./email-dist/legal/signed-template.js";
 import { applyEnrolmentConfirmationShell, ENROLMENT_CONFIRMATION_SHELLS, type EnrolmentConfirmationVariant } from "./enrolment-confirmation-email-shells/generated.ts";
 import { applyEmailBrand } from "./email-brand.ts";
-import { insertBeforeParagraph, isHttpLink, signInBlockHtml } from "./sign-in-email-block.ts";
+import { insertBeforeParagraph, isHttpLink, replaceParagraphText, signInBlockHtml } from "./sign-in-email-block.ts";
 import {
   EMAIL_TEMPLATE_NAMES,
   getEmailStrings,
@@ -39,6 +39,8 @@ export interface RenderEnrolmentConfirmationInput {
   /** 3-day sign-in link to the client's page (client-login.ts). Unset: no button. */
   signInUrl?: string;
   deadlineDate?: string;
+  /** The studio's own words (emailTexts enrolment_confirmation): in place of "Please contact us ...". */
+  words?: { message?: string | null; signoff?: string | null };
   primaryColor: string;
   accentColor: string;
 }
@@ -67,6 +69,16 @@ export function insertSignInBlock(
     note,
     signInBlockHtml({ body, cta, url: params.signInUrl, color: params.primaryColor }),
   );
+}
+
+/** The studio's message in place of our "Please contact us" line, then its sign-off. */
+function withOwnWords(html: string, language: Language, words: RenderEnrolmentConfirmationInput["words"]): string {
+  const message = words?.message?.trim();
+  const signoff = words?.signoff?.trim();
+  if (!message && !signoff) return html;
+  const note = str(getEmailStrings(language, EMAIL_TEMPLATE_NAMES.ENROLMENT_CONFIRMATION).confirmation_note);
+  if (!note) return html;
+  return replaceParagraphText(html, note, [message || note, signoff].filter(Boolean).join("\n\n"));
 }
 
 function formatDeadline(deadlineDate: string | undefined, language: Language): string | undefined {
@@ -147,7 +159,7 @@ export function renderEnrolmentConfirmationHtml(input: RenderEnrolmentConfirmati
     signInUrl: input.signInUrl,
     primaryColor: input.primaryColor,
   });
-  return applyEmailBrand(withSignIn, input.primaryColor, input.accentColor);
+  return applyEmailBrand(withOwnWords(withSignIn, lang, input.words), input.primaryColor, input.accentColor);
 }
 
 export function buildEnrolmentConfirmationSubject(
