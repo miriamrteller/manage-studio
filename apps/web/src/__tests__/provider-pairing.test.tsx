@@ -111,10 +111,10 @@ describe('Settings → How customers pay', () => {
 describe('Settings → unfinished payment providers (iCount, Tranzila)', () => {
   it('are not offered as a new choice, but a studio already on one still sees it', async () => {
     const { onlinePaymentChoices } = await import('../features/settings/components/OfflinePaymentsSettingsForm');
-    expect(onlinePaymentChoices('grow')).toEqual(['grow', 'invoice4u', 'ypay']);
-    expect(onlinePaymentChoices('offline')).toEqual(['grow', 'invoice4u', 'ypay']);
-    expect(onlinePaymentChoices('icount')).toEqual(['grow', 'icount', 'invoice4u', 'ypay']);
-    expect(onlinePaymentChoices('tranzila')).toEqual(['grow', 'invoice4u', 'ypay', 'tranzila']);
+    expect(onlinePaymentChoices('grow')).toEqual(['takbull', 'ypay', 'grow']);
+    expect(onlinePaymentChoices('offline')).toEqual(['takbull', 'ypay']);
+    expect(onlinePaymentChoices('icount')).toEqual(['takbull', 'ypay', 'icount']);
+    expect(onlinePaymentChoices('tranzila')).toEqual(['takbull', 'ypay', 'tranzila']);
   });
 
   it('labels a saved unfinished provider as not finished', () => {
@@ -123,7 +123,38 @@ describe('Settings → unfinished payment providers (iCount, Tranzila)', () => {
     const options = Array.from(
       (screen.getByLabelText('settings.payments.provider') as HTMLSelectElement).options,
     ).map((o) => o.value);
-    expect(options).toEqual(['grow', 'icount', 'invoice4u', 'ypay']);
+    expect(options).toEqual(['takbull', 'ypay', 'icount']);
     expect(screen.getByRole('option', { name: 'settings.offline_payments.provider_not_finished' })).toBeTruthy();
+  });
+});
+
+// Bug 23 Dec 2026: a studio on Takbull (HQ) saw "Grow" in Settings, because Takbull was not in
+// the provider list and the locked list fell back to its first entry, Grow.
+describe('Settings shows Grow to a Takbull studio (bug 23 Dec 2026)', () => {
+  it('a Takbull studio sees Takbull as its provider, and Grow is never listed', () => {
+    Object.assign(tenantState, { payment_provider: 'takbull', invoicing_provider: 'takbull' });
+    wrap(<OfflinePaymentsSettingsForm />);
+    const select = screen.getByLabelText('settings.payments.provider') as HTMLSelectElement;
+    expect(select.value).toBe('takbull');
+    const options = Array.from(select.options).map((o) => o.value);
+    expect(options).not.toContain('grow');
+    expect(options).not.toContain('invoice4u');
+  });
+
+  it('every saved provider is in its own list, so the form never shows another name', async () => {
+    const { onlinePaymentChoices, ONLINE_PAYMENT_PROVIDERS } = await import(
+      '../features/settings/components/OfflinePaymentsSettingsForm'
+    );
+    for (const slug of [...ONLINE_PAYMENT_PROVIDERS, ...web.JOB_ONLINE_PAYMENT_PROVIDERS.filter((s) => s !== 'mock')]) {
+      expect(onlinePaymentChoices(slug)).toContain(slug);
+    }
+  });
+
+  it('tax documents through Takbull show as Takbull', () => {
+    Object.assign(tenantState, { payment_provider: 'takbull', invoicing_provider: 'takbull' });
+    wrap(<InvoicingToggleForm />);
+    const select = screen.getByLabelText('settings.invoicing.provider') as HTMLSelectElement;
+    expect(select.value).toBe('takbull');
+    expect(Array.from(select.options).map((o) => o.value)).toEqual(['takbull']);
   });
 });

@@ -144,7 +144,7 @@ function ProviderKeysForm() {
       <dl className="text-sm space-y-2">
         <StatusRow
           label={t('settings.payments.provider', { defaultValue: 'Provider' })}
-          value={t(`settings.provider_names.${tenant?.payment_provider ?? 'grow'}`, { defaultValue: tenant?.payment_provider ?? 'grow' })}
+          value={t(`settings.provider_names.${tenant?.payment_provider ?? 'offline'}`, { defaultValue: tenant?.payment_provider ?? 'offline' })}
         />
         <StatusRow
           label={t('settings.payments.secret_status', { defaultValue: 'Secret key' })}
