@@ -14,7 +14,7 @@ import {
 } from "../_shared/waiver-token.ts";
 import { markTrialBooked } from "../_shared/lead-trial.ts";
 import { sendTrialBookedConfirmation } from "../_shared/trial-send.ts";
-import { sealSignerDetails, validateSignerDetails } from "../_shared/email-dist/signerDetails.js";
+import { sealSignerDetails, signerChildRequired, validateSignerDetails } from "../_shared/email-dist/signerDetails.js";
 import { NO_PDF, prepareWaiverPdf, waiverRecordHmac, type WaiverPdfArtifact } from "../_shared/contract-pdf/evidence.ts";
 import {
   type ContractEmailTenant,
@@ -204,11 +204,7 @@ Deno.serve(withMonitoring("accept-waiver", async (req) => {
     // Validated here with the same rules as the form; the database repeats them in sign_waiver().
     // The child block is required when the person is clearly a minor (2 day margin, matching the
     // database). NEVER log `body.signer_details` or the sealed copy: it holds the ID number.
-    const adultCutoff = new Date();
-    adultCutoff.setUTCFullYear(adultCutoff.getUTCFullYear() - 18);
-    adultCutoff.setUTCDate(adultCutoff.getUTCDate() + 2);
-    const clearlyMinor: boolean = Boolean(student?.date_of_birth) &&
-      String(student!.date_of_birth).slice(0, 10) > adultCutoff.toISOString().slice(0, 10);
+    const clearlyMinor: boolean = signerChildRequired(student?.date_of_birth as string | null);
     const signerValidation = validateSignerDetails(body.signer_details, { requireChild: clearlyMinor });
     if (!signerValidation.ok) {
       return jsonResponse({ error: "signer_details_invalid", fields: signerValidation.errors }, 400);
