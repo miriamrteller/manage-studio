@@ -25,6 +25,6 @@ If you love building, go for it. I do.
 
 But if you didn't start your business to build software, you don't have to. I've already put in all that time.
 
-Use mine.
+You can use mine.
 
 Miriam, founder of OpalSwift
