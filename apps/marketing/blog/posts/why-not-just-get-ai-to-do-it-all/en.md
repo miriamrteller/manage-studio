@@ -23,6 +23,8 @@ Fair question. I use AI every day, and OpalSwift is built with its help. So here
 
 **Someone has to be on call.** When a payment company changes something at ten at night, who's fixing it?
 
+I didn't try to do everything myself either. The receipts and tax documents come from an established Israeli invoicing service, connected to OpalSwift, because that's what they specialise in.
+
 So what are you really paying for? Peace of mind. Keeping it all working is my job, not yours.
 
 If you love building, go for it.
