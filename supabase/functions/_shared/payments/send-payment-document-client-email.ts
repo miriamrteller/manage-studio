@@ -9,7 +9,8 @@ import {
 } from "../notification-from.ts";
 import { isManualPaymentMethod } from "../email-dist/paymentMethods.js";
 import { resolveEmailLanguage } from "../resolve-email-language.ts";
-import type { Language } from "../email-dist/i18n/languages.js";
+import { directionOf, type Language } from "../email-dist/i18n/languages.js";
+import { copyIn } from "../email-dist/i18n/copy.js";
 import { currencyOf } from "../email-dist/currency.js";
 
 export const PAYMENT_DOCUMENT_CLIENT_EMAIL_SENT = "payment_document_client_email_sent";
@@ -227,39 +228,29 @@ export function clientDocumentKind(
   return null;
 }
 
-const DOC_LABELS: Record<Language, Record<ClientDocumentKind | "document", string>> = {
-  he: { receipt: "קבלה", invoice_receipt: "חשבונית מס קבלה", document: "מסמך" },
-  en: { receipt: "Receipt", invoice_receipt: "Invoice-receipt", document: "Document" },
-};
+const METHODS_WITH_TEXT = new Set(["cash", "bank_transfer", "bit"]);
 
 /** Pure renderer (covered by tests). Plain HTML — no React shell needed for a receipt note. */
 export function renderClientDocumentEmail(input: ClientDocumentEmailInput): { subject: string; html: string } {
-  const he = input.language === "he";
-  const docLabel = DOC_LABELS[input.language][input.documentKind ?? "document"];
-  // Hebrew agreement: קבלה / חשבונית are feminine, מסמך is masculine.
-  const heAttached = input.documentKind ? "מצורפת" : "מצורף";
-  const methodLabel = he
-    ? input.paymentMethod === "cash" ? "במזומן" : input.paymentMethod === "bank_transfer" ? "בהעברה בנקאית" : input.paymentMethod === "bit" ? "בביט / פייבוקס" : ""
-    : input.paymentMethod === "cash" ? "in cash" : input.paymentMethod === "bank_transfer" ? "by bank transfer" : input.paymentMethod === "bit" ? "by Bit / PayBox" : "";
-  const greeting = he
-    ? `שלום${input.recipientName ? ` ${escapeHtml(input.recipientName)}` : ""},`
-    : `Hi${input.recipientName ? ` ${escapeHtml(input.recipientName)}` : ""},`;
-  const intro = he
-    ? `קיבלנו את התשלום שלך על סך ${escapeHtml(input.amount)}${methodLabel ? ` ${methodLabel}` : ""}. תודה!`
-    : `We received your payment of ${escapeHtml(input.amount)}${methodLabel ? ` ${methodLabel}` : ""}. Thank you!`;
-  const docLine = he
-    ? `${docLabel} מספר ${escapeHtml(input.docNumber)} ${heAttached} בקישור:`
-    : `${docLabel} number ${escapeHtml(input.docNumber)} is available here:`;
-  const linkText = he ? `לצפייה ב${docLabel}` : `Open the ${docLabel.toLowerCase()}`;
-  const noLink = he
-    ? "המסמך זמין באזור האישי שלך."
-    : "The document is available in your client portal.";
-  const subject = he
-    ? `${input.studioName}: ${docLabel} ${input.docNumber}`
-    : `${input.studioName}: ${docLabel} ${input.docNumber}`;
+  const t = copyIn(input.language);
+  const kind = input.documentKind ?? "document";
+  const docLabel = t(`payment_document.doc_${kind}`);
+  const method = input.paymentMethod && METHODS_WITH_TEXT.has(input.paymentMethod)
+    ? t(`payment_document.method_${input.paymentMethod}`)
+    : "";
+  const amount = escapeHtml(input.amount);
+  const greeting = input.recipientName
+    ? t("payment_document.greeting_named", { name: escapeHtml(input.recipientName) })
+    : t("payment_document.greeting");
+  const intro = method ? t("payment_document.intro_method", { amount, method }) : t("payment_document.intro", { amount });
+  // Some languages agree the line with the document (Hebrew: קבלה is feminine, מסמך masculine), so one line per kind.
+  const docLine = t(`payment_document.doc_line_${kind}`, { doc: docLabel, number: escapeHtml(input.docNumber) });
+  const linkText = t(`payment_document.open_${kind}`);
+  const noLink = t("payment_document.no_link");
+  const subject = `${input.studioName}: ${docLabel} ${input.docNumber}`;
 
   const html = `
-    <div dir="${he ? "rtl" : "ltr"}" lang="${input.language}" style="font-family: Arial, Helvetica, sans-serif; font-size: 15px; line-height: 1.5; color: #1f2937;">
+    <div dir="${directionOf(input.language)}" lang="${input.language}" style="font-family: Arial, Helvetica, sans-serif; font-size: 15px; line-height: 1.5; color: #1f2937;">
       <p>${greeting}</p>
       <p>${intro}</p>
       <p>${docLine}</p>
