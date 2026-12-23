@@ -175,8 +175,8 @@ Deno.serve(withMonitoring("send-admin-waiver-link", async (req) => {
     // A child's place: name the child, as the automatic reminders do ("Kita 3-5 for Tamar").
     const isChild = !!resolvedRecipient && resolvedRecipient.personId !== engagement.person_id;
     const plainClassName = (offering?.name as string | null) ?? "your class";
-    const className = isChild
-      ? classForChild((offering?.name as string | null) ?? (language === "he" ? "השיעור" : "class"), student.name as string, language)
+    const className = isChild && offering?.name
+      ? classForChild(offering.name as string, student.name as string, language)
       : plainClassName;
 
     let emailSent = false;
