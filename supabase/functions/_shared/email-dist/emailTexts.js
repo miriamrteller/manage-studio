@@ -36,6 +36,10 @@ export const EMAIL_TEXT_KEYS = [
     // Class emails (tenants.class_reminders): the class, day, time, place and names stay locked.
     'class_morning',
     'no_class',
+    // Confirmations: the studio's words replace "Please contact us if you have any questions.";
+    // the booking, payment and form details stay locked.
+    'enrolment_confirmation',
+    'appointment_confirmation',
 ];
 export const EMAIL_TEXT_SLOTS = ['message', 'signoff'];
 /** Longest message and sign-off a studio can save, per language. */
