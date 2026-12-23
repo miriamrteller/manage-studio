@@ -119,8 +119,6 @@ export const APP_PAGES: Record<string, AppPage> = {
     "part": "Finance health card",
     "en": [
      "Connection status",
-     "Connected to Grow.",
-     "Could not connect to Grow.",
      "Connected to iCount.",
      "Could not connect to iCount.",
      "Connected to Invoice4U.",
@@ -128,8 +126,6 @@ export const APP_PAGES: Record<string, AppPage> = {
     ],
     "he": [
      "סטטוס חיבור",
-     "מחובר ל‑Grow.",
-     "לא ניתן להתחבר ל‑Grow.",
      "מחובר ל‑iCount.",
      "לא ניתן להתחבר ל‑iCount.",
      "מחובר ל‑Invoice4U.",
@@ -9617,37 +9613,14 @@ export const APP_PAGES: Record<string, AppPage> = {
     ]
    },
    {
-    "part": "Grow settings form",
-    "en": [
-     "Grow credentials saved. Now add the webhook key below to your Grow account.",
-     "Grow credentials saved.",
-     "Payments & invoices (Grow)",
-     "Grow captures card payments and issues the tax document together. Enter your Grow (Meshulam) credentials below.",
-     "API key",
-     "Configured",
-     "Not configured",
-     "Grow user ID",
-     "Page code"
-    ],
-    "he": [
-     "פרטי Grow נשמרו. עכשיו יש להוסיף את מפתח ה‑Webhook שלמטה לחשבון Grow שלך.",
-     "פרטי Grow נשמרו.",
-     "תשלומים וחשבוניות (Grow)",
-     "Grow גובה תשלומי כרטיס ומפיקה את מסמך המס יחד. הזינו את פרטי Grow (משולם) למטה.",
-     "מפתח API",
-     "מוגדר",
-     "לא מוגדר",
-     "מזהה משתמש Grow",
-     "קוד עמוד"
-    ]
-   },
-   {
     "part": "Icount settings form",
     "en": [
      "iCount credentials saved.",
      "Payments & invoices (iCount)",
      "iCount captures card payments and issues the tax document together. Enter your iCount company id, CC page id, and API token.",
      "API token",
+     "Configured",
+     "Not configured",
      "Company id (cid)",
      "CC page id (cp)"
     ],
@@ -9655,6 +9628,9 @@ export const APP_PAGES: Record<string, AppPage> = {
      "פרטי iCount נשמרו.",
      "תשלומים וחשבוניות (iCount)",
      "iCount גובה תשלומי כרטיס ומפיקה את מסמך המס יחד. הזינו מזהה חברה, מזהה עמוד CC ומפתח API.",
+     "מפתח API",
+     "מוגדר",
+     "לא מוגדר",
      "מזהה חברה (cid)",
      "מזהה עמוד CC (cp)"
     ]
@@ -9665,6 +9641,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "Invoice4U credentials saved.",
      "Payments & invoices (Invoice4U)",
      "Invoice4U captures card payments and issues the tax document together. Enter your organisation API key and clearing company.",
+     "API key",
      "Organisation API key",
      "Clearing company",
      "Account label (optional)"
@@ -9682,8 +9659,6 @@ export const APP_PAGES: Record<string, AppPage> = {
     "part": "Finance health card",
     "en": [
      "Connection status",
-     "Connected to Grow.",
-     "Could not connect to Grow.",
      "Connected to iCount.",
      "Could not connect to iCount.",
      "Connected to Invoice4U.",
@@ -9691,47 +9666,10 @@ export const APP_PAGES: Record<string, AppPage> = {
     ],
     "he": [
      "סטטוס חיבור",
-     "מחובר ל‑Grow.",
-     "לא ניתן להתחבר ל‑Grow.",
      "מחובר ל‑iCount.",
      "לא ניתן להתחבר ל‑iCount.",
      "מחובר ל‑Invoice4U.",
      "לא ניתן להתחבר ל‑Invoice4U."
-    ]
-   },
-   {
-    "part": "Grow webhook key panel",
-    "en": [
-     "Copy …",
-     "Copied",
-     "Copy",
-     "Payment notifications",
-     "Grow tells OpalSwift when a payment goes through. In your Grow account, set the notification address and webhook key below. OpalSwift ignores notifications wit…",
-     "Notification address (URL)",
-     "Webhook key",
-     "Copy this key into Grow now. For your security it is shown only once. If you lose it, make a new one.",
-     "Checking…",
-     "A webhook key is set. It is not shown again.",
-     "No webhook key yet. Payments cannot be confirmed until you make one and add it to Grow.",
-     "Make a new webhook key",
-     "Make a webhook key",
-     "The previous key keeps working for 24 hours, so you have time to update Grow."
-    ],
-    "he": [
-     "העתקת …",
-     "הועתק",
-     "העתקה",
-     "הודעות על תשלומים",
-     "Grow מודיעה ל‑OpalSwift כשתשלום עובר. בחשבון Grow שלך יש להגדיר את כתובת ההודעות ואת מפתח ה‑Webhook שלמטה. OpalSwift מתעלמת מהודעות בלי המפתח הנכון, ולכן תשלומ…",
-     "כתובת להודעות (URL)",
-     "מפתח Webhook",
-     "יש להעתיק את המפתח ל‑Grow עכשיו. מטעמי אבטחה הוא מוצג פעם אחת בלבד. אם הוא אבד, אפשר ליצור מפתח חדש.",
-     "בודק…",
-     "מוגדר מפתח Webhook. הוא לא יוצג שוב.",
-     "עדיין אין מפתח Webhook. לא ניתן לאשר תשלומים עד שתיצרו מפתח ותוסיפו אותו ל‑Grow.",
-     "יצירת מפתח Webhook חדש",
-     "יצירת מפתח Webhook",
-     "המפתח הקודם ממשיך לעבוד 24 שעות, כדי שיהיה זמן לעדכן את Grow."
     ]
    }
   ]

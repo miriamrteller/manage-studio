@@ -31,16 +31,6 @@ afterEach(() => {
 });
 
 describe('FinanceHealthCard provider routing (I3-T6)', () => {
-  it('calls verify-grow-credentials for grow provider', async () => {
-    invoke.mockResolvedValue({ data: { valid: true }, error: null });
-    renderCard('grow');
-    fireEvent.click(screen.getByRole('button', { name: 'Test connection' }));
-    await waitFor(() =>
-      expect(invoke).toHaveBeenCalledWith('verify-grow-credentials', { body: {} }),
-    );
-    expect(invoke).not.toHaveBeenCalledWith('verify-icount-credentials', expect.anything());
-  });
-
   it('calls verify-icount-credentials for icount provider', async () => {
     invoke.mockResolvedValue({ data: { valid: true }, error: null });
     renderCard('icount');
