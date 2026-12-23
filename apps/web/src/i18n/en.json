@@ -4194,6 +4194,13 @@
       "mock": "Test mode"
     },
     "platform_plan": {
+      "switch_yearly_offer": "Switch to yearly: {{price}} a month, billed as {{total}} once a year, from your next payment on {{date}}.",
+      "switching_yearly": "Switching to yearly from your next payment on {{date}}: {{total}} a year.",
+      "switch_yearly": "Switch to yearly",
+      "keep_monthly": "Keep monthly",
+      "change_card_hint": "To change the card, we'll charge the new card ₪1 to check it and refund it straight away. Your current card stays in use until the new one is saved.",
+      "change_card": "Change card",
+      "card_changing": "Checking your new card. It replaces the old one once the check goes through, and the ₪1 is refunded straight away.",
       "title": "Your OpalSwift plan",
       "hint": "What you pay OpalSwift for using it. Your clients' payments are set up below.",
       "trial_until": "Free trial until {{date}}.",

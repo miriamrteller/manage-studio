@@ -169,6 +169,7 @@
       "set_consent_template_lawyer_reviewed",
       "set_feature_optout",
       "set_my_plan_cancelled",
+      "set_my_plan_interval",
       "set_own_monthly_price",
       "set_platform_charging",
       "set_platform_child_package",

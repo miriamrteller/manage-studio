@@ -44,6 +44,8 @@ export interface DueSubscription {
   next_charge_on: string | null;
   failed_attempts: number | null;
   billing_interval?: PlanInterval | null;
+  /** "Switch to yearly" (or back): applies from this payment on. */
+  pending_interval?: PlanInterval | null;
   cancel_at_period_end?: boolean | null;
 }
 
@@ -167,7 +169,7 @@ export async function runPlatformBilling(
   const today = studioDate(now());
   let query = service
     .from("studio_subscriptions")
-    .select("tenant_id, monthly_amount_agorot, founder, free_until, next_charge_on, failed_attempts, billing_interval, cancel_at_period_end")
+    .select("tenant_id, monthly_amount_agorot, founder, free_until, next_charge_on, failed_attempts, billing_interval, pending_interval, cancel_at_period_end")
     .not("card_token_enc", "is", null);
   if (opts.tenantId) query = query.eq("tenant_id", opts.tenantId);
   else query = query.lte("next_charge_on", today);
@@ -198,7 +200,10 @@ async function chargeStudio(
   ctx: { now: () => Date; documentType?: number; notifyDeclined?: Deps["notifyDeclined"] },
 ): Promise<StudioOutcome> {
   const tenantId = sub.tenant_id;
-  const interval: PlanInterval = sub.billing_interval === "year" ? "year" : "month";
+  const chosen = sub.pending_interval ?? sub.billing_interval;
+  const interval: PlanInterval = chosen === "year" ? "year" : "month";
+  // The plan as it stands after this payment: a waiting switch takes effect.
+  const switched = { billing_interval: interval, pending_interval: null };
   const period = monthOfDay(sub.next_charge_on as string);
   const next = nextPaymentDay(sub.next_charge_on as string, interval);
   const stamp = () => ctx.now().toISOString();
@@ -213,7 +218,7 @@ async function chargeStudio(
     // Paid already (for example on the "Pay" page): just move on to the next period.
     await service
       .from("studio_subscriptions")
-      .update({ next_charge_on: next, paid_through: next, failed_attempts: 0, last_failed_at: null, updated_at: stamp() })
+      .update({ next_charge_on: next, paid_through: next, failed_attempts: 0, last_failed_at: null, ...switched, updated_at: stamp() })
       .eq("tenant_id", tenantId);
     return { tenantId, result: "skipped", reason: "already_paid" };
   }
@@ -299,7 +304,7 @@ async function chargeStudio(
     .eq("status", "pending");
   await service
     .from("studio_subscriptions")
-    .update({ next_charge_on: next, paid_through: next, failed_attempts: 0, last_failed_at: null, updated_at: stamp() })
+    .update({ next_charge_on: next, paid_through: next, failed_attempts: 0, last_failed_at: null, ...switched, updated_at: stamp() })
     .eq("tenant_id", tenantId);
   return { tenantId, result: "succeeded", paymentId, period };
 

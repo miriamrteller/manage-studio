@@ -123,3 +123,30 @@ describe('after paying', () => {
     await waitFor(() => expect(h.rpc).toHaveBeenCalledWith('set_my_plan_cancelled', { p_cancel: false }));
   });
 });
+
+describe('changing the plan', () => {
+  const PAID = { ...EMPTY, sub_status: 'active', card_last4: '4242', card_expiry: '12/30', next_charge_on: '2027-01-23', billing_interval: 'month', has_subscription: true };
+
+  it('Monthly: offers Yearly from the next payment, and can go back', async () => {
+    h.sub = { ...PAID };
+    renderIt();
+    expect(await screen.findByText(/^Switch to yearly: .*2,388 once a year, from your next payment on 23 Jan/)).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Switch to yearly' }));
+    await waitFor(() => expect(h.rpc).toHaveBeenCalledWith('set_my_plan_interval', { p_interval: 'year' }));
+    cleanup();
+    h.sub = { ...PAID, pending_interval: 'year' };
+    renderIt();
+    expect(await screen.findByText(/^Switching to yearly from your next payment/)).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Keep monthly' }));
+    await waitFor(() => expect(h.rpc).toHaveBeenCalledWith('set_my_plan_interval', { p_interval: 'month' }));
+  });
+
+  it('Change card says it is a ₪1 check, refunded straight away', async () => {
+    h.sub = { ...PAID };
+    renderIt();
+    expect(await screen.findByText(/charge the new card ₪1 to check it and refund it straight away\. Your current card stays in use/)).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Change card' }));
+    await waitFor(() => expect(h.invoke).toHaveBeenCalledWith('platform-billing-card', { body: { action: 'change_card' } }));
+    await waitFor(() => expect(h.assign).toHaveBeenCalled());
+  });
+});

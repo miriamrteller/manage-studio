@@ -4460,6 +4460,59 @@ export type Database = {
           },
         ]
       }
+      platform_card_checks: {
+        Row: {
+          amount_agorot: number
+          created_at: string
+          id: string
+          refund_attempts: number
+          refund_error: string | null
+          refund_status: string
+          refunded_at: string | null
+          status: string
+          takbull_order_ref: string | null
+          takbull_transaction_id: string | null
+          tenant_id: string
+          updated_at: string
+        }
+        Insert: {
+          amount_agorot: number
+          created_at?: string
+          id?: string
+          refund_attempts?: number
+          refund_error?: string | null
+          refund_status?: string
+          refunded_at?: string | null
+          status?: string
+          takbull_order_ref?: string | null
+          takbull_transaction_id?: string | null
+          tenant_id: string
+          updated_at?: string
+        }
+        Update: {
+          amount_agorot?: number
+          created_at?: string
+          id?: string
+          refund_attempts?: number
+          refund_error?: string | null
+          refund_status?: string
+          refunded_at?: string | null
+          status?: string
+          takbull_order_ref?: string | null
+          takbull_transaction_id?: string | null
+          tenant_id?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "platform_card_checks_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "tenants"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       platform_owner_emails: {
         Row: {
           added_at: string
@@ -5508,6 +5561,7 @@ export type Database = {
           monthly_amount_agorot: number | null
           next_charge_on: string | null
           paid_through: string | null
+          pending_interval: string | null
           setup_included: boolean
           tenant_id: string
           updated_at: string
@@ -5527,6 +5581,7 @@ export type Database = {
           monthly_amount_agorot?: number | null
           next_charge_on?: string | null
           paid_through?: string | null
+          pending_interval?: string | null
           setup_included?: boolean
           tenant_id: string
           updated_at?: string
@@ -5546,6 +5601,7 @@ export type Database = {
           monthly_amount_agorot?: number | null
           next_charge_on?: string | null
           paid_through?: string | null
+          pending_interval?: string | null
           setup_included?: boolean
           tenant_id?: string
           updated_at?: string
@@ -8252,6 +8308,7 @@ export type Database = {
           monthly_amount_agorot: number
           next_charge_on: string
           paid_through: string
+          pending_interval: string
           setup_included: boolean
           sub_status: string
           trial_ends_at: string
@@ -8859,6 +8916,7 @@ export type Database = {
         Returns: undefined
       }
       set_my_plan_cancelled: { Args: { p_cancel: boolean }; Returns: undefined }
+      set_my_plan_interval: { Args: { p_interval: string }; Returns: undefined }
       set_own_monthly_price: {
         Args: {
           p_monthly_minor: number
