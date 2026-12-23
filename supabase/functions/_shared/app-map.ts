@@ -287,13 +287,13 @@ export const APP_PAGES: Record<string, AppPage> = {
      "… a month",
      "… billed once a year",
      "Billed every month",
-     "Add set-up: … once, for a 1-hour live session where we import your client list together and show you how to apply for card payments, plus 30 days of email supp…",
      "Dev website: test payments of ₪1 only.",
      "If you cancel, the plan runs to the end of the paid year, with no refund for the rest.",
      "The card was declined. Nothing was charged. You can try again.",
      "Set-up included: we'll email you to book your session.",
      "Cancelled. Your plan runs until … and won't renew.",
      "Next payment: … on ….",
+     "Add set-up: … once, for a 1-hour live session where we import your client list together and show you how to apply for card payments, plus 30 days of email supp…",
      "You have a set-up offer waiting.",
      "See the offer",
      "We couldn't confirm the payment. You won't be charged twice. We'll check it and email you.",
@@ -322,13 +322,13 @@ export const APP_PAGES: Record<string, AppPage> = {
      "… לחודש",
      "… בתשלום אחד לשנה",
      "בתשלום כל חודש",
-     "הוספת הקמה: … חד-פעמי, לפגישה חיה של שעה שבה נייבא יחד את רשימת הלקוחות ונראה איך מגישים בקשה לסליקת אשראי, ועוד 30 ימי תמיכה במייל (תשובה תוך 2 ימי עבודה). לא…",
      "אתר הפיתוח: תשלומי בדיקה של ₪1 בלבד.",
      "אם תבטלו, המנוי ממשיך עד סוף השנה ששולמה, בלי החזר על היתרה.",
      "הכרטיס נדחה. לא חויבתם. אפשר לנסות שוב.",
      "כולל הקמה: נשלח לכם מייל לקביעת הפגישה.",
      "המנוי בוטל. הוא פעיל עד … ולא יתחדש.",
      "התשלום הבא: … ב-….",
+     "הוספת הקמה: … חד-פעמי, לפגישה חיה של שעה שבה נייבא יחד את רשימת הלקוחות ונראה איך מגישים בקשה לסליקת אשראי, ועוד 30 ימי תמיכה במייל (תשובה תוך 2 ימי עבודה). לא…",
      "מחכה לכם הצעת הקמה.",
      "להצעה",
      "לא הצלחנו לאשר את התשלום. לא תחויבו פעמיים. נבדוק ונשלח לכם מייל.",
@@ -432,6 +432,30 @@ export const APP_PAGES: Record<string, AppPage> = {
      "תאריך התשלום",
      "עבור מה (לא חובה)",
      "בחרו מי שילם, או הוסיפו מישהו שלא ברשימה."
+    ]
+   },
+   {
+    "part": "Platform help choice",
+    "shared": true,
+    "en": [
+     "No help for now",
+     "Help with one part: … a part",
+     "Help getting started",
+     "A 30-minute video session where we do that part with you.",
+     "Pick the parts you want. With none picked, you pay for the plan only.",
+     "Two or more parts? Full set-up covers all three for ….",
+     "Help booked: …. We'll email you to arrange it.",
+     "Pay … with card •••• …"
+    ],
+    "he": [
+     "בלי עזרה כרגע",
+     "עזרה בחלק אחד: … לחלק",
+     "עזרה בהתחלה",
+     "פגישת וידאו של 30 דקות שבה נעשה את החלק הזה יחד איתכם.",
+     "בוחרים את החלקים הרצויים. בלי בחירה, משלמים רק על המנוי.",
+     "שני חלקים או יותר? הקמה מלאה כוללת את שלושתם ב-….",
+     "העזרה הוזמנה: …. נשלח לכם מייל כדי לקבוע מועד.",
+     "לתשלום … בכרטיס •••• …"
     ]
    },
    {
@@ -9110,13 +9134,13 @@ export const APP_PAGES: Record<string, AppPage> = {
      "… a month",
      "… billed once a year",
      "Billed every month",
-     "Add set-up: … once, for a 1-hour live session where we import your client list together and show you how to apply for card payments, plus 30 days of email supp…",
      "Dev website: test payments of ₪1 only.",
      "If you cancel, the plan runs to the end of the paid year, with no refund for the rest.",
      "The card was declined. Nothing was charged. You can try again.",
      "Set-up included: we'll email you to book your session.",
      "Cancelled. Your plan runs until … and won't renew.",
      "Next payment: … on ….",
+     "Add set-up: … once, for a 1-hour live session where we import your client list together and show you how to apply for card payments, plus 30 days of email supp…",
      "You have a set-up offer waiting.",
      "See the offer",
      "We couldn't confirm the payment. You won't be charged twice. We'll check it and email you.",
@@ -9145,13 +9169,13 @@ export const APP_PAGES: Record<string, AppPage> = {
      "… לחודש",
      "… בתשלום אחד לשנה",
      "בתשלום כל חודש",
-     "הוספת הקמה: … חד-פעמי, לפגישה חיה של שעה שבה נייבא יחד את רשימת הלקוחות ונראה איך מגישים בקשה לסליקת אשראי, ועוד 30 ימי תמיכה במייל (תשובה תוך 2 ימי עבודה). לא…",
      "אתר הפיתוח: תשלומי בדיקה של ₪1 בלבד.",
      "אם תבטלו, המנוי ממשיך עד סוף השנה ששולמה, בלי החזר על היתרה.",
      "הכרטיס נדחה. לא חויבתם. אפשר לנסות שוב.",
      "כולל הקמה: נשלח לכם מייל לקביעת הפגישה.",
      "המנוי בוטל. הוא פעיל עד … ולא יתחדש.",
      "התשלום הבא: … ב-….",
+     "הוספת הקמה: … חד-פעמי, לפגישה חיה של שעה שבה נייבא יחד את רשימת הלקוחות ונראה איך מגישים בקשה לסליקת אשראי, ועוד 30 ימי תמיכה במייל (תשובה תוך 2 ימי עבודה). לא…",
      "מחכה לכם הצעת הקמה.",
      "להצעה",
      "לא הצלחנו לאשר את התשלום. לא תחויבו פעמיים. נבדוק ונשלח לכם מייל.",
@@ -9224,6 +9248,30 @@ export const APP_PAGES: Record<string, AppPage> = {
      "בקרוב",
      "OpalSwift עדיין לא גובה תשלום חודשי דרך YPay. לחוג חודשי בחרו תשלום בסטודיו.",
      "אפשר להחליף את ספק התשלומים עד התשלום הראשון. אחרי זה, החלפה דורשת פנייה לתמיכה של OpalSwift."
+    ]
+   },
+   {
+    "part": "Platform help choice",
+    "shared": true,
+    "en": [
+     "No help for now",
+     "Help with one part: … a part",
+     "Help getting started",
+     "A 30-minute video session where we do that part with you.",
+     "Pick the parts you want. With none picked, you pay for the plan only.",
+     "Two or more parts? Full set-up covers all three for ….",
+     "Help booked: …. We'll email you to arrange it.",
+     "Pay … with card •••• …"
+    ],
+    "he": [
+     "בלי עזרה כרגע",
+     "עזרה בחלק אחד: … לחלק",
+     "עזרה בהתחלה",
+     "פגישת וידאו של 30 דקות שבה נעשה את החלק הזה יחד איתכם.",
+     "בוחרים את החלקים הרצויים. בלי בחירה, משלמים רק על המנוי.",
+     "שני חלקים או יותר? הקמה מלאה כוללת את שלושתם ב-….",
+     "העזרה הוזמנה: …. נשלח לכם מייל כדי לקבוע מועד.",
+     "לתשלום … בכרטיס •••• …"
     ]
    }
   ]
@@ -9972,13 +10020,13 @@ export const APP_PAGES: Record<string, AppPage> = {
      "… a month",
      "… billed once a year",
      "Billed every month",
-     "Add set-up: … once, for a 1-hour live session where we import your client list together and show you how to apply for card payments, plus 30 days of email supp…",
      "Dev website: test payments of ₪1 only.",
      "If you cancel, the plan runs to the end of the paid year, with no refund for the rest.",
      "The card was declined. Nothing was charged. You can try again.",
      "Set-up included: we'll email you to book your session.",
      "Cancelled. Your plan runs until … and won't renew.",
      "Next payment: … on ….",
+     "Add set-up: … once, for a 1-hour live session where we import your client list together and show you how to apply for card payments, plus 30 days of email supp…",
      "You have a set-up offer waiting.",
      "See the offer",
      "We couldn't confirm the payment. You won't be charged twice. We'll check it and email you.",
@@ -10007,13 +10055,13 @@ export const APP_PAGES: Record<string, AppPage> = {
      "… לחודש",
      "… בתשלום אחד לשנה",
      "בתשלום כל חודש",
-     "הוספת הקמה: … חד-פעמי, לפגישה חיה של שעה שבה נייבא יחד את רשימת הלקוחות ונראה איך מגישים בקשה לסליקת אשראי, ועוד 30 ימי תמיכה במייל (תשובה תוך 2 ימי עבודה). לא…",
      "אתר הפיתוח: תשלומי בדיקה של ₪1 בלבד.",
      "אם תבטלו, המנוי ממשיך עד סוף השנה ששולמה, בלי החזר על היתרה.",
      "הכרטיס נדחה. לא חויבתם. אפשר לנסות שוב.",
      "כולל הקמה: נשלח לכם מייל לקביעת הפגישה.",
      "המנוי בוטל. הוא פעיל עד … ולא יתחדש.",
      "התשלום הבא: … ב-….",
+     "הוספת הקמה: … חד-פעמי, לפגישה חיה של שעה שבה נייבא יחד את רשימת הלקוחות ונראה איך מגישים בקשה לסליקת אשראי, ועוד 30 ימי תמיכה במייל (תשובה תוך 2 ימי עבודה). לא…",
      "מחכה לכם הצעת הקמה.",
      "להצעה",
      "לא הצלחנו לאשר את התשלום. לא תחויבו פעמיים. נבדוק ונשלח לכם מייל.",
@@ -10087,6 +10135,30 @@ export const APP_PAGES: Record<string, AppPage> = {
      "OpalSwift עדיין לא גובה תשלום חודשי דרך YPay. לחוג חודשי בחרו תשלום בסטודיו.",
      "אפשר להחליף את ספק התשלומים עד התשלום הראשון. אחרי זה, החלפה דורשת פנייה לתמיכה של OpalSwift."
     ]
+   },
+   {
+    "part": "Platform help choice",
+    "shared": true,
+    "en": [
+     "No help for now",
+     "Help with one part: … a part",
+     "Help getting started",
+     "A 30-minute video session where we do that part with you.",
+     "Pick the parts you want. With none picked, you pay for the plan only.",
+     "Two or more parts? Full set-up covers all three for ….",
+     "Help booked: …. We'll email you to arrange it.",
+     "Pay … with card •••• …"
+    ],
+    "he": [
+     "בלי עזרה כרגע",
+     "עזרה בחלק אחד: … לחלק",
+     "עזרה בהתחלה",
+     "פגישת וידאו של 30 דקות שבה נעשה את החלק הזה יחד איתכם.",
+     "בוחרים את החלקים הרצויים. בלי בחירה, משלמים רק על המנוי.",
+     "שני חלקים או יותר? הקמה מלאה כוללת את שלושתם ב-….",
+     "העזרה הוזמנה: …. נשלח לכם מייל כדי לקבוע מועד.",
+     "לתשלום … בכרטיס •••• …"
+    ]
    }
   ]
  },
@@ -10152,12 +10224,12 @@ export const APP_PAGES: Record<string, AppPage> = {
      "… a month",
      "… billed once a year",
      "Billed every month",
-     "Add set-up: … once, for a 1-hour live session where we import your client list together and show you how to apply for card payments, plus 30 days of email supp…",
      "Dev website: test payments of ₪1 only.",
      "If you cancel, the plan runs to the end of the paid year, with no refund for the rest.",
      "Set-up included: we'll email you to book your session.",
      "Cancelled. Your plan runs until … and won't renew.",
      "Next payment: … on ….",
+     "Add set-up: … once, for a 1-hour live session where we import your client list together and show you how to apply for card payments, plus 30 days of email supp…",
      "You have a set-up offer waiting.",
      "See the offer",
      "Add set-up and pay … with card •••• …",
@@ -10185,12 +10257,12 @@ export const APP_PAGES: Record<string, AppPage> = {
      "… לחודש",
      "… בתשלום אחד לשנה",
      "בתשלום כל חודש",
-     "הוספת הקמה: … חד-פעמי, לפגישה חיה של שעה שבה נייבא יחד את רשימת הלקוחות ונראה איך מגישים בקשה לסליקת אשראי, ועוד 30 ימי תמיכה במייל (תשובה תוך 2 ימי עבודה). לא…",
      "אתר הפיתוח: תשלומי בדיקה של ₪1 בלבד.",
      "אם תבטלו, המנוי ממשיך עד סוף השנה ששולמה, בלי החזר על היתרה.",
      "כולל הקמה: נשלח לכם מייל לקביעת הפגישה.",
      "המנוי בוטל. הוא פעיל עד … ולא יתחדש.",
      "התשלום הבא: … ב-….",
+     "הוספת הקמה: … חד-פעמי, לפגישה חיה של שעה שבה נייבא יחד את רשימת הלקוחות ונראה איך מגישים בקשה לסליקת אשראי, ועוד 30 ימי תמיכה במייל (תשובה תוך 2 ימי עבודה). לא…",
      "מחכה לכם הצעת הקמה.",
      "להצעה",
      "להוסיף הקמה ולשלם … בכרטיס •••• …",
@@ -10204,6 +10276,29 @@ export const APP_PAGES: Record<string, AppPage> = {
      "החלפת כרטיס",
      "השארת המנוי",
      "ביטול המנוי"
+    ]
+   },
+   {
+    "part": "Platform help choice",
+    "shared": true,
+    "en": [
+     "No help for now",
+     "Help with one part: … a part",
+     "Help getting started",
+     "A 30-minute video session where we do that part with you.",
+     "Pick the parts you want. With none picked, you pay for the plan only.",
+     "Two or more parts? Full set-up covers all three for ….",
+     "Help booked: …. We'll email you to arrange it."
+    ],
+    "he": [
+     "בלי עזרה כרגע",
+     "עזרה בחלק אחד: … לחלק",
+     "עזרה בהתחלה",
+     "פגישת וידאו של 30 דקות שבה נעשה את החלק הזה יחד איתכם.",
+     "בוחרים את החלקים הרצויים. בלי בחירה, משלמים רק על המנוי.",
+     "שני חלקים או יותר? הקמה מלאה כוללת את שלושתם ב-….",
+     "העזרה הוזמנה: …. נשלח לכם מייל כדי לקבוע מועד.",
+     "לתשלום … בכרטיס •••• …"
     ]
    }
   ]
