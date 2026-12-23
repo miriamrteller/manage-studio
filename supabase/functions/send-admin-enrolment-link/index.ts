@@ -11,7 +11,6 @@ import {
 } from "../_shared/email-send.ts";
 import { withMonitoring } from "../_shared/monitoring.ts";
 import { resolveEmailLanguage } from "../_shared/resolve-email-language.ts";
-import { copy } from "../_shared/email-dist/i18n/copy.js";
 
 interface SendAdminEnrolmentLinkBody {
   engagementId: string;
@@ -195,7 +194,7 @@ Deno.serve(withMonitoring("send-admin-enrolment-link", async (req) => {
               accent_color: tenant.accent_color as string | null,
             },
             variables: {
-              subject: copy(language, "enrolment_link.subject", { cls: paymentDetails.className }),
+              subject: paymentDetails.subject,
               recipientName: guardianName,
               enrolledClassName: paymentDetails.className,
               description: paymentDetails.description,
@@ -238,6 +237,7 @@ Deno.serve(withMonitoring("send-admin-enrolment-link", async (req) => {
       success: true,
       paymentUrl,
       emailSent,
+      recipientEmail: emailSent ? recipientEmail : null,
       ...(emailError ? { warning: emailError } : {}),
     });
   } catch (err) {

@@ -18,6 +18,7 @@ export const queryKeys = {
   allEnrolledPersonIds: key('all-enrolled-person-ids'),
   appointments: key('appointments'),
   appointmentServices: key('appointmentServices'),
+  askPaymentClient: key('ask-payment-client'),
   attendance: key('attendance'),
   availableSlots: key('availableSlots'),
   billingAccount: key('billingAccount'),

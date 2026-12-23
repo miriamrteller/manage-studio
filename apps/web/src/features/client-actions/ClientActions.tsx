@@ -11,9 +11,11 @@ import { EmailClientsDialog } from './EmailClientsDialog';
 import { ClientDiscountDialog } from './ClientDiscountDialog';
 import { SendLinkDialog } from './SendLinkDialog';
 import type { ClientTarget } from './clientActionsService';
+import { AskForPaymentDialog } from '@/features/ask-payment/AskForPaymentDialog';
+import { useIsReleased } from '@/features/whats-new/useEarlyFeatures';
 
 import { queryKeys } from '@/lib/queryKeys';
-type Open = 'email' | 'discount' | 'link' | 'enrol_reminder' | 'payment' | null;
+type Open = 'email' | 'discount' | 'link' | 'enrol_reminder' | 'payment' | 'ask' | null;
 
 /**
  * The actions a studio takes for clients, started from the clients themselves (owner, 2 Dec
@@ -33,6 +35,7 @@ export function ClientActions({
   const queryClient = useQueryClient();
   const tenant = useTenant();
   const { classes } = useWorkModes();
+  const askReleased = useIsReleased()('ask_for_payment');
   const [open, setOpen] = useState<Open>(null);
   const people = clients.filter((c): c is ClientTarget & { personId: string } => !!c.personId);
   const one = people.length === 1 ? people[0] : null;
@@ -41,6 +44,12 @@ export function ClientActions({
   return (
     <>
       <div className="flex flex-wrap gap-2" role="group" aria-label={t('client_actions.group_label')}>
+        {/* Fewest steps to payment, whatever the way of working (owner, 23 Dec 2026). */}
+        {one && askReleased && (
+          <Button variant="primary" size={size} onClick={() => setOpen('ask')}>
+            {t('ask_payment.button')}
+          </Button>
+        )}
         <Button variant="outline" size={size} disabled={people.length === 0} onClick={() => setOpen('email')}>
           {t('client_actions.email.button')}
         </Button>
@@ -78,6 +87,9 @@ export function ClientActions({
           initialChoice="enrol_reminder"
           title={t('client_actions.link.enrol_reminder_title')}
         />
+      )}
+      {open === 'ask' && one && (
+        <AskForPaymentDialog person={{ id: one.personId, name: one.name }} onClose={close} />
       )}
       {open === 'payment' && one && (
         <Modal isOpen title={t('client_actions.payment.title', { name: one.name })} onClose={close} size="xl">
