@@ -60,6 +60,15 @@ export declare function normaliseIsraeliId(raw: string): string | null;
 export declare function normalisePassport(raw: string): string;
 /** A real calendar date in YYYY-MM-DD, not in the future and not before 1900. */
 export declare function isValidBirthDate(value: string, today?: Date): boolean;
+/**
+ * True when the form must carry the child's name and date of birth: the person the form is for
+ * is clearly under 18 (a 2 day margin around the 18th birthday, matching sign_waiver() in the
+ * database). ONE rule for every place that asks: accept-waiver (which enforces it), the guest
+ * link page (get-waiver-engagement tells the form) and the browser form.
+ * Bug: a parent signing from the reminder email was refused because the page did not know the
+ * form was for a child and never showed the child fields.
+ */
+export declare function signerChildRequired(personDateOfBirth: string | null | undefined, today?: Date): boolean;
 export type SignerDetailsValidation = {
     ok: true;
     value: Omit<SignerDetailsSnapshot, 'child'> & {

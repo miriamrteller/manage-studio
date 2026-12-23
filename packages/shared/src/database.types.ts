@@ -1777,6 +1777,7 @@ export type Database = {
           discount_lines: Json
           discount_minor: number
           first_discount_minor: number
+          form_missing_since: string | null
           google_event_id: string | null
           id: string
           offering_id: string
@@ -1819,6 +1820,7 @@ export type Database = {
           discount_lines?: Json
           discount_minor?: number
           first_discount_minor?: number
+          form_missing_since?: string | null
           google_event_id?: string | null
           id?: string
           offering_id: string
@@ -1861,6 +1863,7 @@ export type Database = {
           discount_lines?: Json
           discount_minor?: number
           first_discount_minor?: number
+          form_missing_since?: string | null
           google_event_id?: string | null
           id?: string
           offering_id?: string
@@ -8272,6 +8275,35 @@ export type Database = {
       link_my_guardian_accounts: { Args: never; Returns: number }
       link_my_teacher_login: { Args: never; Returns: boolean }
       list_admin_quotes: { Args: never; Returns: Json }
+      list_due_appointment_reminders: {
+        Args: { p_days_before?: number; p_now?: string }
+        Returns: {
+          ends_at: string
+          engagement_id: string
+          location: string
+          offering_name: string
+          person_id: string
+          recipient_email: string
+          recipient_name: string
+          recipient_person_id: string
+          starts_at: string
+          tenant_id: string
+        }[]
+      }
+      list_due_quote_nudges: {
+        Args: { p_after_days?: number; p_now?: string; p_window_days?: number }
+        Returns: {
+          currency: string
+          public_token: string
+          quote_id: string
+          recipient_email: string
+          recipient_name: string
+          shoot_date: string
+          tenant_id: string
+          total_minor: number
+          valid_until: string
+        }[]
+      }
       list_due_shoot_emails: {
         Args: { p_now?: string }
         Returns: {

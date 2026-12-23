@@ -119,7 +119,7 @@ describe('emails', () => {
   it('no-class notice names the day', () => {
     expect(noClassEmail({ ...base, date: '2027-03-24', lang: 'en' })).toEqual({
       subject: 'No class for Noa on Wednesday 24 March (15 Adar II)',
-      body: "Hi Dana,\n\nJust so you know, there's no class for Noa (Grades 1–2) on Wednesday 24 March (15 Adar II).\n\nCreative Ballet Academy",
+      body: "Hi Dana,\n\nJust so you know, there's no class for Noa (Grades 1–2) on Wednesday 24 March (15 Adar II).\n\nSee you at the next class!\nCreative Ballet Academy",
     });
     expect(noClassEmail({ ...base, date: '2027-03-24', lang: 'he' }).subject).toContain('24 במרץ');
   });
