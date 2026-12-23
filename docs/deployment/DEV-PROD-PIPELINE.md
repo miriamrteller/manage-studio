@@ -199,6 +199,20 @@ The `db-drift` issue means a hosted project and `main` disagree:
 - *Waiting for the next prod release* is not drift; it just lists what the next
   deploy-prod will apply.
 
+## Edge Function limit (Free plan: 100 per project)
+
+The Free plan allows at most 100 Edge Functions per project
+([limits](https://supabase.com/docs/guides/functions/limits)). Functions that
+are on dev but no longer in the repo still count, and deploy-dev then fails
+with "Max number of functions reached". To clear them:
+
+1. Actions → **dev-functions-cleanup** → Run workflow (main), `delete` empty.
+   The run summary lists the dev-only functions; nothing changes.
+2. Check that no open PR adds a function with one of those names.
+3. Run it again with `delete` set to those names (comma-separated). It refuses
+   any name that is in the repo on main or not on dev, and deletes nothing then.
+4. Re-run deploy-dev.
+
 ## Secrets: who holds what
 
 | Where | Name | What | Used by |
