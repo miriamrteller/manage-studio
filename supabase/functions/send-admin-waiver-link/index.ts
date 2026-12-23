@@ -1,3 +1,4 @@
+import { classForChild } from "../_shared/collections/build-dunning-email-context.ts";
 import { corsHeaders, jsonResponse, internalError } from "../_shared/edge-runtime/cors.ts";
 import { ownWordsFor } from "../_shared/email-dist/emailTexts.js";
 import { createServiceClient } from "../_shared/edge-runtime/supabase.ts";
@@ -171,7 +172,12 @@ Deno.serve(withMonitoring("send-admin-waiver-link", async (req) => {
       tenantDefault: tenant.language_default as string | null,
     });
     const own = ownWordsFor((tenant as { email_texts?: unknown } | null)?.email_texts, "waiver_link", language);
-    const className = (offering?.name as string | null) ?? "your class";
+    // A child's place: name the child, as the automatic reminders do ("Kita 3-5 for Tamar").
+    const isChild = !!resolvedRecipient && resolvedRecipient.personId !== engagement.person_id;
+    const plainClassName = (offering?.name as string | null) ?? "your class";
+    const className = isChild
+      ? classForChild((offering?.name as string | null) ?? (language === "he" ? "השיעור" : "class"), student.name as string, language)
+      : plainClassName;
 
     let emailSent = false;
     let emailError: string | null = null;
