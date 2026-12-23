@@ -104,6 +104,7 @@ export function HelpChoice({ value, onChange }: { value: HelpChoiceValue; onChan
           </label>
           {o.kind === 'part' && value.kind === 'part' && (
             <div className="ms-6 space-y-2">
+              {/* [[LAWYER: confirm]] "Not refunded after the session" (AWAITING-LAWYER-REVIEW row 66). */}
               <p className="text-sm text-muted-foreground">{t('settings.platform_plan.help_parts_hint')}</p>
               <PartTicks parts={value.parts} available={HELP_PARTS} onChange={(parts) => onChange({ kind: 'part', parts })} />
               {value.parts.length === 0 && <p className="text-sm text-muted-foreground">{t('settings.platform_plan.help_pick_hint')}</p>}
@@ -156,6 +157,7 @@ export function HelpPartsLater({ owned, last4, onPaid }: { owned: HelpPart[]; la
       {available.length > 0 && (
         <>
           <p className="text-sm font-medium">{t('settings.platform_plan.help_later_title', { price: money(PLATFORM_HELP_PART_AGOROT) })}</p>
+          {/* [[LAWYER: confirm]] "Not refunded after the session" (AWAITING-LAWYER-REVIEW row 66). */}
           <p className="text-sm text-muted-foreground">{t('settings.platform_plan.help_parts_hint')}</p>
           <PartTicks parts={parts} available={available} onChange={setParts} />
           {helpPartsSuggestFullSetup([...owned, ...parts]) && (

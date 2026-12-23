@@ -4241,7 +4241,7 @@
       "help_title": "Help getting started",
       "help_none": "No help for now",
       "help_parts": "Help with one part: {{price}} a part",
-      "help_parts_hint": "A 30-minute video session where we do that part with you.",
+      "help_parts_hint": "A 30-minute video session where we do that part with you. Not refunded after the session.",
       "help_suggest_full": "Two or more parts? Full set-up covers all three for {{price}}.",
       "help_pick_hint": "Pick the parts you want. With none picked, you pay for the plan only.",
       "help_later_title": "Help with one part: {{price}} a part",
