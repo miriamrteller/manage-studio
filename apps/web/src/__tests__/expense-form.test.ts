@@ -2,7 +2,7 @@ import { describe, it, expect } from 'vitest';
 import { computeExpenseAmounts } from '@/features/finance-admin/lib/expenseAmounts';
 
 describe('expense-form amounts', () => {
-  it('stores gross total without VAT split', () => {
+  it('stores the total with no VAT when none is entered', () => {
     const result = computeExpenseAmounts({ amountMinor: 1170 });
     expect(result).toEqual({
       pretaxAmountMinor: 1170,
@@ -20,5 +20,12 @@ describe('expense-form amounts', () => {
     };
     expect(correction.totalAmountMinor).toBe(-1170);
     expect(correction.vatAmountMinor).toBe(0);
+  });
+});
+
+describe('expense-form amounts with VAT', () => {
+  it('a correction reverses total, VAT and before-VAT alike', () => {
+    const base = computeExpenseAmounts({ amountMinor: 11800, vatMinor: 1800 });
+    expect([-base.totalAmountMinor, -base.vatAmountMinor, -base.pretaxAmountMinor]).toEqual([-11800, -1800, -10000]);
   });
 });

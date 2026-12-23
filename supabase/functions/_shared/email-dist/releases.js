@@ -43,6 +43,9 @@ export const RELEASES = [
     { id: 'part_payment_choice', liveOn: '2026-12-22' },
     // "I agree to the terms" above Pay on pay links (owner, 22 Dec 2026): card companies ask for it.
     { id: 'terms_before_pay', liveOn: '2026-12-22', needsAction: true },
+    // Photograph a receipt: AI fills in a new expense, with the VAT printed on it (owner, 23 Dec 2026).
+    // Nothing studios rely on changes: Add expense works as before, with a VAT field added.
+    { id: 'receipt_photo', liveOn: '2026-12-23' },
 ];
 /** OpalSwift's own studio always gets new features early (owner, 16 Dec 2026). */
 export const ALWAYS_EARLY_SUBDOMAINS = new Set(['hq']);

@@ -2822,6 +2822,7 @@ export const APP_PAGES: Record<string, AppPage> = {
     "en": [
      "Expenses",
      "Manage categories",
+     "Photograph a receipt",
      "Add expense",
      "Export CSV",
      "Filters",
@@ -2833,12 +2834,14 @@ export const APP_PAGES: Record<string, AppPage> = {
      "Date",
      "Description",
      "Total",
+     "VAT",
      "Correct expense",
      "New expense"
     ],
     "he": [
      "הוצאות",
      "ניהול קטגוריות",
+     "צילום קבלה",
      "הוספת הוצאה",
      "ייצוא CSV",
      "מסננים",
@@ -2850,6 +2853,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "תאריך",
      "תיאור",
      "סה״כ",
+     "מע״מ",
      "תיקון הוצאה",
      "הוצאה חדשה"
     ]
@@ -2857,7 +2861,15 @@ export const APP_PAGES: Record<string, AppPage> = {
    {
     "part": "Expense form",
     "en": [
+     "The VAT must be less than the amount.",
+     "Reading your receipt…",
+     "This takes a few seconds. You can start filling in the form meanwhile.",
+     "Filled in from your receipt by AI. Check it and save.",
+     "We couldn't read this receipt. It is attached; please fill in the rest.",
      "Amount",
+     "What you paid, VAT included.",
+     "VAT on the receipt",
+     "As printed on the receipt. Leave it empty if the receipt shows no VAT.",
      "Supplier name",
      "Supplier tax ID (ח.פ.)",
      "9-digit ID from the supplier's invoice or receipt",
@@ -2866,7 +2878,15 @@ export const APP_PAGES: Record<string, AppPage> = {
      "Save expense"
     ],
     "he": [
+     "המע\"מ צריך להיות קטן מהסכום.",
+     "קוראים את הקבלה…",
+     "זה לוקח כמה שניות. אפשר להתחיל למלא בינתיים.",
+     "מילאנו לפי הקבלה בעזרת AI. כדאי לבדוק ואז לשמור.",
+     "לא הצלחנו לקרוא את הקבלה. היא צורפה, אפשר להשלים את השאר.",
      "סכום",
+     "כמה שילמתם, כולל מע\"מ.",
+     "מע\"מ בקבלה",
+     "כפי שמופיע בקבלה. אם אין בקבלה מע\"מ, משאירים ריק.",
      "שם ספק",
      "מספר עוסק / ח.פ.",
      "9 ספרות מחשבונית או קבלה של הספק",
@@ -2881,7 +2901,6 @@ export const APP_PAGES: Record<string, AppPage> = {
      "Enrolment ID",
      "Family payment",
      "Before VAT",
-     "VAT",
      "Currency",
      "en"
     ],
