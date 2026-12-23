@@ -75,4 +75,10 @@ export declare const languageInfo: (language: string) => LanguageInfo, isLanguag
  * both. Assumes two languages: don't use it in new code (two-languages guard test).
  */
 export declare function otherLanguage(language: Language): Language;
+/**
+ * Text a studio wrote in more than one language ({ en, he }), in the reader's language. When
+ * that language is empty: its fallback languages, then any other language with text, so a
+ * studio that wrote only one language is still shown. Use it for every studio-written text.
+ */
+export declare function pickText(byLanguage: Partial<Record<Language, string | null | undefined>>, language: Language): string;
 //# sourceMappingURL=languages.d.ts.map

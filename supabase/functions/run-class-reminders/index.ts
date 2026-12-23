@@ -46,7 +46,7 @@ import { bilingualEmail } from "../_shared/bilingual-email.ts";
 import { runTrialMorning, runTrialWaitlist, TRIAL_TENANT_COLUMNS, type TrialTenant } from "../_shared/trial-send.ts";
 import { runEnrolReminders } from "../_shared/enrol-reminder-send.ts";
 import { studioDate } from "../_shared/email-dist/studioTime.js";
-import type { Language } from "../_shared/email-dist/i18n/languages.js";
+import { pickText, type Language } from "../_shared/email-dist/i18n/languages.js";
 
 const MORNING = "class_reminder_morning";
 const NO_CLASS = "class_no_class_notice";
@@ -256,7 +256,7 @@ async function runTenant(
           parentName: contact.name,
           date,
           classes,
-          wear: l === "he" ? config.wear_he || config.wear_en : config.wear_en || config.wear_he,
+          wear: pickText({ en: config.wear_en, he: config.wear_he }, l),
           studio: tenant.name,
         })
         : familyNoClassEmail({ lang: l, parentName: contact.name, date, classes, studio: tenant.name });
