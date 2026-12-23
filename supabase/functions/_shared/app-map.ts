@@ -7120,8 +7120,10 @@ export const APP_PAGES: Record<string, AppPage> = {
      "Sent to enrolled families every morning, to the family's main contact, in their language.",
      "Morning-of reminder",
      "On each class day: the time, where (the class's location) and what to wear.",
+     "Write your own words. The greeting, the class, the time, the place and what to wear are added for you.",
      "\"No class\" notice, the day after the previous class (6 days ahead)",
      "When a class day falls on a holiday (skipped automatically, as on your timetable) or on one of your closed dates below.",
+     "Write your own words. The greeting, the class, the day and the names are added for you.",
      "Reminders to enrol",
      "To people who sent an enquiry or came to a trial class but haven't enrolled: 3 days before their class and the day before (or 2, 7 and 14 days after, if we don…",
      "Write your own words. The greeting with their name, the class, the Enrol now button and the link are added for you.",
@@ -7137,8 +7139,10 @@ export const APP_PAGES: Record<string, AppPage> = {
      "נשלחים כל בוקר למשפחות הרשומות, לאיש הקשר הראשי של המשפחה, בשפה שלו.",
      "תזכורת בבוקר יום השיעור",
      "בכל יום שיש שיעור: השעה, המקום (המיקום של השיעור) ומה ללבוש.",
+     "כתבו במילים שלכם. הפנייה, החוג, השעה, המקום ומה ללבוש נוספים בשבילכם.",
      "הודעת \"אין שיעור\", יום אחרי השיעור הקודם (6 ימים מראש)",
      "כשיום שיעור נופל על חג (מדולג אוטומטית, כמו במערכת השעות) או על אחד מימי הסגירה שלכם למטה.",
+     "כתבו במילים שלכם. הפנייה, החוג, היום והשמות נוספים בשבילכם.",
      "תזכורות להרשמה",
      "למי שהשאירו פנייה או הגיעו לשיעור ניסיון ועדיין לא נרשמו: 3 ימים לפני השיעור שלהם ויום לפניו (או 2, 7 ו-14 ימים אחרי, אם לא ידוע לאיזה שיעור). עד 3 תזכורות, וה…",
      "כתבו את המילים שלכם. הפתיחה עם השם, החוג, כפתור ההרשמה והקישור מתווספים לבד.",
@@ -7153,18 +7157,19 @@ export const APP_PAGES: Record<string, AppPage> = {
     "part": "Reminder email settings",
     "en": [
      "Reminders",
-     "Sent for you automatically, in your client's language. Switch off any you don't want, or change their words."
+     "Sent for you automatically, in your client's language. Switch off any you don't want, or change their words.",
+     "Write your own words. The greeting with their name, the amounts, the dates, the button and what happens to the place or payment are added for you."
     ],
     "he": [
      "תזכורות",
-     "נשלחות בשבילכם אוטומטית, בשפה של הלקוח. אפשר לכבות כל אחת או לשנות את הנוסח."
+     "נשלחות בשבילכם אוטומטית, בשפה של הלקוח. אפשר לכבות כל אחת או לשנות את הנוסח.",
+     "כתבו במילים שלכם. הפנייה בשם, הסכומים, התאריכים, הכפתור ומה שקורה למקום או לתשלום נוספים בשבילכם."
     ]
    },
    {
     "part": "Automatic email settings",
     "en": [
      "Emails your clients get automatically, in your studio's language. Switch off any you don't want.",
-     "Write your own words. The greeting with their name, the quote details, the total and the button are added for you.",
      "Review link",
      "Where clients leave a review, for example your Google reviews link. Without a link, this email isn't sent.",
      "Enter a full link starting with https://",
@@ -7172,7 +7177,6 @@ export const APP_PAGES: Record<string, AppPage> = {
     ],
     "he": [
      "מיילים שהלקוחות מקבלים אוטומטית, בשפת הסטודיו. אפשר לכבות כל מייל שלא צריך.",
-     "כתבו במילים שלכם. הפנייה בשם, פרטי ההצעה, הסכום והכפתור נוספים בשבילכם.",
      "קישור לחוות דעת",
      "המקום שבו לקוחות כותבים חוות דעת, למשל הקישור לביקורות שלכם בגוגל. בלי קישור, המייל הזה לא נשלח.",
      "יש להזין קישור מלא שמתחיל ב-https://",
@@ -8301,7 +8305,6 @@ export const APP_PAGES: Record<string, AppPage> = {
     "en": [
      "Automatic emails",
      "Emails your clients get automatically, in your studio's language. Switch off any you don't want.",
-     "Write your own words. The greeting with their name, the quote details, the total and the button are added for you.",
      "Review link",
      "Where clients leave a review, for example your Google reviews link. Without a link, this email isn't sent.",
      "Enter a full link starting with https://",
@@ -8310,7 +8313,6 @@ export const APP_PAGES: Record<string, AppPage> = {
     "he": [
      "מיילים אוטומטיים",
      "מיילים שהלקוחות מקבלים אוטומטית, בשפת הסטודיו. אפשר לכבות כל מייל שלא צריך.",
-     "כתבו במילים שלכם. הפנייה בשם, פרטי ההצעה, הסכום והכפתור נוספים בשבילכם.",
      "קישור לחוות דעת",
      "המקום שבו לקוחות כותבים חוות דעת, למשל הקישור לביקורות שלכם בגוגל. בלי קישור, המייל הזה לא נשלח.",
      "יש להזין קישור מלא שמתחיל ב-https://",
@@ -8561,14 +8563,14 @@ export const APP_PAGES: Record<string, AppPage> = {
     "part": "Studio feature settings",
     "en": [
      "Features",
-     "Everything your studio has, beyond the basics. Switch off what you don't use and turn it back on any time. Switching off only hides it: monthly fees, payments …",
+     "Switch off anything you don't use, so you only see what you need. Everything is included, so switching something off never changes what you pay. Nothing is del…",
      "Your features couldn't be loaded. Please try again.",
      "That change wasn't saved. Please try again.",
      "There is nothing to switch off yet."
     ],
     "he": [
      "תכונות",
-     "כל מה שיש לסטודיו שלכם מעבר לבסיס. כבו את מה שאתם לא משתמשים בו, ואפשר להפעיל שוב בכל עת. כיבוי רק מסתיר: דמי חודש, תשלומים וקבלות ממשיכים, ושום דבר לא נמחק.",
+     "כבו כל מה שאתם לא משתמשים בו, כדי לראות רק את מה שאתם צריכים. הכול כלול, כך שכיבוי לא משנה את מה שאתם משלמים. שום דבר לא נמחק, ואפשר להפעיל שוב בכל עת.",
      "לא הצלחנו לטעון את התכונות. נסו שוב.",
      "השינוי לא נשמר. נסו שוב.",
      "עדיין אין מה לכבות."

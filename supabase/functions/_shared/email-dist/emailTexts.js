@@ -20,6 +20,22 @@ export const EMAIL_TEXT_KEYS = [
     'most_paid_line',
     'appointment_reminder',
     'quote_nudge',
+    // Automatic reminders already live (coordinator 23 Dec 2026, from the owner's "they can write
+    // whatever they want"): the studio's words replace our opening; what happens to the place or
+    // the money, the amount, the dates and the buttons stay locked.
+    'unpaid_reminder',
+    'card_renewal',
+    'payment_due_reminder',
+    'payment_proof_reminder',
+    // Project emails (photographer-style studios); the dates, place, links and buttons stay locked.
+    'shoot_reminder',
+    'shoot_thank_you',
+    'gallery_ready',
+    'review_request',
+    'booking_confirmed',
+    // Class emails (tenants.class_reminders): the class, day, time, place and names stay locked.
+    'class_morning',
+    'no_class',
 ];
 export const EMAIL_TEXT_SLOTS = ['message', 'signoff'];
 /** Longest message and sign-off a studio can save, per language. */

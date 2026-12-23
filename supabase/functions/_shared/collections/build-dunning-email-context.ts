@@ -75,6 +75,42 @@ export function classForChild(className: string, childName: string | null | unde
   return copy(language, "dunning.class_for_child", { cls: className, child });
 }
 
+/**
+ * The studio's own words for an automatic payment reminder (Notifications › Automatic emails),
+ * with what OpalSwift must still say: the line about the place or the money (dunning.locked.*)
+ * and "most families have already paid". Null when the studio kept our words.
+ */
+export function ownDunningWords(input: {
+  emailTexts: unknown;
+  key: "unpaid_reminder" | "card_renewal";
+  language: Language;
+  /** Locked line, already filled in (or null). */
+  locked?: string | null;
+  mostPaid?: string | null;
+}): { ownMessage: string; ownSignoff: string } | null {
+  const own = ownWordsFor(input.emailTexts, input.key, input.language);
+  if (!own.message) return own.signoff ? { ownMessage: "", ownSignoff: own.signoff } : null;
+  const extra = [input.locked, input.mostPaid].map((v) => v?.trim()).filter(Boolean).join(" ");
+  return { ownMessage: extra ? `${own.message}\n\n${extra}` : own.message, ownSignoff: own.signoff };
+}
+
+/** The locked line for this step of a reminder: what happens to the place or the card. */
+export function dunningLockedLine(
+  language: Language,
+  input:
+    | { kind: "renewal"; attempt: number; date: string }
+    | { kind: "enrolment_unpaid"; attempt: number; offlineDays?: number | null },
+): string | null {
+  if (input.kind === "renewal") {
+    const attempt = Math.min(Math.max(input.attempt, 1), 3);
+    return copy(language, `dunning.locked.renewal_${attempt}`, { date: input.date });
+  }
+  if (input.attempt < 2) return null;
+  return input.offlineDays
+    ? copy(language, "dunning.locked.unpaid_offline_2", { days: input.offlineDays })
+    : copy(language, "dunning.locked.unpaid_link_2");
+}
+
 export function buildRenewalDunningEmailCopy(input: {
   language: Language;
   className: string;
@@ -191,7 +227,7 @@ export async function buildDunningEmailContext(
 
   const { data: tenant } = await service
     .from("tenants")
-    .select("currency")
+    .select("currency, email_texts")
     .eq("id", input.tenantId)
     .single();
 
@@ -232,12 +268,24 @@ export async function buildDunningEmailContext(
         description: copy.description,
         intro: copy.intro,
         ctaButton: copy.ctaButton,
+        ...(ownDunningWords({
+          emailTexts: tenant?.email_texts,
+          key: "card_renewal",
+          language: input.language,
+          locked: dunningLockedLine(input.language, { kind: "renewal", attempt: input.attemptCount, date: copy.dueDate }),
+        }) ?? {}),
       },
     };
   }
 
   const linkExpiresAt = input.linkExpiresAt ?? new Date(Date.now() + 7 * 24 * 3600 * 1000);
   const dueDate = formatDate(linkExpiresAt.toISOString(), locale);
+  const mostPaid = await mostPaidLine(service, {
+    tenantId: input.tenantId,
+    offeringId: input.offeringId,
+    language: input.language,
+    childPlace: childName !== null,
+  }).catch(() => null);
   const copy = buildEnrolmentUnpaidEmailCopy({
     language: input.language,
     className,
@@ -246,12 +294,18 @@ export async function buildDunningEmailContext(
     attemptCount: input.attemptCount,
     dueDate,
     offline: input.offline ? { cancelAfterDays: input.offline.cancelAfterDays } : undefined,
-    mostPaid: await mostPaidLine(service, {
-      tenantId: input.tenantId,
-      offeringId: input.offeringId,
-      language: input.language,
-      childPlace: childName !== null,
-    }).catch(() => null),
+    mostPaid,
+  });
+  const own = ownDunningWords({
+    emailTexts: tenant?.email_texts,
+    key: "unpaid_reminder",
+    language: input.language,
+    locked: dunningLockedLine(input.language, {
+      kind: "enrolment_unpaid",
+      attempt: input.attemptCount,
+      offlineDays: input.offline ? input.offline.cancelAfterDays : null,
+    }),
+    mostPaid,
   });
 
   return {
@@ -274,6 +328,7 @@ export async function buildDunningEmailContext(
       ...(input.offline
         ? { offlinePayment: true, offlineInstructions: input.offline.instructions ?? "" }
         : {}),
+      ...(own ?? {}),
     },
   };
 }

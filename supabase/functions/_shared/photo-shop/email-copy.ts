@@ -40,6 +40,8 @@ export interface ClientPayDirectEmailInput {
   asksForProof: boolean;
   /** The order's payment page: pick a way, pay, send the screenshot. */
   payUrl: string;
+  /** The reminder only: the studio's own words (emailTexts payment_proof_reminder). */
+  words?: { message: string; signoff: string } | null;
 }
 
 /** To the client, an order to pay the studio by Bit or bank transfer: how to pay. */
@@ -63,10 +65,13 @@ export function buildClientProofReminderEmail(i: ClientPayDirectEmailInput): { s
   return {
     subject: t("photo_shop.proof_reminder.subject", { studio: i.studioName }),
     body:
-      t("photo_shop.proof_reminder.thanks", { photos, total: i.totalFormatted }) + "\n\n" +
+      (i.words?.message?.trim()
+        ? i.words.message.trim() + "\n\n" + t("pay_direct.reminder.for", { about: `${photos}, ${i.totalFormatted}` })
+        : t("photo_shop.proof_reminder.thanks", { photos, total: i.totalFormatted })) + "\n\n" +
       (i.ways ? t("pay_direct.ways_if_unpaid", { ways: i.ways }) + "\n\n" : "") +
       t("pay_direct.send_screenshot", { url: i.payUrl }) + "\n\n" +
-      proofReminderEnding(i.language),
+      proofReminderEnding(i.language) +
+      (i.words?.signoff?.trim() ? "\n\n" + i.words.signoff.trim() : ""),
   };
 }
 
