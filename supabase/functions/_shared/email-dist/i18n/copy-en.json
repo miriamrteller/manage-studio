@@ -434,5 +434,9 @@
         "live_subject": "Your idea is now in OpalSwift",
         "live_line": "Your idea is now in OpalSwift. Thank you!",
         "live_button": "Take a look"
+    },
+    "sender_copy": {
+        "note_one": "This is your copy. It was sent to 1 person.",
+        "note_other": "This is your copy. It was sent to {count} people."
     }
 }

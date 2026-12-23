@@ -437,5 +437,9 @@
     "live_subject": "הרעיון שלך נמצא עכשיו ב־OpalSwift",
     "live_line": "הרעיון שלך נמצא עכשיו ב־OpalSwift. תודה!",
     "live_button": "לצפייה"
+  },
+  "sender_copy": {
+    "note_one": "זה העותק שלך. ההודעה נשלחה לנמען אחד.",
+    "note_other": "זה העותק שלך. ההודעה נשלחה ל-{count} נמענים."
   }
 }
