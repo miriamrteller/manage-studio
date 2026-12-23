@@ -7339,6 +7339,16 @@ export type Database = {
                 };
                 Returns: undefined;
             };
+            card_onboarding_live: {
+                Args: never;
+                Returns: boolean;
+            };
+            card_onboarding_open_for: {
+                Args: {
+                    p_tenant_id: string;
+                };
+                Returns: boolean;
+            };
             check_in_with_class_card: {
                 Args: {
                     p_card_id: string;
