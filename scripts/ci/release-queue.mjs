@@ -5,8 +5,8 @@
  * waits its turn. These rules keep that safe:
  *
  *   live                     the commit that is live on prod: the newest (by git
- *                            history) of deploy-prod's successful production
- *                            deployments (website-only deploys never count)
+ *                            history) of the deploy-prod runs that deployed every
+ *                            part (website-only, skipped, dry or half-done runs never count)
  *   decide <release> [live]  "deploy", or "included" when <release> is already in
  *                            what is live (prod never goes backwards)
  *   wait-turn <run-id>       exit 0 when this run may queue its deploy; prints why
@@ -40,20 +40,20 @@ export function newestByHistory(shas, isAncestor) {
 }
 
 /**
- * The commits deploy-prod itself put live. Other workflows (deploy-marketing, deploy-web)
- * also record "production" deployments, but they ship only the website or the web app,
- * never the database and functions, so they must never count as the live release.
- * Each item: { sha, status } where status is the deployment's latest status.
+ * The commits that are fully live: deploy-prod runs whose deploy job passed "Every part of
+ * the release went out". GitHub's "production" deployments can't be used: deploy-marketing,
+ * deploy-web, backups and db-health record them too, and a deploy-prod run that skipped
+ * (already included), a dry run, or a release that failed half way records one as well.
  */
-export const RELEASE_WORKFLOW = '.github/workflows/deploy-prod.yml';
-export function releaseDeployments(items, workflowOfRun) {
-  const shas = [];
-  for (const { sha, status } of items) {
-    if (status?.state !== 'success') continue;
-    const runId = String(status.target_url ?? status.log_url ?? '').match(/\/actions\/runs\/(\d+)/)?.[1];
-    if (runId && workflowOfRun(runId) === RELEASE_WORKFLOW) shas.push(sha);
-  }
-  return shas;
+export const FULL_RELEASE_STEP = 'Every part of the release went out';
+export function fullyDeployed(runs) {
+  return runs
+    .filter((r) =>
+      (r.jobs ?? []).some(
+        (j) => j.name === 'deploy' && (j.steps ?? []).some((st) => st.name === FULL_RELEASE_STEP && st.conclusion === 'success'),
+      ),
+    )
+    .map((r) => r.head_sha);
 }
 
 /** "included" when the release is the live commit or an ancestor of it: deploying it would go backwards. */
@@ -116,25 +116,8 @@ const known = (sha) => {
 };
 
 function liveSha() {
-  const deployments = json(`repos/${repo()}/deployments?environment=production&per_page=50`);
-  const withStatus = deployments.map((d) => ({
-    sha: d.sha,
-    status: json(`repos/${repo()}/deployments/${d.id}/statuses?per_page=1`)[0],
-  }));
-  const paths = new Map();
-  const workflowOfRun = (runId) => {
-    if (!paths.has(runId)) {
-      let path = null;
-      try {
-        path = json(`repos/${repo()}/actions/runs/${runId}`).path ?? null;
-      } catch {
-        path = null;
-      }
-      paths.set(runId, path);
-    }
-    return paths.get(runId);
-  };
-  return newestByHistory(releaseDeployments(withStatus, workflowOfRun).filter(known), isAncestor);
+  const runs = runsOf('deploy-prod.yml', 'success').map(withJobs);
+  return newestByHistory(fullyDeployed(runs).filter(known), isAncestor);
 }
 
 function runsOf(workflow, status) {
