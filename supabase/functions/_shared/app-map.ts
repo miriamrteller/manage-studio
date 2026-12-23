@@ -8561,14 +8561,14 @@ export const APP_PAGES: Record<string, AppPage> = {
     "part": "Studio feature settings",
     "en": [
      "Features",
-     "Everything your studio has, beyond the basics. Switch off what you don't use and turn it back on any time. Switching off only hides it: monthly fees, payments …",
+     "Switch off anything you don't use, so you only see what you need. Everything is included, so switching something off never changes what you pay. Nothing is del…",
      "Your features couldn't be loaded. Please try again.",
      "That change wasn't saved. Please try again.",
      "There is nothing to switch off yet."
     ],
     "he": [
      "תכונות",
-     "כל מה שיש לסטודיו שלכם מעבר לבסיס. כבו את מה שאתם לא משתמשים בו, ואפשר להפעיל שוב בכל עת. כיבוי רק מסתיר: דמי חודש, תשלומים וקבלות ממשיכים, ושום דבר לא נמחק.",
+     "כבו כל מה שאתם לא משתמשים בו, כדי לראות רק את מה שאתם צריכים. הכול כלול, כך שכיבוי לא משנה את מה שאתם משלמים. שום דבר לא נמחק, ואפשר להפעיל שוב בכל עת.",
      "לא הצלחנו לטעון את התכונות. נסו שוב.",
      "השינוי לא נשמר. נסו שוב.",
      "עדיין אין מה לכבות."

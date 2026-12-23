@@ -6,6 +6,7 @@ import { supabase } from '@/lib/supabase';
 import { EarlyFeaturesSetting } from '@/features/whats-new/EarlyFeaturesSetting';
 
 import { queryKeys } from '@/lib/queryKeys';
+import { FEATURES, type FeatureKey } from '@shared/index';
 export interface StudioFeature {
   feature_key: string;
   description: string;
@@ -13,43 +14,53 @@ export interface StudioFeature {
   is_on: boolean;
 }
 
-/** The order the sets are shown in (core is never listed: it can't be switched off). */
-const SET_ORDER = ['monthly', 'projects', 'booking', 'classes', 'families', 'extras'];
-
 /** "billing:dunning.enabled" → "billing_dunning_enabled" (i18n keys can't hold ":" or "."). */
 export function featureLabelKey(featureKey: string): string {
   return `settings.features.keys.${featureKey.replace(/[^a-zA-Z0-9]/g, '_')}`;
 }
 
-/**
- * Features that exist only as a name in the registry: nothing in the app does them yet,
- * so a studio is never shown a switch for them. Remove a key here once it is built.
- */
-export const NOT_BUILT_FEATURE_KEYS: ReadonlySet<string> = new Set([
-  'finance:export.bkmv',
-  'finance:threshold.radar',
-  'scheduling:ai.assistant',
-  'ui:content.ai',
-  'ui:onboarding.checklist',
-  'ui:payments.enhanced',
-]);
+/** The one-line "what it does" under each switch. */
+export function featureWhatKey(featureKey: string): string {
+  return `settings.features.what.${featureKey.replace(/[^a-zA-Z0-9]/g, '_')}`;
+}
 
-/** Pure: the studio's built features grouped by set, in order. */
+/**
+ * The only switches a studio sees, in the order shown (owner, 23 Dec 2026: less is more, say
+ * plainly what each one does). A key is listed here only when switching it off really hides
+ * something in the app today. Every other key the studio has (monthly fees, extras that are
+ * only a name in the registry, and so on) is never shown: a switch that does nothing is clutter.
+ * Add a key here, with its EN and HE label and "what" line, once the app gates something on it.
+ */
+export const STUDIO_SWITCHES: readonly { key: FeatureKey; set: 'booking' | 'classes' | 'projects' }[] = [
+  { key: FEATURES.scheduling.clientBooking, set: 'booking' },
+  { key: FEATURES.scheduling.adminBooking, set: 'booking' },
+  { key: FEATURES.scheduling.googleCalendar, set: 'booking' },
+  { key: FEATURES.scheduling.penalties, set: 'booking' },
+  { key: FEATURES.offerings.structure, set: 'classes' },
+  { key: FEATURES.scheduling.calendarView, set: 'classes' },
+  { key: FEATURES.billing.quotes, set: 'projects' },
+];
+
+/** Pure: the studio's switches grouped by set, in the order above. Keys not listed are left out. */
 export function groupStudioFeatures(features: StudioFeature[]): [string, StudioFeature[]][] {
-  const built = features.filter((f) => !NOT_BUILT_FEATURE_KEYS.has(f.feature_key));
-  const sets = [...new Set([...SET_ORDER, ...built.map((f) => f.feature_set)])];
-  return sets
-    .map((set) => [set, built.filter((f) => f.feature_set === set)] as [string, StudioFeature[]])
-    .filter(([, items]) => items.length > 0);
+  const groups: [string, StudioFeature[]][] = [];
+  for (const { key, set } of STUDIO_SWITCHES) {
+    const feature = features.find((f) => f.feature_key === key);
+    if (!feature) continue;
+    const group = groups.find(([s]) => s === set);
+    if (group) group[1].push(feature);
+    else groups.push([set, [feature]]);
+  }
+  return groups;
 }
 
 export const STUDIO_FEATURES_QUERY = 'studio-features';
 
 /**
- * Settings: "Features". Everything the studio has, beyond the core, with a switch to stop using
- * it and turn it back on. Switching off only hides it: monthly fees, payments and receipts carry
- * on, and nothing is deleted. Features the studio doesn't have aren't listed (OpalSwift sets
- * those); "Your business" decides the big areas.
+ * Settings: "Features". The parts of the app a studio can switch off to keep its menus simple,
+ * each with one plain line on what it does. Everything is included, so a switch never changes
+ * the price. Switching off only hides it, and nothing is deleted. Features the studio doesn't
+ * have aren't listed (OpalSwift sets those); "Your business" decides the big areas.
  */
 export function StudioFeatureSettings() {
   const { t } = useTranslation();
@@ -118,8 +129,10 @@ export function StudioFeatureSettings() {
             {items.map((feature) => {
               const inputId = `${id}-${feature.feature_key.replace(/[^a-zA-Z0-9]/g, '-')}`;
               return (
-                <li key={feature.feature_key} className="flex items-center gap-2 text-sm">
+                <li key={feature.feature_key} className="flex items-start gap-2 text-sm">
                   <input
+                    className="mt-1"
+                    aria-describedby={`${inputId}-what`}
                     id={inputId}
                     type="checkbox"
                     role="switch"
@@ -127,9 +140,14 @@ export function StudioFeatureSettings() {
                     disabled={toggle.isPending}
                     onChange={(e) => toggle.mutate({ featureKey: feature.feature_key, on: e.target.checked })}
                   />
-                  <label htmlFor={inputId}>
-                    {t(featureLabelKey(feature.feature_key), { defaultValue: feature.description })}
-                  </label>
+                  <div>
+                    <label htmlFor={inputId} className="font-medium">
+                      {t(featureLabelKey(feature.feature_key), { defaultValue: feature.description })}
+                    </label>
+                    <p id={`${inputId}-what`} className="text-muted-foreground">
+                      {t(featureWhatKey(feature.feature_key))}
+                    </p>
+                  </div>
                 </li>
               );
             })}
