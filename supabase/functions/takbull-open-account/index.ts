@@ -4,7 +4,9 @@ import { withMonitoring } from "../_shared/monitoring.ts";
 import { loadOpenAccountPrefill, openStudioTakbullAccount } from "../_shared/payments/takbull/open-account.ts";
 
 /**
- * Takbull PR 7 (dev website only): a studio admin opens the studio's own Takbull account.
+ * Takbull PR 7: a studio admin opens the studio's own Takbull account. Until CARD_ONBOARDING_LIVE
+ * (packages/shared/cardOnboarding.ts) only for a studio with the platform owner's test feature
+ * switched on; any other studio gets not_available (403), whatever keys are saved.
  * { action: "prefill" } answers what we already know (business details, owner name).
  * { action: "open", fields } calls CreateAccount with OpalSwift's keys, saves the new
  * account's keys encrypted and switches the studio to Takbull. The password, ID number and
@@ -41,6 +43,6 @@ Deno.serve(withMonitoring("takbull-open-account", async (req) => {
     fields: body.fields as Record<string, never>,
   });
   if (result.ok) return jsonResponse({ ok: true, merchant_id: result.merchantId, free_package: result.freePackage });
-  const status = result.code === "invalid_input" ? 400 : result.code === "already_opened" ? 409 : result.code === "not_set_up" ? 400 : 422;
+  const status = result.code === "not_available" ? 403 : result.code === "invalid_input" ? 400 : result.code === "already_opened" ? 409 : result.code === "not_set_up" ? 400 : 422;
   return jsonResponse({ ok: false, code: result.code, fields: result.fields ?? null, message: result.message ?? null }, status);
 }));

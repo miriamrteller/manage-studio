@@ -4,7 +4,7 @@
  * Non-async (synchronous) for use in Supabase Edge Functions
  * Adheres to SPEC.md 1.9.1: No hard-coded UI strings
  */
-import type { Language } from './languages.js';
+import { type Language } from './languages.js';
 /**
  * Supported template names
  * Aligns with actual email template files in packages/shared/src/email-templates/
@@ -40,7 +40,7 @@ export declare const EMAIL_TEMPLATE_NAMES: {
 export type EmailTemplateName = typeof EMAIL_TEMPLATE_NAMES[keyof typeof EMAIL_TEMPLATE_NAMES];
 /**
  * Get email template strings for a specific template and language
- * @param language - 'en' or 'he'
+ * @param language - a language from the language list (languages.ts)
  * @param templateName - Name of the template (see EMAIL_TEMPLATE_NAMES)
  * @returns Object containing all strings for that template
  * @throws Error if template or language not found
@@ -52,7 +52,7 @@ export type EmailTemplateName = typeof EMAIL_TEMPLATE_NAMES[keyof typeof EMAIL_T
 export declare function getEmailStrings(language: Language, templateName: EmailTemplateName): Record<string, unknown>;
 /**
  * Get base footer strings (shared across all templates)
- * @param language - 'en' or 'he'
+ * @param language - a language from the language list (languages.ts)
  * @returns Footer string object
  */
 export declare function getEmailFooterStrings(language: Language): Record<string, unknown>;

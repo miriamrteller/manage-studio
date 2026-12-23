@@ -23,7 +23,7 @@ import {
 } from "./text-layout.ts";
 import { localeFor } from "../email-dist/format.js";
 import { STUDIO_TIME_ZONE } from "../email-dist/studioTime.js";
-import { languageOf, type Language } from "../email-dist/i18n/languages.js";
+import { directionOf, languageOf, type Language } from "../email-dist/i18n/languages.js";
 
 export interface ContractPdfLogo {
   bytes: Uint8Array;
@@ -282,7 +282,7 @@ async function embedLogo(doc: PDFDocument, logo: ContractPdfLogo | null | undefi
 
 export async function renderContractPdf(input: ContractPdfInput): Promise<Uint8Array> {
   const language = languageOf(input.language);
-  const direction: Direction = language === "he" ? "rtl" : "ltr";
+  const direction: Direction = directionOf(language);
   const s = STRINGS[language];
 
   const doc = await PDFDocument.create();
