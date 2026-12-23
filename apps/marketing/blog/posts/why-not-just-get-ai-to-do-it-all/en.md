@@ -23,8 +23,8 @@ Fair question. I use AI every day, and OpalSwift is built with its help. So here
 
 If you love building, go for it. I do.
 
-But you didn't start your business to build software. You started it to do the thing you're good at.
+But if you didn't start your business to build software, you don't have to. I've already put in all that time.
 
-So I've put in all that time, so you don't have to. Ta-da.
+Use mine.
 
 Miriam, founder of OpalSwift
