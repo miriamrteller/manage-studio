@@ -90,11 +90,13 @@ export default function ClassCancellationEmail({
   // Interpolate dynamic values
   const greeting = (finalStrings.greeting || '').replace('{recipientName}', recipientName);
 
+  // The i18n strings say {className}; the defaults above say {cancelledClassName}.
   const announcement = (finalStrings.announcement || '')
     .replace('{cancelledClassName}', cancelledClassName)
+    .replace('{className}', cancelledClassName)
     .replace('{cancelledDate}', cancelledDate);
 
-  const previewText = (finalStrings.preview || '');
+  const previewText = (finalStrings.preview || '').replace('{schoolName}', schoolName);
 
   const makeupCreditText = (finalStrings.makeup_credit_text || '')
     .replace('{makeupCreditAmount}', makeupCreditAmount || 'full credit');
