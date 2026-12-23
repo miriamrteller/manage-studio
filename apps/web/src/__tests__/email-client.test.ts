@@ -95,10 +95,13 @@ describe('Cloudflare Email REST wire format', () => {
   });
 });
 
+/** Every email's plain text ends with this line (owner, 23 Dec 2026; powered-by-guard.test.ts). */
+const POWERED_BY_TEXT = '\n\n--\nPowered by OpalSwift: https://opalswift.com';
+
 describe('plain-text part', () => {
   it('always sends one — Resend never did, and its absence hurts spam scoring', async () => {
     await sendHtmlEmail({ ...base, html: '<p>Hello</p><p>World</p>' });
-    expect(body().text).toBe('Hello\nWorld');
+    expect(body().text).toBe('Hello\nWorld' + POWERED_BY_TEXT);
   });
 
   it('strips markup, styles and scripts rather than leaking them', async () => {
@@ -107,18 +110,18 @@ describe('plain-text part', () => {
       html: '<style>p{color:red}</style><script>evil()</script><p>Visible</p>',
     });
     const t = body().text;
-    expect(t).toBe('Visible');
+    expect(t).toBe('Visible' + POWERED_BY_TEXT);
     expect(t).not.toMatch(/color|evil/);
   });
 
   it('decodes entities so readers do not see &amp;', async () => {
     await sendHtmlEmail({ ...base, html: '<p>Ballet &amp; Jazz</p>' });
-    expect(body().text).toBe('Ballet & Jazz');
+    expect(body().text).toBe('Ballet & Jazz' + POWERED_BY_TEXT);
   });
 
   it('accepts an explicit text override', async () => {
     await sendHtmlEmail({ ...base, text: 'custom' });
-    expect(body().text).toBe('custom');
+    expect(body().text).toBe('custom' + POWERED_BY_TEXT);
   });
 });
 

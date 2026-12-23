@@ -8,7 +8,7 @@
 import { z } from 'zod';
 import { SUPPORTED_LANGUAGES, type Language } from './languages.js';
 import { formDocumentForStudio } from '../legal/signed-template.js';
-import { EMAIL_WORDING, wordingFor } from './email-wording.js';
+import { wordingFor } from './email-wording.js';
 
 /**
  * Supported template names
