@@ -8510,29 +8510,11 @@ export const APP_PAGES: Record<string, AppPage> = {
     "part": "Business field setting",
     "en": [
      "Your field",
-     "Changes the wording, the details your legal pack asks for and the ready-made enquiry questions. Clients, bookings, payments and your choices below stay as they…",
-     "Change your field to …?",
-     "The words the app uses, the details your legal pages ask for and the ready-made enquiry questions change to suit the new field.",
-     "New clients will be asked to sign a different agreement. Forms clients have already signed stay as they are.",
-     "Your automatic emails will use different wording.",
-     "Your clients, bookings, payments, receipts and the features you have switched on stay as they are, and so does whether clients sign a health declaration.",
-     "Yes, change it",
-     "Save field",
-     "Field saved. Your new field may ask for other legal details.",
-     "Check Legal documents"
+     "Your field is fixed once you've signed up. For a different kind of business, open another account with a different email address."
     ],
     "he": [
      "התחום שלכם",
-     "משנה את הניסוח, את הפרטים שחבילת המסמכים המשפטיים מבקשת ואת שאלות הפנייה המוכנות. לקוחות, הזמנות, תשלומים והבחירות שלכם למטה נשארים כמו שהם.",
-     "לשנות את התחום ל…?",
-     "הניסוח באפליקציה, הפרטים שהמסמכים המשפטיים מבקשים ושאלות הפנייה המוכנות ישתנו כך שיתאימו לתחום החדש.",
-     "לקוחות חדשים יתבקשו לחתום על הסכם אחר. טפסים שלקוחות כבר חתמו עליהם נשארים כמו שהם.",
-     "המיילים האוטומטיים שלכם ישתמשו בניסוח אחר.",
-     "הלקוחות, ההזמנות, התשלומים, הקבלות והתכונות שהפעלתם נשארים כמו שהם, וגם ההגדרה אם לקוחות חותמים על הצהרת בריאות.",
-     "כן, לשנות",
-     "שמירת התחום",
-     "התחום נשמר. ייתכן שהתחום החדש מבקש פרטים משפטיים אחרים.",
-     "לבדיקת המסמכים המשפטיים"
+     "תחום העיסוק נקבע בהרשמה ואי אפשר לשנות אותו. לעסק מסוג אחר אפשר לפתוח חשבון נוסף עם כתובת אימייל אחרת."
     ]
    }
   ]
