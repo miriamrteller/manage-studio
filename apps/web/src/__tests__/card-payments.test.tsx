@@ -116,6 +116,23 @@ describe('Settings → Payments → Card payments', () => {
     expect(screen.queryByRole('button', { name: 'Open my card account' })).toBeNull();
   });
 
+  it('before launch, a studio without the test switch is not offered card payments', async () => {
+    h.testFeature = false;
+    const { container } = renderWith(<CardPaymentsSettingsCard />);
+    await waitFor(() => expect(container.textContent).toBe(''));
+  });
+
+  it('the database lock flips together with CARD_ONBOARDING_LIVE', async () => {
+    const fs = await import('node:fs');
+    const path = await import('node:path');
+    const dir = path.resolve(__dirname, '../../../../supabase/migrations');
+    const last = fs.readdirSync(dir).sort().filter((f) => /FUNCTION card_onboarding_live\(\)/.test(fs.readFileSync(path.join(dir, f), 'utf8'))).pop()!;
+    const sql = fs.readFileSync(path.join(dir, last), 'utf8');
+    const body = sql.slice(sql.lastIndexOf('CREATE OR REPLACE FUNCTION card_onboarding_live()'));
+    const { CARD_ONBOARDING_LIVE } = await import('@shared/cardOnboarding');
+    expect(body).toMatch(new RegExp(`\\$\\$ SELECT ${CARD_ONBOARDING_LIVE} \\$\\$`));
+  });
+
   it('waiting for UPay: contacts, a WhatsApp link with our details only, and "UPay approved me"', async () => {
     h.row = { card_payments_state: 'waiting', takbull_account_opened_at: '2026-12-23T08:00:00Z', payment_provider: 'offline' };
     renderWith(<CardPaymentsSettingsCard />);

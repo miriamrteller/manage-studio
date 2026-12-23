@@ -20,6 +20,16 @@ COMMENT ON COLUMN tenants.card_payments_state IS
   'Card payments onboarding: null, wanted (asked for), waiting (account open, UPay finishing), on (approved; payments on Takbull). Changed only through set_card_payments_state and save_opened_takbull_account.';
 GRANT SELECT (card_payments_state) ON TABLE tenants TO authenticated;
 
+-- Card onboarding is open to every studio only once this says true. It is flipped together
+-- with CARD_ONBOARDING_LIVE in packages/shared/src/cardOnboarding.ts (a test checks the two
+-- match). Until then only studios the platform owner switched billing:takbull_testing on for.
+CREATE OR REPLACE FUNCTION card_onboarding_live()
+RETURNS BOOLEAN
+LANGUAGE sql
+IMMUTABLE
+AS $$ SELECT false $$;
+GRANT EXECUTE ON FUNCTION card_onboarding_live() TO authenticated;
+
 CREATE OR REPLACE FUNCTION set_card_payments_state(p_tenant_id UUID, p_state TEXT)
 RETURNS TEXT
 LANGUAGE plpgsql
@@ -37,6 +47,15 @@ BEGIN
        OR NOT EXISTS (SELECT 1 FROM user_profiles WHERE id = auth.uid() AND 'tenant_admin' = ANY(role))
      ) THEN
     RAISE EXCEPTION 'Not authorized' USING ERRCODE = 'insufficient_privilege';
+  END IF;
+
+  -- Asking for cards or turning them on: the same lock as takbull-open-account. "Not now"
+  -- (null) is always allowed.
+  IF p_state IS NOT NULL AND NOT card_onboarding_live() AND NOT COALESCE(is_super_admin(), false)
+     AND NOT EXISTS (SELECT 1 FROM tenant_feature_overrides
+                      WHERE tenant_id = p_tenant_id AND feature_key = 'billing:takbull_testing'
+                        AND is_enabled) THEN
+    RAISE EXCEPTION 'card_payments_not_available' USING ERRCODE = 'insufficient_privilege';
   END IF;
 
   SELECT card_payments_state, takbull_account_opened_at INTO v_state, v_opened

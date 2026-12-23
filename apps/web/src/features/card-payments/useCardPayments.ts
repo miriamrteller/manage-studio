@@ -39,12 +39,14 @@ export function useCardPayments(): CardPaymentsInfo {
   const row = query.data;
   const state = parseCardPaymentsState(row?.card_payments_state);
   const accountOpen = !!row?.takbull_account_opened_at;
+  // The same lock as the server (takbull-open-account and set_card_payments_state).
+  const canOpenAccount = cardAccountOpeningAllowed(hasFeature(FEATURES.billing.takbullTesting));
   return {
     shown: shown && !!row,
     state,
     accountOpen,
-    canAdd: !!row && !accountOpen && STARTS_FROM.includes(row.payment_provider ?? ''),
-    canOpenAccount: cardAccountOpeningAllowed(hasFeature(FEATURES.billing.takbullTesting)),
+    canAdd: !!row && !accountOpen && canOpenAccount && STARTS_FROM.includes(row.payment_provider ?? ''),
+    canOpenAccount,
     isLoading: query.isLoading,
   };
 }
