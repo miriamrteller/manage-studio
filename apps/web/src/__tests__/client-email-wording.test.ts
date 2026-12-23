@@ -281,6 +281,10 @@ const CASES: Case[] = [
           endTime: '17:15:00',
           words: { message: { en: 'Welcome!', he: 'ברוכים הבאים!' }, signoff: { en: 'Dana', he: 'דנה' } },
         },
+        { parentName: 'Noa', childName: 'Maya', signLink: 'https://x.test/sign', location: null, words: null, endTime: null },
+        { parentName: null, childName: null, signLink: 'https://x.test/sign', location: null, words: null, endTime: null },
+        { parentName: 'Noa', childName: 'Maya', signLink: null, location: null, words: null, endTime: null },
+        { parentName: null, childName: 'Maya', signLink: null, location: null, words: { message: { en: 'Welcome!', he: 'ברוכים הבאים!' }, signoff: { en: '', he: '' } }, endTime: null },
       ].map((rest, n) => ({
         name: `trial: ${kind}, today ${isToday}, details ${n}`,
         render: () =>

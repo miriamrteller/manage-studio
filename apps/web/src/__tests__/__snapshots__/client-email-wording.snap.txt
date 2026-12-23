@@ -2304,6 +2304,230 @@ Studio Ray
 
 ‏Studio Ray
 
+===== trial: morning, today true, details 2 [en]
+[subject]
+Maya's trial class today: one quick step | שיעור ניסיון של Maya היום: צעד אחד קטן
+[body]
+‏עברית בהמשך ⬇
+
+Hi Noa,
+
+Maya's free trial class (Ballet 1) is today. One quick step left: sign our form, which books the place:
+https://x.test/sign
+
+When: today, Thursday 24 December (14 Tevet), at 4:30
+What to wear: Comfy clothes
+
+Studio Ray
+
+* * *
+
+‏שלום Noa,
+
+‏שיעור הניסיון החינמי של Maya (Ballet 1) היום. נשאר רק צעד אחד: לחתום על הטופס שלנו, וזה שומר את המקום:
+‏https://x.test/sign
+
+‏מתי: היום, יום חמישי, 24 בדצמבר (י״ד בטבת), 16:30
+‏מה ללבוש: בגדים נוחים
+
+‏Studio Ray
+
+===== trial: morning, today true, details 2 [he]
+[subject]
+Maya's trial class today: one quick step | שיעור ניסיון של Maya היום: צעד אחד קטן
+[body]
+‏עברית בהמשך ⬇
+
+Hi Noa,
+
+Maya's free trial class (Ballet 1) is today. One quick step left: sign our form, which books the place:
+https://x.test/sign
+
+When: today, Thursday 24 December (14 Tevet), at 4:30
+What to wear: Comfy clothes
+
+Studio Ray
+
+* * *
+
+‏שלום Noa,
+
+‏שיעור הניסיון החינמי של Maya (Ballet 1) היום. נשאר רק צעד אחד: לחתום על הטופס שלנו, וזה שומר את המקום:
+‏https://x.test/sign
+
+‏מתי: היום, יום חמישי, 24 בדצמבר (י״ד בטבת), 16:30
+‏מה ללבוש: בגדים נוחים
+
+‏Studio Ray
+
+===== trial: morning, today true, details 3 [en]
+[subject]
+Trial class today: one quick step | שיעור ניסיון היום: צעד אחד קטן
+[body]
+‏עברית בהמשך ⬇
+
+Hi,
+
+Your free trial class (Ballet 1) is today. One quick step left: sign our form, which books the place:
+https://x.test/sign
+
+When: today, Thursday 24 December (14 Tevet), at 4:30
+What to wear: Comfy clothes
+
+Studio Ray
+
+* * *
+
+‏שלום,
+
+‏שיעור הניסיון החינמי (Ballet 1) היום. נשאר רק צעד אחד: לחתום על הטופס שלנו, וזה שומר את המקום:
+‏https://x.test/sign
+
+‏מתי: היום, יום חמישי, 24 בדצמבר (י״ד בטבת), 16:30
+‏מה ללבוש: בגדים נוחים
+
+‏Studio Ray
+
+===== trial: morning, today true, details 3 [he]
+[subject]
+Trial class today: one quick step | שיעור ניסיון היום: צעד אחד קטן
+[body]
+‏עברית בהמשך ⬇
+
+Hi,
+
+Your free trial class (Ballet 1) is today. One quick step left: sign our form, which books the place:
+https://x.test/sign
+
+When: today, Thursday 24 December (14 Tevet), at 4:30
+What to wear: Comfy clothes
+
+Studio Ray
+
+* * *
+
+‏שלום,
+
+‏שיעור הניסיון החינמי (Ballet 1) היום. נשאר רק צעד אחד: לחתום על הטופס שלנו, וזה שומר את המקום:
+‏https://x.test/sign
+
+‏מתי: היום, יום חמישי, 24 בדצמבר (י״ד בטבת), 16:30
+‏מה ללבוש: בגדים נוחים
+
+‏Studio Ray
+
+===== trial: morning, today true, details 4 [en]
+[subject]
+See you today at Maya's trial class! | נתראה היום בשיעור הניסיון של Maya!
+[body]
+‏עברית בהמשך ⬇
+
+Hi Noa,
+
+See you today at Maya's trial class (Ballet 1)!
+
+When: today, Thursday 24 December (14 Tevet), at 4:30
+What to wear: Comfy clothes
+
+Studio Ray
+
+* * *
+
+‏שלום Noa,
+
+‏נתראה היום בשיעור הניסיון של Maya (Ballet 1)!
+
+‏מתי: היום, יום חמישי, 24 בדצמבר (י״ד בטבת), 16:30
+‏מה ללבוש: בגדים נוחים
+
+‏Studio Ray
+
+===== trial: morning, today true, details 4 [he]
+[subject]
+See you today at Maya's trial class! | נתראה היום בשיעור הניסיון של Maya!
+[body]
+‏עברית בהמשך ⬇
+
+Hi Noa,
+
+See you today at Maya's trial class (Ballet 1)!
+
+When: today, Thursday 24 December (14 Tevet), at 4:30
+What to wear: Comfy clothes
+
+Studio Ray
+
+* * *
+
+‏שלום Noa,
+
+‏נתראה היום בשיעור הניסיון של Maya (Ballet 1)!
+
+‏מתי: היום, יום חמישי, 24 בדצמבר (י״ד בטבת), 16:30
+‏מה ללבוש: בגדים נוחים
+
+‏Studio Ray
+
+===== trial: morning, today true, details 5 [en]
+[subject]
+See you today at Maya's trial class! | נתראה היום בשיעור הניסיון של Maya!
+[body]
+‏עברית בהמשך ⬇
+
+Hi,
+
+Welcome!
+
+Maya's free trial class: Ballet 1
+
+When: today, Thursday 24 December (14 Tevet), at 4:30
+What to wear: Comfy clothes
+
+Studio Ray
+
+* * *
+
+‏שלום,
+
+‏ברוכים הבאים!
+
+‏שיעור ניסיון חינמי של Maya: Ballet 1
+
+‏מתי: היום, יום חמישי, 24 בדצמבר (י״ד בטבת), 16:30
+‏מה ללבוש: בגדים נוחים
+
+‏Studio Ray
+
+===== trial: morning, today true, details 5 [he]
+[subject]
+See you today at Maya's trial class! | נתראה היום בשיעור הניסיון של Maya!
+[body]
+‏עברית בהמשך ⬇
+
+Hi,
+
+Welcome!
+
+Maya's free trial class: Ballet 1
+
+When: today, Thursday 24 December (14 Tevet), at 4:30
+What to wear: Comfy clothes
+
+Studio Ray
+
+* * *
+
+‏שלום,
+
+‏ברוכים הבאים!
+
+‏שיעור ניסיון חינמי של Maya: Ballet 1
+
+‏מתי: היום, יום חמישי, 24 בדצמבר (י״ד בטבת), 16:30
+‏מה ללבוש: בגדים נוחים
+
+‏Studio Ray
+
 ===== trial: morning, today false, details 0 [en]
 [subject]
 See you today at the trial class! | נתראה היום בשיעור הניסיון!
@@ -2433,6 +2657,230 @@ Studio Ray
 ‏מה ללבוש: בגדים נוחים
 
 ‏דנה
+
+‏Studio Ray
+
+===== trial: morning, today false, details 2 [en]
+[subject]
+Maya's trial class: one quick step | שיעור הניסיון של Maya: צעד אחד קטן
+[body]
+‏עברית בהמשך ⬇
+
+Hi Noa,
+
+Maya's free trial class (Ballet 1) is coming up. One quick step left: sign our form, which books the place:
+https://x.test/sign
+
+When: Thursday 24 December (14 Tevet), at 4:30
+What to wear: Comfy clothes
+
+Studio Ray
+
+* * *
+
+‏שלום Noa,
+
+‏שיעור הניסיון החינמי של Maya (Ballet 1) מחכה לכם. נשאר רק צעד אחד: לחתום על הטופס שלנו, וזה שומר את המקום:
+‏https://x.test/sign
+
+‏מתי: יום חמישי, 24 בדצמבר (י״ד בטבת), 16:30
+‏מה ללבוש: בגדים נוחים
+
+‏Studio Ray
+
+===== trial: morning, today false, details 2 [he]
+[subject]
+Maya's trial class: one quick step | שיעור הניסיון של Maya: צעד אחד קטן
+[body]
+‏עברית בהמשך ⬇
+
+Hi Noa,
+
+Maya's free trial class (Ballet 1) is coming up. One quick step left: sign our form, which books the place:
+https://x.test/sign
+
+When: Thursday 24 December (14 Tevet), at 4:30
+What to wear: Comfy clothes
+
+Studio Ray
+
+* * *
+
+‏שלום Noa,
+
+‏שיעור הניסיון החינמי של Maya (Ballet 1) מחכה לכם. נשאר רק צעד אחד: לחתום על הטופס שלנו, וזה שומר את המקום:
+‏https://x.test/sign
+
+‏מתי: יום חמישי, 24 בדצמבר (י״ד בטבת), 16:30
+‏מה ללבוש: בגדים נוחים
+
+‏Studio Ray
+
+===== trial: morning, today false, details 3 [en]
+[subject]
+Your trial class: one quick step | שיעור הניסיון: צעד אחד קטן
+[body]
+‏עברית בהמשך ⬇
+
+Hi,
+
+Your free trial class (Ballet 1) is coming up. One quick step left: sign our form, which books the place:
+https://x.test/sign
+
+When: Thursday 24 December (14 Tevet), at 4:30
+What to wear: Comfy clothes
+
+Studio Ray
+
+* * *
+
+‏שלום,
+
+‏שיעור הניסיון החינמי (Ballet 1) מחכה לכם. נשאר רק צעד אחד: לחתום על הטופס שלנו, וזה שומר את המקום:
+‏https://x.test/sign
+
+‏מתי: יום חמישי, 24 בדצמבר (י״ד בטבת), 16:30
+‏מה ללבוש: בגדים נוחים
+
+‏Studio Ray
+
+===== trial: morning, today false, details 3 [he]
+[subject]
+Your trial class: one quick step | שיעור הניסיון: צעד אחד קטן
+[body]
+‏עברית בהמשך ⬇
+
+Hi,
+
+Your free trial class (Ballet 1) is coming up. One quick step left: sign our form, which books the place:
+https://x.test/sign
+
+When: Thursday 24 December (14 Tevet), at 4:30
+What to wear: Comfy clothes
+
+Studio Ray
+
+* * *
+
+‏שלום,
+
+‏שיעור הניסיון החינמי (Ballet 1) מחכה לכם. נשאר רק צעד אחד: לחתום על הטופס שלנו, וזה שומר את המקום:
+‏https://x.test/sign
+
+‏מתי: יום חמישי, 24 בדצמבר (י״ד בטבת), 16:30
+‏מה ללבוש: בגדים נוחים
+
+‏Studio Ray
+
+===== trial: morning, today false, details 4 [en]
+[subject]
+See you today at Maya's trial class! | נתראה היום בשיעור הניסיון של Maya!
+[body]
+‏עברית בהמשך ⬇
+
+Hi Noa,
+
+See you today at Maya's trial class (Ballet 1)!
+
+When: Thursday 24 December (14 Tevet), at 4:30
+What to wear: Comfy clothes
+
+Studio Ray
+
+* * *
+
+‏שלום Noa,
+
+‏נתראה היום בשיעור הניסיון של Maya (Ballet 1)!
+
+‏מתי: יום חמישי, 24 בדצמבר (י״ד בטבת), 16:30
+‏מה ללבוש: בגדים נוחים
+
+‏Studio Ray
+
+===== trial: morning, today false, details 4 [he]
+[subject]
+See you today at Maya's trial class! | נתראה היום בשיעור הניסיון של Maya!
+[body]
+‏עברית בהמשך ⬇
+
+Hi Noa,
+
+See you today at Maya's trial class (Ballet 1)!
+
+When: Thursday 24 December (14 Tevet), at 4:30
+What to wear: Comfy clothes
+
+Studio Ray
+
+* * *
+
+‏שלום Noa,
+
+‏נתראה היום בשיעור הניסיון של Maya (Ballet 1)!
+
+‏מתי: יום חמישי, 24 בדצמבר (י״ד בטבת), 16:30
+‏מה ללבוש: בגדים נוחים
+
+‏Studio Ray
+
+===== trial: morning, today false, details 5 [en]
+[subject]
+See you today at Maya's trial class! | נתראה היום בשיעור הניסיון של Maya!
+[body]
+‏עברית בהמשך ⬇
+
+Hi,
+
+Welcome!
+
+Maya's free trial class: Ballet 1
+
+When: Thursday 24 December (14 Tevet), at 4:30
+What to wear: Comfy clothes
+
+Studio Ray
+
+* * *
+
+‏שלום,
+
+‏ברוכים הבאים!
+
+‏שיעור ניסיון חינמי של Maya: Ballet 1
+
+‏מתי: יום חמישי, 24 בדצמבר (י״ד בטבת), 16:30
+‏מה ללבוש: בגדים נוחים
+
+‏Studio Ray
+
+===== trial: morning, today false, details 5 [he]
+[subject]
+See you today at Maya's trial class! | נתראה היום בשיעור הניסיון של Maya!
+[body]
+‏עברית בהמשך ⬇
+
+Hi,
+
+Welcome!
+
+Maya's free trial class: Ballet 1
+
+When: Thursday 24 December (14 Tevet), at 4:30
+What to wear: Comfy clothes
+
+Studio Ray
+
+* * *
+
+‏שלום,
+
+‏ברוכים הבאים!
+
+‏שיעור ניסיון חינמי של Maya: Ballet 1
+
+‏מתי: יום חמישי, 24 בדצמבר (י״ד בטבת), 16:30
+‏מה ללבוש: בגדים נוחים
 
 ‏Studio Ray
 
@@ -2568,6 +3016,234 @@ Studio Ray
 
 ‏Studio Ray
 
+===== trial: booked, today true, details 2 [en]
+[subject]
+Maya's trial class today: one quick step | שיעור ניסיון של Maya היום: צעד אחד קטן
+[body]
+‏עברית בהמשך ⬇
+
+Hi Noa,
+
+Maya's free trial class (Ballet 1) is today. One quick step left: sign our form, which books the place:
+https://x.test/sign
+
+When: today, Thursday 24 December (14 Tevet), at 4:30
+What to wear: Comfy clothes
+
+Studio Ray
+
+* * *
+
+‏שלום Noa,
+
+‏שיעור הניסיון החינמי של Maya (Ballet 1) היום. נשאר רק צעד אחד: לחתום על הטופס שלנו, וזה שומר את המקום:
+‏https://x.test/sign
+
+‏מתי: היום, יום חמישי, 24 בדצמבר (י״ד בטבת), 16:30
+‏מה ללבוש: בגדים נוחים
+
+‏Studio Ray
+
+===== trial: booked, today true, details 2 [he]
+[subject]
+Maya's trial class today: one quick step | שיעור ניסיון של Maya היום: צעד אחד קטן
+[body]
+‏עברית בהמשך ⬇
+
+Hi Noa,
+
+Maya's free trial class (Ballet 1) is today. One quick step left: sign our form, which books the place:
+https://x.test/sign
+
+When: today, Thursday 24 December (14 Tevet), at 4:30
+What to wear: Comfy clothes
+
+Studio Ray
+
+* * *
+
+‏שלום Noa,
+
+‏שיעור הניסיון החינמי של Maya (Ballet 1) היום. נשאר רק צעד אחד: לחתום על הטופס שלנו, וזה שומר את המקום:
+‏https://x.test/sign
+
+‏מתי: היום, יום חמישי, 24 בדצמבר (י״ד בטבת), 16:30
+‏מה ללבוש: בגדים נוחים
+
+‏Studio Ray
+
+===== trial: booked, today true, details 3 [en]
+[subject]
+Trial class today: one quick step | שיעור ניסיון היום: צעד אחד קטן
+[body]
+‏עברית בהמשך ⬇
+
+Hi,
+
+Your free trial class (Ballet 1) is today. One quick step left: sign our form, which books the place:
+https://x.test/sign
+
+When: today, Thursday 24 December (14 Tevet), at 4:30
+What to wear: Comfy clothes
+
+Studio Ray
+
+* * *
+
+‏שלום,
+
+‏שיעור הניסיון החינמי (Ballet 1) היום. נשאר רק צעד אחד: לחתום על הטופס שלנו, וזה שומר את המקום:
+‏https://x.test/sign
+
+‏מתי: היום, יום חמישי, 24 בדצמבר (י״ד בטבת), 16:30
+‏מה ללבוש: בגדים נוחים
+
+‏Studio Ray
+
+===== trial: booked, today true, details 3 [he]
+[subject]
+Trial class today: one quick step | שיעור ניסיון היום: צעד אחד קטן
+[body]
+‏עברית בהמשך ⬇
+
+Hi,
+
+Your free trial class (Ballet 1) is today. One quick step left: sign our form, which books the place:
+https://x.test/sign
+
+When: today, Thursday 24 December (14 Tevet), at 4:30
+What to wear: Comfy clothes
+
+Studio Ray
+
+* * *
+
+‏שלום,
+
+‏שיעור הניסיון החינמי (Ballet 1) היום. נשאר רק צעד אחד: לחתום על הטופס שלנו, וזה שומר את המקום:
+‏https://x.test/sign
+
+‏מתי: היום, יום חמישי, 24 בדצמבר (י״ד בטבת), 16:30
+‏מה ללבוש: בגדים נוחים
+
+‏Studio Ray
+
+===== trial: booked, today true, details 4 [en]
+[subject]
+Maya's free trial class is booked | שיעור הניסיון החינמי של Maya שמור
+[body]
+‏עברית בהמשך ⬇
+
+Hi Noa,
+
+Maya's free trial class (Ballet 1) is booked. We can't wait to see you!
+
+When: today, Thursday 24 December (14 Tevet), at 4:30
+What to wear: Comfy clothes
+
+Studio Ray
+
+* * *
+
+‏שלום Noa,
+
+‏שיעור הניסיון החינמי של Maya (Ballet 1) שמור. מחכים לכם!
+
+‏מתי: היום, יום חמישי, 24 בדצמבר (י״ד בטבת), 16:30
+‏מה ללבוש: בגדים נוחים
+
+‏Studio Ray
+
+===== trial: booked, today true, details 4 [he]
+[subject]
+Maya's free trial class is booked | שיעור הניסיון החינמי של Maya שמור
+[body]
+‏עברית בהמשך ⬇
+
+Hi Noa,
+
+Maya's free trial class (Ballet 1) is booked. We can't wait to see you!
+
+When: today, Thursday 24 December (14 Tevet), at 4:30
+What to wear: Comfy clothes
+
+Studio Ray
+
+* * *
+
+‏שלום Noa,
+
+‏שיעור הניסיון החינמי של Maya (Ballet 1) שמור. מחכים לכם!
+
+‏מתי: היום, יום חמישי, 24 בדצמבר (י״ד בטבת), 16:30
+‏מה ללבוש: בגדים נוחים
+
+‏Studio Ray
+
+===== trial: booked, today true, details 5 [en]
+[subject]
+Maya's free trial class is booked | שיעור הניסיון החינמי של Maya שמור
+[body]
+‏עברית בהמשך ⬇
+
+Hi,
+
+Welcome!
+
+Maya's free trial class: Ballet 1
+The place is booked.
+
+When: today, Thursday 24 December (14 Tevet), at 4:30
+What to wear: Comfy clothes
+
+Studio Ray
+
+* * *
+
+‏שלום,
+
+‏ברוכים הבאים!
+
+‏שיעור ניסיון חינמי של Maya: Ballet 1
+‏המקום שמור.
+
+‏מתי: היום, יום חמישי, 24 בדצמבר (י״ד בטבת), 16:30
+‏מה ללבוש: בגדים נוחים
+
+‏Studio Ray
+
+===== trial: booked, today true, details 5 [he]
+[subject]
+Maya's free trial class is booked | שיעור הניסיון החינמי של Maya שמור
+[body]
+‏עברית בהמשך ⬇
+
+Hi,
+
+Welcome!
+
+Maya's free trial class: Ballet 1
+The place is booked.
+
+When: today, Thursday 24 December (14 Tevet), at 4:30
+What to wear: Comfy clothes
+
+Studio Ray
+
+* * *
+
+‏שלום,
+
+‏ברוכים הבאים!
+
+‏שיעור ניסיון חינמי של Maya: Ballet 1
+‏המקום שמור.
+
+‏מתי: היום, יום חמישי, 24 בדצמבר (י״ד בטבת), 16:30
+‏מה ללבוש: בגדים נוחים
+
+‏Studio Ray
+
 ===== trial: booked, today false, details 0 [en]
 [subject]
 Your free trial class is booked | שיעור הניסיון החינמי שמור
@@ -2697,6 +3373,234 @@ Studio Ray
 ‏מה ללבוש: בגדים נוחים
 
 ‏דנה
+
+‏Studio Ray
+
+===== trial: booked, today false, details 2 [en]
+[subject]
+Maya's trial class: one quick step | שיעור הניסיון של Maya: צעד אחד קטן
+[body]
+‏עברית בהמשך ⬇
+
+Hi Noa,
+
+Maya's free trial class (Ballet 1) is coming up. One quick step left: sign our form, which books the place:
+https://x.test/sign
+
+When: Thursday 24 December (14 Tevet), at 4:30
+What to wear: Comfy clothes
+
+Studio Ray
+
+* * *
+
+‏שלום Noa,
+
+‏שיעור הניסיון החינמי של Maya (Ballet 1) מחכה לכם. נשאר רק צעד אחד: לחתום על הטופס שלנו, וזה שומר את המקום:
+‏https://x.test/sign
+
+‏מתי: יום חמישי, 24 בדצמבר (י״ד בטבת), 16:30
+‏מה ללבוש: בגדים נוחים
+
+‏Studio Ray
+
+===== trial: booked, today false, details 2 [he]
+[subject]
+Maya's trial class: one quick step | שיעור הניסיון של Maya: צעד אחד קטן
+[body]
+‏עברית בהמשך ⬇
+
+Hi Noa,
+
+Maya's free trial class (Ballet 1) is coming up. One quick step left: sign our form, which books the place:
+https://x.test/sign
+
+When: Thursday 24 December (14 Tevet), at 4:30
+What to wear: Comfy clothes
+
+Studio Ray
+
+* * *
+
+‏שלום Noa,
+
+‏שיעור הניסיון החינמי של Maya (Ballet 1) מחכה לכם. נשאר רק צעד אחד: לחתום על הטופס שלנו, וזה שומר את המקום:
+‏https://x.test/sign
+
+‏מתי: יום חמישי, 24 בדצמבר (י״ד בטבת), 16:30
+‏מה ללבוש: בגדים נוחים
+
+‏Studio Ray
+
+===== trial: booked, today false, details 3 [en]
+[subject]
+Your trial class: one quick step | שיעור הניסיון: צעד אחד קטן
+[body]
+‏עברית בהמשך ⬇
+
+Hi,
+
+Your free trial class (Ballet 1) is coming up. One quick step left: sign our form, which books the place:
+https://x.test/sign
+
+When: Thursday 24 December (14 Tevet), at 4:30
+What to wear: Comfy clothes
+
+Studio Ray
+
+* * *
+
+‏שלום,
+
+‏שיעור הניסיון החינמי (Ballet 1) מחכה לכם. נשאר רק צעד אחד: לחתום על הטופס שלנו, וזה שומר את המקום:
+‏https://x.test/sign
+
+‏מתי: יום חמישי, 24 בדצמבר (י״ד בטבת), 16:30
+‏מה ללבוש: בגדים נוחים
+
+‏Studio Ray
+
+===== trial: booked, today false, details 3 [he]
+[subject]
+Your trial class: one quick step | שיעור הניסיון: צעד אחד קטן
+[body]
+‏עברית בהמשך ⬇
+
+Hi,
+
+Your free trial class (Ballet 1) is coming up. One quick step left: sign our form, which books the place:
+https://x.test/sign
+
+When: Thursday 24 December (14 Tevet), at 4:30
+What to wear: Comfy clothes
+
+Studio Ray
+
+* * *
+
+‏שלום,
+
+‏שיעור הניסיון החינמי (Ballet 1) מחכה לכם. נשאר רק צעד אחד: לחתום על הטופס שלנו, וזה שומר את המקום:
+‏https://x.test/sign
+
+‏מתי: יום חמישי, 24 בדצמבר (י״ד בטבת), 16:30
+‏מה ללבוש: בגדים נוחים
+
+‏Studio Ray
+
+===== trial: booked, today false, details 4 [en]
+[subject]
+Maya's free trial class is booked | שיעור הניסיון החינמי של Maya שמור
+[body]
+‏עברית בהמשך ⬇
+
+Hi Noa,
+
+Maya's free trial class (Ballet 1) is booked. We can't wait to see you!
+
+When: Thursday 24 December (14 Tevet), at 4:30
+What to wear: Comfy clothes
+
+Studio Ray
+
+* * *
+
+‏שלום Noa,
+
+‏שיעור הניסיון החינמי של Maya (Ballet 1) שמור. מחכים לכם!
+
+‏מתי: יום חמישי, 24 בדצמבר (י״ד בטבת), 16:30
+‏מה ללבוש: בגדים נוחים
+
+‏Studio Ray
+
+===== trial: booked, today false, details 4 [he]
+[subject]
+Maya's free trial class is booked | שיעור הניסיון החינמי של Maya שמור
+[body]
+‏עברית בהמשך ⬇
+
+Hi Noa,
+
+Maya's free trial class (Ballet 1) is booked. We can't wait to see you!
+
+When: Thursday 24 December (14 Tevet), at 4:30
+What to wear: Comfy clothes
+
+Studio Ray
+
+* * *
+
+‏שלום Noa,
+
+‏שיעור הניסיון החינמי של Maya (Ballet 1) שמור. מחכים לכם!
+
+‏מתי: יום חמישי, 24 בדצמבר (י״ד בטבת), 16:30
+‏מה ללבוש: בגדים נוחים
+
+‏Studio Ray
+
+===== trial: booked, today false, details 5 [en]
+[subject]
+Maya's free trial class is booked | שיעור הניסיון החינמי של Maya שמור
+[body]
+‏עברית בהמשך ⬇
+
+Hi,
+
+Welcome!
+
+Maya's free trial class: Ballet 1
+The place is booked.
+
+When: Thursday 24 December (14 Tevet), at 4:30
+What to wear: Comfy clothes
+
+Studio Ray
+
+* * *
+
+‏שלום,
+
+‏ברוכים הבאים!
+
+‏שיעור ניסיון חינמי של Maya: Ballet 1
+‏המקום שמור.
+
+‏מתי: יום חמישי, 24 בדצמבר (י״ד בטבת), 16:30
+‏מה ללבוש: בגדים נוחים
+
+‏Studio Ray
+
+===== trial: booked, today false, details 5 [he]
+[subject]
+Maya's free trial class is booked | שיעור הניסיון החינמי של Maya שמור
+[body]
+‏עברית בהמשך ⬇
+
+Hi,
+
+Welcome!
+
+Maya's free trial class: Ballet 1
+The place is booked.
+
+When: Thursday 24 December (14 Tevet), at 4:30
+What to wear: Comfy clothes
+
+Studio Ray
+
+* * *
+
+‏שלום,
+
+‏ברוכים הבאים!
+
+‏שיעור ניסיון חינמי של Maya: Ballet 1
+‏המקום שמור.
+
+‏מתי: יום חמישי, 24 בדצמבר (י״ד בטבת), 16:30
+‏מה ללבוש: בגדים נוחים
 
 ‏Studio Ray
 
