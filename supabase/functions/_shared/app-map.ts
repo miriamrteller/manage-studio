@@ -10670,9 +10670,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "This email address belongs to the studio, so it isn't saved as an enquiry. Please send it from a different email address.",
      "Please check the highlighted questions.",
      "Please complete the security check.",
-     "News and offers (optional)",
-     "Powered by OpalSwift",
-     "(opens in a new tab)"
+     "News and offers (optional)"
     ],
     "he": [
      "תודה!",
@@ -10693,9 +10691,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "כתובת המייל הזו שייכת לסטודיו, ולכן היא לא נשמרת כפנייה. אפשר לשלוח עם כתובת מייל אחרת.",
      "נא לבדוק את השאלות המסומנות.",
      "יש להשלים את בדיקת האבטחה.",
-     "עדכונים והצעות (רשות)",
-     "מופעל על ידי OpalSwift",
-     "(נפתח בכרטיסייה חדשה)"
+     "עדכונים והצעות (רשות)"
     ]
    },
    {
@@ -10706,6 +10702,20 @@ export const APP_PAGES: Record<string, AppPage> = {
     ],
     "he": [
      "אנו משתמשים בפרטים שלכם רק לטיפול בפנייה ובהרשמה."
+    ]
+   },
+   {
+    "part": "Powered by opal swift",
+    "shared": true,
+    "en": [
+     "OpalSwift logo",
+     "Powered by OpalSwift",
+     "(opens in a new tab)"
+    ],
+    "he": [
+     "הלוגו של OpalSwift",
+     "מופעל על ידי OpalSwift",
+     "(נפתח בכרטיסייה חדשה)"
     ]
    },
    {
@@ -11005,9 +11015,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "Something went wrong sending your enquiry. Please try again.",
      "Please add a valid email address so the studio can reply to you.",
      "Please check the highlighted questions.",
-     "News and offers (optional)",
-     "Powered by OpalSwift",
-     "(opens in a new tab)"
+     "News and offers (optional)"
     ],
     "he": [
      "תודה!",
@@ -11025,7 +11033,19 @@ export const APP_PAGES: Record<string, AppPage> = {
      "משהו השתבש בשליחת הפנייה. נסו שוב.",
      "צריך להוסיף כתובת מייל תקינה, כדי שהסטודיו יוכל לחזור אליכם.",
      "נא לבדוק את השאלות המסומנות.",
-     "עדכונים והצעות (רשות)",
+     "עדכונים והצעות (רשות)"
+    ]
+   },
+   {
+    "part": "Powered by opal swift",
+    "shared": true,
+    "en": [
+     "OpalSwift logo",
+     "Powered by OpalSwift",
+     "(opens in a new tab)"
+    ],
+    "he": [
+     "הלוגו של OpalSwift",
      "מופעל על ידי OpalSwift",
      "(נפתח בכרטיסייה חדשה)"
     ]
@@ -12000,9 +12020,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "This looks like it was typed by mistake. Please check your name and message, then send again.",
      "This email address belongs to the studio, so it isn't saved as an enquiry. Please send it from a different email address.",
      "Please check the highlighted questions.",
-     "Please complete the security check.",
-     "Powered by OpalSwift",
-     "(opens in a new tab)"
+     "Please complete the security check."
     ],
     "he": [
      "תודה!",
@@ -12022,9 +12040,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "נראה שמשהו הוקלד בטעות. כדאי לבדוק את השם וההודעה ולשלוח שוב.",
      "כתובת המייל הזו שייכת לסטודיו, ולכן היא לא נשמרת כפנייה. אפשר לשלוח עם כתובת מייל אחרת.",
      "נא לבדוק את השאלות המסומנות.",
-     "יש להשלים את בדיקת האבטחה.",
-     "מופעל על ידי OpalSwift",
-     "(נפתח בכרטיסייה חדשה)"
+     "יש להשלים את בדיקת האבטחה."
     ]
    },
    {
@@ -12093,6 +12109,20 @@ export const APP_PAGES: Record<string, AppPage> = {
     ],
     "he": [
      "אנו משתמשים בפרטים שלכם רק לטיפול בפנייה ובהרשמה."
+    ]
+   },
+   {
+    "part": "Powered by opal swift",
+    "shared": true,
+    "en": [
+     "OpalSwift logo",
+     "Powered by OpalSwift",
+     "(opens in a new tab)"
+    ],
+    "he": [
+     "הלוגו של OpalSwift",
+     "מופעל על ידי OpalSwift",
+     "(נפתח בכרטיסייה חדשה)"
     ]
    },
    {
@@ -13855,9 +13885,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "This email address belongs to the studio, so it isn't saved as an enquiry. Please send it from a different email address.",
      "Please check the highlighted questions.",
      "Please complete the security check.",
-     "News and offers (optional)",
-     "Powered by OpalSwift",
-     "(opens in a new tab)"
+     "News and offers (optional)"
     ],
     "he": [
      "תודה!",
@@ -13878,9 +13906,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "כתובת המייל הזו שייכת לסטודיו, ולכן היא לא נשמרת כפנייה. אפשר לשלוח עם כתובת מייל אחרת.",
      "נא לבדוק את השאלות המסומנות.",
      "יש להשלים את בדיקת האבטחה.",
-     "עדכונים והצעות (רשות)",
-     "מופעל על ידי OpalSwift",
-     "(נפתח בכרטיסייה חדשה)"
+     "עדכונים והצעות (רשות)"
     ]
    },
    {
@@ -13891,6 +13917,20 @@ export const APP_PAGES: Record<string, AppPage> = {
     ],
     "he": [
      "אנו משתמשים בפרטים שלכם רק לטיפול בפנייה ובהרשמה."
+    ]
+   },
+   {
+    "part": "Powered by opal swift",
+    "shared": true,
+    "en": [
+     "OpalSwift logo",
+     "Powered by OpalSwift",
+     "(opens in a new tab)"
+    ],
+    "he": [
+     "הלוגו של OpalSwift",
+     "מופעל על ידי OpalSwift",
+     "(נפתח בכרטיסייה חדשה)"
     ]
    },
    {
@@ -14021,9 +14061,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "This email address belongs to the studio, so it isn't saved as an enquiry. Please send it from a different email address.",
      "Please check the highlighted questions.",
      "Please complete the security check.",
-     "News and offers (optional)",
-     "Powered by OpalSwift",
-     "(opens in a new tab)"
+     "News and offers (optional)"
     ],
     "he": [
      "תודה!",
@@ -14044,9 +14082,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "כתובת המייל הזו שייכת לסטודיו, ולכן היא לא נשמרת כפנייה. אפשר לשלוח עם כתובת מייל אחרת.",
      "נא לבדוק את השאלות המסומנות.",
      "יש להשלים את בדיקת האבטחה.",
-     "עדכונים והצעות (רשות)",
-     "מופעל על ידי OpalSwift",
-     "(נפתח בכרטיסייה חדשה)"
+     "עדכונים והצעות (רשות)"
     ]
    },
    {
@@ -14057,6 +14093,20 @@ export const APP_PAGES: Record<string, AppPage> = {
     ],
     "he": [
      "אנו משתמשים בפרטים שלכם רק לטיפול בפנייה ובהרשמה."
+    ]
+   },
+   {
+    "part": "Powered by opal swift",
+    "shared": true,
+    "en": [
+     "OpalSwift logo",
+     "Powered by OpalSwift",
+     "(opens in a new tab)"
+    ],
+    "he": [
+     "הלוגו של OpalSwift",
+     "מופעל על ידי OpalSwift",
+     "(נפתח בכרטיסייה חדשה)"
     ]
    },
    {
@@ -14837,9 +14887,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "This looks like it was typed by mistake. Please check your name and message, then send again.",
      "This email address belongs to the studio, so it isn't saved as an enquiry. Please send it from a different email address.",
      "Please check the highlighted questions.",
-     "News and offers (optional)",
-     "Powered by OpalSwift",
-     "(opens in a new tab)"
+     "News and offers (optional)"
     ],
     "he": [
      "תודה!",
@@ -14859,7 +14907,19 @@ export const APP_PAGES: Record<string, AppPage> = {
      "נראה שמשהו הוקלד בטעות. כדאי לבדוק את השם וההודעה ולשלוח שוב.",
      "כתובת המייל הזו שייכת לסטודיו, ולכן היא לא נשמרת כפנייה. אפשר לשלוח עם כתובת מייל אחרת.",
      "נא לבדוק את השאלות המסומנות.",
-     "עדכונים והצעות (רשות)",
+     "עדכונים והצעות (רשות)"
+    ]
+   },
+   {
+    "part": "Powered by opal swift",
+    "shared": true,
+    "en": [
+     "OpalSwift logo",
+     "Powered by OpalSwift",
+     "(opens in a new tab)"
+    ],
+    "he": [
+     "הלוגו של OpalSwift",
      "מופעל על ידי OpalSwift",
      "(נפתח בכרטיסייה חדשה)"
     ]
