@@ -46,6 +46,23 @@ export function isValidBirthDate(value, today = new Date()) {
     const todayUtc = Date.UTC(today.getUTCFullYear(), today.getUTCMonth(), today.getUTCDate());
     return date.getTime() <= todayUtc;
 }
+// ── Who needs the child block ─────────────────────────────────────────────────
+/**
+ * True when the form must carry the child's name and date of birth: the person the form is for
+ * is clearly under 18 (a 2 day margin around the 18th birthday, matching sign_waiver() in the
+ * database). ONE rule for every place that asks: accept-waiver (which enforces it), the guest
+ * link page (get-waiver-engagement tells the form) and the browser form.
+ * Bug: a parent signing from the reminder email was refused because the page did not know the
+ * form was for a child and never showed the child fields.
+ */
+export function signerChildRequired(personDateOfBirth, today = new Date()) {
+    if (!personDateOfBirth)
+        return false;
+    const cutoff = new Date(Date.UTC(today.getUTCFullYear(), today.getUTCMonth(), today.getUTCDate()));
+    cutoff.setUTCFullYear(cutoff.getUTCFullYear() - 18);
+    cutoff.setUTCDate(cutoff.getUTCDate() + 2);
+    return String(personDateOfBirth).slice(0, 10) > cutoff.toISOString().slice(0, 10);
+}
 /**
  * Checks what the browser sent and returns it cleaned up (trimmed, ID and passport normalised),
  * or the problems by field. `requireChild` is decided by the SERVER from the stored profile, never

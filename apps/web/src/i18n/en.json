@@ -4050,7 +4050,8 @@
         "child_name_required": "Enter the child's full name.",
         "child_dob_required": "Enter the child's date of birth.",
         "child_dob_invalid": "Enter a real date of birth that is not in the future.",
-        "server": "Some details were not accepted. Please check them and try again."
+        "server": "Some details were not accepted. They are marked below. Please check them and sign again.",
+        "server_child": "This form is for a child. Please add the child's name and date of birth below, tick that you are their parent or guardian, then sign again."
       }
     },
     "waiver_scroll_prompt": "Scroll down and read to the end. Then the Sign button turns on.",
