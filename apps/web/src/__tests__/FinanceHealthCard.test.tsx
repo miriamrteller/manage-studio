@@ -16,7 +16,7 @@ vi.mock('react-i18next', () => ({
   }),
 }));
 
-function renderCard(provider: 'grow' | 'icount' | 'invoice4u') {
+function renderCard(provider: 'icount' | 'invoice4u') {
   const client = new QueryClient({ defaultOptions: { mutations: { retry: false } } });
   return render(
     <QueryClientProvider client={client}>
