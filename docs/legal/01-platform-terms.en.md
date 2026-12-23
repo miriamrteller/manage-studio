@@ -70,7 +70,7 @@ We may suspend access to the extent needed to stop a serious breach of this sect
 
 ## 6. Third-party services
 
-Payments, tax documents, calendars, SMS/WhatsApp and email domains run through third parties (for example YPay, Grow, iCount, Green Invoice, Invoice4U, Google, Twilio, Cloudflare). You connect them using your own accounts and accept their terms. We are not responsible for their service, fees or failures, but we will help you troubleshoot integration issues on our side.
+Payments, tax documents, calendars, SMS/WhatsApp and email domains run through third parties (for example YPay, iCount, Green Invoice, Invoice4U, Google, Twilio, Cloudflare). You connect them using your own accounts and accept their terms. We are not responsible for their service, fees or failures, but we will help you troubleshoot integration issues on our side.
 
 ## 7. Availability and support
 
@@ -120,6 +120,7 @@ These terms, the DPA and any order form are the whole agreement. If a clause is 
 - [[ACCOUNTANT: confirm]] Whether ₪229 / ₪2,388 include VAT or VAT is added, given OpalSwift's dealer type. Row 58.
 - [[LAWYER: confirm]] New lines for the card company (UPay, for Bit and Diners): §1 "When the service is given" and "Who is responsible". Row 62.
 - [[LAWYER: confirm]] Menu name only: "Settings → Security" is now "Settings → Sign-in & security" (the tab was renamed). Nothing else changed. (section on OpalSwift access to your data.)
+- [[LAWYER: confirm]] Grow is no longer named as an example payment provider (owner, 23 Dec 2026: OpalSwift no longer uses Grow). Nothing else in the passage changed. (Row 69)
 
 ### Sources relied on
 - Standard Contracts Law 5743-1982, §§3–4 (unfair terms in standard contracts; liability exemptions are presumed unfair). Relevant because these are standard terms; keep the liability cap reasonable. *Verify with lawyer whether a studio that is a small unregistered individual could be treated as a "customer" under that law (it applies to business customers too).*

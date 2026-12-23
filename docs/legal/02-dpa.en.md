@@ -45,7 +45,7 @@ The Studio authorises OpalSwift to use these sub-processors. OpalSwift will give
 | Google LLC | Google Calendar sync (only if the Studio connects it) | USA / global | Appointment time, title, and attendee details the Studio chooses to sync |
 | Functional Software, Inc. (dba Sentry) | Application error monitoring and in-app problem reports from studio admins | EU data region (Frankfurt, Germany); US entity may access for support (Sentry DPA / SCCs) | Stack traces, browser/OS, route template, app version, internal user and tenant IDs, problem-report text (emails and phone numbers scrubbed before sending), and screenshots a studio admin chooses to attach. Not collected: IP addresses (SDK user-info off; "Prevent storing IP addresses" on), reporter names/emails, phone numbers, request/response bodies, payment, health and children's data, query strings, URL hashes and link tokens. No session replay. Screenshots are sent only when a studio admin chooses to attach one to a problem report. The admin can black out details first, or send a snapshot with all text and images hidden. A screenshot may still show personal data visible on that screen. Retention per Sentry plan ([[VERIFY — ~30 days]]) |
 
-**Integrations chosen by the Studio** (payment and invoicing providers such as YPay, Grow/Meshulam, Stripe, Tranzila, iCount, Green Invoice/Morning, Yesh Invoice, Invoice4U): the Studio contracts with these providers directly using its own account. OpalSwift passes data to them on the Studio's instruction. They act for the Studio, not as OpalSwift sub-processors. ([[LAWYER: confirm this characterisation]].)
+**Integrations chosen by the Studio** (payment and invoicing providers such as YPay, Stripe, Tranzila, iCount, Green Invoice/Morning, Yesh Invoice, Invoice4U): the Studio contracts with these providers directly using its own account. OpalSwift passes data to them on the Studio's instruction. They act for the Studio, not as OpalSwift sub-processors. ([[LAWYER: confirm this characterisation]].)
 
 OpalSwift requires each sub-processor to protect the data to a standard not lower than this DPA and remains responsible to the Studio for them.
 
@@ -88,6 +88,7 @@ If this DPA and the Platform Terms conflict, this DPA governs on data-protection
 
 ### Awaiting lawyer review (see [AWAITING-LAWYER-REVIEW](AWAITING-LAWYER-REVIEW.md))
 - [[LAWYER: confirm]] Menu name only: "Settings → Security" is now "Settings → Sign-in & security" (the tab was renamed). Nothing else changed. (Platform-owner access log.)
+- [[LAWYER: confirm]] Grow is no longer named as an example payment provider (owner, 23 Dec 2026: OpalSwift no longer uses Grow). Nothing else in the passage changed. (Row 69)
 
 ### Sources relied on
 - Privacy Protection Law 5741-1981, as amended by Amendment 13 (Privacy Protection (Amendment No. 13) Law 5784-2024, in force 14 August 2025): definitions of controller and holder (מחזיק); §17 (holder's duty for security); "information of special sensitivity" (includes health data). *Section numbers after Amendment 13: verify with lawyer.*

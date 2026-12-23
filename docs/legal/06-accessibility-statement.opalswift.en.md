@@ -23,7 +23,7 @@ OpalSwift wants everyone, including people with disabilities, to be able to enro
 
 ## Known limitations
 
-- **Payment forms** are provided by the studio's payment provider (for example Grow/Meshulam, YPay, Stripe) inside or outside our pages; their accessibility is the provider's responsibility.
+- **Payment forms** are provided by the studio's payment provider (for example YPay, Stripe) inside or outside our pages; their accessibility is the provider's responsibility.
 - **Photo galleries** are hosted on external services chosen by the photographer.
 - **PDF copies** of signed waivers and contracts may not be fully accessible to screen readers. The same text is available as a web page before signing, and we will send an accessible version on request.
 - **Calendar views** (drag-and-drop scheduling for admins) may be harder to use with a keyboard or screen reader; a list view and standard forms are available for the same records.
@@ -45,6 +45,7 @@ Date of last accessibility review: November 2026.
 
 ### Awaiting lawyer review (see [AWAITING-LAWYER-REVIEW](AWAITING-LAWYER-REVIEW.md))
 - [[LAWYER: confirm]] OpalSwift is now a registered business (owner, 21 Dec 2026), so "not yet registered" was replaced. The registered business name and number are still to be added once the owner says how they are shown.
+- [[LAWYER: confirm]] Grow is no longer named as an example payment provider (owner, 23 Dec 2026: OpalSwift no longer uses Grow). Nothing else in the passage changed. (Row 69)
 
 ### Sources relied on
 - Equal Rights for Persons with Disabilities Law 5758-1998.
