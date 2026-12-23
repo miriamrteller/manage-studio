@@ -8,8 +8,58 @@
 import { z } from 'zod';
 import { SUPPORTED_LANGUAGES } from './languages.js';
 import { formDocumentForStudio } from '../legal/signed-template.js';
-import { EMAIL_TEMPLATE_NAMES, getEmailStrings, wordingFor } from './email-wording.js';
-export { EMAIL_TEMPLATE_NAMES, getEmailStrings } from './email-wording.js';
+import { wordingFor } from './email-wording.js';
+/**
+ * Supported template names
+ * Aligns with actual email template files in packages/shared/src/email-templates/
+ */
+export const EMAIL_TEMPLATE_NAMES = {
+    OTP: 'otp',
+    MAGIC_LINK: 'magic_link',
+    /** New studio owner's invite (send-auth-email, action "invite"). */
+    STUDIO_OWNER_WELCOME: 'studio_owner_welcome',
+    WELCOME: 'welcome',
+    PAYMENT_REMINDER: 'payment_reminder',
+    CLASS_CANCELLATION: 'class_cancellation',
+    WAITING_LIST_OFFER: 'waiting_list_offer',
+    ENROLMENT_CONFIRMATION: 'enrolment_confirmation',
+    WAIVER_REMINDER: 'waiver_reminder',
+    WAIVER_CANCELLED: 'waiver_cancelled',
+    ENROLMENT_AGE_REVIEW_REQUESTED: 'enrolment_age_review_requested',
+    ENROLMENT_AGE_REVIEW_APPROVED: 'enrolment_age_review_approved',
+    ENROLMENT_AGE_REVIEW_DECLINED: 'enrolment_age_review_declined',
+    ADMIN_ANNOUNCEMENT: 'admin_announcement',
+    APPOINTMENT_CONFIRMATION: 'appointment_confirmation',
+    APPOINTMENT_TENANT_NOTIFICATION: 'appointment_tenant_notification',
+    // Photographer automatic emails (tenant_automatic_emails.email_key)
+    QUOTE_SENT: 'quote_sent',
+    BOOKING_CONFIRMED: 'booking_confirmed',
+    SHOOT_REMINDER: 'shoot_reminder',
+    SHOOT_THANK_YOU: 'shoot_thank_you',
+    GALLERY_READY: 'gallery_ready',
+    REVIEW_REQUEST: 'review_request',
+    SHOOT_CANCELLED: 'shoot_cancelled',
+    CONTRACT_SIGNED_CLIENT: 'contract_signed_client',
+    CONTRACT_SIGNED_STUDIO: 'contract_signed_studio',
+};
+/**
+ * Get email template strings for a specific template and language
+ * @param language - a language from the language list (languages.ts)
+ * @param templateName - Name of the template (see EMAIL_TEMPLATE_NAMES)
+ * @returns Object containing all strings for that template
+ * @throws Error if template or language not found
+ *
+ * Example:
+ * const otpStrings = getEmailStrings('he', 'otp');
+ * const greeting = otpStrings.greeting_hello; // "שלום,"
+ */
+export function getEmailStrings(language, templateName) {
+    const template = wordingFor(language, (wording) => wording.templates[templateName]);
+    if (!template) {
+        throw new Error(`Email template not found: ${templateName} in language ${language}`);
+    }
+    return template;
+}
 /**
  * Get base footer strings (shared across all templates)
  * @param language - a language from the language list (languages.ts)

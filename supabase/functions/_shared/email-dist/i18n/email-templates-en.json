@@ -2,7 +2,9 @@
     "base": {
         "footer": {
             "copyright": "© {year} {schoolName}. All rights reserved.",
-            "automated_notice": "This email was sent automatically by {schoolName}. You can reply to it to reach the studio."
+            "automated_notice": "This email was sent automatically by {schoolName}. You can reply to it to reach the studio.",
+            "powered_by": "Powered by OpalSwift",
+            "powered_by_logo_alt": "OpalSwift logo"
         }
     },
     "otp": {

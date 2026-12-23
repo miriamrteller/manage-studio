@@ -2,7 +2,7 @@ import { applyPaymentReminderShell, PAYMENT_REMINDER_SHELLS } from "./payment-em
 import { applyEmailBrand } from "./email-brand.ts";
 import { languageOf, type Language } from "./email-dist/i18n/languages.js";
 import { copy } from "./email-dist/i18n/copy.js";
-import { EMAIL_TEMPLATE_NAMES, getEmailStrings } from "./email-dist/i18n/email-wording.js";
+import { wordingFor } from "./email-dist/i18n/email-wording.js";
 
 export interface RenderPaymentReminderInput {
   language: Language;
@@ -30,7 +30,7 @@ const PAY_BUTTON_BLOCK = /<table role="presentation"[^>]*style="margin:0 auto 28
 const PAY_LINK_BOX = /<div style="background-color:#f3f4f6;padding:12px;border-radius:4px;margin-bottom:25px;word-break:break-all"><a [\s\S]*?<\/a><\/div>/;
 /** The generated shell's own wording, which the rest of this file finds and replaces. */
 function shellWording(lang: Language): { intro: string; loginHint: string; cta: string } {
-  const strings = getEmailStrings(lang, EMAIL_TEMPLATE_NAMES.PAYMENT_REMINDER);
+  const strings = wordingFor(lang, (wording) => wording.templates.payment_reminder) ?? {};
   return { intro: String(strings.intro), loginHint: String(strings.payment_details), cta: String(strings.cta_button) };
 }
 
