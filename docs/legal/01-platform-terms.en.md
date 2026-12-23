@@ -37,7 +37,7 @@ We may improve, change or remove features. If a change materially reduces a feat
 
 - **Plan and price.** One plan with every feature: **₪229 a month** billed monthly, or **₪199 a month billed yearly**, which is **₪2,388 a year** (you save ₪360).
 - **Free trial.** A new studio uses the Platform free for its first 14 days. You don't need a card to start. To keep using the Platform after the trial, you choose monthly or yearly and add a card. If you don't choose a plan by the end of the trial, the admin pages ask you to choose one; you can still download your data, and nothing is deleted. Your studio's pages stop taking new bookings 14 days after the trial ends. Links to pay money already owed keep working.
-- **Set-up (optional).** A 1-hour set-up session, moving your data in, and 30 days of support: ₪390 once on the monthly plan, included in the yearly plan. It is not refunded after the set-up session has taken place.
+- **Set-up (optional).** A 1-hour set-up session, moving your data in, and 30 days of email support: ₪390 once on the monthly plan, included in the yearly plan. It is not refunded after the set-up session has taken place.
 - **Studios that joined in the free beta.** If your studio opened before the paid plan started, you keep using the Platform free until at least 30 days after we tell you that the paid plan starts. The paid plan applies to you only if you agree to it.
 - **How you pay.** By card, in advance: each month on the monthly plan, once a year on the yearly plan. Your plan renews automatically until you cancel.
 - **Cancelling.** You can cancel at any time (section 10). You keep access until the end of the period you paid for, and you are not charged again.
