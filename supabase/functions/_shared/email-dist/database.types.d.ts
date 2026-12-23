@@ -6404,6 +6404,7 @@ export type Database = {
                     teaches_classes: boolean;
                     terms_url: string | null;
                     tranzila_terminal_name: string | null;
+                    trial_emails_sent: string[];
                     trial_ends_at: string | null;
                     updated_at: string;
                     vat_report_period: string;
@@ -6507,6 +6508,7 @@ export type Database = {
                     teaches_classes?: boolean;
                     terms_url?: string | null;
                     tranzila_terminal_name?: string | null;
+                    trial_emails_sent?: string[];
                     trial_ends_at?: string | null;
                     updated_at?: string;
                     vat_report_period?: string;
@@ -6610,6 +6612,7 @@ export type Database = {
                     teaches_classes?: boolean;
                     terms_url?: string | null;
                     tranzila_terminal_name?: string | null;
+                    trial_emails_sent?: string[];
                     trial_ends_at?: string | null;
                     updated_at?: string;
                     vat_report_period?: string;
