@@ -95,7 +95,7 @@ export async function readExpenseReceipt(
       },
     });
   } catch (err) {
-    console.error("read-expense-receipt: model call failed", err instanceof Error ? err.message : err);
+    console.error("translate-email-text (receipt): model call failed", err instanceof Error ? err.message : err);
     return jsonResponse({ error: "model_unavailable" }, 502);
   }
 
