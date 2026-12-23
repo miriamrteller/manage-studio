@@ -55,7 +55,7 @@ describe('the order', () => {
 });
 
 describe('choosing a plan', () => {
-  it('yearly: one payment for the year, set-up included, next payment a year on', async () => {
+  it('yearly: one payment for the year, no set-up unless ticked', async () => {
     const { db, client } = seed();
     const api = new MockTakbullApi();
     const r = await startPlatformCardSetup(client as never, { tenantId: TENANT, returnBaseUrl: 'https://lens.example.test/', now: NOW, interval: 'year' }, { api });
