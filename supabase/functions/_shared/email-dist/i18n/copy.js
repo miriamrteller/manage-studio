@@ -1,0 +1,45 @@
+/* @ts-self-types="./copy.d.ts" */
+/**
+ * Wording that server code writes (emails, messages, document lines), one JSON file per
+ * language: copy-en.json, copy-he.json. A new language adds its file here; a key it lacks
+ * shows in its fallback language (languages.ts). Screens use apps/web/src/i18n instead.
+ *
+ *   copy('he', 'photo_shop.studio_order.subject', { client: 'Noa', count: 2 })
+ *
+ * {name} in the wording is replaced by vars.name. With vars.count, a key with plural forms
+ * (key_one, key_two, key_other, ...) picks the form for that count in that language.
+ */
+import en from './copy-en.json' with { type: 'json' };
+import he from './copy-he.json' with { type: 'json' };
+import { fallbackChain, languageInfo } from './languages.js';
+const COPY = { en, he };
+function lookup(tree, key) {
+    let node = tree;
+    for (const part of key.split('.')) {
+        if (typeof node !== 'object' || node === null)
+            return undefined;
+        node = node[part];
+    }
+    return typeof node === 'string' ? node : undefined;
+}
+function formFor(language, count) {
+    return new Intl.PluralRules(languageInfo(language).locale).select(count);
+}
+/** The wording for a key in a language, its fallbacks, then the key itself (never blank). */
+export function copy(language, key, vars = {}) {
+    const count = typeof vars.count === 'number' ? vars.count : null;
+    let text;
+    for (const code of fallbackChain(language)) {
+        const tree = COPY[code];
+        text = (count !== null ? lookup(tree, `${key}_${formFor(code, count)}`) ?? lookup(tree, `${key}_other`) : undefined) ?? lookup(tree, key);
+        if (text !== undefined)
+            break;
+    }
+    if (text === undefined)
+        return key;
+    return text.replace(/\{(\w+)\}/g, (match, name) => (name in vars ? String(vars[name]) : match));
+}
+/** A copy() bound to one language, for code that writes a whole email in it. */
+export function copyIn(language) {
+    return (key, vars) => copy(language, key, vars);
+}

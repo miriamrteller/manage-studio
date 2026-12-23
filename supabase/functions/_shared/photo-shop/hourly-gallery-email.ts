@@ -11,6 +11,7 @@ import type { DueShootEmail } from "../photographer-emails/variables.ts";
 import { createShopLink } from "./shop-link.ts";
 import { cleanSignature, galleryEmailVariables, planGallerySend } from "./send-gallery.ts";
 import type { Language } from "../email-dist/i18n/languages.js";
+import { copy } from "../email-dist/i18n/copy.js";
 
 type Service = ReturnType<typeof createServiceClient>;
 
@@ -60,7 +61,7 @@ export async function hourlyGalleryEmailVariables(
   const strings = getEmailStrings(language, EMAIL_TEMPLATE_NAMES.GALLERY_READY);
   const text = (key: string) => (typeof strings[key] === "string" ? strings[key] as string : "");
   return galleryEmailVariables({
-    recipientName: row.recipient_name?.trim() || (language === "he" ? "לקוח/ה יקר/ה" : "client"),
+    recipientName: row.recipient_name?.trim() || copy(language, "recipient_fallback.client"),
     galleryUrl: plan.galleryUrl,
     shopUrl: shopLink?.url ?? null,
     wording: { body: text("body"), closing: text("closing"), sign_off: text("sign_off") },

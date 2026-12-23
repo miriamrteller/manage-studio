@@ -48,6 +48,9 @@ export const RELEASES = [
     { id: 'receipt_photo', liveOn: '2026-12-23' },
     // Nothing studios rely on changes: a new choice in Settings > Business, set at sign-up before.
     { id: 'field_in_settings', liveOn: '2026-12-23' },
+    // "Powered by OpalSwift" under every email and document (owner, 23 Dec 2026): it is on
+    // everywhere at once, so studios are only told about it.
+    { id: 'powered_by', liveOn: '2026-12-23', gated: false },
 ];
 /** OpalSwift's own studio always gets new features early (owner, 16 Dec 2026). */
 export const ALWAYS_EARLY_SUBDOMAINS = new Set(['hq']);

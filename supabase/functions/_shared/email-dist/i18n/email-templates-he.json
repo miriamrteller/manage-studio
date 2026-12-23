@@ -2,7 +2,9 @@
     "base": {
         "footer": {
             "copyright": "© {year} {schoolName}. כל הזכויות שמורות.",
-            "automated_notice": "המייל נשלח אוטומטית מ{schoolName}. אפשר להשיב אליו כדי לפנות לסטודיו."
+            "automated_notice": "המייל נשלח אוטומטית מ{schoolName}. אפשר להשיב אליו כדי לפנות לסטודיו.",
+            "powered_by": "מופעל על ידי OpalSwift",
+            "powered_by_logo_alt": "הלוגו של OpalSwift"
         }
     },
     "otp": {
