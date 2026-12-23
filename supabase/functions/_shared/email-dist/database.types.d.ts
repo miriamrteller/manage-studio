@@ -4529,7 +4529,7 @@ export type Database = {
                     {
                         foreignKeyName: "platform_hq_clients_hq_person_id_fkey";
                         columns: ["hq_person_id"];
-                        isOneToOne: true;
+                        isOneToOne: false;
                         referencedRelation: "people";
                         referencedColumns: ["id"];
                     },
