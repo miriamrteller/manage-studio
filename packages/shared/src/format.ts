@@ -1,5 +1,6 @@
 import { minorToMajor } from './money.js'
 import { DEFAULT_CURRENCY } from './currency.js';
+import { localeOf } from './i18n/languages.js';
 
 /**
  * Time formatting for HH:MM strings with locale support
@@ -16,9 +17,12 @@ export function formatTime(time: string, locale: string = 'he-IL') {
     hourCycle: 'h23',
   });
 }
-/** The Intl locale for an app language ("he", "en") or a locale already ("he-IL", "en-GB"). */
+/**
+ * The Intl locale for an app language ("he", "en") or a locale already ("he-IL", "en-GB").
+ * Each language's locale is in the language list; anything unknown gets Hebrew's, the studios' default.
+ */
 export function localeFor(languageOrLocale: string | null | undefined): string {
-  return languageOrLocale?.toLowerCase().startsWith('en') ? 'en-GB' : 'he-IL'
+  return localeOf(languageOrLocale, 'he')
 }
 
 /** The only money formatter: amounts are always in minor units (agorot for ILS). */
