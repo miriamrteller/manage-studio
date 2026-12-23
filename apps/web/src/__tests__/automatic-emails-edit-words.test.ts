@@ -15,6 +15,10 @@ import {
   savedAutomaticWords,
   sendAutomaticEmail,
 } from '../../../../supabase/functions/_shared/photographer-emails/send.ts';
+import {
+  familyMorningReminderEmail,
+  familyNoClassEmail,
+} from '../../../../supabase/functions/_shared/class-reminders.ts';
 import { WORDED_AUTOMATIC_EMAIL_KEYS, WORDS_ONLY_EMAIL_KEYS } from '@/features/quotes/lib/quoteSchemas';
 import en from '@/i18n/en.json';
 import he from '@/i18n/he.json';
@@ -127,5 +131,32 @@ describe('project emails', () => {
     const html = (send.mock.calls[0][0] as { html: string }).html;
     expect(html).toContain('Looking forward to seeing you!');
     expect(html).toContain('Warmly');
+  });
+});
+
+describe('class morning and no-class emails', () => {
+  const classes = [{ studentName: 'Noa Levi', className: 'Ballet', startTime: '16:30:00', endTime: '17:15:00', location: 'Hall 1' }];
+  const base = { lang: 'en' as const, parentName: 'Dana', date: '2026-12-30', classes, studio: 'Studio' };
+
+  it('have keys and standard words that match what is sent today', () => {
+    for (const key of ['class_morning', 'no_class'] as const) {
+      expect(EMAIL_TEXT_KEYS).toContain(key);
+      expect(standardEmailWords(key, 'Studio').message.he.trim()).not.toBe('');
+    }
+    expect(familyMorningReminderEmail({ ...base, wear: '' }).body).toContain(standardEmailWords('class_morning', 'Studio').message.en);
+    expect(familyNoClassEmail(base).body).toContain(standardEmailWords('no_class', 'Studio').message.en);
+  });
+
+  it('use the studio words and keep the class, time, place and names locked', () => {
+    const morning = familyMorningReminderEmail({ ...base, wear: 'Pink tights', words: { message: 'Can\'t wait!', signoff: 'Miss R' } }).body;
+    expect(morning).toContain("Can't wait!");
+    expect(morning).toContain('Miss R');
+    expect(morning).not.toContain('See you soon!');
+    for (const locked of ['Noa', 'Ballet', 'Hall 1', 'Pink tights', 'Studio']) expect(morning).toContain(locked);
+
+    const none = familyNoClassEmail({ ...base, words: { message: 'Enjoy the break!', signoff: '' } }).body;
+    expect(none).toContain('Enjoy the break!');
+    expect(none).toContain('Noa');
+    expect(none).toContain('Ballet');
   });
 });

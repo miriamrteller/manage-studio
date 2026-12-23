@@ -48,6 +48,7 @@ import { runEnrolReminders } from "../_shared/enrol-reminder-send.ts";
 import { studioDate } from "../_shared/email-dist/studioTime.js";
 import { classEmailGoesToPupil } from "../_shared/person-reminders.ts";
 import { pickText, type Language } from "../_shared/email-dist/i18n/languages.js";
+import { ownWordsFor } from "../_shared/email-dist/emailTexts.js";
 
 const MORNING = "class_reminder_morning";
 const NO_CLASS = "class_no_class_notice";
@@ -267,8 +268,16 @@ async function runTenant(
           classes,
           wear: pickText({ en: config.wear_en, he: config.wear_he }, l),
           studio: tenant.name,
+          words: ownWordsFor(tenant.email_texts, "class_morning", l),
         })
-        : familyNoClassEmail({ lang: l, parentName: contact.name, date, classes, studio: tenant.name });
+        : familyNoClassEmail({
+          lang: l,
+          parentName: contact.name,
+          date,
+          classes,
+          studio: tenant.name,
+          words: ownWordsFor(tenant.email_texts, "no_class", l),
+        });
     };
     const preview = bilingualEmail(build("en", items), build("he", items));
 

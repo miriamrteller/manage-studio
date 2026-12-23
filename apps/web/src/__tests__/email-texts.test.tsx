@@ -325,7 +325,8 @@ describe('Automatic emails: Reminders to enrol, Edit email text', () => {
   it('edits the same saved words with Save and keeps the other settings', async () => {
     tenantsTable({ class_reminders: { enrol: true, morning: true, trial: { days: ['2027-01-06'] } } });
     wrap(<ClassRemindersSetting />);
-    fireEvent.click(await screen.findByRole('button', { name: 'email_texts.edit' }));
+    // The morning reminder has its own Edit words above (owner, 23 Dec 2026); the enrol reminder's is the last.
+    fireEvent.click((await screen.findAllByRole('button', { name: 'email_texts.edit' })).at(-1)!);
     fireEvent.change(await screen.findByLabelText('email_texts.label_message'), { target: { value: 'We miss you!' } });
     fireEvent.click(screen.getByRole('button', { name: 'common.save' }));
     await waitFor(() => expect(update).toHaveBeenCalledTimes(2));

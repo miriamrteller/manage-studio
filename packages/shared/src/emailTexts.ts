@@ -46,6 +46,9 @@ export const EMAIL_TEXT_KEYS = [
   'gallery_ready',
   'review_request',
   'booking_confirmed',
+  // Class emails (tenants.class_reminders): the class, day, time, place and names stay locked.
+  'class_morning',
+  'no_class',
 ] as const;
 export type EmailTextKey = (typeof EMAIL_TEXT_KEYS)[number];
 

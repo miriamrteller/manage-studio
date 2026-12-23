@@ -173,6 +173,19 @@ export interface FamilyEmailInput {
   classes: FamilyClass[];
   wear: string;
   studio: string;
+  /**
+   * The studio's own words (emailTexts class_morning / no_class, owner 23 Dec 2026): the message
+   * replaces our closing line, the sign-off goes under it. The class, the day, the time, the
+   * place and the children's names stay locked.
+   */
+  words?: { message?: string | null; signoff?: string | null } | null;
+}
+
+/** The closing lines: the studio's message (else ours), its sign-off, then the studio's name. */
+function closing(ours: string, input: { words?: FamilyEmailInput["words"]; studio: string }): string[] {
+  const message = input.words?.message?.trim() || ours;
+  const signoff = input.words?.signoff?.trim();
+  return [message, ...(signoff ? ["", signoff] : []), input.studio];
 }
 
 /**
@@ -236,7 +249,7 @@ export function familyMorningReminderEmail(input: FamilyEmailInput): { subject: 
   }
   if (input.wear) lines.push(`${t("class_reminders.what_to_wear")}: ${input.wear}`);
   if (places.length > 0 || input.wear) lines.push("");
-  lines.push(t("class_reminders.see_you"), input.studio);
+  lines.push(...closing(t("class_reminders.see_you"), input));
   return { subject, body: lines.join("\n") };
 }
 
@@ -259,7 +272,10 @@ export function familyNoClassEmail(input: Omit<FamilyEmailInput, "wear">): { sub
     line = t("class_reminders.no_class_named", { names: joinNames(named, input.lang, prefix), day });
     subject = t("class_reminders.no_class_subject_named", { names: joinNames(names, input.lang, prefix), day });
   }
-  return { subject, body: [greeting(input.parentName, input.lang), "", line, "", input.studio].join("\n") };
+  return {
+    subject,
+    body: [greeting(input.parentName, input.lang), "", line, "", ...closing(t("class_reminders.no_class_closing"), input)].join("\n"),
+  };
 }
 
 export function morningReminderEmail(input: ReminderEmailInput): { subject: string; body: string } {

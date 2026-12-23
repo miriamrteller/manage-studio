@@ -175,7 +175,8 @@
     "no_class_list": "Just so you know, there's no {classes} class on {day}.",
     "no_class_subject": "No class on {day}",
     "no_class_named": "Just so you know, there's no class for {names} on {day}.",
-    "no_class_subject_named": "No class for {names} on {day}"
+    "no_class_subject_named": "No class for {names} on {day}",
+    "no_class_closing": "See you at the next class!"
   },
   "trial": {
     "when_today": "today, {day}, at {time}",
@@ -319,7 +320,9 @@
       "shoot_thank_you": "Thank you for choosing us! We'll let you know as soon as everything is ready.",
       "gallery_ready": "Your photos are ready! Open your gallery to choose your photos.",
       "review_request": "We hope you enjoyed working with us! If you have a minute, a few words about your experience would mean a lot to us and help others find us.",
-      "booking_confirmed": "Thank you for accepting the quote. Your booking is confirmed! Payment details will follow in a separate message."
+      "booking_confirmed": "Thank you for accepting the quote. Your booking is confirmed! Payment details will follow in a separate message.",
+      "class_morning": "See you soon!",
+      "no_class": "See you at the next class!"
     },
     "greeting_named": "Hello {name},",
     "greeting": "Hello,",
