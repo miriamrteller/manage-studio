@@ -4347,7 +4347,14 @@
       "field_hint": "Changes the wording, the details your legal pack asks for and the ready-made enquiry questions. Clients, bookings, payments and your choices below stay as they are.",
       "field_save": "Save field",
       "field_saved": "Field saved. Your new field may ask for other legal details.",
-      "field_legal_link": "Check Legal documents"
+      "field_legal_link": "Check Legal documents",
+      "field_confirm_title": "Change your field to {{field}}?",
+      "field_confirm_changes": "The words the app uses, the details your legal pages ask for and the ready-made enquiry questions change to suit the new field.",
+      "field_confirm_agreement": "New clients will be asked to sign a different agreement. Forms clients have already signed stay as they are.",
+      "field_confirm_emails": "Your automatic emails will use different wording.",
+      "field_confirm_stays": "Your clients, bookings, payments, receipts and the features you have switched on stay as they are, and so does whether clients sign a health declaration.",
+      "field_confirm_yes": "Yes, change it",
+      "field_confirm_back": "Back"
     },
     "lead_thank_you": {
       "title": "Thank-you email to new sign-ups",
