@@ -12,6 +12,7 @@ import {
   localeOf,
   otherLanguage,
   parseLanguage,
+  pickText,
   pluralFormsOf,
   type LanguageInfo,
 } from '@shared/i18n/languages';
@@ -149,5 +150,15 @@ describe('wording in a language with more plural forms', () => {
     expect(i18n.t('lesson', { count: 3 })).toBe('3 урока');
     expect(i18n.t('lesson', { count: 5 })).toBe('5 уроков');
     expect(i18n.t('save')).toBe('Save');
+  });
+});
+
+describe('pickText', () => {
+  it("shows studio-written text in the reader's language, else the other language", () => {
+    expect(pickText({ en: 'Hall', he: 'אולם' }, 'he')).toBe('אולם');
+    expect(pickText({ en: 'Hall', he: 'אולם' }, 'en')).toBe('Hall');
+    expect(pickText({ en: 'Hall', he: '' }, 'he')).toBe('Hall');
+    expect(pickText({ en: null, he: 'אולם' }, 'en')).toBe('אולם');
+    expect(pickText({}, 'en')).toBe('');
   });
 });

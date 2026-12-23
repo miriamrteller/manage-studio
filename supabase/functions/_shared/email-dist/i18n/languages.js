@@ -112,3 +112,17 @@ export const { infoOf: languageInfo, isLanguage, parseLanguage, parseLiveLanguag
 export function otherLanguage(language) {
     return language === 'he' ? 'en' : 'he';
 }
+/**
+ * Text a studio wrote in more than one language ({ en, he }), in the reader's language. When
+ * that language is empty: its fallback languages, then any other language with text, so a
+ * studio that wrote only one language is still shown. Use it for every studio-written text.
+ */
+export function pickText(byLanguage, language) {
+    const order = [...fallbackChain(language), ...SUPPORTED_LANGUAGES];
+    for (const code of order) {
+        const text = byLanguage[code];
+        if (text)
+            return text;
+    }
+    return '';
+}
