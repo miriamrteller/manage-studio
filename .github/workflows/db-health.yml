@@ -9,11 +9,14 @@
 #         listed with owner, what calls them, and the head of the body
 #   prod  unknown versions                                 → drift
 #         main migrations not yet applied                  → "awaiting release" (info)
+#   both  Edge Functions deployed but not in the repo (leftovers) count towards
+#         the Supabase plan limit; if repo + leftovers is over it, the next
+#         deploy fails → drift (scripts/ci/edge-function-limit.mjs)
 #
 # Opens or updates one issue labelled `db-drift`; closes it when clean.
 # Queries run in READ ONLY transactions. Secrets (skips with a notice if absent):
 #   development env / repo:        SUPABASE_DEV_DB_URL, SUPABASE_ACCESS_TOKEN (advisors)
-#   production-nightly env / repo: SUPABASE_PROD_DB_URL
+#   production-nightly env / repo: SUPABASE_PROD_DB_URL, SUPABASE_ACCESS_TOKEN (Edge Functions)
 # Pipeline overview: docs/deployment/DEV-PROD-PIPELINE.md
 
 name: db-health
@@ -42,6 +45,7 @@ jobs:
     outputs:
       status: ${{ steps.drift.outputs.status }}
       definer: ${{ steps.definer.outputs.status }}
+      functions: ${{ steps.functions.outputs.status }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -93,6 +97,16 @@ jobs:
             "https://api.supabase.com/v1/projects/$DEV_REF/advisors/security") || { echo "advisors endpoint unavailable"; exit 0; }
           n=$(echo "$body" | jq '[.lints[]? | select(.level == "ERROR")] | length')
           { echo; echo "Security advisors (dev): $n at ERROR level"; echo "$body" | jq -r '.lints[]? | select(.level == "ERROR") | "- \(.title): \(.detail)"' | head -20; } >> drift-dev.md
+      - name: Edge Functions vs repo and plan limit (dev)
+        id: functions
+        env:
+          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+        run: |
+          set +e
+          node scripts/ci/edge-function-limit.mjs remote "$DEV_REF" "dev" --md drift-dev.md
+          code=$?
+          case $code in 0) s=clean ;; 1|3) s=drift ;; *) s=skipped ;; esac
+          echo "status=$s" >> "$GITHUB_OUTPUT"
       - uses: actions/upload-artifact@v4
         with:
           name: drift-dev
@@ -105,6 +119,7 @@ jobs:
     outputs:
       status: ${{ steps.drift.outputs.status }}
       definer: ${{ steps.definer.outputs.status }}
+      functions: ${{ steps.functions.outputs.status }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -137,6 +152,16 @@ jobs:
           code=$?
           case $code in 0) s=clean ;; 1) s=drift ;; *) s=error ;; esac
           echo "status=$s" >> "$GITHUB_OUTPUT"
+      - name: Edge Functions vs repo and plan limit (prod)
+        id: functions
+        env:
+          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+        run: |
+          set +e
+          node scripts/ci/edge-function-limit.mjs remote "$PROD_REF" "prod" --md drift-prod.md
+          code=$?
+          case $code in 0) s=clean ;; 1|3) s=drift ;; *) s=skipped ;; esac
+          echo "status=$s" >> "$GITHUB_OUTPUT"
       - uses: actions/upload-artifact@v4
         with:
           name: drift-prod
@@ -156,6 +181,8 @@ jobs:
       PROD: ${{ needs.prod.outputs.status }}
       DEV_DEFINER: ${{ needs.dev.outputs.definer }}
       PROD_DEFINER: ${{ needs.prod.outputs.definer }}
+      DEV_FUNCTIONS: ${{ needs.dev.outputs.functions }}
+      PROD_FUNCTIONS: ${{ needs.prod.outputs.functions }}
     steps:
       - uses: actions/download-artifact@v4
         with:
@@ -175,7 +202,7 @@ jobs:
           cat body.md >> "$GITHUB_STEP_SUMMARY"
           existing=$(gh issue list --label db-drift --state open --json number --jq '.[0].number // empty')
           problem=false
-          for v in "$DEV" "$PROD" "$DEV_DEFINER" "$PROD_DEFINER"; do
+          for v in "$DEV" "$PROD" "$DEV_DEFINER" "$PROD_DEFINER" "$DEV_FUNCTIONS" "$PROD_FUNCTIONS"; do
             case "$v" in drift|error|paused) problem=true ;; esac
           done
           if [ "$problem" = true ]; then
@@ -186,7 +213,7 @@ jobs:
             else
               gh issue create --title "Database drift / health problem detected" --label db-drift --body-file body.md
             fi
-            echo "::warning::Drift detected (dev: $DEV, prod: $PROD, unclassified definer functions dev: ${DEV_DEFINER:-n/a}, prod: ${PROD_DEFINER:-n/a})"
+            echo "::warning::Drift detected (dev: $DEV, prod: $PROD, unclassified definer functions dev: ${DEV_DEFINER:-n/a}, prod: ${PROD_DEFINER:-n/a}, Edge Functions dev: ${DEV_FUNCTIONS:-n/a}, prod: ${PROD_FUNCTIONS:-n/a})"
           elif [ -n "$existing" ]; then
             gh issue comment "$existing" --body "Resolved: dev and prod match main as of $(date -u +%F)."
             gh issue close "$existing" --reason completed
