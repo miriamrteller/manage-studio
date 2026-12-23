@@ -505,13 +505,15 @@ enabled = true
 verify_jwt = true
 entrypoint = "./functions/assistant-chat/index.ts"
 
-# Studio admin: reads a receipt photo or PDF to fill in a new expense (23 Dec 2026).
+# Old receipt reader: the app now calls translate-email-text (task read_receipt). Removed once
+# that web build is live (Free plan: 100 functions per project).
 [functions.read-expense-receipt]
 enabled = true
 verify_jwt = true
 entrypoint = "./functions/read-expense-receipt/index.ts"
 
-# Studio admin: writes the other language of the studio's own email words (17 Dec 2026).
+# Studio-admin AI helpers: writes the other language of the studio's own email words (17 Dec
+# 2026) and reads a receipt photo or PDF for a new expense (task read_receipt, 23 Dec 2026).
 [functions.translate-email-text]
 enabled = true
 verify_jwt = true
