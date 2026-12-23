@@ -1,4 +1,4 @@
-import { isLanguage, parseLanguage, type Language } from '@shared/i18n/languages';
+import { directionOf, isLanguage, parseLiveLanguage, type Language } from '@shared/i18n/languages';
 
 export function resolveLanguage(
   profileLanguage: Language | null | undefined,
@@ -15,7 +15,7 @@ export function resolveLanguage(
 
 function readStoredLanguage(): Language | null {
   const stored = localStorage.getItem('language');
-  return parseLanguage(stored);
+  return parseLiveLanguage(stored);
 }
 
 /**
@@ -45,12 +45,13 @@ export function resolveEffectiveLanguage(options: {
   return resolveLanguage(null, tenantDefault);
 }
 
+/** Which way a language's text runs, from the language list. */
 export function languageToDir(language: Language): 'rtl' | 'ltr' {
-  return language === 'he' ? 'rtl' : 'ltr';
+  return directionOf(language);
 }
 
 /**
- * A `?lang=en|he` link (e.g. from a studio's own website) picks the visitor's
+ * A `?lang=<code>` link (a live language in the language list) (e.g. from a studio's own website) picks the visitor's
  * language. Returns the language when the param is valid, plus the same address
  * without the param (so it can be dropped from the address bar). An invalid
  * value is ignored but still dropped. Null `cleaned` means no `lang` param.
@@ -61,13 +62,13 @@ export function readLangParam(href: string): { lang: Language | null; cleaned: s
   const value = url.searchParams.get('lang')?.trim().toLowerCase();
   url.searchParams.delete('lang');
   return {
-    lang: parseLanguage(value),
+    lang: parseLiveLanguage(value),
     cleaned: `${url.pathname}${url.search}${url.hash}`,
   };
 }
 
 /**
- * Honour `?lang=en|he` once on load: store it as the visitor's choice (same as the
+ * Honour `?lang=<code>` once on load: store it as the visitor's choice (same as the
  * language toggle) and drop it from the address. A signed-in user's saved profile
  * language still wins after sign-in, because hydration prefers the profile.
  */

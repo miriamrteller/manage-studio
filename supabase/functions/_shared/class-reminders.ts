@@ -11,7 +11,7 @@
  */
 import { jewishDate } from "./bilingual-email.ts";
 import { localeFor } from "./email-dist/format.js";
-import type { Language } from "./email-dist/i18n/languages.js";
+import { pickText, type Language } from "./email-dist/i18n/languages.js";
 
 export interface ClassRemindersConfig {
   morning: boolean;
@@ -69,7 +69,7 @@ export interface ReminderSession {
 
 /** The address for an email in `lang`: the studio's own wording, else the class's location. */
 export function whereFor(config: ClassRemindersConfig, lang: Language, classLocation: string | null): string | null {
-  const own = lang === "he" ? config.where_he || config.where_en : config.where_en || config.where_he;
+  const own = pickText({ en: config.where_en, he: config.where_he }, lang);
   return own || classLocation;
 }
 

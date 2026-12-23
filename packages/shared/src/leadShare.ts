@@ -18,6 +18,7 @@ import {
   type EmailWords,
 } from './emailTexts.js';
 import type { Language } from './i18n/languages.js';
+import { directionOf } from './i18n/languages.js';
 
 export const WEBSITE_PLATFORMS = ['wix', 'wordpress', 'squarespace', 'google_sites'] as const;
 export type WebsitePlatform = (typeof WEBSITE_PLATFORMS)[number];
@@ -98,7 +99,7 @@ export interface BuiltEmail {
 }
 
 function shell(lang: Language, body: string): string {
-  const dir = lang === 'he' ? 'rtl' : 'ltr';
+  const dir = directionOf(lang);
   return (
     `<!doctype html><html lang="${lang}" dir="${dir}"><body style="font-family:Arial,Helvetica,sans-serif;` +
     `font-size:15px;line-height:1.5;color:#111827;max-width:560px;margin:0 auto;padding:16px">${body}</body></html>`

@@ -3,6 +3,7 @@ import { jsx as _jsx, jsxs as _jsxs } from "react/jsx-runtime";
 import { Body, Container, Head, Hr, Html, Img, Preview, Section, Text, } from '@react-email/components';
 import { deriveEmailBrand, emailGradient, OPALSWIFT_EMAIL_ANCHOR, OPALSWIFT_EMAIL_FILL } from '../email/brand.js';
 import { EmailBrandContext } from './primitives/brand.js';
+import { directionOf } from '../i18n/languages.js';
 /**
  * Default email colors
  * These match the CSS variable defaults and provide safe fallbacks
@@ -22,7 +23,7 @@ const DEFAULT_FOOTER = {
  * Provides consistent branding, header/footer, and RTL support
  */
 export default function BaseEmailTemplate({ previewText, children, schoolName, schoolLogoUrl, language, colors, footerStrings, gradient = true, gradientAnchor, }) {
-    const dir = language === 'he' ? 'rtl' : 'ltr';
+    const dir = directionOf(language);
     const emailColors = colors
         ? {
             ...colors,

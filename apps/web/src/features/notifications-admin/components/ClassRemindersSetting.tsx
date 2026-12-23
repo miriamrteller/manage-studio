@@ -11,6 +11,8 @@ import { useEditableEmail } from '@/features/email-texts/useEditableEmail';
 import { localeFor } from '@shared/format';
 
 import { queryKeys } from '@/lib/queryKeys';
+import { directionOf } from '@shared/i18n/languages';
+
 export interface ClassReminders {
   morning: boolean;
   no_class: boolean;
@@ -140,7 +142,7 @@ export function ClassRemindersSetting() {
 
       <div className="grid gap-4 md:grid-cols-2">
         {(['en', 'he'] as const).map((lng) => (
-          <div key={lng} dir={lng === 'he' ? 'rtl' : 'ltr'} lang={lng}>
+          <div key={lng} dir={directionOf(lng)} lang={lng}>
             <FormTextarea
               htmlFor={`${id}-wear-${lng}`}
               label={t(`pages.notifications.reminders.wear_${lng}`)}
