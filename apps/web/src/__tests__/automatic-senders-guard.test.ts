@@ -4,7 +4,7 @@
  * later could forget it again. So every scheduled Edge Function (it calls
  * rejectUnlessCron) must be listed in supabase/security/automatic-senders-reviewed.json:
  * it either reaches the shared rule (personGetsReminders or personGetsAutomaticReminders) through its imports, or says why it
- * doesn't need it, or waits in to_review. A new scheduled function fails here until
+ * doesn't need it or keeps writing to inactive people on purpose, or waits in to_review. A new scheduled function fails here until
  * someone decides.
  */
 import { describe, it, expect } from 'vitest';
@@ -16,6 +16,7 @@ const FUNCTIONS = join(ROOT, 'supabase/functions');
 const reviewed = JSON.parse(readFileSync(join(ROOT, 'supabase/security/automatic-senders-reviewed.json'), 'utf8')) as {
   uses_active_person_rule: string[];
   not_a_client_reminder: Record<string, string>;
+  kept_for_inactive_on_purpose: Record<string, string>;
   to_review: Record<string, string>;
 };
 
@@ -48,6 +49,7 @@ describe('automatic senders and the active-person rule', () => {
   const listed = [
     ...reviewed.uses_active_person_rule,
     ...Object.keys(reviewed.not_a_client_reminder),
+    ...Object.keys(reviewed.kept_for_inactive_on_purpose),
     ...Object.keys(reviewed.to_review),
   ];
 
@@ -62,7 +64,11 @@ describe('automatic senders and the active-person rule', () => {
   });
 
   it('every exception says why', () => {
-    const reasons = [...Object.values(reviewed.not_a_client_reminder), ...Object.values(reviewed.to_review)];
+    const reasons = [
+      ...Object.values(reviewed.not_a_client_reminder),
+      ...Object.values(reviewed.kept_for_inactive_on_purpose),
+      ...Object.values(reviewed.to_review),
+    ];
     expect(reasons.filter((r) => r.trim().length < 10)).toEqual([]);
   });
 });

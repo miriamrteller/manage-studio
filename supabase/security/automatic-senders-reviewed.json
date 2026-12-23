@@ -13,9 +13,11 @@
     "run-idea-steps": "Studio ideas: emails the studio and the owner, never clients.",
     "run-lead-followup-digest": "One digest to studio admins about leads to follow up."
   },
+  "kept_for_inactive_on_purpose": {
+    "run-job-payment-reminders": "Project and booking payment reminders are for money really owed. Owner, 22 Dec 2026: keep automatic reminders for money owed even when the person is inactive."
+  },
   "to_review": {
     "run-class-reminders": "Morning class reminder and no-class notice to enrolled families. Not yet checked whether an inactive pupil with a current place is skipped.",
-    "run-job-payment-reminders": "Project and booking payment reminders. Waits for the owner's debt-reminder choice (inactive-client-reminders).",
     "run-monthly-billing": "Monthly class fees. Not yet checked whether an inactive pupil's plan is skipped.",
     "run-shoot-emails": "Photographer shoot reminder, thank-you, gallery and review emails. Not yet checked for inactive clients.",
     "send-waiver-reminder": "Form and health declaration reminders before a class starts. Not yet checked for inactive pupils."
