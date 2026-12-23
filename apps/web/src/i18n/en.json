@@ -4195,6 +4195,7 @@
       "mock": "Test mode"
     },
     "platform_plan": {
+      "no_refund_year": "If you cancel, the plan runs to the end of the paid year, with no refund for the rest.",
       "title": "Your OpalSwift plan",
       "hint": "What you pay OpalSwift for using it. Your clients' payments are set up below.",
       "trial_until": "Free trial until {{date}}.",
@@ -4204,7 +4205,7 @@
       "per_month": "{{price}} a month",
       "billed_yearly": "{{total}} billed once a year",
       "billed_monthly": "Billed every month",
-      "setup_option": "Add set-up: {{price}} once, for a 1-hour session, your data moved in, and 30 days of email support. Not refunded after the session.",
+      "setup_option": "Add set-up: {{price}} once, for a 1-hour live session where we import your client list together and show you how to apply for card payments, plus 30 days of email support (answers within 2 working days). Not refunded after the session.",
       "test_amounts": "Dev website: test payments of ₪1 only.",
       "pay": "Pay {{amount}}",
       "renews_month": "Renews every month until you cancel.",
