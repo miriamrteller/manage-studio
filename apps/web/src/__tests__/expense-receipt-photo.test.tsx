@@ -71,7 +71,7 @@ const reading = {
 describe('ExpenseForm with a receipt photo', () => {
   it('fills the form from the photo, in the app language, and saves total, VAT and before VAT', async () => {
     readReceipt.mockResolvedValue(reading);
-    const onSubmit = vi.fn(async () => undefined);
+    const onSubmit = vi.fn(async (_params: { input: Record<string, unknown> }) => undefined);
     wrap(<ExpenseForm initialReceipt={photo()} onSuccess={vi.fn()} onCancel={vi.fn()} onSubmit={onSubmit} />);
 
     await screen.findByText('finance.expenses.receipt_filled');
@@ -87,7 +87,7 @@ describe('ExpenseForm with a receipt photo', () => {
     expect(onSubmit).not.toHaveBeenCalled();
     fireEvent.click(screen.getByText('finance.expenses.submit'));
     await waitFor(() => expect(onSubmit).toHaveBeenCalled());
-    expect(onSubmit.mock.calls[0][0].input).toMatchObject({
+    expect(onSubmit.mock.calls[0]?.[0].input).toMatchObject({
       p_category_id: 'cat-vat',
       p_total_amount_minor: 24800,
       p_vat_amount_minor: 3783,
