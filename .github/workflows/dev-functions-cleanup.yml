@@ -72,9 +72,9 @@ jobs:
             echo "## Dev Edge Functions"
             echo "- on dev: $(wc -l < dev.txt), in the repo on main: $(wc -l < repo.txt)"
             echo "- on dev but not in the repo ($(wc -l < dev-only.txt)):"
-            sed 's/^/  - `/; s/$/`/' dev-only.txt
+            sed "s/^/  - \`/; s/\$/\`/" dev-only.txt
             echo "- in the repo but not on dev yet ($(wc -l < repo-only.txt)):"
-            sed 's/^/  - `/; s/$/`/' repo-only.txt
+            sed "s/^/  - \`/; s/\$/\`/" repo-only.txt
           } | tee -a "$GITHUB_STEP_SUMMARY"
 
       - name: Delete the named dev-only functions
