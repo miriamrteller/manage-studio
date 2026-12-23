@@ -1,7 +1,10 @@
-// The blog's two authors. Both are pen names of the OpalSwift team, based on
-// real personalities, and every page says so (owner decision, 23 Dec 2026).
+// The blog's authors. Yoni and Ruth are pen names of the OpalSwift team, based
+// on real personalities, and every page says so (owner decision, 23 Dec 2026).
+// Miriam is OpalSwift's founder, writing under her own first name (owner,
+// 23 Dec 2026); her posts have no fixed time slot.
 // No photos of people, no invented life stories or qualifications.
-// `slot` is the Israel time every article by this author goes live.
+// `slot` is the Israel time every article by this author goes live (null = any time).
+// `disclosure` replaces the pen-name note under each article, when set.
 // `first` is the language the author writes in first; the other language is a
 // natural version of it, not a word-for-word translation.
 export const AUTHORS = {
@@ -28,5 +31,20 @@ export const AUTHORS = {
     },
     noExclamations: false,
     noEmoji: true,
+  },
+  miriam: {
+    slot: null,
+    first: "en",
+    name: { he: "מרים", en: "Miriam" },
+    bio: {
+      he: "מרים היא המייסדת של OpalSwift. היא בנתה את OpalSwift כי לא מצאה מערכת אחת שמנהלת את כל הניירת של עצמאית בישראל, כולל התשלומים.",
+      en: "Miriam is the founder of OpalSwift. She built it because she couldn't find one system to run all the admin of a freelancer in Israel, payments included.",
+    },
+    disclosure: {
+      he: "מרים היא המייסדת של OpalSwift. הפוסט נכתב מתוך המילים שלה, בעזרת בינה מלאכותית.",
+      en: "Miriam is the founder of OpalSwift. This post was put together from her own words, with AI's help.",
+    },
+    noExclamations: false,
+    noEmoji: false,
   },
 };
