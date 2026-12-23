@@ -3670,7 +3670,9 @@
       "without_document": "Without a document",
       "without_document_count_one": "{{count}} payment",
       "without_document_count_other": "{{count}} payments",
-      "note": "Help for your accountant, not a VAT return. Worked out from the documents issued; the documents themselves are the record."
+      "note": "Help for your accountant, not a VAT return. Worked out from the documents issued; the documents themselves are the record.",
+      "expenses": "Expenses (total paid)",
+      "expenses_vat": "VAT on expenses (as printed on the receipts)"
     },
     "csv": {
       "language": "File language",
@@ -3781,7 +3783,16 @@
       "submit": "Save expense",
       "success": "Expense saved.",
       "categories_link": "Manage categories",
-      "correction_prefix": "[Correction]"
+      "correction_prefix": "[Correction]",
+      "photo": "Photograph a receipt",
+      "amount_hint": "What you paid, VAT included.",
+      "vat": "VAT on the receipt",
+      "vat_hint": "As printed on the receipt. Leave it empty if the receipt shows no VAT.",
+      "vat_too_high": "The VAT must be less than the amount.",
+      "receipt_reading": "Reading your receipt…",
+      "receipt_reading_sub": "This takes a few seconds. You can start filling in the form meanwhile.",
+      "receipt_filled": "Filled in from your receipt by AI. Check it and save.",
+      "receipt_failed": "We couldn't read this receipt. It is attached; please fill in the rest."
     },
     "categories": {
       "title": "Expense categories",
@@ -6694,6 +6705,10 @@
         "title": "Clients agree to your terms before paying",
         "body": "Pay links now have one tick box above Pay, linking to your published terms. Card companies ask for it.",
         "action": "Check your terms are published in Settings › Legal documents. If they are not, clients see no box and can still pay."
+      },
+      "receipt_photo": {
+        "title": "Photograph a receipt",
+        "body": "Add an expense from a photo of its receipt. The date, supplier, amount and VAT fill in for you to check."
       }
     }
   },

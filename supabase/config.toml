@@ -505,6 +505,12 @@ enabled = true
 verify_jwt = true
 entrypoint = "./functions/assistant-chat/index.ts"
 
+# Studio admin: reads a receipt photo or PDF to fill in a new expense (23 Dec 2026).
+[functions.read-expense-receipt]
+enabled = true
+verify_jwt = true
+entrypoint = "./functions/read-expense-receipt/index.ts"
+
 # Studio admin: writes the other language of the studio's own email words (17 Dec 2026).
 [functions.translate-email-text]
 enabled = true

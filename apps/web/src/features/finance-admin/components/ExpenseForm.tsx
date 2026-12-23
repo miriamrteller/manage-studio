@@ -2,7 +2,10 @@ import { useEffect, useId, useRef, useState, type FormEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useTenant } from '@/hooks/useTenant';
 import { Button } from '@/components/ui/button';
-import { computeExpenseAmounts } from '../lib/expenseAmounts';
+import { computeExpenseAmounts, isExpenseVatValid } from '../lib/expenseAmounts';
+import { prepareReceiptFile, RECEIPT_PHOTO_RELEASE } from '../lib/receiptPhoto';
+import { useIsReleased } from '@/features/whats-new/useEarlyFeatures';
+import type { ReceiptReading } from '@shared/receiptReading';
 import { normalizeIsraeliTaxId } from '../lib/financeAdminUtils';
 import { ExpenseService } from '../services/expenseService';
 import { useExpenseCategories, useKnownSuppliers } from '../hooks/useExpenses';
@@ -11,9 +14,14 @@ import { ExpenseCategorySelect } from './ExpenseCategorySelect';
 import type { Expense } from '@shared/schemas';
 import { friendlyError } from '@/lib/userError';
 import { amountInputFromMinor, majorToMinor } from '@shared/money';
+import { languageOf } from '@shared/i18n/languages';
+
+type ReceiptStatus = 'idle' | 'reading' | 'filled' | 'failed';
 
 interface ExpenseFormProps {
   correctsExpense?: Expense | null;
+  /** A receipt photo taken with "Photograph a receipt": attached and read straight away. */
+  initialReceipt?: File | null;
   onSuccess: () => void;
   onCancel: () => void;
   onSubmit: (params: {
@@ -39,8 +47,9 @@ export function localDateString(date: Date = new Date()): string {
   return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
 }
 
-export function ExpenseForm({ correctsExpense, onSuccess, onCancel, onSubmit }: ExpenseFormProps) {
-  const { t } = useTranslation();
+export function ExpenseForm({ correctsExpense, initialReceipt, onSuccess, onCancel, onSubmit }: ExpenseFormProps) {
+  const { t, i18n } = useTranslation();
+  const released = useIsReleased()(RECEIPT_PHOTO_RELEASE);
   const tenant = useTenant();
   const { categories } = useExpenseCategories();
   const isCorrection = Boolean(correctsExpense);
@@ -55,11 +64,19 @@ export function ExpenseForm({ correctsExpense, onSuccess, onCancel, onSubmit }: 
   const [amountInput, setAmountInput] = useState(() =>
     correctsExpense ? amountInputFromMinor(Math.abs(correctsExpense.total_amount_minor)) : '',
   );
+  const [vatInput, setVatInput] = useState(() =>
+    correctsExpense?.vat_amount_minor
+      ? amountInputFromMinor(Math.abs(correctsExpense.vat_amount_minor))
+      : '',
+  );
   const [supplierName, setSupplierName] = useState(correctsExpense?.supplier_name ?? '');
   const [supplierVat, setSupplierVat] = useState(correctsExpense?.supplier_vat_number ?? '');
   // Today in the studio's local time (toISOString is UTC: late evening in Israel gave yesterday).
   const [expenseDate, setExpenseDate] = useState(() => localDateString());
+  const dateTouched = useRef(false);
   const [receiptFile, setReceiptFile] = useState<File | null>(null);
+  const [receiptStatus, setReceiptStatus] = useState<ReceiptStatus>('idle');
+  const readCount = useRef(0);
   const [error, setError] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
@@ -81,9 +98,12 @@ export function ExpenseForm({ correctsExpense, onSuccess, onCancel, onSubmit }: 
   }, [vatVisible, knownVat]);
 
   const amountMinor = majorToMinor(parseFloat(amountInput || '0'));
+  const vatMinor = released ? majorToMinor(parseFloat(vatInput || '0')) : 0;
+  const vatValid = isExpenseVatValid(Math.abs(amountMinor), Math.abs(vatMinor));
 
   const breakdown = computeExpenseAmounts({
-    amountMinor: isCorrection ? -Math.abs(amountMinor) : amountMinor,
+    amountMinor: Math.abs(amountMinor),
+    vatMinor: Math.abs(vatMinor),
   });
 
   const signedBreakdown = isCorrection
@@ -94,9 +114,52 @@ export function ExpenseForm({ correctsExpense, onSuccess, onCancel, onSubmit }: 
       }
     : breakdown;
 
+  /** Fills only what is still empty: anything the studio typed stays as it is. */
+  const applyReading = (reading: ReceiptReading) => {
+    const keep = (value: string | null) => (current: string) => (current.trim() || !value ? current : value);
+    if (reading.categoryId) setCategoryId((current) => current || reading.categoryId!);
+    setDescription(keep(reading.description));
+    if (reading.totalMinor !== null) setAmountInput(keep(amountInputFromMinor(reading.totalMinor)));
+    if (reading.vatMinor !== null) setVatInput(keep(amountInputFromMinor(reading.vatMinor)));
+    setSupplierName(keep(reading.supplierName));
+    setSupplierVat(keep(reading.supplierTaxId));
+    if (reading.expenseDate && !dateTouched.current) setExpenseDate(reading.expenseDate);
+  };
+
+  const handleReceipt = async (file: File | null) => {
+    const run = ++readCount.current;
+    if (!file) {
+      setReceiptFile(null);
+      setReceiptStatus('idle');
+      return;
+    }
+    const prepared = await prepareReceiptFile(file);
+    if (run !== readCount.current) return;
+    setReceiptFile(prepared);
+    if (!released || isCorrection) return;
+    setReceiptStatus('reading');
+    const reading = await ExpenseService.readReceipt(prepared, languageOf(i18n.language));
+    if (run !== readCount.current) return;
+    if (reading) applyReading(reading);
+    setReceiptStatus(reading ? 'filled' : 'failed');
+  };
+
+  // "Photograph a receipt": the photo arrives with the form, so read it as soon as it opens.
+  const initialHandled = useRef(false);
+  useEffect(() => {
+    if (!initialReceipt || initialHandled.current) return;
+    initialHandled.current = true;
+    void handleReceipt(initialReceipt);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [initialReceipt]);
+
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
     if (!tenant || !categoryId) return;
+    if (!vatValid) {
+      setError(t('finance.expenses.vat_too_high'));
+      return;
+    }
 
     setError(null);
     setIsSubmitting(true);
@@ -142,6 +205,21 @@ export function ExpenseForm({ correctsExpense, onSuccess, onCancel, onSubmit }: 
     <form onSubmit={handleSubmit} className="space-y-4 p-4">
       {error && <div className="alert-error" role="alert">{error}</div>}
 
+      {receiptStatus === 'reading' && (
+        <div className="rounded-md border border-primary/40 bg-primary/5 p-3 text-sm" role="status">
+          <p className="font-medium">{t('finance.expenses.receipt_reading')}</p>
+          <p className="text-muted-foreground">{t('finance.expenses.receipt_reading_sub')}</p>
+        </div>
+      )}
+      {receiptStatus === 'filled' && (
+        <div className="rounded-md border border-primary/40 bg-primary/5 p-3 text-sm" role="status">
+          {t('finance.expenses.receipt_filled')}
+        </div>
+      )}
+      {receiptStatus === 'failed' && (
+        <div className="alert-warning text-sm" role="status">{t('finance.expenses.receipt_failed')}</div>
+      )}
+
       <ExpenseCategorySelect value={categoryId} onChange={setCategoryId} />
 
       <label className="block text-sm">
@@ -166,7 +244,28 @@ export function ExpenseForm({ correctsExpense, onSuccess, onCancel, onSubmit }: 
           onChange={(e) => setAmountInput(e.target.value)}
           required
         />
+        {released && (
+          <span className="block text-muted-foreground mt-1">{t('finance.expenses.amount_hint')}</span>
+        )}
       </label>
+
+      {released && (
+        <label className="block text-sm">
+          <span className="block font-medium mb-1">{t('finance.expenses.vat')}</span>
+          <input
+            type="number"
+            min="0"
+            step="0.01"
+            className="w-full border rounded px-3 py-2"
+            value={vatInput}
+            onChange={(e) => setVatInput(e.target.value)}
+            aria-invalid={!vatValid}
+          />
+          <span className="block text-muted-foreground mt-1">
+            {vatValid ? t('finance.expenses.vat_hint') : t('finance.expenses.vat_too_high')}
+          </span>
+        </label>
+      )}
 
       <label className="block text-sm">
         <span className="block font-medium mb-1">{t('finance.expenses.supplier_name')}</span>
@@ -206,7 +305,10 @@ export function ExpenseForm({ correctsExpense, onSuccess, onCancel, onSubmit }: 
           type="date"
           className="w-full border rounded px-3 py-2"
           value={expenseDate}
-          onChange={(e) => setExpenseDate(e.target.value)}
+          onChange={(e) => {
+            dateTouched.current = true;
+            setExpenseDate(e.target.value);
+          }}
           required
         />
       </label>
@@ -217,13 +319,16 @@ export function ExpenseForm({ correctsExpense, onSuccess, onCancel, onSubmit }: 
           <input
             type="file"
             accept="image/jpeg,image/png,image/webp,application/pdf"
-            onChange={(e) => setReceiptFile(e.target.files?.[0] ?? null)}
+            onChange={(e) => void handleReceipt(e.target.files?.[0] ?? null)}
           />
+          {receiptFile && (
+            <span className="block text-muted-foreground mt-1">{receiptFile.name}</span>
+          )}
         </label>
       )}
 
       <div className="flex gap-3">
-        <Button type="submit" variant="primary" disabled={isSubmitting} isLoading={isSubmitting}>
+        <Button type="submit" variant="primary" disabled={isSubmitting || !vatValid} isLoading={isSubmitting}>
           {t('finance.expenses.submit')}
         </Button>
         <Button type="button" variant="outline" onClick={onCancel}>
