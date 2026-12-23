@@ -226,6 +226,8 @@
       "job_resolve_client",
       "job_store_client_phone",
       "link_lead_on_enrolment",
+      "list_due_appointment_reminders",
+      "list_due_quote_nudges",
       "list_due_shoot_emails",
       "log_platform_change",
       "marketing_optins",

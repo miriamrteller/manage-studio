@@ -5,7 +5,48 @@ import { loadEnrolmentFirstPayment } from "../payments/enrolment-first-payment.t
 import { resolveDueMonthAmount } from "../payments/month-amount.ts";
 import { resolveEnrolmentNotificationRecipient } from "../enrolment-recipient.ts";
 import type { Language } from "../email-dist/i18n/languages.js";
+import { copy, copyIn } from "../email-dist/i18n/copy.js";
 import { currencyOf } from "../email-dist/currency.js";
+import { MOST_PAID_LINE_KEY, mostHavePaid } from "../email-dist/automaticNudges.js";
+import { ownWordsFor } from "../email-dist/emailTexts.js";
+import { standardEmailWords } from "../email-dist/leadShare.js";
+import { isReleaseIdFor } from "../email-dist/releases.js";
+import { studioDate } from "../email-dist/studioTime.js";
+import { isEarlyTenant } from "../ideas/flow.ts";
+
+/** Places that count for "most have paid": holding a place, paid (active) or not yet. */
+const HOLDING_PLACE = ["active", "pending_payment"];
+
+/**
+ * "Most families in this class have already paid." (owner, 23 Dec 2026, from the blog): only
+ * when it is true for this class (mostHavePaid), the studio has it switched on and it has reached
+ * the studio. The studio's own words when it saved some; else ours ("people" for an adult's place).
+ * Any failed read: no line.
+ */
+export async function mostPaidLine(
+  service: SupabaseClient,
+  input: { tenantId: string; offeringId: string; language: Language; childPlace: boolean },
+): Promise<string | null> {
+  const [{ data: tenant }, { data: setting }, total, paid] = await Promise.all([
+    service.from("tenants").select("name, subdomain, early_features, email_texts").eq("id", input.tenantId).maybeSingle(),
+    service.from("tenant_automatic_emails").select("enabled")
+      .eq("tenant_id", input.tenantId).eq("email_key", MOST_PAID_LINE_KEY).maybeSingle(),
+    service.from("engagements").select("id", { count: "exact", head: true })
+      .eq("tenant_id", input.tenantId).eq("offering_id", input.offeringId).in("status", HOLDING_PLACE),
+    service.from("engagements").select("id", { count: "exact", head: true })
+      .eq("tenant_id", input.tenantId).eq("offering_id", input.offeringId).eq("status", "active"),
+  ]);
+  if (!tenant || setting?.enabled === false) return null;
+  if (total.error || paid.error || !mostHavePaid({ paid: paid.count ?? 0, total: total.count ?? 0 })) return null;
+  if (!isReleaseIdFor(MOST_PAID_LINE_KEY, studioDate(), isEarlyTenant(tenant as { early_features?: boolean | null; subdomain?: string | null }))) {
+    return null;
+  }
+  const own = ownWordsFor((tenant as { email_texts?: unknown }).email_texts, MOST_PAID_LINE_KEY, input.language).message;
+  if (own) return own;
+  return input.childPlace
+    ? standardEmailWords(MOST_PAID_LINE_KEY, String(tenant.name ?? "")).message[input.language]
+    : copy(input.language, "dunning.most_paid_group");
+}
 
 export type DunningKind = "renewal" | "enrolment_unpaid";
 
@@ -25,13 +66,49 @@ export interface DunningEmailContext {
 }
 
 /**
- * The class as the reminder names it: "Noa's Kita 3-5" / "Kita 3-5 של נועה" when
+ * The class as the reminder names it: "Noa's Kita 3-5" (dunning.class_for_child) when
  * it is a child's place (owner, 16 Dec 2026: every reminder names the child).
  */
 export function classForChild(className: string, childName: string | null | undefined, language: Language): string {
   const child = (childName ?? "").trim().split(/\s+/)[0] ?? "";
   if (!child) return className;
-  return language === "he" ? `${className} של ${child}` : `${child}'s ${className}`;
+  return copy(language, "dunning.class_for_child", { cls: className, child });
+}
+
+/**
+ * The studio's own words for an automatic payment reminder (Notifications › Automatic emails),
+ * with what OpalSwift must still say: the line about the place or the money (dunning.locked.*)
+ * and "most families have already paid". Null when the studio kept our words.
+ */
+export function ownDunningWords(input: {
+  emailTexts: unknown;
+  key: "unpaid_reminder" | "card_renewal";
+  language: Language;
+  /** Locked line, already filled in (or null). */
+  locked?: string | null;
+  mostPaid?: string | null;
+}): { ownMessage: string; ownSignoff: string } | null {
+  const own = ownWordsFor(input.emailTexts, input.key, input.language);
+  if (!own.message) return own.signoff ? { ownMessage: "", ownSignoff: own.signoff } : null;
+  const extra = [input.locked, input.mostPaid].map((v) => v?.trim()).filter(Boolean).join(" ");
+  return { ownMessage: extra ? `${own.message}\n\n${extra}` : own.message, ownSignoff: own.signoff };
+}
+
+/** The locked line for this step of a reminder: what happens to the place or the card. */
+export function dunningLockedLine(
+  language: Language,
+  input:
+    | { kind: "renewal"; attempt: number; date: string }
+    | { kind: "enrolment_unpaid"; attempt: number; offlineDays?: number | null },
+): string | null {
+  if (input.kind === "renewal") {
+    const attempt = Math.min(Math.max(input.attempt, 1), 3);
+    return copy(language, `dunning.locked.renewal_${attempt}`, { date: input.date });
+  }
+  if (input.attempt < 2) return null;
+  return input.offlineDays
+    ? copy(language, "dunning.locked.unpaid_offline_2", { days: input.offlineDays })
+    : copy(language, "dunning.locked.unpaid_link_2");
 }
 
 export function buildRenewalDunningEmailCopy(input: {
@@ -55,33 +132,11 @@ export function buildRenewalDunningEmailCopy(input: {
     ? formatDate(new Date().toISOString(), locale)
     : formatDate(input.nextActionAt, locale);
 
-  const intros: Record<Language, Record<1 | 2 | 3, string>> = {
-    en: {
-      1: `This month's payment for ${cls} didn't go through. This often happens when a card is renewed. We'll try again on ${dueDate}, or you can update your card with the button below.`,
-      2: `We tried again but this month's payment for ${cls} still didn't go through. We'll try once more on ${dueDate}.`,
-      3: `We weren't able to take this month's payment for ${cls}, so we've paused the monthly charge for now. Could you check your card details in your account? Nothing else changes.`,
-    },
-    he: {
-      1: `התשלום החודשי על ${cls} לא עבר הפעם. זה קורה לא פעם כשכרטיס מתחדש. ננסה שוב ב-${dueDate}, ואפשר גם לעדכן את הכרטיס בכפתור למטה.`,
-      2: `ניסינו שוב, אבל התשלום החודשי על ${cls} עדיין לא עבר. ננסה פעם נוספת ב-${dueDate}.`,
-      3: `לא הצלחנו לגבות את התשלום החודשי על ${cls}, ולכן עצרנו את החיוב החודשי בינתיים. נשמח אם תבדקו את פרטי הכרטיס בחשבון שלכם. שום דבר אחר לא משתנה.`,
-    },
-  };
-
-  const ctaButtons: Record<Language, Record<"retry" | "portal", string>> = {
-    en: { retry: "Update my card", portal: "Open my account" },
-    he: { retry: "לעדכון הכרטיס", portal: "לחשבון שלי" },
-  };
-
+  const t = copyIn(input.language);
   const attempt = Math.min(Math.max(input.attemptCount, 1), 3) as 1 | 2 | 3;
-  const intro = intros[input.language][attempt];
-  const ctaButton = attempt >= 3
-    ? ctaButtons[input.language].portal
-    : ctaButtons[input.language].retry;
-
-  const subject = input.language === "he"
-    ? `לגבי התשלום החודשי על ${cls}`
-    : `About this month's payment for ${cls}`;
+  const intro = t(`dunning.renewal_${attempt}`, { cls, date: dueDate });
+  const ctaButton = t(attempt >= 3 ? "dunning.open_account" : "dunning.update_card");
+  const subject = t("dunning.renewal_subject", { cls });
 
   return { intro, ctaButton, dueDate, description, subject, variables: {} };
 }
@@ -96,6 +151,8 @@ export function buildEnrolmentUnpaidEmailCopy(input: {
   dueDate: string;
   /** Pay-at-the-studio tenant: no link, pay at the studio, place released on this day. */
   offline?: { cancelAfterDays: number };
+  /** "Most families in this class have already paid." when it is true (mostPaidLine). */
+  mostPaid?: string | null;
 }): Pick<DunningEmailContext, "variables" | "subject"> & {
   intro: string;
   ctaButton: string;
@@ -105,36 +162,17 @@ export function buildEnrolmentUnpaidEmailCopy(input: {
   const cls = classForChild(input.className, input.childName, input.language);
   const attempt = Math.min(Math.max(input.attemptCount, 1), 2) as 1 | 2;
 
-  const intros: Record<Language, Record<1 | 2, string>> = input.offline
-    ? {
-      en: {
-        1: `Thank you for choosing ${cls}. Just a friendly reminder that the payment hasn't reached us yet. You can pay the studio in cash or by bank transfer; the details are below.`,
-        2: `Another quick reminder about the payment for ${cls}. We keep the place for ${input.offline.cancelAfterDays} days from enrolling, so please pay the studio when you can. The details are below.`,
-      },
-      he: {
-        1: `תודה שבחרתם ב${cls}. רק תזכורת קטנה: התשלום עדיין לא הגיע אלינו. אפשר לשלם לסטודיו במזומן או בהעברה בנקאית, והפרטים למטה.`,
-        2: `עוד תזכורת קטנה לגבי התשלום על ${cls}. אנחנו שומרים את המקום ${input.offline.cancelAfterDays} ימים מההרשמה, אז נשמח אם תשלמו לסטודיו כשיתאפשר. הפרטים למטה.`,
-      },
-    }
-    : {
-      en: {
-        1: `Thank you for choosing ${cls}. Just a friendly reminder that the payment hasn't come through yet. You can pay with the link below whenever suits you.`,
-        2: `Another quick reminder about the payment for ${cls}. Paying with the link below keeps the place yours.`,
-      },
-      he: {
-        1: `תודה שבחרתם ב${cls}. רק תזכורת קטנה: התשלום עדיין לא הגיע אלינו. אפשר לשלם בקישור למטה, מתי שנוח לכם.`,
-        2: `עוד תזכורת קטנה לגבי התשלום על ${cls}. תשלום בקישור למטה שומר לכם את המקום.`,
-      },
-    };
-
-  const ctaButton = input.language === "he" ? "לתשלום" : "Pay now";
-
-  const subject = input.language === "he"
-    ? `המקום שלכם ב${cls}`
-    : `Your place in ${cls}`;
+  const t = copyIn(input.language);
+  const standardIntro = input.offline
+    ? t(`dunning.unpaid_offline_${attempt}`, { cls, days: input.offline.cancelAfterDays })
+    : t(`dunning.unpaid_link_${attempt}`, { cls });
+  const mostPaid = input.mostPaid?.trim();
+  const intro = mostPaid ? `${standardIntro} ${mostPaid}` : standardIntro;
+  const ctaButton = t("dunning.pay_now");
+  const subject = t("dunning.unpaid_subject", { cls });
 
   return {
-    intro: intros[input.language][attempt],
+    intro,
     ctaButton,
     description,
     subject,
@@ -189,7 +227,7 @@ export async function buildDunningEmailContext(
 
   const { data: tenant } = await service
     .from("tenants")
-    .select("currency")
+    .select("currency, email_texts")
     .eq("id", input.tenantId)
     .single();
 
@@ -230,12 +268,24 @@ export async function buildDunningEmailContext(
         description: copy.description,
         intro: copy.intro,
         ctaButton: copy.ctaButton,
+        ...(ownDunningWords({
+          emailTexts: tenant?.email_texts,
+          key: "card_renewal",
+          language: input.language,
+          locked: dunningLockedLine(input.language, { kind: "renewal", attempt: input.attemptCount, date: copy.dueDate }),
+        }) ?? {}),
       },
     };
   }
 
   const linkExpiresAt = input.linkExpiresAt ?? new Date(Date.now() + 7 * 24 * 3600 * 1000);
   const dueDate = formatDate(linkExpiresAt.toISOString(), locale);
+  const mostPaid = await mostPaidLine(service, {
+    tenantId: input.tenantId,
+    offeringId: input.offeringId,
+    language: input.language,
+    childPlace: childName !== null,
+  }).catch(() => null);
   const copy = buildEnrolmentUnpaidEmailCopy({
     language: input.language,
     className,
@@ -244,6 +294,18 @@ export async function buildDunningEmailContext(
     attemptCount: input.attemptCount,
     dueDate,
     offline: input.offline ? { cancelAfterDays: input.offline.cancelAfterDays } : undefined,
+    mostPaid,
+  });
+  const own = ownDunningWords({
+    emailTexts: tenant?.email_texts,
+    key: "unpaid_reminder",
+    language: input.language,
+    locked: dunningLockedLine(input.language, {
+      kind: "enrolment_unpaid",
+      attempt: input.attemptCount,
+      offlineDays: input.offline ? input.offline.cancelAfterDays : null,
+    }),
+    mostPaid,
   });
 
   return {
@@ -266,6 +328,7 @@ export async function buildDunningEmailContext(
       ...(input.offline
         ? { offlinePayment: true, offlineInstructions: input.offline.instructions ?? "" }
         : {}),
+      ...(own ?? {}),
     },
   };
 }

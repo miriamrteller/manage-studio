@@ -82,7 +82,10 @@
     "add_entity": "Add {{entity}}",
     "empty_title_entity": "No {{entity}} yet",
     "age_18_plus": "18+",
-    "more": "More"
+    "more": "More",
+    "powered_by": "Powered by OpalSwift",
+    "powered_by_logo_alt": "OpalSwift logo",
+    "powered_by_new_tab": "(opens in a new tab)"
   },
   "person_search": {
     "label": "Search people",
@@ -1135,8 +1138,6 @@
         "spam_error": "This looks like it was typed by mistake. Please check your name and message, then send again.",
         "email_required_error": "Please add a valid email address so the studio can reply to you.",
         "own_email_error": "This email address belongs to the studio, so it isn't saved as an enquiry. Please send it from a different email address.",
-        "powered_by": "Powered by OpalSwift",
-        "powered_by_new_tab": "(opens in a new tab)",
         "answers_error": "Please check the highlighted questions.",
         "embed_title": "Get in touch with {{studio}}",
         "subtitle": "Leave your details and we'll get back to you.",
@@ -1285,7 +1286,23 @@
       "send_success": "Sent {{sent}} of {{total}}",
       "send_partial": "{{failed}} failed",
       "send_copy_sent": "A copy went to your email.",
-      "error_generic": "Something went wrong. Please try again."
+      "error_generic": "Something went wrong. Please try again.",
+      "standard_reminders": {
+        "title": "Reminders",
+        "description": "Sent for you automatically, in your client's language. Switch off any you don't want, or change their words.",
+        "appointment_reminder": "Appointment reminder",
+        "appointment_reminder_hint": "The day before an appointment booked online, with the time, the place and a \"Change or cancel\" button. Not sent to inactive clients.",
+        "most_paid_line": "\"Most families have already paid\"",
+        "most_paid_line_hint": "Added to the 1st and 2nd reminder for an unpaid class place, only when at least 5 people are in the class and more than half have paid.",
+        "unpaid_reminder": "Unpaid class place reminders",
+        "unpaid_reminder_hint": "Sent when a class place is still unpaid. What happens to the place stays in the email as it is.",
+        "card_renewal": "Monthly card payment did not go through",
+        "card_renewal_hint": "Sent when a monthly card payment fails. The retry date and what happens next stay in the email as they are.",
+        "payment_due_reminder": "Project payment reminders",
+        "payment_due_reminder_hint": "Sent when a project payment is due or overdue. The amount, the date and the Pay button stay as they are.",
+        "payment_proof_reminder": "Payment screenshot reminders",
+        "payment_proof_reminder_hint": "Sent after an order paid by Bit or bank transfer when no screenshot has been added yet."
+      }
     },
     "students": {
       "title": "Students",
@@ -1330,6 +1347,7 @@
       "enrol_button": "Enrol in class",
       "enrol_new_button": "Enrol new student",
       "cancel_enrolment_button": "Cancel enrolment",
+      "form_not_signed_badge": "Form not signed yet",
       "cancel_enrolment_title": "Cancel enrolment",
       "cancel_enrolment_confirm": "Cancel {{studentName}}'s enrolment in {{className}}? This releases the class slot before payment.",
       "cancel_enrolment_confirm_active": "Cancel {{studentName}}'s enrolment in {{className}}? The place is released and monthly charges stop. Payments already made are not refunded automatically: refund them separately if needed.",
@@ -2354,7 +2372,9 @@
         "review_url_label": "Review link",
         "review_url_hint": "Where clients leave a review, for example your Google reviews link. Without a link, this email isn't sent.",
         "review_url_invalid": "Enter a full link starting with https://",
-        "moved_link": "Automatic emails are now under Notifications › Automatic emails"
+        "moved_link": "Automatic emails are now under Notifications › Automatic emails",
+        "quote_nudge": "Quote follow-up",
+        "quote_nudge_hint": "Once, 7 days after you send a quote, if the client hasn't approved or declined it and it's still valid."
       },
       "errors": {
         "invalid": "Check the quote: each line needs a description and a valid price, and there must be at least one line.",
@@ -2677,7 +2697,7 @@
       "settings_branding": "Your logo and colours.",
       "settings_profile": "Your business name and contact email.",
       "settings_business": "How clients work with you: classes, projects or appointments.",
-      "settings_features": "Switch extras on or off. Nothing is deleted.",
+      "settings_features": "Keep only what you use. It never changes what you pay.",
       "settings_locale": "The main language of your pages and messages.",
       "settings_payment": "Connect online card payments.",
       "settings_invoicing": "How receipts and invoices are issued.",
@@ -3056,7 +3076,8 @@
     "need_business_email": "Enter a valid business email, or put back the login email.",
     "business_email_hint_no_login": "Clients see this. Their replies and new-enquiry alerts come here. You sign in with your login email, not this one.",
     "payment_takbull": "By card online, through Takbull",
-    "invoicing_takbull": "Takbull: invoices and receipts for Takbull card payments and payments you record"
+    "invoicing_takbull": "Takbull: invoices and receipts for Takbull card payments and payments you record",
+    "type_fixed": "This can't be changed after you sign up."
   },
   "studio_not_found": {
     "title": "Studio not found",
@@ -4050,7 +4071,8 @@
         "child_name_required": "Enter the child's full name.",
         "child_dob_required": "Enter the child's date of birth.",
         "child_dob_invalid": "Enter a real date of birth that is not in the future.",
-        "server": "Some details were not accepted. Please check them and try again."
+        "server": "Some details were not accepted. They are marked below. Please check them and sign again.",
+        "server_child": "This form is for a child. Please add the child's name and date of birth below, tick that you are their parent or guardian, then sign again."
       }
     },
     "waiver_scroll_prompt": "Scroll down and read to the end. Then the Sign button turns on.",
@@ -4278,56 +4300,32 @@
     },
     "features": {
       "title": "Features",
-      "intro": "Everything your studio has, beyond the basics. Switch off what you don't use and turn it back on any time. Switching off only hides it: monthly fees, payments and receipts carry on, and nothing is deleted.",
+      "intro": "Switch off anything you don't use, so you only see what you need. Everything is included, so switching something off never changes what you pay. Nothing is deleted, and you can switch it back on at any time.",
       "none": "There is nothing to switch off yet.",
       "load_failed": "Your features couldn't be loaded. Please try again.",
       "save_failed": "That change wasn't saved. Please try again.",
       "sets": {
-        "monthly": "Monthly fees",
-        "projects": "Projects",
         "booking": "Booking",
         "classes": "Classes",
-        "families": "Families",
-        "extras": "Extras"
+        "projects": "Projects"
       },
       "keys": {
-        "billing_recurring_enabled": "Monthly fees",
-        "billing_dunning_enabled": "Reminders for unpaid monthly fees",
-        "billing_quotes_generate": "Quotes",
-        "billing_delivery_gated": "Deposit first, balance before delivery",
-        "media_gallery_gated": "Gallery released after payment",
-        "scheduling_booking_client": "Clients book time slots online",
-        "scheduling_booking_admin": "Book time slots for clients",
-        "scheduling_integration_google_calendar": "Google Calendar sync",
-        "scheduling_penalties_capture": "Late-cancellation and no-show fees",
-        "offerings_structure_configure": "Terms and levels",
-        "offerings_booking_public": "Public class sign-up",
+        "scheduling_booking_client": "Clients book online",
+        "scheduling_booking_admin": "Book for clients",
+        "scheduling_integration_google_calendar": "Google Calendar",
+        "scheduling_penalties_capture": "Late cancellations and no-shows",
+        "offerings_structure_configure": "Levels and seasons",
         "scheduling_calendar_view": "Class timetable",
-        "people_families_manage": "Family accounts (parents pay for children)",
-        "comms_documents_whatsapp": "Documents by WhatsApp",
-        "comms_otp_whatsapp": "Sign-in codes by WhatsApp",
-        "comms_reminders_voice": "Voice-call reminders",
-        "comms_reminders_whatsapp": "WhatsApp reminders",
-        "finance_expenses_advanced": "Advanced expenses",
-        "finance_export_bkmv": "Tax authority export (BKMV)",
-        "finance_reports_annual": "Annual report",
-        "finance_reports_realtime": "Live profit and loss",
-        "finance_threshold_radar": "VAT threshold watch",
-        "platform_domains_custom": "Your own web address",
-        "platform_themes_customize": "Custom colours and theme",
-        "scheduling_ai_assistant": "Scheduling assistant",
-        "ui_content_ai": "Writing help",
-        "ui_documents_queue": "Documents queue",
-        "ui_downloads_selfServe": "Clients download their own documents",
-        "ui_onboarding_checklist": "Setup checklist",
-        "ui_payments_enhanced": "Enhanced payment screens",
-        "ui_pdfs_branded": "Branded PDFs",
-        "ui_theme_dance_studio": "Dance studio look",
-        "ui_theme_photographer": "Photographer look",
-        "ui_theme_beautician": "Beauty studio look",
-        "media_portfolio_public": "Public portfolio",
-        "media_storage_extended": "Extra storage",
-        "scheduling_appointments_calcom": "Cal.com appointments"
+        "billing_quotes_generate": "Quotes and projects"
+      },
+      "what": {
+        "scheduling_booking_client": "Clients pick a free time on your Book page and book it themselves.",
+        "scheduling_booking_admin": "Set your services and booking hours, and add bookings for clients yourself.",
+        "scheduling_integration_google_calendar": "Connect your Google Calendar. Busy times there can't be booked, and new bookings show up in it.",
+        "scheduling_penalties_capture": "Set how late a client can cancel, and note when you keep the payment. Nothing is charged automatically.",
+        "offerings_structure_configure": "Adds Levels and Seasons to Classes, to sort your classes by level and by season.",
+        "scheduling_calendar_view": "See your classes on a calendar as well as in a list.",
+        "billing_quotes_generate": "Turn enquiries into quotes, and follow each project through to payment."
       }
     },
     "business": {
@@ -4362,10 +4360,7 @@
       "sports_label": "Sports or fitness classes",
       "sports_hint": "For example Pilates, yoga, gym or martial arts. Shows Health fund apps under Classes.",
       "field_legend": "Your field",
-      "field_hint": "Changes the wording, the details your legal pack asks for and the ready-made enquiry questions. Clients, bookings, payments and your choices below stay as they are.",
-      "field_save": "Save field",
-      "field_saved": "Field saved. Your new field may ask for other legal details.",
-      "field_legal_link": "Check Legal documents"
+      "field_fixed": "Your field is fixed once you've signed up. For a different kind of business, open another account with a different email address."
     },
     "lead_thank_you": {
       "title": "Thank-you email to new sign-ups",
@@ -6635,7 +6630,19 @@
       "placeholder": "Something looks like a placeholder or code (like {name} or <b>). It will appear exactly as you typed it.",
       "wrong_language": "This box looks like it's in the other language.",
       "long": "This is quite long. Short messages are more likely to be read."
-    }
+    },
+    "hint_quote_nudge": "Write your own words. The greeting with their name, the quote details, the total and the button are added for you.",
+    "hint_appointment_reminder": "Write your own words. The greeting with their name, the date, the time, the place and the Change or cancel button are added for you.",
+    "hint_most_paid_line": "This one line is added after our reminder text. It is only added when it is true for that class.",
+    "automatic_note": "Saved when you press Save, and used every time this email is sent automatically.",
+    "hint_locked_consequence": "Write your own words. The greeting with their name, the amounts, the dates, the button and what happens to the place or payment are added for you.",
+    "hint_booking_confirmed": "Write your own words. The greeting with their name and the booking details are added for you.",
+    "hint_shoot_reminder": "Write your own words. The greeting with their name, the date, the time and the place are added for you.",
+    "hint_shoot_thank_you": "Write your own words. The greeting with their name is added for you.",
+    "hint_gallery_ready": "Write your own words. The greeting with their name and the Gallery button are added for you.",
+    "hint_review_request": "Write your own words. The greeting with their name and the review button are added for you.",
+    "hint_class_morning": "Write your own words. The greeting, the class, the time, the place and what to wear are added for you.",
+    "hint_no_class": "Write your own words. The greeting, the class, the day and the names are added for you."
   },
   "whats_new": {
     "title": "What's new",
@@ -6751,9 +6758,25 @@
         "title": "Photograph a receipt",
         "body": "Add an expense from a photo of its receipt. The date, supplier, amount and VAT fill in for you to check."
       },
-      "field_in_settings": {
-        "title": "Change your field",
-        "body": "You can now change your field of business in Settings, Business."
+      "powered_by": {
+        "title": "\"Powered by OpalSwift\" on emails and documents",
+        "body": "Your emails, contracts and client pages now end with a small \"Powered by OpalSwift\" line, under your own branding."
+      },
+      "most_paid_line": {
+        "title": "\"Most families have already paid\" in payment reminders",
+        "body": "Reminders for an unpaid class place now say so when most of the class has paid. You can switch it off or change the words in Notifications."
+      },
+      "appointment_reminder": {
+        "title": "A reminder the day before an appointment",
+        "body": "Clients who book online get a reminder the day before, with a button to change or cancel. You can switch it off or change the words in Notifications."
+      },
+      "quote_nudge": {
+        "title": "A gentle follow-up on unanswered quotes",
+        "body": "If a client hasn't answered a quote after 7 days, they get one polite follow-up. You can switch it off or change the words in Notifications."
+      },
+      "edit_automatic_emails": {
+        "title": "Change the words of your automatic emails",
+        "body": "Payment reminders, class reminders and project emails now have Edit words in Notifications. Names, dates, amounts and buttons stay as they are."
       }
     }
   },
@@ -7063,6 +7086,7 @@
     },
     "upay_phone_hours": "Sunday to Thursday 08:30 to 17:00.",
     "upay_whatsapp_hours": "Sunday to Thursday 08:30 to 16:00, Friday until 13:00.",
-    "review_with_cards": "Cash, cheque, Bit and bank transfer, plus card payments"
+    "review_with_cards": "Cash, cheque, Bit and bank transfer, plus card payments",
+    "powered_by_takbull": "Card payments and receipts powered by Takbull"
   }
 }

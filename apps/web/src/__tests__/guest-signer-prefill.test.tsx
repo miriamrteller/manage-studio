@@ -130,6 +130,7 @@ describe('guest link signer prefill', () => {
   it('is ignored outside a guest link', async () => {
     renderInApp(
       <WaiverStep
+        isMinorStudent={false}
         personId={PERSON_ID}
         template={TEMPLATE}
         offeringId={OFFERING_ID}
