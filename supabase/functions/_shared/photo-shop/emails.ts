@@ -275,6 +275,7 @@ export async function remindPhotoOrderProofs(service: SupabaseClient, now = new 
         ways: payDirectWaysText(language, pay),
         asksForProof: true,
         payUrl: payPageUrl(l),
+        words: ownWordsFor(l.tenant.email_texts, "payment_proof_reminder", language),
       });
       if (await send(service, l, { to: recipient.email, personId: recipient.personId, language, key, templateName: "photo_order_proof_reminder", ...email })) sent += 1;
     } catch (e) {
