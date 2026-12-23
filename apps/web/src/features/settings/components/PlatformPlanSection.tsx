@@ -102,7 +102,12 @@ export function PlatformPlanSection() {
 
 function PlanTitle() {
   const { t } = useTranslation();
-  return <h2 id="platform-plan-title" className="text-lg font-semibold text-foreground">{t('settings.platform_plan.title')}</h2>;
+  return (
+    <div className="space-y-1">
+      <h2 id="platform-plan-title" className="text-lg font-semibold text-foreground">{t('settings.platform_plan.title')}</h2>
+      <p className="text-sm text-muted-foreground">{t('settings.platform_plan.hint')}</p>
+    </div>
+  );
 }
 
 function useFormat() {

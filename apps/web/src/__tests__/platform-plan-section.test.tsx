@@ -63,6 +63,8 @@ describe('choosing a plan', () => {
   it('starts on Yearly: ₪199 a month, ₪2,388 billed once a year, set-up included', async () => {
     renderIt();
     expect(await screen.findByRole('button', { name: 'Yearly' })).toHaveAttribute('aria-pressed', 'true');
+    expect(screen.getByRole('heading', { name: 'Your OpalSwift plan' })).toBeInTheDocument();
+    expect(screen.getByText(/^What you pay OpalSwift/)).toBeInTheDocument();
     expect(screen.getByText(/199 a month/)).toBeInTheDocument();
     expect(screen.getByText(/2,388 billed once a year/)).toBeInTheDocument();
     expect(screen.getByText(/^Set-up included/)).toBeInTheDocument();

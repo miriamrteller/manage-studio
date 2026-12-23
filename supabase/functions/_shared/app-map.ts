@@ -9017,6 +9017,7 @@ export const APP_PAGES: Record<string, AppPage> = {
     "part": "Platform plan section",
     "en": [
      "Your OpalSwift plan",
+     "What you pay OpalSwift for using it. Your clients' payments are set up below.",
      "This period is already paid.",
      "Paying for OpalSwift plans isn't set up on this site yet.",
      "Couldn't open the payment page. Try again.",
@@ -9041,6 +9042,7 @@ export const APP_PAGES: Record<string, AppPage> = {
     ],
     "he": [
      "המנוי שלך ב-OpalSwift",
+     "מה שאתם משלמים ל-OpalSwift על השימוש. התשלומים של הלקוחות שלכם מוגדרים בהמשך.",
      "התקופה הזו כבר שולמה.",
      "התשלום על מנויי OpalSwift עדיין לא מוגדר באתר הזה.",
      "לא הצלחנו לפתוח את דף התשלום. כדאי לנסות שוב.",
@@ -9856,6 +9858,7 @@ export const APP_PAGES: Record<string, AppPage> = {
     "part": "Platform plan section",
     "en": [
      "Your OpalSwift plan",
+     "What you pay OpalSwift for using it. Your clients' payments are set up below.",
      "This period is already paid.",
      "Paying for OpalSwift plans isn't set up on this site yet.",
      "Couldn't open the payment page. Try again.",
@@ -9880,6 +9883,7 @@ export const APP_PAGES: Record<string, AppPage> = {
     ],
     "he": [
      "המנוי שלך ב-OpalSwift",
+     "מה שאתם משלמים ל-OpalSwift על השימוש. התשלומים של הלקוחות שלכם מוגדרים בהמשך.",
      "התקופה הזו כבר שולמה.",
      "התשלום על מנויי OpalSwift עדיין לא מוגדר באתר הזה.",
      "לא הצלחנו לפתוח את דף התשלום. כדאי לנסות שוב.",

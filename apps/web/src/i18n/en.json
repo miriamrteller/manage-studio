@@ -4195,6 +4195,7 @@
     },
     "platform_plan": {
       "title": "Your OpalSwift plan",
+      "hint": "What you pay OpalSwift for using it. Your clients' payments are set up below.",
       "trial_until": "Free trial until {{date}}.",
       "billing": "How often to pay",
       "yearly": "Yearly",
