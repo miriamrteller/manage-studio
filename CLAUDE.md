@@ -21,4 +21,6 @@ OpalSwift (manage-studio): React app in `apps/web`, Supabase in `supabase/`, sha
 
 ## Pipeline rules
 
+- **Run `pnpm check:push` before every push.** It runs, for what the branch changes, the CI checks that most often failed on PRs (unit tests, lint, types, verify:env, actionlint, migration order, the app map, the Edge Function limit) in about two minutes. Fix what it reports, then push once.
+- **Edge Functions are capped at 100 per project** (Supabase Free plan; limit kept in `scripts/ci/edge-function-limit.mjs`). PR CI fails over the limit. Add a function only when there is a free place, or fold it into an existing one.
 - **Never set a shared secret by hand in one place.** A secret with copies in more than one place (Supabase, Cloudflare workers/Pages, GitHub, the DB) changes only through its pipeline rotation, which sets and verifies every copy. List and rotations: `docs/deployment/SHARED-SECRETS.md`.

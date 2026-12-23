@@ -145,6 +145,11 @@ jobs:
       - name: verify:env
         run: node scripts/verify-env.mjs
 
+      # Supabase Free plan: at most 100 Edge Functions per project (limit kept
+      # in scripts/ci/edge-function-limit.mjs). Over it, every deploy fails.
+      - name: Edge Function count (Supabase plan limit)
+        run: node scripts/ci/edge-function-limit.mjs repo
+
       - name: actionlint
         run: docker run --rm -v "$PWD:/repo" --workdir /repo rhysd/actionlint:1.7.7 -color
 
@@ -356,8 +361,18 @@ jobs:
 
       # Applies every migration from zero, then supabase/seed.sql — LOCAL
       # container only. Services the schema does not need are left out.
+      # One retry: the runner's Docker sometimes fails to set up the database
+      # container's networking ("failed to set up container networking"),
+      # which has nothing to do with the change being tested.
       - name: Start throwaway Supabase (all migrations from zero)
-        run: pnpm exec supabase start -x studio,imgproxy,vector,logflare,supavisor,realtime,edge-runtime,mailpit
+        run: |
+          start() { pnpm exec supabase start -x studio,imgproxy,vector,logflare,supavisor,realtime,edge-runtime,mailpit; }
+          start || {
+            echo "::warning::supabase start failed; stopping and retrying once in 15s"
+            pnpm exec supabase stop --no-backup || true
+            sleep 15
+            start
+          }
 
       - name: supabase db lint (new errors block; known ones warn)
         run: bash scripts/ci/db-lint.sh
@@ -388,9 +403,20 @@ jobs:
           git add -N packages/shared/src/database.types.ts supabase/functions/_shared/email-dist
           if ! git diff --exit-code --stat -I 'PostgrestVersion' -- packages/shared/src/database.types.ts supabase/functions/_shared/email-dist; then
             git diff -I 'PostgrestVersion' -- packages/shared/src/database.types.ts supabase/functions/_shared/email-dist | head -300 || true
-            echo "::error::Committed database types are stale. Run 'pnpm db:reset-and-types:local' (or db:types:all after pushing to dev) and commit the result."
+            git diff --binary -- packages/shared/src/database.types.ts supabase/functions/_shared/email-dist > db-types.patch
+            echo "::error::Committed database types are stale. Download the 'db-types-patch' file from this run, then 'git apply db-types.patch' and commit (or run 'pnpm db:reset-and-types:local' where Docker works)."
             exit 1
           fi
+
+      # The exact fix for the step above, so a branch without Docker can apply
+      # it in one go instead of guessing and pushing again.
+      - name: Keep the regenerated types as a patch
+        if: failure() && hashFiles('db-types.patch') != ''
+        uses: actions/upload-artifact@v4
+        with:
+          name: db-types-patch
+          path: db-types.patch
+          retention-days: 7
 
       - name: Stop
         if: always()
