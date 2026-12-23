@@ -20,7 +20,14 @@ export const AUTOMATIC_EMAIL_KEYS = [
 /** The other studios' automatic emails with a switch here (owner, 23 Dec 2026, automaticNudges.ts). */
 export const REMINDER_EMAIL_KEYS = ['appointment_reminder', 'most_paid_line'] as const;
 /** Automatic payment reminders with no switch: Notifications shows only Edit words for them (owner, 23 Dec 2026). */
-export const WORDS_ONLY_EMAIL_KEYS = ['unpaid_reminder', 'card_renewal', 'payment_due_reminder', 'payment_proof_reminder'] as const;
+export const WORDS_ONLY_EMAIL_KEYS = [
+  'unpaid_reminder',
+  'card_renewal',
+  'payment_due_reminder',
+  'payment_proof_reminder',
+  'enrolment_confirmation',
+  'appointment_confirmation',
+] as const;
 /** The project emails here whose words a studio can change (gallery_ready: the automatic one, not Send gallery). */
 export const WORDED_AUTOMATIC_EMAIL_KEYS = ['quote_nudge', 'booking_confirmed', 'shoot_reminder', 'shoot_thank_you', 'gallery_ready', 'review_request'] as const;
 export type AutomaticEmailKey = (typeof AUTOMATIC_EMAIL_KEYS)[number] | (typeof REMINDER_EMAIL_KEYS)[number];

@@ -55,6 +55,22 @@ const inputs = (over: Partial<OwedInputs>): OwedInputs => ({
 });
 
 describe('what clients owe', () => {
+  it('never shows the hidden pay-through record as the context of an Ask for a payment', () => {
+    const items = owedItemsFrom(
+      inputs({
+        requests: [
+          request({
+            id: 'ask1',
+            person: 'a',
+            label: 'Private lesson',
+            engagement: { id: 'eng-hidden', person_id: 'a', person: { name: 'A' }, offering: { name: 'Shop', offering_type: 'shop' } },
+          }),
+        ],
+      }),
+    );
+    expect(items[0]).toMatchObject({ name: 'Private lesson', context: null, forWhat: 'other' });
+  });
+
   it('counts open payment requests only, and says what each is for', () => {
     const items = owedItemsFrom(
       inputs({

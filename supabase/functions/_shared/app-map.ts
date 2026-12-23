@@ -921,24 +921,28 @@ export const APP_PAGES: Record<string, AppPage> = {
     "en": [
      "Book for a client",
      "Booked: …, …",
+     "Pay link emailed to …. It is in the Diary below too.",
      "It is in the Diary below, where you can record a payment. Or send them the pay link.",
      "Pay link copied",
      "Copy pay link",
      "Book another",
      "Full name",
      "Phone (optional)",
+     "Book … and send pay link",
      "Book …",
      "Pick a time"
     ],
     "he": [
      "קביעת תור ללקוח",
      "נקבע: …, …",
+     "הקישור לתשלום נשלח במייל אל …. התור מופיע גם ביומן למטה.",
      "התור מופיע ביומן למטה, ושם אפשר לרשום תשלום. אפשר גם לשלוח ללקוח את קישור התשלום.",
      "הקישור לתשלום הועתק",
      "העתקת קישור לתשלום",
      "קביעת תור נוסף",
      "שם מלא",
      "טלפון (אופציונלי)",
+     "קביעת תור ל־… ושליחת קישור לתשלום",
      "קביעת תור ל־…",
      "בחירת מועד"
     ]
@@ -1097,12 +1101,14 @@ export const APP_PAGES: Record<string, AppPage> = {
    {
     "part": "Client actions",
     "en": [
+     "Ask for a payment",
      "Send enrol reminder",
      "Send a reminder to enrol",
      "Record a payment from …",
      "Actions for the ticked rows"
     ],
     "he": [
+     "בקשת תשלום",
      "שליחת תזכורת להרשמה",
      "רישום תשלום מ…",
      "פעולות לשורות המסומנות"
@@ -1559,6 +1565,55 @@ export const APP_PAGES: Record<string, AppPage> = {
     ]
    },
    {
+    "part": "Ask for payment dialog",
+    "shared": true,
+    "en": [
+     "Choose the client first.",
+     "Write what it's for.",
+     "Enter a valid total amount.",
+     "We couldn't copy the link. Please try again.",
+     "Ask … for a payment",
+     "Hi, this is …. Here is your secure link to pay for …: …",
+     "Payment request made, but the email couldn't go. Send them the link below.",
+     "Pay link sent",
+     "Emailed to ….",
+     "It's in Owed to you, and reminders go by themselves.",
+     "Pay link copied.",
+     "Who",
+     "What for",
+     "Something else",
+     "For example: Private lesson",
+     "This is what they owe now.",
+     "Details we filled in for you",
+     "One payment, due now. The email goes to their own address, in their language, with their secure pay link.",
+     "Write your own words. The greeting with their name, what they're paying for, the amount and the pay button are added for you.",
+     "Send pay link"
+    ],
+    "he": [
+     "קודם בוחרים לקוח.",
+     "כתבו על מה התשלום.",
+     "יש להזין סכום כולל תקין.",
+     "לא הצלחנו להעתיק את הקישור. כדאי לנסות שוב.",
+     "בקשת תשלום מ…",
+     "שלום, כאן …. זה הקישור המאובטח לתשלום על …: …",
+     "בקשת התשלום נוצרה, אבל המייל לא יצא. אפשר לשלוח את הקישור מכאן.",
+     "הקישור לתשלום נשלח",
+     "נשלח במייל אל ….",
+     "הבקשה מופיעה ב\"חובות לקוחות\", והתזכורות יוצאות לבד.",
+     "הקישור לתשלום הועתק.",
+     "ממי",
+     "על מה",
+     "משהו אחר",
+     "על מה התשלום",
+     "לדוגמה: שיעור פרטי",
+     "זה מה שנשאר לשלם כרגע.",
+     "פרטים שמילאנו בשבילך",
+     "תשלום אחד, לתשלום עכשיו. המייל יוצא לכתובת של הלקוח, בשפה שלו, עם קישור מאובטח לתשלום.",
+     "כתבו את המילים שלכם. הפתיחה עם השם, על מה משלמים, הסכום וכפתור התשלום מתווספים לבד.",
+     "שליחת קישור לתשלום"
+    ]
+   },
+   {
     "part": "Notification blast form",
     "shared": true,
     "en": [
@@ -1681,6 +1736,20 @@ export const APP_PAGES: Record<string, AppPage> = {
      "חשבון",
      "חיפוש לפי שם משפחה, איש קשר או אימייל",
      "לא נמצאו חשבונות תואמים"
+    ]
+   },
+   {
+    "part": "Job payment format",
+    "shared": true,
+    "en": [
+     "… does not take card payments online for this request. Please pay … directly, by bank transfer or as agreed.",
+     "This payment request is no longer open.",
+     "The card payment page couldn't open just now. Please try again in a few minutes, or contact … to pay another way, for example by bank transfer, or as agreed."
+    ],
+    "he": [
+     "… לא גובה תשלום בכרטיס אונליין עבור הבקשה הזו. אנא שלמו ישירות ל…, בהעברה בנקאית או כפי שסוכם.",
+     "בקשת התשלום הזו כבר אינה פתוחה.",
+     "דף התשלום בכרטיס לא נפתח כרגע. אפשר לנסות שוב בעוד כמה דקות, או לפנות ל… ולשלם בדרך אחרת, למשל בהעברה בנקאית, או כפי שסוכם."
     ]
    },
    {
@@ -3220,6 +3289,7 @@ export const APP_PAGES: Record<string, AppPage> = {
     "en": [
      "Owed to you",
      "Every client who still owes you money, and what for. Record a payment or send a reminder right here.",
+     "Ask for a payment",
      "Nobody owes you anything",
      "When a client has something to pay, they show up here.",
      "Still to collect",
@@ -3236,6 +3306,7 @@ export const APP_PAGES: Record<string, AppPage> = {
     "he": [
      "חובות לקוחות",
      "כל הלקוחות שעדיין חייבים לכם כסף, ועל מה. אפשר לרשום תשלום או לשלוח תזכורת ישר מכאן.",
+     "בקשת תשלום",
      "אף אחד לא חייב לכם כלום",
      "כשללקוח יש משהו לשלם, הוא יופיע כאן.",
      "עוד לגבות",
@@ -3307,6 +3378,50 @@ export const APP_PAGES: Record<string, AppPage> = {
     ]
    },
    {
+    "part": "Ask for payment dialog",
+    "shared": true,
+    "en": [
+     "Choose the client first.",
+     "Write what it's for.",
+     "Enter a valid total amount.",
+     "Ask … for a payment",
+     "Hi, this is …. Here is your secure link to pay for …: …",
+     "Payment request made, but the email couldn't go. Send them the link below.",
+     "Pay link sent",
+     "Emailed to ….",
+     "It's in Owed to you, and reminders go by themselves.",
+     "Who",
+     "What for",
+     "Something else",
+     "What it's for",
+     "For example: Private lesson",
+     "This is what they owe now.",
+     "Details we filled in for you",
+     "One payment, due now. The email goes to their own address, in their language, with their secure pay link.",
+     "Send pay link"
+    ],
+    "he": [
+     "קודם בוחרים לקוח.",
+     "כתבו על מה התשלום.",
+     "יש להזין סכום כולל תקין.",
+     "בקשת תשלום מ…",
+     "שלום, כאן …. זה הקישור המאובטח לתשלום על …: …",
+     "בקשת התשלום נוצרה, אבל המייל לא יצא. אפשר לשלוח את הקישור מכאן.",
+     "הקישור לתשלום נשלח",
+     "נשלח במייל אל ….",
+     "הבקשה מופיעה ב\"חובות לקוחות\", והתזכורות יוצאות לבד.",
+     "ממי",
+     "על מה",
+     "משהו אחר",
+     "על מה התשלום",
+     "לדוגמה: שיעור פרטי",
+     "זה מה שנשאר לשלם כרגע.",
+     "פרטים שמילאנו בשבילך",
+     "תשלום אחד, לתשלום עכשיו. המייל יוצא לכתובת של הלקוח, בשפה שלו, עם קישור מאובטח לתשלום.",
+     "שליחת קישור לתשלום"
+    ]
+   },
+   {
     "part": "Record any payment form",
     "shared": true,
     "en": [
@@ -3321,7 +3436,6 @@ export const APP_PAGES: Record<string, AppPage> = {
      "Search your clients instead",
      "Search your clients by name, email or phone",
      "Someone not in the list",
-     "What it's for",
      "Their open items",
      "What you sell",
      "Enter an amount above zero, for example 350 or 350.50.",
@@ -3440,6 +3554,20 @@ export const APP_PAGES: Record<string, AppPage> = {
     "he": [
      "הכרטיסייה מתחילה עכשיו, כמו בתשלום מלא. היתרה נשארת בחוב.",
      "ההזמנה נחשבת משולמת ואפשר למסור אותה. היתרה נשארת בחוב."
+    ]
+   },
+   {
+    "part": "Job payment format",
+    "shared": true,
+    "en": [
+     "… does not take card payments online for this request. Please pay … directly, by bank transfer or as agreed.",
+     "This payment request is no longer open.",
+     "The card payment page couldn't open just now. Please try again in a few minutes, or contact … to pay another way, for example by bank transfer, or as agreed."
+    ],
+    "he": [
+     "… לא גובה תשלום בכרטיס אונליין עבור הבקשה הזו. אנא שלמו ישירות ל…, בהעברה בנקאית או כפי שסוכם.",
+     "בקשת התשלום הזו כבר אינה פתוחה.",
+     "דף התשלום בכרטיס לא נפתח כרגע. אפשר לנסות שוב בעוד כמה דקות, או לפנות ל… ולשלם בדרך אחרת, למשל בהעברה בנקאית, או כפי שסוכם."
     ]
    }
   ]
@@ -3987,12 +4115,14 @@ export const APP_PAGES: Record<string, AppPage> = {
    {
     "part": "Client actions",
     "en": [
+     "Ask for a payment",
      "Send enrol reminder",
      "Send a reminder to enrol",
      "Record a payment from …",
      "Actions for the ticked rows"
     ],
     "he": [
+     "בקשת תשלום",
      "שליחת תזכורת להרשמה",
      "רישום תשלום מ…",
      "פעולות לשורות המסומנות"
@@ -4238,6 +4368,59 @@ export const APP_PAGES: Record<string, AppPage> = {
     ]
    },
    {
+    "part": "Ask for payment dialog",
+    "shared": true,
+    "en": [
+     "Choose the client first.",
+     "Write what it's for.",
+     "Enter a valid total amount.",
+     "Could not save your words. Please try again.",
+     "We couldn't copy the link. Please try again.",
+     "Ask … for a payment",
+     "Hi, this is …. Here is your secure link to pay for …: …",
+     "Payment request made, but the email couldn't go. Send them the link below.",
+     "Pay link sent",
+     "Emailed to ….",
+     "It's in Owed to you, and reminders go by themselves.",
+     "Pay link copied.",
+     "Copy pay link",
+     "Who",
+     "What for",
+     "Something else",
+     "For example: Private lesson",
+     "This is what they owe now.",
+     "Details we filled in for you",
+     "One payment, due now. The email goes to their own address, in their language, with their secure pay link.",
+     "Write your own words. The greeting with their name, what they're paying for, the amount and the pay button are added for you.",
+     "Send pay link"
+    ],
+    "he": [
+     "קודם בוחרים לקוח.",
+     "כתבו על מה התשלום.",
+     "יש להזין סכום כולל תקין.",
+     "לא הצלחנו לשמור את הטקסט. נסו שוב.",
+     "לא הצלחנו להעתיק את הקישור. כדאי לנסות שוב.",
+     "בקשת תשלום מ…",
+     "שלום, כאן …. זה הקישור המאובטח לתשלום על …: …",
+     "בקשת התשלום נוצרה, אבל המייל לא יצא. אפשר לשלוח את הקישור מכאן.",
+     "הקישור לתשלום נשלח",
+     "נשלח במייל אל ….",
+     "הבקשה מופיעה ב\"חובות לקוחות\", והתזכורות יוצאות לבד.",
+     "הקישור לתשלום הועתק.",
+     "העתקת קישור לתשלום",
+     "ממי",
+     "על מה",
+     "משהו אחר",
+     "על מה התשלום",
+     "לדוגמה: שיעור פרטי",
+     "זה מה שנשאר לשלם כרגע.",
+     "פרטים שמילאנו בשבילך",
+     "תשלום אחד, לתשלום עכשיו. המייל יוצא לכתובת של הלקוח, בשפה שלו, עם קישור מאובטח לתשלום.",
+     "כתבו את המילים שלכם. הפתיחה עם השם, על מה משלמים, הסכום וכפתור התשלום מתווספים לבד.",
+     "שליחת קישור לתשלום"
+    ]
+   },
+   {
     "part": "Notification blast form",
     "shared": true,
     "en": [
@@ -4309,8 +4492,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "… (written for you)",
      "We couldn't write the … just now, so it still has the earlier words. You can change it yourself.",
      "Use our standard text",
-     "Saved when you press Send, and used every time you send this email.",
-     "Could not save your words. Please try again."
+     "Saved when you press Send, and used every time you send this email."
     ],
     "he": [
      "כתבו את המילים שלכם. הפתיחה עם השם, הפרטים, הכפתור והקישור מתווספים לבד.",
@@ -4318,8 +4500,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "… (נכתב בשבילכם)",
      "לא הצלחנו לכתוב את ה… כרגע, אז נשאר הטקסט הקודם. אפשר לשנות אותו בעצמכם.",
      "חזרה לטקסט הרגיל שלנו",
-     "נשמר כשלוחצים על שליחה, ומשמש בכל פעם ששולחים את האימייל הזה.",
-     "לא הצלחנו לשמור את הטקסט. נסו שוב."
+     "נשמר כשלוחצים על שליחה, ומשמש בכל פעם ששולחים את האימייל הזה."
     ]
    },
    {
@@ -4428,6 +4609,20 @@ export const APP_PAGES: Record<string, AppPage> = {
      "חשבון",
      "חיפוש לפי שם משפחה, איש קשר או אימייל",
      "לא נמצאו חשבונות תואמים"
+    ]
+   },
+   {
+    "part": "Job payment format",
+    "shared": true,
+    "en": [
+     "… does not take card payments online for this request. Please pay … directly, by bank transfer or as agreed.",
+     "This payment request is no longer open.",
+     "The card payment page couldn't open just now. Please try again in a few minutes, or contact … to pay another way, for example by bank transfer, or as agreed."
+    ],
+    "he": [
+     "… לא גובה תשלום בכרטיס אונליין עבור הבקשה הזו. אנא שלמו ישירות ל…, בהעברה בנקאית או כפי שסוכם.",
+     "בקשת התשלום הזו כבר אינה פתוחה.",
+     "דף התשלום בכרטיס לא נפתח כרגע. אפשר לנסות שוב בעוד כמה דקות, או לפנות ל… ולשלם בדרך אחרת, למשל בהעברה בנקאית, או כפי שסוכם."
     ]
    },
    {
@@ -5243,6 +5438,7 @@ export const APP_PAGES: Record<string, AppPage> = {
    {
     "part": "Client actions",
     "en": [
+     "Ask for a payment",
      "Special price",
      "Send a form or link",
      "Send enrol reminder",
@@ -5251,6 +5447,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "Actions for the ticked rows"
     ],
     "he": [
+     "בקשת תשלום",
      "מחיר מיוחד",
      "שליחת טופס או קישור",
      "שליחת תזכורת להרשמה",
@@ -5267,7 +5464,6 @@ export const APP_PAGES: Record<string, AppPage> = {
      "… is added. Parent: ….",
      "What next?",
      "Free trial",
-     "Done",
      "Add the parent's email on the student's page to send a trial or a link.",
      "Student's name",
      "Birthday (optional)",
@@ -5282,7 +5478,6 @@ export const APP_PAGES: Record<string, AppPage> = {
      "… נוסף/ה. הורה: ….",
      "מה הלאה?",
      "שיעור ניסיון חינם",
-     "סיום",
      "כדי לשלוח שיעור ניסיון או קישור, הוסיפו את האימייל של ההורה בדף של התלמיד/ה.",
      "שם התלמיד/ה",
      "תאריך לידה (לא חובה)",
@@ -5954,6 +6149,49 @@ export const APP_PAGES: Record<string, AppPage> = {
     ]
    },
    {
+    "part": "Ask for payment dialog",
+    "shared": true,
+    "en": [
+     "Choose the client first.",
+     "Write what it's for.",
+     "Enter a valid total amount.",
+     "Ask … for a payment",
+     "Hi, this is …. Here is your secure link to pay for …: …",
+     "Payment request made, but the email couldn't go. Send them the link below.",
+     "Pay link sent",
+     "Emailed to ….",
+     "It's in Owed to you, and reminders go by themselves.",
+     "Who",
+     "What for",
+     "Something else",
+     "For example: Private lesson",
+     "This is what they owe now.",
+     "Details we filled in for you",
+     "One payment, due now. The email goes to their own address, in their language, with their secure pay link.",
+     "Send pay link"
+    ],
+    "he": [
+     "קודם בוחרים לקוח.",
+     "כתבו על מה התשלום.",
+     "יש להזין סכום כולל תקין.",
+     "בקשת תשלום מ…",
+     "שלום, כאן …. זה הקישור המאובטח לתשלום על …: …",
+     "בקשת התשלום נוצרה, אבל המייל לא יצא. אפשר לשלוח את הקישור מכאן.",
+     "הקישור לתשלום נשלח",
+     "נשלח במייל אל ….",
+     "הבקשה מופיעה ב\"חובות לקוחות\", והתזכורות יוצאות לבד.",
+     "ממי",
+     "על מה",
+     "משהו אחר",
+     "על מה התשלום",
+     "לדוגמה: שיעור פרטי",
+     "זה מה שנשאר לשלם כרגע.",
+     "פרטים שמילאנו בשבילך",
+     "תשלום אחד, לתשלום עכשיו. המייל יוצא לכתובת של הלקוח, בשפה שלו, עם קישור מאובטח לתשלום.",
+     "שליחת קישור לתשלום"
+    ]
+   },
+   {
     "part": "Send trial dialog",
     "en": [
      "Trial …",
@@ -6389,6 +6627,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "אימייל הלקוח",
      "טלפון הלקוח",
      "התחלה",
+     "סיום",
      "השאירו ריק כדי להשתמש במשך החבילה.",
      "הערות",
      "יוצר…",
@@ -7152,13 +7391,15 @@ export const APP_PAGES: Record<string, AppPage> = {
    {
     "part": "Reminder email settings",
     "en": [
-     "Reminders",
+     "Reminders and confirmations",
      "Sent for you automatically, in your client's language. Switch off any you don't want, or change their words.",
+     "Your words go in place of \"Please contact us if you have any questions.\" The booking details, the payment and the form button are added for you.",
      "Write your own words. The greeting with their name, the amounts, the dates, the button and what happens to the place or payment are added for you."
     ],
     "he": [
-     "תזכורות",
+     "תזכורות ואישורים",
      "נשלחות בשבילכם אוטומטית, בשפה של הלקוח. אפשר לכבות כל אחת או לשנות את הנוסח.",
+     "המילים שלכם יופיעו במקום \"לשאלות, צרו קשר.\" פרטי ההזמנה, התשלום וכפתור הטופס נוספים בשבילכם.",
      "כתבו במילים שלכם. הפנייה בשם, הסכומים, התאריכים, הכפתור ומה שקורה למקום או לתשלום נוספים בשבילכם."
     ]
    },
@@ -7612,14 +7853,12 @@ export const APP_PAGES: Record<string, AppPage> = {
      "Booking progress",
      "No deposit on this booking",
      "Done …",
-     "Done",
      "Waiting for the client"
     ],
     "he": [
      "התקדמות ההזמנה",
      "אין מקדמה בהזמנה זו",
      "הושלם ב־…",
-     "הושלם",
      "ממתין ללקוח"
     ]
    },
@@ -10235,7 +10474,6 @@ export const APP_PAGES: Record<string, AppPage> = {
     "en": [
      "Photo shop",
      "Each project's photos are sold privately to that project's own client, under \"My bookings\". Nobody else can see them.",
-     "Done",
      "To do",
      "Set your price per photo",
      "Prices",
@@ -10256,7 +10494,6 @@ export const APP_PAGES: Record<string, AppPage> = {
     "he": [
      "חנות תמונות",
      "התמונות של כל פרויקט נמכרות רק ללקוח של אותו פרויקט, בעמוד \"ההזמנות שלי\". אף אחד אחר לא יכול לראות אותן.",
-     "בוצע",
      "עוד לא בוצע",
      "לקבוע מחיר לתמונה",
      "מחירים",
@@ -10392,7 +10629,6 @@ export const APP_PAGES: Record<string, AppPage> = {
      "קנייה של התמונה",
      "נוסף ✓",
      "הסרת עותק אחד של …",
-     "סיום",
      "הורדת התמונות שלך",
      "נשלחה, תשלום ישירות לסטודיו.",
      "לתשלום בכרטיס במקום",
@@ -11704,7 +11940,6 @@ export const APP_PAGES: Record<string, AppPage> = {
      "Buy this photo",
      "Added ✓",
      "Remove one …",
-     "Done",
      "Download your photos",
      "Sent in, paying the studio directly.",
      "Pay by card instead",
@@ -11759,7 +11994,6 @@ export const APP_PAGES: Record<string, AppPage> = {
      "קנייה של התמונה",
      "נוסף ✓",
      "הסרת עותק אחד של …",
-     "סיום",
      "הורדת התמונות שלך",
      "נשלחה, תשלום ישירות לסטודיו.",
      "לתשלום בכרטיס במקום",
@@ -12381,7 +12615,6 @@ export const APP_PAGES: Record<string, AppPage> = {
      "Completion link",
      "Link copied to clipboard.",
      "Could not copy automatically. Select and copy the link manually.",
-     "Done",
      "Payment received — form required",
      "Enrolment Successful!",
      "Your payment has been processed, but your enrolment is NOT yet active.",
@@ -12397,7 +12630,6 @@ export const APP_PAGES: Record<string, AppPage> = {
      "קישור השלמה",
      "הקישור הועתק ללוח.",
      "לא ניתן להעתיק אוטומטית. בחרו והעתיקו את הקישור ידנית.",
-     "סיום",
      "התשלום התקבל — נדרשת חתימה על טופס",
      "ההרשמה הושלמה בהצלחה!",
      "תשלומך עובד, אך ההרשמה שלך עדיין אינה פעילה.",
@@ -14555,7 +14787,6 @@ export const APP_PAGES: Record<string, AppPage> = {
      "Buy this photo",
      "Added ✓",
      "Remove one …",
-     "Done",
      "Download your photos",
      "Sent in, paying the studio directly.",
      "Pay by card instead",
@@ -14611,7 +14842,6 @@ export const APP_PAGES: Record<string, AppPage> = {
      "קנייה של התמונה",
      "נוסף ✓",
      "הסרת עותק אחד של …",
-     "סיום",
      "הורדת התמונות שלך",
      "נשלחה, תשלום ישירות לסטודיו.",
      "לתשלום בכרטיס במקום",
