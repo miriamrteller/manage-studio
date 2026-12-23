@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Replays the full migration chain into a scratch DB and checks the bug fix:
-# Changing the field of business keeps whether clients sign a health declaration.
+# Changing the field of business keeps whether clients sign a health declaration,
+# and a studio admin can't change the field after sign-up (support still can).
 #   PGHOST=/tmp PGPORT=5432 PGUSER=postgres supabase/tests/field-change/run.sh
 set -euo pipefail
 
@@ -19,3 +20,4 @@ for f in $(ls "$ROOT"/supabase/migrations/*.sql | sort); do
 done
 "${PSQL[@]}" -f "$PORTAL/10_seed.sql"
 "${PSQL[@]}" -f "$HERE/20_field_change_test.sql"
+"${PSQL[@]}" -f "$HERE/30_field_fixed_test.sql"
