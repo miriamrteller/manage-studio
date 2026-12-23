@@ -1,6 +1,6 @@
 import { supabase } from '@/lib/supabase';
 import { parseFunctionInvokeBody } from '@/lib/parseFunctionInvokeError';
-import type { PlanInterval } from '@shared/platformPlan';
+import type { HelpPart, PlanInterval } from '@shared/platformPlan';
 
 /**
  * The studio's own OpalSwift plan (what it pays OpalSwift): screens read it and act on it
@@ -22,6 +22,7 @@ export type MyStudioSubscription = {
   monthly_amount_agorot: number | null;
   has_subscription: boolean | null;
   pending_interval?: PlanInterval | null;
+  help_parts?: string[] | null;
 };
 
 /** The signed-in admin's studio plan, or null. */
@@ -32,9 +33,9 @@ export async function fetchMyStudioSubscription(): Promise<MyStudioSubscription 
 }
 
 /** Opens a payment for the chosen plan: the edge function's answer body and any invoke error. */
-export async function startPlanPayment(choice: { interval: PlanInterval; withSetup: boolean }) {
+export async function startPlanPayment(choice: { interval: PlanInterval; withSetup: boolean; helpParts?: HelpPart[] }) {
   const { data, error } = await supabase.functions.invoke('platform-billing-card', {
-    body: { interval: choice.interval, with_setup: choice.withSetup },
+    body: { interval: choice.interval, with_setup: choice.withSetup, help_parts: choice.helpParts ?? [] },
   });
   const body = await parseFunctionInvokeBody(data, error);
   return { body, error };
@@ -62,6 +63,13 @@ export async function startCardChange() {
 /** Add set-up later: charges the set-up fee on the saved card. */
 export async function buySetupLater() {
   const { data, error } = await supabase.functions.invoke('platform-billing-card', { body: { action: 'buy_setup' } });
+  const body = await parseFunctionInvokeBody(data, error);
+  return { body, error };
+}
+
+/** Add help parts later: charges the part price for each on the saved card. */
+export async function buyHelpPartsLater(parts: HelpPart[]) {
+  const { data, error } = await supabase.functions.invoke('platform-billing-card', { body: { action: 'buy_help', help_parts: parts } });
   const body = await parseFunctionInvokeBody(data, error);
   return { body, error };
 }

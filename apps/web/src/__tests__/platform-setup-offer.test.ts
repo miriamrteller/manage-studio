@@ -10,6 +10,7 @@ import { makeFakeSupabase } from '../test/fakeSupabase';
 import { MockTakbullApi } from '../../../../supabase/functions/_shared/payments/takbull/mock';
 import {
   acceptSetupOffer,
+  buyHelpPartsLater,
   buySetupLater,
   declineSetupOffer,
   ownerSetupEmail,
@@ -34,6 +35,7 @@ function seed(offer: Record<string, unknown> | null, extra: Record<string, Array
     studio_subscriptions: [{ tenant_id: TENANT, card_last4: '1111', setup_included: false }],
     platform_payments: [{ id: 'pay-1', tenant_id: TENANT, status: 'succeeded', takbull_transaction_id: 'tx-1', setup_agorot: 0 }],
     platform_setup_purchases: [],
+    platform_help_purchases: [],
     platform_setup_offers: offer
       ? [{
         id: 'offer-1', tenant_id: TENANT, kind: 'offer', status: 'open', first_payment_id: 'pay-1',
@@ -193,5 +195,40 @@ describe('set-up bought later', () => {
     const offered = seed({});
     expect(await buySetupLater(offered.client as never, TENANT, offered.deps)).toEqual({ ok: false, code: 'offer_open' });
     expect(offered.deps.api.tokenCharges).toHaveLength(0);
+  });
+});
+
+describe('help with one part bought later', () => {
+  it('charges ₪1 a part while prices are not live, one receipt line a part, and tells OpalSwift', async () => {
+    const s = seed(null);
+    expect(await buyHelpPartsLater(s.client as never, TENANT, ['data', 'cards', 'nope'], s.deps)).toEqual({ ok: true, status: 'paid' });
+    const charge = s.deps.api.tokenCharges[0];
+    expect(charge.order_reference).toMatch(/^hp_/);
+    expect(charge.OrderTotalSum).toBe(2);
+    expect(charge.Products?.map((p) => p.ProductName)).toEqual([
+      'Help with one part: card payments (30 minutes)',
+      'Help with one part: moving data in (30 minutes)',
+    ]);
+    expect(s.db.tables.platform_help_purchases[0]).toMatchObject({ parts: ['cards', 'data'], amount_agorot: 200, status: 'succeeded' });
+    expect(s.rpc).toHaveBeenCalledWith('add_studio_help_parts', { p_tenant_id: TENANT, p_parts: ['cards', 'data'] });
+    expect(s.events).toEqual([{ type: 'help_paid', tenantId: TENANT, parts: ['cards', 'data'], later: true }]);
+    // A part never counts as a paid set-up.
+    expect(s.db.tables.studio_subscriptions[0].setup_included).toBe(false);
+  });
+
+  it('never a part already paid for, nothing with full set-up, and not before the plan is paid', async () => {
+    const owned = seed(null, { studio_subscriptions: [{ tenant_id: TENANT, card_last4: '1111', setup_included: false, help_parts: ['cards'] }] });
+    expect(await buyHelpPartsLater(owned.client as never, TENANT, ['cards'], owned.deps)).toEqual({ ok: false, code: 'no_parts' });
+    const full = seed(null, { studio_subscriptions: [{ tenant_id: TENANT, card_last4: '1111', setup_included: true }] });
+    expect(await buyHelpPartsLater(full.client as never, TENANT, ['data'], full.deps)).toEqual({ ok: false, code: 'already_included' });
+    const unpaid = seed(null, { platform_payments: [] });
+    expect(await buyHelpPartsLater(unpaid.client as never, TENANT, ['data'], unpaid.deps)).toEqual({ ok: false, code: 'no_plan' });
+    expect([...owned.deps.api.tokenCharges, ...full.deps.api.tokenCharges, ...unpaid.deps.api.tokenCharges]).toHaveLength(0);
+  });
+
+  it("OpalSwift's email names the parts", () => {
+    const mail = ownerSetupEmail({ type: 'help_paid', tenantId: TENANT, parts: ['cards', 'offer'], later: false }, 'Lens Studio');
+    expect(mail.subject).toBe('Help paid: arrange 2 30-minute sessions with Lens Studio');
+    expect(mail.text).toContain('help with card payments, what they offer and prices together with its plan');
   });
 });

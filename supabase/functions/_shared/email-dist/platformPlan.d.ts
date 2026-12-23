@@ -19,6 +19,22 @@ export declare const PLAN_YEARLY_SAVING_AGOROT: number;
 /** The optional set-up: a 1-hour session, data moved in, 30 days of email support. */
 export declare const SETUP_FEE_AGOROT = 39000;
 /**
+ * Help with one part (owner, 23 Dec 2026): a 30-minute video session on one part of getting
+ * started, for PLATFORM_HELP_PART_AGOROT a part, instead of the full set-up. Paid with the plan
+ * payment, or later on the saved card. Each part is bought once; full set-up covers them all.
+ */
+export declare const PLATFORM_HELP_PART_AGOROT = 14900;
+export type HelpPart = 'cards' | 'data' | 'offer';
+export declare const HELP_PARTS: readonly HelpPart[];
+/** The valid, distinct parts in a fixed order (anything else is dropped). */
+export declare function parseHelpParts(value: unknown): HelpPart[];
+/** What the help parts charge: the part price each, or ₪1 each while prices are not live. */
+export declare function helpPartsChargeAgorot(parts: readonly HelpPart[], opts?: {
+    live?: boolean;
+}): number;
+/** From two parts on, full set-up is suggested (three parts would cost more than it). */
+export declare function helpPartsSuggestFullSetup(parts: readonly HelpPart[]): boolean;
+/**
  * The set-up offer (owner, 23 Dec 2026): the first SETUP_OFFER_PLACES studios whose first real
  * plan payment goes through are emailed an offer of set-up for SETUP_OFFER_PRICE_AGOROT, open
  * for SETUP_OFFER_DAYS. A declined or expired place passes to the next paying studio. Never
@@ -66,10 +82,11 @@ export declare function planPaymentAgorot(interval: PlanInterval, opts?: {
     live?: boolean;
     overrideAgorot?: number | null;
 }): number;
-/** The first payment: the plan's price plus the set-up fee when charged. */
+/** The first payment: the plan's price plus the set-up fee, or the help parts, when chosen. */
 export declare function firstPaymentAgorot(interval: PlanInterval, withSetup: boolean, opts?: {
     live?: boolean;
     overrideAgorot?: number | null;
+    helpParts?: readonly HelpPart[];
 }): number;
 /** "YYYY-MM-DD" plus whole months, kept on the same day of the month (31 Jan + 1 → 28/29 Feb). */
 export declare function addMonthsToDay(day: string, months: number): string;

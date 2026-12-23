@@ -7,13 +7,16 @@ import { processCardCheckIpn, type RefundAlert } from "./platform-card-check.ts"
 import { languageOf, type Language } from "../../email-dist/i18n/languages.js";
 import {
   firstPaymentAgorot,
+  helpPartsChargeAgorot,
   isLivePrice,
   monthOfDay,
+  parseHelpParts,
   nextPaymentDay,
   PLATFORM_TEST_AMOUNT_AGOROT,
   planStartDay,
   setupCharged,
   setupIncluded,
+  type HelpPart,
   type PlanInterval,
 } from "../../email-dist/platformPlan.js";
 import { studioDate } from "../../email-dist/studioTime.js";
@@ -57,6 +60,19 @@ export interface StudioPayer {
   businessNumber: string | null;
 }
 
+/** The receipt line for one help part, in the studio's language. */
+export function helpPartLine(part: HelpPart, language: Language): string {
+  const he = language === "he";
+  switch (part) {
+    case "cards":
+      return he ? "עזרה בחלק אחד: קבלת תשלומים בכרטיס אשראי (30 דקות)" : "Help with one part: card payments (30 minutes)";
+    case "data":
+      return he ? "עזרה בחלק אחד: העברת הנתונים (30 דקות)" : "Help with one part: moving data in (30 minutes)";
+    case "offer":
+      return he ? "עזרה בחלק אחד: מה שאתם מציעים והמחירים (30 דקות)" : "Help with one part: what you offer and prices (30 minutes)";
+  }
+}
+
 /**
  * Pure: the order for OpalSwift's page. A regular card deal (the token comes back on every
  * approved card transaction), with OpalSwift's receipt issued by Takbull with the charge, in the
@@ -67,6 +83,9 @@ export function buildPlatformCardOrder(input: {
   amountAgorot: number;
   /** Part of amountAgorot that is the one-off set-up fee (its own line on the receipt). */
   setupAgorot?: number;
+  /** Help parts paid with the plan (one receipt line each, at helpAgorot / parts). */
+  helpParts?: readonly HelpPart[];
+  helpAgorot?: number;
   interval?: PlanInterval;
   language: Language;
   payer: StudioPayer;
@@ -89,8 +108,21 @@ export function buildPlatformCardOrder(input: {
   const checkLine = he ? "בדיקת כרטיס (מוחזר מיד)" : "Card check (refunded straight away)";
   const products = input.cardCheck
     ? [{ ProductName: checkLine, Description: checkLine, Price: total, Quantity: 1 }]
-    : [{ ProductName: line, Description: line, Price: minorToMajor(input.amountAgorot - (input.setupAgorot ?? 0)), Quantity: 1 }];
+    : [{
+      ProductName: line,
+      Description: line,
+      Price: minorToMajor(input.amountAgorot - (input.setupAgorot ?? 0) - (input.helpAgorot ?? 0)),
+      Quantity: 1,
+    }];
   if (!input.cardCheck && setup > 0) products.push({ ProductName: setupLine, Description: setupLine, Price: setup, Quantity: 1 });
+  const parts = input.cardCheck ? [] : parseHelpParts(input.helpParts ?? []);
+  if (parts.length && (input.helpAgorot ?? 0) > 0) {
+    const each = minorToMajor((input.helpAgorot ?? 0) / parts.length);
+    for (const part of parts) {
+      const partLine = helpPartLine(part, input.language);
+      products.push({ ProductName: partLine, Description: partLine, Price: each, Quantity: 1 });
+    }
+  }
   return {
     order_reference: `${input.cardCheck ? PLATFORM_CARD_CHECK_PREFIX : PLATFORM_ORDER_PREFIX}${input.paymentId}`,
     OrderTotalSum: total,
@@ -145,7 +177,14 @@ export async function loadStudioPayer(service: SupabaseClient, tenantId: string)
  */
 export async function startPlatformCardSetup(
   service: SupabaseClient,
-  input: { tenantId: string; returnBaseUrl: string; now?: Date; interval?: PlanInterval; withSetup?: boolean },
+  input: {
+    tenantId: string;
+    returnBaseUrl: string;
+    now?: Date;
+    interval?: PlanInterval;
+    withSetup?: boolean;
+    helpParts?: readonly HelpPart[];
+  },
   deps: { api?: TakbullApi } = {},
 ): Promise<StartCardResult> {
   let api: TakbullApi;
@@ -156,6 +195,8 @@ export async function startPlatformCardSetup(
   }
   const interval: PlanInterval = input.interval === "year" ? "year" : "month";
   const withSetup = setupCharged(interval, input.withSetup === true);
+  // Full set-up covers every part, so parts are only charged without it.
+  const helpParts = withSetup ? [] : parseHelpParts(input.helpParts ?? []);
   const { data: tenant } = await service.from("tenants").select("trial_ends_at").eq("id", input.tenantId).maybeSingle();
   const trialEnd = typeof tenant?.trial_ends_at === "string" ? studioDate(new Date(tenant.trial_ends_at)) : null;
   const startDay = planStartDay(studioDate(input.now ?? new Date()), trialEnd);
@@ -176,8 +217,9 @@ export async function startPlatformCardSetup(
     .eq("tenant_id", input.tenantId)
     .maybeSingle();
   const override = Number(sub?.monthly_amount_agorot) > 0 ? Number(sub?.monthly_amount_agorot) : null;
-  const amountAgorot = firstPaymentAgorot(interval, withSetup, { overrideAgorot: override });
-  const setupAgorot = amountAgorot - firstPaymentAgorot(interval, false, { overrideAgorot: override });
+  const amountAgorot = firstPaymentAgorot(interval, withSetup, { overrideAgorot: override, helpParts });
+  const helpAgorot = helpPartsChargeAgorot(helpParts);
+  const setupAgorot = amountAgorot - helpAgorot - firstPaymentAgorot(interval, false, { overrideAgorot: override });
 
   const { data: inserted, error: insertError } = await service
     .from("platform_payments")
@@ -188,6 +230,8 @@ export async function startPlatformCardSetup(
       attempt,
       amount_agorot: amountAgorot,
       setup_agorot: setupAgorot,
+      help_parts: helpParts,
+      help_agorot: helpAgorot,
       billing_interval: interval,
       live_price: isLivePrice(amountAgorot),
       status: "pending",
@@ -206,6 +250,8 @@ export async function startPlatformCardSetup(
       paymentId,
       amountAgorot,
       setupAgorot,
+      helpParts,
+      helpAgorot,
       interval,
       language,
       payer,
@@ -239,6 +285,7 @@ interface PlatformPaymentRow {
   period_start: string | null;
   billing_interval: PlanInterval | null;
   setup_agorot: number | null;
+  help_parts?: string[] | null;
   amount_agorot: number;
   status: string;
   takbull_order_ref: string | null;
@@ -247,7 +294,7 @@ interface PlatformPaymentRow {
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 async function loadPlatformPayment(service: SupabaseClient, ipn: TakbullIpn): Promise<PlatformPaymentRow | null> {
-  const cols = "id, tenant_id, period_month, period_start, billing_interval, setup_agorot, amount_agorot, status, takbull_order_ref";
+  const cols = "id, tenant_id, period_month, period_start, billing_interval, setup_agorot, help_parts, amount_agorot, status, takbull_order_ref";
   const ref = ipn.orderReference?.startsWith(PLATFORM_ORDER_PREFIX) ? ipn.orderReference.slice(PLATFORM_ORDER_PREFIX.length) : null;
   if (ref && UUID.test(ref)) {
     const { data } = await service.from("platform_payments").select(cols).eq("id", ref).maybeSingle();
@@ -274,7 +321,7 @@ export async function processPlatformBillingIpn(
     now?: () => Date;
     alert?: RefundAlert;
     /** After a plan payment is confirmed (once): set-up email to OpalSwift, set-up offer places. */
-    onPaid?: (paid: { tenantId: string; paymentId: string; setupAgorot: number }) => Promise<void>;
+    onPaid?: (paid: { tenantId: string; paymentId: string; setupAgorot: number; helpParts: HelpPart[] }) => Promise<void>;
   } = {},
 ): Promise<PlatformIpnResult> {
   const row = await loadPlatformPayment(service, ipn);
@@ -348,7 +395,12 @@ export async function processPlatformBillingIpn(
     });
     if (saveError) throw saveError;
   }
-  await deps.onPaid?.({ tenantId: row.tenant_id, paymentId: row.id, setupAgorot: Number(row.setup_agorot) || 0 })
+  const helpParts = parseHelpParts(row.help_parts ?? []);
+  if (helpParts.length) {
+    const { error: partsError } = await service.rpc("add_studio_help_parts", { p_tenant_id: row.tenant_id, p_parts: helpParts });
+    if (partsError) throw partsError;
+  }
+  await deps.onPaid?.({ tenantId: row.tenant_id, paymentId: row.id, setupAgorot: Number(row.setup_agorot) || 0, helpParts })
     .catch((e) => console.error("platform billing: after-payment step failed", row.id, e));
   return { status: "succeeded", paymentId: row.id, duplicate: false };
 }

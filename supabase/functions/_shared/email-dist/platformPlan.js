@@ -19,6 +19,28 @@ export const PLAN_YEARLY_SAVING_AGOROT = PLAN_PRICE_AGOROT.month * 12 - PLAN_PRI
 /** The optional set-up: a 1-hour session, data moved in, 30 days of email support. */
 export const SETUP_FEE_AGOROT = 39000;
 /**
+ * Help with one part (owner, 23 Dec 2026): a 30-minute video session on one part of getting
+ * started, for PLATFORM_HELP_PART_AGOROT a part, instead of the full set-up. Paid with the plan
+ * payment, or later on the saved card. Each part is bought once; full set-up covers them all.
+ */
+export const PLATFORM_HELP_PART_AGOROT = 14900;
+export const HELP_PARTS = ['cards', 'data', 'offer'];
+/** The valid, distinct parts in a fixed order (anything else is dropped). */
+export function parseHelpParts(value) {
+    if (!Array.isArray(value))
+        return [];
+    return HELP_PARTS.filter((p) => value.includes(p));
+}
+/** What the help parts charge: the part price each, or ₪1 each while prices are not live. */
+export function helpPartsChargeAgorot(parts, opts = {}) {
+    const each = (opts.live ?? PLATFORM_PRICES_LIVE) ? PLATFORM_HELP_PART_AGOROT : PLATFORM_TEST_AMOUNT_AGOROT;
+    return parseHelpParts(parts).length * each;
+}
+/** From two parts on, full set-up is suggested (three parts would cost more than it). */
+export function helpPartsSuggestFullSetup(parts) {
+    return parseHelpParts(parts).length >= 2;
+}
+/**
  * The set-up offer (owner, 23 Dec 2026): the first SETUP_OFFER_PLACES studios whose first real
  * plan payment goes through are emailed an offer of set-up for SETUP_OFFER_PRICE_AGOROT, open
  * for SETUP_OFFER_DAYS. A declined or expired place passes to the next paying studio. Never
@@ -73,11 +95,12 @@ export function planPaymentAgorot(interval, opts = {}) {
         return opts.overrideAgorot;
     return (opts.live ?? PLATFORM_PRICES_LIVE) ? PLAN_PRICE_AGOROT[interval] : PLATFORM_TEST_AMOUNT_AGOROT;
 }
-/** The first payment: the plan's price plus the set-up fee when charged. */
+/** The first payment: the plan's price plus the set-up fee, or the help parts, when chosen. */
 export function firstPaymentAgorot(interval, withSetup, opts = {}) {
     const live = opts.live ?? PLATFORM_PRICES_LIVE;
     const setup = setupCharged(interval, withSetup) ? (live ? SETUP_FEE_AGOROT : PLATFORM_TEST_AMOUNT_AGOROT) : 0;
-    return planPaymentAgorot(interval, opts) + setup;
+    const help = withSetup ? 0 : helpPartsChargeAgorot(opts.helpParts ?? [], { live });
+    return planPaymentAgorot(interval, opts) + setup + help;
 }
 function parseDay(day) {
     const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(day);

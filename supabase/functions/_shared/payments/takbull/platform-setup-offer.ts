@@ -1,7 +1,7 @@
 import type { SupabaseClient } from "https://esm.sh/@supabase/supabase-js@2.105.3";
 import type { TakbullApi, TakbullChargeTokenRequest } from "./client.ts";
 import { takbullApiForPlatform } from "./index.ts";
-import { loadStudioPayer } from "./platform-billing.ts";
+import { helpPartLine, loadStudioPayer } from "./platform-billing.ts";
 import { FAILED_ORDER_STATUSES } from "./platform-billing-charge.ts";
 import { minorToMajor } from "../../email-dist/money.js";
 import { formatCurrency, formatDate, localeFor } from "../../email-dist/format.js";
@@ -12,9 +12,12 @@ import {
   SETUP_OFFER_DAYS,
   SETUP_OFFER_PLACES,
   SETUP_OFFER_PRICE_AGOROT,
+  helpPartsChargeAgorot,
   isLivePrice,
+  parseHelpParts,
   setupChargeAgorot,
   setupOfferChargeAgorot,
+  type HelpPart,
 } from "../../email-dist/platformPlan.js";
 import { STUDIO_TIME_ZONE } from "../../email-dist/studioTime.js";
 
@@ -30,6 +33,12 @@ import { STUDIO_TIME_ZONE } from "../../email-dist/studioTime.js";
  * Never mentioned on the website, the terms or the payment page.
  */
 export const SETUP_OFFER_ORDER_PREFIX = "so_";
+export const HELP_PURCHASE_ORDER_PREFIX = "hp_";
+const HELP_PART_NAMES: Record<HelpPart, string> = {
+  cards: "card payments",
+  data: "moving data in",
+  offer: "what they offer and prices",
+};
 export const SETUP_PURCHASE_ORDER_PREFIX = "sp_";
 export const SETUP_REFUND_MAX_ATTEMPTS = 5;
 
@@ -57,7 +66,8 @@ export type OwnerEvent =
   | { type: "refunded"; tenantId: string; amountAgorot: number }
   | { type: "refund_failed"; tenantId: string; amountAgorot: number; attempts: number; message: string; final: boolean }
   | { type: "setup_paid_with_plan"; tenantId: string; amountAgorot: number }
-  | { type: "setup_bought_later"; tenantId: string; amountAgorot: number };
+  | { type: "setup_bought_later"; tenantId: string; amountAgorot: number }
+  | { type: "help_paid"; tenantId: string; parts: HelpPart[]; later: boolean };
 
 export interface SetupOfferDeps {
   api?: TakbullApi;
@@ -147,6 +157,13 @@ export function ownerSetupEmail(event: OwnerEvent, studioName: string): { subjec
       return { subject: `Set-up paid: arrange the session with ${studioName}`, text: `${who} paid ${money(event.amountAgorot)} for set-up, and its plan payment went through. Email them to arrange the session.` };
     case "setup_paid_with_plan":
       return { subject: `Set-up paid: arrange the session with ${studioName}`, text: `${who} paid ${money(event.amountAgorot)} for set-up together with its plan. Email them to arrange the session.` };
+    case "help_paid": {
+      const names = event.parts.map((p) => HELP_PART_NAMES[p]).join(", ");
+      return {
+        subject: `Help paid: arrange ${event.parts.length === 1 ? "a 30-minute session" : `${event.parts.length} 30-minute sessions`} with ${studioName}`,
+        text: `${who} paid for help with ${names}${event.later ? "" : " together with its plan"}. Email them to arrange it.`,
+      };
+    }
     case "setup_bought_later":
       return { subject: `Set-up paid: arrange the session with ${studioName}`, text: `${who} added set-up to its plan and paid ${money(event.amountAgorot)}. Email them to arrange the session.` };
     case "charge_unclear":
@@ -327,7 +344,7 @@ type ChargeOutcome = { result: "paid"; orderRef: string | null } | { result: "de
 async function chargeSetup(
   service: SupabaseClient,
   api: TakbullApi,
-  input: { tenantId: string; token: string; orderReference: string; amountAgorot: number },
+  input: { tenantId: string; token: string; orderReference: string; amountAgorot: number; helpParts?: HelpPart[] },
 ): Promise<ChargeOutcome> {
   const { payer, language } = await loadStudioPayer(service, input.tenantId);
   const settings = await api.getDocumentSettings().catch(() => ({ DefaultDocumentType: undefined }));
@@ -348,7 +365,12 @@ async function chargeSetup(
     DealType: 1,
     CreateDocument: true,
     ...(documentType ? { DocumentType: documentType } : {}),
-    Products: [{ ProductName: line, Description: line, Price: total, Quantity: 1 }],
+    Products: input.helpParts?.length
+      ? input.helpParts.map((part) => {
+        const partLine = helpPartLine(part, language);
+        return { ProductName: partLine, Description: partLine, Price: minorToMajor(input.amountAgorot / input.helpParts!.length), Quantity: 1 };
+      })
+      : [{ ProductName: line, Description: line, Price: total, Quantity: 1 }],
     CreditCard: { CardExternalToken: input.token },
   };
   try {
@@ -415,6 +437,66 @@ export async function buySetupLater(service: SupabaseClient, tenantId: string, d
   }
   await service.from("platform_setup_purchases").update({ error_message: outcome.message, updated_at: stamp }).eq("id", row.id);
   await deps.notifyOwner?.({ type: "charge_unclear", tenantId, message: outcome.message }).catch((e) => console.error("set-up: owner email failed", e));
+  return { ok: false, code: "unclear" };
+}
+
+export type BuyHelpResult =
+  | { ok: true; status: "paid" }
+  | { ok: false; code: "no_plan" | "no_parts" | "already_included" | "no_card" | "declined" | "unclear" | "not_set_up"; message?: string };
+
+/**
+ * Help parts bought later, from Your OpalSwift plan (owner: every option at sign-up is also
+ * available later): only for a studio whose plan payment went through and that has no full
+ * set-up, each part once, at the part price (₪1 a part while prices are not live).
+ */
+export async function buyHelpPartsLater(
+  service: SupabaseClient,
+  tenantId: string,
+  requested: unknown,
+  deps: SetupOfferDeps = {},
+): Promise<BuyHelpResult> {
+  const { data: sub } = await service.from("studio_subscriptions").select("card_last4, setup_included, help_parts").eq("tenant_id", tenantId).maybeSingle();
+  if (!sub?.card_last4) return { ok: false, code: "no_plan" };
+  if (sub.setup_included) return { ok: false, code: "already_included" };
+  const owned = parseHelpParts(sub.help_parts ?? []);
+  const parts = parseHelpParts(requested).filter((p) => !owned.includes(p));
+  if (!parts.length) return { ok: false, code: "no_parts" };
+  const { data: paid } = await service.from("platform_payments").select("id").eq("tenant_id", tenantId).eq("status", "succeeded").limit(1);
+  if (!(paid ?? []).length) return { ok: false, code: "no_plan" };
+  const { data: token } = await service.rpc("get_studio_card_token", { p_tenant_id: tenantId });
+  if (typeof token !== "string" || !token) return { ok: false, code: "no_card" };
+  let api: TakbullApi;
+  try {
+    api = deps.api ?? (await takbullApiForPlatform(service));
+  } catch {
+    return { ok: false, code: "not_set_up" };
+  }
+  const amount = helpPartsChargeAgorot(parts, { live: PLATFORM_PRICES_LIVE });
+  // The unique index allows one waiting row: a second press can't charge twice.
+  const { data: row, error } = await service.from("platform_help_purchases")
+    .insert({ tenant_id: tenantId, parts, amount_agorot: amount, live_price: isLivePrice(amount), status: "pending" })
+    .select("id").maybeSingle();
+  if (error || !row?.id) return { ok: false, code: "unclear" };
+  const outcome = await chargeSetup(service, api, {
+    tenantId,
+    token,
+    orderReference: `${HELP_PURCHASE_ORDER_PREFIX}${row.id}`,
+    amountAgorot: amount,
+    helpParts: parts,
+  });
+  const stamp = new Date().toISOString();
+  if (outcome.result === "paid") {
+    await service.from("platform_help_purchases").update({ status: "succeeded", takbull_order_ref: outcome.orderRef, updated_at: stamp }).eq("id", row.id);
+    await service.rpc("add_studio_help_parts", { p_tenant_id: tenantId, p_parts: parts });
+    await deps.notifyOwner?.({ type: "help_paid", tenantId, parts, later: true }).catch((e) => console.error("help: owner email failed", e));
+    return { ok: true, status: "paid" };
+  }
+  if (outcome.result === "declined") {
+    await service.from("platform_help_purchases").update({ status: "failed", error_message: outcome.message, updated_at: stamp }).eq("id", row.id);
+    return { ok: false, code: "declined", message: outcome.message };
+  }
+  await service.from("platform_help_purchases").update({ error_message: outcome.message, updated_at: stamp }).eq("id", row.id);
+  await deps.notifyOwner?.({ type: "charge_unclear", tenantId, message: outcome.message }).catch((e) => console.error("help: owner email failed", e));
   return { ok: false, code: "unclear" };
 }
 
