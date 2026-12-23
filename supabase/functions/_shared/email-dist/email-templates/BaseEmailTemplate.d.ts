@@ -28,7 +28,7 @@ interface BaseEmailTemplateProps {
     schoolLogoUrl?: string;
     /**
      * Language (REQUIRED) - Used for i18n and computing direction
-     * Direction is computed from this: language === 'he' ? 'rtl' : 'ltr'
+     * Direction is computed from this with directionOf (language list)
      */
     language: Language;
     /**

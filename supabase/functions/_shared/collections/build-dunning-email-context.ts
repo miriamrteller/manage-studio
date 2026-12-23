@@ -5,6 +5,7 @@ import { loadEnrolmentFirstPayment } from "../payments/enrolment-first-payment.t
 import { resolveDueMonthAmount } from "../payments/month-amount.ts";
 import { resolveEnrolmentNotificationRecipient } from "../enrolment-recipient.ts";
 import type { Language } from "../email-dist/i18n/languages.js";
+import { copy, copyIn } from "../email-dist/i18n/copy.js";
 import { currencyOf } from "../email-dist/currency.js";
 
 export type DunningKind = "renewal" | "enrolment_unpaid";
@@ -25,13 +26,13 @@ export interface DunningEmailContext {
 }
 
 /**
- * The class as the reminder names it: "Noa's Kita 3-5" / "Kita 3-5 של נועה" when
+ * The class as the reminder names it: "Noa's Kita 3-5" (dunning.class_for_child) when
  * it is a child's place (owner, 16 Dec 2026: every reminder names the child).
  */
 export function classForChild(className: string, childName: string | null | undefined, language: Language): string {
   const child = (childName ?? "").trim().split(/\s+/)[0] ?? "";
   if (!child) return className;
-  return language === "he" ? `${className} של ${child}` : `${child}'s ${className}`;
+  return copy(language, "dunning.class_for_child", { cls: className, child });
 }
 
 export function buildRenewalDunningEmailCopy(input: {
@@ -55,33 +56,11 @@ export function buildRenewalDunningEmailCopy(input: {
     ? formatDate(new Date().toISOString(), locale)
     : formatDate(input.nextActionAt, locale);
 
-  const intros: Record<Language, Record<1 | 2 | 3, string>> = {
-    en: {
-      1: `This month's payment for ${cls} didn't go through. This often happens when a card is renewed. We'll try again on ${dueDate}, or you can update your card with the button below.`,
-      2: `We tried again but this month's payment for ${cls} still didn't go through. We'll try once more on ${dueDate}.`,
-      3: `We weren't able to take this month's payment for ${cls}, so we've paused the monthly charge for now. Could you check your card details in your account? Nothing else changes.`,
-    },
-    he: {
-      1: `התשלום החודשי על ${cls} לא עבר הפעם. זה קורה לא פעם כשכרטיס מתחדש. ננסה שוב ב-${dueDate}, ואפשר גם לעדכן את הכרטיס בכפתור למטה.`,
-      2: `ניסינו שוב, אבל התשלום החודשי על ${cls} עדיין לא עבר. ננסה פעם נוספת ב-${dueDate}.`,
-      3: `לא הצלחנו לגבות את התשלום החודשי על ${cls}, ולכן עצרנו את החיוב החודשי בינתיים. נשמח אם תבדקו את פרטי הכרטיס בחשבון שלכם. שום דבר אחר לא משתנה.`,
-    },
-  };
-
-  const ctaButtons: Record<Language, Record<"retry" | "portal", string>> = {
-    en: { retry: "Update my card", portal: "Open my account" },
-    he: { retry: "לעדכון הכרטיס", portal: "לחשבון שלי" },
-  };
-
+  const t = copyIn(input.language);
   const attempt = Math.min(Math.max(input.attemptCount, 1), 3) as 1 | 2 | 3;
-  const intro = intros[input.language][attempt];
-  const ctaButton = attempt >= 3
-    ? ctaButtons[input.language].portal
-    : ctaButtons[input.language].retry;
-
-  const subject = input.language === "he"
-    ? `לגבי התשלום החודשי על ${cls}`
-    : `About this month's payment for ${cls}`;
+  const intro = t(`dunning.renewal_${attempt}`, { cls, date: dueDate });
+  const ctaButton = t(attempt >= 3 ? "dunning.open_account" : "dunning.update_card");
+  const subject = t("dunning.renewal_subject", { cls });
 
   return { intro, ctaButton, dueDate, description, subject, variables: {} };
 }
@@ -105,36 +84,15 @@ export function buildEnrolmentUnpaidEmailCopy(input: {
   const cls = classForChild(input.className, input.childName, input.language);
   const attempt = Math.min(Math.max(input.attemptCount, 1), 2) as 1 | 2;
 
-  const intros: Record<Language, Record<1 | 2, string>> = input.offline
-    ? {
-      en: {
-        1: `Thank you for choosing ${cls}. Just a friendly reminder that the payment hasn't reached us yet. You can pay the studio in cash or by bank transfer; the details are below.`,
-        2: `Another quick reminder about the payment for ${cls}. We keep the place for ${input.offline.cancelAfterDays} days from enrolling, so please pay the studio when you can. The details are below.`,
-      },
-      he: {
-        1: `תודה שבחרתם ב${cls}. רק תזכורת קטנה: התשלום עדיין לא הגיע אלינו. אפשר לשלם לסטודיו במזומן או בהעברה בנקאית, והפרטים למטה.`,
-        2: `עוד תזכורת קטנה לגבי התשלום על ${cls}. אנחנו שומרים את המקום ${input.offline.cancelAfterDays} ימים מההרשמה, אז נשמח אם תשלמו לסטודיו כשיתאפשר. הפרטים למטה.`,
-      },
-    }
-    : {
-      en: {
-        1: `Thank you for choosing ${cls}. Just a friendly reminder that the payment hasn't come through yet. You can pay with the link below whenever suits you.`,
-        2: `Another quick reminder about the payment for ${cls}. Paying with the link below keeps the place yours.`,
-      },
-      he: {
-        1: `תודה שבחרתם ב${cls}. רק תזכורת קטנה: התשלום עדיין לא הגיע אלינו. אפשר לשלם בקישור למטה, מתי שנוח לכם.`,
-        2: `עוד תזכורת קטנה לגבי התשלום על ${cls}. תשלום בקישור למטה שומר לכם את המקום.`,
-      },
-    };
-
-  const ctaButton = input.language === "he" ? "לתשלום" : "Pay now";
-
-  const subject = input.language === "he"
-    ? `המקום שלכם ב${cls}`
-    : `Your place in ${cls}`;
+  const t = copyIn(input.language);
+  const intro = input.offline
+    ? t(`dunning.unpaid_offline_${attempt}`, { cls, days: input.offline.cancelAfterDays })
+    : t(`dunning.unpaid_link_${attempt}`, { cls });
+  const ctaButton = t("dunning.pay_now");
+  const subject = t("dunning.unpaid_subject", { cls });
 
   return {
-    intro: intros[input.language][attempt],
+    intro,
     ctaButton,
     description,
     subject,

@@ -1,0 +1,442 @@
+{
+  "photo_shop": {
+    "photos_one": "1 photo",
+    "photos_other": "{count} photos",
+    "studio_order": {
+      "in_cash": "in cash",
+      "cash_subject": "New photo order, paying {how}: {client} ({count})",
+      "cash_body": "{client} ordered {count} photos, {total} in total, and will pay you {how}.\n\nThe photos:\n{list}\n\nWhen you have the money, press \"Record cash payment\" on the order:\n{url}",
+      "subject": "New photo order: {client} ({count})",
+      "body": "{client} bought {count} photos, {total} in total.\n\nThe photos:\n{list}\n\nMake a download gallery on SmugMug with these photos, paste its link into the order and press Send:\n{url}"
+    },
+    "pay_direct": {
+      "subject": "Your photo order from {studio}: how to pay",
+      "thanks": "Thank you for your order: {photos}, {total} in total.",
+      "ways": "You can pay the studio:\n{ways}",
+      "choose_and_send": "Choose how you'll pay on the payment page. For Bit or bank transfer, send a screenshot of your payment there:\n{url}",
+      "choose": "Choose how you'll pay on the payment page:\n{url}",
+      "then": "When the studio has your payment, they prepare your photos and email you a download link."
+    },
+    "proof_reminder": {
+      "subject": "A small reminder from {studio}: your photo order payment screenshot",
+      "thanks": "Thank you for your order ({photos}, {total}). If you've paid by Bit or bank transfer, could you send us a screenshot of the payment? It helps the studio match it to you."
+    },
+    "studio_proof": {
+      "subject": "Payment screenshot: {client}",
+      "body": "{client} sent a screenshot of their payment{how} for {count} photos, {total} in total.\n\nThe screenshot is on the order. Once you've checked the money is in, press \"Record cash payment\":\n{url}"
+    },
+    "delivered": {
+      "subject": "Your photos are ready to download",
+      "sent_one": "{studio} has sent the photo you bought.",
+      "sent_other": "{studio} has sent the {count} photos you bought.",
+      "links": "Download them here:\n{download}\n\nThe link is also in your account:\n{portal}"
+    },
+    "shop_link": {
+      "subject": "Your photos are ready",
+      "ready": "Your photos from your shoot with {studio} are ready. See them and choose the ones you want here:",
+      "days": "This link works for {days} days. After that, your photos are waiting in your account."
+    }
+  },
+  "studio_shop": {
+    "size": " ({size})",
+    "items": "The items:\n{list}",
+    "paid": {
+      "subject": "New shop order: {name}",
+      "opening": "An order for {name} has been paid, {total} in total.",
+      "then": "When they are ready, press \"Ready to collect\" in the shop and the family will be told:\n{url}"
+    },
+    "ready": {
+      "subject": "Your order is ready to collect",
+      "opening": "The order for {name} is ready to collect at {studio}.",
+      "then": "Your orders are also in your account:\n{url}"
+    },
+    "placed": {
+      "subject": "Your order from {studio}",
+      "opening": "Hello {name},\n\nThank you for your order, {total} in total.",
+      "pay_studio": "You pay the studio directly (cash, bank transfer or another way they accept). We'll email you when your order is ready to collect at the studio.",
+      "pay_card": "You can pay here:\n{url}\n\nYour items are kept for you for 48 hours. We'll email you when your order is ready to collect at the studio."
+    },
+    "sent_in": {
+      "subject": "New shop order: {name}",
+      "opening": "{name} ({contact}) ordered {total} and will pay you directly.",
+      "then": "When they pay, press \"Record cash payment\" on the order:\n{url}"
+    }
+  },
+  "thanks": {
+    "greeting_named": "Hi {name},",
+    "greeting": "Hi,",
+    "proof": {
+      "subject": "Thank you, we've got your payment screenshot – {studio}",
+      "for_what_total": " for {what} ({total})",
+      "for_what": " for {what}",
+      "for_total": " ({total})",
+      "got": "Thank you, we've got your payment screenshot{for}.",
+      "then": "We'll check it and email you as soon as it's confirmed. There's nothing else you need to do."
+    },
+    "class_day": "Day: {value}",
+    "class_time": "Time: {value}",
+    "class_start": "Starts: {value}",
+    "enrol": {
+      "opening_student": "Thank you for choosing {class} for {student}.",
+      "opening": "Thank you for choosing {class}.",
+      "proof_sent": "We've got your payment screenshot. Once we've confirmed the payment, the enrolment is complete and you'll get a confirmation email. There's nothing else you need to do.",
+      "send_proof": "To complete the enrolment, please pay{amount}{how} and send us the screenshot here:\n{url}\n\nOnce the payment is confirmed, the enrolment is complete and you'll get a confirmation email.",
+      "pay_studio": "To complete the enrolment, please pay{amount}{how} at the studio.\n\nOnce the payment is confirmed, the enrolment is complete and you'll get a confirmation email.",
+      "subject_student": "Thank you – how to complete {student}'s enrolment – {studio}",
+      "subject": "Thank you – how to complete your enrolment – {studio}"
+    },
+    "form": {
+      "whose_student": "{name}'s",
+      "whose_self": "your",
+      "health_subject": "Thank you – we've got {whose} health declaration",
+      "health_body": "Thank you for filling in {whose} health declaration. It's saved, and there's nothing else you need to do.",
+      "form_subject": "Thank you – we've got {whose} signed form – {studio}",
+      "form_body": "Thank you for signing {whose} form. It's saved, and there's nothing else you need to do."
+    }
+  },
+  "pay_direct": {
+    "reminder_ending": "Already sent it, or paid another way? Thank you, and please ignore this email. If you think it reached you by mistake, just reply and we'll sort it out.",
+    "studio_proof": {
+      "subject": "Payment screenshot: {client}",
+      "body": "{client} sent a screenshot of their payment{how} for {what}, {total} in total.\n\nSee the screenshot:\n{url}\n\nOnce you've checked the money is in, record the payment as usual."
+    },
+    "reminder": {
+      "subject": "A small reminder from {studio}: your payment screenshot",
+      "opening": "A small reminder about your payment{about}. If you've paid by Bit or bank transfer, could you send us a screenshot of the payment? It helps the studio match it to you."
+    },
+    "ways_if_unpaid": "If you haven't paid yet, here's how to pay the studio:\n{ways}",
+    "send_screenshot": "Send the screenshot here:\n{url}",
+    "by_bit": "by Bit",
+    "by_bank": "by bank transfer",
+    "by_cash": "in cash",
+    "by_cheque": "by cheque",
+    "way_bit": "By Bit",
+    "way_bank": "By bank transfer",
+    "way_cash": "In cash",
+    "way_cheque": "By cheque",
+    "way_bit_to": "{way} to {details}",
+    "or_join": "{rest} or {last}"
+  },
+  "booking_change": {
+    "greeting_named": "Hi {name},",
+    "greeting": "Hi,",
+    "changed_service": "The time of your {service} has changed.",
+    "changed": "The time of your booking has changed.",
+    "new_time": "New time: {when}",
+    "instead_of": "Instead of: {when}",
+    "where": "Where: {where}",
+    "questions": "Any questions? Just reply to this email.",
+    "subject_service": "New time: {service}",
+    "subject": "New time for your booking",
+    "a_client": "A client",
+    "cancelled_subject": "{client} cancelled a booking",
+    "cancelled_body": "{client} cancelled their booking{what}.\nCancelled time: {when}\n\nThe payment has not changed. If a refund is due, you can give it from the payment.",
+    "moved_subject": "{client} moved a booking",
+    "moved_body": "{client} moved their booking{what}.\nNew time: {new}\nInstead of: {when}"
+  },
+  "class_move": {
+    "days": {
+      "0": "Sunday",
+      "1": "Monday",
+      "2": "Tuesday",
+      "3": "Wednesday",
+      "4": "Thursday",
+      "5": "Friday",
+      "6": "Saturday"
+    },
+    "day_time": "{day} at {time}",
+    "day": "{day}",
+    "greeting_named": "Hi {name},",
+    "greeting": "Hi,",
+    "moving_student": "{student} is moving from {from} to {to}.",
+    "moving": "The class is changing from {from} to {to}.",
+    "from_next": "From the next class: {when}.",
+    "where": "Where: {where}",
+    "payments": "Payments stay as they are.",
+    "questions": "Any questions? Just reply to this email.",
+    "subject": "Class change: {class}"
+  },
+  "class_reminders": {
+    "greeting_named": "Hi {name},",
+    "greeting": "Hi,",
+    "and_join": "{rest} and {last}",
+    "for_prefix": "",
+    "morning_one_named": "A reminder that {who}'s class ({cls}) is today at {time}.",
+    "morning_one": "A reminder that {cls} is today at {time}.",
+    "subject_one_named": "Reminder: {who}'s class ({cls}) today at {time}",
+    "subject_one": "Reminder: {cls} today at {time}",
+    "morning_many": "A reminder of today's classes:",
+    "subject_many_named": "Reminder: {who}'s classes today from {time}",
+    "subject_many": "Reminder: classes today from {time}",
+    "where": "Where",
+    "what_to_wear": "What to wear",
+    "see_you": "See you soon!",
+    "no_class_list": "Just so you know, there's no {classes} class on {day}.",
+    "no_class_subject": "No class on {day}",
+    "no_class_named": "Just so you know, there's no class for {names} on {day}.",
+    "no_class_subject_named": "No class for {names} on {day}"
+  },
+  "trial": {
+    "when_today": "today, {day}, at {time}",
+    "when": "{day}, at {time}",
+    "when_label": "When",
+    "own_class_named": "{child}'s free trial class: {cls}",
+    "own_class": "Free trial class: {cls}",
+    "sign_to_book": "To book the place, please sign our form:",
+    "place_booked": "The place is booked.",
+    "sign_today_named": "{child}'s free trial class ({cls}) is today. One quick step left: sign our form, which books the place:",
+    "sign_today": "Your free trial class ({cls}) is today. One quick step left: sign our form, which books the place:",
+    "sign_later_named": "{child}'s free trial class ({cls}) is coming up. One quick step left: sign our form, which books the place:",
+    "sign_later": "Your free trial class ({cls}) is coming up. One quick step left: sign our form, which books the place:",
+    "booked_named": "{child}'s free trial class ({cls}) is booked. We can't wait to see you!",
+    "booked": "Your free trial class ({cls}) is booked. We can't wait to see you!",
+    "see_you_named": "See you today at {child}'s trial class ({cls})!",
+    "see_you": "See you today at your trial class ({cls})!",
+    "subject_sign_today_named": "{child}'s trial class today: one quick step",
+    "subject_sign_today": "Trial class today: one quick step",
+    "subject_sign_later_named": "{child}'s trial class: one quick step",
+    "subject_sign_later": "Your trial class: one quick step",
+    "subject_booked_named": "{child}'s free trial class is booked",
+    "subject_booked": "Your free trial class is booked",
+    "subject_see_you_named": "See you today at {child}'s trial class!",
+    "subject_see_you": "See you today at the trial class!"
+  },
+  "dunning": {
+    "class_for_child": "{child}'s {cls}",
+    "renewal_1": "This month's payment for {cls} didn't go through. This often happens when a card is renewed. We'll try again on {date}, or you can update your card with the button below.",
+    "renewal_2": "We tried again but this month's payment for {cls} still didn't go through. We'll try once more on {date}.",
+    "renewal_3": "We weren't able to take this month's payment for {cls}, so we've paused the monthly charge for now. Could you check your card details in your account? Nothing else changes.",
+    "update_card": "Update my card",
+    "open_account": "Open my account",
+    "renewal_subject": "About this month's payment for {cls}",
+    "unpaid_offline_1": "Thank you for choosing {cls}. Just a friendly reminder that the payment hasn't reached us yet. You can pay the studio in cash or by bank transfer; the details are below.",
+    "unpaid_offline_2": "Another quick reminder about the payment for {cls}. We keep the place for {days} days from enrolling, so please pay the studio when you can. The details are below.",
+    "unpaid_link_1": "Thank you for choosing {cls}. Just a friendly reminder that the payment hasn't come through yet. You can pay with the link below whenever suits you.",
+    "unpaid_link_2": "Another quick reminder about the payment for {cls}. Paying with the link below keeps the place yours.",
+    "pay_now": "Pay now",
+    "unpaid_subject": "Your place in {cls}"
+  },
+  "payment_reminder": {
+    "offline_heading": "How to pay",
+    "offline_fallback": "Please pay at the studio in cash or by bank transfer. Contact the studio for the details."
+  },
+  "booking_hold": {
+    "greeting_named": "Hello {name},",
+    "greeting": "Hello,",
+    "mistake": "Already paid? Thank you, and please ignore this email. If you think it reached you by mistake, just reply and we'll sort it out.",
+    "reminder_body": "We're holding {when} for you. To keep it, please finish booking with the link below.",
+    "reminder_button": "Finish booking",
+    "reminder_subject": "We're holding your time at {studio}",
+    "pay_later_body": "Your booking ({when}) is saved. You can pay whenever suits you with this link.",
+    "pay_later_button": "Pay now",
+    "pay_later_subject": "Your booking is saved",
+    "released_body": "We held {when} for you, but the payment didn't come through, so the time is free again. You're welcome to book again whenever suits you.",
+    "released_button": "Book again",
+    "released_subject": "About your time at {studio}"
+  },
+  "payment_document": {
+    "doc_receipt": "Receipt",
+    "doc_invoice_receipt": "Invoice-receipt",
+    "doc_document": "Document",
+    "doc_line_receipt": "{doc} number {number} is available here:",
+    "doc_line_invoice_receipt": "{doc} number {number} is available here:",
+    "doc_line_document": "{doc} number {number} is available here:",
+    "open_receipt": "Open the receipt",
+    "open_invoice_receipt": "Open the invoice-receipt",
+    "open_document": "Open the document",
+    "method_cash": "in cash",
+    "method_bank_transfer": "by bank transfer",
+    "method_bit": "by Bit / PayBox",
+    "greeting_named": "Hi {name},",
+    "greeting": "Hi,",
+    "intro_method": "We received your payment of {amount} {method}. Thank you!",
+    "intro": "We received your payment of {amount}. Thank you!",
+    "no_link": "The document is available in your client portal."
+  },
+  "card_link": {
+    "subject": "Add a card for monthly payments — {cls}",
+    "intro": "To pay for {student}'s {cls} by card each month, pay for {month} here. Your card will be saved and the following months will be charged to it automatically.",
+    "button": "Pay and save card"
+  },
+  "trial_sign": {
+    "subject": "Your free trial class at {studio}",
+    "body": "Hello {name},\n\nThank you for asking for a free trial class. To book it, sign {studio}'s form here:\n{link}\n\nIf you have already signed it, there is nothing more to do."
+  },
+  "photo_order": {
+    "prints": "Photo prints ({count})",
+    "photos_and_prints": "Photos and prints ({count})",
+    "photos": "Photos ({count})",
+    "proof_what": "your order of {count} photos"
+  },
+  "enrolment_link": {
+    "intro": "Please complete enrollment for {student} in {cls} using the link below.",
+    "button": "Complete enrollment",
+    "subject": "Complete enrollment — {cls}"
+  },
+  "recipient_fallback": {
+    "there": "there",
+    "client": "client"
+  },
+  "login_email_changed": {
+    "subject": "Your login email was changed — {studio}",
+    "changed": "Your login email for {studio} was changed to <strong>{email}</strong>.",
+    "not_you": "If this wasn't you, contact OpalSwift: {help}."
+  },
+  "lead_share": {
+    "standard": {
+      "form_link": "{studio} sent you their enquiry form. Fill it in and they will get back to you.",
+      "class_link": "Thank you for contacting {studio}. Here you can see the classes and sign up.",
+      "booking_link": "Thank you for contacting {studio}. Here you can pick a time that suits you.",
+      "enrol_reminder": "A friendly reminder to enrol at {studio}. It only takes a few minutes.",
+      "enrolment_link": "Please complete the enrolment using the link below.",
+      "card_link": "Thank you for choosing to pay by card each month.",
+      "waiver_link": "Please sign the form using the link below. It only takes a minute.",
+      "quote": "Thank you for getting in touch. Your quote is ready: you can choose add-ons and confirm your booking online.",
+      "payment_link": "Here is your payment link. Thank you!",
+      "contract_link": "Please sign the contract using the link below.",
+      "shop_link": "Your photos from your shoot with {studio} are ready. See them and choose the ones you want here:",
+      "photos_delivered": "{studio} has sent the photos you bought.",
+      "trial_offer": "Thank you for your interest in {studio}. We can't wait to see you!",
+      "class_move": "Any questions? Just reply to this email.",
+      "booking_moved": "Any questions? Just reply to this email."
+    },
+    "greeting_named": "Hello {name},",
+    "greeting": "Hello,",
+    "form_subject": "{studio}: enquiry form",
+    "form_cta": "Open the form",
+    "form_reply": "You can also reply to this email.",
+    "class_line_one": "Class: {list}",
+    "class_line_many": "Classes: {list}",
+    "picked": "Thank you for contacting {studio}. We picked for you: {list}. Here you can see the details and sign up.",
+    "cta_classes": "See the classes",
+    "cta_book": "Book a time",
+    "reply": "Questions? Reply to this email.",
+    "subject_classes": "{studio}: our classes",
+    "subject_book": "{studio}: book a time",
+    "enrol_standard_named": "A friendly reminder to enrol {who} at {studio}. It only takes a few minutes.",
+    "and_join": "{rest} and {last}",
+    "for_line": "For: {who}",
+    "cta_enrol": "Enrol now",
+    "subject_enrol_named": "{studio}: reminder to enrol {who}",
+    "subject_enrol": "{studio}: reminder to enrol",
+    "next_class": "Next class: {when}",
+    "website_iframe_title": "{studio} – enquiry form",
+    "website_subject": "Adding {studio}'s enquiry form to the website",
+    "website_intro": "{studio} would like their enquiry form on the website. This is the code to paste:",
+    "website_steps_title": "How to paste it:",
+    "website_outro": "The form adjusts to the screen size. Questions? Reply to this email.",
+    "website_steps": {
+      "wix": {
+        "1": "In the Wix editor, click Add Elements (+) → Embed Code → Embed HTML.",
+        "2": "Choose \"Code\" and paste the code.",
+        "3": "Drag the box larger so the whole form shows.",
+        "4": "Click Publish."
+      },
+      "wordpress": {
+        "1": "Open the page in the editor.",
+        "2": "Add a \"Custom HTML\" block.",
+        "3": "Paste the code.",
+        "4": "Click Update or Publish."
+      },
+      "squarespace": {
+        "1": "Edit the page and add a Code block (needs a plan that allows Code blocks).",
+        "2": "Paste the code; leave \"Display source\" off.",
+        "3": "Save, then publish the page."
+      },
+      "google_sites": {
+        "1": "Open your site and click Insert → Embed.",
+        "2": "Choose \"Embed code\", paste the code, then Next → Insert.",
+        "3": "Drag the box larger so the whole form shows.",
+        "4": "Click Publish."
+      }
+    }
+  },
+  "auto_emails": {
+    "welcome": {
+      "subject": "Welcome to {studio}!",
+      "message": "We're so glad you've joined us, and we can't wait to see you in class."
+    },
+    "trial_thanks": {
+      "subject": "Thank you for coming to {studio}",
+      "message": "Thank you for coming to the trial class. We hope you enjoyed it as much as we did, and we would love to see you again."
+    },
+    "before_first": {
+      "subject": "Your first class at {studio}",
+      "message": "Your first class is coming up. Please arrive a few minutes early and bring a bottle of water."
+    },
+    "birthday": {
+      "subject": "Happy birthday from {studio}!",
+      "message": "Wishing a very happy birthday and a wonderful year ahead, from all of us!"
+    },
+    "miss_you": {
+      "subject": "We miss you at {studio}",
+      "message": "It's been a while since we last saw you, and we would love to have you back."
+    }
+  },
+  "package_booking": {
+    "balance": "Balance",
+    "balance_for": "Balance: {name}"
+  },
+  "duration": {
+    "hours_one": "1 hour",
+    "hours_other": "{count} hours",
+    "minutes": "{m} min",
+    "hours_minutes": "{hours} {m} min",
+    "hours_half": "{hours} 30 min"
+  },
+  "lead_digest": {
+    "stages": {
+      "new": "New",
+      "contacted": "Contacted",
+      "qualified": "Qualified",
+      "proposal": "Proposal",
+      "trial_booked": "Trial booked",
+      "trial_done": "Trial done"
+    },
+    "subject_one": "{count} lead to follow up today – {studio}",
+    "subject_other": "{count} leads to follow up today – {studio}",
+    "intro": "These leads are waiting for you today:",
+    "overdue": "overdue",
+    "open": "Open your leads",
+    "footer": "You get this email because you manage this studio. You can turn it off in Settings.",
+    "settings": "Settings"
+  },
+  "job_payment_link": {
+    "intro_overdue": "A friendly reminder about the payment for {label} ({amount}), which was due on {due}. You can pay with the link below.",
+    "intro_due_soon": "Just a friendly reminder that the payment for {label} ({amount}) is due on {due}.",
+    "intro_admin_send": "Here is your payment link for {label} ({amount}).",
+    "subject_overdue": "A reminder about {label}",
+    "subject_due_soon": "Payment due soon — {label}",
+    "subject_admin_send": "Payment link — {label}",
+    "cta": "Pay now"
+  },
+  "ideas": {
+    "plan_what": "What it does: {text}",
+    "plan_where": "Where: {text}",
+    "plan_todo": "What you do: {text}",
+    "received_subject": "We got your idea",
+    "received_line": "Thanks, we got your idea. We'll check it carefully and email you a plan within a day.",
+    "received_button": "See your idea",
+    "plan_subject": "Your idea: is this what you meant?",
+    "plan_subject_updated": "Your idea: the updated plan",
+    "plan_line": "Thanks for your idea. Here's the plan:",
+    "plan_line_updated": "We've updated the plan with your changes:",
+    "plan_yes": "Yes, that's it",
+    "plan_changes": "Suggest changes",
+    "plan_after": "Next, OpalSwift decides whether to build it. We'll email you either way.",
+    "final_subject": "Your idea: the final plan",
+    "final_line": "Here's the final plan, with your changes:",
+    "final_after": "OpalSwift now decides whether to build it. We'll email you either way.",
+    "building_subject": "Your idea: we're building it",
+    "building_line": "Good news: we're building your idea. We'll email you when it's ready.",
+    "declined_subject": "Your idea: not this time",
+    "declined_line": "Thanks for your idea. We won't build it for now.",
+    "live_subject": "Your idea is now in OpalSwift",
+    "live_line": "Your idea is now in OpalSwift. Thank you!",
+    "live_button": "Take a look"
+  },
+  "sender_copy": {
+    "note_one": "This is your copy. It was sent to 1 person.",
+    "note_other": "This is your copy. It was sent to {count} people."
+  }
+}

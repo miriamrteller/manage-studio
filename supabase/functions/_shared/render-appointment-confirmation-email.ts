@@ -7,7 +7,7 @@ import {
 import type { AppointmentConfirmationPayload } from "./build-appointment-confirmation-payload.ts";
 import { isHttpLink, signInBlockHtml } from "./sign-in-email-block.ts";
 import { isolate } from "./bidi.ts";
-import { languageOf, type Language } from "./email-dist/i18n/languages.js";
+import { directionOf, languageOf, type Language } from "./email-dist/i18n/languages.js";
 
 function str(value: unknown): string | undefined {
   return typeof value === "string" && value.trim() ? value.trim() : undefined;
@@ -49,7 +49,7 @@ function renderShell(params: {
   footerNote?: string;
   primaryColor: string;
 }): string {
-  const dir = params.language === "he" ? "rtl" : "ltr";
+  const dir = directionOf(params.language);
   const align = params.language === "he" ? "right" : "left";
 
   return `<!DOCTYPE html><html dir="${dir}" lang="${params.language}"><body style="margin:0;padding:24px;background:#f3f4f6;font-family:Arial,sans-serif;">

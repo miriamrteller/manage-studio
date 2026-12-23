@@ -50,6 +50,10 @@ import { TurnstileWidget } from '@/components/captcha/TurnstileWidget';
 import { ProviderLimits } from '@/components/providers/ProviderLimits';
 import { providerLimitKeys } from '@/lib/providerLimits';
 import { useTakbullLaunched } from '@/lib/takbullLaunch';
+import { cardOnboardingShown } from '@shared/cardOnboarding';
+import { isDevSite } from '@/lib/devStudioPicker';
+import { CardPaymentsWayChoice } from '@/features/card-payments/CardPaymentsWayChoice';
+import { rememberCardPaymentsWanted } from '@/features/card-payments/useCardPayments';
 import {
   createSelfServeStudio,
   turnstileSiteKey,
@@ -243,6 +247,14 @@ export function OperatorOnboardingWizard({ mode = 'operator', onSelfServeCreated
           console.error('Setup logo upload failed', err);
         }
       }
+      // Never blocks either: the studio can still ask for cards in Settings → Payments.
+      if (cardOnboarding && wantsCards) {
+        try {
+          await rememberCardPaymentsWanted(result.tenantId);
+        } catch (err) {
+          console.error('Card payments wish not saved', err);
+        }
+      }
       onSelfServeCreated?.(result, form.name.trim());
     },
     onError: (err: Error) => {
@@ -284,8 +296,20 @@ export function OperatorOnboardingWizard({ mode = 'operator', onSelfServeCreated
   // changes. Only the untouched starting choice is replaced, never one the owner made.
   const takbullLaunched = useTakbullLaunched();
   const paymentTouched = useRef(false);
+  /**
+   * Card onboarding (owner, 23 Dec 2026), self-serve sign-up only: every new studio starts with
+   * cash, cheque, Bit and bank transfer (pay at the studio, no documents yet), and one tick asks
+   * for card payments. Receipts and cards come with the studio's own receipts account, opened
+   * from Settings → Payments → Card payments once the studio exists.
+   */
+  const cardOnboarding = selfServe && cardOnboardingShown(isDevSite()) && (takbullLaunched || isDevSite());
+  const [wantsCards, setWantsCards] = useState(false);
   useEffect(() => {
-    if (!takbullLaunched || paymentTouched.current) return;
+    if (!cardOnboarding) return;
+    setForm((prev) => ({ ...prev, paymentProvider: 'offline', invoicingProvider: 'none' }));
+  }, [cardOnboarding]);
+  useEffect(() => {
+    if (cardOnboarding || !takbullLaunched || paymentTouched.current) return;
     if (form.paymentProvider === INITIAL_FORM.paymentProvider) choosePayment('takbull');
     // eslint-disable-next-line react-hooks/exhaustive-deps -- runs when the launch answer arrives
   }, [takbullLaunched]);
@@ -498,6 +522,8 @@ export function OperatorOnboardingWizard({ mode = 'operator', onSelfServeCreated
       {step === 'type' && (
         <fieldset className="space-y-3">
           <legend className="mb-2 text-sm font-medium">{t('studio_setup.type_question')}</legend>
+          {/* The field is fixed after sign-up (owner, 23 Dec 2026); going back a step here still changes it. */}
+          <p className="text-sm text-gray-700">{t('studio_setup.type_fixed')}</p>
           <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
             {fieldOptions.map(({ id: vertical, name, hint }) => (
               <label
@@ -588,7 +614,13 @@ export function OperatorOnboardingWizard({ mode = 'operator', onSelfServeCreated
         </fieldset>
       )}
 
-      {step === 'payments' && (
+      {step === 'payments' && cardOnboarding && (
+        <section className="space-y-6">
+          <CardPaymentsWayChoice wantsCards={wantsCards} onChange={setWantsCards} />
+        </section>
+      )}
+
+      {step === 'payments' && !cardOnboarding && (
         <section className="space-y-6">
           <PaymentProviderChoice
             idPrefix="ss"
@@ -733,8 +765,17 @@ export function OperatorOnboardingWizard({ mode = 'operator', onSelfServeCreated
             <ReviewRow label={t('studio_setup.language')} value={form.languageDefault === 'he' ? 'עברית' : 'English'} />
             <ReviewRow label={t('studio_setup.step_type')} value={fieldOptions.find((o) => o.id === form.vertical)?.name ?? t(`studio_setup.vertical_${form.vertical}`)} />
             <ReviewRow label={t('settings.business.flow_legend')} value={t(`settings.business.flow_${form.paymentFlow}`)} />
-            <ReviewRow label={t('studio_setup.payment_question')} value={paymentLabel(form.paymentProvider)} />
-            <ReviewRow label={t('studio_setup.invoicing_question')} value={invoicingLabel(form.invoicingProvider)} />
+            {cardOnboarding ? (
+              <ReviewRow
+                label={t('card_payments.wizard_question')}
+                value={t(wantsCards ? 'card_payments.review_with_cards' : 'card_payments.ways_title')}
+              />
+            ) : (
+              <>
+                <ReviewRow label={t('studio_setup.payment_question')} value={paymentLabel(form.paymentProvider)} />
+                <ReviewRow label={t('studio_setup.invoicing_question')} value={invoicingLabel(form.invoicingProvider)} />
+              </>
+            )}
             {!selfServe && <ReviewRow label={t('studio_setup.owner_email')} value={form.ownerEmail.trim()} ltr />}
             {businessEmail.trim() && <ReviewRow label={t('studio_setup.business_email')} value={businessEmail.trim()} ltr />}
           </dl>

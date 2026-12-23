@@ -349,6 +349,7 @@
       <a href="#editions" data-he="לפי תחום" data-en="By field">לפי תחום</a>
       <a href="#pricing" data-he="מחיר" data-en="Price">מחיר</a>
       <a href="#faq" data-he="שאלות" data-en="FAQ">שאלות</a>
+      <a href="/blog" data-he-href="/blog" data-en-href="/en/blog" data-he="בלוג" data-en="Blog">בלוג</a>
     </div>
     <div class="nav-cta">
       <div class="lang-toggle">
@@ -839,6 +840,9 @@ function setLang(lang, remember){
   document.querySelectorAll('[data-he]').forEach(el=>{
     const val = isHe ? el.getAttribute('data-he') : el.getAttribute('data-en');
     if(val!==null) el.innerHTML = val;
+  });
+  document.querySelectorAll('[data-he-href]').forEach(el=>{
+    el.setAttribute('href', el.getAttribute(isHe ? 'data-he-href' : 'data-en-href'));
   });
   const desc = document.querySelector('meta[name="description"]');
   const d = desc && desc.getAttribute(isHe ? 'data-he-content' : 'data-en-content');

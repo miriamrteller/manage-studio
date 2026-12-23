@@ -115,7 +115,36 @@ by itself an hour later once the extra full test has passed.
 | **Release now** | Run → **Start all waiting jobs** → tick **production-release-window** → **I understand the consequences, start deploying**. Deploys at once. |
 | **Stop it** | Run → **Cancel workflow**. Nothing changes; the next green merge brings a new release. |
 
-The issue closes by itself with the outcome (live / stopped / failed).
+The issue closes by itself with the outcome (live / stopped / failed /
+included in a newer release that is already live).
+
+### Release queue (23 Dec 2026)
+
+Every merge starts its own release at once: its issue, its full test and its
+hour all count from when CI on `main` went green, even while an earlier release
+is still waiting. Only the last step queues:
+
+- **One deploy at a time.** The `deploy` job alone is in the
+  `supabase-deploy-prod` queue, shared with prod-task, prod-functions-cleanup
+  and rotate-secrets (prod). Its `wait-turn` job first waits until none of those
+  is waiting or running and no other release is deploying or queued ahead
+  (`scripts/ci/release-queue.mjs wait-turn`). So a release never replaces a
+  pending prod-task, and releases go out first come, first served.
+- **Never backwards.** Right before deploying, a release already contained in
+  what is live (a newer release went first, e.g. released early) is skipped,
+  and its issue says "Included in release abc1234".
+- **One commit per release.** Database, functions and web app still come from
+  the same commit, in the same job.
+- **Stop stops only that release.** Its changes are still in the next one, so
+  the next release's issue lists "Includes changes from a release you stopped".
+  If a release is stopped after a later issue was written, that later issue gets
+  a comment and waits 15 minutes before deploying, so it can be stopped too.
+- **What is waiting.** Each issue lists the other releases still waiting; all
+  open "Release … goes live at" issues are the queue.
+
+Small race left (same as before, much less likely): a prod-task started in the
+seconds between `wait-turn` passing and the deploy queuing replaces that pending
+deploy, which then shows as stopped in the next release's issue.
 
 **One-time setup (owner):** GitHub repo → **Settings** → **Environments** →
 **New environment** → name `production-release-window` → **Configure environment**
@@ -212,6 +241,15 @@ with "Max number of functions reached". To clear them:
 3. Run it again with `delete` set to those names (comma-separated). It refuses
    any name that is in the repo on main or not on dev, and deletes nothing then.
 4. Re-run deploy-dev.
+
+Seen on 23 Dec 2026: at exactly 100 functions, deploys were refused too, even
+when they added nothing new. Keep the repo below 100.
+
+Prod has the same route: **prod-functions-cleanup** (same list-first, exact
+names, refuses anything in the repo; same queue as deploy-prod and
+prod-task). Deleting on live is the owner's call. Run it with names only after
+the owner's yes, and only once the web build that no longer calls the function
+is live.
 
 ## Secrets: who holds what
 

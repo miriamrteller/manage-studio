@@ -2,7 +2,9 @@
   "base": {
     "footer": {
       "copyright": "© {year} {schoolName}. כל הזכויות שמורות.",
-      "automated_notice": "המייל נשלח אוטומטית מ{schoolName}. אפשר להשיב אליו כדי לפנות לסטודיו."
+      "automated_notice": "המייל נשלח אוטומטית מ{schoolName}. אפשר להשיב אליו כדי לפנות לסטודיו.",
+      "powered_by": "מופעל על ידי OpalSwift",
+      "powered_by_logo_alt": "הלוגו של OpalSwift"
     }
   },
   "otp": {
@@ -69,20 +71,12 @@
     "intro_overdue": "רק תזכורת קטנה לגבי התשלום של {amount} ל{schoolName}."
   },
   "class_cancellation": {
-    "preview": "הודעת ביטול כיתה - {schoolName}",
-    "heading": "הודעת ביטול כיתה",
+    "subject": "המקום שלכם ב{className}",
+    "preview": "לגבי המקום שלכם ב{className}",
     "greeting": "שלום {recipientName},",
-    "announcement": "אנחנו מצטערים להודיע לך שהכיתה {className} בוטלה.",
-    "cancellation_reason_label": "סיבה:",
-    "cancellation_reason_value": "{cancellationReason}",
-    "effective_date_label": "תאריך כניסה לתוקף:",
-    "effective_date_value": "{effectiveDate}",
-    "what_happens_next": "מה קורה הלאה:",
-    "refund_policy": "החזרי כספיים מלאים עבור כיתות שלא שימשו עובדו באופן אוטומטי והם צריכים להופיע בחשבונך תוך 3-5 ימי עבודה.",
-    "enrollment_options": "אפשרויות כיתה אלטרנטיביות:",
-    "contact_support": "אם אתה רוצה לדון בכיתות חלופיות או יש לך שאלות כלשהן, אנא צור קשר עם הצוות שלנו.",
-    "cta_button": "צפה בכיתות חלופיות",
-    "sorry_message": "אנחנו מתנצלים על כל אי-נוחות שאולי גרמנו."
+    "announcement": "המקום שלכם ב{className} הסתיים.",
+    "cancellation_reason_label": "הסיבה:",
+    "contact_note": "נשמח לראות אתכם, אז אם תרצו להצטרף, פשוט השיבו למייל או הירשמו שוב. נראה לכם שהמייל הגיע בטעות, או שכבר שילמתם? השיבו ונסדר את זה."
   },
   "waiting_list_offer": {
     "preview": "מקום הזדמן בדיוק! - {schoolName}",

@@ -2,7 +2,10 @@
  * Time formatting for HH:MM strings with locale support
  */
 export declare function formatTime(time: string, locale?: string): string;
-/** The Intl locale for an app language ("he", "en") or a locale already ("he-IL", "en-GB"). */
+/**
+ * The Intl locale for an app language ("he", "en") or a locale already ("he-IL", "en-GB").
+ * Each language's locale is in the language list; anything unknown gets Hebrew's, the studios' default.
+ */
 export declare function localeFor(languageOrLocale: string | null | undefined): string;
 /** The only money formatter: amounts are always in minor units (agorot for ILS). */
 export declare function formatCurrency(amountMinor: number, currency?: string, languageOrLocale?: string | null | undefined): string;

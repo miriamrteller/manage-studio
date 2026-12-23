@@ -101,6 +101,21 @@ export const APP_PAGES: Record<string, AppPage> = {
     ]
    },
    {
+    "part": "Card payments home card",
+    "en": [
+     "Card payments: finish your card account",
+     "Card payments: what happens next",
+     "You asked for card payments. Fill in a few details to open your card account with UPay.",
+     "Fill in the details"
+    ],
+    "he": [
+     "תשלום באשראי: להשלים את חשבון הסליקה",
+     "תשלום באשראי: מה הלאה",
+     "ביקשת לקבל תשלום באשראי. ממלאים כמה פרטים כדי לפתוח חשבון סליקה ב־UPay.",
+     "למילוי הפרטים"
+    ]
+   },
+   {
     "part": "Finance health card",
     "en": [
      "Connection status",
@@ -261,6 +276,72 @@ export const APP_PAGES: Record<string, AppPage> = {
     ]
    },
    {
+    "part": "Card payments waiting",
+    "en": [
+     "Your details are with UPay. Until card payments are on, take cash, cheque, Bit and bank transfer as usual.",
+     "Next, UPay finishes opening your card account. UPay may phone you, probably in Hebrew. UPay's website says joining includes:",
+     "uploading your business documents (which ones depends on your type of business)",
+     "signing a digital contract",
+     "a short online meeting to check your ID",
+     "UPay's website also says that once this is done, card money reaches your bank the day after each sale.",
+     "UPay phone",
+     "Sunday to Thursday 08:30 to 17:00.",
+     "WhatsApp",
+     "Sunday to Thursday 08:30 to 16:00, Friday until 13:00.",
+     "Message UPay on WhatsApp",
+     "Opens WhatsApp with a message about your application. You can read and change it before sending.",
+     "UPay approved me: turn on cards",
+     "Adds card payment to your clients' payment pages."
+    ],
+    "he": [
+     "הפרטים שלך אצל UPay. עד שהאשראי פעיל, ממשיכים לקבל מזומן, צ׳ק, ביט והעברה בנקאית כרגיל.",
+     "השלב הבא: UPay משלימים את פתיחת חשבון הסליקה שלך. ייתכן שנציג של UPay יתקשר, כנראה בעברית. לפי האתר של UPay, ההצטרפות כוללת:",
+     "העלאת מסמכי העסק (אילו מסמכים, תלוי בסוג העסק)",
+     "חתימה על חוזה דיגיטלי",
+     "פגישה מקוונת קצרה לזיהוי",
+     "עוד כתוב באתר של UPay שאחרי שכל זה הושלם, הכסף מעסקאות האשראי מגיע לבנק יום אחרי כל עסקה.",
+     "הטלפון של UPay",
+     "א׳–ה׳ 08:30–17:00.",
+     "וואטסאפ",
+     "א׳–ה׳ 08:30–16:00, שישי עד 13:00.",
+     "הודעה ל־UPay בוואטסאפ",
+     "פותח וואטסאפ עם הודעה על הבקשה שלך. אפשר לקרוא ולשנות אותה לפני השליחה.",
+     "UPay אישרו אותי: להפעיל אשראי",
+     "מוסיף תשלום באשראי לדפי התשלום של הלקוחות."
+    ]
+   },
+   {
+    "part": "Card payments settings card",
+    "en": [
+     "Card payments",
+     "Take card payments online. UPay opens the card account in your business's name.",
+     "Not set up yet",
+     "You fill in a few details, and UPay finishes opening your account.",
+     "Add card payments",
+     "Waiting for your details",
+     "Fill in the details below to open your card account. Until card payments are on, take cash, cheque, Bit and bank transfer as usual.",
+     "Card payments aren't open for your studio yet.",
+     "Not now",
+     "Waiting for UPay",
+     "On",
+     "Clients can pay by card on your payment pages."
+    ],
+    "he": [
+     "תשלום באשראי",
+     "לקבל תשלום בכרטיס אשראי באונליין. UPay פותחים את חשבון הסליקה על שם העסק שלך.",
+     "עדיין לא הופעל",
+     "ממלאים כמה פרטים, ו־UPay משלימים את פתיחת החשבון.",
+     "הוספת תשלום באשראי",
+     "ממתין לפרטים שלך",
+     "ממלאים את הפרטים כאן כדי לפתוח את חשבון הסליקה. עד שהאשראי פעיל, ממשיכים לקבל מזומן, צ׳ק, ביט והעברה בנקאית כרגיל.",
+     "תשלום בכרטיס עדיין לא פתוח לעסק שלכם.",
+     "לא עכשיו",
+     "ממתינים ל־UPay",
+     "פעיל",
+     "הלקוחות יכולים לשלם באשראי בדפי התשלום שלך."
+    ]
+   },
+   {
     "part": "Overview stats grid",
     "en": [
      "Enrolments this season",
@@ -347,6 +428,15 @@ export const APP_PAGES: Record<string, AppPage> = {
      "תאריך התשלום",
      "עבור מה (לא חובה)",
      "בחרו מי שילם, או הוסיפו מישהו שלא ברשימה."
+    ]
+   },
+   {
+    "part": "Powered by takbull",
+    "en": [
+     "Card payments and receipts powered by Takbull"
+    ],
+    "he": [
+     "תשלומי כרטיס וקבלות מופעלים על ידי Takbull"
     ]
    },
    {
@@ -8415,6 +8505,17 @@ export const APP_PAGES: Record<string, AppPage> = {
      "עדיין יש לכם הרשמות פעילות (…). הן נשארות כמות שהן וממשיכות להיגבות; רק דפי השיעורים מוסתרים.",
      "השמירה לא הצליחה. נסו שוב."
     ]
+   },
+   {
+    "part": "Business field setting",
+    "en": [
+     "Your field",
+     "Your field is fixed once you've signed up. For a different kind of business, open another account with a different email address."
+    ],
+    "he": [
+     "התחום שלכם",
+     "תחום העיסוק נקבע בהרשמה ואי אפשר לשנות אותו. לעסק מסוג אחר אפשר לפתוח חשבון נוסף עם כתובת אימייל אחרת."
+    ]
    }
   ]
  },
@@ -9066,42 +9167,33 @@ export const APP_PAGES: Record<string, AppPage> = {
     ]
    },
    {
-    "part": "Takbull open account form",
+    "part": "Card payments settings card",
     "en": [
-     "Some details are missing or don't look right. They're marked in red.",
-     "Couldn't open the account with Takbull. Try again.",
-     "Your Takbull account is open. Your studio now takes payments and issues invoices through Takbull.",
-     "Open my Takbull account (testing)",
-     "Your studio's Takbull account was opened on ….",
-     "Business type",
-     "Choose…",
-     "Dev website only. OpalSwift opens your studio's own Takbull account, so card payments go straight to your bank account. When it's open, your studio's payments …",
-     "Takbull can only open card payments for a registered business (exempt dealer, authorised dealer or company). You can update your business status in Settings → …",
-     "Your business email. You'll use it to sign in to Takbull.",
-     "Choose a password for your Takbull login: at least 8 characters, with upper and lower case letters, a number and a symbol.",
-     "The password needs at least 8 characters, with upper and lower case letters, a number and a symbol.",
-     "Bank account for your card payments",
-     "We pass your password, ID number and bank details to Takbull to open the account. OpalSwift doesn't keep them.",
-     "Details we filled in for you",
-     "Open my Takbull account"
+     "Card payments",
+     "Take card payments online. UPay opens the card account in your business's name.",
+     "Not set up yet",
+     "You fill in a few details, and UPay finishes opening your account.",
+     "Add card payments",
+     "Waiting for your details",
+     "Fill in the details below to open your card account. Until card payments are on, take cash, cheque, Bit and bank transfer as usual.",
+     "Card payments aren't open for your studio yet.",
+     "Not now",
+     "Waiting for UPay",
+     "Clients can pay by card on your payment pages."
     ],
     "he": [
-     "חסרים פרטים או שחלק מהם לא נראים תקינים. הם מסומנים באדום.",
-     "לא הצלחנו לפתוח את החשבון ב-Takbull. כדאי לנסות שוב.",
-     "חשבון ה-Takbull שלך פתוח. מעכשיו הסטודיו גובה תשלומים ומפיק חשבוניות דרך Takbull.",
-     "פתיחת חשבון Takbull שלי (בדיקה)",
-     "חשבון ה-Takbull של הסטודיו נפתח ב-….",
-     "סוג העסק",
-     "בחירה…",
-     "באתר הפיתוח בלבד. OpalSwift פותחת לסטודיו שלך חשבון Takbull משלו, כך שתשלומים בכרטיס נכנסים ישירות לחשבון הבנק שלך. אחרי הפתיחה, התשלומים והחשבוניות של הסטודיו…",
-     "Takbull פותחת סליקת כרטיסים רק לעסק רשום (עוסק פטור, עוסק מורשה או חברה). אפשר לעדכן את סטטוס העסק בהגדרות ← משפטי.",
-     "האימייל העסקי שלך. איתו נכנסים ל-Takbull.",
-     "בחרו סיסמה לכניסה ל-Takbull: לפחות 8 תווים, עם אותיות גדולות וקטנות באנגלית, ספרה וסימן.",
-     "הסיסמה צריכה לפחות 8 תווים, עם אותיות גדולות וקטנות באנגלית, ספרה וסימן.",
-     "חשבון הבנק לתשלומים בכרטיס",
-     "אנחנו מעבירים את הסיסמה, מספר תעודת הזהות ופרטי הבנק ל-Takbull כדי לפתוח את החשבון. OpalSwift לא שומרת אותם.",
-     "פרטים שמילאנו בשבילך",
-     "פתיחת חשבון Takbull"
+     "תשלום באשראי",
+     "לקבל תשלום בכרטיס אשראי באונליין. UPay פותחים את חשבון הסליקה על שם העסק שלך.",
+     "עדיין לא הופעל",
+     "ממלאים כמה פרטים, ו־UPay משלימים את פתיחת החשבון.",
+     "הוספת תשלום באשראי",
+     "ממתין לפרטים שלך",
+     "ממלאים את הפרטים כאן כדי לפתוח את חשבון הסליקה. עד שהאשראי פעיל, ממשיכים לקבל מזומן, צ׳ק, ביט והעברה בנקאית כרגיל.",
+     "תשלום בכרטיס עדיין לא פתוח לעסק שלכם.",
+     "לא עכשיו",
+     "ממתינים ל־UPay",
+     "פעיל",
+     "הלקוחות יכולים לשלם באשראי בדפי התשלום שלך."
     ]
    },
    {
@@ -9121,6 +9213,50 @@ export const APP_PAGES: Record<string, AppPage> = {
      "בקרוב",
      "OpalSwift עדיין לא גובה תשלום חודשי דרך YPay. לחוג חודשי בחרו תשלום בסטודיו.",
      "אפשר להחליף את ספק התשלומים עד התשלום הראשון. אחרי זה, החלפה דורשת פנייה לתמיכה של OpalSwift."
+    ]
+   },
+   {
+    "part": "Powered by takbull",
+    "en": [
+     "Card payments and receipts powered by Takbull"
+    ],
+    "he": [
+     "תשלומי כרטיס וקבלות מופעלים על ידי Takbull"
+    ]
+   },
+   {
+    "part": "Card payments waiting",
+    "en": [
+     "Your details are with UPay. Until card payments are on, take cash, cheque, Bit and bank transfer as usual.",
+     "Next, UPay finishes opening your card account. UPay may phone you, probably in Hebrew. UPay's website says joining includes:",
+     "uploading your business documents (which ones depends on your type of business)",
+     "signing a digital contract",
+     "a short online meeting to check your ID",
+     "UPay's website also says that once this is done, card money reaches your bank the day after each sale.",
+     "UPay phone",
+     "Sunday to Thursday 08:30 to 17:00.",
+     "WhatsApp",
+     "Sunday to Thursday 08:30 to 16:00, Friday until 13:00.",
+     "Message UPay on WhatsApp",
+     "Opens WhatsApp with a message about your application. You can read and change it before sending.",
+     "UPay approved me: turn on cards",
+     "Adds card payment to your clients' payment pages."
+    ],
+    "he": [
+     "הפרטים שלך אצל UPay. עד שהאשראי פעיל, ממשיכים לקבל מזומן, צ׳ק, ביט והעברה בנקאית כרגיל.",
+     "השלב הבא: UPay משלימים את פתיחת חשבון הסליקה שלך. ייתכן שנציג של UPay יתקשר, כנראה בעברית. לפי האתר של UPay, ההצטרפות כוללת:",
+     "העלאת מסמכי העסק (אילו מסמכים, תלוי בסוג העסק)",
+     "חתימה על חוזה דיגיטלי",
+     "פגישה מקוונת קצרה לזיהוי",
+     "עוד כתוב באתר של UPay שאחרי שכל זה הושלם, הכסף מעסקאות האשראי מגיע לבנק יום אחרי כל עסקה.",
+     "הטלפון של UPay",
+     "א׳–ה׳ 08:30–17:00.",
+     "וואטסאפ",
+     "א׳–ה׳ 08:30–16:00, שישי עד 13:00.",
+     "הודעה ל־UPay בוואטסאפ",
+     "פותח וואטסאפ עם הודעה על הבקשה שלך. אפשר לקרוא ולשנות אותה לפני השליחה.",
+     "UPay אישרו אותי: להפעיל אשראי",
+     "מוסיף תשלום באשראי לדפי התשלום של הלקוחות."
     ]
    }
   ]
@@ -9887,42 +10023,33 @@ export const APP_PAGES: Record<string, AppPage> = {
     ]
    },
    {
-    "part": "Takbull open account form",
+    "part": "Card payments settings card",
     "en": [
-     "Some details are missing or don't look right. They're marked in red.",
-     "Couldn't open the account with Takbull. Try again.",
-     "Your Takbull account is open. Your studio now takes payments and issues invoices through Takbull.",
-     "Open my Takbull account (testing)",
-     "Your studio's Takbull account was opened on ….",
-     "Business type",
-     "Choose…",
-     "Dev website only. OpalSwift opens your studio's own Takbull account, so card payments go straight to your bank account. When it's open, your studio's payments …",
-     "Takbull can only open card payments for a registered business (exempt dealer, authorised dealer or company). You can update your business status in Settings → …",
-     "Your business email. You'll use it to sign in to Takbull.",
-     "Choose a password for your Takbull login: at least 8 characters, with upper and lower case letters, a number and a symbol.",
-     "The password needs at least 8 characters, with upper and lower case letters, a number and a symbol.",
-     "Bank account for your card payments",
-     "We pass your password, ID number and bank details to Takbull to open the account. OpalSwift doesn't keep them.",
-     "Details we filled in for you",
-     "Open my Takbull account"
+     "Card payments",
+     "Take card payments online. UPay opens the card account in your business's name.",
+     "Not set up yet",
+     "You fill in a few details, and UPay finishes opening your account.",
+     "Add card payments",
+     "Waiting for your details",
+     "Fill in the details below to open your card account. Until card payments are on, take cash, cheque, Bit and bank transfer as usual.",
+     "Card payments aren't open for your studio yet.",
+     "Not now",
+     "Waiting for UPay",
+     "Clients can pay by card on your payment pages."
     ],
     "he": [
-     "חסרים פרטים או שחלק מהם לא נראים תקינים. הם מסומנים באדום.",
-     "לא הצלחנו לפתוח את החשבון ב-Takbull. כדאי לנסות שוב.",
-     "חשבון ה-Takbull שלך פתוח. מעכשיו הסטודיו גובה תשלומים ומפיק חשבוניות דרך Takbull.",
-     "פתיחת חשבון Takbull שלי (בדיקה)",
-     "חשבון ה-Takbull של הסטודיו נפתח ב-….",
-     "סוג העסק",
-     "בחירה…",
-     "באתר הפיתוח בלבד. OpalSwift פותחת לסטודיו שלך חשבון Takbull משלו, כך שתשלומים בכרטיס נכנסים ישירות לחשבון הבנק שלך. אחרי הפתיחה, התשלומים והחשבוניות של הסטודיו…",
-     "Takbull פותחת סליקת כרטיסים רק לעסק רשום (עוסק פטור, עוסק מורשה או חברה). אפשר לעדכן את סטטוס העסק בהגדרות ← משפטי.",
-     "האימייל העסקי שלך. איתו נכנסים ל-Takbull.",
-     "בחרו סיסמה לכניסה ל-Takbull: לפחות 8 תווים, עם אותיות גדולות וקטנות באנגלית, ספרה וסימן.",
-     "הסיסמה צריכה לפחות 8 תווים, עם אותיות גדולות וקטנות באנגלית, ספרה וסימן.",
-     "חשבון הבנק לתשלומים בכרטיס",
-     "אנחנו מעבירים את הסיסמה, מספר תעודת הזהות ופרטי הבנק ל-Takbull כדי לפתוח את החשבון. OpalSwift לא שומרת אותם.",
-     "פרטים שמילאנו בשבילך",
-     "פתיחת חשבון Takbull"
+     "תשלום באשראי",
+     "לקבל תשלום בכרטיס אשראי באונליין. UPay פותחים את חשבון הסליקה על שם העסק שלך.",
+     "עדיין לא הופעל",
+     "ממלאים כמה פרטים, ו־UPay משלימים את פתיחת החשבון.",
+     "הוספת תשלום באשראי",
+     "ממתין לפרטים שלך",
+     "ממלאים את הפרטים כאן כדי לפתוח את חשבון הסליקה. עד שהאשראי פעיל, ממשיכים לקבל מזומן, צ׳ק, ביט והעברה בנקאית כרגיל.",
+     "תשלום בכרטיס עדיין לא פתוח לעסק שלכם.",
+     "לא עכשיו",
+     "ממתינים ל־UPay",
+     "פעיל",
+     "הלקוחות יכולים לשלם באשראי בדפי התשלום שלך."
     ]
    },
    {
@@ -9942,6 +10069,50 @@ export const APP_PAGES: Record<string, AppPage> = {
      "בקרוב",
      "OpalSwift עדיין לא גובה תשלום חודשי דרך YPay. לחוג חודשי בחרו תשלום בסטודיו.",
      "אפשר להחליף את ספק התשלומים עד התשלום הראשון. אחרי זה, החלפה דורשת פנייה לתמיכה של OpalSwift."
+    ]
+   },
+   {
+    "part": "Powered by takbull",
+    "en": [
+     "Card payments and receipts powered by Takbull"
+    ],
+    "he": [
+     "תשלומי כרטיס וקבלות מופעלים על ידי Takbull"
+    ]
+   },
+   {
+    "part": "Card payments waiting",
+    "en": [
+     "Your details are with UPay. Until card payments are on, take cash, cheque, Bit and bank transfer as usual.",
+     "Next, UPay finishes opening your card account. UPay may phone you, probably in Hebrew. UPay's website says joining includes:",
+     "uploading your business documents (which ones depends on your type of business)",
+     "signing a digital contract",
+     "a short online meeting to check your ID",
+     "UPay's website also says that once this is done, card money reaches your bank the day after each sale.",
+     "UPay phone",
+     "Sunday to Thursday 08:30 to 17:00.",
+     "WhatsApp",
+     "Sunday to Thursday 08:30 to 16:00, Friday until 13:00.",
+     "Message UPay on WhatsApp",
+     "Opens WhatsApp with a message about your application. You can read and change it before sending.",
+     "UPay approved me: turn on cards",
+     "Adds card payment to your clients' payment pages."
+    ],
+    "he": [
+     "הפרטים שלך אצל UPay. עד שהאשראי פעיל, ממשיכים לקבל מזומן, צ׳ק, ביט והעברה בנקאית כרגיל.",
+     "השלב הבא: UPay משלימים את פתיחת חשבון הסליקה שלך. ייתכן שנציג של UPay יתקשר, כנראה בעברית. לפי האתר של UPay, ההצטרפות כוללת:",
+     "העלאת מסמכי העסק (אילו מסמכים, תלוי בסוג העסק)",
+     "חתימה על חוזה דיגיטלי",
+     "פגישה מקוונת קצרה לזיהוי",
+     "עוד כתוב באתר של UPay שאחרי שכל זה הושלם, הכסף מעסקאות האשראי מגיע לבנק יום אחרי כל עסקה.",
+     "הטלפון של UPay",
+     "א׳–ה׳ 08:30–17:00.",
+     "וואטסאפ",
+     "א׳–ה׳ 08:30–16:00, שישי עד 13:00.",
+     "הודעה ל־UPay בוואטסאפ",
+     "פותח וואטסאפ עם הודעה על הבקשה שלך. אפשר לקרוא ולשנות אותה לפני השליחה.",
+     "UPay אישרו אותי: להפעיל אשראי",
+     "מוסיף תשלום באשראי לדפי התשלום של הלקוחות."
     ]
    }
   ]
@@ -10520,9 +10691,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "This email address belongs to the studio, so it isn't saved as an enquiry. Please send it from a different email address.",
      "Please check the highlighted questions.",
      "Please complete the security check.",
-     "News and offers (optional)",
-     "Powered by OpalSwift",
-     "(opens in a new tab)"
+     "News and offers (optional)"
     ],
     "he": [
      "תודה!",
@@ -10543,9 +10712,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "כתובת המייל הזו שייכת לסטודיו, ולכן היא לא נשמרת כפנייה. אפשר לשלוח עם כתובת מייל אחרת.",
      "נא לבדוק את השאלות המסומנות.",
      "יש להשלים את בדיקת האבטחה.",
-     "עדכונים והצעות (רשות)",
-     "מופעל על ידי OpalSwift",
-     "(נפתח בכרטיסייה חדשה)"
+     "עדכונים והצעות (רשות)"
     ]
    },
    {
@@ -10556,6 +10723,20 @@ export const APP_PAGES: Record<string, AppPage> = {
     ],
     "he": [
      "אנו משתמשים בפרטים שלכם רק לטיפול בפנייה ובהרשמה."
+    ]
+   },
+   {
+    "part": "Powered by opal swift",
+    "shared": true,
+    "en": [
+     "OpalSwift logo",
+     "Powered by OpalSwift",
+     "(opens in a new tab)"
+    ],
+    "he": [
+     "הלוגו של OpalSwift",
+     "מופעל על ידי OpalSwift",
+     "(נפתח בכרטיסייה חדשה)"
     ]
    },
    {
@@ -10599,8 +10780,9 @@ export const APP_PAGES: Record<string, AppPage> = {
      "We couldn't load the contract. Please refresh the page and try again.",
      "Could not load the form. Please refresh the page and try again.",
      "Could not confirm reading. Please try scrolling again.",
+     "This form is for a child. Please add the child's name and date of birth below, tick that you are their parent or guardian, then sign again.",
+     "Some details were not accepted. They are marked below. Please check them and sign again.",
      "This studio isn't ready to collect signatures yet. Please try again later or contact the studio.",
-     "Some details were not accepted. Please check them and try again.",
      "These details are correct",
      "A parent or guardian must sign",
      "… is under 18. Israeli law requires a parent or legal guardian to sign the form. Please ask a parent or guardian to log in and complete the enrolment.",
@@ -10621,10 +10803,11 @@ export const APP_PAGES: Record<string, AppPage> = {
      "לא הצלחנו לטעון את החוזה. נא לרענן את הדף ולנסות שוב.",
      "לא הצלחנו לטעון את הטופס. נא לרענן את העמוד ולנסות שוב.",
      "לא הצלחנו לאשר שהטופס נקרא. נסו לגלול אותו שוב.",
+     "הטופס הזה הוא עבור ילד או ילדה. נא להוסיף למטה את השם ותאריך הלידה, לסמן שאתם ההורה או האפוטרופוס, ולחתום שוב.",
+     "חלק מהפרטים לא התקבלו. הם מסומנים למטה. נא לבדוק אותם ולחתום שוב.",
      "הסטודיו עדיין לא מוכן לקבל חתימות. נסו שוב מאוחר יותר או פנו לסטודיו.",
-     "חלק מהפרטים לא התקבלו. נא לבדוק אותם ולנסות שוב.",
-     "הפרטים נכונים",
      "משהו השתבש. נסו שוב.",
+     "הפרטים נכונים",
      "נדרשת חתימת הורה או אפוטרופוס",
      "… מתחת לגיל 18. על פי חוק, הורה או אפוטרופוס חוקי צריך לחתום על הטופס. אנא בקשו מהורה להתחבר ולהשלים את ההרשמה.",
      "הטופס הזה בעברית: הסטודיו עוד לא הוסיף גרסה באנגלית.",
@@ -10855,9 +11038,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "Something went wrong sending your enquiry. Please try again.",
      "Please add a valid email address so the studio can reply to you.",
      "Please check the highlighted questions.",
-     "News and offers (optional)",
-     "Powered by OpalSwift",
-     "(opens in a new tab)"
+     "News and offers (optional)"
     ],
     "he": [
      "תודה!",
@@ -10875,7 +11056,19 @@ export const APP_PAGES: Record<string, AppPage> = {
      "משהו השתבש בשליחת הפנייה. נסו שוב.",
      "צריך להוסיף כתובת מייל תקינה, כדי שהסטודיו יוכל לחזור אליכם.",
      "נא לבדוק את השאלות המסומנות.",
-     "עדכונים והצעות (רשות)",
+     "עדכונים והצעות (רשות)"
+    ]
+   },
+   {
+    "part": "Powered by opal swift",
+    "shared": true,
+    "en": [
+     "OpalSwift logo",
+     "Powered by OpalSwift",
+     "(opens in a new tab)"
+    ],
+    "he": [
+     "הלוגו של OpalSwift",
      "מופעל על ידי OpalSwift",
      "(נפתח בכרטיסייה חדשה)"
     ]
@@ -10921,10 +11114,11 @@ export const APP_PAGES: Record<string, AppPage> = {
      "We couldn't load the contract. Please refresh the page and try again.",
      "Could not load the form. Please refresh the page and try again.",
      "Could not confirm reading. Please try scrolling again.",
+     "This form is for a child. Please add the child's name and date of birth below, tick that you are their parent or guardian, then sign again.",
+     "Some details were not accepted. They are marked below. Please check them and sign again.",
      "This studio isn't ready to collect signatures yet. Please try again later or contact the studio.",
-     "Some details were not accepted. Please check them and try again.",
-     "These details are correct",
      "Something went wrong. Please try again.",
+     "These details are correct",
      "A parent or guardian must sign",
      "… is under 18. Israeli law requires a parent or legal guardian to sign the form. Please ask a parent or guardian to log in and complete the enrolment.",
      "This form is in Hebrew: the studio hasn't added an English version.",
@@ -10944,10 +11138,11 @@ export const APP_PAGES: Record<string, AppPage> = {
      "לא הצלחנו לטעון את החוזה. נא לרענן את הדף ולנסות שוב.",
      "לא הצלחנו לטעון את הטופס. נא לרענן את העמוד ולנסות שוב.",
      "לא הצלחנו לאשר שהטופס נקרא. נסו לגלול אותו שוב.",
+     "הטופס הזה הוא עבור ילד או ילדה. נא להוסיף למטה את השם ותאריך הלידה, לסמן שאתם ההורה או האפוטרופוס, ולחתום שוב.",
+     "חלק מהפרטים לא התקבלו. הם מסומנים למטה. נא לבדוק אותם ולחתום שוב.",
      "הסטודיו עדיין לא מוכן לקבל חתימות. נסו שוב מאוחר יותר או פנו לסטודיו.",
-     "חלק מהפרטים לא התקבלו. נא לבדוק אותם ולנסות שוב.",
-     "הפרטים נכונים",
      "משהו השתבש. נסו שוב.",
+     "הפרטים נכונים",
      "נדרשת חתימת הורה או אפוטרופוס",
      "… מתחת לגיל 18. על פי חוק, הורה או אפוטרופוס חוקי צריך לחתום על הטופס. אנא בקשו מהורה להתחבר ולהשלים את ההרשמה.",
      "הטופס הזה בעברית: הסטודיו עוד לא הוסיף גרסה באנגלית.",
@@ -11850,9 +12045,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "This looks like it was typed by mistake. Please check your name and message, then send again.",
      "This email address belongs to the studio, so it isn't saved as an enquiry. Please send it from a different email address.",
      "Please check the highlighted questions.",
-     "Please complete the security check.",
-     "Powered by OpalSwift",
-     "(opens in a new tab)"
+     "Please complete the security check."
     ],
     "he": [
      "תודה!",
@@ -11872,9 +12065,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "נראה שמשהו הוקלד בטעות. כדאי לבדוק את השם וההודעה ולשלוח שוב.",
      "כתובת המייל הזו שייכת לסטודיו, ולכן היא לא נשמרת כפנייה. אפשר לשלוח עם כתובת מייל אחרת.",
      "נא לבדוק את השאלות המסומנות.",
-     "יש להשלים את בדיקת האבטחה.",
-     "מופעל על ידי OpalSwift",
-     "(נפתח בכרטיסייה חדשה)"
+     "יש להשלים את בדיקת האבטחה."
     ]
    },
    {
@@ -11946,6 +12137,20 @@ export const APP_PAGES: Record<string, AppPage> = {
     ]
    },
    {
+    "part": "Powered by opal swift",
+    "shared": true,
+    "en": [
+     "OpalSwift logo",
+     "Powered by OpalSwift",
+     "(opens in a new tab)"
+    ],
+    "he": [
+     "הלוגו של OpalSwift",
+     "מופעל על ידי OpalSwift",
+     "(נפתח בכרטיסייה חדשה)"
+    ]
+   },
+   {
     "part": "Trial waiver",
     "shared": true,
     "en": [
@@ -11986,8 +12191,9 @@ export const APP_PAGES: Record<string, AppPage> = {
      "We couldn't load the contract. Please refresh the page and try again.",
      "Could not load the form. Please refresh the page and try again.",
      "Could not confirm reading. Please try scrolling again.",
+     "This form is for a child. Please add the child's name and date of birth below, tick that you are their parent or guardian, then sign again.",
+     "Some details were not accepted. They are marked below. Please check them and sign again.",
      "This studio isn't ready to collect signatures yet. Please try again later or contact the studio.",
-     "Some details were not accepted. Please check them and try again.",
      "These details are correct",
      "A parent or guardian must sign",
      "… is under 18. Israeli law requires a parent or legal guardian to sign the form. Please ask a parent or guardian to log in and complete the enrolment.",
@@ -12008,8 +12214,9 @@ export const APP_PAGES: Record<string, AppPage> = {
      "לא הצלחנו לטעון את החוזה. נא לרענן את הדף ולנסות שוב.",
      "לא הצלחנו לטעון את הטופס. נא לרענן את העמוד ולנסות שוב.",
      "לא הצלחנו לאשר שהטופס נקרא. נסו לגלול אותו שוב.",
+     "הטופס הזה הוא עבור ילד או ילדה. נא להוסיף למטה את השם ותאריך הלידה, לסמן שאתם ההורה או האפוטרופוס, ולחתום שוב.",
+     "חלק מהפרטים לא התקבלו. הם מסומנים למטה. נא לבדוק אותם ולחתום שוב.",
      "הסטודיו עדיין לא מוכן לקבל חתימות. נסו שוב מאוחר יותר או פנו לסטודיו.",
-     "חלק מהפרטים לא התקבלו. נא לבדוק אותם ולנסות שוב.",
      "הפרטים נכונים",
      "נדרשת חתימת הורה או אפוטרופוס",
      "… מתחת לגיל 18. על פי חוק, הורה או אפוטרופוס חוקי צריך לחתום על הטופס. אנא בקשו מהורה להתחבר ולהשלים את ההרשמה.",
@@ -12614,8 +12821,9 @@ export const APP_PAGES: Record<string, AppPage> = {
      "We couldn't load the contract. Please refresh the page and try again.",
      "Could not load the form. Please refresh the page and try again.",
      "Could not confirm reading. Please try scrolling again.",
+     "This form is for a child. Please add the child's name and date of birth below, tick that you are their parent or guardian, then sign again.",
+     "Some details were not accepted. They are marked below. Please check them and sign again.",
      "This studio isn't ready to collect signatures yet. Please try again later or contact the studio.",
-     "Some details were not accepted. Please check them and try again.",
      "These details are correct",
      "A parent or guardian must sign",
      "… is under 18. Israeli law requires a parent or legal guardian to sign the form. Please ask a parent or guardian to log in and complete the enrolment.",
@@ -12636,8 +12844,9 @@ export const APP_PAGES: Record<string, AppPage> = {
      "לא הצלחנו לטעון את החוזה. נא לרענן את הדף ולנסות שוב.",
      "לא הצלחנו לטעון את הטופס. נא לרענן את העמוד ולנסות שוב.",
      "לא הצלחנו לאשר שהטופס נקרא. נסו לגלול אותו שוב.",
+     "הטופס הזה הוא עבור ילד או ילדה. נא להוסיף למטה את השם ותאריך הלידה, לסמן שאתם ההורה או האפוטרופוס, ולחתום שוב.",
+     "חלק מהפרטים לא התקבלו. הם מסומנים למטה. נא לבדוק אותם ולחתום שוב.",
      "הסטודיו עדיין לא מוכן לקבל חתימות. נסו שוב מאוחר יותר או פנו לסטודיו.",
-     "חלק מהפרטים לא התקבלו. נא לבדוק אותם ולנסות שוב.",
      "הפרטים נכונים",
      "נדרשת חתימת הורה או אפוטרופוס",
      "… מתחת לגיל 18. על פי חוק, הורה או אפוטרופוס חוקי צריך לחתום על הטופס. אנא בקשו מהורה להתחבר ולהשלים את ההרשמה.",
@@ -13069,7 +13278,8 @@ export const APP_PAGES: Record<string, AppPage> = {
      "We couldn't load the contract. Please refresh the page and try again.",
      "Could not load the form. Please refresh the page and try again.",
      "Could not confirm reading. Please try scrolling again.",
-     "Some details were not accepted. Please check them and try again.",
+     "This form is for a child. Please add the child's name and date of birth below, tick that you are their parent or guardian, then sign again.",
+     "Some details were not accepted. They are marked below. Please check them and sign again.",
      "These details are correct",
      "A parent or guardian must sign",
      "… is under 18. Israeli law requires a parent or legal guardian to sign the form. Please ask a parent or guardian to log in and complete the enrolment.",
@@ -13090,7 +13300,8 @@ export const APP_PAGES: Record<string, AppPage> = {
      "לא הצלחנו לטעון את החוזה. נא לרענן את הדף ולנסות שוב.",
      "לא הצלחנו לטעון את הטופס. נא לרענן את העמוד ולנסות שוב.",
      "לא הצלחנו לאשר שהטופס נקרא. נסו לגלול אותו שוב.",
-     "חלק מהפרטים לא התקבלו. נא לבדוק אותם ולנסות שוב.",
+     "הטופס הזה הוא עבור ילד או ילדה. נא להוסיף למטה את השם ותאריך הלידה, לסמן שאתם ההורה או האפוטרופוס, ולחתום שוב.",
+     "חלק מהפרטים לא התקבלו. הם מסומנים למטה. נא לבדוק אותם ולחתום שוב.",
      "הפרטים נכונים",
      "נדרשת חתימת הורה או אפוטרופוס",
      "… מתחת לגיל 18. על פי חוק, הורה או אפוטרופוס חוקי צריך לחתום על הטופס. אנא בקשו מהורה להתחבר ולהשלים את ההרשמה.",
@@ -13344,10 +13555,11 @@ export const APP_PAGES: Record<string, AppPage> = {
      "We couldn't load the contract. Please refresh the page and try again.",
      "Could not load the form. Please refresh the page and try again.",
      "Could not confirm reading. Please try scrolling again.",
+     "This form is for a child. Please add the child's name and date of birth below, tick that you are their parent or guardian, then sign again.",
+     "Some details were not accepted. They are marked below. Please check them and sign again.",
      "This studio isn't ready to collect signatures yet. Please try again later or contact the studio.",
-     "Some details were not accepted. Please check them and try again.",
-     "These details are correct",
      "Something went wrong. Please try again.",
+     "These details are correct",
      "A parent or guardian must sign",
      "… is under 18. Israeli law requires a parent or legal guardian to sign the form. Please ask a parent or guardian to log in and complete the enrolment.",
      "This form is in Hebrew: the studio hasn't added an English version.",
@@ -13367,10 +13579,11 @@ export const APP_PAGES: Record<string, AppPage> = {
      "לא הצלחנו לטעון את החוזה. נא לרענן את הדף ולנסות שוב.",
      "לא הצלחנו לטעון את הטופס. נא לרענן את העמוד ולנסות שוב.",
      "לא הצלחנו לאשר שהטופס נקרא. נסו לגלול אותו שוב.",
+     "הטופס הזה הוא עבור ילד או ילדה. נא להוסיף למטה את השם ותאריך הלידה, לסמן שאתם ההורה או האפוטרופוס, ולחתום שוב.",
+     "חלק מהפרטים לא התקבלו. הם מסומנים למטה. נא לבדוק אותם ולחתום שוב.",
      "הסטודיו עדיין לא מוכן לקבל חתימות. נסו שוב מאוחר יותר או פנו לסטודיו.",
-     "חלק מהפרטים לא התקבלו. נא לבדוק אותם ולנסות שוב.",
-     "הפרטים נכונים",
      "משהו השתבש. נסו שוב.",
+     "הפרטים נכונים",
      "נדרשת חתימת הורה או אפוטרופוס",
      "… מתחת לגיל 18. על פי חוק, הורה או אפוטרופוס חוקי צריך לחתום על הטופס. אנא בקשו מהורה להתחבר ולהשלים את ההרשמה.",
      "הטופס הזה בעברית: הסטודיו עוד לא הוסיף גרסה באנגלית.",
@@ -13705,9 +13918,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "This email address belongs to the studio, so it isn't saved as an enquiry. Please send it from a different email address.",
      "Please check the highlighted questions.",
      "Please complete the security check.",
-     "News and offers (optional)",
-     "Powered by OpalSwift",
-     "(opens in a new tab)"
+     "News and offers (optional)"
     ],
     "he": [
      "תודה!",
@@ -13728,9 +13939,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "כתובת המייל הזו שייכת לסטודיו, ולכן היא לא נשמרת כפנייה. אפשר לשלוח עם כתובת מייל אחרת.",
      "נא לבדוק את השאלות המסומנות.",
      "יש להשלים את בדיקת האבטחה.",
-     "עדכונים והצעות (רשות)",
-     "מופעל על ידי OpalSwift",
-     "(נפתח בכרטיסייה חדשה)"
+     "עדכונים והצעות (רשות)"
     ]
    },
    {
@@ -13741,6 +13950,20 @@ export const APP_PAGES: Record<string, AppPage> = {
     ],
     "he": [
      "אנו משתמשים בפרטים שלכם רק לטיפול בפנייה ובהרשמה."
+    ]
+   },
+   {
+    "part": "Powered by opal swift",
+    "shared": true,
+    "en": [
+     "OpalSwift logo",
+     "Powered by OpalSwift",
+     "(opens in a new tab)"
+    ],
+    "he": [
+     "הלוגו של OpalSwift",
+     "מופעל על ידי OpalSwift",
+     "(נפתח בכרטיסייה חדשה)"
     ]
    },
    {
@@ -13784,10 +14007,11 @@ export const APP_PAGES: Record<string, AppPage> = {
      "We couldn't load the contract. Please refresh the page and try again.",
      "Could not load the form. Please refresh the page and try again.",
      "Could not confirm reading. Please try scrolling again.",
+     "This form is for a child. Please add the child's name and date of birth below, tick that you are their parent or guardian, then sign again.",
+     "Some details were not accepted. They are marked below. Please check them and sign again.",
      "This studio isn't ready to collect signatures yet. Please try again later or contact the studio.",
-     "Some details were not accepted. Please check them and try again.",
-     "These details are correct",
      "Something went wrong. Please try again.",
+     "These details are correct",
      "A parent or guardian must sign",
      "… is under 18. Israeli law requires a parent or legal guardian to sign the form. Please ask a parent or guardian to log in and complete the enrolment.",
      "This form is in Hebrew: the studio hasn't added an English version.",
@@ -13807,10 +14031,11 @@ export const APP_PAGES: Record<string, AppPage> = {
      "לא הצלחנו לטעון את החוזה. נא לרענן את הדף ולנסות שוב.",
      "לא הצלחנו לטעון את הטופס. נא לרענן את העמוד ולנסות שוב.",
      "לא הצלחנו לאשר שהטופס נקרא. נסו לגלול אותו שוב.",
+     "הטופס הזה הוא עבור ילד או ילדה. נא להוסיף למטה את השם ותאריך הלידה, לסמן שאתם ההורה או האפוטרופוס, ולחתום שוב.",
+     "חלק מהפרטים לא התקבלו. הם מסומנים למטה. נא לבדוק אותם ולחתום שוב.",
      "הסטודיו עדיין לא מוכן לקבל חתימות. נסו שוב מאוחר יותר או פנו לסטודיו.",
-     "חלק מהפרטים לא התקבלו. נא לבדוק אותם ולנסות שוב.",
-     "הפרטים נכונים",
      "משהו השתבש. נסו שוב.",
+     "הפרטים נכונים",
      "נדרשת חתימת הורה או אפוטרופוס",
      "… מתחת לגיל 18. על פי חוק, הורה או אפוטרופוס חוקי צריך לחתום על הטופס. אנא בקשו מהורה להתחבר ולהשלים את ההרשמה.",
      "הטופס הזה בעברית: הסטודיו עוד לא הוסיף גרסה באנגלית.",
@@ -13871,9 +14096,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "This email address belongs to the studio, so it isn't saved as an enquiry. Please send it from a different email address.",
      "Please check the highlighted questions.",
      "Please complete the security check.",
-     "News and offers (optional)",
-     "Powered by OpalSwift",
-     "(opens in a new tab)"
+     "News and offers (optional)"
     ],
     "he": [
      "תודה!",
@@ -13894,9 +14117,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "כתובת המייל הזו שייכת לסטודיו, ולכן היא לא נשמרת כפנייה. אפשר לשלוח עם כתובת מייל אחרת.",
      "נא לבדוק את השאלות המסומנות.",
      "יש להשלים את בדיקת האבטחה.",
-     "עדכונים והצעות (רשות)",
-     "מופעל על ידי OpalSwift",
-     "(נפתח בכרטיסייה חדשה)"
+     "עדכונים והצעות (רשות)"
     ]
    },
    {
@@ -13907,6 +14128,20 @@ export const APP_PAGES: Record<string, AppPage> = {
     ],
     "he": [
      "אנו משתמשים בפרטים שלכם רק לטיפול בפנייה ובהרשמה."
+    ]
+   },
+   {
+    "part": "Powered by opal swift",
+    "shared": true,
+    "en": [
+     "OpalSwift logo",
+     "Powered by OpalSwift",
+     "(opens in a new tab)"
+    ],
+    "he": [
+     "הלוגו של OpalSwift",
+     "מופעל על ידי OpalSwift",
+     "(נפתח בכרטיסייה חדשה)"
     ]
    },
    {
@@ -13950,10 +14185,11 @@ export const APP_PAGES: Record<string, AppPage> = {
      "We couldn't load the contract. Please refresh the page and try again.",
      "Could not load the form. Please refresh the page and try again.",
      "Could not confirm reading. Please try scrolling again.",
+     "This form is for a child. Please add the child's name and date of birth below, tick that you are their parent or guardian, then sign again.",
+     "Some details were not accepted. They are marked below. Please check them and sign again.",
      "This studio isn't ready to collect signatures yet. Please try again later or contact the studio.",
-     "Some details were not accepted. Please check them and try again.",
-     "These details are correct",
      "Something went wrong. Please try again.",
+     "These details are correct",
      "A parent or guardian must sign",
      "… is under 18. Israeli law requires a parent or legal guardian to sign the form. Please ask a parent or guardian to log in and complete the enrolment.",
      "This form is in Hebrew: the studio hasn't added an English version.",
@@ -13973,10 +14209,11 @@ export const APP_PAGES: Record<string, AppPage> = {
      "לא הצלחנו לטעון את החוזה. נא לרענן את הדף ולנסות שוב.",
      "לא הצלחנו לטעון את הטופס. נא לרענן את העמוד ולנסות שוב.",
      "לא הצלחנו לאשר שהטופס נקרא. נסו לגלול אותו שוב.",
+     "הטופס הזה הוא עבור ילד או ילדה. נא להוסיף למטה את השם ותאריך הלידה, לסמן שאתם ההורה או האפוטרופוס, ולחתום שוב.",
+     "חלק מהפרטים לא התקבלו. הם מסומנים למטה. נא לבדוק אותם ולחתום שוב.",
      "הסטודיו עדיין לא מוכן לקבל חתימות. נסו שוב מאוחר יותר או פנו לסטודיו.",
-     "חלק מהפרטים לא התקבלו. נא לבדוק אותם ולנסות שוב.",
-     "הפרטים נכונים",
      "משהו השתבש. נסו שוב.",
+     "הפרטים נכונים",
      "נדרשת חתימת הורה או אפוטרופוס",
      "… מתחת לגיל 18. על פי חוק, הורה או אפוטרופוס חוקי צריך לחתום על הטופס. אנא בקשו מהורה להתחבר ולהשלים את ההרשמה.",
      "הטופס הזה בעברית: הסטודיו עוד לא הוסיף גרסה באנגלית.",
@@ -14687,9 +14924,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "This looks like it was typed by mistake. Please check your name and message, then send again.",
      "This email address belongs to the studio, so it isn't saved as an enquiry. Please send it from a different email address.",
      "Please check the highlighted questions.",
-     "News and offers (optional)",
-     "Powered by OpalSwift",
-     "(opens in a new tab)"
+     "News and offers (optional)"
     ],
     "he": [
      "תודה!",
@@ -14709,7 +14944,19 @@ export const APP_PAGES: Record<string, AppPage> = {
      "נראה שמשהו הוקלד בטעות. כדאי לבדוק את השם וההודעה ולשלוח שוב.",
      "כתובת המייל הזו שייכת לסטודיו, ולכן היא לא נשמרת כפנייה. אפשר לשלוח עם כתובת מייל אחרת.",
      "נא לבדוק את השאלות המסומנות.",
-     "עדכונים והצעות (רשות)",
+     "עדכונים והצעות (רשות)"
+    ]
+   },
+   {
+    "part": "Powered by opal swift",
+    "shared": true,
+    "en": [
+     "OpalSwift logo",
+     "Powered by OpalSwift",
+     "(opens in a new tab)"
+    ],
+    "he": [
+     "הלוגו של OpalSwift",
      "מופעל על ידי OpalSwift",
      "(נפתח בכרטיסייה חדשה)"
     ]
@@ -14755,10 +15002,11 @@ export const APP_PAGES: Record<string, AppPage> = {
      "We couldn't load the contract. Please refresh the page and try again.",
      "Could not load the form. Please refresh the page and try again.",
      "Could not confirm reading. Please try scrolling again.",
+     "This form is for a child. Please add the child's name and date of birth below, tick that you are their parent or guardian, then sign again.",
+     "Some details were not accepted. They are marked below. Please check them and sign again.",
      "This studio isn't ready to collect signatures yet. Please try again later or contact the studio.",
-     "Some details were not accepted. Please check them and try again.",
-     "These details are correct",
      "Something went wrong. Please try again.",
+     "These details are correct",
      "A parent or guardian must sign",
      "… is under 18. Israeli law requires a parent or legal guardian to sign the form. Please ask a parent or guardian to log in and complete the enrolment.",
      "This form is in Hebrew: the studio hasn't added an English version.",
@@ -14778,10 +15026,11 @@ export const APP_PAGES: Record<string, AppPage> = {
      "לא הצלחנו לטעון את החוזה. נא לרענן את הדף ולנסות שוב.",
      "לא הצלחנו לטעון את הטופס. נא לרענן את העמוד ולנסות שוב.",
      "לא הצלחנו לאשר שהטופס נקרא. נסו לגלול אותו שוב.",
+     "הטופס הזה הוא עבור ילד או ילדה. נא להוסיף למטה את השם ותאריך הלידה, לסמן שאתם ההורה או האפוטרופוס, ולחתום שוב.",
+     "חלק מהפרטים לא התקבלו. הם מסומנים למטה. נא לבדוק אותם ולחתום שוב.",
      "הסטודיו עדיין לא מוכן לקבל חתימות. נסו שוב מאוחר יותר או פנו לסטודיו.",
-     "חלק מהפרטים לא התקבלו. נא לבדוק אותם ולנסות שוב.",
-     "הפרטים נכונים",
      "משהו השתבש. נסו שוב.",
+     "הפרטים נכונים",
      "נדרשת חתימת הורה או אפוטרופוס",
      "… מתחת לגיל 18. על פי חוק, הורה או אפוטרופוס חוקי צריך לחתום על הטופס. אנא בקשו מהורה להתחבר ולהשלים את ההרשמה.",
      "הטופס הזה בעברית: הסטודיו עוד לא הוסיף גרסה באנגלית.",
@@ -15138,10 +15387,11 @@ export const APP_PAGES: Record<string, AppPage> = {
      "We couldn't load the contract. Please refresh the page and try again.",
      "Could not load the form. Please refresh the page and try again.",
      "Could not confirm reading. Please try scrolling again.",
+     "This form is for a child. Please add the child's name and date of birth below, tick that you are their parent or guardian, then sign again.",
+     "Some details were not accepted. They are marked below. Please check them and sign again.",
      "This studio isn't ready to collect signatures yet. Please try again later or contact the studio.",
-     "Some details were not accepted. Please check them and try again.",
-     "These details are correct",
      "Something went wrong. Please try again.",
+     "These details are correct",
      "A parent or guardian must sign",
      "… is under 18. Israeli law requires a parent or legal guardian to sign the form. Please ask a parent or guardian to log in and complete the enrolment.",
      "This form is in Hebrew: the studio hasn't added an English version.",
@@ -15161,10 +15411,11 @@ export const APP_PAGES: Record<string, AppPage> = {
      "לא הצלחנו לטעון את החוזה. נא לרענן את הדף ולנסות שוב.",
      "לא הצלחנו לטעון את הטופס. נא לרענן את העמוד ולנסות שוב.",
      "לא הצלחנו לאשר שהטופס נקרא. נסו לגלול אותו שוב.",
+     "הטופס הזה הוא עבור ילד או ילדה. נא להוסיף למטה את השם ותאריך הלידה, לסמן שאתם ההורה או האפוטרופוס, ולחתום שוב.",
+     "חלק מהפרטים לא התקבלו. הם מסומנים למטה. נא לבדוק אותם ולחתום שוב.",
      "הסטודיו עדיין לא מוכן לקבל חתימות. נסו שוב מאוחר יותר או פנו לסטודיו.",
-     "חלק מהפרטים לא התקבלו. נא לבדוק אותם ולנסות שוב.",
-     "הפרטים נכונים",
      "משהו השתבש. נסו שוב.",
+     "הפרטים נכונים",
      "נדרשת חתימת הורה או אפוטרופוס",
      "… מתחת לגיל 18. על פי חוק, הורה או אפוטרופוס חוקי צריך לחתום על הטופס. אנא בקשו מהורה להתחבר ולהשלים את ההרשמה.",
      "הטופס הזה בעברית: הסטודיו עוד לא הוסיף גרסה באנגלית.",

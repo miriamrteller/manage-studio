@@ -92,6 +92,18 @@ describe('business profile in the setup wizard', () => {
     expect(screen.getByRole('button', { name: 'Next' })).toBeEnabled();
   });
 
+  it('says next to the field that it can\'t be changed after sign-up; going back still lets them change it', async () => {
+    renderWizard();
+    await toTypeStep();
+    expect(screen.getByText("This can't be changed after you sign up.")).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('radio', { name: /Dance studio/ }));
+    fireEvent.click(screen.getByRole('button', { name: 'Back' }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Next' }));
+    await screen.findByText('What kind of business is it?');
+    fireEvent.click(screen.getByRole('radio', { name: /Photographer/ }));
+    expect(screen.getByRole('radio', { name: /Photographer/ })).toBeChecked();
+  });
+
   it('the first screen also asks for the business address and phone, optional', () => {
     renderWizard();
     const address = screen.getByLabelText('Business address (optional)');

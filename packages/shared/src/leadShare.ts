@@ -17,7 +17,8 @@ import {
   type EmailTextSlot,
   type EmailWords,
 } from './emailTexts.js';
-import type { Language } from './i18n/languages.js';
+import { SUPPORTED_LANGUAGES, directionOf, type Language } from './i18n/languages.js';
+import { copy, copyIn, copyList } from './i18n/copy.js';
 
 export const WEBSITE_PLATFORMS = ['wix', 'wordpress', 'squarespace', 'google_sites'] as const;
 export type WebsitePlatform = (typeof WEBSITE_PLATFORMS)[number];
@@ -29,49 +30,13 @@ export const WEBSITE_PLATFORM_NAMES: Record<WebsitePlatform, string> = {
   google_sites: 'Google Sites',
 };
 
-/** 3–4 steps per website builder for pasting the embed code. */
-export const WEBSITE_STEPS: Record<Language, Record<WebsitePlatform, string[]>> = {
-  en: {
-    wix: [
-      'In the Wix editor, click Add Elements (+) → Embed Code → Embed HTML.',
-      'Choose "Code" and paste the code.',
-      'Drag the box larger so the whole form shows.',
-      'Click Publish.',
-    ],
-    wordpress: ['Open the page in the editor.', 'Add a "Custom HTML" block.', 'Paste the code.', 'Click Update or Publish.'],
-    squarespace: [
-      'Edit the page and add a Code block (needs a plan that allows Code blocks).',
-      'Paste the code; leave "Display source" off.',
-      'Save, then publish the page.',
-    ],
-    google_sites: [
-      'Open your site and click Insert → Embed.',
-      'Choose "Embed code", paste the code, then Next → Insert.',
-      'Drag the box larger so the whole form shows.',
-      'Click Publish.',
-    ],
-  },
-  he: {
-    wix: [
-      'בעורך של Wix לחצו על הוספת רכיבים (+) ← הטמעת קוד ← הטמעת HTML.',
-      'בחרו "קוד" והדביקו את הקוד.',
-      'הגדילו את התיבה כך שכל הטופס יופיע.',
-      'לחצו על פרסום.',
-    ],
-    wordpress: ['פתחו את העמוד בעורך.', 'הוסיפו בלוק "HTML מותאם".', 'הדביקו את הקוד.', 'לחצו על עדכון או פרסום.'],
-    squarespace: [
-      'ערכו את העמוד והוסיפו בלוק Code (דורש מסלול שמאפשר בלוקי קוד).',
-      'הדביקו את הקוד; השאירו את "Display source" כבוי.',
-      'שמרו ופרסמו את העמוד.',
-    ],
-    google_sites: [
-      'פתחו את האתר ולחצו על הוספה ← הטמעה.',
-      'בחרו "הטמעת קוד", הדביקו את הקוד, ואז הבא ← הוספה.',
-      'הגדילו את התיבה כך שכל הטופס יופיע.',
-      'לחצו על פרסום.',
-    ],
-  },
-};
+/** 3–4 steps per website builder for pasting the embed code (lead_share.website_steps). */
+export const WEBSITE_STEPS = Object.fromEntries(
+  SUPPORTED_LANGUAGES.map((language) => [
+    language,
+    Object.fromEntries(WEBSITE_PLATFORMS.map((p) => [p, copyList(language, `lead_share.website_steps.${p}`)])),
+  ]),
+) as Record<Language, Record<WebsitePlatform, string[]>>;
 
 export function escapeHtml(value: string): string {
   return value
@@ -98,7 +63,7 @@ export interface BuiltEmail {
 }
 
 function shell(lang: Language, body: string): string {
-  const dir = lang === 'he' ? 'rtl' : 'ltr';
+  const dir = directionOf(lang);
   return (
     `<!doctype html><html lang="${lang}" dir="${dir}"><body style="font-family:Arial,Helvetica,sans-serif;` +
     `font-size:15px;line-height:1.5;color:#111827;max-width:560px;margin:0 auto;padding:16px">${body}</body></html>`
@@ -139,72 +104,9 @@ function signoffHtml(signoff: string): string {
  * Class list: the classes it picked are added in their own line, so the words don't name them.
  */
 export function standardEmailWords(key: EmailTextKey, studio: string): EmailTextSet {
-  const message: Record<EmailTextKey, EmailWords> = {
-    form_link: {
-      en: `${studio} sent you their enquiry form. Fill it in and they will get back to you.`,
-      he: `${studio} שלחו לכם את טופס הפנייה שלהם. מלאו אותו ונחזור אליכם.`,
-    },
-    class_link: {
-      en: `Thank you for contacting ${studio}. Here you can see the classes and sign up.`,
-      he: `תודה על הפנייה ל${studio}. כאן אפשר לראות את החוגים ולהירשם.`,
-    },
-    booking_link: {
-      en: `Thank you for contacting ${studio}. Here you can pick a time that suits you.`,
-      he: `תודה על הפנייה ל${studio}. כאן אפשר לבחור מועד שנוח לכם.`,
-    },
-    enrol_reminder: {
-      en: `A friendly reminder to enrol at ${studio}. It only takes a few minutes.`,
-      he: `רצינו להזכיר לכם להירשם ל${studio}. ההרשמה לוקחת רק כמה דקות.`,
-    },
-    // The next ones replace (or, for the card link, go above) the intro of a one-language email;
-    // the class, amount, dates and button stay as they are.
-    enrolment_link: {
-      en: 'Please complete the enrolment using the link below.',
-      he: 'נא להשלים את ההרשמה בקישור למטה.',
-    },
-    card_link: {
-      en: 'Thank you for choosing to pay by card each month.',
-      he: 'תודה שבחרתם לשלם בכרטיס בכל חודש.',
-    },
-    waiver_link: {
-      en: 'Please sign the form using the link below. It only takes a minute.',
-      he: 'נא לחתום על הטופס בקישור למטה. זה לוקח רק דקה.',
-    },
-    quote: {
-      en: 'Thank you for getting in touch. Your quote is ready: you can choose add-ons and confirm your booking online.',
-      he: 'תודה שפנית אלינו. הצעת המחיר שלך מוכנה: אפשר לבחור תוספות ולאשר את ההזמנה באתר.',
-    },
-    payment_link: {
-      en: 'Here is your payment link. Thank you!',
-      he: 'מצורף קישור לתשלום. תודה!',
-    },
-    contract_link: {
-      en: 'Please sign the contract using the link below.',
-      he: 'נא לחתום על החוזה בקישור למטה.',
-    },
-    // Plain emails: the words replace the opening line; links, dates and details stay.
-    shop_link: {
-      en: `Your photos from your shoot with ${studio} are ready. See them and choose the ones you want here:`,
-      he: `התמונות מהצילום ב${studio} מוכנות. אפשר לצפות בהן ולבחור תמונות כאן:`,
-    },
-    photos_delivered: {
-      en: `${studio} has sent the photos you bought.`,
-      he: `${studio} שלח/ה את התמונות שקנית.`,
-    },
-    trial_offer: {
-      en: `Thank you for your interest in ${studio}. We can't wait to see you!`,
-      he: `תודה על ההתעניינות ב${studio}. מחכים לראות אתכם!`,
-    },
-    class_move: {
-      en: 'Any questions? Just reply to this email.',
-      he: 'יש שאלות? אפשר פשוט להשיב למייל הזה.',
-    },
-    booking_moved: {
-      en: 'Any questions? Just reply to this email.',
-      he: 'יש שאלות? אפשר פשוט להשיב למייל הזה.',
-    },
-  };
-  return { message: message[key], signoff: emptyEmailWords() };
+  const words = (language: Language) => copy(language, `lead_share.standard.${key}`, { studio });
+  const message: EmailWords = { en: words('en'), he: words('he') };
+  return { message, signoff: emptyEmailWords() };
 }
 
 /**
@@ -224,12 +126,13 @@ export function formLinkEmail(input: {
   const name = input.recipientName?.trim();
   const colour = input.colour && HEX_RE.test(input.colour) ? input.colour : '#4A58E8';
   const he = lang === 'he';
-  const subject = he ? `טופס פנייה של ${studio}` : `${studio}: enquiry form`;
-  const greeting = name ? (he ? `שלום ${name},` : `Hello ${name},`) : he ? 'שלום,' : 'Hello,';
+  const t = copyIn(lang);
+  const subject = t('lead_share.form_subject', { studio });
+  const greeting = greetingFor(lang, name);
   const line = ownWords(input.words, 'message', he) || standardEmailWords('form_link', studio).message[lang];
   const signoff = ownWords(input.words, 'signoff', he);
-  const cta = he ? 'פתיחת הטופס' : 'Open the form';
-  const reply = he ? 'אפשר גם להשיב למייל הזה.' : 'You can also reply to this email.';
+  const cta = t('lead_share.form_cta');
+  const reply = t('lead_share.form_reply');
   const html = shell(
     lang,
     `<p>${escapeHtml(greeting)}</p>${emailWordsHtml(line)}${button(formUrl, cta, colour)}` +
@@ -284,32 +187,21 @@ export function studioLinkEmail(input: {
   const colour = input.colour && HEX_RE.test(input.colour) ? input.colour : '#4A58E8';
   const classes = kind === 'class_link';
   const part = (he: boolean) => {
-    const greeting = name ? (he ? `שלום ${name},` : `Hello ${name},`) : he ? 'שלום,' : 'Hello,';
+    const language: Language = he ? 'he' : 'en';
+    const t = copyIn(language);
+    const greeting = greetingFor(language, name);
     const own = ownWords(input.words, 'message', he);
     // Our words name the classes in the sentence; with her own words they get their own line.
-    const classLine =
-      own && classes && chosen.length > 0
-        ? he
-          ? `${chosen.length === 1 ? 'החוג' : 'החוגים'}: ${chosen.join(', ')}`
-          : `${chosen.length === 1 ? 'Class' : 'Classes'}: ${chosen.join(', ')}`
-        : null;
+    const classLine = own && classes && chosen.length > 0 ? classLineFor(language, chosen) : null;
     const line = own
       ? own
       : classes && chosen.length > 0
-        ? he
-          ? `תודה על הפנייה ל${studio}. בחרנו בשבילכם: ${chosen.join(', ')}. כאן אפשר לראות את הפרטים ולהירשם.`
-          : `Thank you for contacting ${studio}. We picked for you: ${chosen.join(', ')}. Here you can see the details and sign up.`
-        : standardEmailWords(kind, studio).message[he ? 'he' : 'en'];
+        ? t('lead_share.picked', { studio, list: chosen.join(', ') })
+        : standardEmailWords(kind, studio).message[language];
     const signoff = ownWords(input.words, 'signoff', he);
-    const cta = classes ? (he ? 'לצפייה בחוגים' : 'See the classes') : he ? 'לקביעת תור' : 'Book a time';
-    const reply = he ? 'שאלות? אפשר להשיב למייל הזה.' : 'Questions? Reply to this email.';
-    const subject = classes
-      ? he
-        ? `החוגים של ${studio}`
-        : `${studio}: our classes`
-      : he
-        ? `${studio}: קביעת תור`
-        : `${studio}: book a time`;
+    const cta = t(classes ? 'lead_share.cta_classes' : 'lead_share.cta_book');
+    const reply = t('lead_share.reply');
+    const subject = t(classes ? 'lead_share.subject_classes' : 'lead_share.subject_book', { studio });
     const link = he ? withLangHe(url) : url;
     return { greeting, line, classLine, signoff, cta, reply, subject, link };
   };
@@ -357,18 +249,26 @@ export function enrolLinkUrl(origin: string, classes?: ReadonlyArray<EnrolLinkCl
 
 /** The standard enrol reminder paragraph naming the child or children (owner, 16 Dec 2026). */
 export function enrolStandardTextFor(studio: string, who: string): { en: string; he: string } {
-  return {
-    en: `A friendly reminder to enrol ${who} at ${studio}. It only takes a few minutes.`,
-    he: `רצינו להזכיר לכם לרשום את ${who} ל${studio}. ההרשמה לוקחת רק כמה דקות.`,
-  };
+  const words = (language: Language) => copy(language, 'lead_share.enrol_standard_named', { studio, who });
+  return { en: words('en'), he: words('he') };
 }
 
-/** "Noa", "Noa and Tamar", "Noa, Tamar and Ella"; Hebrew "נועה ותמר". */
+/** "Noa", "Noa and Tamar", "Noa, Tamar and Ella" (the joining word: lead_share.and_join). */
 export function joinChildNames(names: readonly string[], he: boolean): string {
   if (names.length <= 1) return names[0] ?? '';
   const rest = names.slice(0, -1).join(', ');
   const last = names[names.length - 1];
-  return he ? `${rest} ו${last}` : `${rest} and ${last}`;
+  return copy(he ? 'he' : 'en', 'lead_share.and_join', { rest, last });
+}
+
+/** "Hello Noa," or "Hello," in a language. */
+function greetingFor(language: Language, name: string | null | undefined): string {
+  return name ? copy(language, 'lead_share.greeting_named', { name }) : copy(language, 'lead_share.greeting');
+}
+
+/** "Class: Ballet 1" / "Classes: Ballet 1, Jazz". */
+function classLineFor(language: Language, chosen: readonly string[]): string {
+  return copy(language, chosen.length === 1 ? 'lead_share.class_line_one' : 'lead_share.class_line_many', { list: chosen.join(', ') });
 }
 
 /**
@@ -401,31 +301,22 @@ export function enrolReminderEmail(input: {
   const name = input.recipientName?.trim();
   const colour = input.colour && HEX_RE.test(input.colour) ? input.colour : '#4A58E8';
   const part = (he: boolean) => {
-    const greeting = name ? (he ? `שלום ${name},` : `Hello ${name},`) : he ? 'שלום,' : 'Hello,';
+    const language: Language = he ? 'he' : 'en';
+    const t = copyIn(language);
+    const greeting = greetingFor(language, name);
     const own = ownWords(input.words, 'message', he);
     const who = kids.length ? joinChildNames(kids, he) : '';
     const line =
-      own || (who ? enrolStandardTextFor(studio, who)[he ? 'he' : 'en'] : standardEmailWords('enrol_reminder', studio).message[he ? 'he' : 'en']);
+      own || (who ? enrolStandardTextFor(studio, who)[language] : standardEmailWords('enrol_reminder', studio).message[language]);
     // The studio's own words may not name the child: say who it is for.
-    const forLine = own && who ? (he ? `עבור: ${who}` : `For: ${who}`) : null;
+    const forLine = own && who ? t('lead_share.for_line', { who }) : null;
     const signoff = ownWords(input.words, 'signoff', he);
-    const classLine =
-      chosen.length === 0
-        ? null
-        : he
-          ? `${chosen.length === 1 ? 'החוג' : 'החוגים'}: ${chosen.join(', ')}`
-          : `${chosen.length === 1 ? 'Class' : 'Classes'}: ${chosen.join(', ')}`;
-    const cta = he ? 'להרשמה' : 'Enrol now';
-    const reply = he ? 'שאלות? אפשר להשיב למייל הזה.' : 'Questions? Reply to this email.';
-    const subject = who
-      ? he
-        ? `תזכורת לרשום את ${who} ל${studio}`
-        : `${studio}: reminder to enrol ${who}`
-      : he
-        ? `תזכורת להרשמה ל${studio}`
-        : `${studio}: reminder to enrol`;
+    const classLine = chosen.length === 0 ? null : classLineFor(language, chosen);
+    const cta = t('lead_share.cta_enrol');
+    const reply = t('lead_share.reply');
+    const subject = t(who ? 'lead_share.subject_enrol_named' : 'lead_share.subject_enrol', { studio, who });
     const link = he ? withLangHe(url) : url;
-    const nextLine = input.nextClass ? (he ? `השיעור הבא: ${input.nextClass.he}` : `Next class: ${input.nextClass.en}`) : null;
+    const nextLine = input.nextClass ? t('lead_share.next_class', { when: input.nextClass[language] }) : null;
     // [[LAWYER: confirm]] stop line of the automatic enrol reminders (AWAITING-LAWYER-REVIEW.md row 54).
     const stopLine = stopUrl
       ? he
@@ -482,16 +373,12 @@ export function websiteInstructionsEmail(input: {
   lang: Language;
 }): BuiltEmail {
   const { studio, formOrigin, lang } = input;
-  const he = lang === 'he';
-  const iframe = embedIframe(formOrigin, he ? `${studio} – טופס פנייה` : `${studio} – enquiry form`);
-  const subject = he ? `הוספת טופס הפנייה של ${studio} לאתר` : `Adding ${studio}'s enquiry form to the website`;
-  const intro = he
-    ? `${studio} ביקשו להוסיף את טופס הפנייה שלהם לאתר. זה הקוד להדבקה:`
-    : `${studio} would like their enquiry form on the website. This is the code to paste:`;
-  const stepsTitle = he ? 'איך מדביקים:' : 'How to paste it:';
-  const outro = he
-    ? 'הטופס מתאים את עצמו לגודל המסך. שאלות? השיבו למייל הזה.'
-    : 'The form adjusts to the screen size. Questions? Reply to this email.';
+  const t = copyIn(lang);
+  const iframe = embedIframe(formOrigin, t('lead_share.website_iframe_title', { studio }));
+  const subject = t('lead_share.website_subject', { studio });
+  const intro = t('lead_share.website_intro', { studio });
+  const stepsTitle = t('lead_share.website_steps_title');
+  const outro = t('lead_share.website_outro');
   const steps = WEBSITE_PLATFORMS.map(
     (p) =>
       `<p style="margin:12px 0 4px"><b>${WEBSITE_PLATFORM_NAMES[p]}</b></p><ol style="margin:0">` +

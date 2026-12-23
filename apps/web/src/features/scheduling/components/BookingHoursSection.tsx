@@ -23,8 +23,6 @@ import { BookingHoursEditor } from './BookingHoursEditor';
 import { friendlyError } from '@/lib/userError';
 
 import { queryKeys } from '@/lib/queryKeys';
-const DAY_LABELS_HE = ['ראשון', 'שני', 'שלישי', 'רביעי', 'חמישי', 'שישי', 'שבת'];
-const DAY_LABELS_EN = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
 
 /**
  * Booking hours (Appointments businesses): when clients can book a time slot online, and the
@@ -32,10 +30,10 @@ const DAY_LABELS_EN = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', '
  * prefilled, so it is opened only to change something.
  */
 export function BookingHoursSection() {
-  const { t, i18n } = useTranslation();
+  const { t } = useTranslation();
   const tenant = useTenant();
   const { hasFeature } = useHasFeature();
-  const dayLabels = i18n.language === 'en' ? DAY_LABELS_EN : DAY_LABELS_HE;
+  const dayLabels = Array.from({ length: 7 }, (_, day) => t(`form.class.day_${day}`));
   const canManage = hasFeature(FEATURES.scheduling.adminBooking);
 
   const [settings, setSettings] = useState<BookingSettings>(DEFAULT_BOOKING_SETTINGS);

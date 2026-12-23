@@ -2,7 +2,9 @@
   "base": {
     "footer": {
       "copyright": "© {year} {schoolName}. All rights reserved.",
-      "automated_notice": "This email was sent automatically by {schoolName}. You can reply to it to reach the studio."
+      "automated_notice": "This email was sent automatically by {schoolName}. You can reply to it to reach the studio.",
+      "powered_by": "Powered by OpalSwift",
+      "powered_by_logo_alt": "OpalSwift logo"
     }
   },
   "otp": {
@@ -69,20 +71,12 @@
     "intro_overdue": "Just a friendly reminder about the payment of {amount} to {schoolName}."
   },
   "class_cancellation": {
-    "preview": "Class Cancellation Notice - {schoolName}",
-    "heading": "Class Cancellation Notice",
-    "greeting": "Hello {recipientName},",
-    "announcement": "We regret to inform you that {className} has been cancelled.",
+    "subject": "Your place in {className}",
+    "preview": "About your place in {className}",
+    "greeting": "Hi {recipientName},",
+    "announcement": "Your place in {className} has now ended.",
     "cancellation_reason_label": "Reason:",
-    "cancellation_reason_value": "{cancellationReason}",
-    "effective_date_label": "Effective Date:",
-    "effective_date_value": "{effectiveDate}",
-    "what_happens_next": "What Happens Next:",
-    "refund_policy": "Full refunds for unused classes have been automatically processed and should appear in your account within 3-5 business days.",
-    "enrollment_options": "Alternative class options:",
-    "contact_support": "If you would like to discuss alternative classes or have any questions, please contact our team.",
-    "cta_button": "View Alternative Classes",
-    "sorry_message": "We apologize for any inconvenience this may cause."
+    "contact_note": "We'd love to see you, so if you'd still like to join, just reply or enrol again. If you think this reached you by mistake, or you've already paid, just reply and we'll sort it out."
   },
   "waiting_list_offer": {
     "preview": "A Spot Just Opened! - {schoolName}",
