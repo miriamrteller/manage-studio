@@ -199,6 +199,20 @@ The `db-drift` issue means a hosted project and `main` disagree:
 - *Waiting for the next prod release* is not drift; it just lists what the next
   deploy-prod will apply.
 
+## Edge Function limit (Free plan: 100 per project)
+
+The Free plan allows at most 100 Edge Functions per project
+([limits](https://supabase.com/docs/guides/functions/limits)). Functions that
+are on dev but no longer in the repo still count, and deploy-dev then fails
+with "Max number of functions reached". To clear them:
+
+1. Actions → **dev-functions-cleanup** → Run workflow (main), `delete` empty.
+   The run summary lists the dev-only functions; nothing changes.
+2. Check that no open PR adds a function with one of those names.
+3. Run it again with `delete` set to those names (comma-separated). It refuses
+   any name that is in the repo on main or not on dev, and deletes nothing then.
+4. Re-run deploy-dev.
+
 ## Secrets: who holds what
 
 | Where | Name | What | Used by |
@@ -461,8 +475,9 @@ decision about which suites a change needs (`scripts/ci/classify-changes.mjs`).
   repository's `ci.yml`, not from a fork, fully green, with every suite the push
   needs concluded success. Otherwise everything runs. Run CI by hand
   (*Run workflow*) to force a full run.
-- A manual run is the full regression test (owner rule, 17 Dec 2026: every bug
-  fix passes it before merging; a critical fix may merge first and the full run
-  follows on `main`). On top of every suite, its every-page test runs on phone
+- A manual run is the full regression test. Owner rule, 23 Dec 2026 (replaces
+  the 17 Dec one): a bug fix merges once its own test and the PR checks are
+  green, and the full regression runs on `main` straight after (see "Bug fixes"
+  in CLAUDE.md). On top of every suite, its every-page test runs on phone
   in Hebrew (`Mobile Chrome (RTL)`) as well as desktop, as the release test in
   `deploy-prod` does.

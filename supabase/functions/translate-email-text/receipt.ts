@@ -1,9 +1,7 @@
 import { AI_MODEL } from "../_shared/ai-model.ts";
 import Anthropic from "npm:@anthropic-ai/sdk@1.13.0";
 import { z } from "npm:zod@4.6.7";
-import { corsHeaders, jsonResponse } from "../_shared/edge-runtime/cors.ts";
-import { createServiceClient } from "../_shared/edge-runtime/supabase.ts";
-import { withMonitoring } from "../_shared/monitoring.ts";
+import { jsonResponse } from "../_shared/edge-runtime/cors.ts";
 import {
   parseReceiptReading,
   RECEIPT_READ_MEDIA_TYPES,
@@ -12,6 +10,7 @@ import {
 } from "../_shared/email-dist/receiptReading.js";
 import { studioDate } from "../_shared/email-dist/studioTime.js";
 import { SUPPORTED_LANGUAGES } from "../_shared/email-dist/i18n/languages.js";
+import { dailyLimitReached, type DailyLimit, type ServiceClient, type StudioAdmin } from "./access.ts";
 
 /**
  * Reads a receipt photo or PDF for a new expense (owner, 23 Dec 2026). The app sends the picture
@@ -20,16 +19,13 @@ import { SUPPORTED_LANGUAGES } from "../_shared/email-dist/i18n/languages.js";
  * app fills those into the expense form; the studio checks them and presses Save. Nothing is
  * saved here: the picture itself is kept by the app in the studio's private receipts folder.
  *
- * Only a signed-in studio admin can call it. One audit_log row per call with token counts, never
- * the picture or what it says. Limits keep the AI bill tiny: 60 per studio and 400 platform-wide
- * per day (UTC). Needs ANTHROPIC_API_KEY; without it the function answers 503 and the studio types
- * the expense in as before.
+ * One audit_log row per call with token counts, never the picture or what it says. Limits keep
+ * the AI bill tiny: 60 per studio and 400 platform-wide per day (UTC). Without ANTHROPIC_API_KEY
+ * it answers 503 and the studio types the expense in as before.
  */
 
 const MODEL = AI_MODEL;
-const AUDIT_ACTION = "expense_receipt_read";
-const STUDIO_DAILY_LIMIT = 60;
-const PLATFORM_DAILY_LIMIT = 400;
+export const RECEIPT_LIMIT: DailyLimit = { action: "expense_receipt_read", perStudio: 60, platform: 400 };
 const MAX_REPLY_TOKENS = 1500;
 /** The receipts folder takes up to 5 MB; base64 is a third bigger. */
 const MAX_BASE64_CHARS = 7_000_000;
@@ -40,54 +36,21 @@ const requestSchema = z.object({
   language: z.enum(SUPPORTED_LANGUAGES),
 });
 
-function startOfUtcDay(now: Date): string {
-  return new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate())).toISOString();
-}
-
-Deno.serve(withMonitoring("read-expense-receipt", async (req) => {
-  if (req.method === "OPTIONS") return new Response(null, { headers: corsHeaders });
-  if (req.method !== "POST") return jsonResponse({ error: "Method not allowed" }, 405);
-
-  const token = (req.headers.get("authorization") ?? "").replace("Bearer ", "");
-  if (!token) return jsonResponse({ error: "Missing authorization" }, 401);
-
-  const service = createServiceClient();
-  const { data: { user }, error: authError } = await service.auth.getUser(token);
-  if (authError || !user) return jsonResponse({ error: "Unauthorized" }, 401);
-
-  const { data: profile } = await service
-    .from("user_profiles")
-    .select("id, tenant_id, role")
-    .eq("id", user.id)
-    .single();
-  const roles = (profile?.role as string[] | null) ?? [];
-  if (!profile?.tenant_id || (!roles.includes("tenant_admin") && !roles.includes("super_admin"))) {
-    return jsonResponse({ error: "Forbidden" }, 403);
-  }
-  const tenantId = profile.tenant_id as string;
-
+export async function readExpenseReceipt(
+  service: ServiceClient,
+  admin: StudioAdmin,
+  input: unknown,
+): Promise<Response> {
   let body: z.infer<typeof requestSchema>;
   try {
-    body = requestSchema.parse(await req.json());
+    body = requestSchema.parse(input);
   } catch {
     return jsonResponse({ error: "Invalid payload" }, 400);
   }
 
-  const since = startOfUtcDay(new Date());
-  // Fails closed: when a count can't be read, nothing goes to the model.
-  const { count: studioCount, error: studioError } = await service
-    .from("audit_log")
-    .select("id", { count: "exact", head: true })
-    .eq("tenant_id", tenantId)
-    .eq("action", AUDIT_ACTION)
-    .gte("created_at", since);
-  if (studioError || (studioCount ?? 0) >= STUDIO_DAILY_LIMIT) return jsonResponse({ error: "daily_limit" }, 429);
-  const { count: platformCount, error: platformError } = await service
-    .from("audit_log")
-    .select("id", { count: "exact", head: true })
-    .eq("action", AUDIT_ACTION)
-    .gte("created_at", since);
-  if (platformError || (platformCount ?? 0) >= PLATFORM_DAILY_LIMIT) return jsonResponse({ error: "daily_limit" }, 429);
+  if (await dailyLimitReached(service, admin.tenantId, RECEIPT_LIMIT)) {
+    return jsonResponse({ error: "daily_limit" }, 429);
+  }
 
   const apiKey = Deno.env.get("ANTHROPIC_API_KEY")?.trim();
   if (!apiKey) return jsonResponse({ error: "not_configured" }, 503);
@@ -96,7 +59,7 @@ Deno.serve(withMonitoring("read-expense-receipt", async (req) => {
   const { data: categoryRows } = await service
     .from("expense_categories")
     .select("id, name, catalog:expense_category_catalog(name_en, name_he)")
-    .eq("tenant_id", tenantId)
+    .eq("tenant_id", admin.tenantId)
     .eq("is_active", true);
   const categories = (categoryRows ?? []).map((row) => {
     const catalog = (Array.isArray(row.catalog) ? row.catalog[0] : row.catalog) as
@@ -132,7 +95,7 @@ Deno.serve(withMonitoring("read-expense-receipt", async (req) => {
       },
     });
   } catch (err) {
-    console.error("read-expense-receipt: model call failed", err instanceof Error ? err.message : err);
+    console.error("translate-email-text (receipt): model call failed", err instanceof Error ? err.message : err);
     return jsonResponse({ error: "model_unavailable" }, 502);
   }
 
@@ -149,9 +112,9 @@ Deno.serve(withMonitoring("read-expense-receipt", async (req) => {
 
   // Counts toward the limits even when nothing was read: the tokens were spent.
   await service.from("audit_log").insert({
-    tenant_id: tenantId,
-    actor_id: profile.id,
-    action: AUDIT_ACTION,
+    tenant_id: admin.tenantId,
+    actor_id: admin.actorId,
+    action: RECEIPT_LIMIT.action,
     entity_type: "expense_receipt",
     after_state: {
       model: MODEL,
@@ -165,4 +128,4 @@ Deno.serve(withMonitoring("read-expense-receipt", async (req) => {
 
   if (!reading) return jsonResponse({ error: "not_read" }, 422);
   return jsonResponse({ reading });
-}));
+}

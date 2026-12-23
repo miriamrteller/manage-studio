@@ -4341,7 +4341,12 @@
       "work_appointments_label": "Appointments",
       "work_appointments_hint": "Clients pick a free time slot online, and it’s booked as soon as they pay.",
       "sports_label": "Sports or fitness classes",
-      "sports_hint": "For example Pilates, yoga, gym or martial arts. Shows Health fund apps under Classes."
+      "sports_hint": "For example Pilates, yoga, gym or martial arts. Shows Health fund apps under Classes.",
+      "field_legend": "Your field",
+      "field_hint": "Changes the wording, the details your legal pack asks for and the ready-made enquiry questions. Clients, bookings, payments and your choices below stay as they are.",
+      "field_save": "Save field",
+      "field_saved": "Field saved. Your new field may ask for other legal details.",
+      "field_legal_link": "Check Legal documents"
     },
     "lead_thank_you": {
       "title": "Thank-you email to new sign-ups",
@@ -6710,6 +6715,10 @@
       "receipt_photo": {
         "title": "Photograph a receipt",
         "body": "Add an expense from a photo of its receipt. The date, supplier, amount and VAT fill in for you to check."
+      },
+      "field_in_settings": {
+        "title": "Change your field",
+        "body": "You can now change your field of business in Settings, Business."
       }
     }
   },
