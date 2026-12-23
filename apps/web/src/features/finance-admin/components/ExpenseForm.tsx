@@ -206,18 +206,20 @@ export function ExpenseForm({ correctsExpense, initialReceipt, onSuccess, onCanc
       {error && <div className="alert-error" role="alert">{error}</div>}
 
       {receiptStatus === 'reading' && (
-        <div className="rounded-md border border-primary/40 bg-primary/5 p-3 text-sm" role="status">
+        <div className="rounded-md border border-primary bg-primary/10 p-3 text-sm" role="status">
           <p className="font-medium">{t('finance.expenses.receipt_reading')}</p>
           <p className="text-muted-foreground">{t('finance.expenses.receipt_reading_sub')}</p>
         </div>
       )}
       {receiptStatus === 'filled' && (
-        <div className="rounded-md border border-primary/40 bg-primary/5 p-3 text-sm" role="status">
+        <div className="rounded-md border border-primary bg-primary/10 p-3 text-sm" role="status">
           {t('finance.expenses.receipt_filled')}
         </div>
       )}
       {receiptStatus === 'failed' && (
-        <div className="alert-warning text-sm" role="status">{t('finance.expenses.receipt_failed')}</div>
+        <div className="rounded-md border border-primary bg-primary/10 p-3 text-sm" role="status">
+          {t('finance.expenses.receipt_failed')}
+        </div>
       )}
 
       <ExpenseCategorySelect value={categoryId} onChange={setCategoryId} />
