@@ -7500,6 +7500,7 @@ export type Database = {
           p_primary_color: string
           p_subdomain: string
           p_terms_language: string
+          p_trial_ends_at?: string
           p_terms_version: string
           p_user_agent?: string
           p_user_id: string

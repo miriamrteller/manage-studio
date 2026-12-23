@@ -5728,6 +5728,14 @@
     "update_card": "לעדכון הכרטיס",
     "dismiss": "סגירה"
   },
+  "trial_banner": {
+    "days_left_one": "תקופת ניסיון חינם: נשאר יום אחד.",
+    "days_left_two": "תקופת ניסיון חינם: נשארו יומיים.",
+    "days_left_other": "תקופת ניסיון חינם: נשארו {{count}} ימים.",
+    "ends_on": "תקופת הניסיון החינם שלכם נגמרת ב-{{date}}.",
+    "choose": "בחירת מנוי",
+    "dismiss": "סגירה"
+  },
   "attendance": {
     "register": {
       "button": "נוכחות",

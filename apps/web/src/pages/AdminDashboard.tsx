@@ -1,6 +1,7 @@
 import { AdminPanel } from '../components/Dashboard';
 import { LegalPackBanner } from '@/components/legal/LegalPackBanner';
 import { PlanPaymentBanner } from '@/components/billing/PlanPaymentBanner';
+import { TrialBanner } from '@/components/billing/TrialBanner';
 
 /**
  * AdminDashboard: Light composition page
@@ -14,6 +15,7 @@ export default function AdminDashboard() {
   return (
     <>
       <PlanPaymentBanner />
+      <TrialBanner />
       <LegalPackBanner />
       <AdminPanel />
     </>
