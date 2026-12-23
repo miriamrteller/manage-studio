@@ -7,19 +7,19 @@ import queryClient from '@/lib/query-client';
 import { isDevSite } from '@/lib/devStudioPicker';
 import { functionInvokeErrorMessage, parseFunctionInvokeBody } from '@/lib/parseFunctionInvokeError';
 import { friendlyError } from '@/lib/userError';
+import { PLATFORM_PRICES_LIVE } from '@shared/platformPlan';
 
 import { queryKeys } from '@/lib/queryKeys';
 /**
- * /platform/billing, dev website only (step B1 of OpalSwift's own billing,
- * docs/plans/TAKBULL-INTEGRATION.md). The platform owner saves and tests OpalSwift's own
- * Takbull keys, switches the monthly charge on or off (step B3), sees each studio's billing
- * details, and can charge one studio now to test it.
+ * /platform/billing, platform owner only (step B1 of OpalSwift's own billing,
+ * docs/plans/TAKBULL-INTEGRATION.md). The platform owner tests the Takbull keys OpalSwift's
+ * payments use (HQ's own, or the spare keys saved here), switches the monthly charge on or off
+ * (step B3), sees each studio's billing details, and can charge one studio now to test it.
+ * On the live site, charging can't be switched on and nothing can be charged until prices go
+ * live at launch (PLATFORM_PRICES_LIVE), so no studio is ever charged a test amount.
  */
 export function PlatformBilling() {
   const { t } = useTranslation();
-  if (!isDevSite()) {
-    return <p className="text-sm text-muted-foreground">{t('platform_billing.dev_only')}</p>;
-  }
   return (
     <div className="space-y-8">
       <div>
@@ -88,6 +88,7 @@ function PlatformKeys() {
     <section className="space-y-4 max-w-lg" aria-labelledby="platform-keys-title">
       <h2 id="platform-keys-title" className="text-lg font-semibold">{t('platform_billing.keys_title')}</h2>
       <p className="text-sm text-muted-foreground">{t('platform_billing.keys_hint')}</p>
+      <p className="text-sm text-muted-foreground">{t('platform_billing.keys_hq')}</p>
       <p className="text-sm" role="status">
         {s?.keys_saved && s.keys_saved_at
           ? t('platform_billing.saved_on', { date: new Date(s.keys_saved_at).toLocaleString() })
@@ -153,8 +154,14 @@ function PlatformKeys() {
   );
 }
 
+/** Live site: nothing may be switched on or charged until prices go live at launch. */
+function chargingLocked(): boolean {
+  return !isDevSite() && !PLATFORM_PRICES_LIVE;
+}
+
 function ChargingSwitch({ enabled }: { enabled: boolean }) {
   const { t } = useTranslation();
+  const locked = chargingLocked() && !enabled;
   const toggle = useMutation({
     mutationFn: async () => {
       const { error } = await supabase.rpc('set_platform_charging', { p_enabled: !enabled });
@@ -169,10 +176,11 @@ function ChargingSwitch({ enabled }: { enabled: boolean }) {
         <span>{t('platform_billing.charging_hint')}</span>
       </p>
       {toggle.isError && <p role="alert" className="text-sm text-destructive">{t('platform_billing.charging_failed')}</p>}
+      {locked && <p className="text-sm text-muted-foreground">{t('platform_billing.charging_locked')}</p>}
       <Button
         type="button"
         variant="outline"
-        disabled={toggle.isPending}
+        disabled={toggle.isPending || locked}
         isLoading={toggle.isPending}
         onClick={() => toggle.mutate()}
       >
@@ -366,7 +374,7 @@ function StudiosBilling() {
                       </span>
                     )}
                   </td>
-                  <td className="py-2 pe-4">{r.card_last4 ? <ChargeNow tenantId={r.tenant_id} /> : null}</td>
+                  <td className="py-2 pe-4">{r.card_last4 && !chargingLocked() ? <ChargeNow tenantId={r.tenant_id} /> : null}</td>
                 </tr>
               ))}
             </tbody>

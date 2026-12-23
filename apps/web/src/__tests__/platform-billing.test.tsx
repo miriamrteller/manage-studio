@@ -55,11 +55,15 @@ beforeEach(async () => {
 afterEach(cleanup);
 
 describe('Platform → Billing', () => {
-  it('is not shown on the live site', () => {
+  it('is shown on the live site too, but nothing can be switched on or charged until prices go live', async () => {
     h.devSite = false;
     renderIt();
-    expect(screen.getByText(/dev website only/i)).toBeInTheDocument();
-    expect(h.rpc).not.toHaveBeenCalled();
+    expect(await screen.findByText('Lens Studio')).toBeInTheDocument();
+    expect(screen.getByText(/HQ's own Takbull keys/)).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Turn monthly charging on' })).toBeDisabled();
+    expect(screen.getByText(/switches on at launch/)).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Charge now (testing)' })).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Test connection' })).toBeEnabled();
   });
 
   it('says when no keys are saved, and that charging is off', async () => {
