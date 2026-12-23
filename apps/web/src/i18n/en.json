@@ -4210,7 +4210,6 @@
       "per_month": "{{price}} a month",
       "billed_yearly": "{{total}} billed once a year",
       "billed_monthly": "Billed every month",
-      "setup_included": "Set-up included: a 1-hour session, your data moved in, and 30 days of email support.",
       "setup_option": "Add set-up: {{price}} once, for a 1-hour session, your data moved in, and 30 days of email support. Not refunded after the session.",
       "test_amounts": "Dev website: test payments of ₪1 only.",
       "pay": "Pay {{amount}}",

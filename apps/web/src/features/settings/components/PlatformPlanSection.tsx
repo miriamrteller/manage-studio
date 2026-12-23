@@ -152,18 +152,17 @@ function ChoosePlan({ s, returned }: { s: MyStudioSubscription | null; returned:
         <div className="space-y-1">
           <p className="text-2xl font-semibold">{t('settings.platform_plan.per_month', { price: f.money(PLAN_YEARLY_PER_MONTH_AGOROT) })}</p>
           <p className="text-sm text-muted-foreground">{t('settings.platform_plan.billed_yearly', { total: f.money(PLAN_PRICE_AGOROT.year) })}</p>
-          <p className="text-sm">{t('settings.platform_plan.setup_included')}</p>
         </div>
       ) : (
-        <div className="space-y-2">
+        <div className="space-y-1">
           <p className="text-2xl font-semibold">{t('settings.platform_plan.per_month', { price: f.money(PLAN_PRICE_AGOROT.month) })}</p>
           <p className="text-sm text-muted-foreground">{t('settings.platform_plan.billed_monthly')}</p>
-          <label className="flex items-start gap-2 text-sm">
-            <input type="checkbox" className="mt-1" checked={withSetup} onChange={(e) => setWithSetup(e.target.checked)} />
-            <span>{t('settings.platform_plan.setup_option', { price: f.money(SETUP_FEE_AGOROT) })}</span>
-          </label>
         </div>
       )}
+      <label className="flex items-start gap-2 text-sm">
+        <input type="checkbox" className="mt-1" checked={withSetup} onChange={(e) => setWithSetup(e.target.checked)} />
+        <span>{t('settings.platform_plan.setup_option', { price: f.money(SETUP_FEE_AGOROT) })}</span>
+      </label>
       {!PLATFORM_PRICES_LIVE && <p className="text-xs text-muted-foreground">{t('settings.platform_plan.test_amounts')}</p>}
       {status && <p className="text-sm text-muted-foreground" role="status">{status}</p>}
       {error && <p className="text-sm text-destructive" role="alert">{error}</p>}

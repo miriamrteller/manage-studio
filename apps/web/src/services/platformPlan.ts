@@ -34,7 +34,7 @@ export async function fetchMyStudioSubscription(): Promise<MyStudioSubscription 
 /** Opens a payment for the chosen plan: the edge function's answer body and any invoke error. */
 export async function startPlanPayment(choice: { interval: PlanInterval; withSetup: boolean }) {
   const { data, error } = await supabase.functions.invoke('platform-billing-card', {
-    body: { interval: choice.interval, with_setup: choice.interval === 'month' && choice.withSetup },
+    body: { interval: choice.interval, with_setup: choice.withSetup },
   });
   const body = await parseFunctionInvokeBody(data, error);
   return { body, error };
