@@ -2,6 +2,7 @@ import React, { useCallback } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { LucideIcon } from 'lucide-react';
 import { useLanguage } from '@/hooks/useLanguage';
+import { directionOf } from '@shared/i18n/languages';
 
 export interface SettingsSection {
   id: string;
@@ -26,7 +27,7 @@ export function SettingsLayout({
 }: SettingsLayoutProps) {
   const { t } = useTranslation();
   const { language: currentLanguage } = useLanguage();
-  const direction = currentLanguage === 'he' ? 'rtl' : 'ltr';
+  const direction = directionOf(currentLanguage);
 
   const activeSection = sections.find((s) => s.id === activeSectionId) ?? sections[0];
   const ActiveComponent = activeSection?.component;

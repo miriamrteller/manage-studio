@@ -10,6 +10,8 @@ import {
 } from '../services/expenseService';
 import { knownSuppliers, type KnownSupplier } from '../lib/expenseSuppliers';
 import { splitExpenseCatalog, type ExpenseCatalogItem } from '../lib/expenseCategoryName';
+import { fetchAllPages } from '../lib/pagedFetch';
+import { sumExpenseVat } from '../lib/expenseAmounts';
 
 import { queryKeys } from '@/lib/queryKeys';
 export function useExpenses({
@@ -171,4 +173,23 @@ export function useExpenseCatalog(enabled = true) {
     isLoading: query.isLoading,
     error: query.error as Error | null,
   };
+}
+
+/** Total paid and VAT printed on receipts for expenses between two dates (inclusive). */
+export function useExpenseVatTotals(range: { startDate: string; endDate: string } | null, enabled = true) {
+  const tenant = useTenant();
+  return useQuery({
+    queryKey: queryKeys.expenses(tenant?.id, 'vat-totals', range?.startDate, range?.endDate),
+    queryFn: async () => {
+      const rows = await fetchAllPages((page, pageSize) =>
+        ExpenseService.list(tenant!, {
+          page,
+          pageSize,
+          filters: { dateFrom: range!.startDate, dateTo: range!.endDate },
+        }),
+      );
+      return sumExpenseVat(rows);
+    },
+    enabled: enabled && !!tenant?.id && !!range,
+  });
 }

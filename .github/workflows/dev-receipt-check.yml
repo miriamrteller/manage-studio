@@ -1,0 +1,95 @@
+# Dev receipt check: reads two MADE-UP receipts (English and Hebrew, every business detail
+# invented, scripts/ci/receipt-check/) with the real receipt reader on the DEV project, and checks
+# the date, supplier, tax number, total and VAT that come back. Never a real receipt.
+#
+# Start it: Actions → dev-receipt-check → Run workflow (branch: main).
+# Signs in as the seeded dev studio owner owner@photo.test (dev-only login from the seeds).
+# Each run uses 2 of that studio's 60 daily receipt reads on dev. Never touches prod.
+
+name: dev-receipt-check
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  DEV_REF: acmujrhavgbamdilzuew
+  PROD_REF: oogxajjanbyqhljxcmql
+  DEV_LOGIN: owner@photo.test
+  DEV_PASSWORD: devPassword123
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment: development
+    steps:
+      - name: Dev only, from main
+        env:
+          SUPABASE_URL: ${{ vars.VITE_SUPABASE_URL }}
+          PUBLISHABLE_KEY: ${{ vars.VITE_SUPABASE_PUBLISHABLE_KEY }}
+        run: |
+          [ "$GITHUB_REF" = "refs/heads/main" ] || { echo "::error::Run this from main."; exit 1; }
+          case "$SUPABASE_URL" in *"$PROD_REF"*) echo "::error::VITE_SUPABASE_URL points at PROD."; exit 1 ;; esac
+          case "$SUPABASE_URL" in *"$DEV_REF"*) ;; *) echo "::error::VITE_SUPABASE_URL is not the dev project."; exit 1 ;; esac
+          [ -n "$PUBLISHABLE_KEY" ] || { echo "::error::VITE_SUPABASE_PUBLISHABLE_KEY is not set."; exit 1; }
+
+      - uses: actions/checkout@v4
+
+      - name: Draw the made-up receipts
+        run: |
+          set -euo pipefail
+          sudo apt-get install -y -qq fonts-dejavu-core > /dev/null
+          for l in en he; do
+            google-chrome --headless=new --no-sandbox --disable-gpu --hide-scrollbars \
+              --window-size=600,640 --screenshot="$PWD/receipt-$l.png" \
+              "file://$PWD/scripts/ci/receipt-check/receipt-$l.html" 2>/dev/null
+            [ -s "receipt-$l.png" ] || { echo "::error::Could not draw receipt-$l.png"; exit 1; }
+          done
+
+      - name: Read them with the dev receipt reader
+        env:
+          SUPABASE_URL: ${{ vars.VITE_SUPABASE_URL }}
+          PUBLISHABLE_KEY: ${{ vars.VITE_SUPABASE_PUBLISHABLE_KEY }}
+        run: |
+          set -euo pipefail
+          token=$(jq -n --arg e "$DEV_LOGIN" --arg p "$DEV_PASSWORD" -f scripts/ci/receipt-check/login.jq |
+            curl -sS -X POST "$SUPABASE_URL/auth/v1/token?grant_type=password" \
+              -H "apikey: $PUBLISHABLE_KEY" -H "Content-Type: application/json" -d @- | jq -r '.access_token // empty')
+          [ -n "$token" ] || { echo "::error::Could not sign in to dev as $DEV_LOGIN."; exit 1; }
+          echo "::add-mask::$token"
+
+          # language | date | supplier contains | tax number | total (agorot) | VAT (agorot)
+          fail=0
+          echo "## Receipt check (dev, made-up receipts)" >> "$GITHUB_STEP_SUMMARY"
+          while IFS='|' read -r lang date supplier taxid total vat; do
+            b64=$(base64 -w0 "receipt-$lang.png")
+            jq -n --arg f "$b64" --arg l "$lang" -f scripts/ci/receipt-check/body.jq > body.json
+            code=$(curl -sS -o reply.json -w '%{http_code}' -X POST "$SUPABASE_URL/functions/v1/translate-email-text" \
+              -H "Authorization: Bearer $token" -H "apikey: $PUBLISHABLE_KEY" \
+              -H "Content-Type: application/json" --data-binary @body.json)
+            {
+              echo "### $lang: HTTP $code"
+              echo '```json'
+              jq '.' reply.json
+              echo '```'
+            } >> "$GITHUB_STEP_SUMMARY"
+            if [ "$code" != "200" ]; then
+              echo "::error::$lang receipt: HTTP $code $(jq -c '.' reply.json)"; fail=1; continue
+            fi
+            ok=$(jq --arg d "$date" --arg s "$supplier" --arg t "$taxid" \
+              --argjson total "$total" --argjson vat "$vat" -r -f scripts/ci/receipt-check/check.jq reply.json)
+            if [ -n "$ok" ]; then
+              echo "::error::$lang receipt read wrongly: $ok"; fail=1
+              echo "- **$lang: wrong** ($ok)" >> "$GITHUB_STEP_SUMMARY"
+            else
+              echo "$lang receipt read right."
+              echo "- **$lang: right** (date, supplier, tax number, total, VAT)" >> "$GITHUB_STEP_SUMMARY"
+            fi
+          done <<'CASES'
+          en|2026-12-15|Bright Paper|512345678|11800|1800
+          he|2026-12-20|צבע ונייר|514567890|29500|4500
+          CASES
+          exit "$fail"

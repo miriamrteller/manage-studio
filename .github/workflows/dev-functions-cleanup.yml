@@ -1,0 +1,98 @@
+# Dev functions cleanup: list the Edge Functions on the DEV project that are NOT in the repo on
+# main (left over from old branches or removed functions), and delete only the ones you name.
+# The Free plan allows at most 100 Edge Functions per project
+# (https://supabase.com/docs/guides/functions/limits); leftovers on dev count towards that limit
+# and make deploy-dev fail with "Max number of functions reached".
+#
+# Start it: Actions → dev-functions-cleanup → Run workflow (branch: main).
+#   delete empty      list only: prints the dev-only functions, changes nothing
+#   delete "a,b"      deletes a and b, and only if each one is on dev AND not in the repo on main
+#
+# It never touches prod: the project ref is fixed to dev and the prod ref is refused.
+# Management API (official docs):
+#   list    GET    /v1/projects/{ref}/functions         https://supabase.com/docs/reference/api/v1-list-all-functions
+#   delete  DELETE /v1/projects/{ref}/functions/{slug}  https://supabase.com/docs/reference/api/v1-delete-a-function
+
+name: dev-functions-cleanup
+
+on:
+  workflow_dispatch:
+    inputs:
+      delete:
+        description: "Dev-only functions to delete, comma-separated. Leave empty to list only."
+        required: false
+        type: string
+        default: ""
+
+permissions:
+  contents: read
+
+# Same queue as deploy-dev and dev-task, so it never runs during a dev deploy.
+concurrency:
+  group: supabase-deploy-dev
+  cancel-in-progress: false
+
+env:
+  DEV_REF: acmujrhavgbamdilzuew
+  PROD_REF: oogxajjanbyqhljxcmql
+
+jobs:
+  cleanup:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment: development
+    steps:
+      - name: Runs from main only
+        run: |
+          if [ "$GITHUB_REF" != "refs/heads/main" ]; then
+            echo "::error::Run this from main (got $GITHUB_REF)."; exit 1
+          fi
+          [ "$DEV_REF" != "$PROD_REF" ] || { echo "::error::Refusing: the target is the prod project."; exit 1; }
+
+      - uses: actions/checkout@v4
+
+      - name: List dev-only functions
+        id: list
+        env:
+          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+        run: |
+          set -euo pipefail
+          [ -n "$SUPABASE_ACCESS_TOKEN" ] || { echo "::error::SUPABASE_ACCESS_TOKEN is not set in the 'development' environment."; exit 1; }
+          curl -sSf -H "Authorization: Bearer $SUPABASE_ACCESS_TOKEN" \
+            "https://api.supabase.com/v1/projects/$DEV_REF/functions" > dev.json
+          jq -r '.[].slug' dev.json | sort -u > dev.txt
+          for d in supabase/functions/*/; do
+            n=$(basename "$d")
+            case "$n" in _*) continue ;; esac
+            [ -f "$d/index.ts" ] && echo "$n"
+          done | sort -u > repo.txt
+          comm -23 dev.txt repo.txt > dev-only.txt
+          comm -13 dev.txt repo.txt > repo-only.txt
+          {
+            echo "## Dev Edge Functions"
+            echo "- on dev: $(wc -l < dev.txt), in the repo on main: $(wc -l < repo.txt)"
+            echo "- on dev but not in the repo ($(wc -l < dev-only.txt)):"
+            sed "s/^/  - \`/; s/\$/\`/" dev-only.txt
+            echo "- in the repo but not on dev yet ($(wc -l < repo-only.txt)):"
+            sed "s/^/  - \`/; s/\$/\`/" repo-only.txt
+          } | tee -a "$GITHUB_STEP_SUMMARY"
+
+      - name: Delete the named dev-only functions
+        if: inputs.delete != ''
+        env:
+          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+          DELETE: ${{ inputs.delete }}
+        run: |
+          set -euo pipefail
+          names=$(echo "$DELETE" | tr ',' '\n' | sed 's/^ *//; s/ *$//' | grep -v '^$' | sort -u)
+          # Check every name first; delete nothing if any one is wrong.
+          for n in $names; do
+            [[ "$n" =~ ^[a-z0-9][a-z0-9_-]*$ ]] || { echo "::error::Not a function name: $n"; exit 1; }
+            grep -qx -- "$n" dev-only.txt || { echo "::error::$n is not a dev-only function (it is in the repo on main, or not on dev). Nothing was deleted."; exit 1; }
+          done
+          echo "### Deleted on dev" >> "$GITHUB_STEP_SUMMARY"
+          for n in $names; do
+            curl -sSf -X DELETE -H "Authorization: Bearer $SUPABASE_ACCESS_TOKEN" \
+              "https://api.supabase.com/v1/projects/$DEV_REF/functions/$n" > /dev/null
+            echo "- \`$n\`" | tee -a "$GITHUB_STEP_SUMMARY"
+          done

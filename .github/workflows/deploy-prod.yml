@@ -532,6 +532,25 @@ jobs:
           cloudflare-account-id: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           sentry-auth-token: ${{ secrets.SENTRY_AUTH_TOKEN }}
 
+      # A release must ship every part it was meant to. 16-21 Dec 2026 every
+      # automatic release skipped the functions and the web app with all
+      # steps green (#670). Whatever makes a deploy step skip, this fails.
+      - name: Every part of the release went out
+        if: steps.push.outcome == 'success' && env.DRY_RUN != 'true'
+        env:
+          R_FN: ${{ steps.functions.outcome }}
+          R_WEB: ${{ steps.web.outcome }}
+          R_WEB_READY: ${{ steps.web.outputs.ready }}
+        run: |
+          bad=0
+          if [ "$DEPLOY_FUNCTIONS" = true ] && [ "$R_FN" != success ]; then
+            echo "::error::The Edge Functions were meant to deploy but that step was ${R_FN:-skipped}. Only part of this release is live."; bad=1
+          fi
+          if [ "$DEPLOY_WEB" = true ] && { [ "$R_WEB" != success ] || [ "$R_WEB_READY" != true ]; }; then
+            echo "::error::The web app was meant to deploy but that step was ${R_WEB:-skipped}${R_WEB_READY:+ (ready: $R_WEB_READY)}. Only part of this release is live."; bad=1
+          fi
+          exit $bad
+
       - name: Summary
         if: always() && steps.gate.outputs.ready == 'true'
         env:

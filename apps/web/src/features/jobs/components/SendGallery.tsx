@@ -14,6 +14,7 @@ import { PREVIEW_ACCEPT } from '../lib/photoPreview';
 import type { GalleryEmailExtras, SendGalleryOutcome, SendGalleryResult } from '../services/shootGalleryService';
 import { localeFor } from '@shared/format';
 import { STUDIO_TIME_ZONE } from '@shared/studioTime';
+import { directionOf } from '@shared/i18n/languages';
 
 /** Same as GALLERY_MESSAGE_MAX in supabase/functions/_shared/photo-shop/send-gallery.ts. */
 const GALLERY_MESSAGE_MAX = 2000;
@@ -119,7 +120,7 @@ function GalleryMessageEditor({ editor }: { editor: ReturnType<typeof useGallery
           <Textarea
             id={`${id}-text`}
             rows={4}
-            dir={editor.language === 'he' ? 'rtl' : 'ltr'}
+            dir={directionOf(editor.language)}
             lang={editor.language}
             maxLength={GALLERY_MESSAGE_MAX}
             disabled={!editor.ready}
@@ -136,7 +137,7 @@ function GalleryMessageEditor({ editor }: { editor: ReturnType<typeof useGallery
           </label>
           <Input
             id={`${id}-signature`}
-            dir={editor.language === 'he' ? 'rtl' : 'ltr'}
+            dir={directionOf(editor.language)}
             lang={editor.language}
             maxLength={GALLERY_SIGNATURE_MAX}
             value={editor.signature}
@@ -167,7 +168,7 @@ function GalleryPhotoPicker({ editor }: { editor: ReturnType<typeof useGalleryMe
         </label>
         <Input
           id={`${id}-alt`}
-          dir={editor.language === 'he' ? 'rtl' : 'ltr'}
+          dir={directionOf(editor.language)}
           lang={editor.language}
           maxLength={GALLERY_PHOTO_ALT_MAX}
           value={editor.photoAlt}

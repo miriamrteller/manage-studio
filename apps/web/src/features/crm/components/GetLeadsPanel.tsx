@@ -18,7 +18,7 @@ import { WEBSITE_PLATFORMS, WEBSITE_PLATFORM_NAMES, WEBSITE_STEPS } from '@share
 import { EmailInstructionsForm, SendFormSection } from './SendFormSection';
 import { markFirstLeadsStep } from '../lib/firstLeads';
 import { InfoTip } from '@/components/ui/InfoTip';
-import { languageOf, otherLanguage, type Language } from '@shared/i18n/languages';
+import { directionOf, languageOf, otherLanguage, type Language } from '@shared/i18n/languages';
 
 /** Copy text; returns false when the clipboard is not available (the text stays selectable). */
 async function copyText(value: string): Promise<boolean> {
@@ -112,7 +112,7 @@ export function GetLeadsPanel({
       scanLineOther: t('pages.crm.get_leads.scan_to_enquire', { lng: other }),
       logoUrl: tenant.logo_url ?? null,
       colour: tenant.white_label?.primary_color ?? null,
-      dir: lang === 'he' ? 'rtl' : 'ltr',
+      dir: directionOf(lang),
     };
   };
 
