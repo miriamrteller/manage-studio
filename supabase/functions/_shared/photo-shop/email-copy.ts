@@ -1,7 +1,7 @@
 /** Photo shop emails. Pure text only, so tests and any function can use it. Wording: photo_shop in packages/shared/src/i18n/copy-*.json. */
 import type { Language } from "../email-dist/i18n/languages.js";
 import { copyIn } from "../email-dist/i18n/copy.js";
-import { PROOF_REMINDER_ENDING } from "../pay-direct/email-copy.ts";
+import { proofReminderEnding } from "../pay-direct/email-copy.ts";
 
 export interface StudioOrderEmailInput {
   language: Language;
@@ -64,9 +64,9 @@ export function buildClientProofReminderEmail(i: ClientPayDirectEmailInput): { s
     subject: t("photo_shop.proof_reminder.subject", { studio: i.studioName }),
     body:
       t("photo_shop.proof_reminder.thanks", { photos, total: i.totalFormatted }) + "\n\n" +
-      (i.ways ? t("photo_shop.proof_reminder.ways", { ways: i.ways }) + "\n\n" : "") +
-      t("photo_shop.proof_reminder.send", { url: i.payUrl }) + "\n\n" +
-      PROOF_REMINDER_ENDING[i.language],
+      (i.ways ? t("pay_direct.ways_if_unpaid", { ways: i.ways }) + "\n\n" : "") +
+      t("pay_direct.send_screenshot", { url: i.payUrl }) + "\n\n" +
+      proofReminderEnding(i.language),
   };
 }
 
