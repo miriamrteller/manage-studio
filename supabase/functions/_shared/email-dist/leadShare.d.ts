@@ -7,11 +7,11 @@
  * Pure and dependency-free.
  */
 import { type EmailTextKey, type EmailTextSet } from './emailTexts.js';
-import type { Language } from './i18n/languages.js';
+import { type Language } from './i18n/languages.js';
 export declare const WEBSITE_PLATFORMS: readonly ["wix", "wordpress", "squarespace", "google_sites"];
 export type WebsitePlatform = (typeof WEBSITE_PLATFORMS)[number];
 export declare const WEBSITE_PLATFORM_NAMES: Record<WebsitePlatform, string>;
-/** 3–4 steps per website builder for pasting the embed code. */
+/** 3–4 steps per website builder for pasting the embed code (lead_share.website_steps). */
 export declare const WEBSITE_STEPS: Record<Language, Record<WebsitePlatform, string[]>>;
 export declare function escapeHtml(value: string): string;
 /** The iframe a studio pastes into its own site (form on the studio's OpalSwift host). */
@@ -92,7 +92,7 @@ export declare function enrolStandardTextFor(studio: string, who: string): {
     en: string;
     he: string;
 };
-/** "Noa", "Noa and Tamar", "Noa, Tamar and Ella"; Hebrew "נועה ותמר". */
+/** "Noa", "Noa and Tamar", "Noa, Tamar and Ella" (the joining word: lead_share.and_join). */
 export declare function joinChildNames(names: readonly string[], he: boolean): string;
 /**
  * "Reminder to enrol" (owner, 13 Dec 2026: a ready email that is always there to

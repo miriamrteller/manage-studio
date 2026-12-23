@@ -17,6 +17,7 @@
 import { bilingualEmail, jewishDate, type EmailText } from "./bilingual-email.ts";
 import { formatDay, formatClassTime } from "./class-reminders.ts";
 import type { Language } from "./email-dist/i18n/languages.js";
+import { copy, copyIn } from "./email-dist/i18n/copy.js";
 
 export interface TrialConfig {
   dates: string[];
@@ -156,85 +157,57 @@ function when(input: TrialEmailInput, lang: Language): string {
   const time = formatClassTime(input.startTime, lang) + (input.endTime ? `–${formatClassTime(input.endTime, lang)}` : "");
   const jd = jewishDate(input.date, lang);
   const day = `${formatDay(input.date, lang)}${jd ? ` (${jd})` : ""}`;
-  if (lang === "he") return input.isToday ? `היום, ${day}, ${time}` : `${day}, ${time}`;
-  return input.isToday ? `today, ${day}, at ${time}` : `${day}, at ${time}`;
+  return copy(lang, input.isToday ? "trial.when_today" : "trial.when", { day, time });
 }
 
 function details(input: TrialEmailInput, lang: Language): string[] {
   const he = lang === "he";
+  const t = copyIn(lang);
   const lines: string[] = [];
-  lines.push(`${he ? "מתי" : "When"}: ${when(input, lang)}`);
+  lines.push(`${t("trial.when_label")}: ${when(input, lang)}`);
   const where = he ? input.locationHe || input.location : input.location;
-  if (where) lines.push(`${he ? "איפה" : "Where"}: ${where}`);
+  if (where) lines.push(`${t("class_reminders.where")}: ${where}`);
   const wear = he ? input.wearHe || input.wearEn : input.wearEn || input.wearHe;
-  if (wear) lines.push(`${he ? "מה ללבוש" : "What to wear"}: ${wear}`);
+  if (wear) lines.push(`${t("class_reminders.what_to_wear")}: ${wear}`);
   return lines;
 }
 
 function oneLanguage(input: TrialEmailInput, kind: "morning" | "booked", lang: Language): EmailText {
   const he = lang === "he";
+  const t = copyIn(lang);
   const parent = first(input.parentName);
   const child = first(input.childName);
   const cls = he ? input.classNameHe || input.className : input.className;
-  const lines: string[] = [he ? (parent ? `שלום ${parent},` : "שלום,") : (parent ? `Hi ${parent},` : "Hi,"), ""];
+  /** The key with "_named" when the email can name the child. */
+  const say = (key: string) => t(child ? `${key}_named` : key, { child, cls });
+  const lines: string[] = [parent ? t("class_reminders.greeting_named", { name: parent }) : t("class_reminders.greeting"), ""];
   const own = input.words?.message[lang]?.trim();
   const signoff = input.words?.signoff[lang]?.trim();
 
   if (own) {
     // Their words, then the class and the next step, which stay locked.
-    lines.push(own, "", he ? `שיעור ניסיון חינמי${child ? ` של ${child}` : ""}: ${cls}` : `${child ? `${child}'s free` : "Free"} trial class: ${cls}`);
+    lines.push(own, "", say("trial.own_class"));
     if (input.signLink) {
-      lines.push(he ? "כדי לשמור את המקום, נא לחתום על הטופס שלנו:" : "To book the place, please sign our form:", input.signLink);
+      lines.push(t("trial.sign_to_book"), input.signLink);
     } else if (kind === "booked") {
-      lines.push(he ? "המקום שמור." : "The place is booked.");
+      lines.push(t("trial.place_booked"));
     }
     lines.push("");
   } else if (input.signLink) {
-    lines.push(
-      he
-        ? `שיעור הניסיון החינמי${child ? ` של ${child}` : ""} (${cls}) ${input.isToday ? "היום" : "מחכה לכם"}. נשאר רק צעד אחד: לחתום על הטופס שלנו, וזה שומר את המקום:`
-        : `${child ? `${child}'s` : "Your"} free trial class (${cls}) is ${input.isToday ? "today" : "coming up"}. One quick step left: sign our form, which books the place:`,
-      input.signLink,
-      "",
-    );
+    lines.push(say(input.isToday ? "trial.sign_today" : "trial.sign_later"), input.signLink, "");
   } else if (kind === "booked") {
-    lines.push(
-      he
-        ? `שיעור הניסיון החינמי${child ? ` של ${child}` : ""} (${cls}) שמור. מחכים לכם!`
-        : `${child ? `${child}'s` : "Your"} free trial class (${cls}) is booked. We can't wait to see you!`,
-      "",
-    );
+    lines.push(say("trial.booked"), "");
   } else {
-    lines.push(
-      he
-        ? `נתראה היום בשיעור הניסיון${child ? ` של ${child}` : ""} (${cls})!`
-        : `See you today at ${child ? `${child}'s` : "your"} trial class (${cls})!`,
-      "",
-    );
+    lines.push(say("trial.see_you"), "");
   }
   lines.push(...details(input, lang), "");
   if (signoff) lines.push(signoff, "");
   lines.push(input.studio);
 
   // Owner, 16 Dec 2026: every reminder names the child, in the subject too.
-  let subject: string;
-  if (input.signLink) {
-    subject = he
-      ? (input.isToday
-        ? `שיעור ניסיון${child ? ` של ${child}` : ""} היום: צעד אחד קטן`
-        : `שיעור הניסיון${child ? ` של ${child}` : ""}: צעד אחד קטן`)
-      : (input.isToday
-        ? `${child ? `${child}'s trial` : "Trial"} class today: one quick step`
-        : `${child ? `${child}'s` : "Your"} trial class: one quick step`);
-  } else if (kind === "booked") {
-    subject = he
-      ? `שיעור הניסיון החינמי${child ? ` של ${child}` : ""} שמור`
-      : `${child ? `${child}'s` : "Your"} free trial class is booked`;
-  } else {
-    subject = he
-      ? `נתראה היום בשיעור הניסיון${child ? ` של ${child}` : ""}!`
-      : `See you today at ${child ? `${child}'s` : "the"} trial class!`;
-  }
+  const subject = input.signLink
+    ? say(input.isToday ? "trial.subject_sign_today" : "trial.subject_sign_later")
+    : say(kind === "booked" ? "trial.subject_booked" : "trial.subject_see_you");
   return { subject, body: lines.join("\n") };
 }
 

@@ -35,7 +35,9 @@ choice (`parseLiveLanguage`). Never write `language === 'he'` or `'en' | 'he'`:
 3. **Emails.** Add `email-templates-<code>.json`,
    `email-form-documents-<code>.json` and
    `email-templates-photographer-<code>.json` in `packages/shared/src/i18n/`
-   and list them in `EMAIL_WORDING` in `email.ts`. Then `pnpm email:bundle`.
+   and list them in `EMAIL_WORDING` in `email.ts`. Add `copy-<code>.json`
+   (wording server code writes, read with `copy()` in `copy.ts`) and list it
+   in `COPY`. Then `pnpm email:bundle`.
 4. **Plural forms.** Counted wording (`lesson_one`, `lesson_other`) needs a key
    for each form the language has (`pluralFormsOf`): Russian has
    `_one`, `_few`, `_many`, `_other`; French and Spanish have `_many` for
@@ -58,6 +60,12 @@ approves a translation. Only then set `legalApproved: true`, mark the new files
 `[[LAWYER: confirm]]` and add them to `docs/legal/AWAITING-LAWYER-REVIEW.md`.
 
 ## Still assuming two languages (to do before a third goes live)
+
+- **Wording written in the code.** `inline-wording-baseline.json` lists each
+  file that still writes Hebrew (and its English twin) inline. New wording
+  goes in the translation files: `inline-wording-guard.test.ts` fails when a
+  file gains such a line. Email wording is pinned word for word by
+  `client-email-wording.test.ts` while it moves.
 
 - **Screens.** `two-languages-baseline.json` lists each file that still
   compares with `'he'`, lists `'en' | 'he'`, swaps the two (`otherLanguage`) or

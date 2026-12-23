@@ -16,6 +16,7 @@ import {
   type PayDirectSettingsRow,
 } from "../email-dist/paymentMethods.js";
 import type { Language } from "../email-dist/i18n/languages.js";
+import { copy } from "../email-dist/i18n/copy.js";
 
 export const PAY_DIRECT_COLUMNS =
   "accepts_bit, bit_phone, accepts_bank, bank_details, accepts_cash, cash_instructions, accepts_cheque, cheque_instructions";
@@ -33,17 +34,11 @@ export async function studioPayDirect(service: SupabaseClient, tenantId: string)
   return payDirectFromSettings(data as PayDirectSettingsRow | null);
 }
 
-const BY: Record<Language, Record<PayDirectMethod, string>> = {
-  en: { bit: "by Bit", bank: "by bank transfer", cash: "in cash", cheque: "by cheque" },
-  he: { bit: "בביט", bank: "בהעברה בנקאית", cash: "במזומן", cheque: "בצ'ק" },
-};
-
-/** Pure: "by Bit, by bank transfer or in cash" (he: "בביט, בהעברה בנקאית או במזומן"). */
+/** Pure: "by Bit, by bank transfer or in cash" (pay_direct.by_* in the translation files). */
 export function payDirectHow(language: Language, methods: readonly PayDirectMethod[]): string {
-  const parts = methods.map((m) => BY[language][m]);
+  const parts = methods.map((m) => copy(language, `pay_direct.by_${m}`));
   if (parts.length <= 1) return parts[0] ?? "";
-  const or = language === "he" ? " או " : " or ";
-  return `${parts.slice(0, -1).join(", ")}${or}${parts[parts.length - 1]}`;
+  return copy(language, "pay_direct.or_join", { rest: parts.slice(0, -1).join(", "), last: parts[parts.length - 1] });
 }
 
 /** Pure: each way with its details, one paragraph each, for emails. */
@@ -51,11 +46,10 @@ export function payDirectWaysText(language: Language, pay: PayDirect | null): st
   if (!pay) return "";
   return pay.ways
     .map((w) => {
-      const by = BY[language][w.method];
-      const head = language === "he" ? `• ${by}` : `• ${by.charAt(0).toUpperCase()}${by.slice(1)}`;
-      if (!w.details) return head;
-      if (w.method === "bit") return language === "he" ? `${head} למספר ${w.details}` : `${head} to ${w.details}`;
-      return `${head}:\n${w.details}`;
+      const way = copy(language, `pay_direct.way_${w.method}`);
+      if (!w.details) return `• ${way}`;
+      if (w.method === "bit") return `• ${copy(language, "pay_direct.way_bit_to", { way, details: w.details })}`;
+      return `• ${way}:\n${w.details}`;
     })
     .join("\n\n");
 }

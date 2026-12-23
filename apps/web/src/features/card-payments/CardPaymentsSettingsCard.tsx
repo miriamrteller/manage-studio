@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/button';
 import { CardAccountForm } from '@/features/settings/components/TakbullOpenAccountForm';
+import { PoweredByTakbull } from './PoweredByTakbull';
 import { friendlyError } from '@/lib/userError';
 import queryClient from '@/lib/query-client';
 import { queryKeys } from '@/lib/queryKeys';
@@ -59,6 +60,7 @@ export function CardPaymentsSettingsCard() {
         <>
           <Status label={t('card_payments.status_wanted')} />
           <p className="text-sm text-muted-foreground">{t('card_payments.wanted_hint')}</p>
+          <PoweredByTakbull />
           {info.canOpenAccount ? (
             <CardAccountForm textKey="card_payments.form" showTitle={false} onOpened={() => {
                 setJustOpened(true);

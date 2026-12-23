@@ -15,12 +15,9 @@ BEGIN
     RAISE EXCEPTION 'FAIL fixture';
   END IF;
 
-  -- Dance to another field, by the studio admin as Settings does it: still asks.
-  PERFORM set_config('request.jwt.claims', '{"role":"authenticated"}', false);
-  PERFORM set_config('request.jwt.claim.sub', admin::text, false);
-  SET LOCAL ROLE authenticated;
+  -- Dance to another field: still asks. Since 23 Dec 2026 the field is fixed after sign-up, so
+  -- only support changes it (a reviewed prod task); 30_field_fixed_test.sql checks the lock.
   UPDATE tenants SET skin = 'generic' WHERE id = studio;
-  RESET ROLE;
   SELECT health_declaration INTO v FROM tenants WHERE id = studio;
   IF v IS DISTINCT FROM true THEN RAISE EXCEPTION 'FAIL dance -> generic lost the health declaration (%)', v; END IF;
   RAISE NOTICE 'ok  dance to another field keeps asking for a health declaration';
