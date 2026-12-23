@@ -54,6 +54,7 @@ import {
   noClassEmail,
 } from '../../../../supabase/functions/_shared/class-reminders.ts';
 import { trialEmail } from '../../../../supabase/functions/_shared/trial-reminders.ts';
+import { digestEmail } from '../../../../supabase/functions/_shared/crm-contract/lead-digest.ts';
 import { composeLoginEmailChangedNotice } from '../../../../supabase/functions/send-auth-email/compose.ts';
 import { payDirectHow, payDirectWaysText } from '../../../../supabase/functions/_shared/photo-shop/pay-direct.ts';
 import { photoOrderLabel } from '../../../../supabase/functions/_shared/photo-shop/order-items.ts';
@@ -449,6 +450,23 @@ const CASES: Case[] = [
     })),
   ),
   { name: 'package booking: balance label', render: (language) => [bookingBalanceLabel(language, 'Gold'), bookingBalanceLabel(language, ' ')] },
+  // Studio-facing: lead follow-up digest
+  ...[1, 2, 3].map((n) => ({
+    name: `studio: lead digest, ${n} leads`,
+    render: (language: Language) =>
+      digestEmail({
+        studio: 'Studio Ray',
+        today: '2026-12-23',
+        leadsUrl: 'https://x.test/leads',
+        settingsUrl: 'https://x.test/settings',
+        lang: language,
+        leads: [
+          { id: '1', name: 'Noa', stage: 'new', phone: '050-0000000', email: 'noa@x.test', next_follow_up_at: '2026-12-20T09:00:00Z' },
+          { id: '2', name: 'Ori', stage: 'trial_booked', phone: null, email: null, next_follow_up_at: '2026-12-23T09:00:00Z' },
+          { id: '3', name: 'Tal', stage: 'odd_stage', phone: null, email: 'tal@x.test', next_follow_up_at: '2026-12-23T09:00:00Z' },
+        ].slice(0, n) as Parameters<typeof digestEmail>[0]['leads'],
+      }),
+  })),
   // Payment reminders
   {
     name: 'payment: offline instructions block',

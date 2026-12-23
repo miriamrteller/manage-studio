@@ -376,5 +376,29 @@
     "package_booking": {
         "balance": "Balance",
         "balance_for": "Balance: {name}"
+    },
+    "duration": {
+        "hours_one": "1 hour",
+        "hours_other": "{count} hours",
+        "minutes": "{m} min",
+        "hours_minutes": "{hours} {m} min",
+        "hours_half": "{hours} 30 min"
+    },
+    "lead_digest": {
+        "stages": {
+            "new": "New",
+            "contacted": "Contacted",
+            "qualified": "Qualified",
+            "proposal": "Proposal",
+            "trial_booked": "Trial booked",
+            "trial_done": "Trial done"
+        },
+        "subject_one": "{count} lead to follow up today – {studio}",
+        "subject_other": "{count} leads to follow up today – {studio}",
+        "intro": "These leads are waiting for you today:",
+        "overdue": "overdue",
+        "open": "Open your leads",
+        "footer": "You get this email because you manage this studio. You can turn it off in Settings.",
+        "settings": "Settings"
     }
 }

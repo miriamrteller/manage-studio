@@ -386,5 +386,22 @@
     "minutes": "{m} דק׳",
     "hours_minutes": "{hours} ו-{m} דק׳",
     "hours_half": "{hours} וחצי"
+  },
+  "lead_digest": {
+    "stages": {
+      "new": "חדש",
+      "contacted": "נוצר קשר",
+      "qualified": "מתאים",
+      "proposal": "הצעה",
+      "trial_booked": "נקבע שיעור ניסיון",
+      "trial_done": "היה שיעור ניסיון"
+    },
+    "subject_one": "ליד אחד למעקב היום – {studio}",
+    "subject_other": "{count} לידים למעקב היום – {studio}",
+    "intro": "הלידים האלה מחכים לכם היום:",
+    "overdue": "באיחור",
+    "open": "פתיחת עמוד הלידים",
+    "footer": "קיבלתם את המייל כי אתם מנהלי הסטודיו. אפשר לכבות אותו בהגדרות.",
+    "settings": "הגדרות"
   }
 }
