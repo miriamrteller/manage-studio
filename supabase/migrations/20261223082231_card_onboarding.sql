@@ -27,6 +27,7 @@ CREATE OR REPLACE FUNCTION card_onboarding_live()
 RETURNS BOOLEAN
 LANGUAGE sql
 IMMUTABLE
+SET search_path = ''
 AS $$ SELECT false $$;
 GRANT EXECUTE ON FUNCTION card_onboarding_live() TO authenticated;
 
