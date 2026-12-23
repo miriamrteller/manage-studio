@@ -215,10 +215,7 @@ export async function sendRenderedEmail(
       schoolName: renderInput.schoolName,
       recipientName: str(variables.recipientName, "there"),
       className: str(variables.cancelledClassName) || str(variables.className),
-      cancelledDate: str(variables.cancelledDate) || str(variables.effectiveDate) || str(variables.date),
       cancellationReason: str(variables.cancellationReason) || undefined,
-      makeupCreditAmount: str(variables.makeupCreditAmount) || undefined,
-      rebookUrl: str(variables.rebookUrl) || str(variables.dashboardUrl) || undefined,
       ...shellColours(renderInput),
     });
     html = rendered.html;

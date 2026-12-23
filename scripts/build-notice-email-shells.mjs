@@ -25,10 +25,7 @@ const P = {
   schoolName: '{{MS_SCHOOL_NAME}}',
   recipientName: '{{MS_RECIPIENT_NAME}}',
   className: '{{MS_CLASS_NAME}}',
-  cancelledDate: '{{MS_CANCELLED_DATE}}',
   cancellationReason: '{{MS_CANCELLATION_REASON}}',
-  makeupCreditAmount: '{{MS_MAKEUP_CREDIT_AMOUNT}}',
-  rebookUrl: '{{MS_REBOOK_URL}}',
   refundNote: '{{MS_REFUND_NOTE}}',
   studentName: '{{MS_STUDENT_NAME}}',
   ageDisplay: '{{MS_AGE_DISPLAY}}',
@@ -88,23 +85,15 @@ function variants() {
     }
   }
   for (const withReason of [true, false]) {
-    for (const withRebook of [true, false]) {
-      out.class_cancellation[`${withReason ? 'reason' : 'no-reason'}:${withRebook ? 'rebook' : 'no-rebook'}`] = {
-        templateName: EMAIL_TEMPLATE_NAMES.CLASS_CANCELLATION,
-        variables: {
-          recipientName: P.recipientName,
-          cancelledClassName: P.className,
-          cancelledDate: P.cancelledDate,
-          cancellationReason: withReason ? P.cancellationReason : undefined,
-          makeupCreditAmount: P.makeupCreditAmount,
-          rebookUrl: withRebook ? P.rebookUrl : undefined,
-        },
-        // The wording has no date today; the slot is filled if a studio's text ever adds one.
-        expect: [P.recipientName, P.className, P.makeupCreditAmount]
-          .concat(withReason ? [P.cancellationReason] : [])
-          .concat(withRebook ? [P.rebookUrl] : []),
-      };
-    }
+    out.class_cancellation[withReason ? 'reason' : 'no-reason'] = {
+      templateName: EMAIL_TEMPLATE_NAMES.CLASS_CANCELLATION,
+      variables: {
+        recipientName: P.recipientName,
+        cancelledClassName: P.className,
+        cancellationReason: withReason ? P.cancellationReason : undefined,
+      },
+      expect: [P.recipientName, P.className].concat(withReason ? [P.cancellationReason] : []),
+    };
   }
   for (const [kind, vertical] of Object.entries(VERTICAL_FOR_KIND)) {
     out.waiver_cancelled[kind] = {

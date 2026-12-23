@@ -1,86 +1,20 @@
 /* @ts-self-types="./ClassCancellationEmail.d.ts" */
-import { jsx as _jsx, jsxs as _jsxs, Fragment as _Fragment } from "react/jsx-runtime";
-import { Text, } from '@react-email/components';
+import { jsx as _jsx, jsxs as _jsxs } from "react/jsx-runtime";
+import { Text } from '@react-email/components';
 import BaseEmailTemplate from './BaseEmailTemplate.js';
-import { EmailPrimaryButton } from './primitives/index.js';
-/**
- * Default strings (fallback when i18n/overrides not provided)
- * Matches structure in email-templates-en.json
- */
 const DEFAULT_STRINGS = {
-    preview: 'Class Cancellation Notice',
-    greeting: 'Hello {recipientName},',
-    announcement: 'The class {cancelledClassName} scheduled for {cancelledDate} has been cancelled.',
+    preview: 'About your place in {className}',
+    greeting: 'Hi {recipientName},',
+    announcement: 'Your place in {className} has now ended.',
     cancellation_reason_label: 'Reason:',
-    makeup_credit_heading: '💳 Makeup Credit:',
-    makeup_credit_text: 'You are eligible for a {makeupCreditAmount} makeup session to reschedule for another class.',
-    reschedule_instructions: 'To reschedule another class using your makeup credit, visit your dashboard:',
-    cta_button: 'Reschedule Now',
-    support_text: 'If you have any questions or need help rescheduling, please contact our support team.',
+    contact_note: "We'd love to see you, so if you'd still like to join, just reply or enrol again. If you think this reached you by mistake, or you've already paid, just reply and we'll sort it out.",
 };
 /**
- * Class Cancellation Email Template
- * Sent when a scheduled class is cancelled
- * Includes makeup credit details and rebooking link
- *
- * Adheres to:
- * - SPEC.md 2.1: Direction computed from language in BaseEmailTemplate only
- * - No hardcoded text (uses i18n)
- * - All colors via CSS variables
+ * Sent when a client's place ends because the class was not paid in time
+ * (run-enrolment-payment-dunning, last step). It promises nothing the app does
+ * not do: no refund, no make-up credit.
  */
-export default function ClassCancellationEmail({ schoolName, schoolLogoUrl, recipientName, cancelledClassName, cancelledDate, cancellationReason, makeupCreditAmount, rebookUrl, language, colors, strings, }) {
-    // Merge provided strings with defaults
-    const finalStrings = { ...DEFAULT_STRINGS, ...strings };
-    // Interpolate dynamic values
-    const greeting = (finalStrings.greeting || '').replace('{recipientName}', recipientName);
-    // The i18n strings say {className}; the defaults above say {cancelledClassName}.
-    const announcement = (finalStrings.announcement || '')
-        .replace('{cancelledClassName}', cancelledClassName)
-        .replace('{className}', cancelledClassName)
-        .replace('{cancelledDate}', cancelledDate);
-    const previewText = (finalStrings.preview || '').replace('{schoolName}', schoolName);
-    const makeupCreditText = (finalStrings.makeup_credit_text || '')
-        .replace('{makeupCreditAmount}', makeupCreditAmount || 'full credit');
-    return (_jsxs(BaseEmailTemplate, { previewText: previewText, schoolName: schoolName, schoolLogoUrl: schoolLogoUrl, language: language, colors: colors, children: [_jsx(Text, { style: {
-                    fontSize: '16px',
-                    marginBottom: '10px',
-                }, children: greeting }), _jsx(Text, { style: {
-                    fontSize: '16px',
-                    marginBottom: '20px',
-                    color: 'var(--email-accent)',
-                    fontWeight: '600',
-                    lineHeight: '1.6',
-                }, children: announcement }), cancellationReason && (_jsxs(Text, { style: {
-                    fontSize: '14px',
-                    marginBottom: '20px',
-                    color: 'var(--email-neutral)',
-                    fontStyle: 'italic',
-                }, children: [_jsx("strong", { children: finalStrings.cancellation_reason_label || DEFAULT_STRINGS.cancellation_reason_label }), " ", cancellationReason] })), _jsxs("div", { style: {
-                    backgroundColor: '#fef3c7',
-                    padding: '15px',
-                    borderRadius: '6px',
-                    marginBottom: '25px',
-                    borderLeft: '4px solid var(--email-accent)',
-                }, children: [_jsx(Text, { style: {
-                            fontSize: '14px',
-                            fontWeight: '600',
-                            margin: '0 0 10px 0',
-                            color: 'var(--email-accent)',
-                        }, children: finalStrings.makeup_credit_heading || DEFAULT_STRINGS.makeup_credit_heading }), _jsx(Text, { style: {
-                            fontSize: '14px',
-                            margin: '0',
-                        }, children: makeupCreditText })] }), rebookUrl && (_jsxs(_Fragment, { children: [_jsx(Text, { style: {
-                            fontSize: '14px',
-                            marginBottom: '20px',
-                            lineHeight: '1.6',
-                        }, children: finalStrings.reschedule_instructions || DEFAULT_STRINGS.reschedule_instructions }), _jsx(EmailPrimaryButton, { href: rebookUrl, children: finalStrings.cta_button || DEFAULT_STRINGS.cta_button })] })), _jsx(Text, { style: {
-                    fontSize: '14px',
-                    marginBottom: '10px',
-                    color: 'var(--email-neutral)',
-                    lineHeight: '1.6',
-                }, children: finalStrings.support_text || DEFAULT_STRINGS.support_text }), _jsxs(Text, { style: {
-                    fontSize: '14px',
-                    marginBottom: '10px',
-                    color: 'var(--email-neutral)',
-                }, children: ["Best regards,", _jsx("br", {}), schoolName, " Team"] })] }));
+export default function ClassCancellationEmail({ schoolName, schoolLogoUrl, recipientName, cancelledClassName, cancellationReason, language, colors, footerStrings, strings, }) {
+    const s = { ...DEFAULT_STRINGS, ...strings };
+    return (_jsxs(BaseEmailTemplate, { previewText: s.preview.replace('{className}', cancelledClassName), schoolName: schoolName, schoolLogoUrl: schoolLogoUrl, language: language, colors: colors, footerStrings: footerStrings, children: [_jsx(Text, { style: { fontSize: '16px', marginBottom: '10px' }, children: s.greeting.replace('{recipientName}', recipientName) }), _jsx(Text, { style: { fontSize: '16px', marginBottom: '20px', lineHeight: '1.6' }, children: s.announcement.replace('{className}', cancelledClassName) }), cancellationReason && (_jsxs(Text, { style: { fontSize: '14px', marginBottom: '20px', color: 'var(--email-neutral)' }, children: [_jsx("strong", { children: s.cancellation_reason_label }), " ", cancellationReason] })), _jsx(Text, { style: { fontSize: '14px', color: '#6b7280', lineHeight: '1.6' }, children: s.contact_note })] }));
 }

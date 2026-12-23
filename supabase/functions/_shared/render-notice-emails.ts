@@ -111,24 +111,17 @@ export function renderClassCancellationNotice(input: Colours & {
   schoolName: string;
   recipientName: string;
   className: string;
-  cancelledDate: string;
   cancellationReason?: string;
-  makeupCreditAmount?: string;
-  rebookUrl?: string;
 }): RenderedNotice {
   return fill(
     "class_cancellation",
     input.language,
-    `${input.cancellationReason ? "reason" : "no-reason"}:${input.rebookUrl ? "rebook" : "no-rebook"}`,
+    input.cancellationReason ? "reason" : "no-reason",
     input.schoolName,
     {
       recipientName: input.recipientName,
       className: input.className,
-      cancelledDate: input.cancelledDate,
       cancellationReason: input.cancellationReason ?? "",
-      // Same default as ClassCancellationEmail.
-      makeupCreditAmount: input.makeupCreditAmount || "full credit",
-      rebookUrl: input.rebookUrl ?? "",
     },
     input,
   );

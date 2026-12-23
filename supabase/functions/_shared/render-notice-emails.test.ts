@@ -42,22 +42,22 @@ Deno.test("code email renders without React, code spaced and plain", () => {
   }
 });
 
-Deno.test("class cancelled renders without React, optional parts follow the input", () => {
+Deno.test("class cancelled renders without React and promises no credit or refund", () => {
   for (const lang of LANGUAGES) {
     for (const cancellationReason of ["Payment was not completed within 7 days", undefined]) {
-      for (const rebookUrl of ["https://app.example.test/classes?a=1&b=2", undefined]) {
-        const label = `${lang}/${cancellationReason ? "reason" : "-"}/${rebookUrl ? "rebook" : "-"}`;
-        const out = renderClassCancellationNotice({
-          ...colours, language: lang, schoolName, recipientName: "Dana", className: "Ballet 4-6",
-          cancelledDate: "23/12/2026", cancellationReason, rebookUrl,
-        });
-        assertFilled(out, label);
-        assertStringIncludes(out.html, "Dana");
-        assertStringIncludes(out.html, "Ballet 4-6");
-        assertEquals(out.html.includes("Payment was not completed"), Boolean(cancellationReason), label);
-        assertEquals(out.html.includes("a=1&amp;b=2"), Boolean(rebookUrl), label);
-        assertStringIncludes(out.subject, schoolName);
+      const label = `${lang}/${cancellationReason ? "reason" : "-"}`;
+      const out = renderClassCancellationNotice({
+        ...colours, language: lang, schoolName, recipientName: "Dana", className: "Ballet 4-6", cancellationReason,
+      });
+      assertFilled(out, label);
+      assertStringIncludes(out.html, "Dana");
+      assertStringIncludes(out.html, "Ballet 4-6");
+      assertStringIncludes(out.subject, "Ballet 4-6");
+      assertEquals(out.html.includes("Payment was not completed"), Boolean(cancellationReason), label);
+      for (const promise of [/credit/i, /refund/i, /makeup/i, /make-up/i, /זיכוי/, /החזר/]) {
+        assert(!promise.test(out.html), `${label} promises ${promise}`);
       }
+      if (lang === "he") assert(!/Best regards|Team|Reason:/.test(out.html), "English line in the Hebrew email");
     }
   }
 });
