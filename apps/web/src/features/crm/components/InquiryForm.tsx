@@ -5,7 +5,7 @@ import { useTranslation } from 'react-i18next';
 import { ConsentCheckboxes } from '@/components/legal/ConsentCheckboxes';
 import { PrivacyNotice } from '@/components/PrivacyNotice';
 import { Button } from '@/components/ui/button';
-import { OPALSWIFT_SITE_URL } from '@/lib/opalswiftSite';
+import { PoweredByOpalSwift } from '@/components/PoweredByOpalSwift';
 import { useCaptcha } from '@/components/captcha/useCaptcha';
 import { useTenant } from '@/hooks/useTenant';
 import { useFillWhenEmpty, useSignedInPrefill } from '@/hooks/useSignedInPrefill';
@@ -347,17 +347,8 @@ export function InquiryForm({
         </Button>
       </form>
 
-      <p className="text-center text-xs text-muted-foreground">
-        <a
-          href={OPALSWIFT_SITE_URL}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="underline-offset-2 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2"
-        >
-          {t('pages.crm.inquire.powered_by')}
-          <span className="sr-only"> {t('pages.crm.inquire.powered_by_new_tab')}</span>
-        </a>
-      </p>
+      {/* On the studio's own pages the page footer carries it; an embedded form has no footer. */}
+      {embedded && <PoweredByOpalSwift className="text-center text-muted-foreground" />}
     </div>
   );
 }

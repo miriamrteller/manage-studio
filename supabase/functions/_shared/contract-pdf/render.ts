@@ -8,7 +8,7 @@
  * without the glyphs. Everything is embedded; the function has no file system
  * and no network dependency at render time.
  */
-import { PDFDocument, type PDFFont, type PDFImage, type PDFPage, rgb } from "npm:pdf-lib@1.17.1";
+import { PDFDocument, type PDFFont, type PDFImage, type PDFPage, PDFString, rgb } from "npm:pdf-lib@1.17.1";
 import fontkit from "npm:@pdf-lib/fontkit@1.1.1";
 import { ALEF_BOLD_BASE64, ALEF_REGULAR_BASE64 } from "./alef-font-data.ts";
 import {
@@ -24,6 +24,8 @@ import {
 import { localeFor } from "../email-dist/format.js";
 import { STUDIO_TIME_ZONE } from "../email-dist/studioTime.js";
 import { directionOf, languageOf, type Language } from "../email-dist/i18n/languages.js";
+import { OPALSWIFT_SITE_URL, poweredByWords } from "../email-dist/poweredBy.js";
+import { OPALSWIFT_LOGO_PNG_BASE64 } from "./opalswift-logo-data.ts";
 
 export interface ContractPdfLogo {
   bytes: Uint8Array;
@@ -268,6 +270,45 @@ class Writer {
   }
 }
 
+/**
+ * "Powered by OpalSwift · opalswift.com" with the gem, small and centred under the page
+ * footer, linked to opalswift.com (owner, 23 Dec 2026). The words are the email footer's
+ * (poweredBy.ts); the address is printed too, for paper copies.
+ */
+async function poweredByLine(
+  doc: PDFDocument,
+  language: Language,
+  direction: Direction,
+  font: PDFFont,
+): Promise<(page: PDFPage) => void> {
+  const gem = await doc.embedPng(decodeBase64(OPALSWIFT_LOGO_PNG_BASE64));
+  const words = poweredByWords(language);
+  const address = OPALSWIFT_SITE_URL.replace(/^https?:\/\//, "");
+  const visual = visualText(`${words.text} · ${address}`, direction);
+  const size = 7;
+  const gemSize = 8;
+  const gap = 3;
+  const textWidth = font.widthOfTextAtSize(visual.text, size);
+  const width = gemSize + gap + textWidth;
+  const x = (PAGE.width - width) / 2;
+  const y = MARGIN - 24;
+  return (page) => {
+    const gemX = direction === "rtl" ? x + textWidth + gap : x;
+    const textX = direction === "rtl" ? x : x + gemSize + gap;
+    page.drawImage(gem, { x: gemX, y: y - 1.5, width: gemSize, height: gemSize });
+    drawVisual(page, visual.text, { x: textX, y, size, font, color: MUTED });
+    const link = doc.context.register(doc.context.obj({
+      Type: "Annot",
+      Subtype: "Link",
+      Rect: [x, y - 3, x + width, y + gemSize],
+      Border: [0, 0, 0],
+      Contents: PDFString.of(`${words.text} (${OPALSWIFT_SITE_URL})`),
+      A: { Type: "Action", S: "URI", URI: PDFString.of(OPALSWIFT_SITE_URL) },
+    }));
+    page.node.addAnnot(link);
+  };
+}
+
 async function embedLogo(doc: PDFDocument, logo: ContractPdfLogo | null | undefined): Promise<PDFImage | null> {
   if (!logo || logo.bytes.length === 0) return null;
   try {
@@ -387,7 +428,9 @@ export async function renderContractPdf(input: ContractPdfInput): Promise<Uint8A
 
   // --- Footer on every page ---
   const total = w.pages.length;
+  const poweredBy = await poweredByLine(doc, language, direction, fonts.regular);
   w.pages.forEach((page, index) => {
+    poweredBy(page);
     const label = s.page.replace("{n}", String(index + 1)).replace("{total}", String(total));
     const left = visualText(`${input.business.name} · ${label}`, direction);
     const right = visualText(input.signature.evidenceId, "ltr");
