@@ -476,5 +476,10 @@
     },
     "quote_nudge": {
         "subject": "לגבי הצעת המחיר מ{studio}"
+    },
+    "booking_link": {
+        "intro": "אפשר לשלם על {cls} בקישור שלמטה.",
+        "button": "לתשלום",
+        "subject": "תשלום על ההזמנה — {cls}"
     }
 }

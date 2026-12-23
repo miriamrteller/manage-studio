@@ -45,7 +45,7 @@ Date of last accessibility review: November 2026.
 
 ### Awaiting lawyer review (see [AWAITING-LAWYER-REVIEW](AWAITING-LAWYER-REVIEW.md))
 - [[LAWYER: confirm]] OpalSwift is now a registered business (owner, 21 Dec 2026), so "not yet registered" was replaced. The registered business name and number are still to be added once the owner says how they are shown.
-- [[LAWYER: confirm]] Grow is no longer named as an example payment provider (owner, 23 Dec 2026: OpalSwift no longer uses Grow). Nothing else in the passage changed. (Row 69)
+- [[LAWYER: confirm]] Grow is no longer named as an example payment provider (owner, 23 Dec 2026: OpalSwift no longer uses Grow). Nothing else in the passage changed. (Row 71)
 
 ### Sources relied on
 - Equal Rights for Persons with Disabilities Law 5758-1998.

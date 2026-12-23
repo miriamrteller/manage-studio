@@ -471,5 +471,10 @@
     },
     "quote_nudge": {
         "subject": "About your quote from {studio}"
+    },
+    "booking_link": {
+        "intro": "Please pay for {cls} using the link below.",
+        "button": "Pay now",
+        "subject": "Pay for your booking — {cls}"
     }
 }

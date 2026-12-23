@@ -35,7 +35,7 @@ If we ever add analytics or marketing tools, we will update this notice and ask 
 Code review of `apps/web` on [[DATE OF REVIEW — 2026-11-01]]: no analytics or tracking packages in `package.json`; fonts are self-hosted (`@fontsource/*`, no Google Fonts requests); `src/lib/monitoring.ts` wires Sentry error monitoring (EU region, approved, listed in the DPA). As bundled, the Sentry SDK uses no browser storage and sets no cookies (checked in the built SDK code) — re-check after SDK upgrades. Storage keys listed above come from `src/lib/supabase.ts`, `src/contexts/LanguageContext.tsx`, `src/components/**`, `src/features/enrolment/lib/*`, `src/lib/authCallback.ts`, `src/pages/GoogleCalendarCallbackPage.tsx`.
 
 ### Awaiting lawyer review (see [AWAITING-LAWYER-REVIEW](AWAITING-LAWYER-REVIEW.md))
-- [[LAWYER: confirm]] Grow is no longer named as an example payment provider (owner, 23 Dec 2026: OpalSwift no longer uses Grow). Nothing else in the passage changed. (Row 69)
+- [[LAWYER: confirm]] Grow is no longer named as an example payment provider (owner, 23 Dec 2026: OpalSwift no longer uses Grow). Nothing else in the passage changed. (Row 71)
 
 ### Sources relied on
 - Israel has no cookie-specific statute. Collecting personal data through storage is governed by the Privacy Protection Law 5741-1981 (as amended by Amendment 13), §11 (notice when collecting). *Verify with lawyer whether any Privacy Protection Authority guidance on cookies/tracking applies.*

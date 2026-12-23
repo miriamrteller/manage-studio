@@ -104,7 +104,7 @@ We will publish any update here and, if it is significant, tell you by email.
 ### Awaiting lawyer review (see [AWAITING-LAWYER-REVIEW](AWAITING-LAWYER-REVIEW.md))
 - [[LAWYER: confirm]] New row in B, "Photos you buy from us online": the photo shop, where clients buy digital downloads of their photos in their account. Confirm the wording and that the order record (photos bought, price, download link) is covered by the retention periods in §3.
 - [[LAWYER: confirm]] A studio that is not yet a registered business is identified as "<studio>, run by <full name>" with the person's Israeli ID number (ת.ז.), or, for someone without one, a passport number and the issuing country. This number appears in the published document. Confirm the wording, that publishing an ID number is required or justified here, and the foreign-resident (passport) case.
-- [[LAWYER: confirm]] Grow is no longer named as an example payment provider (owner, 23 Dec 2026: OpalSwift no longer uses Grow). Nothing else in the passage changed. (Row 69)
+- [[LAWYER: confirm]] Grow is no longer named as an example payment provider (owner, 23 Dec 2026: OpalSwift no longer uses Grow). Nothing else in the passage changed. (Row 71)
 
 ### Sources relied on
 - Privacy Protection Law 5741-1981 (as amended by Amendment 13, in force 14 Aug 2025): §11 (notice when collecting: whether there is a legal duty to provide the data, purposes, recipients); §13 (right of access); §14 (correction); "information of special sensitivity" (health data); §2(6)/§2(4) (use of a person's image for profit / publication that may humiliate — privacy infringement; relevant to photo consent). *Verify section numbering after Amendment 13 and the response period for requests with lawyer.*
