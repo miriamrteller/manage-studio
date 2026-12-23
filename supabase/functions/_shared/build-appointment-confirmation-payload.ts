@@ -15,6 +15,7 @@ import { isolateLtr } from "./bidi.ts";
 import { STUDIO_TIME_ZONE } from "./email-dist/studioTime.js";
 import { languageOf, type Language } from "./email-dist/i18n/languages.js";
 import { currencyOf } from "./email-dist/currency.js";
+import { ownWordsFor } from "./email-dist/emailTexts.js";
 
 export interface AppointmentConfirmationPayload {
   language: Language;
@@ -40,6 +41,8 @@ export interface AppointmentConfirmationPayload {
     paymentMethodLabel: string;
   };
   tenantAdminEmails: string[];
+  /** The studio's own words (emailTexts appointment_confirmation): in place of "Please contact us ...". */
+  words?: { message: string; signoff: string };
 }
 
 export interface BuildAppointmentConfirmationPayloadInput {
@@ -183,7 +186,7 @@ export async function buildAppointmentConfirmationPayload(
     recipient,
     tenantAdminEmails,
   ] = await Promise.all([
-    service.from("tenants").select("name, language_default").eq("id", input.tenantId).single(),
+    service.from("tenants").select("name, language_default, email_texts").eq("id", input.tenantId).single(),
     service
       .from("offerings")
       .select("name, location, offering_type")
@@ -239,6 +242,7 @@ export async function buildAppointmentConfirmationPayload(
   return {
     language,
     tenantLanguage,
+    words: ownWordsFor((tenantRow as { email_texts?: unknown }).email_texts, "appointment_confirmation", language),
     schoolName: tenantRow.name as string,
     recipientEmail: clientEmail,
     recipientName: resolvedRecipientName,

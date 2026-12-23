@@ -80,7 +80,7 @@ describe('PhotoOrderPaymentPage', () => {
     fireEvent.click(await screen.findByLabelText('Pay by bank transfer'));
     const file = new File([new Uint8Array([0x89, 0x50, 0x4e, 0x47])], 'paid.png', { type: 'image/png' });
     fireEvent.change(screen.getByLabelText('Send payment screenshot'), { target: { files: [file] } });
-    await waitFor(() => expect(state.proof).toHaveBeenCalledWith('e1', 'o1', file, 'bank'));
+    await waitFor(() => expect(state.proof).toHaveBeenCalledWith({ engagementId: 'e1', orderId: 'o1' }, file, 'bank'));
   });
 
   it('cash: no screenshot, the client confirms', async () => {
@@ -89,7 +89,16 @@ describe('PhotoOrderPaymentPage', () => {
     expect(screen.getByText('Pay at the studio')).toBeTruthy();
     expect(screen.queryByLabelText('Send payment screenshot')).toBeNull();
     fireEvent.click(screen.getByRole('button', { name: "Confirm: I'll pay this way" }));
-    await waitFor(() => expect(state.method).toHaveBeenCalledWith('e1', 'o1', 'cash'));
+    await waitFor(() => expect(state.method).toHaveBeenCalledWith({ engagementId: 'e1', orderId: 'o1' }, 'cash'));
+  });
+
+  // Signed links (owner, 23 Dec 2026): the email's link opens this order's payment with no
+  // sign-in; the token, never the shoot, is what the page sends.
+  it('opens from the email link by its token, and pays with it', async () => {
+    renderInApp(<PhotoOrderPaymentPage />, { path: '/photo-order/:token', initialEntry: '/photo-order/abc123' });
+    fireEvent.click(await screen.findByLabelText('Pay in cash'));
+    fireEvent.click(screen.getByRole('button', { name: "Confirm: I'll pay this way" }));
+    await waitFor(() => expect(state.method).toHaveBeenCalledWith({ token: 'abc123' }, 'cash'));
   });
 
   it('a paid order says so', async () => {
