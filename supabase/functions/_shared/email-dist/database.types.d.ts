@@ -6146,6 +6146,32 @@ export type Database = {
                     }
                 ];
             };
+            tenant_previous_subdomains: {
+                Row: {
+                    moved_at: string;
+                    subdomain: string;
+                    tenant_id: string;
+                };
+                Insert: {
+                    moved_at?: string;
+                    subdomain: string;
+                    tenant_id: string;
+                };
+                Update: {
+                    moved_at?: string;
+                    subdomain?: string;
+                    tenant_id?: string;
+                };
+                Relationships: [
+                    {
+                        foreignKeyName: "tenant_previous_subdomains_tenant_id_fkey";
+                        columns: ["tenant_id"];
+                        isOneToOne: false;
+                        referencedRelation: "tenants";
+                        referencedColumns: ["id"];
+                    }
+                ];
+            };
             tenant_scheduling_hours: {
                 Row: {
                     created_at: string;
@@ -7336,6 +7362,12 @@ export type Database = {
                 };
                 Returns: undefined;
             };
+            change_my_subdomain: {
+                Args: {
+                    p_subdomain: string;
+                };
+                Returns: string;
+            };
             check_in_with_class_card: {
                 Args: {
                     p_card_id: string;
@@ -7560,6 +7592,12 @@ export type Database = {
                     p_user_agent?: string;
                     p_user_id: string;
                     p_vertical: string;
+                };
+                Returns: string;
+            };
+            current_subdomain_for: {
+                Args: {
+                    p_subdomain: string;
                 };
                 Returns: string;
             };

@@ -9145,8 +9145,6 @@ export const APP_PAGES: Record<string, AppPage> = {
      "Clients see this. Their replies and new-enquiry alerts come here. You sign in with your login email: ….",
      "Clients see this. Their replies and new-enquiry alerts come here. You sign in with your login email, not this one.",
      "Change it in Sign-in & security",
-     "Subdomain",
-     "Subdomain cannot be changed after launch. Contact support if you need a change.",
      "Custom domain",
      "Your studio's own web address. Only the OpalSwift team can change it.",
      "Details we filled in for you",
@@ -9168,8 +9166,6 @@ export const APP_PAGES: Record<string, AppPage> = {
      "לקוחות רואים אותו. התשובות שלהם והתראות על פניות חדשות מגיעות לכאן. אתם מתחברים עם אימייל ההתחברות: ….",
      "לקוחות רואים אותו. התשובות שלהם והתראות על פניות חדשות מגיעות לכאן. אתם מתחברים עם אימייל ההתחברות, לא עם זה.",
      "אפשר לשנות אותו בהתחברות ואבטחה",
-     "תת-דומיין",
-     "לא ניתן לשנות תת-דומיין לאחר ההשקה. פנו לתמיכה.",
      "דומיין מותאם",
      "כתובת האינטרנט של הסטודיו. רק צוות OpalSwift יכול לשנות אותה.",
      "פרטים שמילאנו בשבילך",
@@ -9234,6 +9230,31 @@ export const APP_PAGES: Record<string, AppPage> = {
      "כדי להסיר את הכתובת, הקלידו …",
      "הסרת הכתובת",
      "קישורים ומיילים חוזרים מיד לכתובת OpalSwift שלכם. אחר כך מחקו את הרשומות שהוספתם."
+    ]
+   },
+   {
+    "part": "Web address setting",
+    "en": [
+     "Subdomain",
+     "Subdomain cannot be changed after launch. Contact support if you need a change.",
+     "Web address",
+     "Your web address is now …. The old one forwards to it.",
+     "Open your new address",
+     "Change web address",
+     "New web address",
+     "Lowercase letters, numbers and hyphens. Your old address keeps forwarding here, so posters, QR codes and old emails still work.",
+     "Save new address"
+    ],
+    "he": [
+     "תת-דומיין",
+     "לא ניתן לשנות תת-דומיין לאחר ההשקה. פנו לתמיכה.",
+     "כתובת האתר",
+     "כתובת האתר שלכם עכשיו …. הכתובת הישנה מפנה אליה.",
+     "לכתובת החדשה",
+     "שינוי כתובת האתר",
+     "כתובת חדשה",
+     "אותיות קטנות באנגלית, ספרות ומקפים. הכתובת הישנה ממשיכה להפנות לכאן, כך שמודעות, קודי QR ומיילים ישנים ממשיכים לעבוד.",
+     "שמירת הכתובת החדשה"
     ]
    }
   ]

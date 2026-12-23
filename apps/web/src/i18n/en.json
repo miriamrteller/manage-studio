@@ -4704,7 +4704,18 @@
       "business_same_as_login": "Same as my login email ({{login}})",
       "business_follows_login": "Clients see this. Their replies and new-enquiry alerts come here. If you change your login email, this changes with it.",
       "filled_for_you": "Details we filled in for you",
-      "change_login_link": "Change it in Sign-in & security"
+      "change_login_link": "Change it in Sign-in & security",
+      "web_address": "Web address",
+      "web_address_change": "Change web address",
+      "web_address_new": "New web address",
+      "web_address_help": "Lowercase letters, numbers and hyphens. Your old address keeps forwarding here, so posters, QR codes and old emails still work.",
+      "web_address_save": "Save new address",
+      "web_address_cancel": "Cancel",
+      "web_address_taken": "That address is taken. Try another.",
+      "web_address_invalid": "Use lowercase letters, numbers and hyphens, starting and ending with a letter or number.",
+      "web_address_error": "Couldn't change the address. Try again.",
+      "web_address_saved": "Your web address is now {{address}}. The old one forwards to it.",
+      "web_address_open": "Open your new address"
     },
     "onboarding": {
       "title": "Set up a new studio",
@@ -6709,6 +6720,10 @@
       "receipt_photo": {
         "title": "Photograph a receipt",
         "body": "Add an expense from a photo of its receipt. The date, supplier, amount and VAT fill in for you to check."
+      },
+      "web_address_in_settings": {
+        "title": "Change your web address",
+        "body": "You can now change your studio's web address in Settings, Studio profile. The old address keeps forwarding."
       }
     }
   },

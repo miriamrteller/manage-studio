@@ -13,6 +13,7 @@ import {
 } from "../_shared/crm-contract/lead-ingest-core.ts";
 import { withMonitoring } from "../_shared/monitoring.ts";
 import { buildLeadThankYou, parseLeadThankYou } from "../_shared/crm-contract/lead-thank-you.ts";
+import { currentSubdomain } from "../_shared/tenant-subdomain.ts";
 import { EMAIL_TEMPLATE_NAMES, sendRenderedEmail } from "../_shared/email-send.ts";
 import { getTenantEmailConfig } from "../_shared/tenant-email.ts";
 import { resolveTenantSender } from "../_shared/notification-from.ts";
@@ -264,7 +265,7 @@ Deno.serve(withMonitoring("crm-lead-capture", async (req) => {
     const { data: tenant, error: tenantError } = await service
       .from("tenants")
       .select(`${LEAD_TENANT_COLUMNS}, skin, business_preset, payment_flow, teaches_classes, lead_form, lead_thank_you, class_reminders`)
-      .eq("subdomain", payload.tenantSubdomain.toLowerCase())
+      .eq("subdomain", await currentSubdomain(service, payload.tenantSubdomain))
       .single();
     if (tenantError || !tenant) {
       return json({ error: "Unknown tenant" }, 404);

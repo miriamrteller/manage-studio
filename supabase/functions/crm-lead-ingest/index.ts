@@ -9,6 +9,7 @@ import {
 import { assessLeadSpam } from "../_shared/crm-contract/lead-spam.ts";
 import { enquiryUsesStudioEmail } from "../_shared/crm-contract/studio-own-email.ts";
 import { withMonitoring } from "../_shared/monitoring.ts";
+import { currentSubdomain } from "../_shared/tenant-subdomain.ts";
 
 /**
  * crm-lead-ingest — server-to-server write path for automated lead capture
@@ -73,7 +74,7 @@ Deno.serve(withMonitoring("crm-lead-ingest", async (req) => {
     const { data: tenant, error: tenantError } = await service
       .from("tenants")
       .select(LEAD_TENANT_COLUMNS)
-      .eq("subdomain", payload.tenantSubdomain)
+      .eq("subdomain", await currentSubdomain(service, payload.tenantSubdomain))
       .single();
     if (tenantError || !tenant) {
       console.error("crm-lead-ingest: unknown tenant", payload.tenantSubdomain);

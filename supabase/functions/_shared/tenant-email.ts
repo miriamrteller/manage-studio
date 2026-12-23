@@ -1,6 +1,7 @@
 import type { SupabaseClient } from "https://esm.sh/@supabase/supabase-js@2.105.3";
 import { SELF_SERVE_SIGNUP_METADATA } from "./email-dist/selfServeSignup.js";
 import { languageOf, type Language } from "./email-dist/i18n/languages.js";
+import { currentSubdomain } from "./tenant-subdomain.ts";
 
 export interface TenantEmailConfig {
   id: string;
@@ -81,7 +82,7 @@ export async function getTenantBySubdomain(
   const { data, error } = await supabase
     .from("tenants")
     .select("id, name, subdomain, language_default, primary_color, accent_color, contact_email, from_email, from_email_verified_at")
-    .eq("subdomain", subdomain)
+    .eq("subdomain", await currentSubdomain(supabase, subdomain))
     .maybeSingle();
 
   if (error || !data) {
