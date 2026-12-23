@@ -15,6 +15,14 @@ ALTER TABLE tenant_previous_subdomains ENABLE ROW LEVEL SECURITY;
 REVOKE ALL ON tenant_previous_subdomains FROM PUBLIC, anon, authenticated;
 GRANT ALL ON tenant_previous_subdomains TO service_role;
 
+-- A studio changes its own address once (owner, 23 Dec 2026: every change ties up a second
+-- name for good). After that the studio emails OpalSwift, which can allow one more by
+-- clearing subdomain_changed_at. Going back to the old address counts as the change.
+ALTER TABLE tenants ADD COLUMN IF NOT EXISTS subdomain_changed_at TIMESTAMPTZ;
+COMMENT ON COLUMN tenants.subdomain_changed_at IS
+  'When the studio changed its own web address. While set, change_my_subdomain refuses another change.';
+GRANT SELECT (subdomain_changed_at) ON TABLE tenants TO authenticated;
+
 -- The web address changes only through change_my_subdomain() (which keeps the old one). A
 -- studio admin's direct UPDATE of it is refused; service_role and migrations are not restricted.
 CREATE OR REPLACE FUNCTION guard_tenant_subdomain()
@@ -108,8 +116,10 @@ CREATE TRIGGER tenants_guard_subdomain_not_previous
   BEFORE INSERT OR UPDATE OF subdomain ON tenants
   FOR EACH ROW EXECUTE FUNCTION guard_tenant_subdomain_not_previous();
 
--- Change web address: a studio admin, for their own studio. Returns the new address. The old
--- one is kept and forwards. Going back to one of the studio's own old addresses is allowed.
+-- Change web address: a studio admin, for their own studio, once. Returns the new address.
+-- The old one is kept and forwards. Going back to the studio's own old address is allowed, and
+-- counts as the one change. To allow another, support clears tenants.subdomain_changed_at
+-- (a reviewed prod-task).
 CREATE OR REPLACE FUNCTION change_my_subdomain(p_subdomain TEXT)
 RETURNS TEXT
 LANGUAGE plpgsql
@@ -120,6 +130,7 @@ DECLARE
   v_tenant UUID := get_my_tenant_id();
   v_new    TEXT := lower(btrim(coalesce(p_subdomain, '')));
   v_old    TEXT;
+  v_used   TIMESTAMPTZ;
 BEGIN
   IF auth.uid() IS NULL OR v_tenant IS NULL OR NOT EXISTS (
     SELECT 1 FROM user_profiles WHERE id = auth.uid() AND tenant_id = v_tenant AND 'tenant_admin' = ANY(role)
@@ -130,9 +141,12 @@ BEGIN
     RAISE EXCEPTION 'subdomain_invalid';
   END IF;
 
-  SELECT subdomain INTO v_old FROM tenants WHERE id = v_tenant FOR UPDATE;
+  SELECT subdomain, subdomain_changed_at INTO v_old, v_used FROM tenants WHERE id = v_tenant FOR UPDATE;
   IF v_old = v_new THEN
     RETURN v_new;
+  END IF;
+  IF v_used IS NOT NULL THEN
+    RAISE EXCEPTION 'subdomain_change_used' USING ERRCODE = 'check_violation';
   END IF;
   IF is_reserved_subdomain(v_new)
      OR EXISTS (SELECT 1 FROM tenants WHERE subdomain = v_new)
@@ -143,7 +157,7 @@ BEGIN
   DELETE FROM tenant_previous_subdomains WHERE subdomain = v_new AND tenant_id = v_tenant;
   INSERT INTO tenant_previous_subdomains (subdomain, tenant_id) VALUES (v_old, v_tenant)
     ON CONFLICT (subdomain) DO NOTHING;
-  UPDATE tenants SET subdomain = v_new WHERE id = v_tenant;
+  UPDATE tenants SET subdomain = v_new, subdomain_changed_at = now() WHERE id = v_tenant;
 
   INSERT INTO audit_log (tenant_id, actor_id, action, entity_type, entity_id, before_state, after_state)
   VALUES (v_tenant, auth.uid(), 'UPDATE', 'web_address', v_tenant,

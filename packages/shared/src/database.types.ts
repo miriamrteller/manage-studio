@@ -6405,6 +6405,7 @@ export type Database = {
           sports_fitness: boolean
           sub_status: string
           subdomain: string
+          subdomain_changed_at: string | null
           takbull_account_opened_at: string | null
           takbull_api_key_enc: string | null
           takbull_api_secret_enc: string | null
@@ -6507,6 +6508,7 @@ export type Database = {
           sports_fitness?: boolean
           sub_status?: string
           subdomain: string
+          subdomain_changed_at?: string | null
           takbull_account_opened_at?: string | null
           takbull_api_key_enc?: string | null
           takbull_api_secret_enc?: string | null
@@ -6609,6 +6611,7 @@ export type Database = {
           sports_fitness?: boolean
           sub_status?: string
           subdomain?: string
+          subdomain_changed_at?: string | null
           takbull_account_opened_at?: string | null
           takbull_api_key_enc?: string | null
           takbull_api_secret_enc?: string | null

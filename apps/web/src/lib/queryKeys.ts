@@ -175,6 +175,7 @@ export const queryKeys = {
   takbullOpenAccountPrefill: key('takbull-open-account-prefill'),
   teachers: key('teachers'),
   tenant: key('tenant'),
+  webAddressChangeUsed: key('web-address-change-used'),
   tenantCustomDomain: key('tenant-custom-domain'),
   tenantLegalProfile: key('tenant-legal-profile'),
   tenantLegalProfileById: key('tenant-legal-profile-by-id'),

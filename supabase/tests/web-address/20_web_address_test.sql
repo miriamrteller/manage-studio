@@ -43,12 +43,24 @@ BEGIN
   IF n <> 1 THEN RAISE EXCEPTION 'FAIL audit rows %', n; END IF;
   RAISE NOTICE 'ok  the old address forwards, stays taken, and the change is audited';
 
-  -- A second change: both old addresses forward to the newest; going back to an own old one works.
+  -- Once only: a second change, even back to the old address, is refused for the studio.
+  BEGIN PERFORM change_my_subdomain('lens-studio'); RAISE EXCEPTION 'FAIL changed twice';
+  EXCEPTION WHEN check_violation THEN IF SQLERRM <> 'subdomain_change_used' THEN RAISE; END IF; END;
+  BEGIN PERFORM change_my_subdomain('photo'); RAISE EXCEPTION 'FAIL went back after the one change';
+  EXCEPTION WHEN check_violation THEN IF SQLERRM <> 'subdomain_change_used' THEN RAISE; END IF; END;
+  IF (SELECT subdomain FROM tenants WHERE id = photo) <> 'lens' THEN RAISE EXCEPTION 'FAIL second change saved'; END IF;
+  SELECT change_my_subdomain('lens') INTO v;  -- the same address: nothing to change, no error
+  RAISE NOTICE 'ok  a studio changes its address once; going back counts as a change';
+
+  -- Support lets it change again (clears subdomain_changed_at): every old address forwards to
+  -- the newest, and going back to an own old one works.
+  UPDATE tenants SET subdomain_changed_at = NULL WHERE id = photo;
   PERFORM change_my_subdomain('lens-studio');
   IF current_subdomain_for('photo') <> 'lens-studio' OR current_subdomain_for('lens') <> 'lens-studio' THEN RAISE EXCEPTION 'FAIL chain'; END IF;
+  UPDATE tenants SET subdomain_changed_at = NULL WHERE id = photo;
   PERFORM change_my_subdomain('photo');
   IF current_subdomain_for('photo') IS NOT NULL OR current_subdomain_for('lens-studio') <> 'photo' THEN RAISE EXCEPTION 'FAIL going back'; END IF;
-  RAISE NOTICE 'ok  every old address forwards to the newest; a studio can go back to its own old one';
+  RAISE NOTICE 'ok  once support allows it again, every old address forwards to the newest';
 END $$;
 
 -- Another studio can't be created on an old address.

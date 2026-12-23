@@ -8,7 +8,7 @@ import { describe, it, expect, vi, afterEach } from 'vitest';
 import { render, screen, cleanup, fireEvent, waitFor } from '@testing-library/react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 
-const h = vi.hoisted(() => ({ released: true, free: vi.fn(), change: vi.fn(), rpc: vi.fn() }));
+const h = vi.hoisted(() => ({ released: true, used: false, free: vi.fn(), change: vi.fn(), rpc: vi.fn() }));
 
 vi.mock('@/hooks/useTenant', () => ({ useTenant: () => ({ id: 'tenant-1', subdomain: 'oldname' }) }));
 vi.mock('@/lib/query-client', () => ({ default: { invalidateQueries: vi.fn() } }));
@@ -18,6 +18,7 @@ vi.mock('@/features/whats-new/useEarlyFeatures', () => ({ useIsReleased: () => (
 vi.mock('@/features/settings/services/webAddressService', () => ({
   isWebAddressFree: (...a: unknown[]) => h.free(...a),
   changeWebAddress: (...a: unknown[]) => h.change(...a),
+  webAddressChangeUsed: async () => h.used,
 }));
 vi.mock('react-i18next', () => ({
   useTranslation: () => ({ t: (k: string, o?: { address?: string }) => (o?.address ? `${k}:${o.address}` : k) }),
@@ -32,6 +33,7 @@ const wrap = () => render(<QueryClientProvider client={new QueryClient()}><WebAd
 afterEach(() => {
   cleanup();
   h.released = true;
+  h.used = false;
   h.free.mockReset();
   h.change.mockReset();
   h.rpc.mockReset();
@@ -47,9 +49,16 @@ describe('Web address in Settings', () => {
     const input = screen.getByLabelText('settings.hub.web_address_new');
     expect(input).toHaveValue('oldname');
     fireEvent.change(input, { target: { value: 'NewName ' } });
-    fireEvent.click(screen.getByRole('button', { name: 'settings.hub.web_address_save' }));
-    await waitFor(() => expect(h.change).toHaveBeenCalledWith('newname'));
+    fireEvent.click(screen.getByRole('button', { name: 'settings.hub.web_address_continue' }));
+    // Before anything changes: old and new address, what happens, once only, and a yes.
+    expect(await screen.findByText('settings.hub.web_address_confirm_title')).toBeInTheDocument();
     expect(h.free).toHaveBeenCalledWith('newname');
+    expect(screen.getByText('settings.hub.web_address_confirm_from:oldname.opalswift.com')).toBeInTheDocument();
+    expect(screen.getByText('settings.hub.web_address_confirm_to:newname.opalswift.com')).toBeInTheDocument();
+    for (const k of ['new', 'forward', 'kept', 'once']) expect(screen.getByText(`settings.hub.web_address_confirm_${k}`)).toBeInTheDocument();
+    expect(h.change).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByRole('button', { name: 'settings.hub.web_address_confirm_yes' }));
+    await waitFor(() => expect(h.change).toHaveBeenCalledWith('newname'));
     expect(await screen.findByText('settings.hub.web_address_saved:newname.opalswift.com')).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'settings.hub.web_address_open' })).toBeInTheDocument();
   });
@@ -59,12 +68,30 @@ describe('Web address in Settings', () => {
     wrap();
     fireEvent.click(screen.getByRole('button', { name: 'settings.hub.web_address_change' }));
     fireEvent.change(screen.getByLabelText('settings.hub.web_address_new'), { target: { value: 'taken' } });
-    fireEvent.click(screen.getByRole('button', { name: 'settings.hub.web_address_save' }));
+    fireEvent.click(screen.getByRole('button', { name: 'settings.hub.web_address_continue' }));
     expect(await screen.findByRole('alert')).toHaveTextContent('settings.hub.web_address_taken');
     fireEvent.change(screen.getByLabelText('settings.hub.web_address_new'), { target: { value: '-x' } });
-    fireEvent.click(screen.getByRole('button', { name: 'settings.hub.web_address_save' }));
+    fireEvent.click(screen.getByRole('button', { name: 'settings.hub.web_address_continue' }));
     expect(await screen.findByRole('alert')).toHaveTextContent('settings.hub.web_address_invalid');
     expect(h.change).not.toHaveBeenCalled();
+  });
+
+  it('Back changes nothing', async () => {
+    h.free.mockResolvedValue(true);
+    wrap();
+    fireEvent.click(screen.getByRole('button', { name: 'settings.hub.web_address_change' }));
+    fireEvent.change(screen.getByLabelText('settings.hub.web_address_new'), { target: { value: 'newname' } });
+    fireEvent.click(screen.getByRole('button', { name: 'settings.hub.web_address_continue' }));
+    fireEvent.click(await screen.findByRole('button', { name: 'settings.hub.web_address_confirm_back' }));
+    expect(h.change).not.toHaveBeenCalled();
+    expect(screen.getByLabelText('settings.hub.web_address_new')).toHaveValue('newname');
+  });
+
+  it('once the one change is used, it says to write to us instead of offering another', async () => {
+    h.used = true;
+    wrap();
+    expect(await screen.findByText('settings.hub.web_address_used')).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'settings.hub.web_address_change' })).toBeNull();
   });
 
   it('before the release reaches the studio, the address is read-only as before', () => {
