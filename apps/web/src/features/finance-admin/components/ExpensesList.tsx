@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useId, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { formatCurrency } from '@shared/format';
@@ -8,6 +8,8 @@ import { FilterMultiSelect, type FilterOption } from '@/components/shared/table'
 import { useTenant } from '@/hooks/useTenant';
 import { useExpenses, useExpenseCategories } from '../hooks/useExpenses';
 import { ExpenseForm } from './ExpenseForm';
+import { RECEIPT_PHOTO_RELEASE } from '../lib/receiptPhoto';
+import { useIsReleased } from '@/features/whats-new/useEarlyFeatures';
 import { ExpenseService } from '../services/expenseService';
 import { exportExpensesCsv } from '../lib/csvExport';
 import { expenseCategoryName, expenseLanguage } from '../lib/expenseCategoryName';
@@ -29,6 +31,15 @@ export function ExpensesList() {
   const [showForm, setShowForm] = useState(false);
   const [correctingExpense, setCorrectingExpense] = useState<Expense | null>(null);
   const [exportError, setExportError] = useState<string | null>(null);
+  const [receiptPhoto, setReceiptPhoto] = useState<File | null>(null);
+  const photoInputId = useId();
+  const receiptPhotos = useIsReleased()(RECEIPT_PHOTO_RELEASE);
+
+  const closeForm = () => {
+    setShowForm(false);
+    setCorrectingExpense(null);
+    setReceiptPhoto(null);
+  };
 
   const filters = {
     dateFrom,
@@ -77,7 +88,31 @@ export function ExpensesList() {
           </Link>
         </div>
         <div className="flex flex-wrap items-end gap-2">
-          <Button variant="primary" onClick={() => setShowForm(true)}>
+          {receiptPhotos && (
+            <>
+              {/* Clicks the hidden input in the same tap: on a phone it opens the camera straight away. */}
+              <Button variant="primary" onClick={() => document.getElementById(photoInputId)?.click()}>
+                {t('finance.expenses.photo')}
+              </Button>
+              <input
+                id={photoInputId}
+                type="file"
+                accept="image/jpeg,image/png,image/webp"
+                capture="environment"
+                className="sr-only"
+                tabIndex={-1}
+                aria-hidden="true"
+                onChange={(e) => {
+                  const file = e.target.files?.[0] ?? null;
+                  e.target.value = '';
+                  if (!file) return;
+                  setReceiptPhoto(file);
+                  setShowForm(true);
+                }}
+              />
+            </>
+          )}
+          <Button variant={receiptPhotos ? 'outline' : 'primary'} onClick={() => setShowForm(true)}>
             {t('finance.expenses.add')}
           </Button>
         </div>
@@ -144,6 +179,7 @@ export function ExpensesList() {
                   <th className="px-3 py-2 text-start">{t('finance.expenses.col_category')}</th>
                   <th className="px-3 py-2 text-start">{t('finance.expenses.col_description')}</th>
                   <th className="px-3 py-2 text-start">{t('finance.expenses.col_total')}</th>
+                  {receiptPhotos && <th className="px-3 py-2 text-start">{t('finance.expenses.col_vat')}</th>}
                   <th className="px-3 py-2 text-start">{t('common.actions')}</th>
                 </tr>
               </thead>
@@ -156,6 +192,13 @@ export function ExpensesList() {
                     <td className="px-3 py-2">
                       {formatCurrency(expense.total_amount_minor, expense.currency, i18n.language)}
                     </td>
+                    {receiptPhotos && (
+                      <td className="px-3 py-2">
+                        {expense.vat_amount_minor !== 0
+                          ? formatCurrency(expense.vat_amount_minor, expense.currency, i18n.language)
+                          : '—'}
+                      </td>
+                    )}
                     <td className="px-3 py-2">
                       {!expense.corrects_expense_id && expense.total_amount_minor > 0 && (
                         <Button
@@ -200,13 +243,10 @@ export function ExpensesList() {
             </div>
             <ExpenseForm
               correctsExpense={correctingExpense}
-              onCancel={() => {
-                setShowForm(false);
-                setCorrectingExpense(null);
-              }}
+              initialReceipt={correctingExpense ? null : receiptPhoto}
+              onCancel={closeForm}
               onSuccess={() => {
-                setShowForm(false);
-                setCorrectingExpense(null);
+                closeForm();
                 refetch();
               }}
               onSubmit={async (params) => {

@@ -17,6 +17,7 @@ import { useAllSkins, useSaveSkin, useSkinUsage } from './useSkins';
 import { ColoursField, EnquiryQuestionsField, SkinPreview } from './SkinExtras';
 import { isShippedLegalAddon } from '@shared/legal/signed-template';
 import type { Language } from '@shared/i18n/languages';
+import { directionOf } from '@shared/i18n/languages';
 
 type Editing = { skin: Skin; isNew: boolean; wasLive: boolean } | null;
 
@@ -222,7 +223,7 @@ function SkinEditor({ initial, isNew, wasLive, studios, takenIds, onDone, onCanc
             const nameKey = locale === 'en' ? 'nameEn' : 'nameHe';
             const hintKey = locale === 'en' ? 'hintEn' : 'hintHe';
             return (
-              <div key={locale} className="space-y-3" dir={locale === 'he' ? 'rtl' : 'ltr'} lang={locale}>
+              <div key={locale} className="space-y-3" dir={directionOf(locale)} lang={locale}>
                 <div className="space-y-1">
                   <label htmlFor={field(`name-${locale}`)} className="block text-sm font-medium">{t(`skins.name_${locale}`)}</label>
                   <input
@@ -356,7 +357,7 @@ function SkinEditor({ initial, isNew, wasLive, studios, takenIds, onDone, onCanc
                           <td key={`${locale}-${part}`} className="p-2">
                             <input
                               className="form-input w-full min-w-24"
-                              dir={locale === 'he' ? 'rtl' : 'ltr'}
+                              dir={directionOf(locale)}
                               lang={locale}
                               maxLength={40}
                               aria-label={t('skins.word_input', { noun: t(`skins.noun_${key}`), form: t(`skins.word_${locale}_${part}`) })}

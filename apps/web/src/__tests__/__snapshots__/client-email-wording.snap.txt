@@ -1,0 +1,3037 @@
+===== photo shop: studio order, cash false, payHow null [en]
+[subject]
+New photo order: Noa Levi (2)
+[body]
+Noa Levi bought 2 photos, ₪120 in total.
+
+The photos:
+• IMG_1.jpg (a1)
+• IMG_2.jpg (b2)
+
+Make a download gallery on SmugMug with these photos, paste its link into the order and press Send:
+https://x.test/shoot
+
+===== photo shop: studio order, cash false, payHow null [he]
+[subject]
+הזמנת תמונות חדשה: Noa Levi (2)
+[body]
+Noa Levi קנה/תה 2 תמונות, בסך ₪120.
+
+התמונות:
+• IMG_1.jpg (a1)
+• IMG_2.jpg (b2)
+
+יש ליצור ב-SmugMug גלריית הורדה עם התמונות האלה, להדביק את הקישור בהזמנה וללחוץ על שליחה:
+https://x.test/shoot
+
+===== photo shop: studio order, cash false, payHow by Bit [en]
+[subject]
+New photo order: Noa Levi (2)
+[body]
+Noa Levi bought 2 photos, ₪120 in total.
+
+The photos:
+• IMG_1.jpg (a1)
+• IMG_2.jpg (b2)
+
+Make a download gallery on SmugMug with these photos, paste its link into the order and press Send:
+https://x.test/shoot
+
+===== photo shop: studio order, cash false, payHow by Bit [he]
+[subject]
+הזמנת תמונות חדשה: Noa Levi (2)
+[body]
+Noa Levi קנה/תה 2 תמונות, בסך ₪120.
+
+התמונות:
+• IMG_1.jpg (a1)
+• IMG_2.jpg (b2)
+
+יש ליצור ב-SmugMug גלריית הורדה עם התמונות האלה, להדביק את הקישור בהזמנה וללחוץ על שליחה:
+https://x.test/shoot
+
+===== photo shop: studio order, cash true, payHow null [en]
+[subject]
+New photo order, paying in cash: Noa Levi (2)
+[body]
+Noa Levi ordered 2 photos, ₪120 in total, and will pay you in cash.
+
+The photos:
+• IMG_1.jpg (a1)
+• IMG_2.jpg (b2)
+
+When you have the money, press "Record cash payment" on the order:
+https://x.test/shoot
+
+===== photo shop: studio order, cash true, payHow null [he]
+[subject]
+הזמנת תמונות חדשה, תשלום במזומן: Noa Levi (2)
+[body]
+Noa Levi הזמין/ה 2 תמונות, בסך ₪120, וישלם/תשלם במזומן.
+
+התמונות:
+• IMG_1.jpg (a1)
+• IMG_2.jpg (b2)
+
+כשמקבלים את הכסף, יש ללחוץ על "רישום תשלום במזומן" בהזמנה:
+https://x.test/shoot
+
+===== photo shop: studio order, cash true, payHow by Bit [en]
+[subject]
+New photo order, paying by Bit: Noa Levi (2)
+[body]
+Noa Levi ordered 2 photos, ₪120 in total, and will pay you by Bit.
+
+The photos:
+• IMG_1.jpg (a1)
+• IMG_2.jpg (b2)
+
+When you have the money, press "Record cash payment" on the order:
+https://x.test/shoot
+
+===== photo shop: studio order, cash true, payHow by Bit [he]
+[subject]
+הזמנת תמונות חדשה, תשלום by Bit: Noa Levi (2)
+[body]
+Noa Levi הזמין/ה 2 תמונות, בסך ₪120, וישלם/תשלם by Bit.
+
+התמונות:
+• IMG_1.jpg (a1)
+• IMG_2.jpg (b2)
+
+כשמקבלים את הכסף, יש ללחוץ על "רישום תשלום במזומן" בהזמנה:
+https://x.test/shoot
+
+===== photo shop: client pay direct, 1 photos, asks for proof false [en]
+[subject]
+Your photo order from Studio Ray: how to pay
+[body]
+Thank you for your order: 1 photo, ₪120 in total.
+
+You can pay the studio:
+Bit: 050-0000000
+
+Choose how you'll pay on the payment page:
+https://x.test/pay
+
+When the studio has your payment, they prepare your photos and email you a download link.
+
+===== photo shop: client pay direct, 1 photos, asks for proof false [he]
+[subject]
+הזמנת התמונות שלך מStudio Ray: איך משלמים
+[body]
+תודה על ההזמנה: תמונה אחת, בסך ₪120.
+
+אפשר לשלם לסטודיו:
+Bit: 050-0000000
+
+בוחרים איך לשלם בעמוד התשלום:
+https://x.test/pay
+
+כשהסטודיו יקבל את התשלום, הוא יכין את התמונות וישלח לך במייל קישור להורדה.
+
+===== photo shop: client pay direct, 1 photos, asks for proof true [en]
+[subject]
+Your photo order from Studio Ray: how to pay
+[body]
+Thank you for your order: 1 photo, ₪120 in total.
+
+You can pay the studio:
+Bit: 050-0000000
+
+Choose how you'll pay on the payment page. For Bit or bank transfer, send a screenshot of your payment there:
+https://x.test/pay
+
+When the studio has your payment, they prepare your photos and email you a download link.
+
+===== photo shop: client pay direct, 1 photos, asks for proof true [he]
+[subject]
+הזמנת התמונות שלך מStudio Ray: איך משלמים
+[body]
+תודה על ההזמנה: תמונה אחת, בסך ₪120.
+
+אפשר לשלם לסטודיו:
+Bit: 050-0000000
+
+בוחרים איך לשלם בעמוד התשלום. בביט או בהעברה בנקאית, שולחים שם צילום מסך של התשלום:
+https://x.test/pay
+
+כשהסטודיו יקבל את התשלום, הוא יכין את התמונות וישלח לך במייל קישור להורדה.
+
+===== photo shop: client pay direct, 3 photos, asks for proof false [en]
+[subject]
+Your photo order from Studio Ray: how to pay
+[body]
+Thank you for your order: 3 photos, ₪120 in total.
+
+You can pay the studio:
+Bit: 050-0000000
+
+Choose how you'll pay on the payment page:
+https://x.test/pay
+
+When the studio has your payment, they prepare your photos and email you a download link.
+
+===== photo shop: client pay direct, 3 photos, asks for proof false [he]
+[subject]
+הזמנת התמונות שלך מStudio Ray: איך משלמים
+[body]
+תודה על ההזמנה: 3 תמונות, בסך ₪120.
+
+אפשר לשלם לסטודיו:
+Bit: 050-0000000
+
+בוחרים איך לשלם בעמוד התשלום:
+https://x.test/pay
+
+כשהסטודיו יקבל את התשלום, הוא יכין את התמונות וישלח לך במייל קישור להורדה.
+
+===== photo shop: client pay direct, 3 photos, asks for proof true [en]
+[subject]
+Your photo order from Studio Ray: how to pay
+[body]
+Thank you for your order: 3 photos, ₪120 in total.
+
+You can pay the studio:
+Bit: 050-0000000
+
+Choose how you'll pay on the payment page. For Bit or bank transfer, send a screenshot of your payment there:
+https://x.test/pay
+
+When the studio has your payment, they prepare your photos and email you a download link.
+
+===== photo shop: client pay direct, 3 photos, asks for proof true [he]
+[subject]
+הזמנת התמונות שלך מStudio Ray: איך משלמים
+[body]
+תודה על ההזמנה: 3 תמונות, בסך ₪120.
+
+אפשר לשלם לסטודיו:
+Bit: 050-0000000
+
+בוחרים איך לשלם בעמוד התשלום. בביט או בהעברה בנקאית, שולחים שם צילום מסך של התשלום:
+https://x.test/pay
+
+כשהסטודיו יקבל את התשלום, הוא יכין את התמונות וישלח לך במייל קישור להורדה.
+
+===== photo shop: client proof reminder, 1 photos, asks for proof false [en]
+[subject]
+A small reminder from Studio Ray: your photo order payment screenshot
+[body]
+Thank you for your order (1 photo, ₪120). If you've paid by Bit or bank transfer, could you send us a screenshot of the payment? It helps the studio match it to you.
+
+If you haven't paid yet, here's how to pay the studio:
+Bit: 050-0000000
+
+Send the screenshot here:
+https://x.test/pay
+
+Already sent it, or paid another way? Thank you, and please ignore this email. If you think it reached you by mistake, just reply and we'll sort it out.
+
+===== photo shop: client proof reminder, 1 photos, asks for proof false [he]
+[subject]
+תזכורת קטנה מStudio Ray: צילום מסך של התשלום על התמונות
+[body]
+תודה על ההזמנה (תמונה אחת, ₪120). אם שילמתם בביט או בהעברה בנקאית, נשמח לקבל צילום מסך של התשלום. כך הסטודיו יוכל לשייך אותו אליכם.
+
+אם עוד לא שילמתם, ככה משלמים לסטודיו:
+Bit: 050-0000000
+
+לשליחת צילום המסך:
+https://x.test/pay
+
+כבר שלחתם, או ששילמתם בדרך אחרת? תודה רבה, ואפשר להתעלם מהמייל. נראה לכם שהוא הגיע בטעות? פשוט השיבו למייל ונסדר את זה.
+
+===== photo shop: client proof reminder, 1 photos, asks for proof true [en]
+[subject]
+A small reminder from Studio Ray: your photo order payment screenshot
+[body]
+Thank you for your order (1 photo, ₪120). If you've paid by Bit or bank transfer, could you send us a screenshot of the payment? It helps the studio match it to you.
+
+If you haven't paid yet, here's how to pay the studio:
+Bit: 050-0000000
+
+Send the screenshot here:
+https://x.test/pay
+
+Already sent it, or paid another way? Thank you, and please ignore this email. If you think it reached you by mistake, just reply and we'll sort it out.
+
+===== photo shop: client proof reminder, 1 photos, asks for proof true [he]
+[subject]
+תזכורת קטנה מStudio Ray: צילום מסך של התשלום על התמונות
+[body]
+תודה על ההזמנה (תמונה אחת, ₪120). אם שילמתם בביט או בהעברה בנקאית, נשמח לקבל צילום מסך של התשלום. כך הסטודיו יוכל לשייך אותו אליכם.
+
+אם עוד לא שילמתם, ככה משלמים לסטודיו:
+Bit: 050-0000000
+
+לשליחת צילום המסך:
+https://x.test/pay
+
+כבר שלחתם, או ששילמתם בדרך אחרת? תודה רבה, ואפשר להתעלם מהמייל. נראה לכם שהוא הגיע בטעות? פשוט השיבו למייל ונסדר את זה.
+
+===== photo shop: client proof reminder, 3 photos, asks for proof false [en]
+[subject]
+A small reminder from Studio Ray: your photo order payment screenshot
+[body]
+Thank you for your order (3 photos, ₪120). If you've paid by Bit or bank transfer, could you send us a screenshot of the payment? It helps the studio match it to you.
+
+If you haven't paid yet, here's how to pay the studio:
+Bit: 050-0000000
+
+Send the screenshot here:
+https://x.test/pay
+
+Already sent it, or paid another way? Thank you, and please ignore this email. If you think it reached you by mistake, just reply and we'll sort it out.
+
+===== photo shop: client proof reminder, 3 photos, asks for proof false [he]
+[subject]
+תזכורת קטנה מStudio Ray: צילום מסך של התשלום על התמונות
+[body]
+תודה על ההזמנה (3 תמונות, ₪120). אם שילמתם בביט או בהעברה בנקאית, נשמח לקבל צילום מסך של התשלום. כך הסטודיו יוכל לשייך אותו אליכם.
+
+אם עוד לא שילמתם, ככה משלמים לסטודיו:
+Bit: 050-0000000
+
+לשליחת צילום המסך:
+https://x.test/pay
+
+כבר שלחתם, או ששילמתם בדרך אחרת? תודה רבה, ואפשר להתעלם מהמייל. נראה לכם שהוא הגיע בטעות? פשוט השיבו למייל ונסדר את זה.
+
+===== photo shop: client proof reminder, 3 photos, asks for proof true [en]
+[subject]
+A small reminder from Studio Ray: your photo order payment screenshot
+[body]
+Thank you for your order (3 photos, ₪120). If you've paid by Bit or bank transfer, could you send us a screenshot of the payment? It helps the studio match it to you.
+
+If you haven't paid yet, here's how to pay the studio:
+Bit: 050-0000000
+
+Send the screenshot here:
+https://x.test/pay
+
+Already sent it, or paid another way? Thank you, and please ignore this email. If you think it reached you by mistake, just reply and we'll sort it out.
+
+===== photo shop: client proof reminder, 3 photos, asks for proof true [he]
+[subject]
+תזכורת קטנה מStudio Ray: צילום מסך של התשלום על התמונות
+[body]
+תודה על ההזמנה (3 תמונות, ₪120). אם שילמתם בביט או בהעברה בנקאית, נשמח לקבל צילום מסך של התשלום. כך הסטודיו יוכל לשייך אותו אליכם.
+
+אם עוד לא שילמתם, ככה משלמים לסטודיו:
+Bit: 050-0000000
+
+לשליחת צילום המסך:
+https://x.test/pay
+
+כבר שלחתם, או ששילמתם בדרך אחרת? תודה רבה, ואפשר להתעלם מהמייל. נראה לכם שהוא הגיע בטעות? פשוט השיבו למייל ונסדר את זה.
+
+===== photo shop: studio proof, 1 photos, payHow "" [en]
+[subject]
+Payment screenshot: Noa Levi
+[body]
+Noa Levi sent a screenshot of their payment for 1 photos, ₪120 in total.
+
+The screenshot is on the order. Once you've checked the money is in, press "Record cash payment":
+https://x.test/shoot
+
+===== photo shop: studio proof, 1 photos, payHow "" [he]
+[subject]
+צילום מסך של תשלום: Noa Levi
+[body]
+Noa Levi שלח/ה צילום מסך של התשלום על הזמנת 1 תמונות, בסך ₪120.
+
+צילום המסך נמצא בהזמנה. אחרי שבודקים שהכסף התקבל, יש ללחוץ על "רישום תשלום במזומן":
+https://x.test/shoot
+
+===== photo shop: studio proof, 1 photos, payHow "by Bit" [en]
+[subject]
+Payment screenshot: Noa Levi
+[body]
+Noa Levi sent a screenshot of their payment by Bit for 1 photos, ₪120 in total.
+
+The screenshot is on the order. Once you've checked the money is in, press "Record cash payment":
+https://x.test/shoot
+
+===== photo shop: studio proof, 1 photos, payHow "by Bit" [he]
+[subject]
+צילום מסך של תשלום: Noa Levi
+[body]
+Noa Levi שלח/ה צילום מסך של התשלום by Bit על הזמנת 1 תמונות, בסך ₪120.
+
+צילום המסך נמצא בהזמנה. אחרי שבודקים שהכסף התקבל, יש ללחוץ על "רישום תשלום במזומן":
+https://x.test/shoot
+
+===== photo shop: studio proof, 3 photos, payHow "" [en]
+[subject]
+Payment screenshot: Noa Levi
+[body]
+Noa Levi sent a screenshot of their payment for 3 photos, ₪120 in total.
+
+The screenshot is on the order. Once you've checked the money is in, press "Record cash payment":
+https://x.test/shoot
+
+===== photo shop: studio proof, 3 photos, payHow "" [he]
+[subject]
+צילום מסך של תשלום: Noa Levi
+[body]
+Noa Levi שלח/ה צילום מסך של התשלום על הזמנת 3 תמונות, בסך ₪120.
+
+צילום המסך נמצא בהזמנה. אחרי שבודקים שהכסף התקבל, יש ללחוץ על "רישום תשלום במזומן":
+https://x.test/shoot
+
+===== photo shop: studio proof, 3 photos, payHow "by Bit" [en]
+[subject]
+Payment screenshot: Noa Levi
+[body]
+Noa Levi sent a screenshot of their payment by Bit for 3 photos, ₪120 in total.
+
+The screenshot is on the order. Once you've checked the money is in, press "Record cash payment":
+https://x.test/shoot
+
+===== photo shop: studio proof, 3 photos, payHow "by Bit" [he]
+[subject]
+צילום מסך של תשלום: Noa Levi
+[body]
+Noa Levi שלח/ה צילום מסך של התשלום by Bit על הזמנת 3 תמונות, בסך ₪120.
+
+צילום המסך נמצא בהזמנה. אחרי שבודקים שהכסף התקבל, יש ללחוץ על "רישום תשלום במזומן":
+https://x.test/shoot
+
+===== photo shop: client delivered, 1 photos, words 0 [en]
+[subject]
+Your photos are ready to download
+[body]
+Studio Ray has sent the photo you bought.
+
+Download them here:
+https://x.test/dl
+
+The link is also in your account:
+https://x.test/portal
+
+===== photo shop: client delivered, 1 photos, words 0 [he]
+[subject]
+התמונות שלך מוכנות להורדה
+[body]
+Studio Ray שלח/ה את התמונה שקנית.
+
+להורדה:
+https://x.test/dl
+
+הקישור נמצא גם בחשבון שלך:
+https://x.test/portal
+
+===== photo shop: client delivered, 1 photos, words 1 [en]
+[subject]
+Your photos are ready to download
+[body]
+Thanks for coming!
+
+Download them here:
+https://x.test/dl
+
+The link is also in your account:
+https://x.test/portal
+
+Dana
+
+===== photo shop: client delivered, 1 photos, words 1 [he]
+[subject]
+התמונות שלך מוכנות להורדה
+[body]
+Thanks for coming!
+
+להורדה:
+https://x.test/dl
+
+הקישור נמצא גם בחשבון שלך:
+https://x.test/portal
+
+Dana
+
+===== photo shop: client delivered, 1 photos, words 2 [en]
+[subject]
+Your photos are ready to download
+[body]
+Studio Ray has sent the photo you bought.
+
+Download them here:
+https://x.test/dl
+
+The link is also in your account:
+https://x.test/portal
+
+===== photo shop: client delivered, 1 photos, words 2 [he]
+[subject]
+התמונות שלך מוכנות להורדה
+[body]
+Studio Ray שלח/ה את התמונה שקנית.
+
+להורדה:
+https://x.test/dl
+
+הקישור נמצא גם בחשבון שלך:
+https://x.test/portal
+
+===== photo shop: client delivered, 3 photos, words 0 [en]
+[subject]
+Your photos are ready to download
+[body]
+Studio Ray has sent the 3 photos you bought.
+
+Download them here:
+https://x.test/dl
+
+The link is also in your account:
+https://x.test/portal
+
+===== photo shop: client delivered, 3 photos, words 0 [he]
+[subject]
+התמונות שלך מוכנות להורדה
+[body]
+Studio Ray שלח/ה את 3 התמונות שקנית.
+
+להורדה:
+https://x.test/dl
+
+הקישור נמצא גם בחשבון שלך:
+https://x.test/portal
+
+===== photo shop: client delivered, 3 photos, words 1 [en]
+[subject]
+Your photos are ready to download
+[body]
+Thanks for coming!
+
+Download them here:
+https://x.test/dl
+
+The link is also in your account:
+https://x.test/portal
+
+Dana
+
+===== photo shop: client delivered, 3 photos, words 1 [he]
+[subject]
+התמונות שלך מוכנות להורדה
+[body]
+Thanks for coming!
+
+להורדה:
+https://x.test/dl
+
+הקישור נמצא גם בחשבון שלך:
+https://x.test/portal
+
+Dana
+
+===== photo shop: client delivered, 3 photos, words 2 [en]
+[subject]
+Your photos are ready to download
+[body]
+Studio Ray has sent the 3 photos you bought.
+
+Download them here:
+https://x.test/dl
+
+The link is also in your account:
+https://x.test/portal
+
+===== photo shop: client delivered, 3 photos, words 2 [he]
+[subject]
+התמונות שלך מוכנות להורדה
+[body]
+Studio Ray שלח/ה את 3 התמונות שקנית.
+
+להורדה:
+https://x.test/dl
+
+הקישור נמצא גם בחשבון שלך:
+https://x.test/portal
+
+===== photo shop: client shop link, 1 days, words 0 [en]
+[subject]
+Your photos are ready
+[body]
+Your photos from your shoot with Studio Ray are ready. See them and choose the ones you want here:
+https://x.test/shop
+
+This link works for 1 days. After that, your photos are waiting in your account.
+
+===== photo shop: client shop link, 1 days, words 0 [he]
+[subject]
+התמונות מהצילום מוכנות
+[body]
+התמונות מהצילום בStudio Ray מוכנות. אפשר לצפות בהן ולבחור תמונות כאן:
+https://x.test/shop
+
+הקישור פעיל 1 ימים. אחר כך התמונות מחכות בחשבון שלך.
+
+===== photo shop: client shop link, 1 days, words 1 [en]
+[subject]
+Your photos are ready
+[body]
+Thanks for coming!
+https://x.test/shop
+
+This link works for 1 days. After that, your photos are waiting in your account.
+
+Dana
+
+===== photo shop: client shop link, 1 days, words 1 [he]
+[subject]
+התמונות מהצילום מוכנות
+[body]
+Thanks for coming!
+https://x.test/shop
+
+הקישור פעיל 1 ימים. אחר כך התמונות מחכות בחשבון שלך.
+
+Dana
+
+===== photo shop: client shop link, 7 days, words 0 [en]
+[subject]
+Your photos are ready
+[body]
+Your photos from your shoot with Studio Ray are ready. See them and choose the ones you want here:
+https://x.test/shop
+
+This link works for 7 days. After that, your photos are waiting in your account.
+
+===== photo shop: client shop link, 7 days, words 0 [he]
+[subject]
+התמונות מהצילום מוכנות
+[body]
+התמונות מהצילום בStudio Ray מוכנות. אפשר לצפות בהן ולבחור תמונות כאן:
+https://x.test/shop
+
+הקישור פעיל 7 ימים. אחר כך התמונות מחכות בחשבון שלך.
+
+===== photo shop: client shop link, 7 days, words 1 [en]
+[subject]
+Your photos are ready
+[body]
+Thanks for coming!
+https://x.test/shop
+
+This link works for 7 days. After that, your photos are waiting in your account.
+
+Dana
+
+===== photo shop: client shop link, 7 days, words 1 [he]
+[subject]
+התמונות מהצילום מוכנות
+[body]
+Thanks for coming!
+https://x.test/shop
+
+הקישור פעיל 7 ימים. אחר כך התמונות מחכות בחשבון שלך.
+
+Dana
+
+===== studio shop: studio order paid [en]
+[subject]
+New shop order: Maya
+[body]
+An order for Maya has been paid, ₪200 in total.
+
+The items:
+• Leotard (8-10)
+• Tights ×2
+
+When they are ready, press "Ready to collect" in the shop and the family will be told:
+https://x.test/shop
+
+===== studio shop: studio order paid [he]
+[subject]
+הזמנה חדשה מהחנות: Maya
+[body]
+הזמנה עבור Maya שולמה, בסך ₪200.
+
+הפריטים:
+• Leotard (מידה 8-10)
+• Tights ×2
+
+כשהפריטים מוכנים לאיסוף, יש ללחוץ על "מוכן לאיסוף" בחנות והמשפחה תקבל הודעה:
+https://x.test/shop
+
+===== studio shop: family order ready [en]
+[subject]
+Your order is ready to collect
+[body]
+The order for Maya is ready to collect at Studio Ray.
+
+The items:
+• Leotard (8-10)
+• Tights ×2
+
+Your orders are also in your account:
+https://x.test/portal
+
+===== studio shop: family order ready [he]
+[subject]
+ההזמנה שלך מוכנה לאיסוף
+[body]
+ההזמנה עבור Maya מוכנה לאיסוף בStudio Ray.
+
+הפריטים:
+• Leotard (מידה 8-10)
+• Tights ×2
+
+ההזמנות שלך נמצאות גם בחשבון:
+https://x.test/portal
+
+===== studio shop: buyer order placed, cash true [en]
+[subject]
+Your order from Studio Ray
+[body]
+Hello Noa,
+
+Thank you for your order, ₪200 in total.
+
+The items:
+• Leotard (8-10)
+• Tights ×2
+
+You pay the studio directly (cash, bank transfer or another way they accept). We'll email you when your order is ready to collect at the studio.
+
+===== studio shop: buyer order placed, cash true [he]
+[subject]
+ההזמנה שלך מStudio Ray
+[body]
+שלום Noa,
+
+קיבלנו את ההזמנה שלך, בסך ₪200.
+
+הפריטים:
+• Leotard (מידה 8-10)
+• Tights ×2
+
+התשלום ישירות לסטודיו (מזומן, העברה בנקאית או דרך אחרת). נשלח לך מייל כשההזמנה תהיה מוכנה לאיסוף בסטודיו.
+
+===== studio shop: buyer order placed, cash false [en]
+[subject]
+Your order from Studio Ray
+[body]
+Hello Noa,
+
+Thank you for your order, ₪200 in total.
+
+The items:
+• Leotard (8-10)
+• Tights ×2
+
+You can pay here:
+https://x.test/pay
+
+Your items are kept for you for 48 hours. We'll email you when your order is ready to collect at the studio.
+
+===== studio shop: buyer order placed, cash false [he]
+[subject]
+ההזמנה שלך מStudio Ray
+[body]
+שלום Noa,
+
+קיבלנו את ההזמנה שלך, בסך ₪200.
+
+הפריטים:
+• Leotard (מידה 8-10)
+• Tights ×2
+
+אפשר לשלם כאן:
+https://x.test/pay
+
+שומרים לך את הפריטים 48 שעות. נשלח לך מייל כשההזמנה תהיה מוכנה לאיסוף בסטודיו.
+
+===== studio shop: studio order sent in, phone null [en]
+[subject]
+New shop order: Noa
+[body]
+Noa (noa@x.test) ordered ₪200 and will pay you directly.
+
+The items:
+• Leotard (8-10)
+• Tights ×2
+
+When they pay, press "Record cash payment" on the order:
+https://x.test/shop
+
+===== studio shop: studio order sent in, phone null [he]
+[subject]
+הזמנה חדשה מהחנות: Noa
+[body]
+Noa (noa@x.test) הזמינו בסך ₪200, ותשלום ישירות לסטודיו.
+
+הפריטים:
+• Leotard (מידה 8-10)
+• Tights ×2
+
+כשמתקבל התשלום, יש ללחוץ על "רישום תשלום במזומן" בהזמנה:
+https://x.test/shop
+
+===== studio shop: studio order sent in, phone 050-0000000 [en]
+[subject]
+New shop order: Noa
+[body]
+Noa (noa@x.test, 050-0000000) ordered ₪200 and will pay you directly.
+
+The items:
+• Leotard (8-10)
+• Tights ×2
+
+When they pay, press "Record cash payment" on the order:
+https://x.test/shop
+
+===== studio shop: studio order sent in, phone 050-0000000 [he]
+[subject]
+הזמנה חדשה מהחנות: Noa
+[body]
+Noa (noa@x.test, 050-0000000) הזמינו בסך ₪200, ותשלום ישירות לסטודיו.
+
+הפריטים:
+• Leotard (מידה 8-10)
+• Tights ×2
+
+כשמתקבל התשלום, יש ללחוץ על "רישום תשלום במזומן" בהזמנה:
+https://x.test/shop
+
+===== thanks: proof, name "", total "" [en]
+[subject]
+Thank you, we've got your payment screenshot – Studio Ray
+[body]
+Hi,
+
+Thank you, we've got your payment screenshot for Ballet.
+
+We'll check it and email you as soon as it's confirmed. There's nothing else you need to do.
+
+===== thanks: proof, name "", total "" [he]
+[subject]
+תודה, קיבלנו את צילום המסך של התשלום – Studio Ray
+[body]
+שלום,
+
+תודה, קיבלנו את צילום המסך של התשלום עבור ⁨Ballet⁩.
+
+נבדוק אותו ונשלח לכם מייל ברגע שהתשלום יאושר. אין צורך לעשות שום דבר נוסף.
+
+===== thanks: proof, name "", total "₪90" [en]
+[subject]
+Thank you, we've got your payment screenshot – Studio Ray
+[body]
+Hi,
+
+Thank you, we've got your payment screenshot for Ballet (₪90).
+
+We'll check it and email you as soon as it's confirmed. There's nothing else you need to do.
+
+===== thanks: proof, name "", total "₪90" [he]
+[subject]
+תודה, קיבלנו את צילום המסך של התשלום – Studio Ray
+[body]
+שלום,
+
+תודה, קיבלנו את צילום המסך של התשלום עבור ⁨Ballet⁩ (₪90).
+
+נבדוק אותו ונשלח לכם מייל ברגע שהתשלום יאושר. אין צורך לעשות שום דבר נוסף.
+
+===== thanks: proof, name "Noa", total "" [en]
+[subject]
+Thank you, we've got your payment screenshot – Studio Ray
+[body]
+Hi Noa,
+
+Thank you, we've got your payment screenshot for Ballet.
+
+We'll check it and email you as soon as it's confirmed. There's nothing else you need to do.
+
+===== thanks: proof, name "Noa", total "" [he]
+[subject]
+תודה, קיבלנו את צילום המסך של התשלום – Studio Ray
+[body]
+שלום ⁨Noa⁩,
+
+תודה, קיבלנו את צילום המסך של התשלום עבור ⁨Ballet⁩.
+
+נבדוק אותו ונשלח לכם מייל ברגע שהתשלום יאושר. אין צורך לעשות שום דבר נוסף.
+
+===== thanks: proof, name "Noa", total "₪90" [en]
+[subject]
+Thank you, we've got your payment screenshot – Studio Ray
+[body]
+Hi Noa,
+
+Thank you, we've got your payment screenshot for Ballet (₪90).
+
+We'll check it and email you as soon as it's confirmed. There's nothing else you need to do.
+
+===== thanks: proof, name "Noa", total "₪90" [he]
+[subject]
+תודה, קיבלנו את צילום המסך של התשלום – Studio Ray
+[body]
+שלום ⁨Noa⁩,
+
+תודה, קיבלנו את צילום המסך של התשלום עבור ⁨Ballet⁩ (₪90).
+
+נבדוק אותו ונשלח לכם מייל ברגע שהתשלום יאושר. אין צורך לעשות שום דבר נוסף.
+
+===== thanks: enrol, send_proof, student null, details 0 [en]
+[subject]
+Thank you – how to complete your enrolment – Studio Ray
+[body]
+Hi Noa,
+
+Thank you for choosing Ballet 1.
+
+To complete the enrolment, please pay and send us the screenshot here:
+https://x.test/pay
+
+Once the payment is confirmed, the enrolment is complete and you'll get a confirmation email.
+
+===== thanks: enrol, send_proof, student null, details 0 [he]
+[subject]
+איך משלימים את ההרשמה – Studio Ray
+[body]
+שלום ⁨Noa⁩,
+
+תודה שבחרת ב⁨Ballet 1⁩.
+
+כדי להשלים את ההרשמה, נא לשלם ולשלוח לנו צילום מסך:
+https://x.test/pay
+
+ברגע שהתשלום יאושר, ההרשמה תושלם ותקבלו מייל אישור.
+
+===== thanks: enrol, send_proof, student null, details 1 [en]
+[subject]
+Thank you – how to complete your enrolment – Studio Ray
+[body]
+Hi Noa,
+
+Thank you for choosing Ballet 1.
+
+To complete the enrolment, please pay ₪90 by Bit and send us the screenshot here:
+https://x.test/pay
+
+Once the payment is confirmed, the enrolment is complete and you'll get a confirmation email.
+
+Day: Monday
+Time: 16:00
+Starts: 1 Sept
+
+===== thanks: enrol, send_proof, student null, details 1 [he]
+[subject]
+איך משלימים את ההרשמה – Studio Ray
+[body]
+שלום ⁨Noa⁩,
+
+תודה שבחרת ב⁨Ballet 1⁩.
+
+כדי להשלים את ההרשמה, נא לשלם ₪90 by Bit ולשלוח לנו צילום מסך:
+https://x.test/pay
+
+ברגע שהתשלום יאושר, ההרשמה תושלם ותקבלו מייל אישור.
+
+יום: Monday
+שעה: 16:00
+תאריך התחלה: 1 Sept
+
+===== thanks: enrol, send_proof, student Maya, details 0 [en]
+[subject]
+Thank you – how to complete Maya's enrolment – Studio Ray
+[body]
+Hi Noa,
+
+Thank you for choosing Ballet 1 for Maya.
+
+To complete the enrolment, please pay and send us the screenshot here:
+https://x.test/pay
+
+Once the payment is confirmed, the enrolment is complete and you'll get a confirmation email.
+
+===== thanks: enrol, send_proof, student Maya, details 0 [he]
+[subject]
+איך משלימים את ההרשמה של Maya – Studio Ray
+[body]
+שלום ⁨Noa⁩,
+
+תודה שבחרתם ב⁨Ballet 1⁩ עבור ⁨Maya⁩.
+
+כדי להשלים את ההרשמה, נא לשלם ולשלוח לנו צילום מסך:
+https://x.test/pay
+
+ברגע שהתשלום יאושר, ההרשמה תושלם ותקבלו מייל אישור.
+
+===== thanks: enrol, send_proof, student Maya, details 1 [en]
+[subject]
+Thank you – how to complete Maya's enrolment – Studio Ray
+[body]
+Hi Noa,
+
+Thank you for choosing Ballet 1 for Maya.
+
+To complete the enrolment, please pay ₪90 by Bit and send us the screenshot here:
+https://x.test/pay
+
+Once the payment is confirmed, the enrolment is complete and you'll get a confirmation email.
+
+Day: Monday
+Time: 16:00
+Starts: 1 Sept
+
+===== thanks: enrol, send_proof, student Maya, details 1 [he]
+[subject]
+איך משלימים את ההרשמה של Maya – Studio Ray
+[body]
+שלום ⁨Noa⁩,
+
+תודה שבחרתם ב⁨Ballet 1⁩ עבור ⁨Maya⁩.
+
+כדי להשלים את ההרשמה, נא לשלם ₪90 by Bit ולשלוח לנו צילום מסך:
+https://x.test/pay
+
+ברגע שהתשלום יאושר, ההרשמה תושלם ותקבלו מייל אישור.
+
+יום: Monday
+שעה: 16:00
+תאריך התחלה: 1 Sept
+
+===== thanks: enrol, pay_studio, student null, details 0 [en]
+[subject]
+Thank you – how to complete your enrolment – Studio Ray
+[body]
+Hi Noa,
+
+Thank you for choosing Ballet 1.
+
+To complete the enrolment, please pay at the studio.
+
+Once the payment is confirmed, the enrolment is complete and you'll get a confirmation email.
+
+===== thanks: enrol, pay_studio, student null, details 0 [he]
+[subject]
+איך משלימים את ההרשמה – Studio Ray
+[body]
+שלום ⁨Noa⁩,
+
+תודה שבחרת ב⁨Ballet 1⁩.
+
+כדי להשלים את ההרשמה, נא לשלם לסטודיו.
+
+ברגע שהתשלום יאושר, ההרשמה תושלם ותקבלו מייל אישור.
+
+===== thanks: enrol, pay_studio, student null, details 1 [en]
+[subject]
+Thank you – how to complete your enrolment – Studio Ray
+[body]
+Hi Noa,
+
+Thank you for choosing Ballet 1.
+
+To complete the enrolment, please pay ₪90 by Bit at the studio.
+
+Once the payment is confirmed, the enrolment is complete and you'll get a confirmation email.
+
+Day: Monday
+Time: 16:00
+Starts: 1 Sept
+
+===== thanks: enrol, pay_studio, student null, details 1 [he]
+[subject]
+איך משלימים את ההרשמה – Studio Ray
+[body]
+שלום ⁨Noa⁩,
+
+תודה שבחרת ב⁨Ballet 1⁩.
+
+כדי להשלים את ההרשמה, נא לשלם ₪90 by Bit לסטודיו.
+
+ברגע שהתשלום יאושר, ההרשמה תושלם ותקבלו מייל אישור.
+
+יום: Monday
+שעה: 16:00
+תאריך התחלה: 1 Sept
+
+===== thanks: enrol, pay_studio, student Maya, details 0 [en]
+[subject]
+Thank you – how to complete Maya's enrolment – Studio Ray
+[body]
+Hi Noa,
+
+Thank you for choosing Ballet 1 for Maya.
+
+To complete the enrolment, please pay at the studio.
+
+Once the payment is confirmed, the enrolment is complete and you'll get a confirmation email.
+
+===== thanks: enrol, pay_studio, student Maya, details 0 [he]
+[subject]
+איך משלימים את ההרשמה של Maya – Studio Ray
+[body]
+שלום ⁨Noa⁩,
+
+תודה שבחרתם ב⁨Ballet 1⁩ עבור ⁨Maya⁩.
+
+כדי להשלים את ההרשמה, נא לשלם לסטודיו.
+
+ברגע שהתשלום יאושר, ההרשמה תושלם ותקבלו מייל אישור.
+
+===== thanks: enrol, pay_studio, student Maya, details 1 [en]
+[subject]
+Thank you – how to complete Maya's enrolment – Studio Ray
+[body]
+Hi Noa,
+
+Thank you for choosing Ballet 1 for Maya.
+
+To complete the enrolment, please pay ₪90 by Bit at the studio.
+
+Once the payment is confirmed, the enrolment is complete and you'll get a confirmation email.
+
+Day: Monday
+Time: 16:00
+Starts: 1 Sept
+
+===== thanks: enrol, pay_studio, student Maya, details 1 [he]
+[subject]
+איך משלימים את ההרשמה של Maya – Studio Ray
+[body]
+שלום ⁨Noa⁩,
+
+תודה שבחרתם ב⁨Ballet 1⁩ עבור ⁨Maya⁩.
+
+כדי להשלים את ההרשמה, נא לשלם ₪90 by Bit לסטודיו.
+
+ברגע שהתשלום יאושר, ההרשמה תושלם ותקבלו מייל אישור.
+
+יום: Monday
+שעה: 16:00
+תאריך התחלה: 1 Sept
+
+===== thanks: enrol, proof_sent, student null, details 0 [en]
+[subject]
+Thank you – how to complete your enrolment – Studio Ray
+[body]
+Hi Noa,
+
+Thank you for choosing Ballet 1.
+
+We've got your payment screenshot. Once we've confirmed the payment, the enrolment is complete and you'll get a confirmation email. There's nothing else you need to do.
+
+===== thanks: enrol, proof_sent, student null, details 0 [he]
+[subject]
+איך משלימים את ההרשמה – Studio Ray
+[body]
+שלום ⁨Noa⁩,
+
+תודה שבחרת ב⁨Ballet 1⁩.
+
+קיבלנו את צילום המסך של התשלום. ברגע שנאשר את התשלום, ההרשמה תושלם ותקבלו מייל אישור. אין צורך לעשות שום דבר נוסף.
+
+===== thanks: enrol, proof_sent, student null, details 1 [en]
+[subject]
+Thank you – how to complete your enrolment – Studio Ray
+[body]
+Hi Noa,
+
+Thank you for choosing Ballet 1.
+
+We've got your payment screenshot. Once we've confirmed the payment, the enrolment is complete and you'll get a confirmation email. There's nothing else you need to do.
+
+Day: Monday
+Time: 16:00
+Starts: 1 Sept
+
+===== thanks: enrol, proof_sent, student null, details 1 [he]
+[subject]
+איך משלימים את ההרשמה – Studio Ray
+[body]
+שלום ⁨Noa⁩,
+
+תודה שבחרת ב⁨Ballet 1⁩.
+
+קיבלנו את צילום המסך של התשלום. ברגע שנאשר את התשלום, ההרשמה תושלם ותקבלו מייל אישור. אין צורך לעשות שום דבר נוסף.
+
+יום: Monday
+שעה: 16:00
+תאריך התחלה: 1 Sept
+
+===== thanks: enrol, proof_sent, student Maya, details 0 [en]
+[subject]
+Thank you – how to complete Maya's enrolment – Studio Ray
+[body]
+Hi Noa,
+
+Thank you for choosing Ballet 1 for Maya.
+
+We've got your payment screenshot. Once we've confirmed the payment, the enrolment is complete and you'll get a confirmation email. There's nothing else you need to do.
+
+===== thanks: enrol, proof_sent, student Maya, details 0 [he]
+[subject]
+איך משלימים את ההרשמה של Maya – Studio Ray
+[body]
+שלום ⁨Noa⁩,
+
+תודה שבחרתם ב⁨Ballet 1⁩ עבור ⁨Maya⁩.
+
+קיבלנו את צילום המסך של התשלום. ברגע שנאשר את התשלום, ההרשמה תושלם ותקבלו מייל אישור. אין צורך לעשות שום דבר נוסף.
+
+===== thanks: enrol, proof_sent, student Maya, details 1 [en]
+[subject]
+Thank you – how to complete Maya's enrolment – Studio Ray
+[body]
+Hi Noa,
+
+Thank you for choosing Ballet 1 for Maya.
+
+We've got your payment screenshot. Once we've confirmed the payment, the enrolment is complete and you'll get a confirmation email. There's nothing else you need to do.
+
+Day: Monday
+Time: 16:00
+Starts: 1 Sept
+
+===== thanks: enrol, proof_sent, student Maya, details 1 [he]
+[subject]
+איך משלימים את ההרשמה של Maya – Studio Ray
+[body]
+שלום ⁨Noa⁩,
+
+תודה שבחרתם ב⁨Ballet 1⁩ עבור ⁨Maya⁩.
+
+קיבלנו את צילום המסך של התשלום. ברגע שנאשר את התשלום, ההרשמה תושלם ותקבלו מייל אישור. אין צורך לעשות שום דבר נוסף.
+
+יום: Monday
+שעה: 16:00
+תאריך התחלה: 1 Sept
+
+===== thanks: form signed, student null, health true [en]
+[subject]
+Thank you – we've got your health declaration
+[body]
+Hi Noa,
+
+Thank you for filling in your health declaration. It's saved, and there's nothing else you need to do.
+
+===== thanks: form signed, student null, health true [he]
+[subject]
+תודה – קיבלנו את הצהרת הבריאות
+[body]
+שלום ⁨Noa⁩,
+
+תודה שמילאתם את הצהרת הבריאות. היא נשמרה, ואין צורך לעשות שום דבר נוסף.
+
+===== thanks: form signed, student null, health false [en]
+[subject]
+Thank you – we've got your signed form – Studio Ray
+[body]
+Hi Noa,
+
+Thank you for signing your form. It's saved, and there's nothing else you need to do.
+
+===== thanks: form signed, student null, health false [he]
+[subject]
+תודה – קיבלנו את הטופס החתום – Studio Ray
+[body]
+שלום ⁨Noa⁩,
+
+תודה שחתמתם על הטופס. הוא נשמר, ואין צורך לעשות שום דבר נוסף.
+
+===== thanks: form signed, student Maya, health true [en]
+[subject]
+Thank you – we've got Maya's health declaration
+[body]
+Hi Noa,
+
+Thank you for filling in Maya's health declaration. It's saved, and there's nothing else you need to do.
+
+===== thanks: form signed, student Maya, health true [he]
+[subject]
+תודה – קיבלנו את הצהרת הבריאות של Maya
+[body]
+שלום ⁨Noa⁩,
+
+תודה שמילאתם את הצהרת הבריאות של ⁨Maya⁩. היא נשמרה, ואין צורך לעשות שום דבר נוסף.
+
+===== thanks: form signed, student Maya, health false [en]
+[subject]
+Thank you – we've got Maya's signed form – Studio Ray
+[body]
+Hi Noa,
+
+Thank you for signing Maya's form. It's saved, and there's nothing else you need to do.
+
+===== thanks: form signed, student Maya, health false [he]
+[subject]
+תודה – קיבלנו את הטופס החתום – Studio Ray
+[body]
+שלום ⁨Noa⁩,
+
+תודה שחתמתם על הטופס של ⁨Maya⁩. הוא נשמר, ואין צורך לעשות שום דבר נוסף.
+
+===== pay direct: studio proof, payHow "" [en]
+[subject]
+Payment screenshot: Noa Levi
+[body]
+Noa Levi sent a screenshot of their payment for Ballet, ₪90 in total.
+
+See the screenshot:
+https://x.test/proofs
+
+Once you've checked the money is in, record the payment as usual.
+
+===== pay direct: studio proof, payHow "" [he]
+[subject]
+צילום מסך של תשלום: Noa Levi
+[body]
+Noa Levi שלח/ה צילום מסך של התשלום עבור Ballet, בסך ₪90.
+
+לצפייה בצילום המסך:
+https://x.test/proofs
+
+אחרי שבודקים שהכסף התקבל, רושמים את התשלום כרגיל.
+
+===== pay direct: studio proof, payHow "by Bit" [en]
+[subject]
+Payment screenshot: Noa Levi
+[body]
+Noa Levi sent a screenshot of their payment by Bit for Ballet, ₪90 in total.
+
+See the screenshot:
+https://x.test/proofs
+
+Once you've checked the money is in, record the payment as usual.
+
+===== pay direct: studio proof, payHow "by Bit" [he]
+[subject]
+צילום מסך של תשלום: Noa Levi
+[body]
+Noa Levi שלח/ה צילום מסך של התשלום by Bit עבור Ballet, בסך ₪90.
+
+לצפייה בצילום המסך:
+https://x.test/proofs
+
+אחרי שבודקים שהכסף התקבל, רושמים את התשלום כרגיל.
+
+===== pay direct: client proof reminder, total "" [en]
+[subject]
+A small reminder from Studio Ray: your payment screenshot
+[body]
+A small reminder about your payment (Ballet). If you've paid by Bit or bank transfer, could you send us a screenshot of the payment? It helps the studio match it to you.
+
+If you haven't paid yet, here's how to pay the studio:
+Bit: 050-0000000
+
+Send the screenshot here:
+https://x.test/pay
+
+Already sent it, or paid another way? Thank you, and please ignore this email. If you think it reached you by mistake, just reply and we'll sort it out.
+
+===== pay direct: client proof reminder, total "" [he]
+[subject]
+תזכורת קטנה מStudio Ray: צילום מסך של התשלום
+[body]
+תזכורת קטנה לגבי התשלום (Ballet). אם שילמתם בביט או בהעברה בנקאית, נשמח לקבל צילום מסך של התשלום. כך הסטודיו יוכל לשייך אותו אליכם.
+
+אם עוד לא שילמתם, ככה משלמים לסטודיו:
+Bit: 050-0000000
+
+לשליחת צילום המסך:
+https://x.test/pay
+
+כבר שלחתם, או ששילמתם בדרך אחרת? תודה רבה, ואפשר להתעלם מהמייל. נראה לכם שהוא הגיע בטעות? פשוט השיבו למייל ונסדר את זה.
+
+===== pay direct: client proof reminder, total "₪90" [en]
+[subject]
+A small reminder from Studio Ray: your payment screenshot
+[body]
+A small reminder about your payment (Ballet, ₪90). If you've paid by Bit or bank transfer, could you send us a screenshot of the payment? It helps the studio match it to you.
+
+If you haven't paid yet, here's how to pay the studio:
+Bit: 050-0000000
+
+Send the screenshot here:
+https://x.test/pay
+
+Already sent it, or paid another way? Thank you, and please ignore this email. If you think it reached you by mistake, just reply and we'll sort it out.
+
+===== pay direct: client proof reminder, total "₪90" [he]
+[subject]
+תזכורת קטנה מStudio Ray: צילום מסך של התשלום
+[body]
+תזכורת קטנה לגבי התשלום (Ballet, ₪90). אם שילמתם בביט או בהעברה בנקאית, נשמח לקבל צילום מסך של התשלום. כך הסטודיו יוכל לשייך אותו אליכם.
+
+אם עוד לא שילמתם, ככה משלמים לסטודיו:
+Bit: 050-0000000
+
+לשליחת צילום המסך:
+https://x.test/pay
+
+כבר שלחתם, או ששילמתם בדרך אחרת? תודה רבה, ואפשר להתעלם מהמייל. נראה לכם שהוא הגיע בטעות? פשוט השיבו למייל ונסדר את זה.
+
+===== booking: when [en]
+Thursday, 24 December 2026, ⁦10:00–11:30⁩
+
+===== booking: when [he]
+יום חמישי, 24 בדצמבר 2026, ⁦10:00–11:30⁩
+
+===== booking: moved client email, words 0, details 0 [en]
+[subject]
+New time for your booking
+[body]
+Hi,
+
+The time of your booking has changed.
+New time: Tue 11:00
+Instead of: Mon 10:00
+
+Any questions? Just reply to this email.
+
+Studio Ray
+
+===== booking: moved client email, words 0, details 0 [he]
+[subject]
+מועד חדש לתור שלך
+[body]
+שלום,
+
+מועד התור השתנה.
+המועד החדש: Tue 11:00
+במקום: Mon 10:00
+
+יש שאלות? אפשר פשוט להשיב למייל הזה.
+
+Studio Ray
+
+===== booking: moved client email, words 0, details 1 [en]
+[subject]
+New time: Haircut
+[body]
+Hi Noa,
+
+The time of your Haircut has changed.
+New time: Tue 11:00
+Instead of: Mon 10:00
+Where: Main St 1
+
+Any questions? Just reply to this email.
+
+Studio Ray
+
+===== booking: moved client email, words 0, details 1 [he]
+[subject]
+מועד חדש: Haircut
+[body]
+שלום ⁨Noa⁩,
+
+המועד של ⁨Haircut⁩ השתנה.
+המועד החדש: Tue 11:00
+במקום: Mon 10:00
+איפה: ⁨Main St 1⁩
+
+יש שאלות? אפשר פשוט להשיב למייל הזה.
+
+Studio Ray
+
+===== booking: moved client email, words 1, details 0 [en]
+[subject]
+New time for your booking
+[body]
+Hi,
+
+The time of your booking has changed.
+New time: Tue 11:00
+Instead of: Mon 10:00
+
+See you soon
+
+Dana
+
+Studio Ray
+
+===== booking: moved client email, words 1, details 0 [he]
+[subject]
+מועד חדש לתור שלך
+[body]
+שלום,
+
+מועד התור השתנה.
+המועד החדש: Tue 11:00
+במקום: Mon 10:00
+
+נתראה בקרוב
+
+דנה
+
+Studio Ray
+
+===== booking: moved client email, words 1, details 1 [en]
+[subject]
+New time: Haircut
+[body]
+Hi Noa,
+
+The time of your Haircut has changed.
+New time: Tue 11:00
+Instead of: Mon 10:00
+Where: Main St 1
+
+See you soon
+
+Dana
+
+Studio Ray
+
+===== booking: moved client email, words 1, details 1 [he]
+[subject]
+מועד חדש: Haircut
+[body]
+שלום ⁨Noa⁩,
+
+המועד של ⁨Haircut⁩ השתנה.
+המועד החדש: Tue 11:00
+במקום: Mon 10:00
+איפה: ⁨Main St 1⁩
+
+נתראה בקרוב
+
+דנה
+
+Studio Ray
+
+===== booking: changed studio email, moved, client null [en]
+[subject]
+A client moved a booking
+[body]
+A client moved their booking.
+New time: Tue 11:00
+Instead of: Mon 10:00
+
+===== booking: changed studio email, moved, client null [he]
+[subject]
+לקוח/ה הזיז/ה תור
+[body]
+לקוח/ה הזיז/ה את התור.
+המועד החדש: Tue 11:00
+במקום: Mon 10:00
+
+===== booking: changed studio email, moved, client Noa [en]
+[subject]
+Noa moved a booking
+[body]
+Noa moved their booking (Haircut).
+New time: Tue 11:00
+Instead of: Mon 10:00
+
+===== booking: changed studio email, moved, client Noa [he]
+[subject]
+Noa הזיז/ה תור
+[body]
+⁨Noa⁩ הזיז/ה את התור (⁨Haircut⁩).
+המועד החדש: Tue 11:00
+במקום: Mon 10:00
+
+===== booking: changed studio email, cancelled, client null [en]
+[subject]
+A client cancelled a booking
+[body]
+A client cancelled their booking.
+Cancelled time: Mon 10:00
+
+The payment has not changed. If a refund is due, you can give it from the payment.
+
+===== booking: changed studio email, cancelled, client null [he]
+[subject]
+לקוח/ה ביטל/ה תור
+[body]
+לקוח/ה ביטל/ה את התור.
+המועד שבוטל: Mon 10:00
+
+התשלום לא השתנה. אם צריך החזר, אפשר לעשות אותו מהתשלום.
+
+===== booking: changed studio email, cancelled, client Noa [en]
+[subject]
+Noa cancelled a booking
+[body]
+Noa cancelled their booking (Haircut).
+Cancelled time: Mon 10:00
+
+The payment has not changed. If a refund is due, you can give it from the payment.
+
+===== booking: changed studio email, cancelled, client Noa [he]
+[subject]
+Noa ביטל/ה תור
+[body]
+⁨Noa⁩ ביטל/ה את התור (⁨Haircut⁩).
+המועד שבוטל: Mon 10:00
+
+התשלום לא השתנה. אם צריך החזר, אפשר לעשות אותו מהתשלום.
+
+===== class move: when [en]
+[0]
+Monday at 4:00
+[1]
+
+
+===== class move: when [he]
+[0]
+יום שני ב-16:00
+[1]
+
+
+===== class move: email, words 0, names 0 [en]
+[subject]
+Class change: Ballet 2 | שינוי חוג: Ballet 2
+[body]
+‏עברית בהמשך ⬇
+
+Hi,
+
+The class is changing from Ballet 1 to Ballet 2.
+From the next class: Wednesday at 5:30.
+
+Payments stay as they are.
+Any questions? Just reply to this email.
+
+Studio Ray
+
+* * *
+
+‏שלום,
+
+‏ההרשמה עוברת מהחוג ⁨Ballet 1⁩ לחוג ⁨Ballet 2⁩.
+‏מהשיעור הבא: יום רביעי ב-17:30.
+
+‏התשלומים נשארים כמו שהם.
+‏יש שאלות? אפשר פשוט להשיב למייל הזה.
+
+‏Studio Ray
+
+===== class move: email, words 0, names 0 [he]
+[subject]
+Class change: Ballet 2 | שינוי חוג: Ballet 2
+[body]
+‏עברית בהמשך ⬇
+
+Hi,
+
+The class is changing from Ballet 1 to Ballet 2.
+From the next class: Wednesday at 5:30.
+
+Payments stay as they are.
+Any questions? Just reply to this email.
+
+Studio Ray
+
+* * *
+
+‏שלום,
+
+‏ההרשמה עוברת מהחוג ⁨Ballet 1⁩ לחוג ⁨Ballet 2⁩.
+‏מהשיעור הבא: יום רביעי ב-17:30.
+
+‏התשלומים נשארים כמו שהם.
+‏יש שאלות? אפשר פשוט להשיב למייל הזה.
+
+‏Studio Ray
+
+===== class move: email, words 0, names 1 [en]
+[subject]
+Class change: Ballet 2 | שינוי חוג: Ballet 2
+[body]
+‏עברית בהמשך ⬇
+
+Hi Noa,
+
+Maya is moving from Ballet 1 to Ballet 2.
+From the next class: Wednesday at 5:30.
+
+Payments stay as they are.
+Any questions? Just reply to this email.
+
+Studio Ray
+
+* * *
+
+‏שלום ⁨Noa⁩,
+
+‏ההרשמה של ⁨Maya⁩ עוברת מהחוג ⁨Ballet 1⁩ לחוג ⁨Ballet 2⁩.
+‏מהשיעור הבא: יום רביעי ב-17:30.
+
+‏התשלומים נשארים כמו שהם.
+‏יש שאלות? אפשר פשוט להשיב למייל הזה.
+
+‏Studio Ray
+
+===== class move: email, words 0, names 1 [he]
+[subject]
+Class change: Ballet 2 | שינוי חוג: Ballet 2
+[body]
+‏עברית בהמשך ⬇
+
+Hi Noa,
+
+Maya is moving from Ballet 1 to Ballet 2.
+From the next class: Wednesday at 5:30.
+
+Payments stay as they are.
+Any questions? Just reply to this email.
+
+Studio Ray
+
+* * *
+
+‏שלום ⁨Noa⁩,
+
+‏ההרשמה של ⁨Maya⁩ עוברת מהחוג ⁨Ballet 1⁩ לחוג ⁨Ballet 2⁩.
+‏מהשיעור הבא: יום רביעי ב-17:30.
+
+‏התשלומים נשארים כמו שהם.
+‏יש שאלות? אפשר פשוט להשיב למייל הזה.
+
+‏Studio Ray
+
+===== class move: email, words 1, names 0 [en]
+[subject]
+Class change: Ballet 2 | שינוי חוג: Ballet 2
+[body]
+‏עברית בהמשך ⬇
+
+Hi,
+
+The class is changing from Ballet 1 to Ballet 2.
+From the next class: Wednesday at 5:30.
+
+Payments stay as they are.
+See you there
+
+Dana
+
+Studio Ray
+
+* * *
+
+‏שלום,
+
+‏ההרשמה עוברת מהחוג ⁨Ballet 1⁩ לחוג ⁨Ballet 2⁩.
+‏מהשיעור הבא: יום רביעי ב-17:30.
+
+‏התשלומים נשארים כמו שהם.
+‏נתראה שם
+
+‏דנה
+
+‏Studio Ray
+
+===== class move: email, words 1, names 0 [he]
+[subject]
+Class change: Ballet 2 | שינוי חוג: Ballet 2
+[body]
+‏עברית בהמשך ⬇
+
+Hi,
+
+The class is changing from Ballet 1 to Ballet 2.
+From the next class: Wednesday at 5:30.
+
+Payments stay as they are.
+See you there
+
+Dana
+
+Studio Ray
+
+* * *
+
+‏שלום,
+
+‏ההרשמה עוברת מהחוג ⁨Ballet 1⁩ לחוג ⁨Ballet 2⁩.
+‏מהשיעור הבא: יום רביעי ב-17:30.
+
+‏התשלומים נשארים כמו שהם.
+‏נתראה שם
+
+‏דנה
+
+‏Studio Ray
+
+===== class move: email, words 1, names 1 [en]
+[subject]
+Class change: Ballet 2 | שינוי חוג: Ballet 2
+[body]
+‏עברית בהמשך ⬇
+
+Hi Noa,
+
+Maya is moving from Ballet 1 to Ballet 2.
+From the next class: Wednesday at 5:30.
+
+Payments stay as they are.
+See you there
+
+Dana
+
+Studio Ray
+
+* * *
+
+‏שלום ⁨Noa⁩,
+
+‏ההרשמה של ⁨Maya⁩ עוברת מהחוג ⁨Ballet 1⁩ לחוג ⁨Ballet 2⁩.
+‏מהשיעור הבא: יום רביעי ב-17:30.
+
+‏התשלומים נשארים כמו שהם.
+‏נתראה שם
+
+‏דנה
+
+‏Studio Ray
+
+===== class move: email, words 1, names 1 [he]
+[subject]
+Class change: Ballet 2 | שינוי חוג: Ballet 2
+[body]
+‏עברית בהמשך ⬇
+
+Hi Noa,
+
+Maya is moving from Ballet 1 to Ballet 2.
+From the next class: Wednesday at 5:30.
+
+Payments stay as they are.
+See you there
+
+Dana
+
+Studio Ray
+
+* * *
+
+‏שלום ⁨Noa⁩,
+
+‏ההרשמה של ⁨Maya⁩ עוברת מהחוג ⁨Ballet 1⁩ לחוג ⁨Ballet 2⁩.
+‏מהשיעור הבא: יום רביעי ב-17:30.
+
+‏התשלומים נשארים כמו שהם.
+‏נתראה שם
+
+‏דנה
+
+‏Studio Ray
+
+===== class reminders: time, day, names [en]
+[0]
+4:30
+[1]
+Thursday 24 December
+[2]
+Maya
+[3]
+Maya and Ori
+[4]
+for Maya, for Ori and for Tal
+[5]
+14 Tevet
+
+===== class reminders: time, day, names [he]
+[0]
+16:30
+[1]
+יום חמישי, 24 בדצמבר
+[2]
+Maya
+[3]
+Maya וOri
+[4]
+for Maya, for Ori וfor Tal
+[5]
+י״ד בטבת
+
+===== class reminders: morning, parent null, student null, details 0 [en]
+[subject]
+Reminder: Ballet 1 today at 4:30
+[body]
+Hi,
+
+A reminder that Ballet 1 is today at 4:30.
+
+See you soon!
+Studio Ray
+
+===== class reminders: morning, parent null, student null, details 0 [he]
+[subject]
+תזכורת: Ballet 1 היום ב-16:30
+[body]
+שלום,
+
+תזכורת: השיעור (Ballet 1) היום, 16:30.
+
+נתראה!
+Studio Ray
+
+===== class reminders: morning, parent null, student null, details 1 [en]
+[subject]
+Reminder: Ballet 1 today at 4:30
+[body]
+Hi,
+
+A reminder that Ballet 1 is today at 4:30–5:15.
+
+Where: Hall A
+What to wear: Black leotard
+
+See you soon!
+Studio Ray
+
+===== class reminders: morning, parent null, student null, details 1 [he]
+[subject]
+תזכורת: Ballet 1 היום ב-16:30
+[body]
+שלום,
+
+תזכורת: השיעור (Ballet 1) היום, 16:30–17:15.
+
+איפה: Hall A
+מה ללבוש: Black leotard
+
+נתראה!
+Studio Ray
+
+===== class reminders: morning, parent null, student Maya, details 0 [en]
+[subject]
+Reminder: Maya's class (Ballet 1) today at 4:30
+[body]
+Hi,
+
+A reminder that Maya's class (Ballet 1) is today at 4:30.
+
+See you soon!
+Studio Ray
+
+===== class reminders: morning, parent null, student Maya, details 0 [he]
+[subject]
+תזכורת: השיעור של Maya (Ballet 1) היום ב-16:30
+[body]
+שלום,
+
+תזכורת: השיעור של Maya (Ballet 1) היום, 16:30.
+
+נתראה!
+Studio Ray
+
+===== class reminders: morning, parent null, student Maya, details 1 [en]
+[subject]
+Reminder: Maya's class (Ballet 1) today at 4:30
+[body]
+Hi,
+
+A reminder that Maya's class (Ballet 1) is today at 4:30–5:15.
+
+Where: Hall A
+What to wear: Black leotard
+
+See you soon!
+Studio Ray
+
+===== class reminders: morning, parent null, student Maya, details 1 [he]
+[subject]
+תזכורת: השיעור של Maya (Ballet 1) היום ב-16:30
+[body]
+שלום,
+
+תזכורת: השיעור של Maya (Ballet 1) היום, 16:30–17:15.
+
+איפה: Hall A
+מה ללבוש: Black leotard
+
+נתראה!
+Studio Ray
+
+===== class reminders: morning, parent Noa, student null, details 0 [en]
+[subject]
+Reminder: Ballet 1 today at 4:30
+[body]
+Hi Noa,
+
+A reminder that Ballet 1 is today at 4:30.
+
+See you soon!
+Studio Ray
+
+===== class reminders: morning, parent Noa, student null, details 0 [he]
+[subject]
+תזכורת: Ballet 1 היום ב-16:30
+[body]
+שלום Noa,
+
+תזכורת: השיעור (Ballet 1) היום, 16:30.
+
+נתראה!
+Studio Ray
+
+===== class reminders: morning, parent Noa, student null, details 1 [en]
+[subject]
+Reminder: Ballet 1 today at 4:30
+[body]
+Hi Noa,
+
+A reminder that Ballet 1 is today at 4:30–5:15.
+
+Where: Hall A
+What to wear: Black leotard
+
+See you soon!
+Studio Ray
+
+===== class reminders: morning, parent Noa, student null, details 1 [he]
+[subject]
+תזכורת: Ballet 1 היום ב-16:30
+[body]
+שלום Noa,
+
+תזכורת: השיעור (Ballet 1) היום, 16:30–17:15.
+
+איפה: Hall A
+מה ללבוש: Black leotard
+
+נתראה!
+Studio Ray
+
+===== class reminders: morning, parent Noa, student Maya, details 0 [en]
+[subject]
+Reminder: Maya's class (Ballet 1) today at 4:30
+[body]
+Hi Noa,
+
+A reminder that Maya's class (Ballet 1) is today at 4:30.
+
+See you soon!
+Studio Ray
+
+===== class reminders: morning, parent Noa, student Maya, details 0 [he]
+[subject]
+תזכורת: השיעור של Maya (Ballet 1) היום ב-16:30
+[body]
+שלום Noa,
+
+תזכורת: השיעור של Maya (Ballet 1) היום, 16:30.
+
+נתראה!
+Studio Ray
+
+===== class reminders: morning, parent Noa, student Maya, details 1 [en]
+[subject]
+Reminder: Maya's class (Ballet 1) today at 4:30
+[body]
+Hi Noa,
+
+A reminder that Maya's class (Ballet 1) is today at 4:30–5:15.
+
+Where: Hall A
+What to wear: Black leotard
+
+See you soon!
+Studio Ray
+
+===== class reminders: morning, parent Noa, student Maya, details 1 [he]
+[subject]
+תזכורת: השיעור של Maya (Ballet 1) היום ב-16:30
+[body]
+שלום Noa,
+
+תזכורת: השיעור של Maya (Ballet 1) היום, 16:30–17:15.
+
+איפה: Hall A
+מה ללבוש: Black leotard
+
+נתראה!
+Studio Ray
+
+===== class reminders: no class, student null [en]
+[subject]
+No class on Thursday 24 December (14 Tevet)
+[body]
+Hi Noa,
+
+Just so you know, there's no Ballet 1 class on Thursday 24 December (14 Tevet).
+
+Studio Ray
+
+===== class reminders: no class, student null [he]
+[subject]
+אין שיעור ביום חמישי, 24 בדצמבר (י״ד בטבת)
+[body]
+שלום Noa,
+
+לידיעתכם, ביום חמישי, 24 בדצמבר (י״ד בטבת) אין שיעור (Ballet 1).
+
+Studio Ray
+
+===== class reminders: no class, student Maya [en]
+[subject]
+No class for Maya on Thursday 24 December (14 Tevet)
+[body]
+Hi Noa,
+
+Just so you know, there's no class for Maya (Ballet 1) on Thursday 24 December (14 Tevet).
+
+Studio Ray
+
+===== class reminders: no class, student Maya [he]
+[subject]
+אין שיעור לMaya ביום חמישי, 24 בדצמבר (י״ד בטבת)
+[body]
+שלום Noa,
+
+לידיעתכם, ביום חמישי, 24 בדצמבר (י״ד בטבת) אין שיעור לMaya (Ballet 1).
+
+Studio Ray
+
+===== class reminders: family morning, wear "" [en]
+[subject]
+Reminder: Maya and Ori's classes today from 4:30
+[body]
+Hi Noa,
+
+A reminder of today's classes:
+- Maya: Ballet 1, 4:30–5:15
+- Ori: Jazz, 5:30
+- Pilates, 7:00
+
+Where: Hall A
+
+See you soon!
+Studio Ray
+
+===== class reminders: family morning, wear "" [he]
+[subject]
+תזכורת: השיעורים של Maya וOri היום מ-16:30
+[body]
+שלום Noa,
+
+תזכורת לשיעורים של היום:
+- Maya: Ballet 1, 16:30–17:15
+- Ori: Jazz, 17:30
+- Pilates, 19:00
+
+איפה: Hall A
+
+נתראה!
+Studio Ray
+
+===== class reminders: family morning, wear "Black leotard" [en]
+[subject]
+Reminder: Maya and Ori's classes today from 4:30
+[body]
+Hi Noa,
+
+A reminder of today's classes:
+- Maya: Ballet 1, 4:30–5:15
+- Ori: Jazz, 5:30
+- Pilates, 7:00
+
+Where: Hall A
+What to wear: Black leotard
+
+See you soon!
+Studio Ray
+
+===== class reminders: family morning, wear "Black leotard" [he]
+[subject]
+תזכורת: השיעורים של Maya וOri היום מ-16:30
+[body]
+שלום Noa,
+
+תזכורת לשיעורים של היום:
+- Maya: Ballet 1, 16:30–17:15
+- Ori: Jazz, 17:30
+- Pilates, 19:00
+
+איפה: Hall A
+מה ללבוש: Black leotard
+
+נתראה!
+Studio Ray
+
+===== class reminders: family no class [en]
+[subject]
+No class for Maya and Ori on Thursday 24 December (14 Tevet)
+[body]
+Hi,
+
+Just so you know, there's no class for Maya (Ballet 1) and Ori (Jazz) on Thursday 24 December (14 Tevet).
+
+Studio Ray
+
+===== class reminders: family no class [he]
+[subject]
+אין שיעור לMaya ולOri ביום חמישי, 24 בדצמבר (י״ד בטבת)
+[body]
+שלום,
+
+לידיעתכם, ביום חמישי, 24 בדצמבר (י״ד בטבת) אין שיעור לMaya (Ballet 1) ולOri (Jazz).
+
+Studio Ray
+
+===== trial: morning, today true, details 0 [en]
+[subject]
+See you today at the trial class! | נתראה היום בשיעור הניסיון!
+[body]
+‏עברית בהמשך ⬇
+
+Hi,
+
+See you today at your trial class (Ballet 1)!
+
+When: today, Thursday 24 December (14 Tevet), at 4:30
+What to wear: Comfy clothes
+
+Studio Ray
+
+* * *
+
+‏שלום,
+
+‏נתראה היום בשיעור הניסיון (Ballet 1)!
+
+‏מתי: היום, יום חמישי, 24 בדצמבר (י״ד בטבת), 16:30
+‏מה ללבוש: בגדים נוחים
+
+‏Studio Ray
+
+===== trial: morning, today true, details 0 [he]
+[subject]
+See you today at the trial class! | נתראה היום בשיעור הניסיון!
+[body]
+‏עברית בהמשך ⬇
+
+Hi,
+
+See you today at your trial class (Ballet 1)!
+
+When: today, Thursday 24 December (14 Tevet), at 4:30
+What to wear: Comfy clothes
+
+Studio Ray
+
+* * *
+
+‏שלום,
+
+‏נתראה היום בשיעור הניסיון (Ballet 1)!
+
+‏מתי: היום, יום חמישי, 24 בדצמבר (י״ד בטבת), 16:30
+‏מה ללבוש: בגדים נוחים
+
+‏Studio Ray
+
+===== trial: morning, today true, details 1 [en]
+[subject]
+Maya's trial class today: one quick step | שיעור ניסיון של Maya היום: צעד אחד קטן
+[body]
+‏עברית בהמשך ⬇
+
+Hi Noa,
+
+Welcome!
+
+Maya's free trial class: Ballet 1
+To book the place, please sign our form:
+https://x.test/sign
+
+When: today, Thursday 24 December (14 Tevet), at 4:30–5:15
+Where: Hall A
+What to wear: Comfy clothes
+
+Dana
+
+Studio Ray
+
+* * *
+
+‏שלום Noa,
+
+‏ברוכים הבאים!
+
+‏שיעור ניסיון חינמי של Maya: בלט 1
+‏כדי לשמור את המקום, נא לחתום על הטופס שלנו:
+‏https://x.test/sign
+
+‏מתי: היום, יום חמישי, 24 בדצמבר (י״ד בטבת), 16:30–17:15
+‏איפה: אולם א
+‏מה ללבוש: בגדים נוחים
+
+‏דנה
+
+‏Studio Ray
+
+===== trial: morning, today true, details 1 [he]
+[subject]
+Maya's trial class today: one quick step | שיעור ניסיון של Maya היום: צעד אחד קטן
+[body]
+‏עברית בהמשך ⬇
+
+Hi Noa,
+
+Welcome!
+
+Maya's free trial class: Ballet 1
+To book the place, please sign our form:
+https://x.test/sign
+
+When: today, Thursday 24 December (14 Tevet), at 4:30–5:15
+Where: Hall A
+What to wear: Comfy clothes
+
+Dana
+
+Studio Ray
+
+* * *
+
+‏שלום Noa,
+
+‏ברוכים הבאים!
+
+‏שיעור ניסיון חינמי של Maya: בלט 1
+‏כדי לשמור את המקום, נא לחתום על הטופס שלנו:
+‏https://x.test/sign
+
+‏מתי: היום, יום חמישי, 24 בדצמבר (י״ד בטבת), 16:30–17:15
+‏איפה: אולם א
+‏מה ללבוש: בגדים נוחים
+
+‏דנה
+
+‏Studio Ray
+
+===== trial: morning, today false, details 0 [en]
+[subject]
+See you today at the trial class! | נתראה היום בשיעור הניסיון!
+[body]
+‏עברית בהמשך ⬇
+
+Hi,
+
+See you today at your trial class (Ballet 1)!
+
+When: Thursday 24 December (14 Tevet), at 4:30
+What to wear: Comfy clothes
+
+Studio Ray
+
+* * *
+
+‏שלום,
+
+‏נתראה היום בשיעור הניסיון (Ballet 1)!
+
+‏מתי: יום חמישי, 24 בדצמבר (י״ד בטבת), 16:30
+‏מה ללבוש: בגדים נוחים
+
+‏Studio Ray
+
+===== trial: morning, today false, details 0 [he]
+[subject]
+See you today at the trial class! | נתראה היום בשיעור הניסיון!
+[body]
+‏עברית בהמשך ⬇
+
+Hi,
+
+See you today at your trial class (Ballet 1)!
+
+When: Thursday 24 December (14 Tevet), at 4:30
+What to wear: Comfy clothes
+
+Studio Ray
+
+* * *
+
+‏שלום,
+
+‏נתראה היום בשיעור הניסיון (Ballet 1)!
+
+‏מתי: יום חמישי, 24 בדצמבר (י״ד בטבת), 16:30
+‏מה ללבוש: בגדים נוחים
+
+‏Studio Ray
+
+===== trial: morning, today false, details 1 [en]
+[subject]
+Maya's trial class: one quick step | שיעור הניסיון של Maya: צעד אחד קטן
+[body]
+‏עברית בהמשך ⬇
+
+Hi Noa,
+
+Welcome!
+
+Maya's free trial class: Ballet 1
+To book the place, please sign our form:
+https://x.test/sign
+
+When: Thursday 24 December (14 Tevet), at 4:30–5:15
+Where: Hall A
+What to wear: Comfy clothes
+
+Dana
+
+Studio Ray
+
+* * *
+
+‏שלום Noa,
+
+‏ברוכים הבאים!
+
+‏שיעור ניסיון חינמי של Maya: בלט 1
+‏כדי לשמור את המקום, נא לחתום על הטופס שלנו:
+‏https://x.test/sign
+
+‏מתי: יום חמישי, 24 בדצמבר (י״ד בטבת), 16:30–17:15
+‏איפה: אולם א
+‏מה ללבוש: בגדים נוחים
+
+‏דנה
+
+‏Studio Ray
+
+===== trial: morning, today false, details 1 [he]
+[subject]
+Maya's trial class: one quick step | שיעור הניסיון של Maya: צעד אחד קטן
+[body]
+‏עברית בהמשך ⬇
+
+Hi Noa,
+
+Welcome!
+
+Maya's free trial class: Ballet 1
+To book the place, please sign our form:
+https://x.test/sign
+
+When: Thursday 24 December (14 Tevet), at 4:30–5:15
+Where: Hall A
+What to wear: Comfy clothes
+
+Dana
+
+Studio Ray
+
+* * *
+
+‏שלום Noa,
+
+‏ברוכים הבאים!
+
+‏שיעור ניסיון חינמי של Maya: בלט 1
+‏כדי לשמור את המקום, נא לחתום על הטופס שלנו:
+‏https://x.test/sign
+
+‏מתי: יום חמישי, 24 בדצמבר (י״ד בטבת), 16:30–17:15
+‏איפה: אולם א
+‏מה ללבוש: בגדים נוחים
+
+‏דנה
+
+‏Studio Ray
+
+===== trial: booked, today true, details 0 [en]
+[subject]
+Your free trial class is booked | שיעור הניסיון החינמי שמור
+[body]
+‏עברית בהמשך ⬇
+
+Hi,
+
+Your free trial class (Ballet 1) is booked. We can't wait to see you!
+
+When: today, Thursday 24 December (14 Tevet), at 4:30
+What to wear: Comfy clothes
+
+Studio Ray
+
+* * *
+
+‏שלום,
+
+‏שיעור הניסיון החינמי (Ballet 1) שמור. מחכים לכם!
+
+‏מתי: היום, יום חמישי, 24 בדצמבר (י״ד בטבת), 16:30
+‏מה ללבוש: בגדים נוחים
+
+‏Studio Ray
+
+===== trial: booked, today true, details 0 [he]
+[subject]
+Your free trial class is booked | שיעור הניסיון החינמי שמור
+[body]
+‏עברית בהמשך ⬇
+
+Hi,
+
+Your free trial class (Ballet 1) is booked. We can't wait to see you!
+
+When: today, Thursday 24 December (14 Tevet), at 4:30
+What to wear: Comfy clothes
+
+Studio Ray
+
+* * *
+
+‏שלום,
+
+‏שיעור הניסיון החינמי (Ballet 1) שמור. מחכים לכם!
+
+‏מתי: היום, יום חמישי, 24 בדצמבר (י״ד בטבת), 16:30
+‏מה ללבוש: בגדים נוחים
+
+‏Studio Ray
+
+===== trial: booked, today true, details 1 [en]
+[subject]
+Maya's trial class today: one quick step | שיעור ניסיון של Maya היום: צעד אחד קטן
+[body]
+‏עברית בהמשך ⬇
+
+Hi Noa,
+
+Welcome!
+
+Maya's free trial class: Ballet 1
+To book the place, please sign our form:
+https://x.test/sign
+
+When: today, Thursday 24 December (14 Tevet), at 4:30–5:15
+Where: Hall A
+What to wear: Comfy clothes
+
+Dana
+
+Studio Ray
+
+* * *
+
+‏שלום Noa,
+
+‏ברוכים הבאים!
+
+‏שיעור ניסיון חינמי של Maya: בלט 1
+‏כדי לשמור את המקום, נא לחתום על הטופס שלנו:
+‏https://x.test/sign
+
+‏מתי: היום, יום חמישי, 24 בדצמבר (י״ד בטבת), 16:30–17:15
+‏איפה: אולם א
+‏מה ללבוש: בגדים נוחים
+
+‏דנה
+
+‏Studio Ray
+
+===== trial: booked, today true, details 1 [he]
+[subject]
+Maya's trial class today: one quick step | שיעור ניסיון של Maya היום: צעד אחד קטן
+[body]
+‏עברית בהמשך ⬇
+
+Hi Noa,
+
+Welcome!
+
+Maya's free trial class: Ballet 1
+To book the place, please sign our form:
+https://x.test/sign
+
+When: today, Thursday 24 December (14 Tevet), at 4:30–5:15
+Where: Hall A
+What to wear: Comfy clothes
+
+Dana
+
+Studio Ray
+
+* * *
+
+‏שלום Noa,
+
+‏ברוכים הבאים!
+
+‏שיעור ניסיון חינמי של Maya: בלט 1
+‏כדי לשמור את המקום, נא לחתום על הטופס שלנו:
+‏https://x.test/sign
+
+‏מתי: היום, יום חמישי, 24 בדצמבר (י״ד בטבת), 16:30–17:15
+‏איפה: אולם א
+‏מה ללבוש: בגדים נוחים
+
+‏דנה
+
+‏Studio Ray
+
+===== trial: booked, today false, details 0 [en]
+[subject]
+Your free trial class is booked | שיעור הניסיון החינמי שמור
+[body]
+‏עברית בהמשך ⬇
+
+Hi,
+
+Your free trial class (Ballet 1) is booked. We can't wait to see you!
+
+When: Thursday 24 December (14 Tevet), at 4:30
+What to wear: Comfy clothes
+
+Studio Ray
+
+* * *
+
+‏שלום,
+
+‏שיעור הניסיון החינמי (Ballet 1) שמור. מחכים לכם!
+
+‏מתי: יום חמישי, 24 בדצמבר (י״ד בטבת), 16:30
+‏מה ללבוש: בגדים נוחים
+
+‏Studio Ray
+
+===== trial: booked, today false, details 0 [he]
+[subject]
+Your free trial class is booked | שיעור הניסיון החינמי שמור
+[body]
+‏עברית בהמשך ⬇
+
+Hi,
+
+Your free trial class (Ballet 1) is booked. We can't wait to see you!
+
+When: Thursday 24 December (14 Tevet), at 4:30
+What to wear: Comfy clothes
+
+Studio Ray
+
+* * *
+
+‏שלום,
+
+‏שיעור הניסיון החינמי (Ballet 1) שמור. מחכים לכם!
+
+‏מתי: יום חמישי, 24 בדצמבר (י״ד בטבת), 16:30
+‏מה ללבוש: בגדים נוחים
+
+‏Studio Ray
+
+===== trial: booked, today false, details 1 [en]
+[subject]
+Maya's trial class: one quick step | שיעור הניסיון של Maya: צעד אחד קטן
+[body]
+‏עברית בהמשך ⬇
+
+Hi Noa,
+
+Welcome!
+
+Maya's free trial class: Ballet 1
+To book the place, please sign our form:
+https://x.test/sign
+
+When: Thursday 24 December (14 Tevet), at 4:30–5:15
+Where: Hall A
+What to wear: Comfy clothes
+
+Dana
+
+Studio Ray
+
+* * *
+
+‏שלום Noa,
+
+‏ברוכים הבאים!
+
+‏שיעור ניסיון חינמי של Maya: בלט 1
+‏כדי לשמור את המקום, נא לחתום על הטופס שלנו:
+‏https://x.test/sign
+
+‏מתי: יום חמישי, 24 בדצמבר (י״ד בטבת), 16:30–17:15
+‏איפה: אולם א
+‏מה ללבוש: בגדים נוחים
+
+‏דנה
+
+‏Studio Ray
+
+===== trial: booked, today false, details 1 [he]
+[subject]
+Maya's trial class: one quick step | שיעור הניסיון של Maya: צעד אחד קטן
+[body]
+‏עברית בהמשך ⬇
+
+Hi Noa,
+
+Welcome!
+
+Maya's free trial class: Ballet 1
+To book the place, please sign our form:
+https://x.test/sign
+
+When: Thursday 24 December (14 Tevet), at 4:30–5:15
+Where: Hall A
+What to wear: Comfy clothes
+
+Dana
+
+Studio Ray
+
+* * *
+
+‏שלום Noa,
+
+‏ברוכים הבאים!
+
+‏שיעור ניסיון חינמי של Maya: בלט 1
+‏כדי לשמור את המקום, נא לחתום על הטופס שלנו:
+‏https://x.test/sign
+
+‏מתי: יום חמישי, 24 בדצמבר (י״ד בטבת), 16:30–17:15
+‏איפה: אולם א
+‏מה ללבוש: בגדים נוחים
+
+‏דנה
+
+‏Studio Ray
+
+===== payment: offline instructions block [en]
+[0]
+<div style="background-color:#f0f9ff;padding:20px;border-radius:8px;margin-bottom:25px;border-inline-start:4px solid #123456"><p style="font-size:14px;line-height:24px;margin:0 0 10px 0;font-weight:600">How to pay</p><p style="font-size:14px;line-height:1.6;margin:0">Please pay at the studio in cash or by bank transfer. Contact the studio for the details.</p></div>
+[1]
+<div style="background-color:#f0f9ff;padding:20px;border-radius:8px;margin-bottom:25px;border-inline-start:4px solid #123456"><p style="font-size:14px;line-height:24px;margin:0 0 10px 0;font-weight:600">How to pay</p><p style="font-size:14px;line-height:1.6;margin:0">Pay at reception</p></div>
+
+===== payment: offline instructions block [he]
+[0]
+<div style="background-color:#f0f9ff;padding:20px;border-radius:8px;margin-bottom:25px;border-inline-start:4px solid #123456"><p style="font-size:14px;line-height:24px;margin:0 0 10px 0;font-weight:600">איך משלמים</p><p style="font-size:14px;line-height:1.6;margin:0">נא לשלם בסטודיו במזומן או בהעברה בנקאית. לפרטים, פנו לסטודיו.</p></div>
+[1]
+<div style="background-color:#f0f9ff;padding:20px;border-radius:8px;margin-bottom:25px;border-inline-start:4px solid #123456"><p style="font-size:14px;line-height:24px;margin:0 0 10px 0;font-weight:600">איך משלמים</p><p style="font-size:14px;line-height:1.6;margin:0">Pay at reception</p></div>
+
+===== dunning: class for child [en]
+[0]
+Maya's Ballet 1
+[1]
+Ballet 1
+
+===== dunning: class for child [he]
+[0]
+Ballet 1 של Maya
+[1]
+Ballet 1
+
+===== dunning: renewal, attempt 1, child null [en]
+[intro]
+This month's payment for Ballet 1 didn't go through. This often happens when a card is renewed. We'll try again on 30 December 2026, or you can update your card with the button below.
+[ctaButton]
+Update my card
+[dueDate]
+30 December 2026
+[description]
+Maya Levi — Ballet 1
+[subject]
+About this month's payment for Ballet 1
+[variables]
+{}
+
+===== dunning: renewal, attempt 1, child null [he]
+[intro]
+התשלום החודשי על Ballet 1 לא עבר הפעם. זה קורה לא פעם כשכרטיס מתחדש. ננסה שוב ב-30 בדצמבר 2026, ואפשר גם לעדכן את הכרטיס בכפתור למטה.
+[ctaButton]
+לעדכון הכרטיס
+[dueDate]
+30 בדצמבר 2026
+[description]
+Maya Levi — Ballet 1
+[subject]
+לגבי התשלום החודשי על Ballet 1
+[variables]
+{}
+
+===== dunning: renewal, attempt 1, child Maya [en]
+[intro]
+This month's payment for Maya's Ballet 1 didn't go through. This often happens when a card is renewed. We'll try again on 30 December 2026, or you can update your card with the button below.
+[ctaButton]
+Update my card
+[dueDate]
+30 December 2026
+[description]
+Maya Levi — Ballet 1
+[subject]
+About this month's payment for Maya's Ballet 1
+[variables]
+{}
+
+===== dunning: renewal, attempt 1, child Maya [he]
+[intro]
+התשלום החודשי על Ballet 1 של Maya לא עבר הפעם. זה קורה לא פעם כשכרטיס מתחדש. ננסה שוב ב-30 בדצמבר 2026, ואפשר גם לעדכן את הכרטיס בכפתור למטה.
+[ctaButton]
+לעדכון הכרטיס
+[dueDate]
+30 בדצמבר 2026
+[description]
+Maya Levi — Ballet 1
+[subject]
+לגבי התשלום החודשי על Ballet 1 של Maya
+[variables]
+{}
+
+===== dunning: renewal, attempt 2, child null [en]
+[intro]
+We tried again but this month's payment for Ballet 1 still didn't go through. We'll try once more on 30 December 2026.
+[ctaButton]
+Update my card
+[dueDate]
+30 December 2026
+[description]
+Maya Levi — Ballet 1
+[subject]
+About this month's payment for Ballet 1
+[variables]
+{}
+
+===== dunning: renewal, attempt 2, child null [he]
+[intro]
+ניסינו שוב, אבל התשלום החודשי על Ballet 1 עדיין לא עבר. ננסה פעם נוספת ב-30 בדצמבר 2026.
+[ctaButton]
+לעדכון הכרטיס
+[dueDate]
+30 בדצמבר 2026
+[description]
+Maya Levi — Ballet 1
+[subject]
+לגבי התשלום החודשי על Ballet 1
+[variables]
+{}
+
+===== dunning: renewal, attempt 2, child Maya [en]
+[intro]
+We tried again but this month's payment for Maya's Ballet 1 still didn't go through. We'll try once more on 30 December 2026.
+[ctaButton]
+Update my card
+[dueDate]
+30 December 2026
+[description]
+Maya Levi — Ballet 1
+[subject]
+About this month's payment for Maya's Ballet 1
+[variables]
+{}
+
+===== dunning: renewal, attempt 2, child Maya [he]
+[intro]
+ניסינו שוב, אבל התשלום החודשי על Ballet 1 של Maya עדיין לא עבר. ננסה פעם נוספת ב-30 בדצמבר 2026.
+[ctaButton]
+לעדכון הכרטיס
+[dueDate]
+30 בדצמבר 2026
+[description]
+Maya Levi — Ballet 1
+[subject]
+לגבי התשלום החודשי על Ballet 1 של Maya
+[variables]
+{}
+
+===== dunning: renewal, attempt 3, child null [en]
+[intro]
+We weren't able to take this month's payment for Ballet 1, so we've paused the monthly charge for now. Could you check your card details in your account? Nothing else changes.
+[ctaButton]
+Open my account
+[dueDate]
+23 December 2026
+[description]
+Maya Levi — Ballet 1
+[subject]
+About this month's payment for Ballet 1
+[variables]
+{}
+
+===== dunning: renewal, attempt 3, child null [he]
+[intro]
+לא הצלחנו לגבות את התשלום החודשי על Ballet 1, ולכן עצרנו את החיוב החודשי בינתיים. נשמח אם תבדקו את פרטי הכרטיס בחשבון שלכם. שום דבר אחר לא משתנה.
+[ctaButton]
+לחשבון שלי
+[dueDate]
+23 בדצמבר 2026
+[description]
+Maya Levi — Ballet 1
+[subject]
+לגבי התשלום החודשי על Ballet 1
+[variables]
+{}
+
+===== dunning: renewal, attempt 3, child Maya [en]
+[intro]
+We weren't able to take this month's payment for Maya's Ballet 1, so we've paused the monthly charge for now. Could you check your card details in your account? Nothing else changes.
+[ctaButton]
+Open my account
+[dueDate]
+23 December 2026
+[description]
+Maya Levi — Ballet 1
+[subject]
+About this month's payment for Maya's Ballet 1
+[variables]
+{}
+
+===== dunning: renewal, attempt 3, child Maya [he]
+[intro]
+לא הצלחנו לגבות את התשלום החודשי על Ballet 1 של Maya, ולכן עצרנו את החיוב החודשי בינתיים. נשמח אם תבדקו את פרטי הכרטיס בחשבון שלכם. שום דבר אחר לא משתנה.
+[ctaButton]
+לחשבון שלי
+[dueDate]
+23 בדצמבר 2026
+[description]
+Maya Levi — Ballet 1
+[subject]
+לגבי התשלום החודשי על Ballet 1 של Maya
+[variables]
+{}
+
+===== dunning: enrolment unpaid, attempt 1, offline 0 [en]
+[intro]
+Thank you for choosing Maya's Ballet 1. Just a friendly reminder that the payment hasn't come through yet. You can pay with the link below whenever suits you.
+[ctaButton]
+Pay now
+[description]
+Maya Levi — Ballet 1
+[subject]
+Your place in Maya's Ballet 1
+[variables]
+{}
+
+===== dunning: enrolment unpaid, attempt 1, offline 0 [he]
+[intro]
+תודה שבחרתם בBallet 1 של Maya. רק תזכורת קטנה: התשלום עדיין לא הגיע אלינו. אפשר לשלם בקישור למטה, מתי שנוח לכם.
+[ctaButton]
+לתשלום
+[description]
+Maya Levi — Ballet 1
+[subject]
+המקום שלכם בBallet 1 של Maya
+[variables]
+{}
+
+===== dunning: enrolment unpaid, attempt 1, offline 1 [en]
+[intro]
+Thank you for choosing Maya's Ballet 1. Just a friendly reminder that the payment hasn't reached us yet. You can pay the studio in cash or by bank transfer; the details are below.
+[ctaButton]
+Pay now
+[description]
+Maya Levi — Ballet 1
+[subject]
+Your place in Maya's Ballet 1
+[variables]
+{}
+
+===== dunning: enrolment unpaid, attempt 1, offline 1 [he]
+[intro]
+תודה שבחרתם בBallet 1 של Maya. רק תזכורת קטנה: התשלום עדיין לא הגיע אלינו. אפשר לשלם לסטודיו במזומן או בהעברה בנקאית, והפרטים למטה.
+[ctaButton]
+לתשלום
+[description]
+Maya Levi — Ballet 1
+[subject]
+המקום שלכם בBallet 1 של Maya
+[variables]
+{}
+
+===== dunning: enrolment unpaid, attempt 2, offline 0 [en]
+[intro]
+Another quick reminder about the payment for Maya's Ballet 1. Paying with the link below keeps the place yours.
+[ctaButton]
+Pay now
+[description]
+Maya Levi — Ballet 1
+[subject]
+Your place in Maya's Ballet 1
+[variables]
+{}
+
+===== dunning: enrolment unpaid, attempt 2, offline 0 [he]
+[intro]
+עוד תזכורת קטנה לגבי התשלום על Ballet 1 של Maya. תשלום בקישור למטה שומר לכם את המקום.
+[ctaButton]
+לתשלום
+[description]
+Maya Levi — Ballet 1
+[subject]
+המקום שלכם בBallet 1 של Maya
+[variables]
+{}
+
+===== dunning: enrolment unpaid, attempt 2, offline 1 [en]
+[intro]
+Another quick reminder about the payment for Maya's Ballet 1. We keep the place for 7 days from enrolling, so please pay the studio when you can. The details are below.
+[ctaButton]
+Pay now
+[description]
+Maya Levi — Ballet 1
+[subject]
+Your place in Maya's Ballet 1
+[variables]
+{}
+
+===== dunning: enrolment unpaid, attempt 2, offline 1 [he]
+[intro]
+עוד תזכורת קטנה לגבי התשלום על Ballet 1 של Maya. אנחנו שומרים את המקום 7 ימים מההרשמה, אז נשמח אם תשלמו לסטודיו כשיתאפשר. הפרטים למטה.
+[ctaButton]
+לתשלום
+[description]
+Maya Levi — Ballet 1
+[subject]
+המקום שלכם בBallet 1 של Maya
+[variables]
+{}
+
+===== dunning: enrolment unpaid, attempt 3, offline 0 [en]
+[intro]
+Another quick reminder about the payment for Maya's Ballet 1. Paying with the link below keeps the place yours.
+[ctaButton]
+Pay now
+[description]
+Maya Levi — Ballet 1
+[subject]
+Your place in Maya's Ballet 1
+[variables]
+{}
+
+===== dunning: enrolment unpaid, attempt 3, offline 0 [he]
+[intro]
+עוד תזכורת קטנה לגבי התשלום על Ballet 1 של Maya. תשלום בקישור למטה שומר לכם את המקום.
+[ctaButton]
+לתשלום
+[description]
+Maya Levi — Ballet 1
+[subject]
+המקום שלכם בBallet 1 של Maya
+[variables]
+{}
+
+===== dunning: enrolment unpaid, attempt 3, offline 1 [en]
+[intro]
+Another quick reminder about the payment for Maya's Ballet 1. We keep the place for 7 days from enrolling, so please pay the studio when you can. The details are below.
+[ctaButton]
+Pay now
+[description]
+Maya Levi — Ballet 1
+[subject]
+Your place in Maya's Ballet 1
+[variables]
+{}
+
+===== dunning: enrolment unpaid, attempt 3, offline 1 [he]
+[intro]
+עוד תזכורת קטנה לגבי התשלום על Ballet 1 של Maya. אנחנו שומרים את המקום 7 ימים מההרשמה, אז נשמח אם תשלמו לסטודיו כשיתאפשר. הפרטים למטה.
+[ctaButton]
+לתשלום
+[description]
+Maya Levi — Ballet 1
+[subject]
+המקום שלכם בBallet 1 של Maya
+[variables]
+{}

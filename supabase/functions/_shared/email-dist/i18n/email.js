@@ -12,7 +12,24 @@ import heFormDocuments from './email-form-documents-he.json' with { type: 'json'
 import enPhotographer from './email-templates-photographer-en.json' with { type: 'json' };
 import hePhotographer from './email-templates-photographer-he.json' with { type: 'json' };
 import { z } from 'zod';
+import { SUPPORTED_LANGUAGES, fallbackChain } from './languages.js';
 import { formDocumentForStudio } from '../legal/signed-template.js';
+/**
+ * Each language's email wording. A new language adds its three files here (the type makes
+ * every language in the language list have them). A key it lacks shows in its fallback language.
+ */
+const EMAIL_WORDING = {
+    en: { templates: enTemplates, formDocuments: enFormDocuments, photographer: enPhotographer },
+    he: { templates: heTemplates, formDocuments: heFormDocuments, photographer: hePhotographer },
+};
+/** One email's strings in a language: its fallback languages' strings first, then its own on top. */
+function wordingFor(language, pick) {
+    const layers = fallbackChain(language)
+        .reverse()
+        .map((code) => pick(EMAIL_WORDING[code]))
+        .filter((layer) => Boolean(layer));
+    return layers.length === 0 ? undefined : Object.assign({}, ...layers);
+}
 /**
  * Supported template names
  * Aligns with actual email template files in packages/shared/src/email-templates/
@@ -48,7 +65,7 @@ export const EMAIL_TEMPLATE_NAMES = {
 };
 /**
  * Get email template strings for a specific template and language
- * @param language - 'en' or 'he'
+ * @param language - a language from the language list (languages.ts)
  * @param templateName - Name of the template (see EMAIL_TEMPLATE_NAMES)
  * @returns Object containing all strings for that template
  * @throws Error if template or language not found
@@ -58,8 +75,7 @@ export const EMAIL_TEMPLATE_NAMES = {
  * const greeting = otpStrings.greeting_hello; // "שלום,"
  */
 export function getEmailStrings(language, templateName) {
-    const templates = language === 'he' ? heTemplates : enTemplates;
-    const template = templates[templateName];
+    const template = wordingFor(language, (wording) => wording.templates[templateName]);
     if (!template) {
         throw new Error(`Email template not found: ${templateName} in language ${language}`);
     }
@@ -67,12 +83,11 @@ export function getEmailStrings(language, templateName) {
 }
 /**
  * Get base footer strings (shared across all templates)
- * @param language - 'en' or 'he'
+ * @param language - a language from the language list (languages.ts)
  * @returns Footer string object
  */
 export function getEmailFooterStrings(language) {
-    const templates = language === 'he' ? heTemplates : enTemplates;
-    const footer = templates.base;
+    const footer = wordingFor(language, (wording) => wording.templates.base);
     if (!footer) {
         throw new Error(`Email base strings not found for language ${language}`);
     }
@@ -140,7 +155,7 @@ const TemplateNameSchema = z.enum([
     EMAIL_TEMPLATE_NAMES.CONTRACT_SIGNED_CLIENT,
     EMAIL_TEMPLATE_NAMES.CONTRACT_SIGNED_STUDIO,
 ]);
-const LanguageSchema = z.enum(['en', 'he']);
+const LanguageSchema = z.enum(SUPPORTED_LANGUAGES);
 /**
  * Validate and get email strings with type safety
  * Throws if input is invalid
@@ -163,8 +178,7 @@ export function getEmailStringsForDocument(language, templateName, kind) {
     const base = getEmailStrings(language, templateName);
     if (kind === 'form')
         return base;
-    const overlays = (language === 'he' ? heFormDocuments : enFormDocuments);
-    const overrides = overlays[kind]?.[templateName];
+    const overrides = wordingFor(language, (wording) => wording.formDocuments[kind]?.[templateName]);
     return overrides ? { ...base, ...overrides } : base;
 }
 /**
@@ -177,7 +191,6 @@ export function getStudioEmailStrings(language, templateName, vertical, healthDe
     const strings = getEmailStringsForDocument(language, templateName, formDocumentForVertical(vertical, healthDeclarations));
     if (vertical !== 'photographer')
         return strings;
-    const overlay = (language === 'he' ? hePhotographer : enPhotographer);
-    const overrides = overlay[templateName];
+    const overrides = wordingFor(language, (wording) => wording.photographer[templateName]);
     return overrides ? { ...strings, ...overrides } : strings;
 }
