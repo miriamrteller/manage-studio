@@ -101,6 +101,21 @@ export const APP_PAGES: Record<string, AppPage> = {
     ]
    },
    {
+    "part": "Card payments home card",
+    "en": [
+     "Card payments: finish your card account",
+     "Card payments: what happens next",
+     "You asked for card payments. Fill in a few details to open your card account with UPay.",
+     "Fill in the details"
+    ],
+    "he": [
+     "תשלום באשראי: להשלים את חשבון הסליקה",
+     "תשלום באשראי: מה הלאה",
+     "ביקשת לקבל תשלום באשראי. ממלאים כמה פרטים כדי לפתוח חשבון סליקה ב־UPay.",
+     "למילוי הפרטים"
+    ]
+   },
+   {
     "part": "Finance health card",
     "en": [
      "Connection status",
@@ -258,6 +273,70 @@ export const APP_PAGES: Record<string, AppPage> = {
     "he": [
      "המסמכים המשפטיים שלכם עדיין טיוטות. הורים עדיין יכולים להירשם, לחתום ולשלם.",
      "המסמכים המשפטיים שלכם עדיין טיוטות. לקוחות עדיין יכולים להזמין, לחתום ולשלם."
+    ]
+   },
+   {
+    "part": "Card payments waiting",
+    "en": [
+     "Your details are with UPay. Until card payments are on, take cash, cheque, Bit and bank transfer as usual.",
+     "Next, UPay finishes opening your card account. UPay may phone you, probably in Hebrew. UPay's website says joining includes:",
+     "uploading your business documents (which ones depends on your type of business)",
+     "signing a digital contract",
+     "a short online meeting to check your ID",
+     "UPay's website also says that once this is done, card money reaches your bank the day after each sale.",
+     "UPay phone",
+     "Sunday to Thursday 08:30 to 17:00.",
+     "WhatsApp",
+     "Sunday to Thursday 08:30 to 16:00, Friday until 13:00.",
+     "Message UPay on WhatsApp",
+     "Opens WhatsApp with a message about your application. You can read and change it before sending.",
+     "UPay approved me: turn on cards",
+     "Adds card payment to your clients' payment pages."
+    ],
+    "he": [
+     "הפרטים שלך אצל UPay. עד שהאשראי פעיל, ממשיכים לקבל מזומן, צ׳ק, ביט והעברה בנקאית כרגיל.",
+     "השלב הבא: UPay משלימים את פתיחת חשבון הסליקה שלך. ייתכן שנציג של UPay יתקשר, כנראה בעברית. לפי האתר של UPay, ההצטרפות כוללת:",
+     "העלאת מסמכי העסק (אילו מסמכים, תלוי בסוג העסק)",
+     "חתימה על חוזה דיגיטלי",
+     "פגישה מקוונת קצרה לזיהוי",
+     "עוד כתוב באתר של UPay שאחרי שכל זה הושלם, הכסף מעסקאות האשראי מגיע לבנק יום אחרי כל עסקה.",
+     "הטלפון של UPay",
+     "א׳–ה׳ 08:30–17:00.",
+     "וואטסאפ",
+     "א׳–ה׳ 08:30–16:00, שישי עד 13:00.",
+     "הודעה ל־UPay בוואטסאפ",
+     "פותח וואטסאפ עם הודעה על הבקשה שלך. אפשר לקרוא ולשנות אותה לפני השליחה.",
+     "UPay אישרו אותי: להפעיל אשראי",
+     "מוסיף תשלום באשראי לדפי התשלום של הלקוחות."
+    ]
+   },
+   {
+    "part": "Card payments settings card",
+    "en": [
+     "Card payments",
+     "Take card payments online. UPay opens the card account in your business's name.",
+     "Not set up yet",
+     "You fill in a few details, and UPay finishes opening your account.",
+     "Add card payments",
+     "Waiting for your details",
+     "Fill in the details below to open your card account. Until card payments are on, take cash, cheque, Bit and bank transfer as usual.",
+     "Not now",
+     "Waiting for UPay",
+     "On",
+     "Clients can pay by card on your payment pages."
+    ],
+    "he": [
+     "תשלום באשראי",
+     "לקבל תשלום בכרטיס אשראי באונליין. UPay פותחים את חשבון הסליקה על שם העסק שלך.",
+     "עדיין לא הופעל",
+     "ממלאים כמה פרטים, ו־UPay משלימים את פתיחת החשבון.",
+     "הוספת תשלום באשראי",
+     "ממתין לפרטים שלך",
+     "ממלאים את הפרטים כאן כדי לפתוח את חשבון הסליקה. עד שהאשראי פעיל, ממשיכים לקבל מזומן, צ׳ק, ביט והעברה בנקאית כרגיל.",
+     "לא עכשיו",
+     "ממתינים ל־UPay",
+     "פעיל",
+     "הלקוחות יכולים לשלם באשראי בדפי התשלום שלך."
     ]
    },
    {
@@ -9066,42 +9145,31 @@ export const APP_PAGES: Record<string, AppPage> = {
     ]
    },
    {
-    "part": "Takbull open account form",
+    "part": "Card payments settings card",
     "en": [
-     "Some details are missing or don't look right. They're marked in red.",
-     "Couldn't open the account with Takbull. Try again.",
-     "Your Takbull account is open. Your studio now takes payments and issues invoices through Takbull.",
-     "Open my Takbull account (testing)",
-     "Your studio's Takbull account was opened on ….",
-     "Business type",
-     "Choose…",
-     "Dev website only. OpalSwift opens your studio's own Takbull account, so card payments go straight to your bank account. When it's open, your studio's payments …",
-     "Takbull can only open card payments for a registered business (exempt dealer, authorised dealer or company). You can update your business status in Settings → …",
-     "Your business email. You'll use it to sign in to Takbull.",
-     "Choose a password for your Takbull login: at least 8 characters, with upper and lower case letters, a number and a symbol.",
-     "The password needs at least 8 characters, with upper and lower case letters, a number and a symbol.",
-     "Bank account for your card payments",
-     "We pass your password, ID number and bank details to Takbull to open the account. OpalSwift doesn't keep them.",
-     "Details we filled in for you",
-     "Open my Takbull account"
+     "Card payments",
+     "Take card payments online. UPay opens the card account in your business's name.",
+     "Not set up yet",
+     "You fill in a few details, and UPay finishes opening your account.",
+     "Add card payments",
+     "Waiting for your details",
+     "Fill in the details below to open your card account. Until card payments are on, take cash, cheque, Bit and bank transfer as usual.",
+     "Not now",
+     "Waiting for UPay",
+     "Clients can pay by card on your payment pages."
     ],
     "he": [
-     "חסרים פרטים או שחלק מהם לא נראים תקינים. הם מסומנים באדום.",
-     "לא הצלחנו לפתוח את החשבון ב-Takbull. כדאי לנסות שוב.",
-     "חשבון ה-Takbull שלך פתוח. מעכשיו הסטודיו גובה תשלומים ומפיק חשבוניות דרך Takbull.",
-     "פתיחת חשבון Takbull שלי (בדיקה)",
-     "חשבון ה-Takbull של הסטודיו נפתח ב-….",
-     "סוג העסק",
-     "בחירה…",
-     "באתר הפיתוח בלבד. OpalSwift פותחת לסטודיו שלך חשבון Takbull משלו, כך שתשלומים בכרטיס נכנסים ישירות לחשבון הבנק שלך. אחרי הפתיחה, התשלומים והחשבוניות של הסטודיו…",
-     "Takbull פותחת סליקת כרטיסים רק לעסק רשום (עוסק פטור, עוסק מורשה או חברה). אפשר לעדכן את סטטוס העסק בהגדרות ← משפטי.",
-     "האימייל העסקי שלך. איתו נכנסים ל-Takbull.",
-     "בחרו סיסמה לכניסה ל-Takbull: לפחות 8 תווים, עם אותיות גדולות וקטנות באנגלית, ספרה וסימן.",
-     "הסיסמה צריכה לפחות 8 תווים, עם אותיות גדולות וקטנות באנגלית, ספרה וסימן.",
-     "חשבון הבנק לתשלומים בכרטיס",
-     "אנחנו מעבירים את הסיסמה, מספר תעודת הזהות ופרטי הבנק ל-Takbull כדי לפתוח את החשבון. OpalSwift לא שומרת אותם.",
-     "פרטים שמילאנו בשבילך",
-     "פתיחת חשבון Takbull"
+     "תשלום באשראי",
+     "לקבל תשלום בכרטיס אשראי באונליין. UPay פותחים את חשבון הסליקה על שם העסק שלך.",
+     "עדיין לא הופעל",
+     "ממלאים כמה פרטים, ו־UPay משלימים את פתיחת החשבון.",
+     "הוספת תשלום באשראי",
+     "ממתין לפרטים שלך",
+     "ממלאים את הפרטים כאן כדי לפתוח את חשבון הסליקה. עד שהאשראי פעיל, ממשיכים לקבל מזומן, צ׳ק, ביט והעברה בנקאית כרגיל.",
+     "לא עכשיו",
+     "ממתינים ל־UPay",
+     "פעיל",
+     "הלקוחות יכולים לשלם באשראי בדפי התשלום שלך."
     ]
    },
    {
@@ -9121,6 +9189,41 @@ export const APP_PAGES: Record<string, AppPage> = {
      "בקרוב",
      "OpalSwift עדיין לא גובה תשלום חודשי דרך YPay. לחוג חודשי בחרו תשלום בסטודיו.",
      "אפשר להחליף את ספק התשלומים עד התשלום הראשון. אחרי זה, החלפה דורשת פנייה לתמיכה של OpalSwift."
+    ]
+   },
+   {
+    "part": "Card payments waiting",
+    "en": [
+     "Your details are with UPay. Until card payments are on, take cash, cheque, Bit and bank transfer as usual.",
+     "Next, UPay finishes opening your card account. UPay may phone you, probably in Hebrew. UPay's website says joining includes:",
+     "uploading your business documents (which ones depends on your type of business)",
+     "signing a digital contract",
+     "a short online meeting to check your ID",
+     "UPay's website also says that once this is done, card money reaches your bank the day after each sale.",
+     "UPay phone",
+     "Sunday to Thursday 08:30 to 17:00.",
+     "WhatsApp",
+     "Sunday to Thursday 08:30 to 16:00, Friday until 13:00.",
+     "Message UPay on WhatsApp",
+     "Opens WhatsApp with a message about your application. You can read and change it before sending.",
+     "UPay approved me: turn on cards",
+     "Adds card payment to your clients' payment pages."
+    ],
+    "he": [
+     "הפרטים שלך אצל UPay. עד שהאשראי פעיל, ממשיכים לקבל מזומן, צ׳ק, ביט והעברה בנקאית כרגיל.",
+     "השלב הבא: UPay משלימים את פתיחת חשבון הסליקה שלך. ייתכן שנציג של UPay יתקשר, כנראה בעברית. לפי האתר של UPay, ההצטרפות כוללת:",
+     "העלאת מסמכי העסק (אילו מסמכים, תלוי בסוג העסק)",
+     "חתימה על חוזה דיגיטלי",
+     "פגישה מקוונת קצרה לזיהוי",
+     "עוד כתוב באתר של UPay שאחרי שכל זה הושלם, הכסף מעסקאות האשראי מגיע לבנק יום אחרי כל עסקה.",
+     "הטלפון של UPay",
+     "א׳–ה׳ 08:30–17:00.",
+     "וואטסאפ",
+     "א׳–ה׳ 08:30–16:00, שישי עד 13:00.",
+     "הודעה ל־UPay בוואטסאפ",
+     "פותח וואטסאפ עם הודעה על הבקשה שלך. אפשר לקרוא ולשנות אותה לפני השליחה.",
+     "UPay אישרו אותי: להפעיל אשראי",
+     "מוסיף תשלום באשראי לדפי התשלום של הלקוחות."
     ]
    }
   ]
@@ -9887,42 +9990,31 @@ export const APP_PAGES: Record<string, AppPage> = {
     ]
    },
    {
-    "part": "Takbull open account form",
+    "part": "Card payments settings card",
     "en": [
-     "Some details are missing or don't look right. They're marked in red.",
-     "Couldn't open the account with Takbull. Try again.",
-     "Your Takbull account is open. Your studio now takes payments and issues invoices through Takbull.",
-     "Open my Takbull account (testing)",
-     "Your studio's Takbull account was opened on ….",
-     "Business type",
-     "Choose…",
-     "Dev website only. OpalSwift opens your studio's own Takbull account, so card payments go straight to your bank account. When it's open, your studio's payments …",
-     "Takbull can only open card payments for a registered business (exempt dealer, authorised dealer or company). You can update your business status in Settings → …",
-     "Your business email. You'll use it to sign in to Takbull.",
-     "Choose a password for your Takbull login: at least 8 characters, with upper and lower case letters, a number and a symbol.",
-     "The password needs at least 8 characters, with upper and lower case letters, a number and a symbol.",
-     "Bank account for your card payments",
-     "We pass your password, ID number and bank details to Takbull to open the account. OpalSwift doesn't keep them.",
-     "Details we filled in for you",
-     "Open my Takbull account"
+     "Card payments",
+     "Take card payments online. UPay opens the card account in your business's name.",
+     "Not set up yet",
+     "You fill in a few details, and UPay finishes opening your account.",
+     "Add card payments",
+     "Waiting for your details",
+     "Fill in the details below to open your card account. Until card payments are on, take cash, cheque, Bit and bank transfer as usual.",
+     "Not now",
+     "Waiting for UPay",
+     "Clients can pay by card on your payment pages."
     ],
     "he": [
-     "חסרים פרטים או שחלק מהם לא נראים תקינים. הם מסומנים באדום.",
-     "לא הצלחנו לפתוח את החשבון ב-Takbull. כדאי לנסות שוב.",
-     "חשבון ה-Takbull שלך פתוח. מעכשיו הסטודיו גובה תשלומים ומפיק חשבוניות דרך Takbull.",
-     "פתיחת חשבון Takbull שלי (בדיקה)",
-     "חשבון ה-Takbull של הסטודיו נפתח ב-….",
-     "סוג העסק",
-     "בחירה…",
-     "באתר הפיתוח בלבד. OpalSwift פותחת לסטודיו שלך חשבון Takbull משלו, כך שתשלומים בכרטיס נכנסים ישירות לחשבון הבנק שלך. אחרי הפתיחה, התשלומים והחשבוניות של הסטודיו…",
-     "Takbull פותחת סליקת כרטיסים רק לעסק רשום (עוסק פטור, עוסק מורשה או חברה). אפשר לעדכן את סטטוס העסק בהגדרות ← משפטי.",
-     "האימייל העסקי שלך. איתו נכנסים ל-Takbull.",
-     "בחרו סיסמה לכניסה ל-Takbull: לפחות 8 תווים, עם אותיות גדולות וקטנות באנגלית, ספרה וסימן.",
-     "הסיסמה צריכה לפחות 8 תווים, עם אותיות גדולות וקטנות באנגלית, ספרה וסימן.",
-     "חשבון הבנק לתשלומים בכרטיס",
-     "אנחנו מעבירים את הסיסמה, מספר תעודת הזהות ופרטי הבנק ל-Takbull כדי לפתוח את החשבון. OpalSwift לא שומרת אותם.",
-     "פרטים שמילאנו בשבילך",
-     "פתיחת חשבון Takbull"
+     "תשלום באשראי",
+     "לקבל תשלום בכרטיס אשראי באונליין. UPay פותחים את חשבון הסליקה על שם העסק שלך.",
+     "עדיין לא הופעל",
+     "ממלאים כמה פרטים, ו־UPay משלימים את פתיחת החשבון.",
+     "הוספת תשלום באשראי",
+     "ממתין לפרטים שלך",
+     "ממלאים את הפרטים כאן כדי לפתוח את חשבון הסליקה. עד שהאשראי פעיל, ממשיכים לקבל מזומן, צ׳ק, ביט והעברה בנקאית כרגיל.",
+     "לא עכשיו",
+     "ממתינים ל־UPay",
+     "פעיל",
+     "הלקוחות יכולים לשלם באשראי בדפי התשלום שלך."
     ]
    },
    {
@@ -9942,6 +10034,41 @@ export const APP_PAGES: Record<string, AppPage> = {
      "בקרוב",
      "OpalSwift עדיין לא גובה תשלום חודשי דרך YPay. לחוג חודשי בחרו תשלום בסטודיו.",
      "אפשר להחליף את ספק התשלומים עד התשלום הראשון. אחרי זה, החלפה דורשת פנייה לתמיכה של OpalSwift."
+    ]
+   },
+   {
+    "part": "Card payments waiting",
+    "en": [
+     "Your details are with UPay. Until card payments are on, take cash, cheque, Bit and bank transfer as usual.",
+     "Next, UPay finishes opening your card account. UPay may phone you, probably in Hebrew. UPay's website says joining includes:",
+     "uploading your business documents (which ones depends on your type of business)",
+     "signing a digital contract",
+     "a short online meeting to check your ID",
+     "UPay's website also says that once this is done, card money reaches your bank the day after each sale.",
+     "UPay phone",
+     "Sunday to Thursday 08:30 to 17:00.",
+     "WhatsApp",
+     "Sunday to Thursday 08:30 to 16:00, Friday until 13:00.",
+     "Message UPay on WhatsApp",
+     "Opens WhatsApp with a message about your application. You can read and change it before sending.",
+     "UPay approved me: turn on cards",
+     "Adds card payment to your clients' payment pages."
+    ],
+    "he": [
+     "הפרטים שלך אצל UPay. עד שהאשראי פעיל, ממשיכים לקבל מזומן, צ׳ק, ביט והעברה בנקאית כרגיל.",
+     "השלב הבא: UPay משלימים את פתיחת חשבון הסליקה שלך. ייתכן שנציג של UPay יתקשר, כנראה בעברית. לפי האתר של UPay, ההצטרפות כוללת:",
+     "העלאת מסמכי העסק (אילו מסמכים, תלוי בסוג העסק)",
+     "חתימה על חוזה דיגיטלי",
+     "פגישה מקוונת קצרה לזיהוי",
+     "עוד כתוב באתר של UPay שאחרי שכל זה הושלם, הכסף מעסקאות האשראי מגיע לבנק יום אחרי כל עסקה.",
+     "הטלפון של UPay",
+     "א׳–ה׳ 08:30–17:00.",
+     "וואטסאפ",
+     "א׳–ה׳ 08:30–16:00, שישי עד 13:00.",
+     "הודעה ל־UPay בוואטסאפ",
+     "פותח וואטסאפ עם הודעה על הבקשה שלך. אפשר לקרוא ולשנות אותה לפני השליחה.",
+     "UPay אישרו אותי: להפעיל אשראי",
+     "מוסיף תשלום באשראי לדפי התשלום של הלקוחות."
     ]
    }
   ]
