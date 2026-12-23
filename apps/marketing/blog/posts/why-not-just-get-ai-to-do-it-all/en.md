@@ -21,8 +21,10 @@ Fair question. I use AI every day, and OpalSwift is built with its help. So here
 
 **Someone has to be on call.** When a payment company changes something at ten at night, who's fixing it?
 
-If you love building, go for it. I did, and I still do.
+If you love building, go for it. I do.
 
-But you didn't start your business to build software. You started it to do the thing you're good at. Go and do that.
+But you didn't start your business to build software. You started it to do the thing you're good at.
+
+So I've built it for you. Ta-da.
 
 Miriam, founder of OpalSwift
