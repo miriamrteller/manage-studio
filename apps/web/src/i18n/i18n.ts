@@ -1,6 +1,6 @@
 import i18n, { type BackendModule } from 'i18next'
 import { initReactI18next } from 'react-i18next'
-import { isLanguage, parseLanguage, type Language } from '@shared/i18n/languages'
+import { SUPPORTED_LANGUAGES, fallbackChain, isLanguage, parseLiveLanguage, type Language } from '@shared/i18n/languages'
 import { readLangParam } from '@/lib/resolve-language'
 import { BASE_NAMESPACE } from './verticalNamespace'
 import { NAMESPACES, type Bundle } from './bundles'
@@ -10,8 +10,9 @@ import { NAMESPACES, type Bundle } from './bundles'
 /**
  * Each language's wording is its own file, downloaded only when that language is needed:
  * a visitor reading Hebrew never downloads the English wording, and the other way round.
- * Hebrew and English hold the same keys (i18n-parity test), so no language falls back to
- * another.
+ * Hebrew and English hold the same keys (i18n-parity test), so neither falls back to another.
+ * A new language falls back to the language its entry in the language list names (English),
+ * key by key, while its translation is being checked.
  */
 const loaders: Record<Language, () => Promise<{ bundles: Record<string, Bundle> }>> = {
   en: () => import('./bundles.en'),
@@ -49,7 +50,7 @@ const lazyWording: BackendModule = {
 /** The language the first screen is drawn in: a ?lang= link, else this browser's last choice. */
 function firstLanguage(): Language {
   if (typeof window === 'undefined') return 'en'
-  return readLangParam(window.location.href).lang ?? parseLanguage(window.localStorage.getItem('language')) ?? 'en'
+  return readLangParam(window.location.href).lang ?? parseLiveLanguage(window.localStorage.getItem('language')) ?? 'en'
 }
 
 /** Resolves once the first language's wording is in; main.tsx waits for it before drawing. */
@@ -58,9 +59,10 @@ export const i18nReady = i18n
   .use(initReactI18next)
   .init({
     lng: firstLanguage(),
-    supportedLngs: ['en', 'he'],
+    supportedLngs: [...SUPPORTED_LANGUAGES],
     load: 'currentOnly',
-    fallbackLng: false,
+    // Each language's fallbacks from the language list (none for English and Hebrew).
+    fallbackLng: (code: string) => (isLanguage(code) ? fallbackChain(code).slice(1) : []),
     // Wording already in (the test set-up pre-fills English) is kept; the rest is loaded.
     partialBundledLanguages: true,
     ns: NAMESPACES,

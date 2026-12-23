@@ -586,7 +586,8 @@ export const ExpenseSchema = z.object({
   category_id: UUIDSchema,
   description: z.string().min(1).max(500),
   pretax_amount_minor: z.number().int(),
-  vat_amount_minor: z.number().int().nonnegative(),
+  /** VAT printed on the receipt; negative only on a correction. */
+  vat_amount_minor: z.number().int(),
   total_amount_minor: z.number().int(),
   currency: z.string().min(1),
   supplier_name: z.string().nullable().optional(),
@@ -605,7 +606,7 @@ export const ExpenseCreateInputSchema = z.object({
   p_category_id: UUIDSchema,
   p_description: z.string().min(1).max(500),
   p_pretax_amount_minor: z.number().int(),
-  p_vat_amount_minor: z.number().int().nonnegative(),
+  p_vat_amount_minor: z.number().int(),
   p_total_amount_minor: z.number().int(),
   p_currency: z.string().min(1),
   p_supplier_name: z.string().max(200).nullable().optional(),
