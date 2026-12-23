@@ -93,7 +93,7 @@ interface OrderCtx {
 }
 
 /** The order's payment page: the studio's Bit / bank transfer details. Read only. */
-async function paymentPage(service: Service, tenantId: string, orderId: string, mine: Record<string, unknown>) {
+async function orderPaymentPage(service: Service, tenantId: string, orderId: string, mine: Record<string, unknown>) {
   const [{ data: proofRow }, { data: settings }, pay, { data: studio }] = await Promise.all([
     service.from("job_photo_orders").select("pay_method, proof_requested, proof_sent_at").eq("id", orderId).maybeSingle(),
     service.from("tenant_photo_shop_settings").select("card_payments").eq("tenant_id", tenantId).maybeSingle(),
@@ -216,7 +216,7 @@ Deno.serve(withMonitoring("client-photo-shop", async (req) => {
       if (!found) return jsonResponse({ error: "not_found" }, 404);
       const features = await getTenantFeatures(found.tenantId, service);
       if (!features.has(FEATURE)) return jsonResponse({ error: "feature_not_available" }, 403);
-      if (action === "payment") return jsonResponse(await paymentPage(service, found.tenantId, found.orderId, found.order));
+      if (action === "payment") return jsonResponse(await orderPaymentPage(service, found.tenantId, found.orderId, found.order));
       const ctx = { engagementId: found.engagementId, orderId: found.orderId, personId: found.personId };
       return action === "method" ? await saveMethod(service, ctx, body.method) : await saveProof(service, ctx, body);
     }
@@ -266,7 +266,7 @@ Deno.serve(withMonitoring("client-photo-shop", async (req) => {
         const orders = Array.isArray(view.orders) ? (view.orders as Array<Record<string, unknown>>) : [];
         const mine = orders.find((o) => o.id === orderId);
         if (!mine) return jsonResponse({ error: "not_found" }, 404);
-        return jsonResponse(await paymentPage(service, shopRow.tenant_id as string, orderId, mine));
+        return jsonResponse(await orderPaymentPage(service, shopRow.tenant_id as string, orderId, mine));
       }
       const personId = await orderPersonId(auth.supabase, service, engagementId);
       if (!orderId || !personId) return jsonResponse({ error: action === "method" ? "bad_request" : "not_found" }, action === "method" ? 400 : 404);
