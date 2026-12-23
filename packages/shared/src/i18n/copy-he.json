@@ -378,5 +378,13 @@
   "package_booking": {
     "balance": "יתרה",
     "balance_for": "יתרה: {name}"
+  },
+  "duration": {
+    "hours_one": "שעה",
+    "hours_two": "שעתיים",
+    "hours_other": "{count} שעות",
+    "minutes": "{m} דק׳",
+    "hours_minutes": "{hours} ו-{m} דק׳",
+    "hours_half": "{hours} וחצי"
   }
 }

@@ -376,5 +376,12 @@
   "package_booking": {
     "balance": "Balance",
     "balance_for": "Balance: {name}"
+  },
+  "duration": {
+    "hours_one": "1 hour",
+    "hours_other": "{count} hours",
+    "minutes": "{m} min",
+    "hours_minutes": "{hours} {m} min",
+    "hours_half": "{hours} 30 min"
   }
 }
