@@ -28,7 +28,7 @@ comes back, and names the file and line.
 | What | Home |
 | --- | --- |
 | Formatting money | `formatCurrency` in `packages/shared/src/format.ts` |
-| App language to locale | `localeFor` in `packages/shared/src/format.ts` |
+| App language to locale | `localeFor` in `packages/shared/src/format.ts`, which reads each language's locale from `packages/shared/src/i18n/languages.ts` |
 | Minor and major units, amount boxes, provider amounts | `packages/shared/src/money.ts` |
 | What an enrolment is charged (discounts, first payment, each month) | `packages/shared/src/classCharge.ts` |
 | Term pricing | `packages/shared/src/termPricing.ts` |
@@ -59,7 +59,7 @@ comes back, and names the file and line.
 | Israeli holidays: what is shaded and what has no classes | `packages/shared/src/lib/holidays.ts` |
 | Age on a date, who is under 18, class age bands | `packages/shared/src/age.ts` (the database's `is_minor` uses the same 18 years) |
 | Studio time zone, the studio's date, month and hour at an instant, and when a studio date starts | `packages/shared/src/studioTime.ts` |
-| The languages (English, Hebrew), and which language a code or locale is | `packages/shared/src/i18n/languages.ts` |
+| The languages (English, Hebrew): each one's name, text direction, locale, fallback, plural forms and whether it is live; and which language a code or locale is | `packages/shared/src/i18n/languages.ts` (adding one: `docs/architecture/ADDING-A-LANGUAGE.md`; `two-languages-guard.test.ts` stops new code assuming two) |
 | The default currency, and which currency a price is in (its own, else the studio's, else the default) | `packages/shared/src/currency.ts` |
 | Photo shop cart total | `private.photo_cart_digital` in the database; `photoCartTotal` in `packages/shared/src/photoShop.ts` shows it in the cart, checked on the same carts |
 
