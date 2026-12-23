@@ -31,6 +31,8 @@ import { type DueShootEmail, dueShootEmailVariables, isSafeLink } from "../_shar
 import { withMonitoring } from "../_shared/monitoring.ts";
 import { hourlyGalleryEmailVariables } from "../_shared/photo-shop/hourly-gallery-email.ts";
 import { resolveEmailLanguage } from "../_shared/resolve-email-language.ts";
+import { personGetsReminders } from "../_shared/email-dist/personStatus.js";
+import { shootEmailGoesToClient } from "../_shared/person-reminders.ts";
 
 Deno.serve(withMonitoring("run-shoot-emails", async (req) => {
   if (req.method !== "POST") return jsonResponse({ error: "Method not allowed" }, 405);
@@ -60,8 +62,19 @@ Deno.serve(withMonitoring("run-shoot-emails", async (req) => {
     ((tenants ?? []) as unknown as AutomaticEmailTenant[]).map((tenant) => [tenant.id, tenant]),
   );
 
-  const counts: Record<AutomaticEmailOutcome | "invalid", number> = { sent: 0, skipped: 0, failed: 0, invalid: 0 };
+  // Inactive clients get no thank-you or review request (owner rule, 22 Dec 2026). The shoot
+  // reminder (a booking still to come) and "gallery ready" (photos they may have paid for) still go.
+  const inactiveEngagements = await engagementsOfInactiveClients(
+    service,
+    rows.filter((row) => !shootEmailGoesToClient(row.email_key, "inactive")).map((row) => row.engagement_id),
+  );
+
+  const counts: Record<AutomaticEmailOutcome | "invalid" | "inactive", number> = { sent: 0, skipped: 0, failed: 0, invalid: 0, inactive: 0 };
   for (const row of rows) {
+    if (inactiveEngagements.has(row.engagement_id) && !shootEmailGoesToClient(row.email_key, "inactive")) {
+      counts.inactive += 1;
+      continue;
+    }
     const tenant = tenantById.get(row.tenant_id);
     if (
       !tenant ||
@@ -104,3 +117,21 @@ Deno.serve(withMonitoring("run-shoot-emails", async (req) => {
   console.log("[run-shoot-emails]", JSON.stringify(counts));
   return jsonResponse({ processed: rows.length, ...counts });
 }));
+
+/** The engagements (of those given) whose client is not active. A failed read counts all as inactive: nothing is sent this run. */
+async function engagementsOfInactiveClients(
+  service: ReturnType<typeof createServiceClient>,
+  engagementIds: string[],
+): Promise<Set<string>> {
+  const ids = [...new Set(engagementIds)];
+  if (ids.length === 0) return new Set();
+  const { data: engagements, error } = await service.from("engagements").select("id, person_id").in("id", ids);
+  if (error) return new Set(ids);
+  const rows = (engagements ?? []) as Array<{ id: string; person_id: string | null }>;
+  const personIds = [...new Set(rows.map((e) => e.person_id).filter((id): id is string => Boolean(id)))];
+  if (personIds.length === 0) return new Set();
+  const { data: people, error: peopleError } = await service.from("people").select("id, status").in("id", personIds);
+  if (peopleError) return new Set(ids);
+  const status = new Map(((people ?? []) as Array<{ id: string; status: string | null }>).map((p) => [p.id, p.status]));
+  return new Set(rows.filter((e) => e.person_id && !personGetsReminders(status.get(e.person_id))).map((e) => e.id));
+}
