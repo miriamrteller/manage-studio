@@ -12,6 +12,7 @@
 //   public/blog/index.html, public/blog/<slug>.html, public/blog/authors/<id>.html   Hebrew
 //   public/en/blog/...                                                               English
 //   public/blog/covers/<slug>.png
+//   public/blog/live.json                 the slugs that are live (read by the next scheduled run)
 //   public/sitemap.xml gets the blog addresses added
 //
 // Only articles whose publish time (Israel time) has passed are written, so an
@@ -20,8 +21,12 @@
 //
 //   node scripts/build-blog.mjs                 write the due articles (deploy)
 //   node scripts/build-blog.mjs --check         validate every article, write nothing (CI)
-//   node scripts/build-blog.mjs --due-within=90 print due=true if an article went
-//                                               live in the last 90 minutes (scheduled deploy)
+//   node scripts/build-blog.mjs --missing-on=https://opalswift.com
+//        compare the due articles with the live site's /blog/live.json and print
+//        due=true if any is missing (scheduled deploy). However late the run is,
+//        a missing article is published.
+//   node scripts/build-blog.mjs --verify-live=https://opalswift.com
+//        after a deploy: fail unless every due article is served in both languages
 //   --now=2026-12-24T08:30:00+02:00             pretend it is that time (tests)
 import { readFileSync, writeFileSync, existsSync, readdirSync, mkdirSync, copyFileSync, appendFileSync, rmSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
@@ -330,6 +335,31 @@ export function render(due) {
   return files;
 }
 
+/** What the deploy publishes as /blog/live.json: the live slugs, sorted. */
+export function liveManifest(due) {
+  return `${JSON.stringify({ slugs: due.map((p) => p.slug).sort() })}\n`;
+}
+
+/** Due articles that the live site doesn't have yet (live.json missing = none live). */
+export function missingFrom(due, liveJson) {
+  let live = [];
+  try { live = JSON.parse(liveJson ?? "").slugs ?? []; } catch { live = []; }
+  return due.filter((p) => !live.includes(p.slug));
+}
+
+const HOUR = 3600e3;
+// More than this after its time, a missing article means an earlier scheduled
+// run was delayed, dropped or failed: the run publishes it and still goes red.
+export const OVERDUE_HOURS = 2;
+async function fetchText(url) {
+  try {
+    const res = await fetch(`${url}?t=${Date.now()}`, { headers: { "cache-control": "no-cache" } });
+    return { status: res.status, text: res.status === 200 ? await res.text() : "" };
+  } catch (e) {
+    return { status: 0, text: "" }; // unreachable counts as missing: deploying again is harmless
+  }
+}
+
 /** The blog's addresses, for the sitemap. */
 export function blogUrls(files) {
   return Object.keys(files).map((f) => `${SITE}/${f.replace(/(?:\/index)?\.html$/, "")}`);
@@ -345,6 +375,7 @@ export function write(due, out = PUBLIC) {
   if (!due.length) return files;
   mkdirSync(join(out, "blog/covers"), { recursive: true });
   for (const p of due) copyFileSync(join(p.folder, "cover.png"), join(out, "blog/covers", `${p.slug}.png`));
+  writeFileSync(join(out, "blog/live.json"), liveManifest(due));
   const sitemap = join(out, "sitemap.xml");
   if (existsSync(sitemap)) {
     const lines = blogUrls(files).map((u) => `  <url><loc>${u}</loc></url>`).join("\n");
@@ -360,11 +391,32 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const due = duePosts(posts, now); // throws (exit 1) on any problem
   if (process.argv.includes("--check")) {
     console.log(`blog: ${posts.length} article(s) checked, ${due.length} live now, ${posts.length - due.length} scheduled`);
-  } else if (arg("due-within")) {
-    const since = new Date(now.getTime() - Number(arg("due-within")) * 60e3);
-    const fresh = due.filter((p) => p.at > since).map((p) => p.slug);
-    console.log(fresh.length ? `due: ${fresh.join(", ")}` : "no article became due");
-    if (process.env.GITHUB_OUTPUT) appendFileSync(process.env.GITHUB_OUTPUT, `due=${fresh.length ? "true" : "false"}\n`);
+  } else if (arg("missing-on")) {
+    const site = arg("missing-on").replace(/\/$/, "");
+    const { text } = await fetchText(`${site}/blog/live.json`);
+    const missing = missingFrom(due, text);
+    const overdue = missing.filter((p) => (now - p.at) / HOUR > OVERDUE_HOURS);
+    for (const p of overdue) console.log(`::error::blog article ${p.slug} was due ${((now - p.at) / HOUR).toFixed(1)} hours ago and is still not live; publishing it now, and this run will end as failed so someone sees it`);
+    console.log(missing.length ? `missing on ${site}: ${missing.map((p) => p.slug).join(", ")}` : `all ${due.length} due article(s) are live`);
+    if (process.env.GITHUB_OUTPUT) appendFileSync(process.env.GITHUB_OUTPUT, `due=${missing.length ? "true" : "false"}\noverdue=${overdue.length ? "true" : "false"}\n`);
+  } else if (arg("verify-live")) {
+    const site = arg("verify-live").replace(/\/$/, "");
+    let problems = [];
+    for (let attempt = 0; attempt < 9; attempt++) {
+      problems = [];
+      if (due.length && missingFrom(due, (await fetchText(`${site}/blog/live.json`)).text).length) problems.push("/blog/live.json does not list every due article");
+      for (const p of due) for (const path of [`/blog/${p.slug}`, `/en/blog/${p.slug}`]) {
+        const { status } = await fetchText(`${site}${path}`);
+        if (status !== 200) problems.push(`${path} → ${status}`);
+      }
+      if (!problems.length) break;
+      await new Promise((r) => setTimeout(r, 10e3));
+    }
+    if (problems.length) {
+      for (const m of problems) console.log(`::error::blog not live: ${m}`);
+      process.exit(1);
+    }
+    console.log(`all ${due.length} due blog article(s) are live on ${site}`);
   } else {
     const files = write(due);
     console.log(`blog: wrote ${Object.keys(files).length} page(s) for ${due.length} live article(s); ${posts.length - due.length} scheduled`);

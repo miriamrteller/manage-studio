@@ -156,9 +156,16 @@ are git-ignored) and adds them to the sitemap. Only articles whose publish time
 (Israel time) has passed are written, so until the first one is due the site
 has no blog at all.
 
-`deploy-marketing` also runs on a schedule (05:05, 06:05, 15:05, 16:05 UTC):
-it deploys only when an article became due in the last two hours, so each
-article goes live just after 08:00 or 18:00 Israel time without a merge.
+`deploy-marketing` also runs on a schedule (05:23, 06:23, 09:23, 15:23, 16:23,
+19:23 UTC). Each run compares the articles that are due with `/blog/live.json`
+on the live site (written by every deploy) and deploys when any is missing,
+however late the run is, so each article goes live just after 08:00 or 18:00
+Israel time without a merge. GitHub can delay scheduled runs under load and
+drop some ([docs](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#schedule)),
+hence the :23 minute and the catch-up runs. After a deploy, "Blog articles are
+live" fails the run unless every due article answers in both languages. An
+article still missing more than 2 hours after its time is published and the
+run ends red, so a late or dropped run is noticed.
 Articles are added in batches through one PR, which means one CI run per batch
 rather than one per article. PR CI and the deploy run
 `build-blog.mjs --check`, which fails on a missing language or cover, lawyer
