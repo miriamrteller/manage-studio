@@ -282,13 +282,13 @@ function CurrentPlan({ s, returned }: { s: MyStudioSubscription; returned: Retur
               addSetup.mutate();
             }}
           >
-            {t('settings.platform_plan.add_setup', { amount: f.money(setupChargeAgorot()), last4: s.card_last4 ?? '' })}
+            {t('settings.platform_plan.add_setup', { amount: f.money(setupChargeAgorot({ paidForHelpAgorot: s.help_paid_agorot ?? 0 })), last4: s.card_last4 ?? '' })}
           </Button>
         </div>
       )}
 
       {!s.setup_included && (
-        <HelpPartsLater owned={parseHelpParts(s.help_parts ?? [])} last4={s.card_last4 ?? ''} onPaid={refresh} />
+        <HelpPartsLater owned={parseHelpParts(s.help_parts ?? [])} paidForHelpAgorot={s.help_paid_agorot ?? 0} last4={s.card_last4 ?? ''} onPaid={refresh} />
       )}
 
       {!cancelled && interval === 'month' && nextDay && (

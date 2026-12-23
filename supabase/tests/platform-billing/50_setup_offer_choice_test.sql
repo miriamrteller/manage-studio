@@ -51,3 +51,21 @@ BEGIN
   END IF;
   RAISE NOTICE 'ok  the admin sees the part and the parts they have';
 END $$;
+
+-- The ₪390 limit on help counts a part bought through the offer, less a part difference refunded.
+DO $$
+DECLARE
+  n INT;
+BEGIN
+  PERFORM set_config('request.jwt.claims', '{"role":"service_role"}', false);
+  -- P1: ₪298 for two parts with its plan, then ₪50 back.
+  UPDATE platform_setup_offers SET refund_status = 'refunded' WHERE tenant_id = 'a0000000-0000-4000-8000-0000000000d1';
+  n := studio_help_paid_agorot('a0000000-0000-4000-8000-0000000000d1');
+  IF n <> 24800 THEN RAISE EXCEPTION 'FAIL P1 help paid %', n; END IF;
+  -- P2: ₪99 for one part through the offer.
+  UPDATE platform_setup_offers SET status = 'paid', charge_status = 'succeeded', charge_amount_agorot = 9900, chosen_part = 'cards'
+   WHERE tenant_id = 'a0000000-0000-4000-8000-0000000000d2';
+  n := studio_help_paid_agorot('a0000000-0000-4000-8000-0000000000d2');
+  IF n <> 9900 THEN RAISE EXCEPTION 'FAIL P2 help paid %', n; END IF;
+  RAISE NOTICE 'ok  the help limit counts the offer part and the part refund';
+END $$;

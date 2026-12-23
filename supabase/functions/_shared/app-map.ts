@@ -442,9 +442,11 @@ export const APP_PAGES: Record<string, AppPage> = {
      "Help with one part: … a part",
      "Help getting started",
      "A 30-minute video session where we do that part with you. Not refunded after the session.",
+     "You'll never pay more than … in total.",
      "Pick the parts you want. With none picked, you pay for the plan only.",
      "Two or more parts? Full set-up covers all three for ….",
      "Help booked: …. We'll email you to arrange it.",
+     "Two or more parts? Full set-up covers all three: … more.",
      "Pay … with card •••• …"
     ],
     "he": [
@@ -452,9 +454,11 @@ export const APP_PAGES: Record<string, AppPage> = {
      "עזרה בחלק אחד: … לחלק",
      "עזרה בהתחלה",
      "פגישת וידאו של 30 דקות שבה נעשה את החלק הזה יחד איתכם. לא מוחזר אחרי הפגישה.",
+     "לא תשלמו יותר מ-… בסך הכול.",
      "בוחרים את החלקים הרצויים. בלי בחירה, משלמים רק על המנוי.",
      "שני חלקים או יותר? הקמה מלאה כוללת את שלושתם ב-….",
      "העזרה הוזמנה: …. נשלח לכם מייל כדי לקבוע מועד.",
+     "שני חלקים או יותר? הקמה מלאה כוללת את שלושתם: עוד ….",
      "לתשלום … בכרטיס •••• …"
     ]
    },
@@ -9258,9 +9262,11 @@ export const APP_PAGES: Record<string, AppPage> = {
      "Help with one part: … a part",
      "Help getting started",
      "A 30-minute video session where we do that part with you. Not refunded after the session.",
+     "You'll never pay more than … in total.",
      "Pick the parts you want. With none picked, you pay for the plan only.",
      "Two or more parts? Full set-up covers all three for ….",
      "Help booked: …. We'll email you to arrange it.",
+     "Two or more parts? Full set-up covers all three: … more.",
      "Pay … with card •••• …"
     ],
     "he": [
@@ -9268,9 +9274,11 @@ export const APP_PAGES: Record<string, AppPage> = {
      "עזרה בחלק אחד: … לחלק",
      "עזרה בהתחלה",
      "פגישת וידאו של 30 דקות שבה נעשה את החלק הזה יחד איתכם. לא מוחזר אחרי הפגישה.",
+     "לא תשלמו יותר מ-… בסך הכול.",
      "בוחרים את החלקים הרצויים. בלי בחירה, משלמים רק על המנוי.",
      "שני חלקים או יותר? הקמה מלאה כוללת את שלושתם ב-….",
      "העזרה הוזמנה: …. נשלח לכם מייל כדי לקבוע מועד.",
+     "שני חלקים או יותר? הקמה מלאה כוללת את שלושתם: עוד ….",
      "לתשלום … בכרטיס •••• …"
     ]
    }
@@ -10144,9 +10152,11 @@ export const APP_PAGES: Record<string, AppPage> = {
      "Help with one part: … a part",
      "Help getting started",
      "A 30-minute video session where we do that part with you. Not refunded after the session.",
+     "You'll never pay more than … in total.",
      "Pick the parts you want. With none picked, you pay for the plan only.",
      "Two or more parts? Full set-up covers all three for ….",
      "Help booked: …. We'll email you to arrange it.",
+     "Two or more parts? Full set-up covers all three: … more.",
      "Pay … with card •••• …"
     ],
     "he": [
@@ -10154,9 +10164,11 @@ export const APP_PAGES: Record<string, AppPage> = {
      "עזרה בחלק אחד: … לחלק",
      "עזרה בהתחלה",
      "פגישת וידאו של 30 דקות שבה נעשה את החלק הזה יחד איתכם. לא מוחזר אחרי הפגישה.",
+     "לא תשלמו יותר מ-… בסך הכול.",
      "בוחרים את החלקים הרצויים. בלי בחירה, משלמים רק על המנוי.",
      "שני חלקים או יותר? הקמה מלאה כוללת את שלושתם ב-….",
      "העזרה הוזמנה: …. נשלח לכם מייל כדי לקבוע מועד.",
+     "שני חלקים או יותר? הקמה מלאה כוללת את שלושתם: עוד ….",
      "לתשלום … בכרטיס •••• …"
     ]
    }
@@ -10300,18 +10312,22 @@ export const APP_PAGES: Record<string, AppPage> = {
      "Help with one part: … a part",
      "Help getting started",
      "A 30-minute video session where we do that part with you. Not refunded after the session.",
+     "You'll never pay more than … in total.",
      "Pick the parts you want. With none picked, you pay for the plan only.",
      "Two or more parts? Full set-up covers all three for ….",
-     "Help booked: …. We'll email you to arrange it."
+     "Help booked: …. We'll email you to arrange it.",
+     "Two or more parts? Full set-up covers all three: … more."
     ],
     "he": [
      "בלי עזרה כרגע",
      "עזרה בחלק אחד: … לחלק",
      "עזרה בהתחלה",
      "פגישת וידאו של 30 דקות שבה נעשה את החלק הזה יחד איתכם. לא מוחזר אחרי הפגישה.",
+     "לא תשלמו יותר מ-… בסך הכול.",
      "בוחרים את החלקים הרצויים. בלי בחירה, משלמים רק על המנוי.",
      "שני חלקים או יותר? הקמה מלאה כוללת את שלושתם ב-….",
      "העזרה הוזמנה: …. נשלח לכם מייל כדי לקבוע מועד.",
+     "שני חלקים או יותר? הקמה מלאה כוללת את שלושתם: עוד ….",
      "לתשלום … בכרטיס •••• …"
     ]
    }

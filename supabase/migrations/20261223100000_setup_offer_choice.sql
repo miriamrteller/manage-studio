@@ -140,3 +140,28 @@ END;
 $$;
 REVOKE ALL ON FUNCTION my_setup_offer() FROM PUBLIC, anon;
 GRANT EXECUTE ON FUNCTION my_setup_offer() TO authenticated;
+
+-- What the studio has paid for help so far (the ₪390 limit on help) also counts a part bought
+-- through the offer, less any part difference refunded to it.
+CREATE OR REPLACE FUNCTION studio_help_paid_agorot(p_tenant_id UUID)
+RETURNS INT
+LANGUAGE sql
+STABLE
+SECURITY DEFINER
+SET search_path = public
+AS $$
+  SELECT greatest(0, (
+    coalesce((SELECT sum(help_agorot) FROM platform_payments
+               WHERE tenant_id = p_tenant_id AND status = 'succeeded'), 0)
+  + coalesce((SELECT sum(amount_agorot) FROM platform_help_purchases
+               WHERE tenant_id = p_tenant_id AND status = 'succeeded'), 0)
+  + coalesce((SELECT sum(charge_amount_agorot) FROM platform_setup_offers
+               WHERE tenant_id = p_tenant_id AND kind = 'offer' AND status = 'paid'
+                 AND charge_status = 'succeeded' AND chosen_part IS NOT NULL), 0)
+  - coalesce((SELECT sum(refund_agorot) FROM platform_setup_offers
+               WHERE tenant_id = p_tenant_id AND kind = 'refund' AND refund_status = 'refunded'
+                 AND chosen_part IS NOT NULL), 0)
+  ))::INT;
+$$;
+REVOKE ALL ON FUNCTION studio_help_paid_agorot(UUID) FROM PUBLIC, anon, authenticated;
+GRANT EXECUTE ON FUNCTION studio_help_paid_agorot(UUID) TO service_role;

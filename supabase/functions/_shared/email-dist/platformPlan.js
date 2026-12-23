@@ -31,12 +31,31 @@ export function parseHelpParts(value) {
         return [];
     return HELP_PARTS.filter((p) => value.includes(p));
 }
-/** What the help parts charge: the part price each, or ₪1 each while prices are not live. */
+/**
+ * The most a studio ever pays for help in total (owner, 23 Dec 2026): the full set-up price.
+ * Parts cost PLATFORM_HELP_PART_AGOROT each until the total would pass this, so the third part
+ * costs only what is left (₪149, ₪149, ₪92), and set-up bought after some parts costs only the
+ * rest. All three parts include everything the full set-up does.
+ */
+export const HELP_TOTAL_CAP_AGOROT = SETUP_FEE_AGOROT;
+/**
+ * What the next help charge is, given what the studio has already paid for help
+ * (`paidForHelpAgorot`, real money only: the server reads it with studio_help_paid_agorot).
+ * The part price each, never past HELP_TOTAL_CAP_AGOROT in total; ₪1 a part while prices are
+ * not live.
+ */
 export function helpPartsChargeAgorot(parts, opts = {}) {
-    const each = (opts.live ?? PLATFORM_PRICES_LIVE) ? PLATFORM_HELP_PART_AGOROT : PLATFORM_TEST_AMOUNT_AGOROT;
-    return parseHelpParts(parts).length * each;
+    const count = parseHelpParts(parts).length;
+    if (!(opts.live ?? PLATFORM_PRICES_LIVE))
+        return count * PLATFORM_TEST_AMOUNT_AGOROT;
+    const left = Math.max(0, HELP_TOTAL_CAP_AGOROT - Math.max(0, opts.paidForHelpAgorot ?? 0));
+    return Math.min(count * PLATFORM_HELP_PART_AGOROT, left);
 }
-/** From two parts on, full set-up is suggested (three parts would cost more than it). */
+/** All three parts: the studio has everything the full set-up includes. */
+export function helpPartsMakeFullSetup(parts) {
+    return parseHelpParts(parts).length === HELP_PARTS.length;
+}
+/** From two parts on, full set-up is suggested (it costs no more than the rest of the parts). */
 export function helpPartsSuggestFullSetup(parts) {
     return parseHelpParts(parts).length >= 2;
 }
@@ -76,9 +95,14 @@ export const PLATFORM_TEST_AMOUNT_AGOROT = 100;
 export function isLivePrice(amountAgorot, opts = {}) {
     return (opts.live ?? PLATFORM_PRICES_LIVE) && amountAgorot > PLATFORM_TEST_AMOUNT_AGOROT;
 }
-/** What set-up bought on its own (after the plan payment) charges: the fee, or ₪1 while not live. */
+/**
+ * What set-up bought on its own (after the plan payment) charges: the fee less what the studio
+ * already paid for help parts, or ₪1 while not live.
+ */
 export function setupChargeAgorot(opts = {}) {
-    return (opts.live ?? PLATFORM_PRICES_LIVE) ? SETUP_FEE_AGOROT : PLATFORM_TEST_AMOUNT_AGOROT;
+    if (!(opts.live ?? PLATFORM_PRICES_LIVE))
+        return PLATFORM_TEST_AMOUNT_AGOROT;
+    return Math.max(0, SETUP_FEE_AGOROT - Math.max(0, opts.paidForHelpAgorot ?? 0));
 }
 /** What the set-up offer charges: its price, or ₪1 while prices are not live. */
 export function setupOfferChargeAgorot(opts = {}) {

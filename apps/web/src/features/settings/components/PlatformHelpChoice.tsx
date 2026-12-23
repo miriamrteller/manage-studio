@@ -9,7 +9,9 @@ import { friendlyError } from '@/lib/userError';
 import { formatCurrency } from '@shared/format';
 import {
   HELP_PARTS,
+  HELP_TOTAL_CAP_AGOROT,
   helpPartsChargeAgorot,
+  setupChargeAgorot,
   helpPartsSuggestFullSetup,
   parseHelpParts,
   PLATFORM_HELP_PART_AGOROT,
@@ -106,6 +108,7 @@ export function HelpChoice({ value, onChange }: { value: HelpChoiceValue; onChan
             <div className="ms-6 space-y-2">
               {/* [[LAWYER: confirm]] "Not refunded after the session" (AWAITING-LAWYER-REVIEW row 66). */}
               <p className="text-sm text-muted-foreground">{t('settings.platform_plan.help_parts_hint')}</p>
+              <p className="text-sm text-muted-foreground">{t('settings.platform_plan.help_cap', { price: money(HELP_TOTAL_CAP_AGOROT) })}</p>
               <PartTicks parts={value.parts} available={HELP_PARTS} onChange={(parts) => onChange({ kind: 'part', parts })} />
               {value.parts.length === 0 && <p className="text-sm text-muted-foreground">{t('settings.platform_plan.help_pick_hint')}</p>}
               {helpPartsSuggestFullSetup(value.parts) && (
@@ -120,7 +123,13 @@ export function HelpChoice({ value, onChange }: { value: HelpChoiceValue; onChan
 }
 
 /** Help parts bought later on the saved card: the parts not yet paid for. */
-export function HelpPartsLater({ owned, last4, onPaid }: { owned: HelpPart[]; last4: string; onPaid: () => void }) {
+export function HelpPartsLater({ owned, paidForHelpAgorot, last4, onPaid }: {
+  owned: HelpPart[];
+  /** What the studio already paid for help (my_studio_subscription.help_paid_agorot). */
+  paidForHelpAgorot: number;
+  last4: string;
+  onPaid: () => void;
+}) {
   const { t } = useTranslation();
   const money = useMoney();
   const text = useHelpPartText();
@@ -159,9 +168,12 @@ export function HelpPartsLater({ owned, last4, onPaid }: { owned: HelpPart[]; la
           <p className="text-sm font-medium">{t('settings.platform_plan.help_later_title', { price: money(PLATFORM_HELP_PART_AGOROT) })}</p>
           {/* [[LAWYER: confirm]] "Not refunded after the session" (AWAITING-LAWYER-REVIEW row 66). */}
           <p className="text-sm text-muted-foreground">{t('settings.platform_plan.help_parts_hint')}</p>
+          <p className="text-sm text-muted-foreground">{t('settings.platform_plan.help_cap', { price: money(HELP_TOTAL_CAP_AGOROT) })}</p>
           <PartTicks parts={parts} available={available} onChange={setParts} />
           {helpPartsSuggestFullSetup([...owned, ...parts]) && (
-            <p className="text-sm" role="status">{t('settings.platform_plan.help_suggest_full', { price: money(SETUP_FEE_AGOROT) })}</p>
+            <p className="text-sm" role="status">
+              {t('settings.platform_plan.help_suggest_full_rest', { amount: money(setupChargeAgorot({ paidForHelpAgorot })) })}
+            </p>
           )}
           {note && <p className="text-sm" role="status">{note}</p>}
           {error && <p className="text-sm text-destructive" role="alert">{error}</p>}
@@ -177,7 +189,7 @@ export function HelpPartsLater({ owned, last4, onPaid }: { owned: HelpPart[]; la
                 buy.mutate();
               }}
             >
-              {t('settings.platform_plan.help_add', { amount: money(helpPartsChargeAgorot(parts)), last4 })}
+              {t('settings.platform_plan.help_add', { amount: money(helpPartsChargeAgorot(parts, { paidForHelpAgorot })), last4 })}
             </Button>
           )}
         </>

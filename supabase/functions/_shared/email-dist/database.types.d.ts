@@ -8970,6 +8970,7 @@ export type Database = {
                     founder: boolean;
                     free_until: string;
                     has_subscription: boolean;
+                    help_paid_agorot: number;
                     help_parts: string[];
                     last_payment_agorot: number;
                     last_payment_at: string;
@@ -9837,6 +9838,12 @@ export type Database = {
                     feature_set: string;
                     is_on: boolean;
                 }[];
+            };
+            studio_help_paid_agorot: {
+                Args: {
+                    p_tenant_id: string;
+                };
+                Returns: number;
             };
             studio_offers_coupons: {
                 Args: {

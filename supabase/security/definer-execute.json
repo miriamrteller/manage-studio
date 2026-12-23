@@ -253,7 +253,8 @@
       "set_tenant_smugmug_oauth_pending",
       "sign_waiver",
       "tenant_custom_domains_touch_and_audit",
-      "update_tenant_google_access_token"
+      "update_tenant_google_access_token",
+      "studio_help_paid_agorot"
     ]
   },
   "internal": {

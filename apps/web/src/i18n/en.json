@@ -4262,7 +4262,9 @@
         "offer_projects_hint": "Your packages with prices, the request form clients send, and how quotes and deposits work.",
         "offer_appointments": "Packages and booking hours",
         "offer_appointments_hint": "Your packages with price and length, the hours clients can book in the Diary, and your booking page."
-      }
+      },
+      "help_cap": "You'll never pay more than {{price}} in total.",
+      "help_suggest_full_rest": "Two or more parts? Full set-up covers all three: {{amount}} more."
     },
     "takbull": {
       "title": "Takbull (testing)",

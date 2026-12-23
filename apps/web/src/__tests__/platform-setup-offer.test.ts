@@ -255,6 +255,8 @@ describe('help with one part bought later', () => {
     expect(s.events).toEqual([{ type: 'help_paid', tenantId: TENANT, parts: ['cards', 'data'], later: true }]);
     // A part never counts as a paid set-up.
     expect(s.db.tables.studio_subscriptions[0].setup_included).toBe(false);
+    // The price reads what was already paid for help from the one database function.
+    expect(s.rpc).toHaveBeenCalledWith('studio_help_paid_agorot', { p_tenant_id: TENANT });
   });
 
   it('never a part already paid for, nothing with full set-up, and not before the plan is paid', async () => {
