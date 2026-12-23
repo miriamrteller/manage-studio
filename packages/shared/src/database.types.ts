@@ -4513,24 +4513,6 @@ export type Database = {
           },
         ]
       }
-      platform_owner_emails: {
-        Row: {
-          added_at: string
-          email: string
-          note: string | null
-        }
-        Insert: {
-          added_at?: string
-          email: string
-          note?: string | null
-        }
-        Update: {
-          added_at?: string
-          email?: string
-          note?: string | null
-        }
-        Relationships: []
-      }
       platform_help_purchases: {
         Row: {
           amount_agorot: number
@@ -4577,6 +4559,24 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      platform_owner_emails: {
+        Row: {
+          added_at: string
+          email: string
+          note: string | null
+        }
+        Insert: {
+          added_at?: string
+          email: string
+          note?: string | null
+        }
+        Update: {
+          added_at?: string
+          email?: string
+          note?: string | null
+        }
+        Relationships: []
       }
       platform_payments: {
         Row: {
@@ -8565,8 +8565,8 @@ export type Database = {
           founder: boolean
           free_until: string
           has_subscription: boolean
-          help_parts: string[]
           help_paid_agorot: number
+          help_parts: string[]
           last_payment_agorot: number
           last_payment_at: string
           last_payment_status: string
