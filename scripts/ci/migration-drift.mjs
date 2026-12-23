@@ -6,7 +6,7 @@
  * supabase_migrations.schema_migrations on the target database, inside a
  * READ ONLY transaction (the query cannot write, whatever the role allows).
  *
- *   DB_URL=… node scripts/ci/migration-drift.mjs --env dev|prod [--md out.md]
+ *   DB_URL=… node scripts/ci/migration-drift.mjs --env dev|prod [--md out.md] [--json out.json]
  *
  * Result categories:
  *   unknown  — applied on the project but not in git. Always drift: someone
@@ -72,6 +72,7 @@ if (import.meta.url === `file://${process.argv[1]}`) {
   const argv = process.argv.slice(2);
   const env = argv[argv.indexOf('--env') + 1];
   const mdOut = argv.includes('--md') ? argv[argv.indexOf('--md') + 1] : null;
+  const jsonOut = argv.includes('--json') ? argv[argv.indexOf('--json') + 1] : null;
   try {
     if (!['dev', 'prod'].includes(env)) throw new Error('usage: --env dev|prod');
     if (!process.env.DB_URL) throw new Error('DB_URL is not set');
@@ -79,6 +80,7 @@ if (import.meta.url === `file://${process.argv[1]}`) {
     const md = toMarkdown(env, process.env.PROJECT_REF, result);
     console.log(md);
     if (mdOut) writeFileSync(mdOut, md);
+    if (jsonOut) writeFileSync(jsonOut, JSON.stringify(result));
     process.exit(result.drift ? 1 : 0);
   } catch (e) {
     console.error(`::error::drift check (${env}) could not run: ${e.message}`);

@@ -9,6 +9,8 @@
  *                            part (website-only, skipped, dry or half-done runs never count)
  *   decide <release> [live]  "deploy", or "included" when <release> is already in
  *                            what is live (prod never goes backwards)
+ *   confirm <decision> <n>   "deploy" instead of "included" when n of the release's
+ *                            migrations are not applied on prod
  *   wait-turn <run-id>       exit 0 when this run may queue its deploy; prints why
  *                            it waits otherwise (a prod-task, functions clean-up or secret
  *                            rotation is waiting or running,
@@ -54,6 +56,16 @@ export function fullyDeployed(runs) {
       ),
     )
     .map((r) => r.head_sha);
+}
+
+/**
+ * A second, independent check before a release is skipped as "included": the prod
+ * database itself. If any migration in this release is not applied on prod, the release
+ * is not live whatever GitHub's records say, so it deploys (prod is behind it, not ahead).
+ */
+export function confirmIncluded(decision, pendingMigrations) {
+  if (decision === 'included' && pendingMigrations > 0) return 'deploy';
+  return decision;
 }
 
 /** "included" when the release is the live commit or an ancestor of it: deploying it would go backwards. */
@@ -134,6 +146,11 @@ function main([cmd, ...args]) {
     const [release, given] = args;
     const live = given ?? liveSha();
     console.log(decide(release, live, isAncestor));
+    return 0;
+  }
+  if (cmd === 'confirm') {
+    const [decision, pending] = args;
+    console.log(confirmIncluded(decision, Number(pending ?? 0)));
     return 0;
   }
   if (cmd === 'wait-turn') {
