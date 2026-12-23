@@ -180,10 +180,7 @@ function buildComponent(
         ...common,
         recipientName: str(v.recipientName, 'there'),
         cancelledClassName: str(v.cancelledClassName) || str(v.className),
-        cancelledDate: str(v.cancelledDate) || str(v.effectiveDate) || str(v.date),
         cancellationReason: str(v.cancellationReason) || undefined,
-        makeupCreditAmount: str(v.makeupCreditAmount) || undefined,
-        rebookUrl: str(v.rebookUrl) || str(v.dashboardUrl) || undefined,
       });
 
     case EMAIL_TEMPLATE_NAMES.WAITING_LIST_OFFER:

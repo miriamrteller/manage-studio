@@ -14,8 +14,8 @@ import { join, relative } from 'node:path';
 const ROOT = join(__dirname, '../../../..');
 const FUNCTIONS = join(ROOT, 'supabase/functions');
 
-/** Still rendered with React Email inside Edge. Each needs checking on live and a shell. */
-const REACT_PATH_TO_MOVE = ['CLASS_CANCELLATION', 'ENROLMENT_AGE_REVIEW_REQUESTED', 'OTP', 'WAIVER_CANCELLED'];
+/** Still rendered with React Email inside Edge. Each needs checking on live and a shell. All moved in #738. */
+const REACT_PATH_TO_MOVE: string[] = [];
 
 function walk(dir: string, out: string[] = []): string[] {
   for (const name of readdirSync(dir)) {
