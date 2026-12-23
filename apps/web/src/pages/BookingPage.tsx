@@ -20,7 +20,7 @@ import { BookingService, type AvailableSlot, type BookableOffering } from '@/fea
 import { useIsNarrowViewport } from '@/features/scheduling/hooks/useIsNarrowViewport';
 import { cn } from '@/lib/utils';
 import { formatPackagePrice } from '@/lib/formatPackagePrice';
-import { PrivacyNotice } from '@/components/PrivacyNotice';
+import { EmailPurposeHint, PrivacyNotice } from '@/components/PrivacyNotice';
 import { ShootRequestForm } from '@/features/scheduling/components/ShootRequestForm';
 import { friendlyError } from '@/lib/userError';
 import { STUDIO_TIME_ZONE } from '@shared/studioTime';
@@ -367,6 +367,7 @@ export default function BookingPage() {
               autoComplete="email"
               inputMode="email"
             />
+            <EmailPurposeHint purpose="booking" />
           </label>
           <label className="block space-y-1">
             <span className="text-sm font-medium text-gray-700">{t('scheduling.book.phone')}</span>

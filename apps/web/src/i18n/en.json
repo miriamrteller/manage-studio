@@ -5124,7 +5124,10 @@
       "signup": "We use your details to create your account and send you service messages.",
       "quote": "We use your details to prepare your booking and contract.",
       "policy_link": "Privacy policy",
-      "order": "We use your details to manage your order and to email you about it."
+      "order": "We use your details to manage your order and to email you about it.",
+      "email_booking": "We'll send your booking details, reminders and receipt here.",
+      "email_order": "We'll send order updates and your receipt here.",
+      "email_enrolment": "We'll send class details, reminders and receipts here."
     },
     "platform_gate": {
       "title": "Before you continue",

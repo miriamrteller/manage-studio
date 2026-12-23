@@ -4,7 +4,7 @@ import { useNavigate } from 'react-router-dom';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { PrivacyNotice } from '@/components/PrivacyNotice';
+import { EmailPurposeHint, PrivacyNotice } from '@/components/PrivacyNotice';
 import { useCaptcha } from '@/components/captcha/useCaptcha';
 import { useTenant } from '@/hooks/useTenant';
 import { useFillWhenEmpty, useSignedInPrefill } from '@/hooks/useSignedInPrefill';
@@ -244,6 +244,7 @@ function Checkout({
       <label className="block space-y-1">
         <span className="text-sm font-medium">{t('public_shop.email')}</span>
         <Input type="email" value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="email" inputMode="email" required />
+        <EmailPurposeHint purpose="order" />
       </label>
       <label className="block space-y-1">
         <span className="text-sm font-medium">{t('public_shop.phone')}</span>
