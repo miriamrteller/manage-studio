@@ -42,8 +42,23 @@ import {
   noClassEmail,
 } from '../../../../supabase/functions/_shared/class-reminders.ts';
 import { trialEmail } from '../../../../supabase/functions/_shared/trial-reminders.ts';
+import { composeLoginEmailChangedNotice } from '../../../../supabase/functions/send-auth-email/compose.ts';
+import { payDirectHow, payDirectWaysText } from '../../../../supabase/functions/_shared/photo-shop/pay-direct.ts';
+import { photoOrderLabel } from '../../../../supabase/functions/_shared/photo-shop/order-items.ts';
+import { buildAdminCompletionLinkEmailCopy } from '../../../../supabase/functions/_shared/enrolment-payment-email.ts';
+import { renderClientDocumentEmail } from '../../../../supabase/functions/_shared/payments/send-payment-document-client-email.ts';
+import { buildCardLinkEmailCopy } from '../../../../supabase/functions/_shared/payments/card-link.ts';
+import { trialSignEmailText } from '../../../../supabase/functions/_shared/lead-trial.ts';
+import {
+  payLaterHtml,
+  payLaterSubject,
+  releasedHtml,
+  releasedSubject,
+  reminderHtml,
+  reminderSubject,
+} from '../../../../supabase/functions/_shared/scheduling-hold-emails.ts';
 import { jewishDate } from '../../../../supabase/functions/_shared/bilingual-email.ts';
-import { renderOfflineInstructionsBlock } from '../../../../supabase/functions/_shared/render-payment-email.ts';
+import { renderOfflineInstructionsBlock, renderPaymentReminderHtml } from '../../../../supabase/functions/_shared/render-payment-email.ts';
 import {
   buildEnrolmentUnpaidEmailCopy,
   buildRenewalDunningEmailCopy,
@@ -281,6 +296,10 @@ const CASES: Case[] = [
           endTime: '17:15:00',
           words: { message: { en: 'Welcome!', he: 'ברוכים הבאים!' }, signoff: { en: 'Dana', he: 'דנה' } },
         },
+        { parentName: 'Noa', childName: 'Maya', signLink: 'https://x.test/sign', location: null, words: null, endTime: null },
+        { parentName: null, childName: null, signLink: 'https://x.test/sign', location: null, words: null, endTime: null },
+        { parentName: 'Noa', childName: 'Maya', signLink: null, location: null, words: null, endTime: null },
+        { parentName: null, childName: 'Maya', signLink: null, location: null, words: { message: { en: 'Welcome!', he: 'ברוכים הבאים!' }, signoff: { en: '', he: '' } }, endTime: null },
       ].map((rest, n) => ({
         name: `trial: ${kind}, today ${isToday}, details ${n}`,
         render: () =>
@@ -291,11 +310,89 @@ const CASES: Case[] = [
       })),
     ),
   ),
+  // Held booking times
+  ...[null, 'Noa Levi'].map((name) => ({
+    name: `booking hold: name ${name}`,
+    render: (language: Language) => [
+      reminderSubject(language, 'Studio Ray'),
+      reminderHtml(language, 'Studio Ray', name, '2026-12-24T14:30:00Z', 'https://x.test/book'),
+      payLaterSubject(language),
+      payLaterHtml(language, 'Studio Ray', name, '2026-12-24T14:30:00Z', 'https://x.test/pay'),
+      releasedSubject(language, 'Studio Ray'),
+      releasedHtml(language, 'Studio Ray', name, '2026-12-24T14:30:00Z', 'https://x.test/book'),
+    ],
+  })),
+  // Payment documents and card links
+  ...([null, 'receipt', 'invoice_receipt'] as const).flatMap((documentKind) =>
+    [null, 'cash', 'bank_transfer', 'bit', 'card'].map((paymentMethod, n) => ({
+      name: `payment document: ${documentKind}, method ${paymentMethod}`,
+      render: (language: Language) =>
+        renderClientDocumentEmail({
+          language,
+          studioName: 'Studio Ray',
+          recipientName: n % 2 ? 'Noa' : '',
+          amount: '₪100',
+          paymentMethod,
+          docNumber: '1001',
+          docUrl: n % 2 ? '' : 'https://x.test/doc',
+          documentKind,
+        }),
+    })),
+  ),
+  {
+    name: 'card link email',
+    render: (language) => buildCardLinkEmailCopy({ language, studentName: 'Maya', className: 'Ballet 1', month: 'December 2026' }),
+  },
+  {
+    name: 'trial sign email',
+    render: (language) => trialSignEmailText(language, { name: 'Noa', studio: 'Studio Ray', link: 'https://x.test/sign' }),
+  },
+  {
+    name: 'pay direct: ways',
+    render: (language) => [
+      payDirectHow(language, ['bit']),
+      payDirectHow(language, ['bit', 'bank']),
+      payDirectHow(language, ['bit', 'bank', 'cash', 'cheque']),
+      payDirectWaysText(language, {
+        ways: [
+          { method: 'bit', details: '050-0000000' },
+          { method: 'bank', details: 'Bank 12, branch 345' },
+          { method: 'cash', details: '' },
+          { method: 'cheque', details: 'To Studio Ray' },
+        ],
+      } as Parameters<typeof payDirectWaysText>[1]),
+    ],
+  },
+  {
+    name: 'photo order label',
+    render: (language) => [photoOrderLabel(3, language), photoOrderLabel(3, language, 1), photoOrderLabel(0, language, 2)],
+  },
+  {
+    name: 'enrolment completion link email',
+    render: (language) => buildAdminCompletionLinkEmailCopy({ language, studentName: 'Maya', className: 'Ballet 1', dueDate: '30/12/2026' }),
+  },
+  {
+    name: 'login email changed notice',
+    render: (language) =>
+      composeLoginEmailChangedNotice({
+        tenant: { name: 'Studio Ray', language } as Parameters<typeof composeLoginEmailChangedNotice>[0]['tenant'],
+        newEmail: 'new@x.test',
+      }),
+  },
   // Payment reminders
   {
     name: 'payment: offline instructions block',
     render: (language) => [renderOfflineInstructionsBlock(language, null, '#123456'), renderOfflineInstructionsBlock(language, 'Pay at reception', '#123456')],
   },
+  ...[
+    {},
+    { intro: 'Custom intro.', ctaButton: 'Custom button' },
+    { intro: 'Custom intro.', offline: { instructions: null } },
+    { offline: { instructions: 'Pay at reception' } },
+  ].map((extra, n) => ({
+    name: `payment: reminder html ${n}`,
+    render: (language: Language) => renderPaymentReminderHtml({ language, schoolName: 'Studio Ray', recipientName: 'Noa', amountFormatted: '₪100', className: 'Ballet 1', dueDate: '30/12/2026', paymentUrl: 'https://x.test/pay', description: 'Ballet 1', primaryColor: '#111111', accentColor: '#222222', ...extra }),
+  })),
   {
     name: 'dunning: class for child',
     render: (language) => [classForChild('Ballet 1', 'Maya', language), classForChild('Ballet 1', null, language)],

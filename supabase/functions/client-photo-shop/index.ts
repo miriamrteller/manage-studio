@@ -61,6 +61,7 @@ import { decodeProof, detectProofImageType, PROOF_BUCKET, PROOF_EXTENSION } from
 import { studioPayDirect } from "../_shared/photo-shop/pay-direct.ts";
 import { asksForProof, isPayDirectMethod, PROOF_METHODS } from "../_shared/email-dist/paymentMethods.js";
 import { languageOf } from "../_shared/email-dist/i18n/languages.js";
+import { copy } from "../_shared/email-dist/i18n/copy.js";
 
 const FEATURE = "billing:photo_shop";
 
@@ -229,7 +230,7 @@ Deno.serve(withMonitoring("client-photo-shop", async (req) => {
         what: (language) => {
           const n = Number(paid?.photo_count ?? 0);
           if (!n) return "";
-          return language === "he" ? `הזמנת ${n} תמונות` : `your order of ${n} photos`;
+          return copy(language, "photo_order.proof_what", { count: String(n) });
         },
         amountMinor: (paid?.total_minor as number | null | undefined) ?? null,
         currency: (paid?.currency as string | null | undefined) ?? null,

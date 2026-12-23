@@ -9,13 +9,14 @@
  *  - Signed form received: the health declaration, or the studio's other signed form.
  *    Never repeats what was answered on the form.
  */
-import { isolate } from "../bidi.ts";
+import { isolateIn } from "../bidi.ts";
 import type { Language } from "../email-dist/i18n/languages.js";
+import { copyIn } from "../email-dist/i18n/copy.js";
 
 function greeting(language: Language, name: string): string {
   const n = name.trim();
-  if (language === "he") return n ? `שלום ${isolate(n)},` : "שלום,";
-  return n ? `Hi ${n},` : "Hi,";
+  const t = copyIn(language);
+  return n ? t("thanks.greeting_named", { name: isolateIn(language, n) }) : t("thanks.greeting");
 }
 
 /** The client sent a payment screenshot. */
@@ -28,24 +29,19 @@ export function buildClientProofThanksEmail(i: {
   /** Empty when not known. */
   totalFormatted: string;
 }): { subject: string; body: string } {
-  if (i.language === "he") {
-    const about = [i.what ? isolate(i.what) : "", i.totalFormatted].filter(Boolean);
-    const forWhat = about.length ? ` עבור ${about[0]}${about[1] ? ` (${about[1]})` : ""}` : "";
-    return {
-      subject: `תודה, קיבלנו את צילום המסך של התשלום – ${i.studioName}`,
-      body:
-        `${greeting("he", i.recipientName)}\n\n` +
-        `תודה, קיבלנו את צילום המסך של התשלום${forWhat}.\n\n` +
-        `נבדוק אותו ונשלח לכם מייל ברגע שהתשלום יאושר. אין צורך לעשות שום דבר נוסף.`,
-    };
-  }
-  const forWhat = i.what ? ` for ${i.what}${i.totalFormatted ? ` (${i.totalFormatted})` : ""}` : (i.totalFormatted ? ` (${i.totalFormatted})` : "");
+  const t = copyIn(i.language);
+  const what = isolateIn(i.language, i.what);
+  const total = i.totalFormatted;
+  const forWhat = what && total
+    ? t("thanks.proof.for_what_total", { what, total })
+    : what
+    ? t("thanks.proof.for_what", { what })
+    : total
+    ? t("thanks.proof.for_total", { total })
+    : "";
   return {
-    subject: `Thank you, we've got your payment screenshot – ${i.studioName}`,
-    body:
-      `${greeting("en", i.recipientName)}\n\n` +
-      `Thank you, we've got your payment screenshot${forWhat}.\n\n` +
-      `We'll check it and email you as soon as it's confirmed. There's nothing else you need to do.`,
+    subject: t("thanks.proof.subject", { studio: i.studioName }),
+    body: `${greeting(i.language, i.recipientName)}\n\n` + t("thanks.proof.got", { for: forWhat }) + "\n\n" + t("thanks.proof.then"),
   };
 }
 
@@ -64,9 +60,12 @@ export interface ClassLines {
 }
 
 function classLines(language: Language, c: ClassLines): string {
-  const rows = language === "he"
-    ? [c.day && `יום: ${c.day}`, c.time && `שעה: ${c.time}`, c.startDate && `תאריך התחלה: ${c.startDate}`]
-    : [c.day && `Day: ${c.day}`, c.time && `Time: ${c.time}`, c.startDate && `Starts: ${c.startDate}`];
+  const t = copyIn(language);
+  const rows = [
+    c.day && t("thanks.class_day", { value: c.day }),
+    c.time && t("thanks.class_time", { value: c.time }),
+    c.startDate && t("thanks.class_start", { value: c.startDate }),
+  ];
   return rows.filter(Boolean).join("\n");
 }
 
@@ -87,41 +86,19 @@ export function buildClientEnrolThanksEmail(i: {
   /** The enrolment pay page, where the screenshot is sent. */
   payUrl: string;
 }): { subject: string; body: string } {
+  const t = copyIn(i.language);
   const details = classLines(i.language, i.classDetails);
-  if (i.language === "he") {
-    const cls = isolate(i.className);
-    const opening = i.studentName
-      ? `תודה שבחרתם ב${cls} עבור ${isolate(i.studentName)}.`
-      : `תודה שבחרת ב${cls}.`;
-    const amount = i.totalFormatted ? ` ${i.totalFormatted}` : "";
-    const how = i.payHow ? ` ${i.payHow}` : "";
-    const next = i.stage === "proof_sent"
-      ? `קיבלנו את צילום המסך של התשלום. ברגע שנאשר את התשלום, ההרשמה תושלם ותקבלו מייל אישור. אין צורך לעשות שום דבר נוסף.`
-      : i.stage === "send_proof"
-      ? `כדי להשלים את ההרשמה, נא לשלם${amount}${how} ולשלוח לנו צילום מסך:\n${i.payUrl}\n\nברגע שהתשלום יאושר, ההרשמה תושלם ותקבלו מייל אישור.`
-      : `כדי להשלים את ההרשמה, נא לשלם${amount}${how} לסטודיו.\n\nברגע שהתשלום יאושר, ההרשמה תושלם ותקבלו מייל אישור.`;
-    return {
-      subject: i.studentName
-        ? `איך משלימים את ההרשמה של ${i.studentName} – ${i.studioName}`
-        : `איך משלימים את ההרשמה – ${i.studioName}`,
-      body: `${greeting("he", i.recipientName)}\n\n${opening}\n\n${next}${details ? `\n\n${details}` : ""}`,
-    };
-  }
+  const cls = isolateIn(i.language, i.className);
   const opening = i.studentName
-    ? `Thank you for choosing ${i.className} for ${i.studentName}.`
-    : `Thank you for choosing ${i.className}.`;
-  const amount = i.totalFormatted ? ` ${i.totalFormatted}` : "";
-  const how = i.payHow ? ` ${i.payHow}` : "";
-  const next = i.stage === "proof_sent"
-    ? `We've got your payment screenshot. Once we've confirmed the payment, the enrolment is complete and you'll get a confirmation email. There's nothing else you need to do.`
-    : i.stage === "send_proof"
-    ? `To complete the enrolment, please pay${amount}${how} and send us the screenshot here:\n${i.payUrl}\n\nOnce the payment is confirmed, the enrolment is complete and you'll get a confirmation email.`
-    : `To complete the enrolment, please pay${amount}${how} at the studio.\n\nOnce the payment is confirmed, the enrolment is complete and you'll get a confirmation email.`;
+    ? t("thanks.enrol.opening_student", { class: cls, student: isolateIn(i.language, i.studentName) })
+    : t("thanks.enrol.opening", { class: cls });
+  const pay = { amount: i.totalFormatted ? ` ${i.totalFormatted}` : "", how: i.payHow ? ` ${i.payHow}` : "", url: i.payUrl };
+  const next = t(`thanks.enrol.${i.stage}`, pay);
   return {
     subject: i.studentName
-      ? `Thank you – how to complete ${i.studentName}'s enrolment – ${i.studioName}`
-      : `Thank you – how to complete your enrolment – ${i.studioName}`,
-    body: `${greeting("en", i.recipientName)}\n\n${opening}\n\n${next}${details ? `\n\n${details}` : ""}`,
+      ? t("thanks.enrol.subject_student", { student: i.studentName, studio: i.studioName })
+      : t("thanks.enrol.subject", { studio: i.studioName }),
+    body: `${greeting(i.language, i.recipientName)}\n\n${opening}\n\n${next}${details ? `\n\n${details}` : ""}`,
   };
 }
 
@@ -134,29 +111,14 @@ export function buildClientFormSignedEmail(i: {
   studentName: string | null;
   healthDeclaration: boolean;
 }): { subject: string; body: string } {
-  const end = i.language === "he" ? "היא נשמרה, ואין צורך לעשות שום דבר נוסף." : "It's saved, and there's nothing else you need to do.";
-  if (i.language === "he") {
-    const whose = i.studentName ? ` של ${isolate(i.studentName)}` : "";
-    if (i.healthDeclaration) {
-      return {
-        subject: `תודה – קיבלנו את הצהרת הבריאות${i.studentName ? ` של ${i.studentName}` : ""}`,
-        body: `${greeting("he", i.recipientName)}\n\nתודה שמילאתם את הצהרת הבריאות${whose}. ${end}`,
-      };
-    }
-    return {
-      subject: `תודה – קיבלנו את הטופס החתום – ${i.studioName}`,
-      body: `${greeting("he", i.recipientName)}\n\nתודה שחתמתם על הטופס${whose}. הוא נשמר, ואין צורך לעשות שום דבר נוסף.`,
-    };
-  }
-  const whose = i.studentName ? `${i.studentName}'s` : "your";
-  if (i.healthDeclaration) {
-    return {
-      subject: `Thank you – we've got ${whose} health declaration`,
-      body: `${greeting("en", i.recipientName)}\n\nThank you for filling in ${whose} health declaration. ${end}`,
-    };
-  }
+  const t = copyIn(i.language);
+  const whose = (name: string | null) =>
+    name ? t("thanks.form.whose_student", { name }) : t("thanks.form.whose_self");
+  const inBody = whose(i.studentName && isolateIn(i.language, i.studentName));
+  const inSubject = whose(i.studentName);
+  const kind = i.healthDeclaration ? "health" : "form";
   return {
-    subject: `Thank you – we've got ${whose} signed form – ${i.studioName}`,
-    body: `${greeting("en", i.recipientName)}\n\nThank you for signing ${whose} form. ${end}`,
+    subject: t(`thanks.form.${kind}_subject`, { whose: inSubject, studio: i.studioName }),
+    body: `${greeting(i.language, i.recipientName)}\n\n` + t(`thanks.form.${kind}_body`, { whose: inBody }),
   };
 }

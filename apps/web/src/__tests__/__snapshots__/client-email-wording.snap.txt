@@ -2304,6 +2304,230 @@ Studio Ray
 
 ‏Studio Ray
 
+===== trial: morning, today true, details 2 [en]
+[subject]
+Maya's trial class today: one quick step | שיעור ניסיון של Maya היום: צעד אחד קטן
+[body]
+‏עברית בהמשך ⬇
+
+Hi Noa,
+
+Maya's free trial class (Ballet 1) is today. One quick step left: sign our form, which books the place:
+https://x.test/sign
+
+When: today, Thursday 24 December (14 Tevet), at 4:30
+What to wear: Comfy clothes
+
+Studio Ray
+
+* * *
+
+‏שלום Noa,
+
+‏שיעור הניסיון החינמי של Maya (Ballet 1) היום. נשאר רק צעד אחד: לחתום על הטופס שלנו, וזה שומר את המקום:
+‏https://x.test/sign
+
+‏מתי: היום, יום חמישי, 24 בדצמבר (י״ד בטבת), 16:30
+‏מה ללבוש: בגדים נוחים
+
+‏Studio Ray
+
+===== trial: morning, today true, details 2 [he]
+[subject]
+Maya's trial class today: one quick step | שיעור ניסיון של Maya היום: צעד אחד קטן
+[body]
+‏עברית בהמשך ⬇
+
+Hi Noa,
+
+Maya's free trial class (Ballet 1) is today. One quick step left: sign our form, which books the place:
+https://x.test/sign
+
+When: today, Thursday 24 December (14 Tevet), at 4:30
+What to wear: Comfy clothes
+
+Studio Ray
+
+* * *
+
+‏שלום Noa,
+
+‏שיעור הניסיון החינמי של Maya (Ballet 1) היום. נשאר רק צעד אחד: לחתום על הטופס שלנו, וזה שומר את המקום:
+‏https://x.test/sign
+
+‏מתי: היום, יום חמישי, 24 בדצמבר (י״ד בטבת), 16:30
+‏מה ללבוש: בגדים נוחים
+
+‏Studio Ray
+
+===== trial: morning, today true, details 3 [en]
+[subject]
+Trial class today: one quick step | שיעור ניסיון היום: צעד אחד קטן
+[body]
+‏עברית בהמשך ⬇
+
+Hi,
+
+Your free trial class (Ballet 1) is today. One quick step left: sign our form, which books the place:
+https://x.test/sign
+
+When: today, Thursday 24 December (14 Tevet), at 4:30
+What to wear: Comfy clothes
+
+Studio Ray
+
+* * *
+
+‏שלום,
+
+‏שיעור הניסיון החינמי (Ballet 1) היום. נשאר רק צעד אחד: לחתום על הטופס שלנו, וזה שומר את המקום:
+‏https://x.test/sign
+
+‏מתי: היום, יום חמישי, 24 בדצמבר (י״ד בטבת), 16:30
+‏מה ללבוש: בגדים נוחים
+
+‏Studio Ray
+
+===== trial: morning, today true, details 3 [he]
+[subject]
+Trial class today: one quick step | שיעור ניסיון היום: צעד אחד קטן
+[body]
+‏עברית בהמשך ⬇
+
+Hi,
+
+Your free trial class (Ballet 1) is today. One quick step left: sign our form, which books the place:
+https://x.test/sign
+
+When: today, Thursday 24 December (14 Tevet), at 4:30
+What to wear: Comfy clothes
+
+Studio Ray
+
+* * *
+
+‏שלום,
+
+‏שיעור הניסיון החינמי (Ballet 1) היום. נשאר רק צעד אחד: לחתום על הטופס שלנו, וזה שומר את המקום:
+‏https://x.test/sign
+
+‏מתי: היום, יום חמישי, 24 בדצמבר (י״ד בטבת), 16:30
+‏מה ללבוש: בגדים נוחים
+
+‏Studio Ray
+
+===== trial: morning, today true, details 4 [en]
+[subject]
+See you today at Maya's trial class! | נתראה היום בשיעור הניסיון של Maya!
+[body]
+‏עברית בהמשך ⬇
+
+Hi Noa,
+
+See you today at Maya's trial class (Ballet 1)!
+
+When: today, Thursday 24 December (14 Tevet), at 4:30
+What to wear: Comfy clothes
+
+Studio Ray
+
+* * *
+
+‏שלום Noa,
+
+‏נתראה היום בשיעור הניסיון של Maya (Ballet 1)!
+
+‏מתי: היום, יום חמישי, 24 בדצמבר (י״ד בטבת), 16:30
+‏מה ללבוש: בגדים נוחים
+
+‏Studio Ray
+
+===== trial: morning, today true, details 4 [he]
+[subject]
+See you today at Maya's trial class! | נתראה היום בשיעור הניסיון של Maya!
+[body]
+‏עברית בהמשך ⬇
+
+Hi Noa,
+
+See you today at Maya's trial class (Ballet 1)!
+
+When: today, Thursday 24 December (14 Tevet), at 4:30
+What to wear: Comfy clothes
+
+Studio Ray
+
+* * *
+
+‏שלום Noa,
+
+‏נתראה היום בשיעור הניסיון של Maya (Ballet 1)!
+
+‏מתי: היום, יום חמישי, 24 בדצמבר (י״ד בטבת), 16:30
+‏מה ללבוש: בגדים נוחים
+
+‏Studio Ray
+
+===== trial: morning, today true, details 5 [en]
+[subject]
+See you today at Maya's trial class! | נתראה היום בשיעור הניסיון של Maya!
+[body]
+‏עברית בהמשך ⬇
+
+Hi,
+
+Welcome!
+
+Maya's free trial class: Ballet 1
+
+When: today, Thursday 24 December (14 Tevet), at 4:30
+What to wear: Comfy clothes
+
+Studio Ray
+
+* * *
+
+‏שלום,
+
+‏ברוכים הבאים!
+
+‏שיעור ניסיון חינמי של Maya: Ballet 1
+
+‏מתי: היום, יום חמישי, 24 בדצמבר (י״ד בטבת), 16:30
+‏מה ללבוש: בגדים נוחים
+
+‏Studio Ray
+
+===== trial: morning, today true, details 5 [he]
+[subject]
+See you today at Maya's trial class! | נתראה היום בשיעור הניסיון של Maya!
+[body]
+‏עברית בהמשך ⬇
+
+Hi,
+
+Welcome!
+
+Maya's free trial class: Ballet 1
+
+When: today, Thursday 24 December (14 Tevet), at 4:30
+What to wear: Comfy clothes
+
+Studio Ray
+
+* * *
+
+‏שלום,
+
+‏ברוכים הבאים!
+
+‏שיעור ניסיון חינמי של Maya: Ballet 1
+
+‏מתי: היום, יום חמישי, 24 בדצמבר (י״ד בטבת), 16:30
+‏מה ללבוש: בגדים נוחים
+
+‏Studio Ray
+
 ===== trial: morning, today false, details 0 [en]
 [subject]
 See you today at the trial class! | נתראה היום בשיעור הניסיון!
@@ -2433,6 +2657,230 @@ Studio Ray
 ‏מה ללבוש: בגדים נוחים
 
 ‏דנה
+
+‏Studio Ray
+
+===== trial: morning, today false, details 2 [en]
+[subject]
+Maya's trial class: one quick step | שיעור הניסיון של Maya: צעד אחד קטן
+[body]
+‏עברית בהמשך ⬇
+
+Hi Noa,
+
+Maya's free trial class (Ballet 1) is coming up. One quick step left: sign our form, which books the place:
+https://x.test/sign
+
+When: Thursday 24 December (14 Tevet), at 4:30
+What to wear: Comfy clothes
+
+Studio Ray
+
+* * *
+
+‏שלום Noa,
+
+‏שיעור הניסיון החינמי של Maya (Ballet 1) מחכה לכם. נשאר רק צעד אחד: לחתום על הטופס שלנו, וזה שומר את המקום:
+‏https://x.test/sign
+
+‏מתי: יום חמישי, 24 בדצמבר (י״ד בטבת), 16:30
+‏מה ללבוש: בגדים נוחים
+
+‏Studio Ray
+
+===== trial: morning, today false, details 2 [he]
+[subject]
+Maya's trial class: one quick step | שיעור הניסיון של Maya: צעד אחד קטן
+[body]
+‏עברית בהמשך ⬇
+
+Hi Noa,
+
+Maya's free trial class (Ballet 1) is coming up. One quick step left: sign our form, which books the place:
+https://x.test/sign
+
+When: Thursday 24 December (14 Tevet), at 4:30
+What to wear: Comfy clothes
+
+Studio Ray
+
+* * *
+
+‏שלום Noa,
+
+‏שיעור הניסיון החינמי של Maya (Ballet 1) מחכה לכם. נשאר רק צעד אחד: לחתום על הטופס שלנו, וזה שומר את המקום:
+‏https://x.test/sign
+
+‏מתי: יום חמישי, 24 בדצמבר (י״ד בטבת), 16:30
+‏מה ללבוש: בגדים נוחים
+
+‏Studio Ray
+
+===== trial: morning, today false, details 3 [en]
+[subject]
+Your trial class: one quick step | שיעור הניסיון: צעד אחד קטן
+[body]
+‏עברית בהמשך ⬇
+
+Hi,
+
+Your free trial class (Ballet 1) is coming up. One quick step left: sign our form, which books the place:
+https://x.test/sign
+
+When: Thursday 24 December (14 Tevet), at 4:30
+What to wear: Comfy clothes
+
+Studio Ray
+
+* * *
+
+‏שלום,
+
+‏שיעור הניסיון החינמי (Ballet 1) מחכה לכם. נשאר רק צעד אחד: לחתום על הטופס שלנו, וזה שומר את המקום:
+‏https://x.test/sign
+
+‏מתי: יום חמישי, 24 בדצמבר (י״ד בטבת), 16:30
+‏מה ללבוש: בגדים נוחים
+
+‏Studio Ray
+
+===== trial: morning, today false, details 3 [he]
+[subject]
+Your trial class: one quick step | שיעור הניסיון: צעד אחד קטן
+[body]
+‏עברית בהמשך ⬇
+
+Hi,
+
+Your free trial class (Ballet 1) is coming up. One quick step left: sign our form, which books the place:
+https://x.test/sign
+
+When: Thursday 24 December (14 Tevet), at 4:30
+What to wear: Comfy clothes
+
+Studio Ray
+
+* * *
+
+‏שלום,
+
+‏שיעור הניסיון החינמי (Ballet 1) מחכה לכם. נשאר רק צעד אחד: לחתום על הטופס שלנו, וזה שומר את המקום:
+‏https://x.test/sign
+
+‏מתי: יום חמישי, 24 בדצמבר (י״ד בטבת), 16:30
+‏מה ללבוש: בגדים נוחים
+
+‏Studio Ray
+
+===== trial: morning, today false, details 4 [en]
+[subject]
+See you today at Maya's trial class! | נתראה היום בשיעור הניסיון של Maya!
+[body]
+‏עברית בהמשך ⬇
+
+Hi Noa,
+
+See you today at Maya's trial class (Ballet 1)!
+
+When: Thursday 24 December (14 Tevet), at 4:30
+What to wear: Comfy clothes
+
+Studio Ray
+
+* * *
+
+‏שלום Noa,
+
+‏נתראה היום בשיעור הניסיון של Maya (Ballet 1)!
+
+‏מתי: יום חמישי, 24 בדצמבר (י״ד בטבת), 16:30
+‏מה ללבוש: בגדים נוחים
+
+‏Studio Ray
+
+===== trial: morning, today false, details 4 [he]
+[subject]
+See you today at Maya's trial class! | נתראה היום בשיעור הניסיון של Maya!
+[body]
+‏עברית בהמשך ⬇
+
+Hi Noa,
+
+See you today at Maya's trial class (Ballet 1)!
+
+When: Thursday 24 December (14 Tevet), at 4:30
+What to wear: Comfy clothes
+
+Studio Ray
+
+* * *
+
+‏שלום Noa,
+
+‏נתראה היום בשיעור הניסיון של Maya (Ballet 1)!
+
+‏מתי: יום חמישי, 24 בדצמבר (י״ד בטבת), 16:30
+‏מה ללבוש: בגדים נוחים
+
+‏Studio Ray
+
+===== trial: morning, today false, details 5 [en]
+[subject]
+See you today at Maya's trial class! | נתראה היום בשיעור הניסיון של Maya!
+[body]
+‏עברית בהמשך ⬇
+
+Hi,
+
+Welcome!
+
+Maya's free trial class: Ballet 1
+
+When: Thursday 24 December (14 Tevet), at 4:30
+What to wear: Comfy clothes
+
+Studio Ray
+
+* * *
+
+‏שלום,
+
+‏ברוכים הבאים!
+
+‏שיעור ניסיון חינמי של Maya: Ballet 1
+
+‏מתי: יום חמישי, 24 בדצמבר (י״ד בטבת), 16:30
+‏מה ללבוש: בגדים נוחים
+
+‏Studio Ray
+
+===== trial: morning, today false, details 5 [he]
+[subject]
+See you today at Maya's trial class! | נתראה היום בשיעור הניסיון של Maya!
+[body]
+‏עברית בהמשך ⬇
+
+Hi,
+
+Welcome!
+
+Maya's free trial class: Ballet 1
+
+When: Thursday 24 December (14 Tevet), at 4:30
+What to wear: Comfy clothes
+
+Studio Ray
+
+* * *
+
+‏שלום,
+
+‏ברוכים הבאים!
+
+‏שיעור ניסיון חינמי של Maya: Ballet 1
+
+‏מתי: יום חמישי, 24 בדצמבר (י״ד בטבת), 16:30
+‏מה ללבוש: בגדים נוחים
 
 ‏Studio Ray
 
@@ -2568,6 +3016,234 @@ Studio Ray
 
 ‏Studio Ray
 
+===== trial: booked, today true, details 2 [en]
+[subject]
+Maya's trial class today: one quick step | שיעור ניסיון של Maya היום: צעד אחד קטן
+[body]
+‏עברית בהמשך ⬇
+
+Hi Noa,
+
+Maya's free trial class (Ballet 1) is today. One quick step left: sign our form, which books the place:
+https://x.test/sign
+
+When: today, Thursday 24 December (14 Tevet), at 4:30
+What to wear: Comfy clothes
+
+Studio Ray
+
+* * *
+
+‏שלום Noa,
+
+‏שיעור הניסיון החינמי של Maya (Ballet 1) היום. נשאר רק צעד אחד: לחתום על הטופס שלנו, וזה שומר את המקום:
+‏https://x.test/sign
+
+‏מתי: היום, יום חמישי, 24 בדצמבר (י״ד בטבת), 16:30
+‏מה ללבוש: בגדים נוחים
+
+‏Studio Ray
+
+===== trial: booked, today true, details 2 [he]
+[subject]
+Maya's trial class today: one quick step | שיעור ניסיון של Maya היום: צעד אחד קטן
+[body]
+‏עברית בהמשך ⬇
+
+Hi Noa,
+
+Maya's free trial class (Ballet 1) is today. One quick step left: sign our form, which books the place:
+https://x.test/sign
+
+When: today, Thursday 24 December (14 Tevet), at 4:30
+What to wear: Comfy clothes
+
+Studio Ray
+
+* * *
+
+‏שלום Noa,
+
+‏שיעור הניסיון החינמי של Maya (Ballet 1) היום. נשאר רק צעד אחד: לחתום על הטופס שלנו, וזה שומר את המקום:
+‏https://x.test/sign
+
+‏מתי: היום, יום חמישי, 24 בדצמבר (י״ד בטבת), 16:30
+‏מה ללבוש: בגדים נוחים
+
+‏Studio Ray
+
+===== trial: booked, today true, details 3 [en]
+[subject]
+Trial class today: one quick step | שיעור ניסיון היום: צעד אחד קטן
+[body]
+‏עברית בהמשך ⬇
+
+Hi,
+
+Your free trial class (Ballet 1) is today. One quick step left: sign our form, which books the place:
+https://x.test/sign
+
+When: today, Thursday 24 December (14 Tevet), at 4:30
+What to wear: Comfy clothes
+
+Studio Ray
+
+* * *
+
+‏שלום,
+
+‏שיעור הניסיון החינמי (Ballet 1) היום. נשאר רק צעד אחד: לחתום על הטופס שלנו, וזה שומר את המקום:
+‏https://x.test/sign
+
+‏מתי: היום, יום חמישי, 24 בדצמבר (י״ד בטבת), 16:30
+‏מה ללבוש: בגדים נוחים
+
+‏Studio Ray
+
+===== trial: booked, today true, details 3 [he]
+[subject]
+Trial class today: one quick step | שיעור ניסיון היום: צעד אחד קטן
+[body]
+‏עברית בהמשך ⬇
+
+Hi,
+
+Your free trial class (Ballet 1) is today. One quick step left: sign our form, which books the place:
+https://x.test/sign
+
+When: today, Thursday 24 December (14 Tevet), at 4:30
+What to wear: Comfy clothes
+
+Studio Ray
+
+* * *
+
+‏שלום,
+
+‏שיעור הניסיון החינמי (Ballet 1) היום. נשאר רק צעד אחד: לחתום על הטופס שלנו, וזה שומר את המקום:
+‏https://x.test/sign
+
+‏מתי: היום, יום חמישי, 24 בדצמבר (י״ד בטבת), 16:30
+‏מה ללבוש: בגדים נוחים
+
+‏Studio Ray
+
+===== trial: booked, today true, details 4 [en]
+[subject]
+Maya's free trial class is booked | שיעור הניסיון החינמי של Maya שמור
+[body]
+‏עברית בהמשך ⬇
+
+Hi Noa,
+
+Maya's free trial class (Ballet 1) is booked. We can't wait to see you!
+
+When: today, Thursday 24 December (14 Tevet), at 4:30
+What to wear: Comfy clothes
+
+Studio Ray
+
+* * *
+
+‏שלום Noa,
+
+‏שיעור הניסיון החינמי של Maya (Ballet 1) שמור. מחכים לכם!
+
+‏מתי: היום, יום חמישי, 24 בדצמבר (י״ד בטבת), 16:30
+‏מה ללבוש: בגדים נוחים
+
+‏Studio Ray
+
+===== trial: booked, today true, details 4 [he]
+[subject]
+Maya's free trial class is booked | שיעור הניסיון החינמי של Maya שמור
+[body]
+‏עברית בהמשך ⬇
+
+Hi Noa,
+
+Maya's free trial class (Ballet 1) is booked. We can't wait to see you!
+
+When: today, Thursday 24 December (14 Tevet), at 4:30
+What to wear: Comfy clothes
+
+Studio Ray
+
+* * *
+
+‏שלום Noa,
+
+‏שיעור הניסיון החינמי של Maya (Ballet 1) שמור. מחכים לכם!
+
+‏מתי: היום, יום חמישי, 24 בדצמבר (י״ד בטבת), 16:30
+‏מה ללבוש: בגדים נוחים
+
+‏Studio Ray
+
+===== trial: booked, today true, details 5 [en]
+[subject]
+Maya's free trial class is booked | שיעור הניסיון החינמי של Maya שמור
+[body]
+‏עברית בהמשך ⬇
+
+Hi,
+
+Welcome!
+
+Maya's free trial class: Ballet 1
+The place is booked.
+
+When: today, Thursday 24 December (14 Tevet), at 4:30
+What to wear: Comfy clothes
+
+Studio Ray
+
+* * *
+
+‏שלום,
+
+‏ברוכים הבאים!
+
+‏שיעור ניסיון חינמי של Maya: Ballet 1
+‏המקום שמור.
+
+‏מתי: היום, יום חמישי, 24 בדצמבר (י״ד בטבת), 16:30
+‏מה ללבוש: בגדים נוחים
+
+‏Studio Ray
+
+===== trial: booked, today true, details 5 [he]
+[subject]
+Maya's free trial class is booked | שיעור הניסיון החינמי של Maya שמור
+[body]
+‏עברית בהמשך ⬇
+
+Hi,
+
+Welcome!
+
+Maya's free trial class: Ballet 1
+The place is booked.
+
+When: today, Thursday 24 December (14 Tevet), at 4:30
+What to wear: Comfy clothes
+
+Studio Ray
+
+* * *
+
+‏שלום,
+
+‏ברוכים הבאים!
+
+‏שיעור ניסיון חינמי של Maya: Ballet 1
+‏המקום שמור.
+
+‏מתי: היום, יום חמישי, 24 בדצמבר (י״ד בטבת), 16:30
+‏מה ללבוש: בגדים נוחים
+
+‏Studio Ray
+
 ===== trial: booked, today false, details 0 [en]
 [subject]
 Your free trial class is booked | שיעור הניסיון החינמי שמור
@@ -2700,6 +3376,862 @@ Studio Ray
 
 ‏Studio Ray
 
+===== trial: booked, today false, details 2 [en]
+[subject]
+Maya's trial class: one quick step | שיעור הניסיון של Maya: צעד אחד קטן
+[body]
+‏עברית בהמשך ⬇
+
+Hi Noa,
+
+Maya's free trial class (Ballet 1) is coming up. One quick step left: sign our form, which books the place:
+https://x.test/sign
+
+When: Thursday 24 December (14 Tevet), at 4:30
+What to wear: Comfy clothes
+
+Studio Ray
+
+* * *
+
+‏שלום Noa,
+
+‏שיעור הניסיון החינמי של Maya (Ballet 1) מחכה לכם. נשאר רק צעד אחד: לחתום על הטופס שלנו, וזה שומר את המקום:
+‏https://x.test/sign
+
+‏מתי: יום חמישי, 24 בדצמבר (י״ד בטבת), 16:30
+‏מה ללבוש: בגדים נוחים
+
+‏Studio Ray
+
+===== trial: booked, today false, details 2 [he]
+[subject]
+Maya's trial class: one quick step | שיעור הניסיון של Maya: צעד אחד קטן
+[body]
+‏עברית בהמשך ⬇
+
+Hi Noa,
+
+Maya's free trial class (Ballet 1) is coming up. One quick step left: sign our form, which books the place:
+https://x.test/sign
+
+When: Thursday 24 December (14 Tevet), at 4:30
+What to wear: Comfy clothes
+
+Studio Ray
+
+* * *
+
+‏שלום Noa,
+
+‏שיעור הניסיון החינמי של Maya (Ballet 1) מחכה לכם. נשאר רק צעד אחד: לחתום על הטופס שלנו, וזה שומר את המקום:
+‏https://x.test/sign
+
+‏מתי: יום חמישי, 24 בדצמבר (י״ד בטבת), 16:30
+‏מה ללבוש: בגדים נוחים
+
+‏Studio Ray
+
+===== trial: booked, today false, details 3 [en]
+[subject]
+Your trial class: one quick step | שיעור הניסיון: צעד אחד קטן
+[body]
+‏עברית בהמשך ⬇
+
+Hi,
+
+Your free trial class (Ballet 1) is coming up. One quick step left: sign our form, which books the place:
+https://x.test/sign
+
+When: Thursday 24 December (14 Tevet), at 4:30
+What to wear: Comfy clothes
+
+Studio Ray
+
+* * *
+
+‏שלום,
+
+‏שיעור הניסיון החינמי (Ballet 1) מחכה לכם. נשאר רק צעד אחד: לחתום על הטופס שלנו, וזה שומר את המקום:
+‏https://x.test/sign
+
+‏מתי: יום חמישי, 24 בדצמבר (י״ד בטבת), 16:30
+‏מה ללבוש: בגדים נוחים
+
+‏Studio Ray
+
+===== trial: booked, today false, details 3 [he]
+[subject]
+Your trial class: one quick step | שיעור הניסיון: צעד אחד קטן
+[body]
+‏עברית בהמשך ⬇
+
+Hi,
+
+Your free trial class (Ballet 1) is coming up. One quick step left: sign our form, which books the place:
+https://x.test/sign
+
+When: Thursday 24 December (14 Tevet), at 4:30
+What to wear: Comfy clothes
+
+Studio Ray
+
+* * *
+
+‏שלום,
+
+‏שיעור הניסיון החינמי (Ballet 1) מחכה לכם. נשאר רק צעד אחד: לחתום על הטופס שלנו, וזה שומר את המקום:
+‏https://x.test/sign
+
+‏מתי: יום חמישי, 24 בדצמבר (י״ד בטבת), 16:30
+‏מה ללבוש: בגדים נוחים
+
+‏Studio Ray
+
+===== trial: booked, today false, details 4 [en]
+[subject]
+Maya's free trial class is booked | שיעור הניסיון החינמי של Maya שמור
+[body]
+‏עברית בהמשך ⬇
+
+Hi Noa,
+
+Maya's free trial class (Ballet 1) is booked. We can't wait to see you!
+
+When: Thursday 24 December (14 Tevet), at 4:30
+What to wear: Comfy clothes
+
+Studio Ray
+
+* * *
+
+‏שלום Noa,
+
+‏שיעור הניסיון החינמי של Maya (Ballet 1) שמור. מחכים לכם!
+
+‏מתי: יום חמישי, 24 בדצמבר (י״ד בטבת), 16:30
+‏מה ללבוש: בגדים נוחים
+
+‏Studio Ray
+
+===== trial: booked, today false, details 4 [he]
+[subject]
+Maya's free trial class is booked | שיעור הניסיון החינמי של Maya שמור
+[body]
+‏עברית בהמשך ⬇
+
+Hi Noa,
+
+Maya's free trial class (Ballet 1) is booked. We can't wait to see you!
+
+When: Thursday 24 December (14 Tevet), at 4:30
+What to wear: Comfy clothes
+
+Studio Ray
+
+* * *
+
+‏שלום Noa,
+
+‏שיעור הניסיון החינמי של Maya (Ballet 1) שמור. מחכים לכם!
+
+‏מתי: יום חמישי, 24 בדצמבר (י״ד בטבת), 16:30
+‏מה ללבוש: בגדים נוחים
+
+‏Studio Ray
+
+===== trial: booked, today false, details 5 [en]
+[subject]
+Maya's free trial class is booked | שיעור הניסיון החינמי של Maya שמור
+[body]
+‏עברית בהמשך ⬇
+
+Hi,
+
+Welcome!
+
+Maya's free trial class: Ballet 1
+The place is booked.
+
+When: Thursday 24 December (14 Tevet), at 4:30
+What to wear: Comfy clothes
+
+Studio Ray
+
+* * *
+
+‏שלום,
+
+‏ברוכים הבאים!
+
+‏שיעור ניסיון חינמי של Maya: Ballet 1
+‏המקום שמור.
+
+‏מתי: יום חמישי, 24 בדצמבר (י״ד בטבת), 16:30
+‏מה ללבוש: בגדים נוחים
+
+‏Studio Ray
+
+===== trial: booked, today false, details 5 [he]
+[subject]
+Maya's free trial class is booked | שיעור הניסיון החינמי של Maya שמור
+[body]
+‏עברית בהמשך ⬇
+
+Hi,
+
+Welcome!
+
+Maya's free trial class: Ballet 1
+The place is booked.
+
+When: Thursday 24 December (14 Tevet), at 4:30
+What to wear: Comfy clothes
+
+Studio Ray
+
+* * *
+
+‏שלום,
+
+‏ברוכים הבאים!
+
+‏שיעור ניסיון חינמי של Maya: Ballet 1
+‏המקום שמור.
+
+‏מתי: יום חמישי, 24 בדצמבר (י״ד בטבת), 16:30
+‏מה ללבוש: בגדים נוחים
+
+‏Studio Ray
+
+===== booking hold: name null [en]
+[0]
+We're holding your time at Studio Ray
+[1]
+<div dir="ltr"><h2>Studio Ray</h2><p>Hello,</p><p>We're holding 24/12/2026, 16:30:00 for you. To keep it, please finish booking with the link below.</p><p><a href="https://x.test/book">Finish booking</a></p><p style="color:#6b7280;font-size:14px">Already paid? Thank you, and please ignore this email. If you think it reached you by mistake, just reply and we'll sort it out.</p></div>
+[2]
+Your booking is saved
+[3]
+<div dir="ltr"><h2>Studio Ray</h2><p>Hello,</p><p>Your booking (24/12/2026, 16:30:00) is saved. You can pay whenever suits you with this link.</p><p><a href="https://x.test/pay">Pay now</a></p><p style="color:#6b7280;font-size:14px">Already paid? Thank you, and please ignore this email. If you think it reached you by mistake, just reply and we'll sort it out.</p></div>
+[4]
+About your time at Studio Ray
+[5]
+<div dir="ltr"><h2>Studio Ray</h2><p>Hello,</p><p>We held 24/12/2026, 16:30:00 for you, but the payment didn't come through, so the time is free again. You're welcome to book again whenever suits you.</p><p><a href="https://x.test/book">Book again</a></p><p style="color:#6b7280;font-size:14px">Already paid? Thank you, and please ignore this email. If you think it reached you by mistake, just reply and we'll sort it out.</p></div>
+
+===== booking hold: name null [he]
+[0]
+שמרנו לכם את התור בStudio Ray
+[1]
+<div dir="rtl"><h2>Studio Ray</h2><p>שלום,</p><p>שמרנו לכם את 24.12.2026, 16:30:00. כדי שהשעה תישאר שלכם, אפשר להשלים את ההזמנה בקישור למטה.</p><p><a href="https://x.test/book">להשלמת ההזמנה</a></p><p style="color:#6b7280;font-size:14px">כבר שילמתם? תודה רבה, ואפשר להתעלם מהמייל הזה. נראה לכם שהוא הגיע בטעות? פשוט השיבו למייל ונסדר את זה.</p></div>
+[2]
+ההזמנה שלכם שמורה
+[3]
+<div dir="rtl"><h2>Studio Ray</h2><p>שלום,</p><p>ההזמנה שלכם (24.12.2026, 16:30:00) שמורה. אפשר לשלם מתי שנוח לכם בקישור הזה.</p><p><a href="https://x.test/pay">לתשלום</a></p><p style="color:#6b7280;font-size:14px">כבר שילמתם? תודה רבה, ואפשר להתעלם מהמייל הזה. נראה לכם שהוא הגיע בטעות? פשוט השיבו למייל ונסדר את זה.</p></div>
+[4]
+לגבי התור שלכם בStudio Ray
+[5]
+<div dir="rtl"><h2>Studio Ray</h2><p>שלום,</p><p>שמרנו לכם את 24.12.2026, 16:30:00, אבל התשלום לא הגיע, אז השעה התפנתה. אפשר להזמין שוב מתי שנוח לכם.</p><p><a href="https://x.test/book">להזמנה חדשה</a></p><p style="color:#6b7280;font-size:14px">כבר שילמתם? תודה רבה, ואפשר להתעלם מהמייל הזה. נראה לכם שהוא הגיע בטעות? פשוט השיבו למייל ונסדר את זה.</p></div>
+
+===== booking hold: name Noa Levi [en]
+[0]
+We're holding your time at Studio Ray
+[1]
+<div dir="ltr"><h2>Studio Ray</h2><p>Hello Noa,</p><p>We're holding 24/12/2026, 16:30:00 for you. To keep it, please finish booking with the link below.</p><p><a href="https://x.test/book">Finish booking</a></p><p style="color:#6b7280;font-size:14px">Already paid? Thank you, and please ignore this email. If you think it reached you by mistake, just reply and we'll sort it out.</p></div>
+[2]
+Your booking is saved
+[3]
+<div dir="ltr"><h2>Studio Ray</h2><p>Hello Noa,</p><p>Your booking (24/12/2026, 16:30:00) is saved. You can pay whenever suits you with this link.</p><p><a href="https://x.test/pay">Pay now</a></p><p style="color:#6b7280;font-size:14px">Already paid? Thank you, and please ignore this email. If you think it reached you by mistake, just reply and we'll sort it out.</p></div>
+[4]
+About your time at Studio Ray
+[5]
+<div dir="ltr"><h2>Studio Ray</h2><p>Hello Noa,</p><p>We held 24/12/2026, 16:30:00 for you, but the payment didn't come through, so the time is free again. You're welcome to book again whenever suits you.</p><p><a href="https://x.test/book">Book again</a></p><p style="color:#6b7280;font-size:14px">Already paid? Thank you, and please ignore this email. If you think it reached you by mistake, just reply and we'll sort it out.</p></div>
+
+===== booking hold: name Noa Levi [he]
+[0]
+שמרנו לכם את התור בStudio Ray
+[1]
+<div dir="rtl"><h2>Studio Ray</h2><p>שלום Noa,</p><p>שמרנו לכם את 24.12.2026, 16:30:00. כדי שהשעה תישאר שלכם, אפשר להשלים את ההזמנה בקישור למטה.</p><p><a href="https://x.test/book">להשלמת ההזמנה</a></p><p style="color:#6b7280;font-size:14px">כבר שילמתם? תודה רבה, ואפשר להתעלם מהמייל הזה. נראה לכם שהוא הגיע בטעות? פשוט השיבו למייל ונסדר את זה.</p></div>
+[2]
+ההזמנה שלכם שמורה
+[3]
+<div dir="rtl"><h2>Studio Ray</h2><p>שלום Noa,</p><p>ההזמנה שלכם (24.12.2026, 16:30:00) שמורה. אפשר לשלם מתי שנוח לכם בקישור הזה.</p><p><a href="https://x.test/pay">לתשלום</a></p><p style="color:#6b7280;font-size:14px">כבר שילמתם? תודה רבה, ואפשר להתעלם מהמייל הזה. נראה לכם שהוא הגיע בטעות? פשוט השיבו למייל ונסדר את זה.</p></div>
+[4]
+לגבי התור שלכם בStudio Ray
+[5]
+<div dir="rtl"><h2>Studio Ray</h2><p>שלום Noa,</p><p>שמרנו לכם את 24.12.2026, 16:30:00, אבל התשלום לא הגיע, אז השעה התפנתה. אפשר להזמין שוב מתי שנוח לכם.</p><p><a href="https://x.test/book">להזמנה חדשה</a></p><p style="color:#6b7280;font-size:14px">כבר שילמתם? תודה רבה, ואפשר להתעלם מהמייל הזה. נראה לכם שהוא הגיע בטעות? פשוט השיבו למייל ונסדר את זה.</p></div>
+
+===== payment document: null, method null [en]
+[subject]
+Studio Ray: Document 1001
+[html]
+
+    <div dir="ltr" lang="en" style="font-family: Arial, Helvetica, sans-serif; font-size: 15px; line-height: 1.5; color: #1f2937;">
+      <p>Hi,</p>
+      <p>We received your payment of ₪100. Thank you!</p>
+      <p>Document number 1001 is available here:</p>
+      <p><a href="https://x.test/doc">Open the document</a></p>
+      <p>Studio Ray</p>
+    </div>
+  
+
+===== payment document: null, method null [he]
+[subject]
+Studio Ray: מסמך 1001
+[html]
+
+    <div dir="rtl" lang="he" style="font-family: Arial, Helvetica, sans-serif; font-size: 15px; line-height: 1.5; color: #1f2937;">
+      <p>שלום,</p>
+      <p>קיבלנו את התשלום שלך על סך ₪100. תודה!</p>
+      <p>מסמך מספר 1001 מצורף בקישור:</p>
+      <p><a href="https://x.test/doc">לצפייה במסמך</a></p>
+      <p>Studio Ray</p>
+    </div>
+  
+
+===== payment document: null, method cash [en]
+[subject]
+Studio Ray: Document 1001
+[html]
+
+    <div dir="ltr" lang="en" style="font-family: Arial, Helvetica, sans-serif; font-size: 15px; line-height: 1.5; color: #1f2937;">
+      <p>Hi Noa,</p>
+      <p>We received your payment of ₪100 in cash. Thank you!</p>
+      <p>Document number 1001 is available here:</p>
+      <p>The document is available in your client portal.</p>
+      <p>Studio Ray</p>
+    </div>
+  
+
+===== payment document: null, method cash [he]
+[subject]
+Studio Ray: מסמך 1001
+[html]
+
+    <div dir="rtl" lang="he" style="font-family: Arial, Helvetica, sans-serif; font-size: 15px; line-height: 1.5; color: #1f2937;">
+      <p>שלום Noa,</p>
+      <p>קיבלנו את התשלום שלך על סך ₪100 במזומן. תודה!</p>
+      <p>מסמך מספר 1001 מצורף בקישור:</p>
+      <p>המסמך זמין באזור האישי שלך.</p>
+      <p>Studio Ray</p>
+    </div>
+  
+
+===== payment document: null, method bank_transfer [en]
+[subject]
+Studio Ray: Document 1001
+[html]
+
+    <div dir="ltr" lang="en" style="font-family: Arial, Helvetica, sans-serif; font-size: 15px; line-height: 1.5; color: #1f2937;">
+      <p>Hi,</p>
+      <p>We received your payment of ₪100 by bank transfer. Thank you!</p>
+      <p>Document number 1001 is available here:</p>
+      <p><a href="https://x.test/doc">Open the document</a></p>
+      <p>Studio Ray</p>
+    </div>
+  
+
+===== payment document: null, method bank_transfer [he]
+[subject]
+Studio Ray: מסמך 1001
+[html]
+
+    <div dir="rtl" lang="he" style="font-family: Arial, Helvetica, sans-serif; font-size: 15px; line-height: 1.5; color: #1f2937;">
+      <p>שלום,</p>
+      <p>קיבלנו את התשלום שלך על סך ₪100 בהעברה בנקאית. תודה!</p>
+      <p>מסמך מספר 1001 מצורף בקישור:</p>
+      <p><a href="https://x.test/doc">לצפייה במסמך</a></p>
+      <p>Studio Ray</p>
+    </div>
+  
+
+===== payment document: null, method bit [en]
+[subject]
+Studio Ray: Document 1001
+[html]
+
+    <div dir="ltr" lang="en" style="font-family: Arial, Helvetica, sans-serif; font-size: 15px; line-height: 1.5; color: #1f2937;">
+      <p>Hi Noa,</p>
+      <p>We received your payment of ₪100 by Bit / PayBox. Thank you!</p>
+      <p>Document number 1001 is available here:</p>
+      <p>The document is available in your client portal.</p>
+      <p>Studio Ray</p>
+    </div>
+  
+
+===== payment document: null, method bit [he]
+[subject]
+Studio Ray: מסמך 1001
+[html]
+
+    <div dir="rtl" lang="he" style="font-family: Arial, Helvetica, sans-serif; font-size: 15px; line-height: 1.5; color: #1f2937;">
+      <p>שלום Noa,</p>
+      <p>קיבלנו את התשלום שלך על סך ₪100 בביט / פייבוקס. תודה!</p>
+      <p>מסמך מספר 1001 מצורף בקישור:</p>
+      <p>המסמך זמין באזור האישי שלך.</p>
+      <p>Studio Ray</p>
+    </div>
+  
+
+===== payment document: null, method card [en]
+[subject]
+Studio Ray: Document 1001
+[html]
+
+    <div dir="ltr" lang="en" style="font-family: Arial, Helvetica, sans-serif; font-size: 15px; line-height: 1.5; color: #1f2937;">
+      <p>Hi,</p>
+      <p>We received your payment of ₪100. Thank you!</p>
+      <p>Document number 1001 is available here:</p>
+      <p><a href="https://x.test/doc">Open the document</a></p>
+      <p>Studio Ray</p>
+    </div>
+  
+
+===== payment document: null, method card [he]
+[subject]
+Studio Ray: מסמך 1001
+[html]
+
+    <div dir="rtl" lang="he" style="font-family: Arial, Helvetica, sans-serif; font-size: 15px; line-height: 1.5; color: #1f2937;">
+      <p>שלום,</p>
+      <p>קיבלנו את התשלום שלך על סך ₪100. תודה!</p>
+      <p>מסמך מספר 1001 מצורף בקישור:</p>
+      <p><a href="https://x.test/doc">לצפייה במסמך</a></p>
+      <p>Studio Ray</p>
+    </div>
+  
+
+===== payment document: receipt, method null [en]
+[subject]
+Studio Ray: Receipt 1001
+[html]
+
+    <div dir="ltr" lang="en" style="font-family: Arial, Helvetica, sans-serif; font-size: 15px; line-height: 1.5; color: #1f2937;">
+      <p>Hi,</p>
+      <p>We received your payment of ₪100. Thank you!</p>
+      <p>Receipt number 1001 is available here:</p>
+      <p><a href="https://x.test/doc">Open the receipt</a></p>
+      <p>Studio Ray</p>
+    </div>
+  
+
+===== payment document: receipt, method null [he]
+[subject]
+Studio Ray: קבלה 1001
+[html]
+
+    <div dir="rtl" lang="he" style="font-family: Arial, Helvetica, sans-serif; font-size: 15px; line-height: 1.5; color: #1f2937;">
+      <p>שלום,</p>
+      <p>קיבלנו את התשלום שלך על סך ₪100. תודה!</p>
+      <p>קבלה מספר 1001 מצורפת בקישור:</p>
+      <p><a href="https://x.test/doc">לצפייה בקבלה</a></p>
+      <p>Studio Ray</p>
+    </div>
+  
+
+===== payment document: receipt, method cash [en]
+[subject]
+Studio Ray: Receipt 1001
+[html]
+
+    <div dir="ltr" lang="en" style="font-family: Arial, Helvetica, sans-serif; font-size: 15px; line-height: 1.5; color: #1f2937;">
+      <p>Hi Noa,</p>
+      <p>We received your payment of ₪100 in cash. Thank you!</p>
+      <p>Receipt number 1001 is available here:</p>
+      <p>The document is available in your client portal.</p>
+      <p>Studio Ray</p>
+    </div>
+  
+
+===== payment document: receipt, method cash [he]
+[subject]
+Studio Ray: קבלה 1001
+[html]
+
+    <div dir="rtl" lang="he" style="font-family: Arial, Helvetica, sans-serif; font-size: 15px; line-height: 1.5; color: #1f2937;">
+      <p>שלום Noa,</p>
+      <p>קיבלנו את התשלום שלך על סך ₪100 במזומן. תודה!</p>
+      <p>קבלה מספר 1001 מצורפת בקישור:</p>
+      <p>המסמך זמין באזור האישי שלך.</p>
+      <p>Studio Ray</p>
+    </div>
+  
+
+===== payment document: receipt, method bank_transfer [en]
+[subject]
+Studio Ray: Receipt 1001
+[html]
+
+    <div dir="ltr" lang="en" style="font-family: Arial, Helvetica, sans-serif; font-size: 15px; line-height: 1.5; color: #1f2937;">
+      <p>Hi,</p>
+      <p>We received your payment of ₪100 by bank transfer. Thank you!</p>
+      <p>Receipt number 1001 is available here:</p>
+      <p><a href="https://x.test/doc">Open the receipt</a></p>
+      <p>Studio Ray</p>
+    </div>
+  
+
+===== payment document: receipt, method bank_transfer [he]
+[subject]
+Studio Ray: קבלה 1001
+[html]
+
+    <div dir="rtl" lang="he" style="font-family: Arial, Helvetica, sans-serif; font-size: 15px; line-height: 1.5; color: #1f2937;">
+      <p>שלום,</p>
+      <p>קיבלנו את התשלום שלך על סך ₪100 בהעברה בנקאית. תודה!</p>
+      <p>קבלה מספר 1001 מצורפת בקישור:</p>
+      <p><a href="https://x.test/doc">לצפייה בקבלה</a></p>
+      <p>Studio Ray</p>
+    </div>
+  
+
+===== payment document: receipt, method bit [en]
+[subject]
+Studio Ray: Receipt 1001
+[html]
+
+    <div dir="ltr" lang="en" style="font-family: Arial, Helvetica, sans-serif; font-size: 15px; line-height: 1.5; color: #1f2937;">
+      <p>Hi Noa,</p>
+      <p>We received your payment of ₪100 by Bit / PayBox. Thank you!</p>
+      <p>Receipt number 1001 is available here:</p>
+      <p>The document is available in your client portal.</p>
+      <p>Studio Ray</p>
+    </div>
+  
+
+===== payment document: receipt, method bit [he]
+[subject]
+Studio Ray: קבלה 1001
+[html]
+
+    <div dir="rtl" lang="he" style="font-family: Arial, Helvetica, sans-serif; font-size: 15px; line-height: 1.5; color: #1f2937;">
+      <p>שלום Noa,</p>
+      <p>קיבלנו את התשלום שלך על סך ₪100 בביט / פייבוקס. תודה!</p>
+      <p>קבלה מספר 1001 מצורפת בקישור:</p>
+      <p>המסמך זמין באזור האישי שלך.</p>
+      <p>Studio Ray</p>
+    </div>
+  
+
+===== payment document: receipt, method card [en]
+[subject]
+Studio Ray: Receipt 1001
+[html]
+
+    <div dir="ltr" lang="en" style="font-family: Arial, Helvetica, sans-serif; font-size: 15px; line-height: 1.5; color: #1f2937;">
+      <p>Hi,</p>
+      <p>We received your payment of ₪100. Thank you!</p>
+      <p>Receipt number 1001 is available here:</p>
+      <p><a href="https://x.test/doc">Open the receipt</a></p>
+      <p>Studio Ray</p>
+    </div>
+  
+
+===== payment document: receipt, method card [he]
+[subject]
+Studio Ray: קבלה 1001
+[html]
+
+    <div dir="rtl" lang="he" style="font-family: Arial, Helvetica, sans-serif; font-size: 15px; line-height: 1.5; color: #1f2937;">
+      <p>שלום,</p>
+      <p>קיבלנו את התשלום שלך על סך ₪100. תודה!</p>
+      <p>קבלה מספר 1001 מצורפת בקישור:</p>
+      <p><a href="https://x.test/doc">לצפייה בקבלה</a></p>
+      <p>Studio Ray</p>
+    </div>
+  
+
+===== payment document: invoice_receipt, method null [en]
+[subject]
+Studio Ray: Invoice-receipt 1001
+[html]
+
+    <div dir="ltr" lang="en" style="font-family: Arial, Helvetica, sans-serif; font-size: 15px; line-height: 1.5; color: #1f2937;">
+      <p>Hi,</p>
+      <p>We received your payment of ₪100. Thank you!</p>
+      <p>Invoice-receipt number 1001 is available here:</p>
+      <p><a href="https://x.test/doc">Open the invoice-receipt</a></p>
+      <p>Studio Ray</p>
+    </div>
+  
+
+===== payment document: invoice_receipt, method null [he]
+[subject]
+Studio Ray: חשבונית מס קבלה 1001
+[html]
+
+    <div dir="rtl" lang="he" style="font-family: Arial, Helvetica, sans-serif; font-size: 15px; line-height: 1.5; color: #1f2937;">
+      <p>שלום,</p>
+      <p>קיבלנו את התשלום שלך על סך ₪100. תודה!</p>
+      <p>חשבונית מס קבלה מספר 1001 מצורפת בקישור:</p>
+      <p><a href="https://x.test/doc">לצפייה בחשבונית מס קבלה</a></p>
+      <p>Studio Ray</p>
+    </div>
+  
+
+===== payment document: invoice_receipt, method cash [en]
+[subject]
+Studio Ray: Invoice-receipt 1001
+[html]
+
+    <div dir="ltr" lang="en" style="font-family: Arial, Helvetica, sans-serif; font-size: 15px; line-height: 1.5; color: #1f2937;">
+      <p>Hi Noa,</p>
+      <p>We received your payment of ₪100 in cash. Thank you!</p>
+      <p>Invoice-receipt number 1001 is available here:</p>
+      <p>The document is available in your client portal.</p>
+      <p>Studio Ray</p>
+    </div>
+  
+
+===== payment document: invoice_receipt, method cash [he]
+[subject]
+Studio Ray: חשבונית מס קבלה 1001
+[html]
+
+    <div dir="rtl" lang="he" style="font-family: Arial, Helvetica, sans-serif; font-size: 15px; line-height: 1.5; color: #1f2937;">
+      <p>שלום Noa,</p>
+      <p>קיבלנו את התשלום שלך על סך ₪100 במזומן. תודה!</p>
+      <p>חשבונית מס קבלה מספר 1001 מצורפת בקישור:</p>
+      <p>המסמך זמין באזור האישי שלך.</p>
+      <p>Studio Ray</p>
+    </div>
+  
+
+===== payment document: invoice_receipt, method bank_transfer [en]
+[subject]
+Studio Ray: Invoice-receipt 1001
+[html]
+
+    <div dir="ltr" lang="en" style="font-family: Arial, Helvetica, sans-serif; font-size: 15px; line-height: 1.5; color: #1f2937;">
+      <p>Hi,</p>
+      <p>We received your payment of ₪100 by bank transfer. Thank you!</p>
+      <p>Invoice-receipt number 1001 is available here:</p>
+      <p><a href="https://x.test/doc">Open the invoice-receipt</a></p>
+      <p>Studio Ray</p>
+    </div>
+  
+
+===== payment document: invoice_receipt, method bank_transfer [he]
+[subject]
+Studio Ray: חשבונית מס קבלה 1001
+[html]
+
+    <div dir="rtl" lang="he" style="font-family: Arial, Helvetica, sans-serif; font-size: 15px; line-height: 1.5; color: #1f2937;">
+      <p>שלום,</p>
+      <p>קיבלנו את התשלום שלך על סך ₪100 בהעברה בנקאית. תודה!</p>
+      <p>חשבונית מס קבלה מספר 1001 מצורפת בקישור:</p>
+      <p><a href="https://x.test/doc">לצפייה בחשבונית מס קבלה</a></p>
+      <p>Studio Ray</p>
+    </div>
+  
+
+===== payment document: invoice_receipt, method bit [en]
+[subject]
+Studio Ray: Invoice-receipt 1001
+[html]
+
+    <div dir="ltr" lang="en" style="font-family: Arial, Helvetica, sans-serif; font-size: 15px; line-height: 1.5; color: #1f2937;">
+      <p>Hi Noa,</p>
+      <p>We received your payment of ₪100 by Bit / PayBox. Thank you!</p>
+      <p>Invoice-receipt number 1001 is available here:</p>
+      <p>The document is available in your client portal.</p>
+      <p>Studio Ray</p>
+    </div>
+  
+
+===== payment document: invoice_receipt, method bit [he]
+[subject]
+Studio Ray: חשבונית מס קבלה 1001
+[html]
+
+    <div dir="rtl" lang="he" style="font-family: Arial, Helvetica, sans-serif; font-size: 15px; line-height: 1.5; color: #1f2937;">
+      <p>שלום Noa,</p>
+      <p>קיבלנו את התשלום שלך על סך ₪100 בביט / פייבוקס. תודה!</p>
+      <p>חשבונית מס קבלה מספר 1001 מצורפת בקישור:</p>
+      <p>המסמך זמין באזור האישי שלך.</p>
+      <p>Studio Ray</p>
+    </div>
+  
+
+===== payment document: invoice_receipt, method card [en]
+[subject]
+Studio Ray: Invoice-receipt 1001
+[html]
+
+    <div dir="ltr" lang="en" style="font-family: Arial, Helvetica, sans-serif; font-size: 15px; line-height: 1.5; color: #1f2937;">
+      <p>Hi,</p>
+      <p>We received your payment of ₪100. Thank you!</p>
+      <p>Invoice-receipt number 1001 is available here:</p>
+      <p><a href="https://x.test/doc">Open the invoice-receipt</a></p>
+      <p>Studio Ray</p>
+    </div>
+  
+
+===== payment document: invoice_receipt, method card [he]
+[subject]
+Studio Ray: חשבונית מס קבלה 1001
+[html]
+
+    <div dir="rtl" lang="he" style="font-family: Arial, Helvetica, sans-serif; font-size: 15px; line-height: 1.5; color: #1f2937;">
+      <p>שלום,</p>
+      <p>קיבלנו את התשלום שלך על סך ₪100. תודה!</p>
+      <p>חשבונית מס קבלה מספר 1001 מצורפת בקישור:</p>
+      <p><a href="https://x.test/doc">לצפייה בחשבונית מס קבלה</a></p>
+      <p>Studio Ray</p>
+    </div>
+  
+
+===== card link email [en]
+[subject]
+Add a card for monthly payments — Ballet 1
+[intro]
+To pay for Maya's Ballet 1 by card each month, pay for December 2026 here. Your card will be saved and the following months will be charged to it automatically.
+[ctaButton]
+Pay and save card
+[description]
+Maya — Ballet 1, December 2026
+
+===== card link email [he]
+[subject]
+הוספת כרטיס לתשלום החודשי — Ballet 1
+[intro]
+כדי לשלם על Ballet 1 של Maya בכרטיס בכל חודש, שלמו כאן על December 2026. הכרטיס יישמר, והחודשים הבאים יחויבו בו אוטומטית.
+[ctaButton]
+תשלום ושמירת הכרטיס
+[description]
+Maya — Ballet 1, December 2026
+
+===== trial sign email [en]
+[subject]
+Your free trial class at Studio Ray | שיעור הניסיון החינמי שלכם בStudio Ray
+[body]
+‏עברית בהמשך ⬇
+
+Hello Noa,
+
+Thank you for asking for a free trial class. To book it, sign Studio Ray's form here:
+https://x.test/sign
+
+If you have already signed it, there is nothing more to do.
+
+* * *
+
+‏שלום Noa,
+
+‏תודה שביקשתם שיעור ניסיון חינמי. כדי לשריין אותו, חתמו על הטופס של Studio Ray כאן:
+‏https://x.test/sign
+
+‏אם כבר חתמתם, אין צורך לעשות שום דבר נוסף.
+
+===== trial sign email [he]
+[subject]
+Your free trial class at Studio Ray | שיעור הניסיון החינמי שלכם בStudio Ray
+[body]
+‏עברית בהמשך ⬇
+
+Hello Noa,
+
+Thank you for asking for a free trial class. To book it, sign Studio Ray's form here:
+https://x.test/sign
+
+If you have already signed it, there is nothing more to do.
+
+* * *
+
+‏שלום Noa,
+
+‏תודה שביקשתם שיעור ניסיון חינמי. כדי לשריין אותו, חתמו על הטופס של Studio Ray כאן:
+‏https://x.test/sign
+
+‏אם כבר חתמתם, אין צורך לעשות שום דבר נוסף.
+
+===== pay direct: ways [en]
+[0]
+by Bit
+[1]
+by Bit or by bank transfer
+[2]
+by Bit, by bank transfer, in cash or by cheque
+[3]
+• By Bit to 050-0000000
+
+• By bank transfer:
+Bank 12, branch 345
+
+• In cash
+
+• By cheque:
+To Studio Ray
+
+===== pay direct: ways [he]
+[0]
+בביט
+[1]
+בביט או בהעברה בנקאית
+[2]
+בביט, בהעברה בנקאית, במזומן או בצ'ק
+[3]
+• בביט למספר 050-0000000
+
+• בהעברה בנקאית:
+Bank 12, branch 345
+
+• במזומן
+
+• בצ'ק:
+To Studio Ray
+
+===== photo order label [en]
+[0]
+Photos (3)
+[1]
+Photos and prints (4)
+[2]
+Photo prints (2)
+
+===== photo order label [he]
+[0]
+תמונות (3)
+[1]
+תמונות והדפסות (4)
+[2]
+הדפסות תמונות (2)
+
+===== enrolment completion link email [en]
+[intro]
+Please complete enrollment for Maya in Ballet 1 using the link below.
+[ctaButton]
+Complete enrollment
+[description]
+Maya — Ballet 1
+[dueDate]
+30/12/2026
+
+===== enrolment completion link email [he]
+[intro]
+נא להשלים את הרשמת Maya לשיעור Ballet 1 באמצעות הקישור למטה.
+[ctaButton]
+השלמת הרשמה ותשלום
+[description]
+Maya — Ballet 1
+[dueDate]
+30/12/2026
+
+===== login email changed notice [en]
+[subject]
+Your login email was changed — Studio Ray
+[html]
+<!doctype html><html lang="en" dir="ltr"><body style="font-family:Arial,sans-serif;font-size:16px;line-height:1.5;color:#1f2937;padding:24px"><p>Your login email for Studio Ray was changed to <strong>new@x.test</strong>.</p><p>If this wasn't you, contact OpalSwift: <a href="mailto:hello@opalswift.com">hello@opalswift.com</a>.</p></body></html>
+[replyTo]
+hello@opalswift.com
+
+===== login email changed notice [he]
+[subject]
+אימייל ההתחברות שלך שונה — Studio Ray
+[html]
+<!doctype html><html lang="he" dir="rtl"><body style="font-family:Arial,sans-serif;font-size:16px;line-height:1.5;color:#1f2937;padding:24px"><p>אימייל ההתחברות שלך ב-Studio Ray שונה ל-<strong dir="ltr">new@x.test</strong>.</p><p>אם לא ביצעת את השינוי, יש לפנות ל-OpalSwift: <a href="mailto:hello@opalswift.com">hello@opalswift.com</a>.</p></body></html>
+[replyTo]
+hello@opalswift.com
+
 ===== payment: offline instructions block [en]
 [0]
 <div style="background-color:#f0f9ff;padding:20px;border-radius:8px;margin-bottom:25px;border-inline-start:4px solid #123456"><p style="font-size:14px;line-height:24px;margin:0 0 10px 0;font-weight:600">How to pay</p><p style="font-size:14px;line-height:1.6;margin:0">Please pay at the studio in cash or by bank transfer. Contact the studio for the details.</p></div>
@@ -2711,6 +4243,94 @@ Studio Ray
 <div style="background-color:#f0f9ff;padding:20px;border-radius:8px;margin-bottom:25px;border-inline-start:4px solid #123456"><p style="font-size:14px;line-height:24px;margin:0 0 10px 0;font-weight:600">איך משלמים</p><p style="font-size:14px;line-height:1.6;margin:0">נא לשלם בסטודיו במזומן או בהעברה בנקאית. לפרטים, פנו לסטודיו.</p></div>
 [1]
 <div style="background-color:#f0f9ff;padding:20px;border-radius:8px;margin-bottom:25px;border-inline-start:4px solid #123456"><p style="font-size:14px;line-height:24px;margin:0 0 10px 0;font-weight:600">איך משלמים</p><p style="font-size:14px;line-height:1.6;margin:0">Pay at reception</p></div>
+
+===== payment: reminder html 0 [en]
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd"><!--$--><html dir="ltr" lang="en"><head><meta content="text/html; charset=UTF-8" http-equiv="Content-Type"/><meta name="x-apple-disable-message-reformatting"/><style>
+          :root {
+            --email-primary: #111111;
+            --email-accent: #222222;
+            --email-text: #1f2937;
+            --email-bg: #ffffff;
+            --email-neutral: #6b7280;
+          }
+        </style></head><div style="display:none;overflow:hidden;line-height:1px;opacity:0;max-height:0;max-width:0" data-skip-in-text="true">A reminder from Studio Ray<div> ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿</div></div><body style="background-color:#f3f4f6;margin:0;padding:0"><table border="0" width="100%" cellPadding="0" cellSpacing="0" role="presentation" align="center"><tbody><tr><td style="background-color:#f3f4f6;font-family:-apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Roboto, sans-serif;color:#1f2937;line-height:1.6;margin:0;padding:24px 0"><table align="center" width="100%" border="0" cellPadding="0" cellSpacing="0" role="presentation" style="max-width:600px;margin:0 auto;padding:0 16px"><tbody><tr style="width:100%"><td><table align="center" width="100%" border="0" cellPadding="0" cellSpacing="0" role="presentation" style="background-color:#ffffff;border-radius:12px;border:1px solid #e5e7eb;overflow:hidden;box-shadow:0 1px 3px rgba(0,0,0,0.06)"><tbody><tr><td><table role="presentation" width="100%" cellPadding="0" cellSpacing="0" border="0"><tbody><tr><td align="center" bgcolor="#111111" style="background-color:#111111;background-image:linear-gradient(135deg, #111111, #151515);padding:28px 32px;text-align:center"><p style="font-size:22px;line-height:24px;font-weight:bold;margin:0;color:#ffffff;margin-top:0;margin-bottom:0;margin-left:0;margin-right:0">Studio Ray</p></td></tr></tbody></table><table align="center" width="100%" border="0" cellPadding="0" cellSpacing="0" role="presentation" style="padding:32px"><tbody><tr><td><p style="font-size:16px;line-height:24px;margin-bottom:10px;margin-top:16px">Hello Noa,</p><p style="font-size:16px;line-height:1.6;margin-bottom:20px;margin-top:16px">Just a friendly reminder about the payment for Ballet 1.</p><div style="background-color:#f0f9ff;padding:20px;border-radius:8px;margin-bottom:25px;border-left:4px solid #222222"><p style="font-size:14px;line-height:24px;font-weight:600;margin:0 0 15px 0;margin-top:0;margin-right:0;margin-bottom:15px;margin-left:0">Payment details</p><p style="font-size:14px;line-height:24px;margin:8px 0;margin-top:8px;margin-right:0;margin-bottom:8px;margin-left:0"><strong>Amount:</strong> <span style="font-size:18px;font-weight:bold">₪100</span></p><p style="font-size:14px;line-height:24px;margin:8px 0;margin-top:8px;margin-right:0;margin-bottom:8px;margin-left:0"><strong>Due by:</strong> <!-- -->30/12/2026</p><p style="font-size:14px;line-height:24px;margin:8px 0;margin-top:8px;margin-right:0;margin-bottom:8px;margin-left:0"><strong>For:</strong> <!-- -->Ballet 1</p></div><table role="presentation" cellPadding="0" cellSpacing="0" border="0" align="center" style="margin:0 auto 28px;border-collapse:separate"><tbody><tr><td align="center" bgcolor="#111111" style="background-color:#111111;background-image:linear-gradient(135deg, #111111, #151515);border-radius:8px"><a href="https://x.test/pay" style="display:inline-block;padding:14px 36px;color:#ffffff;font-weight:600;font-size:16px;line-height:1.2;text-decoration:none;border-radius:8px">Pay now</a></td></tr></tbody></table><p style="font-size:14px;line-height:1.6;margin-bottom:15px;color:#6b7280;margin-top:16px">You can also pay from your account on our website.</p><div style="background-color:#f3f4f6;padding:12px;border-radius:4px;margin-bottom:25px;word-break:break-all"><a href="https://x.test/pay" style="color:#111111;text-decoration-line:none;text-decoration:underline;font-size:12px" target="_blank">https://x.test/pay</a></div><p style="font-size:14px;line-height:1.6;margin-bottom:10px;color:#6b7280;margin-top:16px">Already paid? Thank you, and please ignore this email. If you think it reached you by mistake, or another way of paying would suit you better, just reply and we&#x27;ll sort it out.</p><p style="font-size:14px;line-height:24px;margin-bottom:10px;color:#6b7280;margin-top:16px">Thank you,<br/>The Studio Ray team</p></td></tr></tbody></table></td></tr></tbody></table><hr style="width:100%;border:none;border-top:1px solid #eaeaea;border-color:#e5e7eb;margin:24px 0"/><table align="center" width="100%" border="0" cellPadding="0" cellSpacing="0" role="presentation" style="text-align:center;padding-bottom:16px"><tbody><tr><td><p style="font-size:12px;line-height:24px;color:#6b7280;margin:4px 0;margin-top:4px;margin-right:0;margin-bottom:4px;margin-left:0">© 2026 Studio Ray. All rights reserved.</p><p style="font-size:12px;line-height:24px;color:#6b7280;margin:4px 0;margin-top:4px;margin-right:0;margin-bottom:4px;margin-left:0">This email was sent automatically by Studio Ray. You can reply to it to reach the studio.</p></td></tr></tbody></table></td></tr></tbody></table></td></tr></tbody></table></body></html><!--/$-->
+
+===== payment: reminder html 0 [he]
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd"><!--$--><html dir="rtl" lang="he"><head><meta content="text/html; charset=UTF-8" http-equiv="Content-Type"/><meta name="x-apple-disable-message-reformatting"/><style>
+          :root {
+            --email-primary: #111111;
+            --email-accent: #222222;
+            --email-text: #1f2937;
+            --email-bg: #ffffff;
+            --email-neutral: #6b7280;
+          }
+        </style></head><div style="display:none;overflow:hidden;line-height:1px;opacity:0;max-height:0;max-width:0" data-skip-in-text="true">תזכורת מStudio Ray<div> ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿</div></div><body style="background-color:#f3f4f6;margin:0;padding:0"><table border="0" width="100%" cellPadding="0" cellSpacing="0" role="presentation" align="center"><tbody><tr><td style="background-color:#f3f4f6;font-family:-apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Roboto, sans-serif;color:#1f2937;line-height:1.6;margin:0;padding:24px 0"><table align="center" width="100%" border="0" cellPadding="0" cellSpacing="0" role="presentation" style="max-width:600px;margin:0 auto;padding:0 16px"><tbody><tr style="width:100%"><td><table align="center" width="100%" border="0" cellPadding="0" cellSpacing="0" role="presentation" style="background-color:#ffffff;border-radius:12px;border:1px solid #e5e7eb;overflow:hidden;box-shadow:0 1px 3px rgba(0,0,0,0.06)"><tbody><tr><td><table role="presentation" width="100%" cellPadding="0" cellSpacing="0" border="0"><tbody><tr><td align="center" bgcolor="#111111" style="background-color:#111111;background-image:linear-gradient(135deg, #111111, #151515);padding:28px 32px;text-align:center"><p style="font-size:22px;line-height:24px;font-weight:bold;margin:0;color:#ffffff;margin-top:0;margin-bottom:0;margin-left:0;margin-right:0">Studio Ray</p></td></tr></tbody></table><table align="center" width="100%" border="0" cellPadding="0" cellSpacing="0" role="presentation" style="padding:32px"><tbody><tr><td><p style="font-size:16px;line-height:24px;margin-bottom:10px;margin-top:16px">שלום Noa,</p><p style="font-size:16px;line-height:1.6;margin-bottom:20px;margin-top:16px">רק תזכורת קטנה לגבי התשלום על Ballet 1.</p><div style="background-color:#f0f9ff;padding:20px;border-radius:8px;margin-bottom:25px;border-left:4px solid #222222"><p style="font-size:14px;line-height:24px;font-weight:600;margin:0 0 15px 0;margin-top:0;margin-right:0;margin-bottom:15px;margin-left:0">פרטי התשלום</p><p style="font-size:14px;line-height:24px;margin:8px 0;margin-top:8px;margin-right:0;margin-bottom:8px;margin-left:0"><strong>סכום לתשלום:</strong> <span style="font-size:18px;font-weight:bold">₪100</span></p><p style="font-size:14px;line-height:24px;margin:8px 0;margin-top:8px;margin-right:0;margin-bottom:8px;margin-left:0"><strong>לתשלום עד:</strong> <!-- -->30/12/2026</p><p style="font-size:14px;line-height:24px;margin:8px 0;margin-top:8px;margin-right:0;margin-bottom:8px;margin-left:0"><strong>עבור:</strong> <!-- -->Ballet 1</p></div><table role="presentation" cellPadding="0" cellSpacing="0" border="0" align="center" style="margin:0 auto 28px;border-collapse:separate"><tbody><tr><td align="center" bgcolor="#111111" style="background-color:#111111;background-image:linear-gradient(135deg, #111111, #151515);border-radius:8px"><a href="https://x.test/pay" style="display:inline-block;padding:14px 36px;color:#ffffff;font-weight:600;font-size:16px;line-height:1.2;text-decoration:none;border-radius:8px">לתשלום</a></td></tr></tbody></table><p style="font-size:14px;line-height:1.6;margin-bottom:15px;color:#6b7280;margin-top:16px">אפשר גם לשלם מהחשבון שלכם באתר.</p><div style="background-color:#f3f4f6;padding:12px;border-radius:4px;margin-bottom:25px;word-break:break-all"><a href="https://x.test/pay" style="color:#111111;text-decoration-line:none;text-decoration:underline;font-size:12px" target="_blank">https://x.test/pay</a></div><p style="font-size:14px;line-height:1.6;margin-bottom:10px;color:#6b7280;margin-top:16px">כבר שילמתם? תודה רבה, ואפשר להתעלם מהמייל הזה. נראה לכם שהוא הגיע בטעות, או שנוח לכם לשלם בדרך אחרת? פשוט השיבו למייל ונסדר את זה.</p><p style="font-size:14px;line-height:24px;margin-bottom:10px;color:#6b7280;margin-top:16px">תודה,<br/>צוות Studio Ray</p></td></tr></tbody></table></td></tr></tbody></table><hr style="width:100%;border:none;border-top:1px solid #eaeaea;border-color:#e5e7eb;margin:24px 0"/><table align="center" width="100%" border="0" cellPadding="0" cellSpacing="0" role="presentation" style="text-align:center;padding-bottom:16px"><tbody><tr><td><p style="font-size:12px;line-height:24px;color:#6b7280;margin:4px 0;margin-top:4px;margin-right:0;margin-bottom:4px;margin-left:0">© 2026 Studio Ray. כל הזכויות שמורות.</p><p style="font-size:12px;line-height:24px;color:#6b7280;margin:4px 0;margin-top:4px;margin-right:0;margin-bottom:4px;margin-left:0">המייל נשלח אוטומטית מStudio Ray. אפשר להשיב אליו כדי לפנות לסטודיו.</p></td></tr></tbody></table></td></tr></tbody></table></td></tr></tbody></table></body></html><!--/$-->
+
+===== payment: reminder html 1 [en]
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd"><!--$--><html dir="ltr" lang="en"><head><meta content="text/html; charset=UTF-8" http-equiv="Content-Type"/><meta name="x-apple-disable-message-reformatting"/><style>
+          :root {
+            --email-primary: #111111;
+            --email-accent: #222222;
+            --email-text: #1f2937;
+            --email-bg: #ffffff;
+            --email-neutral: #6b7280;
+          }
+        </style></head><div style="display:none;overflow:hidden;line-height:1px;opacity:0;max-height:0;max-width:0" data-skip-in-text="true">A reminder from Studio Ray<div> ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿</div></div><body style="background-color:#f3f4f6;margin:0;padding:0"><table border="0" width="100%" cellPadding="0" cellSpacing="0" role="presentation" align="center"><tbody><tr><td style="background-color:#f3f4f6;font-family:-apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Roboto, sans-serif;color:#1f2937;line-height:1.6;margin:0;padding:24px 0"><table align="center" width="100%" border="0" cellPadding="0" cellSpacing="0" role="presentation" style="max-width:600px;margin:0 auto;padding:0 16px"><tbody><tr style="width:100%"><td><table align="center" width="100%" border="0" cellPadding="0" cellSpacing="0" role="presentation" style="background-color:#ffffff;border-radius:12px;border:1px solid #e5e7eb;overflow:hidden;box-shadow:0 1px 3px rgba(0,0,0,0.06)"><tbody><tr><td><table role="presentation" width="100%" cellPadding="0" cellSpacing="0" border="0"><tbody><tr><td align="center" bgcolor="#111111" style="background-color:#111111;background-image:linear-gradient(135deg, #111111, #151515);padding:28px 32px;text-align:center"><p style="font-size:22px;line-height:24px;font-weight:bold;margin:0;color:#ffffff;margin-top:0;margin-bottom:0;margin-left:0;margin-right:0">Studio Ray</p></td></tr></tbody></table><table align="center" width="100%" border="0" cellPadding="0" cellSpacing="0" role="presentation" style="padding:32px"><tbody><tr><td><p style="font-size:16px;line-height:24px;margin-bottom:10px;margin-top:16px">Hello Noa,</p><p style="font-size:16px;line-height:1.6;margin-bottom:20px;margin-top:16px">Custom intro.</p><div style="background-color:#f0f9ff;padding:20px;border-radius:8px;margin-bottom:25px;border-left:4px solid #222222"><p style="font-size:14px;line-height:24px;font-weight:600;margin:0 0 15px 0;margin-top:0;margin-right:0;margin-bottom:15px;margin-left:0">Payment details</p><p style="font-size:14px;line-height:24px;margin:8px 0;margin-top:8px;margin-right:0;margin-bottom:8px;margin-left:0"><strong>Amount:</strong> <span style="font-size:18px;font-weight:bold">₪100</span></p><p style="font-size:14px;line-height:24px;margin:8px 0;margin-top:8px;margin-right:0;margin-bottom:8px;margin-left:0"><strong>Due by:</strong> <!-- -->30/12/2026</p><p style="font-size:14px;line-height:24px;margin:8px 0;margin-top:8px;margin-right:0;margin-bottom:8px;margin-left:0"><strong>For:</strong> <!-- -->Ballet 1</p></div><table role="presentation" cellPadding="0" cellSpacing="0" border="0" align="center" style="margin:0 auto 28px;border-collapse:separate"><tbody><tr><td align="center" bgcolor="#111111" style="background-color:#111111;background-image:linear-gradient(135deg, #111111, #151515);border-radius:8px"><a href="https://x.test/pay" style="display:inline-block;padding:14px 36px;color:#ffffff;font-weight:600;font-size:16px;line-height:1.2;text-decoration:none;border-radius:8px">Custom button</a></td></tr></tbody></table><p style="font-size:14px;line-height:1.6;margin-bottom:15px;color:#6b7280;margin-top:16px">You can also pay from your account on our website.</p><div style="background-color:#f3f4f6;padding:12px;border-radius:4px;margin-bottom:25px;word-break:break-all"><a href="https://x.test/pay" style="color:#111111;text-decoration-line:none;text-decoration:underline;font-size:12px" target="_blank">https://x.test/pay</a></div><p style="font-size:14px;line-height:1.6;margin-bottom:10px;color:#6b7280;margin-top:16px">Already paid? Thank you, and please ignore this email. If you think it reached you by mistake, or another way of paying would suit you better, just reply and we&#x27;ll sort it out.</p><p style="font-size:14px;line-height:24px;margin-bottom:10px;color:#6b7280;margin-top:16px">Thank you,<br/>The Studio Ray team</p></td></tr></tbody></table></td></tr></tbody></table><hr style="width:100%;border:none;border-top:1px solid #eaeaea;border-color:#e5e7eb;margin:24px 0"/><table align="center" width="100%" border="0" cellPadding="0" cellSpacing="0" role="presentation" style="text-align:center;padding-bottom:16px"><tbody><tr><td><p style="font-size:12px;line-height:24px;color:#6b7280;margin:4px 0;margin-top:4px;margin-right:0;margin-bottom:4px;margin-left:0">© 2026 Studio Ray. All rights reserved.</p><p style="font-size:12px;line-height:24px;color:#6b7280;margin:4px 0;margin-top:4px;margin-right:0;margin-bottom:4px;margin-left:0">This email was sent automatically by Studio Ray. You can reply to it to reach the studio.</p></td></tr></tbody></table></td></tr></tbody></table></td></tr></tbody></table></body></html><!--/$-->
+
+===== payment: reminder html 1 [he]
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd"><!--$--><html dir="rtl" lang="he"><head><meta content="text/html; charset=UTF-8" http-equiv="Content-Type"/><meta name="x-apple-disable-message-reformatting"/><style>
+          :root {
+            --email-primary: #111111;
+            --email-accent: #222222;
+            --email-text: #1f2937;
+            --email-bg: #ffffff;
+            --email-neutral: #6b7280;
+          }
+        </style></head><div style="display:none;overflow:hidden;line-height:1px;opacity:0;max-height:0;max-width:0" data-skip-in-text="true">תזכורת מStudio Ray<div> ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿</div></div><body style="background-color:#f3f4f6;margin:0;padding:0"><table border="0" width="100%" cellPadding="0" cellSpacing="0" role="presentation" align="center"><tbody><tr><td style="background-color:#f3f4f6;font-family:-apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Roboto, sans-serif;color:#1f2937;line-height:1.6;margin:0;padding:24px 0"><table align="center" width="100%" border="0" cellPadding="0" cellSpacing="0" role="presentation" style="max-width:600px;margin:0 auto;padding:0 16px"><tbody><tr style="width:100%"><td><table align="center" width="100%" border="0" cellPadding="0" cellSpacing="0" role="presentation" style="background-color:#ffffff;border-radius:12px;border:1px solid #e5e7eb;overflow:hidden;box-shadow:0 1px 3px rgba(0,0,0,0.06)"><tbody><tr><td><table role="presentation" width="100%" cellPadding="0" cellSpacing="0" border="0"><tbody><tr><td align="center" bgcolor="#111111" style="background-color:#111111;background-image:linear-gradient(135deg, #111111, #151515);padding:28px 32px;text-align:center"><p style="font-size:22px;line-height:24px;font-weight:bold;margin:0;color:#ffffff;margin-top:0;margin-bottom:0;margin-left:0;margin-right:0">Studio Ray</p></td></tr></tbody></table><table align="center" width="100%" border="0" cellPadding="0" cellSpacing="0" role="presentation" style="padding:32px"><tbody><tr><td><p style="font-size:16px;line-height:24px;margin-bottom:10px;margin-top:16px">שלום Noa,</p><p style="font-size:16px;line-height:1.6;margin-bottom:20px;margin-top:16px">Custom intro.</p><div style="background-color:#f0f9ff;padding:20px;border-radius:8px;margin-bottom:25px;border-left:4px solid #222222"><p style="font-size:14px;line-height:24px;font-weight:600;margin:0 0 15px 0;margin-top:0;margin-right:0;margin-bottom:15px;margin-left:0">פרטי התשלום</p><p style="font-size:14px;line-height:24px;margin:8px 0;margin-top:8px;margin-right:0;margin-bottom:8px;margin-left:0"><strong>סכום לתשלום:</strong> <span style="font-size:18px;font-weight:bold">₪100</span></p><p style="font-size:14px;line-height:24px;margin:8px 0;margin-top:8px;margin-right:0;margin-bottom:8px;margin-left:0"><strong>לתשלום עד:</strong> <!-- -->30/12/2026</p><p style="font-size:14px;line-height:24px;margin:8px 0;margin-top:8px;margin-right:0;margin-bottom:8px;margin-left:0"><strong>עבור:</strong> <!-- -->Ballet 1</p></div><table role="presentation" cellPadding="0" cellSpacing="0" border="0" align="center" style="margin:0 auto 28px;border-collapse:separate"><tbody><tr><td align="center" bgcolor="#111111" style="background-color:#111111;background-image:linear-gradient(135deg, #111111, #151515);border-radius:8px"><a href="https://x.test/pay" style="display:inline-block;padding:14px 36px;color:#ffffff;font-weight:600;font-size:16px;line-height:1.2;text-decoration:none;border-radius:8px">Custom button</a></td></tr></tbody></table><p style="font-size:14px;line-height:1.6;margin-bottom:15px;color:#6b7280;margin-top:16px">אפשר גם לשלם מהחשבון שלכם באתר.</p><div style="background-color:#f3f4f6;padding:12px;border-radius:4px;margin-bottom:25px;word-break:break-all"><a href="https://x.test/pay" style="color:#111111;text-decoration-line:none;text-decoration:underline;font-size:12px" target="_blank">https://x.test/pay</a></div><p style="font-size:14px;line-height:1.6;margin-bottom:10px;color:#6b7280;margin-top:16px">כבר שילמתם? תודה רבה, ואפשר להתעלם מהמייל הזה. נראה לכם שהוא הגיע בטעות, או שנוח לכם לשלם בדרך אחרת? פשוט השיבו למייל ונסדר את זה.</p><p style="font-size:14px;line-height:24px;margin-bottom:10px;color:#6b7280;margin-top:16px">תודה,<br/>צוות Studio Ray</p></td></tr></tbody></table></td></tr></tbody></table><hr style="width:100%;border:none;border-top:1px solid #eaeaea;border-color:#e5e7eb;margin:24px 0"/><table align="center" width="100%" border="0" cellPadding="0" cellSpacing="0" role="presentation" style="text-align:center;padding-bottom:16px"><tbody><tr><td><p style="font-size:12px;line-height:24px;color:#6b7280;margin:4px 0;margin-top:4px;margin-right:0;margin-bottom:4px;margin-left:0">© 2026 Studio Ray. כל הזכויות שמורות.</p><p style="font-size:12px;line-height:24px;color:#6b7280;margin:4px 0;margin-top:4px;margin-right:0;margin-bottom:4px;margin-left:0">המייל נשלח אוטומטית מStudio Ray. אפשר להשיב אליו כדי לפנות לסטודיו.</p></td></tr></tbody></table></td></tr></tbody></table></td></tr></tbody></table></body></html><!--/$-->
+
+===== payment: reminder html 2 [en]
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd"><!--$--><html dir="ltr" lang="en"><head><meta content="text/html; charset=UTF-8" http-equiv="Content-Type"/><meta name="x-apple-disable-message-reformatting"/><style>
+          :root {
+            --email-primary: #111111;
+            --email-accent: #222222;
+            --email-text: #1f2937;
+            --email-bg: #ffffff;
+            --email-neutral: #6b7280;
+          }
+        </style></head><div style="display:none;overflow:hidden;line-height:1px;opacity:0;max-height:0;max-width:0" data-skip-in-text="true">A reminder from Studio Ray<div> ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿</div></div><body style="background-color:#f3f4f6;margin:0;padding:0"><table border="0" width="100%" cellPadding="0" cellSpacing="0" role="presentation" align="center"><tbody><tr><td style="background-color:#f3f4f6;font-family:-apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Roboto, sans-serif;color:#1f2937;line-height:1.6;margin:0;padding:24px 0"><table align="center" width="100%" border="0" cellPadding="0" cellSpacing="0" role="presentation" style="max-width:600px;margin:0 auto;padding:0 16px"><tbody><tr style="width:100%"><td><table align="center" width="100%" border="0" cellPadding="0" cellSpacing="0" role="presentation" style="background-color:#ffffff;border-radius:12px;border:1px solid #e5e7eb;overflow:hidden;box-shadow:0 1px 3px rgba(0,0,0,0.06)"><tbody><tr><td><table role="presentation" width="100%" cellPadding="0" cellSpacing="0" border="0"><tbody><tr><td align="center" bgcolor="#111111" style="background-color:#111111;background-image:linear-gradient(135deg, #111111, #151515);padding:28px 32px;text-align:center"><p style="font-size:22px;line-height:24px;font-weight:bold;margin:0;color:#ffffff;margin-top:0;margin-bottom:0;margin-left:0;margin-right:0">Studio Ray</p></td></tr></tbody></table><table align="center" width="100%" border="0" cellPadding="0" cellSpacing="0" role="presentation" style="padding:32px"><tbody><tr><td><p style="font-size:16px;line-height:24px;margin-bottom:10px;margin-top:16px">Hello Noa,</p><p style="font-size:16px;line-height:1.6;margin-bottom:20px;margin-top:16px">Custom intro.</p><div style="background-color:#f0f9ff;padding:20px;border-radius:8px;margin-bottom:25px;border-left:4px solid #222222"><p style="font-size:14px;line-height:24px;font-weight:600;margin:0 0 15px 0;margin-top:0;margin-right:0;margin-bottom:15px;margin-left:0">Payment details</p><p style="font-size:14px;line-height:24px;margin:8px 0;margin-top:8px;margin-right:0;margin-bottom:8px;margin-left:0"><strong>Amount:</strong> <span style="font-size:18px;font-weight:bold">₪100</span></p><p style="font-size:14px;line-height:24px;margin:8px 0;margin-top:8px;margin-right:0;margin-bottom:8px;margin-left:0"><strong>Due by:</strong> <!-- -->30/12/2026</p><p style="font-size:14px;line-height:24px;margin:8px 0;margin-top:8px;margin-right:0;margin-bottom:8px;margin-left:0"><strong>For:</strong> <!-- -->Ballet 1</p></div><div style="background-color:#f0f9ff;padding:20px;border-radius:8px;margin-bottom:25px;border-inline-start:4px solid #222222"><p style="font-size:14px;line-height:24px;margin:0 0 10px 0;font-weight:600">How to pay</p><p style="font-size:14px;line-height:1.6;margin:0">Please pay at the studio in cash or by bank transfer. Contact the studio for the details.</p></div><p style="font-size:14px;line-height:1.6;margin-bottom:10px;color:#6b7280;margin-top:16px">Already paid? Thank you, and please ignore this email. If you think it reached you by mistake, or another way of paying would suit you better, just reply and we&#x27;ll sort it out.</p><p style="font-size:14px;line-height:24px;margin-bottom:10px;color:#6b7280;margin-top:16px">Thank you,<br/>The Studio Ray team</p></td></tr></tbody></table></td></tr></tbody></table><hr style="width:100%;border:none;border-top:1px solid #eaeaea;border-color:#e5e7eb;margin:24px 0"/><table align="center" width="100%" border="0" cellPadding="0" cellSpacing="0" role="presentation" style="text-align:center;padding-bottom:16px"><tbody><tr><td><p style="font-size:12px;line-height:24px;color:#6b7280;margin:4px 0;margin-top:4px;margin-right:0;margin-bottom:4px;margin-left:0">© 2026 Studio Ray. All rights reserved.</p><p style="font-size:12px;line-height:24px;color:#6b7280;margin:4px 0;margin-top:4px;margin-right:0;margin-bottom:4px;margin-left:0">This email was sent automatically by Studio Ray. You can reply to it to reach the studio.</p></td></tr></tbody></table></td></tr></tbody></table></td></tr></tbody></table></body></html><!--/$-->
+
+===== payment: reminder html 2 [he]
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd"><!--$--><html dir="rtl" lang="he"><head><meta content="text/html; charset=UTF-8" http-equiv="Content-Type"/><meta name="x-apple-disable-message-reformatting"/><style>
+          :root {
+            --email-primary: #111111;
+            --email-accent: #222222;
+            --email-text: #1f2937;
+            --email-bg: #ffffff;
+            --email-neutral: #6b7280;
+          }
+        </style></head><div style="display:none;overflow:hidden;line-height:1px;opacity:0;max-height:0;max-width:0" data-skip-in-text="true">תזכורת מStudio Ray<div> ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿</div></div><body style="background-color:#f3f4f6;margin:0;padding:0"><table border="0" width="100%" cellPadding="0" cellSpacing="0" role="presentation" align="center"><tbody><tr><td style="background-color:#f3f4f6;font-family:-apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Roboto, sans-serif;color:#1f2937;line-height:1.6;margin:0;padding:24px 0"><table align="center" width="100%" border="0" cellPadding="0" cellSpacing="0" role="presentation" style="max-width:600px;margin:0 auto;padding:0 16px"><tbody><tr style="width:100%"><td><table align="center" width="100%" border="0" cellPadding="0" cellSpacing="0" role="presentation" style="background-color:#ffffff;border-radius:12px;border:1px solid #e5e7eb;overflow:hidden;box-shadow:0 1px 3px rgba(0,0,0,0.06)"><tbody><tr><td><table role="presentation" width="100%" cellPadding="0" cellSpacing="0" border="0"><tbody><tr><td align="center" bgcolor="#111111" style="background-color:#111111;background-image:linear-gradient(135deg, #111111, #151515);padding:28px 32px;text-align:center"><p style="font-size:22px;line-height:24px;font-weight:bold;margin:0;color:#ffffff;margin-top:0;margin-bottom:0;margin-left:0;margin-right:0">Studio Ray</p></td></tr></tbody></table><table align="center" width="100%" border="0" cellPadding="0" cellSpacing="0" role="presentation" style="padding:32px"><tbody><tr><td><p style="font-size:16px;line-height:24px;margin-bottom:10px;margin-top:16px">שלום Noa,</p><p style="font-size:16px;line-height:1.6;margin-bottom:20px;margin-top:16px">Custom intro.</p><div style="background-color:#f0f9ff;padding:20px;border-radius:8px;margin-bottom:25px;border-left:4px solid #222222"><p style="font-size:14px;line-height:24px;font-weight:600;margin:0 0 15px 0;margin-top:0;margin-right:0;margin-bottom:15px;margin-left:0">פרטי התשלום</p><p style="font-size:14px;line-height:24px;margin:8px 0;margin-top:8px;margin-right:0;margin-bottom:8px;margin-left:0"><strong>סכום לתשלום:</strong> <span style="font-size:18px;font-weight:bold">₪100</span></p><p style="font-size:14px;line-height:24px;margin:8px 0;margin-top:8px;margin-right:0;margin-bottom:8px;margin-left:0"><strong>לתשלום עד:</strong> <!-- -->30/12/2026</p><p style="font-size:14px;line-height:24px;margin:8px 0;margin-top:8px;margin-right:0;margin-bottom:8px;margin-left:0"><strong>עבור:</strong> <!-- -->Ballet 1</p></div><div style="background-color:#f0f9ff;padding:20px;border-radius:8px;margin-bottom:25px;border-inline-start:4px solid #222222"><p style="font-size:14px;line-height:24px;margin:0 0 10px 0;font-weight:600">איך משלמים</p><p style="font-size:14px;line-height:1.6;margin:0">נא לשלם בסטודיו במזומן או בהעברה בנקאית. לפרטים, פנו לסטודיו.</p></div><p style="font-size:14px;line-height:1.6;margin-bottom:10px;color:#6b7280;margin-top:16px">כבר שילמתם? תודה רבה, ואפשר להתעלם מהמייל הזה. נראה לכם שהוא הגיע בטעות, או שנוח לכם לשלם בדרך אחרת? פשוט השיבו למייל ונסדר את זה.</p><p style="font-size:14px;line-height:24px;margin-bottom:10px;color:#6b7280;margin-top:16px">תודה,<br/>צוות Studio Ray</p></td></tr></tbody></table></td></tr></tbody></table><hr style="width:100%;border:none;border-top:1px solid #eaeaea;border-color:#e5e7eb;margin:24px 0"/><table align="center" width="100%" border="0" cellPadding="0" cellSpacing="0" role="presentation" style="text-align:center;padding-bottom:16px"><tbody><tr><td><p style="font-size:12px;line-height:24px;color:#6b7280;margin:4px 0;margin-top:4px;margin-right:0;margin-bottom:4px;margin-left:0">© 2026 Studio Ray. כל הזכויות שמורות.</p><p style="font-size:12px;line-height:24px;color:#6b7280;margin:4px 0;margin-top:4px;margin-right:0;margin-bottom:4px;margin-left:0">המייל נשלח אוטומטית מStudio Ray. אפשר להשיב אליו כדי לפנות לסטודיו.</p></td></tr></tbody></table></td></tr></tbody></table></td></tr></tbody></table></body></html><!--/$-->
+
+===== payment: reminder html 3 [en]
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd"><!--$--><html dir="ltr" lang="en"><head><meta content="text/html; charset=UTF-8" http-equiv="Content-Type"/><meta name="x-apple-disable-message-reformatting"/><style>
+          :root {
+            --email-primary: #111111;
+            --email-accent: #222222;
+            --email-text: #1f2937;
+            --email-bg: #ffffff;
+            --email-neutral: #6b7280;
+          }
+        </style></head><div style="display:none;overflow:hidden;line-height:1px;opacity:0;max-height:0;max-width:0" data-skip-in-text="true">A reminder from Studio Ray<div> ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿</div></div><body style="background-color:#f3f4f6;margin:0;padding:0"><table border="0" width="100%" cellPadding="0" cellSpacing="0" role="presentation" align="center"><tbody><tr><td style="background-color:#f3f4f6;font-family:-apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Roboto, sans-serif;color:#1f2937;line-height:1.6;margin:0;padding:24px 0"><table align="center" width="100%" border="0" cellPadding="0" cellSpacing="0" role="presentation" style="max-width:600px;margin:0 auto;padding:0 16px"><tbody><tr style="width:100%"><td><table align="center" width="100%" border="0" cellPadding="0" cellSpacing="0" role="presentation" style="background-color:#ffffff;border-radius:12px;border:1px solid #e5e7eb;overflow:hidden;box-shadow:0 1px 3px rgba(0,0,0,0.06)"><tbody><tr><td><table role="presentation" width="100%" cellPadding="0" cellSpacing="0" border="0"><tbody><tr><td align="center" bgcolor="#111111" style="background-color:#111111;background-image:linear-gradient(135deg, #111111, #151515);padding:28px 32px;text-align:center"><p style="font-size:22px;line-height:24px;font-weight:bold;margin:0;color:#ffffff;margin-top:0;margin-bottom:0;margin-left:0;margin-right:0">Studio Ray</p></td></tr></tbody></table><table align="center" width="100%" border="0" cellPadding="0" cellSpacing="0" role="presentation" style="padding:32px"><tbody><tr><td><p style="font-size:16px;line-height:24px;margin-bottom:10px;margin-top:16px">Hello Noa,</p><p style="font-size:16px;line-height:1.6;margin-bottom:20px;margin-top:16px">Just a friendly reminder about the payment for Ballet 1.</p><div style="background-color:#f0f9ff;padding:20px;border-radius:8px;margin-bottom:25px;border-left:4px solid #222222"><p style="font-size:14px;line-height:24px;font-weight:600;margin:0 0 15px 0;margin-top:0;margin-right:0;margin-bottom:15px;margin-left:0">Payment details</p><p style="font-size:14px;line-height:24px;margin:8px 0;margin-top:8px;margin-right:0;margin-bottom:8px;margin-left:0"><strong>Amount:</strong> <span style="font-size:18px;font-weight:bold">₪100</span></p><p style="font-size:14px;line-height:24px;margin:8px 0;margin-top:8px;margin-right:0;margin-bottom:8px;margin-left:0"><strong>Due by:</strong> <!-- -->30/12/2026</p><p style="font-size:14px;line-height:24px;margin:8px 0;margin-top:8px;margin-right:0;margin-bottom:8px;margin-left:0"><strong>For:</strong> <!-- -->Ballet 1</p></div><div style="background-color:#f0f9ff;padding:20px;border-radius:8px;margin-bottom:25px;border-inline-start:4px solid #222222"><p style="font-size:14px;line-height:24px;margin:0 0 10px 0;font-weight:600">How to pay</p><p style="font-size:14px;line-height:1.6;margin:0">Pay at reception</p></div><p style="font-size:14px;line-height:1.6;margin-bottom:10px;color:#6b7280;margin-top:16px">Already paid? Thank you, and please ignore this email. If you think it reached you by mistake, or another way of paying would suit you better, just reply and we&#x27;ll sort it out.</p><p style="font-size:14px;line-height:24px;margin-bottom:10px;color:#6b7280;margin-top:16px">Thank you,<br/>The Studio Ray team</p></td></tr></tbody></table></td></tr></tbody></table><hr style="width:100%;border:none;border-top:1px solid #eaeaea;border-color:#e5e7eb;margin:24px 0"/><table align="center" width="100%" border="0" cellPadding="0" cellSpacing="0" role="presentation" style="text-align:center;padding-bottom:16px"><tbody><tr><td><p style="font-size:12px;line-height:24px;color:#6b7280;margin:4px 0;margin-top:4px;margin-right:0;margin-bottom:4px;margin-left:0">© 2026 Studio Ray. All rights reserved.</p><p style="font-size:12px;line-height:24px;color:#6b7280;margin:4px 0;margin-top:4px;margin-right:0;margin-bottom:4px;margin-left:0">This email was sent automatically by Studio Ray. You can reply to it to reach the studio.</p></td></tr></tbody></table></td></tr></tbody></table></td></tr></tbody></table></body></html><!--/$-->
+
+===== payment: reminder html 3 [he]
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd"><!--$--><html dir="rtl" lang="he"><head><meta content="text/html; charset=UTF-8" http-equiv="Content-Type"/><meta name="x-apple-disable-message-reformatting"/><style>
+          :root {
+            --email-primary: #111111;
+            --email-accent: #222222;
+            --email-text: #1f2937;
+            --email-bg: #ffffff;
+            --email-neutral: #6b7280;
+          }
+        </style></head><div style="display:none;overflow:hidden;line-height:1px;opacity:0;max-height:0;max-width:0" data-skip-in-text="true">תזכורת מStudio Ray<div> ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿ ‌​‍‎‏﻿</div></div><body style="background-color:#f3f4f6;margin:0;padding:0"><table border="0" width="100%" cellPadding="0" cellSpacing="0" role="presentation" align="center"><tbody><tr><td style="background-color:#f3f4f6;font-family:-apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Roboto, sans-serif;color:#1f2937;line-height:1.6;margin:0;padding:24px 0"><table align="center" width="100%" border="0" cellPadding="0" cellSpacing="0" role="presentation" style="max-width:600px;margin:0 auto;padding:0 16px"><tbody><tr style="width:100%"><td><table align="center" width="100%" border="0" cellPadding="0" cellSpacing="0" role="presentation" style="background-color:#ffffff;border-radius:12px;border:1px solid #e5e7eb;overflow:hidden;box-shadow:0 1px 3px rgba(0,0,0,0.06)"><tbody><tr><td><table role="presentation" width="100%" cellPadding="0" cellSpacing="0" border="0"><tbody><tr><td align="center" bgcolor="#111111" style="background-color:#111111;background-image:linear-gradient(135deg, #111111, #151515);padding:28px 32px;text-align:center"><p style="font-size:22px;line-height:24px;font-weight:bold;margin:0;color:#ffffff;margin-top:0;margin-bottom:0;margin-left:0;margin-right:0">Studio Ray</p></td></tr></tbody></table><table align="center" width="100%" border="0" cellPadding="0" cellSpacing="0" role="presentation" style="padding:32px"><tbody><tr><td><p style="font-size:16px;line-height:24px;margin-bottom:10px;margin-top:16px">שלום Noa,</p><p style="font-size:16px;line-height:1.6;margin-bottom:20px;margin-top:16px">רק תזכורת קטנה לגבי התשלום על Ballet 1.</p><div style="background-color:#f0f9ff;padding:20px;border-radius:8px;margin-bottom:25px;border-left:4px solid #222222"><p style="font-size:14px;line-height:24px;font-weight:600;margin:0 0 15px 0;margin-top:0;margin-right:0;margin-bottom:15px;margin-left:0">פרטי התשלום</p><p style="font-size:14px;line-height:24px;margin:8px 0;margin-top:8px;margin-right:0;margin-bottom:8px;margin-left:0"><strong>סכום לתשלום:</strong> <span style="font-size:18px;font-weight:bold">₪100</span></p><p style="font-size:14px;line-height:24px;margin:8px 0;margin-top:8px;margin-right:0;margin-bottom:8px;margin-left:0"><strong>לתשלום עד:</strong> <!-- -->30/12/2026</p><p style="font-size:14px;line-height:24px;margin:8px 0;margin-top:8px;margin-right:0;margin-bottom:8px;margin-left:0"><strong>עבור:</strong> <!-- -->Ballet 1</p></div><div style="background-color:#f0f9ff;padding:20px;border-radius:8px;margin-bottom:25px;border-inline-start:4px solid #222222"><p style="font-size:14px;line-height:24px;margin:0 0 10px 0;font-weight:600">איך משלמים</p><p style="font-size:14px;line-height:1.6;margin:0">Pay at reception</p></div><p style="font-size:14px;line-height:1.6;margin-bottom:10px;color:#6b7280;margin-top:16px">כבר שילמתם? תודה רבה, ואפשר להתעלם מהמייל הזה. נראה לכם שהוא הגיע בטעות, או שנוח לכם לשלם בדרך אחרת? פשוט השיבו למייל ונסדר את זה.</p><p style="font-size:14px;line-height:24px;margin-bottom:10px;color:#6b7280;margin-top:16px">תודה,<br/>צוות Studio Ray</p></td></tr></tbody></table></td></tr></tbody></table><hr style="width:100%;border:none;border-top:1px solid #eaeaea;border-color:#e5e7eb;margin:24px 0"/><table align="center" width="100%" border="0" cellPadding="0" cellSpacing="0" role="presentation" style="text-align:center;padding-bottom:16px"><tbody><tr><td><p style="font-size:12px;line-height:24px;color:#6b7280;margin:4px 0;margin-top:4px;margin-right:0;margin-bottom:4px;margin-left:0">© 2026 Studio Ray. כל הזכויות שמורות.</p><p style="font-size:12px;line-height:24px;color:#6b7280;margin:4px 0;margin-top:4px;margin-right:0;margin-bottom:4px;margin-left:0">המייל נשלח אוטומטית מStudio Ray. אפשר להשיב אליו כדי לפנות לסטודיו.</p></td></tr></tbody></table></td></tr></tbody></table></td></tr></tbody></table></body></html><!--/$-->
 
 ===== dunning: class for child [en]
 [0]
