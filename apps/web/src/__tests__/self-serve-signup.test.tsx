@@ -314,6 +314,8 @@ describe('self-serve signup: card payments step (dev website until launch)', () 
     expect(screen.getByText('Always included')).toBeInTheDocument();
     expect(screen.getByRole('checkbox', { name: 'I also want to take card payments' })).not.toBeChecked();
     expect(screen.queryByText('Tax documents (receipts and invoices)')).not.toBeInTheDocument();
+    // Text only, with the card steps (owner, 23 Dec 2026).
+    expect(screen.getByText('Card payments and receipts powered by Takbull')).toBeInTheDocument();
     await finish();
     expect(h.invoke.mock.calls[0][1].body).toMatchObject({ paymentProvider: 'offline', invoicingProvider: 'none' });
     expect(h.rpc).not.toHaveBeenCalledWith('set_card_payments_state', expect.anything());

@@ -287,9 +287,9 @@ export declare const OfferingSchema: z.ZodObject<{
     early_price_per_class_minor: z.ZodOptional<z.ZodNullable<z.ZodNumber>>;
     min_price_per_class_minor: z.ZodOptional<z.ZodNullable<z.ZodNumber>>;
     status: z.ZodDefault<z.ZodEnum<{
-        full: "full";
         active: "active";
         cancelled: "cancelled";
+        full: "full";
     }>>;
     waiver_required: z.ZodDefault<z.ZodBoolean>;
     location: z.ZodOptional<z.ZodNullable<z.ZodString>>;
@@ -393,6 +393,7 @@ export declare const EngagementSchema: z.ZodObject<{
     payment_dunning_attempt_count: z.ZodOptional<z.ZodDefault<z.ZodNumber>>;
     payment_dunning_next_at: z.ZodOptional<z.ZodNullable<z.ZodString>>;
     waiver_evidence_id: z.ZodOptional<z.ZodNullable<z.ZodString>>;
+    form_missing_since: z.ZodOptional<z.ZodNullable<z.ZodString>>;
     pay_plan: z.ZodOptional<z.ZodNullable<z.ZodEnum<{
         monthly: "monthly";
         upfront: "upfront";
@@ -405,10 +406,10 @@ export declare const EngagementSchema: z.ZodObject<{
     coupon_id: z.ZodOptional<z.ZodNullable<z.ZodString>>;
     discount_lines: z.ZodOptional<z.ZodArray<z.ZodObject<{
         kind: z.ZodEnum<{
+            client: "client";
             sibling: "sibling";
             extra_class: "extra_class";
             early_bird: "early_bird";
-            client: "client";
             coupon: "coupon";
         }>;
         amount_minor: z.ZodNumber;
@@ -463,8 +464,8 @@ export declare const NotificationLogSchema: z.ZodObject<{
     body_preview: z.ZodOptional<z.ZodNullable<z.ZodString>>;
     external_msg_id: z.ZodOptional<z.ZodNullable<z.ZodString>>;
     status: z.ZodDefault<z.ZodEnum<{
-        sent: "sent";
         delivered: "delivered";
+        sent: "sent";
         read: "read";
         failed: "failed";
         bounced: "bounced";
@@ -741,8 +742,8 @@ export declare const ConsentTemplateSchema: z.ZodObject<{
 export type ConsentTemplate = z.infer<typeof ConsentTemplateSchema>;
 /** Minimal consent template fields required for the waiver signing UI. */
 export declare const WaiverSigningConsentTemplateSchema: z.ZodObject<{
-    id: z.ZodString;
     name: z.ZodString;
+    id: z.ZodString;
     language: z.ZodOptional<z.ZodNullable<z.ZodEnum<{
         en: "en";
         he: "he";

@@ -13,6 +13,7 @@
  */
 import { splitDepositBalance, USUAL_DEPOSIT_PERCENT } from './jobPayments.js';
 import type { Language } from './i18n/languages.js';
+import { copy } from './i18n/copy.js';
 import { enrolmentFirstPayment, type EngagementDiscountRow } from './classCharge.js';
 import { resolveOfferingPrice } from './pricing.js';
 
@@ -82,8 +83,7 @@ export function bookingPayment(pkg: BookingPaymentPackage, totalMinor: number, h
 /** The payment-due label for the rest of a booking, in the client's language (as quotes say "Balance"). */
 export function bookingBalanceLabel(language: Language, packageName: string): string {
   const name = packageName.trim();
-  const word = language === 'he' ? 'יתרה' : 'Balance';
-  return name ? `${word}: ${name}` : word;
+  return name ? copy(language, 'package_booking.balance_for', { name }) : copy(language, 'package_booking.balance');
 }
 
 /**

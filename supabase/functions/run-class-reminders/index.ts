@@ -36,6 +36,7 @@ import {
   addDays,
   classOnDate,
   familyMorningReminderEmail,
+  hasClassAfter,
   familyNoClassEmail,
   parseClassReminders,
   whereFor,
@@ -48,6 +49,7 @@ import { runEnrolReminders } from "../_shared/enrol-reminder-send.ts";
 import { studioDate } from "../_shared/email-dist/studioTime.js";
 import { classEmailGoesToPupil } from "../_shared/person-reminders.ts";
 import { pickText, type Language } from "../_shared/email-dist/i18n/languages.js";
+import { ownWordsFor } from "../_shared/email-dist/emailTexts.js";
 
 const MORNING = "class_reminder_morning";
 const NO_CLASS = "class_no_class_notice";
@@ -153,11 +155,21 @@ async function runTenant(
     .from("offering_sessions")
     .select("offering_id, session_date, start_time, end_time")
     .eq("tenant_id", tenant.id)
-    .in("session_date", [today, noticeDate]);
+    // From today on: today's and the notice day's classes, and whether a class meets after a day off.
+    .gte("session_date", today)
+    .lte("session_date", addDays(today, 400));
   const sessions = (sessionRows ?? []) as ReminderSession[];
 
   // What to send: [kind, date, offering, start, end]
-  const jobs: Array<{ kind: string; date: string; offering: ReminderOffering; start: string; end: string | null }> = [];
+  const jobs: Array<{
+    kind: string;
+    date: string;
+    offering: ReminderOffering;
+    start: string;
+    end: string | null;
+    /** No-class notice only: the class doesn't meet again after this day. */
+    last?: boolean;
+  }> = [];
   for (const o of offerings) {
     if (config.morning) {
       const c = classOnDate(o, today, sessions, isOff);
@@ -165,7 +177,16 @@ async function runTenant(
     }
     if (config.no_class) {
       const c = classOnDate(o, noticeDate, sessions, isOff);
-      if (c && c.off) jobs.push({ kind: NO_CLASS, date: noticeDate, offering: o, start: c.occurrence.start_time, end: c.occurrence.end_time });
+      if (c && c.off) {
+        jobs.push({
+          kind: NO_CLASS,
+          date: noticeDate,
+          offering: o,
+          start: c.occurrence.start_time,
+          end: c.occurrence.end_time,
+          last: !hasClassAfter(o, noticeDate, sessions, isOff),
+        });
+      }
     }
   }
   if (jobs.length === 0) return;
@@ -267,8 +288,17 @@ async function runTenant(
           classes,
           wear: pickText({ en: config.wear_en, he: config.wear_he }, l),
           studio: tenant.name,
+          words: ownWordsFor(tenant.email_texts, "class_morning", l),
         })
-        : familyNoClassEmail({ lang: l, parentName: contact.name, date, classes, studio: tenant.name });
+        : familyNoClassEmail({
+          lang: l,
+          parentName: contact.name,
+          date,
+          classes,
+          studio: tenant.name,
+          words: ownWordsFor(tenant.email_texts, "no_class", l),
+          noNextClass: list.every((it) => it.job.last === true),
+        });
     };
     const preview = bilingualEmail(build("en", items), build("he", items));
 

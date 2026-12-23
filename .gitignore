@@ -62,3 +62,7 @@ apps/web/wrangler.dev.generated.json
 
 # Local email previews (pnpm email:preview)
 /tmp/
+
+# Blog pages: built at deploy time from apps/marketing/blog (scripts/build-blog.mjs)
+apps/marketing/public/blog/
+apps/marketing/public/en/
