@@ -7074,7 +7074,7 @@
     "amount": "Amount ({{currency}})",
     "owed_amount_hint": "This is what they owe now.",
     "filled_in": "Details we filled in for you",
-    "filled_in_body": "One payment, due now. The email goes to their address, in their language. They pay by card, Bit or your direct ways, and get a receipt straight after.",
+    "filled_in_body": "One payment, due now. The email goes to their own address, in their language, with their secure pay link.",
     "send": "Send pay link",
     "sent": "Pay link sent",
     "sent_to": "Emailed to {{email}}.",
