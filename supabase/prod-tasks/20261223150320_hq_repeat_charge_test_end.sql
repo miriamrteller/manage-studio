@@ -1,6 +1,7 @@
 -- OpalSwift HQ: end the repeat-charge test, so nothing is ever charged again. Run the morning
 -- after the monthly run, whatever its answer. Cancels the test plan (and any retry) and closes the
--- class to new sign-ups. The two ₪1 payments are refunded with Refund on each payment in HQ.
+-- class to new sign-ups. The repeat ₪1 charge is refunded with Refund on that payment in HQ;
+-- the first ₪1 stays (owner wants to see it reach the bank).
 --
 -- Expected: UPDATE 0 or 1 (billing_schedules; 0 if the charge already completed the plan),
 -- UPDATE 1 (offerings), DO.
