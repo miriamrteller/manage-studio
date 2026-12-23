@@ -72,8 +72,10 @@ export interface OwedRequestRow {
         person: {
             name: string | null;
         } | null;
+        /** offering_type 'shop' is the hidden pay-through record (shop orders, Ask for a payment). */
         offering: {
             name: string | null;
+            offering_type?: string | null;
         } | null;
     } | null;
 }

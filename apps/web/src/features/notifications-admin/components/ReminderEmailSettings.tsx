@@ -31,6 +31,9 @@ export function ReminderEmailSettings() {
     card_renewal: hasFeature(FEATURES.billing.recurring),
     payment_due_reminder: hasFeature(FEATURES.billing.quotes),
     payment_proof_reminder: true,
+    enrolment_confirmation: hasFeature(FEATURES.offerings.enrollment),
+    appointment_confirmation: hasFeature(FEATURES.scheduling.clientBooking),
+    form_reminder: hasFeature(FEATURES.people.waivers),
   };
   const wordKeys = isReleased('edit_automatic_emails') ? WORDS_ONLY_EMAIL_KEYS.filter((key) => wordsShown[key]) : [];
   if (keys.length === 0 && wordKeys.length === 0) return null;
@@ -70,7 +73,16 @@ export function ReminderEmailSettings() {
             <li key={key} className="ps-7">
               <p className="text-sm font-medium">{t(`pages.notifications.standard_reminders.${key}`)}</p>
               <p className="text-xs text-muted-foreground">{t(`pages.notifications.standard_reminders.${key}_hint`)}</p>
-              <AutomaticEmailWords emailKey={key} hint={t('email_texts.hint_locked_consequence')} />
+              <AutomaticEmailWords
+                emailKey={key}
+                hint={t(
+                  key.endsWith('_confirmation')
+                    ? 'email_texts.hint_confirmation'
+                    : key === 'form_reminder'
+                      ? 'email_texts.hint_form_reminder'
+                      : 'email_texts.hint_locked_consequence',
+                )}
+              />
             </li>
           ))}
         </ul>

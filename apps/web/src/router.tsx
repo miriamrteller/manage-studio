@@ -223,6 +223,8 @@ const router = createBrowserRouter([
           { path: 'trial', element: <TrialPage /> },
           // Public pay link for a job (shoot) deposit/balance request — token is the capability.
           { path: 'pay/:token', element: <PayRequestPage /> },
+          // A photo order's payment from its email, no sign-in (the token opens that order only).
+          { path: 'photo-order/:token', element: <PhotoOrderPaymentPage /> },
           // Booking email "Go to my page": signs the client in (token in the fragment, 3 days).
           { path: 'signin', element: <SignInLinkPage /> },
           // The studio shop's public page: anyone can see what the studio sells.
