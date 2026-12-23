@@ -322,14 +322,18 @@
 <div class="wrap">
 <div class="sec-head">
 <div class="kicker" data-en="Pricing" data-he="מחיר">מחיר</div>
-<h2 data-en="₪229 a month, everything included" data-he="229 ₪ לחודש, הכול כלול">229 ₪ לחודש, הכול כלול</h2>
-<p data-en="One plan with everything below. Or ₪199 a month billed yearly (₪2,388 a year): save ₪360. Your first 14 days are free, with no card needed." data-he="מסלול אחד עם כל מה שמופיע כאן. או 199 ₪ לחודש בתשלום שנתי (2,388 ₪ לשנה): חוסכים 360 ₪. 14 הימים הראשונים בחינם, בלי כרטיס אשראי.">מסלול אחד עם כל מה שמופיע כאן. או 199 ₪ לחודש בתשלום שנתי (2,388 ₪ לשנה): חוסכים 360 ₪. 14 הימים הראשונים בחינם, בלי כרטיס אשראי.</p>
+<h2 data-en="One plan, everything included" data-he="מסלול אחד, הכול כלול">מסלול אחד, הכול כלול</h2>
+<p data-en="14 days free, no card needed." data-he="14 יום בחינם, בלי כרטיס אשראי.">14 יום בחינם, בלי כרטיס אשראי.</p>
 </div>
 <div class="pricing-wrap">
-<div class="price-card">
+<div data-bill-scope class="price-card">
 <div class="price-plan" data-en="Everything included" data-he="הכול כלול">הכול כלול</div>
 <div class="price-who" data-en="עוסק פטור &amp; מורשה · Independent instructor" data-he="עוסק פטור ומורשה · מורים עצמאיים">עוסק פטור ומורשה · מורים עצמאיים</div>
-<div class="price-amt"><span data-en="₪229" data-he="229 ₪">229 ₪</span> <small data-en="a month" data-he="לחודש">לחודש</small></div>
+<div class="bill-switch" role="group" aria-label="תשלום" data-he-label="תשלום" data-en-label="Billing"><button type="button" data-bill="year" aria-pressed="true" data-he="שנתי" data-en="Yearly">שנתי</button><button type="button" data-bill="month" aria-pressed="false" data-he="חודשי" data-en="Monthly">חודשי</button></div>
+        <div class="price-amt" data-bill-show="year"><span data-en="₪199" data-he="199 ₪">199 ₪</span> <small data-en="a month" data-he="לחודש">לחודש</small></div>
+        <p class="bill-note" data-bill-show="year" data-he="2,388 ₪ בתשלום אחד לשנה" data-en="₪2,388 billed once a year">2,388 ₪ בתשלום אחד לשנה</p>
+        <div class="price-amt" data-bill-show="month" hidden><span data-en="₪229" data-he="229 ₪">229 ₪</span> <small data-en="a month" data-he="לחודש">לחודש</small></div>
+        <p class="bill-note" data-bill-show="month" hidden data-he="בתשלום כל חודש" data-en="Billed every month">בתשלום כל חודש</p>
 <ul class="price-features">
 <li data-en="Pre-lesson billing — cancellation protection" data-he="חיוב לפני השיעור — הגנה מביטולים">חיוב לפני השיעור — הגנה מביטולים</li>
 
@@ -337,7 +341,9 @@
 <li data-en="Payment kept on late cancellations" data-he="התשלום נשאר אצלכם גם בביטול מאוחר">התשלום נשאר אצלכם גם בביטול מאוחר</li>
 <li data-en="Monthly revenue dashboard" data-he="דשבורד הכנסות חודשי">דשבורד הכנסות חודשי</li>
 </ul>
-<a href="https://app.opalswift.com/signup?from=driving-instructor" class="btn btn-primary" style="width:100%;justify-content:center" data-he="נסו בחינם" data-en="Try it free">נסו בחינם</a>
+<p class="bill-extra" data-bill-show="year" data-he="כולל הקמה: פגישה של שעה, העברת הנתונים שלכם ו-30 ימי תמיכה. חוסכים 360 ₪ בשנה." data-en="Set-up included: a 1-hour session, your data moved in, and 30 days of support. You save ₪360 a year.">כולל הקמה: פגישה של שעה, העברת הנתונים שלכם ו-30 ימי תמיכה. חוסכים 360 ₪ בשנה.</p>
+        <p class="bill-extra" data-bill-show="month" hidden data-he="הקמה, אם תרצו: 390 ₪ חד-פעמי, לפגישה של שעה, העברת הנתונים שלכם ו-30 ימי תמיכה. לא מוחזר אחרי הפגישה." data-en="Set-up if you want it: ₪390 once, for a 1-hour session, your data moved in, and 30 days of support. Not refunded after the session.">הקמה, אם תרצו: 390 ₪ חד-פעמי, לפגישה של שעה, העברת הנתונים שלכם ו-30 ימי תמיכה. לא מוחזר אחרי הפגישה.</p>
+        <a href="https://app.opalswift.com/signup?from=driving-instructor" class="btn btn-primary" style="width:100%;justify-content:center" data-he="נסו בחינם" data-en="Try it free">נסו בחינם</a>
 <p class="no-addons" data-he="<b>הכל כלול.</b> מה שאתם רואים זה מה שמקבלים." data-en="<b>All-inclusive.</b> What you see is what you get."><b>הכל כלול.</b> מה שאתם רואים זה מה שמקבלים.</p>
 </div>
 </div>
@@ -358,5 +364,6 @@
   <div class="foot-legal" style="text-align:center;padding:14px 0 0;font-size:14px"><a href="/terms" style="color:inherit;opacity:.75" data-he="תנאי שימוש" data-en="Terms">תנאי שימוש</a> · <a href="/privacy" style="color:inherit;opacity:.75" data-he="פרטיות" data-en="Privacy">פרטיות</a> · <a href="/accessibility" style="color:inherit;opacity:.75" data-he="נגישות" data-en="Accessibility">נגישות</a> · <a href="/about" style="color:inherit;opacity:.75" data-he="אודות ויצירת קשר" data-en="About and contact">אודות ויצירת קשר</a></div>
   <div class="foot-signin" style="text-align:center;padding:14px 0 0;font-size:14px"><a href="https://app.opalswift.com" style="color:inherit;opacity:.75" data-he="כניסה לחשבון" data-en="Sign in to your account">כניסה לחשבון</a></div>
 </footer>
+<script src="price-switch.js"></script>
 </body>
 </html>

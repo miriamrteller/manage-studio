@@ -637,10 +637,18 @@
 <section class="block" id="pricing" style="background:#fff">
   <div class="wrap">
     <div class="sec-head">
-      <span class="beta-badge" data-he="מסלול אחד, הכול כלול" data-en="One plan, everything included">מסלול אחד, הכול כלול</span>
       <div class="kicker" data-he="מחיר" data-en="Price">מחיר</div>
-      <h2 data-he="229 ₪ לחודש, הכול כלול" data-en="₪229 a month, everything included">229 ₪ לחודש, הכול כלול</h2>
-      <p data-he="או 199 ₪ לחודש בתשלום שנתי (2,388 ₪ לשנה): חוסכים 360 ₪. 14 הימים הראשונים בחינם, בלי כרטיס אשראי. נלווה אתכם בהקמת חשבון התשלומים והחשבוניות." data-en="Or ₪199 a month billed yearly (₪2,388 a year): save ₪360. Your first 14 days are free, with no card needed. We&#x27;ll guide you through setting up your payment and invoicing accounts.">או 199 ₪ לחודש בתשלום שנתי (2,388 ₪ לשנה): חוסכים 360 ₪. 14 הימים הראשונים בחינם, בלי כרטיס אשראי. נלווה אתכם בהקמת חשבון התשלומים והחשבוניות.</p>
+      <h2 data-he="מסלול אחד, הכול כלול" data-en="One plan, everything included">מסלול אחד, הכול כלול</h2>
+      <p data-he="14 יום בחינם, בלי כרטיס אשראי. נלווה אתכם בהקמת חשבון התשלומים והחשבוניות." data-en="14 days free, no card needed. We&#x27;ll guide you through setting up your payment and invoicing accounts.">14 יום בחינם, בלי כרטיס אשראי. נלווה אתכם בהקמת חשבון התשלומים והחשבוניות.</p>
+      <div data-bill-scope style="margin:22px 0 6px">
+        <div class="bill-switch" role="group" aria-label="תשלום" data-he-label="תשלום" data-en-label="Billing"><button type="button" data-bill="year" aria-pressed="true" data-he="שנתי" data-en="Yearly">שנתי</button><button type="button" data-bill="month" aria-pressed="false" data-he="חודשי" data-en="Monthly">חודשי</button></div>
+        <div style="font-family:'Rubik';font-weight:800;font-size:46px;line-height:1;margin:0 0 6px" data-bill-show="year"><span data-en="₪199" data-he="199 ₪">199 ₪</span> <small style="font-size:16px;font-weight:400;color:var(--slate)" data-en="a month" data-he="לחודש">לחודש</small></div>
+        <p class="bill-note" data-bill-show="year" data-he="2,388 ₪ בתשלום אחד לשנה" data-en="₪2,388 billed once a year">2,388 ₪ בתשלום אחד לשנה</p>
+        <div style="font-family:'Rubik';font-weight:800;font-size:46px;line-height:1;margin:0 0 6px" data-bill-show="month" hidden><span data-en="₪229" data-he="229 ₪">229 ₪</span> <small style="font-size:16px;font-weight:400;color:var(--slate)" data-en="a month" data-he="לחודש">לחודש</small></div>
+        <p class="bill-note" data-bill-show="month" hidden data-he="בתשלום כל חודש" data-en="Billed every month">בתשלום כל חודש</p>
+        <p class="bill-extra" data-bill-show="year" data-he="כולל הקמה: פגישה של שעה, העברת הנתונים שלכם ו-30 ימי תמיכה. חוסכים 360 ₪ בשנה." data-en="Set-up included: a 1-hour session, your data moved in, and 30 days of support. You save ₪360 a year.">כולל הקמה: פגישה של שעה, העברת הנתונים שלכם ו-30 ימי תמיכה. חוסכים 360 ₪ בשנה.</p>
+        <p class="bill-extra" data-bill-show="month" hidden data-he="הקמה, אם תרצו: 390 ₪ חד-פעמי, לפגישה של שעה, העברת הנתונים שלכם ו-30 ימי תמיכה. לא מוחזר אחרי הפגישה." data-en="Set-up if you want it: ₪390 once, for a 1-hour session, your data moved in, and 30 days of support. Not refunded after the session.">הקמה, אם תרצו: 390 ₪ חד-פעמי, לפגישה של שעה, העברת הנתונים שלכם ו-30 ימי תמיכה. לא מוחזר אחרי הפגישה.</p>
+      </div>
       <a href="https://app.opalswift.com/signup" class="btn btn-primary" style="margin-top:6px;font-size:17px;padding:15px 32px" data-he="נסו בחינם" data-en="Try it free">נסו בחינם</a>
     </div>
 
@@ -852,5 +860,6 @@ function setLang(lang, remember){
   setLang(saved === 'he' || saved === 'en' ? saved : browser);
 })();
 </script>
+<script src="price-switch.js"></script>
 </body>
 </html>

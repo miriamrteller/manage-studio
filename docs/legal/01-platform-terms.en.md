@@ -36,7 +36,8 @@ We may improve, change or remove features. If a change materially reduces a feat
 ## 3. Fees
 
 - **Plan and price.** One plan with every feature: **₪229 a month** billed monthly, or **₪199 a month billed yearly**, which is **₪2,388 a year** (you save ₪360).
-- **Free trial.** A new studio uses the Platform free for its first 14 days. You don't need a card to start. To keep using the Platform after the trial, you choose monthly or yearly and add a card.
+- **Free trial.** A new studio uses the Platform free for its first 14 days. You don't need a card to start. To keep using the Platform after the trial, you choose monthly or yearly and add a card. If you don't choose a plan by the end of the trial, the admin pages ask you to choose one; you can still download your data, and nothing is deleted. Your studio's pages stop taking new bookings 14 days after the trial ends. Links to pay money already owed keep working.
+- **Set-up (optional).** A 1-hour set-up session, moving your data in, and 30 days of support: ₪390 once on the monthly plan, included in the yearly plan. It is not refunded after the set-up session has taken place.
 - **Studios that joined in the free beta.** If your studio opened before the paid plan started, you keep using the Platform free until at least 30 days after we tell you that the paid plan starts. The paid plan applies to you only if you agree to it.
 - **How you pay.** By card, in advance: each month on the monthly plan, once a year on the yearly plan. Your plan renews automatically until you cancel.
 - **Cancelling.** You can cancel at any time (section 10). You keep access until the end of the period you paid for, and you are not charged again.
@@ -114,6 +115,7 @@ These terms, the DPA and any order form are the whole agreement. If a clause is 
 ### Awaiting lawyer review (see [AWAITING-LAWYER-REVIEW](AWAITING-LAWYER-REVIEW.md))
 - [[LAWYER: confirm]] OpalSwift is now a registered business (owner, 21 Dec 2026), so "not yet registered" was replaced. The registered business name and number are still to be added once the owner says how they are shown.
 - [[LAWYER: confirm]] Paid plan (owner decision, 21 Dec 2026; price and trial changed 23 Dec 2026): section 3 now sets out the price (₪229 a month billed monthly, or ₪199 a month billed yearly: ₪2,388 a year), the 14-day free trial, the free period for beta studios (30 days' notice and their agreement), automatic renewal, cancelling and failed payments. The beta notice and the parties line no longer say "free". See row 58.
+- [[LAWYER: confirm]] §3 trial end (admin pages ask for a plan; pages stop taking new bookings 14 days later; pay links for money owed keep working) and the optional ₪390 set-up, not refunded after the session (owner, 23 Dec 2026). Row 64.
 - [[ACCOUNTANT: confirm]] Whether ₪229 / ₪2,388 include VAT or VAT is added, given OpalSwift's dealer type. Row 58.
 - [[LAWYER: confirm]] New lines for the card company (UPay, for Bit and Diners): §1 "When the service is given" and "Who is responsible". Row 62.
 - [[LAWYER: confirm]] Menu name only: "Settings → Security" is now "Settings → Sign-in & security" (the tab was renamed). Nothing else changed. (section on OpalSwift access to your data.)
