@@ -14,6 +14,9 @@ import { filterOwedClients, owedTotalMinor, type OwedClient, type OwedSort } fro
 import { OwedItemRow, owedDate } from './OwedItemRow';
 import { currencyOf } from '@shared/currency';
 import { HealthFundOwed } from '@/features/health-fund/components/HealthFundOwed';
+import { Button } from '@/components/ui/button';
+import { AskForPaymentDialog } from '@/features/ask-payment/AskForPaymentDialog';
+import { useIsReleased } from '@/features/whats-new/useEarlyFeatures';
 
 /**
  * Finance > Owed to you (owner, 16 Dec 2026: "how do I check how much someone owes? We need a
@@ -28,6 +31,8 @@ export function OwedToYou() {
   const [search, setSearch] = useState('');
   const [sort, setSort] = useState<OwedSort>('oldest');
   const [open, setOpen] = useState<string | null>(null);
+  const [asking, setAsking] = useState(false);
+  const askReleased = useIsReleased()('ask_for_payment');
   const locale = localeFor(i18n.language);
   const currency = currencyOf(tenant?.currency);
 
@@ -39,7 +44,13 @@ export function OwedToYou() {
       <section>
         <h1 className="text-2xl font-bold text-primary mb-2">{t('owed.title')}</h1>
         <p className="text-gray-600">{t('owed.description')}</p>
+        {askReleased && (
+          <Button variant="primary" className="mt-3" onClick={() => setAsking(true)}>
+            {t('ask_payment.button')}
+          </Button>
+        )}
       </section>
+      {asking && <AskForPaymentDialog person={null} onClose={() => setAsking(false)} />}
 
       {error && (
         <div className="alert-error" role="alert">

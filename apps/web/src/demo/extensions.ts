@@ -478,6 +478,24 @@ export const extraRpcs: Record<string, RpcHandler> = {
     return list.map((r) => insertRequest(ctx, engagementId, r, ctx.user?.id ?? ADMIN_USER_ID));
   },
 
+  // Ask for a payment: on the client's project, else on any record of theirs (the live database
+  // uses a hidden pay-through record; the demo has no row security to hide one).
+  ask_for_payment: (args, ctx) => {
+    requireAdmin(ctx, 'ask_for_payment');
+    const personId = String(args.p_person_id);
+    const engagementId = args.p_engagement_id
+      ? String(args.p_engagement_id)
+      : (rows(ctx, 'engagements').find((e) => e.person_id === personId)?.id as string | undefined);
+    if (!engagementId) throw new DemoRpcError('ask_for_payment: client not found');
+    const row = insertRequest(
+      ctx,
+      engagementId,
+      { label: args.p_label, amount_minor: args.p_amount_minor, max_installments: 1 },
+      ctx.user?.id ?? ADMIN_USER_ID,
+    );
+    return { request_id: row.id, public_token: row.public_token, engagement_id: engagementId };
+  },
+
   get_client_job_gallery: (args, ctx) => {
     if (!ctx.user) throw new DemoRpcError('get_client_job_gallery: access denied');
     return galleryState(ctx, String(args.p_engagement_id));

@@ -4,8 +4,13 @@
  * Bound as the domain CATCH-ALL via Email Routing (self-onboard rule: one
  * platform-side route, zero per-tenant setup — docs/plans/
  * crm-lead-capture-channels.md). Only addresses matching leads-<subdomain>@
- * are captured; everything else is dropped silently, exactly as an unrouted
- * address would be. Parsing and capture happen here; all DB logic lives in
+ * are captured. Any other address that has no Email Routing rule of its own
+ * (a typo, or a new address like support@ before its rule exists) is forwarded
+ * to FORWARD_UNROUTED_TO, so mail is never lost without a sign (23 Dec 2026:
+ * support@ had no rule and every email to it vanished). Cloudflare forwards only
+ * to verified destination addresses:
+ * https://developers.cloudflare.com/email-service/api/route-emails/email-handler/
+ * Parsing and capture happen here; all DB logic lives in
  * the crm-lead-ingest Supabase edge function, which also SENDS the studio a
  * "new lead" alert (no Email Routing forward — forwards need a click-verified
  * destination per studio, which would be a per-tenant onboarding task).
@@ -14,7 +19,8 @@
  *  - NEVER reject/bounce the sender: capture failures are logged only.
  *  - The Message-ID travels as source_ref, making redeliveries idempotent.
  *
- * Config: CRM_INGEST_URL var, CRM_INGEST_SECRET secret. See README.md.
+ * Config: CRM_INGEST_URL var, CRM_INGEST_SECRET secret, FORWARD_UNROUTED_TO secret
+ * (the owner's inbox; kept out of the public code). See README.md.
  */
 
 import PostalMime from "postal-mime";
@@ -22,6 +28,8 @@ import PostalMime from "postal-mime";
 interface Env {
   CRM_INGEST_URL: string;
   CRM_INGEST_SECRET: string;
+  /** Verified destination for mail to any address without its own rule. */
+  FORWARD_UNROUTED_TO?: string;
 }
 
 interface EmailMessageLike {
@@ -29,6 +37,7 @@ interface EmailMessageLike {
   readonly to: string;
   readonly raw: ReadableStream;
   readonly headers: Headers;
+  forward(rcptTo: string, headers?: Headers): Promise<void>;
 }
 
 const ADDRESS_RE = /^leads-([a-z0-9-]+)@/i;
@@ -53,8 +62,18 @@ export default {
     const subdomain = match ? match[1].toLowerCase() : null;
 
     if (!subdomain) {
-      // Catch-all sees every unrouted address on the domain; only leads-* is ours.
-      console.log(`lead-email-ingest: ignoring non-lead address ${message.to}`);
+      // Catch-all sees every unrouted address on the domain. Pass it on rather than lose it.
+      const to = env.FORWARD_UNROUTED_TO?.trim();
+      if (!to) {
+        console.error(`lead-email-ingest: no FORWARD_UNROUTED_TO, mail to ${message.to} is lost`);
+        return;
+      }
+      try {
+        await message.forward(to);
+        console.log(`lead-email-ingest: forwarded unrouted address ${message.to}`);
+      } catch (err) {
+        console.error(`lead-email-ingest: forwarding mail to ${message.to} failed`, err);
+      }
       return;
     }
 

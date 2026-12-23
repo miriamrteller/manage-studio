@@ -1287,7 +1287,7 @@
       "send_copy_sent": "A copy went to your email.",
       "error_generic": "Something went wrong. Please try again.",
       "standard_reminders": {
-        "title": "Reminders",
+        "title": "Reminders and confirmations",
         "description": "Sent for you automatically, in your client's language. Switch off any you don't want, or change their words.",
         "appointment_reminder": "Appointment reminder",
         "appointment_reminder_hint": "The day before an appointment booked online, with the time, the place and a \"Change or cancel\" button. Not sent to inactive clients.",
@@ -1300,7 +1300,13 @@
         "payment_due_reminder": "Project payment reminders",
         "payment_due_reminder_hint": "Sent when a project payment is due or overdue. The amount, the date and the Pay button stay as they are.",
         "payment_proof_reminder": "Payment screenshot reminders",
-        "payment_proof_reminder_hint": "Sent after an order paid by Bit or bank transfer when no screenshot has been added yet."
+        "payment_proof_reminder_hint": "Sent after an order paid by Bit or bank transfer when no screenshot has been added yet.",
+        "enrolment_confirmation": "Enrolment confirmation",
+        "enrolment_confirmation_hint": "Sent when a class place is booked or paid.",
+        "appointment_confirmation": "Appointment confirmation",
+        "appointment_confirmation_hint": "Sent when an appointment is booked online.",
+        "form_reminder": "Form reminders",
+        "form_reminder_hint": "Sent 5 days and 2 days before the form deadline, while the form is still not signed."
       }
     },
     "students": {
@@ -3345,7 +3351,9 @@
       "booked_pay_hint": "It is in the Diary below, where you can record a payment. Or send them the pay link.",
       "copy_pay_link": "Copy pay link",
       "pay_link_copied": "Pay link copied",
-      "book_another": "Book another"
+      "book_another": "Book another",
+      "book_and_send_at": "Book {{when}} and send pay link",
+      "pay_link_emailed": "Pay link emailed to {{email}}. It is in the Diary below too."
     },
     "diary2": {
       "pick_day": "Pick a day",
@@ -4491,10 +4499,11 @@
       "receipts_note": "If the studio is a registered business, it must issue its own receipts for every payment.",
       "provider_hint": "Enter the provider's keys on its settings page.",
       "saved": "Payment settings saved.",
-      "job_payments_hint": "Online deposit and balance links for your jobs work with YPay or Grow. With this provider, clients see a note asking them to pay you directly.",
+      "job_payments_hint": "Online deposit and balance links for your jobs work with Takbull or YPay. With this provider, clients see a note asking them to pay you directly.",
       "provider_not_finished": "{{provider}} (not finished: card payments may not be confirmed)",
       "pairing_problem": "Your invoicing service cannot issue documents for this way of paying. To change it, first turn tax documents off (or choose Green Invoice) under Tax documents, save the new payment choice here, then choose the invoicing service again.",
       "providers": {
+        "takbull": "Takbull",
         "grow": "Grow (Meshulam)",
         "icount": "iCount",
         "invoice4u": "Invoice4U",
@@ -4516,8 +4525,9 @@
       "off_note": "Invoicing is off. If the studio is a registered business, it must issue its own receipts for every payment.",
       "credentials_hint": "Enter the provider's credentials under Invoicing provider.",
       "saved": "Tax document setting saved.",
-      "pairing_problem": "This invoicing service cannot issue documents for the way customers pay now. Grow, iCount and Invoice4U only issue documents with their own card payments; YPay works with YPay payments or payments at the studio; Green Invoice works with any. Choose another service, or turn tax documents off.",
+      "pairing_problem": "This invoicing service can't issue documents for the way customers pay now. Choose another service, or turn tax documents off.",
       "providers": {
+        "takbull": "Takbull",
         "grow": "Grow (Meshulam)",
         "icount": "iCount",
         "invoice4u": "Invoice4U",
@@ -4613,37 +4623,6 @@
       "hub_description": "Card payments and tax documents in one place",
       "choose_provider": "Provider",
       "page_hint": "Choose a provider below and enter credentials. Saving activates that integration for card payments and tax documents."
-    },
-    "grow": {
-      "title": "Payments & invoices (Grow)",
-      "description": "Grow captures card payments and issues the tax document together. Enter your Grow (Meshulam) credentials below.",
-      "provider": "Provider",
-      "user_id": "Grow user ID",
-      "page_code": "Page code",
-      "api_key": "API key",
-      "api_key_status": "API key",
-      "configured": "Configured",
-      "not_configured": "Not configured",
-      "saved": "Grow credentials saved.",
-      "test_connection": "Test connection",
-      "health_title": "Connection status",
-      "health_ok": "Connected to Grow.",
-      "health_failed": "Could not connect to Grow.",
-      "saved_with_key": "Grow credentials saved. Now add the webhook key below to your Grow account.",
-      "webhook_title": "Payment notifications",
-      "webhook_description": "Grow tells OpalSwift when a payment goes through. In your Grow account, set the notification address and webhook key below. OpalSwift ignores notifications without the right key, so payments will not be marked as paid until this is done.",
-      "webhook_url": "Notification address (URL)",
-      "webhook_key": "Webhook key",
-      "webhook_key_once": "Copy this key into Grow now. For your security it is shown only once. If you lose it, make a new one.",
-      "webhook_checking": "Checking…",
-      "webhook_key_set": "A webhook key is set. It is not shown again.",
-      "webhook_key_missing": "No webhook key yet. Payments cannot be confirmed until you make one and add it to Grow.",
-      "webhook_create": "Make a webhook key",
-      "webhook_rotate": "Make a new webhook key",
-      "webhook_rotate_hint": "The previous key keeps working for 24 hours, so you have time to update Grow.",
-      "webhook_copy": "Copy",
-      "webhook_copied": "Copied",
-      "webhook_copy_label": "Copy {{label}}"
     },
     "icount": {
       "title": "Payments & invoices (iCount)",
@@ -5142,7 +5121,10 @@
       "signup": "We use your details to create your account and send you service messages.",
       "quote": "We use your details to prepare your booking and contract.",
       "policy_link": "Privacy policy",
-      "order": "We use your details to manage your order and to email you about it."
+      "order": "We use your details to manage your order and to email you about it.",
+      "email_booking": "We'll send your booking details, reminders and receipt here.",
+      "email_order": "We'll send order updates and your receipt here.",
+      "email_enrolment": "We'll send class details, reminders and receipts here."
     },
     "platform_gate": {
       "title": "Before you continue",
@@ -6625,7 +6607,9 @@
     "hint_gallery_ready": "Write your own words. The greeting with their name and the Gallery button are added for you.",
     "hint_review_request": "Write your own words. The greeting with their name and the review button are added for you.",
     "hint_class_morning": "Write your own words. The greeting, the class, the time, the place and what to wear are added for you.",
-    "hint_no_class": "Write your own words. The greeting, the class, the day and the names are added for you."
+    "hint_no_class": "Write your own words. The greeting, the class, the day and the names are added for you.",
+    "hint_confirmation": "Your words go in place of \"Please contact us if you have any questions.\" The booking details, the payment and the form button are added for you.",
+    "hint_form_reminder": "Write your own words. The greeting, the class, the deadline, the Sign button and the \"Already signed?\" line are added for you."
   },
   "whats_new": {
     "title": "What's new",
@@ -6759,7 +6743,11 @@
       },
       "edit_automatic_emails": {
         "title": "Change the words of your automatic emails",
-        "body": "Payment reminders, class reminders and project emails now have Edit words in Notifications. Names, dates, amounts and buttons stay as they are."
+        "body": "Reminders, confirmations and project emails now have Edit words in Notifications. Names, dates, amounts and buttons stay as they are."
+      },
+      "ask_for_payment": {
+        "title": "Ask any client for a payment",
+        "body": "Ask for a payment on a client's page or in Owed to you: pick what it's for, check the amount, send. They get a secure link that opens their own payment."
       }
     }
   },
@@ -7071,5 +7059,27 @@
     "upay_whatsapp_hours": "Sunday to Thursday 08:30 to 16:00, Friday until 13:00.",
     "review_with_cards": "Cash, cheque, Bit and bank transfer, plus card payments",
     "powered_by_takbull": "Card payments and receipts powered by Takbull"
+  },
+  "ask_payment": {
+    "button": "Ask for a payment",
+    "title": "Ask {{name}} for a payment",
+    "who": "Who",
+    "pick_client": "Choose the client first.",
+    "what_for": "What for",
+    "rest_of_project": "Rest of {{name}}",
+    "something_else": "Something else",
+    "words": "What it's for",
+    "words_placeholder": "For example: Private lesson",
+    "what_for_missing": "Write what it's for.",
+    "amount": "Amount ({{currency}})",
+    "owed_amount_hint": "This is what they owe now.",
+    "filled_in": "Details we filled in for you",
+    "filled_in_body": "One payment, due now. The email goes to their own address, in their language, with their secure pay link.",
+    "send": "Send pay link",
+    "sent": "Pay link sent",
+    "sent_to": "Emailed to {{email}}.",
+    "made_not_emailed": "Payment request made, but the email couldn't go. Send them the link below.",
+    "after_hint": "It's in Owed to you, and reminders go by themselves.",
+    "whatsapp": "Hi, this is {{studio}}. Here is your secure link to pay for {{what}}: {{url}}"
   }
 }
