@@ -213,6 +213,15 @@ with "Max number of functions reached". To clear them:
    any name that is in the repo on main or not on dev, and deletes nothing then.
 4. Re-run deploy-dev.
 
+Seen on 23 Dec 2026: at exactly 100 functions, deploys were refused too, even
+when they added nothing new. Keep the repo below 100.
+
+Prod has the same route: **prod-functions-cleanup** (same list-first, exact
+names, refuses anything in the repo; same queue as deploy-prod and
+prod-task). Deleting on live is the owner's call. Run it with names only after
+the owner's yes, and only once the web build that no longer calls the function
+is live.
+
 ## Secrets: who holds what
 
 | Where | Name | What | Used by |
