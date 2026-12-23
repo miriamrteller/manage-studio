@@ -6319,6 +6319,7 @@ export type Database = {
       }
       tenants: {
         Row: {
+          bookings_close_at: string | null
           accent_color: string
           accept_unreceipted_bit: boolean
           accessibility_statement_url: string | null
@@ -6421,6 +6422,7 @@ export type Database = {
           ypay_document_type: number
         }
         Insert: {
+          bookings_close_at?: string | null
           accent_color?: string
           accept_unreceipted_bit?: boolean
           accessibility_statement_url?: string | null
@@ -6523,6 +6525,7 @@ export type Database = {
           ypay_document_type?: number
         }
         Update: {
+          bookings_close_at?: string | null
           accent_color?: string
           accept_unreceipted_bit?: boolean
           accessibility_statement_url?: string | null
@@ -7500,6 +7503,7 @@ export type Database = {
           p_primary_color: string
           p_subdomain: string
           p_terms_language: string
+          p_bookings_close_at?: string
           p_trial_ends_at?: string
           p_terms_version: string
           p_user_agent?: string

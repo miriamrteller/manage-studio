@@ -1,5 +1,11 @@
--- A new self-serve studio gets a 14-day free trial (owner, 23 Dec 2026). The length lives in
--- packages/shared/src/platformPlan.ts (PLATFORM_TRIAL_DAYS); provision-studio passes the end.
+-- A new self-serve studio gets a 14-day free trial (owner, 23 Dec 2026). If no plan is chosen,
+-- its client pages keep taking bookings for 14 more days, then pause new bookings
+-- (tenants.bookings_close_at). Both lengths live in packages/shared/src/platformPlan.ts
+-- (PLATFORM_TRIAL_DAYS, TRIAL_GRACE_DAYS); provision-studio passes the two moments.
+
+ALTER TABLE public.tenants ADD COLUMN IF NOT EXISTS bookings_close_at TIMESTAMPTZ;
+COMMENT ON COLUMN public.tenants.bookings_close_at IS
+  'Self-serve trial: from this moment, with no OpalSwift plan, the studio takes no new bookings (pay links for money owed keep working). NULL = never.';
 --
 -- Only studios created through self-serve sign-up get a trial end. Studios OpalSwift set up
 -- itself (all three live studios) are untouched and keep no trial end date.
@@ -24,7 +30,8 @@ CREATE OR REPLACE FUNCTION public.create_self_serve_studio(
   p_terms_language     TEXT,
   p_ip_address         INET DEFAULT NULL,
   p_user_agent         TEXT DEFAULT NULL,
-  p_trial_ends_at      TIMESTAMPTZ DEFAULT NULL
+  p_trial_ends_at      TIMESTAMPTZ DEFAULT NULL,
+  p_bookings_close_at  TIMESTAMPTZ DEFAULT NULL
 )
 RETURNS UUID
 LANGUAGE plpgsql
@@ -65,6 +72,9 @@ BEGIN
   IF p_trial_ends_at IS NOT NULL AND (p_trial_ends_at <= now() OR p_trial_ends_at > now() + interval '62 days') THEN
     RAISE EXCEPTION 'p_trial_ends_at must be in the next 62 days';
   END IF;
+  IF p_bookings_close_at IS NOT NULL AND (p_trial_ends_at IS NULL OR p_bookings_close_at < p_trial_ends_at) THEN
+    RAISE EXCEPTION 'p_bookings_close_at must be after p_trial_ends_at';
+  END IF;
 
   -- Validates everything else (name, reserved/taken subdomain, vertical, providers, colours).
   v_tenant_id := provision_studio(
@@ -75,7 +85,8 @@ BEGIN
 
   UPDATE tenants
      SET signup_source = 'self_serve',
-         trial_ends_at = coalesce(p_trial_ends_at, trial_ends_at)
+         trial_ends_at = coalesce(p_trial_ends_at, trial_ends_at),
+         bookings_close_at = coalesce(p_bookings_close_at, bookings_close_at)
    WHERE id = v_tenant_id;
 
   INSERT INTO user_profiles (id, tenant_id, role, email, language, created_at, updated_at)
@@ -93,8 +104,8 @@ BEGIN
 END;
 $$;
 
-COMMENT ON FUNCTION public.create_self_serve_studio(UUID, TEXT, TEXT, TEXT, TEXT, TEXT, TEXT, TEXT, TEXT, TEXT, TEXT, TEXT, TEXT, TEXT, TEXT, INET, TEXT, TIMESTAMPTZ) IS
+COMMENT ON FUNCTION public.create_self_serve_studio(UUID, TEXT, TEXT, TEXT, TEXT, TEXT, TEXT, TEXT, TEXT, TEXT, TEXT, TEXT, TEXT, TEXT, TEXT, INET, TEXT, TIMESTAMPTZ, TIMESTAMPTZ) IS
   'Self-serve signup: creates a studio for a confirmed account that has no studio yet, makes it the tenant_admin, records the platform terms acceptance and sets the free trial end. service_role only (provision-studio Edge Function, action self_serve).';
 
-REVOKE ALL ON FUNCTION public.create_self_serve_studio(UUID, TEXT, TEXT, TEXT, TEXT, TEXT, TEXT, TEXT, TEXT, TEXT, TEXT, TEXT, TEXT, TEXT, TEXT, INET, TEXT, TIMESTAMPTZ) FROM PUBLIC, anon, authenticated;
-GRANT EXECUTE ON FUNCTION public.create_self_serve_studio(UUID, TEXT, TEXT, TEXT, TEXT, TEXT, TEXT, TEXT, TEXT, TEXT, TEXT, TEXT, TEXT, TEXT, TEXT, INET, TEXT, TIMESTAMPTZ) TO service_role;
+REVOKE ALL ON FUNCTION public.create_self_serve_studio(UUID, TEXT, TEXT, TEXT, TEXT, TEXT, TEXT, TEXT, TEXT, TEXT, TEXT, TEXT, TEXT, TEXT, TEXT, INET, TEXT, TIMESTAMPTZ, TIMESTAMPTZ) FROM PUBLIC, anon, authenticated;
+GRANT EXECUTE ON FUNCTION public.create_self_serve_studio(UUID, TEXT, TEXT, TEXT, TEXT, TEXT, TEXT, TEXT, TEXT, TEXT, TEXT, TEXT, TEXT, TEXT, TEXT, INET, TEXT, TIMESTAMPTZ, TIMESTAMPTZ) TO service_role;

@@ -182,6 +182,7 @@ function selfServeDeps(service: ServiceClient, req: Request): SelfServeDeps {
         p_ip_address: ip,
         p_user_agent: req.headers.get("user-agent"),
         p_trial_ends_at: trial.endsAt,
+        p_bookings_close_at: trial.bookingsCloseAt,
       });
       if (error) throw new Error(error.message);
       return data as string;

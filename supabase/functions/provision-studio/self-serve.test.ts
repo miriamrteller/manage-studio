@@ -33,7 +33,7 @@ function deps(overrides: Partial<SelfServeDeps> = {}): SelfServeDeps & { calls: 
     now: () => new Date("2026-12-23T08:00:00Z"),
     createStudio(userId, _input, trial) {
       calls.push(userId);
-      trials.push(trial.endsAt);
+      trials.push(trial.endsAt, trial.bookingsCloseAt);
       return Promise.resolve("t-new");
     },
     ...overrides,
@@ -47,10 +47,10 @@ Deno.test("creates the studio for a confirmed account (address lower-cased, Engl
   assertEquals([input.languageDefault, input.primaryColor, input.accentColor], ["en", "#5B6CFF", "#21D1C2"]);
 });
 
-Deno.test("a new self-serve studio starts on a 14-day free trial", async () => {
+Deno.test("a new self-serve studio starts on a 14-day free trial; bookings pause 14 days after it ends", async () => {
   const d = deps();
   await selfServeStudio(d, confirmed, input);
-  assertEquals(d.trials, ["2027-01-06T08:00:00.000Z"]);
+  assertEquals(d.trials, ["2027-01-06T08:00:00.000Z", "2027-01-20T08:00:00.000Z"]);
 });
 
 Deno.test("refused while the project has not switched it on", async () => {

@@ -1,6 +1,6 @@
 import { z } from "npm:zod@4.6.7";
 import { invoicingPairsWithPayment } from "./email-dist/providerPairing.js";
-import { PLATFORM_TRIAL_DAYS } from "./email-dist/platformPlan.js";
+import { PLATFORM_TRIAL_DAYS, TRIAL_GRACE_DAYS } from "./email-dist/platformPlan.js";
 import { DEFAULT_CURRENCY } from "./email-dist/currency.js";
 
 /**
@@ -262,7 +262,7 @@ export interface SelfServeDeps {
   /** Verifies a Turnstile token; null when no TURNSTILE_SECRET_KEY is set (no CAPTCHA). */
   verifyCaptcha: ((token: string) => Promise<boolean>) | null;
   /** create_self_serve_studio RPC; resolves to the new tenant id. */
-  createStudio(userId: string, input: SelfServeStudioInput, trial: { endsAt: string }): Promise<string>;
+  createStudio(userId: string, input: SelfServeStudioInput, trial: { endsAt: string; bookingsCloseAt: string }): Promise<string>;
   /** For tests: the current time. */
   now?: () => Date;
   /** Stores the business profile on the new studio (best effort). */
@@ -306,7 +306,8 @@ export async function selfServeStudio(
     // A self-serve studio starts on the free trial (owner, 23 Dec 2026).
     const start = deps.now?.() ?? new Date();
     const endsAt = new Date(start.getTime() + PLATFORM_TRIAL_DAYS * 86_400_000).toISOString();
-    const tenantId = await deps.createStudio(user.id, input, { endsAt });
+    const bookingsCloseAt = new Date(start.getTime() + (PLATFORM_TRIAL_DAYS + TRIAL_GRACE_DAYS) * 86_400_000).toISOString();
+    const tenantId = await deps.createStudio(user.id, input, { endsAt, bookingsCloseAt });
     await applyProfileBestEffort(deps, tenantId, input.profile);
     await applyContactBestEffort(deps, tenantId, input.contact);
     return { ok: true, tenantId, subdomain: input.subdomain };
