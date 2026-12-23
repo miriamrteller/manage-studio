@@ -164,8 +164,9 @@ export class ExpenseService extends BaseService {
   static async readReceipt(file: File, language: Language): Promise<ReceiptReading | null> {
     if (!isReadableReceipt(file) || file.size > RECEIPT_MAX_BYTES) return null;
     try {
-      const { data, error } = await supabase.functions.invoke('read-expense-receipt', {
-        body: { file_base64: await fileToBase64(file), media_type: file.type, language },
+      // The AI helpers share one server function (Free plan: 100 functions per project).
+      const { data, error } = await supabase.functions.invoke('translate-email-text', {
+        body: { task: 'read_receipt', file_base64: await fileToBase64(file), media_type: file.type, language },
       });
       if (error || !data?.reading) return null;
       return data.reading as ReceiptReading;
