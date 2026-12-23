@@ -349,7 +349,7 @@ export function missingFrom(due, liveJson) {
 
 const HOUR = 3600e3;
 // More than this after its time, a missing article means an earlier scheduled
-// run was delayed, dropped or failed: the run publishes it and still goes red.
+// run was delayed, dropped or failed: the run publishes it and warns.
 export const OVERDUE_HOURS = 2;
 async function fetchText(url) {
   try {
@@ -396,7 +396,7 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
     const { text } = await fetchText(`${site}/blog/live.json`);
     const missing = missingFrom(due, text);
     const overdue = missing.filter((p) => (now - p.at) / HOUR > OVERDUE_HOURS);
-    for (const p of overdue) console.log(`::error::blog article ${p.slug} was due ${((now - p.at) / HOUR).toFixed(1)} hours ago and is still not live; publishing it now, and this run will end as failed so someone sees it`);
+    for (const p of overdue) console.log(`::warning::blog article ${p.slug} was due ${((now - p.at) / HOUR).toFixed(1)} hours ago and is not live yet; publishing it now`);
     console.log(missing.length ? `missing on ${site}: ${missing.map((p) => p.slug).join(", ")}` : `all ${due.length} due article(s) are live`);
     if (process.env.GITHUB_OUTPUT) appendFileSync(process.env.GITHUB_OUTPUT, `due=${missing.length ? "true" : "false"}\noverdue=${overdue.length ? "true" : "false"}\n`);
   } else if (arg("verify-live")) {

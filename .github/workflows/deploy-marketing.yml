@@ -10,8 +10,8 @@
 #     Israel time). A scheduled run compares the articles that are due with
 #     /blog/live.json on the live site and deploys when any is missing, however
 #     late the run is; otherwise it stops after the check (about 30 seconds).
-#     An article still missing more than 2 hours after its time is published
-#     and the run ends red, so a delayed or dropped run is seen.
+#     An article published more than 2 hours late gets a warning in the run
+#     summary; the run fails only if a due article is not live after deploying.
 #
 # The deploy job uses environment "production": the owner approves it.
 # Secrets (same as deploy-web): CLOUDFLARE_API_TOKEN, CLOUDFLARE_ACCOUNT_ID.
@@ -240,9 +240,10 @@ jobs:
         working-directory: apps/marketing
         run: node scripts/build-blog.mjs --verify-live="$SITE"
 
-      # Published now, but later than it should have been: end red so it is seen.
-      - name: No blog article was published late
+      # Published now, but later than it should have been: a warning in the
+      # run summary, not a red run (red is kept for an article really missing).
+      - name: Note a blog article published late
         if: needs.check.outputs.overdue == 'true'
         run: |
-          echo "::error::A blog article was more than 2 hours late (an earlier scheduled run was delayed, dropped or failed). It has now been published; see the check job's log for which one."
-          exit 1
+          echo "::warning::A blog article went out more than 2 hours late (an earlier scheduled run was delayed, dropped or failed). It is live now; see the check job's log for which one."
+          echo "### Blog: an article went out more than 2 hours late, and is live now" >> "$GITHUB_STEP_SUMMARY"

@@ -164,8 +164,8 @@ Israel time without a merge. GitHub can delay scheduled runs under load and
 drop some ([docs](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#schedule)),
 hence the :23 minute and the catch-up runs. After a deploy, "Blog articles are
 live" fails the run unless every due article answers in both languages. An
-article still missing more than 2 hours after its time is published and the
-run ends red, so a late or dropped run is noticed.
+article published more than 2 hours after its time gets a warning in the run
+summary (not a red run, so no failure email).
 Articles are added in batches through one PR, which means one CI run per batch
 rather than one per article. PR CI and the deploy run
 `build-blog.mjs --check`, which fails on a missing language or cover, lawyer
