@@ -1,7 +1,7 @@
 ---
 title: The search for the right payments partner
 description: What an Israeli freelancer needs from payments and receipts, and what I looked for.
-coverAlt: A card, a phone and a receipt joined by one line to a bank
+coverAlt: A card, a phone and a receipt joined by lines to a bank
 author: miriam
 publish: 2026-12-23 16:06
 ownStory: true

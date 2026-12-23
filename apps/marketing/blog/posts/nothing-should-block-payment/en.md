@@ -1,7 +1,7 @@
 ---
 title: Nothing should block payment
 description: The sign-up step I fixed first: the account a client had to make right before paying.
-coverAlt: A form, then a pay button with no extra step in between
+coverAlt: A filled-in form on a phone, an arrow straight to a card payment with a tick, and a crossed-out lock
 author: miriam
 publish: 2026-12-23 16:03
 ownStory: true

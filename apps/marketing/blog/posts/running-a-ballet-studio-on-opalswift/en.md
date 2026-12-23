@@ -1,7 +1,7 @@
 ---
 title: A ballet studio's season on OpalSwift
 description: OpalSwift's first studio, one season from first enquiry to paid.
-coverAlt: A season calendar, a signed form and a tick next to "paid"
+coverAlt: A season calendar, a pair of ballet slippers, music notes and a tick next to paid
 author: miriam
 publish: 2026-12-23 16:05
 ownStory: true

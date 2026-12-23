@@ -1,7 +1,7 @@
 ---
 title: עונה בסטודיו לבלט עם OpalSwift
 description: הסטודיו הראשון של OpalSwift, עונה אחת מהפנייה הראשונה ועד התשלום.
-coverAlt: לוח שנה של עונה, טופס חתום וסימון ליד "שולם"
+coverAlt: לוח שנה של עונה, זוג נעלי בלט, תווים וסימון וי ליד שולם
 author: miriam
 publish: 2026-12-23 16:05
 ownStory: true

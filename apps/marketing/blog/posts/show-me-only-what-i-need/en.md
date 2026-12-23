@@ -1,7 +1,7 @@
 ---
 title: Show me only what I need
 description: How OpalSwift shows each business only the parts it uses, from one question at set-up.
-coverAlt: Three different app menus, each short, coming from one set-up question
+coverAlt: Feature switches, some on and some off, leading to one short, tidy menu
 author: miriam
 publish: 2026-12-23 16:02
 ownStory: true
