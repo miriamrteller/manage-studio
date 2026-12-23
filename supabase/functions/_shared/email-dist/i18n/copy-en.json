@@ -190,5 +190,24 @@
         "subject_booked": "Your free trial class is booked",
         "subject_see_you_named": "See you today at {child}'s trial class!",
         "subject_see_you": "See you today at the trial class!"
+    },
+    "dunning": {
+        "class_for_child": "{child}'s {cls}",
+        "renewal_1": "This month's payment for {cls} didn't go through. This often happens when a card is renewed. We'll try again on {date}, or you can update your card with the button below.",
+        "renewal_2": "We tried again but this month's payment for {cls} still didn't go through. We'll try once more on {date}.",
+        "renewal_3": "We weren't able to take this month's payment for {cls}, so we've paused the monthly charge for now. Could you check your card details in your account? Nothing else changes.",
+        "update_card": "Update my card",
+        "open_account": "Open my account",
+        "renewal_subject": "About this month's payment for {cls}",
+        "unpaid_offline_1": "Thank you for choosing {cls}. Just a friendly reminder that the payment hasn't reached us yet. You can pay the studio in cash or by bank transfer; the details are below.",
+        "unpaid_offline_2": "Another quick reminder about the payment for {cls}. We keep the place for {days} days from enrolling, so please pay the studio when you can. The details are below.",
+        "unpaid_link_1": "Thank you for choosing {cls}. Just a friendly reminder that the payment hasn't come through yet. You can pay with the link below whenever suits you.",
+        "unpaid_link_2": "Another quick reminder about the payment for {cls}. Paying with the link below keeps the place yours.",
+        "pay_now": "Pay now",
+        "unpaid_subject": "Your place in {cls}"
+    },
+    "payment_reminder": {
+        "offline_heading": "How to pay",
+        "offline_fallback": "Please pay at the studio in cash or by bank transfer. Contact the studio for the details."
     }
 }

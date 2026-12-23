@@ -43,7 +43,7 @@ import {
 } from '../../../../supabase/functions/_shared/class-reminders.ts';
 import { trialEmail } from '../../../../supabase/functions/_shared/trial-reminders.ts';
 import { jewishDate } from '../../../../supabase/functions/_shared/bilingual-email.ts';
-import { renderOfflineInstructionsBlock } from '../../../../supabase/functions/_shared/render-payment-email.ts';
+import { renderOfflineInstructionsBlock, renderPaymentReminderHtml } from '../../../../supabase/functions/_shared/render-payment-email.ts';
 import {
   buildEnrolmentUnpaidEmailCopy,
   buildRenewalDunningEmailCopy,
@@ -300,6 +300,15 @@ const CASES: Case[] = [
     name: 'payment: offline instructions block',
     render: (language) => [renderOfflineInstructionsBlock(language, null, '#123456'), renderOfflineInstructionsBlock(language, 'Pay at reception', '#123456')],
   },
+  ...[
+    {},
+    { intro: 'Custom intro.', ctaButton: 'Custom button' },
+    { intro: 'Custom intro.', offline: { instructions: null } },
+    { offline: { instructions: 'Pay at reception' } },
+  ].map((extra, n) => ({
+    name: `payment: reminder html ${n}`,
+    render: (language: Language) => renderPaymentReminderHtml({ language, schoolName: 'Studio Ray', recipientName: 'Noa', amountFormatted: '₪100', className: 'Ballet 1', dueDate: '30/12/2026', paymentUrl: 'https://x.test/pay', description: 'Ballet 1', primaryColor: '#111111', accentColor: '#222222', ...extra }),
+  })),
   {
     name: 'dunning: class for child',
     render: (language) => [classForChild('Ballet 1', 'Maya', language), classForChild('Ballet 1', null, language)],
