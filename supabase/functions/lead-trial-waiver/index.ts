@@ -26,7 +26,7 @@ import { loadGuestSignerPrefill } from "../_shared/guest-signer-prefill.ts";
 import { withMonitoring } from "../_shared/monitoring.ts";
 import { parseTrialParticipant, isMinorOn, townOf } from "./participant.ts";
 import { parseClassReminders } from "../_shared/class-reminders.ts";
-import { parseLanguage } from "../_shared/email-dist/i18n/languages.js";
+import { languageOf, parseLanguage, pickText } from "../_shared/email-dist/i18n/languages.js";
 
 type Service = ReturnType<typeof createServiceClient>;
 
@@ -245,5 +245,5 @@ async function findOrCreateChild(
 async function studioTown(service: Service, tenantId: string, lang: string | null): Promise<string | null> {
   const { data } = await service.from("tenants").select("class_reminders").eq("id", tenantId).maybeSingle();
   const config = parseClassReminders((data as { class_reminders?: unknown } | null)?.class_reminders);
-  return townOf(lang === "he" ? config.where_he || config.where_en : config.where_en || config.where_he);
+  return townOf(pickText({ en: config.where_en, he: config.where_he }, languageOf(lang)));
 }

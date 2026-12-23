@@ -1,9 +1,6 @@
 import React from 'react';
-import {
-  Text,
-} from '@react-email/components';
-import BaseEmailTemplate, { type EmailColorConfig } from './BaseEmailTemplate.js';
-import { EmailPrimaryButton } from './primitives/index.js';
+import { Text } from '@react-email/components';
+import BaseEmailTemplate, { type EmailColorConfig, type EmailFooterStrings } from './BaseEmailTemplate.js';
 import type { Language } from '../i18n/languages.js';
 
 interface ClassCancellationEmailProps {
@@ -11,204 +8,73 @@ interface ClassCancellationEmailProps {
   schoolLogoUrl?: string;
   recipientName: string;
   cancelledClassName: string;
-  cancelledDate: string;
+  /** Why the place ended, already in the email's language (e.g. payment not completed in time). */
   cancellationReason?: string;
-  makeupCreditAmount?: string;
-  rebookUrl?: string;
-  
-  /**
-   * Language (REQUIRED) - For i18n and direction computation
-   * Direction computed in BaseEmailTemplate: language === 'he' ? 'rtl' : 'ltr'
-   */
   language: Language;
-  
-  /**
-   * Email color configuration (OPTIONAL)
-   * Passed from edge function based on tenant config
-   */
   colors?: EmailColorConfig;
-  
-  /**
-   * Template strings (from i18n + tenant overrides)
-   * Schema matches packages/shared/src/i18n/email-templates-*.json
-   */
+  footerStrings?: EmailFooterStrings;
+  /** From email-templates-{en,he}.json (class_cancellation). */
   strings?: {
     preview?: string;
     greeting?: string;
     announcement?: string;
     cancellation_reason_label?: string;
-    makeup_credit_heading?: string;
-    makeup_credit_text?: string;
-    reschedule_instructions?: string;
-    cta_button?: string;
-    support_text?: string;
+    contact_note?: string;
   };
 }
 
-/**
- * Default strings (fallback when i18n/overrides not provided)
- * Matches structure in email-templates-en.json
- */
 const DEFAULT_STRINGS = {
-  preview: 'Class Cancellation Notice',
-  greeting: 'Hello {recipientName},',
-  announcement: 'The class {cancelledClassName} scheduled for {cancelledDate} has been cancelled.',
+  preview: 'About your place in {className}',
+  greeting: 'Hi {recipientName},',
+  announcement: 'Your place in {className} has now ended.',
   cancellation_reason_label: 'Reason:',
-  makeup_credit_heading: '💳 Makeup Credit:',
-  makeup_credit_text: 'You are eligible for a {makeupCreditAmount} makeup session to reschedule for another class.',
-  reschedule_instructions: 'To reschedule another class using your makeup credit, visit your dashboard:',
-  cta_button: 'Reschedule Now',
-  support_text: 'If you have any questions or need help rescheduling, please contact our support team.',
+  contact_note:
+    "We'd love to see you, so if you'd still like to join, just reply or enrol again. If you think this reached you by mistake, or you've already paid, just reply and we'll sort it out.",
 };
 
 /**
- * Class Cancellation Email Template
- * Sent when a scheduled class is cancelled
- * Includes makeup credit details and rebooking link
- * 
- * Adheres to:
- * - SPEC.md 2.1: Direction computed from language in BaseEmailTemplate only
- * - No hardcoded text (uses i18n)
- * - All colors via CSS variables
+ * Sent when a client's place ends because the class was not paid in time
+ * (run-enrolment-payment-dunning, last step). It promises nothing the app does
+ * not do: no refund, no make-up credit.
  */
 export default function ClassCancellationEmail({
   schoolName,
   schoolLogoUrl,
   recipientName,
   cancelledClassName,
-  cancelledDate,
   cancellationReason,
-  makeupCreditAmount,
-  rebookUrl,
   language,
   colors,
+  footerStrings,
   strings,
 }: ClassCancellationEmailProps) {
-  // Merge provided strings with defaults
-  const finalStrings = { ...DEFAULT_STRINGS, ...strings };
-
-  // Interpolate dynamic values
-  const greeting = (finalStrings.greeting || '').replace('{recipientName}', recipientName);
-
-  const announcement = (finalStrings.announcement || '')
-    .replace('{cancelledClassName}', cancelledClassName)
-    .replace('{cancelledDate}', cancelledDate);
-
-  const previewText = (finalStrings.preview || '');
-
-  const makeupCreditText = (finalStrings.makeup_credit_text || '')
-    .replace('{makeupCreditAmount}', makeupCreditAmount || 'full credit');
+  const s = { ...DEFAULT_STRINGS, ...strings };
 
   return (
     <BaseEmailTemplate
-      previewText={previewText}
+      previewText={s.preview.replace('{className}', cancelledClassName)}
       schoolName={schoolName}
       schoolLogoUrl={schoolLogoUrl}
       language={language}
       colors={colors}
+      footerStrings={footerStrings}
     >
-      <Text
-        style={{
-          fontSize: '16px',
-          marginBottom: '10px',
-        }}
-      >
-        {greeting}
+      <Text style={{ fontSize: '16px', marginBottom: '10px' }}>
+        {s.greeting.replace('{recipientName}', recipientName)}
       </Text>
 
-      <Text
-        style={{
-          fontSize: '16px',
-          marginBottom: '20px',
-          color: 'var(--email-accent)',
-          fontWeight: '600',
-          lineHeight: '1.6',
-        }}
-      >
-        {announcement}
+      <Text style={{ fontSize: '16px', marginBottom: '20px', lineHeight: '1.6' }}>
+        {s.announcement.replace('{className}', cancelledClassName)}
       </Text>
 
       {cancellationReason && (
-        <Text
-          style={{
-            fontSize: '14px',
-            marginBottom: '20px',
-            color: 'var(--email-neutral)',
-            fontStyle: 'italic',
-          }}
-        >
-          <strong>{finalStrings.cancellation_reason_label || DEFAULT_STRINGS.cancellation_reason_label}</strong> {cancellationReason}
+        <Text style={{ fontSize: '14px', marginBottom: '20px', color: 'var(--email-neutral)' }}>
+          <strong>{s.cancellation_reason_label}</strong> {cancellationReason}
         </Text>
       )}
 
-      <div
-        style={{
-          backgroundColor: '#fef3c7',
-          padding: '15px',
-          borderRadius: '6px',
-          marginBottom: '25px',
-          borderLeft: '4px solid var(--email-accent)',
-        }}
-      >
-        <Text
-          style={{
-            fontSize: '14px',
-            fontWeight: '600',
-            margin: '0 0 10px 0',
-            color: 'var(--email-accent)',
-          }}
-        >
-          {finalStrings.makeup_credit_heading || DEFAULT_STRINGS.makeup_credit_heading}
-        </Text>
-        <Text
-          style={{
-            fontSize: '14px',
-            margin: '0',
-          }}
-        >
-          {makeupCreditText}
-        </Text>
-      </div>
-
-      {rebookUrl && (
-        <>
-          <Text
-            style={{
-              fontSize: '14px',
-              marginBottom: '20px',
-              lineHeight: '1.6',
-            }}
-          >
-            {finalStrings.reschedule_instructions || DEFAULT_STRINGS.reschedule_instructions}
-          </Text>
-
-          <EmailPrimaryButton href={rebookUrl}>
-            {finalStrings.cta_button || DEFAULT_STRINGS.cta_button}
-          </EmailPrimaryButton>
-        </>
-      )}
-
-      <Text
-        style={{
-          fontSize: '14px',
-          marginBottom: '10px',
-          color: 'var(--email-neutral)',
-          lineHeight: '1.6',
-        }}
-      >
-        {finalStrings.support_text || DEFAULT_STRINGS.support_text}
-      </Text>
-
-      <Text
-        style={{
-          fontSize: '14px',
-          marginBottom: '10px',
-          color: 'var(--email-neutral)',
-        }}
-      >
-        Best regards,
-        <br />
-        {schoolName} Team
+      <Text style={{ fontSize: '14px', color: '#6b7280', lineHeight: '1.6' }}>
+        {s.contact_note}
       </Text>
     </BaseEmailTemplate>
   );
