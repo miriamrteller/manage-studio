@@ -147,6 +147,23 @@ Owner step, once: add `opalswift.com` to Google Search Console
 with the DNS record Google shows (Cloudflare, DNS, Records, Add record), then
 Sitemaps, enter `sitemap.xml`, Submit.
 
+## Blog (/blog, /en/blog)
+
+Articles live in `apps/marketing/blog/posts/<slug>/` (Hebrew, English, cover;
+rules in `apps/marketing/blog/README.md`). `scripts/build-blog.mjs` writes the
+pages into `public/blog/` and `public/en/blog/` **at deploy time** (both folders
+are git-ignored) and adds them to the sitemap. Only articles whose publish time
+(Israel time) has passed are written, so until the first one is due the site
+has no blog at all.
+
+`deploy-marketing` also runs on a schedule (05:05, 06:05, 15:05, 16:05 UTC):
+it deploys only when an article became due in the last two hours, so each
+article goes live just after 08:00 or 18:00 Israel time without a merge.
+Articles are added in batches through one PR, which means one CI run per batch
+rather than one per article. PR CI and the deploy run
+`build-blog.mjs --check`, which fails on a missing language or cover, lawyer
+marks, provider names, prices (until launch), and missing sources.
+
 ## How to edit
 
 1. Branch from `main`, edit files in `apps/marketing/public/`.

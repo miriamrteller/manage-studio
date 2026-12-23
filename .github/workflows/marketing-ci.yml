@@ -38,6 +38,9 @@ jobs:
       - name: Legal pages match docs/legal
         working-directory: apps/marketing
         run: node scripts/build-legal.mjs --check
+      - name: Blog articles pass their checks
+        working-directory: apps/marketing
+        run: node scripts/build-blog.mjs --check
       - name: Links resolve to existing files
         run: node scripts/ci/check-marketing-links.mjs apps/marketing/public
       - name: Contact function tests
@@ -47,8 +50,8 @@ jobs:
         working-directory: apps/marketing
         run: |
           set -uo pipefail
-          if extra=$(git ls-files | grep -vE '^(public/|functions/|test/|scripts/|package\.json$|README\.md$)'); then
-            echo "::error::unexpected files in apps/marketing (served files go in public/): $extra"; exit 1
+          if extra=$(git ls-files | grep -vE '^(public/|functions/|test/|scripts/|blog/|package\.json$|README\.md$)'); then
+            echo "::error::unexpected files in apps/marketing (served files go in public/, blog articles in blog/): $extra"; exit 1
           fi
       - name: Contact function present
         run: |
