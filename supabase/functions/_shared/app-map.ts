@@ -5388,10 +5388,12 @@ export const APP_PAGES: Record<string, AppPage> = {
     "part": "Enrolment row actions",
     "en": [
      "Age exception",
+     "Form not signed yet",
      "Cancel enrolment"
     ],
     "he": [
      "חריגת גיל",
+     "הטופס עוד לא נחתם",
      "ביטול הרשמה"
     ]
    },
