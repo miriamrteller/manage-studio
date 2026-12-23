@@ -26,7 +26,7 @@ import {
 import { emailColour, emailPageShell, escapeHtml, joinChildNames, type BuiltEmail } from './leadShare.js';
 import { isSkippedHolidayIsoDate } from './lib/holidays.js';
 import { addStudioDays, studioDate } from './studioTime.js';
-import type { Language } from './i18n/languages.js';
+import { pickText, type Language } from './i18n/languages.js';
 
 /** What an automatic email can follow. */
 export const AUTO_EMAIL_EVENTS = ['enrolled', 'first_class', 'trial_class', 'birthday', 'last_visit', 'booking'] as const;
@@ -381,8 +381,7 @@ export function buildAutoEmail(input: AutoEmailInput): BuiltEmail {
   const kids = [...new Set((input.forNames ?? []).map((n) => n.trim()).filter(Boolean))];
   const first = firstName(input.recipientName);
   const pick = (slot: AutoEmailSlot, lang: Language) => {
-    const v = input.words[slot];
-    return lang === 'he' ? v.he || v.en : v.en || v.he;
+    return pickText(input.words[slot], lang);
   };
   const part = (lang: Language) => {
     const he = lang === 'he';

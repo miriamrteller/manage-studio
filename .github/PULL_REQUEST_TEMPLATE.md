@@ -9,6 +9,12 @@ Please include a summary of the changes and related issues.
 - [ ] Breaking change
 - [ ] Documentation update
 
+### Bug fix only (CLAUDE.md, "Bug fixes")
+- Severity (1 critical, 2 high, 3 medium, 4 low):
+- Test named after the bug:
+- Why it wasn't caught, and the prevention PR that follows:
+- Same mistake elsewhere: checked / found in:
+
 ## Related Issues
 Closes #(issue number)
 
