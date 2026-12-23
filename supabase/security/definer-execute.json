@@ -4,6 +4,7 @@
     "$comment": "anon + authenticated: public tenant site, guest enrolment, public quote, booking, and RLS policy helpers (policies run as the caller, so anon needs these to get an empty result instead of an error).",
     "functions": [
       "create_scheduling_hold",
+      "current_subdomain_for",
       "decline_public_quote",
       "get_available_slots",
       "get_bookable_offerings_by_subdomain",
@@ -46,6 +47,7 @@
       "add_health_fund_visit",
       "add_job_photo_shop_photos",
       "admin_enrolment_lookup_email",
+      "change_my_subdomain",
       "admin_get_document_signed_url_path",
       "admin_get_payment_document",
       "apply_client_discount_now",

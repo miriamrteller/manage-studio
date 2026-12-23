@@ -6153,6 +6153,32 @@ export type Database = {
           },
         ]
       }
+      tenant_previous_subdomains: {
+        Row: {
+          moved_at: string
+          subdomain: string
+          tenant_id: string
+        }
+        Insert: {
+          moved_at?: string
+          subdomain: string
+          tenant_id: string
+        }
+        Update: {
+          moved_at?: string
+          subdomain?: string
+          tenant_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "tenant_previous_subdomains_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "tenants"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       tenant_scheduling_hours: {
         Row: {
           created_at: string
@@ -6380,6 +6406,7 @@ export type Database = {
           sports_fitness: boolean
           sub_status: string
           subdomain: string
+          subdomain_changed_at: string | null
           takbull_account_opened_at: string | null
           takbull_api_key_enc: string | null
           takbull_api_secret_enc: string | null
@@ -6483,6 +6510,7 @@ export type Database = {
           sports_fitness?: boolean
           sub_status?: string
           subdomain: string
+          subdomain_changed_at?: string | null
           takbull_account_opened_at?: string | null
           takbull_api_key_enc?: string | null
           takbull_api_secret_enc?: string | null
@@ -6586,6 +6614,7 @@ export type Database = {
           sports_fitness?: boolean
           sub_status?: string
           subdomain?: string
+          subdomain_changed_at?: string | null
           takbull_account_opened_at?: string | null
           takbull_api_key_enc?: string | null
           takbull_api_secret_enc?: string | null
@@ -7300,6 +7329,7 @@ export type Database = {
         Args: { p_tenant_id: string }
         Returns: boolean
       }
+      change_my_subdomain: { Args: { p_subdomain: string }; Returns: string }
       check_in_with_class_card: {
         Args: {
           p_card_id: string
@@ -7493,6 +7523,7 @@ export type Database = {
         }
         Returns: string
       }
+      current_subdomain_for: { Args: { p_subdomain: string }; Returns: string }
       custom_domain_enabled: { Args: { p_tenant_id: string }; Returns: boolean }
       custom_domain_hostname_available: {
         Args: { p_hostname: string; p_tenant_id: string }

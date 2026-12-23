@@ -74,4 +74,30 @@ describe('useTenantQuery', () => {
     await waitFor(() => expect(result.current.isLoading).toBe(false));
     expect(result.current.tenant).toBeNull();
   });
+
+  it('an old web address opens the same page on the new one (payment links, QR codes, emails)', async () => {
+    vi.stubEnv('VITE_APP_ROOT_DOMAIN', 'opalswift.com');
+    const replace = vi.fn();
+    Object.defineProperty(window, 'location', {
+      configurable: true,
+      value: { ...window.location, hostname: 'oldballet.opalswift.com', pathname: '/pay/tok123', search: '?lang=he', hash: '', replace },
+    });
+    rpc.mockImplementation(async (name: string) =>
+      name === 'current_subdomain_for' ? { data: 'creativeballet', error: null } : { data: [], error: null });
+
+    const { result } = renderHook(() => useTenantQuery(), { wrapper });
+    await waitFor(() => expect(replace).toHaveBeenCalledWith('https://creativeballet.opalswift.com/pay/tok123?lang=he'));
+    expect(rpc).toHaveBeenCalledWith('current_subdomain_for', { p_subdomain: 'oldballet' });
+    // Stays loading while the browser moves, so no "studio not found" page flashes.
+    expect(result.current.notFound).toBe(false);
+  });
+
+  it('an address that never belonged to a studio still shows not found', async () => {
+    vi.stubEnv('VITE_APP_ROOT_DOMAIN', 'opalswift.com');
+    setHostname('nobody.opalswift.com');
+    rpc.mockResolvedValue({ data: null, error: null });
+
+    const { result } = renderHook(() => useTenantQuery(), { wrapper });
+    await waitFor(() => expect(result.current.notFound).toBe(true));
+  });
 });

@@ -61,8 +61,9 @@ import {
 } from '@/features/self-serve/selfServeSignup';
 import { friendlyError } from '@/lib/userError';
 import { languageOf, type Language } from '@shared/i18n/languages';
+import { WEB_ADDRESS_RE } from '@shared/webAddress';
 
-const SUBDOMAIN_RE = /^[a-z0-9]([a-z0-9-]*[a-z0-9])?$/;
+const SUBDOMAIN_RE = WEB_ADDRESS_RE;
 const HEX_COLOR = /^#[0-9A-Fa-f]{6}$/;
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 

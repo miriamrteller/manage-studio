@@ -8,6 +8,7 @@ import queryClient from '@/lib/query-client';
 import { Link } from 'react-router-dom';
 import { useAuthSession } from '@/hooks/useAuth';
 import { useCustomDomainEnabled } from './CustomDomainSettings';
+import { WebAddressSetting } from './WebAddressSetting';
 import { LEGAL_FIELDS } from '@/legal/fields';
 import { useLegalLang } from '@/legal/useLegalDocument';
 import { friendlyError } from '@/lib/userError';
@@ -237,20 +238,7 @@ export function SchoolProfileForm() {
         </p>
       </fieldset>
 
-      <div className="space-y-2">
-        <label className="block text-sm font-medium" htmlFor="school-subdomain">
-          {t('settings.hub.subdomain')}
-        </label>
-        <input
-          id="school-subdomain"
-          type="text"
-          className="form-input w-full bg-gray-50"
-          value={tenant.subdomain}
-          readOnly
-          aria-readonly="true"
-        />
-        <p className="text-xs text-muted-foreground">{t('settings.hub.subdomain_readonly')}</p>
-      </div>
+      <WebAddressSetting />
 
       {customDomain && (
         <div className="space-y-2">

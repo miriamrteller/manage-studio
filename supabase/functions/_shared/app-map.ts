@@ -9281,8 +9281,6 @@ export const APP_PAGES: Record<string, AppPage> = {
      "Clients see this. Their replies and new-enquiry alerts come here. You sign in with your login email: ….",
      "Clients see this. Their replies and new-enquiry alerts come here. You sign in with your login email, not this one.",
      "Change it in Sign-in & security",
-     "Subdomain",
-     "Subdomain cannot be changed after launch. Contact support if you need a change.",
      "Custom domain",
      "Your studio's own web address. Only the OpalSwift team can change it.",
      "Details we filled in for you",
@@ -9304,8 +9302,6 @@ export const APP_PAGES: Record<string, AppPage> = {
      "לקוחות רואים אותו. התשובות שלהם והתראות על פניות חדשות מגיעות לכאן. אתם מתחברים עם אימייל ההתחברות: ….",
      "לקוחות רואים אותו. התשובות שלהם והתראות על פניות חדשות מגיעות לכאן. אתם מתחברים עם אימייל ההתחברות, לא עם זה.",
      "אפשר לשנות אותו בהתחברות ואבטחה",
-     "תת-דומיין",
-     "לא ניתן לשנות תת-דומיין לאחר ההשקה. פנו לתמיכה.",
      "דומיין מותאם",
      "כתובת האינטרנט של הסטודיו. רק צוות OpalSwift יכול לשנות אותה.",
      "פרטים שמילאנו בשבילך",
@@ -9370,6 +9366,49 @@ export const APP_PAGES: Record<string, AppPage> = {
      "כדי להסיר את הכתובת, הקלידו …",
      "הסרת הכתובת",
      "קישורים ומיילים חוזרים מיד לכתובת OpalSwift שלכם. אחר כך מחקו את הרשומות שהוספתם."
+    ]
+   },
+   {
+    "part": "Web address setting",
+    "en": [
+     "Subdomain",
+     "Subdomain cannot be changed after launch. Contact support if you need a change.",
+     "Web address",
+     "Your web address is now …. The old one forwards to it.",
+     "Open your new address",
+     "You've already changed your web address once. To change it again, write to us at hello@opalswift.com.",
+     "Change your web address?",
+     "Now: …",
+     "New: …",
+     "Your pages, links and emails use the new address from now on.",
+     "Links already sent, like payment links, QR codes and emails, keep working: the old address forwards to the new one.",
+     "The old address stays yours. No other studio can take it.",
+     "You can change your web address only once. After that, write to us at hello@opalswift.com.",
+     "Yes, change it",
+     "Change web address",
+     "New web address",
+     "Lowercase letters, numbers and hyphens. Your old address keeps forwarding here, so posters, QR codes and old emails still work.",
+     "Continue"
+    ],
+    "he": [
+     "תת-דומיין",
+     "לא ניתן לשנות תת-דומיין לאחר ההשקה. פנו לתמיכה.",
+     "כתובת האתר",
+     "כתובת האתר שלכם עכשיו …. הכתובת הישנה מפנה אליה.",
+     "לכתובת החדשה",
+     "כבר שיניתם את כתובת האתר פעם אחת. כדי לשנות שוב, כתבו לנו ל-hello@opalswift.com.",
+     "לשנות את כתובת האתר?",
+     "עכשיו: …",
+     "חדשה: …",
+     "מעכשיו הדפים, הקישורים והמיילים שלכם ישתמשו בכתובת החדשה.",
+     "קישורים שכבר נשלחו, כמו קישורי תשלום, קודי QR ומיילים, ימשיכו לעבוד: הכתובת הישנה מפנה לחדשה.",
+     "הכתובת הישנה נשארת שלכם. אף עסק אחר לא יוכל לקחת אותה.",
+     "אפשר לשנות את כתובת האתר פעם אחת בלבד. אחרי זה, כתבו לנו ל-hello@opalswift.com.",
+     "כן, לשנות",
+     "שינוי כתובת האתר",
+     "כתובת חדשה",
+     "אותיות קטנות באנגלית, ספרות ומקפים. הכתובת הישנה ממשיכה להפנות לכאן, כך שמודעות, קודי QR ומיילים ישנים ממשיכים לעבוד.",
+     "המשך"
     ]
    }
   ]

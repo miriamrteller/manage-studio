@@ -85,6 +85,8 @@ export const RELEASES: readonly Release[] = [
   // "Powered by OpalSwift" under every email and document (owner, 23 Dec 2026): it is on
   // everywhere at once, so studios are only told about it.
   { id: 'powered_by', liveOn: '2026-12-23', gated: false },
+  // Nothing studios rely on changes: the address stays until a studio changes it, and the old one forwards.
+  { id: 'web_address_in_settings', liveOn: '2026-12-23' },
 ];
 
 /** OpalSwift's own studio always gets new features early (owner, 16 Dec 2026). */

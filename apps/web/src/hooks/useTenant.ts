@@ -2,6 +2,7 @@
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from '../lib/supabase';
 import { rememberCustomHostSubdomain, resolveTenantSite } from '../lib/resolveTenantSubdomain';
+import { goToMovedStudio, movedSubdomain } from '../lib/movedStudio';
 import type { TenantConfig } from '../types/auth';
 import { parseLogoTone } from '../lib/theme/logoTone';
 import { parseEntityLabelOverrides, profileFromTenant, resolvePresetModules, resolveStudioLabels, safePreset, safeVertical } from '@shared/index';
@@ -36,7 +37,15 @@ export function useTenantQuery(): {
       // A failed lookup is an error, not "no studio here", so it never shows the
       // not-found page. Only an empty result means the host has no studio.
       if (error) throw new Error(`Failed to fetch tenant config: ${error.message}`);
-      if (!data || !Array.isArray(data) || data.length === 0) return null;
+      if (!data || !Array.isArray(data) || data.length === 0) {
+        // An old web address forwards to the studio's new one; the page stays loading meanwhile.
+        const moved = site.kind === 'subdomain' ? await movedSubdomain(site.subdomain).catch(() => null) : null;
+        if (moved) {
+          goToMovedStudio(moved);
+          return new Promise<never>(() => {});
+        }
+        return null;
+      }
       const row = data[0];
       if (site.kind === 'custom' && row.tenant_subdomain) {
         rememberCustomHostSubdomain(site.host, row.tenant_subdomain);
