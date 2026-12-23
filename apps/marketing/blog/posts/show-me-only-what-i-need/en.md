@@ -15,7 +15,7 @@ OpalSwift asks one question instead: **How do clients work with you?** Classes, 
 
 That tick shapes everything after it. A photographer never sees Seasons. A ballet studio never sees Quotes.
 
-Need something more later? Switch it on under Extra features. Changed your mind? Switch it off. Nothing is lost.
+Less is more. Under Extra features, switch on what you use and leave the rest off. Changed your mind? Switch it back. Nothing is lost.
 
 Every setting you don't need is one more thing to get wrong. So you never see it.
 
