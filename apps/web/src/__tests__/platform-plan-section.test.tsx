@@ -69,6 +69,7 @@ describe('choosing a plan', () => {
     expect(screen.getByText(/2,388 billed once a year/)).toBeInTheDocument();
     expect(screen.getByLabelText(/390 once.*Not refunded after the session/)).not.toBeChecked();
     expect(screen.getByText('Renews every year until you cancel.')).toBeInTheDocument();
+    expect(screen.getByText('If you cancel, the plan runs to the end of the paid year, with no refund for the rest.')).toBeInTheDocument();
   });
 
   it('Monthly: ₪229, an optional set-up with what you get and the refund rule', async () => {

@@ -84,7 +84,7 @@ export function buildPlatformCardOrder(input: {
     : input.interval === "month"
       ? (he ? "מנוי OpalSwift חודשי" : "OpalSwift monthly plan")
       : (he ? "מנוי OpalSwift" : "OpalSwift plan");
-  const setupLine = he ? "הקמה ו-30 ימי תמיכה" : "Set-up and 30 days of support";
+  const setupLine = he ? "פגישת הקמה ו-30 ימי תמיכה במייל" : "Set-up session and 30 days of email support";
   const checkLine = he ? "בדיקת כרטיס (מוחזר מיד)" : "Card check (refunded straight away)";
   const products = input.cardCheck
     ? [{ ProductName: checkLine, Description: checkLine, Price: total, Quantity: 1 }]

@@ -183,6 +183,7 @@ function ChoosePlan({ s, returned }: { s: MyStudioSubscription | null; returned:
             ? t(`settings.platform_plan.starts_${interval}`, { date: f.moment(trialEnds) })
             : t(`settings.platform_plan.renews_${interval}`)}
         </p>
+        {interval === 'year' && <p className="text-sm text-muted-foreground">{t('settings.platform_plan.no_refund_year')}</p>}
       </div>
     </>
   );
@@ -227,6 +228,7 @@ function CurrentPlan({ s, returned }: { s: MyStudioSubscription; returned: Retur
         </p>
       )}
       {!cancelled && <p className="text-sm text-muted-foreground">{t(`settings.platform_plan.renews_${nextInterval}`)}</p>}
+      {!cancelled && nextInterval === 'year' && <p className="text-sm text-muted-foreground">{t('settings.platform_plan.no_refund_year')}</p>}
       {error && <p className="text-sm text-destructive" role="alert">{error}</p>}
 
       {!cancelled && interval === 'month' && nextDay && (
