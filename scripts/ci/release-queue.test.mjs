@@ -92,3 +92,10 @@ test('wait-turn yields to every other workflow in the supabase-deploy-prod queue
     .sort();
   assert.deepEqual([...SHARED_QUEUE].sort(), sharing);
 });
+
+test('a manual full regression on main is never replaced by push CI', async () => {
+  const { readFileSync } = await import('node:fs');
+  const ci = readFileSync(new URL('../../.github/workflows/ci.yml', import.meta.url), 'utf8');
+  const group = ci.match(/^concurrency:\s*\n\s*group: (.+)$/m)?.[1] ?? '';
+  assert.match(group, /github\.event_name == 'workflow_dispatch' && format\('regression-\{0\}', github\.run_id\)/);
+});
