@@ -115,6 +115,19 @@ export const BookingService = {
     await supabase.rpc('release_scheduling_hold', { p_hold_id: holdId });
   },
 
+  /**
+   * Email a booking's secure pay link to the client (the same email and link a class place gets
+   * from Owed to you). Returns the address it went to, or null when the email could not go.
+   */
+  async emailPayLink(engagementId: string): Promise<string | null> {
+    const { data, error } = await supabase.functions.invoke('send-admin-enrolment-link', {
+      body: { engagementId },
+    });
+    if (error) throw error;
+    const body = (data ?? {}) as { emailSent?: boolean; recipientEmail?: string | null };
+    return body.emailSent ? (body.recipientEmail ?? '') || null : null;
+  },
+
   async prepareCheckout(params: {
     subdomain: string;
     holdId: string;

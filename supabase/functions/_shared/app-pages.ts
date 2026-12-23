@@ -91,6 +91,7 @@ const CLIENT_PAGE_AREAS: [prefix: string, adminArea: string][] = [
   ["/book", "/admin/bookings"],
   ["/photos", "/admin/shop/photos"],
   ["/dashboard/portal/photo-order", "/admin/shop/photos"],
+  ["/photo-order", "/admin/shop/photos"],
   ["/shop", "/admin/shop/studio"],
   ["/quote", "/admin/projects"],
   ["/pay", "/admin/projects"],

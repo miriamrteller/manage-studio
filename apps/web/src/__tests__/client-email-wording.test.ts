@@ -396,6 +396,11 @@ const CASES: Case[] = [
     render: (language) => buildAdminCompletionLinkEmailCopy({ language, studentName: 'Maya', className: 'Ballet 1', dueDate: '30/12/2026' }),
   },
   {
+    name: 'booking pay link email',
+    render: (language) =>
+      buildAdminCompletionLinkEmailCopy({ language, studentName: 'Maya', className: 'Haircut', dueDate: '30/12/2026', booking: true }),
+  },
+  {
     name: 'login email changed notice',
     render: (language) =>
       composeLoginEmailChangedNotice({

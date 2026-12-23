@@ -113,6 +113,24 @@ jobs:
           WRANGLER_SEND_METRICS: "false"
         run: pnpm exec wrangler deploy --message "deploy-lead-email ${SHA::7}"
 
+      # Where mail to an address with no Email Routing rule goes (instead of being lost).
+      # Kept only as the GitHub secret UNROUTED_MAIL_FORWARD_TO; set on the worker here, never by hand.
+      - name: Set FORWARD_UNROUTED_TO on the worker
+        if: steps.gate.outputs.ready == 'true'
+        working-directory: workers/lead-email-ingest
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          FORWARD_TO: ${{ secrets.UNROUTED_MAIL_FORWARD_TO }}
+          WRANGLER_SEND_METRICS: "false"
+        run: |
+          if [ -z "$FORWARD_TO" ]; then
+            echo "::warning::UNROUTED_MAIL_FORWARD_TO is not set in 'production': mail to addresses without their own rule is still lost."
+            exit 0
+          fi
+          printf '%s' "$FORWARD_TO" | pnpm exec wrangler secret put FORWARD_UNROUTED_TO --name "$WORKER" >/dev/null
+          echo "FORWARD_UNROUTED_TO set on the worker."
+
       # One new value, set on both sides in one run. Masked; never printed or
       # stored. Between the two writes (a few seconds) an arriving email would
       # be refused by the function and logged by the worker, not bounced.
