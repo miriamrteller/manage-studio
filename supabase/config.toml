@@ -129,6 +129,12 @@ enabled = true
 verify_jwt = false
 entrypoint = "./functions/twilio-inbound/index.ts"
 
+[functions.whatsapp-webhook]
+enabled = true
+# Public Meta webhook; requests are verified by X-Hub-Signature-256 in-function.
+verify_jwt = false
+entrypoint = "./functions/whatsapp-webhook/index.ts"
+
 [functions.waiver-viewed]
 enabled = true
 # Signed waiver/enrolment token (or sign-in) checked in-function.

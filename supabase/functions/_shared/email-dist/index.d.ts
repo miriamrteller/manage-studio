@@ -25,4 +25,5 @@ export * from './paymentMethods.js';
 export * from './shopCart.js';
 export * from './bookingChange.js';
 export * from './packageBooking.js';
+export * from './whatsapp.js';
 //# sourceMappingURL=index.d.ts.map

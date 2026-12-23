@@ -20,6 +20,9 @@ import {
 } from "../_shared/notification-from.ts";
 import { withMonitoring } from "../_shared/monitoring.ts";
 import { resolveEmailLanguage } from "../_shared/resolve-email-language.ts";
+import { sendWhatsAppTemplate } from "../_shared/whatsapp-cloud.ts";
+import { isWhatsAppTemplateKey } from "../_shared/email-dist/whatsapp.js";
+import { isLanguage } from "../_shared/email-dist/i18n/languages.js";
 
 interface NotificationPayload {
   tenantId: string;
@@ -194,9 +197,6 @@ Deno.serve(withMonitoring("send-notification", async (req: Request) => {
         400,
       );
     }
-    const twilioAccountSid = Deno.env.get("TWILIO_ACCOUNT_SID")!;
-    const twilioAuthToken = Deno.env.get("TWILIO_AUTH_TOKEN")!;
-    const twilioPhoneNumber = Deno.env.get("TWILIO_PHONE_NUMBER")!;
 
     const supabase = service;
 
@@ -287,50 +287,40 @@ Deno.serve(withMonitoring("send-notification", async (req: Request) => {
         }
       }
     } else if (payload.channel === "whatsapp") {
-      if (!payload.recipientPhone) {
-        failureReason = "No phone number provided";
+      // Meta WhatsApp Cloud API, from OpalSwift's one WhatsApp number.
+      // Only to a client who agreed to WhatsApp messages (Meta's opt-in rule).
+      if (!isWhatsAppTemplateKey(payload.templateName)) {
+        failureReason = `Unsupported WhatsApp template: ${payload.templateName}`;
+        status = "failed";
+      } else if (payload.recipientType !== "person" || !payload.recipientId) {
+        failureReason = "WhatsApp needs a client who agreed to WhatsApp messages";
         status = "failed";
       } else {
-        // Send via Twilio Verify or WhatsApp Business API
         try {
-          const templateSid = await getTemplateSid(
-            supabase,
-            payload.tenantId,
-            "whatsapp",
-            payload.templateName
-          );
-
-          if (!templateSid) {
-            failureReason = `Template ${payload.templateName} not found or not approved`;
+          const { data: prefs } = await supabase
+            .from("contact_preferences")
+            .select("whatsapp_number, whatsapp_opted_in, language")
+            .eq("tenant_id", payload.tenantId)
+            .eq("person_id", payload.recipientId)
+            .maybeSingle();
+          if (!prefs?.whatsapp_opted_in) {
+            failureReason = "Client has not agreed to WhatsApp messages";
             status = "failed";
           } else {
-            // Call Twilio API to send WhatsApp message
-            const authString = btoa(`${twilioAccountSid}:${twilioAuthToken}`);
-            const whatsappResponse = await fetch(
-              `https://api.twilio.com/2010-04-01/Accounts/${twilioAccountSid}/Messages.json`,
-              {
-                method: "POST",
-                headers: {
-                  "Authorization": `Basic ${authString}`,
-                  "Content-Type": "application/x-www-form-urlencoded",
-                },
-                body: new URLSearchParams({
-                  "From": twilioPhoneNumber,
-                  "To": payload.recipientPhone,
-                  "ContentSid": templateSid,
-                  // Add variables if needed
-                }).toString(),
-              }
-            );
-
-            if (!whatsappResponse.ok) {
-              const error = await whatsappResponse.json();
-              failureReason = error.message || "WhatsApp send failed";
-              status = "failed";
-            } else {
-              const result = await whatsappResponse.json();
-              externalMsgId = result.sid;
+            const tenant = await getTenantEmailConfig(supabase, payload.tenantId);
+            const language = isLanguage(prefs.language) ? prefs.language : tenant.language;
+            const result = await sendWhatsAppTemplate({
+              phone: prefs.whatsapp_number || payload.recipientPhone,
+              key: payload.templateName,
+              language,
+              values: { studio: tenant.name, ...(payload.variables ?? {}) },
+            });
+            if (result.ok) {
+              externalMsgId = result.messageId;
               status = "sent";
+            } else {
+              failureReason = result.reason;
+              status = "failed";
             }
           }
         } catch (error) {
@@ -445,36 +435,6 @@ async function getTenantConfig(
       primary_color: "#2563eb",
       accent_color: "#dc2626",
     };
-  }
-}
-
-/**
- * Helper: Get template SID from tenant_notification_templates
- */
-async function getTemplateSid(
-  supabase: SupabaseClient,
-  tenantId: string,
-  channel: string,
-  templateName: string
-): Promise<string | null> {
-  try {
-    const { data } = await supabase
-      .from("tenant_notification_templates")
-      .select('*')
-      .eq("tenant_id", tenantId)
-      .eq("channel", channel)
-      .eq("template_name", templateName)
-      .eq("status", "approved")
-      .single();
-
-    if (channel === "whatsapp") {
-      return data?.twilio_content_sid || null;
-    } else if (channel === "email") {
-      return data?.email_template_id || null;
-    }
-    return null;
-  } catch {
-    return null;
   }
 }
 
