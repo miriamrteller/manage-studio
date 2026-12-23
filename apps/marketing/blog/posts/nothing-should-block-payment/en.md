@@ -13,7 +13,7 @@ That's the moment the phone goes back in the bag. It's not just a feeling: in a 
 
 I found exactly that step in OpalSwift's own sign-up. Right where a client was about to pay me. Of all the places to get in someone's way.
 
-So it went. The pay button is now a signed link. Pressing it creates the client's account in the background, filled in with everything they've just typed. No extra screen, no password to invent. They just pay.
+So it went. The pay button is now a signed link. Pressing it creates the client's account in the background, filled in with everything they've just typed. No extra screen, no password to invent. They already gave their email in the sign-up, and that's where their confirmation goes anyway. So the account needs nothing more from them. They just pay.
 
 And when they come back? Still no password. They sign in with a link or a six-digit code sent to their email.
 
