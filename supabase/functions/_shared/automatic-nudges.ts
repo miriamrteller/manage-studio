@@ -84,7 +84,7 @@ async function loadTenants(service: Service, ids: string[]): Promise<Map<string,
   if (ids.length === 0) return new Map();
   const { data, error } = await service
     .from("tenants")
-    .select(`${AUTOMATIC_EMAIL_TENANT_COLUMNS}, early_features, email_texts`)
+    .select(`${AUTOMATIC_EMAIL_TENANT_COLUMNS}, early_features`)
     .in("id", [...new Set(ids)]);
   if (error) throw new Error(`tenants: ${error.message}`);
   return new Map(((data ?? []) as unknown as NudgeTenant[]).map((t) => [t.id, t]));

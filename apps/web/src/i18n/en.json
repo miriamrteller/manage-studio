@@ -1292,7 +1292,15 @@
         "appointment_reminder": "Appointment reminder",
         "appointment_reminder_hint": "The day before an appointment booked online, with the time, the place and a \"Change or cancel\" button. Not sent to inactive clients.",
         "most_paid_line": "\"Most families have already paid\"",
-        "most_paid_line_hint": "Added to the 1st and 2nd reminder for an unpaid class place, only when at least 5 people are in the class and more than half have paid."
+        "most_paid_line_hint": "Added to the 1st and 2nd reminder for an unpaid class place, only when at least 5 people are in the class and more than half have paid.",
+        "unpaid_reminder": "Unpaid class place reminders",
+        "unpaid_reminder_hint": "Sent when a class place is still unpaid. What happens to the place stays in the email as it is.",
+        "card_renewal": "Monthly card payment did not go through",
+        "card_renewal_hint": "Sent when a monthly card payment fails. The retry date and what happens next stay in the email as they are.",
+        "payment_due_reminder": "Project payment reminders",
+        "payment_due_reminder_hint": "Sent when a project payment is due or overdue. The amount, the date and the Pay button stay as they are.",
+        "payment_proof_reminder": "Payment screenshot reminders",
+        "payment_proof_reminder_hint": "Sent after an order paid by Bit or bank transfer when no screenshot has been added yet."
       }
     },
     "students": {
@@ -6615,7 +6623,13 @@
     "hint_quote_nudge": "Write your own words. The greeting with their name, the quote details, the total and the button are added for you.",
     "hint_appointment_reminder": "Write your own words. The greeting with their name, the date, the time, the place and the Change or cancel button are added for you.",
     "hint_most_paid_line": "This one line is added after our reminder text. It is only added when it is true for that class.",
-    "automatic_note": "Saved when you press Save, and used every time this email is sent automatically."
+    "automatic_note": "Saved when you press Save, and used every time this email is sent automatically.",
+    "hint_locked_consequence": "Write your own words. The greeting with their name, the amounts, the dates, the button and what happens to the place or payment are added for you.",
+    "hint_booking_confirmed": "Write your own words. The greeting with their name and the booking details are added for you.",
+    "hint_shoot_reminder": "Write your own words. The greeting with their name, the date, the time and the place are added for you.",
+    "hint_shoot_thank_you": "Write your own words. The greeting with their name is added for you.",
+    "hint_gallery_ready": "Write your own words. The greeting with their name and the Gallery button are added for you.",
+    "hint_review_request": "Write your own words. The greeting with their name and the review button are added for you."
   },
   "whats_new": {
     "title": "What's new",
@@ -6746,6 +6760,10 @@
       "quote_nudge": {
         "title": "A gentle follow-up on unanswered quotes",
         "body": "If a client hasn't answered a quote after 7 days, they get one polite follow-up. You can switch it off or change the words in Notifications."
+      },
+      "edit_automatic_emails": {
+        "title": "Change the words of your automatic emails",
+        "body": "Payment reminders and project emails now have Edit words in Notifications. Names, dates, amounts and buttons stay as they are."
       }
     }
   },

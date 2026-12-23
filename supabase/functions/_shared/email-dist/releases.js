@@ -54,6 +54,8 @@ export const RELEASES = [
     { id: 'most_paid_line', liveOn: '2026-12-23' },
     { id: 'appointment_reminder', liveOn: '2026-12-23' },
     { id: 'quote_nudge', liveOn: '2026-12-23' },
+    // Edit words for the automatic payment reminders and project emails (owner, 23 Dec 2026).
+    { id: 'edit_automatic_emails', liveOn: '2026-12-23' },
 ];
 /** OpalSwift's own studio always gets new features early (owner, 16 Dec 2026). */
 export const ALWAYS_EARLY_SUBDOMAINS = new Set(['hq']);

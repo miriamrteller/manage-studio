@@ -4431,6 +4431,105 @@ hello@opalswift.com
     "he": ""
   }
 }
+[18]
+{
+  "message": {
+    "en": "Thank you for choosing this class. Just a friendly reminder that the payment hasn't come through yet.",
+    "he": "תודה שבחרתם בחוג. רק תזכורת קטנה: התשלום עדיין לא הגיע אלינו."
+  },
+  "signoff": {
+    "en": "",
+    "he": ""
+  }
+}
+[19]
+{
+  "message": {
+    "en": "This month's payment didn't go through. This often happens when a card is renewed.",
+    "he": "התשלום החודשי לא עבר הפעם. זה קורה לא פעם כשכרטיס מתחדש."
+  },
+  "signoff": {
+    "en": "",
+    "he": ""
+  }
+}
+[20]
+{
+  "message": {
+    "en": "Just a friendly reminder about your payment.",
+    "he": "רק תזכורת קטנה לגבי התשלום שלכם."
+  },
+  "signoff": {
+    "en": "",
+    "he": ""
+  }
+}
+[21]
+{
+  "message": {
+    "en": "A small reminder about your payment. If you've paid by Bit or bank transfer, could you send us a screenshot of the payment? It helps the studio match it to you.",
+    "he": "תזכורת קטנה לגבי התשלום. אם שילמתם בביט או בהעברה בנקאית, נשמח לקבל צילום מסך של התשלום. כך הסטודיו יוכל לשייך אותו אליכם."
+  },
+  "signoff": {
+    "en": "",
+    "he": ""
+  }
+}
+[22]
+{
+  "message": {
+    "en": "A quick reminder that your booking is in two days.",
+    "he": "תזכורת קצרה: המועד שקבענו בעוד יומיים."
+  },
+  "signoff": {
+    "en": "",
+    "he": ""
+  }
+}
+[23]
+{
+  "message": {
+    "en": "Thank you for choosing us! We'll let you know as soon as everything is ready.",
+    "he": "תודה שבחרתם בנו! נעדכן ברגע שהכול יהיה מוכן."
+  },
+  "signoff": {
+    "en": "",
+    "he": ""
+  }
+}
+[24]
+{
+  "message": {
+    "en": "Your photos are ready! Open your gallery to choose your photos.",
+    "he": "התמונות מוכנות! אפשר לפתוח את הגלריה ולבחור את התמונות שלך."
+  },
+  "signoff": {
+    "en": "",
+    "he": ""
+  }
+}
+[25]
+{
+  "message": {
+    "en": "We hope you enjoyed working with us! If you have a minute, a few words about your experience would mean a lot to us and help others find us.",
+    "he": "מקווים שנהניתם לעבוד איתנו! אם יש לכם דקה, נשמח מאוד לכמה מילים על החוויה. זה עוזר לאחרים למצוא אותנו."
+  },
+  "signoff": {
+    "en": "",
+    "he": ""
+  }
+}
+[26]
+{
+  "message": {
+    "en": "Thank you for accepting the quote. Your booking is confirmed! Payment details will follow in a separate message.",
+    "he": "תודה שאישרת את הצעת המחיר. ההזמנה שלך אושרה! פרטי התשלום יישלחו בהודעה נפרדת."
+  },
+  "signoff": {
+    "en": "",
+    "he": ""
+  }
+}
 
 ===== lead: standard words [he]
 [0]
@@ -4625,6 +4724,105 @@ hello@opalswift.com
   "message": {
     "en": "We wanted to make sure our quote reached you. If it suits you, you can approve it online with the button below. If you have any questions, we'd be glad to answer them.",
     "he": "רצינו לוודא שהצעת המחיר שלנו הגיעה אליכם. אם היא מתאימה לכם, אפשר לאשר אותה באתר בכפתור למטה. אם יש שאלות, נשמח לענות."
+  },
+  "signoff": {
+    "en": "",
+    "he": ""
+  }
+}
+[18]
+{
+  "message": {
+    "en": "Thank you for choosing this class. Just a friendly reminder that the payment hasn't come through yet.",
+    "he": "תודה שבחרתם בחוג. רק תזכורת קטנה: התשלום עדיין לא הגיע אלינו."
+  },
+  "signoff": {
+    "en": "",
+    "he": ""
+  }
+}
+[19]
+{
+  "message": {
+    "en": "This month's payment didn't go through. This often happens when a card is renewed.",
+    "he": "התשלום החודשי לא עבר הפעם. זה קורה לא פעם כשכרטיס מתחדש."
+  },
+  "signoff": {
+    "en": "",
+    "he": ""
+  }
+}
+[20]
+{
+  "message": {
+    "en": "Just a friendly reminder about your payment.",
+    "he": "רק תזכורת קטנה לגבי התשלום שלכם."
+  },
+  "signoff": {
+    "en": "",
+    "he": ""
+  }
+}
+[21]
+{
+  "message": {
+    "en": "A small reminder about your payment. If you've paid by Bit or bank transfer, could you send us a screenshot of the payment? It helps the studio match it to you.",
+    "he": "תזכורת קטנה לגבי התשלום. אם שילמתם בביט או בהעברה בנקאית, נשמח לקבל צילום מסך של התשלום. כך הסטודיו יוכל לשייך אותו אליכם."
+  },
+  "signoff": {
+    "en": "",
+    "he": ""
+  }
+}
+[22]
+{
+  "message": {
+    "en": "A quick reminder that your booking is in two days.",
+    "he": "תזכורת קצרה: המועד שקבענו בעוד יומיים."
+  },
+  "signoff": {
+    "en": "",
+    "he": ""
+  }
+}
+[23]
+{
+  "message": {
+    "en": "Thank you for choosing us! We'll let you know as soon as everything is ready.",
+    "he": "תודה שבחרתם בנו! נעדכן ברגע שהכול יהיה מוכן."
+  },
+  "signoff": {
+    "en": "",
+    "he": ""
+  }
+}
+[24]
+{
+  "message": {
+    "en": "Your photos are ready! Open your gallery to choose your photos.",
+    "he": "התמונות מוכנות! אפשר לפתוח את הגלריה ולבחור את התמונות שלך."
+  },
+  "signoff": {
+    "en": "",
+    "he": ""
+  }
+}
+[25]
+{
+  "message": {
+    "en": "We hope you enjoyed working with us! If you have a minute, a few words about your experience would mean a lot to us and help others find us.",
+    "he": "מקווים שנהניתם לעבוד איתנו! אם יש לכם דקה, נשמח מאוד לכמה מילים על החוויה. זה עוזר לאחרים למצוא אותנו."
+  },
+  "signoff": {
+    "en": "",
+    "he": ""
+  }
+}
+[26]
+{
+  "message": {
+    "en": "Thank you for accepting the quote. Your booking is confirmed! Payment details will follow in a separate message.",
+    "he": "תודה שאישרת את הצעת המחיר. ההזמנה שלך אושרה! פרטי התשלום יישלחו בהודעה נפרדת."
   },
   "signoff": {
     "en": "",

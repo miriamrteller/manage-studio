@@ -3,7 +3,7 @@ import { FEATURES } from '@shared/index';
 import { useHasFeature } from '@/hooks/useHasFeature';
 import { useIsReleased } from '@/features/whats-new/useEarlyFeatures';
 import { useAutomaticEmails } from '@/features/quotes/hooks/useQuotes';
-import { REMINDER_EMAIL_KEYS, type AutomaticEmailKey } from '@/features/quotes/lib/quoteSchemas';
+import { REMINDER_EMAIL_KEYS, WORDS_ONLY_EMAIL_KEYS, type AutomaticEmailKey } from '@/features/quotes/lib/quoteSchemas';
 import { AutomaticEmailWords } from '@/features/email-texts/AutomaticEmailWords';
 import { friendlyError } from '@/lib/userError';
 
@@ -12,6 +12,8 @@ import { friendlyError } from '@/lib/userError';
  * booked online) and the "most families have already paid" line in unpaid-place reminders
  * (owner, 23 Dec 2026, from the blog). Each has a switch (on by default) and its own words.
  * Shown to studios that take online bookings / run classes, once each has reached the studio.
+ * Then the payment reminders with no switch: only their words can be changed (Edit words,
+ * owner 23 Dec 2026); what happens to a place or a payment stays locked in the email.
  */
 export function ReminderEmailSettings() {
   const { t } = useTranslation();
@@ -24,7 +26,14 @@ export function ReminderEmailSettings() {
     most_paid_line: isReleased('most_paid_line') && hasFeature(FEATURES.offerings.enrollment),
   };
   const keys = REMINDER_EMAIL_KEYS.filter((key) => shown[key]);
-  if (keys.length === 0) return null;
+  const wordsShown: Record<(typeof WORDS_ONLY_EMAIL_KEYS)[number], boolean> = {
+    unpaid_reminder: hasFeature(FEATURES.offerings.enrollment),
+    card_renewal: hasFeature(FEATURES.billing.recurring),
+    payment_due_reminder: hasFeature(FEATURES.billing.quotes),
+    payment_proof_reminder: true,
+  };
+  const wordKeys = isReleased('edit_automatic_emails') ? WORDS_ONLY_EMAIL_KEYS.filter((key) => wordsShown[key]) : [];
+  if (keys.length === 0 && wordKeys.length === 0) return null;
 
   return (
     <section aria-labelledby="reminder-emails-heading" className="card p-4 space-y-3">
@@ -55,6 +64,13 @@ export function ReminderEmailSettings() {
                 </p>
                 {settings[key] && <AutomaticEmailWords emailKey={key as 'appointment_reminder' | 'most_paid_line'} hint={t(`email_texts.hint_${key}`)} />}
               </div>
+            </li>
+          ))}
+          {wordKeys.map((key) => (
+            <li key={key} className="ps-7">
+              <p className="text-sm font-medium">{t(`pages.notifications.standard_reminders.${key}`)}</p>
+              <p className="text-xs text-muted-foreground">{t(`pages.notifications.standard_reminders.${key}_hint`)}</p>
+              <AutomaticEmailWords emailKey={key} hint={t('email_texts.hint_locked_consequence')} />
             </li>
           ))}
         </ul>
