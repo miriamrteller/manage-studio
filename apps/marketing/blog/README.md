@@ -3,7 +3,8 @@
 Articles for opalswift.com/blog (Hebrew) and opalswift.com/en/blog (English).
 `scripts/build-blog.mjs` turns them into pages at deploy time. An article goes
 live on the first deploy after its publish time, and a scheduled deploy runs
-just after 08:00 and 18:00 Israel time. Nothing here is on the site until its
+just after 08:00 and 18:00 Israel time (plus catch-up runs) and publishes any
+due article the live site is missing. Nothing here is on the site until its
 time has come.
 
 ## One article = one folder
