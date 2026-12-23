@@ -327,7 +327,8 @@
             "class_morning": "נתראה!",
             "no_class": "נתראה בשיעור הבא!",
             "enrolment_confirmation": "לשאלות, צרו קשר.",
-            "appointment_confirmation": "לשאלות, צרו קשר."
+            "appointment_confirmation": "לשאלות, צרו קשר.",
+            "form_reminder": "תזכורת קטנה לגבי הטופס. הסטודיו רק צריך אותו חתום, וזה לוקח דקה."
         },
         "greeting_named": "שלום {name},",
         "greeting": "שלום,",

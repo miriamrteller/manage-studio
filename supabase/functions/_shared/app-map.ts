@@ -7392,12 +7392,14 @@ export const APP_PAGES: Record<string, AppPage> = {
      "Reminders and confirmations",
      "Sent for you automatically, in your client's language. Switch off any you don't want, or change their words.",
      "Your words go in place of \"Please contact us if you have any questions.\" The booking details, the payment and the form button are added for you.",
+     "Write your own words. The greeting, the class, the deadline, the Sign button and the \"Already signed?\" line are added for you.",
      "Write your own words. The greeting with their name, the amounts, the dates, the button and what happens to the place or payment are added for you."
     ],
     "he": [
      "תזכורות ואישורים",
      "נשלחות בשבילכם אוטומטית, בשפה של הלקוח. אפשר לכבות כל אחת או לשנות את הנוסח.",
      "המילים שלכם יופיעו במקום \"לשאלות, צרו קשר.\" פרטי ההזמנה, התשלום וכפתור הטופס נוספים בשבילכם.",
+     "כתבו במילים שלכם. הפנייה, החוג, המועד, כפתור החתימה והשורה \"כבר חתמתם?\" נוספים בשבילכם.",
      "כתבו במילים שלכם. הפנייה בשם, הסכומים, התאריכים, הכפתור ומה שקורה למקום או לתשלום נוספים בשבילכם."
     ]
    },

@@ -12,7 +12,7 @@
  */
 import type { Language } from './i18n/languages.js';
 /** Every email a studio sends by hand that has editable words. */
-export declare const EMAIL_TEXT_KEYS: readonly ["form_link", "class_link", "booking_link", "enrol_reminder", "enrolment_link", "card_link", "waiver_link", "contract_link", "quote", "payment_link", "shop_link", "photos_delivered", "trial_offer", "class_move", "booking_moved", "most_paid_line", "appointment_reminder", "quote_nudge", "unpaid_reminder", "card_renewal", "payment_due_reminder", "payment_proof_reminder", "shoot_reminder", "shoot_thank_you", "gallery_ready", "review_request", "booking_confirmed", "class_morning", "no_class", "enrolment_confirmation", "appointment_confirmation"];
+export declare const EMAIL_TEXT_KEYS: readonly ["form_link", "class_link", "booking_link", "enrol_reminder", "enrolment_link", "card_link", "waiver_link", "contract_link", "quote", "payment_link", "shop_link", "photos_delivered", "trial_offer", "class_move", "booking_moved", "most_paid_line", "appointment_reminder", "quote_nudge", "unpaid_reminder", "card_renewal", "payment_due_reminder", "payment_proof_reminder", "shoot_reminder", "shoot_thank_you", "gallery_ready", "review_request", "booking_confirmed", "class_morning", "no_class", "enrolment_confirmation", "appointment_confirmation", "form_reminder"];
 export type EmailTextKey = (typeof EMAIL_TEXT_KEYS)[number];
 /** One piece of text in both languages. */
 export interface EmailWords {

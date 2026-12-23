@@ -325,7 +325,8 @@
       "class_morning": "See you soon!",
       "no_class": "See you at the next class!",
       "enrolment_confirmation": "Please contact us if you have any questions.",
-      "appointment_confirmation": "Please contact us if you have any questions."
+      "appointment_confirmation": "Please contact us if you have any questions.",
+      "form_reminder": "A quick reminder about the form. The studio just needs it signed, and it only takes a minute."
     },
     "greeting_named": "Hello {name},",
     "greeting": "Hello,",
