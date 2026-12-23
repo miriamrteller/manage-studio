@@ -19,8 +19,31 @@ OpalSwift (manage-studio): React app in `apps/web`, Supabase in `supabase/`, sha
 
 - **Single source of truth.** Every value is stored once and every rule (prices, amounts, formatting) is written once, in `packages/shared`, and used from there. See `docs/architecture/SINGLE-SOURCE-OF-TRUTH.md`; `single-source-of-truth.test.ts` guards it.
 
+## Bug fixes (owner, 23 Dec 2026)
+
+**Order, for every bug:** the fix with its own test, then green PR checks, then merge, then the full regression on `main` (manual CI run) straight after, then the prevention PR. Missing prevention never holds up a fix.
+
+**A fix is held only if it causes a new bug that is as bad as the old one, or worse.** A less serious new bug doesn't hold it: log it and fix it straight after. Compare the two on this scale:
+
+1. **Critical:** money is wrong or lost, data is lost, private data is shown to the wrong person, or people can't sign in, book or pay.
+2. **High:** a main flow is broken for a studio or its clients, with no way round it.
+3. **Medium:** something is wrong or missing, but there is a way round it.
+4. **Low:** wording, looks, or something rarely used.
+
+**Prevention PR (straight after the fix):**
+- Say why the bug wasn't caught.
+- Add a check that catches that *kind* of bug, not only this one case. Prefer one broad check (a source guard test, an invariant in `supabase/invariants/`, a pipeline assertion) over many narrow tests, and keep CI time low.
+- Look for the same mistake elsewhere in the code, and fix or list what you find.
+
+**Bug loops (this fix brings back that bug):**
+- Every bug fix keeps a permanent test, named after its bug or issue. Nobody deletes or loosens such a test to get another fix through. CI warns when a PR deletes a test file or skips a test, and asks for the reason in the PR.
+- If a fix makes an earlier bug's test fail, that's a loop. Stop patching after the first time round, and link the two issues.
+- Meanwhile, leave the less harmful of the two bugs live (use the scale above).
+- Find the shared cause, usually one rule held in two places, and put in one fix that passes both tests together.
+- If both can't be right, it's a product choice: send it to the coordinator in plain words for the owner to decide.
+
 ## Pipeline rules
 
 - **Run `pnpm check:push` before every push.** It runs, for what the branch changes, the CI checks that most often failed on PRs (unit tests, lint, types, verify:env, actionlint, migration order, the app map, the Edge Function limit) in about two minutes. Fix what it reports, then push once.
-- **Edge Functions are capped at 100 per project** (Supabase Free plan; limit kept in `scripts/ci/edge-function-limit.mjs`). PR CI fails over the limit. Add a function only when there is a free place, or fold it into an existing one.
+- **Edge Functions are capped at 99 per project.** Supabase documents 100 on the Free plan, but it refused a deploy at exactly 100. The limit is kept in `scripts/ci/edge-function-limit.mjs`, and PR CI fails at 100. Add a function only when there is a free place, or fold it into an existing one.
 - **Never set a shared secret by hand in one place.** A secret with copies in more than one place (Supabase, Cloudflare workers/Pages, GitHub, the DB) changes only through its pipeline rotation, which sets and verifies every copy. List and rotations: `docs/deployment/SHARED-SECRETS.md`.

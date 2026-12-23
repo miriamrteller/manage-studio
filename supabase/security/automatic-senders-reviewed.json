@@ -1,0 +1,23 @@
+{
+  "_about": "Every scheduled Edge Function (one that calls rejectUnlessCron) must be listed here. Owner rule 22 Dec 2026: automatic reminders go only to active people (personGetsReminders, packages/shared/src/personStatus.ts). Guarded by apps/web/src/__tests__/automatic-senders-guard.test.ts. A new scheduled function fails that test until it is added to one of the lists below.",
+  "uses_active_person_rule": [
+    "expire-scheduling-holds",
+    "run-auto-emails",
+    "run-enrolment-payment-dunning",
+    "run-platform-billing"
+  ],
+  "not_a_client_reminder": {
+    "check-invoicing-auth": "Checks the studio's invoicing connection; emails nobody.",
+    "check-missing-documents": "Alerts studio admins about payments without a tax document.",
+    "issue-document": "Issues the tax document for a payment that was actually made.",
+    "run-idea-steps": "Studio ideas: emails the studio and the owner, never clients.",
+    "run-lead-followup-digest": "One digest to studio admins about leads to follow up."
+  },
+  "to_review": {
+    "run-class-reminders": "Morning class reminder and no-class notice to enrolled families. Not yet checked whether an inactive pupil with a current place is skipped.",
+    "run-job-payment-reminders": "Project and booking payment reminders. Waits for the owner's debt-reminder choice (inactive-client-reminders).",
+    "run-monthly-billing": "Monthly class fees. Not yet checked whether an inactive pupil's plan is skipped.",
+    "run-shoot-emails": "Photographer shoot reminder, thank-you, gallery and review emails. Not yet checked for inactive clients.",
+    "send-waiver-reminder": "Form and health declaration reminders before a class starts. Not yet checked for inactive pupils."
+  }
+}
