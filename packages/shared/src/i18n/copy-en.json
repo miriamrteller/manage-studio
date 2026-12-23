@@ -176,7 +176,8 @@
     "no_class_subject": "No class on {day}",
     "no_class_named": "Just so you know, there's no class for {names} on {day}.",
     "no_class_subject_named": "No class for {names} on {day}",
-    "no_class_closing": "See you at the next class!"
+    "no_class_closing": "See you at the next class!",
+    "no_class_closing_last": "Thank you, and enjoy the break!"
   },
   "trial": {
     "when_today": "today, {day}, at {time}",

@@ -18,6 +18,7 @@ import {
 import {
   familyMorningReminderEmail,
   familyNoClassEmail,
+  hasClassAfter,
 } from '../../../../supabase/functions/_shared/class-reminders.ts';
 import { WORDED_AUTOMATIC_EMAIL_KEYS, WORDS_ONLY_EMAIL_KEYS } from '@/features/quotes/lib/quoteSchemas';
 import en from '@/i18n/en.json';
@@ -158,5 +159,33 @@ describe('class morning and no-class emails', () => {
     expect(none).toContain('Enjoy the break!');
     expect(none).toContain('Noa');
     expect(none).toContain('Ballet');
+  });
+});
+
+describe('no-class notice when it is the season\'s last class', () => {
+  const offering = {
+    id: 'o', name: 'Ballet', day_of_week: 3, start_time: '16:30:00', end_time: '17:15:00',
+    location: null, season_start: '2026-09-01', season_end: '2027-06-30',
+  };
+  const never = () => false;
+
+  it('knows whether the class meets again after the day off', () => {
+    expect(hasClassAfter(offering, '2027-06-23', [], never)).toBe(true); // 30 June is still a Wednesday in season
+    expect(hasClassAfter(offering, '2027-06-30', [], never)).toBe(false); // the last Wednesday
+    expect(hasClassAfter(offering, '2027-06-23', [], (d) => d === '2027-06-30')).toBe(false); // the last one is off too
+    expect(hasClassAfter(offering, '2027-06-30', [{ offering_id: 'o', session_date: '2027-07-02', start_time: '10:00:00', end_time: '11:00:00' }], never)).toBe(true);
+    expect(hasClassAfter({ ...offering, season_end: null }, '2027-06-30', [], never)).toBe(true);
+  });
+
+  it('does not say "see you at the next class" when there is none', () => {
+    const base = {
+      lang: 'en' as const, parentName: 'Dana', date: '2027-06-30', studio: 'Studio',
+      classes: [{ studentName: 'Noa', className: 'Ballet', startTime: '16:30:00', endTime: null, location: null }],
+    };
+    const last = familyNoClassEmail({ ...base, noNextClass: true }).body;
+    expect(last).not.toContain('next class');
+    expect(last).toContain('Thank you, and enjoy the break!');
+    expect(familyNoClassEmail({ ...base, lang: 'he', noNextClass: true }).body).toContain('תודה, ותיהנו מהחופשה!');
+    expect(familyNoClassEmail(base).body).toContain('See you at the next class!');
   });
 });

@@ -178,7 +178,8 @@
     "no_class_subject": "אין שיעור ב{day}",
     "no_class_named": "לידיעתכם, ב{day} אין שיעור {names}.",
     "no_class_subject_named": "אין שיעור {names} ב{day}",
-    "no_class_closing": "נתראה בשיעור הבא!"
+    "no_class_closing": "נתראה בשיעור הבא!",
+    "no_class_closing_last": "תודה, ותיהנו מהחופשה!"
   },
   "trial": {
     "when_today": "היום, {day}, {time}",
