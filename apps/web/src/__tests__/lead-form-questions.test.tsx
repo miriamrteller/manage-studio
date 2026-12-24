@@ -247,7 +247,7 @@ describe('public form with questions', () => {
 describe('Settings editor', () => {
   it('turns on a ready-made question, adds a custom one and saves both', async () => {
     wrap(<LeadFormSettings />);
-    fireEvent.click(await screen.findByLabelText("Child's name"));
+    fireEvent.click(await screen.findByRole('checkbox', { name: "Child's name" }));
     fireEvent.click(screen.getByRole('button', { name: 'settings.lead_form.add' }));
     fireEvent.change(screen.getByLabelText('settings.lead_form.label_en'), { target: { value: 'Any allergies?' } });
     fireEvent.click(screen.getByRole('button', { name: 'common.save' }));

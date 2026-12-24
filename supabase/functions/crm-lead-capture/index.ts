@@ -28,6 +28,7 @@ import {
   formQuestions,
   leadFormIsOpen,
   leadFormKindFor,
+  missingBuiltins,
   parseLeadFormConfig,
   questionsForForm,
   validateLeadAnswers,
@@ -335,8 +336,11 @@ Deno.serve(withMonitoring("crm-lead-capture", async (req) => {
       ? allQuestions.map((q) => ({ ...q, required: false }))
       : questionsForForm(allQuestions, namedForm ? namedForm.question_keys : closedFormKeys);
     const checked = validateLeadAnswers(questions, payload.answers ?? {});
-    if (!checked.ok) {
-      return json({ error: "invalid_answers", fields: checked.invalid }, 400);
+    // Phone or message the studio made required (Lead forms > Edit form). Not for a
+    // deleted form: we can't know what it showed.
+    const missing = unknownForm ? [] : missingBuiltins(formConfig, { phone: payload.phone, message: payload.message });
+    if (!checked.ok || missing.length > 0) {
+      return json({ error: "invalid_answers", fields: [...missing, ...checked.invalid] }, 400);
     }
 
     const email = nonEmpty(payload.email)?.toLowerCase() ?? null;
