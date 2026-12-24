@@ -6434,6 +6434,21 @@
     "confirm": "Confirm: I'll pay this way",
     "confirmed": "Thank you. The studio knows you will {{how}}.",
     "next": "The studio records your payment once it arrives.",
+    "done": {
+      "title_order": "Your order is confirmed",
+      "title_all": "All done",
+      "title_in": "Your order is in",
+      "title_almost": "Almost done",
+      "sent": "We've got your payment screenshot. There's nothing more you need to do.",
+      "promised": "You told the studio you'll pay {{how}}. There's nothing more to do here.",
+      "to_send": "One step left: once you've paid {{how}}, please send a screenshot of the payment.",
+      "next_title": "What happens next",
+      "left_title": "One thing left",
+      "todo_title": "Still to do",
+      "pay_them": "Pay the studio {{price}} {{how}}.",
+      "pay_and_send": "Pay {{price}} {{how}}, then send the screenshot here.",
+      "change_way": "Choose a different way"
+    },
     "errors": {
       "proof_not_image": "Please choose a picture (PNG, JPEG or WebP).",
       "proof_too_big": "This picture is too big. Please choose one under 5 MB.",
