@@ -8,6 +8,8 @@ import { sendShootRequestQuote } from '@/features/quotes/services/sendShootReque
 import { useConvertLead, useJobPackages } from '../hooks/useJobs';
 import { fromDateTimeLocal } from '../lib/jobStatus';
 import { PackageSelect } from './PackageSelect';
+import { suggestPackage } from '../lib/suggestPackage';
+import { formatCalendarDay, localeFor } from '@shared/format';
 import { friendlyError } from '@/lib/userError';
 
 interface ConvertLeadPanelProps {
@@ -21,7 +23,17 @@ interface ConvertLeadPanelProps {
   eventDate?: string | null;
   /** A shoot request (package + day from the Book page): worded as Confirm. */
   confirming?: boolean;
+  /** What the enquiry said it is about ("Family session"), shown and used to pick the package. */
+  interest?: string | null;
+  /** Everything else the enquiry said, also used to pick the package. */
+  hintTexts?: ReadonlyArray<string>;
   onClose: () => void;
+}
+
+/** An enquiry's date as people read it ("10 Feb 2027"), not "2027-02-10". */
+function formatEnquiryDate(eventDate: string, language: string): string {
+  const day = /^\d{4}-\d{2}-\d{2}/.exec(eventDate.trim())?.[0];
+  return day ? formatCalendarDay(day, localeFor(language)) : eventDate;
 }
 
 /** An enquiry's event date (YYYY-MM-DD) as a datetime-local value at 10:00; anything else stays blank. */
@@ -153,9 +165,11 @@ export function ConvertLeadPanel({
   defaultLocation,
   eventDate,
   confirming = false,
+  interest,
+  hintTexts = [],
   onClose,
 }: ConvertLeadPanelProps) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const { labels } = useEntityLabels();
   const packagesQuery = useJobPackages();
   const { send, busy } = useSendLeadQuote();
@@ -164,11 +178,14 @@ export function ConvertLeadPanel({
   const [startsAt, setStartsAt] = useState(() => eventDateToLocal(eventDate));
   const [location, setLocation] = useState(defaultLocation ?? '');
 
-  // No package picked yet: start from the studio's first one (still editable), so the button is never stuck.
-  const firstPackageId = packagesQuery.data?.[0]?.id ?? '';
+  // No package named: the one package the enquiry's words match, else "Select" (never the studio's
+  // first package, which sent a family session enquiry a bar mitzvah quote).
+  const suggested = packagesQuery.data
+    ? suggestPackage(packagesQuery.data, { offeringId: defaultOfferingId, texts: [interest, ...hintTexts] })
+    : null;
   useEffect(() => {
-    if (firstPackageId) setOfferingId((current) => current || firstPackageId);
-  }, [firstPackageId]);
+    if (suggested) setOfferingId((current) => current || suggested);
+  }, [suggested]);
 
   // No location from the enquiry: use the package's own, when it has one.
   const packageLocation = (packagesQuery.data ?? []).find((p) => p.id === offeringId)?.location ?? '';
@@ -206,6 +223,11 @@ export function ConvertLeadPanel({
           onChange={setOfferingId}
           required
         />
+        {interest && (
+          <p className="text-xs text-muted-foreground mt-1 sm:col-span-3 sm:order-last" dir="auto">
+            {t('pages.crm.leads.from_enquiry', { what: interest })}
+          </p>
+        )}
         <div>
           <label htmlFor={`convert-starts-${leadId}`} className="block text-sm font-medium mb-1">
             {t('pages.jobs.starts_at')}
@@ -220,7 +242,7 @@ export function ConvertLeadPanel({
           />
           {eventDate && (
             <p id={`convert-starts-hint-${leadId}`} className="text-xs text-muted-foreground mt-1">
-              {t('pages.crm.leads.event_date_hint', { date: eventDate })}
+              {t('pages.crm.leads.event_date_hint', { date: formatEnquiryDate(eventDate, i18n.language) })}
             </p>
           )}
         </div>

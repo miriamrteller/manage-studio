@@ -4,6 +4,7 @@
  * Actions in the Get leads panel tick steps through markFirstLeadsStep; the
  * test enquiry ticks itself once the studio has any lead.
  */
+import { localStore } from '@/lib/browserStorage';
 export const FIRST_LEADS_STEPS = ['share_link', 'instagram', 'poster', 'test_enquiry', 'website'] as const;
 export type FirstLeadsStep = (typeof FIRST_LEADS_STEPS)[number];
 /** Optional: not counted in progress (most studios have no website). */
@@ -20,7 +21,7 @@ const key = (tenantId: string) => `first-leads:${tenantId}`;
 export function loadFirstLeads(tenantId: string | undefined): FirstLeadsState {
   if (!tenantId) return { done: [], hidden: false };
   try {
-    const raw = window.localStorage.getItem(key(tenantId));
+    const raw = localStore.getItem(key(tenantId));
     if (raw) {
       const parsed = JSON.parse(raw) as Partial<FirstLeadsState>;
       return {
@@ -39,7 +40,7 @@ export function loadFirstLeads(tenantId: string | undefined): FirstLeadsState {
 export function saveFirstLeads(tenantId: string | undefined, state: FirstLeadsState): void {
   if (!tenantId) return;
   try {
-    window.localStorage.setItem(key(tenantId), JSON.stringify(state));
+    localStore.setItem(key(tenantId), JSON.stringify(state));
   } catch {
     /* ignore: the list still works for this visit */
   }

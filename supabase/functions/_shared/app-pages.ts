@@ -174,8 +174,10 @@ function menuParentLabel(path: string, labels: Map<string, string>): string | un
 /**
  * The best pages for a question, best first, at most MAX_PAGES. A page scores for each
  * question word in its name (most) or its wording, rarer words counting more, words in a
- * part shared by many pages counting less. The page the admin is on gets a small nudge, for
- * "what is this page?". Each page comes with the parts whose words match the question first.
+ * part shared by many pages counting less. The page the admin is on is always one of them
+ * (in the last place if it doesn't score among the best): a question is most often about
+ * that page, which once went unanswered because it didn't (13 Dec 2026). Each page comes
+ * with the parts whose words match the question first.
  */
 export function findPages(
   question: string,
@@ -191,7 +193,7 @@ export function findPages(
     return { ...p, name: p.label.toLowerCase(), lines };
   });
   const words = questionWords(question);
-  if (pages.length === 0 || words.length === 0) return [];
+  if (pages.length === 0) return [];
 
   const idf = words.map((forms) => {
     const df = pages.filter((p) => matches(p.name, forms) || p.lines.some((l) => matches(l.text, forms))).length;
@@ -219,29 +221,49 @@ export function findPages(
     return { p, score };
   });
 
-  return scored
+  const best = scored
     .filter((s) => s.score > 0)
     .sort((a, b) => b.score - a.score || a.p.path.localeCompare(b.p.path))
-    .slice(0, MAX_PAGES)
-    .map(({ p }) => {
-      // The words that match the question first, then the page's other words in order, to the budget.
-      const isHit = (l: { text: string }) => words.some((forms) => matches(l.text, forms));
-      const ordered = [...p.lines.filter(isHit), ...p.lines.filter((l) => !isHit(l))];
-      const chosen = new Set<(typeof p.lines)[number]>();
-      let used = 0;
-      for (const l of ordered) {
-        if (used + l.word.length > PAGE_CHARS) continue;
-        chosen.add(l);
-        used += l.word.length + 3;
-      }
-      // Back in the page's own order, under the part each word is in.
-      const parts: FoundPart[] = [];
-      p.parts.forEach((part, partIndex) => {
-        const kept = p.lines.filter((l) => l.partIndex === partIndex && chosen.has(l)).map((l) => l.word);
-        if (kept.length > 0) parts.push({ part: part.part, words: kept });
-      });
-      return { path: p.path, label: p.label, kind: p.kind, parts };
+    .slice(0, MAX_PAGES);
+  const here = currentPage(scored, route);
+  if (here && !best.includes(here)) best.splice(MAX_PAGES - 1, 1, here);
+
+  return best.map(({ p }) => {
+    // The words that match the question first, then the page's other words in order, to the budget.
+    const isHit = (l: { text: string }) => words.some((forms) => matches(l.text, forms));
+    const ordered = [...p.lines.filter(isHit), ...p.lines.filter((l) => !isHit(l))];
+    const chosen = new Set<(typeof p.lines)[number]>();
+    let used = 0;
+    for (const l of ordered) {
+      if (used + l.word.length > PAGE_CHARS) continue;
+      chosen.add(l);
+      used += l.word.length + 3;
+    }
+    // Back in the page's own order, under the part each word is in.
+    const parts: FoundPart[] = [];
+    p.parts.forEach((part, partIndex) => {
+      const kept = p.lines.filter((l) => l.partIndex === partIndex && chosen.has(l)).map((l) => l.word);
+      if (kept.length > 0) parts.push({ part: part.part, words: kept });
     });
+    return { path: p.path, label: p.label, kind: p.kind, parts };
+  });
+}
+
+/**
+ * The page the admin is on, from its address: the page at that address (the best-scoring
+ * tab when several share it, as Settings' tabs do), else the page it was opened from
+ * (/admin/people/<id> → /admin/people). Never Home for an address below it.
+ */
+function currentPage<T extends { p: { path: string }; score: number }>(scored: T[], route?: string | null): T | undefined {
+  if (!route) return undefined;
+  const base = (s: T) => s.p.path.split("?")[0];
+  const start = route.replace(/\/+$/, "") || "/";
+  for (let path = start; path; path = path.slice(0, path.lastIndexOf("/"))) {
+    if (path !== start && path === HOME_PATH) return undefined;
+    const found = scored.filter((s) => base(s) === path).sort((a, b) => b.score - a.score || a.p.path.localeCompare(b.p.path));
+    if (found.length > 0) return found[0];
+  }
+  return undefined;
 }
 
 const PAGE_FOR: Record<PageKind, string> = { admin: "admin", teacher: "teachers", client: "clients" };

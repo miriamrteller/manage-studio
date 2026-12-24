@@ -13,10 +13,12 @@ import { useTenantLegalProfile } from '@/legal/useLegalDocument';
 import queryClient from '@/lib/query-client';
 import {
   canChoosePaymentProvider,
+  cardPaymentOffered,
   invoicingPairsWithPayment,
   isProviderSwitchBlockedError,
   isUnfinishedPaymentProvider,
   jobOnlinePaymentSupported,
+  studioHasCardAccount,
   SWITCH_FREE_PAYMENT_PROVIDERS,
 } from '@shared/providerPairing';
 import { useTenantHasPayment, TENANT_HAS_PAYMENT_QUERY } from '../hooks/useTenantHasPayment';
@@ -28,6 +30,9 @@ import {
 import { friendlyError } from '@/lib/userError';
 
 import { queryKeys } from '@/lib/queryKeys';
+import { useIsReleased } from '@/features/whats-new/useEarlyFeatures';
+import { useStudioCardSwitch } from '@/features/pay-direct/useStudioCardSwitch';
+import { studioCardFactsOf } from '@/features/pay-direct/studioCards';
 export const OFFLINE_PAYMENTS = 'offline';
 /** Every online provider a studio may have stored; `mock` is never offered. */
 export const ONLINE_PAYMENT_PROVIDERS = ['takbull', 'ypay', 'grow', 'icount', 'invoice4u', 'tranzila'] as const;
@@ -104,8 +109,9 @@ export function draftOfflineInstructions(
 export function OfflinePaymentsSettingsForm() {
   const { t } = useTranslation();
   const tenant = useTenant();
+  const isReleased = useIsReleased();
   // Projects (Settings › Business), not the business type: the project pay-link note.
-  const { projects } = useWorkModes();
+  const { projects, classes } = useWorkModes();
   const hasPayment = useTenantHasPayment(tenant?.id);
   const savedProvider = tenant?.payment_provider ?? OFFLINE_PAYMENTS;
   const savedInstructions = tenant?.offline_payment_instructions ?? '';
@@ -156,6 +162,21 @@ export function OfflinePaymentsSettingsForm() {
     setEdited(false);
   }, [savedInstructions]);
 
+  // "Card (online)" (owner yes, 24 Dec 2026; release card_switch): for a studio with a card
+  // account, the tick shows and changes the studio's one card switch, decided by
+  // cardPaymentOffered, so it and Settings › How clients can pay you never disagree.
+  const studioCards = useStudioCardSwitch();
+  const tickFollowsCardSwitch = isReleased('card_switch') && studioHasCardAccount(savedProvider);
+  const cardOn = cardPaymentOffered(studioCardFactsOf(tenant), { kind: 'checkout' });
+  const saveCardSwitch = async (on: boolean) => {
+    try {
+      await studioCards.save(on);
+      setMessage(t('settings.offline_payments.saved'));
+    } catch (err) {
+      setMessage(friendlyError(err, t));
+    }
+  };
+
   const saveMutation = useMutation({
     mutationFn: async () => {
       if (!tenant?.id) throw new Error('Tenant not loaded');
@@ -193,15 +214,28 @@ export function OfflinePaymentsSettingsForm() {
       {locked ? (
         <>
           <div className="flex items-start gap-2 text-sm">
-            <input
-              id="offline-payments-enabled"
-              type="checkbox"
-              className="mt-1"
-              checked={savedOffline}
-              disabled
-              aria-describedby="offline-payments-enabled-hint offline-payments-locked"
-              readOnly
-            />
+            {tickFollowsCardSwitch ? (
+              // The same value as "Card (online)" (cardPaymentOffered): ticked = no card online.
+              // It never changes the provider, so its keys and receipts stay as they are.
+              <input
+                id="offline-payments-enabled"
+                type="checkbox"
+                className="mt-1"
+                checked={!cardOn}
+                onChange={(e) => void saveCardSwitch(!e.target.checked)}
+                aria-describedby="offline-payments-enabled-hint"
+              />
+            ) : (
+              <input
+                id="offline-payments-enabled"
+                type="checkbox"
+                className="mt-1"
+                checked={savedOffline}
+                disabled
+                aria-describedby="offline-payments-enabled-hint offline-payments-locked"
+                readOnly
+              />
+            )}
             <div>
               <label htmlFor="offline-payments-enabled" className="font-medium">
                 {t('settings.offline_payments.enabled_label')}
@@ -281,7 +315,7 @@ export function OfflinePaymentsSettingsForm() {
             </p>
           )}
           <p id="offline-payment-instructions-hint" className="text-xs text-muted-foreground">
-            {t('settings.offline_payments.instructions_hint')}
+            {t(classes ? 'settings.offline_payments.instructions_hint' : 'settings.offline_payments.instructions_hint_general')}
           </p>
           <p className="text-sm rounded-lg border border-border bg-muted/40 px-3 py-2" role="note">
             {t('settings.offline_payments.receipts_note')}

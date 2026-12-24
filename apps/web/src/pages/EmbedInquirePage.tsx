@@ -6,6 +6,7 @@ import { StudioHostGate } from '@/layouts/StudioHostGate';
 import { InquiryForm } from '@/features/crm/components/InquiryForm';
 import { readEmbedLanguage } from '@/features/crm/lib/inquiryTags';
 import NamedFormPage from './NamedFormPage';
+import { localStore } from '@/lib/browserStorage';
 
 /**
  * /embed/inquire — the enquiry form alone, for an <iframe> on the studio's own
@@ -57,7 +58,7 @@ function EmbedLanguage({ children }: { children: ReactNode }) {
     const lang = readEmbedLanguage(searchParams);
     if (!lang) return null;
     try {
-      localStorage.setItem('language', lang);
+      localStore.setItem('language', lang);
     } catch {
       // ignore
     }

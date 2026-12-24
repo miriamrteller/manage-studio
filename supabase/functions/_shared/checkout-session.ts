@@ -40,6 +40,8 @@ export interface ResolvedCheckoutSession {
     payment_provider: string;
     payment_provider_public_key: string | null;
     offline_payment_instructions: string | null;
+    /** Settings > Online payments > "Card (online)" (tenants.takes_cards). */
+    takes_cards: boolean;
   };
   offering: {
     id: string;
@@ -156,7 +158,7 @@ export async function resolveCheckoutSession(
 
   const { data: tenant, error: tenantError } = await service
     .from("tenants")
-    .select("currency, payment_provider, payment_provider_public_key, offline_payment_instructions")
+    .select("currency, payment_provider, payment_provider_public_key, offline_payment_instructions, takes_cards")
     .eq("id", tenantId)
     .single();
 
@@ -297,6 +299,7 @@ export async function resolveCheckoutSession(
         payment_provider_public_key: tenant.payment_provider_public_key as string | null,
         offline_payment_instructions:
           (tenant.offline_payment_instructions as string | null) ?? null,
+        takes_cards: tenant.takes_cards !== false,
       },
       offering: {
         id: offering.id as string,

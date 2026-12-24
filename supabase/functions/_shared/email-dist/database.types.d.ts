@@ -521,6 +521,7 @@ export type Database = {
                     billing_account_id: string | null;
                     created_at: string;
                     engagement_id: string;
+                    first_failed_at: string | null;
                     id: string;
                     last_attempt_at: string | null;
                     last_error: string | null;
@@ -539,6 +540,7 @@ export type Database = {
                     billing_account_id?: string | null;
                     created_at?: string;
                     engagement_id: string;
+                    first_failed_at?: string | null;
                     id?: string;
                     last_attempt_at?: string | null;
                     last_error?: string | null;
@@ -557,6 +559,7 @@ export type Database = {
                     billing_account_id?: string | null;
                     created_at?: string;
                     engagement_id?: string;
+                    first_failed_at?: string | null;
                     id?: string;
                     last_attempt_at?: string | null;
                     last_error?: string | null;
@@ -1305,6 +1308,42 @@ export type Database = {
                     }
                 ];
             };
+            client_known_names: {
+                Row: {
+                    created_at: string;
+                    name_key: string;
+                    person_id: string;
+                    tenant_id: string;
+                };
+                Insert: {
+                    created_at?: string;
+                    name_key: string;
+                    person_id: string;
+                    tenant_id: string;
+                };
+                Update: {
+                    created_at?: string;
+                    name_key?: string;
+                    person_id?: string;
+                    tenant_id?: string;
+                };
+                Relationships: [
+                    {
+                        foreignKeyName: "client_known_names_person_id_fkey";
+                        columns: ["person_id"];
+                        isOneToOne: false;
+                        referencedRelation: "people";
+                        referencedColumns: ["id"];
+                    },
+                    {
+                        foreignKeyName: "client_known_names_tenant_id_fkey";
+                        columns: ["tenant_id"];
+                        isOneToOne: false;
+                        referencedRelation: "tenants";
+                        referencedColumns: ["id"];
+                    }
+                ];
+            };
             client_payment_proofs: {
                 Row: {
                     created_at: string;
@@ -1312,11 +1351,13 @@ export type Database = {
                     id: string;
                     pay_method: string | null;
                     payment_request_id: string | null;
+                    proof_from_other_address: boolean;
                     proof_path: string | null;
                     proof_reminded_at: string | null;
                     proof_reminders_sent: number;
                     proof_requested: boolean;
                     proof_sent_at: string | null;
+                    proof_source: string;
                     tenant_id: string;
                     updated_at: string;
                 };
@@ -1326,11 +1367,13 @@ export type Database = {
                     id?: string;
                     pay_method?: string | null;
                     payment_request_id?: string | null;
+                    proof_from_other_address?: boolean;
                     proof_path?: string | null;
                     proof_reminded_at?: string | null;
                     proof_reminders_sent?: number;
                     proof_requested?: boolean;
                     proof_sent_at?: string | null;
+                    proof_source?: string;
                     tenant_id: string;
                     updated_at?: string;
                 };
@@ -1340,11 +1383,13 @@ export type Database = {
                     id?: string;
                     pay_method?: string | null;
                     payment_request_id?: string | null;
+                    proof_from_other_address?: boolean;
                     proof_path?: string | null;
                     proof_reminded_at?: string | null;
                     proof_reminders_sent?: number;
                     proof_requested?: boolean;
                     proof_sent_at?: string | null;
+                    proof_source?: string;
                     tenant_id?: string;
                     updated_at?: string;
                 };
@@ -1423,6 +1468,41 @@ export type Database = {
                         columns: ["user_profile_id"];
                         isOneToOne: false;
                         referencedRelation: "user_profiles";
+                        referencedColumns: ["id"];
+                    }
+                ];
+            };
+            client_sources: {
+                Row: {
+                    channel: string | null;
+                    created_at: string;
+                    hidden: boolean;
+                    id: string;
+                    name: string | null;
+                    tenant_id: string;
+                };
+                Insert: {
+                    channel?: string | null;
+                    created_at?: string;
+                    hidden?: boolean;
+                    id?: string;
+                    name?: string | null;
+                    tenant_id: string;
+                };
+                Update: {
+                    channel?: string | null;
+                    created_at?: string;
+                    hidden?: boolean;
+                    id?: string;
+                    name?: string | null;
+                    tenant_id?: string;
+                };
+                Relationships: [
+                    {
+                        foreignKeyName: "client_sources_tenant_id_fkey";
+                        columns: ["tenant_id"];
+                        isOneToOne: false;
+                        referencedRelation: "tenants";
                         referencedColumns: ["id"];
                     }
                 ];
@@ -1744,6 +1824,87 @@ export type Database = {
                     },
                     {
                         foreignKeyName: "document_queue_tenant_id_fkey";
+                        columns: ["tenant_id"];
+                        isOneToOne: false;
+                        referencedRelation: "tenants";
+                        referencedColumns: ["id"];
+                    }
+                ];
+            };
+            email_reply_addresses: {
+                Row: {
+                    created_at: string;
+                    engagement_id: string | null;
+                    payment_request_id: string | null;
+                    tenant_id: string;
+                    token: string;
+                };
+                Insert: {
+                    created_at?: string;
+                    engagement_id?: string | null;
+                    payment_request_id?: string | null;
+                    tenant_id: string;
+                    token: string;
+                };
+                Update: {
+                    created_at?: string;
+                    engagement_id?: string | null;
+                    payment_request_id?: string | null;
+                    tenant_id?: string;
+                    token?: string;
+                };
+                Relationships: [
+                    {
+                        foreignKeyName: "email_reply_addresses_engagement_id_fkey";
+                        columns: ["engagement_id"];
+                        isOneToOne: false;
+                        referencedRelation: "engagements";
+                        referencedColumns: ["id"];
+                    },
+                    {
+                        foreignKeyName: "email_reply_addresses_payment_request_id_fkey";
+                        columns: ["payment_request_id"];
+                        isOneToOne: false;
+                        referencedRelation: "job_payment_requests";
+                        referencedColumns: ["id"];
+                    },
+                    {
+                        foreignKeyName: "email_reply_addresses_tenant_id_fkey";
+                        columns: ["tenant_id"];
+                        isOneToOne: false;
+                        referencedRelation: "tenants";
+                        referencedColumns: ["id"];
+                    }
+                ];
+            };
+            email_reply_relays: {
+                Row: {
+                    attempts: number;
+                    created_at: string;
+                    id: string;
+                    message_id: string;
+                    payload: Json;
+                    tenant_id: string;
+                };
+                Insert: {
+                    attempts?: number;
+                    created_at?: string;
+                    id?: string;
+                    message_id: string;
+                    payload: Json;
+                    tenant_id: string;
+                };
+                Update: {
+                    attempts?: number;
+                    created_at?: string;
+                    id?: string;
+                    message_id?: string;
+                    payload?: Json;
+                    tenant_id?: string;
+                };
+                Relationships: [
+                    {
+                        foreignKeyName: "email_reply_relays_tenant_id_fkey";
                         columns: ["tenant_id"];
                         isOneToOne: false;
                         referencedRelation: "tenants";
@@ -2392,6 +2553,187 @@ export type Database = {
                     }
                 ];
             };
+            import_sheet_batches: {
+                Row: {
+                    batch_id: string;
+                    batch_kind: string;
+                    created_at: string;
+                    sheet_id: string;
+                    tab_name: string | null;
+                    tenant_id: string;
+                };
+                Insert: {
+                    batch_id: string;
+                    batch_kind: string;
+                    created_at?: string;
+                    sheet_id: string;
+                    tab_name?: string | null;
+                    tenant_id: string;
+                };
+                Update: {
+                    batch_id?: string;
+                    batch_kind?: string;
+                    created_at?: string;
+                    sheet_id?: string;
+                    tab_name?: string | null;
+                    tenant_id?: string;
+                };
+                Relationships: [
+                    {
+                        foreignKeyName: "import_sheet_batches_sheet_id_fkey";
+                        columns: ["sheet_id"];
+                        isOneToOne: false;
+                        referencedRelation: "import_sheets";
+                        referencedColumns: ["id"];
+                    },
+                    {
+                        foreignKeyName: "import_sheet_batches_tenant_id_fkey";
+                        columns: ["tenant_id"];
+                        isOneToOne: false;
+                        referencedRelation: "tenants";
+                        referencedColumns: ["id"];
+                    }
+                ];
+            };
+            import_sheets: {
+                Row: {
+                    content_type: string | null;
+                    file_name: string;
+                    file_path: string;
+                    fingerprint: string;
+                    id: string;
+                    kind: string;
+                    last_import_at: string | null;
+                    last_result: Json | null;
+                    last_used_at: string;
+                    replaced_at: string | null;
+                    size_bytes: number;
+                    tab_mappings: Json;
+                    tenant_id: string;
+                    uploaded_at: string;
+                    uploaded_by: string | null;
+                };
+                Insert: {
+                    content_type?: string | null;
+                    file_name: string;
+                    file_path: string;
+                    fingerprint: string;
+                    id?: string;
+                    kind: string;
+                    last_import_at?: string | null;
+                    last_result?: Json | null;
+                    last_used_at?: string;
+                    replaced_at?: string | null;
+                    size_bytes: number;
+                    tab_mappings?: Json;
+                    tenant_id: string;
+                    uploaded_at?: string;
+                    uploaded_by?: string | null;
+                };
+                Update: {
+                    content_type?: string | null;
+                    file_name?: string;
+                    file_path?: string;
+                    fingerprint?: string;
+                    id?: string;
+                    kind?: string;
+                    last_import_at?: string | null;
+                    last_result?: Json | null;
+                    last_used_at?: string;
+                    replaced_at?: string | null;
+                    size_bytes?: number;
+                    tab_mappings?: Json;
+                    tenant_id?: string;
+                    uploaded_at?: string;
+                    uploaded_by?: string | null;
+                };
+                Relationships: [
+                    {
+                        foreignKeyName: "import_sheets_tenant_id_fkey";
+                        columns: ["tenant_id"];
+                        isOneToOne: false;
+                        referencedRelation: "tenants";
+                        referencedColumns: ["id"];
+                    },
+                    {
+                        foreignKeyName: "import_sheets_uploaded_by_fkey";
+                        columns: ["uploaded_by"];
+                        isOneToOne: false;
+                        referencedRelation: "user_profiles";
+                        referencedColumns: ["id"];
+                    }
+                ];
+            };
+            import_waiting_rows: {
+                Row: {
+                    batch_id: string;
+                    cells: Json;
+                    created_at: string;
+                    date_reason: string | null;
+                    done_at: string | null;
+                    done_by: string | null;
+                    fingerprint: string;
+                    id: string;
+                    needs: string[];
+                    outcome: string | null;
+                    row_data: Json;
+                    row_number: number | null;
+                    tenant_id: string;
+                };
+                Insert: {
+                    batch_id: string;
+                    cells?: Json;
+                    created_at?: string;
+                    date_reason?: string | null;
+                    done_at?: string | null;
+                    done_by?: string | null;
+                    fingerprint: string;
+                    id?: string;
+                    needs: string[];
+                    outcome?: string | null;
+                    row_data: Json;
+                    row_number?: number | null;
+                    tenant_id: string;
+                };
+                Update: {
+                    batch_id?: string;
+                    cells?: Json;
+                    created_at?: string;
+                    date_reason?: string | null;
+                    done_at?: string | null;
+                    done_by?: string | null;
+                    fingerprint?: string;
+                    id?: string;
+                    needs?: string[];
+                    outcome?: string | null;
+                    row_data?: Json;
+                    row_number?: number | null;
+                    tenant_id?: string;
+                };
+                Relationships: [
+                    {
+                        foreignKeyName: "import_waiting_rows_batch_id_fkey";
+                        columns: ["batch_id"];
+                        isOneToOne: false;
+                        referencedRelation: "finance_import_batches";
+                        referencedColumns: ["id"];
+                    },
+                    {
+                        foreignKeyName: "import_waiting_rows_done_by_fkey";
+                        columns: ["done_by"];
+                        isOneToOne: false;
+                        referencedRelation: "user_profiles";
+                        referencedColumns: ["id"];
+                    },
+                    {
+                        foreignKeyName: "import_waiting_rows_tenant_id_fkey";
+                        columns: ["tenant_id"];
+                        isOneToOne: false;
+                        referencedRelation: "tenants";
+                        referencedColumns: ["id"];
+                    }
+                ];
+            };
             imported_income: {
                 Row: {
                     amount_minor: number;
@@ -2410,10 +2752,13 @@ export type Database = {
                     payer_name: string | null;
                     payment_id: string | null;
                     payment_method: string | null;
+                    person_id: string | null;
+                    person_set_by_studio: boolean;
                     receipt_batch_id: string | null;
                     receipt_book: string | null;
                     receipt_extra: Json;
                     receipt_number: string | null;
+                    suggested_person_id: string | null;
                     tenant_id: string;
                 };
                 Insert: {
@@ -2433,10 +2778,13 @@ export type Database = {
                     payer_name?: string | null;
                     payment_id?: string | null;
                     payment_method?: string | null;
+                    person_id?: string | null;
+                    person_set_by_studio?: boolean;
                     receipt_batch_id?: string | null;
                     receipt_book?: string | null;
                     receipt_extra?: Json;
                     receipt_number?: string | null;
+                    suggested_person_id?: string | null;
                     tenant_id: string;
                 };
                 Update: {
@@ -2456,10 +2804,13 @@ export type Database = {
                     payer_name?: string | null;
                     payment_id?: string | null;
                     payment_method?: string | null;
+                    person_id?: string | null;
+                    person_set_by_studio?: boolean;
                     receipt_batch_id?: string | null;
                     receipt_book?: string | null;
                     receipt_extra?: Json;
                     receipt_number?: string | null;
+                    suggested_person_id?: string | null;
                     tenant_id?: string;
                 };
                 Relationships: [
@@ -2478,10 +2829,24 @@ export type Database = {
                         referencedColumns: ["id"];
                     },
                     {
+                        foreignKeyName: "imported_income_person_id_fkey";
+                        columns: ["person_id"];
+                        isOneToOne: false;
+                        referencedRelation: "people";
+                        referencedColumns: ["id"];
+                    },
+                    {
                         foreignKeyName: "imported_income_receipt_batch_id_fkey";
                         columns: ["receipt_batch_id"];
                         isOneToOne: false;
                         referencedRelation: "finance_import_batches";
+                        referencedColumns: ["id"];
+                    },
+                    {
+                        foreignKeyName: "imported_income_suggested_person_id_fkey";
+                        columns: ["suggested_person_id"];
+                        isOneToOne: false;
+                        referencedRelation: "people";
                         referencedColumns: ["id"];
                     },
                     {
@@ -3322,6 +3687,9 @@ export type Database = {
                     note: string | null;
                     offering_id: string | null;
                     phone: string | null;
+                    referred_by_name: string | null;
+                    referred_by_person_id: string | null;
+                    source_id: string | null;
                     source_ref: string | null;
                     stage: string;
                     suggested_engagement_id: string | null;
@@ -3358,6 +3726,9 @@ export type Database = {
                     note?: string | null;
                     offering_id?: string | null;
                     phone?: string | null;
+                    referred_by_name?: string | null;
+                    referred_by_person_id?: string | null;
+                    source_id?: string | null;
                     source_ref?: string | null;
                     stage?: string;
                     suggested_engagement_id?: string | null;
@@ -3394,6 +3765,9 @@ export type Database = {
                     note?: string | null;
                     offering_id?: string | null;
                     phone?: string | null;
+                    referred_by_name?: string | null;
+                    referred_by_person_id?: string | null;
+                    source_id?: string | null;
                     source_ref?: string | null;
                     stage?: string;
                     suggested_engagement_id?: string | null;
@@ -3431,6 +3805,20 @@ export type Database = {
                         columns: ["offering_id"];
                         isOneToOne: false;
                         referencedRelation: "offerings";
+                        referencedColumns: ["id"];
+                    },
+                    {
+                        foreignKeyName: "leads_referred_by_person_id_fkey";
+                        columns: ["referred_by_person_id"];
+                        isOneToOne: false;
+                        referencedRelation: "people";
+                        referencedColumns: ["id"];
+                    },
+                    {
+                        foreignKeyName: "leads_source_id_fkey";
+                        columns: ["source_id"];
+                        isOneToOne: false;
+                        referencedRelation: "client_sources";
                         referencedColumns: ["id"];
                     },
                     {
@@ -4009,6 +4397,44 @@ export type Database = {
                     }
                 ];
             };
+            payment_screenshots_to_match: {
+                Row: {
+                    excerpt: string | null;
+                    from_email: string | null;
+                    id: string;
+                    proof_path: string;
+                    received_at: string;
+                    subject: string | null;
+                    tenant_id: string;
+                };
+                Insert: {
+                    excerpt?: string | null;
+                    from_email?: string | null;
+                    id?: string;
+                    proof_path: string;
+                    received_at?: string;
+                    subject?: string | null;
+                    tenant_id: string;
+                };
+                Update: {
+                    excerpt?: string | null;
+                    from_email?: string | null;
+                    id?: string;
+                    proof_path?: string;
+                    received_at?: string;
+                    subject?: string | null;
+                    tenant_id?: string;
+                };
+                Relationships: [
+                    {
+                        foreignKeyName: "payment_screenshots_to_match_tenant_id_fkey";
+                        columns: ["tenant_id"];
+                        isOneToOne: false;
+                        referencedRelation: "tenants";
+                        referencedColumns: ["id"];
+                    }
+                ];
+            };
             payments: {
                 Row: {
                     account_id: string | null;
@@ -4026,6 +4452,9 @@ export type Database = {
                     description: string | null;
                     document_name: string | null;
                     document_pdf_path: string | null;
+                    document_send_after_issue: boolean;
+                    document_sent_at: string | null;
+                    document_sent_via: string | null;
                     document_stored_at: string | null;
                     document_type: string | null;
                     engagement_id: string | null;
@@ -4048,6 +4477,7 @@ export type Database = {
                     provider_payment_ref: string | null;
                     provider_transaction_id: string | null;
                     provider_transaction_token: string | null;
+                    receipt_link_token: string | null;
                     refund_amount_minor: number | null;
                     refunded_at: string | null;
                     refunds_payment_id: string | null;
@@ -4077,6 +4507,9 @@ export type Database = {
                     description?: string | null;
                     document_name?: string | null;
                     document_pdf_path?: string | null;
+                    document_send_after_issue?: boolean;
+                    document_sent_at?: string | null;
+                    document_sent_via?: string | null;
                     document_stored_at?: string | null;
                     document_type?: string | null;
                     engagement_id?: string | null;
@@ -4099,6 +4532,7 @@ export type Database = {
                     provider_payment_ref?: string | null;
                     provider_transaction_id?: string | null;
                     provider_transaction_token?: string | null;
+                    receipt_link_token?: string | null;
                     refund_amount_minor?: number | null;
                     refunded_at?: string | null;
                     refunds_payment_id?: string | null;
@@ -4128,6 +4562,9 @@ export type Database = {
                     description?: string | null;
                     document_name?: string | null;
                     document_pdf_path?: string | null;
+                    document_send_after_issue?: boolean;
+                    document_sent_at?: string | null;
+                    document_sent_via?: string | null;
                     document_stored_at?: string | null;
                     document_type?: string | null;
                     engagement_id?: string | null;
@@ -4150,6 +4587,7 @@ export type Database = {
                     provider_payment_ref?: string | null;
                     provider_transaction_id?: string | null;
                     provider_transaction_token?: string | null;
+                    receipt_link_token?: string | null;
                     refund_amount_minor?: number | null;
                     refunded_at?: string | null;
                     refunds_payment_id?: string | null;
@@ -4240,6 +4678,8 @@ export type Database = {
                 Row: {
                     account_id: string | null;
                     allergies: string | null;
+                    came_from_channel: string | null;
+                    came_from_source_id: string | null;
                     created_at: string;
                     date_of_birth: string | null;
                     email: string | null;
@@ -4251,6 +4691,8 @@ export type Database = {
                     medical_notes: string | null;
                     name: string;
                     photo_consent: boolean;
+                    referred_by_name: string | null;
+                    referred_by_person_id: string | null;
                     status: string;
                     tenant_id: string;
                     updated_at: string;
@@ -4261,6 +4703,8 @@ export type Database = {
                 Insert: {
                     account_id?: string | null;
                     allergies?: string | null;
+                    came_from_channel?: string | null;
+                    came_from_source_id?: string | null;
                     created_at?: string;
                     date_of_birth?: string | null;
                     email?: string | null;
@@ -4272,6 +4716,8 @@ export type Database = {
                     medical_notes?: string | null;
                     name: string;
                     photo_consent?: boolean;
+                    referred_by_name?: string | null;
+                    referred_by_person_id?: string | null;
                     status?: string;
                     tenant_id: string;
                     updated_at?: string;
@@ -4282,6 +4728,8 @@ export type Database = {
                 Update: {
                     account_id?: string | null;
                     allergies?: string | null;
+                    came_from_channel?: string | null;
+                    came_from_source_id?: string | null;
                     created_at?: string;
                     date_of_birth?: string | null;
                     email?: string | null;
@@ -4293,6 +4741,8 @@ export type Database = {
                     medical_notes?: string | null;
                     name?: string;
                     photo_consent?: boolean;
+                    referred_by_name?: string | null;
+                    referred_by_person_id?: string | null;
                     status?: string;
                     tenant_id?: string;
                     updated_at?: string;
@@ -4306,6 +4756,20 @@ export type Database = {
                         columns: ["account_id"];
                         isOneToOne: false;
                         referencedRelation: "accounts";
+                        referencedColumns: ["id"];
+                    },
+                    {
+                        foreignKeyName: "people_came_from_source_id_fkey";
+                        columns: ["came_from_source_id"];
+                        isOneToOne: false;
+                        referencedRelation: "client_sources";
+                        referencedColumns: ["id"];
+                    },
+                    {
+                        foreignKeyName: "people_referred_by_person_id_fkey";
+                        columns: ["referred_by_person_id"];
+                        isOneToOne: false;
+                        referencedRelation: "people";
                         referencedColumns: ["id"];
                     },
                     {
@@ -6575,6 +7039,7 @@ export type Database = {
                     accent_color: string;
                     accept_unreceipted_bit: boolean;
                     accessibility_statement_url: string | null;
+                    assistant_studio_data: boolean;
                     billing_policy: Json;
                     bookings_close_at: string | null;
                     business_preset: string;
@@ -6662,6 +7127,7 @@ export type Database = {
                     takbull_credentials_updated_at: string | null;
                     takbull_document_type: number;
                     takbull_merchant_id: string | null;
+                    takes_cards: boolean;
                     teachers_own_classes_only: boolean;
                     teaches_classes: boolean;
                     terms_url: string | null;
@@ -6680,6 +7146,7 @@ export type Database = {
                     accent_color?: string;
                     accept_unreceipted_bit?: boolean;
                     accessibility_statement_url?: string | null;
+                    assistant_studio_data?: boolean;
                     billing_policy?: Json;
                     bookings_close_at?: string | null;
                     business_preset?: string;
@@ -6767,6 +7234,7 @@ export type Database = {
                     takbull_credentials_updated_at?: string | null;
                     takbull_document_type?: number;
                     takbull_merchant_id?: string | null;
+                    takes_cards?: boolean;
                     teachers_own_classes_only?: boolean;
                     teaches_classes?: boolean;
                     terms_url?: string | null;
@@ -6785,6 +7253,7 @@ export type Database = {
                     accent_color?: string;
                     accept_unreceipted_bit?: boolean;
                     accessibility_statement_url?: string | null;
+                    assistant_studio_data?: boolean;
                     billing_policy?: Json;
                     bookings_close_at?: string | null;
                     business_preset?: string;
@@ -6872,6 +7341,7 @@ export type Database = {
                     takbull_credentials_updated_at?: string | null;
                     takbull_document_type?: number;
                     takbull_merchant_id?: string | null;
+                    takes_cards?: boolean;
                     teachers_own_classes_only?: boolean;
                     teaches_classes?: boolean;
                     terms_url?: string | null;
@@ -6892,6 +7362,99 @@ export type Database = {
                         columns: ["skin"];
                         isOneToOne: false;
                         referencedRelation: "verticals";
+                        referencedColumns: ["id"];
+                    }
+                ];
+            };
+            upload_log: {
+                Row: {
+                    app_version: string | null;
+                    batch_id: string | null;
+                    browser: string | null;
+                    error_code: string | null;
+                    error_message: string | null;
+                    file_size_kb: number | null;
+                    file_type: string | null;
+                    id: string;
+                    kind: string;
+                    last_step: string | null;
+                    left_out: Json;
+                    outcome: string;
+                    route: string | null;
+                    rows_left_out: number | null;
+                    rows_saved: number | null;
+                    rows_total: number | null;
+                    saved_sheet_id: string | null;
+                    shown_message: string | null;
+                    started_at: string;
+                    steps: Json;
+                    tenant_id: string;
+                    updated_at: string;
+                    user_id: string | null;
+                };
+                Insert: {
+                    app_version?: string | null;
+                    batch_id?: string | null;
+                    browser?: string | null;
+                    error_code?: string | null;
+                    error_message?: string | null;
+                    file_size_kb?: number | null;
+                    file_type?: string | null;
+                    id: string;
+                    kind: string;
+                    last_step?: string | null;
+                    left_out?: Json;
+                    outcome?: string;
+                    route?: string | null;
+                    rows_left_out?: number | null;
+                    rows_saved?: number | null;
+                    rows_total?: number | null;
+                    saved_sheet_id?: string | null;
+                    shown_message?: string | null;
+                    started_at?: string;
+                    steps?: Json;
+                    tenant_id: string;
+                    updated_at?: string;
+                    user_id?: string | null;
+                };
+                Update: {
+                    app_version?: string | null;
+                    batch_id?: string | null;
+                    browser?: string | null;
+                    error_code?: string | null;
+                    error_message?: string | null;
+                    file_size_kb?: number | null;
+                    file_type?: string | null;
+                    id?: string;
+                    kind?: string;
+                    last_step?: string | null;
+                    left_out?: Json;
+                    outcome?: string;
+                    route?: string | null;
+                    rows_left_out?: number | null;
+                    rows_saved?: number | null;
+                    rows_total?: number | null;
+                    saved_sheet_id?: string | null;
+                    shown_message?: string | null;
+                    started_at?: string;
+                    steps?: Json;
+                    tenant_id?: string;
+                    updated_at?: string;
+                    user_id?: string | null;
+                };
+                Relationships: [
+                    {
+                        foreignKeyName: "upload_log_tenant_id_fkey";
+                        columns: ["tenant_id"];
+                        isOneToOne: false;
+                        referencedRelation: "tenants";
+                        referencedColumns: ["id"];
+                    },
+                    {
+                        foreignKeyName: "upload_log_user_id_fkey";
+                        columns: ["user_id"];
+                        isOneToOne: false;
+                        referencedRelation: "user_profiles";
                         referencedColumns: ["id"];
                     }
                 ];
@@ -7792,6 +8355,22 @@ export type Database = {
                 };
                 Returns: string;
             };
+            client_import_set_came_from: {
+                Args: {
+                    p_person_id: string;
+                    p_row: Json;
+                    p_tenant_id: string;
+                };
+                Returns: boolean;
+            };
+            client_import_set_referrals: {
+                Args: {
+                    p_names: string[];
+                    p_people: string[];
+                    p_tenant_id: string;
+                };
+                Returns: number;
+            };
             client_import_shoot_links: {
                 Args: {
                     p_client: number;
@@ -7808,6 +8387,13 @@ export type Database = {
                 };
                 Returns: string;
             };
+            client_import_source_id: {
+                Args: {
+                    p_name: string;
+                    p_tenant_id: string;
+                };
+                Returns: string;
+            };
             complete_automatic_email: {
                 Args: {
                     p_external_msg_id?: string;
@@ -7816,6 +8402,12 @@ export type Database = {
                     p_status: string;
                 };
                 Returns: undefined;
+            };
+            complete_import_waiting_rows: {
+                Args: {
+                    p_items: Json;
+                };
+                Returns: Json;
             };
             compute_studio_stats: {
                 Args: {
@@ -7959,6 +8551,12 @@ export type Database = {
                 };
                 Returns: Json;
             };
+            delete_import_sheet: {
+                Args: {
+                    p_id: string;
+                };
+                Returns: string;
+            };
             delete_job_photo_shop_photo: {
                 Args: {
                     p_photo_id: string;
@@ -7986,6 +8584,12 @@ export type Database = {
             };
             disconnect_tenant_smugmug: {
                 Args: never;
+                Returns: undefined;
+            };
+            dismiss_payment_screenshot: {
+                Args: {
+                    p_id: string;
+                };
                 Returns: undefined;
             };
             engagement_age_at_season_start: {
@@ -8029,6 +8633,25 @@ export type Database = {
                     isOneToOne: true;
                     isSetofReturn: false;
                 };
+            };
+            finance_import_keep_waiting: {
+                Args: {
+                    p_batch_id: string;
+                    p_label: string;
+                    p_row: Json;
+                    p_tenant_id: string;
+                };
+                Returns: boolean;
+            };
+            finance_import_row: {
+                Args: {
+                    p_batch_id: string;
+                    p_label: string;
+                    p_row: Json;
+                    p_tenant_id: string;
+                    p_uid: string;
+                };
+                Returns: string;
             };
             find_contacts_by_phone: {
                 Args: {
@@ -8472,6 +9095,7 @@ export type Database = {
                     primary_color: string;
                     privacy_policy_url: string;
                     skin: string;
+                    takes_cards: boolean;
                     teaches_classes: boolean;
                     tenant_subdomain: string;
                     terms_url: string;
@@ -8512,6 +9136,7 @@ export type Database = {
                     primary_color: string;
                     privacy_policy_url: string;
                     skin: string;
+                    takes_cards: boolean;
                     teaches_classes: boolean;
                     tenant_subdomain: string;
                     terms_url: string;
@@ -8711,6 +9336,32 @@ export type Database = {
                 };
                 Returns: Json;
             };
+            import_sheet_orphan_paths: {
+                Args: {
+                    p_limit?: number;
+                };
+                Returns: string[];
+            };
+            import_sheet_path: {
+                Args: {
+                    p_file_name: string;
+                    p_sheet_id: string;
+                    p_tenant_id: string;
+                };
+                Returns: string;
+            };
+            imported_income_last_word: {
+                Args: {
+                    p_key: string;
+                };
+                Returns: string;
+            };
+            imported_income_name_key: {
+                Args: {
+                    p_value: string;
+                };
+                Returns: string;
+            };
             increment_verification_attempt: {
                 Args: {
                     p_channel: string;
@@ -8855,11 +9506,29 @@ export type Database = {
                 };
                 Returns: undefined;
             };
+            lead_came_from_follows_client: {
+                Args: {
+                    p_lead: Database["public"]["Tables"]["leads"]["Row"];
+                };
+                Returns: undefined;
+            };
+            lead_client_person: {
+                Args: {
+                    p_lead: Database["public"]["Tables"]["leads"]["Row"];
+                };
+                Returns: string;
+            };
             lead_phone_key: {
                 Args: {
                     p_phone: string;
                 };
                 Returns: string;
+            };
+            leave_out_import_waiting_rows: {
+                Args: {
+                    p_ids: string[];
+                };
+                Returns: number;
             };
             legal_admin_tenant: {
                 Args: never;
@@ -8889,6 +9558,12 @@ export type Database = {
                     p_person_id: string;
                 };
                 Returns: undefined;
+            };
+            link_imported_income: {
+                Args: {
+                    p_tenant_id: string;
+                };
+                Returns: number;
             };
             link_my_guardian_accounts: {
                 Args: never;
@@ -8968,6 +9643,13 @@ export type Database = {
                 };
                 Returns: undefined;
             };
+            log_upload: {
+                Args: {
+                    p_attempt_id: string;
+                    p_entry: Json;
+                };
+                Returns: boolean;
+            };
             login_email_status: {
                 Args: {
                     p_email: string;
@@ -9000,6 +9682,14 @@ export type Database = {
                     p_tenant_id: string;
                 };
                 Returns: string[];
+            };
+            match_payment_screenshot: {
+                Args: {
+                    p_engagement_id?: string;
+                    p_id: string;
+                    p_payment_request_id?: string;
+                };
+                Returns: string;
             };
             my_login_has_password: {
                 Args: never;
@@ -9306,6 +9996,15 @@ export type Database = {
                 };
                 Returns: number;
             };
+            record_import_sheet_use: {
+                Args: {
+                    p_batches?: Json;
+                    p_id: string;
+                    p_result?: Json;
+                    p_tab_mappings?: Json;
+                };
+                Returns: undefined;
+            };
             record_job_request_part: {
                 Args: {
                     p_actor: string;
@@ -9349,11 +10048,27 @@ export type Database = {
                 Args: never;
                 Returns: number;
             };
+            remember_client_names: {
+                Args: {
+                    p_names: Json;
+                };
+                Returns: number;
+            };
             remove_health_fund_visit: {
                 Args: {
                     p_visit_id: string;
                 };
                 Returns: undefined;
+            };
+            replace_import_sheet: {
+                Args: {
+                    p_content_type?: string;
+                    p_file_name: string;
+                    p_fingerprint: string;
+                    p_id: string;
+                    p_size_bytes: number;
+                };
+                Returns: Json;
             };
             replace_tenant_scheduling_hours: {
                 Args: {
@@ -9503,6 +10218,16 @@ export type Database = {
                     p_secret: string;
                 };
                 Returns: undefined;
+            };
+            save_import_sheet: {
+                Args: {
+                    p_content_type?: string;
+                    p_file_name: string;
+                    p_fingerprint: string;
+                    p_kind: string;
+                    p_size_bytes: number;
+                };
+                Returns: Json;
             };
             save_job_photo_shop: {
                 Args: {
@@ -9811,6 +10536,13 @@ export type Database = {
                 };
                 Returns: undefined;
             };
+            set_imported_income_client: {
+                Args: {
+                    p_income_id: string;
+                    p_person_id: string;
+                };
+                Returns: number;
+            };
             set_my_plan_interval: {
                 Args: {
                     p_interval: string;
@@ -9844,6 +10576,13 @@ export type Database = {
                     p_status: string;
                 };
                 Returns: string;
+            };
+            set_tenant_assistant_studio_data: {
+                Args: {
+                    p_on: boolean;
+                    p_tenant_id: string;
+                };
+                Returns: undefined;
             };
             set_tenant_early_features: {
                 Args: {
@@ -9977,6 +10716,13 @@ export type Database = {
                     p_tenant_id: string;
                 };
                 Returns: undefined;
+            };
+            upload_log_clean_text: {
+                Args: {
+                    p_max: number;
+                    p_text: string;
+                };
+                Returns: string;
             };
         };
         Enums: {

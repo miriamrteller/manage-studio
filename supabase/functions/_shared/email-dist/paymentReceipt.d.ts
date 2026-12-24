@@ -1,0 +1,90 @@
+/**
+ * The receipt box (owner, 24 Dec 2026). One button on every payment, Send receipt: it makes
+ * the receipt and sends it by email or WhatsApp (a clear press, never a side effect). A small
+ * quiet link makes it now to send later. Once made, Send receipt sends that same one, as often
+ * as needed. A payment never gets a second receipt.
+ *
+ * Written once here: the app shows the box from it and the Edge Function
+ * (admin-resend-document) refuses anything it doesn't allow.
+ */
+export declare const RECEIPT_SENT_VIA: readonly ["email", "whatsapp"];
+export type ReceiptSentVia = (typeof RECEIPT_SENT_VIA)[number];
+/**
+ * Invoicing services whose own documentation says a receipt needs the client's email.
+ * YPay's Document Generator: contact.email is required (YPay API v2.1, section 7.5,
+ * https://ypay.co.il/assets/files/api/ypay_api_documentation.pdf). Others are not listed:
+ * nothing is assumed about them.
+ */
+export declare const RECEIPT_NEEDS_CLIENT_EMAIL: readonly string[];
+/**
+ * document_queue.last_error when the studio told us the receipt is in their invoicing service
+ * after it didn't answer in time ("It's there"). Nothing is issued again for that payment.
+ */
+export declare const RECEIPT_FOUND_IN_PROVIDER = "studio_found_it_in_invoicing_service";
+/** document_queue statuses that hold the one receipt a payment may get. */
+export declare const RECEIPT_QUEUE_HOLDS: readonly ["pending", "processing", "unsure"];
+/** Why a press on the receipt box was refused (the app words each one, EN and HE). */
+export type ReceiptRefusal = 'not_found' | 'not_possible' | 'email_needed' | 'email_in_use' | 'no_client' | 'no_link' | 'not_unsure' | 'not_sent';
+export interface ReceiptQueueRow {
+    status: string;
+    document_kind: string;
+    created_at: string;
+    last_error?: string | null;
+}
+export interface ReceiptPaymentFacts {
+    status: string;
+    charge_type: string | null;
+    provider: string | null;
+    payment_method: string | null;
+    external_document_id: string | null;
+    external_document_number: string | null;
+    invoice_url: string | null;
+    document_sent_at?: string | null;
+    document_sent_via?: string | null;
+    document_queue?: ReceiptQueueRow[] | null;
+}
+export type ReceiptBox = 
+/** Nothing to do here: not paid, a refund, a card payment's own document, or no receipts. */
+{
+    state: 'hidden';
+}
+/** No receipt yet. needsEmail: the invoicing service needs the client's email first. */
+ | {
+    state: 'can_create';
+    needsEmail: boolean;
+}
+/** Asked for; the invoicing service hasn't answered yet. */
+ | {
+    state: 'making';
+}
+/** The invoicing service didn't answer in time: it may or may not have made it. Never retried on its own. */
+ | {
+    state: 'unsure';
+}
+/** The studio found it in their invoicing service; send it from there. */
+ | {
+    state: 'made_in_provider';
+} | {
+    state: 'made';
+    number: string | null;
+    url: string | null;
+    sentAt: string | null;
+    sentVia: ReceiptSentVia | null;
+};
+/** Pure: what the receipt box shows for this payment. */
+export declare function receiptBox(payment: ReceiptPaymentFacts, ctx: {
+    invoicingProvider: string | null | undefined;
+    clientEmail: string | null | undefined;
+}): ReceiptBox;
+/**
+ * Pure: an invoicing service's call ended without a clear answer, so it may have made the
+ * document. True when there is no HTTP status and no error code (timed out, connection dropped),
+ * a gateway timeout (504: the service may still have finished), or a success status with nothing
+ * we can read. A clear refusal (an error code, a 4xx) or the service saying it is down (500, 502,
+ * 503) means nothing was made, so trying again later is safe.
+ */
+export declare function invoicingOutcomeUnknown(input: {
+    httpStatus?: number | null;
+    code?: number | null;
+}): boolean;
+//# sourceMappingURL=paymentReceipt.d.ts.map
