@@ -76,7 +76,7 @@ export function PayDirectChoice({
               <input
                 id={fileId}
                 type="file"
-                accept="image/png,image/jpeg,image/webp"
+                accept="image/*"
                 className="sr-only"
                 onChange={(e) => {
                   const file = e.target.files?.[0];
@@ -146,7 +146,7 @@ export function PayDirectChoice({
             <input
               id={fileId}
               type="file"
-              accept="image/png,image/jpeg,image/webp"
+              accept="image/*"
               className="sr-only"
               disabled={send.isPending}
               onChange={(e) => {
