@@ -119,6 +119,7 @@ export async function sendRenderedEmail(
         ? variables.showStudentRow
         : studentName !== recipientName,
       className: str(variables.className) || str(variables.enrolledClassName, "class"),
+      isBooking: variables.isBooking === true,
       classDetails: classDetails
         ? {
           day: str(classDetails.day),
@@ -146,7 +147,7 @@ export async function sendRenderedEmail(
     subject =
       subjectOverride ??
       renderInput.subject ??
-      buildEnrolmentConfirmationSubject(language, renderInput.schoolName);
+      buildEnrolmentConfirmationSubject(language, renderInput.schoolName, variables.isBooking === true);
   } else if (isPhotographerEmailKey(renderInput.templateName)) {
     const rendered = renderPhotographerEmail({
       key: renderInput.templateName,

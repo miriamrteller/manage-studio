@@ -185,7 +185,7 @@ function enrolledOn(day: string): Record<string, Row[]> {
   return {
     offerings,
     engagements: [{ id: "e1", tenant_id: "t1", person_id: "p1", offering_id: "ballet", status: "active", created_at: `${day}T08:00:00Z` }],
-    people: [{ id: "p1", tenant_id: "t1", name: "Dana Levi", email: "dana@example.com", account_id: null }],
+    people: [{ id: "p1", tenant_id: "t1", name: "Dana Thornby", email: "dana@example.com", account_id: null }],
     accounts: [],
     contact_preferences: [],
     consent_records: [],
@@ -274,7 +274,7 @@ Deno.test("inactive or withdrawn people get nothing, except an email meant for p
     engagements: [
       { id: "e1", tenant_id: "t1", person_id: "p1", offering_id: "ballet", status: "withdrawn", cancelled_at: "2027-01-05T10:00:00Z", updated_at: "2027-01-05T10:00:00Z" },
     ],
-    people: [{ id: "p1", tenant_id: "t1", name: "Dana Levi", email: "dana@example.com", account_id: null, status: "withdrawn" }],
+    people: [{ id: "p1", tenant_id: "t1", name: "Dana Thornby", email: "dana@example.com", account_id: null, status: "withdrawn" }],
     accounts: [],
     contact_preferences: [],
     consent_records: [],

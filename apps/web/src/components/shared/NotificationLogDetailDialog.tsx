@@ -1,6 +1,7 @@
 import { useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { NotificationLog } from '@shared/schemas';
+import { loggedEmailNameKey } from '@shared/index';
 import {
   Dialog,
   DialogContent,
@@ -77,7 +78,7 @@ export function NotificationLogDetailDialog({
           </div>
           <div>
             <dt className="font-medium text-gray-600">{t('pages.notifications.log_template')}</dt>
-            <dd className="mt-0.5 break-all">{log.template_name}</dd>
+            <dd className="mt-0.5">{t(`notification_names.${loggedEmailNameKey(log.template_name)}`)}</dd>
           </div>
           <div>
             <dt className="font-medium text-gray-600">{t('pages.notifications.log_status')}</dt>

@@ -10,6 +10,7 @@ import { DocumentLanguageSync } from '@/components/DocumentLanguageSync';
 import type { UserProfile } from '@/types/auth';
 import { parseLanguage, type Language } from '@shared/i18n/languages';
 import { queryKeys } from '@/lib/queryKeys';
+import { localStore } from '@/lib/browserStorage';
 
 interface LanguageContextType {
   language: Language;
@@ -19,7 +20,7 @@ interface LanguageContextType {
 export const LanguageContext = createContext<LanguageContextType | null>(null);
 
 function readStoredLanguage(): Language | null {
-  const stored = localStorage.getItem('language');
+  const stored = localStore.getItem('language');
   return parseLanguage(stored);
 }
 
@@ -51,7 +52,7 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
     });
 
     setLanguageState((resolved ?? 'en') as Language);
-    localStorage.setItem('language', resolved);
+    localStore.setItem('language', resolved);
   }, [
     isProfileChecked,
     profileLoading,
@@ -70,7 +71,7 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
     async (lang: Language) => {
       setLanguageState(lang);
       await i18n.changeLanguage(lang);
-      localStorage.setItem('language', lang);
+      localStore.setItem('language', lang);
 
       const userId = session?.user?.id;
       if (user && userId) {

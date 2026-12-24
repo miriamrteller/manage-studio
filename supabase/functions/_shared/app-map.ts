@@ -506,6 +506,7 @@ export const APP_PAGES: Record<string, AppPage> = {
     "part": "Record payment modal",
     "shared": true,
     "en": [
+     "… is still to pay for this booking, due on the day. It stays under Owes.",
      "… is still to pay for …. It stays under Owes.",
      "Payment recorded for ….",
      "Payment confirmed. The enrolment is confirmed.",
@@ -514,6 +515,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "Starts at the class price. Change it if a different amount was paid."
     ],
     "he": [
+     "נותרו לתשלום … על התור הזה, ביום התור. הסכום נשאר ב\"חייבים\".",
      "נותרו לתשלום … עבור …. הסכום נשאר ב\"חייבים\".",
      "התשלום נרשם עבור ….",
      "התשלום אושר וההרשמה אושרה.",
@@ -962,6 +964,7 @@ export const APP_PAGES: Record<string, AppPage> = {
     "part": "Record payment modal",
     "shared": true,
     "en": [
+     "… is still to pay for this booking, due on the day. It stays under Owes.",
      "… is still to pay for …. It stays under Owes.",
      "Payment recorded for ….",
      "Payment confirmed. The enrolment is confirmed.",
@@ -971,6 +974,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "Starts at the class price. Change it if a different amount was paid."
     ],
     "he": [
+     "נותרו לתשלום … על התור הזה, ביום התור. הסכום נשאר ב\"חייבים\".",
      "נותרו לתשלום … עבור …. הסכום נשאר ב\"חייבים\".",
      "התשלום נרשם עבור ….",
      "התשלום אושר וההרשמה אושרה.",
@@ -1658,13 +1662,15 @@ export const APP_PAGES: Record<string, AppPage> = {
     "part": "Notification blast form",
     "shared": true,
     "en": [
-     "Choose who should receive this email first (e.g. pick a level, class, or account).",
+     "Choose who should receive this email first.",
      "A copy went to your email.",
      "Recipients",
+     "Leads (not booked yet)",
+     "Package or service",
      "Everyone on your Leads list who hasn't enrolled yet, such as families waiting to hear when classes start. Untick anyone you'd rather leave out.",
+     "Everyone on your Leads list who hasn't booked yet. Untick anyone you'd rather leave out.",
      "Service update",
-     "Classes, schedule changes, payments, events of enrolled students. Sent to everyone selected.",
-     "Marketing (offers, new classes, promotions)",
+     "Marketing (offers, news, promotions)",
      "Sent only to people who opted in to email marketing. The subject starts with \"פרסומת\" and an unsubscribe link is added automatically.",
      "We started your message with a greeting and your studio’s name. Write between them and change anything.",
      "Who will get this email?",
@@ -1681,13 +1687,15 @@ export const APP_PAGES: Record<string, AppPage> = {
      "Send to … recipients?"
     ],
     "he": [
-     "יש לבחור קודם למי נשלח האימייל (למשל רמה, שיעור או חשבון).",
+     "יש לבחור קודם למי נשלח האימייל.",
      "עותק נשלח למייל שלך.",
      "נמענים",
+     "פניות (עוד לא הזמינו)",
+     "חבילה או שירות",
      "כל מי שברשימת הפניות ועוד לא נרשם, למשל משפחות שמחכות לשמוע מתי השיעורים מתחילים. אפשר להוריד את הסימון ממי שלא צריך לקבל.",
+     "כל מי שברשימת הפניות ועוד לא הזמין. אפשר להוריד את הסימון ממי שלא צריך לקבל.",
      "עדכון שירות",
-     "שיעורים, שינויים במערכת, תשלומים, אירועים של תלמידים רשומים. נשלח לכל מי שנבחר.",
-     "שיווק (הצעות, חוגים חדשים, מבצעים)",
+     "שיווק (הצעות, חדשות, מבצעים)",
      "נשלח רק למי שהסכים לקבל דיוור בדוא\"ל. שורת הנושא מתחילה ב\"פרסומת\" ומתווסף קישור הסרה אוטומטית.",
      "פתחנו את ההודעה בברכה ובשם הסטודיו שלך. אפשר לכתוב ביניהם ולשנות הכול.",
      "למי נשלח האימייל?",
@@ -3025,7 +3033,6 @@ export const APP_PAGES: Record<string, AppPage> = {
      "Category",
      "No expenses match your filters.",
      "Expenses list",
-     "Date",
      "Description",
      "Total",
      "VAT",
@@ -3044,7 +3051,6 @@ export const APP_PAGES: Record<string, AppPage> = {
      "קטגוריה",
      "אין הוצאות התואמות לסינון.",
      "רשימת הוצאות",
-     "תאריך",
      "תיאור",
      "סה״כ",
      "מע״מ",
@@ -3229,7 +3235,6 @@ export const APP_PAGES: Record<string, AppPage> = {
      "Day first (31/12/2025)",
      "Month first (12/31/2025)",
      "Ready to import",
-     "Row …: …",
      "Imported",
      "See this year's profit",
      "Past imports",
@@ -3275,7 +3280,6 @@ export const APP_PAGES: Record<string, AppPage> = {
      "יום קודם (31/12/2025)",
      "חודש קודם (12/31/2025)",
      "מוכן לייבוא",
-     "שורה …: …",
      "הייבוא הסתיים",
      "לרווח של השנה",
      "ייבואים קודמים",
@@ -3340,6 +3344,35 @@ export const APP_PAGES: Record<string, AppPage> = {
      "כן, לקשר בבקשה",
      "סליחה, לא הצלחנו לשמור את הלקוח. אפשר לנסות שוב.",
      "לקוח"
+    ]
+   },
+   {
+    "part": "Still to do",
+    "en": [
+     "These rows from your sheets need one more detail. Could you fill them in whenever suits you? Until then they aren't counted in your totals.",
+     "Income or expense, for all ticked",
+     "Same date for all ticked",
+     "Same amount for all ticked",
+     "Use for the ticked rows",
+     "…, row …",
+     "the date in the sheet is after today",
+     "Is this income or an expense?",
+     "Amount",
+     "Leave it out",
+     "Please choose"
+    ],
+    "he": [
+     "בשורות האלה מהגיליונות שלכם חסר עוד פרט אחד. תוכלו להשלים אותו מתי שנוח לכם? עד אז הן לא נספרות בסיכומים.",
+     "הכנסה או הוצאה, לכל המסומנות",
+     "אותו תאריך לכל המסומנות",
+     "אותו סכום לכל המסומנות",
+     "להחיל על המסומנות",
+     "…, שורה …",
+     "התאריך בגיליון אחרי היום",
+     "זו הכנסה או הוצאה?",
+     "סכום",
+     "לא לייבא אותה",
+     "בחרו בבקשה"
     ]
    },
    {
@@ -3571,6 +3604,7 @@ export const APP_PAGES: Record<string, AppPage> = {
     "part": "Record payment modal",
     "shared": true,
     "en": [
+     "… is still to pay for this booking, due on the day. It stays under Owes.",
      "… is still to pay for …. It stays under Owes.",
      "Payment recorded for ….",
      "Payment confirmed. The enrolment is confirmed.",
@@ -3579,6 +3613,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "Starts at the class price. Change it if a different amount was paid."
     ],
     "he": [
+     "נותרו לתשלום … על התור הזה, ביום התור. הסכום נשאר ב\"חייבים\".",
      "נותרו לתשלום … עבור …. הסכום נשאר ב\"חייבים\".",
      "התשלום נרשם עבור ….",
      "התשלום אושר וההרשמה אושרה.",
@@ -3718,7 +3753,6 @@ export const APP_PAGES: Record<string, AppPage> = {
     "part": "Payments log table",
     "en": [
      "Payments transaction log",
-     "Date",
      "Payer",
      "Total",
      "Document",
@@ -3727,7 +3761,6 @@ export const APP_PAGES: Record<string, AppPage> = {
     ],
     "he": [
      "יומן תשלומים",
-     "תאריך",
      "משלם",
      "סה״כ",
      "מסמך",
@@ -4042,6 +4075,7 @@ export const APP_PAGES: Record<string, AppPage> = {
     "part": "Record payment modal",
     "shared": true,
     "en": [
+     "… is still to pay for this booking, due on the day. It stays under Owes.",
      "… is still to pay for …. It stays under Owes.",
      "Payment recorded for ….",
      "Payment confirmed. The enrolment is confirmed.",
@@ -4050,6 +4084,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "Starts at the class price. Change it if a different amount was paid."
     ],
     "he": [
+     "נותרו לתשלום … על התור הזה, ביום התור. הסכום נשאר ב\"חייבים\".",
      "נותרו לתשלום … עבור …. הסכום נשאר ב\"חייבים\".",
      "התשלום נרשם עבור ….",
      "התשלום אושר וההרשמה אושרה.",
@@ -4637,13 +4672,15 @@ export const APP_PAGES: Record<string, AppPage> = {
     "part": "Notification blast form",
     "shared": true,
     "en": [
-     "Choose who should receive this email first (e.g. pick a level, class, or account).",
+     "Choose who should receive this email first.",
      "A copy went to your email.",
      "Recipients",
+     "Leads (not booked yet)",
+     "Package or service",
      "Everyone on your Leads list who hasn't enrolled yet, such as families waiting to hear when classes start. Untick anyone you'd rather leave out.",
+     "Everyone on your Leads list who hasn't booked yet. Untick anyone you'd rather leave out.",
      "Service update",
-     "Classes, schedule changes, payments, events of enrolled students. Sent to everyone selected.",
-     "Marketing (offers, new classes, promotions)",
+     "Marketing (offers, news, promotions)",
      "Sent only to people who opted in to email marketing. The subject starts with \"פרסומת\" and an unsubscribe link is added automatically.",
      "We started your message with a greeting and your studio’s name. Write between them and change anything.",
      "Who will get this email?",
@@ -4660,13 +4697,15 @@ export const APP_PAGES: Record<string, AppPage> = {
      "Send to … recipients?"
     ],
     "he": [
-     "יש לבחור קודם למי נשלח האימייל (למשל רמה, שיעור או חשבון).",
+     "יש לבחור קודם למי נשלח האימייל.",
      "עותק נשלח למייל שלך.",
      "נמענים",
+     "פניות (עוד לא הזמינו)",
+     "חבילה או שירות",
      "כל מי שברשימת הפניות ועוד לא נרשם, למשל משפחות שמחכות לשמוע מתי השיעורים מתחילים. אפשר להוריד את הסימון ממי שלא צריך לקבל.",
+     "כל מי שברשימת הפניות ועוד לא הזמין. אפשר להוריד את הסימון ממי שלא צריך לקבל.",
      "עדכון שירות",
-     "שיעורים, שינויים במערכת, תשלומים, אירועים של תלמידים רשומים. נשלח לכל מי שנבחר.",
-     "שיווק (הצעות, חוגים חדשים, מבצעים)",
+     "שיווק (הצעות, חדשות, מבצעים)",
      "נשלח רק למי שהסכים לקבל דיוור בדוא\"ל. שורת הנושא מתחילה ב\"פרסומת\" ומתווסף קישור הסרה אוטומטית.",
      "פתחנו את ההודעה בברכה ובשם הסטודיו שלך. אפשר לכתוב ביניהם ולשנות הכול.",
      "למי נשלח האימייל?",
@@ -4746,6 +4785,7 @@ export const APP_PAGES: Record<string, AppPage> = {
     "part": "Record payment modal",
     "shared": true,
     "en": [
+     "… is still to pay for this booking, due on the day. It stays under Owes.",
      "… is still to pay for …. It stays under Owes.",
      "Payment recorded for ….",
      "Payment confirmed. The enrolment is confirmed.",
@@ -4754,6 +4794,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "Starts at the class price. Change it if a different amount was paid."
     ],
     "he": [
+     "נותרו לתשלום … על התור הזה, ביום התור. הסכום נשאר ב\"חייבים\".",
      "נותרו לתשלום … עבור …. הסכום נשאר ב\"חייבים\".",
      "התשלום נרשם עבור ….",
      "התשלום אושר וההרשמה אושרה.",
@@ -6769,6 +6810,7 @@ export const APP_PAGES: Record<string, AppPage> = {
     "part": "Record payment modal",
     "shared": true,
     "en": [
+     "… is still to pay for this booking, due on the day. It stays under Owes.",
      "… is still to pay for …. It stays under Owes.",
      "Payment recorded for ….",
      "Payment confirmed. The enrolment is confirmed.",
@@ -6777,6 +6819,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "Starts at the class price. Change it if a different amount was paid."
     ],
     "he": [
+     "נותרו לתשלום … על התור הזה, ביום התור. הסכום נשאר ב\"חייבים\".",
      "נותרו לתשלום … עבור …. הסכום נשאר ב\"חייבים\".",
      "התשלום נרשם עבור ….",
      "התשלום אושר וההרשמה אושרה.",
@@ -6950,13 +6993,15 @@ export const APP_PAGES: Record<string, AppPage> = {
     "part": "Notification blast form",
     "shared": true,
     "en": [
-     "Choose who should receive this email first (e.g. pick a level, class, or account).",
+     "Choose who should receive this email first.",
      "A copy went to your email.",
      "Recipients",
+     "Leads (not booked yet)",
+     "Package or service",
      "Everyone on your Leads list who hasn't enrolled yet, such as families waiting to hear when classes start. Untick anyone you'd rather leave out.",
+     "Everyone on your Leads list who hasn't booked yet. Untick anyone you'd rather leave out.",
      "Service update",
-     "Classes, schedule changes, payments, events of enrolled students. Sent to everyone selected.",
-     "Marketing (offers, new classes, promotions)",
+     "Marketing (offers, news, promotions)",
      "Sent only to people who opted in to email marketing. The subject starts with \"פרסומת\" and an unsubscribe link is added automatically.",
      "We started your message with a greeting and your studio’s name. Write between them and change anything.",
      "Who will get this email?",
@@ -6973,13 +7018,15 @@ export const APP_PAGES: Record<string, AppPage> = {
      "Send to … recipients?"
     ],
     "he": [
-     "יש לבחור קודם למי נשלח האימייל (למשל רמה, שיעור או חשבון).",
+     "יש לבחור קודם למי נשלח האימייל.",
      "עותק נשלח למייל שלך.",
      "נמענים",
+     "פניות (עוד לא הזמינו)",
+     "חבילה או שירות",
      "כל מי שברשימת הפניות ועוד לא נרשם, למשל משפחות שמחכות לשמוע מתי השיעורים מתחילים. אפשר להוריד את הסימון ממי שלא צריך לקבל.",
+     "כל מי שברשימת הפניות ועוד לא הזמין. אפשר להוריד את הסימון ממי שלא צריך לקבל.",
      "עדכון שירות",
-     "שיעורים, שינויים במערכת, תשלומים, אירועים של תלמידים רשומים. נשלח לכל מי שנבחר.",
-     "שיווק (הצעות, חוגים חדשים, מבצעים)",
+     "שיווק (הצעות, חדשות, מבצעים)",
      "נשלח רק למי שהסכים לקבל דיוור בדוא\"ל. שורת הנושא מתחילה ב\"פרסומת\" ומתווסף קישור הסרה אוטומטית.",
      "פתחנו את ההודעה בברכה ובשם הסטודיו שלך. אפשר לכתוב ביניהם ולשנות הכול.",
      "למי נשלח האימייל?",
@@ -7476,13 +7523,15 @@ export const APP_PAGES: Record<string, AppPage> = {
     "part": "Notification blast form",
     "shared": true,
     "en": [
-     "Choose who should receive this email first (e.g. pick a level, class, or account).",
+     "Choose who should receive this email first.",
      "A copy went to your email.",
      "Recipients",
+     "Leads (not booked yet)",
+     "Package or service",
      "Everyone on your Leads list who hasn't enrolled yet, such as families waiting to hear when classes start. Untick anyone you'd rather leave out.",
+     "Everyone on your Leads list who hasn't booked yet. Untick anyone you'd rather leave out.",
      "Service update",
-     "Classes, schedule changes, payments, events of enrolled students. Sent to everyone selected.",
-     "Marketing (offers, new classes, promotions)",
+     "Marketing (offers, news, promotions)",
      "Sent only to people who opted in to email marketing. The subject starts with \"פרסומת\" and an unsubscribe link is added automatically.",
      "We started your message with a greeting and your studio’s name. Write between them and change anything.",
      "Who will get this email?",
@@ -7499,13 +7548,15 @@ export const APP_PAGES: Record<string, AppPage> = {
      "Send to … recipients?"
     ],
     "he": [
-     "יש לבחור קודם למי נשלח האימייל (למשל רמה, שיעור או חשבון).",
+     "יש לבחור קודם למי נשלח האימייל.",
      "עותק נשלח למייל שלך.",
      "נמענים",
+     "פניות (עוד לא הזמינו)",
+     "חבילה או שירות",
      "כל מי שברשימת הפניות ועוד לא נרשם, למשל משפחות שמחכות לשמוע מתי השיעורים מתחילים. אפשר להוריד את הסימון ממי שלא צריך לקבל.",
+     "כל מי שברשימת הפניות ועוד לא הזמין. אפשר להוריד את הסימון ממי שלא צריך לקבל.",
      "עדכון שירות",
-     "שיעורים, שינויים במערכת, תשלומים, אירועים של תלמידים רשומים. נשלח לכל מי שנבחר.",
-     "שיווק (הצעות, חוגים חדשים, מבצעים)",
+     "שיווק (הצעות, חדשות, מבצעים)",
      "נשלח רק למי שהסכים לקבל דיוור בדוא\"ל. שורת הנושא מתחילה ב\"פרסומת\" ומתווסף קישור הסרה אוטומטית.",
      "פתחנו את ההודעה בברכה ובשם הסטודיו שלך. אפשר לכתוב ביניהם ולשנות הכול.",
      "למי נשלח האימייל?",
@@ -7746,17 +7797,19 @@ export const APP_PAGES: Record<string, AppPage> = {
     "shared": true,
     "en": [
      "Hi,",
-     "Choose who should receive this email first (e.g. pick a level, class, or account).",
+     "Choose who should receive this email first.",
      "Something went wrong. Please try again.",
      "Sent … of …",
      "… failed",
      "A copy went to your email.",
      "Recipients",
+     "Leads (not booked yet)",
+     "Package or service",
      "Everyone on your Leads list who hasn't enrolled yet, such as families waiting to hear when classes start. Untick anyone you'd rather leave out.",
+     "Everyone on your Leads list who hasn't booked yet. Untick anyone you'd rather leave out.",
      "What kind of message is this?",
      "Service update",
-     "Classes, schedule changes, payments, events of enrolled students. Sent to everyone selected.",
-     "Marketing (offers, new classes, promotions)",
+     "Marketing (offers, news, promotions)",
      "Sent only to people who opted in to email marketing. The subject starts with \"פרסומת\" and an unsubscribe link is added automatically.",
      "Subject",
      "Message",
@@ -7776,17 +7829,19 @@ export const APP_PAGES: Record<string, AppPage> = {
     ],
     "he": [
      "שלום,",
-     "יש לבחור קודם למי נשלח האימייל (למשל רמה, שיעור או חשבון).",
+     "יש לבחור קודם למי נשלח האימייל.",
      "משהו השתבש. נסו שוב.",
      "נשלחו … מתוך …",
      "… נכשלו",
      "עותק נשלח למייל שלך.",
      "נמענים",
+     "פניות (עוד לא הזמינו)",
+     "חבילה או שירות",
      "כל מי שברשימת הפניות ועוד לא נרשם, למשל משפחות שמחכות לשמוע מתי השיעורים מתחילים. אפשר להוריד את הסימון ממי שלא צריך לקבל.",
+     "כל מי שברשימת הפניות ועוד לא הזמין. אפשר להוריד את הסימון ממי שלא צריך לקבל.",
      "איזה סוג הודעה זו?",
      "עדכון שירות",
-     "שיעורים, שינויים במערכת, תשלומים, אירועים של תלמידים רשומים. נשלח לכל מי שנבחר.",
-     "שיווק (הצעות, חוגים חדשים, מבצעים)",
+     "שיווק (הצעות, חדשות, מבצעים)",
      "נשלח רק למי שהסכים לקבל דיוור בדוא\"ל. שורת הנושא מתחילה ב\"פרסומת\" ומתווסף קישור הסרה אוטומטית.",
      "נושא",
      "הודעה",
@@ -7806,78 +7861,20 @@ export const APP_PAGES: Record<string, AppPage> = {
     ]
    },
    {
-    "part": "Class reminders setting",
+    "part": "Automatic email groups",
     "en": [
-     "Could not save. Please try again.",
-     "Automatic class emails",
-     "Sent to enrolled families every morning, to the family's main contact, in their language.",
-     "Morning-of reminder",
-     "On each class day: the time, where (the class's location) and what to wear.",
-     "Write your own words. The greeting, the class, the time, the place and what to wear are added for you.",
-     "\"No class\" notice, the day after the previous class (6 days ahead)",
-     "When a class day falls on a holiday (skipped automatically, as on your timetable) or on one of your closed dates below.",
-     "Write your own words. The greeting, the class, the day and the names are added for you.",
-     "Reminders to enrol",
-     "To people who sent an enquiry or came to a trial class but haven't enrolled: 3 days before their class and the day before (or 2, 7 and 14 days after, if we don…",
-     "Write your own words. The greeting with their name, the class, the Enrol now button and the link are added for you.",
-     "Saved when you press Save, and used for every enrol reminder: the ones you send and the automatic ones.",
-     "Your own closed dates",
-     "Days with no class besides the holidays, for example Shushan Purim in Jerusalem or a day off.",
-     "Remove …",
-     "Add a date"
-    ],
-    "he": [
-     "השמירה לא הצליחה. נסו שוב.",
-     "מיילים אוטומטיים על השיעורים",
-     "נשלחים כל בוקר למשפחות הרשומות, לאיש הקשר הראשי של המשפחה, בשפה שלו.",
-     "תזכורת בבוקר יום השיעור",
-     "בכל יום שיש שיעור: השעה, המקום (המיקום של השיעור) ומה ללבוש.",
-     "כתבו במילים שלכם. הפנייה, החוג, השעה, המקום ומה ללבוש נוספים בשבילכם.",
-     "הודעת \"אין שיעור\", יום אחרי השיעור הקודם (6 ימים מראש)",
-     "כשיום שיעור נופל על חג (מדולג אוטומטית, כמו במערכת השעות) או על אחד מימי הסגירה שלכם למטה.",
-     "כתבו במילים שלכם. הפנייה, החוג, היום והשמות נוספים בשבילכם.",
-     "תזכורות להרשמה",
-     "למי שהשאירו פנייה או הגיעו לשיעור ניסיון ועדיין לא נרשמו: 3 ימים לפני השיעור שלהם ויום לפניו (או 2, 7 ו-14 ימים אחרי, אם לא ידוע לאיזה שיעור). עד 3 תזכורות, וה…",
-     "כתבו את המילים שלכם. הפתיחה עם השם, החוג, כפתור ההרשמה והקישור מתווספים לבד.",
-     "נשמר כשלוחצים על שמירה, ומשמש לכל תזכורות ההרשמה: אלה שאתם שולחים והאוטומטיות.",
-     "ימי סגירה שלכם",
-     "ימים בלי שיעור מלבד החגים, למשל שושן פורים בירושלים או יום חופש.",
-     "הסרת …",
-     "הוספת תאריך"
-    ]
-   },
-   {
-    "part": "Reminder email settings",
-    "en": [
-     "Reminders and confirmations",
-     "Sent for you automatically, in your client's language. Switch off any you don't want, or change their words.",
      "Your words go in place of \"Please contact us if you have any questions.\" The booking details, the payment and the form button are added for you.",
      "Write your own words. The greeting, the class, the deadline, the Sign button and the \"Already signed?\" line are added for you.",
-     "Write your own words. The greeting with their name, the amounts, the dates, the button and what happens to the place or payment are added for you."
+     "Write your own words. The greeting with their name, the amounts, the dates, the button and what happens to the place or payment are added for you.",
+     "Reminders and confirmations",
+     "Sent for you automatically, in your client's language. You only see the ones that fit how you work. Switch off any you don't want, or change their words."
     ],
     "he": [
-     "תזכורות ואישורים",
-     "נשלחות בשבילכם אוטומטית, בשפה של הלקוח. אפשר לכבות כל אחת או לשנות את הנוסח.",
      "המילים שלכם יופיעו במקום \"לשאלות, צרו קשר.\" פרטי ההזמנה, התשלום וכפתור הטופס נוספים בשבילכם.",
      "כתבו במילים שלכם. הפנייה, החוג, המועד, כפתור החתימה והשורה \"כבר חתמתם?\" נוספים בשבילכם.",
-     "כתבו במילים שלכם. הפנייה בשם, הסכומים, התאריכים, הכפתור ומה שקורה למקום או לתשלום נוספים בשבילכם."
-    ]
-   },
-   {
-    "part": "Automatic email settings",
-    "en": [
-     "Emails your clients get automatically, in your studio's language. Switch off any you don't want.",
-     "Review link",
-     "Where clients leave a review, for example your Google reviews link. Without a link, this email isn't sent.",
-     "Enter a full link starting with https://",
-     "Saved!"
-    ],
-    "he": [
-     "מיילים שהלקוחות מקבלים אוטומטית, בשפת הסטודיו. אפשר לכבות כל מייל שלא צריך.",
-     "קישור לחוות דעת",
-     "המקום שבו לקוחות כותבים חוות דעת, למשל הקישור לביקורות שלכם בגוגל. בלי קישור, המייל הזה לא נשלח.",
-     "יש להזין קישור מלא שמתחיל ב-https://",
-     "נשמר!"
+     "כתבו במילים שלכם. הפנייה בשם, הסכומים, התאריכים, הכפתור ומה שקורה למקום או לתשלום נוספים בשבילכם.",
+     "תזכורות ואישורים",
+     "נשלחים בשבילכם אוטומטית, בשפה של הלקוח. מופיעים רק אלה שמתאימים לאופן שבו אתם עובדים. אפשר לכבות כל אחד או לשנות את הנוסח."
     ]
    },
    {
@@ -7918,7 +7915,6 @@ export const APP_PAGES: Record<string, AppPage> = {
     "en": [
      "Message details",
      "Recipient",
-     "Template",
      "Message content is hidden for security (one-time codes).",
      "Full message text was not stored for this notification.",
      "Failure reason"
@@ -7926,19 +7922,9 @@ export const APP_PAGES: Record<string, AppPage> = {
     "he": [
      "פרטי ההודעה",
      "נמען",
-     "תבנית",
      "תוכן ההודעה מוסתר מטעמי אבטחה (קודים חד-פעמיים).",
      "טקסט ההודעה המלא לא נשמר עבור התראה זו.",
      "סיבת כשלון"
-    ]
-   },
-   {
-    "part": "Notification log table",
-    "en": [
-     "Date"
-    ],
-    "he": [
-     "תאריך"
     ]
    },
    {
@@ -7980,34 +7966,72 @@ export const APP_PAGES: Record<string, AppPage> = {
     ]
    },
    {
-    "part": "Edit email section",
-    "shared": true,
+    "part": "Automatic email settings",
     "en": [
-     "Write your own words. The greeting with their name, the details, the button and the link are added for you.",
-     "For example: See you in the studio!",
-     "… (written for you)",
-     "We couldn't write the … just now, so it still has the earlier words. You can change it yourself.",
-     "Use our standard text",
-     "Saved when you press Send, and used every time you send this email.",
-     "Could not save your words. Please try again."
+     "Emails your clients get automatically, in your studio's language. Switch off any you don't want.",
+     "Review link",
+     "Where clients leave a review, for example your Google reviews link. Without a link, this email isn't sent.",
+     "Enter a full link starting with https://",
+     "Saved!"
     ],
     "he": [
-     "כתבו את המילים שלכם. הפתיחה עם השם, הפרטים, הכפתור והקישור מתווספים לבד.",
-     "למשל: נתראה בסטודיו!",
-     "… (נכתב בשבילכם)",
-     "לא הצלחנו לכתוב את ה… כרגע, אז נשאר הטקסט הקודם. אפשר לשנות אותו בעצמכם.",
-     "חזרה לטקסט הרגיל שלנו",
-     "נשמר כשלוחצים על שליחה, ומשמש בכל פעם ששולחים את האימייל הזה.",
-     "לא הצלחנו לשמור את הטקסט. נסו שוב."
+     "מיילים שהלקוחות מקבלים אוטומטית, בשפת הסטודיו. אפשר לכבות כל מייל שלא צריך.",
+     "קישור לחוות דעת",
+     "המקום שבו לקוחות כותבים חוות דעת, למשל הקישור לביקורות שלכם בגוגל. בלי קישור, המייל הזה לא נשלח.",
+     "יש להזין קישור מלא שמתחיל ב-https://",
+     "נשמר!"
     ]
    },
    {
     "part": "Automatic email words",
     "en": [
-     "Saved when you press Save, and used every time this email is sent automatically."
+     "Saved when you press Save, and used every time this email is sent automatically.",
+     "Could not save your words. Please try again."
     ],
     "he": [
-     "נשמר כשלוחצים על שמירה, ומשמש בכל פעם שהמייל נשלח אוטומטית."
+     "נשמר כשלוחצים על שמירה, ומשמש בכל פעם שהמייל נשלח אוטומטית.",
+     "לא הצלחנו לשמור את הטקסט. נסו שוב."
+    ]
+   },
+   {
+    "part": "Class reminders setting",
+    "en": [
+     "Could not save. Please try again.",
+     "Class reminders",
+     "Sent to enrolled families every morning, to the family's main contact, in their language.",
+     "Morning-of reminder",
+     "On each class day: the time, where (the class's location) and what to wear.",
+     "Write your own words. The greeting, the class, the time, the place and what to wear are added for you.",
+     "\"No class\" notice, the day after the previous class (6 days ahead)",
+     "When a class day falls on a holiday (skipped automatically, as on your timetable) or on one of your closed dates below.",
+     "Write your own words. The greeting, the class, the day and the names are added for you.",
+     "Reminders to enrol",
+     "To people who sent an enquiry or came to a trial class but haven't enrolled: 3 days before their class and the day before (or 2, 7 and 14 days after, if we don…",
+     "Write your own words. The greeting with their name, the class, the Enrol now button and the link are added for you.",
+     "Saved when you press Save, and used for every enrol reminder: the ones you send and the automatic ones.",
+     "Your own closed dates",
+     "Days with no class besides the holidays, for example Shushan Purim in Jerusalem or a day off.",
+     "Remove …",
+     "Add a date"
+    ],
+    "he": [
+     "השמירה לא הצליחה. נסו שוב.",
+     "תזכורות על השיעורים",
+     "נשלחים כל בוקר למשפחות הרשומות, לאיש הקשר הראשי של המשפחה, בשפה שלו.",
+     "תזכורת בבוקר יום השיעור",
+     "בכל יום שיש שיעור: השעה, המקום (המיקום של השיעור) ומה ללבוש.",
+     "כתבו במילים שלכם. הפנייה, החוג, השעה, המקום ומה ללבוש נוספים בשבילכם.",
+     "הודעת \"אין שיעור\", יום אחרי השיעור הקודם (6 ימים מראש)",
+     "כשיום שיעור נופל על חג (מדולג אוטומטית, כמו במערכת השעות) או על אחד מימי הסגירה שלכם למטה.",
+     "כתבו במילים שלכם. הפנייה, החוג, היום והשמות נוספים בשבילכם.",
+     "תזכורות להרשמה",
+     "למי שהשאירו פנייה או הגיעו לשיעור ניסיון ועדיין לא נרשמו: 3 ימים לפני השיעור שלהם ויום לפניו (או 2, 7 ו-14 ימים אחרי, אם לא ידוע לאיזה שיעור). עד 3 תזכורות, וה…",
+     "כתבו את המילים שלכם. הפתיחה עם השם, החוג, כפתור ההרשמה והקישור מתווספים לבד.",
+     "נשמר כשלוחצים על שמירה, ומשמש לכל תזכורות ההרשמה: אלה שאתם שולחים והאוטומטיות.",
+     "ימי סגירה שלכם",
+     "ימים בלי שיעור מלבד החגים, למשל שושן פורים בירושלים או יום חופש.",
+     "הסרת …",
+     "הוספת תאריך"
     ]
    },
    {
@@ -8032,10 +8056,13 @@ export const APP_PAGES: Record<string, AppPage> = {
      "Or one class, service or package.",
      "What kind of email?",
      "Subject (…)",
+     "For example: See you in the studio!",
      "Added for you, so it is always right:",
      "Hello and their first name",
      "Who it is for, and the class or booking with its day and time",
      "Your sign-off, \"Questions? Reply to this email.\" and, for offers, the unsubscribe line",
+     "… (written for you)",
+     "We couldn't write the … just now, so it still has the earlier words. You can change it yourself.",
      "Name (only you see it)",
      "Send a test to me",
      "Save (on)"
@@ -8061,13 +8088,30 @@ export const APP_PAGES: Record<string, AppPage> = {
      "או שיעור, שירות או חבילה אחת.",
      "איזה סוג מייל?",
      "נושא (…)",
+     "למשל: נתראה בסטודיו!",
      "מתווסף לבד, כך שזה תמיד נכון:",
      "שלום והשם הפרטי",
      "למי זה מיועד, והשיעור או ההזמנה עם היום והשעה",
      "שורת הסיום שלכם, \"שאלות? אפשר להשיב למייל הזה.\" ובמבצעים גם שורת ההסרה",
+     "… (נכתב בשבילכם)",
+     "לא הצלחנו לכתוב את ה… כרגע, אז נשאר הטקסט הקודם. אפשר לשנות אותו בעצמכם.",
      "שם (רק אתם רואים אותו)",
      "שליחת ניסיון אליי",
      "שמירה (פעיל)"
+    ]
+   },
+   {
+    "part": "Edit email section",
+    "shared": true,
+    "en": [
+     "Write your own words. The greeting with their name, the details, the button and the link are added for you.",
+     "Use our standard text",
+     "Saved when you press Send, and used every time you send this email."
+    ],
+    "he": [
+     "כתבו את המילים שלכם. הפתיחה עם השם, הפרטים, הכפתור והקישור מתווספים לבד.",
+     "חזרה לטקסט הרגיל שלנו",
+     "נשמר כשלוחצים על שליחה, ומשמש בכל פעם ששולחים את האימייל הזה."
     ]
    },
    {
@@ -10294,7 +10338,6 @@ export const APP_PAGES: Record<string, AppPage> = {
      "When the OpalSwift platform team opens or changes your studio's data (for example, for support), it is recorded here. Records are kept for 2 years and cannot b…",
      "Something went wrong. Please try again.",
      "No access by OpalSwift has been recorded.",
-     "Date",
      "Type",
      "Area",
      "Changed",
@@ -10305,7 +10348,6 @@ export const APP_PAGES: Record<string, AppPage> = {
      "כשצוות הפלטפורמה של OpalSwift פותח או משנה מידע של הסטודיו (למשל לצורך תמיכה), הדבר נרשם כאן. הרישומים נשמרים שנתיים ואי אפשר לערוך או למחוק אותם.",
      "משהו השתבש. נסו שוב.",
      "לא נרשמה גישה של OpalSwift.",
-     "תאריך",
      "סוג",
      "תחום",
      "שינוי",
@@ -12030,7 +12072,6 @@ export const APP_PAGES: Record<string, AppPage> = {
      "Enrol someone else",
      "Payment history",
      "No payments yet.",
-     "Date",
      "Amount",
      "Invoice",
      "Consents",
@@ -12059,7 +12100,6 @@ export const APP_PAGES: Record<string, AppPage> = {
      "רישום של מישהו אחר",
      "היסטוריית תשלומים",
      "אין תשלומים עדיין.",
-     "תאריך",
      "סכום",
      "חשבונית",
      "הסכמות",
@@ -13153,8 +13193,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "Action required: sign your form",
      "A link to sign your form has been sent to …. Click the link to complete your enrolment.",
      "Your spot is reserved but you may NOT attend class until the form is signed. Classes missed while your form is pending are not eligible for refund, credit, or …",
-     "We will email … with a link to access your family portal.",
-     "Date"
+     "We will email … with a link to access your family portal."
     ],
     "he": [
      "ההרשמה הושלמה",
@@ -13168,8 +13207,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "פעולה נדרשת: חתמו על הטופס",
      "קישור לחתימה על הטופס נשלח לכתובת …. לחצו על הקישור כדי להשלים את ההרשמה.",
      "מקומך שמור אך אינך רשאי/ת להשתתף בשיעור עד שהטופס ייחתם. שיעורים שנפספסו בזמן שהטופס ממתין אינם זכאים להחזר, זיכוי או שיעור פיצוי. אם הטופס לא ייחתם תוך 7 ימים…",
-     "נשלח קישור לפורטל המשפחה לכתובת ….",
-     "תאריך"
+     "נשלח קישור לפורטל המשפחה לכתובת …."
     ]
    },
    {
@@ -14388,6 +14426,7 @@ export const APP_PAGES: Record<string, AppPage> = {
     "part": "Record payment modal",
     "shared": true,
     "en": [
+     "… is still to pay for this booking, due on the day. It stays under Owes.",
      "… is still to pay for …. It stays under Owes.",
      "Payment recorded for ….",
      "Record a monthly payment",
@@ -14396,6 +14435,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "Starts at the class price. Change it if a different amount was paid."
     ],
     "he": [
+     "נותרו לתשלום … על התור הזה, ביום התור. הסכום נשאר ב\"חייבים\".",
      "נותרו לתשלום … עבור …. הסכום נשאר ב\"חייבים\".",
      "התשלום נרשם עבור ….",
      "רישום תשלום חודשי",
@@ -16322,7 +16362,6 @@ export const SKIN_WORDING: Record<string, { en: Record<string, string>; he: Reco
    "e.g. birthday party, trial class": "e.g. wedding, family portrait session",
    "Project request: …": "Shoot request: …",
    "Books the project on the day they asked for and emails the client the quote at the package price, to accept and pay the deposit.": "Books the shoot on the day they asked for and emails the client the quote at the package price, to accept and pay the deposit.",
-   "Choose who should receive this email first (e.g. pick a level, class, or account).": "Choose who should receive this email first (e.g. pick a package or a client).",
    "Search by family name, contact name, or email": "Search by client name, contact name, or email",
    "No active season — outstanding enrolments are not shown.": "No active period — outstanding bookings are not shown.",
    "Outstanding enrolments": "Outstanding bookings",
@@ -16447,7 +16486,6 @@ export const SKIN_WORDING: Record<string, { en: Record<string, string>; he: Reco
    "למשל יום הולדת, שיעור ניסיון": "למשל חתונה, צילומי משפחה",
    "בקשה לפרויקט: …": "בקשה לצילום: …",
    "קובע את הפרויקט ביום שביקשו ושולח ללקוח במייל הצעת מחיר במחיר החבילה, לאישור ולתשלום המקדמה.": "קובע את הצילום ביום שביקשו ושולח ללקוח במייל הצעת מחיר במחיר החבילה, לאישור ולתשלום המקדמה.",
-   "יש לבחור קודם למי נשלח האימייל (למשל רמה, שיעור או חשבון).": "יש לבחור קודם למי נשלח האימייל (למשל חבילה או לקוח).",
    "חיפוש לפי שם משפחה, איש קשר או אימייל": "חיפוש לפי שם לקוח, איש קשר או אימייל",
    "אין עונה פעילה, ולכן הרשמות שממתינות לתשלום לא מוצגות.": "אין תקופה פעילה — הזמנות ממתינות לתשלום לא מוצגות.",
    "הרשמות ממתינות לתשלום": "הזמנות ממתינות לתשלום",

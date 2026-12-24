@@ -28,6 +28,9 @@ const PLACEHOLDER = {
   signUrl: '{{SIGN_URL}}',
   deadlineDate: '{{DEADLINE_DATE}}',
   headline: '{{HEADLINE}}',
+  detailsHeading: '{{DETAILS_HEADING}}',
+  itemLabel: '{{ITEM_LABEL}}',
+  previewText: '{{PREVIEW_TEXT}}',
   primary: '{{PRIMARY_COLOR}}',
   accent: '{{ACCENT_COLOR}}',
 };
@@ -58,6 +61,9 @@ async function renderShell(language, pendingWaiver, vertical) {
       studentName: PLACEHOLDER.studentName,
       showStudentRow: true,
       headline: PLACEHOLDER.headline,
+      detailsHeading: PLACEHOLDER.detailsHeading,
+      itemLabel: PLACEHOLDER.itemLabel,
+      previewText: PLACEHOLDER.previewText,
       className: PLACEHOLDER.className,
       classDetails: {
         day: PLACEHOLDER.classDay,
@@ -150,6 +156,10 @@ export function applyEnrolmentConfirmationShell(
     showStudentRow: boolean;
     className: string;
     headline: string;
+    /** The details heading, the label of the class or booking row, and the hidden preview line. */
+    detailsHeading: string;
+    itemLabel: string;
+    previewText: string;
     classDay?: string;
     classTime?: string;
     classStartDate?: string;
@@ -170,6 +180,9 @@ export function applyEnrolmentConfirmationShell(
     [PLACEHOLDER.studentName]: escapeHtml(values.studentName),
     [PLACEHOLDER.className]: escapeHtml(values.className),
     [PLACEHOLDER.headline]: escapeHtml(values.headline),
+    [PLACEHOLDER.detailsHeading]: escapeHtml(values.detailsHeading),
+    [PLACEHOLDER.itemLabel]: escapeHtml(values.itemLabel),
+    [PLACEHOLDER.previewText]: escapeHtml(values.previewText),
     [PLACEHOLDER.classDay]: values.classDay ? escapeHtml(values.classDay) : PLACEHOLDER.classDay,
     [PLACEHOLDER.classTime]: values.classTime ? escapeHtml(values.classTime) : PLACEHOLDER.classTime,
     [PLACEHOLDER.classStartDate]: values.classStartDate
