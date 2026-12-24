@@ -96,8 +96,9 @@ export const RELEASES: readonly Release[] = [
   { id: 'ask_for_payment', liveOn: '2026-12-23' },
   // Where clients came from (owner, 24 Dec 2026): each studio's own list of sources on leads and
   // clients, "Who sent them", two client import columns and the Leads counts. Nothing studios
-  // rely on changes: the ready-made channels stay, and the new fields are optional.
-  { id: 'came_from', liveOn: '2026-12-24' },
+  // rely on changes: the ready-made channels stay, and the new fields are optional. Not held
+  // back (coordinator for the owner, 24 Dec 2026): a studio's sheet must be re-imported soon.
+  { id: 'came_from', liveOn: '2026-12-24', gated: false },
 ];
 
 /** OpalSwift's own studio always gets new features early (owner, 16 Dec 2026). */
