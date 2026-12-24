@@ -270,6 +270,7 @@
       "booking_balance_follows_booking",
       "card_onboarding_open_for",
       "class_cards_follow_request",
+      "client_discount_follows_email",
       "client_import_add_shoots",
       "client_import_admin_tenant",
       "client_import_find_client",
