@@ -122,6 +122,8 @@ export const RELEASES: readonly Release[] = [
   // Send receipt by email or WhatsApp, or make it now and send it later, never twice (owner, 24 Dec 2026).
   // Nothing studios rely on goes away: receipts for recorded payments still go out on their own.
   { id: 'receipt_send_later', liveOn: '2026-12-24' },
+  // Every uploaded import sheet kept 30 days for Import again / Replace (owner, 24 Dec 2026).
+  { id: 'saved_sheets', liveOn: '2026-12-24' },
 ];
 
 /** OpalSwift's own studio always gets new features early (owner, 16 Dec 2026). */

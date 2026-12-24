@@ -3520,6 +3520,58 @@ export const APP_PAGES: Record<string, AppPage> = {
     ]
    },
    {
+    "part": "Saved sheets list",
+    "en": [
+     "Not imported yet.",
+     "Not imported yet: the import stopped.",
+     "Imported … of ….",
+     "Imported.",
+     "We couldn't open this sheet. Try again in a moment.",
+     "Replaced. Press Import again to bring in the new version.",
+     "Sheet deleted.",
+     "Your saved sheets",
+     "Only your studio's admins can open these. Each is deleted … days after it was last used.",
+     "Uploaded …",
+     "Deleted on … unless you use it again",
+     "Replaced with a newer version on …. Press Import again to bring it in. Nothing already imported changes.",
+     "Import again",
+     "Replace",
+     "Download",
+     "Delete …?",
+     "The file goes for good. Clients and payments you already imported stay.",
+     "Delete sheet"
+    ],
+    "he": [
+     "עוד לא יובא.",
+     "עוד לא יובא: הייבוא נעצר.",
+     "יובאו … מתוך ….",
+     "יובא.",
+     "לא הצלחנו לפתוח את הגיליון. נסו שוב בעוד רגע.",
+     "הוחלף. לחצו על „לייבא שוב” כדי להכניס את הגרסה החדשה.",
+     "הגיליון נמחק.",
+     "הגיליונות השמורים שלך",
+     "רק מנהלי הסטודיו יכולים לפתוח אותם. כל גיליון נמחק … יום אחרי השימוש האחרון בו.",
+     "הועלה ב-…",
+     "יימחק ב-… אם לא תשתמשו בו שוב",
+     "הוחלף בגרסה חדשה ב-…. לחצו על „לייבא שוב” כדי להכניס אותה. מה שכבר יובא לא משתנה.",
+     "לייבא שוב",
+     "להחליף",
+     "הורדה",
+     "למחוק את …?",
+     "הקובץ יימחק לצמיתות. הלקוחות והתשלומים שכבר יובאו נשארים.",
+     "למחוק את הגיליון"
+    ]
+   },
+   {
+    "part": "Saved sheet upload note",
+    "en": [
+     "We keep a private copy for … days so you can use it again."
+    ],
+    "he": [
+     "נשמור עותק פרטי ל-… יום כדי שתוכלו להשתמש בו שוב."
+    ]
+   },
+   {
     "part": "Payment receipt box",
     "shared": true,
     "en": [
@@ -7976,6 +8028,58 @@ export const APP_PAGES: Record<string, AppPage> = {
      "עוד לא יובא כלום.",
      "…: נוספו …, … כבר היו"
     ]
+   },
+   {
+    "part": "Saved sheets list",
+    "en": [
+     "Not imported yet.",
+     "Not imported yet: the import stopped.",
+     "Imported … of ….",
+     "Imported.",
+     "We couldn't open this sheet. Try again in a moment.",
+     "Replaced. Press Import again to bring in the new version.",
+     "Sheet deleted.",
+     "Your saved sheets",
+     "Only your studio's admins can open these. Each is deleted … days after it was last used.",
+     "Uploaded …",
+     "Deleted on … unless you use it again",
+     "Replaced with a newer version on …. Press Import again to bring it in. Nothing already imported changes.",
+     "Import again",
+     "Replace",
+     "Download",
+     "Delete …?",
+     "The file goes for good. Clients and payments you already imported stay.",
+     "Delete sheet"
+    ],
+    "he": [
+     "עוד לא יובא.",
+     "עוד לא יובא: הייבוא נעצר.",
+     "יובאו … מתוך ….",
+     "יובא.",
+     "לא הצלחנו לפתוח את הגיליון. נסו שוב בעוד רגע.",
+     "הוחלף. לחצו על „לייבא שוב” כדי להכניס את הגרסה החדשה.",
+     "הגיליון נמחק.",
+     "הגיליונות השמורים שלך",
+     "רק מנהלי הסטודיו יכולים לפתוח אותם. כל גיליון נמחק … יום אחרי השימוש האחרון בו.",
+     "הועלה ב-…",
+     "יימחק ב-… אם לא תשתמשו בו שוב",
+     "הוחלף בגרסה חדשה ב-…. לחצו על „לייבא שוב” כדי להכניס אותה. מה שכבר יובא לא משתנה.",
+     "לייבא שוב",
+     "להחליף",
+     "הורדה",
+     "למחוק את …?",
+     "הקובץ יימחק לצמיתות. הלקוחות והתשלומים שכבר יובאו נשארים.",
+     "למחוק את הגיליון"
+    ]
+   },
+   {
+    "part": "Saved sheet upload note",
+    "en": [
+     "We keep a private copy for … days so you can use it again."
+    ],
+    "he": [
+     "נשמור עותק פרטי ל-… יום כדי שתוכלו להשתמש בו שוב."
+    ]
    }
   ]
  },
@@ -11003,6 +11107,58 @@ export const APP_PAGES: Record<string, AppPage> = {
      "סכום",
      "לא לייבא אותה",
      "בחרו בבקשה"
+    ]
+   },
+   {
+    "part": "Saved sheets list",
+    "en": [
+     "Not imported yet.",
+     "Not imported yet: the import stopped.",
+     "Imported … of ….",
+     "Imported.",
+     "We couldn't open this sheet. Try again in a moment.",
+     "Replaced. Press Import again to bring in the new version.",
+     "Sheet deleted.",
+     "Your saved sheets",
+     "Only your studio's admins can open these. Each is deleted … days after it was last used.",
+     "Uploaded …",
+     "Deleted on … unless you use it again",
+     "Replaced with a newer version on …. Press Import again to bring it in. Nothing already imported changes.",
+     "Import again",
+     "Replace",
+     "Download",
+     "Delete …?",
+     "The file goes for good. Clients and payments you already imported stay.",
+     "Delete sheet"
+    ],
+    "he": [
+     "עוד לא יובא.",
+     "עוד לא יובא: הייבוא נעצר.",
+     "יובאו … מתוך ….",
+     "יובא.",
+     "לא הצלחנו לפתוח את הגיליון. נסו שוב בעוד רגע.",
+     "הוחלף. לחצו על „לייבא שוב” כדי להכניס את הגרסה החדשה.",
+     "הגיליון נמחק.",
+     "הגיליונות השמורים שלך",
+     "רק מנהלי הסטודיו יכולים לפתוח אותם. כל גיליון נמחק … יום אחרי השימוש האחרון בו.",
+     "הועלה ב-…",
+     "יימחק ב-… אם לא תשתמשו בו שוב",
+     "הוחלף בגרסה חדשה ב-…. לחצו על „לייבא שוב” כדי להכניס אותה. מה שכבר יובא לא משתנה.",
+     "לייבא שוב",
+     "להחליף",
+     "הורדה",
+     "למחוק את …?",
+     "הקובץ יימחק לצמיתות. הלקוחות והתשלומים שכבר יובאו נשארים.",
+     "למחוק את הגיליון"
+    ]
+   },
+   {
+    "part": "Saved sheet upload note",
+    "en": [
+     "We keep a private copy for … days so you can use it again."
+    ],
+    "he": [
+     "נשמור עותק פרטי ל-… יום כדי שתוכלו להשתמש בו שוב."
     ]
    },
    {
