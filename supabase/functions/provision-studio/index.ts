@@ -23,6 +23,7 @@ import {
   ProvisionStudioSchema,
   SELF_SERVE_REFUSAL_STATUS,
   selfServeStudio,
+  parsePrivateEmails,
   SelfServeStudioSchema,
   verifyTurnstile,
   type ProvisionStudioDeps,
@@ -161,6 +162,7 @@ function selfServeDeps(service: ServiceClient, req: Request): SelfServeDeps {
   const ip = req.headers.get("cf-connecting-ip") ?? req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ?? null;
   return {
     enabled: Deno.env.get("SELF_SERVE_SIGNUP_ENABLED")?.trim() === "true",
+    privateEmails: parsePrivateEmails(Deno.env.get("SELF_SERVE_PRIVATE_EMAILS")),
     verifyCaptcha: secret ? (token) => verifyTurnstile(secret, token, ip) : null,
     async createStudio(userId, input, trial) {
       const { data, error } = await service.rpc("create_self_serve_studio", {

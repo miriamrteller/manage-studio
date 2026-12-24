@@ -18,7 +18,7 @@ import { OperatorOnboardingWizard } from '@/features/platform/components/Operato
 import { TurnstileWidget } from '@/components/captcha/TurnstileWidget';
 import { LegalPackPanel } from '@/components/legal/LegalPackPanel';
 import {
-  isSelfServeSignupEnabled,
+  isSelfServePageOpen,
   sendSelfServeConfirmation,
   openStudioSignedIn,
   turnstileSiteKey,
@@ -40,7 +40,7 @@ function hasAuthLinkParams(url: { search: string; hash: string }): boolean {
  * 3. Studio created → "Go to your studio" signs them in on its own address.
  */
 export default function CreateStudioPage() {
-  if (!isSelfServeSignupEnabled() || !isPlatformAppHost()) return <Navigate to="/login" replace />;
+  if (!isSelfServePageOpen() || !isPlatformAppHost()) return <Navigate to="/login" replace />;
   return (
     <OpalSwiftShell footer={<LegalFooterLinks />}>
       <SelfServeSignup />
