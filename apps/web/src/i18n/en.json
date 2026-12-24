@@ -3470,7 +3470,8 @@
       "kind": {
         "income": "Income",
         "expense": "Expense",
-        "skip": "Leave out"
+        "skip": "Leave out",
+        "later": "Decide later (Still to do)"
       },
       "rows_count_one": "{{count}} row",
       "rows_count_other": "{{count}} rows",
