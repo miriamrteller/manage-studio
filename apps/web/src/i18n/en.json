@@ -5845,6 +5845,13 @@
     "update_card": "Update your card",
     "dismiss": "Close"
   },
+  "trial_banner": {
+    "days_left_one": "Free trial: 1 day left.",
+    "days_left_other": "Free trial: {{count}} days left.",
+    "ends_on": "Your free trial ends on {{date}}.",
+    "choose": "Choose a plan",
+    "dismiss": "Close"
+  },
   "attendance": {
     "register": {
       "button": "Register",
