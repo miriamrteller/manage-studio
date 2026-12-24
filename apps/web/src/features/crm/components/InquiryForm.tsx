@@ -14,9 +14,19 @@ import { useLegalLang } from '@/legal/useLegalDocument';
 import { supabase } from '@/lib/supabase';
 import { resolveTenantSubdomain } from '@/lib/resolveTenantSubdomain';
 import { readInquiryTags } from '../lib/inquiryTags';
-import { validateLeadAnswers, type NamedFormPublic } from '@shared/index';
+import {
+  EMPTY_LEAD_FORM,
+  builtinSetting,
+  formText,
+  missingBuiltins,
+  orderedFields,
+  validateLeadAnswers,
+  type FormTextKey,
+  type NamedFormPublic,
+} from '@shared/index';
 import { useLeadFormQuestions } from '../hooks/useLeadFormQuestions';
 import { LeadQuestionFields } from './LeadQuestionFields';
+import { EditThisFormLink } from './EditThisFormLink';
 import { useBookableOfferings } from '@/features/home/useBookableOfferings';
 import { pickText, type Language } from '@shared/i18n/languages';
 // Only after "Yes" to a free trial: the signing step loads then, not with the form.
@@ -90,7 +100,11 @@ export function InquiryForm({
   }, [status, embedded]);
   // Time trap: when the form first showed (the server ignores enquiries sent within seconds).
   const [shownAt] = useState(() => Date.now());
-  const { questions } = useLeadFormQuestions(namedForm?.question_keys ?? null);
+  const { questions, config = EMPTY_LEAD_FORM } = useLeadFormQuestions(namedForm?.question_keys ?? null);
+  // The studio's own words where it changed them (Lead forms > Edit form), else ours.
+  const words = (key: FormTextKey, fallback: string) => formText(config, key, lang) ?? fallback;
+  const phoneSetting = builtinSetting(config, 'phone');
+  const messageSetting = builtinSetting(config, 'message');
   // A form made for one class or package starts with it chosen.
   const [answers, setAnswers] = useState<Record<string, unknown>>(() =>
     namedForm?.offering_id ? { class_interest: namedForm.offering_id } : {},
@@ -123,8 +137,9 @@ export function InquiryForm({
       return;
     }
     const checked = validateLeadAnswers(questions, answers);
-    setInvalid(checked.invalid);
-    if (!checked.ok) {
+    const missing = missingBuiltins(config, { phone, message });
+    setInvalid([...missing, ...checked.invalid]);
+    if (!checked.ok || missing.length > 0) {
       setStatus('answers');
       return;
     }
@@ -139,8 +154,8 @@ export function InquiryForm({
           tenantSubdomain: resolveTenantSubdomain(),
           name: name.trim(),
           email: email.trim(),
-          phone: phone.trim() || null,
-          message: message.trim() || null,
+          phone: phoneSetting.enabled ? phone.trim() || null : null,
+          message: messageSetting.enabled ? message.trim() || null : null,
           src,
           campaign,
           captchaToken: captcha.token,
@@ -183,8 +198,12 @@ export function InquiryForm({
   if (status === 'sent') {
     return (
       <div className={`${wrapper} text-center`}>
-        <h1 className="text-2xl font-bold">{t('pages.crm.inquire.sent_title')}</h1>
-        <p role="status">{t('pages.crm.inquire.sent_message')}</p>
+        <h1 className="text-2xl font-bold" dir="auto">
+          {words('sent_title', t('pages.crm.inquire.sent_title'))}
+        </h1>
+        <p role="status" dir="auto">
+          {words('sent_message', t('pages.crm.inquire.sent_message'))}
+        </p>
         {trial?.token && (
           <div className="card border p-4">
             <Suspense fallback={<p role="status">{t('common.loading')}</p>}>
@@ -201,16 +220,19 @@ export function InquiryForm({
 
   return (
     <div className={wrapper}>
+      {/* Signed-in admins of this studio only; never inside a studio's own website. */}
+      {!embedded && <EditThisFormLink />}
       <div className="space-y-2">
         {namedForm?.image_url && (
           <img src={namedForm.image_url} alt="" className="w-full max-h-56 object-cover rounded" loading="lazy" />
         )}
         <h1 className="text-2xl font-bold" dir="auto">
           {namedTitle ||
+            formText(config, 'title', lang) ||
             (embedded && tenant?.name ? t('pages.crm.inquire.embed_title', { studio: tenant.name }) : t('pages.crm.inquire.title'))}
         </h1>
         <p className="text-sm text-muted-foreground whitespace-pre-line" dir="auto">
-          {namedIntro || t('pages.crm.inquire.subtitle')}
+          {namedIntro || words('subtitle', t('pages.crm.inquire.subtitle'))}
         </p>
         {aboutPackage && (
           <p className="text-sm font-medium" dir="auto" data-testid="enquiry-package">
@@ -220,72 +242,118 @@ export function InquiryForm({
       </div>
 
       <form onSubmit={handleSubmit} className="space-y-4" aria-label={t('pages.crm.inquire.title')}>
-        <div>
-          <label htmlFor="inquire-name" className="block text-sm font-medium mb-1">
-            {t('pages.crm.inquire.name')} *
-          </label>
-          <input
-            id="inquire-name"
-            required
-            autoComplete="name"
-            className="w-full border rounded px-3 py-2"
-            value={name}
-            onChange={(e) => setName(e.target.value)}
-          />
-        </div>
-        <div>
-          <label htmlFor="inquire-email" className="block text-sm font-medium mb-1">
-            {t('pages.crm.inquire.email')} *
-          </label>
-          <input
-            id="inquire-email"
-            type="email"
-            required
-            aria-invalid={status === 'email' || undefined}
-            aria-describedby={status === 'email' ? 'inquire-email-error' : undefined}
-            autoComplete="email"
-            className="w-full border rounded px-3 py-2"
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
-          />
-        </div>
-        <div>
-          <label htmlFor="inquire-phone" className="block text-sm font-medium mb-1">
-            {t('pages.crm.inquire.phone')}
-          </label>
-          <input
-            id="inquire-phone"
-            type="tel"
-            autoComplete="tel"
-            className="w-full border rounded px-3 py-2"
-            value={phone}
-            onChange={(e) => setPhone(e.target.value)}
-          />
-        </div>
-        <div>
-          <label htmlFor="inquire-message" className="block text-sm font-medium mb-1">
-            {t('pages.crm.inquire.message')}
-          </label>
-          <textarea
-            id="inquire-message"
-            rows={4}
-            className="w-full border rounded px-3 py-2"
-            value={message}
-            onChange={(e) => setMessage(e.target.value)}
-            placeholder={t(
-              teachesClasses ? 'pages.crm.inquire.message_placeholder_classes' : 'pages.crm.inquire.message_placeholder',
-            )}
-          />
-        </div>
-        <LeadQuestionFields
-          questions={questions}
-          values={answers}
-          invalid={invalid}
-          lang={lang}
-          onChange={(key, value) => setAnswers((prev) => ({ ...prev, [key]: value }))}
-          requiredHint={t('pages.crm.inquire.answer_required')}
-          invalidHint={t('pages.crm.inquire.answer_invalid')}
-        />
+        {orderedFields(config, [...questions.filter((q) => q.trial), ...questions.filter((q) => !q.trial)].map((q) => q.key)).map(
+          (key) => {
+            if (key === 'name') {
+              return (
+                <div key={key}>
+                  <label htmlFor="inquire-name" className="block text-sm font-medium mb-1" dir="auto">
+                    {words('name', t('pages.crm.inquire.name'))} *
+                  </label>
+                  <input
+                    id="inquire-name"
+                    required
+                    autoComplete="name"
+                    className="w-full border rounded px-3 py-2"
+                    value={name}
+                    onChange={(e) => setName(e.target.value)}
+                  />
+                </div>
+              );
+            }
+            if (key === 'email') {
+              return (
+                <div key={key}>
+                  <label htmlFor="inquire-email" className="block text-sm font-medium mb-1" dir="auto">
+                    {words('email', t('pages.crm.inquire.email'))} *
+                  </label>
+                  <input
+                    id="inquire-email"
+                    type="email"
+                    required
+                    aria-invalid={status === 'email' || undefined}
+                    aria-describedby={status === 'email' ? 'inquire-email-error' : undefined}
+                    autoComplete="email"
+                    className="w-full border rounded px-3 py-2"
+                    value={email}
+                    onChange={(e) => setEmail(e.target.value)}
+                  />
+                </div>
+              );
+            }
+            if (key === 'phone') {
+              const bad = invalid.includes('phone');
+              return (
+                <div key={key}>
+                  <label htmlFor="inquire-phone" className="block text-sm font-medium mb-1" dir="auto">
+                    {words('phone', t('pages.crm.inquire.phone'))}
+                    {phoneSetting.required && ' *'}
+                  </label>
+                  <input
+                    id="inquire-phone"
+                    type="tel"
+                    autoComplete="tel"
+                    required={phoneSetting.required}
+                    aria-invalid={bad || undefined}
+                    aria-describedby={bad ? 'inquire-phone-error' : undefined}
+                    className="w-full border rounded px-3 py-2"
+                    value={phone}
+                    onChange={(e) => setPhone(e.target.value)}
+                  />
+                  {bad && (
+                    <p id="inquire-phone-error" className="text-xs text-destructive mt-1">
+                      {t('pages.crm.inquire.answer_required')}
+                    </p>
+                  )}
+                </div>
+              );
+            }
+            if (key === 'message') {
+              const bad = invalid.includes('message');
+              return (
+                <div key={key}>
+                  <label htmlFor="inquire-message" className="block text-sm font-medium mb-1" dir="auto">
+                    {words('message', t('pages.crm.inquire.message'))}
+                    {messageSetting.required && ' *'}
+                  </label>
+                  <textarea
+                    id="inquire-message"
+                    rows={4}
+                    required={messageSetting.required}
+                    aria-invalid={bad || undefined}
+                    aria-describedby={bad ? 'inquire-message-error' : undefined}
+                    className="w-full border rounded px-3 py-2"
+                    value={message}
+                    onChange={(e) => setMessage(e.target.value)}
+                    placeholder={words(
+                      'message_placeholder',
+                      t(teachesClasses ? 'pages.crm.inquire.message_placeholder_classes' : 'pages.crm.inquire.message_placeholder'),
+                    )}
+                  />
+                  {bad && (
+                    <p id="inquire-message-error" className="text-xs text-destructive mt-1">
+                      {t('pages.crm.inquire.answer_required')}
+                    </p>
+                  )}
+                </div>
+              );
+            }
+            const question = questions.find((q) => q.key === key);
+            if (!question) return null;
+            return (
+              <LeadQuestionFields
+                key={key}
+                questions={[question]}
+                values={answers}
+                invalid={invalid}
+                lang={lang}
+                onChange={(k, value) => setAnswers((prev) => ({ ...prev, [k]: value }))}
+                requiredHint={t('pages.crm.inquire.answer_required')}
+                invalidHint={t('pages.crm.inquire.answer_invalid')}
+              />
+            );
+          },
+        )}
         {/* Honeypot — off-screen for humans, irresistible to bots. */}
         <div className="sr-only" aria-hidden="true">
           <label htmlFor="inquire-website">Website</label>
@@ -343,7 +411,7 @@ export function InquiryForm({
         {captcha.widget}
 
         <Button type="submit" variant="primary" disabled={status === 'sending'}>
-          {status === 'sending' ? t('common.loading') : t('pages.crm.inquire.submit')}
+          {status === 'sending' ? t('common.loading') : words('submit', t('pages.crm.inquire.submit'))}
         </Button>
       </form>
 
