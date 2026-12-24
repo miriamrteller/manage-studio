@@ -557,11 +557,7 @@
           "product_not_found": "One of the prints you chose is no longer offered. Please refresh the page."
         },
         "link_opening": "Opening your photos…",
-        "link_expired": "This link has expired or doesn't work any more. Sign in with your email to see your photos, or ask the studio for a new link.",
         "link_sign_in": "Sign in",
-        "link_stopped": "This link has stopped working. We can email you a new one.",
-        "link_send_new": "Email me a new link",
-        "link_sending": "Sending…",
         "link_sent": "We've emailed you a new link. It opens your photos straight away.",
         "pay_how": "How will you pay?",
         "pay_card": "By card now",
@@ -1424,9 +1420,11 @@
       "secure_link_required": "This page requires a secure completion link. Open the full link from the email, or sign in to continue.",
       "admin_session_block": "This completion link is for the guardian. Sign out of the admin account or open the link in a private window.",
       "sign_out_and_continue": "Sign out and continue",
-      "error_recovery_help": "If this link has expired or was opened incorrectly, retry first. If it still fails, request a new completion link from the studio.",
+      "error_recovery_help": "Something went wrong opening this page. Please try again. If it still doesn't open, the studio can send you a new link.",
       "studio_title": "Confirm payment",
-      "studio_confirmed": "Payment confirmed. The enrolment is confirmed."
+      "studio_confirmed": "Payment confirmed. The enrolment is confirmed.",
+      "slow_link_help": "This is taking longer than usual. You can try again or reload the page.",
+      "reload_page": "Reload the page"
     },
     "billing": {
       "account_holder_name_label": "Account Holder Name",
@@ -2282,7 +2280,6 @@
     },
     "pay": {
       "wasDue": "Was due {{date}}",
-      "notFound": "This payment link is not valid.",
       "noPage": "The payment page didn't open. Please try again.",
       "payNow": "Pay now",
       "payWithBit": "Pay with Bit",
@@ -2431,7 +2428,6 @@
       "contract_to_follow": "The studio will send you the contract to sign.",
       "declined": "You declined this quote. Changed your mind? Just get in touch.",
       "expired": "This quote has expired. Get in touch and we will send you an updated one.",
-      "not_found": "This quote link is not valid.",
       "errors": {
         "expired": "This quote has expired.",
         "not_open": "This quote can no longer be accepted.",
@@ -3304,7 +3300,8 @@
       "pick_time_on": "Pick a time on {{day}}",
       "quote_title": "Ask for a quote",
       "quote_hint": "Send a request for these and you will get a quote back.",
-      "ask_quote": "Ask for a quote"
+      "ask_quote": "Ask for a quote",
+      "package_gone": "This package isn't offered any more. You can still send the studio a message."
     },
     "appointments": {
       "title": "Appointments",
@@ -7197,5 +7194,17 @@
     "counts_title": "Where your leads come from (this year)",
     "counts_line": "{{source}}: {{count}}",
     "counts_hint": "Tap one to see those leads."
+  },
+  "link_stopped": {
+    "title": "This link has stopped working",
+    "body_resend": "Links stay open for a while for your safety. We can send you a new one.",
+    "body_ask": "It may have been replaced by a newer one. {{studio}} can send you a new link.",
+    "body_ask_generic": "It may have been replaced by a newer one. The studio can send you a new link.",
+    "send_new": "Email me a new link",
+    "sending": "Sending…",
+    "sent": "Thank you. If there's still something to do, a new link is on its way to the email the studio has for you.",
+    "failed": "We couldn't send a new link just now. Please contact the studio.",
+    "contact": "Contact {{studio}}",
+    "contact_generic": "Contact the studio"
   }
 }
