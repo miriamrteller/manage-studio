@@ -14,6 +14,7 @@ import { join } from 'node:path';
 import { cardPaymentOffered, studioHasNoWayToBePaid } from '@shared/providerPairing';
 import { PayWaysSetting } from '@/features/settings/components/PayWaysSetting';
 import { NoWayToBePaidHomeCard } from '@/features/pay-direct/NoWayToBePaidHomeCard';
+import { OfflinePaymentsSettingsForm } from '@/features/settings/components/OfflinePaymentsSettingsForm';
 import { renderInApp, setLanguage, setTenant } from './helpers/verticalHarness';
 
 vi.mock('@/hooks/useTenant', async () => (await import('./helpers/fakeTenantState')).tenantHookMock());
@@ -169,5 +170,30 @@ describe('Home: the same ask for any studio with no way to be paid', () => {
     renderInApp(<NoWayToBePaidHomeCard />);
     fireEvent.click(screen.getByRole('button', { name: 'Not now' }));
     expect(screen.queryByText('Let your clients know how to pay you')).toBeNull();
+  });
+});
+
+describe('the "pay at the studio" tick shows and changes the same switch', () => {
+  beforeEach(() => {
+    setLanguage('en');
+    state.saveCards.mockReset().mockResolvedValue(undefined);
+  });
+  const tick = () => screen.getByRole('checkbox', { name: /pay at the studio|pay you directly/i }) as HTMLInputElement;
+
+  it('card studio, card on: unticked; ticking turns card off, never the provider', async () => {
+    setTenant('photographer', { payment_provider: 'ypay', invoicing_provider: 'ypay', takes_cards: true });
+    renderInApp(<OfflinePaymentsSettingsForm />, { path: '/admin/settings' });
+    expect(tick().checked).toBe(false);
+    expect(tick().disabled).toBe(false);
+    fireEvent.click(tick());
+    await vi.waitFor(() => expect(state.saveCards).toHaveBeenCalledWith(false));
+  });
+
+  it('card studio, card off: ticked; unticking turns card back on', async () => {
+    setTenant('photographer', { payment_provider: 'ypay', invoicing_provider: 'ypay', takes_cards: false });
+    renderInApp(<OfflinePaymentsSettingsForm />, { path: '/admin/settings' });
+    expect(tick().checked).toBe(true);
+    fireEvent.click(tick());
+    await vi.waitFor(() => expect(state.saveCards).toHaveBeenCalledWith(true));
   });
 });
