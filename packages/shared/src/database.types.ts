@@ -1324,8 +1324,8 @@ export type Database = {
           proof_reminded_at: string | null
           proof_reminders_sent: number
           proof_requested: boolean
-          proof_source: string
           proof_sent_at: string | null
+          proof_source: string
           tenant_id: string
           updated_at: string
         }
@@ -1340,8 +1340,8 @@ export type Database = {
           proof_reminded_at?: string | null
           proof_reminders_sent?: number
           proof_requested?: boolean
-          proof_source?: string
           proof_sent_at?: string | null
+          proof_source?: string
           tenant_id: string
           updated_at?: string
         }
@@ -1356,8 +1356,8 @@ export type Database = {
           proof_reminded_at?: string | null
           proof_reminders_sent?: number
           proof_requested?: boolean
-          proof_source?: string
           proof_sent_at?: string | null
+          proof_source?: string
           tenant_id?: string
           updated_at?: string
         }
@@ -7661,10 +7661,7 @@ export type Database = {
         Returns: undefined
       }
       disconnect_tenant_smugmug: { Args: never; Returns: undefined }
-      dismiss_payment_screenshot: {
-        Args: { p_id: string }
-        Returns: undefined
-      }
+      dismiss_payment_screenshot: { Args: { p_id: string }; Returns: undefined }
       engagement_age_at_season_start: {
         Args: { p_offering_id: string; p_person_id: string }
         Returns: number
@@ -8390,7 +8387,6 @@ export type Database = {
         Args: { p_kind: string; p_person_ids: string[]; p_tenant_id: string }
         Returns: string[]
       }
-      my_login_has_password: { Args: never; Returns: boolean }
       match_payment_screenshot: {
         Args: {
           p_engagement_id?: string
@@ -8399,6 +8395,7 @@ export type Database = {
         }
         Returns: string
       }
+      my_login_has_password: { Args: never; Returns: boolean }
       my_studio_subscription: {
         Args: never
         Returns: {
