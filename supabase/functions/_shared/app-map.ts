@@ -1083,6 +1083,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "Something went wrong. Please try again.",
      "Books the project on the day they asked for and emails the client the quote at the package price, to accept and pay the deposit.",
      "Books it in and emails the client the quote at the package price, to accept and pay the deposit.",
+     "From the enquiry: …",
      "Event date from the enquiry: …",
      "Creating…"
     ],
@@ -1091,6 +1092,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "משהו השתבש. נסו שוב.",
      "קובע את הפרויקט ביום שביקשו ושולח ללקוח במייל הצעת מחיר במחיר החבילה, לאישור ולתשלום המקדמה.",
      "קובע את המועד ושולח ללקוח במייל הצעת מחיר במחיר החבילה, לאישור ולתשלום המקדמה.",
+     "מהפנייה: …",
      "התחלה",
      "תאריך האירוע מהפנייה: …",
      "יוצר…"
@@ -4196,6 +4198,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "Something went wrong. Please try again.",
      "Books the project on the day they asked for and emails the client the quote at the package price, to accept and pay the deposit.",
      "Books it in and emails the client the quote at the package price, to accept and pay the deposit.",
+     "From the enquiry: …",
      "Start",
      "Event date from the enquiry: …",
      "Creating…"
@@ -4205,6 +4208,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "משהו השתבש. נסו שוב.",
      "קובע את הפרויקט ביום שביקשו ושולח ללקוח במייל הצעת מחיר במחיר החבילה, לאישור ולתשלום המקדמה.",
      "קובע את המועד ושולח ללקוח במייל הצעת מחיר במחיר החבילה, לאישור ולתשלום המקדמה.",
+     "מהפנייה: …",
      "התחלה",
      "תאריך האירוע מהפנייה: …",
      "יוצר…"

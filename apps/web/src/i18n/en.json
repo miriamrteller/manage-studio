@@ -909,6 +909,7 @@
         "child_birth_date": "Child's date of birth",
         "event_date": "Event date",
         "event_date_hint": "Event date from the enquiry: {{date}}",
+        "from_enquiry": "From the enquiry: {{what}}",
         "form_answers": "Form answers ({{count}})",
         "filter_answers": "Filter by form answer",
         "filter_question": "Question",

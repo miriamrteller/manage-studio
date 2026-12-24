@@ -927,6 +927,7 @@
         "child_birth_date": "תאריך הלידה של הילד/ה",
         "event_date": "תאריך האירוע",
         "event_date_hint": "תאריך האירוע מהפנייה: {{date}}",
+        "from_enquiry": "מהפנייה: {{what}}",
         "form_answers": "תשובות בטופס ({{count}})",
         "filter_answers": "סינון לפי תשובה בטופס",
         "filter_question": "שאלה",
