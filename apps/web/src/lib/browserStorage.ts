@@ -37,14 +37,15 @@ function browserStore(kind: StorageKind): Storage | null {
 }
 
 export function createSafeStorage(getStore: () => Storage | null): SafeStorage {
-  // Used only while the browser refuses storage, so it never hides a change made in
-  // browser storage itself (another tab, a sign-out clearing it).
+  // Holds only what the browser refused to save (blocked or full), and is dropped once
+  // the browser saves that key, so it doesn't hide changes made in browser storage itself.
   const memory = new Map<string, string>();
   return {
     getItem(key) {
       try {
         const store = getStore();
-        if (store) return store.getItem(key);
+        const value = store?.getItem(key) ?? null;
+        if (value !== null) return value;
       } catch {
         /* refused: fall back to this visit's copy */
       }
