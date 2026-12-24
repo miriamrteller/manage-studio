@@ -151,7 +151,7 @@ Deno.serve(withMonitoring("send-notification", async (req: Request) => {
     const service = createServiceClient();
 
     if (payload.templateName === EMAIL_TEMPLATE_NAMES.ENROLMENT_AGE_REVIEW_REQUESTED) {
-      return await handleAgeReviewRequestedNotification(service, payload, req);
+      return await handleAgeReviewRequestedNotification(service, payload);
     }
 
     const auth = await requireAuthUser(req);
@@ -480,11 +480,9 @@ async function getTemplateSid(
   }
 }
 
-
 async function handleAgeReviewRequestedNotification(
   service: SupabaseClient,
   payload: NotificationPayload,
-  req: Request,
 ): Promise<Response> {
   if (payload.channel !== "email") {
     return jsonResponse({ error: "Age review requested notifications support email only" }, 400);
