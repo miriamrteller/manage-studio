@@ -72,6 +72,20 @@ export function jobOnlinePaymentSupported(paymentProvider) {
     return JOB_ONLINE_PAYMENT_PROVIDERS.includes(paymentProvider ?? '');
 }
 /**
+ * The one answer to "can this studio take a card here?". Every screen that offers card
+ * (photo shop, the order's payment page, its order list, /pay) and the server that makes the
+ * charge use it, so card is never offered where the studio has it off (24 Dec 2026: a photo
+ * order offered "Pay by card instead" while the studio's photo shop had card off).
+ * No: the client pays the studio directly (Bit, bank transfer, cash, cheque), never a dead end.
+ */
+export function cardPaymentOffered(paymentProvider, place = { kind: 'request' }) {
+    if (!jobOnlinePaymentSupported(paymentProvider))
+        return false;
+    if (place.kind === 'photo_shop')
+        return place.shopCardsOn === true;
+    return true;
+}
+/**
  * Rule for changing the payment provider (owner decisions), enforced by the tenants trigger
  * (…_block_payment_provider_switch.sql, loosened by …_provider_switch_until_first_payment.sql):
  *  - before the studio's first real payment it may move freely between the providers in

@@ -29,10 +29,10 @@ describe('method from the sheet', () => {
 });
 
 const clients: ClientContact[] = [
-  { id: 'c1', name: 'Kirzner F', email: 'k@example.test' },
-  { id: 'c2', name: 'Levi', email: 'levi@example.test' },
-  { id: 'c3', name: 'Levi B', email: 'levib@example.test' },
-  { id: 'c4', name: 'Dana Cohen', email: 'dana@example.test' },
+  { id: 'c1', name: 'Alder F', email: 'k@example.test' },
+  { id: 'c2', name: 'Thornby', email: 'thornby@example.test' },
+  { id: 'c3', name: 'Thornby B', email: 'thornbyb@example.test' },
+  { id: 'c4', name: 'Dana Pemberly', email: 'dana@example.test' },
   { id: 'c5', name: 'No Email', email: null },
 ];
 
@@ -59,10 +59,10 @@ const base: ImportedIncomeRow = {
   tenant_id: 't1',
   income_date: '2026-03-04',
   amount_minor: 120000,
-  payer_name: 'Dana Cohen',
+  payer_name: 'Dana Pemberly',
   payer_email: null,
   payment_method: 'bank transfer',
-  job_name: 'Cohen W',
+  job_name: 'Pemberly W',
   receipt_book: null,
   receipt_number: null,
   payment_id: null,
@@ -74,7 +74,7 @@ describe('planImportedReceipt', () => {
       ok: true,
       email: 'dana@example.test',
       method: 'bank_transfer',
-      name: 'Dana Cohen',
+      name: 'Dana Pemberly',
     });
   });
   it('never sends a row with an old receipt, one already sent, or another studio\'s row', () => {
@@ -92,7 +92,7 @@ describe('planImportedReceipt', () => {
 describe('importedPaymentRow', () => {
   it('is a payment recorded by hand on the day the money arrived, one per row', () => {
     const row = importedPaymentRow({
-      tenantId: 't1', personId: 'p1', accountId: null, row: base, name: 'Dana Cohen', method: 'bank_transfer', currency: 'ils', actorUserId: 'u1',
+      tenantId: 't1', personId: 'p1', accountId: null, row: base, name: 'Dana Pemberly', method: 'bank_transfer', currency: 'ils', actorUserId: 'u1',
     });
     expect(row).toMatchObject({
       provider: 'manual',
@@ -102,8 +102,8 @@ describe('importedPaymentRow', () => {
       currency: 'ILS',
       status: 'succeeded',
       paid_at: '2026-03-04T12:00:00.000Z',
-      document_name: 'Dana Cohen',
-      description: 'Cohen W',
+      document_name: 'Dana Pemberly',
+      description: 'Pemberly W',
     });
     expect(paidAtForIncomeDate('2026-01-31')).toBe('2026-01-31T12:00:00.000Z');
   });

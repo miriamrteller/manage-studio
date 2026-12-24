@@ -43,6 +43,25 @@ export declare function invoicingOptionsFor(paymentProvider: string): string[];
 export declare const JOB_ONLINE_PAYMENT_PROVIDERS: readonly ["ypay", "grow", "takbull", "mock"];
 export declare function jobOnlinePaymentSupported(paymentProvider: string | null | undefined): boolean;
 /**
+ * Where a client is asked to pay: a payment request (/pay link: deposit, balance, booking), or a
+ * photo-shop order, which also follows the studio's own photo shop card switch
+ * (tenant_photo_shop_settings.card_payments, Settings > Payment > Photo shop).
+ */
+export type CardPlace = {
+    kind: 'request';
+} | {
+    kind: 'photo_shop';
+    shopCardsOn: boolean | null | undefined;
+};
+/**
+ * The one answer to "can this studio take a card here?". Every screen that offers card
+ * (photo shop, the order's payment page, its order list, /pay) and the server that makes the
+ * charge use it, so card is never offered where the studio has it off (24 Dec 2026: a photo
+ * order offered "Pay by card instead" while the studio's photo shop had card off).
+ * No: the client pays the studio directly (Bit, bank transfer, cash, cheque), never a dead end.
+ */
+export declare function cardPaymentOffered(paymentProvider: string | null | undefined, place?: CardPlace): boolean;
+/**
  * Rule for changing the payment provider (owner decisions), enforced by the tenants trigger
  * (…_block_payment_provider_switch.sql, loosened by …_provider_switch_until_first_payment.sql):
  *  - before the studio's first real payment it may move freely between the providers in

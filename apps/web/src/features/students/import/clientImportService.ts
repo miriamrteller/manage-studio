@@ -23,6 +23,9 @@ export interface ClientImportResult {
   shoots?: number;
   /** Clients already here who had no email and got the sheet's (absent before 19 Nov 2026). */
   emails_added?: number;
+  /** Clients given "came from" / "who sent them" (absent before 24 Dec 2026). */
+  came_from?: number;
+  referred_by?: number;
   /** Each row's shoot, new or already there (for linking SmugMug galleries). */
   shoot_links?: ShootLink[];
 }
@@ -72,6 +75,8 @@ export function addBatchResult(
     skipped: total.skipped + res.skipped,
     shoots: (total.shoots ?? 0) + (res.shoots ?? 0),
     emails_added: (total.emails_added ?? 0) + (res.emails_added ?? 0),
+    came_from: (total.came_from ?? 0) + (res.came_from ?? 0),
+    referred_by: (total.referred_by ?? 0) + (res.referred_by ?? 0),
     shoot_links: [...(total.shoot_links ?? []), ...links],
   };
 }
@@ -88,6 +93,18 @@ export function withKnownClients(clients: ImportClient[], matches: ClientMatch[]
 
 function payload(clients: ImportClient[]) {
   return clients.map(({ rowNumbers: _rows, ...c }) => c);
+}
+
+/**
+ * Sheet names for clients the sheet matched by email or phone ("Sam Marlow" for a saved
+ * "Marlow"): kept as other names the client is known by, so old income with that full name
+ * links. The client's own name never changes. Same-name matches add nothing.
+ */
+export function knownNamePairs(clients: ImportClient[], matches: ClientMatch[]): { person_id: string; name: string }[] {
+  return matches.flatMap((m) => {
+    const name = clients[m.index]?.name?.trim();
+    return (m.reason === 'email' || m.reason === 'phone') && name ? [{ person_id: m.person_id, name }] : [];
+  });
 }
 
 /** Client spreadsheet import (client_import_matches / import_clients). */
@@ -124,26 +141,45 @@ export const ClientImportService = {
   async importInBatches(
     args: { fileName: string; sheetName: string | null; mapping: Record<string, string>; clients: ImportClient[] },
     onProgress?: (done: number, total: number) => void,
+    /** Upload log: one step per batch (counts and row numbers only). */
+    onStep?: (step: string, note: string, ok: boolean) => void,
   ): Promise<ClientImportResult> {
     let total: ClientImportResult | null = null;
     for (let start = 0; start < args.clients.length; start += CLIENT_IMPORT_BATCH) {
       let batch = args.clients.slice(start, start + CLIENT_IMPORT_BATCH);
+      const step = `batch_${start / CLIENT_IMPORT_BATCH + 1}`;
+      const firstRow = batch[0]?.rowNumbers[0] ?? null;
       let res: ClientImportResult | null = null;
       try {
         res = await this.importClients({ ...args, clients: batch });
       } catch (first) {
-        if (!isNetworkError(first)) throw new ClientImportStoppedError(start, batch[0]?.rowNumbers[0] ?? null, first, total);
+        if (!isNetworkError(first)) {
+          onStep?.(step, `clients: ${batch.length}; from row: ${firstRow ?? '?'}; stopped`, false);
+          throw new ClientImportStoppedError(start, firstRow, first, total);
+        }
+        onStep?.(step, `clients: ${batch.length}; from row: ${firstRow ?? '?'}; connection dropped, retrying`, false);
         try {
           batch = withKnownClients(batch, await this.matches(batch));
           res = await this.importClients({ ...args, clients: batch });
         } catch (second) {
-          throw new ClientImportStoppedError(start, batch[0]?.rowNumbers[0] ?? null, second, total);
+          onStep?.(`${step}_retry`, `clients: ${batch.length}; from row: ${firstRow ?? '?'}; stopped`, false);
+          throw new ClientImportStoppedError(start, firstRow, second, total);
         }
+        onStep?.(`${step}_retry`, `saved: ${res.clients}; already here: ${res.skipped}`, true);
       }
+      onStep?.(step, `clients: ${batch.length}; saved: ${res.clients}; already here: ${res.skipped}`, true);
       total = addBatchResult(total, res, start);
       onProgress?.(Math.min(start + CLIENT_IMPORT_BATCH, args.clients.length), args.clients.length);
     }
     return total ?? { batch_id: '', clients: 0, students: 0, skipped: 0, shoots: 0, emails_added: 0, shoot_links: [] };
+  },
+
+  /** Saves knownNamePairs (remember_client_names); returns how many new names were kept. */
+  async rememberNames(pairs: { person_id: string; name: string }[]): Promise<number> {
+    if (pairs.length === 0) return 0;
+    const { data, error } = await supabase.rpc('remember_client_names', { p_names: pairs as unknown as Json });
+    if (error) throw error;
+    return (data as number | null) ?? 0;
   },
 
   async listBatches(tenantId: string): Promise<ClientImportBatch[]> {

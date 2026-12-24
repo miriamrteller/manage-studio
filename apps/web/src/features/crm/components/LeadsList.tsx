@@ -4,7 +4,12 @@ import '@/styles/stack-on-phone.css';
 import { useWorkModes } from '@/hooks/useWorkModes';
 import { SendLeadLinkButton } from './SendLeadLinkButton';
 import { followUpState } from '../lib/followUp';
-import { lastLeadChannel, rememberLeadChannel, tomorrowLocal } from '../lib/leadFormDefaults';
+import { lastCameFromKey, lastLeadChannel, rememberCameFromKey, rememberLeadChannel, tomorrowLocal } from '../lib/leadFormDefaults';
+import { useIsReleased } from '@/features/whats-new/useEarlyFeatures';
+import { useClientSources } from '@/features/client-sources/useClientSources';
+import { CameFromFields, type CameFromValue } from '@/features/client-sources/CameFromFields';
+import { LeadSourceCounts } from '@/features/client-sources/LeadSourceCounts';
+import { cameFromFromKey, cameFromKey, leadCameFrom, leadColumnsFor } from '@shared/clientSources';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { useNamedForms } from '../hooks/useNamedForms';
 import { answerText, FEATURES } from '@shared/index';
@@ -256,20 +261,28 @@ export function LeadsList() {
   const [formFilter, setFormFilter] = useState('');
   const { forms: namedForms } = useNamedForms();
   const formNames = useMemo(() => new Map(namedForms.map((f) => [f.id, f.name])), [namedForms]);
-  const sources = useMemo(() => LEAD_CHANNELS.filter((c) => allLeads.some((l) => l.channel === c)), [allLeads]);
+  // Where they came from (owner, 24 Dec 2026): the studio's own list; before it, the ready-made channels.
+  const cameFromOn = useIsReleased()('came_from');
+  const { labelOf, options: cameFromOptions } = useClientSources();
+  const sources = useMemo(() => {
+    const keys = new Set(allLeads.map((l) => (cameFromOn ? cameFromKey(leadCameFrom(l)) : `c:${l.channel}`)));
+    const known = cameFromOptions.map((o) => o.key);
+    // Listed in the studio's order, then any the studio has since hidden.
+    return [...known.filter((k) => keys.has(k)), ...[...keys].filter((k): k is string => !!k && !known.includes(k))];
+  }, [allLeads, cameFromOn, cameFromOptions]);
   const leads = useMemo(
     () =>
       filterByAnswer(
         allLeads.filter(
           (l) =>
-            (!source || l.channel === source) &&
+            (!source || (cameFromOn ? cameFromKey(leadCameFrom(l)) : `c:${l.channel}`) === source) &&
             (!formFilter || (formFilter === 'general' ? !l.form_id : l.form_id === formFilter)),
         ),
         answerKey,
         answerValue,
         lang,
       ),
-    [allLeads, source, formFilter, answerKey, answerValue, lang],
+    [allLeads, source, formFilter, answerKey, answerValue, lang, cameFromOn],
   );
   const valuesForKey = answerOptions.find((o) => o.key === answerKey)?.values ?? [];
 
@@ -313,6 +326,12 @@ export function LeadsList() {
   const [email, setEmail] = useState('');
   const [phone, setPhone] = useState('');
   const [channel, setChannel] = useState<LeadChannel>(() => lastLeadChannel());
+  const emptyCameFrom = (): CameFromValue => ({
+    cameFrom: cameFromFromKey(lastCameFromKey()),
+    sentBy: { person_id: null, name: null },
+    sentByClientName: null,
+  });
+  const [cameFrom, setCameFrom] = useState<CameFromValue>(emptyCameFrom);
   const [interest, setInterest] = useState('');
   const [note, setNote] = useState('');
   // A lead added by hand gets a follow-up tomorrow (editable or clearable).
@@ -323,6 +342,7 @@ export function LeadsList() {
     setEmail('');
     setPhone('');
     setChannel(lastLeadChannel());
+    setCameFrom(emptyCameFrom());
     setInterest('');
     setNote('');
     setFollowUp(tomorrowLocal());
@@ -336,14 +356,25 @@ export function LeadsList() {
         name,
         email: email || null,
         phone: phone || null,
-        channel,
+        ...(cameFromOn
+          ? {
+              ...leadColumnsFor(cameFrom.cameFrom),
+              referred_by_person_id: cameFrom.sentBy.person_id,
+              referred_by_name: cameFrom.sentBy.name,
+            }
+          : { channel }),
         interest: interest || null,
         note: note || null,
         next_follow_up_at: followUp || null,
       },
       {
         onSuccess: () => {
-          rememberLeadChannel(channel);
+          if (cameFromOn) {
+            const key = cameFromKey(cameFrom.cameFrom);
+            if (key) rememberCameFromKey(key);
+          } else {
+            rememberLeadChannel(channel);
+          }
           resetForm();
           setShowForm(false);
         },
@@ -388,23 +419,29 @@ export function LeadsList() {
                 onChange={(e) => setName(e.target.value)}
               />
             </div>
-            <div>
-              <label htmlFor="lead-channel" className="block text-sm font-medium mb-1">
-                {t('pages.crm.leads.channel')}
-              </label>
-              <select
-                id="lead-channel"
-                className="w-full border rounded px-3 py-2"
-                value={channel}
-                onChange={(e) => setChannel(e.target.value as LeadChannel)}
-              >
-                {LEAD_CHANNELS.map((value) => (
-                  <option key={value} value={value}>
-                    {t(`pages.crm.leads.channel_${value}`)}
-                  </option>
-                ))}
-              </select>
-            </div>
+            {cameFromOn ? (
+              <div className="sm:row-span-2">
+                <CameFromFields value={cameFrom} onChange={setCameFrom} />
+              </div>
+            ) : (
+              <div>
+                <label htmlFor="lead-channel" className="block text-sm font-medium mb-1">
+                  {t('pages.crm.leads.channel')}
+                </label>
+                <select
+                  id="lead-channel"
+                  className="w-full border rounded px-3 py-2"
+                  value={channel}
+                  onChange={(e) => setChannel(e.target.value as LeadChannel)}
+                >
+                  {LEAD_CHANNELS.map((value) => (
+                    <option key={value} value={value}>
+                      {t(`pages.crm.leads.channel_${value}`)}
+                    </option>
+                  ))}
+                </select>
+              </div>
+            )}
             <div>
               <label htmlFor="lead-email" className="block text-sm font-medium mb-1">
                 {t('pages.crm.leads.email')}
@@ -487,6 +524,10 @@ export function LeadsList() {
         {deleted ?? ''}
       </p>
 
+      {cameFromOn && (
+        <LeadSourceCounts leads={allLeads} labelOf={labelOf} activeKey={source} onPick={setSource} />
+      )}
+
       {allLeads.length > 0 && (
         <div className="flex flex-wrap items-end gap-3" role="search" aria-label={t('pages.crm.leads.filter_answers')}>
           <div>
@@ -495,9 +536,9 @@ export function LeadsList() {
             </label>
             <select id="lead-source" className="border rounded px-2 py-1" value={source} onChange={(e) => setSource(e.target.value)}>
               <option value="">{t('pages.crm.leads.filter_any')}</option>
-              {sources.map((c) => (
-                <option key={c} value={c}>
-                  {t(`pages.crm.leads.channel_${c}`)}
+              {sources.map((k) => (
+                <option key={k} value={k}>
+                  {labelOf(cameFromFromKey(k))}
                 </option>
               ))}
             </select>
@@ -775,7 +816,7 @@ export function LeadsList() {
                     </div>
                   </td>
                   <td data-label={t('pages.crm.leads.channel')} className="px-3 py-2">
-                    {t(`pages.crm.leads.channel_${lead.channel}`)}
+                    {labelOf(leadCameFrom(lead)) ?? t(`pages.crm.leads.channel_${lead.channel}`)}
                     {lead.form_id && formNames.get(lead.form_id) && (
                       <span className="block text-xs text-muted-foreground" dir="auto">
                         {t('pages.crm.leads.via_form', { name: formNames.get(lead.form_id) })}

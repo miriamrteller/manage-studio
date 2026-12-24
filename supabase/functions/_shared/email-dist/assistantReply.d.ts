@@ -30,6 +30,6 @@ export interface AssistantReply {
      * A question about the studio's own records: which lookup to run. The app runs it and
      * writes the answer itself; `answer` is then not shown.
      */
-    lookup: StudioLookup | null;
+    lookup?: StudioLookup | null;
 }
 //# sourceMappingURL=assistantReply.d.ts.map
