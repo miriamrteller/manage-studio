@@ -7210,5 +7210,14 @@
   },
   "import_button": {
     "label": "Import"
+  },
+  "home": {
+    "coming_up": {
+      "title": "Today and the next 3 days",
+      "today": "Today",
+      "nothing": "Nothing in the diary for the next 4 days.",
+      "blocked": "Off",
+      "open_diary": "Open the diary"
+    }
   }
 }

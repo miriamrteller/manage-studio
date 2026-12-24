@@ -116,6 +116,23 @@ export const APP_PAGES: Record<string, AppPage> = {
     ]
    },
    {
+    "part": "Coming up",
+    "en": [
+     "Today",
+     "Today and the next 3 days",
+     "Nothing in the diary for the next 4 days.",
+     "Off",
+     "Open the diary"
+    ],
+    "he": [
+     "היום",
+     "היום ו־3 הימים הבאים",
+     "אין כלום ביומן ב־4 הימים הקרובים.",
+     "חופש",
+     "לפתיחת היומן"
+    ]
+   },
+   {
     "part": "Finance health card",
     "en": [
      "Connection status",
