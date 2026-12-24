@@ -41,10 +41,10 @@ function baseInput(overrides: Partial<CrmContactsInput> = {}): CrmContactsInput 
 function partyLead(overrides: Partial<CrmContactsInput['leads'][number]> = {}) {
   return {
     id: 'lead-1',
-    name: 'Rivka Levy',
+    name: 'Nesy Levy',
     company: null,
     title: null,
-    email: 'rivka@example.com',
+    email: 'nesy@example.com',
     phone: '+972521111111',
     stage: 'contacted',
     channel: 'whatsapp',
@@ -66,7 +66,7 @@ function sternFamily(): CrmContactsInput {
   return baseInput({
     accounts: [{ id: 'acc-1', person_id: 'guardian-1' }],
     people: [
-      { id: 'guardian-1', account_id: 'acc-1', name: 'Miriam R Stern', email: 'stern@example.com' },
+      { id: 'guardian-1', account_id: 'acc-1', name: 'Elra R Stern', email: 'stern@example.com' },
       { id: 'child-1', account_id: 'acc-1', name: 'Ruti Stern', email: null },
     ],
     contactPreferences: [
@@ -128,7 +128,7 @@ describe('mapContacts contract compliance', () => {
     expect(contact.kind).toBe('client');
     expect(contact).toMatchObject({
       id: 'acc-1',
-      name: 'Miriam R Stern',
+      name: 'Elra R Stern',
       email: 'stern@example.com',
       phone: '+972501234567',
       stage: 'Won', // active engagement wins over the open pending_payment one
@@ -219,8 +219,8 @@ describe('leads — separate entity, same pipeline', () => {
     input.leads = [partyLead()];
     const { contacts } = mapContacts(input);
     expect(contacts.map((c) => `${c.name}:${c.kind}:${c.stage}`).sort()).toEqual([
-      'Miriam R Stern:client:Won',
-      'Rivka Levy:lead:Contacted',
+      'Elra R Stern:client:Won',
+      'Nesy Levy:lead:Contacted',
     ]);
   });
 
@@ -299,7 +299,7 @@ describe('leads — separate entity, same pipeline', () => {
 describe('null honesty — unsourceable fields are null, never fabricated', () => {
   it('adult student with no data beyond an enrolment gets nulls, not placeholders', () => {
     const input = baseInput({
-      people: [{ id: 'adult-1', account_id: null, name: 'Sara Gold', email: null }],
+      people: [{ id: 'adult-1', account_id: null, name: 'Talo Gold', email: null }],
       engagements: [{ person_id: 'adult-1', status: 'pending_payment', payment_received_at: null }],
     });
     const envelope = mapContacts(input);

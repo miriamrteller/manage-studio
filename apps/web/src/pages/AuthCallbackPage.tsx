@@ -18,6 +18,7 @@ import { hasParentRole } from '@/lib/parentRoles';
 import { CLIENT_PORTAL_PATH } from '@shared/appPaths';
 
 import { queryKeys } from '@/lib/queryKeys';
+import { sessionStore } from '@/lib/browserStorage';
 /**
  * AuthCallbackPage: Handles magic link callback after Supabase email auth
  */
@@ -126,18 +127,18 @@ export default function AuthCallbackPage() {
         console.warn('Family account link after auth callback:', linkError);
       }
 
-      const resumeKey = sessionStorage.getItem('enrolmentResumeKey');
+      const resumeKey = sessionStore.getItem('enrolmentResumeKey');
       if (resumeKey) {
-        sessionStorage.removeItem('enrolmentResumeKey');
+        sessionStore.removeItem('enrolmentResumeKey');
         navigate('/enrol', { replace: true, state: { resumeKey } });
         return;
       }
 
-      const engagementId = sessionStorage.getItem('portalEngagementId');
+      const engagementId = sessionStore.getItem('portalEngagementId');
       if (engagementId && hasParentRole(user.role)) {
         try {
           await linkGuardianForEngagement(engagementId);
-          sessionStorage.removeItem('portalEngagementId');
+          sessionStore.removeItem('portalEngagementId');
           navigate(CLIENT_PORTAL_PATH, {
             replace: true,
             state: {

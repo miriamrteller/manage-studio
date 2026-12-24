@@ -68,7 +68,7 @@ export function OwnAutoEmails() {
               <span
                 className={`rounded-full px-2 py-0.5 text-xs ${rule.kind === 'marketing' ? 'bg-orange-100 text-orange-900' : 'bg-primary/10 text-foreground'}`}
               >
-                {t(rule.kind === 'marketing' ? 'auto_emails.kind_marketing_short' : 'auto_emails.kind_service_short')}
+                {t(rule.kind === 'marketing' ? 'auto_emails.kind_marketing_short' : modes.classes ? 'auto_emails.kind_service_short' : 'auto_emails.kind_service_short_general')}
               </span>
               <Switch
                 checked={rule.enabled}

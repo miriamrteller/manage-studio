@@ -5,6 +5,7 @@ import { Button } from '@/components/ui/button';
 import { supabase } from '@/lib/supabase';
 import { EnrolmentPaymentSuccess } from '@/features/enrolment/components/EnrolmentPaymentSuccess';
 import { enrolPayPath, readYpayReturnToken } from '@/features/enrolment/lib/ypayReturn';
+import { sessionStore } from '@/lib/browserStorage';
 
 const POLL_INTERVAL_MS = 3000;
 const POLL_TIMEOUT_MS = 120_000;
@@ -43,7 +44,7 @@ export default function EnrolReturnPage() {
       const status = (data ?? {}) as { paid?: boolean; failureReason?: string | null };
       if (status.paid) {
         try {
-          sessionStorage.setItem('portalEngagementId', engagementId);
+          sessionStore.setItem('portalEngagementId', engagementId);
         } catch {
           // Storage blocked: only the portal shortcut is lost.
         }
