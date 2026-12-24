@@ -5964,7 +5964,11 @@
     "done_galleries_not_found_one": "{{count}} gallery wasn't found: choose it on the project",
     "done_galleries_not_found_other": "{{count}} galleries weren't found: choose them on the project",
     "done_galleries_failed_one": "{{count}} gallery couldn't be linked: choose it on the project",
-    "done_galleries_failed_other": "{{count}} galleries couldn't be linked: choose them on the project"
+    "done_galleries_failed_other": "{{count}} galleries couldn't be linked: choose them on the project",
+    "stopped_none": "The connection dropped before your clients were saved, so nothing was saved. Press Import again.",
+    "stopped_part_one": "The connection dropped. The first client was saved; from row {{row}} on, nothing was. Press Import again: clients already saved won't be added twice.",
+    "stopped_part_other": "The connection dropped. The first {{count}} clients were saved; from row {{row}} on, nothing was. Press Import again: clients already saved won't be added twice.",
+    "saving": "Saving {{done}} of {{total}}…"
   },
   "help": {
     "title": "Help",

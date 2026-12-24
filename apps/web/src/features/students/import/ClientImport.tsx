@@ -18,7 +18,12 @@ import {
   type ClientFieldKey,
 } from './clientImportRows';
 import { takeClientImportFile } from './clientImportHandoff';
-import { ClientImportService, type ClientImportResult, type ClientMatch } from './clientImportService';
+import {
+  ClientImportService,
+  ClientImportStoppedError,
+  type ClientImportResult,
+  type ClientMatch,
+} from './clientImportService';
 import { SmugMugService } from '@/features/settings/services/smugmugService';
 import { planGalleryLinks, previewGalleries, type GalleryLinkPlan } from './galleryLinks';
 import { friendlyError } from '@/lib/userError';
@@ -68,6 +73,7 @@ export function ClientImport() {
   const [dayFirst, setDayFirst] = useState(true);
   // Same-name matches are left out unless the studio says otherwise (index → add anyway).
   const [result, setResult] = useState<ClientImportResult | null>(null);
+  const [saveProgress, setSaveProgress] = useState<{ done: number; total: number } | null>(null);
   const [galleryResult, setGalleryResult] = useState<GalleryLinkResult | null>(null);
   const [galleryProgress, setGalleryProgress] = useState<{ done: number; total: number } | null>(null);
 
@@ -210,13 +216,26 @@ export function ClientImport() {
   const importMutation = useMutation({
     mutationFn: async () => {
       const sent = toImport;
-      const res = await ClientImportService.importClients({
-        fileName: loaded!.file.name,
-        sheetName: loaded!.sheets.length > 1 ? sheet!.name : null,
-        mapping: Object.fromEntries(columns.map((c) => [c.header, c.field])),
-        clients: sent,
-      });
-      return { res, sent };
+      setSaveProgress({ done: 0, total: sent.length });
+      try {
+        const res = await ClientImportService.importInBatches(
+          {
+            fileName: loaded!.file.name,
+            sheetName: loaded!.sheets.length > 1 ? sheet!.name : null,
+            mapping: Object.fromEntries(columns.map((c) => [c.header, c.field])),
+            clients: sent,
+          },
+          (done, total) => setSaveProgress({ done, total }),
+        );
+        return { res, sent };
+      } finally {
+        setSaveProgress(null);
+      }
+    },
+    onError: () => {
+      // Whatever went in before the stop is saved: show the lists again with it.
+      void queryClient.invalidateQueries({ queryKey: queryKeys.clientImportMatches() });
+      void queryClient.invalidateQueries({ queryKey: queryKeys.people() });
     },
     onSuccess: ({ res, sent }) => {
       setResult(res);
@@ -456,9 +475,30 @@ export function ClientImport() {
               )}
 
               {importMutation.error && (
-                <div className="alert-error" role="alert">
-                  {t('finance.import.error_import', { message: friendlyError(importMutation.error, t) })}
+                <div className="alert-error space-y-1" role="alert">
+                  {importMutation.error instanceof ClientImportStoppedError ? (
+                    <>
+                      <p>
+                        {importMutation.error.saved > 0
+                          ? t('clients_import.stopped_part', {
+                              count: importMutation.error.saved,
+                              row: importMutation.error.firstRowNotSaved ?? '',
+                            })
+                          : t('clients_import.stopped_none')}
+                      </p>
+                      <p className="text-xs" dir="auto">
+                        {friendlyError(importMutation.error.cause, t)}
+                      </p>
+                    </>
+                  ) : (
+                    t('finance.import.error_import', { message: friendlyError(importMutation.error, t) })
+                  )}
                 </div>
+              )}
+              {saveProgress && saveProgress.total > 0 && (
+                <p className="text-sm text-gray-600" role="status">
+                  {t('clients_import.saving', { done: saveProgress.done, total: saveProgress.total })}
+                </p>
               )}
               <Button
                 type="button"
