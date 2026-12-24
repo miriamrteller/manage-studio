@@ -141,22 +141,33 @@ export const ClientImportService = {
   async importInBatches(
     args: { fileName: string; sheetName: string | null; mapping: Record<string, string>; clients: ImportClient[] },
     onProgress?: (done: number, total: number) => void,
+    /** Upload log: one step per batch (counts and row numbers only). */
+    onStep?: (step: string, note: string, ok: boolean) => void,
   ): Promise<ClientImportResult> {
     let total: ClientImportResult | null = null;
     for (let start = 0; start < args.clients.length; start += CLIENT_IMPORT_BATCH) {
       let batch = args.clients.slice(start, start + CLIENT_IMPORT_BATCH);
+      const step = `batch_${start / CLIENT_IMPORT_BATCH + 1}`;
+      const firstRow = batch[0]?.rowNumbers[0] ?? null;
       let res: ClientImportResult | null = null;
       try {
         res = await this.importClients({ ...args, clients: batch });
       } catch (first) {
-        if (!isNetworkError(first)) throw new ClientImportStoppedError(start, batch[0]?.rowNumbers[0] ?? null, first, total);
+        if (!isNetworkError(first)) {
+          onStep?.(step, `clients: ${batch.length}; from row: ${firstRow ?? '?'}; stopped`, false);
+          throw new ClientImportStoppedError(start, firstRow, first, total);
+        }
+        onStep?.(step, `clients: ${batch.length}; from row: ${firstRow ?? '?'}; connection dropped, retrying`, false);
         try {
           batch = withKnownClients(batch, await this.matches(batch));
           res = await this.importClients({ ...args, clients: batch });
         } catch (second) {
-          throw new ClientImportStoppedError(start, batch[0]?.rowNumbers[0] ?? null, second, total);
+          onStep?.(`${step}_retry`, `clients: ${batch.length}; from row: ${firstRow ?? '?'}; stopped`, false);
+          throw new ClientImportStoppedError(start, firstRow, second, total);
         }
+        onStep?.(`${step}_retry`, `saved: ${res.clients}; already here: ${res.skipped}`, true);
       }
+      onStep?.(step, `clients: ${batch.length}; saved: ${res.clients}; already here: ${res.skipped}`, true);
       total = addBatchResult(total, res, start);
       onProgress?.(Math.min(start + CLIENT_IMPORT_BATCH, args.clients.length), args.clients.length);
     }

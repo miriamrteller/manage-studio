@@ -9,6 +9,7 @@ import { StudioHostGate } from "./layouts/StudioHostGate";
 import { LanguageProvider } from "./contexts/LanguageContext";
 import { RouteErrorFallback } from "./components/RouteErrorFallback";
 import { MonitoringContextSync } from "./lib/monitoring/MonitoringContextSync";
+import { UploadLogSync } from "./lib/UploadLogSync";
 import { StudioFavicon } from "./components/StudioFavicon";
 import { RouteLoading } from "./components/RouteLoading";
 
@@ -112,6 +113,7 @@ function RootLayout() {
         <LabelsProvider>
           <AppLayout>
             <MonitoringContextSync />
+            <UploadLogSync />
             <Page>
               <Outlet />
             </Page>
