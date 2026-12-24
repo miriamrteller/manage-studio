@@ -15,6 +15,9 @@
 -- No personal data.
 --
 -- Expected: DO, UPDATE 1 (offerings), UPDATE 1 (seasons), UPDATE 1 (tenants), DO.
+-- Classes may already be off (the owner unticked it on 24 Dec); the tenants UPDATE still counts 1.
+-- The final check looks only at the test class: HQ's hidden pay-through offering (made by
+-- "Ask for a payment") stays active on purpose.
 -- Guard: refuses if the class is missing, or if a payment on it started in the last 30 minutes
 -- is still waiting (pending), so it never closes the class in the middle of a payment.
 -- An older pending row is an abandoned payment window and doesn't hold it up.
@@ -53,6 +56,7 @@ DO $$
 BEGIN
   IF EXISTS (
     SELECT 1 FROM offerings o JOIN tenants t ON t.id = o.tenant_id
-     WHERE t.subdomain = 'hq' AND (o.status <> 'cancelled' OR o.is_public OR t.teaches_classes)
+     WHERE t.subdomain = 'hq' AND o.id = '888fa476-53ec-455a-8bfd-85fd39d0807a'
+       AND (o.status <> 'cancelled' OR o.is_public OR t.teaches_classes)
   ) THEN RAISE EXCEPTION 'HQ test class not closed'; END IF;
 END $$;
