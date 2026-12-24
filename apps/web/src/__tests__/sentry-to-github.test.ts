@@ -111,19 +111,19 @@ describe('keeping opened issues up to date', () => {
     expect(factOf(out, 'Latest release')).toContain(`https://github.com/o/r/commit/${NEW}`);
     expect(factOf(out, 'First seen')).toBe(issue.firstSeen);
     expect(factOf(out, 'Release')).toContain(SHA);
-    expect(out.split('\n').filter((l) => !/^\| (Events \/ users|Last seen|Latest release) \|/.test(l))).toEqual(
-      body.split('\n').filter((l) => !/^\| (Events \/ users|Last seen) \|/.test(l)),
+    expect(out.split('\n').filter((l: string) => !/^\| (Events \/ users|Last seen|Latest release) \|/.test(l))).toEqual(
+      body.split('\n').filter((l: string) => !/^\| (Events \/ users|Last seen) \|/.test(l)),
     );
     // Latest release goes inside the facts table, not after the text below it.
     const lines = out.split('\n');
-    expect(lines[lines.findIndex((l) => l.startsWith('| Latest release |')) + 1]).toBe('');
+    expect(lines[lines.findIndex((l: string) => l.startsWith('| Latest release |')) + 1]).toBe('');
   });
 
   it('a second refresh replaces the rows instead of adding more', () => {
     const once = refreshFacts(body, issue, SHA, 'o/r');
     const twice = refreshFacts(once, { ...issue, lastSeen: '2026-11-03T00:00:00Z' }, SHA, 'o/r');
-    expect(twice.split('\n').filter((l) => l.startsWith('| Latest release |'))).toHaveLength(1);
-    expect(twice.split('\n').filter((l) => l.startsWith('| Last seen |'))).toHaveLength(1);
+    expect(twice.split('\n').filter((l: string) => l.startsWith('| Latest release |'))).toHaveLength(1);
+    expect(twice.split('\n').filter((l: string) => l.startsWith('| Last seen |'))).toHaveLength(1);
   });
 
   it('writes no event message or typed text', () => {
