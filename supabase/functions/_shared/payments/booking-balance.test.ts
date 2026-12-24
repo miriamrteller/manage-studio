@@ -92,13 +92,25 @@ Deno.test("a rest that could not be saved is put right by the daily retry", asyn
   assertEquals(db.job_payment_requests[0].amount_minor, 35000);
 });
 
-Deno.test("full price paid, or no deposit on the package: nothing is owed", async () => {
+Deno.test("full price paid: nothing is owed", async () => {
   const paidInFull = world({ payments: [{ id: P, total_amount_minor: 50000 }] });
   await ensureBookingBalance(fakeService(paidInFull), { tenantId: T, engagementId: E, paymentId: P });
   assertEquals(paidInFull.job_payment_requests.length, 0);
+});
 
+// Bug: a deposit recorded by hand (or confirmed from a payment screenshot) was owed twice, once
+// as a month part and once as the booking balance. A booking's rest is now always the balance.
+Deno.test("bug booking-rest-owed-twice: part of the price recorded on a package without a deposit is the balance", async () => {
   const noDeposit = world();
   noDeposit.offerings[0].booking_deposit = false;
   await ensureBookingBalance(fakeService(noDeposit), { tenantId: T, engagementId: E, paymentId: P });
-  assertEquals(noDeposit.job_payment_requests.length, 0);
+  assertEquals(noDeposit.job_payment_requests.length, 1);
+  assertEquals(noDeposit.job_payment_requests[0].amount_minor, 35000);
+});
+
+Deno.test("a class's first month is not a booking: its part stays a month part", async () => {
+  const classPlace = world();
+  classPlace.offerings[0].offering_type = "class";
+  await ensureBookingBalance(fakeService(classPlace), { tenantId: T, engagementId: E, paymentId: P });
+  assertEquals(classPlace.job_payment_requests.length, 0);
 });
