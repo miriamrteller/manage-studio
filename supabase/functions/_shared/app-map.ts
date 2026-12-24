@@ -3237,6 +3237,7 @@ export const APP_PAGES: Record<string, AppPage> = {
     "part": "Csv export",
     "en": [
      "Enrolment ID",
+     "Booking ID",
      "Family payment",
      "Before VAT",
      "Currency",
@@ -3244,6 +3245,7 @@ export const APP_PAGES: Record<string, AppPage> = {
     ],
     "he": [
      "מזהה הרשמה",
+     "מזהה הזמנה",
      "תשלום משפחה",
      "לפני מע\"מ",
      "מע\"מ",
@@ -3966,6 +3968,7 @@ export const APP_PAGES: Record<string, AppPage> = {
     "part": "Csv export",
     "en": [
      "Enrolment ID",
+     "Booking ID",
      "Before VAT",
      "VAT",
      "Currency",
@@ -3973,6 +3976,7 @@ export const APP_PAGES: Record<string, AppPage> = {
     ],
     "he": [
      "מזהה הרשמה",
+     "מזהה הזמנה",
      "לפני מע\"מ",
      "מע\"מ",
      "סה\"כ",
@@ -6649,6 +6653,15 @@ export const APP_PAGES: Record<string, AppPage> = {
     ]
    },
    {
+    "part": "Client shoot list",
+    "en": [
+     "No projects yet"
+    ],
+    "he": [
+     "אין עדיין פרויקטים"
+    ]
+   },
+   {
     "part": "Family multi select",
     "en": [
      "Family",
@@ -6944,7 +6957,6 @@ export const APP_PAGES: Record<string, AppPage> = {
      "Filter by status",
      "Showing only the galleries still to send.",
      "Show all",
-     "No projects yet",
      "Create a project or convert a lead to get started.",
      "Select all",
      "Client",
@@ -17185,8 +17197,8 @@ export const SKIN_WORDING: Record<string, { en: Record<string, string>; he: Reco
    "No projects yet.": "No shoots yet.",
    "You must accept the form to continue.": "You must accept the contract to continue.",
    "Their projects and bookings are deleted too.": "Their shoots and bookings are deleted too.",
-   "Not enrolled in any classes": "No shoots yet",
    "No projects yet": "No shoots yet",
+   "Not enrolled in any classes": "No shoots yet",
    "Create a project or convert a lead to get started.": "Create a shoot or convert a lead to get started.",
    "Project": "Shoot",
    "To add past projects, add a \"Project\" column with the project name on each row, and a \"Project date\" column if you have the dates. Each client gets one project…": "To add past shoots, add a \"Shoot\" column with the shoot name on each row, and a \"Shoot date\" column if you have the dates. Each client gets one shoot, marked S…",
@@ -17316,6 +17328,7 @@ export const SKIN_WORDING: Record<string, { en: Record<string, string>; he: Reco
    "עדיין אין פרויקטים.": "עדיין אין צילומים.",
    "יש לאשר את הטופס כדי להמשיך.": "יש לאשר את החוזה כדי להמשיך.",
    "גם הפרויקטים וההזמנות הקשורים יימחקו.": "גם הצילומים וההזמנות הקשורים יימחקו.",
+   "אין עדיין פרויקטים": "אין עדיין צילומים",
    "לא רשום לאף כיתה": "אין צילומים עדיין",
    "אין פרויקטים עדיין": "אין צילומים עדיין",
    "צרו פרויקט או המירו ליד כדי להתחיל.": "צרו צילום או המירו ליד כדי להתחיל.",

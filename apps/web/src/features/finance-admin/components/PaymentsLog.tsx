@@ -1,4 +1,5 @@
 import { useState, useMemo } from 'react';
+import { useWorkModes } from '@/hooks/useWorkModes';
 import { useTranslation } from 'react-i18next';
 import { Link, useNavigate } from 'react-router-dom';
 import { PAY_WAYS_SETTINGS_PATH } from '@/features/settings/lib/settingsPaths';
@@ -31,6 +32,7 @@ import { friendlyError } from '@/lib/userError';
 import { queryKeys } from '@/lib/queryKeys';
 export function PaymentsLog() {
   const { t, i18n } = useTranslation();
+  const { classes } = useWorkModes();
   const tenant = useTenant();
   const {
     filters,
@@ -78,7 +80,7 @@ export function PaymentsLog() {
       const exportRows = await fetchAllPages((p, pageSize) =>
         PaymentsLogService.list(tenant, { page: p, pageSize, filters: effectiveFilters }),
       );
-      exportPaymentsCsv(exportRows, datedCsvFilename('payments', tenant.subdomain), await csvT(i18n, csvLanguage));
+      exportPaymentsCsv(exportRows, datedCsvFilename('payments', tenant.subdomain), await csvT(i18n, csvLanguage), classes);
     } catch (err) {
       setExportError(friendlyError(err, t));
     }

@@ -15,7 +15,7 @@ import { ReviewUrlField } from '@/features/quotes/components/AutomaticEmailSetti
 import { AutomaticEmailWords } from '@/features/email-texts/AutomaticEmailWords';
 import { friendlyError } from '@/lib/userError';
 import { ClassRemindersSetting } from './ClassRemindersSetting';
-import { useHasClassEnrolments } from '../hooks/useHasClassEnrolments';
+import { useHasClassEnrolments } from '@/hooks/useHasClassEnrolments';
 
 type WordsOnlyKey = (typeof WORDS_ONLY_EMAIL_KEYS)[number];
 type QuoteKey = (typeof AUTOMATIC_EMAIL_KEYS)[number];

@@ -17,8 +17,8 @@
  * or removed, delete it from the list (the test says which). To rewrite the list:
  * UPDATE_WORK_MODE_WORDING_BASELINE=1.
  */
-import { writeFileSync } from 'node:fs';
-import { resolve } from 'node:path';
+import { readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
+import { join, relative, resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import en from '@/i18n/en.json';
 import baseline from './work-mode-wording-baseline.json';
@@ -61,13 +61,67 @@ function findings(): Record<Mode, string[]> {
   return out;
 }
 
+/**
+ * The key alone can't tell who sees a text: payments' "Class" column had a class key but was on a
+ * screen every studio sees. So also look where each class text is used. A file counts as class-only
+ * when it lives in a class part of the app (below), or when it checks how the studio works
+ * (useWorkModes and friends). A class text used anywhere else is a finding.
+ */
+const CLASS_ONLY_FILES =
+  /^(features\/(classes|class-cards|enrolment|students|teachers|attendance|levels|terms|families|health-fund|billing|seasons)\/|components\/(Classes|Dashboard)\/|pages\/Enrol|lib\/personAge|features\/notifications-admin\/components\/ClassRemindersSetting|features\/admin-dashboard\/components\/TodaysClassesTable)/;
+const CHECKS_WORK_MODES = /useWorkModes|teachesClasses|useHasClassEnrolments|usesSeasons|FEATURES\.offerings|FEATURES\.people\.families|useHasFeature/;
+
+function sourceFiles(dir: string, root = dir, out: Record<string, string> = {}): Record<string, string> {
+  for (const name of readdirSync(dir)) {
+    const path = join(dir, name);
+    if (name === '__tests__' || name === 'i18n') continue;
+    if (statSync(path).isDirectory()) sourceFiles(path, root, out);
+    else if (/\.tsx?$/.test(name) && !/\.test\.tsx?$/.test(name)) out[relative(root, path)] = readFileSync(path, 'utf8');
+  }
+  return out;
+}
+
+/** Class texts (any key) used by a file that is neither class-only nor checks the ticks. */
+function sharedScreenFindings(): string[] {
+  const texts = flatten(en);
+  const files = Object.entries(sourceFiles(resolve(__dirname, '..')));
+  return Object.entries(texts)
+    .filter(([key, text]) => WORDS.classes.test(text) && !SHARED_CONTEXT.test(key) && !key.startsWith('legal.'))
+    .filter(([key]) =>
+      files.some(
+        ([file, src]) =>
+          !CLASS_ONLY_FILES.test(file) &&
+          !CHECKS_WORK_MODES.test(src) &&
+          (src.includes(`'${key}'`) || src.includes(`"${key}"`) || src.includes(`\`${key}\``)),
+      ),
+    )
+    .map(([key]) => key)
+    .sort();
+}
+
 describe('screen wording follows how the studio works', () => {
   const found = findings();
+  const shared = sharedScreenFindings();
 
   if (process.env.UPDATE_WORK_MODE_WORDING_BASELINE) {
     const note = (baseline as { checked?: string }).checked;
-    writeFileSync(resolve(__dirname, 'work-mode-wording-baseline.json'), `${JSON.stringify({ checked: note, ...found }, null, 2)}\n`);
+    writeFileSync(
+      resolve(__dirname, 'work-mode-wording-baseline.json'),
+      `${JSON.stringify({ checked: note, ...found, shared_screens: shared }, null, 2)}\n`,
+    );
   }
+
+  const listedShared = new Set((baseline as { shared_screens?: string[] }).shared_screens ?? []);
+  it('no new class text on a screen every studio sees', () => {
+    expect(
+      shared.filter((key) => !listedShared.has(key)),
+      'These texts name classes and are used in a file every studio can see, which doesn\'t check the ticks. ' +
+        'Choose the wording with useWorkModes (key_general for studios without classes), or show it only with Classes.',
+    ).toEqual([]);
+  });
+  it('the shared-screens list has nothing already fixed', () => {
+    expect([...listedShared].filter((key) => !shared.includes(key)), 'Fixed: delete these from shared_screens').toEqual([]);
+  });
 
   for (const mode of Object.keys(WORDS) as Mode[]) {
     const listed = new Set((baseline as Record<Mode, string[]>)[mode]);
