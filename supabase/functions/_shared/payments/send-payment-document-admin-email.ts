@@ -9,6 +9,11 @@ import {
 import { sendHtmlEmail } from "../email-client.ts";
 import { formatCurrency } from "../email-dist/format.js";
 import { currencyOf } from "../email-dist/currency.js";
+import { copyIn } from "../email-dist/i18n/copy.js";
+import { directionOf, languageOf, type Language } from "../email-dist/i18n/languages.js";
+import { tenantBaseUrl } from "../tenant-url.ts";
+import { DOCUMENT_SETTING_COLUMNS, paymentDocumentWord } from "./document-word.ts";
+import type { DocumentWord } from "../email-dist/documentKind.js";
 
 export const PAYMENT_DOCUMENT_ADMIN_EMAIL_SENT = "payment_document_admin_email_sent";
 export const PAYMENT_DOCUMENT_ADMIN_EMAIL_FAILED = "payment_document_admin_email_failed";
@@ -32,7 +37,9 @@ async function auditExists(
 }
 
 /**
- * Email every tenant admin a copy/link of the tax document.
+ * Tell every studio admin that a payment came in and its document was issued: who paid, how
+ * much, what for, the document number named by the type actually issued, and a button to the
+ * payment in OpalSwift. Written in the studio's language.
  * Retries are driven by the missing-document cron until `_sent` is audited.
  */
 export async function sendPaymentDocumentAdminEmail(
@@ -56,7 +63,7 @@ export async function sendPaymentDocumentAdminEmail(
   const { data: payment, error: paymentError } = await service
     .from("payments")
     .select(
-      "id, tenant_id, total_amount_minor, currency, external_document_id, external_document_number, invoice_url, document_pdf_path, engagement_id, offering_id, paid_at, provider",
+      "id, tenant_id, person_id, total_amount_minor, currency, external_document_id, external_document_number, issued_document_kind, invoice_url, document_pdf_path, engagement_id, offering_id, paid_at, provider",
     )
     .eq("id", params.paymentId)
     .eq("tenant_id", params.tenantId)
@@ -76,7 +83,7 @@ export async function sendPaymentDocumentAdminEmail(
 
   const { data: tenant } = await service
     .from("tenants")
-    .select(`name, ${TENANT_SENDER_COLUMNS}`)
+    .select(`name, language_default, primary_color, ${DOCUMENT_SETTING_COLUMNS}, ${TENANT_SENDER_COLUMNS}`)
     .eq("id", params.tenantId)
     .maybeSingle();
 
@@ -119,34 +126,32 @@ export async function sendPaymentDocumentAdminEmail(
     offeringName = (offering?.name as string | null) ?? null;
   }
 
-  const amount = formatCurrency(
-    payment.total_amount_minor as number,
-    currencyOf(payment.currency),
-    "he-IL",
-  );
-  const docNumber =
-    (payment.external_document_number as string | null) ??
-    (payment.external_document_id as string);
-  const docUrl = (payment.invoice_url as string | null) ?? "";
-  const schoolName = (tenant?.name as string | null) ?? "Manage Studio";
+  let clientName = "";
+  if (payment.person_id) {
+    const { data: person } = await service
+      .from("people")
+      .select("name")
+      .eq("id", payment.person_id)
+      .maybeSingle();
+    clientName = ((person?.name as string | null) ?? "").trim();
+  }
 
-  const subject = `${schoolName}: Tax invoice ${docNumber}`;
-  const html = `
-    <p>A tax invoice was recorded for a payment.</p>
-    <ul>
-      <li><strong>School:</strong> ${escapeHtml(schoolName)}</li>
-      <li><strong>Document:</strong> ${escapeHtml(docNumber)}</li>
-      <li><strong>Amount:</strong> ${escapeHtml(amount)}</li>
-      ${offeringName ? `<li><strong>Offering:</strong> ${escapeHtml(offeringName)}</li>` : ""}
-      <li><strong>Provider:</strong> ${escapeHtml(String(payment.provider ?? ""))}</li>
-      <li><strong>Payment ID:</strong> ${escapeHtml(params.paymentId)}</li>
-    </ul>
-    ${
-      docUrl
-        ? `<p><a href="${escapeHtml(docUrl)}">Open tax invoice</a></p>`
-        : "<p>No public invoice URL was stored; check Finance → Payments in Manage Studio.</p>"
-    }
-  `;
+  const language = languageOf(tenant?.language_default, "he");
+  const base = tenantBaseUrl(tenant as unknown as { subdomain: string; custom_domain?: string | null });
+  const { subject, html } = renderAdminDocumentEmail({
+    language,
+    clientName,
+    what: offeringName ?? "",
+    amount: formatCurrency(payment.total_amount_minor as number, currencyOf(payment.currency), language),
+    docNumber: (payment.external_document_number as string | null) ??
+      (payment.external_document_id as string),
+    docWord: paymentDocumentWord(payment.issued_document_kind as string | null, tenant),
+    docUrl: (payment.invoice_url as string | null) ?? "",
+    paymentUrl: payment.person_id
+      ? `${base}/admin/people/${encodeURIComponent(payment.person_id as string)}`
+      : `${base}/admin/finance/payments`,
+    buttonColor: (tenant?.primary_color as string | null) ?? "#76335a",
+  });
 
   const sentTo: string[] = [];
   const failed: Array<{ email: string; message: string }> = [];
@@ -194,6 +199,58 @@ export async function sendPaymentDocumentAdminEmail(
     after_state: { failed },
   });
   return { sent: false };
+}
+
+export interface AdminDocumentEmailInput {
+  language: Language;
+  /** Who paid; empty when not known. */
+  clientName: string;
+  /** What the payment is for (the class, package, booking); empty when not known. */
+  what: string;
+  amount: string;
+  docNumber: string;
+  /** The type actually issued (paymentDocumentWord). */
+  docWord: DocumentWord;
+  /** A public link to the document, when the provider gave one. */
+  docUrl: string;
+  /** The payment in OpalSwift: the payer's page, or Payments. */
+  paymentUrl: string;
+  buttonColor: string;
+}
+
+/**
+ * Pure renderer (covered by tests). Only what the studio can use: no ids, no provider codes,
+ * no notes about what we did or did not store.
+ */
+export function renderAdminDocumentEmail(input: AdminDocumentEmailInput): { subject: string; html: string } {
+  const t = copyIn(input.language);
+  const k = "payment_document_admin";
+  const subject = input.clientName
+    ? t(`${k}.subject_client`, { amount: input.amount, client: input.clientName })
+    : t(`${k}.subject`, { amount: input.amount });
+  const vars = {
+    amount: escapeHtml(input.amount),
+    client: escapeHtml(input.clientName),
+    what: escapeHtml(input.what),
+  };
+  const intro = input.clientName && input.what
+    ? t(`${k}.intro_client_what`, vars)
+    : input.clientName
+    ? t(`${k}.intro_client`, vars)
+    : input.what
+    ? t(`${k}.intro_what`, vars)
+    : t(`${k}.intro`, vars);
+  const number = t(`${k}.number_${input.docWord}`, { number: escapeHtml(input.docNumber) });
+  const color = /^#[0-9a-fA-F]{3,8}$/.test(input.buttonColor) ? input.buttonColor : "#76335a";
+  const html = `
+    <div dir="${directionOf(input.language)}" lang="${input.language}" style="font-family: Arial, Helvetica, sans-serif; font-size: 15px; line-height: 1.5; color: #1f2937;">
+      <p>${intro}</p>
+      <p>${number}</p>
+      <p style="margin: 24px 0;"><a href="${escapeHtml(input.paymentUrl)}" style="background: ${color}; color: #ffffff; text-decoration: none; padding: 12px 20px; border-radius: 8px; display: inline-block; font-weight: bold;">${t(`${k}.see_payment`)}</a></p>
+      ${input.docUrl ? `<p><a href="${escapeHtml(input.docUrl)}">${t(`${k}.open_${input.docWord}`)}</a></p>` : ""}
+    </div>
+  `;
+  return { subject, html };
 }
 
 function escapeHtml(value: string): string {

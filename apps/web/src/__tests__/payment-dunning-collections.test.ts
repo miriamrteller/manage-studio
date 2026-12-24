@@ -25,6 +25,10 @@ vi.mock(
   '../../../../supabase/functions/_shared/collections/send-payment-dunning-reminder.ts',
   () => ({ sendPaymentDunningReminder: sendPaymentDunningReminder }),
 );
+// A client's link opens on their own studio's address, never the platform's APP_URL (24 Dec 2026).
+vi.mock('../../../../supabase/functions/_shared/tenant-url.ts', () => ({
+  tenantBaseUrlFor: vi.fn(async () => 'https://studio-a.test'),
+}));
 vi.mock('../../../../supabase/functions/_shared/email-send.ts', () => ({
   sendRenderedEmail: sendRenderedEmail,
   EMAIL_TEMPLATE_NAMES: { PAYMENT_REMINDER: 'payment_reminder' },
@@ -243,7 +247,7 @@ describe('applyBillingScheduleDunningFailure', () => {
         kind: 'renewal',
         subjectId: SCHEDULE_ID,
         attemptCount: 1,
-        paymentUrl: 'https://app.test/dashboard/portal',
+        paymentUrl: 'https://studio-a.test/dashboard/portal',
       }),
     );
   });

@@ -9417,6 +9417,15 @@ export type Database = {
                 };
                 Returns: number;
             };
+            name_finance_import_batch: {
+                Args: {
+                    p_batch_id: string;
+                    p_file_name: string;
+                    p_mapping: Json;
+                    p_sheet_name: string;
+                };
+                Returns: number;
+            };
             pay_through_engagement_id: {
                 Args: {
                     p_person_id: string;
