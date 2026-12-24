@@ -8,13 +8,17 @@
  *    stored in leads.answers under their key.
  *  - up to MAX_CUSTOM_QUESTIONS free questions, stored in leads.answers.
  *
- * The built-in fields (name, email, phone, message, marketing consent, source
- * tags, Turnstile) are not configurable and always stay.
+ * The built-in fields (name, email, phone, message) can be reworded and put in
+ * any order with the questions; phone and message can also be hidden or made
+ * required, name and email always stay (the studio must be able to reply).
+ * The form's own words (title, line under it, hint in the message box, Send
+ * button, thank-you) can be reworded too. Marketing consent wording is legal
+ * text and stays fixed; source tags and Turnstile are not configurable.
  *
  * Pure and dependency-free: the web app and the crm-lead-capture Edge Function
  * (via the email-dist bundle) run the same rules.
  */
-import type { Language } from './i18n/languages.js';
+import { pickText, type Language } from './i18n/languages.js';
 
 export interface Bilingual {
   en: string;
@@ -170,7 +174,37 @@ export interface PresetSetting {
   required: boolean;
   /** The studio's own wording of the ready-made question (e.g. "Daughter's first name"). */
   label?: Bilingual;
+  /** The studio's own wording of the fixed answers, by answer value (the values never change). */
+  options?: Partial<Record<string, Bilingual>>;
 }
+
+/** The built-in fields every enquiry form has. Name and email always stay. */
+export type BuiltinField = 'name' | 'email' | 'phone' | 'message';
+export const BUILTIN_FIELDS: readonly BuiltinField[] = ['name', 'email', 'phone', 'message'];
+/** Built-in fields the studio can hide or make required. */
+export type OptionalBuiltin = 'phone' | 'message';
+export const OPTIONAL_BUILTINS: readonly OptionalBuiltin[] = ['phone', 'message'];
+
+export interface BuiltinSetting {
+  enabled: boolean;
+  required: boolean;
+}
+
+/** The form's own words a studio can change. Each falls back to OpalSwift's wording. */
+export const FORM_TEXT_KEYS = [
+  'title',
+  'subtitle',
+  'name',
+  'email',
+  'phone',
+  'message',
+  'message_placeholder',
+  'submit',
+  'sent_title',
+  'sent_message',
+] as const;
+export type FormTextKey = (typeof FORM_TEXT_KEYS)[number];
+export const MAX_FORM_TEXT_LENGTH = 300;
 
 export interface CustomQuestion {
   /** Stable id; answers are stored under `c_<id>`. */
@@ -195,6 +229,15 @@ export interface LeadFormConfig {
    * skin when it was created (verticals.enquiry_presets). Absent for most studios.
    */
   extra?: PresetKey[];
+  /** The studio's own words for the form (absent = OpalSwift's wording). */
+  texts?: Partial<Record<FormTextKey, Bilingual>>;
+  /** Phone and message: shown or hidden, required or not (absent = shown, not required). */
+  builtins?: Partial<Record<OptionalBuiltin, BuiltinSetting>>;
+  /**
+   * The order of the fields: built-in names ('name', 'email', 'phone', 'message') and
+   * question keys (preset keys, `c_<id>`). Fields not listed keep their usual place after them.
+   */
+  order?: string[];
 }
 
 export const EMPTY_LEAD_FORM: LeadFormConfig = { presets: {}, custom: [] };
@@ -203,10 +246,10 @@ const isObj = (v: unknown): v is Record<string, unknown> => typeof v === 'object
 const clean = (v: unknown, max: number): string => (typeof v === 'string' ? v.replace(/\s+/g, ' ').trim().slice(0, max) : '');
 const ID_RE = /^[a-z0-9]{1,16}$/;
 
-function cleanBilingual(v: unknown): Bilingual | null {
+function cleanBilingual(v: unknown, max: number = MAX_LABEL_LENGTH): Bilingual | null {
   if (!isObj(v)) return null;
-  const en = clean(v.en, MAX_LABEL_LENGTH);
-  const he = clean(v.he, MAX_LABEL_LENGTH);
+  const en = clean(v.en, max);
+  const he = clean(v.he, max);
   if (!en && !he) return null;
   // One language filled is enough; the other falls back to it.
   return { en: en || he, he: he || en };
@@ -224,7 +267,20 @@ export function parseLeadFormConfig(raw: unknown): LeadFormConfig {
       if (!(key in PRESET_QUESTIONS) || !isObj(value)) continue;
       const enabled = value.enabled === true;
       const label = cleanBilingual(value.label);
-      presets[key as PresetKey] = { enabled, required: enabled && value.required === true, ...(label ? { label } : {}) };
+      const fixed = PRESET_QUESTIONS[key as PresetKey].options ?? [];
+      const options: Partial<Record<string, Bilingual>> = {};
+      if (isObj(value.options)) {
+        for (const o of fixed) {
+          const wording = cleanBilingual(value.options[o.value]);
+          if (wording) options[o.value] = wording;
+        }
+      }
+      presets[key as PresetKey] = {
+        enabled,
+        required: enabled && value.required === true,
+        ...(label ? { label } : {}),
+        ...(Object.keys(options).length > 0 ? { options } : {}),
+      };
     }
   }
   const custom: CustomQuestion[] = [];
@@ -240,7 +296,7 @@ export function parseLeadFormConfig(raw: unknown): LeadFormConfig {
       const question: CustomQuestion = { id: q.id, type, label, required: q.required === true };
       if (type === 'select' || type === 'multi_select') {
         const options = (Array.isArray(q.options) ? q.options : [])
-          .map(cleanBilingual)
+          .map((o) => cleanBilingual(o))
           .filter((o): o is Bilingual => o !== null)
           .slice(0, MAX_CUSTOM_OPTIONS);
         if (options.length === 0) continue;
@@ -254,7 +310,84 @@ export function parseLeadFormConfig(raw: unknown): LeadFormConfig {
   const extra = Array.isArray(raw.extra)
     ? (Object.keys(PRESET_QUESTIONS) as PresetKey[]).filter((k) => (raw.extra as unknown[]).includes(k))
     : [];
-  return extra.length > 0 ? { presets, custom, extra } : { presets, custom };
+  const texts: Partial<Record<FormTextKey, Bilingual>> = {};
+  if (isObj(raw.texts)) {
+    for (const key of FORM_TEXT_KEYS) {
+      const wording = cleanBilingual(raw.texts[key], MAX_FORM_TEXT_LENGTH);
+      if (wording) texts[key] = wording;
+    }
+  }
+  const builtins: Partial<Record<OptionalBuiltin, BuiltinSetting>> = {};
+  if (isObj(raw.builtins)) {
+    for (const key of OPTIONAL_BUILTINS) {
+      const value = raw.builtins[key];
+      if (!isObj(value)) continue;
+      const enabled = value.enabled !== false;
+      builtins[key] = { enabled, required: enabled && value.required === true };
+    }
+  }
+  const order = Array.isArray(raw.order)
+    ? [...new Set(raw.order.filter((k): k is string => typeof k === 'string' && k.length > 0 && k.length <= 40))].slice(0, 60)
+    : [];
+  return {
+    presets,
+    custom,
+    ...(extra.length > 0 ? { extra } : {}),
+    ...(Object.keys(texts).length > 0 ? { texts } : {}),
+    ...(Object.keys(builtins).length > 0 ? { builtins } : {}),
+    ...(order.length > 0 ? { order } : {}),
+  };
+}
+
+/** Phone or message as the studio set it: shown and not required unless changed. */
+export function builtinSetting(config: Pick<LeadFormConfig, 'builtins'>, field: BuiltinField): BuiltinSetting {
+  if (field === 'name' || field === 'email') return { enabled: true, required: true };
+  return config.builtins?.[field] ?? { enabled: true, required: false };
+}
+
+/** The studio's own words for one part of the form, or null for OpalSwift's wording. */
+export function formText(config: Pick<LeadFormConfig, 'texts'>, key: FormTextKey, lang: Language): string | null {
+  const wording = config.texts?.[key];
+  if (!wording) return null;
+  return pickText(wording, lang) || null;
+}
+
+/**
+ * Every field the form shows, in the studio's order: shown built-in fields and the given
+ * question keys. Keys in `order` come first in that order; anything not listed (a new
+ * question, or a studio that never reordered) keeps its usual place: built-in fields first,
+ * then the questions, each after the field it followed before.
+ */
+export function orderedFields(config: Pick<LeadFormConfig, 'builtins' | 'order'>, questionKeys: readonly string[]): string[] {
+  const shownBuiltins = BUILTIN_FIELDS.filter((f) => builtinSetting(config, f).enabled);
+  const all = [...shownBuiltins, ...questionKeys];
+  const present = new Set(all);
+  const saved = (config.order ?? []).filter((k) => present.has(k));
+  const savedSet = new Set(saved);
+  const out = [...saved];
+  // Put each unlisted field straight after the field before it in the usual order.
+  all.forEach((key, index) => {
+    if (savedSet.has(key)) return;
+    const before = all.slice(0, index).reverse().find((k) => out.includes(k));
+    const at = before ? out.indexOf(before) + 1 : 0;
+    out.splice(at, 0, key);
+  });
+  return out;
+}
+
+/**
+ * Built-in fields the studio made required but were left empty (crm-lead-capture refuses
+ * these with invalid_answers, like a required question). Name and email are checked on
+ * their own, with their own messages.
+ */
+export function missingBuiltins(
+  config: Pick<LeadFormConfig, 'builtins'>,
+  values: { phone?: string | null; message?: string | null },
+): OptionalBuiltin[] {
+  return OPTIONAL_BUILTINS.filter((f) => {
+    const setting = builtinSetting(config, f);
+    return setting.enabled && setting.required && !(values[f] ?? '').trim();
+  });
 }
 
 /** Problems that stop the studio saving its config (shown in Settings). */
@@ -327,7 +460,7 @@ export function formQuestions(config: LeadFormConfig, kind: LeadFormKind, classe
           const labels = classOptionLabels(classes);
           return classes.map((c, i) => ({ value: c.id, label: labels[i] }));
         })()
-      : (def.options ?? []);
+      : (def.options ?? []).map((o) => ({ value: o.value, label: setting.options?.[o.value] ?? o.label }));
     // A class dropdown with no classes would be unanswerable: leave it out.
     if (def.fromClasses && options.length === 0) continue;
     out.push({ key, type: def.type, label: setting.label ?? def.label, required: setting.required, options, min: def.min, max: def.max, column: def.column });
