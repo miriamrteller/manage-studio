@@ -12,6 +12,7 @@ import type { PayPlan, TermPriceSnapshot } from "./email-dist/termPricing.js";
 import { extractWaiverToken, verifyWaiverToken } from "./waiver-token.ts";
 import { currencyOf } from "./email-dist/currency.js";
 import { bookingPayment } from "./email-dist/packageBooking.js";
+import { studioPayTextFor } from "./payments/pay-text.ts";
 
 export interface CheckoutRequestBody {
   offering_id: string;
@@ -299,8 +300,11 @@ export async function resolveCheckoutSession(
         currency: tenant.currency as string | null,
         payment_provider: tenant.payment_provider as string,
         payment_provider_public_key: tenant.payment_provider_public_key as string | null,
-        offline_payment_instructions:
-          (tenant.offline_payment_instructions as string | null) ?? null,
+        // The studio's own words, unless it chose just its ways to pay (which the page lists
+        // itself) or they repeat a way's text: the one rule, studioPayText.
+        offline_payment_instructions: tenant.payment_provider === "offline"
+          ? (await studioPayTextFor(service, tenantId)).ownWords
+          : ((tenant.offline_payment_instructions as string | null) ?? null),
         takes_cards: tenant.takes_cards !== false,
       },
       offering: {

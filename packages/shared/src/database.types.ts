@@ -6819,6 +6819,7 @@ export type Database = {
           logo_tone: Json | null
           logo_url: string | null
           name: string
+          offline_instructions_choice: string | null
           offline_payment_instructions: string | null
           onboarding_status: string
           payment_flow: string
@@ -6924,6 +6925,7 @@ export type Database = {
           logo_tone?: Json | null
           logo_url?: string | null
           name: string
+          offline_instructions_choice?: string | null
           offline_payment_instructions?: string | null
           onboarding_status?: string
           payment_flow?: string
@@ -7029,6 +7031,7 @@ export type Database = {
           logo_tone?: Json | null
           logo_url?: string | null
           name?: string
+          offline_instructions_choice?: string | null
           offline_payment_instructions?: string | null
           onboarding_status?: string
           payment_flow?: string

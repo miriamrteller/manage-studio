@@ -1,6 +1,8 @@
 import { useState } from 'react';
 import { BitPaymentSetting } from './BitPaymentSetting';
 import { PayWaysSetting } from './PayWaysSetting';
+import { PayTextChoice } from './PayTextChoice';
+import { useIsReleased } from '@/features/whats-new/useEarlyFeatures';
 import { TermPricingSetting } from './TermPricingSetting';
 import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
@@ -39,8 +41,11 @@ function StatusRow({ label, value }: { label: string; value: string }) {
 export function PaymentSettingsForm() {
   // "Paying by the term" is about classes, so only studios that teach classes see it.
   const { classes } = useWorkModes();
+  const isReleased = useIsReleased();
   return (
     <div className="space-y-8">
+      {/* Wrote how to pay in two places? Ask once which clients see (easy to find, step 6). */}
+      {isReleased('pay_text') && <PayTextChoice />}
       {/* "How clients can pay you" first: it is what studios come here for (easy-to-find audit, 24 Dec 2026). */}
       <PayWaysSetting />
       <PaymentSettingsBody />

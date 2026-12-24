@@ -231,7 +231,12 @@
     },
     "payment_reminder": {
         "offline_heading": "איך משלמים",
-        "offline_fallback": "נא לשלם בסטודיו במזומן או בהעברה בנקאית. לפרטים, פנו לסטודיו."
+        "offline_fallback": "נא לשלם בסטודיו במזומן או בהעברה בנקאית. לפרטים, פנו לסטודיו.",
+        "way_bit": "ביט",
+        "way_bank": "העברה בנקאית",
+        "way_cash": "מזומן",
+        "way_cheque": "צ'ק",
+        "own_words": "מהסטודיו"
     },
     "booking_hold": {
         "greeting_named": "שלום {name},",
