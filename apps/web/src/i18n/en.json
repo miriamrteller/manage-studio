@@ -3481,7 +3481,8 @@
       "kind": {
         "income": "Income",
         "expense": "Expense",
-        "skip": "Leave out"
+        "skip": "Leave out",
+        "later": "Decide later (Still to do)"
       },
       "rows_count_one": "{{count}} row",
       "rows_count_other": "{{count}} rows",
@@ -4533,7 +4534,8 @@
       "after_sending_message": "After sending: message",
       "consent_fixed": "The marketing consent boxes keep their wording, because it is legal text.",
       "see_form": "See the form",
-      "back": "Back"
+      "back": "Back",
+      "type_date": "Date"
     },
     "website_form": {
       "title": "Enquiry form on your website",
