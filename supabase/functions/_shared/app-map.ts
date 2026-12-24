@@ -8876,6 +8876,32 @@ export const APP_PAGES: Record<string, AppPage> = {
      "פועל: כל תכונה חדשה מגיעה ביום שהיא מוכנה.",
      "תיקונים תמיד מגיעים מיד, בכל מקרה."
     ]
+   },
+   {
+    "part": "Ask about studio setting",
+    "en": [
+     "Ask about your studio's records",
+     "Turn this on to ask things like “Did Maya pay yet?”. OpalSwift looks it up in your own records and shows the answer with a link. What you type is sent to the A…"
+    ],
+    "he": [
+     "לשאול על הנתונים של הסטודיו",
+     "אפשר להפעיל ולשאול דברים כמו ״מאיה כבר שילמה?״. ‏OpalSwift בודקת ברשומות שלכם ומציגה את התשובה עם קישור. מה שאתם מקלידים נשלח ל-AI כדי שיבין את השאלה, ושמות שא…"
+    ]
+   },
+   {
+    "part": "Payments log service",
+    "en": [
+     "Manual",
+     "Mock",
+     "Grow",
+     "Stripe"
+    ],
+    "he": [
+     "ידני",
+     "בדיקה",
+     "Grow",
+     "Stripe"
+    ]
    }
   ]
  },
