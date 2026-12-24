@@ -21,6 +21,7 @@ import { friendlyError } from '@/lib/userError';
 import { isEnrolmentLinkStopped } from '@shared/linkStopped';
 import { LinkStoppedBox } from '@/components/shared/LinkStoppedBox';
 import { resendEnrolmentLink } from '@/features/enrolment/lib/enrolmentLinkResend';
+import { keepPayLinkToken } from '@/features/enrolment/lib/payLinkToken';
 
 interface TokenCompletionViewProps {
   engagementId: string;
@@ -57,11 +58,13 @@ export function TokenCompletionView({ engagementId, effectiveToken }: TokenCompl
 
   useEffect(() => {
     if (tokenStripped || !tokenInUrl || !context) return;
+    // Kept for this tab first, so a reload opens the same payment again.
+    keepPayLinkToken(engagementId, tokenInUrl);
     const next = new URLSearchParams(searchParams);
     next.delete('t');
     setSearchParams(next, { replace: true });
     setTokenStripped(true);
-  }, [tokenInUrl, context, tokenStripped, searchParams, setSearchParams]);
+  }, [tokenInUrl, context, tokenStripped, searchParams, setSearchParams, engagementId]);
 
   useEffect(() => {
     if (!bootstrap.isLoading) {
