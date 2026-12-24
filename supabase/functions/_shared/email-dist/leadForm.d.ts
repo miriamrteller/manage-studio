@@ -18,7 +18,7 @@
  * Pure and dependency-free: the web app and the crm-lead-capture Edge Function
  * (via the email-dist bundle) run the same rules.
  */
-import type { Language } from './i18n/languages.js';
+import { type Language } from './i18n/languages.js';
 export interface Bilingual {
     en: string;
     he: string;

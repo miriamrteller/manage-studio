@@ -1,5 +1,26 @@
 /* @ts-self-types="./leadForm.d.ts" */
 /**
+ * Enquiry-form questions per studio (docs/plans/LEADS.md, step 2b).
+ *
+ * Two kinds of extra question on /inquire and /embed/inquire:
+ *  - READY-MADE questions per kind of studio. A studio switches each on or off
+ *    (and required or not). Several map to real lead columns the pipeline uses
+ *    (child_name, child_birth_date, event_date, offering_id); the rest are
+ *    stored in leads.answers under their key.
+ *  - up to MAX_CUSTOM_QUESTIONS free questions, stored in leads.answers.
+ *
+ * The built-in fields (name, email, phone, message) can be reworded and put in
+ * any order with the questions; phone and message can also be hidden or made
+ * required, name and email always stay (the studio must be able to reply).
+ * The form's own words (title, line under it, hint in the message box, Send
+ * button, thank-you) can be reworded too. Marketing consent wording is legal
+ * text and stays fixed; source tags and Turnstile are not configurable.
+ *
+ * Pure and dependency-free: the web app and the crm-lead-capture Edge Function
+ * (via the email-dist bundle) run the same rules.
+ */
+import { pickText } from './i18n/languages.js';
+/**
  * Which ready-made set fits the studio (audit N8, owner rule 22 Dec 2026: a skin changes
  * wording only). Classes ticked: the class questions. Projects only: the project questions
  * (kind of event, date, place, budget). Otherwise the preset decides, as before.
@@ -231,7 +252,7 @@ export function formText(config, key, lang) {
     const wording = config.texts?.[key];
     if (!wording)
         return null;
-    return (lang === 'he' ? wording.he : wording.en) || wording.en || wording.he || null;
+    return pickText(wording, lang) || null;
 }
 /**
  * Every field the form shows, in the studio's order: shown built-in fields and the given
