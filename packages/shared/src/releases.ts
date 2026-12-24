@@ -127,6 +127,9 @@ export const RELEASES: readonly Release[] = [
   { id: 'ask_about_your_studio', liveOn: '2026-12-24' },
   // Every uploaded import sheet kept 30 days for Import again / Replace (owner, 24 Dec 2026).
   { id: 'saved_sheets', liveOn: '2026-12-24' },
+  // One Import page for every sheet (owner, 24 Dec 2026): every Import button opens it; the old
+  // import pages stay.
+  { id: 'magic_import', liveOn: '2026-12-24' },
 ];
 
 /** OpalSwift's own studio always gets new features early (owner, 16 Dec 2026). */

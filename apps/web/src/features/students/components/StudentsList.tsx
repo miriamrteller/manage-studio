@@ -2,7 +2,7 @@ import { openAmountMinor, useProjectRequests } from '@/features/jobs/lib/project
 import { useWorkModes } from '@/hooks/useWorkModes';
 import { useState, useMemo, useCallback, useEffect } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
-import { importPath } from '@/lib/importPath';
+import { useImportPath } from '@/lib/importPath';
 import { useTranslation } from 'react-i18next';
 import {
   useReactTable,
@@ -63,6 +63,7 @@ export function StudentsList() {
   const canAdd = teachesClasses || projects;
   const addLabel = withoutClasses ? t('pages.people.add_client') : t('pages.students.enrol_new_button');
   const navigate = useNavigate();
+  const importPath = useImportPath();
   const [searchParams] = useSearchParams();
   const classIdFromUrl = searchParams.get('class');
   const engagementIdFromUrl = searchParams.get('engagement');

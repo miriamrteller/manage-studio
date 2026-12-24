@@ -7083,6 +7083,10 @@
       "saved_sheets": {
         "title": "Your spreadsheets are kept for re-use",
         "body": "Every sheet you import is kept privately for 30 days. Import it again, replace it or delete it from the import page."
+      },
+      "magic_import": {
+        "title": "Import all your sheets in one place",
+        "body": "One file, any tabs: we sort clients and money for you, bring clients in first and only ask when we're not sure."
       }
     }
   },
@@ -7514,7 +7518,8 @@
     "all_done": "All your tabs are in",
     "all_done_hint": "Anything that still needs a detail is under Still to do below, whenever suits you.",
     "history_clients": "Past client imports",
-    "history_money": "Past money imports"
+    "history_money": "Past money imports",
+    "use_one_page": "Clients and payments in one file, or several tabs? Use the Import page"
   },
   "import_button": {
     "label": "Import"
