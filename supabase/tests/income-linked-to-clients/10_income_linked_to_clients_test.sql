@@ -47,6 +47,10 @@ CREATE FUNCTION pg_temp.client_of(p_fp text) RETURNS uuid LANGUAGE sql AS $$
   SELECT person_id FROM imported_income WHERE fingerprint = p_fp;
 $$;
 
+CREATE FUNCTION pg_temp.suggested_for(p_fp text) RETURNS uuid LANGUAGE sql AS $$
+  SELECT suggested_person_id FROM imported_income WHERE fingerprint = p_fp;
+$$;
+
 DO $$
 DECLARE
   v ids%ROWTYPE;
@@ -63,12 +67,17 @@ BEGIN
     jsonb_build_object('kind', 'income', 'date', '2025-03-04', 'amount_minor', 1000, 'name', 'Someone', 'job_name', 'Kofsky wedding', 'fingerprint', 'job')
   ));
 
-  -- 1. An income import links rows that exactly one client fits; never another studio's client.
-  IF pg_temp.client_of('surname') IS DISTINCT FROM v.kofsky THEN RAISE EXCEPTION 'FAIL surname match'; END IF;
-  IF pg_temp.client_of('job') IS DISTINCT FROM v.kofsky THEN RAISE EXCEPTION 'FAIL job match'; END IF;
-  IF pg_temp.client_of('two_fit') IS NOT NULL THEN RAISE EXCEPTION 'FAIL linked when two clients fit'; END IF;
+  -- 1. A surname or job match is only a suggestion: never a link, so no receipt goes to a guess
+  --    (owner, 24 Dec 2026: be super careful with financial data). Never another studio's client.
+  IF pg_temp.client_of('surname') IS NOT NULL THEN RAISE EXCEPTION 'FAIL linked on surname alone'; END IF;
+  IF pg_temp.suggested_for('surname') IS DISTINCT FROM v.kofsky THEN RAISE EXCEPTION 'FAIL surname suggestion'; END IF;
+  IF pg_temp.client_of('job') IS NOT NULL THEN RAISE EXCEPTION 'FAIL linked on job alone'; END IF;
+  IF pg_temp.suggested_for('job') IS DISTINCT FROM v.kofsky THEN RAISE EXCEPTION 'FAIL job suggestion'; END IF;
+  IF pg_temp.client_of('two_fit') IS NOT NULL OR pg_temp.suggested_for('two_fit') IS NOT NULL THEN
+    RAISE EXCEPTION 'FAIL linked or suggested when two clients fit';
+  END IF;
   IF pg_temp.client_of('later') IS NOT NULL THEN RAISE EXCEPTION 'FAIL linked to another studio''s client'; END IF;
-  RAISE NOTICE 'ok  income import links the one client who fits, never a guess';
+  RAISE NOTICE 'ok  only a sure match links; a likely one is a suggestion';
 
   -- 2. Importing clients afterwards links their old income straight away (same name).
   PERFORM import_clients('clients.xlsx', NULL, '{}', jsonb_build_array(
@@ -76,6 +85,17 @@ BEGIN
   SELECT id INTO v_new FROM people WHERE tenant_id = v.studio AND name = 'Dana Cohen';
   IF pg_temp.client_of('later') IS DISTINCT FROM v_new THEN RAISE EXCEPTION 'FAIL client import did not link'; END IF;
   RAISE NOTICE 'ok  a client import links the old income';
+
+  -- 2b. The same email links; an email and a name that point at two clients is a clash: no link.
+  PERFORM import_finance_rows('book.xlsx', 'More', 'fp2', '{}', jsonb_build_array(
+    jsonb_build_object('kind', 'income', 'date', '2025-05-04', 'amount_minor', 1000, 'name', 'K. Family', 'email', 'K@example.test', 'fingerprint', 'by_email'),
+    jsonb_build_object('kind', 'income', 'date', '2025-05-04', 'amount_minor', 1000, 'name', 'Dana Cohen', 'email', 'k@example.test', 'fingerprint', 'clash')
+  ));
+  IF pg_temp.client_of('by_email') IS DISTINCT FROM v.kofsky THEN RAISE EXCEPTION 'FAIL email link'; END IF;
+  IF pg_temp.client_of('clash') IS NOT NULL OR pg_temp.suggested_for('clash') IS NOT NULL THEN
+    RAISE EXCEPTION 'FAIL linked or suggested on a clash';
+  END IF;
+  RAISE NOTICE 'ok  same email links; a clash links nothing';
 
   -- 3. The studio chooses (or clears) the client; that choice is never changed automatically.
   PERFORM set_imported_income_client((SELECT id FROM imported_income WHERE fingerprint = 'two_fit'), v.levi_b);

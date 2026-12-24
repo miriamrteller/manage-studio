@@ -3558,9 +3558,11 @@
         "client": "Client",
         "client_none": "No client",
         "client_for": "Client for {{name}}",
-        "client_failed": "Couldn't save the client. Please try again."
+        "client_failed": "Sorry, we couldn't save the client. Please try again.",
+        "client_suggested": "Is this {{name}}?",
+        "client_confirm": "Yes, please link"
       },
-      "looks_like_clients": "This sheet has names but no dates or amounts, so it looks like a client list. Import it as clients instead: nothing to choose again.",
+      "looks_like_clients": "This sheet has names but no dates or amounts, so it looks like a client list. Would you like to import it as clients? You won't need to choose the file again.",
       "import_as_clients": "Import as clients"
     },
     "no_document": {

@@ -45,6 +45,9 @@ describe('prefilledEmail', () => {
   it('else uses the linked client\'s email', () => {
     expect(prefilledEmail({ payer_email: null, person_id: 'c4' }, clients)).toBe('dana@example.test');
   });
+  it('never uses a suggested client: a receipt must not go to a guess', () => {
+    expect(prefilledEmail({ payer_email: null, person_id: null }, clients)).toBe('');
+  });
   it('leaves it blank when no client is linked, or the client has no email', () => {
     expect(prefilledEmail({ payer_email: null, person_id: null }, clients)).toBe('');
     expect(prefilledEmail({ payer_email: null, person_id: 'c5' }, clients)).toBe('');

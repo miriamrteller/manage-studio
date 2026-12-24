@@ -24,8 +24,9 @@ vi.mock('@/features/finance-admin/import/importedReceipts', async (orig) => {
     ...actual,
     ImportedReceiptsService: {
       list: async () => [
-        { id: 'r1', income_date: '2026-03-04', amount_minor: 120000, payer_name: 'Eli Kirzner', payer_email: null, payment_method: 'BIT', job_name: 'Kirzner F', receipt_book: null, receipt_number: null, payment_id: null, person_id: 'c1', person_set_by_studio: false, payment: null },
-        { id: 'r2', income_date: '2026-03-05', amount_minor: 5000, payer_name: 'Old Receipt', payer_email: null, payment_method: 'cash', job_name: null, receipt_book: null, receipt_number: '17', payment_id: null, person_id: null, person_set_by_studio: false, payment: null },
+        { id: 'r1', income_date: '2026-03-04', amount_minor: 120000, payer_name: 'Eli Kirzner', payer_email: null, payment_method: 'BIT', job_name: 'Kirzner F', receipt_book: null, receipt_number: null, payment_id: null, person_id: 'c1', person_set_by_studio: false, suggested_person_id: null, payment: null },
+        { id: 'r3', income_date: '2026-03-06', amount_minor: 7000, payer_name: 'Ron Cohen', payer_email: null, payment_method: 'cash', job_name: null, receipt_book: null, receipt_number: null, payment_id: null, person_id: null, person_set_by_studio: false, suggested_person_id: 'c2', payment: null },
+        { id: 'r2', income_date: '2026-03-05', amount_minor: 5000, payer_name: 'Old Receipt', payer_email: null, payment_method: 'cash', job_name: null, receipt_book: null, receipt_number: '17', payment_id: null, person_id: null, person_set_by_studio: false, suggested_person_id: null, payment: null },
       ],
       // r1 was linked to c1 by the database (link_imported_income).
       clients: async () => [
@@ -65,10 +66,10 @@ describe('ImportedReceipts', () => {
   it('sends a row in one press with the email of the matching client and the sheet method', async () => {
     render(wrap(<ImportedReceipts />));
     await waitFor(() => expect(screen.getByDisplayValue('k@example.test')).toBeTruthy());
-    fireEvent.click(screen.getByRole('button', { name: 'finance.import.receipts.send' }));
+    fireEvent.click(screen.getAllByRole('button', { name: 'finance.import.receipts.send' })[0]);
     await waitFor(() => expect(h.send).toHaveBeenCalledWith([{ income_id: 'r1', email: 'k@example.test', method: 'bit' }]));
-    // Only the open row has a Send button; the old-receipt row is listed apart.
-    expect(screen.getAllByRole('button', { name: 'finance.import.receipts.send' })).toHaveLength(1);
+    // Only open rows have a Send button; the old-receipt row is listed apart.
+    expect(screen.getAllByRole('button', { name: 'finance.import.receipts.send' })).toHaveLength(2);
     expect(screen.getByText('finance.import.receipts.old_title')).toBeTruthy();
   });
 
@@ -78,6 +79,15 @@ describe('ImportedReceipts', () => {
     expect(select.value).toBe('c1');
     fireEvent.change(select, { target: { value: 'c2' } });
     await waitFor(() => expect(h.setClient).toHaveBeenCalledWith('r1', 'c2'));
+  });
+
+  it('a suggested client fills nothing in until the studio says yes, in one tap', async () => {
+    render(wrap(<ImportedReceipts />));
+    await screen.findByText('finance.import.receipts.client_suggested');
+    // Only r1's linked email is filled in; r3's suggestion leaves its email blank.
+    expect(screen.getAllByDisplayValue('k@example.test')).toHaveLength(1);
+    fireEvent.click(screen.getByRole('button', { name: 'finance.import.receipts.client_confirm' }));
+    await waitFor(() => expect(h.setClient).toHaveBeenCalledWith('r3', 'c2'));
   });
 
   it('with receipts off, shows where to switch them on and offers no button', async () => {

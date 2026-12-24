@@ -331,6 +331,19 @@ function IncomeClientSelect({
       ))}
     </select>
   );
+  // A likely client the studio hasn't confirmed: one tap links it.
+  const suggested =
+    !row.person_id && !save.isPending && row.suggested_person_id
+      ? clients.find((c) => c.id === row.suggested_person_id) ?? null
+      : null;
+  const suggestion = suggested && (
+    <span className="mt-1 flex flex-wrap items-center gap-2 text-xs text-gray-600">
+      <span dir="auto">{t('finance.import.receipts.client_suggested', { name: suggested.name })}</span>
+      <Button type="button" variant="outline" size="sm" disabled={disabled} onClick={() => save.mutate(suggested.id)}>
+        {t('finance.import.receipts.client_confirm')}
+      </Button>
+    </span>
+  );
   const failed = save.isError && (
     <span className="block text-xs text-destructive" role="alert">
       {t('finance.import.receipts.client_failed')}
@@ -340,6 +353,7 @@ function IncomeClientSelect({
     return (
       <>
         {select}
+        {suggestion}
         {failed}
       </>
     );
@@ -348,6 +362,7 @@ function IncomeClientSelect({
     <label className="block">
       <span className="mb-1 block text-xs text-gray-600">{t('finance.import.receipts.client')}</span>
       {select}
+      {suggestion}
       {failed}
     </label>
   );

@@ -2510,6 +2510,7 @@ export type Database = {
           receipt_book: string | null
           receipt_extra: Json
           receipt_number: string | null
+          suggested_person_id: string | null
           tenant_id: string
         }
         Insert: {
@@ -2535,6 +2536,7 @@ export type Database = {
           receipt_book?: string | null
           receipt_extra?: Json
           receipt_number?: string | null
+          suggested_person_id?: string | null
           tenant_id: string
         }
         Update: {
@@ -2560,6 +2562,7 @@ export type Database = {
           receipt_book?: string | null
           receipt_extra?: Json
           receipt_number?: string | null
+          suggested_person_id?: string | null
           tenant_id?: string
         }
         Relationships: [
@@ -2589,6 +2592,13 @@ export type Database = {
             columns: ["receipt_batch_id"]
             isOneToOne: false
             referencedRelation: "finance_import_batches"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "imported_income_suggested_person_id_fkey"
+            columns: ["suggested_person_id"]
+            isOneToOne: false
+            referencedRelation: "people"
             referencedColumns: ["id"]
           },
           {

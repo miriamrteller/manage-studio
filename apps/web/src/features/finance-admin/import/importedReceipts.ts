@@ -21,6 +21,8 @@ export interface ImportedIncome {
   /** The client this income came from: linked by the database when exactly one fits, or chosen by the studio. */
   person_id: string | null;
   person_set_by_studio: boolean;
+  /** A likely client (same surname, or named like the job) for the studio to confirm. Never used for an email. */
+  suggested_person_id: string | null;
   payment: { external_document_number: string | null; invoice_url: string | null } | null;
 }
 
@@ -39,7 +41,10 @@ export function rowState(row: ImportedIncome): RowState {
   return 'needs_receipt';
 }
 
-/** Pure: the email to prefill: the row's own, else the linked client's (editable). */
+/**
+ * Pure: the email to prefill: the row's own, else the linked client's (editable). A suggested
+ * client is never used: a receipt must not go to a guess (owner, 24 Dec 2026).
+ */
 export function prefilledEmail(
   row: Pick<ImportedIncome, 'payer_email' | 'person_id'>,
   clients: ClientContact[],
@@ -68,7 +73,7 @@ export const ImportedReceiptsService = {
     const { data, error } = await supabase
       .from('imported_income')
       .select(
-        'id, income_date, amount_minor, payer_name, payer_email, payment_method, job_name, receipt_book, receipt_number, payment_id, person_id, person_set_by_studio, payment:payments(external_document_number, invoice_url)',
+        'id, income_date, amount_minor, payer_name, payer_email, payment_method, job_name, receipt_book, receipt_number, payment_id, person_id, person_set_by_studio, suggested_person_id, payment:payments(external_document_number, invoice_url)',
       )
       .eq('tenant_id', tenantId)
       .order('income_date', { ascending: false })

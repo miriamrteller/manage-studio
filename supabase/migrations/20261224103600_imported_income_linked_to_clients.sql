@@ -4,10 +4,13 @@
 -- payer's name as text, so a client's page never showed what they had paid before, and
 -- importing clients afterwards linked nothing. Now each row has person_id:
 --
--- * Set automatically, only when exactly one client fits (link_imported_income), in this
---   order: the same email; the same name; a client named like the job; the only client
---   whose name starts or ends with the payer's surname (or the job's first word). When two
---   clients could fit, the row is left for the studio.
+-- * Set automatically only when it is certain (link_imported_income): the same email or the
+--   same full name, and both point at one client (owner, 24 Dec 2026: "we need to be super
+--   careful about financial data"). A receipt goes to the linked client's email, so a guess
+--   must never be a link.
+-- * Anything less certain is only a suggestion (suggested_person_id): a client named like the
+--   job, or the only client whose name starts or ends with the payer's surname. The studio
+--   confirms it with one tap. A suggestion is never used for an email or a receipt.
 -- * Runs after every income import (rows inserted) and whenever clients are added or their
 --   name, email or status change (so a client import links the history straight away).
 -- * The studio can change it in Finance > Import (set_imported_income_client). A row the
@@ -18,12 +21,15 @@
 
 ALTER TABLE imported_income
   ADD COLUMN person_id UUID REFERENCES people(id) ON DELETE SET NULL,
-  ADD COLUMN person_set_by_studio BOOLEAN NOT NULL DEFAULT false;
+  ADD COLUMN person_set_by_studio BOOLEAN NOT NULL DEFAULT false,
+  ADD COLUMN suggested_person_id UUID REFERENCES people(id) ON DELETE SET NULL;
 
 CREATE INDEX idx_imported_income_person ON imported_income(person_id) WHERE person_id IS NOT NULL;
 
 COMMENT ON COLUMN imported_income.person_id IS
-  'The client this income came from: set automatically when exactly one client fits (link_imported_income), or by the studio.';
+  'The client this income came from: set automatically only on the same email or full name with no clash (link_imported_income), or by the studio.';
+COMMENT ON COLUMN imported_income.suggested_person_id IS
+  'A likely client (same surname or named like the job) for the studio to confirm. Never used for an email or a receipt.';
 COMMENT ON COLUMN imported_income.person_set_by_studio IS
   'True once the studio chose the client (or chose none) in Finance > Import: never changed automatically again.';
 
@@ -49,7 +55,8 @@ AS $$
   SELECT CASE WHEN coalesce(p_key, '') = '' THEN '' ELSE (regexp_split_to_array(p_key, ' '))[array_length(regexp_split_to_array(p_key, ' '), 1)] END;
 $$;
 
--- Links every unlinked row of one studio that exactly one client fits. Returns how many.
+-- Links the studio's unlinked rows where it is certain, and suggests where it is likely.
+-- Returns how many rows are linked automatically.
 CREATE OR REPLACE FUNCTION public.link_imported_income(p_tenant_id UUID)
 RETURNS INT
 LANGUAGE plpgsql
@@ -97,22 +104,46 @@ BEGIN
     SELECT rk.id, ck.id, 4 FROM rk JOIN ck ON
       (char_length(rk.payer_last) > 2 AND rk.payer_last IN (ck.first_word, ck.last_word))
       OR (char_length(rk.job_first) > 2 AND rk.job_first IN (ck.first_word, ck.last_word))
+  ), sure AS (
+    -- Email and full name together must point at exactly one client.
+    SELECT row_id, (array_agg(DISTINCT person_id))[1] AS person_id
+    FROM cand
+    WHERE step IN (1, 2)
+    GROUP BY row_id
+    HAVING count(DISTINCT person_id) = 1
+  ), clash AS (
+    SELECT row_id FROM cand WHERE step IN (1, 2) GROUP BY row_id HAVING count(DISTINCT person_id) > 1
   ), per_step AS (
     SELECT row_id, step, (array_agg(DISTINCT person_id))[1] AS person_id, count(DISTINCT person_id) AS n
     FROM cand
+    WHERE step IN (3, 4)
     GROUP BY row_id, step
-  ), pick AS (
+  ), maybe AS (
     SELECT DISTINCT ON (row_id) row_id, person_id
     FROM per_step
     WHERE n = 1
     ORDER BY row_id, step
+  ), linked AS (
+    UPDATE imported_income x
+    SET person_id = sure.person_id, suggested_person_id = NULL
+    FROM sure
+    WHERE x.id = sure.row_id AND x.person_id IS NULL AND NOT x.person_set_by_studio
+    RETURNING x.id
   )
+  -- Every other unlinked row: its one likely client, or none (a clash, or two could fit).
   UPDATE imported_income x
-  SET person_id = pick.person_id
-  FROM pick
-  WHERE x.id = pick.row_id AND x.person_id IS NULL AND NOT x.person_set_by_studio;
+  SET suggested_person_id = s2.person_id
+  FROM (
+    SELECT r.id, CASE WHEN c.row_id IS NULL THEN m.person_id END AS person_id
+    FROM r
+    LEFT JOIN maybe m ON m.row_id = r.id
+    LEFT JOIN clash c ON c.row_id = r.id
+    WHERE NOT EXISTS (SELECT 1 FROM sure WHERE sure.row_id = r.id)
+  ) s2
+  WHERE x.id = s2.id AND x.suggested_person_id IS DISTINCT FROM s2.person_id;
 
-  GET DIAGNOSTICS v_count = ROW_COUNT;
+  SELECT count(*) INTO v_count FROM imported_income x
+  WHERE x.tenant_id = p_tenant_id AND x.person_id IS NOT NULL AND NOT x.person_set_by_studio;
   RETURN v_count;
 END;
 $$;
@@ -222,7 +253,7 @@ BEGIN
   END IF;
 
   UPDATE imported_income
-  SET person_id = p_person_id, person_set_by_studio = true
+  SET person_id = p_person_id, person_set_by_studio = true, suggested_person_id = NULL
   WHERE id = p_income_id AND tenant_id = v_tenant_id;
   IF NOT FOUND THEN
     RAISE EXCEPTION 'Income row not found';

@@ -3162,7 +3162,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "Income from the sheet is kept as payment history and counts in your Finance totals. To give a payment a receipt, press Send receipt next to it below. Rows that…",
      "Only upload data you are allowed to use. Names and payment details from the sheet are stored in OpalSwift for your studio only.",
      "Spreadsheet file",
-     "This sheet has names but no dates or amounts, so it looks like a client list. Import it as clients instead: nothing to choose again.",
+     "This sheet has names but no dates or amounts, so it looks like a client list. Would you like to import it as clients? You won't need to choose the file again.",
      "Import as clients",
      "Tab to import",
      "Import one tab at a time. Import your income and expenses tab first, then your receipts tab, so each receipt joins its payment.",
@@ -3208,7 +3208,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "ההכנסות מהגיליון נשמרות כהיסטוריית תשלומים ונספרות בסיכומי הכספים. כדי להפיק קבלה על תשלום, לוחצים על \"שליחת קבלה\" לידו למטה. שורות שכבר יש להן מספר קבלה מהמער…",
      "יש להעלות רק נתונים שמותר לך להשתמש בהם. שמות ופרטי תשלום מהגיליון נשמרים ב-OpalSwift עבור הסטודיו שלך בלבד.",
      "קובץ הגיליון",
-     "בגיליון יש שמות אבל אין תאריכים או סכומים, כך שזו כנראה רשימת לקוחות. אפשר לייבא אותו כלקוחות, בלי לבחור את הקובץ שוב.",
+     "בגיליון יש שמות אבל אין תאריכים או סכומים, כך שזו כנראה רשימת לקוחות. לייבא אותו כלקוחות? לא צריך לבחור את הקובץ שוב.",
      "ייבוא כלקוחות",
      "איזו לשונית לייבא",
      "מייבאים לשונית אחת בכל פעם. כדאי לייבא קודם את לשונית ההכנסות וההוצאות ואחר כך את לשונית הקבלות, כדי שכל קבלה תצטרף לתשלום שלה.",
@@ -3267,7 +3267,9 @@ export const APP_PAGES: Record<string, AppPage> = {
      "receipt …",
      "Client for …",
      "No client",
-     "Couldn't save the client. Please try again.",
+     "Is this …?",
+     "Yes, please link",
+     "Sorry, we couldn't save the client. Please try again.",
      "Client"
     ],
     "he": [
@@ -3287,7 +3289,9 @@ export const APP_PAGES: Record<string, AppPage> = {
      "הקבלה בדרך",
      "הלקוח של …",
      "בלי לקוח",
-     "לא הצלחנו לשמור את הלקוח. אפשר לנסות שוב.",
+     "האם זה …?",
+     "כן, לקשר בבקשה",
+     "סליחה, לא הצלחנו לשמור את הלקוח. אפשר לנסות שוב.",
      "לקוח"
     ]
    }
