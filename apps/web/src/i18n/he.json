@@ -6739,8 +6739,10 @@
     "bar": {
       "title": "מה חדש ב{{month}}:",
       "count_one": "דבר חדש אחד.",
+      "count_two": "שני דברים חדשים.",
       "count_other": "{{count}} דברים חדשים.",
       "need_you_one": "אחד מהם דורש אתכם.",
+      "need_you_two": "שניים מהם דורשים אתכם.",
       "need_you_other": "{{count}} מהם דורשים אתכם.",
       "see_all": "לכל החידושים",
       "close": "סגירת מה חדש"

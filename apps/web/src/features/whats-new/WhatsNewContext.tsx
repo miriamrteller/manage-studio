@@ -54,7 +54,7 @@ export function WhatsNewProvider({ children }: { children: ReactNode }) {
     if (firstRunActive || isFirstRunStepActive()) return;
     setNewItems(popupItems(RELEASES, studioDate(), early, readSeen(userId!)));
     // Only checks again when the person, studio setting or area changes, not on every page.
-  }, [canSeeWhatsNew, isLoading, onAdminPage, early, userId, firstRunActive]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [canSeeWhatsNew, isLoading, onAdminPage, early, userId, firstRunActive]);
 
   const dismissNew = useCallback(() => {
     if (userId && newItems.length > 0) markSeen(userId, newItems.map((r) => r.id));
