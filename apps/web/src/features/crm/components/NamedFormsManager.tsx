@@ -1,4 +1,5 @@
 import { useEffect, useId, useMemo, useState, type FormEvent } from 'react';
+import { useWorkModes } from '@/hooks/useWorkModes';
 import { InfoTip } from '@/components/ui/InfoTip';
 import { useTranslation } from 'react-i18next';
 import { useMutation, useQuery } from '@tanstack/react-query';
@@ -91,6 +92,8 @@ function useStudioQuestionChoices() {
  */
 export function NamedFormsManager() {
   const { t } = useTranslation();
+  // Wording for studios without classes (owner, 24 Dec 2026: no class words where there are none).
+  const { classes } = useWorkModes();
   const tenant = useTenant();
   const { forms, counts, isLoading, error } = useNamedForms();
   const [editing, setEditing] = useState<NamedLeadForm | 'new' | null>(null);
@@ -115,7 +118,7 @@ export function NamedFormsManager() {
               {t('pages.crm.help.tip_forms')}
             </InfoTip>
           </div>
-          <p className="text-sm text-muted-foreground">{t('pages.crm.named_forms.intro')}</p>
+          <p className="text-sm text-muted-foreground">{t(classes ? 'pages.crm.named_forms.intro' : 'pages.crm.named_forms.intro_general')}</p>
         </div>
         <Button variant="primary" onClick={() => setEditing('new')} disabled={editing !== null}>
           {t('pages.crm.named_forms.add')}
@@ -198,6 +201,8 @@ export function NamedFormsManager() {
 
 function NamedFormEditor({ form, onDone }: { form: NamedLeadForm | null; onDone: () => void }) {
   const { t } = useTranslation();
+  // Wording for studios without classes (owner, 24 Dec 2026: no class words where there are none).
+  const { classes } = useWorkModes();
   const tenant = useTenant();
   const id = useId();
   const [draft, setDraft] = useState<Draft>(() =>
@@ -352,7 +357,7 @@ function NamedFormEditor({ form, onDone }: { form: NamedLeadForm | null; onDone:
         <TextField id={`${id}-intro-he`} label={t('pages.crm.named_forms.intro_he')} value={draft.intro_he} dir="rtl" max={600} multiline onChange={(v) => set('intro_he', v)} />
         <div>
           <label htmlFor={`${id}-offering`} className="block text-sm font-medium mb-1">
-            {t('pages.crm.named_forms.offering')}
+            {t(classes ? 'pages.crm.named_forms.offering' : 'pages.crm.named_forms.offering_general')}
           </label>
           <select
             id={`${id}-offering`}

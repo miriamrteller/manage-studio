@@ -76,7 +76,9 @@ export function AutomaticEmailGroups() {
               wordsKey.endsWith('_confirmation')
                 ? 'email_texts.hint_confirmation'
                 : wordsKey === 'form_reminder'
-                  ? 'email_texts.hint_form_reminder'
+                  ? modes.classes
+                    ? 'email_texts.hint_form_reminder'
+                    : 'email_texts.hint_form_reminder_general'
                   : 'email_texts.hint_locked_consequence',
             )}
           />

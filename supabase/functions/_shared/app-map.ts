@@ -187,11 +187,13 @@ export const APP_PAGES: Record<string, AppPage> = {
     "part": "Needs you list",
     "en": [
      "Needs you",
-     "Nothing needs you right now. New enquiries, quotes and payments will show here."
+     "Nothing needs you right now. New enquiries, quotes and payments will show here.",
+     "Nothing needs you right now. New enquiries and payments will show here."
     ],
     "he": [
      "דורש טיפול",
-     "כרגע אין משהו שדורש טיפול. פניות חדשות, הצעות מחיר ותשלומים יופיעו כאן."
+     "כרגע אין משהו שדורש טיפול. פניות חדשות, הצעות מחיר ותשלומים יופיעו כאן.",
+     "כרגע אין משהו שדורש טיפול. פניות חדשות ותשלומים יופיעו כאן."
     ]
    },
    {
@@ -620,18 +622,22 @@ export const APP_PAGES: Record<string, AppPage> = {
      "… is still to pay for …. It stays under Owes.",
      "Payment recorded for ….",
      "Payment confirmed. The enrolment is confirmed.",
+     "Payment confirmed. The booking is confirmed.",
      "Record a monthly payment",
      "This pays the next month due on the enrolment's monthly plan. Record again to pay a further month ahead.",
-     "Starts at the class price. Change it if a different amount was paid."
+     "Starts at the class price. Change it if a different amount was paid.",
+     "Starts at the price. Change it if a different amount was paid."
     ],
     "he": [
      "נותרו לתשלום … על התור הזה, ביום התור. הסכום נשאר ב\"חייבים\".",
      "נותרו לתשלום … עבור …. הסכום נשאר ב\"חייבים\".",
      "התשלום נרשם עבור ….",
      "התשלום אושר וההרשמה אושרה.",
+     "התשלום אושר וההזמנה אושרה.",
      "רישום תשלום חודשי",
      "התשלום נרשם לחודש הבא שמגיע לתשלום בתוכנית החודשית של ההרשמה. רישום נוסף משלם חודש נוסף מראש.",
-     "מתחיל במחיר השיעור. אפשר לשנות אם שולם סכום אחר."
+     "מתחיל במחיר השיעור. אפשר לשנות אם שולם סכום אחר.",
+     "מתחיל במחיר. אפשר לשנות אם שולם סכום אחר."
     ]
    },
    {
@@ -832,6 +838,7 @@ export const APP_PAGES: Record<string, AppPage> = {
    {
     "part": "Leads list",
     "en": [
+     "Won (became a client)",
      "Child's name",
      "Child's date of birth",
      "Event date",
@@ -843,10 +850,12 @@ export const APP_PAGES: Record<string, AppPage> = {
      "Email everyone on this list",
      "New lead",
      "Inquiries that are not enrolled yet — parties, trial classes, anything in the pipeline. Enrolled families live under Families.",
+     "Enquiries that haven't become clients yet, and anything else still in the pipeline.",
      "To follow up: … overdue, … today.",
      "Channel",
      "Interested in",
      "e.g. birthday party, trial class",
+     "e.g. what they asked about",
      "Follow-up",
      "Note",
      "Save lead",
@@ -887,6 +896,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "This lead became a client, so it can't be deleted."
     ],
     "he": [
+     "הפך/ה ללקוח/ה",
      "שם הילד/ה",
      "תאריך הלידה של הילד/ה",
      "תאריך האירוע",
@@ -898,10 +908,12 @@ export const APP_PAGES: Record<string, AppPage> = {
      "מייל לכל הרשימה",
      "ליד חדש",
      "פניות שעדיין לא נרשמו — ימי הולדת, שיעורי ניסיון וכל מה שבצנרת. משפחות רשומות נמצאות תחת משפחות.",
+     "פניות שעדיין לא הפכו ללקוחות, וכל מה שעוד בצנרת.",
      "למעקב: … באיחור, … להיום.",
      "ערוץ",
      "מתעניין/ת ב",
      "למשל יום הולדת, שיעור ניסיון",
+     "למשל על מה שאלו",
      "מעקב",
      "הערה",
      "שמירת ליד",
@@ -1078,20 +1090,24 @@ export const APP_PAGES: Record<string, AppPage> = {
      "… is still to pay for …. It stays under Owes.",
      "Payment recorded for ….",
      "Payment confirmed. The enrolment is confirmed.",
+     "Payment confirmed. The booking is confirmed.",
      "Record a monthly payment",
      "This pays the next month due on the enrolment's monthly plan. Record again to pay a further month ahead.",
      "Enter an amount above zero, for example 350 or 350.50.",
-     "Starts at the class price. Change it if a different amount was paid."
+     "Starts at the class price. Change it if a different amount was paid.",
+     "Starts at the price. Change it if a different amount was paid."
     ],
     "he": [
      "נותרו לתשלום … על התור הזה, ביום התור. הסכום נשאר ב\"חייבים\".",
      "נותרו לתשלום … עבור …. הסכום נשאר ב\"חייבים\".",
      "התשלום נרשם עבור ….",
      "התשלום אושר וההרשמה אושרה.",
+     "התשלום אושר וההזמנה אושרה.",
      "רישום תשלום חודשי",
      "התשלום נרשם לחודש הבא שמגיע לתשלום בתוכנית החודשית של ההרשמה. רישום נוסף משלם חודש נוסף מראש.",
      "יש להזין סכום גדול מאפס, למשל 350 או 350.50.",
-     "מתחיל במחיר השיעור. אפשר לשנות אם שולם סכום אחר."
+     "מתחיל במחיר השיעור. אפשר לשנות אם שולם סכום אחר.",
+     "מתחיל במחיר. אפשר לשנות אם שולם סכום אחר."
     ]
    },
    {
@@ -1274,6 +1290,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "Message",
      "What kind of message is this?",
      "About their classes (schedule, payments, news)",
+     "About what they booked (times, payments, news)",
      "An advertisement (only to people who agreed to get offers)"
     ],
     "he": [
@@ -1287,6 +1304,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "הודעה",
      "איזה סוג הודעה זו?",
      "על החוגים שלהם (לוח זמנים, תשלומים, עדכונים)",
+     "על מה שהזמינו (מועדים, תשלומים, עדכונים)",
      "פרסומת (רק למי שהסכים לקבל הצעות)"
     ]
    },
@@ -1329,10 +1347,13 @@ export const APP_PAGES: Record<string, AppPage> = {
      "…% off",
      "… off",
      "The special price is saved, but we couldn't change the classes they're in now. Please try again.",
+     "The special price is saved, but we couldn't change what they've already booked. Please try again.",
      "Couldn't save the discounts. Please try again.",
      "For:",
      "It comes off every class payment from now on, and covers the whole family (it is kept on the parent's email).",
+     "It comes off everything they pay for from now on, and is kept on their email.",
      "It comes off every class payment from their next enrolment, and covers the whole family (it is kept on the parent's email).",
+     "It comes off everything they pay for from their next booking, and is kept on their email.",
      "Fixed price on file: … a month",
      "Special prices on file",
      "… has …",
@@ -1346,6 +1367,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "Worked out: … (… months at this price, less …% for paying up front, rounded down). Change it to set your own.",
      "Their price a month for the classes they're in now, in place of the usual price and any % or amount off. Payments already made stay as they are.",
      "Also for the classes they're in now",
+     "Also for what they've already booked",
      "Payments still to come change to the new price. Payments already made stay as they are.",
      "Enter an amount above zero.",
      "Remove special price",
@@ -1356,10 +1378,13 @@ export const APP_PAGES: Record<string, AppPage> = {
      "…% הנחה",
      "… הנחה",
      "המחיר המיוחד נשמר, אבל לא הצלחנו לעדכן את החוגים שהם כבר רשומים אליהם. כדאי לנסות שוב.",
+     "המחיר המיוחד נשמר, אבל לא הצלחנו לעדכן את מה שהם כבר הזמינו. כדאי לנסות שוב.",
      "לא הצלחנו לשמור את ההנחות. נא לנסות שוב.",
      "עבור:",
      "ההנחה יורדת מכל תשלום על חוג מעכשיו, ומכסה את כל המשפחה (היא נשמרת לפי המייל של ההורה).",
+     "ההנחה יורדת מכל תשלום שלהם מעכשיו, ונשמרת לפי המייל שלהם.",
      "יורד מכל תשלום על חוג מהרישום הבא, ומכסה את כל המשפחה (נשמר לפי האימייל של ההורה).",
+     "ההנחה יורדת מכל תשלום שלהם מההזמנה הבאה, ונשמרת לפי המייל שלהם.",
      "מחיר קבוע שמור: … לחודש",
      "מחירים מיוחדים שנשמרו",
      "ל-… יש …",
@@ -1373,6 +1398,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "לפי החישוב: … (… חודשים במחיר הזה, פחות …% על תשלום מראש, מעוגל כלפי מטה). אפשר לשנות ולקבוע סכום משלכם.",
      "המחיר החודשי שלהם לחוגים שהם רשומים אליהם עכשיו, במקום המחיר הרגיל וכל הנחה באחוזים או בסכום. תשלומים ששולמו כבר לא משתנים.",
      "גם לחוגים שהם כבר רשומים אליהם",
+     "גם למה שהם כבר הזמינו",
      "התשלומים שעוד לא שולמו יעברו למחיר החדש. תשלומים ששולמו נשארים כמו שהם.",
      "יש להזין סכום גדול מאפס.",
      "הסרת המחיר המיוחד",
@@ -3350,7 +3376,9 @@ export const APP_PAGES: Record<string, AppPage> = {
      "Ready to import",
      "Imported",
      "See this year's profit",
+     "Next tab",
      "Past imports",
+     "Past money imports",
      "Nothing imported yet.",
      "… · income … · expenses … · receipts …",
      "undone",
@@ -3396,7 +3424,9 @@ export const APP_PAGES: Record<string, AppPage> = {
      "מוכן לייבוא",
      "הייבוא הסתיים",
      "לרווח של השנה",
+     "ללשונית הבאה",
      "ייבואים קודמים",
+     "ייבואי כספים קודמים",
      "עוד לא יובא כלום.",
      "… · הכנסות … · הוצאות … · קבלות …",
      "בוטל",
@@ -3722,18 +3752,22 @@ export const APP_PAGES: Record<string, AppPage> = {
      "… is still to pay for …. It stays under Owes.",
      "Payment recorded for ….",
      "Payment confirmed. The enrolment is confirmed.",
+     "Payment confirmed. The booking is confirmed.",
      "Record a monthly payment",
      "This pays the next month due on the enrolment's monthly plan. Record again to pay a further month ahead.",
-     "Starts at the class price. Change it if a different amount was paid."
+     "Starts at the class price. Change it if a different amount was paid.",
+     "Starts at the price. Change it if a different amount was paid."
     ],
     "he": [
      "נותרו לתשלום … על התור הזה, ביום התור. הסכום נשאר ב\"חייבים\".",
      "נותרו לתשלום … עבור …. הסכום נשאר ב\"חייבים\".",
      "התשלום נרשם עבור ….",
      "התשלום אושר וההרשמה אושרה.",
+     "התשלום אושר וההזמנה אושרה.",
      "רישום תשלום חודשי",
      "התשלום נרשם לחודש הבא שמגיע לתשלום בתוכנית החודשית של ההרשמה. רישום נוסף משלם חודש נוסף מראש.",
-     "מתחיל במחיר השיעור. אפשר לשנות אם שולם סכום אחר."
+     "מתחיל במחיר השיעור. אפשר לשנות אם שולם סכום אחר.",
+     "מתחיל במחיר. אפשר לשנות אם שולם סכום אחר."
     ]
    },
    {
@@ -3872,18 +3906,24 @@ export const APP_PAGES: Record<string, AppPage> = {
     "en": [
      "Payments transaction log",
      "Payer",
+     "What for",
      "Total",
      "Document",
      "Enrolment",
-     "Family payment"
+     "Booking",
+     "Family payment",
+     "Booking payment"
     ],
     "he": [
      "יומן תשלומים",
      "משלם",
+     "עבור",
      "סה״כ",
      "מסמך",
      "הרשמה",
-     "תשלום משפחה"
+     "הזמנה",
+     "תשלום משפחה",
+     "תשלום על הזמנה"
     ]
    },
    {
@@ -4197,18 +4237,22 @@ export const APP_PAGES: Record<string, AppPage> = {
      "… is still to pay for …. It stays under Owes.",
      "Payment recorded for ….",
      "Payment confirmed. The enrolment is confirmed.",
+     "Payment confirmed. The booking is confirmed.",
      "Record a monthly payment",
      "This pays the next month due on the enrolment's monthly plan. Record again to pay a further month ahead.",
-     "Starts at the class price. Change it if a different amount was paid."
+     "Starts at the class price. Change it if a different amount was paid.",
+     "Starts at the price. Change it if a different amount was paid."
     ],
     "he": [
      "נותרו לתשלום … על התור הזה, ביום התור. הסכום נשאר ב\"חייבים\".",
      "נותרו לתשלום … עבור …. הסכום נשאר ב\"חייבים\".",
      "התשלום נרשם עבור ….",
      "התשלום אושר וההרשמה אושרה.",
+     "התשלום אושר וההזמנה אושרה.",
      "רישום תשלום חודשי",
      "התשלום נרשם לחודש הבא שמגיע לתשלום בתוכנית החודשית של ההרשמה. רישום נוסף משלם חודש נוסף מראש.",
-     "מתחיל במחיר השיעור. אפשר לשנות אם שולם סכום אחר."
+     "מתחיל במחיר השיעור. אפשר לשנות אם שולם סכום אחר.",
+     "מתחיל במחיר. אפשר לשנות אם שולם סכום אחר."
     ]
    },
    {
@@ -4257,6 +4301,7 @@ export const APP_PAGES: Record<string, AppPage> = {
    {
     "part": "Leads list",
     "en": [
+     "Won (became a client)",
      "Child's name",
      "Child's date of birth",
      "Event date",
@@ -4268,10 +4313,12 @@ export const APP_PAGES: Record<string, AppPage> = {
      "Email everyone on this list",
      "New lead",
      "Inquiries that are not enrolled yet — parties, trial classes, anything in the pipeline. Enrolled families live under Families.",
+     "Enquiries that haven't become clients yet, and anything else still in the pipeline.",
      "To follow up: … overdue, … today.",
      "Channel",
      "Interested in",
      "e.g. birthday party, trial class",
+     "e.g. what they asked about",
      "Follow-up",
      "Note",
      "Save lead",
@@ -4313,6 +4360,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "This lead became a client, so it can't be deleted."
     ],
     "he": [
+     "הפך/ה ללקוח/ה",
      "שם הילד/ה",
      "תאריך הלידה של הילד/ה",
      "תאריך האירוע",
@@ -4324,10 +4372,12 @@ export const APP_PAGES: Record<string, AppPage> = {
      "מייל לכל הרשימה",
      "ליד חדש",
      "פניות שעדיין לא נרשמו — ימי הולדת, שיעורי ניסיון וכל מה שבצנרת. משפחות רשומות נמצאות תחת משפחות.",
+     "פניות שעדיין לא הפכו ללקוחות, וכל מה שעוד בצנרת.",
      "למעקב: … באיחור, … להיום.",
      "ערוץ",
      "מתעניין/ת ב",
      "למשל יום הולדת, שיעור ניסיון",
+     "למשל על מה שאלו",
      "מעקב",
      "הערה",
      "שמירת ליד",
@@ -4499,6 +4549,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "Message",
      "What kind of message is this?",
      "About their classes (schedule, payments, news)",
+     "About what they booked (times, payments, news)",
      "An advertisement (only to people who agreed to get offers)"
     ],
     "he": [
@@ -4512,6 +4563,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "הודעה",
      "איזה סוג הודעה זו?",
      "על החוגים שלהם (לוח זמנים, תשלומים, עדכונים)",
+     "על מה שהזמינו (מועדים, תשלומים, עדכונים)",
      "פרסומת (רק למי שהסכים לקבל הצעות)"
     ]
    },
@@ -4554,10 +4606,13 @@ export const APP_PAGES: Record<string, AppPage> = {
      "…% off",
      "… off",
      "The special price is saved, but we couldn't change the classes they're in now. Please try again.",
+     "The special price is saved, but we couldn't change what they've already booked. Please try again.",
      "Couldn't save the discounts. Please try again.",
      "For:",
      "It comes off every class payment from now on, and covers the whole family (it is kept on the parent's email).",
+     "It comes off everything they pay for from now on, and is kept on their email.",
      "It comes off every class payment from their next enrolment, and covers the whole family (it is kept on the parent's email).",
+     "It comes off everything they pay for from their next booking, and is kept on their email.",
      "Fixed price on file: … a month",
      "Special prices on file",
      "… has …",
@@ -4571,6 +4626,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "Worked out: … (… months at this price, less …% for paying up front, rounded down). Change it to set your own.",
      "Their price a month for the classes they're in now, in place of the usual price and any % or amount off. Payments already made stay as they are.",
      "Also for the classes they're in now",
+     "Also for what they've already booked",
      "Payments still to come change to the new price. Payments already made stay as they are.",
      "Enter an amount above zero.",
      "Remove special price",
@@ -4581,10 +4637,13 @@ export const APP_PAGES: Record<string, AppPage> = {
      "…% הנחה",
      "… הנחה",
      "המחיר המיוחד נשמר, אבל לא הצלחנו לעדכן את החוגים שהם כבר רשומים אליהם. כדאי לנסות שוב.",
+     "המחיר המיוחד נשמר, אבל לא הצלחנו לעדכן את מה שהם כבר הזמינו. כדאי לנסות שוב.",
      "לא הצלחנו לשמור את ההנחות. נא לנסות שוב.",
      "עבור:",
      "ההנחה יורדת מכל תשלום על חוג מעכשיו, ומכסה את כל המשפחה (היא נשמרת לפי המייל של ההורה).",
+     "ההנחה יורדת מכל תשלום שלהם מעכשיו, ונשמרת לפי המייל שלהם.",
      "יורד מכל תשלום על חוג מהרישום הבא, ומכסה את כל המשפחה (נשמר לפי האימייל של ההורה).",
+     "ההנחה יורדת מכל תשלום שלהם מההזמנה הבאה, ונשמרת לפי המייל שלהם.",
      "מחיר קבוע שמור: … לחודש",
      "מחירים מיוחדים שנשמרו",
      "ל-… יש …",
@@ -4598,6 +4657,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "לפי החישוב: … (… חודשים במחיר הזה, פחות …% על תשלום מראש, מעוגל כלפי מטה). אפשר לשנות ולקבוע סכום משלכם.",
      "המחיר החודשי שלהם לחוגים שהם רשומים אליהם עכשיו, במקום המחיר הרגיל וכל הנחה באחוזים או בסכום. תשלומים ששולמו כבר לא משתנים.",
      "גם לחוגים שהם כבר רשומים אליהם",
+     "גם למה שהם כבר הזמינו",
      "התשלומים שעוד לא שולמו יעברו למחיר החדש. תשלומים ששולמו נשארים כמו שהם.",
      "יש להזין סכום גדול מאפס.",
      "הסרת המחיר המיוחד",
@@ -4909,18 +4969,22 @@ export const APP_PAGES: Record<string, AppPage> = {
      "… is still to pay for …. It stays under Owes.",
      "Payment recorded for ….",
      "Payment confirmed. The enrolment is confirmed.",
+     "Payment confirmed. The booking is confirmed.",
      "Record a monthly payment",
      "This pays the next month due on the enrolment's monthly plan. Record again to pay a further month ahead.",
-     "Starts at the class price. Change it if a different amount was paid."
+     "Starts at the class price. Change it if a different amount was paid.",
+     "Starts at the price. Change it if a different amount was paid."
     ],
     "he": [
      "נותרו לתשלום … על התור הזה, ביום התור. הסכום נשאר ב\"חייבים\".",
      "נותרו לתשלום … עבור …. הסכום נשאר ב\"חייבים\".",
      "התשלום נרשם עבור ….",
      "התשלום אושר וההרשמה אושרה.",
+     "התשלום אושר וההזמנה אושרה.",
      "רישום תשלום חודשי",
      "התשלום נרשם לחודש הבא שמגיע לתשלום בתוכנית החודשית של ההרשמה. רישום נוסף משלם חודש נוסף מראש.",
-     "מתחיל במחיר השיעור. אפשר לשנות אם שולם סכום אחר."
+     "מתחיל במחיר השיעור. אפשר לשנות אם שולם סכום אחר.",
+     "מתחיל במחיר. אפשר לשנות אם שולם סכום אחר."
     ]
    },
    {
@@ -5134,6 +5198,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "Enquiry forms",
      "Every lead shows which form it came from, so you can see which class, event or campaign brought it in. Each form can also ask its own extra questions.",
      "Make a form for one class, event or campaign, with its own link and QR code. Your general form at /inquire stays as it is.",
+     "Make a form for one package, event or campaign, with its own link and QR code. Your general form at /inquire stays as it is.",
      "New form",
      "No forms yet. Your general enquiry form is always available.",
      "… leads · … won",
@@ -5153,6 +5218,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "Introduction in English",
      "Introduction in Hebrew",
      "Class or package",
+     "Package or service",
      "None (they choose)",
      "Last day (optional)",
      "After this day the page says the form is closed and links to your general form.",
@@ -5169,6 +5235,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "טפסי פנייה",
      "כל ליד מראה מאיזה טופס הגיע, כך שרואים איזה חוג, אירוע או קמפיין הביא אותו. כל טופס יכול גם לשאול שאלות נוספות משלו.",
      "צרו טופס לחוג, לאירוע או לקמפיין אחד, עם קישור וקוד QR משלו. הטופס הכללי שלכם ב-/inquire נשאר כמו שהוא.",
+     "צרו טופס לחבילה, לאירוע או לקמפיין אחד, עם קישור וקוד QR משלו. הטופס הכללי שלכם ב-/inquire נשאר כמו שהוא.",
      "טופס חדש",
      "אין עדיין טפסים. טופס הפנייה הכללי תמיד זמין.",
      "… לידים · … נסגרו",
@@ -5188,6 +5255,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "פתיח באנגלית",
      "פתיח בעברית",
      "חוג או חבילה",
+     "חבילה או שירות",
      "ללא (הם בוחרים)",
      "יום אחרון (לא חובה)",
      "אחרי היום הזה העמוד יציין שהטופס סגור ויקשר לטופס הכללי.",
@@ -5228,6 +5296,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "Any email sent to this address becomes a lead on your Leads page. Forward enquiries here, or print it on flyers.",
      "Forward enquiries here, or print it on flyers. Each email becomes a lead.",
      "Copy",
+     "Text it to someone who asked about what you offer.",
      "Copy the … link",
      "Open … with the link",
      "Open"
@@ -5258,6 +5327,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "כל אימייל שנשלח לכתובת הזו הופך לליד בעמוד הלידים. העבירו לכאן פניות, או הדפיסו אותה על פלאיירים.",
      "העבירו לכאן פניות, או הדפיסו אותה על פלאיירים. כל אימייל הופך לליד.",
      "העתקה",
+     "שלחו בהודעה למי ששאל על מה שאתם מציעים.",
      "העתקת הקישור ל…",
      "פתיחת … עם הקישור",
      "פתיחה"
@@ -5366,6 +5436,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "Forms and help",
      "Enquiry forms",
      "Make enquiry forms for different classes or events, each with its own link.",
+     "Make enquiry forms for different packages or events, each with its own link.",
      "How leads work",
      "Step by step: where leads come from and what to do with them."
     ],
@@ -5374,6 +5445,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "טפסים ועזרה",
      "טפסי פנייה",
      "יצירת טפסי פנייה לחוגים או לאירועים שונים, לכל אחד קישור משלו.",
+     "יצירת טפסי פנייה לחבילות או לאירועים שונים, לכל אחד קישור משלו.",
      "איך לידים עובדים",
      "צעד אחר צעד: מאיפה מגיעים לידים ומה עושים איתם."
     ]
@@ -5430,6 +5502,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "Any email sent to this address becomes a lead on your Leads page. Forward enquiries here, or print it on flyers.",
      "Forward enquiries here, or print it on flyers. Each email becomes a lead.",
      "Copy",
+     "Text it to someone who asked about what you offer.",
      "Copy the … link",
      "Open … with the link",
      "Open"
@@ -5460,6 +5533,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "כל אימייל שנשלח לכתובת הזו הופך לליד בעמוד הלידים. העבירו לכאן פניות, או הדפיסו אותה על פלאיירים.",
      "העבירו לכאן פניות, או הדפיסו אותה על פלאיירים. כל אימייל הופך לליד.",
      "העתקה",
+     "שלחו בהודעה למי ששאל על מה שאתם מציעים.",
      "העתקת הקישור ל…",
      "פתיחת … עם הקישור",
      "פתיחה"
@@ -6685,6 +6759,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "Message",
      "What kind of message is this?",
      "About their classes (schedule, payments, news)",
+     "About what they booked (times, payments, news)",
      "An advertisement (only to people who agreed to get offers)"
     ],
     "he": [
@@ -6698,6 +6773,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "הודעה",
      "איזה סוג הודעה זו?",
      "על החוגים שלהם (לוח זמנים, תשלומים, עדכונים)",
+     "על מה שהזמינו (מועדים, תשלומים, עדכונים)",
      "פרסומת (רק למי שהסכים לקבל הצעות)"
     ]
    },
@@ -6707,10 +6783,13 @@ export const APP_PAGES: Record<string, AppPage> = {
      "…% off",
      "… off",
      "The special price is saved, but we couldn't change the classes they're in now. Please try again.",
+     "The special price is saved, but we couldn't change what they've already booked. Please try again.",
      "Couldn't save the discounts. Please try again.",
      "For:",
      "It comes off every class payment from now on, and covers the whole family (it is kept on the parent's email).",
+     "It comes off everything they pay for from now on, and is kept on their email.",
      "It comes off every class payment from their next enrolment, and covers the whole family (it is kept on the parent's email).",
+     "It comes off everything they pay for from their next booking, and is kept on their email.",
      "Fixed price on file: … a month",
      "Special prices on file",
      "… has …",
@@ -6724,6 +6803,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "Worked out: … (… months at this price, less …% for paying up front, rounded down). Change it to set your own.",
      "Their price a month for the classes they're in now, in place of the usual price and any % or amount off. Payments already made stay as they are.",
      "Also for the classes they're in now",
+     "Also for what they've already booked",
      "Payments still to come change to the new price. Payments already made stay as they are.",
      "Enter an amount above zero.",
      "Remove special price",
@@ -6734,10 +6814,13 @@ export const APP_PAGES: Record<string, AppPage> = {
      "…% הנחה",
      "… הנחה",
      "המחיר המיוחד נשמר, אבל לא הצלחנו לעדכן את החוגים שהם כבר רשומים אליהם. כדאי לנסות שוב.",
+     "המחיר המיוחד נשמר, אבל לא הצלחנו לעדכן את מה שהם כבר הזמינו. כדאי לנסות שוב.",
      "לא הצלחנו לשמור את ההנחות. נא לנסות שוב.",
      "עבור:",
      "ההנחה יורדת מכל תשלום על חוג מעכשיו, ומכסה את כל המשפחה (היא נשמרת לפי המייל של ההורה).",
+     "ההנחה יורדת מכל תשלום שלהם מעכשיו, ונשמרת לפי המייל שלהם.",
      "יורד מכל תשלום על חוג מהרישום הבא, ומכסה את כל המשפחה (נשמר לפי האימייל של ההורה).",
+     "ההנחה יורדת מכל תשלום שלהם מההזמנה הבאה, ונשמרת לפי המייל שלהם.",
      "מחיר קבוע שמור: … לחודש",
      "מחירים מיוחדים שנשמרו",
      "ל-… יש …",
@@ -6751,6 +6834,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "לפי החישוב: … (… חודשים במחיר הזה, פחות …% על תשלום מראש, מעוגל כלפי מטה). אפשר לשנות ולקבוע סכום משלכם.",
      "המחיר החודשי שלהם לחוגים שהם רשומים אליהם עכשיו, במקום המחיר הרגיל וכל הנחה באחוזים או בסכום. תשלומים ששולמו כבר לא משתנים.",
      "גם לחוגים שהם כבר רשומים אליהם",
+     "גם למה שהם כבר הזמינו",
      "התשלומים שעוד לא שולמו יעברו למחיר החדש. תשלומים ששולמו נשארים כמו שהם.",
      "יש להזין סכום גדול מאפס.",
      "הסרת המחיר המיוחד",
@@ -7037,18 +7121,22 @@ export const APP_PAGES: Record<string, AppPage> = {
      "… is still to pay for …. It stays under Owes.",
      "Payment recorded for ….",
      "Payment confirmed. The enrolment is confirmed.",
+     "Payment confirmed. The booking is confirmed.",
      "Record a monthly payment",
      "This pays the next month due on the enrolment's monthly plan. Record again to pay a further month ahead.",
-     "Starts at the class price. Change it if a different amount was paid."
+     "Starts at the class price. Change it if a different amount was paid.",
+     "Starts at the price. Change it if a different amount was paid."
     ],
     "he": [
      "נותרו לתשלום … על התור הזה, ביום התור. הסכום נשאר ב\"חייבים\".",
      "נותרו לתשלום … עבור …. הסכום נשאר ב\"חייבים\".",
      "התשלום נרשם עבור ….",
      "התשלום אושר וההרשמה אושרה.",
+     "התשלום אושר וההזמנה אושרה.",
      "רישום תשלום חודשי",
      "התשלום נרשם לחודש הבא שמגיע לתשלום בתוכנית החודשית של ההרשמה. רישום נוסף משלם חודש נוסף מראש.",
-     "מתחיל במחיר השיעור. אפשר לשנות אם שולם סכום אחר."
+     "מתחיל במחיר השיעור. אפשר לשנות אם שולם סכום אחר.",
+     "מתחיל במחיר. אפשר לשנות אם שולם סכום אחר."
     ]
    },
    {
@@ -7543,6 +7631,9 @@ export const APP_PAGES: Record<string, AppPage> = {
     "part": "Pay direct choice",
     "shared": true,
     "en": [
+     "The studio records your payment once it arrives.",
+     "Send a different screenshot",
+     "Choose a different way",
      "Or pay the studio directly",
      "Pay the studio directly",
      "How will you pay?",
@@ -7551,13 +7642,14 @@ export const APP_PAGES: Record<string, AppPage> = {
      "Bank transfer:",
      "Payment screenshot sent on …. The studio will check it.",
      "Once you have paid, please send a screenshot of your payment.",
-     "Send a different screenshot",
      "Send payment screenshot",
      "Thank you. The studio knows you will ….",
-     "Confirm: I'll pay this way",
-     "The studio records your payment once it arrives."
+     "Confirm: I'll pay this way"
     ],
     "he": [
+     "הסטודיו רושם את התשלום כשהוא מגיע.",
+     "שליחת צילום מסך אחר",
+     "בחירת דרך תשלום אחרת",
      "או תשלום ישירות לסטודיו",
      "תשלום ישירות לסטודיו",
      "איך תרצו לשלם?",
@@ -7566,11 +7658,9 @@ export const APP_PAGES: Record<string, AppPage> = {
      "בהעברה בנקאית:",
      "צילום המסך של התשלום נשלח ב-…. הסטודיו יבדוק אותו.",
      "אחרי התשלום, צריך לשלוח צילום מסך של התשלום.",
-     "שליחת צילום מסך אחר",
      "שליחת צילום מסך של התשלום",
      "תודה! הסטודיו יודע שבחרת: ….",
-     "אישור: אשלם בדרך הזאת",
-     "הסטודיו רושם את התשלום כשהוא מגיע."
+     "אישור: אשלם בדרך הזאת"
     ]
    }
   ]
@@ -7659,6 +7749,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "Message",
      "What kind of message is this?",
      "About their classes (schedule, payments, news)",
+     "About what they booked (times, payments, news)",
      "An advertisement (only to people who agreed to get offers)"
     ],
     "he": [
@@ -7673,6 +7764,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "הודעה",
      "איזה סוג הודעה זו?",
      "על החוגים שלהם (לוח זמנים, תשלומים, עדכונים)",
+     "על מה שהזמינו (מועדים, תשלומים, עדכונים)",
      "פרסומת (רק למי שהסכים לקבל הצעות)"
     ]
    },
@@ -7859,7 +7951,9 @@ export const APP_PAGES: Record<string, AppPage> = {
      "Imported",
      "Linking galleries: … of ……",
      "Go to …",
+     "Next tab",
      "Past imports",
+     "Past client imports",
      "Nothing imported yet.",
      "…: … added, … already here"
     ],
@@ -7904,7 +7998,9 @@ export const APP_PAGES: Record<string, AppPage> = {
      "הייבוא הסתיים",
      "מקשרים גלריות: … מתוך ……",
      "מעבר ל…",
+     "ללשונית הבאה",
      "ייבואים קודמים",
+     "ייבואי לקוחות קודמים",
      "עוד לא יובא כלום.",
      "…: נוספו …, … כבר היו"
     ]
@@ -8041,6 +8137,7 @@ export const APP_PAGES: Record<string, AppPage> = {
     "en": [
      "Your words go in place of \"Please contact us if you have any questions.\" The booking details, the payment and the form button are added for you.",
      "Write your own words. The greeting, the class, the deadline, the Sign button and the \"Already signed?\" line are added for you.",
+     "Write your own words. The greeting, what the form is for, the deadline, the Sign button and the \"Already signed?\" line are added for you.",
      "Write your own words. The greeting with their name, the amounts, the dates, the button and what happens to the place or payment are added for you.",
      "Reminders and confirmations",
      "Sent for you automatically, in your client's language. You only see the ones that fit how you work. Switch off any you don't want, or change their words."
@@ -8048,6 +8145,7 @@ export const APP_PAGES: Record<string, AppPage> = {
     "he": [
      "המילים שלכם יופיעו במקום \"לשאלות, צרו קשר.\" פרטי ההזמנה, התשלום וכפתור הטופס נוספים בשבילכם.",
      "כתבו במילים שלכם. הפנייה, החוג, המועד, כפתור החתימה והשורה \"כבר חתמתם?\" נוספים בשבילכם.",
+     "כתבו במילים שלכם. הפנייה, על מה הטופס, המועד, כפתור החתימה והשורה \"כבר חתמתם?\" נוספים בשבילכם.",
      "כתבו במילים שלכם. הפנייה בשם, הסכומים, התאריכים, הכפתור ומה שקורה למקום או לתשלום נוספים בשבילכם.",
      "תזכורות ואישורים",
      "נשלחים בשבילכם אוטומטית, בשפה של הלקוח. מופיעים רק אלה שמתאימים לאופן שבו אתם עובדים. אפשר לכבות כל אחד או לשנות את הנוסח."
@@ -8063,6 +8161,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "Also goes to people you marked Inactive or Withdrawn.",
      "News or offers",
      "About their class",
+     "About their booking",
      "Send \"…\"",
      "Delete \"…\"? It stops straight away.",
      "Yes, delete",
@@ -8078,6 +8177,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "נשלח גם למי שסימנתם \"לא פעיל\" או \"הפסיק\".",
      "חדשות ומבצעים",
      "על השיעור",
+     "על ההזמנה שלהם",
      "שליחת \"…\"",
      "למחוק את \"…\"? הוא יפסיק מיד.",
      "כן, למחוק",
@@ -10051,6 +10151,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "e.g. Bank Hapoalim, branch 123, account 456789. Or pay cash to the teacher at the first lesson.",
      "We drafted this from your studio details. Add your bank details and edit as needed.",
      "Shown on the enrolment page and in payment reminders. Write it in the language your parents read.",
+     "Shown on the payment page and in payment reminders. Write it in the language your clients read.",
      "If the studio is a registered business, it must issue its own receipts for every payment.",
      "Online deposit and balance links for your jobs work with Takbull or YPay. With this provider, clients see a note asking them to pay you directly."
     ],
@@ -10067,6 +10168,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "לדוגמה: בנק הפועלים, סניף 123, חשבון 456789. או תשלום במזומן למורה בשיעור הראשון.",
      "ניסחנו את זה מפרטי הסטודיו שלך. כדאי להוסיף את פרטי חשבון הבנק ולערוך לפי הצורך.",
      "מוצג בעמוד ההרשמה ובתזכורות תשלום. כתבו בשפה שההורים קוראים.",
+     "מוצג בעמוד התשלום ובתזכורות תשלום. כתבו בשפה שהלקוחות שלכם קוראים.",
      "אם הסטודיו הוא עסק רשום, עליו להוציא קבלות בעצמו על כל תשלום.",
      "קישורי תשלום אונליין למקדמה ולתשלום הסופי של עבודות עובדים עם תקבול או YPay. עם הספק הזה, הלקוחות יראו הודעה שמבקשת לשלם לכם ישירות."
     ]
@@ -10214,16 +10316,20 @@ export const APP_PAGES: Record<string, AppPage> = {
      "By card online, through Takbull",
      "Card payments: how clients pay you by card",
      "OpalSwift can't charge monthly fees through Takbull yet. For a monthly class, choose pay at the studio.",
+     "OpalSwift can't charge monthly fees through Takbull yet. For monthly payments, choose pay at the studio.",
      "Coming soon",
      "OpalSwift can't charge monthly fees through YPay yet. For a monthly class, choose pay at the studio.",
+     "OpalSwift can't charge monthly fees through YPay yet. For monthly payments, choose pay at the studio.",
      "You can change your payment provider until your first payment. After that, changing it needs OpalSwift support."
     ],
     "he": [
      "בכרטיס אשראי באתר, דרך Takbull",
      "תשלום בכרטיס: איך הלקוחות משלמים לכם בכרטיס",
      "OpalSwift עדיין לא גובה תשלום חודשי דרך Takbull. לחוג חודשי בחרו תשלום בסטודיו.",
+     "OpalSwift עדיין לא גובה תשלום חודשי דרך Takbull. לתשלום חודשי בחרו תשלום בסטודיו.",
      "בקרוב",
      "OpalSwift עדיין לא גובה תשלום חודשי דרך YPay. לחוג חודשי בחרו תשלום בסטודיו.",
+     "OpalSwift עדיין לא גובה תשלום חודשי דרך YPay. לתשלום חודשי בחרו תשלום בסטודיו.",
      "אפשר להחליף את ספק התשלומים עד התשלום הראשון. אחרי זה, החלפה דורשת פנייה לתמיכה של OpalSwift."
     ]
    },
@@ -10651,6 +10757,322 @@ export const APP_PAGES: Record<string, AppPage> = {
    }
   ]
  },
+ "/admin/settings/import": {
+  "kind": "admin",
+  "parts": [
+   {
+    "part": "Magic import",
+    "en": [
+     "This file has no rows to import.",
+     "Import your sheets",
+     "Bring in any spreadsheet: clients, payments, expenses, or all of them in one file. We sort each tab for you, bring the clients in first, and link payments to t…",
+     "CSV or Excel (.xlsx). For a Google Sheet: File → Download → Microsoft Excel, then upload that file.",
+     "Only upload details you are allowed to use. Names, emails and phone numbers from the sheet are stored in OpalSwift for your studio only.",
+     "Only upload data you are allowed to use. Names and payment details from the sheet are stored in OpalSwift for your studio only.",
+     "Nothing is emailed to your clients. A client with an email can sign in on your studio's page with that email.",
+     "Spreadsheet file",
+     "We've sorted each tab for you. Could you check it looks right? You can change any of them.",
+     "What is in …?",
+     "Clients",
+     "Income and expenses",
+     "Don't import",
+     "Tab … of …",
+     "Skip this tab for now",
+     "All your tabs are in",
+     "Anything that still needs a detail is under Still to do below, whenever suits you."
+    ],
+    "he": [
+     "אין בקובץ שורות לייבוא.",
+     "ייבוא הגיליונות שלכם",
+     "אפשר להעלות כל גיליון: לקוחות, תשלומים, הוצאות, או הכול בקובץ אחד. אנחנו ממיינים כל לשונית, מכניסים קודם את הלקוחות ומקשרים אליהם תשלומים כשהאימייל או השם המלא…",
+     "CSV או Excel (‎.xlsx). מ-Google Sheets: קובץ ← הורדה ← Microsoft Excel, ואז להעלות את הקובץ.",
+     "יש להעלות רק פרטים שמותר לך להשתמש בהם. שמות, כתובות מייל ומספרי טלפון מהגיליון נשמרים ב-OpalSwift עבור הסטודיו שלך בלבד.",
+     "יש להעלות רק נתונים שמותר לך להשתמש בהם. שמות ופרטי תשלום מהגיליון נשמרים ב-OpalSwift עבור הסטודיו שלך בלבד.",
+     "לא נשלח שום מייל ללקוחות. לקוח עם כתובת מייל יכול להתחבר בדף של הסטודיו עם המייל הזה.",
+     "קובץ הגיליון",
+     "מיינו בשבילכם כל לשונית. תוכלו לבדוק שזה נראה נכון? אפשר לשנות כל אחת.",
+     "מה יש בלשונית …?",
+     "לקוחות",
+     "הכנסות והוצאות",
+     "לא לייבא",
+     "לשונית … מתוך …",
+     "לדלג על הלשונית הזו בינתיים",
+     "כל הלשוניות נכנסו",
+     "מה שעוד חסר בו פרט נמצא למטה ב„מה נשאר”, מתי שנוח לכם."
+    ]
+   },
+   {
+    "part": "Finance import",
+    "en": [
+     "The import didn't go through, and nothing was saved: …",
+     "Import your income and expenses",
+     "Bring in your own spreadsheet. OpalSwift reads the columns, matches the ones it knows, and keeps every other column under its own name.",
+     "Income from the sheet is kept as payment history and counts in your Finance totals. To give a payment a receipt, press Send receipt next to it below. Rows that…",
+     "This sheet has names but no dates or amounts, so it looks like a client list. Would you like to import it as clients? You won't need to choose the file again.",
+     "Import as clients",
+     "Tab to import",
+     "Import one tab at a time. Import your income and expenses tab first, then your receipts tab, so each receipt joins its payment.",
+     "This tab was already imported on …. Rows already in OpalSwift will be skipped.",
+     "Your columns",
+     "We matched each column for you. Change any that are wrong. Columns we don't know are kept under their own name.",
+     "Column in your sheet",
+     "Example",
+     "Goes to",
+     "Where \"…\" goes",
+     "Which rows are income and which are expenses",
+     "What \"…\" means",
+     "Income",
+     "Expense",
+     "Decide later (Still to do)",
+     "Leave out",
+     "Expense categories",
+     "Each category in your sheet is matched to one of yours, or added as a new one.",
+     "No category",
+     "Category for \"…\"",
+     "Add as new: …",
+     "Details we filled in for you",
+     "What this tab holds",
+     "How dates are written",
+     "Day first (31/12/2025)",
+     "Month first (12/31/2025)",
+     "Ready to import",
+     "Imported",
+     "See this year's profit",
+     "Next tab",
+     "Past imports",
+     "Past money imports",
+     "Nothing imported yet.",
+     "… · income … · expenses … · receipts …",
+     "undone",
+     "Undo this import? Its income rows are removed, except those you've sent a receipt for: they are real payments now, so they stay. Expenses can't be deleted, so …",
+     "Undo this import"
+    ],
+    "he": [
+     "הייבוא לא הצליח ושום דבר לא נשמר: …",
+     "ייבוא ההכנסות וההוצאות שלך",
+     "אפשר להעלות את הגיליון שלך. OpalSwift קורא את העמודות, מתאים את אלה שהוא מכיר, ושומר כל עמודה אחרת בשם שלה.",
+     "ההכנסות מהגיליון נשמרות כהיסטוריית תשלומים ונספרות בסיכומי הכספים. כדי להפיק קבלה על תשלום, לוחצים על \"שליחת קבלה\" לידו למטה. שורות שכבר יש להן מספר קבלה מהמער…",
+     "בגיליון יש שמות אבל אין תאריכים או סכומים, כך שזו כנראה רשימת לקוחות. לייבא אותו כלקוחות? לא צריך לבחור את הקובץ שוב.",
+     "ייבוא כלקוחות",
+     "איזו לשונית לייבא",
+     "מייבאים לשונית אחת בכל פעם. כדאי לייבא קודם את לשונית ההכנסות וההוצאות ואחר כך את לשונית הקבלות, כדי שכל קבלה תצטרף לתשלום שלה.",
+     "הלשונית הזאת כבר יובאה ב-…. שורות שכבר נמצאות ב-OpalSwift ידולגו.",
+     "העמודות שלך",
+     "התאמנו כל עמודה בשבילך. אפשר לשנות כל התאמה שלא מדויקת. עמודות שאנחנו לא מכירים נשמרות בשם שלהן.",
+     "העמודה בגיליון",
+     "דוגמה",
+     "לאן היא נכנסת",
+     "לאן נכנסת העמודה \"…\"",
+     "אילו שורות הן הכנסות ואילו הוצאות",
+     "מה המשמעות של \"…\"",
+     "הכנסה",
+     "הוצאה",
+     "אחליט אחר כך (מה נשאר)",
+     "קטגוריות הוצאה",
+     "כל קטגוריה מהגיליון מותאמת לאחת הקטגוריות שלך, או נוספת כקטגוריה חדשה.",
+     "בלי קטגוריה",
+     "קטגוריה עבור \"…\"",
+     "להוסיף כחדשה: …",
+     "פרטים שמילאנו בשבילך",
+     "מה יש בלשונית",
+     "איך כתובים התאריכים",
+     "יום קודם (31/12/2025)",
+     "חודש קודם (12/31/2025)",
+     "מוכן לייבוא",
+     "הייבוא הסתיים",
+     "לרווח של השנה",
+     "ללשונית הבאה",
+     "ייבואים קודמים",
+     "ייבואי כספים קודמים",
+     "עוד לא יובא כלום.",
+     "… · הכנסות … · הוצאות … · קבלות …",
+     "בוטל",
+     "לבטל את הייבוא? ההכנסות שלו יימחקו, חוץ מאלה ששלחת עליהן קבלה: הן כבר תשלומים של ממש, ולכן הן נשארות. אי אפשר למחוק הוצאות, ולכן לכל הוצאה תתווסף שורת תיקון שמ…",
+     "לבטל את הייבוא"
+    ]
+   },
+   {
+    "part": "Client import",
+    "en": [
+     "… family",
+     "Project",
+     "We couldn't check for clients you already have: …",
+     "The connection dropped before your clients were saved, so nothing was saved. Press Import again.",
+     "row …",
+     "Back to …",
+     "Import from a spreadsheet",
+     "Bring in your client list. Each row becomes a client. A row with a student's name becomes a family: the parent and their students. We match your columns, check…",
+     "Bring in your client list. Each row becomes a client. We match your columns, check who is already here, then add the rest.",
+     "To add past projects, add a \"Project\" column with the project name on each row, and a \"Project date\" column if you have the dates. Each client gets one project…",
+     "We matched each column for you. Change any that are wrong. Columns set to \"Leave out\" are not imported.",
+     "Choose the column with the client's name (or first and last name) to carry on.",
+     "Check and import",
+     "Checking who is already a client…",
+     "None of these are clients yet.",
+     "SmugMug isn't connected, so the galleries can't be linked yet. The clients and projects are still imported. Connect SmugMug in Settings, then import the same s…",
+     "We couldn't read your SmugMug galleries just now. The clients and projects are still imported, and you can import the same sheet again later to link the galler…",
+     "\"…\": no SmugMug gallery has this name",
+     "\"…\": more than one SmugMug gallery has this name, so pick it on the project",
+     "Row …: …",
+     "Saving … of ……",
+     "Linking galleries: … of ……",
+     "Go to …",
+     "Past client imports",
+     "…: … added, … already here"
+    ],
+    "he": [
+     "משפחת …",
+     "פרויקט",
+     "לא הצלחנו לבדוק מי כבר לקוח: …",
+     "החיבור נותק לפני שהלקוחות נשמרו, ולכן שום דבר לא נשמר. אפשר ללחוץ שוב על ייבוא.",
+     "שורה …",
+     "חזרה ל…",
+     "ייבוא מגיליון",
+     "אפשר להעלות את רשימת הלקוחות שלך. כל שורה הופכת ללקוח. שורה עם שם של תלמיד הופכת למשפחה: ההורה והתלמידים שלו. אנחנו מתאימים את העמודות, בודקים מי כבר נמצא במער…",
+     "אפשר להעלות את רשימת הלקוחות שלך. כל שורה הופכת ללקוח. אנחנו מתאימים את העמודות, בודקים מי כבר נמצא במערכת ומוסיפים את השאר.",
+     "כדי להוסיף פרויקטים קודמים, יש להוסיף עמודה \"פרויקט\" עם שם הפרויקט בכל שורה, ועמודה \"תאריך הפרויקט\" אם יש תאריכים. כל לקוח יקבל פרויקט אחד בסטטוס „צולם”, בחביל…",
+     "התאמנו כל עמודה בשבילך. אפשר לשנות כל התאמה שלא מדויקת. עמודות שמסומנות \"לא לייבא\" לא ייובאו.",
+     "כדי להמשיך, יש לבחור את העמודה עם שם הלקוח (או שם פרטי ושם משפחה).",
+     "בדיקה וייבוא",
+     "בודקים מי כבר לקוח…",
+     "אף אחד מהם עדיין לא לקוח.",
+     "SmugMug לא מחובר, ולכן אי אפשר עדיין לקשר את הגלריות. הלקוחות והפרויקטים ייובאו בכל זאת. אפשר לחבר את SmugMug בהגדרות ואז לייבא שוב את אותו הגיליון כדי לקשר או…",
+     "לא הצלחנו לקרוא כרגע את הגלריות ב-SmugMug. הלקוחות והפרויקטים ייובאו בכל זאת, ואפשר לייבא שוב את אותו הגיליון מאוחר יותר כדי לקשר את הגלריות.",
+     "„…”: אין גלריה ב-SmugMug בשם הזה",
+     "„…”: יש ב-SmugMug יותר מגלריה אחת בשם הזה, אז כדאי לבחור אותה בפרויקט",
+     "שורה …: …",
+     "שומרים … מתוך ……",
+     "מקשרים גלריות: … מתוך ……",
+     "מעבר ל…",
+     "ייבואי לקוחות קודמים",
+     "…: נוספו …, … כבר היו"
+    ]
+   },
+   {
+    "part": "Imported receipts",
+    "en": [
+     "Send receipts for imported payments",
+     "These payments came from your sheet and have no receipt yet. Send receipt records the payment on the day it was paid. Your invoicing service then issues the re…",
+     "Receipts are off, so none can be sent from here.",
+     "Turn them on in Settings > Receipts & invoices",
+     "Your invoicing service can't issue receipts for payments recorded by hand. See Settings > Receipts & invoices.",
+     "Every imported payment has a receipt.",
+     "Select …",
+     "No name in the sheet",
+     "Paid by",
+     "Choose (sheet says “…”)",
+     "Email for the receipt",
+     "Send receipt",
+     "Or make the receipt now and send it later",
+     "Receipt …",
+     "receipt on its way",
+     "receipt …",
+     "Client for …",
+     "No client",
+     "Is this …?",
+     "This payment",
+     "Your client",
+     "No email saved",
+     "Yes, please link",
+     "Sorry, we couldn't save the client. Please try again.",
+     "Client"
+    ],
+    "he": [
+     "שליחת קבלות על תשלומים מיובאים",
+     "התשלומים האלה הגיעו מהגיליון שלך ועדיין אין להם קבלה. בלחיצה על \"שליחת קבלה\" התשלום נרשם ביום שבו שולם. שירות החשבוניות שלך מפיק את הקבלה, והיא נשלחת במייל למש…",
+     "הפקת קבלות כבויה, ולכן אי אפשר לשלוח קבלות מכאן.",
+     "אפשר להפעיל אותה בהגדרות > קבלות וחשבוניות",
+     "שירות החשבוניות שלך לא מפיק קבלות על תשלומים שנרשמו ידנית. אפשר לבדוק בהגדרות > קבלות וחשבוניות.",
+     "לכל התשלומים המיובאים יש קבלה.",
+     "לבחור את …",
+     "אין שם בגיליון",
+     "אמצעי תשלום",
+     "לבחור (בגיליון כתוב „…”)",
+     "מייל לשליחת הקבלה",
+     "שליחת קבלה",
+     "או להפיק את הקבלה עכשיו ולשלוח אחר כך",
+     "קבלה …",
+     "הקבלה בדרך",
+     "הלקוח של …",
+     "בלי לקוח",
+     "האם זה …?",
+     "התשלום הזה",
+     "הלקוח/ה שלך",
+     "אין אימייל שמור",
+     "כן, לקשר בבקשה",
+     "סליחה, לא הצלחנו לשמור את הלקוח. אפשר לנסות שוב.",
+     "לקוח"
+    ]
+   },
+   {
+    "part": "Still to do",
+    "en": [
+     "These rows from your sheets need one more detail. Could you fill them in whenever suits you? Until then they aren't counted in your totals.",
+     "Income or expense, for all ticked",
+     "Same date for all ticked",
+     "Same amount for all ticked",
+     "Use for the ticked rows",
+     "…, row …",
+     "the date in the sheet is after today",
+     "Is this income or an expense?",
+     "Amount",
+     "Leave it out",
+     "Please choose"
+    ],
+    "he": [
+     "בשורות האלה מהגיליונות שלכם חסר עוד פרט אחד. תוכלו להשלים אותו מתי שנוח לכם? עד אז הן לא נספרות בסיכומים.",
+     "הכנסה או הוצאה, לכל המסומנות",
+     "אותו תאריך לכל המסומנות",
+     "אותו סכום לכל המסומנות",
+     "להחיל על המסומנות",
+     "…, שורה …",
+     "התאריך בגיליון אחרי היום",
+     "זו הכנסה או הוצאה?",
+     "סכום",
+     "לא לייבא אותה",
+     "בחרו בבקשה"
+    ]
+   },
+   {
+    "part": "Payment receipt box",
+    "shared": true,
+    "en": [
+     "Making the receipt. It goes to … as soon as it's ready.",
+     "The receipt is still being made. Could you press Send receipt again in a moment?",
+     "Hello, here is your receipt … from …: …",
+     "Something went wrong. Could you try again in a minute?",
+     "Client's email",
+     "By email",
+     "By WhatsApp",
+     "… needs the client's email to make a receipt. Could you add it here? We'll save it on the client too.",
+     "Making the receipt…",
+     "… didn't answer in time, so we don't know yet if the receipt was made. We won't try again on our own, so there's never a second one. Could you look in … and te…",
+     "It's in …",
+     "It's not there, try again",
+     "This receipt is in …. You can send it from there.",
+     "not sent yet",
+     "Send again"
+    ],
+    "he": [
+     "מפיקים את הקבלה. היא תישלח אל … ברגע שתהיה מוכנה.",
+     "הקבלה עדיין בהפקה. אפשר ללחוץ שוב על \"שליחת קבלה\" בעוד רגע?",
+     "שלום, זו הקבלה שלך (…) מ־…: …",
+     "משהו השתבש. אפשר לנסות שוב בעוד דקה?",
+     "המייל של הלקוח",
+     "במייל",
+     "בוואטסאפ",
+     "כדי להפיק קבלה, … צריכה את המייל של הלקוח. אפשר להוסיף אותו כאן? נשמור אותו גם אצל הלקוח.",
+     "מפיקים את הקבלה…",
+     "… לא ענתה בזמן, ולכן עוד לא ידוע אם הקבלה הופקה. לא ננסה שוב לבד, כדי שלא תהיה קבלה כפולה. אפשר להציץ ב־… ולספר לנו?",
+     "היא מופיעה ב־…",
+     "היא לא שם, לנסות שוב",
+     "הקבלה הזו נמצאת ב־…. אפשר לשלוח אותה משם.",
+     "עוד לא נשלחה",
+     "שליחה שוב"
+    ]
+   }
+  ]
+ },
  "/admin/settings/invoicing": {
   "kind": "admin",
   "parts": [
@@ -10861,6 +11283,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "e.g. Bank Hapoalim, branch 123, account 456789. Or pay cash to the teacher at the first lesson.",
      "We drafted this from your studio details. Add your bank details and edit as needed.",
      "Shown on the enrolment page and in payment reminders. Write it in the language your parents read.",
+     "Shown on the payment page and in payment reminders. Write it in the language your clients read.",
      "If the studio is a registered business, it must issue its own receipts for every payment.",
      "Online deposit and balance links for your jobs work with Takbull or YPay. With this provider, clients see a note asking them to pay you directly."
     ],
@@ -10877,6 +11300,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "לדוגמה: בנק הפועלים, סניף 123, חשבון 456789. או תשלום במזומן למורה בשיעור הראשון.",
      "ניסחנו את זה מפרטי הסטודיו שלך. כדאי להוסיף את פרטי חשבון הבנק ולערוך לפי הצורך.",
      "מוצג בעמוד ההרשמה ובתזכורות תשלום. כתבו בשפה שההורים קוראים.",
+     "מוצג בעמוד התשלום ובתזכורות תשלום. כתבו בשפה שהלקוחות שלכם קוראים.",
      "אם הסטודיו הוא עסק רשום, עליו להוציא קבלות בעצמו על כל תשלום.",
      "קישורי תשלום אונליין למקדמה ולתשלום הסופי של עבודות עובדים עם תקבול או YPay. עם הספק הזה, הלקוחות יראו הודעה שמבקשת לשלם לכם ישירות."
     ]
@@ -11024,16 +11448,20 @@ export const APP_PAGES: Record<string, AppPage> = {
      "By card online, through Takbull",
      "Card payments: how clients pay you by card",
      "OpalSwift can't charge monthly fees through Takbull yet. For a monthly class, choose pay at the studio.",
+     "OpalSwift can't charge monthly fees through Takbull yet. For monthly payments, choose pay at the studio.",
      "Coming soon",
      "OpalSwift can't charge monthly fees through YPay yet. For a monthly class, choose pay at the studio.",
+     "OpalSwift can't charge monthly fees through YPay yet. For monthly payments, choose pay at the studio.",
      "You can change your payment provider until your first payment. After that, changing it needs OpalSwift support."
     ],
     "he": [
      "בכרטיס אשראי באתר, דרך Takbull",
      "תשלום בכרטיס: איך הלקוחות משלמים לכם בכרטיס",
      "OpalSwift עדיין לא גובה תשלום חודשי דרך Takbull. לחוג חודשי בחרו תשלום בסטודיו.",
+     "OpalSwift עדיין לא גובה תשלום חודשי דרך Takbull. לתשלום חודשי בחרו תשלום בסטודיו.",
      "בקרוב",
      "OpalSwift עדיין לא גובה תשלום חודשי דרך YPay. לחוג חודשי בחרו תשלום בסטודיו.",
+     "OpalSwift עדיין לא גובה תשלום חודשי דרך YPay. לתשלום חודשי בחרו תשלום בסטודיו.",
      "אפשר להחליף את ספק התשלומים עד התשלום הראשון. אחרי זה, החלפה דורשת פנייה לתמיכה של OpalSwift."
     ]
    },
@@ -11098,6 +11526,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "Form text",
      "Save as Draft",
      "Setting this template as active will require all students to re-sign before their next enrolment. Continue?",
+     "Setting this template as active will ask everyone to sign again before their next booking. Continue?",
      "Mark as Approved",
      "Set as Active",
      "Archive",
@@ -11125,6 +11554,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "Forms to sign",
      "Manage form templates and view signed forms.",
      "All active classes use the same form for now. Choosing a different form for each class is coming later.",
+     "Everything you offer uses this same form for now. Choosing a different form for each is coming later.",
      "The forms could not be loaded. Refresh the page to try again.",
      "No forms yet. Create one to get started."
     ],
@@ -11138,6 +11568,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "טקסט הטופס",
      "שמירה כטיוטה",
      "הגדרת תבנית זו כפעילה תחייב את כל התלמידים לחתום מחדש לפני ההרשמה הבאה. להמשיך?",
+     "הגדרת תבנית זו כפעילה תבקש מכולם לחתום מחדש לפני ההזמנה הבאה. להמשיך?",
      "סימון כמאושר",
      "הפעלה",
      "העבר לארכיון",
@@ -11165,6 +11596,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "טפסים לחתימה",
      "ניהול תבניות טפסים וצפייה בטפסים חתומים.",
      "כל השיעורים הפעילים חולקים תבנית טופס זו. הקצאת תבנית לכל שיעור בנפרד זמינה בגרסה הבאה.",
+     "כל מה שאתם מציעים משתמש כרגע באותו טופס. בחירת טופס שונה לכל אחד תגיע בהמשך.",
      "לא הצלחנו לטעון את הטפסים. רעננו את הדף כדי לנסות שוב.",
      "אין עדיין טפסים. צרו טופס כדי להתחיל."
     ]
@@ -12832,11 +13264,13 @@ export const APP_PAGES: Record<string, AppPage> = {
     "part": "Notify scope fields",
     "en": [
      "What to notify me about",
-     "Choose which topics you want updates for (still sent on your preferred channel)."
+     "Choose which topics you want updates for (still sent on your preferred channel).",
+     "Booking cancellations"
     ],
     "he": [
      "על מה לעדכן אותי",
-     "בחרו אילו נושאים לקבל (עדיין בערוץ המועדף עליכם)."
+     "בחרו אילו נושאים לקבל (עדיין בערוץ המועדף עליכם).",
+     "ביטולי הזמנות"
     ]
    },
    {
@@ -13267,6 +13701,10 @@ export const APP_PAGES: Record<string, AppPage> = {
     "en": [
      "Back to my photos",
      "We couldn't find this order. Please open it from your account.",
+     "Something went wrong. Please try again.",
+     "When the studio has your payment, they prepare your photos and email you a download link.",
+     "Send a different screenshot",
+     "Choose a different way",
      "Pay for your order",
      "The studio has recorded your payment. Thank you.",
      "How will you pay?",
@@ -13277,17 +13715,18 @@ export const APP_PAGES: Record<string, AppPage> = {
      "Send a screenshot of your payment",
      "Payment screenshot sent on …. The studio will check it.",
      "Once you have paid, please send a screenshot of your payment.",
-     "Send a different screenshot",
      "Send payment screenshot",
      "Thank you. The studio knows you will ….",
      "Confirm: I'll pay this way",
-     "Something went wrong. Please try again.",
-     "Pay by card instead",
-     "When the studio has your payment, they prepare your photos and email you a download link."
+     "Pay by card instead"
     ],
     "he": [
      "חזרה לתמונות שלי",
      "לא מצאנו את ההזמנה. אפשר לפתוח אותה מהחשבון שלך.",
+     "משהו השתבש. נסו שוב.",
+     "כשהסטודיו יקבל את התשלום, הוא יכין את התמונות וישלח לך במייל קישור להורדה.",
+     "שליחת צילום מסך אחר",
+     "בחירת דרך תשלום אחרת",
      "תשלום על ההזמנה",
      "הסטודיו רשם את התשלום. תודה!",
      "איך תרצו לשלם?",
@@ -13298,12 +13737,9 @@ export const APP_PAGES: Record<string, AppPage> = {
      "שליחת צילום מסך של התשלום",
      "צילום המסך של התשלום נשלח ב-…. הסטודיו יבדוק אותו.",
      "אחרי התשלום, צריך לשלוח צילום מסך של התשלום.",
-     "שליחת צילום מסך אחר",
      "תודה! הסטודיו יודע שבחרת: ….",
      "אישור: אשלם בדרך הזאת",
-     "משהו השתבש. נסו שוב.",
-     "לתשלום בכרטיס במקום",
-     "כשהסטודיו יקבל את התשלום, הוא יכין את התמונות וישלח לך במייל קישור להורדה."
+     "לתשלום בכרטיס במקום"
     ]
    },
    {
@@ -14193,6 +14629,9 @@ export const APP_PAGES: Record<string, AppPage> = {
     "part": "Pay direct choice",
     "shared": true,
     "en": [
+     "The studio records your payment once it arrives.",
+     "Send a different screenshot",
+     "Choose a different way",
      "Or pay the studio directly",
      "Pay the studio directly",
      "How will you pay?",
@@ -14201,13 +14640,14 @@ export const APP_PAGES: Record<string, AppPage> = {
      "Bank transfer:",
      "Payment screenshot sent on …. The studio will check it.",
      "Once you have paid, please send a screenshot of your payment.",
-     "Send a different screenshot",
      "Send payment screenshot",
      "Thank you. The studio knows you will ….",
-     "Confirm: I'll pay this way",
-     "The studio records your payment once it arrives."
+     "Confirm: I'll pay this way"
     ],
     "he": [
+     "הסטודיו רושם את התשלום כשהוא מגיע.",
+     "שליחת צילום מסך אחר",
+     "בחירת דרך תשלום אחרת",
      "או תשלום ישירות לסטודיו",
      "תשלום ישירות לסטודיו",
      "איך תרצו לשלם?",
@@ -14216,11 +14656,9 @@ export const APP_PAGES: Record<string, AppPage> = {
      "בהעברה בנקאית:",
      "צילום המסך של התשלום נשלח ב-…. הסטודיו יבדוק אותו.",
      "אחרי התשלום, צריך לשלוח צילום מסך של התשלום.",
-     "שליחת צילום מסך אחר",
      "שליחת צילום מסך של התשלום",
      "תודה! הסטודיו יודע שבחרת: ….",
-     "אישור: אשלם בדרך הזאת",
-     "הסטודיו רושם את התשלום כשהוא מגיע."
+     "אישור: אשלם בדרך הזאת"
     ]
    },
    {
@@ -14709,19 +15147,23 @@ export const APP_PAGES: Record<string, AppPage> = {
      "… is still to pay for this booking, due on the day. It stays under Owes.",
      "… is still to pay for …. It stays under Owes.",
      "Payment recorded for ….",
+     "Payment confirmed. The booking is confirmed.",
      "Record a monthly payment",
      "This pays the next month due on the enrolment's monthly plan. Record again to pay a further month ahead.",
      "Enter an amount above zero, for example 350 or 350.50.",
-     "Starts at the class price. Change it if a different amount was paid."
+     "Starts at the class price. Change it if a different amount was paid.",
+     "Starts at the price. Change it if a different amount was paid."
     ],
     "he": [
      "נותרו לתשלום … על התור הזה, ביום התור. הסכום נשאר ב\"חייבים\".",
      "נותרו לתשלום … עבור …. הסכום נשאר ב\"חייבים\".",
      "התשלום נרשם עבור ….",
+     "התשלום אושר וההזמנה אושרה.",
      "רישום תשלום חודשי",
      "התשלום נרשם לחודש הבא שמגיע לתשלום בתוכנית החודשית של ההרשמה. רישום נוסף משלם חודש נוסף מראש.",
      "יש להזין סכום גדול מאפס, למשל 350 או 350.50.",
-     "מתחיל במחיר השיעור. אפשר לשנות אם שולם סכום אחר."
+     "מתחיל במחיר השיעור. אפשר לשנות אם שולם סכום אחר.",
+     "מתחיל במחיר. אפשר לשנות אם שולם סכום אחר."
     ]
    },
    {
@@ -14827,6 +15269,9 @@ export const APP_PAGES: Record<string, AppPage> = {
     "part": "Pay direct choice",
     "shared": true,
     "en": [
+     "The studio records your payment once it arrives.",
+     "Send a different screenshot",
+     "Choose a different way",
      "Or pay the studio directly",
      "Pay the studio directly",
      "How will you pay?",
@@ -14835,13 +15280,14 @@ export const APP_PAGES: Record<string, AppPage> = {
      "Bank transfer:",
      "Payment screenshot sent on …. The studio will check it.",
      "Once you have paid, please send a screenshot of your payment.",
-     "Send a different screenshot",
      "Send payment screenshot",
      "Thank you. The studio knows you will ….",
-     "Confirm: I'll pay this way",
-     "The studio records your payment once it arrives."
+     "Confirm: I'll pay this way"
     ],
     "he": [
+     "הסטודיו רושם את התשלום כשהוא מגיע.",
+     "שליחת צילום מסך אחר",
+     "בחירת דרך תשלום אחרת",
      "או תשלום ישירות לסטודיו",
      "תשלום ישירות לסטודיו",
      "סכום: …",
@@ -14849,11 +15295,9 @@ export const APP_PAGES: Record<string, AppPage> = {
      "בהעברה בנקאית:",
      "צילום המסך של התשלום נשלח ב-…. הסטודיו יבדוק אותו.",
      "אחרי התשלום, צריך לשלוח צילום מסך של התשלום.",
-     "שליחת צילום מסך אחר",
      "שליחת צילום מסך של התשלום",
      "תודה! הסטודיו יודע שבחרת: ….",
-     "אישור: אשלם בדרך הזאת",
-     "הסטודיו רושם את התשלום כשהוא מגיע."
+     "אישור: אשלם בדרך הזאת"
     ]
    },
    {
@@ -15525,6 +15969,10 @@ export const APP_PAGES: Record<string, AppPage> = {
     "part": "Pay direct choice",
     "shared": true,
     "en": [
+     "The studio records your payment once it arrives.",
+     "Send a different screenshot",
+     "Choose a different way",
+     "Something went wrong. Please try again.",
      "Or pay the studio directly",
      "Pay the studio directly",
      "How will you pay?",
@@ -15533,14 +15981,15 @@ export const APP_PAGES: Record<string, AppPage> = {
      "Bank transfer:",
      "Payment screenshot sent on …. The studio will check it.",
      "Once you have paid, please send a screenshot of your payment.",
-     "Send a different screenshot",
      "Send payment screenshot",
      "Thank you. The studio knows you will ….",
-     "Confirm: I'll pay this way",
-     "Something went wrong. Please try again.",
-     "The studio records your payment once it arrives."
+     "Confirm: I'll pay this way"
     ],
     "he": [
+     "הסטודיו רושם את התשלום כשהוא מגיע.",
+     "שליחת צילום מסך אחר",
+     "בחירת דרך תשלום אחרת",
+     "משהו השתבש. נסו שוב.",
      "או תשלום ישירות לסטודיו",
      "תשלום ישירות לסטודיו",
      "איך תרצו לשלם?",
@@ -15549,12 +15998,9 @@ export const APP_PAGES: Record<string, AppPage> = {
      "בהעברה בנקאית:",
      "צילום המסך של התשלום נשלח ב-…. הסטודיו יבדוק אותו.",
      "אחרי התשלום, צריך לשלוח צילום מסך של התשלום.",
-     "שליחת צילום מסך אחר",
      "שליחת צילום מסך של התשלום",
      "תודה! הסטודיו יודע שבחרת: ….",
-     "אישור: אשלם בדרך הזאת",
-     "משהו השתבש. נסו שוב.",
-     "הסטודיו רושם את התשלום כשהוא מגיע."
+     "אישור: אשלם בדרך הזאת"
     ]
    },
    {
@@ -15628,6 +16074,10 @@ export const APP_PAGES: Record<string, AppPage> = {
     "en": [
      "Back to my photos",
      "We couldn't find this order. Please open it from your account.",
+     "Something went wrong. Please try again.",
+     "When the studio has your payment, they prepare your photos and email you a download link.",
+     "Send a different screenshot",
+     "Choose a different way",
      "Pay for your order",
      "The studio has recorded your payment. Thank you.",
      "How will you pay?",
@@ -15638,17 +16088,18 @@ export const APP_PAGES: Record<string, AppPage> = {
      "Send a screenshot of your payment",
      "Payment screenshot sent on …. The studio will check it.",
      "Once you have paid, please send a screenshot of your payment.",
-     "Send a different screenshot",
      "Send payment screenshot",
      "Thank you. The studio knows you will ….",
      "Confirm: I'll pay this way",
-     "Something went wrong. Please try again.",
-     "Pay by card instead",
-     "When the studio has your payment, they prepare your photos and email you a download link."
+     "Pay by card instead"
     ],
     "he": [
      "חזרה לתמונות שלי",
      "לא מצאנו את ההזמנה. אפשר לפתוח אותה מהחשבון שלך.",
+     "משהו השתבש. נסו שוב.",
+     "כשהסטודיו יקבל את התשלום, הוא יכין את התמונות וישלח לך במייל קישור להורדה.",
+     "שליחת צילום מסך אחר",
+     "בחירת דרך תשלום אחרת",
      "תשלום על ההזמנה",
      "הסטודיו רשם את התשלום. תודה!",
      "איך תרצו לשלם?",
@@ -15659,12 +16110,9 @@ export const APP_PAGES: Record<string, AppPage> = {
      "שליחת צילום מסך של התשלום",
      "צילום המסך של התשלום נשלח ב-…. הסטודיו יבדוק אותו.",
      "אחרי התשלום, צריך לשלוח צילום מסך של התשלום.",
-     "שליחת צילום מסך אחר",
      "תודה! הסטודיו יודע שבחרת: ….",
      "אישור: אשלם בדרך הזאת",
-     "משהו השתבש. נסו שוב.",
-     "לתשלום בכרטיס במקום",
-     "כשהסטודיו יקבל את התשלום, הוא יכין את התמונות וישלח לך במייל קישור להורדה."
+     "לתשלום בכרטיס במקום"
     ]
    },
    {
@@ -16730,7 +17178,9 @@ export const SKIN_WORDING: Record<string, { en: Record<string, string>; he: Reco
    "No matching people found": "No matching clients found",
    "Service": "Package",
    "Inquiries that are not enrolled yet — parties, trial classes, anything in the pipeline. Enrolled families live under Families.": "Enquiries that haven't booked yet — weddings, events, portrait sessions, anything in the pipeline. Booked clients live under Clients.",
+   "Enquiries that haven't become clients yet, and anything else still in the pipeline.": "Enquiries that haven't booked yet — weddings, events, portrait sessions, anything in the pipeline. Booked clients live under Clients.",
    "e.g. birthday party, trial class": "e.g. wedding, family portrait session",
+   "e.g. what they asked about": "e.g. wedding, family portrait session",
    "Project request: …": "Shoot request: …",
    "Books the project on the day they asked for and emails the client the quote at the package price, to accept and pay the deposit.": "Books the shoot on the day they asked for and emails the client the quote at the package price, to accept and pay the deposit.",
    "Search by family name, contact name, or email": "Search by client name, contact name, or email",
@@ -16741,7 +17191,10 @@ export const SKIN_WORDING: Record<string, { en: Record<string, string>; he: Reco
    "Manage payment accounts and link students.": "Manage payment accounts and link clients.",
    "Create a billing account to link students and track payments.": "Create a billing account to link clients and track payments.",
    "Client discounts and coupon codes come off every kind of sale: bookings, packages, projects, the photo shop and the clothes shop. The client sees each discount…": "Client discounts and coupon codes come off every kind of sale: bookings, packages, shoots, the photo shop and the clothes shop. The client sees each discount b…",
+   "What for": "Package",
    "Enrolment": "Shoot",
+   "Booking": "Shoot",
+   "Booking payment": "Shoot payment",
    "e.g. what you're looking for and when": "e.g. a wedding in May, a family portrait session…",
    "Enrol new student": "Add client",
    "View and manage all students. Use class buttons to filter, expand a row for a quick summary, or click Details for full info.": "View and manage your clients. Expand a row for a quick summary, or click Details for full info.",
@@ -16791,6 +17244,7 @@ export const SKIN_WORDING: Record<string, { en: Record<string, string>; he: Reco
    "e.g. Health form 2026": "e.g. Wedding Photography Contract 2026",
    "Form text": "Contract text",
    "Setting this template as active will require all students to re-sign before their next enrolment. Continue?": "Setting this template as active makes it the contract for every new booking. Contracts already signed are not affected. Continue?",
+   "Setting this template as active will ask everyone to sign again before their next booking. Continue?": "Setting this template as active makes it the contract for every new booking. Contracts already signed are not affected. Continue?",
    "Signed forms": "Signed Contracts",
    "Season": "Period",
    "No forms match the current filters.": "No contracts match the current filters.",
@@ -16798,6 +17252,7 @@ export const SKIN_WORDING: Record<string, { en: Record<string, string>; he: Reco
    "Forms to sign": "Contracts",
    "Manage form templates and view signed forms.": "Manage contract templates and view signed contracts.",
    "All active classes use the same form for now. Choosing a different form for each class is coming later.": "All packages share this contract template. Client name, shoot date, location, package and price are filled in from each shoot.",
+   "Everything you offer uses this same form for now. Choosing a different form for each is coming later.": "All packages share this contract template. Client name, shoot date, location, package and price are filled in from each shoot.",
    "No forms yet. Create one to get started.": "No contract templates yet. Create one to get started.",
    "Each project's photos are sold privately to that project's own client, under \"My bookings\". Nobody else can see them.": "Each shoot's photos are sold privately to that shoot's own client, under \"My shoots\". Nobody else can see them.",
    "Add each project's photos on its project page. Its own prices and orders are there too.": "Add each shoot's photos on its shoot page. Its own prices and orders are there too.",
@@ -16821,6 +17276,7 @@ export const SKIN_WORDING: Record<string, { en: Record<string, string>; he: Reco
    "Booking cancelled": "Shoot cancelled",
    "No classes scheduled in the next 7 days.": "No shoots scheduled in the next 7 days.",
    "Manage how you receive updates from the studio": "Manage how you receive updates from us",
+   "Booking cancellations": "Shoot or appointment changes and cancellations",
    "Browse classes": "View packages",
    "Loading form…": "Loading contract…",
    "No active form template is set up. Please ask a studio administrator to add a form template before enrolling.": "No active contract is set up yet. Please contact the studio.",
@@ -16853,7 +17309,9 @@ export const SKIN_WORDING: Record<string, { en: Record<string, string>; he: Reco
    "לא נמצאו אנשים תואמים": "לא נמצאו לקוחות תואמים",
    "שירות": "חבילה",
    "פניות שעדיין לא נרשמו — ימי הולדת, שיעורי ניסיון וכל מה שבצנרת. משפחות רשומות נמצאות תחת משפחות.": "פניות שעדיין לא הוזמנו — חתונות, אירועים, צילומי תדמית וכל מה שבצנרת. לקוחות שהזמינו נמצאים תחת לקוחות.",
+   "פניות שעדיין לא הפכו ללקוחות, וכל מה שעוד בצנרת.": "פניות שעדיין לא הוזמנו — חתונות, אירועים, צילומי תדמית וכל מה שבצנרת. לקוחות שהזמינו נמצאים תחת לקוחות.",
    "למשל יום הולדת, שיעור ניסיון": "למשל חתונה, צילומי משפחה",
+   "למשל על מה שאלו": "למשל חתונה, צילומי משפחה",
    "בקשה לפרויקט: …": "בקשה לצילום: …",
    "קובע את הפרויקט ביום שביקשו ושולח ללקוח במייל הצעת מחיר במחיר החבילה, לאישור ולתשלום המקדמה.": "קובע את הצילום ביום שביקשו ושולח ללקוח במייל הצעת מחיר במחיר החבילה, לאישור ולתשלום המקדמה.",
    "חיפוש לפי שם משפחה, איש קשר או אימייל": "חיפוש לפי שם לקוח, איש קשר או אימייל",
@@ -16864,7 +17322,10 @@ export const SKIN_WORDING: Record<string, { en: Record<string, string>; he: Reco
    "ניהול הנפקות תשלום וקישור תלמידים": "ניהול חשבונות תשלום וקישור לקוחות.",
    "צרו חשבון תשלום כדי לקשר תלמידים ולעקוב אחרי תשלומים.": "צרו חשבון תשלום כדי לקשר לקוחות ולעקוב אחר תשלומים.",
    "הנחות ללקוחות וקודי קופון יורדים מכל סוג של מכירה: הזמנות, חבילות, פרויקטים, חנות התמונות וחנות הבגדים. הלקוחות רואים כל הנחה לפני התשלום.": "הנחות ללקוחות וקודי קופון יורדים מכל סוג של מכירה: הזמנות, חבילות, צילומים, חנות התמונות וחנות הבגדים. הלקוחות רואים כל הנחה לפני התשלום.",
+   "עבור": "חבילה",
    "הרשמה": "צילום",
+   "הזמנה": "צילום",
+   "תשלום על הזמנה": "תשלום צילום",
    "למשל מה אתם מחפשים ומתי": "למשל חתונה במאי, צילומי משפחה…",
    "הרשמת תלמיד חדש": "הוספת לקוח",
    "צפייה וניהול של כל התלמידים. סננו לפי כיתה, פתחו שורה לתקציר מהיר, או לחצו על פרטים לצפייה מלאה.": "צפייה וניהול של הלקוחות שלכם. הרחיבו שורה לתקציר מהיר, או לחצו על פרטים לצפייה מלאה.",
@@ -16914,6 +17375,7 @@ export const SKIN_WORDING: Record<string, { en: Record<string, string>; he: Reco
    "לדוגמה: טופס בריאות 2026": "לדוגמה: חוזה צילום חתונה 2026",
    "טקסט הטופס": "נוסח החוזה",
    "הגדרת תבנית זו כפעילה תחייב את כל התלמידים לחתום מחדש לפני ההרשמה הבאה. להמשיך?": "הגדרת תבנית זו כפעילה תהפוך אותה לחוזה של כל הזמנה חדשה. חוזים שכבר נחתמו לא ישתנו. להמשיך?",
+   "הגדרת תבנית זו כפעילה תבקש מכולם לחתום מחדש לפני ההזמנה הבאה. להמשיך?": "הגדרת תבנית זו כפעילה תהפוך אותה לחוזה של כל הזמנה חדשה. חוזים שכבר נחתמו לא ישתנו. להמשיך?",
    "טפסים חתומים": "חוזים חתומים",
    "עונה": "תקופה",
    "לא נמצאו טפסים התואמים את הסינון.": "לא נמצאו חוזים התואמים את הסינון.",
@@ -16921,6 +17383,7 @@ export const SKIN_WORDING: Record<string, { en: Record<string, string>; he: Reco
    "טפסים לחתימה": "חוזים",
    "ניהול תבניות טפסים וצפייה בטפסים חתומים.": "ניהול תבניות חוזה וצפייה בחוזים חתומים.",
    "כל השיעורים הפעילים חולקים תבנית טופס זו. הקצאת תבנית לכל שיעור בנפרד זמינה בגרסה הבאה.": "כל החבילות משתמשות בתבנית חוזה זו. שם הלקוח, תאריך הצילום, המיקום, החבילה והמחיר מתמלאים מפרטי כל צילום.",
+   "כל מה שאתם מציעים משתמש כרגע באותו טופס. בחירת טופס שונה לכל אחד תגיע בהמשך.": "כל החבילות משתמשות בתבנית חוזה זו. שם הלקוח, תאריך הצילום, המיקום, החבילה והמחיר מתמלאים מפרטי כל צילום.",
    "אין עדיין טפסים. צרו טופס כדי להתחיל.": "אין תבניות חוזה עדיין. צרו אחת כדי להתחיל.",
    "התמונות של כל פרויקט נמכרות רק ללקוח של אותו פרויקט, בעמוד \"ההזמנות שלי\". אף אחד אחר לא יכול לראות אותן.": "התמונות של כל צילום נמכרות רק ללקוח של אותו צילום, בעמוד \"הצילומים שלי\". אף אחד אחר לא יכול לראות אותן.",
    "מוסיפים את התמונות של כל פרויקט בדף הפרויקט. גם המחירים וההזמנות שלו נמצאים שם.": "מוסיפים את התמונות של כל צילום בדף הצילום. גם המחירים וההזמנות שלו נמצאים שם.",
@@ -16944,6 +17407,7 @@ export const SKIN_WORDING: Record<string, { en: Record<string, string>; he: Reco
    "ההזמנה בוטלה": "הצילום בוטל",
    "אין שיעורים מתוכננים ב-7 הימים הקרובים.": "אין צילומים מתוכננים ב-7 הימים הקרובים.",
    "בחרו איך לקבל עדכונים מהסטודיו": "בחרו איך לקבל מאיתנו עדכונים",
+   "ביטולי הזמנות": "שינויים וביטולים של צילומים או פגישות",
    "עיון בשיעורים": "לחבילות הצילום",
    "טוען את הטופס…": "טוען את החוזה…",
    "לא הוגדר טופס פעיל. פנו להנהלת הסטודיו.": "עדיין לא הוגדר חוזה פעיל. צרו קשר עם הסטודיו.",
