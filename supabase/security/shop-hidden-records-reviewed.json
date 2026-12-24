@@ -60,6 +60,7 @@
     "public.guest_enrolment_request_age_review",
     "public.is_teacher_for_offering",
     "public.job_insert",
+    "public.lead_client_person",
     "public.lead_forms_check_offering",
     "public.leads_check_engagements",
     "public.link_auth_user_to_guardian_for_engagement",

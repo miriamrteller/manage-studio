@@ -8,13 +8,17 @@
  *    stored in leads.answers under their key.
  *  - up to MAX_CUSTOM_QUESTIONS free questions, stored in leads.answers.
  *
- * The built-in fields (name, email, phone, message, marketing consent, source
- * tags, Turnstile) are not configurable and always stay.
+ * The built-in fields (name, email, phone, message) can be reworded and put in
+ * any order with the questions; phone and message can also be hidden or made
+ * required, name and email always stay (the studio must be able to reply).
+ * The form's own words (title, line under it, hint in the message box, Send
+ * button, thank-you) can be reworded too. Marketing consent wording is legal
+ * text and stays fixed; source tags and Turnstile are not configurable.
  *
  * Pure and dependency-free: the web app and the crm-lead-capture Edge Function
  * (via the email-dist bundle) run the same rules.
  */
-import type { Language } from './i18n/languages.js';
+import { type Language } from './i18n/languages.js';
 export interface Bilingual {
     en: string;
     he: string;
@@ -72,7 +76,23 @@ export interface PresetSetting {
     required: boolean;
     /** The studio's own wording of the ready-made question (e.g. "Daughter's first name"). */
     label?: Bilingual;
+    /** The studio's own wording of the fixed answers, by answer value (the values never change). */
+    options?: Partial<Record<string, Bilingual>>;
 }
+/** The built-in fields every enquiry form has. Name and email always stay. */
+export type BuiltinField = 'name' | 'email' | 'phone' | 'message';
+export declare const BUILTIN_FIELDS: readonly BuiltinField[];
+/** Built-in fields the studio can hide or make required. */
+export type OptionalBuiltin = 'phone' | 'message';
+export declare const OPTIONAL_BUILTINS: readonly OptionalBuiltin[];
+export interface BuiltinSetting {
+    enabled: boolean;
+    required: boolean;
+}
+/** The form's own words a studio can change. Each falls back to OpalSwift's wording. */
+export declare const FORM_TEXT_KEYS: readonly ["title", "subtitle", "name", "email", "phone", "message", "message_placeholder", "submit", "sent_title", "sent_message"];
+export type FormTextKey = (typeof FORM_TEXT_KEYS)[number];
+export declare const MAX_FORM_TEXT_LENGTH = 300;
 export interface CustomQuestion {
     /** Stable id; answers are stored under `c_<id>`. */
     id: string;
@@ -95,6 +115,15 @@ export interface LeadFormConfig {
      * skin when it was created (verticals.enquiry_presets). Absent for most studios.
      */
     extra?: PresetKey[];
+    /** The studio's own words for the form (absent = OpalSwift's wording). */
+    texts?: Partial<Record<FormTextKey, Bilingual>>;
+    /** Phone and message: shown or hidden, required or not (absent = shown, not required). */
+    builtins?: Partial<Record<OptionalBuiltin, BuiltinSetting>>;
+    /**
+     * The order of the fields: built-in names ('name', 'email', 'phone', 'message') and
+     * question keys (preset keys, `c_<id>`). Fields not listed keep their usual place after them.
+     */
+    order?: string[];
 }
 export declare const EMPTY_LEAD_FORM: LeadFormConfig;
 /**
@@ -102,6 +131,26 @@ export declare const EMPTY_LEAD_FORM: LeadFormConfig;
  * questions beyond the cap and duplicate ids are dropped, never thrown.
  */
 export declare function parseLeadFormConfig(raw: unknown): LeadFormConfig;
+/** Phone or message as the studio set it: shown and not required unless changed. */
+export declare function builtinSetting(config: Pick<LeadFormConfig, 'builtins'>, field: BuiltinField): BuiltinSetting;
+/** The studio's own words for one part of the form, or null for OpalSwift's wording. */
+export declare function formText(config: Pick<LeadFormConfig, 'texts'>, key: FormTextKey, lang: Language): string | null;
+/**
+ * Every field the form shows, in the studio's order: shown built-in fields and the given
+ * question keys. Keys in `order` come first in that order; anything not listed (a new
+ * question, or a studio that never reordered) keeps its usual place: built-in fields first,
+ * then the questions, each after the field it followed before.
+ */
+export declare function orderedFields(config: Pick<LeadFormConfig, 'builtins' | 'order'>, questionKeys: readonly string[]): string[];
+/**
+ * Built-in fields the studio made required but were left empty (crm-lead-capture refuses
+ * these with invalid_answers, like a required question). Name and email are checked on
+ * their own, with their own messages.
+ */
+export declare function missingBuiltins(config: Pick<LeadFormConfig, 'builtins'>, values: {
+    phone?: string | null;
+    message?: string | null;
+}): OptionalBuiltin[];
 /** Problems that stop the studio saving its config (shown in Settings). */
 export declare function leadFormConfigErrors(config: LeadFormConfig): string[];
 /** One question as the public form renders it. */

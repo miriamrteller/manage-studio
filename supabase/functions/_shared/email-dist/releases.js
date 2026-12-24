@@ -58,6 +58,13 @@ export const RELEASES = [
     { id: 'edit_automatic_emails', liveOn: '2026-12-23' },
     // Ask for a payment from any client page or Owed to you (owner, 23 Dec 2026: fewest steps to payment).
     { id: 'ask_for_payment', liveOn: '2026-12-23' },
+    // Edit form on Lead forms: reword every line of the enquiry form and reorder it (owner, 24 Dec 2026).
+    { id: 'edit_lead_form', liveOn: '2026-12-24' },
+    // Where clients came from (owner, 24 Dec 2026): each studio's own list of sources on leads and
+    // clients, "Who sent them", two client import columns and the Leads counts. Nothing studios
+    // rely on changes: the ready-made channels stay, and the new fields are optional. Not held
+    // back (coordinator for the owner, 24 Dec 2026): a studio's sheet must be re-imported soon.
+    { id: 'came_from', liveOn: '2026-12-24', gated: false },
 ];
 /** OpalSwift's own studio always gets new features early (owner, 16 Dec 2026). */
 export const ALWAYS_EARLY_SUBDOMAINS = new Set(['hq']);
