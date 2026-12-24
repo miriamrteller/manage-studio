@@ -7453,5 +7453,29 @@
     "failed": "We couldn't send a new link just now. Please contact the studio.",
     "contact": "Contact {{studio}}",
     "contact_generic": "Contact the studio"
+  },
+  "saved_sheets": {
+    "title": "Your saved sheets",
+    "keep": "Only your studio's admins can open these. Each is deleted {{days}} days after it was last used.",
+    "upload_note": "We keep a private copy for {{days}} days so you can use it again.",
+    "uploaded": "Uploaded {{date}}",
+    "deletes_on": "Deleted on {{date}} unless you use it again",
+    "status_new": "Not imported yet.",
+    "status_stopped": "Not imported yet: the import stopped.",
+    "status_done": "Imported.",
+    "status_done_count": "Imported {{added}} of {{total}}.",
+    "replaced": "Replaced with a newer version on {{date}}. Press Import again to bring it in. Nothing already imported changes.",
+    "import_again": "Import again",
+    "replace": "Replace",
+    "download": "Download",
+    "delete": "Delete",
+    "delete_title": "Delete {{name}}?",
+    "delete_body": "The file goes for good. Clients and payments you already imported stay.",
+    "delete_confirm": "Delete sheet",
+    "cancel": "Cancel",
+    "replaced_done": "Replaced. Press Import again to bring in the new version.",
+    "deleted_done": "Sheet deleted.",
+    "save_failed": "We couldn't keep a copy of this sheet, but you can still import it.",
+    "open_failed": "We couldn't open this sheet. Try again in a moment."
   }
 }
