@@ -1,6 +1,7 @@
 import type { SupabaseClient } from "https://esm.sh/@supabase/supabase-js@2.105.3";
 import { syncBookingEventDelete, syncBookingEventInsert } from "./sync-booking-event.ts";
 import { BOOKING_HOLDS_TIME_STATUSES } from "./email-dist/bookingCalendar.js";
+import { ENGAGEMENT_STATUSES } from "./email-dist/enrolmentStatuses.js";
 import { ALWAYS_EARLY_SUBDOMAINS, isReleaseIdFor } from "./email-dist/releases.js";
 import { studioDate } from "./email-dist/studioTime.js";
 
@@ -60,7 +61,7 @@ export async function syncWaitingBookings(
       .from("engagements")
       .select("id, tenant_id")
       .in("tenant_id", tenantIds)
-      .not("status", "in", `(${BOOKING_HOLDS_TIME_STATUSES.join(",")})`)
+      .in("status", ENGAGEMENT_STATUSES.filter((st) => !(BOOKING_HOLDS_TIME_STATUSES as readonly string[]).includes(st)))
       .not("google_event_id", "is", null)
       .gt("booked_starts_at", now.toISOString())
       .order("booked_starts_at", { ascending: true })
