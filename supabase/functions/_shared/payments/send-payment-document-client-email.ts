@@ -70,16 +70,27 @@ async function auditSkip(
  */
 export async function sendPaymentDocumentClientEmail(
   service: SupabaseClient,
-  params: { tenantId: string; paymentId: string },
-): Promise<{ sent: boolean; skipped?: string }> {
-  if (await auditExists(service, params.tenantId, PAYMENT_DOCUMENT_CLIENT_EMAIL_SENT, params.paymentId)) {
+  params: {
+    tenantId: string;
+    paymentId: string;
+    /**
+     * The studio pressed "Send receipt" (owner, 24 Dec 2026): send now, even if it went before
+     * or the studio made it with the "make it now, send it later" link. Automatic sends leave this off.
+     */
+    byStudio?: boolean;
+  },
+): Promise<{ sent: boolean; skipped?: string; to?: string }> {
+  if (
+    !params.byStudio &&
+    await auditExists(service, params.tenantId, PAYMENT_DOCUMENT_CLIENT_EMAIL_SENT, params.paymentId)
+  ) {
     return { sent: true };
   }
 
   const { data: payment, error: paymentError } = await service
     .from("payments")
     .select(
-      "id, tenant_id, person_id, total_amount_minor, currency, external_document_id, external_document_number, invoice_url, payment_method, provider, paid_at",
+      "id, tenant_id, person_id, total_amount_minor, currency, external_document_id, external_document_number, invoice_url, payment_method, provider, paid_at, document_send_after_issue",
     )
     .eq("id", params.paymentId)
     .eq("tenant_id", params.tenantId)
@@ -89,6 +100,11 @@ export async function sendPaymentDocumentClientEmail(
   if (!payment?.external_document_id) {
     await auditSkip(service, params.tenantId, params.paymentId, "no_document");
     return { sent: false, skipped: "no_document" };
+  }
+  // Made with the "send it later" link: it waits for the studio's "Send receipt". Never sent on its own,
+  // by the queue or by the missing-documents check.
+  if (!params.byStudio && payment.document_send_after_issue === false) {
+    return { sent: false, skipped: "studio_sends_it" };
   }
 
   if (!payment.person_id) {
@@ -176,9 +192,15 @@ export async function sendPaymentDocumentClientEmail(
       recipient_email: recipientEmail,
       external_document_id: payment.external_document_id,
       external_document_number: payment.external_document_number,
+      by_studio: params.byStudio === true,
     },
   });
-  return { sent: true };
+  await service
+    .from("payments")
+    .update({ document_sent_at: new Date().toISOString(), document_sent_via: "email" })
+    .eq("id", params.paymentId)
+    .eq("tenant_id", params.tenantId);
+  return { sent: true, to: recipientEmail };
 }
 
 export interface ClientDocumentEmailInput {

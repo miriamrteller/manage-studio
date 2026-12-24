@@ -245,9 +245,14 @@ export function buildClients(rows: Cell[][], headerRow: number, opts: BuildClien
 
     // A cell with several emails keeps the first good one (24 Dec 2026: both were dropped).
     let email = firstEmail(text(row, cEmail).toLowerCase());
-    // No name but an email: the email is the name, so the row is never lost (24 Dec 2026).
-    const name = (text(row, cName) || [text(row, cFirst), text(row, cLast)].filter(Boolean).join(' ') || (looksLikeEmail(email) ? email : '')).slice(0, 200);
     const phone = cPhone === undefined ? '' : phoneText(row[cPhone]);
+    // No name but an email or a phone: that is the name, so the row is never lost (24 Dec 2026).
+    const name = (
+      text(row, cName) ||
+      [text(row, cFirst), text(row, cLast)].filter(Boolean).join(' ') ||
+      (looksLikeEmail(email) ? email : '') ||
+      (phoneKey(phone) ? phone : '')
+    ).slice(0, 200);
     const studentName = text(row, cStudent).slice(0, 200);
 
     if (!name) {

@@ -14,6 +14,7 @@ import {
   leadFormConfigErrors,
   leadFormKindFor,
   parseLeadFormConfig,
+  takesPlaceholder,
   type Bilingual,
   type BuiltinField,
   type BuiltinSetting,
@@ -54,13 +55,17 @@ function newId(): string {
 
 const SHORT_FORM_LIMIT = 4;
 
-/** OpalSwift's wording for each part of the form, the i18n key it comes from. */
-function defaultTextKey(key: FormTextKey, teachesClasses: boolean): string {
+/** OpalSwift's wording for each part of the form, the i18n key it comes from (null: none, an empty box). */
+function defaultTextKey(key: FormTextKey, teachesClasses: boolean): string | null {
+  if (key === 'name_placeholder' || key === 'email_placeholder' || key === 'phone_placeholder') return null;
   if (key === 'message_placeholder') {
     return teachesClasses ? 'pages.crm.inquire.message_placeholder_classes' : 'pages.crm.inquire.message_placeholder';
   }
   return `pages.crm.inquire.${key}`;
 }
+
+/** No wording yet: an empty hint box. */
+const NO_WORDS: Bilingual = { en: '', he: '' };
 
 const same = (a: Bilingual | undefined, b: Bilingual | undefined) =>
   (a?.en ?? '').trim() === (b?.en ?? '').trim() && (a?.he ?? '').trim() === (b?.he ?? '').trim();
@@ -120,7 +125,7 @@ export function LeadFormSettings({
     return Object.fromEntries(
       FORM_TEXT_KEYS.map((key) => {
         const k = defaultTextKey(key, teachesClasses);
-        return [key, Object.fromEntries(fixed.map(([code, tr]) => [code, String(tr(k))]))];
+        return [key, Object.fromEntries(fixed.map(([code, tr]) => [code, k ? String(tr(k)) : '']))];
       }),
     ) as unknown as Record<FormTextKey, Bilingual>;
     // eslint-disable-next-line react-hooks/exhaustive-deps -- recomputed once both languages are in
@@ -232,6 +237,7 @@ export function LeadFormSettings({
     for (const [key, setting] of Object.entries(config.presets) as Array<[PresetKey, PresetSetting]>) {
       const def = PRESET_QUESTIONS[key];
       const label = ownWording(setting.label, def.label);
+      const placeholder = takesPlaceholder(def.type) ? ownWording(setting.placeholder, NO_WORDS) : undefined;
       const options: Partial<Record<string, Bilingual>> = {};
       for (const o of def.options ?? []) {
         const wording = ownWording(setting.options?.[o.value], o.label);
@@ -242,6 +248,7 @@ export function LeadFormSettings({
         required: setting.required,
         ...(label ? { label } : {}),
         ...(Object.keys(options).length > 0 ? { options } : {}),
+        ...(placeholder ? { placeholder } : {}),
       };
     }
     const ownTexts: Partial<Record<FormTextKey, Bilingual>> = {};
@@ -256,11 +263,14 @@ export function LeadFormSettings({
     }
     const next: LeadFormConfig = {
       presets,
-      custom: config.custom.map((q) =>
-        q.type === 'select' || q.type === 'multi_select'
-          ? { ...q, options: parseOptionLines(optionText[q.id] ?? '') }
-          : { ...q, options: undefined },
-      ),
+      custom: config.custom.map((q) => {
+        // A hint only where the box can show one, and only when the studio wrote one.
+        const placeholder = takesPlaceholder(q.type) ? ownWording(q.placeholder, NO_WORDS) : undefined;
+        const base = { ...q, placeholder };
+        return q.type === 'select' || q.type === 'multi_select'
+          ? { ...base, options: parseOptionLines(optionText[q.id] ?? '') }
+          : { ...base, options: undefined };
+      }),
       ...(config.extra ? { extra: config.extra } : {}),
       ...(Object.keys(ownTexts).length > 0 ? { texts: ownTexts } : {}),
       ...(Object.keys(builtins).length > 0 ? { builtins } : {}),
@@ -358,14 +368,12 @@ export function LeadFormSettings({
             {moveButtons(key, index)}
           </div>
           {wordingBoxes(field, rowId)}
-          {field === 'message' && (
-            <div className="space-y-1">
-              <p className="text-sm text-muted-foreground" id={`${rowId}-hint`}>
-                {t('settings.lead_form.placeholder')}
-              </p>
-              {wordingBoxes('message_placeholder', `${rowId}-hint`)}
-            </div>
-          )}
+          <div className="space-y-1">
+            <p className="text-sm text-muted-foreground" id={`${rowId}-hint`}>
+              {t('settings.lead_form.placeholder')}
+            </p>
+            {wordingBoxes(`${field}_placeholder`, `${rowId}-hint`)}
+          </div>
           {optional && (
             <label className="inline-flex items-center gap-2 text-sm text-muted-foreground">
               <input
@@ -459,6 +467,20 @@ export function LeadFormSettings({
               </p>
             </div>
           )}
+          {takesPlaceholder(q.type) && (
+            <div className="space-y-1">
+              <p className="text-sm text-muted-foreground" id={`${base}-hint`}>
+                {t('settings.lead_form.placeholder')}
+              </p>
+              <BilingualBoxes
+                idBase={`${base}-hint`}
+                labelledBy={`${base}-hint`}
+                value={q.placeholder ?? NO_WORDS}
+                max={MAX_FORM_TEXT_LENGTH}
+                onChange={(side, value) => setCustom(q.id, { placeholder: { ...(q.placeholder ?? NO_WORDS), [side]: value } })}
+              />
+            </div>
+          )}
           {q.type === 'select' && (
             <label className="flex items-start gap-2 text-sm">
               <input
@@ -507,6 +529,22 @@ export function LeadFormSettings({
           max={120}
           onChange={(side, value) => setPreset(presetKey, { label: { ...label, [side]: value } })}
         />
+        {takesPlaceholder(def.type) && (
+          <div className="space-y-1">
+            <p className="text-sm text-muted-foreground" id={`${rowId}-hint`}>
+              {t('settings.lead_form.placeholder')}
+            </p>
+            <BilingualBoxes
+              idBase={`${id}-p-${key}-hint`}
+              labelledBy={`${rowId}-hint`}
+              value={setting.placeholder ?? NO_WORDS}
+              max={MAX_FORM_TEXT_LENGTH}
+              onChange={(side, value) =>
+                setPreset(presetKey, { placeholder: { ...(setting.placeholder ?? NO_WORDS), [side]: value } })
+              }
+            />
+          </div>
+        )}
         {def.fromClasses && <p className="text-xs text-muted-foreground">{t('settings.lead_form.classes_hint')}</p>}
         {def.options && def.options.length > 0 && (
           <details className="text-sm">

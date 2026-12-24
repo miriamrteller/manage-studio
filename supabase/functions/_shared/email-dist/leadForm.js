@@ -116,7 +116,13 @@ export const MAX_CUSTOM_OPTIONS = 12;
 export const MAX_LABEL_LENGTH = 120;
 export const MAX_TEXT_ANSWER = 1000;
 const MAX_SHORT_ANSWER = 200;
-export const CUSTOM_TYPES = ['short_text', 'long_text', 'select', 'multi_select', 'number'];
+export const CUSTOM_TYPES = ['short_text', 'long_text', 'select', 'multi_select', 'number', 'date'];
+/** Answer types whose box can show a hint (placeholder) before anything is typed. */
+export const PLACEHOLDER_TYPES = ['short_text', 'long_text', 'number'];
+/** True when a question of this type can show a hint in its box. */
+export function takesPlaceholder(type) {
+    return PLACEHOLDER_TYPES.includes(type);
+}
 export const BUILTIN_FIELDS = ['name', 'email', 'phone', 'message'];
 export const OPTIONAL_BUILTINS = ['phone', 'message'];
 /** The form's own words a studio can change. Each falls back to OpalSwift's wording. */
@@ -124,8 +130,11 @@ export const FORM_TEXT_KEYS = [
     'title',
     'subtitle',
     'name',
+    'name_placeholder',
     'email',
+    'email_placeholder',
     'phone',
+    'phone_placeholder',
     'message',
     'message_placeholder',
     'submit',
@@ -161,6 +170,7 @@ export function parseLeadFormConfig(raw) {
                 continue;
             const enabled = value.enabled === true;
             const label = cleanBilingual(value.label);
+            const placeholder = takesPlaceholder(PRESET_QUESTIONS[key].type) ? cleanBilingual(value.placeholder) : null;
             const fixed = PRESET_QUESTIONS[key].options ?? [];
             const options = {};
             if (isObj(value.options)) {
@@ -175,6 +185,7 @@ export function parseLeadFormConfig(raw) {
                 required: enabled && value.required === true,
                 ...(label ? { label } : {}),
                 ...(Object.keys(options).length > 0 ? { options } : {}),
+                ...(placeholder ? { placeholder } : {}),
             };
         }
     }
@@ -204,6 +215,11 @@ export function parseLeadFormConfig(raw) {
             }
             if (type === 'select' && q.trial === true)
                 question.trial = true;
+            if (takesPlaceholder(type)) {
+                const placeholder = cleanBilingual(q.placeholder);
+                if (placeholder)
+                    question.placeholder = placeholder;
+            }
             seen.add(q.id);
             custom.push(question);
         }
@@ -341,7 +357,17 @@ export function formQuestions(config, kind, classes = []) {
         // A class dropdown with no classes would be unanswerable: leave it out.
         if (def.fromClasses && options.length === 0)
             continue;
-        out.push({ key, type: def.type, label: setting.label ?? def.label, required: setting.required, options, min: def.min, max: def.max, column: def.column });
+        out.push({
+            key,
+            type: def.type,
+            label: setting.label ?? def.label,
+            required: setting.required,
+            options,
+            min: def.min,
+            max: def.max,
+            column: def.column,
+            ...(setting.placeholder ? { placeholder: setting.placeholder } : {}),
+        });
     }
     for (const q of config.custom) {
         out.push({
@@ -351,6 +377,7 @@ export function formQuestions(config, kind, classes = []) {
             required: q.required,
             options: (q.options ?? []).map((o, i) => ({ value: String(i), label: o })),
             ...(q.trial ? { trial: true } : {}),
+            ...(q.placeholder ? { placeholder: q.placeholder } : {}),
         });
     }
     return out;

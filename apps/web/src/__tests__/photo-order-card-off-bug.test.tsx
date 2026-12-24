@@ -33,16 +33,16 @@ vi.mock('@/features/jobs/services/clientPhotoShopService', async (orig) => {
 
 describe('cardPaymentOffered: the one answer', () => {
   it('photo shop: only with the photo shop card switch on and a provider that takes cards', () => {
-    expect(cardPaymentOffered('ypay', { kind: 'photo_shop', shopCardsOn: false })).toBe(false);
-    expect(cardPaymentOffered('ypay', { kind: 'photo_shop', shopCardsOn: null })).toBe(false);
-    expect(cardPaymentOffered('offline', { kind: 'photo_shop', shopCardsOn: true })).toBe(false);
-    expect(cardPaymentOffered('ypay', { kind: 'photo_shop', shopCardsOn: true })).toBe(true);
+    expect(cardPaymentOffered({ paymentProvider: 'ypay' }, { kind: 'photo_shop', shopCardsOn: false })).toBe(false);
+    expect(cardPaymentOffered({ paymentProvider: 'ypay' }, { kind: 'photo_shop', shopCardsOn: null })).toBe(false);
+    expect(cardPaymentOffered({ paymentProvider: 'offline' }, { kind: 'photo_shop', shopCardsOn: true })).toBe(false);
+    expect(cardPaymentOffered({ paymentProvider: 'ypay' }, { kind: 'photo_shop', shopCardsOn: true })).toBe(true);
   });
   it('a payment request follows the provider', () => {
-    expect(cardPaymentOffered('ypay')).toBe(true);
-    expect(cardPaymentOffered('takbull')).toBe(true);
-    expect(cardPaymentOffered('offline')).toBe(false);
-    expect(cardPaymentOffered(null)).toBe(false);
+    expect(cardPaymentOffered({ paymentProvider: 'ypay' })).toBe(true);
+    expect(cardPaymentOffered({ paymentProvider: 'takbull' })).toBe(true);
+    expect(cardPaymentOffered({ paymentProvider: 'offline' })).toBe(false);
+    expect(cardPaymentOffered({ paymentProvider: null })).toBe(false);
   });
 });
 

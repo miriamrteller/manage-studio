@@ -2,7 +2,7 @@ import { z } from "npm:zod@4.6.7";
 import { handleOptions, jsonResponse, internalError } from "../_shared/edge-runtime/cors.ts";
 import { createServiceClient } from "../_shared/edge-runtime/supabase.ts";
 import { createJobPaymentRequestCharge } from "../_shared/jobs/create-request-charge.ts";
-import { requestTakesCards } from "../_shared/payments/card-offered.ts";
+import { requestTakesCards, STUDIO_CARD_COLUMNS } from "../_shared/payments/card-offered.ts";
 import { loadJobPaymentRequestByToken } from "../_shared/jobs/load-request.ts";
 import { withMonitoring } from "../_shared/monitoring.ts";
 import { parseDiscountLines } from "../_shared/email-dist/classCharge.js";
@@ -57,7 +57,7 @@ Deno.serve(withMonitoring("job-payment-request-public", async (req) => {
 
     const { data: tenant } = await service
       .from("tenants")
-      .select("id, name, language_default, primary_color, accent_color, logo_url, payment_provider")
+      .select(`id, name, language_default, primary_color, accent_color, logo_url, ${STUDIO_CARD_COLUMNS}`)
       .eq("id", request.tenant_id)
       .single();
     if (!tenant) return jsonResponse({ error: "Studio not found" }, 404);
@@ -93,7 +93,7 @@ Deno.serve(withMonitoring("job-payment-request-public", async (req) => {
       },
       paymentProvider: tenant.payment_provider,
       /** False when the studio takes no card here (cardPaymentOffered): pay the studio directly. */
-      onlinePaymentAvailable: await requestTakesCards(service, request, tenant.payment_provider as string | null),
+      onlinePaymentAvailable: await requestTakesCards(service, request, tenant),
     };
 
     if (body.action === "get" || body.action === "status") {
