@@ -101,7 +101,8 @@ AS $$
 DECLARE
   v_source UUID;
 BEGIN
-  v_source := CASE WHEN TG_TABLE_NAME = 'people' THEN NEW.came_from_source_id ELSE NEW.source_id END;
+  -- people.came_from_source_id or leads.source_id (a record has only its own table's fields).
+  v_source := (to_jsonb(NEW) ->> CASE WHEN TG_TABLE_NAME = 'people' THEN 'came_from_source_id' ELSE 'source_id' END)::uuid;
   IF v_source IS NOT NULL AND NOT EXISTS (
     SELECT 1 FROM client_sources s WHERE s.id = v_source AND s.tenant_id = NEW.tenant_id AND s.name IS NOT NULL
   ) THEN
