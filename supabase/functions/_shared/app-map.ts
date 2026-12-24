@@ -7515,6 +7515,9 @@ export const APP_PAGES: Record<string, AppPage> = {
     "part": "Pay direct choice",
     "shared": true,
     "en": [
+     "The studio records your payment once it arrives.",
+     "Send a different screenshot",
+     "Choose a different way",
      "Or pay the studio directly",
      "Pay the studio directly",
      "How will you pay?",
@@ -7523,13 +7526,14 @@ export const APP_PAGES: Record<string, AppPage> = {
      "Bank transfer:",
      "Payment screenshot sent on …. The studio will check it.",
      "Once you have paid, please send a screenshot of your payment.",
-     "Send a different screenshot",
      "Send payment screenshot",
      "Thank you. The studio knows you will ….",
-     "Confirm: I'll pay this way",
-     "The studio records your payment once it arrives."
+     "Confirm: I'll pay this way"
     ],
     "he": [
+     "הסטודיו רושם את התשלום כשהוא מגיע.",
+     "שליחת צילום מסך אחר",
+     "בחירת דרך תשלום אחרת",
      "או תשלום ישירות לסטודיו",
      "תשלום ישירות לסטודיו",
      "איך תרצו לשלם?",
@@ -7538,11 +7542,9 @@ export const APP_PAGES: Record<string, AppPage> = {
      "בהעברה בנקאית:",
      "צילום המסך של התשלום נשלח ב-…. הסטודיו יבדוק אותו.",
      "אחרי התשלום, צריך לשלוח צילום מסך של התשלום.",
-     "שליחת צילום מסך אחר",
      "שליחת צילום מסך של התשלום",
      "תודה! הסטודיו יודע שבחרת: ….",
-     "אישור: אשלם בדרך הזאת",
-     "הסטודיו רושם את התשלום כשהוא מגיע."
+     "אישור: אשלם בדרך הזאת"
     ]
    }
   ]
@@ -13517,6 +13519,10 @@ export const APP_PAGES: Record<string, AppPage> = {
     "en": [
      "Back to my photos",
      "We couldn't find this order. Please open it from your account.",
+     "Something went wrong. Please try again.",
+     "When the studio has your payment, they prepare your photos and email you a download link.",
+     "Send a different screenshot",
+     "Choose a different way",
      "Pay for your order",
      "The studio has recorded your payment. Thank you.",
      "How will you pay?",
@@ -13527,17 +13533,18 @@ export const APP_PAGES: Record<string, AppPage> = {
      "Send a screenshot of your payment",
      "Payment screenshot sent on …. The studio will check it.",
      "Once you have paid, please send a screenshot of your payment.",
-     "Send a different screenshot",
      "Send payment screenshot",
      "Thank you. The studio knows you will ….",
      "Confirm: I'll pay this way",
-     "Something went wrong. Please try again.",
-     "Pay by card instead",
-     "When the studio has your payment, they prepare your photos and email you a download link."
+     "Pay by card instead"
     ],
     "he": [
      "חזרה לתמונות שלי",
      "לא מצאנו את ההזמנה. אפשר לפתוח אותה מהחשבון שלך.",
+     "משהו השתבש. נסו שוב.",
+     "כשהסטודיו יקבל את התשלום, הוא יכין את התמונות וישלח לך במייל קישור להורדה.",
+     "שליחת צילום מסך אחר",
+     "בחירת דרך תשלום אחרת",
      "תשלום על ההזמנה",
      "הסטודיו רשם את התשלום. תודה!",
      "איך תרצו לשלם?",
@@ -13548,12 +13555,9 @@ export const APP_PAGES: Record<string, AppPage> = {
      "שליחת צילום מסך של התשלום",
      "צילום המסך של התשלום נשלח ב-…. הסטודיו יבדוק אותו.",
      "אחרי התשלום, צריך לשלוח צילום מסך של התשלום.",
-     "שליחת צילום מסך אחר",
      "תודה! הסטודיו יודע שבחרת: ….",
      "אישור: אשלם בדרך הזאת",
-     "משהו השתבש. נסו שוב.",
-     "לתשלום בכרטיס במקום",
-     "כשהסטודיו יקבל את התשלום, הוא יכין את התמונות וישלח לך במייל קישור להורדה."
+     "לתשלום בכרטיס במקום"
     ]
    },
    {
@@ -14417,6 +14421,9 @@ export const APP_PAGES: Record<string, AppPage> = {
     "part": "Pay direct choice",
     "shared": true,
     "en": [
+     "The studio records your payment once it arrives.",
+     "Send a different screenshot",
+     "Choose a different way",
      "Or pay the studio directly",
      "Pay the studio directly",
      "How will you pay?",
@@ -14425,13 +14432,14 @@ export const APP_PAGES: Record<string, AppPage> = {
      "Bank transfer:",
      "Payment screenshot sent on …. The studio will check it.",
      "Once you have paid, please send a screenshot of your payment.",
-     "Send a different screenshot",
      "Send payment screenshot",
      "Thank you. The studio knows you will ….",
-     "Confirm: I'll pay this way",
-     "The studio records your payment once it arrives."
+     "Confirm: I'll pay this way"
     ],
     "he": [
+     "הסטודיו רושם את התשלום כשהוא מגיע.",
+     "שליחת צילום מסך אחר",
+     "בחירת דרך תשלום אחרת",
      "או תשלום ישירות לסטודיו",
      "תשלום ישירות לסטודיו",
      "איך תרצו לשלם?",
@@ -14440,11 +14448,9 @@ export const APP_PAGES: Record<string, AppPage> = {
      "בהעברה בנקאית:",
      "צילום המסך של התשלום נשלח ב-…. הסטודיו יבדוק אותו.",
      "אחרי התשלום, צריך לשלוח צילום מסך של התשלום.",
-     "שליחת צילום מסך אחר",
      "שליחת צילום מסך של התשלום",
      "תודה! הסטודיו יודע שבחרת: ….",
-     "אישור: אשלם בדרך הזאת",
-     "הסטודיו רושם את התשלום כשהוא מגיע."
+     "אישור: אשלם בדרך הזאת"
     ]
    },
    {
@@ -15021,6 +15027,9 @@ export const APP_PAGES: Record<string, AppPage> = {
     "part": "Pay direct choice",
     "shared": true,
     "en": [
+     "The studio records your payment once it arrives.",
+     "Send a different screenshot",
+     "Choose a different way",
      "Or pay the studio directly",
      "Pay the studio directly",
      "How will you pay?",
@@ -15029,13 +15038,14 @@ export const APP_PAGES: Record<string, AppPage> = {
      "Bank transfer:",
      "Payment screenshot sent on …. The studio will check it.",
      "Once you have paid, please send a screenshot of your payment.",
-     "Send a different screenshot",
      "Send payment screenshot",
      "Thank you. The studio knows you will ….",
-     "Confirm: I'll pay this way",
-     "The studio records your payment once it arrives."
+     "Confirm: I'll pay this way"
     ],
     "he": [
+     "הסטודיו רושם את התשלום כשהוא מגיע.",
+     "שליחת צילום מסך אחר",
+     "בחירת דרך תשלום אחרת",
      "או תשלום ישירות לסטודיו",
      "תשלום ישירות לסטודיו",
      "סכום: …",
@@ -15043,11 +15053,9 @@ export const APP_PAGES: Record<string, AppPage> = {
      "בהעברה בנקאית:",
      "צילום המסך של התשלום נשלח ב-…. הסטודיו יבדוק אותו.",
      "אחרי התשלום, צריך לשלוח צילום מסך של התשלום.",
-     "שליחת צילום מסך אחר",
      "שליחת צילום מסך של התשלום",
      "תודה! הסטודיו יודע שבחרת: ….",
-     "אישור: אשלם בדרך הזאת",
-     "הסטודיו רושם את התשלום כשהוא מגיע."
+     "אישור: אשלם בדרך הזאת"
     ]
    },
    {
@@ -15721,6 +15729,10 @@ export const APP_PAGES: Record<string, AppPage> = {
     "part": "Pay direct choice",
     "shared": true,
     "en": [
+     "The studio records your payment once it arrives.",
+     "Send a different screenshot",
+     "Choose a different way",
+     "Something went wrong. Please try again.",
      "Or pay the studio directly",
      "Pay the studio directly",
      "How will you pay?",
@@ -15729,14 +15741,15 @@ export const APP_PAGES: Record<string, AppPage> = {
      "Bank transfer:",
      "Payment screenshot sent on …. The studio will check it.",
      "Once you have paid, please send a screenshot of your payment.",
-     "Send a different screenshot",
      "Send payment screenshot",
      "Thank you. The studio knows you will ….",
-     "Confirm: I'll pay this way",
-     "Something went wrong. Please try again.",
-     "The studio records your payment once it arrives."
+     "Confirm: I'll pay this way"
     ],
     "he": [
+     "הסטודיו רושם את התשלום כשהוא מגיע.",
+     "שליחת צילום מסך אחר",
+     "בחירת דרך תשלום אחרת",
+     "משהו השתבש. נסו שוב.",
      "או תשלום ישירות לסטודיו",
      "תשלום ישירות לסטודיו",
      "איך תרצו לשלם?",
@@ -15745,12 +15758,9 @@ export const APP_PAGES: Record<string, AppPage> = {
      "בהעברה בנקאית:",
      "צילום המסך של התשלום נשלח ב-…. הסטודיו יבדוק אותו.",
      "אחרי התשלום, צריך לשלוח צילום מסך של התשלום.",
-     "שליחת צילום מסך אחר",
      "שליחת צילום מסך של התשלום",
      "תודה! הסטודיו יודע שבחרת: ….",
-     "אישור: אשלם בדרך הזאת",
-     "משהו השתבש. נסו שוב.",
-     "הסטודיו רושם את התשלום כשהוא מגיע."
+     "אישור: אשלם בדרך הזאת"
     ]
    },
    {
@@ -15798,6 +15808,10 @@ export const APP_PAGES: Record<string, AppPage> = {
     "en": [
      "Back to my photos",
      "We couldn't find this order. Please open it from your account.",
+     "Something went wrong. Please try again.",
+     "When the studio has your payment, they prepare your photos and email you a download link.",
+     "Send a different screenshot",
+     "Choose a different way",
      "Pay for your order",
      "The studio has recorded your payment. Thank you.",
      "How will you pay?",
@@ -15808,17 +15822,18 @@ export const APP_PAGES: Record<string, AppPage> = {
      "Send a screenshot of your payment",
      "Payment screenshot sent on …. The studio will check it.",
      "Once you have paid, please send a screenshot of your payment.",
-     "Send a different screenshot",
      "Send payment screenshot",
      "Thank you. The studio knows you will ….",
      "Confirm: I'll pay this way",
-     "Something went wrong. Please try again.",
-     "Pay by card instead",
-     "When the studio has your payment, they prepare your photos and email you a download link."
+     "Pay by card instead"
     ],
     "he": [
      "חזרה לתמונות שלי",
      "לא מצאנו את ההזמנה. אפשר לפתוח אותה מהחשבון שלך.",
+     "משהו השתבש. נסו שוב.",
+     "כשהסטודיו יקבל את התשלום, הוא יכין את התמונות וישלח לך במייל קישור להורדה.",
+     "שליחת צילום מסך אחר",
+     "בחירת דרך תשלום אחרת",
      "תשלום על ההזמנה",
      "הסטודיו רשם את התשלום. תודה!",
      "איך תרצו לשלם?",
@@ -15829,12 +15844,9 @@ export const APP_PAGES: Record<string, AppPage> = {
      "שליחת צילום מסך של התשלום",
      "צילום המסך של התשלום נשלח ב-…. הסטודיו יבדוק אותו.",
      "אחרי התשלום, צריך לשלוח צילום מסך של התשלום.",
-     "שליחת צילום מסך אחר",
      "תודה! הסטודיו יודע שבחרת: ….",
      "אישור: אשלם בדרך הזאת",
-     "משהו השתבש. נסו שוב.",
-     "לתשלום בכרטיס במקום",
-     "כשהסטודיו יקבל את התשלום, הוא יכין את התמונות וישלח לך במייל קישור להורדה."
+     "לתשלום בכרטיס במקום"
     ]
    },
    {
