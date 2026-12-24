@@ -14372,6 +14372,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "Change family",
      "Guardian / parent details",
      "No existing family for this email — enter guardian details below.",
+     "Please fill in your child's name and date of birth first.",
      "Student details",
      "Date of Birth"
     ],
@@ -14383,6 +14384,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "החלף משפחה",
      "פרטי הורה / אפוטרופוס",
      "לא נמצאה משפחה עם הכתובת הזו. הזינו את פרטי ההורה למטה.",
+     "נא למלא קודם את שם הילד/ה ואת תאריך הלידה.",
      "פרטי תלמיד",
      "תאריך לידה"
     ]
@@ -14689,11 +14691,21 @@ export const APP_PAGES: Record<string, AppPage> = {
     "part": "Guest existing account prompt",
     "en": [
      "We found an account with this email. Sign in to select your children and continue enrolment.",
-     "Sign in"
+     "Sign in",
+     "Sent. Please check your email.",
+     "If … is the address we have for you, a link is on its way. Tap it to go straight to your payment. It can take a minute or two.",
+     "Welcome back! You've signed up with us before. We can email you a link that opens your payment straight away, with nothing to fill in again.",
+     "Sorry, we couldn't send it just now. Could you try again?",
+     "Email me my payment link"
     ],
     "he": [
      "מצאנו חשבון עם כתובת דוא\"ל זו. התחברו כדי לבחור את ילדיכם ולהמשיך בהרשמה.",
-     "התחברות"
+     "התחברות",
+     "נשלח. כדאי לבדוק את המייל.",
+     "אם … היא הכתובת שיש לנו, הקישור כבר בדרך. לחיצה עליו תוביל ישר לתשלום. זה יכול לקחת דקה או שתיים.",
+     "טוב לראות אתכם שוב! כבר נרשמתם אצלנו בעבר. נשלח לכם במייל קישור שפותח ישר את התשלום, בלי למלא שום דבר מחדש.",
+     "מצטערים, לא הצלחנו לשלוח כרגע. אפשר לנסות שוב?",
+     "שלחו לי קישור לתשלום"
     ]
    },
    {

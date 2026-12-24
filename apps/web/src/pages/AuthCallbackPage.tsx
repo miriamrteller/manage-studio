@@ -16,6 +16,8 @@ import {
 import { linkGuardianForEngagement, linkMyGuardianAccounts } from '@/features/enrolment/linkAuthUser';
 import { hasParentRole } from '@/lib/parentRoles';
 import { CLIENT_PORTAL_PATH } from '@shared/appPaths';
+import { goToOwnStudioIfElsewhere } from '@/lib/ownStudio';
+import { openStudioSignedIn } from '@/features/self-serve/selfServeSignup';
 
 import { queryKeys } from '@/lib/queryKeys';
 import { sessionStore } from '@/lib/browserStorage';
@@ -28,6 +30,7 @@ export default function AuthCallbackPage() {
   const tenant = useTenant();
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [sessionReady, setSessionReady] = useState(false);
+  const [openingOwnStudio, setOpeningOwnStudio] = useState(false);
   const callbackUrlRef = useRef(captureAuthCallbackUrl());
   // The callback runs once; it navigates through a ref so it never re-runs (a link verifies only once).
   const navigateRef = useRef(navigate);
@@ -74,6 +77,8 @@ export default function AuthCallbackPage() {
       ? t('errors.invalid_callback')
       : errorMessage === 'user_not_found'
         ? t('errors.user_not_found')
+        : errorMessage === 'wrong_studio'
+          ? t('pages.login.wrong_studio')
         : errorMessage
           ? resolveAuthErrorMessage(errorMessage, t, 'errors.session_exchange_failed')
           : null;
@@ -102,23 +107,29 @@ export default function AuthCallbackPage() {
       return;
     }
 
-    // Guest pending waiver: redirect before checking user profile.
-    // EnrolCompletePage handles account linking for brand-new users.
-    const callbackSearch = new URLSearchParams(callbackUrlRef.current.search);
-    const pendingWaiverEngagementId = callbackSearch.get('pendingWaiverEngagementId');
-    if (pendingWaiverEngagementId && session?.user) {
-      navigate(`/enrol/complete?engagementId=${encodeURIComponent(pendingWaiverEngagementId)}`, {
-        replace: true,
-      });
-      return;
-    }
-
-    if (!user) {
-      setErrorMessage('user_not_found');
-      return;
-    }
-
     const linkPortal = async () => {
+      // A login that belongs to another studio: open that studio, signed in, instead of this
+      // studio's sign-in page again and again (bug 24 Dec 2026). Same rule as useLogin.
+      const where = await goToOwnStudioIfElsewhere(async (own) => {
+        setOpeningOwnStudio(true);
+        await openStudioSignedIn(own);
+      });
+      if (where === 'opening_own_studio') return;
+      if (where === 'unknown_studio') {
+        setErrorMessage('wrong_studio');
+        return;
+      }
+
+      // Guest pending waiver: EnrolCompletePage handles account linking for brand-new users.
+      const callbackSearch = new URLSearchParams(callbackUrlRef.current.search);
+      const pendingWaiverEngagementId = callbackSearch.get('pendingWaiverEngagementId');
+      if (pendingWaiverEngagementId) {
+        navigate(`/enrol/complete?engagementId=${encodeURIComponent(pendingWaiverEngagementId)}`, {
+          replace: true,
+        });
+        return;
+      }
+
       // Connect this login to any family account that carries its verified email, so a
       // parent who enrolled as a guest finds their family on first sign-in. Never blocks sign-in.
       try {
@@ -257,7 +268,9 @@ export default function AuthCallbackPage() {
         <h1 className="text-xl font-semibold text-gray-800 mb-2">
           {t('auth.signing_you_in')}
         </h1>
-        <p className="text-gray-600">{t('auth.setting_up_access')}</p>
+        <p className="text-gray-600">
+          {openingOwnStudio ? t('pages.login.opening_own_studio') : t('auth.setting_up_access')}
+        </p>
       </div>
     </div>
   );
