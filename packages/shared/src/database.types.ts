@@ -1312,6 +1312,42 @@ export type Database = {
           },
         ]
       }
+      client_known_names: {
+        Row: {
+          created_at: string
+          name_key: string
+          person_id: string
+          tenant_id: string
+        }
+        Insert: {
+          created_at?: string
+          name_key: string
+          person_id: string
+          tenant_id: string
+        }
+        Update: {
+          created_at?: string
+          name_key?: string
+          person_id?: string
+          tenant_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "client_known_names_person_id_fkey"
+            columns: ["person_id"]
+            isOneToOne: false
+            referencedRelation: "people"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "client_known_names_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "tenants"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       client_payment_proofs: {
         Row: {
           created_at: string
@@ -8779,6 +8815,7 @@ export type Database = {
         Returns: undefined
       }
       release_stale_shop_orders: { Args: never; Returns: number }
+      remember_client_names: { Args: { p_names: Json }; Returns: number }
       remove_health_fund_visit: {
         Args: { p_visit_id: string }
         Returns: undefined

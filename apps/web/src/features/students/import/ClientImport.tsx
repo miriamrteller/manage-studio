@@ -22,6 +22,7 @@ import { takeClientImportFile } from './clientImportHandoff';
 import {
   ClientImportService,
   ClientImportStoppedError,
+  knownNamePairs,
   type ClientImportResult,
   type ClientMatch,
 } from './clientImportService';
@@ -253,6 +254,10 @@ export function ClientImport() {
           },
           (done, total) => setSaveProgress({ done, total }),
         );
+        // Fuller names from the sheet help link old payments. Extra only: never stops the import.
+        await ClientImportService.rememberNames(knownNamePairs(built!.clients, matchesQuery.data ?? [])).catch(
+          () => 0,
+        );
         return { res, sent };
       } finally {
         setSaveProgress(null);
@@ -275,6 +280,7 @@ export function ClientImport() {
       void queryClient.invalidateQueries({ queryKey: queryKeys.clientSources() });
       void queryClient.invalidateQueries({ queryKey: queryKeys.clientCameFrom() });
       void queryClient.invalidateQueries({ queryKey: queryKeys.clientsSentBy() });
+      void queryClient.invalidateQueries({ queryKey: queryKeys.importedIncome() });
     },
   });
 

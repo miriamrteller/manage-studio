@@ -3311,6 +3311,9 @@ export const APP_PAGES: Record<string, AppPage> = {
      "Client for …",
      "No client",
      "Is this …?",
+     "This payment",
+     "Your client",
+     "No email saved",
      "Yes, please link",
      "Sorry, we couldn't save the client. Please try again.",
      "Client"
@@ -3333,6 +3336,9 @@ export const APP_PAGES: Record<string, AppPage> = {
      "הלקוח של …",
      "בלי לקוח",
      "האם זה …?",
+     "התשלום הזה",
+     "הלקוח/ה שלך",
+     "אין אימייל שמור",
      "כן, לקשר בבקשה",
      "סליחה, לא הצלחנו לשמור את הלקוח. אפשר לנסות שוב.",
      "לקוח"

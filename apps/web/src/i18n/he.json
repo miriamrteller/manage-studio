@@ -3629,7 +3629,10 @@
         "client_confirm": "כן, לקשר בבקשה",
         "client_saved_rows_one": "נשמר.",
         "client_saved_rows_two": "נשמר לשני התשלומים של המשלם הזה.",
-        "client_saved_rows_other": "נשמר לכל {{count}} התשלומים של המשלם הזה."
+        "client_saved_rows_other": "נשמר לכל {{count}} התשלומים של המשלם הזה.",
+        "suggest_payment": "התשלום הזה",
+        "suggest_client": "הלקוח/ה שלך",
+        "suggest_no_email": "אין אימייל שמור"
       },
       "looks_like_clients": "בגיליון יש שמות אבל אין תאריכים או סכומים, כך שזו כנראה רשימת לקוחות. לייבא אותו כלקוחות? לא צריך לבחור את הקובץ שוב.",
       "import_as_clients": "ייבוא כלקוחות"
