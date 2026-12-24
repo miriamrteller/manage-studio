@@ -52,7 +52,7 @@ describe('MockTranzilaPaymentProvider', () => {
   };
 
   it('returns a hosted redirect and defers to the webhook', async () => {
-    const result = await new MockTranzilaPaymentProvider(service).createCharge({
+    const result = await new MockTranzilaPaymentProvider(service).createCharge({ lineItem: { name: 'Ballet' },
       amountMinor: 35000,
       currency: 'ILS',
       idempotencyKey: 'idem-1',

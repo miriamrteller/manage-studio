@@ -30,10 +30,13 @@ const PAYMENT_DOCUMENTED = 'pay-documented';
 describe('runCheckMissingDocuments', () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    // The studio email links to the payment on the studio's own address.
+    vi.stubEnv('APP_ROOT_DOMAIN', 'opalswift.com');
   });
 
   afterEach(() => {
     vi.restoreAllMocks();
+    vi.unstubAllEnvs();
   });
 
   function missingScenario(notIssued: boolean) {
