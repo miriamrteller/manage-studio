@@ -30,6 +30,7 @@ import {
 import { readSpreadsheet, SpreadsheetError, type SheetData } from './readSpreadsheet';
 import { FinanceImportService, type ImportResult } from './financeImportService';
 import { ImportedReceipts } from './ImportedReceipts';
+import { StillToDo } from './StillToDo';
 import { handToClientImport } from '@/features/students/import/clientImportHandoff';
 import { friendlyError } from '@/lib/userError';
 import { studioDate } from '@shared/studioTime';
@@ -192,6 +193,7 @@ export function FinanceImport() {
         fileFingerprint,
         mapping: Object.fromEntries(columns.map((c) => [c.header, c.field])),
         rows: built!.rows,
+        waiting: built!.waiting,
       }),
     onSuccess: (res) => {
       setResult(res);
@@ -213,6 +215,7 @@ export function FinanceImport() {
     void queryClient.invalidateQueries({ queryKey: queryKeys.expenses(tenant?.id) });
     void queryClient.invalidateQueries({ queryKey: queryKeys.financeSummary() });
     void queryClient.invalidateQueries({ queryKey: queryKeys.importedIncome(tenant?.id) });
+    void queryClient.invalidateQueries({ queryKey: queryKeys.importWaitingRows(tenant?.id) });
   }
 
   const setField = (index: number, field: FieldKey) => {
@@ -227,7 +230,7 @@ export function FinanceImport() {
   };
 
   const money = (minor: number) => formatCurrency(minor, currency, i18n.language);
-  const totalRows = built ? built.rows.length : 0;
+  const totalRows = built ? built.rows.length + built.waiting.length : 0;
 
   return (
     <div className="space-y-8">
@@ -469,19 +472,10 @@ export function FinanceImport() {
               )}
               {built.leftOut > 0 && <li>{t('finance.import.preview_left_out', { count: built.leftOut })}</li>}
             </ul>
-            {built.problems.length > 0 && (
-              <details className="rounded border border-amber-200 bg-amber-50 p-3 text-sm text-amber-900">
-                <summary className="cursor-pointer">
-                  {t('finance.import.problems_summary', { count: built.problems.length })}
-                </summary>
-                <ul className="mt-2 space-y-0.5">
-                  {built.problems.slice(0, 50).map((p) => (
-                    <li key={p.rowNumber}>
-                      {t('finance.import.problem_row', { row: p.rowNumber, reason: t(`finance.import.problem.${p.code}`) })}
-                    </li>
-                  ))}
-                </ul>
-              </details>
+            {built.waiting.length > 0 && (
+              <p className="rounded border border-amber-200 bg-amber-50 p-3 text-sm text-amber-900" role="note">
+                {t('finance.import.preview_waiting', { count: built.waiting.length })}
+              </p>
             )}
             {importMutation.error && (
               <div className="alert-error" role="alert">
@@ -510,6 +504,7 @@ export function FinanceImport() {
             {result.receipts_matched > 0 && <li>{t('finance.import.done_receipts', { count: result.receipts_matched })}</li>}
             {result.new_categories > 0 && <li>{t('finance.import.done_categories', { count: result.new_categories })}</li>}
             {result.skipped > 0 && <li>{t('finance.import.done_skipped', { count: result.skipped })}</li>}
+            {(result.waiting ?? 0) > 0 && <li>{t('finance.import.done_waiting', { count: result.waiting })}</li>}
           </ul>
           <div className="flex flex-wrap gap-2">
             <Link to="/admin/finance?period=year_current" className="text-sm font-medium text-primary underline">
@@ -518,6 +513,8 @@ export function FinanceImport() {
           </div>
         </section>
       )}
+
+      <StillToDo />
 
       <ImportedReceipts />
 

@@ -2986,7 +2986,6 @@ export const APP_PAGES: Record<string, AppPage> = {
      "Category",
      "No expenses match your filters.",
      "Expenses list",
-     "Date",
      "Description",
      "Total",
      "VAT",
@@ -3005,7 +3004,6 @@ export const APP_PAGES: Record<string, AppPage> = {
      "קטגוריה",
      "אין הוצאות התואמות לסינון.",
      "רשימת הוצאות",
-     "תאריך",
      "תיאור",
      "סה״כ",
      "מע״מ",
@@ -3189,7 +3187,6 @@ export const APP_PAGES: Record<string, AppPage> = {
      "Day first (31/12/2025)",
      "Month first (12/31/2025)",
      "Ready to import",
-     "Row …: …",
      "The import didn't go through, and nothing was saved: …",
      "Imported",
      "See this year's profit",
@@ -3235,7 +3232,6 @@ export const APP_PAGES: Record<string, AppPage> = {
      "יום קודם (31/12/2025)",
      "חודש קודם (12/31/2025)",
      "מוכן לייבוא",
-     "שורה …: …",
      "הייבוא לא הצליח ושום דבר לא נשמר: …",
      "הייבוא הסתיים",
      "לרווח של השנה",
@@ -3293,6 +3289,35 @@ export const APP_PAGES: Record<string, AppPage> = {
      "כן, לקשר בבקשה",
      "סליחה, לא הצלחנו לשמור את הלקוח. אפשר לנסות שוב.",
      "לקוח"
+    ]
+   },
+   {
+    "part": "Still to do",
+    "en": [
+     "These rows from your sheets need one more detail. Could you fill them in whenever suits you? Until then they aren't counted in your totals.",
+     "Income or expense, for all ticked",
+     "Same date for all ticked",
+     "Same amount for all ticked",
+     "Use for the ticked rows",
+     "…, row …",
+     "the date in the sheet is after today",
+     "Is this income or an expense?",
+     "Amount",
+     "Leave it out",
+     "Please choose"
+    ],
+    "he": [
+     "בשורות האלה מהגיליונות שלכם חסר עוד פרט אחד. תוכלו להשלים אותו מתי שנוח לכם? עד אז הן לא נספרות בסיכומים.",
+     "הכנסה או הוצאה, לכל המסומנות",
+     "אותו תאריך לכל המסומנות",
+     "אותו סכום לכל המסומנות",
+     "להחיל על המסומנות",
+     "…, שורה …",
+     "התאריך בגיליון אחרי היום",
+     "זו הכנסה או הוצאה?",
+     "סכום",
+     "לא לייבא אותה",
+     "בחרו בבקשה"
     ]
    }
   ]
@@ -3633,7 +3658,6 @@ export const APP_PAGES: Record<string, AppPage> = {
     "part": "Payments log table",
     "en": [
      "Payments transaction log",
-     "Date",
      "Payer",
      "Total",
      "Document",
@@ -3643,7 +3667,6 @@ export const APP_PAGES: Record<string, AppPage> = {
     ],
     "he": [
      "יומן תשלומים",
-     "תאריך",
      "משלם",
      "סה״כ",
      "מסמך",
@@ -7528,11 +7551,9 @@ export const APP_PAGES: Record<string, AppPage> = {
    {
     "part": "Notification log table",
     "en": [
-     "Date",
      "View"
     ],
     "he": [
-     "תאריך",
      "צפייה"
     ]
    },
@@ -9847,7 +9868,6 @@ export const APP_PAGES: Record<string, AppPage> = {
      "When the OpalSwift platform team opens or changes your studio's data (for example, for support), it is recorded here. Records are kept for 2 years and cannot b…",
      "Something went wrong. Please try again.",
      "No access by OpalSwift has been recorded.",
-     "Date",
      "Type",
      "Area",
      "Changed",
@@ -9858,7 +9878,6 @@ export const APP_PAGES: Record<string, AppPage> = {
      "כשצוות הפלטפורמה של OpalSwift פותח או משנה מידע של הסטודיו (למשל לצורך תמיכה), הדבר נרשם כאן. הרישומים נשמרים שנתיים ואי אפשר לערוך או למחוק אותם.",
      "משהו השתבש. נסו שוב.",
      "לא נרשמה גישה של OpalSwift.",
-     "תאריך",
      "סוג",
      "תחום",
      "שינוי",
@@ -11561,7 +11580,6 @@ export const APP_PAGES: Record<string, AppPage> = {
      "Enrol someone else",
      "Payment history",
      "No payments yet.",
-     "Date",
      "Amount",
      "Invoice",
      "Consents",
@@ -11590,7 +11608,6 @@ export const APP_PAGES: Record<string, AppPage> = {
      "רישום של מישהו אחר",
      "היסטוריית תשלומים",
      "אין תשלומים עדיין.",
-     "תאריך",
      "סכום",
      "חשבונית",
      "הסכמות",
@@ -12671,8 +12688,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "Action required: sign your form",
      "A link to sign your form has been sent to …. Click the link to complete your enrolment.",
      "Your spot is reserved but you may NOT attend class until the form is signed. Classes missed while your form is pending are not eligible for refund, credit, or …",
-     "We will email … with a link to access your family portal.",
-     "Date"
+     "We will email … with a link to access your family portal."
     ],
     "he": [
      "ההרשמה הושלמה",
@@ -12686,8 +12702,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "פעולה נדרשת: חתמו על הטופס",
      "קישור לחתימה על הטופס נשלח לכתובת …. לחצו על הקישור כדי להשלים את ההרשמה.",
      "מקומך שמור אך אינך רשאי/ת להשתתף בשיעור עד שהטופס ייחתם. שיעורים שנפספסו בזמן שהטופס ממתין אינם זכאים להחזר, זיכוי או שיעור פיצוי. אם הטופס לא ייחתם תוך 7 ימים…",
-     "נשלח קישור לפורטל המשפחה לכתובת ….",
-     "תאריך"
+     "נשלח קישור לפורטל המשפחה לכתובת …."
     ]
    },
    {
