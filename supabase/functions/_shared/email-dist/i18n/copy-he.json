@@ -266,6 +266,21 @@
         "intro": "קיבלנו את התשלום שלך על סך {amount}. תודה!",
         "no_link": "המסמך זמין באזור האישי שלך."
     },
+    "payment_document_admin": {
+        "subject_client": "התקבל תשלום: {amount} מאת {client}",
+        "subject": "התקבל תשלום: {amount}",
+        "intro_client_what": "התקבל תשלום של {amount} מאת {client} עבור {what}.",
+        "intro_client": "התקבל תשלום של {amount} מאת {client}.",
+        "intro_what": "התקבל תשלום של {amount} עבור {what}.",
+        "intro": "התקבל תשלום של {amount}.",
+        "number_receipt": "מספר קבלה: {number}",
+        "number_invoice_receipt": "מספר חשבונית מס קבלה: {number}",
+        "number_document": "מספר מסמך: {number}",
+        "see_payment": "לצפייה בתשלום",
+        "open_receipt": "לצפייה בקבלה",
+        "open_invoice_receipt": "לצפייה בחשבונית מס קבלה",
+        "open_document": "לצפייה במסמך"
+    },
     "card_link": {
         "subject": "הוספת כרטיס לתשלום החודשי — {cls}",
         "intro": "כדי לשלם על {cls} של {student} בכרטיס בכל חודש, שלמו כאן על {month}. הכרטיס יישמר, והחודשים הבאים יחויבו בו אוטומטית.",
