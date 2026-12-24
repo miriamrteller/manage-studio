@@ -1,4 +1,5 @@
 import { useEffect, useId, useState } from 'react';
+import { PAY_WAYS_SETTINGS_PATH } from '@/features/settings/lib/settingsPaths';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/button';
@@ -31,7 +32,7 @@ export function setupRowHref(id: SetupRowId, _vertical?: string | null): string 
       return managePackagesPath(false);
     case 'payments':
     case 'connect_payments':
-      return '/admin/settings?tab=payment';
+      return PAY_WAYS_SETTINGS_PATH;
     case 'legal':
       return '/admin/settings?tab=legal';
     case 'leads':

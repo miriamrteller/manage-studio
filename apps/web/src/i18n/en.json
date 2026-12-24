@@ -4513,7 +4513,7 @@
       "title": "How parents pay",
       "switch_contact_support": "To change your payment provider, contact OpalSwift support.",
       "description": "Choose whether parents pay online or at the studio.",
-      "enabled_label": "Parents pay at the studio (cash or bank transfer)",
+      "enabled_label": "No card payments online: parents pay you directly",
       "enabled_hint": "No card form online. The place is reserved until you record the payment on the student. Unpaid places are released after 30 days.",
       "instructions_label": "Payment instructions shown to parents",
       "instructions_placeholder": "e.g. Bank Hapoalim, branch 123, account 456789. Or pay cash to the teacher at the first lesson.",
@@ -5073,6 +5073,9 @@
       "invalid_uses": "Enter a whole number above zero, or leave it empty.",
       "general_title": "How discounts add up",
       "general_intro": "Client discounts and coupon codes come off every kind of sale: bookings, packages, projects, the photo shop and the clothes shop. The client sees each discount before paying."
+    },
+    "pay_ways": {
+      "link_from_finance": "How clients can pay you"
     }
   },
   "accessibility": {

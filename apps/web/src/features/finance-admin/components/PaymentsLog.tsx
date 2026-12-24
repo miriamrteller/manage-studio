@@ -1,6 +1,7 @@
 import { useState, useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
-import { useNavigate } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
+import { PAY_WAYS_SETTINGS_PATH } from '@/features/settings/lib/settingsPaths';
 import { importPath } from '@/lib/importPath';
 import { useIsReleased } from '@/features/whats-new/useEarlyFeatures';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
@@ -89,7 +90,14 @@ export function PaymentsLog() {
   return (
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-3xl font-bold">{t('finance.payments.title')}</h1>
+        <div>
+          <h1 className="text-3xl font-bold">{t('finance.payments.title')}</h1>
+          {importHere && (
+            <Link to={PAY_WAYS_SETTINGS_PATH} className="text-sm font-medium underline">
+              {t('settings.pay_ways.link_from_finance')}
+            </Link>
+          )}
+        </div>
         <div className="flex flex-wrap gap-2">
           {/* Import here too, where people look for it (easy-to-find audit, 24 Dec 2026). */}
           {importHere && (
