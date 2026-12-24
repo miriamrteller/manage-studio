@@ -1,6 +1,7 @@
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
 import { useWorkModes } from '@/hooks/useWorkModes';
+import { useHasClassEnrolments } from '@/hooks/useHasClassEnrolments';
 import { Button } from '@/components/ui/button';
 import { OverviewStatsGrid } from './OverviewStatsGrid';
 import { QuickActionsRow } from './QuickActionsRow';
@@ -29,6 +30,10 @@ export const AdminOverviewSection = ({
   const { t } = useTranslation();
   const navigate = useNavigate();
   const { classes } = useWorkModes();
+  // Today's classes, with Classes ticked or while class enrolments are still open (owner, 24 Dec
+  // 2026: the same rule as Notifications). Studios without classes see their day in the Diary.
+  const hasClassEnrolments = useHasClassEnrolments(!classes);
+  const showTodaysClasses = classes || hasClassEnrolments || (overview?.today_classes?.length ?? 0) > 0;
 
   // No active season — distinct UI state, not a generic error. Seasons are part of Classes:
   // with Classes switched off there are none (the page is hidden), so show nothing instead.
@@ -91,16 +96,18 @@ export const AdminOverviewSection = ({
       {!isLoading && <QuickActionsRow />}
 
       {/* Today's classes */}
-      <section>
-        <h3 className="mb-3 text-base font-semibold text-gray-900">
-          {t('pages.admin.overview.todays_classes')}
-        </h3>
-        <TodaysClassesTable
-          classes={overview?.today_classes ?? []}
-          isLoading={isLoading}
-          onClassClick={(classId) => navigate(`/admin/people?class=${classId}`)}
-        />
-      </section>
+      {showTodaysClasses && (
+        <section>
+          <h3 className="mb-3 text-base font-semibold text-gray-900">
+            {t('pages.admin.overview.todays_classes')}
+          </h3>
+          <TodaysClassesTable
+            classes={overview?.today_classes ?? []}
+            isLoading={isLoading}
+            onClassClick={(classId) => navigate(`/admin/people?class=${classId}`)}
+          />
+        </section>
+      )}
     </div>
   );
 };

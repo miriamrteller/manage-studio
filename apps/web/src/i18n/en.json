@@ -90,6 +90,7 @@
   "person_search": {
     "label": "Search people",
     "placeholder": "Name, parent, email, phone, age, class…",
+    "placeholder_general": "Name, email, phone…",
     "empty": "No matching people found",
     "age": "Age {{age}}",
     "adult": "Adult",
@@ -535,6 +536,8 @@
         "suggest_all": "All {{count}} photos cost {{price}}, no more than your cart.",
         "terms": "Photos are sold as digital downloads. Once the studio sends your download link, the purchase can't be cancelled.",
         "pay": "Pay {{price}}",
+        "cart_empty": "Nothing chosen yet. Tap “{{add}}” under a photo to add it to your cart.",
+        "pick_first": "Please choose a photo first: tap “{{add}}” under the one you’d like.",
         "take_free": "Get these photos",
         "buy_all": "Buy all {{count}} photos for {{price}}",
         "ordered_free": "Done. The studio will send you a download link.",
@@ -558,8 +561,8 @@
           "product_not_found": "One of the prints you chose is no longer offered. Please refresh the page."
         },
         "link_opening": "Opening your photos…",
-        "link_expired": "This link has expired or doesn't work any more. Sign in with your email to see your photos, or ask the studio for a new link.",
         "link_sign_in": "Sign in",
+        "link_sent": "We've emailed you a new link. It opens your photos straight away.",
         "pay_how": "How will you pay?",
         "pay_card": "By card now",
         "pay_cash": "Pay the studio directly (cash, bank transfer or other)",
@@ -618,7 +621,9 @@
         "added": "Added ✓",
         "add_named": "Add {{name}}",
         "remove_one": "Remove one {{name}}",
-        "options_done": "Done"
+        "options_done": "Done",
+        "proof_waiting": "Waiting for your payment screenshot.",
+        "pay_and_send": "Pay {{price}} and send the screenshot"
       },
       "bookings_heading": "My bookings",
       "book_again": "Book a time",
@@ -679,6 +684,7 @@
       "needs_you": {
         "title": "Needs you",
         "nothing": "Nothing needs you right now. New enquiries, quotes and payments will show here.",
+        "nothing_general": "Nothing needs you right now. New enquiries and payments will show here.",
         "enrolments_to_review_one": "1 enrolment to review",
         "enrolments_to_review_other": "{{count}} enrolments to review",
         "enrolments_awaiting_payment_one": "1 enrolment waiting for payment",
@@ -828,7 +834,13 @@
       "signed_forms": "Signed forms",
       "no_signed_forms": "No signed forms yet.",
       "signed_on": "Signed {{date}}",
-      "contact_label": "Contact"
+      "contact_label": "Contact",
+      "enquiry_section": "Their enquiry",
+      "enquiry_no_text": "Enquiry",
+      "enquiry_open": "Open in Leads",
+      "emails_section": "Emails sent to them",
+      "email_no_subject": "Email",
+      "emails_all": "See every email sent"
     },
     "families": {
       "email_family": "Email this family",
@@ -852,6 +864,7 @@
       "leads": {
         "title": "Leads",
         "description": "Inquiries that are not enrolled yet — parties, trial classes, anything in the pipeline. Enrolled families live under Families.",
+        "description_general": "Enquiries that haven't become clients yet, and anything else still in the pipeline.",
         "add": "New lead",
         "email_all": "Email everyone on this list",
         "save": "Save lead",
@@ -876,6 +889,7 @@
         "channel_other": "Other",
         "interest": "Interested in",
         "interest_placeholder": "e.g. birthday party, trial class",
+        "interest_placeholder_general": "e.g. what they asked about",
         "note": "Note",
         "stage": "Stage",
         "stage_new": "New",
@@ -885,6 +899,7 @@
         "stage_trial_booked": "Trial booked",
         "stage_trial_done": "Trial done",
         "stage_won": "Won (enrolled)",
+        "stage_won_general": "Won (became a client)",
         "stage_lost": "Lost",
         "converted": "Converted",
         "last_contacted": "Last contacted",
@@ -904,6 +919,7 @@
         "child_birth_date": "Child's date of birth",
         "event_date": "Event date",
         "event_date_hint": "Event date from the enquiry: {{date}}",
+        "from_enquiry": "From the enquiry: {{what}}",
         "form_answers": "Form answers ({{count}})",
         "filter_answers": "Filter by form answer",
         "filter_question": "Question",
@@ -968,8 +984,10 @@
         "title_he": "Title in Hebrew",
         "intro_en": "Introduction in English",
         "intro_he": "Introduction in Hebrew",
+        "intro_general": "Make a form for one package, event or campaign, with its own link and QR code. Your general form at /inquire stays as it is.",
         "offering": "Class or package",
         "offering_none": "None (they choose)",
+        "offering_general": "Package or service",
         "ends_on": "Last day (optional)",
         "ends_on_hint": "After this day the page says the form is closed and links to your general form.",
         "ends_on_short": "open until {{date}}",
@@ -1126,10 +1144,12 @@
         "howto_google": "Add it to your Google Business profile: Edit profile → Contact → Website.",
         "howto_email": "Put it in your email signature, or send it to someone who asked.",
         "howto_sms": "Text it to someone who asked about classes.",
+        "howto_sms_general": "Text it to someone who asked about what you offer.",
         "howto_flyer": "Print the poster above; its QR code opens this link.",
         "website_title": "Have your own website?",
         "email_title": "Your lead email address",
-        "email_hint": "Forward enquiries here, or print it on flyers. Each email becomes a lead."
+        "email_hint": "Forward enquiries here, or print it on flyers. Each email becomes a lead.",
+        "edit_form": "Edit form"
       },
       "inquire": {
         "title": "Get in touch",
@@ -1151,7 +1171,8 @@
         "sent_title": "Thank you!",
         "sent_message": "We received your enquiry and will get back to you soon.",
         "error": "Something went wrong sending your enquiry. Please try again.",
-        "about_package": "About: {{name}}"
+        "about_package": "About: {{name}}",
+        "edit_this_form": "Edit this form"
       },
       "tabs": {
         "label": "Leads sections",
@@ -1159,6 +1180,7 @@
         "get_leads": "Lead forms",
         "more_title": "Forms and help",
         "forms_hint": "Make enquiry forms for different classes or events, each with its own link.",
+        "forms_hint_general": "Make enquiry forms for different packages or events, each with its own link.",
         "help_hint": "Step by step: where leads come from and what to do with them."
       },
       "trial": {
@@ -1189,7 +1211,7 @@
       "tab_compose": "Compose",
       "tab_reminders": "Automatic emails",
       "reminders": {
-        "title": "Automatic class emails",
+        "title": "Class reminders",
         "description": "Sent to enrolled families every morning, to the family's main contact, in their language.",
         "morning_label": "Morning-of reminder",
         "morning_hint": "On each class day: the time, where (the class's location) and what to wear.",
@@ -1211,7 +1233,7 @@
       "log_channel": "Channel",
       "log_status": "Status",
       "log_recipient": "Recipient",
-      "log_template": "Template",
+      "log_template": "Email",
       "log_date": "Date",
       "log_channel_all": "All channels",
       "log_channel_email": "Email",
@@ -1265,7 +1287,7 @@
       "preview_section_hint": "Everyone on the list is ticked. Untick anyone you want to skip, then send.",
       "preview_empty_state": "Choose who to send to and the list shows here.",
       "preview_button_update": "Refresh list",
-      "preview_validation_error": "Choose who should receive this email first (e.g. pick a level, class, or account).",
+      "preview_validation_error": "Choose who should receive this email first.",
       "preview_select_all": "Select all recipients",
       "preview_selected_count": "{{selected}} of {{total}} selected",
       "preview_count": "{{count}} recipients",
@@ -1288,8 +1310,6 @@
       "send_copy_sent": "A copy went to your email.",
       "error_generic": "Something went wrong. Please try again.",
       "standard_reminders": {
-        "title": "Reminders and confirmations",
-        "description": "Sent for you automatically, in your client's language. Switch off any you don't want, or change their words.",
         "appointment_reminder": "Appointment reminder",
         "appointment_reminder_hint": "The day before an appointment booked online, with the time, the place and a \"Change or cancel\" button. Not sent to inactive clients.",
         "most_paid_line": "\"Most families have already paid\"",
@@ -1308,7 +1328,19 @@
         "appointment_confirmation_hint": "Sent when an appointment is booked online.",
         "form_reminder": "Form reminders",
         "form_reminder_hint": "Sent 5 days and 2 days before the form deadline, while the form is still not signed."
-      }
+      },
+      "scope_offering": "By package or service",
+      "offering_label": "Package or service",
+      "scope_leads_hint_general": "Everyone on your Leads list who hasn't booked yet. Untick anyone you'd rather leave out.",
+      "groups": {
+        "title": "Reminders and confirmations",
+        "description": "Sent for you automatically, in your client's language. You only see the ones that fit how you work. Switch off any you don't want, or change their words.",
+        "classes": "Classes",
+        "appointments": "Appointments",
+        "projects": "Projects",
+        "payments": "Payments and forms"
+      },
+      "scope_leads_general": "Leads (not booked yet)"
     },
     "students": {
       "title": "Students",
@@ -1416,9 +1448,11 @@
       "secure_link_required": "This page requires a secure completion link. Open the full link from the email, or sign in to continue.",
       "admin_session_block": "This completion link is for the guardian. Sign out of the admin account or open the link in a private window.",
       "sign_out_and_continue": "Sign out and continue",
-      "error_recovery_help": "If this link has expired or was opened incorrectly, retry first. If it still fails, request a new completion link from the studio.",
+      "error_recovery_help": "Something went wrong opening this page. Please try again. If it still doesn't open, the studio can send you a new link.",
       "studio_title": "Confirm payment",
-      "studio_confirmed": "Payment confirmed. The enrolment is confirmed."
+      "studio_confirmed": "Payment confirmed. The enrolment is confirmed.",
+      "slow_link_help": "This is taking longer than usual. You can try again or reload the page.",
+      "reload_page": "Reload the page"
     },
     "billing": {
       "account_holder_name_label": "Account Holder Name",
@@ -1787,6 +1821,7 @@
         "scope_heading": "What to notify me about",
         "scope_desc": "Choose which topics you want updates for (still sent on your preferred channel).",
         "notify_offering_cancellation": "Class or appointment cancellations",
+        "notify_offering_cancellation_general": "Booking cancellations",
         "notify_payment_due": "Payment reminders",
         "notify_waitlist": "Waiting list offers",
         "notify_schedule_change": "Schedule changes",
@@ -1831,6 +1866,7 @@
       "promote_to_approved": "Mark as Approved",
       "promote_to_active": "Set as Active",
       "activate_confirm": "Setting this template as active will require all students to re-sign before their next enrolment. Continue?",
+      "activate_confirm_general": "Setting this template as active will ask everyone to sign again before their next booking. Continue?",
       "archive": "Archive",
       "evidence_title": "Signed forms",
       "export_csv": "Export CSV",
@@ -1839,6 +1875,7 @@
       "no_evidence": "No signed forms yet.",
       "no_evidence_filtered": "No forms match the current filters.",
       "v1_limit_note": "All active classes use the same form for now. Choosing a different form for each class is coming later.",
+      "v1_limit_note_general": "Everything you offer uses this same form for now. Choosing a different form for each is coming later.",
       "status_draft": "Draft",
       "status_approved": "Approved",
       "status_active": "Active",
@@ -2270,11 +2307,13 @@
           "failed": "the email did not go, please try again",
           "already_sent": "already had the gallery email"
         }
-      }
+      },
+      "galleries_to_send_only": "Showing only the galleries still to send.",
+      "show_all": "Show all",
+      "no_projects": "No projects yet"
     },
     "pay": {
       "wasDue": "Was due {{date}}",
-      "notFound": "This payment link is not valid.",
       "noPage": "The payment page didn't open. Please try again.",
       "payNow": "Pay now",
       "payWithBit": "Pay with Bit",
@@ -2423,7 +2462,6 @@
       "contract_to_follow": "The studio will send you the contract to sign.",
       "declined": "You declined this quote. Changed your mind? Just get in touch.",
       "expired": "This quote has expired. Get in touch and we will send you an updated one.",
-      "not_found": "This quote link is not valid.",
       "errors": {
         "expired": "This quote has expired.",
         "not_open": "This quote can no longer be accepted.",
@@ -2573,7 +2611,8 @@
       "to_do": "To do",
       "prices": "Set your price per photo",
       "private": "Add each project's photos on its project page. Its own prices and orders are there too.",
-      "shoots_link": "Go to Projects"
+      "shoots_link": "Go to Projects",
+      "galleries_link": "Galleries to send"
     },
     "orders": {
       "intro": "Every photo order from all your projects, newest first. Open the project to send the photos or record a cash payment.",
@@ -3297,7 +3336,8 @@
       "pick_time_on": "Pick a time on {{day}}",
       "quote_title": "Ask for a quote",
       "quote_hint": "Send a request for these and you will get a quote back.",
-      "ask_quote": "Ask for a quote"
+      "ask_quote": "Ask for a quote",
+      "package_gone": "This package isn't offered any more. You can still send the studio a message."
     },
     "appointments": {
       "title": "Appointments",
@@ -3408,7 +3448,7 @@
   },
   "finance": {
     "import": {
-      "nav_title": "Import a spreadsheet",
+      "nav_title": "Import",
       "title": "Import your income and expenses",
       "intro": "Bring in your own spreadsheet. OpalSwift reads the columns, matches the ones it knows, and keeps every other column under its own name.",
       "google_sheets_hint": "CSV or Excel (.xlsx). For a Google Sheet: File → Download → Microsoft Excel, then upload that file.",
@@ -3454,7 +3494,8 @@
       "kind": {
         "income": "Income",
         "expense": "Expense",
-        "skip": "Leave out"
+        "skip": "Leave out",
+        "later": "Decide later (Still to do)"
       },
       "rows_count_one": "{{count}} row",
       "rows_count_other": "{{count}} rows",
@@ -3484,15 +3525,42 @@
       "preview_expenses_other": "{{count}} expenses, {{total}}",
       "preview_left_out_one": "{{count}} row left out, as you chose",
       "preview_left_out_other": "{{count}} rows left out, as you chose",
-      "problems_summary_one": "{{count}} row can't be imported. Fix it in your sheet and import again, or carry on without it.",
-      "problems_summary_other": "{{count}} rows can't be imported. Fix them in your sheet and import again, or carry on without them.",
       "problem_row": "Row {{row}}: {{reason}}",
-      "problem": {
-        "no_date": "no date",
-        "no_amount": "no amount",
-        "zero_amount": "the amount is zero",
-        "future_date": "the date is in the future",
-        "no_type": "doesn't say if it's income or an expense"
+      "preview_waiting_one": "1 row needs a detail (a date, an amount, or whether it's income or an expense). That's fine: it comes in with your sheet's text and waits under \"Still to do\" below. It isn't counted until you fill it in.",
+      "preview_waiting_other": "{{count}} rows need a detail (a date, an amount, or whether it's income or an expense). That's fine: they come in with your sheet's text and wait under \"Still to do\" below. They aren't counted until you fill them in.",
+      "waiting": {
+        "title_one": "Still to do: 1 row",
+        "title_other": "Still to do: {{count}} rows",
+        "intro": "These rows from your sheets need one more detail. Could you fill them in whenever suits you? Until then they aren't counted in your totals.",
+        "count_date_one": "1 needs a date",
+        "count_date_other": "{{count}} need a date",
+        "count_amount_one": "1 needs an amount",
+        "count_amount_other": "{{count}} need an amount",
+        "count_type_one": "1 needs income or expense",
+        "count_type_other": "{{count}} need income or expense",
+        "ticked_one": "1 ticked",
+        "ticked_other": "{{count}} ticked",
+        "bulk_label_one": "Fill in 1 ticked row",
+        "bulk_label_other": "Fill in {{count}} ticked rows",
+        "same_type": "Income or expense, for all ticked",
+        "same_date": "Same date for all ticked",
+        "same_amount": "Same amount for all ticked",
+        "use_for_ticked": "Use for the ticked rows",
+        "save_ticked_one": "Save 1",
+        "save_ticked_other": "Save {{count}}",
+        "leave_out_ticked_one": "Leave 1 out",
+        "leave_out_ticked_other": "Leave {{count}} out",
+        "row_from": "{{source}}, row {{row}}",
+        "needs_date": "Needs a date",
+        "needs_amount": "Needs an amount",
+        "needs_type": "Income or expense?",
+        "future_date": "the date in the sheet is after today",
+        "type_label": "Is this income or an expense?",
+        "date_label": "Date",
+        "amount_label": "Amount",
+        "choose": "Please choose",
+        "save": "Save",
+        "leave_out": "Leave it out"
       },
       "import_button_one": "Import {{count}} row",
       "import_button_other": "Import {{count}} rows",
@@ -3507,6 +3575,8 @@
       "done_categories_other": "{{count}} new expense categories",
       "done_skipped_one": "{{count}} row was already here and was skipped",
       "done_skipped_other": "{{count}} rows were already here and were skipped",
+      "done_waiting_one": "1 row waits for a detail under \"Still to do\"",
+      "done_waiting_other": "{{count}} rows wait for a detail under \"Still to do\"",
       "see_profit": "See this year's profit",
       "history_title": "Past imports",
       "history_empty": "Nothing imported yet.",
@@ -3556,8 +3626,25 @@
         "on_its_way": "receipt on its way",
         "old_title_one": "1 payment with a receipt from your old system",
         "old_title_other": "{{count}} payments with a receipt from your old system",
-        "old_number": "receipt {{number}}"
-      }
+        "old_number": "receipt {{number}}",
+        "client": "Client",
+        "client_none": "No client",
+        "client_for": "Client for {{name}}",
+        "client_failed": "Sorry, we couldn't save the client. Please try again.",
+        "client_suggested": "Is this {{name}}?",
+        "client_confirm": "Yes, please link",
+        "client_saved_rows_one": "Saved.",
+        "client_saved_rows_other": "Saved for all {{count}} payments from this payer.",
+        "suggest_payment": "This payment",
+        "suggest_client": "Your client",
+        "suggest_no_email": "No email saved",
+        "summary_made_one": "1 receipt is being made.",
+        "summary_made_other": "{{count}} receipts are being made.",
+        "made_title_one": "1 receipt made",
+        "made_title_other": "{{count}} receipts made"
+      },
+      "looks_like_clients": "This sheet has names but no dates or amounts, so it looks like a client list. Would you like to import it as clients? You won't need to choose the file again.",
+      "import_as_clients": "Import as clients"
     },
     "no_document": {
       "send_label": "Email the payer a payment confirmation",
@@ -3611,6 +3698,7 @@
       "col_date": "Date",
       "col_payer": "Payer",
       "col_class": "Class",
+      "col_class_general": "What for",
       "col_pretax": "Pretax",
       "col_vat": "VAT",
       "col_total": "Total",
@@ -3621,6 +3709,7 @@
       "col_method": "Method",
       "col_document": "Document",
       "col_engagement": "Enrolment",
+      "col_engagement_general": "Booking",
       "filter_status": "Status",
       "filter_charge_type": "Payment reason",
       "filter_provider": "Provider",
@@ -3636,6 +3725,7 @@
     },
     "charge_type": {
       "initial": "Enrolment payment",
+      "initial_general": "Booking payment",
       "renewal": "Monthly renewal",
       "setup": "Setup fee",
       "adjustment": "Manual adjustment",
@@ -3709,6 +3799,7 @@
       "language": "File language",
       "lang_code": "en",
       "enrolment_id": "Enrolment ID",
+      "enrolment_id_general": "Booking ID",
       "expenses": {
         "expense_date": "Expense date",
         "category": "Category",
@@ -3865,7 +3956,6 @@
       "open": "Record a payment",
       "title": "Record a payment",
       "amount": "Amount ({{currency}})",
-      "amount_hint": "Starts at the class price. Change it if a different amount was paid.",
       "amount_invalid": "Enter an amount above zero, for example 350 or 350.50.",
       "method": "Method",
       "cash": "Cash",
@@ -3881,6 +3971,7 @@
       "confirm_success": "Payment confirmed. The enrolment is confirmed.",
       "part_left": "{{amount}} is still to pay for {{what}}. It stays under Owes.",
       "the_term": "the term",
+      "booking_left": "{{amount}} is still to pay for this booking, due on the day. It stays under Owes.",
       "choice": {
         "question": "How much did they pay?",
         "all": "All of it",
@@ -3889,7 +3980,10 @@
         "left": "{{amount}} will still be owed. It stays under Owes until it is paid.",
         "gets_class_card": "The card starts now, as with a full payment. The rest stays owed.",
         "gets_shop_order": "The order counts as paid and can be handed over. The rest stays owed."
-      }
+      },
+      "amount_hint": "Starts at the class price. Change it if a different amount was paid.",
+      "amount_hint_general": "Starts at the price. Change it if a different amount was paid.",
+      "confirm_success_general": "Payment confirmed. The booking is confirmed."
     },
     "monthly_plan": {
       "title": "Monthly plan",
@@ -3951,7 +4045,8 @@
     },
     "payment_history": {
       "title": "Payment history",
-      "empty": "No payments yet."
+      "empty": "No payments yet.",
+      "from_spreadsheet": "From your spreadsheet"
     },
     "payment_status": {
       "succeeded": "Paid",
@@ -3975,6 +4070,43 @@
       "notice_one": "A teacher noted 1 cash payment for you to confirm.",
       "notice_other": "Teachers noted {{count}} cash payments for you to confirm.",
       "notice_open": "Confirm cash"
+    },
+    "receipt_box": {
+      "needs_email": "{{provider}} needs the client's email to make a receipt. Could you add it here? We'll save it on the client too.",
+      "client_email": "Client's email",
+      "making": "Making the receipt…",
+      "unsure": "{{provider}} didn't answer in time, so we don't know yet if the receipt was made. We won't try again on our own, so there's never a second one. Could you look in {{provider}} and tell us?",
+      "unsure_found": "It's in {{provider}}",
+      "unsure_not_found": "It's not there, try again",
+      "made_in_provider": "This receipt is in {{provider}}. You can send it from there.",
+      "receipt": "Receipt {{number}}",
+      "sent_email": "sent by email on {{date}}",
+      "sent_whatsapp": "sent on WhatsApp on {{date}}",
+      "view": "View",
+      "send": "Send receipt",
+      "send_again": "Send again",
+      "make_later": "Or make the receipt now and send it later",
+      "not_sent_yet": "not sent yet",
+      "emailed_when_ready": "Making the receipt. It goes to {{email}} as soon as it's ready.",
+      "whatsapp_when_ready": "The receipt is still being made. Could you press Send receipt again in a moment?",
+      "by_email": "By email",
+      "by_whatsapp": "By WhatsApp",
+      "cancel": "Cancel",
+      "sent_to": "Sent to {{email}}.",
+      "whatsapp_message": "Hello, here is your receipt {{number}} from {{studio}}: {{url}}",
+      "link_opening": "Opening your receipt…",
+      "link_missing": "This receipt link doesn't open any more. Please ask the studio to send it again.",
+      "refusal": {
+        "not_found": "We couldn't find this payment. Could you refresh the page?",
+        "not_possible": "This payment can't get a receipt from here any more. Could you refresh the page to see why?",
+        "email_needed": "Could you add the client's email first?",
+        "email_in_use": "Another client already has this email. Could you check it?",
+        "no_client": "This payment isn't linked to a client yet, so there's no one to send it to.",
+        "no_link": "There's no link to this receipt, so it can only be sent by email.",
+        "not_unsure": "This has already been sorted. Could you refresh the page?",
+        "not_sent": "The email didn't go out. Could you try again in a minute?",
+        "failed": "Something went wrong. Could you try again in a minute?"
+      }
     }
   },
   "enrolment": {
@@ -4431,14 +4563,11 @@
     },
     "lead_form": {
       "load_error": "Could not load your form questions. Refresh the page to try again.",
-      "title": "Questions on your enquiry form",
-      "description": "Name, email, phone, message and the marketing consent boxes are always on the form. Add only what you need to reply well.",
-      "short_hint": "Extra questions: {{count}}. Shorter forms get more enquiries.",
-      "long_warning": "Consider removing some.",
+      "title": "Edit your enquiry form",
+      "description": "Every line is filled in with today's words. Change only what you want, in English and Hebrew (fill one and the other uses it). Leads you already have keep the words they were asked.",
       "ready_made": "Ready-made questions",
       "classes_hint": "\"Class or level of interest\" lists your public classes and links the lead to that class.",
       "required": "Required",
-      "custom": "Your own questions ({{count}} of {{max}})",
       "label_en": "Question in English",
       "label_he": "Question in Hebrew",
       "type": "Answer type",
@@ -4456,7 +4585,40 @@
       "errors": "Each question needs a label, and choice questions need at least one choice.",
       "saved": "Questions saved.",
       "trial": "Free trial class: the first answer is \"Yes\"",
-      "trial_hint": "Anyone who picks the first answer signs your form straight after sending. Signing books the free trial. They also get the link by email."
+      "trial_hint": "Anyone who picks the first answer signs your form straight after sending. Signing books the free trial. They also get the link by email.",
+      "field_name": "Name",
+      "field_email": "Email",
+      "field_phone": "Phone",
+      "field_message": "Message box",
+      "always_asked": "Always asked, so you can reply.",
+      "placeholder": "Hint inside the box",
+      "own_question": "Your own question",
+      "new_question": "New question",
+      "ready_made_one": "Ready-made question.",
+      "answers": "Answers ({{count}})",
+      "move_up_named": "Move \"{{name}}\" up",
+      "move_down_named": "Move \"{{name}}\" down",
+      "form_title": "Title",
+      "form_subtitle": "Line under the title",
+      "questions_order": "Questions, in the order they appear",
+      "order_hint": "Use ↑ and ↓ to change the order.",
+      "send_button": "Send button",
+      "after_sending_title": "After sending: heading",
+      "after_sending_message": "After sending: message",
+      "consent_fixed": "The marketing consent boxes keep their wording, because it is legal text.",
+      "see_form": "See the form",
+      "back": "Back",
+      "type_date": "Date",
+      "advice_title": "Get more enquiries",
+      "advice_short": "Shorter forms are quicker to fill in. Ask only what you need to reply well.",
+      "advice_easy": "Easy answers are quicker than exact ones: \"In the next month\" is quicker than picking a date.",
+      "advice_five": "We suggest no more than {{max}} questions besides name, email and phone.",
+      "over_suggested": "We suggest up to {{max}}. You can still keep them all.",
+      "ready_made_pick": "Ready-made questions: tick the ones you want",
+      "ready_made_untick": "Each one you tick appears in the list below, to reword and move. Untick it to take it off the form; its wording is kept.",
+      "exact_date": "Also let them pick an exact date",
+      "date_tip": "Tip: an easy choice like \"In the next month\" is quicker to answer than an exact date.",
+      "question_count": "Questions on your form: {{count}}."
     },
     "website_form": {
       "title": "Enquiry form on your website",
@@ -4525,11 +4687,12 @@
       "title": "How parents pay",
       "switch_contact_support": "To change your payment provider, contact OpalSwift support.",
       "description": "Choose whether parents pay online or at the studio.",
-      "enabled_label": "Parents pay at the studio (cash or bank transfer)",
+      "enabled_label": "No card payments online: parents pay you directly",
       "enabled_hint": "No card form online. The place is reserved until you record the payment on the student. Unpaid places are released after 30 days.",
       "instructions_label": "Payment instructions shown to parents",
       "instructions_placeholder": "e.g. Bank Hapoalim, branch 123, account 456789. Or pay cash to the teacher at the first lesson.",
       "instructions_hint": "Shown on the enrolment page and in payment reminders. Write it in the language your parents read.",
+      "instructions_hint_general": "Shown on the payment page and in payment reminders. Write it in the language your clients read.",
       "draft_hint": "We drafted this from your studio details. Add your bank details and edit as needed.",
       "draft": {
         "cash_at_or_transfer": "Pay in cash at {{address}}, or by bank transfer to {{name}}.",
@@ -5086,6 +5249,25 @@
       "general_title": "How discounts add up",
       "general_intro": "Client discounts and coupon codes come off every kind of sale: bookings, packages, projects, the photo shop and the clothes shop. The client sees each discount before paying."
     },
+    "card_switch": {
+      "label": "Card (online)",
+      "hint": "Clients pay online by card, wherever they pay you. Turn this off if card payments don't work for your studio yet.",
+      "photo_shop": "Also in the photo shop",
+      "photo_shop_hint": "Off: photo orders are paid the ways below.",
+      "ask": "Could you add Bit or your bank details? Right now your clients only see “Please pay the studio directly”, with no way to pay you.",
+      "add_bit": "Add Bit",
+      "add_bank": "Add bank transfer",
+      "not_now": "Not now",
+      "home_title": "Let your clients know how to pay you",
+      "home_body": "Could you add Bit or your bank details? Right now your clients only see “Please pay the studio directly”.",
+      "home_button": "Add a way to pay"
+    },
+    "pay_ways": {
+      "link_from_finance": "How clients can pay you"
+    },
+    "contents": {
+      "title": "Everything in Settings ({{count}} tabs)"
+    },
     "setup_offer": {
       "title": "A video call to get started",
       "intro": "We're offering our first few studios a video call for {{price}}, paid once. It's optional.",
@@ -5296,9 +5478,16 @@
     "blast": {
       "purpose_legend": "What kind of message is this?",
       "service": "Service update",
-      "service_hint": "Classes, schedule changes, payments, events of enrolled students. Sent to everyone selected.",
-      "marketing": "Marketing (offers, new classes, promotions)",
-      "marketing_hint": "Sent only to people who opted in to email marketing. The subject starts with \"פרסומת\" and an unsubscribe link is added automatically."
+      "marketing": "Marketing (offers, news, promotions)",
+      "marketing_hint": "Sent only to people who opted in to email marketing. The subject starts with \"פרסומת\" and an unsubscribe link is added automatically.",
+      "service_hint_c": "Classes, schedule changes, payments, events of enrolled students. Sent to everyone selected.",
+      "service_hint_a": "Appointments, changes to your hours, payments. Sent to everyone selected.",
+      "service_hint_p": "Projects, dates, payments. Sent to everyone selected.",
+      "service_hint_ca": "Classes, appointments, schedule changes, payments. Sent to everyone selected.",
+      "service_hint_cp": "Classes, projects, schedule changes, payments. Sent to everyone selected.",
+      "service_hint_ap": "Appointments, projects, changes, payments. Sent to everyone selected.",
+      "service_hint_cap": "Classes, appointments, projects, changes, payments. Sent to everyone selected.",
+      "service_hint_none": "Bookings, changes, payments. Sent to everyone selected."
     },
     "security": {
       "title": "Sign-in & security",
@@ -5465,9 +5654,11 @@
     "takbull_label": "By card online, through Takbull",
     "coming_soon": "Coming soon",
     "ypay_monthly_note": "OpalSwift can't charge monthly fees through YPay yet. For a monthly class, choose pay at the studio.",
+    "ypay_monthly_note_general": "OpalSwift can't charge monthly fees through YPay yet. For monthly payments, choose pay at the studio.",
     "disclaimer": "You can change your payment provider until your first payment. After that, changing it needs OpalSwift support.",
     "takbull_chosen_for_you": "We've chosen Takbull for you. Keep it, or pick another way.",
-    "takbull_monthly_note": "OpalSwift can't charge monthly fees through Takbull yet. For a monthly class, choose pay at the studio."
+    "takbull_monthly_note": "OpalSwift can't charge monthly fees through Takbull yet. For a monthly class, choose pay at the studio.",
+    "takbull_monthly_note_general": "OpalSwift can't charge monthly fees through Takbull yet. For monthly payments, choose pay at the studio."
   },
   "platform_features": {
     "title": "Studio features",
@@ -5536,8 +5727,15 @@
   },
   "platform_feedback": {
     "title": "Feedback",
-    "intro": "Every bug, idea and help request that studios send, newest first.",
-    "filter_kind": "Type",
+    "intro": "Ideas, bugs and help requests from studios, newest first. The number on a tab is what waits for you.",
+    "tabs": {
+      "idea": "Ideas",
+      "bug": "Bugs",
+      "help": "Help"
+    },
+    "waiting_one": "{{count}} waits for you",
+    "waiting_two": "{{count}} wait for you",
+    "waiting_other": "{{count}} wait for you",
     "filter_status": "Status",
     "all": "All",
     "kinds": {
@@ -5987,6 +6185,8 @@
       "shoot_name": "Project name",
       "shoot_date": "Project date",
       "shoot_gallery": "SmugMug gallery",
+      "came_from": "Came from",
+      "referred_by": "Who sent them",
       "skip": "Leave out"
     },
     "check_title": "Check and import",
@@ -6056,7 +6256,23 @@
     "done_galleries_not_found_one": "{{count}} gallery wasn't found: choose it on the project",
     "done_galleries_not_found_other": "{{count}} galleries weren't found: choose them on the project",
     "done_galleries_failed_one": "{{count}} gallery couldn't be linked: choose it on the project",
-    "done_galleries_failed_other": "{{count}} galleries couldn't be linked: choose them on the project"
+    "done_galleries_failed_other": "{{count}} galleries couldn't be linked: choose them on the project",
+    "preview_came_from_one": "1 client gets where they came from (only where it is still empty)",
+    "preview_came_from_other": "{{count}} clients get where they came from (only where it is still empty)",
+    "preview_new_sources_one": "1 new source is added to your list: {{names}}",
+    "preview_new_sources_other": "{{count}} new sources are added to your list: {{names}}",
+    "import_button_came_from_one": "Add where 1 client came from",
+    "import_button_came_from_other": "Add where {{count}} clients came from",
+    "done_came_from_one": "Where they came from added for 1 client",
+    "done_came_from_other": "Where they came from added for {{count}} clients",
+    "done_referred_by_one": "Who sent them added for 1 client",
+    "done_referred_by_other": "Who sent them added for {{count}} clients",
+    "stopped_none": "The connection dropped before your clients were saved, so nothing was saved. Press Import again.",
+    "stopped_part_one": "The connection dropped. The first client was saved; from row {{row}} on, nothing was. Press Import again: clients already saved won't be added twice.",
+    "stopped_part_other": "The connection dropped. The first {{count}} clients were saved; from row {{row}} on, nothing was. Press Import again: clients already saved won't be added twice.",
+    "saving": "Saving {{done}} of {{total}}…",
+    "not_sent_rows_one": "Everything else is saved. Row {{rows}} couldn't get through from this computer's connection, so it isn't in yet. Could you try the same sheet again later, or from another connection? Only that row will be sent, so nothing is added twice.",
+    "not_sent_rows_other": "Everything else is saved. Rows {{rows}} couldn't get through from this computer's connection, so they aren't in yet. Could you try the same sheet again later, or from another connection? Only those rows will be sent, so nothing is added twice."
   },
   "help": {
     "title": "Help",
@@ -6200,7 +6416,7 @@
         "title": "Bring in your existing clients",
         "summary": "Import your client list from a spreadsheet. Each row becomes a client, and can bring a past shoot with its SmugMug gallery.",
         "steps": [
-          "Open Clients and press Import from a spreadsheet.",
+          "Open Clients and press Import.",
           "Upload your sheet. Each column is matched for you; change any that are wrong.",
           "Add a SmugMug gallery column to link each shoot to its gallery. Connect SmugMug first.",
           "Check the preview, which shows who is already here, then import the rest."
@@ -6361,6 +6577,16 @@
           "Open History to see each email sent, who it went to and whether it arrived. Press View for the full email."
         ]
       },
+      "email_words": {
+        "title": "Change the words of an email",
+        "summary": "Most emails have an Edit email text button, right where you send them. Your words are kept for next time.",
+        "steps": [
+          "When you send an email yourself, for example a form link, a trial class or Ask for a payment, press Edit email text before you send.",
+          "Write your own words. The greeting, the details, the button and the link are added for you.",
+          "Your words are saved when you press Send, and used every time you send that email. Use our standard text goes back to ours.",
+          "For the emails sent by themselves, open Students, then the Notifications tab, then Automatic emails, and press Edit email text under the email."
+        ]
+      },
       "business_details": {
         "title": "What clients see of your business details",
         "summary": "Your business phone, address and email are public once your legal pages are published.",
@@ -6388,6 +6614,21 @@
     "confirm": "Confirm: I'll pay this way",
     "confirmed": "Thank you. The studio knows you will {{how}}.",
     "next": "The studio records your payment once it arrives.",
+    "done": {
+      "title_order": "Your order is confirmed",
+      "title_all": "All done",
+      "title_in": "Your order is in",
+      "title_almost": "Almost done",
+      "sent": "We've got your payment screenshot. There's nothing more you need to do.",
+      "promised": "You told the studio you'll pay {{how}}. There's nothing more to do here.",
+      "to_send": "One step left: once you've paid {{how}}, please send a screenshot of the payment.",
+      "next_title": "What happens next",
+      "left_title": "One thing left",
+      "todo_title": "Still to do",
+      "pay_them": "Pay the studio {{price}} {{how}}.",
+      "pay_and_send": "Pay {{price}} {{how}}, then send the screenshot here.",
+      "change_way": "Choose a different way"
+    },
     "errors": {
       "proof_not_image": "Please choose a picture (PNG, JPEG or WebP).",
       "proof_too_big": "This picture is too big. Please choose one under 5 MB.",
@@ -6402,7 +6643,20 @@
       "proof_sent": "Payment screenshot sent on {{date}}",
       "way_chosen": "The client chose to pay the studio directly",
       "screenshot_alt": "The client's payment screenshot",
-      "confirmed": "Payment confirmed"
+      "confirmed": "Payment confirmed",
+      "by_email": "By email",
+      "other_address": "Sent from a different email address"
+    },
+    "to_match": {
+      "forward_title": "Got a screenshot on WhatsApp or from another email?",
+      "forward_body": "Forward it to your payments address and it appears here:",
+      "title": "Screenshot to match",
+      "whose": "Whose payment?",
+      "pick": "Pick a payment",
+      "nothing_owed": "Nobody owes you anything right now.",
+      "save_confirm": "Save and confirm",
+      "not_payment": "Not a payment",
+      "later": "Confirm later"
     }
   },
   "class_discounts": {
@@ -6454,6 +6708,7 @@
       "not_configured": "Ask OpalSwift isn't ready yet. Please look in Help for now.",
       "feature_off": "Ask OpalSwift isn't switched on for your studio.",
       "no_guides": "There are no guides for your kind of business yet.",
+      "passed_on": "Sorry, I couldn't finish that answer. Your question has been passed to OpalSwift so a guide can be added.",
       "unavailable": "Something went wrong. Please try again in a moment."
     },
     "tour": {
@@ -6462,6 +6717,44 @@
       "next": "Next",
       "done": "Done",
       "end": "End tour"
+    },
+    "studio": {
+      "turn_on_title": "Ask about your studio's records too?",
+      "turn_on_body": "Turn this on to ask things like “Did Maya pay yet?”. OpalSwift looks it up in your own records and shows the answer with a link. What you type is sent to the AI so it understands the question, with the names we recognise taken out first. Your records are never sent.",
+      "turn_on_note": "Only this studio's admins can turn it on. You can turn it off any time in Settings › Features.",
+      "turn_on": "Turn on",
+      "not_now": "Not now",
+      "notice_on": "You can also ask about your studio's records. What you type is sent to the AI with the names we recognise taken out first. Your records are never sent.",
+      "try": "Try asking:",
+      "chip_who_owes": "Who owes me money?",
+      "chip_income": "How much came in this month?",
+      "loading": "Looking it up…",
+      "failed": "Sorry, that didn't load. Please try again in a moment.",
+      "from_records": "From your records, just now. Nothing was changed or sent.",
+      "who": "Sorry, we couldn't tell who you meant. Could you write their name as it is in your clients?",
+      "which": "We found {{count}} people called {{typed}}. Which one did you mean?",
+      "money_owes": "Not yet. {{name}} has {{amount}} left to pay.",
+      "money_paid": "Yes. {{name}} has nothing left to pay. Their last payment was {{amount}} on {{date}}.",
+      "money_none": "{{name}} has nothing to pay right now, and no payments are recorded yet.",
+      "asked_on": "asked on {{date}}",
+      "open_person": "Open {{name}}'s page",
+      "owes_none": "Nobody owes you anything right now.",
+      "owes_one": "One client owes you {{amount}}.",
+      "owes_other": "{{count}} clients owe you {{amount}} in all.",
+      "owes_more": "and {{count}} more",
+      "open_owed": "Open Owed to you",
+      "period_this_month": "this month",
+      "period_last_month": "last month",
+      "income_zero": "Nothing has come in {{period}} yet.",
+      "income_one": "{{amount}} came in {{period}}, from one payment.",
+      "income_other": "{{amount}} came in {{period}}, from {{count}} payments.",
+      "open_finance": "Open Finance",
+      "contact_email": "Email: {{value}}",
+      "contact_phone": "Phone: {{value}}",
+      "contact_none": "No email or phone saved for {{name}} yet.",
+      "no_lookup": "Sorry, I can't look that up yet. Here's what I can check for you:",
+      "no_lookup_noted": "We've noted your question, without the names we recognised, so we can add it.",
+      "setting_label": "Ask about your studio's records"
     }
   },
   "client_actions": {
@@ -6482,9 +6775,12 @@
       "nobody": "Nobody to send to: no email on file, or they asked not to get emails.",
       "people_hint": "For a child, the email goes to the parent. People who asked not to get emails are left out.",
       "leads_left_out_one": "{{count}} ticked lead is left out (no email, or already enrolled or lost).",
+      "leads_left_out_general_one": "{{count}} ticked lead is left out (no email, or already a client or lost).",
       "leads_left_out_other": "{{count}} ticked leads are left out (no email, or already enrolled or lost).",
+      "leads_left_out_general_other": "{{count}} ticked leads are left out (no email, or already clients or lost).",
       "purpose_legend": "What kind of message is this?",
       "purpose_service": "About their classes (schedule, payments, news)",
+      "purpose_service_general": "About what they booked (times, payments, news)",
       "purpose_marketing": "An advertisement (only to people who agreed to get offers)",
       "send_one": "Send to {{count}} person",
       "send_other": "Send to {{count}} people"
@@ -6506,11 +6802,17 @@
       "settings_how": "To give a client a special price, open their page, or tick them in Clients or Leads, and choose Special price.",
       "settings_go": "Go to Clients",
       "hint_now": "It comes off every class payment from now on, and covers the whole family (it is kept on the parent's email).",
+      "hint_now_general": "It comes off everything they pay for from now on, and is kept on their email.",
+      "hint_general": "It comes off everything they pay for from their next booking, and is kept on their email.",
       "now_label": "Also for the classes they're in now",
+      "now_label_general": "Also for what they've already booked",
       "now_hint": "Payments still to come change to the new price. Payments already made stay as they are.",
       "now_done_one": "1 class now has the new price.",
+      "now_done_general_one": "1 booking now has the new price.",
       "now_done_other": "{{count}} classes now have the new price.",
+      "now_done_general_other": "{{count}} bookings now have the new price.",
       "now_failed": "The special price is saved, but we couldn't change the classes they're in now. Please try again.",
+      "now_failed_general": "The special price is saved, but we couldn't change what they've already booked. Please try again.",
       "unit_fixed": "Fixed price a month ({{currency}})",
       "fixed_hint": "Their price a month for the classes they're in now, in place of the usual price and any % or amount off. Payments already made stay as they are.",
       "upfront_label": "Up front for the whole term ({{currency}})",
@@ -6694,7 +6996,8 @@
     "hint_class_morning": "Write your own words. The greeting, the class, the time, the place and what to wear are added for you.",
     "hint_no_class": "Write your own words. The greeting, the class, the day and the names are added for you.",
     "hint_confirmation": "Your words go in place of \"Please contact us if you have any questions.\" The booking details, the payment and the form button are added for you.",
-    "hint_form_reminder": "Write your own words. The greeting, the class, the deadline, the Sign button and the \"Already signed?\" line are added for you."
+    "hint_form_reminder": "Write your own words. The greeting, the class, the deadline, the Sign button and the \"Already signed?\" line are added for you.",
+    "hint_form_reminder_general": "Write your own words. The greeting, what the form is for, the deadline, the Sign button and the \"Already signed?\" line are added for you."
   },
   "whats_new": {
     "title": "What's new",
@@ -6707,6 +7010,15 @@
     "feedback_send": "Send",
     "feedback_sent": "Thank you, we got it.",
     "feedback_failed": "That didn't send. Please try again.",
+    "bar": {
+      "title": "What's new in {{month}}:",
+      "count_one": "1 new thing.",
+      "count_other": "{{count}} new things.",
+      "need_you_one": "One needs you.",
+      "need_you_other": "{{count}} of them need you.",
+      "see_all": "See what's new",
+      "close": "Close What's new"
+    },
     "setting": {
       "label": "Get new features early",
       "off": "Off: new features arrive together on the 1st of each month, with a short \"What's new\".",
@@ -6833,6 +7145,51 @@
       "ask_for_payment": {
         "title": "Ask any client for a payment",
         "body": "Ask for a payment on a client's page or in Owed to you: pick what it's for, check the amount, send. They get a secure link that opens their own payment."
+      },
+      "email_reply_screenshots": {
+        "title": "Payment screenshots sent by email",
+        "body": "A reply to a payment email with a screenshot is saved on that payment, ready to confirm. Got one on WhatsApp? Forward it to your payments address.",
+        "action": "Replies to payment emails now reach your inbox through OpalSwift (\"name via OpalSwift\"). Pressing Reply still answers the client. An inbox rule that sorts mail by the client's address won't catch these, but a rule on the subject will."
+      },
+      "card_switch": {
+        "title": "One card switch for your whole studio",
+        "body": "Turn card off in Settings › Online payments if it doesn't work for you yet. Clients then pay you by Bit, bank transfer, cash or cheque, everywhere."
+      },
+      "notifications_every_business": {
+        "title": "Write to the clients of one package",
+        "body": "In Notifications › Compose, choose By package or service to email everyone booked on it."
+      },
+      "ask_about_your_studio": {
+        "title": "Ask OpalSwift about your studio",
+        "body": "Turn it on to ask things like “Did Maya pay yet?” or “Who owes me money?”. The answer comes from your own records, with a link."
+      },
+      "edit_lead_form": {
+        "title": "Edit your enquiry form",
+        "body": "Tap Edit form on Lead forms to change any words on the form, the hint in the message box and the Send button, and to put the questions in your own order."
+      },
+      "came_from": {
+        "title": "Where your clients come from",
+        "body": "Your own list of sources, like Networking or Word of mouth, on leads and clients, with who sent them. Leads counts them; the import fills them in."
+      },
+      "easy_to_find": {
+        "title": "Find things where you look for them",
+        "body": "Send gallery is now on the client's page and the Photo shop too, Home's \"galleries to send\" opens just those, and Import is on Payments received as well."
+      },
+      "receipt_send_later": {
+        "title": "Send a receipt by email or WhatsApp",
+        "body": "Every payment has a Send receipt button, by email or WhatsApp. You can also make it now and send it later. A payment never gets two receipts."
+      },
+      "calendar_unpaid_bookings": {
+        "title": "Every booking in your Google Calendar",
+        "body": "Bookings waiting for payment now go into Google Calendar too, marked \"not paid yet\" until they're paid. Bookings paid at the studio go in by themselves."
+      },
+      "saved_sheets": {
+        "title": "Your spreadsheets are kept for re-use",
+        "body": "Every sheet you import is kept privately for 30 days. Import it again, replace it or delete it from the import page."
+      },
+      "magic_import": {
+        "title": "Import all your sheets in one place",
+        "body": "One file, any tabs: we sort clients and money for you, bring clients in first and only ask when we're not sure."
       }
     }
   },
@@ -7025,6 +7382,7 @@
       "marketing_hint": "Only to people who agreed to get offers. \"פרסומת\" starts the subject, and your details and an unsubscribe link are added at the bottom."
     },
     "kind_service_short": "About their class",
+    "kind_service_short_general": "About their booking",
     "kind_marketing_short": "News or offers",
     "subject_label": "Subject ({{lang}})",
     "locked_greeting": "Hello and their first name",
@@ -7166,5 +7524,184 @@
     "made_not_emailed": "Payment request made, but the email couldn't go. Send them the link below.",
     "after_hint": "It's in Owed to you, and reminders go by themselves.",
     "whatsapp": "Hi, this is {{studio}}. Here is your secure link to pay for {{what}}: {{url}}"
+  },
+  "notification_names": {
+    "announcement": "Announcement",
+    "own_auto_email": "Your own automatic email",
+    "class_reminder": "Class reminder",
+    "no_class_notice": "\"No class\" notice",
+    "class_cancelled": "Class cancelled",
+    "class_move": "Moved to another class",
+    "enrol_reminder": "Reminder to enrol",
+    "enrolment_confirmation": "Enrolment confirmation",
+    "waiting_list": "Place offered from the waiting list",
+    "trial_reminder": "Trial class reminder",
+    "trial_booked": "Trial class booked",
+    "trial_offer": "Trial class offer",
+    "trial_form": "Trial class form",
+    "new_lead": "New enquiry",
+    "lead_thank_you": "Thank you for your enquiry",
+    "lead_digest": "Leads to follow up",
+    "form_link": "Form link",
+    "booking_link": "Link to book",
+    "payment_reminder": "Payment reminder",
+    "payment_proof": "Payment screenshot received",
+    "payment_proof_reminder": "Payment screenshot reminder",
+    "appointment_confirmation": "Appointment confirmation",
+    "new_booking": "New booking",
+    "booking_moved": "Booking changed",
+    "quote_sent": "Quote sent",
+    "booking_confirmed": "Booking confirmed",
+    "project_reminder": "Project reminder",
+    "thank_you": "Thank you",
+    "project_cancelled": "Project cancelled",
+    "gallery_ready": "Gallery ready",
+    "review_request": "Review request",
+    "contract_signed": "Contract signed",
+    "form_reminder": "Form reminder",
+    "form_cancelled": "Form cancelled",
+    "photo_shop_link": "Photo shop link",
+    "photo_order": "Photo order",
+    "photo_order_delivered": "Photos delivered",
+    "shop_order": "Shop order",
+    "shop_order_ready": "Shop order ready to collect",
+    "sign_in_code": "Sign-in code",
+    "other": "Email"
+  },
+  "client_sources": {
+    "came_from": "Came from",
+    "from_label": "Where did they come from?",
+    "not_known": "Not known",
+    "add_new": "+ Add a new one…",
+    "new_name_label": "New source",
+    "new_name_placeholder": "For example: Networking, Word of mouth",
+    "add": "Add",
+    "who_label": "Who sent them? (optional)",
+    "who_client": "{{name}} · client",
+    "who_change": "Change",
+    "who_suggestions": "Clients with this name",
+    "who_typed_hint": "Pick a client above, or keep the name as typed.",
+    "sent_title": "Clients they sent you",
+    "sent_count_one": "1 client came through them",
+    "sent_count_other": "{{count}} clients came through them",
+    "since": "since {{date}}",
+    "settings_title": "Where clients come from",
+    "settings_hint": "Used on leads, clients and the client import. Ours are ready; add your own.",
+    "ready_made": "Ready-made",
+    "ready_made_hint": "Untick one you never use to hide it from the list.",
+    "yours": "Yours",
+    "yours_empty": "None yet. New names on an imported sheet are added here too.",
+    "rename": "Rename",
+    "rename_label": "New name for {{name}}",
+    "hide": "Hide",
+    "show": "Show",
+    "hidden": "hidden",
+    "hide_hint": "Hiding a source keeps it on the leads and clients that already have it.",
+    "counts_title": "Where your leads come from (this year)",
+    "counts_line": "{{source}}: {{count}}",
+    "counts_hint": "Tap one to see those leads."
+  },
+  "import_page": {
+    "title": "Import your sheets",
+    "intro": "Bring in any spreadsheet: clients, payments, expenses, or all of them in one file. We sort each tab for you, bring the clients in first, and link payments to them where the email or full name matches.",
+    "tabs_title_one": "Your file has 1 tab",
+    "tabs_title_other": "Your file has {{count}} tabs",
+    "tabs_hint": "We've sorted each tab for you. Could you check it looks right? You can change any of them.",
+    "kind_for": "What is in {{tab}}?",
+    "kind": {
+      "clients": "Clients",
+      "money": "Income and expenses",
+      "skip": "Don't import"
+    },
+    "start_one": "Next: 1 tab",
+    "start_other": "Next: {{count}} tabs, one at a time",
+    "tab_progress": "Tab {{at}} of {{total}}",
+    "next_tab": "Next tab",
+    "skip_tab": "Skip this tab for now",
+    "all_done": "All your tabs are in",
+    "all_done_hint": "Anything that still needs a detail is under Still to do below, whenever suits you.",
+    "history_clients": "Past client imports",
+    "history_money": "Past money imports",
+    "use_one_page": "Clients and payments in one file, or several tabs? Use the Import page"
+  },
+  "import_button": {
+    "label": "Import"
+  },
+  "home": {
+    "coming_up": {
+      "title": "Today and the next 3 days",
+      "today": "Today",
+      "nothing": "Nothing in the diary for the next 4 days.",
+      "blocked": "Off",
+      "open_diary": "Open the diary"
+    }
+  },
+  "import_matches": {
+    "title": "Could you check these for us?",
+    "intro_one": "We think this payer may be one of your clients. Nothing is linked until you say so.",
+    "intro_other": "We think these {{count}} payers may be your clients. Nothing is linked until you say so.",
+    "line_one": "Are {{payer}} and your client {{name}} the same person? (1 payment)",
+    "line_other": "Are {{payer}} and your client {{name}} the same person? ({{count}} payments)",
+    "from_sheet_one": "From your sheet",
+    "from_sheet_other": "From your sheet ({{count}} rows)",
+    "confirm_all_one": "Looks right, confirm 1",
+    "confirm_all_other": "Looks right, confirm {{count}}",
+    "later": "Maybe later",
+    "not_them": "Not them, please",
+    "failed": "Sorry, we couldn't save that. Please try again.",
+    "field": {
+      "name": "Name",
+      "email": "Email",
+      "date": "Date",
+      "amount": "Amount",
+      "method": "Paid by",
+      "job": "Job",
+      "description": "Notes",
+      "receipt": "Old receipt",
+      "source": "File and tab"
+    }
+  },
+  "link_stopped": {
+    "title": "This link has stopped working",
+    "body_resend": "Links stay open for a while for your safety. We can send you a new one.",
+    "body_ask": "It may have been replaced by a newer one. {{studio}} can send you a new link.",
+    "body_ask_generic": "It may have been replaced by a newer one. The studio can send you a new link.",
+    "send_new": "Email me a new link",
+    "sending": "Sending…",
+    "sent": "Thank you. If there's still something to do, a new link is on its way to the email the studio has for you.",
+    "failed": "We couldn't send a new link just now. Please contact the studio.",
+    "contact": "Contact {{studio}}",
+    "contact_generic": "Contact the studio"
+  },
+  "saved_sheets": {
+    "title": "Your saved sheets",
+    "keep": "Only your studio's admins can open these. Each is deleted {{days}} days after it was last used.",
+    "upload_note": "We keep a private copy for {{days}} days so you can use it again.",
+    "uploaded": "Uploaded {{date}}",
+    "deletes_on": "Deleted on {{date}} unless you use it again",
+    "status_new": "Not imported yet.",
+    "status_stopped": "Not imported yet: the import stopped.",
+    "status_done": "Imported.",
+    "status_done_count": "Imported {{added}} of {{total}}.",
+    "replaced": "Replaced with a newer version on {{date}}. Press Import again to bring it in. Nothing already imported changes.",
+    "import_again": "Import again",
+    "replace": "Replace",
+    "download": "Download",
+    "delete": "Delete",
+    "delete_title": "Delete {{name}}?",
+    "delete_body": "The file goes for good. Clients and payments you already imported stay.",
+    "delete_confirm": "Delete sheet",
+    "cancel": "Cancel",
+    "replaced_done": "Replaced. Press Import again to bring in the new version.",
+    "deleted_done": "Sheet deleted.",
+    "save_failed": "We couldn't keep a copy of this sheet, but you can still import it.",
+    "open_failed": "We couldn't open this sheet. Try again in a moment."
+  },
+  "records": {
+    "member_role": {
+      "account_holder": "Account holder",
+      "guardian": "Guardian",
+      "member": "Family member"
+    }
   }
 }

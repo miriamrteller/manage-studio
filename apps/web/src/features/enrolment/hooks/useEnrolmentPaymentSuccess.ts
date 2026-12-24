@@ -4,6 +4,7 @@ import type { TenantConfig } from '@/types/auth';
 import type { Engagement } from '@shared/schemas';
 import { EnrolmentService } from '../service';
 import type { EnrolmentStep } from '../types/enrolmentStep';
+import { sessionStore } from '@/lib/browserStorage';
 
 /**
  * After a card payment: wait (up to ~15s) for the enrolment to turn active,
@@ -51,7 +52,7 @@ export function useEnrolmentPaymentSuccess({
       if (enrolment) {
         setEnrolmentData(enrolment);
       }
-      sessionStorage.setItem('portalEngagementId', checkoutEnrolmentId);
+      sessionStore.setItem('portalEngagementId', checkoutEnrolmentId);
     } catch (error) {
       console.error('Failed to confirm enrolment after payment:', error);
       setCheckoutError(t('enrolment.payment_confirm_pending'));

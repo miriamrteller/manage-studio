@@ -89,6 +89,7 @@ export function useTenantQuery(): {
         terms_url: row.terms_url ?? null,
         accessibility_statement_url: row.accessibility_statement_url ?? null,
         offline_payment_instructions: row.offline_payment_instructions ?? null,
+        takes_cards: row.takes_cards !== false,
       } as unknown as TenantConfig;
     },
     enabled: !!site,

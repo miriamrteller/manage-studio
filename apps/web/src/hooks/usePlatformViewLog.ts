@@ -2,6 +2,7 @@ import { useEffect } from 'react';
 import { useLocation } from 'react-router-dom';
 import { supabase } from '@/lib/supabase';
 import type { UserProfile } from '@/types/auth';
+import { sessionStore } from '@/lib/browserStorage';
 
 const WINDOW_MS = 10 * 60 * 1000;
 const ID_SEGMENT = /^(\d+|[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})$/i;
@@ -42,11 +43,11 @@ export function usePlatformViewLog(
   useEffect(() => {
     if (!watch || !tenantId) return;
     const key = `platform-view:${tenantId}:${area}`;
-    const last = Number(sessionStorage.getItem(key) ?? 0);
+    const last = Number(sessionStore.getItem(key) ?? 0);
     if (Date.now() - last < WINDOW_MS) return;
-    sessionStorage.setItem(key, String(Date.now()));
+    sessionStore.setItem(key, String(Date.now()));
     void supabase.rpc('log_platform_view', { p_tenant_id: tenantId, p_area: area }).then(({ error }) => {
-      if (error) sessionStorage.removeItem(key);
+      if (error) sessionStore.removeItem(key);
     });
   }, [watch, tenantId, area]);
 }

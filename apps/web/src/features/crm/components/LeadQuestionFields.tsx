@@ -1,5 +1,5 @@
 import type { FormQuestion } from '@shared/index';
-import type { Language } from '@shared/i18n/languages';
+import { pickText, type Language } from '@shared/i18n/languages';
 
 /** Up to this many options show as cards to tap; more stay a dropdown. */
 export const MAX_CARD_OPTIONS = 12;
@@ -48,6 +48,8 @@ export function LeadQuestionFields({
           className: 'w-full border rounded px-3 py-2',
         } as const;
         const value = values[q.key];
+        // The studio's hint for an empty text or number box (Edit form).
+        const hint = q.placeholder ? pickText(q.placeholder, lang) || undefined : undefined;
         const error = bad ? (
           <p id={errorId} className="text-xs text-destructive mt-1">
             {value === undefined || value === '' || (Array.isArray(value) && value.length === 0) ? requiredHint : invalidHint}
@@ -183,7 +185,7 @@ export function LeadQuestionFields({
               {q.required && ' *'}
             </label>
             {q.type === 'long_text' ? (
-              <textarea {...common} rows={3} maxLength={1000} value={String(value ?? '')} onChange={(e) => onChange(q.key, e.target.value)} />
+              <textarea {...common} rows={3} maxLength={1000} placeholder={hint} value={String(value ?? '')} onChange={(e) => onChange(q.key, e.target.value)} />
             ) : q.type === 'select' ? (
               <select {...common} value={String(value ?? '')} onChange={(e) => onChange(q.key, e.target.value)}>
                 <option value="">—</option>
@@ -198,6 +200,7 @@ export function LeadQuestionFields({
                 {...common}
                 type="number"
                 inputMode="numeric"
+                placeholder={hint}
                 min={q.min}
                 max={q.max}
                 value={value === undefined || value === null ? '' : String(value)}
@@ -206,7 +209,7 @@ export function LeadQuestionFields({
             ) : q.type === 'date' ? (
               <input {...common} type="date" value={String(value ?? '')} onChange={(e) => onChange(q.key, e.target.value)} />
             ) : (
-              <input {...common} maxLength={200} value={String(value ?? '')} onChange={(e) => onChange(q.key, e.target.value)} />
+              <input {...common} maxLength={200} placeholder={hint} value={String(value ?? '')} onChange={(e) => onChange(q.key, e.target.value)} />
             )}
             {error}
           </div>

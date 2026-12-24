@@ -237,6 +237,8 @@ export interface PublicJobPaymentRequest {
   maxInstallments: number;
   jobDate: string | null;
   jobCancelled: boolean;
+  /** The job's contract link while it is still to sign (older responses: none). */
+  contractSignPath?: string | null;
   studio: {
     name: string;
     language: Language;

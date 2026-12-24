@@ -58,6 +58,42 @@ export const RELEASES = [
     { id: 'edit_automatic_emails', liveOn: '2026-12-23' },
     // Ask for a payment from any client page or Owed to you (owner, 23 Dec 2026: fewest steps to payment).
     { id: 'ask_for_payment', liveOn: '2026-12-23' },
+    // One "Card (online)" switch for the whole studio, and a polite ask to add Bit or bank
+    // details when clients have no way to pay (owner yes, 24 Dec 2026). Nothing changes by
+    // itself: the switch starts on for every studio, as today.
+    { id: 'card_switch', liveOn: '2026-12-24' },
+    // Notifications for every kind of business (owner, 24 Dec 2026): write to the clients of one
+    // package or service. (Showing only what fits how a studio works is a fix, not held back.)
+    { id: 'notifications_every_business', liveOn: '2026-12-24' },
+    // Edit form on Lead forms: reword every line of the enquiry form and reorder it (owner, 24 Dec 2026).
+    { id: 'edit_lead_form', liveOn: '2026-12-24' },
+    // Where clients came from (owner, 24 Dec 2026): each studio's own list of sources on leads and
+    // clients, "Who sent them", two client import columns and the Leads counts. Nothing studios
+    // rely on changes: the ready-made channels stay, and the new fields are optional. Not held
+    // back (coordinator for the owner, 24 Dec 2026): a studio's sheet must be re-imported soon.
+    { id: 'came_from', liveOn: '2026-12-24', gated: false },
+    // Easy-to-find audit (owner yes 24 Dec 2026): actions also where people look first.
+    { id: 'easy_to_find', liveOn: '2026-12-24', gated: false },
+    // Workflow audit (owner, 24 Dec 2026: "Yes, all three as drawn"): every booking that has taken
+    // its time is in Google Calendar, marked "not paid yet" until it is paid. Nothing studios rely on
+    // changes: paid bookings go in as before, and nothing is taken out.
+    { id: 'calendar_unpaid_bookings', liveOn: '2026-12-24' },
+    // Payment screenshots sent by email (owner, 24 Dec 2026). Studios rely on replies reaching their
+    // own inbox directly: replies to payment emails now come through OpalSwift ("<client> via
+    // OpalSwift") and screenshots are saved on the payment. On for every studio at once, because the
+    // email worker and the backend were deployed first (release #268, then deploy-lead-email).
+    { id: 'email_reply_screenshots', liveOn: '2026-12-24', needsAction: true, gated: false },
+    // Send receipt by email or WhatsApp, or make it now and send it later, never twice (owner, 24 Dec 2026).
+    // Nothing studios rely on goes away: receipts for recorded payments still go out on their own.
+    { id: 'receipt_send_later', liveOn: '2026-12-24' },
+    // Ask OpalSwift about the studio's own records, "Did Maya pay yet?" (owner, 24 Dec 2026). Off until
+    // the studio's admin turns it on; nothing studios use today changes.
+    { id: 'ask_about_your_studio', liveOn: '2026-12-24' },
+    // Every uploaded import sheet kept 30 days for Import again / Replace (owner, 24 Dec 2026).
+    { id: 'saved_sheets', liveOn: '2026-12-24' },
+    // One Import page for every sheet (owner, 24 Dec 2026): every Import button opens it; the old
+    // import pages stay.
+    { id: 'magic_import', liveOn: '2026-12-24' },
 ];
 /** OpalSwift's own studio always gets new features early (owner, 16 Dec 2026). */
 export const ALWAYS_EARLY_SUBDOMAINS = new Set(['hq']);

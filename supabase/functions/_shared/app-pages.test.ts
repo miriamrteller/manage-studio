@@ -112,3 +112,25 @@ Deno.test("the menu from the app is bounded", () => {
   assert(!menuSchema.safeParse(Array.from({ length: 81 }, () => ({ path: "/admin", label: "x" }))).success);
   assert(!menuSchema.safeParse([{ path: "/admin", label: "x".repeat(81) }]).success);
 });
+
+// Bug (13 Dec 2026): "how do i edit the wording of the email", asked on Leads, went
+// unanswered: Leads has its own email words box, but the page the person was on was only
+// nudged, so other pages crowded it out.
+Deno.test("bug 13 Dec: the page the person is on is always one of the pages searched", () => {
+  const menu = [...danceMenu, { path: "/admin/leads", label: "Leads" }, { path: "/admin/people/notifications", label: "Students › Notifications" }];
+  const asked = "how do i edit the wording of the email";
+  const onLeads = findPages(asked, "en", "dance-studio", menu, "/admin/leads");
+  assert(onLeads.some((p) => p.path === "/admin/leads"), onLeads.map((p) => p.path).join(","));
+  assert(onLeads.length <= 4);
+  // A follow-up with no words worth looking for still gets the page they're on.
+  assertEquals(findPages("what is this page?", "en", "dance-studio", menu, "/admin/leads").map((p) => p.path), ["/admin/leads"]);
+  assertEquals(findPages("what is this page?", "en", "dance-studio", menu), []);
+  // A person's page counts as the list it was opened from.
+  const onPerson = findPages(asked, "en", "dance-studio", menu, "/admin/people/0b7c5d1e");
+  assert(onPerson.some((p) => p.path === "/admin/people"));
+  // Settings' tabs share one address: the tab that fits the question.
+  const onSettings = findPages("where do I turn on two-step sign-in", "en", "dance-studio", menu, "/admin/settings");
+  assertEquals(onSettings[0]?.path, "/admin/settings?tab=security");
+  // An unknown address below Home doesn't bring in Home.
+  assert(!findPages(asked, "en", "dance-studio", menu, "/admin/nowhere").some((p) => p.path === "/admin"));
+});

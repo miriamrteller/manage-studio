@@ -1,10 +1,13 @@
 import type { SupabaseClient } from "https://esm.sh/@supabase/supabase-js@2.105.3";
-import { deleteEvent, getValidAccessToken, insertEvent } from "./google-calendar.ts";
+import { deleteEvent, getValidAccessToken, insertEvent, patchEventSummary } from "./google-calendar.ts";
+import { bookingCalendarTitle, bookingHoldsTime } from "./email-dist/bookingCalendar.js";
+import { languageOf } from "./email-dist/i18n/languages.js";
 
 /**
- * Push a confirmed appointment engagement to Google Calendar (best-effort).
- * Non-blocking: connection/API errors are logged, never thrown — payment
- * finalisation must not fail because Google is unavailable. Idempotent via
+ * Put a booking in the studio's Google Calendar as soon as it takes its time, paid or not
+ * (owner, 24 Dec 2026): while unpaid its title says "not paid yet". Called again once it is
+ * paid (finalise-payment), it updates the title. Best-effort: connection/API errors are logged,
+ * never thrown, so payment finalisation never fails because Google is unavailable. Idempotent via
  * engagements.google_event_id.
  */
 export async function syncBookingEventInsert(
@@ -20,18 +23,29 @@ export async function syncBookingEventInsert(
       .maybeSingle();
 
     if (!eng || !eng.booked_starts_at || !eng.booked_ends_at) return;
-    if (eng.google_event_id) return; // already synced
-    if (eng.status !== "active" && eng.status !== "pending_waiver") return;
+    if (!bookingHoldsTime(eng.status as string)) return;
 
     const conn = await getValidAccessToken(service, tenantId);
     if (!conn) return; // Google not connected — non-blocking skip
 
-    const [{ data: offering }, { data: person }] = await Promise.all([
+    const [{ data: offering }, { data: person }, { data: tenant }] = await Promise.all([
       service.from("offerings").select("name").eq("id", eng.offering_id).maybeSingle(),
       service.from("people").select("name, email").eq("id", eng.person_id).maybeSingle(),
+      service.from("tenants").select("language_default").eq("id", tenantId).maybeSingle(),
     ]);
+    // The studio's own calendar: in the studio's language.
+    const summary = bookingCalendarTitle(languageOf(tenant?.language_default as string | null), {
+      offeringName: offering?.name as string | null,
+      personName: person?.name as string | null,
+      status: eng.status as string,
+    });
 
-    const summary = `${offering?.name ?? "Appointment"} — ${person?.name ?? ""}`.trim();
+    // Already in the calendar: keep its title true (e.g. "not paid yet" once it is paid).
+    if (eng.google_event_id) {
+      await patchEventSummary(conn, eng.google_event_id as string, summary);
+      return;
+    }
+
     const eventId = await insertEvent(conn, {
       summary,
       description: person?.email ? `Client: ${person.email}` : "",

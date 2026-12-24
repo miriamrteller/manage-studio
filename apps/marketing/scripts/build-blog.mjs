@@ -9,8 +9,11 @@
 //                                     notes, [[LAWYER: confirm]] marks, row numbers
 //
 // Output (not in git, written only by the deploy):
-//   public/blog/index.html, public/blog/<slug>.html, public/blog/authors/<id>.html   Hebrew
-//   public/en/blog/...                                                               English
+//   public/blog.html, public/blog/<slug>.html, public/blog/authors/<id>.html   Hebrew
+//   public/en/blog.html, public/en/blog/...                                    English
+//   The front page is blog.html, not blog/index.html: Cloudflare Pages serves
+//   blog.html at /blog, but answers /blog with a redirect to /blog/ when the
+//   page is blog/index.html, and Google lists such pages as "Page with redirect".
 //   public/blog/covers/<slug>.png
 //   public/blog/live.json                 the slugs that are live (read by the next scheduled run)
 //   public/sitemap.xml gets the blog addresses added
@@ -323,13 +326,13 @@ export function duePosts(posts, now) {
     .sort((a, b) => b.at - a.at || a.slug.localeCompare(b.slug));
 }
 
-/** Every page of the blog for the due articles: { "blog/index.html": html, ... }. */
+/** Every page of the blog for the due articles: { "blog.html": html, ... }. */
 export function render(due) {
   const files = {};
   if (!due.length) return files;
   for (const lang of LANGS) {
     const dir = lang === "he" ? "blog" : "en/blog";
-    files[`${dir}/index.html`] = indexPage(lang, due);
+    files[`${dir}.html`] = indexPage(lang, due);
     for (const id of Object.keys(AUTHORS)) if (due.some((p) => p.lang[lang].meta.author === id)) files[`${dir}/authors/${id}.html`] = authorPage(lang, id, due);
     for (const p of due) files[`${dir}/${p.slug}.html`] = articlePage(lang, p);
   }
@@ -363,11 +366,11 @@ async function fetchText(url) {
 
 /** The blog's addresses, for the sitemap. */
 export function blogUrls(files) {
-  return Object.keys(files).map((f) => `${SITE}/${f.replace(/(?:\/index)?\.html$/, "")}`);
+  return Object.keys(files).map((f) => `${SITE}/${f.replace(/\.html$/, "")}`);
 }
 
 export function write(due, out = PUBLIC) {
-  for (const d of ["blog", "en"]) rmSync(join(out, d), { recursive: true, force: true });
+  for (const d of ["blog", "blog.html", "en"]) rmSync(join(out, d), { recursive: true, force: true });
   const files = render(due);
   for (const [rel, html] of Object.entries(files)) {
     mkdirSync(dirname(join(out, rel)), { recursive: true });

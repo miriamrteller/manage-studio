@@ -6,6 +6,8 @@ import './index.css'
 import { initMonitoring } from './lib/monitoring'
 import { installStaleBuildReload } from './lib/staleBuildReload'
 import { enforceInactivityOnLoad } from './lib/inactivity/enforceOnLoad'
+import { startFreshSignInClock } from './lib/inactivity/freshSignIn'
+import { supabase } from './lib/supabase'
 import { isDevPickerActive, readDevStudioChoice } from './lib/devStudioPicker'
 import { DevSiteBar, DevStudioPickerPage } from './components/DevStudioPicker'
 import { i18nReady } from './i18n/i18n'
@@ -44,6 +46,9 @@ const renderOnce = () => {
   renderApp()
 }
 const safetyTimer = window.setTimeout(renderOnce, 8000)
+
+// A sign-in by someone new (an emailed link, a sign-in email) starts the inactivity clock again.
+startFreshSignInClock(supabase.auth)
 
 Promise.all([enforceInactivityOnLoad(), i18nReady.catch(() => undefined)])
   .then(([signedOut]) => {

@@ -60,7 +60,7 @@ export function AutomaticEmailSettings() {
 }
 
 /** The link the review request email opens. Optional: without it the email is not sent. */
-function ReviewUrlField() {
+export function ReviewUrlField() {
   const { t } = useTranslation();
   const { reviewUrl, isLoading, save } = useReviewUrl();
   const [value, setValue] = useState('');

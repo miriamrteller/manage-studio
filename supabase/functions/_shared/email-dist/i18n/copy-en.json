@@ -499,5 +499,30 @@
         "intro": "Please pay for {cls} using the link below.",
         "button": "Pay now",
         "subject": "Pay for your booking — {cls}"
+    },
+    "email_reply": {
+        "via": "{name} via OpalSwift",
+        "saved": "OpalSwift saved the screenshot on {client}'s payment ({details}). Check it and confirm.",
+        "other_address": "It came from a different email address from the one we have for this client.",
+        "confirm": "Confirm payment",
+        "to_match": "OpalSwift saved the screenshot. Pick whose payment it is in Finance › Payments.",
+        "match": "Pick whose payment it is",
+        "dropped": "These files were too big to pass on. Ask for them again if you need them: {names}",
+        "reply_hint": "Reply to this email to answer the client."
+    },
+    "lead_form": {
+        "start_when": {
+            "label": "When would you like to book?",
+            "label_classes": "When would you like to start?",
+            "label_projects": "When is it?",
+            "month": "In the next month",
+            "three_months": "In the next 3 months",
+            "not_sure": "Not sure yet",
+            "exact_date": "Or pick a date"
+        }
+    },
+    "booking_calendar": {
+        "appointment": "Appointment",
+        "not_paid_yet": "{title} (not paid yet)"
     }
 }

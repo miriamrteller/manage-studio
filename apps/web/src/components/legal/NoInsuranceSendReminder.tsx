@@ -2,12 +2,13 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useTenantLegalProfile } from '@/legal/useLegalDocument';
 import { hasHealthDeclarations, insuranceStatus } from '@shared/legal/signed-template';
+import { sessionStore } from '@/lib/browserStorage';
 
 const dismissKey = (tenantId: string) => `no-insurance-send-reminder-dismissed:${tenantId}`;
 
 function readDismissed(tenantId: string): boolean {
   try {
-    return window.sessionStorage.getItem(dismissKey(tenantId)) === '1';
+    return sessionStore.getItem(dismissKey(tenantId)) === '1';
   } catch {
     return false;
   }
@@ -29,7 +30,7 @@ export function NoInsuranceSendReminder() {
 
   const dismiss = () => {
     try {
-      window.sessionStorage.setItem(dismissKey(tenantId), '1');
+      sessionStore.setItem(dismissKey(tenantId), '1');
     } catch {
       // Private mode: hide it for this screen only.
     }
