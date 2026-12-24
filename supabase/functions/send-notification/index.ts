@@ -21,6 +21,7 @@ import {
 import { withMonitoring } from "../_shared/monitoring.ts";
 import { resolveEmailLanguage } from "../_shared/resolve-email-language.ts";
 import { directionOf } from "../_shared/email-dist/i18n/languages.js";
+import { tenantBaseUrlFor } from "../_shared/tenant-url.ts";
 
 interface NotificationPayload {
   tenantId: string;
@@ -479,17 +480,6 @@ async function getTemplateSid(
   }
 }
 
-function getAppBaseUrl(req: Request): string {
-  const appUrl = Deno.env.get("APP_URL") ?? "";
-  if (appUrl) return appUrl;
-  const origin = req.headers.get("origin")?.trim();
-  if (!origin) return "";
-  try {
-    return new URL(origin).origin;
-  } catch {
-    return "";
-  }
-}
 
 async function handleAgeReviewRequestedNotification(
   service: SupabaseClient,
@@ -545,10 +535,9 @@ async function handleAgeReviewRequestedNotification(
     return jsonResponse({ error: "No admin recipients configured" }, 400);
   }
 
-  const appBaseUrl = getAppBaseUrl(req);
-  const reviewUrl = appBaseUrl
-    ? `${appBaseUrl}/admin/students?engagement=${encodeURIComponent(engagementId)}`
-    : String(variables.reviewUrl ?? "#");
+  // The studio's own address, where its admins are signed in.
+  const appBaseUrl = await tenantBaseUrlFor(service, payload.tenantId);
+  const reviewUrl = `${appBaseUrl}/admin/students?engagement=${encodeURIComponent(engagementId)}`;
 
   const tenant = await getTenantEmailConfig(service, payload.tenantId);
   const language = tenant.language;
