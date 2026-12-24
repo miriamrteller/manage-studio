@@ -52,6 +52,15 @@ export interface StudentPayment {
   description: string | null;
 }
 
+/** Income from the studio's own spreadsheet that was linked to this client (24 Dec 2026). */
+export interface StudentImportedIncome {
+  id: string;
+  income_date: string;
+  amount_minor: number;
+  job_name: string | null;
+  description: string | null;
+}
+
 /**
  * useStudentDetail: All data needed for the StudentSlideOver panel.
  * Runs parallel queries — each independent of the others.
@@ -172,6 +181,20 @@ export function useStudentDetail(personId: string | null) {
     enabled: isReady,
   });
 
+  // Earlier payments from the studio's own spreadsheet, linked to this client.
+  const importedIncomeQuery = useQuery({
+    queryKey: queryKeys.studentDetailImportedIncome(tenant?.id, personId),
+    queryFn: async (): Promise<StudentImportedIncome[]> => {
+      if (!tenant || !personId) return [];
+      const { data, error } = await TenantDB.selectFor('imported_income', tenant)
+        .eq('person_id', personId)
+        .order('income_date', { ascending: false });
+      if (error) throw error;
+      return (data ?? []) as unknown as StudentImportedIncome[];
+    },
+    enabled: isReady,
+  });
+
   // Fetch classes for enrolments and billing accounts where set
   const enrolments = enrolmentsQuery.data ?? [];
 
@@ -264,6 +287,7 @@ export function useStudentDetail(personId: string | null) {
     engagementRecords: enrolments,
     offerings: classesQuery.data ?? [],
     payments: paymentsQuery.data ?? [],
+    importedIncome: importedIncomeQuery.data ?? [],
     isLoading,
     error: personQuery.error,
   };

@@ -4,6 +4,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTenant } from '@/hooks/useTenant';
 import { supabase } from '@/lib/supabase';
 import { EarlyFeaturesSetting } from '@/features/whats-new/EarlyFeaturesSetting';
+import { AskAboutStudioSetting } from '@/features/assistant/AskAboutStudioSetting';
 
 import { queryKeys } from '@/lib/queryKeys';
 import { FEATURES, type FeatureKey } from '@shared/index';
@@ -106,6 +107,7 @@ export function StudioFeatureSettings() {
       </header>
 
       <EarlyFeaturesSetting />
+      <AskAboutStudioSetting />
 
       {features.isLoading && <p role="status">{t('common.loading')}</p>}
       {features.isError && (

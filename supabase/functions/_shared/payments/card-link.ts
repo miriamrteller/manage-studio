@@ -3,7 +3,8 @@ import type { ChargeParams, ChargeResult } from "./types.ts";
 import { buildChargeMetadata } from "./providers/mock.ts";
 import { resolveMonthAmount } from "./month-amount.ts";
 import { dueMonth } from "../email-dist/classCharge.js";
-import { cardLinkSupported } from "../email-dist/providerPairing.js";
+import { cardLinkSupported, cardPaymentOffered } from "../email-dist/providerPairing.js";
+import { STUDIO_CARD_COLUMNS, studioCardFacts } from "./card-offered.ts";
 import { localeFor } from "../email-dist/format.js";
 import type { Language } from "../email-dist/i18n/languages.js";
 import { copyIn } from "../email-dist/i18n/copy.js";
@@ -59,11 +60,15 @@ export async function createCardLinkCharge(
 ): Promise<CardLinkResult> {
   const { data: tenant } = await service
     .from("tenants")
-    .select("id, currency, payment_provider")
+    .select(`id, currency, ${STUDIO_CARD_COLUMNS}`)
     .eq("id", input.tenantId)
     .single();
   if (!tenant) return { ok: false, status: 404, code: "not_found", error: "Tenant not found" };
-  if (!cardLinkSupported(tenant.payment_provider as string | null)) {
+  // A card link is a card payment: refused where the studio doesn't take cards (its switch).
+  if (
+    !cardLinkSupported(tenant.payment_provider as string | null) ||
+    !cardPaymentOffered(studioCardFacts(tenant), { kind: "checkout" })
+  ) {
     return {
       ok: false,
       status: 409,

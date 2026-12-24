@@ -77,3 +77,58 @@ export async function mintJobContractSignLink(
   });
   return { token, path: jobContractSignPath(input.engagementId, token), expiresAt };
 }
+
+/** A link minted for a page the client has open, not for an email. */
+export const JOB_CONTRACT_PAGE_LINK_TTL_SECONDS = 24 * 3600;
+
+/**
+ * The job's contract link, when it is still to sign: for the pay page, so "Sign the contract"
+ * is there whenever the client opens it, also after coming back from the card page (bug
+ * 24 Dec 2026: the link only lived in the page's navigation state and was lost on the return).
+ * Null for anything that isn't a job, is cancelled or signed, or when the studio has no
+ * contract. Never blocks payment: the pay page shows it beside Pay, as an option.
+ */
+export async function contractSignPathForJob(
+  service: SupabaseClient,
+  input: { tenantId: string; engagementId: string },
+): Promise<string | null> {
+  const { tenantId, engagementId } = input;
+  const { data: job } = await service
+    .from("job_details")
+    .select("job_status")
+    .eq("tenant_id", tenantId)
+    .eq("engagement_id", engagementId)
+    .maybeSingle();
+  if (!job) return null;
+  const { data: eng } = await service
+    .from("engagements")
+    .select("id, status, waiver_evidence_id, person_id")
+    .eq("id", engagementId)
+    .eq("tenant_id", tenantId)
+    .maybeSingle();
+  if (!eng) return null;
+  const blocker = contractLinkBlocker(
+    {
+      waiverEvidenceId: (eng.waiver_evidence_id as string | null) ?? null,
+      engagementStatus: eng.status as string,
+      jobStatus: job.job_status as string,
+    },
+    await hasActiveContractTemplate(service, tenantId),
+  );
+  if (blocker) return null;
+  const { data: person } = await service
+    .from("people")
+    .select("email")
+    .eq("id", eng.person_id as string)
+    .eq("tenant_id", tenantId)
+    .maybeSingle();
+  const email = typeof person?.email === "string" ? person.email.trim().toLowerCase() : "";
+  if (!email.includes("@")) return null;
+  const link = await mintJobContractSignLink(service, {
+    tenantId,
+    engagementId,
+    email,
+    ttlSeconds: JOB_CONTRACT_PAGE_LINK_TTL_SECONDS,
+  });
+  return link.path;
+}

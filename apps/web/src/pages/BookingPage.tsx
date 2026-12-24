@@ -62,7 +62,10 @@ export default function BookingPage() {
   const detailsRef = useRef<HTMLElement>(null);
 
   const [selectedOffering, setSelectedOffering] = useState<string | null>(null);
-  const [slot, setSlot] = useState<AvailableSlot | null>(null);
+  // The picked time belongs to the package it was picked for: choosing another package
+  // shows no time. Worked out here, never cleared from an effect, because an effect runs
+  // after the screen is drawn and could wipe a time picked in between.
+  const [picked, setPicked] = useState<{ offeringId: string | null; slot: AvailableSlot } | null>(null);
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [phone, setPhone] = useState('');
@@ -100,9 +103,26 @@ export default function BookingPage() {
     () => offerings.find((o) => o.id === selectedOffering) ?? null,
     [offerings, selectedOffering],
   );
+  const slot = picked && picked.offeringId === selectedOffering ? picked.slot : null;
+  const setSlot = (next: AvailableSlot | null) =>
+    setPicked(next ? { offeringId: selectedOffering, slot: next } : null);
 
   // Resolve selection from the URL once offerings load. Invalid / disabled deep
   // links fall back to the first bookable service and clean the URL.
+  // A link to a package the studio no longer offers (removed, or hidden): said once, politely,
+  // on whichever page the studio's packages lead to (bug 24 Dec 2026: on a studio with no
+  // bookable packages it read "This studio doesn't take online bookings" and nothing more).
+  const packageGone = Boolean(
+    offeringParam &&
+      offeringsQuery.isSuccess &&
+      ![...offerings, ...quotable, ...enquireOnly].some((o) => o.id === offeringParam),
+  );
+  const packageGoneNote = packageGone ? (
+    <p className="rounded-md border border-amber-200 bg-amber-50 p-3 text-sm text-amber-900" role="status">
+      {t('scheduling.book.package_gone')}
+    </p>
+  ) : null;
+
   useEffect(() => {
     // A link to a package that can't be booked online goes to the enquiry form with it filled in.
     if (offeringParam && enquireOnly.some((o) => o.id === offeringParam)) {
@@ -132,13 +152,10 @@ export default function BookingPage() {
 
   function selectOffering(id: string) {
     setSelectedOffering(id);
+    setPicked(null);
     setInvalidDeepLink(false);
     navigate(`/book/${id}`, { replace: true });
   }
-
-  useEffect(() => {
-    setSlot(null);
-  }, [selectedOffering]);
 
   // After picking a slot on a phone, bring the details form into view.
   useEffect(() => {
@@ -178,6 +195,7 @@ export default function BookingPage() {
     return (
       <div className="mx-auto max-w-xl space-y-2 p-6">
         <h1 className="text-3xl font-bold">{t('scheduling.book.title')}</h1>
+        {packageGoneNote}
         {takesRequests ? (
           <>
             <p className="text-gray-600">{t('scheduling.book.photographer_note')}</p>
@@ -212,12 +230,15 @@ export default function BookingPage() {
   // When nothing can be booked straight away, or the link is to one of them, that is the whole page.
   if (quotable.length > 0 && subdomain && (offerings.length === 0 || requestFor)) {
     return (
-      <ShootRequestForm
-        subdomain={subdomain}
-        studioName={tenant?.name ?? null}
-        offerings={quotable}
-        initialOfferingId={requestFor}
-      />
+      <>
+        {packageGoneNote && <div className="mx-auto max-w-xl px-6 pt-6">{packageGoneNote}</div>}
+        <ShootRequestForm
+          subdomain={subdomain}
+          studioName={tenant?.name ?? null}
+          offerings={quotable}
+          initialOfferingId={requestFor}
+        />
+      </>
     );
   }
 
