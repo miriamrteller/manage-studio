@@ -9453,9 +9453,9 @@ export const APP_PAGES: Record<string, AppPage> = {
    {
     "part": "Offline payments settings form",
     "en": [
+     "Payment settings saved.",
      "Your invoicing service cannot issue documents for this way of paying. To change it, first turn tax documents off (or choose Green Invoice) under Tax documents,…",
      "To change your payment provider, contact OpalSwift support.",
-     "Payment settings saved.",
      "How parents pay",
      "Choose whether parents pay online or at the studio.",
      "Parents pay at the studio (cash or bank transfer)",
@@ -9469,9 +9469,9 @@ export const APP_PAGES: Record<string, AppPage> = {
      "Online deposit and balance links for your jobs work with Takbull or YPay. With this provider, clients see a note asking them to pay you directly."
     ],
     "he": [
+     "הגדרות התשלום נשמרו.",
      "שירות החשבוניות שלכם לא יכול להפיק מסמכים לאמצעי התשלום הזה. כדי לשנות, קודם כבו את מסמכי המס (או בחרו חשבונית ירוקה) תחת מסמכי מס, שמרו כאן את אמצעי התשלום הח…",
      "כדי להחליף את ספק התשלומים, יש לפנות לתמיכה של OpalSwift.",
-     "הגדרות התשלום נשמרו.",
      "איך ההורים משלמים",
      "בחרו אם ההורים משלמים באתר או בסטודיו.",
      "ההורים משלמים בסטודיו (מזומן או העברה בנקאית)",
@@ -10265,9 +10265,9 @@ export const APP_PAGES: Record<string, AppPage> = {
    {
     "part": "Offline payments settings form",
     "en": [
+     "Payment settings saved.",
      "Your invoicing service cannot issue documents for this way of paying. To change it, first turn tax documents off (or choose Green Invoice) under Tax documents,…",
      "To change your payment provider, contact OpalSwift support.",
-     "Payment settings saved.",
      "How parents pay",
      "Choose whether parents pay online or at the studio.",
      "Parents pay at the studio (cash or bank transfer)",
@@ -10281,9 +10281,9 @@ export const APP_PAGES: Record<string, AppPage> = {
      "Online deposit and balance links for your jobs work with Takbull or YPay. With this provider, clients see a note asking them to pay you directly."
     ],
     "he": [
+     "הגדרות התשלום נשמרו.",
      "שירות החשבוניות שלכם לא יכול להפיק מסמכים לאמצעי התשלום הזה. כדי לשנות, קודם כבו את מסמכי המס (או בחרו חשבונית ירוקה) תחת מסמכי מס, שמרו כאן את אמצעי התשלום הח…",
      "כדי להחליף את ספק התשלומים, יש לפנות לתמיכה של OpalSwift.",
-     "הגדרות התשלום נשמרו.",
      "איך ההורים משלמים",
      "בחרו אם ההורים משלמים באתר או בסטודיו.",
      "ההורים משלמים בסטודיו (מזומן או העברה בנקאית)",
