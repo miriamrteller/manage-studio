@@ -14,6 +14,7 @@ const h = vi.hoisted(() => ({ tenant: {} as Record<string, unknown> }));
 vi.mock('@/hooks/useAuth', () => ({ useAuthSession: () => ({ session: { user: { id: 'user-1' } }, isLoading: false }) }));
 vi.mock('@/lib/supabase', () => ({ supabase: { rpc: vi.fn(), from: vi.fn(), functions: { invoke: vi.fn() } } }));
 vi.mock('@/hooks/useTenant', () => ({ useTenant: () => h.tenant }));
+vi.mock('@/features/settings/components/PlatformPlanSection', () => ({ PlatformPlanSection: () => null }));
 
 import i18n from '@/i18n/i18n';
 import { PaymentSettingsForm } from '@/features/settings/components/PaymentSettingsForm';
