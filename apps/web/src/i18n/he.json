@@ -628,7 +628,9 @@
         "added": "נוסף ✓",
         "add_named": "הוספת {{name}}",
         "remove_one": "הסרת עותק אחד של {{name}}",
-        "options_done": "סיום"
+        "options_done": "סיום",
+        "proof_waiting": "מחכים לצילום המסך של התשלום.",
+        "pay_and_send": "לתשלום {{price}} ושליחת צילום מסך"
       },
       "bookings_heading": "התורים שלי",
       "book_again": "לקביעת תור",

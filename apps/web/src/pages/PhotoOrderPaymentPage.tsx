@@ -36,6 +36,8 @@ export default function PhotoOrderPaymentPage() {
     queryKey: key,
     queryFn: () => ClientPhotoShopService.payment(ref),
     enabled: byLink || Boolean(engagementId && orderId),
+    // The studio's ways to pay as they are now, never a copy from a few minutes ago.
+    refetchOnMount: 'always',
   });
   const data = page.data;
   const allWays = data ? payDirectWays(data) : [];
