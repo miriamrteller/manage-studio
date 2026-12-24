@@ -1,9 +1,24 @@
 import { supabase } from '@/lib/supabase';
+import { shrinkImageFile } from '@/lib/shrinkImage';
 import { analyzeLogo } from '@/lib/theme/logoTone';
 import { LOGO_CACHE_SECONDS, TENANT_ASSETS_BUCKET, logoObjectPath } from '@/lib/tenantLogoStorage';
 
 export const MAX_LOGO_BYTES = 2 * 1024 * 1024;
 export const LOGO_ACCEPT = 'image/png,image/jpeg,image/svg+xml,image/webp';
+
+/**
+ * A logo made to fit MAX_LOGO_BYTES. A logo under the limit is kept exactly as it is. A bigger
+ * one keeps its type (PNG and WebP stay sharp and see-through) and is only made smaller in
+ * size until it fits. SVG logos are never redrawn.
+ */
+export function prepareLogoFile(file: File): Promise<File> {
+  return shrinkImageFile(file, {
+    keepBelowBytes: MAX_LOGO_BYTES,
+    maxBytes: MAX_LOGO_BYTES,
+    output: 'same',
+    fallbackName: 'logo',
+  });
+}
 
 /**
  * Upload a studio logo and make it the studio's logo (url + measured tone).
@@ -12,9 +27,10 @@ export const LOGO_ACCEPT = 'image/png,image/jpeg,image/svg+xml,image/webp';
  */
 export async function uploadTenantLogo(
   tenantId: string,
-  file: File,
+  picked: File,
   variant: 'light' | 'dark' = 'light',
 ): Promise<string> {
+  const file = await prepareLogoFile(picked);
   if (file.size > MAX_LOGO_BYTES) throw new Error('logo_too_large');
   const path = logoObjectPath(tenantId, variant, file.name);
   const { error: uploadError } = await supabase.storage

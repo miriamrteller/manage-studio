@@ -55,16 +55,10 @@ export const APP_PAGES: Record<string, AppPage> = {
     "part": "Offering image storage",
     "shared": true,
     "en": [
-     "This image is too big. Choose one under 2 MB.",
-     "Please choose a JPEG, PNG, or WebP image.",
-     "This image is too large to use. Choose a smaller one.",
-     "The class is saved, but the image didn't upload. Edit the class to try again."
+     "Please choose a JPEG, PNG, or WebP image."
     ],
     "he": [
-     "התמונה גדולה מדי. בחרו תמונה עד 2MB.",
-     "בחרו תמונת JPEG, PNG או WebP.",
-     "התמונה גדולה מדי לשימוש. בחרו תמונה קטנה יותר.",
-     "השיעור נשמר, אבל התמונה לא הועלתה. ערכו את השיעור כדי לנסות שוב."
+     "בחרו תמונת JPEG, PNG או WebP."
     ]
    }
   ]
@@ -1943,16 +1937,10 @@ export const APP_PAGES: Record<string, AppPage> = {
     "part": "Offering image storage",
     "shared": true,
     "en": [
-     "This image is too big. Choose one under 2 MB.",
-     "Please choose a JPEG, PNG, or WebP image.",
-     "This image is too large to use. Choose a smaller one.",
-     "The class is saved, but the image didn't upload. Edit the class to try again."
+     "Please choose a JPEG, PNG, or WebP image."
     ],
     "he": [
-     "התמונה גדולה מדי. בחרו תמונה עד 2MB.",
-     "בחרו תמונת JPEG, PNG או WebP.",
-     "התמונה גדולה מדי לשימוש. בחרו תמונה קטנה יותר.",
-     "השיעור נשמר, אבל התמונה לא הועלתה. ערכו את השיעור כדי לנסות שוב."
+     "בחרו תמונת JPEG, PNG או WebP."
     ]
    }
   ]
@@ -2393,14 +2381,10 @@ export const APP_PAGES: Record<string, AppPage> = {
     "part": "Offering image storage",
     "shared": true,
     "en": [
-     "This image is too big. Choose one under 2 MB.",
-     "Please choose a JPEG, PNG, or WebP image.",
-     "This image is too large to use. Choose a smaller one."
+     "Please choose a JPEG, PNG, or WebP image."
     ],
     "he": [
-     "התמונה גדולה מדי. בחרו תמונה עד 2MB.",
-     "בחרו תמונת JPEG, PNG או WebP.",
-     "התמונה גדולה מדי לשימוש. בחרו תמונה קטנה יותר."
+     "בחרו תמונת JPEG, PNG או WebP."
     ]
    },
    {
@@ -5148,16 +5132,10 @@ export const APP_PAGES: Record<string, AppPage> = {
     "part": "Offering image storage",
     "shared": true,
     "en": [
-     "This image is too big. Choose one under 2 MB.",
-     "Please choose a JPEG, PNG, or WebP image.",
-     "This image is too large to use. Choose a smaller one.",
-     "The class is saved, but the image didn't upload. Edit the class to try again."
+     "Please choose a JPEG, PNG, or WebP image."
     ],
     "he": [
-     "התמונה גדולה מדי. בחרו תמונה עד 2MB.",
-     "בחרו תמונת JPEG, PNG או WebP.",
-     "התמונה גדולה מדי לשימוש. בחרו תמונה קטנה יותר.",
-     "השיעור נשמר, אבל התמונה לא הועלתה. ערכו את השיעור כדי לנסות שוב."
+     "בחרו תמונת JPEG, PNG או WebP."
     ]
    }
   ]
@@ -7321,16 +7299,10 @@ export const APP_PAGES: Record<string, AppPage> = {
     "part": "Offering image storage",
     "shared": true,
     "en": [
-     "This image is too big. Choose one under 2 MB.",
-     "Please choose a JPEG, PNG, or WebP image.",
-     "This image is too large to use. Choose a smaller one.",
-     "The class is saved, but the image didn't upload. Edit the class to try again."
+     "Please choose a JPEG, PNG, or WebP image."
     ],
     "he": [
-     "התמונה גדולה מדי. בחרו תמונה עד 2MB.",
-     "בחרו תמונת JPEG, PNG או WebP.",
-     "התמונה גדולה מדי לשימוש. בחרו תמונה קטנה יותר.",
-     "השיעור נשמר, אבל התמונה לא הועלתה. ערכו את השיעור כדי לנסות שוב."
+     "בחרו תמונת JPEG, PNG או WebP."
     ]
    },
    {
@@ -7990,16 +7962,10 @@ export const APP_PAGES: Record<string, AppPage> = {
     "part": "Offering image storage",
     "shared": true,
     "en": [
-     "This image is too big. Choose one under 2 MB.",
-     "Please choose a JPEG, PNG, or WebP image.",
-     "This image is too large to use. Choose a smaller one.",
-     "The class is saved, but the image didn't upload. Edit the class to try again."
+     "Please choose a JPEG, PNG, or WebP image."
     ],
     "he": [
-     "התמונה גדולה מדי. בחרו תמונה עד 2MB.",
-     "בחרו תמונת JPEG, PNG או WebP.",
-     "התמונה גדולה מדי לשימוש. בחרו תמונה קטנה יותר.",
-     "השיעור נשמר, אבל התמונה לא הועלתה. ערכו את השיעור כדי לנסות שוב."
+     "בחרו תמונת JPEG, PNG או WebP."
     ]
    }
   ]
@@ -8547,16 +8513,10 @@ export const APP_PAGES: Record<string, AppPage> = {
     "part": "Offering image storage",
     "shared": true,
     "en": [
-     "This image is too big. Choose one under 2 MB.",
-     "Please choose a JPEG, PNG, or WebP image.",
-     "This image is too large to use. Choose a smaller one.",
-     "The class is saved, but the image didn't upload. Edit the class to try again."
+     "Please choose a JPEG, PNG, or WebP image."
     ],
     "he": [
-     "התמונה גדולה מדי. בחרו תמונה עד 2MB.",
-     "בחרו תמונת JPEG, PNG או WebP.",
-     "התמונה גדולה מדי לשימוש. בחרו תמונה קטנה יותר.",
-     "השיעור נשמר, אבל התמונה לא הועלתה. ערכו את השיעור כדי לנסות שוב."
+     "בחרו תמונת JPEG, PNG או WebP."
     ]
    }
   ]
@@ -12938,16 +12898,10 @@ export const APP_PAGES: Record<string, AppPage> = {
     "part": "Offering image storage",
     "shared": true,
     "en": [
-     "This image is too big. Choose one under 2 MB.",
-     "Please choose a JPEG, PNG, or WebP image.",
-     "This image is too large to use. Choose a smaller one.",
-     "The class is saved, but the image didn't upload. Edit the class to try again."
+     "Please choose a JPEG, PNG, or WebP image."
     ],
     "he": [
-     "התמונה גדולה מדי. בחרו תמונה עד 2MB.",
-     "בחרו תמונת JPEG, PNG או WebP.",
-     "התמונה גדולה מדי לשימוש. בחרו תמונה קטנה יותר.",
-     "השיעור נשמר, אבל התמונה לא הועלתה. ערכו את השיעור כדי לנסות שוב."
+     "בחרו תמונת JPEG, PNG או WebP."
     ]
    }
   ]
@@ -14816,16 +14770,10 @@ export const APP_PAGES: Record<string, AppPage> = {
     "part": "Offering image storage",
     "shared": true,
     "en": [
-     "This image is too big. Choose one under 2 MB.",
-     "Please choose a JPEG, PNG, or WebP image.",
-     "This image is too large to use. Choose a smaller one.",
-     "The class is saved, but the image didn't upload. Edit the class to try again."
+     "Please choose a JPEG, PNG, or WebP image."
     ],
     "he": [
-     "התמונה גדולה מדי. בחרו תמונה עד 2MB.",
-     "בחרו תמונת JPEG, PNG או WebP.",
-     "התמונה גדולה מדי לשימוש. בחרו תמונה קטנה יותר.",
-     "השיעור נשמר, אבל התמונה לא הועלתה. ערכו את השיעור כדי לנסות שוב."
+     "בחרו תמונת JPEG, PNG או WebP."
     ]
    },
    {
