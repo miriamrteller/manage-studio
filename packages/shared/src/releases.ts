@@ -33,6 +33,13 @@ export interface Release {
   gated?: boolean;
   /** The studio idea (studio_feedback.id) this feature was built from. */
   idea?: string;
+  /**
+   * Built, but not yet seen working for real (owner rule 21 Dec 2026: nothing is claimed until
+   * it is finished and works). Only OpalSwift's own studio (and the dev website) gets it, so the
+   * owner can try it, and "What's new" doesn't mention it. Take the flag off, and set `liveOn`
+   * to that day, once it has worked.
+   */
+  awaitingProof?: boolean;
 }
 
 export const RELEASES: readonly Release[] = [
@@ -132,7 +139,8 @@ export const RELEASES: readonly Release[] = [
   { id: 'magic_import', liveOn: '2026-12-24' },
   // "Your receipts" for studios on Takbull: receipt note and email texts, logo steps (owner, 24 Dec
   // 2026). Nothing studios rely on changes: Takbull settings change only when the studio presses Save.
-  { id: 'takbull_receipts', liveOn: '2026-12-24' },
+  // Waits for the first real Save on HQ: saving to Takbull with a studio's own keys isn't proven yet.
+  { id: 'takbull_receipts', liveOn: '2026-12-24', awaitingProof: true },
 ];
 
 /** OpalSwift's own studio always gets new features early (owner, 16 Dec 2026). */
@@ -151,9 +159,19 @@ export function arrivalFor(release: Release, early: boolean): string {
   return early || release.gated === false ? release.liveOn : monthlyArrival(release.liveOn);
 }
 
-/** True when the studio has the feature today. Dates compare as text (YYYY-MM-DD). */
-export function isReleasedFor(release: Release, today: string, early: boolean): boolean {
+/**
+ * True when the studio has the feature today. Dates compare as text (YYYY-MM-DD).
+ * `ownStudio`: OpalSwift's own studio or the dev website, the only places a feature still
+ * awaiting proof shows.
+ */
+export function isReleasedFor(release: Release, today: string, early: boolean, ownStudio = false): boolean {
+  if (release.awaitingProof) return ownStudio;
   return today >= arrivalFor(release, early);
+}
+
+/** "What's new" mentions a feature only once it has been seen working. */
+export function isAnnounced(release: Release): boolean {
+  return release.awaitingProof !== true;
 }
 
 /** True when the release with this id has reached the studio today (false for an unknown id). */
