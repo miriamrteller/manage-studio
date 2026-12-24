@@ -50,6 +50,26 @@ export const PREFILL_KINDS = ["none", "new_shoot", "package"] as const;
  */
 export const UNKNOWN_REASONS = ["", "missing_guide", "off_topic"] as const;
 
+/**
+ * Why a question goes to the owner's Feedback inbox (Help), so it still gets answered:
+ * "missing_guide" = a real question the guides and pages don't cover; "no_answer" = the
+ * model's reply couldn't be used (cut off at the length cap, or not valid JSON). A refusal
+ * is not filed: it is an off-topic or abusive question. Nothing else is filed.
+ */
+export type FiledReason = "missing_guide" | "no_answer";
+
+/** The start of a filed question, so the inbox shows why it is there. */
+export const FILED_PREFIX: Record<FiledReason, string> = {
+  missing_guide: "[Ask OpalSwift: no guide yet] ",
+  no_answer: "[Ask OpalSwift: answer didn't come through] ",
+};
+
+/** Whether this question must be filed, and why. A real question is never lost (24 Dec 2026). */
+export function filedReason(reply: AssistantReply | null, stopReason: string | null): FiledReason | null {
+  if (!reply) return stopReason === "refusal" ? null : "no_answer";
+  return reply.unknownReason === "missing_guide" ? "missing_guide" : null;
+}
+
 /** The reply the model must produce (structured output), checked again with zod below. */
 export function replyJsonSchema(guideIds: string[]) {
   const text = { type: "string" };

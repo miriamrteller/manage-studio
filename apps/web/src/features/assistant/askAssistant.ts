@@ -9,15 +9,25 @@ export interface AssistantTurn {
   text: string;
 }
 
-/** Why there is no reply; each has its own message in assistant.errors.*. */
-export type AssistantErrorCode = 'daily_limit' | 'platform_limit' | 'not_configured' | 'feature_off' | 'no_guides' | 'unavailable';
+/**
+ * Why there is no reply; each has its own message in assistant.errors.*. passed_on: the
+ * answer didn't come through, so the question went to OpalSwift to be answered (not an error).
+ */
+export type AssistantErrorCode =
+  | 'daily_limit'
+  | 'platform_limit'
+  | 'not_configured'
+  | 'feature_off'
+  | 'no_guides'
+  | 'passed_on'
+  | 'unavailable';
 
 export type AskResult =
   | { ok: true; reply: AssistantReply; remaining: number | null }
   | { ok: false; code: AssistantErrorCode };
 
 const ROUTE_PATTERN = /^\/[A-Za-z0-9/_-]*$/;
-const KNOWN: ReadonlySet<string> = new Set(['daily_limit', 'platform_limit', 'not_configured', 'feature_off', 'no_guides']);
+const KNOWN: ReadonlySet<string> = new Set(['daily_limit', 'platform_limit', 'not_configured', 'feature_off', 'no_guides', 'passed_on']);
 
 /** Asks the studio's question. Read-only: the server never changes anything. */
 export async function askAssistant(input: {

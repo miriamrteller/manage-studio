@@ -129,7 +129,15 @@
         "no_show_policy": "נשמח אם תחתמו עד {deadlineDate}.",
         "confirmation_note": "לשאלות, צרו קשר.",
         "sign_in_body": "ההזמנות והתשלומים שלכם מחכים בדף האישי. הכפתור מכניס אתכם ישר, בלי סיסמה, והוא עובד 3 ימים. אחר כך אפשר להתחבר עם כתובת המייל שלכם באתר שלנו.",
-        "sign_in_cta": "לדף שלי"
+        "sign_in_cta": "לדף שלי",
+        "booking_subject": "ההזמנה שלך ב-{schoolName}",
+        "booking_preview": "אישור הזמנה: {className}",
+        "booking_confirmed": "ההזמנה שלך של {className} אושרה!",
+        "booking_confirmed_for_student": "ההזמנה של {className} עבור {studentName} אושרה!",
+        "booking_reserved": "ההזמנה שלך של {className} שמורה.",
+        "booking_reserved_for_student": "ההזמנה של {className} עבור {studentName} שמורה.",
+        "booking_details_heading": "פרטים",
+        "booking_label": "הזמנה"
     },
     "appointment_confirmation": {
         "subject": "הפגישה שלך ב-{schoolName}",

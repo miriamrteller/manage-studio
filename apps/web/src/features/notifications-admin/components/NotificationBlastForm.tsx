@@ -17,6 +17,9 @@ import {
 } from '@/components/ui/dialog';
 import { useClasses } from '@/features/classes/hooks/useClasses';
 import { useLevels } from '@/features/levels/hooks/useLevels';
+import { useOfferingChoices } from '@/features/auto-emails/autoEmailService';
+import { useIsReleased } from '@/features/whats-new/useEarlyFeatures';
+import { blastAudiencesFor, workModesKey } from '@shared/index';
 import { BLAST_MAX_RECIPIENTS } from '../lib/notificationBlastConstants';
 import {
   notificationBlastPreviewSchema,
@@ -67,16 +70,19 @@ interface NotificationBlastFormProps {
 
 export function NotificationBlastForm({ onSentSuccess }: NotificationBlastFormProps = {}) {
   const { t } = useTranslation();
-  // Levels and classes are part of Classes: without it, audiences are all clients or one account.
-  const { classes: teachesClasses } = useWorkModes();
+  // Who a message can go to follows how the studio works (packages/shared/src/notifications.ts):
+  // levels and classes with Classes, one package or service with Appointments or Projects.
   // No "one family" here (owner, 2 Dec 2026): one family, or any clients, are emailed from
   // their own page or by ticking them in Clients. This screen is for groups.
-  const scopeOptions = teachesClasses
-    ? (['all', 'level', 'class', 'leads'] as const)
-    : (['all', 'leads'] as const);
+  const modes = useWorkModes();
+  const byOffering = useIsReleased()('notifications_every_business');
+  const scopeOptions = blastAudiencesFor(modes, { byOffering });
+  const modesKey = workModesKey(modes);
   const { explainAccountExclusion, previewRecipients, isPreviewing, sendBlast, isSending } = useNotificationBlast();
   const { levels, isLoading: levelsLoading } = useLevels({ page: 1 });
   const { classes, isLoading: classesLoading } = useClasses({ page: 1, publicOnly: false });
+  const offeringChoices = useOfferingChoices();
+  const packages = (offeringChoices.data ?? []).filter((o) => !o.isClass);
   const tenant = useTenant();
   const [searchParams] = useSearchParams();
   // The message starts with a greeting and the studio's sign-off (editable).
@@ -315,7 +321,7 @@ export function NotificationBlastForm({ onSentSuccess }: NotificationBlastFormPr
                       },
                     })}
                   />
-                  {t(`pages.notifications.scope_${value}`)}
+                  {t(value === 'leads' && !modes.classes ? 'pages.notifications.scope_leads_general' : `pages.notifications.scope_${value}`)}
                 </label>
               ))}
             </div>
@@ -367,6 +373,29 @@ export function NotificationBlastForm({ onSentSuccess }: NotificationBlastFormPr
             </div>
           )}
 
+          {scope === 'offering' && (
+            <div className="space-y-1">
+              <label htmlFor="blast-offering" className="text-sm font-medium">
+                {t('pages.notifications.offering_label')}
+              </label>
+              <Select
+                id="blast-offering"
+                {...form.register('offeringId', { onChange: () => resetPreview() })}
+                disabled={offeringChoices.isLoading}
+              >
+                <option value="">{t('common.select')}</option>
+                {packages.map((offering) => (
+                  <option key={offering.id} value={offering.id}>
+                    {offering.name}
+                  </option>
+                ))}
+              </Select>
+              {form.formState.errors.offeringId && (
+                <p className="text-sm text-destructive">{form.formState.errors.offeringId.message}</p>
+              )}
+            </div>
+          )}
+
           {scope === 'account' && (
             <AccountBlastPicker
               accountId={form.watch('accountId')}
@@ -388,10 +417,12 @@ export function NotificationBlastForm({ onSentSuccess }: NotificationBlastFormPr
           )}
 
           {scope === 'leads' && (
-            <p className="text-sm text-muted-foreground">{t('pages.notifications.scope_leads_hint')}</p>
+            <p className="text-sm text-muted-foreground">
+              {t(modes.classes ? 'pages.notifications.scope_leads_hint' : 'pages.notifications.scope_leads_hint_general')}
+            </p>
           )}
 
-          {/* Leads asked to hear about classes: a service email. An advertisement needs a recorded opt-in. */}
+          {/* Leads asked to hear from the studio: a service email. An advertisement needs a recorded opt-in. */}
           {scope !== 'leads' && (
           <fieldset className="space-y-2 rounded-md border p-3">
             <legend className="text-sm font-medium px-1">{t('legal.blast.purpose_legend')}</legend>
@@ -399,7 +430,7 @@ export function NotificationBlastForm({ onSentSuccess }: NotificationBlastFormPr
               <input type="radio" value="service" className="mt-1" {...form.register('purpose')} />
               <span>
                 <span className="font-medium">{t('legal.blast.service')}</span>
-                <span className="block text-xs text-muted-foreground">{t('legal.blast.service_hint')}</span>
+                <span className="block text-xs text-muted-foreground">{t(`legal.blast.service_hint_${modesKey}`)}</span>
               </span>
             </label>
             <label className="flex items-start gap-2 text-sm">

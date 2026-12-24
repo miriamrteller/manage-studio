@@ -9,6 +9,8 @@ import {
   buildSystemPrompt,
   buildUserContent,
   DAILY_QUESTION_LIMIT,
+  FILED_PREFIX,
+  filedReason,
   MAX_REPLY_TOKENS,
   PLATFORM_DAILY_LIMIT,
   guideIdsFor,
@@ -41,8 +43,6 @@ import { findPages } from "../_shared/app-pages.ts";
 /** Haiku by default (owner, 24 Nov 2026): the answers come from a short set of guides. */
 const MODEL = AI_MODEL;
 const FEATURE = "platform:assistant.help";
-/** Marks the Feedback entries the assistant filed, so they read as guide gaps. */
-const GUIDE_GAP_PREFIX = "[Ask OpalSwift: no guide yet] ";
 
 Deno.serve(withMonitoring("assistant-chat", async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: corsHeaders });
@@ -160,19 +160,26 @@ Deno.serve(withMonitoring("assistant-chat", async (req) => {
     },
   });
 
-  if (!reply) return jsonResponse({ error: "no_answer" }, 502);
-
-  // A real question the guides don't cover goes to the owner's Feedback inbox, so a guide
-  // can be written (owner, 24 Nov 2026). Off-topic or abusive questions are not filed.
-  if (reply.unknownReason === "missing_guide") {
+  // A real question with no answer goes to the owner's Feedback inbox (Help), so it gets
+  // answered and a guide written (owner, 24 Nov 2026): one the guides don't cover, and one
+  // whose reply was cut off or unreadable, which was once lost (16 Dec 2026). Off-topic or
+  // abusive questions are not filed.
+  const filed = filedReason(reply, message.stop_reason);
+  let passedOn = false;
+  if (filed) {
     const { error: fileError } = await service.from("studio_feedback").insert({
       tenant_id: tenantId,
       sent_by: profile.id,
       kind: "help",
-      message: `${GUIDE_GAP_PREFIX}${body.question}`,
+      message: `${FILED_PREFIX[filed]}${body.question}`,
       route: body.route ?? null,
     });
-    if (fileError) console.error("assistant-chat: filing the guide gap failed", fileError.message);
+    if (fileError) console.error("assistant-chat: filing the question failed", fileError.message);
+    passedOn = !fileError;
+  }
+  if (!reply) {
+    // Once the question is filed the app says so politely, not as an error.
+    return passedOn ? jsonResponse({ error: "passed_on" }) : jsonResponse({ error: "no_answer" }, 502);
   }
   return jsonResponse({ ok: true, reply, remaining: Math.max(0, DAILY_QUESTION_LIMIT - (count ?? 0) - 1) });
 }));

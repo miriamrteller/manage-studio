@@ -64,7 +64,7 @@ function renderStep(props: { isMinorStudent?: boolean; studentDateOfBirth?: stri
 
 async function readAndName() {
   fireEvent.click(await screen.findByRole('checkbox', { name: 'I have read and agree to this health declaration, my details above are correct, and I understand that typing my name and ticking this box is my electronic signature.' }));
-  fireEvent.change(screen.getByLabelText('Full legal name'), { target: { value: 'Dana Levi' } });
+  fireEvent.change(screen.getByLabelText('Full legal name'), { target: { value: 'Dana Thornby' } });
 }
 
 beforeEach(() => {
@@ -87,7 +87,7 @@ afterEach(() => {
 describe('signer details on the signing step', () => {
   it('keeps Sign off until the one tick is ticked (it also confirms the details)', async () => {
     renderStep();
-    fireEvent.change(await screen.findByLabelText('Full legal name'), { target: { value: 'Dana Levi' } });
+    fireEvent.change(await screen.findByLabelText('Full legal name'), { target: { value: 'Dana Thornby' } });
     fillSignerDetails();
     const sign = screen.getByRole('button', { name: 'Sign and Continue' });
     expect(sign).toBeDisabled();
@@ -106,7 +106,7 @@ describe('signer details on the signing step', () => {
     await waitFor(() => expect(acceptCalls()).toHaveLength(1));
     const body = acceptCalls()[0][1].body;
     expect(body.signer_details.signer).toMatchObject({
-      full_name: 'Dana Levi',
+      full_name: 'Dana Thornby',
       id_type: 'israeli_id',
       id_number: '123456782',
       phone: '050-123-4567',
@@ -151,15 +151,15 @@ describe('signer details on the signing step', () => {
   });
 
   it('for a minor, asks for the child\'s name and date of birth (pre-filled from the student) and sends them', async () => {
-    renderStep({ isMinorStudent: true, studentName: 'Noa Levi', studentDateOfBirth: '2016-01-02' });
+    renderStep({ isMinorStudent: true, studentName: 'Noa Thornby', studentDateOfBirth: '2016-01-02' });
     await readAndName();
-    expect(screen.getByLabelText("Child's full name")).toHaveValue('Noa Levi');
+    expect(screen.getByLabelText("Child's full name")).toHaveValue('Noa Thornby');
     expect(screen.getByLabelText("Child's date of birth")).toHaveValue('2016-01-02');
     fireEvent.click(screen.getByRole('checkbox', { name: /parent or guardian|confirm/i }));
     fillSignerDetails();
     fireEvent.click(screen.getByRole('button', { name: 'Sign and Continue' }));
     await waitFor(() => expect(acceptCalls()).toHaveLength(1));
-    expect(acceptCalls()[0][1].body.signer_details.child).toEqual({ full_name: 'Noa Levi', date_of_birth: '2016-01-02' });
+    expect(acceptCalls()[0][1].body.signer_details.child).toEqual({ full_name: 'Noa Thornby', date_of_birth: '2016-01-02' });
   });
 
   it('asks for no child block for an adult', async () => {
@@ -170,7 +170,7 @@ describe('signer details on the signing step', () => {
 
   it('pre-fills from the signer\'s last signed form without overwriting what they typed', async () => {
     rpc.mockResolvedValue({
-      data: { full_name: 'Dana Levi', id_type: 'israeli_id', id_number: '123456782', phone: '050-123-4567', address: '1 Herzl St, Haifa' },
+      data: { full_name: 'Dana Thornby', id_type: 'israeli_id', id_number: '123456782', phone: '050-123-4567', address: '1 Herzl St, Haifa' },
       error: null,
     });
     renderStep();
@@ -181,18 +181,18 @@ describe('signer details on the signing step', () => {
   });
 
   it('with no earlier signed form, the signature name is the signed-in person (editable)', async () => {
-    currentUser.value = { full_name: 'Dana Levi' };
+    currentUser.value = { full_name: 'Dana Thornby' };
     renderStep();
-    await waitFor(() => expect(screen.getByLabelText('Full legal name')).toHaveValue('Dana Levi'));
-    fireEvent.change(screen.getByLabelText('Full legal name'), { target: { value: 'Dana Cohen' } });
-    expect(screen.getByLabelText('Full legal name')).toHaveValue('Dana Cohen');
+    await waitFor(() => expect(screen.getByLabelText('Full legal name')).toHaveValue('Dana Thornby'));
+    fireEvent.change(screen.getByLabelText('Full legal name'), { target: { value: 'Dana Pemberly' } });
+    expect(screen.getByLabelText('Full legal name')).toHaveValue('Dana Pemberly');
   });
 
   it('the name from an earlier signed form wins over the account name', async () => {
-    currentUser.value = { full_name: 'Dana Levi' };
-    rpc.mockResolvedValue({ data: { full_name: 'Dana Levi-Cohen', phone: '050-1234567' }, error: null });
+    currentUser.value = { full_name: 'Dana Thornby' };
+    rpc.mockResolvedValue({ data: { full_name: 'Dana Thornby-Pemberly', phone: '050-1234567' }, error: null });
     renderStep();
-    await waitFor(() => expect(screen.getByLabelText('Full legal name')).toHaveValue('Dana Levi-Cohen'));
+    await waitFor(() => expect(screen.getByLabelText('Full legal name')).toHaveValue('Dana Thornby-Pemberly'));
   });
 
   it('never signed before: a phone-only result (their stored number) fills just the phone', async () => {
@@ -201,7 +201,7 @@ describe('signer details on the signing step', () => {
     await readAndName();
     await waitFor(() => expect(screen.getByLabelText('Phone number')).toHaveValue('052-765-4321'));
     expect(screen.getByLabelText('ID number (teudat zehut)', { exact: false })).toHaveValue('');
-    expect(screen.getByLabelText('Full legal name')).toHaveValue('Dana Levi');
+    expect(screen.getByLabelText('Full legal name')).toHaveValue('Dana Thornby');
   });
 
   it('a phone typed before the pre-fill answers is kept, and the other fields still fill', async () => {
