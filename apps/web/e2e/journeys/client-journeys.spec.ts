@@ -1,5 +1,5 @@
 import { test, type Page, type BrowserContext, type TestInfo } from '@playwright/test';
-import { appendFileSync, mkdirSync } from 'node:fs';
+import { appendFileSync, mkdirSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { WALKED_PATHS } from './journey-routes';
 
@@ -61,6 +61,16 @@ function langOf(info: TestInfo): 'en' | 'he' {
 function record(entry: Record<string, unknown>) {
   mkdirSync(OUT_DIR, { recursive: true });
   appendFileSync(join(OUT_DIR, 'results.jsonl'), `${JSON.stringify(entry)}\n`);
+}
+
+/** A small phone-sized picture of where a journey stopped, for the report (dev only). */
+async function shot(page: Page, site: Site, lang: string, journey: string, label: string) {
+  if (site.kind !== 'dev') return;
+  const dir = join(OUT_DIR, 'shots');
+  mkdirSync(dir, { recursive: true });
+  if (readdirSync(dir).length >= 30) return; // the report has room for 30
+  const name = `${site.studio}-${lang}-${journey}-${label}`.toLowerCase().replace(/[^a-z0-9]+/g, '-').slice(0, 80);
+  await page.screenshot({ path: join(dir, `${name}.jpg`), type: 'jpeg', quality: 30, scale: 'css' }).catch(() => {});
 }
 
 /** Masks anything that looks like contact details before it reaches a public log. */
@@ -297,6 +307,7 @@ async function goForward(page: Page, site: Site, lang: 'en' | 'he', journey: str
     const here = new URL(page.url());
     if (/takbull|ypay|upay|grow|meshulam|stripe|paypal/i.test(here.host) || await page.locator('iframe[src*="takbull"], iframe[src*="ypay"], iframe[src*="upay"], input[autocomplete="cc-number"]').count()) {
       record({ kind: site.kind, studio: site.studio, lang, journey, path: `step ${step}`, finalPath: here.pathname, ms: 0, problems: [], headings: ['card page reached (stopped)'], buttons: [], text: '', smallTargets: 0, consoleErrors: [] });
+      await shot(page, site, lang, journey, `step-${step}-card`);
       return 'card page';
     }
     await fillEmpty(page, stamp);
@@ -312,6 +323,7 @@ async function goForward(page: Page, site: Site, lang: 'en' | 'he', journey: str
     }
     if (pay) {
       await report(page, site, `step ${step} (Pay button reached, not pressed)`, lang, journey, w, { ms: 0, stuck: false });
+      await shot(page, site, lang, journey, `step-${step}-pay`);
       return 'pay button';
     }
     if (!target) {
@@ -320,6 +332,7 @@ async function goForward(page: Page, site: Site, lang: 'en' | 'he', journey: str
       if (await pick.count()) target = pick; else {
         const alerts = (await page.locator('[role="alert"]:visible, [aria-invalid="true"]:visible').allInnerTexts().catch(() => [])).join(' / ').slice(0, 160);
         await report(page, site, `step ${step} (no way forward found${alerts ? `: ${mask(alerts)}` : ''})`, lang, journey, w, { ms: 0, stuck: false });
+        await shot(page, site, lang, journey, `step-${step}-stopped`);
         return 'stopped';
       }
     }
@@ -327,8 +340,9 @@ async function goForward(page: Page, site: Site, lang: 'en' | 'he', journey: str
     await target.click({ timeout: 10_000 }).catch(() => {});
     const s = await settle(page, 25_000);
     const r = await report(page, site, `step ${step}`, lang, journey, w, s);
-    if (r.problems.length && step > 1) return 'problem';
+    if (r.problems.length && step > 1) { await shot(page, site, lang, journey, `step-${step}-problem`); return 'problem'; }
   }
+  await shot(page, site, lang, journey, 'max-steps');
   return 'max steps';
 }
 

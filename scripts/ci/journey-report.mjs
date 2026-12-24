@@ -40,11 +40,11 @@ for (const r of rows) {
   lines.push(`ok ${r.kind}/${r.studio} ${r.lang} ${r.journey} ${r.path} -> ${r.finalPath} ${Math.round(r.ms / 100) / 10}s | h: ${r.headings.join(' / ')} | t: ${r.text ?? ''}${r.consoleErrors.length ? ` | console: ${r.consoleErrors.join(' / ')}` : ''}`);
 }
 
-// Pack lines into chunks of at most ~3500 characters, 10 per part.
+// Pack lines into chunks of at most ~6000 characters, 10 per part.
 const chunks = [];
 let cur = '';
 for (const l of lines) {
-  if (cur && cur.length + l.length > 3500) { chunks.push(cur); cur = ''; }
+  if (cur && cur.length + l.length > 6000) { chunks.push(cur); cur = ''; }
   cur += `${l}\n`;
 }
 if (cur) chunks.push(cur);
