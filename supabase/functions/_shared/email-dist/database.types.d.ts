@@ -1312,10 +1312,12 @@ export type Database = {
                     id: string;
                     pay_method: string | null;
                     payment_request_id: string | null;
+                    proof_from_other_address: boolean;
                     proof_path: string | null;
                     proof_reminded_at: string | null;
                     proof_reminders_sent: number;
                     proof_requested: boolean;
+                    proof_source: string;
                     proof_sent_at: string | null;
                     tenant_id: string;
                     updated_at: string;
@@ -1326,10 +1328,12 @@ export type Database = {
                     id?: string;
                     pay_method?: string | null;
                     payment_request_id?: string | null;
+                    proof_from_other_address?: boolean;
                     proof_path?: string | null;
                     proof_reminded_at?: string | null;
                     proof_reminders_sent?: number;
                     proof_requested?: boolean;
+                    proof_source?: string;
                     proof_sent_at?: string | null;
                     tenant_id: string;
                     updated_at?: string;
@@ -1340,10 +1344,12 @@ export type Database = {
                     id?: string;
                     pay_method?: string | null;
                     payment_request_id?: string | null;
+                    proof_from_other_address?: boolean;
                     proof_path?: string | null;
                     proof_reminded_at?: string | null;
                     proof_reminders_sent?: number;
                     proof_requested?: boolean;
+                    proof_source?: string;
                     proof_sent_at?: string | null;
                     tenant_id?: string;
                     updated_at?: string;
@@ -1744,6 +1750,87 @@ export type Database = {
                     },
                     {
                         foreignKeyName: "document_queue_tenant_id_fkey";
+                        columns: ["tenant_id"];
+                        isOneToOne: false;
+                        referencedRelation: "tenants";
+                        referencedColumns: ["id"];
+                    }
+                ];
+            };
+            email_reply_addresses: {
+                Row: {
+                    created_at: string;
+                    engagement_id: string | null;
+                    payment_request_id: string | null;
+                    tenant_id: string;
+                    token: string;
+                };
+                Insert: {
+                    created_at?: string;
+                    engagement_id?: string | null;
+                    payment_request_id?: string | null;
+                    tenant_id: string;
+                    token: string;
+                };
+                Update: {
+                    created_at?: string;
+                    engagement_id?: string | null;
+                    payment_request_id?: string | null;
+                    tenant_id?: string;
+                    token?: string;
+                };
+                Relationships: [
+                    {
+                        foreignKeyName: "email_reply_addresses_engagement_id_fkey";
+                        columns: ["engagement_id"];
+                        isOneToOne: false;
+                        referencedRelation: "engagements";
+                        referencedColumns: ["id"];
+                    },
+                    {
+                        foreignKeyName: "email_reply_addresses_payment_request_id_fkey";
+                        columns: ["payment_request_id"];
+                        isOneToOne: false;
+                        referencedRelation: "job_payment_requests";
+                        referencedColumns: ["id"];
+                    },
+                    {
+                        foreignKeyName: "email_reply_addresses_tenant_id_fkey";
+                        columns: ["tenant_id"];
+                        isOneToOne: false;
+                        referencedRelation: "tenants";
+                        referencedColumns: ["id"];
+                    }
+                ];
+            };
+            email_reply_relays: {
+                Row: {
+                    attempts: number;
+                    created_at: string;
+                    id: string;
+                    message_id: string;
+                    payload: Json;
+                    tenant_id: string;
+                };
+                Insert: {
+                    attempts?: number;
+                    created_at?: string;
+                    id?: string;
+                    message_id: string;
+                    payload: Json;
+                    tenant_id: string;
+                };
+                Update: {
+                    attempts?: number;
+                    created_at?: string;
+                    id?: string;
+                    message_id?: string;
+                    payload?: Json;
+                    tenant_id?: string;
+                };
+                Relationships: [
+                    {
+                        foreignKeyName: "email_reply_relays_tenant_id_fkey";
                         columns: ["tenant_id"];
                         isOneToOne: false;
                         referencedRelation: "tenants";
@@ -4002,6 +4089,44 @@ export type Database = {
                 Relationships: [
                     {
                         foreignKeyName: "payment_provider_token_cache_tenant_id_fkey";
+                        columns: ["tenant_id"];
+                        isOneToOne: false;
+                        referencedRelation: "tenants";
+                        referencedColumns: ["id"];
+                    }
+                ];
+            };
+            payment_screenshots_to_match: {
+                Row: {
+                    excerpt: string | null;
+                    from_email: string | null;
+                    id: string;
+                    proof_path: string;
+                    received_at: string;
+                    subject: string | null;
+                    tenant_id: string;
+                };
+                Insert: {
+                    excerpt?: string | null;
+                    from_email?: string | null;
+                    id?: string;
+                    proof_path: string;
+                    received_at?: string;
+                    subject?: string | null;
+                    tenant_id: string;
+                };
+                Update: {
+                    excerpt?: string | null;
+                    from_email?: string | null;
+                    id?: string;
+                    proof_path?: string;
+                    received_at?: string;
+                    subject?: string | null;
+                    tenant_id?: string;
+                };
+                Relationships: [
+                    {
+                        foreignKeyName: "payment_screenshots_to_match_tenant_id_fkey";
                         columns: ["tenant_id"];
                         isOneToOne: false;
                         referencedRelation: "tenants";
@@ -7652,6 +7777,12 @@ export type Database = {
                 Args: never;
                 Returns: undefined;
             };
+            dismiss_payment_screenshot: {
+                Args: {
+                    p_id: string;
+                };
+                Returns: undefined;
+            };
             engagement_age_at_season_start: {
                 Args: {
                     p_offering_id: string;
@@ -8668,6 +8799,14 @@ export type Database = {
             my_login_has_password: {
                 Args: never;
                 Returns: boolean;
+            };
+            match_payment_screenshot: {
+                Args: {
+                    p_engagement_id?: string;
+                    p_id: string;
+                    p_payment_request_id?: string;
+                };
+                Returns: string;
             };
             my_studio_subscription: {
                 Args: never;

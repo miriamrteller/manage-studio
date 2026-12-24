@@ -19,11 +19,17 @@
  *  - NEVER reject/bounce the sender: capture failures are logged only.
  *  - The Message-ID travels as source_ref, making redeliveries idempotent.
  *
+ * Payment screenshots (owner, 24 Dec 2026): reply-<token>@ (the private Reply-To of an email
+ * that asks for money) and payments-<studio>@ (the studio's forwarding address) go to the
+ * client-pay-direct function (action "email_in", same key), which passes replies on to the
+ * studio's inbox and saves the screenshot. Rules: packages/shared/src/emailReplies.ts.
+ *
  * Config: CRM_INGEST_URL var, CRM_INGEST_SECRET secret, FORWARD_UNROUTED_TO secret
  * (the owner's inbox; kept out of the public code). See README.md.
  */
 
 import PostalMime from "postal-mime";
+import { parseInboundAddress } from "../../../packages/shared/src/emailReplies.ts";
 
 interface Env {
   CRM_INGEST_URL: string;
@@ -56,24 +62,100 @@ function htmlToText(html: string): string {
     .replace(/&#39;/g, "'");
 }
 
+/** Files passed on in one call: under the 25 MiB a sent email may carry, with room for base64. */
+const MAX_FILES_BYTES = 15 * 1024 * 1024;
+
+function bytesToBase64(bytes: Uint8Array): string {
+  let binary = "";
+  for (let i = 0; i < bytes.length; i += 0x8000) {
+    binary += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
+  }
+  return btoa(binary);
+}
+
+/** The same project as CRM_INGEST_URL, function client-pay-direct. */
+function payDirectUrl(env: Env): string {
+  return env.CRM_INGEST_URL.replace(/\/crm-lead-ingest$/, "/client-pay-direct");
+}
+
+async function forwardUnrouted(message: EmailMessageLike, env: Env): Promise<void> {
+  const to = env.FORWARD_UNROUTED_TO?.trim();
+  if (!to) {
+    console.error(`lead-email-ingest: no FORWARD_UNROUTED_TO, mail to ${message.to} is lost`);
+    return;
+  }
+  try {
+    await message.forward(to);
+    console.log(`lead-email-ingest: forwarded unrouted address ${message.to}`);
+  } catch (err) {
+    console.error(`lead-email-ingest: forwarding mail to ${message.to} failed`, err);
+  }
+}
+
+/** A reply to a payment email, or a screenshot forwarded to the studio's payments address. */
+async function paymentEmail(message: EmailMessageLike, env: Env): Promise<void> {
+  const raw = new Uint8Array(await new Response(message.raw).arrayBuffer());
+  try {
+    const parsed = await PostalMime.parse(raw);
+    const text = parsed.text ?? (parsed.html ? htmlToText(parsed.html) : "");
+    const files: Array<{ filename: string; contentType: string; base64: string }> = [];
+    const dropped: string[] = [];
+    let total = 0;
+    for (const a of parsed.attachments ?? []) {
+      const bytes = typeof a.content === "string"
+        ? new TextEncoder().encode(a.content)
+        : new Uint8Array(a.content as ArrayBuffer);
+      const name = a.filename || "file";
+      if (total + bytes.length > MAX_FILES_BYTES) {
+        dropped.push(name);
+        continue;
+      }
+      total += bytes.length;
+      files.push({ filename: name, contentType: a.mimeType || "application/octet-stream", base64: bytesToBase64(bytes) });
+    }
+    const response = await fetch(payDirectUrl(env), {
+      method: "POST",
+      headers: { Authorization: `Bearer ${env.CRM_INGEST_SECRET}`, "Content-Type": "application/json" },
+      body: JSON.stringify({
+        action: "email_in",
+        to: message.to,
+        message: {
+          messageId: parsed.messageId ?? message.headers.get("Message-ID") ?? null,
+          fromName: parsed.from?.name || null,
+          fromEmail: parsed.from?.address ?? message.from,
+          subject: parsed.subject ?? "",
+          text,
+        },
+        files,
+        dropped,
+      }),
+    });
+    const result = (await response.json().catch(() => null)) as { unknown?: boolean; ok?: boolean } | null;
+    if (response.ok && result?.ok) {
+      console.log(`lead-email-ingest: payment email handled for ${message.to}`);
+      return;
+    }
+    console.error(`lead-email-ingest: payment email not handled (${response.status}) for ${message.to}`);
+  } catch (err) {
+    console.error("lead-email-ingest: payment email failed", err);
+  }
+  // Not handled (unknown address, or the function failed): never lose it.
+  await forwardUnrouted(message, env);
+}
+
 export default {
   async email(message: EmailMessageLike, env: Env): Promise<void> {
+    if (parseInboundAddress(message.to)) {
+      await paymentEmail(message, env);
+      return;
+    }
+
     const match = message.to.match(ADDRESS_RE);
     const subdomain = match ? match[1].toLowerCase() : null;
 
     if (!subdomain) {
       // Catch-all sees every unrouted address on the domain. Pass it on rather than lose it.
-      const to = env.FORWARD_UNROUTED_TO?.trim();
-      if (!to) {
-        console.error(`lead-email-ingest: no FORWARD_UNROUTED_TO, mail to ${message.to} is lost`);
-        return;
-      }
-      try {
-        await message.forward(to);
-        console.log(`lead-email-ingest: forwarded unrouted address ${message.to}`);
-      } catch (err) {
-        console.error(`lead-email-ingest: forwarding mail to ${message.to} failed`, err);
-      }
+      await forwardUnrouted(message, env);
       return;
     }
 

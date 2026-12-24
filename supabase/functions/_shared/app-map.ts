@@ -3810,6 +3810,8 @@ export const APP_PAGES: Record<string, AppPage> = {
     "en": [
      "Payment screenshots and chosen ways",
      "What clients told you on a payment page. Once the money is in, press Confirm payment (for a class enrolment) or record the payment as usual.",
+     "By email",
+     "Sent from a different email address",
      "Open screenshot",
      "No screenshot",
      "Payment confirmed"
@@ -3817,9 +3819,38 @@ export const APP_PAGES: Record<string, AppPage> = {
     "he": [
      "צילומי מסך של תשלומים ודרכי תשלום שנבחרו",
      "מה שהלקוחות סימנו בדף התשלום. כשהכסף מגיע, לוחצים על אישור תשלום (בהרשמה לשיעור) או רושמים את התשלום כרגיל.",
+     "במייל",
+     "נשלח מכתובת מייל אחרת",
      "פתיחת צילום המסך",
      "אין צילום מסך",
      "התשלום אושר"
+    ]
+   },
+   {
+    "part": "Screenshots to match",
+    "en": [
+     "Got a screenshot on WhatsApp or from another email?",
+     "Forward it to your payments address and it appears here:",
+     "Record a payment from …",
+     "Confirm later",
+     "Screenshot to match",
+     "Whose payment?",
+     "Pick a payment",
+     "Nobody owes you anything right now.",
+     "Save and confirm",
+     "Not a payment"
+    ],
+    "he": [
+     "קיבלתם צילום מסך בוואטסאפ או ממייל אחר?",
+     "מעבירים אותו לכתובת התשלומים שלכם, והוא יופיע כאן:",
+     "רישום תשלום מ…",
+     "אישור אחר כך",
+     "צילום מסך לשיוך",
+     "של מי התשלום?",
+     "בחירת תשלום",
+     "כרגע אף אחד לא חייב לכם כסף.",
+     "שמירה ואישור",
+     "זה לא תשלום"
     ]
    },
    {

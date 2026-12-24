@@ -21,6 +21,7 @@ You are not legally required to give us your information. But without the items 
 | Name, email, phone (and WhatsApp number if you give it) | To create your account, confirm bookings, send service messages (schedule changes, reminders, receipts, links to sign or pay) | Required |
 | Address, ID/business number (only if needed for an invoice) | Invoices and receipts | Only when we issue a tax document |
 | Payment records (amount, date, method, status) | Accounting, payment reminders, refunds. Card details are entered on the payment provider's page; we do not see or store full card numbers | Required when you pay |
+| Payment screenshots you send us: on the payment page, attached to a reply to one of our payment emails, or sent another way (such as WhatsApp) and forwarded by us to our payments address. Replies to our payment emails pass through OpalSwift on their way to us; only the screenshot is kept | To check your payment. Kept with your payment records | Optional |
 | Signed documents (the text you accepted, your typed name, time, IP address, browser) | Proof of what was agreed and when | Required where a signature is needed |
 | Messages you send us and notes we keep about our service | Customer service | — |
 | Marketing preference | To send news and offers **only if you opted in** | Optional |
@@ -102,6 +103,7 @@ We will publish any update here and, if it is significant, tell you by email.
 ---
 
 ### Awaiting lawyer review (see [AWAITING-LAWYER-REVIEW](AWAITING-LAWYER-REVIEW.md))
+- [[LAWYER: confirm]] New row in the main table, "Payment screenshots you send us": screenshots uploaded on the payment page, attached to a reply to a payment email, or forwarded by the studio to its payments address; replies pass through OpalSwift; only the screenshot is kept, with the payment records. Confirm the wording and that the payment-records retention period covers them. (Row 72.)
 - [[LAWYER: confirm]] New row in B, "Photos you buy from us online": the photo shop, where clients buy digital downloads of their photos in their account. Confirm the wording and that the order record (photos bought, price, download link) is covered by the retention periods in §3.
 - [[LAWYER: confirm]] A studio that is not yet a registered business is identified as "<studio>, run by <full name>" with the person's Israeli ID number (ת.ז.), or, for someone without one, a passport number and the issuing country. This number appears in the published document. Confirm the wording, that publishing an ID number is required or justified here, and the foreign-resident (passport) case.
 

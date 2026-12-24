@@ -21,6 +21,7 @@ import { csvT } from '../lib/csvLanguage';
 import type { Language } from '@shared/i18n/languages';
 import { CashToConfirm } from './CashToConfirm';
 import { PaymentScreenshots } from '@/features/pay-direct/PaymentScreenshots';
+import { ScreenshotsToMatch } from '@/features/pay-direct/ScreenshotsToMatch';
 import { friendlyError } from '@/lib/userError';
 
 import { queryKeys } from '@/lib/queryKeys';
@@ -97,6 +98,8 @@ export function PaymentsLog() {
       )}
 
       <CashToConfirm />
+
+      <ScreenshotsToMatch />
 
       <PaymentScreenshots />
 

@@ -18,11 +18,11 @@ This DPA is written to meet the Privacy Protection Law 5741-1981 as amended by A
 | Item | Detail |
 |---|---|
 | Data subjects | Studio clients: parents/guardians, students (including **minors**), adult students, photography clients, leads, staff/teachers of the Studio |
-| Data types | Name, contact details (email, phone, WhatsApp), address, date of birth / age, family links, class/booking/job records, attendance, payment records (amounts, status, provider references — **not** full card numbers), invoices metadata, signed waivers/contracts (typed name, timestamp, IP address, browser, document hash), messages sent, marketing-consent flags, image/gallery links, files uploaded by the Studio |
+| Data types | Name, contact details (email, phone, WhatsApp), address, date of birth / age, family links, class/booking/job records, attendance, payment records (amounts, status, provider references — **not** full card numbers), invoices metadata, signed waivers/contracts (typed name, timestamp, IP address, browser, document hash), messages sent, marketing-consent flags, image/gallery links, files uploaded by the Studio, payment screenshots sent by clients (uploaded on a payment page, attached to a reply to a payment email, or forwarded by the Studio to its payments address) |
 | Sensitive data | **Health declarations, medical notes and allergies** (dance); **photos of children** (both). Health data is "information of special sensitivity" under the law as amended. |
 | Purposes | Enrolment, scheduling, billing and payment requests, sending service messages, signing and storing waivers/contracts, delivering galleries, customer support, security, backup |
 | Systems | OpalSwift web app, Supabase (database, auth, file storage, server functions), Cloudflare (hosting, email sending, encrypted backups), and the integrations listed in section 4 |
-| Processing actions | Collect via forms, store, display to authorised Studio users, send messages, export, delete |
+| Processing actions | Collect via forms, store, display to authorised Studio users, send messages, export, delete. Receive replies to payment emails and pass them on to the Studio's inbox, keeping only an attached payment screenshot (a reply that can't be passed on at once is kept until it is, then deleted) |
 | Duration | For the life of the Studio account plus the export and deletion periods in section 9 |
 
 ## 3. Security
@@ -87,6 +87,7 @@ If this DPA and the Platform Terms conflict, this DPA governs on data-protection
 ---
 
 ### Awaiting lawyer review (see [AWAITING-LAWYER-REVIEW](AWAITING-LAWYER-REVIEW.md))
+- [[LAWYER: confirm]] §2: payment screenshots added to the data types; receiving replies to payment emails and passing them on to the Studio's inbox added to the processing actions. (Row 72.)
 - [[LAWYER: confirm]] Menu name only: "Settings → Security" is now "Settings → Sign-in & security" (the tab was renamed). Nothing else changed. (Platform-owner access log.)
 
 ### Sources relied on

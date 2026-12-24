@@ -18,6 +18,15 @@ mum's email → Email Routing CATCH-ALL (opalswift.com MX, already enabled)
                  → "new lead" alert email to tenants.contact_email
 ```
 
+**Payment screenshots (24 Dec 2026):** `reply-<token>@` (the private Reply-To of
+an email that asks for money) and `payments-<subdomain>@` (the studio's own
+forwarding address) go to the `client-pay-direct` function (action
+`email_in`, same Bearer key). It passes a reply on to the studio's inbox
+and saves the screenshot on the payment; a forwarded screenshot waits in
+Finance › Payments for the studio to pick whose payment it is. If the
+function can't take it, the mail is forwarded like any unrouted address, so
+it is never lost. Address rules: `packages/shared/src/emailReplies.ts`.
+
 **Self-onboard:** the catch-all is bound ONCE, platform-side. From then on
 `leads-<any-tenant>@opalswift.com` works the moment the tenant row exists —
 no per-tenant routing rules, ever.
