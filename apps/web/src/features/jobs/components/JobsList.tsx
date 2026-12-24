@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Link, useLocation, useNavigate } from 'react-router-dom';
+import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
 import { EmptyState } from '@/components/shared';
 import { formatAppointmentWhen } from '@/features/scheduling/lib/formatAppointmentWhen';
@@ -10,7 +10,7 @@ import { JOB_STATUS_BADGE, jobStatusKey } from '../lib/jobStatus';
 import { JobCreateForm, type JobCreatePrefill } from './JobCreateForm';
 import { JobGalleryRowLink } from './JobGalleryLink';
 import { SendGalleryBulkBar, SendGalleryButton } from './SendGallery';
-import { hasGalleryToSend } from '../lib/galleryToSend';
+import { hasGalleryToSend, isGalleryWaiting } from '../lib/galleryToSend';
 import { useGalleryLastSent } from '../hooks/useSendShootGallery';
 import { usePhotoShopEnabled, useShootGalleryNames } from '../hooks/usePhotoShop';
 import { Checkbox } from '@/components/ui/checkbox';
@@ -23,6 +23,7 @@ import type { QuoteSummary } from '@/features/quotes/services/quoteService';
 import { friendlyError } from '@/lib/userError';
 import { formatCurrency } from '@shared/format';
 import { currencyOf } from '@shared/currency';
+import { importPath } from '@/lib/importPath';
 
 export function JobStatusBadge({ status }: { status: JobStatus }) {
   const { t } = useTranslation();
@@ -53,11 +54,15 @@ export function JobsList() {
     setShowForm(true);
   }
   const [statusFilter, setStatusFilter] = useState<JobStatus | 'all'>('all');
+  // ?gallery=to_send (Home's "galleries to send"): only the shoots whose gallery is still to send.
+  const [searchParams, setSearchParams] = useSearchParams();
+  const galleriesToSend = searchParams.get('gallery') === 'to_send';
+  const sentTimes = useGalleryLastSent(jobs.filter((job) => job.job_status !== 'cancelled').map((job) => job.engagement_id));
 
-  const visible = useMemo(
-    () => (statusFilter === 'all' ? jobs : jobs.filter((job) => job.job_status === statusFilter)),
-    [jobs, statusFilter],
-  );
+  const visible = useMemo(() => {
+    const byStatus = statusFilter === 'all' ? jobs : jobs.filter((job) => job.job_status === statusFilter);
+    return galleriesToSend ? byStatus.filter((job) => isGalleryWaiting(job, sentTimes.get(job.engagement_id))) : byStatus;
+  }, [jobs, statusFilter, galleriesToSend, sentTimes]);
   // In the row (owner, 13 Nov 2026: fewer clicks): the quote and what is still to pay.
   const { data: requests = [] } = useProjectRequests(visible.map((job) => job.engagement_id));
   const { data: quotes = [] } = useQuoteList();
@@ -76,7 +81,7 @@ export function JobsList() {
     });
   const toggleAll = (on: boolean) =>
     setSelected(on ? new Set(selectable.map((job) => job.engagement_id)) : new Set());
-  const lastSent = useGalleryLastSent(selectable.map((job) => job.engagement_id));
+  const lastSent = sentTimes;
   // The SmugMug gallery picked for each shoot (owner, 19 Nov 2026). Column only with the photo shop on.
   const shopOn = usePhotoShopEnabled();
   const galleryNames = useShootGalleryNames();
@@ -93,8 +98,8 @@ export function JobsList() {
         <h1 className="text-3xl font-bold">{t('pages.jobs.title')}</h1>
         <div className="flex flex-wrap gap-2">
           {/* Past shoots come in with the client sheet (owner, 17 Nov 2026). */}
-          <Button variant="outline" onClick={() => navigate('/admin/people/import')}>
-            {t('clients_import.button_shoots')}
+          <Button variant="outline" onClick={() => navigate(importPath('projects'))}>
+            {t('import_button.label')}
           </Button>
           <Button variant="primary" data-tour="shoots-new" onClick={() => setShowForm((open) => !open)}>
             {showForm ? t('common.cancel') : t('pages.jobs.new')}
@@ -104,7 +109,7 @@ export function JobsList() {
 
       {showForm && <JobCreateForm key={prefillKey} prefill={prefill} onCreated={() => setShowForm(false)} />}
 
-      <div className="flex items-center gap-2">
+      <div className="flex flex-wrap items-center gap-2">
         <label htmlFor="job-status-filter" className="text-sm font-medium">
           {t('pages.jobs.filter_status')}
         </label>
@@ -121,6 +126,22 @@ export function JobsList() {
             </option>
           ))}
         </select>
+        {galleriesToSend && (
+          <span className="text-sm text-muted-foreground">
+            {t('pages.jobs.galleries_to_send_only')}{' '}
+            <button
+              type="button"
+              className="font-medium underline"
+              onClick={() => {
+                const next = new URLSearchParams(searchParams);
+                next.delete('gallery');
+                setSearchParams(next, { replace: true });
+              }}
+            >
+              {t('pages.jobs.show_all')}
+            </button>
+          </span>
+        )}
       </div>
 
       {isLoading && <p role="status">{t('common.loading')}</p>}

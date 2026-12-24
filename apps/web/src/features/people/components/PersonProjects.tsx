@@ -8,11 +8,16 @@ import { useQuoteList } from '@/features/quotes/hooks/useQuotes';
 import { QuoteStatusBadge } from '@/features/quotes/components/QuoteStatusBadge';
 import { formatCurrency } from '@shared/format';
 import { currencyOf } from '@shared/currency';
+import { SendGalleryButton } from '@/features/jobs/components/SendGallery';
+import { hasGalleryToSend } from '@/features/jobs/lib/galleryToSend';
+import { useGalleryLastSent } from '@/features/jobs/hooks/useSendShootGallery';
+import { useIsReleased } from '@/features/whats-new/useEarlyFeatures';
 
 /**
  * A client's projects on their page, everything in the row (owner, 13 Nov 2026: see shoots,
  * quotes, galleries and payments without switching tabs): date, status, quote, contract,
- * gallery and what is still to pay. Each links to the project page for the actions.
+ * gallery and what is still to pay. Each links to the project page for the actions; Send gallery
+ * is also right here.
  */
 export function PersonProjects({ jobs }: { jobs: JobRow[] }) {
   const { t, i18n } = useTranslation();
@@ -20,6 +25,9 @@ export function PersonProjects({ jobs }: { jobs: JobRow[] }) {
   const { data: requests = [] } = useProjectRequests(ids);
   const { data: quotes = [] } = useQuoteList();
   const quoteByProject = latestQuoteByProject(quotes);
+  // Send gallery on the client's page too (easy-to-find audit, 24 Dec 2026): the same button as on the shoot.
+  const sendHere = useIsReleased()('easy_to_find');
+  const lastSent = useGalleryLastSent(ids);
 
   if (jobs.length === 0) {
     return <p className="text-sm text-gray-400">{t('pages.people.no_projects')}</p>;
@@ -65,6 +73,11 @@ export function PersonProjects({ jobs }: { jobs: JobRow[] }) {
                       : t('pages.jobs.gallery_hidden_from_client')}
                 </dd>
               </div>
+              {sendHere && hasGalleryToSend(job, null) && (
+                <div>
+                  <SendGalleryButton engagementId={job.engagement_id} lastSentAt={lastSent.get(job.engagement_id) ?? null} />
+                </div>
+              )}
               <div className="flex items-center gap-1">
                 <dt>{t('pages.people.still_to_pay')}:</dt>
                 <dd className={open > 0 ? 'font-medium text-amber-800' : undefined}>

@@ -195,6 +195,29 @@ describe('the client import records each batch', () => {
   });
 });
 
+describe('every photo and screenshot upload is recorded', () => {
+  const read = (path: string) => readFileSync(resolve(__dirname, '..', '..', '..', '..', path), 'utf8');
+  it('receipt photos (expense form)', () => {
+    const src = read('apps/web/src/features/finance-admin/components/ExpenseForm.tsx');
+    expect(src).toContain("startUpload('receipt_photo'");
+    expect(src).toMatch(/\.fail\('save'/);
+    expect(src).toMatch(/\.finish\(/);
+  });
+  it('gallery email photos', () => {
+    const src = read('apps/web/src/features/jobs/hooks/useSendShootGallery.ts');
+    expect(src).toContain("startUpload('gallery_email_photo'");
+    expect(src).toMatch(/\.fail\('save'/);
+  });
+  it('payment screenshots, recorded by the server for every refusal and success', () => {
+    for (const fn of ['client-pay-direct', 'client-photo-shop']) {
+      const src = read(`supabase/functions/${fn}/index.ts`);
+      for (const code of ['"proof_too_big"', '"proof_not_image"', '"server_error"', '"already_paid"', 'null, "finished"']) {
+        expect(src, `${fn} records ${code}`).toContain(`logProof(${code}`);
+      }
+    }
+  });
+});
+
 describe('every upload page records its uploads', () => {
   // A new upload screen must call startUpload(...) so its problems are never lost.
   const pages: Array<[string, string]> = [

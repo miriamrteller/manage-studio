@@ -60,6 +60,7 @@ import {
   notifyStudioPhotoOrderProof,
 } from "../_shared/photo-shop/emails.ts";
 import { thankClientForProof } from "../_shared/client-thanks/send.ts";
+import { logServerUpload } from "../_shared/upload-log.ts";
 import { decodeProof, detectProofImageType, PROOF_BUCKET, PROOF_EXTENSION } from "../_shared/photo-shop/payment-proof.ts";
 import { studioPayDirect } from "../_shared/photo-shop/pay-direct.ts";
 import { photoOrderByToken } from "../_shared/photo-shop/order-by-token.ts";
@@ -148,11 +149,33 @@ async function saveProof(service: Service, ctx: OrderCtx, body: Record<string, u
     .eq("person_id", personId)
     .maybeSingle();
   if (!target || target.pay_by_cash !== true) return jsonResponse({ error: "not_found" }, 404);
-  if (target.status !== "awaiting_payment") return jsonResponse({ error: "already_paid" }, 409);
+  // Upload log: every payment screenshot a client sends, and why one didn't go in.
+  const image = body?.image;
+  const tenantId = target.tenant_id as string;
+  const logProof = (errorCode: string | null, lastStep: string, extra: { errorMessage?: string; fileType?: string } = {}) =>
+    logServerUpload(service, {
+      tenantId,
+      kind: "payment_screenshot",
+      target: "photo_order",
+      errorCode,
+      lastStep,
+      base64Length: typeof image === "string" ? image.length : null,
+      ...extra,
+    });
+  if (target.status !== "awaiting_payment") {
+    await logProof("already_paid", "check");
+    return jsonResponse({ error: "already_paid" }, 409);
+  }
   const bytes = decodeProof(body?.image);
-  if (!bytes) return jsonResponse({ error: "proof_too_big" }, 413);
+  if (!bytes) {
+    await logProof("proof_too_big", "file_read");
+    return jsonResponse({ error: "proof_too_big" }, 413);
+  }
   const type = detectProofImageType(bytes);
-  if (!type) return jsonResponse({ error: "proof_not_image" }, 422);
+  if (!type) {
+    await logProof("proof_not_image", "file_read");
+    return jsonResponse({ error: "proof_not_image" }, 422);
+  }
   const path = `${target.tenant_id}/${orderId}/${crypto.randomUUID()}.${PROOF_EXTENSION[type]}`;
   const { error: upError } = await service.storage.from(PROOF_BUCKET).upload(path, bytes, {
     contentType: type,
@@ -160,6 +183,7 @@ async function saveProof(service: Service, ctx: OrderCtx, body: Record<string, u
   });
   if (upError) {
     console.error("[client-photo-shop] proof upload failed", upError.message);
+    await logProof("server_error", "store", { errorMessage: upError.message, fileType: type });
     return jsonResponse({ error: "server_error" }, 500);
   }
   const sentAt = new Date().toISOString();
@@ -170,8 +194,10 @@ async function saveProof(service: Service, ctx: OrderCtx, body: Record<string, u
     .eq("id", orderId);
   if (saveError) {
     await service.storage.from(PROOF_BUCKET).remove([path]);
+    await logProof("server_error", "save", { errorMessage: saveError.message, fileType: type });
     return jsonResponse({ error: "server_error" }, 500);
   }
+  await logProof(null, "finished", { fileType: type });
   // A new screenshot replaces the old one.
   if (typeof target.proof_path === "string" && target.proof_path) {
     await service.storage.from(PROOF_BUCKET).remove([target.proof_path]).catch(() => undefined);
