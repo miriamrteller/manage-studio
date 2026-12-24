@@ -18,6 +18,8 @@ export interface RenderEnrolmentConfirmationInput {
   studentName: string;
   showStudentRow: boolean;
   className: string;
+  /** What was bought isn't a class (a package, service or project): "booking" wording, never "enrolment" or "class". */
+  isBooking?: boolean;
   classDetails?: {
     day?: string;
     time?: string;
@@ -100,16 +102,18 @@ function buildHeadline(
     showStudentRow: boolean;
     className: string;
     studentName: string;
+    isBooking?: boolean;
   },
 ): string {
   const strings = getEmailStrings(language, EMAIL_TEMPLATE_NAMES.ENROLMENT_CONFIRMATION);
+  const word = input.isBooking ? "booking" : "enrollment";
   const template = input.pendingWaiver
     ? input.showStudentRow
-      ? str(strings.enrollment_reserved_for_student)
-      : str(strings.enrollment_reserved)
+      ? str(strings[`${word}_reserved_for_student`])
+      : str(strings[`${word}_reserved`])
     : input.showStudentRow
-      ? str(strings.enrollment_confirmed_for_student)
-      : str(strings.enrollment_confirmed);
+      ? str(strings[`${word}_confirmed_for_student`])
+      : str(strings[`${word}_confirmed`]);
 
   // All four keys are bundled for en and he, so `template` is always set.
   // Class and child names are typed by people, in either script: each stays one block.
@@ -128,6 +132,8 @@ export function renderEnrolmentConfirmationHtml(input: RenderEnrolmentConfirmati
       ? "pending_health_declaration"
       : "pending_waiver";
   const shell = ENROLMENT_CONFIRMATION_SHELLS[lang][variant];
+  const strings = getEmailStrings(lang, EMAIL_TEMPLATE_NAMES.ENROLMENT_CONFIRMATION);
+  const booking = input.isBooking === true;
 
   const html = applyEnrolmentConfirmationShell(shell, {
     schoolName: input.schoolName,
@@ -139,6 +145,12 @@ export function renderEnrolmentConfirmationHtml(input: RenderEnrolmentConfirmati
       showStudentRow: input.showStudentRow,
       className: input.className,
       studentName: input.studentName,
+      isBooking: booking,
+    }),
+    detailsHeading: str(booking ? strings.booking_details_heading : strings.class_details_heading) ?? "",
+    itemLabel: str(booking ? strings.booking_label : strings.class_label) ?? "",
+    previewText: interpolateTemplate(str(booking ? strings.booking_preview : strings.preview) ?? "", {
+      className: input.className,
     }),
     className: input.className,
     classDay: str(input.classDetails?.day),
@@ -165,10 +177,12 @@ export function renderEnrolmentConfirmationHtml(input: RenderEnrolmentConfirmati
 export function buildEnrolmentConfirmationSubject(
   language: Language,
   schoolName: string,
+  isBooking = false,
 ): string {
   const strings = getEmailStrings(language, EMAIL_TEMPLATE_NAMES.ENROLMENT_CONFIRMATION);
-  const subjectTemplate = typeof strings.subject === "string"
-    ? strings.subject
+  const own = isBooking ? strings.booking_subject : strings.subject;
+  const subjectTemplate = typeof own === "string"
+    ? own
     : "Your enrollment at {schoolName}";
   return interpolateTemplate(subjectTemplate, { schoolName });
 }

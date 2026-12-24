@@ -39,7 +39,8 @@ const engagement = (over: Partial<OwedEngagementRow> & { id: string; person_id: 
   updated_at: null,
   person: { name: over.person_id.toUpperCase() },
   offering: { name: 'Ballet Tuesday', currency: 'ILS' },
-  last_attempt_at: null,
+  failing: false,
+  first_failed_at: null,
   owed_minor: 32000,
   ...over,
 });
@@ -90,8 +91,8 @@ describe('what clients owe', () => {
     // A project payment names its package; shop lines name themselves.
     expect(items[0].context).toBe('Family package');
     expect(items[1].context).toBeNull();
-    // Owed since it was sent (else made).
-    expect(items[0].since).toBe('2026-11-12T10:00:00Z');
+    // Owed since it was asked for, never the last time it was sent (a reminder moves that).
+    expect(items[0].since).toBe('2026-11-10T10:00:00Z');
   });
 
   it('a class place waiting for payment owes what checkout will charge', () => {
@@ -123,9 +124,9 @@ describe('what clients owe', () => {
             id: 'e2',
             person_id: 'b',
             status: 'active',
-            billing_status: 'past_due',
+            failing: true,
             owed_minor: 30000,
-            last_attempt_at: '2026-12-01T05:00:00Z',
+            first_failed_at: '2026-12-01T05:00:00Z',
           }),
           engagement({ id: 'e3', person_id: 'b', status: 'active', billing_status: 'current' }),
         ],
@@ -147,8 +148,8 @@ describe('what clients owe', () => {
       owedItemsFrom(
         inputs({
           requests: [
-            request({ id: 'r1', person: 'a', amount_minor: 90000, sent_at: '2026-11-12T10:00:00Z' }),
-            request({ id: 'r2', person: 'a', amount_minor: 35000, sent_at: '2026-12-02T10:00:00Z' }),
+            request({ id: 'r1', person: 'a', amount_minor: 90000, created_at: '2026-11-12T10:00:00Z' }),
+            request({ id: 'r2', person: 'a', amount_minor: 35000, created_at: '2026-12-02T10:00:00Z' }),
           ],
           engagements: [engagement({ id: 'e1', person_id: 'c', created_at: '2026-12-10T08:00:00Z' })],
         }),
@@ -167,8 +168,8 @@ describe('what clients owe', () => {
       owedItemsFrom(
         inputs({
           requests: [
-            request({ id: 'r1', person: 'zoe', amount_minor: 1000, sent_at: '2026-11-01T00:00:00Z' }),
-            request({ id: 'r2', person: 'amy', amount_minor: 5000, sent_at: '2026-12-01T00:00:00Z' }),
+            request({ id: 'r1', person: 'zoe', amount_minor: 1000, created_at: '2026-11-01T00:00:00Z' }),
+            request({ id: 'r2', person: 'amy', amount_minor: 5000, created_at: '2026-12-01T00:00:00Z' }),
           ],
         }),
       ),
@@ -219,8 +220,7 @@ describe('what clients owe, worked out on the server', () => {
           id: 'e2',
           person_id: 'b',
           status: 'active',
-          billing_status: 'past_due',
-          billing_schedule: [{ id: 's2', last_attempt_at: '2026-12-01T05:00:00Z', next_billing_date: '2026-12-01' }],
+          billing_schedule: { id: 's2', attempt_count: 2, first_failed_at: '2026-12-01T05:00:00Z', next_billing_date: '2026-12-01' },
         }),
       ],
       billing_schedules: [{ id: 's2', engagement_id: 'e2', amount_minor: 25000, amount_note: null }],

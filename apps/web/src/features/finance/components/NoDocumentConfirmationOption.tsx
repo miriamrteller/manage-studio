@@ -2,12 +2,13 @@ import { useId, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
 import { useTenant } from '@/hooks/useTenant';
+import { localStore } from '@/lib/browserStorage';
 
 const NUDGE_DISMISSED_KEY = 'opalswift.invoicing-nudge-dismissed';
 
 function readDismissed(): boolean {
   try {
-    return window.localStorage.getItem(NUDGE_DISMISSED_KEY) === '1';
+    return localStore.getItem(NUDGE_DISMISSED_KEY) === '1';
   } catch {
     return false;
   }
@@ -40,7 +41,7 @@ export function NoDocumentConfirmationOption({
   const dismiss = () => {
     setNudgeDismissed(true);
     try {
-      window.localStorage.setItem(NUDGE_DISMISSED_KEY, '1');
+      localStore.setItem(NUDGE_DISMISSED_KEY, '1');
     } catch {
       // Per-viewer convenience only.
     }

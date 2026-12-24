@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import type { i18n as I18n, TFunction } from 'i18next';
 import { isLanguage, languageOf, type Language } from '@shared/i18n/languages';
+import { localStore } from '@/lib/browserStorage';
 
 /** Language of a downloaded CSV: headers, document types, reasons and method names. */
 
@@ -23,7 +24,7 @@ export async function csvT(i18n: Pick<I18n, 'getFixedT' | 'loadLanguages'>, lang
 export function useCsvLanguage(appLanguage: string | undefined) {
   const [language, setLanguageState] = useState<Language>(() => {
     try {
-      const saved = window.localStorage.getItem(STORAGE_KEY);
+      const saved = localStore.getItem(STORAGE_KEY);
       if (isLanguage(saved)) return saved;
     } catch {
       // Storage unavailable: fall back to the app language.
@@ -33,7 +34,7 @@ export function useCsvLanguage(appLanguage: string | undefined) {
   const setLanguage = (value: Language) => {
     setLanguageState(value);
     try {
-      window.localStorage.setItem(STORAGE_KEY, value);
+      localStore.setItem(STORAGE_KEY, value);
     } catch {
       // Ignore: the choice still applies to this page.
     }

@@ -18,6 +18,9 @@ import { ClassCouponBox } from './ClassCouponBox';
 import type { CheckoutChargePayload } from '@shared/checkout';
 import type { PayPlan } from '@shared/termPricing';
 import { friendlyError } from '@/lib/userError';
+import { isEnrolmentLinkStopped } from '@shared/linkStopped';
+import { LinkStoppedBox } from '@/components/shared/LinkStoppedBox';
+import { resendEnrolmentLink } from '@/features/enrolment/lib/enrolmentLinkResend';
 
 interface TokenCompletionViewProps {
   engagementId: string;
@@ -96,10 +99,7 @@ export function TokenCompletionView({ engagementId, effectiveToken }: TokenCompl
         {showSlowLoadingHelp && (
           <div className="space-y-3 text-start">
             <p className="text-sm text-amber-800 bg-amber-50 border border-amber-300 rounded p-3">
-              {t('pages.enrol_pay.slow_link_help', {
-                defaultValue:
-                  'This secure link is taking longer than expected. You can retry or refresh this page.',
-              })}
+              {t('pages.enrol_pay.slow_link_help')}
             </p>
             <Button variant="outline" className="w-full" onClick={() => void bootstrap.refetch()}>
               {t('common.retry', { defaultValue: 'Retry' })}
@@ -111,7 +111,7 @@ export function TokenCompletionView({ engagementId, effectiveToken }: TokenCompl
                 window.location.href = tokenReturnPath;
               }}
             >
-              {t('pages.enrol_pay.refresh_secure_link', { defaultValue: 'Refresh secure link' })}
+              {t('pages.enrol_pay.reload_page')}
             </Button>
             <Button
               variant="ghost"
@@ -130,6 +130,19 @@ export function TokenCompletionView({ engagementId, effectiveToken }: TokenCompl
     );
   }
 
+  // The link has run out or doesn't match: the polite box, with a fresh link one tap away.
+  if (isEnrolmentLinkStopped(bootstrap.loadError)) {
+    return (
+      <div className="p-6">
+        <LinkStoppedBox onSendNew={() => resendEnrolmentLink(effectiveToken)}>
+          <Button variant="ghost" className="w-full" onClick={() => navigate('/login', { state: { from: tokenReturnPath } })}>
+            {t('pages.login.title', { defaultValue: 'Sign in' })}
+          </Button>
+        </LinkStoppedBox>
+      </div>
+    );
+  }
+
   if (bootstrap.loadError || !context) {
     return (
       <div className="max-w-lg mx-auto p-6 space-y-4">
@@ -137,10 +150,7 @@ export function TokenCompletionView({ engagementId, effectiveToken }: TokenCompl
           {friendlyError(bootstrap.loadError, t)}
         </p>
         <p className="text-sm text-gray-600">
-          {t('pages.enrol_pay.error_recovery_help', {
-            defaultValue:
-              'If this link has expired or was opened incorrectly, retry first. If it still fails, request a new completion link from the studio.',
-          })}
+          {t('pages.enrol_pay.error_recovery_help')}
         </p>
         <div className="space-y-2">
           <Button variant="outline" className="w-full" onClick={() => void bootstrap.refetch()}>
@@ -153,7 +163,7 @@ export function TokenCompletionView({ engagementId, effectiveToken }: TokenCompl
               window.location.href = tokenReturnPath;
             }}
           >
-            {t('pages.enrol_pay.refresh_secure_link', { defaultValue: 'Refresh secure link' })}
+            {t('pages.enrol_pay.reload_page')}
           </Button>
           <Button variant="ghost" className="w-full" onClick={() => navigate('/classes')}>
             {t('common.back')}

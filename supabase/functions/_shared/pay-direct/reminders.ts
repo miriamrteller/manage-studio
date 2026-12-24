@@ -152,6 +152,7 @@ export async function remindClientPaymentProofs(service: SupabaseClient, now = n
           templateName: "payment_proof_reminder",
           ...email,
           variables: { payment_proof_id: r.id },
+          replyFor: r.payment_request_id ? { payment_request_id: r.payment_request_id } : { engagement_id: r.engagement_id as string },
         })
       ) sent += 1;
     } catch (e) {
