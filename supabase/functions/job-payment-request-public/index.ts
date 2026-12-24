@@ -2,7 +2,7 @@ import { z } from "npm:zod@4.6.7";
 import { handleOptions, jsonResponse, internalError } from "../_shared/edge-runtime/cors.ts";
 import { createServiceClient } from "../_shared/edge-runtime/supabase.ts";
 import { createJobPaymentRequestCharge } from "../_shared/jobs/create-request-charge.ts";
-import { jobOnlinePaymentSupported } from "../_shared/email-dist/providerPairing.js";
+import { requestTakesCards } from "../_shared/payments/card-offered.ts";
 import { loadJobPaymentRequestByToken } from "../_shared/jobs/load-request.ts";
 import { withMonitoring } from "../_shared/monitoring.ts";
 import { parseDiscountLines } from "../_shared/email-dist/classCharge.js";
@@ -91,8 +91,8 @@ Deno.serve(withMonitoring("job-payment-request-public", async (req) => {
         logoUrl: tenant.logo_url ?? null,
       },
       paymentProvider: tenant.payment_provider,
-      /** False when the studio's provider cannot settle this request online: pay the studio directly. */
-      onlinePaymentAvailable: jobOnlinePaymentSupported(tenant.payment_provider as string | null),
+      /** False when the studio takes no card here (cardPaymentOffered): pay the studio directly. */
+      onlinePaymentAvailable: await requestTakesCards(service, request, tenant.payment_provider as string | null),
     };
 
     if (body.action === "get" || body.action === "status") {

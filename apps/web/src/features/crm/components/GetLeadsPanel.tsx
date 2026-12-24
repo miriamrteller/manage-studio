@@ -1,4 +1,6 @@
 import { useId, useMemo, useState } from 'react';
+import { useLocation, useNavigate } from 'react-router-dom';
+import { useIsReleased } from '@/features/whats-new/useEarlyFeatures';
 import { inboundEmailDomain } from '@/lib/inboundEmail';
 import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/button';
@@ -65,6 +67,10 @@ export function GetLeadsPanel({
   const qr = useMemo(() => qrSvgPath(qrMatrix(flyerLink)), [flyerLink]);
   const shareMessage = t('pages.crm.get_leads.share_message', { studio });
   const canShare = typeof navigator !== 'undefined' && typeof navigator.share === 'function';
+  const navigate = useNavigate();
+  const location = useLocation();
+  // Edit form: the studio's own enquiry form only (a named form has its own Edit on Lead forms).
+  const canEdit = useIsReleased()('edit_lead_form') && !formSlug;
 
   const leadEmail = useMemo(() => {
     if (!tenant?.subdomain) return null;
@@ -160,7 +166,7 @@ export function GetLeadsPanel({
             value={link}
             onFocus={(e) => e.currentTarget.select()}
           />
-          <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
+          <div className={`grid grid-cols-1 gap-2 ${canEdit ? 'sm:grid-cols-4' : 'sm:grid-cols-3'}`}>
             <Button
               variant="primary"
               onClick={() => {
@@ -176,6 +182,12 @@ export function GetLeadsPanel({
             {canShare && (
               <Button variant="outline" onClick={share}>
                 {t('pages.crm.get_leads.share')}
+              </Button>
+            )}
+            {canEdit && (
+              // Every line of the form, already filled in, and its order (owner, 24 Dec 2026).
+              <Button variant="outline" onClick={() => navigate(`/admin/leads/form?from=${encodeURIComponent(location.pathname + location.search)}`)}>
+                {t('pages.crm.get_leads.edit_form')}
               </Button>
             )}
           </div>

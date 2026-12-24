@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
@@ -32,6 +32,7 @@ import { FinanceImportService, type ImportResult } from './financeImportService'
 import { ImportedReceipts } from './ImportedReceipts';
 import { handToClientImport } from '@/features/students/import/clientImportHandoff';
 import { friendlyError } from '@/lib/userError';
+import { startUpload, type UploadAttempt } from '@/lib/uploadLog';
 import { studioDate } from '@shared/studioTime';
 import { currencyOf } from '@shared/currency';
 
@@ -92,22 +93,30 @@ export function FinanceImport() {
     setDismissedRepeat(false);
   };
 
+  // Upload log: one record per sheet chosen (never shown, never blocks).
+  const attemptRef = useRef<UploadAttempt | null>(null);
+
   const handleFile = async (file: File | undefined) => {
     setReadError(null);
     setResult(null);
     if (!file) return;
+    const attempt = startUpload('money_sheet', file);
+    attemptRef.current = attempt;
     try {
       const sheets = (await readSpreadsheet(file)).filter((s) => s.rows.some((r) => r.some((c) => cellText(c) !== '')));
       if (sheets.length === 0) {
+        attempt.fail('file_read', 'empty_file', t('finance.import.error_empty'));
         setReadError(t('finance.import.error_empty'));
         setLoaded(null);
         return;
       }
+      attempt.step('file_read', `tabs: ${sheets.length}`);
       const data = { file, sheets };
       setLoaded(data);
       chooseSheet(data, 0);
     } catch (err) {
       const code = err instanceof SpreadsheetError ? err.code : 'unreadable';
+      attempt.fail('file_read', err, t(`finance.import.error_${code}`));
       setReadError(t(`finance.import.error_${code}`));
       setLoaded(null);
     }
@@ -179,23 +188,46 @@ export function FinanceImport() {
     );
   }, [sheet, headerRow, sheetKind, columns, kindChoices, categoryChoices, dayFirst, currency]);
 
+  // Upload log: how the columns were matched and which rows can't go in (counts and codes only).
+  useEffect(() => {
+    const attempt = attemptRef.current;
+    if (!attempt || !sheet || !built) return;
+    const fields = columns.filter((c) => c.field !== 'skip').map((c) => c.field);
+    attempt.set({ rows_total: built.rows.length + built.problems.length + built.leftOut });
+    attempt.step(
+      'columns_matched',
+      `kind: ${sheetKind}; fields: ${fields.join(',') || 'none'}; rows: ${built.rows.length}; problems: ${built.problems.length}; chosen out: ${built.leftOut}`,
+    );
+    attempt.leftOut(built.problems.map((p) => ({ row: p.rowNumber, reason: p.code })));
+  }, [built, sheet, sheetKind, columns]);
+
   const fileFingerprint = loaded && sheet
     ? rowFingerprint([loaded.file.name, String(loaded.file.size), String(loaded.file.lastModified), sheet.name])
     : '';
   const earlierImport = batchesQuery.data?.find((b) => b.file_fingerprint === fileFingerprint && !b.undone_at);
 
   const importMutation = useMutation({
-    mutationFn: () =>
-      FinanceImportService.importRows({
+    mutationFn: () => {
+      attemptRef.current?.step('save', `sending: ${built!.rows.length}`);
+      return FinanceImportService.importRows({
         fileName: loaded!.file.name,
         sheetName: loaded!.sheets.length > 1 ? sheet!.name : null,
         fileFingerprint,
         mapping: Object.fromEntries(columns.map((c) => [c.header, c.field])),
         rows: built!.rows,
-      }),
+      });
+    },
     onSuccess: (res) => {
+      attemptRef.current?.step(
+        'saved',
+        `income: ${res.income}; expenses: ${res.expenses}; receipts matched: ${res.receipts_matched}; already imported: ${res.skipped}`,
+      );
+      attemptRef.current?.finish({ rows_saved: res.income + res.expenses + res.receipts_matched, batch_id: res.batch_id });
       setResult(res);
       invalidateFinance();
+    },
+    onError: (err) => {
+      attemptRef.current?.fail('save', err, t('finance.import.error_import', { message: friendlyError(err, t) }));
     },
   });
 
