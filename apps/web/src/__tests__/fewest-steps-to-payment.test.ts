@@ -47,4 +47,27 @@ describe('fewest steps to payment', () => {
     // Nothing on it is required: the amount and words start filled in where OpalSwift knows them.
     expect(sheet).not.toMatch(/\brequired\b(?!\s*:)/);
   });
+
+  // 24 Dec 2026: the pay page dropped its token from the address, so a reload lost the payment (#927).
+  it.each(CLIENT_PAY_SCREENS)('%s keeps its secure link through a reload', (file) => {
+    const code = src(file);
+    const strips = /\.delete\(['"]t['"]\)|history\.replaceState\(/.test(code);
+    if (strips) expect(code, 'keep the token (keepPayLinkToken) before taking it out of the address').toMatch(/\bkeepPayLinkToken\(/);
+  });
+
+  it('reads a kept link back when the address has none', () => {
+    expect(src('pages/EnrolPayPage.tsx')).toMatch(/\bkeptPayLinkToken\(/);
+  });
+
+  // 24 Dec 2026: a returning guest was told to sign in, and couldn't reach payment (#924).
+  it('never leaves a guest with "Sign in" as the only way on to payment', () => {
+    for (const file of [
+      'features/enrolment/components/select-student/NewFamilyForm.tsx',
+      'features/enrolment/components/select-student/NewAdultForm.tsx',
+    ]) {
+      const prompts = src(file).split('<GuestExistingAccountPrompt').slice(1);
+      expect(prompts.length, `${file} shows the prompt`).toBeGreaterThan(0);
+      for (const p of prompts) expect(p.slice(0, p.indexOf('/>')), file).toMatch(/onEmailLink=/);
+    }
+  });
 });

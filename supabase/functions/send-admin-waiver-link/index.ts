@@ -11,6 +11,7 @@ import {
 } from "../_shared/email-send.ts";
 import { withMonitoring } from "../_shared/monitoring.ts";
 import { resolveEmailLanguage } from "../_shared/resolve-email-language.ts";
+import { tenantBaseUrlFor } from "../_shared/tenant-url.ts";
 
 interface SendAdminWaiverLinkBody {
   engagementId: string;
@@ -19,18 +20,6 @@ interface SendAdminWaiverLinkBody {
   overrideReason?: string;
 }
 
-const APP_URL = Deno.env.get("APP_URL") ?? "";
-
-function getAppBaseUrl(req: Request): string {
-  if (APP_URL) return APP_URL;
-  const origin = req.headers.get("origin")?.trim();
-  if (!origin) return "";
-  try {
-    return new URL(origin).origin;
-  } catch {
-    return "";
-  }
-}
 
 Deno.serve(withMonitoring("send-admin-waiver-link", async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: corsHeaders });
@@ -157,10 +146,8 @@ Deno.serve(withMonitoring("send-admin-waiver-link", async (req) => {
       exp: expireAt,
     });
 
-    const appBaseUrl = getAppBaseUrl(req);
-    if (!appBaseUrl) {
-      return jsonResponse({ error: "APP_URL is not configured and request origin is unavailable" }, 500);
-    }
+    // The client's link opens on their studio's own address, never the platform's.
+    const appBaseUrl = await tenantBaseUrlFor(service, tenantId);
     const signUrl = `${appBaseUrl}/enrol/complete?engagementId=${encodeURIComponent(engagement.id as string)}&wt=${encodeURIComponent(wt)}`;
 
     const sender = (() => {

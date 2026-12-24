@@ -100,7 +100,7 @@ export default function PhotoOrderPaymentPage() {
     <input
       id={fileId}
       type="file"
-      accept="image/png,image/jpeg,image/webp"
+      accept="image/*"
       className="sr-only"
       disabled={send.isPending}
       onChange={(e) => {

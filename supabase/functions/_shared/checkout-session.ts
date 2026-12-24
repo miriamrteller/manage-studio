@@ -47,6 +47,8 @@ export interface ResolvedCheckoutSession {
   offering: {
     id: string;
     tenant_id: string;
+    /** The studio's name for it (the class or booking): the item line on the receipt. */
+    name: string;
     price_minor: number;
     currency: string | null;
     billing_mode: string | null;
@@ -213,7 +215,7 @@ export async function resolveCheckoutSession(
 
   const { data: offering, error: offeringError } = await service
     .from("offerings")
-    .select("id, tenant_id, price_minor, currency, billing_mode, billing_interval, offering_type, booking_deposit, deposit_percent")
+    .select("id, tenant_id, name, price_minor, currency, billing_mode, billing_interval, offering_type, booking_deposit, deposit_percent")
     .eq("id", body.offering_id)
     .single();
 
@@ -308,6 +310,7 @@ export async function resolveCheckoutSession(
       offering: {
         id: offering.id as string,
         tenant_id: offering.tenant_id as string,
+        name: offering.name as string,
         price_minor: offering.price_minor as number,
         currency: offering.currency as string | null,
         billing_mode: (offering.billing_mode as string | null) ?? null,
