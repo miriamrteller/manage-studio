@@ -5,6 +5,7 @@ import { useQuery } from '@tanstack/react-query';
 import { Alert } from '@/components/ui/alert';
 import { fetchMyStudioSubscription } from '@/services/platformPlan';
 import { useTenant } from '@/hooks/useTenant';
+import { localStore } from '@/lib/browserStorage';
 import { FEATURES } from '@shared/index';
 import { useHasFeature } from '@/hooks/useHasFeature';
 import { isDevSite } from '@/lib/devStudioPicker';
@@ -25,11 +26,7 @@ const DISMISS_KEY = 'trial-banner-dismissed';
 export const TRIAL_FINAL_DAYS = 3;
 
 function readDismissed(): string | null {
-  try {
-    return window.localStorage.getItem(DISMISS_KEY);
-  } catch {
-    return null;
-  }
+  return localStore.getItem(DISMISS_KEY);
 }
 
 /** Pure: what the banner says today, or null for nothing. */
@@ -70,11 +67,8 @@ export function TrialBanner() {
       className="mb-4"
       dismissLabel={t('trial_banner.dismiss')}
       onDismiss={() => {
-        try {
-          window.localStorage.setItem(DISMISS_KEY, state.dismissKey);
-        } catch {
-          // Private mode: it just closes for now.
-        }
+        // Where the browser refuses storage, it just closes for this visit.
+        localStore.setItem(DISMISS_KEY, state.dismissKey);
         setDismissed(state.dismissKey);
       }}
     >
