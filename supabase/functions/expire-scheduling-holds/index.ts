@@ -18,6 +18,8 @@
  *      (release_stale_shop_orders).
  *   5./6. Payment screenshot reminders at 1, 3 and 7 days: photo orders, and every other
  *      payment page where Bit / bank transfer was on offer (_shared/pay-direct/reminders.ts).
+ *   7. Replies to payment emails that couldn't be passed on to the studio yet: try again
+ *      (_shared/email-reply/relay.ts).
  *
  * Security: invoked via pg_cron net.http_post with x-cron-secret header.
  * Refuses every request when CRON_SECRET is not set.
@@ -26,6 +28,7 @@
 import { jsonResponse, internalError } from "../_shared/edge-runtime/cors.ts";
 import { remindPhotoOrderProofs } from "../_shared/photo-shop/emails.ts";
 import { remindClientPaymentProofs } from "../_shared/pay-direct/reminders.ts";
+import { retryKeptRelays } from "../_shared/email-reply/relay.ts";
 import { rejectUnlessCron } from "../_shared/edge-runtime/cron-auth.ts";
 import { createServiceClient } from "../_shared/edge-runtime/supabase.ts";
 import { resolveTenantSender, TENANT_SENDER_COLUMNS, type TenantSenderInput } from "../_shared/notification-from.ts";
@@ -292,5 +295,13 @@ Deno.serve(withMonitoring("expire-scheduling-holds", async (req) => {
     console.error("[expire-scheduling-holds] client payment screenshot reminders failed", String(e));
   }
 
-  return jsonResponse({ ok: true, remindersSent, expired, bookingsKept, shopOrdersReleased, proofRemindersSent });
+  // 7. Replies to payment emails that couldn't reach the studio's inbox yet (owner, 24 Dec 2026).
+  let repliesPassedOn = 0;
+  try {
+    repliesPassedOn = await retryKeptRelays(service);
+  } catch (e) {
+    console.error("[expire-scheduling-holds] passing on kept replies failed", String(e));
+  }
+
+  return jsonResponse({ ok: true, remindersSent, expired, bookingsKept, shopOrdersReleased, proofRemindersSent, repliesPassedOn });
 }));

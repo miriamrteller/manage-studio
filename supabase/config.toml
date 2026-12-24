@@ -570,6 +570,7 @@ entrypoint = "./functions/photo-shop-link/index.ts"
 [functions.client-pay-direct]
 enabled = true
 # Public payment pages: the /pay token, or the enrolment token / sign-in (as create-checkout), checked in-function.
+# Also "email_in" from the email worker: Bearer CRM_INGEST_SECRET, refused when unset.
 verify_jwt = false
 entrypoint = "./functions/client-pay-direct/index.ts"
 
