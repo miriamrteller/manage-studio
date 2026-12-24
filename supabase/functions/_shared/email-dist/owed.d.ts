@@ -132,6 +132,12 @@ export interface OwedInputs {
     /** Months paid in parts (optional: older callers and tests). */
     balances?: OwedBalanceRow[];
 }
+/**
+ * When a payment due started being owed: the earlier of when it was asked for and when it fell
+ * due. Never the last time it was sent: that moves with every reminder (bug 24 Dec 2026: a balance
+ * due on 20 Dec showed "since 24 Dec" after one reminder, so "Oldest first" sorted it wrongly).
+ */
+export declare function requestOwedSince(r: Pick<OwedRequestRow, 'due_date' | 'created_at'>): string;
 /** Every item owed. Items worth nothing are left out. */
 export declare function owedItemsFrom(input: OwedInputs): OwedItem[];
 /** Pure: items grouped by client, oldest debt first (ties: biggest first), items oldest first. */

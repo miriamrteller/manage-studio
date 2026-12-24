@@ -90,8 +90,8 @@ describe('what clients owe', () => {
     // A project payment names its package; shop lines name themselves.
     expect(items[0].context).toBe('Family package');
     expect(items[1].context).toBeNull();
-    // Owed since it was sent (else made).
-    expect(items[0].since).toBe('2026-11-12T10:00:00Z');
+    // Owed since it was asked for, never the last time it was sent (a reminder moves that).
+    expect(items[0].since).toBe('2026-11-10T10:00:00Z');
   });
 
   it('a class place waiting for payment owes what checkout will charge', () => {
@@ -147,8 +147,8 @@ describe('what clients owe', () => {
       owedItemsFrom(
         inputs({
           requests: [
-            request({ id: 'r1', person: 'a', amount_minor: 90000, sent_at: '2026-11-12T10:00:00Z' }),
-            request({ id: 'r2', person: 'a', amount_minor: 35000, sent_at: '2026-12-02T10:00:00Z' }),
+            request({ id: 'r1', person: 'a', amount_minor: 90000, created_at: '2026-11-12T10:00:00Z' }),
+            request({ id: 'r2', person: 'a', amount_minor: 35000, created_at: '2026-12-02T10:00:00Z' }),
           ],
           engagements: [engagement({ id: 'e1', person_id: 'c', created_at: '2026-12-10T08:00:00Z' })],
         }),
@@ -167,8 +167,8 @@ describe('what clients owe', () => {
       owedItemsFrom(
         inputs({
           requests: [
-            request({ id: 'r1', person: 'zoe', amount_minor: 1000, sent_at: '2026-11-01T00:00:00Z' }),
-            request({ id: 'r2', person: 'amy', amount_minor: 5000, sent_at: '2026-12-01T00:00:00Z' }),
+            request({ id: 'r1', person: 'zoe', amount_minor: 1000, created_at: '2026-11-01T00:00:00Z' }),
+            request({ id: 'r2', person: 'amy', amount_minor: 5000, created_at: '2026-12-01T00:00:00Z' }),
           ],
         }),
       ),

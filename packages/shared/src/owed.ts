@@ -131,6 +131,16 @@ export interface OwedInputs {
 /** Enrolments whose months still count (a cancelled one is settled on its own page). */
 const COUNTED_STATUSES = new Set(['active', 'pending_waiver', 'pending_payment', 'paused']);
 
+/**
+ * When a payment due started being owed: the earlier of when it was asked for and when it fell
+ * due. Never the last time it was sent: that moves with every reminder (bug 24 Dec 2026: a balance
+ * due on 20 Dec showed "since 24 Dec" after one reminder, so "Oldest first" sorted it wrongly).
+ */
+export function requestOwedSince(r: Pick<OwedRequestRow, 'due_date' | 'created_at'>): string {
+  const asked = r.created_at.slice(0, 10);
+  return r.due_date && r.due_date.slice(0, 10) < asked ? r.due_date.slice(0, 10) : r.created_at;
+}
+
 /** Every item owed. Items worth nothing are left out. */
 export function owedItemsFrom(input: OwedInputs): OwedItem[] {
   const items: OwedItem[] = [];
@@ -157,7 +167,7 @@ export function owedItemsFrom(input: OwedInputs): OwedItem[] {
       context: forWhat === 'other' && offeringName && offeringName !== r.label ? offeringName : null,
       amountMinor: r.amount_minor,
       currency: r.currency ?? input.defaultCurrency,
-      since: r.sent_at ?? r.created_at,
+      since: requestOwedSince(r),
       dueDate: r.due_date,
       requestId: r.id,
       engagementId: r.engagement.id,
