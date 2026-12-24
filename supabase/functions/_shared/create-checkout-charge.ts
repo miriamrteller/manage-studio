@@ -120,6 +120,7 @@ export async function createCheckoutCharge(
       currency: session.currency,
       idempotencyKey: session.idempotencyKey,
       metadata: session.metadata,
+      lineItem: { name: session.offering.name },
       ...(body.pay_with === "bit" ? { payWith: "bit" as const, isMobile: body.is_mobile === true } : { embed: true }),
       ...(tenant.payment_provider === "ypay"
         ? { returnUrls: await ypayEnrolmentReturnUrls(service, session.tenantId, body.engagement_id) }
