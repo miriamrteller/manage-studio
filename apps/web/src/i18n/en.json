@@ -6604,6 +6604,15 @@
     "feedback_send": "Send",
     "feedback_sent": "Thank you, we got it.",
     "feedback_failed": "That didn't send. Please try again.",
+    "bar": {
+      "title": "What's new in {{month}}:",
+      "count_one": "1 new thing.",
+      "count_other": "{{count}} new things.",
+      "need_you_one": "One needs you.",
+      "need_you_other": "{{count}} of them need you.",
+      "see_all": "See what's new",
+      "close": "Close What's new"
+    },
     "setting": {
       "label": "Get new features early",
       "off": "Off: new features arrive together on the 1st of each month, with a short \"What's new\".",

@@ -15,6 +15,7 @@ import { LegalFooterLinks } from '../components/LegalFooterLinks';
 import { PoweredByOpalSwift } from '../components/PoweredByOpalSwift';
 import { AssistantProvider } from '@/features/assistant/AssistantContext';
 import { WhatsNewProvider } from '@/features/whats-new/WhatsNewContext';
+import { WhatsNewBar } from '@/features/whats-new/WhatsNewBar';
 import { ReportProblemProvider } from '../components/ReportProblem';
 import { currentStudioDisplayName } from '../lib/studioDisplayName';
 
@@ -88,6 +89,8 @@ function AppLayoutContent({ children }: { children: ReactNode }) {
           className="flex-1 px-4 md:px-8 lg:px-12 xl:px-24 pt-6 md:pt-8 pb-6 md:pb-8"
           role="main"
         >
+          {/* In the page, not over it: never covers the menu or a button (owner, 24 Dec 2026). */}
+          <WhatsNewBar />
           <AreaTabs />
           {children}
         </main>
