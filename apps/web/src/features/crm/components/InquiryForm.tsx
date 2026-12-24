@@ -252,6 +252,7 @@ export function InquiryForm({
                   </label>
                   <input
                     id="inquire-name"
+                    placeholder={formText(config, 'name_placeholder', lang) ?? undefined}
                     required
                     autoComplete="name"
                     className="w-full border rounded px-3 py-2"
@@ -269,6 +270,7 @@ export function InquiryForm({
                   </label>
                   <input
                     id="inquire-email"
+                    placeholder={formText(config, 'email_placeholder', lang) ?? undefined}
                     type="email"
                     required
                     aria-invalid={status === 'email' || undefined}
@@ -291,6 +293,7 @@ export function InquiryForm({
                   </label>
                   <input
                     id="inquire-phone"
+                    placeholder={formText(config, 'phone_placeholder', lang) ?? undefined}
                     type="tel"
                     autoComplete="tel"
                     required={phoneSetting.required}
