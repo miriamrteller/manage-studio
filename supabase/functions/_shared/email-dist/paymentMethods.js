@@ -29,6 +29,14 @@ export function isPayDirectMethod(value) {
 /** Bit and bank transfer ask for a payment screenshot; cash and cheque just confirm. */
 export const PROOF_METHODS = ['bit', 'bank'];
 export const PROOF_MAX_BYTES = 5 * 1024 * 1024;
+/**
+ * Payment screenshots are shrunk in the browser before they are sent (owner, 24 Dec 2026:
+ * "if a screenshot is too big just shrink it"). Longest side kept: sharp enough to read the
+ * amount, date and reference on any phone screenshot.
+ */
+export const PROOF_MAX_SIDE = 2560;
+/** A screenshot this small that already fits PROOF_MAX_SIDE is sent as it is. */
+export const PROOF_KEEP_BELOW_BYTES = 1500000;
 export const PROOF_IMAGE_TYPES = ['image/png', 'image/jpeg', 'image/webp'];
 export function isProofImageType(type) {
     return PROOF_IMAGE_TYPES.includes(type);
