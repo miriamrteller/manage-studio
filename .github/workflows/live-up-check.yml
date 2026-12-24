@@ -1,0 +1,22 @@
+# One-off: after the 24 Dec 2026 Cloudflare limit outage, open each live studio's
+# home page once and report the answer. Three requests in all. Removed after use.
+name: Live sites up check
+on:
+  pull_request:
+    paths:
+      - .github/workflows/live-up-check.yml
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 3
+    steps:
+      - name: Open each live studio once
+        run: |
+          for s in hq creativeballet saraduncanphotography; do
+            body=$(curl -s -m 20 -w '\n%{http_code}' "https://$s.opalswift.com/")
+            code=$(tail -n1 <<<"$body")
+            if grep -q "1027" <<<"$body"; then state="Cloudflare limit page (1027)"; elif [ "$code" = 200 ]; then state="up"; else state="HTTP $code"; fi
+            echo "::notice title=$s::$state ($(date -u +%H:%M) UTC)"
+          done
