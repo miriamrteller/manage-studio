@@ -282,7 +282,7 @@ function ShopBody({
         </p>
       </div>
 
-      <ClientPhotoOrders engagementId={engagementId} orders={shop.orders} preview={preview} />
+      <ClientPhotoOrders engagementId={engagementId} orders={shop.orders} preview={preview} cardOn={cardOn} />
 
       {tried && (
         <p role="status" className="rounded-md border border-blue-200 bg-blue-50 p-3 text-sm text-blue-900">
@@ -669,10 +669,13 @@ function ClientPhotoOrders({
   engagementId,
   orders,
   preview,
+  cardOn,
 }: {
   engagementId: string;
   orders: ClientPhotoOrder[];
   preview: boolean;
+  /** The studio takes cards in its photo shop (cardPaymentOffered, from the server). */
+  cardOn: boolean;
 }) {
   const { t, i18n } = useTranslation();
   if (orders.length === 0) return null;
@@ -697,7 +700,7 @@ function ClientPhotoOrders({
           ) : o.status === 'awaiting_payment' && o.pay_by_cash ? (
             <span className="flex flex-wrap items-center gap-2 text-gray-600">
               {t('pages.client_portal.photo_shop.cash_waiting')}
-              {o.pay_token && (
+              {cardOn && o.pay_token && (
                 <a href={`/pay/${o.pay_token}`} className="font-medium underline">
                   {t('pages.client_portal.photo_shop.pay_online_instead')}
                 </a>
