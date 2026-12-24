@@ -27,6 +27,7 @@ export function NewFamilyForm({
   onBack,
   onCancel,
   onSignInRequest,
+  onEmailPayLink,
 }: {
   mode: EnrolmentMode;
   fields: SelectStudentFields;
@@ -50,6 +51,8 @@ export function NewFamilyForm({
   onBack: () => void;
   onCancel?: () => void;
   onSignInRequest?: () => void;
+  /** The studio already has this email: email it a link straight to payment. */
+  onEmailPayLink?: (input: { email: string; student?: { name: string; dateOfBirth: string } }) => Promise<void>;
 }) {
   const { t } = useTranslation();
   const {
@@ -180,7 +183,22 @@ export function NewFamilyForm({
           )}
           {mode !== 'admin' && <EmailPurposeHint purpose="enrolment" />}
           {showGuardianExistingPrompt && onSignInRequest && (
-            <GuestExistingAccountPrompt onSignIn={onSignInRequest} />
+            <GuestExistingAccountPrompt
+              onSignIn={onSignInRequest}
+              email={guardianEmail}
+              onEmailLink={
+                onEmailPayLink
+                  ? () =>
+                      onEmailPayLink({
+                        email: guardianEmail,
+                        student: { name: studentName.trim(), dateOfBirth: studentDob },
+                      })
+                  : undefined
+              }
+              emailLinkMissing={
+                studentName.trim() && studentDob ? null : t('pages.enrolment.known_email_needs_child')
+              }
+            />
           )}
           <input
             type="tel"

@@ -71,6 +71,7 @@ Deno.serve(withMonitoring("run-monthly-billing", async (req) => {
         engagement_id: schedule.engagement_id as string,
         billing_account_id: schedule.billing_account_id as string | null,
         attempt_count: schedule.attempt_count as number,
+        next_billing_date: schedule.next_billing_date as string | null,
       },
       periodYm,
     );
