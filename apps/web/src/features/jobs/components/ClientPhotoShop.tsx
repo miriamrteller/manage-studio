@@ -1,4 +1,4 @@
-import { useEffect, useId, useMemo, useState, type ReactNode } from 'react';
+import { useEffect, useId, useMemo, useRef, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, useNavigate } from 'react-router-dom';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
@@ -185,6 +185,13 @@ function ShopBody({
   };
   const products = useMemo(() => shop.products ?? [], [shop.products]);
   const productById = useMemo(() => new Map(products.map((p) => [p.id, p])), [products]);
+  // What the button under each photo says before it's chosen: named in the empty cart's hint.
+  const addLabel =
+    products.length === 0
+      ? t('pages.client_portal.photo_shop.add')
+      : shop.price_per_photo_minor != null
+        ? t('pages.client_portal.photo_shop.digital_price', { price: money(shop.price_per_photo_minor) })
+        : t('pages.client_portal.photo_shop.digital');
   const linePrices = lines.map((l) => productById.get(l.productId)?.price_minor ?? 0);
   const total = photoCartGrandTotal(prices, cart.size, linePrices);
   const allTotal = photoCartGrandTotal(prices, available.length, linePrices, true);
@@ -214,7 +221,22 @@ function ShopBody({
     },
   });
 
+  // Nothing chosen yet: "Get these photos" still answers, by pointing at the photos (24 Dec 2026:
+  // a client pressed it on an empty cart, it looked broken).
+  const nothingChosen = cart.size === 0 && lines.length === 0;
+  const [pickFirst, setPickFirst] = useState(false);
+  const photoListRef = useRef<HTMLUListElement>(null);
+  const pointToPhotos = () => {
+    setPickFirst(true);
+    const list = photoListRef.current;
+    list?.scrollIntoView?.({ behavior: 'smooth', block: 'start' });
+    list?.querySelector<HTMLButtonElement>('button[aria-pressed]')?.focus({ preventScroll: true });
+  };
   const place = (allPhotos: boolean) => {
+    if (!allPhotos && nothingChosen) {
+      pointToPhotos();
+      return;
+    }
     if (!preview) {
       order.mutate(allPhotos);
       return;
@@ -256,6 +278,7 @@ function ShopBody({
 
   const toggle = (key: string) => {
     setTried(null);
+    setPickFirst(false);
     setCart((prev) => {
       const next = new Set(prev);
       if (next.has(key)) next.delete(key);
@@ -305,7 +328,7 @@ function ShopBody({
         </div>
       )}
 
-      <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4">
+      <ul ref={photoListRef} className="grid grid-cols-2 gap-3 scroll-mt-4 sm:grid-cols-3 md:grid-cols-4">
         {shown.map((p) => {
           const isBought = bought.has(p.key);
           const isCashOrdered = !isBought && cashOrdered.has(p.key);
@@ -420,7 +443,7 @@ function ShopBody({
           aria-live="polite"
         >
           <p className="text-sm">
-            {t('pages.client_portal.photo_shop.cart_count', { count: cart.size })}
+            {nothingChosen ? t('pages.client_portal.photo_shop.cart_empty', { add: addLabel }) : t('pages.client_portal.photo_shop.cart_count', { count: cart.size })}
             {lines.length > 0 && <> · {t('pages.client_portal.photo_shop.cart_prints', { count: lines.length })}</>}
             {total.digital.includedCount > 0 && <> · {t('pages.client_portal.photo_shop.cart_included', { count: total.digital.includedCount })}</>}
             {total.problem === null && <> · <strong>{money(total.totalMinor)}</strong></>}
@@ -456,7 +479,7 @@ function ShopBody({
           <div className="flex flex-wrap gap-2">
             <Button
               variant="primary"
-              disabled={total.problem !== null}
+              disabled={total.problem !== null && !nothingChosen}
               isLoading={order.isPending && order.variables === false}
               aria-describedby={termsId}
               onClick={() => place(false)}
@@ -483,6 +506,12 @@ function ShopBody({
               </Button>
             )}
           </div>
+          {pickFirst && nothingChosen && (
+            // The cart box is aria-live, so this is read out when it appears.
+            <p className="text-sm font-medium">
+              {t('pages.client_portal.photo_shop.pick_first', { add: addLabel })}
+            </p>
+          )}
           {orderError && (
             <p role="alert" className="text-sm text-red-700">
               {t(`pages.client_portal.photo_shop.errors.${orderError}`, {

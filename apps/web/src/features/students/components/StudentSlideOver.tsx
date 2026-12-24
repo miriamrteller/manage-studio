@@ -30,6 +30,7 @@ import { parseTermPriceSnapshot } from '@shared/termPricing';
 import { MonthlyPlanSection } from '@/features/finance/components/MonthlyPlanSection';
 import { ClassDiscountLines } from '@/features/enrolment/components/ClassDiscountLines';
 import { RefundPaymentModal } from '@/features/finance/components/RefundPaymentModal';
+import { PaymentReceiptBox } from '@/features/receipts/PaymentReceiptBox';
 import { formatCalendarDay, formatCurrency, localeFor } from '@shared/format';
 import { formatSavedCard } from '../lib/studentBillingAccount';
 import { invalidateAfterOfflinePayment } from '../lib/offlinePaymentCaches';
@@ -743,6 +744,7 @@ export function StudentSlideOver({
                               </span>
                             </div>
                             {p.description && <p className="text-xs text-gray-400">{p.description}</p>}
+                            <PaymentReceiptBox paymentId={p.id} />
                             {refundable && (
                               refundingPaymentId === p.id ? (
                                 <RefundPaymentModal

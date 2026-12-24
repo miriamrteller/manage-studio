@@ -1,0 +1,77 @@
+import { supabase } from '@/lib/supabase';
+import { parseFunctionInvokeBody } from '@/lib/parseFunctionInvokeError';
+import type { ReceiptBox, ReceiptPaymentFacts, ReceiptRefusal } from '@shared/paymentReceipt';
+
+/**
+ * The receipt box on every payment (owner, 24 Dec 2026). Every press goes through the
+ * admin-resend-document Edge Function, which checks the same rule (@shared/paymentReceipt).
+ */
+
+export const RECEIPT_BOX_RELEASE = 'receipt_send_later';
+
+export interface ReceiptPayment extends ReceiptPaymentFacts {
+  id: string;
+  total_amount_minor: number;
+  currency: string;
+  person: { id: string; name: string | null; email: string | null } | null;
+}
+
+/** A refusal from the server, or "failed" when nothing readable came back. */
+export type ReceiptPressRefusal = ReceiptRefusal | 'failed';
+
+export class ReceiptActionError extends Error {
+  constructor(readonly reason: ReceiptPressRefusal) {
+    super(reason);
+    this.name = 'ReceiptActionError';
+  }
+}
+
+type ActionResult = { ok: true; box: ReceiptBox; sent_to?: string; token?: string; phone?: string | null; name?: string | null };
+
+async function call(body: Record<string, unknown>): Promise<ActionResult> {
+  const { data, error } = await supabase.functions.invoke('admin-resend-document', { body });
+  const parsed = (await parseFunctionInvokeBody(data, error)) as
+    | (ActionResult & { reason?: never })
+    | { ok: false; reason: ReceiptPressRefusal }
+    | null;
+  if (parsed && 'ok' in parsed && parsed.ok) return parsed;
+  const reason = parsed && 'reason' in parsed && parsed.reason ? parsed.reason : 'failed';
+  throw new ReceiptActionError(reason);
+}
+
+export const PaymentReceiptService = {
+  async load(tenantId: string, paymentId: string): Promise<ReceiptPayment | null> {
+    const { data, error } = await supabase
+      .from('payments')
+      .select(
+        'id, status, charge_type, provider, payment_method, external_document_id, external_document_number, invoice_url, ' +
+          'document_sent_at, document_sent_via, total_amount_minor, currency, ' +
+          'document_queue(status, document_kind, created_at, last_error), ' +
+          'person:people!payments_person_id_fkey(id, name, email)',
+      )
+      .eq('tenant_id', tenantId)
+      .eq('id', paymentId)
+      .maybeSingle();
+    if (error) throw error;
+    return (data as unknown as ReceiptPayment | null) ?? null;
+  },
+
+  /** then 'email': Send receipt (emailed once made). then 'later': the small "make it now" link. */
+  create: (paymentId: string, then: 'email' | 'later', email?: string) =>
+    call({ action: 'create', payment_id: paymentId, then, ...(email ? { email } : {}) }),
+  sendEmail: (paymentId: string, email?: string) => call({ action: 'send', payment_id: paymentId, ...(email ? { email } : {}) }),
+  whatsapp: (paymentId: string) => call({ action: 'whatsapp', payment_id: paymentId }),
+  resolveUnsure: (paymentId: string, found: boolean) => call({ action: 'resolve_unsure', payment_id: paymentId, found }),
+
+  /** Public: where the WhatsApp link's receipt is. Null when the key opens nothing. */
+  async open(token: string): Promise<string | null> {
+    const { data, error } = await supabase.functions.invoke('admin-resend-document', { body: { action: 'open', token } });
+    const parsed = await parseFunctionInvokeBody(data, error);
+    return typeof parsed?.url === 'string' ? parsed.url : null;
+  },
+};
+
+/** The link the client gets on WhatsApp: opens this one receipt, nothing else. */
+export function receiptLinkUrl(token: string, origin: string = window.location.origin): string {
+  return `${origin}/receipt/${token}`;
+}

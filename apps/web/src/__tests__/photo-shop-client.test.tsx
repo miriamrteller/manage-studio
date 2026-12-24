@@ -208,10 +208,14 @@ describe('ClientPhotoShop', () => {
     expect(addButtons()).toHaveLength(5);
   });
 
-  /** Every photo fails each try (each retry waits, then loads the photo again). */
+  /** Every photo fails each try (each retry waits, then loads the photo again).
+   * Waits for every photo to be back before failing them: on a busy machine the shop can be
+   * part-way through showing them again, and a photo missed in one round never runs out of
+   * tries, so the test waited for ever (24 Dec 2026). */
   async function failEveryTry() {
     for (let n = 0; n < PHOTO_LOAD_TRIES; n++) {
-      (await screen.findAllByRole('img')).forEach((img) => fireEvent.error(img));
+      await waitFor(() => expect(screen.getAllByAltText(/^Preview of /)).toHaveLength(photos.length));
+      screen.getAllByAltText(/^Preview of /).forEach((img) => fireEvent.error(img));
       if (n + 1 < PHOTO_LOAD_TRIES) await vi.advanceTimersByTimeAsync(10_000);
     }
   }

@@ -116,6 +116,21 @@ export const APP_PAGES: Record<string, AppPage> = {
     ]
    },
    {
+    "part": "No way to be paid home card",
+    "en": [
+     "Let your clients know how to pay you",
+     "Could you add Bit or your bank details? Right now your clients only see “Please pay the studio directly”.",
+     "Add a way to pay",
+     "Not now"
+    ],
+    "he": [
+     "כדאי לספר ללקוחות איך לשלם לך",
+     "אפשר להוסיף ביט או פרטי חשבון בנק? כרגע הלקוחות רואים רק \"אנא שלמו ישירות לסטודיו\".",
+     "להוסיף דרך תשלום",
+     "לא עכשיו"
+    ]
+   },
+   {
     "part": "Coming up",
     "en": [
      "Today",
@@ -336,7 +351,6 @@ export const APP_PAGES: Record<string, AppPage> = {
      "Waiting for your details",
      "Fill in the details below to open your card account. Until card payments are on, take cash, cheque, Bit and bank transfer as usual.",
      "Card payments aren't open for your studio yet.",
-     "Not now",
      "Waiting for UPay",
      "On",
      "Clients can pay by card on your payment pages."
@@ -350,10 +364,80 @@ export const APP_PAGES: Record<string, AppPage> = {
      "ממתין לפרטים שלך",
      "ממלאים את הפרטים כאן כדי לפתוח את חשבון הסליקה. עד שהאשראי פעיל, ממשיכים לקבל מזומן, צ׳ק, ביט והעברה בנקאית כרגיל.",
      "תשלום בכרטיס עדיין לא פתוח לעסק שלכם.",
-     "לא עכשיו",
      "ממתינים ל־UPay",
      "פעיל",
      "הלקוחות יכולים לשלם באשראי בדפי התשלום שלך."
+    ]
+   },
+   {
+    "part": "Pay ways setting",
+    "en": [
+     "How clients can pay you",
+     "Switch on each way you take. Clients see the ways that are on wherever they pay you.",
+     "Card (online)",
+     "Clients pay online by card, wherever they pay you. Turn this off if card payments don't work for your studio yet.",
+     "Also in the photo shop",
+     "Off: photo orders are paid the ways below.",
+     "Card in the photo shop",
+     "Clients pay online by card. Leave this off until card payments work for your studio.",
+     "Could you add Bit or your bank details? Right now your clients only see “Please pay the studio directly”, with no way to pay you.",
+     "Add Bit",
+     "Add bank transfer",
+     "Bit",
+     "Clients pay to your Bit number, then send you a screenshot.",
+     "Your Bit phone number",
+     "050-000-0000",
+     "Add your Bit number so clients can see Bit.",
+     "Filled in from your business phone. Change it if your Bit number is different.",
+     "Clients transfer to your account, then send you a screenshot.",
+     "Your bank details",
+     "Account name: Your Studio Bank: 12 Branch: 345 Account number: 678901",
+     "Add your bank details so clients can see bank transfer.",
+     "Clients pay you in cash.",
+     "Note for clients (optional)",
+     "For example: pay at the studio when you collect",
+     "Cheque",
+     "Clients pay you by cheque.",
+     "For example: who to make the cheque out to",
+     "Saved. Clients see these from now on.",
+     "Changes not saved yet.",
+     "What your client sees",
+     "For Bit and bank transfer, clients are asked for a screenshot of the payment."
+    ],
+    "he": [
+     "איך הלקוחות יכולים לשלם לך",
+     "מפעילים כל דרך תשלום שמקבלים. הלקוחות רואים את הדרכים שמופעלות בכל מקום שבו הם משלמים לך.",
+     "כרטיס אשראי (אונליין)",
+     "הלקוחות משלמים אונליין בכרטיס, בכל מקום שבו הם משלמים לך. אפשר לכבות אם תשלומים בכרטיס עדיין לא עובדים אצלך.",
+     "גם בחנות התמונות",
+     "כבוי: הזמנות תמונות משולמות בדרכים שלמטה.",
+     "כרטיס אשראי בחנות התמונות",
+     "הלקוחות משלמים אונליין בכרטיס. כדאי להשאיר כבוי עד שתשלומים בכרטיס עובדים בסטודיו.",
+     "אפשר להוסיף ביט או פרטי חשבון בנק? כרגע הלקוחות רואים רק \"אנא שלמו ישירות לסטודיו\", בלי דרך לשלם לך.",
+     "להוסיף ביט",
+     "להוסיף העברה בנקאית",
+     "ביט",
+     "הלקוחות משלמים למספר הביט שלך ושולחים לך צילום מסך.",
+     "מספר הטלפון שלך בביט",
+     "050-000-0000",
+     "צריך להוסיף מספר ביט כדי שהלקוחות יראו את ביט.",
+     "מולא מטלפון העסק. אפשר לשנות אם מספר הביט שונה.",
+     "הלקוחות מעבירים לחשבון שלך ושולחים לך צילום מסך.",
+     "פרטי החשבון שלך",
+     "שם בעל החשבון: הסטודיו שלך בנק: 12 סניף: 345 מספר חשבון: 678901",
+     "צריך להוסיף פרטי חשבון כדי שהלקוחות יראו העברה בנקאית.",
+     "הלקוחות משלמים לך במזומן.",
+     "הערה ללקוחות (לא חובה)",
+     "למשל: משלמים בסטודיו כשאוספים את התמונות",
+     "צ'ק",
+     "הלקוחות משלמים לך בצ'ק.",
+     "למשל: לפקודת מי לרשום את הצ'ק",
+     "נשמר. מעכשיו הלקוחות רואים את זה.",
+     "השינויים עוד לא נשמרו.",
+     "פועל",
+     "כבוי",
+     "מה הלקוח רואה",
+     "בביט ובהעברה בנקאית הלקוחות מתבקשים לשלוח צילום מסך של התשלום."
     ]
    },
    {
@@ -1576,7 +1660,6 @@ export const APP_PAGES: Record<string, AppPage> = {
     "en": [
      "That class is no longer on your class list. Please choose again.",
      "Could not send. Please try again.",
-     "Sent to ….",
      "Hello …,",
      "Send the form to someone",
      "We email this person a link to your form from your studio; replies go to you. It does not sign them up for anything.",
@@ -1592,7 +1675,6 @@ export const APP_PAGES: Record<string, AppPage> = {
     "he": [
      "החוג הזה כבר לא ברשימת החוגים. צריך לבחור שוב.",
      "השליחה לא הצליחה. נסו שוב.",
-     "נשלח אל ….",
      "שלום …,",
      "שליחת הטופס למישהו",
      "נשלח לאדם הזה במייל קישור לטופס שלכם, מהסטודיו; תשובות יגיעו אליכם. זה לא רושם אותו לשום דבר.",
@@ -2902,8 +2984,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "Create a billing account to link students and track payments.",
      "Account Holder Name",
      "Business name (for invoices)",
-     "Unnamed payer",
-     "View"
+     "Unnamed payer"
     ],
     "he": [
      "לא פעיל",
@@ -2918,8 +2999,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "צרו חשבון תשלום כדי לקשר תלמידים ולעקוב אחרי תשלומים.",
      "שם בעל החשבון",
      "שם העסק (לחשבוניות)",
-     "משלם ללא שם",
-     "צפייה"
+     "משלם ללא שם"
     ]
    },
    {
@@ -3279,6 +3359,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "What \"…\" means",
      "Income",
      "Expense",
+     "Decide later (Still to do)",
      "Leave out",
      "Expense categories",
      "Each category in your sheet is matched to one of yours, or added as a new one.",
@@ -3324,6 +3405,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "מה המשמעות של \"…\"",
      "הכנסה",
      "הוצאה",
+     "אחליט אחר כך (מה נשאר)",
      "לא לייבא",
      "קטגוריות הוצאה",
      "כל קטגוריה מהגיליון מותאמת לאחת הקטגוריות שלך, או נוספת כקטגוריה חדשה.",
@@ -3361,6 +3443,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "Choose (sheet says “…”)",
      "Email for the receipt",
      "Send receipt",
+     "Or make the receipt now and send it later",
      "Receipt …",
      "receipt on its way",
      "receipt …",
@@ -3387,6 +3470,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "לבחור (בגיליון כתוב „…”)",
      "מייל לשליחת הקבלה",
      "שליחת קבלה",
+     "או להפיק את הקבלה עכשיו ולשלוח אחר כך",
      "קבלה …",
      "הקבלה בדרך",
      "הלקוח של …",
@@ -3427,6 +3511,44 @@ export const APP_PAGES: Record<string, AppPage> = {
      "סכום",
      "לא לייבא אותה",
      "בחרו בבקשה"
+    ]
+   },
+   {
+    "part": "Payment receipt box",
+    "shared": true,
+    "en": [
+     "Making the receipt. It goes to … as soon as it's ready.",
+     "The receipt is still being made. Could you press Send receipt again in a moment?",
+     "Hello, here is your receipt … from …: …",
+     "Something went wrong. Could you try again in a minute?",
+     "Client's email",
+     "By email",
+     "By WhatsApp",
+     "… needs the client's email to make a receipt. Could you add it here? We'll save it on the client too.",
+     "Making the receipt…",
+     "… didn't answer in time, so we don't know yet if the receipt was made. We won't try again on our own, so there's never a second one. Could you look in … and te…",
+     "It's in …",
+     "It's not there, try again",
+     "This receipt is in …. You can send it from there.",
+     "not sent yet",
+     "Send again"
+    ],
+    "he": [
+     "מפיקים את הקבלה. היא תישלח אל … ברגע שתהיה מוכנה.",
+     "הקבלה עדיין בהפקה. אפשר ללחוץ שוב על \"שליחת קבלה\" בעוד רגע?",
+     "שלום, זו הקבלה שלך (…) מ־…: …",
+     "משהו השתבש. אפשר לנסות שוב בעוד דקה?",
+     "המייל של הלקוח",
+     "במייל",
+     "בוואטסאפ",
+     "כדי להפיק קבלה, … צריכה את המייל של הלקוח. אפשר להוסיף אותו כאן? נשמור אותו גם אצל הלקוח.",
+     "מפיקים את הקבלה…",
+     "… לא ענתה בזמן, ולכן עוד לא ידוע אם הקבלה הופקה. לא ננסה שוב לבד, כדי שלא תהיה קבלה כפולה. אפשר להציץ ב־… ולספר לנו?",
+     "היא מופיעה ב־…",
+     "היא לא שם, לנסות שוב",
+     "הקבלה הזו נמצאת ב־…. אפשר לשלוח אותה משם.",
+     "עוד לא נשלחה",
+     "שליחה שוב"
     ]
    }
   ]
@@ -3784,8 +3906,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "Enrolment",
      "Booking",
      "Family payment",
-     "Booking payment",
-     "View"
+     "Booking payment"
     ],
     "he": [
      "יומן תשלומים",
@@ -3796,8 +3917,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "הרשמה",
      "הזמנה",
      "תשלום משפחה",
-     "תשלום על הזמנה",
-     "צפייה"
+     "תשלום על הזמנה"
     ]
    },
    {
@@ -4024,6 +4144,48 @@ export const APP_PAGES: Record<string, AppPage> = {
     ],
     "he": [
      "מסמך שהפיק …"
+    ]
+   },
+   {
+    "part": "Payment receipt box",
+    "shared": true,
+    "en": [
+     "Making the receipt. It goes to … as soon as it's ready.",
+     "The receipt is still being made. Could you press Send receipt again in a moment?",
+     "Hello, here is your receipt … from …: …",
+     "Something went wrong. Could you try again in a minute?",
+     "Client's email",
+     "Send receipt",
+     "By WhatsApp",
+     "Or make the receipt now and send it later",
+     "… needs the client's email to make a receipt. Could you add it here? We'll save it on the client too.",
+     "Making the receipt…",
+     "… didn't answer in time, so we don't know yet if the receipt was made. We won't try again on our own, so there's never a second one. Could you look in … and te…",
+     "It's in …",
+     "It's not there, try again",
+     "This receipt is in …. You can send it from there.",
+     "Receipt …",
+     "not sent yet",
+     "Send again"
+    ],
+    "he": [
+     "מפיקים את הקבלה. היא תישלח אל … ברגע שתהיה מוכנה.",
+     "הקבלה עדיין בהפקה. אפשר ללחוץ שוב על \"שליחת קבלה\" בעוד רגע?",
+     "שלום, זו הקבלה שלך (…) מ־…: …",
+     "משהו השתבש. אפשר לנסות שוב בעוד דקה?",
+     "המייל של הלקוח",
+     "שליחת קבלה",
+     "בוואטסאפ",
+     "או להפיק את הקבלה עכשיו ולשלוח אחר כך",
+     "כדי להפיק קבלה, … צריכה את המייל של הלקוח. אפשר להוסיף אותו כאן? נשמור אותו גם אצל הלקוח.",
+     "מפיקים את הקבלה…",
+     "… לא ענתה בזמן, ולכן עוד לא ידוע אם הקבלה הופקה. לא ננסה שוב לבד, כדי שלא תהיה קבלה כפולה. אפשר להציץ ב־… ולספר לנו?",
+     "היא מופיעה ב־…",
+     "היא לא שם, לנסות שוב",
+     "הקבלה הזו נמצאת ב־…. אפשר לשלוח אותה משם.",
+     "קבלה …",
+     "עוד לא נשלחה",
+     "שליחה שוב"
     ]
    },
    {
@@ -4538,7 +4700,6 @@ export const APP_PAGES: Record<string, AppPage> = {
     "en": [
      "That class is no longer on your class list. Please choose again.",
      "Could not send. Please try again.",
-     "Sent to ….",
      "Hello …,",
      "Send the form to someone",
      "We email this person a link to your form from your studio; replies go to you. It does not sign them up for anything.",
@@ -4554,7 +4715,6 @@ export const APP_PAGES: Record<string, AppPage> = {
     "he": [
      "החוג הזה כבר לא ברשימת החוגים. צריך לבחור שוב.",
      "השליחה לא הצליחה. נסו שוב.",
-     "נשלח אל ….",
      "שלום …,",
      "שליחת הטופס למישהו",
      "נשלח לאדם הזה במייל קישור לטופס שלכם, מהסטודיו; תשובות יגיעו אליכם. זה לא רושם אותו לשום דבר.",
@@ -5192,7 +5352,6 @@ export const APP_PAGES: Record<string, AppPage> = {
     "en": [
      "That class is no longer on your class list. Please choose again.",
      "Could not send. Please try again.",
-     "Sent to ….",
      "Hello …,",
      "Send the form to someone",
      "We email this person a link to your form from your studio; replies go to you. It does not sign them up for anything.",
@@ -5208,7 +5367,6 @@ export const APP_PAGES: Record<string, AppPage> = {
     "he": [
      "החוג הזה כבר לא ברשימת החוגים. צריך לבחור שוב.",
      "השליחה לא הצליחה. נסו שוב.",
-     "נשלח אל ….",
      "שלום …,",
      "שליחת הטופס למישהו",
      "נשלח לאדם הזה במייל קישור לטופס שלכם, מהסטודיו; תשובות יגיעו אליכם. זה לא רושם אותו לשום דבר.",
@@ -5400,7 +5558,6 @@ export const APP_PAGES: Record<string, AppPage> = {
     "en": [
      "That class is no longer on your class list. Please choose again.",
      "Could not send. Please try again.",
-     "Sent to ….",
      "Hello …,",
      "Send the form to someone",
      "We email this person a link to your form from your studio; replies go to you. It does not sign them up for anything.",
@@ -5416,7 +5573,6 @@ export const APP_PAGES: Record<string, AppPage> = {
     "he": [
      "החוג הזה כבר לא ברשימת החוגים. צריך לבחור שוב.",
      "השליחה לא הצליחה. נסו שוב.",
-     "נשלח אל ….",
      "שלום …,",
      "שליחת הטופס למישהו",
      "נשלח לאדם הזה במייל קישור לטופס שלכם, מהסטודיו; תשובות יגיעו אליכם. זה לא רושם אותו לשום דבר.",
@@ -6196,6 +6352,50 @@ export const APP_PAGES: Record<string, AppPage> = {
      "סיבה (לא חובה)",
      "רישום החזר",
      "ביצוע החזר"
+    ]
+   },
+   {
+    "part": "Payment receipt box",
+    "shared": true,
+    "en": [
+     "Making the receipt. It goes to … as soon as it's ready.",
+     "The receipt is still being made. Could you press Send receipt again in a moment?",
+     "Hello, here is your receipt … from …: …",
+     "Something went wrong. Could you try again in a minute?",
+     "Client's email",
+     "Send receipt",
+     "By email",
+     "By WhatsApp",
+     "Or make the receipt now and send it later",
+     "… needs the client's email to make a receipt. Could you add it here? We'll save it on the client too.",
+     "Making the receipt…",
+     "… didn't answer in time, so we don't know yet if the receipt was made. We won't try again on our own, so there's never a second one. Could you look in … and te…",
+     "It's in …",
+     "It's not there, try again",
+     "This receipt is in …. You can send it from there.",
+     "Receipt …",
+     "not sent yet",
+     "Send again"
+    ],
+    "he": [
+     "מפיקים את הקבלה. היא תישלח אל … ברגע שתהיה מוכנה.",
+     "הקבלה עדיין בהפקה. אפשר ללחוץ שוב על \"שליחת קבלה\" בעוד רגע?",
+     "שלום, זו הקבלה שלך (…) מ־…: …",
+     "משהו השתבש. אפשר לנסות שוב בעוד דקה?",
+     "המייל של הלקוח",
+     "שליחת קבלה",
+     "במייל",
+     "בוואטסאפ",
+     "או להפיק את הקבלה עכשיו ולשלוח אחר כך",
+     "כדי להפיק קבלה, … צריכה את המייל של הלקוח. אפשר להוסיף אותו כאן? נשמור אותו גם אצל הלקוח.",
+     "מפיקים את הקבלה…",
+     "… לא ענתה בזמן, ולכן עוד לא ידוע אם הקבלה הופקה. לא ננסה שוב לבד, כדי שלא תהיה קבלה כפולה. אפשר להציץ ב־… ולספר לנו?",
+     "היא מופיעה ב־…",
+     "היא לא שם, לנסות שוב",
+     "הקבלה הזו נמצאת ב־…. אפשר לשלוח אותה משם.",
+     "קבלה …",
+     "עוד לא נשלחה",
+     "שליחה שוב"
     ]
    },
    {
@@ -7123,7 +7323,6 @@ export const APP_PAGES: Record<string, AppPage> = {
     "shared": true,
     "en": [
      "That class is no longer on your class list. Please choose again.",
-     "Sent to ….",
      "Hello …,",
      "Send the form to someone",
      "We email this person a link to your form from your studio; replies go to you. It does not sign them up for anything.",
@@ -7139,7 +7338,6 @@ export const APP_PAGES: Record<string, AppPage> = {
     "he": [
      "החוג הזה כבר לא ברשימת החוגים. צריך לבחור שוב.",
      "השליחה לא הצליחה. נסו שוב.",
-     "נשלח אל ….",
      "שלום …,",
      "שליחת הטופס למישהו",
      "נשלח לאדם הזה במייל קישור לטופס שלכם, מהסטודיו; תשובות יגיעו אליכם. זה לא רושם אותו לשום דבר.",
@@ -7445,7 +7643,6 @@ export const APP_PAGES: Record<string, AppPage> = {
      "Contact Email",
      "Contact Phone",
      "Unnamed family",
-     "View",
      "Showing … of …"
     ],
     "he": [
@@ -7459,7 +7656,6 @@ export const APP_PAGES: Record<string, AppPage> = {
      "דוא״ל ליצירת קשר",
      "טלפון ליצירת קשר",
      "משפחה ללא שם",
-     "צפייה",
      "מציג … מתוך …"
     ]
    },
@@ -7963,15 +8159,6 @@ export const APP_PAGES: Record<string, AppPage> = {
      "תוכן ההודעה מוסתר מטעמי אבטחה (קודים חד-פעמיים).",
      "טקסט ההודעה המלא לא נשמר עבור התראה זו.",
      "סיבת כשלון"
-    ]
-   },
-   {
-    "part": "Notification log table",
-    "en": [
-     "View"
-    ],
-    "he": [
-     "צפייה"
     ]
    },
    {
@@ -8554,6 +8741,8 @@ export const APP_PAGES: Record<string, AppPage> = {
      "Pay the studio directly (cash, bank transfer or other)",
      "Order sent. Next, choose Bit or bank transfer, pay, and send a screenshot of your payment.",
      "Order sent. Pay the studio directly by cash, bank transfer or another way they accept. They will prepare your photos.",
+     "Choose",
+     "Digital …",
      "Buy your photos",
      "you can buy until …",
      "buying has closed",
@@ -8566,13 +8755,12 @@ export const APP_PAGES: Record<string, AppPage> = {
      "Bought",
      "Ordered, paying the studio directly",
      "Chosen ✓",
-     "Choose",
      "Digital ✓",
-     "Digital …",
      "Prints and sizes",
      "In an order waiting for payment",
      "None of this gallery's photos would load from SmugMug, even after fetching fresh links, so your client sees none either. Check in SmugMug that the gallery and …",
      "The photos can't be shown right now. Please try again later, or contact the studio.",
+     "Nothing chosen yet. Tap “…” under a photo to add it to your cart.",
      "The studio hasn't set a price for extra photos yet. You can take the included ones.",
      "All … photos cost …, no more than your cart.",
      "How will you pay?",
@@ -8583,6 +8771,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "Continue to payment (…)",
      "Send order (…, pay the studio)",
      "Pay …",
+     "Please choose a photo first: tap “…” under the one you’d like.",
      "Buy this photo",
      "Added ✓",
      "Remove one …",
@@ -8607,6 +8796,8 @@ export const APP_PAGES: Record<string, AppPage> = {
      "תשלום ישירות לסטודיו (מזומן, העברה בנקאית או אחר)",
      "ההזמנה נשלחה. בשלב הבא בוחרים ביט או העברה בנקאית, משלמים ושולחים צילום מסך של התשלום.",
      "ההזמנה נשלחה. התשלום ישירות לסטודיו, במזומן, בהעברה בנקאית או בכל דרך אחרת שהסטודיו מקבל. הסטודיו יכין את התמונות.",
+     "לבחירה",
+     "דיגיטלי …",
      "קניית התמונות שלך",
      "אפשר לקנות עד …",
      "הקנייה נסגרה",
@@ -8619,13 +8810,12 @@ export const APP_PAGES: Record<string, AppPage> = {
      "נקנתה",
      "הוזמנה, תשלום ישירות לסטודיו",
      "נבחרה ✓",
-     "לבחירה",
      "דיגיטלי ✓",
-     "דיגיטלי …",
      "הדפסות וגדלים",
      "בהזמנה שממתינה לתשלום",
      "אף תמונה מהגלריה לא נטענה מ-SmugMug, גם אחרי שביקשנו קישורים חדשים, ולכן גם הלקוח לא רואה תמונות. כדאי לוודא ב-SmugMug שהגלריה והתמונות לא מוסתרות ולא פרטיות, …",
      "לא ניתן להציג את התמונות כרגע. אפשר לנסות שוב מאוחר יותר, או לפנות לסטודיו.",
+     "עוד לא נבחרו תמונות. כדי להוסיף תמונה לסל, לוחצים על \"…\" מתחתיה.",
      "הסטודיו עוד לא קבע מחיר לתמונות נוספות. אפשר לקבל את התמונות הכלולות.",
      "כל … התמונות עולות …, לא יותר מהסל שלך.",
      "איך תרצו לשלם?",
@@ -8636,6 +8826,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "להמשך לתשלום (…)",
      "שליחת ההזמנה (…, תשלום לסטודיו)",
      "תשלום …",
+     "קודם בוחרים תמונה: לוחצים על \"…\" מתחת לתמונה שאהבתם.",
      "קנייה של התמונה",
      "נוסף ✓",
      "הסרת עותק אחד של …",
@@ -8882,6 +9073,48 @@ export const APP_PAGES: Record<string, AppPage> = {
     ],
     "he": [
      "יצירת הצעת מחיר"
+    ]
+   },
+   {
+    "part": "Payment receipt box",
+    "shared": true,
+    "en": [
+     "Making the receipt. It goes to … as soon as it's ready.",
+     "The receipt is still being made. Could you press Send receipt again in a moment?",
+     "Hello, here is your receipt … from …: …",
+     "Something went wrong. Could you try again in a minute?",
+     "Client's email",
+     "Send receipt",
+     "By email",
+     "By WhatsApp",
+     "Or make the receipt now and send it later",
+     "… needs the client's email to make a receipt. Could you add it here? We'll save it on the client too.",
+     "Making the receipt…",
+     "… didn't answer in time, so we don't know yet if the receipt was made. We won't try again on our own, so there's never a second one. Could you look in … and te…",
+     "It's in …",
+     "It's not there, try again",
+     "This receipt is in …. You can send it from there.",
+     "not sent yet",
+     "Send again"
+    ],
+    "he": [
+     "מפיקים את הקבלה. היא תישלח אל … ברגע שתהיה מוכנה.",
+     "הקבלה עדיין בהפקה. אפשר ללחוץ שוב על \"שליחת קבלה\" בעוד רגע?",
+     "שלום, זו הקבלה שלך (…) מ־…: …",
+     "משהו השתבש. אפשר לנסות שוב בעוד דקה?",
+     "המייל של הלקוח",
+     "שליחת קבלה",
+     "במייל",
+     "בוואטסאפ",
+     "או להפיק את הקבלה עכשיו ולשלוח אחר כך",
+     "כדי להפיק קבלה, … צריכה את המייל של הלקוח. אפשר להוסיף אותו כאן? נשמור אותו גם אצל הלקוח.",
+     "מפיקים את הקבלה…",
+     "… לא ענתה בזמן, ולכן עוד לא ידוע אם הקבלה הופקה. לא ננסה שוב לבד, כדי שלא תהיה קבלה כפולה. אפשר להציץ ב־… ולספר לנו?",
+     "היא מופיעה ב־…",
+     "היא לא שם, לנסות שוב",
+     "הקבלה הזו נמצאת ב־…. אפשר לשלוח אותה משם.",
+     "עוד לא נשלחה",
+     "שליחה שוב"
     ]
    },
    {
@@ -9614,7 +9847,6 @@ export const APP_PAGES: Record<string, AppPage> = {
      "Edit the text",
      "Tip: edit the text here instead of uploading a PDF, so your studio details stay up to date.",
      "Back to the template",
-     "View",
      "Your lawyer's text",
      "It starts from your current draft: edit it, or paste the reviewed text. Headings can start with #, and bold text is written **like this**.",
      "Highlighted items are your studio details. They come from Settings → Legal and update automatically; you can move or delete them, but not retype them.",
@@ -9641,7 +9873,6 @@ export const APP_PAGES: Record<string, AppPage> = {
      "עריכת הטקסט",
      "טיפ: עדיף לערוך כאן את הטקסט במקום להעלות PDF, כך פרטי הסטודיו יישארו מעודכנים.",
      "חזרה לתבנית",
-     "צפייה",
      "הטקסט של עורך/ת הדין",
      "הטקסט מתחיל מהטיוטה הנוכחית: ערכו אותו או הדביקו את הטקסט שנבדק. כותרת אפשר להתחיל ב-#, וטקסט מודגש כותבים **כך**.",
      "הפריטים המודגשים הם פרטי הסטודיו. הם נלקחים מהגדרות ← משפטי ומתעדכנים אוטומטית; אפשר להזיז או למחוק אותם, אבל לא להקליד אותם מחדש.",
@@ -9754,8 +9985,16 @@ export const APP_PAGES: Record<string, AppPage> = {
     "en": [
      "How clients can pay you",
      "Switch on each way you take. Clients see the ways that are on wherever they pay you.",
+     "Card (online)",
+     "Clients pay online by card, wherever they pay you. Turn this off if card payments don't work for your studio yet.",
+     "Also in the photo shop",
+     "Off: photo orders are paid the ways below.",
      "Card in the photo shop",
      "Clients pay online by card. Leave this off until card payments work for your studio.",
+     "Could you add Bit or your bank details? Right now your clients only see “Please pay the studio directly”, with no way to pay you.",
+     "Add Bit",
+     "Add bank transfer",
+     "Not now",
      "Bit",
      "Clients pay to your Bit number, then send you a screenshot.",
      "Your Bit phone number",
@@ -9782,8 +10021,16 @@ export const APP_PAGES: Record<string, AppPage> = {
     "he": [
      "איך הלקוחות יכולים לשלם לך",
      "מפעילים כל דרך תשלום שמקבלים. הלקוחות רואים את הדרכים שמופעלות בכל מקום שבו הם משלמים לך.",
+     "כרטיס אשראי (אונליין)",
+     "הלקוחות משלמים אונליין בכרטיס, בכל מקום שבו הם משלמים לך. אפשר לכבות אם תשלומים בכרטיס עדיין לא עובדים אצלך.",
+     "גם בחנות התמונות",
+     "כבוי: הזמנות תמונות משולמות בדרכים שלמטה.",
      "כרטיס אשראי בחנות התמונות",
      "הלקוחות משלמים אונליין בכרטיס. כדאי להשאיר כבוי עד שתשלומים בכרטיס עובדים בסטודיו.",
+     "אפשר להוסיף ביט או פרטי חשבון בנק? כרגע הלקוחות רואים רק \"אנא שלמו ישירות לסטודיו\", בלי דרך לשלם לך.",
+     "להוסיף ביט",
+     "להוסיף העברה בנקאית",
+     "לא עכשיו",
      "ביט",
      "הלקוחות משלמים למספר הביט שלך ושולחים לך צילום מסך.",
      "מספר הטלפון שלך בביט",
@@ -9850,9 +10097,9 @@ export const APP_PAGES: Record<string, AppPage> = {
    {
     "part": "Offline payments settings form",
     "en": [
+     "Payment settings saved.",
      "Your invoicing service cannot issue documents for this way of paying. To change it, first turn tax documents off (or choose Green Invoice) under Tax documents,…",
      "To change your payment provider, contact OpalSwift support.",
-     "Payment settings saved.",
      "How parents pay",
      "Choose whether parents pay online or at the studio.",
      "No card payments online: parents pay you directly",
@@ -9867,9 +10114,9 @@ export const APP_PAGES: Record<string, AppPage> = {
      "Online deposit and balance links for your jobs work with Takbull or YPay. With this provider, clients see a note asking them to pay you directly."
     ],
     "he": [
+     "הגדרות התשלום נשמרו.",
      "שירות החשבוניות שלכם לא יכול להפיק מסמכים לאמצעי התשלום הזה. כדי לשנות, קודם כבו את מסמכי המס (או בחרו חשבונית ירוקה) תחת מסמכי מס, שמרו כאן את אמצעי התשלום הח…",
      "כדי להחליף את ספק התשלומים, יש לפנות לתמיכה של OpalSwift.",
-     "הגדרות התשלום נשמרו.",
      "איך ההורים משלמים",
      "בחרו אם ההורים משלמים באתר או בסטודיו.",
      "בלי תשלום בכרטיס אונליין: ההורים משלמים לכם ישירות",
@@ -10004,7 +10251,6 @@ export const APP_PAGES: Record<string, AppPage> = {
      "Waiting for your details",
      "Fill in the details below to open your card account. Until card payments are on, take cash, cheque, Bit and bank transfer as usual.",
      "Card payments aren't open for your studio yet.",
-     "Not now",
      "Waiting for UPay",
      "Clients can pay by card on your payment pages."
     ],
@@ -10017,7 +10263,6 @@ export const APP_PAGES: Record<string, AppPage> = {
      "ממתין לפרטים שלך",
      "ממלאים את הפרטים כאן כדי לפתוח את חשבון הסליקה. עד שהאשראי פעיל, ממשיכים לקבל מזומן, צ׳ק, ביט והעברה בנקאית כרגיל.",
      "תשלום בכרטיס עדיין לא פתוח לעסק שלכם.",
-     "לא עכשיו",
      "ממתינים ל־UPay",
      "פעיל",
      "הלקוחות יכולים לשלם באשראי בדפי התשלום שלך."
@@ -10556,8 +10801,16 @@ export const APP_PAGES: Record<string, AppPage> = {
     "en": [
      "How clients can pay you",
      "Switch on each way you take. Clients see the ways that are on wherever they pay you.",
+     "Card (online)",
+     "Clients pay online by card, wherever they pay you. Turn this off if card payments don't work for your studio yet.",
+     "Also in the photo shop",
+     "Off: photo orders are paid the ways below.",
      "Card in the photo shop",
      "Clients pay online by card. Leave this off until card payments work for your studio.",
+     "Could you add Bit or your bank details? Right now your clients only see “Please pay the studio directly”, with no way to pay you.",
+     "Add Bit",
+     "Add bank transfer",
+     "Not now",
      "Bit",
      "Clients pay to your Bit number, then send you a screenshot.",
      "Your Bit phone number",
@@ -10584,8 +10837,16 @@ export const APP_PAGES: Record<string, AppPage> = {
     "he": [
      "איך הלקוחות יכולים לשלם לך",
      "מפעילים כל דרך תשלום שמקבלים. הלקוחות רואים את הדרכים שמופעלות בכל מקום שבו הם משלמים לך.",
+     "כרטיס אשראי (אונליין)",
+     "הלקוחות משלמים אונליין בכרטיס, בכל מקום שבו הם משלמים לך. אפשר לכבות אם תשלומים בכרטיס עדיין לא עובדים אצלך.",
+     "גם בחנות התמונות",
+     "כבוי: הזמנות תמונות משולמות בדרכים שלמטה.",
      "כרטיס אשראי בחנות התמונות",
      "הלקוחות משלמים אונליין בכרטיס. כדאי להשאיר כבוי עד שתשלומים בכרטיס עובדים בסטודיו.",
+     "אפשר להוסיף ביט או פרטי חשבון בנק? כרגע הלקוחות רואים רק \"אנא שלמו ישירות לסטודיו\", בלי דרך לשלם לך.",
+     "להוסיף ביט",
+     "להוסיף העברה בנקאית",
+     "לא עכשיו",
      "ביט",
      "הלקוחות משלמים למספר הביט שלך ושולחים לך צילום מסך.",
      "מספר הטלפון שלך בביט",
@@ -10652,9 +10913,9 @@ export const APP_PAGES: Record<string, AppPage> = {
    {
     "part": "Offline payments settings form",
     "en": [
+     "Payment settings saved.",
      "Your invoicing service cannot issue documents for this way of paying. To change it, first turn tax documents off (or choose Green Invoice) under Tax documents,…",
      "To change your payment provider, contact OpalSwift support.",
-     "Payment settings saved.",
      "How parents pay",
      "Choose whether parents pay online or at the studio.",
      "No card payments online: parents pay you directly",
@@ -10669,9 +10930,9 @@ export const APP_PAGES: Record<string, AppPage> = {
      "Online deposit and balance links for your jobs work with Takbull or YPay. With this provider, clients see a note asking them to pay you directly."
     ],
     "he": [
+     "הגדרות התשלום נשמרו.",
      "שירות החשבוניות שלכם לא יכול להפיק מסמכים לאמצעי התשלום הזה. כדי לשנות, קודם כבו את מסמכי המס (או בחרו חשבונית ירוקה) תחת מסמכי מס, שמרו כאן את אמצעי התשלום הח…",
      "כדי להחליף את ספק התשלומים, יש לפנות לתמיכה של OpalSwift.",
-     "הגדרות התשלום נשמרו.",
      "איך ההורים משלמים",
      "בחרו אם ההורים משלמים באתר או בסטודיו.",
      "בלי תשלום בכרטיס אונליין: ההורים משלמים לכם ישירות",
@@ -10806,7 +11067,6 @@ export const APP_PAGES: Record<string, AppPage> = {
      "Waiting for your details",
      "Fill in the details below to open your card account. Until card payments are on, take cash, cheque, Bit and bank transfer as usual.",
      "Card payments aren't open for your studio yet.",
-     "Not now",
      "Waiting for UPay",
      "Clients can pay by card on your payment pages."
     ],
@@ -10819,7 +11079,6 @@ export const APP_PAGES: Record<string, AppPage> = {
      "ממתין לפרטים שלך",
      "ממלאים את הפרטים כאן כדי לפתוח את חשבון הסליקה. עד שהאשראי פעיל, ממשיכים לקבל מזומן, צ׳ק, ביט והעברה בנקאית כרגיל.",
      "תשלום בכרטיס עדיין לא פתוח לעסק שלכם.",
-     "לא עכשיו",
      "ממתינים ל־UPay",
      "פעיל",
      "הלקוחות יכולים לשלם באשראי בדפי התשלום שלך."
@@ -11108,6 +11367,9 @@ export const APP_PAGES: Record<string, AppPage> = {
      "Pay the studio directly (cash, bank transfer or other)",
      "Order sent. Next, choose Bit or bank transfer, pay, and send a screenshot of your payment.",
      "Order sent. Pay the studio directly by cash, bank transfer or another way they accept. They will prepare your photos.",
+     "Choose",
+     "Digital …",
+     "Digital file",
      "Buy your photos",
      "… per photo",
      "you can buy until …",
@@ -11121,14 +11383,12 @@ export const APP_PAGES: Record<string, AppPage> = {
      "Bought",
      "Ordered, paying the studio directly",
      "Chosen ✓",
-     "Choose",
      "Digital ✓",
-     "Digital …",
-     "Digital file",
      "Prints and sizes",
      "In an order waiting for payment",
      "None of this gallery's photos would load from SmugMug, even after fetching fresh links, so your client sees none either. Check in SmugMug that the gallery and …",
      "The photos can't be shown right now. Please try again later, or contact the studio.",
+     "Nothing chosen yet. Tap “…” under a photo to add it to your cart.",
      "The studio hasn't set a price for extra photos yet. You can take the included ones.",
      "All … photos cost …, no more than your cart.",
      "How will you pay?",
@@ -11139,6 +11399,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "Continue to payment (…)",
      "Send order (…, pay the studio)",
      "Pay …",
+     "Please choose a photo first: tap “…” under the one you’d like.",
      "Something went wrong. Please try again.",
      "Buy this photo",
      "Added ✓",
@@ -11164,6 +11425,9 @@ export const APP_PAGES: Record<string, AppPage> = {
      "תשלום ישירות לסטודיו (מזומן, העברה בנקאית או אחר)",
      "ההזמנה נשלחה. בשלב הבא בוחרים ביט או העברה בנקאית, משלמים ושולחים צילום מסך של התשלום.",
      "ההזמנה נשלחה. התשלום ישירות לסטודיו, במזומן, בהעברה בנקאית או בכל דרך אחרת שהסטודיו מקבל. הסטודיו יכין את התמונות.",
+     "לבחירה",
+     "דיגיטלי …",
+     "קובץ דיגיטלי",
      "קניית התמונות שלך",
      "… לתמונה",
      "אפשר לקנות עד …",
@@ -11177,14 +11441,12 @@ export const APP_PAGES: Record<string, AppPage> = {
      "נקנתה",
      "הוזמנה, תשלום ישירות לסטודיו",
      "נבחרה ✓",
-     "לבחירה",
      "דיגיטלי ✓",
-     "דיגיטלי …",
-     "קובץ דיגיטלי",
      "הדפסות וגדלים",
      "בהזמנה שממתינה לתשלום",
      "אף תמונה מהגלריה לא נטענה מ-SmugMug, גם אחרי שביקשנו קישורים חדשים, ולכן גם הלקוח לא רואה תמונות. כדאי לוודא ב-SmugMug שהגלריה והתמונות לא מוסתרות ולא פרטיות, …",
      "לא ניתן להציג את התמונות כרגע. אפשר לנסות שוב מאוחר יותר, או לפנות לסטודיו.",
+     "עוד לא נבחרו תמונות. כדי להוסיף תמונה לסל, לוחצים על \"…\" מתחתיה.",
      "הסטודיו עוד לא קבע מחיר לתמונות נוספות. אפשר לקבל את התמונות הכלולות.",
      "כל … התמונות עולות …, לא יותר מהסל שלך.",
      "איך תרצו לשלם?",
@@ -11195,6 +11457,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "להמשך לתשלום (…)",
      "שליחת ההזמנה (…, תשלום לסטודיו)",
      "תשלום …",
+     "קודם בוחרים תמונה: לוחצים על \"…\" מתחת לתמונה שאהבתם.",
      "משהו השתבש. נסו שוב.",
      "קנייה של התמונה",
      "נוסף ✓",
@@ -12496,6 +12759,9 @@ export const APP_PAGES: Record<string, AppPage> = {
      "Pay the studio directly (cash, bank transfer or other)",
      "Order sent. Next, choose Bit or bank transfer, pay, and send a screenshot of your payment.",
      "Order sent. Pay the studio directly by cash, bank transfer or another way they accept. They will prepare your photos.",
+     "Choose",
+     "Digital …",
+     "Digital file",
      "Buy your photos",
      "… per photo",
      "you can buy until …",
@@ -12509,14 +12775,12 @@ export const APP_PAGES: Record<string, AppPage> = {
      "Bought",
      "Ordered, paying the studio directly",
      "Chosen ✓",
-     "Choose",
      "Digital ✓",
-     "Digital …",
-     "Digital file",
      "Prints and sizes",
      "In an order waiting for payment",
      "None of this gallery's photos would load from SmugMug, even after fetching fresh links, so your client sees none either. Check in SmugMug that the gallery and …",
      "The photos can't be shown right now. Please try again later, or contact the studio.",
+     "Nothing chosen yet. Tap “…” under a photo to add it to your cart.",
      "The studio hasn't set a price for extra photos yet. You can take the included ones.",
      "All … photos cost …, no more than your cart.",
      "How will you pay?",
@@ -12527,6 +12791,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "Continue to payment (…)",
      "Send order (…, pay the studio)",
      "Pay …",
+     "Please choose a photo first: tap “…” under the one you’d like.",
      "Buy this photo",
      "Added ✓",
      "Remove one …",
@@ -12551,6 +12816,9 @@ export const APP_PAGES: Record<string, AppPage> = {
      "תשלום ישירות לסטודיו (מזומן, העברה בנקאית או אחר)",
      "ההזמנה נשלחה. בשלב הבא בוחרים ביט או העברה בנקאית, משלמים ושולחים צילום מסך של התשלום.",
      "ההזמנה נשלחה. התשלום ישירות לסטודיו, במזומן, בהעברה בנקאית או בכל דרך אחרת שהסטודיו מקבל. הסטודיו יכין את התמונות.",
+     "לבחירה",
+     "דיגיטלי …",
+     "קובץ דיגיטלי",
      "קניית התמונות שלך",
      "… לתמונה",
      "אפשר לקנות עד …",
@@ -12564,14 +12832,12 @@ export const APP_PAGES: Record<string, AppPage> = {
      "נקנתה",
      "הוזמנה, תשלום ישירות לסטודיו",
      "נבחרה ✓",
-     "לבחירה",
      "דיגיטלי ✓",
-     "דיגיטלי …",
-     "קובץ דיגיטלי",
      "הדפסות וגדלים",
      "בהזמנה שממתינה לתשלום",
      "אף תמונה מהגלריה לא נטענה מ-SmugMug, גם אחרי שביקשנו קישורים חדשים, ולכן גם הלקוח לא רואה תמונות. כדאי לוודא ב-SmugMug שהגלריה והתמונות לא מוסתרות ולא פרטיות, …",
      "לא ניתן להציג את התמונות כרגע. אפשר לנסות שוב מאוחר יותר, או לפנות לסטודיו.",
+     "עוד לא נבחרו תמונות. כדי להוסיף תמונה לסל, לוחצים על \"…\" מתחתיה.",
      "הסטודיו עוד לא קבע מחיר לתמונות נוספות. אפשר לקבל את התמונות הכלולות.",
      "כל … התמונות עולות …, לא יותר מהסל שלך.",
      "איך תרצו לשלם?",
@@ -12582,6 +12848,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "להמשך לתשלום (…)",
      "שליחת ההזמנה (…, תשלום לסטודיו)",
      "תשלום …",
+     "קודם בוחרים תמונה: לוחצים על \"…\" מתחת לתמונה שאהבתם.",
      "קנייה של התמונה",
      "נוסף ✓",
      "הסרת עותק אחד של …",
@@ -15441,6 +15708,9 @@ export const APP_PAGES: Record<string, AppPage> = {
      "Pay the studio directly (cash, bank transfer or other)",
      "Order sent. Next, choose Bit or bank transfer, pay, and send a screenshot of your payment.",
      "Order sent. Pay the studio directly by cash, bank transfer or another way they accept. They will prepare your photos.",
+     "Choose",
+     "Digital …",
+     "Digital file",
      "Buy your photos",
      "… per photo",
      "you can buy until …",
@@ -15454,14 +15724,12 @@ export const APP_PAGES: Record<string, AppPage> = {
      "Bought",
      "Ordered, paying the studio directly",
      "Chosen ✓",
-     "Choose",
      "Digital ✓",
-     "Digital …",
-     "Digital file",
      "Prints and sizes",
      "In an order waiting for payment",
      "None of this gallery's photos would load from SmugMug, even after fetching fresh links, so your client sees none either. Check in SmugMug that the gallery and …",
      "The photos can't be shown right now. Please try again later, or contact the studio.",
+     "Nothing chosen yet. Tap “…” under a photo to add it to your cart.",
      "The studio hasn't set a price for extra photos yet. You can take the included ones.",
      "All … photos cost …, no more than your cart.",
      "How will you pay?",
@@ -15472,6 +15740,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "Continue to payment (…)",
      "Send order (…, pay the studio)",
      "Pay …",
+     "Please choose a photo first: tap “…” under the one you’d like.",
      "Something went wrong. Please try again.",
      "Buy this photo",
      "Added ✓",
@@ -15497,6 +15766,9 @@ export const APP_PAGES: Record<string, AppPage> = {
      "תשלום ישירות לסטודיו (מזומן, העברה בנקאית או אחר)",
      "ההזמנה נשלחה. בשלב הבא בוחרים ביט או העברה בנקאית, משלמים ושולחים צילום מסך של התשלום.",
      "ההזמנה נשלחה. התשלום ישירות לסטודיו, במזומן, בהעברה בנקאית או בכל דרך אחרת שהסטודיו מקבל. הסטודיו יכין את התמונות.",
+     "לבחירה",
+     "דיגיטלי …",
+     "קובץ דיגיטלי",
      "קניית התמונות שלך",
      "… לתמונה",
      "אפשר לקנות עד …",
@@ -15510,14 +15782,12 @@ export const APP_PAGES: Record<string, AppPage> = {
      "נקנתה",
      "הוזמנה, תשלום ישירות לסטודיו",
      "נבחרה ✓",
-     "לבחירה",
      "דיגיטלי ✓",
-     "דיגיטלי …",
-     "קובץ דיגיטלי",
      "הדפסות וגדלים",
      "בהזמנה שממתינה לתשלום",
      "אף תמונה מהגלריה לא נטענה מ-SmugMug, גם אחרי שביקשנו קישורים חדשים, ולכן גם הלקוח לא רואה תמונות. כדאי לוודא ב-SmugMug שהגלריה והתמונות לא מוסתרות ולא פרטיות, …",
      "לא ניתן להציג את התמונות כרגע. אפשר לנסות שוב מאוחר יותר, או לפנות לסטודיו.",
+     "עוד לא נבחרו תמונות. כדי להוסיף תמונה לסל, לוחצים על \"…\" מתחתיה.",
      "הסטודיו עוד לא קבע מחיר לתמונות נוספות. אפשר לקבל את התמונות הכלולות.",
      "כל … התמונות עולות …, לא יותר מהסל שלך.",
      "איך תרצו לשלם?",
@@ -15528,6 +15798,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "להמשך לתשלום (…)",
      "שליחת ההזמנה (…, תשלום לסטודיו)",
      "תשלום …",
+     "קודם בוחרים תמונה: לוחצים על \"…\" מתחת לתמונה שאהבתם.",
      "משהו השתבש. נסו שוב.",
      "קנייה של התמונה",
      "נוסף ✓",
@@ -15688,6 +15959,22 @@ export const APP_PAGES: Record<string, AppPage> = {
     ],
     "he": [
      "אנו משתמשים בפרטים שלכם רק לטיפול בפנייה ובהרשמה."
+    ]
+   }
+  ]
+ },
+ "/receipt": {
+  "kind": "client",
+  "parts": [
+   {
+    "part": "Receipt link page",
+    "en": [
+     "This receipt link doesn't open any more. Please ask the studio to send it again.",
+     "Opening your receipt…"
+    ],
+    "he": [
+     "הקישור לקבלה כבר לא נפתח. אפשר לבקש מהעסק לשלוח אותו שוב.",
+     "פותחים את הקבלה…"
     ]
    }
   ]

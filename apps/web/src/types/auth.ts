@@ -37,6 +37,8 @@ export type TenantConfig = {
   accessibility_statement_url?: string | null;
   /** Studio-written "pay at the studio" text; used when payment_provider === 'offline'. */
   offline_payment_instructions?: string | null;
+  /** Settings > Online payments > "Card (online)" (tenants.takes_cards). Absent: on. See cardPaymentOffered. */
+  takes_cards?: boolean;
   business_preset: string;
   /** Payment flow and the three switches; a missing value reads as an existing studio (all on). */
   profile?: StudioProfile;

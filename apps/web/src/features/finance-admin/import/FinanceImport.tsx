@@ -401,6 +401,7 @@ export function FinanceImport() {
                     >
                       <option value="income">{t('finance.import.kind.income')}</option>
                       <option value="expense">{t('finance.import.kind.expense')}</option>
+                      <option value="later">{t('finance.import.kind.later')}</option>
                       <option value="skip">{t('finance.import.kind.skip')}</option>
                     </select>
                   </li>

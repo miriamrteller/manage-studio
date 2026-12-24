@@ -82,7 +82,16 @@ Deno.serve(withMonitoring("send-imported-receipts", async (req) => {
       continue;
     }
     try {
-      results.push(await sendOne(service, { tenantId, actorUserId: auth.user.id, row, currency, ...plan }));
+      results.push(
+        await sendOne(service, {
+          tenantId,
+          actorUserId: auth.user.id,
+          row,
+          currency,
+          sendAfterIssue: !parsed.data.create_only,
+          ...plan,
+        }),
+      );
     } catch (err) {
       console.error("[send-imported-receipts] row failed", row.id, err);
       results.push({ income_id: row.id, ok: false, reason: "failed" });
@@ -102,6 +111,7 @@ async function sendOne(
     email: string;
     name: string;
     method: "cash" | "bank_transfer" | "bit";
+    sendAfterIssue: boolean;
   },
 ): Promise<RowResult> {
   const { tenantId, row } = params;
@@ -165,6 +175,7 @@ async function sendOne(
       method: params.method,
       currency: params.currency,
       actorUserId: params.actorUserId,
+      sendAfterIssue: params.sendAfterIssue,
     }))
     .select("id")
     .single();

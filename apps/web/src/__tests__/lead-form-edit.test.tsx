@@ -199,7 +199,8 @@ describe('Edit form', () => {
     wrap(<LeadFormSettings />);
     const [messageEn] = await screen.findAllByLabelText(/settings.lead_form.field_message English/);
     fireEvent.change(messageEn, { target: { value: 'What would you like to learn?' } });
-    const [hintEn] = screen.getAllByLabelText(/settings.lead_form.placeholder English/);
+    // Name, email, phone and message each have a hint; the message box is the fourth.
+    const hintEn = screen.getAllByLabelText(/settings.lead_form.placeholder English/)[3];
     fireEvent.change(hintEn, { target: { value: 'e.g. ballet for my son' } });
     const [childEn] = screen.getAllByLabelText(/Child's name English/);
     fireEvent.change(childEn, { target: { value: "Daughter's first name" } });
@@ -279,5 +280,59 @@ describe('Edit this form on the form itself', () => {
     expect(returnPath('https://evil.example')).toBe('/admin/leads/get');
     expect(returnPath('//evil.example')).toBe('/admin/leads/get');
     expect(returnPath('/\\evil.example')).toBe('/admin/leads/get');
+  });
+});
+
+describe('date answers and hint text (owner, 24 Dec 2026)', () => {
+  it('own questions can ask for a date; hints stay only where a box can show one', () => {
+    const parsed = parseLeadFormConfig({
+      presets: { child_name: { enabled: true, required: false, placeholder: { en: 'First name only' } } },
+      custom: [
+        { id: 'when', type: 'date', label: { en: 'When would you like to start?' }, required: false, placeholder: { en: 'x' } },
+        { id: 'size', type: 'number', label: { en: 'How many people?' }, required: false, placeholder: { en: 'e.g. 4' } },
+        { id: 'pick', type: 'select', label: { en: 'Pick' }, required: false, options: [{ en: 'A' }], placeholder: { en: 'x' } },
+      ],
+    });
+    expect(parsed.custom.map((q) => [q.type, q.placeholder?.en])).toEqual([
+      ['date', undefined],
+      ['number', 'e.g. 4'],
+      ['select', undefined],
+    ]);
+    expect(parsed.presets.child_name?.placeholder).toEqual({ en: 'First name only', he: 'First name only' });
+  });
+
+  it('the form shows a date box and the hints, and sends the date', async () => {
+    h.form = {
+      presets: { child_name: { enabled: true, required: false, placeholder: { en: 'First name only', he: 'x' } } },
+      custom: [{ id: 'when', type: 'date', label: { en: 'Start date', he: 'x' }, required: false }],
+      texts: { phone_placeholder: { en: '050-0000000', he: 'x' } },
+    } satisfies LeadFormConfig;
+    wrap(<InquiryForm />);
+    const child = (await screen.findByLabelText(/Child's name/)) as HTMLInputElement;
+    expect(child.placeholder).toBe('First name only');
+    expect((screen.getByLabelText(/pages.crm.inquire.phone/) as HTMLInputElement).placeholder).toBe('050-0000000');
+    const when = screen.getByLabelText(/Start date/) as HTMLInputElement;
+    expect(when.type).toBe('date');
+    fireEvent.change(screen.getByLabelText(/pages.crm.inquire.name/), { target: { value: 'Dana' } });
+    fireEvent.change(screen.getByLabelText(/pages.crm.inquire.email/), { target: { value: 'dana@example.com' } });
+    fireEvent.change(when, { target: { value: '2027-02-01' } });
+    fireEvent.click(screen.getByRole('button', { name: 'pages.crm.inquire.submit' }));
+    await screen.findByRole('status');
+    const body = (h.invoke.mock.calls[0] as unknown as [string, { body: Record<string, unknown> }])[1].body;
+    expect(body.answers).toEqual({ c_when: '2027-02-01' });
+  });
+
+  it('the editor saves a hint for an own question', async () => {
+    wrap(<LeadFormSettings />);
+    fireEvent.click(await screen.findByRole('button', { name: 'settings.lead_form.add' }));
+    fireEvent.change(screen.getByLabelText('settings.lead_form.label_en'), { target: { value: 'Any allergies?' } });
+    const hints = screen.getAllByLabelText(/settings.lead_form.placeholder English/);
+    fireEvent.change(hints[hints.length - 1], { target: { value: 'e.g. nuts' } });
+    fireEvent.click(screen.getByRole('button', { name: 'common.save' }));
+    await waitFor(() => expect(h.update).toHaveBeenCalledTimes(1));
+    const saved = (h.update.mock.calls[0][0] as { lead_form: LeadFormConfig }).lead_form;
+    expect(saved.custom[0].placeholder).toEqual({ en: 'e.g. nuts', he: 'e.g. nuts' });
+    // Name, email and phone hints left empty are not saved.
+    expect(saved.texts).toBeUndefined();
   });
 });

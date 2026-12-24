@@ -26,6 +26,11 @@ export const SendImportedReceiptsSchema = z.object({
     )
     .min(1)
     .max(MAX_RECEIPTS_PER_REQUEST),
+  /**
+   * The quiet "make it now, send it later" link (owner, 24 Dec 2026): the receipt is made now and sent when the studio
+   * presses "Send receipt". Left out: made and emailed in one go, as before.
+   */
+  create_only: z.boolean().optional(),
 });
 export type SendImportedReceiptsInput = z.infer<typeof SendImportedReceiptsSchema>;
 
@@ -88,6 +93,8 @@ export function importedPaymentRow(input: {
   method: ManualPaymentMethod;
   currency: string;
   actorUserId: string;
+  /** False: made now, emailed only when the studio presses "Send receipt". */
+  sendAfterIssue?: boolean;
 }) {
   return {
     tenant_id: input.tenantId,
@@ -112,5 +119,6 @@ export function importedPaymentRow(input: {
     document_name: input.name.slice(0, 200),
     created_by: input.actorUserId,
     approved_by: input.actorUserId,
+    document_send_after_issue: input.sendAfterIssue ?? true,
   };
 }
