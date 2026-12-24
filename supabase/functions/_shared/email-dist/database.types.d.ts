@@ -8624,10 +8624,6 @@ export type Database = {
                 };
                 Returns: Json;
             };
-            import_waiting_rows_follow_undo: {
-                Args: never;
-                Returns: unknown;
-            };
             imported_income_last_word: {
                 Args: {
                     p_key: string;

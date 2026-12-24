@@ -7791,7 +7791,12 @@ export type Database = {
         }
       }
       finance_import_keep_waiting: {
-        Args: { p_batch_id: string; p_label: string; p_row: Json; p_tenant_id: string }
+        Args: {
+          p_batch_id: string
+          p_label: string
+          p_row: Json
+          p_tenant_id: string
+        }
         Returns: boolean
       }
       finance_import_row: {
@@ -8319,7 +8324,6 @@ export type Database = {
         }
         Returns: Json
       }
-      import_waiting_rows_follow_undo: { Args: never; Returns: unknown }
       imported_income_last_word: { Args: { p_key: string }; Returns: string }
       imported_income_name_key: { Args: { p_value: string }; Returns: string }
       increment_verification_attempt: {
@@ -8419,7 +8423,10 @@ export type Database = {
         Returns: undefined
       }
       lead_phone_key: { Args: { p_phone: string }; Returns: string }
-      leave_out_import_waiting_rows: { Args: { p_ids: string[] }; Returns: number }
+      leave_out_import_waiting_rows: {
+        Args: { p_ids: string[] }
+        Returns: number
+      }
       legal_admin_tenant: { Args: never; Returns: string }
       legal_document_is_public: { Args: { p_name: string }; Returns: boolean }
       legal_pack_document_back_to_draft: {
