@@ -2550,6 +2550,117 @@ export type Database = {
                     }
                 ];
             };
+            import_sheet_batches: {
+                Row: {
+                    batch_id: string;
+                    batch_kind: string;
+                    created_at: string;
+                    sheet_id: string;
+                    tab_name: string | null;
+                    tenant_id: string;
+                };
+                Insert: {
+                    batch_id: string;
+                    batch_kind: string;
+                    created_at?: string;
+                    sheet_id: string;
+                    tab_name?: string | null;
+                    tenant_id: string;
+                };
+                Update: {
+                    batch_id?: string;
+                    batch_kind?: string;
+                    created_at?: string;
+                    sheet_id?: string;
+                    tab_name?: string | null;
+                    tenant_id?: string;
+                };
+                Relationships: [
+                    {
+                        foreignKeyName: "import_sheet_batches_sheet_id_fkey";
+                        columns: ["sheet_id"];
+                        isOneToOne: false;
+                        referencedRelation: "import_sheets";
+                        referencedColumns: ["id"];
+                    },
+                    {
+                        foreignKeyName: "import_sheet_batches_tenant_id_fkey";
+                        columns: ["tenant_id"];
+                        isOneToOne: false;
+                        referencedRelation: "tenants";
+                        referencedColumns: ["id"];
+                    }
+                ];
+            };
+            import_sheets: {
+                Row: {
+                    content_type: string | null;
+                    file_name: string;
+                    file_path: string;
+                    fingerprint: string;
+                    id: string;
+                    kind: string;
+                    last_import_at: string | null;
+                    last_result: Json | null;
+                    last_used_at: string;
+                    replaced_at: string | null;
+                    size_bytes: number;
+                    tab_mappings: Json;
+                    tenant_id: string;
+                    uploaded_at: string;
+                    uploaded_by: string | null;
+                };
+                Insert: {
+                    content_type?: string | null;
+                    file_name: string;
+                    file_path: string;
+                    fingerprint: string;
+                    id?: string;
+                    kind: string;
+                    last_import_at?: string | null;
+                    last_result?: Json | null;
+                    last_used_at?: string;
+                    replaced_at?: string | null;
+                    size_bytes: number;
+                    tab_mappings?: Json;
+                    tenant_id: string;
+                    uploaded_at?: string;
+                    uploaded_by?: string | null;
+                };
+                Update: {
+                    content_type?: string | null;
+                    file_name?: string;
+                    file_path?: string;
+                    fingerprint?: string;
+                    id?: string;
+                    kind?: string;
+                    last_import_at?: string | null;
+                    last_result?: Json | null;
+                    last_used_at?: string;
+                    replaced_at?: string | null;
+                    size_bytes?: number;
+                    tab_mappings?: Json;
+                    tenant_id?: string;
+                    uploaded_at?: string;
+                    uploaded_by?: string | null;
+                };
+                Relationships: [
+                    {
+                        foreignKeyName: "import_sheets_tenant_id_fkey";
+                        columns: ["tenant_id"];
+                        isOneToOne: false;
+                        referencedRelation: "tenants";
+                        referencedColumns: ["id"];
+                    },
+                    {
+                        foreignKeyName: "import_sheets_uploaded_by_fkey";
+                        columns: ["uploaded_by"];
+                        isOneToOne: false;
+                        referencedRelation: "user_profiles";
+                        referencedColumns: ["id"];
+                    }
+                ];
+            };
             import_waiting_rows: {
                 Row: {
                     batch_id: string;
@@ -8101,6 +8212,12 @@ export type Database = {
                 };
                 Returns: Json;
             };
+            delete_import_sheet: {
+                Args: {
+                    p_id: string;
+                };
+                Returns: string;
+            };
             delete_job_photo_shop_photo: {
                 Args: {
                     p_photo_id: string;
@@ -8880,6 +8997,20 @@ export type Database = {
                 };
                 Returns: Json;
             };
+            import_sheet_orphan_paths: {
+                Args: {
+                    p_limit?: number;
+                };
+                Returns: string[];
+            };
+            import_sheet_path: {
+                Args: {
+                    p_file_name: string;
+                    p_sheet_id: string;
+                    p_tenant_id: string;
+                };
+                Returns: string;
+            };
             imported_income_last_word: {
                 Args: {
                     p_key: string;
@@ -9503,6 +9634,15 @@ export type Database = {
                 };
                 Returns: number;
             };
+            record_import_sheet_use: {
+                Args: {
+                    p_batches?: Json;
+                    p_id: string;
+                    p_result?: Json;
+                    p_tab_mappings?: Json;
+                };
+                Returns: undefined;
+            };
             record_job_request_part: {
                 Args: {
                     p_actor: string;
@@ -9557,6 +9697,16 @@ export type Database = {
                     p_visit_id: string;
                 };
                 Returns: undefined;
+            };
+            replace_import_sheet: {
+                Args: {
+                    p_content_type?: string;
+                    p_file_name: string;
+                    p_fingerprint: string;
+                    p_id: string;
+                    p_size_bytes: number;
+                };
+                Returns: Json;
             };
             replace_tenant_scheduling_hours: {
                 Args: {
@@ -9706,6 +9856,16 @@ export type Database = {
                     p_secret: string;
                 };
                 Returns: undefined;
+            };
+            save_import_sheet: {
+                Args: {
+                    p_content_type?: string;
+                    p_file_name: string;
+                    p_fingerprint: string;
+                    p_kind: string;
+                    p_size_bytes: number;
+                };
+                Returns: Json;
             };
             save_job_photo_shop: {
                 Args: {

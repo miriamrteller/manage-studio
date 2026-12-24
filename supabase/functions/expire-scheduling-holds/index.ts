@@ -22,6 +22,8 @@
  *      (_shared/email-reply/relay.ts).
  *   8. Bookings that took their time, paid or not, go into the studio's Google Calendar
  *      (_shared/sync-waiting-bookings.ts).
+ *   9. Once an hour: delete saved import sheets not used for 30 days, and files left with no
+ *      sheet behind them (_shared/saved-sheets/cleanup.ts).
  *
  * Security: invoked via pg_cron net.http_post with x-cron-secret header.
  * Refuses every request when CRON_SECRET is not set.
@@ -31,6 +33,7 @@ import { jsonResponse, internalError } from "../_shared/edge-runtime/cors.ts";
 import { remindPhotoOrderProofs } from "../_shared/photo-shop/emails.ts";
 import { remindClientPaymentProofs } from "../_shared/pay-direct/reminders.ts";
 import { retryKeptRelays } from "../_shared/email-reply/relay.ts";
+import { cleanUpSavedSheets, savedSheetsCleanupDue } from "../_shared/saved-sheets/cleanup.ts";
 import { syncWaitingBookings } from "../_shared/sync-waiting-bookings.ts";
 import { rejectUnlessCron } from "../_shared/edge-runtime/cron-auth.ts";
 import { createServiceClient } from "../_shared/edge-runtime/supabase.ts";
@@ -316,5 +319,19 @@ Deno.serve(withMonitoring("expire-scheduling-holds", async (req) => {
     calendarRemoved = calendar.removed;
   }
 
-  return jsonResponse({ ok: true, remindersSent, expired, bookingsKept, shopOrdersReleased, proofRemindersSent, repliesPassedOn, calendarSynced, calendarRemoved });
+  // 9. Saved import sheets (owner, 24 Dec 2026): kept 30 days after last use, then deleted.
+  let savedSheetsRemoved = 0;
+  if (savedSheetsCleanupDue(new Date())) {
+    try {
+      const removed = await cleanUpSavedSheets(service);
+      savedSheetsRemoved = removed.sheets;
+    } catch (e) {
+      console.error("[expire-scheduling-holds] saved sheets clean-up failed", String(e));
+    }
+  }
+
+  return jsonResponse({
+    ok: true, remindersSent, expired, bookingsKept, shopOrdersReleased, proofRemindersSent, repliesPassedOn,
+    calendarSynced, calendarRemoved, savedSheetsRemoved,
+  });
 }));
