@@ -8629,6 +8629,14 @@ export type Database = {
                 };
                 Returns: string[];
             };
+            import_sheet_path: {
+                Args: {
+                    p_file_name: string;
+                    p_sheet_id: string;
+                    p_tenant_id: string;
+                };
+                Returns: string;
+            };
             increment_verification_attempt: {
                 Args: {
                     p_channel: string;
