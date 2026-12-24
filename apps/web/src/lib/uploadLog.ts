@@ -18,6 +18,7 @@
  *   names. Row numbers with a reason code only; free text is scrubbed.
  */
 import { supabase } from '@/lib/supabase';
+import { isNetworkError } from '@/lib/networkError';
 import type { Json } from '@shared/database.types';
 import { scrubPath, scrubText } from '@/lib/monitoring/scrub';
 
@@ -285,6 +286,18 @@ export function toPayload(e: UploadEntry): Record<string, unknown> {
   return rest;
 }
 
+/** The record without step notes or row lists: for when the full one can't get through. */
+export function toShortPayload(e: UploadEntry): Record<string, unknown> {
+  const full = toPayload(e);
+  return {
+    ...full,
+    steps: e.steps.map(({ step, at, ok }) => ({ step, at, ok })),
+    left_out: [],
+    shown_message: undefined,
+    error_message: undefined,
+  };
+}
+
 let flushing: Promise<void> | null = null;
 let timer: ReturnType<typeof setTimeout> | null = null;
 
@@ -314,10 +327,18 @@ export function flushUploadLog(): Promise<void> {
       }
       writeAll(list);
       for (const e of list.filter((x) => !x.sent)) {
-        const { data, error } = await supabase.rpc('log_upload', {
+        let { data, error } = await supabase.rpc('log_upload', {
           p_attempt_id: e.id,
           p_entry: toPayload(e) as unknown as Json,
         });
+        if (error && isNetworkError(error)) {
+          // The same network filter that stopped an upload can stop its full record. The short
+          // record (outcome, step, counts, error code) is small and plain, so it still reaches us.
+          ({ data, error } = await supabase.rpc('log_upload', {
+            p_attempt_id: e.id,
+            p_entry: toShortPayload(e) as unknown as Json,
+          }));
+        }
         if (error || data !== true) {
           // Not signed in, offline or refused: keep it for next time, stop for now.
           if (error) break;

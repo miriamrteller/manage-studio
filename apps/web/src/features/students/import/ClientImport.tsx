@@ -325,6 +325,7 @@ export function ClientImport() {
             ? t('clients_import.stopped_part', { count: err.saved, row: err.firstRowNotSaved ?? '' })
             : t('clients_import.stopped_none')) + ` ${friendlyError(err.cause, t)}`;
         attemptRef.current?.set({ rows_saved: err.partial?.clients ?? 0, batch_id: err.partial?.batch_id || undefined });
+        if (err.notSentRows.length) attemptRef.current?.leftOut(err.notSentRows.map((row) => ({ row, reason: 'not_sent' })));
         attemptRef.current?.fail('save', err.cause, shown);
       } else {
         attemptRef.current?.fail('save', err, t('finance.import.error_import', { message: friendlyError(err, t) }));
@@ -342,6 +343,7 @@ export function ClientImport() {
             .filter((m) => !sent.some((c) => c.person_id === m.person_id))
             .flatMap((m) => (built.clients[m.index]?.rowNumbers ?? []).map((row) => ({ row, reason: 'already_a_client' }))),
         ];
+        for (const row of res.notSentRows ?? []) leftOut.push({ row, reason: 'not_sent' });
         attempt.leftOut(leftOut);
         attempt.finish({ rows_saved: res.clients, batch_id: res.batch_id });
       }
@@ -661,6 +663,14 @@ export function ClientImport() {
               </li>
             )}
           </ul>
+          {(result.notSentRows?.length ?? 0) > 0 && (
+            <p className="text-sm" role="status">
+              {t('clients_import.not_sent_rows', {
+                count: result.notSentRows!.length,
+                rows: result.notSentRows!.join(', '),
+              })}
+            </p>
+          )}
           {galleryProgress && (
             <p className="text-sm">
               {t('clients_import.galleries_linking', { done: galleryProgress.done, total: galleryProgress.total })}

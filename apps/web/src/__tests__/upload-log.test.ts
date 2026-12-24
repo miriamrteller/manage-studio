@@ -113,6 +113,24 @@ describe('upload log', () => {
     expect(stored()).toHaveLength(1);
   });
 
+  it('when the full record cannot get through (a network filter), the short one still reaches us', async () => {
+    rpc
+      .mockResolvedValueOnce({ data: null, error: { message: 'TypeError: Failed to fetch' } })
+      .mockResolvedValueOnce({ data: true, error: null });
+    const a = startUpload('client_sheet', sheet);
+    a.step('batch_1', 'clients: 40; did not get through', false);
+    a.leftOut([{ row: 4, reason: 'not_sent' }]);
+    a.fail('save', new Error('Failed to fetch'), 'Some words shown');
+    await flushUploadLog();
+    expect(rpc).toHaveBeenCalledTimes(2);
+    const short = rpc.mock.calls[1][1].p_entry as UploadEntry;
+    expect(short.outcome).toBe('failed');
+    expect(short.left_out).toEqual([]);
+    expect(short.steps.every((st) => st.note === undefined)).toBe(true);
+    expect(short.steps.map((st) => st.step)).toContain('batch_1');
+    expect(stored()).toHaveLength(0);
+  });
+
   it('an upload left unfinished for 30 minutes is sent as given up', async () => {
     rpc.mockResolvedValue({ data: true, error: null });
     vi.useFakeTimers({ toFake: ['Date'] });
@@ -154,7 +172,7 @@ describe('the client import records each batch', () => {
   const clients = (n: number) =>
     Array.from({ length: n }, (_, i) => ({ name: `Client ${i}`, email: null, phone: null, rowNumbers: [i + 2] }));
 
-  it('one step per batch, and the retry and stop when a connection drops', async () => {
+  it('one step per batch, the retry when a connection drops, then smaller parts', async () => {
     rpc
       .mockResolvedValueOnce(ok(CLIENT_IMPORT_BATCH))
       .mockResolvedValueOnce(dropped)
@@ -166,11 +184,14 @@ describe('the client import records each batch', () => {
       undefined,
       (step, _note, ok) => steps.push([step, ok]),
     ).catch(() => undefined);
-    expect(steps).toEqual([
+    // Since 24 Dec 2026 a batch that still can't get through is sent in smaller parts (a
+    // studio's internet filter blocked the full send), and each part is a step of its own.
+    expect(steps.slice(0, 3)).toEqual([
       ['batch_1', true],
       ['batch_2', false],
       ['batch_2_retry', false],
     ]);
+    expect(steps[3]?.[0]).toBe('batch_2a');
   });
 });
 

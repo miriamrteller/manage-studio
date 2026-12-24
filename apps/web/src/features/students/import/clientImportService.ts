@@ -28,6 +28,8 @@ export interface ClientImportResult {
   referred_by?: number;
   /** Each row's shoot, new or already there (for linking SmugMug galleries). */
   shoot_links?: ShootLink[];
+  /** Sheet rows the studio's connection would not let through, even one at a time. */
+  notSentRows?: number[];
 }
 
 export interface ClientImportBatch {
@@ -43,6 +45,8 @@ export interface ClientImportBatch {
 
 /** Clients per save call. Small enough that one dropped connection loses little. */
 export const CLIENT_IMPORT_BATCH = 200;
+/** Failed sends before the rest of the sheet is left for a later try (keeps requests sensible). */
+export const MAX_FAILED_SENDS = 40;
 
 /**
  * The import stopped part way: `saved` clients (sheet order) went in before it, nothing after.
@@ -54,6 +58,8 @@ export class ClientImportStoppedError extends Error {
     readonly firstRowNotSaved: number | null,
     readonly cause: unknown,
     readonly partial: ClientImportResult | null,
+    /** Rows already given up on before the stop (their connection would not let them through). */
+    readonly notSentRows: number[] = [],
   ) {
     super('client_import_stopped');
     this.name = 'ClientImportStoppedError';
@@ -136,7 +142,12 @@ export const ClientImportService = {
 
   /**
    * The whole sheet in batches. A batch whose connection drops is checked again (who is already
-   * here) and sent once more; if it still fails, ClientImportStoppedError says how far it got.
+   * here) and sent once more. If it still can't get through (24 Dec 2026: a studio's network let
+   * the small duplicate check through but never the import), it is split in half, again and
+   * again down to single rows, so everything that can go is saved. Rows that still can't be sent
+   * come back in notSentRows; sending the sheet again later sends only those, as the rest are
+   * then clients already. If even the small check fails, the connection is down: it stops, and
+   * ClientImportStoppedError says how far it got.
    */
   async importInBatches(
     args: { fileName: string; sheetName: string | null; mapping: Record<string, string>; clients: ImportClient[] },
@@ -145,33 +156,92 @@ export const ClientImportService = {
     onStep?: (step: string, note: string, ok: boolean) => void,
   ): Promise<ClientImportResult> {
     let total: ClientImportResult | null = null;
-    for (let start = 0; start < args.clients.length; start += CLIENT_IMPORT_BATCH) {
-      let batch = args.clients.slice(start, start + CLIENT_IMPORT_BATCH);
-      const step = `batch_${start / CLIENT_IMPORT_BATCH + 1}`;
-      const firstRow = batch[0]?.rowNumbers[0] ?? null;
-      let res: ClientImportResult | null = null;
-      try {
-        res = await this.importClients({ ...args, clients: batch });
-      } catch (first) {
-        if (!isNetworkError(first)) {
-          onStep?.(step, `clients: ${batch.length}; from row: ${firstRow ?? '?'}; stopped`, false);
-          throw new ClientImportStoppedError(start, firstRow, first, total);
-        }
-        onStep?.(step, `clients: ${batch.length}; from row: ${firstRow ?? '?'}; connection dropped, retrying`, false);
-        try {
-          batch = withKnownClients(batch, await this.matches(batch));
-          res = await this.importClients({ ...args, clients: batch });
-        } catch (second) {
-          onStep?.(`${step}_retry`, `clients: ${batch.length}; from row: ${firstRow ?? '?'}; stopped`, false);
-          throw new ClientImportStoppedError(start, firstRow, second, total);
-        }
-        onStep?.(`${step}_retry`, `saved: ${res.clients}; already here: ${res.skipped}`, true);
+    const notSent: number[] = [];
+    let done = 0;
+    let failedSends = 0;
+    const firstRowOf = (chunk: ImportClient[]) => chunk[0]?.rowNumbers[0] ?? null;
+    const giveUp = (chunk: ImportClient[]) => {
+      for (const c of chunk) notSent.push(...(c.rowNumbers.length ? c.rowNumbers : []));
+      done += chunk.length;
+      onProgress?.(done, args.clients.length);
+    };
+
+    const send = async (chunk: ImportClient[], offset: number, step: string, whole = false): Promise<void> => {
+      if (failedSends >= MAX_FAILED_SENDS) {
+        giveUp(chunk);
+        return;
       }
-      onStep?.(step, `clients: ${batch.length}; saved: ${res.clients}; already here: ${res.skipped}`, true);
-      total = addBatchResult(total, res, start);
-      onProgress?.(Math.min(start + CLIENT_IMPORT_BATCH, args.clients.length), args.clients.length);
+      const firstRow = firstRowOf(chunk);
+      let attempt = chunk;
+      try {
+        const res = await this.importClients({ ...args, clients: attempt });
+        onStep?.(step, `clients: ${chunk.length}; saved: ${res.clients}; already here: ${res.skipped}`, true);
+        total = addBatchResult(total, res, offset);
+        done += chunk.length;
+        onProgress?.(done, args.clients.length);
+        return;
+      } catch (first) {
+        failedSends += 1;
+        if (!isNetworkError(first)) {
+          onStep?.(step, `clients: ${chunk.length}; from row: ${firstRow ?? '?'}; stopped`, false);
+          throw new ClientImportStoppedError(done, firstRow, first, total, notSent);
+        }
+        onStep?.(step, `clients: ${chunk.length}; from row: ${firstRow ?? '?'}; did not get through`, false);
+      }
+      // Is the connection there at all? The small check answers that, and says who is
+      // already saved (a lost reply may have saved this chunk).
+      try {
+        attempt = withKnownClients(chunk, await this.matches(chunk));
+      } catch (check) {
+        onStep?.(`${step}_check`, `from row: ${firstRow ?? '?'}; no connection`, false);
+        throw new ClientImportStoppedError(done, firstRow, check, total, notSent);
+      }
+      if (failedSends >= MAX_FAILED_SENDS) {
+        giveUp(attempt);
+        return;
+      }
+      // A whole batch gets one more try first: most drops are a passing blip.
+      if (whole) {
+        try {
+          const res = await this.importClients({ ...args, clients: attempt });
+          onStep?.(`${step}_retry`, `saved: ${res.clients}; already here: ${res.skipped}`, true);
+          total = addBatchResult(total, res, offset);
+          done += chunk.length;
+          onProgress?.(done, args.clients.length);
+          return;
+        } catch (again) {
+          failedSends += 1;
+          if (!isNetworkError(again)) throw new ClientImportStoppedError(done, firstRow, again, total, notSent);
+          onStep?.(`${step}_retry`, `clients: ${chunk.length}; did not get through; sending in smaller parts`, false);
+        }
+      }
+      if (chunk.length > 1) {
+        const half = Math.ceil(chunk.length / 2);
+        await send(attempt.slice(0, half), offset, `${step}a`);
+        await send(attempt.slice(half), offset + half, `${step}b`);
+        return;
+      }
+      // One row: one more try, then it is left for later.
+      try {
+        const res = await this.importClients({ ...args, clients: attempt });
+        onStep?.(`${step}_retry`, `saved: ${res.clients}; already here: ${res.skipped}`, true);
+        total = addBatchResult(total, res, offset);
+        done += 1;
+        onProgress?.(done, args.clients.length);
+      } catch (again) {
+        failedSends += 1;
+        if (!isNetworkError(again)) throw new ClientImportStoppedError(done, firstRow, again, total, notSent);
+        onStep?.(`${step}_retry`, `row: ${firstRow ?? '?'}; could not be sent`, false);
+        giveUp(chunk);
+      }
+    };
+
+    for (let start = 0; start < args.clients.length; start += CLIENT_IMPORT_BATCH) {
+      await send(args.clients.slice(start, start + CLIENT_IMPORT_BATCH), start, `batch_${start / CLIENT_IMPORT_BATCH + 1}`, true);
     }
-    return total ?? { batch_id: '', clients: 0, students: 0, skipped: 0, shoots: 0, emails_added: 0, shoot_links: [] };
+    const result: ClientImportResult =
+      total ?? { batch_id: '', clients: 0, students: 0, skipped: 0, shoots: 0, emails_added: 0, shoot_links: [] };
+    return notSent.length ? { ...result, notSentRows: [...new Set(notSent)].sort((x, y) => x - y) } : result;
   },
 
   /** Saves knownNamePairs (remember_client_names); returns how many new names were kept. */

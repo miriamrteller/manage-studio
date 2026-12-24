@@ -9,6 +9,7 @@ vi.mock('@/lib/supabase', () => ({ supabase: { rpc: h.rpc } }));
 
 import {
   CLIENT_IMPORT_BATCH,
+  MAX_FAILED_SENDS,
   ClientImportService,
   ClientImportStoppedError,
   addBatchResult,
@@ -45,13 +46,47 @@ describe('the client import never loses rows', () => {
     expect(res.clients).toBe(1);
   });
 
-  it('when it still fails, says how far it got', async () => {
+  it('when even the small check fails, the connection is down: says how far it got', async () => {
     h.rpc.mockImplementation((...c: unknown[]) => Promise.resolve(ok(((c[1] as { p_clients?: unknown[] })?.p_clients ?? []).length)));
-    h.rpc.mockResolvedValueOnce(ok(CLIENT_IMPORT_BATCH)).mockResolvedValueOnce(dropped).mockResolvedValueOnce({ data: [], error: null }).mockResolvedValueOnce(dropped);
+    h.rpc.mockResolvedValueOnce(ok(CLIENT_IMPORT_BATCH)).mockResolvedValueOnce(dropped).mockResolvedValueOnce(dropped);
     const err = await ClientImportService.importInBatches(args(CLIENT_IMPORT_BATCH + 3)).catch((e) => e);
     expect(err).toBeInstanceOf(ClientImportStoppedError);
     expect(err.saved).toBe(CLIENT_IMPORT_BATCH);
     expect(err.firstRowNotSaved).toBe(CLIENT_IMPORT_BATCH + 2);
+  });
+
+  // 24 Dec 2026: a studio's internet filter let the small duplicate check through but never the
+  // import. Whatever the filter blocks on, everything that can get through must be saved.
+  const filtered = (blocks: (clients: Array<{ name: string }>) => boolean) =>
+    h.rpc.mockImplementation((...c: unknown[]) => {
+      if (c[0] === 'client_import_matches') return Promise.resolve({ data: [], error: null });
+      const clients = (c[1] as { p_clients?: Array<{ name: string }> } | undefined)?.p_clients;
+      if (!clients) return Promise.resolve(ok(0));
+      return Promise.resolve(blocks(clients) ? dropped : ok(clients.length));
+    });
+
+  it('a filter that blocks big sends: smaller sends save every row', async () => {
+    filtered((clients) => clients.length > 20);
+    const res = await ClientImportService.importInBatches(args(CLIENT_IMPORT_BATCH + 30));
+    expect(res.clients).toBe(CLIENT_IMPORT_BATCH + 30);
+    expect(res.notSentRows).toBeUndefined();
+    expect(h.rpc.mock.calls.length).toBeLessThan(60);
+  });
+
+  it('a filter that blocks one row\'s text: saves the rest and names that row, in few sends', async () => {
+    filtered((clients) => clients.some((c) => c.name === 'Client 7'));
+    const res = await ClientImportService.importInBatches(args(CLIENT_IMPORT_BATCH));
+    expect(res.clients).toBe(CLIENT_IMPORT_BATCH - 1);
+    expect(res.notSentRows).toEqual([9]);
+    expect(h.rpc.mock.calls.length).toBeLessThan(40);
+  });
+
+  it('a filter that blocks every import: stops trying after a sensible number of sends and keeps the rows for later', async () => {
+    filtered(() => true);
+    const res = await ClientImportService.importInBatches(args(CLIENT_IMPORT_BATCH * 2));
+    expect(res.clients).toBe(0);
+    expect(res.notSentRows).toHaveLength(CLIENT_IMPORT_BATCH * 2);
+    expect(h.rpc.mock.calls.filter((c) => c[0] === 'import_clients').length).toBeLessThanOrEqual(MAX_FAILED_SENDS);
   });
 
   it('moves shoot links to their place in the whole sheet', () => {
