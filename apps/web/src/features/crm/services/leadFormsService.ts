@@ -1,3 +1,4 @@
+import { shrinkImageFile } from '@/lib/shrinkImage';
 import { supabase } from '@/lib/supabase';
 
 /** A named enquiry form (lead_forms), as admins see it. */
@@ -90,6 +91,19 @@ export async function listFormOfferings(tenantId: string): Promise<Array<{ id: s
 }
 
 /** Upload a form image to the studio's public assets folder; returns its URL. */
+/** Largest picture a lead form can show. */
+export const FORM_IMAGE_MAX_BYTES = 2 * 1024 * 1024;
+
+/** A lead form picture made to fit FORM_IMAGE_MAX_BYTES (PNG and WebP stay sharp and see-through). */
+export function prepareFormImage(file: File): Promise<File> {
+  return shrinkImageFile(file, {
+    keepBelowBytes: FORM_IMAGE_MAX_BYTES,
+    maxBytes: FORM_IMAGE_MAX_BYTES,
+    output: 'same',
+    fallbackName: 'form-picture',
+  });
+}
+
 export async function uploadFormImage(tenantId: string, file: File): Promise<string> {
   const ext = (file.name.split('.').pop() ?? 'png').toLowerCase().replace(/[^a-z0-9]/g, '') || 'png';
   const path = `${tenantId}/lead-forms/${crypto.randomUUID()}.${ext}`;

@@ -2,6 +2,7 @@ import type { SupabaseClient } from "https://esm.sh/@supabase/supabase-js@2.105.
 import { dunningNextAttemptAt } from "./billing-time.ts";
 import { sendPaymentDunningReminder } from "../collections/send-payment-dunning-reminder.ts";
 import { CLIENT_PORTAL_PATH } from "../email-dist/appPaths.js";
+import { tenantBaseUrlFor } from "../tenant-url.ts";
 
 const MAX_FAILURE_MESSAGE_LENGTH = 500;
 
@@ -87,7 +88,8 @@ export async function applyBillingScheduleDunningFailure(
       .eq("id", schedule.engagement_id);
   }
 
-  const appBase = (Deno.env.get("APP_URL") ?? "").replace(/\/$/, "");
+  // The client's own studio address, never the platform's.
+  const appBase = await tenantBaseUrlFor(service, schedule.tenant_id as string).catch(() => "");
   const paymentUrl = appBase ? `${appBase}${CLIENT_PORTAL_PATH}` : "#";
 
   if (engagement) {

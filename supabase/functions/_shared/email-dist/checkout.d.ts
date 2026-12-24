@@ -100,6 +100,16 @@ export interface EnrolmentCompletionContext {
         amountMinor: number;
         dueDate: string;
     } | null;
+    /**
+     * The latest settled payment for this enrolment or booking (amount and when), so a page opened
+     * after paying says "Payment successful, paid on …". Null when nothing has been paid by card
+     * or recorded (e.g. a free class, or one the studio confirmed without a payment).
+     */
+    paid?: {
+        amountMinor: number;
+        currency: string;
+        paidAt: string | null;
+    } | null;
 }
 export type BootstrapBlockReason = 'waiver_required' | 'not_payable' | 'already_complete' | 'pending_waiver';
 export interface PrepareEnrolmentCheckoutResponse {
