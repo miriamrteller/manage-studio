@@ -4300,10 +4300,10 @@ export type Database = {
           provider_payment_ref: string | null
           provider_transaction_id: string | null
           provider_transaction_token: string | null
+          receipt_link_token: string | null
           refund_amount_minor: number | null
           refunded_at: string | null
           refunds_payment_id: string | null
-          receipt_link_token: string | null
           retention_expires_at: string | null
           status: string
           tenant_id: string
@@ -4355,10 +4355,10 @@ export type Database = {
           provider_payment_ref?: string | null
           provider_transaction_id?: string | null
           provider_transaction_token?: string | null
+          receipt_link_token?: string | null
           refund_amount_minor?: number | null
           refunded_at?: string | null
           refunds_payment_id?: string | null
-          receipt_link_token?: string | null
           retention_expires_at?: string | null
           status?: string
           tenant_id: string
@@ -4410,10 +4410,10 @@ export type Database = {
           provider_payment_ref?: string | null
           provider_transaction_id?: string | null
           provider_transaction_token?: string | null
+          receipt_link_token?: string | null
           refund_amount_minor?: number | null
           refunded_at?: string | null
           refunds_payment_id?: string | null
-          receipt_link_token?: string | null
           retention_expires_at?: string | null
           status?: string
           tenant_id?: string
