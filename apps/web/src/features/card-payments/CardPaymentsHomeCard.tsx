@@ -5,6 +5,7 @@ import { useTenant } from '@/hooks/useTenant';
 import { CardPaymentsWaiting } from './CardPaymentsWaiting';
 import { CARD_PAYMENTS_ANCHOR } from './CardPaymentsSettingsCard';
 import { useCardPayments } from './useCardPayments';
+import { localStore } from '@/lib/browserStorage';
 
 export const CARD_PAYMENTS_SETTINGS_PATH = `/admin/settings/payments#${CARD_PAYMENTS_ANCHOR}`;
 
@@ -14,7 +15,7 @@ function dismissKey(tenantId: string | undefined, state: string): string {
 
 function readClosed(key: string): boolean {
   try {
-    return window.localStorage.getItem(key) === '1';
+    return localStore.getItem(key) === '1';
   } catch {
     return false;
   }
@@ -36,7 +37,7 @@ export function CardPaymentsHomeCard() {
 
   const close = () => {
     try {
-      window.localStorage.setItem(key, '1');
+      localStore.setItem(key, '1');
     } catch {
       // Private mode: it just shows again next time.
     }

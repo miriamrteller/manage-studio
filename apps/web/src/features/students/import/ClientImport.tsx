@@ -36,6 +36,7 @@ import { channelForName } from '@shared/clientSources';
 import { startUpload, type LeftOutRow, type UploadAttempt } from '@/lib/uploadLog';
 
 import { queryKeys } from '@/lib/queryKeys';
+import { localStore } from '@/lib/browserStorage';
 /** Same key as the shoot page's "already watermarked" tick (JobPhotoShopSource). */
 const IN_PHOTOS_KEY = 'os_photo_shop_watermark_in_photos';
 
@@ -268,7 +269,7 @@ export function ClientImport() {
     if (!galleries || !res.shoot_links?.length) return;
     const plan = planGalleryLinks(sent, res.shoot_links, galleries);
     if (plan.link.length === 0 && plan.alreadyLinked === 0 && plan.notFound.length === 0) return;
-    const inPhotos = typeof localStorage !== 'undefined' && localStorage.getItem(IN_PHOTOS_KEY) === '1';
+    const inPhotos = localStore.getItem(IN_PHOTOS_KEY) === '1';
     let linked = 0;
     let failed = 0;
     setGalleryProgress({ done: 0, total: plan.link.length });
