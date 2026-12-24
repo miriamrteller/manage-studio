@@ -85,7 +85,7 @@ export function StudentSlideOver({
   const clientShoots = jobs.filter((job) => job.person_id === personId);
   const shootIds = new Set(clientShoots.map((job) => job.engagement_id));
 
-  const { person, family, guardian, members, contactPrefs, enrolments, engagementRecords, offerings, payments, importedIncome, isLoading, error } =
+  const { person, family, guardian, members, contactPrefs, enrolments, engagementRecords, offerings, payments, importedIncome = [], isLoading, error } =
     useStudentDetail(personId);
   // Class enrolments only: projects and bookings have their own sections.
   const classEngagements = engagementRecords.filter(

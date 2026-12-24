@@ -11,6 +11,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 
 const h = vi.hoisted(() => ({
   send: vi.fn(),
+  setClient: vi.fn(),
   tenant: { invoicing_provider: 'ypay' } as Record<string, unknown>,
 }));
 vi.mock('@/hooks/useTenant', () => ({ useTenant: () => ({ id: 'tenant-1', currency: 'ILS', ...h.tenant }) }));
@@ -23,10 +24,18 @@ vi.mock('@/features/finance-admin/import/importedReceipts', async (orig) => {
     ...actual,
     ImportedReceiptsService: {
       list: async () => [
-        { id: 'r1', income_date: '2026-03-04', amount_minor: 120000, payer_name: 'Eli Kirzner', payer_email: null, payment_method: 'BIT', job_name: 'Kirzner F', receipt_book: null, receipt_number: null, payment_id: null, payment: null },
-        { id: 'r2', income_date: '2026-03-05', amount_minor: 5000, payer_name: 'Old Receipt', payer_email: null, payment_method: 'cash', job_name: null, receipt_book: null, receipt_number: '17', payment_id: null, payment: null },
+        { id: 'r1', income_date: '2026-03-04', amount_minor: 120000, payer_name: 'Eli Kirzner', payer_email: null, payment_method: 'BIT', job_name: 'Kirzner F', receipt_book: null, receipt_number: null, payment_id: null, person_id: 'c1', person_set_by_studio: false, payment: null },
+        { id: 'r2', income_date: '2026-03-05', amount_minor: 5000, payer_name: 'Old Receipt', payer_email: null, payment_method: 'cash', job_name: null, receipt_book: null, receipt_number: '17', payment_id: null, person_id: null, person_set_by_studio: false, payment: null },
       ],
-      clients: async () => [{ id: 'c1', name: 'Kirzner F', email: 'k@example.test' }],
+      // r1 was linked to c1 by the database (link_imported_income).
+      clients: async () => [
+        { id: 'c1', name: 'Kirzner F', email: 'k@example.test' },
+        { id: 'c2', name: 'Dana Cohen', email: null },
+      ],
+      setClient: (incomeId: string, personId: string | null) => {
+        h.setClient(incomeId, personId);
+        return Promise.resolve();
+      },
       send: (rows: unknown) => {
         h.send(rows);
         return Promise.resolve([{ income_id: 'r1', ok: true, payment_id: 'p1' }]);
@@ -48,6 +57,7 @@ function wrap(ui: ReactNode) {
 afterEach(() => {
   cleanup();
   h.send.mockReset();
+  h.setClient.mockReset();
   h.tenant = { invoicing_provider: 'ypay' };
 });
 
@@ -60,6 +70,14 @@ describe('ImportedReceipts', () => {
     // Only the open row has a Send button; the old-receipt row is listed apart.
     expect(screen.getAllByRole('button', { name: 'finance.import.receipts.send' })).toHaveLength(1);
     expect(screen.getByText('finance.import.receipts.old_title')).toBeTruthy();
+  });
+
+  it('shows the linked client, and saves the studio\'s own choice', async () => {
+    render(wrap(<ImportedReceipts />));
+    const select = (await screen.findAllByLabelText('finance.import.receipts.client'))[0] as HTMLSelectElement;
+    expect(select.value).toBe('c1');
+    fireEvent.change(select, { target: { value: 'c2' } });
+    await waitFor(() => expect(h.setClient).toHaveBeenCalledWith('r1', 'c2'));
   });
 
   it('with receipts off, shows where to switch them on and offers no button', async () => {
