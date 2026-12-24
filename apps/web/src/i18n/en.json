@@ -6471,6 +6471,7 @@
       "not_configured": "Ask OpalSwift isn't ready yet. Please look in Help for now.",
       "feature_off": "Ask OpalSwift isn't switched on for your studio.",
       "no_guides": "There are no guides for your kind of business yet.",
+      "passed_on": "Sorry, I couldn't finish that answer. Your question has been passed to OpalSwift so a guide can be added.",
       "unavailable": "Something went wrong. Please try again in a moment."
     },
     "tour": {
