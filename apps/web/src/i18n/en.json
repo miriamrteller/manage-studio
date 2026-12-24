@@ -5611,8 +5611,15 @@
   },
   "platform_feedback": {
     "title": "Feedback",
-    "intro": "Every bug, idea and help request that studios send, newest first.",
-    "filter_kind": "Type",
+    "intro": "Ideas, bugs and help requests from studios, newest first. The number on a tab is what waits for you.",
+    "tabs": {
+      "idea": "Ideas",
+      "bug": "Bugs",
+      "help": "Help"
+    },
+    "waiting_one": "{{count}} waits for you",
+    "waiting_two": "{{count}} wait for you",
+    "waiting_other": "{{count}} wait for you",
     "filter_status": "Status",
     "all": "All",
     "kinds": {
@@ -6475,6 +6482,21 @@
     "confirm": "Confirm: I'll pay this way",
     "confirmed": "Thank you. The studio knows you will {{how}}.",
     "next": "The studio records your payment once it arrives.",
+    "done": {
+      "title_order": "Your order is confirmed",
+      "title_all": "All done",
+      "title_in": "Your order is in",
+      "title_almost": "Almost done",
+      "sent": "We've got your payment screenshot. There's nothing more you need to do.",
+      "promised": "You told the studio you'll pay {{how}}. There's nothing more to do here.",
+      "to_send": "One step left: once you've paid {{how}}, please send a screenshot of the payment.",
+      "next_title": "What happens next",
+      "left_title": "One thing left",
+      "todo_title": "Still to do",
+      "pay_them": "Pay the studio {{price}} {{how}}.",
+      "pay_and_send": "Pay {{price}} {{how}}, then send the screenshot here.",
+      "change_way": "Choose a different way"
+    },
     "errors": {
       "proof_not_image": "Please choose a picture (PNG, JPEG or WebP).",
       "proof_too_big": "This picture is too big. Please choose one under 5 MB.",
@@ -7385,6 +7407,28 @@
     "counts_title": "Where your leads come from (this year)",
     "counts_line": "{{source}}: {{count}}",
     "counts_hint": "Tap one to see those leads."
+  },
+  "import_page": {
+    "title": "Import your sheets",
+    "intro": "Bring in any spreadsheet: clients, payments, expenses, or all of them in one file. We sort each tab for you, bring the clients in first, and link payments to them where the email or full name matches.",
+    "tabs_title_one": "Your file has 1 tab",
+    "tabs_title_other": "Your file has {{count}} tabs",
+    "tabs_hint": "We've sorted each tab for you. Could you check it looks right? You can change any of them.",
+    "kind_for": "What is in {{tab}}?",
+    "kind": {
+      "clients": "Clients",
+      "money": "Income and expenses",
+      "skip": "Don't import"
+    },
+    "start_one": "Next: 1 tab",
+    "start_other": "Next: {{count}} tabs, one at a time",
+    "tab_progress": "Tab {{at}} of {{total}}",
+    "next_tab": "Next tab",
+    "skip_tab": "Skip this tab for now",
+    "all_done": "All your tabs are in",
+    "all_done_hint": "Anything that still needs a detail is under Still to do below, whenever suits you.",
+    "history_clients": "Past client imports",
+    "history_money": "Past money imports"
   },
   "import_button": {
     "label": "Import"
