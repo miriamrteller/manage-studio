@@ -7,6 +7,7 @@ import { payDirectFromSettings } from '@shared/paymentMethods';
 import { studioHasNoWayToBePaid } from '@shared/providerPairing';
 import { PAY_WAYS_SETTINGS_PATH } from '@/features/settings/components/PayWaysSetting';
 import { studioCardFactsOf } from './studioCards';
+import { localStore } from '@/lib/browserStorage';
 import { useStudioPayWays } from './useStudioPayWays';
 
 function closedKey(tenantId: string | undefined): string {
@@ -14,11 +15,7 @@ function closedKey(tenantId: string | undefined): string {
 }
 
 function readClosed(key: string): boolean {
-  try {
-    return window.localStorage.getItem(key) === '1';
-  } catch {
-    return false;
-  }
+  return localStore.getItem(key) === '1';
 }
 
 /**
@@ -40,11 +37,7 @@ export function NoWayToBePaidHomeCard() {
   if (!studioHasNoWayToBePaid(studioCardFactsOf(tenant), waysOn)) return null;
 
   const close = () => {
-    try {
-      window.localStorage.setItem(key, '1');
-    } catch {
-      // Private mode: it just shows again next time.
-    }
+    localStore.setItem(key, '1');
     setClosed(true);
   };
 
