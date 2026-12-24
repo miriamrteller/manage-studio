@@ -105,7 +105,7 @@ function seedForCharge() {
   return makeFakeSupabase({
     tenants: [{ id: TENANT, language_default: 'he', takbull_document_type: 400 }],
     engagements: [{ id: ENGAGEMENT, person_id: PERSON, offering_id: 'off-1' }],
-    people: [{ id: PERSON, account_id: null, name: 'Dana Levi', email: 'dana@x.test', emergency_contact_phone: '0501234567' }],
+    people: [{ id: PERSON, account_id: null, name: 'Dana Thornby', email: 'dana@x.test', emergency_contact_phone: '0501234567' }],
     billing_accounts: [{ id: BILLING, person_id: PERSON, account_id: null, business_tax_id: null }],
     payments: [], takbull_orders: [], audit_log: [],
   });

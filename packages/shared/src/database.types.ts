@@ -2557,6 +2557,76 @@ export type Database = {
           },
         ]
       }
+      import_waiting_rows: {
+        Row: {
+          batch_id: string
+          cells: Json
+          created_at: string
+          date_reason: string | null
+          done_at: string | null
+          done_by: string | null
+          fingerprint: string
+          id: string
+          needs: string[]
+          outcome: string | null
+          row_data: Json
+          row_number: number | null
+          tenant_id: string
+        }
+        Insert: {
+          batch_id: string
+          cells?: Json
+          created_at?: string
+          date_reason?: string | null
+          done_at?: string | null
+          done_by?: string | null
+          fingerprint: string
+          id?: string
+          needs: string[]
+          outcome?: string | null
+          row_data: Json
+          row_number?: number | null
+          tenant_id: string
+        }
+        Update: {
+          batch_id?: string
+          cells?: Json
+          created_at?: string
+          date_reason?: string | null
+          done_at?: string | null
+          done_by?: string | null
+          fingerprint?: string
+          id?: string
+          needs?: string[]
+          outcome?: string | null
+          row_data?: Json
+          row_number?: number | null
+          tenant_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "import_waiting_rows_batch_id_fkey"
+            columns: ["batch_id"]
+            isOneToOne: false
+            referencedRelation: "finance_import_batches"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "import_waiting_rows_done_by_fkey"
+            columns: ["done_by"]
+            isOneToOne: false
+            referencedRelation: "user_profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "import_waiting_rows_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "tenants"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       imported_income: {
         Row: {
           amount_minor: number
@@ -7779,6 +7849,7 @@ export type Database = {
         }
         Returns: undefined
       }
+      complete_import_waiting_rows: { Args: { p_items: Json }; Returns: Json }
       compute_studio_stats: {
         Args: { p_day: string; p_tenant_id: string }
         Returns: Json
@@ -7943,6 +8014,25 @@ export type Database = {
           isOneToOne: true
           isSetofReturn: false
         }
+      }
+      finance_import_keep_waiting: {
+        Args: {
+          p_batch_id: string
+          p_label: string
+          p_row: Json
+          p_tenant_id: string
+        }
+        Returns: boolean
+      }
+      finance_import_row: {
+        Args: {
+          p_batch_id: string
+          p_label: string
+          p_row: Json
+          p_tenant_id: string
+          p_uid: string
+        }
+        Returns: string
       }
       find_contacts_by_phone: {
         Args: { p_phone: string }
@@ -8566,6 +8656,10 @@ export type Database = {
         Returns: string
       }
       lead_phone_key: { Args: { p_phone: string }; Returns: string }
+      leave_out_import_waiting_rows: {
+        Args: { p_ids: string[] }
+        Returns: number
+      }
       legal_admin_tenant: { Args: never; Returns: string }
       legal_document_is_public: { Args: { p_name: string }; Returns: boolean }
       legal_pack_document_back_to_draft: {
