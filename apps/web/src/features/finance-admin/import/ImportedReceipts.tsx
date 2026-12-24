@@ -7,8 +7,9 @@ import { Button } from '@/components/ui/button';
 import { useTenant } from '@/hooks/useTenant';
 import {
   ImportedReceiptsService,
-  guessClient,
+  prefilledEmail,
   rowState,
+  type ClientContact,
   type ImportedIncome,
   type SendRefusal,
   type SendResult,
@@ -58,15 +59,16 @@ export function ImportedReceipts() {
   const sent = rows.filter((r) => rowState(r) === 'sent');
   const oldReceipts = rows.filter((r) => rowState(r) === 'old_receipt');
 
-  // Prefilled: the row's email, else the one clear client match (editable).
+  // Prefilled: the row's email, else the linked client's (editable).
+  const clients = useMemo(() => clientsQuery.data ?? [], [clientsQuery.data]);
   const prefilled = useMemo(() => {
     const out: Record<string, string> = {};
     for (const r of open) {
-      out[r.id] = r.payer_email ?? guessClient(r, clientsQuery.data ?? [])?.email ?? '';
+      out[r.id] = prefilledEmail(r, clients);
     }
     return out;
     // eslint-disable-next-line react-hooks/exhaustive-deps -- open comes from rows, which is listed
-  }, [rows, clientsQuery.data]);
+  }, [rows, clients]);
 
   const emailFor = (r: ImportedIncome) => (emails[r.id] ?? prefilled[r.id] ?? '').trim().toLowerCase();
   const methodFor = (r: ImportedIncome) => methods[r.id] ?? manualPaymentMethodFromText(r.payment_method);
@@ -188,6 +190,7 @@ export function ImportedReceipts() {
                       {[date(r.income_date), money(r.amount_minor), r.job_name].filter(Boolean).join(' · ')}
                     </p>
                   </div>
+                  <IncomeClientSelect row={r} clients={clients} disabled={busy} labelled />
                   <label className="block">
                     <span className="mb-1 block text-xs text-gray-600">{t('finance.import.receipts.method')}</span>
                     <select
@@ -248,6 +251,7 @@ export function ImportedReceipts() {
             {sent.map((r) => (
               <li key={r.id} dir="auto">
                 {[date(r.income_date), r.payer_name, money(r.amount_minor)].filter(Boolean).join(' · ')} ·{' '}
+                <IncomeClientSelect row={r} clients={clients} /> ·{' '}
                 {r.payment?.invoice_url ? (
                   <a href={r.payment.invoice_url} target="_blank" rel="noreferrer" className="text-primary underline">
                     {t('finance.import.receipts.receipt_number', { number: r.payment.external_document_number ?? '' })}
@@ -272,6 +276,7 @@ export function ImportedReceipts() {
             {oldReceipts.map((r) => (
               <li key={r.id} dir="auto">
                 {[date(r.income_date), r.payer_name, money(r.amount_minor)].filter(Boolean).join(' · ')} ·{' '}
+                <IncomeClientSelect row={r} clients={clients} /> ·{' '}
                 {t('finance.import.receipts.old_number', {
                   number: [r.receipt_book, r.receipt_number].filter(Boolean).join('/'),
                 })}
@@ -281,5 +286,91 @@ export function ImportedReceipts() {
         </details>
       )}
     </section>
+  );
+}
+
+/**
+ * Who an income row came from. Prefilled with the client the database linked (exactly one
+ * fitted); the studio can change it or choose nobody. Saved at once, never blocks anything.
+ */
+function IncomeClientSelect({
+  row,
+  clients,
+  disabled = false,
+  labelled = false,
+}: {
+  row: ImportedIncome;
+  clients: ClientContact[];
+  disabled?: boolean;
+  labelled?: boolean;
+}) {
+  const { t } = useTranslation();
+  const queryClient = useQueryClient();
+  const save = useMutation({
+    mutationFn: (personId: string | null) => ImportedReceiptsService.setClient(row.id, personId),
+    onSettled: async () => {
+      await queryClient.invalidateQueries({ queryKey: queryKeys.importedIncome() });
+      await queryClient.invalidateQueries({ queryKey: queryKeys.studentDetailImportedIncome() });
+    },
+  });
+  const value = save.isPending ? (save.variables ?? '') : (row.person_id ?? '');
+  const select = (
+    <select
+      className={labelled ? 'form-input' : 'form-input inline-block w-auto py-0 text-sm'}
+      value={value}
+      disabled={disabled || save.isPending}
+      aria-label={labelled ? undefined : t('finance.import.receipts.client_for', { name: row.payer_name ?? '' })}
+      onChange={(e) => save.mutate(e.target.value || null)}
+      dir="auto"
+    >
+      <option value="">{t('finance.import.receipts.client_none')}</option>
+      {clients.map((c) => (
+        <option key={c.id} value={c.id}>
+          {c.name}
+        </option>
+      ))}
+    </select>
+  );
+  // A likely client the studio hasn't confirmed: one tap links it.
+  const suggested =
+    !row.person_id && !save.isPending && row.suggested_person_id
+      ? clients.find((c) => c.id === row.suggested_person_id) ?? null
+      : null;
+  const suggestion = suggested && (
+    <span className="mt-1 flex flex-wrap items-center gap-2 text-xs text-gray-600">
+      <span dir="auto">{t('finance.import.receipts.client_suggested', { name: suggested.name })}</span>
+      <Button type="button" variant="outline" size="sm" disabled={disabled} onClick={() => save.mutate(suggested.id)}>
+        {t('finance.import.receipts.client_confirm')}
+      </Button>
+    </span>
+  );
+  const failed = save.isError && (
+    <span className="block text-xs text-destructive" role="alert">
+      {t('finance.import.receipts.client_failed')}
+    </span>
+  );
+  const savedMany = save.isSuccess && (save.data ?? 1) > 1 && (
+    <span className="block text-xs text-gray-600" role="status">
+      {t('finance.import.receipts.client_saved_rows', { count: save.data })}
+    </span>
+  );
+  if (!labelled) {
+    return (
+      <>
+        {select}
+        {suggestion}
+        {failed}
+        {savedMany}
+      </>
+    );
+  }
+  return (
+    <label className="block">
+      <span className="mb-1 block text-xs text-gray-600">{t('finance.import.receipts.client')}</span>
+      {select}
+      {suggestion}
+      {failed}
+      {savedMany}
+    </label>
   );
 }
