@@ -9629,7 +9629,7 @@ export type Database = {
                     p_income_id: string;
                     p_person_id: string;
                 };
-                Returns: undefined;
+                Returns: number;
             };
             set_own_monthly_price: {
                 Args: {
