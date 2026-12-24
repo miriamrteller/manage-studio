@@ -2,6 +2,7 @@ import { AdminPanel } from '../components/Dashboard';
 import { LegalPackBanner } from '@/components/legal/LegalPackBanner';
 import { PlanPaymentBanner } from '@/components/billing/PlanPaymentBanner';
 import { CardPaymentsHomeCard } from '@/features/card-payments/CardPaymentsHomeCard';
+import { NoWayToBePaidHomeCard } from '@/features/pay-direct/NoWayToBePaidHomeCard';
 
 /**
  * AdminDashboard: Light composition page
@@ -17,6 +18,7 @@ export default function AdminDashboard() {
       <PlanPaymentBanner />
       <LegalPackBanner />
       <CardPaymentsHomeCard />
+      <NoWayToBePaidHomeCard />
       <AdminPanel />
     </>
   );
