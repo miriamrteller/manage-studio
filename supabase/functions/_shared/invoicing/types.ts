@@ -2,7 +2,9 @@ import type { SupabaseClient } from "https://esm.sh/@supabase/supabase-js@2.105.
 import type { IssuedDocumentKind } from "../email-dist/documentKind.js";
 import type { Language } from "../email-dist/i18n/languages.js";
 
-export type DocumentKind = "sale" | "refund";
+// Written once in packages/shared/src/documentRoute.ts.
+import type { DocumentKind } from "../email-dist/documentRoute.js";
+export type { DocumentKind };
 
 export interface CanonicalDocumentInput {
   tenantId: string;
@@ -58,10 +60,17 @@ export interface InvoicingProvider {
 
 export class InvoicingProviderError extends Error {
   readonly retryable: boolean;
+  /**
+   * The service didn't answer clearly (timed out, connection dropped, gateway timeout), so it may
+   * have made the document. The queue never retries it on its own: a second try could number a
+   * second legal document. The studio checks once instead (owner, 24 Dec 2026).
+   */
+  readonly outcomeUnknown: boolean;
 
-  constructor(message: string, options: { retryable: boolean }) {
+  constructor(message: string, options: { retryable: boolean; outcomeUnknown?: boolean }) {
     super(message);
     this.name = "InvoicingProviderError";
     this.retryable = options.retryable;
+    this.outcomeUnknown = options.outcomeUnknown ?? false;
   }
 }
