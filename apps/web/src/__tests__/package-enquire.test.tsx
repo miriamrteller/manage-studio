@@ -20,6 +20,8 @@ const h = vi.hoisted(() => ({
 }));
 
 // The month calendar path (before "Pick a day, pick a time" reaches the studio).
+// The admin-only Edit this form link has its own tests (lead-form-edit.test.tsx).
+vi.mock('@/features/crm/components/EditThisFormLink', () => ({ EditThisFormLink: () => null }));
 vi.mock('@/features/whats-new/useEarlyFeatures', () => ({ useIsReleased: () => () => false }));
 vi.mock('@/hooks/useTenant', () => ({
   useTenant: () => ({ id: 't1', name: 'Studio', subdomain: 'studio', vertical: 'generic', profile: { paymentFlow: 'recurring', teachesClasses: false, familyAccounts: false, clientBooking: true } }),

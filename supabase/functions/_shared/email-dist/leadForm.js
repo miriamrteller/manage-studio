@@ -1,5 +1,26 @@
 /* @ts-self-types="./leadForm.d.ts" */
 /**
+ * Enquiry-form questions per studio (docs/plans/LEADS.md, step 2b).
+ *
+ * Two kinds of extra question on /inquire and /embed/inquire:
+ *  - READY-MADE questions per kind of studio. A studio switches each on or off
+ *    (and required or not). Several map to real lead columns the pipeline uses
+ *    (child_name, child_birth_date, event_date, offering_id); the rest are
+ *    stored in leads.answers under their key.
+ *  - up to MAX_CUSTOM_QUESTIONS free questions, stored in leads.answers.
+ *
+ * The built-in fields (name, email, phone, message) can be reworded and put in
+ * any order with the questions; phone and message can also be hidden or made
+ * required, name and email always stay (the studio must be able to reply).
+ * The form's own words (title, line under it, hint in the message box, Send
+ * button, thank-you) can be reworded too. Marketing consent wording is legal
+ * text and stays fixed; source tags and Turnstile are not configurable.
+ *
+ * Pure and dependency-free: the web app and the crm-lead-capture Edge Function
+ * (via the email-dist bundle) run the same rules.
+ */
+import { pickText } from './i18n/languages.js';
+/**
  * Which ready-made set fits the studio (audit N8, owner rule 22 Dec 2026: a skin changes
  * wording only). Classes ticked: the class questions. Projects only: the project questions
  * (kind of event, date, place, budget). Otherwise the preset decides, as before.
@@ -96,15 +117,31 @@ export const MAX_LABEL_LENGTH = 120;
 export const MAX_TEXT_ANSWER = 1000;
 const MAX_SHORT_ANSWER = 200;
 export const CUSTOM_TYPES = ['short_text', 'long_text', 'select', 'multi_select', 'number'];
+export const BUILTIN_FIELDS = ['name', 'email', 'phone', 'message'];
+export const OPTIONAL_BUILTINS = ['phone', 'message'];
+/** The form's own words a studio can change. Each falls back to OpalSwift's wording. */
+export const FORM_TEXT_KEYS = [
+    'title',
+    'subtitle',
+    'name',
+    'email',
+    'phone',
+    'message',
+    'message_placeholder',
+    'submit',
+    'sent_title',
+    'sent_message',
+];
+export const MAX_FORM_TEXT_LENGTH = 300;
 export const EMPTY_LEAD_FORM = { presets: {}, custom: [] };
 const isObj = (v) => typeof v === 'object' && v !== null && !Array.isArray(v);
 const clean = (v, max) => (typeof v === 'string' ? v.replace(/\s+/g, ' ').trim().slice(0, max) : '');
 const ID_RE = /^[a-z0-9]{1,16}$/;
-function cleanBilingual(v) {
+function cleanBilingual(v, max = MAX_LABEL_LENGTH) {
     if (!isObj(v))
         return null;
-    const en = clean(v.en, MAX_LABEL_LENGTH);
-    const he = clean(v.he, MAX_LABEL_LENGTH);
+    const en = clean(v.en, max);
+    const he = clean(v.he, max);
     if (!en && !he)
         return null;
     // One language filled is enough; the other falls back to it.
@@ -124,7 +161,21 @@ export function parseLeadFormConfig(raw) {
                 continue;
             const enabled = value.enabled === true;
             const label = cleanBilingual(value.label);
-            presets[key] = { enabled, required: enabled && value.required === true, ...(label ? { label } : {}) };
+            const fixed = PRESET_QUESTIONS[key].options ?? [];
+            const options = {};
+            if (isObj(value.options)) {
+                for (const o of fixed) {
+                    const wording = cleanBilingual(value.options[o.value]);
+                    if (wording)
+                        options[o.value] = wording;
+                }
+            }
+            presets[key] = {
+                enabled,
+                required: enabled && value.required === true,
+                ...(label ? { label } : {}),
+                ...(Object.keys(options).length > 0 ? { options } : {}),
+            };
         }
     }
     const custom = [];
@@ -144,7 +195,7 @@ export function parseLeadFormConfig(raw) {
             const question = { id: q.id, type, label, required: q.required === true };
             if (type === 'select' || type === 'multi_select') {
                 const options = (Array.isArray(q.options) ? q.options : [])
-                    .map(cleanBilingual)
+                    .map((o) => cleanBilingual(o))
                     .filter((o) => o !== null)
                     .slice(0, MAX_CUSTOM_OPTIONS);
                 if (options.length === 0)
@@ -160,7 +211,82 @@ export function parseLeadFormConfig(raw) {
     const extra = Array.isArray(raw.extra)
         ? Object.keys(PRESET_QUESTIONS).filter((k) => raw.extra.includes(k))
         : [];
-    return extra.length > 0 ? { presets, custom, extra } : { presets, custom };
+    const texts = {};
+    if (isObj(raw.texts)) {
+        for (const key of FORM_TEXT_KEYS) {
+            const wording = cleanBilingual(raw.texts[key], MAX_FORM_TEXT_LENGTH);
+            if (wording)
+                texts[key] = wording;
+        }
+    }
+    const builtins = {};
+    if (isObj(raw.builtins)) {
+        for (const key of OPTIONAL_BUILTINS) {
+            const value = raw.builtins[key];
+            if (!isObj(value))
+                continue;
+            const enabled = value.enabled !== false;
+            builtins[key] = { enabled, required: enabled && value.required === true };
+        }
+    }
+    const order = Array.isArray(raw.order)
+        ? [...new Set(raw.order.filter((k) => typeof k === 'string' && k.length > 0 && k.length <= 40))].slice(0, 60)
+        : [];
+    return {
+        presets,
+        custom,
+        ...(extra.length > 0 ? { extra } : {}),
+        ...(Object.keys(texts).length > 0 ? { texts } : {}),
+        ...(Object.keys(builtins).length > 0 ? { builtins } : {}),
+        ...(order.length > 0 ? { order } : {}),
+    };
+}
+/** Phone or message as the studio set it: shown and not required unless changed. */
+export function builtinSetting(config, field) {
+    if (field === 'name' || field === 'email')
+        return { enabled: true, required: true };
+    return config.builtins?.[field] ?? { enabled: true, required: false };
+}
+/** The studio's own words for one part of the form, or null for OpalSwift's wording. */
+export function formText(config, key, lang) {
+    const wording = config.texts?.[key];
+    if (!wording)
+        return null;
+    return pickText(wording, lang) || null;
+}
+/**
+ * Every field the form shows, in the studio's order: shown built-in fields and the given
+ * question keys. Keys in `order` come first in that order; anything not listed (a new
+ * question, or a studio that never reordered) keeps its usual place: built-in fields first,
+ * then the questions, each after the field it followed before.
+ */
+export function orderedFields(config, questionKeys) {
+    const shownBuiltins = BUILTIN_FIELDS.filter((f) => builtinSetting(config, f).enabled);
+    const all = [...shownBuiltins, ...questionKeys];
+    const present = new Set(all);
+    const saved = (config.order ?? []).filter((k) => present.has(k));
+    const savedSet = new Set(saved);
+    const out = [...saved];
+    // Put each unlisted field straight after the field before it in the usual order.
+    all.forEach((key, index) => {
+        if (savedSet.has(key))
+            return;
+        const before = all.slice(0, index).reverse().find((k) => out.includes(k));
+        const at = before ? out.indexOf(before) + 1 : 0;
+        out.splice(at, 0, key);
+    });
+    return out;
+}
+/**
+ * Built-in fields the studio made required but were left empty (crm-lead-capture refuses
+ * these with invalid_answers, like a required question). Name and email are checked on
+ * their own, with their own messages.
+ */
+export function missingBuiltins(config, values) {
+    return OPTIONAL_BUILTINS.filter((f) => {
+        const setting = builtinSetting(config, f);
+        return setting.enabled && setting.required && !(values[f] ?? '').trim();
+    });
 }
 /** Problems that stop the studio saving its config (shown in Settings). */
 export function leadFormConfigErrors(config) {
@@ -211,7 +337,7 @@ export function formQuestions(config, kind, classes = []) {
                 const labels = classOptionLabels(classes);
                 return classes.map((c, i) => ({ value: c.id, label: labels[i] }));
             })()
-            : (def.options ?? []);
+            : (def.options ?? []).map((o) => ({ value: o.value, label: setting.options?.[o.value] ?? o.label }));
         // A class dropdown with no classes would be unanswerable: leave it out.
         if (def.fromClasses && options.length === 0)
             continue;
