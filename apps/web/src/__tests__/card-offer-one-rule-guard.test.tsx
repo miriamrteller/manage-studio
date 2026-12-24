@@ -50,7 +50,6 @@ const rel = (base: string, f: string) => relative(base, f).split('\\').join('/')
 const SERVER_NOT_OFFERING_CARD: Record<string, string> = {
   'handle-payment-event/index.ts': 'records a payment the provider reports; offers nothing',
   'send-card-link/index.ts': 'asks the rule in _shared/payments/card-link.ts (createCardLinkCharge)',
-  '_shared/payments/renewal-billing.ts': 'charges a card the client already saved, on their plan',
 };
 
 /** Web files that compare the provider to 'offline' without offering card themselves. */
