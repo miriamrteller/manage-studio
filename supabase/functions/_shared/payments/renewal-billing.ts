@@ -189,7 +189,7 @@ export async function processBillingSchedule(
 
       .from("offerings")
 
-      .select("price_minor, currency, billing_mode")
+      .select("name, price_minor, currency, billing_mode")
 
       .eq("id", engagement.offering_id)
 
@@ -345,6 +345,10 @@ export async function processBillingSchedule(
     idempotencyKey: renewalIdempotencyKey(engagement.id as string, periodYm),
 
     metadata,
+
+    // The item line on the receipt: what this month pays for, by the studio's own name.
+
+    lineItem: { name: offering.name as string },
 
     customerRef: (engagement.provider_customer_ref as string | null) ?? undefined,
 
