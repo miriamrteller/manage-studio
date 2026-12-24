@@ -553,8 +553,8 @@
           "no_price": "The studio hasn't set a price for extra photos yet.",
           "no_all_photos_price": "The studio doesn't offer all photos at one price.",
           "no_photos": "Choose at least one photo.",
-          "proof_not_image": "Please choose a picture (PNG, JPEG or WebP).",
-          "proof_too_big": "This picture is too big. Please choose one under 5 MB.",
+          "proof_not_image": "We couldn't open this picture. Could you send a screenshot of the payment instead?",
+          "proof_too_big": "This picture is too big to send, even made smaller. Could you send a screenshot of the payment instead?",
           "already_paid": "The studio has already recorded this payment.",
           "server_error": "Something went wrong. Please try again.",
           "product_not_found": "One of the prints you chose is no longer offered. Please refresh the page."
@@ -6524,8 +6524,8 @@
       "change_way": "Choose a different way"
     },
     "errors": {
-      "proof_not_image": "Please choose a picture (PNG, JPEG or WebP).",
-      "proof_too_big": "This picture is too big. Please choose one under 5 MB.",
+      "proof_not_image": "We couldn't open this picture. Could you send a screenshot of the payment instead?",
+      "proof_too_big": "This picture is too big to send, even made smaller. Could you send a screenshot of the payment instead?",
       "already_paid": "The studio has already recorded this payment.",
       "server_error": "Something went wrong. Please try again."
     },
