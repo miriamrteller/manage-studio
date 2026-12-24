@@ -166,7 +166,8 @@
           "hint": "Pick the shoot's photos. Your browser makes small watermarked copies before uploading, so your originals stay on your computer. Your client only sees these copies."
         }
       },
-      "status_auto_hint": "This moves on by itself: Shot the day after the shoot, and Delivered once your client has the photos. You can still change it."
+      "status_auto_hint": "This moves on by itself: Shot the day after the shoot, and Delivered once your client has the photos. You can still change it.",
+      "no_projects": "No shoots yet"
     },
     "pay": {
       "jobDate": "Shoot {{date}}"

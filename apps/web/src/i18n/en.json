@@ -2308,7 +2308,8 @@
         }
       },
       "galleries_to_send_only": "Showing only the galleries still to send.",
-      "show_all": "Show all"
+      "show_all": "Show all",
+      "no_projects": "No projects yet"
     },
     "pay": {
       "wasDue": "Was due {{date}}",
@@ -3796,6 +3797,7 @@
       "language": "File language",
       "lang_code": "en",
       "enrolment_id": "Enrolment ID",
+      "enrolment_id_general": "Booking ID",
       "expenses": {
         "expense_date": "Expense date",
         "category": "Category",

@@ -2341,7 +2341,8 @@
         }
       },
       "galleries_to_send_only": "מוצגות רק הגלריות שעוד לא נשלחו.",
-      "show_all": "להציג הכול"
+      "show_all": "להציג הכול",
+      "no_projects": "אין עדיין פרויקטים"
     },
     "pay": {
       "wasDue": "מועד התשלום היה {{date}}",
@@ -3868,6 +3869,7 @@
       "language": "שפת הקובץ",
       "lang_code": "he",
       "enrolment_id": "מזהה הרשמה",
+      "enrolment_id_general": "מזהה הזמנה",
       "expenses": {
         "expense_date": "תאריך הוצאה",
         "category": "קטגוריה",

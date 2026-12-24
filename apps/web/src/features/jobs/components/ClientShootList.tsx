@@ -17,7 +17,7 @@ export function ClientShootList({ jobs, compact = false }: ClientShootListProps)
     return compact ? (
       <span className="text-gray-400 text-xs">—</span>
     ) : (
-      <p className="text-sm text-gray-400">{t('pages.students.no_enrolments')}</p>
+      <p className="text-sm text-gray-400">{t('pages.jobs.no_projects')}</p>
     );
   }
 

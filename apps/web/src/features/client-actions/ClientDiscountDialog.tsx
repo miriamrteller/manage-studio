@@ -1,5 +1,6 @@
 import { useEffect, useId, useState } from 'react';
 import { useWorkModes } from '@/hooks/useWorkModes';
+import { useHasClassEnrolments } from '@/hooks/useHasClassEnrolments';
 import { useTranslation } from 'react-i18next';
 import { useQueryClient } from '@tanstack/react-query';
 import { formatCurrency } from '@shared/format';
@@ -37,6 +38,9 @@ export function ClientDiscountDialog({ clients, onClose }: { clients: ClientTarg
   const { t, i18n } = useTranslation();
   // Wording for studios without classes (owner, 24 Dec 2026: no class words where there are none).
   const { classes } = useWorkModes();
+  // "Own price a month" works only on classes: offered with Classes ticked or open class
+  // enrolments, and always while one is on file, so nothing saved disappears (owner, 24 Dec 2026).
+  const hasClassEnrolments = useHasClassEnrolments(!classes);
   const tenant = useTenant();
   const queryClient = useQueryClient();
   const id = useId();
@@ -264,7 +268,7 @@ export function ClientDiscountDialog({ clients, onClose }: { clients: ClientTarg
               >
                 <option value="percent">{t('settings.class_discounts.unit_percent')}</option>
                 <option value="amount">{t('settings.class_discounts.unit_amount', { currency })}</option>
-                {ownReleased && personIds.length > 0 && (
+                {ownReleased && personIds.length > 0 && (classes || hasClassEnrolments || ownOnFile.length > 0) && (
                   <option value="fixed">{t('client_actions.discount.unit_fixed', { currency })}</option>
                 )}
               </select>

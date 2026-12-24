@@ -17,6 +17,9 @@ vi.mock('@/hooks/useWorkModes', () => ({
   useWorkModes: () => ({ classes: labelsState.teachesClasses, projects: false, appointments: true, families: true }),
 }));
 
+const enrolmentsState = vi.hoisted(() => ({ open: false }));
+vi.mock('@/hooks/useHasClassEnrolments', () => ({ useHasClassEnrolments: () => enrolmentsState.open }));
+
 vi.mock('@/features/admin-dashboard/components/OverviewStatsGrid', () => ({
   OverviewStatsGrid: ({ isLoading }: { isLoading: boolean }) => (
     <div data-testid="stats-grid" data-loading={String(isLoading)} />
@@ -52,6 +55,24 @@ describe('AdminOverviewSection', () => {
   beforeEach(() => {
     vi.clearAllMocks();
     labelsState.teachesClasses = true;
+    enrolmentsState.open = false;
+  });
+
+  // Wrong-kind wording bug (24 Dec 2026): Home showed "Today's classes" to studios without classes.
+  it("Today's classes: shown with Classes, or while class enrolments are open; not otherwise", () => {
+    const { unmount } = render(<AdminOverviewSection {...baseProps} />);
+    expect(screen.getByTestId('classes-table')).toBeInTheDocument();
+    unmount();
+
+    labelsState.teachesClasses = false;
+    const second = render(<AdminOverviewSection {...baseProps} />);
+    expect(screen.queryByTestId('classes-table')).not.toBeInTheDocument();
+    expect(screen.queryByText('pages.admin.overview.todays_classes')).not.toBeInTheDocument();
+    second.unmount();
+
+    enrolmentsState.open = true;
+    render(<AdminOverviewSection {...baseProps} />);
+    expect(screen.getByTestId('classes-table')).toBeInTheDocument();
   });
 
   it('Classes off: no season box (seasons are part of Classes)', () => {
