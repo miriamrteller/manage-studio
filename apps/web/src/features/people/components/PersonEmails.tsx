@@ -1,20 +1,7 @@
-import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
-import { supabase } from '@/lib/supabase';
-import { useTenant } from '@/hooks/useTenant';
-import { queryKeys } from '@/lib/queryKeys';
 import { formatDate, localeFor } from '@shared/format';
-
-const SHOWN = 5;
-
-interface SentEmail {
-  id: string;
-  subject: string | null;
-  sent_at: string | null;
-  created_at: string;
-  status: string;
-}
+import { usePersonEmails } from '@/features/notifications/hooks/usePersonEmails';
 
 /**
  * The last emails sent to this client, on their page (easy-to-find audit, 24 Dec 2026), read
@@ -22,22 +9,7 @@ interface SentEmail {
  */
 export function PersonEmails({ personId }: { personId: string }) {
   const { t, i18n } = useTranslation();
-  const tenant = useTenant();
-  const { data: emails = [] } = useQuery({
-    queryKey: queryKeys.notificationLog(tenant?.id, 'person', personId),
-    enabled: Boolean(tenant?.id),
-    queryFn: async (): Promise<SentEmail[]> => {
-      const { data, error } = await supabase
-        .from('notification_log')
-        .select('id, subject, sent_at, created_at, status')
-        .eq('tenant_id', tenant!.id)
-        .eq('recipient_person_id', personId)
-        .order('created_at', { ascending: false })
-        .limit(SHOWN);
-      if (error) throw error;
-      return (data ?? []) as SentEmail[];
-    },
-  });
+  const { data: emails = [] } = usePersonEmails(personId);
   if (emails.length === 0) return null;
   return (
     <section className="space-y-2">
