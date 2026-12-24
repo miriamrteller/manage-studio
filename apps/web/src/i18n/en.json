@@ -6075,7 +6075,9 @@
     "stopped_none": "The connection dropped before your clients were saved, so nothing was saved. Press Import again.",
     "stopped_part_one": "The connection dropped. The first client was saved; from row {{row}} on, nothing was. Press Import again: clients already saved won't be added twice.",
     "stopped_part_other": "The connection dropped. The first {{count}} clients were saved; from row {{row}} on, nothing was. Press Import again: clients already saved won't be added twice.",
-    "saving": "Saving {{done}} of {{total}}…"
+    "saving": "Saving {{done}} of {{total}}…",
+    "not_sent_rows_one": "Everything else is saved. Row {{rows}} couldn't get through from this computer's connection, so it isn't in yet. Could you try the same sheet again later, or from another connection? Only that row will be sent, so nothing is added twice.",
+    "not_sent_rows_other": "Everything else is saved. Rows {{rows}} couldn't get through from this computer's connection, so they aren't in yet. Could you try the same sheet again later, or from another connection? Only those rows will be sent, so nothing is added twice."
   },
   "help": {
     "title": "Help",
