@@ -7372,5 +7372,30 @@
       "blocked": "Off",
       "open_diary": "Open the diary"
     }
+  },
+  "import_matches": {
+    "title": "Could you check these for us?",
+    "intro_one": "We think this payer may be one of your clients. Nothing is linked until you say so.",
+    "intro_other": "We think these {{count}} payers may be your clients. Nothing is linked until you say so.",
+    "line_one": "Are {{payer}} and your client {{name}} the same person? (1 payment)",
+    "line_other": "Are {{payer}} and your client {{name}} the same person? ({{count}} payments)",
+    "from_sheet_one": "From your sheet",
+    "from_sheet_other": "From your sheet ({{count}} rows)",
+    "confirm_all_one": "Looks right, confirm 1",
+    "confirm_all_other": "Looks right, confirm {{count}}",
+    "later": "Maybe later",
+    "not_them": "Not them, please",
+    "failed": "Sorry, we couldn't save that. Please try again.",
+    "field": {
+      "name": "Name",
+      "email": "Email",
+      "date": "Date",
+      "amount": "Amount",
+      "method": "Paid by",
+      "job": "Job",
+      "description": "Notes",
+      "receipt": "Old receipt",
+      "source": "File and tab"
+    }
   }
 }

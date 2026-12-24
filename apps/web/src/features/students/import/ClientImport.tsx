@@ -369,6 +369,9 @@ export function ClientImport({ part = { mode: 'page' } }: { part?: ImportPart } 
       void queryClient.invalidateQueries({ queryKey: queryKeys.jobs() });
       void queryClient.invalidateQueries({ queryKey: queryKeys.jobPackages() });
       void queryClient.invalidateQueries({ queryKey: queryKeys.clientSources() });
+      // New clients can be the likely match for imported payments.
+      void queryClient.invalidateQueries({ queryKey: queryKeys.importMatches() });
+      void queryClient.invalidateQueries({ queryKey: queryKeys.importedIncome() });
       void queryClient.invalidateQueries({ queryKey: queryKeys.clientCameFrom() });
       void queryClient.invalidateQueries({ queryKey: queryKeys.clientsSentBy() });
       void queryClient.invalidateQueries({ queryKey: queryKeys.importedIncome() });

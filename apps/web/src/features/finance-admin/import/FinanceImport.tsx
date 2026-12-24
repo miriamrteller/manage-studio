@@ -32,6 +32,7 @@ import { readSpreadsheet, SpreadsheetError, type SheetData } from './readSpreads
 import { FinanceImportService, type ImportResult } from './financeImportService';
 import { ImportedReceipts } from './ImportedReceipts';
 import { StillToDo } from './StillToDo';
+import { CheckMatches } from './CheckMatches';
 import { handToClientImport } from '@/features/students/import/clientImportHandoff';
 import { friendlyError } from '@/lib/userError';
 import { startUpload, type UploadAttempt } from '@/lib/uploadLog';
@@ -259,6 +260,7 @@ export function FinanceImport({ part = { mode: 'page' } }: { part?: ImportPart }
     void queryClient.invalidateQueries({ queryKey: queryKeys.financeSummary() });
     void queryClient.invalidateQueries({ queryKey: queryKeys.importedIncome(tenant?.id) });
     void queryClient.invalidateQueries({ queryKey: queryKeys.importWaitingRows(tenant?.id) });
+    void queryClient.invalidateQueries({ queryKey: queryKeys.importMatches() });
   }
 
   const setField = (index: number, field: FieldKey) => {
@@ -574,6 +576,8 @@ export function FinanceImport({ part = { mode: 'page' } }: { part?: ImportPart }
 
       {part.mode !== 'tab' && (
       <>
+      <CheckMatches />
+
       <StillToDo />
 
       <ImportedReceipts />
