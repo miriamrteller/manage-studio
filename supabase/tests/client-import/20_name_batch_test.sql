@@ -11,7 +11,7 @@ DECLARE
 BEGIN
   SELECT * INTO v FROM ids;
   PERFORM pg_temp.act_as(v.lens_admin);
-  v_res := import_clients('', '', '{}', jsonb_build_array(jsonb_build_object('name', 'Rows Only Client')));
+  v_res := import_clients('', '', '{}', jsonb_build_array(jsonb_build_object('name', 'Orla Pemberly')));
   v_batch := (v_res->>'batch_id')::uuid;
   SELECT * INTO v_b FROM client_import_batches WHERE id = v_batch;
   IF v_b.file_name <> 'spreadsheet' OR v_b.sheet_name IS NOT NULL OR v_b.mapping <> '{}'::jsonb THEN
