@@ -1,4 +1,4 @@
-import { PROOF_KEEP_BELOW_BYTES, PROOF_MAX_BYTES, PROOF_MAX_PIXELS, PROOF_MAX_SHORT_SIDE } from '@shared/paymentMethods';
+import { PROOF_KEEP_BELOW_BYTES, PROOF_MAX_BYTES, PROOF_MAX_SHORT_SIDE } from '@shared/paymentMethods';
 import { shrinkImageFile } from '@/lib/shrinkImage';
 
 /**
@@ -7,11 +7,15 @@ import { shrinkImageFile } from '@/lib/shrinkImage';
  * enrolment), so a big screenshot or a phone photo of a screen goes in instead of being refused.
  */
 export function preparePaymentScreenshot(file: File): Promise<File> {
+  return prepareScreenshot(file, PROOF_MAX_BYTES, 'payment');
+}
+
+/** Any screenshot (payment, Report a problem): the same readable sizes, made to fit maxBytes. */
+export function prepareScreenshot(file: File, maxBytes: number, fallbackName = 'screenshot'): Promise<File> {
   return shrinkImageFile(file, {
     maxShortSide: PROOF_MAX_SHORT_SIDE,
-    maxPixels: PROOF_MAX_PIXELS,
-    keepBelowBytes: PROOF_KEEP_BELOW_BYTES,
-    maxBytes: PROOF_MAX_BYTES,
-    fallbackName: 'payment',
+    keepBelowBytes: Math.min(PROOF_KEEP_BELOW_BYTES, maxBytes),
+    maxBytes,
+    fallbackName,
   });
 }

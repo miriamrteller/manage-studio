@@ -18,10 +18,18 @@ const sources = import.meta.glob(['../**/*.ts', '../**/*.tsx', '!../**/__tests__
 }) as Record<string, string>;
 
 /** Calls that make a picture fit (apps/web/src/lib/shrinkImage.ts and the helpers built on it). */
-const SHRINK_HELPERS = ['shrinkImageFile(', 'preparePaymentScreenshot(', 'prepareReceiptFile('];
+const SHRINK_HELPERS = [
+  'shrinkImageFile(',
+  'preparePaymentScreenshot(',
+  'prepareScreenshot(',
+  'prepareProblemScreenshot(',
+  'prepareReceiptFile(',
+  'prepareLogoFile(',
+  'prepareFormImage(',
+];
 
-/** A size check on an uploaded file: `file.size > SOME_LIMIT` (or `<=`). */
-const SIZE_LIMIT = /\b\w+\.size\s*(?:>|<=)\s*[A-Z][A-Z0-9_]*\b/;
+/** A size check on an uploaded file: `file.size > SOME_LIMIT` or `file.size > 2 * 1024 * 1024` (or `<=`). */
+const SIZE_LIMIT = /\b\w+\.size\s*(?:>|<=)\s*(?:[A-Z][A-Z0-9_]*\b|\d+\s*\*\s*\d)/;
 
 /** Limits that don't shrink first, and why. Keep the reason honest; remove a row once it's fixed. */
 const NOT_SHRUNK: Record<string, string> = {
@@ -30,13 +38,6 @@ const NOT_SHRUNK: Record<string, string> = {
   '../features/saved-sheets/useSaveSheet.ts': 'Spreadsheets, not pictures.',
   '../features/finance-admin/services/expenseService.ts':
     'Receipts: ExpenseForm shrinks the photo with prepareReceiptFile before calling this; PDFs stay as they are.',
-  '../features/classes/lib/offeringImageStorage.ts':
-    'FOUND 24 Dec (MANAGE-STUDIO-M sweep): class cover refuses over 2 MB / 4096px, though it shrinks to 1200px anyway. Studio-side; waits for a fix.',
-  '../lib/tenantLogoUpload.ts':
-    'FOUND 24 Dec (MANAGE-STUDIO-M sweep): studio logo refuses over 2 MB. Shrinking as JPEG would lose a see-through background, so it needs its own fix.',
-  '../features/platform/components/OperatorOnboardingWizard.tsx': 'Same studio logo limit as tenantLogoUpload.ts (see that row).',
-  '../lib/monitoring/index.ts':
-    'FOUND 24 Dec (MANAGE-STUDIO-M sweep): "Report a problem" screenshot refuses over 5 MB. Studio-side; waits for a fix.',
 };
 
 const withLimit = Object.entries(sources).filter(([, src]) => SIZE_LIMIT.test(src));
