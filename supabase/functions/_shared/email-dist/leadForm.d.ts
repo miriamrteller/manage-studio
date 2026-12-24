@@ -71,6 +71,10 @@ export declare const MAX_CUSTOM_OPTIONS = 12;
 export declare const MAX_LABEL_LENGTH = 120;
 export declare const MAX_TEXT_ANSWER = 1000;
 export declare const CUSTOM_TYPES: QuestionType[];
+/** Answer types whose box can show a hint (placeholder) before anything is typed. */
+export declare const PLACEHOLDER_TYPES: readonly QuestionType[];
+/** True when a question of this type can show a hint in its box. */
+export declare function takesPlaceholder(type: QuestionType): boolean;
 export interface PresetSetting {
     enabled: boolean;
     required: boolean;
@@ -78,6 +82,8 @@ export interface PresetSetting {
     label?: Bilingual;
     /** The studio's own wording of the fixed answers, by answer value (the values never change). */
     options?: Partial<Record<string, Bilingual>>;
+    /** Hint shown in the empty box (text and number questions only). */
+    placeholder?: Bilingual;
 }
 /** The built-in fields every enquiry form has. Name and email always stay. */
 export type BuiltinField = 'name' | 'email' | 'phone' | 'message';
@@ -90,17 +96,19 @@ export interface BuiltinSetting {
     required: boolean;
 }
 /** The form's own words a studio can change. Each falls back to OpalSwift's wording. */
-export declare const FORM_TEXT_KEYS: readonly ["title", "subtitle", "name", "email", "phone", "message", "message_placeholder", "submit", "sent_title", "sent_message"];
+export declare const FORM_TEXT_KEYS: readonly ["title", "subtitle", "name", "name_placeholder", "email", "email_placeholder", "phone", "phone_placeholder", "message", "message_placeholder", "submit", "sent_title", "sent_message"];
 export type FormTextKey = (typeof FORM_TEXT_KEYS)[number];
 export declare const MAX_FORM_TEXT_LENGTH = 300;
 export interface CustomQuestion {
     /** Stable id; answers are stored under `c_<id>`. */
     id: string;
-    type: Exclude<QuestionType, 'date'>;
+    type: QuestionType;
     label: Bilingual;
     required: boolean;
     /** select / multi_select only. */
     options?: Bilingual[];
+    /** Hint shown in the empty box (text and number questions only). */
+    placeholder?: Bilingual;
     /**
      * select only: the first answer ("Yes") asks for a free trial class. Straight
      * after sending, the person signs the studio's waiver, which books the trial.
@@ -169,6 +177,8 @@ export interface FormQuestion {
     column?: LeadColumn;
     /** A trial question: its first answer ("0") asks for a free trial class. */
     trial?: boolean;
+    /** Hint shown in the empty box. */
+    placeholder?: Bilingual;
 }
 export interface ClassOption {
     id: string;
@@ -214,6 +224,17 @@ export interface ValidatedAnswers {
 export declare function validateLeadAnswers(questions: FormQuestion[], raw: unknown): ValidatedAnswers;
 /** Readable text of a stored answer in one language. */
 export declare function answerText(answer: StoredAnswer, lang: Language): string;
+/** Ready-made questions that say what the enquiry is about ("Type of event", "Service ..."). */
+export declare const INTEREST_ANSWER_KEYS: readonly PresetKey[];
+/**
+ * What a lead is interested in: what was typed in (leads.interest), else the answer to the form's
+ * "what is it about" question. One place for the Leads list and the Send quote form (workflow
+ * audit, 24 Dec 2026: an enquiry's "Family session" showed as "Interested in —").
+ */
+export declare function leadInterestText(lead: {
+    interest?: string | null;
+    answers?: Record<string, StoredAnswer> | null;
+}, lang: Language): string | null;
 /** Mirrors the lead_forms CHECK constraints. */
 export declare const RESERVED_FORM_SLUGS: readonly ["new", "edit", "admin", "api", "embed", "inquire", "f", "form", "forms", "settings", "default", "all", "www", "app", "login", "signup", "null", "undefined"];
 export declare const FORM_SLUG_RE: RegExp;

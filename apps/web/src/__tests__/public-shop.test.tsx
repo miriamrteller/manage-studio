@@ -77,7 +77,7 @@ const fill = () => {
 
 describe('PublicShopPage', () => {
   beforeEach(async () => {
-    setTenant('dance');
+    setTenant('dance', { payment_provider: 'ypay' });
     await setLanguage('en');
     state.items = [leotard, shoes, net];
     state.known = { name: '', email: '', phone: '' };

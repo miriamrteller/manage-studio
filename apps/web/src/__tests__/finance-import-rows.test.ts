@@ -65,7 +65,7 @@ describe('finance import: column guesses', () => {
     expect(cols.map((c) => c.field)).toEqual(['date', 'amount', 'category', 'name', 'description', 'extra']);
     expect(guessKindValue('הכנסה')).toBe('income');
     expect(guessKindValue('Expense')).toBe('expense');
-    expect(guessKindValue('Transfer')).toBe('skip');
+    expect(guessKindValue('Transfer')).toBe('later');
   });
 
   it('finds the header row below a title', () => {

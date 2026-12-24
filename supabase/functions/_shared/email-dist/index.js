@@ -30,5 +30,7 @@ export * from './paymentMethods.js';
 export * from './shopCart.js';
 export * from './bookingChange.js';
 export * from './packageBooking.js';
+export * from './bookingCalendar.js';
+export * from './linkStopped.js';
 export * from './poweredBy.js';
 export * from './emailReplies.js';

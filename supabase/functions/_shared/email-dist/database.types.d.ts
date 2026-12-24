@@ -4338,6 +4338,9 @@ export type Database = {
                     description: string | null;
                     document_name: string | null;
                     document_pdf_path: string | null;
+                    document_send_after_issue: boolean;
+                    document_sent_at: string | null;
+                    document_sent_via: string | null;
                     document_stored_at: string | null;
                     document_type: string | null;
                     engagement_id: string | null;
@@ -4360,6 +4363,7 @@ export type Database = {
                     provider_payment_ref: string | null;
                     provider_transaction_id: string | null;
                     provider_transaction_token: string | null;
+                    receipt_link_token: string | null;
                     refund_amount_minor: number | null;
                     refunded_at: string | null;
                     refunds_payment_id: string | null;
@@ -4389,6 +4393,9 @@ export type Database = {
                     description?: string | null;
                     document_name?: string | null;
                     document_pdf_path?: string | null;
+                    document_send_after_issue?: boolean;
+                    document_sent_at?: string | null;
+                    document_sent_via?: string | null;
                     document_stored_at?: string | null;
                     document_type?: string | null;
                     engagement_id?: string | null;
@@ -4411,6 +4418,7 @@ export type Database = {
                     provider_payment_ref?: string | null;
                     provider_transaction_id?: string | null;
                     provider_transaction_token?: string | null;
+                    receipt_link_token?: string | null;
                     refund_amount_minor?: number | null;
                     refunded_at?: string | null;
                     refunds_payment_id?: string | null;
@@ -4440,6 +4448,9 @@ export type Database = {
                     description?: string | null;
                     document_name?: string | null;
                     document_pdf_path?: string | null;
+                    document_send_after_issue?: boolean;
+                    document_sent_at?: string | null;
+                    document_sent_via?: string | null;
                     document_stored_at?: string | null;
                     document_type?: string | null;
                     engagement_id?: string | null;
@@ -4462,6 +4473,7 @@ export type Database = {
                     provider_payment_ref?: string | null;
                     provider_transaction_id?: string | null;
                     provider_transaction_token?: string | null;
+                    receipt_link_token?: string | null;
                     refund_amount_minor?: number | null;
                     refunded_at?: string | null;
                     refunds_payment_id?: string | null;
@@ -6720,6 +6732,7 @@ export type Database = {
                     takbull_credentials_updated_at: string | null;
                     takbull_document_type: number;
                     takbull_merchant_id: string | null;
+                    takes_cards: boolean;
                     teachers_own_classes_only: boolean;
                     teaches_classes: boolean;
                     terms_url: string | null;
@@ -6823,6 +6836,7 @@ export type Database = {
                     takbull_credentials_updated_at?: string | null;
                     takbull_document_type?: number;
                     takbull_merchant_id?: string | null;
+                    takes_cards?: boolean;
                     teachers_own_classes_only?: boolean;
                     teaches_classes?: boolean;
                     terms_url?: string | null;
@@ -6926,6 +6940,7 @@ export type Database = {
                     takbull_credentials_updated_at?: string | null;
                     takbull_document_type?: number;
                     takbull_merchant_id?: string | null;
+                    takes_cards?: boolean;
                     teachers_own_classes_only?: boolean;
                     teaches_classes?: boolean;
                     terms_url?: string | null;
@@ -8621,6 +8636,7 @@ export type Database = {
                     primary_color: string;
                     privacy_policy_url: string;
                     skin: string;
+                    takes_cards: boolean;
                     teaches_classes: boolean;
                     tenant_subdomain: string;
                     terms_url: string;
@@ -8661,6 +8677,7 @@ export type Database = {
                     primary_color: string;
                     privacy_policy_url: string;
                     skin: string;
+                    takes_cards: boolean;
                     teaches_classes: boolean;
                     tenant_subdomain: string;
                     terms_url: string;

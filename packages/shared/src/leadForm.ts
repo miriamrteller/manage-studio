@@ -167,7 +167,14 @@ export const MAX_CUSTOM_OPTIONS = 12;
 export const MAX_LABEL_LENGTH = 120;
 export const MAX_TEXT_ANSWER = 1000;
 const MAX_SHORT_ANSWER = 200;
-export const CUSTOM_TYPES: QuestionType[] = ['short_text', 'long_text', 'select', 'multi_select', 'number'];
+export const CUSTOM_TYPES: QuestionType[] = ['short_text', 'long_text', 'select', 'multi_select', 'number', 'date'];
+/** Answer types whose box can show a hint (placeholder) before anything is typed. */
+export const PLACEHOLDER_TYPES: readonly QuestionType[] = ['short_text', 'long_text', 'number'];
+
+/** True when a question of this type can show a hint in its box. */
+export function takesPlaceholder(type: QuestionType): boolean {
+  return PLACEHOLDER_TYPES.includes(type);
+}
 
 export interface PresetSetting {
   enabled: boolean;
@@ -176,6 +183,8 @@ export interface PresetSetting {
   label?: Bilingual;
   /** The studio's own wording of the fixed answers, by answer value (the values never change). */
   options?: Partial<Record<string, Bilingual>>;
+  /** Hint shown in the empty box (text and number questions only). */
+  placeholder?: Bilingual;
 }
 
 /** The built-in fields every enquiry form has. Name and email always stay. */
@@ -195,8 +204,11 @@ export const FORM_TEXT_KEYS = [
   'title',
   'subtitle',
   'name',
+  'name_placeholder',
   'email',
+  'email_placeholder',
   'phone',
+  'phone_placeholder',
   'message',
   'message_placeholder',
   'submit',
@@ -209,11 +221,13 @@ export const MAX_FORM_TEXT_LENGTH = 300;
 export interface CustomQuestion {
   /** Stable id; answers are stored under `c_<id>`. */
   id: string;
-  type: Exclude<QuestionType, 'date'>;
+  type: QuestionType;
   label: Bilingual;
   required: boolean;
   /** select / multi_select only. */
   options?: Bilingual[];
+  /** Hint shown in the empty box (text and number questions only). */
+  placeholder?: Bilingual;
   /**
    * select only: the first answer ("Yes") asks for a free trial class. Straight
    * after sending, the person signs the studio's waiver, which books the trial.
@@ -267,6 +281,7 @@ export function parseLeadFormConfig(raw: unknown): LeadFormConfig {
       if (!(key in PRESET_QUESTIONS) || !isObj(value)) continue;
       const enabled = value.enabled === true;
       const label = cleanBilingual(value.label);
+      const placeholder = takesPlaceholder(PRESET_QUESTIONS[key as PresetKey].type) ? cleanBilingual(value.placeholder) : null;
       const fixed = PRESET_QUESTIONS[key as PresetKey].options ?? [];
       const options: Partial<Record<string, Bilingual>> = {};
       if (isObj(value.options)) {
@@ -280,6 +295,7 @@ export function parseLeadFormConfig(raw: unknown): LeadFormConfig {
         required: enabled && value.required === true,
         ...(label ? { label } : {}),
         ...(Object.keys(options).length > 0 ? { options } : {}),
+        ...(placeholder ? { placeholder } : {}),
       };
     }
   }
@@ -303,6 +319,10 @@ export function parseLeadFormConfig(raw: unknown): LeadFormConfig {
         question.options = options;
       }
       if (type === 'select' && q.trial === true) question.trial = true;
+      if (takesPlaceholder(type)) {
+        const placeholder = cleanBilingual(q.placeholder);
+        if (placeholder) question.placeholder = placeholder;
+      }
       seen.add(q.id);
       custom.push(question);
     }
@@ -416,6 +436,8 @@ export interface FormQuestion {
   column?: LeadColumn;
   /** A trial question: its first answer ("0") asks for a free trial class. */
   trial?: boolean;
+  /** Hint shown in the empty box. */
+  placeholder?: Bilingual;
 }
 
 export interface ClassOption {
@@ -463,7 +485,17 @@ export function formQuestions(config: LeadFormConfig, kind: LeadFormKind, classe
       : (def.options ?? []).map((o) => ({ value: o.value, label: setting.options?.[o.value] ?? o.label }));
     // A class dropdown with no classes would be unanswerable: leave it out.
     if (def.fromClasses && options.length === 0) continue;
-    out.push({ key, type: def.type, label: setting.label ?? def.label, required: setting.required, options, min: def.min, max: def.max, column: def.column });
+    out.push({
+      key,
+      type: def.type,
+      label: setting.label ?? def.label,
+      required: setting.required,
+      options,
+      min: def.min,
+      max: def.max,
+      column: def.column,
+      ...(setting.placeholder ? { placeholder: setting.placeholder } : {}),
+    });
   }
   for (const q of config.custom) {
     out.push({
@@ -473,6 +505,7 @@ export function formQuestions(config: LeadFormConfig, kind: LeadFormKind, classe
       required: q.required,
       options: (q.options ?? []).map((o, i) => ({ value: String(i), label: o })),
       ...(q.trial ? { trial: true } : {}),
+      ...(q.placeholder ? { placeholder: q.placeholder } : {}),
     });
   }
   return out;
@@ -583,6 +616,30 @@ function parseAnswer(q: FormQuestion, value: unknown): { value: AnswerValue; dis
 export function answerText(answer: StoredAnswer, lang: Language): string {
   if (answer.display && answer.display.length > 0) return answer.display.map((d) => d[lang] || d.en).join(', ');
   return Array.isArray(answer.value) ? answer.value.join(', ') : String(answer.value);
+}
+
+/** Ready-made questions that say what the enquiry is about ("Type of event", "Service ..."). */
+export const INTEREST_ANSWER_KEYS: readonly PresetKey[] = ['event_type', 'service_interest', 'class_interest'];
+
+/**
+ * What a lead is interested in: what was typed in (leads.interest), else the answer to the form's
+ * "what is it about" question. One place for the Leads list and the Send quote form (workflow
+ * audit, 24 Dec 2026: an enquiry's "Family session" showed as "Interested in —").
+ */
+export function leadInterestText(
+  lead: { interest?: string | null; answers?: Record<string, StoredAnswer> | null },
+  lang: Language,
+): string | null {
+  const typed = lead.interest?.trim();
+  if (typed) return typed;
+  for (const key of INTEREST_ANSWER_KEYS) {
+    const answer = lead.answers?.[key];
+    if (answer) {
+      const text = answerText(answer, lang).trim();
+      if (text) return text;
+    }
+  }
+  return null;
 }
 
 // ── Named forms (/f/<slug>, step 2d) ────────────────────────────────────────
