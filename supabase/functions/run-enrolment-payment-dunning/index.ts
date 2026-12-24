@@ -12,6 +12,7 @@ import { rejectUnlessCron } from "../_shared/edge-runtime/cron-auth.ts";
 import { createServiceClient } from "../_shared/edge-runtime/supabase.ts";
 import { applyEnrolmentPaymentDunningStep } from "../_shared/collections/apply-enrolment-payment-dunning-step.ts";
 import { withMonitoring } from "../_shared/monitoring.ts";
+import { tenantBaseUrlFor } from "../_shared/tenant-url.ts";
 
 const BATCH_LIMIT = 100;
 
@@ -28,19 +29,20 @@ Deno.serve(withMonitoring("run-enrolment-payment-dunning", async (req) => {
 
   const service = createServiceClient();
   const nowIso = new Date().toISOString();
-  const appBaseUrl = (Deno.env.get("APP_URL") ?? "").replace(/\/$/, "");
-
-  if (!appBaseUrl) {
-    console.warn(
-      "[run-enrolment-payment-dunning] APP_URL not set — pay-link reminders skip send; cancels still run",
-    );
-  }
+  // Each reminder's pay link opens on that client's own studio address, never the platform's.
+  const baseByTenant = new Map<string, string>();
+  const studioBaseUrl = async (tenantId: string): Promise<string> => {
+    if (!baseByTenant.has(tenantId)) {
+      baseByTenant.set(tenantId, await tenantBaseUrlFor(service, tenantId).catch(() => ""));
+    }
+    return baseByTenant.get(tenantId) ?? "";
+  };
 
   // Pay-at-the-studio tenants are included: the step applies their longer ladder
   // (reminders on day 14 / 25 with the studio's instructions, cancel on day 30).
   const { data: rows, error } = await service
     .from("engagements")
-    .select("id")
+    .select("id, tenant_id")
     .eq("status", "pending_payment")
     .lt("payment_dunning_attempt_count", 3)
     .or(
@@ -74,7 +76,7 @@ Deno.serve(withMonitoring("run-enrolment-payment-dunning", async (req) => {
       const result = await applyEnrolmentPaymentDunningStep(
         service,
         row.id as string,
-        appBaseUrl,
+        await studioBaseUrl(row.tenant_id as string),
       );
 
       if (result.outcome === "reminded") {
