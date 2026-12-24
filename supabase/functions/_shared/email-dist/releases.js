@@ -58,6 +58,10 @@ export const RELEASES = [
     { id: 'edit_automatic_emails', liveOn: '2026-12-23' },
     // Ask for a payment from any client page or Owed to you (owner, 23 Dec 2026: fewest steps to payment).
     { id: 'ask_for_payment', liveOn: '2026-12-23' },
+    // One "Card (online)" switch for the whole studio, and a polite ask to add Bit or bank
+    // details when clients have no way to pay (owner yes, 24 Dec 2026). Nothing changes by
+    // itself: the switch starts on for every studio, as today.
+    { id: 'card_switch', liveOn: '2026-12-24' },
 ];
 /** OpalSwift's own studio always gets new features early (owner, 16 Dec 2026). */
 export const ALWAYS_EARLY_SUBDOMAINS = new Set(['hq']);

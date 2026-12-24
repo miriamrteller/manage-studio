@@ -6530,6 +6530,7 @@ export type Database = {
                     takbull_credentials_updated_at: string | null;
                     takbull_document_type: number;
                     takbull_merchant_id: string | null;
+                    takes_cards: boolean;
                     teachers_own_classes_only: boolean;
                     teaches_classes: boolean;
                     terms_url: string | null;
@@ -6633,6 +6634,7 @@ export type Database = {
                     takbull_credentials_updated_at?: string | null;
                     takbull_document_type?: number;
                     takbull_merchant_id?: string | null;
+                    takes_cards?: boolean;
                     teachers_own_classes_only?: boolean;
                     teaches_classes?: boolean;
                     terms_url?: string | null;
@@ -6736,6 +6738,7 @@ export type Database = {
                     takbull_credentials_updated_at?: string | null;
                     takbull_document_type?: number;
                     takbull_merchant_id?: string | null;
+                    takes_cards?: boolean;
                     teachers_own_classes_only?: boolean;
                     teaches_classes?: boolean;
                     terms_url?: string | null;
@@ -8290,6 +8293,7 @@ export type Database = {
                     primary_color: string;
                     privacy_policy_url: string;
                     skin: string;
+                    takes_cards: boolean;
                     teaches_classes: boolean;
                     tenant_subdomain: string;
                     terms_url: string;
@@ -8330,6 +8334,7 @@ export type Database = {
                     primary_color: string;
                     privacy_policy_url: string;
                     skin: string;
+                    takes_cards: boolean;
                     teaches_classes: boolean;
                     tenant_subdomain: string;
                     terms_url: string;

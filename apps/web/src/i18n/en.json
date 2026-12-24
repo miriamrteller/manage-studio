@@ -5043,6 +5043,19 @@
       "invalid_uses": "Enter a whole number above zero, or leave it empty.",
       "general_title": "How discounts add up",
       "general_intro": "Client discounts and coupon codes come off every kind of sale: bookings, packages, projects, the photo shop and the clothes shop. The client sees each discount before paying."
+    },
+    "card_switch": {
+      "label": "Card (online)",
+      "hint": "Clients pay online by card, wherever they pay you. Turn this off if card payments don't work for your studio yet.",
+      "photo_shop": "Also in the photo shop",
+      "photo_shop_hint": "Off: photo orders are paid the ways below.",
+      "ask": "Could you add Bit or your bank details? Right now your clients only see “Please pay the studio directly”, with no way to pay you.",
+      "add_bit": "Add Bit",
+      "add_bank": "Add bank transfer",
+      "not_now": "Not now",
+      "home_title": "Let your clients know how to pay you",
+      "home_body": "Could you add Bit or your bank details? Right now your clients only see “Please pay the studio directly”.",
+      "home_button": "Add a way to pay"
     }
   },
   "accessibility": {
@@ -6778,6 +6791,10 @@
         "title": "Payment screenshots sent by email",
         "body": "A reply to a payment email with a screenshot is saved on that payment, ready to confirm. Got one on WhatsApp? Forward it to your payments address.",
         "action": "Replies to payment emails now reach your inbox through OpalSwift (\"name via OpalSwift\"). Pressing Reply still answers the client. An inbox rule that sorts mail by the client's address won't catch these, but a rule on the subject will."
+      },
+      "card_switch": {
+        "title": "One card switch for your whole studio",
+        "body": "Turn card off in Settings › Online payments if it doesn't work for you yet. Clients then pay you by Bit, bank transfer, cash or cheque, everywhere."
       }
     }
   },
