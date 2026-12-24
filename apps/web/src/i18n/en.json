@@ -6752,10 +6752,6 @@
         "title": "Payment screenshots sent by email",
         "body": "A reply to a payment email with a screenshot is saved on that payment, ready to confirm. Got one on WhatsApp? Forward it to your payments address.",
         "action": "Replies to payment emails now reach your inbox through OpalSwift (\"name via OpalSwift\"). Pressing Reply still answers the client. An inbox rule that sorts mail by the client's address won't catch these, but a rule on the subject will."
-      },
-      "saved_sheets": {
-        "title": "Your spreadsheets are kept for re-use",
-        "body": "Every sheet you import is kept privately for 30 days. Import it again, replace it or delete it from the import page."
       }
     }
   },

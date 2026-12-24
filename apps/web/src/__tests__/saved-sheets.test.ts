@@ -7,7 +7,6 @@ import {
   savedSheetCutoff,
   savedSheetDeletesAt,
 } from '@shared/savedSheets';
-import { RELEASES } from '@shared/releases';
 import en from '@/i18n/en.json';
 import he from '@/i18n/he.json';
 import { fileFingerprint } from '@/features/saved-sheets/savedSheetsService';
@@ -46,11 +45,8 @@ describe('saved sheets (owner, 24 Dec 2026)', () => {
     expect(migration).toMatch(/BEFORE DELETE ON people[\s\S]*import_sheets_follow_client_delete/);
   });
 
-  it('is on the release list with words in English and Hebrew', () => {
-    expect(RELEASES.some((r) => r.id === 'saved_sheets')).toBe(true);
+  it('has its words in English and Hebrew', () => {
     for (const lang of [en, he] as Record<string, any>[]) {
-      expect(lang.whats_new.items.saved_sheets.title).toBeTruthy();
-      expect(lang.whats_new.items.saved_sheets.body).toBeTruthy();
       expect(Object.keys(lang.saved_sheets).sort()).toEqual(Object.keys((en as any).saved_sheets).sort());
       expect(lang.saved_sheets.keep).toContain('{{days}}');
     }
