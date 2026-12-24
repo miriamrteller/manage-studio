@@ -6,7 +6,9 @@
  *    (and required or not). Several map to real lead columns the pipeline uses
  *    (child_name, child_birth_date, event_date, offering_id); the rest are
  *    stored in leads.answers under their key.
- *  - up to MAX_CUSTOM_QUESTIONS free questions, stored in leads.answers.
+ *  - the studio's own questions, stored in leads.answers. No limit studios notice (owner,
+ *    24 Dec 2026: fully customisable, with advice to keep it short); MAX_CUSTOM_QUESTIONS is
+ *    only a safety cap.
  *
  * The built-in fields (name, email, phone, message) can be reworded and put in
  * any order with the questions; phone and message can also be hidden or made
@@ -18,7 +20,13 @@
  * Pure and dependency-free: the web app and the crm-lead-capture Edge Function
  * (via the email-dist bundle) run the same rules.
  */
-import { pickText, type Language } from './i18n/languages.js';
+import { SUPPORTED_LANGUAGES, pickText, type Language } from './i18n/languages.js';
+import { copy } from './i18n/copy.js';
+
+/** One piece of wording from the copy files, in every language (copy-<lang>.json). */
+function wording(key: string): Bilingual {
+  return Object.fromEntries(SUPPORTED_LANGUAGES.map((code) => [code, copy(code, key)])) as unknown as Bilingual;
+}
 
 export interface Bilingual {
   en: string;
@@ -63,7 +71,8 @@ export type PresetKey =
   | 'event_location'
   | 'budget_range'
   | 'service_interest'
-  | 'preferred_date';
+  | 'preferred_date'
+  | 'start_when';
 
 /** Lead column a ready-made answer is written to; others go to leads.answers. */
 export type LeadColumn = 'child_name' | 'child_birth_date' | 'event_date' | 'offering_id';
@@ -79,6 +88,8 @@ export interface PresetDef {
   fromClasses?: boolean;
   min?: number;
   max?: number;
+  /** Wording that fits how the studio works, when it differs by kind (e.g. "start" for classes). */
+  labelByKind?: Partial<Record<LeadFormKind, Bilingual>>;
 }
 
 const DAYS: Array<{ value: string; label: Bilingual }> = [
@@ -144,12 +155,32 @@ export const PRESET_QUESTIONS: Record<PresetKey, PresetDef> = {
   },
   service_interest: { key: 'service_interest', type: 'short_text', label: { en: 'Service you are interested in', he: 'השירות שמעניין אתכם' } },
   preferred_date: { key: 'preferred_date', type: 'date', label: { en: 'Preferred date', he: 'תאריך מועדף' } },
+  // Easy answers are quicker than exact ones (owner, 24 Dec 2026). The studio can also offer an exact date.
+  start_when: {
+    key: 'start_when',
+    type: 'select',
+    label: wording('lead_form.start_when.label'),
+    labelByKind: {
+      classes: wording('lead_form.start_when.label_classes'),
+      photography: wording('lead_form.start_when.label_projects'),
+    },
+    options: ['month', 'three_months', 'not_sure'].map((value) => ({ value, label: wording(`lead_form.start_when.${value}`) })),
+  },
 };
 
+/** The ready-made question's wording for this kind of studio (before the studio's own wording). */
+export function presetLabel(def: PresetDef, kind: LeadFormKind): Bilingual {
+  return def.labelByKind?.[kind] ?? def.label;
+}
+
+/** The exact-date box shown under the "when" question when the studio offers one. */
+export const EXACT_DATE_SUFFIX = '_date';
+export const EXACT_DATE_LABEL: Bilingual = wording('lead_form.start_when.exact_date');
+
 export const PRESETS_BY_KIND: Record<LeadFormKind, PresetKey[]> = {
-  classes: ['child_name', 'child_age', 'child_birth_date', 'class_interest', 'experience', 'preferred_days'],
-  photography: ['event_type', 'event_date', 'event_location', 'budget_range'],
-  general: ['service_interest', 'preferred_date'],
+  classes: ['child_name', 'child_age', 'child_birth_date', 'class_interest', 'experience', 'preferred_days', 'start_when'],
+  photography: ['event_type', 'event_date', 'event_location', 'budget_range', 'start_when'],
+  general: ['service_interest', 'preferred_date', 'start_when'],
 };
 
 /**
@@ -162,7 +193,10 @@ export function presetKeysFor(config: Pick<LeadFormConfig, 'extra'>, kind: LeadF
   return [...own, ...(config.extra ?? []).filter((k) => !own.includes(k))];
 }
 
-export const MAX_CUSTOM_QUESTIONS = 5;
+/** Safety cap only (the stored form is size-limited); studios are advised, never stopped, past SUGGESTED_MAX_QUESTIONS. */
+export const MAX_CUSTOM_QUESTIONS = 20;
+/** Questions besides name, email and phone that we suggest at most (advice, never a limit). */
+export const SUGGESTED_MAX_QUESTIONS = 5;
 export const MAX_CUSTOM_OPTIONS = 12;
 export const MAX_LABEL_LENGTH = 120;
 export const MAX_TEXT_ANSWER = 1000;
@@ -185,6 +219,8 @@ export interface PresetSetting {
   options?: Partial<Record<string, Bilingual>>;
   /** Hint shown in the empty box (text and number questions only). */
   placeholder?: Bilingual;
+  /** The "when" question: also show a box to pick an exact date. */
+  exactDate?: boolean;
 }
 
 /** The built-in fields every enquiry form has. Name and email always stay. */
@@ -296,6 +332,7 @@ export function parseLeadFormConfig(raw: unknown): LeadFormConfig {
         ...(label ? { label } : {}),
         ...(Object.keys(options).length > 0 ? { options } : {}),
         ...(placeholder ? { placeholder } : {}),
+        ...(key === 'start_when' && value.exactDate === true ? { exactDate: true } : {}),
       };
     }
   }
@@ -357,6 +394,16 @@ export function parseLeadFormConfig(raw: unknown): LeadFormConfig {
     ...(Object.keys(builtins).length > 0 ? { builtins } : {}),
     ...(order.length > 0 ? { order } : {}),
   };
+}
+
+/**
+ * How many questions the form asks besides name, email and phone (the number the editor's
+ * advice counts against SUGGESTED_MAX_QUESTIONS): the message box when shown, the ready-made
+ * questions switched on, and the studio's own.
+ */
+export function questionCount(config: LeadFormConfig, kind: LeadFormKind): number {
+  const presets = presetKeysFor(config, kind).filter((k) => config.presets[k]?.enabled).length;
+  return (builtinSetting(config, 'message').enabled ? 1 : 0) + presets + config.custom.length;
 }
 
 /** Phone or message as the studio set it: shown and not required unless changed. */
@@ -488,7 +535,7 @@ export function formQuestions(config: LeadFormConfig, kind: LeadFormKind, classe
     out.push({
       key,
       type: def.type,
-      label: setting.label ?? def.label,
+      label: setting.label ?? presetLabel(def, kind),
       required: setting.required,
       options,
       min: def.min,
@@ -496,6 +543,10 @@ export function formQuestions(config: LeadFormConfig, kind: LeadFormKind, classe
       column: def.column,
       ...(setting.placeholder ? { placeholder: setting.placeholder } : {}),
     });
+    // "Or pick a date" straight after the easy answers, when the studio offers it. Never required.
+    if (setting.exactDate) {
+      out.push({ key: `${key}${EXACT_DATE_SUFFIX}`, type: 'date', label: EXACT_DATE_LABEL, required: false, options: [] });
+    }
   }
   for (const q of config.custom) {
     out.push({
@@ -655,7 +706,8 @@ export function leadFormIsOpen(form: { active: boolean; ends_on: string | null }
 export function questionsForForm(questions: FormQuestion[], keys: readonly string[] | null | undefined): FormQuestion[] {
   if (!keys) return questions;
   const wanted = new Set(keys);
-  return questions.filter((q) => wanted.has(q.key));
+  // A "when" question brings its exact-date box with it.
+  return questions.filter((q) => wanted.has(q.key) || (q.key.endsWith(EXACT_DATE_SUFFIX) && wanted.has(q.key.slice(0, -EXACT_DATE_SUFFIX.length))));
 }
 
 /** What /f/<slug> needs (get_named_lead_form). */

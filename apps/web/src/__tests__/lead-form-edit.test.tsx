@@ -16,6 +16,7 @@ import {
   missingBuiltins,
   orderedFields,
   parseLeadFormConfig,
+  questionCount,
   type LeadFormConfig,
 } from '@shared/index';
 
@@ -202,6 +203,8 @@ describe('Edit form', () => {
     // Name, email, phone and message each have a hint; the message box is the fourth.
     const hintEn = screen.getAllByLabelText(/settings.lead_form.placeholder English/)[3];
     fireEvent.change(hintEn, { target: { value: 'e.g. ballet for my son' } });
+    // Ticked in the ready-made list, it appears in the form list to reword.
+    fireEvent.click(screen.getByRole('checkbox', { name: "Child's name" }));
     const [childEn] = screen.getAllByLabelText(/Child's name English/);
     fireEvent.change(childEn, { target: { value: "Daughter's first name" } });
     fireEvent.click(screen.getByRole('button', { name: 'common.save' }));
@@ -334,5 +337,55 @@ describe('date answers and hint text (owner, 24 Dec 2026)', () => {
     expect(saved.custom[0].placeholder).toEqual({ en: 'e.g. nuts', he: 'e.g. nuts' });
     // Name, email and phone hints left empty are not saved.
     expect(saved.texts).toBeUndefined();
+  });
+});
+
+describe('tick list, advice and easy "when" answers (owner, 24 Dec 2026)', () => {
+  it('"when" fits how the studio works, with easy answers and an optional exact date', () => {
+    const config = parseLeadFormConfig({ presets: { start_when: { enabled: true, required: false, exactDate: true } }, custom: [] });
+    const classes = formQuestions(config, 'classes');
+    expect(classes.map((q) => [q.key, q.type])).toEqual([
+      ['start_when', 'select'],
+      ['start_when_date', 'date'],
+    ]);
+    expect(classes[0].label.en).toBe('When would you like to start?');
+    expect(classes[0].options.map((o) => o.label.en)).toEqual(['In the next month', 'In the next 3 months', 'Not sure yet']);
+    expect(formQuestions(config, 'photography')[0].label.en).toBe('When is it?');
+    expect(formQuestions(config, 'general')[0].label.en).toBe('When would you like to book?');
+    // The exact date is never required.
+    expect(classes[1].required).toBe(false);
+  });
+
+  it('counts the questions besides name, email and phone', () => {
+    const config = parseLeadFormConfig({
+      presets: { child_name: { enabled: true, required: false }, experience: { enabled: false, required: false } },
+      custom: [{ id: 'a', type: 'short_text', label: { en: 'A' }, required: false }],
+    });
+    expect(questionCount(config, 'classes')).toBe(3);
+    expect(questionCount({ ...config, builtins: { message: { enabled: false, required: false } } }, 'classes')).toBe(2);
+  });
+
+  it('only ticked ready-made questions are in the list; unticking keeps their wording', async () => {
+    h.form = { presets: { child_name: { enabled: false, required: false, label: { en: 'Daughter', he: 'הבת' } } }, custom: [] };
+    wrap(<LeadFormSettings />);
+    const tick = await screen.findByRole('checkbox', { name: 'Daughter' });
+    expect(screen.queryAllByLabelText(/Daughter English/)).toHaveLength(0);
+    fireEvent.click(tick);
+    expect(screen.getAllByLabelText(/Daughter English/)).toHaveLength(1);
+    fireEvent.click(tick);
+    fireEvent.click(screen.getByRole('button', { name: 'common.save' }));
+    await waitFor(() => expect(h.update).toHaveBeenCalledTimes(1));
+    const saved = (h.update.mock.calls[0][0] as { lead_form: LeadFormConfig }).lead_form;
+    expect(saved.presets.child_name).toEqual({ enabled: false, required: false, label: { en: 'Daughter', he: 'הבת' } });
+  });
+
+  it('the editor offers the exact date on the "when" question and saves it', async () => {
+    wrap(<LeadFormSettings />);
+    fireEvent.click(await screen.findByRole('checkbox', { name: 'When would you like to start?' }));
+    fireEvent.click(screen.getByRole('checkbox', { name: 'settings.lead_form.exact_date' }));
+    fireEvent.click(screen.getByRole('button', { name: 'common.save' }));
+    await waitFor(() => expect(h.update).toHaveBeenCalledTimes(1));
+    const saved = (h.update.mock.calls[0][0] as { lead_form: LeadFormConfig }).lead_form;
+    expect(saved.presets.start_when).toEqual({ enabled: true, required: false, exactDate: true });
   });
 });
