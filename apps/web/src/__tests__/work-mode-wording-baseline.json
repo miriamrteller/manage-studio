@@ -1,4 +1,5 @@
 {
+  "checked": "24 Dec 2026: every text below was checked. Each is shown only where it fits, or has a _general wording for the other studios.",
   "classes": [
     "auto_emails.birthday_hint",
     "auto_emails.event.birthday",
@@ -39,6 +40,8 @@
     "finance.hub.metric_outstanding",
     "finance.monthly_plan.error_no_monthly_plan",
     "finance.payments.col_engagement",
+    "finance.record_payment.amount_hint",
+    "finance.record_payment.confirm_success",
     "finance.record_payment.monthly_hint",
     "form.requirement.age_current_none",
     "form.requirement.age_hint",

@@ -19,6 +19,7 @@ import {
   type ClientFieldKey,
 } from './clientImportRows';
 import { takeClientImportFile } from './clientImportHandoff';
+import type { ImportPart } from '@/features/import/importPart';
 import {
   ClientImportService,
   ClientImportStoppedError,
@@ -58,8 +59,13 @@ function rowsNotImported(built: { problems: { rowNumber: number; code: string }[
     .map((p) => ({ row: p.rowNumber, reason: p.code }));
 }
 
-/** Import a studio's clients (and, at family studios, their students) from a spreadsheet. */
-export function ClientImport() {
+/**
+ * Import a studio's clients (and, at family studios, their students) from a spreadsheet. On its
+ * own page it does everything; the Import page shows one tab at a time ('tab') and past imports
+ * once ('extras').
+ */
+export function ClientImport({ part = { mode: 'page' } }: { part?: ImportPart } = {}) {
+  const page = part.mode === 'page';
   const { t, i18n } = useTranslation();
   const tenant = useTenant();
   const queryClient = useQueryClient();
@@ -127,7 +133,7 @@ export function ClientImport() {
     setResult(null);
   };
 
-  const handleFile = async (file: File | undefined) => {
+  const handleFile = async (file: File | undefined, tabName?: string) => {
     setReadError(null);
     setResult(null);
     if (!file) return;
@@ -144,7 +150,7 @@ export function ClientImport() {
       attempt.step('file_read', `tabs: ${sheets.length}`);
       const data = { file, sheets };
       setLoaded(data);
-      chooseSheet(data, 0);
+      chooseSheet(data, Math.max(0, sheets.findIndex((s) => s.name === tabName)));
     } catch (err) {
       const code = err instanceof SpreadsheetError ? err.code : 'unreadable';
       attempt.fail('file_read', err, t(`finance.import.error_${code}`));
@@ -154,7 +160,13 @@ export function ClientImport() {
   };
 
   // A client list first dropped on Finance > Import comes straight on here (24 Dec 2026).
+  // The Import page hands over its file and the tab to show.
   useEffect(() => {
+    if (part.mode === 'tab') {
+      void handleFile(part.file, part.tabName);
+      return;
+    }
+    if (part.mode !== 'page') return;
     const handed = takeClientImportFile();
     if (handed) void handleFile(handed);
     // eslint-disable-next-line react-hooks/exhaustive-deps -- once, on arrival
@@ -377,7 +389,9 @@ export function ClientImport() {
   const rowsLabel = (rowNumbers: number[]) => t('clients_import.rows_label', { rows: rowNumbers.join(', ') });
 
   return (
-    <div className="space-y-8 p-4">
+    <div className={page ? 'space-y-8 p-4' : 'space-y-8'}>
+      {page && (
+      <>
       <section className="space-y-2">
         <Link to="/admin/people" className="text-sm font-medium text-primary underline">
           {t('clients_import.back', { noun: labels.contact.plural })}
@@ -424,6 +438,13 @@ export function ClientImport() {
           </label>
         )}
       </section>
+      </>
+      )}
+      {part.mode === 'tab' && readError && (
+        <div className="alert-error" role="alert">
+          {readError}
+        </div>
+      )}
 
       {sheet && !result && (
         <>
@@ -696,11 +717,19 @@ export function ClientImport() {
           <Link to="/admin/people" className="text-sm font-medium text-primary underline">
             {t('clients_import.see_clients', { noun: labels.contact.plural })}
           </Link>
+          {part.mode === 'tab' && (
+            <div>
+              <Button type="button" variant="primary" size="sm" onClick={part.onDone}>
+                {t('import_page.next_tab')}
+              </Button>
+            </div>
+          )}
         </section>
       )}
 
+      {part.mode !== 'tab' && (
       <section className="space-y-3">
-        <h2 className="text-xl font-semibold">{t('finance.import.history_title')}</h2>
+        <h2 className="text-xl font-semibold">{page ? t('finance.import.history_title') : t('import_page.history_clients')}</h2>
         {batchesQuery.data && batchesQuery.data.length === 0 && (
           <p className="text-sm text-gray-600">{t('finance.import.history_empty')}</p>
         )}
@@ -725,6 +754,7 @@ export function ClientImport() {
           </ul>
         )}
       </section>
+      )}
     </div>
   );
 }

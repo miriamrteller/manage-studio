@@ -253,6 +253,7 @@ export default function AdminAppointmentsPage() {
     return (
       <>
         <RecordPaymentModal
+          forBooking
           engagementId={row.id}
           defaultAmountMinor={row.price_minor ?? undefined}
           currency={currencyOf(row.currency, tenant?.currency)}

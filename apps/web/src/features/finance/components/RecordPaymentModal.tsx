@@ -1,4 +1,5 @@
 import type { TFunction } from 'i18next';
+import { useWorkModes } from '@/hooks/useWorkModes';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { formatCurrency } from '@shared/format';
@@ -39,6 +40,11 @@ interface RecordPaymentModalProps {
    * place to record a payment must not silently go without it (the Diary did).
    */
   partChoice?: boolean;
+  /**
+   * What the payment is for, when the caller knows: a booking is never "the class price" or "the
+   * enrolment", even at a studio that teaches classes (bug 24 Dec 2026: the Diary's form said both).
+   */
+  forBooking?: boolean;
 }
 
 /**
@@ -78,8 +84,13 @@ export function RecordPaymentModal({
   defaultMethod,
   wording = 'record',
   partChoice = true,
+  forBooking = false,
 }: RecordPaymentModalProps) {
   const { t, i18n } = useTranslation();
+  // Wording for studios without classes (owner, 24 Dec 2026: no class words where there are none).
+  const { classes: teachesClasses } = useWorkModes();
+  // Class words only for a class payment at a studio that teaches classes.
+  const classes = teachesClasses && !forBooking;
   const monthly = kind === 'monthly';
   const [amountText, setAmountText] = useState(
     amountInputFromMinor(defaultAmountMinor),
@@ -120,7 +131,7 @@ export function RecordPaymentModal({
         monthly && data.period
           ? t('finance.record_payment.monthly_success', { month: formatPeriod(data.period, i18n.language) })
           : confirming
-            ? t('finance.record_payment.confirm_success')
+            ? t(classes ? 'finance.record_payment.confirm_success' : 'finance.record_payment.confirm_success_general')
             : t('finance.record_payment.success', { defaultValue: 'Payment recorded.' });
       const left = partLeftText(t, data, (minor) => formatCurrency(minor, currencyOf(currency), i18n.language), i18n.language);
       const said = left ? `${done} ${left}` : done;
@@ -176,9 +187,7 @@ export function RecordPaymentModal({
           <span id={`record-payment-amount-hint-${engagementId}`} className="mt-1 block text-xs text-muted-foreground">
             {amountMinor == null
               ? t('finance.record_payment.amount_invalid')
-              : // One wording for every kind of payment this form records: a class, a booking, a
-                // payment due (bug 24 Dec 2026: on a booking it said "Starts at the class price").
-                t('finance.record_payment.any.amount_hint')}
+              : t(classes ? 'finance.record_payment.amount_hint' : 'finance.record_payment.amount_hint_general')}
           </span>
         </label>
       )}
