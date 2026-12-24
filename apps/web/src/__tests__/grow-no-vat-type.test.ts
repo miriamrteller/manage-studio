@@ -40,7 +40,7 @@ async function sentBody(tenant: Record<string, unknown>, savedToken?: string) {
   const fetchSpy = vi.spyOn(globalThis, 'fetch').mockResolvedValue(
     new Response(JSON.stringify({ status: 1, data: { url: 'https://grow.test/pay/1' } }), { status: 200 }),
   );
-  await provider(tenant).createCharge({
+  await provider(tenant).createCharge({ lineItem: { name: 'Ballet' },
     amountMinor: 12345,
     currency: 'ILS',
     idempotencyKey: `idem-${savedToken ?? 'hosted'}-${Math.random()}`,

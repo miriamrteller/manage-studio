@@ -12,6 +12,7 @@ import { resolveEmailLanguage } from "../resolve-email-language.ts";
 import { directionOf, type Language } from "../email-dist/i18n/languages.js";
 import { copyIn } from "../email-dist/i18n/copy.js";
 import { currencyOf } from "../email-dist/currency.js";
+import { DOCUMENT_SETTING_COLUMNS, paymentDocumentWord, type ClientDocumentKind } from "./document-word.ts";
 
 export const PAYMENT_DOCUMENT_CLIENT_EMAIL_SENT = "payment_document_client_email_sent";
 export const PAYMENT_DOCUMENT_CLIENT_EMAIL_FAILED = "payment_document_client_email_failed";
@@ -90,7 +91,7 @@ export async function sendPaymentDocumentClientEmail(
   const { data: payment, error: paymentError } = await service
     .from("payments")
     .select(
-      "id, tenant_id, person_id, total_amount_minor, currency, external_document_id, external_document_number, invoice_url, payment_method, provider, paid_at, document_send_after_issue",
+      "id, tenant_id, person_id, total_amount_minor, currency, external_document_id, external_document_number, issued_document_kind, invoice_url, payment_method, provider, paid_at, document_send_after_issue",
     )
     .eq("id", params.paymentId)
     .eq("tenant_id", params.tenantId)
@@ -125,7 +126,7 @@ export async function sendPaymentDocumentClientEmail(
 
   const { data: tenant } = await service
     .from("tenants")
-    .select(`name, language_default, invoicing_provider, ypay_document_type, green_invoice_document_type, takbull_document_type, ${TENANT_SENDER_COLUMNS}`)
+    .select(`name, language_default, ${DOCUMENT_SETTING_COLUMNS}, ${TENANT_SENDER_COLUMNS}`)
     .eq("id", params.tenantId)
     .maybeSingle();
 
@@ -144,7 +145,7 @@ export async function sendPaymentDocumentClientEmail(
     personId: payment.person_id as string,
     tenantDefault: (tenant?.language_default as string | null) ?? null,
   });
-  const studioName = (tenant?.name as string | null) ?? "Manage Studio";
+  const studioName = (tenant?.name as string | null)?.trim() ?? "";
   const amount = formatCurrency(
     payment.total_amount_minor as number,
     currencyOf(payment.currency),
@@ -163,7 +164,7 @@ export async function sendPaymentDocumentClientEmail(
     docNumber,
     docUrl,
     paymentMethod: payment.payment_method as string | null,
-    documentKind: clientDocumentKind(tenant),
+    documentKind: documentKindOrNull(paymentDocumentWord(payment.issued_document_kind as string | null, tenant)),
   });
 
   try {
@@ -212,42 +213,16 @@ export interface ClientDocumentEmailInput {
   docUrl: string;
   paymentMethod: string | null;
   /**
-   * What the provider issued, when we know it. Only affects wording; null = a neutral
-   * "document" label. Never inferred from the studio's business status.
+   * What the provider issued, when we know it (paymentDocumentWord). Only affects wording;
+   * null = a neutral "document" label. Never inferred from the studio's business status.
    */
   documentKind: ClientDocumentKind | null;
 }
 
-export type ClientDocumentKind = "receipt" | "invoice_receipt";
+export { clientDocumentKind, type ClientDocumentKind } from "./document-word.ts";
 
-/**
- * The document the studio's invoicing provider issues, as far as we know it: YPay and
- * Green Invoice issue the type set in Settings (tenants.ypay_document_type: 108 receipt /
- * 109 invoice-receipt; tenants.green_invoice_document_type: 400 receipt / 320
- * invoice-receipt). Other providers decide from the owner's own account and do not tell us
- * the kind, so the email uses a neutral label.
- */
-export function clientDocumentKind(
-  tenant:
-    | {
-      invoicing_provider?: unknown;
-      ypay_document_type?: unknown;
-      green_invoice_document_type?: unknown;
-      takbull_document_type?: unknown;
-    }
-    | null
-    | undefined,
-): ClientDocumentKind | null {
-  if (tenant?.invoicing_provider === "ypay") {
-    return Number(tenant.ypay_document_type) === 108 ? "receipt" : "invoice_receipt";
-  }
-  if (tenant?.invoicing_provider === "green_invoice") {
-    return Number(tenant.green_invoice_document_type) === 400 ? "receipt" : "invoice_receipt";
-  }
-  if (tenant?.invoicing_provider === "takbull") {
-    return Number(tenant.takbull_document_type) === 400 ? "receipt" : "invoice_receipt";
-  }
-  return null;
+function documentKindOrNull(word: string): ClientDocumentKind | null {
+  return word === "receipt" || word === "invoice_receipt" ? word : null;
 }
 
 const METHODS_WITH_TEXT = new Set(["cash", "bank_transfer", "bit"]);
@@ -269,7 +244,7 @@ export function renderClientDocumentEmail(input: ClientDocumentEmailInput): { su
   const docLine = t(`payment_document.doc_line_${kind}`, { doc: docLabel, number: escapeHtml(input.docNumber) });
   const linkText = t(`payment_document.open_${kind}`);
   const noLink = t("payment_document.no_link");
-  const subject = `${input.studioName}: ${docLabel} ${input.docNumber}`;
+  const subject = [input.studioName, `${docLabel} ${input.docNumber}`].filter(Boolean).join(": ");
 
   const html = `
     <div dir="${directionOf(input.language)}" lang="${input.language}" style="font-family: Arial, Helvetica, sans-serif; font-size: 15px; line-height: 1.5; color: #1f2937;">

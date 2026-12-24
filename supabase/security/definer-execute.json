@@ -131,6 +131,7 @@
       "my_login_has_password",
       "my_studio_subscription",
       "name_client_import_batch",
+      "name_finance_import_batch",
       "pay_through_engagement_id",
       "pick_active_consent_template",
       "place_shop_order",

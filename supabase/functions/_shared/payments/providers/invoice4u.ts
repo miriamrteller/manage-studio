@@ -12,6 +12,7 @@ import type { ChargeParams, ChargeResult, PaymentEvent, PaymentProvider } from "
 import { getEnv } from "../../edge-runtime/env.ts";
 import { ManualRefundRequiredError } from "../refund-errors.ts";
 import { minorToMajor } from "../../email-dist/money.js";
+import { tenantBaseUrlFor } from "../../tenant-url.ts";
 
 /**
  * Invoice4U payment adapter — live (U2b).
@@ -43,12 +44,9 @@ function resolveNotifyUrl(): string {
   return `${supabaseUrl.replace(/\/+$/, "")}/functions/v1/handle-payment-event`;
 }
 
-function resolveReturnUrl(): string {
-  const appUrl = Deno.env.get("APP_URL")?.trim();
-  if (!appUrl) {
-    throw new Error("APP_URL is not set — required for the Invoice4U ReturnUrl");
-  }
-  return `${appUrl.replace(/\/+$/, "")}/enrol/complete`;
+/** Back to the client's own studio address after paying, never the platform's. */
+async function resolveReturnUrl(service: SupabaseClient, tenantId: string): Promise<string> {
+  return `${await tenantBaseUrlFor(service, tenantId)}/enrol/complete`;
 }
 
 export class Invoice4uPaymentProvider implements PaymentProvider {
@@ -119,7 +117,7 @@ export class Invoice4uPaymentProvider implements PaymentProvider {
         Currency: params.currency,
         OrderIdClientUsage: orderId,
         CallBackUrl: resolveNotifyUrl(),
-        ReturnUrl: resolveReturnUrl(),
+        ReturnUrl: await resolveReturnUrl(this.service, metadata.tenant_id),
         // Capture a reusable token alongside the charge so renewals (U4-live) do not
         // need the customer present again.
         AddTokenAndCharge: true,
