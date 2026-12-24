@@ -11,6 +11,7 @@
  * - what is left of a month (or of the term) paid in parts (owner, 17 Dec 2026).
  */
 
+import { studioDate } from './studioTime.js';
 import { isCollectable } from './jobPaymentRequestState.js';
 
 export type OwedKind = 'request' | 'class_place' | 'monthly_failed' | 'month_part';
@@ -137,7 +138,7 @@ const COUNTED_STATUSES = new Set(['active', 'pending_waiver', 'pending_payment',
  * due on 20 Dec showed "since 24 Dec" after one reminder, so "Oldest first" sorted it wrongly).
  */
 export function requestOwedSince(r: Pick<OwedRequestRow, 'due_date' | 'created_at'>): string {
-  const asked = r.created_at.slice(0, 10);
+  const asked = studioDate(new Date(r.created_at));
   return r.due_date && r.due_date.slice(0, 10) < asked ? r.due_date.slice(0, 10) : r.created_at;
 }
 

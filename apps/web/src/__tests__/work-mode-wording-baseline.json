@@ -39,8 +39,6 @@
     "finance.hub.metric_outstanding",
     "finance.monthly_plan.error_no_monthly_plan",
     "finance.payments.col_engagement",
-    "finance.record_payment.amount_hint",
-    "finance.record_payment.confirm_success",
     "finance.record_payment.monthly_hint",
     "form.requirement.age_current_none",
     "form.requirement.age_hint",

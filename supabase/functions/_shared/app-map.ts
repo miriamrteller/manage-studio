@@ -619,19 +619,15 @@ export const APP_PAGES: Record<string, AppPage> = {
      "… is still to pay for this booking, due on the day. It stays under Owes.",
      "… is still to pay for …. It stays under Owes.",
      "Payment recorded for ….",
-     "Payment confirmed. The enrolment is confirmed.",
      "Record a monthly payment",
-     "This pays the next month due on the enrolment's monthly plan. Record again to pay a further month ahead.",
-     "Starts at the class price. Change it if a different amount was paid."
+     "This pays the next month due on the enrolment's monthly plan. Record again to pay a further month ahead."
     ],
     "he": [
      "נותרו לתשלום … על התור הזה, ביום התור. הסכום נשאר ב\"חייבים\".",
      "נותרו לתשלום … עבור …. הסכום נשאר ב\"חייבים\".",
      "התשלום נרשם עבור ….",
-     "התשלום אושר וההרשמה אושרה.",
      "רישום תשלום חודשי",
-     "התשלום נרשם לחודש הבא שמגיע לתשלום בתוכנית החודשית של ההרשמה. רישום נוסף משלם חודש נוסף מראש.",
-     "מתחיל במחיר השיעור. אפשר לשנות אם שולם סכום אחר."
+     "התשלום נרשם לחודש הבא שמגיע לתשלום בתוכנית החודשית של ההרשמה. רישום נוסף משלם חודש נוסף מראש."
     ]
    },
    {
@@ -1077,21 +1073,19 @@ export const APP_PAGES: Record<string, AppPage> = {
      "… is still to pay for this booking, due on the day. It stays under Owes.",
      "… is still to pay for …. It stays under Owes.",
      "Payment recorded for ….",
-     "Payment confirmed. The enrolment is confirmed.",
      "Record a monthly payment",
      "This pays the next month due on the enrolment's monthly plan. Record again to pay a further month ahead.",
      "Enter an amount above zero, for example 350 or 350.50.",
-     "Starts at the class price. Change it if a different amount was paid."
+     "Starts at the price of what it's for. Change it if a different amount was paid."
     ],
     "he": [
      "נותרו לתשלום … על התור הזה, ביום התור. הסכום נשאר ב\"חייבים\".",
      "נותרו לתשלום … עבור …. הסכום נשאר ב\"חייבים\".",
      "התשלום נרשם עבור ….",
-     "התשלום אושר וההרשמה אושרה.",
      "רישום תשלום חודשי",
      "התשלום נרשם לחודש הבא שמגיע לתשלום בתוכנית החודשית של ההרשמה. רישום נוסף משלם חודש נוסף מראש.",
      "יש להזין סכום גדול מאפס, למשל 350 או 350.50.",
-     "מתחיל במחיר השיעור. אפשר לשנות אם שולם סכום אחר."
+     "מתחיל במחיר של מה שבחרתם. שנו אם שולם סכום אחר."
     ]
    },
    {
@@ -1696,7 +1690,6 @@ export const APP_PAGES: Record<string, AppPage> = {
      "What it's for",
      "Their open items",
      "What you sell",
-     "Starts at the price of what it's for. Change it if a different amount was paid.",
      "Date paid",
      "What it's for (optional)",
      "Choose who paid, or add someone not in the list."
@@ -1715,7 +1708,6 @@ export const APP_PAGES: Record<string, AppPage> = {
      "עבור מה",
      "פריטים פתוחים שלהם",
      "מה שאתם מוכרים",
-     "מתחיל במחיר של מה שבחרתם. שנו אם שולם סכום אחר.",
      "תאריך התשלום",
      "עבור מה (לא חובה)",
      "בחרו מי שילם, או הוסיפו מישהו שלא ברשימה."
@@ -3721,19 +3713,15 @@ export const APP_PAGES: Record<string, AppPage> = {
      "… is still to pay for this booking, due on the day. It stays under Owes.",
      "… is still to pay for …. It stays under Owes.",
      "Payment recorded for ….",
-     "Payment confirmed. The enrolment is confirmed.",
      "Record a monthly payment",
-     "This pays the next month due on the enrolment's monthly plan. Record again to pay a further month ahead.",
-     "Starts at the class price. Change it if a different amount was paid."
+     "This pays the next month due on the enrolment's monthly plan. Record again to pay a further month ahead."
     ],
     "he": [
      "נותרו לתשלום … על התור הזה, ביום התור. הסכום נשאר ב\"חייבים\".",
      "נותרו לתשלום … עבור …. הסכום נשאר ב\"חייבים\".",
      "התשלום נרשם עבור ….",
-     "התשלום אושר וההרשמה אושרה.",
      "רישום תשלום חודשי",
-     "התשלום נרשם לחודש הבא שמגיע לתשלום בתוכנית החודשית של ההרשמה. רישום נוסף משלם חודש נוסף מראש.",
-     "מתחיל במחיר השיעור. אפשר לשנות אם שולם סכום אחר."
+     "התשלום נרשם לחודש הבא שמגיע לתשלום בתוכנית החודשית של ההרשמה. רישום נוסף משלם חודש נוסף מראש."
     ]
    },
    {
@@ -4196,19 +4184,15 @@ export const APP_PAGES: Record<string, AppPage> = {
      "… is still to pay for this booking, due on the day. It stays under Owes.",
      "… is still to pay for …. It stays under Owes.",
      "Payment recorded for ….",
-     "Payment confirmed. The enrolment is confirmed.",
      "Record a monthly payment",
-     "This pays the next month due on the enrolment's monthly plan. Record again to pay a further month ahead.",
-     "Starts at the class price. Change it if a different amount was paid."
+     "This pays the next month due on the enrolment's monthly plan. Record again to pay a further month ahead."
     ],
     "he": [
      "נותרו לתשלום … על התור הזה, ביום התור. הסכום נשאר ב\"חייבים\".",
      "נותרו לתשלום … עבור …. הסכום נשאר ב\"חייבים\".",
      "התשלום נרשם עבור ….",
-     "התשלום אושר וההרשמה אושרה.",
      "רישום תשלום חודשי",
-     "התשלום נרשם לחודש הבא שמגיע לתשלום בתוכנית החודשית של ההרשמה. רישום נוסף משלם חודש נוסף מראש.",
-     "מתחיל במחיר השיעור. אפשר לשנות אם שולם סכום אחר."
+     "התשלום נרשם לחודש הבא שמגיע לתשלום בתוכנית החודשית של ההרשמה. רישום נוסף משלם חודש נוסף מראש."
     ]
    },
    {
@@ -4908,19 +4892,15 @@ export const APP_PAGES: Record<string, AppPage> = {
      "… is still to pay for this booking, due on the day. It stays under Owes.",
      "… is still to pay for …. It stays under Owes.",
      "Payment recorded for ….",
-     "Payment confirmed. The enrolment is confirmed.",
      "Record a monthly payment",
-     "This pays the next month due on the enrolment's monthly plan. Record again to pay a further month ahead.",
-     "Starts at the class price. Change it if a different amount was paid."
+     "This pays the next month due on the enrolment's monthly plan. Record again to pay a further month ahead."
     ],
     "he": [
      "נותרו לתשלום … על התור הזה, ביום התור. הסכום נשאר ב\"חייבים\".",
      "נותרו לתשלום … עבור …. הסכום נשאר ב\"חייבים\".",
      "התשלום נרשם עבור ….",
-     "התשלום אושר וההרשמה אושרה.",
      "רישום תשלום חודשי",
-     "התשלום נרשם לחודש הבא שמגיע לתשלום בתוכנית החודשית של ההרשמה. רישום נוסף משלם חודש נוסף מראש.",
-     "מתחיל במחיר השיעור. אפשר לשנות אם שולם סכום אחר."
+     "התשלום נרשם לחודש הבא שמגיע לתשלום בתוכנית החודשית של ההרשמה. רישום נוסף משלם חודש נוסף מראש."
     ]
    },
    {
@@ -7008,19 +6988,15 @@ export const APP_PAGES: Record<string, AppPage> = {
      "… is still to pay for this booking, due on the day. It stays under Owes.",
      "… is still to pay for …. It stays under Owes.",
      "Payment recorded for ….",
-     "Payment confirmed. The enrolment is confirmed.",
      "Record a monthly payment",
-     "This pays the next month due on the enrolment's monthly plan. Record again to pay a further month ahead.",
-     "Starts at the class price. Change it if a different amount was paid."
+     "This pays the next month due on the enrolment's monthly plan. Record again to pay a further month ahead."
     ],
     "he": [
      "נותרו לתשלום … על התור הזה, ביום התור. הסכום נשאר ב\"חייבים\".",
      "נותרו לתשלום … עבור …. הסכום נשאר ב\"חייבים\".",
      "התשלום נרשם עבור ….",
-     "התשלום אושר וההרשמה אושרה.",
      "רישום תשלום חודשי",
-     "התשלום נרשם לחודש הבא שמגיע לתשלום בתוכנית החודשית של ההרשמה. רישום נוסף משלם חודש נוסף מראש.",
-     "מתחיל במחיר השיעור. אפשר לשנות אם שולם סכום אחר."
+     "התשלום נרשם לחודש הבא שמגיע לתשלום בתוכנית החודשית של ההרשמה. רישום נוסף משלם חודש נוסף מראש."
     ]
    },
    {
@@ -14684,7 +14660,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "Record a monthly payment",
      "This pays the next month due on the enrolment's monthly plan. Record again to pay a further month ahead.",
      "Enter an amount above zero, for example 350 or 350.50.",
-     "Starts at the class price. Change it if a different amount was paid."
+     "Starts at the price of what it's for. Change it if a different amount was paid."
     ],
     "he": [
      "נותרו לתשלום … על התור הזה, ביום התור. הסכום נשאר ב\"חייבים\".",
@@ -14693,7 +14669,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "רישום תשלום חודשי",
      "התשלום נרשם לחודש הבא שמגיע לתשלום בתוכנית החודשית של ההרשמה. רישום נוסף משלם חודש נוסף מראש.",
      "יש להזין סכום גדול מאפס, למשל 350 או 350.50.",
-     "מתחיל במחיר השיעור. אפשר לשנות אם שולם סכום אחר."
+     "מתחיל במחיר של מה שבחרתם. שנו אם שולם סכום אחר."
     ]
    },
    {
