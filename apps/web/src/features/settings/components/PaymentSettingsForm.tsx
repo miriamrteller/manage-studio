@@ -41,9 +41,9 @@ export function PaymentSettingsForm() {
   const { classes } = useWorkModes();
   return (
     <div className="space-y-8">
-      <PlatformPlanSection />
       {/* "How clients can pay you" first: it is what studios come here for (easy-to-find audit, 24 Dec 2026). */}
       <PayWaysSetting />
+      <PlatformPlanSection />
       <PaymentSettingsBody />
       <CardPaymentsSettingsCard />
       {classes && <TermPricingSetting />}
