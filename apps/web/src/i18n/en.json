@@ -6748,6 +6748,10 @@
         "title": "Payment screenshots sent by email",
         "body": "A reply to a payment email with a screenshot is saved on that payment, ready to confirm. Got one on WhatsApp? Forward it to your payments address.",
         "action": "Replies to payment emails now reach your inbox through OpalSwift (\"name via OpalSwift\"). Pressing Reply still answers the client. An inbox rule that sorts mail by the client's address won't catch these, but a rule on the subject will."
+      },
+      "saved_sheets": {
+        "title": "Your spreadsheets are kept for re-use",
+        "body": "Every sheet you import is kept privately for 30 days. Import it again, replace it or delete it from the import page."
       }
     }
   },
@@ -7081,5 +7085,29 @@
     "made_not_emailed": "Payment request made, but the email couldn't go. Send them the link below.",
     "after_hint": "It's in Owed to you, and reminders go by themselves.",
     "whatsapp": "Hi, this is {{studio}}. Here is your secure link to pay for {{what}}: {{url}}"
+  },
+  "saved_sheets": {
+    "title": "Your saved sheets",
+    "keep": "Only your studio's admins can open these. Each is deleted {{days}} days after it was last used.",
+    "upload_note": "We keep a private copy for {{days}} days so you can use it again.",
+    "uploaded": "Uploaded {{date}}",
+    "deletes_on": "Deleted on {{date}} unless you use it again",
+    "status_new": "Not imported yet.",
+    "status_stopped": "Not imported yet: the import stopped.",
+    "status_done": "Imported.",
+    "status_done_count": "Imported {{added}} of {{total}}.",
+    "replaced": "Replaced with a newer version on {{date}}. Press Import again to bring it in. Nothing already imported changes.",
+    "import_again": "Import again",
+    "replace": "Replace",
+    "download": "Download",
+    "delete": "Delete",
+    "delete_title": "Delete {{name}}?",
+    "delete_body": "The file goes for good. Clients and payments you already imported stay.",
+    "delete_confirm": "Delete sheet",
+    "cancel": "Cancel",
+    "replaced_done": "Replaced. Press Import again to bring in the new version.",
+    "deleted_done": "Sheet deleted.",
+    "save_failed": "We couldn't keep a copy of this sheet, but you can still import it.",
+    "open_failed": "We couldn't open this sheet. Try again in a moment."
   }
 }

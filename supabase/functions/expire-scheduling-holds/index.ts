@@ -20,6 +20,8 @@
  *      payment page where Bit / bank transfer was on offer (_shared/pay-direct/reminders.ts).
  *   7. Replies to payment emails that couldn't be passed on to the studio yet: try again
  *      (_shared/email-reply/relay.ts).
+ *   8. Once an hour: delete saved import sheets not used for 30 days, and files left with no
+ *      sheet behind them (_shared/saved-sheets/cleanup.ts).
  *
  * Security: invoked via pg_cron net.http_post with x-cron-secret header.
  * Refuses every request when CRON_SECRET is not set.
@@ -29,6 +31,7 @@ import { jsonResponse, internalError } from "../_shared/edge-runtime/cors.ts";
 import { remindPhotoOrderProofs } from "../_shared/photo-shop/emails.ts";
 import { remindClientPaymentProofs } from "../_shared/pay-direct/reminders.ts";
 import { retryKeptRelays } from "../_shared/email-reply/relay.ts";
+import { cleanUpSavedSheets, savedSheetsCleanupDue } from "../_shared/saved-sheets/cleanup.ts";
 import { rejectUnlessCron } from "../_shared/edge-runtime/cron-auth.ts";
 import { createServiceClient } from "../_shared/edge-runtime/supabase.ts";
 import { resolveTenantSender, TENANT_SENDER_COLUMNS, type TenantSenderInput } from "../_shared/notification-from.ts";
@@ -303,5 +306,19 @@ Deno.serve(withMonitoring("expire-scheduling-holds", async (req) => {
     console.error("[expire-scheduling-holds] passing on kept replies failed", String(e));
   }
 
-  return jsonResponse({ ok: true, remindersSent, expired, bookingsKept, shopOrdersReleased, proofRemindersSent, repliesPassedOn });
+  // 8. Saved import sheets (owner, 24 Dec 2026): kept 30 days after last use, then deleted.
+  let savedSheetsRemoved = 0;
+  if (savedSheetsCleanupDue(new Date())) {
+    try {
+      const removed = await cleanUpSavedSheets(service);
+      savedSheetsRemoved = removed.sheets;
+    } catch (e) {
+      console.error("[expire-scheduling-holds] saved sheets clean-up failed", String(e));
+    }
+  }
+
+  return jsonResponse({
+    ok: true, remindersSent, expired, bookingsKept, shopOrdersReleased, proofRemindersSent, repliesPassedOn,
+    savedSheetsRemoved,
+  });
 }));
