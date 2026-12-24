@@ -3260,7 +3260,11 @@ export const APP_PAGES: Record<string, AppPage> = {
      "Send receipt",
      "Receipt …",
      "receipt on its way",
-     "receipt …"
+     "receipt …",
+     "Client for …",
+     "No client",
+     "Couldn't save the client. Please try again.",
+     "Client"
     ],
     "he": [
      "שליחת קבלות על תשלומים מיובאים",
@@ -3276,7 +3280,11 @@ export const APP_PAGES: Record<string, AppPage> = {
      "מייל לשליחת הקבלה",
      "שליחת קבלה",
      "קבלה …",
-     "הקבלה בדרך"
+     "הקבלה בדרך",
+     "הלקוח של …",
+     "בלי לקוח",
+     "לא הצלחנו לשמור את הלקוח. אפשר לנסות שוב.",
+     "לקוח"
     ]
    }
   ]
@@ -5272,7 +5280,8 @@ export const APP_PAGES: Record<string, AppPage> = {
      "No billing account linked to any enrolment",
      "Payment history",
      "No payments yet.",
-     "Refund"
+     "Refund",
+     "From your spreadsheet"
     ],
     "he": [
      "מבוגר",
@@ -5310,7 +5319,8 @@ export const APP_PAGES: Record<string, AppPage> = {
      "אין חשבון חיוב מקושר לרישומים",
      "היסטוריית תשלומים",
      "אין תשלומים עדיין.",
-     "החזר"
+     "החזר",
+     "מהגיליון שלך"
     ]
    },
    {

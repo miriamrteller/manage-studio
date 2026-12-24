@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
@@ -17,6 +17,7 @@ import {
   type ClientColumn,
   type ClientFieldKey,
 } from './clientImportRows';
+import { takeClientImportFile } from './clientImportHandoff';
 import { ClientImportService, type ClientImportResult, type ClientMatch } from './clientImportService';
 import { SmugMugService } from '@/features/settings/services/smugmugService';
 import { planGalleryLinks, previewGalleries, type GalleryLinkPlan } from './galleryLinks';
@@ -111,6 +112,13 @@ export function ClientImport() {
       setLoaded(null);
     }
   };
+
+  // A client list first dropped on Finance > Import comes straight on here (24 Dec 2026).
+  useEffect(() => {
+    const handed = takeClientImportFile();
+    if (handed) void handleFile(handed);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- once, on arrival
+  }, []);
 
   const dateCols = columns.filter((c) => c.field === 'student_dob' || c.field === 'shoot_date').map((c) => c.index);
   const showDateOrder = !!sheet && dateCols.some((col) => hasAmbiguousDates(sheet.rows, headerRow, col));
