@@ -3,13 +3,14 @@
  * /enrol/return/:engagementId. A guest's enrolment link token is kept in this tab's
  * sessionStorage for the return, so it is never put in a URL sent to YPay.
  */
+import { sessionStore } from '@/lib/browserStorage';
 
 const tokenKey = (engagementId: string) => `ypayReturnToken:${engagementId}`;
 
 export function rememberYpayReturnToken(engagementId: string, token: string | undefined): void {
   try {
-    if (token) sessionStorage.setItem(tokenKey(engagementId), token);
-    else sessionStorage.removeItem(tokenKey(engagementId));
+    if (token) sessionStore.setItem(tokenKey(engagementId), token);
+    else sessionStore.removeItem(tokenKey(engagementId));
   } catch {
     // Storage blocked: the return page falls back to the signed-in session.
   }
@@ -17,7 +18,7 @@ export function rememberYpayReturnToken(engagementId: string, token: string | un
 
 export function readYpayReturnToken(engagementId: string): string | null {
   try {
-    return sessionStorage.getItem(tokenKey(engagementId));
+    return sessionStore.getItem(tokenKey(engagementId));
   } catch {
     return null;
   }

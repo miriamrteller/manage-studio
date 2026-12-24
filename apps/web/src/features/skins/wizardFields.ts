@@ -2,6 +2,7 @@ import { useContext } from 'react';
 import { UNSAFE_LocationContext } from 'react-router-dom';
 import { skinForMarketingPage, skinHint, skinName, type Skin } from '@shared/index';
 import { INITIAL_FORM, VERTICALS } from '@/features/platform/lib/studioSetupForm';
+import { localStore } from '@/lib/browserStorage';
 
 export interface FieldOption {
   id: string;
@@ -38,7 +39,7 @@ export function rememberSignupField(search: string): void {
   const value = params.get('field') ? `field=${params.get('field')}` : params.get('from') ? `from=${params.get('from')}` : null;
   if (!value) return;
   try {
-    localStorage.setItem(SIGNUP_FIELD_KEY, value);
+    localStore.setItem(SIGNUP_FIELD_KEY, value);
   } catch {
     // Storage blocked: the link still works when the wizard opens on the same page.
   }
@@ -49,8 +50,8 @@ export function signupFieldSearch(search: string): string {
   const params = new URLSearchParams(search);
   if (params.get('field') || params.get('from')) return search;
   try {
-    const remembered = localStorage.getItem(SIGNUP_FIELD_KEY);
-    localStorage.removeItem(SIGNUP_FIELD_KEY);
+    const remembered = localStore.getItem(SIGNUP_FIELD_KEY);
+    localStore.removeItem(SIGNUP_FIELD_KEY);
     return remembered ? `?${remembered}` : '';
   } catch {
     return '';
