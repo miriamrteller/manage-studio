@@ -1,14 +1,22 @@
 name: Sentry → GitHub issues
 
 # Opens one GitHub issue per new Sentry error or "Report a problem" message, so an
-# agent session can be pointed at it. Instant alerts come from Sentry's own email;
-# this job is for triage, so it runs every 3 hours in Israeli daytime to stay well
-# inside the free Actions minutes: 05:17, 08:17, 11:17, 14:17, 17:17, 20:17 UTC =
-# 07:17–22:17 Israel winter time (08:17–23:17 in summer, IDT). Run it by hand from the Actions tab
+# agent session can be pointed at it, and keeps those issues up to date (last seen,
+# events, latest release; reopens one that comes back on a release with its fix).
+# Instant alerts come from Sentry's own email; this job is for triage.
+#
+# Every hour at :41. It used to run every 3 hours at :17, but GitHub delays scheduled
+# runs under load and drops some ("High load times include the start of every hour. If
+# the load is sufficiently high enough, some queued jobs may be dropped", GitHub docs,
+# events-that-trigger-workflows#schedule): on 24 Dec (UTC) runs started only at 00:16
+# and 12:23, hours late, and the other four were dropped, so a Sentry issue first seen
+# at 13:18 still had no GitHub issue at 20:00. Hourly at an
+# off minute gives it many chances. Free: standard GitHub-hosted runners cost nothing in
+# public repositories (GitHub Actions billing docs). Run it by hand from the Actions tab
 # any time. Does nothing until the SENTRY_* secret and variables are set.
 on:
   schedule:
-    - cron: '17 5-20/3 * * *'
+    - cron: '41 * * * *'
   workflow_dispatch:
 
 permissions:
@@ -31,7 +39,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - name: Open issues for new Sentry issues
+      - name: Open issues for new Sentry issues, refresh the ones already open
         env:
           SENTRY_AUTH_TOKEN: ${{ secrets.SENTRY_AUTH_TOKEN }}
           SENTRY_ORG: ${{ vars.SENTRY_ORG }}

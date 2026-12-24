@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 // @ts-expect-error plain .mjs script without types
-import { buildIssue, main, MARKER, neutralise } from '../../../../scripts/sentry-to-github.mjs';
+import { buildIssue, factOf, main, MARKER, neutralise, refreshFacts, releaseOf, shouldReopen } from '../../../../scripts/sentry-to-github.mjs';
 
 const SHA = 'b1ea1748c2f0d1e2a3b4c5d6e7f8091a2b3c4d5e';
 
@@ -91,6 +91,97 @@ describe('main', () => {
     vi.spyOn(console, 'log').mockImplementation(() => {});
     await expect(main({})).resolves.toBe(0);
     expect(fetchSpy).not.toHaveBeenCalled();
+    vi.restoreAllMocks();
+  });
+});
+
+/**
+ * 24 Dec 2026: the sync only opened issues for new Sentry issues, so an issue it had opened
+ * kept its first numbers for ever. Whether a fixed bug came back could not be read from GitHub.
+ */
+describe('keeping opened issues up to date', () => {
+  const body = buildIssue(issue, event, 'o/r').body;
+
+  it('refreshes events, last seen and latest release, and changes nothing else', () => {
+    const later = { ...issue, count: '7', userCount: 3, lastSeen: '2026-11-02T09:00:00Z' };
+    const NEW = 'c0ffee1748c2f0d1e2a3b4c5d6e7f8091a2b3c4d';
+    const out = refreshFacts(body, later, NEW, 'o/r');
+    expect(factOf(out, 'Events / users')).toBe('7 / 3');
+    expect(factOf(out, 'Last seen')).toBe('2026-11-02T09:00:00Z');
+    expect(factOf(out, 'Latest release')).toContain(`https://github.com/o/r/commit/${NEW}`);
+    expect(factOf(out, 'First seen')).toBe(issue.firstSeen);
+    expect(factOf(out, 'Release')).toContain(SHA);
+    expect(out.split('\n').filter((l) => !/^\| (Events \/ users|Last seen|Latest release) \|/.test(l))).toEqual(
+      body.split('\n').filter((l) => !/^\| (Events \/ users|Last seen) \|/.test(l)),
+    );
+    // Latest release goes inside the facts table, not after the text below it.
+    const lines = out.split('\n');
+    expect(lines[lines.findIndex((l) => l.startsWith('| Latest release |')) + 1]).toBe('');
+  });
+
+  it('a second refresh replaces the rows instead of adding more', () => {
+    const once = refreshFacts(body, issue, SHA, 'o/r');
+    const twice = refreshFacts(once, { ...issue, lastSeen: '2026-11-03T00:00:00Z' }, SHA, 'o/r');
+    expect(twice.split('\n').filter((l) => l.startsWith('| Latest release |'))).toHaveLength(1);
+    expect(twice.split('\n').filter((l) => l.startsWith('| Last seen |'))).toHaveLength(1);
+  });
+
+  it('writes no event message or typed text', () => {
+    const out = refreshFacts(body, { ...issue, title: 'Error for ruth@example.com', count: '2' }, '', 'o/r');
+    expect(out).not.toContain('ruth@example.com');
+    expect(factOf(out, 'Latest release')).toBe('no release sha');
+  });
+
+  it('reopens only when it happened after closing, on a release that has the fix', async () => {
+    const yes = async () => true;
+    const no = async () => false;
+    const closedAt = '2026-12-24T13:00:00Z';
+    const base = { closedAt, release: SHA, fixSha: 'f1x', includesFix: yes };
+    expect(await shouldReopen({ ...base, lastSeen: '2026-12-24T10:45:16Z' })).toBe(false);
+    expect(await shouldReopen({ ...base, lastSeen: '2026-12-24T15:00:00Z' })).toBe(true);
+    expect(await shouldReopen({ ...base, lastSeen: '2026-12-24T15:00:00Z', includesFix: no })).toBe(false);
+    expect(await shouldReopen({ ...base, lastSeen: '2026-12-24T15:00:00Z', release: '' })).toBe(false);
+    expect(await shouldReopen({ ...base, lastSeen: '2026-12-24T15:00:00Z', fixSha: '' })).toBe(true);
+  });
+
+  it('reads the release sha of an event', () => {
+    expect(releaseOf(event)).toBe(SHA);
+    expect(releaseOf({ tags: [{ key: 'release', value: 'not-a-sha' }] })).toBe('');
+    expect(releaseOf(null)).toBe('');
+  });
+});
+
+describe('main refreshes and reopens', () => {
+  it('a closed issue that came back on a release with its fix is refreshed, reopened and commented', async () => {
+    const FIX = 'f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1';
+    const NEW = 'c0ffee1748c2f0d1e2a3b4c5d6e7f8091a2b3c4d';
+    const sentryIssue = { ...issue, count: '2', userCount: 2, lastSeen: '2026-12-24T15:00:00Z' };
+    const ghBody = buildIssue(issue, event, 'o/r').body;
+    const calls: { method: string; url: string; body?: string }[] = [];
+    const json = (data: unknown) => new Response(JSON.stringify(data), { status: 200 });
+    vi.spyOn(console, 'log').mockImplementation(() => {});
+    vi.spyOn(globalThis, 'fetch').mockImplementation(async (input, init) => {
+      const url = String(input);
+      calls.push({ method: init?.method ?? 'GET', url, body: init?.body as string | undefined });
+      if (url.includes('/projects/') && url.includes('/issues/')) return json([sentryIssue]);
+      if (url.includes('/events/latest/')) return json({ tags: [{ key: 'release', value: NEW }] });
+      if (url.includes('/labels/')) return json({});
+      if (url.includes('/issues?labels=sentry')) {
+        return json([{ number: 845, state: 'closed', closed_at: '2026-12-24T13:00:00Z', body: ghBody }]);
+      }
+      if (url.endsWith('/issues/845/events?per_page=100')) return json([{ event: 'closed', commit_id: FIX }]);
+      if (url.includes(`/compare/${FIX}...${NEW}`)) return json({ status: 'ahead' });
+      return json({});
+    });
+    await expect(
+      main({ SENTRY_AUTH_TOKEN: 't', SENTRY_ORG: 'o', SENTRY_PROJECT: 'p', GITHUB_TOKEN: 'g', GITHUB_REPOSITORY: 'o/r' }),
+    ).resolves.toBe(0);
+    const patches = calls.filter((c) => c.method === 'PATCH');
+    expect(patches[0].body).toContain('2026-12-24T15:00:00Z');
+    expect(patches[1].body).toBe(JSON.stringify({ state: 'open' }));
+    const comment = calls.find((c) => c.method === 'POST' && c.url.endsWith('/issues/845/comments'));
+    expect(comment?.body).toContain('c0ffee1748c2');
+    expect(calls.some((c) => c.method === 'POST' && c.url.endsWith('/repos/o/r/issues'))).toBe(false);
     vi.restoreAllMocks();
   });
 });
