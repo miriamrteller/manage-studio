@@ -40,10 +40,10 @@ export const PROOF_MAX_BYTES = 5 * 1024 * 1024;
  * - the short side is kept up to 1600px (every phone screenshot keeps its full width; a 4K or
  *   5K computer screen comes down to 1600px tall, still sharp text);
  * - a long scrolling screenshot keeps its width until it passes 16 million pixels in all, the
- *   most a phone browser can redraw, and only then is made narrower.
+ *   most a phone browser can redraw (MAX_DRAW_PIXELS in apps/web/src/lib/shrinkImage.ts), and
+ *   only then is made narrower.
  */
 export const PROOF_MAX_SHORT_SIDE = 1600;
-export const PROOF_MAX_PIXELS = 16_000_000;
 /** A screenshot this small that already fits PROOF_MAX_SIDE is sent as it is. */
 export const PROOF_KEEP_BELOW_BYTES = 1_500_000;
 export const PROOF_IMAGE_TYPES = ['image/png', 'image/jpeg', 'image/webp'] as const;

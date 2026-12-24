@@ -55,9 +55,9 @@ describe('createCharge with Bit', () => {
     const { client } = seed();
     const api = new MockTakbullApi();
     const provider = new TakbullPaymentProvider(client as never, async () => api);
-    const phone = await provider.createCharge({ amountMinor: 30000, currency: 'ILS', idempotencyKey: 'k', metadata, payWith: 'bit', isMobile: true });
+    const phone = await provider.createCharge({ lineItem: { name: 'Ballet' }, amountMinor: 30000, currency: 'ILS', idempotencyKey: 'k', metadata, payWith: 'bit', isMobile: true });
     expect(phone.pageUrl).toMatch(/^bit:\/\/mock\//);
-    const card = await provider.createCharge({ amountMinor: 30000, currency: 'ILS', idempotencyKey: 'k2', metadata });
+    const card = await provider.createCharge({ lineItem: { name: 'Ballet' }, amountMinor: 30000, currency: 'ILS', idempotencyKey: 'k2', metadata });
     expect(card.pageUrl).toContain('PaymentGateway?orderUniqId=');
   });
 });

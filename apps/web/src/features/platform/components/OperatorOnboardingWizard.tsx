@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { useMutation } from '@tanstack/react-query';
 import { Button } from '@/components/ui/button';
 import { COLOUR_PRESETS, ColourPresets } from '@/components/colour/ColourPresets';
-import { LOGO_ACCEPT, MAX_LOGO_BYTES, uploadTenantLogo } from '@/lib/tenantLogoUpload';
+import { LOGO_ACCEPT, MAX_LOGO_BYTES, prepareLogoFile, uploadTenantLogo } from '@/lib/tenantLogoUpload';
 import { Alert } from '@/components/ui/alert';
 import { supabase } from '@/lib/supabase';
 import { tenantOrigin } from '@/lib/tenantUrl';
@@ -714,8 +714,9 @@ export function OperatorOnboardingWizard({ mode = 'operator', onSelfServeCreated
                 type="file"
                 accept={LOGO_ACCEPT}
                 aria-describedby="ss-logo-help"
-                onChange={(e) => {
-                  const file = e.target.files?.[0] ?? null;
+                onChange={async (e) => {
+                  const picked = e.target.files?.[0] ?? null;
+                  const file = picked ? await prepareLogoFile(picked) : null;
                   setLogoError(file && file.size > MAX_LOGO_BYTES ? t('studio_setup.logo_too_large') : null);
                   setLogoFile(file && file.size <= MAX_LOGO_BYTES ? file : null);
                 }}

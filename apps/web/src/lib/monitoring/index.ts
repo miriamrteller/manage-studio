@@ -7,6 +7,7 @@
  * without one ship none of it. Calls made before the SDK finishes loading are
  * queued. See docs/deployment/OBSERVABILITY.md.
  */
+import { prepareScreenshot } from '@/lib/paymentScreenshot';
 import type * as SentryNS from './sdk';
 import { resolveTenantSite } from '../resolveTenantSubdomain';
 import type { ErrorEvent } from '@sentry/react';
@@ -193,6 +194,14 @@ function matchesSignature(type: ScreenshotType, b: Uint8Array): boolean {
   if (type === 'image/png') return at(0, 0x89, 0x50, 0x4e, 0x47);
   if (type === 'image/jpeg') return at(0, 0xff, 0xd8, 0xff);
   return at(0, 0x52, 0x49, 0x46, 0x46) && at(8, 0x57, 0x45, 0x42, 0x50); // RIFF....WEBP
+}
+
+/**
+ * A screenshot the admin picked or took, made to fit SCREENSHOT_MAX_BYTES first (same readable
+ * sizes as payment screenshots). Call before checkScreenshot, so a big one is never refused.
+ */
+export function prepareProblemScreenshot(file: File): Promise<File> {
+  return prepareScreenshot(file, SCREENSHOT_MAX_BYTES);
 }
 
 /**

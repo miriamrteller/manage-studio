@@ -72,15 +72,32 @@ export const FinanceImportService = {
   }): Promise<ImportResult> {
     // One call, one transaction: never retried (a retry could double-count a timed-out import
     // if the fingerprints changed; they don't, but one clear failure is easier to read).
+    // Only the rows and the file's fingerprint go (24 Dec 2026: an internet filter answered a
+    // client save that also carried the file name, tab name and headings with its own page).
+    // The name follows in its own small call; if that can't get through, nothing is lost.
     const { data, error } = await supabase.rpc('import_finance_rows', {
-      p_file_name: args.fileName,
-      p_sheet_name: args.sheetName ?? '',
+      p_file_name: '',
+      p_sheet_name: '',
       p_file_fingerprint: args.fileFingerprint,
-      p_mapping: args.mapping as Json,
+      p_mapping: {} as Json,
       p_rows: [...args.rows, ...(args.waiting ?? [])] as unknown as Json,
     });
     if (error) throw error;
-    return data as unknown as ImportResult;
+    const result = data as unknown as ImportResult;
+    if (result?.batch_id) {
+      await supabase
+        .rpc('name_finance_import_batch', {
+          p_batch_id: result.batch_id,
+          p_file_name: args.fileName,
+          p_sheet_name: args.sheetName ?? '',
+          p_mapping: args.mapping as Json,
+        })
+        .then(
+          () => undefined,
+          () => undefined,
+        );
+    }
+    return result;
   },
 
   async undo(batchId: string): Promise<void> {

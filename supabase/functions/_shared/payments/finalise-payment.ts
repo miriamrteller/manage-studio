@@ -2,7 +2,6 @@ import type { SupabaseClient } from "https://esm.sh/@supabase/supabase-js@2.105.
 import { monthAfter, savedTermPrice, termAmountNote } from "./term-price.ts";
 import { loadEngagementDiscount } from "./class-discount.ts";
 import { termMonthlyPayment } from "../email-dist/classCharge.js";
-import { getEnv } from "../edge-runtime/env.ts";
 import { enqueueDocument } from "../enqueue-document.ts";
 import { engagementHasSignedWaiver } from "../engagement-waiver.ts";
 import { resolveAdminLinkRecipientEmail } from "../enrolment-recipient.ts";
@@ -22,8 +21,6 @@ import { ensureBookingBalance, recordBookingBalanceFailure } from "./booking-bal
 import { tenantBaseUrlFor } from "../tenant-url.ts";
 import { clientSignInUrlFor } from "../client-login.ts";
 import type { FinalisePaymentParams } from "./types.ts";
-
-const APP_URL = getEnv("APP_URL") ?? "";
 
 async function auditExists(
   service: SupabaseClient,
@@ -70,7 +67,7 @@ async function sendConfirmationEmail(
   const pendingWaiver = params.engagementStatus === "pending_waiver";
   let signUrl: string | undefined;
 
-  if (pendingWaiver && APP_URL) {
+  if (pendingWaiver) {
     const payloadPreview = await buildEnrolmentConfirmationPayload(service, {
       tenantId: params.tenantId,
       paymentId: params.paymentId,
