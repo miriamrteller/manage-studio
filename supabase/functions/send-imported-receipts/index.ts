@@ -22,7 +22,7 @@ import { currencyOf } from "../_shared/email-dist/currency.js";
 type RowResult = { income_id: string; ok: true; payment_id: string } | { income_id: string; ok: false; reason: RowRefusal | "failed" };
 
 const ROW_COLUMNS =
-  "id, tenant_id, income_date, amount_minor, payer_name, payer_email, payment_method, job_name, receipt_book, receipt_number, payment_id";
+  "id, tenant_id, income_date, amount_minor, payer_name, payer_email, payment_method, job_name, receipt_book, receipt_number, payment_id, person_id";
 
 Deno.serve(withMonitoring("send-imported-receipts", async (req) => {
   const options = handleOptions(req);
@@ -106,17 +106,32 @@ async function sendOne(
 ): Promise<RowResult> {
   const { tenantId, row } = params;
 
-  // The client with this email, or a new one with the sheet's name.
-  const { data: existing } = await service
-    .from("people")
-    .select("id, account_id")
-    .eq("tenant_id", tenantId)
-    .ilike("email", params.email.replace(/[\\%_]/g, (c) => `\\${c}`))
-    .order("created_at", { ascending: true })
-    .limit(1)
-    .maybeSingle();
-  let personId = (existing?.id as string | undefined) ?? null;
-  let accountId = (existing?.account_id as string | null | undefined) ?? null;
+  // The client this row is linked to (24 Dec 2026), else the client with this email, else a
+  // new one with the sheet's name. A linked row never makes a second client.
+  let personId: string | null = null;
+  let accountId: string | null = null;
+  if (row.person_id) {
+    const { data: linkedClient } = await service
+      .from("people")
+      .select("id, account_id")
+      .eq("tenant_id", tenantId)
+      .eq("id", row.person_id)
+      .maybeSingle();
+    personId = (linkedClient?.id as string | undefined) ?? null;
+    accountId = (linkedClient?.account_id as string | null | undefined) ?? null;
+  }
+  if (!personId) {
+    const { data: existing } = await service
+      .from("people")
+      .select("id, account_id")
+      .eq("tenant_id", tenantId)
+      .ilike("email", params.email.replace(/[\\%_]/g, (c) => `\\${c}`))
+      .order("created_at", { ascending: true })
+      .limit(1)
+      .maybeSingle();
+    personId = (existing?.id as string | undefined) ?? null;
+    accountId = (existing?.account_id as string | null | undefined) ?? null;
+  }
   if (!personId) {
     const { data: created, error } = await service.rpc("job_resolve_client", {
       p_tenant_id: tenantId,
@@ -162,7 +177,8 @@ async function sendOne(
 
   const { data: linked, error: linkError } = await service
     .from("imported_income")
-    .update({ payment_id: paymentId, payer_email: params.email })
+    // The row is linked to the client its receipt went to, so it shows on their page.
+    .update({ payment_id: paymentId, payer_email: params.email, person_id: personId, person_set_by_studio: true })
     .eq("id", row.id)
     .eq("tenant_id", tenantId)
     .is("payment_id", null)
