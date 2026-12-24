@@ -15193,15 +15193,21 @@ export const APP_PAGES: Record<string, AppPage> = {
     "part": "Shop link page",
     "en": [
      "Buy your photos",
+     "Opening your photos…",
+     "This link has stopped working. We can email you a new one.",
+     "Email me a new link",
+     "We've emailed you a new link. It opens your photos straight away.",
      "This link has expired or doesn't work any more. Sign in with your email to see your photos, or ask the studio for a new link.",
-     "Sign in",
-     "Opening your photos…"
+     "Sign in"
     ],
     "he": [
      "קניית התמונות שלך",
+     "פותחים את התמונות שלך…",
+     "הקישור הזה כבר לא פעיל. אפשר לקבל קישור חדש במייל.",
+     "שלחו לי קישור חדש",
+     "שלחנו לך קישור חדש במייל. הוא פותח את התמונות ישירות.",
      "הקישור פג או שאינו פעיל יותר. אפשר להתחבר עם המייל כדי לראות את התמונות, או לבקש מהסטודיו קישור חדש.",
-     "התחברות",
-     "פותחים את התמונות שלך…"
+     "התחברות"
     ]
    },
    {

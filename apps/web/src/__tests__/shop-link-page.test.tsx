@@ -5,7 +5,7 @@
  * signed in before. Run: pnpm -C apps/web test shop-link-page
  */
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { screen } from '@testing-library/react';
+import { fireEvent, screen } from '@testing-library/react';
 import { useLocation } from 'react-router-dom';
 import ShopLinkPage from '@/pages/ShopLinkPage';
 import { renderInApp, setLanguage } from './helpers/verticalHarness';
@@ -47,5 +47,28 @@ describe('ShopLinkPage', () => {
     renderInApp(<ShopLinkPage />, { path: '/shop/:token', initialEntry: '/shop/old' });
     expect(await screen.findByRole('alert')).toBeInTheDocument();
     expect(setSession).not.toHaveBeenCalled();
+  });
+
+  // Owner, 24 Dec 2026: "the photoshop link must always open for that email".
+  it('gallery link always opens: on day 4 one tap emails a fresh link to the client', async () => {
+    invoke.mockImplementation(async (_fn: string, { body }: { body: { action: string } }) =>
+      body.action === 'open'
+        ? { data: { ok: false, code: 'expired' }, error: null }
+        : { data: { ok: true }, error: null });
+    renderInApp(<ShopLinkPage />, { path: '/shop/:token', initialEntry: '/shop/old' });
+    fireEvent.click(await screen.findByRole('button', { name: 'Email me a new link' }));
+    expect(await screen.findByText(/emailed you a new link/)).toBeInTheDocument();
+    expect(invoke).toHaveBeenCalledWith('photo-shop-link', { body: { action: 'resend', token: 'old' } });
+    expect(setSession).not.toHaveBeenCalled();
+  });
+
+  it('if a fresh link cannot be sent, signing in with email is offered', async () => {
+    invoke.mockImplementation(async (_fn: string, { body }: { body: { action: string } }) =>
+      body.action === 'open'
+        ? { data: { ok: false, code: 'expired' }, error: null }
+        : { data: { ok: false, code: 'expired' }, error: null });
+    renderInApp(<ShopLinkPage />, { path: '/shop/:token', initialEntry: '/shop/unknown' });
+    fireEvent.click(await screen.findByRole('button', { name: 'Email me a new link' }));
+    expect(await screen.findByRole('link', { name: 'Sign in' })).toBeInTheDocument();
   });
 });
