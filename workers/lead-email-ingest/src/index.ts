@@ -16,13 +16,15 @@
  * destination per studio, which would be a per-tenant onboarding task).
  *
  * Design rules:
- *  - NEVER reject/bounce the sender: capture failures are logged only.
+ *  - Lead mail: NEVER reject/bounce the sender: capture failures are logged only. (Payment
+ *    mail differs, see paymentEmail(): it is retried or refused, never dropped.)
  *  - The Message-ID travels as source_ref, making redeliveries idempotent.
  *
  * Payment screenshots (owner, 24 Dec 2026): reply-<token>@ (the private Reply-To of an email
  * that asks for money) and payments-<studio>@ (the studio's forwarding address) go to the
  * client-pay-direct function (action "email_in", same key), which passes replies on to the
- * studio's inbox and saves the screenshot. Rules: packages/shared/src/emailReplies.ts.
+ * studio's inbox and saves the screenshot. Unlike lead mail, a payment email that can't be
+ * handled is never dropped: see paymentEmail(). Rules: packages/shared/src/emailReplies.ts.
  *
  * Config: CRM_INGEST_URL var, CRM_INGEST_SECRET secret, FORWARD_UNROUTED_TO secret
  * (the owner's inbox; kept out of the public code). See README.md.
@@ -44,6 +46,7 @@ interface EmailMessageLike {
   readonly raw: ReadableStream;
   readonly headers: Headers;
   forward(rcptTo: string, headers?: Headers): Promise<void>;
+  setReject(reason: string): void;
 }
 
 const ADDRESS_RE = /^leads-([a-z0-9-]+)@/i;
@@ -92,55 +95,69 @@ async function forwardUnrouted(message: EmailMessageLike, env: Env): Promise<voi
   }
 }
 
-/** A reply to a payment email, or a screenshot forwarded to the studio's payments address. */
+/**
+ * A reply to a payment email, or a screenshot forwarded to the studio's payments address.
+ *
+ * Never lost (Cloudflare: an error thrown from the handler returns a temporary 4xx, so the
+ * sender's server tries again later; setReject is a permanent 5xx the sender is told about):
+ * https://developers.cloudflare.com/email-service/api/route-emails/email-handler/
+ *   - handled: done.
+ *   - the function failed or couldn't be reached: throw, so the mail comes again later.
+ *   - an address the function doesn't know: forwarded like any unrouted address, or, with no
+ *     forwarding address set, refused so the sender knows it didn't arrive.
+ */
 async function paymentEmail(message: EmailMessageLike, env: Env): Promise<void> {
   const raw = new Uint8Array(await new Response(message.raw).arrayBuffer());
-  try {
-    const parsed = await PostalMime.parse(raw);
-    const text = parsed.text ?? (parsed.html ? htmlToText(parsed.html) : "");
-    const files: Array<{ filename: string; contentType: string; base64: string }> = [];
-    const dropped: string[] = [];
-    let total = 0;
-    for (const a of parsed.attachments ?? []) {
-      const bytes = typeof a.content === "string"
-        ? new TextEncoder().encode(a.content)
-        : new Uint8Array(a.content as ArrayBuffer);
-      const name = a.filename || "file";
-      if (total + bytes.length > MAX_FILES_BYTES) {
-        dropped.push(name);
-        continue;
-      }
-      total += bytes.length;
-      files.push({ filename: name, contentType: a.mimeType || "application/octet-stream", base64: bytesToBase64(bytes) });
+  const parsed = await PostalMime.parse(raw);
+  const text = parsed.text ?? (parsed.html ? htmlToText(parsed.html) : "");
+  const files: Array<{ filename: string; contentType: string; base64: string }> = [];
+  const dropped: string[] = [];
+  let total = 0;
+  for (const a of parsed.attachments ?? []) {
+    const bytes = typeof a.content === "string"
+      ? new TextEncoder().encode(a.content)
+      : new Uint8Array(a.content as ArrayBuffer);
+    const name = a.filename || "file";
+    if (total + bytes.length > MAX_FILES_BYTES) {
+      dropped.push(name);
+      continue;
     }
-    const response = await fetch(payDirectUrl(env), {
-      method: "POST",
-      headers: { Authorization: `Bearer ${env.CRM_INGEST_SECRET}`, "Content-Type": "application/json" },
-      body: JSON.stringify({
-        action: "email_in",
-        to: message.to,
-        message: {
-          messageId: parsed.messageId ?? message.headers.get("Message-ID") ?? null,
-          fromName: parsed.from?.name || null,
-          fromEmail: parsed.from?.address ?? message.from,
-          subject: parsed.subject ?? "",
-          text,
-        },
-        files,
-        dropped,
-      }),
-    });
-    const result = (await response.json().catch(() => null)) as { unknown?: boolean; ok?: boolean } | null;
-    if (response.ok && result?.ok) {
-      console.log(`lead-email-ingest: payment email handled for ${message.to}`);
-      return;
-    }
-    console.error(`lead-email-ingest: payment email not handled (${response.status}) for ${message.to}`);
-  } catch (err) {
-    console.error("lead-email-ingest: payment email failed", err);
+    total += bytes.length;
+    files.push({ filename: name, contentType: a.mimeType || "application/octet-stream", base64: bytesToBase64(bytes) });
   }
-  // Not handled (unknown address, or the function failed): never lose it.
-  await forwardUnrouted(message, env);
+  const response = await fetch(payDirectUrl(env), {
+    method: "POST",
+    headers: { Authorization: `Bearer ${env.CRM_INGEST_SECRET}`, "Content-Type": "application/json" },
+    body: JSON.stringify({
+      action: "email_in",
+      to: message.to,
+      message: {
+        messageId: parsed.messageId ?? message.headers.get("Message-ID") ?? null,
+        fromName: parsed.from?.name || null,
+        fromEmail: parsed.from?.address ?? message.from,
+        subject: parsed.subject ?? "",
+        text,
+      },
+      files,
+      dropped,
+    }),
+  });
+  const result = (await response.json().catch(() => null)) as { unknown?: boolean; ok?: boolean } | null;
+  if (response.ok && result?.ok) {
+    console.log(`lead-email-ingest: payment email handled for ${message.to}`);
+    return;
+  }
+  if (response.ok && result?.unknown) {
+    if (env.FORWARD_UNROUTED_TO?.trim()) {
+      await forwardUnrouted(message, env);
+    } else {
+      console.error(`lead-email-ingest: unknown payment address ${message.to}, refused`);
+      message.setReject("This address is not in use. Please reply to the studio's own email address.");
+    }
+    return;
+  }
+  // Temporary: the sender's server tries again later.
+  throw new Error(`lead-email-ingest: payment email not handled (${response.status}) for ${message.to}`);
 }
 
 export default {

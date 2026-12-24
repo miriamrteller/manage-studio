@@ -411,6 +411,8 @@ async function handleEmailIn(service: SupabaseClient, body: Record<string, unkno
       });
     }
     const relayed = await relayToStudio(service, row.tenant_id as string, inbound.message.messageId, payload, files);
+    // Not sent and not kept: an error, so the sender's server sends it again later.
+    if (relayed === "failed") return jsonResponse({ error: "relay_failed" }, 503);
     return jsonResponse({ ok: true, saved: Boolean(payload.note), relayed });
   }
 
@@ -454,6 +456,7 @@ async function handleEmailIn(service: SupabaseClient, body: Record<string, unkno
   }
   // Not from the studio, or no picture in it: the studio still gets it, nothing is saved.
   const relayed = await relayToStudio(service, tenant.id as string, inbound.message.messageId, payload, files);
+  if (relayed === "failed") return jsonResponse({ error: "relay_failed" }, 503);
   return jsonResponse({ ok: true, saved: false, relayed });
 }
 

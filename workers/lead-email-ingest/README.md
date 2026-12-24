@@ -24,8 +24,11 @@ forwarding address) go to the `client-pay-direct` function (action
 `email_in`, same Bearer key). It passes a reply on to the studio's inbox
 and saves the screenshot on the payment; a forwarded screenshot waits in
 Finance › Payments for the studio to pick whose payment it is. If the
-function can't take it, the mail is forwarded like any unrouted address, so
-it is never lost. Address rules: `packages/shared/src/emailReplies.ts`.
+function fails, the worker throws, so the sender's server tries again later
+(temporary 4xx); an address the function doesn't know is forwarded like any
+unrouted address, or refused (5xx) when no forwarding address is set. Payment
+mail is never dropped. Emails only start using reply addresses once the
+release entry `email_reply_screenshots` is added, after this worker is live. Address rules: `packages/shared/src/emailReplies.ts`.
 
 **Self-onboard:** the catch-all is bound ONCE, platform-side. From then on
 `leads-<any-tenant>@opalswift.com` works the moment the tenant row exists —

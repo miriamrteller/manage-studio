@@ -87,7 +87,7 @@ If this DPA and the Platform Terms conflict, this DPA governs on data-protection
 ---
 
 ### Awaiting lawyer review (see [AWAITING-LAWYER-REVIEW](AWAITING-LAWYER-REVIEW.md))
-- [[LAWYER: confirm]] §2: payment screenshots added to the data types; receiving replies to payment emails and passing them on to the Studio's inbox added to the processing actions. (Row 72.)
+- [[LAWYER: confirm]] §2: payment screenshots added to the data types; receiving replies to payment emails and passing them on to the Studio's inbox added to the processing actions. (Row 73.)
 - [[LAWYER: confirm]] Menu name only: "Settings → Security" is now "Settings → Sign-in & security" (the tab was renamed). Nothing else changed. (Platform-owner access log.)
 
 ### Sources relied on

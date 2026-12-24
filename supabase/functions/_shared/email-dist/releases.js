@@ -58,10 +58,6 @@ export const RELEASES = [
     { id: 'edit_automatic_emails', liveOn: '2026-12-23' },
     // Ask for a payment from any client page or Owed to you (owner, 23 Dec 2026: fewest steps to payment).
     { id: 'ask_for_payment', liveOn: '2026-12-23' },
-    // Payment screenshots sent by email (owner, 24 Dec 2026): a reply to a payment email is saved on
-    // that payment, and the studio's payments address takes forwarded ones. Replies to payment
-    // emails now reach the studio's inbox through OpalSwift, so studios are told.
-    { id: 'email_reply_screenshots', liveOn: '2026-12-24', needsAction: true },
 ];
 /** OpalSwift's own studio always gets new features early (owner, 16 Dec 2026). */
 export const ALWAYS_EARLY_SUBDOMAINS = new Set(['hq']);

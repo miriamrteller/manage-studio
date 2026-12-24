@@ -16,9 +16,10 @@ import {
   replyTokenFromBytes,
   REPLY_TOKEN_PATTERN,
   SCREENSHOT_MIN_BYTES,
+  EMAIL_REPLY_RELEASE_ID,
 } from '@shared/emailReplies';
 import { PROOF_MAX_BYTES } from '@shared/paymentMethods';
-import { RELEASES } from '@shared/releases';
+import { isReleaseIdFor, RELEASES } from '@shared/releases';
 import { buildRelayEmail, relayRetryDue } from '../../../../supabase/functions/_shared/email-reply/relay.ts';
 
 const root = join(__dirname, '../../../..');
@@ -149,8 +150,10 @@ describe('payment emails carry the private reply address, and nothing is marked 
     expect(sql).not.toMatch(/status\s*=\s*'paid'|record_job_request/);
   });
 
-  it('is on the release list and tells studios replies now come through OpalSwift', () => {
-    const release = RELEASES.find((r) => r.id === 'email_reply_screenshots');
-    expect(release?.needsAction).toBe(true);
+  it('stays off until the email worker is live: no release entry yet, so no email uses the reply address', () => {
+    // Step 2, after the worker's deploy is proven live, adds the entry (needsAction: replies now
+    // come through OpalSwift) and turns this into a check of that entry.
+    expect(RELEASES.some((r) => r.id === EMAIL_REPLY_RELEASE_ID)).toBe(false);
+    expect(isReleaseIdFor(EMAIL_REPLY_RELEASE_ID, '2030-01-01', true)).toBe(false);
   });
 });

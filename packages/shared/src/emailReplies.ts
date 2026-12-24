@@ -15,7 +15,11 @@
  */
 import { isProofImageType, PROOF_MAX_BYTES, type ProofImageType } from './paymentMethods.js';
 
-/** Its entry in the release list (releases.ts): emails get the reply address once it has reached the studio. */
+/**
+ * Its entry in the release list (releases.ts): emails get the reply address, and the app shows
+ * the payments address, only once it has reached the studio. The entry is added only after the
+ * email worker that receives these addresses is live, so no reply can reach an old worker.
+ */
 export const EMAIL_REPLY_RELEASE_ID = 'email_reply_screenshots';
 
 export const REPLY_ADDRESS_PREFIX = 'reply-';

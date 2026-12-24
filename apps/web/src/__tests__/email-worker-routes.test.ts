@@ -25,6 +25,7 @@ function mail(to: string, body = 'Hello, I would like to book a class.') {
     '',
   ].join('\r\n');
   const forward = vi.fn(async () => undefined);
+  const setReject = vi.fn();
   return {
     message: {
       from: 'parent@example.test',
@@ -32,8 +33,10 @@ function mail(to: string, body = 'Hello, I would like to book a class.') {
       raw: new Response(raw).body as ReadableStream,
       headers: new Headers({ 'Message-ID': '<m1@example.test>' }),
       forward,
+      setReject,
     },
     forward,
+    setReject,
   };
 }
 
@@ -86,16 +89,28 @@ describe('payment emails', () => {
     expect(forward).not.toHaveBeenCalled();
   });
 
-  it('is forwarded, never lost, when the function does not know the address or fails', async () => {
+  it('is never lost: a failure makes the sender try again, an unknown address is forwarded or refused', async () => {
+    // The function failed or is unreachable: throw, so Cloudflare answers 4xx and the sender retries.
+    fetchMock.mockResolvedValueOnce(new Response('boom', { status: 500 }));
+    const failed = mail('payments-studio-one@opalswift.com');
+    await expect(worker.email(failed.message, env)).rejects.toThrow();
+    expect(failed.forward).not.toHaveBeenCalled();
+    fetchMock.mockRejectedValueOnce(new Error('network'));
+    const unreachable = mail(`reply-${TOKEN}@opalswift.com`);
+    await expect(worker.email(unreachable.message, env)).rejects.toThrow();
+
+    // Unknown address: forwarded when a forwarding address is set ...
     fetchMock.mockResolvedValueOnce(new Response(JSON.stringify({ unknown: true }), { status: 200 }));
     const unknown = mail(`reply-${TOKEN}@opalswift.com`);
     await worker.email(unknown.message, env);
     expect(unknown.forward).toHaveBeenCalledWith('owner@example.test');
 
-    fetchMock.mockResolvedValueOnce(new Response('boom', { status: 500 }));
-    const failed = mail('payments-studio-one@opalswift.com');
-    await worker.email(failed.message, env);
-    expect(failed.forward).toHaveBeenCalledWith('owner@example.test');
+    // ... and refused (the sender is told) when none is.
+    fetchMock.mockResolvedValueOnce(new Response(JSON.stringify({ unknown: true }), { status: 200 }));
+    const nowhere = mail(`reply-${TOKEN}@opalswift.com`);
+    await worker.email(nowhere.message, { ...env, FORWARD_UNROUTED_TO: '' });
+    expect(nowhere.forward).not.toHaveBeenCalled();
+    expect(nowhere.setReject).toHaveBeenCalled();
   });
 });
 

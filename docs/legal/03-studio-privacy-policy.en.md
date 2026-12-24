@@ -103,7 +103,7 @@ We will publish any update here and, if it is significant, tell you by email.
 ---
 
 ### Awaiting lawyer review (see [AWAITING-LAWYER-REVIEW](AWAITING-LAWYER-REVIEW.md))
-- [[LAWYER: confirm]] New row in the main table, "Payment screenshots you send us": screenshots uploaded on the payment page, attached to a reply to a payment email, or forwarded by the studio to its payments address; replies pass through OpalSwift; only the screenshot is kept, with the payment records. Confirm the wording and that the payment-records retention period covers them. (Row 72.)
+- [[LAWYER: confirm]] New row in the main table, "Payment screenshots you send us": screenshots uploaded on the payment page, attached to a reply to a payment email, or forwarded by the studio to its payments address; replies pass through OpalSwift; only the screenshot is kept, with the payment records. Confirm the wording and that the payment-records retention period covers them. (Row 73.)
 - [[LAWYER: confirm]] New row in B, "Photos you buy from us online": the photo shop, where clients buy digital downloads of their photos in their account. Confirm the wording and that the order record (photos bought, price, download link) is covered by the retention periods in §3.
 - [[LAWYER: confirm]] A studio that is not yet a registered business is identified as "<studio>, run by <full name>" with the person's Israeli ID number (ת.ז.), or, for someone without one, a passport number and the issuing country. This number appears in the published document. Confirm the wording, that publishing an ID number is required or justified here, and the foreign-resident (passport) case.
 

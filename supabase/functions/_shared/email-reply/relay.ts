@@ -105,8 +105,9 @@ async function sendRelay(service: SupabaseClient, tenantId: string, p: RelayPayl
 }
 
 /**
- * Pass the reply on now; if that fails, keep it for the hourly retry. Never throws.
- * Returns true when it reached the studio's inbox now.
+ * Pass the reply on now; if that fails, keep it for the retry. Never throws.
+ * "failed": neither worked, so the caller must report an error (the email worker then makes
+ * the sender's server try again later).
  */
 export async function relayToStudio(
   service: SupabaseClient,
@@ -114,10 +115,10 @@ export async function relayToStudio(
   messageId: string,
   p: RelayPayload,
   files: EmailAttachment[],
-): Promise<boolean> {
+): Promise<"sent" | "kept" | "failed"> {
   try {
     await sendRelay(service, tenantId, p, files);
-    return true;
+    return "sent";
   } catch (e) {
     console.error("[email-reply] passing on failed, kept for retry", String(e));
   }
@@ -137,10 +138,11 @@ export async function relayToStudio(
       payload: { ...p, files: kept },
     });
     if (error && error.code !== "23505") throw new Error(error.message);
+    return "kept";
   } catch (e) {
     console.error("[email-reply] keeping the reply failed", String(e));
+    return "failed";
   }
-  return false;
 }
 
 /** Pure: whether a kept reply is due another try (try n waits n² minutes after it came). */
