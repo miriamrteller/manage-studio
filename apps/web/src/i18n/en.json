@@ -2277,7 +2277,9 @@
           "failed": "the email did not go, please try again",
           "already_sent": "already had the gallery email"
         }
-      }
+      },
+      "galleries_to_send_only": "Showing only the galleries still to send.",
+      "show_all": "Show all"
     },
     "pay": {
       "wasDue": "Was due {{date}}",
@@ -2580,7 +2582,8 @@
       "to_do": "To do",
       "prices": "Set your price per photo",
       "private": "Add each project's photos on its project page. Its own prices and orders are there too.",
-      "shoots_link": "Go to Projects"
+      "shoots_link": "Go to Projects",
+      "galleries_link": "Galleries to send"
     },
     "orders": {
       "intro": "Every photo order from all your projects, newest first. Open the project to send the photos or record a cash payment.",
@@ -3414,7 +3417,7 @@
   },
   "finance": {
     "import": {
-      "nav_title": "Import a spreadsheet",
+      "nav_title": "Import",
       "title": "Import your income and expenses",
       "intro": "Bring in your own spreadsheet. OpalSwift reads the columns, matches the ones it knows, and keeps every other column under its own name.",
       "google_sheets_hint": "CSV or Excel (.xlsx). For a Google Sheet: File → Download → Microsoft Excel, then upload that file.",
@@ -6157,7 +6160,7 @@
         "title": "Bring in your existing clients",
         "summary": "Import your client list from a spreadsheet. Each row becomes a client, and can bring a past shoot with its SmugMug gallery.",
         "steps": [
-          "Open Clients and press Import from a spreadsheet.",
+          "Open Clients and press Import.",
           "Upload your sheet. Each column is matched for you; change any that are wrong.",
           "Add a SmugMug gallery column to link each shoot to its gallery. Connect SmugMug first.",
           "Check the preview, which shows who is already here, then import the rest."
@@ -6825,6 +6828,10 @@
       "came_from": {
         "title": "Where your clients come from",
         "body": "Your own list of sources, like Networking or Word of mouth, on leads and clients, with who sent them. Leads counts them; the import fills them in."
+      },
+      "easy_to_find": {
+        "title": "Find things where you look for them",
+        "body": "Send gallery is now on the client's page and the Photo shop too, Home's \"galleries to send\" opens just those, and Import is on Payments received as well."
       }
     }
   },
@@ -7191,5 +7198,8 @@
     "counts_title": "Where your leads come from (this year)",
     "counts_line": "{{source}}: {{count}}",
     "counts_hint": "Tap one to see those leads."
+  },
+  "import_button": {
+    "label": "Import"
   }
 }

@@ -1,5 +1,8 @@
 import { useState, useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
+import { useNavigate } from 'react-router-dom';
+import { importPath } from '@/lib/importPath';
+import { useIsReleased } from '@/features/whats-new/useEarlyFeatures';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useDebounce } from '@/hooks/useDebounce';
 import { useTenant } from '@/hooks/useTenant';
@@ -80,13 +83,24 @@ export function PaymentsLog() {
     }
   };
 
+  const navigate = useNavigate();
+  const importHere = useIsReleased()('easy_to_find');
+
   return (
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h1 className="text-3xl font-bold">{t('finance.payments.title')}</h1>
-        <Button variant="primary" data-tour="payments-record" aria-expanded={recording} onClick={() => setRecording((v) => !v)}>
-          {t('finance.record_payment.open')}
-        </Button>
+        <div className="flex flex-wrap gap-2">
+          {/* Import here too, where people look for it (easy-to-find audit, 24 Dec 2026). */}
+          {importHere && (
+            <Button variant="outline" onClick={() => navigate(importPath('money'))}>
+              {t('import_button.label')}
+            </Button>
+          )}
+          <Button variant="primary" data-tour="payments-record" aria-expanded={recording} onClick={() => setRecording((v) => !v)}>
+            {t('finance.record_payment.open')}
+          </Button>
+        </div>
       </div>
 
       {recording && (
