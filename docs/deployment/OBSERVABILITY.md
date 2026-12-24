@@ -116,6 +116,49 @@ personal data is involved.
 Errors and problem reports appear in Sentry immediately. The GitHub issue follows within 3 hours. To get it
 sooner, run the workflow by hand.
 
+## Upload log (every spreadsheet, photo and screenshot upload)
+
+Owner, 24 Dec 2026: *"we need a way to track any issue with uploads so we can always find what was wrong and
+what the bug was"*. Sentry only sees errors that throw. Many upload problems never do (a file that can't be read,
+rows left out, a page closed halfway), so every upload also gets one row in **`upload_log`**:
+
+- which studio and admin (ids only), which kind (`client_sheet`, `money_sheet`; later `receipt_photo`,
+  `payment_screenshot`, `gallery_email_photo`), when it started and last changed;
+- how far it got (`steps`: `file_chosen`, `file_read`, `columns_matched`, `check`, `save`, `saved`,
+  `galleries_linked`, `finished`), the outcome (`done`, `done_with_rows_left_out`, `failed`, `given_up`,
+  `in_progress`);
+- rows in the sheet, rows saved, rows left out with the row number and a reason code (`no_name`, `repeat`,
+  `already_a_client`, `no_amount` ...);
+- the exact message the studio saw, the technical error and code, the app version, browser and page;
+- the import batch it created and, once "Saved sheets" is wired in, the saved copy of the sheet.
+
+**Never** names, emails, phones, amounts, cell contents or file names: the browser scrubs them and the database
+scrubs them again. Only the platform owner can read the table. Code: `apps/web/src/lib/uploadLog.ts`
+(`startUpload()` on every upload screen; `upload-log.test.ts` fails if an import page stops calling it),
+`supabase/migrations/20261224113200_upload_log.sql`. No Edge Function.
+
+The browser keeps the steps in `localStorage` first and sends them through `log_upload()` a moment later, again
+on the next page load after sign-in, so a problem that happened offline or in a closed tab still arrives. An
+upload with no news for 30 minutes is sent as `given_up`. Recording never slows, stops or shows an error on an
+upload.
+
+**Find what went wrong** (Supabase SQL editor or the read-only connector, prod):
+
+```sql
+-- Problem uploads in the last 2 days, newest first
+SELECT started_at, t.subdomain, kind, outcome, last_step, rows_total, rows_saved, rows_left_out,
+       shown_message, error_code, error_message, app_version
+FROM upload_log u JOIN tenants t ON t.id = u.tenant_id
+WHERE outcome IN ('failed', 'given_up', 'done_with_rows_left_out')
+  AND started_at > now() - interval '2 days'
+ORDER BY started_at DESC;
+
+-- Every step of one upload
+SELECT jsonb_pretty(steps), jsonb_pretty(left_out) FROM upload_log WHERE id = '<id>';
+```
+
+The daily bug check runs the first query each morning and treats every `failed` upload as a bug.
+
 ## What data leaves our systems (and what never does)
 
 Sent to Sentry (EU):

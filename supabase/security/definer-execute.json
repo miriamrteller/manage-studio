@@ -119,6 +119,7 @@
       "list_admin_quotes",
       "log_platform_view",
       "log_sensitive_read",
+      "log_upload",
       "login_email_status",
       "mark_health_fund_paid",
       "mark_job_photo_order_sent",

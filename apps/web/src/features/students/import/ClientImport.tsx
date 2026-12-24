@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
@@ -21,6 +21,7 @@ import { ClientImportService, type ClientImportResult, type ClientMatch } from '
 import { SmugMugService } from '@/features/settings/services/smugmugService';
 import { planGalleryLinks, previewGalleries, type GalleryLinkPlan } from './galleryLinks';
 import { friendlyError } from '@/lib/userError';
+import { startUpload, type LeftOutRow, type UploadAttempt } from '@/lib/uploadLog';
 
 import { queryKeys } from '@/lib/queryKeys';
 /** Same key as the shoot page's "already watermarked" tick (JobPhotoShopSource). */
@@ -35,6 +36,13 @@ interface GalleryLinkResult {
 interface LoadedFile {
   file: File;
   sheets: SheetData[];
+}
+
+/** Rows the sheet can't add (no name, or a repeat of an earlier row); other problems still go in. */
+function rowsNotImported(built: { problems: { rowNumber: number; code: string }[] }): LeftOutRow[] {
+  return built.problems
+    .filter((p) => p.code === 'no_name' || p.code === 'repeat')
+    .map((p) => ({ row: p.rowNumber, reason: p.code }));
 }
 
 /** Import a studio's clients (and, at family studios, their students) from a spreadsheet. */
@@ -69,6 +77,8 @@ export function ClientImport() {
   const [result, setResult] = useState<ClientImportResult | null>(null);
   const [galleryResult, setGalleryResult] = useState<GalleryLinkResult | null>(null);
   const [galleryProgress, setGalleryProgress] = useState<{ done: number; total: number } | null>(null);
+  // Upload log: one record per sheet chosen (never shown, never blocks).
+  const attemptRef = useRef<UploadAttempt | null>(null);
 
   const batchesQuery = useQuery({
     queryKey: queryKeys.clientImportBatches(tenant?.id),
@@ -95,18 +105,23 @@ export function ClientImport() {
     setReadError(null);
     setResult(null);
     if (!file) return;
+    const attempt = startUpload('client_sheet', file);
+    attemptRef.current = attempt;
     try {
       const sheets = (await readSpreadsheet(file)).filter((s) => s.rows.some((r) => r.some((c) => cellText(c) !== '')));
       if (sheets.length === 0) {
+        attempt.fail('file_read', 'empty_file', t('clients_import.error_empty'));
         setReadError(t('clients_import.error_empty'));
         setLoaded(null);
         return;
       }
+      attempt.step('file_read', `tabs: ${sheets.length}`);
       const data = { file, sheets };
       setLoaded(data);
       chooseSheet(data, 0);
     } catch (err) {
       const code = err instanceof SpreadsheetError ? err.code : 'unreadable';
+      attempt.fail('file_read', err, t(`finance.import.error_${code}`));
       setReadError(t(`finance.import.error_${code}`));
       setLoaded(null);
     }
@@ -128,6 +143,24 @@ export function ClientImport() {
     });
   }, [sheet, headerRow, columns, families, dayFirst, hasName, projects, t]);
 
+  // Upload log: how the columns were matched and which rows can't go in (counts and codes only).
+  useEffect(() => {
+    const attempt = attemptRef.current;
+    if (!attempt || !sheet) return;
+    const dataRows = sheet.rows.slice(headerRow + 1).filter((r) => r.some((c) => cellText(c) !== '')).length;
+    const fields = columns.filter((c) => c.field !== 'skip').map((c) => c.field);
+    attempt.set({ rows_total: dataRows });
+    if (!built) {
+      attempt.step('columns_matched', `no name column; fields: ${fields.join(',') || 'none'}`, false);
+      return;
+    }
+    attempt.step(
+      'columns_matched',
+      `fields: ${fields.join(',')}; clients: ${built.clients.length}; problems: ${built.problems.length}`,
+    );
+    attempt.leftOut(rowsNotImported(built));
+  }, [built, sheet, headerRow, columns]);
+
   // The duplicate check: which rows are already clients.
   const matchesQuery = useQuery({
     queryKey: queryKeys.clientImportMatches(tenant?.id, built?.clients.map((c) => [c.name, c.email, c.phone])),
@@ -135,6 +168,20 @@ export function ClientImport() {
     enabled: !!tenant?.id && !!built && built.clients.length > 0 && !result,
     staleTime: 60_000,
   });
+
+  useEffect(() => {
+    const attempt = attemptRef.current;
+    if (!attempt) return;
+    if (matchesQuery.error) {
+      attempt.fail(
+        'check',
+        matchesQuery.error,
+        t('clients_import.check_failed', { message: friendlyError(matchesQuery.error, t) }),
+      );
+    } else if (matchesQuery.data) {
+      attempt.step('check', `already clients: ${matchesQuery.data.length}`);
+    }
+  }, [matchesQuery.error, matchesQuery.data, t]);
 
   const matches = useMemo(() => {
     const byIndex = new Map<number, ClientMatch>();
@@ -195,6 +242,11 @@ export function ClientImport() {
       setGalleryProgress({ done: linked + failed, total: plan.link.length });
     }
     setGalleryProgress(null);
+    attemptRef.current?.step(
+      'galleries_linked',
+      `linked: ${linked}; failed: ${failed}; not found: ${plan.notFound.length}`,
+      failed === 0,
+    );
     setGalleryResult({ linked, failed, plan });
     void queryClient.invalidateQueries({ queryKey: queryKeys.photoShop() });
   };
@@ -202,6 +254,7 @@ export function ClientImport() {
   const importMutation = useMutation({
     mutationFn: async () => {
       const sent = toImport;
+      attemptRef.current?.step('save', `sending: ${sent.length}`);
       const res = await ClientImportService.importClients({
         fileName: loaded!.file.name,
         sheetName: loaded!.sheets.length > 1 ? sheet!.name : null,
@@ -211,6 +264,17 @@ export function ClientImport() {
       return { res, sent };
     },
     onSuccess: ({ res, sent }) => {
+      const attempt = attemptRef.current;
+      if (attempt && built) {
+        const leftOut: LeftOutRow[] = [
+          ...rowsNotImported(built),
+          ...alreadyClients
+            .filter((m) => !sent.some((c) => c.person_id === m.person_id))
+            .flatMap((m) => (built.clients[m.index]?.rowNumbers ?? []).map((row) => ({ row, reason: 'already_a_client' }))),
+        ];
+        attempt.leftOut(leftOut);
+        attempt.finish({ rows_saved: res.clients, batch_id: res.batch_id });
+      }
       setResult(res);
       if (hasGalleryColumn && smugmugConnected) void linkGalleries(sent, res);
       void queryClient.invalidateQueries({ queryKey: queryKeys.clientImportBatches(tenant?.id) });
@@ -219,6 +283,9 @@ export function ClientImport() {
       void queryClient.invalidateQueries({ queryKey: queryKeys.families() });
       void queryClient.invalidateQueries({ queryKey: queryKeys.jobs() });
       void queryClient.invalidateQueries({ queryKey: queryKeys.jobPackages() });
+    },
+    onError: (err) => {
+      attemptRef.current?.fail('save', err, t('finance.import.error_import', { message: friendlyError(err, t) }));
     },
   });
 

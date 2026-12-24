@@ -6743,6 +6743,99 @@ export type Database = {
           },
         ]
       }
+      upload_log: {
+        Row: {
+          app_version: string | null
+          batch_id: string | null
+          browser: string | null
+          error_code: string | null
+          error_message: string | null
+          file_size_kb: number | null
+          file_type: string | null
+          id: string
+          kind: string
+          last_step: string | null
+          left_out: Json
+          outcome: string
+          route: string | null
+          rows_left_out: number | null
+          rows_saved: number | null
+          rows_total: number | null
+          saved_sheet_id: string | null
+          shown_message: string | null
+          started_at: string
+          steps: Json
+          tenant_id: string
+          updated_at: string
+          user_id: string | null
+        }
+        Insert: {
+          app_version?: string | null
+          batch_id?: string | null
+          browser?: string | null
+          error_code?: string | null
+          error_message?: string | null
+          file_size_kb?: number | null
+          file_type?: string | null
+          id: string
+          kind: string
+          last_step?: string | null
+          left_out?: Json
+          outcome?: string
+          route?: string | null
+          rows_left_out?: number | null
+          rows_saved?: number | null
+          rows_total?: number | null
+          saved_sheet_id?: string | null
+          shown_message?: string | null
+          started_at?: string
+          steps?: Json
+          tenant_id: string
+          updated_at?: string
+          user_id?: string | null
+        }
+        Update: {
+          app_version?: string | null
+          batch_id?: string | null
+          browser?: string | null
+          error_code?: string | null
+          error_message?: string | null
+          file_size_kb?: number | null
+          file_type?: string | null
+          id?: string
+          kind?: string
+          last_step?: string | null
+          left_out?: Json
+          outcome?: string
+          route?: string | null
+          rows_left_out?: number | null
+          rows_saved?: number | null
+          rows_total?: number | null
+          saved_sheet_id?: string | null
+          shown_message?: string | null
+          started_at?: string
+          steps?: Json
+          tenant_id?: string
+          updated_at?: string
+          user_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "upload_log_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "tenants"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "upload_log_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "user_profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       user_profiles: {
         Row: {
           country: string | null
@@ -8376,6 +8469,10 @@ export type Database = {
         Args: { p_entity_id: string; p_entity_type: string }
         Returns: undefined
       }
+      log_upload: {
+        Args: { p_attempt_id: string; p_entry: Json }
+        Returns: boolean
+      }
       login_email_status: { Args: { p_email: string }; Returns: string }
       mark_health_fund_paid: { Args: { p_app: string }; Returns: number }
       mark_job_photo_order_sent: { Args: { p_order_id: string }; Returns: Json }
@@ -9123,6 +9220,10 @@ export type Database = {
           p_tenant_id: string
         }
         Returns: undefined
+      }
+      upload_log_clean_text: {
+        Args: { p_max: number; p_text: string }
+        Returns: string
       }
     }
     Enums: {
