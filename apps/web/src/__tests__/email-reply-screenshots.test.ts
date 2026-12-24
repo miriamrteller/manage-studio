@@ -127,7 +127,7 @@ describe('payment emails carry the private reply address, and nothing is marked 
     for (const path of [
       'supabase/functions/_shared/jobs/send-request-link-email.ts',
       'supabase/functions/_shared/collections/send-payment-dunning-reminder.ts',
-      'supabase/functions/send-admin-enrolment-link/index.ts',
+      'supabase/functions/_shared/enrolment-link-send.ts',
     ]) {
       expect(read(path), path).toContain('paymentReplyTo(');
     }

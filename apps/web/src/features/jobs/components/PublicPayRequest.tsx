@@ -20,6 +20,9 @@ import { useQueryClient } from '@tanstack/react-query';
 import { formatCurrency } from '@shared/format';
 import { isCollectable } from '@shared/jobPaymentRequestState';
 import { languageOf } from '@shared/i18n/languages';
+import { isPayLinkStopped } from '@shared/linkStopped';
+import { LinkStoppedBox } from '@/components/shared/LinkStoppedBox';
+import { friendlyError } from '@/lib/userError';
 import { studioDate } from '@shared/studioTime';
 
 import { queryKeys } from '@/lib/queryKeys';
@@ -93,8 +96,21 @@ export function PublicPayRequest({ token, result }: Props) {
   };
 
   if (query.isLoading) return <p className="p-6 text-center">{t('common.loading')}</p>;
-  if (query.error || !request) {
-    return <p role="alert" className="p-6 text-center text-error">{t('pages.pay.notFound')}</p>;
+  // A link that opens no payment (replaced or removed) gets the polite box, never a dead end.
+  if (query.error && !isPayLinkStopped(query.error.message)) {
+    return (
+      <div className="space-y-3 p-6 text-center">
+        <p role="alert" className="text-error">{friendlyError(query.error, t)}</p>
+        <Button variant="outline" onClick={() => void query.refetch()}>{t('common.retry')}</Button>
+      </div>
+    );
+  }
+  if (!request) {
+    return (
+      <main className="p-4">
+        <LinkStoppedBox />
+      </main>
+    );
   }
 
   const collectable = isCollectable(request.status) && !request.jobCancelled;
