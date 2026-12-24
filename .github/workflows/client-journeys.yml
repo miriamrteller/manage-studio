@@ -59,7 +59,7 @@ jobs:
           cache: "pnpm"
       - run: pnpm install --frozen-lockfile
       - name: Install the phone browser
-        run: pnpm -C apps/web exec playwright install --with-deps chromium
+        run: pnpm --filter web exec playwright install --with-deps chromium
 
       - name: Walk the journeys
         env:
@@ -68,7 +68,7 @@ jobs:
           # The shared password of the seeded dev .test logins (supabase/seed.sql); dev only.
           JOURNEY_DEV_PASSWORD: devPassword123
           JOURNEY_OUT: ${{ github.workspace }}/journeys
-        run: pnpm -C apps/web exec playwright test -c playwright.journeys.config.ts || true
+        run: pnpm --filter web exec playwright test -c playwright.journeys.config.ts || true
 
       - name: Report (1)
         if: always()
