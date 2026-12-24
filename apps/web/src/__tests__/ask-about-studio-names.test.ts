@@ -6,8 +6,8 @@ import { removeClientNames } from '@shared/studioLookups';
  * browser before a question is sent (best effort; the wording says what you type is sent).
  */
 const people = [
-  { id: 'p1', name: 'Maya Cohen' },
-  { id: 'p2', name: 'Maya Katz' },
+  { id: 'p1', name: 'Maya Thornby' },
+  { id: 'p2', name: 'Maya Pemberly' },
   { id: 'p3', name: 'Dana Levi' },
   { id: 'p4', name: 'Dina Shapiro' },
   { id: 'p5', name: 'מאיה כהן' },
@@ -16,9 +16,9 @@ const people = [
 
 describe('removeClientNames', () => {
   it('swaps a full name', () => {
-    const r = removeClientNames('Did Maya Cohen pay yet?', people);
+    const r = removeClientNames('Did Maya Thornby pay yet?', people);
     expect(r.text).toBe('Did [person 1] pay yet?');
-    expect(r.refs).toEqual([{ n: 1, typed: 'Maya Cohen', ids: ['p1'] }]);
+    expect(r.refs).toEqual([{ n: 1, typed: 'Maya Thornby', ids: ['p1'] }]);
   });
 
   it('a first name on its own can be more than one client', () => {
@@ -33,7 +33,7 @@ describe('removeClientNames', () => {
   });
 
   it("handles possessives and Hebrew prefix letters", () => {
-    expect(removeClientNames("Maya Katz's phone", people).text).toBe('[person 1] phone');
+    expect(removeClientNames("Maya Pemberly's phone", people).text).toBe('[person 1] phone');
     expect(removeClientNames('כמה למאיה כהן נשאר לשלם?', people).text).toBe('כמה [person 1] נשאר לשלם?');
     expect(removeClientNames('ומאיה כבר שילמה?', people).refs[0].ids).toEqual(['p5']);
   });
@@ -47,7 +47,7 @@ describe('removeClientNames', () => {
     expect(first.text).toBe('Who owes me money this month?');
     expect(first.refs).toEqual([]);
     const a = removeClientNames('Did Dana Levi pay?', people);
-    const b = removeClientNames('And Maya Cohen? And Dana Levi?', people, a.refs);
+    const b = removeClientNames('And Maya Thornby? And Dana Levi?', people, a.refs);
     expect(b.text).toBe('And [person 2]? And [person 1]?');
   });
 

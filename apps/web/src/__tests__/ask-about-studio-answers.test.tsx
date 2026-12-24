@@ -16,8 +16,8 @@ vi.mock('react-i18next', () => ({
 }));
 vi.mock('@/hooks/useTenant', () => ({ useTenant: () => ({ id: 't1', currency: 'ILS' }) }));
 const PEOPLE: Record<string, { id: string; name: string; email: string | null; phone: string | null }> = {
-  p1: { id: 'p1', name: 'Maya Cohen', email: 'maya@example.test', phone: null },
-  p2: { id: 'p2', name: 'Maya Katz', email: null, phone: '050-0000000' },
+  p1: { id: 'p1', name: 'Maya Thornby', email: 'maya@example.test', phone: null },
+  p2: { id: 'p2', name: 'Maya Pemberly', email: null, phone: '050-0000000' },
 };
 let owedClients: OwedClient[] = [];
 vi.mock('@/features/finance-admin/hooks/useOwed', () => ({
@@ -66,16 +66,16 @@ const show = (lookup: Parameters<typeof LookupAnswer>[0]['lookup'], refs: Parame
 describe('LookupAnswer', () => {
   it('not paid: the exact amount from Owed to you, a link to the client and Ask for a payment', () => {
     owedClients = [client('p1', 35000)];
-    show({ kind: 'person_money', person: 1, period: 'this_month' }, [{ n: 1, typed: 'Maya Cohen', ids: ['p1'] }]);
+    show({ kind: 'person_money', person: 1, period: 'this_month' }, [{ n: 1, typed: 'Maya Thornby', ids: ['p1'] }]);
     expect(screen.getByText(/assistant\.studio\.money_owes/).textContent).toContain('₪350');
     expect(screen.getByRole('link').getAttribute('href')).toBe('/admin/people/p1');
     fireEvent.click(screen.getByRole('button', { name: 'ask_payment.button' }));
-    expect(screen.getByTestId('ask').textContent).toBe('Maya Cohen');
+    expect(screen.getByTestId('ask').textContent).toBe('Maya Thornby');
   });
 
   it('paid: nothing owed, and the last payment', () => {
     owedClients = [];
-    show({ kind: 'person_money', person: 1, period: 'this_month' }, [{ n: 1, typed: 'Maya Cohen', ids: ['p1'] }]);
+    show({ kind: 'person_money', person: 1, period: 'this_month' }, [{ n: 1, typed: 'Maya Thornby', ids: ['p1'] }]);
     expect(screen.getByText(/assistant\.studio\.money_paid/).textContent).toContain('₪350');
     expect(screen.queryByRole('button', { name: 'ask_payment.button' })).toBeNull();
   });
@@ -84,7 +84,7 @@ describe('LookupAnswer', () => {
     owedClients = [client('p2', 10000)];
     show({ kind: 'person_money', person: 1, period: 'this_month' }, [{ n: 1, typed: 'Maya', ids: ['p1', 'p2'] }]);
     expect(screen.getByText(/assistant\.studio\.which/)).toBeTruthy();
-    fireEvent.click(screen.getByRole('button', { name: /Maya Katz/ }));
+    fireEvent.click(screen.getByRole('button', { name: /Maya Pemberly/ }));
     expect(screen.getByText(/assistant\.studio\.money_owes/).textContent).toContain('₪100');
   });
 

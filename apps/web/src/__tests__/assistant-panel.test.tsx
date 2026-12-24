@@ -19,7 +19,7 @@ vi.mock('@/features/assistant/useAssistantMenu', () => ({ useAssistantMenu: () =
 vi.mock('@/hooks/useTenant', () => ({ useTenant: () => ({ id: 't1' }) }));
 // "Ask about your studio": off unless a test switches it on.
 const studio = { available: false, on: false, isLoading: false, save: { mutate: vi.fn(), isPending: false, isError: false } };
-const PEOPLE = [{ id: 'p1', name: 'Maya Cohen' }, { id: 'p2', name: 'Maya Katz' }];
+const PEOPLE = [{ id: 'p1', name: 'Maya Thornby' }, { id: 'p2', name: 'Maya Pemberly' }];
 vi.mock('@/features/assistant/askAboutStudio', () => ({
   useAskAboutStudio: () => studio,
   useStudioPeopleNames: (enabled: boolean) => ({ data: enabled ? PEOPLE : undefined, isLoading: false }),
@@ -222,12 +222,12 @@ describe('Ask OpalSwift panel', () => {
       studio.on = true;
       askAssistant.mockResolvedValue(lookupReply({ kind: 'person_money', person: 1 }));
       render(<Harness onShowMe={() => {}} />);
-      ask('Did Maya Cohen pay yet?');
-      await waitFor(() => expect(screen.getByTestId('lookup').textContent).toBe('person_money 1 [{"n":1,"typed":"Maya Cohen","ids":["p1"]}]'));
+      ask('Did Maya Thornby pay yet?');
+      await waitFor(() => expect(screen.getByTestId('lookup').textContent).toBe('person_money 1 [{"n":1,"typed":"Maya Thornby","ids":["p1"]}]'));
       expect(askAssistant).toHaveBeenCalledWith(expect.objectContaining({ question: 'Did [person 1] pay yet?', studioData: true }));
       expect(JSON.stringify(askAssistant.mock.calls)).not.toContain('Maya');
       // The chat shows what was typed.
-      expect(screen.getByText('Did Maya Cohen pay yet?')).toBeTruthy();
+      expect(screen.getByText('Did Maya Thornby pay yet?')).toBeTruthy();
       // A follow-up sends the earlier answer only as which lookup ran.
       askAssistant.mockResolvedValue(lookupReply({ kind: 'contact', person: 1 }));
       ask('and her phone?');
@@ -254,8 +254,8 @@ describe('Ask OpalSwift panel', () => {
     it('when it is off, nothing is swapped and studio data is not asked for', async () => {
       askAssistant.mockResolvedValue({ ok: true, remaining: 19, reply: { answer: 'Open Clients.', guideIds: [], showMe: null, openPage: null, unknown: false, unknownReason: null, prefill: null } });
       render(<Harness onShowMe={() => {}} />);
-      ask('Did Maya Cohen pay yet?');
-      await waitFor(() => expect(askAssistant).toHaveBeenCalledWith(expect.objectContaining({ question: 'Did Maya Cohen pay yet?', studioData: false })));
+      ask('Did Maya Thornby pay yet?');
+      await waitFor(() => expect(askAssistant).toHaveBeenCalledWith(expect.objectContaining({ question: 'Did Maya Thornby pay yet?', studioData: false })));
     });
 
     it('a records question with no lookup yet says so kindly and offers what it can check', async () => {
