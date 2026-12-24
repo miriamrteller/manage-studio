@@ -12,8 +12,8 @@ import {
 import { isValidIsraeliId } from '@shared/legal/personalIdentity';
 
 const good: SignerDetailsInput = {
-  signer: { full_name: 'Dana Levi', id_type: 'israeli_id', id_number: '123456782', phone: '050-123-4567', address: '5 Herzl St, Tel Aviv' },
-  child: { full_name: 'Noa Levi', date_of_birth: '2016-05-04' },
+  signer: { full_name: 'Dana Thornby', id_type: 'israeli_id', id_number: '123456782', phone: '050-123-4567', address: '5 Herzl St, Tel Aviv' },
+  child: { full_name: 'Noa Thornby', date_of_birth: '2016-05-04' },
   confirmed: true,
   confirmed_wording: 'These details are correct',
 };
@@ -55,20 +55,20 @@ describe('Israeli ID check digit', () => {
 describe('validateSignerDetails', () => {
   it('accepts complete details and returns them cleaned up', () => {
     const r = validateSignerDetails(
-      { ...good, signer: { ...good.signer, full_name: '  Dana Levi  ', id_number: '1234-56782', phone: ' 050-123-4567 ' } },
+      { ...good, signer: { ...good.signer, full_name: '  Dana Thornby  ', id_number: '1234-56782', phone: ' 050-123-4567 ' } },
       { requireChild: true, today },
     );
     expect(r.ok).toBe(true);
     if (r.ok) {
       expect(r.value.version).toBe(SIGNER_DETAILS_VERSION);
       expect(r.value.signer).toEqual({
-        full_name: 'Dana Levi',
+        full_name: 'Dana Thornby',
         id_type: 'israeli_id',
         id_number: '123456782',
         phone: '050-123-4567',
         address: '5 Herzl St, Tel Aviv',
       });
-      expect(r.value.child).toEqual({ full_name: 'Noa Levi', date_of_birth: '2016-05-04' });
+      expect(r.value.child).toEqual({ full_name: 'Noa Thornby', date_of_birth: '2016-05-04' });
       expect(r.value.confirmed).toBe(true);
     }
   });

@@ -15,7 +15,7 @@ import { MemoryRouter } from 'react-router-dom';
 
 const h = vi.hoisted(() => ({ rpc: vi.fn() }));
 vi.mock('@/hooks/useCurrentUser', () => ({
-  useCurrentUser: () => ({ user: { id: 'u-1', tenant_id: 't-1', full_name: 'Dana Levi' }, isLoading: false, isProfileChecked: true }),
+  useCurrentUser: () => ({ user: { id: 'u-1', tenant_id: 't-1', full_name: 'Dana Thornby' }, isLoading: false, isProfileChecked: true }),
 }));
 vi.mock('@/hooks/useTenant', () => {
   const tenant = { id: 't-1', name: 'Creative Ballet', subdomain: 'creativeballet' };
