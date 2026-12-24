@@ -94,6 +94,11 @@ export const RELEASES: readonly Release[] = [
   { id: 'edit_automatic_emails', liveOn: '2026-12-23' },
   // Ask for a payment from any client page or Owed to you (owner, 23 Dec 2026: fewest steps to payment).
   { id: 'ask_for_payment', liveOn: '2026-12-23' },
+  // Payment screenshots sent by email (owner, 24 Dec 2026). Studios rely on replies reaching their
+  // own inbox directly: replies to payment emails now come through OpalSwift ("<client> via
+  // OpalSwift") and screenshots are saved on the payment. On for every studio at once, because the
+  // email worker and the backend were deployed first (release #268, then deploy-lead-email).
+  { id: 'email_reply_screenshots', liveOn: '2026-12-24', needsAction: true, gated: false },
 ];
 
 /** OpalSwift's own studio always gets new features early (owner, 16 Dec 2026). */
