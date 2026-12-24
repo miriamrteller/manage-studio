@@ -121,7 +121,11 @@ export async function createCheckoutCharge(
       idempotencyKey: session.idempotencyKey,
       metadata: session.metadata,
       ...(body.pay_with === "bit" ? { payWith: "bit" as const, isMobile: body.is_mobile === true } : { embed: true }),
-      ...(tenant.payment_provider === "ypay"
+      // Pages that send the client away (YPay; Takbull's Bit on a phone, and its card page when
+      // it moves on) bring them back to /enrol/return/:id, which waits for our server and then
+      // shows "Payment successful". Takbull once came back to /enrol/complete with no id, a page
+      // that can't tell which payment it was (24 Dec 2026).
+      ...(tenant.payment_provider === "ypay" || tenant.payment_provider === "takbull"
         ? { returnUrls: await ypayEnrolmentReturnUrls(service, session.tenantId, body.engagement_id) }
         : {}),
     });
