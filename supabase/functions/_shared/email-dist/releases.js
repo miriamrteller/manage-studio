@@ -94,6 +94,9 @@ export const RELEASES = [
     // One Import page for every sheet (owner, 24 Dec 2026): every Import button opens it; the old
     // import pages stay.
     { id: 'magic_import', liveOn: '2026-12-24' },
+    // "Your receipts" for studios on Takbull: receipt note and email texts, logo steps (owner, 24 Dec
+    // 2026). Nothing studios rely on changes: Takbull settings change only when the studio presses Save.
+    { id: 'takbull_receipts', liveOn: '2026-12-24' },
 ];
 /** OpalSwift's own studio always gets new features early (owner, 16 Dec 2026). */
 export const ALWAYS_EARLY_SUBDOMAINS = new Set(['hq']);
