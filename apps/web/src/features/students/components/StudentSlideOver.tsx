@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { billingStatusLabel, memberRoleLabel } from '@/lib/recordLabels';
 import { useTranslation } from 'react-i18next';
 import { Link, useNavigate } from 'react-router-dom';
 import { useWorkModes } from '@/hooks/useWorkModes';
@@ -616,7 +617,7 @@ export function StudentSlideOver({
                               ) : (
                                 <span>{m.name}</span>
                               )}
-                              <span className="text-xs text-gray-400">{m.role}</span>
+                              <span className="text-xs text-gray-400">{memberRoleLabel(t, m.role)}</span>
                             </li>
                           ))}
                         </ul>
@@ -714,7 +715,7 @@ export function StudentSlideOver({
                           <span
                             className={ba.status === 'active' ? 'text-green-600' : 'text-gray-400'}
                           >
-                            {ba.status}
+                            {billingStatusLabel(t, ba.status)}
                           </span>
                         </div>
                       </li>

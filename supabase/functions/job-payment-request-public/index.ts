@@ -10,6 +10,7 @@ import { applyRequestCoupon, studioHasClassCoupons } from "../_shared/payments/c
 import { isCollectable } from "../_shared/email-dist/jobPaymentRequestState.js";
 import { languageOf } from "../_shared/email-dist/i18n/languages.js";
 import { PAY_LINK_STOPPED_ERRORS } from "../_shared/email-dist/linkStopped.js";
+import { contractSignPathForJob } from "../_shared/jobs/contract-sign-link.ts";
 
 /**
  * Public pay page backend for /pay/:token (no session — the token IS the capability).
@@ -97,7 +98,12 @@ Deno.serve(withMonitoring("job-payment-request-public", async (req) => {
     };
 
     if (body.action === "get" || body.action === "status") {
-      return jsonResponse({ request: publicView });
+      // The job's contract, when it is still to sign: offered beside Pay, never in front of it.
+      const contractSignPath = await contractSignPathForJob(service, {
+        tenantId: request.tenant_id,
+        engagementId: request.engagement_id,
+      }).catch(() => null);
+      return jsonResponse({ request: { ...publicView, contractSignPath } });
     }
     if (body.action === "apply_coupon") {
       return jsonResponse({ request: publicView, coupon });

@@ -7588,5 +7588,12 @@
     "deleted_done": "Sheet deleted.",
     "save_failed": "We couldn't keep a copy of this sheet, but you can still import it.",
     "open_failed": "We couldn't open this sheet. Try again in a moment."
+  },
+  "records": {
+    "member_role": {
+      "account_holder": "Account holder",
+      "guardian": "Guardian",
+      "member": "Family member"
+    }
   }
 }
