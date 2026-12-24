@@ -18,7 +18,17 @@ const REQUEST_COLUMNS =
 const ENGAGEMENT_COLUMNS =
   "id, person_id, status, billing_status, created_at, updated_at, " +
   "person:people(name), offering:offerings(name, price_minor, currency), " +
-  "billing_schedule:billing_schedules(id, last_attempt_at, next_billing_date)";
+  "billing_schedule:billing_schedules(id, attempt_count, first_failed_at, next_billing_date)";
+
+/**
+ * Failed monthly payments: the billing schedule holds the failing state (attempt_count > 0 after a
+ * failed charge, 0 again once paid). Bug 24 Dec 2026: this used engagements.billing_status
+ * 'past_due', which nothing sets, so failed monthly payments never showed in Owed to you.
+ */
+const FAILED_ENGAGEMENT_COLUMNS = ENGAGEMENT_COLUMNS.replace(
+  "billing_schedule:billing_schedules(",
+  "billing_schedule:billing_schedules!inner(",
+);
 
 /** Months paid in parts, with something still to pay (owner, 17 Dec 2026). */
 const BALANCE_COLUMNS =
@@ -28,20 +38,26 @@ const BALANCE_COLUMNS =
 /** Ids in chunks, so a long list never makes a URL too long. */
 const CHUNK = 150;
 
-interface EngagementRow extends Omit<OwedEngagementRow, "last_attempt_at" | "owed_minor" | "offering"> {
+interface EngagementRow extends Omit<OwedEngagementRow, "failing" | "first_failed_at" | "owed_minor" | "offering"> {
   offering: { name: string | null; price_minor: number | null; currency: string | null } | null;
   billing_schedule: ScheduleRow | ScheduleRow[] | null;
 }
 
 interface ScheduleRow {
   id: string;
-  last_attempt_at: string | null;
+  attempt_count: number;
+  first_failed_at: string | null;
   next_billing_date: string;
 }
 
 function scheduleOf(row: EngagementRow): ScheduleRow | null {
   const schedule = row.billing_schedule;
   return (Array.isArray(schedule) ? schedule[0] : schedule) ?? null;
+}
+
+/** The monthly payment has failed and is not paid yet (the schedule's own state). */
+function isFailing(row: EngagementRow): boolean {
+  return (scheduleOf(row)?.attempt_count ?? 0) > 0;
 }
 
 function chunks<T>(list: T[]): T[][] {
@@ -83,7 +99,7 @@ async function owedByEngagement(
     return hasRequest ? 0 : (await loadEnrolmentFirstPayment(service, row.id, classPriceMinor)).amountMinor;
   }
   const schedule = scheduleOf(row);
-  if (row.billing_status !== "past_due" || !schedule) return 0;
+  if (!schedule || !isFailing(row)) return 0;
   const period = dueMonth(schedule.next_billing_date);
   return (await resolveMonthAmount(service, { scheduleId: schedule.id, period, classPriceMinor })).amountMinor;
 }
@@ -105,9 +121,9 @@ export async function loadOwedItems(
     .eq("tenant_id", input.tenantId);
   let failedQuery = service
     .from("engagements")
-    .select(ENGAGEMENT_COLUMNS)
+    .select(FAILED_ENGAGEMENT_COLUMNS)
     .eq("status", "active")
-    .eq("billing_status", "past_due")
+    .gt("billing_schedule.attempt_count", 0)
     .eq("tenant_id", input.tenantId);
   let balanceQuery = service
     .from("enrolment_month_balances")
@@ -146,7 +162,8 @@ export async function loadOwedItems(
   const engagements: OwedEngagementRow[] = await Promise.all(
     engagementRows.map(async (row) => ({
       ...row,
-      last_attempt_at: scheduleOf(row)?.last_attempt_at ?? null,
+      failing: row.status === "active" && isFailing(row),
+      first_failed_at: scheduleOf(row)?.first_failed_at ?? null,
       owed_minor: await owedByEngagement(service, row, engagementsWithRequests.has(row.id)),
     })),
   );

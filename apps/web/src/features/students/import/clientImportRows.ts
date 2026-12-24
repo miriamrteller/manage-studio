@@ -1,5 +1,7 @@
 import type { Cell } from '@/features/finance-admin/import/readSpreadsheet';
 import { cellText, normalise, parseDate } from '@/features/finance-admin/import/importRows';
+import type { LeadChannel } from '@shared/leadChannels';
+import { cleanSourceName, SENT_BY_NAME_MAX } from '@shared/clientSources';
 
 /** Where a sheet column goes on the client import. 'skip' leaves it out. */
 export type ClientFieldKey =
@@ -13,17 +15,21 @@ export type ClientFieldKey =
   | 'shoot_name'
   | 'shoot_date'
   | 'shoot_gallery'
+  | 'came_from'
+  | 'referred_by'
   | 'skip';
 
 /**
  * Fields a column can go to, in the order the screen lists them. Student fields only at family
  * studios; past shoot fields only with Projects; the SmugMug gallery also needs the photo shop.
+ * "Came from" and "Who sent them" (owner, 24 Dec 2026) for every studio once released.
  */
-export function clientFieldKeys(families: boolean, projects = false, galleries = false): ClientFieldKey[] {
+export function clientFieldKeys(families: boolean, projects = false, galleries = false, cameFrom = false): ClientFieldKey[] {
   const keys: ClientFieldKey[] = ['name', 'first_name', 'last_name', 'email', 'phone'];
   if (families) keys.push('student_name', 'student_dob');
   if (projects) keys.push('shoot_name', 'shoot_date');
   if (projects && galleries) keys.push('shoot_gallery');
+  if (cameFrom) keys.push('came_from', 'referred_by');
   keys.push('skip');
   return keys;
 }
@@ -58,6 +64,12 @@ export interface ImportClient {
   family_name?: string;
   students?: ImportStudent[];
   shoots?: ImportShoot[];
+  /** Where they came from, as the sheet says it (the database adds new names to the studio's list). */
+  came_from?: string;
+  /** Set instead of came_from when the sheet's words are one of our ready-made channels. */
+  came_from_channel?: LeadChannel;
+  /** Who sent them, as written: the database links it to a client with exactly that name. */
+  referred_by?: string;
   person_id?: string;
   rowNumbers: number[];
 }
@@ -84,6 +96,8 @@ export interface BuiltClients {
  * patterns come first so "Student name" is never read as the client's name.
  */
 const HEADER_RULES: Array<[ClientFieldKey, RegExp]> = [
+  ['referred_by', /^(referr?ed|recommended|sent) by$|^referr?er( name)?$|^referr?al name$|^recommended$|^מי (המליץ|המליצה|הפנה|הפנתה|שלח|שלחה)$|^(ממליץ|ממליצה|מפנה|הומלץ על ידי|הומלצה על ידי)$/],
+  ['came_from', /^(lead |client |customer )?source$|^(lead )?channel$|^referr?al( source| type)?$|^how did (they|you) (hear|find)( about us| us)?\??$|^heard (about us )?(from|via)$|^came from$|^where (did )?(they|you) (come|came) from\??$|^(ה)?מקור( (ה)?ליד| (ה)?פנייה| (ה)?לקוח)?$|^ערוץ( הגעה)?$|^איך (הגיעו|הגיע|הגיעה|שמעו|שמע|שמעה)( עלינו)?\??$|^מאיפה (הגיעו|הגיע|הגיעה)\??$|^(דרך|הגיעו דרך)$/],
   ['shoot_gallery', /smug ?mug|^(shoot |photo )?gallery( name)?$|^(שם )?(ה)?גלריה$|^גלריית (ה)?(צילום|תמונות)$/],
   ['shoot_date', /^(shoot|session|project)'?s? date$|^date of (the )?(shoot|session)$|^date$|^תאריך( (ה)?(צילום|פרויקט))?$/],
   ['shoot_name', /^(shoot|session|project|package)'?s?( name| type)?$|^(שם |סוג )?(ה)?(צילום|פרויקט|חבילה)$/],
@@ -107,6 +121,8 @@ const SINGLE_USE = new Set<ClientFieldKey>([
   'shoot_name',
   'shoot_date',
   'shoot_gallery',
+  'came_from',
+  'referred_by',
 ]);
 
 export function guessClientField(
@@ -114,10 +130,12 @@ export function guessClientField(
   families: boolean,
   projects = false,
   galleries = false,
+  cameFrom = false,
 ): ClientFieldKey {
   const h = normalise(header);
   for (const [field, re] of HEADER_RULES) {
     if (!re.test(h)) continue;
+    if (!cameFrom && (field === 'came_from' || field === 'referred_by')) continue;
     if (!families && (field === 'student_name' || field === 'student_dob')) return 'skip';
     if (!projects && (field === 'shoot_name' || field === 'shoot_date' || field === 'shoot_gallery')) return 'skip';
     if (!galleries && field === 'shoot_gallery') return 'skip';
@@ -132,16 +150,23 @@ export function guessClientColumns(
   families: boolean,
   projects = false,
   galleries = false,
+  cameFrom = false,
 ): ClientColumn[] {
   const used = new Set<ClientFieldKey>();
   return headers.map((header, index) => {
-    let field = guessClientField(header, families, projects, galleries);
+    let field = guessClientField(header, families, projects, galleries, cameFrom);
     if (SINGLE_USE.has(field)) {
       if (used.has(field)) field = 'skip';
       else used.add(field);
     }
     return { index, header, field };
   });
+}
+
+/** Pure: the first address in a cell that may hold several ("a@x.com, b@y.com"); else the cell. */
+export function firstEmail(cell: string): string {
+  const parts = cell.split(/[\s,;]+/).filter(Boolean);
+  return parts.find((p) => looksLikeEmail(p)) ?? cell;
 }
 
 /** Simple shape check; the database checks again. */
@@ -182,6 +207,8 @@ export interface BuildClientOptions {
   defaultShootName?: string;
   /** Today (YYYY-MM-DD): later shoot dates are left out. Defaults to the device's today. */
   today?: string;
+  /** The ready-made channel a "came from" name stands for, if any (channelForName). */
+  channelFor?: (name: string) => LeadChannel | null;
 }
 
 /**
@@ -200,6 +227,8 @@ export function buildClients(rows: Cell[][], headerRow: number, opts: BuildClien
   const cShoot = opts.projects ? col('shoot_name') : undefined;
   const cShootDate = opts.projects ? col('shoot_date') : undefined;
   const cGallery = opts.projects ? col('shoot_gallery') : undefined;
+  const cCameFrom = col('came_from');
+  const cReferredBy = col('referred_by');
   const today = opts.today ?? localToday();
   const text = (row: Cell[], c: number | undefined) => (c === undefined ? '' : cellText(row[c]));
 
@@ -214,9 +243,16 @@ export function buildClients(rows: Cell[][], headerRow: number, opts: BuildClien
     const rowNumber = headerRow + i + 2;
     if (!row.some((c) => cellText(c) !== '')) return;
 
-    const name = (text(row, cName) || [text(row, cFirst), text(row, cLast)].filter(Boolean).join(' ')).slice(0, 200);
-    let email = text(row, cEmail).toLowerCase();
+    // A cell with several emails keeps the first good one (24 Dec 2026: both were dropped).
+    let email = firstEmail(text(row, cEmail).toLowerCase());
     const phone = cPhone === undefined ? '' : phoneText(row[cPhone]);
+    // No name but an email or a phone: that is the name, so the row is never lost (24 Dec 2026).
+    const name = (
+      text(row, cName) ||
+      [text(row, cFirst), text(row, cLast)].filter(Boolean).join(' ') ||
+      (looksLikeEmail(email) ? email : '') ||
+      (phoneKey(phone) ? phone : '')
+    ).slice(0, 200);
     const studentName = text(row, cStudent).slice(0, 200);
 
     if (!name) {
@@ -253,9 +289,16 @@ export function buildClients(rows: Cell[][], headerRow: number, opts: BuildClien
       if (gallery) shoot.gallery = gallery;
     }
 
+    // Where they came from and who sent them: never a reason to leave a row out.
+    const cameFrom = cleanSourceName(text(row, cCameFrom));
+    const referredBy = cleanSourceName(text(row, cReferredBy), SENT_BY_NAME_MAX);
+
     const key = email ? `e:${email}` : phoneKey(phone) ? `p:${phoneKey(phone)}` : `n:${normalise(name)}`;
     const earlier = byKey.get(key);
     if (earlier) {
+      // The person's first row with an answer gives it.
+      if (cameFrom && !earlier.came_from && !earlier.came_from_channel) setCameFrom(earlier, cameFrom, opts.channelFor);
+      if (referredBy && !earlier.referred_by) earlier.referred_by = referredBy;
       // The same person on another row: add their student or their other shoot.
       // Anything else is a repeat.
       let added = false;
@@ -288,11 +331,33 @@ export function buildClients(rows: Cell[][], headerRow: number, opts: BuildClien
       client.shoots = [shoot];
       shoots++;
     }
+    if (cameFrom) setCameFrom(client, cameFrom, opts.channelFor);
+    if (referredBy) client.referred_by = referredBy;
     byKey.set(key, client);
     clients.push(client);
   });
 
   return { clients, students, shoots, problems, leftOut };
+}
+
+function setCameFrom(client: ImportClient, name: string, channelFor?: (name: string) => LeadChannel | null) {
+  const channel = channelFor?.(name) ?? null;
+  if (channel) client.came_from_channel = channel;
+  else client.came_from = name;
+}
+
+/** The studio's own names a list of clients brings that it does not have yet (case and spaces ignored). */
+export function newSourceNames(clients: readonly ImportClient[], existing: readonly string[]): string[] {
+  const seen = new Set(existing.map((n) => cleanSourceName(n).toLocaleLowerCase()));
+  const out: string[] = [];
+  for (const c of clients) {
+    if (!c.came_from) continue;
+    const k = cleanSourceName(c.came_from).toLocaleLowerCase();
+    if (seen.has(k)) continue;
+    seen.add(k);
+    out.push(cleanSourceName(c.came_from));
+  }
+  return out;
 }
 
 /** Same package name (case and spaces ignored) and the same day, or either undated: the database's rule. */

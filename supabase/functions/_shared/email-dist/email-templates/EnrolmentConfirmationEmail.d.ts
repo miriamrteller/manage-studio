@@ -40,6 +40,10 @@ interface EnrolmentConfirmationEmailProps {
     studentName: string;
     /** When set, used instead of computing from showStudentRow / pendingWaiver (shell placeholder). */
     headline?: string;
+    /** When set, used instead of the class wording (shell placeholders; a booking says "Details"). */
+    detailsHeading?: string;
+    itemLabel?: string;
+    previewText?: string;
     showStudentRow?: boolean;
     className: string;
     classDetails?: {
@@ -58,6 +62,6 @@ interface EnrolmentConfirmationEmailProps {
     signUrl?: string;
     deadlineDate?: string;
 }
-export default function EnrolmentConfirmationEmail({ schoolName, schoolLogoUrl, language, colors, footerStrings, strings, recipientName, studentName, headline, showStudentRow, className, classDetails, location, paymentSummary, pendingWaiver, signUrl, deadlineDate, }: EnrolmentConfirmationEmailProps): React.JSX.Element;
+export default function EnrolmentConfirmationEmail({ schoolName, schoolLogoUrl, language, colors, footerStrings, strings, recipientName, studentName, headline, detailsHeading, itemLabel, previewText, showStudentRow, className, classDetails, location, paymentSummary, pendingWaiver, signUrl, deadlineDate, }: EnrolmentConfirmationEmailProps): React.JSX.Element;
 export {};
 //# sourceMappingURL=EnrolmentConfirmationEmail.d.ts.map

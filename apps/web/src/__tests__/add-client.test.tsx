@@ -37,9 +37,9 @@ beforeAll(() => {
 });
 
 function fill() {
-  fireEvent.change(screen.getByLabelText('client_actions.add.child_name'), { target: { value: ' Shira ' } });
-  fireEvent.change(screen.getByLabelText('client_actions.add.parent_name'), { target: { value: 'Rivka Cohen' } });
-  fireEvent.change(screen.getByLabelText('client_actions.add.email'), { target: { value: 'Rivka@Example.com' } });
+  fireEvent.change(screen.getByLabelText('client_actions.add.child_name'), { target: { value: ' Wenna ' } });
+  fireEvent.change(screen.getByLabelText('client_actions.add.parent_name'), { target: { value: 'Nesy Pemberly' } });
+  fireEvent.change(screen.getByLabelText('client_actions.add.email'), { target: { value: 'Nesy@Example.com' } });
 }
 
 describe('Add a student', () => {
@@ -57,16 +57,16 @@ describe('Add a student', () => {
     fireEvent.click(screen.getByText('client_actions.add.save'));
     await waitFor(() => expect(screen.getByText('client_actions.add.trial')).toBeTruthy());
     expect(addChildWithParent).toHaveBeenCalledWith(expect.objectContaining({ id: 't1' }), {
-      child_name: ' Shira ',
+      child_name: ' Wenna ',
       child_date_of_birth: null,
-      parent_name: 'Rivka Cohen',
-      parent_email: 'Rivka@Example.com',
+      parent_name: 'Nesy Pemberly',
+      parent_email: 'Nesy@Example.com',
       parent_phone: null,
     });
     fireEvent.click(screen.getByText('client_actions.add.trial'));
     expect(screen.getByText('trial step')).toBeTruthy();
     expect(trial).toHaveBeenCalledWith(
-      expect.objectContaining({ personId: 'p1', childName: 'Shira', email: 'rivka@example.com', childBirthDate: null }),
+      expect.objectContaining({ personId: 'p1', childName: 'Wenna', email: 'nesy@example.com', childBirthDate: null }),
       expect.any(Function),
     );
   });

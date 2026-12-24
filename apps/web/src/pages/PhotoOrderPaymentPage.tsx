@@ -1,4 +1,5 @@
 import { useId, useState } from 'react';
+import { LinkStoppedBox } from '@/components/shared/LinkStoppedBox';
 import { useTranslation } from 'react-i18next';
 import { Link, useParams } from 'react-router-dom';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
@@ -11,6 +12,7 @@ import { formatCurrency } from '@shared/format';
 import { CLIENT_PORTAL_PATH } from '@shared/appPaths';
 
 import { queryKeys } from '@/lib/queryKeys';
+import { PaidDirectDone, type PaidDirectState } from '@/features/pay-direct/PaidDirectDone';
 /**
  * The payment page of one photo order (owner, 22 Nov 2026): after sending the order from the
  * gallery, the client picks one of the ways the studio switched on (Bit, bank transfer, cash,
@@ -36,11 +38,15 @@ export default function PhotoOrderPaymentPage() {
     queryKey: key,
     queryFn: () => ClientPhotoShopService.payment(ref),
     enabled: byLink || Boolean(engagementId && orderId),
+    // The studio's ways to pay as they are now, never a copy from a few minutes ago.
+    refetchOnMount: 'always',
   });
   const data = page.data;
   const allWays = data ? payDirectWays(data) : [];
   const ways = allWays.map((w) => w.method);
   const [chosen, setChosen] = useState<PayDirectMethod | null>(null);
+  // "Choose a different way" from the done screen opens the choice again.
+  const [reopened, setReopened] = useState(false);
   const saved = data?.order.pay_method ?? null;
   const way: PayDirectMethod | null =
     chosen && ways.includes(chosen) ? chosen : saved && ways.includes(saved) ? saved : ways[0] ?? null;
@@ -68,6 +74,8 @@ export default function PhotoOrderPaymentPage() {
   );
 
   if (page.isLoading) return <div role="status" aria-live="polite">{t('common.loading')}</div>;
+  // The order's emailed link that opens nothing (order removed or replaced): the polite box.
+  if (byLink && (page.isError || !data)) return <LinkStoppedBox />;
   if (page.isError || !data) {
     return (
       <div className="space-y-3">
@@ -80,6 +88,70 @@ export default function PhotoOrderPaymentPage() {
   const o = data.order;
   const waiting = o.status === 'awaiting_payment';
   const money = formatCurrency(o.total_minor, o.currency, i18n.language);
+  const summary = [formatDueDate(o.created_at, i18n.language), t('pages.client_portal.photo_shop.order_photos', { count: o.photo_count }), money].join(' · ');
+  // The end of the client's part, as one clear screen (24 Dec 2026).
+  const doneState: PaidDirectState | null =
+    !waiting || !way || send.isPending
+      ? null
+      : needsProof
+        ? o.proof_sent_at ? 'sent' : 'to_send'
+        : saved === way && !reopened ? 'promised' : null;
+  const fileInput = (
+    <input
+      id={fileId}
+      type="file"
+      accept="image/png,image/jpeg,image/webp"
+      className="sr-only"
+      disabled={send.isPending}
+      onChange={(e) => {
+        const file = e.target.files?.[0];
+        e.target.value = '';
+        if (file) send.mutate(file);
+      }}
+    />
+  );
+  const errorLine = error && (
+    <p role="alert" className="text-sm text-red-700">
+      {t(`pages.client_portal.photo_shop.errors.${error}`, {
+        defaultValue: t('pages.client_portal.photo_shop.errors.server_error'),
+      })}
+    </p>
+  );
+
+  if (doneState && doneState !== 'to_send' && way) {
+    return (
+      <div className="mx-auto max-w-lg space-y-4">
+        <PaidDirectDone
+          state={doneState}
+          way={way}
+          price={money}
+          isOrder
+          next={t('pages.client_portal.photo_shop.payment_next')}
+          summary={summary}
+        >
+          {!byLink && (
+            <Link
+              to={CLIENT_PORTAL_PATH}
+              className="inline-flex min-h-11 items-center justify-center rounded-[var(--radius-button)] bg-primary px-4 py-2 font-medium text-on-primary no-underline hover:bg-primary-hover"
+            >
+              {t('pages.client_portal.photo_shop.payment_back')}
+            </Link>
+          )}
+          {doneState === 'sent' ? (
+            <label htmlFor={fileId} className="cursor-pointer text-center text-sm text-gray-600 underline">
+              {t('pages.client_portal.photo_shop.proof_replace')}
+              {fileInput}
+            </label>
+          ) : (
+            <button type="button" className="text-center text-sm text-gray-600 underline" onClick={() => setReopened(true)}>
+              {t('pay_direct.done.change_way')}
+            </button>
+          )}
+        </PaidDirectDone>
+        {errorLine}
+      </div>
+    );
+  }
 
   return (
     <section aria-labelledby={headingId} className="mx-auto max-w-lg space-y-5">
@@ -101,6 +173,9 @@ export default function PhotoOrderPaymentPage() {
         </p>
       ) : (
         <>
+          {doneState === 'to_send' && way && (
+            <PaidDirectDone state="to_send" way={way} price={money} isOrder next={t('pages.client_portal.photo_shop.payment_next')} />
+          )}
           {ways.length > 1 ? (
             <fieldset className="space-y-2 text-sm">
               <legend className="font-medium">{t('pages.client_portal.photo_shop.payment_choose')}</legend>
@@ -141,18 +216,7 @@ export default function PhotoOrderPaymentPage() {
               <label htmlFor={fileId} className="inline-flex cursor-pointer items-center rounded-md border border-gray-300 bg-white px-3 py-2 font-medium">
                 {o.proof_sent_at ? t('pages.client_portal.photo_shop.proof_replace') : t('pages.client_portal.photo_shop.proof_send')}
               </label>
-              <input
-                id={fileId}
-                type="file"
-                accept="image/png,image/jpeg,image/webp"
-                className="sr-only"
-                disabled={send.isPending}
-                onChange={(e) => {
-                  const file = e.target.files?.[0];
-                  e.target.value = '';
-                  if (file) send.mutate(file);
-                }}
-              />
+              {fileInput}
               {send.isPending && <p role="status" className="text-gray-600">{t('pages.client_portal.photo_shop.proof_sending')}</p>}
             </div>
           ) : way ? (
@@ -162,19 +226,13 @@ export default function PhotoOrderPaymentPage() {
                   {t('pages.client_portal.photo_shop.payment_confirmed', { how: payWaysLabel(t, [way]) })}
                 </p>
               ) : (
-                <Button variant="primary" isLoading={confirm.isPending} onClick={() => confirm.mutate(way)}>
+                <Button variant="primary" isLoading={confirm.isPending} onClick={() => { setReopened(false); confirm.mutate(way); }}>
                   {t('pages.client_portal.photo_shop.payment_confirm')}
                 </Button>
               )}
             </div>
           ) : null}
-          {error && (
-            <p role="alert" className="text-sm text-red-700">
-              {t(`pages.client_portal.photo_shop.errors.${error}`, {
-                defaultValue: t('pages.client_portal.photo_shop.errors.server_error'),
-              })}
-            </p>
-          )}
+          {errorLine}
 
           {data.card_payments && o.pay_token && (
             <p className="text-sm">
