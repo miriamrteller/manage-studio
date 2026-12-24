@@ -10835,6 +10835,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "Choose (sheet says “…”)",
      "Email for the receipt",
      "Send receipt",
+     "Or make the receipt now and send it later",
      "Receipt …",
      "receipt on its way",
      "receipt …",
@@ -10861,6 +10862,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "לבחור (בגיליון כתוב „…”)",
      "מייל לשליחת הקבלה",
      "שליחת קבלה",
+     "או להפיק את הקבלה עכשיו ולשלוח אחר כך",
      "קבלה …",
      "הקבלה בדרך",
      "הלקוח של …",
@@ -10901,6 +10903,44 @@ export const APP_PAGES: Record<string, AppPage> = {
      "סכום",
      "לא לייבא אותה",
      "בחרו בבקשה"
+    ]
+   },
+   {
+    "part": "Payment receipt box",
+    "shared": true,
+    "en": [
+     "Making the receipt. It goes to … as soon as it's ready.",
+     "The receipt is still being made. Could you press Send receipt again in a moment?",
+     "Hello, here is your receipt … from …: …",
+     "Something went wrong. Could you try again in a minute?",
+     "Client's email",
+     "By email",
+     "By WhatsApp",
+     "… needs the client's email to make a receipt. Could you add it here? We'll save it on the client too.",
+     "Making the receipt…",
+     "… didn't answer in time, so we don't know yet if the receipt was made. We won't try again on our own, so there's never a second one. Could you look in … and te…",
+     "It's in …",
+     "It's not there, try again",
+     "This receipt is in …. You can send it from there.",
+     "not sent yet",
+     "Send again"
+    ],
+    "he": [
+     "מפיקים את הקבלה. היא תישלח אל … ברגע שתהיה מוכנה.",
+     "הקבלה עדיין בהפקה. אפשר ללחוץ שוב על \"שליחת קבלה\" בעוד רגע?",
+     "שלום, זו הקבלה שלך (…) מ־…: …",
+     "משהו השתבש. אפשר לנסות שוב בעוד דקה?",
+     "המייל של הלקוח",
+     "במייל",
+     "בוואטסאפ",
+     "כדי להפיק קבלה, … צריכה את המייל של הלקוח. אפשר להוסיף אותו כאן? נשמור אותו גם אצל הלקוח.",
+     "מפיקים את הקבלה…",
+     "… לא ענתה בזמן, ולכן עוד לא ידוע אם הקבלה הופקה. לא ננסה שוב לבד, כדי שלא תהיה קבלה כפולה. אפשר להציץ ב־… ולספר לנו?",
+     "היא מופיעה ב־…",
+     "היא לא שם, לנסות שוב",
+     "הקבלה הזו נמצאת ב־…. אפשר לשלוח אותה משם.",
+     "עוד לא נשלחה",
+     "שליחה שוב"
     ]
    }
   ]

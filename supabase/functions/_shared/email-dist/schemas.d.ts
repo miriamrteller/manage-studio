@@ -607,11 +607,11 @@ export declare const PaymentLogRowSchema: z.ZodObject<{
         disputed: "disputed";
     }>;
     charge_type: z.ZodEnum<{
-        refund: "refund";
         initial: "initial";
         renewal: "renewal";
         setup: "setup";
         adjustment: "adjustment";
+        refund: "refund";
     }>;
     provider: z.ZodString;
     payment_method: z.ZodOptional<z.ZodNullable<z.ZodEnum<{
