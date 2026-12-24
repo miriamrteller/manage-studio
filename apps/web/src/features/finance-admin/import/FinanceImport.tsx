@@ -36,6 +36,10 @@ import { CheckMatches } from './CheckMatches';
 import { handToClientImport } from '@/features/students/import/clientImportHandoff';
 import { friendlyError } from '@/lib/userError';
 import { startUpload, type UploadAttempt } from '@/lib/uploadLog';
+import { SavedSheetsList } from '@/features/saved-sheets/SavedSheetsList';
+import { SavedSheetUploadNote } from '@/features/saved-sheets/SavedSheetUploadNote';
+import { applySavedMapping, mappingOf, useImportSheet } from '@/features/saved-sheets/useImportSheet';
+import type { SavedSheet } from '@/features/saved-sheets/savedSheetsService';
 import { studioDate } from '@shared/studioTime';
 import { currencyOf } from '@shared/currency';
 
@@ -72,6 +76,8 @@ export function FinanceImport({ part = { mode: 'page' } }: { part?: ImportPart }
   const [dayFirst, setDayFirst] = useState(true);
   const [result, setResult] = useState<ImportResult | null>(null);
   const [dismissedRepeat, setDismissedRepeat] = useState(false);
+  // Saved sheets (owner, 24 Dec 2026): every chosen file is kept for Import again.
+  const importSheet = useImportSheet('money');
 
   const { categories } = useExpenseCategories();
   const activeCategories = categories.filter((c) => c.is_active);
@@ -90,7 +96,11 @@ export function FinanceImport({ part = { mode: 'page' } }: { part?: ImportPart }
     const rows = data.sheets[index]?.rows ?? [];
     const hRow = findHeaderRow(rows);
     const width = rows.reduce((w, r) => Math.max(w, r.length), 0);
-    const guessed = guessColumns(headerNames(rows[hRow] ?? [], width));
+    const guessed = applySavedMapping(
+      guessColumns(headerNames(rows[hRow] ?? [], width)),
+      importSheet.savedColumns(data.sheets[index]?.name ?? ''),
+      FIELD_KEYS,
+    );
     setSheetIndex(index);
     setColumns(guessed);
     setSheetKind(guessSheetKind(guessed));
@@ -104,12 +114,14 @@ export function FinanceImport({ part = { mode: 'page' } }: { part?: ImportPart }
   // Upload log: one record per sheet chosen (never shown, never blocks).
   const attemptRef = useRef<UploadAttempt | null>(null);
 
-  const handleFile = async (file: File | undefined, tabName?: string) => {
+  const handleFile = async (file: File | undefined, tabName?: string, saved?: SavedSheet) => {
     setReadError(null);
     setResult(null);
     if (!file) return;
     const attempt = startUpload('money_sheet', file);
     attemptRef.current = attempt;
+    // Kept before it is read, so a sheet that can't be read yet is kept too.
+    importSheet.fileChosen(file, attempt, saved);
     try {
       const sheets = (await readSpreadsheet(file)).filter((s) => s.rows.some((r) => r.some((c) => cellText(c) !== '')));
       if (sheets.length === 0) {
@@ -237,11 +249,22 @@ export function FinanceImport({ part = { mode: 'page' } }: { part?: ImportPart }
         `income: ${res.income}; expenses: ${res.expenses}; receipts matched: ${res.receipts_matched}; already imported: ${res.skipped}; waiting: ${res.waiting ?? 0}`,
       );
       attemptRef.current?.finish({ rows_saved: res.income + res.expenses + res.receipts_matched, batch_id: res.batch_id });
+      if (sheet) {
+        importSheet.recordImport({
+          tab: sheet.name,
+          columns: mappingOf(columns),
+          ok: true,
+          added: res.income + res.expenses + res.receipts_matched,
+          total: built?.rows.length,
+          batch: res.batch_id ? { kind: 'money', batch_id: res.batch_id } : undefined,
+        });
+      }
       setResult(res);
       invalidateFinance();
     },
     onError: (err) => {
       attemptRef.current?.fail('save', err, t('finance.import.error_import', { message: friendlyError(err, t) }));
+      if (sheet) importSheet.recordImport({ tab: sheet.name, columns: mappingOf(columns), ok: false });
     },
   });
 
@@ -301,6 +324,8 @@ export function FinanceImport({ part = { mode: 'page' } }: { part?: ImportPart }
             onChange={(e) => void handleFile(e.target.files?.[0])}
           />
         </label>
+        <SavedSheetUploadNote />
+        <SavedSheetsList kinds={['money', 'mixed']} onImportAgain={(file, saved) => void handleFile(file, undefined, saved)} />
         {readError && (
           <div className="alert-error" role="alert">
             {readError}

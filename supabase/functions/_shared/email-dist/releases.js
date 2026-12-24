@@ -89,6 +89,8 @@ export const RELEASES = [
     // Ask OpalSwift about the studio's own records, "Did Maya pay yet?" (owner, 24 Dec 2026). Off until
     // the studio's admin turns it on; nothing studios use today changes.
     { id: 'ask_about_your_studio', liveOn: '2026-12-24' },
+    // Every uploaded import sheet kept 30 days for Import again / Replace (owner, 24 Dec 2026).
+    { id: 'saved_sheets', liveOn: '2026-12-24' },
 ];
 /** OpalSwift's own studio always gets new features early (owner, 16 Dec 2026). */
 export const ALWAYS_EARLY_SUBDOMAINS = new Set(['hq']);

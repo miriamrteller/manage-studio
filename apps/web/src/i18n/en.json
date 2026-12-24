@@ -7079,6 +7079,10 @@
       "calendar_unpaid_bookings": {
         "title": "Every booking in your Google Calendar",
         "body": "Bookings waiting for payment now go into Google Calendar too, marked \"not paid yet\" until they're paid. Bookings paid at the studio go in by themselves."
+      },
+      "saved_sheets": {
+        "title": "Your spreadsheets are kept for re-use",
+        "body": "Every sheet you import is kept privately for 30 days. Import it again, replace it or delete it from the import page."
       }
     }
   },
