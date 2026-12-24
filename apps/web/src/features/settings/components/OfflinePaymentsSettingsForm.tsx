@@ -111,7 +111,7 @@ export function OfflinePaymentsSettingsForm() {
   const tenant = useTenant();
   const isReleased = useIsReleased();
   // Projects (Settings › Business), not the business type: the project pay-link note.
-  const { projects } = useWorkModes();
+  const { projects, classes } = useWorkModes();
   const hasPayment = useTenantHasPayment(tenant?.id);
   const savedProvider = tenant?.payment_provider ?? OFFLINE_PAYMENTS;
   const savedInstructions = tenant?.offline_payment_instructions ?? '';
@@ -315,7 +315,7 @@ export function OfflinePaymentsSettingsForm() {
             </p>
           )}
           <p id="offline-payment-instructions-hint" className="text-xs text-muted-foreground">
-            {t('settings.offline_payments.instructions_hint')}
+            {t(classes ? 'settings.offline_payments.instructions_hint' : 'settings.offline_payments.instructions_hint_general')}
           </p>
           <p className="text-sm rounded-lg border border-border bg-muted/40 px-3 py-2" role="note">
             {t('settings.offline_payments.receipts_note')}

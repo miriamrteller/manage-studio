@@ -39,6 +39,7 @@ import { studioDate } from '@shared/studioTime';
 import { currencyOf } from '@shared/currency';
 
 import { queryKeys } from '@/lib/queryKeys';
+import type { ImportPart } from '@/features/import/importPart';
 const SHEET_KINDS: SheetKind[] = ['mixed', 'expenses', 'income', 'receipts'];
 const NEW_CATEGORY = '__new__';
 
@@ -47,8 +48,12 @@ interface LoadedFile {
   sheets: SheetData[];
 }
 
-/** Import a studio's own income and expenses spreadsheet (CSV or Excel). */
-export function FinanceImport() {
+/**
+ * Import a studio's own income and expenses spreadsheet (CSV or Excel). On its own page it does
+ * everything; the Import page shows one tab at a time ('tab') and the lists below once ('extras').
+ */
+export function FinanceImport({ part = { mode: 'page' } }: { part?: ImportPart } = {}) {
+  const page = part.mode === 'page';
   const { t, i18n } = useTranslation();
   const tenant = useTenant();
   const queryClient = useQueryClient();
@@ -98,7 +103,7 @@ export function FinanceImport() {
   // Upload log: one record per sheet chosen (never shown, never blocks).
   const attemptRef = useRef<UploadAttempt | null>(null);
 
-  const handleFile = async (file: File | undefined) => {
+  const handleFile = async (file: File | undefined, tabName?: string) => {
     setReadError(null);
     setResult(null);
     if (!file) return;
@@ -115,7 +120,7 @@ export function FinanceImport() {
       attempt.step('file_read', `tabs: ${sheets.length}`);
       const data = { file, sheets };
       setLoaded(data);
-      chooseSheet(data, 0);
+      chooseSheet(data, Math.max(0, sheets.findIndex((s) => s.name === tabName)));
     } catch (err) {
       const code = err instanceof SpreadsheetError ? err.code : 'unreadable';
       attempt.fail('file_read', err, t(`finance.import.error_${code}`));
@@ -123,6 +128,12 @@ export function FinanceImport() {
       setLoaded(null);
     }
   };
+
+  // The Import page hands over its file and the tab to show.
+  useEffect(() => {
+    if (part.mode === 'tab') void handleFile(part.file, part.tabName);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- once, on arrival
+  }, []);
 
   // Values of the income/expense column, with prefilled meanings.
   const kindValues = useMemo(() => {
@@ -266,6 +277,8 @@ export function FinanceImport() {
 
   return (
     <div className="space-y-8">
+      {page && (
+      <>
       <section className="space-y-2">
         <h1 className="text-3xl font-bold">{t('finance.import.title')}</h1>
         <p className="text-gray-600">{t('finance.import.intro')}</p>
@@ -325,6 +338,13 @@ export function FinanceImport() {
           </label>
         )}
       </section>
+      </>
+      )}
+      {part.mode === 'tab' && readError && (
+        <div className="alert-error" role="alert">
+          {readError}
+        </div>
+      )}
 
       {sheet && built && !result && (
         <>
@@ -544,15 +564,22 @@ export function FinanceImport() {
               {t('finance.import.see_profit')}
             </Link>
           </div>
+          {part.mode === 'tab' && (
+            <Button type="button" variant="primary" size="sm" onClick={part.onDone}>
+              {t('import_page.next_tab')}
+            </Button>
+          )}
         </section>
       )}
 
+      {part.mode !== 'tab' && (
+      <>
       <StillToDo />
 
       <ImportedReceipts />
 
       <section className="space-y-3">
-        <h2 className="text-xl font-semibold">{t('finance.import.history_title')}</h2>
+        <h2 className="text-xl font-semibold">{page ? t('finance.import.history_title') : t('import_page.history_money')}</h2>
         {undoMutation.error && (
           <div className="alert-error" role="alert">
             {friendlyError(undoMutation.error, t)}
@@ -597,6 +624,8 @@ export function FinanceImport() {
           </ul>
         )}
       </section>
+      </>
+      )}
     </div>
   );
 }

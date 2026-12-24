@@ -91,6 +91,11 @@ function leadTarget(lead: Lead, lang: Language): ClientTarget {
  * the sibling Get leads tab. Leads are a separate entity from students/families.
  */
 
+/** Stage name; "Won" says "enrolled" only where there are classes. */
+function stageKey(stage: string, classes: boolean): string {
+  return stage === 'won' && !classes ? 'pages.crm.leads.stage_won_general' : `pages.crm.leads.stage_${stage}`;
+}
+
 function formatDate(value: string | null, locale: string): string {
   if (!value) return '—';
   try {
@@ -399,7 +404,7 @@ export function LeadsList() {
           </Button>
         </div>
       </div>
-      <p className="text-sm text-muted-foreground">{t('pages.crm.leads.description')}</p>
+      <p className="text-sm text-muted-foreground">{t(classes ? 'pages.crm.leads.description' : 'pages.crm.leads.description_general')}</p>
       {(followUps.overdue > 0 || followUps.dueToday > 0) && (
         <p role="status" className="text-sm font-medium">
           {t('pages.crm.leads.follow_up_summary', { overdue: followUps.overdue, today: followUps.dueToday })}
@@ -478,7 +483,7 @@ export function LeadsList() {
                 className="w-full border rounded px-3 py-2"
                 value={interest}
                 onChange={(e) => setInterest(e.target.value)}
-                placeholder={t('pages.crm.leads.interest_placeholder')}
+                placeholder={t(classes ? 'pages.crm.leads.interest_placeholder' : 'pages.crm.leads.interest_placeholder_general')}
               />
             </div>
             <div>
@@ -658,7 +663,7 @@ export function LeadsList() {
             <option value="">{t('client_actions.stage_label')}</option>
             {stagesFor(classes).map((stage) => (
               <option key={stage} value={stage}>
-                {t(`pages.crm.leads.stage_${stage}`)}
+                {t(stageKey(stage, classes))}
               </option>
             ))}
           </select>
@@ -851,7 +856,7 @@ export function LeadsList() {
                     >
                       {stagesFor(classes, lead.stage).map((stage) => (
                         <option key={stage} value={stage}>
-                          {t(`pages.crm.leads.stage_${stage}`)}
+                          {t(stageKey(stage, classes))}
                         </option>
                       ))}
                     </select>

@@ -32,4 +32,5 @@ export * from './bookingCalendar.js';
 export * from './linkStopped.js';
 export * from './poweredBy.js';
 export * from './emailReplies.js';
+export * from './savedSheets.js';
 //# sourceMappingURL=index.d.ts.map
