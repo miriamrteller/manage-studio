@@ -2,6 +2,7 @@ import { useQuery } from '@tanstack/react-query';
 import { ENROLMENT_BLOCKING_DUPLICATE_STATUSES } from '@shared/enrolmentStatuses';
 import { supabase } from '@/lib/supabase';
 import { useTenant } from '@/hooks/useTenant';
+import { queryKeys } from '@/lib/queryKeys';
 
 /**
  * Whether the studio has any open class enrolment. Asked only when Classes is unticked: such a
@@ -10,7 +11,7 @@ import { useTenant } from '@/hooks/useTenant';
 export function useHasClassEnrolments(enabled: boolean): boolean {
   const tenant = useTenant();
   const query = useQuery({
-    queryKey: ['has-class-enrolments', tenant?.id],
+    queryKey: queryKeys.hasClassEnrolments(tenant?.id),
     enabled: enabled && Boolean(tenant?.id),
     queryFn: async (): Promise<boolean> => {
       const { count, error } = await supabase

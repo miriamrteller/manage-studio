@@ -72,6 +72,7 @@ export const queryKeys = {
   galleryEmailStandardBody: key('gallery-email-standard-body'),
   googleCalendarConnection: key('googleCalendarConnection'),
   greenInvoiceDocumentType: key('green-invoice-document-type'),
+  hasClassEnrolments: key('has-class-enrolments'),
   homeBookable: key('home-bookable'),
   importedIncome: key('imported-income'),
   importedIncomeClients: key('imported-income-clients'),
