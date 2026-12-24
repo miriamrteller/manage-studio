@@ -1,4 +1,5 @@
 import { useEffect, useId, useState } from 'react';
+import { useWorkModes } from '@/hooks/useWorkModes';
 import { useTranslation } from 'react-i18next';
 import { Modal } from '@/components/ui/modal';
 import { Button } from '@/components/ui/button';
@@ -29,6 +30,8 @@ export function EmailClientsDialog({
   onClose: () => void;
 }) {
   const { t } = useTranslation();
+  // Wording for studios without classes (owner, 24 Dec 2026: no class words where there are none).
+  const { classes } = useWorkModes();
   const tenant = useTenant();
   const id = useId();
   const template = blastBodyTemplate(tenant?.name, t('pages.notifications.body_greeting'));
@@ -121,7 +124,7 @@ export function EmailClientsDialog({
           )}
           {recipients && target.kind === 'leads' && recipients.length < asked && (
             <p className="text-xs text-muted-foreground">
-              {t('client_actions.email.leads_left_out', { count: asked - recipients.length })}
+              {t(classes ? 'client_actions.email.leads_left_out' : 'client_actions.email.leads_left_out_general', { count: asked - recipients.length })}
             </p>
           )}
           {recipients && target.kind === 'people' && recipients.length > 0 && (
@@ -160,7 +163,7 @@ export function EmailClientsDialog({
             <legend className="text-sm font-medium">{t('client_actions.email.purpose_legend')}</legend>
             <label className="flex items-center gap-2 text-sm">
               <input type="radio" name={`${id}-purpose`} checked={purpose === 'service'} onChange={() => setPurpose('service')} />
-              {t('client_actions.email.purpose_service')}
+              {t(classes ? 'client_actions.email.purpose_service' : 'client_actions.email.purpose_service_general')}
             </label>
             <label className="flex items-center gap-2 text-sm">
               <input type="radio" name={`${id}-purpose`} checked={purpose === 'marketing'} onChange={() => setPurpose('marketing')} />

@@ -8,6 +8,7 @@ import { formatDueDate, statusBadgeVariant, statusI18nKey } from '../lib/jobPaym
 import { JobPaymentService, type JobPaymentRequest } from '../services/jobPaymentService';
 import { formatCurrency } from '@shared/format';
 import { isCollectable } from '@shared/jobPaymentRequestState';
+import { PaymentReceiptBox, useReceiptBoxOn } from '@/features/receipts/PaymentReceiptBox';
 
 interface Props {
   request: JobPaymentRequest;
@@ -27,6 +28,7 @@ export function JobPaymentRequestRow({
   onSendLink, onMarkPaid, onRefund, onCancel, onReopen,
 }: Props) {
   const { t } = useTranslation();
+  const receiptBoxOn = useReceiptBoxOn();
   const [copied, setCopied] = useState(false);
   const payUrl = JobPaymentService.payUrlFor(request.public_token);
   const collectable = isCollectable(request.status);
@@ -100,7 +102,9 @@ export function JobPaymentRequestRow({
         )}
         {request.status === 'paid' && (
           <>
-            {request.payment?.invoice_url ? (
+            {receiptBoxOn && offline && request.payment?.id ? (
+              <PaymentReceiptBox paymentId={request.payment.id} />
+            ) : request.payment?.invoice_url ? (
               <a className="text-sm underline text-primary" href={request.payment.invoice_url} target="_blank" rel="noreferrer">
                 {t(documentKey, { number: request.payment.external_document_number ?? '' })}
               </a>

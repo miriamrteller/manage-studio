@@ -1,5 +1,7 @@
-import { useMemo, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { importPath } from '@/lib/importPath';
+import { useIsReleased } from '@/features/whats-new/useEarlyFeatures';
+import { Link, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { formatCurrency } from '@shared/format';
@@ -18,6 +20,7 @@ import {
   guessSheetKind,
   hasAmbiguousDates,
   headerNames,
+  looksLikeClientList,
   normalise,
   rowFingerprint,
   type CategoryChoice,
@@ -29,11 +32,20 @@ import {
 import { readSpreadsheet, SpreadsheetError, type SheetData } from './readSpreadsheet';
 import { FinanceImportService, type ImportResult } from './financeImportService';
 import { ImportedReceipts } from './ImportedReceipts';
+import { StillToDo } from './StillToDo';
+import { CheckMatches } from './CheckMatches';
+import { handToClientImport } from '@/features/students/import/clientImportHandoff';
 import { friendlyError } from '@/lib/userError';
+import { startUpload, type UploadAttempt } from '@/lib/uploadLog';
+import { SavedSheetsList } from '@/features/saved-sheets/SavedSheetsList';
+import { SavedSheetUploadNote } from '@/features/saved-sheets/SavedSheetUploadNote';
+import { applySavedMapping, mappingOf, useImportSheet } from '@/features/saved-sheets/useImportSheet';
+import type { SavedSheet } from '@/features/saved-sheets/savedSheetsService';
 import { studioDate } from '@shared/studioTime';
 import { currencyOf } from '@shared/currency';
 
 import { queryKeys } from '@/lib/queryKeys';
+import type { ImportPart } from '@/features/import/importPart';
 const SHEET_KINDS: SheetKind[] = ['mixed', 'expenses', 'income', 'receipts'];
 const NEW_CATEGORY = '__new__';
 
@@ -42,11 +54,17 @@ interface LoadedFile {
   sheets: SheetData[];
 }
 
-/** Import a studio's own income and expenses spreadsheet (CSV or Excel). */
-export function FinanceImport() {
+/**
+ * Import a studio's own income and expenses spreadsheet (CSV or Excel). On its own page it does
+ * everything; the Import page shows one tab at a time ('tab') and the lists below once ('extras').
+ */
+export function FinanceImport({ part = { mode: 'page' } }: { part?: ImportPart } = {}) {
+  const page = part.mode === 'page';
+  const onePage = useIsReleased()('magic_import');
   const { t, i18n } = useTranslation();
   const tenant = useTenant();
   const queryClient = useQueryClient();
+  const navigate = useNavigate();
   const currency = currencyOf(tenant?.currency);
   const lang = expenseLanguage(i18n.language);
 
@@ -60,6 +78,8 @@ export function FinanceImport() {
   const [dayFirst, setDayFirst] = useState(true);
   const [result, setResult] = useState<ImportResult | null>(null);
   const [dismissedRepeat, setDismissedRepeat] = useState(false);
+  // Saved sheets (owner, 24 Dec 2026): every chosen file is kept for Import again.
+  const importSheet = useImportSheet('money');
 
   const { categories } = useExpenseCategories();
   const activeCategories = categories.filter((c) => c.is_active);
@@ -78,7 +98,11 @@ export function FinanceImport() {
     const rows = data.sheets[index]?.rows ?? [];
     const hRow = findHeaderRow(rows);
     const width = rows.reduce((w, r) => Math.max(w, r.length), 0);
-    const guessed = guessColumns(headerNames(rows[hRow] ?? [], width));
+    const guessed = applySavedMapping(
+      guessColumns(headerNames(rows[hRow] ?? [], width)),
+      importSheet.savedColumns(data.sheets[index]?.name ?? ''),
+      FIELD_KEYS,
+    );
     setSheetIndex(index);
     setColumns(guessed);
     setSheetKind(guessSheetKind(guessed));
@@ -89,26 +113,42 @@ export function FinanceImport() {
     setDismissedRepeat(false);
   };
 
-  const handleFile = async (file: File | undefined) => {
+  // Upload log: one record per sheet chosen (never shown, never blocks).
+  const attemptRef = useRef<UploadAttempt | null>(null);
+
+  const handleFile = async (file: File | undefined, tabName?: string, saved?: SavedSheet) => {
     setReadError(null);
     setResult(null);
     if (!file) return;
+    const attempt = startUpload('money_sheet', file);
+    attemptRef.current = attempt;
+    // Kept before it is read, so a sheet that can't be read yet is kept too.
+    importSheet.fileChosen(file, attempt, saved);
     try {
       const sheets = (await readSpreadsheet(file)).filter((s) => s.rows.some((r) => r.some((c) => cellText(c) !== '')));
       if (sheets.length === 0) {
+        attempt.fail('file_read', 'empty_file', t('finance.import.error_empty'));
         setReadError(t('finance.import.error_empty'));
         setLoaded(null);
         return;
       }
+      attempt.step('file_read', `tabs: ${sheets.length}`);
       const data = { file, sheets };
       setLoaded(data);
-      chooseSheet(data, 0);
+      chooseSheet(data, Math.max(0, sheets.findIndex((s) => s.name === tabName)));
     } catch (err) {
       const code = err instanceof SpreadsheetError ? err.code : 'unreadable';
+      attempt.fail('file_read', err, t(`finance.import.error_${code}`));
       setReadError(t(`finance.import.error_${code}`));
       setLoaded(null);
     }
   };
+
+  // The Import page hands over its file and the tab to show.
+  useEffect(() => {
+    if (part.mode === 'tab') void handleFile(part.file, part.tabName);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- once, on arrival
+  }, []);
 
   // Values of the income/expense column, with prefilled meanings.
   const kindValues = useMemo(() => {
@@ -176,23 +216,57 @@ export function FinanceImport() {
     );
   }, [sheet, headerRow, sheetKind, columns, kindChoices, categoryChoices, dayFirst, currency]);
 
+  // Upload log: how the columns were matched and which rows can't go in (counts and codes only).
+  useEffect(() => {
+    const attempt = attemptRef.current;
+    if (!attempt || !sheet || !built) return;
+    const fields = columns.filter((c) => c.field !== 'skip').map((c) => c.field);
+    attempt.set({ rows_total: built.rows.length + built.waiting.length + built.leftOut });
+    attempt.step(
+      'columns_matched',
+      `kind: ${sheetKind}; fields: ${fields.join(',') || 'none'}; rows: ${built.rows.length}; waiting: ${built.waiting.length}; chosen out: ${built.leftOut}`,
+    );
+  }, [built, sheet, sheetKind, columns]);
+
   const fileFingerprint = loaded && sheet
     ? rowFingerprint([loaded.file.name, String(loaded.file.size), String(loaded.file.lastModified), sheet.name])
     : '';
   const earlierImport = batchesQuery.data?.find((b) => b.file_fingerprint === fileFingerprint && !b.undone_at);
 
   const importMutation = useMutation({
-    mutationFn: () =>
-      FinanceImportService.importRows({
+    mutationFn: () => {
+      attemptRef.current?.step('save', `sending: ${built!.rows.length}`);
+      return FinanceImportService.importRows({
         fileName: loaded!.file.name,
         sheetName: loaded!.sheets.length > 1 ? sheet!.name : null,
         fileFingerprint,
         mapping: Object.fromEntries(columns.map((c) => [c.header, c.field])),
         rows: built!.rows,
-      }),
+        waiting: built!.waiting,
+      });
+    },
     onSuccess: (res) => {
+      attemptRef.current?.step(
+        'saved',
+        `income: ${res.income}; expenses: ${res.expenses}; receipts matched: ${res.receipts_matched}; already imported: ${res.skipped}; waiting: ${res.waiting ?? 0}`,
+      );
+      attemptRef.current?.finish({ rows_saved: res.income + res.expenses + res.receipts_matched, batch_id: res.batch_id });
+      if (sheet) {
+        importSheet.recordImport({
+          tab: sheet.name,
+          columns: mappingOf(columns),
+          ok: true,
+          added: res.income + res.expenses + res.receipts_matched,
+          total: built?.rows.length,
+          batch: res.batch_id ? { kind: 'money', batch_id: res.batch_id } : undefined,
+        });
+      }
       setResult(res);
       invalidateFinance();
+    },
+    onError: (err) => {
+      attemptRef.current?.fail('save', err, t('finance.import.error_import', { message: friendlyError(err, t) }));
+      if (sheet) importSheet.recordImport({ tab: sheet.name, columns: mappingOf(columns), ok: false });
     },
   });
 
@@ -210,6 +284,8 @@ export function FinanceImport() {
     void queryClient.invalidateQueries({ queryKey: queryKeys.expenses(tenant?.id) });
     void queryClient.invalidateQueries({ queryKey: queryKeys.financeSummary() });
     void queryClient.invalidateQueries({ queryKey: queryKeys.importedIncome(tenant?.id) });
+    void queryClient.invalidateQueries({ queryKey: queryKeys.importWaitingRows(tenant?.id) });
+    void queryClient.invalidateQueries({ queryKey: queryKeys.importMatches() });
   }
 
   const setField = (index: number, field: FieldKey) => {
@@ -224,14 +300,23 @@ export function FinanceImport() {
   };
 
   const money = (minor: number) => formatCurrency(minor, currency, i18n.language);
-  const totalRows = built ? built.rows.length : 0;
+  const totalRows = built ? built.rows.length + built.waiting.length : 0;
 
   return (
     <div className="space-y-8">
+      {page && (
+      <>
       <section className="space-y-2">
         <h1 className="text-3xl font-bold">{t('finance.import.title')}</h1>
         <p className="text-gray-600">{t('finance.import.intro')}</p>
         <p className="text-sm text-gray-600">{t('finance.import.google_sheets_hint')}</p>
+        {onePage && (
+          <p className="text-sm">
+            <Link to={importPath('money', true)} className="font-medium text-primary underline">
+              {t('import_page.use_one_page')}
+            </Link>
+          </p>
+        )}
       </section>
 
       <div className="space-y-2 rounded border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900" role="note">
@@ -248,9 +333,27 @@ export function FinanceImport() {
             onChange={(e) => void handleFile(e.target.files?.[0])}
           />
         </label>
+        <SavedSheetUploadNote />
+        <SavedSheetsList kinds={['money', 'mixed']} onImportAgain={(file, saved) => void handleFile(file, undefined, saved)} />
         {readError && (
           <div className="alert-error" role="alert">
             {readError}
+          </div>
+        )}
+        {loaded && looksLikeClientList(columns) && (
+          <div className="space-y-2 rounded border border-border bg-muted/40 p-3 text-sm" role="note">
+            <p>{t('finance.import.looks_like_clients')}</p>
+            <Button
+              type="button"
+              variant="primary"
+              size="sm"
+              onClick={() => {
+                handToClientImport(loaded.file);
+                navigate(importPath('clients'));
+              }}
+            >
+              {t('finance.import.import_as_clients')}
+            </Button>
           </div>
         )}
         {loaded && loaded.sheets.length > 1 && (
@@ -271,6 +374,13 @@ export function FinanceImport() {
           </label>
         )}
       </section>
+      </>
+      )}
+      {part.mode === 'tab' && readError && (
+        <div className="alert-error" role="alert">
+          {readError}
+        </div>
+      )}
 
       {sheet && built && !result && (
         <>
@@ -347,6 +457,7 @@ export function FinanceImport() {
                     >
                       <option value="income">{t('finance.import.kind.income')}</option>
                       <option value="expense">{t('finance.import.kind.expense')}</option>
+                      <option value="later">{t('finance.import.kind.later')}</option>
                       <option value="skip">{t('finance.import.kind.skip')}</option>
                     </select>
                   </li>
@@ -450,19 +561,10 @@ export function FinanceImport() {
               )}
               {built.leftOut > 0 && <li>{t('finance.import.preview_left_out', { count: built.leftOut })}</li>}
             </ul>
-            {built.problems.length > 0 && (
-              <details className="rounded border border-amber-200 bg-amber-50 p-3 text-sm text-amber-900">
-                <summary className="cursor-pointer">
-                  {t('finance.import.problems_summary', { count: built.problems.length })}
-                </summary>
-                <ul className="mt-2 space-y-0.5">
-                  {built.problems.slice(0, 50).map((p) => (
-                    <li key={p.rowNumber}>
-                      {t('finance.import.problem_row', { row: p.rowNumber, reason: t(`finance.import.problem.${p.code}`) })}
-                    </li>
-                  ))}
-                </ul>
-              </details>
+            {built.waiting.length > 0 && (
+              <p className="rounded border border-amber-200 bg-amber-50 p-3 text-sm text-amber-900" role="note">
+                {t('finance.import.preview_waiting', { count: built.waiting.length })}
+              </p>
             )}
             {importMutation.error && (
               <div className="alert-error" role="alert">
@@ -491,19 +593,31 @@ export function FinanceImport() {
             {result.receipts_matched > 0 && <li>{t('finance.import.done_receipts', { count: result.receipts_matched })}</li>}
             {result.new_categories > 0 && <li>{t('finance.import.done_categories', { count: result.new_categories })}</li>}
             {result.skipped > 0 && <li>{t('finance.import.done_skipped', { count: result.skipped })}</li>}
+            {(result.waiting ?? 0) > 0 && <li>{t('finance.import.done_waiting', { count: result.waiting })}</li>}
           </ul>
           <div className="flex flex-wrap gap-2">
             <Link to="/admin/finance?period=year_current" className="text-sm font-medium text-primary underline">
               {t('finance.import.see_profit')}
             </Link>
           </div>
+          {part.mode === 'tab' && (
+            <Button type="button" variant="primary" size="sm" onClick={part.onDone}>
+              {t('import_page.next_tab')}
+            </Button>
+          )}
         </section>
       )}
+
+      {part.mode !== 'tab' && (
+      <>
+      <CheckMatches />
+
+      <StillToDo />
 
       <ImportedReceipts />
 
       <section className="space-y-3">
-        <h2 className="text-xl font-semibold">{t('finance.import.history_title')}</h2>
+        <h2 className="text-xl font-semibold">{page ? t('finance.import.history_title') : t('import_page.history_money')}</h2>
         {undoMutation.error && (
           <div className="alert-error" role="alert">
             {friendlyError(undoMutation.error, t)}
@@ -548,6 +662,8 @@ export function FinanceImport() {
           </ul>
         )}
       </section>
+      </>
+      )}
     </div>
   );
 }

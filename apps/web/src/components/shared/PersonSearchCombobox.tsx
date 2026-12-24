@@ -1,4 +1,5 @@
 import { useEffect, useId, useMemo, useRef, useState, type KeyboardEvent, type ReactNode } from 'react';
+import { useWorkModes } from '@/hooks/useWorkModes';
 import { useTranslation } from 'react-i18next';
 import type { TFunction } from 'i18next';
 import { usePersonSearch } from '@/hooks/usePersonSearch';
@@ -54,6 +55,8 @@ export function PersonSearchCombobox({
   renderSubtitle,
 }: PersonSearchComboboxProps) {
   const { t } = useTranslation();
+  // Wording for studios without classes (owner, 24 Dec 2026: no class words where there are none).
+  const { classes } = useWorkModes();
   const inputId = useId();
   const listboxId = `${inputId}-listbox`;
   const containerRef = useRef<HTMLDivElement>(null);
@@ -127,7 +130,7 @@ export function PersonSearchCombobox({
         }}
         onFocus={() => setIsOpen(true)}
         onKeyDown={handleKeyDown}
-        placeholder={placeholder ?? t('person_search.placeholder')}
+        placeholder={placeholder ?? t(classes ? 'person_search.placeholder' : 'person_search.placeholder_general')}
         className="form-input w-full"
       />
       {isOpen && inputValue.trim() && (

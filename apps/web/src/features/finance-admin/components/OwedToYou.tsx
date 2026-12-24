@@ -136,7 +136,8 @@ function OwedClientCard({
           <span className="min-w-0">
             <span className="block font-semibold">{client.personName}</span>
             <span className="block text-sm text-gray-600">
-              {t('owed.items', { count: client.items.length })} · {t('owed.since', { date: owedDate(client.since, i18n.language) })}
+              {t('owed.items', { count: client.items.length })}
+              {client.since ? ` · ${t('owed.since', { date: owedDate(client.since, i18n.language) })}` : ''}
             </span>
           </span>
           <span className="shrink-0 text-lg font-semibold">

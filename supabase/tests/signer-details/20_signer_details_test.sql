@@ -40,12 +40,12 @@ SET session_replication_role = origin;
 CREATE FUNCTION pg_temp.good(id_no TEXT DEFAULT '123456782') RETURNS JSONB LANGUAGE sql AS $$
   SELECT jsonb_build_object(
     'version', 1, 'confirmed', true, 'confirmed_wording', 'These details are correct',
-    'signer', jsonb_build_object('full_name','Dana Levi','id_type','israeli_id','id_number',id_no,
+    'signer', jsonb_build_object('full_name','Dana Thornby','id_type','israeli_id','id_number',id_no,
                                  'phone','050-123-4567','address','1 Herzl St, Haifa'))
 $$;
 
 CREATE FUNCTION pg_temp.kid_block() RETURNS JSONB LANGUAGE sql AS $$
-  SELECT jsonb_build_object('full_name','Kid Levi','date_of_birth','2016-01-02','dob_differs_from_profile',true)
+  SELECT jsonb_build_object('full_name','Kid Thornby','date_of_birth','2016-01-02','dob_differs_from_profile',true)
 $$;
 
 -- Signs for a person; returns the SQLERRM text or 'ok'.
@@ -56,7 +56,7 @@ BEGIN
   v := sign_waiver(
     gen_random_uuid(), 'a0000000-0000-4000-8000-000000000001', p_person,
     'e1000000-0000-4000-8000-0000000000c1', 'f0000000-0000-4000-8000-0000000000c1', 1, repeat('a',64),
-    'I declare.', 'p/' || p_key, repeat('b',64), repeat('c',64), 1::smallint, NULL, 'Dana Levi', 'parent@x.test',
+    'I declare.', 'p/' || p_key, repeat('b',64), repeat('c',64), 1::smallint, NULL, 'Dana Thornby', 'parent@x.test',
     'guardian', p_method, now(), NULL, 'ua', 'en', p_key, NULL, 'b0000000-0000-4000-8000-0000000000c3',
     NULL, true, p_details);
   PERFORM set_config('t.last_id', v::text, false);
@@ -116,7 +116,7 @@ BEGIN
 
   -- ── passport path ──
   bad := jsonb_build_object('version',1,'confirmed',true,'confirmed_wording','ok',
-    'signer', jsonb_build_object('full_name','Dana Levi','id_type','passport','id_number','AB1234567','passport_country','France',
+    'signer', jsonb_build_object('full_name','Dana Thornby','id_type','passport','id_number','AB1234567','passport_country','France',
                                  'phone','+33 1 23 45 67 89','address','1 Rue de Rivoli, Paris'));
   r := pg_temp.sign('c0000000-0000-4000-8000-0000000000c3', 'k-pass', bad);
   IF r <> 'ok' THEN RAISE EXCEPTION 'FAIL passport: %', r; END IF;
@@ -182,7 +182,7 @@ BEGIN
 
   -- ── pre-fill: last signer block of the caller ──
   PERFORM pg_temp.as_user('b0000000-0000-4000-8000-0000000000c3');
-  IF get_my_last_signer_details() ->> 'full_name' <> 'Dana Levi' THEN RAISE EXCEPTION 'FAIL pre-fill'; END IF;
+  IF get_my_last_signer_details() ->> 'full_name' <> 'Dana Thornby' THEN RAISE EXCEPTION 'FAIL pre-fill'; END IF;
   IF get_my_last_signer_details() ? 'child' THEN RAISE EXCEPTION 'FAIL pre-fill leaked a child block'; END IF;
   PERFORM pg_temp.as_user('b0000000-0000-4000-8000-0000000000c4');
   IF get_my_last_signer_details() IS NOT NULL THEN RAISE EXCEPTION 'FAIL pre-fill leaked to another family'; END IF;
@@ -213,7 +213,7 @@ BEGIN
   IF d ->> 'phone' <> '+33 1 23 45 67 89' AND d ->> 'phone' <> '050-123-4567' THEN
     RAISE EXCEPTION 'FAIL signed phone was replaced by the stored one: %', d;
   END IF;
-  IF d ->> 'full_name' <> 'Dana Levi' THEN RAISE EXCEPTION 'FAIL fallback changed the signed block'; END IF;
+  IF d ->> 'full_name' <> 'Dana Thornby' THEN RAISE EXCEPTION 'FAIL fallback changed the signed block'; END IF;
 
   -- An admin with no person/member row gets nothing, even though RLS would let them see every row.
   PERFORM pg_temp.as_user('b0000000-0000-4000-8000-0000000000c1');

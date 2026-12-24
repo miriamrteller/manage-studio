@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { memberRoleLabel, personStatusLabel } from '@/lib/recordLabels';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
 import { EmailClientsDialog } from '@/features/client-actions/EmailClientsDialog';
@@ -180,7 +181,7 @@ export function FamilyDetail({ id }: FamilyDetailProps) {
             {people.map((p) => (
               <li key={p.id} className="py-2 flex justify-between items-center">
                 <span>{p.name}</span>
-                <span className="text-xs text-gray-400">{p.status}</span>
+                <span className="text-xs text-gray-400">{personStatusLabel(t, p.status)}</span>
               </li>
             ))}
           </ul>
@@ -198,7 +199,7 @@ export function FamilyDetail({ id }: FamilyDetailProps) {
               <li key={m.id} className="py-2">
                 <div className="flex justify-between">
                   <span className="font-medium">{m.name}</span>
-                  <span className="text-xs text-gray-400">{m.role}</span>
+                  <span className="text-xs text-gray-400">{memberRoleLabel(t, m.role)}</span>
                 </div>
                 {m.email && <div className="text-gray-500">{m.email}</div>}
                 {m.phone && <div className="text-gray-500">{m.phone}</div>}

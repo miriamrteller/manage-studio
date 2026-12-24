@@ -28,6 +28,7 @@ import { ensureClientLogin } from "../_shared/client-login.ts";
 import { rememberClientLanguage } from "../_shared/resolve-email-language.ts";
 import { notifyBuyerShopOrderPlaced, notifyStudioShopOrderSentIn } from "../_shared/studio-shop/emails.ts";
 import { applyRequestCoupon, type ClassCouponResult } from "../_shared/payments/class-coupon.ts";
+import { studioTakesCards } from "../_shared/payments/card-offered.ts";
 
 const BodySchema = z.object({
   subdomain: z.string().min(1).max(100),
@@ -95,13 +96,16 @@ Deno.serve(withMonitoring("studio-shop-checkout", async (req) => {
       return jsonResponse({ error: "too_many" }, 429);
     }
 
+    // Card only where the studio takes cards (cardPaymentOffered); otherwise the order is sent
+    // in to pay the studio directly, whatever the page asked for.
+    const payByStudio = body.payBy === "studio" || !(await studioTakesCards(service, tenantId, { kind: "shop" }));
     const { data, error } = await service.rpc("place_guest_shop_order", {
       p_tenant_id: tenantId,
       p_name: body.name,
       p_email: email,
       p_phone: body.phone ?? null,
       p_lines: body.lines,
-      p_pay_by_cash: body.payBy === "studio",
+      p_pay_by_cash: payByStudio,
     });
     if (error) {
       const code = orderErrorCode(error.message);
@@ -140,7 +144,7 @@ Deno.serve(withMonitoring("studio-shop-checkout", async (req) => {
     await notifyBuyerShopOrderPlaced(service, result.order_id, result.pay_token).catch((err) =>
       console.error("[studio-shop-checkout] buyer email failed", err)
     );
-    if (body.payBy === "studio") {
+    if (payByStudio) {
       await notifyStudioShopOrderSentIn(service, result.order_id).catch((err) =>
         console.error("[studio-shop-checkout] studio email failed", err)
       );
@@ -149,7 +153,7 @@ Deno.serve(withMonitoring("studio-shop-checkout", async (req) => {
     return jsonResponse({
       ok: true,
       orderId: result.order_id,
-      payToken: body.payBy === "card" ? result.pay_token : null,
+      payToken: payByStudio ? null : result.pay_token,
       totalMinor,
       coupon,
     });

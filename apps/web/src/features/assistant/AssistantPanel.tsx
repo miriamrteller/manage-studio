@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type Dispatch, type FormEvent, type SetStateAction } from 'react';
+import { localStore } from '@/lib/browserStorage';
 import { useTranslation } from 'react-i18next';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { MessageCircle, X } from 'lucide-react';
@@ -8,6 +9,10 @@ import { askAssistant, type AssistantTurn } from './askAssistant';
 import type { AssistantExchange } from './AssistantContext';
 import { useAssistantMenu } from './useAssistantMenu';
 import { languageOf, type Language } from '@shared/i18n/languages';
+import { removeClientNames, type StudioLookup, type StudioLookupKind } from '@shared/studioLookups';
+import { useTenant } from '@/hooks/useTenant';
+import { useAskAboutStudio, useStudioPeopleNames } from './askAboutStudio';
+import { LookupAnswer } from './LookupAnswer';
 
 const MAX_QUESTION_CHARS = 1000;
 
@@ -20,11 +25,37 @@ interface AssistantPanelProps {
   onShowMe: (guideId: string) => void;
 }
 
-/** Earlier questions and answers, for follow-ups ("and then?"). Errors are left out. */
-function historyOf(exchanges: AssistantExchange[]): AssistantTurn[] {
-  return exchanges.flatMap((x): AssistantTurn[] =>
-    x.result?.ok ? [{ role: 'user', text: x.question }, { role: 'assistant', text: x.result.reply.answer }] : [],
-  );
+/**
+ * Earlier questions and answers, for follow-ups ("and then?"). Errors are left out. A question
+ * goes as it was sent (names swapped), and an answer from the studio's records only as which
+ * lookup ran: the records themselves are never sent.
+ */
+export function historyOf(exchanges: AssistantExchange[]): AssistantTurn[] {
+  return exchanges.flatMap((x): AssistantTurn[] => {
+    if (!x.result?.ok) return [];
+    const { reply } = x.result;
+    const answer = reply.lookup
+      ? `(Looked up: ${reply.lookup.kind}${reply.lookup.person ? `, [person ${reply.lookup.person}]` : ''}.)`
+      : reply.answer;
+    return [{ role: 'user', text: x.sent ?? x.question }, { role: 'assistant', text: answer }];
+  });
+}
+
+/** A suggested question runs its lookup straight away: no AI, nothing sent, not counted. */
+function suggestedReply(kind: StudioLookupKind): AssistantReply {
+  const lookup: StudioLookup = { kind, person: null, period: 'this_month' };
+  return { answer: '', guideIds: [], showMe: null, openPage: null, unknown: false, unknownReason: null, prefill: null, lookup };
+}
+
+const SUGGESTED: { kind: StudioLookupKind; label: string }[] = [
+  { kind: 'who_owes', label: 'assistant.studio.chip_who_owes' },
+  { kind: 'income', label: 'assistant.studio.chip_income' },
+];
+
+const NOT_NOW_KEY = 'opalswift.assistant.studio_not_now';
+
+function readNotNow(tenantId: string | undefined): boolean {
+  return !!tenantId && localStore.getItem(NOT_NOW_KEY) === tenantId;
 }
 
 /** Where "Fill it in for me" goes, and the router state that page reads. */
@@ -54,6 +85,12 @@ export function AssistantPanel({ isOpen, onOpen, onClose, exchanges, setExchange
   const inputRef = useRef<HTMLTextAreaElement>(null);
   const endRef = useRef<HTMLDivElement>(null);
   const menu = useAssistantMenu();
+  const tenant = useTenant();
+  const studio = useAskAboutStudio();
+  const names = useStudioPeopleNames(studio.on);
+  // Names are taken out in the browser, so a question about the studio waits for the list.
+  const studioReady = studio.on && !!names.data;
+  const [notNow, setNotNow] = useState(() => readNotNow(tenant?.id));
 
   useEffect(() => {
     if (isOpen) inputRef.current?.focus();
@@ -78,16 +115,55 @@ export function AssistantPanel({ isOpen, onOpen, onClose, exchanges, setExchange
     if (!text || busy) return;
     const id = Date.now();
     const history = historyOf(exchanges);
-    setExchanges((prev) => [...prev, { id, question: text, result: null }]);
+    // "Ask about your studio": swap the clients' names we recognise before anything is sent.
+    const earlierRefs = [...exchanges].reverse().find((x) => x.refs)?.refs ?? [];
+    const removed = studioReady ? removeClientNames(text, names.data ?? [], earlierRefs) : null;
+    const sent = removed?.text ?? text;
+    setExchanges((prev) => [...prev, { id, question: text, sent, refs: removed?.refs, result: null }]);
     setQuestion('');
     setFilledIn(false);
     setBusy(true);
-    const result = await askAssistant({ question: text, language, route: location.pathname, history, menu });
+    const result = await askAssistant({
+      question: sent,
+      language,
+      route: location.pathname,
+      history,
+      menu,
+      studioData: studioReady,
+    });
     setExchanges((prev) => prev.map((x) => (x.id === id ? { ...x, result } : x)));
     if (result.ok && result.remaining !== null) setRemaining(result.remaining);
     if (!result.ok && result.code === 'daily_limit') setRemaining(0);
     setBusy(false);
   };
+
+  const runSuggested = (kind: StudioLookupKind, label: string) => {
+    setExchanges((prev) => [
+      ...prev,
+      { id: Date.now(), question: t(label), refs: [], result: { ok: true, reply: suggestedReply(kind), remaining: null } },
+    ]);
+  };
+
+  const dismissStudio = () => {
+    setNotNow(true);
+    // In private mode it is kept for this visit only, which is fine.
+    if (tenant?.id) localStore.setItem(NOT_NOW_KEY, tenant.id);
+  };
+
+  const suggestions = (
+    <div className="flex flex-wrap gap-1">
+      {SUGGESTED.map((s) => (
+        <button
+          key={s.kind}
+          type="button"
+          className="rounded-full border bg-white px-3 py-1 text-xs hover:bg-gray-50"
+          onClick={() => runSuggested(s.kind, s.label)}
+        >
+          {t(s.label)}
+        </button>
+      ))}
+    </div>
+  );
 
   const fillIn = (prefill: AssistantPrefill) => {
     const target = prefillTarget(prefill);
@@ -120,6 +196,7 @@ export function AssistantPanel({ isOpen, onOpen, onClose, exchanges, setExchange
           <h2 id="assistant-title" className="font-semibold">{t('assistant.title')}</h2>
           <p className="text-xs text-gray-600">{t('assistant.ai_notice')}</p>
           <p className="text-xs text-gray-600">{t('assistant.sensitive_notice')}</p>
+          {studio.on && <p className="text-xs text-gray-600">{t('assistant.studio.notice_on')}</p>}
         </div>
         <button type="button" onClick={onClose} className="rounded p-1 hover:bg-gray-100" aria-label={t('assistant.close')}>
           <X className="h-4 w-4" aria-hidden="true" />
@@ -127,7 +204,31 @@ export function AssistantPanel({ isOpen, onOpen, onClose, exchanges, setExchange
       </header>
 
       <div className="flex-1 space-y-4 overflow-y-auto p-3" aria-live="polite">
+        {studio.available && !studio.on && !studio.isLoading && !notNow && (
+          <div className="space-y-2 rounded-lg border-2 border-primary p-3 text-sm">
+            <p className="font-semibold">{t('assistant.studio.turn_on_title')}</p>
+            <p>{t('assistant.studio.turn_on_body')}</p>
+            <div className="flex flex-wrap gap-2">
+              <Button type="button" size="sm" variant="primary" onClick={() => studio.save.mutate(true)} isLoading={studio.save.isPending}>
+                {t('assistant.studio.turn_on')}
+              </Button>
+              <Button type="button" size="sm" variant="outline" onClick={dismissStudio}>
+                {t('assistant.studio.not_now')}
+              </Button>
+            </div>
+            <p className="text-xs text-gray-600">{t('assistant.studio.turn_on_note')}</p>
+            {studio.save.isError && (
+              <p role="alert" className="text-xs text-red-700">{t('settings.features.save_failed')}</p>
+            )}
+          </div>
+        )}
         {exchanges.length === 0 && <p className="text-sm text-gray-600">{t('assistant.empty')}</p>}
+        {exchanges.length === 0 && studio.on && (
+          <div className="space-y-1">
+            <p className="text-xs text-gray-600">{t('assistant.studio.try')}</p>
+            {suggestions}
+          </div>
+        )}
         {exchanges.map((x) => (
           <div key={x.id} className="space-y-2">
             <p className="ms-8 rounded-lg bg-gray-100 p-2 text-sm" dir="auto">
@@ -136,10 +237,22 @@ export function AssistantPanel({ isOpen, onOpen, onClose, exchanges, setExchange
             </p>
             {x.result === null ? (
               <p className="text-sm text-gray-600">{t('assistant.asking')}</p>
+            ) : !x.result.ok && x.result.code === 'passed_on' ? (
+              <p className="text-sm" dir="auto">
+                {t('assistant.errors.passed_on')}
+              </p>
             ) : !x.result.ok ? (
               <p className="text-sm text-red-700" role="alert">
                 {t(`assistant.errors.${x.result.code}`)}
               </p>
+            ) : x.result.reply.lookup ? (
+              <LookupAnswer lookup={x.result.reply.lookup} refs={x.refs ?? []} onLeave={onClose} />
+            ) : x.result.reply.unknownReason === 'no_lookup' ? (
+              <div className="space-y-2 text-sm">
+                <p dir="auto">{t('assistant.studio.no_lookup')}</p>
+                {suggestions}
+                <p className="text-xs text-gray-600">{t('assistant.studio.no_lookup_noted')}</p>
+              </div>
             ) : (
               <ReplyView
                 reply={x.result.reply}
@@ -187,7 +300,7 @@ export function AssistantPanel({ isOpen, onOpen, onClose, exchanges, setExchange
           <span className="text-xs text-gray-600">
             {remaining !== null ? t('assistant.remaining', { count: remaining }) : ''}
           </span>
-          <Button type="submit" size="sm" variant="primary" disabled={!question.trim() || busy || remaining === 0} isLoading={busy}>
+          <Button type="submit" size="sm" variant="primary" disabled={!question.trim() || busy || remaining === 0 || (studio.on && names.isLoading)} isLoading={busy}>
             {t('assistant.ask')}
           </Button>
         </div>

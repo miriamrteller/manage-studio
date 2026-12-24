@@ -1,5 +1,10 @@
 import { useState, useMemo } from 'react';
+import { useWorkModes } from '@/hooks/useWorkModes';
 import { useTranslation } from 'react-i18next';
+import { Link, useNavigate } from 'react-router-dom';
+import { PAY_WAYS_SETTINGS_PATH } from '@/features/settings/lib/settingsPaths';
+import { useImportPath } from '@/lib/importPath';
+import { useIsReleased } from '@/features/whats-new/useEarlyFeatures';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useDebounce } from '@/hooks/useDebounce';
 import { useTenant } from '@/hooks/useTenant';
@@ -21,11 +26,13 @@ import { csvT } from '../lib/csvLanguage';
 import type { Language } from '@shared/i18n/languages';
 import { CashToConfirm } from './CashToConfirm';
 import { PaymentScreenshots } from '@/features/pay-direct/PaymentScreenshots';
+import { ScreenshotsToMatch } from '@/features/pay-direct/ScreenshotsToMatch';
 import { friendlyError } from '@/lib/userError';
 
 import { queryKeys } from '@/lib/queryKeys';
 export function PaymentsLog() {
   const { t, i18n } = useTranslation();
+  const { classes } = useWorkModes();
   const tenant = useTenant();
   const {
     filters,
@@ -73,19 +80,38 @@ export function PaymentsLog() {
       const exportRows = await fetchAllPages((p, pageSize) =>
         PaymentsLogService.list(tenant, { page: p, pageSize, filters: effectiveFilters }),
       );
-      exportPaymentsCsv(exportRows, datedCsvFilename('payments', tenant.subdomain), await csvT(i18n, csvLanguage));
+      exportPaymentsCsv(exportRows, datedCsvFilename('payments', tenant.subdomain), await csvT(i18n, csvLanguage), classes);
     } catch (err) {
       setExportError(friendlyError(err, t));
     }
   };
 
+  const navigate = useNavigate();
+  const importPath = useImportPath();
+  const importHere = useIsReleased()('easy_to_find');
+
   return (
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-3xl font-bold">{t('finance.payments.title')}</h1>
-        <Button variant="primary" data-tour="payments-record" aria-expanded={recording} onClick={() => setRecording((v) => !v)}>
-          {t('finance.record_payment.open')}
-        </Button>
+        <div>
+          <h1 className="text-3xl font-bold">{t('finance.payments.title')}</h1>
+          {importHere && (
+            <Link to={PAY_WAYS_SETTINGS_PATH} className="text-sm font-medium underline">
+              {t('settings.pay_ways.link_from_finance')}
+            </Link>
+          )}
+        </div>
+        <div className="flex flex-wrap gap-2">
+          {/* Import here too, where people look for it (easy-to-find audit, 24 Dec 2026). */}
+          {importHere && (
+            <Button variant="outline" onClick={() => navigate(importPath('money'))}>
+              {t('import_button.label')}
+            </Button>
+          )}
+          <Button variant="primary" data-tour="payments-record" aria-expanded={recording} onClick={() => setRecording((v) => !v)}>
+            {t('finance.record_payment.open')}
+          </Button>
+        </div>
       </div>
 
       {recording && (
@@ -97,6 +123,8 @@ export function PaymentsLog() {
       )}
 
       <CashToConfirm />
+
+      <ScreenshotsToMatch />
 
       <PaymentScreenshots />
 

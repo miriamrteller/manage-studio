@@ -4,7 +4,8 @@
 # crm-lead-ingest Edge Function, which creates or updates the lead.
 #
 # Two ways in:
-#   - automatically on a push to main that touches workers/lead-email-ingest/**
+#   - automatically on a push to main that touches workers/lead-email-ingest/** (or the
+#     shared address rules it bundles: packages/shared/src/emailReplies.ts)
 #   - Actions → deploy-lead-email → Run workflow
 #       tick rotate_ingest_secret to make a new CRM_INGEST_SECRET and set it on
 #       the worker, prod Supabase AND the marketing site's contact form in this
@@ -29,6 +30,9 @@ on:
     branches: [main]
     paths:
       - "workers/lead-email-ingest/**"
+      # The worker bundles the payment-email address rules from here.
+      - "packages/shared/src/emailReplies.ts"
+      - "packages/shared/src/paymentMethods.ts"
 
 permissions:
   contents: read

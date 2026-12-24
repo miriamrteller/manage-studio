@@ -66,9 +66,9 @@ for (const file of files.filter((f) => [".html", ".js", ".css"].includes(extname
       : file;
     const where = relative(root, file);
     let resolved = target;
-    if (existsSync(target) && statSync(target).isDirectory()) resolved = join(target, "index.html");
-    // Pages serves /page as /page.html
-    if (!existsSync(resolved) && existsSync(`${resolved}.html`)) resolved = `${resolved}.html`;
+    // Pages serves /page as /page.html, ahead of a page/ folder (blog.html next to blog/)
+    if (!/\.[a-z0-9]+$/i.test(target) && existsSync(`${target}.html`)) resolved = `${target}.html`;
+    else if (existsSync(target) && statSync(target).isDirectory()) resolved = join(target, "index.html");
     if (!existsSync(resolved)) {
       problems.push(`${where}: "${ref}" → no such file`);
       continue;

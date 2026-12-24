@@ -1,9 +1,12 @@
 import { useEffect, useState } from 'react';
+import { billingStatusLabel, memberRoleLabel } from '@/lib/recordLabels';
 import { useTranslation } from 'react-i18next';
 import { Link, useNavigate } from 'react-router-dom';
 import { useWorkModes } from '@/hooks/useWorkModes';
 import { useJobs } from '@/features/jobs/hooks/useJobs';
 import { PersonProjects } from '@/features/people/components/PersonProjects';
+import { PersonEnquiry } from '@/features/people/components/PersonEnquiry';
+import { PersonEmails } from '@/features/people/components/PersonEmails';
 import { useOwed } from '@/features/finance-admin/hooks/useOwed';
 import { PersonSignedForms } from '@/features/people/components/PersonSignedForms';
 import { NEW_SHOOT_PATH, newShootState } from '@/features/jobs/lib/newShootRoute';
@@ -28,7 +31,8 @@ import { parseTermPriceSnapshot } from '@shared/termPricing';
 import { MonthlyPlanSection } from '@/features/finance/components/MonthlyPlanSection';
 import { ClassDiscountLines } from '@/features/enrolment/components/ClassDiscountLines';
 import { RefundPaymentModal } from '@/features/finance/components/RefundPaymentModal';
-import { formatCurrency } from '@shared/format';
+import { PaymentReceiptBox } from '@/features/receipts/PaymentReceiptBox';
+import { formatCalendarDay, formatCurrency, localeFor } from '@shared/format';
 import { formatSavedCard } from '../lib/studentBillingAccount';
 import { invalidateAfterOfflinePayment } from '../lib/offlinePaymentCaches';
 import { PersonClassCards } from '@/features/class-cards/components/PersonClassCards';
@@ -39,6 +43,7 @@ import { OwedItemRow } from '@/features/finance-admin/components/OwedItemRow';
 import { useIsReleased } from '@/features/whats-new/useEarlyFeatures';
 import { DeleteClientDialog } from '@/features/people/components/DeleteClientDialog';
 import { ClientActions } from '@/features/client-actions/ClientActions';
+import { ClientCameFromSection } from '@/features/client-sources/ClientCameFromSection';
 import { friendlyError } from '@/lib/userError';
 import { ageAt } from '@shared/age';
 import { currencyOf } from '@shared/currency';
@@ -78,14 +83,16 @@ export function StudentSlideOver({
   // projects with Projects, classes (age, class cards, enrol) with Classes, the family with
   // Parents pay for children, bookings with Appointments. A studio can have several.
   const modes = useWorkModes();
+  const easyToFind = useIsReleased()('easy_to_find');
   // What they owe, item by item (owner, 16 Dec 2026), once the feature is out for this studio.
   const owedReleased = useIsReleased()('owed_to_you');
   const ownPriceReleased = useIsReleased()('own_price');
+  const cameFromReleased = useIsReleased()('came_from');
   const { jobs } = useJobs({ enabled: modes.projects });
   const clientShoots = jobs.filter((job) => job.person_id === personId);
   const shootIds = new Set(clientShoots.map((job) => job.engagement_id));
 
-  const { person, family, guardian, members, contactPrefs, enrolments, engagementRecords, offerings, payments, isLoading, error } =
+  const { person, family, guardian, members, contactPrefs, enrolments, engagementRecords, offerings, payments, importedIncome = [], isLoading, error } =
     useStudentDetail(personId);
   // Class enrolments only: projects and bookings have their own sections.
   const classEngagements = engagementRecords.filter(
@@ -332,6 +339,7 @@ export function StudentSlideOver({
                     )}
                   </dl>
                 )}
+                {cameFromReleased && !isEditingPerson && <ClientCameFromSection personId={personId} />}
               </section>
 
               <hr style={{ borderColor: 'var(--color-border-default)' }} />
@@ -609,7 +617,7 @@ export function StudentSlideOver({
                               ) : (
                                 <span>{m.name}</span>
                               )}
-                              <span className="text-xs text-gray-400">{m.role}</span>
+                              <span className="text-xs text-gray-400">{memberRoleLabel(t, m.role)}</span>
                             </li>
                           ))}
                         </ul>
@@ -632,6 +640,17 @@ export function StudentSlideOver({
               <PersonSignedForms personId={personId} />
 
               <hr style={{ borderColor: 'var(--color-border-default)' }} />
+
+              {/* Enquiry and emails sent, also here (easy-to-find audit, 24 Dec 2026). */}
+              {easyToFind && (
+                <>
+                  <PersonEnquiry
+                    accountId={person.account_id}
+                    projectIds={clientShoots.map((job) => job.engagement_id)}
+                  />
+                  <PersonEmails personId={person.id} />
+                </>
+              )}
 
               {/* ── Notification preferences ── */}
               <section className="space-y-2">
@@ -696,7 +715,7 @@ export function StudentSlideOver({
                           <span
                             className={ba.status === 'active' ? 'text-green-600' : 'text-gray-400'}
                           >
-                            {ba.status}
+                            {billingStatusLabel(t, ba.status)}
                           </span>
                         </div>
                       </li>
@@ -707,7 +726,7 @@ export function StudentSlideOver({
                   <p className="text-xs font-semibold text-gray-500 uppercase tracking-wide mb-1">
                     {t('finance.payment_history.title', { defaultValue: 'Payment history' })}
                   </p>
-                  {payments.length === 0 ? (
+                  {payments.length === 0 && importedIncome.length === 0 ? (
                     <p className="text-sm text-gray-400">
                       {t('finance.payment_history.empty', { defaultValue: 'No payments yet.' })}
                     </p>
@@ -726,6 +745,7 @@ export function StudentSlideOver({
                               </span>
                             </div>
                             {p.description && <p className="text-xs text-gray-400">{p.description}</p>}
+                            <PaymentReceiptBox paymentId={p.id} />
                             {refundable && (
                               refundingPaymentId === p.id ? (
                                 <RefundPaymentModal
@@ -753,6 +773,29 @@ export function StudentSlideOver({
                           </li>
                         );
                       })}
+                    </ul>
+                  )}
+                  {importedIncome.length > 0 && (
+                    <ul
+                      className="divide-y text-sm"
+                      style={{ borderColor: 'var(--color-border-default)' }}
+                      data-testid="imported-income-history"
+                    >
+                      {importedIncome.map((r) => (
+                        <li key={r.id} className="py-2 space-y-1">
+                          <div className="flex justify-between">
+                            <span>{formatCurrency(r.amount_minor, currencyOf(tenant?.currency), i18n.language)}</span>
+                            <span className="text-xs text-gray-400">
+                              {formatCalendarDay(r.income_date, localeFor(i18n.language))}
+                            </span>
+                          </div>
+                          <p className="text-xs text-gray-400" dir="auto">
+                            {[r.job_name ?? r.description, t('finance.payment_history.from_spreadsheet')]
+                              .filter(Boolean)
+                              .join(' · ')}
+                          </p>
+                        </li>
+                      ))}
                     </ul>
                   )}
                 </div>
