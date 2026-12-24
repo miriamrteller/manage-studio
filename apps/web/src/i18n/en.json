@@ -559,6 +559,10 @@
         "link_opening": "Opening your photos…",
         "link_expired": "This link has expired or doesn't work any more. Sign in with your email to see your photos, or ask the studio for a new link.",
         "link_sign_in": "Sign in",
+        "link_stopped": "This link has stopped working. We can email you a new one.",
+        "link_send_new": "Email me a new link",
+        "link_sending": "Sending…",
+        "link_sent": "We've emailed you a new link. It opens your photos straight away.",
         "pay_how": "How will you pay?",
         "pay_card": "By card now",
         "pay_cash": "Pay the studio directly (cash, bank transfer or other)",
@@ -3554,8 +3558,18 @@
         "on_its_way": "receipt on its way",
         "old_title_one": "1 payment with a receipt from your old system",
         "old_title_other": "{{count}} payments with a receipt from your old system",
-        "old_number": "receipt {{number}}"
-      }
+        "old_number": "receipt {{number}}",
+        "client": "Client",
+        "client_none": "No client",
+        "client_for": "Client for {{name}}",
+        "client_failed": "Sorry, we couldn't save the client. Please try again.",
+        "client_suggested": "Is this {{name}}?",
+        "client_confirm": "Yes, please link",
+        "client_saved_rows_one": "Saved.",
+        "client_saved_rows_other": "Saved for all {{count}} payments from this payer."
+      },
+      "looks_like_clients": "This sheet has names but no dates or amounts, so it looks like a client list. Would you like to import it as clients? You won't need to choose the file again.",
+      "import_as_clients": "Import as clients"
     },
     "no_document": {
       "send_label": "Email the payer a payment confirmation",
@@ -3949,7 +3963,8 @@
     },
     "payment_history": {
       "title": "Payment history",
-      "empty": "No payments yet."
+      "empty": "No payments yet.",
+      "from_spreadsheet": "From your spreadsheet"
     },
     "payment_status": {
       "succeeded": "Paid",
@@ -5965,7 +5980,11 @@
     "done_came_from_one": "Where they came from added for 1 client",
     "done_came_from_other": "Where they came from added for {{count}} clients",
     "done_referred_by_one": "Who sent them added for 1 client",
-    "done_referred_by_other": "Who sent them added for {{count}} clients"
+    "done_referred_by_other": "Who sent them added for {{count}} clients",
+    "stopped_none": "The connection dropped before your clients were saved, so nothing was saved. Press Import again.",
+    "stopped_part_one": "The connection dropped. The first client was saved; from row {{row}} on, nothing was. Press Import again: clients already saved won't be added twice.",
+    "stopped_part_other": "The connection dropped. The first {{count}} clients were saved; from row {{row}} on, nothing was. Press Import again: clients already saved won't be added twice.",
+    "saving": "Saving {{done}} of {{total}}…"
   },
   "help": {
     "title": "Help",

@@ -24,7 +24,7 @@ vi.mock('@/lib/inactivity/signOutForInactivity', () => ({
 
 import { enforceInactivityOnLoad } from '@/lib/inactivity/enforceOnLoad';
 import { LAST_ACTIVITY_KEY, readLastActivity } from '@/lib/inactivity/activityStore';
-import { INACTIVITY_LIMIT_MS } from '@/lib/inactivity/config';
+import { INACTIVITY_LIMIT_MS, pageNeedsSignIn } from '@/lib/inactivity/config';
 
 const replaceState = vi.fn();
 const realLocation = window.location;
@@ -40,7 +40,11 @@ beforeEach(() => {
   h.getSession.mockImplementation(async () => ({ data: { session: h.session } }));
   // Assert the call, not a real page load.
   replaceState.mockReset();
-  Object.defineProperty(window, 'location', { configurable: true, value: { ...realLocation, replace: replaceState } });
+  // A signed-in page (the studio's admin) unless a test opens another address.
+  Object.defineProperty(window, 'location', {
+    configurable: true,
+    value: { ...realLocation, pathname: '/admin/projects', replace: replaceState },
+  });
 });
 afterEach(() => {
   Object.defineProperty(window, 'location', { configurable: true, value: realLocation });
@@ -104,6 +108,51 @@ describe('enforceInactivityOnLoad (browser reopened the next day)', () => {
     localStorage.setItem(LAST_ACTIVITY_KEY, String(NOW - 20 * HOUR));
     await expect(enforceInactivityOnLoad(NOW)).resolves.toBe(false);
     expect(h.order).toEqual([]);
+  });
+});
+
+/**
+ * Gallery email bug (24 Dec 2026): a client whose browser still held a session from days
+ * before pressed the gallery email's button (/shop/<token>). The load check signed the old
+ * session out and swapped the page for the sign-in page, so the link that signs them in
+ * never ran. A link page must open, signed out, and do its own sign-in.
+ */
+describe('gallery email bug: an emailed link opens even after a long break', () => {
+  const at = (pathname: string) =>
+    Object.defineProperty(window, 'location', {
+      configurable: true,
+      value: { ...realLocation, pathname, replace: replaceState },
+    });
+
+  it.each([
+    '/shop/tok123', // the gallery email's button
+    '/signin', // "Go to my page" (token in the fragment)
+    '/pay/tok123',
+    '/photo-order/tok123',
+    '/quote/tok123',
+    '/auth/callback',
+    '/unsubscribe/tok123',
+    '/',
+  ])('%s: signs the stale session out but stays on the page', async (pathname) => {
+    at(pathname);
+    localStorage.setItem(LAST_ACTIVITY_KEY, String(NOW - 20 * HOUR));
+    expect(await enforceInactivityOnLoad(NOW)).toBe(false);
+    expect(h.order).toEqual(['signed-out']);
+    expect(replaceState).not.toHaveBeenCalled();
+  });
+
+  it.each(['/admin', '/admin/projects', '/teach', '/platform/features', '/dashboard/portal', '/photos/e1'])(
+    '%s (needs sign-in): goes to the sign-in page with the notice',
+    async (pathname) => {
+      at(pathname);
+      localStorage.setItem(LAST_ACTIVITY_KEY, String(NOW - 20 * HOUR));
+      expect(await enforceInactivityOnLoad(NOW)).toBe(true);
+      expect(replaceState).toHaveBeenCalledWith('/login?reason=inactivity');
+    },
+  );
+
+  it('the platform owner notice page is not mistaken for a platform page', () => {
+    expect(pageNeedsSignIn('/platform-owner')).toBe(false);
   });
 });
 

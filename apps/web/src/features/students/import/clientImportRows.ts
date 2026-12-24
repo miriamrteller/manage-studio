@@ -163,6 +163,12 @@ export function guessClientColumns(
   });
 }
 
+/** Pure: the first address in a cell that may hold several ("a@x.com, b@y.com"); else the cell. */
+export function firstEmail(cell: string): string {
+  const parts = cell.split(/[\s,;]+/).filter(Boolean);
+  return parts.find((p) => looksLikeEmail(p)) ?? cell;
+}
+
 /** Simple shape check; the database checks again. */
 export function looksLikeEmail(value: string): boolean {
   return value.length <= 320 && /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(value);
@@ -237,8 +243,10 @@ export function buildClients(rows: Cell[][], headerRow: number, opts: BuildClien
     const rowNumber = headerRow + i + 2;
     if (!row.some((c) => cellText(c) !== '')) return;
 
-    const name = (text(row, cName) || [text(row, cFirst), text(row, cLast)].filter(Boolean).join(' ')).slice(0, 200);
-    let email = text(row, cEmail).toLowerCase();
+    // A cell with several emails keeps the first good one (24 Dec 2026: both were dropped).
+    let email = firstEmail(text(row, cEmail).toLowerCase());
+    // No name but an email: the email is the name, so the row is never lost (24 Dec 2026).
+    const name = (text(row, cName) || [text(row, cFirst), text(row, cLast)].filter(Boolean).join(' ') || (looksLikeEmail(email) ? email : '')).slice(0, 200);
     const phone = cPhone === undefined ? '' : phoneText(row[cPhone]);
     const studentName = text(row, cStudent).slice(0, 200);
 

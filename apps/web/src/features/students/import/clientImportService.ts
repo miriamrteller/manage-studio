@@ -2,6 +2,7 @@ import { supabase } from '@/lib/supabase';
 import type { Json } from '@shared/database.types';
 import type { ImportClient } from './clientImportRows';
 import type { ShootLink } from './galleryLinks';
+import { isNetworkError } from '@/lib/networkError';
 
 export type MatchReason = 'email' | 'phone' | 'name';
 
@@ -40,6 +41,56 @@ export interface ClientImportBatch {
   created_at: string;
 }
 
+/** Clients per save call. Small enough that one dropped connection loses little. */
+export const CLIENT_IMPORT_BATCH = 200;
+
+/**
+ * The import stopped part way: `saved` clients (sheet order) went in before it, nothing after.
+ * Rows already saved are skipped as duplicates when the studio imports the sheet again.
+ */
+export class ClientImportStoppedError extends Error {
+  constructor(
+    readonly saved: number,
+    readonly firstRowNotSaved: number | null,
+    readonly cause: unknown,
+    readonly partial: ClientImportResult | null,
+  ) {
+    super('client_import_stopped');
+    this.name = 'ClientImportStoppedError';
+  }
+}
+
+/** Pure: adds one batch's result to the total; shoot links move to their place in the whole sheet. */
+export function addBatchResult(
+  total: ClientImportResult | null,
+  res: ClientImportResult,
+  offset: number,
+): ClientImportResult {
+  const links = (res.shoot_links ?? []).map((l) => ({ ...l, client: l.client + offset }));
+  if (!total) return { ...res, shoot_links: links };
+  return {
+    batch_id: res.batch_id,
+    clients: total.clients + res.clients,
+    students: total.students + res.students,
+    skipped: total.skipped + res.skipped,
+    shoots: (total.shoots ?? 0) + (res.shoots ?? 0),
+    emails_added: (total.emails_added ?? 0) + (res.emails_added ?? 0),
+    came_from: (total.came_from ?? 0) + (res.came_from ?? 0),
+    referred_by: (total.referred_by ?? 0) + (res.referred_by ?? 0),
+    shoot_links: [...(total.shoot_links ?? []), ...links],
+  };
+}
+
+/**
+ * Pure: before a retry, clients the database already has (the lost reply may have saved them)
+ * get their person_id, so nobody is added twice, with or without an email. One already there
+ * with nothing to add is still sent: the database skips it, so the counts stay right.
+ */
+export function withKnownClients(clients: ImportClient[], matches: ClientMatch[]): ImportClient[] {
+  const byIndex = new Map(matches.map((m) => [m.index, m.person_id]));
+  return clients.map((c, i) => (byIndex.has(i) && !c.person_id ? { ...c, person_id: byIndex.get(i) } : c));
+}
+
 function payload(clients: ImportClient[]) {
   return clients.map(({ rowNumbers: _rows, ...c }) => c);
 }
@@ -60,8 +111,7 @@ export const ClientImportService = {
     mapping: Record<string, string>;
     clients: ImportClient[];
   }): Promise<ClientImportResult> {
-    // One call, one transaction; never retried (a retry after a timeout is skipped as
-    // duplicates anyway, but one clear failure is easier to read).
+    // One batch, one transaction. importInBatches retries a dropped one after checking again.
     const { data, error } = await supabase.rpc('import_clients', {
       p_file_name: args.fileName,
       p_sheet_name: args.sheetName ?? '',
@@ -70,6 +120,35 @@ export const ClientImportService = {
     });
     if (error) throw error;
     return data as unknown as ClientImportResult;
+  },
+
+  /**
+   * The whole sheet in batches. A batch whose connection drops is checked again (who is already
+   * here) and sent once more; if it still fails, ClientImportStoppedError says how far it got.
+   */
+  async importInBatches(
+    args: { fileName: string; sheetName: string | null; mapping: Record<string, string>; clients: ImportClient[] },
+    onProgress?: (done: number, total: number) => void,
+  ): Promise<ClientImportResult> {
+    let total: ClientImportResult | null = null;
+    for (let start = 0; start < args.clients.length; start += CLIENT_IMPORT_BATCH) {
+      let batch = args.clients.slice(start, start + CLIENT_IMPORT_BATCH);
+      let res: ClientImportResult | null = null;
+      try {
+        res = await this.importClients({ ...args, clients: batch });
+      } catch (first) {
+        if (!isNetworkError(first)) throw new ClientImportStoppedError(start, batch[0]?.rowNumbers[0] ?? null, first, total);
+        try {
+          batch = withKnownClients(batch, await this.matches(batch));
+          res = await this.importClients({ ...args, clients: batch });
+        } catch (second) {
+          throw new ClientImportStoppedError(start, batch[0]?.rowNumbers[0] ?? null, second, total);
+        }
+      }
+      total = addBatchResult(total, res, start);
+      onProgress?.(Math.min(start + CLIENT_IMPORT_BATCH, args.clients.length), args.clients.length);
+    }
+    return total ?? { batch_id: '', clients: 0, students: 0, skipped: 0, shoots: 0, emails_added: 0, shoot_links: [] };
   },
 
   async listBatches(tenantId: string): Promise<ClientImportBatch[]> {

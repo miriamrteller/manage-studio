@@ -168,6 +168,7 @@ export const queryKeys = {
   studentDetailMemberPeople: key('student-detail-member-people'),
   studentDetailMembers: key('student-detail-members'),
   studentDetailPayments: key('student-detail-payments'),
+  studentDetailImportedIncome: key('student-detail-imported-income'),
   studentDetailPerson: key('student-detail-person'),
   students: key('students'),
   studentsListClassNames: key('students-list-class-names'),
