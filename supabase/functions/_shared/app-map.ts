@@ -6798,6 +6798,7 @@ export const APP_PAGES: Record<string, AppPage> = {
     "part": "Enrolment checkout shells",
     "en": [
      "Payment failed",
+     "Pay now",
      "Your card was declined. Please check the number or try a different card.",
      "Test payment — enter card details and pay to complete enrolment.",
      "Test card number",
@@ -6806,6 +6807,7 @@ export const APP_PAGES: Record<string, AppPage> = {
     ],
     "he": [
      "התשלום נכשל",
+     "שלם עכשיו",
      "הכרטיס סורב. בדקו את המספר או נסו כרטיס אחר.",
      "תשלום לבדיקה — הזינ/י פרטי כרטיס ולחצ/י שלם להשלמת ההרשמה.",
      "מספר כרטיס לבדיקה",
@@ -8108,14 +8110,15 @@ export const APP_PAGES: Record<string, AppPage> = {
      "Added ✓",
      "Remove one …",
      "Download your photos",
+     "Payment screenshot sent on …. The studio will check it.",
+     "Waiting for your payment screenshot.",
      "Sent in, paying the studio directly.",
+     "Send a different screenshot",
+     "Pay … and send the screenshot",
      "Pay by card instead",
      "Sent to you by the studio",
      "The studio is preparing your order",
-     "The studio is preparing your download",
-     "Payment screenshot sent on …. The studio will check it.",
-     "Pay and send the screenshot",
-     "Send a different screenshot"
+     "The studio is preparing your download"
     ],
     "he": [
      "עדיין אין תמונות לפרויקט הזה. פותחים את הפרויקט ומוסיפים תמונות בכרטיס חנות התמונות.",
@@ -8160,14 +8163,15 @@ export const APP_PAGES: Record<string, AppPage> = {
      "נוסף ✓",
      "הסרת עותק אחד של …",
      "הורדת התמונות שלך",
+     "צילום המסך של התשלום נשלח ב-…. הסטודיו יבדוק אותו.",
+     "מחכים לצילום המסך של התשלום.",
      "נשלחה, תשלום ישירות לסטודיו.",
+     "שליחת צילום מסך אחר",
+     "לתשלום … ושליחת צילום מסך",
      "לתשלום בכרטיס במקום",
      "הסטודיו שלח לך את התמונות",
      "הסטודיו מכין את ההזמנה שלך",
-     "הסטודיו מכין את ההורדה שלך",
-     "צילום המסך של התשלום נשלח ב-…. הסטודיו יבדוק אותו.",
-     "לתשלום ולשליחת צילום המסך",
-     "שליחת צילום מסך אחר"
+     "הסטודיו מכין את ההורדה שלך"
     ]
    },
    {
@@ -10645,14 +10649,15 @@ export const APP_PAGES: Record<string, AppPage> = {
      "Added ✓",
      "Remove one …",
      "Download your photos",
+     "Payment screenshot sent on …. The studio will check it.",
+     "Waiting for your payment screenshot.",
      "Sent in, paying the studio directly.",
+     "Send a different screenshot",
+     "Pay … and send the screenshot",
      "Pay by card instead",
      "Sent to you by the studio",
      "The studio is preparing your order",
-     "The studio is preparing your download",
-     "Payment screenshot sent on …. The studio will check it.",
-     "Pay and send the screenshot",
-     "Send a different screenshot"
+     "The studio is preparing your download"
     ],
     "he": [
      "עדיין אין תמונות לפרויקט הזה. פותחים את הפרויקט ומוסיפים תמונות בכרטיס חנות התמונות.",
@@ -10700,14 +10705,15 @@ export const APP_PAGES: Record<string, AppPage> = {
      "נוסף ✓",
      "הסרת עותק אחד של …",
      "הורדת התמונות שלך",
+     "צילום המסך של התשלום נשלח ב-…. הסטודיו יבדוק אותו.",
+     "מחכים לצילום המסך של התשלום.",
      "נשלחה, תשלום ישירות לסטודיו.",
+     "שליחת צילום מסך אחר",
+     "לתשלום … ושליחת צילום מסך",
      "לתשלום בכרטיס במקום",
      "הסטודיו שלח לך את התמונות",
      "הסטודיו מכין את ההזמנה שלך",
-     "הסטודיו מכין את ההורדה שלך",
-     "צילום המסך של התשלום נשלח ב-…. הסטודיו יבדוק אותו.",
-     "לתשלום ולשליחת צילום המסך",
-     "שליחת צילום מסך אחר"
+     "הסטודיו מכין את ההורדה שלך"
     ]
    },
    {
@@ -11823,6 +11829,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "Get it free",
      "Buy for …",
      "Waiting for payment.",
+     "Pay now",
      "… of … classes left",
      "expired on …",
      "valid until …",
@@ -12009,14 +12016,15 @@ export const APP_PAGES: Record<string, AppPage> = {
      "Added ✓",
      "Remove one …",
      "Download your photos",
+     "Payment screenshot sent on …. The studio will check it.",
+     "Waiting for your payment screenshot.",
      "Sent in, paying the studio directly.",
+     "Send a different screenshot",
+     "Pay … and send the screenshot",
      "Pay by card instead",
      "Sent to you by the studio",
      "The studio is preparing your order",
-     "The studio is preparing your download",
-     "Payment screenshot sent on …. The studio will check it.",
-     "Pay and send the screenshot",
-     "Send a different screenshot"
+     "The studio is preparing your download"
     ],
     "he": [
      "עדיין אין תמונות לפרויקט הזה. פותחים את הפרויקט ומוסיפים תמונות בכרטיס חנות התמונות.",
@@ -12063,14 +12071,15 @@ export const APP_PAGES: Record<string, AppPage> = {
      "נוסף ✓",
      "הסרת עותק אחד של …",
      "הורדת התמונות שלך",
+     "צילום המסך של התשלום נשלח ב-…. הסטודיו יבדוק אותו.",
+     "מחכים לצילום המסך של התשלום.",
      "נשלחה, תשלום ישירות לסטודיו.",
+     "שליחת צילום מסך אחר",
+     "לתשלום … ושליחת צילום מסך",
      "לתשלום בכרטיס במקום",
      "הסטודיו שלח לך את התמונות",
      "הסטודיו מכין את ההזמנה שלך",
-     "הסטודיו מכין את ההורדה שלך",
-     "צילום המסך של התשלום נשלח ב-…. הסטודיו יבדוק אותו.",
-     "לתשלום ולשליחת צילום המסך",
-     "שליחת צילום מסך אחר"
+     "הסטודיו מכין את ההורדה שלך"
     ]
    },
    {
@@ -13290,6 +13299,7 @@ export const APP_PAGES: Record<string, AppPage> = {
     "part": "Enrolment checkout shells",
     "en": [
      "Payment failed",
+     "Pay now",
      "Your card was declined. Please check the number or try a different card.",
      "Test payment — enter card details and pay to complete enrolment.",
      "Test card number",
@@ -13298,6 +13308,7 @@ export const APP_PAGES: Record<string, AppPage> = {
     ],
     "he": [
      "התשלום נכשל",
+     "שלם עכשיו",
      "הכרטיס סורב. בדקו את המספר או נסו כרטיס אחר.",
      "תשלום לבדיקה — הזינ/י פרטי כרטיס ולחצ/י שלם להשלמת ההרשמה.",
      "מספר כרטיס לבדיקה",
@@ -13898,6 +13909,7 @@ export const APP_PAGES: Record<string, AppPage> = {
     "part": "Enrolment checkout shells",
     "en": [
      "Payment failed",
+     "Pay now",
      "Your card was declined. Please check the number or try a different card.",
      "Test payment — enter card details and pay to complete enrolment.",
      "Test card number",
@@ -13906,6 +13918,7 @@ export const APP_PAGES: Record<string, AppPage> = {
     ],
     "he": [
      "התשלום נכשל",
+     "שלם עכשיו",
      "הכרטיס סורב. בדקו את המספר או נסו כרטיס אחר.",
      "תשלום לבדיקה — הזינ/י פרטי כרטיס ולחצ/י שלם להשלמת ההרשמה.",
      "מספר כרטיס לבדיקה",
@@ -14636,6 +14649,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "… does not take card payments online for this request. Please pay … directly, by bank transfer or as agreed.",
      "Pay in up to … card installments.",
      "terms",
+     "Pay now",
      "Pay with Bit",
      "A receipt or invoice for this payment is issued automatically and emailed to you.",
      "Sign the contract",
@@ -14657,6 +14671,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "… לא גובה תשלום בכרטיס אונליין עבור הבקשה הזו. אנא שלמו ישירות ל…, בהעברה בנקאית או כפי שסוכם.",
      "ניתן לשלם עד … תשלומים בכרטיס.",
      "תנאים",
+     "לתשלום",
      "תשלום בביט",
      "קבלה או חשבונית על התשלום מופקת אוטומטית ונשלחת אליך במייל.",
      "לחתימה על החוזה",
@@ -14909,14 +14924,15 @@ export const APP_PAGES: Record<string, AppPage> = {
      "Added ✓",
      "Remove one …",
      "Download your photos",
+     "Payment screenshot sent on …. The studio will check it.",
+     "Waiting for your payment screenshot.",
      "Sent in, paying the studio directly.",
+     "Send a different screenshot",
+     "Pay … and send the screenshot",
      "Pay by card instead",
      "Sent to you by the studio",
      "The studio is preparing your order",
-     "The studio is preparing your download",
-     "Payment screenshot sent on …. The studio will check it.",
-     "Pay and send the screenshot",
-     "Send a different screenshot"
+     "The studio is preparing your download"
     ],
     "he": [
      "עדיין אין תמונות לפרויקט הזה. פותחים את הפרויקט ומוסיפים תמונות בכרטיס חנות התמונות.",
@@ -14964,14 +14980,15 @@ export const APP_PAGES: Record<string, AppPage> = {
      "נוסף ✓",
      "הסרת עותק אחד של …",
      "הורדת התמונות שלך",
+     "צילום המסך של התשלום נשלח ב-…. הסטודיו יבדוק אותו.",
+     "מחכים לצילום המסך של התשלום.",
      "נשלחה, תשלום ישירות לסטודיו.",
+     "שליחת צילום מסך אחר",
+     "לתשלום … ושליחת צילום מסך",
      "לתשלום בכרטיס במקום",
      "הסטודיו שלח לך את התמונות",
      "הסטודיו מכין את ההזמנה שלך",
-     "הסטודיו מכין את ההורדה שלך",
-     "צילום המסך של התשלום נשלח ב-…. הסטודיו יבדוק אותו.",
-     "לתשלום ולשליחת צילום המסך",
-     "שליחת צילום מסך אחר"
+     "הסטודיו מכין את ההורדה שלך"
     ]
    },
    {
