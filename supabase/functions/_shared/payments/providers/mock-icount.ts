@@ -21,7 +21,7 @@ export class MockIcountPaymentProvider implements PaymentProvider {
 
     const query = new URLSearchParams({
       cs: amount,
-      cd: "OpalSwift enrolment",
+      cd: params.lineItem.name,
       m__tenant_id: params.metadata.tenant_id,
       m__engagement_id: params.metadata.engagement_id,
     });
