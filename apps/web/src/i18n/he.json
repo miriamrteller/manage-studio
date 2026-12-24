@@ -5153,6 +5153,9 @@
     },
     "pay_ways": {
       "link_from_finance": "איך לקוחות יכולים לשלם לכם"
+    },
+    "contents": {
+      "title": "כל ההגדרות ({{count}} לשוניות)"
     }
   },
   "accessibility": {

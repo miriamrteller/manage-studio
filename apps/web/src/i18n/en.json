@@ -5082,6 +5082,9 @@
     },
     "pay_ways": {
       "link_from_finance": "How clients can pay you"
+    },
+    "contents": {
+      "title": "Everything in Settings ({{count}} tabs)"
     }
   },
   "accessibility": {
