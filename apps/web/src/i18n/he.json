@@ -3612,7 +3612,11 @@
         "old_title_one": "תשלום אחד עם קבלה מהמערכת הקודמת",
         "old_title_two": "שני תשלומים עם קבלה מהמערכת הקודמת",
         "old_title_other": "{{count}} תשלומים עם קבלה מהמערכת הקודמת",
-        "old_number": "קבלה {{number}}"
+        "old_number": "קבלה {{number}}",
+        "client": "לקוח",
+        "client_none": "בלי לקוח",
+        "client_for": "הלקוח של {{name}}",
+        "client_failed": "לא הצלחנו לשמור את הלקוח. אפשר לנסות שוב."
       }
     },
     "no_document": {
@@ -4009,7 +4013,8 @@
     },
     "payment_history": {
       "title": "היסטוריית תשלומים",
-      "empty": "אין תשלומים עדיין."
+      "empty": "אין תשלומים עדיין.",
+      "from_spreadsheet": "מהגיליון שלך"
     },
     "payment_status": {
       "succeeded": "שולם",

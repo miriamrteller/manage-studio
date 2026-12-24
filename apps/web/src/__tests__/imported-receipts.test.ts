@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import {
-  guessClient,
+  prefilledEmail,
   rowState,
   type ClientContact,
   type ImportedIncome,
@@ -36,21 +36,18 @@ const clients: ClientContact[] = [
   { id: 'c5', name: 'No Email', email: null },
 ];
 
-describe('guessClient', () => {
-  it('matches the same name', () => {
-    expect(guessClient({ payer_name: 'dana  cohen', job_name: null }, clients)?.id).toBe('c4');
+// Which client a row came from is decided once, in the database (link_imported_income,
+// tested in supabase/tests/income-linked-to-clients). The screen only prefills from it.
+describe('prefilledEmail', () => {
+  it('keeps the email from the sheet', () => {
+    expect(prefilledEmail({ payer_email: 'sheet@example.test', person_id: 'c4' }, clients)).toBe('sheet@example.test');
   });
-  it('matches a client named like the job', () => {
-    expect(guessClient({ payer_name: 'Someone Else', job_name: 'Kirzner F' }, clients)?.id).toBe('c1');
+  it('else uses the linked client\'s email', () => {
+    expect(prefilledEmail({ payer_email: null, person_id: 'c4' }, clients)).toBe('dana@example.test');
   });
-  it('matches the one client whose name starts with the payer surname', () => {
-    expect(guessClient({ payer_name: 'Eli Kirzner', job_name: null }, clients)?.id).toBe('c1');
-  });
-  it('gives nothing when more than one client could fit', () => {
-    expect(guessClient({ payer_name: 'Ron Levi', job_name: null }, clients)).toBeNull();
-  });
-  it('never suggests a client with no email', () => {
-    expect(guessClient({ payer_name: 'No Email', job_name: null }, clients)).toBeNull();
+  it('leaves it blank when no client is linked, or the client has no email', () => {
+    expect(prefilledEmail({ payer_email: null, person_id: null }, clients)).toBe('');
+    expect(prefilledEmail({ payer_email: null, person_id: 'c5' }, clients)).toBe('');
   });
 });
 

@@ -2417,6 +2417,8 @@ export type Database = {
           payer_name: string | null
           payment_id: string | null
           payment_method: string | null
+          person_id: string | null
+          person_set_by_studio: boolean
           receipt_batch_id: string | null
           receipt_book: string | null
           receipt_extra: Json
@@ -2440,6 +2442,8 @@ export type Database = {
           payer_name?: string | null
           payment_id?: string | null
           payment_method?: string | null
+          person_id?: string | null
+          person_set_by_studio?: boolean
           receipt_batch_id?: string | null
           receipt_book?: string | null
           receipt_extra?: Json
@@ -2463,6 +2467,8 @@ export type Database = {
           payer_name?: string | null
           payment_id?: string | null
           payment_method?: string | null
+          person_id?: string | null
+          person_set_by_studio?: boolean
           receipt_batch_id?: string | null
           receipt_book?: string | null
           receipt_extra?: Json
@@ -8884,6 +8890,10 @@ export type Database = {
       }
       set_feature_optout: {
         Args: { p_feature_key: string; p_off: boolean; p_tenant_id: string }
+        Returns: undefined
+      }
+      set_imported_income_client: {
+        Args: { p_income_id: string; p_person_id: string }
         Returns: undefined
       }
       set_own_monthly_price: {

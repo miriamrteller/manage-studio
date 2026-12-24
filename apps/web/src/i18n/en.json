@@ -3554,7 +3554,11 @@
         "on_its_way": "receipt on its way",
         "old_title_one": "1 payment with a receipt from your old system",
         "old_title_other": "{{count}} payments with a receipt from your old system",
-        "old_number": "receipt {{number}}"
+        "old_number": "receipt {{number}}",
+        "client": "Client",
+        "client_none": "No client",
+        "client_for": "Client for {{name}}",
+        "client_failed": "Couldn't save the client. Please try again."
       }
     },
     "no_document": {
@@ -3949,7 +3953,8 @@
     },
     "payment_history": {
       "title": "Payment history",
-      "empty": "No payments yet."
+      "empty": "No payments yet.",
+      "from_spreadsheet": "From your spreadsheet"
     },
     "payment_status": {
       "succeeded": "Paid",
