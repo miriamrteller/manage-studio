@@ -1433,6 +1433,41 @@ export type Database = {
                     }
                 ];
             };
+            client_sources: {
+                Row: {
+                    channel: string | null;
+                    created_at: string;
+                    hidden: boolean;
+                    id: string;
+                    name: string | null;
+                    tenant_id: string;
+                };
+                Insert: {
+                    channel?: string | null;
+                    created_at?: string;
+                    hidden?: boolean;
+                    id?: string;
+                    name?: string | null;
+                    tenant_id: string;
+                };
+                Update: {
+                    channel?: string | null;
+                    created_at?: string;
+                    hidden?: boolean;
+                    id?: string;
+                    name?: string | null;
+                    tenant_id?: string;
+                };
+                Relationships: [
+                    {
+                        foreignKeyName: "client_sources_tenant_id_fkey";
+                        columns: ["tenant_id"];
+                        isOneToOne: false;
+                        referencedRelation: "tenants";
+                        referencedColumns: ["id"];
+                    }
+                ];
+            };
             consent_records: {
                 Row: {
                     created_at: string;
@@ -3409,6 +3444,9 @@ export type Database = {
                     note: string | null;
                     offering_id: string | null;
                     phone: string | null;
+                    referred_by_name: string | null;
+                    referred_by_person_id: string | null;
+                    source_id: string | null;
                     source_ref: string | null;
                     stage: string;
                     suggested_engagement_id: string | null;
@@ -3445,6 +3483,9 @@ export type Database = {
                     note?: string | null;
                     offering_id?: string | null;
                     phone?: string | null;
+                    referred_by_name?: string | null;
+                    referred_by_person_id?: string | null;
+                    source_id?: string | null;
                     source_ref?: string | null;
                     stage?: string;
                     suggested_engagement_id?: string | null;
@@ -3481,6 +3522,9 @@ export type Database = {
                     note?: string | null;
                     offering_id?: string | null;
                     phone?: string | null;
+                    referred_by_name?: string | null;
+                    referred_by_person_id?: string | null;
+                    source_id?: string | null;
                     source_ref?: string | null;
                     stage?: string;
                     suggested_engagement_id?: string | null;
@@ -3518,6 +3562,20 @@ export type Database = {
                         columns: ["offering_id"];
                         isOneToOne: false;
                         referencedRelation: "offerings";
+                        referencedColumns: ["id"];
+                    },
+                    {
+                        foreignKeyName: "leads_referred_by_person_id_fkey";
+                        columns: ["referred_by_person_id"];
+                        isOneToOne: false;
+                        referencedRelation: "people";
+                        referencedColumns: ["id"];
+                    },
+                    {
+                        foreignKeyName: "leads_source_id_fkey";
+                        columns: ["source_id"];
+                        isOneToOne: false;
+                        referencedRelation: "client_sources";
                         referencedColumns: ["id"];
                     },
                     {
@@ -4365,6 +4423,8 @@ export type Database = {
                 Row: {
                     account_id: string | null;
                     allergies: string | null;
+                    came_from_channel: string | null;
+                    came_from_source_id: string | null;
                     created_at: string;
                     date_of_birth: string | null;
                     email: string | null;
@@ -4376,6 +4436,8 @@ export type Database = {
                     medical_notes: string | null;
                     name: string;
                     photo_consent: boolean;
+                    referred_by_name: string | null;
+                    referred_by_person_id: string | null;
                     status: string;
                     tenant_id: string;
                     updated_at: string;
@@ -4386,6 +4448,8 @@ export type Database = {
                 Insert: {
                     account_id?: string | null;
                     allergies?: string | null;
+                    came_from_channel?: string | null;
+                    came_from_source_id?: string | null;
                     created_at?: string;
                     date_of_birth?: string | null;
                     email?: string | null;
@@ -4397,6 +4461,8 @@ export type Database = {
                     medical_notes?: string | null;
                     name: string;
                     photo_consent?: boolean;
+                    referred_by_name?: string | null;
+                    referred_by_person_id?: string | null;
                     status?: string;
                     tenant_id: string;
                     updated_at?: string;
@@ -4407,6 +4473,8 @@ export type Database = {
                 Update: {
                     account_id?: string | null;
                     allergies?: string | null;
+                    came_from_channel?: string | null;
+                    came_from_source_id?: string | null;
                     created_at?: string;
                     date_of_birth?: string | null;
                     email?: string | null;
@@ -4418,6 +4486,8 @@ export type Database = {
                     medical_notes?: string | null;
                     name?: string;
                     photo_consent?: boolean;
+                    referred_by_name?: string | null;
+                    referred_by_person_id?: string | null;
                     status?: string;
                     tenant_id?: string;
                     updated_at?: string;
@@ -4431,6 +4501,20 @@ export type Database = {
                         columns: ["account_id"];
                         isOneToOne: false;
                         referencedRelation: "accounts";
+                        referencedColumns: ["id"];
+                    },
+                    {
+                        foreignKeyName: "people_came_from_source_id_fkey";
+                        columns: ["came_from_source_id"];
+                        isOneToOne: false;
+                        referencedRelation: "client_sources";
+                        referencedColumns: ["id"];
+                    },
+                    {
+                        foreignKeyName: "people_referred_by_person_id_fkey";
+                        columns: ["referred_by_person_id"];
+                        isOneToOne: false;
+                        referencedRelation: "people";
                         referencedColumns: ["id"];
                     },
                     {
@@ -7583,6 +7667,22 @@ export type Database = {
                 };
                 Returns: string;
             };
+            client_import_set_came_from: {
+                Args: {
+                    p_person_id: string;
+                    p_row: Json;
+                    p_tenant_id: string;
+                };
+                Returns: boolean;
+            };
+            client_import_set_referrals: {
+                Args: {
+                    p_names: string[];
+                    p_people: string[];
+                    p_tenant_id: string;
+                };
+                Returns: number;
+            };
             client_import_shoot_links: {
                 Args: {
                     p_client: number;
@@ -7593,6 +7693,13 @@ export type Database = {
                 Returns: Json;
             };
             client_import_shoot_package: {
+                Args: {
+                    p_name: string;
+                    p_tenant_id: string;
+                };
+                Returns: string;
+            };
+            client_import_source_id: {
                 Args: {
                     p_name: string;
                     p_tenant_id: string;
@@ -8649,6 +8756,18 @@ export type Database = {
                     p_tenant_id: string;
                 };
                 Returns: undefined;
+            };
+            lead_came_from_follows_client: {
+                Args: {
+                    p_lead: Database["public"]["Tables"]["leads"]["Row"];
+                };
+                Returns: undefined;
+            };
+            lead_client_person: {
+                Args: {
+                    p_lead: Database["public"]["Tables"]["leads"]["Row"];
+                };
+                Returns: string;
             };
             lead_phone_key: {
                 Args: {

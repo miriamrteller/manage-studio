@@ -1385,41 +1385,6 @@ export type Database = {
           },
         ]
       }
-      client_sources: {
-        Row: {
-          channel: string | null
-          created_at: string
-          hidden: boolean
-          id: string
-          name: string | null
-          tenant_id: string
-        }
-        Insert: {
-          channel?: string | null
-          created_at?: string
-          hidden?: boolean
-          id?: string
-          name?: string | null
-          tenant_id: string
-        }
-        Update: {
-          channel?: string | null
-          created_at?: string
-          hidden?: boolean
-          id?: string
-          name?: string | null
-          tenant_id?: string
-        }
-        Relationships: [
-          {
-            foreignKeyName: "client_sources_tenant_id_fkey"
-            columns: ["tenant_id"]
-            isOneToOne: false
-            referencedRelation: "tenants"
-            referencedColumns: ["id"]
-          },
-        ]
-      }
       client_sign_in_links: {
         Row: {
           created_at: string
@@ -1471,6 +1436,41 @@ export type Database = {
             columns: ["user_profile_id"]
             isOneToOne: false
             referencedRelation: "user_profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      client_sources: {
+        Row: {
+          channel: string | null
+          created_at: string
+          hidden: boolean
+          id: string
+          name: string | null
+          tenant_id: string
+        }
+        Insert: {
+          channel?: string | null
+          created_at?: string
+          hidden?: boolean
+          id?: string
+          name?: string | null
+          tenant_id: string
+        }
+        Update: {
+          channel?: string | null
+          created_at?: string
+          hidden?: boolean
+          id?: string
+          name?: string | null
+          tenant_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "client_sources_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "tenants"
             referencedColumns: ["id"]
           },
         ]
@@ -3572,6 +3572,20 @@ export type Database = {
             referencedColumns: ["id"]
           },
           {
+            foreignKeyName: "leads_referred_by_person_id_fkey"
+            columns: ["referred_by_person_id"]
+            isOneToOne: false
+            referencedRelation: "people"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "leads_source_id_fkey"
+            columns: ["source_id"]
+            isOneToOne: false
+            referencedRelation: "client_sources"
+            referencedColumns: ["id"]
+          },
+          {
             foreignKeyName: "leads_suggested_engagement_id_fkey"
             columns: ["suggested_engagement_id"]
             isOneToOne: false
@@ -4494,6 +4508,20 @@ export type Database = {
             columns: ["account_id"]
             isOneToOne: false
             referencedRelation: "accounts"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "people_came_from_source_id_fkey"
+            columns: ["came_from_source_id"]
+            isOneToOne: false
+            referencedRelation: "client_sources"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "people_referred_by_person_id_fkey"
+            columns: ["referred_by_person_id"]
+            isOneToOne: false
+            referencedRelation: "people"
             referencedColumns: ["id"]
           },
           {
@@ -7565,6 +7593,14 @@ export type Database = {
       }
       client_import_matches: { Args: { p_clients: Json }; Returns: Json }
       client_import_phone_key: { Args: { p_phone: string }; Returns: string }
+      client_import_set_came_from: {
+        Args: { p_person_id: string; p_row: Json; p_tenant_id: string }
+        Returns: boolean
+      }
+      client_import_set_referrals: {
+        Args: { p_names: string[]; p_people: string[]; p_tenant_id: string }
+        Returns: number
+      }
       client_import_shoot_links: {
         Args: {
           p_client: number
@@ -7575,6 +7611,10 @@ export type Database = {
         Returns: Json
       }
       client_import_shoot_package: {
+        Args: { p_name: string; p_tenant_id: string }
+        Returns: string
+      }
+      client_import_source_id: {
         Args: { p_name: string; p_tenant_id: string }
         Returns: string
       }
@@ -8362,6 +8402,14 @@ export type Database = {
       job_store_client_phone: {
         Args: { p_person_id: string; p_phone: string; p_tenant_id: string }
         Returns: undefined
+      }
+      lead_came_from_follows_client: {
+        Args: { p_lead: Database["public"]["Tables"]["leads"]["Row"] }
+        Returns: undefined
+      }
+      lead_client_person: {
+        Args: { p_lead: Database["public"]["Tables"]["leads"]["Row"] }
+        Returns: string
       }
       lead_phone_key: { Args: { p_phone: string }; Returns: string }
       legal_admin_tenant: { Args: never; Returns: string }
