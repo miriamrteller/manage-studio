@@ -40,6 +40,11 @@ interface RecordPaymentModalProps {
    * place to record a payment must not silently go without it (the Diary did).
    */
   partChoice?: boolean;
+  /**
+   * What the payment is for, when the caller knows: a booking is never "the class price" or "the
+   * enrolment", even at a studio that teaches classes (bug 24 Dec 2026: the Diary's form said both).
+   */
+  forBooking?: boolean;
 }
 
 /**
@@ -79,10 +84,13 @@ export function RecordPaymentModal({
   defaultMethod,
   wording = 'record',
   partChoice = true,
+  forBooking = false,
 }: RecordPaymentModalProps) {
   const { t, i18n } = useTranslation();
   // Wording for studios without classes (owner, 24 Dec 2026: no class words where there are none).
-  const { classes } = useWorkModes();
+  const { classes: teachesClasses } = useWorkModes();
+  // Class words only for a class payment at a studio that teaches classes.
+  const classes = teachesClasses && !forBooking;
   const monthly = kind === 'monthly';
   const [amountText, setAmountText] = useState(
     amountInputFromMinor(defaultAmountMinor),

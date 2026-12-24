@@ -3954,8 +3954,6 @@
       "open": "Record a payment",
       "title": "Record a payment",
       "amount": "Amount ({{currency}})",
-      "amount_hint": "Starts at the class price. Change it if a different amount was paid.",
-      "amount_hint_general": "Starts at the price. Change it if a different amount was paid.",
       "amount_invalid": "Enter an amount above zero, for example 350 or 350.50.",
       "method": "Method",
       "cash": "Cash",
@@ -3969,7 +3967,6 @@
       "confirm_title": "Confirm payment",
       "confirm_submit": "Confirm payment",
       "confirm_success": "Payment confirmed. The enrolment is confirmed.",
-      "confirm_success_general": "Payment confirmed. The booking is confirmed.",
       "part_left": "{{amount}} is still to pay for {{what}}. It stays under Owes.",
       "the_term": "the term",
       "booking_left": "{{amount}} is still to pay for this booking, due on the day. It stays under Owes.",
@@ -3981,7 +3978,10 @@
         "left": "{{amount}} will still be owed. It stays under Owes until it is paid.",
         "gets_class_card": "The card starts now, as with a full payment. The rest stays owed.",
         "gets_shop_order": "The order counts as paid and can be handed over. The rest stays owed."
-      }
+      },
+      "amount_hint": "Starts at the class price. Change it if a different amount was paid.",
+      "amount_hint_general": "Starts at the price. Change it if a different amount was paid.",
+      "confirm_success_general": "Payment confirmed. The booking is confirmed."
     },
     "monthly_plan": {
       "title": "Monthly plan",
