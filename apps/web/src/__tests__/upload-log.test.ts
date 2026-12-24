@@ -23,6 +23,7 @@ import {
   startUpload,
   type UploadEntry,
 } from '@/lib/uploadLog';
+import { CLIENT_IMPORT_BATCH, ClientImportService } from '@/features/students/import/clientImportService';
 
 function stored(): UploadEntry[] {
   return JSON.parse(localStorage.getItem(UPLOAD_LOG_STORAGE_KEY) ?? '[]') as UploadEntry[];
@@ -144,6 +145,32 @@ describe('upload log', () => {
       message: 'call [number]',
       code: 'P0001',
     });
+  });
+});
+
+describe('the client import records each batch', () => {
+  const ok = (n: number) => ({ data: { batch_id: 'b', clients: n, students: 0, skipped: 0, shoots: 0, shoot_links: [] }, error: null });
+  const dropped = { data: null, error: { message: 'TypeError: Failed to fetch' } };
+  const clients = (n: number) =>
+    Array.from({ length: n }, (_, i) => ({ name: `Client ${i}`, email: null, phone: null, rowNumbers: [i + 2] }));
+
+  it('one step per batch, and the retry and stop when a connection drops', async () => {
+    rpc
+      .mockResolvedValueOnce(ok(CLIENT_IMPORT_BATCH))
+      .mockResolvedValueOnce(dropped)
+      .mockResolvedValueOnce({ data: [], error: null })
+      .mockResolvedValueOnce(dropped);
+    const steps: Array<[string, boolean]> = [];
+    await ClientImportService.importInBatches(
+      { fileName: 'c.csv', sheetName: null, mapping: {}, clients: clients(CLIENT_IMPORT_BATCH + 3) },
+      undefined,
+      (step, _note, ok) => steps.push([step, ok]),
+    ).catch(() => undefined);
+    expect(steps).toEqual([
+      ['batch_1', true],
+      ['batch_2', false],
+      ['batch_2_retry', false],
+    ]);
   });
 });
 
