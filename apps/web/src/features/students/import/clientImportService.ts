@@ -97,12 +97,6 @@ export function withKnownClients(clients: ImportClient[], matches: ClientMatch[]
   return clients.map((c, i) => (byIndex.has(i) && !c.person_id ? { ...c, person_id: byIndex.get(i) } : c));
 }
 
-/** Pure: "anything.xlsx" -> "sheet.xlsx" (only the kind of file is kept). */
-export function plainFileName(name: string): string {
-  const ext = /\.([a-z0-9]{1,5})$/i.exec(name)?.[1]?.toLowerCase();
-  return ext ? `sheet.${ext}` : 'sheet';
-}
-
 function payload(clients: ImportClient[]) {
   return clients.map(({ rowNumbers: _rows, ...c }) => c);
 }
@@ -134,18 +128,39 @@ export const ClientImportService = {
     sheetName: string | null;
     mapping: Record<string, string>;
     clients: ImportClient[];
-    /** Send only the rows: no file name, tab name or column headings (see importInBatches). */
-    plain?: boolean;
   }): Promise<ClientImportResult> {
     // One batch, one transaction. importInBatches retries a dropped one after checking again.
+    // Only the rows go, exactly what the duplicate check sends (24 Dec 2026: a studio's internet
+    // filter let that check through but answered the save, which also carried the file name, tab
+    // name and column headings, with its own page). nameBatches adds those afterwards.
     const { data, error } = await supabase.rpc('import_clients', {
-      p_file_name: args.plain ? plainFileName(args.fileName) : args.fileName,
-      p_sheet_name: args.plain ? '' : (args.sheetName ?? ''),
-      p_mapping: (args.plain ? {} : args.mapping) as Json,
+      p_file_name: '',
+      p_sheet_name: '',
+      p_mapping: {} as Json,
       p_clients: payload(args.clients) as unknown as Json,
     });
     if (error) throw error;
     return data as unknown as ClientImportResult;
+  },
+
+  /**
+   * Puts the file name, tab name and headings on the saved batches, for the import history.
+   * Its own small call after the clients are saved: if it can't get through, nothing is lost
+   * and the history says "spreadsheet".
+   */
+  async nameBatches(
+    batchIds: string[],
+    args: { fileName: string; sheetName: string | null; mapping: Record<string, string> },
+  ): Promise<number> {
+    if (!batchIds.length) return 0;
+    const { data, error } = await supabase.rpc('name_client_import_batch', {
+      p_batch_ids: batchIds,
+      p_file_name: args.fileName,
+      p_sheet_name: args.sheetName ?? '',
+      p_mapping: args.mapping as Json,
+    });
+    if (error) throw error;
+    return (data as number | null) ?? 0;
   },
 
   /**
@@ -167,9 +182,11 @@ export const ClientImportService = {
     const notSent: number[] = [];
     let done = 0;
     let failedSends = 0;
-    // A page answered instead of our server (an internet filter): from then on only the rows
-    // are sent, without the file name, tab name or column headings, which are just for history.
-    let plain = false;
+    const batchIds: string[] = [];
+    const saved = (res: ClientImportResult, offset: number) => {
+      if (res.batch_id) batchIds.push(res.batch_id);
+      total = addBatchResult(total, res, offset);
+    };
     const firstRowOf = (chunk: ImportClient[]) => chunk[0]?.rowNumbers[0] ?? null;
     const giveUp = (chunk: ImportClient[]) => {
       for (const c of chunk) notSent.push(...(c.rowNumbers.length ? c.rowNumbers : []));
@@ -185,9 +202,9 @@ export const ClientImportService = {
       const firstRow = firstRowOf(chunk);
       let attempt = chunk;
       try {
-        const res = await this.importClients({ ...args, clients: attempt, plain });
+        const res = await this.importClients({ ...args, clients: attempt });
         onStep?.(step, `clients: ${chunk.length}; saved: ${res.clients}; already here: ${res.skipped}`, true);
-        total = addBatchResult(total, res, offset);
+        saved(res, offset);
         done += chunk.length;
         onProgress?.(done, args.clients.length);
         return;
@@ -200,13 +217,9 @@ export const ClientImportService = {
         const blocked = isBlockedByNetwork(first);
         onStep?.(
           step,
-          `clients: ${chunk.length}; from row: ${firstRow ?? '?'}; ${blocked ? 'answered by a page on the way' : 'did not get through'}${plain ? '; rows only' : ''}`,
+          `clients: ${chunk.length}; from row: ${firstRow ?? '?'}; ${blocked ? 'answered by a page on the way' : 'did not get through'}`,
           false,
         );
-        if (blocked && !plain) {
-          plain = true;
-          whole = true; // one more try of the whole chunk, rows only
-        }
       }
       // Is the connection there at all? The small check answers that, and says who is
       // already saved (a lost reply may have saved this chunk).
@@ -223,9 +236,9 @@ export const ClientImportService = {
       // A whole batch gets one more try first: most drops are a passing blip.
       if (whole) {
         try {
-          const res = await this.importClients({ ...args, clients: attempt, plain });
-          onStep?.(`${step}_retry`, `saved: ${res.clients}; already here: ${res.skipped}${plain ? '; rows only' : ''}`, true);
-          total = addBatchResult(total, res, offset);
+          const res = await this.importClients({ ...args, clients: attempt });
+          onStep?.(`${step}_retry`, `saved: ${res.clients}; already here: ${res.skipped}`, true);
+          saved(res, offset);
           done += chunk.length;
           onProgress?.(done, args.clients.length);
           return;
@@ -243,9 +256,9 @@ export const ClientImportService = {
       }
       // One row: one more try, then it is left for later.
       try {
-        const res = await this.importClients({ ...args, clients: attempt, plain });
+        const res = await this.importClients({ ...args, clients: attempt });
         onStep?.(`${step}_retry`, `saved: ${res.clients}; already here: ${res.skipped}`, true);
-        total = addBatchResult(total, res, offset);
+        saved(res, offset);
         done += 1;
         onProgress?.(done, args.clients.length);
       } catch (again) {
@@ -256,9 +269,23 @@ export const ClientImportService = {
       }
     };
 
-    for (let start = 0; start < args.clients.length; start += CLIENT_IMPORT_BATCH) {
-      await send(args.clients.slice(start, start + CLIENT_IMPORT_BATCH), start, `batch_${start / CLIENT_IMPORT_BATCH + 1}`, true);
+    // Whatever was saved gets its file name, also when the import stops part way.
+    const name = async () => {
+      if (!batchIds.length) return;
+      await this.nameBatches(batchIds, args).then(
+        (n) => onStep?.('file_name', `batches named: ${n}`, true),
+        () => onStep?.('file_name', 'not added; the clients are saved', false),
+      );
+    };
+    try {
+      for (let start = 0; start < args.clients.length; start += CLIENT_IMPORT_BATCH) {
+        await send(args.clients.slice(start, start + CLIENT_IMPORT_BATCH), start, `batch_${start / CLIENT_IMPORT_BATCH + 1}`, true);
+      }
+    } catch (stopped) {
+      await name();
+      throw stopped;
     }
+    await name();
     const result: ClientImportResult =
       total ?? { batch_id: '', clients: 0, students: 0, skipped: 0, shoots: 0, emails_added: 0, shoot_links: [] };
     return notSent.length ? { ...result, notSentRows: [...new Set(notSent)].sort((x, y) => x - y) } : result;
