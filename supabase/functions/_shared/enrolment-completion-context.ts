@@ -211,6 +211,24 @@ export async function loadEnrolmentCompletionContext(
     }
     : null;
 
+  // The latest settled payment, so "Payment successful" can say what was paid and when.
+  const { data: paidRow } = await service
+    .from("payments")
+    .select("total_amount_minor, currency, paid_at, created_at")
+    .eq("engagement_id", engagement.id)
+    .eq("tenant_id", tenantId)
+    .eq("status", "succeeded")
+    .order("created_at", { ascending: false })
+    .limit(1)
+    .maybeSingle();
+  const paid = paidRow
+    ? {
+      amountMinor: Number(paidRow.total_amount_minor ?? 0),
+      currency: currencyOf(paidRow.currency as string | null, tenant.currency),
+      paidAt: ((paidRow.paid_at ?? paidRow.created_at) as string | null) ?? null,
+    }
+    : null;
+
   return {
     ok: true,
     context: {
@@ -239,6 +257,7 @@ export async function loadEnrolmentCompletionContext(
       billingInterval: (offering.billing_interval as string | null) ?? null,
       appointment,
       termPrice,
+      paid,
     },
   };
 }
@@ -288,5 +307,6 @@ export function flattenCompletionContext(context: EnrolmentCompletionContext): R
     billingInterval: context.billingInterval ?? null,
     appointment: context.appointment ?? null,
     termPrice: context.termPrice ?? null,
+    paid: context.paid ?? null,
   };
 }
