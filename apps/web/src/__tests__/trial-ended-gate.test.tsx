@@ -9,7 +9,6 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { I18nextProvider } from 'react-i18next';
 
 const h = vi.hoisted(() => ({ devSite: true, sub: null as Record<string, unknown> | null, rpc: vi.fn() }));
-vi.mock('@/hooks/useHasFeature', () => ({ useHasFeature: () => ({ hasFeature: () => false }) }));
 vi.mock('@/hooks/useTenant', () => ({ useTenant: () => ({ id: 't1', subdomain: 'harbour' }) }));
 vi.mock('@/lib/devStudioPicker', () => ({ isDevSite: () => h.devSite }));
 vi.mock('@/lib/supabase', () => ({ supabase: { rpc: h.rpc, functions: { invoke: vi.fn() } } }));

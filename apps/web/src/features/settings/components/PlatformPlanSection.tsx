@@ -16,7 +16,6 @@ import { HelpChoice, HelpPartsLater, type HelpChoiceValue } from '@/features/set
 import { isDevSite } from '@/lib/devStudioPicker';
 import { useTenant } from '@/hooks/useTenant';
 import { FEATURES } from '@shared/index';
-import { useHasFeature } from '@/hooks/useHasFeature';
 import { functionInvokeErrorMessage } from '@/lib/parseFunctionInvokeError';
 import { friendlyError } from '@/lib/userError';
 import { queryKeys } from '@/lib/queryKeys';
@@ -70,8 +69,7 @@ export function PlatformPlanSection() {
   const tenant = useTenant();
   const devSite = isDevSite();
   // Before launch, the platform owner can show the plan to one test studio (₪1 test charges).
-  const { hasFeature } = useHasFeature();
-  const planTest = hasFeature(FEATURES.platform.planTest);
+  const planTest = tenant?.enabled_features?.includes(FEATURES.platform.planTest) ?? false;
   const [returned] = useState(returnState);
   // Back from the payment page: the notice may land a few seconds later, so ask again for a minute.
   const [polls, setPolls] = useState(returned === 'done' || returned === 'changed' ? 12 : 0);

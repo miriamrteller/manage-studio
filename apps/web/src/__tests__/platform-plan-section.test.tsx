@@ -19,7 +19,6 @@ const h = vi.hoisted(() => ({
 }));
 
 vi.mock('@/hooks/useTenant', () => ({ useTenant: () => ({ id: 't1' }) }));
-vi.mock('@/hooks/useHasFeature', () => ({ useHasFeature: () => ({ hasFeature: () => false }) }));
 vi.mock('@/lib/devStudioPicker', () => ({ isDevSite: () => h.devSite }));
 // The set-up and help tests run with set-up on sale; "set-up off sale" below runs it as it ships.
 vi.mock('@shared/platformPlan', async (orig) => {

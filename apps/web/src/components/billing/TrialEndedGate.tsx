@@ -4,7 +4,6 @@ import { useQuery } from '@tanstack/react-query';
 import { Button } from '@/components/ui/button';
 import { useTenant } from '@/hooks/useTenant';
 import { FEATURES } from '@shared/index';
-import { useHasFeature } from '@/hooks/useHasFeature';
 import { isDevSite } from '@/lib/devStudioPicker';
 import { queryKeys } from '@/lib/queryKeys';
 import { friendlyError } from '@/lib/userError';
@@ -24,8 +23,7 @@ import { PlatformPlanSection, showsPlatformPlan } from '@/features/settings/comp
 export function TrialEndedGate({ children }: { children: ReactNode }) {
   const tenant = useTenant();
   const devSite = isDevSite();
-  const { hasFeature } = useHasFeature();
-  const planTest = hasFeature(FEATURES.platform.planTest);
+  const planTest = tenant?.enabled_features?.includes(FEATURES.platform.planTest) ?? false;
   const sub = useQuery({
     queryKey: queryKeys.myStudioSubscription(tenant?.id),
     enabled: !!tenant?.id,

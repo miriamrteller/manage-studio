@@ -7,7 +7,6 @@ import { fetchMyStudioSubscription } from '@/services/platformPlan';
 import { useTenant } from '@/hooks/useTenant';
 import { localStore } from '@/lib/browserStorage';
 import { FEATURES } from '@shared/index';
-import { useHasFeature } from '@/hooks/useHasFeature';
 import { isDevSite } from '@/lib/devStudioPicker';
 import { queryKeys } from '@/lib/queryKeys';
 import { formatDate, localeFor } from '@shared/format';
@@ -45,8 +44,7 @@ export function TrialBanner() {
   const { t, i18n } = useTranslation();
   const tenant = useTenant();
   const devSite = isDevSite();
-  const { hasFeature } = useHasFeature();
-  const planTest = hasFeature(FEATURES.platform.planTest);
+  const planTest = tenant?.enabled_features?.includes(FEATURES.platform.planTest) ?? false;
   const [dismissed, setDismissed] = useState(readDismissed);
   const sub = useQuery({
     queryKey: queryKeys.myStudioSubscription(tenant?.id),
