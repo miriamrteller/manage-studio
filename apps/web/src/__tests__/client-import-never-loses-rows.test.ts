@@ -28,7 +28,7 @@ describe('the client import never loses rows', () => {
   it('saves a big sheet in batches and adds up the result', async () => {
     h.rpc.mockImplementation((...c: unknown[]) => Promise.resolve(ok(((c[1] as { p_clients?: unknown[] })?.p_clients ?? []).length)));
     const res = await ClientImportService.importInBatches(args(CLIENT_IMPORT_BATCH + 5));
-    expect(h.rpc).toHaveBeenCalledTimes(2);
+    expect(h.rpc.mock.calls.filter((c) => c[0] === 'import_clients')).toHaveLength(2);
     expect(res.clients).toBe(CLIENT_IMPORT_BATCH + 5);
   });
 
@@ -42,7 +42,7 @@ describe('the client import never loses rows', () => {
         return Promise.resolve(ok(1));
       });
     const res = await ClientImportService.importInBatches(args(2));
-    expect(h.rpc.mock.calls.map((c) => c[0])).toEqual(['import_clients', 'client_import_matches', 'import_clients']);
+    expect(h.rpc.mock.calls.map((c) => c[0])).toEqual(['import_clients', 'client_import_matches', 'import_clients', 'name_client_import_batch']);
     expect(res.clients).toBe(1);
   });
 
@@ -74,24 +74,53 @@ describe('the client import never loses rows', () => {
     },
   };
 
-  it('a filter page instead of our answer: sends the rows alone (no file name or headings) and saves them all', async () => {
+  // The filter answered the save (rows + file name, tab name, headings) with its page but let the
+  // duplicate check (the same rows alone) through. The save now carries only the rows.
+  it('a filter page for anything but the rows: the save sends only the rows, so every client is saved first time', async () => {
+    const texts: string[] = [];
     h.rpc.mockImplementation((...c: unknown[]) => {
       if (c[0] === 'client_import_matches') return Promise.resolve({ data: [], error: null });
-      const a = c[1] as { p_file_name?: string; p_mapping?: Record<string, string>; p_clients?: unknown[] } | undefined;
-      if (!a?.p_clients) return Promise.resolve(ok(0));
-      const extras = a.p_file_name !== 'sheet.xlsx' || Object.keys(a.p_mapping ?? {}).length > 0;
+      const a = (c[1] ?? {}) as { p_file_name?: string; p_sheet_name?: string; p_mapping?: Record<string, string>; p_clients?: unknown[] };
+      const extras = Boolean(a.p_file_name) || Boolean(a.p_sheet_name) || Object.keys(a.p_mapping ?? {}).length > 0;
+      if (c[0] === 'name_client_import_batch') {
+        texts.push(a.p_file_name ?? '');
+        return Promise.resolve(blockPage); // the label can be blocked too: nothing is lost
+      }
+      if (!a.p_clients) return Promise.resolve(ok(0));
       return Promise.resolve(extras ? blockPage : ok(a.p_clients.length));
     });
     const steps: string[] = [];
     const res = await ClientImportService.importInBatches(
-      { ...args(57), fileName: 'Some studio clients.xlsx', mapping: { Name: 'name', Email: 'email' } },
+      { ...args(57), fileName: 'Some studio clients.xlsx', sheetName: 'Tab', mapping: { Name: 'name', Email: 'email' } },
       undefined,
-      (step, note) => steps.push(`${step}: ${note}`),
+      (step, note, ok) => steps.push(`${step}: ${ok ? 'ok' : 'no'}: ${note}`),
     );
     expect(res.clients).toBe(57);
     expect(res.notSentRows).toBeUndefined();
-    expect(steps[0]).toMatch(/answered by a page on the way/);
-    expect(steps[1]).toMatch(/rows only/);
+    expect(h.rpc.mock.calls.filter((c) => c[0] === 'import_clients')).toHaveLength(1);
+    expect(steps[0]).toMatch(/^batch_1: ok/);
+    expect(texts).toEqual(['Some studio clients.xlsx']);
+    expect(steps.at(-1)).toMatch(/^file_name: no: not added; the clients are saved/);
+  });
+
+  // One rule for both calls: the save carries no text that the duplicate check doesn't.
+  it('the save sends the same clients as the duplicate check, and no other text', async () => {
+    h.rpc.mockImplementation((...c: unknown[]) => {
+      const a = (c[1] ?? {}) as { p_clients?: unknown[] };
+      return Promise.resolve(c[0] === 'client_import_matches' ? { data: [], error: null } : ok(a.p_clients?.length ?? 0));
+    });
+    const clients = [
+      { name: 'Orla Pemberly', email: 'orla@example.test', phone: '050-000-0000', rowNumbers: [2] },
+      { name: 'Quill Thornby', email: null, phone: null, rowNumbers: [3] },
+    ];
+    const sheet = { fileName: 'Clients list.xlsx', sheetName: 'Sheet1', mapping: { 'Full name': 'name' }, clients };
+    await ClientImportService.matches(clients);
+    await ClientImportService.importInBatches(sheet);
+    const call = (fn: string) => h.rpc.mock.calls.find((c) => c[0] === fn)![1] as Record<string, unknown>;
+    const save = call('import_clients');
+    expect(save.p_clients).toEqual(call('client_import_matches').p_clients);
+    expect({ ...save, p_clients: undefined }).toEqual({ p_file_name: '', p_sheet_name: '', p_mapping: {}, p_clients: undefined });
+    expect(JSON.stringify(save)).not.toMatch(/Clients list|Sheet1|Full name/);
   });
 
   it('a filter page for every save: keeps every row for later, in a sensible number of sends', async () => {
