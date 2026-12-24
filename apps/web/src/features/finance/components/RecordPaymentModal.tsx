@@ -1,4 +1,5 @@
 import type { TFunction } from 'i18next';
+import { useWorkModes } from '@/hooks/useWorkModes';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { formatCurrency } from '@shared/format';
@@ -80,6 +81,8 @@ export function RecordPaymentModal({
   partChoice = true,
 }: RecordPaymentModalProps) {
   const { t, i18n } = useTranslation();
+  // Wording for studios without classes (owner, 24 Dec 2026: no class words where there are none).
+  const { classes } = useWorkModes();
   const monthly = kind === 'monthly';
   const [amountText, setAmountText] = useState(
     amountInputFromMinor(defaultAmountMinor),
@@ -120,7 +123,7 @@ export function RecordPaymentModal({
         monthly && data.period
           ? t('finance.record_payment.monthly_success', { month: formatPeriod(data.period, i18n.language) })
           : confirming
-            ? t('finance.record_payment.confirm_success')
+            ? t(classes ? 'finance.record_payment.confirm_success' : 'finance.record_payment.confirm_success_general')
             : t('finance.record_payment.success', { defaultValue: 'Payment recorded.' });
       const left = partLeftText(t, data, (minor) => formatCurrency(minor, currencyOf(currency), i18n.language), i18n.language);
       const said = left ? `${done} ${left}` : done;
@@ -176,7 +179,7 @@ export function RecordPaymentModal({
           <span id={`record-payment-amount-hint-${engagementId}`} className="mt-1 block text-xs text-muted-foreground">
             {amountMinor == null
               ? t('finance.record_payment.amount_invalid')
-              : t('finance.record_payment.amount_hint')}
+              : t(classes ? 'finance.record_payment.amount_hint' : 'finance.record_payment.amount_hint_general')}
           </span>
         </label>
       )}
