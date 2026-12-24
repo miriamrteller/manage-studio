@@ -80,6 +80,8 @@ export type EnrolmentConfirmationEmailVariables = {
   studentName: string;
   showStudentRow: boolean;
   className: string;
+  /** What was bought isn't a class (offering_type other than 'class'): the email says "booking". */
+  isBooking: boolean;
   classDetails: { day?: string; time?: string; startDate?: string; teacher?: string };
   location?: string;
   pendingWaiver: boolean;
@@ -134,7 +136,7 @@ export async function buildEnrolmentConfirmationPayload(
     service.from("tenants").select("name, language_default, primary_color, accent_color, email_texts").eq("id", input.tenantId).single(),
     service
       .from("offerings")
-      .select("name, day_of_week, start_time, end_time, season_id, staff_id, location")
+      .select("name, offering_type, day_of_week, start_time, end_time, season_id, staff_id, location")
       .eq("id", offeringId)
       .single(),
     service.from("people").select("name").eq("id", personId).eq("tenant_id", input.tenantId).single(),
@@ -221,6 +223,7 @@ export async function buildEnrolmentConfirmationPayload(
       studentName,
       showStudentRow,
       className,
+      isBooking: Boolean(offeringRow) && offeringRow?.offering_type !== "class",
       classDetails,
       ...(location ? { location } : {}),
       pendingWaiver: input.pendingWaiver,

@@ -60,7 +60,7 @@ function seed(opts: { documentType?: number; paymentMethod?: string; provider?: 
         invoicing_provider: opts.invoicingProvider ?? 'ypay',
       },
     ],
-    people: [{ id: PERSON, name: 'Dana Levi', email: 'dana@example.com' }],
+    people: [{ id: PERSON, name: 'Dana Thornby', email: 'dana@example.com' }],
     payments: [
       {
         id: PAYMENT,
@@ -166,7 +166,7 @@ describe('YpayInvoicingProvider.issueDocument — live /document call', () => {
     expect((init.headers as Record<string, string>).authorization).toBe('Bearer cached-token');
     const body = JSON.parse(String(init.body));
     expect(body.docType).toBe(109);
-    expect(body.contact).toEqual({ email: 'dana@example.com', name: 'Dana Levi' });
+    expect(body.contact).toEqual({ email: 'dana@example.com', name: 'Dana Thornby' });
     expect(body.items[0]).toMatchObject({ price: 1500, quantity: 1, vatIncluded: true });
     // v2.1 Payment Methods: 2 = bank transfer; Method = { type, total, date }.
     expect(body.methods).toEqual([{ type: 2, total: 1500, date: '2026-10-30' }]);
@@ -451,7 +451,7 @@ describe('YpayPaymentProvider.createCharge — card path docType is the explicit
       tenants: [{ id: TENANT, ypay_document_type: documentType, vat_type: 3 }],
       engagements: [{ id: 'eng-1', person_id: PERSON, offering_id: 'off-1', billing_account_id: 'ba-1' }],
       billing_accounts: [{ id: 'ba-1', person_id: PERSON, account_id: null, business_name: null, business_tax_id: null }],
-      people: [{ id: PERSON, name: 'Dana Levi', email: 'dana@example.com', account_id: null, emergency_contact_phone: null }],
+      people: [{ id: PERSON, name: 'Dana Thornby', email: 'dana@example.com', account_id: null, emergency_contact_phone: null }],
       payments: [],
       audit_log: [],
       payment_provider_token_cache: [{ tenant_id: TENANT, provider: 'ypay', token: 'cached-token', expires_at: FUTURE }],

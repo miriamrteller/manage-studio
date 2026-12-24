@@ -341,7 +341,9 @@ entrypoint = "./functions/twilio-webhook-status/index.ts"
 # the new key scheme, so the gateway check passes for signed-in callers.
 [functions.admin-resend-document]
 enabled = true
-verify_jwt = true
+# The receipt box (create / send / WhatsApp). Its "open" action is the public WhatsApp
+# link, so the gateway check is off; every other action checks the signed-in admin itself.
+verify_jwt = false
 entrypoint = "./functions/admin-resend-document/index.ts"
 
 [functions.provision-studio]
@@ -570,6 +572,7 @@ entrypoint = "./functions/photo-shop-link/index.ts"
 [functions.client-pay-direct]
 enabled = true
 # Public payment pages: the /pay token, or the enrolment token / sign-in (as create-checkout), checked in-function.
+# Also "email_in" from the email worker: Bearer CRM_INGEST_SECRET, refused when unset.
 verify_jwt = false
 entrypoint = "./functions/client-pay-direct/index.ts"
 

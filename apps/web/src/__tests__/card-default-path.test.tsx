@@ -137,9 +137,9 @@ describe('card studio: billing tab shows the account and the saved card', () => 
       id: '11111111-1111-4111-8111-111111111111',
       status: 'active',
       business_name: null,
-      payer: { name: 'Dana Levi', email: 'dana@example.com' },
+      payer: { name: 'Dana Thornby', email: 'dana@example.com' },
     });
-    expect(account?.holderName).toBe('Dana Levi');
+    expect(account?.holderName).toBe('Dana Thornby');
     const card = pickSavedCard([
       { card_brand: 'mastercard', last4: '1111', exp_month: 1, exp_year: 2028, is_default: false },
       { card_brand: 'visa', last4: '4242', exp_month: 12, exp_year: 2027, is_default: true },

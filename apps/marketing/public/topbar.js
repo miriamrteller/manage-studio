@@ -72,7 +72,7 @@
 
   var html =
     '<div class="wrap nav-in">' +
-    '  <a class="logo" href="index.html">' +
+    '  <a class="logo" href="/">' +
     '    <img src="opalswift_color_final.svg" class="gem" alt="OpalSwift logo">' +
     '    OpalSwift' + subHTML +
     '  </a>' +
@@ -83,7 +83,7 @@
     '    </div>' +
     '    <a href="/blog" class="nav-signin nav-blog" data-he-href="/blog" data-en-href="/en/blog" data-he="בלוג" data-en="Blog">בלוג</a>' +
     '    <a href="https://app.opalswift.com" class="nav-signin" data-he="כניסה" data-en="Sign in">כניסה</a>' +
-    '    <a href="index.html?from=' + page + '#contact" class="btn btn-primary" style="padding:10px 20px"' +
+    '    <a href="/?from=' + page + '#contact" class="btn btn-primary" style="padding:10px 20px"' +
     '       data-he="הצטרפו לבטא החינמית" data-en="Join the free beta">הצטרפו לבטא החינמית</a>' +
     '  </div>' +
     '</div>';
