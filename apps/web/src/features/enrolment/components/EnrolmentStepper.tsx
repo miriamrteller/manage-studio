@@ -35,6 +35,7 @@ import { clearEnrollmentIntent, persistEnrollmentIntent } from '@/lib/enrollment
 import type { Engagement } from '@shared/schemas';
 import type { EnrolmentStepperProps } from '../types/enrolmentStep';
 import { PrivacyNotice } from '@/components/PrivacyNotice';
+import { EnrolmentIntakeService } from '../intakeService';
 
 export type { EnrolmentStep, EnrolmentStepperProps } from '../types/enrolmentStep';
 
@@ -379,6 +380,16 @@ export function EnrolmentStepper({
               onCancel={onCancel}
               onSignInRequest={
                 enrolmentContext.mode === 'guest' ? handleGuestSignIn : undefined
+              }
+              onEmailPayLink={
+                enrolmentContext.mode === 'guest' && tenant && initialClassId && initialTermId
+                  ? (input) =>
+                      EnrolmentIntakeService.emailPayLinkToKnownEmail(tenant, {
+                        ...input,
+                        offeringId: initialClassId,
+                        seasonId: initialTermId,
+                      })
+                  : undefined
               }
             />
           </PersonStepPanel>
