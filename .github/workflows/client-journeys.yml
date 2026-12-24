@@ -10,18 +10,17 @@
 # through the checks API), with no personal data: contact details are masked.
 name: Client journeys
 
+# Only when someone starts it. Never on push or pull request: every page opened counts
+# towards Cloudflare's daily request limit, shared by live and dev (24 Dec 2026 outage).
 on:
   workflow_dispatch:
     inputs:
       live_studios:
-        description: Live studios to look at (comma-separated subdomains)
-        default: hq,creativeballet,saraduncanphotography
-  pull_request:
-    paths:
-      - .github/workflows/client-journeys.yml
-      - apps/web/e2e/journeys/**
-      - apps/web/playwright.journeys.config.ts
-      - scripts/ci/journey-report.mjs
+        description: Live studios to look at (comma-separated subdomains). Empty = dev only.
+        default: ""
+      max_pages:
+        description: Most pages the whole run may open (hard cap)
+        default: "300"
 
 permissions:
   contents: read
@@ -63,7 +62,8 @@ jobs:
 
       - name: Walk the journeys
         env:
-          JOURNEY_LIVE_STUDIOS: ${{ inputs.live_studios || 'hq,creativeballet,saraduncanphotography' }}
+          JOURNEY_LIVE_STUDIOS: ${{ inputs.live_studios }}
+          JOURNEY_MAX_PAGES: ${{ inputs.max_pages || '300' }}
           JOURNEY_DEV_STUDIOS: ${{ vars.DEV_STUDIOS || env.DEFAULT_DEV_STUDIOS }}
           # The shared password of the seeded dev .test logins (supabase/seed.sql); dev only.
           JOURNEY_DEV_PASSWORD: devPassword123

@@ -1,5 +1,5 @@
 import { test, type Page, type BrowserContext, type TestInfo } from '@playwright/test';
-import { appendFileSync, mkdirSync } from 'node:fs';
+import { appendFileSync, mkdirSync, openSync, closeSync, readFileSync, writeFileSync, existsSync, unlinkSync } from 'node:fs';
 import { join } from 'node:path';
 import { WALKED_PATHS } from './journey-routes';
 
@@ -25,6 +25,12 @@ const DEV_STUDIOS = (process.env.JOURNEY_DEV_STUDIOS ?? 'creativeballet,belladan
   .split(',').map((s) => s.trim()).filter(Boolean);
 const DEV_PASSWORD = process.env.JOURNEY_DEV_PASSWORD ?? '';
 const OUT_DIR = process.env.JOURNEY_OUT ?? join(process.cwd(), 'test-results', 'journeys');
+/**
+ * Hard cap on pages opened by the whole run (all workers share one counter file). Every page
+ * opened is a request to the studio Worker, and Cloudflare's daily limit is shared by live and
+ * dev: on 24 Dec 2026 repeated walks used it up and the live sites went down.
+ */
+const MAX_PAGES = Number(process.env.JOURNEY_MAX_PAGES ?? '300');
 
 /** Every client page the walk opens (kept in step with src/router.tsx, see journey-routes.ts). */
 const CLIENT_PATHS = WALKED_PATHS;
@@ -56,6 +62,26 @@ function devSite(studio: string): Site {
 
 function langOf(info: TestInfo): 'en' | 'he' {
   return (info.project.metadata as { lang?: string }).lang === 'he' ? 'he' : 'en';
+}
+
+/** Takes one page from the shared budget; false when the run has used it all. */
+function takePage(): boolean {
+  mkdirSync(OUT_DIR, { recursive: true });
+  const file = join(OUT_DIR, 'pages-opened');
+  const lock = `${file}.lock`;
+  for (let i = 0; i < 200; i++) {
+    try {
+      closeSync(openSync(lock, 'wx'));
+      try {
+        const used = existsSync(file) ? Number(readFileSync(file, 'utf8')) || 0 : 0;
+        if (used >= MAX_PAGES) return false;
+        writeFileSync(file, String(used + 1));
+        return true;
+      } finally { unlinkSync(lock); }
+    } catch { /* another worker holds the lock */ }
+    const until = Date.now() + 10; while (Date.now() < until) { /* wait */ }
+  }
+  return false;
 }
 
 function record(entry: Record<string, unknown>) {
@@ -159,6 +185,7 @@ async function inspect(page: Page, lang: 'en' | 'he') {
 
 async function visit(page: Page, site: Site, path: string, lang: 'en' | 'he', journey: string, w: Watch, opts: { maxMs?: number; keepHistory?: boolean } = {}) {
   // A blank page first, so late answers from the last screen aren't counted against this one.
+  test.skip(!takePage(), `page budget of ${MAX_PAGES} used`);
   if (!opts.keepHistory) await page.goto('about:blank').catch(() => {});
   w.consoleErrors.length = 0; w.pageErrors.length = 0; w.badResponses.length = 0;
   let navError = '';
@@ -244,6 +271,7 @@ for (const site of sites) {
       for (const path of ['/book', '/classes', '/inquire', '/signup', '/login']) {
         await visit(page, site, path, lang, 'before reload', w);
         w.consoleErrors.length = 0; w.pageErrors.length = 0; w.badResponses.length = 0;
+        test.skip(!takePage(), `page budget of ${MAX_PAGES} used`);
         await page.reload({ waitUntil: 'domcontentloaded' }).catch(() => {});
         await report(page, site, path, lang, 'after reload', w, await settle(page, 20_000));
       }
@@ -255,7 +283,7 @@ for (const site of sites) {
     });
 
     test('slow connection', async ({ page, context }, info) => {
-      test.skip(langOf(info) === 'he' && site.kind === 'dev', 'slow walk once per dev studio');
+      test.skip(site.kind === 'live' || langOf(info) === 'he', 'slow walk once per dev studio, never on live');
       const lang = langOf(info);
       await prepare(context, lang);
       await throttle(page);
@@ -348,6 +376,7 @@ async function goForward(page: Page, site: Site, lang: 'en' | 'he', journey: str
         return 'stopped';
       }
     }
+    if (!takePage()) return 'page budget used';
     w.consoleErrors.length = 0; w.pageErrors.length = 0; w.badResponses.length = 0;
     await target.click({ timeout: 10_000 }).catch(() => {});
     const s = await settle(page, 25_000);

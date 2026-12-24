@@ -43,3 +43,29 @@ describe('client journey walk covers every client page', () => {
     }
   });
 });
+
+/**
+ * Prevention for the 24 Dec 2026 outage: repeated walks used up Cloudflare's daily request
+ * limit (shared by live and dev) and every live studio showed Error 1027. The walk may only
+ * start by hand, with live off by default and a hard cap on pages.
+ */
+describe('client journey walk stays within Cloudflare\'s daily limit', () => {
+  const workflow = readFileSync(resolve(__dirname, '../../../../.github/workflows/client-journeys.yml'), 'utf8');
+  const triggers = workflow.slice(workflow.indexOf('\non:'), workflow.indexOf('\npermissions:'));
+
+  it('starts only by hand', () => {
+    expect(triggers).toMatch(/workflow_dispatch:/);
+    expect(triggers).not.toMatch(/^\s+(push|pull_request|pull_request_target|schedule|workflow_run):/m);
+  });
+
+  it('looks at no live studio unless asked', () => {
+    expect(workflow).toMatch(/live_studios:[\s\S]*?default: ""/);
+  });
+
+  it('has a hard cap on pages', () => {
+    expect(workflow).toMatch(/JOURNEY_MAX_PAGES:/);
+    const spec = readFileSync(resolve(__dirname, '../../e2e/journeys/client-journeys.spec.ts'), 'utf8');
+    expect(spec).toMatch(/takePage\(\)/);
+  });
+});
+
