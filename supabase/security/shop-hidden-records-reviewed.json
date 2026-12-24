@@ -68,6 +68,7 @@
     "public.list_due_appointment_reminders",
     "public.list_due_quote_nudges",
     "public.list_due_shoot_emails",
+    "public.match_payment_screenshot",
     "public.pay_through_engagement_id",
     "public.photo_shop_is_client",
     "public.photo_shop_prefill",

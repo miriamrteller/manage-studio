@@ -1,3 +1,4 @@
+import { paymentReplyTo } from "../email-reply/reply-address.ts";
 import type { SupabaseClient } from "https://esm.sh/@supabase/supabase-js@2.105.3";
 import { formatCurrency, formatDate, localeFor } from "../email-dist/format.js";
 import { EMAIL_TEMPLATE_NAMES, sendRenderedEmail } from "../email-send.ts";
@@ -143,7 +144,8 @@ export async function sendJobPaymentRequestLinkEmail(
     const result = await sendRenderedEmail({
       to: recipient.email,
       from: sender.from,
-      replyTo: sender.replyTo,
+      // A reply with a payment screenshot is saved on this payment (owner, 24 Dec 2026).
+      replyTo: await paymentReplyTo(service, request.tenant_id, { payment_request_id: request.id }, sender.replyTo),
       subject: text.subject,
       renderInput: {
         templateName: EMAIL_TEMPLATE_NAMES.PAYMENT_REMINDER,
