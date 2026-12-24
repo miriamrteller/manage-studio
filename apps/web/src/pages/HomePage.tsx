@@ -11,6 +11,7 @@ import { useCurrentUser } from '@/hooks/useCurrentUser';
 import { useEntityLabels } from '@/hooks/useEntityLabels';
 import { useTenant } from '@/hooks/useTenant';
 import { useTenantLegalProfile } from '@/legal/useLegalDocument';
+import { studioContactFrom } from '@/hooks/useStudioContact';
 import { hasParentRole } from '@/lib/parentRoles';
 import { currentStudioDisplayName } from '@/lib/studioDisplayName';
 import {
@@ -96,8 +97,7 @@ export default function HomePage() {
   const introKey = skinIntro === 'beautician' && !booksOnline ? 'generic' : skinIntro;
   const profile = legal?.profile ?? {};
   const address = legal?.published ? profile.address : undefined;
-  const phone = legal?.published ? profile.phone : undefined;
-  const email = legal?.contactEmail;
+  const { phone, email } = studioContactFrom(legal);
 
   return (
     <div className="mx-auto max-w-5xl space-y-10">

@@ -12,7 +12,7 @@ import he from '@/i18n/he.json';
 import { fileFingerprint } from '@/features/saved-sheets/savedSheetsService';
 
 const root = resolve(__dirname, '../../../..');
-const migration = readFileSync(resolve(root, 'supabase/migrations/20261224123845_saved_import_sheets.sql'), 'utf8');
+const migration = readFileSync(resolve(root, 'supabase/migrations/20261224153531_saved_import_sheets.sql'), 'utf8');
 
 describe('saved sheets (owner, 24 Dec 2026)', () => {
   it('keeps a sheet 30 days after it was last used', () => {

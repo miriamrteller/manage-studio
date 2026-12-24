@@ -20,7 +20,9 @@
  *      payment page where Bit / bank transfer was on offer (_shared/pay-direct/reminders.ts).
  *   7. Replies to payment emails that couldn't be passed on to the studio yet: try again
  *      (_shared/email-reply/relay.ts).
- *   8. Once an hour: delete saved import sheets not used for 30 days, and files left with no
+ *   8. Bookings that took their time, paid or not, go into the studio's Google Calendar
+ *      (_shared/sync-waiting-bookings.ts).
+ *   9. Once an hour: delete saved import sheets not used for 30 days, and files left with no
  *      sheet behind them (_shared/saved-sheets/cleanup.ts).
  *
  * Security: invoked via pg_cron net.http_post with x-cron-secret header.
@@ -32,6 +34,7 @@ import { remindPhotoOrderProofs } from "../_shared/photo-shop/emails.ts";
 import { remindClientPaymentProofs } from "../_shared/pay-direct/reminders.ts";
 import { retryKeptRelays } from "../_shared/email-reply/relay.ts";
 import { cleanUpSavedSheets, savedSheetsCleanupDue } from "../_shared/saved-sheets/cleanup.ts";
+import { syncWaitingBookings } from "../_shared/sync-waiting-bookings.ts";
 import { rejectUnlessCron } from "../_shared/edge-runtime/cron-auth.ts";
 import { createServiceClient } from "../_shared/edge-runtime/supabase.ts";
 import { resolveTenantSender, TENANT_SENDER_COLUMNS, type TenantSenderInput } from "../_shared/notification-from.ts";
@@ -306,7 +309,17 @@ Deno.serve(withMonitoring("expire-scheduling-holds", async (req) => {
     console.error("[expire-scheduling-holds] passing on kept replies failed", String(e));
   }
 
-  // 8. Saved import sheets (owner, 24 Dec 2026): kept 30 days after last use, then deleted.
+  // 8. Bookings that took their time but aren't in the studio's Google Calendar yet, paid or not
+  //    (owner, 24 Dec 2026). Every 5 minutes, so a booking Google refuses isn't tried every minute.
+  let calendarSynced = 0;
+  let calendarRemoved = 0;
+  if (new Date().getUTCMinutes() % 5 === 0) {
+    const calendar = await syncWaitingBookings(service);
+    calendarSynced = calendar.synced;
+    calendarRemoved = calendar.removed;
+  }
+
+  // 9. Saved import sheets (owner, 24 Dec 2026): kept 30 days after last use, then deleted.
   let savedSheetsRemoved = 0;
   if (savedSheetsCleanupDue(new Date())) {
     try {
@@ -319,6 +332,6 @@ Deno.serve(withMonitoring("expire-scheduling-holds", async (req) => {
 
   return jsonResponse({
     ok: true, remindersSent, expired, bookingsKept, shopOrdersReleased, proofRemindersSent, repliesPassedOn,
-    savedSheetsRemoved,
+    calendarSynced, calendarRemoved, savedSheetsRemoved,
   });
 }));

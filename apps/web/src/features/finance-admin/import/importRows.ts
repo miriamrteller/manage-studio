@@ -50,7 +50,8 @@ const SINGLE_USE = new Set<FieldKey>(FIELD_KEYS.filter((k) => k !== 'extra' && k
 
 export type SheetKind = 'mixed' | 'expenses' | 'income' | 'receipts';
 export type RowKind = 'income' | 'expense' | 'receipt';
-export type KindChoice = 'income' | 'expense' | 'skip';
+/** 'later' keeps the rows under Still to do; only 'skip' (the studio's own choice) leaves them out. */
+export type KindChoice = 'income' | 'expense' | 'later' | 'skip';
 export type CategoryChoice = { categoryId: string } | { newName: string };
 
 export interface ColumnMapping {
@@ -218,7 +219,8 @@ export function guessKindValue(value: string): KindChoice {
   const v = normalise(value);
   if (/^(income|in|revenue|credit|הכנסה|הכנסות|זכות)$/.test(v)) return 'income';
   if (/^(expense|expenses|out|cost|debit|הוצאה|הוצאות|חובה)$/.test(v)) return 'expense';
-  return 'skip';
+  // A word we don't know never leaves rows out by itself: they wait under Still to do (24 Dec 2026).
+  return 'later';
 }
 
 /** Distinct (normalised) values of one column below the header, with how often each appears. */
@@ -395,12 +397,13 @@ export function buildImportRows(
     const needs: WaitingNeed[] = [];
     let kind: RowKind | undefined;
     if (settings.sheetKind === 'mixed') {
-      const choice = settings.kindValues[normalise(get(row, idx.kind))] ?? 'skip';
+      const choice = settings.kindValues[normalise(get(row, idx.kind))] ?? 'later';
       if (choice === 'skip') {
-        if (cellText(get(row, idx.kind)) !== '') {
-          result.leftOut++;
-          return;
-        }
+        // Only the studio's own "Leave out" leaves a row out.
+        result.leftOut++;
+        return;
+      }
+      if (choice === 'later') {
         needs.push('type');
       } else {
         kind = choice;

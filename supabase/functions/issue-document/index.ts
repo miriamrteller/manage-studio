@@ -81,7 +81,7 @@ Deno.serve(withMonitoring("issue-document", async (req) => {
       results.processed += 1;
       if (outcome === "succeeded") results.succeeded += 1;
       else if (outcome === "retry") results.retried += 1;
-      else results.dead += 1;
+      else if (outcome === "dead") results.dead += 1;
     }
 
     return jsonResponse({ ok: true, ...results });
@@ -105,7 +105,7 @@ Deno.serve(withMonitoring("issue-document", async (req) => {
       .select("id, tenant_id, payment_id, document_kind, attempts, status")
       .eq("payment_id", body.payment_id)
       .eq("document_kind", body.document_kind)
-      .in("status", ["pending", "processing"])
+      .eq("status", "pending")
       .maybeSingle();
     if (error || !data) {
       return jsonResponse({ error: "Queue row not found" }, 404);
