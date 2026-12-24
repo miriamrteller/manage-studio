@@ -14,6 +14,7 @@ import { useGalleryLastSent } from '@/features/jobs/hooks/useSendShootGallery';
 import { openAmountMinor, useProjectRequests } from '@/features/jobs/lib/projectSummary';
 import { useQuoteList } from '@/features/quotes/hooks/useQuotes';
 import type { JobRow } from '@/features/jobs/services/jobService';
+import { GALLERIES_TO_SEND_PATH, isGalleryWaiting } from '@/features/jobs/lib/galleryToSend';
 import { useOwed } from '@/features/finance-admin/hooks/useOwed';
 import { owedTotalMinor } from '@shared/owed';
 import { useIsReleased } from '@/features/whats-new/useEarlyFeatures';
@@ -132,9 +133,9 @@ function useNeedsYouItems(enrolments: EnrolmentCounts | undefined): NeedsYouItem
     });
     add(
       'galleries_to_send',
-      liveJobs.filter((j) => (j.job_status === 'shot' || j.job_status === 'editing') && !lastSent.get(j.engagement_id))
-        .length,
-      '/admin/projects',
+      liveJobs.filter((j) => isGalleryWaiting(j, lastSent.get(j.engagement_id))).length,
+      // Opens exactly those shoots, each with its Send gallery button (easy-to-find audit, 24 Dec 2026).
+      GALLERIES_TO_SEND_PATH,
     );
   }
 

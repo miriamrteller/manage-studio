@@ -1,4 +1,5 @@
 import { hasParentRole } from '@/lib/parentRoles';
+import { sessionStore } from '@/lib/browserStorage';
 
 export type EnrollmentIntent = {
   classId?: string;
@@ -33,7 +34,7 @@ export function readEnrollmentIntent(
     return routeState;
   }
 
-  const stored = sessionStorage.getItem('enrollmentIntent');
+  const stored = sessionStore.getItem('enrollmentIntent');
   if (!stored) {
     return null;
   }
@@ -48,12 +49,12 @@ export function readEnrollmentIntent(
 
 export function persistEnrollmentIntent(intent: EnrollmentIntent) {
   if (hasIntentPayload(intent)) {
-    sessionStorage.setItem('enrollmentIntent', JSON.stringify(intent));
+    sessionStore.setItem('enrollmentIntent', JSON.stringify(intent));
   }
 }
 
 export function clearEnrollmentIntent() {
-  sessionStorage.removeItem('enrollmentIntent');
+  sessionStore.removeItem('enrollmentIntent');
 }
 
 export function isAdminEnrolmentMode(

@@ -4,6 +4,8 @@ import { Link, useNavigate } from 'react-router-dom';
 import { useWorkModes } from '@/hooks/useWorkModes';
 import { useJobs } from '@/features/jobs/hooks/useJobs';
 import { PersonProjects } from '@/features/people/components/PersonProjects';
+import { PersonEnquiry } from '@/features/people/components/PersonEnquiry';
+import { PersonEmails } from '@/features/people/components/PersonEmails';
 import { useOwed } from '@/features/finance-admin/hooks/useOwed';
 import { PersonSignedForms } from '@/features/people/components/PersonSignedForms';
 import { NEW_SHOOT_PATH, newShootState } from '@/features/jobs/lib/newShootRoute';
@@ -80,6 +82,7 @@ export function StudentSlideOver({
   // projects with Projects, classes (age, class cards, enrol) with Classes, the family with
   // Parents pay for children, bookings with Appointments. A studio can have several.
   const modes = useWorkModes();
+  const easyToFind = useIsReleased()('easy_to_find');
   // What they owe, item by item (owner, 16 Dec 2026), once the feature is out for this studio.
   const owedReleased = useIsReleased()('owed_to_you');
   const ownPriceReleased = useIsReleased()('own_price');
@@ -636,6 +639,17 @@ export function StudentSlideOver({
               <PersonSignedForms personId={personId} />
 
               <hr style={{ borderColor: 'var(--color-border-default)' }} />
+
+              {/* Enquiry and emails sent, also here (easy-to-find audit, 24 Dec 2026). */}
+              {easyToFind && (
+                <>
+                  <PersonEnquiry
+                    accountId={person.account_id}
+                    projectIds={clientShoots.map((job) => job.engagement_id)}
+                  />
+                  <PersonEmails personId={person.id} />
+                </>
+              )}
 
               {/* ── Notification preferences ── */}
               <section className="space-y-2">
