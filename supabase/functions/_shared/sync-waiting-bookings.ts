@@ -1,5 +1,5 @@
 import type { SupabaseClient } from "https://esm.sh/@supabase/supabase-js@2.105.3";
-import { syncBookingEventInsert } from "./sync-booking-event.ts";
+import { syncBookingEventDelete, syncBookingEventInsert } from "./sync-booking-event.ts";
 import { BOOKING_HOLDS_TIME_STATUSES } from "./email-dist/bookingCalendar.js";
 import { ALWAYS_EARLY_SUBDOMAINS, isReleaseIdFor } from "./email-dist/releases.js";
 import { studioDate } from "./email-dist/studioTime.js";
@@ -12,10 +12,14 @@ const BATCH = 25;
  * 2026), however it was made: in the Diary, online, moved, or recorded as paid by hand. Rather
  * than each of those places remembering to do it, this one sweep finds upcoming bookings that
  * take their time and are not in the calendar yet, for studios that connected Google Calendar.
- * Paid ones are still put in straight away by finalise-payment; this catches the rest.
+ * Paid ones are still put in straight away by finalise-payment; this catches the rest, and
+ * takes out any upcoming booking that no longer takes its time.
  * Best-effort: never throws.
  */
-export async function syncWaitingBookings(service: SupabaseClient, now = new Date()): Promise<{ synced: number }> {
+export async function syncWaitingBookings(
+  service: SupabaseClient,
+  now = new Date(),
+): Promise<{ synced: number; removed: number }> {
   try {
     const { data: tenants } = await service
       .from("tenants")
@@ -31,7 +35,7 @@ export async function syncWaitingBookings(service: SupabaseClient, now = new Dat
         )
       )
       .map((t) => t.id as string);
-    if (tenantIds.length === 0) return { synced: 0 };
+    if (tenantIds.length === 0) return { synced: 0, removed: 0 };
 
     const { data: bookings } = await service
       .from("engagements")
@@ -48,9 +52,27 @@ export async function syncWaitingBookings(service: SupabaseClient, now = new Dat
       await syncBookingEventInsert(service, b.tenant_id as string, b.id as string);
       synced++;
     }
-    return { synced };
+
+    // The other half of the same rule: an upcoming booking that no longer takes its time
+    // (cancelled in any way, including by an unpaid-place reminder run or a form deadline)
+    // leaves the calendar, so an unpaid booking never stays there once it's gone.
+    const { data: gone } = await service
+      .from("engagements")
+      .select("id, tenant_id")
+      .in("tenant_id", tenantIds)
+      .not("status", "in", `(${BOOKING_HOLDS_TIME_STATUSES.join(",")})`)
+      .not("google_event_id", "is", null)
+      .gt("booked_starts_at", now.toISOString())
+      .order("booked_starts_at", { ascending: true })
+      .limit(BATCH);
+    let removed = 0;
+    for (const b of gone ?? []) {
+      await syncBookingEventDelete(service, b.tenant_id as string, b.id as string);
+      removed++;
+    }
+    return { synced, removed };
   } catch (e) {
     console.error("[sync-waiting-bookings] failed", String(e));
-    return { synced: 0 };
+    return { synced: 0, removed: 0 };
   }
 }

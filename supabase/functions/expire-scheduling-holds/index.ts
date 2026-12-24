@@ -309,9 +309,12 @@ Deno.serve(withMonitoring("expire-scheduling-holds", async (req) => {
   // 8. Bookings that took their time but aren't in the studio's Google Calendar yet, paid or not
   //    (owner, 24 Dec 2026). Every 5 minutes, so a booking Google refuses isn't tried every minute.
   let calendarSynced = 0;
+  let calendarRemoved = 0;
   if (new Date().getUTCMinutes() % 5 === 0) {
-    calendarSynced = (await syncWaitingBookings(service)).synced;
+    const calendar = await syncWaitingBookings(service);
+    calendarSynced = calendar.synced;
+    calendarRemoved = calendar.removed;
   }
 
-  return jsonResponse({ ok: true, remindersSent, expired, bookingsKept, shopOrdersReleased, proofRemindersSent, repliesPassedOn, calendarSynced });
+  return jsonResponse({ ok: true, remindersSent, expired, bookingsKept, shopOrdersReleased, proofRemindersSent, repliesPassedOn, calendarSynced, calendarRemoved });
 }));

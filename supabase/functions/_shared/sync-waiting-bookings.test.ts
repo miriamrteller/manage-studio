@@ -18,7 +18,13 @@ function fakeService(tables: Record<string, Row[]>) {
       eq: (k: string, v: unknown) => (filters.push((r) => r[k] === v), q),
       in: (k: string, vs: unknown[]) => (filters.push((r) => vs.includes(r[k])), q),
       is: (k: string, v: unknown) => (filters.push((r) => (r[k] ?? null) === v), q),
-      not: (k: string, _op: string, v: unknown) => (filters.push((r) => (r[k] ?? null) !== v), q),
+      not: (k: string, op: string, v: unknown) => (
+        filters.push((r) =>
+          op === "in"
+            ? !String(v).slice(1, -1).split(",").includes(String(r[k]))
+            : (r[k] ?? null) !== v
+        ), q
+      ),
       gt: (k: string, v: string) => (filters.push((r) => String(r[k]) > v), q),
       order: () => q,
       limit: (n: number) => ((max = n), q),
@@ -68,4 +74,13 @@ Deno.test("a studio without Google Calendar connected is left alone", async () =
   db.tenants[0].google_calendar_refresh_token_enc = null;
   const { synced } = await syncWaitingBookings(fakeService(db), NOW);
   assertEquals(synced, 0);
+});
+
+Deno.test("a booking that no longer takes its time leaves the calendar (cancelled while unpaid)", async () => {
+  const db = world();
+  const cancelled = db.engagements.find((e) => e.id === "cancelled")!;
+  cancelled.google_event_id = "evt-old";
+  const { removed } = await syncWaitingBookings(fakeService(db), NOW);
+  assertEquals(removed, 1);
+  assertEquals(cancelled.google_event_id, null);
 });
