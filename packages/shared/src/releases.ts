@@ -110,6 +110,10 @@ export const RELEASES: readonly Release[] = [
   { id: 'came_from', liveOn: '2026-12-24', gated: false },
   // Easy-to-find audit (owner yes 24 Dec 2026): actions also where people look first.
   { id: 'easy_to_find', liveOn: '2026-12-24', gated: false },
+  // Workflow audit (owner, 24 Dec 2026: "Yes, all three as drawn"): every booking that has taken
+  // its time is in Google Calendar, marked "not paid yet" until it is paid. Nothing studios rely on
+  // changes: paid bookings go in as before, and nothing is taken out.
+  { id: 'calendar_unpaid_bookings', liveOn: '2026-12-24' },
   // Payment screenshots sent by email (owner, 24 Dec 2026). Studios rely on replies reaching their
   // own inbox directly: replies to payment emails now come through OpalSwift ("<client> via
   // OpalSwift") and screenshots are saved on the payment. On for every studio at once, because the
