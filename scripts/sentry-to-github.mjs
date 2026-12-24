@@ -4,6 +4,13 @@
  * messages), so an agent session can be pointed straight at it. Ideas and help
  * requests never reach Sentry, so they never become issues here.
  *
+ * It also keeps the issues it opened up to date: each run refreshes "Events / users",
+ * "Last seen" and "Latest release" from Sentry. A closed issue that happens again on a
+ * release that includes its fix (the commit that closed it) is reopened, with a comment
+ * that says when and on which release. An event on an older release (a browser still
+ * running the build from before the fix) is recorded but doesn't reopen it.
+ * Only those facts are written: never an event message or anything a person typed.
+ *
  * Run by .github/workflows/sentry-issues.yml. Exits 0 without doing anything when
  * SENTRY_AUTH_TOKEN / SENTRY_ORG / SENTRY_PROJECT are not configured.
  *
@@ -112,6 +119,60 @@ export function buildIssue(issue, event, repo) {
   return { title, body, labels: ['sentry', isFeedback ? 'problem-report' : 'bug'] };
 }
 
+/** The release sha on an event, or '' when it has none. */
+export function releaseOf(event) {
+  const release = tagMap(event).release || event?.release?.version || '';
+  return /^[0-9a-f]{7,40}$/.test(release) ? release : '';
+}
+
+/** The value of one row of the facts table in an issue body, or undefined. */
+export function factOf(body, key) {
+  const row = String(body ?? '')
+    .split('\n')
+    .find((line) => line.startsWith(`| ${key} | `));
+  return row ? row.slice(`| ${key} | `.length).replace(/ \|$/, '') : undefined;
+}
+
+/**
+ * The issue body with "Events / users", "Last seen" and "Latest release" brought up to date.
+ * Rows that don't exist yet are added at the end of the facts table. Nothing else changes.
+ */
+export function refreshFacts(body, issue, release, repo) {
+  const isFeedback = issue.issueCategory === 'feedback' || issue.issueType === 'feedback';
+  const rows = [
+    ...(isFeedback ? [] : [['Events / users', neutralise(`${issue.count} / ${issue.userCount}`, 40)]]),
+    ['Last seen', neutralise(issue.lastSeen, 40)],
+    ['Latest release', release ? `[\`${release.slice(0, 12)}\`](https://github.com/${repo}/commit/${release})` : 'no release sha'],
+  ];
+  const lines = String(body ?? '').split('\n');
+  for (const [key, value] of rows) {
+    const row = `| ${key} | ${value} |`;
+    const at = lines.findIndex((line) => line.startsWith(`| ${key} | `));
+    if (at >= 0) {
+      lines[at] = row;
+    } else {
+      let last = -1;
+      lines.forEach((line, i) => {
+        if (line.startsWith('| ') && !line.startsWith('| |')) last = i;
+      });
+      lines.splice(last >= 0 ? last + 1 : lines.length, 0, row);
+    }
+  }
+  return lines.join('\n');
+}
+
+/**
+ * Should a closed issue reopen? Only when it happened after it was closed, and, when we know
+ * the fix (the commit that closed it), only on a release that includes that fix.
+ * `includesFix(release, fix)` answers from git (GitHub's compare API).
+ */
+export async function shouldReopen({ closedAt, lastSeen, release, fixSha, includesFix }) {
+  if (!closedAt || !lastSeen || String(lastSeen) <= String(closedAt)) return false;
+  if (!fixSha) return true;
+  if (!release) return false;
+  return includesFix(release, fixSha);
+}
+
 async function sentryGet(path, env) {
   const base = (env.SENTRY_API_BASE || 'https://de.sentry.io').replace(/\/+$/, '');
   const res = await fetch(`${base}/api/0/${path}`, { headers: { Authorization: `Bearer ${env.SENTRY_AUTH_TOKEN}` } });
@@ -153,9 +214,9 @@ async function ensureLabels(env) {
   }
 }
 
-/** Sentry issue ids that already have a GitHub issue (open or closed). */
-async function existingIds(env) {
-  const ids = new Set();
+/** GitHub issues already opened for Sentry issues (open or closed), by Sentry issue id. */
+async function existingIssues(env) {
+  const byId = new Map();
   for (let page = 1; page <= 10; page++) {
     const batch = await github(
       `repos/${env.GITHUB_REPOSITORY}/issues?labels=sentry&state=all&per_page=100&page=${page}`,
@@ -163,11 +224,67 @@ async function existingIds(env) {
     );
     for (const i of batch) {
       const m = /<!-- sentry-issue:(\d+) -->/.exec(i.body ?? '');
-      if (m) ids.add(m[1]);
+      if (m && !byId.has(m[1])) byId.set(m[1], i);
     }
     if (batch.length < 100) break;
   }
-  return ids;
+  return byId;
+}
+
+/** The commit that closed a GitHub issue (a merged PR's "Closes #n"), or '' for a closed-by-hand one. */
+async function closingCommit(number, env) {
+  const events = await github(`repos/${env.GITHUB_REPOSITORY}/issues/${number}/events?per_page=100`, env);
+  const closed = events.filter((e) => e.event === 'closed').pop();
+  return closed?.commit_id ?? '';
+}
+
+/** Does release `release` include commit `fix`? (Same commit, or the fix is behind it.) */
+async function releaseIncludes(release, fix, env) {
+  try {
+    const cmp = await github(`repos/${env.GITHUB_REPOSITORY}/compare/${fix}...${release}`, env);
+    return cmp.status === 'identical' || cmp.status === 'ahead';
+  } catch {
+    return false;
+  }
+}
+
+/** Refreshes an issue already opened for this Sentry issue, and reopens it if it came back. */
+async function refreshExisting(issue, ghIssue, env, sentryEvent) {
+  const repo = env.GITHUB_REPOSITORY;
+  if (factOf(ghIssue.body, 'Last seen') === String(issue.lastSeen) && factOf(ghIssue.body, 'Latest release') !== undefined) {
+    return 'same';
+  }
+  const event = await sentryEvent();
+  const release = releaseOf(event);
+  const body = refreshFacts(ghIssue.body, issue, release, repo);
+  if (env.DRY_RUN) {
+    console.log(`--- would refresh #${ghIssue.number}: last seen ${issue.lastSeen}, release ${release || 'none'}`);
+    return 'refreshed';
+  }
+  if (body !== ghIssue.body) {
+    await github(`repos/${repo}/issues/${ghIssue.number}`, env, { method: 'PATCH', body: JSON.stringify({ body }) });
+  }
+  if (ghIssue.state !== 'closed') return 'refreshed';
+  const fixSha = await closingCommit(ghIssue.number, env);
+  const reopen = await shouldReopen({
+    closedAt: ghIssue.closed_at,
+    lastSeen: issue.lastSeen,
+    release,
+    fixSha,
+    includesFix: (r, f) => releaseIncludes(r, f, env),
+  });
+  if (!reopen) return 'refreshed';
+  await github(`repos/${repo}/issues/${ghIssue.number}`, env, { method: 'PATCH', body: JSON.stringify({ state: 'open' }) });
+  const on = release ? `release \`${release.slice(0, 12)}\`` : 'a release with no sha';
+  const after = fixSha ? `, which includes the fix \`${fixSha.slice(0, 12)}\`` : '';
+  await github(`repos/${repo}/issues/${ghIssue.number}/comments`, env, {
+    method: 'POST',
+    body: JSON.stringify({
+      body: `Reopened automatically: Sentry saw this again at ${neutralise(issue.lastSeen, 40)} on ${on}${after}. Events / users now: ${neutralise(`${issue.count} / ${issue.userCount}`, 40)}.`,
+    }),
+  });
+  console.log(`Reopened #${ghIssue.number} (Sentry issue ${issue.id})`);
+  return 'reopened';
 }
 
 export async function main(env = process.env) {
@@ -188,7 +305,20 @@ export async function main(env = process.env) {
   }
 
   if (!env.DRY_RUN) await ensureLabels(env);
-  const existing = env.DRY_RUN ? new Set() : await existingIds(env);
+  const existing = env.DRY_RUN && !env.GITHUB_TOKEN ? new Map() : await existingIssues(env);
+  const latestEvent = (issue) => () =>
+    sentryGet(`organizations/${org}/issues/${issue.id}/events/latest/`, env).catch(() => null);
+
+  let refreshed = 0;
+  let reopened = 0;
+  for (const issue of seen.values()) {
+    const ghIssue = existing.get(String(issue.id));
+    if (!ghIssue) continue;
+    const outcome = await refreshExisting(issue, ghIssue, env, latestEvent(issue));
+    if (outcome !== 'same') refreshed++;
+    if (outcome === 'reopened') reopened++;
+  }
+
   const fresh = [...seen.values()]
     .filter((i) => !existing.has(String(i.id)))
     .sort((a, b) => String(a.firstSeen).localeCompare(String(b.firstSeen)))
@@ -207,7 +337,7 @@ export async function main(env = process.env) {
     });
     console.log(`Created #${created.number} for Sentry issue ${issue.id}`);
   }
-  console.log(`${fresh.length} new, ${seen.size} unresolved in Sentry.`);
+  console.log(`${fresh.length} new, ${refreshed} refreshed, ${reopened} reopened, ${seen.size} unresolved in Sentry.`);
   return 0;
 }
 
