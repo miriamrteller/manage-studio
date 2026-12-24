@@ -1,6 +1,7 @@
 import { BaseService } from '@/services/base.service';
 import { supabase } from '@/lib/supabase';
 import type { Tenant } from '@shared/schemas';
+import { leadContact, type ConvertedClient } from '@shared/leadContact';
 import type { StoredAnswer } from '@shared/index';
 import type { LeadChannel } from '@shared/leadChannels';
 
@@ -39,6 +40,11 @@ export interface Lead {
   phone: string | null;
   stage: LeadStage;
   channel: LeadChannel;
+  /** The studio's own "came from" name (client_sources); channel is then 'other'. */
+  source_id?: string | null;
+  /** Who sent them: a client of the studio, or a name as typed. */
+  referred_by_person_id?: string | null;
+  referred_by_name?: string | null;
   /** Campaign tag from the enquiry link (?campaign=), set on creation. */
   campaign: string | null;
   /** Named form the lead came from (lead_forms.id), if any. */
@@ -86,6 +92,9 @@ export interface LeadCreateInput {
   email?: string | null;
   phone?: string | null;
   channel: LeadChannel;
+  source_id?: string | null;
+  referred_by_person_id?: string | null;
+  referred_by_name?: string | null;
   interest?: string | null;
   deal_value_minor?: number | null;
   note?: string | null;
@@ -94,10 +103,34 @@ export interface LeadCreateInput {
 }
 
 const LEAD_COLUMNS =
-  'id, name, company, email, phone, stage, channel, campaign, form_id, child_name, child_birth_date, event_date, answers, interest, offering_id, deal_value_minor, note, ' +
+  'id, name, company, email, phone, stage, channel, source_id, referred_by_person_id, referred_by_name, campaign, form_id, child_name, child_birth_date, event_date, answers, interest, offering_id, deal_value_minor, note, ' +
   'next_follow_up_at, last_contacted_at, last_communication_note, marketing_consent, ' +
   'converted_account_id, converted_engagement_id, suggested_engagement_id, ' +
   'trial_requested_at, trial_person_id, trial_waiver_evidence_id, created_at';
+
+/**
+ * The client a lead became, read for its current name, email and phone
+ * (one record, not a copy: see @shared/leadContact).
+ */
+export const CONVERTED_CLIENT =
+  'converted_client:accounts!leads_converted_account_id_fkey(person:people!accounts_person_id_fkey(name, email, contact_preferences(whatsapp_number)))';
+
+type One<T> = T | T[] | null | undefined;
+const one = <T,>(v: One<T>): T | null => (Array.isArray(v) ? (v[0] ?? null) : (v ?? null));
+
+type ClientEmbed = {
+  person: One<{ name: string | null; email: string | null; contact_preferences?: One<{ whatsapp_number: string | null }> }>;
+};
+type LeadWithClient = Lead & { converted_client?: One<ClientEmbed> };
+
+export function withClientContact(row: LeadWithClient): Lead {
+  const { converted_client, ...lead } = row;
+  const person = one(one(converted_client)?.person);
+  const client: ConvertedClient | null = person
+    ? { name: person.name, email: person.email, phone: one(person.contact_preferences)?.whatsapp_number ?? null }
+    : null;
+  return leadContact(lead, client);
+}
 
 /** Why a lead can't be deleted (shown to the admin in plain words). */
 export type LeadDeleteBlock = 'converted' | 'has_quote_or_job' | 'not_deleted';
@@ -119,14 +152,14 @@ export class LeadService extends BaseService {
     return this.withRetry(async () => {
       const { data, error } = await supabase
         .from('leads')
-        .select(LEAD_COLUMNS)
+        .select(`${LEAD_COLUMNS}, ${CONVERTED_CLIENT}`)
         .eq('tenant_id', tenant.id)
         .order('created_at', { ascending: false })
         .limit(500);
       if (error) throw new Error(error.message);
       // The column list is a runtime string, so supabase-js cannot infer the
       // row shape — Lead mirrors LEAD_COLUMNS by hand.
-      return (data ?? []) as unknown as Lead[];
+      return ((data ?? []) as unknown as LeadWithClient[]).map(withClientContact);
     }, 'LeadService.list');
   }
 
@@ -141,6 +174,9 @@ export class LeadService extends BaseService {
           phone: input.phone?.trim() || null,
           stage: 'new',
           channel: input.channel,
+          source_id: input.source_id ?? null,
+          referred_by_person_id: input.referred_by_person_id ?? null,
+          referred_by_name: input.referred_by_person_id ? null : input.referred_by_name?.trim() || null,
           interest: input.interest?.trim() || null,
           deal_value_minor: input.deal_value_minor ?? null,
           note: input.note?.trim() || null,

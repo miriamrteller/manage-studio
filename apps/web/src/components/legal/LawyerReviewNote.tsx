@@ -2,12 +2,13 @@ import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Alert } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
+import { localStore } from '@/lib/browserStorage';
 
 const STORAGE_PREFIX = 'opalswift:legal-review-dismissed:';
 
 function readDismissed(tenantId: string): string | null {
   try {
-    return window.localStorage.getItem(STORAGE_PREFIX + tenantId);
+    return localStore.getItem(STORAGE_PREFIX + tenantId);
   } catch {
     return null;
   }
@@ -15,7 +16,7 @@ function readDismissed(tenantId: string): string | null {
 
 function writeDismissed(tenantId: string, version: string) {
   try {
-    window.localStorage.setItem(STORAGE_PREFIX + tenantId, version);
+    localStore.setItem(STORAGE_PREFIX + tenantId, version);
   } catch {
     // Private mode or storage full: the note simply shows again next time.
   }

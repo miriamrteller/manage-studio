@@ -2,6 +2,7 @@ import { useId } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useQuery } from '@tanstack/react-query';
 import { Link } from 'react-router-dom';
+import { Badge } from '@/components/ui/badge';
 import { formatCurrency, localeFor } from '@shared/format';
 import { formatDueDate } from '@/features/jobs/lib/jobPaymentFormat';
 import { payByText } from '@/features/jobs/lib/payDirectLabel';
@@ -43,6 +44,14 @@ export function PaymentScreenshots() {
                   formatDueDate(r.proof_sent_at ?? r.updated_at, i18n.language),
                 ].filter(Boolean).join(' · ')}
               </p>
+              {r.proof_source === 'email' && (
+                <p className="mt-1 flex flex-wrap gap-1.5">
+                  <Badge variant="secondary">{t('pay_direct.studio.by_email')}</Badge>
+                  {r.proof_from_other_address && (
+                    <Badge variant="secondary" className="bg-amber-100 text-amber-950">{t('pay_direct.studio.other_address')}</Badge>
+                  )}
+                </p>
+              )}
             </div>
             <div className="flex flex-wrap items-center gap-3">
               {r.image_url ? (

@@ -12,7 +12,7 @@ import { execFileSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import {
   readPosts, validate, duePosts, render, write, israelTime, isoIsrael, parseArticle, PUBLIC,
-  liveManifest, missingFrom,
+  liveManifest, missingFrom, blogUrls,
 } from "../scripts/build-blog.mjs";
 
 const FIXTURES = fileURLToPath(new URL("./fixtures/blog/posts", import.meta.url));
@@ -60,7 +60,7 @@ test("an article goes live only once its time has passed, newest first", () => {
 
 test("pages: both languages linked to each other, real date, pen-name note, no lawyer marks", () => {
   const files = render(duePosts(readPosts(FIXTURES), at("2026-12-25T00:00:00+02:00")));
-  for (const f of ["blog/index.html", "en/blog/index.html", "blog/authors/yoni.html", "en/blog/authors/ruth.html", "blog/reminder-letters-trial.html", "en/blog/simple-photography-quote.html"])
+  for (const f of ["blog.html", "en/blog.html", "blog/authors/yoni.html", "en/blog/authors/ruth.html", "blog/reminder-letters-trial.html", "en/blog/simple-photography-quote.html"])
     assert.ok(files[f], `${f} is built`);
   const he = files["blog/reminder-letters-trial.html"];
   assert.match(he, /<html lang="he" dir="rtl">/);
@@ -127,4 +127,16 @@ test("schedule: a due article missing from the live site is published, however l
   assert.deepEqual(missingFrom(due, liveManifest(due)), [], "after the deploy nothing is missing");
   const one = liveManifest(due.filter((p) => p.slug === "reminder-letters-trial"));
   assert.deepEqual(slugs(missingFrom(due, one)), ["simple-photography-quote"]);
+});
+
+// Google Search Console, 24 Dec 2026, "Page with redirect": the front pages were
+// built as blog/index.html, which Cloudflare Pages answers at /blog with a
+// redirect to /blog/, while the canonical, hreflang, sitemap and every link said
+// /blog. Built as blog.html, /blog is served as it is.
+test("bug: blog front page canonical is redirected (Search Console 24 Dec 2026)", () => {
+  const files = render(duePosts(readPosts(FIXTURES), at("2026-12-25T00:00:00+02:00")));
+  assert.ok(!files["blog/index.html"] && !files["en/blog/index.html"], "no blog/index.html: Pages would redirect /blog to /blog/");
+  assert.match(files["blog.html"], /rel="canonical" href="https:\/\/opalswift.com\/blog"/);
+  assert.match(files["en/blog.html"], /rel="canonical" href="https:\/\/opalswift.com\/en\/blog"/);
+  assert.deepEqual(blogUrls(files).filter((u) => u.endsWith("/blog")), ["https://opalswift.com/blog", "https://opalswift.com/en/blog"]);
 });

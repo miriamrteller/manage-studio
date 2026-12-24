@@ -212,7 +212,7 @@ describe('check on save (warns, only an empty message is critical)', () => {
 });
 
 describe('Send a form or link: Edit email text', () => {
-  const recipients = [{ personId: 'p1', name: 'Dana Levi', email: 'dana@example.test' }];
+  const recipients = [{ personId: 'p1', name: 'Dana Thornby', email: 'dana@example.test' }];
 
   it('class list: types in English, the Hebrew is written for her, saved, then sent', async () => {
     tenantsTable({ class_reminders: { enrol: true }, email_texts: { enrol_reminder: { message: { en: 'Enrol words', he: '' } } } });

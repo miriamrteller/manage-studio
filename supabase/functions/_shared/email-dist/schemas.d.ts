@@ -262,8 +262,8 @@ export declare const OfferingSchema: z.ZodObject<{
     price_minor: z.ZodNumber;
     currency: z.ZodDefault<z.ZodString>;
     offering_type: z.ZodDefault<z.ZodEnum<{
-        class: "class";
         appointment: "appointment";
+        class: "class";
     }>>;
     duration_mins: z.ZodOptional<z.ZodNullable<z.ZodNumber>>;
     day_of_week: z.ZodOptional<z.ZodNullable<z.ZodNumber>>;
@@ -378,8 +378,8 @@ export declare const EngagementSchema: z.ZodObject<{
     age_review_note: z.ZodOptional<z.ZodNullable<z.ZodString>>;
     age_at_season_start: z.ZodOptional<z.ZodNullable<z.ZodNumber>>;
     status: z.ZodDefault<z.ZodEnum<{
-        active: "active";
         pending_payment: "pending_payment";
+        active: "active";
         pending_waiver: "pending_waiver";
         admin_review: "admin_review";
         pending_offer: "pending_offer";
@@ -607,19 +607,19 @@ export declare const PaymentLogRowSchema: z.ZodObject<{
         disputed: "disputed";
     }>;
     charge_type: z.ZodEnum<{
+        refund: "refund";
         initial: "initial";
         renewal: "renewal";
         setup: "setup";
         adjustment: "adjustment";
-        refund: "refund";
     }>;
     provider: z.ZodString;
     payment_method: z.ZodOptional<z.ZodNullable<z.ZodEnum<{
         other: "other";
-        card: "card";
         cash: "cash";
         bank_transfer: "bank_transfer";
         bit: "bit";
+        card: "card";
     }>>>;
     paid_at: z.ZodOptional<z.ZodNullable<z.ZodString>>;
     created_at: z.ZodString;

@@ -484,5 +484,30 @@
         "intro": "אפשר לשלם על {cls} בקישור שלמטה.",
         "button": "לתשלום",
         "subject": "תשלום על ההזמנה — {cls}"
+    },
+    "email_reply": {
+        "via": "{name} דרך OpalSwift",
+        "saved": "OpalSwift שמרה את צילום המסך על התשלום של {client} ({details}). כדאי לבדוק ולאשר.",
+        "other_address": "הוא נשלח מכתובת מייל אחרת מזו שיש לנו עבור הלקוח.",
+        "confirm": "אישור תשלום",
+        "to_match": "OpalSwift שמרה את צילום המסך. בכספים › תשלומים בוחרים של מי התשלום.",
+        "match": "בחירה של מי התשלום",
+        "dropped": "הקבצים האלה גדולים מדי להעברה. אם צריך אותם, אפשר לבקש אותם שוב: {names}",
+        "reply_hint": "כדי לענות ללקוח, פשוט עונים למייל הזה."
+    },
+    "lead_form": {
+        "start_when": {
+            "label": "מתי תרצו לקבוע?",
+            "label_classes": "מתי תרצו להתחיל?",
+            "label_projects": "מתי זה?",
+            "month": "בחודש הקרוב",
+            "three_months": "בשלושת החודשים הקרובים",
+            "not_sure": "עוד לא יודעים",
+            "exact_date": "או לבחור תאריך"
+        }
+    },
+    "booking_calendar": {
+        "appointment": "תור",
+        "not_paid_yet": "{title} (עוד לא שולם)"
     }
 }

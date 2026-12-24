@@ -2,6 +2,7 @@ import { supabase } from '@/lib/supabase';
 import queryClient from '@/lib/query-client';
 import { withTimeout } from '@/lib/withTimeout';
 import { clearLastActivity, markSignedOutForInactivity } from './activityStore';
+import { localStore } from '@/lib/browserStorage';
 
 /**
  * Signs this device out (scope 'local': other devices stay signed in), forgets everything
@@ -24,9 +25,8 @@ export async function signOutForInactivity(): Promise<void> {
 /** Removes the saved session from this browser directly, whatever the sign-out call did. */
 export function dropSavedSession(): void {
   try {
-    if (typeof localStorage === 'undefined') return;
-    for (const key of Object.keys(localStorage)) {
-      if (key.startsWith('sb-') && key.includes('-auth-token')) localStorage.removeItem(key);
+    for (const key of localStore.keys()) {
+      if (key.startsWith('sb-') && key.includes('-auth-token')) localStore.removeItem(key);
     }
   } catch {
     // storage unavailable: nothing saved to drop
