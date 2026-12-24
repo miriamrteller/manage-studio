@@ -178,6 +178,7 @@
       "set_platform_charging",
       "set_platform_child_package",
       "set_shop_order_status",
+      "set_tenant_assistant_studio_data",
       "set_tenant_early_features",
       "smugmug_admin_tenant_id",
       "start_class_card_purchase",

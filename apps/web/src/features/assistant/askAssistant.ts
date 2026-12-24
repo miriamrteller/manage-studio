@@ -37,12 +37,24 @@ export async function askAssistant(input: {
   history: AssistantTurn[];
   /** The pages in the admin's menu, by the names they see. */
   menu?: { path: string; label: string }[];
+  /**
+   * "Ask about your studio" is on: the question may be about the studio's records. The
+   * question and history must already have the recognised names swapped for "[person N]".
+   */
+  studioData?: boolean;
 }): Promise<AskResult> {
   // The server takes a plain path only (no ids from the query string).
   const route = ROUTE_PATTERN.test(input.route) ? input.route.slice(0, 200) : null;
   try {
     const { data, error } = await supabase.functions.invoke('assistant-chat', {
-      body: { ...input, route, history: input.history.slice(-12) },
+      body: {
+        question: input.question,
+        language: input.language,
+        route,
+        history: input.history.slice(-12),
+        menu: input.menu,
+        studio_data: input.studioData === true,
+      },
     });
     const body = await parseFunctionInvokeBody(data, error);
     if (!error && body && body.ok === true && body.reply) {

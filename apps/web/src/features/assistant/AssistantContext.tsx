@@ -5,11 +5,17 @@ import { useHasFeature } from '@/hooks/useHasFeature';
 import { AssistantPanel } from './AssistantPanel';
 import { TourOverlay } from './TourOverlay';
 import type { AskResult } from './askAssistant';
+import type { PersonRef } from '@shared/studioLookups';
 
 /** One question and what came back (a reply or an error code). */
 export interface AssistantExchange {
   id: number;
+  /** As typed: shown in the chat, and never sent when "Ask about your studio" is on. */
   question: string;
+  /** What was sent: the question with recognised names swapped for "[person N]". */
+  sent?: string;
+  /** "Ask about your studio": who each "[person N]" can be. Stays in the browser. */
+  refs?: PersonRef[];
   result: AskResult | null;
 }
 

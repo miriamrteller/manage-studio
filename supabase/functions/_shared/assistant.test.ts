@@ -6,6 +6,7 @@ import {
   filedReason,
   guideIdsFor,
   parseReply,
+  personNumbersIn,
   replyJsonSchema,
   requestSchema,
   startOfUtcDay,
@@ -152,3 +153,47 @@ Deno.test("bug 16 Dec: a question whose answer didn't come through is filed, nev
   assert(FILED_PREFIX.no_answer !== FILED_PREFIX.missing_guide, "the inbox shows why");
 });
 
+
+// "Ask OpalSwift about your studio" (owner yes, 24 Dec 2026): the model only picks a lookup.
+const lookupReply = (lookup: Record<string, unknown>, over: Record<string, unknown> = {}) =>
+  reply({ answer: "", open_page: "", lookup: { kind: "none", person: 0, period: "this_month", ...lookup }, ...over });
+
+Deno.test("studio data: a lookup comes back without any text the model wrote", () => {
+  const r = parseReply(lookupReply({ kind: "person_money", person: 1 }, { answer: "Maya paid ₪350" }), ids, "photographer", [], [1]);
+  assertEquals(r?.lookup, { kind: "person_money", person: 1, period: "this_month" });
+  assertEquals(r?.answer, "");
+});
+
+Deno.test("studio data: a person number not in the question is dropped, so the app asks who", () => {
+  const r = parseReply(lookupReply({ kind: "contact", person: 7 }), ids, "photographer", [], [1]);
+  assertEquals(r?.lookup, { kind: "contact", person: null, period: "this_month" });
+  const all = parseReply(lookupReply({ kind: "who_owes", person: 1 }), ids, "photographer", [], [1]);
+  assertEquals(all?.lookup?.person, null);
+});
+
+Deno.test("studio data: lookups are ignored when the switch is off", () => {
+  const r = parseReply(lookupReply({ kind: "who_owes" }, { answer: "Open Owed to you." }), ids, "photographer", [], null);
+  assertEquals(r?.lookup, null);
+  assertEquals(r?.answer, "Open Owed to you.");
+  assert(!JSON.stringify(replyJsonSchema(ids)).includes("lookup"));
+  assert(JSON.stringify(replyJsonSchema(ids, true)).includes("person_money"));
+});
+
+Deno.test("studio data: no lookup yet is filed with its own prefix", () => {
+  const r = parseReply(lookupReply({}, { answer: "I can't look that up yet.", unknown: true, unknown_reason: "no_lookup" }), ids, "photographer", [], []);
+  assertEquals(r?.unknownReason, "no_lookup");
+  assertEquals(filedReason(r, "end_turn"), "no_lookup");
+  assertEquals(FILED_PREFIX.no_lookup, "[Ask OpalSwift: no lookup yet] ");
+  // Off: the same reply is a missing guide, as before.
+  assertEquals(parseReply(lookupReply({}, { answer: "x", unknown: true, unknown_reason: "no_lookup" }), ids, "photographer", [], null)?.unknownReason, "missing_guide");
+});
+
+Deno.test("studio data: person numbers are read from the question and the chat", () => {
+  assertEquals(personNumbersIn("Did [person 1] pay? And [person 2]? [person 1]"), [1, 2]);
+  assertEquals(personNumbersIn("Who owes me?"), []);
+});
+
+Deno.test("studio data: the rules are in the prompt only when it is on", () => {
+  assert(buildSystemPrompt("en", "photographer", true).includes("[person 1]"));
+  assert(!buildSystemPrompt("en", "photographer").includes("Lookups:"));
+});

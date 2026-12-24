@@ -1,3 +1,4 @@
+import type { StudioLookup } from './studioLookups.js';
 /** Details the assistant filled in for a form it offers to open. */
 export type AssistantPrefill = {
     kind: 'new_shoot';
@@ -13,7 +14,8 @@ export type AssistantPrefill = {
     price?: string;
     durationHours?: string;
 };
-export type UnknownReason = 'missing_guide' | 'off_topic';
+/** no_lookup: a question about the studio's records that no lookup covers yet (filed, names removed). */
+export type UnknownReason = 'missing_guide' | 'off_topic' | 'no_lookup';
 export interface AssistantReply {
     answer: string;
     guideIds: string[];
@@ -24,5 +26,10 @@ export interface AssistantReply {
     /** Set when unknown: whether it was filed as a missing guide or declined. */
     unknownReason: UnknownReason | null;
     prefill: AssistantPrefill | null;
+    /**
+     * A question about the studio's own records: which lookup to run. The app runs it and
+     * writes the answer itself; `answer` is then not shown.
+     */
+    lookup: StudioLookup | null;
 }
 //# sourceMappingURL=assistantReply.d.ts.map
