@@ -39,6 +39,11 @@ export interface Lead {
   phone: string | null;
   stage: LeadStage;
   channel: LeadChannel;
+  /** The studio's own "came from" name (client_sources); channel is then 'other'. */
+  source_id?: string | null;
+  /** Who sent them: a client of the studio, or a name as typed. */
+  referred_by_person_id?: string | null;
+  referred_by_name?: string | null;
   /** Campaign tag from the enquiry link (?campaign=), set on creation. */
   campaign: string | null;
   /** Named form the lead came from (lead_forms.id), if any. */
@@ -86,6 +91,9 @@ export interface LeadCreateInput {
   email?: string | null;
   phone?: string | null;
   channel: LeadChannel;
+  source_id?: string | null;
+  referred_by_person_id?: string | null;
+  referred_by_name?: string | null;
   interest?: string | null;
   deal_value_minor?: number | null;
   note?: string | null;
@@ -94,7 +102,7 @@ export interface LeadCreateInput {
 }
 
 const LEAD_COLUMNS =
-  'id, name, company, email, phone, stage, channel, campaign, form_id, child_name, child_birth_date, event_date, answers, interest, offering_id, deal_value_minor, note, ' +
+  'id, name, company, email, phone, stage, channel, source_id, referred_by_person_id, referred_by_name, campaign, form_id, child_name, child_birth_date, event_date, answers, interest, offering_id, deal_value_minor, note, ' +
   'next_follow_up_at, last_contacted_at, last_communication_note, marketing_consent, ' +
   'converted_account_id, converted_engagement_id, suggested_engagement_id, ' +
   'trial_requested_at, trial_person_id, trial_waiver_evidence_id, created_at';
@@ -141,6 +149,9 @@ export class LeadService extends BaseService {
           phone: input.phone?.trim() || null,
           stage: 'new',
           channel: input.channel,
+          source_id: input.source_id ?? null,
+          referred_by_person_id: input.referred_by_person_id ?? null,
+          referred_by_name: input.referred_by_person_id ? null : input.referred_by_name?.trim() || null,
           interest: input.interest?.trim() || null,
           deal_value_minor: input.deal_value_minor ?? null,
           note: input.note?.trim() || null,
