@@ -408,19 +408,13 @@ jobs:
             echo "::endgroup::"
           done
 
-      # `PostgrestVersion` follows whichever PostgREST generated the file
-      # (hosted vs local CLI), so that one line is not compared.
+      # Same check as `pnpm check:push` runs for email-dist (scripts/ci/generated-fresh.sh).
       - name: Generated DB types match the committed ones
         run: |
           pnpm db:types:all:local
-          # intent-to-add, so newly generated (untracked) files show in the diff too
-          git add -N packages/shared/src/database.types.ts supabase/functions/_shared/email-dist
-          if ! git diff --exit-code --stat -I 'PostgrestVersion' -- packages/shared/src/database.types.ts supabase/functions/_shared/email-dist; then
-            git diff -I 'PostgrestVersion' -- packages/shared/src/database.types.ts supabase/functions/_shared/email-dist | head -300 || true
-            git diff --binary -- packages/shared/src/database.types.ts supabase/functions/_shared/email-dist > db-types.patch
-            echo "::error::Committed database types are stale. Download the 'db-types-patch' file from this run, then 'git apply db-types.patch' and commit (or run 'pnpm db:reset-and-types:local' where Docker works)."
-            exit 1
-          fi
+          bash scripts/ci/generated-fresh.sh \
+            "download the 'db-types-patch' file from this run, then 'git apply db-types.patch' and commit (or run 'pnpm db:reset-and-types:local' where Docker works)." \
+            packages/shared/src/database.types.ts supabase/functions/_shared/email-dist
 
       # The exact fix for the step above, so a branch without Docker can apply
       # it in one go instead of guessing and pushing again.
