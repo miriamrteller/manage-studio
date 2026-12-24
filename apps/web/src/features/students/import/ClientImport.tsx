@@ -20,6 +20,7 @@ import {
 } from './clientImportRows';
 import { takeClientImportFile } from './clientImportHandoff';
 import type { ImportPart } from '@/features/import/importPart';
+import { importPath } from '@/lib/importPath';
 import {
   ClientImportService,
   ClientImportStoppedError,
@@ -70,6 +71,7 @@ function rowsNotImported(built: { problems: { rowNumber: number; code: string }[
  */
 export function ClientImport({ part = { mode: 'page' } }: { part?: ImportPart } = {}) {
   const page = part.mode === 'page';
+  const onePage = useIsReleased()('magic_import');
   const { t, i18n } = useTranslation();
   const tenant = useTenant();
   const queryClient = useQueryClient();
@@ -431,6 +433,13 @@ export function ClientImport({ part = { mode: 'page' } }: { part?: ImportPart } 
         <p className="text-gray-600">{families ? t('clients_import.intro_families') : t('clients_import.intro')}</p>
         {projects && <p className="text-gray-600">{t('clients_import.shoots_hint')}</p>}
         <p className="text-sm text-gray-600">{t('finance.import.google_sheets_hint')}</p>
+        {onePage && (
+          <p className="text-sm">
+            <Link to={importPath('clients', true)} className="font-medium text-primary underline">
+              {t('import_page.use_one_page')}
+            </Link>
+          </p>
+        )}
       </section>
 
       <div className="space-y-2 rounded border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900" role="note">

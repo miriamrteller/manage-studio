@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { importPath } from '@/lib/importPath';
+import { useIsReleased } from '@/features/whats-new/useEarlyFeatures';
 import { Link, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
@@ -59,6 +60,7 @@ interface LoadedFile {
  */
 export function FinanceImport({ part = { mode: 'page' } }: { part?: ImportPart } = {}) {
   const page = part.mode === 'page';
+  const onePage = useIsReleased()('magic_import');
   const { t, i18n } = useTranslation();
   const tenant = useTenant();
   const queryClient = useQueryClient();
@@ -308,6 +310,13 @@ export function FinanceImport({ part = { mode: 'page' } }: { part?: ImportPart }
         <h1 className="text-3xl font-bold">{t('finance.import.title')}</h1>
         <p className="text-gray-600">{t('finance.import.intro')}</p>
         <p className="text-sm text-gray-600">{t('finance.import.google_sheets_hint')}</p>
+        {onePage && (
+          <p className="text-sm">
+            <Link to={importPath('money', true)} className="font-medium text-primary underline">
+              {t('import_page.use_one_page')}
+            </Link>
+          </p>
+        )}
       </section>
 
       <div className="space-y-2 rounded border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900" role="note">
