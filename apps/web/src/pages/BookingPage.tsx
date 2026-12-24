@@ -109,6 +109,20 @@ export default function BookingPage() {
 
   // Resolve selection from the URL once offerings load. Invalid / disabled deep
   // links fall back to the first bookable service and clean the URL.
+  // A link to a package the studio no longer offers (removed, or hidden): said once, politely,
+  // on whichever page the studio's packages lead to (bug 24 Dec 2026: on a studio with no
+  // bookable packages it read "This studio doesn't take online bookings" and nothing more).
+  const packageGone = Boolean(
+    offeringParam &&
+      offeringsQuery.isSuccess &&
+      ![...offerings, ...quotable, ...enquireOnly].some((o) => o.id === offeringParam),
+  );
+  const packageGoneNote = packageGone ? (
+    <p className="rounded-md border border-amber-200 bg-amber-50 p-3 text-sm text-amber-900" role="status">
+      {t('scheduling.book.package_gone')}
+    </p>
+  ) : null;
+
   useEffect(() => {
     // A link to a package that can't be booked online goes to the enquiry form with it filled in.
     if (offeringParam && enquireOnly.some((o) => o.id === offeringParam)) {
@@ -181,6 +195,7 @@ export default function BookingPage() {
     return (
       <div className="mx-auto max-w-xl space-y-2 p-6">
         <h1 className="text-3xl font-bold">{t('scheduling.book.title')}</h1>
+        {packageGoneNote}
         {takesRequests ? (
           <>
             <p className="text-gray-600">{t('scheduling.book.photographer_note')}</p>
@@ -215,12 +230,15 @@ export default function BookingPage() {
   // When nothing can be booked straight away, or the link is to one of them, that is the whole page.
   if (quotable.length > 0 && subdomain && (offerings.length === 0 || requestFor)) {
     return (
-      <ShootRequestForm
-        subdomain={subdomain}
-        studioName={tenant?.name ?? null}
-        offerings={quotable}
-        initialOfferingId={requestFor}
-      />
+      <>
+        {packageGoneNote && <div className="mx-auto max-w-xl px-6 pt-6">{packageGoneNote}</div>}
+        <ShootRequestForm
+          subdomain={subdomain}
+          studioName={tenant?.name ?? null}
+          offerings={quotable}
+          initialOfferingId={requestFor}
+        />
+      </>
     );
   }
 

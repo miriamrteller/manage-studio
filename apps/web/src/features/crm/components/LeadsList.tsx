@@ -12,7 +12,7 @@ import { LeadSourceCounts } from '@/features/client-sources/LeadSourceCounts';
 import { cameFromFromKey, cameFromKey, leadCameFrom, leadColumnsFor } from '@shared/clientSources';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { useNamedForms } from '../hooks/useNamedForms';
-import { answerText, FEATURES } from '@shared/index';
+import { answerText, FEATURES, leadInterestText } from '@shared/index';
 import { answerFilterOptions, filterByAnswer } from '../lib/leadAnswers';
 import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/button';
@@ -105,7 +105,8 @@ function formatDate(value: string | null, locale: string): string {
 }
 
 interface LeadRowGroupProps {
-  lead: Pick<Lead, 'id' | 'name' | 'offering_id' | 'answers' | 'event_date' | 'converted_account_id'>;
+  lead: Pick<Lead, 'id' | 'name' | 'offering_id' | 'answers' | 'event_date' | 'converted_account_id' | 'interest'>;
+  lang: Language;
   converting: boolean;
   canConvert: boolean;
   onConvert: () => void;
@@ -122,7 +123,7 @@ export function isShootRequest(lead: Pick<Lead, 'offering_id' | 'event_date' | '
 }
 
 /** A lead row plus, when converting, the inline convert panel beneath it. */
-function LeadRowGroup({ lead, converting, canConvert, onClose, children }: LeadRowGroupProps) {
+function LeadRowGroup({ lead, lang, converting, canConvert, onClose, children }: LeadRowGroupProps) {
   return (
     <>
       {children}
@@ -136,6 +137,8 @@ function LeadRowGroup({ lead, converting, canConvert, onClose, children }: LeadR
               defaultLocation={answerPlain(lead.answers?.event_location)}
               eventDate={lead.event_date}
               confirming={isShootRequest(lead)}
+              interest={leadInterestText(lead, lang)}
+              hintTexts={Object.values(lead.answers ?? {}).map((a) => answerText(a, lang))}
               onClose={onClose}
             />
           </td>
@@ -750,6 +753,7 @@ export function LeadsList() {
               {leads.map((lead) => (
                 <LeadRowGroup
                   key={lead.id}
+                  lang={lang}
                   converting={convertingId === lead.id}
                   canConvert={canConvert}
                   onConvert={() => setConvertingId(lead.id)}
@@ -829,7 +833,7 @@ export function LeadsList() {
                     )}
                   </td>
                   <td data-label={t('pages.crm.leads.interest')} className="px-3 py-2">
-                    {lead.interest ?? '—'}
+                    {leadInterestText(lead, lang) ?? '—'}
                     <LeadAnswers lead={lead} lang={lang} />
                   </td>
                   <td data-label={t('pages.crm.leads.stage')} className="px-3 py-2">

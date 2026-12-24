@@ -489,5 +489,9 @@
     "match": "Pick whose payment it is",
     "dropped": "These files were too big to pass on. Ask for them again if you need them: {names}",
     "reply_hint": "Reply to this email to answer the client."
+  },
+  "booking_calendar": {
+    "appointment": "Appointment",
+    "not_paid_yet": "{title} (not paid yet)"
   }
 }

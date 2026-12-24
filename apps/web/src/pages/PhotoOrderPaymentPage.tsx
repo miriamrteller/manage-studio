@@ -1,4 +1,5 @@
 import { useId, useState } from 'react';
+import { LinkStoppedBox } from '@/components/shared/LinkStoppedBox';
 import { useTranslation } from 'react-i18next';
 import { Link, useParams } from 'react-router-dom';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
@@ -70,6 +71,8 @@ export default function PhotoOrderPaymentPage() {
   );
 
   if (page.isLoading) return <div role="status" aria-live="polite">{t('common.loading')}</div>;
+  // The order's emailed link that opens nothing (order removed or replaced): the polite box.
+  if (byLink && (page.isError || !data)) return <LinkStoppedBox />;
   if (page.isError || !data) {
     return (
       <div className="space-y-3">
