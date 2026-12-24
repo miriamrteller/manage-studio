@@ -62,7 +62,9 @@ export function PublicPayRequest({ token, result }: Props) {
     retry: false,
   });
   const request = query.data?.request ?? null;
-  const language = request?.studio.language ?? languageOf(i18n.language);
+  // One language for the whole page: the one it is shown in. Dates and amounts once followed the
+  // studio's language, so a Hebrew page showed "20 Dec 2026" (bug 24 Dec 2026).
+  const language = languageOf(i18n.language);
   const awaitingWebhook = result === 'success' && request !== null && request.status !== 'paid';
 
   useEffect(() => {
@@ -125,7 +127,8 @@ export function PublicPayRequest({ token, result }: Props) {
         </CardHeader>
         <CardContent className="space-y-3">
           <p className="text-lg font-medium">
-            <bdi>{request.label}</bdi>
+            {/* The studio's own words, in the studio's language. */}
+            <bdi lang={request.studio.language}>{request.label}</bdi>
           </p>
           <ClassDiscountLines
             listAmountMinor={request.listAmountMinor}
