@@ -127,10 +127,11 @@ async function saveMethod(service: Service, ctx: OrderCtx, method: unknown): Pro
     .maybeSingle();
   if (!target || target.pay_by_cash !== true) return jsonResponse({ error: "not_found" }, 404);
   if (target.status !== "awaiting_payment") return jsonResponse({ error: "already_paid" }, 409);
-  // Bit / bank transfer keep asking for the screenshot; cash / cheque stop the reminders.
+  // Bit / bank transfer ask for the screenshot (also on an order sent in before the studio had
+  // them); cash / cheque stop the reminders.
   const { error: saveError } = await service
     .from("job_photo_orders")
-    .update({ pay_method: method, ...(PROOF_METHODS.includes(method) ? {} : { proof_requested: false }) })
+    .update({ pay_method: method, proof_requested: PROOF_METHODS.includes(method) })
     .eq("id", orderId);
   if (saveError) return jsonResponse({ error: "server_error" }, 500);
   return jsonResponse({ ok: true });

@@ -358,6 +358,7 @@ describe('ClientPhotoShop', () => {
   it('an order waiting for its payment screenshot links to its payment page', async () => {
     state.gallery = {
       shop: view({
+        pay_direct: { ways: [{ method: 'bit', details: '050-0000000' }] },
         orders: [{
           id: 'o9', status: 'awaiting_payment', photo_count: 1, included_count: 0, total_minor: 1000, currency: 'ILS',
           created_at: '2026-11-22T10:00:00Z', paid_at: null, delivered_at: null, pay_token: null, delivery_url: null,
@@ -367,8 +368,9 @@ describe('ClientPhotoShop', () => {
       photos,
     };
     renderInApp(<ClientPhotoShop engagementId="e1" />);
-    const link = await screen.findByRole('link', { name: 'Pay and send the screenshot' });
+    const link = await screen.findByRole('link', { name: /^Pay .*10.* and send the screenshot$/ });
     expect(link.getAttribute('href')).toBe('/dashboard/portal/photo-order/e1/o9');
+    expect(screen.getByText('Waiting for your payment screenshot.')).toBeTruthy();
   });
 
   it('pay in cash: sends the order in, no pay page, and says what happens next', async () => {

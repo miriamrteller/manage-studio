@@ -621,7 +621,9 @@
         "added": "Added ✓",
         "add_named": "Add {{name}}",
         "remove_one": "Remove one {{name}}",
-        "options_done": "Done"
+        "options_done": "Done",
+        "proof_waiting": "Waiting for your payment screenshot.",
+        "pay_and_send": "Pay {{price}} and send the screenshot"
       },
       "bookings_heading": "My bookings",
       "book_again": "Book a time",

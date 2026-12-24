@@ -112,3 +112,47 @@ describe('client: an order sent in to pay the studio', () => {
     expect((await screen.findByRole('link', { name: 'Pay by card instead' })).getAttribute('href')).toBe('/pay/tok9');
   });
 });
+
+describe('Bug (24 Dec 2026): an unpaid photo order had no way to pay on the gallery', () => {
+  beforeEach(async () => {
+    setTenant('photographer');
+    await setLanguage('en');
+  });
+
+  const unpaid = (over: Record<string, unknown> = {}) => ({
+    id: 'o1', status: 'awaiting_payment' as const, photo_count: 1, included_count: 0, total_minor: 7500, currency: 'ILS',
+    created_at: '2026-12-24T10:00:00Z', paid_at: null, delivered_at: null, pay_token: 'tok9', delivery_url: null,
+    pay_by_cash: true, proof_requested: false, proof_sent_at: null, ...over,
+  });
+  const withOrders = (orders: unknown[], pay_direct: ClientPhotoGallery['shop']['pay_direct'] = null): ClientPhotoGallery => ({
+    shop: {
+      engagement_id: 'e1', has_shop: true, open: true, closes_at: '2027-02-20T21:59:59Z', currency: 'ILS',
+      included_photos: 0, included_left: 0, price_per_photo_minor: 7500, all_photos_price_minor: null,
+      spent_minor: 0, bought_image_keys: [], awaiting_image_keys: [], card_payments: false, pay_direct,
+      orders: orders as ClientPhotoGallery['shop']['orders'],
+    },
+    photos: [{ key: 'g-1', fileName: 'IMG_0001.jpg', previewUrl: 'data:image/svg+xml,<svg/>' }],
+  });
+
+  it('an order sent in before the studio added Bit / bank gets Pay, and the screenshot is asked for', async () => {
+    state.gallery = withOrders([unpaid()], { ways: [{ method: 'bit', details: '050-0000000' }, { method: 'bank', details: 'Bank 12' }] });
+    renderInApp(<ClientPhotoShop engagementId="e1" />);
+    const pay = await screen.findByRole('link', { name: /^Pay .*75.* and send the screenshot$/ });
+    expect(pay.getAttribute('href')).toBe('/dashboard/portal/photo-order/e1/o1');
+    expect(screen.getByText('Waiting for your payment screenshot.')).toBeTruthy();
+  });
+
+  it('cash only: Pay with the amount, no screenshot asked for', async () => {
+    state.gallery = withOrders([unpaid()], { ways: [{ method: 'cash', details: null }] });
+    renderInApp(<ClientPhotoShop engagementId="e1" />);
+    expect((await screen.findByRole('link', { name: /^Pay .*75/ })).getAttribute('href')).toBe('/dashboard/portal/photo-order/e1/o1');
+    expect(screen.queryByText('Waiting for your payment screenshot.')).toBeNull();
+  });
+
+  it('a paid order shows no Pay button', async () => {
+    state.gallery = withOrders([unpaid({ status: 'paid', paid_at: '2026-12-24T11:00:00Z' })]);
+    renderInApp(<ClientPhotoShop engagementId="e1" />);
+    expect(await screen.findByText(/1 photo/)).toBeTruthy();
+    expect(screen.queryByRole('link', { name: /^Pay / })).toBeNull();
+  });
+});
