@@ -118,3 +118,32 @@ export function PaymentSuccessful({
     </section>
   );
 }
+
+/**
+ * A card try that didn't go through (declined, or the card company couldn't be reached). Polite,
+ * never shown as paid, with the way to pay again right under it (`children`). It does not say
+ * whether anything was charged: that depends on the provider's answer.
+ */
+export function PaymentNotThrough({ message, children }: { message?: string | null; children?: ReactNode }) {
+  const { t } = useTranslation();
+  const headingId = useId();
+  return (
+    <section
+      aria-labelledby={headingId}
+      role="alert"
+      className="space-y-3 rounded-lg border border-amber-300 bg-amber-50 p-4 text-center"
+    >
+      <div
+        aria-hidden="true"
+        className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-amber-500 text-3xl font-semibold text-white"
+      >
+        !
+      </div>
+      <h2 id={headingId} className="text-xl font-semibold text-gray-900">
+        {t('payment_not_through.title')}
+      </h2>
+      <p className="text-base text-gray-800">{message || t('payment_not_through.sub')}</p>
+      {children && <div className="flex flex-col gap-2">{children}</div>}
+    </section>
+  );
+}

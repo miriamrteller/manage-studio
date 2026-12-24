@@ -110,7 +110,7 @@ describe('coming back from YPay', () => {
   it('a failed payment offers to try again on the class payment page', () => {
     rememberYpayReturnToken('eng-1', 'token-1');
     renderReturn('?result=failed');
-    expect(screen.getByText('enrolment.ypay_failed')).toBeTruthy();
+    expect(screen.getByText('payment_not_through.title')).toBeTruthy();
     expect(invoke).not.toHaveBeenCalled();
     fireEvent.click(screen.getByText('enrolment.ypay_retry'));
     expect(screen.getByText('pay page')).toBeTruthy();

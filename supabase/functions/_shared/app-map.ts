@@ -7667,24 +7667,22 @@ export const APP_PAGES: Record<string, AppPage> = {
     "en": [
      "Secure payment",
      "Enter your card details on the secure payment page.",
-     "The payment didn’t go through. Check the details and try again.",
      "Secure card payment page",
      "Pay by card",
      "Checking your payment…",
      "Waiting for payment confirmation… this can take a few seconds.",
-     "We haven't received confirmation yet. If you've paid, wait a moment and try again.",
-     "Try again"
+     "Try again",
+     "We haven't received confirmation yet. If you've paid, wait a moment and try again."
     ],
     "he": [
      "תשלום מאובטח",
      "מזינים את פרטי הכרטיס בעמוד התשלום המאובטח.",
-     "התשלום לא עבר. כדאי לבדוק את הפרטים ולנסות שוב.",
      "עמוד תשלום מאובטח בכרטיס",
      "תשלום בכרטיס",
      "בודקים את התשלום…",
      "ממתינים לאישור התשלום… זה יכול לקחת כמה שניות.",
-     "עדיין לא קיבלנו אישור. אם כבר שילמתם, חכו רגע ונסו שוב.",
-     "לנסות שוב"
+     "לנסות שוב",
+     "עדיין לא קיבלנו אישור. אם כבר שילמתם, חכו רגע ונסו שוב."
     ]
    },
    {
@@ -7750,6 +7748,18 @@ export const APP_PAGES: Record<string, AppPage> = {
      "שליחת צילום מסך של התשלום",
      "תודה! הסטודיו יודע שבחרת: ….",
      "אישור: אשלם בדרך הזאת"
+    ]
+   },
+   {
+    "part": "Payment successful",
+    "shared": true,
+    "en": [
+     "That didn't go through",
+     "Please try again. You can use the same card or a different one."
+    ],
+    "he": [
+     "התשלום לא עבר",
+     "אפשר לנסות שוב, עם אותו כרטיס או עם כרטיס אחר."
     ]
    }
   ]
@@ -14822,24 +14832,22 @@ export const APP_PAGES: Record<string, AppPage> = {
     "en": [
      "Secure payment",
      "Enter your card details on the secure payment page.",
-     "The payment didn’t go through. Check the details and try again.",
      "Secure card payment page",
      "Pay by card",
      "Checking your payment…",
      "Waiting for payment confirmation… this can take a few seconds.",
-     "We haven't received confirmation yet. If you've paid, wait a moment and try again.",
-     "Try again"
+     "Try again",
+     "We haven't received confirmation yet. If you've paid, wait a moment and try again."
     ],
     "he": [
      "תשלום מאובטח",
      "מזינים את פרטי הכרטיס בעמוד התשלום המאובטח.",
-     "התשלום לא עבר. כדאי לבדוק את הפרטים ולנסות שוב.",
      "עמוד תשלום מאובטח בכרטיס",
      "תשלום בכרטיס",
      "בודקים את התשלום…",
      "ממתינים לאישור התשלום… זה יכול לקחת כמה שניות.",
-     "עדיין לא קיבלנו אישור. אם כבר שילמתם, חכו רגע ונסו שוב.",
-     "לנסות שוב"
+     "לנסות שוב",
+     "עדיין לא קיבלנו אישור. אם כבר שילמתם, חכו רגע ונסו שוב."
     ]
    },
    {
@@ -14905,6 +14913,18 @@ export const APP_PAGES: Record<string, AppPage> = {
      "שליחת צילום מסך של התשלום",
      "תודה! הסטודיו יודע שבחרת: ….",
      "אישור: אשלם בדרך הזאת"
+    ]
+   },
+   {
+    "part": "Payment successful",
+    "shared": true,
+    "en": [
+     "That didn't go through",
+     "Please try again. You can use the same card or a different one."
+    ],
+    "he": [
+     "התשלום לא עבר",
+     "אפשר לנסות שוב, עם אותו כרטיס או עם כרטיס אחר."
     ]
    },
    {
@@ -15350,6 +15370,18 @@ export const APP_PAGES: Record<string, AppPage> = {
     ]
    },
    {
+    "part": "Payment successful",
+    "shared": true,
+    "en": [
+     "That didn't go through",
+     "Please try again. You can use the same card or a different one."
+    ],
+    "he": [
+     "התשלום לא עבר",
+     "אפשר לנסות שוב, עם אותו כרטיס או עם כרטיס אחר."
+    ]
+   },
+   {
     "part": "Terms tick",
     "shared": true,
     "en": [
@@ -15462,24 +15494,22 @@ export const APP_PAGES: Record<string, AppPage> = {
     "en": [
      "Secure payment",
      "Enter your card details on the secure payment page.",
-     "The payment didn’t go through. Check the details and try again.",
      "Secure card payment page",
      "Pay by card",
      "Checking your payment…",
      "Waiting for payment confirmation… this can take a few seconds.",
-     "We haven't received confirmation yet. If you've paid, wait a moment and try again.",
-     "Try again"
+     "Try again",
+     "We haven't received confirmation yet. If you've paid, wait a moment and try again."
     ],
     "he": [
      "תשלום מאובטח",
      "מזינים את פרטי הכרטיס בעמוד התשלום המאובטח.",
-     "התשלום לא עבר. כדאי לבדוק את הפרטים ולנסות שוב.",
      "עמוד תשלום מאובטח בכרטיס",
      "תשלום בכרטיס",
      "בודקים את התשלום…",
      "ממתינים לאישור התשלום… זה יכול לקחת כמה שניות.",
-     "עדיין לא קיבלנו אישור. אם כבר שילמתם, חכו רגע ונסו שוב.",
-     "לנסות שוב"
+     "לנסות שוב",
+     "עדיין לא קיבלנו אישור. אם כבר שילמתם, חכו רגע ונסו שוב."
     ]
    },
    {
@@ -15583,14 +15613,12 @@ export const APP_PAGES: Record<string, AppPage> = {
      "Complete payment",
      "We haven't received confirmation yet. If you've paid, wait a moment and check again.",
      "Check again",
-     "The payment didn't go through.",
      "Try again"
     ],
     "he": [
      "השלמת תשלום",
      "עדיין לא קיבלנו אישור. אם כבר שילמתם, חכו רגע ובדקו שוב.",
      "לבדוק שוב",
-     "התשלום לא עבר.",
      "לנסות שוב"
     ]
    },
@@ -15607,6 +15635,18 @@ export const APP_PAGES: Record<string, AppPage> = {
      "הכול מוכן",
      "הפגישה שלך אושרה.",
      "המקום שלך שמור. תודה!"
+    ]
+   },
+   {
+    "part": "Payment successful",
+    "shared": true,
+    "en": [
+     "That didn't go through",
+     "Please try again. You can use the same card or a different one."
+    ],
+    "he": [
+     "התשלום לא עבר",
+     "אפשר לנסות שוב, עם אותו כרטיס או עם כרטיס אחר."
     ]
    },
    {
@@ -16128,7 +16168,6 @@ export const APP_PAGES: Record<string, AppPage> = {
      "Due …",
      "Booking …",
      "Your payment is being processed. You will get your receipt or invoice by email.",
-     "The payment did not go through. You can try again.",
      "This booking was cancelled.",
      "This payment request is no longer open.",
      "… does not take card payments online for this request. Please pay … directly, by bank transfer or as agreed.",
@@ -16147,7 +16186,6 @@ export const APP_PAGES: Record<string, AppPage> = {
      "לתשלום עד …",
      "הזמנה …",
      "התשלום בטיפול. הקבלה או החשבונית יישלחו אליך במייל.",
-     "התשלום לא עבר. אפשר לנסות שוב.",
      "ההזמנה בוטלה.",
      "בקשת התשלום הזו כבר אינה פתוחה.",
      "… לא גובה תשלום בכרטיס אונליין עבור הבקשה הזו. אנא שלמו ישירות ל…, בהעברה בנקאית או כפי שסוכם.",
@@ -16177,6 +16215,18 @@ export const APP_PAGES: Record<string, AppPage> = {
     "he": [
      "חזרה לחשבון שלי",
      "כניסה לחשבון שלי"
+    ]
+   },
+   {
+    "part": "Payment successful",
+    "shared": true,
+    "en": [
+     "That didn't go through",
+     "Please try again. You can use the same card or a different one."
+    ],
+    "he": [
+     "התשלום לא עבר",
+     "אפשר לנסות שוב, עם אותו כרטיס או עם כרטיס אחר."
     ]
    },
    {

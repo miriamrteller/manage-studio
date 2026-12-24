@@ -13,7 +13,7 @@ import { render, screen, cleanup } from '@testing-library/react';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { EnrolmentPaymentSuccess } from '../features/enrolment/components/EnrolmentPaymentSuccess';
-import { PaymentSuccessful } from '../features/card-payments/PaymentSuccessful';
+import { PaymentNotThrough, PaymentSuccessful } from '../features/card-payments/PaymentSuccessful';
 import { paidFacts } from '../features/enrolment/lib/paidFacts';
 
 vi.mock('@/features/scheduling/components/AddToCalendarActions', () => ({ AddToCalendarActions: () => null }));
@@ -70,13 +70,32 @@ describe('payment successful after a card payment', () => {
     expect(screen.queryByText('payment_successful.title')).toBeNull();
   });
 
+  it('a card try that did not go through: polite, never paid, the way to pay right there', () => {
+    render(
+      <PaymentNotThrough>
+        <button type="button">Try again</button>
+      </PaymentNotThrough>,
+    );
+    expect(screen.getByRole('alert')).toBeTruthy();
+    expect(screen.getByText('payment_not_through.title')).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Try again' })).toBeTruthy();
+    expect(screen.queryByText('payment_successful.title')).toBeNull();
+    expect(screen.queryByText('✓')).toBeNull();
+  });
+
   it('the words, in English and Hebrew', () => {
     const read = (lang: string) =>
       JSON.parse(readFileSync(resolve(__dirname, `../i18n/${lang}.json`), 'utf8')) as {
         payment_successful: Record<string, string>;
+        payment_not_through: Record<string, string>;
       };
     expect(read('en').payment_successful.title).toBe('Payment successful');
     expect(read('he').payment_successful.title).toBe('התשלום עבר בהצלחה');
+    expect(read('en').payment_not_through.title).toBe("That didn't go through");
+    // Never claims nothing was charged: that depends on the provider's answer.
+    for (const lang of ['en', 'he']) {
+      expect(Object.values(read(lang).payment_not_through).join(' ')).not.toMatch(/charged|חויב/i);
+    }
     for (const lang of ['en', 'he']) {
       expect(Object.values(read(lang).payment_successful).join(' ')).not.toMatch(/already|כבר/);
     }

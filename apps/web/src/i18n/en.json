@@ -7606,5 +7606,10 @@
     "amount": "Amount",
     "checking_title": "Checking your payment…",
     "checking_sub": "This can take up to a minute. Please keep this page open."
+  },
+  "payment_not_through": {
+    "title": "That didn't go through",
+    "sub": "Please try again. You can use the same card or a different one.",
+    "try_again": "Try again"
   }
 }

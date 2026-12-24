@@ -4,7 +4,7 @@ import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
 import { supabase } from '@/lib/supabase';
 import { EnrolmentPaymentSuccess } from '@/features/enrolment/components/EnrolmentPaymentSuccess';
-import { PaymentSuccessful, type PaidFacts } from '@/features/card-payments/PaymentSuccessful';
+import { PaymentNotThrough, PaymentSuccessful, type PaidFacts } from '@/features/card-payments/PaymentSuccessful';
 import { enrolPayPath, readYpayReturnToken } from '@/features/enrolment/lib/ypayReturn';
 import { sessionStore } from '@/lib/browserStorage';
 
@@ -27,7 +27,6 @@ export default function EnrolReturnPage() {
   const returnedFailed = searchParams.get('result') === 'failed';
   const token = readYpayReturnToken(engagementId);
   const [phase, setPhase] = useState<Phase>(returnedFailed ? 'failed' : 'waiting');
-  const [failureReason, setFailureReason] = useState<string | null>(null);
   const [attempt, setAttempt] = useState(0);
   const [paidFacts, setPaidFacts] = useState<{ facts: PaidFacts | null; what: string | null }>({ facts: null, what: null });
 
@@ -68,7 +67,6 @@ export default function EnrolReturnPage() {
         return;
       }
       if (status.failureReason) {
-        setFailureReason(status.failureReason);
         setPhase('failed');
         return;
       }
@@ -122,14 +120,11 @@ export default function EnrolReturnPage() {
       )}
 
       {phase === 'failed' && (
-        <>
-          <p className="text-destructive" role="alert">
-            {failureReason ?? t('enrolment.ypay_failed')}
-          </p>
+        <PaymentNotThrough>
           <Button type="button" variant="primary" onClick={() => navigate(enrolPayPath(engagementId, token))}>
             {t('enrolment.ypay_retry')}
           </Button>
-        </>
+        </PaymentNotThrough>
       )}
     </div>
   );

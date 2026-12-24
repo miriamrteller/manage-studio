@@ -9,7 +9,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { formatDueDate, payErrorText, statusBadgeVariant, statusI18nKey } from '../lib/jobPaymentFormat';
 import { JobPaymentService } from '../services/jobPaymentService';
 import { BackToPortalButton } from './BackToPortalButton';
-import { PaymentSuccessful } from '@/features/card-payments/PaymentSuccessful';
+import { PaymentNotThrough, PaymentSuccessful } from '@/features/card-payments/PaymentSuccessful';
 import { PrivacyNotice } from '@/components/PrivacyNotice';
 import { TermsTick, useTermsTick } from '@/components/legal/TermsTick';
 import { useIsReleased } from '@/features/whats-new/useEarlyFeatures';
@@ -180,7 +180,7 @@ export function PublicPayRequest({ token, result }: Props) {
           </p>
           <p className="text-sm text-muted-foreground">
             {t(
-              request.dueDate && request.status !== 'paid' && request.dueDate.slice(0, 10) < studioDate()
+              request.dueDate && request.dueDate.slice(0, 10) < studioDate()
                 ? 'pages.pay.wasDue'
                 : 'pages.jobs.payments.dueOn',
               { date: formatDueDate(request.dueDate, language) },
@@ -195,11 +195,10 @@ export function PublicPayRequest({ token, result }: Props) {
           {awaitingWebhook && polls >= POLL_LIMIT && (
             <p className="text-sm" aria-live="polite">{t('pages.pay.confirmLater')}</p>
           )}
-          {result === 'failed' && collectable && (
-            <p role="alert" className="text-sm text-error">{t('pages.pay.failed')}</p>
-          )}
+          {/* The card try didn't go through: said politely, with Pay right below it. */}
+          {result === 'failed' && collectable && <PaymentNotThrough />}
           {request.jobCancelled && <p className="text-sm text-error">{t('pages.pay.jobCancelled')}</p>}
-          {!collectable && request.status !== 'paid' && !request.jobCancelled && (
+          {!collectable && !request.jobCancelled && (
             <p className="text-sm text-muted-foreground">{t('pages.pay.notCollectable')}</p>
           )}
 
