@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { cn } from '@/lib/utils';
 import { localeFor } from '@shared/format';
@@ -39,14 +39,18 @@ export function SlotPicker({ subdomain, offeringId, selectedSlot, onSelectSlot }
   const { t, i18n } = useTranslation();
   const locale = localeFor(i18n.language);
   const today = studioDate();
-  const [windowStart, setWindowStart] = useState(today);
-  const [day, setDay] = useState<string | null>(null);
-
-  // A new service starts again from today.
-  useEffect(() => {
-    setWindowStart(today);
-    setDay(null);
-  }, [offeringId, today]);
+  // The two weeks shown and the day picked belong to the service they were picked for, so a
+  // new service starts again from today. Worked out here, not reset from an effect: an effect
+  // runs after the screen is drawn and would wipe a day tapped in between.
+  const [view, setView] = useState<{ offeringId: string; windowStart: string; day: string | null }>({
+    offeringId,
+    windowStart: today,
+    day: null,
+  });
+  const current = view.offeringId === offeringId ? view : { offeringId, windowStart: today, day: null };
+  const { windowStart, day } = current;
+  const setWindowStart = (next: string) => setView((v) => ({ ...(v.offeringId === offeringId ? v : current), windowStart: next }));
+  const setDay = (next: string | null) => setView((v) => ({ ...(v.offeringId === offeringId ? v : current), day: next }));
 
   const days = useMemo(
     () => Array.from({ length: SLOT_PICKER_DAYS }, (_, i) => addStudioDays(windowStart, i)),

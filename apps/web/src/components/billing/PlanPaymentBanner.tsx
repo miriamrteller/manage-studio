@@ -7,6 +7,7 @@ import { supabase } from '@/lib/supabase';
 import { useTenant } from '@/hooks/useTenant';
 
 import { queryKeys } from '@/lib/queryKeys';
+import { sessionStore } from '@/lib/browserStorage';
 /**
  * For a studio admin whose monthly OpalSwift plan charge was declined (step B3 of OpalSwift's
  * own billing). Information only: the studio keeps working, and the banner can be closed.
@@ -16,7 +17,7 @@ const DISMISS_KEY = 'plan-payment-banner-dismissed';
 
 function dismissedFor(): string | null {
   try {
-    return window.sessionStorage.getItem(DISMISS_KEY);
+    return sessionStore.getItem(DISMISS_KEY);
   } catch {
     return null;
   }
@@ -56,7 +57,7 @@ export function PlanPaymentBanner() {
       dismissLabel={t('plan_banner.dismiss')}
       onDismiss={() => {
         try {
-          window.sessionStorage.setItem(DISMISS_KEY, key);
+          sessionStore.setItem(DISMISS_KEY, key);
         } catch {
           // Private mode: it just closes for now.
         }

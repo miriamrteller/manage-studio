@@ -131,6 +131,23 @@ export const APP_PAGES: Record<string, AppPage> = {
     ]
    },
    {
+    "part": "Coming up",
+    "en": [
+     "Today",
+     "Today and the next 3 days",
+     "Nothing in the diary for the next 4 days.",
+     "Off",
+     "Open the diary"
+    ],
+    "he": [
+     "היום",
+     "היום ו־3 הימים הבאים",
+     "אין כלום ביומן ב־4 הימים הקרובים.",
+     "חופש",
+     "לפתיחת היומן"
+    ]
+   },
+   {
     "part": "Finance health card",
     "en": [
      "Connection status",
@@ -382,7 +399,6 @@ export const APP_PAGES: Record<string, AppPage> = {
      "For example: who to make the cheque out to",
      "Saved. Clients see these from now on.",
      "Changes not saved yet.",
-     "Off",
      "What your client sees",
      "For Bit and bank transfer, clients are asked for a screenshot of the payment."
     ],
@@ -465,6 +481,15 @@ export const APP_PAGES: Record<string, AppPage> = {
      "רשימת המתנה",
      "נוכחות",
      "אין שיעורים מתוכננים להיום"
+    ]
+   },
+   {
+    "part": "Use send shoot gallery",
+    "en": [
+     "Could not add this photo. Please try a JPEG or PNG."
+    ],
+    "he": [
+     "לא הצלחנו להוסיף את התמונה. אפשר לנסות קובץ JPEG או PNG."
     ]
    },
    {
@@ -3764,6 +3789,8 @@ export const APP_PAGES: Record<string, AppPage> = {
     "part": "Payments log",
     "en": [
      "Payments received",
+     "How clients can pay you",
+     "Import",
      "Payments list (CSV)",
      "For your accountant",
      "Filters",
@@ -3772,6 +3799,8 @@ export const APP_PAGES: Record<string, AppPage> = {
     ],
     "he": [
      "תשלומים שהתקבלו",
+     "איך לקוחות יכולים לשלם לכם",
+     "ייבוא",
      "רשימת התשלומים (CSV)",
      "לרואה החשבון",
      "מסננים",
@@ -5241,7 +5270,7 @@ export const APP_PAGES: Record<string, AppPage> = {
    {
     "part": "Get leads page",
     "en": [
-     "Get leads",
+     "Lead forms",
      "Forms and help",
      "Enquiry forms",
      "Make enquiry forms for different classes or events, each with its own link.",
@@ -5249,7 +5278,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "Step by step: where leads come from and what to do with them."
     ],
     "he": [
-     "קבלת לידים",
+     "טפסי לידים",
      "טפסים ועזרה",
      "טפסי פנייה",
      "יצירת טפסי פנייה לחוגים או לאירועים שונים, לכל אחד קישור משלו.",
@@ -5289,6 +5318,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "Scan to enquire",
      "Downloaded.",
      "Could not create the file. Please try again.",
+     "Get leads",
      "Each link below adds a tag, so every lead shows where it came from.",
      "You do not need a website. Share your enquiry form link, and every enquiry lands on this page.",
      "Your enquiry form",
@@ -5319,6 +5349,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "סרקו לפנייה",
      "הקובץ הורד.",
      "לא הצלחנו ליצור את הקובץ. נסו שוב.",
+     "קבלת לידים",
      "כל קישור למטה מוסיף תג, כך שכל ליד מראה מאיפה הגיע.",
      "לא צריך אתר. שתפו את הקישור לטופס הפנייה, וכל פנייה תגיע לעמוד הזה.",
      "טופס הפנייה שלכם",
@@ -5637,7 +5668,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "Enrol new student",
      "View and manage your clients. Expand a row for a quick summary, or click Details for full info.",
      "View and manage all students. Use class buttons to filter, expand a row for a quick summary, or click Details for full info.",
-     "Import from a spreadsheet",
+     "Import",
      "No students found",
      "Enrol a student to get started, or adjust your filters.",
      "Move the whole class (…)",
@@ -5651,7 +5682,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "הרשמת תלמיד חדש",
      "צפייה וניהול של הלקוחות שלכם. פתחו שורה לתקציר מהיר, או לחצו על פרטים לצפייה מלאה.",
      "צפייה וניהול של כל התלמידים. סננו לפי כיתה, פתחו שורה לתקציר מהיר, או לחצו על פרטים לצפייה מלאה.",
-     "ייבוא מגיליון",
+     "ייבוא",
      "לא נמצאו תלמידים",
      "רשום תלמיד כדי להתחיל, או שנה את הסינון.",
      "העברת כל החוג (…)",
@@ -5978,6 +6009,30 @@ export const APP_PAGES: Record<string, AppPage> = {
      "גלוי ללקוח",
      "עדיין לא גלוי ללקוח",
      "אין"
+    ]
+   },
+   {
+    "part": "Person enquiry",
+    "en": [
+     "Their enquiry",
+     "Enquiry",
+     "Open in Leads"
+    ],
+    "he": [
+     "הפנייה שלהם",
+     "פנייה",
+     "פתיחה בלידים"
+    ]
+   },
+   {
+    "part": "Person emails",
+    "en": [
+     "Emails sent to them",
+     "See every email sent"
+    ],
+    "he": [
+     "מיילים שנשלחו אליהם",
+     "לכל המיילים שנשלחו"
     ]
    },
    {
@@ -6682,8 +6737,9 @@ export const APP_PAGES: Record<string, AppPage> = {
    {
     "part": "Jobs list",
     "en": [
-     "Import past projects",
      "Filter by status",
+     "Showing only the galleries still to send.",
+     "Show all",
      "No projects yet",
      "Create a project or convert a lead to get started.",
      "Select all",
@@ -6694,8 +6750,9 @@ export const APP_PAGES: Record<string, AppPage> = {
      "SmugMug gallery"
     ],
     "he": [
-     "ייבוא פרויקטים קודמים",
      "סינון לפי סטטוס",
+     "מוצגות רק הגלריות שעוד לא נשלחו.",
+     "להציג הכול",
      "אין פרויקטים עדיין",
      "צרו פרויקט או המירו ליד כדי להתחיל.",
      "בחירת הכול",
@@ -6704,6 +6761,53 @@ export const APP_PAGES: Record<string, AppPage> = {
      "תאריך ושעה",
      "בחירת …",
      "גלריה ב-SmugMug"
+    ]
+   },
+   {
+    "part": "Send gallery",
+    "en": [
+     "A photo from …",
+     "Use the standard email",
+     "Edit email text or add a photo",
+     "Your message to the client",
+     "The email starts with \"Dear\" and the client's name, then your message and one button to their photo shop. It ends with \"We hope you love them.\" and your signat…",
+     "Signed (after \"Sincerely,\")",
+     "Kept for your next emails.",
+     "Describe the photo (read out for clients who cannot see images)",
+     "The same photo goes under your message, for every client in this send.",
+     "Remove photo",
+     "Add a photo",
+     "Could not add this photo. Please try a JPEG or PNG.",
+     "Send gallery again",
+     "Send gallery",
+     "Last sent …",
+     "Could not send. Please try again.",
+     "Sent. The client has the gallery email.",
+     "Send gallery to selected",
+     "Clear selection",
+     "Each client gets an email with one button to their gallery."
+    ],
+    "he": [
+     "תמונה מ…",
+     "חזרה למייל הרגיל",
+     "עריכת נוסח המייל או הוספת תמונה",
+     "ההודעה שלך ללקוח/ה",
+     "המייל נפתח ב\"שלום\" ובשם הלקוח/ה, ואחריו ההודעה שלך וכפתור אחד לחנות התמונות. בסוף: \"מקווים שתאהבו.\" והחתימה שלך.",
+     "חתימה (אחרי \"בברכה,\")",
+     "נשמרת למיילים הבאים.",
+     "תיאור התמונה (מוקרא ללקוחות שלא רואים תמונות)",
+     "אותה תמונה תופיע מתחת להודעה שלך, אצל כל הלקוחות בשליחה הזו.",
+     "הסרת התמונה",
+     "הוספת תמונה",
+     "לא הצלחנו להוסיף את התמונה. אפשר לנסות קובץ JPEG או PNG.",
+     "שליחת הגלריה שוב",
+     "שליחת הגלריה",
+     "נשלח לאחרונה: …",
+     "השליחה לא הצליחה. אפשר לנסות שוב.",
+     "נשלח. הלקוח/ה קיבל/ה את המייל עם הגלריה.",
+     "שליחת הגלריה לכל מי שנבחר",
+     "ניקוי הבחירה",
+     "כל לקוח/ה מקבל/ת מייל עם כפתור אחד לגלריה."
     ]
    },
    {
@@ -7019,7 +7123,6 @@ export const APP_PAGES: Record<string, AppPage> = {
     "shared": true,
     "en": [
      "That class is no longer on your class list. Please choose again.",
-     "Could not send. Please try again.",
      "Sent to ….",
      "Hello …,",
      "Send the form to someone",
@@ -7103,52 +7206,6 @@ export const APP_PAGES: Record<string, AppPage> = {
     ],
     "he": [
      "פתיחת הגלריה של …"
-    ]
-   },
-   {
-    "part": "Send gallery",
-    "en": [
-     "A photo from …",
-     "Use the standard email",
-     "Edit email text or add a photo",
-     "Your message to the client",
-     "The email starts with \"Dear\" and the client's name, then your message and one button to their photo shop. It ends with \"We hope you love them.\" and your signat…",
-     "Signed (after \"Sincerely,\")",
-     "Kept for your next emails.",
-     "Describe the photo (read out for clients who cannot see images)",
-     "The same photo goes under your message, for every client in this send.",
-     "Remove photo",
-     "Add a photo",
-     "Could not add this photo. Please try a JPEG or PNG.",
-     "Send gallery again",
-     "Send gallery",
-     "Last sent …",
-     "Sent. The client has the gallery email.",
-     "Send gallery to selected",
-     "Clear selection",
-     "Each client gets an email with one button to their gallery."
-    ],
-    "he": [
-     "תמונה מ…",
-     "חזרה למייל הרגיל",
-     "עריכת נוסח המייל או הוספת תמונה",
-     "ההודעה שלך ללקוח/ה",
-     "המייל נפתח ב\"שלום\" ובשם הלקוח/ה, ואחריו ההודעה שלך וכפתור אחד לחנות התמונות. בסוף: \"מקווים שתאהבו.\" והחתימה שלך.",
-     "חתימה (אחרי \"בברכה,\")",
-     "נשמרת למיילים הבאים.",
-     "תיאור התמונה (מוקרא ללקוחות שלא רואים תמונות)",
-     "אותה תמונה תופיע מתחת להודעה שלך, אצל כל הלקוחות בשליחה הזו.",
-     "הסרת התמונה",
-     "הוספת תמונה",
-     "לא הצלחנו להוסיף את התמונה. אפשר לנסות קובץ JPEG או PNG.",
-     "שליחת הגלריה שוב",
-     "שליחת הגלריה",
-     "נשלח לאחרונה: …",
-     "השליחה לא הצליחה. אפשר לנסות שוב.",
-     "נשלח. הלקוח/ה קיבל/ה את המייל עם הגלריה.",
-     "שליחת הגלריה לכל מי שנבחר",
-     "ניקוי הבחירה",
-     "כל לקוח/ה מקבל/ת מייל עם כפתור אחד לגלריה."
     ]
    },
    {
@@ -8123,9 +8180,11 @@ export const APP_PAGES: Record<string, AppPage> = {
     "part": "Jobs list",
     "en": [
      "Projects",
-     "Import past projects",
+     "Import",
      "New project",
      "Filter by status",
+     "Showing only the galleries still to send.",
+     "Show all",
      "No projects yet",
      "Create a project or convert a lead to get started.",
      "Select all",
@@ -8145,9 +8204,11 @@ export const APP_PAGES: Record<string, AppPage> = {
     ],
     "he": [
      "פרויקטים",
-     "ייבוא פרויקטים קודמים",
+     "ייבוא",
      "פרויקט חדש",
      "סינון לפי סטטוס",
+     "מוצגות רק הגלריות שעוד לא נשלחו.",
+     "להציג הכול",
      "אין פרויקטים עדיין",
      "צרו פרויקט או המירו ליד כדי להתחיל.",
      "בחירת הכול",
@@ -9808,7 +9869,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "To change your payment provider, contact OpalSwift support.",
      "How parents pay",
      "Choose whether parents pay online or at the studio.",
-     "Parents pay at the studio (cash or bank transfer)",
+     "No card payments online: parents pay you directly",
      "No card form online. The place is reserved until you record the payment on the student. Unpaid places are released after 30 days.",
      "… (not finished: card payments may not be confirmed)",
      "Payment instructions shown to parents",
@@ -9824,7 +9885,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "כדי להחליף את ספק התשלומים, יש לפנות לתמיכה של OpalSwift.",
      "איך ההורים משלמים",
      "בחרו אם ההורים משלמים באתר או בסטודיו.",
-     "ההורים משלמים בסטודיו (מזומן או העברה בנקאית)",
+     "בלי תשלום בכרטיס אונליין: ההורים משלמים לכם ישירות",
      "אין טופס כרטיס באתר. המקום שמור עד שתרשמו את התשלום אצל התלמיד/ה. מקומות שלא שולמו משתחררים אחרי 30 יום.",
      "… (לא הושלם: ייתכן שתשלומי כרטיס לא יאושרו)",
      "הוראות תשלום שיוצגו להורים",
@@ -10618,7 +10679,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "To change your payment provider, contact OpalSwift support.",
      "How parents pay",
      "Choose whether parents pay online or at the studio.",
-     "Parents pay at the studio (cash or bank transfer)",
+     "No card payments online: parents pay you directly",
      "No card form online. The place is reserved until you record the payment on the student. Unpaid places are released after 30 days.",
      "… (not finished: card payments may not be confirmed)",
      "Payment instructions shown to parents",
@@ -10634,7 +10695,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "כדי להחליף את ספק התשלומים, יש לפנות לתמיכה של OpalSwift.",
      "איך ההורים משלמים",
      "בחרו אם ההורים משלמים באתר או בסטודיו.",
-     "ההורים משלמים בסטודיו (מזומן או העברה בנקאית)",
+     "בלי תשלום בכרטיס אונליין: ההורים משלמים לכם ישירות",
      "אין טופס כרטיס באתר. המקום שמור עד שתרשמו את התשלום אצל התלמיד/ה. מקומות שלא שולמו משתחררים אחרי 30 יום.",
      "… (לא הושלם: ייתכן שתשלומי כרטיס לא יאושרו)",
      "הוראות תשלום שיוצגו להורים",
@@ -10995,6 +11056,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "Prices",
      "Add each project's photos on its project page. Its own prices and orders are there too.",
      "Go to Projects",
+     "Galleries to send",
      "The orders couldn't be loaded. Please try again.",
      "Every photo order from all your projects, newest first. Open the project to send the photos or record a cash payment.",
      "No photo orders yet.",
@@ -11015,6 +11077,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "מחירים",
      "מוסיפים את התמונות של כל פרויקט בדף הפרויקט. גם המחירים וההזמנות שלו נמצאים שם.",
      "מעבר לפרויקטים",
+     "גלריות לשליחה",
      "לא הצלחנו לטעון את ההזמנות. נסו שוב.",
      "כל הזמנות התמונות מכל הפרויקטים שלך, מהחדשה לישנה. פתחו את הפרויקט כדי לשלוח את התמונות או לרשום תשלום במזומן.",
      "עדיין אין הזמנות תמונות.",
@@ -16362,7 +16425,6 @@ export const SKIN_WORDING: Record<string, { en: Record<string, string>; he: Reco
    "You must accept the form to continue.": "You must accept the contract to continue.",
    "Their projects and bookings are deleted too.": "Their shoots and bookings are deleted too.",
    "Not enrolled in any classes": "No shoots yet",
-   "Import past projects": "Import past shoots",
    "No projects yet": "No shoots yet",
    "Create a project or convert a lead to get started.": "Create a shoot or convert a lead to get started.",
    "Project": "Shoot",
@@ -16486,7 +16548,6 @@ export const SKIN_WORDING: Record<string, { en: Record<string, string>; he: Reco
    "יש לאשר את הטופס כדי להמשיך.": "יש לאשר את החוזה כדי להמשיך.",
    "גם הפרויקטים וההזמנות הקשורים יימחקו.": "גם הצילומים וההזמנות הקשורים יימחקו.",
    "לא רשום לאף כיתה": "אין צילומים עדיין",
-   "ייבוא פרויקטים קודמים": "ייבוא צילומים קודמים",
    "אין פרויקטים עדיין": "אין צילומים עדיין",
    "צרו פרויקט או המירו ליד כדי להתחיל.": "צרו צילום או המירו ליד כדי להתחיל.",
    "פרויקט": "צילום",

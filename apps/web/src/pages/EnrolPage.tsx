@@ -21,6 +21,7 @@ import {
 import { CLIENT_PORTAL_PATH } from '@shared/appPaths';
 
 import { queryKeys } from '@/lib/queryKeys';
+import { sessionStore } from '@/lib/browserStorage';
 export default function EnrolPage() {
   const { t } = useTranslation();
   const navigate = useNavigate();
@@ -67,7 +68,7 @@ export default function EnrolPage() {
       if (!active || !restored) return;
       setResumeState(restored);
       await clearEnrolmentResume(resumeKey);
-      sessionStorage.removeItem('enrolmentResumeKey');
+      sessionStore.removeItem('enrolmentResumeKey');
     })();
     return () => {
       active = false;
