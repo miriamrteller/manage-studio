@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { importPath } from '@/lib/importPath';
 import { Link, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
@@ -299,7 +300,7 @@ export function FinanceImport() {
               size="sm"
               onClick={() => {
                 handToClientImport(loaded.file);
-                navigate('/admin/people/import');
+                navigate(importPath('clients'));
               }}
             >
               {t('finance.import.import_as_clients')}
@@ -400,6 +401,7 @@ export function FinanceImport() {
                     >
                       <option value="income">{t('finance.import.kind.income')}</option>
                       <option value="expense">{t('finance.import.kind.expense')}</option>
+                      <option value="later">{t('finance.import.kind.later')}</option>
                       <option value="skip">{t('finance.import.kind.skip')}</option>
                     </select>
                   </li>

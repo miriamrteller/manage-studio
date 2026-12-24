@@ -135,7 +135,7 @@ export const HELP_GUIDES: Record<Language, Record<string, HelpGuide>> = {
       "title": "Bring in your existing clients",
       "summary": "Import your client list from a spreadsheet. Each row becomes a client, and can bring a past shoot with its SmugMug gallery.",
       "steps": [
-        "Open Clients and press Import from a spreadsheet.",
+        "Open Clients and press Import.",
         "Upload your sheet. Each column is matched for you; change any that are wrong.",
         "Add a SmugMug gallery column to link each shoot to its gallery. Connect SmugMug first.",
         "Check the preview, which shows who is already here, then import the rest."
@@ -450,7 +450,7 @@ export const HELP_GUIDES: Record<Language, Record<string, HelpGuide>> = {
       "title": "העברת הלקוחות הקיימים",
       "summary": "מייבאים את רשימת הלקוחות מגיליון. כל שורה הופכת ללקוח, ויכולה להביא איתה צילום קודם עם הגלריה שלו ב-SmugMug.",
       "steps": [
-        "פותחים את הלקוחות ולוחצים על ייבוא מגיליון.",
+        "פותחים את הלקוחות ולוחצים על ייבוא.",
         "מעלים את הגיליון. כל עמודה מותאמת בשבילכם; משנים את מה שלא נכון.",
         "מוסיפים עמודה של גלריית SmugMug כדי לקשר כל צילום לגלריה שלו. קודם מחברים את SmugMug.",
         "בודקים את התצוגה המקדימה, שמראה מי כבר קיים, ומייבאים את השאר."
