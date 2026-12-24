@@ -383,6 +383,15 @@ export const APP_PAGES: Record<string, AppPage> = {
     ]
    },
    {
+    "part": "Use send shoot gallery",
+    "en": [
+     "Could not add this photo. Please try a JPEG or PNG."
+    ],
+    "he": [
+     "לא הצלחנו להוסיף את התמונה. אפשר לנסות קובץ JPEG או PNG."
+    ]
+   },
+   {
     "part": "Record any payment form",
     "shared": true,
     "en": [
