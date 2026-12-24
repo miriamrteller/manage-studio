@@ -43,6 +43,8 @@ export interface NeedsYouItem {
  */
 export function NeedsYouList({ enrolments }: { enrolments?: EnrolmentCounts }) {
   const { t } = useTranslation();
+  // Quotes are mentioned only where there are projects (owner, 24 Dec 2026).
+  const { projects } = useWorkModes();
   const items = useNeedsYouItems(enrolments);
 
   return (
@@ -55,7 +57,7 @@ export function NeedsYouList({ enrolments }: { enrolments?: EnrolmentCounts }) {
           {t('common.loading')}
         </p>
       ) : items.length === 0 ? (
-        <p className="card p-4 text-gray-700">{t('pages.admin.needs_you.nothing')}</p>
+        <p className="card p-4 text-gray-700">{t(projects ? 'pages.admin.needs_you.nothing' : 'pages.admin.needs_you.nothing_general')}</p>
       ) : (
         <ul className="card divide-y divide-gray-100 p-0">
           {items.map((item) => (

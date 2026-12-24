@@ -11,8 +11,11 @@
  * is it only shown with that tick (then name the key after it), or does every studio see it
  * (then give it wording per way of working)?
  *
- * The list is the work still to look at. When a text is fixed or its key renamed, delete it from
- * the list (the test says which). To rewrite the list: UPDATE_WORK_MODE_WORDING_BASELINE=1.
+ * Every text on the list was checked on 24 Dec 2026: it is shown only where it fits (a class-only
+ * page, a feature that needs the tick, a list naming every way of working), or it now has wording
+ * for the other studios (a key ending _general, chosen with useWorkModes). When a text is renamed
+ * or removed, delete it from the list (the test says which). To rewrite the list:
+ * UPDATE_WORK_MODE_WORDING_BASELINE=1.
  */
 import { writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
@@ -62,7 +65,8 @@ describe('screen wording follows how the studio works', () => {
   const found = findings();
 
   if (process.env.UPDATE_WORK_MODE_WORDING_BASELINE) {
-    writeFileSync(resolve(__dirname, 'work-mode-wording-baseline.json'), `${JSON.stringify(found, null, 2)}\n`);
+    const note = (baseline as { checked?: string }).checked;
+    writeFileSync(resolve(__dirname, 'work-mode-wording-baseline.json'), `${JSON.stringify({ checked: note, ...found }, null, 2)}\n`);
   }
 
   for (const mode of Object.keys(WORDS) as Mode[]) {

@@ -1,4 +1,5 @@
 import { useId, useMemo, useState } from 'react';
+import { useWorkModes } from '@/hooks/useWorkModes';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { useIsReleased } from '@/features/whats-new/useEarlyFeatures';
 import { inboundEmailDomain } from '@/lib/inboundEmail';
@@ -312,11 +313,12 @@ function ChannelRow({
 }) {
   const { t } = useTranslation();
   const name = t(`pages.crm.leads.channel_${channel}`);
+  const { classes } = useWorkModes();
   const compose = composeHref(channel, link, message);
   return (
     <li className="p-3 flex flex-wrap items-center gap-x-3 gap-y-1">
       <span className="font-medium text-sm min-w-28">{name}</span>
-      <span className="text-xs text-muted-foreground flex-1 min-w-48">{t(`pages.crm.get_leads.howto_${channel}`)}</span>
+      <span className="text-xs text-muted-foreground flex-1 min-w-48">{t(channel === 'sms' && !classes ? 'pages.crm.get_leads.howto_sms_general' : `pages.crm.get_leads.howto_${channel}`)}</span>
       <span className="flex gap-2">
         <Button variant="outline" size="sm" onClick={() => onCopy(link, name)} aria-label={t('pages.crm.get_leads.copy_for', { channel: name })}>
           {t('common.copy')}

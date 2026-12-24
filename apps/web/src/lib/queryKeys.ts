@@ -152,6 +152,7 @@ export const queryKeys = {
   recordPaymentOfferings: key('record-payment-offerings'),
   recordPaymentOpenItems: key('record-payment-open-items'),
   requirementTemplates: key('requirement_templates'),
+  savedSheets: key('saved-sheets'),
   schedulingBlocks: key('schedulingBlocks'),
   setupGuideFacts: key('setup-guide-facts'),
   shootRequestBusy: key('shootRequestBusy'),
