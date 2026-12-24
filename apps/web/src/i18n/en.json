@@ -1196,7 +1196,7 @@
       "tab_compose": "Compose",
       "tab_reminders": "Automatic emails",
       "reminders": {
-        "title": "Automatic class emails",
+        "title": "Class reminders",
         "description": "Sent to enrolled families every morning, to the family's main contact, in their language.",
         "morning_label": "Morning-of reminder",
         "morning_hint": "On each class day: the time, where (the class's location) and what to wear.",
@@ -1218,7 +1218,7 @@
       "log_channel": "Channel",
       "log_status": "Status",
       "log_recipient": "Recipient",
-      "log_template": "Template",
+      "log_template": "Email",
       "log_date": "Date",
       "log_channel_all": "All channels",
       "log_channel_email": "Email",
@@ -1272,7 +1272,7 @@
       "preview_section_hint": "Everyone on the list is ticked. Untick anyone you want to skip, then send.",
       "preview_empty_state": "Choose who to send to and the list shows here.",
       "preview_button_update": "Refresh list",
-      "preview_validation_error": "Choose who should receive this email first (e.g. pick a level, class, or account).",
+      "preview_validation_error": "Choose who should receive this email first.",
       "preview_select_all": "Select all recipients",
       "preview_selected_count": "{{selected}} of {{total}} selected",
       "preview_count": "{{count}} recipients",
@@ -1295,8 +1295,6 @@
       "send_copy_sent": "A copy went to your email.",
       "error_generic": "Something went wrong. Please try again.",
       "standard_reminders": {
-        "title": "Reminders and confirmations",
-        "description": "Sent for you automatically, in your client's language. Switch off any you don't want, or change their words.",
         "appointment_reminder": "Appointment reminder",
         "appointment_reminder_hint": "The day before an appointment booked online, with the time, the place and a \"Change or cancel\" button. Not sent to inactive clients.",
         "most_paid_line": "\"Most families have already paid\"",
@@ -1315,7 +1313,19 @@
         "appointment_confirmation_hint": "Sent when an appointment is booked online.",
         "form_reminder": "Form reminders",
         "form_reminder_hint": "Sent 5 days and 2 days before the form deadline, while the form is still not signed."
-      }
+      },
+      "scope_offering": "By package or service",
+      "offering_label": "Package or service",
+      "scope_leads_hint_general": "Everyone on your Leads list who hasn't booked yet. Untick anyone you'd rather leave out.",
+      "groups": {
+        "title": "Reminders and confirmations",
+        "description": "Sent for you automatically, in your client's language. You only see the ones that fit how you work. Switch off any you don't want, or change their words.",
+        "classes": "Classes",
+        "appointments": "Appointments",
+        "projects": "Projects",
+        "payments": "Payments and forms"
+      },
+      "scope_leads_general": "Leads (not booked yet)"
     },
     "students": {
       "title": "Students",
@@ -5283,9 +5293,16 @@
     "blast": {
       "purpose_legend": "What kind of message is this?",
       "service": "Service update",
-      "service_hint": "Classes, schedule changes, payments, events of enrolled students. Sent to everyone selected.",
-      "marketing": "Marketing (offers, new classes, promotions)",
-      "marketing_hint": "Sent only to people who opted in to email marketing. The subject starts with \"פרסומת\" and an unsubscribe link is added automatically."
+      "marketing": "Marketing (offers, news, promotions)",
+      "marketing_hint": "Sent only to people who opted in to email marketing. The subject starts with \"פרסומת\" and an unsubscribe link is added automatically.",
+      "service_hint_c": "Classes, schedule changes, payments, events of enrolled students. Sent to everyone selected.",
+      "service_hint_a": "Appointments, changes to your hours, payments. Sent to everyone selected.",
+      "service_hint_p": "Projects, dates, payments. Sent to everyone selected.",
+      "service_hint_ca": "Classes, appointments, schedule changes, payments. Sent to everyone selected.",
+      "service_hint_cp": "Classes, projects, schedule changes, payments. Sent to everyone selected.",
+      "service_hint_ap": "Appointments, projects, changes, payments. Sent to everyone selected.",
+      "service_hint_cap": "Classes, appointments, projects, changes, payments. Sent to everyone selected.",
+      "service_hint_none": "Bookings, changes, payments. Sent to everyone selected."
     },
     "security": {
       "title": "Sign-in & security",
@@ -6848,6 +6865,10 @@
         "body": "A reply to a payment email with a screenshot is saved on that payment, ready to confirm. Got one on WhatsApp? Forward it to your payments address.",
         "action": "Replies to payment emails now reach your inbox through OpalSwift (\"name via OpalSwift\"). Pressing Reply still answers the client. An inbox rule that sorts mail by the client's address won't catch these, but a rule on the subject will."
       },
+      "notifications_every_business": {
+        "title": "Write to the clients of one package",
+        "body": "In Notifications › Compose, choose By package or service to email everyone booked on it."
+      },
       "edit_lead_form": {
         "title": "Edit your enquiry form",
         "body": "Tap Edit form on Lead forms to change any words on the form, the hint in the message box and the Send button, and to put the questions in your own order."
@@ -7188,6 +7209,49 @@
     "made_not_emailed": "Payment request made, but the email couldn't go. Send them the link below.",
     "after_hint": "It's in Owed to you, and reminders go by themselves.",
     "whatsapp": "Hi, this is {{studio}}. Here is your secure link to pay for {{what}}: {{url}}"
+  },
+  "notification_names": {
+    "announcement": "Announcement",
+    "own_auto_email": "Your own automatic email",
+    "class_reminder": "Class reminder",
+    "no_class_notice": "\"No class\" notice",
+    "class_cancelled": "Class cancelled",
+    "class_move": "Moved to another class",
+    "enrol_reminder": "Reminder to enrol",
+    "enrolment_confirmation": "Enrolment confirmation",
+    "waiting_list": "Place offered from the waiting list",
+    "trial_reminder": "Trial class reminder",
+    "trial_booked": "Trial class booked",
+    "trial_offer": "Trial class offer",
+    "trial_form": "Trial class form",
+    "new_lead": "New enquiry",
+    "lead_thank_you": "Thank you for your enquiry",
+    "lead_digest": "Leads to follow up",
+    "form_link": "Form link",
+    "booking_link": "Link to book",
+    "payment_reminder": "Payment reminder",
+    "payment_proof": "Payment screenshot received",
+    "payment_proof_reminder": "Payment screenshot reminder",
+    "appointment_confirmation": "Appointment confirmation",
+    "new_booking": "New booking",
+    "booking_moved": "Booking changed",
+    "quote_sent": "Quote sent",
+    "booking_confirmed": "Booking confirmed",
+    "project_reminder": "Project reminder",
+    "thank_you": "Thank you",
+    "project_cancelled": "Project cancelled",
+    "gallery_ready": "Gallery ready",
+    "review_request": "Review request",
+    "contract_signed": "Contract signed",
+    "form_reminder": "Form reminder",
+    "form_cancelled": "Form cancelled",
+    "photo_shop_link": "Photo shop link",
+    "photo_order": "Photo order",
+    "photo_order_delivered": "Photos delivered",
+    "shop_order": "Shop order",
+    "shop_order_ready": "Shop order ready to collect",
+    "sign_in_code": "Sign-in code",
+    "other": "Email"
   },
   "client_sources": {
     "came_from": "Came from",

@@ -4,13 +4,9 @@ import { useQueryClient } from '@tanstack/react-query';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { NotificationLog } from '@/components/shared/NotificationLog';
 import { NotificationBlastForm } from '@/features/notifications-admin/components/NotificationBlastForm';
-import { ClassRemindersSetting } from '@/features/notifications-admin/components/ClassRemindersSetting';
-import { ReminderEmailSettings } from '@/features/notifications-admin/components/ReminderEmailSettings';
-import { AutomaticEmailSettings } from '@/features/quotes/components/AutomaticEmailSettings';
+import { AutomaticEmailGroups } from '@/features/notifications-admin/components/AutomaticEmailGroups';
 import { OwnAutoEmails } from '@/features/auto-emails/OwnAutoEmails';
 import { useIsReleased } from '@/features/whats-new/useEarlyFeatures';
-import { useHasFeature } from '@/hooks/useHasFeature';
-import { FEATURES } from '@shared/index';
 import { useSearchParams } from 'react-router-dom';
 
 import { queryKeys } from '@/lib/queryKeys';
@@ -22,11 +18,9 @@ export default function NotificationsPage() {
   const [tab, setTab] = useState<'compose' | 'history' | 'reminders'>(
     params.get('tab') === 'reminders' ? 'reminders' : 'compose',
   );
-  // All automatic emails in one place (audit C8): the quote emails join the class reminders here.
-  const { hasFeature } = useHasFeature();
+  // The studio's own automatic emails (owner, 22 Dec 2026): a box at the top, the set emails below it,
+  // in groups that follow how the studio works (owner, 24 Dec 2026).
   const isReleased = useIsReleased();
-  const quoteEmailsHere = isReleased('automatic_emails_one_place') && hasFeature(FEATURES.billing.quotes);
-  // The studio's own automatic emails (owner, 22 Dec 2026): a box at the top, the set emails below it.
   const ownEmails = isReleased('own_auto_emails');
 
   const handleBlastSent = () => {
@@ -55,9 +49,7 @@ export default function NotificationsPage() {
         </TabsContent>
         <TabsContent value="reminders" className="space-y-4 pt-4">
           {ownEmails && <OwnAutoEmails />}
-          <ClassRemindersSetting />
-          <ReminderEmailSettings />
-          {quoteEmailsHere && <AutomaticEmailSettings />}
+          <AutomaticEmailGroups />
         </TabsContent>
       </Tabs>
     </div>

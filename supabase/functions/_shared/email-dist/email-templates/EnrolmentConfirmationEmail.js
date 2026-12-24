@@ -36,10 +36,10 @@ const DEFAULT_STRINGS = {
     no_show_policy: "Please sign it by {deadlineDate}.",
     confirmation_note: 'Please contact us if you have any questions.',
 };
-export default function EnrolmentConfirmationEmail({ schoolName, schoolLogoUrl, language, colors, footerStrings, strings, recipientName, studentName, headline, showStudentRow = false, className, classDetails, location, paymentSummary, pendingWaiver, signUrl, deadlineDate, }) {
+export default function EnrolmentConfirmationEmail({ schoolName, schoolLogoUrl, language, colors, footerStrings, strings, recipientName, studentName, headline, detailsHeading, itemLabel, previewText, showStudentRow = false, className, classDetails, location, paymentSummary, pendingWaiver, signUrl, deadlineDate, }) {
     const s = { ...DEFAULT_STRINGS, ...strings };
     const greeting = s.greeting.replace('{recipientName}', recipientName);
-    const preview = s.preview.replace('{className}', className);
+    const preview = previewText ?? s.preview.replace('{className}', className);
     const mainTextTemplate = pendingWaiver
         ? showStudentRow
             ? s.enrollment_reserved_for_student
@@ -51,7 +51,7 @@ export default function EnrolmentConfirmationEmail({ schoolName, schoolLogoUrl, 
         mainTextTemplate.replace('{className}', className).replace('{studentName}', studentName);
     const classRows = [
         ...(showStudentRow ? [{ label: s.student_label, value: studentName }] : []),
-        { label: s.class_label, value: className },
+        { label: itemLabel ?? s.class_label, value: className },
         ...(classDetails?.day ? [{ label: s.day_label, value: classDetails.day }] : []),
         ...(classDetails?.time ? [{ label: s.time_label, value: classDetails.time }] : []),
         ...(classDetails?.startDate ? [{ label: s.start_date_label, value: classDetails.startDate }] : []),
@@ -72,7 +72,7 @@ export default function EnrolmentConfirmationEmail({ schoolName, schoolLogoUrl, 
             day: 'numeric',
         })
         : '';
-    return (_jsxs(BaseEmailTemplate, { previewText: preview, schoolName: schoolName, schoolLogoUrl: schoolLogoUrl, language: language, colors: colors, footerStrings: footerStrings, children: [_jsx(Text, { style: { fontSize: '16px', marginBottom: '10px' }, children: greeting }), _jsx(Text, { style: { fontSize: '16px', marginBottom: '20px', lineHeight: '1.6', fontWeight: 600 }, children: mainText }), _jsx(EmailDetailsTable, { heading: s.class_details_heading, rows: classRows }), _jsx(EmailDetailsTable, { heading: s.payment_summary_heading, rows: paymentRows }), pendingWaiver && (_jsxs("div", { style: {
+    return (_jsxs(BaseEmailTemplate, { previewText: preview, schoolName: schoolName, schoolLogoUrl: schoolLogoUrl, language: language, colors: colors, footerStrings: footerStrings, children: [_jsx(Text, { style: { fontSize: '16px', marginBottom: '10px' }, children: greeting }), _jsx(Text, { style: { fontSize: '16px', marginBottom: '20px', lineHeight: '1.6', fontWeight: 600 }, children: mainText }), _jsx(EmailDetailsTable, { heading: detailsHeading ?? s.class_details_heading, rows: classRows }), _jsx(EmailDetailsTable, { heading: s.payment_summary_heading, rows: paymentRows }), pendingWaiver && (_jsxs("div", { style: {
                     backgroundColor: '#fef3c7',
                     border: '2px solid #f59e0b',
                     borderRadius: '8px',
