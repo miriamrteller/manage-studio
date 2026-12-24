@@ -6,6 +6,7 @@ import {
   type TenantSenderInput,
 } from "../notification-from.ts";
 import { EMAIL_TEMPLATE_NAMES, sendRenderedEmail } from "../email-send.ts";
+import { paymentReplyTo } from "../email-reply/reply-address.ts";
 import { resolveEmailLanguage } from "../resolve-email-language.ts";
 import {
   buildDunningKey,
@@ -114,7 +115,10 @@ export async function sendPaymentDunningReminder(
     const result = await sendRenderedEmail({
       to: context.recipientEmail,
       from: sender.from,
-      replyTo: sender.replyTo,
+      // Unpaid place: a reply with a payment screenshot is saved on it (owner, 24 Dec 2026).
+      replyTo: input.kind === "enrolment_unpaid"
+        ? await paymentReplyTo(service, input.tenantId, { engagement_id: input.engagementId }, sender.replyTo)
+        : sender.replyTo,
       renderInput: {
         templateName: EMAIL_TEMPLATE_NAMES.PAYMENT_REMINDER,
         language,

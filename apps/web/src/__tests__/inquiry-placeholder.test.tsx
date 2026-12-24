@@ -11,6 +11,8 @@ import { MemoryRouter } from 'react-router-dom';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 
 const h = vi.hoisted(() => ({ teaches: true, vertical: 'dance-studio' }));
+// The admin-only Edit this form link has its own tests (lead-form-edit.test.tsx).
+vi.mock('@/features/crm/components/EditThisFormLink', () => ({ EditThisFormLink: () => null }));
 vi.mock('@/lib/supabase', () => ({
   supabase: {
     functions: { invoke: vi.fn() },

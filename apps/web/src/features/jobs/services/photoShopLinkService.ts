@@ -45,6 +45,14 @@ export const PhotoShopLinkService = {
   },
 
   /**
+   * A link that stopped working: email a fresh one to the client's own address (the one on
+   * the studio's record, never the person pressing), so a forwarded email can't get in.
+   */
+  async resend(token: string): Promise<void> {
+    await call({ action: 'resend', token });
+  },
+
+  /**
    * The /shop/:token page: swap the link for the client's session and sign in.
    * Returns the shoot the link is for, so the page can open that shoot's gallery.
    */

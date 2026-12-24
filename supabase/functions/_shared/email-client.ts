@@ -23,7 +23,7 @@ import { getEnv } from "./edge-runtime/env.ts";
 import { emailLanguageOf, withPoweredByHtml, withPoweredByText } from "./email-dist/poweredBy.js";
 import type { Language } from "./email-dist/i18n/languages.js";
 
-/** A file to attach. Resend takes attachments; see sendHtmlEmail for Cloudflare. */
+/** A file to attach. Both transports send it (the reply relay depends on that). */
 export interface EmailAttachment {
   filename: string;
   content: Uint8Array;
@@ -188,10 +188,9 @@ export async function sendHtmlEmail(options: {
   /** Override the derived plain-text part. */
   text?: string;
   /**
-   * Attachments are sent on the Resend transport. The Cloudflare Email Sending
-   * REST path does not take them here, so a caller that must reach the
-   * recipient either way also puts a download link in the body — see
-   * supportsAttachments().
+   * Attachments are sent on both transports (Cloudflare REST takes base64
+   * `attachments` since 24 Dec 2026). supportsAttachments() still says Resend
+   * only, so the contract email keeps its download link as before.
    */
   attachments?: EmailAttachment[];
   /** The email's language, for the "Powered by OpalSwift" line. Read from its <html lang/dir> when left out. */
@@ -243,6 +242,16 @@ export async function sendHtmlEmail(options: {
     text: options.text ?? htmlToText(options.html),
   };
   if (options.replyTo) body.reply_to = parseAddress(options.replyTo);
+  // Base64 content, filename, type, disposition; 25 MiB in all:
+  // https://developers.cloudflare.com/email-service/api/send-emails/rest-api/
+  if (options.attachments?.length) {
+    body.attachments = options.attachments.map((a) => ({
+      content: bytesToBase64(a.content),
+      filename: a.filename,
+      type: a.contentType,
+      disposition: "attachment",
+    }));
+  }
 
   const response = await fetch(
     `https://api.cloudflare.com/client/v4/accounts/${accountId}/email/sending/send`,

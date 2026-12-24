@@ -52,12 +52,12 @@ describe('client import: building clients', () => {
   const cols = (fields: ClientColumn['field'][]): ClientColumn[] =>
     fields.map((field, index) => ({ index, header: field, field }));
 
-  it('photographer-style sheet: one client per person, repeats and nameless rows left out', () => {
+  it('photographer-style sheet: one client per person; repeats and rows with no name or email left out', () => {
     const rows: Cell[][] = [
       ['First', 'Last', 'Email', 'Phone'],
-      ['Dana', 'Levi', 'Dana@Example.test', '050-111-2222'],
+      ['Dana', 'Thornby', 'Dana@Example.test', '050-111-2222'],
       ['', '', 'nobody@example.test', ''],
-      ['Dana', 'Levi', 'dana@example.test', ''],
+      ['Dana', 'Thornby', 'dana@example.test', ''],
       ['Avi', '', 'not an email', 521234567],
       [null, null, null, null],
     ];
@@ -68,22 +68,23 @@ describe('client import: building clients', () => {
       familyName,
     });
     expect(built.clients).toEqual([
-      { name: 'Dana Levi', email: 'dana@example.test', phone: '050-111-2222', rowNumbers: [2] },
+      { name: 'Dana Thornby', email: 'dana@example.test', phone: '050-111-2222', rowNumbers: [2] },
+      // No name but an email: kept, named by the email (24 Dec 2026: never lose a row).
+      { name: 'nobody@example.test', email: 'nobody@example.test', phone: null, rowNumbers: [3] },
       { name: 'Avi', email: null, phone: '0521234567', rowNumbers: [5] },
     ]);
     expect(built.problems).toEqual([
-      { rowNumber: 3, code: 'no_name' },
       { rowNumber: 4, code: 'repeat' },
       { rowNumber: 5, code: 'bad_email' },
     ]);
-    expect(built.leftOut).toBe(2);
+    expect(built.leftOut).toBe(1);
   });
 
   it('family studio: one parent on two rows becomes one family with two students', () => {
     const rows: Cell[][] = [
       ['Parent', 'Email', 'Student', 'DOB'],
-      ['Rina Cohen', 'rina@example.test', 'Noa', '03/04/2016'],
-      ['Rina Cohen', 'rina@example.test', 'Tom', 'soon'],
+      ['Rina Pemberly', 'rina@example.test', 'Noa', '03/04/2016'],
+      ['Rina Pemberly', 'rina@example.test', 'Tom', 'soon'],
       ['Adult Dancer', 'adult@example.test', '', ''],
     ];
     const built = buildClients(rows, 0, {
@@ -94,10 +95,10 @@ describe('client import: building clients', () => {
     });
     expect(built.clients).toHaveLength(2);
     expect(built.clients[0]).toEqual({
-      name: 'Rina Cohen',
+      name: 'Rina Pemberly',
       email: 'rina@example.test',
       phone: null,
-      family_name: 'Rina Cohen family',
+      family_name: 'Rina Pemberly family',
       students: [
         { name: 'Noa', date_of_birth: '2016-04-03' },
         { name: 'Tom', date_of_birth: null },

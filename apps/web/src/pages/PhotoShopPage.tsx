@@ -1,5 +1,7 @@
 import { type ReactNode } from 'react';
 import { Link, Navigate, useSearchParams } from 'react-router-dom';
+import { GALLERIES_TO_SEND_PATH } from '@/features/jobs/lib/galleryToSend';
+import { useIsReleased } from '@/features/whats-new/useEarlyFeatures';
 import { useTranslation } from 'react-i18next';
 import type { TFunction } from 'i18next';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
@@ -96,6 +98,7 @@ function Overview({ onGo }: { onGo: (tab: Tab) => void }) {
   const { t } = useTranslation();
   const { defaults } = useStudioPhotoShopDefaults();
   const pricesSet = defaults.data?.price_per_photo_minor != null;
+  const sendHere = useIsReleased()('easy_to_find');
   const goButton = (target: Tab, label: string) => (
     <button type="button" className="font-medium underline" onClick={() => onGo(target)}>{label}</button>
   );
@@ -109,6 +112,12 @@ function Overview({ onGo }: { onGo: (tab: Tab) => void }) {
         {t('photo_shop_admin.overview.private')}{' '}
         <Link to="/admin/projects" className="font-medium underline">{t('photo_shop_admin.overview.shoots_link')}</Link>
       </p>
+      {/* Where people look to send a gallery (easy-to-find audit, 24 Dec 2026). */}
+      {sendHere && (
+        <p className="text-sm">
+          <Link to={GALLERIES_TO_SEND_PATH} className="font-medium underline">{t('photo_shop_admin.overview.galleries_link')}</Link>
+        </p>
+      )}
     </div>
   );
 }

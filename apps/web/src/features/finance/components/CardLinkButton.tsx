@@ -3,7 +3,9 @@ import { useTranslation } from 'react-i18next';
 import { useMutation } from '@tanstack/react-query';
 import { Button } from '@/components/ui/button';
 import { supabase } from '@/lib/supabase';
-import { cardLinkShown } from '@shared/providerPairing';
+import { cardLinkShown, cardPaymentOffered } from '@shared/providerPairing';
+import { useTenant } from '@/hooks/useTenant';
+import { studioCardFactsOf } from '@/features/pay-direct/studioCards';
 import { isDevSite } from '@/lib/devStudioPicker';
 import { parseFunctionInvokeBody } from '@/lib/parseFunctionInvokeError';
 import { friendlyError } from '@/lib/userError';
@@ -26,6 +28,7 @@ export function CardLinkButton({ engagementId, paymentProvider }: {
   const [message, setMessage] = useState<string | null>(null);
   // The studio's own words above the card explanation (owner, 17 Dec 2026).
   const words = useReleasedEditableEmail('card_link');
+  const tenant = useTenant();
 
   const send = useMutation({
     mutationFn: async () => {
@@ -54,7 +57,10 @@ export function CardLinkButton({ engagementId, paymentProvider }: {
     },
   });
 
-  if (paymentProvider === 'offline' || !paymentProvider) return null;
+  // A card link is a card payment: only where the studio takes cards (provider and its switch).
+  if (!cardPaymentOffered(studioCardFactsOf({ payment_provider: paymentProvider, takes_cards: tenant?.takes_cards }), { kind: 'checkout' })) {
+    return null;
+  }
 
   // No card saving with this provider: no button (monthly payments are recorded instead).
   if (!cardLinkShown(paymentProvider, isDevSite())) return null;

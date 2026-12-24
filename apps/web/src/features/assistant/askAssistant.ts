@@ -9,15 +9,25 @@ export interface AssistantTurn {
   text: string;
 }
 
-/** Why there is no reply; each has its own message in assistant.errors.*. */
-export type AssistantErrorCode = 'daily_limit' | 'platform_limit' | 'not_configured' | 'feature_off' | 'no_guides' | 'unavailable';
+/**
+ * Why there is no reply; each has its own message in assistant.errors.*. passed_on: the
+ * answer didn't come through, so the question went to OpalSwift to be answered (not an error).
+ */
+export type AssistantErrorCode =
+  | 'daily_limit'
+  | 'platform_limit'
+  | 'not_configured'
+  | 'feature_off'
+  | 'no_guides'
+  | 'passed_on'
+  | 'unavailable';
 
 export type AskResult =
   | { ok: true; reply: AssistantReply; remaining: number | null }
   | { ok: false; code: AssistantErrorCode };
 
 const ROUTE_PATTERN = /^\/[A-Za-z0-9/_-]*$/;
-const KNOWN: ReadonlySet<string> = new Set(['daily_limit', 'platform_limit', 'not_configured', 'feature_off', 'no_guides']);
+const KNOWN: ReadonlySet<string> = new Set(['daily_limit', 'platform_limit', 'not_configured', 'feature_off', 'no_guides', 'passed_on']);
 
 /** Asks the studio's question. Read-only: the server never changes anything. */
 export async function askAssistant(input: {
@@ -27,12 +37,24 @@ export async function askAssistant(input: {
   history: AssistantTurn[];
   /** The pages in the admin's menu, by the names they see. */
   menu?: { path: string; label: string }[];
+  /**
+   * "Ask about your studio" is on: the question may be about the studio's records. The
+   * question and history must already have the recognised names swapped for "[person N]".
+   */
+  studioData?: boolean;
 }): Promise<AskResult> {
   // The server takes a plain path only (no ids from the query string).
   const route = ROUTE_PATTERN.test(input.route) ? input.route.slice(0, 200) : null;
   try {
     const { data, error } = await supabase.functions.invoke('assistant-chat', {
-      body: { ...input, route, history: input.history.slice(-12) },
+      body: {
+        question: input.question,
+        language: input.language,
+        route,
+        history: input.history.slice(-12),
+        menu: input.menu,
+        studio_data: input.studioData === true,
+      },
     });
     const body = await parseFunctionInvokeBody(data, error);
     if (!error && body && body.ok === true && body.reply) {

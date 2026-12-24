@@ -8,6 +8,7 @@ import { useMutation } from '@tanstack/react-query';
 import { Button } from '@/components/ui/button';
 import { supabase } from '@/lib/supabase';
 import { useTenant } from '@/hooks/useTenant';
+import { useWorkModes } from '@/hooks/useWorkModes';
 import queryClient from '@/lib/query-client';
 import { OfflinePaymentsSettingsForm, OFFLINE_PAYMENTS } from './OfflinePaymentsSettingsForm';
 import { YpaySettingsForm } from './YpaySettingsForm';
@@ -36,12 +37,15 @@ function StatusRow({ label, value }: { label: string; value: string }) {
  * shows. An online provider shows only its own connection details.
  */
 export function PaymentSettingsForm() {
+  // "Paying by the term" is about classes, so only studios that teach classes see it.
+  const { classes } = useWorkModes();
   return (
     <div className="space-y-8">
+      {/* "How clients can pay you" first: it is what studios come here for (easy-to-find audit, 24 Dec 2026). */}
+      <PayWaysSetting />
       <PaymentSettingsBody />
       <CardPaymentsSettingsCard />
-      <PayWaysSetting />
-      <TermPricingSetting />
+      {classes && <TermPricingSetting />}
       <BitPaymentSetting />
       <TakbullOpenAccountForm />
       <TakbullTestingForm />

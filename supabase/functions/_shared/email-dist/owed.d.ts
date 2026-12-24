@@ -7,7 +7,7 @@
  * - a payment request not yet paid (project payments, bookings, photo orders, shop orders,
  *   class cards): status pending or sent;
  * - a class place waiting for its first payment (pending_payment, with no payment request);
- * - a monthly payment that failed (billing_status past_due);
+ * - a monthly payment that failed (its billing schedule has a failed attempt);
  * - what is left of a month (or of the term) paid in parts (owner, 17 Dec 2026).
  */
 export type OwedKind = 'request' | 'class_place' | 'monthly_failed' | 'month_part';
@@ -93,8 +93,13 @@ export interface OwedEngagementRow {
         name: string | null;
         currency: string | null;
     } | null;
-    /** When the last monthly charge was tried (failed monthly payments). */
-    last_attempt_at: string | null;
+    /**
+     * Failed monthly payments: when the payment now failing FIRST failed (billing_schedules.first_failed_at,
+     * kept through retries). Null when it is not failing. `failing` is true while a charge has failed and
+     * not been paid; the date can be unknown for failures older than 24 Dec 2026.
+     */
+    failing: boolean;
+    first_failed_at: string | null;
     /** What it owes now, worked out with the same rules as checkout and monthly billing. */
     owed_minor: number;
 }
@@ -132,6 +137,12 @@ export interface OwedInputs {
     /** Months paid in parts (optional: older callers and tests). */
     balances?: OwedBalanceRow[];
 }
+/**
+ * When a payment due started being owed: the earlier of when it was asked for and when it fell
+ * due. Never the last time it was sent: that moves with every reminder (bug 24 Dec 2026: a balance
+ * due on 20 Dec showed "since 24 Dec" after one reminder, so "Oldest first" sorted it wrongly).
+ */
+export declare function requestOwedSince(r: Pick<OwedRequestRow, 'due_date' | 'created_at'>): string;
 /** Every item owed. Items worth nothing are left out. */
 export declare function owedItemsFrom(input: OwedInputs): OwedItem[];
 /** Pure: items grouped by client, oldest debt first (ties: biggest first), items oldest first. */
