@@ -336,9 +336,14 @@ jobs:
     if: needs.checks.outputs.db == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    # The image comes from GitHub's own registry (ghcr.io), where Supabase publishes the same
+    # image. public.ecr.aws caps anonymous pulls at 500 GB a month per source IP (AWS ECR Public
+    # quotas), and GitHub's runners share IPs, so pulls from there failed now and then with
+    # "Data limit exceeded" (24 Dec 2026). GitHub: Container registry bandwidth is free.
+    # image-registry.test.mjs keeps public.ecr.aws out of service and job images.
     services:
       postgres:
-        image: public.ecr.aws/supabase/postgres:17.6.1.143
+        image: ghcr.io/supabase/postgres:17.6.1.143
         env:
           POSTGRES_PASSWORD: postgres
         ports: ["54398:5432"]
