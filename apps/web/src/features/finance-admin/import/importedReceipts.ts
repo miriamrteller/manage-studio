@@ -108,11 +108,18 @@ export const ImportedReceiptsService = {
   },
 
   /** Sends in groups of MAX_RECEIPTS_PER_REQUEST; results come back per row. */
-  async send(rows: Array<{ income_id: string; email?: string; method?: ManualPaymentMethod }>): Promise<SendResult[]> {
+  async send(
+    rows: Array<{ income_id: string; email?: string; method?: ManualPaymentMethod }>,
+    /** "Create receipt": made now, sent when the studio presses "Send receipt" (24 Dec 2026). */
+    options: { createOnly?: boolean } = {},
+  ): Promise<SendResult[]> {
     const results: SendResult[] = [];
     for (let i = 0; i < rows.length; i += MAX_RECEIPTS_PER_REQUEST) {
       const { data, error } = await supabase.functions.invoke('send-imported-receipts', {
-        body: { rows: rows.slice(i, i + MAX_RECEIPTS_PER_REQUEST) },
+        body: {
+          rows: rows.slice(i, i + MAX_RECEIPTS_PER_REQUEST),
+          ...(options.createOnly ? { create_only: true } : {}),
+        },
       });
       const parsed = await parseFunctionInvokeBody(data, error);
       if (error || (parsed && typeof parsed.error === 'string')) {

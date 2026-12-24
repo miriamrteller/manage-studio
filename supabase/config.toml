@@ -341,7 +341,9 @@ entrypoint = "./functions/twilio-webhook-status/index.ts"
 # the new key scheme, so the gateway check passes for signed-in callers.
 [functions.admin-resend-document]
 enabled = true
-verify_jwt = true
+# The receipt box (create / send / WhatsApp). Its "open" action is the public WhatsApp
+# link, so the gateway check is off; every other action checks the signed-in admin itself.
+verify_jwt = false
 entrypoint = "./functions/admin-resend-document/index.ts"
 
 [functions.provision-studio]
