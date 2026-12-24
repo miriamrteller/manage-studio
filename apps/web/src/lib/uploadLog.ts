@@ -20,6 +20,7 @@
 import { supabase } from '@/lib/supabase';
 import type { Json } from '@shared/database.types';
 import { scrubPath, scrubText } from '@/lib/monitoring/scrub';
+import { localStore } from '@/lib/browserStorage';
 
 export type UploadKind =
   | 'client_sheet'
@@ -92,7 +93,7 @@ function safe<T>(fn: () => T, fallback: T): T {
 
 function readAll(): UploadEntry[] {
   return safe(() => {
-    const raw = localStorage.getItem(UPLOAD_LOG_STORAGE_KEY);
+    const raw = localStore.getItem(UPLOAD_LOG_STORAGE_KEY);
     const list = raw ? (JSON.parse(raw) as unknown) : [];
     return Array.isArray(list) ? (list as UploadEntry[]) : [];
   }, []);
@@ -104,7 +105,7 @@ function writeAll(list: UploadEntry[]): void {
     const kept = [...list]
       .sort((a, b) => Number(!!a.sent) - Number(!!b.sent) || b.updated_at.localeCompare(a.updated_at))
       .slice(0, MAX_KEPT);
-    localStorage.setItem(UPLOAD_LOG_STORAGE_KEY, JSON.stringify(kept));
+    localStore.setItem(UPLOAD_LOG_STORAGE_KEY, JSON.stringify(kept));
   }, undefined);
 }
 
