@@ -17,10 +17,15 @@ export declare const PROOF_METHODS: readonly PayDirectMethod[];
 export declare const PROOF_MAX_BYTES: number;
 /**
  * Payment screenshots are shrunk in the browser before they are sent (owner, 24 Dec 2026:
- * "if a screenshot is too big just shrink it"). Longest side kept: sharp enough to read the
- * amount, date and reference on any phone screenshot.
+ * "if a screenshot is too big just shrink it"). Only what is needed to fit, so the amount,
+ * date and reference stay readable on any screenshot:
+ * - the short side is kept up to 1600px (every phone screenshot keeps its full width; a 4K or
+ *   5K computer screen comes down to 1600px tall, still sharp text);
+ * - a long scrolling screenshot keeps its width until it passes 16 million pixels in all, the
+ *   most a phone browser can redraw, and only then is made narrower.
  */
-export declare const PROOF_MAX_SIDE = 2560;
+export declare const PROOF_MAX_SHORT_SIDE = 1600;
+export declare const PROOF_MAX_PIXELS = 16000000;
 /** A screenshot this small that already fits PROOF_MAX_SIDE is sent as it is. */
 export declare const PROOF_KEEP_BELOW_BYTES = 1500000;
 export declare const PROOF_IMAGE_TYPES: readonly ["image/png", "image/jpeg", "image/webp"];

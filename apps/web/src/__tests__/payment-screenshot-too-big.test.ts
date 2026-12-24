@@ -8,7 +8,8 @@
  * Run: pnpm -C apps/web test payment-screenshot-too-big
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { PROOF_MAX_BYTES, PROOF_MAX_SIDE } from '@shared/paymentMethods';
+import { PROOF_MAX_BYTES, PROOF_MAX_PIXELS, PROOF_MAX_SHORT_SIDE } from '@shared/paymentMethods';
+import { fitImage } from '@/lib/shrinkImage';
 
 const invoke = vi.fn(async (_name: string, _opts: unknown) => ({ data: { ok: true }, error: null }));
 vi.mock('@/lib/supabase', () => ({ supabase: { functions: { invoke } } }));
@@ -58,16 +59,36 @@ describe('MANAGE-STUDIO-M: a big payment screenshot is shrunk and sent, never re
     expect(out.name).toBe('screenshot.jpg');
   });
 
-  it('keeps it sharp: a very tall picture is brought down to the readable size, never smaller first', async () => {
-    picture = { width: 3000, height: 6000 };
+  it('keeps it sharp: a big computer screenshot comes down to the readable size, never smaller first', async () => {
+    picture = { width: 5120, height: 2880 };
     const { preparePaymentScreenshot } = await import('@/lib/paymentScreenshot');
-    await preparePaymentScreenshot(bigFile(9_000_000));
-    expect(Math.max(drawn[0].width, drawn[0].height)).toBe(PROOF_MAX_SIDE);
+    await preparePaymentScreenshot(bigFile(19_000_000));
+    expect(Math.min(drawn[0].width, drawn[0].height)).toBe(PROOF_MAX_SHORT_SIDE);
+  });
+
+  // Largest realistic screenshots (owner, 24 Dec: "accept whatever the highest screenshot is").
+  // Text is still readable at these sizes (checked in a real browser: 15px or more).
+  const opts = { maxShortSide: PROOF_MAX_SHORT_SIDE, maxPixels: PROOF_MAX_PIXELS };
+  it.each([
+    ['phone screenshot', 1320, 2868, 1320],
+    ['long scrolling phone screenshot', 1290, 12000, 1290],
+    ['very long scrolling screenshot', 1290, 30000, 829],
+    ['4K computer screen', 3840, 2160, 2844],
+    ['5K computer screen', 5120, 2880, 2844],
+    ['6K computer screen', 6016, 3384, 2844],
+  ])('%s (%ix%i) keeps a readable width', (_name, w, h, width) => {
+    const out = fitImage(w, h, opts);
+    expect(out.width).toBe(width);
+    expect(out.width * out.height).toBeLessThanOrEqual(PROOF_MAX_PIXELS + w + h);
+  });
+
+  it('a long scrolling screenshot is never squeezed by its length alone', () => {
+    expect(fitImage(1290, 10000, opts)).toEqual({ width: 1290, height: 10000 });
   });
 
   it('tries lower quality, then a smaller size, until it fits', async () => {
     picture = { width: 2560, height: 2560 };
-    bytesPerPixel = 1.2; // ~7.8 MB at full size and quality
+    bytesPerPixel = 2.5; // ~6.4 MB at 1600px and full quality
     const { preparePaymentScreenshot } = await import('@/lib/paymentScreenshot');
     const out = await preparePaymentScreenshot(bigFile(12_000_000));
     expect(drawn.length).toBeGreaterThan(1);
