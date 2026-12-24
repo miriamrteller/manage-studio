@@ -1,5 +1,7 @@
 import { EMAIL_TEMPLATE_NAMES, isSupportedEmailTemplate, renderEmailTemplate, type EmailTemplateName, type RenderEmailTemplateInput } from "./email-dist/email/render-template.js";
 import { renderPaymentReminderHtml } from "./render-payment-email.ts";
+import { isPayDirectMethod } from "./email-dist/paymentMethods.js";
+import type { PayWayLine } from "./email-dist/payText.js";
 import { renderAdminAnnouncementHtml } from "./render-admin-announcement-email.ts";
 import { renderWaiverReminderHtml } from "./render-waiver-reminder-email.ts";
 import {
@@ -82,7 +84,7 @@ export async function sendRenderedEmail(
       intro: str(variables.intro) || undefined,
       ctaButton: str(variables.ctaButton) || undefined,
       offline: variables.offlinePayment === true
-        ? { instructions: str(variables.offlineInstructions) || null }
+        ? { instructions: str(variables.offlineInstructions) || null, ways: payWaysFrom(variables.offlineWays) }
         : undefined,
     });
     // The studio's own words (owner, 17 Dec 2026); the card link keeps its intro under them.
@@ -265,4 +267,14 @@ export async function sendRenderedEmail(
     html,
     replyTo: options.replyTo,
   });
+}
+
+/** The ways to pay a reminder lists (built by studioPayText); anything malformed is left out. */
+function payWaysFrom(value: unknown): PayWayLine[] {
+  if (!Array.isArray(value)) return [];
+  return value.flatMap((w) =>
+    w && typeof w === "object" && isPayDirectMethod((w as PayWayLine).method)
+      ? [{ method: (w as PayWayLine).method, text: typeof (w as PayWayLine).text === "string" ? (w as PayWayLine).text : null }]
+      : []
+  );
 }

@@ -229,7 +229,12 @@
     },
     "payment_reminder": {
         "offline_heading": "How to pay",
-        "offline_fallback": "Please pay at the studio in cash or by bank transfer. Contact the studio for the details."
+        "offline_fallback": "Please pay at the studio in cash or by bank transfer. Contact the studio for the details.",
+        "way_bit": "Bit",
+        "way_bank": "Bank transfer",
+        "way_cash": "Cash",
+        "way_cheque": "Cheque",
+        "own_words": "From the studio"
     },
     "booking_hold": {
         "greeting_named": "Hello {name},",

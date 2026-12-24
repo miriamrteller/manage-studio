@@ -1,5 +1,6 @@
 import type { SupabaseClient } from "https://esm.sh/@supabase/supabase-js@2.105.3";
 import { formatDate, localeFor } from "../email-dist/format.js";
+import { studioPayTextFor } from "../payments/pay-text.ts";
 import { buildEnrolmentPayUrl } from "../enrolment-pay-url.ts";
 import { resolveEnrolmentNotificationRecipient } from "../enrolment-recipient.ts";
 import { resolveEmailLanguage } from "../resolve-email-language.ts";
@@ -62,14 +63,13 @@ export async function applyEnrolmentPaymentDunningStep(
   // instead of a pay link. Card payers keep day 3 / 7 / 14.
   const { data: tenantRow } = await service
     .from("tenants")
-    .select("payment_provider, offline_payment_instructions")
+    .select("payment_provider")
     .eq("id", engagement.tenant_id)
     .single();
   const offlinePayments = tenantRow?.payment_provider === "offline";
   const ladder: DunningLadder = dunningLadderFor(tenantRow?.payment_provider as string | null);
-  const offlineInstructions = offlinePayments
-    ? ((tenantRow?.offline_payment_instructions as string | null) ?? null)
-    : null;
+  // How to pay the studio: its ways to pay, then its own words (one rule: studioPayText).
+  const payText = offlinePayments ? await studioPayTextFor(service, engagement.tenant_id as string) : null;
 
   const attemptCount = engagement.payment_dunning_attempt_count as number;
   if (attemptCount >= 3) {
@@ -178,7 +178,7 @@ export async function applyEnrolmentPaymentDunningStep(
       nextActionAt: nextAt,
       paymentUrl: "",
       recipientPersonId: recipient.personId,
-      offline: { instructions: offlineInstructions, cancelAfterDays: ladder[2] },
+      offline: { instructions: payText?.ownWords ?? null, ways: payText?.ways ?? [], cancelAfterDays: ladder[2] },
     });
     return { outcome: "reminded", attemptCount: dueAttempt as 1 | 2 };
   }

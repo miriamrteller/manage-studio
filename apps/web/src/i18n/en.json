@@ -5208,6 +5208,18 @@
     },
     "contents": {
       "title": "Everything in Settings ({{count}} tabs)"
+    },
+    "pay_text": {
+      "title": "You've written how to pay in two places",
+      "body": "Clients see both, so they may read the same thing twice. Which would you like them to see?",
+      "own_words": "Your payment instructions (Payment settings)",
+      "ways": "Your ways to pay (How clients can pay you)",
+      "just_ways": "Just the ways to pay",
+      "keep_both": "Keep both",
+      "later": "Maybe later",
+      "can_undo": "You can bring your words back any time.",
+      "chosen_ways": "Clients see just your ways to pay. Your own payment instructions are kept.",
+      "bring_back": "Bring my words back"
     }
   },
   "accessibility": {
@@ -7083,6 +7095,10 @@
       "saved_sheets": {
         "title": "Your spreadsheets are kept for re-use",
         "body": "Every sheet you import is kept privately for 30 days. Import it again, replace it or delete it from the import page."
+      },
+      "pay_text": {
+        "title": "One clear \"how to pay\"",
+        "body": "Payment emails and reminders now list your ways to pay. If you wrote payment instructions in two places, Settings asks once which clients should see."
       }
     }
   },
