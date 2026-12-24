@@ -10,8 +10,8 @@ import { resolveEmailLanguage } from "../resolve-email-language.ts";
  * use (job_payment_requests), so reminders, Owed, Record a payment and receipts just work.
  *
  * Runs for every first payment (all providers, pay-direct and Record a payment go through
- * finalise-payment). Does nothing unless the package takes a deposit at booking and less than
- * the booking's price was paid. Safe to run twice: a booking gets one balance, ever (one the
+ * finalise-payment). Does nothing unless less than the booking's price was paid: a deposit online,
+ * or part of the price recorded by hand, on any package (with or without a deposit at booking). Safe to run twice: a booking gets one balance, ever (one the
  * studio later cancels is not made again).
  */
 export async function ensureBookingBalance(
@@ -32,7 +32,8 @@ export async function ensureBookingBalance(
     .select("name, price_minor, currency, offering_type, booking_deposit, deposit_percent")
     .eq("id", engagement.offering_id)
     .maybeSingle();
-  if (!offering || offering.booking_deposit !== true) return;
+  // Bookings only: a class's first month paid in part stays a month part (enrolment_month_balances).
+  if (!offering || offering.offering_type !== "appointment") return;
   // A project has its quote's deposit and balance already.
   const { data: job } = await service
     .from("job_details")
@@ -50,7 +51,6 @@ export async function ensureBookingBalance(
   // The booking's price after its discounts and any coupon (kept on the engagement), less what
   // was paid: a coupon is never owed again in the rest.
   const { totalMinor, restMinor } = bookingRestMinor({
-    pkg: offering,
     priceMinor: offering.price_minor as number,
     discountRow: engagement,
     hasBookedTime: true,

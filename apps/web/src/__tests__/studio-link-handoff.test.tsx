@@ -18,7 +18,7 @@ const h = vi.hoisted(() => ({
   getSession: vi.fn(),
   signOut: vi.fn(async () => ({ error: null })),
   stopAutoRefresh: vi.fn(async () => {}),
-  user: { id: 'u1', role: ['super_admin'], full_name: 'Miriam T' } as unknown,
+  user: { id: 'u1', role: ['super_admin'], full_name: 'Elra T' } as unknown,
   studios: [] as unknown[],
   handoff: { ok: true } as { ok: boolean; message?: string },
   cleared: vi.fn(),
