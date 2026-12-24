@@ -136,6 +136,10 @@ export function AssistantPanel({ isOpen, onOpen, onClose, exchanges, setExchange
             </p>
             {x.result === null ? (
               <p className="text-sm text-gray-600">{t('assistant.asking')}</p>
+            ) : !x.result.ok && x.result.code === 'passed_on' ? (
+              <p className="text-sm" dir="auto">
+                {t('assistant.errors.passed_on')}
+              </p>
             ) : !x.result.ok ? (
               <p className="text-sm text-red-700" role="alert">
                 {t(`assistant.errors.${x.result.code}`)}
