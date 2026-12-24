@@ -43,24 +43,45 @@ export declare function invoicingOptionsFor(paymentProvider: string): string[];
 export declare const JOB_ONLINE_PAYMENT_PROVIDERS: readonly ["ypay", "grow", "takbull", "mock"];
 export declare function jobOnlinePaymentSupported(paymentProvider: string | null | undefined): boolean;
 /**
- * Where a client is asked to pay: a payment request (/pay link: deposit, balance, booking), or a
- * photo-shop order, which also follows the studio's own photo shop card switch
- * (tenant_photo_shop_settings.card_payments, Settings > Payment > Photo shop).
+ * Where a client is asked to pay: a payment request (/pay link: deposit, balance, booking), a
+ * checkout (classes, bookings), the shop, or a photo-shop order, which also follows the photo
+ * shop's own card setting (tenant_photo_shop_settings.card_payments).
  */
 export type CardPlace = {
     kind: 'request';
 } | {
+    kind: 'checkout';
+} | {
+    kind: 'shop';
+} | {
     kind: 'photo_shop';
     shopCardsOn: boolean | null | undefined;
 };
+/** The studio has a card account to switch on or off: any payment provider but paying at the studio. */
+export declare function studioHasCardAccount(paymentProvider: string | null | undefined): boolean;
+/** What the studio has: its payment provider and its "Card (online)" switch (tenants.takes_cards). */
+export interface StudioCardFacts {
+    paymentProvider: string | null | undefined;
+    /** Settings > Online payments > "Card (online)". Absent (not read): on, as before the switch. */
+    takesCards?: boolean | null;
+}
 /**
- * The one answer to "can this studio take a card here?". Every screen that offers card
- * (photo shop, the order's payment page, its order list, /pay) and the server that makes the
- * charge use it, so card is never offered where the studio has it off (24 Dec 2026: a photo
- * order offered "Pay by card instead" while the studio's photo shop had card off).
+ * The one answer to "can this studio take a card here?". Every screen that offers card and the
+ * server that makes the charge use it, so card is never offered where the studio has it off
+ * (24 Dec 2026: a photo order offered "Pay by card instead" with card off in the photo shop).
+ *  - the studio's "Card (online)" switch is on (one switch for the whole studio, owner 24 Dec);
+ *  - its provider settles the payment online (JOB_ONLINE_PAYMENT_PROVIDERS);
+ *  - in the photo shop, the photo shop's own card setting is on too (it only counts while the
+ *    studio switch is on, so the two can never disagree).
  * No: the client pays the studio directly (Bit, bank transfer, cash, cheque), never a dead end.
  */
-export declare function cardPaymentOffered(paymentProvider: string | null | undefined, place?: CardPlace): boolean;
+export declare function cardPaymentOffered(studio: StudioCardFacts, place?: CardPlace): boolean;
+/**
+ * The studio has no way at all to be paid that a client can act on: card is off (or not set
+ * up) and none of Bit, bank transfer, cash or cheque is on. Clients then only see "Please pay
+ * the studio directly", so the studio is asked, politely, to add one (owner yes, 24 Dec 2026).
+ */
+export declare function studioHasNoWayToBePaid(studio: StudioCardFacts, payDirectWaysOn: number): boolean;
 /**
  * Rule for changing the payment provider (owner decisions), enforced by the tenants trigger
  * (…_block_payment_provider_switch.sql, loosened by …_provider_switch_until_first_payment.sql):
