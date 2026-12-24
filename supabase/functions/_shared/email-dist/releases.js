@@ -79,6 +79,9 @@ export const RELEASES = [
     // OpalSwift") and screenshots are saved on the payment. On for every studio at once, because the
     // email worker and the backend were deployed first (release #268, then deploy-lead-email).
     { id: 'email_reply_screenshots', liveOn: '2026-12-24', needsAction: true, gated: false },
+    // Send receipt by email or WhatsApp, or make it now and send it later, never twice (owner, 24 Dec 2026).
+    // Nothing studios rely on goes away: receipts for recorded payments still go out on their own.
+    { id: 'receipt_send_later', liveOn: '2026-12-24' },
 ];
 /** OpalSwift's own studio always gets new features early (owner, 16 Dec 2026). */
 export const ALWAYS_EARLY_SUBDOMAINS = new Set(['hq']);

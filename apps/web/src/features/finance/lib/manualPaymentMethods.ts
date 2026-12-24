@@ -1,14 +1,14 @@
 import { MANUAL_PAYMENT_METHODS, type ManualPaymentMethod } from '@shared/paymentMethods';
+import { BUNDLED_ONLY_INVOICING, NO_DOCUMENTS_YET_INVOICING } from '@shared/documentRoute';
 
 /**
- * Invoicing services that issue documents only with their own card charges (as
- * supabase/functions/_shared/enqueue-document.ts BUNDLED_ONLY_INVOICING): a payment recorded in
- * OpalSwift gets no receipt from them.
+ * Invoicing services that issue documents only with their own card charges: a payment recorded
+ * in OpalSwift gets no receipt from them. The list is kept once, in @shared/documentRoute.
  */
-export const RECEIPT_WITH_OWN_CHARGES_ONLY = ['grow', 'icount', 'invoice4u'] as const;
+export const RECEIPT_WITH_OWN_CHARGES_ONLY = BUNDLED_ONLY_INVOICING;
 
-/** Unfinished invoicing services: no documents from OpalSwift yet (enqueue-document.ts NO_DOCUMENTS_YET_INVOICING). */
-export const NO_DOCUMENTS_YET = ['tranzila', 'yesh'] as const;
+/** Unfinished invoicing services: no documents from OpalSwift yet (@shared/documentRoute). */
+export const NO_DOCUMENTS_YET = NO_DOCUMENTS_YET_INVOICING;
 
 export function invoicingReceiptsRecordedPayments(invoicingProvider: string | null | undefined): boolean {
   const slug = invoicingProvider ?? '';

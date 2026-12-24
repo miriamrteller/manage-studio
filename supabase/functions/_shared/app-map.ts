@@ -1634,7 +1634,6 @@ export const APP_PAGES: Record<string, AppPage> = {
     "en": [
      "That class is no longer on your class list. Please choose again.",
      "Could not send. Please try again.",
-     "Sent to ….",
      "Hello …,",
      "Send the form to someone",
      "We email this person a link to your form from your studio; replies go to you. It does not sign them up for anything.",
@@ -1650,7 +1649,6 @@ export const APP_PAGES: Record<string, AppPage> = {
     "he": [
      "החוג הזה כבר לא ברשימת החוגים. צריך לבחור שוב.",
      "השליחה לא הצליחה. נסו שוב.",
-     "נשלח אל ….",
      "שלום …,",
      "שליחת הטופס למישהו",
      "נשלח לאדם הזה במייל קישור לטופס שלכם, מהסטודיו; תשובות יגיעו אליכם. זה לא רושם אותו לשום דבר.",
@@ -2960,8 +2958,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "Create a billing account to link students and track payments.",
      "Account Holder Name",
      "Business name (for invoices)",
-     "Unnamed payer",
-     "View"
+     "Unnamed payer"
     ],
     "he": [
      "לא פעיל",
@@ -2976,8 +2973,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "צרו חשבון תשלום כדי לקשר תלמידים ולעקוב אחרי תשלומים.",
      "שם בעל החשבון",
      "שם העסק (לחשבוניות)",
-     "משלם ללא שם",
-     "צפייה"
+     "משלם ללא שם"
     ]
    },
    {
@@ -3421,6 +3417,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "Choose (sheet says “…”)",
      "Email for the receipt",
      "Send receipt",
+     "Or make the receipt now and send it later",
      "Receipt …",
      "receipt on its way",
      "receipt …",
@@ -3447,6 +3444,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "לבחור (בגיליון כתוב „…”)",
      "מייל לשליחת הקבלה",
      "שליחת קבלה",
+     "או להפיק את הקבלה עכשיו ולשלוח אחר כך",
      "קבלה …",
      "הקבלה בדרך",
      "הלקוח של …",
@@ -3487,6 +3485,44 @@ export const APP_PAGES: Record<string, AppPage> = {
      "סכום",
      "לא לייבא אותה",
      "בחרו בבקשה"
+    ]
+   },
+   {
+    "part": "Payment receipt box",
+    "shared": true,
+    "en": [
+     "Making the receipt. It goes to … as soon as it's ready.",
+     "The receipt is still being made. Could you press Send receipt again in a moment?",
+     "Hello, here is your receipt … from …: …",
+     "Something went wrong. Could you try again in a minute?",
+     "Client's email",
+     "By email",
+     "By WhatsApp",
+     "… needs the client's email to make a receipt. Could you add it here? We'll save it on the client too.",
+     "Making the receipt…",
+     "… didn't answer in time, so we don't know yet if the receipt was made. We won't try again on our own, so there's never a second one. Could you look in … and te…",
+     "It's in …",
+     "It's not there, try again",
+     "This receipt is in …. You can send it from there.",
+     "not sent yet",
+     "Send again"
+    ],
+    "he": [
+     "מפיקים את הקבלה. היא תישלח אל … ברגע שתהיה מוכנה.",
+     "הקבלה עדיין בהפקה. אפשר ללחוץ שוב על \"שליחת קבלה\" בעוד רגע?",
+     "שלום, זו הקבלה שלך (…) מ־…: …",
+     "משהו השתבש. אפשר לנסות שוב בעוד דקה?",
+     "המייל של הלקוח",
+     "במייל",
+     "בוואטסאפ",
+     "כדי להפיק קבלה, … צריכה את המייל של הלקוח. אפשר להוסיף אותו כאן? נשמור אותו גם אצל הלקוח.",
+     "מפיקים את הקבלה…",
+     "… לא ענתה בזמן, ולכן עוד לא ידוע אם הקבלה הופקה. לא ננסה שוב לבד, כדי שלא תהיה קבלה כפולה. אפשר להציץ ב־… ולספר לנו?",
+     "היא מופיעה ב־…",
+     "היא לא שם, לנסות שוב",
+     "הקבלה הזו נמצאת ב־…. אפשר לשלוח אותה משם.",
+     "עוד לא נשלחה",
+     "שליחה שוב"
     ]
    }
   ]
@@ -3837,8 +3873,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "Total",
      "Document",
      "Enrolment",
-     "Family payment",
-     "View"
+     "Family payment"
     ],
     "he": [
      "יומן תשלומים",
@@ -3846,8 +3881,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "סה״כ",
      "מסמך",
      "הרשמה",
-     "תשלום משפחה",
-     "צפייה"
+     "תשלום משפחה"
     ]
    },
    {
@@ -4074,6 +4108,48 @@ export const APP_PAGES: Record<string, AppPage> = {
     ],
     "he": [
      "מסמך שהפיק …"
+    ]
+   },
+   {
+    "part": "Payment receipt box",
+    "shared": true,
+    "en": [
+     "Making the receipt. It goes to … as soon as it's ready.",
+     "The receipt is still being made. Could you press Send receipt again in a moment?",
+     "Hello, here is your receipt … from …: …",
+     "Something went wrong. Could you try again in a minute?",
+     "Client's email",
+     "Send receipt",
+     "By WhatsApp",
+     "Or make the receipt now and send it later",
+     "… needs the client's email to make a receipt. Could you add it here? We'll save it on the client too.",
+     "Making the receipt…",
+     "… didn't answer in time, so we don't know yet if the receipt was made. We won't try again on our own, so there's never a second one. Could you look in … and te…",
+     "It's in …",
+     "It's not there, try again",
+     "This receipt is in …. You can send it from there.",
+     "Receipt …",
+     "not sent yet",
+     "Send again"
+    ],
+    "he": [
+     "מפיקים את הקבלה. היא תישלח אל … ברגע שתהיה מוכנה.",
+     "הקבלה עדיין בהפקה. אפשר ללחוץ שוב על \"שליחת קבלה\" בעוד רגע?",
+     "שלום, זו הקבלה שלך (…) מ־…: …",
+     "משהו השתבש. אפשר לנסות שוב בעוד דקה?",
+     "המייל של הלקוח",
+     "שליחת קבלה",
+     "בוואטסאפ",
+     "או להפיק את הקבלה עכשיו ולשלוח אחר כך",
+     "כדי להפיק קבלה, … צריכה את המייל של הלקוח. אפשר להוסיף אותו כאן? נשמור אותו גם אצל הלקוח.",
+     "מפיקים את הקבלה…",
+     "… לא ענתה בזמן, ולכן עוד לא ידוע אם הקבלה הופקה. לא ננסה שוב לבד, כדי שלא תהיה קבלה כפולה. אפשר להציץ ב־… ולספר לנו?",
+     "היא מופיעה ב־…",
+     "היא לא שם, לנסות שוב",
+     "הקבלה הזו נמצאת ב־…. אפשר לשלוח אותה משם.",
+     "קבלה …",
+     "עוד לא נשלחה",
+     "שליחה שוב"
     ]
    },
    {
@@ -4568,7 +4644,6 @@ export const APP_PAGES: Record<string, AppPage> = {
     "en": [
      "That class is no longer on your class list. Please choose again.",
      "Could not send. Please try again.",
-     "Sent to ….",
      "Hello …,",
      "Send the form to someone",
      "We email this person a link to your form from your studio; replies go to you. It does not sign them up for anything.",
@@ -4584,7 +4659,6 @@ export const APP_PAGES: Record<string, AppPage> = {
     "he": [
      "החוג הזה כבר לא ברשימת החוגים. צריך לבחור שוב.",
      "השליחה לא הצליחה. נסו שוב.",
-     "נשלח אל ….",
      "שלום …,",
      "שליחת הטופס למישהו",
      "נשלח לאדם הזה במייל קישור לטופס שלכם, מהסטודיו; תשובות יגיעו אליכם. זה לא רושם אותו לשום דבר.",
@@ -5212,7 +5286,6 @@ export const APP_PAGES: Record<string, AppPage> = {
     "en": [
      "That class is no longer on your class list. Please choose again.",
      "Could not send. Please try again.",
-     "Sent to ….",
      "Hello …,",
      "Send the form to someone",
      "We email this person a link to your form from your studio; replies go to you. It does not sign them up for anything.",
@@ -5228,7 +5301,6 @@ export const APP_PAGES: Record<string, AppPage> = {
     "he": [
      "החוג הזה כבר לא ברשימת החוגים. צריך לבחור שוב.",
      "השליחה לא הצליחה. נסו שוב.",
-     "נשלח אל ….",
      "שלום …,",
      "שליחת הטופס למישהו",
      "נשלח לאדם הזה במייל קישור לטופס שלכם, מהסטודיו; תשובות יגיעו אליכם. זה לא רושם אותו לשום דבר.",
@@ -5416,7 +5488,6 @@ export const APP_PAGES: Record<string, AppPage> = {
     "en": [
      "That class is no longer on your class list. Please choose again.",
      "Could not send. Please try again.",
-     "Sent to ….",
      "Hello …,",
      "Send the form to someone",
      "We email this person a link to your form from your studio; replies go to you. It does not sign them up for anything.",
@@ -5432,7 +5503,6 @@ export const APP_PAGES: Record<string, AppPage> = {
     "he": [
      "החוג הזה כבר לא ברשימת החוגים. צריך לבחור שוב.",
      "השליחה לא הצליחה. נסו שוב.",
-     "נשלח אל ….",
      "שלום …,",
      "שליחת הטופס למישהו",
      "נשלח לאדם הזה במייל קישור לטופס שלכם, מהסטודיו; תשובות יגיעו אליכם. זה לא רושם אותו לשום דבר.",
@@ -6212,6 +6282,50 @@ export const APP_PAGES: Record<string, AppPage> = {
      "סיבה (לא חובה)",
      "רישום החזר",
      "ביצוע החזר"
+    ]
+   },
+   {
+    "part": "Payment receipt box",
+    "shared": true,
+    "en": [
+     "Making the receipt. It goes to … as soon as it's ready.",
+     "The receipt is still being made. Could you press Send receipt again in a moment?",
+     "Hello, here is your receipt … from …: …",
+     "Something went wrong. Could you try again in a minute?",
+     "Client's email",
+     "Send receipt",
+     "By email",
+     "By WhatsApp",
+     "Or make the receipt now and send it later",
+     "… needs the client's email to make a receipt. Could you add it here? We'll save it on the client too.",
+     "Making the receipt…",
+     "… didn't answer in time, so we don't know yet if the receipt was made. We won't try again on our own, so there's never a second one. Could you look in … and te…",
+     "It's in …",
+     "It's not there, try again",
+     "This receipt is in …. You can send it from there.",
+     "Receipt …",
+     "not sent yet",
+     "Send again"
+    ],
+    "he": [
+     "מפיקים את הקבלה. היא תישלח אל … ברגע שתהיה מוכנה.",
+     "הקבלה עדיין בהפקה. אפשר ללחוץ שוב על \"שליחת קבלה\" בעוד רגע?",
+     "שלום, זו הקבלה שלך (…) מ־…: …",
+     "משהו השתבש. אפשר לנסות שוב בעוד דקה?",
+     "המייל של הלקוח",
+     "שליחת קבלה",
+     "במייל",
+     "בוואטסאפ",
+     "או להפיק את הקבלה עכשיו ולשלוח אחר כך",
+     "כדי להפיק קבלה, … צריכה את המייל של הלקוח. אפשר להוסיף אותו כאן? נשמור אותו גם אצל הלקוח.",
+     "מפיקים את הקבלה…",
+     "… לא ענתה בזמן, ולכן עוד לא ידוע אם הקבלה הופקה. לא ננסה שוב לבד, כדי שלא תהיה קבלה כפולה. אפשר להציץ ב־… ולספר לנו?",
+     "היא מופיעה ב־…",
+     "היא לא שם, לנסות שוב",
+     "הקבלה הזו נמצאת ב־…. אפשר לשלוח אותה משם.",
+     "קבלה …",
+     "עוד לא נשלחה",
+     "שליחה שוב"
     ]
    },
    {
@@ -7125,7 +7239,6 @@ export const APP_PAGES: Record<string, AppPage> = {
     "shared": true,
     "en": [
      "That class is no longer on your class list. Please choose again.",
-     "Sent to ….",
      "Hello …,",
      "Send the form to someone",
      "We email this person a link to your form from your studio; replies go to you. It does not sign them up for anything.",
@@ -7141,7 +7254,6 @@ export const APP_PAGES: Record<string, AppPage> = {
     "he": [
      "החוג הזה כבר לא ברשימת החוגים. צריך לבחור שוב.",
      "השליחה לא הצליחה. נסו שוב.",
-     "נשלח אל ….",
      "שלום …,",
      "שליחת הטופס למישהו",
      "נשלח לאדם הזה במייל קישור לטופס שלכם, מהסטודיו; תשובות יגיעו אליכם. זה לא רושם אותו לשום דבר.",
@@ -7447,7 +7559,6 @@ export const APP_PAGES: Record<string, AppPage> = {
      "Contact Email",
      "Contact Phone",
      "Unnamed family",
-     "View",
      "Showing … of …"
     ],
     "he": [
@@ -7461,7 +7572,6 @@ export const APP_PAGES: Record<string, AppPage> = {
      "דוא״ל ליצירת קשר",
      "טלפון ליצירת קשר",
      "משפחה ללא שם",
-     "צפייה",
      "מציג … מתוך …"
     ]
    },
@@ -7959,15 +8069,6 @@ export const APP_PAGES: Record<string, AppPage> = {
      "תוכן ההודעה מוסתר מטעמי אבטחה (קודים חד-פעמיים).",
      "טקסט ההודעה המלא לא נשמר עבור התראה זו.",
      "סיבת כשלון"
-    ]
-   },
-   {
-    "part": "Notification log table",
-    "en": [
-     "View"
-    ],
-    "he": [
-     "צפייה"
     ]
    },
    {
@@ -8885,6 +8986,48 @@ export const APP_PAGES: Record<string, AppPage> = {
     ]
    },
    {
+    "part": "Payment receipt box",
+    "shared": true,
+    "en": [
+     "Making the receipt. It goes to … as soon as it's ready.",
+     "The receipt is still being made. Could you press Send receipt again in a moment?",
+     "Hello, here is your receipt … from …: …",
+     "Something went wrong. Could you try again in a minute?",
+     "Client's email",
+     "Send receipt",
+     "By email",
+     "By WhatsApp",
+     "Or make the receipt now and send it later",
+     "… needs the client's email to make a receipt. Could you add it here? We'll save it on the client too.",
+     "Making the receipt…",
+     "… didn't answer in time, so we don't know yet if the receipt was made. We won't try again on our own, so there's never a second one. Could you look in … and te…",
+     "It's in …",
+     "It's not there, try again",
+     "This receipt is in …. You can send it from there.",
+     "not sent yet",
+     "Send again"
+    ],
+    "he": [
+     "מפיקים את הקבלה. היא תישלח אל … ברגע שתהיה מוכנה.",
+     "הקבלה עדיין בהפקה. אפשר ללחוץ שוב על \"שליחת קבלה\" בעוד רגע?",
+     "שלום, זו הקבלה שלך (…) מ־…: …",
+     "משהו השתבש. אפשר לנסות שוב בעוד דקה?",
+     "המייל של הלקוח",
+     "שליחת קבלה",
+     "במייל",
+     "בוואטסאפ",
+     "או להפיק את הקבלה עכשיו ולשלוח אחר כך",
+     "כדי להפיק קבלה, … צריכה את המייל של הלקוח. אפשר להוסיף אותו כאן? נשמור אותו גם אצל הלקוח.",
+     "מפיקים את הקבלה…",
+     "… לא ענתה בזמן, ולכן עוד לא ידוע אם הקבלה הופקה. לא ננסה שוב לבד, כדי שלא תהיה קבלה כפולה. אפשר להציץ ב־… ולספר לנו?",
+     "היא מופיעה ב־…",
+     "היא לא שם, לנסות שוב",
+     "הקבלה הזו נמצאת ב־…. אפשר לשלוח אותה משם.",
+     "עוד לא נשלחה",
+     "שליחה שוב"
+    ]
+   },
+   {
     "part": "Refund amount choice",
     "en": [
      "A credit note will be issued for this refund.",
@@ -9614,7 +9757,6 @@ export const APP_PAGES: Record<string, AppPage> = {
      "Edit the text",
      "Tip: edit the text here instead of uploading a PDF, so your studio details stay up to date.",
      "Back to the template",
-     "View",
      "Your lawyer's text",
      "It starts from your current draft: edit it, or paste the reviewed text. Headings can start with #, and bold text is written **like this**.",
      "Highlighted items are your studio details. They come from Settings → Legal and update automatically; you can move or delete them, but not retype them.",
@@ -9641,7 +9783,6 @@ export const APP_PAGES: Record<string, AppPage> = {
      "עריכת הטקסט",
      "טיפ: עדיף לערוך כאן את הטקסט במקום להעלות PDF, כך פרטי הסטודיו יישארו מעודכנים.",
      "חזרה לתבנית",
-     "צפייה",
      "הטקסט של עורך/ת הדין",
      "הטקסט מתחיל מהטיוטה הנוכחית: ערכו אותו או הדביקו את הטקסט שנבדק. כותרת אפשר להתחיל ב-#, וטקסט מודגש כותבים **כך**.",
      "הפריטים המודגשים הם פרטי הסטודיו. הם נלקחים מהגדרות ← משפטי ומתעדכנים אוטומטית; אפשר להזיז או למחוק אותם, אבל לא להקליד אותם מחדש.",
@@ -15706,6 +15847,22 @@ export const APP_PAGES: Record<string, AppPage> = {
     ],
     "he": [
      "אנו משתמשים בפרטים שלכם רק לטיפול בפנייה ובהרשמה."
+    ]
+   }
+  ]
+ },
+ "/receipt": {
+  "kind": "client",
+  "parts": [
+   {
+    "part": "Receipt link page",
+    "en": [
+     "This receipt link doesn't open any more. Please ask the studio to send it again.",
+     "Opening your receipt…"
+    ],
+    "he": [
+     "הקישור לקבלה כבר לא נפתח. אפשר לבקש מהעסק לשלוח אותו שוב.",
+     "פותחים את הקבלה…"
     ]
    }
   ]

@@ -4338,6 +4338,9 @@ export type Database = {
                     description: string | null;
                     document_name: string | null;
                     document_pdf_path: string | null;
+                    document_send_after_issue: boolean;
+                    document_sent_at: string | null;
+                    document_sent_via: string | null;
                     document_stored_at: string | null;
                     document_type: string | null;
                     engagement_id: string | null;
@@ -4360,6 +4363,7 @@ export type Database = {
                     provider_payment_ref: string | null;
                     provider_transaction_id: string | null;
                     provider_transaction_token: string | null;
+                    receipt_link_token: string | null;
                     refund_amount_minor: number | null;
                     refunded_at: string | null;
                     refunds_payment_id: string | null;
@@ -4389,6 +4393,9 @@ export type Database = {
                     description?: string | null;
                     document_name?: string | null;
                     document_pdf_path?: string | null;
+                    document_send_after_issue?: boolean;
+                    document_sent_at?: string | null;
+                    document_sent_via?: string | null;
                     document_stored_at?: string | null;
                     document_type?: string | null;
                     engagement_id?: string | null;
@@ -4411,6 +4418,7 @@ export type Database = {
                     provider_payment_ref?: string | null;
                     provider_transaction_id?: string | null;
                     provider_transaction_token?: string | null;
+                    receipt_link_token?: string | null;
                     refund_amount_minor?: number | null;
                     refunded_at?: string | null;
                     refunds_payment_id?: string | null;
@@ -4440,6 +4448,9 @@ export type Database = {
                     description?: string | null;
                     document_name?: string | null;
                     document_pdf_path?: string | null;
+                    document_send_after_issue?: boolean;
+                    document_sent_at?: string | null;
+                    document_sent_via?: string | null;
                     document_stored_at?: string | null;
                     document_type?: string | null;
                     engagement_id?: string | null;
@@ -4462,6 +4473,7 @@ export type Database = {
                     provider_payment_ref?: string | null;
                     provider_transaction_id?: string | null;
                     provider_transaction_token?: string | null;
+                    receipt_link_token?: string | null;
                     refund_amount_minor?: number | null;
                     refunded_at?: string | null;
                     refunds_payment_id?: string | null;
