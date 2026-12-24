@@ -11,7 +11,8 @@
 -- packages/shared/src/payText.ts.
 --
 -- ADDITIVE: one nullable column; no data changes. Studio admins already update their own
--- tenants row (Payment settings), so no new policy or function is needed.
+-- tenants row (Payment settings), so no new policy or function is needed. Reading it needs
+-- the column grant (tenants columns are granted one by one).
 
 ALTER TABLE tenants
   ADD COLUMN IF NOT EXISTS offline_instructions_choice TEXT
@@ -19,3 +20,5 @@ ALTER TABLE tenants
 
 COMMENT ON COLUMN tenants.offline_instructions_choice IS
   'Which "how to pay" text clients see when a studio wrote both: ways (just tenant_pay_ways), both, or NULL (not asked yet, both show). Rule: packages/shared/src/payText.ts.';
+
+GRANT SELECT (offline_instructions_choice) ON TABLE public.tenants TO authenticated;
