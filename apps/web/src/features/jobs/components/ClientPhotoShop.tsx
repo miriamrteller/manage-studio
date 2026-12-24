@@ -675,7 +675,7 @@ function PhotoOptionsPanel({
 
 /** A link that looks like the primary button (an unpaid order's Pay). */
 const PAY_BUTTON =
-  'inline-flex min-h-11 items-center rounded-[var(--radius-button)] bg-primary px-4 py-2 font-medium text-primary-foreground no-underline focus-visible:outline-2 outline-offset-2';
+  'inline-flex min-h-11 items-center rounded-[var(--radius-button)] bg-primary px-4 py-2 font-medium text-on-primary no-underline hover:bg-primary-hover focus-visible:outline-2 outline-offset-2';
 
 function ClientPhotoOrders({
   engagementId,
