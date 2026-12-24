@@ -5,6 +5,7 @@ import { sendEnrolmentPayLink } from "../_shared/enrolment-link-send.ts";
 import { verifyWaiverToken } from "../_shared/waiver-token.ts";
 import { LINK_RESEND_COOLDOWN_MINUTES } from "../_shared/email-dist/linkStopped.js";
 import { withMonitoring } from "../_shared/monitoring.ts";
+import { tenantBaseUrlFor } from "../_shared/tenant-url.ts";
 
 /**
  * The studio sends a place's payment link ("Send link", "Send reminder", "Book and send pay link").
@@ -26,18 +27,6 @@ interface SendAdminEnrolmentLinkBody {
   skipNotificationEmail?: boolean;
 }
 
-const APP_URL = Deno.env.get("APP_URL") ?? "";
-
-function getAppBaseUrl(req: Request): string {
-  if (APP_URL) return APP_URL;
-  const origin = req.headers.get("origin")?.trim();
-  if (!origin) return "";
-  try {
-    return new URL(origin).origin;
-  } catch {
-    return "";
-  }
-}
 
 Deno.serve(withMonitoring("send-admin-enrolment-link", async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: corsHeaders });
@@ -49,7 +38,7 @@ Deno.serve(withMonitoring("send-admin-enrolment-link", async (req) => {
       const token = typeof raw.token === "string" ? raw.token : "";
       if (!token || token.length > 2000) return jsonResponse({ ok: false }, 400);
       // Only the configured app address: never one taken from the caller's request.
-      await resendStoppedLink(createServiceClient(), token, APP_URL);
+      await resendStoppedLink(createServiceClient(), token);
       return jsonResponse({ ok: true });
     }
 
@@ -143,10 +132,8 @@ Deno.serve(withMonitoring("send-admin-enrolment-link", async (req) => {
       return jsonResponse({ error: "overrideReason is required when recipient differs from guardian email" }, 400);
     }
 
-    const appBaseUrl = getAppBaseUrl(req);
-    if (!appBaseUrl) {
-      return jsonResponse({ error: "APP_URL is not configured and request origin is unavailable" }, 500);
-    }
+    // The client's link opens on their studio's own address, never the platform's.
+    const appBaseUrl = await tenantBaseUrlFor(service, tenantId);
     const { paymentUrl, emailSent, emailError } = await sendEnrolmentPayLink(service, {
       tenantId,
       engagement: {
@@ -196,13 +183,13 @@ Deno.serve(withMonitoring("send-admin-enrolment-link", async (req) => {
 async function resendStoppedLink(
   service: ReturnType<typeof createServiceClient>,
   token: string,
-  appBaseUrl: string,
 ): Promise<void> {
-  if (!appBaseUrl) return;
   // Still signed by the studio: an expired link may ask; a made-up one may not.
   const payload = await verifyWaiverToken(service, token, { allowExpired: true });
   if (!payload?.eid || payload.lid) return;
   const tenantId = payload.tid;
+  // The new link opens on the client's own studio address, never the platform's.
+  const appBaseUrl = await tenantBaseUrlFor(service, tenantId);
 
   const { data: engagement } = await service
     .from("engagements")
