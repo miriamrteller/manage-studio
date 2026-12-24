@@ -296,6 +296,16 @@ export const HELP_GUIDES: Record<Language, Record<string, HelpGuide>> = {
         "Open History to see each email sent, who it went to and whether it arrived. Press View for the full email."
       ]
     },
+    "email_words": {
+      "title": "Change the words of an email",
+      "summary": "Most emails have an Edit email text button, right where you send them. Your words are kept for next time.",
+      "steps": [
+        "When you send an email yourself, for example a form link, a trial class or Ask for a payment, press Edit email text before you send.",
+        "Write your own words. The greeting, the details, the button and the link are added for you.",
+        "Your words are saved when you press Send, and used every time you send that email. Use our standard text goes back to ours.",
+        "For the emails sent by themselves, open Students, then the Notifications tab, then Automatic emails, and press Edit email text under the email."
+      ]
+    },
     "business_details": {
       "title": "What clients see of your business details",
       "summary": "Your business phone, address and email are public once your legal pages are published.",
@@ -601,6 +611,16 @@ export const HELP_GUIDES: Record<Language, Record<string, HelpGuide>> = {
         "בהיסטוריה רואים כל מייל שנשלח, למי ואם הגיע. לחיצה על צפייה מציגה את המייל המלא."
       ]
     },
+    "email_words": {
+      "title": "שינוי המילים במייל",
+      "summary": "ברוב המיילים יש כפתור עריכת טקסט האימייל, בדיוק במקום שבו שולחים. המילים שלכם נשמרות לפעם הבאה.",
+      "steps": [
+        "כששולחים מייל בעצמכם, למשל קישור לטופס, שיעור ניסיון או בקשת תשלום, לחצו על עריכת טקסט האימייל לפני השליחה.",
+        "כתבו את המילים שלכם. הפתיחה, הפרטים, הכפתור והקישור מתווספים לבד.",
+        "המילים נשמרות כשלוחצים על שליחה, ומשמשות בכל פעם ששולחים את המייל הזה. חזרה לטקסט הרגיל שלנו מחזירה את הנוסח שלנו.",
+        "במיילים שנשלחים לבד, פתחו את תלמידים, אחר כך את הלשונית התראות, ואז מיילים אוטומטיים, ולחצו על עריכת טקסט האימייל מתחת למייל."
+      ]
+    },
     "business_details": {
       "title": "מה הלקוחות רואים מפרטי העסק",
       "summary": "הטלפון, הכתובת והאימייל של העסק גלויים לכולם אחרי שהעמודים המשפטיים מתפרסמים.",
@@ -703,6 +723,9 @@ export const HELP_GUIDE_VERTICALS: Record<string, string[]> = {
     "dance-studio"
   ],
   "notifications": [
+    "dance-studio"
+  ],
+  "email_words": [
     "dance-studio"
   ],
   "business_details": [

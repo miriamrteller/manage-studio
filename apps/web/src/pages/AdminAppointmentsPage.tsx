@@ -75,6 +75,9 @@ export default function AdminAppointmentsPage() {
   const [syncingId, setSyncingId] = useState<string | null>(null);
   // "Record a payment" on a booking waiting for payment (paid directly: cash / transfer / Bit).
   const [recordingId, setRecordingId] = useState<string | null>(null);
+  // What Record payment said for a booking (e.g. "₪350 is still to pay for this booking"): it stays
+  // on the row once the form closes, so a part payment never reads as paid in full.
+  const [recorded, setRecorded] = useState<{ id: string; message: string } | null>(null);
 
   // The same check as the Diary tab in the menu (navigationConfig), so it never dead-ends.
   const canView = hasAnyFeature([
@@ -225,6 +228,11 @@ export default function AdminAppointmentsPage() {
           onClose={closeAppointment}
           onAddToGoogle={addToGoogleCalendar}
         />
+        {recorded?.id === row.id && (
+          <p className="mt-1 text-xs text-muted-foreground" role="status">
+            {recorded.message}
+          </p>
+        )}
         {row.status === 'pending_payment' && recordingId !== row.id && (
           <Button type="button" variant="outline" size="sm" className="mt-1" onClick={() => setRecordingId(row.id)}>
             {t('finance.record_payment.open')}
@@ -241,7 +249,8 @@ export default function AdminAppointmentsPage() {
           engagementId={row.id}
           defaultAmountMinor={row.price_minor ?? undefined}
           currency={currencyOf(row.currency, tenant?.currency)}
-          onRecorded={() => {
+          onRecorded={(message) => {
+            setRecorded({ id: row.id, message });
             setRecordingId(null);
             void queryClient.invalidateQueries({ queryKey: queryKeys.appointments() });
           }}
