@@ -10,7 +10,7 @@ export default function GetLeadsPage() {
   const { leads, isLoading } = useLeads();
   return (
     <div className="space-y-6">
-      <h1 className="text-3xl font-bold">{t('pages.crm.get_leads.title')}</h1>
+      <h1 className="text-3xl font-bold">{t('pages.crm.tabs.get_leads')}</h1>
       {!isLoading && <FirstLeadsChecklist leadCount={leads.length} />}
       <div id="get-leads">
         <GetLeadsPanel showTitle={false} />

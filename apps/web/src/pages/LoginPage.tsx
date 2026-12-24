@@ -8,6 +8,7 @@ import { persistEnrollmentIntent } from '@/lib/enrollment-intent';
 import { INACTIVITY_LIMIT_MINUTES, INACTIVITY_LOGIN_REASON } from '@/lib/inactivity/config';
 import { isPlatformAppHost } from '@/lib/resolveTenantSubdomain';
 import { goToPlatformSignup } from '@/lib/platformSignup';
+import { sessionStore } from '@/lib/browserStorage';
 
 /**
  * LoginPage: Light composition page
@@ -46,7 +47,7 @@ export default function LoginPage() {
 
   useEffect(() => {
     if (resumeKey) {
-      sessionStorage.setItem('enrolmentResumeKey', resumeKey);
+      sessionStore.setItem('enrolmentResumeKey', resumeKey);
     }
   }, [resumeKey]);
 
