@@ -32,12 +32,12 @@ for (const r of problems) {
   g.langs.add(r.lang); g.journeys.add(r.journey); byKey.set(key, g);
 }
 for (const g of byKey.values()) {
-  lines.push(`PROBLEM ${g.kind}/${g.studio} ${g.path} -> ${g.finalPath} [${[...g.langs].join('+')}] (${[...g.journeys].join(', ')}): ${g.problems.join('; ')} | h: ${g.headings.join(' / ')} | b: ${g.buttons.join(' / ')}`);
+  lines.push(`PROBLEM ${g.kind}/${g.studio} ${g.path} -> ${g.finalPath} [${[...g.langs].join('+')}] (${[...g.journeys].join(', ')}): ${g.problems.join('; ')} | h: ${g.headings.join(' / ')} | t: ${g.text ?? ''}`);
 }
 // Then every screen in brief, so what worked is on record too.
 for (const r of rows) {
   if (r.problems.length) continue;
-  lines.push(`ok ${r.kind}/${r.studio} ${r.lang} ${r.journey} ${r.path} -> ${r.finalPath} ${Math.round(r.ms / 100) / 10}s | h: ${r.headings.join(' / ')} | b: ${r.buttons.slice(0, 5).join(' / ')}${r.consoleErrors.length ? ` | console: ${r.consoleErrors.join(' / ')}` : ''}`);
+  lines.push(`ok ${r.kind}/${r.studio} ${r.lang} ${r.journey} ${r.path} -> ${r.finalPath} ${Math.round(r.ms / 100) / 10}s | h: ${r.headings.join(' / ')} | t: ${r.text ?? ''}${r.consoleErrors.length ? ` | console: ${r.consoleErrors.join(' / ')}` : ''}`);
 }
 
 // Pack lines into chunks of at most ~3500 characters, 10 per part.

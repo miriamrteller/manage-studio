@@ -32,7 +32,7 @@ export const JOURNEY_ROUTES: Record<string, JourneyRoute> = {
   inquire: { walk: ['/inquire'] },
   'f/:slug': { walk: ['/f/not-a-real-form'] },
   'quote/:token': { walk: ['/quote/not-a-real-link'] },
-  'legal/:doc': { walk: ['/legal/privacy', '/legal/terms'] },
+  'legal/:doc': { walk: ['/legal/studio-privacy', '/legal/enrolment-terms', '/legal/opalswift-privacy'] },
   'unsubscribe/:token': { notWalked: 'opening a real one changes what the client receives' },
   dashboard: { walk: ['/dashboard'] },
   'dashboard/portal': { walk: ['/dashboard/portal'] },

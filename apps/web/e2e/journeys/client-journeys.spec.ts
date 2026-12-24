@@ -33,7 +33,7 @@ const CLIENT_PATHS = WALKED_PATHS;
 const UNSAFE_LINK = /(logout|sign-?out|unsubscribe|delete|cancel|confirm|\/pay\/|token=|#t=|mailto:|tel:|wa\.me|whatsapp)/i;
 
 const CRASH = [/This screen stopped working/i, /המסך הזה הפסיק לעבוד/];
-const NOT_FOUND = [/This page doesn't exist/i, /הדף הזה לא קיים/];
+const NOT_FOUND = [/This page doesn't exist/i, /הדף הזה לא קיים/, /^Page not found$/m, /^הדף לא נמצא$/m];
 const LOADING_ONLY = /^(loading\.*|טוען\.*|…|\.\.\.)$/i;
 const RAW_KEY = /(?<![\w./@-])[a-z][a-z0-9_]*(?:\.[a-z0-9_]+){2,}(?![\w/@-])/g;
 
@@ -132,6 +132,7 @@ async function inspect(page: Page, lang: 'en' | 'he') {
 }
 
 async function visit(page: Page, site: Site, path: string, lang: 'en' | 'he', journey: string, w: Watch, opts: { maxMs?: number } = {}) {
+  await page.goto('about:blank').catch(() => {});
   w.consoleErrors.length = 0; w.pageErrors.length = 0; w.badResponses.length = 0;
   let navError = '';
   const resp = await page.goto(site.url(path), { waitUntil: 'domcontentloaded' }).catch((e) => { navError = String(e.message).slice(0, 160); return null; });
@@ -154,12 +155,15 @@ async function report(page: Page, site: Site, path: string, lang: 'en' | 'he', j
   if (i?.wrongLanguage) problems.push(`mostly ${lang === 'he' ? 'English on the Hebrew' : 'Hebrew on the English'} screen`);
   if (lang === 'he' && i && i.dir !== 'rtl') problems.push(`direction ${i.dir || 'ltr'} on Hebrew`);
   if (w.pageErrors.length) problems.push(`script errors: ${[...new Set(w.pageErrors)].slice(0, 2).join(' | ')}`);
-  const bad = [...new Set(w.badResponses.filter((r) => !/sentry|google-analytics|favicon|clarity|posthog/i.test(r)))];
+  // Turnstile's own 401 is how its challenge works; an invented link is meant to be refused.
+  const bad = [...new Set(w.badResponses.filter((r) => !/sentry|google-analytics|favicon|clarity|posthog|challenges\.cloudflare\.com/i.test(r))
+    .filter((r) => !(path.includes('not-a-real') && /^4\d\d POST .*\/functions\/v1\//.test(r))))];
   if (bad.length) problems.push(`failed requests: ${bad.slice(0, 3).join(' | ')}`);
   record({
     kind: site.kind, studio: site.kind === 'live' ? site.studio : site.studio, lang, journey, path, finalPath,
     ms: s.ms, problems,
     headings: (i?.headings ?? []).map(mask), buttons: (i?.buttons ?? []).map(mask),
+    text: mask(body.replace(/\s+/g, ' ').trim()).slice(0, 220),
     smallTargets: i?.smallTargets ?? 0, consoleErrors: [...new Set(w.consoleErrors)].slice(0, 2).map(mask),
   });
   return { body, finalPath, problems };
@@ -233,16 +237,34 @@ for (const site of sites) {
     });
 
     if (site.kind === 'dev') {
+      for (const [journey, start] of [['enquiry form', '/inquire'], ['booking or package to the pay step', '/book'], ['class enrolment to the pay step', '/classes'], ['free trial', '/trial'], ['sign up', '/signup']] as const) {
+        test(`new client: ${journey}`, async ({ page, context }, info) => {
+          const lang = langOf(info);
+          await prepare(context, lang);
+          const w = watch(page);
+          const first = await visit(page, site, start, lang, journey, w);
+          if (first.finalPath !== start) return; // this studio doesn't offer it
+          await goForward(page, site, lang, journey, w);
+        });
+      }
+
       test('client signs in with password and opens own page', async ({ page, context }, info) => {
         test.skip(!DEV_PASSWORD, 'no dev password given');
+        // One login can't be in two languages at the same moment, so each studio's client is
+        // walked in one language, alternating, and both languages are covered across studios.
         const lang = langOf(info);
+        test.skip(lang !== (DEV_STUDIOS.indexOf(site.studio) % 2 === 0 ? 'he' : 'en'), 'this studio is walked signed in the other language');
         await prepare(context, lang);
         const w = watch(page);
         const email = site.studio === 'creativeballet' ? 'parent@ballet.test' : `client@${devClientDomain(site.studio)}.test`;
         await visit(page, site, '/login', lang, 'sign in: login page', w);
         await signInWithPassword(page, email, DEV_PASSWORD);
         w.consoleErrors.length = 0; w.pageErrors.length = 0; w.badResponses.length = 0;
+        const t0 = Date.now();
+        await page.waitForURL((u) => !u.pathname.startsWith('/login'), { timeout: 25_000 }).catch(() => {});
         const s = await settle(page, 25_000);
+        s.ms += Date.now() - t0;
+        if (new URL(page.url()).pathname.startsWith('/login')) s.stuck = true;
         await report(page, site, '/login → after sign-in', lang, 'sign in: after', w, s);
         for (const path of ['/dashboard', '/dashboard/portal', '/dashboard/portal?tab=details', '/book', '/classes', '/shop']) {
           await visit(page, site, path, lang, 'signed in', w);
@@ -252,6 +274,83 @@ for (const site of sites) {
       });
     }
   });
+}
+
+/** Forward buttons a client presses, in EN and HE. */
+const FORWARD = /^(continue|next|book|request|send|submit|enrol|enroll|sign up|create( my)? account|get started|choose|select|reserve|book now|המשך|הבא|הזמנ|שליחה|שלח|הרשמ|יצירת חשבון|בחירה|בחר|לקביעת)/i;
+/** Where a journey stops: the step that would take or ask for money. */
+const PAY = /(^|\s)(pay|pay now|go to payment|לתשלום|תשלום|שלם)(\s|$|₪)/i;
+
+/**
+ * Goes forward through a dev journey the way a client would: fills what is empty with
+ * test values, ticks what must be ticked, presses the main forward button, up to `max`
+ * screens. Stops in front of anything that pays, or on a card page. Every screen is recorded.
+ */
+async function goForward(page: Page, site: Site, lang: 'en' | 'he', journey: string, w: Watch, max = 8) {
+  const stamp = `${Date.now().toString(36)}${Math.floor(Math.random() * 1e4)}`;
+  for (let step = 1; step <= max; step++) {
+    const here = new URL(page.url());
+    if (/takbull|ypay|upay|grow|meshulam|stripe|paypal/i.test(here.host) || await page.locator('iframe[src*="takbull"], iframe[src*="ypay"], iframe[src*="upay"], input[autocomplete="cc-number"]').count()) {
+      record({ kind: site.kind, studio: site.studio, lang, journey, path: `step ${step}`, finalPath: here.pathname, ms: 0, problems: [], headings: ['card page reached (stopped)'], buttons: [], text: '', smallTargets: 0, consoleErrors: [] });
+      return 'card page';
+    }
+    await fillEmpty(page, stamp);
+    const buttons = page.locator('button:visible, a[role="button"]:visible, input[type="submit"]:visible');
+    const n = await buttons.count();
+    let pay = false; let target: ReturnType<typeof buttons.nth> | null = null;
+    for (let k = n - 1; k >= 0; k--) {
+      const b = buttons.nth(k);
+      const label = ((await b.innerText().catch(() => '')) || (await b.getAttribute('value').catch(() => '')) || '').trim();
+      if (!label || (await b.isDisabled().catch(() => false))) continue;
+      if (PAY.test(label)) { pay = true; break; }
+      if (FORWARD.test(label)) { target = b; break; }
+    }
+    if (pay) {
+      await report(page, site, `step ${step} (Pay button reached, not pressed)`, lang, journey, w, { ms: 0, stuck: false });
+      return 'pay button';
+    }
+    if (!target) {
+      // A card or list to pick from: press the first offer-like link on screen.
+      const pick = page.locator('main a[href*="/book/"]:visible, main a[href*="enrol"]:visible, main [role="radio"]:visible, main button[aria-pressed="false"]:visible').first();
+      if (await pick.count()) target = pick; else {
+        await report(page, site, `step ${step} (no way forward found)`, lang, journey, w, { ms: 0, stuck: false });
+        return 'stopped';
+      }
+    }
+    w.consoleErrors.length = 0; w.pageErrors.length = 0; w.badResponses.length = 0;
+    await target.click({ timeout: 10_000 }).catch(() => {});
+    const s = await settle(page, 25_000);
+    const r = await report(page, site, `step ${step}`, lang, journey, w, s);
+    if (r.problems.length && step > 1) return 'problem';
+  }
+  return 'max steps';
+}
+
+async function fillEmpty(page: Page, stamp: string) {
+  const fields = page.locator('input:visible, textarea:visible, select:visible');
+  const n = await fields.count();
+  for (let k = 0; k < n; k++) {
+    const f = fields.nth(k);
+    if (await f.isDisabled().catch(() => true)) continue;
+    const tag = await f.evaluate((e) => e.tagName.toLowerCase()).catch(() => '');
+    const type = ((await f.getAttribute('type')) ?? 'text').toLowerCase();
+    if (tag === 'select') {
+      const val = await f.inputValue().catch(() => '');
+      if (!val) await f.selectOption({ index: 1 }).catch(() => {});
+      continue;
+    }
+    if (type === 'checkbox') { if (await f.getAttribute('required') !== null || await f.getAttribute('aria-required') === 'true') await f.check().catch(() => {}); continue; }
+    if (['radio', 'file', 'hidden', 'submit', 'button', 'search', 'password', 'range', 'color'].includes(type)) continue;
+    if ((await f.inputValue().catch(() => 'x')) !== '') continue;
+    const hint = `${await f.getAttribute('name') ?? ''} ${await f.getAttribute('autocomplete') ?? ''} ${await f.getAttribute('aria-label') ?? ''} ${await f.getAttribute('placeholder') ?? ''}`.toLowerCase();
+    let value = 'Journey test';
+    if (type === 'email' || /mail/.test(hint)) value = `journey-${stamp}@journeys.test`;
+    else if (type === 'tel' || /phone|tel|טלפון/.test(hint)) value = '0500000000';
+    else if (type === 'date' || /birth|dob|לידה/.test(hint)) value = '2015-01-01';
+    else if (type === 'number') value = '1';
+    else if (tag === 'textarea') value = 'Journey walk test, please ignore.';
+    await f.fill(value).catch(() => {});
+  }
 }
 
 function devClientDomain(studio: string): string {
