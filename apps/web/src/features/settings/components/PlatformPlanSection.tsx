@@ -15,6 +15,8 @@ import { Link } from 'react-router-dom';
 import { HelpChoice, HelpPartsLater, type HelpChoiceValue } from '@/features/settings/components/PlatformHelpChoice';
 import { isDevSite } from '@/lib/devStudioPicker';
 import { useTenant } from '@/hooks/useTenant';
+import { FEATURES } from '@shared/index';
+import { useHasFeature } from '@/hooks/useHasFeature';
 import { functionInvokeErrorMessage } from '@/lib/parseFunctionInvokeError';
 import { friendlyError } from '@/lib/userError';
 import { queryKeys } from '@/lib/queryKeys';
@@ -55,21 +57,28 @@ function returnState(): 'done' | 'cancelled' | 'changed' | null {
 }
 
 /** Whether a studio sees its plan section (see the comment above). */
-export function showsPlatformPlan(s: MyStudioSubscription | null | undefined, devSite: boolean): boolean {
+export function showsPlatformPlan(
+  s: MyStudioSubscription | null | undefined,
+  devSite: boolean,
+  planTest = false,
+): boolean {
   if (devSite) return true;
-  return PLATFORM_PRICES_LIVE && !!s && (!!s.trial_ends_at || !!s.has_subscription);
+  return (PLATFORM_PRICES_LIVE || planTest) && !!s && (!!s.trial_ends_at || !!s.has_subscription);
 }
 
 export function PlatformPlanSection() {
   const tenant = useTenant();
   const devSite = isDevSite();
+  // Before launch, the platform owner can show the plan to one test studio (₪1 test charges).
+  const { hasFeature } = useHasFeature();
+  const planTest = hasFeature(FEATURES.platform.planTest);
   const [returned] = useState(returnState);
   // Back from the payment page: the notice may land a few seconds later, so ask again for a minute.
   const [polls, setPolls] = useState(returned === 'done' || returned === 'changed' ? 12 : 0);
 
   const sub = useQuery({
     queryKey: queryKeys.myStudioSubscription(tenant?.id),
-    enabled: !!tenant?.id && (devSite || PLATFORM_PRICES_LIVE),
+    enabled: !!tenant?.id && (devSite || PLATFORM_PRICES_LIVE || planTest),
     queryFn: fetchMyStudioSubscription,
     refetchInterval: polls > 0 ? 5000 : false,
   });
@@ -86,7 +95,7 @@ export function PlatformPlanSection() {
     return () => window.clearTimeout(id);
   }, [polls, settled]);
 
-  if (!showsPlatformPlan(s, devSite)) return null;
+  if (!showsPlatformPlan(s, devSite, planTest)) return null;
   return (
     <section className="space-y-4 max-w-lg rounded-lg border border-gray-200 p-4" aria-labelledby="platform-plan-title">
       <PlanTitle />

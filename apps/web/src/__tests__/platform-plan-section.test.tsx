@@ -19,6 +19,7 @@ const h = vi.hoisted(() => ({
 }));
 
 vi.mock('@/hooks/useTenant', () => ({ useTenant: () => ({ id: 't1' }) }));
+vi.mock('@/hooks/useHasFeature', () => ({ useHasFeature: () => ({ hasFeature: () => false }) }));
 vi.mock('@/lib/devStudioPicker', () => ({ isDevSite: () => h.devSite }));
 // The set-up and help tests run with set-up on sale; "set-up off sale" below runs it as it ships.
 vi.mock('@shared/platformPlan', async (orig) => {
@@ -63,6 +64,14 @@ describe('who sees the plan section', () => {
   it('never shows on the live site before prices are live (the studios OpalSwift set up keep what they have)', () => {
     expect(showsPlatformPlan({ ...EMPTY, trial_ends_at: '2027-01-01T00:00:00Z' } as MyStudioSubscription, false)).toBe(false);
     expect(showsPlatformPlan(EMPTY as MyStudioSubscription, true)).toBe(true);
+  });
+
+  it('shows on the live site before launch only for a test studio the platform owner switched on', () => {
+    const trial = { ...EMPTY, trial_ends_at: '2027-01-01T00:00:00Z' } as MyStudioSubscription;
+    expect(showsPlatformPlan(trial, false, true)).toBe(true);
+    expect(showsPlatformPlan(trial, false, false)).toBe(false);
+    // Still needs a trial end or a plan, like every studio once prices are live.
+    expect(showsPlatformPlan(EMPTY as MyStudioSubscription, false, true)).toBe(false);
   });
 });
 
