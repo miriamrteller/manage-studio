@@ -23,6 +23,9 @@ export interface ClientImportResult {
   shoots?: number;
   /** Clients already here who had no email and got the sheet's (absent before 19 Nov 2026). */
   emails_added?: number;
+  /** Clients given "came from" / "who sent them" (absent before 24 Dec 2026). */
+  came_from?: number;
+  referred_by?: number;
   /** Each row's shoot, new or already there (for linking SmugMug galleries). */
   shoot_links?: ShootLink[];
 }
@@ -72,6 +75,8 @@ export function addBatchResult(
     skipped: total.skipped + res.skipped,
     shoots: (total.shoots ?? 0) + (res.shoots ?? 0),
     emails_added: (total.emails_added ?? 0) + (res.emails_added ?? 0),
+    came_from: (total.came_from ?? 0) + (res.came_from ?? 0),
+    referred_by: (total.referred_by ?? 0) + (res.referred_by ?? 0),
     shoot_links: [...(total.shoot_links ?? []), ...links],
   };
 }

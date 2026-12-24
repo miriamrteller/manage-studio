@@ -21,6 +21,30 @@ export function rememberLeadChannel(channel: LeadChannel): void {
   }
 }
 
+const CAME_FROM_KEY = 'leads:last-manual-came-from';
+
+/**
+ * The "came from" choice (cameFromKey) for the last hand-added lead in this browser: one of the
+ * studio's own names or a ready-made channel. Falls back to the last channel.
+ */
+export function lastCameFromKey(): string {
+  try {
+    const saved = window.localStorage.getItem(CAME_FROM_KEY);
+    if (saved && /^(c|s):[\w-]+$/.test(saved)) return saved;
+  } catch {
+    // Storage blocked: fall back.
+  }
+  return `c:${lastLeadChannel()}`;
+}
+
+export function rememberCameFromKey(key: string): void {
+  try {
+    window.localStorage.setItem(CAME_FROM_KEY, key);
+  } catch {
+    // Storage blocked: nothing to remember.
+  }
+}
+
 /** Tomorrow's date (YYYY-MM-DD) in local time. */
 export function tomorrowLocal(now: Date = new Date()): string {
   const d = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1);

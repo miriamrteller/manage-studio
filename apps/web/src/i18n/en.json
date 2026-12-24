@@ -5925,6 +5925,8 @@
       "shoot_name": "Project name",
       "shoot_date": "Project date",
       "shoot_gallery": "SmugMug gallery",
+      "came_from": "Came from",
+      "referred_by": "Who sent them",
       "skip": "Leave out"
     },
     "check_title": "Check and import",
@@ -5995,6 +5997,16 @@
     "done_galleries_not_found_other": "{{count}} galleries weren't found: choose them on the project",
     "done_galleries_failed_one": "{{count}} gallery couldn't be linked: choose it on the project",
     "done_galleries_failed_other": "{{count}} galleries couldn't be linked: choose them on the project",
+    "preview_came_from_one": "1 client gets where they came from (only where it is still empty)",
+    "preview_came_from_other": "{{count}} clients get where they came from (only where it is still empty)",
+    "preview_new_sources_one": "1 new source is added to your list: {{names}}",
+    "preview_new_sources_other": "{{count}} new sources are added to your list: {{names}}",
+    "import_button_came_from_one": "Add where 1 client came from",
+    "import_button_came_from_other": "Add where {{count}} clients came from",
+    "done_came_from_one": "Where they came from added for 1 client",
+    "done_came_from_other": "Where they came from added for {{count}} clients",
+    "done_referred_by_one": "Who sent them added for 1 client",
+    "done_referred_by_other": "Who sent them added for {{count}} clients",
     "stopped_none": "The connection dropped before your clients were saved, so nothing was saved. Press Import again.",
     "stopped_part_one": "The connection dropped. The first client was saved; from row {{row}} on, nothing was. Press Import again: clients already saved won't be added twice.",
     "stopped_part_other": "The connection dropped. The first {{count}} clients were saved; from row {{row}} on, nothing was. Press Import again: clients already saved won't be added twice.",
@@ -6806,6 +6818,10 @@
       "edit_lead_form": {
         "title": "Edit your enquiry form",
         "body": "Tap Edit form on Lead forms to change any words on the form, the hint in the message box and the Send button, and to put the questions in your own order."
+      },
+      "came_from": {
+        "title": "Where your clients come from",
+        "body": "Your own list of sources, like Networking or Word of mouth, on leads and clients, with who sent them. Leads counts them; the import fills them in."
       }
     }
   },
@@ -7139,5 +7155,38 @@
     "made_not_emailed": "Payment request made, but the email couldn't go. Send them the link below.",
     "after_hint": "It's in Owed to you, and reminders go by themselves.",
     "whatsapp": "Hi, this is {{studio}}. Here is your secure link to pay for {{what}}: {{url}}"
+  },
+  "client_sources": {
+    "came_from": "Came from",
+    "from_label": "Where did they come from?",
+    "not_known": "Not known",
+    "add_new": "+ Add a new one…",
+    "new_name_label": "New source",
+    "new_name_placeholder": "For example: Networking, Word of mouth",
+    "add": "Add",
+    "who_label": "Who sent them? (optional)",
+    "who_client": "{{name}} · client",
+    "who_change": "Change",
+    "who_suggestions": "Clients with this name",
+    "who_typed_hint": "Pick a client above, or keep the name as typed.",
+    "sent_title": "Clients they sent you",
+    "sent_count_one": "1 client came through them",
+    "sent_count_other": "{{count}} clients came through them",
+    "since": "since {{date}}",
+    "settings_title": "Where clients come from",
+    "settings_hint": "Used on leads, clients and the client import. Ours are ready; add your own.",
+    "ready_made": "Ready-made",
+    "ready_made_hint": "Untick one you never use to hide it from the list.",
+    "yours": "Yours",
+    "yours_empty": "None yet. New names on an imported sheet are added here too.",
+    "rename": "Rename",
+    "rename_label": "New name for {{name}}",
+    "hide": "Hide",
+    "show": "Show",
+    "hidden": "hidden",
+    "hide_hint": "Hiding a source keeps it on the leads and clients that already have it.",
+    "counts_title": "Where your leads come from (this year)",
+    "counts_line": "{{source}}: {{count}}",
+    "counts_hint": "Tap one to see those leads."
   }
 }

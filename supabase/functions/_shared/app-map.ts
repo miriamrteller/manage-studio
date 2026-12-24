@@ -1043,6 +1043,36 @@ export const APP_PAGES: Record<string, AppPage> = {
     ]
    },
    {
+    "part": "Came from fields",
+    "en": [
+     "Where did they come from?",
+     "Not known",
+     "+ Add a new one…",
+     "New source",
+     "For example: Networking, Word of mouth"
+    ],
+    "he": [
+     "מאיפה הגיעו?",
+     "לא ידוע",
+     "+ להוסיף חדש…",
+     "מקור חדש",
+     "למשל: נטוורקינג, פה לאוזן"
+    ]
+   },
+   {
+    "part": "Lead source counts",
+    "en": [
+     "Where your leads come from (this year)",
+     "…: …",
+     "Tap one to see those leads."
+    ],
+    "he": [
+     "מאיפה מגיעים הלידים שלך (השנה)",
+     "…: …",
+     "לחיצה מציגה את הלידים האלה."
+    ]
+   },
+   {
     "part": "Convert lead panel",
     "en": [
      "Send quote",
@@ -1518,6 +1548,21 @@ export const APP_PAGES: Record<string, AppPage> = {
      "שליחת ההוראות במייל לאחראי האתר",
      "כתובת האימייל שלו",
      "שליחת ההוראות"
+    ]
+   },
+   {
+    "part": "Who sent them input",
+    "en": [
+     "Who sent them? (optional)",
+     "… · client",
+     "Clients with this name",
+     "Pick a client above, or keep the name as typed."
+    ],
+    "he": [
+     "מי שלח אותם? (לא חובה)",
+     "… · מהלקוחות",
+     "לקוחות בשם הזה",
+     "אפשר לבחור לקוח מהרשימה, או להשאיר את השם כפי שנכתב."
     ]
    },
    {
@@ -4101,6 +4146,36 @@ export const APP_PAGES: Record<string, AppPage> = {
     ]
    },
    {
+    "part": "Came from fields",
+    "en": [
+     "Where did they come from?",
+     "Not known",
+     "+ Add a new one…",
+     "New source",
+     "For example: Networking, Word of mouth"
+    ],
+    "he": [
+     "מאיפה הגיעו?",
+     "לא ידוע",
+     "+ להוסיף חדש…",
+     "מקור חדש",
+     "למשל: נטוורקינג, פה לאוזן"
+    ]
+   },
+   {
+    "part": "Lead source counts",
+    "en": [
+     "Where your leads come from (this year)",
+     "…: …",
+     "Tap one to see those leads."
+    ],
+    "he": [
+     "מאיפה מגיעים הלידים שלך (השנה)",
+     "…: …",
+     "לחיצה מציגה את הלידים האלה."
+    ]
+   },
+   {
     "part": "Convert lead panel",
     "en": [
      "Send quote",
@@ -4364,6 +4439,21 @@ export const APP_PAGES: Record<string, AppPage> = {
      "שליחת ההוראות במייל לאחראי האתר",
      "כתובת האימייל שלו",
      "שליחת ההוראות"
+    ]
+   },
+   {
+    "part": "Who sent them input",
+    "en": [
+     "Who sent them? (optional)",
+     "… · client",
+     "Clients with this name",
+     "Pick a client above, or keep the name as typed."
+    ],
+    "he": [
+     "מי שלח אותם? (לא חובה)",
+     "… · מהלקוחות",
+     "לקוחות בשם הזה",
+     "אפשר לבחור לקוח מהרשימה, או להשאיר את השם כפי שנכתב."
     ]
    },
    {
@@ -5367,6 +5457,41 @@ export const APP_PAGES: Record<string, AppPage> = {
      "לשלוח מייל לכל מי שנרשם בטופס באתר, מיד",
      "נשלח פעם אחת, בשפה שבה מילאו את הטופס. {name} מוחלף בשם הפרטי ו-{studio} בשם הסטודיו. מי שנרשם שוב עם אותו מייל לא יקבל אותו פעמיים."
     ]
+   },
+   {
+    "part": "Client sources settings",
+    "en": [
+     "Where clients come from",
+     "Used on leads, clients and the client import. Ours are ready; add your own.",
+     "Ready-made",
+     "Untick one you never use to hide it from the list.",
+     "Yours",
+     "None yet. New names on an imported sheet are added here too.",
+     "New name for …",
+     "hidden",
+     "Rename",
+     "Show",
+     "Hide",
+     "New source",
+     "For example: Networking, Word of mouth",
+     "Hiding a source keeps it on the leads and clients that already have it."
+    ],
+    "he": [
+     "מאיפה מגיעים לקוחות",
+     "משמש בלידים, בלקוחות ובייבוא לקוחות. שלנו כבר מוכנים, ואפשר להוסיף משלך.",
+     "מוכנים מראש",
+     "אפשר להוריד את הסימון ממה שלא בשימוש, כדי להסתיר אותו מהרשימה.",
+     "שלך",
+     "עדיין אין. שמות חדשים מגיליון שמייבאים נוספים לכאן.",
+     "שם חדש ל…",
+     "מוסתר",
+     "שינוי שם",
+     "הצגה",
+     "הסתרה",
+     "מקור חדש",
+     "למשל: נטוורקינג, פה לאוזן",
+     "מקור מוסתר נשאר בלידים ובלקוחות שכבר משויכים אליו."
+    ]
    }
   ]
  },
@@ -6030,6 +6155,19 @@ export const APP_PAGES: Record<string, AppPage> = {
     ]
    },
    {
+    "part": "Client came from section",
+    "en": [
+     "Came from",
+     "Not known",
+     "Clients they sent you"
+    ],
+    "he": [
+     "הגיעו דרך",
+     "לא ידוע",
+     "לקוחות שהגיעו בהמלצה"
+    ]
+   },
+   {
     "part": "Enrolment class select list",
     "en": [
      "Not eligible for the selected class age range",
@@ -6602,6 +6740,21 @@ export const APP_PAGES: Record<string, AppPage> = {
     ]
    },
    {
+    "part": "Came from fields",
+    "en": [
+     "Where did they come from?",
+     "+ Add a new one…",
+     "New source",
+     "For example: Networking, Word of mouth"
+    ],
+    "he": [
+     "מאיפה הגיעו?",
+     "+ להוסיף חדש…",
+     "מקור חדש",
+     "למשל: נטוורקינג, פה לאוזן"
+    ]
+   },
+   {
     "part": "Offering image storage",
     "shared": true,
     "en": [
@@ -6879,6 +7032,21 @@ export const APP_PAGES: Record<string, AppPage> = {
      "העתקת קישור לחתימה",
      "שלחו קישור מאובטח כדי שההורה יוכל לחתום על הטופס. הקישור מיועד להורה, לא לחשבון המנהל.",
      "כתבו את המילים שלכם. הפתיחה עם השם, החוג, כפתור החתימה, הקישור והתאריך האחרון מתווספים לבד."
+    ]
+   },
+   {
+    "part": "Who sent them input",
+    "en": [
+     "Who sent them? (optional)",
+     "… · client",
+     "Clients with this name",
+     "Pick a client above, or keep the name as typed."
+    ],
+    "he": [
+     "מי שלח אותם? (לא חובה)",
+     "… · מהלקוחות",
+     "לקוחות בשם הזה",
+     "אפשר לבחור לקוח מהרשימה, או להשאיר את השם כפי שנכתב."
     ]
    },
    {
