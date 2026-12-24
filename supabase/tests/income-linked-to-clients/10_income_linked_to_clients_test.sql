@@ -63,6 +63,7 @@ BEGIN
   PERFORM import_finance_rows('book.xlsx', 'Entries', 'fp1', '{}', jsonb_build_array(
     jsonb_build_object('kind', 'income', 'date', '2025-03-04', 'amount_minor', 1000, 'name', 'Eli Kofsky', 'fingerprint', 'surname'),
     jsonb_build_object('kind', 'income', 'date', '2025-03-04', 'amount_minor', 1000, 'name', 'Ron Levi', 'fingerprint', 'two_fit'),
+    jsonb_build_object('kind', 'income', 'date', '2025-04-04', 'amount_minor', 2000, 'name', 'ron levi', 'fingerprint', 'two_fit_again'),
     jsonb_build_object('kind', 'income', 'date', '2025-03-04', 'amount_minor', 1000, 'name', 'Dana  COHEN', 'fingerprint', 'later'),
     jsonb_build_object('kind', 'income', 'date', '2025-03-04', 'amount_minor', 1000, 'name', 'Someone', 'job_name', 'Kofsky wedding', 'fingerprint', 'job')
   ));
@@ -98,8 +99,12 @@ BEGIN
   RAISE NOTICE 'ok  same email links; a clash links nothing';
 
   -- 3. The studio chooses (or clears) the client; that choice is never changed automatically.
-  PERFORM set_imported_income_client((SELECT id FROM imported_income WHERE fingerprint = 'two_fit'), v.levi_b);
+  IF set_imported_income_client((SELECT id FROM imported_income WHERE fingerprint = 'two_fit'), v.levi_b) <> 2 THEN
+    RAISE EXCEPTION 'FAIL count of rows set';
+  END IF;
   IF pg_temp.client_of('two_fit') IS DISTINCT FROM v.levi_b THEN RAISE EXCEPTION 'FAIL studio choice'; END IF;
+  -- One choice covers every row from the same payer (bug: each payment had to be picked).
+  IF pg_temp.client_of('two_fit_again') IS DISTINCT FROM v.levi_b THEN RAISE EXCEPTION 'FAIL same payer not covered'; END IF;
   PERFORM set_imported_income_client((SELECT id FROM imported_income WHERE fingerprint = 'surname'), NULL);
   UPDATE people SET name = 'Kofsky E' WHERE id = v.kofsky;
   IF pg_temp.client_of('surname') IS NOT NULL THEN RAISE EXCEPTION 'FAIL studio''s "none" was overwritten'; END IF;

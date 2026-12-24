@@ -349,12 +349,18 @@ function IncomeClientSelect({
       {t('finance.import.receipts.client_failed')}
     </span>
   );
+  const savedMany = save.isSuccess && (save.data ?? 1) > 1 && (
+    <span className="block text-xs text-gray-600" role="status">
+      {t('finance.import.receipts.client_saved_rows', { count: save.data })}
+    </span>
+  );
   if (!labelled) {
     return (
       <>
         {select}
         {suggestion}
         {failed}
+        {savedMany}
       </>
     );
   }
@@ -364,6 +370,7 @@ function IncomeClientSelect({
       {select}
       {suggestion}
       {failed}
+      {savedMany}
     </label>
   );
 }

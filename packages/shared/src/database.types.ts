@@ -9048,7 +9048,7 @@ export type Database = {
       }
       set_imported_income_client: {
         Args: { p_income_id: string; p_person_id: string }
-        Returns: undefined
+        Returns: number
       }
       set_own_monthly_price: {
         Args: {

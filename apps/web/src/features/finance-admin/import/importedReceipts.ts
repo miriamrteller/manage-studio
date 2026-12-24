@@ -94,13 +94,17 @@ export const ImportedReceiptsService = {
     return (data ?? []) as ClientContact[];
   },
 
-  /** The studio chooses who an income row came from (null: nobody). Never changed automatically after. */
-  async setClient(incomeId: string, personId: string | null): Promise<void> {
-    const { error } = await supabase.rpc('set_imported_income_client', {
+  /**
+   * The studio chooses who an income row came from (null: nobody). The same payer's other rows
+   * the studio hasn't chosen get it too. Never changed automatically after. Returns rows set.
+   */
+  async setClient(incomeId: string, personId: string | null): Promise<number> {
+    const { data, error } = await supabase.rpc('set_imported_income_client', {
       p_income_id: incomeId,
       p_person_id: personId as string,
     });
     if (error) throw error;
+    return typeof data === 'number' ? data : 1;
   },
 
   /** Sends in groups of MAX_RECEIPTS_PER_REQUEST; results come back per row. */

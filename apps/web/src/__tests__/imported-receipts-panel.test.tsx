@@ -35,7 +35,7 @@ vi.mock('@/features/finance-admin/import/importedReceipts', async (orig) => {
       ],
       setClient: (incomeId: string, personId: string | null) => {
         h.setClient(incomeId, personId);
-        return Promise.resolve();
+        return Promise.resolve(3);
       },
       send: (rows: unknown) => {
         h.send(rows);
@@ -79,6 +79,8 @@ describe('ImportedReceipts', () => {
     expect(select.value).toBe('c1');
     fireEvent.change(select, { target: { value: 'c2' } });
     await waitFor(() => expect(h.setClient).toHaveBeenCalledWith('r1', 'c2'));
+    // One choice covers the payer's other payments, and the screen says how many.
+    await waitFor(() => expect(screen.getByText('finance.import.receipts.client_saved_rows')).toBeTruthy());
   });
 
   it('a suggested client fills nothing in until the studio says yes, in one tap', async () => {

@@ -3618,7 +3618,10 @@
         "client_for": "הלקוח של {{name}}",
         "client_failed": "סליחה, לא הצלחנו לשמור את הלקוח. אפשר לנסות שוב.",
         "client_suggested": "האם זה {{name}}?",
-        "client_confirm": "כן, לקשר בבקשה"
+        "client_confirm": "כן, לקשר בבקשה",
+        "client_saved_rows_one": "נשמר.",
+        "client_saved_rows_two": "נשמר לשני התשלומים של המשלם הזה.",
+        "client_saved_rows_other": "נשמר לכל {{count}} התשלומים של המשלם הזה."
       },
       "looks_like_clients": "בגיליון יש שמות אבל אין תאריכים או סכומים, כך שזו כנראה רשימת לקוחות. לייבא אותו כלקוחות? לא צריך לבחור את הקובץ שוב.",
       "import_as_clients": "ייבוא כלקוחות"

@@ -3560,7 +3560,9 @@
         "client_for": "Client for {{name}}",
         "client_failed": "Sorry, we couldn't save the client. Please try again.",
         "client_suggested": "Is this {{name}}?",
-        "client_confirm": "Yes, please link"
+        "client_confirm": "Yes, please link",
+        "client_saved_rows_one": "Saved.",
+        "client_saved_rows_other": "Saved for all {{count}} payments from this payer."
       },
       "looks_like_clients": "This sheet has names but no dates or amounts, so it looks like a client list. Would you like to import it as clients? You won't need to choose the file again.",
       "import_as_clients": "Import as clients"
