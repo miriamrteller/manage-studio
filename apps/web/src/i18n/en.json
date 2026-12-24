@@ -6306,7 +6306,20 @@
       "proof_sent": "Payment screenshot sent on {{date}}",
       "way_chosen": "The client chose to pay the studio directly",
       "screenshot_alt": "The client's payment screenshot",
-      "confirmed": "Payment confirmed"
+      "confirmed": "Payment confirmed",
+      "by_email": "By email",
+      "other_address": "Sent from a different email address"
+    },
+    "to_match": {
+      "forward_title": "Got a screenshot on WhatsApp or from another email?",
+      "forward_body": "Forward it to your payments address and it appears here:",
+      "title": "Screenshot to match",
+      "whose": "Whose payment?",
+      "pick": "Pick a payment",
+      "nothing_owed": "Nobody owes you anything right now.",
+      "save_confirm": "Save and confirm",
+      "not_payment": "Not a payment",
+      "later": "Confirm later"
     }
   },
   "class_discounts": {
@@ -6737,6 +6750,11 @@
       "ask_for_payment": {
         "title": "Ask any client for a payment",
         "body": "Ask for a payment on a client's page or in Owed to you: pick what it's for, check the amount, send. They get a secure link that opens their own payment."
+      },
+      "email_reply_screenshots": {
+        "title": "Payment screenshots sent by email",
+        "body": "A reply to a payment email with a screenshot is saved on that payment, ready to confirm. Got one on WhatsApp? Forward it to your payments address.",
+        "action": "Replies to payment emails now reach your inbox through OpalSwift (\"name via OpalSwift\"). Pressing Reply still answers the client. An inbox rule that sorts mail by the client's address won't catch these, but a rule on the subject will."
       }
     }
   },

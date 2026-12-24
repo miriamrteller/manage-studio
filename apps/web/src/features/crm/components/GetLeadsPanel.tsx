@@ -1,4 +1,5 @@
 import { useId, useMemo, useState } from 'react';
+import { inboundEmailDomain } from '@/lib/inboundEmail';
 import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/button';
 import { useTenant } from '@/hooks/useTenant';
@@ -68,10 +69,8 @@ export function GetLeadsPanel({
   const leadEmail = useMemo(() => {
     if (!tenant?.subdomain) return null;
     // The lead inbox is on the platform email domain (Email Routing catch-all →
-    // lead-email-ingest). Dev roots are never email domains.
-    const root: string = import.meta.env.VITE_APP_ROOT_DOMAIN || '';
-    const domain = root && !root.includes('localhost') && !root.includes(':') ? root : 'opalswift.com';
-    return `leads-${tenant.subdomain}@${domain}`;
+    // lead-email-ingest).
+    return `leads-${tenant.subdomain}@${inboundEmailDomain()}`;
   }, [tenant?.subdomain]);
 
   if (!tenant?.subdomain) return null;

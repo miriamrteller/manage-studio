@@ -1,3 +1,4 @@
+import { paymentReplyTo } from "../_shared/email-reply/reply-address.ts";
 import { corsHeaders, jsonResponse, internalError } from "../_shared/edge-runtime/cors.ts";
 import { ownWordsFor } from "../_shared/email-dist/emailTexts.js";
 import { createServiceClient } from "../_shared/edge-runtime/supabase.ts";
@@ -184,7 +185,8 @@ Deno.serve(withMonitoring("send-admin-enrolment-link", async (req) => {
         await sendRenderedEmail({
           to: recipientEmail,
           from: sender.from,
-          replyTo: sender.replyTo,
+          // A reply with a payment screenshot is saved on the place (owner, 24 Dec 2026).
+          replyTo: await paymentReplyTo(service, tenantId, { engagement_id: engagement.id as string }, sender.replyTo),
           renderInput: {
             templateName: EMAIL_TEMPLATE_NAMES.PAYMENT_REMINDER,
             language,
