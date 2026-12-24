@@ -10576,18 +10576,18 @@ export type Database = {
                 };
                 Returns: undefined;
             };
-            set_my_plan_cancelled: {
-                Args: {
-                    p_cancel: boolean;
-                };
-                Returns: undefined;
-            };
             set_imported_income_client: {
                 Args: {
                     p_income_id: string;
                     p_person_id: string;
                 };
                 Returns: number;
+            };
+            set_my_plan_cancelled: {
+                Args: {
+                    p_cancel: boolean;
+                };
+                Returns: undefined;
             };
             set_my_plan_interval: {
                 Args: {
