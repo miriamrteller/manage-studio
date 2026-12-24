@@ -6,7 +6,9 @@
  *    (and required or not). Several map to real lead columns the pipeline uses
  *    (child_name, child_birth_date, event_date, offering_id); the rest are
  *    stored in leads.answers under their key.
- *  - up to MAX_CUSTOM_QUESTIONS free questions, stored in leads.answers.
+ *  - the studio's own questions, stored in leads.answers. No limit studios notice (owner,
+ *    24 Dec 2026: fully customisable, with advice to keep it short); MAX_CUSTOM_QUESTIONS is
+ *    only a safety cap.
  *
  * The built-in fields (name, email, phone, message) can be reworded and put in
  * any order with the questions; phone and message can also be hidden or made
@@ -40,7 +42,7 @@ export interface LeadFormKindInput {
  */
 export declare function leadFormKindFor(input: LeadFormKindInput): LeadFormKind;
 export type QuestionType = 'short_text' | 'long_text' | 'select' | 'multi_select' | 'number' | 'date';
-export type PresetKey = 'child_name' | 'child_age' | 'child_birth_date' | 'class_interest' | 'experience' | 'preferred_days' | 'event_type' | 'event_date' | 'event_location' | 'budget_range' | 'service_interest' | 'preferred_date';
+export type PresetKey = 'child_name' | 'child_age' | 'child_birth_date' | 'class_interest' | 'experience' | 'preferred_days' | 'event_type' | 'event_date' | 'event_location' | 'budget_range' | 'service_interest' | 'preferred_date' | 'start_when';
 /** Lead column a ready-made answer is written to; others go to leads.answers. */
 export type LeadColumn = 'child_name' | 'child_birth_date' | 'event_date' | 'offering_id';
 export interface PresetDef {
@@ -57,8 +59,15 @@ export interface PresetDef {
     fromClasses?: boolean;
     min?: number;
     max?: number;
+    /** Wording that fits how the studio works, when it differs by kind (e.g. "start" for classes). */
+    labelByKind?: Partial<Record<LeadFormKind, Bilingual>>;
 }
 export declare const PRESET_QUESTIONS: Record<PresetKey, PresetDef>;
+/** The ready-made question's wording for this kind of studio (before the studio's own wording). */
+export declare function presetLabel(def: PresetDef, kind: LeadFormKind): Bilingual;
+/** The exact-date box shown under the "when" question when the studio offers one. */
+export declare const EXACT_DATE_SUFFIX = "_date";
+export declare const EXACT_DATE_LABEL: Bilingual;
 export declare const PRESETS_BY_KIND: Record<LeadFormKind, PresetKey[]>;
 /**
  * The ready-made questions a studio can switch: its kind's set, then the extra
@@ -66,7 +75,10 @@ export declare const PRESETS_BY_KIND: Record<LeadFormKind, PresetKey[]>;
  * example after a change of skin) stay hidden.
  */
 export declare function presetKeysFor(config: Pick<LeadFormConfig, 'extra'>, kind: LeadFormKind): PresetKey[];
-export declare const MAX_CUSTOM_QUESTIONS = 5;
+/** Safety cap only (the stored form is size-limited); studios are advised, never stopped, past SUGGESTED_MAX_QUESTIONS. */
+export declare const MAX_CUSTOM_QUESTIONS = 20;
+/** Questions besides name, email and phone that we suggest at most (advice, never a limit). */
+export declare const SUGGESTED_MAX_QUESTIONS = 5;
 export declare const MAX_CUSTOM_OPTIONS = 12;
 export declare const MAX_LABEL_LENGTH = 120;
 export declare const MAX_TEXT_ANSWER = 1000;
@@ -84,6 +96,8 @@ export interface PresetSetting {
     options?: Partial<Record<string, Bilingual>>;
     /** Hint shown in the empty box (text and number questions only). */
     placeholder?: Bilingual;
+    /** The "when" question: also show a box to pick an exact date. */
+    exactDate?: boolean;
 }
 /** The built-in fields every enquiry form has. Name and email always stay. */
 export type BuiltinField = 'name' | 'email' | 'phone' | 'message';
@@ -139,6 +153,12 @@ export declare const EMPTY_LEAD_FORM: LeadFormConfig;
  * questions beyond the cap and duplicate ids are dropped, never thrown.
  */
 export declare function parseLeadFormConfig(raw: unknown): LeadFormConfig;
+/**
+ * How many questions the form asks besides name, email and phone (the number the editor's
+ * advice counts against SUGGESTED_MAX_QUESTIONS): the message box when shown, the ready-made
+ * questions switched on, and the studio's own.
+ */
+export declare function questionCount(config: LeadFormConfig, kind: LeadFormKind): number;
 /** Phone or message as the studio set it: shown and not required unless changed. */
 export declare function builtinSetting(config: Pick<LeadFormConfig, 'builtins'>, field: BuiltinField): BuiltinSetting;
 /** The studio's own words for one part of the form, or null for OpalSwift's wording. */

@@ -109,11 +109,12 @@ describe('which ready-made set a studio gets', () => {
 });
 
 describe('parseLeadFormConfig', () => {
-  it('drops unknown presets, bad types, duplicate ids and anything past 5 custom questions', () => {
-    const custom = Array.from({ length: 8 }, (_, i) => ({ id: `q${i}`, type: 'short_text', label: { en: `Q${i}` }, required: false }));
+  it('drops unknown presets, bad types, duplicate ids and anything past the safety cap', () => {
+    // No limit studios notice (owner, 24 Dec 2026); only a safety cap on the stored form.
+    const custom = Array.from({ length: MAX_CUSTOM_QUESTIONS + 3 }, (_, i) => ({ id: `q${i}`, type: 'short_text', label: { en: `Q${i}` }, required: false }));
     const parsed = parseLeadFormConfig({
       presets: { child_name: { enabled: true, required: true }, nope: { enabled: true }, experience: { enabled: false, required: true } },
-      custom: [{ id: 'q0', type: 'short_text', label: { en: 'dup first' } }, ...custom, { id: 'bad', type: 'date', label: { en: 'x' } }],
+      custom: [{ id: 'q0', type: 'short_text', label: { en: 'dup first' } }, ...custom, { id: 'bad', type: 'colour', label: { en: 'x' } }],
     });
     expect(Object.keys(parsed.presets).sort()).toEqual(['child_name', 'experience']);
     expect(parsed.presets.experience).toEqual({ enabled: false, required: false });
@@ -258,13 +259,15 @@ describe('Settings editor', () => {
     expect(saved.custom[0]).toMatchObject({ type: 'short_text', label: { en: 'Any allergies?' } });
   });
 
-  it('stops at 5 custom questions and shows the short-form hint', async () => {
+  it('advises against more than 5 questions but never stops the studio', async () => {
     wrap(<LeadFormSettings />);
     const add = await screen.findByRole('button', { name: 'settings.lead_form.add' });
     for (let i = 0; i < 7; i++) fireEvent.click(add);
-    expect(screen.getAllByLabelText('settings.lead_form.label_en')).toHaveLength(MAX_CUSTOM_QUESTIONS);
-    expect((add as HTMLButtonElement).disabled).toBe(true);
-    expect(screen.getByText(/settings.lead_form.short_hint:5/)).toBeTruthy();
+    expect(screen.getAllByLabelText('settings.lead_form.label_en')).toHaveLength(7);
+    expect((add as HTMLButtonElement).disabled).toBe(false);
+    // 7 own questions + the message box.
+    expect(screen.getByText(/settings.lead_form.question_count:8/)).toBeTruthy();
+    expect(screen.getByText(/settings.lead_form.over_suggested/)).toBeTruthy();
   });
 
   it('refuses to save a question without a label', async () => {
