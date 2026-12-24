@@ -24,6 +24,8 @@ import {
   listFormOfferings,
   saveNamedForm,
   uploadFormImage,
+  prepareFormImage,
+  FORM_IMAGE_MAX_BYTES,
   type NamedLeadForm,
   type NamedLeadFormInput,
 } from '../services/leadFormsService';
@@ -275,9 +277,11 @@ function NamedFormEditor({ form, onDone }: { form: NamedLeadForm | null; onDone:
     save.mutate();
   };
 
-  const onImage = async (file: File | undefined) => {
-    if (!file || !tenant) return;
-    if (file.size > 2 * 1024 * 1024) {
+  const onImage = async (picked: File | undefined) => {
+    if (!picked || !tenant) return;
+    // A big picture is made smaller first (PNG and WebP stay sharp and see-through).
+    const file = await prepareFormImage(picked);
+    if (file.size > FORM_IMAGE_MAX_BYTES) {
       setMessage(t('pages.crm.named_forms.image_too_large'));
       return;
     }

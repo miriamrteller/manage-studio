@@ -1441,9 +1441,9 @@
     "enrol_pay": {
       "title": "Complete payment",
       "not_payable": "This enrolment cannot be paid online.",
-      "already_paid_title": "Payment complete",
-      "already_paid_desc": "This enrolment has already been paid. Thank you!",
-      "already_paid_appointment_desc": "Your appointment is confirmed. Thank you!",
+      "confirmed_title": "You're all set",
+      "confirmed_desc": "Your place is confirmed. Thank you!",
+      "appointment_confirmed": "Your appointment is confirmed.",
       "secure_link_required": "This page requires a secure completion link. Open the full link from the email, or sign in to continue.",
       "admin_session_block": "This completion link is for the guardian. Sign out of the admin account or open the link in a private window.",
       "sign_out_and_continue": "Sign out and continue",
@@ -2322,8 +2322,6 @@
       "noPage": "The payment page didn't open. Please try again.",
       "payNow": "Pay now",
       "payWithBit": "Pay with Bit",
-      "paidThanks": "Thank you. This payment was received. Your receipt or invoice is on its way by email.",
-      "confirming": "Confirming your payment…",
       "confirmLater": "Your payment is being processed. You will get your receipt or invoice by email.",
       "failed": "The payment did not go through. You can try again.",
       "jobCancelled": "This booking was cancelled.",
@@ -4179,7 +4177,6 @@
     "ypay_mock_hint": "Mock mode is on, so the payment page is simulated. The payment confirms when the test callback arrives.",
     "ypay_redirect_hint": "You'll pay on YPay's secure page, then come back here.",
     "ypay_continue": "Continue to payment",
-    "ypay_waiting": "Waiting for payment confirmation… this can take a few seconds.",
     "ypay_timeout": "We haven't received confirmation yet. If you've paid, wait a moment and check again.",
     "ypay_check_again": "Check again",
     "ypay_failed": "The payment didn't go through.",
@@ -4372,20 +4369,38 @@
       "takbull": "Takbull",
       "mock": "Test mode"
     },
-    "plan_card": {
-      "title": "Your OpalSwift plan: card (testing)",
-      "hint": "Dev website only. Add the card OpalSwift charges for your plan each month. Adding it takes the first month's payment (₪1 on dev), through OpalSwift's own Takbull account, and you get a receipt.",
-      "card_on_file": "Card on file: •••• {{last4}} {{expiry}}",
-      "no_card": "No card added yet.",
-      "next_charge": "Next charge: {{date}}",
-      "add": "Add a card",
-      "replace": "Use another card",
-      "checking": "Checking the payment with Takbull…",
-      "failed": "The payment didn't go through, so no card was saved. You can try again.",
-      "cancelled": "You left the payment page. No card was saved.",
-      "already_paid": "This month is already paid. Changing the card comes in a later step.",
-      "not_set_up": "OpalSwift's own Takbull account isn't set up on this site.",
-      "start_failed": "Couldn't open the payment page. Try again."
+    "platform_plan": {
+      "no_refund_year": "If you cancel, the plan runs to the end of the paid year, with no refund for the rest.",
+      "title": "Your OpalSwift plan",
+      "hint": "What you pay OpalSwift for using it. Your clients' payments are set up below.",
+      "trial_until": "Free trial until {{date}}.",
+      "billing": "How often to pay",
+      "yearly": "Yearly",
+      "monthly": "Monthly",
+      "per_month": "{{price}} a month",
+      "billed_yearly": "{{total}} billed once a year",
+      "billed_monthly": "Billed every month",
+      "setup_option": "Add set-up: {{price}} once, for a 1-hour live session where we import your client list together and show you how to apply for card payments, plus 30 days of email support (answers within 2 working days). Not refunded after the session.",
+      "test_amounts": "Dev website: test payments of ₪1 only.",
+      "pay": "Pay {{amount}}",
+      "renews_month": "Renews every month until you cancel.",
+      "renews_year": "Renews every year until you cancel.",
+      "starts_month": "Paid today. Your plan starts on {{date}}, when your free trial ends, and renews every month until you cancel.",
+      "starts_year": "Paid today. Your plan starts on {{date}}, when your free trial ends, and renews every year until you cancel.",
+      "checking": "Checking your payment…",
+      "failed": "The payment didn't go through. You can try again.",
+      "left_page": "You left the payment page without paying.",
+      "already_paid": "This period is already paid.",
+      "not_set_up": "Paying for OpalSwift plans isn't set up on this site yet.",
+      "start_failed": "Couldn't open the payment page. Try again.",
+      "current_month": "Monthly plan",
+      "current_year": "Yearly plan",
+      "setup_booked": "Set-up included: we'll email you to book your session.",
+      "card_on_file": "Card: •••• {{last4}} {{expiry}}",
+      "next_payment": "Next payment: {{amount}} on {{date}}.",
+      "cancelled_until": "Cancelled. Your plan runs until {{date}} and won't renew.",
+      "keep": "Keep my plan",
+      "cancel": "Cancel plan"
     },
     "takbull": {
       "title": "Takbull (testing)",
@@ -7657,5 +7672,19 @@
       "guardian": "Guardian",
       "member": "Family member"
     }
+  },
+  "payment_successful": {
+    "title": "Payment successful",
+    "paid_now": "Thank you! Your payment has gone through.",
+    "paid_on": "Paid on {{date}}. Thank you!",
+    "what": "Paid for",
+    "amount": "Amount",
+    "checking_title": "Checking your payment…",
+    "checking_sub": "This can take up to a minute. Please keep this page open."
+  },
+  "payment_not_through": {
+    "title": "That didn't go through",
+    "sub": "Please try again. You can use the same card or a different one.",
+    "try_again": "Try again"
   }
 }

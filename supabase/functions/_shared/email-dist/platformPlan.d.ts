@@ -1,0 +1,66 @@
+/**
+ * OpalSwift's own plan for studios (owner, 23 Dec 2026): the one place for its prices, trial and
+ * set-up fee. The website and the platform terms state the same numbers (apps/marketing,
+ * docs/legal/01-platform-terms §3); change them together.
+ *
+ * - Monthly: ₪229 a month, billed every month.
+ * - Yearly: ₪199 a month, billed as ₪2,388 once a year (saves ₪360).
+ * - Set-up: ₪390 once, optional on either plan (owner, 23 Dec 2026: no longer free with yearly).
+ * - New self-serve studios get 14 days free, no card needed.
+ */
+export type PlanInterval = 'month' | 'year';
+export declare const PLAN_INTERVALS: readonly PlanInterval[];
+/** What one payment of each plan costs, in agorot. */
+export declare const PLAN_PRICE_AGOROT: Readonly<Record<PlanInterval, number>>;
+/** The yearly plan's price per month, shown with its yearly total (never on its own). */
+export declare const PLAN_YEARLY_PER_MONTH_AGOROT: number;
+/** What the yearly plan saves over twelve monthly payments. */
+export declare const PLAN_YEARLY_SAVING_AGOROT: number;
+/** The optional set-up: a 1-hour session, data moved in, 30 days of email support. */
+export declare const SETUP_FEE_AGOROT = 39000;
+/** A new self-serve studio's free trial. */
+export declare const PLATFORM_TRIAL_DAYS = 14;
+/** After a trial ends without a plan, the studio's pages still take bookings for this long. */
+export declare const TRIAL_GRACE_DAYS = 14;
+/**
+ * False until OpalSwift's billing launches (with the price on the website): until then every
+ * charge is the ₪1 test amount, which the Takbull sandbox allows. Flip it in the launch change.
+ */
+export declare const PLATFORM_PRICES_LIVE = false;
+/** The test amount charged while prices are not live (and for a studio with no price set). */
+export declare const PLATFORM_TEST_AMOUNT_AGOROT = 100;
+/** How many months one payment of the plan pays for. */
+export declare function planMonths(interval: PlanInterval): number;
+/** Whether the set-up fee is charged: only when the studio ticks it, on either plan. */
+export declare function setupCharged(_interval: PlanInterval, withSetup: boolean): boolean;
+/** Whether the studio gets the set-up session: when it paid for it. */
+export declare function setupIncluded(_interval: PlanInterval, withSetup: boolean): boolean;
+/**
+ * The plan's own price for one payment (no set-up), in agorot. `overrideAgorot` is a price the
+ * platform owner set for one studio; otherwise the plan price, or ₪1 while prices are not live.
+ */
+export declare function planPaymentAgorot(interval: PlanInterval, opts?: {
+    live?: boolean;
+    overrideAgorot?: number | null;
+}): number;
+/** The first payment: the plan's price plus the set-up fee when charged. */
+export declare function firstPaymentAgorot(interval: PlanInterval, withSetup: boolean, opts?: {
+    live?: boolean;
+    overrideAgorot?: number | null;
+}): number;
+/** "YYYY-MM-DD" plus whole months, kept on the same day of the month (31 Jan + 1 → 28/29 Feb). */
+export declare function addMonthsToDay(day: string, months: number): string;
+/** "YYYY-MM-DD" plus days. */
+export declare function addDaysToDay(day: string, days: number): string;
+/** The first day of that day's month: the label of the period a payment is for. */
+export declare function monthOfDay(day: string): string;
+/**
+ * When a plan bought today starts: today, or the day the free trial ends if that is later, so no
+ * free day is lost. Days are Israel calendar days ("YYYY-MM-DD").
+ */
+export declare function planStartDay(today: string, trialEndDay: string | null): string;
+/** The next payment after a paid period that started on `startDay`. */
+export declare function nextPaymentDay(startDay: string, interval: PlanInterval): string;
+/** Whole days left in a trial ending at `trialEndsAt` (0 once it has ended). */
+export declare function trialDaysLeft(trialEndsAt: string | Date, now?: Date): number;
+//# sourceMappingURL=platformPlan.d.ts.map
