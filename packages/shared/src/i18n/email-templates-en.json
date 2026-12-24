@@ -129,7 +129,15 @@
     "no_show_policy": "Please sign it by {deadlineDate}.",
     "confirmation_note": "Please contact us if you have any questions.",
     "sign_in_body": "Your bookings and payments are on your own page. This button signs you in, no password needed. It works for 3 days. After that, sign in with your email on our website.",
-    "sign_in_cta": "Go to my page"
+    "sign_in_cta": "Go to my page",
+    "booking_subject": "Your booking at {schoolName}",
+    "booking_preview": "Booking confirmation: {className}",
+    "booking_confirmed": "Your booking of {className} is confirmed!",
+    "booking_confirmed_for_student": "{studentName}'s booking of {className} is confirmed!",
+    "booking_reserved": "Your booking of {className} is held for you.",
+    "booking_reserved_for_student": "{studentName}'s booking of {className} is held.",
+    "booking_details_heading": "Details",
+    "booking_label": "Booking"
   },
   "appointment_confirmation": {
     "subject": "Your appointment at {schoolName}",
