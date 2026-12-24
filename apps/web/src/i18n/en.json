@@ -3893,6 +3893,7 @@
       "confirm_success": "Payment confirmed. The enrolment is confirmed.",
       "part_left": "{{amount}} is still to pay for {{what}}. It stays under Owes.",
       "the_term": "the term",
+      "booking_left": "{{amount}} is still to pay for this booking, due on the day. It stays under Owes.",
       "choice": {
         "question": "How much did they pay?",
         "all": "All of it",

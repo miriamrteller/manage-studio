@@ -506,6 +506,7 @@ export const APP_PAGES: Record<string, AppPage> = {
     "part": "Record payment modal",
     "shared": true,
     "en": [
+     "… is still to pay for this booking, due on the day. It stays under Owes.",
      "… is still to pay for …. It stays under Owes.",
      "Payment recorded for ….",
      "Payment confirmed. The enrolment is confirmed.",
@@ -514,6 +515,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "Starts at the class price. Change it if a different amount was paid."
     ],
     "he": [
+     "נותרו לתשלום … על התור הזה, ביום התור. הסכום נשאר ב\"חייבים\".",
      "נותרו לתשלום … עבור …. הסכום נשאר ב\"חייבים\".",
      "התשלום נרשם עבור ….",
      "התשלום אושר וההרשמה אושרה.",
@@ -962,6 +964,7 @@ export const APP_PAGES: Record<string, AppPage> = {
     "part": "Record payment modal",
     "shared": true,
     "en": [
+     "… is still to pay for this booking, due on the day. It stays under Owes.",
      "… is still to pay for …. It stays under Owes.",
      "Payment recorded for ….",
      "Payment confirmed. The enrolment is confirmed.",
@@ -971,6 +974,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "Starts at the class price. Change it if a different amount was paid."
     ],
     "he": [
+     "נותרו לתשלום … על התור הזה, ביום התור. הסכום נשאר ב\"חייבים\".",
      "נותרו לתשלום … עבור …. הסכום נשאר ב\"חייבים\".",
      "התשלום נרשם עבור ….",
      "התשלום אושר וההרשמה אושרה.",
@@ -3486,6 +3490,7 @@ export const APP_PAGES: Record<string, AppPage> = {
     "part": "Record payment modal",
     "shared": true,
     "en": [
+     "… is still to pay for this booking, due on the day. It stays under Owes.",
      "… is still to pay for …. It stays under Owes.",
      "Payment recorded for ….",
      "Payment confirmed. The enrolment is confirmed.",
@@ -3494,6 +3499,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "Starts at the class price. Change it if a different amount was paid."
     ],
     "he": [
+     "נותרו לתשלום … על התור הזה, ביום התור. הסכום נשאר ב\"חייבים\".",
      "נותרו לתשלום … עבור …. הסכום נשאר ב\"חייבים\".",
      "התשלום נרשם עבור ….",
      "התשלום אושר וההרשמה אושרה.",
@@ -3917,6 +3923,7 @@ export const APP_PAGES: Record<string, AppPage> = {
     "part": "Record payment modal",
     "shared": true,
     "en": [
+     "… is still to pay for this booking, due on the day. It stays under Owes.",
      "… is still to pay for …. It stays under Owes.",
      "Payment recorded for ….",
      "Payment confirmed. The enrolment is confirmed.",
@@ -3925,6 +3932,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "Starts at the class price. Change it if a different amount was paid."
     ],
     "he": [
+     "נותרו לתשלום … על התור הזה, ביום התור. הסכום נשאר ב\"חייבים\".",
      "נותרו לתשלום … עבור …. הסכום נשאר ב\"חייבים\".",
      "התשלום נרשם עבור ….",
      "התשלום אושר וההרשמה אושרה.",
@@ -4580,6 +4588,7 @@ export const APP_PAGES: Record<string, AppPage> = {
     "part": "Record payment modal",
     "shared": true,
     "en": [
+     "… is still to pay for this booking, due on the day. It stays under Owes.",
      "… is still to pay for …. It stays under Owes.",
      "Payment recorded for ….",
      "Payment confirmed. The enrolment is confirmed.",
@@ -4588,6 +4597,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "Starts at the class price. Change it if a different amount was paid."
     ],
     "he": [
+     "נותרו לתשלום … על התור הזה, ביום התור. הסכום נשאר ב\"חייבים\".",
      "נותרו לתשלום … עבור …. הסכום נשאר ב\"חייבים\".",
      "התשלום נרשם עבור ….",
      "התשלום אושר וההרשמה אושרה.",
@@ -6388,6 +6398,7 @@ export const APP_PAGES: Record<string, AppPage> = {
     "part": "Record payment modal",
     "shared": true,
     "en": [
+     "… is still to pay for this booking, due on the day. It stays under Owes.",
      "… is still to pay for …. It stays under Owes.",
      "Payment recorded for ….",
      "Payment confirmed. The enrolment is confirmed.",
@@ -6396,6 +6407,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "Starts at the class price. Change it if a different amount was paid."
     ],
     "he": [
+     "נותרו לתשלום … על התור הזה, ביום התור. הסכום נשאר ב\"חייבים\".",
      "נותרו לתשלום … עבור …. הסכום נשאר ב\"חייבים\".",
      "התשלום נרשם עבור ….",
      "התשלום אושר וההרשמה אושרה.",
@@ -13902,6 +13914,7 @@ export const APP_PAGES: Record<string, AppPage> = {
     "part": "Record payment modal",
     "shared": true,
     "en": [
+     "… is still to pay for this booking, due on the day. It stays under Owes.",
      "… is still to pay for …. It stays under Owes.",
      "Payment recorded for ….",
      "Record a monthly payment",
@@ -13910,6 +13923,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "Starts at the class price. Change it if a different amount was paid."
     ],
     "he": [
+     "נותרו לתשלום … על התור הזה, ביום התור. הסכום נשאר ב\"חייבים\".",
      "נותרו לתשלום … עבור …. הסכום נשאר ב\"חייבים\".",
      "התשלום נרשם עבור ….",
      "רישום תשלום חודשי",
