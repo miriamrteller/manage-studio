@@ -1,5 +1,4 @@
 import type { SupabaseClient } from "https://esm.sh/@supabase/supabase-js@2.105.3";
-import { getEnv } from "./edge-runtime/env.ts";
 import { buildAppointmentConfirmationPayload } from "./build-appointment-confirmation-payload.ts";
 import { resolveAdminLinkRecipientEmail } from "./enrolment-recipient.ts";
 import {
@@ -18,8 +17,6 @@ import { sendHtmlEmail } from "./email-client.ts";
 import { signWaiverToken } from "./waiver-token.ts";
 import { tenantBaseUrlFor } from "./tenant-url.ts";
 import { clientSignInUrlFor } from "./client-login.ts";
-
-const APP_URL = getEnv("APP_URL") ?? "";
 
 async function auditExists(
   service: SupabaseClient,
@@ -51,7 +48,7 @@ export async function sendAppointmentConfirmationEmails(
   const pendingWaiver = params.engagementStatus === "pending_waiver";
   let signUrl: string | undefined;
 
-  if (pendingWaiver && APP_URL) {
+  if (pendingWaiver) {
     const preview = await buildAppointmentConfirmationPayload(service, {
       tenantId: params.tenantId,
       paymentId: params.paymentId,

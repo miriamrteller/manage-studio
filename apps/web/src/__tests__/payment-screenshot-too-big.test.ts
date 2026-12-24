@@ -8,8 +8,8 @@
  * Run: pnpm -C apps/web test payment-screenshot-too-big
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { PROOF_MAX_BYTES, PROOF_MAX_PIXELS, PROOF_MAX_SHORT_SIDE } from '@shared/paymentMethods';
-import { fitImage } from '@/lib/shrinkImage';
+import { PROOF_MAX_BYTES, PROOF_MAX_SHORT_SIDE } from '@shared/paymentMethods';
+import { MAX_DRAW_PIXELS, fitImage } from '@/lib/shrinkImage';
 
 const invoke = vi.fn(async (_name: string, _opts: unknown) => ({ data: { ok: true }, error: null }));
 vi.mock('@/lib/supabase', () => ({ supabase: { functions: { invoke } } }));
@@ -68,7 +68,7 @@ describe('MANAGE-STUDIO-M: a big payment screenshot is shrunk and sent, never re
 
   // Largest realistic screenshots (owner, 24 Dec: "accept whatever the highest screenshot is").
   // Text is still readable at these sizes (checked in a real browser: 15px or more).
-  const opts = { maxShortSide: PROOF_MAX_SHORT_SIDE, maxPixels: PROOF_MAX_PIXELS };
+  const opts = { maxShortSide: PROOF_MAX_SHORT_SIDE };
   it.each([
     ['phone screenshot', 1320, 2868, 1320],
     ['long scrolling phone screenshot', 1290, 12000, 1290],
@@ -79,7 +79,7 @@ describe('MANAGE-STUDIO-M: a big payment screenshot is shrunk and sent, never re
   ])('%s (%ix%i) keeps a readable width', (_name, w, h, width) => {
     const out = fitImage(w, h, opts);
     expect(out.width).toBe(width);
-    expect(out.width * out.height).toBeLessThanOrEqual(PROOF_MAX_PIXELS + w + h);
+    expect(out.width * out.height).toBeLessThanOrEqual(MAX_DRAW_PIXELS + w + h);
   });
 
   it('a long scrolling screenshot is never squeezed by its length alone', () => {
