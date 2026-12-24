@@ -2,7 +2,7 @@ import { supabase } from '@/lib/supabase';
 import type { Json } from '@shared/database.types';
 import type { ImportClient } from './clientImportRows';
 import type { ShootLink } from './galleryLinks';
-import { isNetworkError } from '@/lib/networkError';
+import { didNotReachUs as isNetworkError, isBlockedByNetwork } from '@/lib/networkError';
 
 export type MatchReason = 'email' | 'phone' | 'name';
 
@@ -97,6 +97,12 @@ export function withKnownClients(clients: ImportClient[], matches: ClientMatch[]
   return clients.map((c, i) => (byIndex.has(i) && !c.person_id ? { ...c, person_id: byIndex.get(i) } : c));
 }
 
+/** Pure: "anything.xlsx" -> "sheet.xlsx" (only the kind of file is kept). */
+export function plainFileName(name: string): string {
+  const ext = /\.([a-z0-9]{1,5})$/i.exec(name)?.[1]?.toLowerCase();
+  return ext ? `sheet.${ext}` : 'sheet';
+}
+
 function payload(clients: ImportClient[]) {
   return clients.map(({ rowNumbers: _rows, ...c }) => c);
 }
@@ -128,12 +134,14 @@ export const ClientImportService = {
     sheetName: string | null;
     mapping: Record<string, string>;
     clients: ImportClient[];
+    /** Send only the rows: no file name, tab name or column headings (see importInBatches). */
+    plain?: boolean;
   }): Promise<ClientImportResult> {
     // One batch, one transaction. importInBatches retries a dropped one after checking again.
     const { data, error } = await supabase.rpc('import_clients', {
-      p_file_name: args.fileName,
-      p_sheet_name: args.sheetName ?? '',
-      p_mapping: args.mapping as Json,
+      p_file_name: args.plain ? plainFileName(args.fileName) : args.fileName,
+      p_sheet_name: args.plain ? '' : (args.sheetName ?? ''),
+      p_mapping: (args.plain ? {} : args.mapping) as Json,
       p_clients: payload(args.clients) as unknown as Json,
     });
     if (error) throw error;
@@ -159,6 +167,9 @@ export const ClientImportService = {
     const notSent: number[] = [];
     let done = 0;
     let failedSends = 0;
+    // A page answered instead of our server (an internet filter): from then on only the rows
+    // are sent, without the file name, tab name or column headings, which are just for history.
+    let plain = false;
     const firstRowOf = (chunk: ImportClient[]) => chunk[0]?.rowNumbers[0] ?? null;
     const giveUp = (chunk: ImportClient[]) => {
       for (const c of chunk) notSent.push(...(c.rowNumbers.length ? c.rowNumbers : []));
@@ -174,7 +185,7 @@ export const ClientImportService = {
       const firstRow = firstRowOf(chunk);
       let attempt = chunk;
       try {
-        const res = await this.importClients({ ...args, clients: attempt });
+        const res = await this.importClients({ ...args, clients: attempt, plain });
         onStep?.(step, `clients: ${chunk.length}; saved: ${res.clients}; already here: ${res.skipped}`, true);
         total = addBatchResult(total, res, offset);
         done += chunk.length;
@@ -186,7 +197,16 @@ export const ClientImportService = {
           onStep?.(step, `clients: ${chunk.length}; from row: ${firstRow ?? '?'}; stopped`, false);
           throw new ClientImportStoppedError(done, firstRow, first, total, notSent);
         }
-        onStep?.(step, `clients: ${chunk.length}; from row: ${firstRow ?? '?'}; did not get through`, false);
+        const blocked = isBlockedByNetwork(first);
+        onStep?.(
+          step,
+          `clients: ${chunk.length}; from row: ${firstRow ?? '?'}; ${blocked ? 'answered by a page on the way' : 'did not get through'}${plain ? '; rows only' : ''}`,
+          false,
+        );
+        if (blocked && !plain) {
+          plain = true;
+          whole = true; // one more try of the whole chunk, rows only
+        }
       }
       // Is the connection there at all? The small check answers that, and says who is
       // already saved (a lost reply may have saved this chunk).
@@ -203,8 +223,8 @@ export const ClientImportService = {
       // A whole batch gets one more try first: most drops are a passing blip.
       if (whole) {
         try {
-          const res = await this.importClients({ ...args, clients: attempt });
-          onStep?.(`${step}_retry`, `saved: ${res.clients}; already here: ${res.skipped}`, true);
+          const res = await this.importClients({ ...args, clients: attempt, plain });
+          onStep?.(`${step}_retry`, `saved: ${res.clients}; already here: ${res.skipped}${plain ? '; rows only' : ''}`, true);
           total = addBatchResult(total, res, offset);
           done += chunk.length;
           onProgress?.(done, args.clients.length);
@@ -223,7 +243,7 @@ export const ClientImportService = {
       }
       // One row: one more try, then it is left for later.
       try {
-        const res = await this.importClients({ ...args, clients: attempt });
+        const res = await this.importClients({ ...args, clients: attempt, plain });
         onStep?.(`${step}_retry`, `saved: ${res.clients}; already here: ${res.skipped}`, true);
         total = addBatchResult(total, res, offset);
         done += 1;

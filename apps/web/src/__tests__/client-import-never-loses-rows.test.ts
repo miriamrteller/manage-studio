@@ -65,6 +65,57 @@ describe('the client import never loses rows', () => {
       return Promise.resolve(blocks(clients) ? dropped : ok(clients.length));
     });
 
+  // What the studio's filter really answered (24 Dec 2026), with a made-up address.
+  const blockPage = {
+    data: null,
+    error: {
+      message:
+        '<html><head></head><body><script type="text/javascript">try{if(parent.document.location==document.location) window.location="https://safepage.example.test/";}catch(e){}</script></body></html>',
+    },
+  };
+
+  it('a filter page instead of our answer: sends the rows alone (no file name or headings) and saves them all', async () => {
+    h.rpc.mockImplementation((...c: unknown[]) => {
+      if (c[0] === 'client_import_matches') return Promise.resolve({ data: [], error: null });
+      const a = c[1] as { p_file_name?: string; p_mapping?: Record<string, string>; p_clients?: unknown[] } | undefined;
+      if (!a?.p_clients) return Promise.resolve(ok(0));
+      const extras = a.p_file_name !== 'sheet.xlsx' || Object.keys(a.p_mapping ?? {}).length > 0;
+      return Promise.resolve(extras ? blockPage : ok(a.p_clients.length));
+    });
+    const steps: string[] = [];
+    const res = await ClientImportService.importInBatches(
+      { ...args(57), fileName: 'Some studio clients.xlsx', mapping: { Name: 'name', Email: 'email' } },
+      undefined,
+      (step, note) => steps.push(`${step}: ${note}`),
+    );
+    expect(res.clients).toBe(57);
+    expect(res.notSentRows).toBeUndefined();
+    expect(steps[0]).toMatch(/answered by a page on the way/);
+    expect(steps[1]).toMatch(/rows only/);
+  });
+
+  it('a filter page for every save: keeps every row for later, in a sensible number of sends', async () => {
+    h.rpc.mockImplementation((...c: unknown[]) =>
+      Promise.resolve(c[0] === 'client_import_matches' ? { data: [], error: null } : blockPage),
+    );
+    const res = await ClientImportService.importInBatches(args(57));
+    expect(res.clients).toBe(0);
+    expect(res.notSentRows).toHaveLength(57);
+    expect(h.rpc.mock.calls.filter((c) => c[0] === 'import_clients').length).toBeLessThanOrEqual(MAX_FAILED_SENDS);
+  });
+
+  it('a filter page for one row\'s text: saves the rest and names that row', async () => {
+    h.rpc.mockImplementation((...c: unknown[]) => {
+      if (c[0] === 'client_import_matches') return Promise.resolve({ data: [], error: null });
+      const clients = (c[1] as { p_clients?: Array<{ name: string }> } | undefined)?.p_clients;
+      if (!clients) return Promise.resolve(ok(0));
+      return Promise.resolve(clients.some((x) => x.name === 'Client 30') ? blockPage : ok(clients.length));
+    });
+    const res = await ClientImportService.importInBatches(args(57));
+    expect(res.clients).toBe(56);
+    expect(res.notSentRows).toEqual([32]);
+  });
+
   it('a filter that blocks big sends: smaller sends save every row', async () => {
     filtered((clients) => clients.length > 20);
     const res = await ClientImportService.importInBatches(args(CLIENT_IMPORT_BATCH + 30));
@@ -115,5 +166,15 @@ describe('the client import never loses rows', () => {
       ['blank@example.test', 'blank@example.test'],
     ]);
     expect(built.leftOut).toBe(0);
+  });
+});
+
+describe('recognises an answer that is not ours', () => {
+  it('a filter block page, or a reply that is not JSON, did not reach us', async () => {
+    const { isBlockedByNetwork, didNotReachUs } = await import('@/lib/networkError');
+    expect(isBlockedByNetwork({ message: '<html><head></head><body><script>window.location="https://x.example.test/"</script></body></html>' })).toBe(true);
+    expect(isBlockedByNetwork({ message: `SyntaxError: Unexpected token '<', "<html><head>"... is not valid JSON` })).toBe(true);
+    expect(isBlockedByNetwork({ message: 'duplicate key value violates unique constraint' })).toBe(false);
+    expect(didNotReachUs({ message: 'TypeError: Failed to fetch' })).toBe(true);
   });
 });
