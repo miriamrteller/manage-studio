@@ -621,7 +621,9 @@
         "added": "Added ✓",
         "add_named": "Add {{name}}",
         "remove_one": "Remove one {{name}}",
-        "options_done": "Done"
+        "options_done": "Done",
+        "proof_waiting": "Waiting for your payment screenshot.",
+        "pay_and_send": "Pay {{price}} and send the screenshot"
       },
       "bookings_heading": "My bookings",
       "book_again": "Book a time",
@@ -1132,7 +1134,8 @@
         "howto_flyer": "Print the poster above; its QR code opens this link.",
         "website_title": "Have your own website?",
         "email_title": "Your lead email address",
-        "email_hint": "Forward enquiries here, or print it on flyers. Each email becomes a lead."
+        "email_hint": "Forward enquiries here, or print it on flyers. Each email becomes a lead.",
+        "edit_form": "Edit form"
       },
       "inquire": {
         "title": "Get in touch",
@@ -1154,7 +1157,8 @@
         "sent_title": "Thank you!",
         "sent_message": "We received your enquiry and will get back to you soon.",
         "error": "Something went wrong sending your enquiry. Please try again.",
-        "about_package": "About: {{name}}"
+        "about_package": "About: {{name}}",
+        "edit_this_form": "Edit this form"
       },
       "tabs": {
         "label": "Leads sections",
@@ -3576,7 +3580,10 @@
         "client_suggested": "Is this {{name}}?",
         "client_confirm": "Yes, please link",
         "client_saved_rows_one": "Saved.",
-        "client_saved_rows_other": "Saved for all {{count}} payments from this payer."
+        "client_saved_rows_other": "Saved for all {{count}} payments from this payer.",
+        "suggest_payment": "This payment",
+        "suggest_client": "Your client",
+        "suggest_no_email": "No email saved"
       },
       "looks_like_clients": "This sheet has names but no dates or amounts, so it looks like a client list. Would you like to import it as clients? You won't need to choose the file again.",
       "import_as_clients": "Import as clients"
@@ -4397,8 +4404,8 @@
     },
     "lead_form": {
       "load_error": "Could not load your form questions. Refresh the page to try again.",
-      "title": "Questions on your enquiry form",
-      "description": "Name, email, phone, message and the marketing consent boxes are always on the form. Add only what you need to reply well.",
+      "title": "Edit your enquiry form",
+      "description": "Every line is filled in with today's words. Change only what you want, in English and Hebrew (fill one and the other uses it). Leads you already have keep the words they were asked.",
       "short_hint": "Extra questions: {{count}}. Shorter forms get more enquiries.",
       "long_warning": "Consider removing some.",
       "ready_made": "Ready-made questions",
@@ -4422,7 +4429,29 @@
       "errors": "Each question needs a label, and choice questions need at least one choice.",
       "saved": "Questions saved.",
       "trial": "Free trial class: the first answer is \"Yes\"",
-      "trial_hint": "Anyone who picks the first answer signs your form straight after sending. Signing books the free trial. They also get the link by email."
+      "trial_hint": "Anyone who picks the first answer signs your form straight after sending. Signing books the free trial. They also get the link by email.",
+      "field_name": "Name",
+      "field_email": "Email",
+      "field_phone": "Phone",
+      "field_message": "Message box",
+      "always_asked": "Always asked, so you can reply.",
+      "placeholder": "Hint inside the box",
+      "own_question": "Your own question",
+      "new_question": "New question",
+      "ready_made_one": "Ready-made question. Tick to show it on the form.",
+      "answers": "Answers ({{count}})",
+      "move_up_named": "Move \"{{name}}\" up",
+      "move_down_named": "Move \"{{name}}\" down",
+      "form_title": "Title",
+      "form_subtitle": "Line under the title",
+      "questions_order": "Questions, in the order they appear",
+      "order_hint": "Use ↑ and ↓ to change the order.",
+      "send_button": "Send button",
+      "after_sending_title": "After sending: heading",
+      "after_sending_message": "After sending: message",
+      "consent_fixed": "The marketing consent boxes keep their wording, because it is legal text.",
+      "see_form": "See the form",
+      "back": "Back"
     },
     "website_form": {
       "title": "Enquiry form on your website",
@@ -5916,6 +5945,8 @@
       "shoot_name": "Project name",
       "shoot_date": "Project date",
       "shoot_gallery": "SmugMug gallery",
+      "came_from": "Came from",
+      "referred_by": "Who sent them",
       "skip": "Leave out"
     },
     "check_title": "Check and import",
@@ -5986,6 +6017,16 @@
     "done_galleries_not_found_other": "{{count}} galleries weren't found: choose them on the project",
     "done_galleries_failed_one": "{{count}} gallery couldn't be linked: choose it on the project",
     "done_galleries_failed_other": "{{count}} galleries couldn't be linked: choose them on the project",
+    "preview_came_from_one": "1 client gets where they came from (only where it is still empty)",
+    "preview_came_from_other": "{{count}} clients get where they came from (only where it is still empty)",
+    "preview_new_sources_one": "1 new source is added to your list: {{names}}",
+    "preview_new_sources_other": "{{count}} new sources are added to your list: {{names}}",
+    "import_button_came_from_one": "Add where 1 client came from",
+    "import_button_came_from_other": "Add where {{count}} clients came from",
+    "done_came_from_one": "Where they came from added for 1 client",
+    "done_came_from_other": "Where they came from added for {{count}} clients",
+    "done_referred_by_one": "Who sent them added for 1 client",
+    "done_referred_by_other": "Who sent them added for {{count}} clients",
     "stopped_none": "The connection dropped before your clients were saved, so nothing was saved. Press Import again.",
     "stopped_part_one": "The connection dropped. The first client was saved; from row {{row}} on, nothing was. Press Import again: clients already saved won't be added twice.",
     "stopped_part_other": "The connection dropped. The first {{count}} clients were saved; from row {{row}} on, nothing was. Press Import again: clients already saved won't be added twice.",
@@ -6797,6 +6838,14 @@
       "notifications_every_business": {
         "title": "Write to the clients of one package",
         "body": "In Notifications › Compose, choose By package or service to email everyone booked on it."
+      },
+      "edit_lead_form": {
+        "title": "Edit your enquiry form",
+        "body": "Tap Edit form on Lead forms to change any words on the form, the hint in the message box and the Send button, and to put the questions in your own order."
+      },
+      "came_from": {
+        "title": "Where your clients come from",
+        "body": "Your own list of sources, like Networking or Word of mouth, on leads and clients, with who sent them. Leads counts them; the import fills them in."
       }
     }
   },
@@ -7173,5 +7222,38 @@
     "shop_order_ready": "Shop order ready to collect",
     "sign_in_code": "Sign-in code",
     "other": "Email"
+  },
+  "client_sources": {
+    "came_from": "Came from",
+    "from_label": "Where did they come from?",
+    "not_known": "Not known",
+    "add_new": "+ Add a new one…",
+    "new_name_label": "New source",
+    "new_name_placeholder": "For example: Networking, Word of mouth",
+    "add": "Add",
+    "who_label": "Who sent them? (optional)",
+    "who_client": "{{name}} · client",
+    "who_change": "Change",
+    "who_suggestions": "Clients with this name",
+    "who_typed_hint": "Pick a client above, or keep the name as typed.",
+    "sent_title": "Clients they sent you",
+    "sent_count_one": "1 client came through them",
+    "sent_count_other": "{{count}} clients came through them",
+    "since": "since {{date}}",
+    "settings_title": "Where clients come from",
+    "settings_hint": "Used on leads, clients and the client import. Ours are ready; add your own.",
+    "ready_made": "Ready-made",
+    "ready_made_hint": "Untick one you never use to hide it from the list.",
+    "yours": "Yours",
+    "yours_empty": "None yet. New names on an imported sheet are added here too.",
+    "rename": "Rename",
+    "rename_label": "New name for {{name}}",
+    "hide": "Hide",
+    "show": "Show",
+    "hidden": "hidden",
+    "hide_hint": "Hiding a source keeps it on the leads and clients that already have it.",
+    "counts_title": "Where your leads come from (this year)",
+    "counts_line": "{{source}}: {{count}}",
+    "counts_hint": "Tap one to see those leads."
   }
 }

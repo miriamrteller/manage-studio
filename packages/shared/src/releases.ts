@@ -97,6 +97,13 @@ export const RELEASES: readonly Release[] = [
   // Notifications for every kind of business (owner, 24 Dec 2026): write to the clients of one
   // package or service. (Showing only what fits how a studio works is a fix, not held back.)
   { id: 'notifications_every_business', liveOn: '2026-12-24' },
+  // Edit form on Lead forms: reword every line of the enquiry form and reorder it (owner, 24 Dec 2026).
+  { id: 'edit_lead_form', liveOn: '2026-12-24' },
+  // Where clients came from (owner, 24 Dec 2026): each studio's own list of sources on leads and
+  // clients, "Who sent them", two client import columns and the Leads counts. Nothing studios
+  // rely on changes: the ready-made channels stay, and the new fields are optional. Not held
+  // back (coordinator for the owner, 24 Dec 2026): a studio's sheet must be re-imported soon.
+  { id: 'came_from', liveOn: '2026-12-24', gated: false },
 ];
 
 /** OpalSwift's own studio always gets new features early (owner, 16 Dec 2026). */
