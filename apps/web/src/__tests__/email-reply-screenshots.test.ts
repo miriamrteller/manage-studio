@@ -150,10 +150,12 @@ describe('payment emails carry the private reply address, and nothing is marked 
     expect(sql).not.toMatch(/status\s*=\s*'paid'|record_job_request/);
   });
 
-  it('stays off until the email worker is live: no release entry yet, so no email uses the reply address', () => {
-    // Step 2, after the worker's deploy is proven live, adds the entry (needsAction: replies now
-    // come through OpalSwift) and turns this into a check of that entry.
-    expect(RELEASES.some((r) => r.id === EMAIL_REPLY_RELEASE_ID)).toBe(false);
-    expect(isReleaseIdFor(EMAIL_REPLY_RELEASE_ID, '2030-01-01', true)).toBe(false);
+  it('is on for every studio once the email worker is live, and tells studios what changes', () => {
+    // Step 2 of the deploy order: the worker and backend went live first, then this entry.
+    const entry = RELEASES.find((r) => r.id === EMAIL_REPLY_RELEASE_ID);
+    expect(entry).toBeDefined();
+    expect(entry?.needsAction).toBe(true);
+    expect(entry?.gated).toBe(false);
+    expect(isReleaseIdFor(EMAIL_REPLY_RELEASE_ID, entry!.liveOn, false)).toBe(true);
   });
 });

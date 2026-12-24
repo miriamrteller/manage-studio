@@ -2,6 +2,8 @@ import { assert, assertEquals } from "https://deno.land/std@0.224.0/assert/mod.t
 import {
   buildSystemPrompt,
   buildUserContent,
+  FILED_PREFIX,
+  filedReason,
   guideIdsFor,
   parseReply,
   replyJsonSchema,
@@ -134,3 +136,19 @@ Deno.test("the pages found go before the question", () => {
   assert(text.includes('<page path="/enrol" name="Clients\' page (/enrol)" for="clients">\nWaiver step: Sign\n</page>'));
   assert(text.endsWith("<question>\nWhere?\n</question>"));
 });
+
+// Bug (16 Dec 2026): a Hebrew answer was cut off at the length cap, the studio saw an
+// error, and the question was not filed, so it was lost.
+Deno.test("bug 16 Dec: a question whose answer didn't come through is filed, never lost", () => {
+  assertEquals(filedReason(null, "max_tokens"), "no_answer");
+  assertEquals(filedReason(null, "end_turn"), "no_answer", "unreadable reply");
+  assertEquals(filedReason(null, "refusal"), null, "off-topic or abusive");
+  const missing = parseReply(reply({ unknown: true, unknown_reason: "missing_guide" }), ids);
+  assertEquals(filedReason(missing, "end_turn"), "missing_guide");
+  const offTopic = parseReply(reply({ unknown: true, unknown_reason: "off_topic" }), ids);
+  assertEquals(filedReason(offTopic, "end_turn"), null);
+  const answered = parseReply(reply({}), ids);
+  assertEquals(filedReason(answered, "end_turn"), null);
+  assert(FILED_PREFIX.no_answer !== FILED_PREFIX.missing_guide, "the inbox shows why");
+});
+

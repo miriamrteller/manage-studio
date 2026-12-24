@@ -62,7 +62,10 @@ export default function BookingPage() {
   const detailsRef = useRef<HTMLElement>(null);
 
   const [selectedOffering, setSelectedOffering] = useState<string | null>(null);
-  const [slot, setSlot] = useState<AvailableSlot | null>(null);
+  // The picked time belongs to the package it was picked for: choosing another package
+  // shows no time. Worked out here, never cleared from an effect, because an effect runs
+  // after the screen is drawn and could wipe a time picked in between.
+  const [picked, setPicked] = useState<{ offeringId: string | null; slot: AvailableSlot } | null>(null);
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [phone, setPhone] = useState('');
@@ -100,6 +103,9 @@ export default function BookingPage() {
     () => offerings.find((o) => o.id === selectedOffering) ?? null,
     [offerings, selectedOffering],
   );
+  const slot = picked && picked.offeringId === selectedOffering ? picked.slot : null;
+  const setSlot = (next: AvailableSlot | null) =>
+    setPicked(next ? { offeringId: selectedOffering, slot: next } : null);
 
   // Resolve selection from the URL once offerings load. Invalid / disabled deep
   // links fall back to the first bookable service and clean the URL.
@@ -146,13 +152,10 @@ export default function BookingPage() {
 
   function selectOffering(id: string) {
     setSelectedOffering(id);
+    setPicked(null);
     setInvalidDeepLink(false);
     navigate(`/book/${id}`, { replace: true });
   }
-
-  useEffect(() => {
-    setSlot(null);
-  }, [selectedOffering]);
 
   // After picking a slot on a phone, bring the details form into view.
   useEffect(() => {

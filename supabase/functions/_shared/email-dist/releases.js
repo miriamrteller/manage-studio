@@ -58,6 +58,9 @@ export const RELEASES = [
     { id: 'edit_automatic_emails', liveOn: '2026-12-23' },
     // Ask for a payment from any client page or Owed to you (owner, 23 Dec 2026: fewest steps to payment).
     { id: 'ask_for_payment', liveOn: '2026-12-23' },
+    // Notifications for every kind of business (owner, 24 Dec 2026): write to the clients of one
+    // package or service. (Showing only what fits how a studio works is a fix, not held back.)
+    { id: 'notifications_every_business', liveOn: '2026-12-24' },
     // Edit form on Lead forms: reword every line of the enquiry form and reorder it (owner, 24 Dec 2026).
     { id: 'edit_lead_form', liveOn: '2026-12-24' },
     // Where clients came from (owner, 24 Dec 2026): each studio's own list of sources on leads and
@@ -69,6 +72,11 @@ export const RELEASES = [
     // its time is in Google Calendar, marked "not paid yet" until it is paid. Nothing studios rely on
     // changes: paid bookings go in as before, and nothing is taken out.
     { id: 'calendar_unpaid_bookings', liveOn: '2026-12-24' },
+    // Payment screenshots sent by email (owner, 24 Dec 2026). Studios rely on replies reaching their
+    // own inbox directly: replies to payment emails now come through OpalSwift ("<client> via
+    // OpalSwift") and screenshots are saved on the payment. On for every studio at once, because the
+    // email worker and the backend were deployed first (release #268, then deploy-lead-email).
+    { id: 'email_reply_screenshots', liveOn: '2026-12-24', needsAction: true, gated: false },
 ];
 /** OpalSwift's own studio always gets new features early (owner, 16 Dec 2026). */
 export const ALWAYS_EARLY_SUBDOMAINS = new Set(['hq']);

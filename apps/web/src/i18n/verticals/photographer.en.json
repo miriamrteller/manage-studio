@@ -76,8 +76,10 @@
     "notifications": {
       "account_search_placeholder": "Search by client name, contact name, or email",
       "class_label": "Package",
-      "preview_validation_error": "Choose who should receive this email first (e.g. pick a package or a client).",
-      "scope_all": "All clients"
+      "scope_all": "All clients",
+      "groups": {
+        "projects": "Shoots"
+      }
     },
     "people": {
       "description": "Manage your clients and their contact details.",
@@ -329,5 +331,15 @@
   },
   "email_texts": {
     "hint_contract_link": "Write your own words. The greeting with their name, the shoot, the sign button and the link are added for you."
+  },
+  "legal": {
+    "blast": {
+      "service_hint_p": "Shoots, dates, payments. Sent to everyone selected.",
+      "service_hint_ap": "Appointments, shoots, changes, payments. Sent to everyone selected."
+    }
+  },
+  "notification_names": {
+    "project_reminder": "Shoot reminder",
+    "project_cancelled": "Shoot cancelled"
   }
 }
