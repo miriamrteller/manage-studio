@@ -50,29 +50,42 @@ afterEach(() => {
 });
 
 describe('Platform > Feedback', () => {
-  it('lists every message with the studio, industry and sender', async () => {
+  it('shows one tab per kind, ideas first, each with what waits for the owner', async () => {
     svc.fetch.mockResolvedValue(ITEMS);
     renderInbox();
-    expect(await screen.findByText('Save does nothing')).toBeTruthy();
-    expect(screen.getByText('Let clients swap a class')).toBeTruthy();
-    expect(screen.getAllByText('Dance studio')).toHaveLength(2);
-    expect(screen.getAllByText('owner@studio.test')).toHaveLength(2);
-    expect(screen.getByText('platform_feedback.count:2')).toBeTruthy();
+    expect(await screen.findByText('Let clients swap a class')).toBeTruthy();
+    const tabs = screen.getAllByRole('tab');
+    expect(tabs.map((tab) => tab.textContent?.replace(/\d|platform_feedback\.waiting:\d+/g, ''))).toEqual([
+      'platform_feedback.tabs.idea',
+      'platform_feedback.tabs.bug',
+      'platform_feedback.tabs.help',
+    ]);
+    expect(tabs[0].getAttribute('aria-selected')).toBe('true');
+    // The new idea waits for the owner; a new bug is fixed by itself, so it doesn't.
+    expect(within(tabs[0]).getByText('platform_feedback.waiting:1')).toBeTruthy();
+    expect(within(tabs[1]).queryByText(/platform_feedback.waiting/)).toBeNull();
+    expect(screen.queryByText('Save does nothing')).toBeNull();
+    expect(screen.getByText('Test Studio (teststudio)')).toBeTruthy();
+    expect(screen.getByText('owner@studio.test')).toBeTruthy();
+    expect(screen.getByText('platform_feedback.count:1')).toBeTruthy();
   });
 
-  it('filters by type', async () => {
+  it('a tab shows only its kind', async () => {
     svc.fetch.mockResolvedValue(ITEMS);
     renderInbox();
-    await screen.findByText('Save does nothing');
-    fireEvent.change(screen.getByLabelText('platform_feedback.filter_kind'), { target: { value: 'idea' } });
-    expect(screen.queryByText('Save does nothing')).toBeNull();
-    expect(screen.getByText('Let clients swap a class')).toBeTruthy();
+    await screen.findByText('Let clients swap a class');
+    fireEvent.click(screen.getAllByRole('tab')[1]);
+    expect(screen.getByText('Save does nothing')).toBeTruthy();
+    expect(screen.queryByText('Let clients swap a class')).toBeNull();
+    expect(screen.getByText('Dance studio')).toBeTruthy();
   });
 
   it('changes the status of one message', async () => {
     svc.fetch.mockResolvedValue(ITEMS);
     svc.setStatus.mockResolvedValue(undefined);
     renderInbox();
+    await screen.findByText('Let clients swap a class');
+    fireEvent.click(screen.getAllByRole('tab')[1]);
     const card = (await screen.findByText('Save does nothing')).closest('li')!;
     fireEvent.change(within(card).getByLabelText('platform_feedback.status_for'), { target: { value: 'planned' } });
     await waitFor(() => expect(svc.setStatus).toHaveBeenCalledWith('a', 'planned'));
@@ -81,7 +94,10 @@ describe('Platform > Feedback', () => {
   it('offers the screenshot only when there is one', async () => {
     svc.fetch.mockResolvedValue(ITEMS);
     renderInbox();
-    await screen.findByText('Save does nothing');
+    await screen.findByText('Let clients swap a class');
     expect(screen.getAllByRole('button', { name: 'platform_feedback.screenshot' })).toHaveLength(1);
+    fireEvent.click(screen.getAllByRole('tab')[1]);
+    await screen.findByText('Save does nothing');
+    expect(screen.queryByRole('button', { name: 'platform_feedback.screenshot' })).toBeNull();
   });
 });

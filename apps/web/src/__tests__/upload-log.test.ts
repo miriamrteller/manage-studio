@@ -233,4 +233,12 @@ describe('every upload page records its uploads', () => {
       expect(src).toMatch(/\.finish\(/);
     });
   }
+
+  it('the Import page records reading the file; each tab records its own save', () => {
+    const src = readFileSync(resolve(__dirname, '..', 'features/import/MagicImport.tsx'), 'utf8');
+    expect(src).toContain(`startUpload('mixed_sheet'`);
+    expect(src).toMatch(/\.fail\('file_read'/);
+    expect(src).toMatch(/<ClientImport[\s\S]*mode: 'tab'/);
+    expect(src).toMatch(/<FinanceImport[\s\S]*mode: 'tab'/);
+  });
 });
