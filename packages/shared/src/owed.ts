@@ -7,7 +7,7 @@
  * - a payment request not yet paid (project payments, bookings, photo orders, shop orders,
  *   class cards): status pending or sent;
  * - a class place waiting for its first payment (pending_payment, with no payment request);
- * - a monthly payment that failed (billing_status past_due);
+ * - a monthly payment that failed (its billing schedule has a failed attempt);
  * - what is left of a month (or of the term) paid in parts (owner, 17 Dec 2026).
  */
 
@@ -92,8 +92,13 @@ export interface OwedEngagementRow {
   updated_at: string | null;
   person: { name: string | null } | null;
   offering: { name: string | null; currency: string | null } | null;
-  /** When the last monthly charge was tried (failed monthly payments). */
-  last_attempt_at: string | null;
+  /**
+   * Failed monthly payments: when the payment now failing FIRST failed (billing_schedules.first_failed_at,
+   * kept through retries). Null when it is not failing. `failing` is true while a charge has failed and
+   * not been paid; the date can be unknown for failures older than 24 Dec 2026.
+   */
+  failing: boolean;
+  first_failed_at: string | null;
   /** What it owes now, worked out with the same rules as checkout and monthly billing. */
   owed_minor: number;
 }
@@ -196,13 +201,15 @@ export function owedItemsFrom(input: OwedInputs): OwedItem[] {
     if (e.owed_minor <= 0) continue;
     if (e.status === 'pending_payment' && !input.engagementsWithRequests.has(e.id)) {
       items.push({ ...base, key: `first:${e.id}`, kind: 'class_place', amountMinor: e.owed_minor, since: e.created_at });
-    } else if (e.status === 'active' && e.billing_status === 'past_due') {
+    } else if (e.status === 'active' && e.failing) {
       items.push({
         ...base,
         key: `monthly:${e.id}`,
         kind: 'monthly_failed',
         amountMinor: e.owed_minor,
-        since: e.last_attempt_at ?? e.updated_at ?? e.created_at,
+        // Bug 24 Dec 2026: the last attempt moved on each retry. The first failure never moves;
+        // when it is not known (older failures), no date rather than a guessed one.
+        since: e.first_failed_at ?? '',
       });
     }
   }
@@ -247,7 +254,8 @@ export function groupOwedByClient(items: OwedItem[]): OwedClient[] {
     };
     client.totalMinor += item.amountMinor;
     client.items.push(item);
-    if (item.since < client.since) client.since = item.since;
+    // An item with no known date ('') never hides the client's oldest known date.
+    if (item.since && (!client.since || item.since < client.since)) client.since = item.since;
     byPerson.set(item.personId, client);
   }
   const clients = [...byPerson.values()];
