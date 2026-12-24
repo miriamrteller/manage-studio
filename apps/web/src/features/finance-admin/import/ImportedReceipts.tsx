@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
@@ -21,6 +21,7 @@ import {
 } from '@shared/paymentMethods';
 import { friendlyError } from '@/lib/userError';
 import { currencyOf } from '@shared/currency';
+import { PaymentReceiptBox, useReceiptBoxOn } from '@/features/receipts/PaymentReceiptBox';
 
 import { queryKeys } from '@/lib/queryKeys';
 const EMAIL_RE = /^[^@\s]+@[^@\s]+\.[^@\s]+$/;
@@ -52,7 +53,10 @@ export function ImportedReceipts() {
   const [methods, setMethods] = useState<Record<string, ManualPaymentMethod>>({});
   const [selected, setSelected] = useState<Set<string>>(new Set());
   const [refusals, setRefusals] = useState<Record<string, SendRefusal>>({});
-  const [summary, setSummary] = useState<{ sent: number; failed: number } | null>(null);
+  const [summary, setSummary] = useState<{ sent: number; failed: number; made: boolean } | null>(null);
+  // True while the press came from one row's small "make it now, send it later" link.
+  const singleRowPress = useRef(false);
+  const madeOnly = useRef(false);
 
   const rows = useMemo(() => rowsQuery.data ?? [], [rowsQuery.data]);
   const open = rows.filter((r) => rowState(r) === 'needs_receipt');
@@ -74,16 +78,20 @@ export function ImportedReceipts() {
   const methodFor = (r: ImportedIncome) => methods[r.id] ?? manualPaymentMethodFromText(r.payment_method);
   const ready = (r: ImportedIncome) => EMAIL_RE.test(emailFor(r)) && !!methodFor(r) && !!r.payer_name?.trim();
 
+  // The receipt box (24 Dec 2026): Send receipt makes and emails it, as before. Under one row's
+  // button, a small quiet link makes it now so it can be sent later (owner, 24 Dec 13:23Z).
+  const receiptBoxOn = useReceiptBoxOn();
   const sendMutation = useMutation({
     mutationFn: (list: ImportedIncome[]) =>
       ImportedReceiptsService.send(
         list.map((r) => ({ income_id: r.id, email: emailFor(r), method: methodFor(r) ?? undefined })),
+        { createOnly: (madeOnly.current = receiptBoxOn && list.length === 1 && singleRowPress.current) },
       ),
     onSuccess: async (results: SendResult[]) => {
       const next: Record<string, SendRefusal> = {};
       for (const r of results) if (!r.ok) next[r.income_id] = r.reason;
       setRefusals((prev) => ({ ...prev, ...next }));
-      setSummary({ sent: results.filter((r) => r.ok).length, failed: Object.keys(next).length });
+      setSummary({ sent: results.filter((r) => r.ok).length, failed: Object.keys(next).length, made: madeOnly.current });
       setSelected(new Set());
       await queryClient.invalidateQueries({ queryKey: queryKeys.importedIncome() });
       await queryClient.invalidateQueries({ queryKey: queryKeys.importedIncomeClients() });
@@ -112,7 +120,9 @@ export function ImportedReceipts() {
       <h2 id="imported-receipts-title" className="text-xl font-semibold">
         {t('finance.import.receipts.title')}
       </h2>
-      <p className="text-sm text-gray-600">{t('finance.import.receipts.intro')}</p>
+      <p className="text-sm text-gray-600">
+        {t('finance.import.receipts.intro')}
+      </p>
 
       {receiptsOff && (
         <p className="rounded border border-border bg-muted/40 px-3 py-2 text-sm" role="note">
@@ -132,7 +142,7 @@ export function ImportedReceipts() {
       )}
       {summary && (
         <p className="text-sm" role="status">
-          {t('finance.import.receipts.summary_sent', { count: summary.sent })}
+          {t(summary.made ? 'finance.import.receipts.summary_made' : 'finance.import.receipts.summary_sent', { count: summary.sent })}
           {summary.failed > 0 && ` ${t('finance.import.receipts.summary_failed', { count: summary.failed })}`}
         </p>
       )}
@@ -158,7 +168,10 @@ export function ImportedReceipts() {
                 size="sm"
                 disabled={selectedRows.length === 0 || busy}
                 isLoading={busy && (sendMutation.variables?.length ?? 0) > 1}
-                onClick={() => sendMutation.mutate(selectedRows)}
+                onClick={() => {
+                  singleRowPress.current = false;
+                  sendMutation.mutate(selectedRows);
+                }}
               >
                 {t('finance.import.receipts.send_selected', { count: selectedRows.length })}
               </Button>
@@ -225,10 +238,26 @@ export function ImportedReceipts() {
                       size="sm"
                       disabled={!ready(r) || busy}
                       isLoading={isSending && sendMutation.variables?.length === 1}
-                      onClick={() => sendMutation.mutate([r])}
+                      onClick={() => {
+                        singleRowPress.current = false;
+                        sendMutation.mutate([r]);
+                      }}
                     >
                       {t('finance.import.receipts.send')}
                     </Button>
+                  )}
+                  {!receiptsOff && receiptBoxOn && (
+                    <button
+                      type="button"
+                      className="block w-full text-start text-xs text-muted-foreground underline hover:text-foreground disabled:opacity-50"
+                      disabled={!ready(r) || busy}
+                      onClick={() => {
+                        singleRowPress.current = true;
+                        sendMutation.mutate([r]);
+                      }}
+                    >
+                      {t('finance.receipt_box.make_later')}
+                    </button>
                   )}
                   {refusal && (
                     <p className="w-full text-destructive" role="alert">
@@ -245,14 +274,19 @@ export function ImportedReceipts() {
       {sent.length > 0 && (
         <details className="text-sm">
           <summary className="cursor-pointer font-medium">
-            {t('finance.import.receipts.sent_title', { count: sent.length })}
+            {t(receiptBoxOn ? 'finance.import.receipts.made_title' : 'finance.import.receipts.sent_title', { count: sent.length })}
           </summary>
           <ul className="mt-2 space-y-1">
             {sent.map((r) => (
               <li key={r.id} dir="auto">
                 {[date(r.income_date), r.payer_name, money(r.amount_minor)].filter(Boolean).join(' · ')} ·{' '}
                 <IncomeClientSelect row={r} clients={clients} /> ·{' '}
-                {r.payment?.invoice_url ? (
+                {receiptBoxOn && r.payment_id ? (
+                  <PaymentReceiptBox
+                    paymentId={r.payment_id}
+                    onChanged={() => void queryClient.invalidateQueries({ queryKey: queryKeys.importedIncome() })}
+                  />
+                ) : r.payment?.invoice_url ? (
                   <a href={r.payment.invoice_url} target="_blank" rel="noreferrer" className="text-primary underline">
                     {t('finance.import.receipts.receipt_number', { number: r.payment.external_document_number ?? '' })}
                   </a>

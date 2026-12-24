@@ -1,5 +1,6 @@
 import type { SupabaseClient } from "https://esm.sh/@supabase/supabase-js@2.105.3";
 import { documentKindFromTakbullType } from "../../email-dist/documentKind.js";
+import { invoicingOutcomeUnknown } from "../../email-dist/paymentReceipt.js";
 import { TakbullApiError, type TakbullApi, type TakbullDocumentRequest } from "../../payments/takbull/client.ts";
 import { TakbullNotConnectedError } from "../../payments/takbull/credentials.ts";
 import { takbullApiForTenant } from "../../payments/takbull/index.ts";
@@ -154,9 +155,15 @@ export class TakbullInvoicingProvider implements InvoicingProvider {
       result = await api.createDocument(request);
     } catch (err) {
       if (err instanceof TakbullApiError) {
-        throw new InvoicingProviderError(err.message, { retryable: err.details.retryable });
+        throw new InvoicingProviderError(err.message, {
+          retryable: err.details.retryable,
+          outcomeUnknown: invoicingOutcomeUnknown({ code: err.details.code, httpStatus: err.details.httpStatus }),
+        });
       }
-      throw new InvoicingProviderError(err instanceof Error ? err.message : String(err), { retryable: true });
+      throw new InvoicingProviderError(err instanceof Error ? err.message : String(err), {
+        retryable: true,
+        outcomeUnknown: true,
+      });
     }
 
     const number = result.documentVM?.documentNumber ?? result.documentNumber;
