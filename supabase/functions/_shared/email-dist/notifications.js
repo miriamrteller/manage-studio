@@ -20,7 +20,7 @@ export function blastAudiencesFor(m, options = {}) {
 /** The groups on Automatic emails, in the order shown. */
 export const NOTIFICATION_GROUPS = ['classes', 'appointments', 'projects', 'payments'];
 const GROUP_SHOWN = {
-    classes: (c) => c.classes,
+    classes: (c) => c.classes || c.hasClassEnrolments === true,
     appointments: (c) => c.appointments && c.has(FEATURES.scheduling.clientBooking),
     projects: (c) => c.projects && c.has(FEATURES.billing.quotes),
     payments: () => true,

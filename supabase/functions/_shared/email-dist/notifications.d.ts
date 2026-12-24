@@ -13,6 +13,12 @@ export interface NotificationModes {
 /** What a studio does, plus whether it has a feature on (useHasFeature in the app). */
 export interface NotificationContext extends NotificationModes {
     has: (feature: FeatureKey) => boolean;
+    /**
+     * The studio has unticked Classes but still has open class enrolments, which keep billing and
+     * keep getting class emails. It keeps every class setting it had (owner, 24 Dec 2026: no place
+     * where something can be done today may disappear).
+     */
+    hasClassEnrolments?: boolean;
 }
 /**
  * The letters for the ways a studio works, in a fixed order: c (classes), a (appointments),
