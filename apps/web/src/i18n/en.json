@@ -534,6 +534,8 @@
         "suggest_all": "All {{count}} photos cost {{price}}, no more than your cart.",
         "terms": "Photos are sold as digital downloads. Once the studio sends your download link, the purchase can't be cancelled.",
         "pay": "Pay {{price}}",
+        "cart_empty": "Nothing chosen yet. Tap “{{add}}” under a photo to add it to your cart.",
+        "pick_first": "Please choose a photo first: tap “{{add}}” under the one you’d like.",
         "take_free": "Get these photos",
         "buy_all": "Buy all {{count}} photos for {{price}}",
         "ordered_free": "Done. The studio will send you a download link.",
