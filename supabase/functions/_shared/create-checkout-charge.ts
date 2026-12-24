@@ -1,6 +1,8 @@
 import { createServiceClient } from "./edge-runtime/supabase.ts";
 import { resolveCheckoutSession } from "./checkout-session.ts";
 import { getPaymentProviderForTenant, isOfflinePaymentProvider } from "./payments/index.ts";
+import { cardPaymentOffered } from "./email-dist/providerPairing.js";
+import { studioCardFacts } from "./payments/card-offered.ts";
 import { isProviderNotConfiguredError } from "./payments/not-configured.ts";
 import type { CheckoutChargePayload, ClassCouponResult } from "./email-dist/checkout.js";
 import { ypayEnrolmentReturnUrls } from "./payments/ypay/enrolment-return.ts";
@@ -107,6 +109,8 @@ export async function createCheckoutCharge(
   });
 
   if (isOfflinePaymentProvider(tenant.payment_provider)) return payAtTheStudio(false);
+  // The studio switched card off (Settings > Online payments): pay the studio's own ways.
+  if (!cardPaymentOffered(studioCardFacts(tenant), { kind: "checkout" })) return payAtTheStudio(false);
 
   const provider = await getPaymentProviderForTenant(service, session.tenantId);
   let result: Awaited<ReturnType<typeof provider.createCharge>>;
