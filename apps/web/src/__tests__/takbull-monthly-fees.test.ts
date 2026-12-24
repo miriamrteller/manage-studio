@@ -86,7 +86,7 @@ function provider(client: unknown, api: MockTakbullApi, finalise = vi.fn(async (
 }
 
 function charge(p: TakbullPaymentProvider, key = takbullRenewalKey(RENEWAL_KEY, 0)) {
-  return p.chargeWithToken({ amountMinor: 30000, currency: 'ILS', idempotencyKey: key, metadata: renewalMetadata, savedToken: 'tok-saved' });
+  return p.chargeWithToken({ lineItem: { name: 'Ballet' }, amountMinor: 30000, currency: 'ILS', idempotencyKey: key, metadata: renewalMetadata, savedToken: 'tok-saved' });
 }
 
 beforeEach(() => {
@@ -338,7 +338,7 @@ describe('card link and monthly classes', () => {
     const api = new MockTakbullApi();
     const spy = vi.spyOn(api, 'getPaymentPageRedirectUrl');
     const { provider: p } = provider(client, api);
-    const params = { amountMinor: 30000, currency: 'ILS', idempotencyKey: cardLinkRef(SCHEDULE, '2026-12'), metadata: { ...renewalMetadata, save_card: '1' as const }, saveCard: true };
+    const params = { lineItem: { name: 'Ballet' }, amountMinor: 30000, currency: 'ILS', idempotencyKey: cardLinkRef(SCHEDULE, '2026-12'), metadata: { ...renewalMetadata, save_card: '1' as const }, saveCard: true };
     const first = await p.createCharge(params);
     const second = await p.createCharge(params);
     expect(second.pageUrl).toBe(first.pageUrl);

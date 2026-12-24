@@ -116,7 +116,7 @@ export const UI = {
   waiverSubmit: 'Sign and Continue',
   waiverContinue: 'Continue to Payment',
   payNow: 'Pay now',
-  confirmationTitle: /Payment complete|Enrolment Successful/i,
+  confirmationTitle: /Payment successful|Enrolment Successful/i,
   alreadyEnrolled: 'already enrolled in the selected class',
   alreadyEnrolledBadge: 'Already enrolled for this term',
   enrolButton: 'Enrol',

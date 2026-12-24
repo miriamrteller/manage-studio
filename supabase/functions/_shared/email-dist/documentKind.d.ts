@@ -15,4 +15,13 @@ export declare function documentKindFromGreenInvoiceType(type: number | string |
  * (tax invoice credit) and 401 (receipt credit). Anything else: unknown.
  */
 export declare function documentKindFromTakbullType(type: number | string | null | undefined): IssuedDocumentKind | null;
+/** The word an email or page uses for a document: what was issued, or a neutral word. */
+export type DocumentWord = 'receipt' | 'invoice_receipt' | 'document';
+/**
+ * The word for the document that was ACTUALLY issued (payments.issued_document_kind). Never
+ * guessed from the studio's settings or business status: those can differ from what the provider
+ * issued. Unknown, and credit notes (a receipt credit and a tax invoice credit share one kind),
+ * get the neutral word.
+ */
+export declare function documentWordFor(kind: IssuedDocumentKind | string | null | undefined): DocumentWord;
 //# sourceMappingURL=documentKind.d.ts.map

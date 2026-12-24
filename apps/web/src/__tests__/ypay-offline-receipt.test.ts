@@ -474,6 +474,7 @@ describe('YpayPaymentProvider.createCharge — card path docType is the explicit
       const result = await new YpayPaymentProvider(client as never).createCharge({
         amountMinor: 50000,
         currency: 'ILS',
+        lineItem: { name: 'Ballet' },
         metadata: { tenant_id: TENANT, engagement_id: 'eng-1', billing_account_id: 'ba-1', charge_type: 'initial' },
       } as never);
       expect(result.pageUrl).toBe('https://pay.ypay.test/x');

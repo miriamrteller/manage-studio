@@ -95,7 +95,7 @@ describe('TakbullPaymentShell', () => {
     await act(async () => { await vi.advanceTimersByTimeAsync(10); });
     expect(invoke).toHaveBeenCalled();
     expect(onPaid).not.toHaveBeenCalled();
-    expect(screen.getByText('Checking your payment…')).toBeTruthy();
+    expect(screen.getByText('payment_successful.checking_title')).toBeTruthy();
 
     invoke.mockResolvedValue({ data: { paid: true }, error: null });
     await act(async () => { await vi.advanceTimersByTimeAsync(3100); });
@@ -114,7 +114,7 @@ describe('TakbullPaymentShell', () => {
       await vi.advanceTimersByTimeAsync(10);
     });
     expect(invoke).not.toHaveBeenCalled();
-    expect(screen.queryByText('Checking your payment…')).toBeNull();
+    expect(screen.queryByText('payment_successful.checking_title')).toBeNull();
   });
 
   it('stops asking after a while and says so', async () => {

@@ -4949,12 +4949,15 @@ export type Database = {
         Row: {
           amount_agorot: number
           attempt: number
+          billing_interval: string | null
           created_at: string
           document_url: string | null
           error_code: string | null
           error_message: string | null
           id: string
           period_month: string
+          period_start: string | null
+          setup_agorot: number
           status: string
           takbull_order_ref: string | null
           takbull_transaction_id: string | null
@@ -4964,12 +4967,15 @@ export type Database = {
         Insert: {
           amount_agorot: number
           attempt?: number
+          billing_interval?: string | null
           created_at?: string
           document_url?: string | null
           error_code?: string | null
           error_message?: string | null
           id?: string
           period_month: string
+          period_start?: string | null
+          setup_agorot?: number
           status?: string
           takbull_order_ref?: string | null
           takbull_transaction_id?: string | null
@@ -4979,12 +4985,15 @@ export type Database = {
         Update: {
           amount_agorot?: number
           attempt?: number
+          billing_interval?: string | null
           created_at?: string
           document_url?: string | null
           error_code?: string | null
           error_message?: string | null
           id?: string
           period_month?: string
+          period_start?: string | null
+          setup_agorot?: number
           status?: string
           takbull_order_ref?: string | null
           takbull_transaction_id?: string | null
@@ -5952,6 +5961,8 @@ export type Database = {
       }
       studio_subscriptions: {
         Row: {
+          billing_interval: string
+          cancel_at_period_end: boolean
           card_expiry: string | null
           card_last4: string | null
           card_saved_at: string | null
@@ -5963,10 +5974,14 @@ export type Database = {
           last_failed_at: string | null
           monthly_amount_agorot: number | null
           next_charge_on: string | null
+          paid_through: string | null
+          setup_included: boolean
           tenant_id: string
           updated_at: string
         }
         Insert: {
+          billing_interval?: string
+          cancel_at_period_end?: boolean
           card_expiry?: string | null
           card_last4?: string | null
           card_saved_at?: string | null
@@ -5978,10 +5993,14 @@ export type Database = {
           last_failed_at?: string | null
           monthly_amount_agorot?: number | null
           next_charge_on?: string | null
+          paid_through?: string | null
+          setup_included?: boolean
           tenant_id: string
           updated_at?: string
         }
         Update: {
+          billing_interval?: string
+          cancel_at_period_end?: boolean
           card_expiry?: string | null
           card_last4?: string | null
           card_saved_at?: string | null
@@ -5993,6 +6012,8 @@ export type Database = {
           last_failed_at?: string | null
           monthly_amount_agorot?: number | null
           next_charge_on?: string | null
+          paid_through?: string | null
+          setup_included?: boolean
           tenant_id?: string
           updated_at?: string
         }
@@ -6769,6 +6790,7 @@ export type Database = {
           accessibility_statement_url: string | null
           assistant_studio_data: boolean
           billing_policy: Json
+          bookings_close_at: string | null
           business_preset: string
           card_payments_state: string | null
           celebrations: Json
@@ -6874,6 +6896,7 @@ export type Database = {
           accessibility_statement_url?: string | null
           assistant_studio_data?: boolean
           billing_policy?: Json
+          bookings_close_at?: string | null
           business_preset?: string
           card_payments_state?: string | null
           celebrations?: Json
@@ -6979,6 +7002,7 @@ export type Database = {
           accessibility_statement_url?: string | null
           assistant_studio_data?: boolean
           billing_policy?: Json
+          bookings_close_at?: string | null
           business_preset?: string
           card_payments_state?: string | null
           celebrations?: Json
@@ -8062,6 +8086,7 @@ export type Database = {
       create_self_serve_studio: {
         Args: {
           p_accent_color: string
+          p_bookings_close_at?: string
           p_country: string
           p_currency: string
           p_invoicing_provider: string
@@ -8075,6 +8100,7 @@ export type Database = {
           p_subdomain: string
           p_terms_language: string
           p_terms_version: string
+          p_trial_ends_at?: string
           p_user_agent?: string
           p_user_id: string
           p_vertical: string
@@ -8899,16 +8925,22 @@ export type Database = {
       my_studio_subscription: {
         Args: never
         Returns: {
+          billing_interval: string
+          cancel_at_period_end: boolean
           card_expiry: string
           card_last4: string
           card_saved_at: string
           failed_attempts: number
           founder: boolean
           free_until: string
+          has_subscription: boolean
           last_payment_agorot: number
           last_payment_at: string
           last_payment_status: string
+          monthly_amount_agorot: number
           next_charge_on: string
+          paid_through: string
+          setup_included: boolean
           sub_status: string
           trial_ends_at: string
         }[]
@@ -8916,6 +8948,15 @@ export type Database = {
       name_client_import_batch: {
         Args: {
           p_batch_ids: string[]
+          p_file_name: string
+          p_mapping: Json
+          p_sheet_name: string
+        }
+        Returns: number
+      }
+      name_finance_import_batch: {
+        Args: {
+          p_batch_id: string
           p_file_name: string
           p_mapping: Json
           p_sheet_name: string
@@ -9350,9 +9391,11 @@ export type Database = {
       save_shop_product: { Args: { p_product: Json }; Returns: string }
       save_studio_card_token: {
         Args: {
+          p_billing_interval?: string
           p_expiry: string
           p_last4: string
           p_next_charge_on: string
+          p_setup_included?: boolean
           p_tenant_id: string
           p_token: string
         }
@@ -9563,6 +9606,7 @@ export type Database = {
         Args: { p_income_id: string; p_person_id: string }
         Returns: number
       }
+      set_my_plan_cancelled: { Args: { p_cancel: boolean }; Returns: undefined }
       set_own_monthly_price: {
         Args: {
           p_monthly_minor: number
