@@ -13,6 +13,7 @@ import he from '../i18n/he.json';
 const { rpc } = vi.hoisted(() => ({ rpc: vi.fn() }));
 vi.mock('@/lib/supabase', () => ({ supabase: { rpc } }));
 vi.mock('@/hooks/useTenant', () => ({ useTenant: () => ({ id: 't1' }) }));
+vi.mock('@/features/assistant/AskAboutStudioSetting', () => ({ AskAboutStudioSetting: () => null }));
 vi.mock('react-i18next', () => ({
   useTranslation: () => ({ t: (key: string, opts?: { defaultValue?: string }) => opts?.defaultValue ?? key, i18n: { language: 'en' } }),
 }));

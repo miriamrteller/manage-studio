@@ -14,6 +14,8 @@ export const queryKeys = {
   activeSeasonId: key('active-season-id'),
   activeSeasonRange: key('active-season-range'),
   adminDashboardOverview: key('admin-dashboard-overview'),
+  askAboutStudio: key('ask-about-studio'),
+  askAboutStudioPeople: key('ask-about-studio-people'),
   adminEnrolCheckout: key('admin-enrol-checkout'),
   allEnrolledPersonIds: key('all-enrolled-person-ids'),
   appointments: key('appointments'),
