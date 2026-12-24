@@ -66,6 +66,7 @@ const EnrolReturnPage = lazy(() => import("./pages/EnrolReturnPage"));
 const EnrolCompletePage = lazy(() => import("./pages/EnrolCompletePage"));
 const TrialPage = lazy(() => import("./pages/TrialPage"));
 const PayRequestPage = lazy(() => import("./pages/PayRequestPage"));
+const ReceiptLinkPage = lazy(() => import("./pages/ReceiptLinkPage"));
 const SignInLinkPage = lazy(() => import("./pages/SignInLinkPage"));
 const ShopLinkPage = lazy(() => import("./pages/ShopLinkPage"));
 const ClientShootPhotosPage = lazy(() => import("./pages/ClientShootPhotosPage"));
@@ -225,6 +226,8 @@ const router = createBrowserRouter([
           { path: 'trial', element: <TrialPage /> },
           // Public pay link for a job (shoot) deposit/balance request — token is the capability.
           { path: 'pay/:token', element: <PayRequestPage /> },
+          // A receipt sent on WhatsApp: the key opens that one receipt, no sign-in.
+          { path: 'receipt/:token', element: <ReceiptLinkPage /> },
           // A photo order's payment from its email, no sign-in (the token opens that order only).
           { path: 'photo-order/:token', element: <PhotoOrderPaymentPage /> },
           // Booking email "Go to my page": signs the client in (token in the fragment, 3 days).

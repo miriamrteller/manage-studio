@@ -559,11 +559,7 @@
           "product_not_found": "One of the prints you chose is no longer offered. Please refresh the page."
         },
         "link_opening": "Opening your photos…",
-        "link_expired": "This link has expired or doesn't work any more. Sign in with your email to see your photos, or ask the studio for a new link.",
         "link_sign_in": "Sign in",
-        "link_stopped": "This link has stopped working. We can email you a new one.",
-        "link_send_new": "Email me a new link",
-        "link_sending": "Sending…",
         "link_sent": "We've emailed you a new link. It opens your photos straight away.",
         "pay_how": "How will you pay?",
         "pay_card": "By card now",
@@ -917,6 +913,7 @@
         "child_birth_date": "Child's date of birth",
         "event_date": "Event date",
         "event_date_hint": "Event date from the enquiry: {{date}}",
+        "from_enquiry": "From the enquiry: {{what}}",
         "form_answers": "Form answers ({{count}})",
         "filter_answers": "Filter by form answer",
         "filter_question": "Question",
@@ -1441,9 +1438,11 @@
       "secure_link_required": "This page requires a secure completion link. Open the full link from the email, or sign in to continue.",
       "admin_session_block": "This completion link is for the guardian. Sign out of the admin account or open the link in a private window.",
       "sign_out_and_continue": "Sign out and continue",
-      "error_recovery_help": "If this link has expired or was opened incorrectly, retry first. If it still fails, request a new completion link from the studio.",
+      "error_recovery_help": "Something went wrong opening this page. Please try again. If it still doesn't open, the studio can send you a new link.",
       "studio_title": "Confirm payment",
-      "studio_confirmed": "Payment confirmed. The enrolment is confirmed."
+      "studio_confirmed": "Payment confirmed. The enrolment is confirmed.",
+      "slow_link_help": "This is taking longer than usual. You can try again or reload the page.",
+      "reload_page": "Reload the page"
     },
     "billing": {
       "account_holder_name_label": "Account Holder Name",
@@ -2301,7 +2300,6 @@
     },
     "pay": {
       "wasDue": "Was due {{date}}",
-      "notFound": "This payment link is not valid.",
       "noPage": "The payment page didn't open. Please try again.",
       "payNow": "Pay now",
       "payWithBit": "Pay with Bit",
@@ -2450,7 +2448,6 @@
       "contract_to_follow": "The studio will send you the contract to sign.",
       "declined": "You declined this quote. Changed your mind? Just get in touch.",
       "expired": "This quote has expired. Get in touch and we will send you an updated one.",
-      "not_found": "This quote link is not valid.",
       "errors": {
         "expired": "This quote has expired.",
         "not_open": "This quote can no longer be accepted.",
@@ -3324,7 +3321,8 @@
       "pick_time_on": "Pick a time on {{day}}",
       "quote_title": "Ask for a quote",
       "quote_hint": "Send a request for these and you will get a quote back.",
-      "ask_quote": "Ask for a quote"
+      "ask_quote": "Ask for a quote",
+      "package_gone": "This package isn't offered any more. You can still send the studio a message."
     },
     "appointments": {
       "title": "Appointments",
@@ -3624,7 +3622,11 @@
         "client_saved_rows_other": "Saved for all {{count}} payments from this payer.",
         "suggest_payment": "This payment",
         "suggest_client": "Your client",
-        "suggest_no_email": "No email saved"
+        "suggest_no_email": "No email saved",
+        "summary_made_one": "1 receipt is being made.",
+        "summary_made_other": "{{count}} receipts are being made.",
+        "made_title_one": "1 receipt made",
+        "made_title_other": "{{count}} receipts made"
       },
       "looks_like_clients": "This sheet has names but no dates or amounts, so it looks like a client list. Would you like to import it as clients? You won't need to choose the file again.",
       "import_as_clients": "Import as clients"
@@ -4047,6 +4049,43 @@
       "notice_one": "A teacher noted 1 cash payment for you to confirm.",
       "notice_other": "Teachers noted {{count}} cash payments for you to confirm.",
       "notice_open": "Confirm cash"
+    },
+    "receipt_box": {
+      "needs_email": "{{provider}} needs the client's email to make a receipt. Could you add it here? We'll save it on the client too.",
+      "client_email": "Client's email",
+      "making": "Making the receipt…",
+      "unsure": "{{provider}} didn't answer in time, so we don't know yet if the receipt was made. We won't try again on our own, so there's never a second one. Could you look in {{provider}} and tell us?",
+      "unsure_found": "It's in {{provider}}",
+      "unsure_not_found": "It's not there, try again",
+      "made_in_provider": "This receipt is in {{provider}}. You can send it from there.",
+      "receipt": "Receipt {{number}}",
+      "sent_email": "sent by email on {{date}}",
+      "sent_whatsapp": "sent on WhatsApp on {{date}}",
+      "view": "View",
+      "send": "Send receipt",
+      "send_again": "Send again",
+      "make_later": "Or make the receipt now and send it later",
+      "not_sent_yet": "not sent yet",
+      "emailed_when_ready": "Making the receipt. It goes to {{email}} as soon as it's ready.",
+      "whatsapp_when_ready": "The receipt is still being made. Could you press Send receipt again in a moment?",
+      "by_email": "By email",
+      "by_whatsapp": "By WhatsApp",
+      "cancel": "Cancel",
+      "sent_to": "Sent to {{email}}.",
+      "whatsapp_message": "Hello, here is your receipt {{number}} from {{studio}}: {{url}}",
+      "link_opening": "Opening your receipt…",
+      "link_missing": "This receipt link doesn't open any more. Please ask the studio to send it again.",
+      "refusal": {
+        "not_found": "We couldn't find this payment. Could you refresh the page?",
+        "not_possible": "This payment can't get a receipt from here any more. Could you refresh the page to see why?",
+        "email_needed": "Could you add the client's email first?",
+        "email_in_use": "Another client already has this email. Could you check it?",
+        "no_client": "This payment isn't linked to a client yet, so there's no one to send it to.",
+        "no_link": "There's no link to this receipt, so it can only be sent by email.",
+        "not_unsure": "This has already been sorted. Could you refresh the page?",
+        "not_sent": "The email didn't go out. Could you try again in a minute?",
+        "failed": "Something went wrong. Could you try again in a minute?"
+      }
     }
   },
   "enrolment": {
@@ -6936,6 +6975,14 @@
       "easy_to_find": {
         "title": "Find things where you look for them",
         "body": "Send gallery is now on the client's page and the Photo shop too, Home's \"galleries to send\" opens just those, and Import is on Payments received as well."
+      },
+      "receipt_send_later": {
+        "title": "Send a receipt by email or WhatsApp",
+        "body": "Every payment has a Send receipt button, by email or WhatsApp. You can also make it now and send it later. A payment never gets two receipts."
+      },
+      "calendar_unpaid_bookings": {
+        "title": "Every booking in your Google Calendar",
+        "body": "Bookings waiting for payment now go into Google Calendar too, marked \"not paid yet\" until they're paid. Bookings paid at the studio go in by themselves."
       }
     }
   },
@@ -7357,5 +7404,17 @@
       "blocked": "Off",
       "open_diary": "Open the diary"
     }
+  },
+  "link_stopped": {
+    "title": "This link has stopped working",
+    "body_resend": "Links stay open for a while for your safety. We can send you a new one.",
+    "body_ask": "It may have been replaced by a newer one. {{studio}} can send you a new link.",
+    "body_ask_generic": "It may have been replaced by a newer one. The studio can send you a new link.",
+    "send_new": "Email me a new link",
+    "sending": "Sending…",
+    "sent": "Thank you. If there's still something to do, a new link is on its way to the email the studio has for you.",
+    "failed": "We couldn't send a new link just now. Please contact the studio.",
+    "contact": "Contact {{studio}}",
+    "contact_generic": "Contact the studio"
   }
 }

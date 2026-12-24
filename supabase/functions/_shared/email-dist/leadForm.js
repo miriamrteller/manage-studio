@@ -515,6 +515,27 @@ export function answerText(answer, lang) {
         return answer.display.map((d) => d[lang] || d.en).join(', ');
     return Array.isArray(answer.value) ? answer.value.join(', ') : String(answer.value);
 }
+/** Ready-made questions that say what the enquiry is about ("Type of event", "Service ..."). */
+export const INTEREST_ANSWER_KEYS = ['event_type', 'service_interest', 'class_interest'];
+/**
+ * What a lead is interested in: what was typed in (leads.interest), else the answer to the form's
+ * "what is it about" question. One place for the Leads list and the Send quote form (workflow
+ * audit, 24 Dec 2026: an enquiry's "Family session" showed as "Interested in —").
+ */
+export function leadInterestText(lead, lang) {
+    const typed = lead.interest?.trim();
+    if (typed)
+        return typed;
+    for (const key of INTEREST_ANSWER_KEYS) {
+        const answer = lead.answers?.[key];
+        if (answer) {
+            const text = answerText(answer, lang).trim();
+            if (text)
+                return text;
+        }
+    }
+    return null;
+}
 // ── Named forms (/f/<slug>, step 2d) ────────────────────────────────────────
 /** Mirrors the lead_forms CHECK constraints. */
 export const RESERVED_FORM_SLUGS = [

@@ -9,6 +9,7 @@ import { parseDiscountLines } from "../_shared/email-dist/classCharge.js";
 import { applyRequestCoupon, studioHasClassCoupons } from "../_shared/payments/class-coupon.ts";
 import { isCollectable } from "../_shared/email-dist/jobPaymentRequestState.js";
 import { languageOf } from "../_shared/email-dist/i18n/languages.js";
+import { PAY_LINK_STOPPED_ERRORS } from "../_shared/email-dist/linkStopped.js";
 
 /**
  * Public pay page backend for /pay/:token (no session — the token IS the capability).
@@ -40,13 +41,13 @@ Deno.serve(withMonitoring("job-payment-request-public", async (req) => {
   try {
     body = BodySchema.parse(await req.json());
   } catch {
-    return jsonResponse({ error: "Invalid request body" }, 400);
+    return jsonResponse({ error: PAY_LINK_STOPPED_ERRORS[1] }, 400);
   }
 
   try {
     const service = createServiceClient();
     let request = await loadJobPaymentRequestByToken(service, body.token);
-    if (!request) return jsonResponse({ error: "Payment request not found" }, 404);
+    if (!request) return jsonResponse({ error: PAY_LINK_STOPPED_ERRORS[0] }, 404);
 
     let coupon = null;
     if (body.action === "apply_coupon") {

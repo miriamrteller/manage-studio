@@ -505,5 +505,9 @@
             "not_sure": "עוד לא יודעים",
             "exact_date": "או לבחור תאריך"
         }
+    },
+    "booking_calendar": {
+        "appointment": "תור",
+        "not_paid_yet": "{title} (עוד לא שולם)"
     }
 }

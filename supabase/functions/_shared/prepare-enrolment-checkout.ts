@@ -1,5 +1,6 @@
 import { createServiceClient, requireAuthUser } from "./edge-runtime/supabase.ts";
 import { extractWaiverToken, verifyWaiverToken } from "./waiver-token.ts";
+import { ENROLMENT_LINK_STOPPED_ERRORS } from "./email-dist/linkStopped.js";
 import { loadEnrolmentCompletionContext } from "./enrolment-completion-context.ts";
 import { createCheckoutCharge } from "./create-checkout-charge.ts";
 import { resolveOrCreateEngagement } from "./resolve-or-create-engagement.ts";
@@ -74,12 +75,12 @@ async function resolveAuth(
     tenantId = verifiedToken.tid;
     tokenEmail = verifiedToken.em.toLowerCase();
     if (verifiedToken.eid !== body.engagement_id) {
-      return { ok: false, error: "Token does not match engagement", status: 403 };
+      return { ok: false, error: ENROLMENT_LINK_STOPPED_ERRORS[1], status: 403 };
     }
   }
 
   if (!tenantId && !verifiedToken) {
-    return { ok: false, error: "Valid enrolment token is required", status: 401 };
+    return { ok: false, error: ENROLMENT_LINK_STOPPED_ERRORS[0], status: 401 };
   }
 
   if (!tenantId) {

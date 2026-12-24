@@ -500,5 +500,9 @@
       "not_sure": "Not sure yet",
       "exact_date": "Or pick a date"
     }
+  },
+  "booking_calendar": {
+    "appointment": "Appointment",
+    "not_paid_yet": "{title} (not paid yet)"
   }
 }
