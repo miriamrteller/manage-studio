@@ -490,6 +490,17 @@
         "dropped": "These files were too big to pass on. Ask for them again if you need them: {names}",
         "reply_hint": "Reply to this email to answer the client."
     },
+    "lead_form": {
+        "start_when": {
+            "label": "When would you like to book?",
+            "label_classes": "When would you like to start?",
+            "label_projects": "When is it?",
+            "month": "In the next month",
+            "three_months": "In the next 3 months",
+            "not_sure": "Not sure yet",
+            "exact_date": "Or pick a date"
+        }
+    },
     "booking_calendar": {
         "appointment": "Appointment",
         "not_paid_yet": "{title} (not paid yet)"

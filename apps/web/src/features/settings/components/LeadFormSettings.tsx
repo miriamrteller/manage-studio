@@ -14,6 +14,9 @@ import {
   leadFormConfigErrors,
   leadFormKindFor,
   parseLeadFormConfig,
+  presetLabel,
+  questionCount,
+  SUGGESTED_MAX_QUESTIONS,
   takesPlaceholder,
   type Bilingual,
   type BuiltinField,
@@ -52,8 +55,6 @@ export function optionLines(options: Bilingual[] | undefined): string {
 function newId(): string {
   return Math.random().toString(36).slice(2, 10).replace(/[^a-z0-9]/g, '') || 'q';
 }
-
-const SHORT_FORM_LIMIT = 4;
 
 /** OpalSwift's wording for each part of the form, the i18n key it comes from (null: none, an empty box). */
 function defaultTextKey(key: FormTextKey, teachesClasses: boolean): string | null {
@@ -209,12 +210,22 @@ export function LeadFormSettings({
   const setText = (key: FormTextKey, side: Language, value: string) =>
     setTexts((all) => ({ ...all, [key]: { ...all[key], [side]: value } }));
 
+  // Ready-made questions not ticked are off the list but keep their place and wording.
+  const isListed = (key: string) => {
+    const def = PRESET_QUESTIONS[key as PresetKey];
+    return !def || config.presets[key as PresetKey]?.enabled === true;
+  };
+
+  /** Swap a line with the next listed line above or below it. */
   const move = (key: string, delta: number) =>
     setOrder((current) => {
-      const from = current.indexOf(key);
-      const to = from + delta;
-      if (from < 0 || to < 0 || to >= current.length) return current;
+      const listed = current.filter(isListed);
+      const at = listed.indexOf(key);
+      const other = listed[at + delta];
+      if (at < 0 || other === undefined) return current;
       const next = [...current];
+      const from = next.indexOf(key);
+      const to = next.indexOf(other);
       [next[from], next[to]] = [next[to], next[from]];
       return next;
     });
@@ -236,7 +247,7 @@ export function LeadFormSettings({
     const presets: LeadFormConfig['presets'] = {};
     for (const [key, setting] of Object.entries(config.presets) as Array<[PresetKey, PresetSetting]>) {
       const def = PRESET_QUESTIONS[key];
-      const label = ownWording(setting.label, def.label);
+      const label = ownWording(setting.label, presetLabel(def, kind));
       const placeholder = takesPlaceholder(def.type) ? ownWording(setting.placeholder, NO_WORDS) : undefined;
       const options: Partial<Record<string, Bilingual>> = {};
       for (const o of def.options ?? []) {
@@ -249,6 +260,7 @@ export function LeadFormSettings({
         ...(label ? { label } : {}),
         ...(Object.keys(options).length > 0 ? { options } : {}),
         ...(placeholder ? { placeholder } : {}),
+        ...(key === 'start_when' && setting.exactDate ? { exactDate: true } : {}),
       };
     }
     const ownTexts: Partial<Record<FormTextKey, Bilingual>> = {};
@@ -282,7 +294,8 @@ export function LeadFormSettings({
     save.mutate(next);
   };
 
-  const extraCount = presetKeys.filter((k) => config.presets[k]?.enabled).length + config.custom.length;
+  const count = questionCount(config, kind);
+  const listed = order.filter(isListed);
   const Heading = `h${headingLevel}` as 'h1' | 'h2';
 
   /** Two boxes for one part of the form: English and Hebrew, already filled in. */
@@ -306,7 +319,7 @@ export function LeadFormSettings({
     const def = PRESET_QUESTIONS[key as PresetKey];
     if (!def) return '';
     const setting = config.presets[key as PresetKey];
-    return (setting?.label ?? def.label)[lang];
+    return (setting?.label ?? presetLabel(def, kind))[lang];
   };
 
   const moveButtons = (key: string, index: number) => {
@@ -330,7 +343,7 @@ export function LeadFormSettings({
           aria-label={t('settings.lead_form.move_down_named', { name })}
           title={t('settings.lead_form.move_down')}
           onClick={() => move(key, 1)}
-          disabled={index === order.length - 1}
+          disabled={index === listed.length - 1}
           className="min-w-10 min-h-10"
         >
           <span aria-hidden="true">↓</span>
@@ -467,6 +480,7 @@ export function LeadFormSettings({
               </p>
             </div>
           )}
+          {q.type === 'date' && <p className="text-xs text-muted-foreground">{t('settings.lead_form.date_tip')}</p>}
           {takesPlaceholder(q.type) && (
             <div className="space-y-1">
               <p className="text-sm text-muted-foreground" id={`${base}-hint`}>
@@ -509,15 +523,14 @@ export function LeadFormSettings({
     const def = PRESET_QUESTIONS[presetKey];
     if (!def) return null;
     const setting = config.presets[presetKey] ?? { enabled: false, required: false };
-    const label = setting.label ?? def.label;
+    const label = setting.label ?? presetLabel(def, kind);
     return (
       <li key={key} className="card border p-3 space-y-2">
         <div className="flex items-start justify-between gap-2">
           <div>
-            <label className="inline-flex items-center gap-2 font-medium" id={rowId}>
-              <input type="checkbox" checked={setting.enabled} onChange={(e) => setPreset(presetKey, { enabled: e.target.checked })} />
+            <p className="font-medium" id={rowId}>
               {label[lang]}
-            </label>
+            </p>
             <p className="text-xs text-muted-foreground">{t('settings.lead_form.ready_made_one')}</p>
           </div>
           {moveButtons(key, index)}
@@ -573,6 +586,16 @@ export function LeadFormSettings({
             </ul>
           </details>
         )}
+        {presetKey === 'start_when' && (
+          <label className="flex items-center gap-2 text-sm">
+            <input
+              type="checkbox"
+              checked={setting.exactDate === true}
+              onChange={(e) => setPreset(presetKey, { exactDate: e.target.checked || undefined })}
+            />
+            {t('settings.lead_form.exact_date')}
+          </label>
+        )}
         <label className="inline-flex items-center gap-2 text-sm text-muted-foreground">
           <input
             type="checkbox"
@@ -598,9 +621,19 @@ export function LeadFormSettings({
           </InfoTip>
         </div>
         <p className="text-sm text-muted-foreground">{t('settings.lead_form.description')}</p>
-        <p className="text-sm" role="status">
-          {t('settings.lead_form.short_hint', { count: extraCount })}
-          {extraCount > SHORT_FORM_LIMIT && <> {t('settings.lead_form.long_warning')}</>}
+      </div>
+
+      {/* Advice only, never a limit (owner, 24 Dec 2026: fully customisable, but say what works best). */}
+      <div className="rounded border border-emerald-300 bg-emerald-50 p-3 text-sm space-y-2">
+        <p className="font-medium">{t('settings.lead_form.advice_title')}</p>
+        <ul className="list-disc ps-5 space-y-1">
+          <li>{t('settings.lead_form.advice_short')}</li>
+          <li>{t('settings.lead_form.advice_easy')}</li>
+          <li>{t('settings.lead_form.advice_five', { max: SUGGESTED_MAX_QUESTIONS })}</li>
+        </ul>
+        <p role="status" className={count > SUGGESTED_MAX_QUESTIONS ? 'rounded border border-amber-300 bg-amber-50 p-2' : ''}>
+          {t('settings.lead_form.question_count', { count })}
+          {count > SUGGESTED_MAX_QUESTIONS && <> {t('settings.lead_form.over_suggested', { max: SUGGESTED_MAX_QUESTIONS })}</>}
         </p>
       </div>
 
@@ -619,16 +652,33 @@ export function LeadFormSettings({
         </div>
       </div>
 
+      <fieldset className="card border p-3 space-y-2">
+        <legend className="font-medium px-1">{t('settings.lead_form.ready_made_pick')}</legend>
+        <div className="flex flex-wrap gap-2">
+          {presetKeys.map((key) => {
+            const def = PRESET_QUESTIONS[key];
+            const setting = config.presets[key] ?? { enabled: false, required: false };
+            return (
+              <label
+                key={key}
+                className={`inline-flex items-center gap-2 rounded-full border px-3 py-1.5 text-sm ${setting.enabled ? 'border-primary' : ''}`}
+              >
+                <input type="checkbox" checked={setting.enabled} onChange={(e) => setPreset(key, { enabled: e.target.checked })} />
+                {(setting.label ?? presetLabel(def, kind))[lang]}
+              </label>
+            );
+          })}
+        </div>
+        <p className="text-xs text-muted-foreground">{t('settings.lead_form.ready_made_untick')}</p>
+      </fieldset>
+
       <div className="space-y-2">
         <p className="font-medium">{t('settings.lead_form.questions_order')}</p>
         <p className="text-xs text-muted-foreground">{t('settings.lead_form.order_hint')}</p>
-        <ol className="space-y-3">{order.map((key, index) => renderRow(key, index))}</ol>
+        <ol className="space-y-3">{listed.map((key, index) => renderRow(key, index))}</ol>
         <Button variant="outline" onClick={add} disabled={config.custom.length >= MAX_CUSTOM_QUESTIONS}>
           {t('settings.lead_form.add')}
         </Button>
-        <p className="text-xs text-muted-foreground">
-          {t('settings.lead_form.custom', { count: config.custom.length, max: MAX_CUSTOM_QUESTIONS })}
-        </p>
       </div>
 
       <div className="card border p-3 space-y-3">
