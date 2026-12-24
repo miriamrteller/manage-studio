@@ -10,3 +10,14 @@ export function hasGalleryToSend(job: JobRow, galleryName: string | null): boole
   if (job.gallery_url || galleryName) return true;
   return job.job_status === 'shot' || job.job_status === 'editing' || job.job_status === 'delivered';
 }
+
+/** The Shoots list address showing only the galleries still to send (Home's "galleries to send"). */
+export const GALLERIES_TO_SEND_PATH = '/admin/projects?gallery=to_send';
+
+/**
+ * A gallery still waiting to go out: shot or being edited, and never sent. One rule for Home's
+ * count and the Shoots list it opens, so the two always show the same shoots.
+ */
+export function isGalleryWaiting(job: JobRow, lastSentAt: string | null | undefined): boolean {
+  return (job.job_status === 'shot' || job.job_status === 'editing') && !lastSentAt;
+}

@@ -156,7 +156,8 @@ export function StepConfirmation({
           </p>
         )}
         <p>
-          <strong>{t('pages.enrolment.status_label')}:</strong> {enrolment.status}
+          <strong>{t('pages.enrolment.status_label')}:</strong>{' '}
+          {t(`pages.portal.enrolment_status.${enrolment.status}`, { defaultValue: '' })}
         </p>
         <p>
           <strong>{t('pages.enrolment.date_label')}:</strong>{' '}

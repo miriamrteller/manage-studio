@@ -12,7 +12,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 // The send form reads the studio's saved email words (react-query).
 const render = (ui: ReactElement) =>
   rtlRender(<QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>{ui}</QueryClientProvider>);
-import { MemoryRouter } from 'react-router-dom';
+import { MemoryRouter, Route, Routes, useLocation } from 'react-router-dom';
 
 const h = vi.hoisted(() => ({
   downloadBlob: vi.fn(),
@@ -43,6 +43,7 @@ vi.mock('@/features/crm/lib/qr', async (orig) => ({
   downloadBlob: h.downloadBlob,
   qrPng: h.qrPng,
 }));
+vi.mock('@/features/whats-new/useEarlyFeatures', () => ({ useIsReleased: () => (id: string) => id === 'edit_lead_form' }));
 vi.mock('@/lib/supabase', () => ({ supabase: { functions: { invoke: vi.fn() } } }));
 vi.mock('@/features/crm/lib/poster', async (orig) => ({
   ...(await orig<typeof import('@/features/crm/lib/poster')>()),
@@ -200,5 +201,22 @@ describe('GetLeadsPanel', () => {
     expect(screen.getByLabelText('pages.crm.get_leads.instructions_title')).toBeTruthy();
     expect(screen.getByText('leads-creativeballet@opalswift.com')).toBeTruthy();
     expect(screen.getByText('pages.crm.get_leads.email_hint')).toBeTruthy();
+  });
+
+  it('Edit form sits next to Open form and comes back to Lead forms', () => {
+    function Where() {
+      const location = useLocation();
+      return <p data-testid="where">{location.pathname + location.search}</p>;
+    }
+    render(
+      <MemoryRouter initialEntries={['/admin/leads/get']}>
+        <Routes>
+          <Route path="/admin/leads/get" element={<GetLeadsPanel />} />
+          <Route path="/admin/leads/form" element={<Where />} />
+        </Routes>
+      </MemoryRouter>,
+    );
+    fireEvent.click(screen.getByRole('button', { name: 'pages.crm.get_leads.edit_form' }));
+    expect(screen.getByTestId('where').textContent).toBe(`/admin/leads/form?from=${encodeURIComponent('/admin/leads/get')}`);
   });
 });

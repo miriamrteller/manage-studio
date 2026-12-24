@@ -26,7 +26,7 @@ vi.mock('@/lib/supabase', () => {
     select: () => q,
     eq: () => q,
     not: () => q,
-    order: () => Promise.resolve({ data: [{ name: 'Dana Levi', email: 'dana@example.test', phone: '050-0000000' }], error: null }),
+    order: () => Promise.resolve({ data: [{ name: 'Dana Thornby', email: 'dana@example.test', phone: '050-0000000' }], error: null }),
   };
   return { supabase: { from: () => q } };
 });
@@ -53,7 +53,7 @@ describe('Diary: Book for a client', () => {
 
     // Wait for the client list, then pick the known name.
     await waitFor(() => expect(document.querySelector('datalist option')).not.toBeNull());
-    fireEvent.change(screen.getByLabelText('scheduling.book.name'), { target: { value: 'Dana Levi' } });
+    fireEvent.change(screen.getByLabelText('scheduling.book.name'), { target: { value: 'Dana Thornby' } });
     expect((screen.getByLabelText('scheduling.book.email') as HTMLInputElement).value).toBe('dana@example.test');
     expect((screen.getByLabelText('scheduling.book.phone') as HTMLInputElement).value).toBe('050-0000000');
 

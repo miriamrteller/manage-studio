@@ -34,7 +34,7 @@ beforeEach(async () => {
 describe('Settings page', () => {
   it('Leads → Enquiry settings has the enquiry form questions and the daily follow-up email', async () => {
     renderInApp(<LeadSettingsPage />, { path: '/admin/leads/settings' });
-    expect(await screen.findByRole('heading', { name: 'Questions on your enquiry form' })).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { name: 'Edit your enquiry form' })).toBeInTheDocument();
     expect(screen.getByRole('heading', { name: 'Daily follow-up email' })).toBeInTheDocument();
   });
 
