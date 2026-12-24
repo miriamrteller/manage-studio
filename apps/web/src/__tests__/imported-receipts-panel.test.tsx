@@ -24,14 +24,14 @@ vi.mock('@/features/finance-admin/import/importedReceipts', async (orig) => {
     ...actual,
     ImportedReceiptsService: {
       list: async () => [
-        { id: 'r1', income_date: '2026-03-04', amount_minor: 120000, payer_name: 'Eli Kirzner', payer_email: null, payment_method: 'BIT', job_name: 'Kirzner F', receipt_book: null, receipt_number: null, payment_id: null, person_id: 'c1', person_set_by_studio: false, suggested_person_id: null, payment: null },
+        { id: 'r1', income_date: '2026-03-04', amount_minor: 120000, payer_name: 'Sam Alder', payer_email: null, payment_method: 'BIT', job_name: 'Alder F', receipt_book: null, receipt_number: null, payment_id: null, person_id: 'c1', person_set_by_studio: false, suggested_person_id: null, payment: null },
         { id: 'r3', income_date: '2026-03-06', amount_minor: 7000, payer_name: 'Ron Cohen', payer_email: null, payment_method: 'cash', job_name: null, receipt_book: null, receipt_number: null, payment_id: null, person_id: null, person_set_by_studio: false, suggested_person_id: 'c2', payment: null },
         { id: 'r2', income_date: '2026-03-05', amount_minor: 5000, payer_name: 'Old Receipt', payer_email: null, payment_method: 'cash', job_name: null, receipt_book: null, receipt_number: '17', payment_id: null, person_id: null, person_set_by_studio: false, suggested_person_id: null, payment: null },
       ],
       // r1 was linked to c1 by the database (link_imported_income).
       clients: async () => [
-        { id: 'c1', name: 'Kirzner F', email: 'k@example.test' },
-        { id: 'c2', name: 'Dana Cohen', email: null },
+        { id: 'c1', name: 'Alder F', email: 'k@example.test' },
+        { id: 'c2', name: 'Dana Cohen', email: null, phone: '+972500000000' },
       ],
       setClient: (incomeId: string, personId: string | null) => {
         h.setClient(incomeId, personId);
@@ -88,6 +88,14 @@ describe('ImportedReceipts', () => {
     await screen.findByText('finance.import.receipts.client_suggested');
     // Only r1's linked email is filled in; r3's suggestion leaves its email blank.
     expect(screen.getAllByDisplayValue('k@example.test')).toHaveLength(1);
+    // The full payment and the full client, so the studio can be sure (owner, 24 Dec 2026).
+    expect(screen.getByText('finance.import.receipts.suggest_payment')).toBeTruthy();
+    expect(screen.getAllByText('Ron Cohen').length).toBeGreaterThan(1);
+    expect(screen.getAllByText('cash').length).toBeGreaterThan(0);
+    expect(screen.getByText('finance.import.receipts.suggest_client')).toBeTruthy();
+    expect(screen.getAllByText('Dana Cohen').length).toBeGreaterThan(1);
+    expect(screen.getByText('+972500000000')).toBeTruthy();
+    expect(screen.getByText('finance.import.receipts.suggest_no_email')).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: 'finance.import.receipts.client_confirm' }));
     await waitFor(() => expect(h.setClient).toHaveBeenCalledWith('r3', 'c2'));
   });

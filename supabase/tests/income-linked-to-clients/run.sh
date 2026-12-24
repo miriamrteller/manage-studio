@@ -20,3 +20,4 @@ for f in $(ls "$ROOT"/supabase/migrations/*.sql | sort); do
   sed -E '/CREATE EXTENSION IF NOT EXISTS (pg_cron|pg_net)/d' "$f" | "${PSQL[@]}" >/dev/null
 done
 "${PSQL[@]}" -f "$HERE/10_income_linked_to_clients_test.sql"
+"${PSQL[@]}" -f "$HERE/20_client_known_names_test.sql"

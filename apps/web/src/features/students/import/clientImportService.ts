@@ -90,6 +90,18 @@ function payload(clients: ImportClient[]) {
   return clients.map(({ rowNumbers: _rows, ...c }) => c);
 }
 
+/**
+ * Sheet names for clients the sheet matched by email or phone ("Sam Marlow" for a saved
+ * "Marlow"): kept as other names the client is known by, so old income with that full name
+ * links. The client's own name never changes. Same-name matches add nothing.
+ */
+export function knownNamePairs(clients: ImportClient[], matches: ClientMatch[]): { person_id: string; name: string }[] {
+  return matches.flatMap((m) => {
+    const name = clients[m.index]?.name?.trim();
+    return (m.reason === 'email' || m.reason === 'phone') && name ? [{ person_id: m.person_id, name }] : [];
+  });
+}
+
 /** Client spreadsheet import (client_import_matches / import_clients). */
 export const ClientImportService = {
   async matches(clients: ImportClient[]): Promise<ClientMatch[]> {
@@ -144,6 +156,14 @@ export const ClientImportService = {
       onProgress?.(Math.min(start + CLIENT_IMPORT_BATCH, args.clients.length), args.clients.length);
     }
     return total ?? { batch_id: '', clients: 0, students: 0, skipped: 0, shoots: 0, emails_added: 0, shoot_links: [] };
+  },
+
+  /** Saves knownNamePairs (remember_client_names); returns how many new names were kept. */
+  async rememberNames(pairs: { person_id: string; name: string }[]): Promise<number> {
+    if (pairs.length === 0) return 0;
+    const { data, error } = await supabase.rpc('remember_client_names', { p_names: pairs as unknown as Json });
+    if (error) throw error;
+    return (data as number | null) ?? 0;
   },
 
   async listBatches(tenantId: string): Promise<ClientImportBatch[]> {

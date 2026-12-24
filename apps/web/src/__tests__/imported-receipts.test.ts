@@ -29,7 +29,7 @@ describe('method from the sheet', () => {
 });
 
 const clients: ClientContact[] = [
-  { id: 'c1', name: 'Kirzner F', email: 'k@example.test' },
+  { id: 'c1', name: 'Alder F', email: 'k@example.test' },
   { id: 'c2', name: 'Levi', email: 'levi@example.test' },
   { id: 'c3', name: 'Levi B', email: 'levib@example.test' },
   { id: 'c4', name: 'Dana Cohen', email: 'dana@example.test' },
