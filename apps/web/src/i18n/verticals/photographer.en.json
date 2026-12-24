@@ -19,6 +19,7 @@
       "preferences": {
         "description": "Manage how you receive updates from us",
         "notify_offering_cancellation": "Shoot or appointment changes and cancellations",
+        "notify_offering_cancellation_general": "Shoot or appointment changes and cancellations",
         "notify_announcements": "Studio news"
       },
       "no_upcoming": "No shoots scheduled in the next 7 days."
@@ -30,11 +31,13 @@
       "name_placeholder": "e.g. Wedding Photography Contract 2026",
       "content_label": "Contract text",
       "activate_confirm": "Setting this template as active makes it the contract for every new booking. Contracts already signed are not affected. Continue?",
+      "activate_confirm_general": "Setting this template as active makes it the contract for every new booking. Contracts already signed are not affected. Continue?",
       "evidence_title": "Signed Contracts",
       "no_templates": "No contract templates yet. Create one to get started.",
       "no_evidence": "No signed contracts yet.",
       "no_evidence_filtered": "No contracts match the current filters.",
       "v1_limit_note": "All packages share this contract template. Client name, shoot date, location, package and price are filled in from each shoot.",
+      "v1_limit_note_general": "All packages share this contract template. Client name, shoot date, location, package and price are filled in from each shoot.",
       "filter_student": "Client",
       "filter_class": "Package",
       "filter_term": "Period",
@@ -64,7 +67,9 @@
     "crm": {
       "leads": {
         "description": "Enquiries that haven't booked yet — weddings, events, portrait sessions, anything in the pipeline. Booked clients live under Clients.",
+        "description_general": "Enquiries that haven't booked yet — weddings, events, portrait sessions, anything in the pipeline. Booked clients live under Clients.",
         "interest_placeholder": "e.g. wedding, family portrait session",
+        "interest_placeholder_general": "e.g. wedding, family portrait session",
         "open_job": "Open shoot",
         "shoot_request": "Shoot request: {{day}}",
         "confirm_hint": "Books the shoot on the day they asked for and emails the client the quote at the package price, to accept and pay the deposit."
@@ -220,11 +225,14 @@
     },
     "payments": {
       "col_class": "Package",
+      "col_class_general": "Package",
       "col_engagement": "Shoot",
+      "col_engagement_general": "Shoot",
       "family_payment": "Client payment"
     },
     "charge_type": {
-      "initial": "Shoot payment"
+      "initial": "Shoot payment",
+      "initial_general": "Shoot payment"
     }
   },
   "nav": {
@@ -264,6 +272,7 @@
   "person_search": {
     "label": "Search clients",
     "placeholder": "Name, email, phone, package…",
+    "placeholder_general": "Name, email, phone, package…",
     "empty": "No matching clients found",
     "guardian": "Main contact: {{name}}",
     "enrolled_in": "Packages: {{classes}}"

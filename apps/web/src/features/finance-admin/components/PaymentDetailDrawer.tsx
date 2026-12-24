@@ -1,4 +1,6 @@
 import { useTranslation } from 'react-i18next';
+import { chargeTypeKey } from './PaymentsLogTable';
+import { useWorkModes } from '@/hooks/useWorkModes';
 import { useQuery } from '@tanstack/react-query';
 import { useTenant } from '@/hooks/useTenant';
 import { formatCurrency } from '@shared/format';
@@ -22,6 +24,8 @@ interface PaymentDetailDrawerProps {
 
 export function PaymentDetailDrawer({ row, onClose }: PaymentDetailDrawerProps) {
   const { t, i18n } = useTranslation();
+  // Wording for studios without classes (owner, 24 Dec 2026: no class words where there are none).
+  const { classes } = useWorkModes();
   const payer = getPayerDisplay(row, t('finance.payments.family_payment'));
   const captureSource = getPaymentCaptureSource(row.provider);
   const tenant = useTenant();
@@ -68,7 +72,7 @@ export function PaymentDetailDrawer({ row, onClose }: PaymentDetailDrawerProps) 
           <dd>{payer.label ?? '—'}</dd>
         </div>
         <div>
-          <dt className="font-medium">{t('finance.payments.col_class')}</dt>
+          <dt className="font-medium">{t(classes ? 'finance.payments.col_class' : 'finance.payments.col_class_general')}</dt>
           <dd>{row.offering?.name ?? '—'}</dd>
         </div>
         <div>
@@ -81,7 +85,7 @@ export function PaymentDetailDrawer({ row, onClose }: PaymentDetailDrawerProps) 
         </div>
         <div>
           <dt className="font-medium">{t('finance.payments.col_charge_type')}</dt>
-          <dd>{t(`finance.charge_type.${row.charge_type}`, { defaultValue: row.charge_type })}</dd>
+          <dd>{t(chargeTypeKey(row.charge_type, classes), { defaultValue: row.charge_type })}</dd>
         </div>
         <div>
           <dt className="font-medium">{t('finance.payments.col_capture_source')}</dt>
@@ -132,7 +136,7 @@ export function PaymentDetailDrawer({ row, onClose }: PaymentDetailDrawerProps) 
           </div>
         )}
         <div>
-          <dt className="font-medium">{t('finance.payments.col_engagement')}</dt>
+          <dt className="font-medium">{t(classes ? 'finance.payments.col_engagement' : 'finance.payments.col_engagement_general')}</dt>
           <dd>{row.engagement_id ?? '—'}</dd>
         </div>
         <div>
