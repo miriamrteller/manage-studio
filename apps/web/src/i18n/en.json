@@ -5613,8 +5613,15 @@
   },
   "platform_feedback": {
     "title": "Feedback",
-    "intro": "Every bug, idea and help request that studios send, newest first.",
-    "filter_kind": "Type",
+    "intro": "Ideas, bugs and help requests from studios, newest first. The number on a tab is what waits for you.",
+    "tabs": {
+      "idea": "Ideas",
+      "bug": "Bugs",
+      "help": "Help"
+    },
+    "waiting_one": "{{count}} waits for you",
+    "waiting_two": "{{count}} wait for you",
+    "waiting_other": "{{count}} wait for you",
     "filter_status": "Status",
     "all": "All",
     "kinds": {
