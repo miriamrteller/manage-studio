@@ -3162,6 +3162,8 @@ export const APP_PAGES: Record<string, AppPage> = {
      "Income from the sheet is kept as payment history and counts in your Finance totals. To give a payment a receipt, press Send receipt next to it below. Rows that…",
      "Only upload data you are allowed to use. Names and payment details from the sheet are stored in OpalSwift for your studio only.",
      "Spreadsheet file",
+     "This sheet has names but no dates or amounts, so it looks like a client list. Would you like to import it as clients? You won't need to choose the file again.",
+     "Import as clients",
      "Tab to import",
      "Import one tab at a time. Import your income and expenses tab first, then your receipts tab, so each receipt joins its payment.",
      "This tab was already imported on …. Rows already in OpalSwift will be skipped.",
@@ -3206,6 +3208,8 @@ export const APP_PAGES: Record<string, AppPage> = {
      "ההכנסות מהגיליון נשמרות כהיסטוריית תשלומים ונספרות בסיכומי הכספים. כדי להפיק קבלה על תשלום, לוחצים על \"שליחת קבלה\" לידו למטה. שורות שכבר יש להן מספר קבלה מהמער…",
      "יש להעלות רק נתונים שמותר לך להשתמש בהם. שמות ופרטי תשלום מהגיליון נשמרים ב-OpalSwift עבור הסטודיו שלך בלבד.",
      "קובץ הגיליון",
+     "בגיליון יש שמות אבל אין תאריכים או סכומים, כך שזו כנראה רשימת לקוחות. לייבא אותו כלקוחות? לא צריך לבחור את הקובץ שוב.",
+     "ייבוא כלקוחות",
      "איזו לשונית לייבא",
      "מייבאים לשונית אחת בכל פעם. כדאי לייבא קודם את לשונית ההכנסות וההוצאות ואחר כך את לשונית הקבלות, כדי שכל קבלה תצטרף לתשלום שלה.",
      "הלשונית הזאת כבר יובאה ב-…. שורות שכבר נמצאות ב-OpalSwift ידולגו.",
@@ -3260,7 +3264,13 @@ export const APP_PAGES: Record<string, AppPage> = {
      "Send receipt",
      "Receipt …",
      "receipt on its way",
-     "receipt …"
+     "receipt …",
+     "Client for …",
+     "No client",
+     "Is this …?",
+     "Yes, please link",
+     "Sorry, we couldn't save the client. Please try again.",
+     "Client"
     ],
     "he": [
      "שליחת קבלות על תשלומים מיובאים",
@@ -3276,7 +3286,13 @@ export const APP_PAGES: Record<string, AppPage> = {
      "מייל לשליחת הקבלה",
      "שליחת קבלה",
      "קבלה …",
-     "הקבלה בדרך"
+     "הקבלה בדרך",
+     "הלקוח של …",
+     "בלי לקוח",
+     "האם זה …?",
+     "כן, לקשר בבקשה",
+     "סליחה, לא הצלחנו לשמור את הלקוח. אפשר לנסות שוב.",
+     "לקוח"
     ]
    }
   ]
@@ -5303,7 +5319,8 @@ export const APP_PAGES: Record<string, AppPage> = {
      "No billing account linked to any enrolment",
      "Payment history",
      "No payments yet.",
-     "Refund"
+     "Refund",
+     "From your spreadsheet"
     ],
     "he": [
      "מבוגר",
@@ -5341,7 +5358,8 @@ export const APP_PAGES: Record<string, AppPage> = {
      "אין חשבון חיוב מקושר לרישומים",
      "היסטוריית תשלומים",
      "אין תשלומים עדיין.",
-     "החזר"
+     "החזר",
+     "מהגיליון שלך"
     ]
    },
    {
@@ -7203,7 +7221,9 @@ export const APP_PAGES: Record<string, AppPage> = {
      "\"…\": no SmugMug gallery has this name",
      "\"…\": more than one SmugMug gallery has this name, so pick it on the project",
      "Row …: …",
+     "The connection dropped before your clients were saved, so nothing was saved. Press Import again.",
      "The import didn't go through, and nothing was saved: …",
+     "Saving … of ……",
      "Imported",
      "Linking galleries: … of ……",
      "Go to …",
@@ -7246,7 +7266,9 @@ export const APP_PAGES: Record<string, AppPage> = {
      "„…”: אין גלריה ב-SmugMug בשם הזה",
      "„…”: יש ב-SmugMug יותר מגלריה אחת בשם הזה, אז כדאי לבחור אותה בפרויקט",
      "שורה …: …",
+     "החיבור נותק לפני שהלקוחות נשמרו, ולכן שום דבר לא נשמר. אפשר ללחוץ שוב על ייבוא.",
      "הייבוא לא הצליח ושום דבר לא נשמר: …",
+     "שומרים … מתוך ……",
      "הייבוא הסתיים",
      "מקשרים גלריות: … מתוך ……",
      "מעבר ל…",

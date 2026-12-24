@@ -2,7 +2,6 @@ import { supabase } from '@/lib/supabase';
 import { functionInvokeErrorMessage, parseFunctionInvokeBody } from '@/lib/parseFunctionInvokeError';
 import type { ManualPaymentMethod } from '@shared/paymentMethods';
 import { MAX_RECEIPTS_PER_REQUEST } from '@shared/importedReceipts';
-import { normalise } from './importRows';
 
 /**
  * Finance -> Import -> "Send receipt": imported income rows that can still get a receipt.
@@ -19,6 +18,11 @@ export interface ImportedIncome {
   receipt_book: string | null;
   receipt_number: string | null;
   payment_id: string | null;
+  /** The client this income came from: linked by the database when exactly one fits, or chosen by the studio. */
+  person_id: string | null;
+  person_set_by_studio: boolean;
+  /** A likely client (same surname, or named like the job) for the studio to confirm. Never used for an email. */
+  suggested_person_id: string | null;
   payment: { external_document_number: string | null; invoice_url: string | null } | null;
 }
 
@@ -37,37 +41,17 @@ export function rowState(row: ImportedIncome): RowState {
   return 'needs_receipt';
 }
 
-function tokens(value: string | null | undefined): string[] {
-  return normalise(value).split(' ').filter((w) => w.length > 1);
-}
-
 /**
- * Pure: the client this row is most likely for, so their email can be prefilled. Only a single
- * clear match counts: the same name; a client named like the job ("Cohen W"); or one client
- * whose name starts with the payer's surname. Anything less certain is left for the studio.
+ * Pure: the email to prefill: the row's own, else the linked client's (editable). A suggested
+ * client is never used: a receipt must not go to a guess (owner, 24 Dec 2026).
  */
-export function guessClient(row: Pick<ImportedIncome, 'payer_name' | 'job_name'>, clients: ClientContact[]): ClientContact | null {
-  const withEmail = clients.filter((c) => c.email);
-  const unique = (list: ClientContact[]) => {
-    const ids = new Set(list.map((c) => c.id));
-    return ids.size === 1 ? list[0] : null;
-  };
-  const payer = normalise(row.payer_name);
-  const job = normalise(row.job_name);
-  if (payer) {
-    const same = unique(withEmail.filter((c) => normalise(c.name) === payer));
-    if (same) return same;
-  }
-  if (job) {
-    const sameJob = unique(withEmail.filter((c) => normalise(c.name) === job));
-    if (sameJob) return sameJob;
-  }
-  const payerWords = tokens(row.payer_name);
-  const surname = payerWords[payerWords.length - 1];
-  const jobFirst = tokens(row.job_name)[0];
-  const keys = new Set([surname, jobFirst].filter((k): k is string => !!k && k.length > 2));
-  if (keys.size === 0) return null;
-  return unique(withEmail.filter((c) => keys.has(tokens(c.name)[0] ?? '')));
+export function prefilledEmail(
+  row: Pick<ImportedIncome, 'payer_email' | 'person_id'>,
+  clients: ClientContact[],
+): string {
+  if (row.payer_email) return row.payer_email;
+  if (!row.person_id) return '';
+  return clients.find((c) => c.id === row.person_id)?.email ?? '';
 }
 
 export type SendRefusal =
@@ -89,7 +73,7 @@ export const ImportedReceiptsService = {
     const { data, error } = await supabase
       .from('imported_income')
       .select(
-        'id, income_date, amount_minor, payer_name, payer_email, payment_method, job_name, receipt_book, receipt_number, payment_id, payment:payments(external_document_number, invoice_url)',
+        'id, income_date, amount_minor, payer_name, payer_email, payment_method, job_name, receipt_book, receipt_number, payment_id, person_id, person_set_by_studio, suggested_person_id, payment:payments(external_document_number, invoice_url)',
       )
       .eq('tenant_id', tenantId)
       .order('income_date', { ascending: false })
@@ -103,10 +87,24 @@ export const ImportedReceiptsService = {
       .from('people')
       .select('id, name, email')
       .eq('tenant_id', tenantId)
-      .not('email', 'is', null)
+      .eq('status', 'active')
+      .order('name')
       .limit(5000);
     if (error) throw error;
     return (data ?? []) as ClientContact[];
+  },
+
+  /**
+   * The studio chooses who an income row came from (null: nobody). The same payer's other rows
+   * the studio hasn't chosen get it too. Never changed automatically after. Returns rows set.
+   */
+  async setClient(incomeId: string, personId: string | null): Promise<number> {
+    const { data, error } = await supabase.rpc('set_imported_income_client', {
+      p_income_id: incomeId,
+      p_person_id: personId as string,
+    });
+    if (error) throw error;
+    return typeof data === 'number' ? data : 1;
   },
 
   /** Sends in groups of MAX_RECEIPTS_PER_REQUEST; results come back per row. */

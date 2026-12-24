@@ -3560,8 +3560,18 @@
         "on_its_way": "receipt on its way",
         "old_title_one": "1 payment with a receipt from your old system",
         "old_title_other": "{{count}} payments with a receipt from your old system",
-        "old_number": "receipt {{number}}"
-      }
+        "old_number": "receipt {{number}}",
+        "client": "Client",
+        "client_none": "No client",
+        "client_for": "Client for {{name}}",
+        "client_failed": "Sorry, we couldn't save the client. Please try again.",
+        "client_suggested": "Is this {{name}}?",
+        "client_confirm": "Yes, please link",
+        "client_saved_rows_one": "Saved.",
+        "client_saved_rows_other": "Saved for all {{count}} payments from this payer."
+      },
+      "looks_like_clients": "This sheet has names but no dates or amounts, so it looks like a client list. Would you like to import it as clients? You won't need to choose the file again.",
+      "import_as_clients": "Import as clients"
     },
     "no_document": {
       "send_label": "Email the payer a payment confirmation",
@@ -3955,7 +3965,8 @@
     },
     "payment_history": {
       "title": "Payment history",
-      "empty": "No payments yet."
+      "empty": "No payments yet.",
+      "from_spreadsheet": "From your spreadsheet"
     },
     "payment_status": {
       "succeeded": "Paid",
@@ -5959,7 +5970,11 @@
     "done_galleries_not_found_one": "{{count}} gallery wasn't found: choose it on the project",
     "done_galleries_not_found_other": "{{count}} galleries weren't found: choose them on the project",
     "done_galleries_failed_one": "{{count}} gallery couldn't be linked: choose it on the project",
-    "done_galleries_failed_other": "{{count}} galleries couldn't be linked: choose them on the project"
+    "done_galleries_failed_other": "{{count}} galleries couldn't be linked: choose them on the project",
+    "stopped_none": "The connection dropped before your clients were saved, so nothing was saved. Press Import again.",
+    "stopped_part_one": "The connection dropped. The first client was saved; from row {{row}} on, nothing was. Press Import again: clients already saved won't be added twice.",
+    "stopped_part_other": "The connection dropped. The first {{count}} clients were saved; from row {{row}} on, nothing was. Press Import again: clients already saved won't be added twice.",
+    "saving": "Saving {{done}} of {{total}}…"
   },
   "help": {
     "title": "Help",
@@ -6623,6 +6638,15 @@
     "feedback_send": "Send",
     "feedback_sent": "Thank you, we got it.",
     "feedback_failed": "That didn't send. Please try again.",
+    "bar": {
+      "title": "What's new in {{month}}:",
+      "count_one": "1 new thing.",
+      "count_other": "{{count}} new things.",
+      "need_you_one": "One needs you.",
+      "need_you_other": "{{count}} of them need you.",
+      "see_all": "See what's new",
+      "close": "Close What's new"
+    },
     "setting": {
       "label": "Get new features early",
       "off": "Off: new features arrive together on the 1st of each month, with a short \"What's new\".",
