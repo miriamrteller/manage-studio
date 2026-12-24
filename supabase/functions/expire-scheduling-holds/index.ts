@@ -20,6 +20,8 @@
  *      payment page where Bit / bank transfer was on offer (_shared/pay-direct/reminders.ts).
  *   7. Replies to payment emails that couldn't be passed on to the studio yet: try again
  *      (_shared/email-reply/relay.ts).
+ *   8. Bookings that took their time, paid or not, go into the studio's Google Calendar
+ *      (_shared/sync-waiting-bookings.ts).
  *
  * Security: invoked via pg_cron net.http_post with x-cron-secret header.
  * Refuses every request when CRON_SECRET is not set.
@@ -29,6 +31,7 @@ import { jsonResponse, internalError } from "../_shared/edge-runtime/cors.ts";
 import { remindPhotoOrderProofs } from "../_shared/photo-shop/emails.ts";
 import { remindClientPaymentProofs } from "../_shared/pay-direct/reminders.ts";
 import { retryKeptRelays } from "../_shared/email-reply/relay.ts";
+import { syncWaitingBookings } from "../_shared/sync-waiting-bookings.ts";
 import { rejectUnlessCron } from "../_shared/edge-runtime/cron-auth.ts";
 import { createServiceClient } from "../_shared/edge-runtime/supabase.ts";
 import { resolveTenantSender, TENANT_SENDER_COLUMNS, type TenantSenderInput } from "../_shared/notification-from.ts";
@@ -303,5 +306,12 @@ Deno.serve(withMonitoring("expire-scheduling-holds", async (req) => {
     console.error("[expire-scheduling-holds] passing on kept replies failed", String(e));
   }
 
-  return jsonResponse({ ok: true, remindersSent, expired, bookingsKept, shopOrdersReleased, proofRemindersSent, repliesPassedOn });
+  // 8. Bookings that took their time but aren't in the studio's Google Calendar yet, paid or not
+  //    (owner, 24 Dec 2026). Every 5 minutes, so a booking Google refuses isn't tried every minute.
+  let calendarSynced = 0;
+  if (new Date().getUTCMinutes() % 5 === 0) {
+    calendarSynced = (await syncWaitingBookings(service)).synced;
+  }
+
+  return jsonResponse({ ok: true, remindersSent, expired, bookingsKept, shopOrdersReleased, proofRemindersSent, repliesPassedOn, calendarSynced });
 }));

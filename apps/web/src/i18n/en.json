@@ -6810,6 +6810,10 @@
         "title": "Change the words of your automatic emails",
         "body": "Reminders, confirmations and project emails now have Edit words in Notifications. Names, dates, amounts and buttons stay as they are."
       },
+      "calendar_unpaid_bookings": {
+        "title": "Every booking in your Google Calendar",
+        "body": "Bookings waiting for payment now go into Google Calendar too, marked \"not paid yet\" until they're paid. Bookings paid at the studio go in by themselves."
+      },
       "ask_for_payment": {
         "title": "Ask any client for a payment",
         "body": "Ask for a payment on a client's page or in Owed to you: pick what it's for, check the amount, send. They get a secure link that opens their own payment."
