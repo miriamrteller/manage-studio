@@ -1262,42 +1262,6 @@ export type Database = {
                     }
                 ];
             };
-            client_known_names: {
-                Row: {
-                    created_at: string;
-                    name_key: string;
-                    person_id: string;
-                    tenant_id: string;
-                };
-                Insert: {
-                    created_at?: string;
-                    name_key: string;
-                    person_id: string;
-                    tenant_id: string;
-                };
-                Update: {
-                    created_at?: string;
-                    name_key?: string;
-                    person_id?: string;
-                    tenant_id?: string;
-                };
-                Relationships: [
-                    {
-                        foreignKeyName: "client_known_names_person_id_fkey";
-                        columns: ["person_id"];
-                        isOneToOne: false;
-                        referencedRelation: "people";
-                        referencedColumns: ["id"];
-                    },
-                    {
-                        foreignKeyName: "client_known_names_tenant_id_fkey";
-                        columns: ["tenant_id"];
-                        isOneToOne: false;
-                        referencedRelation: "tenants";
-                        referencedColumns: ["id"];
-                    }
-                ];
-            };
             client_import_shoots: {
                 Row: {
                     batch_id: string;
@@ -1334,6 +1298,42 @@ export type Database = {
                     },
                     {
                         foreignKeyName: "client_import_shoots_tenant_id_fkey";
+                        columns: ["tenant_id"];
+                        isOneToOne: false;
+                        referencedRelation: "tenants";
+                        referencedColumns: ["id"];
+                    }
+                ];
+            };
+            client_known_names: {
+                Row: {
+                    created_at: string;
+                    name_key: string;
+                    person_id: string;
+                    tenant_id: string;
+                };
+                Insert: {
+                    created_at?: string;
+                    name_key: string;
+                    person_id: string;
+                    tenant_id: string;
+                };
+                Update: {
+                    created_at?: string;
+                    name_key?: string;
+                    person_id?: string;
+                    tenant_id?: string;
+                };
+                Relationships: [
+                    {
+                        foreignKeyName: "client_known_names_person_id_fkey";
+                        columns: ["person_id"];
+                        isOneToOne: false;
+                        referencedRelation: "people";
+                        referencedColumns: ["id"];
+                    },
+                    {
+                        foreignKeyName: "client_known_names_tenant_id_fkey";
                         columns: ["tenant_id"];
                         isOneToOne: false;
                         referencedRelation: "tenants";
