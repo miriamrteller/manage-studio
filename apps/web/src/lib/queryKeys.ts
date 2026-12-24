@@ -80,6 +80,7 @@ export const queryKeys = {
   importedIncome: key('imported-income'),
   importedIncomeClients: key('imported-income-clients'),
   importWaitingRows: key('import-waiting-rows'),
+  importMatches: key('import-matches'),
   jobAcceptedQuote: key('job-accepted-quote'),
   jobContact: key('job-contact'),
   jobGallery: key('job-gallery'),

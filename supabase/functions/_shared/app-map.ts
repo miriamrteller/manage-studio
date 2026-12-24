@@ -3520,6 +3520,29 @@ export const APP_PAGES: Record<string, AppPage> = {
     ]
    },
    {
+    "part": "Check matches",
+    "en": [
+     "Could you check these for us?",
+     "Sorry, we couldn't save that. Please try again.",
+     "Maybe later",
+     "Not them, please",
+     "Job",
+     "Notes",
+     "Old receipt",
+     "File and tab"
+    ],
+    "he": [
+     "תוכלו לבדוק את אלה בשבילנו?",
+     "מצטערים, לא הצלחנו לשמור. אפשר לנסות שוב?",
+     "אולי אחר כך",
+     "זה לא הם, תודה",
+     "עבודה",
+     "הערות",
+     "קבלה ישנה",
+     "קובץ ולשונית"
+    ]
+   },
+   {
     "part": "Payment receipt box",
     "shared": true,
     "en": [
@@ -11031,6 +11054,29 @@ export const APP_PAGES: Record<string, AppPage> = {
      "סכום",
      "לא לייבא אותה",
      "בחרו בבקשה"
+    ]
+   },
+   {
+    "part": "Check matches",
+    "en": [
+     "Could you check these for us?",
+     "Sorry, we couldn't save that. Please try again.",
+     "Maybe later",
+     "Not them, please",
+     "Job",
+     "Notes",
+     "Old receipt",
+     "File and tab"
+    ],
+    "he": [
+     "תוכלו לבדוק את אלה בשבילנו?",
+     "מצטערים, לא הצלחנו לשמור. אפשר לנסות שוב?",
+     "אולי אחר כך",
+     "זה לא הם, תודה",
+     "עבודה",
+     "הערות",
+     "קבלה ישנה",
+     "קובץ ולשונית"
     ]
    },
    {
