@@ -76,8 +76,10 @@
     "notifications": {
       "account_search_placeholder": "חיפוש לפי שם לקוח, איש קשר או אימייל",
       "class_label": "חבילה",
-      "preview_validation_error": "יש לבחור קודם למי נשלח האימייל (למשל חבילה או לקוח).",
-      "scope_all": "כל הלקוחות"
+      "scope_all": "כל הלקוחות",
+      "groups": {
+        "projects": "צילומים"
+      }
     },
     "people": {
       "description": "ניהול הלקוחות ופרטי הקשר שלהם.",
@@ -337,5 +339,15 @@
   },
   "email_texts": {
     "hint_contract_link": "כתבו את המילים שלכם. הפתיחה עם השם, הצילום, כפתור החתימה והקישור מתווספים לבד."
+  },
+  "legal": {
+    "blast": {
+      "service_hint_p": "צילומים, מועדים, תשלומים. נשלח לכל מי שנבחר.",
+      "service_hint_ap": "תורים, צילומים, שינויים, תשלומים. נשלח לכל מי שנבחר."
+    }
+  },
+  "notification_names": {
+    "project_reminder": "תזכורת לצילום",
+    "project_cancelled": "הצילום בוטל"
   }
 }

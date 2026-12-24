@@ -6,6 +6,8 @@ import { useNotificationLog } from '@/features/notifications/hooks/useNotificati
 import type { NotificationLog as NotificationLogEntry } from '@shared/schemas';
 import { NotificationLogDetailDialog } from '@/components/shared/NotificationLogDetailDialog';
 import { NotificationLogTable } from '@/components/shared/NotificationLogTable';
+import { useHasFeature } from '@/hooks/useHasFeature';
+import { FEATURES } from '@shared/index';
 
 type NotificationSortField = 'sent_at';
 
@@ -18,6 +20,9 @@ export function NotificationLog() {
   const [debouncedRecipientSearch, setDebouncedRecipientSearch] = useState('');
   const [selectedLog, setSelectedLog] = useState<NotificationLogEntry | null>(null);
   const { sortField, sortOrder, toggleSort } = useSortState<NotificationSortField>('sent_at', 'desc');
+  // The channel filter only matters when the studio sends by WhatsApp too (owner, 24 Dec 2026).
+  const { hasFeature } = useHasFeature();
+  const sendsWhatsapp = hasFeature(FEATURES.comms.whatsappReminders) || hasFeature(FEATURES.comms.otpWhatsapp);
 
   useEffect(() => {
     const timer = setTimeout(() => {
@@ -68,24 +73,26 @@ export function NotificationLog() {
           />
         </div>
 
-        <div>
-          <label htmlFor="channel-select" className="block text-sm font-medium mb-2">
-            {t('pages.notifications.log_channel')}
-          </label>
-          <select
-            id="channel-select"
-            value={channel || ''}
-            onChange={(e) => {
-              setChannel((e.target.value as 'email' | 'whatsapp' | 'voice') || undefined);
-              setPage(1);
-            }}
-            className="w-full px-3 py-2 border rounded"
-          >
-            <option value="">{t('pages.notifications.log_channel_all')}</option>
-            <option value="email">{t('pages.notifications.log_channel_email')}</option>
-            <option value="whatsapp">{t('pages.notifications.log_channel_whatsapp')}</option>
-          </select>
-        </div>
+        {sendsWhatsapp && (
+          <div>
+            <label htmlFor="channel-select" className="block text-sm font-medium mb-2">
+              {t('pages.notifications.log_channel')}
+            </label>
+            <select
+              id="channel-select"
+              value={channel || ''}
+              onChange={(e) => {
+                setChannel((e.target.value as 'email' | 'whatsapp' | 'voice') || undefined);
+                setPage(1);
+              }}
+              className="w-full px-3 py-2 border rounded"
+            >
+              <option value="">{t('pages.notifications.log_channel_all')}</option>
+              <option value="email">{t('pages.notifications.log_channel_email')}</option>
+              <option value="whatsapp">{t('pages.notifications.log_channel_whatsapp')}</option>
+            </select>
+          </div>
+        )}
 
         <div>
           <label htmlFor="status-select" className="block text-sm font-medium mb-2">

@@ -94,6 +94,9 @@ export const RELEASES: readonly Release[] = [
   { id: 'edit_automatic_emails', liveOn: '2026-12-23' },
   // Ask for a payment from any client page or Owed to you (owner, 23 Dec 2026: fewest steps to payment).
   { id: 'ask_for_payment', liveOn: '2026-12-23' },
+  // Notifications for every kind of business (owner, 24 Dec 2026): write to the clients of one
+  // package or service. (Showing only what fits how a studio works is a fix, not held back.)
+  { id: 'notifications_every_business', liveOn: '2026-12-24' },
 ];
 
 /** OpalSwift's own studio always gets new features early (owner, 16 Dec 2026). */

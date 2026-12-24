@@ -50,7 +50,7 @@ export function mergeClassReminders(raw: unknown, next: ClassReminders): Record<
 }
 
 /**
- * Notifications -> Automatic emails: the morning-of class reminder and the
+ * Notifications -> Automatic emails -> Classes (only for studios with Classes): the morning-of class reminder and the
  * "no class" notice 6 days ahead (the day after the previous class), to enrolled families. Saved to
  * tenants.class_reminders; run-class-reminders sends them every morning.
  * Holidays are skipped automatically; closed dates add the studio's own days off.
@@ -119,9 +119,9 @@ export function ClassRemindersSetting() {
   return (
     <section className="space-y-4" aria-labelledby={`${id}-title`}>
       <div className="space-y-1">
-        <h2 id={`${id}-title`} className="text-lg font-semibold text-foreground">
+        <h4 id={`${id}-title`} className="text-sm font-medium text-foreground">
           {t('pages.notifications.reminders.title')}
-        </h2>
+        </h4>
         <p className="text-sm text-muted-foreground">{t('pages.notifications.reminders.description')}</p>
       </div>
 
