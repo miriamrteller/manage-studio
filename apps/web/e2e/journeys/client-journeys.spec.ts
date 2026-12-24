@@ -1,5 +1,5 @@
 import { test, type Page, type BrowserContext, type TestInfo } from '@playwright/test';
-import { appendFileSync, mkdirSync, readdirSync } from 'node:fs';
+import { appendFileSync, mkdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { WALKED_PATHS } from './journey-routes';
 
@@ -63,14 +63,28 @@ function record(entry: Record<string, unknown>) {
   appendFileSync(join(OUT_DIR, 'results.jsonl'), `${JSON.stringify(entry)}\n`);
 }
 
-/** A small phone-sized picture of where a journey stopped, for the report (dev only). */
-async function shot(page: Page, site: Site, lang: string, journey: string, label: string) {
-  if (site.kind !== 'dev') return;
-  const dir = join(OUT_DIR, 'shots');
-  mkdirSync(dir, { recursive: true });
-  if (readdirSync(dir).length >= 30) return; // the report has room for 30
-  const name = `${site.studio}-${lang}-${journey}-${label}`.toLowerCase().replace(/[^a-z0-9]+/g, '-').slice(0, 80);
-  await page.screenshot({ path: join(dir, `${name}.jpg`), type: 'jpeg', quality: 30, scale: 'css' }).catch(() => {});
+/** What a stopped form shows: each field (label, empty or filled, invalid) and each button (disabled or not). */
+async function formState(page: Page): Promise<string> {
+  return page.evaluate(() => {
+    const vis = (e: Element) => (e as HTMLElement).offsetParent !== null;
+    const label = (e: Element) => {
+      const id = e.getAttribute('id');
+      const l = (id && document.querySelector(`label[for="${CSS.escape(id)}"]`)?.textContent) || e.getAttribute('aria-label') || e.getAttribute('name') || e.getAttribute('placeholder') || e.tagName;
+      return l.trim().slice(0, 30);
+    };
+    const fields = [...document.querySelectorAll('input, textarea, select, [role="radiogroup"], [role="combobox"]')].filter(vis)
+      .filter((e) => !['hidden', 'submit', 'button'].includes((e as HTMLInputElement).type))
+      .map((e) => {
+        const el = e as HTMLInputElement;
+        const v = el.type === 'checkbox' || el.type === 'radio' ? (el.checked ? 'on' : 'off') : el.value ? 'filled' : 'EMPTY';
+        return `${label(e)}=${v}${el.required || e.getAttribute('aria-required') === 'true' ? '*' : ''}${e.getAttribute('aria-invalid') === 'true' ? '!' : ''}`;
+      });
+    const buttons = [...document.querySelectorAll('button, [role="button"], input[type="submit"]')].filter(vis)
+      .map((b) => `${((b as HTMLElement).innerText || b.getAttribute('aria-label') || '').trim().slice(0, 24)}${(b as HTMLButtonElement).disabled || b.getAttribute('aria-disabled') === 'true' ? '(off)' : ''}`)
+      .filter((t) => t && !/^(Change studio|☰)/.test(t));
+    const alerts = [...document.querySelectorAll('[role="alert"], .text-destructive')].filter(vis).map((a) => (a as HTMLElement).innerText.trim()).filter(Boolean);
+    return `fields: ${fields.join(', ')} | buttons: ${buttons.join(', ')}${alerts.length ? ` | messages: ${alerts.join(' / ')}` : ''}`;
+  }).catch(() => '');
 }
 
 /** Masks anything that looks like contact details before it reaches a public log. */
@@ -307,7 +321,6 @@ async function goForward(page: Page, site: Site, lang: 'en' | 'he', journey: str
     const here = new URL(page.url());
     if (/takbull|ypay|upay|grow|meshulam|stripe|paypal/i.test(here.host) || await page.locator('iframe[src*="takbull"], iframe[src*="ypay"], iframe[src*="upay"], input[autocomplete="cc-number"]').count()) {
       record({ kind: site.kind, studio: site.studio, lang, journey, path: `step ${step}`, finalPath: here.pathname, ms: 0, problems: [], headings: ['card page reached (stopped)'], buttons: [], text: '', smallTargets: 0, consoleErrors: [] });
-      await shot(page, site, lang, journey, `step-${step}-card`);
       return 'card page';
     }
     await fillEmpty(page, stamp);
@@ -323,7 +336,6 @@ async function goForward(page: Page, site: Site, lang: 'en' | 'he', journey: str
     }
     if (pay) {
       await report(page, site, `step ${step} (Pay button reached, not pressed)`, lang, journey, w, { ms: 0, stuck: false });
-      await shot(page, site, lang, journey, `step-${step}-pay`);
       return 'pay button';
     }
     if (!target) {
@@ -332,7 +344,7 @@ async function goForward(page: Page, site: Site, lang: 'en' | 'he', journey: str
       if (await pick.count()) target = pick; else {
         const alerts = (await page.locator('[role="alert"]:visible, [aria-invalid="true"]:visible').allInnerTexts().catch(() => [])).join(' / ').slice(0, 160);
         await report(page, site, `step ${step} (no way forward found${alerts ? `: ${mask(alerts)}` : ''})`, lang, journey, w, { ms: 0, stuck: false });
-        await shot(page, site, lang, journey, `step-${step}-stopped`);
+        await noteForm(page, site, lang, journey, step);
         return 'stopped';
       }
     }
@@ -340,10 +352,15 @@ async function goForward(page: Page, site: Site, lang: 'en' | 'he', journey: str
     await target.click({ timeout: 10_000 }).catch(() => {});
     const s = await settle(page, 25_000);
     const r = await report(page, site, `step ${step}`, lang, journey, w, s);
-    if (r.problems.length && step > 1) { await shot(page, site, lang, journey, `step-${step}-problem`); return 'problem'; }
+    if (r.problems.length && step > 1) { await noteForm(page, site, lang, journey, step); return 'problem'; }
   }
-  await shot(page, site, lang, journey, 'max-steps');
+  await noteForm(page, site, lang, journey, max);
   return 'max steps';
+}
+
+async function noteForm(page: Page, site: Site, lang: string, journey: string, step: number) {
+  record({ kind: site.kind, studio: site.studio, lang, journey, path: `step ${step} form`, finalPath: new URL(page.url()).pathname, ms: 0,
+    problems: [], headings: [], buttons: [], text: mask(await formState(page)).slice(0, 600), smallTargets: 0, consoleErrors: [] });
 }
 
 async function fillEmpty(page: Page, stamp: string) {

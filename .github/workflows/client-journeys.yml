@@ -22,7 +22,6 @@ on:
       - apps/web/e2e/journeys/**
       - apps/web/playwright.journeys.config.ts
       - scripts/ci/journey-report.mjs
-      - scripts/ci/journey-shots.mjs
 
 permissions:
   contents: read
@@ -70,19 +69,16 @@ jobs:
           JOURNEY_DEV_PASSWORD: devPassword123
           JOURNEY_OUT: ${{ github.workspace }}/journeys
         run: pnpm --filter web exec playwright test -c playwright.journeys.config.ts || true
-      # GitHub keeps 50 annotations a job, 10 notices a step: 20 for the report, 30 for pictures.
+      # GitHub keeps 50 annotations a job, 10 notices a step, 4096 characters each.
       - name: Report (1)
         if: always()
-        run: node scripts/ci/journey-report.mjs journeys/results.jsonl 1 2
+        run: node scripts/ci/journey-report.mjs journeys/results.jsonl 1 4
       - name: Report (2)
         if: always()
-        run: node scripts/ci/journey-report.mjs journeys/results.jsonl 2 2
-      - name: Pictures (1)
+        run: node scripts/ci/journey-report.mjs journeys/results.jsonl 2 4
+      - name: Report (3)
         if: always()
-        run: node scripts/ci/journey-shots.mjs journeys/shots 1 3
-      - name: Pictures (2)
+        run: node scripts/ci/journey-report.mjs journeys/results.jsonl 3 4
+      - name: Report (4)
         if: always()
-        run: node scripts/ci/journey-shots.mjs journeys/shots 2 3
-      - name: Pictures (3)
-        if: always()
-        run: node scripts/ci/journey-shots.mjs journeys/shots 3 3
+        run: node scripts/ci/journey-report.mjs journeys/results.jsonl 4 4
