@@ -8,12 +8,22 @@
  * - a payment request not yet paid (project payments, bookings, photo orders, shop orders,
  *   class cards): status pending or sent;
  * - a class place waiting for its first payment (pending_payment, with no payment request);
- * - a monthly payment that failed (billing_status past_due);
+ * - a monthly payment that failed (its billing schedule has a failed attempt);
  * - what is left of a month (or of the term) paid in parts (owner, 17 Dec 2026).
  */
+import { studioDate } from './studioTime.js';
 import { isCollectable } from './jobPaymentRequestState.js';
 /** Enrolments whose months still count (a cancelled one is settled on its own page). */
 const COUNTED_STATUSES = new Set(['active', 'pending_waiver', 'pending_payment', 'paused']);
+/**
+ * When a payment due started being owed: the earlier of when it was asked for and when it fell
+ * due. Never the last time it was sent: that moves with every reminder (bug 24 Dec 2026: a balance
+ * due on 20 Dec showed "since 24 Dec" after one reminder, so "Oldest first" sorted it wrongly).
+ */
+export function requestOwedSince(r) {
+    const asked = studioDate(new Date(r.created_at));
+    return r.due_date && r.due_date.slice(0, 10) < asked ? r.due_date.slice(0, 10) : r.created_at;
+}
 /** Every item owed. Items worth nothing are left out. */
 export function owedItemsFrom(input) {
     const items = [];
@@ -40,7 +50,7 @@ export function owedItemsFrom(input) {
             context: forWhat === 'other' && offeringName && offeringName !== r.label ? offeringName : null,
             amountMinor: r.amount_minor,
             currency: r.currency ?? input.defaultCurrency,
-            since: r.sent_at ?? r.created_at,
+            since: requestOwedSince(r),
             dueDate: r.due_date,
             requestId: r.id,
             engagementId: r.engagement.id,
@@ -70,13 +80,15 @@ export function owedItemsFrom(input) {
         if (e.status === 'pending_payment' && !input.engagementsWithRequests.has(e.id)) {
             items.push({ ...base, key: `first:${e.id}`, kind: 'class_place', amountMinor: e.owed_minor, since: e.created_at });
         }
-        else if (e.status === 'active' && e.billing_status === 'past_due') {
+        else if (e.status === 'active' && e.failing) {
             items.push({
                 ...base,
                 key: `monthly:${e.id}`,
                 kind: 'monthly_failed',
                 amountMinor: e.owed_minor,
-                since: e.last_attempt_at ?? e.updated_at ?? e.created_at,
+                // Bug 24 Dec 2026: the last attempt moved on each retry. The first failure never moves;
+                // when it is not known (older failures), no date rather than a guessed one.
+                since: e.first_failed_at ?? '',
             });
         }
     }
@@ -121,7 +133,8 @@ export function groupOwedByClient(items) {
         };
         client.totalMinor += item.amountMinor;
         client.items.push(item);
-        if (item.since < client.since)
+        // An item with no known date ('') never hides the client's oldest known date.
+        if (item.since && (!client.since || item.since < client.since))
             client.since = item.since;
         byPerson.set(item.personId, client);
     }

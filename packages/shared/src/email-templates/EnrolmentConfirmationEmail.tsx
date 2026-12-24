@@ -44,6 +44,10 @@ interface EnrolmentConfirmationEmailProps {
   studentName: string;
   /** When set, used instead of computing from showStudentRow / pendingWaiver (shell placeholder). */
   headline?: string;
+  /** When set, used instead of the class wording (shell placeholders; a booking says "Details"). */
+  detailsHeading?: string;
+  itemLabel?: string;
+  previewText?: string;
   showStudentRow?: boolean;
   className: string;
   classDetails?: {
@@ -106,6 +110,9 @@ export default function EnrolmentConfirmationEmail({
   recipientName,
   studentName,
   headline,
+  detailsHeading,
+  itemLabel,
+  previewText,
   showStudentRow = false,
   className,
   classDetails,
@@ -118,7 +125,7 @@ export default function EnrolmentConfirmationEmail({
   const s = { ...DEFAULT_STRINGS, ...strings };
 
   const greeting = s.greeting.replace('{recipientName}', recipientName);
-  const preview = s.preview.replace('{className}', className);
+  const preview = previewText ?? s.preview.replace('{className}', className);
 
   const mainTextTemplate = pendingWaiver
     ? showStudentRow
@@ -134,7 +141,7 @@ export default function EnrolmentConfirmationEmail({
 
   const classRows: Array<{ label: string; value: string }> = [
     ...(showStudentRow ? [{ label: s.student_label, value: studentName }] : []),
-    { label: s.class_label, value: className },
+    { label: itemLabel ?? s.class_label, value: className },
     ...(classDetails?.day ? [{ label: s.day_label, value: classDetails.day }] : []),
     ...(classDetails?.time ? [{ label: s.time_label, value: classDetails.time }] : []),
     ...(classDetails?.startDate ? [{ label: s.start_date_label, value: classDetails.startDate }] : []),
@@ -172,7 +179,7 @@ export default function EnrolmentConfirmationEmail({
         {mainText}
       </Text>
 
-      <EmailDetailsTable heading={s.class_details_heading} rows={classRows} />
+      <EmailDetailsTable heading={detailsHeading ?? s.class_details_heading} rows={classRows} />
       <EmailDetailsTable heading={s.payment_summary_heading} rows={paymentRows} />
 
       {pendingWaiver && (

@@ -1,4 +1,5 @@
 import { studioBooksTimes } from '@shared/packageBooking';
+import { bookingHoldsTime } from '@shared/bookingCalendar';
 import { Fragment, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
@@ -38,18 +39,23 @@ const STATUS_STYLES: Record<string, string> = {
   cancelled: 'bg-gray-100 text-gray-600',
 };
 
-function isSyncableAppointment(status: string): boolean {
-  return status === 'active' || status === 'pending_waiver';
+/**
+ * A booking that has taken its time can go in Google Calendar, paid or not (owner, 24 Dec 2026,
+ * release calendar_unpaid_bookings). Before that release reaches the studio: paid ones only.
+ */
+function isSyncableAppointment(status: string, unpaidToo: boolean): boolean {
+  return unpaidToo ? bookingHoldsTime(status) : status === 'active' || status === 'pending_waiver';
 }
 
 function calendarButtonTitle(
   row: AppointmentRow,
   connected: boolean,
   t: (key: string) => string,
+  unpaidToo: boolean,
 ): string | undefined {
   if (!connected) return t('scheduling.appointments.google_calendar_not_connected');
   if (row.google_event_id) return t('scheduling.appointments.already_in_google_calendar');
-  if (!isSyncableAppointment(row.status)) {
+  if (!isSyncableAppointment(row.status, unpaidToo)) {
     return t('scheduling.appointments.google_calendar_status_required');
   }
   return undefined;
@@ -75,6 +81,9 @@ export default function AdminAppointmentsPage() {
   const [syncingId, setSyncingId] = useState<string | null>(null);
   // "Record a payment" on a booking waiting for payment (paid directly: cash / transfer / Bit).
   const [recordingId, setRecordingId] = useState<string | null>(null);
+  // What Record payment said for a booking (e.g. "₪350 is still to pay for this booking"): it stays
+  // on the row once the form closes, so a part payment never reads as paid in full.
+  const [recorded, setRecorded] = useState<{ id: string; message: string } | null>(null);
 
   // The same check as the Diary tab in the menu (navigationConfig), so it never dead-ends.
   const canView = hasAnyFeature([
@@ -86,6 +95,7 @@ export default function AdminAppointmentsPage() {
   // (with Projects, clients send a request instead; the same rule as the Book page). The ticks
   // decide, never the business type (owner, 13 Nov 2026).
   const isReleasedFn = useIsReleased();
+  const unpaidInCalendar = isReleasedFn('calendar_unpaid_bookings');
   const showHours = studioBooksTimes(modes, isReleasedFn('package_booking_mode'));
   const googleCalendarEnabled = hasFeature(FEATURES.scheduling.googleCalendar);
   const penaltiesEnabled = hasFeature(FEATURES.scheduling.penalties);
@@ -217,14 +227,19 @@ export default function AdminAppointmentsPage() {
           // Not connected: no greyed-out button on every row (the card below connects it).
           googleCalendarEnabled={googleCalendarEnabled && googleCalendarConnected}
           canAddToGoogleCalendar={
-            googleCalendarConnected && isSyncableAppointment(row.status) && !row.google_event_id
+            googleCalendarConnected && isSyncableAppointment(row.status, unpaidInCalendar) && !row.google_event_id
           }
-          calendarTitle={calendarButtonTitle(row, googleCalendarConnected, t)}
+          calendarTitle={calendarButtonTitle(row, googleCalendarConnected, t, unpaidInCalendar)}
           closingId={closingId}
           syncingId={syncingId}
           onClose={closeAppointment}
           onAddToGoogle={addToGoogleCalendar}
         />
+        {recorded?.id === row.id && (
+          <p className="mt-1 text-xs text-muted-foreground" role="status">
+            {recorded.message}
+          </p>
+        )}
         {row.status === 'pending_payment' && recordingId !== row.id && (
           <Button type="button" variant="outline" size="sm" className="mt-1" onClick={() => setRecordingId(row.id)}>
             {t('finance.record_payment.open')}
@@ -238,10 +253,12 @@ export default function AdminAppointmentsPage() {
     return (
       <>
         <RecordPaymentModal
+          forBooking
           engagementId={row.id}
           defaultAmountMinor={row.price_minor ?? undefined}
           currency={currencyOf(row.currency, tenant?.currency)}
-          onRecorded={() => {
+          onRecorded={(message) => {
+            setRecorded({ id: row.id, message });
             setRecordingId(null);
             void queryClient.invalidateQueries({ queryKey: queryKeys.appointments() });
           }}
