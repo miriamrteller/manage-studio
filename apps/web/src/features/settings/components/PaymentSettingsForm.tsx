@@ -13,7 +13,7 @@ import queryClient from '@/lib/query-client';
 import { OfflinePaymentsSettingsForm, OFFLINE_PAYMENTS } from './OfflinePaymentsSettingsForm';
 import { YpaySettingsForm } from './YpaySettingsForm';
 import { TakbullTestingForm } from './TakbullTestingForm';
-import { PlanCardTestingForm } from './PlanCardTestingForm';
+import { PlatformPlanSection } from './PlatformPlanSection';
 import { TakbullOpenAccountForm } from './TakbullOpenAccountForm';
 import { CardPaymentsSettingsCard } from '@/features/card-payments/CardPaymentsSettingsCard';
 import { tenantUsesBundledPayments } from '@/lib/tenantProviderRouting';
@@ -43,13 +43,13 @@ export function PaymentSettingsForm() {
     <div className="space-y-8">
       {/* "How clients can pay you" first: it is what studios come here for (easy-to-find audit, 24 Dec 2026). */}
       <PayWaysSetting />
+      <PlatformPlanSection />
       <PaymentSettingsBody />
       <CardPaymentsSettingsCard />
       {classes && <TermPricingSetting />}
       <BitPaymentSetting />
       <TakbullOpenAccountForm />
       <TakbullTestingForm />
-      <PlanCardTestingForm />
     </div>
   );
 }

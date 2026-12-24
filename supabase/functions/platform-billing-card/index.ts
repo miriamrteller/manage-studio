@@ -5,9 +5,10 @@ import { startPlatformCardSetup } from "../_shared/payments/takbull/platform-bil
 import { tenantBaseUrlFor } from "../_shared/tenant-url.ts";
 
 /**
- * OpalSwift's own billing, step B2 (dev website only): a studio admin adds a card for their
- * OpalSwift plan. Opens a Takbull page of OpalSwift's own account; the first month's charge
- * saves the card (platform-billing-ipn confirms it with Takbull). Answers { url } to open.
+ * OpalSwift's own billing, step B2: a studio admin pays for the OpalSwift plan they chose,
+ * { interval: "month" | "year", with_setup?: boolean }. Opens a Takbull page of OpalSwift's own
+ * account; the first payment saves the card (platform-billing-ipn confirms it with Takbull).
+ * Answers { url } to open.
  * Without OpalSwift's keys saved (the live site, until billing launches) it answers not_set_up.
  */
 Deno.serve(withMonitoring("platform-billing-card", async (req) => {
@@ -29,10 +30,15 @@ Deno.serve(withMonitoring("platform-billing-card", async (req) => {
     return jsonResponse({ error: "tenant_admin role required" }, 403);
   }
 
+  const body = await req.json().catch(() => ({})) as { interval?: unknown; with_setup?: unknown };
+  const interval = body.interval === "year" ? "year" : "month";
+
   const tenantId = profile.tenant_id as string;
   const result = await startPlatformCardSetup(service, {
     tenantId,
     returnBaseUrl: await tenantBaseUrlFor(service, tenantId),
+    interval,
+    withSetup: body.with_setup === true,
   });
   if (result.ok) return jsonResponse({ ok: true, url: result.url, amount_agorot: result.amountAgorot });
   const status = result.code === "already_paid" ? 409 : result.code === "not_set_up" ? 400 : 502;
