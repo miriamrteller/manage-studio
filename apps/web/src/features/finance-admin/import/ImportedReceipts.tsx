@@ -345,6 +345,7 @@ function IncomeClientSelect({
     onSettled: async () => {
       await queryClient.invalidateQueries({ queryKey: queryKeys.importedIncome() });
       await queryClient.invalidateQueries({ queryKey: queryKeys.studentDetailImportedIncome() });
+      await queryClient.invalidateQueries({ queryKey: queryKeys.importMatches() });
     },
   });
   const value = save.isPending ? (save.variables ?? '') : (row.person_id ?? '');

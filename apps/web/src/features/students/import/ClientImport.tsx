@@ -35,6 +35,10 @@ import { useClientSources } from '@/features/client-sources/useClientSources';
 import { LEAD_CHANNELS, type LeadChannel } from '@shared/leadChannels';
 import { channelForName } from '@shared/clientSources';
 import { startUpload, type LeftOutRow, type UploadAttempt } from '@/lib/uploadLog';
+import { SavedSheetsList } from '@/features/saved-sheets/SavedSheetsList';
+import { SavedSheetUploadNote } from '@/features/saved-sheets/SavedSheetUploadNote';
+import { applySavedMapping, mappingOf, useImportSheet } from '@/features/saved-sheets/useImportSheet';
+import type { SavedSheet } from '@/features/saved-sheets/savedSheetsService';
 
 import { queryKeys } from '@/lib/queryKeys';
 import { localStore } from '@/lib/browserStorage';
@@ -111,6 +115,8 @@ export function ClientImport({ part = { mode: 'page' } }: { part?: ImportPart } 
   const [galleryProgress, setGalleryProgress] = useState<{ done: number; total: number } | null>(null);
   // Upload log: one record per sheet chosen (never shown, never blocks).
   const attemptRef = useRef<UploadAttempt | null>(null);
+  // Saved sheets (owner, 24 Dec 2026): every chosen file is kept for Import again.
+  const importSheet = useImportSheet('clients');
 
   const batchesQuery = useQuery({
     queryKey: queryKeys.clientImportBatches(tenant?.id),
@@ -127,18 +133,21 @@ export function ClientImport({ part = { mode: 'page' } }: { part?: ImportPart } 
     const hRow = findHeaderRow(rows);
     const width = rows.reduce((w, r) => Math.max(w, r.length), 0);
     setSheetIndex(index);
-    setColumns(guessClientColumns(headerNames(rows[hRow] ?? [], width), families, projects, photoShop, cameFrom));
+    const guessed = guessClientColumns(headerNames(rows[hRow] ?? [], width), families, projects, photoShop, cameFrom);
+    setColumns(applySavedMapping(guessed, importSheet.savedColumns(data.sheets[index]?.name ?? ''), fieldKeys));
     setGalleryResult(null);
     setDayFirst(true);
     setResult(null);
   };
 
-  const handleFile = async (file: File | undefined, tabName?: string) => {
+  const handleFile = async (file: File | undefined, tabName?: string, saved?: SavedSheet) => {
     setReadError(null);
     setResult(null);
     if (!file) return;
     const attempt = startUpload('client_sheet', file);
     attemptRef.current = attempt;
+    // Kept before it is read, so a sheet that can't be read yet is kept too.
+    importSheet.fileChosen(file, attempt, saved);
     try {
       const sheets = (await readSpreadsheet(file)).filter((s) => s.rows.some((r) => r.some((c) => cellText(c) !== '')));
       if (sheets.length === 0) {
@@ -343,6 +352,15 @@ export function ClientImport({ part = { mode: 'page' } }: { part?: ImportPart } 
       } else {
         attemptRef.current?.fail('save', err, t('finance.import.error_import', { message: friendlyError(err, t) }));
       }
+      if (sheet) {
+        const partial = err instanceof ClientImportStoppedError ? err.partial?.batch_id : undefined;
+        importSheet.recordImport({
+          tab: sheet.name,
+          columns: mappingOf(columns),
+          ok: false,
+          batch: partial ? { kind: 'clients', batch_id: partial } : undefined,
+        });
+      }
       // Whatever went in before the stop is saved: show the lists again with it.
       void queryClient.invalidateQueries({ queryKey: queryKeys.clientImportMatches() });
       void queryClient.invalidateQueries({ queryKey: queryKeys.people() });
@@ -360,6 +378,16 @@ export function ClientImport({ part = { mode: 'page' } }: { part?: ImportPart } 
         attempt.leftOut(leftOut);
         attempt.finish({ rows_saved: res.clients, batch_id: res.batch_id });
       }
+      if (sheet) {
+        importSheet.recordImport({
+          tab: sheet.name,
+          columns: mappingOf(columns),
+          ok: true,
+          added: res.clients,
+          total: built?.clients.length,
+          batch: res.batch_id ? { kind: 'clients', batch_id: res.batch_id } : undefined,
+        });
+      }
       setResult(res);
       if (hasGalleryColumn && smugmugConnected) void linkGalleries(sent, res);
       void queryClient.invalidateQueries({ queryKey: queryKeys.clientImportBatches(tenant?.id) });
@@ -369,6 +397,9 @@ export function ClientImport({ part = { mode: 'page' } }: { part?: ImportPart } 
       void queryClient.invalidateQueries({ queryKey: queryKeys.jobs() });
       void queryClient.invalidateQueries({ queryKey: queryKeys.jobPackages() });
       void queryClient.invalidateQueries({ queryKey: queryKeys.clientSources() });
+      // New clients can be the likely match for imported payments.
+      void queryClient.invalidateQueries({ queryKey: queryKeys.importMatches() });
+      void queryClient.invalidateQueries({ queryKey: queryKeys.importedIncome() });
       void queryClient.invalidateQueries({ queryKey: queryKeys.clientCameFrom() });
       void queryClient.invalidateQueries({ queryKey: queryKeys.clientsSentBy() });
       void queryClient.invalidateQueries({ queryKey: queryKeys.importedIncome() });
@@ -416,6 +447,8 @@ export function ClientImport({ part = { mode: 'page' } }: { part?: ImportPart } 
             onChange={(e) => void handleFile(e.target.files?.[0])}
           />
         </label>
+        <SavedSheetUploadNote />
+        <SavedSheetsList kinds={['clients', 'mixed']} onImportAgain={(file, saved) => void handleFile(file, undefined, saved)} />
         {readError && (
           <div className="alert-error" role="alert">
             {readError}

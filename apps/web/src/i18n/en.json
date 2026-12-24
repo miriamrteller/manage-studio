@@ -2308,7 +2308,8 @@
         }
       },
       "galleries_to_send_only": "Showing only the galleries still to send.",
-      "show_all": "Show all"
+      "show_all": "Show all",
+      "no_projects": "No projects yet"
     },
     "pay": {
       "wasDue": "Was due {{date}}",
@@ -3796,6 +3797,7 @@
       "language": "File language",
       "lang_code": "en",
       "enrolment_id": "Enrolment ID",
+      "enrolment_id_general": "Booking ID",
       "expenses": {
         "expense_date": "Expense date",
         "category": "Category",
@@ -3952,8 +3954,6 @@
       "open": "Record a payment",
       "title": "Record a payment",
       "amount": "Amount ({{currency}})",
-      "amount_hint": "Starts at the class price. Change it if a different amount was paid.",
-      "amount_hint_general": "Starts at the price. Change it if a different amount was paid.",
       "amount_invalid": "Enter an amount above zero, for example 350 or 350.50.",
       "method": "Method",
       "cash": "Cash",
@@ -3967,7 +3967,6 @@
       "confirm_title": "Confirm payment",
       "confirm_submit": "Confirm payment",
       "confirm_success": "Payment confirmed. The enrolment is confirmed.",
-      "confirm_success_general": "Payment confirmed. The booking is confirmed.",
       "part_left": "{{amount}} is still to pay for {{what}}. It stays under Owes.",
       "the_term": "the term",
       "booking_left": "{{amount}} is still to pay for this booking, due on the day. It stays under Owes.",
@@ -3979,7 +3978,10 @@
         "left": "{{amount}} will still be owed. It stays under Owes until it is paid.",
         "gets_class_card": "The card starts now, as with a full payment. The rest stays owed.",
         "gets_shop_order": "The order counts as paid and can be handed over. The rest stays owed."
-      }
+      },
+      "amount_hint": "Starts at the class price. Change it if a different amount was paid.",
+      "amount_hint_general": "Starts at the price. Change it if a different amount was paid.",
+      "confirm_success_general": "Payment confirmed. The booking is confirmed."
     },
     "monthly_plan": {
       "title": "Monthly plan",
@@ -6612,6 +6614,44 @@
       "next": "Next",
       "done": "Done",
       "end": "End tour"
+    },
+    "studio": {
+      "turn_on_title": "Ask about your studio's records too?",
+      "turn_on_body": "Turn this on to ask things like “Did Maya pay yet?”. OpalSwift looks it up in your own records and shows the answer with a link. What you type is sent to the AI so it understands the question, with the names we recognise taken out first. Your records are never sent.",
+      "turn_on_note": "Only this studio's admins can turn it on. You can turn it off any time in Settings › Features.",
+      "turn_on": "Turn on",
+      "not_now": "Not now",
+      "notice_on": "You can also ask about your studio's records. What you type is sent to the AI with the names we recognise taken out first. Your records are never sent.",
+      "try": "Try asking:",
+      "chip_who_owes": "Who owes me money?",
+      "chip_income": "How much came in this month?",
+      "loading": "Looking it up…",
+      "failed": "Sorry, that didn't load. Please try again in a moment.",
+      "from_records": "From your records, just now. Nothing was changed or sent.",
+      "who": "Sorry, we couldn't tell who you meant. Could you write their name as it is in your clients?",
+      "which": "We found {{count}} people called {{typed}}. Which one did you mean?",
+      "money_owes": "Not yet. {{name}} has {{amount}} left to pay.",
+      "money_paid": "Yes. {{name}} has nothing left to pay. Their last payment was {{amount}} on {{date}}.",
+      "money_none": "{{name}} has nothing to pay right now, and no payments are recorded yet.",
+      "asked_on": "asked on {{date}}",
+      "open_person": "Open {{name}}'s page",
+      "owes_none": "Nobody owes you anything right now.",
+      "owes_one": "One client owes you {{amount}}.",
+      "owes_other": "{{count}} clients owe you {{amount}} in all.",
+      "owes_more": "and {{count}} more",
+      "open_owed": "Open Owed to you",
+      "period_this_month": "this month",
+      "period_last_month": "last month",
+      "income_zero": "Nothing has come in {{period}} yet.",
+      "income_one": "{{amount}} came in {{period}}, from one payment.",
+      "income_other": "{{amount}} came in {{period}}, from {{count}} payments.",
+      "open_finance": "Open Finance",
+      "contact_email": "Email: {{value}}",
+      "contact_phone": "Phone: {{value}}",
+      "contact_none": "No email or phone saved for {{name}} yet.",
+      "no_lookup": "Sorry, I can't look that up yet. Here's what I can check for you:",
+      "no_lookup_noted": "We've noted your question, without the names we recognised, so we can add it.",
+      "setting_label": "Ask about your studio's records"
     }
   },
   "client_actions": {
@@ -7016,6 +7056,10 @@
         "title": "Write to the clients of one package",
         "body": "In Notifications › Compose, choose By package or service to email everyone booked on it."
       },
+      "ask_about_your_studio": {
+        "title": "Ask OpalSwift about your studio",
+        "body": "Turn it on to ask things like “Did Maya pay yet?” or “Who owes me money?”. The answer comes from your own records, with a link."
+      },
       "edit_lead_form": {
         "title": "Edit your enquiry form",
         "body": "Tap Edit form on Lead forms to change any words on the form, the hint in the message box and the Send button, and to put the questions in your own order."
@@ -7035,6 +7079,10 @@
       "calendar_unpaid_bookings": {
         "title": "Every booking in your Google Calendar",
         "body": "Bookings waiting for payment now go into Google Calendar too, marked \"not paid yet\" until they're paid. Bookings paid at the studio go in by themselves."
+      },
+      "saved_sheets": {
+        "title": "Your spreadsheets are kept for re-use",
+        "body": "Every sheet you import is kept privately for 30 days. Import it again, replace it or delete it from the import page."
       }
     }
   },
@@ -7478,6 +7526,31 @@
       "nothing": "Nothing in the diary for the next 4 days.",
       "blocked": "Off",
       "open_diary": "Open the diary"
+    }
+  },
+  "import_matches": {
+    "title": "Could you check these for us?",
+    "intro_one": "We think this payer may be one of your clients. Nothing is linked until you say so.",
+    "intro_other": "We think these {{count}} payers may be your clients. Nothing is linked until you say so.",
+    "line_one": "Are {{payer}} and your client {{name}} the same person? (1 payment)",
+    "line_other": "Are {{payer}} and your client {{name}} the same person? ({{count}} payments)",
+    "from_sheet_one": "From your sheet",
+    "from_sheet_other": "From your sheet ({{count}} rows)",
+    "confirm_all_one": "Looks right, confirm 1",
+    "confirm_all_other": "Looks right, confirm {{count}}",
+    "later": "Maybe later",
+    "not_them": "Not them, please",
+    "failed": "Sorry, we couldn't save that. Please try again.",
+    "field": {
+      "name": "Name",
+      "email": "Email",
+      "date": "Date",
+      "amount": "Amount",
+      "method": "Paid by",
+      "job": "Job",
+      "description": "Notes",
+      "receipt": "Old receipt",
+      "source": "File and tab"
     }
   },
   "link_stopped": {

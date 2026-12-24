@@ -41,7 +41,7 @@ vi.mock('@/hooks/useHasFeature', () => ({
     isLoading: false,
   }),
 }));
-vi.mock('@/features/notifications-admin/hooks/useHasClassEnrolments', () => ({
+vi.mock('@/hooks/useHasClassEnrolments', () => ({
   useHasClassEnrolments: (enabled: boolean) => enabled && enrolments.open,
 }));
 vi.mock('@/features/whats-new/useEarlyFeatures', () => ({ useIsReleased: () => () => true }));

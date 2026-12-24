@@ -7,9 +7,11 @@ import {
   savedSheetCutoff,
   savedSheetDeletesAt,
 } from '@shared/savedSheets';
+import { RELEASES } from '@shared/releases';
 import en from '@/i18n/en.json';
 import he from '@/i18n/he.json';
 import { fileFingerprint } from '@/features/saved-sheets/savedSheetsService';
+import { applySavedMapping, mappingOf } from '@/features/saved-sheets/useImportSheet';
 
 const root = resolve(__dirname, '../../../..');
 const migration = readFileSync(resolve(root, 'supabase/migrations/20261224153531_saved_import_sheets.sql'), 'utf8');
@@ -50,5 +52,54 @@ describe('saved sheets (owner, 24 Dec 2026)', () => {
       expect(Object.keys(lang.saved_sheets).sort()).toEqual(Object.keys((en as any).saved_sheets).sort());
       expect(lang.saved_sheets.keep).toContain('{{days}}');
     }
+  });
+});
+
+describe('saved sheets on the import pages', () => {
+  const read = (p: string) => readFileSync(resolve(root, p), 'utf8');
+  const pages = {
+    clients: read('apps/web/src/features/students/import/ClientImport.tsx'),
+    money: read('apps/web/src/features/finance-admin/import/FinanceImport.tsx'),
+  };
+
+  it.each(Object.entries(pages))('%s: keeps the file before reading it, lists saved sheets, records each import', (kind, src) => {
+    expect(src).toContain(`useImportSheet('${kind}')`);
+    // Saved right after the upload log starts and before the file is read (never blocks the upload).
+    const handle = src.slice(src.indexOf('const handleFile'));
+    expect(handle.indexOf('importSheet.fileChosen(')).toBeGreaterThan(handle.indexOf('startUpload('));
+    expect(handle.indexOf('importSheet.fileChosen(')).toBeLessThan(handle.indexOf('readSpreadsheet('));
+    expect(src).toContain('<SavedSheetsList');
+    expect(src).toContain('<SavedSheetUploadNote');
+    expect(src.match(/importSheet\.recordImport\(/g)?.length).toBeGreaterThanOrEqual(2);
+  });
+
+  it('is on the release list with words in English and Hebrew', () => {
+    expect(RELEASES.some((r) => r.id === 'saved_sheets')).toBe(true);
+    for (const lang of [en, he] as Record<string, any>[]) {
+      expect(lang.whats_new.items.saved_sheets.title).toBeTruthy();
+      expect(lang.whats_new.items.saved_sheets.body).toBeTruthy();
+    }
+  });
+});
+
+describe('Import again puts the columns back', () => {
+  const cols = [
+    { index: 0, header: 'Name', field: 'name' },
+    { index: 1, header: 'Referred by', field: 'skip' },
+    { index: 2, header: 'Notes', field: 'notes' },
+  ];
+
+  it('uses last time\'s choices, but today\'s guess for a column left out then', () => {
+    const out = applySavedMapping(cols, { Name: 'name', 'Referred by': 'skip', Notes: 'phone' }, ['name', 'notes', 'phone', 'skip']);
+    expect(out.map((c) => c.field)).toEqual(['name', 'skip', 'phone']);
+  });
+
+  it('never puts back a field the page no longer offers', () => {
+    const out = applySavedMapping(cols, { Notes: 'gallery' }, ['name', 'notes', 'skip']);
+    expect(out[2].field).toBe('notes');
+  });
+
+  it('saves the choices as header -> field', () => {
+    expect(mappingOf(cols)).toEqual({ Name: 'name', 'Referred by': 'skip', Notes: 'notes' });
   });
 });

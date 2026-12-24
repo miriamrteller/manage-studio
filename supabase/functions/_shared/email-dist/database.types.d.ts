@@ -6757,6 +6757,7 @@ export type Database = {
                     accent_color: string;
                     accept_unreceipted_bit: boolean;
                     accessibility_statement_url: string | null;
+                    assistant_studio_data: boolean;
                     billing_policy: Json;
                     business_preset: string;
                     card_payments_state: string | null;
@@ -6861,6 +6862,7 @@ export type Database = {
                     accent_color?: string;
                     accept_unreceipted_bit?: boolean;
                     accessibility_statement_url?: string | null;
+                    assistant_studio_data?: boolean;
                     billing_policy?: Json;
                     business_preset?: string;
                     card_payments_state?: string | null;
@@ -6965,6 +6967,7 @@ export type Database = {
                     accent_color?: string;
                     accept_unreceipted_bit?: boolean;
                     accessibility_statement_url?: string | null;
+                    assistant_studio_data?: boolean;
                     billing_policy?: Json;
                     business_preset?: string;
                     card_payments_state?: string | null;
@@ -10197,6 +10200,13 @@ export type Database = {
                     p_status: string;
                 };
                 Returns: string;
+            };
+            set_tenant_assistant_studio_data: {
+                Args: {
+                    p_on: boolean;
+                    p_tenant_id: string;
+                };
+                Returns: undefined;
             };
             set_tenant_early_features: {
                 Args: {
