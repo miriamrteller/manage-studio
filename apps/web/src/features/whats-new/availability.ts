@@ -1,6 +1,6 @@
 import type { Release } from './releases';
 import { localeFor } from '@shared/format';
-import { arrivalFor, isReleasedFor } from '@shared/releases';
+import { arrivalFor, isAnnounced, isReleasedFor } from '@shared/releases';
 
 /** Studios' months and the 1st follow Israel time, whatever the browser's clock zone is. */
 export { arrivalFor, isReleasedFor, monthlyArrival } from '@shared/releases';
@@ -26,7 +26,7 @@ export function popupItems(
 ): Release[] {
   return releases
     .filter((r) => {
-      if (seen.has(r.id) || !isReleasedFor(r, today, early)) return false;
+      if (!isAnnounced(r) || seen.has(r.id) || !isReleasedFor(r, today, early)) return false;
       return daysBetween(arrivalFor(r, early), today) < POPUP_DAYS;
     })
     .sort((a, b) => Number(Boolean(b.needsAction)) - Number(Boolean(a.needsAction)));
@@ -40,7 +40,7 @@ export function historyByMonth(
 ): [string, Release[]][] {
   const groups = new Map<string, Release[]>();
   for (const r of releases) {
-    if (!isReleasedFor(r, today, early)) continue;
+    if (!isAnnounced(r) || !isReleasedFor(r, today, early)) continue;
     const month = arrivalFor(r, early).slice(0, 7);
     groups.set(month, [...(groups.get(month) ?? []), r]);
   }
