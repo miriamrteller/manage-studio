@@ -9468,6 +9468,15 @@ export type Database = {
                     trial_ends_at: string;
                 }[];
             };
+            name_client_import_batch: {
+                Args: {
+                    p_batch_ids: string[];
+                    p_file_name: string;
+                    p_mapping: Json;
+                    p_sheet_name: string;
+                };
+                Returns: number;
+            };
             pay_through_engagement_id: {
                 Args: {
                     p_person_id: string;
