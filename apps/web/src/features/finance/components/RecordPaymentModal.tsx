@@ -176,7 +176,9 @@ export function RecordPaymentModal({
           <span id={`record-payment-amount-hint-${engagementId}`} className="mt-1 block text-xs text-muted-foreground">
             {amountMinor == null
               ? t('finance.record_payment.amount_invalid')
-              : t('finance.record_payment.amount_hint')}
+              : // One wording for every kind of payment this form records: a class, a booking, a
+                // payment due (bug 24 Dec 2026: on a booking it said "Starts at the class price").
+                t('finance.record_payment.any.amount_hint')}
           </span>
         </label>
       )}
