@@ -205,3 +205,44 @@ describe('History', () => {
     expect(i18n.t('notification_names.announcement', { lng: 'he' })).toBe('הודעה ללקוחות');
   });
 });
+
+describe('the confirmation email for something that is not a class', () => {
+  const base = {
+    schoolName: 'Studio',
+    recipientName: 'Dana',
+    studentName: 'Dana',
+    showStudentRow: false,
+    className: 'Two-hour session',
+    paymentSummary: { amountFormatted: '₪100.00', paidOnFormatted: 'Monday', paymentMethodLabel: 'Cash' },
+    pendingWaiver: false,
+    primaryColor: '#2563eb',
+    accentColor: '#dc2626',
+  };
+
+  it('says booking, never enrolment or class, in EN and HE', async () => {
+    const { renderEnrolmentConfirmationHtml, buildEnrolmentConfirmationSubject } = await import(
+      '../../../../supabase/functions/_shared/render-enrolment-confirmation-email.ts'
+    );
+    const enHtml = renderEnrolmentConfirmationHtml({ ...base, language: 'en', isBooking: true });
+    expect(enHtml).toContain('Your booking of');
+    expect(enHtml).toContain('>Details<');
+    expect(enHtml).not.toMatch(/\b(enrolment|Class details|Class)\b/);
+    expect(enHtml).not.toMatch(/\{\{[A-Z_]+\}\}/);
+    expect(buildEnrolmentConfirmationSubject('en', 'Studio', true)).toBe('Your booking at Studio');
+    const heHtml = renderEnrolmentConfirmationHtml({ ...base, language: 'he', isBooking: true });
+    expect(heHtml).toContain('ההזמנה שלך של');
+    expect(heHtml).not.toMatch(/הרשמה|החוג|>חוג</);
+    expect(buildEnrolmentConfirmationSubject('he', 'Studio', true)).toBe('ההזמנה שלך ב-Studio');
+  });
+
+  it('keeps the class wording for a class', async () => {
+    const { renderEnrolmentConfirmationHtml, buildEnrolmentConfirmationSubject } = await import(
+      '../../../../supabase/functions/_shared/render-enrolment-confirmation-email.ts'
+    );
+    const html = renderEnrolmentConfirmationHtml({ ...base, language: 'en' });
+    expect(html).toContain('Class details');
+    expect(html).toContain('Your enrolment in');
+    expect(html).not.toMatch(/\{\{[A-Z_]+\}\}/);
+    expect(buildEnrolmentConfirmationSubject('en', 'Studio')).toBe('Your enrolment at Studio');
+  });
+});
