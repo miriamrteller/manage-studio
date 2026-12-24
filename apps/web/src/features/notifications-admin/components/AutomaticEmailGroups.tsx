@@ -15,6 +15,7 @@ import { ReviewUrlField } from '@/features/quotes/components/AutomaticEmailSetti
 import { AutomaticEmailWords } from '@/features/email-texts/AutomaticEmailWords';
 import { friendlyError } from '@/lib/userError';
 import { ClassRemindersSetting } from './ClassRemindersSetting';
+import { useHasClassEnrolments } from '../hooks/useHasClassEnrolments';
 
 type WordsOnlyKey = (typeof WORDS_ONLY_EMAIL_KEYS)[number];
 type QuoteKey = (typeof AUTOMATIC_EMAIL_KEYS)[number];
@@ -33,6 +34,8 @@ export function AutomaticEmailGroups() {
   const { hasFeature } = useHasFeature();
   const isReleased = useIsReleased();
   const { settings, isLoading, error, toggle } = useAutomaticEmails();
+  // Classes unticked but class enrolments still open: the class settings stay.
+  const hasClassEnrolments = useHasClassEnrolments(!modes.classes);
 
   // Emails that reach a studio on their own release day.
   const released = (key: AutomaticEmailId): boolean => {
@@ -43,7 +46,7 @@ export function AutomaticEmailGroups() {
     if (isIn(WORDS_ONLY_EMAIL_KEYS, key)) return isReleased('edit_automatic_emails');
     return true;
   };
-  const groups = automaticEmailGroupsFor({ ...modes, has: hasFeature })
+  const groups = automaticEmailGroupsFor({ ...modes, has: hasFeature, hasClassEnrolments })
     .map((g) => ({ ...g, keys: g.keys.filter(released) }))
     .filter((g) => g.keys.length > 0);
   if (groups.length === 0) return null;

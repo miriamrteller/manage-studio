@@ -15,6 +15,12 @@ export interface NotificationModes {
 /** What a studio does, plus whether it has a feature on (useHasFeature in the app). */
 export interface NotificationContext extends NotificationModes {
   has: (feature: FeatureKey) => boolean
+  /**
+   * The studio has unticked Classes but still has open class enrolments, which keep billing and
+   * keep getting class emails. It keeps every class setting it had (owner, 24 Dec 2026: no place
+   * where something can be done today may disappear).
+   */
+  hasClassEnrolments?: boolean
 }
 
 /**
@@ -51,7 +57,7 @@ export const NOTIFICATION_GROUPS = ['classes', 'appointments', 'projects', 'paym
 export type NotificationGroup = (typeof NOTIFICATION_GROUPS)[number]
 
 const GROUP_SHOWN: Readonly<Record<NotificationGroup, (c: NotificationContext) => boolean>> = {
-  classes: (c) => c.classes,
+  classes: (c) => c.classes || c.hasClassEnrolments === true,
   appointments: (c) => c.appointments && c.has(FEATURES.scheduling.clientBooking),
   projects: (c) => c.projects && c.has(FEATURES.billing.quotes),
   payments: () => true,

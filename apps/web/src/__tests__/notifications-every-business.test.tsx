@@ -29,6 +29,7 @@ import he from '@/i18n/he.json';
 import { renderInApp, setLanguage, setTenant } from './helpers/verticalHarness';
 
 const features = { keys: new Set<string>() };
+const enrolments = { open: false };
 
 vi.mock('@/hooks/useTenant', async () => (await import('./helpers/fakeTenantState')).tenantHookMock());
 vi.mock('@/hooks/useLanguage', async () => (await import('./helpers/fakeTenantState')).languageHookMock());
@@ -39,6 +40,9 @@ vi.mock('@/hooks/useHasFeature', () => ({
     hasAnyFeature: (keys: string[]) => keys.some((k) => features.keys.has(k)),
     isLoading: false,
   }),
+}));
+vi.mock('@/features/notifications-admin/hooks/useHasClassEnrolments', () => ({
+  useHasClassEnrolments: (enabled: boolean) => enabled && enrolments.open,
 }));
 vi.mock('@/features/whats-new/useEarlyFeatures', () => ({ useIsReleased: () => () => true }));
 vi.mock('@/features/classes/hooks/useClasses', () => ({ useClasses: () => ({ classes: [], isLoading: false }) }));
@@ -106,6 +110,7 @@ function expectNoForeignWords(m: NotificationModes, lang: 'en' | 'he', label: st
 }
 
 beforeEach(async () => {
+  enrolments.open = false;
   await setLanguage('en');
 });
 
@@ -152,6 +157,31 @@ describe('Notifications show each studio only what fits how it works', () => {
     expect(screen.queryByText('Class reminders')).toBeNull();
     expect(screen.getByRole('heading', { name: 'Appointments' })).toBeInTheDocument();
     expect(screen.getByRole('heading', { name: 'Projects' })).toBeInTheDocument();
+  });
+});
+
+describe('no place where something can be done today disappears (owner, 24 Dec 2026)', () => {
+  it('a studio that unticked Classes but still has class enrolments keeps every class setting', () => {
+    enrolments.open = true;
+    studio({ classes: false, appointments: true, projects: false });
+    renderInApp(<AutomaticEmailGroups />);
+    expect(screen.getByRole('heading', { name: 'Classes' })).toBeInTheDocument();
+    expect(screen.getByText('Class reminders')).toBeInTheDocument();
+    expect(screen.getByText('Unpaid class place reminders')).toBeInTheDocument();
+    expect(screen.getByText('Enrolment confirmation')).toBeInTheDocument();
+  });
+
+  it('the rule keeps the Classes group for open class enrolments', () => {
+    const has = () => true;
+    const without = automaticEmailGroupsFor({ classes: false, appointments: false, projects: false, has });
+    const withEnrolments = automaticEmailGroupsFor({ classes: false, appointments: false, projects: false, has, hasClassEnrolments: true });
+    expect(without.map((g) => g.group)).not.toContain('classes');
+    expect(withEnrolments.find((g) => g.group === 'classes')?.keys).toEqual([
+      'class_emails',
+      'enrolment_confirmation',
+      'unpaid_reminder',
+      'most_paid_line',
+    ]);
   });
 });
 
