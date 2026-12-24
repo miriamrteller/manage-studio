@@ -4,7 +4,7 @@
  * Each case runs in every language; the output is compared with client-email-wording.snap.txt.
  * If wording is meant to change, update the file with: pnpm -C apps/web test client-email-wording -u
  */
-import { describe, expect, it } from 'vitest';
+import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import { SUPPORTED_LANGUAGES, type Language } from '@shared/i18n/languages';
 import {
   enrolReminderEmail,
@@ -548,6 +548,16 @@ function show(value: unknown): string {
 }
 
 describe('client and studio email wording', () => {
+  // Some emails show today's date (the last renewal reminder says "paused on <today>"), so the
+  // clock is pinned: without it the snapshot fails on every day after it was written.
+  beforeAll(() => {
+    vi.useFakeTimers({ toFake: ['Date'] });
+    vi.setSystemTime(new Date('2026-12-23T12:00:00Z'));
+  });
+  afterAll(() => {
+    vi.useRealTimers();
+  });
+
   it('is word for word what it was', async () => {
     const out = CASES.flatMap(({ name, render }) =>
       SUPPORTED_LANGUAGES.map((language) => `===== ${name} [${language}]\n${show(render(language))}\n`),
