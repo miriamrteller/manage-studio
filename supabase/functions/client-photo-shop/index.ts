@@ -63,6 +63,7 @@ import { thankClientForProof } from "../_shared/client-thanks/send.ts";
 import { decodeProof, detectProofImageType, PROOF_BUCKET, PROOF_EXTENSION } from "../_shared/photo-shop/payment-proof.ts";
 import { studioPayDirect } from "../_shared/photo-shop/pay-direct.ts";
 import { photoOrderByToken } from "../_shared/photo-shop/order-by-token.ts";
+import { photoShopTakesCards } from "../_shared/payments/card-offered.ts";
 import { asksForProof, isPayDirectMethod, PROOF_METHODS } from "../_shared/email-dist/paymentMethods.js";
 import { languageOf } from "../_shared/email-dist/i18n/languages.js";
 import { copy } from "../_shared/email-dist/i18n/copy.js";
@@ -94,9 +95,9 @@ interface OrderCtx {
 
 /** The order's payment page: the studio's Bit / bank transfer details. Read only. */
 async function orderPaymentPage(service: Service, tenantId: string, orderId: string, mine: Record<string, unknown>) {
-  const [{ data: proofRow }, { data: settings }, pay, { data: studio }] = await Promise.all([
+  const [{ data: proofRow }, cardPayments, pay, { data: studio }] = await Promise.all([
     service.from("job_photo_orders").select("pay_method, proof_requested, proof_sent_at").eq("id", orderId).maybeSingle(),
-    service.from("tenant_photo_shop_settings").select("card_payments").eq("tenant_id", tenantId).maybeSingle(),
+    photoShopTakesCards(service, tenantId),
     studioPayDirect(service, tenantId),
     service.from("tenants").select("name").eq("id", tenantId).maybeSingle(),
   ]);
@@ -109,7 +110,7 @@ async function orderPaymentPage(service: Service, tenantId: string, orderId: str
       proof_sent_at: proofRow?.proof_sent_at ?? null,
     },
     pay_direct: pay,
-    card_payments: (settings as { card_payments?: boolean } | null)?.card_payments === true,
+    card_payments: cardPayments,
   };
 }
 
@@ -126,10 +127,11 @@ async function saveMethod(service: Service, ctx: OrderCtx, method: unknown): Pro
     .maybeSingle();
   if (!target || target.pay_by_cash !== true) return jsonResponse({ error: "not_found" }, 404);
   if (target.status !== "awaiting_payment") return jsonResponse({ error: "already_paid" }, 409);
-  // Bit / bank transfer keep asking for the screenshot; cash / cheque stop the reminders.
+  // Bit / bank transfer ask for the screenshot (also on an order sent in before the studio had
+  // them); cash / cheque stop the reminders.
   const { error: saveError } = await service
     .from("job_photo_orders")
-    .update({ pay_method: method, ...(PROOF_METHODS.includes(method) ? {} : { proof_requested: false }) })
+    .update({ pay_method: method, proof_requested: PROOF_METHODS.includes(method) })
     .eq("id", orderId);
   if (saveError) return jsonResponse({ error: "server_error" }, 500);
   return jsonResponse({ ok: true });
@@ -293,18 +295,14 @@ Deno.serve(withMonitoring("client-photo-shop", async (req) => {
       smugmugConnection = refreshed.connection;
     }
 
-    // Card payments are off until the studio switches them on (Settings > Payment > Photo
-    // shop): clients then only pay the studio directly.
-    const [{ data: shopSettings }, payDirect] = await Promise.all([
-      service
-        .from("tenant_photo_shop_settings")
-        .select("card_payments")
-        .eq("tenant_id", shopRow.tenant_id as string)
-        .maybeSingle(),
+    // Card only where the studio takes cards here (cardPaymentOffered: its provider takes them
+    // and the photo shop has card on, Settings > Payment > Photo shop). Otherwise clients only
+    // pay the studio directly.
+    const [cardPayments, payDirect] = await Promise.all([
+      photoShopTakesCards(service, shopRow.tenant_id as string),
       // How to pay the studio directly (Settings > Online payments, the same for every checkout).
       studioPayDirect(service, shopRow.tenant_id as string),
     ]);
-    const cardPayments = shopSettings?.card_payments === true;
     const shopView = {
       ...view,
       card_payments: cardPayments,
