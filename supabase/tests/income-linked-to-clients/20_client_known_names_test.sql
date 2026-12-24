@@ -19,7 +19,7 @@ ON CONFLICT (id) DO UPDATE SET tenant_id = EXCLUDED.tenant_id, role = EXCLUDED.r
 INSERT INTO people (id, tenant_id, name, email)
 SELECT marlow, studio, 'Marlow', 'kn-k@example.test' FROM kn
 UNION ALL SELECT ron_a, studio, 'Ron', 'kn-ra@example.test' FROM kn
-UNION ALL SELECT ron_b, studio, 'R. Levi', 'kn-rb@example.test' FROM kn
+UNION ALL SELECT ron_b, studio, 'R. Thornby', 'kn-rb@example.test' FROM kn
 UNION ALL SELECT other_client, other_studio, 'Elsewhere', NULL FROM kn;
 
 CREATE FUNCTION pg_temp.act_as(p_user uuid) RETURNS void LANGUAGE sql AS $$
@@ -54,7 +54,7 @@ BEGIN
 
   PERFORM import_finance_rows('kn.xlsx', 'Entries', 'kn1', '{}', jsonb_build_array(
     jsonb_build_object('kind', 'income', 'date', '2025-03-04', 'amount_minor', 1000, 'name', 'Sam Marlow', 'fingerprint', 'kn_eli'),
-    jsonb_build_object('kind', 'income', 'date', '2025-03-04', 'amount_minor', 1000, 'name', 'Ron Levi', 'fingerprint', 'kn_ron')
+    jsonb_build_object('kind', 'income', 'date', '2025-03-04', 'amount_minor', 1000, 'name', 'Ron Thornby', 'fingerprint', 'kn_ron')
   ));
   IF pg_temp.client_of('kn_eli') IS NOT NULL THEN RAISE EXCEPTION 'FAIL linked before the name was known'; END IF;
 
@@ -73,8 +73,8 @@ BEGIN
 
   -- 3. Two clients known by the same name: a clash, nothing links.
   PERFORM remember_client_names(jsonb_build_array(
-    jsonb_build_object('person_id', v.ron_a, 'name', 'Ron Levi'),
-    jsonb_build_object('person_id', v.ron_b, 'name', 'Ron Levi')
+    jsonb_build_object('person_id', v.ron_a, 'name', 'Ron Thornby'),
+    jsonb_build_object('person_id', v.ron_b, 'name', 'Ron Thornby')
   ));
   IF pg_temp.client_of('kn_ron') IS NOT NULL THEN RAISE EXCEPTION 'FAIL linked when two clients share a known name'; END IF;
 

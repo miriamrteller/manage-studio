@@ -12,15 +12,15 @@ const c = (name: string) => ({ name }) as unknown as ImportClient;
 
 describe('client known names', () => {
   it('keeps sheet names for email and phone matches only', () => {
-    const pairs = knownNamePairs([c('Sam Marlow'), c('Ron Levi'), c('Dana'), c('  ')], [
+    const pairs = knownNamePairs([c('Sam Marlow'), c('Ron Thornby'), c('Dana'), c('  ')], [
       { index: 0, person_id: 'p1', name: 'Marlow', reason: 'email' },
-      { index: 1, person_id: 'p2', name: 'Levi', reason: 'phone' },
+      { index: 1, person_id: 'p2', name: 'Thornby', reason: 'phone' },
       { index: 2, person_id: 'p3', name: 'Dana', reason: 'name' },
       { index: 3, person_id: 'p4', name: 'X', reason: 'email' },
     ]);
     expect(pairs).toEqual([
       { person_id: 'p1', name: 'Sam Marlow' },
-      { person_id: 'p2', name: 'Ron Levi' },
+      { person_id: 'p2', name: 'Ron Thornby' },
     ]);
   });
 
