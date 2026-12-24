@@ -53,7 +53,10 @@ export function PublicPayRequest({ token, result }: Props) {
   const [tickError, setTickError] = useState(false);
   // Straight from "Accept and pay deposit": the contract can be signed from here, now or later.
   const location = useLocation();
-  const signPath = safeSignPath((location.state as { signPath?: unknown } | null)?.signPath);
+  // The contract link comes with the payment (bug 24 Dec 2026: it only lived in the navigation
+  // state from the quote, so coming back from the card page lost it). The state is a fallback
+  // for the first moment, before the payment has loaded.
+  const stateSignPath = safeSignPath((location.state as { signPath?: unknown } | null)?.signPath);
 
   const queryClient = useQueryClient();
   const query = useQuery({
@@ -62,6 +65,7 @@ export function PublicPayRequest({ token, result }: Props) {
     retry: false,
   });
   const request = query.data?.request ?? null;
+  const signPath = request && request.contractSignPath !== undefined ? safeSignPath(request.contractSignPath) : stateSignPath;
   // One language for the whole page: the one it is shown in. Dates and amounts once followed the
   // studio's language, so a Hebrew page showed "20 Dec 2026" (bug 24 Dec 2026).
   const language = languageOf(i18n.language);
