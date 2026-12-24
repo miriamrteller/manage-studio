@@ -9,6 +9,8 @@ import { deliverMockIcountIpn } from "./icount/mock-api.ts";
 import { buildChargeMetadata, applyMockSyncEvent } from "./providers/mock.ts";
 
 import { getPaymentProviderForTenant, isOfflinePaymentProvider } from "./index.ts";
+import { cardPaymentOffered } from "../email-dist/providerPairing.js";
+import { STUDIO_CARD_COLUMNS, studioCardFacts } from "./card-offered.ts";
 
 import { renewalIdempotencyKey } from "./billing-time.ts";
 import { resolveMonthAmount } from "./month-amount.ts";
@@ -82,6 +84,14 @@ export function nextMonthCheckAt(periodYm: string): string {
  * run, so these schedules never fill the run's batch and crowd out ones that can be charged.
  * Not a dunning attempt: attempt_count and last_error stay as they are.
  */
+/** The month (YYYY-MM) the plan is on, the one it would charge; null when unknown. */
+async function dueMonthOf(service: SupabaseClient, schedule: BillingScheduleRow): Promise<string | null> {
+  const date = schedule.next_billing_date ??
+    ((await service.from("billing_schedules").select("next_billing_date").eq("id", schedule.id).maybeSingle())
+      .data as { next_billing_date?: string | null } | null)?.next_billing_date;
+  return typeof date === "string" && /^\d{4}-\d{2}/.test(date) ? date.slice(0, 7) : null;
+}
+
 async function deferStudioSchedule(service: SupabaseClient, scheduleId: string, periodYm: string) {
   await service
     .from("billing_schedules")
@@ -133,6 +143,9 @@ export type BillingScheduleRow = {
   billing_account_id: string | null;
 
   attempt_count: number;
+
+  /** The plan's due date (YYYY-MM-DD), when the caller already read it. */
+  next_billing_date?: string | null;
 
 };
 
@@ -190,7 +203,7 @@ export async function processBillingSchedule(
 
     .from("tenants")
 
-    .select("currency, payment_provider")
+    .select(`currency, ${STUDIO_CARD_COLUMNS}`)
 
     .eq("id", schedule.tenant_id)
 
@@ -207,6 +220,23 @@ export async function processBillingSchedule(
   // Pay-at-the-studio tenant: nothing can be charged online; the studio collects and
   // records monthly amounts itself.
   if (isOfflinePaymentProvider(tenant.payment_provider as string | null)) {
+    await deferStudioSchedule(service, schedule.id, periodYm);
+    return { outcome: "skipped" };
+  }
+
+  // The studio turned "Card (online)" off (owner, 24 Dec 2026): no saved card is charged. The
+  // month stays owed on the plan (it doesn't move on), with no failed payment and no dunning;
+  // the studio collects it another way, and it is looked at again next month.
+  if (!cardPaymentOffered(studioCardFacts(tenant), { kind: "checkout" })) {
+    await deferStudioSchedule(service, schedule.id, periodYm);
+    return { outcome: "skipped" };
+  }
+
+  // Never a catch-up: a month before this one that was never tried (skipped while card was
+  // off, or collected at the studio) is not charged to the card now. It stays owed for the
+  // studio to collect, so turning card back on never charges several months at once.
+  const dueMonth = schedule.attempt_count === 0 ? await dueMonthOf(service, schedule) : null;
+  if (dueMonth !== null && dueMonth < periodYm) {
     await deferStudioSchedule(service, schedule.id, periodYm);
     return { outcome: "skipped" };
   }
