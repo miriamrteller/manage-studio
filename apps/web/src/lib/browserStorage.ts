@@ -12,7 +12,8 @@
  * isn't remembered after a reload.
  *
  * `browser-storage-guard.test.ts` keeps direct `localStorage` / `sessionStorage` use
- * out of the app: use `localStore` / `sessionStore` from here.
+ * out of the app: use `localStore` / `sessionStore` from here. Only this file, the demo
+ * set-up and tests touch browser storage directly.
  */
 
 export interface SafeStorage {
@@ -36,27 +37,32 @@ function browserStore(kind: StorageKind): Storage | null {
 }
 
 export function createSafeStorage(getStore: () => Storage | null): SafeStorage {
+  // Holds only what the browser refused to save (blocked or full), and is dropped once
+  // the browser saves that key, so it doesn't hide changes made in browser storage itself.
   const memory = new Map<string, string>();
   return {
     getItem(key) {
       try {
         const store = getStore();
-        if (store) {
-          const value = store.getItem(key);
-          if (value !== null) return value;
-        }
+        const value = store?.getItem(key) ?? null;
+        if (value !== null) return value;
       } catch {
         /* refused: fall back to this visit's copy */
       }
       return memory.get(key) ?? null;
     },
     setItem(key, value) {
-      memory.set(key, value);
       try {
-        getStore()?.setItem(key, value);
+        const store = getStore();
+        if (store) {
+          store.setItem(key, value);
+          memory.delete(key);
+          return;
+        }
       } catch {
         /* refused or full: the memory copy serves this visit */
       }
+      memory.set(key, value);
     },
     removeItem(key) {
       memory.delete(key);
@@ -70,9 +76,11 @@ export function createSafeStorage(getStore: () => Storage | null): SafeStorage {
       const all = new Set(memory.keys());
       try {
         const store = getStore();
-        if (store) for (let i = 0; i < store.length; i++) {
-          const key = store.key(i);
-          if (key !== null) all.add(key);
+        if (store) {
+          for (let i = 0; i < store.length; i++) {
+            const key = store.key(i);
+            if (key !== null) all.add(key);
+          }
         }
       } catch {
         /* refused: memory keys only */

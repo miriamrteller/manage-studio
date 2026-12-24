@@ -51,3 +51,25 @@ export async function retryOnNetworkError<T extends { error: unknown }>(
     await sleep(delays[attempt]);
   }
 }
+
+/**
+ * True when the answer came from something between the person and us, not from our server:
+ * a web page (an internet filter's block page, a captive portal) or anything that isn't our
+ * JSON. 24 Dec 2026: a studio's filter answered a save in 10 ms with a page that redirects to
+ * its "safe page", while smaller requests on the same page got through.
+ */
+export function isBlockedByNetwork(error: unknown): boolean {
+  if (!error || typeof error !== 'object') return false;
+  const message = String((error as { message?: unknown }).message ?? '').trim();
+  return (
+    /^<(!doctype|html|head|body|script)/i.test(message) ||
+    /<html[\s>]/i.test(message) ||
+    /Unexpected token '?<'?/i.test(message) ||
+    /is not valid JSON/i.test(message)
+  );
+}
+
+/** Didn't reach our server: a dropped connection, or blocked on the way. */
+export function didNotReachUs(error: unknown): boolean {
+  return isNetworkError(error) || isBlockedByNetwork(error);
+}
