@@ -19,6 +19,10 @@ ALTER TABLE tenants ADD COLUMN IF NOT EXISTS takes_cards BOOLEAN NOT NULL DEFAUL
 COMMENT ON COLUMN tenants.takes_cards IS
   'Studio takes card payments online (Settings > Online payments, "Card (online)"). False: card is offered nowhere; see cardPaymentOffered.';
 
+-- tenants has column-level SELECT grants: a new column must be granted, or the studio's
+-- own select naming it fails with "permission denied".
+GRANT SELECT (takes_cards) ON TABLE public.tenants TO authenticated;
+
 DROP FUNCTION IF EXISTS get_tenant_config_by_host(TEXT);
 DROP FUNCTION IF EXISTS get_tenant_config_by_subdomain(TEXT);
 
