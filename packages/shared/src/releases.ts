@@ -94,6 +94,8 @@ export const RELEASES: readonly Release[] = [
   { id: 'edit_automatic_emails', liveOn: '2026-12-23' },
   // Ask for a payment from any client page or Owed to you (owner, 23 Dec 2026: fewest steps to payment).
   { id: 'ask_for_payment', liveOn: '2026-12-23' },
+  // Edit form on Lead forms: reword every line of the enquiry form and reorder it (owner, 24 Dec 2026).
+  { id: 'edit_lead_form', liveOn: '2026-12-24' },
 ];
 
 /** OpalSwift's own studio always gets new features early (owner, 16 Dec 2026). */

@@ -88,6 +88,7 @@ const LeadsHelpPage = lazy(() => import("./pages/LeadsHelpPage"));
 const HelpPage = lazy(() => import("./pages/HelpPage"));
 const StudioIdeaPage = lazy(() => import("./pages/StudioIdeaPage"));
 const LeadSettingsPage = lazy(() => import("./pages/LeadSettingsPage"));
+const LeadFormEditPage = lazy(() => import("./pages/LeadFormEditPage"));
 const PersonPage = lazy(() => import("./pages/PersonPage"));
 const ClassCardsSettingsPage = lazy(() => import("./pages/ClassCardsSettingsPage"));
 const HealthFundAppsPage = lazy(() => import("./pages/HealthFundAppsPage"));
@@ -251,6 +252,7 @@ const router = createBrowserRouter([
           { path: "admin/leads/get", element: <AdminRoute><GetLeadsPage /></AdminRoute> },
           { path: "admin/leads/forms", element: <AdminRoute><LeadFormsPage /></AdminRoute> },
           { path: "admin/leads/help", element: <AdminRoute><LeadsHelpPage /></AdminRoute> },
+          { path: "admin/leads/form", element: <AdminRoute><LeadFormEditPage /></AdminRoute> },
           { path: "admin/leads/settings", element: <AdminRoute><LeadSettingsPage /></AdminRoute> },
           // People
           { path: "admin/people", element: <AdminRoute><StudentsPage /></AdminRoute> },
