@@ -3,7 +3,7 @@ import { useWorkModes } from '@/hooks/useWorkModes';
 import { useTranslation } from 'react-i18next';
 import { Link, useNavigate } from 'react-router-dom';
 import { PAY_WAYS_SETTINGS_PATH } from '@/features/settings/lib/settingsPaths';
-import { importPath } from '@/lib/importPath';
+import { useImportPath } from '@/lib/importPath';
 import { useIsReleased } from '@/features/whats-new/useEarlyFeatures';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useDebounce } from '@/hooks/useDebounce';
@@ -87,6 +87,7 @@ export function PaymentsLog() {
   };
 
   const navigate = useNavigate();
+  const importPath = useImportPath();
   const importHere = useIsReleased()('easy_to_find');
 
   return (

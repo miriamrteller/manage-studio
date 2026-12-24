@@ -528,6 +528,7 @@ export type Database = {
           billing_account_id: string | null
           created_at: string
           engagement_id: string
+          first_failed_at: string | null
           id: string
           last_attempt_at: string | null
           last_error: string | null
@@ -546,6 +547,7 @@ export type Database = {
           billing_account_id?: string | null
           created_at?: string
           engagement_id: string
+          first_failed_at?: string | null
           id?: string
           last_attempt_at?: string | null
           last_error?: string | null
@@ -564,6 +566,7 @@ export type Database = {
           billing_account_id?: string | null
           created_at?: string
           engagement_id?: string
+          first_failed_at?: string | null
           id?: string
           last_attempt_at?: string | null
           last_error?: string | null

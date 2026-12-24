@@ -8,7 +8,7 @@
  * - a payment request not yet paid (project payments, bookings, photo orders, shop orders,
  *   class cards): status pending or sent;
  * - a class place waiting for its first payment (pending_payment, with no payment request);
- * - a monthly payment that failed (billing_status past_due);
+ * - a monthly payment that failed (its billing schedule has a failed attempt);
  * - what is left of a month (or of the term) paid in parts (owner, 17 Dec 2026).
  */
 import { studioDate } from './studioTime.js';
@@ -80,13 +80,15 @@ export function owedItemsFrom(input) {
         if (e.status === 'pending_payment' && !input.engagementsWithRequests.has(e.id)) {
             items.push({ ...base, key: `first:${e.id}`, kind: 'class_place', amountMinor: e.owed_minor, since: e.created_at });
         }
-        else if (e.status === 'active' && e.billing_status === 'past_due') {
+        else if (e.status === 'active' && e.failing) {
             items.push({
                 ...base,
                 key: `monthly:${e.id}`,
                 kind: 'monthly_failed',
                 amountMinor: e.owed_minor,
-                since: e.last_attempt_at ?? e.updated_at ?? e.created_at,
+                // Bug 24 Dec 2026: the last attempt moved on each retry. The first failure never moves;
+                // when it is not known (older failures), no date rather than a guessed one.
+                since: e.first_failed_at ?? '',
             });
         }
     }
@@ -131,7 +133,8 @@ export function groupOwedByClient(items) {
         };
         client.totalMinor += item.amountMinor;
         client.items.push(item);
-        if (item.since < client.since)
+        // An item with no known date ('') never hides the client's oldest known date.
+        if (item.since && (!client.since || item.since < client.since))
             client.since = item.since;
         byPerson.set(item.personId, client);
     }
