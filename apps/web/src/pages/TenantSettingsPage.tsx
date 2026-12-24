@@ -1,4 +1,6 @@
 import { useMemo } from 'react';
+import { SettingsContents } from '@/features/settings/components/SettingsContents';
+import { useIsReleased } from '@/features/whats-new/useEarlyFeatures';
 import { Navigate, useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { Paintbrush, Building2, Briefcase, Globe, ToggleRight, CreditCard, FileText, Scale, ShieldCheck } from 'lucide-react';
@@ -108,6 +110,7 @@ export function TenantSettingsPage() {
   const { t } = useTranslation();
   const [searchParams] = useSearchParams();
   const tabParam = searchParams.get('tab');
+  const easyToFind = useIsReleased()('easy_to_find');
 
   const active = useMemo(
     () =>
@@ -126,6 +129,8 @@ export function TenantSettingsPage() {
       <h1 className="mb-6 text-2xl font-semibold text-[--text-primary]">
         {t('settings.title', 'Settings')}
       </h1>
+      {/* All the tabs in one folded list, on the first tab (easy-to-find audit, 24 Dec 2026). */}
+      {easyToFind && active.id === DEFAULT_TAB && <SettingsContents />}
       <div id={`tabpanel-${active.id}`}>
         <ActiveComponent />
       </div>

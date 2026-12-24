@@ -1,7 +1,7 @@
 import { useEffect, useId, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { formatTime } from '@shared/format';
+import { classWhen } from '@/lib/classWhen';
 import { Modal } from '@/components/ui/modal';
 import { Button } from '@/components/ui/button';
 import { useTenant } from '@/hooks/useTenant';
@@ -118,10 +118,7 @@ export function MoveStudentsDialog({
 
   const label = (c: ClassOption) => {
     const parts = [c.name];
-    const when = [
-      c.day_of_week != null ? t(`form.class.day_${c.day_of_week}`) : null,
-      c.start_time ? formatTime(c.start_time, i18n.language) : null,
-    ].filter(Boolean).join(' ');
+    const when = classWhen({ day_of_week: c.day_of_week, start_time: c.start_time }, t, i18n.language);
     if (when) parts.push(when);
     return parts.join(' · ');
   };

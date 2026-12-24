@@ -12,11 +12,11 @@ const ID = "3b2f1c6e-8a54-4e0e-9a3f-2d1c0b9e7a61";
 Deno.test("a contact-form enquiry becomes a website lead, deduped per submission", () => {
   const payload = payloadSchema.parse({
     tenantSubdomain: "hq",
-    contact: { submissionId: ID, name: " Dana Cohen ", email: "Dana@Example.com", message: " Invoices take me hours. " },
+    contact: { submissionId: ID, name: " Dana Pemberly ", email: "Dana@Example.com", message: " Invoices take me hours. " },
   });
   assertEquals(leadFromPayload(payload, NOW), {
     fields: {
-      name: "Dana Cohen",
+      name: "Dana Pemberly",
       email: "dana@example.com",
       phone: null,
       interest: null,

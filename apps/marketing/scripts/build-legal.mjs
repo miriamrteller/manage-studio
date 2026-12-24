@@ -109,7 +109,7 @@ ${docs[lang].todo.length ? `<p class="tbc-note" role="note">${banner[lang]}</p>\
 <script>window.OPAL_SKIN=${skin};</script>
 <script src="topbar.js"></script>
 <main class="wrap legal" id="${slug}">
-<div class="back-bar"><a class="back-link" href="index.html" data-he="← לדף הבית" data-en="← Home">← לדף הבית</a></div>
+<div class="back-bar"><a class="back-link" href="/" data-he="← לדף הבית" data-en="← Home">← לדף הבית</a></div>
 ${article("he")}
 ${article("en")}
 </main>

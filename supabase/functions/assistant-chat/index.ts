@@ -9,10 +9,13 @@ import {
   buildSystemPrompt,
   buildUserContent,
   DAILY_QUESTION_LIMIT,
+  FILED_PREFIX,
+  filedReason,
   MAX_REPLY_TOKENS,
   PLATFORM_DAILY_LIMIT,
   guideIdsFor,
   parseReply,
+  personNumbersIn,
   replyJsonSchema,
   requestSchema,
   startOfUtcDay,
@@ -41,8 +44,6 @@ import { findPages } from "../_shared/app-pages.ts";
 /** Haiku by default (owner, 24 Nov 2026): the answers come from a short set of guides. */
 const MODEL = AI_MODEL;
 const FEATURE = "platform:assistant.help";
-/** Marks the Feedback entries the assistant filed, so they read as guide gaps. */
-const GUIDE_GAP_PREFIX = "[Ask OpalSwift: no guide yet] ";
 
 Deno.serve(withMonitoring("assistant-chat", async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: corsHeaders });
@@ -78,8 +79,10 @@ Deno.serve(withMonitoring("assistant-chat", async (req) => {
     return jsonResponse({ error: "Invalid payload" }, 400);
   }
 
-  const { data: tenant } = await service.from("tenants").select("skin").eq("id", tenantId).single();
+  const { data: tenant } = await service.from("tenants").select("skin, assistant_studio_data").eq("id", tenantId).single();
   const skin = (tenant?.skin as string | undefined) ?? "";
+  // "Ask about your studio": on in the app and on for this studio (its admin's own switch).
+  const studioData = body.studio_data === true && tenant?.assistant_studio_data === true;
 
   const { count } = await service
     .from("audit_log")
@@ -116,6 +119,11 @@ Deno.serve(withMonitoring("assistant-chat", async (req) => {
   const lastQuestion = [...(body.history ?? [])].reverse().find((turn) => turn.role === "user")?.text ?? "";
   const pages = findPages(`${body.question} ${lastQuestion}`, language, skin, body.menu, body.route);
 
+  // The "[person N]" the app put in for names it recognised, in the question and the chat.
+  const personNumbers = studioData
+    ? personNumbersIn([body.question, ...(body.history ?? []).map((turn) => turn.text)].join("\n"))
+    : null;
+
   const client = new Anthropic({ apiKey });
   let message: Anthropic.Message;
   try {
@@ -123,11 +131,11 @@ Deno.serve(withMonitoring("assistant-chat", async (req) => {
       model: MODEL,
       // Answers are about 120 words; this caps the cost of a runaway reply.
       max_tokens: MAX_REPLY_TOKENS,
-      system: [{ type: "text", text: buildSystemPrompt(language, skin), cache_control: { type: "ephemeral" } }],
+      system: [{ type: "text", text: buildSystemPrompt(language, skin, studioData), cache_control: { type: "ephemeral" } }],
       messages: [...history, { role: "user", content: buildUserContent(body.question, body.route, pages) }],
       output_config: {
         effort: "low",
-        format: { type: "json_schema", schema: replyJsonSchema(guideIds) },
+        format: { type: "json_schema", schema: replyJsonSchema(guideIds, studioData) },
       },
     });
   } catch (err) {
@@ -138,7 +146,7 @@ Deno.serve(withMonitoring("assistant-chat", async (req) => {
   const text = message.content.find((block): block is Anthropic.TextBlock => block.type === "text")?.text ?? "";
   // Only an admin page can be opened with "Show me"; teachers' and clients' pages are explained.
   const openable = pages.filter((p) => p.kind === "admin").map((p) => p.path);
-  const reply = message.stop_reason === "refusal" ? null : parseReply(text, guideIds, skin, openable);
+  const reply = message.stop_reason === "refusal" ? null : parseReply(text, guideIds, skin, openable, personNumbers);
 
   // Counts toward the limit even when the reply was unusable: the tokens were spent.
   await service.from("audit_log").insert({
@@ -157,22 +165,31 @@ Deno.serve(withMonitoring("assistant-chat", async (req) => {
       pages: pages.map((p) => p.path),
       open_page: reply?.openPage ?? null,
       stop_reason: message.stop_reason,
+      // Which lookup ran, never who it was about.
+      lookup: reply?.lookup?.kind ?? null,
     },
   });
 
-  if (!reply) return jsonResponse({ error: "no_answer" }, 502);
-
-  // A real question the guides don't cover goes to the owner's Feedback inbox, so a guide
-  // can be written (owner, 24 Nov 2026). Off-topic or abusive questions are not filed.
-  if (reply.unknownReason === "missing_guide") {
+  // A real question with no answer goes to the owner's Feedback inbox (Help), so it gets
+  // answered and a guide written (owner, 24 Nov 2026): one the guides don't cover, and one
+  // whose reply was cut off or unreadable, which was once lost (16 Dec 2026). Off-topic or
+  // abusive questions are not filed.
+  const filed = filedReason(reply, message.stop_reason);
+  let passedOn = false;
+  if (filed) {
     const { error: fileError } = await service.from("studio_feedback").insert({
       tenant_id: tenantId,
       sent_by: profile.id,
       kind: "help",
-      message: `${GUIDE_GAP_PREFIX}${body.question}`,
+      message: `${FILED_PREFIX[filed]}${body.question}`,
       route: body.route ?? null,
     });
-    if (fileError) console.error("assistant-chat: filing the guide gap failed", fileError.message);
+    if (fileError) console.error("assistant-chat: filing the question failed", fileError.message);
+    passedOn = !fileError;
+  }
+  if (!reply) {
+    // Once the question is filed the app says so politely, not as an error.
+    return passedOn ? jsonResponse({ error: "passed_on" }) : jsonResponse({ error: "no_answer" }, 502);
   }
   return jsonResponse({ ok: true, reply, remaining: Math.max(0, DAILY_QUESTION_LIMIT - (count ?? 0) - 1) });
 }));

@@ -109,6 +109,8 @@ function DraftForm({ onCreated }: { onCreated: () => void }) {
 
 function TemplateActions({ template }: { template: ConsentTemplate }) {
   const { t } = useTranslation();
+  // Wording for studios without classes (owner, 24 Dec 2026: no class words where there are none).
+  const { classes } = useWorkModes();
   const {
     approveTemplate,
     activateTemplate,
@@ -122,7 +124,7 @@ function TemplateActions({ template }: { template: ConsentTemplate }) {
   const reviewedAt = template.lawyer_reviewed_at ?? null;
 
   function handleActivate() {
-    if (!window.confirm(t('pages.waivers.activate_confirm'))) return;
+    if (!window.confirm(t(classes ? 'pages.waivers.activate_confirm' : 'pages.waivers.activate_confirm_general'))) return;
     activateTemplate(template.id);
   }
 
@@ -410,6 +412,8 @@ function EvidenceSection() {
 
 export default function WaiversPage() {
   const { t } = useTranslation();
+  // Wording for studios without classes (owner, 24 Dec 2026: no class words where there are none).
+  const { classes } = useWorkModes();
   const { templates, isLoading, error } = useWaiverTemplates();
   const [showForm, setShowForm] = useState(false);
 
@@ -426,7 +430,7 @@ export default function WaiversPage() {
       </div>
 
       {/* V1 architectural limit note */}
-      <p className="text-xs text-muted-foreground italic">{t('pages.waivers.v1_limit_note')}</p>
+      <p className="text-xs text-muted-foreground italic">{t(classes ? 'pages.waivers.v1_limit_note' : 'pages.waivers.v1_limit_note_general')}</p>
 
       <NoInsuranceFormUpdate />
 
