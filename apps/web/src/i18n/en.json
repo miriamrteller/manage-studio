@@ -833,7 +833,13 @@
       "signed_forms": "Signed forms",
       "no_signed_forms": "No signed forms yet.",
       "signed_on": "Signed {{date}}",
-      "contact_label": "Contact"
+      "contact_label": "Contact",
+      "enquiry_section": "Their enquiry",
+      "enquiry_no_text": "Enquiry",
+      "enquiry_open": "Open in Leads",
+      "emails_section": "Emails sent to them",
+      "email_no_subject": "Email",
+      "emails_all": "See every email sent"
     },
     "families": {
       "email_family": "Email this family",
@@ -2287,7 +2293,9 @@
           "failed": "the email did not go, please try again",
           "already_sent": "already had the gallery email"
         }
-      }
+      },
+      "galleries_to_send_only": "Showing only the galleries still to send.",
+      "show_all": "Show all"
     },
     "pay": {
       "wasDue": "Was due {{date}}",
@@ -2590,7 +2598,8 @@
       "to_do": "To do",
       "prices": "Set your price per photo",
       "private": "Add each project's photos on its project page. Its own prices and orders are there too.",
-      "shoots_link": "Go to Projects"
+      "shoots_link": "Go to Projects",
+      "galleries_link": "Galleries to send"
     },
     "orders": {
       "intro": "Every photo order from all your projects, newest first. Open the project to send the photos or record a cash payment.",
@@ -3424,7 +3433,7 @@
   },
   "finance": {
     "import": {
-      "nav_title": "Import a spreadsheet",
+      "nav_title": "Import",
       "title": "Import your income and expenses",
       "intro": "Bring in your own spreadsheet. OpalSwift reads the columns, matches the ones it knows, and keeps every other column under its own name.",
       "google_sheets_hint": "CSV or Excel (.xlsx). For a Google Sheet: File → Download → Microsoft Excel, then upload that file.",
@@ -4550,7 +4559,7 @@
       "title": "How parents pay",
       "switch_contact_support": "To change your payment provider, contact OpalSwift support.",
       "description": "Choose whether parents pay online or at the studio.",
-      "enabled_label": "Parents pay at the studio (cash or bank transfer)",
+      "enabled_label": "No card payments online: parents pay you directly",
       "enabled_hint": "No card form online. The place is reserved until you record the payment on the student. Unpaid places are released after 30 days.",
       "instructions_label": "Payment instructions shown to parents",
       "instructions_placeholder": "e.g. Bank Hapoalim, branch 123, account 456789. Or pay cash to the teacher at the first lesson.",
@@ -5110,6 +5119,12 @@
       "invalid_uses": "Enter a whole number above zero, or leave it empty.",
       "general_title": "How discounts add up",
       "general_intro": "Client discounts and coupon codes come off every kind of sale: bookings, packages, projects, the photo shop and the clothes shop. The client sees each discount before paying."
+    },
+    "pay_ways": {
+      "link_from_finance": "How clients can pay you"
+    },
+    "contents": {
+      "title": "Everything in Settings ({{count}} tabs)"
     }
   },
   "accessibility": {
@@ -6060,7 +6075,9 @@
     "stopped_none": "The connection dropped before your clients were saved, so nothing was saved. Press Import again.",
     "stopped_part_one": "The connection dropped. The first client was saved; from row {{row}} on, nothing was. Press Import again: clients already saved won't be added twice.",
     "stopped_part_other": "The connection dropped. The first {{count}} clients were saved; from row {{row}} on, nothing was. Press Import again: clients already saved won't be added twice.",
-    "saving": "Saving {{done}} of {{total}}…"
+    "saving": "Saving {{done}} of {{total}}…",
+    "not_sent_rows_one": "Everything else is saved. Row {{rows}} couldn't get through from this computer's connection, so it isn't in yet. Could you try the same sheet again later, or from another connection? Only that row will be sent, so nothing is added twice.",
+    "not_sent_rows_other": "Everything else is saved. Rows {{rows}} couldn't get through from this computer's connection, so they aren't in yet. Could you try the same sheet again later, or from another connection? Only those rows will be sent, so nothing is added twice."
   },
   "help": {
     "title": "Help",
@@ -6204,7 +6221,7 @@
         "title": "Bring in your existing clients",
         "summary": "Import your client list from a spreadsheet. Each row becomes a client, and can bring a past shoot with its SmugMug gallery.",
         "steps": [
-          "Open Clients and press Import from a spreadsheet.",
+          "Open Clients and press Import.",
           "Upload your sheet. Each column is matched for you; change any that are wrong.",
           "Add a SmugMug gallery column to link each shoot to its gallery. Connect SmugMug first.",
           "Check the preview, which shows who is already here, then import the rest."
@@ -6887,6 +6904,10 @@
       "came_from": {
         "title": "Where your clients come from",
         "body": "Your own list of sources, like Networking or Word of mouth, on leads and clients, with who sent them. Leads counts them; the import fills them in."
+      },
+      "easy_to_find": {
+        "title": "Find things where you look for them",
+        "body": "Send gallery is now on the client's page and the Photo shop too, Home's \"galleries to send\" opens just those, and Import is on Payments received as well."
       }
     }
   },
@@ -7318,5 +7339,17 @@
     "all_done_hint": "Anything that still needs a detail is under Still to do below, whenever suits you.",
     "history_clients": "Past client imports",
     "history_money": "Past money imports"
+  },
+  "import_button": {
+    "label": "Import"
+  },
+  "home": {
+    "coming_up": {
+      "title": "Today and the next 3 days",
+      "today": "Today",
+      "nothing": "Nothing in the diary for the next 4 days.",
+      "blocked": "Off",
+      "open_diary": "Open the diary"
+    }
   }
 }

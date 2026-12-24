@@ -37,6 +37,7 @@ import { channelForName } from '@shared/clientSources';
 import { startUpload, type LeftOutRow, type UploadAttempt } from '@/lib/uploadLog';
 
 import { queryKeys } from '@/lib/queryKeys';
+import { localStore } from '@/lib/browserStorage';
 /** Same key as the shoot page's "already watermarked" tick (JobPhotoShopSource). */
 const IN_PHOTOS_KEY = 'os_photo_shop_watermark_in_photos';
 
@@ -280,7 +281,7 @@ export function ClientImport({ part = { mode: 'page' } }: { part?: ImportPart } 
     if (!galleries || !res.shoot_links?.length) return;
     const plan = planGalleryLinks(sent, res.shoot_links, galleries);
     if (plan.link.length === 0 && plan.alreadyLinked === 0 && plan.notFound.length === 0) return;
-    const inPhotos = typeof localStorage !== 'undefined' && localStorage.getItem(IN_PHOTOS_KEY) === '1';
+    const inPhotos = localStore.getItem(IN_PHOTOS_KEY) === '1';
     let linked = 0;
     let failed = 0;
     setGalleryProgress({ done: 0, total: plan.link.length });
@@ -337,6 +338,7 @@ export function ClientImport({ part = { mode: 'page' } }: { part?: ImportPart } 
             ? t('clients_import.stopped_part', { count: err.saved, row: err.firstRowNotSaved ?? '' })
             : t('clients_import.stopped_none')) + ` ${friendlyError(err.cause, t)}`;
         attemptRef.current?.set({ rows_saved: err.partial?.clients ?? 0, batch_id: err.partial?.batch_id || undefined });
+        if (err.notSentRows.length) attemptRef.current?.leftOut(err.notSentRows.map((row) => ({ row, reason: 'not_sent' })));
         attemptRef.current?.fail('save', err.cause, shown);
       } else {
         attemptRef.current?.fail('save', err, t('finance.import.error_import', { message: friendlyError(err, t) }));
@@ -354,6 +356,7 @@ export function ClientImport({ part = { mode: 'page' } }: { part?: ImportPart } 
             .filter((m) => !sent.some((c) => c.person_id === m.person_id))
             .flatMap((m) => (built.clients[m.index]?.rowNumbers ?? []).map((row) => ({ row, reason: 'already_a_client' }))),
         ];
+        for (const row of res.notSentRows ?? []) leftOut.push({ row, reason: 'not_sent' });
         attempt.leftOut(leftOut);
         attempt.finish({ rows_saved: res.clients, batch_id: res.batch_id });
       }
@@ -682,6 +685,14 @@ export function ClientImport({ part = { mode: 'page' } }: { part?: ImportPart } 
               </li>
             )}
           </ul>
+          {(result.notSentRows?.length ?? 0) > 0 && (
+            <p className="text-sm" role="status">
+              {t('clients_import.not_sent_rows', {
+                count: result.notSentRows!.length,
+                rows: result.notSentRows!.join(', '),
+              })}
+            </p>
+          )}
           {galleryProgress && (
             <p className="text-sm">
               {t('clients_import.galleries_linking', { done: galleryProgress.done, total: galleryProgress.total })}

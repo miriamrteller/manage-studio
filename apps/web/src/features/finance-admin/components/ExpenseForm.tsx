@@ -13,6 +13,7 @@ import { findKnownSupplier } from '../lib/expenseSuppliers';
 import { ExpenseCategorySelect } from './ExpenseCategorySelect';
 import type { Expense } from '@shared/schemas';
 import { friendlyError } from '@/lib/userError';
+import { startUpload, type UploadAttempt } from '@/lib/uploadLog';
 import { amountInputFromMinor, majorToMinor } from '@shared/money';
 import { languageOf } from '@shared/i18n/languages';
 
@@ -77,6 +78,8 @@ export function ExpenseForm({ correctsExpense, initialReceipt, onSuccess, onCanc
   const [receiptFile, setReceiptFile] = useState<File | null>(null);
   const [receiptStatus, setReceiptStatus] = useState<ReceiptStatus>('idle');
   const readCount = useRef(0);
+  // Upload log: one record per receipt photo chosen (never shown, never blocks).
+  const attemptRef = useRef<UploadAttempt | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
@@ -131,14 +134,20 @@ export function ExpenseForm({ correctsExpense, initialReceipt, onSuccess, onCanc
     if (!file) {
       setReceiptFile(null);
       setReceiptStatus('idle');
+      attemptRef.current = null;
       return;
     }
+    const attempt = startUpload('receipt_photo', file);
+    attemptRef.current = attempt;
     const prepared = await prepareReceiptFile(file);
+    attempt.step('file_read', `type: ${prepared.type || 'unknown'}; kb: ${Math.round(prepared.size / 1024)}`);
     if (run !== readCount.current) return;
     setReceiptFile(prepared);
     if (!released || isCorrection) return;
     setReceiptStatus('reading');
     const reading = await ExpenseService.readReceipt(prepared, languageOf(i18n.language));
+    // Not read is not an error: the studio types it in. Recorded so a run of them is noticed.
+    attempt.step('read', reading ? 'filled in' : 'not read', !!reading);
     if (run !== readCount.current) return;
     if (reading) applyReading(reading);
     setReceiptStatus(reading ? 'filled' : 'failed');
@@ -169,7 +178,9 @@ export function ExpenseForm({ correctsExpense, initialReceipt, onSuccess, onCanc
 
     try {
       if (receiptFile) {
+        attemptRef.current?.step('save');
         receiptPath = await ExpenseService.uploadReceipt(tenant.id, expenseId, receiptFile);
+        attemptRef.current?.step('stored');
       }
 
       await onSubmit({
@@ -190,11 +201,13 @@ export function ExpenseForm({ correctsExpense, initialReceipt, onSuccess, onCanc
         receiptPath,
       });
 
+      if (receiptFile) attemptRef.current?.finish();
       onSuccess();
     } catch (err) {
       if (receiptPath) {
         await ExpenseService.removeReceipt(receiptPath).catch(() => undefined);
       }
+      if (receiptFile) attemptRef.current?.fail('save', err, friendlyError(err, t));
       setError(friendlyError(err, t));
     } finally {
       setIsSubmitting(false);

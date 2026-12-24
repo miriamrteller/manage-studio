@@ -13,6 +13,7 @@ import { isPayDirectMethod, type PayDirectMethod, PROOF_METHODS } from "../_shar
 import { buildStudioPaymentProofEmail } from "../_shared/pay-direct/email-copy.ts";
 import { enrolThanksSent, thankClientForEnrolment, thankClientForProof } from "../_shared/client-thanks/send.ts";
 import type { SupabaseClient } from "https://esm.sh/@supabase/supabase-js@2.105.3";
+import { logServerUpload } from "../_shared/upload-log.ts";
 import { isCollectable } from "../_shared/email-dist/jobPaymentRequestState.js";
 import { languageOf } from "../_shared/email-dist/i18n/languages.js";
 import {
@@ -405,9 +406,21 @@ async function handleEmailIn(service: SupabaseClient, body: Record<string, unkno
     if (!row) return jsonResponse({ unknown: true });
     const subject = await subjectForReply(service, row as { tenant_id: string; payment_request_id: string | null; engagement_id: string | null });
     if (subject?.payable && pick >= 0) {
+      let failure: string | null = null;
       payload.note = await saveEmailedProof(service, subject, files[pick], inbound.message.fromEmail).catch((e) => {
         console.error("[client-pay-direct] emailed screenshot failed", String(e));
+        failure = e instanceof Error ? e.message : String(e);
         return null;
+      });
+      await logServerUpload(service, {
+        tenantId: subject.tenantId,
+        kind: "payment_screenshot",
+        target: "email_reply",
+        errorCode: payload.note ? null : "not_saved",
+        lastStep: payload.note ? "finished" : "save",
+        errorMessage: failure,
+        fileType: files[pick].contentType,
+        base64Length: Math.ceil((files[pick].content.length * 4) / 3),
       });
     }
     const relayed = await relayToStudio(service, row.tenant_id as string, inbound.message.messageId, payload, files);
@@ -448,8 +461,29 @@ async function handleEmailIn(service: SupabaseClient, body: Record<string, unkno
           subject: inbound.message.subject || null,
           excerpt: inbound.message.text.slice(0, 500) || null,
         });
-        if (!error) return jsonResponse({ ok: true, saved: true, relayed: false });
+        const record = {
+          tenantId: tenant.id as string,
+          kind: "payment_screenshot" as const,
+          target: "studio_forward",
+          fileType: type,
+          base64Length: Math.ceil((file.content.length * 4) / 3),
+        };
+        if (!error) {
+          await logServerUpload(service, { ...record, errorCode: null, lastStep: "finished" });
+          return jsonResponse({ ok: true, saved: true, relayed: false });
+        }
         await service.storage.from(BUCKET).remove([path]);
+        await logServerUpload(service, { ...record, errorCode: "not_saved", lastStep: "save", errorMessage: error.message });
+      } else {
+        await logServerUpload(service, {
+          tenantId: tenant.id as string,
+          kind: "payment_screenshot",
+          target: "studio_forward",
+          errorCode: "not_saved",
+          lastStep: "store",
+          errorMessage: upError.message,
+          fileType: type,
+        });
       }
       console.error("[client-pay-direct] forwarded screenshot not saved", upError?.message ?? "insert failed");
     }
@@ -510,7 +544,27 @@ Deno.serve(withMonitoring("client-pay-direct", async (req) => {
       });
     }
 
-    if (!subject.payable) return jsonResponse({ error: "already_paid" }, 409);
+    // Upload log: every payment screenshot a client sends, and why one didn't go in.
+    const found: Subject = subject;
+    const image = body.image;
+    const logProof = (errorCode: string | null, lastStep: string, extra: { errorMessage?: string; fileType?: string } = {}) =>
+      action === "proof"
+        ? logServerUpload(service, {
+          tenantId: found.tenantId,
+          kind: "payment_screenshot",
+          target: found.shopOrderId ? "shop_order" : "payment_request_id" in found.key ? "payment_request" : "enrolment",
+          errorCode,
+          lastStep,
+          base64Length: typeof image === "string" ? image.length : null,
+          userAgent: req.headers.get("user-agent"),
+          ...extra,
+        })
+        : Promise.resolve();
+
+    if (!subject.payable) {
+      await logProof("already_paid", "check");
+      return jsonResponse({ error: "already_paid" }, 409);
+    }
 
     if (action === "method") {
       if (!isPayDirectMethod(body.method)) return jsonResponse({ error: "bad_request" }, 400);
@@ -536,15 +590,22 @@ Deno.serve(withMonitoring("client-pay-direct", async (req) => {
 
     // action === "proof"
     const bytes = decodeProof(body.image);
-    if (!bytes) return jsonResponse({ error: "proof_too_big" }, 413);
+    if (!bytes) {
+      await logProof("proof_too_big", "file_read");
+      return jsonResponse({ error: "proof_too_big" }, 413);
+    }
     const type = detectProofImageType(bytes);
-    if (!type) return jsonResponse({ error: "proof_not_image" }, 422);
+    if (!type) {
+      await logProof("proof_not_image", "file_read");
+      return jsonResponse({ error: "proof_not_image" }, 422);
+    }
     const method = isPayDirectMethod(body.method) && PROOF_METHODS.includes(body.method) ? body.method : null;
     const folder = Object.values(subject.key)[0];
     const path = `${subject.tenantId}/${folder}/${crypto.randomUUID()}.${PROOF_EXTENSION[type]}`;
     const { error: upError } = await service.storage.from(BUCKET).upload(path, bytes, { contentType: type, upsert: false });
     if (upError) {
       console.error("[client-pay-direct] upload failed", upError.message);
+      await logProof("server_error", "store", { errorMessage: upError.message, fileType: type });
       return jsonResponse({ error: "server_error" }, 500);
     }
     const sentAt = new Date().toISOString();
@@ -556,11 +617,13 @@ Deno.serve(withMonitoring("client-pay-direct", async (req) => {
     });
     if (saved.error) {
       await service.storage.from(BUCKET).remove([path]);
+      await logProof("server_error", "save", { errorMessage: saved.error.message, fileType: type });
       return jsonResponse({ error: "server_error" }, 500);
     }
     // A new screenshot replaces the old one.
     const old = saved.previous?.proof_path;
     if (old) await service.storage.from(BUCKET).remove([old]).catch(() => undefined);
+    await logProof(null, "finished", { fileType: type });
     await keepShopOrder(service, subject);
     await notifyStudio(service, subject, saved.id, sentAt, method).catch((e) =>
       console.error("[client-pay-direct] studio email failed", e)

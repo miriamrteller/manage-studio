@@ -90,14 +90,15 @@ jobs:
             echo '```'
           } | tee -a "$GITHUB_STEP_SUMMARY"
 
-      # The Supabase GitHub integration may push the same migrations on merge;
-      # one retry absorbs that race (db push is idempotent per version).
+      # The Supabase GitHub integration may push the same migrations on merge, and the
+      # API can answer 502 when busy. db push is idempotent per version, so it retries
+      # with the shared rule (waits as long as Supabase asks, at least 60 s).
       - name: supabase db push (dev)
         if: steps.gate.outputs.ready == 'true'
         env:
           DB_URL: ${{ secrets.SUPABASE_DEV_DB_URL }}
         run: |
-          supabase db push --db-url "$DB_URL" --yes || { sleep 20; supabase db push --db-url "$DB_URL" --yes; }
+          node scripts/ci/supabase-retry.mjs db push --db-url "$DB_URL" --yes
 
       - name: Deploy all Edge Functions (dev)
         if: steps.gate.outputs.ready == 'true'

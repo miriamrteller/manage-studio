@@ -2,6 +2,7 @@ import { openAmountMinor, useProjectRequests } from '@/features/jobs/lib/project
 import { useWorkModes } from '@/hooks/useWorkModes';
 import { useState, useMemo, useCallback, useEffect } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
+import { importPath } from '@/lib/importPath';
 import { useTranslation } from 'react-i18next';
 import {
   useReactTable,
@@ -346,8 +347,8 @@ export function StudentsList() {
         }
         actions={
           <div className="flex flex-wrap gap-2">
-            <Button variant="outline" data-tour="people-import" onClick={() => navigate('/admin/people/import')}>
-              {t('clients_import.button')}
+            <Button variant="outline" data-tour="people-import" onClick={() => navigate(importPath('clients'))}>
+              {t('import_button.label')}
             </Button>
             {teachesClasses && (
               <Button variant="outline" onClick={() => setAddOpen(true)}>

@@ -104,6 +104,8 @@ export const RELEASES: readonly Release[] = [
   // rely on changes: the ready-made channels stay, and the new fields are optional. Not held
   // back (coordinator for the owner, 24 Dec 2026): a studio's sheet must be re-imported soon.
   { id: 'came_from', liveOn: '2026-12-24', gated: false },
+  // Easy-to-find audit (owner yes 24 Dec 2026): actions also where people look first.
+  { id: 'easy_to_find', liveOn: '2026-12-24', gated: false },
   // Payment screenshots sent by email (owner, 24 Dec 2026). Studios rely on replies reaching their
   // own inbox directly: replies to payment emails now come through OpalSwift ("<client> via
   // OpalSwift") and screenshots are saved on the payment. On for every studio at once, because the
