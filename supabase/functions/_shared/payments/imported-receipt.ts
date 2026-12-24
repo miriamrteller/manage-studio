@@ -27,7 +27,7 @@ export const SendImportedReceiptsSchema = z.object({
     .min(1)
     .max(MAX_RECEIPTS_PER_REQUEST),
   /**
-   * "Create receipt" (owner, 24 Dec 2026): the receipt is made now and sent when the studio
+   * The quiet "make it now, send it later" link (owner, 24 Dec 2026): the receipt is made now and sent when the studio
    * presses "Send receipt". Left out: made and emailed in one go, as before.
    */
   create_only: z.boolean().optional(),

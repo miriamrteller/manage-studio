@@ -54,7 +54,7 @@ export function ImportedReceipts() {
   const [selected, setSelected] = useState<Set<string>>(new Set());
   const [refusals, setRefusals] = useState<Record<string, SendRefusal>>({});
   const [summary, setSummary] = useState<{ sent: number; failed: number; made: boolean } | null>(null);
-  // True while the press came from one row's own button (not "Send receipts" for ticked rows).
+  // True while the press came from one row's small "make it now, send it later" link.
   const singleRowPress = useRef(false);
   const madeOnly = useRef(false);
 
@@ -78,8 +78,8 @@ export function ImportedReceipts() {
   const methodFor = (r: ImportedIncome) => methods[r.id] ?? manualPaymentMethodFromText(r.payment_method);
   const ready = (r: ImportedIncome) => EMAIL_RE.test(emailFor(r)) && !!methodFor(r) && !!r.payer_name?.trim();
 
-  // The receipt box (24 Dec 2026): one row's button makes the receipt now, Send receipt follows.
-  // "Send receipts" for ticked rows still makes and emails them in one go.
+  // The receipt box (24 Dec 2026): Send receipt makes and emails it, as before. Under one row's
+  // button, a small quiet link makes it now so it can be sent later (owner, 24 Dec 13:23Z).
   const receiptBoxOn = useReceiptBoxOn();
   const sendMutation = useMutation({
     mutationFn: (list: ImportedIncome[]) =>
@@ -121,7 +121,7 @@ export function ImportedReceipts() {
         {t('finance.import.receipts.title')}
       </h2>
       <p className="text-sm text-gray-600">
-        {receiptBoxOn ? t('finance.import.receipts.intro_create') : t('finance.import.receipts.intro')}
+        {t('finance.import.receipts.intro')}
       </p>
 
       {receiptsOff && (
@@ -239,12 +239,25 @@ export function ImportedReceipts() {
                       disabled={!ready(r) || busy}
                       isLoading={isSending && sendMutation.variables?.length === 1}
                       onClick={() => {
+                        singleRowPress.current = false;
+                        sendMutation.mutate([r]);
+                      }}
+                    >
+                      {t('finance.import.receipts.send')}
+                    </Button>
+                  )}
+                  {!receiptsOff && receiptBoxOn && (
+                    <button
+                      type="button"
+                      className="block w-full text-start text-xs text-muted-foreground underline hover:text-foreground disabled:opacity-50"
+                      disabled={!ready(r) || busy}
+                      onClick={() => {
                         singleRowPress.current = true;
                         sendMutation.mutate([r]);
                       }}
                     >
-                      {receiptBoxOn ? t('finance.receipt_box.create') : t('finance.import.receipts.send')}
-                    </Button>
+                      {t('finance.receipt_box.make_later')}
+                    </button>
                   )}
                   {refusal && (
                     <p className="w-full text-destructive" role="alert">

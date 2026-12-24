@@ -11,7 +11,7 @@ import {
  * The receipt box on every payment (owner, 24 Dec 2026), folded into this function because the
  * project is at its Edge Function limit (scripts/ci/edge-function-limit.mjs).
  *
- *   { action: "create", payment_id, email? }   Create receipt (made now, not sent)
+ *   { action: "create", payment_id, email?, then }  Send receipt (then "email") or the quiet "make it now, send it later" link (then "later")
  *   { action: "send", payment_id, email? }     Send receipt by email (again if needed)
  *   { action: "whatsapp", payment_id }         the key for the WhatsApp link
  *   { action: "resolve_unsure", payment_id, found }

@@ -127,7 +127,7 @@ export const ImportedReceiptsService = {
   /** Sends in groups of MAX_RECEIPTS_PER_REQUEST; results come back per row. */
   async send(
     rows: Array<{ income_id: string; email?: string; method?: ManualPaymentMethod }>,
-    /** "Create receipt": made now, sent when the studio presses "Send receipt" (24 Dec 2026). */
+    /** The small "make it now, send it later" link: made now, sent when the studio presses "Send receipt" (24 Dec 2026). */
     options: { createOnly?: boolean } = {},
   ): Promise<SendResult[]> {
     const results: SendResult[] = [];

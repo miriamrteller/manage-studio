@@ -75,7 +75,7 @@ export async function sendPaymentDocumentClientEmail(
     paymentId: string;
     /**
      * The studio pressed "Send receipt" (owner, 24 Dec 2026): send now, even if it went before
-     * or the studio made it with "Create receipt" to send later. Automatic sends leave this off.
+     * or the studio made it with the "make it now, send it later" link. Automatic sends leave this off.
      */
     byStudio?: boolean;
   },
@@ -101,7 +101,7 @@ export async function sendPaymentDocumentClientEmail(
     await auditSkip(service, params.tenantId, params.paymentId, "no_document");
     return { sent: false, skipped: "no_document" };
   }
-  // Made with "Create receipt": it waits for the studio's "Send receipt". Never sent on its own,
+  // Made with the "send it later" link: it waits for the studio's "Send receipt". Never sent on its own,
   // by the queue or by the missing-documents check.
   if (!params.byStudio && payment.document_send_after_issue === false) {
     return { sent: false, skipped: "studio_sends_it" };

@@ -38,7 +38,7 @@ const recorded: ReceiptPaymentFacts = {
 };
 
 describe('receipt box: what it shows', () => {
-  it('a recorded payment with no receipt offers Create receipt', () => {
+  it('a recorded payment with no receipt offers Send receipt (which makes it)', () => {
     expect(receiptBox(recorded, { invoicingProvider: 'ypay', clientEmail: 'a@b.co' })).toEqual({ state: 'can_create', needsEmail: false });
   });
 
@@ -66,7 +66,7 @@ describe('receipt box: what it shows', () => {
     expect(receiptBox(found, { invoicingProvider: 'ypay', clientEmail: 'a@b.co' }).state).toBe('made_in_provider');
   });
 
-  it('a failed earlier try, or the studio saying it was not made, offers Create receipt again', () => {
+  it('a failed earlier try, or the studio saying it was not made, offers Send receipt again', () => {
     for (const status of ['dead', 'dropped']) {
       const p = { ...recorded, document_queue: [{ status, document_kind: 'sale', created_at: '2026-12-24T10:00:00Z' }] };
       expect(receiptBox(p, { invoicingProvider: 'ypay', clientEmail: 'a@b.co' }).state).toBe('can_create');
@@ -158,7 +158,7 @@ describe('never a second receipt', () => {
     expect(fetchMock).not.toHaveBeenCalled();
   });
 
-  it('Create receipt makes it but does not email it; Send receipt emails it, again if asked', async () => {
+  it('the quiet "send it later" link makes it but does not email it; Send receipt emails it, again if asked', async () => {
     process.env.YPAY_MOCK = 'true';
     const { db, client } = seed({ document_send_after_issue: false });
 
@@ -214,7 +214,31 @@ describe('the receipt box presses (admin-resend-document)', () => {
     return fake;
   }
 
-  it('Create receipt queues one receipt to send later; a second press adds nothing', async () => {
+  it('Send receipt makes one receipt that is emailed as soon as it is made; a second press adds nothing', async () => {
+    const act = await handler();
+    const { db, client } = seedLinked();
+
+    const first = await act(client as never, ctx, { action: 'create', payment_id: PAYMENT, then: 'email' });
+    expect(first.ok).toBe(true);
+    expect(db.tables.payments[0].document_send_after_issue).toBe(true);
+    expect(db.tables.document_queue.filter((q) => q.status === 'pending')).toHaveLength(1);
+    expect(await act(client as never, ctx, { action: 'create', payment_id: PAYMENT, then: 'email' })).toMatchObject({ ok: false, reason: 'not_possible' });
+    expect(db.tables.document_queue).toHaveLength(1);
+  });
+
+  it('Send receipt by email asks politely for the email on any invoicing service, and saves it on the client', async () => {
+    const act = await handler();
+    const { db, client } = seedLinked({}, null);
+    db.tables.tenants[0].invoicing_provider = 'takbull';
+
+    expect(await act(client as never, ctx, { action: 'create', payment_id: PAYMENT, then: 'email' })).toMatchObject({ ok: false, reason: 'email_needed' });
+    expect(db.tables.document_queue).toHaveLength(0);
+    // Made to send later (e.g. by WhatsApp), a service that isn't known to need it doesn't ask.
+    expect((await act(client as never, ctx, { action: 'create', payment_id: PAYMENT, then: 'later' })).ok).toBe(true);
+    expect(db.tables.people[0].email).toBeNull();
+  });
+
+  it('the quiet link queues one receipt to send later; a second press adds nothing', async () => {
     const act = await handler();
     const { db, client } = seedLinked();
 

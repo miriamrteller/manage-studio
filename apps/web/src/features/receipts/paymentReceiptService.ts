@@ -56,7 +56,9 @@ export const PaymentReceiptService = {
     return (data as unknown as ReceiptPayment | null) ?? null;
   },
 
-  create: (paymentId: string, email?: string) => call({ action: 'create', payment_id: paymentId, ...(email ? { email } : {}) }),
+  /** then 'email': Send receipt (emailed once made). then 'later': the small "make it now" link. */
+  create: (paymentId: string, then: 'email' | 'later', email?: string) =>
+    call({ action: 'create', payment_id: paymentId, then, ...(email ? { email } : {}) }),
   sendEmail: (paymentId: string, email?: string) => call({ action: 'send', payment_id: paymentId, ...(email ? { email } : {}) }),
   whatsapp: (paymentId: string) => call({ action: 'whatsapp', payment_id: paymentId }),
   resolveUnsure: (paymentId: string, found: boolean) => call({ action: 'resolve_unsure', payment_id: paymentId, found }),

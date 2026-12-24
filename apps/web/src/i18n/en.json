@@ -3574,7 +3574,6 @@
         "suggest_payment": "This payment",
         "suggest_client": "Your client",
         "suggest_no_email": "No email saved",
-        "intro_create": "These payments came from your sheet and have no receipt yet. Create receipt records the payment on the day it was paid, and your invoicing service makes the receipt. Then send it by email or WhatsApp whenever you like. Send receipts, for the rows you tick, makes them and emails them in one go.",
         "summary_made_one": "1 receipt is being made.",
         "summary_made_other": "{{count}} receipts are being made.",
         "made_title_one": "1 receipt made",
@@ -4002,8 +4001,6 @@
       "notice_open": "Confirm cash"
     },
     "receipt_box": {
-      "create": "Create receipt",
-      "create_note": "Makes a numbered tax receipt. It can't be undone, so it only happens when you press this.",
       "needs_email": "{{provider}} needs the client's email to make a receipt. Could you add it here? We'll save it on the client too.",
       "client_email": "Client's email",
       "making": "Making the receipt…",
@@ -4017,6 +4014,10 @@
       "view": "View",
       "send": "Send receipt",
       "send_again": "Send again",
+      "make_later": "Or make the receipt now and send it later",
+      "not_sent_yet": "not sent yet",
+      "emailed_when_ready": "Making the receipt. It goes to {{email}} as soon as it's ready.",
+      "whatsapp_when_ready": "The receipt is still being made. Could you press Send receipt again in a moment?",
       "by_email": "By email",
       "by_whatsapp": "By WhatsApp",
       "cancel": "Cancel",
@@ -6867,8 +6868,8 @@
         "body": "Your own list of sources, like Networking or Word of mouth, on leads and clients, with who sent them. Leads counts them; the import fills them in."
       },
       "receipt_send_later": {
-        "title": "Create a receipt now, send it later",
-        "body": "Every payment you record has a receipt box: Create receipt, then Send receipt by email or WhatsApp, now or later. A payment never gets two receipts."
+        "title": "Send a receipt by email or WhatsApp",
+        "body": "Every payment has a Send receipt button, by email or WhatsApp. You can also make it now and send it later. A payment never gets two receipts."
       }
     }
   },

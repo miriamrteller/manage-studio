@@ -25,9 +25,11 @@ export function useReceiptBoxOn(): boolean {
 }
 
 /**
- * The receipt box on a payment (owner, 24 Dec 2026): Create receipt (a clear press, never a side
- * effect), then Send receipt by email or WhatsApp, as often as needed. A payment never gets a
- * second receipt. Same box on the client page, Finance > Payments, projects and Finance > Import.
+ * The receipt box on a payment (owner, 24 Dec 2026). One button, Send receipt: it makes the
+ * receipt and sends it by email or WhatsApp (a clear press, never a side effect). Making it now and
+ * sending it later is a small quiet link, not a button (owner, 24 Dec 13:23Z). Once made, Send
+ * receipt sends that same one, as often as needed: a payment never gets a second receipt.
+ * Same box on the client page, Finance > Payments, projects and Finance > Import.
  */
 export function PaymentReceiptBox({ paymentId, onChanged }: { paymentId: string; onChanged?: () => void }) {
   const { t, i18n } = useTranslation();
@@ -54,15 +56,39 @@ export function PaymentReceiptBox({ paymentId, onChanged }: { paymentId: string;
     onChanged?.();
   };
 
+  // WhatsApp has to open from the press itself, so the window opens first and gets its address
+  // once the invoicing service has made the receipt (a few seconds). If it takes longer, the
+  // receipt waits under "not sent yet" and the studio presses Send receipt again.
+  const waitUntilMade = async (): Promise<boolean> => {
+    for (let i = 0; i < 10; i += 1) {
+      await new Promise((r) => setTimeout(r, 3000));
+      const p = await PaymentReceiptService.load(tenant!.id, paymentId);
+      if (p && boxOf(p, tenant?.invoicing_provider).state === 'made') return true;
+    }
+    return false;
+  };
+
+  type Press =
+    | { kind: 'create'; then: 'email' | 'later' }
+    | { kind: 'create_whatsapp'; win: Window | null }
+    | { kind: 'email' }
+    | { kind: 'whatsapp'; win: Window | null }
+    | { kind: 'resolve'; found: boolean };
+
   const action = useMutation({
-    mutationFn: async (
-      a: { kind: 'create' } | { kind: 'email' } | { kind: 'whatsapp'; win: Window | null } | { kind: 'resolve'; found: boolean },
-    ) => {
+    mutationFn: async (a: Press) => {
       const typed = email.trim().toLowerCase() || undefined;
-      if (a.kind === 'create') return { a, r: await PaymentReceiptService.create(paymentId, typed) };
+      if (a.kind === 'create') return { a, r: await PaymentReceiptService.create(paymentId, a.then, typed) };
       if (a.kind === 'email') return { a, r: await PaymentReceiptService.sendEmail(paymentId, typed) };
       if (a.kind === 'resolve') return { a, r: await PaymentReceiptService.resolveUnsure(paymentId, a.found) };
       try {
+        if (a.kind === 'create_whatsapp') {
+          await PaymentReceiptService.create(paymentId, 'later', typed);
+          if (!(await waitUntilMade())) {
+            a.win?.close();
+            return { a, r: null };
+          }
+        }
         return { a, r: await PaymentReceiptService.whatsapp(paymentId) };
       } catch (err) {
         a.win?.close();
@@ -71,13 +97,16 @@ export function PaymentReceiptBox({ paymentId, onChanged }: { paymentId: string;
     },
     onSuccess: async ({ a, r }) => {
       setNotice(null);
-      if (a.kind === 'email') setNotice(t('finance.receipt_box.sent_to', { email: r.sent_to ?? '' }));
-      if (a.kind === 'whatsapp' && r.token) {
-        const p = query.data;
-        const number = p?.external_document_number ?? '';
+      if (a.kind === 'email') setNotice(t('finance.receipt_box.sent_to', { email: r?.sent_to ?? '' }));
+      if (a.kind === 'create' && a.then === 'email') {
+        setNotice(t('finance.receipt_box.emailed_when_ready', { email: email.trim().toLowerCase() || query.data?.person?.email || '' }));
+      }
+      if (a.kind === 'create_whatsapp' && !r) setNotice(t('finance.receipt_box.whatsapp_when_ready'));
+      if ((a.kind === 'whatsapp' || a.kind === 'create_whatsapp') && r?.token) {
+        const p = await PaymentReceiptService.load(tenant!.id, paymentId).catch(() => query.data);
         const message = t('finance.receipt_box.whatsapp_message', {
           studio: tenant?.name ?? '',
-          number,
+          number: p?.external_document_number ?? '',
           url: receiptLinkUrl(r.token),
         });
         const url = quoteWhatsAppUrl(r.phone ?? null, message);
@@ -132,23 +161,51 @@ export function PaymentReceiptBox({ paymentId, onChanged }: { paymentId: string;
       {box.state === 'can_create' && (
         <>
           <div className="flex flex-wrap items-center gap-2">
-            {box.needsEmail && emailInput(t('finance.receipt_box.client_email'))}
-            <Button
-              type="button"
-              variant="primary"
-              size="sm"
-              disabled={busy || (box.needsEmail && !emailOk)}
-              isLoading={busy}
-              onClick={() => action.mutate({ kind: 'create' })}
-            >
-              {t('finance.receipt_box.create')}
-            </Button>
+            {!hasEmail && emailInput(t('finance.receipt_box.client_email'))}
+            {!sendOpen ? (
+              <Button type="button" variant="primary" size="sm" disabled={busy} onClick={() => setSendOpen(true)}>
+                {t('finance.receipt_box.send')}
+              </Button>
+            ) : (
+              <>
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  disabled={busy || (!hasEmail && !emailOk)}
+                  isLoading={busy && action.variables?.kind === 'create'}
+                  onClick={() => action.mutate({ kind: 'create', then: 'email' })}
+                >
+                  {t('finance.receipt_box.by_email')}
+                </Button>
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  disabled={busy || (box.needsEmail && !emailOk)}
+                  isLoading={busy && action.variables?.kind === 'create_whatsapp'}
+                  onClick={() => action.mutate({ kind: 'create_whatsapp', win: window.open('', '_blank') })}
+                >
+                  {t('finance.receipt_box.by_whatsapp')}
+                </Button>
+                <Button type="button" variant="ghost" size="sm" disabled={busy} onClick={() => setSendOpen(false)}>
+                  {t('finance.receipt_box.cancel')}
+                </Button>
+              </>
+            )}
           </div>
-          <p className="text-xs text-muted-foreground">
-            {box.needsEmail
-              ? t('finance.receipt_box.needs_email', { provider })
-              : t('finance.receipt_box.create_note')}
-          </p>
+          {/* The quiet way (owner, 24 Dec): a small link, not a button. */}
+          <button
+            type="button"
+            className="block text-xs text-muted-foreground underline hover:text-foreground disabled:opacity-50"
+            disabled={busy || (box.needsEmail && !emailOk)}
+            onClick={() => action.mutate({ kind: 'create', then: 'later' })}
+          >
+            {t('finance.receipt_box.make_later')}
+          </button>
+          {box.needsEmail && (
+            <p className="text-xs text-muted-foreground">{t('finance.receipt_box.needs_email', { provider })}</p>
+          )}
         </>
       )}
 
@@ -180,12 +237,12 @@ export function PaymentReceiptBox({ paymentId, onChanged }: { paymentId: string;
         <>
           <p>
             <span>{t('finance.receipt_box.receipt', { number: box.number ?? '' })}</span>
-            {box.sentAt && box.sentVia && (
-              <span className="text-muted-foreground">
-                {' · '}
-                {t(`finance.receipt_box.sent_${box.sentVia}`, { date: when(box.sentAt) })}
-              </span>
-            )}
+            <span className="text-muted-foreground">
+              {' · '}
+              {box.sentAt && box.sentVia
+                ? t(`finance.receipt_box.sent_${box.sentVia}`, { date: when(box.sentAt) })
+                : t('finance.receipt_box.not_sent_yet')}
+            </span>
             {box.url && (
               <>
                 {' · '}

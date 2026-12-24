@@ -1,7 +1,8 @@
 /**
- * "Create receipt now, send it later" (owner, 24 Dec 2026). One box on every payment:
- * Create receipt (a clear press, never a side effect), then Send receipt by email or WhatsApp,
- * as often as needed. A payment never gets a second receipt.
+ * The receipt box (owner, 24 Dec 2026). One button on every payment, Send receipt: it makes
+ * the receipt and sends it by email or WhatsApp (a clear press, never a side effect). A small
+ * quiet link makes it now to send later. Once made, Send receipt sends that same one, as often
+ * as needed. A payment never gets a second receipt.
  *
  * Written once here: the app shows the box from it and the Edge Function
  * (admin-resend-document) refuses anything it doesn't allow.
