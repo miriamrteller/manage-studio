@@ -91,17 +91,35 @@ export interface ImportRow {
   fingerprint: string;
 }
 
-export type ProblemCode = 'no_date' | 'no_amount' | 'zero_amount' | 'future_date' | 'no_type';
+/** What a row still needs before it can count as money: its type, a date, an amount. */
+export type WaitingNeed = 'type' | 'date' | 'amount';
 
-export interface RowProblem {
-  /** Row number as the studio sees it in the spreadsheet (1-based). */
-  rowNumber: number;
-  code: ProblemCode;
+/** Why the date is needed: none could be read, or it is after today. */
+export type WaitingDateReason = 'no_date' | 'future_date';
+
+/**
+ * A row that can't count as money yet. It is still imported: it waits on the import page with
+ * the full row from the sheet until the studio fills in what's missing (owner 24 Dec 2026:
+ * nothing in a sheet ever stops an import).
+ */
+export interface WaitingImportRow extends Omit<ImportRow, 'kind' | 'date' | 'amount_minor'> {
+  kind?: RowKind;
+  date?: string;
+  amount_minor?: number;
+  waiting: {
+    needs: WaitingNeed[];
+    date_reason?: WaitingDateReason;
+    /** Row number as the studio sees it in the spreadsheet (1-based). */
+    row_number: number;
+    /** Every column of the row, under the sheet's own column names, as the sheet has it. */
+    cells: Array<{ label: string; value: string }>;
+  };
 }
 
 export interface BuildResult {
   rows: ImportRow[];
-  problems: RowProblem[];
+  /** Rows imported as "still to do": shown on the import page until filled in. */
+  waiting: WaitingImportRow[];
   /** Rows the studio chose to leave out (for example a "Transfer" type). */
   leftOut: number;
   totals: Record<RowKind, { count: number; minor: number }>;
@@ -364,7 +382,7 @@ export function buildImportRows(
 
   const result: BuildResult = {
     rows: [],
-    problems: [],
+    waiting: [],
     leftOut: 0,
     totals: { income: { count: 0, minor: 0 }, expense: { count: 0, minor: 0 }, receipt: { count: 0, minor: 0 } },
   };
@@ -374,15 +392,19 @@ export function buildImportRows(
     const rowNumber = headerRow + offset + 2;
     if (!row.some((c) => cellText(c) !== '')) return;
 
-    let kind: RowKind;
+    const needs: WaitingNeed[] = [];
+    let kind: RowKind | undefined;
     if (settings.sheetKind === 'mixed') {
       const choice = settings.kindValues[normalise(get(row, idx.kind))] ?? 'skip';
       if (choice === 'skip') {
-        if (cellText(get(row, idx.kind)) === '') result.problems.push({ rowNumber, code: 'no_type' });
-        else result.leftOut++;
-        return;
+        if (cellText(get(row, idx.kind)) !== '') {
+          result.leftOut++;
+          return;
+        }
+        needs.push('type');
+      } else {
+        kind = choice;
       }
-      kind = choice;
     } else {
       kind = settings.sheetKind === 'expenses' ? 'expense' : settings.sheetKind === 'receipts' ? 'receipt' : 'income';
     }
@@ -393,14 +415,13 @@ export function buildImportRows(
       const month = parseMonth(get(row, idx.month)) ?? 1;
       if (year && year >= 1970 && year <= 2100) date = `${Math.trunc(year)}-${pad(month)}-01`;
     }
-    if (!date) {
-      result.problems.push({ rowNumber, code: 'no_date' });
-      return;
+    let dateReason: WaitingDateReason | undefined;
+    if (!date) dateReason = 'no_date';
+    else if (date > today) {
+      dateReason = 'future_date';
+      date = null;
     }
-    if (date > today) {
-      result.problems.push({ rowNumber, code: 'future_date' });
-      return;
-    }
+    if (dateReason) needs.push('date');
 
     const original = parseAmount(get(row, idx.original));
     const currency = parseCurrency(get(row, idx.currency)) ?? (original !== null ? studioCurrency : null);
@@ -410,22 +431,15 @@ export function buildImportRows(
       if (currency === studioCurrency) amount = original;
       else if (rate) amount = original * rate;
     }
-    if (amount === null) {
-      result.problems.push({ rowNumber, code: 'no_amount' });
-      return;
-    }
-    let minor = majorToMinor(amount);
+    let minor = amount === null ? 0 : majorToMinor(amount);
     if (kind === 'expense') minor = Math.abs(minor);
-    if (minor === 0) {
-      result.problems.push({ rowNumber, code: 'zero_amount' });
-      return;
-    }
+    if (minor === 0) needs.push('amount');
 
     const extra = extraCols
       .map((c) => ({ label: c.header, value: cellText(row[c.index]) }))
       .filter((e) => e.value !== '');
 
-    const out: ImportRow = { kind, date, amount_minor: minor, extra, fingerprint: '' };
+    const out: ImportRow = { kind: kind ?? 'income', date: date ?? '', amount_minor: minor, extra, fingerprint: '' };
     if (original !== null && currency && currency !== studioCurrency) {
       out.original_amount_minor = majorToMinor(original);
       out.original_currency = currency;
@@ -455,17 +469,72 @@ export function buildImportRows(
       out.extra.unshift({ label: categoryHeader, value: categoryText });
     }
 
-    const key = [kind, date, String(minor), normalise(name), book ?? '', number ?? ''].join('|');
+    if (needs.length > 0) {
+      // Waiting rows are told apart by the sheet's own text, so importing the same sheet again
+      // doesn't add the same row twice, even after the studio has filled it in.
+      const raw = row.map((c) => cellText(c)).join('\u241f');
+      const key = ['waiting', normalise(raw)].join('|');
+      const seen = (occurrences.get(key) ?? 0) + 1;
+      occurrences.set(key, seen);
+      const waitingRow: WaitingImportRow = {
+        ...withoutMoney(out),
+        fingerprint: rowFingerprint([key, String(seen)]),
+        waiting: {
+          needs,
+          row_number: rowNumber,
+          cells: settings.columns.map((c) => ({ label: c.header, value: cellText(row[c.index]) })),
+        },
+      };
+      if (kind) waitingRow.kind = kind;
+      if (date) waitingRow.date = date;
+      if (minor !== 0) waitingRow.amount_minor = minor;
+      if (dateReason) waitingRow.waiting.date_reason = dateReason;
+      if (!kind && categoryText) waitingRow.category_name = categoryText;
+      result.waiting.push(waitingRow);
+      return;
+    }
+
+    const rowKind = kind as RowKind;
+    const key = moneyRowKey(rowKind, out.date, minor, name, book, number);
     const seen = (occurrences.get(key) ?? 0) + 1;
     occurrences.set(key, seen);
-    out.fingerprint = rowFingerprint([key, String(seen)]);
+    out.fingerprint = moneyRowFingerprint(key, seen);
 
     result.rows.push(out);
-    result.totals[kind].count++;
-    result.totals[kind].minor += minor;
+    result.totals[rowKind].count++;
+    result.totals[rowKind].minor += minor;
   });
 
   return result;
+}
+
+/** What makes two money rows the same row: kind, date, amount, payer and old receipt. */
+export function moneyRowKey(
+  kind: RowKind,
+  date: string,
+  minor: number,
+  name: string | undefined,
+  book: string | undefined,
+  number: string | undefined,
+): string {
+  return [kind, date, String(minor), normalise(name), book ?? '', number ?? ''].join('|');
+}
+
+/**
+ * The fingerprint a money row is stored under. A waiting row the studio fills in gets the same
+ * one it would have had with those values in the sheet, so importing the corrected sheet later
+ * doesn't add it twice.
+ */
+export function moneyRowFingerprint(key: string, occurrence = 1): string {
+  return rowFingerprint([key, String(occurrence)]);
+}
+
+function withoutMoney(row: ImportRow): Omit<ImportRow, 'kind' | 'date' | 'amount_minor'> {
+  const copy: Partial<ImportRow> = { ...row };
+  delete copy.kind;
+  delete copy.date;
+  delete copy.amount_minor;
+  return copy as Omit<ImportRow, 'kind' | 'date' | 'amount_minor'>;
 }
 
 /**

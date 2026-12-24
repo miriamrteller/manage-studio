@@ -136,7 +136,7 @@ describe('finance import: building rows', () => {
     expect(result.totals.income).toEqual({ count: 2, minor: 120000 + 36500 });
     expect(result.totals.expense).toEqual({ count: 2, minor: 7000 + 50000 });
     expect(result.leftOut).toBe(1);
-    expect(result.problems).toEqual([{ rowNumber: 7, code: 'no_amount' }]);
+    expect(result.waiting.map((w) => [w.waiting.row_number, w.waiting.needs])).toEqual([[7, ['amount']]]);
 
     const [a, b, expense, rent] = result.rows;
     expect(a).toMatchObject({ kind: 'income', date: '2025-03-04', name: 'Client A', job_name: 'Cohen wedding', description: 'Deposit' });
@@ -160,9 +160,12 @@ describe('finance import: building rows', () => {
     expect(r1.rows.map((r) => r.fingerprint)).toEqual(r2.rows.map((r) => r.fingerprint));
   });
 
-  it('flags future dates', () => {
+  it('keeps rows with a future date waiting for a date', () => {
     const future = [header, [2030, 'May', 'Income', '01/05/2030', '', '', '', '', '', '', 'NIS', 5, 5, '', '']];
-    expect(buildImportRows(future, 0, settings, '2026-11-08').problems).toEqual([{ rowNumber: 2, code: 'future_date' }]);
+    const [row] = buildImportRows(future, 0, settings, '2026-11-08').waiting;
+    expect(row.waiting).toMatchObject({ row_number: 2, needs: ['date'], date_reason: 'future_date' });
+    expect(row.date).toBeUndefined();
+    expect(row.amount_minor).toBe(500);
   });
 });
 

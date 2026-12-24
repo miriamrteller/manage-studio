@@ -16,7 +16,8 @@ import { PaidAmountChoice, paidAmountMinor, type PaidMode } from './PaidAmountCh
 
 interface RecordPaymentModalProps {
   engagementId: string;
-  onRecorded: () => void;
+  /** Called once recorded, with what the form says (and what is still to pay, if anything). */
+  onRecorded: (message: string) => void;
   /**
    * 'first': the enrolment's first payment (pending payment). 'monthly': a monthly fee for an
    * active enrolment on a monthly plan; the server records the month that is due.
@@ -33,8 +34,9 @@ interface RecordPaymentModalProps {
    */
   wording?: 'record' | 'confirm';
   /**
-   * A class payment, where what is not paid stays owed: ask "How much did they pay?" (All of
-   * it / Part of it) instead of a bare amount (owner, 22 Dec 2026).
+   * Ask "How much did they pay?" (All of it / Part of it) instead of a bare amount, so what is not
+   * paid stays owed (owner, 22 Dec 2026). On by default wherever the full amount is known: a new
+   * place to record a payment must not silently go without it (the Diary did).
    */
   partChoice?: boolean;
 }
@@ -45,11 +47,13 @@ interface RecordPaymentModalProps {
  */
 export function partLeftText(
   t: TFunction,
-  result: { leftMinor?: number | null; period?: string | null },
+  result: { leftMinor?: number | null; period?: string | null; booking?: boolean },
   money: (minor: number) => string,
   language: string,
 ): string {
   if (!result.leftMinor || result.leftMinor <= 0) return '';
+  // A booking's rest is its balance, due on the booked day (not a month or the term).
+  if (result.booking) return t('finance.record_payment.booking_left', { amount: money(result.leftMinor) });
   const what = !result.period || result.period === 'term' ? t('finance.record_payment.the_term') : formatPeriod(result.period, language);
   return t('finance.record_payment.part_left', { amount: money(result.leftMinor), what });
 }
@@ -73,7 +77,7 @@ export function RecordPaymentModal({
   currency,
   defaultMethod,
   wording = 'record',
-  partChoice = false,
+  partChoice = true,
 }: RecordPaymentModalProps) {
   const { t, i18n } = useTranslation();
   const monthly = kind === 'monthly';
@@ -109,7 +113,7 @@ export function RecordPaymentModal({
       });
       if (error) throw error;
       if (data?.error) throw new Error(data.error as string);
-      return (data ?? {}) as { period?: string; leftMinor?: number };
+      return (data ?? {}) as { period?: string; leftMinor?: number; booking?: boolean };
     },
     onSuccess: (data) => {
       const done =
@@ -119,8 +123,9 @@ export function RecordPaymentModal({
             ? t('finance.record_payment.confirm_success')
             : t('finance.record_payment.success', { defaultValue: 'Payment recorded.' });
       const left = partLeftText(t, data, (minor) => formatCurrency(minor, currencyOf(currency), i18n.language), i18n.language);
-      setMessage(left ? `${done} ${left}` : done);
-      onRecorded();
+      const said = left ? `${done} ${left}` : done;
+      setMessage(said);
+      onRecorded(said);
     },
     onError: (err: Error) => setMessage(friendlyError(err, t)),
   });

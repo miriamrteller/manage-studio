@@ -1,3 +1,4 @@
+import { localStore } from '@/lib/browserStorage';
 import { directionOf, isLanguage, parseLiveLanguage, type Language } from '@shared/i18n/languages';
 
 export function resolveLanguage(
@@ -14,7 +15,7 @@ export function resolveLanguage(
 }
 
 function readStoredLanguage(): Language | null {
-  const stored = localStorage.getItem('language');
+  const stored = localStore.getItem('language');
   return parseLiveLanguage(stored);
 }
 
@@ -78,7 +79,7 @@ export function consumeLangParam(
   try {
     const { lang, cleaned } = readLangParam(win.location.href);
     if (cleaned === null) return null;
-    if (lang) localStorage.setItem('language', lang);
+    if (lang) localStore.setItem('language', lang);
     win.history.replaceState(win.history.state, '', cleaned);
     return lang;
   } catch {
