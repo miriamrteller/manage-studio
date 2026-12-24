@@ -194,8 +194,8 @@ export const navigationConfig: NavItem[] = [
     requiredRoles: ['tenant_admin'],
     sectionKey: 'main',
     area: 'leads',
-    // The forms and help pages are reached from Get leads.
-    alsoActiveOn: ['/admin/leads/forms', '/admin/leads/help'],
+    // The forms, help and Edit form pages are reached from Get leads.
+    alsoActiveOn: ['/admin/leads/forms', '/admin/leads/help', '/admin/leads/form'],
   },
   {
     // The enquiry form questions and the daily email (was Settings > Leads).

@@ -30,6 +30,23 @@ export interface ClientContact {
   id: string;
   name: string;
   email: string | null;
+  /** Shown with a suggestion so the studio can be sure it's the same person. */
+  phone?: string | null;
+}
+
+type ClientRow = {
+  id: string;
+  name: string;
+  email: string | null;
+  emergency_contact_phone?: string | null;
+  contact_preferences?: { whatsapp_number?: string | null } | { whatsapp_number?: string | null }[] | null;
+};
+
+/** Pure: a client row with its phone (contact preferences first, as saved for booked clients). */
+export function clientContactFromRow(row: ClientRow): ClientContact {
+  const prefs = Array.isArray(row.contact_preferences) ? row.contact_preferences[0] : row.contact_preferences;
+  const phone = prefs?.whatsapp_number?.trim() || row.emergency_contact_phone?.trim() || null;
+  return { id: row.id, name: row.name, email: row.email, phone };
 }
 
 export type RowState = 'needs_receipt' | 'sent' | 'old_receipt' | 'not_positive';
@@ -85,13 +102,13 @@ export const ImportedReceiptsService = {
   async clients(tenantId: string): Promise<ClientContact[]> {
     const { data, error } = await supabase
       .from('people')
-      .select('id, name, email')
+      .select('id, name, email, emergency_contact_phone, contact_preferences(whatsapp_number)')
       .eq('tenant_id', tenantId)
       .eq('status', 'active')
       .order('name')
       .limit(5000);
     if (error) throw error;
-    return (data ?? []) as ClientContact[];
+    return ((data ?? []) as unknown as ClientRow[]).map(clientContactFromRow);
   },
 
   /**

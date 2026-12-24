@@ -357,10 +357,33 @@ function IncomeClientSelect({
     !row.person_id && !save.isPending && row.suggested_person_id
       ? clients.find((c) => c.id === row.suggested_person_id) ?? null
       : null;
+  // The whole payment and the whole client, side by side, so the studio can be sure (owner,
+  // 24 Dec 2026: "when showing rows to confirm, it needs to be the full row").
   const suggestion = suggested && (
-    <span className="mt-1 flex flex-wrap items-center gap-2 text-xs text-gray-600">
-      <span dir="auto">{t('finance.import.receipts.client_suggested', { name: suggested.name })}</span>
-      <Button type="button" variant="outline" size="sm" disabled={disabled} onClick={() => save.mutate(suggested.id)}>
+    <span className="mt-1 block max-w-md rounded border bg-gray-50 p-2 text-xs text-gray-700">
+      <span className="block font-medium" dir="auto">
+        {t('finance.import.receipts.client_suggested', { name: suggested.name })}
+      </span>
+      <span className="mt-1 grid gap-2 sm:grid-cols-2">
+        <span className="block">
+          <span className="block text-gray-500">{t('finance.import.receipts.suggest_payment')}</span>
+          <PaymentFacts row={row} />
+        </span>
+        <span className="block">
+          <span className="block text-gray-500">{t('finance.import.receipts.suggest_client')}</span>
+          <span className="block" dir="auto">{suggested.name}</span>
+          <span className="block" dir="ltr">{suggested.email || t('finance.import.receipts.suggest_no_email')}</span>
+          {suggested.phone && <span className="block" dir="ltr">{suggested.phone}</span>}
+        </span>
+      </span>
+      <Button
+        type="button"
+        variant="outline"
+        size="sm"
+        className="mt-2"
+        disabled={disabled}
+        onClick={() => save.mutate(suggested.id)}
+      >
         {t('finance.import.receipts.client_confirm')}
       </Button>
     </span>
@@ -393,5 +416,32 @@ function IncomeClientSelect({
       {failed}
       {savedMany}
     </label>
+  );
+}
+
+/** Everything we hold for one imported payment, one fact a line. */
+function PaymentFacts({ row }: { row: ImportedIncome }) {
+  const { t, i18n } = useTranslation();
+  const tenant = useTenant();
+  const currency = currencyOf(tenant?.currency);
+  const facts = [
+    row.payer_name,
+    row.payer_email,
+    new Date(`${row.income_date}T12:00:00Z`).toLocaleDateString(i18n.language),
+    formatCurrency(row.amount_minor, currency, i18n.language),
+    row.payment_method,
+    row.job_name,
+    row.receipt_book || row.receipt_number
+      ? t('finance.import.receipts.old_number', { number: [row.receipt_book, row.receipt_number].filter(Boolean).join('/') })
+      : null,
+  ].filter(Boolean);
+  return (
+    <>
+      {facts.map((f, i) => (
+        <span key={i} className="block" dir="auto">
+          {f}
+        </span>
+      ))}
+    </>
   );
 }

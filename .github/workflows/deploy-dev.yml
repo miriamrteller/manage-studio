@@ -104,13 +104,10 @@ jobs:
         env:
           SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
         # --use-api: bundled by Supabase, no Docker image pull (public.ecr.aws
-        # rate-limits the edge-runtime image). One retry for transient API errors.
-        run: |
-          supabase functions deploy --use-api --project-ref "$DEV_REF" --yes || {
-            echo "::warning::functions deploy failed; retrying once in 30s"
-            sleep 30
-            supabase functions deploy --use-api --project-ref "$DEV_REF" --yes
-          }
+        # rate-limits the edge-runtime image). The script waits as long as Supabase asks
+        # after a 502 (retry_after, at least 60 s), then goes on one function at a time
+        # instead of stopping the release (releases stopped on 24 Dec; see the script header).
+        run: node scripts/ci/deploy-functions.mjs "$DEV_REF"
 
       - name: Drift check (dev must now match main)
         if: steps.gate.outputs.ready == 'true'
