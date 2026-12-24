@@ -81,10 +81,11 @@ function watch(page: Page): Watch {
   const w: Watch = { consoleErrors: [], pageErrors: [], badResponses: [] };
   page.on('console', (m) => { if (m.type() === 'error') w.consoleErrors.push(m.text().slice(0, 160)); });
   page.on('pageerror', (e) => w.pageErrors.push(String(e.message).slice(0, 160)));
-  page.on('response', (r) => {
+  page.on('response', async (r) => {
     if (r.status() >= 400) {
       const u = new URL(r.url());
-      w.badResponses.push(`${r.status()} ${r.request().method()} ${u.host}${u.pathname}`.slice(0, 160));
+      const why = /supabase\.co$/.test(u.host) ? ` ${mask((await r.text().catch(() => '')).replace(/\s+/g, ' ')).slice(0, 140)}` : '';
+      w.badResponses.push(`${r.status()} ${r.request().method()} ${u.host}${u.pathname}${why}`.slice(0, 300));
     }
   });
   return w;
@@ -97,7 +98,8 @@ async function settle(page: Page, maxMs: number): Promise<{ ms: number; stuck: b
   while (Date.now() - start < maxMs) {
     const text = (await page.locator('body').innerText().catch(() => '')).trim();
     const meaningful = text.replace(/\s+/g, ' ');
-    const busy = await page.locator('[aria-busy="true"]').count().catch(() => 0);
+    const busy = (await page.locator('[aria-busy="true"]:visible').count().catch(() => 0))
+      + (await page.getByText(/^(Loading\.*|טוען\.*|Loading .*…|טוען .*…)$/).filter({ visible: true }).count().catch(() => 0));
     if (meaningful.length > 40 && !LOADING_ONLY.test(meaningful) && busy === 0) {
       await page.waitForTimeout(800);
       return { ms: Date.now() - start, stuck: false };
@@ -131,8 +133,9 @@ async function inspect(page: Page, lang: 'en' | 'he') {
   }, { lang });
 }
 
-async function visit(page: Page, site: Site, path: string, lang: 'en' | 'he', journey: string, w: Watch, opts: { maxMs?: number } = {}) {
-  await page.goto('about:blank').catch(() => {});
+async function visit(page: Page, site: Site, path: string, lang: 'en' | 'he', journey: string, w: Watch, opts: { maxMs?: number; keepHistory?: boolean } = {}) {
+  // A blank page first, so late answers from the last screen aren't counted against this one.
+  if (!opts.keepHistory) await page.goto('about:blank').catch(() => {});
   w.consoleErrors.length = 0; w.pageErrors.length = 0; w.badResponses.length = 0;
   let navError = '';
   const resp = await page.goto(site.url(path), { waitUntil: 'domcontentloaded' }).catch((e) => { navError = String(e.message).slice(0, 160); return null; });
@@ -221,7 +224,7 @@ for (const site of sites) {
         await report(page, site, path, lang, 'after reload', w, await settle(page, 20_000));
       }
       await visit(page, site, '/', lang, 'back: home', w);
-      await visit(page, site, '/book', lang, 'back: book', w);
+      await visit(page, site, '/book', lang, 'back: book', w, { keepHistory: true });
       w.consoleErrors.length = 0; w.pageErrors.length = 0; w.badResponses.length = 0;
       await page.goBack({ waitUntil: 'domcontentloaded' }).catch(() => {});
       await report(page, site, '/ (after back)', lang, 'back to home', w, await settle(page, 20_000));
@@ -240,6 +243,8 @@ for (const site of sites) {
       for (const [journey, start] of [['enquiry form', '/inquire'], ['booking or package to the pay step', '/book'], ['class enrolment to the pay step', '/classes'], ['free trial', '/trial'], ['sign up', '/signup']] as const) {
         test(`new client: ${journey}`, async ({ page, context }, info) => {
           const lang = langOf(info);
+          // Dev allows only a few sign-in emails an hour, so sign-up runs once per studio.
+          test.skip(start === '/signup' && lang !== (DEV_STUDIOS.indexOf(site.studio) % 2 === 0 ? 'en' : 'he'), 'sign-up once per studio');
           await prepare(context, lang);
           const w = watch(page);
           const first = await visit(page, site, start, lang, journey, w);
@@ -313,7 +318,8 @@ async function goForward(page: Page, site: Site, lang: 'en' | 'he', journey: str
       // A card or list to pick from: press the first offer-like link on screen.
       const pick = page.locator('main a[href*="/book/"]:visible, main a[href*="enrol"]:visible, main [role="radio"]:visible, main button[aria-pressed="false"]:visible').first();
       if (await pick.count()) target = pick; else {
-        await report(page, site, `step ${step} (no way forward found)`, lang, journey, w, { ms: 0, stuck: false });
+        const alerts = (await page.locator('[role="alert"]:visible, [aria-invalid="true"]:visible').allInnerTexts().catch(() => [])).join(' / ').slice(0, 160);
+        await report(page, site, `step ${step} (no way forward found${alerts ? `: ${mask(alerts)}` : ''})`, lang, journey, w, { ms: 0, stuck: false });
         return 'stopped';
       }
     }
@@ -327,6 +333,16 @@ async function goForward(page: Page, site: Site, lang: 'en' | 'he', journey: str
 }
 
 async function fillEmpty(page: Page, stamp: string) {
+  // One choice in every group that has none yet (radios, chips).
+  for (const group of await page.locator('[role="radiogroup"]:visible').all()) {
+    if (await group.locator('[aria-checked="true"], input:checked').count()) continue;
+    await group.locator('[role="radio"], input[type="radio"]').first().click().catch(() => {});
+  }
+  const names = await page.locator('input[type="radio"]:visible').evaluateAll((rs) => [...new Set(rs.map((r) => (r as HTMLInputElement).name))]);
+  for (const name of names) {
+    if (!name || await page.locator(`input[type="radio"][name="${name}"]:checked`).count()) continue;
+    await page.locator(`input[type="radio"][name="${name}"]`).first().check().catch(() => {});
+  }
   const fields = page.locator('input:visible, textarea:visible, select:visible');
   const n = await fields.count();
   for (let k = 0; k < n; k++) {
