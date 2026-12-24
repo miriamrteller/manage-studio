@@ -39,6 +39,7 @@ import { OwedItemRow } from '@/features/finance-admin/components/OwedItemRow';
 import { useIsReleased } from '@/features/whats-new/useEarlyFeatures';
 import { DeleteClientDialog } from '@/features/people/components/DeleteClientDialog';
 import { ClientActions } from '@/features/client-actions/ClientActions';
+import { ClientCameFromSection } from '@/features/client-sources/ClientCameFromSection';
 import { friendlyError } from '@/lib/userError';
 import { ageAt } from '@shared/age';
 import { currencyOf } from '@shared/currency';
@@ -81,6 +82,7 @@ export function StudentSlideOver({
   // What they owe, item by item (owner, 16 Dec 2026), once the feature is out for this studio.
   const owedReleased = useIsReleased()('owed_to_you');
   const ownPriceReleased = useIsReleased()('own_price');
+  const cameFromReleased = useIsReleased()('came_from');
   const { jobs } = useJobs({ enabled: modes.projects });
   const clientShoots = jobs.filter((job) => job.person_id === personId);
   const shootIds = new Set(clientShoots.map((job) => job.engagement_id));
@@ -332,6 +334,7 @@ export function StudentSlideOver({
                     )}
                   </dl>
                 )}
+                {cameFromReleased && !isEditingPerson && <ClientCameFromSection personId={personId} />}
               </section>
 
               <hr style={{ borderColor: 'var(--color-border-default)' }} />

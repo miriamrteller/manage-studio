@@ -1385,6 +1385,41 @@ export type Database = {
           },
         ]
       }
+      client_sources: {
+        Row: {
+          channel: string | null
+          created_at: string
+          hidden: boolean
+          id: string
+          name: string | null
+          tenant_id: string
+        }
+        Insert: {
+          channel?: string | null
+          created_at?: string
+          hidden?: boolean
+          id?: string
+          name?: string | null
+          tenant_id: string
+        }
+        Update: {
+          channel?: string | null
+          created_at?: string
+          hidden?: boolean
+          id?: string
+          name?: string | null
+          tenant_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "client_sources_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "tenants"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       client_sign_in_links: {
         Row: {
           created_at: string
@@ -3416,6 +3451,9 @@ export type Database = {
           note: string | null
           offering_id: string | null
           phone: string | null
+          referred_by_name: string | null
+          referred_by_person_id: string | null
+          source_id: string | null
           source_ref: string | null
           stage: string
           suggested_engagement_id: string | null
@@ -3452,6 +3490,9 @@ export type Database = {
           note?: string | null
           offering_id?: string | null
           phone?: string | null
+          referred_by_name?: string | null
+          referred_by_person_id?: string | null
+          source_id?: string | null
           source_ref?: string | null
           stage?: string
           suggested_engagement_id?: string | null
@@ -3488,6 +3529,9 @@ export type Database = {
           note?: string | null
           offering_id?: string | null
           phone?: string | null
+          referred_by_name?: string | null
+          referred_by_person_id?: string | null
+          source_id?: string | null
           source_ref?: string | null
           stage?: string
           suggested_engagement_id?: string | null
@@ -4372,6 +4416,8 @@ export type Database = {
         Row: {
           account_id: string | null
           allergies: string | null
+          came_from_channel: string | null
+          came_from_source_id: string | null
           created_at: string
           date_of_birth: string | null
           email: string | null
@@ -4383,6 +4429,8 @@ export type Database = {
           medical_notes: string | null
           name: string
           photo_consent: boolean
+          referred_by_name: string | null
+          referred_by_person_id: string | null
           status: string
           tenant_id: string
           updated_at: string
@@ -4393,6 +4441,8 @@ export type Database = {
         Insert: {
           account_id?: string | null
           allergies?: string | null
+          came_from_channel?: string | null
+          came_from_source_id?: string | null
           created_at?: string
           date_of_birth?: string | null
           email?: string | null
@@ -4404,6 +4454,8 @@ export type Database = {
           medical_notes?: string | null
           name: string
           photo_consent?: boolean
+          referred_by_name?: string | null
+          referred_by_person_id?: string | null
           status?: string
           tenant_id: string
           updated_at?: string
@@ -4414,6 +4466,8 @@ export type Database = {
         Update: {
           account_id?: string | null
           allergies?: string | null
+          came_from_channel?: string | null
+          came_from_source_id?: string | null
           created_at?: string
           date_of_birth?: string | null
           email?: string | null
@@ -4425,6 +4479,8 @@ export type Database = {
           medical_notes?: string | null
           name?: string
           photo_consent?: boolean
+          referred_by_name?: string | null
+          referred_by_person_id?: string | null
           status?: string
           tenant_id?: string
           updated_at?: string

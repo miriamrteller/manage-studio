@@ -94,6 +94,10 @@ export const RELEASES: readonly Release[] = [
   { id: 'edit_automatic_emails', liveOn: '2026-12-23' },
   // Ask for a payment from any client page or Owed to you (owner, 23 Dec 2026: fewest steps to payment).
   { id: 'ask_for_payment', liveOn: '2026-12-23' },
+  // Where clients came from (owner, 24 Dec 2026): each studio's own list of sources on leads and
+  // clients, "Who sent them", two client import columns and the Leads counts. Nothing studios
+  // rely on changes: the ready-made channels stay, and the new fields are optional.
+  { id: 'came_from', liveOn: '2026-12-24' },
 ];
 
 /** OpalSwift's own studio always gets new features early (owner, 16 Dec 2026). */
