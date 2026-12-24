@@ -554,8 +554,8 @@
           "no_price": "The studio hasn't set a price for extra photos yet.",
           "no_all_photos_price": "The studio doesn't offer all photos at one price.",
           "no_photos": "Choose at least one photo.",
-          "proof_not_image": "Please choose a picture (PNG, JPEG or WebP).",
-          "proof_too_big": "This picture is too big. Please choose one under 5 MB.",
+          "proof_not_image": "We couldn't open this picture. Could you send a screenshot of the payment instead?",
+          "proof_too_big": "This picture is too big to send, even made smaller. Could you send a screenshot of the payment instead?",
           "already_paid": "The studio has already recorded this payment.",
           "server_error": "Something went wrong. Please try again.",
           "product_not_found": "One of the prints you chose is no longer offered. Please refresh the page."
@@ -1677,6 +1677,12 @@
       "guest_sign_in_prompt": "Already registered? Sign in to select your children instead of entering details again.",
       "guest_sign_in_action": "Sign in",
       "existing_email_prompt": "We found an account with this email. Sign in to select your children and continue enrolment.",
+      "known_email_prompt": "Welcome back! You've signed up with us before. We can email you a link that opens your payment straight away, with nothing to fill in again.",
+      "known_email_send": "Email me my payment link",
+      "known_email_needs_child": "Please fill in your child's name and date of birth first.",
+      "known_email_sent_title": "Sent. Please check your email.",
+      "known_email_sent_body": "If {{email}} is the address we have for you, a link is on its way. Tap it to go straight to your payment. It can take a minute or two.",
+      "known_email_failed": "Sorry, we couldn't send it just now. Could you try again?",
       "guest_new_family_desc": "Enter guardian and student details to enrol. No account needed yet — you will receive portal access by email after payment.",
       "guest_adult_desc": "Enter your details to enrol. No account needed yet — you will receive portal access by email after payment.",
       "create_new_adult": "Create new adult student",
@@ -6630,8 +6636,8 @@
       "change_way": "Choose a different way"
     },
     "errors": {
-      "proof_not_image": "Please choose a picture (PNG, JPEG or WebP).",
-      "proof_too_big": "This picture is too big. Please choose one under 5 MB.",
+      "proof_not_image": "We couldn't open this picture. Could you send a screenshot of the payment instead?",
+      "proof_too_big": "This picture is too big to send, even made smaller. Could you send a screenshot of the payment instead?",
       "already_paid": "The studio has already recorded this payment.",
       "server_error": "Something went wrong. Please try again."
     },

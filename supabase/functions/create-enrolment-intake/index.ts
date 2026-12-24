@@ -4,6 +4,7 @@ import { signWaiverToken } from "../_shared/waiver-token.ts";
 import { withMonitoring } from "../_shared/monitoring.ts";
 import { ensureClientLogin } from "../_shared/client-login.ts";
 import { rememberClientLanguage } from "../_shared/resolve-email-language.ts";
+import { continueWithKnownEmail } from "../_shared/known-email-enrolment.ts";
 
 interface GuardianInput {
   name: string;
@@ -34,7 +35,22 @@ interface CreateEngagementBody {
   clientLanguage?: string;
 }
 
-type IntakeBody = CreateFamilyBody | CreateEngagementBody;
+/**
+ * A guest typed an email the studio already has: email that address its payment link
+ * (see _shared/known-email-enrolment.ts). The answer is always the same, so it says
+ * nothing about the studio's records.
+ */
+interface ContinueKnownEmailBody {
+  action: "continue_known_email";
+  tenantSubdomain: string;
+  email: string;
+  student?: { name: string; dateOfBirth: string } | null;
+  offeringId: string;
+  seasonId: string;
+  clientLanguage?: string;
+}
+
+type IntakeBody = CreateFamilyBody | CreateEngagementBody | ContinueKnownEmailBody;
 
 function isValidEmail(email: string): boolean {
   return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
@@ -146,6 +162,28 @@ Deno.serve(withMonitoring("create-enrolment-intake", async (req) => {
         studentPersonId: studentRow.id,
         guardianEmail: guardian.email.trim().toLowerCase(),
       });
+    }
+
+    if (body.action === "continue_known_email") {
+      if (!body.email?.trim() || !isValidEmail(body.email.trim())) {
+        return jsonResponse({ error: "Valid email is required" }, 400);
+      }
+      if (body.student && (!body.student.name?.trim() || !isValidDate(body.student.dateOfBirth ?? ""))) {
+        return jsonResponse({ error: "Student name and date of birth are required" }, 400);
+      }
+      try {
+        const outcome = await continueWithKnownEmail(service, tenantId, {
+          email: body.email,
+          student: body.student ?? null,
+          offeringId: body.offeringId,
+          seasonId: body.seasonId,
+          clientLanguage: body.clientLanguage,
+        });
+        console.log("[create-enrolment-intake] continue_known_email:", outcome);
+      } catch (err) {
+        console.error("[create-enrolment-intake] continue_known_email:", err instanceof Error ? err.message : err);
+      }
+      return jsonResponse({ ok: true });
     }
 
     if (body.action === "create_engagement") {
