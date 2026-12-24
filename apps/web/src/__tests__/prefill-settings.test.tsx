@@ -30,7 +30,7 @@ vi.mock('@/hooks/useTenant', async () => (await import('./helpers/fakeTenantStat
 vi.mock('@/hooks/useLanguage', async () => (await import('./helpers/fakeTenantState')).languageHookMock());
 vi.mock('@/hooks/useCurrentUser', () => ({
   useCurrentUser: () => ({
-    user: { id: 'u-1', tenant_id: 't-1', full_name: 'Dana Levi', role: ['tenant_admin'] },
+    user: { id: 'u-1', tenant_id: 't-1', full_name: 'Dana Thornby', role: ['tenant_admin'] },
     isLoading: false,
     isProfileChecked: true,
   }),

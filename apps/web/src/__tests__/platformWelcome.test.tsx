@@ -41,14 +41,14 @@ const renderPage = () =>
 beforeEach(async () => {
   mocks.session.value = { user: { id: 'u1' } };
   mocks.studios.value = [];
-  mocks.user.value = { id: 'u1', role: ['super_admin'], full_name: 'Miriam T' };
+  mocks.user.value = { id: 'u1', role: ['super_admin'], full_name: 'Elra T' };
   await i18n.changeLanguage('en');
 });
 
 describe('signed-in welcome page', () => {
   it('empty state: greeting, "Your studios" card, one primary "Set up a new studio"', () => {
     renderPage();
-    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Welcome back, Miriam T');
+    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Welcome back, Elra T');
     const card = screen.getByRole('region', { name: /studios/i });
     const setUp = within(card).getByRole('button', { name: 'Set up a new studio' });
     expect(setUp.className).toContain('var(--gradient-primary)');
@@ -95,7 +95,7 @@ describe('signed-in welcome page', () => {
     await i18n.changeLanguage('he');
     mocks.lang.value = 'he';
     renderPage();
-    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('שמחים לראות אותך שוב, Miriam T');
+    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('שמחים לראות אותך שוב, Elra T');
     expect(within(screen.getByRole('banner')).getByRole('button', { name: 'התנתקות' })).toBeInTheDocument();
   });
 });
