@@ -11,11 +11,15 @@
  *     provider's ?result= return) ends on the one shared screen: it renders PaymentSuccessful /
  *     EnrolmentPaymentSuccess, or hands the outcome up through an `onPaid` prop.
  *  2. No client-facing payment text (EN or HE) tells the payer it was "already paid".
+ *  3. The signed-in class sign-up (EnrolmentStepper -> StepCheckout -> StepConfirmation) passes
+ *     what the card was charged to its last step, which shows "Payment successful" and the amount
+ *     (coordinator, 24 Dec 2026: it said only "Enrolment Successful!", with no payment or amount).
  * Run: pnpm -C apps/web test card-payment-end-screens-guard
  */
 import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { join, relative, resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
+import { cardPaidFacts } from '../features/enrolment/lib/paidFacts';
 
 const SRC = resolve(__dirname, '..');
 const SKIPPED_DIRS = new Set(['node_modules', '__tests__', 'test', 'demo']);
@@ -83,5 +87,27 @@ describe('card payment end screens (bug 24 Dec 2026, PR #930)', () => {
       }
     }
     expect(found, 'Say "Payment successful" (and "Paid on <date>" later), never "already paid"').toEqual([]);
+  });
+
+  it('the sign-up\'s last step shows the card payment and its amount', () => {
+    const read = (rel: string) => readFileSync(join(SRC, rel), 'utf8');
+    const callers = sourceFiles(SRC)
+      .map((file) => relative(SRC, file).split('\\').join('/'))
+      .filter((rel) => /<StepConfirmation\b/.test(read(rel)));
+    expect(callers.length).toBeGreaterThan(0);
+    for (const rel of callers) {
+      expect(read(rel), `${rel}: pass paid= (the card payment) to StepConfirmation`).toMatch(/<StepConfirmation[\s\S]*?\bpaid=/);
+    }
+    expect(read('features/enrolment/components/StepConfirmation.tsx')).toMatch(/<PaymentSuccessful\b/);
+    expect(read('features/enrolment/components/StepCheckout.tsx')).toMatch(/onPaid=\{\(\) => onPaymentSuccess\(cardPaidFacts\(/);
+  });
+
+  it('only a real card charge counts as paid on that step', () => {
+    const base = { amountMinor: 12000, currency: 'ILS', alreadyPaid: false, mockCompleted: false };
+    expect(cardPaidFacts(base)).toEqual({ amountMinor: 12000, currency: 'ILS' });
+    expect(cardPaidFacts({ ...base, amountMinor: 0 })).toBeNull();
+    expect(cardPaidFacts({ ...base, alreadyPaid: true })).toBeNull();
+    expect(cardPaidFacts({ ...base, mockCompleted: true })).toBeNull();
+    expect(cardPaidFacts(null)).toBeNull();
   });
 });

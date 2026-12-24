@@ -14487,6 +14487,18 @@ export const APP_PAGES: Record<string, AppPage> = {
     ]
    },
    {
+    "part": "Payment successful",
+    "shared": true,
+    "en": [
+     "That didn't go through",
+     "Please try again. You can use the same card or a different one."
+    ],
+    "he": [
+     "התשלום לא עבר",
+     "אפשר לנסות שוב, עם אותו כרטיס או עם כרטיס אחר."
+    ]
+   },
+   {
     "part": "Waiver step",
     "shared": true,
     "en": [
@@ -14873,18 +14885,6 @@ export const APP_PAGES: Record<string, AppPage> = {
      "שליחת צילום מסך של התשלום",
      "תודה! הסטודיו יודע שבחרת: ….",
      "אישור: אשלם בדרך הזאת"
-    ]
-   },
-   {
-    "part": "Payment successful",
-    "shared": true,
-    "en": [
-     "That didn't go through",
-     "Please try again. You can use the same card or a different one."
-    ],
-    "he": [
-     "התשלום לא עבר",
-     "אפשר לנסות שוב, עם אותו כרטיס או עם כרטיס אחר."
     ]
    },
    {
