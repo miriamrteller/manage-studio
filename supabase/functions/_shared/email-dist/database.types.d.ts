@@ -2497,6 +2497,8 @@ export type Database = {
                     payer_name: string | null;
                     payment_id: string | null;
                     payment_method: string | null;
+                    person_id: string | null;
+                    person_set_by_studio: boolean;
                     receipt_batch_id: string | null;
                     receipt_book: string | null;
                     receipt_extra: Json;
@@ -2520,6 +2522,8 @@ export type Database = {
                     payer_name?: string | null;
                     payment_id?: string | null;
                     payment_method?: string | null;
+                    person_id?: string | null;
+                    person_set_by_studio?: boolean;
                     receipt_batch_id?: string | null;
                     receipt_book?: string | null;
                     receipt_extra?: Json;
@@ -2543,6 +2547,8 @@ export type Database = {
                     payer_name?: string | null;
                     payment_id?: string | null;
                     payment_method?: string | null;
+                    person_id?: string | null;
+                    person_set_by_studio?: boolean;
                     receipt_batch_id?: string | null;
                     receipt_book?: string | null;
                     receipt_extra?: Json;
@@ -2562,6 +2568,13 @@ export type Database = {
                         columns: ["payment_id"];
                         isOneToOne: false;
                         referencedRelation: "payments";
+                        referencedColumns: ["id"];
+                    },
+                    {
+                        foreignKeyName: "imported_income_person_id_fkey";
+                        columns: ["person_id"];
+                        isOneToOne: false;
+                        referencedRelation: "people";
                         referencedColumns: ["id"];
                     },
                     {
@@ -8506,6 +8519,18 @@ export type Database = {
                 };
                 Returns: Json;
             };
+            imported_income_last_word: {
+                Args: {
+                    p_key: string;
+                };
+                Returns: string;
+            };
+            imported_income_name_key: {
+                Args: {
+                    p_value: string;
+                };
+                Returns: string;
+            };
             increment_verification_attempt: {
                 Args: {
                     p_channel: string;
@@ -8684,6 +8709,12 @@ export type Database = {
                     p_person_id: string;
                 };
                 Returns: undefined;
+            };
+            link_imported_income: {
+                Args: {
+                    p_tenant_id: string;
+                };
+                Returns: number;
             };
             link_my_guardian_accounts: {
                 Args: never;
@@ -9580,6 +9611,13 @@ export type Database = {
                     p_feature_key: string;
                     p_off: boolean;
                     p_tenant_id: string;
+                };
+                Returns: undefined;
+            };
+            set_imported_income_client: {
+                Args: {
+                    p_income_id: string;
+                    p_person_id: string;
                 };
                 Returns: undefined;
             };

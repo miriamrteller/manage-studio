@@ -2578,6 +2578,13 @@ export type Database = {
             referencedColumns: ["id"]
           },
           {
+            foreignKeyName: "imported_income_person_id_fkey"
+            columns: ["person_id"]
+            isOneToOne: false
+            referencedRelation: "people"
+            referencedColumns: ["id"]
+          },
+          {
             foreignKeyName: "imported_income_receipt_batch_id_fkey"
             columns: ["receipt_batch_id"]
             isOneToOne: false
@@ -8217,6 +8224,8 @@ export type Database = {
         }
         Returns: Json
       }
+      imported_income_last_word: { Args: { p_key: string }; Returns: string }
+      imported_income_name_key: { Args: { p_value: string }; Returns: string }
       increment_verification_attempt: {
         Args: {
           p_channel: string
@@ -8328,6 +8337,7 @@ export type Database = {
         Args: { p_person_id: string }
         Returns: undefined
       }
+      link_imported_income: { Args: { p_tenant_id: string }; Returns: number }
       link_my_guardian_accounts: { Args: never; Returns: number }
       link_my_teacher_login: { Args: never; Returns: boolean }
       list_admin_quotes: { Args: never; Returns: Json }
