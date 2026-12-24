@@ -4,6 +4,7 @@ import { Button } from '@/components/ui/button';
 import { Modal } from '@/components/ui/modal';
 import { supabase } from '@/lib/supabase';
 import { isPhoneBrowser } from '@/lib/tenantProviderRouting';
+import { PaymentSuccessful } from '@/features/card-payments/PaymentSuccessful';
 
 /** Takbull's payment page origin (ApiDocs: the page posts its messages from here). */
 export const TAKBULL_ORIGIN = 'https://api.takbull.co.il';
@@ -176,6 +177,10 @@ export function TakbullPaymentShell({
   }, [expectedUniqId]);
 
   const title = t('enrolment.takbull_payment_title', { defaultValue: 'Secure payment' });
+
+  // Takbull's page says it went through: the shared calm "Checking your payment" until our
+  // server confirms it (then the page shows "Payment successful").
+  if (phase === 'checking' && !open) return <PaymentSuccessful state="checking" />;
 
   return (
     <div className="space-y-4">

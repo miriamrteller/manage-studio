@@ -1441,9 +1441,9 @@
     "enrol_pay": {
       "title": "Complete payment",
       "not_payable": "This enrolment cannot be paid online.",
-      "already_paid_title": "Payment complete",
-      "already_paid_desc": "This enrolment has already been paid. Thank you!",
-      "already_paid_appointment_desc": "Your appointment is confirmed. Thank you!",
+      "confirmed_title": "You're all set",
+      "confirmed_desc": "Your place is confirmed. Thank you!",
+      "appointment_confirmed": "Your appointment is confirmed.",
       "secure_link_required": "This page requires a secure completion link. Open the full link from the email, or sign in to continue.",
       "admin_session_block": "This completion link is for the guardian. Sign out of the admin account or open the link in a private window.",
       "sign_out_and_continue": "Sign out and continue",
@@ -2316,8 +2316,6 @@
       "noPage": "The payment page didn't open. Please try again.",
       "payNow": "Pay now",
       "payWithBit": "Pay with Bit",
-      "paidThanks": "Thank you. This payment was received. Your receipt or invoice is on its way by email.",
-      "confirming": "Confirming your payment…",
       "confirmLater": "Your payment is being processed. You will get your receipt or invoice by email.",
       "failed": "The payment did not go through. You can try again.",
       "jobCancelled": "This booking was cancelled.",
@@ -4173,7 +4171,6 @@
     "ypay_mock_hint": "Mock mode is on, so the payment page is simulated. The payment confirms when the test callback arrives.",
     "ypay_redirect_hint": "You'll pay on YPay's secure page, then come back here.",
     "ypay_continue": "Continue to payment",
-    "ypay_waiting": "Waiting for payment confirmation… this can take a few seconds.",
     "ypay_timeout": "We haven't received confirmation yet. If you've paid, wait a moment and check again.",
     "ypay_check_again": "Check again",
     "ypay_failed": "The payment didn't go through.",
@@ -7600,5 +7597,14 @@
       "guardian": "Guardian",
       "member": "Family member"
     }
+  },
+  "payment_successful": {
+    "title": "Payment successful",
+    "paid_now": "Thank you! Your payment has gone through.",
+    "paid_on": "Paid on {{date}}. Thank you!",
+    "what": "Paid for",
+    "amount": "Amount",
+    "checking_title": "Checking your payment…",
+    "checking_sub": "This can take up to a minute. Please keep this page open."
   }
 }

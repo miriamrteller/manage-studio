@@ -15128,15 +15128,15 @@ export const APP_PAGES: Record<string, AppPage> = {
     "part": "Enrolment payment success",
     "en": [
      "Appointment at …",
-     "Payment complete",
-     "Your appointment is confirmed. Thank you!",
-     "This enrolment has already been paid. Thank you!"
+     "You're all set",
+     "Your appointment is confirmed.",
+     "Your place is confirmed. Thank you!"
     ],
     "he": [
      "פגישה ב-…",
-     "התשלום הושלם",
-     "הפגישה שלך אושרה. תודה!",
-     "ההרשמה כבר שולמה. תודה!"
+     "הכול מוכן",
+     "הפגישה שלך אושרה.",
+     "המקום שלך שמור. תודה!"
     ]
    },
    {
@@ -15581,7 +15581,6 @@ export const APP_PAGES: Record<string, AppPage> = {
     "part": "Enrol return page",
     "en": [
      "Complete payment",
-     "Waiting for payment confirmation… this can take a few seconds.",
      "We haven't received confirmation yet. If you've paid, wait a moment and check again.",
      "Check again",
      "The payment didn't go through.",
@@ -15589,7 +15588,6 @@ export const APP_PAGES: Record<string, AppPage> = {
     ],
     "he": [
      "השלמת תשלום",
-     "ממתינים לאישור התשלום… זה יכול לקחת כמה שניות.",
      "עדיין לא קיבלנו אישור. אם כבר שילמתם, חכו רגע ובדקו שוב.",
      "לבדוק שוב",
      "התשלום לא עבר.",
@@ -15600,15 +15598,15 @@ export const APP_PAGES: Record<string, AppPage> = {
     "part": "Enrolment payment success",
     "en": [
      "Appointment at …",
-     "Payment complete",
-     "Your appointment is confirmed. Thank you!",
-     "This enrolment has already been paid. Thank you!"
+     "You're all set",
+     "Your appointment is confirmed.",
+     "Your place is confirmed. Thank you!"
     ],
     "he": [
      "פגישה ב-…",
-     "התשלום הושלם",
-     "הפגישה שלך אושרה. תודה!",
-     "ההרשמה כבר שולמה. תודה!"
+     "הכול מוכן",
+     "הפגישה שלך אושרה.",
+     "המקום שלך שמור. תודה!"
     ]
    },
    {
@@ -16123,12 +16121,12 @@ export const APP_PAGES: Record<string, AppPage> = {
     "part": "Public pay request",
     "en": [
      "The payment page didn't open. Please try again.",
+     "Sign the contract",
+     "now or later, whichever suits you",
      "Price",
      "Was due …",
      "Due …",
      "Booking …",
-     "Thank you. This payment was received. Your receipt or invoice is on its way by email.",
-     "Confirming your payment…",
      "Your payment is being processed. You will get your receipt or invoice by email.",
      "The payment did not go through. You can try again.",
      "This booking was cancelled.",
@@ -16138,18 +16136,16 @@ export const APP_PAGES: Record<string, AppPage> = {
      "terms",
      "Pay now",
      "Pay with Bit",
-     "A receipt or invoice for this payment is issued automatically and emailed to you.",
-     "Sign the contract",
-     "now or later, whichever suits you"
+     "A receipt or invoice for this payment is issued automatically and emailed to you."
     ],
     "he": [
      "דף התשלום לא נפתח. נסו שוב.",
+     "לחתימה על החוזה",
+     "עכשיו או אחר כך, מה שנוח",
      "מחיר",
      "מועד התשלום היה …",
      "לתשלום עד …",
      "הזמנה …",
-     "תודה, התשלום התקבל. הקבלה או החשבונית בדרך אליך במייל.",
-     "מאמתים את התשלום…",
      "התשלום בטיפול. הקבלה או החשבונית יישלחו אליך במייל.",
      "התשלום לא עבר. אפשר לנסות שוב.",
      "ההזמנה בוטלה.",
@@ -16159,9 +16155,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "תנאים",
      "לתשלום",
      "תשלום בביט",
-     "קבלה או חשבונית על התשלום מופקת אוטומטית ונשלחת אליך במייל.",
-     "לחתימה על החוזה",
-     "עכשיו או אחר כך, מה שנוח"
+     "קבלה או חשבונית על התשלום מופקת אוטומטית ונשלחת אליך במייל."
     ]
    },
    {

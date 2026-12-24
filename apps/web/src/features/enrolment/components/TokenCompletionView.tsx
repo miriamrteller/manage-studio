@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
 import { EnrolmentPaymentSuccess } from '@/features/enrolment/components/EnrolmentPaymentSuccess';
+import { paidFacts } from '@/features/enrolment/lib/paidFacts';
 import { CheckoutPaymentShell } from '@/features/enrolment/components/CheckoutPaymentShell';
 import { WaiverStep } from '@/features/enrolment/components/WaiverStep';
 import { useCheckoutBootstrap } from '@/features/enrolment/hooks/useCheckoutBootstrap';
@@ -206,6 +207,8 @@ export function TokenCompletionView({ engagementId, effectiveToken }: TokenCompl
     return (
       <EnrolmentPaymentSuccess
         appointment={context.appointment}
+        what={context.className}
+        paid={paidFacts({ justPaid: paid, context, charge })}
         onClose={() => navigate('/classes')}
         closeLabel={t('common.close')}
       />

@@ -9,6 +9,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { formatDueDate, payErrorText, statusBadgeVariant, statusI18nKey } from '../lib/jobPaymentFormat';
 import { JobPaymentService } from '../services/jobPaymentService';
 import { BackToPortalButton } from './BackToPortalButton';
+import { PaymentSuccessful } from '@/features/card-payments/PaymentSuccessful';
 import { PrivacyNotice } from '@/components/PrivacyNotice';
 import { TermsTick, useTermsTick } from '@/components/legal/TermsTick';
 import { useIsReleased } from '@/features/whats-new/useEarlyFeatures';
@@ -119,6 +120,40 @@ export function PublicPayRequest({ token, result }: Props) {
     );
   }
 
+  const signLink = signPath && (
+    <p className="text-sm">
+      <Link to={signPath} className="underline">{t('pages.public_quote.next_steps.sign_contract')}</Link>
+      <span className="text-muted-foreground"> · {t('pages.pay.sign_later')}</span>
+    </p>
+  );
+
+  // Paid (our server says so), or back from the card page and waiting for that: the one shared
+  // screen (bug 24 Dec 2026: a fresh payment must say "Payment successful", clearly).
+  if (request.status === 'paid' || (awaitingWebhook && polls < POLL_LIMIT)) {
+    const paidNow = result === 'success';
+    return (
+      <main className="mx-auto max-w-md space-y-3 p-4" lang={language}>
+        <p className="text-center text-sm font-medium text-muted-foreground">{request.studio.name}</p>
+        {request.status === 'paid' ? (
+          <PaymentSuccessful
+            state="paid"
+            what={request.label}
+            paid={{
+              amountMinor: request.amountMinor,
+              currency: request.currency,
+              paidAt: paidNow ? null : request.paidAt,
+            }}
+          >
+            {signLink}
+            <BackToPortalButton variant="primary" />
+          </PaymentSuccessful>
+        ) : (
+          <PaymentSuccessful state="checking" />
+        )}
+      </main>
+    );
+  }
+
   const collectable = isCollectable(request.status) && !request.jobCancelled;
   // Older responses have no flag: treat them as online (the previous behaviour).
   const onlineAvailable = request.onlinePaymentAvailable !== false;
@@ -157,10 +192,6 @@ export function PublicPayRequest({ token, result }: Props) {
             <Badge variant={statusBadgeVariant(request.status)}>{t(statusI18nKey(request.status))}</Badge>
           )}
 
-          {request.status === 'paid' && <p className="text-sm">{t('pages.pay.paidThanks')}</p>}
-          {awaitingWebhook && polls < POLL_LIMIT && (
-            <p className="text-sm" aria-live="polite">{t('pages.pay.confirming')}</p>
-          )}
           {awaitingWebhook && polls >= POLL_LIMIT && (
             <p className="text-sm" aria-live="polite">{t('pages.pay.confirmLater')}</p>
           )}
@@ -222,14 +253,8 @@ export function PublicPayRequest({ token, result }: Props) {
           {error && <p role="alert" className="text-sm text-error">{error}</p>}
           {/* The studio's own ways (Bit, bank transfer, cash, cheque): the client picks one. */}
           {collectable && !awaitingWebhook && <PayDirectChoice target={{ token }} alsoOnline={onlineAvailable} />}
-          {signPath && (
-            <p className="text-sm">
-              <Link to={signPath} className="underline">{t('pages.public_quote.next_steps.sign_contract')}</Link>
-              <span className="text-muted-foreground"> · {t('pages.pay.sign_later')}</span>
-            </p>
-          )}
-          {!awaitingWebhook &&
-            (request.status === 'paid' ? <BackToPortalButton variant="primary" /> : <BackToPortalButton asLink />)}
+          {signLink}
+          {!awaitingWebhook && <BackToPortalButton asLink />}
         </CardContent>
       </Card>
     </main>

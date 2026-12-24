@@ -96,11 +96,11 @@ describe('YPay class checkout', () => {
 });
 
 describe('coming back from YPay', () => {
-  it('waits for the confirmation, then shows Payment complete', async () => {
+  it('waits for the confirmation, then shows Payment successful', async () => {
     rememberYpayReturnToken('eng-1', 'token-1');
     invoke.mockResolvedValue({ data: { paid: true, paymentId: 'pay-1' }, error: null });
     renderReturn('?result=success');
-    await waitFor(() => expect(screen.getByText('pages.enrol_pay.already_paid_title')).toBeTruthy());
+    await waitFor(() => expect(screen.getByText('payment_successful.title')).toBeTruthy());
     expect(invoke).toHaveBeenCalledWith('get-payment-status', {
       body: { engagement_id: 'eng-1', enrolment_token: 'token-1' },
       headers: { Authorization: 'WaiverToken token-1' },
