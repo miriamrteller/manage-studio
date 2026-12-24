@@ -851,7 +851,13 @@
       "signed_forms": "טפסים חתומים",
       "no_signed_forms": "עדיין אין טפסים חתומים.",
       "signed_on": "נחתם ב-{{date}}",
-      "contact_label": "פרטי קשר"
+      "contact_label": "פרטי קשר",
+      "enquiry_section": "הפנייה שלהם",
+      "enquiry_no_text": "פנייה",
+      "enquiry_open": "פתיחה בלידים",
+      "emails_section": "מיילים שנשלחו אליהם",
+      "email_no_subject": "מייל",
+      "emails_all": "לכל המיילים שנשלחו"
     },
     "families": {
       "email_family": "שליחת מייל למשפחה",

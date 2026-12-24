@@ -5855,6 +5855,30 @@ export const APP_PAGES: Record<string, AppPage> = {
     ]
    },
    {
+    "part": "Person enquiry",
+    "en": [
+     "Their enquiry",
+     "Enquiry",
+     "Open in Leads"
+    ],
+    "he": [
+     "הפנייה שלהם",
+     "פנייה",
+     "פתיחה בלידים"
+    ]
+   },
+   {
+    "part": "Person emails",
+    "en": [
+     "Emails sent to them",
+     "See every email sent"
+    ],
+    "he": [
+     "מיילים שנשלחו אליהם",
+     "לכל המיילים שנשלחו"
+    ]
+   },
+   {
     "part": "Person signed forms",
     "en": [
      "Signed forms",

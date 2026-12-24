@@ -833,7 +833,13 @@
       "signed_forms": "Signed forms",
       "no_signed_forms": "No signed forms yet.",
       "signed_on": "Signed {{date}}",
-      "contact_label": "Contact"
+      "contact_label": "Contact",
+      "enquiry_section": "Their enquiry",
+      "enquiry_no_text": "Enquiry",
+      "enquiry_open": "Open in Leads",
+      "emails_section": "Emails sent to them",
+      "email_no_subject": "Email",
+      "emails_all": "See every email sent"
     },
     "families": {
       "email_family": "Email this family",
