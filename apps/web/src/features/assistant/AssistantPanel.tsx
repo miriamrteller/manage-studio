@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type Dispatch, type FormEvent, type SetStateAction } from 'react';
+import { localStore } from '@/lib/browserStorage';
 import { useTranslation } from 'react-i18next';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { MessageCircle, X } from 'lucide-react';
@@ -54,11 +55,7 @@ const SUGGESTED: { kind: StudioLookupKind; label: string }[] = [
 const NOT_NOW_KEY = 'opalswift.assistant.studio_not_now';
 
 function readNotNow(tenantId: string | undefined): boolean {
-  try {
-    return !!tenantId && localStorage.getItem(NOT_NOW_KEY) === tenantId;
-  } catch {
-    return false;
-  }
+  return !!tenantId && localStore.getItem(NOT_NOW_KEY) === tenantId;
 }
 
 /** Where "Fill it in for me" goes, and the router state that page reads. */
@@ -149,11 +146,8 @@ export function AssistantPanel({ isOpen, onOpen, onClose, exchanges, setExchange
 
   const dismissStudio = () => {
     setNotNow(true);
-    try {
-      if (tenant?.id) localStorage.setItem(NOT_NOW_KEY, tenant.id);
-    } catch {
-      // Private mode: it shows again next time, which is fine.
-    }
+    // In private mode it is kept for this visit only, which is fine.
+    if (tenant?.id) localStore.setItem(NOT_NOW_KEY, tenant.id);
   };
 
   const suggestions = (
