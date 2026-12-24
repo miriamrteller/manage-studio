@@ -467,3 +467,14 @@ export function buildImportRows(
 
   return result;
 }
+
+/**
+ * Pure: a sheet with no date, year, month or amount column but with a name or email is a client
+ * list, not money. The money import then offers the client import instead of a dead end.
+ */
+export function looksLikeClientList(columns: ReadonlyArray<{ field: FieldKey }>): boolean {
+  const fields = new Set(columns.map((c) => c.field));
+  const money: FieldKey[] = ['date', 'year', 'month', 'amount', 'original_amount'];
+  if (money.some((f) => fields.has(f))) return false;
+  return fields.has('name') || fields.has('email');
+}

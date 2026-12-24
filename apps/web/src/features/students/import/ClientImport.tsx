@@ -17,7 +17,13 @@ import {
   type ClientColumn,
   type ClientFieldKey,
 } from './clientImportRows';
-import { ClientImportService, type ClientImportResult, type ClientMatch } from './clientImportService';
+import { takeClientImportFile } from './clientImportHandoff';
+import {
+  ClientImportService,
+  ClientImportStoppedError,
+  type ClientImportResult,
+  type ClientMatch,
+} from './clientImportService';
 import { SmugMugService } from '@/features/settings/services/smugmugService';
 import { planGalleryLinks, previewGalleries, type GalleryLinkPlan } from './galleryLinks';
 import { friendlyError } from '@/lib/userError';
@@ -75,6 +81,7 @@ export function ClientImport() {
   const [dayFirst, setDayFirst] = useState(true);
   // Same-name matches are left out unless the studio says otherwise (index → add anyway).
   const [result, setResult] = useState<ClientImportResult | null>(null);
+  const [saveProgress, setSaveProgress] = useState<{ done: number; total: number } | null>(null);
   const [galleryResult, setGalleryResult] = useState<GalleryLinkResult | null>(null);
   const [galleryProgress, setGalleryProgress] = useState<{ done: number; total: number } | null>(null);
   // Upload log: one record per sheet chosen (never shown, never blocks).
@@ -126,6 +133,13 @@ export function ClientImport() {
       setLoaded(null);
     }
   };
+
+  // A client list first dropped on Finance > Import comes straight on here (24 Dec 2026).
+  useEffect(() => {
+    const handed = takeClientImportFile();
+    if (handed) void handleFile(handed);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- once, on arrival
+  }, []);
 
   const dateCols = columns.filter((c) => c.field === 'student_dob' || c.field === 'shoot_date').map((c) => c.index);
   const showDateOrder = !!sheet && dateCols.some((col) => hasAmbiguousDates(sheet.rows, headerRow, col));
@@ -255,13 +269,38 @@ export function ClientImport() {
     mutationFn: async () => {
       const sent = toImport;
       attemptRef.current?.step('save', `sending: ${sent.length}`);
-      const res = await ClientImportService.importClients({
-        fileName: loaded!.file.name,
-        sheetName: loaded!.sheets.length > 1 ? sheet!.name : null,
-        mapping: Object.fromEntries(columns.map((c) => [c.header, c.field])),
-        clients: sent,
-      });
-      return { res, sent };
+      setSaveProgress({ done: 0, total: sent.length });
+      try {
+        const res = await ClientImportService.importInBatches(
+          {
+            fileName: loaded!.file.name,
+            sheetName: loaded!.sheets.length > 1 ? sheet!.name : null,
+            mapping: Object.fromEntries(columns.map((c) => [c.header, c.field])),
+            clients: sent,
+          },
+          (done, total) => setSaveProgress({ done, total }),
+          (step, note, ok) => attemptRef.current?.step(step, note, ok),
+        );
+        return { res, sent };
+      } finally {
+        setSaveProgress(null);
+      }
+    },
+    onError: (err) => {
+      // The exact words the studio sees below, and the real cause behind a stop.
+      if (err instanceof ClientImportStoppedError) {
+        const shown =
+          (err.saved > 0
+            ? t('clients_import.stopped_part', { count: err.saved, row: err.firstRowNotSaved ?? '' })
+            : t('clients_import.stopped_none')) + ` ${friendlyError(err.cause, t)}`;
+        attemptRef.current?.set({ rows_saved: err.partial?.clients ?? 0, batch_id: err.partial?.batch_id || undefined });
+        attemptRef.current?.fail('save', err.cause, shown);
+      } else {
+        attemptRef.current?.fail('save', err, t('finance.import.error_import', { message: friendlyError(err, t) }));
+      }
+      // Whatever went in before the stop is saved: show the lists again with it.
+      void queryClient.invalidateQueries({ queryKey: queryKeys.clientImportMatches() });
+      void queryClient.invalidateQueries({ queryKey: queryKeys.people() });
     },
     onSuccess: ({ res, sent }) => {
       const attempt = attemptRef.current;
@@ -283,9 +322,6 @@ export function ClientImport() {
       void queryClient.invalidateQueries({ queryKey: queryKeys.families() });
       void queryClient.invalidateQueries({ queryKey: queryKeys.jobs() });
       void queryClient.invalidateQueries({ queryKey: queryKeys.jobPackages() });
-    },
-    onError: (err) => {
-      attemptRef.current?.fail('save', err, t('finance.import.error_import', { message: friendlyError(err, t) }));
     },
   });
 
@@ -515,9 +551,30 @@ export function ClientImport() {
               )}
 
               {importMutation.error && (
-                <div className="alert-error" role="alert">
-                  {t('finance.import.error_import', { message: friendlyError(importMutation.error, t) })}
+                <div className="alert-error space-y-1" role="alert">
+                  {importMutation.error instanceof ClientImportStoppedError ? (
+                    <>
+                      <p>
+                        {importMutation.error.saved > 0
+                          ? t('clients_import.stopped_part', {
+                              count: importMutation.error.saved,
+                              row: importMutation.error.firstRowNotSaved ?? '',
+                            })
+                          : t('clients_import.stopped_none')}
+                      </p>
+                      <p className="text-xs" dir="auto">
+                        {friendlyError(importMutation.error.cause, t)}
+                      </p>
+                    </>
+                  ) : (
+                    t('finance.import.error_import', { message: friendlyError(importMutation.error, t) })
+                  )}
                 </div>
+              )}
+              {saveProgress && saveProgress.total > 0 && (
+                <p className="text-sm text-gray-600" role="status">
+                  {t('clients_import.saving', { done: saveProgress.done, total: saveProgress.total })}
+                </p>
               )}
               <Button
                 type="button"

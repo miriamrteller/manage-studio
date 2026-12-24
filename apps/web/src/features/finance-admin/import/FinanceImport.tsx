@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { formatCurrency } from '@shared/format';
@@ -18,6 +18,7 @@ import {
   guessSheetKind,
   hasAmbiguousDates,
   headerNames,
+  looksLikeClientList,
   normalise,
   rowFingerprint,
   type CategoryChoice,
@@ -29,6 +30,7 @@ import {
 import { readSpreadsheet, SpreadsheetError, type SheetData } from './readSpreadsheet';
 import { FinanceImportService, type ImportResult } from './financeImportService';
 import { ImportedReceipts } from './ImportedReceipts';
+import { handToClientImport } from '@/features/students/import/clientImportHandoff';
 import { friendlyError } from '@/lib/userError';
 import { startUpload, type UploadAttempt } from '@/lib/uploadLog';
 import { studioDate } from '@shared/studioTime';
@@ -48,6 +50,7 @@ export function FinanceImport() {
   const { t, i18n } = useTranslation();
   const tenant = useTenant();
   const queryClient = useQueryClient();
+  const navigate = useNavigate();
   const currency = currencyOf(tenant?.currency);
   const lang = expenseLanguage(i18n.language);
 
@@ -283,6 +286,22 @@ export function FinanceImport() {
         {readError && (
           <div className="alert-error" role="alert">
             {readError}
+          </div>
+        )}
+        {loaded && looksLikeClientList(columns) && (
+          <div className="space-y-2 rounded border border-border bg-muted/40 p-3 text-sm" role="note">
+            <p>{t('finance.import.looks_like_clients')}</p>
+            <Button
+              type="button"
+              variant="primary"
+              size="sm"
+              onClick={() => {
+                handToClientImport(loaded.file);
+                navigate('/admin/people/import');
+              }}
+            >
+              {t('finance.import.import_as_clients')}
+            </Button>
           </div>
         )}
         {loaded && loaded.sheets.length > 1 && (

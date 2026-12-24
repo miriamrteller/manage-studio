@@ -122,7 +122,7 @@ Owner, 24 Dec 2026: *"we need a way to track any issue with uploads so we can al
 what the bug was"*. Sentry only sees errors that throw. Many upload problems never do (a file that can't be read,
 rows left out, a page closed halfway), so every upload also gets one row in **`upload_log`**:
 
-- which studio and admin (ids only), which kind (`client_sheet`, `money_sheet`; later `receipt_photo`,
+- which studio and admin (ids only), which kind (`client_sheet`, `money_sheet`, `mixed_sheet` for the one smart import; later `receipt_photo`,
   `payment_screenshot`, `gallery_email_photo`), when it started and last changed;
 - how far it got (`steps`: `file_chosen`, `file_read`, `columns_matched`, `check`, `save`, `saved`,
   `galleries_linked`, `finished`), the outcome (`done`, `done_with_rows_left_out`, `failed`, `given_up`,

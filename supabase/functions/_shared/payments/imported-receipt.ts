@@ -41,6 +41,8 @@ export interface ImportedIncomeRow {
   receipt_book: string | null;
   receipt_number: string | null;
   payment_id: string | null;
+  /** The client the row is linked to (link_imported_income or the studio), if any. */
+  person_id?: string | null;
 }
 
 export type RowRefusal =

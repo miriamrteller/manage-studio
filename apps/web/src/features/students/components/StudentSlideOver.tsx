@@ -28,7 +28,7 @@ import { parseTermPriceSnapshot } from '@shared/termPricing';
 import { MonthlyPlanSection } from '@/features/finance/components/MonthlyPlanSection';
 import { ClassDiscountLines } from '@/features/enrolment/components/ClassDiscountLines';
 import { RefundPaymentModal } from '@/features/finance/components/RefundPaymentModal';
-import { formatCurrency } from '@shared/format';
+import { formatCalendarDay, formatCurrency, localeFor } from '@shared/format';
 import { formatSavedCard } from '../lib/studentBillingAccount';
 import { invalidateAfterOfflinePayment } from '../lib/offlinePaymentCaches';
 import { PersonClassCards } from '@/features/class-cards/components/PersonClassCards';
@@ -85,7 +85,7 @@ export function StudentSlideOver({
   const clientShoots = jobs.filter((job) => job.person_id === personId);
   const shootIds = new Set(clientShoots.map((job) => job.engagement_id));
 
-  const { person, family, guardian, members, contactPrefs, enrolments, engagementRecords, offerings, payments, isLoading, error } =
+  const { person, family, guardian, members, contactPrefs, enrolments, engagementRecords, offerings, payments, importedIncome = [], isLoading, error } =
     useStudentDetail(personId);
   // Class enrolments only: projects and bookings have their own sections.
   const classEngagements = engagementRecords.filter(
@@ -707,7 +707,7 @@ export function StudentSlideOver({
                   <p className="text-xs font-semibold text-gray-500 uppercase tracking-wide mb-1">
                     {t('finance.payment_history.title', { defaultValue: 'Payment history' })}
                   </p>
-                  {payments.length === 0 ? (
+                  {payments.length === 0 && importedIncome.length === 0 ? (
                     <p className="text-sm text-gray-400">
                       {t('finance.payment_history.empty', { defaultValue: 'No payments yet.' })}
                     </p>
@@ -753,6 +753,29 @@ export function StudentSlideOver({
                           </li>
                         );
                       })}
+                    </ul>
+                  )}
+                  {importedIncome.length > 0 && (
+                    <ul
+                      className="divide-y text-sm"
+                      style={{ borderColor: 'var(--color-border-default)' }}
+                      data-testid="imported-income-history"
+                    >
+                      {importedIncome.map((r) => (
+                        <li key={r.id} className="py-2 space-y-1">
+                          <div className="flex justify-between">
+                            <span>{formatCurrency(r.amount_minor, currencyOf(tenant?.currency), i18n.language)}</span>
+                            <span className="text-xs text-gray-400">
+                              {formatCalendarDay(r.income_date, localeFor(i18n.language))}
+                            </span>
+                          </div>
+                          <p className="text-xs text-gray-400" dir="auto">
+                            {[r.job_name ?? r.description, t('finance.payment_history.from_spreadsheet')]
+                              .filter(Boolean)
+                              .join(' · ')}
+                          </p>
+                        </li>
+                      ))}
                     </ul>
                   )}
                 </div>

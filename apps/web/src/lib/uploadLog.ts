@@ -24,6 +24,8 @@ import { scrubPath, scrubText } from '@/lib/monitoring/scrub';
 export type UploadKind =
   | 'client_sheet'
   | 'money_sheet'
+  /** One sheet with clients, money and projects together (the one smart import). */
+  | 'mixed_sheet'
   | 'receipt_photo'
   | 'payment_screenshot'
   | 'gallery_email_photo'

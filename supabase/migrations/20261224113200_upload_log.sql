@@ -25,7 +25,7 @@ CREATE TABLE upload_log (
   tenant_id      UUID        NOT NULL REFERENCES tenants(id) ON DELETE CASCADE,
   user_id        UUID        REFERENCES user_profiles(id) ON DELETE SET NULL,
   kind           TEXT        NOT NULL CHECK (kind IN (
-                               'client_sheet', 'money_sheet', 'receipt_photo',
+                               'client_sheet', 'money_sheet', 'mixed_sheet', 'receipt_photo',
                                'payment_screenshot', 'gallery_email_photo', 'other')),
   outcome        TEXT        NOT NULL DEFAULT 'in_progress' CHECK (outcome IN (
                                'in_progress', 'done', 'done_with_rows_left_out',
@@ -116,7 +116,7 @@ BEGIN
    WHERE id = v_user AND ('tenant_admin' = ANY(role) OR 'super_admin' = ANY(role));
   IF v_tenant IS NULL THEN RETURN false; END IF;
 
-  IF v_kind IS NULL OR v_kind NOT IN ('client_sheet', 'money_sheet', 'receipt_photo',
+  IF v_kind IS NULL OR v_kind NOT IN ('client_sheet', 'money_sheet', 'mixed_sheet', 'receipt_photo',
        'payment_screenshot', 'gallery_email_photo', 'other') THEN
     v_kind := 'other';
   END IF;
