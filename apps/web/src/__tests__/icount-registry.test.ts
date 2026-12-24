@@ -52,7 +52,7 @@ describe('iCount registries (I1-T1, I1-T2)', () => {
 describe('MockIcountPaymentProvider', () => {
   it('issues a hosted-page charge on mock.icount.local without auto-finalising', async () => {
     const provider = new MockIcountPaymentProvider();
-    const result = await provider.createCharge({
+    const result = await provider.createCharge({ lineItem: { name: 'Ballet' },
       amountMinor: 100,
       currency: 'ILS',
       idempotencyKey: 'idem-icount-1',
@@ -68,7 +68,7 @@ describe('MockIcountPaymentProvider', () => {
 
   it('createCharge ignores savedToken (renewals use chargeWithToken)', async () => {
     const provider = new MockIcountPaymentProvider();
-    const result = await provider.createCharge({
+    const result = await provider.createCharge({ lineItem: { name: 'Ballet' },
       amountMinor: 100,
       currency: 'ILS',
       idempotencyKey: 'idem-icount-2',
@@ -82,7 +82,7 @@ describe('MockIcountPaymentProvider', () => {
 
   it('chargeWithToken returns pendingWebhook for cc/bill renewals', async () => {
     const provider = new MockIcountPaymentProvider();
-    const result = await provider.chargeWithToken({
+    const result = await provider.chargeWithToken({ lineItem: { name: 'Ballet' },
       amountMinor: 100,
       currency: 'ILS',
       idempotencyKey: 'renew-1',

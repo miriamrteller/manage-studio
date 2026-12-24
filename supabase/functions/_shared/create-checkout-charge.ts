@@ -120,6 +120,7 @@ export async function createCheckoutCharge(
       currency: session.currency,
       idempotencyKey: session.idempotencyKey,
       metadata: session.metadata,
+      lineItem: { name: session.offering.name },
       ...(body.pay_with === "bit" ? { payWith: "bit" as const, isMobile: body.is_mobile === true } : { embed: true }),
       // Pages that send the client away (YPay; Takbull's Bit on a phone, and its card page when
       // it moves on) bring them back to /enrol/return/:id, which waits for our server and then
