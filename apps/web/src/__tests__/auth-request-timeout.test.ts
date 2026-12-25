@@ -30,7 +30,7 @@ describe('sign-in requests have a time limit', () => {
   });
 
   it('leaves database, storage and function calls without a limit', async () => {
-    const answers = vi.fn(async () => new Response('{}'));
+    const answers = vi.fn(async (_input: RequestInfo | URL, _init?: RequestInit) => new Response('{}'));
     await fetchWithAuthTimeout('https://example.supabase.co/functions/v1/import-clients', {}, 1, answers);
     expect(answers.mock.calls[0][1]).toEqual({});
   });
