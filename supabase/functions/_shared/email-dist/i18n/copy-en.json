@@ -560,5 +560,48 @@
     "booking_calendar": {
         "appointment": "Appointment",
         "not_paid_yet": "{title} (not paid yet)"
+    },
+    "platform": {
+        "plan_line_year": "OpalSwift yearly plan",
+        "plan_line_month": "OpalSwift monthly plan",
+        "plan_line": "OpalSwift plan",
+        "setup_line": "Set-up session and 30 days of email support",
+        "card_check_line": "Card check (refunded straight away)",
+        "help_part_cards": "Help with one part: card payments (30 minutes)",
+        "help_part_data": "Help with one part: moving data in (30 minutes)",
+        "help_part_offer": "Help with one part: what you offer and prices (30 minutes)",
+        "trial": {
+            "before_subject": "Your OpalSwift free trial ends on {end}",
+            "before_1": "Hello, {name}'s free trial of OpalSwift ends on {end}.",
+            "before_2": "To keep going, choose a plan: {yearly} a month billed yearly ({yearTotal} a year), or {monthly} billed monthly.",
+            "before_3": "If you don't, nothing is deleted. Your admin pages will show only Choose a plan and Download your data, and your clients can keep booking online until {close}. Links to pay money already owed keep working.",
+            "ended_subject": "Your OpalSwift free trial has ended",
+            "ended_1": "Hello, {name}'s free trial of OpalSwift has ended. Nothing has been deleted.",
+            "ended_2": "Choose a plan to open your admin pages again.",
+            "ended_3": "Your clients can keep booking online until {close}. After that, new bookings pause until you choose a plan. Links to pay money already owed keep working.",
+            "bookings_pause_subject": "New online bookings pause on {close}",
+            "bookings_pause_1": "Hello, {name}'s free trial of OpalSwift ended on {end}.",
+            "bookings_pause_2": "From {close}, your clients can't book online until you choose a plan. Nothing has been deleted, and links to pay money already owed keep working.",
+            "button": "Choose a plan"
+        },
+        "declined": {
+            "subject": "We couldn't charge your card for your OpalSwift plan",
+            "line": "Hello, we couldn't charge {studio}'s saved card {amount} for your OpalSwift plan.",
+            "retry": "We'll try again on {date}.",
+            "no_retry": "We won't try again until a new card is added.",
+            "site_works": "Your site keeps working as usual. You can add a new card in Settings → Payments.",
+            "button": "Update your card"
+        },
+        "renewal": {
+            "subject": "Your OpalSwift yearly plan renews on {date}",
+            "line": "Hello, {studio}'s OpalSwift yearly plan renews on {date}. We'll charge {amount}{card}.",
+            "card": " to card •••• {last4}",
+            "cancel": "To cancel, go to Settings → Payments → Your OpalSwift plan and press Cancel plan before {date}. Once it renews, the year isn't refunded.",
+            "button": "Your plan"
+        }
+    },
+    "waiver_reminder": {
+        "class_fallback": "class",
+        "no_payment": "No payment was taken."
     }
 }
