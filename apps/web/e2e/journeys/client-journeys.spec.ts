@@ -353,6 +353,8 @@ async function goForward(page: Page, site: Site, lang: 'en' | 'he', journey: str
       return 'card page';
     }
     await fillEmpty(page, stamp);
+    // Forms check what was typed (e.g. "is this email already a client?") before Next works.
+    await page.waitForTimeout(1500);
     const buttons = page.locator('button:visible, a[role="button"]:visible, input[type="submit"]:visible');
     const n = await buttons.count();
     let pay = false; let target: ReturnType<typeof buttons.nth> | null = null;
@@ -551,13 +553,13 @@ if (DEV_HOST) {
     // One made-up person for the "same person at two studios" check.
     const twoStudioEmail = `journey-two-${stamp}@journeys.test`;
 
-    for (const studio of ['creativeballet', 'velvetbeauty', 'photographer']) {
+    for (const studio of ['creativeballet', 'velvetbeauty', 'therapist']) {
       test(`money: booking or package with deposit at ${studio}`, async ({ page, context }, info) => {
         const lang = langOf(info);
         await prepare(context, lang);
         const site = devSite(studio);
         const w = watch(page);
-        // velvetbeauty and photographer share one made-up person: one person, two studios.
+        // velvetbeauty and therapist (both take a deposit at booking) share one made-up person.
         const email = studio === 'creativeballet' ? `journey-book-${stamp}-${lang}@journeys.test` : twoStudioEmail.replace('@', `-${lang}@`);
         await bookFirstSlot(page, site, lang, studio === 'creativeballet' ? 'package booking to Pay' : 'booking (one person, two studios) to Pay', w, email);
       });
