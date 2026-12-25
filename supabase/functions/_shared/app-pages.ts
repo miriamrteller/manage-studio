@@ -133,25 +133,20 @@ function inSkinWording(skin: string, page: AppPage): PagePart[] {
 export type GateOpen = (gate: WordingGate) => boolean;
 const ALL_CLOSED: GateOpen = () => false;
 
-/**
- * The switches as this studio sees them on the live site (the same rules the app uses):
- * card set-up once CARD_ONBOARDING_LIVE, the OpalSwift plan once prices are live or the
- * plan test is on for this studio.
- */
-<<<<<<< HEAD
 /** Where the studio stands for new features: its "Get new features early" switch, and its address. */
 export type StudioReleases = { switchOn: boolean; subdomain?: string | null; today?: string };
 
+/**
+ * The switches as this studio sees them on the live site (the same rules the app uses):
+ * card set-up once CARD_ONBOARDING_LIVE, the OpalSwift plan once prices are live or the
+ * plan test is on for this studio, and a new feature once the studio has its release.
+ */
 export function gatesFor(features: readonly string[], studio: StudioReleases = { switchOn: false }): GateOpen {
   const planOpen = platformPlanOpen(features.includes(FEATURES.platform.planTest));
   // The same rule as the app's useIsReleased: OpalSwift's own studio gets everything early.
   const own = ALWAYS_EARLY_SUBDOMAINS.has((studio.subdomain ?? "").toLowerCase());
   const early = studio.switchOn || own;
   const today = studio.today ?? studioDate();
-=======
-export function gatesFor(features: readonly string[]): GateOpen {
-  const planOpen = platformPlanOpen(features.includes(FEATURES.platform.planTest));
->>>>>>> origin/main
   return (gate) => {
     switch (gate) {
       case "card_onboarding": return cardOnboardingShown(false);
@@ -159,12 +154,9 @@ export function gatesFor(features: readonly string[]): GateOpen {
       // Set-up is offered by email only while SETUP_FOR_SALE is false (owner, 23 Dec).
       case "setup_for_sale": return SETUP_FOR_SALE && planOpen;
     }
-<<<<<<< HEAD
     const release = RELEASES.find((r) => `release:${r.id}` === gate);
     // An unknown id is not held back, as in the app: a typo must never hide a live feature.
     return release ? isReleasedFor(release, today, early, own) : true;
-=======
->>>>>>> origin/main
   };
 }
 

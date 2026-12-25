@@ -86,7 +86,6 @@ describe('every admin page has a way in from the menu', () => {
     }
     expect(leaks).toEqual([]);
     const gated = Object.values(APP_PAGES as Record<string, { parts: { gate?: string }[] }>).flatMap((p) => p.parts).filter((p) => p.gate);
-<<<<<<< HEAD
     expect(new Set(gated.map((p) => p.gate))).toEqual(new Set(['card_onboarding', 'platform_plan', 'setup_for_sale'].concat([...new Set(gated.map((p) => p.gate as string))].filter((g) => g.startsWith('release:')))));
   });
 
@@ -99,8 +98,5 @@ describe('every admin page has a way in from the menu', () => {
     expect(byRelease.get('owed.description')).toBe('owed_to_you');
     // Wording also shown without the release is not held back.
     expect(byRelease.has('ask_payment.button')).toBe(false);
-=======
-    expect(new Set(gated.map((p) => p.gate))).toEqual(new Set(['card_onboarding', 'platform_plan', 'setup_for_sale']));
->>>>>>> origin/main
   });
 });
