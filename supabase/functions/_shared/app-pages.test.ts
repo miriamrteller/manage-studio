@@ -1,6 +1,6 @@
 import { assert, assertEquals } from "https://deno.land/std@0.224.0/assert/mod.ts";
 import { APP_PAGES, SKIN_WORDING } from "./app-map.ts";
-import { findPages, menuSchema, pagesFor, pagesText, questionWords, wordForms } from "./app-pages.ts";
+import { findPages, gatesFor, menuSchema, pagesFor, pagesText, questionWords, wordForms } from "./app-pages.ts";
 
 const danceMenu = [
   { path: "/admin", label: "Home" },
@@ -133,4 +133,15 @@ Deno.test("bug 13 Dec: the page the person is on is always one of the pages sear
   assertEquals(onSettings[0]?.path, "/admin/settings?tab=security");
   // An unknown address below Home doesn't bring in Home.
   assert(!findPages(asked, "en", "dance-studio", menu, "/admin/nowhere").some((p) => p.path === "/admin"));
+});
+
+// Bug (25 Dec 2026): hidden features (card set-up, the OpalSwift plan) stayed in the map, so
+// Ask OpalSwift could describe them before they were switched on.
+Deno.test("hidden features stay out until their switch is on", () => {
+  const words = (open: (g: string) => boolean) =>
+    pagesFor("dance-studio", undefined, open).flatMap((p) => p.parts.flatMap((part) => part.en)).join(" ");
+  assert(!/UPay/.test(words(() => false)));
+  assert(/UPay/.test(words((g) => g === "card_onboarding")));
+  assert(!/UPay/.test(words((g) => g === "platform_plan")));
+  assert(gatesFor(["platform:plan.test"])("platform_plan"));
 });

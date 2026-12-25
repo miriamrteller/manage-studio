@@ -8,8 +8,11 @@
  * call: plain word matching.
  */
 import { z } from "npm:zod@4.6.7";
-import { APP_PAGES, type AppPage, SKIN_WORDING } from "./app-map.ts";
+import { APP_PAGES, type AppPage, SKIN_WORDING, type WordingGate } from "./app-map.ts";
 import type { Language } from "./email-dist/i18n/languages.js";
+import { cardOnboardingShown } from "./email-dist/cardOnboarding.js";
+import { platformPlanOpen } from "./email-dist/platformPlan.js";
+import { FEATURES } from "./email-dist/config/feature-registry.js";
 
 /** Pages passed with one question. */
 export const MAX_PAGES = 4;
@@ -124,13 +127,29 @@ function inSkinWording(skin: string, page: AppPage): PagePart[] {
  * every page counts, admin pages named by their address. Every kind of business gets the
  * pages, in its own wording where it has one.
  */
-export function pagesFor(skin: string, menu: MenuPage[] | null | undefined): MapPage[] {
+/** Whether a hidden feature's switch is on for this studio; hidden wording is left out until then. */
+export type GateOpen = (gate: WordingGate) => boolean;
+const ALL_CLOSED: GateOpen = () => false;
+
+/**
+ * The switches as this studio sees them on the live site (the same rules the app uses):
+ * card set-up once CARD_ONBOARDING_LIVE, the OpalSwift plan once prices are live or the
+ * plan test is on for this studio.
+ */
+export function gatesFor(features: readonly string[]): GateOpen {
+  return (gate) => gate === "card_onboarding"
+    ? cardOnboardingShown(false)
+    : platformPlanOpen(features.includes(FEATURES.platform.planTest));
+}
+
+export function pagesFor(skin: string, menu: MenuPage[] | null | undefined, open: GateOpen = ALL_CLOSED): MapPage[] {
   const hasMenu = !!menu && menu.length > 0;
   const labels = new Map((menu ?? []).map((m) => [m.path, m.label]));
   const menuPaths = [...labels.keys()].map((path) => path.split("?")[0]);
   const out: MapPage[] = [];
   for (const [path, page] of Object.entries(APP_PAGES)) {
-    const parts = inSkinWording(skin, page);
+    const parts = inSkinWording(skin, { ...page, parts: page.parts.filter((p) => !p.gate || open(p.gate)) });
+    if (parts.length === 0) continue;
     if (page.kind !== "admin") {
       const area = CLIENT_PAGE_AREAS.find(([prefix]) => path === prefix || path.startsWith(`${prefix}/`))?.[1];
       if (hasMenu && area && !menuPaths.some((p) => inArea(p, area))) continue;
@@ -185,8 +204,9 @@ export function findPages(
   skin: string,
   menu: MenuPage[] | null | undefined,
   route?: string | null,
+  open: GateOpen = ALL_CLOSED,
 ): FoundPage[] {
-  const pages = pagesFor(skin, menu).map((p) => {
+  const pages = pagesFor(skin, menu, open).map((p) => {
     const lines = p.parts.flatMap((part, partIndex) =>
       part[language].map((word) => ({ partIndex, word, text: word.toLowerCase(), weight: part.shared ? SHARED_PART_WEIGHT : 1 })),
     );
