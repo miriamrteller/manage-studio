@@ -144,4 +144,6 @@ Deno.test("hidden features stay out until their switch is on", () => {
   assert(/UPay/.test(words((g) => g === "card_onboarding")));
   assert(!/UPay/.test(words((g) => g === "platform_plan")));
   assert(gatesFor(["platform:plan.test"])("platform_plan"));
+  // Set-up is sold by email only: its plan-page wording stays out even with the plan open.
+  assert(!gatesFor(["platform:plan.test"])("setup_for_sale"));
 });
