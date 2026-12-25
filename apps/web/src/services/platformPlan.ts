@@ -21,6 +21,7 @@ export type MyStudioSubscription = {
   paid_through: string | null;
   monthly_amount_agorot: number | null;
   has_subscription: boolean | null;
+  pending_interval?: PlanInterval | null;
 };
 
 /** The signed-in admin's studio plan, or null. */
@@ -43,4 +44,17 @@ export async function startPlanPayment(choice: { interval: PlanInterval; withSet
 export async function setPlanCancelled(cancel: boolean): Promise<void> {
   const { error } = await supabase.rpc('set_my_plan_cancelled', { p_cancel: cancel });
   if (error) throw error;
+}
+
+/** Switch to yearly (or keep monthly): takes effect at the next payment. */
+export async function setPlanInterval(interval: PlanInterval): Promise<void> {
+  const { error } = await supabase.rpc('set_my_plan_interval', { p_interval: interval });
+  if (error) throw error;
+}
+
+/** Change card: opens a ₪1 check for the new card, refunded straight away. */
+export async function startCardChange() {
+  const { data, error } = await supabase.functions.invoke('platform-billing-card', { body: { action: 'change_card' } });
+  const body = await parseFunctionInvokeBody(data, error);
+  return { body, error };
 }

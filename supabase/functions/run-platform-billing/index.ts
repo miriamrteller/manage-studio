@@ -5,6 +5,8 @@ import { sendHtmlEmail } from "../_shared/email-client.ts";
 import { withMonitoring } from "../_shared/monitoring.ts";
 import { declineEmail, type DeclineEmail, runPlatformBilling } from "../_shared/payments/takbull/platform-billing-charge.ts";
 import { tenantBaseUrlFor } from "../_shared/tenant-url.ts";
+import { retryCardCheckRefunds } from "../_shared/payments/takbull/platform-card-check.ts";
+import { alertCardCheckRefundFailed } from "../_shared/payments/takbull/platform-alerts.ts";
 import { runTrialEmails, trialEmail, type TrialEmailStage } from "../_shared/platform-trial-emails.ts";
 import { languageOf } from "../_shared/email-dist/i18n/languages.js";
 
@@ -43,6 +45,17 @@ Deno.serve(withMonitoring("run-platform-billing", async (req) => {
       const body = await req.json().catch(() => null) as { tenant_id?: unknown } | null;
       if (typeof body?.tenant_id !== "string" || !body.tenant_id) return jsonResponse({ error: "tenant_id is required" }, 400);
       tenantId = body.tenant_id;
+    }
+  }
+
+  // Card checks (Change card) whose ₪1 refund failed are tried again, whether or not charging
+  // is switched on.
+  if (!tenantId) {
+    try {
+      const retried = await retryCardCheckRefunds(service, { alert: alertCardCheckRefundFailed });
+      if (retried.refunded || retried.failed) console.log("run-platform-billing: card check refunds", retried);
+    } catch (err) {
+      console.error("run-platform-billing: card check refunds failed", err);
     }
   }
 
