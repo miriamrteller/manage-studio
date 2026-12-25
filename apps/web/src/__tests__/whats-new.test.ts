@@ -13,7 +13,7 @@ import {
   monthlyArrival,
   popupItems,
 } from '@/features/whats-new/availability';
-import { isEarlyStudio } from '@/features/whats-new/earlyFeatures';
+import { isEarlyStudio, isOwnStudio } from '@/features/whats-new/earlyFeatures';
 import { studioDate } from '@shared/studioTime';
 
 type Items = Record<string, { title?: string; body?: string; action?: string }>;
@@ -104,5 +104,21 @@ describe('who gets features early', () => {
     expect(isEarlyStudio({ switchOn: true, subdomain: 'creativeballet', devSite: false })).toBe(true);
     expect(isEarlyStudio({ switchOn: false, subdomain: 'hq', devSite: false })).toBe(true);
     expect(isEarlyStudio({ switchOn: false, subdomain: 'creativeballet', devSite: true })).toBe(true);
+  });
+});
+
+describe('a feature awaiting proof (owner rule 21 Dec 2026: nothing claimed until it works)', () => {
+  const waiting: Release = { id: 'waiting', liveOn: '2026-12-01', awaitingProof: true };
+
+  it("shows only in OpalSwift's own studio and the dev website", () => {
+    expect(isReleasedFor(waiting, '2027-02-01', true)).toBe(false);
+    expect(isReleasedFor(waiting, '2027-02-01', true, true)).toBe(true);
+    expect(isOwnStudio({ subdomain: 'hq', devSite: false })).toBe(true);
+    expect(isOwnStudio({ subdomain: 'creativeballet', devSite: false })).toBe(false);
+  });
+
+  it("is never in What's new until the flag comes off", () => {
+    expect(popupItems([waiting], '2026-12-02', true, new Set())).toEqual([]);
+    expect(historyByMonth([waiting], '2026-12-02', true)).toEqual([]);
   });
 });

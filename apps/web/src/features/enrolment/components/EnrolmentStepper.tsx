@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
+import type { PaidFacts } from '@/features/card-payments/PaymentSuccessful';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
 import { StepSelectStudent } from './StepSelectStudent';
@@ -74,6 +75,8 @@ export function EnrolmentStepper({
   const [personStepSkipped, setPersonStepSkipped] = useState(false);
   const [guestGuardianEmail, setGuestGuardianEmail] = useState<string | null>(null);
   const [reviewSubmitted, setReviewSubmitted] = useState(false);
+  // The card payment just made at checkout, shown on the last step ("Payment successful").
+  const [paidByCard, setPaidByCard] = useState<PaidFacts | null>(null);
 
   const { classAgeOverride, setClassAgeOverride, handleClassAgeOverrideChange } = useAgeOverride();
   const classPreselected = Boolean(initialClassId && initialTermId);
@@ -467,7 +470,10 @@ export function EnrolmentStepper({
             requireAuth={enrolmentContext.mode !== 'guest' && Boolean(user)}
             acceptedByRole={personDateOfBirth && isMinor(personDateOfBirth) ? 'guardian' : 'self'}
             studentName={waiverFlow.waiverPersonDisplay?.name ?? undefined}
-            onPaymentSuccess={handlePaymentSuccess}
+            onPaymentSuccess={(paid) => {
+              setPaidByCard(paid);
+              void handlePaymentSuccess();
+            }}
             onPrevious={handlePreviousStep}
             canGoBack={canGoBack}
           />
@@ -475,6 +481,7 @@ export function EnrolmentStepper({
 
         {currentStep === 'confirmation' && (
           <StepConfirmation
+            paid={paidByCard}
             enrolment={enrolmentData as Engagement}
             className={selectedClassName}
             location={selectedClassLocation}
