@@ -235,6 +235,7 @@
     "login_failed": "We couldn't sign you in. Please try again.",
     "email_delivery_failed": "We couldn't send the login email. Try again in a few minutes and check your spam folder. If this keeps happening, contact support.",
     "rate_limited": "We've just sent you an email. Please check your inbox, then try again in a minute.",
+    "email_limit": "Sorry, a lot of emails have gone out in the last hour. Please try again a little later. It can take up to an hour.",
     "expired_link": "This link has already been used or replaced by a newer one. Check your inbox for the latest email, or ask for a new one.",
     "redirect_mismatch": "Sign-in isn't set up for this address yet. Please contact support.",
     "studio_load_failed": "We couldn't load this studio. Please refresh the page.",
