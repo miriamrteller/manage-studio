@@ -484,6 +484,8 @@ async function fnError(e: unknown): Promise<string> {
 /** Looks at the screen for the Pay button and records whether it is there (never presses it). */
 async function payButtonCheck(page: Page, site: Site, lang: 'en' | 'he', journey: string, w: Watch, where: string) {
   const s = await settle(page, 25_000);
+  // A pay page fetches its amount after it opens: give the Pay button time to appear.
+  await page.locator('button:visible, a:visible').filter({ hasText: PAY }).first().waitFor({ timeout: 20_000 }).catch(() => {});
   const r = await report(page, site, where, lang, journey, w, s);
   const labels = await page.locator('button:visible, a:visible, input[type="submit"]:visible')
     .evaluateAll((bs) => bs.map((b) => ((b as HTMLElement).innerText || (b as HTMLInputElement).value || '').trim()));
@@ -621,7 +623,7 @@ if (DEV_HOST) {
       const email = `journey-shoot-${stamp}-${lang}@journeys.test`;
       const made = await owner.rpc('create_job', { p_offering_id: offeringId, p_client_name: 'Journey Test', p_client_email: email });
       if (made.error) return note(studio, lang, 'project', 'create project', made.error.message);
-      const engagementId = typeof made.data === 'string' ? made.data : (made.data as { id?: string })?.id ?? String(made.data);
+      const engagementId = typeof made.data === 'string' ? made.data : String((made.data as { engagement_id?: string } | null)?.engagement_id ?? '');
       note(studio, lang, 'project', 'project made for a made-up client');
 
       // 1. Deposit: "Ask for a payment", then the client's secure link, signed out.
