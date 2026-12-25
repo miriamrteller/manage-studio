@@ -34,7 +34,7 @@ describe("mock payment checkout → confirmation email path", () => {
       chargeType: "initial",
     });
 
-    const result = await provider.createCharge({
+    const result = await provider.createCharge({ lineItem: { name: 'Ballet' },
       amountMinor: 35000,
       currency: "ILS",
       idempotencyKey: `engagement-${ENGAGEMENT_ID}`,

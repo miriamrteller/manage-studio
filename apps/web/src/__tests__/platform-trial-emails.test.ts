@@ -1,0 +1,63 @@
+/**
+ * Trial-end emails: 3 days before, on the day, 7 days after; each once; none for studios with a
+ * plan or without a trial end date.
+ */
+import { describe, it, expect, vi } from 'vitest';
+import { makeFakeSupabase } from '../test/fakeSupabase';
+import { runTrialEmails, trialEmail, trialEmailStage } from '../../../../supabase/functions/_shared/platform-trial-emails';
+
+const END = '2027-01-06T08:00:00.000Z';
+const at = (iso: string) => new Date(iso);
+
+describe('which email is due', () => {
+  it('before, on the day, 7 days after, then nothing', () => {
+    expect(trialEmailStage(END, at('2027-01-02T08:00:00Z'), [])).toBeNull();
+    expect(trialEmailStage(END, at('2027-01-03T08:00:00Z'), [])).toBe('before');
+    expect(trialEmailStage(END, at('2027-01-06T09:00:00Z'), ['before'])).toBe('ended');
+    expect(trialEmailStage(END, at('2027-01-13T09:00:00Z'), ['before', 'ended'])).toBe('bookings_pause');
+    expect(trialEmailStage(END, at('2027-01-21T09:00:00Z'), ['before', 'ended'])).toBeNull();
+  });
+  it('never twice, and never an earlier one after a later one', () => {
+    expect(trialEmailStage(END, at('2027-01-04T08:00:00Z'), ['before'])).toBeNull();
+    expect(trialEmailStage(END, at('2027-01-04T08:00:00Z'), ['ended'])).toBeNull();
+  });
+  it('a missed day sends only the latest one due', () => {
+    expect(trialEmailStage(END, at('2027-01-08T08:00:00Z'), [])).toBe('ended');
+  });
+});
+
+describe('the emails say what happens next', () => {
+  it('before: the end date, both prices, and what happens without a plan', () => {
+    const m = trialEmail({ stage: 'before', language: 'en', studioName: 'Harbour Yoga', trialEndsAt: END, planUrl: 'https://x/admin/settings/payments' });
+    expect(m.subject).toBe('Your OpalSwift free trial ends on 6 January 2027');
+    expect(m.html).toContain('a month billed yearly');
+    expect(m.html).toContain('2,388');
+    expect(m.html).toContain('229');
+    expect(m.html).toContain('nothing is deleted');
+    expect(m.html).toContain('until 20 January 2027');
+    expect(m.html).toContain('Links to pay money already owed keep working.');
+  });
+  it('Hebrew, right to left', () => {
+    const m = trialEmail({ stage: 'ended', language: 'he', studioName: 'Harbour', trialEndsAt: END, planUrl: 'https://x' });
+    expect(m.html).toContain('dir="rtl"');
+    expect(m.subject).toContain('הסתיימה');
+  });
+});
+
+describe('the daily run', () => {
+  it('emails a studio once, skips studios with a plan', async () => {
+    const { db, client } = makeFakeSupabase({
+      tenants: [
+        { id: 'a', trial_ends_at: END, trial_emails_sent: [] },
+        { id: 'b', trial_ends_at: END, trial_emails_sent: [] },
+      ],
+      studio_subscriptions: [{ tenant_id: 'b', card_last4: '4242' }],
+    } as Record<string, Array<Record<string, unknown>>>);
+    const send = vi.fn(async () => undefined);
+    const now = () => at('2027-01-03T08:00:00Z');
+    expect(await runTrialEmails(client as never, { send, now })).toEqual({ sent: 1 });
+    expect(send).toHaveBeenCalledWith('a', 'before', END);
+    expect(db.tables.tenants[0].trial_emails_sent).toEqual(['before']);
+    expect(await runTrialEmails(client as never, { send, now })).toEqual({ sent: 0 });
+  });
+});

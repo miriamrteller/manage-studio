@@ -195,6 +195,7 @@
     }
   },
   "errors": {
+    "not_taking_bookings": "This studio isn't taking new bookings online right now. Please contact them directly.",
     "app_crashed_title": "Something went wrong",
     "app_crashed_description": "This screen stopped working. Try again, or reload the page.",
     "app_crashed_reported": "We've been notified automatically.",
@@ -553,8 +554,8 @@
           "no_price": "The studio hasn't set a price for extra photos yet.",
           "no_all_photos_price": "The studio doesn't offer all photos at one price.",
           "no_photos": "Choose at least one photo.",
-          "proof_not_image": "Please choose a picture (PNG, JPEG or WebP).",
-          "proof_too_big": "This picture is too big. Please choose one under 5 MB.",
+          "proof_not_image": "We couldn't open this picture. Could you send a screenshot of the payment instead?",
+          "proof_too_big": "This picture is too big to send, even made smaller. Could you send a screenshot of the payment instead?",
           "already_paid": "The studio has already recorded this payment.",
           "server_error": "Something went wrong. Please try again.",
           "product_not_found": "One of the prints you chose is no longer offered. Please refresh the page."
@@ -1441,9 +1442,9 @@
     "enrol_pay": {
       "title": "Complete payment",
       "not_payable": "This enrolment cannot be paid online.",
-      "already_paid_title": "Payment complete",
-      "already_paid_desc": "This enrolment has already been paid. Thank you!",
-      "already_paid_appointment_desc": "Your appointment is confirmed. Thank you!",
+      "confirmed_title": "You're all set",
+      "confirmed_desc": "Your place is confirmed. Thank you!",
+      "appointment_confirmed": "Your appointment is confirmed.",
       "secure_link_required": "This page requires a secure completion link. Open the full link from the email, or sign in to continue.",
       "admin_session_block": "This completion link is for the guardian. Sign out of the admin account or open the link in a private window.",
       "sign_out_and_continue": "Sign out and continue",
@@ -1676,6 +1677,12 @@
       "guest_sign_in_prompt": "Already registered? Sign in to select your children instead of entering details again.",
       "guest_sign_in_action": "Sign in",
       "existing_email_prompt": "We found an account with this email. Sign in to select your children and continue enrolment.",
+      "known_email_prompt": "Welcome back! You've signed up with us before. We can email you a link that opens your payment straight away, with nothing to fill in again.",
+      "known_email_send": "Email me my payment link",
+      "known_email_needs_child": "Please fill in your child's name and date of birth first.",
+      "known_email_sent_title": "Sent. Please check your email.",
+      "known_email_sent_body": "If {{email}} is the address we have for you, a link is on its way. Tap it to go straight to your payment. It can take a minute or two.",
+      "known_email_failed": "Sorry, we couldn't send it just now. Could you try again?",
       "guest_new_family_desc": "Enter guardian and student details to enrol. No account needed yet — you will receive portal access by email after payment.",
       "guest_adult_desc": "Enter your details to enrol. No account needed yet — you will receive portal access by email after payment.",
       "create_new_adult": "Create new adult student",
@@ -2316,8 +2323,6 @@
       "noPage": "The payment page didn't open. Please try again.",
       "payNow": "Pay now",
       "payWithBit": "Pay with Bit",
-      "paidThanks": "Thank you. This payment was received. Your receipt or invoice is on its way by email.",
-      "confirming": "Confirming your payment…",
       "confirmLater": "Your payment is being processed. You will get your receipt or invoice by email.",
       "failed": "The payment did not go through. You can try again.",
       "jobCancelled": "This booking was cancelled.",
@@ -4173,7 +4178,6 @@
     "ypay_mock_hint": "Mock mode is on, so the payment page is simulated. The payment confirms when the test callback arrives.",
     "ypay_redirect_hint": "You'll pay on YPay's secure page, then come back here.",
     "ypay_continue": "Continue to payment",
-    "ypay_waiting": "Waiting for payment confirmation… this can take a few seconds.",
     "ypay_timeout": "We haven't received confirmation yet. If you've paid, wait a moment and check again.",
     "ypay_check_again": "Check again",
     "ypay_failed": "The payment didn't go through.",
@@ -4366,20 +4370,50 @@
       "takbull": "Takbull",
       "mock": "Test mode"
     },
-    "plan_card": {
-      "title": "Your OpalSwift plan: card (testing)",
-      "hint": "Dev website only. Add the card OpalSwift charges for your plan each month. Adding it takes the first month's payment (₪1 on dev), through OpalSwift's own Takbull account, and you get a receipt.",
-      "card_on_file": "Card on file: •••• {{last4}} {{expiry}}",
-      "no_card": "No card added yet.",
-      "next_charge": "Next charge: {{date}}",
-      "add": "Add a card",
-      "replace": "Use another card",
-      "checking": "Checking the payment with Takbull…",
-      "failed": "The payment didn't go through, so no card was saved. You can try again.",
-      "cancelled": "You left the payment page. No card was saved.",
-      "already_paid": "This month is already paid. Changing the card comes in a later step.",
-      "not_set_up": "OpalSwift's own Takbull account isn't set up on this site.",
-      "start_failed": "Couldn't open the payment page. Try again."
+    "platform_plan": {
+      "switch_yearly_offer": "Switch to yearly: {{price}} a month, billed as {{total}} once a year, from your next payment on {{date}}.",
+      "switching_yearly": "Switching to yearly from your next payment on {{date}}: {{total}} a year.",
+      "switch_yearly": "Switch to yearly",
+      "keep_monthly": "Keep monthly",
+      "change_card_hint": "To change the card, we'll charge the new card ₪1 to check it and refund it straight away. Your current card stays in use until the new one is saved.",
+      "change_card": "Change card",
+      "card_changing": "Checking your new card. It replaces the old one once the check goes through, and the ₪1 is refunded straight away.",
+      "no_refund_year": "If you cancel, the plan runs to the end of the paid year, with no refund for the rest.",
+      "title": "Your OpalSwift plan",
+      "hint": "What you pay OpalSwift for using it. Your clients' payments are set up below.",
+      "trial_until": "Free trial until {{date}}.",
+      "billing": "How often to pay",
+      "yearly": "Yearly",
+      "monthly": "Monthly",
+      "per_month": "{{price}} a month",
+      "billed_yearly": "{{total}} billed once a year",
+      "billed_monthly": "Billed every month",
+      "setup_option": "Add set-up: {{price}} once, for a 1-hour live session where we import your client list together and show you how to apply for card payments, plus 30 days of email support (answers within 2 working days). Not refunded after the session.",
+      "test_amounts": "Dev website: test payments of ₪1 only.",
+      "pay": "Pay {{amount}}",
+      "renews_month": "Renews every month until you cancel.",
+      "renews_year": "Renews every year until you cancel.",
+      "starts_month": "Paid today. Your plan starts on {{date}}, when your free trial ends, and renews every month until you cancel.",
+      "starts_year": "Paid today. Your plan starts on {{date}}, when your free trial ends, and renews every year until you cancel.",
+      "checking": "Checking your payment…",
+      "failed": "The payment didn't go through. You can try again.",
+      "left_page": "You left the payment page without paying.",
+      "already_paid": "This period is already paid.",
+      "not_set_up": "Paying for OpalSwift plans isn't set up on this site yet.",
+      "start_failed": "Couldn't open the payment page. Try again.",
+      "current_month": "Monthly plan",
+      "current_year": "Yearly plan",
+      "setup_booked": "Set-up included: we'll email you to book your session.",
+      "card_on_file": "Card: •••• {{last4}} {{expiry}}",
+      "next_payment": "Next payment: {{amount}} on {{date}}.",
+      "cancelled_until": "Cancelled. Your plan runs until {{date}} and won't renew.",
+      "keep": "Keep my plan",
+      "cancel": "Cancel plan",
+      "add_setup": "Add set-up and pay {{amount}} with card •••• {{last4}}",
+      "add_setup_declined": "The card was declined. Nothing was charged. You can try again.",
+      "add_setup_unclear": "We couldn't confirm the payment. You won't be charged twice. We'll check it and email you.",
+      "setup_offer_waiting": "You have a set-up offer waiting.",
+      "setup_offer_see": "See the offer"
     },
     "takbull": {
       "title": "Takbull (testing)",
@@ -4396,7 +4430,54 @@
       "need_both": "Enter both the API key and the API secret.",
       "encryption_missing": "Keys can't be saved yet because encryption isn't set up on this site. Please contact support.",
       "title_live": "Takbull",
-      "hint_live": "Enter the API key and the API secret from your Takbull account, then press \"Test connection\"."
+      "hint_live": "Enter the API key and the API secret from your Takbull account, then press \"Test connection\".",
+      "receipts": {
+        "title": "Your receipts",
+        "hint": "How your Takbull receipts look to your clients. We filled in what we could.",
+        "about_title": "Payments by Takbull",
+        "about": "You should be able to do almost everything right here in OpalSwift. Your card payments and receipts run on Takbull, so you can also see them in your Takbull account. For now, the one thing only Takbull can do is add your logo.",
+        "signin_title": "Getting into your Takbull account",
+        "signin_1": "Tap Open Takbull.",
+        "signin_2": "Type your username (שם משתמש) and password (סיסמה), then tap התחבר.",
+        "signin_3": "Forgot your password? Tap שכחת סיסמה?",
+        "open_takbull": "Open Takbull",
+        "logo_title": "Your logo",
+        "logo_hint": "Takbull only lets you add a logo in your own Takbull account. It takes a minute.",
+        "logo_1": "Sign in to Takbull.",
+        "logo_2": "Go to הגדרות (Settings), then כללי (General), then העלאת לוגו (Upload logo).",
+        "logo_3": "Tap בחר תמונה (Choose image) and pick your logo.",
+        "logo_download": "Download your logo",
+        "logo_none": "Add your logo in Settings, Branding first, and it will be ready to download here.",
+        "note_title": "Note printed on every receipt",
+        "note_hint": "Takbull prints this on every receipt you send.",
+        "email_title": "The email with the receipt",
+        "sender": "Sender name",
+        "subject": "Subject",
+        "message": "Message",
+        "message_hint": "Takbull fills in [client's name] and [receipt type] for each client.",
+        "copy": "Send me a copy of every receipt",
+        "copy_email": "Send the copy to",
+        "ask_title": "You already have your own text in Takbull",
+        "ask_body": "Could you choose which to keep? We never change it without asking.",
+        "keep_mine": "Keep mine",
+        "use_new": "Use the new text",
+        "top_title": "Details at the top",
+        "top_hint": "Your name, company ID and phone come from your Takbull account. To change them, go to הגדרות (Settings), then הגדרות חברה (Company settings).",
+        "design_title": "Design",
+        "design_hint": "Takbull has a few ready designs: הגדרות (Settings), then הגדרות מסמכים (Document settings), then תבניות (Templates).",
+        "save": "Save to Takbull",
+        "saved": "Saved in Takbull. Your next receipts will use it.",
+        "loading": "Getting your receipt settings from Takbull…",
+        "load_failed": "We couldn't get your receipt settings from Takbull just now. Could you try again in a moment?",
+        "retry": "Try again",
+        "too_long": "One of the texts is a little too long for Takbull. Could you shorten it?",
+        "copy_email_bad": "Could you check the email address for your copy?",
+        "save_failed": "Takbull didn't save the changes just now. Could you try again in a moment?",
+        "thumb_from": "Where the sender name shows in the email",
+        "thumb_subject": "Where the subject shows in the email",
+        "thumb_message": "Where the message shows in the email",
+        "thumb_top": "Where these details show on the receipt"
+      }
     },
     "ypay": {
       "save": "Save YPay details",
@@ -4731,12 +4812,12 @@
     },
     "tax": {
       "title": "Class pricing",
-      "description": "How prices are stored and charged in Manage Studio.",
-      "what_we_do_title": "What Manage Studio does",
+      "description": "How prices are stored and charged in OpalSwift.",
+      "what_we_do_title": "What OpalSwift does",
       "what_we_do_charge": "Charges families the price you enter on each class.",
       "what_we_do_store": "Stores one amount per class — the checkout total.",
       "what_we_do_display": "Shows that same amount in the catalogue, enrolment, and payment flow.",
-      "what_we_dont_title": "What Manage Studio does not do",
+      "what_we_dont_title": "What OpalSwift does not do",
       "what_we_dont_calculate": "Calculate or add VAT at checkout.",
       "what_we_dont_incl_excl": "Offer separate “incl. VAT” or “excl. VAT” price modes — always enter the amount families pay.",
       "what_we_dont_documents": "Issue tax invoices or receipts — your payment and invoicing provider handles that.",
@@ -5208,6 +5289,26 @@
     },
     "contents": {
       "title": "Everything in Settings ({{count}} tabs)"
+    },
+    "setup_offer": {
+      "title": "Set-up offer",
+      "intro": "As one of our first paying studios, you can have set-up for {{price}} instead of {{full}}.",
+      "package": "It's a 1-hour live session where we import your client list together and show you how to apply for card payments, plus 30 days of email support (answers within 2 working days).",
+      "until": "The offer is open until {{date}}.",
+      "pay": "Pay {{price}} with card •••• {{last4}}",
+      "decline": "No thanks",
+      "paid": "Paid. We'll email you to arrange your session.",
+      "declined": "Thanks for letting us know. The offer is closed.",
+      "managed_question": "Did you manage on your own?",
+      "yes": "Yes",
+      "no": "No",
+      "answer_thanks": "Thanks.",
+      "closed": "This offer has ended.",
+      "none": "There's no set-up offer for your studio.",
+      "refund": "Your set-up costs {{price}} instead of {{full}}. We're refunding {{amount}} to the card you paid with. We'll email you to arrange your session.",
+      "card_declined": "The card was declined. Nothing was charged. You can try again.",
+      "unclear": "We couldn't confirm the payment. You won't be charged twice. We'll check it and email you.",
+      "failed": "That didn't work. Try again."
     }
   },
   "accessibility": {
@@ -5823,6 +5924,22 @@
     "keeps_working": "Your site keeps working as usual.",
     "update_card": "Update your card",
     "dismiss": "Close"
+  },
+  "trial_banner": {
+    "days_left_one": "Free trial: 1 day left.",
+    "days_left_other": "Free trial: {{count}} days left.",
+    "ends_on": "Your free trial ends on {{date}}.",
+    "choose": "Choose a plan",
+    "dismiss": "Close"
+  },
+  "trial_ended": {
+    "title": "Your free trial has ended",
+    "body": "Choose a plan to open your admin pages again. Nothing has been deleted.",
+    "bookings_open": "Your clients can still book online until {{date}}. After that, new bookings pause until you choose a plan. Links to pay money already owed keep working.",
+    "bookings_closed": "New online bookings are paused until you choose a plan. Links to pay money already owed keep working.",
+    "download": "Download your data",
+    "download_hint": "All your records as spreadsheets, in one .zip file.",
+    "download_failed": "Couldn't prepare the download. Try again."
   },
   "attendance": {
     "register": {
@@ -6527,8 +6644,8 @@
       "change_way": "Choose a different way"
     },
     "errors": {
-      "proof_not_image": "Please choose a picture (PNG, JPEG or WebP).",
-      "proof_too_big": "This picture is too big. Please choose one under 5 MB.",
+      "proof_not_image": "We couldn't open this picture. Could you send a screenshot of the payment instead?",
+      "proof_too_big": "This picture is too big to send, even made smaller. Could you send a screenshot of the payment instead?",
       "already_paid": "The studio has already recorded this payment.",
       "server_error": "Something went wrong. Please try again."
     },
@@ -7083,6 +7200,14 @@
       "saved_sheets": {
         "title": "Your spreadsheets are kept for re-use",
         "body": "Every sheet you import is kept privately for 30 days. Import it again, replace it or delete it from the import page."
+      },
+      "magic_import": {
+        "title": "Import all your sheets in one place",
+        "body": "One file, any tabs: we sort clients and money for you, bring clients in first and only ask when we're not sure."
+      },
+      "takbull_receipts": {
+        "title": "Your receipts, your way",
+        "body": "On Takbull, set the note on every receipt and the email that goes with it, all prefilled, with steps for adding your logo."
       }
     }
   },
@@ -7514,7 +7639,8 @@
     "all_done": "All your tabs are in",
     "all_done_hint": "Anything that still needs a detail is under Still to do below, whenever suits you.",
     "history_clients": "Past client imports",
-    "history_money": "Past money imports"
+    "history_money": "Past money imports",
+    "use_one_page": "Clients and payments in one file, or several tabs? Use the Import page"
   },
   "import_button": {
     "label": "Import"
@@ -7595,5 +7721,19 @@
       "guardian": "Guardian",
       "member": "Family member"
     }
+  },
+  "payment_successful": {
+    "title": "Payment successful",
+    "paid_now": "Thank you! Your payment has gone through.",
+    "paid_on": "Paid on {{date}}. Thank you!",
+    "what": "Paid for",
+    "amount": "Amount",
+    "checking_title": "Checking your payment…",
+    "checking_sub": "This can take up to a minute. Please keep this page open."
+  },
+  "payment_not_through": {
+    "title": "That didn't go through",
+    "sub": "Please try again. You can use the same card or a different one.",
+    "try_again": "Try again"
   }
 }

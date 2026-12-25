@@ -264,6 +264,42 @@
     "intro": "We received your payment of {amount}. Thank you!",
     "no_link": "The document is available in your client portal."
   },
+  "payment_document_admin": {
+    "subject_client": "Payment received: {amount} from {client}",
+    "subject": "Payment received: {amount}",
+    "intro_client_what": "You've received {amount} from {client} for {what}.",
+    "intro_client": "You've received {amount} from {client}.",
+    "intro_what": "You've received {amount} for {what}.",
+    "intro": "You've received a payment of {amount}.",
+    "number_receipt": "Receipt number: {number}",
+    "number_invoice_receipt": "Invoice-receipt number: {number}",
+    "number_document": "Document number: {number}",
+    "see_payment": "See the payment",
+    "open_receipt": "Open the receipt",
+    "open_invoice_receipt": "Open the invoice-receipt",
+    "open_document": "Open the document"
+  },
+  "payment_document_missing": {
+    "subject_receipt": "This payment has no receipt yet",
+    "subject_invoice_receipt": "This payment has no invoice-receipt yet",
+    "subject_document": "This payment has no document yet",
+    "line_receipt": "We haven't received a receipt for it yet, so your client may not have one. Could you have a look?",
+    "line_invoice_receipt": "We haven't received an invoice-receipt for it yet, so your client may not have one. Could you have a look?",
+    "line_document": "We haven't received a document for it yet, so your client may not have one. Could you have a look?"
+  },
+  "studio_copy": {
+    "sent_subject": "Copy: {subject}",
+    "sent_body": "Your copy: this automatic email was sent to {email}.",
+    "failed_subject": "NOT SENT: {subject}",
+    "failed_body": "This automatic email could NOT be sent to {email}. Please contact them yourself.\nReason: {reason}",
+    "link_hidden": "[their own signing link]"
+  },
+  "class_emails_not_sent": {
+    "subject_one": "NOT SENT: 1 automatic class email today",
+    "subject_other": "NOT SENT: {count} automatic class emails today",
+    "body_one": "1 automatic class email (reminders, trial or enrol emails) could not be sent this morning. See Notifications in OpalSwift for who did not get one, and contact them yourself if needed.",
+    "body_other": "{count} automatic class emails (reminders, trial or enrol emails) could not be sent this morning. See Notifications in OpalSwift for who did not get one, and contact them yourself if needed."
+  },
   "card_link": {
     "subject": "Add a card for monthly payments — {cls}",
     "intro": "To pay for {student}'s {cls} by card each month, pay for {month} here. Your card will be saved and the following months will be charged to it automatically.",

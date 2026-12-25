@@ -92,6 +92,13 @@ export const RELEASES = [
     { id: 'ask_about_your_studio', liveOn: '2026-12-24' },
     // Every uploaded import sheet kept 30 days for Import again / Replace (owner, 24 Dec 2026).
     { id: 'saved_sheets', liveOn: '2026-12-24' },
+    // One Import page for every sheet (owner, 24 Dec 2026): every Import button opens it; the old
+    // import pages stay.
+    { id: 'magic_import', liveOn: '2026-12-24' },
+    // "Your receipts" for studios on Takbull: receipt note and email texts, logo steps (owner, 24 Dec
+    // 2026). Nothing studios rely on changes: Takbull settings change only when the studio presses Save.
+    // Waits for the first real Save on HQ: saving to Takbull with a studio's own keys isn't proven yet.
+    { id: 'takbull_receipts', liveOn: '2026-12-24', awaitingProof: true },
 ];
 /** OpalSwift's own studio always gets new features early (owner, 16 Dec 2026). */
 export const ALWAYS_EARLY_SUBDOMAINS = new Set(['hq']);
@@ -107,9 +114,19 @@ export function monthlyArrival(liveOn) {
 export function arrivalFor(release, early) {
     return early || release.gated === false ? release.liveOn : monthlyArrival(release.liveOn);
 }
-/** True when the studio has the feature today. Dates compare as text (YYYY-MM-DD). */
-export function isReleasedFor(release, today, early) {
+/**
+ * True when the studio has the feature today. Dates compare as text (YYYY-MM-DD).
+ * `ownStudio`: OpalSwift's own studio or the dev website, the only places a feature still
+ * awaiting proof shows.
+ */
+export function isReleasedFor(release, today, early, ownStudio = false) {
+    if (release.awaitingProof)
+        return ownStudio;
     return today >= arrivalFor(release, early);
+}
+/** "What's new" mentions a feature only once it has been seen working. */
+export function isAnnounced(release) {
+    return release.awaitingProof !== true;
 }
 /** True when the release with this id has reached the studio today (false for an unknown id). */
 export function isReleaseIdFor(id, today, early, releases = RELEASES) {

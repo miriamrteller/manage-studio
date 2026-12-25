@@ -36,6 +36,7 @@
       "record_legal_acceptance",
       "release_scheduling_hold",
       "studio_offers_coupons",
+      "studio_taking_new_bookings",
       "tenant_early_features"
     ]
   },
@@ -130,6 +131,8 @@
       "match_payment_screenshot",
       "my_login_has_password",
       "my_studio_subscription",
+      "name_client_import_batch",
+      "name_finance_import_batch",
       "pay_through_engagement_id",
       "pick_active_consent_template",
       "place_shop_order",
@@ -182,6 +185,9 @@
       "set_consent_template_lawyer_reviewed",
       "set_feature_optout",
       "set_imported_income_client",
+      "set_my_plan_cancelled",
+      "set_my_plan_interval",
+      "my_setup_offer",
       "set_own_monthly_price",
       "set_platform_charging",
       "set_platform_child_package",
@@ -200,6 +206,7 @@
     "$comment": "service_role (Edge Functions), cron and other definer functions only; triggers.",
     "functions": [
       "accept_quote",
+      "activate_studio_on_plan",
       "advance_job_statuses",
       "apply_class_coupon",
       "apply_class_discounts",
@@ -259,6 +266,7 @@
       "save_job_photo_shop_smugmug_check",
       "save_opened_takbull_account",
       "save_studio_card_token",
+      "assign_setup_offers",
       "save_tenant_google_credentials",
       "save_tenant_smugmug_access_token",
       "set_tenant_smugmug_oauth_pending",

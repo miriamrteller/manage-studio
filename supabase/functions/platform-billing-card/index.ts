@@ -2,12 +2,25 @@ import { handleOptions, jsonResponse } from "../_shared/edge-runtime/cors.ts";
 import { createServiceClient, requireAuthUser } from "../_shared/edge-runtime/supabase.ts";
 import { withMonitoring } from "../_shared/monitoring.ts";
 import { startPlatformCardSetup } from "../_shared/payments/takbull/platform-billing.ts";
+import { startPlatformCardCheck } from "../_shared/payments/takbull/platform-card-check.ts";
 import { tenantBaseUrlFor } from "../_shared/tenant-url.ts";
+import {
+  acceptSetupOffer,
+  buySetupLater,
+  declineSetupOffer,
+  paySetupOffer,
+} from "../_shared/payments/takbull/platform-setup-offer.ts";
+import { setupOfferDeps } from "../_shared/payments/takbull/platform-setup-offer-send.ts";
 
 /**
- * OpalSwift's own billing, step B2 (dev website only): a studio admin adds a card for their
- * OpalSwift plan. Opens a Takbull page of OpalSwift's own account; the first month's charge
- * saves the card (platform-billing-ipn confirms it with Takbull). Answers { url } to open.
+ * OpalSwift's own billing, step B2: a studio admin pays for the OpalSwift plan they chose,
+ * { interval: "month" | "year", with_setup?: boolean }. Opens a Takbull page of OpalSwift's own
+ * account; the first payment saves the card (platform-billing-ipn confirms it with Takbull).
+ * { action: "change_card" } instead opens a ₪1 check for a new card, refunded at once
+ * (platform-card-check.ts). Answers { url } to open.
+ * Set-up (platform-setup-offer.ts): { action: "buy_setup" } adds set-up later on the saved card;
+ * { action: "setup_offer", answer: "accept" | "decline" | "pay", managed_alone?: boolean }
+ * answers the set-up offer.
  * Without OpalSwift's keys saved (the live site, until billing launches) it answers not_set_up.
  */
 Deno.serve(withMonitoring("platform-billing-card", async (req) => {
@@ -29,10 +42,47 @@ Deno.serve(withMonitoring("platform-billing-card", async (req) => {
     return jsonResponse({ error: "tenant_admin role required" }, 403);
   }
 
+  const body = await req.json().catch(() => ({})) as {
+    interval?: unknown;
+    with_setup?: unknown;
+    action?: unknown;
+    answer?: unknown;
+    managed_alone?: unknown;
+  };
+  const interval = body.interval === "year" ? "year" : "month";
+
   const tenantId = profile.tenant_id as string;
+  if (body.action === "buy_setup") {
+    const bought = await buySetupLater(service, tenantId, setupOfferDeps(service));
+    if (bought.ok) return jsonResponse({ ok: true, status: bought.status });
+    return jsonResponse({ ok: false, code: bought.code, message: bought.message ?? null }, bought.code === "declined" ? 402 : 409);
+  }
+  if (body.action === "setup_offer") {
+    const deps = setupOfferDeps(service);
+    const managedAlone = typeof body.managed_alone === "boolean" ? body.managed_alone : null;
+    const answer = body.answer === "pay"
+      ? await paySetupOffer(service, tenantId, deps)
+      : body.answer === "decline"
+      ? await declineSetupOffer(service, tenantId, managedAlone, deps)
+      : body.answer === "accept"
+      ? await acceptSetupOffer(service, tenantId, deps)
+      : null;
+    if (!answer) return jsonResponse({ error: "answer must be accept, decline or pay" }, 400);
+    if (answer.ok) return jsonResponse({ ok: true, status: answer.status });
+    const msg = "message" in answer ? answer.message ?? null : null;
+    return jsonResponse({ ok: false, code: answer.code, message: msg }, answer.code === "declined" ? 402 : 409);
+  }
+  if (body.action === "change_card") {
+    const check = await startPlatformCardCheck(service, { tenantId, returnBaseUrl: await tenantBaseUrlFor(service, tenantId) });
+    if (check.ok) return jsonResponse({ ok: true, url: check.url, amount_agorot: check.amountAgorot });
+    const status = check.code === "no_plan" ? 409 : check.code === "not_set_up" ? 400 : 502;
+    return jsonResponse({ ok: false, code: check.code, message: check.message ?? null }, status);
+  }
   const result = await startPlatformCardSetup(service, {
     tenantId,
     returnBaseUrl: await tenantBaseUrlFor(service, tenantId),
+    interval,
+    withSetup: body.with_setup === true,
   });
   if (result.ok) return jsonResponse({ ok: true, url: result.url, amount_agorot: result.amountAgorot });
   const status = result.code === "already_paid" ? 409 : result.code === "not_set_up" ? 400 : 502;

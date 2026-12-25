@@ -23,7 +23,7 @@ import type { QuoteSummary } from '@/features/quotes/services/quoteService';
 import { friendlyError } from '@/lib/userError';
 import { formatCurrency } from '@shared/format';
 import { currencyOf } from '@shared/currency';
-import { importPath } from '@/lib/importPath';
+import { useImportPath } from '@/lib/importPath';
 
 export function JobStatusBadge({ status }: { status: JobStatus }) {
   const { t } = useTranslation();
@@ -45,6 +45,7 @@ export function JobsList() {
   // open (and the client preselected) via router state.
   const location = useLocation();
   const navigate = useNavigate();
+  const importPath = useImportPath();
   const prefill = (location.state as { newShoot?: JobCreatePrefill } | null)?.newShoot ?? null;
   const [showForm, setShowForm] = useState(prefill !== null);
   // A new prefill while already here (e.g. Ask OpalSwift's "Fill it in for me"): open the form again.

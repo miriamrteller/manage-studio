@@ -55,16 +55,10 @@ export const APP_PAGES: Record<string, AppPage> = {
     "part": "Offering image storage",
     "shared": true,
     "en": [
-     "This image is too big. Choose one under 2 MB.",
-     "Please choose a JPEG, PNG, or WebP image.",
-     "This image is too large to use. Choose a smaller one.",
-     "The class is saved, but the image didn't upload. Edit the class to try again."
+     "Please choose a JPEG, PNG, or WebP image."
     ],
     "he": [
-     "התמונה גדולה מדי. בחרו תמונה עד 2MB.",
-     "בחרו תמונת JPEG, PNG או WebP.",
-     "התמונה גדולה מדי לשימוש. בחרו תמונה קטנה יותר.",
-     "השיעור נשמר, אבל התמונה לא הועלתה. ערכו את השיעור כדי לנסות שוב."
+     "בחרו תמונת JPEG, PNG או WebP."
     ]
    }
   ]
@@ -98,6 +92,17 @@ export const APP_PAGES: Record<string, AppPage> = {
      "כדי שננסה שוב, צריך להוסיף כרטיס חדש.",
      "האתר שלך ממשיך לעבוד כרגיל.",
      "לעדכון הכרטיס"
+    ]
+   },
+   {
+    "part": "Trial banner",
+    "en": [
+     "Your free trial ends on ….",
+     "Choose a plan"
+    ],
+    "he": [
+     "תקופת הניסיון החינם שלכם נגמרת ב-….",
+     "בחירת מנוי"
     ]
    },
    {
@@ -303,6 +308,80 @@ export const APP_PAGES: Record<string, AppPage> = {
     "he": [
      "המסמכים המשפטיים שלכם עדיין טיוטות. הורים עדיין יכולים להירשם, לחתום ולשלם.",
      "המסמכים המשפטיים שלכם עדיין טיוטות. לקוחות עדיין יכולים להזמין, לחתום ולשלם."
+    ]
+   },
+   {
+    "part": "Platform plan section",
+    "shared": true,
+    "en": [
+     "Your OpalSwift plan",
+     "What you pay OpalSwift for using it. Your clients' payments are set up below.",
+     "This period is already paid.",
+     "Paying for OpalSwift plans isn't set up on this site yet.",
+     "Couldn't open the payment page. Try again.",
+     "You left the payment page without paying.",
+     "The payment didn't go through. You can try again.",
+     "Free trial until ….",
+     "How often to pay",
+     "… a month",
+     "… billed once a year",
+     "Billed every month",
+     "Add set-up: … once, for a 1-hour live session where we import your client list together and show you how to apply for card payments, plus 30 days of email supp…",
+     "Dev website: test payments of ₪1 only.",
+     "If you cancel, the plan runs to the end of the paid year, with no refund for the rest.",
+     "The card was declined. Nothing was charged. You can try again.",
+     "Set-up included: we'll email you to book your session.",
+     "Cancelled. Your plan runs until … and won't renew.",
+     "Next payment: … on ….",
+     "You have a set-up offer waiting.",
+     "See the offer",
+     "We couldn't confirm the payment. You won't be charged twice. We'll check it and email you.",
+     "Add set-up and pay … with card •••• …",
+     "Switching to yearly from your next payment on …: … a year.",
+     "Switch to yearly: … a month, billed as … once a year, from your next payment on ….",
+     "Keep monthly",
+     "Switch to yearly",
+     "Card: •••• … …",
+     "Checking your new card. It replaces the old one once the check goes through, and the ₪1 is refunded straight away.",
+     "To change the card, we'll charge the new card ₪1 to check it and refund it straight away. Your current card stays in use until the new one is saved.",
+     "Change card",
+     "Keep my plan",
+     "Cancel plan"
+    ],
+    "he": [
+     "המנוי שלך ב-OpalSwift",
+     "מה שאתם משלמים ל-OpalSwift על השימוש. התשלומים של הלקוחות שלכם מוגדרים בהמשך.",
+     "התקופה הזו כבר שולמה.",
+     "התשלום על מנויי OpalSwift עדיין לא מוגדר באתר הזה.",
+     "לא הצלחנו לפתוח את דף התשלום. כדאי לנסות שוב.",
+     "יצאתם מדף התשלום בלי לשלם.",
+     "התשלום לא עבר. אפשר לנסות שוב.",
+     "תקופת ניסיון חינם עד ….",
+     "כל כמה זמן משלמים",
+     "… לחודש",
+     "… בתשלום אחד לשנה",
+     "בתשלום כל חודש",
+     "הוספת הקמה: … חד-פעמי, לפגישה חיה של שעה שבה נייבא יחד את רשימת הלקוחות ונראה איך מגישים בקשה לסליקת אשראי, ועוד 30 ימי תמיכה במייל (תשובה תוך 2 ימי עבודה). לא…",
+     "אתר הפיתוח: תשלומי בדיקה של ₪1 בלבד.",
+     "אם תבטלו, המנוי ממשיך עד סוף השנה ששולמה, בלי החזר על היתרה.",
+     "הכרטיס נדחה. לא חויבתם. אפשר לנסות שוב.",
+     "כולל הקמה: נשלח לכם מייל לקביעת הפגישה.",
+     "המנוי בוטל. הוא פעיל עד … ולא יתחדש.",
+     "התשלום הבא: … ב-….",
+     "מחכה לכם הצעת הקמה.",
+     "להצעה",
+     "לא הצלחנו לאשר את התשלום. לא תחויבו פעמיים. נבדוק ונשלח לכם מייל.",
+     "להוסיף הקמה ולשלם … בכרטיס •••• …",
+     "עוברים למנוי שנתי מהתשלום הבא ב-…: … לשנה.",
+     "מעבר למנוי שנתי: … לחודש, … בתשלום אחד לשנה, מהתשלום הבא ב-….",
+     "להישאר במנוי חודשי",
+     "מעבר למנוי שנתי",
+     "כרטיס: •••• … …",
+     "בודקים את הכרטיס החדש. הוא יחליף את הישן כשהבדיקה תעבור, וה-₪1 יוחזר מיד.",
+     "כדי להחליף כרטיס, נחייב את הכרטיס החדש ב-₪1 לבדיקה ונחזיר את הסכום מיד. הכרטיס הנוכחי נשאר בשימוש עד שהחדש נשמר.",
+     "החלפת כרטיס",
+     "השארת המנוי",
+     "ביטול המנוי"
     ]
    },
    {
@@ -1943,16 +2022,10 @@ export const APP_PAGES: Record<string, AppPage> = {
     "part": "Offering image storage",
     "shared": true,
     "en": [
-     "This image is too big. Choose one under 2 MB.",
-     "Please choose a JPEG, PNG, or WebP image.",
-     "This image is too large to use. Choose a smaller one.",
-     "The class is saved, but the image didn't upload. Edit the class to try again."
+     "Please choose a JPEG, PNG, or WebP image."
     ],
     "he": [
-     "התמונה גדולה מדי. בחרו תמונה עד 2MB.",
-     "בחרו תמונת JPEG, PNG או WebP.",
-     "התמונה גדולה מדי לשימוש. בחרו תמונה קטנה יותר.",
-     "השיעור נשמר, אבל התמונה לא הועלתה. ערכו את השיעור כדי לנסות שוב."
+     "בחרו תמונת JPEG, PNG או WebP."
     ]
    }
   ]
@@ -2393,14 +2466,10 @@ export const APP_PAGES: Record<string, AppPage> = {
     "part": "Offering image storage",
     "shared": true,
     "en": [
-     "This image is too big. Choose one under 2 MB.",
-     "Please choose a JPEG, PNG, or WebP image.",
-     "This image is too large to use. Choose a smaller one."
+     "Please choose a JPEG, PNG, or WebP image."
     ],
     "he": [
-     "התמונה גדולה מדי. בחרו תמונה עד 2MB.",
-     "בחרו תמונת JPEG, PNG או WebP.",
-     "התמונה גדולה מדי לשימוש. בחרו תמונה קטנה יותר."
+     "בחרו תמונת JPEG, PNG או WebP."
     ]
    },
    {
@@ -3345,6 +3414,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "Import your income and expenses",
      "Bring in your own spreadsheet. OpalSwift reads the columns, matches the ones it knows, and keeps every other column under its own name.",
      "CSV or Excel (.xlsx). For a Google Sheet: File → Download → Microsoft Excel, then upload that file.",
+     "Clients and payments in one file, or several tabs? Use the Import page",
      "Income from the sheet is kept as payment history and counts in your Finance totals. To give a payment a receipt, press Send receipt next to it below. Rows that…",
      "Only upload data you are allowed to use. Names and payment details from the sheet are stored in OpalSwift for your studio only.",
      "Spreadsheet file",
@@ -3393,6 +3463,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "ייבוא ההכנסות וההוצאות שלך",
      "אפשר להעלות את הגיליון שלך. OpalSwift קורא את העמודות, מתאים את אלה שהוא מכיר, ושומר כל עמודה אחרת בשם שלה.",
      "CSV או Excel (‎.xlsx). מ-Google Sheets: קובץ ← הורדה ← Microsoft Excel, ואז להעלות את הקובץ.",
+     "לקוחות ותשלומים בקובץ אחד, או כמה לשוניות? אפשר להשתמש בדף הייבוא",
      "ההכנסות מהגיליון נשמרות כהיסטוריית תשלומים ונספרות בסיכומי הכספים. כדי להפיק קבלה על תשלום, לוחצים על \"שליחת קבלה\" לידו למטה. שורות שכבר יש להן מספר קבלה מהמער…",
      "יש להעלות רק נתונים שמותר לך להשתמש בהם. שמות ופרטי תשלום מהגיליון נשמרים ב-OpalSwift עבור הסטודיו שלך בלבד.",
      "קובץ הגיליון",
@@ -5146,16 +5217,10 @@ export const APP_PAGES: Record<string, AppPage> = {
     "part": "Offering image storage",
     "shared": true,
     "en": [
-     "This image is too big. Choose one under 2 MB.",
-     "Please choose a JPEG, PNG, or WebP image.",
-     "This image is too large to use. Choose a smaller one.",
-     "The class is saved, but the image didn't upload. Edit the class to try again."
+     "Please choose a JPEG, PNG, or WebP image."
     ],
     "he": [
-     "התמונה גדולה מדי. בחרו תמונה עד 2MB.",
-     "בחרו תמונת JPEG, PNG או WebP.",
-     "התמונה גדולה מדי לשימוש. בחרו תמונה קטנה יותר.",
-     "השיעור נשמר, אבל התמונה לא הועלתה. ערכו את השיעור כדי לנסות שוב."
+     "בחרו תמונת JPEG, PNG או WebP."
     ]
    }
   ]
@@ -7319,16 +7384,10 @@ export const APP_PAGES: Record<string, AppPage> = {
     "part": "Offering image storage",
     "shared": true,
     "en": [
-     "This image is too big. Choose one under 2 MB.",
-     "Please choose a JPEG, PNG, or WebP image.",
-     "This image is too large to use. Choose a smaller one.",
-     "The class is saved, but the image didn't upload. Edit the class to try again."
+     "Please choose a JPEG, PNG, or WebP image."
     ],
     "he": [
-     "התמונה גדולה מדי. בחרו תמונה עד 2MB.",
-     "בחרו תמונת JPEG, PNG או WebP.",
-     "התמונה גדולה מדי לשימוש. בחרו תמונה קטנה יותר.",
-     "השיעור נשמר, אבל התמונה לא הועלתה. ערכו את השיעור כדי לנסות שוב."
+     "בחרו תמונת JPEG, PNG או WebP."
     ]
    },
    {
@@ -7665,24 +7724,20 @@ export const APP_PAGES: Record<string, AppPage> = {
     "en": [
      "Secure payment",
      "Enter your card details on the secure payment page.",
-     "The payment didn’t go through. Check the details and try again.",
      "Secure card payment page",
      "Pay by card",
-     "Checking your payment…",
      "Waiting for payment confirmation… this can take a few seconds.",
-     "We haven't received confirmation yet. If you've paid, wait a moment and try again.",
-     "Try again"
+     "Try again",
+     "We haven't received confirmation yet. If you've paid, wait a moment and try again."
     ],
     "he": [
      "תשלום מאובטח",
      "מזינים את פרטי הכרטיס בעמוד התשלום המאובטח.",
-     "התשלום לא עבר. כדאי לבדוק את הפרטים ולנסות שוב.",
      "עמוד תשלום מאובטח בכרטיס",
      "תשלום בכרטיס",
-     "בודקים את התשלום…",
      "ממתינים לאישור התשלום… זה יכול לקחת כמה שניות.",
-     "עדיין לא קיבלנו אישור. אם כבר שילמתם, חכו רגע ונסו שוב.",
-     "לנסות שוב"
+     "לנסות שוב",
+     "עדיין לא קיבלנו אישור. אם כבר שילמתם, חכו רגע ונסו שוב."
     ]
    },
    {
@@ -7748,6 +7803,18 @@ export const APP_PAGES: Record<string, AppPage> = {
      "שליחת צילום מסך של התשלום",
      "תודה! הסטודיו יודע שבחרת: ….",
      "אישור: אשלם בדרך הזאת"
+    ]
+   },
+   {
+    "part": "Payment successful",
+    "shared": true,
+    "en": [
+     "That didn't go through",
+     "Please try again. You can use the same card or a different one."
+    ],
+    "he": [
+     "התשלום לא עבר",
+     "אפשר לנסות שוב, עם אותו כרטיס או עם כרטיס אחר."
     ]
    }
   ]
@@ -7978,16 +8045,10 @@ export const APP_PAGES: Record<string, AppPage> = {
     "part": "Offering image storage",
     "shared": true,
     "en": [
-     "This image is too big. Choose one under 2 MB.",
-     "Please choose a JPEG, PNG, or WebP image.",
-     "This image is too large to use. Choose a smaller one.",
-     "The class is saved, but the image didn't upload. Edit the class to try again."
+     "Please choose a JPEG, PNG, or WebP image."
     ],
     "he": [
-     "התמונה גדולה מדי. בחרו תמונה עד 2MB.",
-     "בחרו תמונת JPEG, PNG או WebP.",
-     "התמונה גדולה מדי לשימוש. בחרו תמונה קטנה יותר.",
-     "השיעור נשמר, אבל התמונה לא הועלתה. ערכו את השיעור כדי לנסות שוב."
+     "בחרו תמונת JPEG, PNG או WebP."
     ]
    }
   ]
@@ -8011,6 +8072,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "Bring in your client list. Each row becomes a client. We match your columns, check who is already here, then add the rest.",
      "To add past projects, add a \"Project\" column with the project name on each row, and a \"Project date\" column if you have the dates. Each client gets one project…",
      "CSV or Excel (.xlsx). For a Google Sheet: File → Download → Microsoft Excel, then upload that file.",
+     "Clients and payments in one file, or several tabs? Use the Import page",
      "Only upload details you are allowed to use. Names, emails and phone numbers from the sheet are stored in OpalSwift for your studio only.",
      "Nothing is emailed to your clients. A client with an email can sign in on your studio's page with that email.",
      "Spreadsheet file",
@@ -8058,6 +8120,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "אפשר להעלות את רשימת הלקוחות שלך. כל שורה הופכת ללקוח. אנחנו מתאימים את העמודות, בודקים מי כבר נמצא במערכת ומוסיפים את השאר.",
      "כדי להוסיף פרויקטים קודמים, יש להוסיף עמודה \"פרויקט\" עם שם הפרויקט בכל שורה, ועמודה \"תאריך הפרויקט\" אם יש תאריכים. כל לקוח יקבל פרויקט אחד בסטטוס „צולם”, בחביל…",
      "CSV או Excel (‎.xlsx). מ-Google Sheets: קובץ ← הורדה ← Microsoft Excel, ואז להעלות את הקובץ.",
+     "לקוחות ותשלומים בקובץ אחד, או כמה לשוניות? אפשר להשתמש בדף הייבוא",
      "יש להעלות רק פרטים שמותר לך להשתמש בהם. שמות, כתובות מייל ומספרי טלפון מהגיליון נשמרים ב-OpalSwift עבור הסטודיו שלך בלבד.",
      "לא נשלח שום מייל ללקוחות. לקוח עם כתובת מייל יכול להתחבר בדף של הסטודיו עם המייל הזה.",
      "קובץ הגיליון",
@@ -8533,16 +8596,10 @@ export const APP_PAGES: Record<string, AppPage> = {
     "part": "Offering image storage",
     "shared": true,
     "en": [
-     "This image is too big. Choose one under 2 MB.",
-     "Please choose a JPEG, PNG, or WebP image.",
-     "This image is too large to use. Choose a smaller one.",
-     "The class is saved, but the image didn't upload. Edit the class to try again."
+     "Please choose a JPEG, PNG, or WebP image."
     ],
     "he": [
-     "התמונה גדולה מדי. בחרו תמונה עד 2MB.",
-     "בחרו תמונת JPEG, PNG או WebP.",
-     "התמונה גדולה מדי לשימוש. בחרו תמונה קטנה יותר.",
-     "השיעור נשמר, אבל התמונה לא הועלתה. ערכו את השיעור כדי לנסות שוב."
+     "בחרו תמונת JPEG, PNG או WebP."
     ]
    }
   ]
@@ -8951,7 +9008,6 @@ export const APP_PAGES: Record<string, AppPage> = {
      "Get these photos",
      "Continue to payment (…)",
      "Send order (…, pay the studio)",
-     "Pay …",
      "Please choose a photo first: tap “…” under the one you’d like.",
      "Buy this photo",
      "Added ✓",
@@ -9006,7 +9062,6 @@ export const APP_PAGES: Record<string, AppPage> = {
      "קבלת התמונות האלה",
      "להמשך לתשלום (…)",
      "שליחת ההזמנה (…, תשלום לסטודיו)",
-     "תשלום …",
      "קודם בוחרים תמונה: לוחצים על \"…\" מתחת לתמונה שאהבתם.",
      "קנייה של התמונה",
      "נוסף ✓",
@@ -10415,36 +10470,77 @@ export const APP_PAGES: Record<string, AppPage> = {
     ]
    },
    {
-    "part": "Plan card testing form",
+    "part": "Platform plan section",
+    "shared": true,
     "en": [
-     "This month is already paid. Changing the card comes in a later step.",
-     "OpalSwift's own Takbull account isn't set up on this site.",
+     "Your OpalSwift plan",
+     "What you pay OpalSwift for using it. Your clients' payments are set up below.",
+     "This period is already paid.",
+     "Paying for OpalSwift plans isn't set up on this site yet.",
      "Couldn't open the payment page. Try again.",
-     "You left the payment page. No card was saved.",
-     "Checking the payment with Takbull…",
-     "The payment didn't go through, so no card was saved. You can try again.",
-     "Your OpalSwift plan: card (testing)",
-     "Dev website only. Add the card OpalSwift charges for your plan each month. Adding it takes the first month's payment (₪1 on dev), through OpalSwift's own Takbu…",
-     "Card on file: •••• … …",
-     "No card added yet.",
-     "Next charge: …",
-     "Use another card",
-     "Add a card"
+     "You left the payment page without paying.",
+     "The payment didn't go through. You can try again.",
+     "Free trial until ….",
+     "How often to pay",
+     "… a month",
+     "… billed once a year",
+     "Billed every month",
+     "Add set-up: … once, for a 1-hour live session where we import your client list together and show you how to apply for card payments, plus 30 days of email supp…",
+     "Dev website: test payments of ₪1 only.",
+     "If you cancel, the plan runs to the end of the paid year, with no refund for the rest.",
+     "The card was declined. Nothing was charged. You can try again.",
+     "Set-up included: we'll email you to book your session.",
+     "Cancelled. Your plan runs until … and won't renew.",
+     "Next payment: … on ….",
+     "You have a set-up offer waiting.",
+     "See the offer",
+     "We couldn't confirm the payment. You won't be charged twice. We'll check it and email you.",
+     "Add set-up and pay … with card •••• …",
+     "Switching to yearly from your next payment on …: … a year.",
+     "Switch to yearly: … a month, billed as … once a year, from your next payment on ….",
+     "Keep monthly",
+     "Switch to yearly",
+     "Card: •••• … …",
+     "Checking your new card. It replaces the old one once the check goes through, and the ₪1 is refunded straight away.",
+     "To change the card, we'll charge the new card ₪1 to check it and refund it straight away. Your current card stays in use until the new one is saved.",
+     "Change card",
+     "Keep my plan",
+     "Cancel plan"
     ],
     "he": [
-     "החודש הזה כבר שולם. החלפת כרטיס תגיע בשלב מאוחר יותר.",
-     "חשבון Takbull של OpalSwift לא מוגדר באתר הזה.",
+     "המנוי שלך ב-OpalSwift",
+     "מה שאתם משלמים ל-OpalSwift על השימוש. התשלומים של הלקוחות שלכם מוגדרים בהמשך.",
+     "התקופה הזו כבר שולמה.",
+     "התשלום על מנויי OpalSwift עדיין לא מוגדר באתר הזה.",
      "לא הצלחנו לפתוח את דף התשלום. כדאי לנסות שוב.",
-     "יצאת מדף התשלום. הכרטיס לא נשמר.",
-     "בודקים את התשלום מול Takbull…",
-     "התשלום לא עבר, ולכן הכרטיס לא נשמר. אפשר לנסות שוב.",
-     "המנוי שלך ב-OpalSwift: כרטיס (בדיקה)",
-     "באתר הפיתוח בלבד. כאן מוסיפים את הכרטיס ש-OpalSwift מחייבת בכל חודש על המנוי. הוספת הכרטיס גובה את התשלום של החודש הראשון (₪1 בפיתוח) דרך חשבון Takbull של Opal…",
-     "כרטיס שמור: •••• … …",
-     "עדיין לא נוסף כרטיס.",
-     "החיוב הבא: …",
-     "שימוש בכרטיס אחר",
-     "הוספת כרטיס"
+     "יצאתם מדף התשלום בלי לשלם.",
+     "התשלום לא עבר. אפשר לנסות שוב.",
+     "תקופת ניסיון חינם עד ….",
+     "כל כמה זמן משלמים",
+     "… לחודש",
+     "… בתשלום אחד לשנה",
+     "בתשלום כל חודש",
+     "הוספת הקמה: … חד-פעמי, לפגישה חיה של שעה שבה נייבא יחד את רשימת הלקוחות ונראה איך מגישים בקשה לסליקת אשראי, ועוד 30 ימי תמיכה במייל (תשובה תוך 2 ימי עבודה). לא…",
+     "אתר הפיתוח: תשלומי בדיקה של ₪1 בלבד.",
+     "אם תבטלו, המנוי ממשיך עד סוף השנה ששולמה, בלי החזר על היתרה.",
+     "הכרטיס נדחה. לא חויבתם. אפשר לנסות שוב.",
+     "כולל הקמה: נשלח לכם מייל לקביעת הפגישה.",
+     "המנוי בוטל. הוא פעיל עד … ולא יתחדש.",
+     "התשלום הבא: … ב-….",
+     "מחכה לכם הצעת הקמה.",
+     "להצעה",
+     "לא הצלחנו לאשר את התשלום. לא תחויבו פעמיים. נבדוק ונשלח לכם מייל.",
+     "להוסיף הקמה ולשלם … בכרטיס •••• …",
+     "עוברים למנוי שנתי מהתשלום הבא ב-…: … לשנה.",
+     "מעבר למנוי שנתי: … לחודש, … בתשלום אחד לשנה, מהתשלום הבא ב-….",
+     "להישאר במנוי חודשי",
+     "מעבר למנוי שנתי",
+     "כרטיס: •••• … …",
+     "בודקים את הכרטיס החדש. הוא יחליף את הישן כשהבדיקה תעבור, וה-₪1 יוחזר מיד.",
+     "כדי להחליף כרטיס, נחייב את הכרטיס החדש ב-₪1 לבדיקה ונחזיר את הסכום מיד. הכרטיס הנוכחי נשאר בשימוש עד שהחדש נשמר.",
+     "החלפת כרטיס",
+     "השארת המנוי",
+     "ביטול המנוי"
     ]
    },
    {
@@ -10972,6 +11068,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "The import didn't go through, and nothing was saved: …",
      "Import your income and expenses",
      "Bring in your own spreadsheet. OpalSwift reads the columns, matches the ones it knows, and keeps every other column under its own name.",
+     "Clients and payments in one file, or several tabs? Use the Import page",
      "Income from the sheet is kept as payment history and counts in your Finance totals. To give a payment a receipt, press Send receipt next to it below. Rows that…",
      "This sheet has names but no dates or amounts, so it looks like a client list. Would you like to import it as clients? You won't need to choose the file again.",
      "Import as clients",
@@ -11016,6 +11113,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "הייבוא לא הצליח ושום דבר לא נשמר: …",
      "ייבוא ההכנסות וההוצאות שלך",
      "אפשר להעלות את הגיליון שלך. OpalSwift קורא את העמודות, מתאים את אלה שהוא מכיר, ושומר כל עמודה אחרת בשם שלה.",
+     "לקוחות ותשלומים בקובץ אחד, או כמה לשוניות? אפשר להשתמש בדף הייבוא",
      "ההכנסות מהגיליון נשמרות כהיסטוריית תשלומים ונספרות בסיכומי הכספים. כדי להפיק קבלה על תשלום, לוחצים על \"שליחת קבלה\" לידו למטה. שורות שכבר יש להן מספר קבלה מהמער…",
      "בגיליון יש שמות אבל אין תאריכים או סכומים, כך שזו כנראה רשימת לקוחות. לייבא אותו כלקוחות? לא צריך לבחור את הקובץ שוב.",
      "ייבוא כלקוחות",
@@ -11622,36 +11720,77 @@ export const APP_PAGES: Record<string, AppPage> = {
     ]
    },
    {
-    "part": "Plan card testing form",
+    "part": "Platform plan section",
+    "shared": true,
     "en": [
-     "This month is already paid. Changing the card comes in a later step.",
-     "OpalSwift's own Takbull account isn't set up on this site.",
+     "Your OpalSwift plan",
+     "What you pay OpalSwift for using it. Your clients' payments are set up below.",
+     "This period is already paid.",
+     "Paying for OpalSwift plans isn't set up on this site yet.",
      "Couldn't open the payment page. Try again.",
-     "You left the payment page. No card was saved.",
-     "Checking the payment with Takbull…",
-     "The payment didn't go through, so no card was saved. You can try again.",
-     "Your OpalSwift plan: card (testing)",
-     "Dev website only. Add the card OpalSwift charges for your plan each month. Adding it takes the first month's payment (₪1 on dev), through OpalSwift's own Takbu…",
-     "Card on file: •••• … …",
-     "No card added yet.",
-     "Next charge: …",
-     "Use another card",
-     "Add a card"
+     "You left the payment page without paying.",
+     "The payment didn't go through. You can try again.",
+     "Free trial until ….",
+     "How often to pay",
+     "… a month",
+     "… billed once a year",
+     "Billed every month",
+     "Add set-up: … once, for a 1-hour live session where we import your client list together and show you how to apply for card payments, plus 30 days of email supp…",
+     "Dev website: test payments of ₪1 only.",
+     "If you cancel, the plan runs to the end of the paid year, with no refund for the rest.",
+     "The card was declined. Nothing was charged. You can try again.",
+     "Set-up included: we'll email you to book your session.",
+     "Cancelled. Your plan runs until … and won't renew.",
+     "Next payment: … on ….",
+     "You have a set-up offer waiting.",
+     "See the offer",
+     "We couldn't confirm the payment. You won't be charged twice. We'll check it and email you.",
+     "Add set-up and pay … with card •••• …",
+     "Switching to yearly from your next payment on …: … a year.",
+     "Switch to yearly: … a month, billed as … once a year, from your next payment on ….",
+     "Keep monthly",
+     "Switch to yearly",
+     "Card: •••• … …",
+     "Checking your new card. It replaces the old one once the check goes through, and the ₪1 is refunded straight away.",
+     "To change the card, we'll charge the new card ₪1 to check it and refund it straight away. Your current card stays in use until the new one is saved.",
+     "Change card",
+     "Keep my plan",
+     "Cancel plan"
     ],
     "he": [
-     "החודש הזה כבר שולם. החלפת כרטיס תגיע בשלב מאוחר יותר.",
-     "חשבון Takbull של OpalSwift לא מוגדר באתר הזה.",
+     "המנוי שלך ב-OpalSwift",
+     "מה שאתם משלמים ל-OpalSwift על השימוש. התשלומים של הלקוחות שלכם מוגדרים בהמשך.",
+     "התקופה הזו כבר שולמה.",
+     "התשלום על מנויי OpalSwift עדיין לא מוגדר באתר הזה.",
      "לא הצלחנו לפתוח את דף התשלום. כדאי לנסות שוב.",
-     "יצאת מדף התשלום. הכרטיס לא נשמר.",
-     "בודקים את התשלום מול Takbull…",
-     "התשלום לא עבר, ולכן הכרטיס לא נשמר. אפשר לנסות שוב.",
-     "המנוי שלך ב-OpalSwift: כרטיס (בדיקה)",
-     "באתר הפיתוח בלבד. כאן מוסיפים את הכרטיס ש-OpalSwift מחייבת בכל חודש על המנוי. הוספת הכרטיס גובה את התשלום של החודש הראשון (₪1 בפיתוח) דרך חשבון Takbull של Opal…",
-     "כרטיס שמור: •••• … …",
-     "עדיין לא נוסף כרטיס.",
-     "החיוב הבא: …",
-     "שימוש בכרטיס אחר",
-     "הוספת כרטיס"
+     "יצאתם מדף התשלום בלי לשלם.",
+     "התשלום לא עבר. אפשר לנסות שוב.",
+     "תקופת ניסיון חינם עד ….",
+     "כל כמה זמן משלמים",
+     "… לחודש",
+     "… בתשלום אחד לשנה",
+     "בתשלום כל חודש",
+     "הוספת הקמה: … חד-פעמי, לפגישה חיה של שעה שבה נייבא יחד את רשימת הלקוחות ונראה איך מגישים בקשה לסליקת אשראי, ועוד 30 ימי תמיכה במייל (תשובה תוך 2 ימי עבודה). לא…",
+     "אתר הפיתוח: תשלומי בדיקה של ₪1 בלבד.",
+     "אם תבטלו, המנוי ממשיך עד סוף השנה ששולמה, בלי החזר על היתרה.",
+     "הכרטיס נדחה. לא חויבתם. אפשר לנסות שוב.",
+     "כולל הקמה: נשלח לכם מייל לקביעת הפגישה.",
+     "המנוי בוטל. הוא פעיל עד … ולא יתחדש.",
+     "התשלום הבא: … ב-….",
+     "מחכה לכם הצעת הקמה.",
+     "להצעה",
+     "לא הצלחנו לאשר את התשלום. לא תחויבו פעמיים. נבדוק ונשלח לכם מייל.",
+     "להוסיף הקמה ולשלם … בכרטיס •••• …",
+     "עוברים למנוי שנתי מהתשלום הבא ב-…: … לשנה.",
+     "מעבר למנוי שנתי: … לחודש, … בתשלום אחד לשנה, מהתשלום הבא ב-….",
+     "להישאר במנוי חודשי",
+     "מעבר למנוי שנתי",
+     "כרטיס: •••• … …",
+     "בודקים את הכרטיס החדש. הוא יחליף את הישן כשהבדיקה תעבור, וה-₪1 יוחזר מיד.",
+     "כדי להחליף כרטיס, נחייב את הכרטיס החדש ב-₪1 לבדיקה ונחזיר את הסכום מיד. הכרטיס הנוכחי נשאר בשימוש עד שהחדש נשמר.",
+     "החלפת כרטיס",
+     "השארת המנוי",
+     "ביטול המנוי"
     ]
    },
    {
@@ -11747,6 +11886,124 @@ export const APP_PAGES: Record<string, AppPage> = {
      "פותח וואטסאפ עם הודעה על הבקשה שלך. אפשר לקרוא ולשנות אותה לפני השליחה.",
      "UPay אישרו אותי: להפעיל אשראי",
      "מוסיף תשלום באשראי לדפי התשלום של הלקוחות."
+    ]
+   }
+  ]
+ },
+ "/admin/settings/setup-offer": {
+  "kind": "admin",
+  "parts": [
+   {
+    "part": "Setup offer",
+    "en": [
+     "The card was declined. Nothing was charged. You can try again.",
+     "We couldn't confirm the payment. You won't be charged twice. We'll check it and email you.",
+     "This offer has ended.",
+     "That didn't work. Try again.",
+     "Set-up offer",
+     "There's no set-up offer for your studio.",
+     "Your set-up costs … instead of …. We're refunding … to the card you paid with. We'll email you to arrange your session.",
+     "Paid. We'll email you to arrange your session.",
+     "Thanks for letting us know. The offer is closed.",
+     "Thanks.",
+     "Did you manage on your own?",
+     "Yes",
+     "No",
+     "As one of our first paying studios, you can have set-up for … instead of ….",
+     "It's a 1-hour live session where we import your client list together and show you how to apply for card payments, plus 30 days of email support (answers within…",
+     "The offer is open until ….",
+     "Pay … with card •••• …",
+     "No thanks"
+    ],
+    "he": [
+     "הכרטיס נדחה. לא חויבתם. אפשר לנסות שוב.",
+     "לא הצלחנו לאשר את התשלום. לא תחויבו פעמיים. נבדוק ונשלח לכם מייל.",
+     "ההצעה הסתיימה.",
+     "זה לא הצליח. כדאי לנסות שוב.",
+     "הצעת הקמה",
+     "אין הצעת הקמה לעסק שלכם.",
+     "ההקמה עולה לכם … במקום …. אנחנו מחזירים … לכרטיס ששילמתם בו. נשלח לכם מייל כדי לקבוע את הפגישה.",
+     "שולם. נשלח לכם מייל כדי לקבוע את הפגישה.",
+     "תודה שעדכנתם. ההצעה נסגרה.",
+     "תודה.",
+     "הסתדרתם לבד?",
+     "כן",
+     "לא",
+     "כאחד העסקים הראשונים שמשלמים, אפשר לקבל את ההקמה ב-… במקום ….",
+     "זו פגישה חיה של שעה שבה נייבא יחד את רשימת הלקוחות ונראה איך מגישים בקשה לסליקת אשראי, ועוד 30 ימי תמיכה במייל (תשובה תוך 2 ימי עבודה).",
+     "ההצעה בתוקף עד ….",
+     "לשלם … בכרטיס •••• …",
+     "לא תודה"
+    ]
+   },
+   {
+    "part": "Platform plan section",
+    "shared": true,
+    "en": [
+     "Your OpalSwift plan",
+     "What you pay OpalSwift for using it. Your clients' payments are set up below.",
+     "This period is already paid.",
+     "Paying for OpalSwift plans isn't set up on this site yet.",
+     "Couldn't open the payment page. Try again.",
+     "You left the payment page without paying.",
+     "The payment didn't go through. You can try again.",
+     "Free trial until ….",
+     "How often to pay",
+     "… a month",
+     "… billed once a year",
+     "Billed every month",
+     "Add set-up: … once, for a 1-hour live session where we import your client list together and show you how to apply for card payments, plus 30 days of email supp…",
+     "Dev website: test payments of ₪1 only.",
+     "If you cancel, the plan runs to the end of the paid year, with no refund for the rest.",
+     "Set-up included: we'll email you to book your session.",
+     "Cancelled. Your plan runs until … and won't renew.",
+     "Next payment: … on ….",
+     "You have a set-up offer waiting.",
+     "See the offer",
+     "Add set-up and pay … with card •••• …",
+     "Switching to yearly from your next payment on …: … a year.",
+     "Switch to yearly: … a month, billed as … once a year, from your next payment on ….",
+     "Keep monthly",
+     "Switch to yearly",
+     "Card: •••• … …",
+     "Checking your new card. It replaces the old one once the check goes through, and the ₪1 is refunded straight away.",
+     "To change the card, we'll charge the new card ₪1 to check it and refund it straight away. Your current card stays in use until the new one is saved.",
+     "Change card",
+     "Keep my plan",
+     "Cancel plan"
+    ],
+    "he": [
+     "המנוי שלך ב-OpalSwift",
+     "מה שאתם משלמים ל-OpalSwift על השימוש. התשלומים של הלקוחות שלכם מוגדרים בהמשך.",
+     "התקופה הזו כבר שולמה.",
+     "התשלום על מנויי OpalSwift עדיין לא מוגדר באתר הזה.",
+     "לא הצלחנו לפתוח את דף התשלום. כדאי לנסות שוב.",
+     "יצאתם מדף התשלום בלי לשלם.",
+     "התשלום לא עבר. אפשר לנסות שוב.",
+     "תקופת ניסיון חינם עד ….",
+     "כל כמה זמן משלמים",
+     "… לחודש",
+     "… בתשלום אחד לשנה",
+     "בתשלום כל חודש",
+     "הוספת הקמה: … חד-פעמי, לפגישה חיה של שעה שבה נייבא יחד את רשימת הלקוחות ונראה איך מגישים בקשה לסליקת אשראי, ועוד 30 ימי תמיכה במייל (תשובה תוך 2 ימי עבודה). לא…",
+     "אתר הפיתוח: תשלומי בדיקה של ₪1 בלבד.",
+     "אם תבטלו, המנוי ממשיך עד סוף השנה ששולמה, בלי החזר על היתרה.",
+     "כולל הקמה: נשלח לכם מייל לקביעת הפגישה.",
+     "המנוי בוטל. הוא פעיל עד … ולא יתחדש.",
+     "התשלום הבא: … ב-….",
+     "מחכה לכם הצעת הקמה.",
+     "להצעה",
+     "להוסיף הקמה ולשלם … בכרטיס •••• …",
+     "עוברים למנוי שנתי מהתשלום הבא ב-…: … לשנה.",
+     "מעבר למנוי שנתי: … לחודש, … בתשלום אחד לשנה, מהתשלום הבא ב-….",
+     "להישאר במנוי חודשי",
+     "מעבר למנוי שנתי",
+     "כרטיס: •••• … …",
+     "בודקים את הכרטיס החדש. הוא יחליף את הישן כשהבדיקה תעבור, וה-₪1 יוחזר מיד.",
+     "כדי להחליף כרטיס, נחייב את הכרטיס החדש ב-₪1 לבדיקה ונחזיר את הסכום מיד. הכרטיס הנוכחי נשאר בשימוש עד שהחדש נשמר.",
+     "החלפת כרטיס",
+     "השארת המנוי",
+     "ביטול המנוי"
     ]
    }
   ]
@@ -11996,7 +12253,6 @@ export const APP_PAGES: Record<string, AppPage> = {
      "Get these photos",
      "Continue to payment (…)",
      "Send order (…, pay the studio)",
-     "Pay …",
      "Please choose a photo first: tap “…” under the one you’d like.",
      "Something went wrong. Please try again.",
      "Buy this photo",
@@ -12054,7 +12310,6 @@ export const APP_PAGES: Record<string, AppPage> = {
      "קבלת התמונות האלה",
      "להמשך לתשלום (…)",
      "שליחת ההזמנה (…, תשלום לסטודיו)",
-     "תשלום …",
      "קודם בוחרים תמונה: לוחצים על \"…\" מתחת לתמונה שאהבתם.",
      "משהו השתבש. נסו שוב.",
      "קנייה של התמונה",
@@ -12922,16 +13177,10 @@ export const APP_PAGES: Record<string, AppPage> = {
     "part": "Offering image storage",
     "shared": true,
     "en": [
-     "This image is too big. Choose one under 2 MB.",
-     "Please choose a JPEG, PNG, or WebP image.",
-     "This image is too large to use. Choose a smaller one.",
-     "The class is saved, but the image didn't upload. Edit the class to try again."
+     "Please choose a JPEG, PNG, or WebP image."
     ],
     "he": [
-     "התמונה גדולה מדי. בחרו תמונה עד 2MB.",
-     "בחרו תמונת JPEG, PNG או WebP.",
-     "התמונה גדולה מדי לשימוש. בחרו תמונה קטנה יותר.",
-     "השיעור נשמר, אבל התמונה לא הועלתה. ערכו את השיעור כדי לנסות שוב."
+     "בחרו תמונת JPEG, PNG או WebP."
     ]
    }
   ]
@@ -13390,7 +13639,6 @@ export const APP_PAGES: Record<string, AppPage> = {
      "Get these photos",
      "Continue to payment (…)",
      "Send order (…, pay the studio)",
-     "Pay …",
      "Please choose a photo first: tap “…” under the one you’d like.",
      "Buy this photo",
      "Added ✓",
@@ -13447,7 +13695,6 @@ export const APP_PAGES: Record<string, AppPage> = {
      "קבלת התמונות האלה",
      "להמשך לתשלום (…)",
      "שליחת ההזמנה (…, תשלום לסטודיו)",
-     "תשלום …",
      "קודם בוחרים תמונה: לוחצים על \"…\" מתחת לתמונה שאהבתם.",
      "קנייה של התמונה",
      "נוסף ✓",
@@ -14326,6 +14573,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "Change family",
      "Guardian / parent details",
      "No existing family for this email — enter guardian details below.",
+     "Please fill in your child's name and date of birth first.",
      "Student details",
      "Date of Birth"
     ],
@@ -14337,6 +14585,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "החלף משפחה",
      "פרטי הורה / אפוטרופוס",
      "לא נמצאה משפחה עם הכתובת הזו. הזינו את פרטי ההורה למטה.",
+     "נא למלא קודם את שם הילד/ה ואת תאריך הלידה.",
      "פרטי תלמיד",
      "תאריך לידה"
     ]
@@ -14515,6 +14764,18 @@ export const APP_PAGES: Record<string, AppPage> = {
     ]
    },
    {
+    "part": "Payment successful",
+    "shared": true,
+    "en": [
+     "That didn't go through",
+     "Please try again. You can use the same card or a different one."
+    ],
+    "he": [
+     "התשלום לא עבר",
+     "אפשר לנסות שוב, עם אותו כרטיס או עם כרטיס אחר."
+    ]
+   },
+   {
     "part": "Waiver step",
     "shared": true,
     "en": [
@@ -14643,11 +14904,21 @@ export const APP_PAGES: Record<string, AppPage> = {
     "part": "Guest existing account prompt",
     "en": [
      "We found an account with this email. Sign in to select your children and continue enrolment.",
-     "Sign in"
+     "Sign in",
+     "Sent. Please check your email.",
+     "If … is the address we have for you, a link is on its way. Tap it to go straight to your payment. It can take a minute or two.",
+     "Welcome back! You've signed up with us before. We can email you a link that opens your payment straight away, with nothing to fill in again.",
+     "Sorry, we couldn't send it just now. Could you try again?",
+     "Email me my payment link"
     ],
     "he": [
      "מצאנו חשבון עם כתובת דוא\"ל זו. התחברו כדי לבחור את ילדיכם ולהמשיך בהרשמה.",
-     "התחברות"
+     "התחברות",
+     "נשלח. כדאי לבדוק את המייל.",
+     "אם … היא הכתובת שיש לנו, הקישור כבר בדרך. לחיצה עליו תוביל ישר לתשלום. זה יכול לקחת דקה או שתיים.",
+     "טוב לראות אתכם שוב! כבר נרשמתם אצלנו בעבר. נשלח לכם במייל קישור שפותח ישר את התשלום, בלי למלא שום דבר מחדש.",
+     "מצטערים, לא הצלחנו לשלוח כרגע. אפשר לנסות שוב?",
+     "שלחו לי קישור לתשלום"
     ]
    },
    {
@@ -14788,16 +15059,10 @@ export const APP_PAGES: Record<string, AppPage> = {
     "part": "Offering image storage",
     "shared": true,
     "en": [
-     "This image is too big. Choose one under 2 MB.",
-     "Please choose a JPEG, PNG, or WebP image.",
-     "This image is too large to use. Choose a smaller one.",
-     "The class is saved, but the image didn't upload. Edit the class to try again."
+     "Please choose a JPEG, PNG, or WebP image."
     ],
     "he": [
-     "התמונה גדולה מדי. בחרו תמונה עד 2MB.",
-     "בחרו תמונת JPEG, PNG או WebP.",
-     "התמונה גדולה מדי לשימוש. בחרו תמונה קטנה יותר.",
-     "השיעור נשמר, אבל התמונה לא הועלתה. ערכו את השיעור כדי לנסות שוב."
+     "בחרו תמונת JPEG, PNG או WebP."
     ]
    },
    {
@@ -14816,24 +15081,20 @@ export const APP_PAGES: Record<string, AppPage> = {
     "en": [
      "Secure payment",
      "Enter your card details on the secure payment page.",
-     "The payment didn’t go through. Check the details and try again.",
      "Secure card payment page",
      "Pay by card",
-     "Checking your payment…",
      "Waiting for payment confirmation… this can take a few seconds.",
-     "We haven't received confirmation yet. If you've paid, wait a moment and try again.",
-     "Try again"
+     "Try again",
+     "We haven't received confirmation yet. If you've paid, wait a moment and try again."
     ],
     "he": [
      "תשלום מאובטח",
      "מזינים את פרטי הכרטיס בעמוד התשלום המאובטח.",
-     "התשלום לא עבר. כדאי לבדוק את הפרטים ולנסות שוב.",
      "עמוד תשלום מאובטח בכרטיס",
      "תשלום בכרטיס",
-     "בודקים את התשלום…",
      "ממתינים לאישור התשלום… זה יכול לקחת כמה שניות.",
-     "עדיין לא קיבלנו אישור. אם כבר שילמתם, חכו רגע ונסו שוב.",
-     "לנסות שוב"
+     "לנסות שוב",
+     "עדיין לא קיבלנו אישור. אם כבר שילמתם, חכו רגע ונסו שוב."
     ]
    },
    {
@@ -15122,15 +15383,15 @@ export const APP_PAGES: Record<string, AppPage> = {
     "part": "Enrolment payment success",
     "en": [
      "Appointment at …",
-     "Payment complete",
-     "Your appointment is confirmed. Thank you!",
-     "This enrolment has already been paid. Thank you!"
+     "You're all set",
+     "Your appointment is confirmed.",
+     "Your place is confirmed. Thank you!"
     ],
     "he": [
      "פגישה ב-…",
-     "התשלום הושלם",
-     "הפגישה שלך אושרה. תודה!",
-     "ההרשמה כבר שולמה. תודה!"
+     "הכול מוכן",
+     "הפגישה שלך אושרה.",
+     "המקום שלך שמור. תודה!"
     ]
    },
    {
@@ -15344,6 +15605,18 @@ export const APP_PAGES: Record<string, AppPage> = {
     ]
    },
    {
+    "part": "Payment successful",
+    "shared": true,
+    "en": [
+     "That didn't go through",
+     "Please try again. You can use the same card or a different one."
+    ],
+    "he": [
+     "התשלום לא עבר",
+     "אפשר לנסות שוב, עם אותו כרטיס או עם כרטיס אחר."
+    ]
+   },
+   {
     "part": "Terms tick",
     "shared": true,
     "en": [
@@ -15456,24 +15729,20 @@ export const APP_PAGES: Record<string, AppPage> = {
     "en": [
      "Secure payment",
      "Enter your card details on the secure payment page.",
-     "The payment didn’t go through. Check the details and try again.",
      "Secure card payment page",
      "Pay by card",
-     "Checking your payment…",
      "Waiting for payment confirmation… this can take a few seconds.",
-     "We haven't received confirmation yet. If you've paid, wait a moment and try again.",
-     "Try again"
+     "Try again",
+     "We haven't received confirmation yet. If you've paid, wait a moment and try again."
     ],
     "he": [
      "תשלום מאובטח",
      "מזינים את פרטי הכרטיס בעמוד התשלום המאובטח.",
-     "התשלום לא עבר. כדאי לבדוק את הפרטים ולנסות שוב.",
      "עמוד תשלום מאובטח בכרטיס",
      "תשלום בכרטיס",
-     "בודקים את התשלום…",
      "ממתינים לאישור התשלום… זה יכול לקחת כמה שניות.",
-     "עדיין לא קיבלנו אישור. אם כבר שילמתם, חכו רגע ונסו שוב.",
-     "לנסות שוב"
+     "לנסות שוב",
+     "עדיין לא קיבלנו אישור. אם כבר שילמתם, חכו רגע ונסו שוב."
     ]
    },
    {
@@ -15575,18 +15844,14 @@ export const APP_PAGES: Record<string, AppPage> = {
     "part": "Enrol return page",
     "en": [
      "Complete payment",
-     "Waiting for payment confirmation… this can take a few seconds.",
      "We haven't received confirmation yet. If you've paid, wait a moment and check again.",
      "Check again",
-     "The payment didn't go through.",
      "Try again"
     ],
     "he": [
      "השלמת תשלום",
-     "ממתינים לאישור התשלום… זה יכול לקחת כמה שניות.",
      "עדיין לא קיבלנו אישור. אם כבר שילמתם, חכו רגע ובדקו שוב.",
      "לבדוק שוב",
-     "התשלום לא עבר.",
      "לנסות שוב"
     ]
    },
@@ -15594,15 +15859,27 @@ export const APP_PAGES: Record<string, AppPage> = {
     "part": "Enrolment payment success",
     "en": [
      "Appointment at …",
-     "Payment complete",
-     "Your appointment is confirmed. Thank you!",
-     "This enrolment has already been paid. Thank you!"
+     "You're all set",
+     "Your appointment is confirmed.",
+     "Your place is confirmed. Thank you!"
     ],
     "he": [
      "פגישה ב-…",
-     "התשלום הושלם",
-     "הפגישה שלך אושרה. תודה!",
-     "ההרשמה כבר שולמה. תודה!"
+     "הכול מוכן",
+     "הפגישה שלך אושרה.",
+     "המקום שלך שמור. תודה!"
+    ]
+   },
+   {
+    "part": "Payment successful",
+    "shared": true,
+    "en": [
+     "That didn't go through",
+     "Please try again. You can use the same card or a different one."
+    ],
+    "he": [
+     "התשלום לא עבר",
+     "אפשר לנסות שוב, עם אותו כרטיס או עם כרטיס אחר."
     ]
    },
    {
@@ -16117,14 +16394,13 @@ export const APP_PAGES: Record<string, AppPage> = {
     "part": "Public pay request",
     "en": [
      "The payment page didn't open. Please try again.",
+     "Sign the contract",
+     "now or later, whichever suits you",
      "Price",
      "Was due …",
      "Due …",
      "Booking …",
-     "Thank you. This payment was received. Your receipt or invoice is on its way by email.",
-     "Confirming your payment…",
      "Your payment is being processed. You will get your receipt or invoice by email.",
-     "The payment did not go through. You can try again.",
      "This booking was cancelled.",
      "This payment request is no longer open.",
      "… does not take card payments online for this request. Please pay … directly, by bank transfer or as agreed.",
@@ -16132,20 +16408,17 @@ export const APP_PAGES: Record<string, AppPage> = {
      "terms",
      "Pay now",
      "Pay with Bit",
-     "A receipt or invoice for this payment is issued automatically and emailed to you.",
-     "Sign the contract",
-     "now or later, whichever suits you"
+     "A receipt or invoice for this payment is issued automatically and emailed to you."
     ],
     "he": [
      "דף התשלום לא נפתח. נסו שוב.",
+     "לחתימה על החוזה",
+     "עכשיו או אחר כך, מה שנוח",
      "מחיר",
      "מועד התשלום היה …",
      "לתשלום עד …",
      "הזמנה …",
-     "תודה, התשלום התקבל. הקבלה או החשבונית בדרך אליך במייל.",
-     "מאמתים את התשלום…",
      "התשלום בטיפול. הקבלה או החשבונית יישלחו אליך במייל.",
-     "התשלום לא עבר. אפשר לנסות שוב.",
      "ההזמנה בוטלה.",
      "בקשת התשלום הזו כבר אינה פתוחה.",
      "… לא גובה תשלום בכרטיס אונליין עבור הבקשה הזו. אנא שלמו ישירות ל…, בהעברה בנקאית או כפי שסוכם.",
@@ -16153,9 +16426,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "תנאים",
      "לתשלום",
      "תשלום בביט",
-     "קבלה או חשבונית על התשלום מופקת אוטומטית ונשלחת אליך במייל.",
-     "לחתימה על החוזה",
-     "עכשיו או אחר כך, מה שנוח"
+     "קבלה או חשבונית על התשלום מופקת אוטומטית ונשלחת אליך במייל."
     ]
    },
    {
@@ -16177,6 +16448,18 @@ export const APP_PAGES: Record<string, AppPage> = {
     "he": [
      "חזרה לחשבון שלי",
      "כניסה לחשבון שלי"
+    ]
+   },
+   {
+    "part": "Payment successful",
+    "shared": true,
+    "en": [
+     "That didn't go through",
+     "Please try again. You can use the same card or a different one."
+    ],
+    "he": [
+     "התשלום לא עבר",
+     "אפשר לנסות שוב, עם אותו כרטיס או עם כרטיס אחר."
     ]
    },
    {
@@ -16455,7 +16738,6 @@ export const APP_PAGES: Record<string, AppPage> = {
      "Get these photos",
      "Continue to payment (…)",
      "Send order (…, pay the studio)",
-     "Pay …",
      "Please choose a photo first: tap “…” under the one you’d like.",
      "Something went wrong. Please try again.",
      "Buy this photo",
@@ -16513,7 +16795,6 @@ export const APP_PAGES: Record<string, AppPage> = {
      "קבלת התמונות האלה",
      "להמשך לתשלום (…)",
      "שליחת ההזמנה (…, תשלום לסטודיו)",
-     "תשלום …",
      "קודם בוחרים תמונה: לוחצים על \"…\" מתחת לתמונה שאהבתם.",
      "משהו השתבש. נסו שוב.",
      "קנייה של התמונה",

@@ -1,6 +1,7 @@
 import { supabase } from '@/lib/supabase';
 import type { PhotoProduct } from '@shared/index';
 import type { PhotoOrderStatus } from './photoShopService';
+import { preparePaymentScreenshot } from '@/lib/paymentScreenshot';
 import { PROOF_MAX_BYTES, isProofImageType, type PayDirectMethod, type PayDirectWay } from '@shared/paymentMethods';
 
 /** What the client sees of a shoot's photo shop (get_client_photo_shop). No gallery id. */
@@ -191,7 +192,7 @@ export class ClientPhotoShopService {
   }
 
   /**
-   * The client's payment screenshot for a Bit / bank transfer order (images up to 5 MB).
+   * The client's payment screenshot for a Bit / bank transfer order (shrunk to fit 5 MB first).
    * Saved on the order and emailed to the studio. Never changes the order.
    */
   /** The way the client picked on the payment page (cash / cheque: no screenshot needed). */
@@ -202,7 +203,8 @@ export class ClientPhotoShopService {
     if (error) throw new ClientPhotoShopError((await errorCode(error)) ?? 'server_error');
   }
 
-  static async sendProof(ref: PhotoOrderRef, file: File, method?: PayDirectMethod): Promise<void> {
+  static async sendProof(ref: PhotoOrderRef, picked: File, method?: PayDirectMethod): Promise<void> {
+    const file = await preparePaymentScreenshot(picked);
     if (!isProofImageType(file.type)) throw new ClientPhotoShopError('proof_not_image');
     if (file.size > PROOF_MAX_BYTES) throw new ClientPhotoShopError('proof_too_big');
     const image = await fileToBase64(file);

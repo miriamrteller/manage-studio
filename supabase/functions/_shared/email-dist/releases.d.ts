@@ -33,6 +33,13 @@ export interface Release {
     gated?: boolean;
     /** The studio idea (studio_feedback.id) this feature was built from. */
     idea?: string;
+    /**
+     * Built, but not yet seen working for real (owner rule 21 Dec 2026: nothing is claimed until
+     * it is finished and works). Only OpalSwift's own studio (and the dev website) gets it, so the
+     * owner can try it, and "What's new" doesn't mention it. Take the flag off, and set `liveOn`
+     * to that day, once it has worked.
+     */
+    awaitingProof?: boolean;
 }
 export declare const RELEASES: readonly Release[];
 /** OpalSwift's own studio always gets new features early (owner, 16 Dec 2026). */
@@ -41,8 +48,14 @@ export declare const ALWAYS_EARLY_SUBDOMAINS: ReadonlySet<string>;
 export declare function monthlyArrival(liveOn: string): string;
 /** The day this studio gets the feature. */
 export declare function arrivalFor(release: Release, early: boolean): string;
-/** True when the studio has the feature today. Dates compare as text (YYYY-MM-DD). */
-export declare function isReleasedFor(release: Release, today: string, early: boolean): boolean;
+/**
+ * True when the studio has the feature today. Dates compare as text (YYYY-MM-DD).
+ * `ownStudio`: OpalSwift's own studio or the dev website, the only places a feature still
+ * awaiting proof shows.
+ */
+export declare function isReleasedFor(release: Release, today: string, early: boolean, ownStudio?: boolean): boolean;
+/** "What's new" mentions a feature only once it has been seen working. */
+export declare function isAnnounced(release: Release): boolean;
 /** True when the release with this id has reached the studio today (false for an unknown id). */
 export declare function isReleaseIdFor(id: string, today: string, early: boolean, releases?: readonly Release[]): boolean;
 //# sourceMappingURL=releases.d.ts.map

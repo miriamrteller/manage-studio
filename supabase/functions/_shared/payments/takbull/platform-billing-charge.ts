@@ -3,26 +3,27 @@ import { TakbullApiError, type TakbullApi, type TakbullChargeTokenRequest } from
 import { takbullApiForPlatform } from "./index.ts";
 import {
   loadStudioPayer,
-  nextMonth,
   PLATFORM_ORDER_PREFIX,
-  PLATFORM_TEST_AMOUNT_AGOROT,
   platformBillingIpnUrl,
   type StudioPayer,
 } from "./platform-billing.ts";
 import { studioDate } from "../../email-dist/studioTime.js";
+import { isLivePrice, monthOfDay, nextPaymentDay, planPaymentAgorot, type PlanInterval } from "../../email-dist/platformPlan.js";
 import type { Language } from "../../email-dist/i18n/languages.js";
 
 /**
- * OpalSwift's own billing of studios, step B3 (docs/plans/TAKBULL-INTEGRATION.md): the monthly
- * charge on each studio's saved card, with ChargeToken on OpalSwift's own Takbull account.
+ * OpalSwift's own billing of studios, step B3 (docs/plans/TAKBULL-INTEGRATION.md): the plan's
+ * charge on each studio's saved card, with ChargeToken on OpalSwift's own Takbull account:
+ * monthly or yearly (owner, 23 Dec 2026), on the day the paid period started.
  *
  * - Due: a saved card and a next charge date of today or earlier. Retries after a decline on
  *   days 3 and 7 from that date, then no more until the studio adds a new card. The studio
  *   keeps working (owner decision: banner only).
- * - Never two charges for one month: a month with a successful charge is not charged again,
+ * - Never two charges for one period: a period with a successful charge is not charged again,
  *   and a charge whose answer we didn't get (network, timeout) stays pending and blocks that
  *   month until it is checked, rather than risk a second charge.
  * - Founders pay nothing before 2027-01-01; nobody is charged before their free_until date.
+ * - A studio that cancelled is not charged again (its plan runs to the end of the paid period).
  * - Only when the platform owner has switched charging on (platform_billing_settings).
  * - Success is ChargeToken's own answer (internalCode 0, order not failed). ChargeToken gives
  *   Takbull's order number, not a transaction number, so there is nothing for GetTransaction.
@@ -32,8 +33,8 @@ import type { Language } from "../../email-dist/i18n/languages.js";
 export const RETRY_DAYS = [0, 3, 7] as const;
 /** Founders are free until the end of 2026 (owner decision). */
 export const FOUNDER_FREE_UNTIL = "2027-01-01";
-/** Takbull order statuses that mean the charge did not happen (failed, cancelled, removed, abandoned). */
-const FAILED_ORDER_STATUSES = new Set([1, 5, 7, 9]);
+/** ChargeToken order statuses that mean nothing was charged: Failed, Cancelled, Removed, Abandoned. */
+export const FAILED_ORDER_STATUSES = new Set([1, 5, 7, 9]);
 
 export interface DueSubscription {
   tenant_id: string;
@@ -42,6 +43,10 @@ export interface DueSubscription {
   free_until: string | null;
   next_charge_on: string | null;
   failed_attempts: number | null;
+  billing_interval?: PlanInterval | null;
+  /** "Switch to yearly" (or back): applies from this payment on. */
+  pending_interval?: PlanInterval | null;
+  cancel_at_period_end?: boolean | null;
 }
 
 /** Pure: "YYYY-MM-DD" plus n days. */
@@ -49,11 +54,6 @@ export function addDays(date: string, n: number): string {
   const d = new Date(`${date}T00:00:00Z`);
   d.setUTCDate(d.getUTCDate() + n);
   return d.toISOString().slice(0, 10);
-}
-
-/** Pure: the first of the month a date falls in. */
-export function monthOf(date: string): string {
-  return `${date.slice(0, 7)}-01`;
 }
 
 /** Pure: when this studio's next attempt is due, or null when it has used its three tries. */
@@ -66,6 +66,7 @@ export function nextAttemptOn(sub: Pick<DueSubscription, "next_charge_on" | "fai
 /** Pure: why this studio is not charged today, or null when it is. */
 export function skipReason(sub: DueSubscription, today: string, force = false): SkipReason | null {
   if (!sub.next_charge_on) return "no_date";
+  if (sub.cancel_at_period_end) return "cancelled";
   if (sub.founder && today < FOUNDER_FREE_UNTIL) return "founder";
   if (sub.free_until && today < sub.free_until) return "free";
   if (force) return null;
@@ -78,6 +79,7 @@ export function skipReason(sub: DueSubscription, today: string, force = false): 
 export function buildPlatformTokenCharge(input: {
   paymentId: string;
   amountAgorot: number;
+  interval?: PlanInterval;
   language: Language;
   payer: StudioPayer;
   documentType?: number;
@@ -85,7 +87,10 @@ export function buildPlatformTokenCharge(input: {
   token: string;
 }): TakbullChargeTokenRequest {
   const total = input.amountAgorot / 100;
-  const line = input.language === "he" ? "מנוי OpalSwift" : "OpalSwift plan";
+  const he = input.language === "he";
+  const line = input.interval === "year"
+    ? (he ? "מנוי OpalSwift שנתי" : "OpalSwift yearly plan")
+    : (he ? "מנוי OpalSwift חודשי" : "OpalSwift monthly plan");
   return {
     order_reference: `${PLATFORM_ORDER_PREFIX}${input.paymentId}`,
     OrderTotalSum: total,
@@ -108,6 +113,7 @@ export function buildPlatformTokenCharge(input: {
 
 export type SkipReason =
   | "no_date"
+  | "cancelled"
   | "founder"
   | "free"
   | "not_due"
@@ -163,7 +169,7 @@ export async function runPlatformBilling(
   const today = studioDate(now());
   let query = service
     .from("studio_subscriptions")
-    .select("tenant_id, monthly_amount_agorot, founder, free_until, next_charge_on, failed_attempts")
+    .select("tenant_id, monthly_amount_agorot, founder, free_until, next_charge_on, failed_attempts, billing_interval, pending_interval, cancel_at_period_end")
     .not("card_token_enc", "is", null);
   if (opts.tenantId) query = query.eq("tenant_id", opts.tenantId);
   else query = query.lte("next_charge_on", today);
@@ -194,7 +200,12 @@ async function chargeStudio(
   ctx: { now: () => Date; documentType?: number; notifyDeclined?: Deps["notifyDeclined"] },
 ): Promise<StudioOutcome> {
   const tenantId = sub.tenant_id;
-  const period = monthOf(sub.next_charge_on as string);
+  const chosen = sub.pending_interval ?? sub.billing_interval;
+  const interval: PlanInterval = chosen === "year" ? "year" : "month";
+  // The plan as it stands after this payment: a waiting switch takes effect.
+  const switched = { billing_interval: interval, pending_interval: null };
+  const period = monthOfDay(sub.next_charge_on as string);
+  const next = nextPaymentDay(sub.next_charge_on as string, interval);
   const stamp = () => ctx.now().toISOString();
 
   const { data: attempts } = await service
@@ -204,10 +215,10 @@ async function chargeStudio(
     .eq("period_month", period);
   const rows = (attempts ?? []) as Array<{ attempt: number; status: string; error_code: string | null; created_at: string | null }>;
   if (rows.some((r) => r.status === "succeeded")) {
-    // Paid already (for example on the "Add a card" page): just move on to the next month.
+    // Paid already (for example on the "Pay" page): just move on to the next period.
     await service
       .from("studio_subscriptions")
-      .update({ next_charge_on: nextMonth(period), failed_attempts: 0, last_failed_at: null, updated_at: stamp() })
+      .update({ next_charge_on: next, paid_through: next, failed_attempts: 0, last_failed_at: null, ...switched, updated_at: stamp() })
       .eq("tenant_id", tenantId);
     return { tenantId, result: "skipped", reason: "already_paid" };
   }
@@ -222,12 +233,21 @@ async function chargeStudio(
   const { data: token } = await service.rpc("get_studio_card_token", { p_tenant_id: tenantId });
   if (typeof token !== "string" || !token) return { tenantId, result: "skipped", reason: "no_card" };
 
-  const amountAgorot = Number(sub.monthly_amount_agorot) > 0 ? Number(sub.monthly_amount_agorot) : PLATFORM_TEST_AMOUNT_AGOROT;
+  const amountAgorot = planPaymentAgorot(interval, { overrideAgorot: Number(sub.monthly_amount_agorot) > 0 ? Number(sub.monthly_amount_agorot) : null });
   const attempt = rows.reduce((max, r) => Math.max(max, Number(r.attempt) || 0), 0) + 1;
   // The unique (studio, month, attempt) key: a run that overlaps this one can't claim it too.
   const { data: inserted, error: insertError } = await service
     .from("platform_payments")
-    .insert({ tenant_id: tenantId, period_month: period, attempt, amount_agorot: amountAgorot, status: "pending" })
+    .insert({
+      tenant_id: tenantId,
+      period_month: period,
+      period_start: sub.next_charge_on,
+      billing_interval: interval,
+      attempt,
+      amount_agorot: amountAgorot,
+      live_price: isLivePrice(amountAgorot),
+      status: "pending",
+    })
     .select("id")
     .single();
   if (insertError || !inserted?.id) return { tenantId, result: "skipped", reason: "claimed" };
@@ -237,6 +257,7 @@ async function chargeStudio(
   const request = buildPlatformTokenCharge({
     paymentId,
     amountAgorot,
+    interval,
     language,
     payer,
     documentType: ctx.documentType,
@@ -284,7 +305,7 @@ async function chargeStudio(
     .eq("status", "pending");
   await service
     .from("studio_subscriptions")
-    .update({ next_charge_on: nextMonth(period), failed_attempts: 0, last_failed_at: null, updated_at: stamp() })
+    .update({ next_charge_on: next, paid_through: next, failed_attempts: 0, last_failed_at: null, ...switched, updated_at: stamp() })
     .eq("tenant_id", tenantId);
   return { tenantId, result: "succeeded", paymentId, period };
 
@@ -316,7 +337,7 @@ export function declineEmail(input: { language: Language; studioName: string; am
   if (input.language === "he") {
     const subject = "לא הצלחנו לחייב את הכרטיס עבור מנוי OpalSwift";
     const lines = [
-      `שלום, לא הצלחנו לחייב את הכרטיס השמור של ${input.studioName} בסך ${amount} עבור מנוי OpalSwift החודשי.`,
+      `שלום, לא הצלחנו לחייב את הכרטיס השמור של ${input.studioName} בסך ${amount} עבור מנוי OpalSwift.`,
       date ? `ננסה שוב ב-${date}.` : "לא ננסה שוב עד שיתווסף כרטיס חדש.",
       "האתר שלכם ממשיך לעבוד כרגיל. אפשר להוסיף כרטיס חדש בהגדרות ← תשלומים.",
     ];
@@ -324,7 +345,7 @@ export function declineEmail(input: { language: Language; studioName: string; am
   }
   const subject = "We couldn't charge your card for your OpalSwift plan";
   const lines = [
-    `Hello, we couldn't charge ${input.studioName}'s saved card ${amount} for this month's OpalSwift plan.`,
+    `Hello, we couldn't charge ${input.studioName}'s saved card ${amount} for your OpalSwift plan.`,
     date ? `We'll try again on ${date}.` : "We won't try again until a new card is added.",
     "Your site keeps working as usual. You can add a new card in Settings → Payments.",
   ];
