@@ -1,6 +1,7 @@
 import { assert, assertEquals } from "https://deno.land/std@0.224.0/assert/mod.ts";
 import { APP_PAGES, SKIN_WORDING } from "./app-map.ts";
 import { findPages, gatesFor, menuSchema, pagesFor, pagesText, questionWords, wordForms } from "./app-pages.ts";
+import { RELEASES } from "./email-dist/releases.js";
 
 const danceMenu = [
   { path: "/admin", label: "Home" },
@@ -146,4 +147,18 @@ Deno.test("hidden features stay out until their switch is on", () => {
   assert(gatesFor(["platform:plan.test"])("platform_plan"));
   // Set-up is sold by email only: its plan-page wording stays out even with the plan open.
   assert(!gatesFor(["platform:plan.test"])("setup_for_sale"));
+});
+
+// Bug (25 Dec 2026): a new feature reaches studios on monthly updates on the 1st, but Ask
+// OpalSwift described it to them straight away. Its wording waits for the studio's release.
+Deno.test("a new feature's wording waits until the studio has it", () => {
+  const release = RELEASES.find((r) => !r.awaitingProof && r.gated !== false && !r.liveOn.endsWith("-01"))!;
+  const gate = `release:${release.id}` as const;
+  const dayItGoesLive = release.liveOn;
+  assert(!gatesFor([], { switchOn: false, today: dayItGoesLive })(gate));
+  assert(gatesFor([], { switchOn: true, today: dayItGoesLive })(gate));
+  assert(gatesFor([], { switchOn: false, subdomain: "hq", today: dayItGoesLive })(gate));
+  assert(gatesFor([], { switchOn: false, today: "2999-01-01" })(gate));
+  // An id the release list doesn't know is never held back.
+  assert(gatesFor([])("release:not_a_release"));
 });

@@ -7,6 +7,8 @@
  */
 import { describe, expect, it } from 'vitest';
 // @ts-expect-error -- plain .mjs build script without types
+import * as appMapScript from '../../../../scripts/build-app-map.mjs';
+// @ts-expect-error -- plain .mjs build script without types
 import { buildAppMapSource, collectAppMap, gateOf } from '../../../../scripts/build-app-map.mjs';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -84,6 +86,17 @@ describe('every admin page has a way in from the menu', () => {
     }
     expect(leaks).toEqual([]);
     const gated = Object.values(APP_PAGES as Record<string, { parts: { gate?: string }[] }>).flatMap((p) => p.parts).filter((p) => p.gate);
-    expect(new Set(gated.map((p) => p.gate))).toEqual(new Set(['card_onboarding', 'platform_plan', 'setup_for_sale']));
+    expect(new Set(gated.map((p) => p.gate))).toEqual(new Set(['card_onboarding', 'platform_plan', 'setup_for_sale'].concat([...new Set(gated.map((p) => p.gate as string))].filter((g) => g.startsWith('release:')))));
+  });
+
+  // Bug (25 Dec 2026): Ask OpalSwift described new features to studios that get them on the 1st.
+  it('tags the wording of new features with their release, found from the code', () => {
+    const { releaseGatedKeys } = appMapScript as { releaseGatedKeys: (known: Map<string, string>) => Map<string, string> };
+    const { base } = collectAppMap() as { base: { en: Map<string, string> } };
+    const byRelease = releaseGatedKeys(base.en);
+    // "Owed to you" is a released feature; its page wording waits for it.
+    expect(byRelease.get('owed.description')).toBe('owed_to_you');
+    // Wording also shown without the release is not held back.
+    expect(byRelease.has('ask_payment.button')).toBe(false);
   });
 });
