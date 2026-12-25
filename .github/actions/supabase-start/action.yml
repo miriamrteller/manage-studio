@@ -1,0 +1,41 @@
+# The one way CI starts a throwaway local Supabase (scripts/ci/supabase-start.test.mjs keeps
+# every workflow on it).
+#
+# 25 Dec 2026: on a fresh GitHub runner, `supabase start` failed with "failed to bind host
+# port 0.0.0.0:54322/tcp: address already in use", twice in a row. Our best guess, NOT proven:
+# Supabase's local ports (54320-54329) sit inside Linux's ephemeral port range (32768-60999),
+# so an outbound connection made while images download can take one of them first. So the
+# ports are reserved before starting (net.ipv4.ip_local_reserved_ports stops the kernel
+# handing them out for outbound connections). If it still fails, the step prints what holds
+# each port, so a repeat shows the real cause.
+name: supabase-start
+description: Reserve Supabase's local ports, then start a throwaway Supabase (one retry)
+inputs:
+  exclude:
+    description: "Services left out (supabase start -x)"
+    required: false
+    default: studio,imgproxy,vector,logflare,supavisor,realtime,edge-runtime,mailpit
+runs:
+  using: composite
+  steps:
+    - name: Start throwaway Supabase
+      shell: bash
+      env:
+        EXCLUDE: ${{ inputs.exclude }}
+      run: |
+        ports=54320-54329
+        holders() {
+          echo "::group::What holds ports $ports"
+          sudo ss -tanp "( sport >= :54320 and sport <= :54329 )" || true
+          docker ps -a --format '{{.Names}} {{.Status}} {{.Ports}}' || true
+          echo "::endgroup::"
+        }
+        sudo sysctl -w net.ipv4.ip_local_reserved_ports="$ports"
+        start() { pnpm exec supabase start -x "$EXCLUDE"; }
+        start || {
+          holders
+          echo "::warning::supabase start failed; stopping and retrying once in 15s"
+          pnpm exec supabase stop --no-backup || true
+          sleep 15
+          start || { holders; exit 1; }
+        }
