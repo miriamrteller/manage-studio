@@ -696,7 +696,7 @@ if (DEV_HOST) {
 if (DEV_HOST) {
   test.describe('studio sign-up (dev)', () => {
     const stamp = process.env.GITHUB_RUN_ID ?? `${Date.now().toString(36)}`;
-    const app: Site = { kind: 'dev', studio: 'new studio', url: (p) => `https://${DEV_HOST}${p}` };
+    const app: Site = { kind: 'dev', studio: 'new studio', url: (p) => `https://${DEV_HOST}${p}${p.includes('?') ? '&' : '?'}studio=app` };
 
     test('studio sign-up: start to check your email', async ({ page, context }, info) => {
       const lang = langOf(info);
