@@ -1,5 +1,6 @@
 import { z } from "npm:zod@4.6.7";
 import { invoicingPairsWithPayment } from "./email-dist/providerPairing.js";
+import { PLATFORM_TRIAL_DAYS, TRIAL_GRACE_DAYS } from "./email-dist/platformPlan.js";
 import { DEFAULT_CURRENCY } from "./email-dist/currency.js";
 
 /**
@@ -261,7 +262,9 @@ export interface SelfServeDeps {
   /** Verifies a Turnstile token; null when no TURNSTILE_SECRET_KEY is set (no CAPTCHA). */
   verifyCaptcha: ((token: string) => Promise<boolean>) | null;
   /** create_self_serve_studio RPC; resolves to the new tenant id. */
-  createStudio(userId: string, input: SelfServeStudioInput): Promise<string>;
+  createStudio(userId: string, input: SelfServeStudioInput, trial: { endsAt: string; bookingsCloseAt: string }): Promise<string>;
+  /** For tests: the current time. */
+  now?: () => Date;
   /** Stores the business profile on the new studio (best effort). */
   applyProfile?(tenantId: string, profile: BusinessProfileInput): Promise<void>;
   /** Stores the business address / phone in the legal profile (best effort). */
@@ -283,7 +286,8 @@ export function selfServeRefusalFor(message: string): SelfServeRefusal | null {
 }
 
 /**
- * Creates a studio for the signed-in account and makes it the studio's admin.
+ * Creates a studio for the signed-in account and makes it the studio's admin, on a
+ * PLATFORM_TRIAL_DAYS free trial.
  * Off unless the project enables it. The email must be confirmed; the database
  * checks that again, and that the account has no studio yet.
  */
@@ -299,7 +303,11 @@ export async function selfServeStudio(
     if (!passed) return { ok: false, error: "captcha_failed" };
   }
   try {
-    const tenantId = await deps.createStudio(user.id, input);
+    // A self-serve studio starts on the free trial (owner, 23 Dec 2026).
+    const start = deps.now?.() ?? new Date();
+    const endsAt = new Date(start.getTime() + PLATFORM_TRIAL_DAYS * 86_400_000).toISOString();
+    const bookingsCloseAt = new Date(start.getTime() + (PLATFORM_TRIAL_DAYS + TRIAL_GRACE_DAYS) * 86_400_000).toISOString();
+    const tenantId = await deps.createStudio(user.id, input, { endsAt, bookingsCloseAt });
     await applyProfileBestEffort(deps, tenantId, input.profile);
     await applyContactBestEffort(deps, tenantId, input.contact);
     return { ok: true, tenantId, subdomain: input.subdomain };

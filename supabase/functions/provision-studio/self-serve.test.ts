@@ -22,14 +22,18 @@ const input = SelfServeStudioSchema.parse({
 });
 const confirmed = { id: "u-1", email_confirmed_at: "2026-11-02T09:00:00Z" };
 
-function deps(overrides: Partial<SelfServeDeps> = {}): SelfServeDeps & { calls: string[] } {
+function deps(overrides: Partial<SelfServeDeps> = {}): SelfServeDeps & { calls: string[]; trials: string[] } {
   const calls: string[] = [];
+  const trials: string[] = [];
   return {
     calls,
+    trials,
     enabled: true,
     verifyCaptcha: null,
-    createStudio(userId) {
+    now: () => new Date("2026-12-23T08:00:00Z"),
+    createStudio(userId, _input, trial) {
       calls.push(userId);
+      trials.push(trial.endsAt, trial.bookingsCloseAt);
       return Promise.resolve("t-new");
     },
     ...overrides,
@@ -41,6 +45,12 @@ Deno.test("creates the studio for a confirmed account (address lower-cased, Engl
   assertEquals(await selfServeStudio(d, confirmed, input), { ok: true, tenantId: "t-new", subdomain: "harbour-yoga" });
   assertEquals(d.calls, ["u-1"]);
   assertEquals([input.languageDefault, input.primaryColor, input.accentColor], ["en", "#5B6CFF", "#21D1C2"]);
+});
+
+Deno.test("a new self-serve studio starts on a 14-day free trial; bookings pause 14 days after it ends", async () => {
+  const d = deps();
+  await selfServeStudio(d, confirmed, input);
+  assertEquals(d.trials, ["2027-01-06T08:00:00.000Z", "2027-01-20T08:00:00.000Z"]);
 });
 
 Deno.test("refused while the project has not switched it on", async () => {
