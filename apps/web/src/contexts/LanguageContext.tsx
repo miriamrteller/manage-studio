@@ -2,7 +2,7 @@ import { createContext, ReactNode, useCallback, useEffect, useRef, useState } fr
 import i18n from '@/i18n/i18n';
 import { useAuthSession } from '@/hooks/useAuth';
 import { useCurrentUser } from '@/hooks/useCurrentUser';
-import { useTenant } from '@/hooks/useTenant';
+import { useTenantQuery } from '@/hooks/useTenant';
 import { supabase } from '@/lib/supabase';
 import queryClient from '@/lib/query-client';
 import { consumeLangParam, resolveEffectiveLanguage } from '@/lib/resolve-language';
@@ -25,7 +25,7 @@ function readStoredLanguage(): Language | null {
 }
 
 export function LanguageProvider({ children }: { children: ReactNode }) {
-  const tenant = useTenant();
+  const { tenant, isLoading: tenantLoading } = useTenantQuery();
   const { session } = useAuthSession();
   const { user, isProfileChecked, isLoading: profileLoading } = useCurrentUser();
 
@@ -39,6 +39,9 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     if (!isProfileChecked) return;
     if (session?.user && profileLoading) return;
+    // Wait for the studio: deciding before its default language is known locked in English
+    // for the rest of the visit (bug 25 Dec 2026).
+    if (tenantLoading) return;
 
     const sessionKey = session?.user?.id ?? 'guest';
     if (hydratedSessionRef.current === sessionKey) return;
@@ -59,6 +62,7 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
     session?.user,
     user?.language,
     tenant?.language_default,
+    tenantLoading,
   ]);
 
   useEffect(() => {

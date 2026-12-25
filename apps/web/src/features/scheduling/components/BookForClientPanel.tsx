@@ -13,6 +13,7 @@ import { formatAppointmentWhen } from '../lib/formatAppointmentWhen';
 import { friendlyError } from '@/lib/userError';
 
 import { queryKeys } from '@/lib/queryKeys';
+import { PERSON_PHONE_SELECT, personPhoneFromRow, type PersonPhoneRow } from '@/lib/personPhone';
 interface KnownClient {
   name: string;
   email: string | null;
@@ -59,12 +60,16 @@ export function BookForClientPanel({ onBooked }: { onBooked: () => void }) {
     queryFn: async (): Promise<KnownClient[]> => {
       const { data, error: err } = await supabase
         .from('people')
-        .select('name, email, phone')
+        .select(`name, email, ${PERSON_PHONE_SELECT}`)
         .eq('tenant_id', tenant!.id)
         .not('email', 'is', null)
         .order('name');
       if (err) throw err;
-      return (data ?? []) as KnownClient[];
+      return ((data ?? []) as unknown as Array<PersonPhoneRow & { name: string; email: string | null }>).map((p) => ({
+        name: p.name,
+        email: p.email,
+        phone: personPhoneFromRow(p),
+      }));
     },
     enabled: open && !!tenant?.id,
   });
