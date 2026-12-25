@@ -193,3 +193,16 @@ Deno.test("the business email (clients see this) is stored with the contact; a b
   assertEquals(stored, [["t-new", { email: "hello@lumen.studio" }]]);
   assertEquals(SelfServeStudioSchema.safeParse({ ...input, contact: { email: "not-an-email" } }).success, false);
 });
+
+Deno.test("trial studios as HQ leads: hidden while off, except a sign-up on the private list", async () => {
+  const leads: Array<{ ownerName: string; trialEndsAt: string }> = [];
+  const addTrialLead = (l: { ownerName: string; trialEndsAt: string }) => (leads.push(l), Promise.resolve());
+  const owner = { ...confirmed, email: "owner@example.test", user_metadata: { first_name: "Sam", last_name: "Example" } };
+  await selfServeStudio(deps({ addTrialLead, trialLeadsOn: false }), owner, input);
+  assertEquals(leads, []);
+  await selfServeStudio(deps({ addTrialLead, trialLeadsOn: false, enabled: false, privateEmails: ["owner@example.test"] }), owner, input);
+  assertEquals(leads.length, 1);
+  await selfServeStudio(deps({ addTrialLead, trialLeadsOn: true }), owner, input);
+  assertEquals(leads.length, 2);
+  assertEquals([leads[1].ownerName, leads[1].trialEndsAt], ["Sam Example", "2027-01-06T08:00:00.000Z"]);
+});

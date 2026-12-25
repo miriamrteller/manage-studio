@@ -5063,6 +5063,49 @@ export type Database = {
                     }
                 ];
             };
+            platform_hq_leads: {
+                Row: {
+                    created_at: string;
+                    hq_tenant_id: string;
+                    lead_id: string;
+                    tenant_id: string;
+                };
+                Insert: {
+                    created_at?: string;
+                    hq_tenant_id: string;
+                    lead_id: string;
+                    tenant_id: string;
+                };
+                Update: {
+                    created_at?: string;
+                    hq_tenant_id?: string;
+                    lead_id?: string;
+                    tenant_id?: string;
+                };
+                Relationships: [
+                    {
+                        foreignKeyName: "platform_hq_leads_hq_tenant_id_fkey";
+                        columns: ["hq_tenant_id"];
+                        isOneToOne: false;
+                        referencedRelation: "tenants";
+                        referencedColumns: ["id"];
+                    },
+                    {
+                        foreignKeyName: "platform_hq_leads_lead_id_fkey";
+                        columns: ["lead_id"];
+                        isOneToOne: false;
+                        referencedRelation: "leads";
+                        referencedColumns: ["id"];
+                    },
+                    {
+                        foreignKeyName: "platform_hq_leads_tenant_id_fkey";
+                        columns: ["tenant_id"];
+                        isOneToOne: true;
+                        referencedRelation: "tenants";
+                        referencedColumns: ["id"];
+                    }
+                ];
+            };
             platform_owner_emails: {
                 Row: {
                     added_at: string;

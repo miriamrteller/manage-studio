@@ -15,6 +15,7 @@ import { createServiceClient } from "../_shared/edge-runtime/supabase.ts";
 import { withMonitoring } from "../_shared/monitoring.ts";
 import { tenantBaseUrl } from "../_shared/tenant-url.ts";
 import { seedSignedTemplate, type SeedDeps, type SeedTenant } from "../_shared/signed-template-seed.ts";
+import { addTrialLead } from "../_shared/platform-hq-leads.ts";
 import {
   exactIlikePattern,
   InviteOwnerSchema,
@@ -94,6 +95,7 @@ function serviceDeps(service: ServiceClient): ProvisionStudioDeps {
         .eq("id", tenantId);
       if (error) throw new Error(error.message);
     },
+    addTrialLead: (lead) => addTrialLead(service, lead),
     async applyProfile(tenantId, profile) {
       const { error } = await service
         .from("tenants")

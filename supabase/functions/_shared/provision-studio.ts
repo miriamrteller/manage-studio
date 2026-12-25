@@ -1,6 +1,7 @@
 import { z } from "npm:zod@4.6.7";
 import { invoicingPairsWithPayment } from "./email-dist/providerPairing.js";
-import { bookingsCloseAfterTrial, PLATFORM_TRIAL_DAYS } from "./email-dist/platformPlan.js";
+import { bookingsCloseAfterTrial, PLATFORM_TRIAL_DAYS, TRIAL_LEADS_IN_HQ } from "./email-dist/platformPlan.js";
+import type { TrialLeadInput } from "./platform-hq-leads.ts";
 import { DEFAULT_CURRENCY } from "./email-dist/currency.js";
 
 /**
@@ -155,6 +156,10 @@ export interface ProvisionStudioDeps {
   applyProfile?(tenantId: string, profile: BusinessProfileInput): Promise<void>;
   /** Stores the business address / phone in the legal profile (best effort). */
   applyContact?(tenantId: string, contact: BusinessContactInput): Promise<void>;
+  /** Adds the new trial studio as a lead in HQ (best effort; platform-hq-leads.ts). */
+  addTrialLead?(lead: TrialLeadInput): Promise<void>;
+  /** TRIAL_LEADS_IN_HQ; tests set it. */
+  trialLeadsOn?: boolean;
 }
 
 export type OwnerInviteResult =
@@ -275,6 +280,10 @@ export interface SelfServeDeps {
   applyProfile?(tenantId: string, profile: BusinessProfileInput): Promise<void>;
   /** Stores the business address / phone in the legal profile (best effort). */
   applyContact?(tenantId: string, contact: BusinessContactInput): Promise<void>;
+  /** Adds the new trial studio as a lead in HQ (best effort; platform-hq-leads.ts). */
+  addTrialLead?(lead: TrialLeadInput): Promise<void>;
+  /** TRIAL_LEADS_IN_HQ; tests set it. */
+  trialLeadsOn?: boolean;
 }
 
 export type SelfServeResult =
@@ -289,6 +298,12 @@ export function selfServeRefusalFor(message: string): SelfServeRefusal | null {
   // Two requests racing for the same address: the unique index wins.
   if (message.includes("tenants_subdomain")) return "subdomain_unavailable";
   return null;
+}
+
+/** Pure: the owner's name from the sign-up form (user_metadata first_name / last_name). */
+export function ownerNameOf(meta: Record<string, unknown> | undefined): string {
+  const part = (k: string) => (typeof meta?.[k] === "string" ? (meta[k] as string).trim() : "");
+  return [part("first_name"), part("last_name")].filter(Boolean).join(" ");
 }
 
 /** Pure: the comma-separated SELF_SERVE_PRIVATE_EMAILS value as trimmed, lower-case addresses. */
@@ -313,7 +328,7 @@ export function isPrivateSignup(
  */
 export async function selfServeStudio(
   deps: SelfServeDeps,
-  user: { id: string; email?: string | null; email_confirmed_at?: string | null },
+  user: { id: string; email?: string | null; email_confirmed_at?: string | null; user_metadata?: Record<string, unknown> },
   input: SelfServeStudioInput,
 ): Promise<SelfServeResult> {
   if (!deps.enabled && !isPrivateSignup(deps.privateEmails, user)) return { ok: false, error: "self_serve_disabled" };
@@ -330,6 +345,17 @@ export async function selfServeStudio(
     const tenantId = await deps.createStudio(user.id, input, { endsAt, bookingsCloseAt });
     await applyProfileBestEffort(deps, tenantId, input.profile);
     await applyContactBestEffort(deps, tenantId, input.contact);
+    // Trial studios show as HQ leads: hidden until TRIAL_LEADS_IN_HQ, except the private test list.
+    if (deps.addTrialLead && ((deps.trialLeadsOn ?? TRIAL_LEADS_IN_HQ) || isPrivateSignup(deps.privateEmails, user))) {
+      await deps.addTrialLead({
+        studioTenantId: tenantId,
+        studioName: input.name,
+        subdomain: input.subdomain,
+        ownerName: ownerNameOf(user.user_metadata),
+        email: user.email ?? null,
+        trialEndsAt: endsAt,
+      });
+    }
     return { ok: true, tenantId, subdomain: input.subdomain };
   } catch (err) {
     const message = err instanceof Error ? err.message : String(err);
