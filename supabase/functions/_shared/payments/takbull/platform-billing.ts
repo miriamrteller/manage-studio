@@ -7,6 +7,7 @@ import { processCardCheckIpn, type RefundAlert } from "./platform-card-check.ts"
 import { languageOf, type Language } from "../../email-dist/i18n/languages.js";
 import {
   firstPaymentAgorot,
+  isLivePrice,
   monthOfDay,
   nextPaymentDay,
   PLATFORM_TEST_AMOUNT_AGOROT,
@@ -188,6 +189,7 @@ export async function startPlatformCardSetup(
       amount_agorot: amountAgorot,
       setup_agorot: setupAgorot,
       billing_interval: interval,
+      live_price: isLivePrice(amountAgorot),
       status: "pending",
     })
     .select("id")
@@ -267,7 +269,13 @@ async function loadPlatformPayment(service: SupabaseClient, ipn: TakbullIpn): Pr
 export async function processPlatformBillingIpn(
   service: SupabaseClient,
   ipn: TakbullIpn,
-  deps: { api?: TakbullApi; now?: () => Date; alert?: RefundAlert } = {},
+  deps: {
+    api?: TakbullApi;
+    now?: () => Date;
+    alert?: RefundAlert;
+    /** After a plan payment is confirmed (once): set-up email to OpalSwift, set-up offer places. */
+    onPaid?: (paid: { tenantId: string; paymentId: string; setupAgorot: number }) => Promise<void>;
+  } = {},
 ): Promise<PlatformIpnResult> {
   const row = await loadPlatformPayment(service, ipn);
   if (!row) return processCardCheckIpn(service, ipn, deps);
@@ -340,5 +348,7 @@ export async function processPlatformBillingIpn(
     });
     if (saveError) throw saveError;
   }
+  await deps.onPaid?.({ tenantId: row.tenant_id, paymentId: row.id, setupAgorot: Number(row.setup_agorot) || 0 })
+    .catch((e) => console.error("platform billing: after-payment step failed", row.id, e));
   return { status: "succeeded", paymentId: row.id, duplicate: false };
 }

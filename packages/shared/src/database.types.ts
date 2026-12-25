@@ -5008,6 +5008,7 @@ export type Database = {
           error_code: string | null
           error_message: string | null
           id: string
+          live_price: boolean
           period_month: string
           period_start: string | null
           setup_agorot: number
@@ -5026,6 +5027,7 @@ export type Database = {
           error_code?: string | null
           error_message?: string | null
           id?: string
+          live_price?: boolean
           period_month: string
           period_start?: string | null
           setup_agorot?: number
@@ -5044,6 +5046,7 @@ export type Database = {
           error_code?: string | null
           error_message?: string | null
           id?: string
+          live_price?: boolean
           period_month?: string
           period_start?: string | null
           setup_agorot?: number
@@ -5056,6 +5059,146 @@ export type Database = {
         Relationships: [
           {
             foreignKeyName: "platform_payments_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "tenants"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      platform_setup_offers: {
+        Row: {
+          accepted_at: string | null
+          answered_at: string | null
+          charge_amount_agorot: number | null
+          charge_error: string | null
+          charge_status: string
+          created_at: string
+          email_sent_at: string | null
+          expires_at: string | null
+          first_payment_id: string | null
+          id: string
+          kind: string
+          managed_alone: boolean | null
+          offered_at: string
+          paid_at: string | null
+          price_agorot: number
+          refund_agorot: number | null
+          refund_attempts: number
+          refund_error: string | null
+          refund_status: string
+          refunded_at: string | null
+          status: string
+          takbull_order_ref: string | null
+          tenant_id: string
+          updated_at: string
+        }
+        Insert: {
+          accepted_at?: string | null
+          answered_at?: string | null
+          charge_amount_agorot?: number | null
+          charge_error?: string | null
+          charge_status?: string
+          created_at?: string
+          email_sent_at?: string | null
+          expires_at?: string | null
+          first_payment_id?: string | null
+          id?: string
+          kind: string
+          managed_alone?: boolean | null
+          offered_at?: string
+          paid_at?: string | null
+          price_agorot: number
+          refund_agorot?: number | null
+          refund_attempts?: number
+          refund_error?: string | null
+          refund_status?: string
+          refunded_at?: string | null
+          status: string
+          takbull_order_ref?: string | null
+          tenant_id: string
+          updated_at?: string
+        }
+        Update: {
+          accepted_at?: string | null
+          answered_at?: string | null
+          charge_amount_agorot?: number | null
+          charge_error?: string | null
+          charge_status?: string
+          created_at?: string
+          email_sent_at?: string | null
+          expires_at?: string | null
+          first_payment_id?: string | null
+          id?: string
+          kind?: string
+          managed_alone?: boolean | null
+          offered_at?: string
+          paid_at?: string | null
+          price_agorot?: number
+          refund_agorot?: number | null
+          refund_attempts?: number
+          refund_error?: string | null
+          refund_status?: string
+          refunded_at?: string | null
+          status?: string
+          takbull_order_ref?: string | null
+          tenant_id?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "platform_setup_offers_first_payment_id_fkey"
+            columns: ["first_payment_id"]
+            isOneToOne: false
+            referencedRelation: "platform_payments"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "platform_setup_offers_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: true
+            referencedRelation: "tenants"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      platform_setup_purchases: {
+        Row: {
+          amount_agorot: number
+          created_at: string
+          error_message: string | null
+          id: string
+          live_price: boolean
+          status: string
+          takbull_order_ref: string | null
+          tenant_id: string
+          updated_at: string
+        }
+        Insert: {
+          amount_agorot: number
+          created_at?: string
+          error_message?: string | null
+          id?: string
+          live_price?: boolean
+          status?: string
+          takbull_order_ref?: string | null
+          tenant_id: string
+          updated_at?: string
+        }
+        Update: {
+          amount_agorot?: number
+          created_at?: string
+          error_message?: string | null
+          id?: string
+          live_price?: boolean
+          status?: string
+          takbull_order_ref?: string | null
+          tenant_id?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "platform_setup_purchases_tenant_id_fkey"
             columns: ["tenant_id"]
             isOneToOne: false
             referencedRelation: "tenants"
@@ -7889,6 +8032,46 @@ export type Database = {
         Args: { p_person_id: string; p_tenant_id: string }
         Returns: undefined
       }
+      assign_setup_offers: {
+        Args: {
+          p_days: number
+          p_places: number
+          p_price_agorot: number
+          p_setup_fee: number
+        }
+        Returns: {
+          accepted_at: string | null
+          answered_at: string | null
+          charge_amount_agorot: number | null
+          charge_error: string | null
+          charge_status: string
+          created_at: string
+          email_sent_at: string | null
+          expires_at: string | null
+          first_payment_id: string | null
+          id: string
+          kind: string
+          managed_alone: boolean | null
+          offered_at: string
+          paid_at: string | null
+          price_agorot: number
+          refund_agorot: number | null
+          refund_attempts: number
+          refund_error: string | null
+          refund_status: string
+          refunded_at: string | null
+          status: string
+          takbull_order_ref: string | null
+          tenant_id: string
+          updated_at: string
+        }[]
+        SetofOptions: {
+          from: "*"
+          to: "platform_setup_offers"
+          isOneToOne: false
+          isSetofReturn: true
+        }
+      }
       assign_studio_owner: {
         Args: { p_tenant_id: string; p_user_id: string }
         Returns: undefined
@@ -8981,6 +9164,18 @@ export type Database = {
         Returns: string
       }
       my_login_has_password: { Args: never; Returns: boolean }
+      my_setup_offer: {
+        Args: never
+        Returns: {
+          card_last4: string
+          charge_status: string
+          expires_at: string
+          kind: string
+          price_agorot: number
+          refund_agorot: number
+          status: string
+        }[]
+      }
       my_studio_subscription: {
         Args: never
         Returns: {

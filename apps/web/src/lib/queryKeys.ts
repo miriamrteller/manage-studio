@@ -108,6 +108,7 @@ export const queryKeys = {
   myOwed: key('my-owed'),
   myStudios: key('my-studios'),
   myStudioSubscription: key('my-studio-subscription'),
+  mySetupOffer: key('my-setup-offer'),
   myTeaching: key('my-teaching'),
   namedFormPublic: key('named-form-public'),
   namedLeadFormCounts: key('named-lead-form-counts'),
