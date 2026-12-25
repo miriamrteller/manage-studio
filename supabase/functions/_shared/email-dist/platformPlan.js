@@ -71,6 +71,8 @@ export const SETUP_OFFER_PLACES = 3;
 export const SETUP_OFFER_DAYS = 7;
 /** What a studio that already paid the full set-up fee gets back when it takes an offer place. */
 export const SETUP_OFFER_REFUND_AGOROT = SETUP_FEE_AGOROT - SETUP_OFFER_PRICE_AGOROT;
+/** A yearly plan's renewal reminder goes this many days before the payment (platform terms §3). */
+export const YEARLY_RENEWAL_REMINDER_DAYS = 14;
 /** What a studio that already paid for help with a part gets back: one part at the offer price. */
 export const SETUP_OFFER_PART_REFUND_AGOROT = PLATFORM_HELP_PART_AGOROT - SETUP_OFFER_PRICE_AGOROT;
 /** A valid choice, or null. */
