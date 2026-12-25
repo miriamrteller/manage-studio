@@ -718,7 +718,8 @@ if (DEV_HOST) {
       }
       w.consoleErrors.length = 0; w.pageErrors.length = 0; w.badResponses.length = 0;
       await send.click().catch(() => {});
-      await page.waitForTimeout(3_000);
+      // Wait for the answer: the "check your email" screen or a message, up to 30 s.
+      await page.waitForFunction(() => !/Sending…|שולחים…/.test(document.body.innerText), undefined, { timeout: 30_000 }).catch(() => {});
       await report(page, app, '/create-studio (after send link)', lang, journey, w, await settle(page, 15_000));
       const sent = await page.getByRole('heading', { level: 1 }).innerText().catch(() => '');
       if (!/check your email|בדקו את המייל|תיבת הדואר|מייל/i.test(sent)) note(app.studio, lang, journey, 'after send link: no "check your email"', `${sent} | ${await formState(page)}`);
