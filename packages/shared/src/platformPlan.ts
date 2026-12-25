@@ -9,6 +9,9 @@
  * - New self-serve studios get 14 days free, no card needed.
  */
 
+/** The studio that runs OpalSwift: its Takbull account takes the plan payments (owner, 23 Dec 2026). */
+export const PLATFORM_HQ_SUBDOMAIN = 'hq';
+
 export type PlanInterval = 'month' | 'year';
 
 export const PLAN_INTERVALS: readonly PlanInterval[] = ['year', 'month'];

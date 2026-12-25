@@ -1,6 +1,7 @@
 import type { SupabaseClient } from "https://esm.sh/@supabase/supabase-js@2.105.3";
-import { TakbullClient, type TakbullApi } from "./client.ts";
+import { TakbullClient, type TakbullApi, type TakbullCredentials } from "./client.ts";
 import { getPlatformTakbullCredentials, getTakbullCredentials } from "./credentials.ts";
+import { PLATFORM_HQ_SUBDOMAIN } from "../../email-dist/platformPlan.js";
 import { MockTakbullApi } from "./mock.ts";
 
 function envFlag(name: string): boolean {
@@ -18,9 +19,27 @@ export async function takbullApiForTenant(service: SupabaseClient, tenantId: str
   return new TakbullClient({ credentials });
 }
 
-/** OpalSwift's own Takbull account (Platform → Billing). Throws PlatformTakbullNotConnectedError. */
+/**
+ * The studio whose own Takbull account takes OpalSwift's plan payments: HQ (owner, 23 Dec 2026),
+ * once its keys are saved in its Settings → Payments. Null until then.
+ */
+export async function platformBillingHq(service: SupabaseClient): Promise<{ tenantId: string; credentials: TakbullCredentials } | null> {
+  const { data } = await service.from("tenants").select("id").eq("subdomain", PLATFORM_HQ_SUBDOMAIN).maybeSingle();
+  const tenantId = (data as { id?: string } | null)?.id;
+  if (!tenantId) return null;
+  try {
+    return { tenantId, credentials: await getTakbullCredentials(service, tenantId) };
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * OpalSwift's own Takbull account for its plan payments: HQ's saved keys, or, while HQ has none
+ * (the dev site), the keys in Platform → Billing. Throws PlatformTakbullNotConnectedError.
+ */
 export async function takbullApiForPlatform(service: SupabaseClient): Promise<TakbullApi> {
-  const credentials = await getPlatformTakbullCredentials(service);
+  const credentials = (await platformBillingHq(service))?.credentials ?? (await getPlatformTakbullCredentials(service));
   if (envFlag("TAKBULL_MOCK")) return new MockTakbullApi(credentials.apiKey);
   return new TakbullClient({ credentials });
 }

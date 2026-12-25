@@ -3,6 +3,7 @@ import type { TakbullApi, TakbullChargeTokenRequest } from "./client.ts";
 import { takbullApiForPlatform } from "./index.ts";
 import { helpPartLine, loadStudioPayer } from "./platform-billing.ts";
 import { FAILED_ORDER_STATUSES } from "./platform-billing-charge.ts";
+import { recordHqPayment, recordHqRefund } from "./platform-hq-ledger.ts";
 import { minorToMajor } from "../../email-dist/money.js";
 import { formatCurrency, formatDate, localeFor } from "../../email-dist/format.js";
 import type { Language } from "../../email-dist/i18n/languages.js";
@@ -262,6 +263,13 @@ export async function refundSetupDifference(
       Comments: row.chosen_part ? "OpalSwift help with one part: difference refunded" : "OpalSwift set-up: difference refunded",
     });
     if (Number(answer?.internalCode) !== 0) throw new Error(answer?.internalDescription ?? `refund refused (${answer?.internalCode})`);
+    await recordHqRefund(service, {
+      studioTenantId: row.tenant_id,
+      originalRef: transaction,
+      amountAgorot: amount,
+      refundRef: `refund_setup_${row.id}`,
+      description: "OpalSwift set-up: difference refunded",
+    });
     await service.from("platform_setup_offers")
       .update({ refund_status: "refunded", refund_attempts: attempts, refund_error: null, refunded_at: now, updated_at: now })
       .eq("id", row.id);
@@ -364,7 +372,7 @@ export async function declineSetupOffer(
   return { ok: true, status: "declined" };
 }
 
-type ChargeOutcome = { result: "paid"; orderRef: string | null } | { result: "declined"; message: string } | { result: "unclear"; message: string };
+type ChargeOutcome = { result: "paid"; orderRef: string | null; documentId: string | null } | { result: "declined"; message: string } | { result: "unclear"; message: string };
 
 /** Charges the studio's saved card once for set-up, decided by Takbull's own answer. */
 async function chargeSetup(
@@ -403,7 +411,11 @@ async function chargeSetup(
     const answer = await api.chargeToken(request);
     const orderStatus = Number(answer.orderStatus);
     if (Number(answer.internalCode) === 0 && orderStatus === 3) {
-      return { result: "paid", orderRef: answer.orderId != null ? String(answer.orderId) : null };
+      return {
+        result: "paid",
+        orderRef: answer.orderId != null ? String(answer.orderId) : null,
+        documentId: answer.documentId != null ? String(answer.documentId) : null,
+      };
     }
     if (FAILED_ORDER_STATUSES.has(orderStatus)) return { result: "declined", message: (answer.internalDescription ?? "declined").slice(0, 300) };
     // Anything else may still go through: never charged again; OpalSwift checks it.
@@ -463,6 +475,14 @@ export async function buySetupLater(service: SupabaseClient, tenantId: string, d
   const outcome = await chargeSetup(service, api, { tenantId, token, orderReference: `${SETUP_PURCHASE_ORDER_PREFIX}${row.id}`, amountAgorot: amount });
   const stamp = new Date().toISOString();
   if (outcome.result === "paid") {
+    await recordHqPayment(service, {
+      studioTenantId: tenantId,
+      chargeType: "setup",
+      amountAgorot: amount,
+      description: "OpalSwift set-up",
+      providerRef: outcome.orderRef ? `takbull_order_${outcome.orderRef}` : `${SETUP_PURCHASE_ORDER_PREFIX}${row.id}`,
+      documentId: outcome.documentId,
+    });
     await service.from("platform_setup_purchases").update({ status: "succeeded", takbull_order_ref: outcome.orderRef, updated_at: stamp }).eq("id", row.id);
     await service.from("studio_subscriptions").update({ setup_included: true, updated_at: stamp }).eq("tenant_id", tenantId);
     await deps.notifyOwner?.({ type: "setup_bought_later", tenantId, amountAgorot: amount }).catch((e) => console.error("set-up: owner email failed", e));
@@ -594,6 +614,14 @@ export async function paySetupOffer(
   });
   const stamp = new Date().toISOString();
   if (outcome.result === "paid") {
+    await recordHqPayment(service, {
+      studioTenantId: tenantId,
+      chargeType: "setup",
+      amountAgorot: amount,
+      description: "OpalSwift set-up (first studios' offer)",
+      providerRef: outcome.orderRef ? `takbull_order_${outcome.orderRef}` : `${SETUP_OFFER_ORDER_PREFIX}${row.id}`,
+      documentId: outcome.documentId,
+    });
     await service.from("platform_setup_offers").update({
       status: "paid",
       charge_status: "succeeded",

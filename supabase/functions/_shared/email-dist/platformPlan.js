@@ -9,6 +9,8 @@
  * - Set-up: ₪390 once, optional on either plan (owner, 23 Dec 2026: no longer free with yearly).
  * - New self-serve studios get 14 days free, no card needed.
  */
+/** The studio that runs OpalSwift: its Takbull account takes the plan payments (owner, 23 Dec 2026). */
+export const PLATFORM_HQ_SUBDOMAIN = 'hq';
 export const PLAN_INTERVALS = ['year', 'month'];
 /** What one payment of each plan costs, in agorot. */
 export const PLAN_PRICE_AGOROT = { month: 22900, year: 238800 };
