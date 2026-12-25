@@ -545,13 +545,13 @@ if (DEV_HOST) {
     // One made-up person for the "same person at two studios" check.
     const twoStudioEmail = `journey-two-${stamp}@journeys.test`;
 
-    for (const studio of ['creativeballet', 'velvetbeauty', 'therapist']) {
+    for (const studio of ['creativeballet', 'velvetbeauty', 'photographer']) {
       test(`money: booking or package with deposit at ${studio}`, async ({ page, context }, info) => {
         const lang = langOf(info);
         await prepare(context, lang);
         const site = devSite(studio);
         const w = watch(page);
-        // velvetbeauty and therapist share one made-up person: one person, two studios.
+        // velvetbeauty and photographer share one made-up person: one person, two studios.
         const email = studio === 'creativeballet' ? `journey-book-${stamp}-${lang}@journeys.test` : twoStudioEmail.replace('@', `-${lang}@`);
         await bookFirstSlot(page, site, lang, studio === 'creativeballet' ? 'package booking to Pay' : 'booking (one person, two studios) to Pay', w, email);
       });
@@ -585,6 +585,12 @@ if (DEV_HOST) {
         await enrol.first().click();
         await settle(page, 20_000);
         await report(page, site, 'enrolment form', lang, journey, w, { ms: 0, stuck: false });
+        // A made-up child in the middle of the class's age range, so the age check passes.
+        const ages = (await page.locator('body').innerText().catch(() => '')).match(/(\d{1,2})\s*[-–]\s*(\d{1,2})/);
+        const age = ages ? Math.round((Number(ages[1]) + Number(ages[2])) / 2) : 7;
+        for (const dob of await page.locator('input[type="date"]:visible').all()) {
+          if (!(await dob.inputValue().catch(() => ''))) await dob.fill(`${new Date().getFullYear() - age}-03-01`).catch(() => {});
+        }
         await goForward(page, site, lang, journey, w, 10);
       });
     }
