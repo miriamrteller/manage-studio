@@ -129,3 +129,30 @@ export function trialDaysLeft(trialEndsAt: string | Date, now: Date = new Date()
   const end = typeof trialEndsAt === 'string' ? Date.parse(trialEndsAt) : trialEndsAt.getTime();
   return Math.max(0, Math.ceil((end - now.getTime()) / 86_400_000));
 }
+
+/**
+ * Where a studio stands with its free trial (owner, 23 Dec 2026, "Ask admins for a plan"):
+ * - "open": no trial end date (studios OpalSwift set up), or a plan is paid for.
+ * - "trial": the free trial is running.
+ * - "ended": the trial ended with no plan. Admin pages show only Choose a plan and Download
+ *   your data; client pages still take bookings until `bookingsCloseAt`.
+ * - "bookings_closed": as "ended", and client pages take no new bookings. Links to pay money
+ *   already owed always keep working.
+ */
+export type TrialAccess = 'open' | 'trial' | 'ended' | 'bookings_closed';
+
+export function trialAccess(
+  s: { trialEndsAt: string | null; bookingsCloseAt?: string | null; hasPlan: boolean },
+  now: Date = new Date(),
+): TrialAccess {
+  if (!s.trialEndsAt || s.hasPlan) return 'open';
+  const t = now.getTime();
+  if (Date.parse(s.trialEndsAt) > t) return 'trial';
+  const close = s.bookingsCloseAt ? Date.parse(s.bookingsCloseAt) : Date.parse(s.trialEndsAt) + TRIAL_GRACE_DAYS * 86_400_000;
+  return close > t ? 'ended' : 'bookings_closed';
+}
+
+/** When new bookings pause for a trial that ends at `trialEndsAt` with no plan. */
+export function bookingsCloseAfterTrial(trialEndsAt: string): string {
+  return new Date(Date.parse(trialEndsAt) + TRIAL_GRACE_DAYS * 86_400_000).toISOString();
+}

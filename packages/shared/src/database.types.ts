@@ -9691,6 +9691,10 @@ export type Database = {
         Args: { p_from: string; p_tenant_id: string; p_to: string }
         Returns: number
       }
+      studio_taking_new_bookings: {
+        Args: { p_tenant_id: string }
+        Returns: boolean
+      }
       tenant_early_features: { Args: { p_tenant_id: string }; Returns: boolean }
       tenant_has_succeeded_payment: {
         Args: { p_tenant_id: string }

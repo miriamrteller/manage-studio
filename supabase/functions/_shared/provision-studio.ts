@@ -1,6 +1,6 @@
 import { z } from "npm:zod@4.6.7";
 import { invoicingPairsWithPayment } from "./email-dist/providerPairing.js";
-import { PLATFORM_TRIAL_DAYS, TRIAL_GRACE_DAYS } from "./email-dist/platformPlan.js";
+import { bookingsCloseAfterTrial, PLATFORM_TRIAL_DAYS } from "./email-dist/platformPlan.js";
 import { DEFAULT_CURRENCY } from "./email-dist/currency.js";
 
 /**
@@ -306,7 +306,7 @@ export async function selfServeStudio(
     // A self-serve studio starts on the free trial (owner, 23 Dec 2026).
     const start = deps.now?.() ?? new Date();
     const endsAt = new Date(start.getTime() + PLATFORM_TRIAL_DAYS * 86_400_000).toISOString();
-    const bookingsCloseAt = new Date(start.getTime() + (PLATFORM_TRIAL_DAYS + TRIAL_GRACE_DAYS) * 86_400_000).toISOString();
+    const bookingsCloseAt = bookingsCloseAfterTrial(endsAt);
     const tenantId = await deps.createStudio(user.id, input, { endsAt, bookingsCloseAt });
     await applyProfileBestEffort(deps, tenantId, input.profile);
     await applyContactBestEffort(deps, tenantId, input.contact);

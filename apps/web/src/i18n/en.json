@@ -195,6 +195,7 @@
     }
   },
   "errors": {
+    "not_taking_bookings": "This studio isn't taking new bookings online right now. Please contact them directly.",
     "app_crashed_title": "Something went wrong",
     "app_crashed_description": "This screen stopped working. Try again, or reload the page.",
     "app_crashed_reported": "We've been notified automatically.",
@@ -5898,6 +5899,15 @@
     "ends_on": "Your free trial ends on {{date}}.",
     "choose": "Choose a plan",
     "dismiss": "Close"
+  },
+  "trial_ended": {
+    "title": "Your free trial has ended",
+    "body": "Choose a plan to open your admin pages again. Nothing has been deleted.",
+    "bookings_open": "Your clients can still book online until {{date}}. After that, new bookings pause until you choose a plan. Links to pay money already owed keep working.",
+    "bookings_closed": "New online bookings are paused until you choose a plan. Links to pay money already owed keep working.",
+    "download": "Download your data",
+    "download_hint": "All your records as spreadsheets, in one .zip file.",
+    "download_failed": "Couldn't prepare the download. Try again."
   },
   "attendance": {
     "register": {

@@ -36,6 +36,7 @@
       "record_legal_acceptance",
       "release_scheduling_hold",
       "studio_offers_coupons",
+      "studio_taking_new_bookings",
       "tenant_early_features"
     ]
   },
@@ -203,6 +204,7 @@
     "$comment": "service_role (Edge Functions), cron and other definer functions only; triggers.",
     "functions": [
       "accept_quote",
+      "activate_studio_on_plan",
       "advance_job_statuses",
       "apply_class_coupon",
       "apply_class_discounts",
