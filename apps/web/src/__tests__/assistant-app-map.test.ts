@@ -84,6 +84,6 @@ describe('every admin page has a way in from the menu', () => {
     }
     expect(leaks).toEqual([]);
     const gated = Object.values(APP_PAGES as Record<string, { parts: { gate?: string }[] }>).flatMap((p) => p.parts).filter((p) => p.gate);
-    expect(new Set(gated.map((p) => p.gate))).toEqual(new Set(['card_onboarding', 'platform_plan']));
+    expect(new Set(gated.map((p) => p.gate))).toEqual(new Set(['card_onboarding', 'platform_plan', 'setup_for_sale']));
   });
 });
