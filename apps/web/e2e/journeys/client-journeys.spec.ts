@@ -684,3 +684,45 @@ if (DEV_HOST) {
     });
   });
 }
+
+/**
+ * A new studio signs up on dev (app address, /create-studio?private=1), in EN and HE: the
+ * start page, then name and a made-up email (studio-…@journeys.test, a domain that never
+ * receives mail) and "send link", then the "check your email" screen. One email per
+ * language, because dev allows only a few sign-in emails an hour. The emailed link can't be
+ * opened from here (it isn't readable without the dev admin key), so the set-up wizard after
+ * it is not walked.
+ */
+if (DEV_HOST) {
+  test.describe('studio sign-up (dev)', () => {
+    const stamp = process.env.GITHUB_RUN_ID ?? `${Date.now().toString(36)}`;
+    const app: Site = { kind: 'dev', studio: 'new studio', url: (p) => `https://${DEV_HOST}${p}${p.includes('?') ? '&' : '?'}studio=app` };
+
+    test('studio sign-up: start to check your email', async ({ page, context }, info) => {
+      const lang = langOf(info);
+      const journey = 'studio sign-up';
+      await prepare(context, lang);
+      const w = watch(page);
+      const first = await visit(page, app, '/create-studio?private=1', lang, journey, w);
+      if (!first.finalPath.startsWith('/create-studio')) return;
+      await page.locator('#sss-first').fill(lang === 'he' ? 'בדיקה' : 'Journey').catch(() => {});
+      await page.locator('#sss-last').fill(lang === 'he' ? 'מסע' : 'Test').catch(() => {});
+      await page.locator('#sss-email').fill(`studio-${stamp}-${lang}@journeys.test`).catch(() => {});
+      const send = page.locator('form button[type="submit"]').last();
+      // A captcha may need a moment to hand over its token before "send link" is on.
+      await send.waitFor({ state: 'visible', timeout: 10_000 }).catch(() => {});
+      for (let i = 0; i < 20 && await send.isDisabled().catch(() => false); i++) await page.waitForTimeout(500);
+      if (await send.isDisabled().catch(() => true)) {
+        await report(page, app, '/create-studio (send link stays off)', lang, journey, w, await settle(page, 5_000));
+        return note(app.studio, lang, journey, 'send link', await formState(page));
+      }
+      w.consoleErrors.length = 0; w.pageErrors.length = 0; w.badResponses.length = 0;
+      await send.click().catch(() => {});
+      // Wait for the answer: the "check your email" screen or a message, up to 30 s.
+      await page.waitForFunction(() => !/Sending…|שולחים…/.test(document.body.innerText), undefined, { timeout: 30_000 }).catch(() => {});
+      await report(page, app, '/create-studio (after send link)', lang, journey, w, await settle(page, 15_000));
+      const sent = await page.getByRole('heading', { level: 1 }).innerText().catch(() => '');
+      if (!/check your email|בדקו את המייל|תיבת הדואר|מייל/i.test(sent)) note(app.studio, lang, journey, 'after send link: no "check your email"', `${sent} | ${await formState(page)}`);
+    });
+  });
+}
