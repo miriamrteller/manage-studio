@@ -25,8 +25,10 @@ describe('classifyAuthError', () => {
   });
 
   it('maps rate limiting', () => {
-    expect(classifyAuthError('Email rate limit exceeded')).toBe('rate_limited');
+    expect(classifyAuthError('For security purposes, you can only request this after 30 seconds.')).toBe('rate_limited');
     expect(classifyAuthError('429 Too Many Requests')).toBe('rate_limited');
+    // The site's hourly cap is its own case (email-limit-message.test.ts).
+    expect(classifyAuthError('Email rate limit exceeded')).toBe('email_limit');
   });
 
   it('maps expired links', () => {

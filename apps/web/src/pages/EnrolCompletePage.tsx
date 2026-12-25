@@ -2,6 +2,7 @@ import { useEffect, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useSearchParams } from 'react-router-dom';
 import { supabase } from '@/lib/supabase';
+import { classifyAuthError } from '@/lib/authErrors';
 import { useTenant } from '@/hooks/useTenant';
 import { Button } from '@/components/ui/button';
 import { WaiverStep } from '@/features/enrolment/components/WaiverStep';
@@ -59,6 +60,7 @@ export default function EnrolCompletePage() {
   const [state, setState] = useState<PageState>({ kind: 'loading' });
   const [resendEmail, setResendEmail] = useState('');
   const [resendSent, setResendSent] = useState(false);
+  const [resendError, setResendError] = useState<string | null>(null);
   const [resendLoading, setResendLoading] = useState(false);
   const captcha = useCaptcha();
 
@@ -230,8 +232,9 @@ export default function EnrolCompletePage() {
   const handleResend = async () => {
     if (!resendEmail.trim() || !captcha.ready) return;
     setResendLoading(true);
+    setResendError(null);
     try {
-      await supabase.auth.signInWithOtp({
+      const { error } = await supabase.auth.signInWithOtp({
         email: resendEmail.trim(),
         options: {
           emailRedirectTo: `${window.location.origin}/auth/callback?pendingWaiverEngagementId=${encodeURIComponent(engagementId)}`,
@@ -241,6 +244,11 @@ export default function EnrolCompletePage() {
         },
       });
       captcha.reset();
+      // The site's hourly email cap: say so, rather than "sent" for an email that never went.
+      if (error && classifyAuthError(error.message) === 'email_limit') {
+        setResendError(t('errors.email_limit'));
+        return;
+      }
       setResendSent(true);
     } catch {
       setResendSent(true);
@@ -295,6 +303,7 @@ export default function EnrolCompletePage() {
                 onKeyDown={(e) => { if (e.key === 'Enter') void handleResend(); }}
               />
               {captcha.widget}
+              {resendError && <p className="text-sm text-red-700" role="alert">{resendError}</p>}
               <Button
                 type="button"
                 variant="primary"
