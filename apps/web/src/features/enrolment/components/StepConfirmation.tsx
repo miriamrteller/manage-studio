@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { PaymentSuccessful, type PaidFacts } from '@/features/card-payments/PaymentSuccessful';
 import { localeFor } from '@shared/format';
 import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/button';
@@ -18,6 +19,8 @@ export interface StepConfirmationProps {
   adminLinkWarning?: string | null;
   adminEngagementId?: string | null;
   closeLabel?: string;
+  /** A card payment confirmed at checkout: shown as "Payment successful" with the amount. */
+  paid?: PaidFacts | null;
   onClose: () => void;
 }
 
@@ -33,6 +36,7 @@ export function StepConfirmation({
   adminLinkWarning,
   adminEngagementId,
   closeLabel,
+  paid,
   onClose,
 }: StepConfirmationProps) {
   const { t, i18n } = useTranslation();
@@ -120,7 +124,12 @@ export function StepConfirmation({
 
   return (
     <div className="space-y-4 text-center">
-      <div className="text-5xl mb-4">{isPendingWaiver ? '⚠️' : '✅'}</div>
+      {/* Paid by card just now (owner, 24 Dec 2026: "big green tick, payment successful"). */}
+      {paid ? (
+        <PaymentSuccessful state="paid" what={className || null} paid={paid} />
+      ) : (
+        <div className="text-5xl mb-4">{isPendingWaiver ? '⚠️' : '✅'}</div>
+      )}
       <h3 className="text-lg font-semibold">
         {isPendingWaiver
           ? t('pages.enrolment.confirmation_title_pending_waiver')
