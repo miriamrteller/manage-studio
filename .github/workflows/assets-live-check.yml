@@ -1,0 +1,14 @@
+name: assets-live-check (one-off, delete)
+on: pull_request
+permissions: {contents: read}
+jobs:
+  check:
+    runs-on: ubuntu-24.04
+    steps:
+      - run: |
+          H=https://creativeballet.opalswift.com
+          code=$(curl -s -o page.html -w '%{http_code}' "$H/login")
+          echo "::notice::page /login -> $code, $(wc -c < page.html) bytes, title: $(grep -o '<title>[^<]*' page.html | head -1)"
+          A=$(grep -o '/assets/[^"]*\.js' page.html | head -1)
+          curl -s -D h.txt -o a.js "$H$A" -w '%{http_code}' > c.txt
+          echo "::notice::asset $A -> $(cat c.txt), $(wc -c < a.js) bytes; $(grep -i -E '^(content-type|x-content-type-options|cache-control|cf-cache-status):' h.txt | tr -d '\r' | tr '\n' ' ')"
