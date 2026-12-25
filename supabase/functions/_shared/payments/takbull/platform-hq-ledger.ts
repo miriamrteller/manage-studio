@@ -1,5 +1,6 @@
 import type { SupabaseClient } from "https://esm.sh/@supabase/supabase-js@2.105.3";
 import { platformBillingHq } from "./index.ts";
+import { markTrialLeadWon } from "../../platform-hq-leads.ts";
 
 /**
  * HQ takes OpalSwift's plan payments (owner, 23 Dec 2026). When a payment went through HQ's own
@@ -68,6 +69,8 @@ export async function recordHqPayment(service: SupabaseClient, input: HqPaymentI
       .maybeSingle();
     if (already?.id) return already.id as string;
     const personId = await ensureHqClient(service, hq.tenantId, input.studioTenantId);
+    // A trial studio that pays: its HQ lead is won.
+    await markTrialLeadWon(service, input.studioTenantId);
     const now = input.paidAt ?? new Date().toISOString();
     const { data, error } = await service
       .from("payments")

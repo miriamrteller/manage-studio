@@ -12,6 +12,14 @@
 /** The studio that runs OpalSwift: its Takbull account takes the plan payments (owner, 23 Dec 2026). */
 export const PLATFORM_HQ_SUBDOMAIN = 'hq';
 
+/**
+ * Trial studios show as leads in HQ (25 Dec 2026), hidden until switched on: false keeps every
+ * new trial studio out of HQ's leads, except a sign-up on the private test list
+ * (SELF_SERVE_PRIVATE_EMAILS), so the platform owner can see it working first. Turn on with
+ * public sign-up. The leads are sent nothing (supabase/functions/_shared/platform-hq-leads.ts).
+ */
+export const TRIAL_LEADS_IN_HQ = false;
+
 export type PlanInterval = 'month' | 'year';
 
 export const PLAN_INTERVALS: readonly PlanInterval[] = ['year', 'month'];

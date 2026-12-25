@@ -30,6 +30,7 @@ import {
 import { studioDate } from "./email-dist/studioTime.js";
 import { copyIn } from "./email-dist/i18n/copy.js";
 import { languageOf, type Language } from "./email-dist/i18n/languages.js";
+import { trialLeadIds } from "./platform-hq-leads.ts";
 
 export const TRIAL_MORNING = "trial_reminder_morning";
 export const TRIAL_BOOKED = "trial_booked_confirmation";
@@ -337,8 +338,10 @@ export async function runTrialMorning(
       .neq("stage", "lost");
     if (error) throw error;
     const withRows = new Set(trials.map((t) => t.lead_id));
+    // Trial studios in HQ are OpalSwift's leads, never sent a studio's trial day.
+    const trialStudios = await trialLeadIds(service, tenant.id);
     legacy = ((leadRows ?? []) as unknown as TrialLead[]).filter((l) =>
-      !withRows.has(l.id) && studioDate(new Date(l.created_at)) <= today &&
+      !withRows.has(l.id) && !trialStudios.has(l.id) && studioDate(new Date(l.created_at)) <= today &&
       (l.trial_requested_at !== null || saidYesToTrial(answerKey, l.answers))
     );
   }
