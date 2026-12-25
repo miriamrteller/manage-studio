@@ -52,7 +52,8 @@ export const RELEASES = [
     // What the blog articles promise (owner, 23 Dec 2026). Nothing studios rely on changes: three
     // new automatic emails, each with its own switch and words in Notifications › Automatic emails.
     { id: 'most_paid_line', liveOn: '2026-12-23' },
-    { id: 'appointment_reminder', liveOn: '2026-12-23' },
+    // Also what a studio's idea asked for, so the studio hears it is in OpalSwift.
+    { id: 'appointment_reminder', liveOn: '2026-12-23', idea: '90b2a264-5bf4-4ea0-aa44-4e4b0c0ad4ef' },
     { id: 'quote_nudge', liveOn: '2026-12-23' },
     // Edit words for the automatic payment reminders and project emails (owner, 23 Dec 2026).
     { id: 'edit_automatic_emails', liveOn: '2026-12-23' },
