@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Button } from '@/components/ui/button';
-import { fetchMyStudioSubscription, setPlanCancelled, startPlanPayment, type MyStudioSubscription } from '@/services/platformPlan';
+import { fetchMyStudioSubscription, setPlanCancelled, setPlanInterval, startCardChange, startPlanPayment, type MyStudioSubscription } from '@/services/platformPlan';
 import { isDevSite } from '@/lib/devStudioPicker';
 import { useTenant } from '@/hooks/useTenant';
 import { functionInvokeErrorMessage } from '@/lib/parseFunctionInvokeError';
@@ -32,10 +32,10 @@ import {
  */
 export type { MyStudioSubscription };
 
-function returnState(): 'done' | 'cancelled' | null {
+function returnState(): 'done' | 'cancelled' | 'changed' | null {
   try {
     const v = new URLSearchParams(window.location.search).get('plan_card');
-    return v === 'done' || v === 'cancelled' ? v : null;
+    return v === 'done' || v === 'cancelled' || v === 'changed' ? v : null;
   } catch {
     return null;
   }
@@ -52,7 +52,7 @@ export function PlatformPlanSection() {
   const devSite = isDevSite();
   const [returned] = useState(returnState);
   // Back from the payment page: the notice may land a few seconds later, so ask again for a minute.
-  const [polls, setPolls] = useState(returned === 'done' ? 12 : 0);
+  const [polls, setPolls] = useState(returned === 'done' || returned === 'changed' ? 12 : 0);
 
   const sub = useQuery({
     queryKey: queryKeys.myStudioSubscription(tenant?.id),
@@ -77,7 +77,7 @@ export function PlatformPlanSection() {
   return (
     <section className="space-y-4 max-w-lg rounded-lg border border-gray-200 p-4" aria-labelledby="platform-plan-title">
       <PlanTitle />
-      {s?.card_last4 ? <CurrentPlan s={s} /> : <ChoosePlan s={s ?? null} returned={returned} />}
+      {s?.card_last4 ? <CurrentPlan s={s} returned={returned} /> : <ChoosePlan s={s ?? null} returned={returned} />}
     </section>
   );
 }
@@ -102,7 +102,7 @@ function useFormat() {
   };
 }
 
-function ChoosePlan({ s, returned }: { s: MyStudioSubscription | null; returned: 'done' | 'cancelled' | null }) {
+function ChoosePlan({ s, returned }: { s: MyStudioSubscription | null; returned: ReturnType<typeof returnState> }) {
   const { t } = useTranslation();
   const f = useFormat();
   const [interval, setBill] = useState<PlanInterval>('year');
@@ -189,51 +189,108 @@ function ChoosePlan({ s, returned }: { s: MyStudioSubscription | null; returned:
   );
 }
 
-function CurrentPlan({ s }: { s: MyStudioSubscription }) {
+function CurrentPlan({ s, returned }: { s: MyStudioSubscription; returned: ReturnType<typeof returnState> }) {
   const { t } = useTranslation();
   const f = useFormat();
   const qc = useQueryClient();
   const tenant = useTenant();
   const interval: PlanInterval = s.billing_interval === 'year' ? 'year' : 'month';
+  const nextInterval: PlanInterval = s.pending_interval ?? interval;
   const [error, setError] = useState<string | null>(null);
+  const refresh = () => qc.invalidateQueries({ queryKey: queryKeys.myStudioSubscription(tenant?.id) });
+  const onError = (err: Error) => setError(friendlyError(err, t));
 
-  const cancel = useMutation({
-    mutationFn: setPlanCancelled,
-    onSuccess: () => qc.invalidateQueries({ queryKey: queryKeys.myStudioSubscription(tenant?.id) }),
-    onError: (err: Error) => setError(friendlyError(err, t)),
+  const cancel = useMutation({ mutationFn: setPlanCancelled, onSuccess: refresh, onError });
+  const switchPlan = useMutation({ mutationFn: setPlanInterval, onSuccess: refresh, onError });
+  const changeCard = useMutation({
+    mutationFn: async () => {
+      const { body, error: invokeError } = await startCardChange();
+      if (body?.ok === true && typeof body.url === 'string') return body.url as string;
+      if (body?.code === 'not_set_up') throw new Error(t('settings.platform_plan.not_set_up'));
+      throw new Error(functionInvokeErrorMessage(invokeError, body, t('settings.platform_plan.start_failed')));
+    },
+    onSuccess: (url) => window.location.assign(url),
+    onError,
   });
 
-  const next = planPaymentAgorot(interval, { overrideAgorot: s.monthly_amount_agorot });
+  const next = planPaymentAgorot(nextInterval, { overrideAgorot: s.monthly_amount_agorot });
   const cancelled = !!s.cancel_at_period_end;
+  const nextDay = s.next_charge_on ? f.day(s.next_charge_on) : null;
   return (
     <>
       <p className="text-sm font-medium">{t(`settings.platform_plan.current_${interval}`)}</p>
       {s.setup_included && <p className="text-sm text-muted-foreground">{t('settings.platform_plan.setup_booked')}</p>}
-      <p className="text-sm" role="status">
-        {t('settings.platform_plan.card_on_file', { last4: s.card_last4 ?? '', expiry: s.card_expiry ?? '' })}
-      </p>
-      {s.next_charge_on && (
+      {nextDay && (
         <p className="text-sm">
           {cancelled
-            ? t('settings.platform_plan.cancelled_until', { date: f.day(s.next_charge_on) })
-            : t('settings.platform_plan.next_payment', { amount: f.money(next), date: f.day(s.next_charge_on) })}
+            ? t('settings.platform_plan.cancelled_until', { date: nextDay })
+            : t('settings.platform_plan.next_payment', { amount: f.money(next), date: nextDay })}
         </p>
       )}
-      {!cancelled && <p className="text-sm text-muted-foreground">{t(`settings.platform_plan.renews_${interval}`)}</p>}
-      {!cancelled && interval === 'year' && <p className="text-sm text-muted-foreground">{t('settings.platform_plan.no_refund_year')}</p>}
+      {!cancelled && <p className="text-sm text-muted-foreground">{t(`settings.platform_plan.renews_${nextInterval}`)}</p>}
+      {!cancelled && nextInterval === 'year' && <p className="text-sm text-muted-foreground">{t('settings.platform_plan.no_refund_year')}</p>}
       {error && <p className="text-sm text-destructive" role="alert">{error}</p>}
-      <Button
-        type="button"
-        variant={cancelled ? 'primary' : 'outline'}
-        disabled={cancel.isPending}
-        isLoading={cancel.isPending}
-        onClick={() => {
-          setError(null);
-          cancel.mutate(!cancelled);
-        }}
-      >
-        {cancelled ? t('settings.platform_plan.keep') : t('settings.platform_plan.cancel')}
-      </Button>
+
+      {!cancelled && interval === 'month' && nextDay && (
+        <div className="space-y-2 border-t border-gray-200 pt-3">
+          <p className="text-sm">
+            {nextInterval === 'year'
+              ? t('settings.platform_plan.switching_yearly', { total: f.money(PLAN_PRICE_AGOROT.year), date: nextDay })
+              : t('settings.platform_plan.switch_yearly_offer', {
+                price: f.money(PLAN_YEARLY_PER_MONTH_AGOROT),
+                total: f.money(PLAN_PRICE_AGOROT.year),
+                date: nextDay,
+              })}
+          </p>
+          <Button
+            type="button"
+            variant="outline"
+            disabled={switchPlan.isPending}
+            isLoading={switchPlan.isPending}
+            onClick={() => {
+              setError(null);
+              switchPlan.mutate(nextInterval === 'year' ? 'month' : 'year');
+            }}
+          >
+            {nextInterval === 'year' ? t('settings.platform_plan.keep_monthly') : t('settings.platform_plan.switch_yearly')}
+          </Button>
+        </div>
+      )}
+
+      <div className="space-y-2 border-t border-gray-200 pt-3">
+        <p className="text-sm" role="status">
+          {t('settings.platform_plan.card_on_file', { last4: s.card_last4 ?? '', expiry: s.card_expiry ?? '' })}
+        </p>
+        {returned === 'changed' && <p className="text-sm text-muted-foreground" role="status">{t('settings.platform_plan.card_changing')}</p>}
+        <p className="text-sm text-muted-foreground">{t('settings.platform_plan.change_card_hint')}</p>
+        <Button
+          type="button"
+          variant="outline"
+          disabled={changeCard.isPending}
+          isLoading={changeCard.isPending}
+          onClick={() => {
+            setError(null);
+            changeCard.mutate();
+          }}
+        >
+          {t('settings.platform_plan.change_card')}
+        </Button>
+      </div>
+
+      <div className="border-t border-gray-200 pt-3">
+        <Button
+          type="button"
+          variant={cancelled ? 'primary' : 'outline'}
+          disabled={cancel.isPending}
+          isLoading={cancel.isPending}
+          onClick={() => {
+            setError(null);
+            cancel.mutate(!cancelled);
+          }}
+        >
+          {cancelled ? t('settings.platform_plan.keep') : t('settings.platform_plan.cancel')}
+        </Button>
+      </div>
     </>
   );
 }

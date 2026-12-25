@@ -223,3 +223,13 @@ describe('the decline email', () => {
     expect(en.html).toContain("won't try again");
   });
 });
+
+describe('switch to yearly', () => {
+  it('takes effect at the next payment: charges the year and moves on a year', async () => {
+    const { db, client, sub } = seed({ sub: { billing_interval: 'month', pending_interval: 'year', next_charge_on: '2026-12-01' } });
+    const api = new MockTakbullApi();
+    await runPlatformBilling(client as never, {}, { api, now: () => NOW });
+    expect(db.tables.platform_payments[0]).toMatchObject({ billing_interval: 'year' });
+    expect(sub).toMatchObject({ billing_interval: 'year', pending_interval: null, next_charge_on: '2027-12-01' });
+  });
+});
