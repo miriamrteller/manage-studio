@@ -1,5 +1,6 @@
 import type { SupabaseClient } from "https://esm.sh/@supabase/supabase-js@2.105.3";
-import type { Language } from "./email-dist/i18n/languages.js";
+import { directionOf, type Language } from "./email-dist/i18n/languages.js";
+import { copyIn } from "./email-dist/i18n/copy.js";
 import { formatCurrency, formatDate, localeFor } from "./email-dist/format.js";
 import { addDaysToDay, bookingsCloseAfterTrial, PLAN_PRICE_AGOROT, PLAN_YEARLY_PER_MONTH_AGOROT } from "./email-dist/platformPlan.js";
 import { STUDIO_TIME_ZONE, studioDate } from "./email-dist/studioTime.js";
@@ -44,55 +45,18 @@ export function trialEmail(input: {
   trialEndsAt: string;
   planUrl: string;
 }): { subject: string; html: string } {
-  const he = input.language === "he";
+  const t = copyIn(input.language);
   const end = dayInWords(input.trialEndsAt, input.language);
   const close = dayInWords(bookingsCloseAfterTrial(input.trialEndsAt), input.language);
   const money = (a: number) => formatCurrency(a, "ILS", input.language);
   const yearly = money(PLAN_YEARLY_PER_MONTH_AGOROT), yearTotal = money(PLAN_PRICE_AGOROT.year), monthly = money(PLAN_PRICE_AGOROT.month);
-  const name = input.studioName;
-  let subject: string;
-  let lines: string[];
-  if (input.stage === "before") {
-    subject = he ? `תקופת הניסיון החינם ב-OpalSwift נגמרת ב-${end}` : `Your OpalSwift free trial ends on ${end}`;
-    lines = he
-      ? [
-        `שלום, תקופת הניסיון החינם של ${name} ב-OpalSwift נגמרת ב-${end}.`,
-        `כדי להמשיך, בחרו מנוי: ${yearly} לחודש בתשלום שנתי (${yearTotal} לשנה), או ${monthly} לחודש בתשלום חודשי.`,
-        `אם לא תבחרו מנוי, שום דבר לא נמחק: דפי הניהול יציגו רק בחירת מנוי והורדת הנתונים, והלקוחות יוכלו להמשיך להזמין אונליין עד ${close}. קישורים לתשלום על סכומים שכבר חייבים ממשיכים לעבוד.`,
-      ]
-      : [
-        `Hello, ${name}'s free trial of OpalSwift ends on ${end}.`,
-        `To keep going, choose a plan: ${yearly} a month billed yearly (${yearTotal} a year), or ${monthly} billed monthly.`,
-        `If you don't, nothing is deleted. Your admin pages will show only Choose a plan and Download your data, and your clients can keep booking online until ${close}. Links to pay money already owed keep working.`,
-      ];
-  } else if (input.stage === "ended") {
-    subject = he ? "תקופת הניסיון החינם ב-OpalSwift הסתיימה" : "Your OpalSwift free trial has ended";
-    lines = he
-      ? [
-        `שלום, תקופת הניסיון החינם של ${name} ב-OpalSwift הסתיימה. שום דבר לא נמחק.`,
-        "בחרו מנוי כדי לפתוח שוב את דפי הניהול.",
-        `הלקוחות יכולים להמשיך להזמין אונליין עד ${close}. אחר כך הזמנות חדשות מושהות עד שתבחרו מנוי. קישורים לתשלום על סכומים שכבר חייבים ממשיכים לעבוד.`,
-      ]
-      : [
-        `Hello, ${name}'s free trial of OpalSwift has ended. Nothing has been deleted.`,
-        "Choose a plan to open your admin pages again.",
-        `Your clients can keep booking online until ${close}. After that, new bookings pause until you choose a plan. Links to pay money already owed keep working.`,
-      ];
-  } else {
-    subject = he ? `הזמנות חדשות אונליין מושהות ב-${close}` : `New online bookings pause on ${close}`;
-    lines = he
-      ? [
-        `שלום, תקופת הניסיון החינם של ${name} ב-OpalSwift הסתיימה ב-${end}.`,
-        `מ-${close} הלקוחות לא יוכלו להזמין אונליין עד שתבחרו מנוי. שום דבר לא נמחק, וקישורים לתשלום על סכומים שכבר חייבים ממשיכים לעבוד.`,
-      ]
-      : [
-        `Hello, ${name}'s free trial of OpalSwift ended on ${end}.`,
-        `From ${close}, your clients can't book online until you choose a plan. Nothing has been deleted, and links to pay money already owed keep working.`,
-      ];
-  }
+  const vars = { name: input.studioName, end, close, yearly, yearTotal, monthly };
+  const count = input.stage === "bookings_pause" ? 2 : 3;
+  const subject = t(`platform.trial.${input.stage}_subject`, vars);
+  const lines = Array.from({ length: count }, (_, i) => t(`platform.trial.${input.stage}_${i + 1}`, vars));
   const href = input.planUrl.replace(/"/g, "&quot;");
-  const button = he ? "בחירת מנוי" : "Choose a plan";
-  const html = `<!doctype html><html dir="${he ? "rtl" : "ltr"}"><body style="font-family:Arial,sans-serif;font-size:15px;line-height:1.5;color:#1f2937">`
+  const button = t("platform.trial.button");
+  const html = `<!doctype html><html dir="${directionOf(input.language)}"><body style="font-family:Arial,sans-serif;font-size:15px;line-height:1.5;color:#1f2937">`
     + lines.map((l) => `<p>${esc(l)}</p>`).join("")
     + `<p><a href="${href}" style="display:inline-block;padding:10px 16px;background:#111827;color:#ffffff;text-decoration:none;border-radius:6px">${button}</a></p>`
     + `</body></html>`;

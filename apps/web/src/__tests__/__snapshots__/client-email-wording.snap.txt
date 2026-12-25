@@ -7150,6 +7150,130 @@ Pay now
   "html": "<!doctype html><html dir=\"rtl\"><body style=\"font-family:Arial,sans-serif;font-size:15px;line-height:1.5;color:#1f2937;max-width:560px\"><p style=\"margin:0 0 12px\">הרעיון שלך נמצא עכשיו ב־OpalSwift. תודה!</p><p style=\"margin:16px 0\"><a href=\"https://x.test/live\" style=\"display:inline-block;margin:0 0 8px;margin-left:8px;padding:10px 16px;background:#111827;color:#ffffff;border:1px solid #111827;text-decoration:none;border-radius:6px;font-weight:bold\">לצפייה</a></p></body></html>"
 }
 
+===== platform: trial email before [en]
+[subject]
+Your OpalSwift free trial ends on 6 January 2027
+[html]
+<!doctype html><html dir="ltr"><body style="font-family:Arial,sans-serif;font-size:15px;line-height:1.5;color:#1f2937"><p>Hello, Studio Ray's free trial of OpalSwift ends on 6 January 2027.</p><p>To keep going, choose a plan: ₪199 a month billed yearly (₪2,388 a year), or ₪229 billed monthly.</p><p>If you don't, nothing is deleted. Your admin pages will show only Choose a plan and Download your data, and your clients can keep booking online until 20 January 2027. Links to pay money already owed keep working.</p><p><a href="https://x.test/plan" style="display:inline-block;padding:10px 16px;background:#111827;color:#ffffff;text-decoration:none;border-radius:6px">Choose a plan</a></p></body></html>
+
+===== platform: trial email before [he]
+[subject]
+תקופת הניסיון החינם ב-OpalSwift נגמרת ב-6 בינואר 2027
+[html]
+<!doctype html><html dir="rtl"><body style="font-family:Arial,sans-serif;font-size:15px;line-height:1.5;color:#1f2937"><p>שלום, תקופת הניסיון החינם של Studio Ray ב-OpalSwift נגמרת ב-6 בינואר 2027.</p><p>כדי להמשיך, בחרו מנוי: ‏199 ‏₪ לחודש בתשלום שנתי (‏2,388 ‏₪ לשנה), או ‏229 ‏₪ לחודש בתשלום חודשי.</p><p>אם לא תבחרו מנוי, שום דבר לא נמחק: דפי הניהול יציגו רק בחירת מנוי והורדת הנתונים, והלקוחות יוכלו להמשיך להזמין אונליין עד 20 בינואר 2027. קישורים לתשלום על סכומים שכבר חייבים ממשיכים לעבוד.</p><p><a href="https://x.test/plan" style="display:inline-block;padding:10px 16px;background:#111827;color:#ffffff;text-decoration:none;border-radius:6px">בחירת מנוי</a></p></body></html>
+
+===== platform: trial email ended [en]
+[subject]
+Your OpalSwift free trial has ended
+[html]
+<!doctype html><html dir="ltr"><body style="font-family:Arial,sans-serif;font-size:15px;line-height:1.5;color:#1f2937"><p>Hello, Studio Ray's free trial of OpalSwift has ended. Nothing has been deleted.</p><p>Choose a plan to open your admin pages again.</p><p>Your clients can keep booking online until 20 January 2027. After that, new bookings pause until you choose a plan. Links to pay money already owed keep working.</p><p><a href="https://x.test/plan" style="display:inline-block;padding:10px 16px;background:#111827;color:#ffffff;text-decoration:none;border-radius:6px">Choose a plan</a></p></body></html>
+
+===== platform: trial email ended [he]
+[subject]
+תקופת הניסיון החינם ב-OpalSwift הסתיימה
+[html]
+<!doctype html><html dir="rtl"><body style="font-family:Arial,sans-serif;font-size:15px;line-height:1.5;color:#1f2937"><p>שלום, תקופת הניסיון החינם של Studio Ray ב-OpalSwift הסתיימה. שום דבר לא נמחק.</p><p>בחרו מנוי כדי לפתוח שוב את דפי הניהול.</p><p>הלקוחות יכולים להמשיך להזמין אונליין עד 20 בינואר 2027. אחר כך הזמנות חדשות מושהות עד שתבחרו מנוי. קישורים לתשלום על סכומים שכבר חייבים ממשיכים לעבוד.</p><p><a href="https://x.test/plan" style="display:inline-block;padding:10px 16px;background:#111827;color:#ffffff;text-decoration:none;border-radius:6px">בחירת מנוי</a></p></body></html>
+
+===== platform: trial email bookings_pause [en]
+[subject]
+New online bookings pause on 20 January 2027
+[html]
+<!doctype html><html dir="ltr"><body style="font-family:Arial,sans-serif;font-size:15px;line-height:1.5;color:#1f2937"><p>Hello, Studio Ray's free trial of OpalSwift ended on 6 January 2027.</p><p>From 20 January 2027, your clients can't book online until you choose a plan. Nothing has been deleted, and links to pay money already owed keep working.</p><p><a href="https://x.test/plan" style="display:inline-block;padding:10px 16px;background:#111827;color:#ffffff;text-decoration:none;border-radius:6px">Choose a plan</a></p></body></html>
+
+===== platform: trial email bookings_pause [he]
+[subject]
+הזמנות חדשות אונליין מושהות ב-20 בינואר 2027
+[html]
+<!doctype html><html dir="rtl"><body style="font-family:Arial,sans-serif;font-size:15px;line-height:1.5;color:#1f2937"><p>שלום, תקופת הניסיון החינם של Studio Ray ב-OpalSwift הסתיימה ב-6 בינואר 2027.</p><p>מ-20 בינואר 2027 הלקוחות לא יוכלו להזמין אונליין עד שתבחרו מנוי. שום דבר לא נמחק, וקישורים לתשלום על סכומים שכבר חייבים ממשיכים לעבוד.</p><p><a href="https://x.test/plan" style="display:inline-block;padding:10px 16px;background:#111827;color:#ffffff;text-decoration:none;border-radius:6px">בחירת מנוי</a></p></body></html>
+
+===== platform: receipt lines [en]
+[0]
+[
+  "Help with one part: card payments (30 minutes)",
+  "Help with one part: moving data in (30 minutes)",
+  "Help with one part: what you offer and prices (30 minutes)"
+]
+[1]
+{"OrderTotalSum":618,"Customer":{},"DealType":1,"CreateDocument":true,"Products":[{"ProductName":"OpalSwift yearly plan","Description":"OpalSwift yearly plan","Price":228,"Quantity":1},{"ProductName":"Set-up session and 30 days of email support","Description":"Set-up session and 30 days of email support","Price":390,"Quantity":1}]}
+[2]
+{"OrderTotalSum":229,"Customer":{},"DealType":1,"CreateDocument":true,"Products":[{"ProductName":"OpalSwift monthly plan","Description":"OpalSwift monthly plan","Price":130,"Quantity":1},{"ProductName":"Help with one part: card payments (30 minutes)","Description":"Help with one part: card payments (30 minutes)","Price":49.5,"Quantity":1},{"ProductName":"Help with one part: moving data in (30 minutes)","Description":"Help with one part: moving data in (30 minutes)","Price":49.5,"Quantity":1}]}
+[3]
+{"OrderTotalSum":229,"Customer":{},"DealType":1,"CreateDocument":true,"Products":[{"ProductName":"OpalSwift plan","Description":"OpalSwift plan","Price":229,"Quantity":1}]}
+[4]
+{"OrderTotalSum":1,"Customer":{},"DealType":1,"CreateDocument":true,"Products":[{"ProductName":"Card check (refunded straight away)","Description":"Card check (refunded straight away)","Price":1,"Quantity":1}]}
+[5]
+{"OrderTotalSum":229,"Customer":{},"DealType":1,"CreateDocument":true,"Products":[{"ProductName":"OpalSwift monthly plan","Description":"OpalSwift monthly plan","Price":229,"Quantity":1}],"CreditCard":{}}
+[6]
+{"OrderTotalSum":2388,"Customer":{},"DealType":1,"CreateDocument":true,"Products":[{"ProductName":"OpalSwift yearly plan","Description":"OpalSwift yearly plan","Price":2388,"Quantity":1}],"CreditCard":{}}
+
+===== platform: receipt lines [he]
+[0]
+[
+  "עזרה בחלק אחד: קבלת תשלומים בכרטיס אשראי (30 דקות)",
+  "עזרה בחלק אחד: העברת הנתונים (30 דקות)",
+  "עזרה בחלק אחד: מה שאתם מציעים והמחירים (30 דקות)"
+]
+[1]
+{"OrderTotalSum":618,"Customer":{},"DealType":1,"CreateDocument":true,"Products":[{"ProductName":"מנוי OpalSwift שנתי","Description":"מנוי OpalSwift שנתי","Price":228,"Quantity":1},{"ProductName":"פגישת הקמה ו-30 ימי תמיכה במייל","Description":"פגישת הקמה ו-30 ימי תמיכה במייל","Price":390,"Quantity":1}]}
+[2]
+{"OrderTotalSum":229,"Customer":{},"DealType":1,"CreateDocument":true,"Products":[{"ProductName":"מנוי OpalSwift חודשי","Description":"מנוי OpalSwift חודשי","Price":130,"Quantity":1},{"ProductName":"עזרה בחלק אחד: קבלת תשלומים בכרטיס אשראי (30 דקות)","Description":"עזרה בחלק אחד: קבלת תשלומים בכרטיס אשראי (30 דקות)","Price":49.5,"Quantity":1},{"ProductName":"עזרה בחלק אחד: העברת הנתונים (30 דקות)","Description":"עזרה בחלק אחד: העברת הנתונים (30 דקות)","Price":49.5,"Quantity":1}]}
+[3]
+{"OrderTotalSum":229,"Customer":{},"DealType":1,"CreateDocument":true,"Products":[{"ProductName":"מנוי OpalSwift","Description":"מנוי OpalSwift","Price":229,"Quantity":1}]}
+[4]
+{"OrderTotalSum":1,"Customer":{},"DealType":1,"CreateDocument":true,"Products":[{"ProductName":"בדיקת כרטיס (מוחזר מיד)","Description":"בדיקת כרטיס (מוחזר מיד)","Price":1,"Quantity":1}]}
+[5]
+{"OrderTotalSum":229,"Customer":{},"DealType":1,"CreateDocument":true,"Products":[{"ProductName":"מנוי OpalSwift חודשי","Description":"מנוי OpalSwift חודשי","Price":229,"Quantity":1}],"CreditCard":{}}
+[6]
+{"OrderTotalSum":2388,"Customer":{},"DealType":1,"CreateDocument":true,"Products":[{"ProductName":"מנוי OpalSwift שנתי","Description":"מנוי OpalSwift שנתי","Price":2388,"Quantity":1}],"CreditCard":{}}
+
+===== platform: card declined, next try 2027-01-10 [en]
+[subject]
+We couldn't charge your card for your OpalSwift plan
+[html]
+<!doctype html><html dir="ltr"><body style="font-family:Arial,sans-serif;font-size:15px;line-height:1.5;color:#1f2937"><p>Hello, we couldn't charge Studio Ray's saved card ₪229 for your OpalSwift plan.</p><p>We'll try again on 10/01/2027.</p><p>Your site keeps working as usual. You can add a new card in Settings → Payments.</p><p><a href="https://x.test/settings" style="display:inline-block;padding:10px 16px;background:#111827;color:#ffffff;text-decoration:none;border-radius:6px">Update your card</a></p></body></html>
+
+===== platform: card declined, next try 2027-01-10 [he]
+[subject]
+לא הצלחנו לחייב את הכרטיס עבור מנוי OpalSwift
+[html]
+<!doctype html><html dir="rtl"><body style="font-family:Arial,sans-serif;font-size:15px;line-height:1.5;color:#1f2937"><p>שלום, לא הצלחנו לחייב את הכרטיס השמור של Studio Ray בסך ₪229 עבור מנוי OpalSwift.</p><p>ננסה שוב ב-10/01/2027.</p><p>האתר שלכם ממשיך לעבוד כרגיל. אפשר להוסיף כרטיס חדש בהגדרות ← תשלומים.</p><p><a href="https://x.test/settings" style="display:inline-block;padding:10px 16px;background:#111827;color:#ffffff;text-decoration:none;border-radius:6px">לעדכון הכרטיס</a></p></body></html>
+
+===== platform: card declined, next try null [en]
+[subject]
+We couldn't charge your card for your OpalSwift plan
+[html]
+<!doctype html><html dir="ltr"><body style="font-family:Arial,sans-serif;font-size:15px;line-height:1.5;color:#1f2937"><p>Hello, we couldn't charge Studio Ray's saved card ₪229 for your OpalSwift plan.</p><p>We won't try again until a new card is added.</p><p>Your site keeps working as usual. You can add a new card in Settings → Payments.</p><p><a href="https://x.test/settings" style="display:inline-block;padding:10px 16px;background:#111827;color:#ffffff;text-decoration:none;border-radius:6px">Update your card</a></p></body></html>
+
+===== platform: card declined, next try null [he]
+[subject]
+לא הצלחנו לחייב את הכרטיס עבור מנוי OpalSwift
+[html]
+<!doctype html><html dir="rtl"><body style="font-family:Arial,sans-serif;font-size:15px;line-height:1.5;color:#1f2937"><p>שלום, לא הצלחנו לחייב את הכרטיס השמור של Studio Ray בסך ₪229 עבור מנוי OpalSwift.</p><p>לא ננסה שוב עד שיתווסף כרטיס חדש.</p><p>האתר שלכם ממשיך לעבוד כרגיל. אפשר להוסיף כרטיס חדש בהגדרות ← תשלומים.</p><p><a href="https://x.test/settings" style="display:inline-block;padding:10px 16px;background:#111827;color:#ffffff;text-decoration:none;border-radius:6px">לעדכון הכרטיס</a></p></body></html>
+
+===== platform: yearly renewal reminder, card 4242 [en]
+[subject]
+Your OpalSwift yearly plan renews on 20 Jan 2027
+[html]
+<!doctype html><html dir="ltr"><body style="font-family:Arial,sans-serif;font-size:15px;line-height:1.5;color:#1f2937"><p>Hello, Studio Ray's OpalSwift yearly plan renews on 20 Jan 2027. We'll charge ₪2,388 to card •••• 4242.</p><p>To cancel, go to Settings → Payments → Your OpalSwift plan and press Cancel plan before 20 Jan 2027. Once it renews, the year isn't refunded.</p><p><a href="https://x.test/plan" style="display:inline-block;padding:10px 16px;background:#111827;color:#ffffff;text-decoration:none;border-radius:6px">Your plan</a></p></body></html>
+
+===== platform: yearly renewal reminder, card 4242 [he]
+[subject]
+המנוי השנתי ב-OpalSwift מתחדש ב-20 בינו׳ 2027
+[html]
+<!doctype html><html dir="rtl"><body style="font-family:Arial,sans-serif;font-size:15px;line-height:1.5;color:#1f2937"><p>שלום, המנוי השנתי של Studio Ray ב-OpalSwift מתחדש ב-20 בינו׳ 2027. נחייב ‏2,388 ‏₪ בכרטיס •••• 4242.</p><p>כדי לבטל, היכנסו להגדרות ← תשלומים ← המנוי שלכם ב-OpalSwift ולחצו על ביטול מנוי לפני 20 בינו׳ 2027. אחרי החידוש אין החזר על השנה.</p><p><a href="https://x.test/plan" style="display:inline-block;padding:10px 16px;background:#111827;color:#ffffff;text-decoration:none;border-radius:6px">המנוי שלכם</a></p></body></html>
+
+===== platform: yearly renewal reminder, card null [en]
+[subject]
+Your OpalSwift yearly plan renews on 20 Jan 2027
+[html]
+<!doctype html><html dir="ltr"><body style="font-family:Arial,sans-serif;font-size:15px;line-height:1.5;color:#1f2937"><p>Hello, Studio Ray's OpalSwift yearly plan renews on 20 Jan 2027. We'll charge ₪2,388.</p><p>To cancel, go to Settings → Payments → Your OpalSwift plan and press Cancel plan before 20 Jan 2027. Once it renews, the year isn't refunded.</p><p><a href="https://x.test/plan" style="display:inline-block;padding:10px 16px;background:#111827;color:#ffffff;text-decoration:none;border-radius:6px">Your plan</a></p></body></html>
+
+===== platform: yearly renewal reminder, card null [he]
+[subject]
+המנוי השנתי ב-OpalSwift מתחדש ב-20 בינו׳ 2027
+[html]
+<!doctype html><html dir="rtl"><body style="font-family:Arial,sans-serif;font-size:15px;line-height:1.5;color:#1f2937"><p>שלום, המנוי השנתי של Studio Ray ב-OpalSwift מתחדש ב-20 בינו׳ 2027. נחייב ‏2,388 ‏₪.</p><p>כדי לבטל, היכנסו להגדרות ← תשלומים ← המנוי שלכם ב-OpalSwift ולחצו על ביטול מנוי לפני 20 בינו׳ 2027. אחרי החידוש אין החזר על השנה.</p><p><a href="https://x.test/plan" style="display:inline-block;padding:10px 16px;background:#111827;color:#ffffff;text-decoration:none;border-radius:6px">המנוי שלכם</a></p></body></html>
+
 ===== payment: offline instructions block [en]
 [0]
 <div style="background-color:#f0f9ff;padding:20px;border-radius:8px;margin-bottom:25px;border-inline-start:4px solid #123456"><p style="font-size:14px;line-height:24px;margin:0 0 10px 0;font-weight:600">How to pay</p><p style="font-size:14px;line-height:1.6;margin:0">Please pay at the studio in cash or by bank transfer. Contact the studio for the details.</p></div>
