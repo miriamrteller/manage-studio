@@ -1,4 +1,6 @@
 import { useState } from 'react';
+import { cardPaidFacts } from '../lib/paidFacts';
+import type { PaidFacts } from '@/features/card-payments/PaymentSuccessful';
 import { useTranslation } from 'react-i18next';
 import type { Engagement } from '@shared/schemas';
 import type { CheckoutChargePayload } from '@shared/checkout';
@@ -20,7 +22,8 @@ export interface StepCheckoutProps {
   /** 'guardian' when a parent enrols a child under 18 (recorded with the terms acceptance). */
   acceptedByRole?: 'self' | 'guardian';
   studentName?: string;
-  onPaymentSuccess: () => void;
+  /** After a confirmed payment: what the card was charged (null when nothing was charged here). */
+  onPaymentSuccess: (paid: PaidFacts | null) => void;
   onPrevious: () => void;
   canGoBack?: boolean;
 }
@@ -127,7 +130,7 @@ export function StepCheckout({
           engagementId={checkoutEnrolmentId}
           requireAuth={requireAuth}
           preloadedCharge={checkoutCharge}
-          onPaid={onPaymentSuccess}
+          onPaid={() => onPaymentSuccess(cardPaidFacts(checkoutCharge))}
           onPrevious={onPrevious}
         />
       </EnrolmentTermsConsent>
