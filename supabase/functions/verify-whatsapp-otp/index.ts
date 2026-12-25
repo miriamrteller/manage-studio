@@ -1,4 +1,4 @@
-import { createServiceClient } from "../_shared/edge-runtime/supabase.ts";
+import { createServiceClient, createUserClient } from "../_shared/edge-runtime/supabase.ts";
 import { withMonitoring } from "../_shared/monitoring.ts";
 
 interface VerifyOtpPayload {
@@ -113,46 +113,22 @@ Deno.serve(withMonitoring("verify-whatsapp-otp", async (req: Request) => {
       verificationError = error instanceof Error ? error.message : "Verification service error";
     }
 
-    // Update contact_preferences if verification successful and IDs provided
-    if (verificationValid && (payload.personId || payload.familyMemberId)) {
+    // Save the verified number on the person's contact preferences (one row per person).
+    // There is no people.contact_preferences_id or family_members table: the row is keyed by person_id.
+    // Written as the caller, so RLS lets only that person (or their studio's admin) change it:
+    // a verified phone must never be attached to somebody else's record.
+    const authHeader = req.headers.get("Authorization");
+    if (verificationValid && payload.personId && authHeader) {
       try {
-        if (payload.personId) {
-          // Update person's contact preferences
-          const { data: person } = await supabase
-            .from("people")
-            .select("contact_preferences_id")
-            .eq("id", payload.personId)
-            .single();
-
-          if (person?.contact_preferences_id) {
-            await supabase
-              .from("contact_preferences")
-              .update({
-                whatsapp_number: payload.phone,
-                whatsapp_verified: true,
-                updated_at: new Date().toISOString(),
-              })
-              .eq("id", person.contact_preferences_id);
-          }
-        } else if (payload.familyMemberId) {
-          // Update family member's contact preferences via contact_preferences table
-          const { data: familyMember } = await supabase
-            .from("family_members")
-            .select("contact_preferences_id")
-            .eq("id", payload.familyMemberId)
-            .single();
-
-          if (familyMember?.contact_preferences_id) {
-            await supabase
-              .from("contact_preferences")
-              .update({
-                whatsapp_number: payload.phone,
-                whatsapp_verified: true,
-                updated_at: new Date().toISOString(),
-              })
-              .eq("id", familyMember.contact_preferences_id);
-          }
-        }
+        const { error: saveError } = await createUserClient(authHeader)
+          .from("contact_preferences")
+          .update({
+            whatsapp_number: payload.phone,
+            whatsapp_verified: true,
+            updated_at: new Date().toISOString(),
+          })
+          .eq("person_id", payload.personId);
+        if (saveError) throw saveError;
       } catch (error) {
         console.error("Failed to update contact preferences:", error);
         // Don't fail verification if update fails - at least verification happened

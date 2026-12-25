@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
 import { EnrolmentPaymentSuccess } from '@/features/enrolment/components/EnrolmentPaymentSuccess';
+import { paidFacts } from '@/features/enrolment/lib/paidFacts';
 import { CheckoutPaymentShell } from '@/features/enrolment/components/CheckoutPaymentShell';
 import { WaiverStep } from '@/features/enrolment/components/WaiverStep';
 import { useCheckoutBootstrap } from '@/features/enrolment/hooks/useCheckoutBootstrap';
@@ -21,6 +22,7 @@ import { friendlyError } from '@/lib/userError';
 import { isEnrolmentLinkStopped } from '@shared/linkStopped';
 import { LinkStoppedBox } from '@/components/shared/LinkStoppedBox';
 import { resendEnrolmentLink } from '@/features/enrolment/lib/enrolmentLinkResend';
+import { keepPayLinkToken } from '@/features/enrolment/lib/payLinkToken';
 
 interface TokenCompletionViewProps {
   engagementId: string;
@@ -57,11 +59,13 @@ export function TokenCompletionView({ engagementId, effectiveToken }: TokenCompl
 
   useEffect(() => {
     if (tokenStripped || !tokenInUrl || !context) return;
+    // Kept for this tab first, so a reload opens the same payment again.
+    keepPayLinkToken(engagementId, tokenInUrl);
     const next = new URLSearchParams(searchParams);
     next.delete('t');
     setSearchParams(next, { replace: true });
     setTokenStripped(true);
-  }, [tokenInUrl, context, tokenStripped, searchParams, setSearchParams]);
+  }, [tokenInUrl, context, tokenStripped, searchParams, setSearchParams, engagementId]);
 
   useEffect(() => {
     if (!bootstrap.isLoading) {
@@ -206,6 +210,8 @@ export function TokenCompletionView({ engagementId, effectiveToken }: TokenCompl
     return (
       <EnrolmentPaymentSuccess
         appointment={context.appointment}
+        what={context.className}
+        paid={paidFacts({ justPaid: paid, context, charge })}
         onClose={() => navigate('/classes')}
         closeLabel={t('common.close')}
       />

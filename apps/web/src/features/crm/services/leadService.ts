@@ -279,8 +279,10 @@ export class LeadService extends BaseService {
   static async remove(tenant: Tenant, id: string): Promise<void> {
     const [quotes, jobs] = await Promise.all([
       supabase.from('quotes').select('id', { count: 'exact', head: true }).eq('lead_id', id),
-      supabase.from('job_details').select('id', { count: 'exact', head: true }).eq('lead_id', id),
+      supabase.from('job_details').select('engagement_id', { count: 'exact', head: true }).eq('lead_id', id),
     ]);
+    if (quotes.error) throw new Error(quotes.error.message);
+    if (jobs.error) throw new Error(jobs.error.message);
     if ((quotes.count ?? 0) + (jobs.count ?? 0) > 0) throw new LeadDeleteError('has_quote_or_job');
     const { error, count } = await supabase
       .from('leads')

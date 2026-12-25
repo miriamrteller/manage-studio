@@ -119,7 +119,7 @@ export async function createCardLinkCharge(
 
   const { data: offering } = await service
     .from("offerings")
-    .select("price_minor, currency")
+    .select("name, price_minor, currency")
     .eq("id", engagement.offering_id)
     .single();
   if (!offering) return { ok: false, status: 404, code: "not_found", error: "Offering not found" };
@@ -154,6 +154,7 @@ export async function createCardLinkCharge(
     currency,
     idempotencyKey: cardLinkRef(schedule.id as string, period),
     metadata,
+    lineItem: { name: offering.name as string },
     saveCard: true,
   });
   if (!charge.pageUrl) {
