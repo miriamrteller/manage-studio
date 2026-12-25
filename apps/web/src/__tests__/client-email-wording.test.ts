@@ -54,6 +54,10 @@ import {
   noClassEmail,
 } from '../../../../supabase/functions/_shared/class-reminders.ts';
 import { trialEmail } from '../../../../supabase/functions/_shared/trial-reminders.ts';
+import { trialEmail as platformTrialEmail } from '../../../../supabase/functions/_shared/platform-trial-emails.ts';
+import { buildPlatformCardOrder, helpPartLine } from '../../../../supabase/functions/_shared/payments/takbull/platform-billing.ts';
+import { buildPlatformTokenCharge, declineEmail } from '../../../../supabase/functions/_shared/payments/takbull/platform-billing-charge.ts';
+import { renewalReminderEmail } from '../../../../supabase/functions/_shared/payments/takbull/platform-renewal-reminder.ts';
 import {
   buildingEmail,
   declinedEmail,
@@ -503,6 +507,38 @@ const CASES: Case[] = [
       ];
     },
   },
+  // OpalSwift's own plan emails and receipt lines (to studios)
+  ...(['before', 'ended', 'bookings_pause'] as const).map((stage) => ({
+    name: `platform: trial email ${stage}`,
+    render: (language: Language) =>
+      platformTrialEmail({ stage, language, studioName: 'Studio Ray', trialEndsAt: '2027-01-06T10:00:00Z', planUrl: 'https://x.test/plan' } as Parameters<typeof platformTrialEmail>[0]),
+  })),
+  {
+    name: 'platform: receipt lines',
+    render: (language) => {
+      const base = { paymentId: 'p1', language, payer: { name: 'Studio Ray', email: null, businessNumber: null }, ipnUrl: 'https://x.test/ipn', successUrl: 'https://x.test/ok', cancelUrl: 'https://x.test/no' };
+      const names = (o: { Products?: Array<{ ProductName: string }> } | Record<string, unknown>) =>
+        JSON.stringify(o, (key, value) => (key === 'ProductName' || key === 'Description' || typeof value !== 'string' ? value : undefined));
+      return [
+        (['cards', 'data', 'offer'] as const).map((part) => helpPartLine(part, language)),
+        names(buildPlatformCardOrder({ ...base, amountAgorot: 61800, setupAgorot: 39000, interval: 'year' } as Parameters<typeof buildPlatformCardOrder>[0])),
+        names(buildPlatformCardOrder({ ...base, amountAgorot: 22900, interval: 'month', helpParts: ['cards', 'data'], helpAgorot: 9900 } as Parameters<typeof buildPlatformCardOrder>[0])),
+        names(buildPlatformCardOrder({ ...base, amountAgorot: 22900 } as Parameters<typeof buildPlatformCardOrder>[0])),
+        names(buildPlatformCardOrder({ ...base, amountAgorot: 100, cardCheck: true } as Parameters<typeof buildPlatformCardOrder>[0])),
+        names(buildPlatformTokenCharge({ ...base, amountAgorot: 22900, interval: 'month', token: 't' } as Parameters<typeof buildPlatformTokenCharge>[0])),
+        names(buildPlatformTokenCharge({ ...base, amountAgorot: 238800, interval: 'year', token: 't' } as Parameters<typeof buildPlatformTokenCharge>[0])),
+      ];
+    },
+  },
+  ...['2027-01-10', null].map((nextTryOn) => ({
+    name: `platform: card declined, next try ${nextTryOn}`,
+    render: (language: Language) => declineEmail({ language, studioName: 'Studio Ray', amountAgorot: 22900, nextTryOn, settingsUrl: 'https://x.test/settings' }),
+  })),
+  ...['4242', null].map((last4) => ({
+    name: `platform: yearly renewal reminder, card ${last4}`,
+    render: (language: Language) =>
+      renewalReminderEmail({ language, studioName: 'Studio Ray', renewsOn: '2027-01-20', amountAgorot: 238800, last4, planUrl: 'https://x.test/plan' }),
+  })),
   // Payment reminders
   {
     name: 'payment: offline instructions block',
