@@ -28,12 +28,14 @@ import {
   type TrialConfig,
 } from "./trial-reminders.ts";
 import { studioDate } from "./email-dist/studioTime.js";
+import { copyIn } from "./email-dist/i18n/copy.js";
+import { languageOf, type Language } from "./email-dist/i18n/languages.js";
 
 export const TRIAL_MORNING = "trial_reminder_morning";
 export const TRIAL_BOOKED = "trial_booked_confirmation";
 
 export const TRIAL_TENANT_COLUMNS =
-  `id, name, primary_color, accent_color, lead_form, class_reminders, email_texts, ${TENANT_URL_COLUMNS}, ${TENANT_SENDER_COLUMNS}`;
+  `id, name, language_default, primary_color, accent_color, lead_form, class_reminders, email_texts, ${TENANT_URL_COLUMNS}, ${TENANT_SENDER_COLUMNS}`;
 
 export interface TrialTenant extends Record<string, unknown> {
   id: string;
@@ -188,21 +190,25 @@ async function claimAndSend(
   }
 }
 
-/** The studio's copy text: who it went to (or why it did not go), then the email as sent. */
+/**
+ * The studio's copy text, in the studio's language: who it went to (or why it did not go),
+ * then the email as sent.
+ */
 export function studioCopyText(
-  params: { email: string; text: EmailText; link: string | null; failure: string | null },
+  params: { email: string; text: EmailText; link: string | null; failure: string | null; language?: Language },
 ): EmailText {
   const { email, text, link, failure } = params;
-  const body = link ? text.body.split(link).join("[their own signing link]") : text.body;
+  const t = copyIn(params.language ?? "en");
+  const body = link ? text.body.split(link).join(t("studio_copy.link_hidden")) : text.body;
   if (failure) {
     return {
-      subject: `NOT SENT: ${text.subject}`,
-      body: `This automatic email could NOT be sent to ${email}. Please contact them yourself.\nReason: ${failure}\n\n---\n\n${body}`,
+      subject: t("studio_copy.failed_subject", { subject: text.subject }),
+      body: `${t("studio_copy.failed_body", { email, reason: failure })}\n\n---\n\n${body}`,
     };
   }
   return {
-    subject: `Copy: ${text.subject}`,
-    body: `Your copy: this automatic email was sent to ${email}.\n\n---\n\n${body}`,
+    subject: t("studio_copy.sent_subject", { subject: text.subject }),
+    body: `${t("studio_copy.sent_body", { email })}\n\n---\n\n${body}`,
   };
 }
 
@@ -217,7 +223,8 @@ async function sendStudioCopy(
 ): Promise<void> {
   try {
     const sender = resolveTenantSender(tenant as unknown as TenantSenderInput);
-    const copy = studioCopyText(params);
+    const language = languageOf(tenant.language_default, "he");
+    const copy = studioCopyText({ ...params, language });
     await sendRenderedEmail({
       to: sender.replyTo,
       from: sender.from,
@@ -225,7 +232,7 @@ async function sendStudioCopy(
       subject: copy.subject,
       renderInput: {
         templateName: EMAIL_TEMPLATE_NAMES.ADMIN_ANNOUNCEMENT,
-        language: "en",
+        language,
         schoolName: tenant.name,
         tenantColors: {
           primary_color: tenant.primary_color ?? undefined,

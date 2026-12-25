@@ -26,3 +26,17 @@ export function paidFacts({
   if (!context.paid) return null;
   return { ...context.paid };
 }
+
+/**
+ * The card payment just made at checkout, for the sign-up's last step. Only a real charge counts:
+ * not a free class, not a place that was already paid before. Paying at the studio never gets
+ * here: its step has no payment window, so onPaid never fires. Called only from onPaid, which the
+ * payment window fires once our server confirms the payment.
+ */
+export function cardPaidFacts(
+  charge: Pick<CheckoutChargePayload, 'amountMinor' | 'currency' | 'alreadyPaid' | 'mockCompleted'> | null,
+): PaidFacts | null {
+  if (!charge || charge.alreadyPaid || charge.mockCompleted) return null;
+  if (!charge.amountMinor || charge.amountMinor <= 0 || !charge.currency) return null;
+  return { amountMinor: charge.amountMinor, currency: charge.currency };
+}

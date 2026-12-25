@@ -36,3 +36,4 @@ export * from './linkStopped.js';
 export * from './poweredBy.js';
 export * from './emailReplies.js';
 export * from './savedSheets.js';
+export * from './takbullReceiptSettings.js';

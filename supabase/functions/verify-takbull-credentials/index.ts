@@ -4,6 +4,8 @@ import { withMonitoring } from "../_shared/monitoring.ts";
 import { takbullApiForPlatform, takbullApiForTenant } from "../_shared/payments/takbull/index.ts";
 import { PlatformTakbullNotConnectedError, TakbullNotConnectedError } from "../_shared/payments/takbull/credentials.ts";
 import { verifyTakbullConnection } from "../_shared/payments/takbull/verify.ts";
+import { buildTakbullReceiptUpdate, readTakbullReceiptSettings } from "../_shared/email-dist/takbullReceiptSettings.js";
+import type { TakbullReceiptSettings } from "../_shared/email-dist/takbullReceiptSettings.js";
 
 /**
  * "Test connection" for a studio's Takbull keys: a read-only GetDocumentSettings call with
@@ -11,6 +13,11 @@ import { verifyTakbullConnection } from "../_shared/payments/takbull/verify.ts";
  * studio's provider yet (keys can be saved and checked before switching).
  * With { action: "status" } it only says whether keys are saved, and when (no Takbull call).
  * With { scope: "platform" } the platform owner tests OpalSwift's own keys (Platform → Billing).
+ * "Your receipts" (owner, 24 Dec 2026), with the studio's own keys:
+ *  - { action: "receipt_settings" } reads the receipt note and email texts from Takbull
+ *    (GetDocumentSettings), so the page can ask before replacing a studio's own text.
+ *  - { action: "save_receipt_settings", settings } saves exactly what the studio pressed Save on
+ *    (UpdateDocumentSettings, no ChildMid: "update the authenticated merchant").
  */
 Deno.serve(withMonitoring("verify-takbull-credentials", async (req) => {
   const options = handleOptions(req);
@@ -27,7 +34,11 @@ Deno.serve(withMonitoring("verify-takbull-credentials", async (req) => {
     .eq("id", auth.user.id)
     .single();
   // Read once; an empty or invalid body means "test the studio's keys".
-  const body = await req.json().catch(() => ({})) as { action?: string; scope?: string };
+  const body = await req.json().catch(() => ({})) as {
+    action?: string;
+    scope?: string;
+    settings?: Partial<TakbullReceiptSettings>;
+  };
 
   // { scope: "platform" }: the platform owner tests OpalSwift's own keys.
   if (body?.scope === "platform") {
@@ -60,6 +71,52 @@ Deno.serve(withMonitoring("verify-takbull-credentials", async (req) => {
     // Only whether the encrypted columns are filled; their contents never leave this function.
     const saved = tenant?.takbull_api_key_enc != null && tenant?.takbull_api_secret_enc != null;
     return jsonResponse({ ok: true, saved, saved_at: saved ? tenant?.takbull_credentials_updated_at ?? null : null });
+  }
+
+  if (body?.action === "receipt_settings" || body?.action === "save_receipt_settings") {
+    try {
+      const api = await takbullApiForTenant(service, profile.tenant_id as string);
+      if (body.action === "receipt_settings") {
+        const current = readTakbullReceiptSettings(await api.getDocumentSettings({ lang: "he" }));
+        // What OpalSwift already knows, to prefill the page.
+        const { data: tenant } = await service
+          .from("tenants")
+          .select("name, contact_email, language_default, logo_url")
+          .eq("id", profile.tenant_id)
+          .single();
+        return jsonResponse({
+          ok: true,
+          current,
+          studio: {
+            name: tenant?.name ?? "",
+            email: tenant?.contact_email ?? "",
+            language: tenant?.language_default ?? "he",
+            logoUrl: tenant?.logo_url ?? null,
+          },
+        });
+      }
+      const s = body.settings ?? {};
+      const saved: TakbullReceiptSettings = {
+        note: String(s.note ?? ""),
+        senderName: String(s.senderName ?? ""),
+        subject: String(s.subject ?? ""),
+        message: String(s.message ?? ""),
+        copyToStudio: s.copyToStudio === true,
+        copyEmail: String(s.copyEmail ?? ""),
+      };
+      const update = buildTakbullReceiptUpdate(saved);
+      if (!update.ok) return jsonResponse({ ok: false, code: update.reason }, 400);
+      await api.updateDocumentSettings({ settings: update.settings });
+      // Read back what Takbull now holds, so the page shows the truth.
+      const current = readTakbullReceiptSettings(await api.getDocumentSettings({ lang: "he" }));
+      return jsonResponse({ ok: true, current });
+    } catch (err) {
+      if (err instanceof TakbullNotConnectedError) {
+        return jsonResponse({ ok: false, code: "not_connected", message: err.message }, 400);
+      }
+      console.error("[verify-takbull-credentials] receipt settings", err instanceof Error ? err.message : String(err));
+      return jsonResponse({ ok: false, code: "takbull_refused" }, 502);
+    }
   }
 
   try {
