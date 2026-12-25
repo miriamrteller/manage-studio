@@ -2,7 +2,16 @@ import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Button } from '@/components/ui/button';
-import { fetchMyStudioSubscription, setPlanCancelled, setPlanInterval, startCardChange, startPlanPayment, type MyStudioSubscription } from '@/services/platformPlan';
+import {
+  buySetupLater,
+  fetchMyStudioSubscription,
+  setPlanCancelled,
+  setPlanInterval,
+  startCardChange,
+  startPlanPayment,
+  type MyStudioSubscription,
+} from '@/services/platformPlan';
+import { Link } from 'react-router-dom';
 import { isDevSite } from '@/lib/devStudioPicker';
 import { useTenant } from '@/hooks/useTenant';
 import { functionInvokeErrorMessage } from '@/lib/parseFunctionInvokeError';
@@ -18,6 +27,7 @@ import {
   PLATFORM_PRICES_LIVE,
   planPaymentAgorot,
   SETUP_FEE_AGOROT,
+  setupChargeAgorot,
   type PlanInterval,
 } from '@shared/platformPlan';
 
@@ -92,7 +102,8 @@ function PlanTitle() {
   );
 }
 
-function useFormat() {
+/** Money and dates for the plan screens, in the admin's language. */
+export function useFormat() {
   const { i18n } = useTranslation();
   const lang = i18n.language;
   return {
@@ -213,6 +224,25 @@ function CurrentPlan({ s, returned }: { s: MyStudioSubscription; returned: Retur
     onError,
   });
 
+  // Set-up can be added any time after the plan payment (owner: every option at sign-up is also
+  // available later), on the saved card.
+  const [setupNote, setSetupNote] = useState<'offer_open' | 'unclear' | null>(null);
+  const addSetup = useMutation({
+    mutationFn: async () => {
+      const { body, error: invokeError } = await buySetupLater();
+      if (body?.ok === true) return;
+      if (body?.code === 'offer_open' || body?.code === 'unclear') {
+        setSetupNote(body.code);
+        return;
+      }
+      if (body?.code === 'declined') throw new Error(t('settings.platform_plan.add_setup_declined'));
+      if (body?.code === 'not_set_up') throw new Error(t('settings.platform_plan.not_set_up'));
+      throw new Error(functionInvokeErrorMessage(invokeError, body, t('settings.platform_plan.start_failed')));
+    },
+    onSuccess: refresh,
+    onError,
+  });
+
   const next = planPaymentAgorot(nextInterval, { overrideAgorot: s.monthly_amount_agorot });
   const cancelled = !!s.cancel_at_period_end;
   const nextDay = s.next_charge_on ? f.day(s.next_charge_on) : null;
@@ -230,6 +260,31 @@ function CurrentPlan({ s, returned }: { s: MyStudioSubscription; returned: Retur
       {!cancelled && <p className="text-sm text-muted-foreground">{t(`settings.platform_plan.renews_${nextInterval}`)}</p>}
       {!cancelled && nextInterval === 'year' && <p className="text-sm text-muted-foreground">{t('settings.platform_plan.no_refund_year')}</p>}
       {error && <p className="text-sm text-destructive" role="alert">{error}</p>}
+
+      {!s.setup_included && (
+        <div className="space-y-2 border-t border-gray-200 pt-3">
+          <p className="text-sm text-muted-foreground">{t('settings.platform_plan.setup_option', { price: f.money(SETUP_FEE_AGOROT) })}</p>
+          {setupNote === 'offer_open' && (
+            <p className="text-sm" role="status">
+              {t('settings.platform_plan.setup_offer_waiting')}{' '}
+              <Link className="underline" to="/admin/settings/setup-offer">{t('settings.platform_plan.setup_offer_see')}</Link>
+            </p>
+          )}
+          {setupNote === 'unclear' && <p className="text-sm" role="status">{t('settings.platform_plan.add_setup_unclear')}</p>}
+          <Button
+            type="button"
+            variant="outline"
+            disabled={addSetup.isPending || setupNote !== null}
+            isLoading={addSetup.isPending}
+            onClick={() => {
+              setError(null);
+              addSetup.mutate();
+            }}
+          >
+            {t('settings.platform_plan.add_setup', { amount: f.money(setupChargeAgorot()), last4: s.card_last4 ?? '' })}
+          </Button>
+        </div>
+      )}
 
       {!cancelled && interval === 'month' && nextDay && (
         <div className="space-y-2 border-t border-gray-200 pt-3">

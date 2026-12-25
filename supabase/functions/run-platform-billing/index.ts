@@ -7,6 +7,8 @@ import { declineEmail, type DeclineEmail, runPlatformBilling } from "../_shared/
 import { tenantBaseUrlFor } from "../_shared/tenant-url.ts";
 import { retryCardCheckRefunds } from "../_shared/payments/takbull/platform-card-check.ts";
 import { alertCardCheckRefundFailed } from "../_shared/payments/takbull/platform-alerts.ts";
+import { retrySetupRefunds, runSetupOffers } from "../_shared/payments/takbull/platform-setup-offer.ts";
+import { setupOfferDeps } from "../_shared/payments/takbull/platform-setup-offer-send.ts";
 import { runTrialEmails, trialEmail, type TrialEmailStage } from "../_shared/platform-trial-emails.ts";
 import { languageOf } from "../_shared/email-dist/i18n/languages.js";
 
@@ -56,6 +58,18 @@ Deno.serve(withMonitoring("run-platform-billing", async (req) => {
       if (retried.refunded || retried.failed) console.log("run-platform-billing: card check refunds", retried);
     } catch (err) {
       console.error("run-platform-billing: card check refunds failed", err);
+    }
+  }
+
+  // Set-up offer: offers that ran out pass to the next paying studio; failed refunds retried.
+  if (!tenantId) {
+    try {
+      const deps = setupOfferDeps(service);
+      const offers = await runSetupOffers(service, deps);
+      const refunds = await retrySetupRefunds(service, deps);
+      if (offers.offered || offers.refunds || refunds.refunded || refunds.failed) console.log("run-platform-billing: set-up offer", offers, refunds);
+    } catch (err) {
+      console.error("run-platform-billing: set-up offer failed", err);
     }
   }
 

@@ -58,3 +58,36 @@ export async function startCardChange() {
   const body = await parseFunctionInvokeBody(data, error);
   return { body, error };
 }
+
+/** Add set-up later: charges the set-up fee on the saved card. */
+export async function buySetupLater() {
+  const { data, error } = await supabase.functions.invoke('platform-billing-card', { body: { action: 'buy_setup' } });
+  const body = await parseFunctionInvokeBody(data, error);
+  return { body, error };
+}
+
+/** The studio's set-up offer (first paying studios only), or null. */
+export type MySetupOffer = {
+  kind: 'offer' | 'refund';
+  status: 'open' | 'accepted' | 'paid' | 'declined' | 'expired';
+  price_agorot: number;
+  expires_at: string | null;
+  charge_status: 'none' | 'pending' | 'succeeded' | 'failed';
+  refund_agorot: number | null;
+  card_last4: string | null;
+};
+
+export async function fetchMySetupOffer(): Promise<MySetupOffer | null> {
+  const { data, error } = await supabase.rpc('my_setup_offer');
+  if (error) throw error;
+  return ((data as MySetupOffer[] | null) ?? [])[0] ?? null;
+}
+
+/** Accept, No thanks (with the optional "Did you manage on your own?") or Pay. */
+export async function answerSetupOffer(answer: 'accept' | 'decline' | 'pay', managedAlone?: boolean) {
+  const { data, error } = await supabase.functions.invoke('platform-billing-card', {
+    body: { action: 'setup_offer', answer, ...(managedAlone === undefined ? {} : { managed_alone: managedAlone }) },
+  });
+  const body = await parseFunctionInvokeBody(data, error);
+  return { body, error };
+}

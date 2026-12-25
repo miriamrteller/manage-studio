@@ -8,7 +8,7 @@ import {
   type StudioPayer,
 } from "./platform-billing.ts";
 import { studioDate } from "../../email-dist/studioTime.js";
-import { monthOfDay, nextPaymentDay, planPaymentAgorot, type PlanInterval } from "../../email-dist/platformPlan.js";
+import { isLivePrice, monthOfDay, nextPaymentDay, planPaymentAgorot, type PlanInterval } from "../../email-dist/platformPlan.js";
 import type { Language } from "../../email-dist/i18n/languages.js";
 
 /**
@@ -33,8 +33,8 @@ import type { Language } from "../../email-dist/i18n/languages.js";
 export const RETRY_DAYS = [0, 3, 7] as const;
 /** Founders are free until the end of 2026 (owner decision). */
 export const FOUNDER_FREE_UNTIL = "2027-01-01";
-/** Takbull order statuses that mean the charge did not happen (failed, cancelled, removed, abandoned). */
-const FAILED_ORDER_STATUSES = new Set([1, 5, 7, 9]);
+/** ChargeToken order statuses that mean nothing was charged: Failed, Cancelled, Removed, Abandoned. */
+export const FAILED_ORDER_STATUSES = new Set([1, 5, 7, 9]);
 
 export interface DueSubscription {
   tenant_id: string;
@@ -245,6 +245,7 @@ async function chargeStudio(
       billing_interval: interval,
       attempt,
       amount_agorot: amountAgorot,
+      live_price: isLivePrice(amountAgorot),
       status: "pending",
     })
     .select("id")

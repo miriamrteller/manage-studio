@@ -4408,7 +4408,12 @@
       "next_payment": "Next payment: {{amount}} on {{date}}.",
       "cancelled_until": "Cancelled. Your plan runs until {{date}} and won't renew.",
       "keep": "Keep my plan",
-      "cancel": "Cancel plan"
+      "cancel": "Cancel plan",
+      "add_setup": "Add set-up and pay {{amount}} with card •••• {{last4}}",
+      "add_setup_declined": "The card was declined. Nothing was charged. You can try again.",
+      "add_setup_unclear": "We couldn't confirm the payment. You won't be charged twice. We'll check it and email you.",
+      "setup_offer_waiting": "You have a set-up offer waiting.",
+      "setup_offer_see": "See the offer"
     },
     "takbull": {
       "title": "Takbull (testing)",
@@ -5284,6 +5289,26 @@
     },
     "contents": {
       "title": "Everything in Settings ({{count}} tabs)"
+    },
+    "setup_offer": {
+      "title": "Set-up offer",
+      "intro": "As one of our first paying studios, you can have set-up for {{price}} instead of {{full}}.",
+      "package": "It's a 1-hour live session where we import your client list together and show you how to apply for card payments, plus 30 days of email support (answers within 2 working days).",
+      "until": "The offer is open until {{date}}.",
+      "pay": "Pay {{price}} with card •••• {{last4}}",
+      "decline": "No thanks",
+      "paid": "Paid. We'll email you to arrange your session.",
+      "declined": "Thanks for letting us know. The offer is closed.",
+      "managed_question": "Did you manage on your own?",
+      "yes": "Yes",
+      "no": "No",
+      "answer_thanks": "Thanks.",
+      "closed": "This offer has ended.",
+      "none": "There's no set-up offer for your studio.",
+      "refund": "Your set-up costs {{price}} instead of {{full}}. We're refunding {{amount}} to the card you paid with. We'll email you to arrange your session.",
+      "card_declined": "The card was declined. Nothing was charged. You can try again.",
+      "unclear": "We couldn't confirm the payment. You won't be charged twice. We'll check it and email you.",
+      "failed": "That didn't work. Try again."
     }
   },
   "accessibility": {

@@ -151,3 +151,30 @@ describe('changing the plan', () => {
     await waitFor(() => expect(h.assign).toHaveBeenCalled());
   });
 });
+
+describe('adding set-up later', () => {
+  const PAID = { ...EMPTY, sub_status: 'active', card_last4: '4242', card_expiry: '12/30', next_charge_on: '2027-01-23', billing_interval: 'month', has_subscription: true };
+
+  it('a paid plan without set-up can add it on the saved card; with set-up the button is gone', async () => {
+    h.sub = { ...PAID };
+    h.invoke.mockResolvedValue({ data: { ok: true, status: 'paid' }, error: null });
+    renderIt();
+    const button = await screen.findByRole('button', { name: /^Add set-up and pay ₪1(\.00)? with card •••• 4242$/ });
+    expect(screen.getByText(/1-hour live session where we import your client list together/)).toBeInTheDocument();
+    fireEvent.click(button);
+    await waitFor(() => expect(h.invoke).toHaveBeenCalledWith('platform-billing-card', { body: { action: 'buy_setup' } }));
+    cleanup();
+    h.sub = { ...PAID, setup_included: true };
+    renderIt();
+    expect(await screen.findByText(/Set-up included/)).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /Add set-up/ })).not.toBeInTheDocument();
+  });
+
+  it('a refused card says nothing was charged', async () => {
+    h.sub = { ...PAID };
+    h.invoke.mockResolvedValue({ data: { ok: false, code: 'declined' }, error: null });
+    renderIt();
+    fireEvent.click(await screen.findByRole('button', { name: /Add set-up/ }));
+    expect(await screen.findByRole('alert')).toHaveTextContent('The card was declined. Nothing was charged.');
+  });
+});
