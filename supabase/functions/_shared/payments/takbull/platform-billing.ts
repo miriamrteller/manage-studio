@@ -6,6 +6,7 @@ import { takbullOutcome } from "./process-ipn.ts";
 import { processCardCheckIpn, type RefundAlert } from "./platform-card-check.ts";
 import { recordHqPayment } from "./platform-hq-ledger.ts";
 import { languageOf, type Language } from "../../email-dist/i18n/languages.js";
+import { copy } from "../../email-dist/i18n/copy.js";
 import {
   firstPaymentAgorot,
   helpPartsChargeAgorot,
@@ -61,17 +62,14 @@ export interface StudioPayer {
   businessNumber: string | null;
 }
 
+/** The receipt line for the plan itself: yearly, monthly, or just "OpalSwift plan". */
+export function planLine(language: Language, interval?: PlanInterval): string {
+  return copy(language, interval === "year" ? "platform.plan_line_year" : interval === "month" ? "platform.plan_line_month" : "platform.plan_line");
+}
+
 /** The receipt line for one help part, in the studio's language. */
 export function helpPartLine(part: HelpPart, language: Language): string {
-  const he = language === "he";
-  switch (part) {
-    case "cards":
-      return he ? "עזרה בחלק אחד: קבלת תשלומים בכרטיס אשראי (30 דקות)" : "Help with one part: card payments (30 minutes)";
-    case "data":
-      return he ? "עזרה בחלק אחד: העברת הנתונים (30 דקות)" : "Help with one part: moving data in (30 minutes)";
-    case "offer":
-      return he ? "עזרה בחלק אחד: מה שאתם מציעים והמחירים (30 דקות)" : "Help with one part: what you offer and prices (30 minutes)";
-  }
+  return copy(language, `platform.help_part_${part}`);
 }
 
 /**
@@ -99,14 +97,9 @@ export function buildPlatformCardOrder(input: {
 }): TakbullOrderRequest {
   const total = input.amountAgorot / 100;
   const setup = (input.setupAgorot ?? 0) / 100;
-  const he = input.language === "he";
-  const line = input.interval === "year"
-    ? (he ? "מנוי OpalSwift שנתי" : "OpalSwift yearly plan")
-    : input.interval === "month"
-      ? (he ? "מנוי OpalSwift חודשי" : "OpalSwift monthly plan")
-      : (he ? "מנוי OpalSwift" : "OpalSwift plan");
-  const setupLine = he ? "פגישת הקמה ו-30 ימי תמיכה במייל" : "Set-up session and 30 days of email support";
-  const checkLine = he ? "בדיקת כרטיס (מוחזר מיד)" : "Card check (refunded straight away)";
+  const line = planLine(input.language, input.interval);
+  const setupLine = copy(input.language, "platform.setup_line");
+  const checkLine = copy(input.language, "platform.card_check_line");
   const products = input.cardCheck
     ? [{ ProductName: checkLine, Description: checkLine, Price: total, Quantity: 1 }]
     : [{

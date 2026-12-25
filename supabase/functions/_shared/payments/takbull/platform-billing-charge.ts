@@ -5,12 +5,14 @@ import { recordHqPayment } from "./platform-hq-ledger.ts";
 import {
   loadStudioPayer,
   PLATFORM_ORDER_PREFIX,
+  planLine,
   platformBillingIpnUrl,
   type StudioPayer,
 } from "./platform-billing.ts";
 import { studioDate } from "../../email-dist/studioTime.js";
 import { isLivePrice, monthOfDay, nextPaymentDay, planPaymentAgorot, type PlanInterval } from "../../email-dist/platformPlan.js";
-import type { Language } from "../../email-dist/i18n/languages.js";
+import { directionOf, type Language } from "../../email-dist/i18n/languages.js";
+import { copyIn } from "../../email-dist/i18n/copy.js";
 
 /**
  * OpalSwift's own billing of studios, step B3 (docs/plans/TAKBULL-INTEGRATION.md): the plan's
@@ -88,10 +90,7 @@ export function buildPlatformTokenCharge(input: {
   token: string;
 }): TakbullChargeTokenRequest {
   const total = input.amountAgorot / 100;
-  const he = input.language === "he";
-  const line = input.interval === "year"
-    ? (he ? "מנוי OpalSwift שנתי" : "OpalSwift yearly plan")
-    : (he ? "מנוי OpalSwift חודשי" : "OpalSwift monthly plan");
+  const line = planLine(input.language, input.interval === "year" ? "year" : "month");
   return {
     order_reference: `${PLATFORM_ORDER_PREFIX}${input.paymentId}`,
     OrderTotalSum: total,
@@ -344,22 +343,14 @@ export function declineEmail(input: { language: Language; studioName: string; am
   const amount = `₪${(input.amountAgorot / 100).toFixed(2).replace(/\.00$/, "")}`;
   const date = input.nextTryOn ? input.nextTryOn.split("-").reverse().join("/") : null;
   const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c] as string);
-  if (input.language === "he") {
-    const subject = "לא הצלחנו לחייב את הכרטיס עבור מנוי OpalSwift";
-    const lines = [
-      `שלום, לא הצלחנו לחייב את הכרטיס השמור של ${input.studioName} בסך ${amount} עבור מנוי OpalSwift.`,
-      date ? `ננסה שוב ב-${date}.` : "לא ננסה שוב עד שיתווסף כרטיס חדש.",
-      "האתר שלכם ממשיך לעבוד כרגיל. אפשר להוסיף כרטיס חדש בהגדרות ← תשלומים.",
-    ];
-    return { subject, html: emailHtml(lines.map(esc), input.settingsUrl, "לעדכון הכרטיס", "rtl") };
-  }
-  const subject = "We couldn't charge your card for your OpalSwift plan";
+  const t = copyIn(input.language);
+  const subject = t("platform.declined.subject");
   const lines = [
-    `Hello, we couldn't charge ${input.studioName}'s saved card ${amount} for your OpalSwift plan.`,
-    date ? `We'll try again on ${date}.` : "We won't try again until a new card is added.",
-    "Your site keeps working as usual. You can add a new card in Settings → Payments.",
+    t("platform.declined.line", { studio: input.studioName, amount }),
+    date ? t("platform.declined.retry", { date }) : t("platform.declined.no_retry"),
+    t("platform.declined.site_works"),
   ];
-  return { subject, html: emailHtml(lines.map(esc), input.settingsUrl, "Update your card", "ltr") };
+  return { subject, html: emailHtml(lines.map(esc), input.settingsUrl, t("platform.declined.button"), directionOf(input.language)) };
 }
 
 function emailHtml(lines: string[], url: string, button: string, dir: "rtl" | "ltr"): string {
