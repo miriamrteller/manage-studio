@@ -9090,6 +9090,8 @@ export type Database = {
         Args: { p_email_key: string; p_tenant_id: string }
         Returns: boolean
       }
+      is_language: { Args: { p_code: string }; Returns: boolean }
+      is_legal_language: { Args: { p_code: string }; Returns: boolean }
       is_minor: { Args: { date_of_birth: string }; Returns: boolean }
       is_my_studio_admin: { Args: never; Returns: boolean }
       is_platform_owner_email: { Args: { p_email: string }; Returns: boolean }
