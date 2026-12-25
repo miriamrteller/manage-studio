@@ -28,6 +28,7 @@ import {
   PLAN_YEARLY_PER_MONTH_AGOROT,
   parseHelpParts,
   PLATFORM_PRICES_LIVE,
+  platformPlanOpen,
   planPaymentAgorot,
   SETUP_FEE_AGOROT,
   SETUP_FOR_SALE,
@@ -62,7 +63,7 @@ export function showsPlatformPlan(
   planTest = false,
 ): boolean {
   if (devSite) return true;
-  return (PLATFORM_PRICES_LIVE || planTest) && !!s && (!!s.trial_ends_at || !!s.has_subscription);
+  return platformPlanOpen(planTest) && !!s && (!!s.trial_ends_at || !!s.has_subscription);
 }
 
 export function PlatformPlanSection() {
@@ -76,7 +77,7 @@ export function PlatformPlanSection() {
 
   const sub = useQuery({
     queryKey: queryKeys.myStudioSubscription(tenant?.id),
-    enabled: !!tenant?.id && (devSite || PLATFORM_PRICES_LIVE || planTest),
+    enabled: !!tenant?.id && (devSite || platformPlanOpen(planTest)),
     queryFn: fetchMyStudioSubscription,
     refetchInterval: polls > 0 ? 5000 : false,
   });

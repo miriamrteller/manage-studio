@@ -20,7 +20,7 @@ import {
   requestSchema,
   startOfUtcDay,
 } from "../_shared/assistant.ts";
-import { findPages } from "../_shared/app-pages.ts";
+import { findPages, gatesFor } from "../_shared/app-pages.ts";
 
 /**
  * assistant-chat — "Ask OpalSwift" for studio admins (phase 1, read-only).
@@ -117,7 +117,7 @@ Deno.serve(withMonitoring("assistant-chat", async (req) => {
   // App map: the few pages whose name or wording match the question (with the last question,
   // for follow-ups such as "and where is that?"). The app's own wording only.
   const lastQuestion = [...(body.history ?? [])].reverse().find((turn) => turn.role === "user")?.text ?? "";
-  const pages = findPages(`${body.question} ${lastQuestion}`, language, skin, body.menu, body.route);
+  const pages = findPages(`${body.question} ${lastQuestion}`, language, skin, body.menu, body.route, gatesFor(features as string[]));
 
   // The "[person N]" the app put in for names it recognised, in the question and the chat.
   const personNumbers = studioData

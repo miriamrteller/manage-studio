@@ -140,6 +140,13 @@ export function setupIncluded(_interval, withSetup) {
  * The plan's own price for one payment (no set-up), in agorot. `overrideAgorot` is a price the
  * platform owner set for one studio; otherwise the plan price, or ₪1 while prices are not live.
  */
+/**
+ * Whether the OpalSwift plan (plan page, trial banner, trial end) may show on the live site:
+ * once prices are live, or for a studio the platform owner switched the plan test on for.
+ */
+export function platformPlanOpen(planTest, live = PLATFORM_PRICES_LIVE) {
+    return live || planTest;
+}
 export function planPaymentAgorot(interval, opts = {}) {
     if (opts.overrideAgorot != null && opts.overrideAgorot > 0)
         return opts.overrideAgorot;
