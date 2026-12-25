@@ -7,6 +7,7 @@ import { minorToMajor } from "../../email-dist/money.js";
 import { formatCurrency, formatDate, localeFor } from "../../email-dist/format.js";
 import type { Language } from "../../email-dist/i18n/languages.js";
 import {
+  PLATFORM_HELP_PART_AGOROT,
   PLATFORM_PRICES_LIVE,
   SETUP_FEE_AGOROT,
   SETUP_OFFER_DAYS,
@@ -18,6 +19,7 @@ import {
   setupChargeAgorot,
   setupOfferChargeAgorot,
   type HelpPart,
+  type SetupOfferChoice,
 } from "../../email-dist/platformPlan.js";
 import { STUDIO_TIME_ZONE } from "../../email-dist/studioTime.js";
 
@@ -27,8 +29,9 @@ import { STUDIO_TIME_ZONE } from "../../email-dist/studioTime.js";
  * open for SETUP_OFFER_DAYS (assign_setup_offers picks them, race-safe). Accept opens a page
  * with the price and what's included; it charges the saved card only when Pay is pressed.
  * No thanks is one press, with an optional "Did you manage on your own?". A declined or expired
- * place passes to the next paying studio. A studio that already paid the full set-up with its
- * plan gets the difference refunded instead (retried daily, OpalSwift alerted when it fails).
+ * place passes to the next paying studio. The price buys the full set-up or help with one part,
+ * whichever the studio picks on the page. A studio that already paid the full set-up, or for help
+ * with a part, gets the difference refunded instead (retried daily, OpalSwift alerted when it fails).
  * OpalSwift (SUPPORT_EMAIL) is emailed on accept, decline, payment and refund.
  * Never mentioned on the website, the terms or the payment page.
  */
@@ -55,13 +58,15 @@ export interface SetupOfferRow {
   refund_status: "none" | "refunded" | "failed";
   refund_attempts: number;
   managed_alone: boolean | null;
+  /** The part the offer paid for; null is the full set-up. */
+  chosen_part: HelpPart | null;
 }
-const COLS = "id, tenant_id, kind, status, first_payment_id, price_agorot, expires_at, charge_status, refund_agorot, refund_status, refund_attempts, managed_alone";
+const COLS = "id, tenant_id, kind, status, first_payment_id, price_agorot, expires_at, charge_status, refund_agorot, refund_status, refund_attempts, managed_alone, chosen_part";
 
 export type OwnerEvent =
   | { type: "accepted"; tenantId: string }
   | { type: "declined"; tenantId: string; managedAlone: boolean | null }
-  | { type: "paid"; tenantId: string; amountAgorot: number }
+  | { type: "paid"; tenantId: string; amountAgorot: number; choice: SetupOfferChoice }
   | { type: "charge_unclear"; tenantId: string; message: string }
   | { type: "refunded"; tenantId: string; amountAgorot: number }
   | { type: "refund_failed"; tenantId: string; amountAgorot: number; attempts: number; message: string; final: boolean }
@@ -87,47 +92,59 @@ export function setupOfferEmail(input: {
   studioName: string;
   expiresAt: string | null;
   refundAgorot: number | null;
+  /** Refund notice only: the part they paid for (null: the full set-up). */
+  chosenPart?: HelpPart | null;
   pageUrl: string;
 }): { subject: string; html: string } {
   const he = input.language === "he";
   const money = (a: number) => formatCurrency(a, "ILS", input.language);
-  const price = money(SETUP_OFFER_PRICE_AGOROT), full = money(SETUP_FEE_AGOROT);
+  const price = money(SETUP_OFFER_PRICE_AGOROT), full = money(SETUP_FEE_AGOROT), part = money(PLATFORM_HELP_PART_AGOROT);
   const name = input.studioName;
-  const pkg = he
-    ? "זו פגישה חיה של שעה שבה נייבא יחד את רשימת הלקוחות ונראה איך מגישים בקשה לסליקת אשראי, ועוד 30 ימי תמיכה במייל (תשובה תוך 2 ימי עבודה)."
-    : "It's a 1-hour live session where we import your client list together and show you how to apply for card payments, plus 30 days of email support (answers within 2 working days).";
   let subject: string;
   let lines: string[];
+  let items: string[] = [];
+  let after: string[] = [];
   let buttons: Array<{ label: string; href: string; primary: boolean }> = [];
   if (input.kind === "refund") {
     const back = money(input.refundAgorot ?? 0);
-    subject = he ? `אנחנו מחזירים לכם ${back} מדמי ההקמה` : `We're refunding ${back} of your set-up fee`;
+    const forPart = input.chosenPart != null;
+    subject = he
+      ? (forPart ? `אנחנו מחזירים לכם ${back} מהתשלום על העזרה` : `אנחנו מחזירים לכם ${back} מדמי ההקמה`)
+      : (forPart ? `We're refunding ${back} of what you paid for help` : `We're refunding ${back} of your set-up fee`);
     lines = he
       ? [
-        `שלום, תודה שבחרתם ב-OpalSwift עבור ${name}. אתם מהעסקים הראשונים שמשלמים, ולכן ההקמה עולה לכם ${price} במקום ${full}.`,
+        forPart
+          ? `שלום, תודה שבחרתם ב-OpalSwift עבור ${name}. אתם מהעסקים הראשונים שמשלמים, ולכן העזרה בחלק אחד עולה לכם ${price} במקום ${part}.`
+          : `שלום, תודה שבחרתם ב-OpalSwift עבור ${name}. אתם מהעסקים הראשונים שמשלמים, ולכן ההקמה עולה לכם ${price} במקום ${full}.`,
         `אנחנו מחזירים את ההפרש, ${back}, לכרטיס ששילמתם בו. לא צריך לעשות כלום. נשלח לכם מייל כדי לקבוע את הפגישה.`,
       ]
       : [
-        `Hello, thank you for choosing OpalSwift for ${name}. You're one of our first paying studios, so your set-up costs ${price} instead of ${full}.`,
+        forPart
+          ? `Hello, thank you for choosing OpalSwift for ${name}. You're one of our first paying studios, so your help with one part costs ${price} instead of ${part}.`
+          : `Hello, thank you for choosing OpalSwift for ${name}. You're one of our first paying studios, so your set-up costs ${price} instead of ${full}.`,
         `We're refunding the difference, ${back}, to the card you paid with. You don't need to do anything. We'll email you to arrange your session.`,
       ];
   } else {
     const until = input.expiresAt ? formatDate(input.expiresAt, localeFor(input.language), { timeZone: STUDIO_TIME_ZONE }) : "";
     subject = he ? `הקמה ב-${price}, כאחד העסקים הראשונים שלנו` : `Set-up for ${price}, as one of our first studios`;
     lines = he
+      ? [`שלום, תודה שבחרתם ב-OpalSwift עבור ${name}. אתם מהעסקים הראשונים שמשלמים, ולכן נשמח להציע לכם אחת מהאפשרויות האלה ב-${price}:`]
+      : [`Hello, thank you for choosing OpalSwift for ${name}. You're one of our first paying studios, so we'd like to offer you either of these for ${price}:`];
+    items = he
       ? [
-        `שלום, תודה שבחרתם ב-OpalSwift עבור ${name}. אתם מהעסקים הראשונים שמשלמים, ולכן נשמח להציע לכם את ההקמה ב-${price} במקום ${full}.`,
-        pkg,
-        `ההצעה בתוקף עד ${until}. משלמים רק אם מקבלים אותה, בכרטיס שכבר משמש למנוי.`,
+        `הקמה מלאה (בדרך כלל ${full}): פגישה חיה של שעה שבה נייבא יחד את רשימת הלקוחות ונראה איך מגישים בקשה לסליקת אשראי, ועוד 30 ימי תמיכה במייל (תשובה תוך 2 ימי עבודה).`,
+        `עזרה בחלק אחד (בדרך כלל ${part}): פגישת וידאו של 30 דקות על חלק אחד לבחירתכם: תשלומים בכרטיס אשראי, העברת הנתונים, או מה שאתם מציעים והמחירים.`,
       ]
       : [
-        `Hello, thank you for choosing OpalSwift for ${name}. You're one of our first paying studios, so we'd like to offer you our set-up for ${price} instead of ${full}.`,
-        pkg,
-        `The offer is open until ${until}. You pay only if you accept, with the card you already use for your plan.`,
+        `Full set-up (usually ${full}): a 1-hour live session where we import your client list together and show you how to apply for card payments, plus 30 days of email support (answers within 2 working days).`,
+        `Help with one part (usually ${part}): a 30-minute video session on one part you pick: card payments, moving your data in, or what you offer and prices.`,
       ];
+    after = he
+      ? [`בוחרים בעמוד הבא. ההצעה בתוקף עד ${until}. משלמים רק אם מקבלים אותה, בכרטיס שכבר משמש למנוי.`]
+      : [`You choose on the next page. The offer is open until ${until}. You pay only if you accept, with the card you already use for your plan.`];
     const base = input.pageUrl;
     buttons = [
-      { label: he ? `לקבל ב-${price}` : `Accept for ${price}`, href: `${base}?answer=accept`, primary: true },
+      { label: he ? `לבחור ב-${price}` : `Choose for ${price}`, href: `${base}?answer=accept`, primary: true },
       { label: he ? "לא תודה" : "No thanks", href: `${base}?answer=decline`, primary: false },
     ];
   }
@@ -137,6 +154,8 @@ export function setupOfferEmail(input: {
     + `">${esc(b.label)}</a>`;
   const html = `<!doctype html><html dir="${he ? "rtl" : "ltr"}"><body style="font-family:Arial,sans-serif;font-size:15px;line-height:1.5;color:#1f2937">`
     + lines.map((l) => `<p>${esc(l)}</p>`).join("")
+    + (items.length ? `<ul>${items.map((i) => `<li style="margin-bottom:6px">${esc(i)}</li>`).join("")}</ul>` : "")
+    + after.map((l) => `<p>${esc(l)}</p>`).join("")
     + (buttons.length ? `<p>${buttons.map(button).join("")}</p>` : "")
     + `</body></html>`;
   return { subject, html };
@@ -154,7 +173,9 @@ export function ownerSetupEmail(event: OwnerEvent, studioName: string): { subjec
       return { subject: `Set-up offer declined: ${studioName}`, text: `${who} declined the set-up offer. ${managed} The place passes to the next paying studio.` };
     }
     case "paid":
-      return { subject: `Set-up paid: arrange the session with ${studioName}`, text: `${who} paid ${money(event.amountAgorot)} for set-up, and its plan payment went through. Email them to arrange the session.` };
+      return event.choice === "full"
+        ? { subject: `Set-up paid: arrange the session with ${studioName}`, text: `${who} paid ${money(event.amountAgorot)} for the full set-up (the offer), and its plan payment went through. Email them to arrange the session.` }
+        : { subject: `Help paid: arrange a 30-minute session with ${studioName}`, text: `${who} paid ${money(event.amountAgorot)} for help with ${HELP_PART_NAMES[event.choice]} (the offer), and its plan payment went through. Email them to arrange it.` };
     case "setup_paid_with_plan":
       return { subject: `Set-up paid: arrange the session with ${studioName}`, text: `${who} paid ${money(event.amountAgorot)} for set-up together with its plan. Email them to arrange the session.` };
     case "help_paid": {
@@ -185,6 +206,7 @@ export async function runSetupOffers(service: SupabaseClient, deps: SetupOfferDe
     p_days: SETUP_OFFER_DAYS,
     p_price_agorot: SETUP_OFFER_PRICE_AGOROT,
     p_setup_fee: SETUP_FEE_AGOROT,
+    p_part_price: PLATFORM_HELP_PART_AGOROT,
   });
   if (error) throw new Error(error.message);
   const rows = (data ?? []) as SetupOfferRow[];
@@ -208,10 +230,10 @@ export async function runSetupOffers(service: SupabaseClient, deps: SetupOfferDe
 
 class NoAutomaticRefund extends Error {}
 
-/** Refunds the difference to a studio that paid the full set-up with its plan. */
+/** Refunds the difference to a studio that paid the full set-up, or for a help part, with its plan. */
 export async function refundSetupDifference(
   service: SupabaseClient,
-  row: Pick<SetupOfferRow, "id" | "tenant_id" | "first_payment_id" | "refund_agorot" | "refund_attempts">,
+  row: Pick<SetupOfferRow, "id" | "tenant_id" | "first_payment_id" | "refund_agorot" | "refund_attempts"> & { chosen_part?: HelpPart | null },
   deps: SetupOfferDeps = {},
 ): Promise<boolean> {
   const attempts = (Number(row.refund_attempts) || 0) + 1;
@@ -220,12 +242,16 @@ export async function refundSetupDifference(
   try {
     if (amount <= 0) throw new Error("nothing to refund");
     const { data: payment } = row.first_payment_id
-      ? await service.from("platform_payments").select("takbull_transaction_id, setup_agorot").eq("id", row.first_payment_id).maybeSingle()
+      ? await service.from("platform_payments").select("takbull_transaction_id, setup_agorot, help_agorot").eq("id", row.first_payment_id).maybeSingle()
       : { data: null };
-    const paid = payment as { takbull_transaction_id?: string | null; setup_agorot?: number | null } | null;
-    // Set-up bought later was charged on the saved card, whose answer names no transaction to
-    // refund: OpalSwift refunds that one by hand.
-    if (Number(paid?.setup_agorot) < SETUP_FEE_AGOROT) throw new NoAutomaticRefund("set-up was bought after the plan payment");
+    const paid = payment as { takbull_transaction_id?: string | null; setup_agorot?: number | null; help_agorot?: number | null } | null;
+    // Set-up or help bought later was charged on the saved card, whose answer names no
+    // transaction to refund: OpalSwift refunds that one by hand.
+    if (row.chosen_part) {
+      if (Number(paid?.help_agorot) < PLATFORM_HELP_PART_AGOROT) throw new NoAutomaticRefund("help was bought after the plan payment");
+    } else if (Number(paid?.setup_agorot) + Number(paid?.help_agorot ?? 0) < SETUP_FEE_AGOROT) {
+      throw new NoAutomaticRefund("set-up was bought after the plan payment");
+    }
     const transaction = paid?.takbull_transaction_id;
     if (!transaction) throw new NoAutomaticRefund("no transaction to refund");
     const api = deps.api ?? (await takbullApiForPlatform(service));
@@ -233,7 +259,7 @@ export async function refundSetupDifference(
       RefundType: 4,
       RefundAmount: minorToMajor(amount),
       TransactionInternalNumber: transaction,
-      Comments: "OpalSwift set-up: difference refunded",
+      Comments: row.chosen_part ? "OpalSwift help with one part: difference refunded" : "OpalSwift set-up: difference refunded",
     });
     if (Number(answer?.internalCode) !== 0) throw new Error(answer?.internalDescription ?? `refund refused (${answer?.internalCode})`);
     await service.from("platform_setup_offers")
@@ -519,16 +545,31 @@ export async function buyHelpPartsLater(
 
 export type PayResult =
   | { ok: true; status: "paid" }
-  | { ok: false; code: "no_offer" | "closed" | "no_card" | "declined" | "unclear" | "not_set_up"; message?: string };
+  | { ok: false; code: "no_offer" | "closed" | "no_card" | "declined" | "unclear" | "not_set_up" | "bad_choice"; message?: string };
 
-/** Pay: charges the offer price on the studio's saved card, once. */
-export async function paySetupOffer(service: SupabaseClient, tenantId: string, deps: SetupOfferDeps = {}): Promise<PayResult> {
+/**
+ * Pay: charges the offer price on the studio's saved card, once, for what the studio picked:
+ * the full set-up, or help with one part it doesn't have yet.
+ */
+export async function paySetupOffer(
+  service: SupabaseClient,
+  tenantId: string,
+  choice: SetupOfferChoice | null,
+  deps: SetupOfferDeps = {},
+): Promise<PayResult> {
   const now = (deps.now ?? (() => new Date()))();
   const row = await loadOwnOffer(service, tenantId);
   if (!row) return { ok: false, code: "no_offer" };
   if (row.status === "paid") return { ok: true, status: "paid" };
   if (!stillOpen(row, now)) return { ok: false, code: "closed" };
   if (row.charge_status === "pending") return { ok: false, code: "unclear" };
+  if (!choice) return { ok: false, code: "bad_choice" };
+  // Never charge for something the studio already has (full set-up covers every part).
+  const { data: sub } = await service.from("studio_subscriptions").select("setup_included, help_parts").eq("tenant_id", tenantId).maybeSingle();
+  if (sub?.setup_included || (choice !== "full" && parseHelpParts(sub?.help_parts ?? []).includes(choice))) {
+    return { ok: false, code: "bad_choice" };
+  }
+  const part: HelpPart | null = choice === "full" ? null : choice;
   const { data: token } = await service.rpc("get_studio_card_token", { p_tenant_id: tenantId });
   if (typeof token !== "string" || !token) return { ok: false, code: "no_card" };
   let api: TakbullApi;
@@ -540,11 +581,17 @@ export async function paySetupOffer(service: SupabaseClient, tenantId: string, d
   const amount = setupOfferChargeAgorot({ live: PLATFORM_PRICES_LIVE });
   // Claim the charge first, so two presses can never charge twice.
   const { data: claimed } = await service.from("platform_setup_offers")
-    .update({ charge_status: "pending", charge_amount_agorot: amount, charge_error: null, updated_at: now.toISOString() })
+    .update({ charge_status: "pending", charge_amount_agorot: amount, charge_error: null, chosen_part: part, updated_at: now.toISOString() })
     .eq("id", row.id).in("charge_status", ["none", "failed"]).in("status", ["open", "accepted"]).select("id").maybeSingle();
   if (!claimed) return { ok: false, code: "unclear" };
 
-  const outcome = await chargeSetup(service, api, { tenantId, token, orderReference: `${SETUP_OFFER_ORDER_PREFIX}${row.id}`, amountAgorot: amount });
+  const outcome = await chargeSetup(service, api, {
+    tenantId,
+    token,
+    orderReference: `${SETUP_OFFER_ORDER_PREFIX}${row.id}`,
+    amountAgorot: amount,
+    ...(part ? { helpParts: [part] } : {}),
+  });
   const stamp = new Date().toISOString();
   if (outcome.result === "paid") {
     await service.from("platform_setup_offers").update({
@@ -555,8 +602,9 @@ export async function paySetupOffer(service: SupabaseClient, tenantId: string, d
       answered_at: stamp,
       updated_at: stamp,
     }).eq("id", row.id);
-    await service.from("studio_subscriptions").update({ setup_included: true, updated_at: stamp }).eq("tenant_id", tenantId);
-    await deps.notifyOwner?.({ type: "paid", tenantId, amountAgorot: amount }).catch((e) => console.error("setup offer: owner email failed", e));
+    if (part) await service.rpc("add_studio_help_parts", { p_tenant_id: tenantId, p_parts: [part] });
+    else await service.from("studio_subscriptions").update({ setup_included: true, updated_at: stamp }).eq("tenant_id", tenantId);
+    await deps.notifyOwner?.({ type: "paid", tenantId, amountAgorot: amount, choice }).catch((e) => console.error("setup offer: owner email failed", e));
     return { ok: true, status: "paid" };
   }
   if (outcome.result === "declined") {

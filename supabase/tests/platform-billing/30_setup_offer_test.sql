@@ -36,7 +36,7 @@ BEGIN
   -- Only the service role assigns places.
   PERFORM set_config('request.jwt.claims', '{"role":"authenticated"}', false);
   BEGIN
-    PERFORM * FROM assign_setup_offers(3, 7, 9900, 39000);
+    PERFORM * FROM assign_setup_offers(3, 7, 9900, 39000, 14900);
     RAISE EXCEPTION 'FAIL a signed-in user assigned places';
   EXCEPTION WHEN insufficient_privilege THEN NULL;
   END;
@@ -44,7 +44,7 @@ BEGIN
 
   PERFORM set_config('request.jwt.claims', '{"role":"service_role"}', false);
   SELECT string_agg(t.subdomain || ':' || o.kind || ':' || o.status, ',' ORDER BY o.offered_at, t.subdomain) INTO got
-    FROM assign_setup_offers(3, 7, 9900, 39000) o JOIN tenants t ON t.id = o.tenant_id;
+    FROM assign_setup_offers(3, 7, 9900, 39000, 14900) o JOIN tenants t ON t.id = o.tenant_id;
   IF got IS DISTINCT FROM 's1:offer:open,s2:offer:open,s3:refund:paid' THEN RAISE EXCEPTION 'FAIL first places: %', got; END IF;
   SELECT * INTO r FROM platform_setup_offers WHERE kind = 'refund';
   IF r.refund_agorot <> 29100 OR r.expires_at IS NOT NULL THEN RAISE EXCEPTION 'FAIL refund place %', r; END IF;
@@ -53,7 +53,7 @@ BEGIN
   RAISE NOTICE 'ok  the first 3 real payers get places; tests and operator studios do not; a full set-up payer gets a refund';
 
   -- Running again gives nothing: all 3 places are open or taken.
-  SELECT count(*) INTO n FROM assign_setup_offers(3, 7, 9900, 39000);
+  SELECT count(*) INTO n FROM assign_setup_offers(3, 7, 9900, 39000, 14900);
   IF n <> 0 THEN RAISE EXCEPTION 'FAIL a fourth place was given (%)', n; END IF;
   RAISE NOTICE 'ok  never more than 3 open or taken';
 
@@ -64,7 +64,7 @@ BEGIN
   UPDATE platform_setup_offers SET expires_at = now() - interval '1 minute'
    WHERE tenant_id = 'a0000000-0000-4000-8000-0000000000c1';
   SELECT string_agg(t.subdomain, ',' ORDER BY t.subdomain) INTO got
-    FROM assign_setup_offers(3, 7, 9900, 39000) o JOIN tenants t ON t.id = o.tenant_id;
+    FROM assign_setup_offers(3, 7, 9900, 39000, 14900) o JOIN tenants t ON t.id = o.tenant_id;
   IF got IS DISTINCT FROM 's4,s5' THEN RAISE EXCEPTION 'FAIL passed-on places: %', got; END IF;
   SELECT status INTO got FROM platform_setup_offers WHERE tenant_id = 'a0000000-0000-4000-8000-0000000000c1';
   IF got <> 'expired' THEN RAISE EXCEPTION 'FAIL unanswered offer not ended: %', got; END IF;
@@ -74,7 +74,7 @@ BEGIN
 
   -- A studio never gets a second place.
   UPDATE platform_setup_offers SET status = 'declined' WHERE tenant_id = 'a0000000-0000-4000-8000-0000000000c4';
-  SELECT count(*) INTO n FROM assign_setup_offers(3, 7, 9900, 39000);
+  SELECT count(*) INTO n FROM assign_setup_offers(3, 7, 9900, 39000, 14900);
   IF n <> 0 THEN RAISE EXCEPTION 'FAIL a studio got a second place, or the test payer did (%)', n; END IF;
   RAISE NOTICE 'ok  no studio gets a second place';
 END $$;

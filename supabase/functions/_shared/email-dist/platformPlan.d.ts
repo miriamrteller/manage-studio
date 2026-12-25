@@ -53,13 +53,20 @@ export declare function helpPartsSuggestFullSetup(parts: readonly HelpPart[]): b
  * The set-up offer (owner, 23 Dec 2026): the first SETUP_OFFER_PLACES studios whose first real
  * plan payment goes through are emailed an offer of set-up for SETUP_OFFER_PRICE_AGOROT, open
  * for SETUP_OFFER_DAYS. A declined or expired place passes to the next paying studio. Never
- * mentioned on the website, the terms or the payment page.
+ * mentioned on the website, the terms or the payment page. The studio picks what the price buys
+ * (owner, 23 Dec 2026): the full set-up, or help with one part.
  */
 export declare const SETUP_OFFER_PRICE_AGOROT = 9900;
 export declare const SETUP_OFFER_PLACES = 3;
 export declare const SETUP_OFFER_DAYS = 7;
 /** What a studio that already paid the full set-up fee gets back when it takes an offer place. */
 export declare const SETUP_OFFER_REFUND_AGOROT: number;
+/** What a studio that already paid for help with a part gets back: one part at the offer price. */
+export declare const SETUP_OFFER_PART_REFUND_AGOROT: number;
+/** What the offer price buys: the full set-up, or help with one part. */
+export type SetupOfferChoice = 'full' | HelpPart;
+/** A valid choice, or null. */
+export declare function parseSetupOfferChoice(value: unknown): SetupOfferChoice | null;
 /** A new self-serve studio's free trial. */
 export declare const PLATFORM_TRIAL_DAYS = 14;
 /** After a trial ends without a plan, the studio's pages still take bookings for this long. */

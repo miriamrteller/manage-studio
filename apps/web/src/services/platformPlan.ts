@@ -1,6 +1,6 @@
 import { supabase } from '@/lib/supabase';
 import { parseFunctionInvokeBody } from '@/lib/parseFunctionInvokeError';
-import type { HelpPart, PlanInterval } from '@shared/platformPlan';
+import type { HelpPart, PlanInterval, SetupOfferChoice } from '@shared/platformPlan';
 
 /**
  * The studio's own OpalSwift plan (what it pays OpalSwift): screens read it and act on it
@@ -85,6 +85,10 @@ export type MySetupOffer = {
   charge_status: 'none' | 'pending' | 'succeeded' | 'failed';
   refund_agorot: number | null;
   card_last4: string | null;
+  /** The part the offer paid for; null is the full set-up. */
+  chosen_part: HelpPart | null;
+  /** Parts the studio already has (they can't be picked again). */
+  help_parts: HelpPart[];
 };
 
 export async function fetchMySetupOffer(): Promise<MySetupOffer | null> {
@@ -93,10 +97,18 @@ export async function fetchMySetupOffer(): Promise<MySetupOffer | null> {
   return ((data as MySetupOffer[] | null) ?? [])[0] ?? null;
 }
 
-/** Accept, No thanks (with the optional "Did you manage on your own?") or Pay. */
-export async function answerSetupOffer(answer: 'accept' | 'decline' | 'pay', managedAlone?: boolean) {
+/** Accept, No thanks (with the optional "Did you manage on your own?") or Pay (for the chosen option). */
+export async function answerSetupOffer(
+  answer: 'accept' | 'decline' | 'pay',
+  opts: { managedAlone?: boolean; choice?: SetupOfferChoice } = {},
+) {
   const { data, error } = await supabase.functions.invoke('platform-billing-card', {
-    body: { action: 'setup_offer', answer, ...(managedAlone === undefined ? {} : { managed_alone: managedAlone }) },
+    body: {
+      action: 'setup_offer',
+      answer,
+      ...(opts.managedAlone === undefined ? {} : { managed_alone: opts.managedAlone }),
+      ...(opts.choice ? { choice: opts.choice } : {}),
+    },
   });
   const body = await parseFunctionInvokeBody(data, error);
   return { body, error };

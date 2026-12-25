@@ -12,7 +12,7 @@ import {
   paySetupOffer,
 } from "../_shared/payments/takbull/platform-setup-offer.ts";
 import { setupOfferDeps } from "../_shared/payments/takbull/platform-setup-offer-send.ts";
-import { parseHelpParts } from "../_shared/email-dist/platformPlan.js";
+import { parseHelpParts, parseSetupOfferChoice } from "../_shared/email-dist/platformPlan.js";
 
 /**
  * OpalSwift's own billing, step B2: a studio admin pays for the OpalSwift plan they chose,
@@ -22,8 +22,8 @@ import { parseHelpParts } from "../_shared/email-dist/platformPlan.js";
  * (platform-card-check.ts). Answers { url } to open.
  * Set-up (platform-setup-offer.ts): { action: "buy_setup" } adds set-up later on the saved card,
  * { action: "buy_help", help_parts } adds help parts later the same way;
- * { action: "setup_offer", answer: "accept" | "decline" | "pay", managed_alone?: boolean }
- * answers the set-up offer.
+ * { action: "setup_offer", answer: "accept" | "decline" | "pay", managed_alone?: boolean,
+ * choice?: "full" | "cards" | "data" | "offer" } answers the set-up offer (Pay needs the choice).
  * Without OpalSwift's keys saved (the live site, until billing launches) it answers not_set_up.
  */
 Deno.serve(withMonitoring("platform-billing-card", async (req) => {
@@ -52,6 +52,7 @@ Deno.serve(withMonitoring("platform-billing-card", async (req) => {
     action?: unknown;
     answer?: unknown;
     managed_alone?: unknown;
+    choice?: unknown;
   };
   const interval = body.interval === "year" ? "year" : "month";
 
@@ -70,7 +71,7 @@ Deno.serve(withMonitoring("platform-billing-card", async (req) => {
     const deps = setupOfferDeps(service);
     const managedAlone = typeof body.managed_alone === "boolean" ? body.managed_alone : null;
     const answer = body.answer === "pay"
-      ? await paySetupOffer(service, tenantId, deps)
+      ? await paySetupOffer(service, tenantId, parseSetupOfferChoice(body.choice), deps)
       : body.answer === "decline"
       ? await declineSetupOffer(service, tenantId, managedAlone, deps)
       : body.answer === "accept"
