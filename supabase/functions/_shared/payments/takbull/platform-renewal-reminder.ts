@@ -1,5 +1,6 @@
 import type { SupabaseClient } from "https://esm.sh/@supabase/supabase-js@2.105.3";
-import type { Language } from "../../email-dist/i18n/languages.js";
+import { directionOf, type Language } from "../../email-dist/i18n/languages.js";
+import { copyIn } from "../../email-dist/i18n/copy.js";
 import { formatCalendarDay, formatCurrency, localeFor } from "../../email-dist/format.js";
 import { addDaysToDay, planPaymentAgorot, YEARLY_RENEWAL_REMINDER_DAYS } from "../../email-dist/platformPlan.js";
 import { studioDate } from "../../email-dist/studioTime.js";
@@ -29,22 +30,17 @@ export function renewalReminderEmail(input: {
   last4: string | null;
   planUrl: string;
 }): { subject: string; html: string } {
-  const he = input.language === "he";
+  const t = copyIn(input.language);
   const date = formatCalendarDay(input.renewsOn, localeFor(input.language));
   const amount = formatCurrency(input.amountAgorot, "ILS", input.language);
-  const card = input.last4 ? (he ? ` בכרטיס •••• ${input.last4}` : ` to card •••• ${input.last4}`) : "";
-  const subject = he ? `המנוי השנתי ב-OpalSwift מתחדש ב-${date}` : `Your OpalSwift yearly plan renews on ${date}`;
-  const lines = he
-    ? [
-      `שלום, המנוי השנתי של ${input.studioName} ב-OpalSwift מתחדש ב-${date}. נחייב ${amount}${card}.`,
-      `כדי לבטל, היכנסו להגדרות ← תשלומים ← המנוי שלכם ב-OpalSwift ולחצו על ביטול מנוי לפני ${date}. אחרי החידוש אין החזר על השנה.`,
-    ]
-    : [
-      `Hello, ${input.studioName}'s OpalSwift yearly plan renews on ${date}. We'll charge ${amount}${card}.`,
-      `To cancel, go to Settings → Payments → Your OpalSwift plan and press Cancel plan before ${date}. Once it renews, the year isn't refunded.`,
-    ];
-  const button = he ? "המנוי שלכם" : "Your plan";
-  const html = `<!doctype html><html dir="${he ? "rtl" : "ltr"}"><body style="font-family:Arial,sans-serif;font-size:15px;line-height:1.5;color:#1f2937">`
+  const card = input.last4 ? t("platform.renewal.card", { last4: input.last4 }) : "";
+  const subject = t("platform.renewal.subject", { date });
+  const lines = [
+    t("platform.renewal.line", { studio: input.studioName, date, amount, card }),
+    t("platform.renewal.cancel", { date }),
+  ];
+  const button = t("platform.renewal.button");
+  const html = `<!doctype html><html dir="${directionOf(input.language)}"><body style="font-family:Arial,sans-serif;font-size:15px;line-height:1.5;color:#1f2937">`
     + lines.map((l) => `<p>${esc(l)}</p>`).join("")
     + `<p><a href="${esc(input.planUrl)}" style="display:inline-block;padding:10px 16px;background:#111827;color:#ffffff;text-decoration:none;border-radius:6px">${button}</a></p>`
     + `</body></html>`;
