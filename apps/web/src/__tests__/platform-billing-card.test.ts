@@ -78,6 +78,32 @@ describe('choosing a plan', () => {
     expect(order?.Products).toHaveLength(2);
   });
 
+  it('help with one part: each part is its own receipt line, recorded apart from set-up', async () => {
+    const { db, client } = seed();
+    const api = new MockTakbullApi();
+    const r = await startPlatformCardSetup(client as never, {
+      tenantId: TENANT, returnBaseUrl: 'https://lens.example.test/', now: NOW, interval: 'month', helpParts: ['offer', 'cards'],
+    }, { api });
+    expect(r.ok).toBe(true);
+    const row = db.tables.platform_payments[0];
+    expect(row).toMatchObject({ setup_agorot: 0, help_parts: ['cards', 'offer'], help_agorot: 200, amount_agorot: 300 });
+    const order = api.orders.get(row.takbull_order_ref as string);
+    expect(order?.Products?.map((p) => [p.ProductName, p.Price])).toEqual([
+      ['מנוי OpalSwift חודשי', 1],
+      ['עזרה בחלק אחד: קבלת תשלומים בכרטיס אשראי (30 דקות)', 1],
+      ['עזרה בחלק אחד: מה שאתם מציעים והמחירים (30 דקות)', 1],
+    ]);
+  });
+
+  it('full set-up covers every part, so parts are not charged with it', async () => {
+    const { db, client } = seed();
+    const api = new MockTakbullApi();
+    await startPlatformCardSetup(client as never, {
+      tenantId: TENANT, returnBaseUrl: 'https://x', now: NOW, interval: 'month', withSetup: true, helpParts: ['cards'],
+    }, { api });
+    expect(db.tables.platform_payments[0]).toMatchObject({ setup_agorot: 100, help_parts: [], help_agorot: 0, amount_agorot: 200 });
+  });
+
   it('starts the paid period when the free trial ends, not before', async () => {
     const { db, client } = seed({
       tenants: [{ id: TENANT, name: 'Lens Studio', contact_email: 'studio@example.test', language_default: 'en', trial_ends_at: '2026-11-20T12:00:00Z', legal_profile: {} }],
@@ -162,6 +188,23 @@ describe('the payment notice', () => {
     const again = await processPlatformBillingIpn(client as never, ipn, { api });
     expect(again).toMatchObject({ status: 'succeeded', duplicate: true });
     expect(rpc).toHaveBeenCalledTimes(1);
+  });
+
+  it('help parts paid with the plan are added to the studio and passed on', async () => {
+    const fake = seed();
+    const api = new MockTakbullApi();
+    await startPlatformCardSetup(fake.client as never, { tenantId: TENANT, returnBaseUrl: 'https://x', now: NOW, helpParts: ['data'] }, { api });
+    const row = fake.db.tables.platform_payments[0];
+    const uniqId = row.takbull_order_ref as string;
+    const rpc = vi.fn(async () => ({ data: null, error: null }));
+    (fake.client as unknown as { rpc: typeof rpc }).rpc = rpc;
+    const onPaid = vi.fn(async () => {});
+    await processPlatformBillingIpn(fake.client as never, {
+      uniqId, orderReference: `pb_${row.id}`, statusCode: 0, statusDescription: 'OK', action: null,
+      transactionInternalNumber: api.transactionNumberFor(uniqId) as string,
+    }, { api, onPaid });
+    expect(rpc).toHaveBeenCalledWith('add_studio_help_parts', { p_tenant_id: TENANT, p_parts: ['data'] });
+    expect(onPaid).toHaveBeenCalledWith(expect.objectContaining({ tenantId: TENANT, setupAgorot: 0, helpParts: ['data'] }));
   });
 
   it('saves nothing when Takbull does not know the order', async () => {

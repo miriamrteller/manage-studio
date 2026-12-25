@@ -266,13 +266,15 @@
       "save_job_photo_shop_smugmug_check",
       "save_opened_takbull_account",
       "save_studio_card_token",
+      "add_studio_help_parts",
       "assign_setup_offers",
       "save_tenant_google_credentials",
       "save_tenant_smugmug_access_token",
       "set_tenant_smugmug_oauth_pending",
       "sign_waiver",
       "tenant_custom_domains_touch_and_audit",
-      "update_tenant_google_access_token"
+      "update_tenant_google_access_token",
+      "studio_help_paid_agorot"
     ]
   },
   "internal": {

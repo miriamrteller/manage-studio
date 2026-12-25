@@ -19,6 +19,37 @@ export declare const PLAN_YEARLY_SAVING_AGOROT: number;
 /** The optional set-up: a 1-hour session, data moved in, 30 days of email support. */
 export declare const SETUP_FEE_AGOROT = 39000;
 /**
+ * Help with one part (owner, 23 Dec 2026): a 30-minute video session on one part of getting
+ * started, for PLATFORM_HELP_PART_AGOROT a part, instead of the full set-up. Paid with the plan
+ * payment, or later on the saved card. Each part is bought once; full set-up covers them all.
+ */
+export declare const PLATFORM_HELP_PART_AGOROT = 14900;
+export type HelpPart = 'cards' | 'data' | 'offer';
+export declare const HELP_PARTS: readonly HelpPart[];
+/** The valid, distinct parts in a fixed order (anything else is dropped). */
+export declare function parseHelpParts(value: unknown): HelpPart[];
+/**
+ * The most a studio ever pays for help in total (owner, 23 Dec 2026): the full set-up price.
+ * Parts cost PLATFORM_HELP_PART_AGOROT each until the total would pass this, so the third part
+ * costs only what is left (₪149, ₪149, ₪92), and set-up bought after some parts costs only the
+ * rest. All three parts include everything the full set-up does.
+ */
+export declare const HELP_TOTAL_CAP_AGOROT = 39000;
+/**
+ * What the next help charge is, given what the studio has already paid for help
+ * (`paidForHelpAgorot`, real money only: the server reads it with studio_help_paid_agorot).
+ * The part price each, never past HELP_TOTAL_CAP_AGOROT in total; ₪1 a part while prices are
+ * not live.
+ */
+export declare function helpPartsChargeAgorot(parts: readonly HelpPart[], opts?: {
+    live?: boolean;
+    paidForHelpAgorot?: number;
+}): number;
+/** All three parts: the studio has everything the full set-up includes. */
+export declare function helpPartsMakeFullSetup(parts: readonly HelpPart[]): boolean;
+/** From two parts on, full set-up is suggested (it costs no more than the rest of the parts). */
+export declare function helpPartsSuggestFullSetup(parts: readonly HelpPart[]): boolean;
+/**
  * The set-up offer (owner, 23 Dec 2026): the first SETUP_OFFER_PLACES studios whose first real
  * plan payment goes through are emailed an offer of set-up for SETUP_OFFER_PRICE_AGOROT, open
  * for SETUP_OFFER_DAYS. A declined or expired place passes to the next paying studio. Never
@@ -45,9 +76,13 @@ export declare const PLATFORM_TEST_AMOUNT_AGOROT = 100;
 export declare function isLivePrice(amountAgorot: number, opts?: {
     live?: boolean;
 }): boolean;
-/** What set-up bought on its own (after the plan payment) charges: the fee, or ₪1 while not live. */
+/**
+ * What set-up bought on its own (after the plan payment) charges: the fee less what the studio
+ * already paid for help parts, or ₪1 while not live.
+ */
 export declare function setupChargeAgorot(opts?: {
     live?: boolean;
+    paidForHelpAgorot?: number;
 }): number;
 /** What the set-up offer charges: its price, or ₪1 while prices are not live. */
 export declare function setupOfferChargeAgorot(opts?: {
@@ -66,10 +101,11 @@ export declare function planPaymentAgorot(interval: PlanInterval, opts?: {
     live?: boolean;
     overrideAgorot?: number | null;
 }): number;
-/** The first payment: the plan's price plus the set-up fee when charged. */
+/** The first payment: the plan's price plus the set-up fee, or the help parts, when chosen. */
 export declare function firstPaymentAgorot(interval: PlanInterval, withSetup: boolean, opts?: {
     live?: boolean;
     overrideAgorot?: number | null;
+    helpParts?: readonly HelpPart[];
 }): number;
 /** "YYYY-MM-DD" plus whole months, kept on the same day of the month (31 Jan + 1 → 28/29 Feb). */
 export declare function addMonthsToDay(day: string, months: number): string;

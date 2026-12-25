@@ -4973,6 +4973,53 @@ export type Database = {
                     }
                 ];
             };
+            platform_help_purchases: {
+                Row: {
+                    amount_agorot: number;
+                    created_at: string;
+                    error_message: string | null;
+                    id: string;
+                    live_price: boolean;
+                    parts: string[];
+                    status: string;
+                    takbull_order_ref: string | null;
+                    tenant_id: string;
+                    updated_at: string;
+                };
+                Insert: {
+                    amount_agorot: number;
+                    created_at?: string;
+                    error_message?: string | null;
+                    id?: string;
+                    live_price?: boolean;
+                    parts: string[];
+                    status?: string;
+                    takbull_order_ref?: string | null;
+                    tenant_id: string;
+                    updated_at?: string;
+                };
+                Update: {
+                    amount_agorot?: number;
+                    created_at?: string;
+                    error_message?: string | null;
+                    id?: string;
+                    live_price?: boolean;
+                    parts?: string[];
+                    status?: string;
+                    takbull_order_ref?: string | null;
+                    tenant_id?: string;
+                    updated_at?: string;
+                };
+                Relationships: [
+                    {
+                        foreignKeyName: "platform_help_purchases_tenant_id_fkey";
+                        columns: ["tenant_id"];
+                        isOneToOne: false;
+                        referencedRelation: "tenants";
+                        referencedColumns: ["id"];
+                    }
+                ];
+            };
             platform_owner_emails: {
                 Row: {
                     added_at: string;
@@ -5000,6 +5047,8 @@ export type Database = {
                     document_url: string | null;
                     error_code: string | null;
                     error_message: string | null;
+                    help_agorot: number;
+                    help_parts: string[];
                     id: string;
                     live_price: boolean;
                     period_month: string;
@@ -5019,6 +5068,8 @@ export type Database = {
                     document_url?: string | null;
                     error_code?: string | null;
                     error_message?: string | null;
+                    help_agorot?: number;
+                    help_parts?: string[];
                     id?: string;
                     live_price?: boolean;
                     period_month: string;
@@ -5038,6 +5089,8 @@ export type Database = {
                     document_url?: string | null;
                     error_code?: string | null;
                     error_message?: string | null;
+                    help_agorot?: number;
+                    help_parts?: string[];
                     id?: string;
                     live_price?: boolean;
                     period_month?: string;
@@ -6160,6 +6213,7 @@ export type Database = {
                     failed_attempts: number;
                     founder: boolean;
                     free_until: string | null;
+                    help_parts: string[];
                     last_failed_at: string | null;
                     monthly_amount_agorot: number | null;
                     next_charge_on: string | null;
@@ -6180,6 +6234,7 @@ export type Database = {
                     failed_attempts?: number;
                     founder?: boolean;
                     free_until?: string | null;
+                    help_parts?: string[];
                     last_failed_at?: string | null;
                     monthly_amount_agorot?: number | null;
                     next_charge_on?: string | null;
@@ -6200,6 +6255,7 @@ export type Database = {
                     failed_attempts?: number;
                     founder?: boolean;
                     free_until?: string | null;
+                    help_parts?: string[];
                     last_failed_at?: string | null;
                     monthly_amount_agorot?: number | null;
                     next_charge_on?: string | null;
@@ -7974,6 +8030,13 @@ export type Database = {
                 };
                 Returns: Json;
             };
+            add_studio_help_parts: {
+                Args: {
+                    p_parts: string[];
+                    p_tenant_id: string;
+                };
+                Returns: undefined;
+            };
             admin_enrolment_lookup_email: {
                 Args: {
                     p_email: string;
@@ -9651,6 +9714,8 @@ export type Database = {
                     founder: boolean;
                     free_until: string;
                     has_subscription: boolean;
+                    help_paid_agorot: number;
+                    help_parts: string[];
                     last_payment_agorot: number;
                     last_payment_at: string;
                     last_payment_status: string;
@@ -10597,6 +10662,12 @@ export type Database = {
                     feature_set: string;
                     is_on: boolean;
                 }[];
+            };
+            studio_help_paid_agorot: {
+                Args: {
+                    p_tenant_id: string;
+                };
+                Returns: number;
             };
             studio_offers_coupons: {
                 Args: {
