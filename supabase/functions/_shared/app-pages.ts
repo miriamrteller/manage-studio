@@ -11,7 +11,7 @@ import { z } from "npm:zod@4.6.7";
 import { APP_PAGES, type AppPage, SKIN_WORDING, type WordingGate } from "./app-map.ts";
 import type { Language } from "./email-dist/i18n/languages.js";
 import { cardOnboardingShown } from "./email-dist/cardOnboarding.js";
-import { platformPlanOpen } from "./email-dist/platformPlan.js";
+import { platformPlanOpen, SETUP_FOR_SALE } from "./email-dist/platformPlan.js";
 import { FEATURES } from "./email-dist/config/feature-registry.js";
 
 /** Pages passed with one question. */
@@ -137,9 +137,15 @@ const ALL_CLOSED: GateOpen = () => false;
  * plan test is on for this studio.
  */
 export function gatesFor(features: readonly string[]): GateOpen {
-  return (gate) => gate === "card_onboarding"
-    ? cardOnboardingShown(false)
-    : platformPlanOpen(features.includes(FEATURES.platform.planTest));
+  const planOpen = platformPlanOpen(features.includes(FEATURES.platform.planTest));
+  return (gate) => {
+    switch (gate) {
+      case "card_onboarding": return cardOnboardingShown(false);
+      case "platform_plan": return planOpen;
+      // Set-up is offered by email only while SETUP_FOR_SALE is false (owner, 23 Dec).
+      case "setup_for_sale": return SETUP_FOR_SALE && planOpen;
+    }
+  };
 }
 
 export function pagesFor(skin: string, menu: MenuPage[] | null | undefined, open: GateOpen = ALL_CLOSED): MapPage[] {
