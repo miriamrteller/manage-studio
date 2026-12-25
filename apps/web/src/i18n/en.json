@@ -2760,11 +2760,11 @@
     }
   },
   "platform_billing": {
-    "dev_only": "This page is on the dev website only.",
     "title": "Billing (testing)",
     "intro": "OpalSwift's own Takbull account, used to charge studios for their plan.",
     "keys_title": "OpalSwift's Takbull keys",
     "keys_hint": "The API key and secret of OpalSwift's own Takbull account (on dev: the sandbox keys). They are stored encrypted and never shown again.",
+    "keys_hq": "OpalSwift's payments use HQ's own Takbull keys (HQ's Settings > Payments). The keys here are used only if HQ has none. Test connection checks the keys in use.",
     "saved_on": "Keys saved on {{date}}.",
     "saved": "Keys saved.",
     "not_saved": "No keys saved yet.",
@@ -2788,6 +2788,7 @@
     "founder": "Founder",
     "no_card": "No card yet",
     "charging_hint": "When it's on, each studio with a saved card is charged on its next charge date, with retries 3 and 7 days after a declined charge.",
+    "charging_locked": "On the live site this switches on at launch, when prices go live. Until then nothing can be charged.",
     "charging_turn_on": "Turn monthly charging on",
     "charging_turn_off": "Turn monthly charging off",
     "charging_failed": "Couldn't change monthly charging. Try again.",

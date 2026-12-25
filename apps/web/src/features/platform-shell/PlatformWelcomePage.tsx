@@ -7,7 +7,6 @@ import { OpalSwiftShell, OPALSWIFT_GEM_SRC } from '@/components/OpalSwiftShell';
 import { useAuthSession } from '@/hooks/useAuth';
 import { useCurrentUser } from '@/hooks/useCurrentUser';
 import { supabase } from '@/lib/supabase';
-import { isDevSite } from '@/lib/devStudioPicker';
 import { dropSavedSession } from '@/lib/inactivity/signOutForInactivity';
 import { withTimeout } from '@/lib/withTimeout';
 import { OPALSWIFT_BRAND } from '@/lib/theme/opalswiftBrand';
@@ -204,7 +203,7 @@ export default function PlatformWelcomePage() {
             <span aria-hidden="true" className="text-gray-700 rtl:rotate-180">›</span>
           </Link>
         )}
-        {isSuperAdmin && isDevSite() && (
+        {isSuperAdmin && (
           <Link
             to="/platform/billing"
             className="mt-4 flex items-center justify-between gap-4 rounded-xl border border-gray-200 bg-white px-5 py-4 hover:bg-gray-50 focus-visible:outline-2 outline-offset-2"
