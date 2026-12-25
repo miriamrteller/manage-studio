@@ -188,6 +188,7 @@ export const queryKeys = {
   takbullCredentialsStatus: key('takbull-credentials-status'),
   takbullLaunched: key('takbull-launched'),
   takbullOpenAccountPrefill: key('takbull-open-account-prefill'),
+  takbullReceiptSettings: key('takbull-receipt-settings'),
   teachers: key('teachers'),
   tenant: key('tenant'),
   tenantCustomDomain: key('tenant-custom-domain'),

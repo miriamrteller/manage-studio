@@ -1,4 +1,5 @@
 import { supabase } from '@/lib/supabase';
+import { PERSON_PHONE_SELECT, personPhoneFromRow, type PersonPhoneRow } from '@/lib/personPhone';
 import { functionInvokeErrorMessage, parseFunctionInvokeBody } from '@/lib/parseFunctionInvokeError';
 import type { ManualPaymentMethod } from '@shared/paymentMethods';
 import { MAX_RECEIPTS_PER_REQUEST } from '@shared/importedReceipts';
@@ -34,19 +35,15 @@ export interface ClientContact {
   phone?: string | null;
 }
 
-type ClientRow = {
+type ClientRow = PersonPhoneRow & {
   id: string;
   name: string;
   email: string | null;
-  emergency_contact_phone?: string | null;
-  contact_preferences?: { whatsapp_number?: string | null } | { whatsapp_number?: string | null }[] | null;
 };
 
 /** Pure: a client row with its phone (contact preferences first, as saved for booked clients). */
 export function clientContactFromRow(row: ClientRow): ClientContact {
-  const prefs = Array.isArray(row.contact_preferences) ? row.contact_preferences[0] : row.contact_preferences;
-  const phone = prefs?.whatsapp_number?.trim() || row.emergency_contact_phone?.trim() || null;
-  return { id: row.id, name: row.name, email: row.email, phone };
+  return { id: row.id, name: row.name, email: row.email, phone: personPhoneFromRow(row) };
 }
 
 export type RowState = 'needs_receipt' | 'sent' | 'old_receipt' | 'not_positive';
@@ -102,7 +99,7 @@ export const ImportedReceiptsService = {
   async clients(tenantId: string): Promise<ClientContact[]> {
     const { data, error } = await supabase
       .from('people')
-      .select('id, name, email, emergency_contact_phone, contact_preferences(whatsapp_number)')
+      .select(`id, name, email, ${PERSON_PHONE_SELECT}`)
       .eq('tenant_id', tenantId)
       .eq('status', 'active')
       .order('name')

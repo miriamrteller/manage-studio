@@ -11,6 +11,7 @@ import queryClient from '@/lib/query-client';
 import { functionInvokeErrorMessage, parseFunctionInvokeBody } from '@/lib/parseFunctionInvokeError';
 import { isEncryptionKeyMissing } from './YpaySettingsForm';
 import { friendlyError } from '@/lib/userError';
+import { TakbullReceiptSettings } from './TakbullReceiptSettings';
 
 import { queryKeys } from '@/lib/queryKeys';
 /**
@@ -99,6 +100,7 @@ function TakbullKeysForm({ live }: { live: boolean }) {
   const knownNotSaved = status.data?.saved === false && !justSaved && !testReachedKeys;
 
   return (
+    <>
     <section className="space-y-4 max-w-lg" aria-labelledby="takbull-testing-title">
       <h2 id="takbull-testing-title" className="text-lg font-semibold text-foreground">
         {t(live ? 'settings.takbull.title_live' : 'settings.takbull.title')}
@@ -169,5 +171,8 @@ function TakbullKeysForm({ live }: { live: boolean }) {
       </div>
       {missing && <p className="text-xs text-muted-foreground">{t('settings.takbull.need_both')}</p>}
     </section>
+    {/* "Your receipts": once the keys are saved, for a studio that takes payments on Takbull. */}
+    {live && saved && <TakbullReceiptSettings />}
+    </>
   );
 }
