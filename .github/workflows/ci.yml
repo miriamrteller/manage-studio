@@ -375,18 +375,9 @@ jobs:
 
       # Applies every migration from zero, then supabase/seed.sql — LOCAL
       # container only. Services the schema does not need are left out.
-      # One retry: the runner's Docker sometimes fails to set up the database
-      # container's networking ("failed to set up container networking"),
-      # which has nothing to do with the change being tested.
+      # The shared action reserves Supabase's ports first and retries once.
       - name: Start throwaway Supabase (all migrations from zero)
-        run: |
-          start() { pnpm exec supabase start -x studio,imgproxy,vector,logflare,supavisor,realtime,edge-runtime,mailpit; }
-          start || {
-            echo "::warning::supabase start failed; stopping and retrying once in 15s"
-            pnpm exec supabase stop --no-backup || true
-            sleep 15
-            start
-          }
+        uses: ./.github/actions/supabase-start
 
       - name: supabase db lint (new errors block; known ones warn)
         run: bash scripts/ci/db-lint.sh
