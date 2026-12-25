@@ -5100,7 +5100,7 @@ export type Database = {
           {
             foreignKeyName: "platform_hq_leads_lead_id_fkey"
             columns: ["lead_id"]
-            isOneToOne: true
+            isOneToOne: false
             referencedRelation: "leads"
             referencedColumns: ["id"]
           },
