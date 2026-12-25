@@ -162,7 +162,7 @@ function selfServeDeps(service: ServiceClient, req: Request): SelfServeDeps {
   return {
     enabled: Deno.env.get("SELF_SERVE_SIGNUP_ENABLED")?.trim() === "true",
     verifyCaptcha: secret ? (token) => verifyTurnstile(secret, token, ip) : null,
-    async createStudio(userId, input) {
+    async createStudio(userId, input, trial) {
       const { data, error } = await service.rpc("create_self_serve_studio", {
         p_user_id: userId,
         p_name: input.name,
@@ -181,6 +181,8 @@ function selfServeDeps(service: ServiceClient, req: Request): SelfServeDeps {
         p_terms_language: input.termsLanguage,
         p_ip_address: ip,
         p_user_agent: req.headers.get("user-agent"),
+        p_trial_ends_at: trial.endsAt,
+        p_bookings_close_at: trial.bookingsCloseAt,
       });
       if (error) throw new Error(error.message);
       return data as string;
