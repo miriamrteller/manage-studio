@@ -3,7 +3,7 @@ import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/lib/supabase';
 import { useTenant } from '@/hooks/useTenant';
 import { RELEASES } from './releases';
-import { isEarlyStudio } from './earlyFeatures';
+import { isEarlyStudio, isOwnStudio } from './earlyFeatures';
 import { isReleasedFor } from './availability';
 import { studioDate } from '@shared/studioTime';
 
@@ -40,13 +40,15 @@ export function useEarlyFeatures(): { switchOn: boolean; early: boolean; isLoadi
  */
 export function useIsReleased(): (id: string) => boolean {
   const { early } = useEarlyFeatures();
+  const tenant = useTenant();
+  const own = isOwnStudio({ subdomain: tenant?.subdomain });
   return useCallback(
     (id: string) => {
       const release = RELEASES.find((r) => r.id === id);
       // Unknown ids are not held back: a typo must never hide a live feature.
       if (!release) return true;
-      return isReleasedFor(release, studioDate(), early);
+      return isReleasedFor(release, studioDate(), early, own);
     },
-    [early],
+    [early, own],
   );
 }

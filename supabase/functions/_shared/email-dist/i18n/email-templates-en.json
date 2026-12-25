@@ -359,5 +359,14 @@
         "expiration_notice": "This link works for 1 hour. After that, sign in at your studio address with this email.",
         "questions": "Questions? Just reply to this email.",
         "footer_notice": "You are receiving this email because a studio was created for you on OpalSwift."
+    },
+    "takbull_receipt": {
+        "note_thanks": "Thank you for choosing {{studioName}}!",
+        "subject": "Your receipt from {{studioName}}",
+        "greeting": "Hello [[customerName]],",
+        "body": "Thank you! Your [[documentType]] is attached.",
+        "sign_off": "Warm wishes, {{studioName}}",
+        "tag_customer_name": "[client's name]",
+        "tag_document_type": "[receipt type]"
     }
 }
