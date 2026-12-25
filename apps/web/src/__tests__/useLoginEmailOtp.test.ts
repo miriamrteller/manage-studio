@@ -56,8 +56,9 @@ describe('sendLoginEmailOtp', () => {
     );
 
     expect(error?.message).toBe('Email rate limit exceeded');
+    // The site's hourly cap: its own message, which says it can take up to an hour.
     expect(resolveAuthErrorMessage(error!.message, t, 'errors.login_failed')).toBe(
-      'errors.rate_limited',
+      'errors.email_limit',
     );
   });
 });
