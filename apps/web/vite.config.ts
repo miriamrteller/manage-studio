@@ -197,7 +197,7 @@ export default defineConfig({
       // to resolve to an absolute path, not a bare specifier — see that plugin for why).
       // The Deno Stripe SDK import is unresolvable in Node; stub it for factory tests.
       {
-        find: /^https:\/\/esm\.sh\/stripe@.*/,
+        find: /^(https:\/\/esm\.sh\/stripe@.*|npm:stripe(@.*)?)$/,
         replacement: path.resolve(__dirname, './src/test/stripe-esm-stub.ts'),
       },
     ],
