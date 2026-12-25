@@ -46,9 +46,14 @@ describe('the set-up offer page', () => {
   it('Accept from the email is recorded, shows the price, the package and the end date, and charges only on Pay', async () => {
     renderIt('?answer=accept');
     await waitFor(() => expect(h.invoke).toHaveBeenCalledWith('platform-billing-card', { body: { action: 'setup_offer', answer: 'accept' } }));
-    expect(await screen.findByText(/Full set-up \(usually ₪390/)).toBeInTheDocument();
-    expect(screen.getByText(/1-hour live session/)).toBeInTheDocument();
+    // Included, the price paid once, optional, the end date and the refund before the call
+    // (owner, 23 Dec 2026), with no number of places and no "usually".
+    expect(await screen.findByText(/^Full set-up$/)).toBeInTheDocument();
+    expect(screen.getByText(/1-hour call/)).toBeInTheDocument();
+    expect(screen.getByText(/our first few studios a video call for ₪\d+(\.00)?, paid once\. It's optional\./)).toBeInTheDocument();
     expect(screen.getByText(/The offer is open until/)).toBeInTheDocument();
+    expect(screen.getByText(/one call a week.*we refund the ₪\d+(\.00)? in full/)).toBeInTheDocument();
+    expect(screen.queryByText(/usually|first 3|first three/)).not.toBeInTheDocument();
     expect(h.invoke).toHaveBeenCalledTimes(1);
     fireEvent.click(screen.getByRole('button', { name: /^Pay ₪1(\.00)? with card •••• 4242$/ }));
     expect(await screen.findByText("Paid. We'll email you to arrange your session.")).toBeInTheDocument();
@@ -57,7 +62,7 @@ describe('the set-up offer page', () => {
 
   it('one part can be picked instead; parts the studio already has are not offered', async () => {
     renderIt();
-    expect(await screen.findByText(/Help with one part \(usually ₪149(\.00)?\): Classes and prices/)).toBeInTheDocument();
+    expect(await screen.findByText(/Help with one part: Classes and prices/)).toBeInTheDocument();
     expect(screen.queryByText(/Moving data in/)).not.toBeInTheDocument();
     fireEvent.click(screen.getByLabelText(/Card payments/));
     fireEvent.click(screen.getByRole('button', { name: /^Pay ₪1(\.00)? with card •••• 4242$/ }));

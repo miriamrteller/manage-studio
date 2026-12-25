@@ -26,7 +26,6 @@
   "supabase/functions/_shared/payments/takbull/platform-billing-charge.ts": 7,
   "supabase/functions/_shared/payments/takbull/platform-billing.ts": 8,
   "supabase/functions/_shared/payments/takbull/platform-renewal-reminder.ts": 5,
-  "supabase/functions/_shared/payments/takbull/platform-setup-offer.ts": 12,
   "supabase/functions/_shared/platform-trial-emails.ts": 12,
   "supabase/functions/send-waiver-reminder/index.ts": 2
 }

@@ -12,7 +12,7 @@ import {
   paySetupOffer,
 } from "../_shared/payments/takbull/platform-setup-offer.ts";
 import { setupOfferDeps } from "../_shared/payments/takbull/platform-setup-offer-send.ts";
-import { parseHelpParts, parseSetupOfferChoice } from "../_shared/email-dist/platformPlan.js";
+import { parseHelpParts, parseSetupOfferChoice, SETUP_FOR_SALE } from "../_shared/email-dist/platformPlan.js";
 
 /**
  * OpalSwift's own billing, step B2: a studio admin pays for the OpalSwift plan they chose,
@@ -24,6 +24,8 @@ import { parseHelpParts, parseSetupOfferChoice } from "../_shared/email-dist/pla
  * { action: "buy_help", help_parts } adds help parts later the same way;
  * { action: "setup_offer", answer: "accept" | "decline" | "pay", managed_alone?: boolean,
  * choice?: "full" | "cards" | "data" | "offer" } answers the set-up offer (Pay needs the choice).
+ * While SETUP_FOR_SALE is off, buy_setup and buy_help answer not_for_sale and a plan payment never
+ * includes set-up or help: only the set-up offer sells a session.
  * Without OpalSwift's keys saved (the live site, until billing launches) it answers not_set_up.
  */
 Deno.serve(withMonitoring("platform-billing-card", async (req) => {
@@ -57,6 +59,9 @@ Deno.serve(withMonitoring("platform-billing-card", async (req) => {
   const interval = body.interval === "year" ? "year" : "month";
 
   const tenantId = profile.tenant_id as string;
+  if (!SETUP_FOR_SALE && (body.action === "buy_setup" || body.action === "buy_help")) {
+    return jsonResponse({ ok: false, code: "not_for_sale", message: null }, 409);
+  }
   if (body.action === "buy_setup") {
     const bought = await buySetupLater(service, tenantId, setupOfferDeps(service));
     if (bought.ok) return jsonResponse({ ok: true, status: bought.status });
@@ -92,8 +97,8 @@ Deno.serve(withMonitoring("platform-billing-card", async (req) => {
     tenantId,
     returnBaseUrl: await tenantBaseUrlFor(service, tenantId),
     interval,
-    withSetup: body.with_setup === true,
-    helpParts: parseHelpParts(body.help_parts),
+    withSetup: SETUP_FOR_SALE && body.with_setup === true,
+    helpParts: SETUP_FOR_SALE ? parseHelpParts(body.help_parts) : [],
   });
   if (result.ok) return jsonResponse({ ok: true, url: result.url, amount_agorot: result.amountAgorot });
   const status = result.code === "already_paid" ? 409 : result.code === "not_set_up" ? 400 : 502;

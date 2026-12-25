@@ -21,6 +21,14 @@ export declare const PLAN_YEARLY_SAVING_AGOROT: number;
 /** The optional set-up: a 1-hour session, data moved in, 30 days of email support. */
 export declare const SETUP_FEE_AGOROT = 39000;
 /**
+ * Whether set-up and help with a part are on sale (owner, 23 Dec 2026: "the offer is only as an
+ * email, not on the site"). Off: no studio can buy them with its plan or later, and the website,
+ * terms and plan page don't mention them. Only the private set-up offer email (first
+ * SETUP_OFFER_PLACES paying studios, one a week) sells a session. The prices stay, so the code
+ * that sells them still works if this is turned on.
+ */
+export declare const SETUP_FOR_SALE = false;
+/**
  * Help with one part (owner, 23 Dec 2026): a 30-minute video session on one part of getting
  * started, for PLATFORM_HELP_PART_AGOROT a part, instead of the full set-up. Paid with the plan
  * payment, or later on the saved card. Each part is bought once; full set-up covers them all.
@@ -61,6 +69,11 @@ export declare function helpPartsSuggestFullSetup(parts: readonly HelpPart[]): b
 export declare const SETUP_OFFER_PRICE_AGOROT = 9900;
 export declare const SETUP_OFFER_PLACES = 3;
 export declare const SETUP_OFFER_DAYS = 7;
+/**
+ * One session a week (owner, 23 Dec 2026): a new offer goes out only when no other offer is
+ * waiting for an answer and none was paid for in the last SETUP_OFFER_GAP_DAYS days.
+ */
+export declare const SETUP_OFFER_GAP_DAYS = 7;
 /** What a studio that already paid the full set-up fee gets back when it takes an offer place. */
 export declare const SETUP_OFFER_REFUND_AGOROT: number;
 /** A yearly plan's renewal reminder goes this many days before the payment (platform terms §3). */

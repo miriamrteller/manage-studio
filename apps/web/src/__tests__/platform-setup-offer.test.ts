@@ -59,22 +59,34 @@ describe('set-up offer settings', () => {
 });
 
 describe('the emails', () => {
-  it('the offer gives the price, the package, the end date and both buttons, in English and Hebrew', () => {
+  it('the offer leads with free help, then the optional call: price, package, pace, refund, end date, both buttons, in English and Hebrew', () => {
     const en = setupOfferEmail({ kind: 'offer', language: 'en', studioName: 'Lens', expiresAt: '2027-01-12T10:00:00Z', refundAgorot: null, pageUrl: 'https://lens.example.test/admin/settings/setup-offer' });
-    expect(en.subject).toContain('99');
-    expect(en.html).toContain('Full set-up (usually ₪390');
-    expect(en.html).toContain('1-hour live session');
-    expect(en.html).toContain('Help with one part (usually ₪149');
-    expect(en.html).toContain('30-minute video session');
+    expect(en.subject).toBe('Getting started with OpalSwift');
+    // Free help first (owner, 23 Dec 2026): the studio's Help page, the site's FAQ, and a contact that arrives.
+    expect(en.html).toContain('https://lens.example.test/admin/help');
+    expect(en.html).toContain('https://opalswift.com/#faq');
+    expect(en.html).toContain('hello@opalswift.com');
+    expect(en.html.indexOf('admin/help')).toBeLessThan(en.html.indexOf('₪99'));
+    expect(en.html).toContain('our first few studios');
+    expect(en.html).not.toMatch(/first (3|three)|usually/);
+    expect(en.html).toContain("It's optional");
+    expect(en.html).toContain('Full set-up');
+    expect(en.html).toContain('1-hour call');
+    expect(en.html).toContain('Help with one part');
+    expect(en.html).toContain('30-minute call');
+    expect(en.html).toContain('one call a week');
+    expect(en.html).toContain('we refund the ₪99 in full');
     expect(en.html).toContain('open until');
     expect(en.html).toContain('/admin/settings/setup-offer?answer=accept');
     expect(en.html).toContain('/admin/settings/setup-offer?answer=decline');
     expect(en.html).toContain('No thanks');
     const he = setupOfferEmail({ kind: 'offer', language: 'he', studioName: 'Lens', expiresAt: '2027-01-12T10:00:00Z', refundAgorot: null, pageUrl: 'https://x.test/admin/settings/setup-offer' });
     expect(he.html).toContain('dir="rtl"');
+    expect(he.html).toContain('https://x.test/admin/help');
     expect(he.html).toContain('לא תודה');
     expect(he.html).toContain('בתוקף עד');
     expect(he.html).toContain('עזרה בחלק אחד');
+    expect(he.html).toContain('שיחה אחת בשבוע');
   });
 
   it('the refund notice for a help part names the part price', () => {
@@ -161,7 +173,7 @@ describe('answering the offer', () => {
     const s = seed({});
     expect(await declineSetupOffer(s.client as never, TENANT, null, s.deps)).toEqual({ ok: true, status: 'declined' });
     expect(s.offer().status).toBe('declined');
-    expect(s.rpc).toHaveBeenCalledWith('assign_setup_offers', { p_places: 3, p_days: 7, p_price_agorot: 9900, p_setup_fee: 39000, p_part_price: 14900 });
+    expect(s.rpc).toHaveBeenCalledWith('assign_setup_offers', { p_places: 3, p_days: 7, p_price_agorot: 9900, p_setup_fee: 39000, p_part_price: 14900, p_gap_days: 7 });
     expect(await declineSetupOffer(s.client as never, TENANT, true, s.deps)).toEqual({ ok: true, status: 'declined' });
     expect(s.offer().managed_alone).toBe(true);
     expect(s.events).toEqual([

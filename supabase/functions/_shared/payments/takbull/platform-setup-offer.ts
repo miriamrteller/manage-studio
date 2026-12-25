@@ -7,11 +7,13 @@ import { recordHqPayment, recordHqRefund } from "./platform-hq-ledger.ts";
 import { minorToMajor } from "../../email-dist/money.js";
 import { formatCurrency, formatDate, localeFor } from "../../email-dist/format.js";
 import type { Language } from "../../email-dist/i18n/languages.js";
+import { copy, copyIn } from "../../email-dist/i18n/copy.js";
 import {
   PLATFORM_HELP_PART_AGOROT,
   PLATFORM_PRICES_LIVE,
   SETUP_FEE_AGOROT,
   SETUP_OFFER_DAYS,
+  SETUP_OFFER_GAP_DAYS,
   SETUP_OFFER_PLACES,
   SETUP_OFFER_PRICE_AGOROT,
   helpPartsChargeAgorot,
@@ -23,18 +25,21 @@ import {
   type SetupOfferChoice,
 } from "../../email-dist/platformPlan.js";
 import { STUDIO_TIME_ZONE } from "../../email-dist/studioTime.js";
+import { OPALSWIFT_CONTACT_EMAIL, OPALSWIFT_FAQ_URL } from "../../email-dist/poweredBy.js";
 
 /**
  * The set-up offer (owner, 23 Dec 2026). After a studio's first real plan payment, the first
  * SETUP_OFFER_PLACES paying studios get an email offering set-up for SETUP_OFFER_PRICE_AGOROT,
- * open for SETUP_OFFER_DAYS (assign_setup_offers picks them, race-safe). Accept opens a page
+ * open for SETUP_OFFER_DAYS, one at a time and one a week (SETUP_OFFER_GAP_DAYS; assign_setup_offers
+ * picks them, race-safe). Accept opens a page
  * with the price and what's included; it charges the saved card only when Pay is pressed.
  * No thanks is one press, with an optional "Did you manage on your own?". A declined or expired
  * place passes to the next paying studio. The price buys the full set-up or help with one part,
  * whichever the studio picks on the page. A studio that already paid the full set-up, or for help
  * with a part, gets the difference refunded instead (retried daily, OpalSwift alerted when it fails).
  * OpalSwift (SUPPORT_EMAIL) is emailed on accept, decline, payment and refund.
- * Never mentioned on the website, the terms or the payment page.
+ * Never mentioned on the website, the terms or the payment page. While SETUP_FOR_SALE is off it is
+ * the only way to buy a session.
  */
 export const SETUP_OFFER_ORDER_PREFIX = "so_";
 export const HELP_PURCHASE_ORDER_PREFIX = "hp_";
@@ -96,68 +101,52 @@ export function setupOfferEmail(input: {
   /** Refund notice only: the part they paid for (null: the full set-up). */
   chosenPart?: HelpPart | null;
   pageUrl: string;
+  /** The studio's Help page (its own address). */
+  helpUrl?: string;
 }): { subject: string; html: string } {
   const he = input.language === "he";
+  const t = copyIn(input.language);
   const money = (a: number) => formatCurrency(a, "ILS", input.language);
-  const price = money(SETUP_OFFER_PRICE_AGOROT), full = money(SETUP_FEE_AGOROT), part = money(PLATFORM_HELP_PART_AGOROT);
-  const name = input.studioName;
-  let subject: string;
-  let lines: string[];
-  let items: string[] = [];
-  let after: string[] = [];
-  let buttons: Array<{ label: string; href: string; primary: boolean }> = [];
-  if (input.kind === "refund") {
-    const back = money(input.refundAgorot ?? 0);
-    const forPart = input.chosenPart != null;
-    subject = he
-      ? (forPart ? `אנחנו מחזירים לכם ${back} מהתשלום על העזרה` : `אנחנו מחזירים לכם ${back} מדמי ההקמה`)
-      : (forPart ? `We're refunding ${back} of what you paid for help` : `We're refunding ${back} of your set-up fee`);
-    lines = he
-      ? [
-        forPart
-          ? `שלום, תודה שבחרתם ב-OpalSwift עבור ${name}. אתם מהעסקים הראשונים שמשלמים, ולכן העזרה בחלק אחד עולה לכם ${price} במקום ${part}.`
-          : `שלום, תודה שבחרתם ב-OpalSwift עבור ${name}. אתם מהעסקים הראשונים שמשלמים, ולכן ההקמה עולה לכם ${price} במקום ${full}.`,
-        `אנחנו מחזירים את ההפרש, ${back}, לכרטיס ששילמתם בו. לא צריך לעשות כלום. נשלח לכם מייל כדי לקבוע את הפגישה.`,
-      ]
-      : [
-        forPart
-          ? `Hello, thank you for choosing OpalSwift for ${name}. You're one of our first paying studios, so your help with one part costs ${price} instead of ${part}.`
-          : `Hello, thank you for choosing OpalSwift for ${name}. You're one of our first paying studios, so your set-up costs ${price} instead of ${full}.`,
-        `We're refunding the difference, ${back}, to the card you paid with. You don't need to do anything. We'll email you to arrange your session.`,
-      ];
-  } else {
-    const until = input.expiresAt ? formatDate(input.expiresAt, localeFor(input.language), { timeZone: STUDIO_TIME_ZONE }) : "";
-    subject = he ? `הקמה ב-${price}, כאחד העסקים הראשונים שלנו` : `Set-up for ${price}, as one of our first studios`;
-    lines = he
-      ? [`שלום, תודה שבחרתם ב-OpalSwift עבור ${name}. אתם מהעסקים הראשונים שמשלמים, ולכן נשמח להציע לכם אחת מהאפשרויות האלה ב-${price}:`]
-      : [`Hello, thank you for choosing OpalSwift for ${name}. You're one of our first paying studios, so we'd like to offer you either of these for ${price}:`];
-    items = he
-      ? [
-        `הקמה מלאה (בדרך כלל ${full}): פגישה חיה של שעה שבה נייבא יחד את רשימת הלקוחות ונראה איך מגישים בקשה לסליקת אשראי, ועוד 30 ימי תמיכה במייל (תשובה תוך 2 ימי עבודה).`,
-        `עזרה בחלק אחד (בדרך כלל ${part}): פגישת וידאו של 30 דקות על חלק אחד לבחירתכם: תשלומים בכרטיס אשראי, העברת הנתונים, או מה שאתם מציעים והמחירים.`,
-      ]
-      : [
-        `Full set-up (usually ${full}): a 1-hour live session where we import your client list together and show you how to apply for card payments, plus 30 days of email support (answers within 2 working days).`,
-        `Help with one part (usually ${part}): a 30-minute video session on one part you pick: card payments, moving your data in, or what you offer and prices.`,
-      ];
-    after = he
-      ? [`בוחרים בעמוד הבא. ההצעה בתוקף עד ${until}. משלמים רק אם מקבלים אותה, בכרטיס שכבר משמש למנוי.`]
-      : [`You choose on the next page. The offer is open until ${until}. You pay only if you accept, with the card you already use for your plan.`];
-    const base = input.pageUrl;
-    buttons = [
-      { label: he ? `לבחור ב-${price}` : `Choose for ${price}`, href: `${base}?answer=accept`, primary: true },
-      { label: he ? "לא תודה" : "No thanks", href: `${base}?answer=decline`, primary: false },
-    ];
-  }
+  const price = money(SETUP_OFFER_PRICE_AGOROT);
+  const studio = input.studioName;
+  const p = (l: string) => `<p>${esc(l)}</p>`;
+  const list = (items: string[]) => `<ul>${items.map((i) => `<li style="margin-bottom:6px">${i}</li>`).join("")}</ul>`;
+  const link = (href: string, text: string) => `<a href="${esc(href)}" style="color:#111827">${esc(text)}</a>`;
   const button = (b: { label: string; href: string; primary: boolean }) =>
     `<a href="${esc(b.href)}" style="display:inline-block;margin:0 8px 8px 0;padding:10px 16px;border-radius:6px;text-decoration:none;`
     + (b.primary ? "background:#111827;color:#ffffff" : "background:#ffffff;color:#111827;border:1px solid #111827")
     + `">${esc(b.label)}</a>`;
+  let subject: string;
+  let body: string;
+  if (input.kind === "refund") {
+    const amount = money(input.refundAgorot ?? 0);
+    const which = input.chosenPart != null ? "part" : "full";
+    const usual = money(which === "part" ? PLATFORM_HELP_PART_AGOROT : SETUP_FEE_AGOROT);
+    subject = t(`platform_setup_offer.refund_subject_${which}`, { amount });
+    body = p(t(`platform_setup_offer.refund_intro_${which}`, { studio, price, usual })) + p(t("platform_setup_offer.refund_body", { amount }));
+  } else {
+    // Free help first, the paid call last and optional (owner, 23 Dec 2026). No number of places.
+    const date = input.expiresAt ? formatDate(input.expiresAt, localeFor(input.language), { timeZone: STUDIO_TIME_ZONE }) : "";
+    const helpUrl = input.helpUrl ?? input.pageUrl.replace(/\/admin\/settings\/setup-offer$/, "/admin/help");
+    subject = t("platform_setup_offer.offer_subject");
+    const base = input.pageUrl;
+    body = p(t("platform_setup_offer.offer_intro", { studio }))
+      + list([
+        link(helpUrl, t("platform_setup_offer.help_guides")),
+        link(OPALSWIFT_FAQ_URL, t("platform_setup_offer.help_faq")),
+        esc(t("platform_setup_offer.help_contact", { email: OPALSWIFT_CONTACT_EMAIL })),
+      ])
+      + p(t("platform_setup_offer.offer_paid_intro", { price }))
+      + list([esc(t("platform_setup_offer.offer_full")), esc(t("platform_setup_offer.offer_part"))])
+      + p(t("platform_setup_offer.offer_pace", { price }))
+      + p(t("platform_setup_offer.offer_after", { date }))
+      + `<p>${[
+        { label: t("platform_setup_offer.offer_accept", { price }), href: `${base}?answer=accept`, primary: true },
+        { label: t("platform_setup_offer.offer_decline"), href: `${base}?answer=decline`, primary: false },
+      ].map(button).join("")}</p>`;
+  }
   const html = `<!doctype html><html dir="${he ? "rtl" : "ltr"}"><body style="font-family:Arial,sans-serif;font-size:15px;line-height:1.5;color:#1f2937">`
-    + lines.map((l) => `<p>${esc(l)}</p>`).join("")
-    + (items.length ? `<ul>${items.map((i) => `<li style="margin-bottom:6px">${esc(i)}</li>`).join("")}</ul>` : "")
-    + after.map((l) => `<p>${esc(l)}</p>`).join("")
-    + (buttons.length ? `<p>${buttons.map(button).join("")}</p>` : "")
+    + body
     + `</body></html>`;
   return { subject, html };
 }
@@ -175,8 +164,8 @@ export function ownerSetupEmail(event: OwnerEvent, studioName: string): { subjec
     }
     case "paid":
       return event.choice === "full"
-        ? { subject: `Set-up paid: arrange the session with ${studioName}`, text: `${who} paid ${money(event.amountAgorot)} for the full set-up (the offer), and its plan payment went through. Email them to arrange the session.` }
-        : { subject: `Help paid: arrange a 30-minute session with ${studioName}`, text: `${who} paid ${money(event.amountAgorot)} for help with ${HELP_PART_NAMES[event.choice]} (the offer), and its plan payment went through. Email them to arrange it.` };
+        ? { subject: `Set-up paid: arrange the session with ${studioName}`, text: `${who} paid ${money(event.amountAgorot)} for the full set-up (the offer), and its plan payment went through. Email them to arrange the session. The email promised a time within 2 working days, and a full refund if they change their mind before the call (refund it in OpalSwift's Takbull account).` }
+        : { subject: `Help paid: arrange a 30-minute session with ${studioName}`, text: `${who} paid ${money(event.amountAgorot)} for help with ${HELP_PART_NAMES[event.choice]} (the offer), and its plan payment went through. Email them to arrange it. The email promised a time within 2 working days, and a full refund if they change their mind before the call (refund it in OpalSwift's Takbull account).` };
     case "setup_paid_with_plan":
       return { subject: `Set-up paid: arrange the session with ${studioName}`, text: `${who} paid ${money(event.amountAgorot)} for set-up together with its plan. Email them to arrange the session.` };
     case "help_paid": {
@@ -208,6 +197,7 @@ export async function runSetupOffers(service: SupabaseClient, deps: SetupOfferDe
     p_price_agorot: SETUP_OFFER_PRICE_AGOROT,
     p_setup_fee: SETUP_FEE_AGOROT,
     p_part_price: PLATFORM_HELP_PART_AGOROT,
+    p_gap_days: SETUP_OFFER_GAP_DAYS,
   });
   if (error) throw new Error(error.message);
   const rows = (data ?? []) as SetupOfferRow[];
@@ -384,7 +374,7 @@ async function chargeSetup(
   const settings = await api.getDocumentSettings().catch(() => ({ DefaultDocumentType: undefined }));
   const documentType = Number(settings.DefaultDocumentType) > 0 ? Number(settings.DefaultDocumentType) : undefined;
   const total = minorToMajor(input.amountAgorot);
-  const line = language === "he" ? "פגישת הקמה ו-30 ימי תמיכה במייל" : "Set-up session and 30 days of email support";
+  const line = copy(language, "platform_setup_offer.charge_line");
   const request: TakbullChargeTokenRequest = {
     order_reference: input.orderReference,
     OrderTotalSum: total,

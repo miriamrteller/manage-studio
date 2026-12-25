@@ -11,6 +11,7 @@ import { I18nextProvider } from 'react-i18next';
 
 const h = vi.hoisted(() => ({
   devSite: true,
+  forSale: true,
   sub: null as Record<string, unknown> | null,
   rpc: vi.fn(),
   invoke: vi.fn(),
@@ -19,6 +20,11 @@ const h = vi.hoisted(() => ({
 
 vi.mock('@/hooks/useTenant', () => ({ useTenant: () => ({ id: 't1' }) }));
 vi.mock('@/lib/devStudioPicker', () => ({ isDevSite: () => h.devSite }));
+// The set-up and help tests run with set-up on sale; "set-up off sale" below runs it as it ships.
+vi.mock('@shared/platformPlan', async (orig) => {
+  const actual = await orig<typeof import('@shared/platformPlan')>();
+  return { ...actual, get SETUP_FOR_SALE() { return h.forSale; } };
+});
 vi.mock('@/lib/supabase', () => ({ supabase: { rpc: h.rpc, functions: { invoke: h.invoke } } }));
 
 import i18n from '@/i18n/i18n';
@@ -42,6 +48,7 @@ const EMPTY = {
 
 beforeEach(async () => {
   h.devSite = true;
+  h.forSale = true;
   h.sub = { ...EMPTY };
   h.rpc.mockReset().mockImplementation(async (name: string) =>
     name === 'my_studio_subscription' ? { data: h.sub ? [h.sub] : [], error: null } : { data: null, error: null });
@@ -217,5 +224,27 @@ describe('adding set-up later', () => {
     renderIt();
     fireEvent.click(await screen.findByRole('button', { name: /Add set-up/ }));
     expect(await screen.findByRole('alert')).toHaveTextContent('The card was declined. Nothing was charged.');
+  });
+});
+
+describe('set-up off sale (owner, 23 Dec 2026: the offer is only an email, not on the site)', () => {
+  it('choosing a plan offers no set-up or help, and pays the plan alone', async () => {
+    h.forSale = false;
+    renderIt();
+    expect(await screen.findByRole('button', { name: /Pay/ })).toBeTruthy();
+    expect(screen.queryByText(/set-up/i)).toBeNull();
+    expect(screen.queryByText(/one part/i)).toBeNull();
+  });
+
+  it('a paid plan has nothing to add later', async () => {
+    h.forSale = false;
+    h.sub = {
+      ...EMPTY, sub_status: 'active', has_subscription: true, card_last4: '4242', card_expiry: '12/29',
+      billing_interval: 'month', next_charge_on: '2027-02-01', last_payment_status: 'succeeded',
+    };
+    renderIt();
+    expect(await screen.findByText(/4242/)).toBeTruthy();
+    expect(screen.queryByRole('button', { name: /Add set-up/i })).toBeNull();
+    expect(screen.queryByText(/one part/i)).toBeNull();
   });
 });
