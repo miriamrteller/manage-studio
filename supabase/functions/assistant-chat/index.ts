@@ -79,7 +79,7 @@ Deno.serve(withMonitoring("assistant-chat", async (req) => {
     return jsonResponse({ error: "Invalid payload" }, 400);
   }
 
-  const { data: tenant } = await service.from("tenants").select("skin, assistant_studio_data").eq("id", tenantId).single();
+  const { data: tenant } = await service.from("tenants").select("skin, assistant_studio_data, subdomain").eq("id", tenantId).single();
   const skin = (tenant?.skin as string | undefined) ?? "";
   // "Ask about your studio": on in the app and on for this studio (its admin's own switch).
   const studioData = body.studio_data === true && tenant?.assistant_studio_data === true;
@@ -117,7 +117,10 @@ Deno.serve(withMonitoring("assistant-chat", async (req) => {
   // App map: the few pages whose name or wording match the question (with the last question,
   // for follow-ups such as "and where is that?"). The app's own wording only.
   const lastQuestion = [...(body.history ?? [])].reverse().find((turn) => turn.role === "user")?.text ?? "";
-  const pages = findPages(`${body.question} ${lastQuestion}`, language, skin, body.menu, body.route, gatesFor(features as string[]));
+  // New features reach a studio on monthly updates on the 1st: Ask OpalSwift waits for them too.
+  const { data: earlyOn } = await service.rpc("tenant_early_features", { p_tenant_id: tenantId });
+  const open = gatesFor(features as string[], { switchOn: earlyOn === true, subdomain: tenant?.subdomain as string | undefined });
+  const pages = findPages(`${body.question} ${lastQuestion}`, language, skin, body.menu, body.route, open);
 
   // The "[person N]" the app put in for names it recognised, in the question and the chat.
   const personNumbers = studioData

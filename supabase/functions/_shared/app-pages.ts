@@ -13,6 +13,8 @@ import type { Language } from "./email-dist/i18n/languages.js";
 import { cardOnboardingShown } from "./email-dist/cardOnboarding.js";
 import { platformPlanOpen, SETUP_FOR_SALE } from "./email-dist/platformPlan.js";
 import { FEATURES } from "./email-dist/config/feature-registry.js";
+import { ALWAYS_EARLY_SUBDOMAINS, isReleasedFor, RELEASES } from "./email-dist/releases.js";
+import { studioDate } from "./email-dist/studioTime.js";
 
 /** Pages passed with one question. */
 export const MAX_PAGES = 4;
@@ -136,8 +138,15 @@ const ALL_CLOSED: GateOpen = () => false;
  * card set-up once CARD_ONBOARDING_LIVE, the OpalSwift plan once prices are live or the
  * plan test is on for this studio.
  */
-export function gatesFor(features: readonly string[]): GateOpen {
+/** Where the studio stands for new features: its "Get new features early" switch, and its address. */
+export type StudioReleases = { switchOn: boolean; subdomain?: string | null; today?: string };
+
+export function gatesFor(features: readonly string[], studio: StudioReleases = { switchOn: false }): GateOpen {
   const planOpen = platformPlanOpen(features.includes(FEATURES.platform.planTest));
+  // The same rule as the app's useIsReleased: OpalSwift's own studio gets everything early.
+  const own = ALWAYS_EARLY_SUBDOMAINS.has((studio.subdomain ?? "").toLowerCase());
+  const early = studio.switchOn || own;
+  const today = studio.today ?? studioDate();
   return (gate) => {
     switch (gate) {
       case "card_onboarding": return cardOnboardingShown(false);
@@ -145,6 +154,9 @@ export function gatesFor(features: readonly string[]): GateOpen {
       // Set-up is offered by email only while SETUP_FOR_SALE is false (owner, 23 Dec).
       case "setup_for_sale": return SETUP_FOR_SALE && planOpen;
     }
+    const release = RELEASES.find((r) => `release:${r.id}` === gate);
+    // An unknown id is not held back, as in the app: a typo must never hide a live feature.
+    return release ? isReleasedFor(release, today, early, own) : true;
   };
 }
 
