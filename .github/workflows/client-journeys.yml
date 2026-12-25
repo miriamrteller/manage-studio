@@ -21,6 +21,9 @@ on:
       max_pages:
         description: Most pages the whole run may open (hard cap)
         default: "300"
+      only:
+        description: Run only the tests whose name has this word (e.g. "money" for the payment journeys). Empty = all.
+        default: ""
 
 permissions:
   contents: read
@@ -68,7 +71,17 @@ jobs:
           # The shared password of the seeded dev .test logins (supabase/seed.sql); dev only.
           JOURNEY_DEV_PASSWORD: devPassword123
           JOURNEY_OUT: ${{ github.workspace }}/journeys
-        run: pnpm --filter web exec playwright test -c playwright.journeys.config.ts || true
+          # Dev database address and its public key, for the money journeys' made-up clients.
+          DEV_SUPABASE_URL: ${{ vars.VITE_SUPABASE_URL }}
+          DEV_SUPABASE_KEY: ${{ vars.VITE_SUPABASE_PUBLISHABLE_KEY }}
+          JOURNEY_ONLY: ${{ inputs.only }}
+        run: |
+          case "$DEV_SUPABASE_URL" in *acmujrhavgbamdilzuew*|"") ;; *) echo "::error::VITE_SUPABASE_URL is not the dev project."; exit 1 ;; esac
+          if [ -n "$JOURNEY_ONLY" ]; then
+            pnpm --filter web exec playwright test -c playwright.journeys.config.ts --grep "$JOURNEY_ONLY" || true
+          else
+            pnpm --filter web exec playwright test -c playwright.journeys.config.ts || true
+          fi
       # GitHub keeps 50 annotations a job, 10 notices a step, 4096 characters each.
       - name: Report (1)
         if: always()

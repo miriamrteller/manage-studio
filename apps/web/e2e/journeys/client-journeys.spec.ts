@@ -1,6 +1,7 @@
 import { test, type Page, type BrowserContext, type TestInfo } from '@playwright/test';
 import { appendFileSync, mkdirSync, openSync, closeSync, readFileSync, writeFileSync, existsSync, unlinkSync } from 'node:fs';
 import { join } from 'node:path';
+import { createClient, type SupabaseClient } from '@supabase/supabase-js';
 import { WALKED_PATHS } from './journey-routes';
 
 /**
@@ -334,7 +335,7 @@ for (const site of sites) {
 }
 
 /** Forward buttons a client presses, in EN and HE. */
-const FORWARD = /^(continue|next|book|request|send|submit|enrol|enroll|sign up|create( my)? account|get started|choose|select|reserve|book now|המשך|הבא|הזמנ|שליחה|שלח|הרשמ|יצירת חשבון|בחירה|בחר|לקביעת)/i;
+const FORWARD = /^(continue|next|book|request|send|submit|enrol|enroll|sign up|create( my)? account|get started|choose|select|reserve|book now|sign and|חתימה|המשך|הבא|הזמנ|שליחה|שלח|הרשמ|יצירת חשבון|בחירה|בחר|לקביעת)/i;
 /** Where a journey stops: the step that would take or ask for money. */
 const PAY = /(^|\s)(pay|pay now|go to payment|לתשלום|תשלום|שלם)(\s|$|₪)/i;
 
@@ -352,6 +353,8 @@ async function goForward(page: Page, site: Site, lang: 'en' | 'he', journey: str
       return 'card page';
     }
     await fillEmpty(page, stamp);
+    // Forms check what was typed (e.g. "is this email already a client?") before Next works.
+    await page.waitForTimeout(1500);
     const buttons = page.locator('button:visible, a[role="button"]:visible, input[type="submit"]:visible');
     const n = await buttons.count();
     let pay = false; let target: ReturnType<typeof buttons.nth> | null = null;
@@ -446,4 +449,238 @@ async function signInWithPassword(page: Page, email: string, password: string) {
   }
   await pass.fill(password).catch(() => {});
   await pass.press('Enter').catch(() => {});
+}
+
+/* ───────────────────────── Money journeys (dev only) ─────────────────────────
+ * Direct tests, one per way of paying, each as far as the Pay button and never further.
+ * The dev studio owner makes a made-up client (journey-…@journeys.test, a domain that
+ * never receives mail) through the app's own calls; nothing is emailed and nothing is paid.
+ * Run them alone with the workflow's "only" input set to "money".
+ */
+const DEV_SUPABASE_URL = process.env.DEV_SUPABASE_URL ?? '';
+const DEV_SUPABASE_KEY = process.env.DEV_SUPABASE_KEY ?? '';
+/** A 64×48 plain blue-grey square, standing in for a shoot's preview photo. */
+const TEST_PHOTO_JPEG = '/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAA0JCgsKCA0LCgsODg0PEyAVExISEyccHhcgLikxMC4pLSwzOko+MzZGNywtQFdBRkxOUlNSMj5aYVpQYEpRUk//2wBDAQ4ODhMREyYVFSZPNS01T09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT0//wAARCAAwAEADASIAAhEBAxEB/8QAHwAAAQUBAQEBAQEAAAAAAAAAAAECAwQFBgcICQoL/8QAtRAAAgEDAwIEAwUFBAQAAAF9AQIDAAQRBRIhMUEGE1FhByJxFDKBkaEII0KxwRVS0fAkM2JyggkKFhcYGRolJicoKSo0NTY3ODk6Q0RFRkdISUpTVFVWV1hZWmNkZWZnaGlqc3R1dnd4eXqDhIWGh4iJipKTlJWWl5iZmqKjpKWmp6ipqrKztLW2t7i5usLDxMXGx8jJytLT1NXW19jZ2uHi4+Tl5ufo6erx8vP09fb3+Pn6/8QAHwEAAwEBAQEBAQEBAQAAAAAAAAECAwQFBgcICQoL/8QAtREAAgECBAQDBAcFBAQAAQJ3AAECAxEEBSExBhJBUQdhcRMiMoEIFEKRobHBCSMzUvAVYnLRChYkNOEl8RcYGRomJygpKjU2Nzg5OkNERUZHSElKU1RVVldYWVpjZGVmZ2hpanN0dXZ3eHl6goOEhYaHiImKkpOUlZaXmJmaoqOkpaanqKmqsrO0tba3uLm6wsPExcbHyMnK0tPU1dbX2Nna4uPk5ebn6Onq8vP09fb3+Pn6/9oADAMBAAIRAxEAPwC/RRRXecQUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFAH//2Q==';
+
+/** One line in the report about a step done through the app's own calls (no screen). */
+function note(studio: string, lang: string, journey: string, what: string, problem?: string) {
+  record({ kind: 'dev', studio, lang, journey, path: what, finalPath: '', ms: 0, problems: problem ? [mask(problem).slice(0, 300)] : [],
+    headings: [], buttons: [], text: '', smallTargets: 0, consoleErrors: [] });
+}
+
+async function devClient(email?: string): Promise<SupabaseClient> {
+  const c = createClient(DEV_SUPABASE_URL, DEV_SUPABASE_KEY, { auth: { persistSession: false, autoRefreshToken: false } });
+  if (email) {
+    const { error } = await c.auth.signInWithPassword({ email, password: DEV_PASSWORD });
+    if (error) throw new Error(`sign-in ${email.split('@')[1]}: ${error.message}`);
+  }
+  return c;
+}
+
+async function fnError(e: unknown): Promise<string> {
+  const ctx = (e as { context?: Response })?.context;
+  const body = ctx && typeof ctx.text === 'function' ? await ctx.text().catch(() => '') : '';
+  return `${(e as Error)?.message ?? e} ${body}`.replace(/\s+/g, ' ').slice(0, 240);
+}
+
+/** Looks at the screen for the Pay button and records whether it is there (never presses it). */
+async function payButtonCheck(page: Page, site: Site, lang: 'en' | 'he', journey: string, w: Watch, where: string) {
+  const s = await settle(page, 25_000);
+  // A pay page fetches its amount after it opens: give the Pay button time to appear.
+  await page.locator('button:visible, a:visible').filter({ hasText: PAY }).first().waitFor({ timeout: 20_000 }).catch(() => {});
+  const r = await report(page, site, where, lang, journey, w, s);
+  const labels = await page.locator('button:visible, a:visible, input[type="submit"]:visible')
+    .evaluateAll((bs) => bs.map((b) => ((b as HTMLElement).innerText || (b as HTMLInputElement).value || '').trim()));
+  const pay = labels.find((l) => PAY.test(l));
+  record({ kind: 'dev', studio: site.studio, lang, journey, path: pay ? `Pay button reached, not pressed ("${pay.slice(0, 30)}")` : 'NO Pay button on this screen',
+    finalPath: r.finalPath, ms: 0, problems: pay ? [] : ['no Pay button where the client should pay'], headings: [], buttons: [], text: '', smallTargets: 0, consoleErrors: [] });
+  if (!pay) await noteForm(page, site, lang, journey, 0);
+  return Boolean(pay);
+}
+
+/** /book: first service, first free day, first time, details, Continue. Stops at the pay page. */
+async function bookFirstSlot(page: Page, site: Site, lang: 'en' | 'he', journey: string, w: Watch, email: string) {
+  const first = await visit(page, site, '/book', lang, journey, w);
+  if (first.finalPath !== '/book') return note(site.studio, lang, journey, `/book opens ${first.finalPath}: no online booking here`);
+  // The service list (not the day list inside the picker). With one service the page picks it
+  // by itself and shows the days at once.
+  const picker0 = page.locator('[data-testid="slot-picker"]');
+  const services = page.locator('main ul[aria-label] > li > button:visible:not([data-testid="slot-picker"] button)');
+  await services.or(picker0).first().waitFor({ timeout: 20_000 }).catch(() => {});
+  if (!(await picker0.count())) {
+    if (!(await services.count())) {
+      await report(page, site, 'no service to choose', lang, journey, w, await settle(page, 5_000));
+      return noteForm(page, site, lang, journey, 1);
+    }
+    await services.first().click({ timeout: 10_000 }).catch(() => {});
+  }
+  await settle(page, 15_000);
+  const picker = page.locator('[data-testid="slot-picker"]');
+  if (!(await picker.count())) {
+    await report(page, site, 'after choosing a service (no day picker)', lang, journey, w, { ms: 0, stuck: false });
+    return noteForm(page, site, lang, journey, 1);
+  }
+  const jump = picker.locator('[role="status"] button');
+  if (await jump.count()) { await jump.first().click(); await settle(page, 15_000); }
+  const day = picker.locator('ul[aria-label] button:not([disabled])');
+  if (await day.count()) { await day.first().click(); await page.waitForTimeout(800); }
+  const time = picker.locator('section[aria-labelledby="slot-picker-times"] button');
+  if (!(await time.count())) {
+    await report(page, site, 'no free time to pick', lang, journey, w, { ms: 0, stuck: false });
+    return noteForm(page, site, lang, journey, 2);
+  }
+  await time.first().click();
+  await page.waitForTimeout(500);
+  await page.locator('input[autocomplete="name"]').fill('Journey Test').catch(() => {});
+  await page.locator('input[autocomplete="email"]').fill(email).catch(() => {});
+  await page.locator('input[autocomplete="tel"]').fill('0500000000').catch(() => {});
+  await noteForm(page, site, lang, journey, 3);
+  if (!takePage()) return;
+  w.consoleErrors.length = 0; w.pageErrors.length = 0; w.badResponses.length = 0;
+  await page.getByRole('button', { name: /^(continue|המשך)/i }).last().click({ timeout: 10_000 }).catch(() => {});
+  await page.waitForURL((u) => !u.pathname.startsWith('/book'), { timeout: 25_000 }).catch(() => {});
+  if (new URL(page.url()).pathname.startsWith('/book')) {
+    await report(page, site, 'Continue pressed, still on /book', lang, journey, w, await settle(page, 10_000));
+    return noteForm(page, site, lang, journey, 4);
+  }
+  await payButtonCheck(page, site, lang, journey, w, 'after Continue');
+}
+
+if (DEV_HOST) {
+  test.describe('money journeys (dev)', () => {
+    // The same in every worker, so the two-studio check really uses one person.
+    const stamp = process.env.GITHUB_RUN_ID ?? `${Date.now().toString(36)}`;
+    // One made-up person for the "same person at two studios" check.
+    const twoStudioEmail = `journey-two-${stamp}@journeys.test`;
+
+    for (const studio of ['creativeballet', 'velvetbeauty', 'therapist']) {
+      test(`money: booking or package with deposit at ${studio}`, async ({ page, context }, info) => {
+        const lang = langOf(info);
+        await prepare(context, lang);
+        const site = devSite(studio);
+        const w = watch(page);
+        // velvetbeauty and therapist (both take a deposit at booking) share one made-up person.
+        const email = studio === 'creativeballet' ? `journey-book-${stamp}-${lang}@journeys.test` : twoStudioEmail.replace('@', `-${lang}@`);
+        await bookFirstSlot(page, site, lang, studio === 'creativeballet' ? 'package booking to Pay' : 'booking (one person, two studios) to Pay', w, email);
+      });
+    }
+
+    for (const studio of ['creativeballet', 'artclass']) {
+      test(`money: class enrolment at ${studio}`, async ({ page, context }, info) => {
+        const lang = langOf(info);
+        await prepare(context, lang);
+        const site = devSite(studio);
+        const w = watch(page);
+        const journey = 'class enrolment to Pay';
+        const first = await visit(page, site, '/classes', lang, journey, w);
+        if (first.finalPath !== '/classes') return note(studio, lang, journey, `/classes opens ${first.finalPath}`);
+        // A class in the calendar opens its card; its link goes to the enrolment form.
+        const next = page.getByRole('button', { name: /next class|השיעור הבא/i });
+        if (await next.count()) { await next.first().click().catch(() => {}); await page.waitForTimeout(800); }
+        const event = page.locator('.fc-event:visible');
+        if (!(await event.count())) {
+          await report(page, site, 'no class in the calendar', lang, journey, w, { ms: 0, stuck: false });
+          return;
+        }
+        await event.first().click();
+        await page.waitForTimeout(800);
+        const enrol = page.locator('a:visible, button:visible').filter({ hasText: /^\s*(enrol|enroll|book|sign up|join|register|הרשמה|להרשמה|הצטרפות)/i });
+        if (!(await enrol.count())) {
+          await report(page, site, 'class card has no enrol button', lang, journey, w, { ms: 0, stuck: false });
+          return noteForm(page, site, lang, journey, 1);
+        }
+        if (!takePage()) return;
+        await enrol.first().click();
+        await settle(page, 20_000);
+        await report(page, site, 'enrolment form', lang, journey, w, { ms: 0, stuck: false });
+        // A made-up child in the middle of the class's age range, so the age check passes.
+        const ages = (await page.locator('body').innerText().catch(() => '')).match(/(\d{1,2})\s*[-–]\s*(\d{1,2})/);
+        const age = ages ? Math.round((Number(ages[1]) + Number(ages[2])) / 2) : 7;
+        for (const dob of await page.locator('input[type="date"]:visible').all()) {
+          if (!(await dob.inputValue().catch(() => ''))) await dob.fill(`${new Date().getFullYear() - age}-03-01`).catch(() => {});
+        }
+        await goForward(page, site, lang, journey, w, 10);
+      });
+    }
+
+    test('money: project deposit link, photo order and contract', async ({ page, context }, info) => {
+      const lang = langOf(info);
+      test.skip(lang !== 'en' && lang !== 'he');
+      test.skip(!DEV_SUPABASE_URL || !DEV_SUPABASE_KEY || !DEV_PASSWORD, 'no dev database settings given');
+      await prepare(context, lang);
+      const w = watch(page);
+      // The first projects studio on dev that has a package to make a project with.
+      let studio = ''; let owner: SupabaseClient | null = null; let tenant: { id: string } | null = null; let offeringId = '';
+      for (const [s, login] of [['photographer', 'owner@photographer.test'], ['lensstudio', 'owner@photo.test']] as const) {
+        const c = await devClient(login).catch((e) => { note(s, lang, 'project', 'owner sign-in', String(e.message)); return null; });
+        if (!c) continue;
+        const { data: t } = await c.from('tenants').select('id').eq('subdomain', s).maybeSingle();
+        if (!t) continue;
+        const { data: o } = await c.from('offerings').select('id').eq('tenant_id', t.id).eq('offering_type', 'appointment').eq('status', 'active').limit(1);
+        if (o?.length) { studio = s; owner = c; tenant = t; offeringId = o[0].id; break; }
+        note(s, lang, 'project', 'no active package here');
+      }
+      if (!owner || !tenant) return note('photographer', lang, 'project', 'no projects studio with a package', 'no dev projects studio has an active package');
+      const site = devSite(studio);
+      const email = `journey-shoot-${stamp}-${lang}@journeys.test`;
+      const made = await owner.rpc('create_job', { p_offering_id: offeringId, p_client_name: 'Journey Test', p_client_email: email });
+      if (made.error) return note(studio, lang, 'project', 'create project', made.error.message);
+      const engagementId = typeof made.data === 'string' ? made.data : String((made.data as { engagement_id?: string } | null)?.engagement_id ?? '');
+      note(studio, lang, 'project', 'project made for a made-up client');
+
+      // 1. Deposit: "Ask for a payment", then the client's secure link, signed out.
+      const asked = await owner.rpc('create_job_payment_requests', { p_engagement_id: engagementId, p_requests: [{ label: 'Deposit', amount_minor: 10000, due_date: null, max_installments: 1 }] });
+      if (asked.error) note(studio, lang, 'project deposit to Pay', 'ask for a payment', asked.error.message);
+      const { data: reqs } = await owner.from('job_payment_requests').select('public_token').eq('engagement_id', engagementId).limit(1);
+      if (reqs?.[0]?.public_token) {
+        await visit(page, site, `/pay/${reqs[0].public_token}`, lang, 'project deposit to Pay', w);
+        await payButtonCheck(page, site, lang, 'project deposit to Pay', w, 'pay link');
+      } else note(studio, lang, 'project deposit to Pay', 'pay link', 'no pay link made');
+
+      // 2. Photo order: two preview photos, the gallery link, then an order up to Pay.
+      const paths: { path: string; file_name: string }[] = [];
+      for (const n of [1, 2]) {
+        const path = `${tenant.id}/${engagementId}/${crypto.randomUUID()}.jpg`;
+        const up = await owner.storage.from('photo-shop-photos').upload(path, Buffer.from(TEST_PHOTO_JPEG, 'base64'), { contentType: 'image/jpeg', upsert: false });
+        if (up.error) { note(studio, lang, 'photo order to Pay', 'upload preview', up.error.message); break; }
+        paths.push({ path, file_name: `journey-${n}.jpg` });
+      }
+      if (paths.length) {
+        const added = await owner.rpc('add_job_photo_shop_photos', { p_engagement_id: engagementId, p_photos: paths });
+        if (added.error) note(studio, lang, 'photo order to Pay', 'add previews', added.error.message);
+      }
+      const link = await owner.functions.invoke('photo-shop-link', { body: { action: 'create', engagementId } });
+      const token = (link.data as { url?: string } | null)?.url?.split('/shop/')[1]?.split(/[?#]/)[0];
+      if (link.error || !token) { note(studio, lang, 'photo order to Pay', 'gallery link', link.error ? await fnError(link.error) : 'no link'); return; }
+      await visit(page, site, `/shop/${token}`, lang, 'photo order to Pay', w);
+      await noteForm(page, site, lang, 'photo order to Pay', 1);
+      await goForward(page, site, lang, 'photo order to Pay', w, 6);
+
+      // The client's own session from the same link, for the order and the contract.
+      const opened = await (await devClient()).functions.invoke('photo-shop-link', { body: { action: 'open', token } });
+      const sess = opened.data as { access_token?: string; refresh_token?: string } | null;
+      if (opened.error || !sess?.access_token) return note(studio, lang, 'photo order to Pay', 'client session', opened.error ? await fnError(opened.error) : 'no session');
+      const client = await devClient();
+      await client.auth.setSession({ access_token: sess.access_token, refresh_token: sess.refresh_token ?? '' });
+      const gallery = await client.functions.invoke('client-photo-shop', { body: { action: 'gallery', engagementId } });
+      const keys = ((gallery.data as { photos?: { key: string }[] } | null)?.photos ?? []).map((p) => p.key);
+      if (gallery.error || !keys.length) note(studio, lang, 'photo order to Pay', 'gallery', gallery.error ? await fnError(gallery.error) : 'no photos');
+      else {
+        const order = await client.functions.invoke('client-photo-shop', { body: { action: 'order', engagementId, imageKeys: [keys[0]], payBy: 'card' } });
+        const payToken = (order.data as { payToken?: string } | null)?.payToken;
+        if (order.error || !payToken) note(studio, lang, 'photo order to Pay', 'order', order.error ? await fnError(order.error) : 'no pay link');
+        else {
+          await visit(page, site, `/photo-order/${payToken}`, lang, 'photo order to Pay', w);
+          await payButtonCheck(page, site, lang, 'photo order to Pay', w, 'order payment page');
+        }
+      }
+
+      // 3. Contract: the client's own "Sign now" link, then the signing page.
+      const sign = await client.functions.invoke('client-job-contract-link', { body: { engagementId } });
+      const signPath = (sign.data as { signPath?: string } | null)?.signPath;
+      if (sign.error || !signPath) return note(studio, lang, 'contract signing', 'sign link', sign.error ? await fnError(sign.error) : 'no sign link');
+      await visit(page, site, signPath, lang, 'contract signing', w);
+      await goForward(page, site, lang, 'contract signing', w, 6);
+    });
+  });
 }
