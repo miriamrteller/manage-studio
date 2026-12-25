@@ -9433,6 +9433,18 @@ export type Database = {
                 };
                 Returns: boolean;
             };
+            is_language: {
+                Args: {
+                    p_code: string;
+                };
+                Returns: boolean;
+            };
+            is_legal_language: {
+                Args: {
+                    p_code: string;
+                };
+                Returns: boolean;
+            };
             is_minor: {
                 Args: {
                     date_of_birth: string;
