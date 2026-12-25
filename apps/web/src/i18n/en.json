@@ -4390,7 +4390,7 @@
       "billed_yearly": "{{total}} billed once a year",
       "billed_monthly": "Billed every month",
       "setup_option": "Add set-up: {{price}} once, for a 1-hour live session where we import your client list together and show you how to apply for card payments, plus 30 days of email support (answers within 2 working days). Not refunded after the session.",
-      "test_amounts": "Dev website: test payments of ₪1 only.",
+      "test_amounts": "Test payments of ₪1 only, until prices go live.",
       "pay": "Pay {{amount}}",
       "renews_month": "Renews every month until you cancel.",
       "renews_year": "Renews every year until you cancel.",

@@ -64,6 +64,14 @@ describe('who sees the plan section', () => {
     expect(showsPlatformPlan({ ...EMPTY, trial_ends_at: '2027-01-01T00:00:00Z' } as MyStudioSubscription, false)).toBe(false);
     expect(showsPlatformPlan(EMPTY as MyStudioSubscription, true)).toBe(true);
   });
+
+  it('shows on the live site before launch only for a test studio the platform owner switched on', () => {
+    const trial = { ...EMPTY, trial_ends_at: '2027-01-01T00:00:00Z' } as MyStudioSubscription;
+    expect(showsPlatformPlan(trial, false, true)).toBe(true);
+    expect(showsPlatformPlan(trial, false, false)).toBe(false);
+    // Still needs a trial end or a plan, like every studio once prices are live.
+    expect(showsPlatformPlan(EMPTY as MyStudioSubscription, false, true)).toBe(false);
+  });
 });
 
 describe('choosing a plan', () => {

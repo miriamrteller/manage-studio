@@ -1,5 +1,6 @@
 import type { Session } from '@supabase/supabase-js';
 import { supabase } from '@/lib/supabase';
+import { sessionStore } from '@/lib/browserStorage';
 import { tenantOrigin } from '@/lib/tenantUrl';
 import { chooseDevStudio, isDevPickerActive } from '@/lib/devStudioPicker';
 import { dropSavedSession } from '@/lib/inactivity/signOutForInactivity';
@@ -14,6 +15,31 @@ import type { Language } from '@shared/i18n/languages';
  */
 export function isSelfServeSignupEnabled(): boolean {
   return import.meta.env.VITE_ENABLE_SELF_SERVE_SIGNUP === 'true';
+}
+
+const PRIVATE_MARK = 'self-serve-private-link';
+
+/**
+ * The private sign-up link (/create-studio?private=1) opens the page while sign-up is off, so
+ * the platform owner can test the real sign-up on the live site. It is not a door by itself:
+ * the server lets only addresses on its private list (SELF_SERVE_PRIVATE_EMAILS) create a studio.
+ * Remembered for this visit, because signing in from the email link rewrites the address.
+ */
+export function isPrivateSignupLink(): boolean {
+  try {
+    if (new URLSearchParams(window.location.search).get('private') === '1') {
+      sessionStore.setItem(PRIVATE_MARK, '1');
+      return true;
+    }
+  } catch {
+    // No window (tests, server): not a private link.
+  }
+  return sessionStore.getItem(PRIVATE_MARK) === '1';
+}
+
+/** Whether /create-studio shows: sign-up switched on, or the private link. */
+export function isSelfServePageOpen(): boolean {
+  return isSelfServeSignupEnabled() || isPrivateSignupLink();
 }
 
 export { turnstileSiteKey } from '@/components/captcha/useCaptcha';
@@ -40,7 +66,8 @@ export async function sendSelfServeConfirmation(input: SelfServeStartInput): Pro
     email: input.email.trim().toLowerCase(),
     options: {
       shouldCreateUser: true,
-      emailRedirectTo: `${window.location.origin}${SELF_SERVE_PATH}`,
+      // The private link keeps its mark, so the email link opens the page again.
+      emailRedirectTo: `${window.location.origin}${SELF_SERVE_PATH}${isSelfServeSignupEnabled() || !isPrivateSignupLink() ? '' : '?private=1'}`,
       data: {
         signup: SELF_SERVE_SIGNUP_METADATA,
         first_name: input.firstName.trim(),

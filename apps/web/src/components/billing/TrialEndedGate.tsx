@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { useQuery } from '@tanstack/react-query';
 import { Button } from '@/components/ui/button';
 import { useTenant } from '@/hooks/useTenant';
+import { FEATURES } from '@shared/index';
 import { isDevSite } from '@/lib/devStudioPicker';
 import { queryKeys } from '@/lib/queryKeys';
 import { friendlyError } from '@/lib/userError';
@@ -22,6 +23,7 @@ import { PlatformPlanSection, showsPlatformPlan } from '@/features/settings/comp
 export function TrialEndedGate({ children }: { children: ReactNode }) {
   const tenant = useTenant();
   const devSite = isDevSite();
+  const planTest = tenant?.enabled_features?.includes(FEATURES.platform.planTest) ?? false;
   const sub = useQuery({
     queryKey: queryKeys.myStudioSubscription(tenant?.id),
     enabled: !!tenant?.id,
@@ -29,7 +31,7 @@ export function TrialEndedGate({ children }: { children: ReactNode }) {
     queryFn: fetchMyStudioSubscription,
   });
   const s = sub.data;
-  if (!s || !showsPlatformPlan(s, devSite)) return <>{children}</>;
+  if (!s || !showsPlatformPlan(s, devSite, planTest)) return <>{children}</>;
   const access = trialAccess({ trialEndsAt: s.trial_ends_at, hasPlan: !!s.card_last4 });
   if (access === 'open' || access === 'trial') return <>{children}</>;
   return <TrialEndedPage trialEndsAt={s.trial_ends_at as string} closed={access === 'bookings_closed'} />;

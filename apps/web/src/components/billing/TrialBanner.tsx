@@ -6,6 +6,7 @@ import { Alert } from '@/components/ui/alert';
 import { fetchMyStudioSubscription } from '@/services/platformPlan';
 import { useTenant } from '@/hooks/useTenant';
 import { localStore } from '@/lib/browserStorage';
+import { FEATURES } from '@shared/index';
 import { isDevSite } from '@/lib/devStudioPicker';
 import { queryKeys } from '@/lib/queryKeys';
 import { formatDate, localeFor } from '@shared/format';
@@ -43,6 +44,7 @@ export function TrialBanner() {
   const { t, i18n } = useTranslation();
   const tenant = useTenant();
   const devSite = isDevSite();
+  const planTest = tenant?.enabled_features?.includes(FEATURES.platform.planTest) ?? false;
   const [dismissed, setDismissed] = useState(readDismissed);
   const sub = useQuery({
     queryKey: queryKeys.myStudioSubscription(tenant?.id),
@@ -51,7 +53,7 @@ export function TrialBanner() {
     queryFn: fetchMyStudioSubscription,
   });
   const s = sub.data;
-  if (!showsPlatformPlan(s, devSite)) return null;
+  if (!showsPlatformPlan(s, devSite, planTest)) return null;
   const state = trialBannerState(s);
   if (!state || dismissed === state.dismissKey) return null;
   const endDate = formatDate(s!.trial_ends_at as string, localeFor(i18n.language), { timeZone: STUDIO_TIME_ZONE });

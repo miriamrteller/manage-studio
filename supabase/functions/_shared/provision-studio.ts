@@ -259,6 +259,12 @@ export const SELF_SERVE_REFUSAL_STATUS: Record<SelfServeRefusal, number> = {
 export interface SelfServeDeps {
   /** SELF_SERVE_SIGNUP_ENABLED=true on the project. */
   enabled: boolean;
+  /**
+   * While sign-up is off: the only accounts that may still sign up, by confirmed email
+   * (SELF_SERVE_PRIVATE_EMAILS, comma-separated, kept as a secret so no address is in the code).
+   * Lets the platform owner test the real sign-up on the live site before it opens.
+   */
+  privateEmails?: readonly string[];
   /** Verifies a Turnstile token; null when no TURNSTILE_SECRET_KEY is set (no CAPTCHA). */
   verifyCaptcha: ((token: string) => Promise<boolean>) | null;
   /** create_self_serve_studio RPC; resolves to the new tenant id. */
@@ -285,6 +291,20 @@ export function selfServeRefusalFor(message: string): SelfServeRefusal | null {
   return null;
 }
 
+/** Pure: the comma-separated SELF_SERVE_PRIVATE_EMAILS value as trimmed, lower-case addresses. */
+export function parsePrivateEmails(raw: string | null | undefined): string[] {
+  return (raw ?? "").split(",").map((e) => e.trim().toLowerCase()).filter((e) => e.includes("@"));
+}
+
+/** Pure: whether this confirmed account is on the private sign-up list (exact address, + part included). */
+export function isPrivateSignup(
+  list: readonly string[] | undefined,
+  user: { email?: string | null; email_confirmed_at?: string | null },
+): boolean {
+  const email = user.email?.trim().toLowerCase();
+  return !!email && !!user.email_confirmed_at && (list ?? []).includes(email);
+}
+
 /**
  * Creates a studio for the signed-in account and makes it the studio's admin, on a
  * PLATFORM_TRIAL_DAYS free trial.
@@ -293,10 +313,10 @@ export function selfServeRefusalFor(message: string): SelfServeRefusal | null {
  */
 export async function selfServeStudio(
   deps: SelfServeDeps,
-  user: { id: string; email_confirmed_at?: string | null },
+  user: { id: string; email?: string | null; email_confirmed_at?: string | null },
   input: SelfServeStudioInput,
 ): Promise<SelfServeResult> {
-  if (!deps.enabled) return { ok: false, error: "self_serve_disabled" };
+  if (!deps.enabled && !isPrivateSignup(deps.privateEmails, user)) return { ok: false, error: "self_serve_disabled" };
   if (!user.email_confirmed_at) return { ok: false, error: "email_not_confirmed" };
   if (deps.verifyCaptcha) {
     const passed = input.captchaToken ? await deps.verifyCaptcha(input.captchaToken) : false;

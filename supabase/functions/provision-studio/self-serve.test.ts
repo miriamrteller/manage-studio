@@ -4,6 +4,7 @@
  */
 import { assertEquals } from "https://deno.land/std@0.224.0/assert/mod.ts";
 import {
+  parsePrivateEmails,
   SelfServeStudioSchema,
   selfServeRefusalFor,
   selfServeStudio,
@@ -57,6 +58,25 @@ Deno.test("refused while the project has not switched it on", async () => {
   const d = deps({ enabled: false });
   assertEquals(await selfServeStudio(d, confirmed, input), { ok: false, error: "self_serve_disabled" });
   assertEquals(d.calls, []);
+});
+
+Deno.test("while it is off, only a confirmed account on the private list may sign up", async () => {
+  const list = parsePrivateEmails(" Owner+Test1@Example.com , not-an-address,other@example.com");
+  assertEquals(list, ["owner+test1@example.com", "other@example.com"]);
+  const on = deps({ enabled: false, privateEmails: list });
+  assertEquals((await selfServeStudio(on, { ...confirmed, email: "OWNER+test1@example.com" }, input)).ok, true);
+  for (const user of [
+    { ...confirmed, email: "owner@example.com" },            // the + part counts
+    { ...confirmed, email: "someone@example.com" },          // not on the list
+    { id: "u-2", email: "other@example.com", email_confirmed_at: null }, // not confirmed
+    { ...confirmed },                                        // no email
+  ]) {
+    const d = deps({ enabled: false, privateEmails: list });
+    assertEquals(await selfServeStudio(d, user, input), { ok: false, error: "self_serve_disabled" });
+    assertEquals(d.calls, []);
+  }
+  const empty = deps({ enabled: false, privateEmails: parsePrivateEmails(undefined) });
+  assertEquals(await selfServeStudio(empty, { ...confirmed, email: "owner+test1@example.com" }, input), { ok: false, error: "self_serve_disabled" });
 });
 
 Deno.test("an unconfirmed email cannot create a studio", async () => {
