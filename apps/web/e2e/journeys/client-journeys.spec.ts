@@ -498,14 +498,18 @@ async function payButtonCheck(page: Page, site: Site, lang: 'en' | 'he', journey
 async function bookFirstSlot(page: Page, site: Site, lang: 'en' | 'he', journey: string, w: Watch, email: string) {
   const first = await visit(page, site, '/book', lang, journey, w);
   if (first.finalPath !== '/book') return note(site.studio, lang, journey, `/book opens ${first.finalPath}: no online booking here`);
-  const services = page.locator('main ul[aria-label] > li > button:visible');
-  // The list arrives after the page: wait for it rather than for "Loading…" to go.
-  await services.first().waitFor({ timeout: 20_000 }).catch(() => {});
-  if (!(await services.count())) {
-    await report(page, site, 'no service to choose', lang, journey, w, await settle(page, 5_000));
-    return noteForm(page, site, lang, journey, 1);
+  // The service list (not the day list inside the picker). With one service the page picks it
+  // by itself and shows the days at once.
+  const picker0 = page.locator('[data-testid="slot-picker"]');
+  const services = page.locator('main ul[aria-label] > li > button:visible:not([data-testid="slot-picker"] button)');
+  await services.or(picker0).first().waitFor({ timeout: 20_000 }).catch(() => {});
+  if (!(await picker0.count())) {
+    if (!(await services.count())) {
+      await report(page, site, 'no service to choose', lang, journey, w, await settle(page, 5_000));
+      return noteForm(page, site, lang, journey, 1);
+    }
+    await services.first().click({ timeout: 10_000 }).catch(() => {});
   }
-  await services.first().click();
   await settle(page, 15_000);
   const picker = page.locator('[data-testid="slot-picker"]');
   if (!(await picker.count())) {
@@ -540,8 +544,8 @@ async function bookFirstSlot(page: Page, site: Site, lang: 'en' | 'he', journey:
 
 if (DEV_HOST) {
   test.describe('money journeys (dev)', () => {
-    test.describe.configure({ mode: 'serial' });
-    const stamp = `${Date.now().toString(36)}${Math.floor(Math.random() * 1e4)}`;
+    // The same in every worker, so the two-studio check really uses one person.
+    const stamp = process.env.GITHUB_RUN_ID ?? `${Date.now().toString(36)}`;
     // One made-up person for the "same person at two studios" check.
     const twoStudioEmail = `journey-two-${stamp}@journeys.test`;
 
