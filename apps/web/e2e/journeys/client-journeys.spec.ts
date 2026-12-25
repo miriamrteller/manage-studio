@@ -353,6 +353,8 @@ async function goForward(page: Page, site: Site, lang: 'en' | 'he', journey: str
       return 'card page';
     }
     await fillEmpty(page, stamp);
+    // Forms check what was typed (e.g. "is this email already a client?") before Next works.
+    await page.waitForTimeout(1500);
     const buttons = page.locator('button:visible, a[role="button"]:visible, input[type="submit"]:visible');
     const n = await buttons.count();
     let pay = false; let target: ReturnType<typeof buttons.nth> | null = null;
@@ -484,6 +486,8 @@ async function fnError(e: unknown): Promise<string> {
 /** Looks at the screen for the Pay button and records whether it is there (never presses it). */
 async function payButtonCheck(page: Page, site: Site, lang: 'en' | 'he', journey: string, w: Watch, where: string) {
   const s = await settle(page, 25_000);
+  // A pay page fetches its amount after it opens: give the Pay button time to appear.
+  await page.locator('button:visible, a:visible').filter({ hasText: PAY }).first().waitFor({ timeout: 20_000 }).catch(() => {});
   const r = await report(page, site, where, lang, journey, w, s);
   const labels = await page.locator('button:visible, a:visible, input[type="submit"]:visible')
     .evaluateAll((bs) => bs.map((b) => ((b as HTMLElement).innerText || (b as HTMLInputElement).value || '').trim()));
@@ -498,14 +502,18 @@ async function payButtonCheck(page: Page, site: Site, lang: 'en' | 'he', journey
 async function bookFirstSlot(page: Page, site: Site, lang: 'en' | 'he', journey: string, w: Watch, email: string) {
   const first = await visit(page, site, '/book', lang, journey, w);
   if (first.finalPath !== '/book') return note(site.studio, lang, journey, `/book opens ${first.finalPath}: no online booking here`);
-  const services = page.locator('main ul[aria-label] > li > button:visible');
-  // The list arrives after the page: wait for it rather than for "Loading…" to go.
-  await services.first().waitFor({ timeout: 20_000 }).catch(() => {});
-  if (!(await services.count())) {
-    await report(page, site, 'no service to choose', lang, journey, w, await settle(page, 5_000));
-    return noteForm(page, site, lang, journey, 1);
+  // The service list (not the day list inside the picker). With one service the page picks it
+  // by itself and shows the days at once.
+  const picker0 = page.locator('[data-testid="slot-picker"]');
+  const services = page.locator('main ul[aria-label] > li > button:visible:not([data-testid="slot-picker"] button)');
+  await services.or(picker0).first().waitFor({ timeout: 20_000 }).catch(() => {});
+  if (!(await picker0.count())) {
+    if (!(await services.count())) {
+      await report(page, site, 'no service to choose', lang, journey, w, await settle(page, 5_000));
+      return noteForm(page, site, lang, journey, 1);
+    }
+    await services.first().click({ timeout: 10_000 }).catch(() => {});
   }
-  await services.first().click();
   await settle(page, 15_000);
   const picker = page.locator('[data-testid="slot-picker"]');
   if (!(await picker.count())) {
@@ -540,18 +548,18 @@ async function bookFirstSlot(page: Page, site: Site, lang: 'en' | 'he', journey:
 
 if (DEV_HOST) {
   test.describe('money journeys (dev)', () => {
-    test.describe.configure({ mode: 'serial' });
-    const stamp = `${Date.now().toString(36)}${Math.floor(Math.random() * 1e4)}`;
+    // The same in every worker, so the two-studio check really uses one person.
+    const stamp = process.env.GITHUB_RUN_ID ?? `${Date.now().toString(36)}`;
     // One made-up person for the "same person at two studios" check.
     const twoStudioEmail = `journey-two-${stamp}@journeys.test`;
 
-    for (const studio of ['creativeballet', 'velvetbeauty', 'photographer']) {
+    for (const studio of ['creativeballet', 'velvetbeauty', 'therapist']) {
       test(`money: booking or package with deposit at ${studio}`, async ({ page, context }, info) => {
         const lang = langOf(info);
         await prepare(context, lang);
         const site = devSite(studio);
         const w = watch(page);
-        // velvetbeauty and photographer share one made-up person: one person, two studios.
+        // velvetbeauty and therapist (both take a deposit at booking) share one made-up person.
         const email = studio === 'creativeballet' ? `journey-book-${stamp}-${lang}@journeys.test` : twoStudioEmail.replace('@', `-${lang}@`);
         await bookFirstSlot(page, site, lang, studio === 'creativeballet' ? 'package booking to Pay' : 'booking (one person, two studios) to Pay', w, email);
       });
@@ -617,7 +625,7 @@ if (DEV_HOST) {
       const email = `journey-shoot-${stamp}-${lang}@journeys.test`;
       const made = await owner.rpc('create_job', { p_offering_id: offeringId, p_client_name: 'Journey Test', p_client_email: email });
       if (made.error) return note(studio, lang, 'project', 'create project', made.error.message);
-      const engagementId = typeof made.data === 'string' ? made.data : (made.data as { id?: string })?.id ?? String(made.data);
+      const engagementId = typeof made.data === 'string' ? made.data : String((made.data as { engagement_id?: string } | null)?.engagement_id ?? '');
       note(studio, lang, 'project', 'project made for a made-up client');
 
       // 1. Deposit: "Ask for a payment", then the client's secure link, signed out.
