@@ -125,6 +125,11 @@ export function useLogin(
       startEmailCooldown(email, 'sent');
       return true;
     }
+    // The hourly cap for the whole site: a 60-second wait would only fail again, so say so.
+    if (classifyAuthError(error.message) === 'email_limit') {
+      setMessage({ type: 'error', text: resolveAuthErrorMessage(error.message, t, 'errors.login_failed') });
+      return false;
+    }
     if (
       error.status === 429 ||
       error.code === 'over_email_send_rate_limit' ||
