@@ -499,7 +499,13 @@ async function bookFirstSlot(page: Page, site: Site, lang: 'en' | 'he', journey:
   const first = await visit(page, site, '/book', lang, journey, w);
   if (first.finalPath !== '/book') return note(site.studio, lang, journey, `/book opens ${first.finalPath}: no online booking here`);
   const services = page.locator('main ul[aria-label] > li > button:visible');
-  if (await services.count()) await services.first().click();
+  // The list arrives after the page: wait for it rather than for "Loading…" to go.
+  await services.first().waitFor({ timeout: 20_000 }).catch(() => {});
+  if (!(await services.count())) {
+    await report(page, site, 'no service to choose', lang, journey, w, await settle(page, 5_000));
+    return noteForm(page, site, lang, journey, 1);
+  }
+  await services.first().click();
   await settle(page, 15_000);
   const picker = page.locator('[data-testid="slot-picker"]');
   if (!(await picker.count())) {
@@ -570,7 +576,7 @@ if (DEV_HOST) {
         }
         await event.first().click();
         await page.waitForTimeout(800);
-        const enrol = page.locator('[role="dialog"] a:visible, [role="dialog"] button:visible').filter({ hasText: /enrol|enroll|book|sign up|join|register|הרשמ|להרשמה|הצטרפ/i });
+        const enrol = page.locator('a:visible, button:visible').filter({ hasText: /^\s*(enrol|enroll|book|sign up|join|register|הרשמה|להרשמה|הצטרפות)/i });
         if (!(await enrol.count())) {
           await report(page, site, 'class card has no enrol button', lang, journey, w, { ms: 0, stuck: false });
           return noteForm(page, site, lang, journey, 1);
@@ -583,22 +589,27 @@ if (DEV_HOST) {
       });
     }
 
-    test('money: project deposit link, photo order and contract at lensstudio', async ({ page, context }, info) => {
+    test('money: project deposit link, photo order and contract', async ({ page, context }, info) => {
       const lang = langOf(info);
       test.skip(lang !== 'en' && lang !== 'he');
       test.skip(!DEV_SUPABASE_URL || !DEV_SUPABASE_KEY || !DEV_PASSWORD, 'no dev database settings given');
       await prepare(context, lang);
-      const studio = 'lensstudio';
-      const site = devSite(studio);
       const w = watch(page);
-      const owner = await devClient('owner@photo.test');
-      const { data: tenant } = await owner.from('tenants').select('id').eq('subdomain', studio).maybeSingle();
-      if (!tenant) return note(studio, lang, 'project', 'studio not found', 'studio not found on dev');
-      const { data: offerings } = await owner.from('offerings').select('id').eq('tenant_id', tenant.id)
-        .eq('offering_type', 'appointment').eq('status', 'active').limit(1);
-      if (!offerings?.length) return note(studio, lang, 'project', 'no package to make a project with', 'no active package at lensstudio');
+      // The first projects studio on dev that has a package to make a project with.
+      let studio = ''; let owner: SupabaseClient | null = null; let tenant: { id: string } | null = null; let offeringId = '';
+      for (const [s, login] of [['photographer', 'owner@photographer.test'], ['lensstudio', 'owner@photo.test']] as const) {
+        const c = await devClient(login).catch((e) => { note(s, lang, 'project', 'owner sign-in', String(e.message)); return null; });
+        if (!c) continue;
+        const { data: t } = await c.from('tenants').select('id').eq('subdomain', s).maybeSingle();
+        if (!t) continue;
+        const { data: o } = await c.from('offerings').select('id').eq('tenant_id', t.id).eq('offering_type', 'appointment').eq('status', 'active').limit(1);
+        if (o?.length) { studio = s; owner = c; tenant = t; offeringId = o[0].id; break; }
+        note(s, lang, 'project', 'no active package here');
+      }
+      if (!owner || !tenant) return note('photographer', lang, 'project', 'no projects studio with a package', 'no dev projects studio has an active package');
+      const site = devSite(studio);
       const email = `journey-shoot-${stamp}-${lang}@journeys.test`;
-      const made = await owner.rpc('create_job', { p_offering_id: offerings[0].id, p_client_name: 'Journey Test', p_client_email: email });
+      const made = await owner.rpc('create_job', { p_offering_id: offeringId, p_client_name: 'Journey Test', p_client_email: email });
       if (made.error) return note(studio, lang, 'project', 'create project', made.error.message);
       const engagementId = typeof made.data === 'string' ? made.data : (made.data as { id?: string })?.id ?? String(made.data);
       note(studio, lang, 'project', 'project made for a made-up client');
