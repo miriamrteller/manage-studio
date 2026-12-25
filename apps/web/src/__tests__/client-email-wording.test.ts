@@ -516,8 +516,8 @@ const CASES: Case[] = [
   {
     name: 'platform: receipt lines',
     render: (language) => {
-      const base = { paymentId: 'p1', language, payer: { name: 'Studio Ray', email: null, businessNumber: null }, ipnUrl: 'https://x.test/ipn', successUrl: 'https://x.test/ok', cancelUrl: 'https://x.test/no' };
-      const names = (o: { Products?: Array<{ ProductName: string }> } | Record<string, unknown>) =>
+      const base = { paymentId: 'p1', language, payer: { name: 'Studio Lumen', email: null, businessNumber: null }, ipnUrl: 'https://x.test/ipn', successUrl: 'https://x.test/ok', cancelUrl: 'https://x.test/no' };
+      const names = (o: unknown) =>
         JSON.stringify(o, (key, value) => (key === 'ProductName' || key === 'Description' || typeof value !== 'string' ? value : undefined));
       return [
         (['cards', 'data', 'offer'] as const).map((part) => helpPartLine(part, language)),
