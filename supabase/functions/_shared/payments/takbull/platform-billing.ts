@@ -3,6 +3,7 @@ import { takbullPaymentPageUrl, type TakbullApi, type TakbullOrderRequest, type 
 import { takbullApiForPlatform } from "./index.ts";
 import type { TakbullIpn } from "./ipn.ts";
 import { takbullOutcome } from "./process-ipn.ts";
+import { processCardCheckIpn, type RefundAlert } from "./platform-card-check.ts";
 import { languageOf, type Language } from "../../email-dist/i18n/languages.js";
 import {
   firstPaymentAgorot,
@@ -28,6 +29,8 @@ import { minorToMajor } from "../../email-dist/money.js";
 /** The test charge while OpalSwift's prices are not live (packages/shared/platformPlan.ts). */
 export { PLATFORM_TEST_AMOUNT_AGOROT };
 export const PLATFORM_ORDER_PREFIX = "pb_";
+/** Change card checks (platform_card_checks) use their own prefix. */
+export const PLATFORM_CARD_CHECK_PREFIX = "pc_";
 
 type Env = { get(k: string): string | undefined };
 const env = (): Env | undefined => (globalThis as { Deno?: { env: Env } }).Deno?.env;
@@ -70,6 +73,8 @@ export function buildPlatformCardOrder(input: {
   ipnUrl: string;
   successUrl: string;
   cancelUrl: string;
+  /** Change card: a ₪1 check with its own line and order reference (platform-card-check.ts). */
+  cardCheck?: boolean;
 }): TakbullOrderRequest {
   const total = input.amountAgorot / 100;
   const setup = (input.setupAgorot ?? 0) / 100;
@@ -80,10 +85,13 @@ export function buildPlatformCardOrder(input: {
       ? (he ? "מנוי OpalSwift חודשי" : "OpalSwift monthly plan")
       : (he ? "מנוי OpalSwift" : "OpalSwift plan");
   const setupLine = he ? "פגישת הקמה ו-30 ימי תמיכה במייל" : "Set-up session and 30 days of email support";
-  const products = [{ ProductName: line, Description: line, Price: minorToMajor(input.amountAgorot - (input.setupAgorot ?? 0)), Quantity: 1 }];
-  if (setup > 0) products.push({ ProductName: setupLine, Description: setupLine, Price: setup, Quantity: 1 });
+  const checkLine = he ? "בדיקת כרטיס (מוחזר מיד)" : "Card check (refunded straight away)";
+  const products = input.cardCheck
+    ? [{ ProductName: checkLine, Description: checkLine, Price: total, Quantity: 1 }]
+    : [{ ProductName: line, Description: line, Price: minorToMajor(input.amountAgorot - (input.setupAgorot ?? 0)), Quantity: 1 }];
+  if (!input.cardCheck && setup > 0) products.push({ ProductName: setupLine, Description: setupLine, Price: setup, Quantity: 1 });
   return {
-    order_reference: `${PLATFORM_ORDER_PREFIX}${input.paymentId}`,
+    order_reference: `${input.cardCheck ? PLATFORM_CARD_CHECK_PREFIX : PLATFORM_ORDER_PREFIX}${input.paymentId}`,
     OrderTotalSum: total,
     RedirectAddress: input.successUrl,
     CancelReturnAddress: input.cancelUrl,
@@ -259,10 +267,10 @@ async function loadPlatformPayment(service: SupabaseClient, ipn: TakbullIpn): Pr
 export async function processPlatformBillingIpn(
   service: SupabaseClient,
   ipn: TakbullIpn,
-  deps: { api?: TakbullApi; now?: () => Date } = {},
+  deps: { api?: TakbullApi; now?: () => Date; alert?: RefundAlert } = {},
 ): Promise<PlatformIpnResult> {
   const row = await loadPlatformPayment(service, ipn);
-  if (!row) return { status: "unknown_order" };
+  if (!row) return processCardCheckIpn(service, ipn, deps);
   if (row.status === "succeeded") return { status: "succeeded", paymentId: row.id, duplicate: true };
   if (row.status !== "pending") return { status: "failed", paymentId: row.id, duplicate: true };
 

@@ -2,13 +2,15 @@ import { handleOptions, jsonResponse } from "../_shared/edge-runtime/cors.ts";
 import { createServiceClient, requireAuthUser } from "../_shared/edge-runtime/supabase.ts";
 import { withMonitoring } from "../_shared/monitoring.ts";
 import { startPlatformCardSetup } from "../_shared/payments/takbull/platform-billing.ts";
+import { startPlatformCardCheck } from "../_shared/payments/takbull/platform-card-check.ts";
 import { tenantBaseUrlFor } from "../_shared/tenant-url.ts";
 
 /**
  * OpalSwift's own billing, step B2: a studio admin pays for the OpalSwift plan they chose,
  * { interval: "month" | "year", with_setup?: boolean }. Opens a Takbull page of OpalSwift's own
  * account; the first payment saves the card (platform-billing-ipn confirms it with Takbull).
- * Answers { url } to open.
+ * { action: "change_card" } instead opens a ₪1 check for a new card, refunded at once
+ * (platform-card-check.ts). Answers { url } to open.
  * Without OpalSwift's keys saved (the live site, until billing launches) it answers not_set_up.
  */
 Deno.serve(withMonitoring("platform-billing-card", async (req) => {
@@ -30,10 +32,16 @@ Deno.serve(withMonitoring("platform-billing-card", async (req) => {
     return jsonResponse({ error: "tenant_admin role required" }, 403);
   }
 
-  const body = await req.json().catch(() => ({})) as { interval?: unknown; with_setup?: unknown };
+  const body = await req.json().catch(() => ({})) as { interval?: unknown; with_setup?: unknown; action?: unknown };
   const interval = body.interval === "year" ? "year" : "month";
 
   const tenantId = profile.tenant_id as string;
+  if (body.action === "change_card") {
+    const check = await startPlatformCardCheck(service, { tenantId, returnBaseUrl: await tenantBaseUrlFor(service, tenantId) });
+    if (check.ok) return jsonResponse({ ok: true, url: check.url, amount_agorot: check.amountAgorot });
+    const status = check.code === "no_plan" ? 409 : check.code === "not_set_up" ? 400 : 502;
+    return jsonResponse({ ok: false, code: check.code, message: check.message ?? null }, status);
+  }
   const result = await startPlatformCardSetup(service, {
     tenantId,
     returnBaseUrl: await tenantBaseUrlFor(service, tenantId),
