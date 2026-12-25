@@ -546,6 +546,18 @@ async function bookFirstSlot(page: Page, site: Site, lang: 'en' | 'he', journey:
   await payButtonCheck(page, site, lang, journey, w, 'after Continue');
 }
 
+/** Which language the screen is in, what the browser keeps, and (when known) the login's saved one. */
+async function langTrace(page: Page, site: Site, lang: string, where: string, client?: SupabaseClient) {
+  const seen = await page.evaluate(() => ({ html: document.documentElement.lang, stored: localStorage.getItem('language') })).catch(() => ({ html: '?', stored: '?' }));
+  let saved = 'unknown';
+  if (client) {
+    const { data: u } = await client.auth.getUser();
+    const { data } = u.user ? await client.from('user_profiles').select('language').eq('id', u.user.id).maybeSingle() : { data: null };
+    saved = String((data as { language?: string | null } | null)?.language ?? 'none');
+  }
+  note(site.studio, lang, 'language trace', `${where}: screen=${seen.html} browser=${seen.stored} login=${saved}`);
+}
+
 if (DEV_HOST) {
   test.describe('money journeys (dev)', () => {
     // The same in every worker, so the two-studio check really uses one person.
@@ -652,7 +664,9 @@ if (DEV_HOST) {
       const link = await owner.functions.invoke('photo-shop-link', { body: { action: 'create', engagementId } });
       const token = (link.data as { url?: string } | null)?.url?.split('/shop/')[1]?.split(/[?#]/)[0];
       if (link.error || !token) { note(studio, lang, 'photo order to Pay', 'gallery link', link.error ? await fnError(link.error) : 'no link'); return; }
+      await langTrace(page, site, lang, 'before gallery link');
       await visit(page, site, `/shop/${token}`, lang, 'photo order to Pay', w);
+      await langTrace(page, site, lang, 'gallery link');
       await noteForm(page, site, lang, 'photo order to Pay', 1);
       await goForward(page, site, lang, 'photo order to Pay', w, 6);
 
@@ -662,6 +676,7 @@ if (DEV_HOST) {
       if (opened.error || !sess?.access_token) return note(studio, lang, 'photo order to Pay', 'client session', opened.error ? await fnError(opened.error) : 'no session');
       const client = await devClient();
       await client.auth.setSession({ access_token: sess.access_token, refresh_token: sess.refresh_token ?? '' });
+      await langTrace(page, site, lang, 'after gallery step', client);
       const gallery = await client.functions.invoke('client-photo-shop', { body: { action: 'gallery', engagementId } });
       const keys = ((gallery.data as { photos?: { key: string }[] } | null)?.photos ?? []).map((p) => p.key);
       if (gallery.error || !keys.length) note(studio, lang, 'photo order to Pay', 'gallery', gallery.error ? await fnError(gallery.error) : 'no photos');
@@ -671,6 +686,7 @@ if (DEV_HOST) {
         if (order.error || !payToken) note(studio, lang, 'photo order to Pay', 'order', order.error ? await fnError(order.error) : 'no pay link');
         else {
           await visit(page, site, `/photo-order/${payToken}`, lang, 'photo order to Pay', w);
+          await langTrace(page, site, lang, 'order payment page', client);
           await payButtonCheck(page, site, lang, 'photo order to Pay', w, 'order payment page');
         }
       }
@@ -680,6 +696,7 @@ if (DEV_HOST) {
       const signPath = (sign.data as { signPath?: string } | null)?.signPath;
       if (sign.error || !signPath) return note(studio, lang, 'contract signing', 'sign link', sign.error ? await fnError(sign.error) : 'no sign link');
       await visit(page, site, signPath, lang, 'contract signing', w);
+      await langTrace(page, site, lang, 'contract page', client);
       await goForward(page, site, lang, 'contract signing', w, 6);
     });
   });
