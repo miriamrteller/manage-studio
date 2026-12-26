@@ -171,6 +171,22 @@ rather than one per article. PR CI and the deploy run
 `build-blog.mjs --check`, which fails on a missing language or cover, lawyer
 marks, provider names, prices (until launch), and missing sources.
 
+## The blog app endpoint
+
+The owner's blog-writing app sends finished posts to `POST https://opalswift.com/api/blog`
+(`apps/marketing/functions/api/blog.js`). That Pages Function passes the request on to the
+`crm-lead-ingest` Edge Function (`supabase/functions/crm-lead-ingest/blog.ts`), which checks the
+app's `X-Zippy-Secret` header and saves to `blog_posts`, `site_settings` and the public
+`blog-covers` storage bucket (migration `20261226215409_blog_app_posts.sql`).
+
+- **The secret is never stored by us.** Only its SHA-256 is in `blog.ts`. To change it: make a new
+  secret in the app, put its SHA-256 in `BLOG_APP_SECRET_SHA256`, merge. Nothing to set in Cloudflare
+  or Supabase.
+- **Actions:** `{"ping": true}`, a post (create or update by slug), `{"action":"delete","slug"}`,
+  `{"action":"settings_get"}`, `{"action":"settings_set","items":[...]}`.
+- **Our own articles win.** A post can't take the address of a live file article (409).
+- **No Edge Function place used:** folded into `crm-lead-ingest` (the project is at its limit).
+
 ## How to edit
 
 1. Branch from `main`, edit files in `apps/marketing/public/`.
