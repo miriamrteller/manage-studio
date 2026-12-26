@@ -255,7 +255,7 @@ describe('self-serve signup: wizard', () => {
     next();
     next();
     fireEvent.change(screen.getByLabelText('Web address'), { target: { value: 'billing' } });
-    expect(await screen.findByText('This address is already taken.')).toBeInTheDocument();
+    expect(await screen.findByText("This address isn't available. Please try another one.")).toBeInTheDocument();
     expect(h.rpc).toHaveBeenCalledWith('check_subdomain_available', { p_subdomain: 'billing' });
     expect(screen.getByRole('button', { name: 'Next' })).toBeDisabled();
   });
