@@ -33,6 +33,10 @@ export const PaymentReceiptRequestSchema = z.discriminatedUnion("action", [
   }),
   z.object({ action: z.literal("send"), payment_id: z.string().uuid(), email: email.optional() }),
   z.object({ action: z.literal("whatsapp"), payment_id: z.string().uuid() }),
+  /** Open receipt: a short-lived link to this payment's receipt file. */
+  z.object({ action: z.literal("file"), payment_id: z.string().uuid() }),
+  /** Receipts for your accountant: links to the receipt files of these payments. */
+  z.object({ action: z.literal("files"), payment_ids: z.array(z.string().uuid()).max(2000) }),
   /** The invoicing service didn't answer in time; the studio looked: found or not. */
   z.object({ action: z.literal("resolve_unsure"), payment_id: z.string().uuid(), found: z.boolean() }),
 ]);
@@ -190,7 +194,7 @@ export async function openReceiptLink(
 export async function handleStudioReceiptAction(
   service: SupabaseClient,
   ctx: { tenantId: string; actorId: string },
-  request: Exclude<PaymentReceiptRequest, { action: "open" }>,
+  request: Exclude<PaymentReceiptRequest, { action: "open" | "file" | "files" }>,
 ): Promise<ReceiptResult> {
   const { tenantId, actorId } = ctx;
   const payment = await loadPayment(service, tenantId, request.payment_id);

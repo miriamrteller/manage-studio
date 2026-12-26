@@ -44,7 +44,7 @@ export const PaymentReceiptService = {
     const { data, error } = await supabase
       .from('payments')
       .select(
-        'id, status, charge_type, provider, payment_method, external_document_id, external_document_number, invoice_url, ' +
+        'id, status, charge_type, provider, payment_method, external_document_id, external_document_number, invoice_url, document_pdf_path, ' +
           'document_sent_at, document_sent_via, total_amount_minor, currency, ' +
           'document_queue(status, document_kind, created_at, last_error), ' +
           'person:people!payments_person_id_fkey(id, name, email)',
@@ -62,6 +62,29 @@ export const PaymentReceiptService = {
   sendEmail: (paymentId: string, email?: string) => call({ action: 'send', payment_id: paymentId, ...(email ? { email } : {}) }),
   whatsapp: (paymentId: string) => call({ action: 'whatsapp', payment_id: paymentId }),
   resolveUnsure: (paymentId: string, found: boolean) => call({ action: 'resolve_unsure', payment_id: paymentId, found }),
+
+  /** Open receipt: a short-lived link to this payment's receipt file. Null when there is none. */
+  async fileUrl(paymentId: string): Promise<string | null> {
+    const { data, error } = await supabase.functions.invoke('admin-resend-document', {
+      body: { action: 'file', payment_id: paymentId },
+    });
+    const parsed = await parseFunctionInvokeBody(data, error);
+    return typeof parsed?.url === 'string' ? parsed.url : null;
+  },
+
+  /** Receipts for your accountant: short-lived links to the receipt files of these payments. */
+  async fileUrls(paymentIds: string[]): Promise<Map<string, string>> {
+    const out = new Map<string, string>();
+    for (let i = 0; i < paymentIds.length; i += 100) {
+      const { data, error } = await supabase.functions.invoke('admin-resend-document', {
+        body: { action: 'files', payment_ids: paymentIds.slice(i, i + 100) },
+      });
+      const parsed = await parseFunctionInvokeBody(data, error);
+      if (parsed?.ok !== true || !Array.isArray(parsed.files)) throw new Error('files_failed');
+      for (const f of parsed.files as Array<{ payment_id: string; url: string }>) out.set(f.payment_id, f.url);
+    }
+    return out;
+  },
 
   /** Public: where the WhatsApp link's receipt is. Null when the key opens nothing. */
   async open(token: string): Promise<string | null> {

@@ -189,6 +189,9 @@ function ReceiptSettingsSection() {
               </div>
             )}
 
+            {loaded.data?.keepsCopies && (
+              <p className="text-sm text-muted-foreground mt-3">{k('keeps_copies')}</p>
+            )}
             <label className="flex items-center gap-2 text-sm mt-3">
               <input type="checkbox" checked={form.copyToStudio} onChange={(e) => set('copyToStudio', e.target.checked)} />
               {k('copy')}

@@ -30,6 +30,9 @@ const RAW_FETCH_ALLOWED = new Set([
   'features/crm/components/TrialWaiver.tsx',
   'pages/EnrolCompletePage.tsx',
   'lib/supabase.ts',
+  // Downloads receipt files from short-lived signed storage links (no Supabase request): each
+  // ends with the link, and a failed one is just left out of the file.
+  'features/finance-admin/receipts/ReceiptsForAccountant.tsx',
 ]);
 
 function sourceFiles(dir: string): string[] {

@@ -24,6 +24,7 @@ import {
 } from "../_shared/email-dist/emailReplies.js";
 import { resolveEnrolmentNotificationRecipient } from "../_shared/enrolment-recipient.ts";
 import { relayToStudio, type RelayPayload } from "../_shared/email-reply/relay.ts";
+import { handleReceiptCopyEmail } from "../_shared/payments/receipt-copy.ts";
 import type { EmailAttachment } from "../_shared/email-client.ts";
 
 /**
@@ -387,6 +388,22 @@ async function handleEmailIn(service: SupabaseClient, body: Record<string, unkno
     const bytes = base64ToBytes(f.base64);
     if (bytes) files.push({ filename: f.filename, contentType: f.contentType, content: bytes });
   }
+  // receipts-<token>@: the invoicing service's copy of a receipt (owner, 26 Dec 2026).
+  if (address.kind === "receipts") {
+    const r = await handleReceiptCopyEmail(service, address.token, {
+      messageId: inbound.message.messageId,
+      fromEmail: inbound.message.fromEmail,
+      fromName: inbound.message.fromName,
+      subject: inbound.message.subject,
+      text: inbound.message.text,
+      files,
+      dropped: inbound.dropped,
+    });
+    if (r.result === "unknown") return jsonResponse({ unknown: true });
+    if (r.result === "failed") return jsonResponse({ error: "receipt_copy_failed" }, 503);
+    return jsonResponse({ ok: true, ...r });
+  }
+
   const pick = pickScreenshot(files.map((f) => ({ filename: f.filename, contentType: f.contentType, size: f.content.length })));
   const payload: RelayPayload = {
     fromEmail: inbound.message.fromEmail,

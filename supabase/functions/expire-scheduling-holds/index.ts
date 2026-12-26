@@ -33,6 +33,7 @@ import { jsonResponse, internalError } from "../_shared/edge-runtime/cors.ts";
 import { remindPhotoOrderProofs } from "../_shared/photo-shop/emails.ts";
 import { remindClientPaymentProofs } from "../_shared/pay-direct/reminders.ts";
 import { retryKeptRelays } from "../_shared/email-reply/relay.ts";
+import { retryHeldReceiptCopies } from "../_shared/payments/receipt-copy.ts";
 import { cleanUpSavedSheets, savedSheetsCleanupDue } from "../_shared/saved-sheets/cleanup.ts";
 import { syncWaitingBookings } from "../_shared/sync-waiting-bookings.ts";
 import { rejectUnlessCron } from "../_shared/edge-runtime/cron-auth.ts";
@@ -309,6 +310,14 @@ Deno.serve(withMonitoring("expire-scheduling-holds", async (req) => {
     console.error("[expire-scheduling-holds] passing on kept replies failed", String(e));
   }
 
+  // 7b. Receipt copies that came before their payment's number (owner, 26 Dec 2026).
+  let receiptCopiesPlaced = 0;
+  try {
+    receiptCopiesPlaced = await retryHeldReceiptCopies(service);
+  } catch (e) {
+    console.error("[expire-scheduling-holds] placing kept receipt copies failed", String(e));
+  }
+
   // 8. Bookings that took their time but aren't in the studio's Google Calendar yet, paid or not
   //    (owner, 24 Dec 2026). Every 5 minutes, so a booking Google refuses isn't tried every minute.
   let calendarSynced = 0;
@@ -331,7 +340,7 @@ Deno.serve(withMonitoring("expire-scheduling-holds", async (req) => {
   }
 
   return jsonResponse({
-    ok: true, remindersSent, expired, bookingsKept, shopOrdersReleased, proofRemindersSent, repliesPassedOn,
+    ok: true, remindersSent, expired, bookingsKept, shopOrdersReleased, proofRemindersSent, repliesPassedOn, receiptCopiesPlaced,
     calendarSynced, calendarRemoved, savedSheetsRemoved,
   });
 }));
