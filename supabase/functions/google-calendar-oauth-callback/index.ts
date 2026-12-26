@@ -6,13 +6,16 @@
  * { action: "studio_url", state } (no sign-in needed): Google always returns to the one
  * registered address on app.<root>, where the studio admin is not signed in. This
  * returns the address of the studio the signed state was made for, so the page can
- * carry on there. The URL is built from the tenant row, never from the request.
+ * carry on there: the exact address the admin pressed Connect on (kept in the signed
+ * state), when it is still one of that studio's own; else the studio's default address.
+ * A studio with a custom domain has two addresses with separate sign-ins, so returning
+ * to the other one signed the admin out and lost the connection (26 Dec 2026).
  */
 import { handleOptions, jsonResponse, internalError } from "../_shared/edge-runtime/cors.ts";
 import { createServiceClient, requireAuthUser } from "../_shared/edge-runtime/supabase.ts";
 import { exchangeCode, fetchGoogleEmail } from "../_shared/google-calendar.ts";
-import { googleOAuthStateTenant, verifyGoogleOAuthState } from "../_shared/google-oauth-state.ts";
-import { tenantBaseUrlFor } from "../_shared/tenant-url.ts";
+import { googleOAuthStateReturn, verifyGoogleOAuthState } from "../_shared/google-oauth-state.ts";
+import { TENANT_URL_COLUMNS, tenantBaseUrl, tenantOwnOrigin } from "../_shared/tenant-url.ts";
 import { requireFeature } from "../_shared/feature-gate.ts";
 import { withMonitoring } from "../_shared/monitoring.ts";
 
@@ -35,10 +38,17 @@ Deno.serve(withMonitoring("google-calendar-oauth-callback", async (req) => {
   }
 
   if (body.action === "studio_url") {
-    const tid = body.state ? await googleOAuthStateTenant(body.state) : null;
-    if (!tid) return jsonResponse({ error: "Invalid or expired state" }, 400);
+    const ret = body.state ? await googleOAuthStateReturn(body.state) : null;
+    if (!ret) return jsonResponse({ error: "Invalid or expired state" }, 400);
     try {
-      const studioUrl = await tenantBaseUrlFor(createServiceClient(), tid);
+      const { data: tenantRow, error } = await createServiceClient()
+        .from("tenants")
+        .select(TENANT_URL_COLUMNS)
+        .eq("id", ret.tid)
+        .single();
+      if (error || !tenantRow?.subdomain) throw new Error(`tenant ${ret.tid} not found`);
+      const tenant = tenantRow as { subdomain: string; custom_domain: string | null };
+      const studioUrl = tenantOwnOrigin(tenant, ret.origin) ?? tenantBaseUrl(tenant);
       return jsonResponse({ studio_url: studioUrl });
     } catch (e) {
       console.error("[google-calendar-oauth-callback] studio_url", e);
