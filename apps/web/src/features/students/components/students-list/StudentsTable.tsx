@@ -15,7 +15,7 @@ import { useIsReleased } from '@/features/whats-new/useEarlyFeatures';
 import { CALMER_LOOK_RELEASE } from '@/lib/calmerLook';
 
 /** Columns a phone leaves out in the calmer look: the person's page has them (owner, 26 Dec 2026). */
-const PHONE_HIDDEN = new Set(['expander', 'date_of_birth', 'guardian']);
+const PHONE_HIDDEN = new Set(['expander', 'date_of_birth', 'guardian', 'actions']);
 
 /** The Students table: sortable headers, rows, and the expanded detail row. */
 export function StudentsTable({
@@ -105,7 +105,7 @@ export function StudentsTable({
                 {toPayLabel ?? t('pages.people.still_to_pay')}
               </th>
             )}
-            <th className="px-2 sm:px-3 py-3" />
+            <th className={`px-2 sm:px-3 py-3${phoneHidden('actions')}`} />
           </tr>
         </thead>
         <tbody>

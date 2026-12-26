@@ -1477,6 +1477,17 @@ html[data-studio-workspace] td .btn-primary.btn-primary {
   font-size: 0.875rem;
   white-space: nowrap;
 }
+/* On a phone a long row button (e.g. "Send health declaration link") wraps inside its cell
+   instead of pushing the table off the screen. */
+@media (max-width: 639px) {
+  html[data-studio-workspace] td .btn-primary.btn-primary {
+    white-space: normal;
+    max-width: 11rem;
+    line-height: 1.25;
+    text-align: center;
+    border-radius: 0.75rem;
+  }
+}
 .app-footer-soft {
   background-image: var(--gradient-footer);
   border-block-start: 1px solid var(--border-card);

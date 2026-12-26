@@ -72,8 +72,33 @@ export function useStudentsListColumns({
   // and the row's buttons are small outlines, so the page's one main button stands out.
   const calmer = useIsReleased()(CALMER_LOOK_RELEASE);
 
-  return useMemo(
-    () => [
+  return useMemo(() => {
+    // The row's buttons: in their own column, and on a phone (calmer look) under the name, so the
+    // row fits the screen and every button stays on the row.
+    const rowActions = (row: { original: Person }, underName = false) => (
+          <div className={underName ? 'flex flex-wrap gap-2' : 'flex flex-col items-stretch gap-1 sm:flex-row sm:items-center sm:justify-end'}>
+            {canAdd && (
+              <Button
+                variant={calmer ? 'outline' : 'primary'}
+                size="sm"
+                onClick={() =>
+                  withoutClasses ? openNewShoot(row.original) : openEnrolModal(row.original)
+                }
+              >
+                {withoutClasses ? t('pages.people.new_project') : t('pages.students.enrol_button')}
+              </Button>
+            )}
+            <Button
+              variant={calmer ? 'outline' : 'secondary'}
+              size="sm"
+              onClick={() => openDetails(row.original.id)}
+            >
+              {t('pages.students.details_button')}
+            </Button>
+          </div>
+    );
+
+    return [
       columnHelper.display({
         id: 'select',
         header: () => null,
@@ -141,6 +166,7 @@ export function useStudentsListColumns({
                   {email}
                 </span>
               )}
+              {calmer && <div className="mt-2 sm:hidden">{rowActions(row, true)}</div>}
             </>
           );
         },
@@ -233,30 +259,12 @@ export function useStudentsListColumns({
         header: () => null,
         cell: ({ row }) => (
           // Phones: stack the two pills instead of squeezing them.
-          <div className="flex flex-col items-stretch gap-1 sm:flex-row sm:items-center sm:justify-end">
-            {canAdd && (
-              <Button
-                variant={calmer ? 'outline' : 'primary'}
-                size="sm"
-                onClick={() =>
-                  withoutClasses ? openNewShoot(row.original) : openEnrolModal(row.original)
-                }
-              >
-                {withoutClasses ? t('pages.people.new_project') : t('pages.students.enrol_button')}
-              </Button>
-            )}
-            <Button
-              variant={calmer ? 'outline' : 'secondary'}
-              size="sm"
-              onClick={() => openDetails(row.original.id)}
-            >
-              {t('pages.students.details_button')}
-            </Button>
-          </div>
+          rowActions(row)
         ),
         size: 160,
       }),
-    ],
+    ];
+  },
     [t, i18n.language, enrolmentsByPerson, familyMap, contactPrefsMap, openEnrolModal, withoutClasses, canAdd, jobsByPerson, toPayByPerson, currency, openNewShoot, openDetails, selectedIds, onToggleSelect, calmer]
   );
 }
