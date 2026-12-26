@@ -5386,7 +5386,9 @@
       "details_missing_one": "{{count}} detail missing. Fill it in before you confirm.",
       "details_missing_other": "{{count}} details missing. Fill them in before you confirm.",
       "details_missing_link": "Fill in the missing details",
-      "details_missing_later": "You can fill them in under Settings → Legal once you're in your studio.",
+      "confirm_later_one": "You can confirm these documents once {{count}} more detail is in:",
+      "confirm_later_other": "You can confirm these documents once {{count}} more details are in:",
+      "details_missing_later": "Add them in your studio, under Settings → Legal.",
       "checkbox_drafts": "I understand that these documents are drafts: {{list}}. My studio will use them until I upload lawyer-reviewed versions.",
       "checkbox_all_reviewed": "All my documents are lawyer-reviewed versions, and I confirm they can be published.",
       "no_insurance_reminder": "Reminder: your studio has no insurance yet. Your terms and health declaration tell parents so. You can add your insurance in Settings → Legal any time."
