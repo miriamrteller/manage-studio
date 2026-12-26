@@ -37,11 +37,23 @@
     if (scope) setBill(scope, btn.getAttribute('data-bill'));
   });
 
-  /* The group's spoken name follows the page language. */
+  /*
+   * The line by every price, written once here (owner, 26 Dec 2026). OpalSwift is an osek patur,
+   * so no VAT is added: "Final price, nothing added". When it becomes an osek murshe the prices
+   * stay the same and this becomes "incl. VAT" (owner): change it here only.
+   */
+  var PRICE_NOTE = { en: 'Final price, nothing added.', he: 'מחיר סופי, בלי תוספות.' };
+
+  /* The group's spoken name and the price line follow the page language. */
   function labels() {
     var he = (document.documentElement.lang || '').indexOf('he') === 0;
     document.querySelectorAll('[data-he-label]').forEach(function (el) {
       el.setAttribute('aria-label', el.getAttribute(he ? 'data-he-label' : 'data-en-label'));
+    });
+    document.querySelectorAll('[data-price-note]').forEach(function (el) {
+      el.setAttribute('data-he', PRICE_NOTE.he);
+      el.setAttribute('data-en', PRICE_NOTE.en);
+      el.textContent = he ? PRICE_NOTE.he : PRICE_NOTE.en;
     });
   }
   new MutationObserver(labels).observe(document.documentElement, { attributes: true, attributeFilter: ['lang'] });
