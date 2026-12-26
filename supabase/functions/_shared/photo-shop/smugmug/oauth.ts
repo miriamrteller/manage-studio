@@ -226,6 +226,8 @@ export interface SmugMugPending {
   uid: string;
   /** Unix seconds. */
   exp: number;
+  /** Studio address the admin pressed Connect on, so they come back where they are signed in. */
+  o?: string;
 }
 
 export const PENDING_TTL_SECONDS = 15 * 60;
@@ -234,7 +236,7 @@ export function parsePending(raw: string | null | undefined): SmugMugPending | n
   if (!raw) return null;
   try {
     const p = JSON.parse(raw) as Partial<SmugMugPending>;
-    if (typeof p.token !== "string" || typeof p.secret !== "string" || typeof p.uid !== "string" || typeof p.exp !== "number") {
+    if (typeof p.token !== "string" || typeof p.secret !== "string" || typeof p.uid !== "string" || typeof p.exp !== "number" || (p.o !== undefined && typeof p.o !== "string")) {
       return null;
     }
     return p as SmugMugPending;
