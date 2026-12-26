@@ -93,7 +93,7 @@ We own the Platform, its code and design. You get a non-exclusive, non-transfera
 
 ## 11. Changes to these terms
 
-We may update these terms. For material changes we will give at least 30 days' notice by email or in the app. If you do not agree you may cancel before the change takes effect.
+We may update these terms. For material changes we will give at least 30 days' notice by email or in the app. If you do not agree you may cancel before the change takes effect. [[LAWYER: confirm]]
 
 ## 12. Law and disputes
 
