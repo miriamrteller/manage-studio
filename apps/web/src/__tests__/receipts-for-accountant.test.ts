@@ -1,0 +1,181 @@
+/**
+ * Receipts for your accountant (owner, 24 and 26 Dec 2026): Takbull's emailed copy of each receipt
+ * is saved on its payment, studios open any receipt and download a month or a year in one file.
+ * Run: pnpm -C apps/web test receipts-for-accountant.test.ts
+ */
+import { describe, expect, it } from 'vitest';
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
+import type { PaymentLogRow } from '@shared/schemas';
+import { parseInboundAddress } from '@shared/emailReplies';
+import { receiptBox } from '@shared/paymentReceipt';
+import { RELEASES } from '@shared/releases';
+import {
+  isReceiptCopySender,
+  isReceiptsAddress,
+  matchReceiptCopy,
+  RECEIPTS_FOR_ACCOUNTANT_RELEASE_ID,
+  receiptFileName,
+  receiptNumberFromFilename,
+  receiptsAddress,
+} from '@shared/receiptCopies';
+import {
+  receiptFileNames,
+  receiptsMonths,
+  receiptsPeriodRange,
+  receiptsYears,
+  summariseReceipts,
+} from '@/features/finance-admin/receipts/receiptsDownload';
+
+const TOKEN = 'abcdefghijklmnopqrstuvwx';
+const root = resolve(__dirname, '../../../..');
+const read = (p: string) => readFileSync(resolve(root, p), 'utf8');
+
+describe('the private receipts address', () => {
+  it('is its own kind of inbound address, with a token that can\'t be guessed', () => {
+    expect(parseInboundAddress(receiptsAddress(TOKEN, 'opalswift.com'))).toEqual({ kind: 'receipts', token: TOKEN });
+    expect(parseInboundAddress('receipts-short@opalswift.com')).toBeNull();
+    expect(parseInboundAddress('receipts-hq@opalswift.com')).toBeNull();
+  });
+
+  it('is recognised when Takbull hands it back, in any letter case', () => {
+    expect(isReceiptsAddress(`RECEIPTS-${TOKEN.toUpperCase()}@OpalSwift.com`, TOKEN, 'opalswift.com')).toBe(true);
+    expect(isReceiptsAddress('studio@example.com', TOKEN, 'opalswift.com')).toBe(false);
+    expect(isReceiptsAddress(receiptsAddress(TOKEN, 'opalswift.com'), null, 'opalswift.com')).toBe(false);
+  });
+
+  it('only reads mail from Takbull itself', () => {
+    expect(isReceiptCopySender('DoNotReply <donotreply@takbull.co.il>')).toBe(true);
+    expect(isReceiptCopySender('hello@takbull.co.il')).toBe(true);
+    expect(isReceiptCopySender('someone@nottakbull.co.il')).toBe(false);
+    expect(isReceiptCopySender('takbull.co.il@evil.com')).toBe(false);
+  });
+});
+
+describe('the receipt number in the copy', () => {
+  it('reads Takbull\'s file name and skips the date', () => {
+    expect(receiptNumberFromFilename('Invoice 60001 26/12/2026.pdf')).toBe('60001');
+    expect(receiptNumberFromFilename('Invoice 26/12/2026 60002.pdf')).toBe('60002');
+    expect(receiptNumberFromFilename('קבלה 00123 01.11.2026.PDF')).toBe('123');
+  });
+  it('is nothing for a file that isn\'t a PDF or has no number', () => {
+    expect(receiptNumberFromFilename('Invoice 60001.png')).toBeNull();
+    expect(receiptNumberFromFilename('logo.pdf')).toBeNull();
+    expect(receiptNumberFromFilename(null)).toBeNull();
+  });
+});
+
+describe('which payment a copy belongs to', () => {
+  const p = (id: string, number: string | null, path: string | null = null) => ({
+    id,
+    external_document_number: number,
+    document_pdf_path: path,
+  });
+  it('the one payment with that number', () => {
+    expect(matchReceiptCopy('60001', [p('a', '60001')])).toEqual({ kind: 'match', paymentId: 'a' });
+    expect(matchReceiptCopy('60001', [p('a', '060001')])).toEqual({ kind: 'match', paymentId: 'a' });
+  });
+  it('waits when the payment has no number yet, and never guesses between two', () => {
+    expect(matchReceiptCopy('60001', [])).toEqual({ kind: 'not_yet' });
+    expect(matchReceiptCopy('60001', [p('a', '60001'), p('b', '60001')])).toEqual({ kind: 'ambiguous' });
+  });
+  it('never replaces a file already there', () => {
+    expect(matchReceiptCopy('60001', [p('a', '60001', 'receipts/x.pdf')])).toEqual({ kind: 'already_saved', paymentId: 'a' });
+  });
+});
+
+describe('Open receipt', () => {
+  const made = {
+    status: 'succeeded',
+    charge_type: 'initial',
+    provider: 'takbull',
+    payment_method: 'card',
+    external_document_id: 'u1',
+    external_document_number: '60001',
+    invoice_url: null,
+  };
+  it('opens when we hold the copy, even with no provider link', () => {
+    const box = receiptBox({ ...made, document_pdf_path: 'receipts/t/p/60001.pdf' }, { invoicingProvider: 'takbull', clientEmail: null });
+    expect(box).toMatchObject({ state: 'made', canOpen: true });
+  });
+  it('has nothing to open with neither', () => {
+    const box = receiptBox(made, { invoicingProvider: 'takbull', clientEmail: null });
+    expect(box).toMatchObject({ state: 'made', canOpen: false });
+  });
+});
+
+describe('the period', () => {
+  it('month and year ranges', () => {
+    expect(receiptsPeriodRange('month', '2026-11')).toEqual({ from: '2026-11-01', to: '2026-11-30' });
+    expect(receiptsPeriodRange('month', '2024-02')).toEqual({ from: '2024-02-01', to: '2024-02-29' });
+    expect(receiptsPeriodRange('year', '2026')).toEqual({ from: '2026-01-01', to: '2026-12-31' });
+  });
+  it('last month comes first (prefilled), across the year', () => {
+    expect(receiptsMonths('2026-12-27', 3)).toEqual(['2026-11', '2026-10', '2026-09']);
+    expect(receiptsMonths('2027-01-05', 2)).toEqual(['2026-12', '2026-11']);
+    expect(receiptsYears('2026-12-27')[0]).toBe('2026');
+  });
+});
+
+const row = (over: Partial<PaymentLogRow>): PaymentLogRow =>
+  ({
+    id: 'x',
+    pretax_amount_minor: 100,
+    vat_amount_minor: 0,
+    total_amount_minor: 100,
+    currency: 'ILS',
+    status: 'succeeded',
+    charge_type: 'initial',
+    provider: 'takbull',
+    created_at: '2026-11-03T10:00:00Z',
+    paid_at: '2026-11-03T10:00:00Z',
+    ...over,
+  }) as PaymentLogRow;
+
+describe('what the download holds', () => {
+  it('receipts we hold go in; receipts without a copy are listed only; missing ones are counted', () => {
+    const rows = [
+      row({ id: 'a', external_document_id: '1', external_document_number: '1042', document_pdf_path: 'r/a.pdf' }),
+      row({ id: 'b', external_document_id: '2', external_document_number: '1043', invoice_url: 'https://ypay/doc' }),
+      row({ id: 'c', external_document_id: '3', external_document_number: '60000' }),
+      row({ id: 'd', provider: 'manual', payment_method: 'cash' }),
+    ];
+    expect(summariseReceipts(rows, { invoicing_provider: 'takbull' })).toEqual({
+      payments: 4,
+      inFile: ['a', 'b'],
+      noReceiptYet: 1,
+      listedOnly: 1,
+    });
+  });
+
+  it('file names: date, receipt number and client, never two the same', () => {
+    const rows = [
+      row({ id: 'a', external_document_number: '1042', person: { id: '00000000-0000-4000-8000-000000000001', name: 'Maya Cohen' } }),
+      row({ id: 'b', external_document_number: '1042', person: { id: '00000000-0000-4000-8000-000000000001', name: 'Maya Cohen' } }),
+    ];
+    const names = receiptFileNames(rows, 'Receipt');
+    expect(names.get('a')).toBe('2026-11-03 Receipt 1042 Maya Cohen.pdf');
+    expect(names.get('b')).toBe('2026-11-03 Receipt 1042 Maya Cohen (2).pdf');
+    expect(receiptFileName({ date: '2026-11-03', number: '7', client: 'A/B: C', word: 'קבלה' })).toBe('2026-11-03 קבלה 7 A B C.pdf');
+  });
+});
+
+describe('guards', () => {
+  it('is on the release list, waiting for proof on HQ', () => {
+    expect(RELEASES.find((r) => r.id === RECEIPTS_FOR_ACCOUNTANT_RELEASE_ID)).toMatchObject({ awaitingProof: true });
+  });
+
+  it('a copy is only ever matched inside the studio its private address belongs to', () => {
+    const src = read('supabase/functions/_shared/payments/receipt-copy.ts');
+    // The tenant comes from the token; every payment lookup and update is scoped to it.
+    expect(src).toMatch(/\.eq\("receipt_copy_token", token\)/);
+    const lookups = src.match(/\.from\("payments"\)[\s\S]*?;/g) ?? [];
+    expect(lookups.length).toBeGreaterThan(0);
+    for (const q of lookups) expect(q).toMatch(/\.eq\("tenant_id", tenantId\)|\.eq\("id", row\.id\)/);
+  });
+
+  it('adds no Edge Function: the email route and the receipt function are reused', () => {
+    expect(read('supabase/functions/client-pay-direct/index.ts')).toMatch(/handleReceiptCopyEmail/);
+    expect(read('supabase/functions/admin-resend-document/index.ts')).toMatch(/receiptFileLinks/);
+  });
+});

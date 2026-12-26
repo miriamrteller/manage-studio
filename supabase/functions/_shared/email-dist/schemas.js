@@ -558,6 +558,8 @@ export const PaymentLogRowSchema = z.object({
     created_at: TimestampSchema,
     external_document_number: z.string().nullable().optional(),
     invoice_url: z.string().nullable().optional(),
+    /** Our own stored copy of the receipt (Receipts for your accountant). */
+    document_pdf_path: z.string().nullable().optional(),
     external_document_id: z.string().nullable().optional(),
     issued_document_kind: IssuedDocumentKindSchema.nullable().optional(),
     invoice_issued_at: TimestampSchema.nullable().optional(),
