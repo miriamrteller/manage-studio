@@ -35,6 +35,13 @@ export interface PlatformTermsImportantChange {
   existingStudiosFrom?: string;
 }
 
+/**
+ * `existingStudiosFrom` while the 30 days' notice hasn't started (coordinator, 26 Dec 2026: the
+ * notice banner waits for the owner's OK): studios that already exist keep their earlier version
+ * and see no notice. Replace it with the day 30 days after the notice first shows.
+ */
+export const EXISTING_STUDIOS_NOT_YET = '9999-12-31';
+
 export const PLATFORM_TERMS_IMPORTANT_CHANGES: readonly PlatformTermsImportantChange[] = [
   {
     id: 'terms-2026-12-26',
@@ -45,11 +52,12 @@ export const PLATFORM_TERMS_IMPORTANT_CHANGES: readonly PlatformTermsImportantCh
     alsoCounts: ['0af1c63a-gdi'],
   },
   {
-    // Set the id and date to the opening release day (UTC) before merging.
+    // The opening release day (UTC). New studios accept it from this day.
     id: 'terms-2026-12-27',
     date: '2026-12-27',
-    // Opening day + 30 (§11). Set together with id and date on the opening day.
-    existingStudiosFrom: '2027-01-26',
+    // Existing studios: not asked, and no notice, until the owner OKs the notice banner; then the
+    // day 30 days after it first shows (§11).
+    existingStudiosFrom: EXISTING_STUDIOS_NOT_YET,
     what:
       'OpalSwift becomes a paid service: the plan price (monthly or yearly), the 14-day free trial, ' +
       'how billing, renewal and cancelling work, and the business now registered (PR #657).',
@@ -95,6 +103,8 @@ export function platformTermsFor(
   return {
     version: due.id,
     versionsThatCount: [due.id, ...(due.alsoCounts ?? []), ...later.map((c) => c.id)],
-    notice: waiting?.existingStudiosFrom ? { from: waiting.existingStudiosFrom } : null,
+    notice: waiting?.existingStudiosFrom && waiting.existingStudiosFrom !== EXISTING_STUDIOS_NOT_YET
+      ? { from: waiting.existingStudiosFrom }
+      : null,
   };
 }

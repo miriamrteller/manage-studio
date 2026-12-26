@@ -4,7 +4,8 @@
  * change's `existingStudiosFrom` day; a studio created from the change's date accepts it at once.
  */
 import { describe, it, expect } from 'vitest';
-import { platformTermsFor, PLATFORM_TERMS_IMPORTANT_CHANGES, type PlatformTermsImportantChange } from '@shared/legal/platform-terms-changes';
+import { platformTermsFor, PLATFORM_TERMS_IMPORTANT_CHANGES,
+  EXISTING_STUDIOS_NOT_YET, type PlatformTermsImportantChange } from '@shared/legal/platform-terms-changes';
 
 const CHANGES: PlatformTermsImportantChange[] = [
   { id: 'start', date: '2026-12-26', what: 'start', alsoCounts: ['old-hash'] },
@@ -35,6 +36,13 @@ describe("terms §11: 30 days' notice for studios that already exist", () => {
   it('a change without the field asks everyone at once, as before', () => {
     const plain = [CHANGES[0], { id: 'b', date: '2027-01-01', what: 'b' }];
     expect(platformTermsFor('2026-11-01', '2027-01-02', plain)).toEqual({ version: 'b', versionsThatCount: ['b'], notice: null });
+  });
+
+  it('while the notice has not started, existing studios keep their version and see no notice', () => {
+    const notYet = [CHANGES[0], { id: 'paid', date: '2027-01-01', what: 'paid', existingStudiosFrom: EXISTING_STUDIOS_NOT_YET }];
+    expect(platformTermsFor('2026-11-01', '2027-06-01', notYet).version).toBe(CHANGES[0].id);
+    expect(platformTermsFor('2026-11-01', '2027-06-01', notYet).notice).toBeNull();
+    expect(platformTermsFor('2027-01-02', '2027-01-02', notYet).version).toBe('paid');
   });
 
   it('every real entry with the field gives at least 30 days after its date', () => {

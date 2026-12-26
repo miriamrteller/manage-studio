@@ -18,7 +18,15 @@ export const PLATFORM_HQ_SUBDOMAIN = 'hq';
  * (SELF_SERVE_PRIVATE_EMAILS), so the platform owner can see it working first. Turn on with
  * public sign-up. The leads are sent nothing (supabase/functions/_shared/platform-hq-leads.ts).
  */
-export const TRIAL_LEADS_IN_HQ = false;
+export const TRIAL_LEADS_IN_HQ = true;
+
+/**
+ * Public self-serve sign-up on app.opalswift.com is open (opening release, coordinator 26 Dec
+ * 2026: switched on in code, so no dashboard step is needed). The old settings
+ * (SELF_SERVE_SIGNUP_ENABLED on provision-studio, VITE_ENABLE_SELF_SERVE_SIGNUP on the web app)
+ * still open it on their own, for dev; this opens it everywhere.
+ */
+export const SELF_SERVE_SIGNUP_OPEN = true;
 
 export type PlanInterval = 'month' | 'year';
 
