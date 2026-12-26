@@ -1,3 +1,11 @@
+/** A theme token as a Tailwind colour that still takes /opacity modifiers. */
+function withAlpha(token) {
+  return ({ opacityValue }) =>
+    opacityValue === undefined || opacityValue === '1' || /^var\(--tw-/.test(opacityValue)
+      ? `var(${token})`
+      : `color-mix(in srgb, var(${token}) calc(${opacityValue} * 100%), transparent)`;
+}
+
 /** @type {import('tailwindcss').Config} */
 export default {
   content: [
@@ -23,6 +31,23 @@ export default {
         // Tailwind's gray-* (≈600 uses) resolve to the tenant-tinted neutral
         // scale from deriveSoftTheme(), which is built on the same base greys.
         // Opacity modifiers (gray-500/50) are not supported on these.
+        // Common design-system names (text-muted-foreground, border-border,
+        // bg-card, text-destructive, text-primary-foreground ...) used across
+        // the app. Each one points at the app's own token, so it follows the
+        // studio's colours. Before 26 Dec 2026 these names were missing here,
+        // so Tailwind made no CSS for them and they did nothing: a button with
+        // bg-primary text-primary-foreground showed dark writing on the brand
+        // colour. withAlpha keeps modifiers like bg-muted/40 working.
+        foreground: withAlpha('--color-text-primary'),
+        'muted-foreground': withAlpha('--color-text-muted'),
+        'primary-foreground': withAlpha('--color-on-primary-fill'),
+        background: withAlpha('--color-surface-primary'),
+        card: withAlpha('--surface-card'),
+        muted: withAlpha('--color-neutral-100'),
+        destructive: withAlpha('--color-error'),
+        border: withAlpha('--color-border-default'),
+        input: withAlpha('--color-border-default'),
+        ring: withAlpha('--color-primary-ink'),
         gray: Object.fromEntries(
           [50, 100, 200, 300, 400, 500, 600, 700, 800, 900].map((n) => [n, `var(--color-neutral-${n})`]),
         ),
