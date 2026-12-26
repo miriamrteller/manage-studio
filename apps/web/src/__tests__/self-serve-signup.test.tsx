@@ -266,7 +266,7 @@ describe('self-serve signup: wizard', () => {
     await fillWizard();
     fireEvent.click(screen.getByRole('checkbox'));
     fireEvent.click(screen.getByRole('button', { name: 'Create studio' }));
-    expect(await screen.findByRole('alert')).toHaveTextContent('This account already has a studio');
+    expect(await screen.findByRole('alert')).toHaveTextContent("We can't set up a studio with this email address");
   });
 
   it('an unconfirmed email is refused in plain words', async () => {
