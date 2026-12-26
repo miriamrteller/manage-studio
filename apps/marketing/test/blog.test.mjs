@@ -88,7 +88,7 @@ test("checks: each broken rule stops the build", () => {
     [(d) => { for (const l of ["he", "en"]) editFile(d, `${yoni}/${l}.md`, (s) => s.replace("2026-12-24 08:00", "2026-12-24 18:00")); }, /yoni publishes at 08:00/],
     [(d) => editFile(d, `${yoni}/en.md`, (s) => s.replace("2026-12-24 08:00", "2026-12-25 08:00")), /publish must be the same/],
     [(d) => rmSync(join(d, yoni, "cover.png")), /cover\.png is missing/],
-    [(d) => editFile(d, `${yoni}/en.md`, (s) => s.replace("author: yoni", "author: yoni\ntaxOrLegal: true")), /notes\.md naming their row/],
+    [(d) => editFile(d, `${yoni}/en.md`, (s) => s.replace("author: yoni", "author: yoni\ntaxOrLegal: true")), /notes\.md naming their item/],
   ];
   for (const [edit, expected] of cases) assert.match(problemsAfter(edit), expected);
 });

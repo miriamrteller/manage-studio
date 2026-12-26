@@ -1,3 +1,6 @@
+import { PLAN_PRICE_AGOROT, studioJoiningPrice } from '@shared/platformPlan';
+import { studioDate } from '@shared/studioTime';
+import { formatCalendarDay, formatCurrency, localeFor } from '@shared/format';
 import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
@@ -806,7 +809,7 @@ export function OperatorOnboardingWizard({ mode = 'operator', onSelfServeCreated
                   .
                 </span>
               </label>
-              <p className="text-sm text-gray-700">{t('self_serve.free_beta_note')}</p>
+              <p className="text-sm text-gray-700"><TrialPriceNote /></p>
               {siteKey && (
                 <TurnstileWidget
                   siteKey={siteKey}
@@ -912,5 +915,21 @@ function StudioCreated({ result, ownerEmail, name }: { result: StudioSetupResult
         </ol>
       </div>
     </section>
+  );
+}
+
+/** What sign-up costs after the free trial: the joining price while one runs (owner, 26 Dec 2026). */
+function TrialPriceNote() {
+  const { t, i18n } = useTranslation();
+  const joining = studioJoiningPrice({ today: studioDate(), trialEndsAt: null, hadPlanBefore: false, monthlyAmountAgorot: null, joiningPriceUntil: null });
+  if (!joining) return <>{t('self_serve.free_beta_note')}</>;
+  return (
+    <>
+      {t('self_serve.trial_joining_note', {
+        date: formatCalendarDay(joining.lastDay, localeFor(i18n.language)),
+        price: formatCurrency(joining.monthlyAgorot, 'ILS', i18n.language),
+        normal: formatCurrency(PLAN_PRICE_AGOROT.month, 'ILS', i18n.language),
+      })}
+    </>
   );
 }

@@ -9,6 +9,7 @@ import {
 import { assessLeadSpam } from "../_shared/crm-contract/lead-spam.ts";
 import { enquiryUsesStudioEmail } from "../_shared/crm-contract/studio-own-email.ts";
 import { withMonitoring } from "../_shared/monitoring.ts";
+import { handleBlogApp, isBlogAppRequest } from "./blog.ts";
 
 /**
  * crm-lead-ingest — server-to-server write path for automated lead capture
@@ -37,6 +38,11 @@ import { withMonitoring } from "../_shared/monitoring.ts";
  * same shape as the CRON_SECRET functions but FAIL-CLOSED: with no secret
  * configured the function refuses every request instead of allowing them
  * (this endpoint writes and is internet-reachable).
+ *
+ * Blog: requests carrying X-Zippy-Secret are the owner's blog-writing app
+ * sending posts (via opalswift.com/api/blog). They go to blog.ts, which checks
+ * that secret instead; folded in here because the project is at its Edge
+ * Function limit.
  */
 
 Deno.serve(withMonitoring("crm-lead-ingest", async (req) => {
@@ -45,6 +51,8 @@ Deno.serve(withMonitoring("crm-lead-ingest", async (req) => {
       status,
       headers: { "Content-Type": "application/json" },
     });
+
+  if (isBlogAppRequest(req)) return await handleBlogApp(req);
 
   if (req.method !== "POST") {
     return json({ error: "Method not allowed" }, 405);
