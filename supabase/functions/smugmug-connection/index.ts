@@ -22,7 +22,7 @@ import { handleOptions, jsonResponse } from "../_shared/edge-runtime/cors.ts";
 import { createServiceClient, requireAuthUser } from "../_shared/edge-runtime/supabase.ts";
 import { requireFeature } from "../_shared/feature-gate.ts";
 import { withMonitoring } from "../_shared/monitoring.ts";
-import { tenantBaseUrlFor } from "../_shared/tenant-url.ts";
+import { TENANT_URL_COLUMNS, tenantOwnOrigin, tenantReturnUrlFor } from "../_shared/tenant-url.ts";
 import { getStudioSmugMug } from "../_shared/photo-shop/smugmug/credentials.ts";
 import {
   authorizeUrl,
@@ -72,10 +72,10 @@ Deno.serve(withMonitoring("smugmug-connection", async (req) => {
   if (body.action === "studio_url") {
     const oauthToken = body.oauth_token?.trim();
     if (!oauthToken) return jsonResponse({ ok: false, code: "expired" }, 400);
-    const tenantId = await pendingTenantFor(service, oauthToken, Math.floor(Date.now() / 1000));
-    if (!tenantId) return jsonResponse({ ok: false, code: "expired" }, 400);
+    const found = await pendingTenantFor(service, oauthToken, Math.floor(Date.now() / 1000));
+    if (!found) return jsonResponse({ ok: false, code: "expired" }, 400);
     try {
-      return jsonResponse({ ok: true, studio_url: await tenantBaseUrlFor(service, tenantId) });
+      return jsonResponse({ ok: true, studio_url: await tenantReturnUrlFor(service, found.tenantId, found.origin) });
     } catch (e) {
       console.error("[smugmug-connection] studio_url", e instanceof Error ? e.message : "failed");
       return jsonResponse({ ok: false, code: "expired" }, 404);
@@ -115,11 +115,17 @@ Deno.serve(withMonitoring("smugmug-connection", async (req) => {
       if (!APP_URL) return jsonResponse({ ok: false, code: "not_configured" }, 500);
       try {
         const request = await getRequestToken(studio.keys, `${APP_URL}${SMUGMUG_CALLBACK_PATH}`);
+        // The studio address the admin pressed Connect on (only one of the studio's own).
+        const { data: tenantRow } = await service.from("tenants").select(TENANT_URL_COLUMNS).eq("id", tenantId).single();
+        const startOrigin = tenantRow
+          ? tenantOwnOrigin(tenantRow as { subdomain: string; custom_domain: string | null }, req.headers.get("origin"))
+          : null;
         const pending = {
           token: request.token,
           secret: request.secret,
           uid: auth.user.id,
           exp: Math.floor(Date.now() / 1000) + PENDING_TTL_SECONDS,
+          ...(startOrigin ? { o: startOrigin } : {}),
         };
         const { error } = await service.rpc("set_tenant_smugmug_oauth_pending", {
           p_tenant_id: tenantId,
@@ -228,14 +234,14 @@ function smugmugFailure(err: unknown, rejectedCode: string): Response {
 }
 
 /**
- * The studio whose pending "Connect SmugMug" request has this request token and has not
- * expired. Only studios with a pending request are read (a handful at most). Null if none.
+ * The studio (and the address its admin started on) whose pending "Connect SmugMug"
+ * request has this request token and has not expired. Only studios with a pending request are read (a handful at most). Null if none.
  */
 async function pendingTenantFor(
   service: ReturnType<typeof createServiceClient>,
   oauthToken: string,
   nowSeconds: number,
-): Promise<string | null> {
+): Promise<{ tenantId: string; origin: string | null } | null> {
   const { data, error } = await service
     .from("tenants")
     .select("id")
@@ -244,7 +250,9 @@ async function pendingTenantFor(
   for (const row of data as Array<{ id: string }>) {
     const studio = await getStudioSmugMug(service, row.id).catch(() => null);
     const pending = studio?.pending;
-    if (pending && pending.exp >= nowSeconds && sameString(pending.token, oauthToken)) return row.id;
+    if (pending && pending.exp >= nowSeconds && sameString(pending.token, oauthToken)) {
+      return { tenantId: row.id, origin: pending.o ?? null };
+    }
   }
   return null;
 }
