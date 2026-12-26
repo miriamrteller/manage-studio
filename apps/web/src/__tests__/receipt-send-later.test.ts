@@ -57,7 +57,7 @@ describe('receipt box: what it shows', () => {
   it('once made it only offers sending, never a new receipt', () => {
     const made = { ...recorded, external_document_id: 'D1', external_document_number: '1042', invoice_url: 'https://x.test/1042.pdf', document_sent_at: null, document_sent_via: null };
     expect(receiptBox(made, { invoicingProvider: 'ypay', clientEmail: null })).toEqual({
-      state: 'made', number: '1042', url: 'https://x.test/1042.pdf', sentAt: null, sentVia: null,
+      state: 'made', number: '1042', url: 'https://x.test/1042.pdf', canOpen: true, sentAt: null, sentVia: null,
     });
   });
 

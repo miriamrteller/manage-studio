@@ -5547,6 +5547,47 @@ export type Database = {
           },
         ]
       }
+      receipt_copies_held: {
+        Row: {
+          attempts: number
+          created_at: string
+          document_number: string
+          file_path: string
+          id: string
+          message_id: string
+          reason: string
+          tenant_id: string
+        }
+        Insert: {
+          attempts?: number
+          created_at?: string
+          document_number: string
+          file_path: string
+          id?: string
+          message_id: string
+          reason: string
+          tenant_id: string
+        }
+        Update: {
+          attempts?: number
+          created_at?: string
+          document_number?: string
+          file_path?: string
+          id?: string
+          message_id?: string
+          reason?: string
+          tenant_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "receipt_copies_held_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "tenants"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       requirement_overrides: {
         Row: {
           admin_notes: string | null
@@ -7203,6 +7244,8 @@ export type Database = {
           plan: Database["public"]["Enums"]["tenant_plan"]
           primary_color: string
           privacy_policy_url: string | null
+          receipt_copy_forward_to: string | null
+          receipt_copy_token: string | null
           require_admin_mfa: boolean
           review_url: string | null
           signup_source: string
@@ -7310,6 +7353,8 @@ export type Database = {
           plan?: Database["public"]["Enums"]["tenant_plan"]
           primary_color?: string
           privacy_policy_url?: string | null
+          receipt_copy_forward_to?: string | null
+          receipt_copy_token?: string | null
           require_admin_mfa?: boolean
           review_url?: string | null
           signup_source?: string
@@ -7417,6 +7462,8 @@ export type Database = {
           plan?: Database["public"]["Enums"]["tenant_plan"]
           primary_color?: string
           privacy_policy_url?: string | null
+          receipt_copy_forward_to?: string | null
+          receipt_copy_token?: string | null
           require_admin_mfa?: boolean
           review_url?: string | null
           signup_source?: string

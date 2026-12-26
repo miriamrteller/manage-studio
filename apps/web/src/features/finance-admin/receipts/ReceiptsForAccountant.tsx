@@ -9,12 +9,13 @@ import { studioDate } from '@shared/studioTime';
 import { RECEIPTS_FOR_ACCOUNTANT_RELEASE_ID } from '@shared/receiptCopies';
 import { Button } from '@/components/ui/button';
 import { useTenant } from '@/hooks/useTenant';
+import { queryKeys } from '@/lib/queryKeys';
 import { useIsReleased } from '@/features/whats-new/useEarlyFeatures';
 import { PaymentReceiptService } from '@/features/receipts/paymentReceiptService';
 import { PaymentsLogService } from '../services/paymentsLogService';
 import { fetchAllPages } from '../lib/pagedFetch';
 import { ACCOUNTANT_EXPORT_STATUSES, buildAccountantCsv } from '../lib/accountantExport';
-import { csvT } from '../lib/csvLanguage';
+import { csvLanguageFromApp, csvT } from '../lib/csvLanguage';
 import {
   receiptFileNames,
   receiptsMonths,
@@ -65,7 +66,7 @@ export function ReceiptsForAccountant() {
   const shortLabel = mode === 'month' ? monthName(month, false) : year;
 
   const rowsQuery = useQuery({
-    queryKey: ['receipts-for-accountant', tenant?.id, range.from, range.to],
+    queryKey: queryKeys.receiptsForAccountant(tenant?.id, range.from, range.to),
     enabled: !!tenant,
     queryFn: () =>
       fetchAllPages((page, pageSize) =>
@@ -105,7 +106,7 @@ export function ReceiptsForAccountant() {
       };
       await Promise.all(Array.from({ length: AT_ONCE }, worker));
 
-      const csv = buildAccountantCsv(rows as PaymentLogRow[], { tenant, t: await csvT(i18n, i18n.language === 'he' ? 'he' : 'en') });
+      const csv = buildAccountantCsv(rows as PaymentLogRow[], { tenant, t: await csvT(i18n, csvLanguageFromApp(i18n.language)) });
       files[`${k('list_name', { period: periodLabel })}.csv`] = strToU8(csv);
       const name = `${k('file_name', { period: periodLabel })}.zip`;
       const zip = zipSync(files, { level: 0 });
