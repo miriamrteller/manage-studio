@@ -111,7 +111,7 @@ export const TRIAL_GRACE_DAYS = 14;
  * False until OpalSwift's billing launches (with the price on the website): until then every
  * charge is the ₪1 test amount, which the Takbull sandbox allows. Flip it in the launch change.
  */
-export const PLATFORM_PRICES_LIVE = false;
+export const PLATFORM_PRICES_LIVE = true;
 /** The test amount charged while prices are not live (and for a studio with no price set). */
 export const PLATFORM_TEST_AMOUNT_AGOROT = 100;
 /** How many months one payment of the plan pays for. */

@@ -55,7 +55,7 @@ describe('the set-up offer page', () => {
     expect(screen.getByText(/one call a week.*we refund the ₪\d+(\.00)? in full/)).toBeInTheDocument();
     expect(screen.queryByText(/usually|first 3|first three/)).not.toBeInTheDocument();
     expect(h.invoke).toHaveBeenCalledTimes(1);
-    fireEvent.click(screen.getByRole('button', { name: /^Pay ₪1(\.00)? with card •••• 4242$/ }));
+    fireEvent.click(screen.getByRole('button', { name: /^Pay ₪99(\.00)? with card •••• 4242$/ }));
     expect(await screen.findByText("Paid. We'll email you to arrange your session.")).toBeInTheDocument();
     expect(h.invoke).toHaveBeenLastCalledWith('platform-billing-card', { body: { action: 'setup_offer', answer: 'pay', choice: 'full' } });
   });
@@ -65,7 +65,7 @@ describe('the set-up offer page', () => {
     expect(await screen.findByText(/Help with one part: Classes and prices/)).toBeInTheDocument();
     expect(screen.queryByText(/Moving data in/)).not.toBeInTheDocument();
     fireEvent.click(screen.getByLabelText(/Card payments/));
-    fireEvent.click(screen.getByRole('button', { name: /^Pay ₪1(\.00)? with card •••• 4242$/ }));
+    fireEvent.click(screen.getByRole('button', { name: /^Pay ₪99(\.00)? with card •••• 4242$/ }));
     await waitFor(() => expect(h.invoke).toHaveBeenLastCalledWith('platform-billing-card', { body: { action: 'setup_offer', answer: 'pay', choice: 'cards' } }));
   });
 

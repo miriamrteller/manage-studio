@@ -99,6 +99,10 @@ export const RELEASES = [
     // 2026). Nothing studios rely on changes: Takbull settings change only when the studio presses Save.
     // Waits for the first real Save on HQ: saving to Takbull with a studio's own keys isn't proven yet.
     { id: 'takbull_receipts', liveOn: '2026-12-24', awaitingProof: true },
+    // OpalSwift opens to new studios: self-serve sign-up, 14-day free trial, then the paid plan
+    // (owner, 21-26 Dec 2026). Listed for every studio at once (gated false): nothing in an existing
+    // studio changes, it only learns that new studios can join. Set liveOn to the release day.
+    { id: 'open_to_new_studios', liveOn: '2026-12-27', gated: false },
 ];
 /** OpalSwift's own studio always gets new features early (owner, 16 Dec 2026). */
 export const ALWAYS_EARLY_SUBDOMAINS = new Set(['hq']);

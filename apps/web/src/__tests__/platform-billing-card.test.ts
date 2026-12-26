@@ -12,6 +12,13 @@ import {
   startPlatformCardSetup,
 } from '../../../../supabase/functions/_shared/payments/takbull/platform-billing';
 import { MockTakbullApi } from '../../../../supabase/functions/_shared/payments/takbull/mock';
+import { firstPaymentAgorot, helpPartsChargeAgorot, planPaymentAgorot } from '@shared/platformPlan';
+
+// Amounts follow PLATFORM_PRICES_LIVE (₪1 test amounts before launch, the real prices after).
+const MONTH = planPaymentAgorot('month');
+const SETUP = firstPaymentAgorot('month', true) - MONTH;
+const PART = helpPartsChargeAgorot(['cards']);
+const TWO_PARTS = helpPartsChargeAgorot(['cards', 'offer']);
 
 const TENANT = '00000000-0000-4000-8000-0000000000aa';
 const NOW = new Date('2026-11-10T10:00:00Z');
@@ -73,7 +80,7 @@ describe('choosing a plan', () => {
     expect(r.ok).toBe(true);
     const row = db.tables.platform_payments[0];
     expect(Number(row.setup_agorot)).toBeGreaterThan(0);
-    expect(Number(row.amount_agorot)).toBe(100 + Number(row.setup_agorot));
+    expect(Number(row.amount_agorot)).toBe(MONTH + Number(row.setup_agorot));
     const order = api.orders.get(row.takbull_order_ref as string);
     expect(order?.Products).toHaveLength(2);
   });
@@ -86,12 +93,12 @@ describe('choosing a plan', () => {
     }, { api });
     expect(r.ok).toBe(true);
     const row = db.tables.platform_payments[0];
-    expect(row).toMatchObject({ setup_agorot: 0, help_parts: ['cards', 'offer'], help_agorot: 200, amount_agorot: 300 });
+    expect(row).toMatchObject({ setup_agorot: 0, help_parts: ['cards', 'offer'], help_agorot: TWO_PARTS, amount_agorot: MONTH + TWO_PARTS });
     const order = api.orders.get(row.takbull_order_ref as string);
     expect(order?.Products?.map((p) => [p.ProductName, p.Price])).toEqual([
-      ['מנוי OpalSwift חודשי', 1],
-      ['עזרה בחלק אחד: קבלת תשלומים בכרטיס אשראי (30 דקות)', 1],
-      ['עזרה בחלק אחד: מה שאתם מציעים והמחירים (30 דקות)', 1],
+      ['מנוי OpalSwift חודשי', MONTH / 100],
+      ['עזרה בחלק אחד: קבלת תשלומים בכרטיס אשראי (30 דקות)', PART / 100],
+      ['עזרה בחלק אחד: מה שאתם מציעים והמחירים (30 דקות)', (TWO_PARTS - PART) / 100],
     ]);
   });
 
@@ -101,7 +108,7 @@ describe('choosing a plan', () => {
     await startPlatformCardSetup(client as never, {
       tenantId: TENANT, returnBaseUrl: 'https://x', now: NOW, interval: 'month', withSetup: true, helpParts: ['cards'],
     }, { api });
-    expect(db.tables.platform_payments[0]).toMatchObject({ setup_agorot: 100, help_parts: [], help_agorot: 0, amount_agorot: 200 });
+    expect(db.tables.platform_payments[0]).toMatchObject({ setup_agorot: SETUP, help_parts: [], help_agorot: 0, amount_agorot: MONTH + SETUP });
   });
 
   it('starts the paid period when the free trial ends, not before', async () => {
@@ -115,16 +122,16 @@ describe('choosing a plan', () => {
 });
 
 describe('adding a card', () => {
-  it('records a pending ₪1 charge for this month and opens Takbull\'s page', async () => {
+  it('records a pending charge for this month\'s plan price and opens Takbull\'s page', async () => {
     const { db, client } = seed();
     const api = new MockTakbullApi();
     const r = await startPlatformCardSetup(client as never, { tenantId: TENANT, returnBaseUrl: 'https://lens.example.test/', now: NOW }, { api });
     expect(r.ok).toBe(true);
     if (!r.ok) return;
-    expect(r.amountAgorot).toBe(100);
+    expect(r.amountAgorot).toBe(MONTH);
     expect(r.url).toContain('PaymentGateway?orderUniqId=');
     const row = db.tables.platform_payments[0];
-    expect(row).toMatchObject({ tenant_id: TENANT, period_month: '2026-11-01', attempt: 1, amount_agorot: 100, status: 'pending' });
+    expect(row).toMatchObject({ tenant_id: TENANT, period_month: '2026-11-01', attempt: 1, amount_agorot: MONTH, status: 'pending' });
     expect(row.takbull_order_ref).toBeTruthy();
     const order = api.orders.get(row.takbull_order_ref as string);
     expect(order?.order_reference).toBe(`pb_${row.id}`);
