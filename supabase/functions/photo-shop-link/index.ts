@@ -26,7 +26,7 @@ import { handleOptions, jsonResponse } from "../_shared/edge-runtime/cors.ts";
 import { createServiceClient, requireAuthUser } from "../_shared/edge-runtime/supabase.ts";
 import { requireFeature } from "../_shared/feature-gate.ts";
 import { withMonitoring } from "../_shared/monitoring.ts";
-import { ensureClientLogin, sessionForEmail } from "../_shared/client-login.ts";
+import { ensureClientLogin, sessionForStudioLogin } from "../_shared/client-login.ts";
 import { sendLoggedAnnouncement } from "../_shared/logged-announcement.ts";
 import { TENANT_SENDER_COLUMNS } from "../_shared/notification-from.ts";
 import { buildClientShopLinkEmail } from "../_shared/photo-shop/email-copy.ts";
@@ -218,7 +218,7 @@ async function openLink(service: Service, token: string): Promise<Response> {
   // the portal finds the shoot). Never a staff login, never another studio's.
   const login = await ensureClientLogin(service, { tenantId: client.tenantId, email: client.email });
   if (!login.ok) return jsonResponse({ ok: false, code: "sign_in" }, 400);
-  const session = await sessionForEmail(service, client.email);
+  const session = await sessionForStudioLogin(service, { tenantId: client.tenantId, email: client.email });
   if (!session) return jsonResponse({ ok: false, code: "sign_in" }, 400);
 
   await service.from("photo_shop_links").update({ last_used_at: new Date().toISOString() }).eq("id", link.id);
