@@ -21,7 +21,7 @@ export const PLATFORM_TERMS_IMPORTANT_CHANGES = [
         // day 30 days after it first shows (§11).
         existingStudiosFrom: EXISTING_STUDIOS_NOT_YET,
         what: 'OpalSwift becomes a paid service: the plan price (monthly or yearly), the 14-day free trial, ' +
-            'how billing, renewal and cancelling work, and the business now registered (PR #657).',
+            'how billing, renewal and cancelling work, the joining price, and the business now registered (PR #657).',
     },
 ];
 /** The version studio admins accept now: the latest important change. */
