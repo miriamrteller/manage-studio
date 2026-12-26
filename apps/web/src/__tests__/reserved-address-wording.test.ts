@@ -1,0 +1,22 @@
+/**
+ * Bug (26 Dec 2026): on the live sign-up wizard, the reserved address "test" said "This address
+ * is already taken", though no studio had it; and the wizard said "You can change everything later
+ * in Settings", which isn't true for the type of business or the web address.
+ * check_subdomain_available answers false for taken AND reserved names, so one message covers both.
+ */
+import { describe, it, expect } from 'vitest';
+import en from '@/i18n/en.json';
+import he from '@/i18n/he.json';
+
+describe('sign-up wizard wording is true', () => {
+  it('an unavailable address never claims another studio has it', () => {
+    expect(en.studio_setup.address_taken).not.toMatch(/taken/i);
+    expect(he.studio_setup.address_taken).not.toMatch(/תפוסה/);
+  });
+
+  it('never promises that everything can be changed later', () => {
+    expect(en.self_serve.wizard_description).not.toMatch(/change everything/i);
+    expect(he.self_serve.wizard_description).not.toMatch(/לשנות הכול/);
+    expect(en.self_serve.wizard_description).toMatch(/type of business/);
+  });
+});
