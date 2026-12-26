@@ -19,7 +19,10 @@ vi.mock('@/hooks/useTenant', () => {
 });
 vi.mock('@/legal/acceptance', () => ({
   platformTermsVersion: () => Promise.resolve('v1'),
-  hasAcceptedPlatformTerms: (...a: unknown[]) => { h.hasAccepted(...a); return Promise.resolve(h.accepted); },
+  currentPlatformTermsAcceptance: (...a: unknown[]) => {
+    h.hasAccepted(...a);
+    return Promise.resolve({ version: 'v1', accepted: h.accepted });
+  },
   recordLegalAcceptance: () => Promise.resolve(),
 }));
 
