@@ -9543,11 +9543,11 @@ export type Database = {
           failed_attempts: number
           founder: boolean
           free_until: string
+          had_plan_before: boolean
           has_subscription: boolean
           help_paid_agorot: number
-          joining_price_until: string
-          had_plan_before: boolean
           help_parts: string[]
+          joining_price_until: string
           last_payment_agorot: number
           last_payment_at: string
           last_payment_status: string
