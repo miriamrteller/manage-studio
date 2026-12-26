@@ -15,7 +15,7 @@ import { handleOptions, jsonResponse, internalError } from "../_shared/edge-runt
 import { createServiceClient, requireAuthUser } from "../_shared/edge-runtime/supabase.ts";
 import { exchangeCode, fetchGoogleEmail } from "../_shared/google-calendar.ts";
 import { googleOAuthStateReturn, verifyGoogleOAuthState } from "../_shared/google-oauth-state.ts";
-import { TENANT_URL_COLUMNS, tenantBaseUrl, tenantOwnOrigin } from "../_shared/tenant-url.ts";
+import { tenantReturnUrlFor } from "../_shared/tenant-url.ts";
 import { requireFeature } from "../_shared/feature-gate.ts";
 import { withMonitoring } from "../_shared/monitoring.ts";
 
@@ -41,14 +41,7 @@ Deno.serve(withMonitoring("google-calendar-oauth-callback", async (req) => {
     const ret = body.state ? await googleOAuthStateReturn(body.state) : null;
     if (!ret) return jsonResponse({ error: "Invalid or expired state" }, 400);
     try {
-      const { data: tenantRow, error } = await createServiceClient()
-        .from("tenants")
-        .select(TENANT_URL_COLUMNS)
-        .eq("id", ret.tid)
-        .single();
-      if (error || !tenantRow?.subdomain) throw new Error(`tenant ${ret.tid} not found`);
-      const tenant = tenantRow as { subdomain: string; custom_domain: string | null };
-      const studioUrl = tenantOwnOrigin(tenant, ret.origin) ?? tenantBaseUrl(tenant);
+      const studioUrl = await tenantReturnUrlFor(createServiceClient(), ret.tid, ret.origin);
       return jsonResponse({ studio_url: studioUrl });
     } catch (e) {
       console.error("[google-calendar-oauth-callback] studio_url", e);
