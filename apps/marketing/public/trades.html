@@ -261,7 +261,7 @@
       <div class="sec-head">
         <div class="kicker" data-he="איך זה עובד" data-en="How it works">איך זה עובד</div>
         <h2 data-he="מפנייה ועד חשבונית סגורה — בחמישה צעדים" data-en="From Inquiry to Closed Invoice — Five Steps">מפנייה ועד חשבונית סגורה — בחמישה צעדים</h2>
-        <p data-he="כך כל עבודה הופכת לתשלום מסודר — בלי לגעת בניירת יותר מפעמיים." data-en="See how every job turns into a clean payment — without touching paperwork more than twice.">כך כל עבודה הופכת לתשלום מסודר — בלי לגעת בניירת יותר מפעמיים.</p>
+        <p data-he="כך כל עבודה הופכת לתשלום מסודר, צעד אחרי צעד." data-en="See how every job turns into a clean payment, step by step.">כך כל עבודה הופכת לתשלום מסודר, צעד אחרי צעד.</p>
       </div>
       <div class="flow-grid">
         <div class="flow-step">
@@ -320,13 +320,18 @@
     <div class="sec-head">
       <div class="kicker" data-he="מחיר" data-en="Pricing">מחיר</div>
       <h2 data-en="Free during the beta" data-he="חינם בתקופת הבטא">חינם בתקופת הבטא</h2>
-      <p data-en="Join the beta and use everything below at no cost. Final pricing will be published before the beta ends." data-he="מצטרפים לבטא ומשתמשים בכל מה שמופיע כאן בלי עלות. המחיר הסופי יפורסם לפני סוף הבטא.">מצטרפים לבטא ומשתמשים בכל מה שמופיע כאן בלי עלות. המחיר הסופי יפורסם לפני סוף הבטא.</p>
+      <p data-en="Join the beta and use everything below at no cost. After the beta, it&#x27;s one plan with everything included, at the price below. We&#x27;ll tell you at least 30 days before you pay anything." data-he="מצטרפים לבטא ומשתמשים בכל מה שמופיע כאן בלי עלות. אחרי הבטא יש מסלול אחד, הכול כלול, במחיר שמופיע כאן. נודיע לכם לפחות 30 יום לפני שתשלמו משהו.">מצטרפים לבטא ומשתמשים בכל מה שמופיע כאן בלי עלות. אחרי הבטא יש מסלול אחד, הכול כלול, במחיר שמופיע כאן. נודיע לכם לפחות 30 יום לפני שתשלמו משהו.</p>
     </div>
     <div class="pricing-wrap">
-      <div class="price-card">
-        <div class="price-plan">Essential</div>
+      <div data-bill-scope class="price-card">
+        <div class="price-plan" data-en="Everything included" data-he="הכול כלול">הכול כלול</div>
         <div class="price-who" data-he="לשרברבים, חשמלאים, נגרים, קבלני שיפוצים ובעלי מקצוע — הכנסה לפי פרויקט" data-en="For plumbers, electricians, carpenters, renovators &amp; tradespeople — project-based income">לשרברבים, חשמלאים, נגרים, קבלני שיפוצים ובעלי מקצוע — הכנסה לפי פרויקט</div>
-        <div class="price-amt"><span data-en="Free" data-he="חינם">חינם</span> <small data-en="during the beta" data-he="בתקופת הבטא">בתקופת הבטא</small></div>
+        <p class="bill-note" data-he="אחרי הבטא:" data-en="After the beta:">אחרי הבטא:</p>
+        <div class="bill-switch" role="group" aria-label="תשלום" data-he-label="תשלום" data-en-label="Billing"><button type="button" data-bill="year" aria-pressed="true" data-he="שנתי" data-en="Yearly">שנתי</button><button type="button" data-bill="month" aria-pressed="false" data-he="חודשי" data-en="Monthly">חודשי</button></div>
+        <div class="price-amt" data-bill-show="year"><span data-en="₪199" data-he="199 ₪">199 ₪</span> <small data-en="a month" data-he="לחודש">לחודש</small></div>
+        <p class="bill-note" data-bill-show="year" data-he="2,388 ₪ בתשלום אחד לשנה. חוסכים 360 ₪ בשנה." data-en="₪2,388 billed once a year. You save ₪360 a year.">2,388 ₪ בתשלום אחד לשנה. חוסכים 360 ₪ בשנה.</p>
+        <div class="price-amt" data-bill-show="month" hidden><span data-en="₪229" data-he="229 ₪">229 ₪</span> <small data-en="a month" data-he="לחודש">לחודש</small></div>
+        <p class="bill-note" data-bill-show="month" hidden data-he="בתשלום כל חודש" data-en="Billed every month">בתשלום כל חודש</p>
                 <ul class="price-features">
           <li><span class="chk">✓</span> <span data-he="הצעות מחיר מקצועיות" data-en="Professional quotes">הצעות מחיר מקצועיות</span></li>
           <li><span class="chk">✓</span> <span data-he="גביית מקדמה לכל פרויקט — בקישור לתשלום" data-en="Per-project deposit collection — payment link">גביית מקדמה לכל פרויקט — בקישור לתשלום</span></li>
@@ -370,5 +375,6 @@
   <div class="foot-legal" style="text-align:center;padding:14px 0 0;font-size:14px"><a href="/terms" style="color:inherit;opacity:.75" data-he="תנאי שימוש" data-en="Terms">תנאי שימוש</a> · <a href="/privacy" style="color:inherit;opacity:.75" data-he="פרטיות" data-en="Privacy">פרטיות</a> · <a href="/accessibility" style="color:inherit;opacity:.75" data-he="נגישות" data-en="Accessibility">נגישות</a> · <a href="/about" style="color:inherit;opacity:.75" data-he="אודות ויצירת קשר" data-en="About and contact">אודות ויצירת קשר</a></div>
   <div class="foot-signin" style="text-align:center;padding:14px 0 0;font-size:14px"><a href="https://app.opalswift.com" style="color:inherit;opacity:.75" data-he="כניסה לחשבון" data-en="Sign in to your account">כניסה לחשבון</a></div>
 </footer>
+<script src="price-switch.js"></script>
 </body>
 </html>
