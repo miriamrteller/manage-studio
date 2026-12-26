@@ -154,6 +154,18 @@ describe('legal pack panel', () => {
     expect(screen.getByRole('button', { name: 'Confirm' })).toBeDisabled();
   });
 
+  // Bug (26 Dec 2026, private live test): right after sign-up the screen said "Fill them in before
+  // you confirm" with nowhere to fill them in, and a Confirm button that could never work.
+  it('signup-legal-dead-confirm: right after sign-up, missing details send the admin to the studio, with no dead Confirm', async () => {
+    h.profile = { legal_name: 'Harbour Dance Ltd', address: '1 Harbour St' };
+    renderPanel('acknowledge');
+    expect(await screen.findByText(/You can confirm these documents once \d+ more details are in:/)).toBeInTheDocument();
+    expect(screen.getByText('Add them in your studio, under Settings → Legal.')).toBeInTheDocument();
+    expect(screen.queryByText(/Fill them in before you confirm/)).toBeNull();
+    expect(screen.queryByRole('checkbox')).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Confirm' })).not.toBeInTheDocument();
+  });
+
   it('business status is not a required detail', async () => {
     h.profile = { ...FULL_PROFILE };
     delete h.profile.business_status;
