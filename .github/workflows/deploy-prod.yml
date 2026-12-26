@@ -577,6 +577,15 @@ jobs:
         # instead of stopping the release (releases stopped on 24 Dec; see the script header).
         run: node scripts/ci/deploy-functions.mjs "$PROD_REF"
 
+      # Report-only: lists Edge Functions on prod that aren't in the repo (they still count
+      # towards the limit). Never deletes on prod; removing one is a decision, not a deploy step.
+      - name: Leftover Edge Functions (prod, report only)
+        if: steps.functions.outcome == 'success'
+        continue-on-error: true
+        env:
+          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+        run: node scripts/ci/edge-function-limit.mjs remote "$PROD_REF" prod
+
       # ── verification: every check runs, then the job fails if any failed ──
       - name: verify:prod
         id: v_prod
