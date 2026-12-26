@@ -15,6 +15,8 @@ export type TakbullIpnResult =
   | { status: "succeeded"; paymentId: string; duplicate: boolean }
   | { status: "failed"; paymentId: string; duplicate: boolean }
   | { status: "pending"; paymentId: string }
+  /** One declined try on a payment page: the payer can try again on the same page. */
+  | { status: "declined_try"; paymentId: string }
   | { status: "unverified"; paymentId: string; reason: string }
   | { status: "amount_mismatch"; paymentId: string }
   | { status: "unknown_order" };
@@ -165,9 +167,14 @@ export async function processTakbullIpn(
   });
   if (!row) return { status: "unknown_order" };
   if (row.status === "succeeded") return { status: "succeeded", paymentId: row.id, duplicate: true };
-  if (row.status !== "pending") return { status: "failed", paymentId: row.id, duplicate: true };
+  // A row marked failed by an earlier try on the same payment page can still be paid by a later
+  // try (bug 26 Dec 2026: a card charged with nothing recorded). Other statuses are final.
+  if (row.status !== "pending" && row.status !== "failed") return { status: "failed", paymentId: row.id, duplicate: true };
 
   const order = await loadTakbullOrder(service, row.id);
+  if (row.status === "failed" && (!order || isTokenRenewal(order))) {
+    return { status: "failed", paymentId: row.id, duplicate: true };
+  }
   const uniqId = order?.uniq_id ?? ipn.uniqId;
   if (!order || !uniqId) {
     await audit(service, row, "payment.unverified_callback", { reason: "no Takbull order on our side" });
@@ -217,6 +224,16 @@ export async function processTakbullIpn(
     });
     return { status: "amount_mismatch", paymentId: row.id };
   }
+  if (outcome === "failed" && !isTokenRenewal(order)) {
+    // A declined try on a payment page doesn't end the payment: the payer can try again on the
+    // same page, and that try's notice must still count. Noted, nothing else changes.
+    await audit(service, row, "payment.attempt_declined", {
+      transaction_internal_number: ipn.transactionInternalNumber,
+      status_code: ipn.statusCode,
+      message: ipn.statusDescription ?? null,
+    });
+    return { status: "declined_try", paymentId: row.id };
+  }
   if (outcome === "failed") {
     const { data: failedNow } = await service
       .from("payments")
@@ -258,7 +275,7 @@ export async function processTakbullIpn(
       payment_method: takbullPaymentMethod(tx.paymentMethod),
     })
     .eq("id", row.id)
-    .eq("status", "pending")
+    .in("status", ["pending", "failed"])
     .select("id")
     .maybeSingle();
   if (error) throw error;
