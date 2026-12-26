@@ -3,7 +3,7 @@
 -- For ONE studio, by id: the owner's private test studio created 26 Dec 2026 21:35:29Z.
 --  1. Turns 'platform:plan.test' on (opt_in; /platform/features has no switch for it yet),
 --     so "Your OpalSwift plan" shows with the ₪1 test amounts.
---  2. Ends its free trial now, as a real trial end would: trial_ends_at = now() - 1 minute,
+--  2. Ends its free trial now, as a real trial end would: trial_ends_at = now() - 5 minutes (owner asked),
 --     bookings_close_at = 14 days after that (TRIAL_GRACE_DAYS, platformPlan.ts).
 -- The admin pages then show "Your free trial has ended" with the plan (TrialEndedGate).
 -- Refuses the three existing studios. Expects exactly 1 row for each step, else rolls back.
@@ -34,8 +34,8 @@ BEGIN
   END IF;
 
   UPDATE tenants
-     SET trial_ends_at = now() - interval '1 minute',
-         bookings_close_at = now() - interval '1 minute' + interval '14 days'
+     SET trial_ends_at = now() - interval '5 minutes',
+         bookings_close_at = now() - interval '5 minutes' + interval '14 days'
    WHERE id = v_tenant;
   GET DIAGNOSTICS v_rows = ROW_COUNT;
   IF v_rows <> 1 THEN
