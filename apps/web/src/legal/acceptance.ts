@@ -1,20 +1,35 @@
 import { supabase } from '@/lib/supabase';
-import { loadLegalTemplate } from './templates';
-import { legalTextVersion } from './render';
 import type { Language } from '@shared/i18n/languages';
+import {
+  currentPlatformTermsVersion,
+  platformTermsVersionsThatCount,
+} from '@shared/legal/platform-terms-changes';
 
 export type AcceptedDocument = 'platform_terms' | 'dpa' | 'opalswift_privacy' | 'enrolment_terms' | 'studio_privacy';
 
 /**
- * Version of the OpalSwift platform terms + DPA, from the Hebrew text (the
- * version that governs). Changing either file means admins accept again.
+ * Version of the OpalSwift platform terms + DPA that studio admins accept:
+ * the latest important change (owner, 26 Dec 2026). Editing the words does
+ * not ask again; only adding an entry to PLATFORM_TERMS_IMPORTANT_CHANGES does.
+ * (Bug 26 Dec 2026: it was a hash of the whole files, so every edit, even to
+ * a hidden lawyer note, asked every studio again.)
  */
 export async function platformTermsVersion(): Promise<string> {
-  const [terms, dpa] = await Promise.all([
-    loadLegalTemplate('platform-terms', 'he'),
-    loadLegalTemplate('dpa', 'he'),
-  ]);
-  return legalTextVersion(terms + '\n' + dpa);
+  return currentPlatformTermsVersion();
+}
+
+/**
+ * Has someone at the studio accepted the current terms + DPA? Returns the
+ * version to record when they accept now.
+ */
+export async function currentPlatformTermsAcceptance(
+  tenantId: string,
+): Promise<{ version: string; accepted: boolean }> {
+  const version = currentPlatformTermsVersion();
+  for (const v of platformTermsVersionsThatCount()) {
+    if (await hasAcceptedPlatformTerms(tenantId, v)) return { version, accepted: true };
+  }
+  return { version, accepted: false };
 }
 
 export async function recordLegalAcceptance(input: {

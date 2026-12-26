@@ -66,6 +66,14 @@ describe('Platform → Billing', () => {
     expect(screen.getByRole('button', { name: 'Test connection' })).toBeEnabled();
   });
 
+  it('on the live site, once a prod-task switched charging on for a test, offers Charge now and the off switch', async () => {
+    h.devSite = false;
+    h.status = { keys_saved: true, keys_saved_at: null, charging_enabled: true };
+    renderIt();
+    expect(await screen.findByRole('button', { name: 'Charge now (testing)' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Turn monthly charging off' })).toBeEnabled();
+  });
+
   it('says when no keys are saved, and that charging is off', async () => {
     renderIt();
     expect(await screen.findByText('No keys saved yet.')).toBeInTheDocument();

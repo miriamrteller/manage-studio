@@ -7,6 +7,7 @@
  * (missing settings, timeout, no logo) the visitor gets exactly what they got before: the
  * OpalSwift icons, with the app's own script still swapping the icon after load.
  */
+import { apexRedirectUrl } from './apexRedirect';
 import { fetchStudioIcon, iconProxyResponse, lookupForHost, rewriteIconLinks, type IconEnv, type StudioIcon } from './studioIcon';
 
 interface Env extends IconEnv {
@@ -42,6 +43,9 @@ async function studioForHost(hostname: string, env: Env, ctx: Ctx): Promise<Stud
 export default {
   async fetch(request: Request, env: Env, ctx: Ctx): Promise<Response> {
     const pass = () => env.ASSETS.fetch(request);
+    // www.opalswift.com and the other reserved names are not studios: send them to the website.
+    const apex = apexRedirectUrl(request.url, env.APP_ROOT_DOMAIN);
+    if (apex) return Response.redirect(apex, request.method === 'GET' || request.method === 'HEAD' ? 301 : 308);
     if (request.method !== 'GET' && request.method !== 'HEAD') return pass();
 
     const url = new URL(request.url);

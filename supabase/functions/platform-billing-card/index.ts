@@ -3,7 +3,7 @@ import { createServiceClient, requireAuthUser } from "../_shared/edge-runtime/su
 import { withMonitoring } from "../_shared/monitoring.ts";
 import { startPlatformCardSetup } from "../_shared/payments/takbull/platform-billing.ts";
 import { startPlatformCardCheck } from "../_shared/payments/takbull/platform-card-check.ts";
-import { tenantBaseUrlFor } from "../_shared/tenant-url.ts";
+import { tenantReturnUrlFor } from "../_shared/tenant-url.ts";
 import {
   acceptSetupOffer,
   buyHelpPartsLater,
@@ -88,14 +88,14 @@ Deno.serve(withMonitoring("platform-billing-card", async (req) => {
     return jsonResponse({ ok: false, code: answer.code, message: msg }, answer.code === "declined" ? 402 : 409);
   }
   if (body.action === "change_card") {
-    const check = await startPlatformCardCheck(service, { tenantId, returnBaseUrl: await tenantBaseUrlFor(service, tenantId) });
+    const check = await startPlatformCardCheck(service, { tenantId, returnBaseUrl: await tenantReturnUrlFor(service, tenantId, req.headers.get("origin")) });
     if (check.ok) return jsonResponse({ ok: true, url: check.url, amount_agorot: check.amountAgorot });
     const status = check.code === "no_plan" ? 409 : check.code === "not_set_up" ? 400 : 502;
     return jsonResponse({ ok: false, code: check.code, message: check.message ?? null }, status);
   }
   const result = await startPlatformCardSetup(service, {
     tenantId,
-    returnBaseUrl: await tenantBaseUrlFor(service, tenantId),
+    returnBaseUrl: await tenantReturnUrlFor(service, tenantId, req.headers.get("origin")),
     interval,
     withSetup: SETUP_FOR_SALE && body.with_setup === true,
     helpParts: SETUP_FOR_SALE ? parseHelpParts(body.help_parts) : [],
