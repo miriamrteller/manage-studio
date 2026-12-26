@@ -276,7 +276,7 @@ export function NavDrawer() {
             <button
               type="button"
               onClick={() => void setLanguage(otherLanguage(language))}
-              lang={language === 'he' ? 'en' : 'he'}
+              lang={otherLanguage(language)}
               className={cn(
                 'w-full rounded-[var(--radius-button)] border border-[var(--nav-border)] px-3 py-1 text-sm text-[var(--nav-text)] transition-colors hover:bg-[var(--nav-hover)]',
                 'focus-visible:outline-2 focus-visible:outline-[var(--nav-text)] focus-visible:outline-offset-2',
