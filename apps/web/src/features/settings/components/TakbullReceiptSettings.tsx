@@ -247,7 +247,7 @@ function fieldClass(highlight: boolean): string {
 
 function Card({ title, children }: { title: string; children: React.ReactNode }) {
   return (
-    <div className="rounded-2xl border border-[var(--border-hairline)] bg-surface p-4">
+    <div className="rounded-2xl border border-[var(--border-hairline)] bg-card p-4">
       <h3 className="text-base font-semibold mb-1">{title}</h3>
       {children}
     </div>
