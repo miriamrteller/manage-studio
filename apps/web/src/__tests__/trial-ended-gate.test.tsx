@@ -65,6 +65,26 @@ describe('TrialEndedGate', () => {
     expect(screen.getByRole('button', { name: 'Download your data' })).toBeInTheDocument();
   });
 
+  // Bug (26 Dec 2026, lock-page-after-paying): back from paying, the lock still said "Your free
+  // trial has ended" while the payment was being confirmed, so it looked as if paying hadn't worked.
+  it('lock-page-after-paying: back from paying, says the payment is being checked, then opens by itself', async () => {
+    Object.defineProperty(window, 'location', { value: { ...window.location, search: '?plan_card=done' }, writable: true });
+    h.sub = { ...BASE, trial_ends_at: new Date(Date.now() - DAY).toISOString() };
+    renderIt();
+    expect(await screen.findByRole('heading', { name: "Thank you. We're checking your payment" })).toBeInTheDocument();
+    expect(screen.getByText(/Your studio opens by itself as soon as it's confirmed\./)).toBeInTheDocument();
+    expect(screen.queryByRole('heading', { name: 'Your free trial has ended' })).not.toBeInTheDocument();
+    h.sub = { ...h.sub, card_last4: '4242', has_subscription: true, last_payment_status: 'succeeded' };
+    expect(await screen.findByText('Admin home', {}, { timeout: 8000 })).toBeInTheDocument();
+  }, 12000);
+
+  it('lock-page-after-paying: a payment that failed shows the plan again', async () => {
+    Object.defineProperty(window, 'location', { value: { ...window.location, search: '?plan_card=done' }, writable: true });
+    h.sub = { ...BASE, trial_ends_at: new Date(Date.now() - DAY).toISOString(), last_payment_status: 'failed' };
+    renderIt();
+    expect(await screen.findByRole('heading', { name: 'Your free trial has ended' })).toBeInTheDocument();
+  });
+
   it('says new bookings are paused after the 14 extra days', async () => {
     h.sub = { ...BASE, trial_ends_at: new Date(Date.now() - 20 * DAY).toISOString() };
     renderIt();

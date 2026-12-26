@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useQuery } from '@tanstack/react-query';
 import { Button } from '@/components/ui/button';
@@ -20,21 +20,66 @@ import { PlatformPlanSection, showsPlatformPlan } from '@/features/settings/comp
  * paid for everything opens again. Studios without a trial end date never see it. While the
  * plan can't be shown (live site before prices are live), nothing is locked.
  */
+/** How long, after coming back from the payment page, the lock page keeps checking. */
+export const PAYMENT_CHECK_MS = 5 * 60_000;
+/** After this, it says the check is taking longer than usual. */
+export const PAYMENT_CHECK_SLOW_MS = 60_000;
+
+/** Back from the payment page (plan_card=done or changed in the address). */
+function backFromPayment(): boolean {
+  try {
+    const v = new URLSearchParams(window.location.search).get('plan_card');
+    return v === 'done' || v === 'changed';
+  } catch {
+    return false;
+  }
+}
+
 export function TrialEndedGate({ children }: { children: ReactNode }) {
   const tenant = useTenant();
   const devSite = isDevSite();
   const planTest = tenant?.enabled_features?.includes(FEATURES.platform.planTest) ?? false;
+  // Bug (26 Dec 2026, private live test): back from paying, the lock still said "Your free trial
+  // has ended" while the payment was being confirmed, so it looked as if paying hadn't worked.
+  const [returnedAt] = useState(() => (backFromPayment() ? Date.now() : null));
+  const [now, setNow] = useState(() => Date.now());
+  const checking = returnedAt !== null && now - returnedAt < PAYMENT_CHECK_MS;
   const sub = useQuery({
     queryKey: queryKeys.myStudioSubscription(tenant?.id),
     enabled: !!tenant?.id,
     retry: false,
     queryFn: fetchMyStudioSubscription,
   });
+  const { refetch } = sub;
+  // Every 5 seconds while checking: ask again, and move the wording on.
+  useEffect(() => {
+    if (returnedAt === null) return;
+    const id = window.setInterval(() => {
+      const t = Date.now();
+      setNow(t);
+      if (t - returnedAt < PAYMENT_CHECK_MS) void refetch();
+    }, 5000);
+    return () => window.clearInterval(id);
+  }, [returnedAt, refetch]);
   const s = sub.data;
   if (!s || !showsPlatformPlan(s, devSite, planTest)) return <>{children}</>;
   const access = trialAccess({ trialEndsAt: s.trial_ends_at, hasPlan: !!s.card_last4 });
   if (access === 'open' || access === 'trial') return <>{children}</>;
+  if (returnedAt !== null && s.last_payment_status !== 'failed') {
+    return <CheckingPayment state={checking ? (now - returnedAt < PAYMENT_CHECK_SLOW_MS ? 'checking' : 'slow') : 'not_yet'} />;
+  }
   return <TrialEndedPage trialEndsAt={s.trial_ends_at as string} closed={access === 'bookings_closed'} />;
+}
+
+/** Back from paying, while Takbull's confirmation is on its way: the studio opens by itself. */
+function CheckingPayment({ state }: { state: 'checking' | 'slow' | 'not_yet' }) {
+  const { t } = useTranslation();
+  return (
+    <main className="mx-auto max-w-2xl space-y-3 p-6" aria-labelledby="checking-payment-title">
+      <h1 id="checking-payment-title" className="text-2xl font-semibold text-foreground">{t('trial_ended.checking_title')}</h1>
+      <p role="status">{t(`trial_ended.checking_${state}`)}</p>
+    </main>
+  );
 }
 
 function TrialEndedPage({ trialEndsAt, closed }: { trialEndsAt: string; closed: boolean }) {
