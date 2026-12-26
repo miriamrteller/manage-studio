@@ -147,21 +147,27 @@ export function LegalPackPanel({ tenantId, mode, detailsHref, offerUploads }: Le
                 {t('legal.pack.no_insurance_reminder')}
               </p>
             )}
-            {missing.length > 0 && (
+            {missing.length > 0 && !detailsHref && (
+              // Right after sign-up the details can't be filled in here, so confirming waits for
+              // the studio (Settings → Legal): no tick box or Confirm button that can't be used.
+              <div className="text-sm" role="status">
+                <p className="font-medium">{t('legal.pack.confirm_later', { count: missing.length })}</p>
+                <p className="text-muted-foreground">{missing.map((f) => legalFieldLabel(f, profile, lang)).join(' · ')}</p>
+                <p>{t('legal.pack.details_missing_later')}</p>
+              </div>
+            )}
+            {missing.length > 0 && detailsHref && (
               <div className="text-sm" role="status">
                 <p className="font-medium text-amber-800">
                   {t('legal.pack.details_missing', { count: missing.length })}
                 </p>
                 <p className="text-muted-foreground">{missing.map((f) => legalFieldLabel(f, profile, lang)).join(' · ')}</p>
-                {detailsHref ? (
-                  <a href={detailsHref} className="font-medium underline">
-                    {t('legal.pack.details_missing_link')}
-                  </a>
-                ) : (
-                  <p>{t('legal.pack.details_missing_later')}</p>
-                )}
+                <a href={detailsHref} className="font-medium underline">
+                  {t('legal.pack.details_missing_link')}
+                </a>
               </div>
             )}
+            {(missing.length === 0 || detailsHref) && (<>
             <label className="flex items-start gap-2 text-sm">
               <input
                 type="checkbox"
@@ -191,6 +197,7 @@ export function LegalPackPanel({ tenantId, mode, detailsHref, offerUploads }: Le
             >
               {acknowledge.isPending ? t('legal.pack.confirming') : t('legal.pack.confirm')}
             </Button>
+            </>)}
           </div>
         )
       )}
