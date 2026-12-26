@@ -281,8 +281,23 @@
   new MutationObserver(function () { if (dlg && dlg.open) words(); })
     .observe(document.documentElement, { attributes: true, attributeFilter: ['lang'] });
 
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', addButtons);
-  else addButtons();
+  /* Only example studios that were built for this deploy get a button (scripts/build-try.mjs). */
+  var ready = {};
+  function whenBuilt(start) {
+    var ids = Object.keys(DEMOS);
+    var left = ids.length;
+    ids.forEach(function (id) {
+      fetch('/try/' + id + '/index.html', { method: 'HEAD', cache: 'no-store' })
+        .then(function (r) { ready[id] = r.ok; }, function () { ready[id] = false; })
+        .then(function () { if (--left === 0) start(); });
+    });
+  }
+  function start() {
+    Object.keys(EDITIONS).forEach(function (slug) { if (!ready[EDITIONS[slug]]) delete EDITIONS[slug]; });
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', addButtons);
+    else addButtons();
+  }
+  whenBuilt(start);
 
   window.OpalTry = { open: open, editions: EDITIONS };
 })();
