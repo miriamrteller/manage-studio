@@ -118,6 +118,31 @@ export function platformAppUrl(): string {
   return url.replace(/\/$/, "");
 }
 
+/**
+ * The tenant's own origins: its custom domain (when set) and <subdomain>.<root>. A studio
+ * with a custom domain can be signed in on either, and a sign-in on one does not carry
+ * to the other (each origin keeps its own session).
+ */
+export function tenantOrigins(tenant: TenantUrlInput): string[] {
+  const origins = new Set<string>([tenantBaseUrl(tenant)]);
+  const sub = tenant.subdomain?.trim().toLowerCase();
+  const root = appRootDomain();
+  if (sub && !root.startsWith("localhost") && !root.startsWith("127.0.0.1")) {
+    origins.add(`https://${sub}.${root}`);
+  }
+  return [...origins];
+}
+
+/**
+ * `origin` when it is one of the tenant's own origins (exact match, case-insensitive,
+ * no path), else null. Never trust a browser-supplied origin for a redirect without this.
+ */
+export function tenantOwnOrigin(tenant: TenantUrlInput, origin: string | null | undefined): string | null {
+  const clean = origin?.trim().toLowerCase().replace(/\/$/, "");
+  if (!clean) return null;
+  return tenantOrigins(tenant).find((o) => o.toLowerCase() === clean) ?? null;
+}
+
 /** Columns a caller must select for tenantBaseUrl() to work. */
 export const TENANT_URL_COLUMNS = "subdomain, custom_domain";
 

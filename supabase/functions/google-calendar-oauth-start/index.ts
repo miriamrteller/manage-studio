@@ -7,6 +7,7 @@ import { handleOptions, jsonResponse } from "../_shared/edge-runtime/cors.ts";
 import { createServiceClient, requireAuthUser } from "../_shared/edge-runtime/supabase.ts";
 import { buildAuthUrl, isGoogleMock } from "../_shared/google-calendar.ts";
 import { signGoogleOAuthState } from "../_shared/google-oauth-state.ts";
+import { TENANT_URL_COLUMNS, tenantOwnOrigin } from "../_shared/tenant-url.ts";
 import { requireFeature } from "../_shared/feature-gate.ts";
 import { withMonitoring } from "../_shared/monitoring.ts";
 
@@ -48,9 +49,21 @@ Deno.serve(withMonitoring("google-calendar-oauth-start", async (req) => {
     throw res;
   }
 
+  // Where the admin pressed Connect (the studio's custom domain or <subdomain>.<root>):
+  // Google returns to app.<root>, which then sends them back here, where they are signed in.
+  // Only one of the studio's own addresses is kept; anything else falls back to the default.
+  const { data: tenantRow } = await service
+    .from("tenants")
+    .select(TENANT_URL_COLUMNS)
+    .eq("id", tenantId)
+    .single();
+  const startOrigin = tenantRow
+    ? tenantOwnOrigin(tenantRow as { subdomain: string; custom_domain: string | null }, req.headers.get("origin"))
+    : null;
+
   let state: string;
   try {
-    state = await signGoogleOAuthState(tenantId, auth.user.id);
+    state = await signGoogleOAuthState(tenantId, auth.user.id, startOrigin);
   } catch (e) {
     console.error("[google-calendar-oauth-start] state signing failed", e);
     return jsonResponse({ error: "OAuth is not configured" }, 500);

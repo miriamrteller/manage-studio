@@ -2,7 +2,8 @@
  * Signed OAuth `state` for Google Calendar connect.
  *
  * Format: <base64url-payload>.<base64url-hmac-sig>
- * Payload: { tid, uid, exp, n } — tenant, admin user, expiry (unix s), nonce.
+ * Payload: { tid, uid, exp, n, o? } — tenant, admin user, expiry (unix s), nonce, and the
+ * studio address the admin pressed Connect on (o), so they come back where they are signed in.
  *
  * Prevents account-linking CSRF: a forged state with the victim's tenant_id
  * alone is rejected because the HMAC (and uid binding) will not match.
@@ -16,6 +17,8 @@ export interface GoogleOAuthStatePayload {
   uid: string;
   exp: number;
   n: string;
+  /** Origin the admin started from, e.g. https://creativeballet.opalswift.com. Optional. */
+  o?: string;
 }
 
 const STATE_TTL_SECONDS = 15 * 60;
@@ -44,12 +47,14 @@ function decodeB64url(s: string): Uint8Array {
 export async function signGoogleOAuthState(
   tenantId: string,
   userId: string,
+  startOrigin?: string | null,
 ): Promise<string> {
   const payload: GoogleOAuthStatePayload = {
     tid: tenantId,
     uid: userId,
     exp: Math.floor(Date.now() / 1000) + STATE_TTL_SECONDS,
     n: crypto.randomUUID(),
+    ...(startOrigin ? { o: startOrigin } : {}),
   };
   const payloadB64 = encodeB64url(
     new TextEncoder().encode(JSON.stringify(payload)),
@@ -78,7 +83,8 @@ async function readSignedState(state: string): Promise<GoogleOAuthStatePayload |
       typeof payload.tid !== "string" ||
       typeof payload.uid !== "string" ||
       typeof payload.exp !== "number" ||
-      typeof payload.n !== "string"
+      typeof payload.n !== "string" ||
+      (payload.o !== undefined && typeof payload.o !== "string")
     ) {
       return null;
     }
@@ -97,6 +103,18 @@ async function readSignedState(state: string): Promise<GoogleOAuthStatePayload |
  */
 export async function googleOAuthStateTenant(state: string): Promise<string | null> {
   return (await readSignedState(state))?.tid ?? null;
+}
+
+/**
+ * The studio and the address the admin started from, for a genuine, unexpired state.
+ * The caller must still check that the address is one of that studio's own
+ * (tenantOwnOrigin): the state is signed, but the origin came from the browser.
+ */
+export async function googleOAuthStateReturn(
+  state: string,
+): Promise<{ tid: string; origin: string | null } | null> {
+  const payload = await readSignedState(state);
+  return payload ? { tid: payload.tid, origin: payload.o ?? null } : null;
 }
 
 /**
