@@ -113,8 +113,12 @@ export function parseSetupOfferChoice(value) {
 }
 /** A new self-serve studio's free trial. */
 export const PLATFORM_TRIAL_DAYS = 14;
-/** After a trial ends without a plan, the studio's pages still take bookings for this long. */
-export const TRIAL_GRACE_DAYS = 14;
+/**
+ * After a trial ends without a plan, the studio's pages still take bookings for this long
+ * (owner, 26 Dec 2026: 5 days, was 14). Every text says the date, never the number of days;
+ * trial-grace-one-number.test.ts checks that.
+ */
+export const TRIAL_GRACE_DAYS = 5;
 /**
  * False until OpalSwift's billing launches (with the price on the website): until then every
  * charge is the ₪1 test amount, which the Takbull sandbox allows. Flip it in the launch change.
