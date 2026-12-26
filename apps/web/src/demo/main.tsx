@@ -4,6 +4,7 @@
  */
 import { demoClient } from './demoClient';
 import { startEmbedReporting } from './embed';
+import { applyDemoAssistantWords } from './assistant';
 import { readLangParam } from '../lib/resolve-language';
 import { RELEASES } from '../features/whats-new/releases';
 import { markSeen } from '../features/whats-new/seen';
@@ -59,6 +60,8 @@ if (askedLanguage) {
 for (const userId of [ADMIN_USER_ID, CLIENT_USER_ID]) markSeen(userId, RELEASES.map((r) => r.id));
 
 startEmbedReporting();
+// Ask OpalSwift says its answers are examples, with no AI (demo/assistant.ts).
+applyDemoAssistantWords();
 
 ReactDOM.createRoot(rootElement).render(
   <React.StrictMode>

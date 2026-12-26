@@ -9,14 +9,7 @@
 import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { join, relative } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { baseRpcs } from './rpcs';
-import { extraFunctions, extraRpcs } from './extensions';
-import { danceFunctions, danceRpcs } from './dance';
-import { leadFunctions, leadRpcs } from './leads';
-import { setupFunctions, setupRpcs } from './setup';
-import { baseFunctions } from './functions';
-import { owedFunctions } from './owed';
-import { scheduleRpcs } from './schedule';
+import { DEMO_FUNCTIONS, DEMO_RPCS } from './handlers';
 import notInDemo from './not-in-demo.json';
 
 const SRC = join(__dirname, '..');
@@ -43,10 +36,8 @@ function calledNames(): { rpcs: Map<string, string>; functions: Map<string, stri
   return { rpcs, functions };
 }
 
-const demoRpcs = new Set(Object.keys({ ...baseRpcs, ...extraRpcs, ...danceRpcs, ...leadRpcs, ...setupRpcs, ...scheduleRpcs }));
-const demoFunctions = new Set(
-  Object.keys({ ...baseFunctions, ...extraFunctions, ...danceFunctions, ...leadFunctions, ...setupFunctions, ...owedFunctions }),
-);
+const demoRpcs = new Set(Object.keys(DEMO_RPCS));
+const demoFunctions = new Set(Object.keys(DEMO_FUNCTIONS));
 const listed = {
   rpcs: new Set(Object.values(notInDemo.rpcs).flat() as string[]),
   functions: new Set(Object.values(notInDemo.functions).flat() as string[]),
