@@ -11,6 +11,7 @@
  */
 import { studioFaviconUrl, studioTabTitle } from '../src/lib/studioFavicon';
 import { parseLogoTone } from '../src/lib/theme/logoTone';
+import { RESERVED_SUBDOMAINS } from '../src/lib/reservedSubdomains';
 
 export interface IconEnv {
   /** Public project URL (the same value the browser bundle uses). */
@@ -23,8 +24,8 @@ export interface IconEnv {
 
 export type HostLookup = { kind: 'subdomain'; subdomain: string } | { kind: 'host'; host: string };
 
-/** Same list as the app (src/lib/resolveTenantSubdomain.ts): these names never identify a studio. */
-const RESERVED = new Set(['www', 'app', 'api', 'admin', 'auth', 'mail', 'static', 'assets', 'cdn', 'localhost']);
+/** The app's own list (src/lib/resolveTenantSubdomain.ts): these names never identify a studio. */
+const RESERVED = RESERVED_SUBDOMAINS;
 
 /** How to find the studio for this host, or null when the host is not a studio's (OpalSwift's own). */
 export function lookupForHost(hostname: string, rootDomain: string | undefined): HostLookup | null {
