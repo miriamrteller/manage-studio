@@ -8,6 +8,12 @@
 import { describe, it, expect, beforeEach, vi } from 'vitest';
 import { makeFakeSupabase } from '../test/fakeSupabase';
 import { MockTakbullApi } from '../../../../supabase/functions/_shared/payments/takbull/mock';
+import { helpPartsChargeAgorot, setupChargeAgorot, setupOfferChargeAgorot } from '@shared/platformPlan';
+
+// Amounts follow PLATFORM_PRICES_LIVE (₪1 test amounts before launch, the real prices after).
+const OFFER = setupOfferChargeAgorot();
+const SETUP_LATER = setupChargeAgorot({ paidForHelpAgorot: 0 });
+const TWO_PARTS = helpPartsChargeAgorot(['cards', 'data']);
 import {
   acceptSetupOffer,
   buyHelpPartsLater,
@@ -121,16 +127,16 @@ describe('answering the offer', () => {
     expect(s.events).toEqual([{ type: 'accepted', tenantId: TENANT }]);
   });
 
-  it('Pay charges ₪1 while prices are not live, once, and OpalSwift is told to arrange the session', async () => {
+  it('Pay charges the offer price once, and OpalSwift is told to arrange the session', async () => {
     const s = seed({ status: 'accepted' });
     expect(await paySetupOffer(s.client as never, TENANT, 'full', s.deps)).toEqual({ ok: true, status: 'paid' });
     expect(s.deps.api.tokenCharges).toHaveLength(1);
-    expect(s.deps.api.tokenCharges[0].OrderTotalSum).toBe(1);
+    expect(s.deps.api.tokenCharges[0].OrderTotalSum).toBe(OFFER / 100);
     expect(s.deps.api.tokenCharges[0].order_reference).toBe('so_offer-1');
     expect(s.deps.api.tokenCharges[0].CreditCard.CardExternalToken).toBe('tok-1');
     expect(s.offer()).toMatchObject({ status: 'paid', charge_status: 'succeeded' });
     expect(s.db.tables.studio_subscriptions[0].setup_included).toBe(true);
-    expect(s.events).toEqual([{ type: 'paid', tenantId: TENANT, amountAgorot: 100, choice: 'full' }]);
+    expect(s.events).toEqual([{ type: 'paid', tenantId: TENANT, amountAgorot: OFFER, choice: 'full' }]);
     expect(await paySetupOffer(s.client as never, TENANT, 'full', s.deps)).toEqual({ ok: true, status: 'paid' });
     expect(s.deps.api.tokenCharges).toHaveLength(1);
   });
@@ -142,12 +148,12 @@ describe('answering the offer', () => {
     expect(s.deps.api.tokenCharges).toHaveLength(0);
     expect(await paySetupOffer(s.client as never, TENANT, 'cards', s.deps)).toEqual({ ok: true, status: 'paid' });
     expect(s.deps.api.tokenCharges).toHaveLength(1);
-    expect(s.deps.api.tokenCharges[0].OrderTotalSum).toBe(1);
+    expect(s.deps.api.tokenCharges[0].OrderTotalSum).toBe(OFFER / 100);
     expect(s.deps.api.tokenCharges[0].Products![0].ProductName).toContain('card payments');
     expect(s.offer()).toMatchObject({ status: 'paid', chosen_part: 'cards' });
     expect(s.db.tables.studio_subscriptions[0].setup_included).toBe(false);
     expect(s.rpc).toHaveBeenCalledWith('add_studio_help_parts', { p_tenant_id: TENANT, p_parts: ['cards'] });
-    expect(s.events).toEqual([{ type: 'paid', tenantId: TENANT, amountAgorot: 100, choice: 'cards' }]);
+    expect(s.events).toEqual([{ type: 'paid', tenantId: TENANT, amountAgorot: OFFER, choice: 'cards' }]);
     expect(ownerSetupEmail(s.events[0], 'Lens').text).toContain('help with card payments');
   });
 
@@ -237,7 +243,7 @@ describe('set-up bought later', () => {
     expect(await buySetupLater(s.client as never, TENANT, s.deps)).toEqual({ ok: true, status: 'paid' });
     expect(s.deps.api.tokenCharges[0].order_reference).toMatch(/^sp_/);
     expect(s.db.tables.studio_subscriptions[0].setup_included).toBe(true);
-    expect(s.events).toEqual([{ type: 'setup_bought_later', tenantId: TENANT, amountAgorot: 100 }]);
+    expect(s.events).toEqual([{ type: 'setup_bought_later', tenantId: TENANT, amountAgorot: SETUP_LATER }]);
     expect(await buySetupLater(s.client as never, TENANT, s.deps)).toEqual({ ok: false, code: 'already_included' });
     expect(s.deps.api.tokenCharges).toHaveLength(1);
   });
@@ -252,17 +258,17 @@ describe('set-up bought later', () => {
 });
 
 describe('help with one part bought later', () => {
-  it('charges ₪1 a part while prices are not live, one receipt line a part, and tells OpalSwift', async () => {
+  it('charges the part price for each part, one receipt line a part, and tells OpalSwift', async () => {
     const s = seed(null);
     expect(await buyHelpPartsLater(s.client as never, TENANT, ['data', 'cards', 'nope'], s.deps)).toEqual({ ok: true, status: 'paid' });
     const charge = s.deps.api.tokenCharges[0];
     expect(charge.order_reference).toMatch(/^hp_/);
-    expect(charge.OrderTotalSum).toBe(2);
+    expect(charge.OrderTotalSum).toBe(TWO_PARTS / 100);
     expect(charge.Products?.map((p) => p.ProductName)).toEqual([
       'Help with one part: card payments (30 minutes)',
       'Help with one part: moving data in (30 minutes)',
     ]);
-    expect(s.db.tables.platform_help_purchases[0]).toMatchObject({ parts: ['cards', 'data'], amount_agorot: 200, status: 'succeeded' });
+    expect(s.db.tables.platform_help_purchases[0]).toMatchObject({ parts: ['cards', 'data'], amount_agorot: TWO_PARTS, status: 'succeeded' });
     expect(s.rpc).toHaveBeenCalledWith('add_studio_help_parts', { p_tenant_id: TENANT, p_parts: ['cards', 'data'] });
     expect(s.events).toEqual([{ type: 'help_paid', tenantId: TENANT, parts: ['cards', 'data'], later: true }]);
     // A part never counts as a paid set-up.

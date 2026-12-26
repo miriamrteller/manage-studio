@@ -4,6 +4,7 @@
  */
 import { describe, it, expect, beforeEach, vi } from 'vitest';
 import { makeFakeSupabase } from '../test/fakeSupabase';
+import { planPaymentAgorot } from '@shared/platformPlan';
 import { renewalReminderEmail, runRenewalReminders, type RenewalDue } from '../../../../supabase/functions/_shared/payments/takbull/platform-renewal-reminder';
 
 const NOW = new Date('2027-03-01T08:00:00Z');
@@ -26,7 +27,7 @@ describe('yearly renewal reminder', () => {
       { tenant_id: 'later', ...YEAR, next_charge_on: '2027-03-16' },
     ]);
     expect(await r.go()).toEqual({ sent: 1 });
-    expect(r.sent).toEqual([{ tenantId: 'a', renewsOn: '2027-03-15', amountAgorot: 100, last4: '4242' }]);
+    expect(r.sent).toEqual([{ tenantId: 'a', renewsOn: '2027-03-15', amountAgorot: planPaymentAgorot('year'), last4: '4242' }]);
     expect(r.fake.db.tables.studio_subscriptions[0].renewal_reminder_for).toBe('2027-03-15');
     expect(await r.go()).toEqual({ sent: 0 });
   });

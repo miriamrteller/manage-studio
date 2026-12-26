@@ -60,16 +60,14 @@ beforeEach(async () => {
 afterEach(cleanup);
 
 describe('who sees the plan section', () => {
-  it('never shows on the live site before prices are live (the studios OpalSwift set up keep what they have)', () => {
-    expect(showsPlatformPlan({ ...EMPTY, trial_ends_at: '2027-01-01T00:00:00Z' } as MyStudioSubscription, false)).toBe(false);
+  it('on the live site, only studios with a trial end or a plan (the studios OpalSwift set up keep what they have)', () => {
+    expect(showsPlatformPlan({ ...EMPTY, trial_ends_at: '2027-01-01T00:00:00Z' } as MyStudioSubscription, false)).toBe(true);
+    expect(showsPlatformPlan({ ...EMPTY, has_subscription: true } as MyStudioSubscription, false)).toBe(true);
+    expect(showsPlatformPlan(EMPTY as MyStudioSubscription, false)).toBe(false);
     expect(showsPlatformPlan(EMPTY as MyStudioSubscription, true)).toBe(true);
   });
 
-  it('shows on the live site before launch only for a test studio the platform owner switched on', () => {
-    const trial = { ...EMPTY, trial_ends_at: '2027-01-01T00:00:00Z' } as MyStudioSubscription;
-    expect(showsPlatformPlan(trial, false, true)).toBe(true);
-    expect(showsPlatformPlan(trial, false, false)).toBe(false);
-    // Still needs a trial end or a plan, like every studio once prices are live.
+  it('the plan-test switch never shows it to a studio with neither a trial end nor a plan', () => {
     expect(showsPlatformPlan(EMPTY as MyStudioSubscription, false, true)).toBe(false);
   });
 });
@@ -95,11 +93,11 @@ describe('choosing a plan', () => {
     expect(screen.getByText('Renews every month until you cancel.')).toBeInTheDocument();
   });
 
-  it('pays exactly what was chosen (test amounts on dev)', async () => {
+  it('pays exactly what was chosen', async () => {
     renderIt();
     fireEvent.click(await screen.findByRole('button', { name: 'Monthly' }));
     fireEvent.click(screen.getByRole('radio', { name: /390 once/ }));
-    fireEvent.click(screen.getByRole('button', { name: /^Pay .*2/ }));
+    fireEvent.click(screen.getByRole('button', { name: /^Pay ₪619(\.00)?$/ }));
     await waitFor(() => expect(h.assign).toHaveBeenCalledWith('https://pay.example/PaymentGateway?orderUniqId=u1'));
     expect(h.invoke).toHaveBeenCalledWith('platform-billing-card', { body: { interval: 'month', with_setup: true, help_parts: [] } });
   });
@@ -112,11 +110,11 @@ describe('choosing a plan', () => {
     expect(screen.getByText("You'll never pay more than ₪390 in total.")).toBeInTheDocument();
     expect(screen.getByText(/Pick the parts you want/)).toBeInTheDocument();
     fireEvent.click(screen.getByRole('checkbox', { name: /^Card payments/ }));
-    expect(screen.getByRole('button', { name: /^Pay ₪2(\.00)?$/ })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /^Pay ₪2,537(\.00)?$/ })).toBeInTheDocument();
     expect(screen.queryByText(/Full set-up covers all three/)).not.toBeInTheDocument();
     fireEvent.click(screen.getByRole('checkbox', { name: /^Moving data in/ }));
     expect(screen.getByText(/Two or more parts\? Full set-up covers all three for ₪390/)).toBeInTheDocument();
-    fireEvent.click(screen.getByRole('button', { name: /^Pay ₪3(\.00)?$/ }));
+    fireEvent.click(screen.getByRole('button', { name: /^Pay ₪2,686(\.00)?$/ }));
     await waitFor(() => expect(h.invoke).toHaveBeenCalledWith('platform-billing-card', {
       body: { interval: 'year', with_setup: false, help_parts: ['cards', 'data'] },
     }));
@@ -192,7 +190,7 @@ describe('adding set-up later', () => {
     h.sub = { ...PAID };
     h.invoke.mockResolvedValue({ data: { ok: true, status: 'paid' }, error: null });
     renderIt();
-    const button = await screen.findByRole('button', { name: /^Add set-up and pay ₪1(\.00)? with card •••• 4242$/ });
+    const button = await screen.findByRole('button', { name: /^Add set-up and pay ₪390(\.00)? with card •••• 4242$/ });
     expect(screen.getByText(/1-hour live session where we import your client list together/)).toBeInTheDocument();
     fireEvent.click(button);
     await waitFor(() => expect(h.invoke).toHaveBeenCalledWith('platform-billing-card', { body: { action: 'buy_setup' } }));
@@ -204,7 +202,7 @@ describe('adding set-up later', () => {
   });
 
   it('help parts can be added later too, only the ones not yet paid for', async () => {
-    h.sub = { ...PAID, help_parts: ['cards'] };
+    h.sub = { ...PAID, help_parts: ['cards'], help_paid_agorot: 14_900 };
     h.invoke.mockResolvedValue({ data: { ok: true, status: 'paid' }, error: null });
     renderIt();
     expect(await screen.findByText(/^Help booked: Card payments\./)).toBeInTheDocument();
@@ -214,8 +212,8 @@ describe('adding set-up later', () => {
     expect(screen.getByText('A 30-minute video session where we do that part with you. Not refunded after the session.')).toBeInTheDocument();
     expect(screen.getByText("You'll never pay more than ₪390 in total.")).toBeInTheDocument();
     fireEvent.click(screen.getByRole('checkbox', { name: /^What you offer and prices/ }));
-    expect(screen.getByText(/Full set-up covers all three: ₪1(\.00)? more\./)).toBeInTheDocument();
-    fireEvent.click(screen.getByRole('button', { name: /^Pay ₪1(\.00)? with card •••• 4242$/ }));
+    expect(screen.getByText(/Full set-up covers all three: ₪241(\.00)? more\./)).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: /^Pay ₪149(\.00)? with card •••• 4242$/ }));
     await waitFor(() => expect(h.invoke).toHaveBeenCalledWith('platform-billing-card', { body: { action: 'buy_help', help_parts: ['offer'] } }));
   });
 
