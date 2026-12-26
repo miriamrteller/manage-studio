@@ -24,8 +24,10 @@ import { currentPlatformTermsAcceptance, platformTermsVersion } from '@/legal/ac
 import {
   PLATFORM_TERMS_IMPORTANT_CHANGES,
   currentPlatformTermsVersion,
+  platformTermsFor,
   platformTermsVersionsThatCount,
 } from '@shared/legal/platform-terms-changes';
+import { studioDate } from '@shared/studioTime';
 
 beforeEach(() => {
   h.accepted = new Set();
@@ -53,10 +55,10 @@ describe('terms are accepted again only after an important change', () => {
     const start = PLATFORM_TERMS_IMPORTANT_CHANGES.slice(0, 1);
     expect(currentPlatformTermsVersion(start)).toBe('terms-2026-12-26');
     expect(platformTermsVersionsThatCount(start)).toContain('0af1c63a-gdi');
+    expect(platformTermsFor('2026-11-01', '2026-12-26', start).versionsThatCount).toContain('0af1c63a-gdi');
     h.accepted.add('0af1c63a-gdi');
     const r = await currentPlatformTermsAcceptance('t-1');
-    // A later important change (added at the end) asks again, as it should.
-    expect(r).toEqual({ version: await platformTermsVersion(), accepted: PLATFORM_TERMS_IMPORTANT_CHANGES.length === 1 });
+    expect(r.accepted).toBe(platformTermsFor(null, studioDate()).versionsThatCount.includes('0af1c63a-gdi'));
   });
 
   it('an older acceptance does not count', async () => {

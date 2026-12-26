@@ -143,6 +143,7 @@ export const queryKeys = {
   platformBillingStatus: key('platform-billing-status'),
   platformChildPackage: key('platform-child-package'),
   platformTermsAcceptance: key('platform-terms-acceptance'),
+  platformTermsNotice: key('platform-terms-notice'),
   projectRequests: key('project-requests'),
   publicClassPlaces: key('public-class-places'),
   publicClasses: key('public_classes'),

@@ -110,6 +110,19 @@ export const APP_PAGES: Record<string, AppPage> = {
     ]
    },
    {
+    "part": "Terms change notice",
+    "en": [
+     "Our terms change on …",
+     "OpalSwift is now a paid service for new studios. You can keep using OpalSwift free for now. If that changes for your studio, we'll tell you at least 30 days be…",
+     "Read the new terms"
+    ],
+    "he": [
+     "התנאים שלנו משתנים ב-…",
+     "OpalSwift הוא עכשיו שירות בתשלום לסטודיו חדש. אתם יכולים להמשיך להשתמש ב-OpalSwift בחינם בינתיים. אם זה ישתנה אצלכם, נודיע לכם לפחות 30 יום מראש, והתוכנית בתשל…",
+     "לקריאת התנאים החדשים"
+    ]
+   },
+   {
     "part": "Card payments home card",
     "gate": "card_onboarding",
     "en": [
