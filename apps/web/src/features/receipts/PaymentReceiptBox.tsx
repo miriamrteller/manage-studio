@@ -51,6 +51,20 @@ export function PaymentReceiptBox({ paymentId, onChanged }: { paymentId: string;
     },
   });
 
+  const [openError, setOpenError] = useState(false);
+  /** Open receipt: the window opens with the press (so it isn't blocked), then gets the file's address. */
+  const openReceipt = async () => {
+    setOpenError(false);
+    const win = window.open('', '_blank');
+    const url = await PaymentReceiptService.fileUrl(paymentId).catch(() => null);
+    if (url && win) win.location.href = url;
+    else if (url) window.open(url, '_blank', 'noopener');
+    else {
+      win?.close();
+      setOpenError(true);
+    }
+  };
+
   const refresh = async () => {
     await queryClient.invalidateQueries({ queryKey: queryKeys.paymentReceipt(tenant?.id, paymentId) });
     onChanged?.();
@@ -243,25 +257,25 @@ export function PaymentReceiptBox({ paymentId, onChanged }: { paymentId: string;
                 ? t(`finance.receipt_box.sent_${box.sentVia}`, { date: when(box.sentAt) })
                 : t('finance.receipt_box.not_sent_yet')}
             </span>
-            {box.url && (
-              <>
-                {' · '}
-                <a href={box.url} target="_blank" rel="noopener noreferrer" className="text-primary underline">
-                  {t('finance.receipt_box.view')}
-                </a>
-              </>
-            )}
           </p>
+          {openError && <p className="text-muted-foreground">{t('finance.receipt_box.open_failed')}</p>}
           {!sendOpen ? (
-            <Button
+            <span className="inline-flex flex-wrap gap-2">
+              {box.canOpen && (
+                <Button type="button" variant="primary" size="sm" onClick={openReceipt}>
+                  {t('finance.receipt_box.open')}
+                </Button>
+              )}
+              <Button
               type="button"
-              variant={box.sentAt ? 'outline' : 'primary'}
+              variant={box.sentAt || box.canOpen ? 'outline' : 'primary'}
               size="sm"
               disabled={busy}
               onClick={() => setSendOpen(true)}
             >
               {box.sentAt ? t('finance.receipt_box.send_again') : t('finance.receipt_box.send')}
             </Button>
+            </span>
           ) : (
             <div className="flex flex-wrap items-center gap-2">
               {!hasEmail && emailInput(t('finance.receipt_box.client_email'))}
@@ -275,7 +289,7 @@ export function PaymentReceiptBox({ paymentId, onChanged }: { paymentId: string;
               >
                 {t('finance.receipt_box.by_email')}
               </Button>
-              {box.url && (
+              {box.canOpen && (
                 <Button
                   type="button"
                   variant="outline"

@@ -5616,6 +5616,76 @@ export type Database = {
           },
         ]
       }
+      receipt_copies_held: {
+        Row: {
+          attempts: number
+          created_at: string
+          document_number: string
+          file_path: string
+          id: string
+          message_id: string
+          reason: string
+          tenant_id: string
+        }
+        Insert: {
+          attempts?: number
+          created_at?: string
+          document_number: string
+          file_path: string
+          id?: string
+          message_id: string
+          reason: string
+          tenant_id: string
+        }
+        Update: {
+          attempts?: number
+          created_at?: string
+          document_number?: string
+          file_path?: string
+          id?: string
+          message_id?: string
+          reason?: string
+          tenant_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "receipt_copies_held_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "tenants"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      receipt_copy_addresses: {
+        Row: {
+          created_at: string
+          forward_to: string | null
+          tenant_id: string
+          token: string
+        }
+        Insert: {
+          created_at?: string
+          forward_to?: string | null
+          tenant_id: string
+          token: string
+        }
+        Update: {
+          created_at?: string
+          forward_to?: string | null
+          tenant_id?: string
+          token?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "receipt_copy_addresses_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: true
+            referencedRelation: "tenants"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       requirement_overrides: {
         Row: {
           admin_notes: string | null

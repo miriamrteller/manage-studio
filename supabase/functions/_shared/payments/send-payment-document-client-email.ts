@@ -91,7 +91,7 @@ export async function sendPaymentDocumentClientEmail(
   const { data: payment, error: paymentError } = await service
     .from("payments")
     .select(
-      "id, tenant_id, person_id, total_amount_minor, currency, external_document_id, external_document_number, issued_document_kind, invoice_url, payment_method, provider, paid_at, document_send_after_issue",
+      "id, tenant_id, person_id, total_amount_minor, currency, external_document_id, external_document_number, issued_document_kind, invoice_url, document_pdf_path, payment_method, provider, paid_at, document_send_after_issue",
     )
     .eq("id", params.paymentId)
     .eq("tenant_id", params.tenantId)
@@ -155,6 +155,21 @@ export async function sendPaymentDocumentClientEmail(
     (payment.external_document_number as string | null) ?? (payment.external_document_id as string);
   const docUrl = (payment.invoice_url as string | null) ?? "";
   const recipientName = (person?.name as string | null)?.trim() || "";
+  // Our own copy of the receipt, when we hold one (Takbull gives no link): attached, so the client
+  // has the receipt itself (receipt-copy.ts, owner 26 Dec 2026).
+  const attachments: Array<{ filename: string; contentType: string; content: Uint8Array }> = [];
+  const pdfPath = payment.document_pdf_path as string | null;
+  if (!docUrl && pdfPath) {
+    const { data: blob } = await service.storage.from("legal-documents").download(pdfPath);
+    if (blob) {
+      attachments.push({
+        filename: `${docNumber}.pdf`.replace(/[^A-Za-z0-9._-]/g, ""),
+        contentType: "application/pdf",
+        content: new Uint8Array(await blob.arrayBuffer()),
+      });
+    }
+  }
+
 
   const { subject, html } = renderClientDocumentEmail({
     language,
@@ -163,12 +178,20 @@ export async function sendPaymentDocumentClientEmail(
     amount,
     docNumber,
     docUrl,
+    attached: attachments.length > 0,
     paymentMethod: payment.payment_method as string | null,
     documentKind: documentKindOrNull(paymentDocumentWord(payment.issued_document_kind as string | null, tenant)),
   });
 
   try {
-    await sendHtmlEmail({ to: recipientEmail, from: sender.from, replyTo: sender.replyTo, subject, html });
+    await sendHtmlEmail({
+      to: recipientEmail,
+      from: sender.from,
+      replyTo: sender.replyTo,
+      subject,
+      html,
+      ...(attachments.length ? { attachments } : {}),
+    });
   } catch (err) {
     console.error("[sendPaymentDocumentClientEmail] failed:", recipientEmail, err);
     await service.from("audit_log").insert({
@@ -211,6 +234,8 @@ export interface ClientDocumentEmailInput {
   amount: string;
   docNumber: string;
   docUrl: string;
+  /** The receipt's PDF is attached to this email. */
+  attached?: boolean;
   paymentMethod: string | null;
   /**
    * What the provider issued, when we know it (paymentDocumentWord). Only affects wording;
@@ -254,7 +279,7 @@ export function renderClientDocumentEmail(input: ClientDocumentEmailInput): { su
       ${
         input.docUrl
           ? `<p><a href="${escapeHtml(input.docUrl)}">${linkText}</a></p>`
-          : `<p>${noLink}</p>`
+          : `<p>${input.attached ? t("payment_document.attached") : noLink}</p>`
       }
       <p>${escapeHtml(input.studioName)}</p>
     </div>

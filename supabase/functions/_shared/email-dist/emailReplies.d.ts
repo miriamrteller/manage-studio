@@ -22,6 +22,8 @@ import { type ProofImageType } from './paymentMethods.js';
 export declare const EMAIL_REPLY_RELEASE_ID = "email_reply_screenshots";
 export declare const REPLY_ADDRESS_PREFIX = "reply-";
 export declare const PAYMENTS_ADDRESS_PREFIX = "payments-";
+/** A studio's private address for its invoicing service's copy of every receipt (receiptCopies.ts). */
+export declare const RECEIPTS_ADDRESS_PREFIX = "receipts-";
 /** 24 characters of base32 (a-z, 2-7): 120 random bits, can't be guessed. */
 export declare const REPLY_TOKEN_PATTERN: RegExp;
 /** A new reply token from the given random bytes (24 of them). */
@@ -34,6 +36,9 @@ export type InboundAddress = {
 } | {
     kind: 'payments';
     subdomain: string;
+} | {
+    kind: 'receipts';
+    token: string;
 };
 /** Pure: what an inbound address is for, or null when it is neither kind. */
 export declare function parseInboundAddress(to: string | null | undefined): InboundAddress | null;
