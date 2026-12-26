@@ -1,7 +1,8 @@
 import { useTranslation } from 'react-i18next';
 import { Link, useLocation } from 'react-router-dom';
 import { cn } from '@/lib/utils';
-import { groupNavEntries, navHintKey, ownPageHintKey, resolveActiveTab } from './navigationConfig';
+import { useIsReleased } from '@/features/whats-new/useEarlyFeatures';
+import { basePath, groupNavEntries, navHintKey, ownPageHintKey, resolveActiveTab, SETTINGS_PATH, TIDY_MENUS_RELEASE } from './navigationConfig';
 import { useVisibleNav } from './useVisibleNav';
 
 /**
@@ -13,6 +14,7 @@ export function AreaTabs() {
   const { t } = useTranslation();
   const { pathname, search } = useLocation();
   const { sections, navLabel, entryLabel, vertical } = useVisibleNav();
+  const tidyMenus = useIsReleased()(TIDY_MENUS_RELEASE);
 
   const entries = sections.flatMap((section) => groupNavEntries(section.items)).filter((e) => e.area);
   let found: { entry: (typeof entries)[number]; activePath: string } | null = null;
@@ -31,15 +33,40 @@ export function AreaTabs() {
   const ownHintKey = ownPageHintKey(pathname, activeItem ?? null);
   const hintKey = ownHintKey ?? (activeItem ? navHintKey(activeItem, vertical) : null);
 
+  // Title first, then its line, then the tabs (owner, 26 Dec 2026), on the tab pages themselves.
+  // A page reached from a tab (one client, one shoot) keeps its own title.
+  const onTabPage = !!activeItem && !ownHintKey && basePath(activeItem.path) === pathname;
+  const ownsTitle = tidyMenus && onTabPage;
+  // The area's first tab is titled with the area's name (Finance, Settings); the others with their own.
+  const title = activeItem && activeItem === entry.items[0] ? entryLabel(entry) : activeItem ? navLabel(activeItem) : '';
+  // On a phone, All settings lists every tab in its groups, so the tab row would say it twice.
+  const overview = tidyMenus && activeItem?.path === SETTINGS_PATH && activeItem.labelKey === 'settings.tabs.overview';
+
+  const hintLine = hintKey ? <p className="mt-1 text-sm text-muted-foreground">{t(hintKey)}</p> : null;
+
   return (
     <>
+    {ownsTitle && (
+      // data-owns-title: the page's own <h1> steps aside (index.css), so the title shows once.
+      <div className="area-head mb-4" data-owns-title="">
+        <h1 className="text-2xl font-semibold text-[--text-primary]">{title}</h1>
+        {hintLine}
+      </div>
+    )}
     {/* The tabs stay in view under the header while the page scrolls (owner, 13 Dec 2026:
         "all the tabs must be made visible always"). A direct child of <main>, so it can stick
         for the whole page. */}
-    <div className="area-tabs-sticky sticky top-14 z-20 -mt-2 -mx-4 px-4 md:-mx-8 md:px-8 lg:-mx-12 lg:px-12 xl:-mx-24 xl:px-24">
+    <div
+      className={cn(
+        'area-tabs-sticky sticky top-14 z-20 -mt-2 -mx-4 px-4 md:-mx-8 md:px-8 lg:-mx-12 lg:px-12 xl:-mx-24 xl:px-24',
+        overview && 'hidden md:block',
+      )}
+    >
     <nav
       aria-label={t('nav.area_tabs', { area: entryLabel(entry) })}
-      className="flex gap-1 overflow-x-auto border-b border-border"
+      // On a phone the tabs wrap onto a second line, so every tab's whole name shows (owner,
+      // 26 Dec 2026); a wide screen keeps one row.
+      className="flex flex-wrap gap-x-1 border-b border-border md:flex-nowrap md:overflow-x-auto"
     >
       {entry.items.map((item) => {
         const active = !ownHintKey && item.path === activePath;
@@ -49,7 +76,7 @@ export function AreaTabs() {
             to={item.path}
             aria-current={active ? 'page' : undefined}
             className={cn(
-              '-mb-px shrink-0 whitespace-nowrap border-b-2 px-4 py-2 text-sm font-medium focus-visible:outline-2 outline-offset-2',
+              '-mb-px shrink-0 whitespace-nowrap border-b-2 px-3 py-2 text-sm font-medium focus-visible:outline-2 outline-offset-2 md:px-4',
               active
                 ? 'border-primary text-primary'
                 : 'border-transparent text-muted-foreground hover:text-foreground',
@@ -61,7 +88,9 @@ export function AreaTabs() {
       })}
     </nav>
     </div>
-    {hintKey ? (
+    {ownsTitle ? (
+      <div className="mb-6" aria-hidden />
+    ) : hintKey ? (
       <p className="mt-2 mb-6 text-sm text-muted-foreground">{t(hintKey)}</p>
     ) : (
       <div className="mb-6" aria-hidden />

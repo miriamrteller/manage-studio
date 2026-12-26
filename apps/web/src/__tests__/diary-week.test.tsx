@@ -108,7 +108,7 @@ describe('The Diary week', () => {
     expect(within(card).getByText('move-open')).toBeTruthy();
 
     fireEvent.click(within(week).getByText('Mini ballet'));
-    fireEvent.click(screen.getByRole('button', { name: 'Take the register' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Take attendance' }));
     expect(screen.getByText('register-open')).toBeTruthy();
 
     fireEvent.click(within(week).getByText('Dentist'));

@@ -1436,6 +1436,11 @@ dialog.modal-dialog::backdrop {
   -webkit-backdrop-filter: blur(12px) saturate(1.3);
   backdrop-filter: blur(12px) saturate(1.3);
 }
+/* Title first (owner, 26 Dec 2026): on an area's tab page the title above the tabs is the
+   page's title, so the page's own <h1> steps aside and the title shows once (AreaTabs). */
+main:has(> .area-head[data-owns-title]) > :not(.area-head) h1 {
+  display: none;
+}
 .app-footer-soft {
   background-image: var(--gradient-footer);
   border-block-start: 1px solid var(--border-card);

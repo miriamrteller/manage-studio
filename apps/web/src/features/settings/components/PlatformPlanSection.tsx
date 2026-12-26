@@ -66,6 +66,22 @@ export function showsPlatformPlan(
   return platformPlanOpen(planTest) && !!s && (!!s.trial_ends_at || !!s.has_subscription);
 }
 
+/**
+ * Whether this studio sees "Your OpalSwift plan" (the Your plan tab and menu line too). The same
+ * query as the section, so the menu and the page always agree.
+ */
+export function useShowsPlatformPlan(isStudioAdmin = true): boolean {
+  const tenant = useTenant();
+  const devSite = isDevSite();
+  const planTest = tenant?.enabled_features?.includes(FEATURES.platform.planTest) ?? false;
+  const sub = useQuery({
+    queryKey: queryKeys.myStudioSubscription(tenant?.id),
+    enabled: isStudioAdmin && !!tenant?.id && (devSite || platformPlanOpen(planTest)),
+    queryFn: fetchMyStudioSubscription,
+  });
+  return isStudioAdmin && !!tenant?.id && showsPlatformPlan(sub.data, devSite, planTest);
+}
+
 export function PlatformPlanSection() {
   const tenant = useTenant();
   const devSite = isDevSite();

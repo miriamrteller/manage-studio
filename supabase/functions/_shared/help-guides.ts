@@ -181,7 +181,7 @@ export const HELP_GUIDES: Record<Language, Record<string, HelpGuide>> = {
     },
     "teachers": {
       "title": "Add a teacher",
-      "summary": "Teachers sign in to see their classes and take the register.",
+      "summary": "Teachers sign in to see their classes and take attendance.",
       "steps": [
         "Open Classes, then Teachers, and press Add teacher.",
         "Type their name, and the email they will sign in with. Leave the email empty if they don't need to sign in.",
@@ -250,7 +250,7 @@ export const HELP_GUIDES: Record<Language, Record<string, HelpGuide>> = {
       ]
     },
     "register": {
-      "title": "Take the register",
+      "title": "Take attendance",
       "summary": "Mark who came to each class.",
       "steps": [
         "Open Classes and press Register on the class.",

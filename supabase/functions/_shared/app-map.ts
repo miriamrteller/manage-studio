@@ -16,8 +16,8 @@ export const APP_PAGES: Record<string, AppPage> = {
      "See …",
      "Your account",
      "Open your dashboard",
-     "Student Dashboard",
-     "My Account",
+     "Student dashboard",
+     "My account",
      "My bookings",
      "All …",
      "Book online",
@@ -182,7 +182,6 @@ export const APP_PAGES: Record<string, AppPage> = {
      "No season is running now. Add one under Classes › Seasons.",
      "Go to Seasons",
      "We couldn't load your home page. Please refresh the page.",
-     "Try Again",
      "Today's classes"
     ],
     "he": [
@@ -190,7 +189,6 @@ export const APP_PAGES: Record<string, AppPage> = {
      "אין כרגע עונה פעילה. מוסיפים עונה בשיעורים › עונות.",
      "מעבר לעונות",
      "לא הצלחנו לטעון את דף הבית. נסו לרענן את הדף.",
-     "לנסות שוב",
      "שיעורים היום"
     ]
    },
@@ -236,7 +234,7 @@ export const APP_PAGES: Record<string, AppPage> = {
    {
     "part": "Cash to confirm",
     "en": [
-     "Teachers noted these on the register. They don't count as paid until you record them.",
+     "Teachers noted these when taking attendance. They don't count as paid until you record them.",
      "…, … · noted by …",
      "a teacher",
      "Mark as paid",
@@ -580,7 +578,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "Time",
      "Occupancy",
      "Waitlist",
-     "Register",
+     "Attendance",
      "No classes scheduled for today"
     ],
     "he": [
@@ -687,9 +685,9 @@ export const APP_PAGES: Record<string, AppPage> = {
     "part": "Class register",
     "shared": true,
     "en": [
-     "Register: …",
+     "Attendance: …",
      "Class date",
-     "Could not load the register. Please try again.",
+     "Could not load attendance. Please try again.",
      "This class does not run on that day.",
      "No students are enrolled in this class yet.",
      "… here · … not here · … not marked",
@@ -937,7 +935,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "Blocked",
      "Move",
      "Moved. The diary shows the new time.",
-     "Take the register",
+     "Take attendance",
      "Remove this block",
      "Tap anything in the Diary to see it here.",
      "Needs you",
@@ -1186,7 +1184,6 @@ export const APP_PAGES: Record<string, AppPage> = {
      "Pay link copied",
      "Copy pay link",
      "Book another",
-     "Full name",
      "Phone (optional)",
      "Book … and send pay link",
      "Book …",
@@ -1200,7 +1197,6 @@ export const APP_PAGES: Record<string, AppPage> = {
      "הקישור לתשלום הועתק",
      "העתקת קישור לתשלום",
      "קביעת תור נוסף",
-     "שם מלא",
      "טלפון (אופציונלי)",
      "קביעת תור ל־… ושליחת קישור לתשלום",
      "קביעת תור ל־…",
@@ -1250,9 +1246,9 @@ export const APP_PAGES: Record<string, AppPage> = {
     "part": "Class register",
     "shared": true,
     "en": [
-     "Register: …",
+     "Attendance: …",
      "Class date",
-     "Could not load the register. Please try again.",
+     "Could not load attendance. Please try again.",
      "This class does not run on that day.",
      "No students are enrolled in this class yet.",
      "… here · … not here · … not marked",
@@ -1631,7 +1627,6 @@ export const APP_PAGES: Record<string, AppPage> = {
      "Later days",
      "nothing free",
      "Something went wrong while checking open times. Please try again.",
-     "Try Again",
      "No free times on these days.",
      "First free day: …",
      "There are no free times in the next two months.",
@@ -1643,7 +1638,6 @@ export const APP_PAGES: Record<string, AppPage> = {
      "ימים מאוחרים יותר",
      "אין זמנים פנויים",
      "אירעה שגיאה בבדיקת השעות הפנויות. נסו שוב.",
-     "לנסות שוב",
      "אין זמנים פנויים בימים האלה.",
      "היום הפנוי הראשון: …",
      "אין זמנים פנויים בחודשיים הקרובים.",
@@ -2333,8 +2327,8 @@ export const APP_PAGES: Record<string, AppPage> = {
      "Season",
      "No … yet",
      "Add your first … to make it available for enrolment.",
-     "Register",
-     "Class Name",
+     "Attendance",
+     "Class name",
      "Ages",
      "Time",
      "Capacity",
@@ -2342,7 +2336,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "Showing … of …",
      "Edit …",
      "Delete this …",
-     "Confirm Delete",
+     "Confirm delete",
      "Are you sure you want to delete the class \"…\"?"
     ],
     "he": [
@@ -2382,8 +2376,8 @@ export const APP_PAGES: Record<string, AppPage> = {
      "Something went wrong. Please try again.",
      "Created successfully.",
      "Updated successfully.",
-     "Day of Week",
-     "Start Time",
+     "Day of week",
+     "Start time",
      "Amount families pay",
      "Charged at checkout as entered. VAT is calculated on the tax document your payment provider issues at checkout.",
      "Details we filled in for you",
@@ -2391,17 +2385,17 @@ export const APP_PAGES: Record<string, AppPage> = {
      "e.g. Studio B, 12 Rothschild Blvd, Tel Aviv",
      "Optional",
      "Teacher",
-     "Max Capacity",
-     "End Time",
-     "Minimum Age",
+     "Max capacity",
+     "End time",
+     "Minimum age",
      "Leave blank if no limit",
-     "Maximum Age",
+     "Maximum age",
      "Price per class (term pricing)",
      "Leave empty for a monthly price",
      "Early enrolment price per class",
      "Lowest price per class, after all discounts",
      "Leave empty for no lowest price",
-     "Billing Frequency",
+     "Billing frequency",
      "One-time",
      "Monthly",
      "Full",
@@ -2550,9 +2544,9 @@ export const APP_PAGES: Record<string, AppPage> = {
     "part": "Class register",
     "shared": true,
     "en": [
-     "Register: …",
+     "Attendance: …",
      "Class date",
-     "Could not load the register. Please try again.",
+     "Could not load attendance. Please try again.",
      "This class does not run on that day.",
      "No students are enrolled in this class yet.",
      "… here · … not here · … not marked",
@@ -2819,11 +2813,11 @@ export const APP_PAGES: Record<string, AppPage> = {
      "Search",
      "No … yet",
      "Add levels to organise classes by skill or grade.",
-     "Level Name",
-     "Display Order",
+     "Level name",
+     "Display order",
      "Showing … of …",
      "Edit …",
-     "Confirm Delete",
+     "Confirm delete",
      "Are you sure you want to delete the level \"…\"?"
     ],
     "he": [
@@ -2864,12 +2858,12 @@ export const APP_PAGES: Record<string, AppPage> = {
      "Search",
      "No … yet",
      "Add a season before scheduling classes and enrolments.",
-     "Season Name",
-     "Start Date",
-     "End Date",
+     "Season name",
+     "Start date",
+     "End date",
      "Showing … of …",
      "Edit …",
-     "Confirm Delete",
+     "Confirm delete",
      "Are you sure you want to delete the season \"…\"?"
     ],
     "he": [
@@ -2918,7 +2912,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "Teachers see only their own classes",
      "On (the default): each teacher sees only the classes they teach. Off: every teacher sees all the studio's classes and can take any register, which helps with c…",
      "They sign in with this email. Leave it empty if they don't need to sign in.",
-     "Hi …, you can now sign in to … to see your classes and take the register: … (sign in with …)",
+     "Hi …, you can now sign in to … to see your classes and take attendance: … (sign in with …)",
      "Send them this link. They sign in with … and get a code by email.",
      "Copy link",
      "Link copied",
@@ -2926,7 +2920,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "Not signed in yet",
      "No email, so no sign-in",
      "Teachers",
-     "Add the people who teach at your studio. A teacher signs in with the email you enter here and sees the classes and the register.",
+     "Add the people who teach at your studio. A teacher signs in with the email you enter here and sees their classes and takes attendance.",
      "Add teacher",
      "No teachers yet",
      "Add a teacher, then choose them on a class.",
@@ -3119,7 +3113,7 @@ export const APP_PAGES: Record<string, AppPage> = {
     "en": [
      "Inactive",
      "Archived",
-     "Billing Accounts",
+     "Billing accounts",
      "Manage payment accounts and link students.",
      "Billing accounts are created automatically for the payer when a student enrols.",
      "Search by account holder or email",
@@ -3127,7 +3121,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "Something went wrong on our side. Try again in a minute.",
      "No billing accounts yet",
      "Create a billing account to link students and track payments.",
-     "Account Holder Name",
+     "Account holder name",
      "Business name (for invoices)",
      "Unnamed payer",
      "View"
@@ -3177,7 +3171,7 @@ export const APP_PAGES: Record<string, AppPage> = {
    {
     "part": "Billing account edit form",
     "en": [
-     "Edit Billing Account",
+     "Edit billing account",
      "Only when the payer wants invoices in a business name. Leave empty for private payers."
     ],
     "he": [
@@ -4358,7 +4352,7 @@ export const APP_PAGES: Record<string, AppPage> = {
    {
     "part": "Cash to confirm",
     "en": [
-     "Teachers noted these on the register. They don't count as paid until you record them.",
+     "Teachers noted these when taking attendance. They don't count as paid until you record them.",
      "…, … · noted by …",
      "a teacher",
      "Mark as paid",
@@ -6201,22 +6195,22 @@ export const APP_PAGES: Record<string, AppPage> = {
      "Open full page",
      "Something went wrong on our side. Try again in a minute.",
      "Actions for this client",
-     "Student Details",
-     "Emergency Contact Name",
+     "Student details",
+     "Emergency contact name",
      "Projects",
      "New project",
      "Enrolments",
      "Enrol in class",
      "No enrolments found",
      "The whole term is paid.",
-     "Parent / Guardian",
+     "Parent / guardian",
      "Open family",
      "No family record linked",
-     "Primary Contact Name",
-     "Contact Phone",
-     "Contact Email",
-     "Guardians & Members",
-     "Notification Preferences",
+     "Primary contact name",
+     "Contact phone",
+     "Contact email",
+     "Guardians & members",
+     "Notification preferences",
      "No notification preferences set",
      "Preferred channel",
      "Opted in",
@@ -6585,7 +6579,7 @@ export const APP_PAGES: Record<string, AppPage> = {
     "part": "Age review admin panel",
     "en": [
      "Age review request",
-     "Date of Birth",
+     "Date of birth",
      "Ages",
      "Tell us why this student should be considered",
      "Approve",
@@ -6885,7 +6879,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "This client has payments, orders or signed forms, so the record is kept. You can set them to Inactive instead.",
      "Everyone else in their family account is deleted too.",
      "Their projects and bookings are deleted too.",
-     "Set to Inactive",
+     "Set to inactive",
      "Delete for good"
     ],
     "he": [
@@ -7414,8 +7408,8 @@ export const APP_PAGES: Record<string, AppPage> = {
     "part": "Person form fields",
     "en": [
      "Emergency contact information is always required.",
-     "Emergency Contact Phone",
-     "Medical Notes",
+     "Emergency contact phone",
+     "Medical notes",
      "Allergies",
      "Inactive",
      "Withdrawn",
@@ -7943,7 +7937,6 @@ export const APP_PAGES: Record<string, AppPage> = {
      "Secure card payment page",
      "Pay by card",
      "Waiting for payment confirmation… this can take a few seconds.",
-     "Try again",
      "We haven't received confirmation yet. If you've paid, wait a moment and try again."
     ],
     "he": [
@@ -7952,7 +7945,6 @@ export const APP_PAGES: Record<string, AppPage> = {
      "עמוד תשלום מאובטח בכרטיס",
      "תשלום בכרטיס",
      "ממתינים לאישור התשלום… זה יכול לקחת כמה שניות.",
-     "לנסות שוב",
      "עדיין לא קיבלנו אישור. אם כבר שילמתם, חכו רגע ונסו שוב."
     ]
    },
@@ -8045,11 +8037,11 @@ export const APP_PAGES: Record<string, AppPage> = {
      "Search by family name, contact, or email",
      "No families yet",
      "Families are created automatically when a student enrols through the enrolment flow.",
-     "Enrol a Student",
-     "Family Name",
-     "Primary Contact Name",
-     "Contact Email",
-     "Contact Phone",
+     "Enrol a student",
+     "Family name",
+     "Primary contact name",
+     "Contact email",
+     "Contact phone",
      "Unnamed family",
      "View",
      "Showing … of …"
@@ -8075,10 +8067,10 @@ export const APP_PAGES: Record<string, AppPage> = {
      "We couldn't find that.",
      "Family contact details and linked members",
      "Email this family",
-     "Contact Information",
-     "Linked Students",
+     "Contact information",
+     "Linked students",
      "No students linked to this family.",
-     "Guardians & Members",
+     "Guardians & members",
      "No guardian records found.",
      "Family records cannot be deleted. To have a family's details removed, contact support."
     ],
@@ -8224,7 +8216,7 @@ export const APP_PAGES: Record<string, AppPage> = {
    {
     "part": "Billing account edit form",
     "en": [
-     "Edit Billing Account",
+     "Edit billing account",
      "Only when the payer wants invoices in a business name. Leave empty for private payers."
     ],
     "he": [
@@ -9936,7 +9928,7 @@ export const APP_PAGES: Record<string, AppPage> = {
    }
   ]
  },
- "/admin/settings": {
+ "/admin/settings?tab=branding": {
   "kind": "admin",
   "parts": [
    {
@@ -10952,6 +10944,122 @@ export const APP_PAGES: Record<string, AppPage> = {
      "פותח וואטסאפ עם הודעה על הבקשה שלך. אפשר לקרוא ולשנות אותה לפני השליחה.",
      "UPay אישרו אותי: להפעיל אשראי",
      "מוסיף תשלום באשראי לדפי התשלום של הלקוחות."
+    ]
+   }
+  ]
+ },
+ "/admin/settings?tab=plan": {
+  "kind": "admin",
+  "parts": [
+   {
+    "part": "Platform plan section",
+    "gate": "platform_plan",
+    "en": [
+     "Your OpalSwift plan",
+     "What you pay OpalSwift for using it. Your clients' payments are set up below.",
+     "This period is already paid.",
+     "Paying for OpalSwift plans isn't set up on this site yet.",
+     "Couldn't open the payment page. Try again.",
+     "You left the payment page without paying.",
+     "The payment didn't go through. You can try again.",
+     "Free trial until ….",
+     "How often to pay",
+     "… a month",
+     "… billed once a year",
+     "Billed every month",
+     "Test payments of ₪1 only, until prices go live.",
+     "If you cancel, the plan runs to the end of the paid year, with no refund for the rest.",
+     "Set-up included: we'll email you to book your session.",
+     "Cancelled. Your plan runs until … and won't renew.",
+     "Next payment: … on ….",
+     "Switching to yearly from your next payment on …: … a year.",
+     "Switch to yearly: … a month, billed as … once a year, from your next payment on ….",
+     "Keep monthly",
+     "Switch to yearly",
+     "Card: •••• … …",
+     "Checking your new card. It replaces the old one once the check goes through, and the ₪1 is refunded straight away.",
+     "To change the card, we'll charge the new card ₪1 to check it and refund it straight away. Your current card stays in use until the new one is saved.",
+     "Change card",
+     "Keep my plan",
+     "Cancel plan"
+    ],
+    "he": [
+     "המנוי שלך ב-OpalSwift",
+     "מה שאתם משלמים ל-OpalSwift על השימוש. התשלומים של הלקוחות שלכם מוגדרים בהמשך.",
+     "התקופה הזו כבר שולמה.",
+     "התשלום על מנויי OpalSwift עדיין לא מוגדר באתר הזה.",
+     "לא הצלחנו לפתוח את דף התשלום. כדאי לנסות שוב.",
+     "יצאתם מדף התשלום בלי לשלם.",
+     "התשלום לא עבר. אפשר לנסות שוב.",
+     "תקופת ניסיון חינם עד ….",
+     "כל כמה זמן משלמים",
+     "… לחודש",
+     "… בתשלום אחד לשנה",
+     "בתשלום כל חודש",
+     "תשלומי בדיקה של ₪1 בלבד, עד שהמחירים יעלו לאוויר.",
+     "אם תבטלו, המנוי ממשיך עד סוף השנה ששולמה, בלי החזר על היתרה.",
+     "כולל הקמה: נשלח לכם מייל לקביעת הפגישה.",
+     "המנוי בוטל. הוא פעיל עד … ולא יתחדש.",
+     "התשלום הבא: … ב-….",
+     "עוברים למנוי שנתי מהתשלום הבא ב-…: … לשנה.",
+     "מעבר למנוי שנתי: … לחודש, … בתשלום אחד לשנה, מהתשלום הבא ב-….",
+     "להישאר במנוי חודשי",
+     "מעבר למנוי שנתי",
+     "כרטיס: •••• … …",
+     "בודקים את הכרטיס החדש. הוא יחליף את הישן כשהבדיקה תעבור, וה-₪1 יוחזר מיד.",
+     "כדי להחליף כרטיס, נחייב את הכרטיס החדש ב-₪1 לבדיקה ונחזיר את הסכום מיד. הכרטיס הנוכחי נשאר בשימוש עד שהחדש נשמר.",
+     "החלפת כרטיס",
+     "השארת המנוי",
+     "ביטול המנוי"
+    ]
+   },
+   {
+    "part": "Platform plan section",
+    "gate": "setup_for_sale",
+    "en": [
+     "The card was declined. Nothing was charged. You can try again.",
+     "Add set-up: … once, for a 1-hour live session where we import your client list together and show you how to apply for card payments, plus 30 days of email supp…",
+     "You have a set-up offer waiting.",
+     "See the offer",
+     "We couldn't confirm the payment. You won't be charged twice. We'll check it and email you.",
+     "Add set-up and pay … with card •••• …"
+    ],
+    "he": [
+     "הכרטיס נדחה. לא חויבתם. אפשר לנסות שוב.",
+     "הוספת הקמה: … חד-פעמי, לפגישה חיה של שעה שבה נייבא יחד את רשימת הלקוחות ונראה איך מגישים בקשה לסליקת אשראי, ועוד 30 ימי תמיכה במייל (תשובה תוך 2 ימי עבודה). לא…",
+     "מחכה לכם הצעת הקמה.",
+     "להצעה",
+     "לא הצלחנו לאשר את התשלום. לא תחויבו פעמיים. נבדוק ונשלח לכם מייל.",
+     "להוסיף הקמה ולשלם … בכרטיס •••• …"
+    ]
+   },
+   {
+    "part": "Platform help choice",
+    "shared": true,
+    "gate": "setup_for_sale",
+    "en": [
+     "No help for now",
+     "Help with one part: … a part",
+     "Help getting started",
+     "A 30-minute video session where we do that part with you. Not refunded after the session.",
+     "You'll never pay more than … in total.",
+     "Pick the parts you want. With none picked, you pay for the plan only.",
+     "Two or more parts? Full set-up covers all three for ….",
+     "Help booked: …. We'll email you to arrange it.",
+     "Two or more parts? Full set-up covers all three: … more.",
+     "Pay … with card •••• …"
+    ],
+    "he": [
+     "בלי עזרה כרגע",
+     "עזרה בחלק אחד: … לחלק",
+     "עזרה בהתחלה",
+     "פגישת וידאו של 30 דקות שבה נעשה את החלק הזה יחד איתכם. לא מוחזר אחרי הפגישה.",
+     "לא תשלמו יותר מ-… בסך הכול.",
+     "בוחרים את החלקים הרצויים. בלי בחירה, משלמים רק על המנוי.",
+     "שני חלקים או יותר? הקמה מלאה כוללת את שלושתם ב-….",
+     "העזרה הוזמנה: …. נשלח לכם מייל כדי לקבוע מועד.",
+     "שני חלקים או יותר? הקמה מלאה כוללת את שלושתם: עוד ….",
+     "לתשלום … בכרטיס •••• …"
     ]
    }
   ]
@@ -12458,15 +12566,15 @@ export const APP_PAGES: Record<string, AppPage> = {
      "Draft",
      "Approved",
      "Archived",
-     "New Form",
+     "New form",
      "Template name",
      "e.g. Health form 2026",
      "Form text",
-     "Save as Draft",
+     "Save as draft",
      "Setting this template as active will require all students to re-sign before their next enrolment. Continue?",
      "Setting this template as active will ask everyone to sign again before their next booking. Continue?",
-     "Mark as Approved",
-     "Set as Active",
+     "Mark as approved",
+     "Set as active",
      "Archive",
      "Mark this form as a draft again? If you confirmed it as lawyer-reviewed, you will need to confirm your legal documents again.",
      "Mark as draft",
@@ -12542,7 +12650,6 @@ export const APP_PAGES: Record<string, AppPage> = {
    {
     "part": "Signed details dialog",
     "en": [
-     "Full name",
      "ID number",
      "Passport country",
      "Address",
@@ -12554,7 +12661,6 @@ export const APP_PAGES: Record<string, AppPage> = {
      "The date of birth the signer entered is different from the one on the child's profile. Please check which is right."
     ],
     "he": [
-     "שם מלא",
      "מספר תעודת זהות",
      "מדינת הדרכון",
      "כתובת",
@@ -12848,9 +12954,9 @@ export const APP_PAGES: Record<string, AppPage> = {
      "Open the <page>API documentation page</page>, then Manage Applications (top right), then OpalSwift. Copy the API Key and API Secret.",
      "Paste them below and press Save. Don't send them to anyone.",
      "Then press Connect SmugMug.",
-     "API Key",
+     "API key",
      "Saved. Type a new one to replace it.",
-     "API Secret",
+     "API secret",
      "Keys saved on ….",
      "Connect again",
      "Connect SmugMug",
@@ -13223,7 +13329,6 @@ export const APP_PAGES: Record<string, AppPage> = {
      "Send a request for these and you will get a quote back.",
      "Your details",
      "Selected: …",
-     "Full name",
      "Phone (optional)",
      "This time will be held for you until payment is complete.",
      "Continue to payment",
@@ -13250,7 +13355,6 @@ export const APP_PAGES: Record<string, AppPage> = {
      "לבקש הצעת מחיר",
      "הפרטים שלך",
      "נבחר: …",
-     "שם מלא",
      "טלפון (אופציונלי)",
      "השעה תישמר עבורך עד להשלמת התשלום.",
      "המשך לתשלום",
@@ -13270,7 +13374,6 @@ export const APP_PAGES: Record<string, AppPage> = {
      "Checking availability…",
      "Couldn’t load availability",
      "Something went wrong while checking open times. Please try again.",
-     "Try Again",
      "No availability for this service",
      "There are no open times in the booking window. Try another service, or check back later.",
      "Available times",
@@ -13287,7 +13390,6 @@ export const APP_PAGES: Record<string, AppPage> = {
      "בודקים זמינות…",
      "לא ניתן לטעון זמינות",
      "אירעה שגיאה בבדיקת השעות הפנויות. נסו שוב.",
-     "לנסות שוב",
      "אין זמינות לשירות זה",
      "אין שעות פנויות בחלון ההזמנה. נסו שירות אחר, או בדקו שוב מאוחר יותר.",
      "שעות פנויות",
@@ -13558,7 +13660,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "Calendar",
      "List",
      "We couldn't load the classes. Please try again.",
-     "No … Scheduled",
+     "No … scheduled",
      "There are currently no upcoming …. Please check back soon or contact us for more information.",
      "Send an enquiry",
      "Ages …",
@@ -13646,15 +13748,15 @@ export const APP_PAGES: Record<string, AppPage> = {
      "See payments",
      "Enrollment confirmed",
      "Your payment was received. The new class appears below for your child.",
-     "My Account",
+     "My account",
      "View your classes, your children's enrolments, and payment history.",
-     "Register for a class",
+     "Enrol in a class",
      "My children",
      "Filter by enrolment status",
      "Add a child",
      "No students linked to your account yet.",
      "No enrolments match the selected status filters.",
-     "Date of Birth",
+     "Date of birth",
      "Edit details",
      "Enrol",
      "No active enrolments.",
@@ -13801,7 +13903,7 @@ export const APP_PAGES: Record<string, AppPage> = {
     "en": [
      "Myself",
      "My enrolments",
-     "Complete your profile to register yourself for adult classes.",
+     "Complete your profile to enrol yourself in adult classes.",
      "Complete profile"
     ],
     "he": [
@@ -13829,22 +13931,22 @@ export const APP_PAGES: Record<string, AppPage> = {
     "part": "Contact preferences editor",
     "en": [
      "We couldn't save your preferences. Please try again.",
-     "Notification Preferences",
+     "Notification preferences",
      "Manage how you receive updates from the studio",
-     "Email Notifications",
+     "Email notifications",
      "Receive updates via email",
-     "WhatsApp Notifications",
+     "WhatsApp notifications",
      "Get messages on WhatsApp (requires verification)",
      "WhatsApp verified",
-     "WhatsApp Number",
+     "WhatsApp number",
      "In E.164 format (e.g., +972123456789)",
-     "Preferred Contact Method",
+     "Preferred contact method",
      "Primary way to contact you",
      "WhatsApp",
      "WhatsApp (disabled)",
      "Save your number, then contact the studio to verify WhatsApp.",
      "Saving...",
-     "Save Preferences"
+     "Save preferences"
     ],
     "he": [
      "לא הצלחנו לשמור את ההעדפות. נסו שוב.",
@@ -13870,7 +13972,6 @@ export const APP_PAGES: Record<string, AppPage> = {
     "part": "Account menu",
     "en": [
      "Account settings",
-     "Notification preferences",
      "Login password",
      "Change login email"
     ],
@@ -14302,9 +14403,9 @@ export const APP_PAGES: Record<string, AppPage> = {
     "part": "Person form fields",
     "en": [
      "Emergency contact information is always required.",
-     "Emergency Contact Name",
-     "Emergency Contact Phone",
-     "Medical Notes",
+     "Emergency contact name",
+     "Emergency contact phone",
+     "Medical notes",
      "Allergies",
      "Inactive",
      "Withdrawn",
@@ -14473,7 +14574,6 @@ export const APP_PAGES: Record<string, AppPage> = {
      "Later days",
      "nothing free",
      "Something went wrong while checking open times. Please try again.",
-     "Try Again",
      "No free times on these days.",
      "First free day: …",
      "There are no free times in the next two months.",
@@ -14485,7 +14585,6 @@ export const APP_PAGES: Record<string, AppPage> = {
      "ימים מאוחרים יותר",
      "אין זמנים פנויים",
      "אירעה שגיאה בבדיקת השעות הפנויות. נסו שוב.",
-     "לנסות שוב",
      "אין זמנים פנויים בימים האלה.",
      "היום הפנוי הראשון: …",
      "אין זמנים פנויים בחודשיים הקרובים.",
@@ -14999,7 +15098,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "Search for an existing student or family, or add a new child.",
      "Add new child to a family",
      "Create new adult student",
-     "New adult student — solo registration"
+     "New adult student, enrolling on their own"
     ],
     "he": [
      "חפשו תלמיד/ה או משפחה קיימים, או הוסיפו ילד/ה חדש/ה.",
@@ -15033,7 +15132,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "No existing family for this email — enter guardian details below.",
      "Please fill in your child's name and date of birth first.",
      "Student details",
-     "Date of Birth"
+     "Date of birth"
     ],
     "he": [
      "הזינו פרטי הורה ותלמיד/ה. אין צורך בחשבון כעת — גישה לפורטל תישלח בדוא\"ל לאחר התשלום.",
@@ -15286,8 +15385,7 @@ export const APP_PAGES: Record<string, AppPage> = {
    {
     "part": "Waiver signed summary",
     "en": [
-     "Form signed",
-     "Continue to Payment"
+     "Form signed"
     ],
     "he": [
      "הטופס נחתם"
@@ -15383,7 +15481,7 @@ export const APP_PAGES: Record<string, AppPage> = {
     "part": "Guardian profile setup panel",
     "en": [
      "Your details",
-     "We need your date of birth to register you for this adult class.",
+     "We need your date of birth to enrol you in this adult class.",
      "Continue"
     ],
     "he": [
@@ -15542,7 +15640,6 @@ export const APP_PAGES: Record<string, AppPage> = {
      "Secure card payment page",
      "Pay by card",
      "Waiting for payment confirmation… this can take a few seconds.",
-     "Try again",
      "We haven't received confirmation yet. If you've paid, wait a moment and try again."
     ],
     "he": [
@@ -15551,7 +15648,6 @@ export const APP_PAGES: Record<string, AppPage> = {
      "עמוד תשלום מאובטח בכרטיס",
      "תשלום בכרטיס",
      "ממתינים לאישור התשלום… זה יכול לקחת כמה שניות.",
-     "לנסות שוב",
      "עדיין לא קיבלנו אישור. אם כבר שילמתם, חכו רגע ונסו שוב."
     ]
    },
@@ -16192,7 +16288,6 @@ export const APP_PAGES: Record<string, AppPage> = {
      "Secure card payment page",
      "Pay by card",
      "Waiting for payment confirmation… this can take a few seconds.",
-     "Try again",
      "We haven't received confirmation yet. If you've paid, wait a moment and try again."
     ],
     "he": [
@@ -16201,7 +16296,6 @@ export const APP_PAGES: Record<string, AppPage> = {
      "עמוד תשלום מאובטח בכרטיס",
      "תשלום בכרטיס",
      "ממתינים לאישור התשלום… זה יכול לקחת כמה שניות.",
-     "לנסות שוב",
      "עדיין לא קיבלנו אישור. אם כבר שילמתם, חכו רגע ונסו שוב."
     ]
    },
@@ -16305,14 +16399,12 @@ export const APP_PAGES: Record<string, AppPage> = {
     "en": [
      "Complete payment",
      "We haven't received confirmation yet. If you've paid, wait a moment and check again.",
-     "Check again",
-     "Try again"
+     "Check again"
     ],
     "he": [
      "השלמת תשלום",
      "עדיין לא קיבלנו אישור. אם כבר שילמתם, חכו רגע ובדקו שוב.",
-     "לבדוק שוב",
-     "לנסות שוב"
+     "לבדוק שוב"
     ]
    },
    {
@@ -16792,7 +16884,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "Password",
      "Magic Link",
      "Code",
-     "Verify Code",
+     "Verify code",
      "If … has a login with OpalSwift, we've sent you what you need to sign in. It can take a minute.",
      "We sent a code to ….",
      "Resend code",
@@ -16805,7 +16897,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "Sign In",
      "Send Link",
      "Enter the code",
-     "Send Code"
+     "Send code"
     ],
     "he": [
      "שלחנו קישור אל …. בדקו את תיבת הדואר (וגם את תיקיית הספאם). אפשר לבקש קישור חדש בעוד ….",
@@ -17483,7 +17575,6 @@ export const APP_PAGES: Record<string, AppPage> = {
      "Total: …",
      "Please complete the security check.",
      "Your details",
-     "Full name",
      "Phone (optional)",
      "How will you pay?",
      "By card, now",
@@ -17521,7 +17612,6 @@ export const APP_PAGES: Record<string, AppPage> = {
      "סה\"כ: …",
      "יש להשלים את בדיקת האבטחה.",
      "הפרטים שלך",
-     "שם מלא",
      "טלפון (לא חובה)",
      "איך לשלם?",
      "בכרטיס, עכשיו",
@@ -17902,7 +17992,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "Your class",
      "Teacher: …",
      "No teacher chosen",
-     "Register",
+     "Attendance",
      "My classes",
      "The classes you teach.",
      "All the studio's classes. Yours come first.",
@@ -17927,9 +18017,9 @@ export const APP_PAGES: Record<string, AppPage> = {
     "part": "Class register",
     "shared": true,
     "en": [
-     "Register: …",
+     "Attendance: …",
      "Class date",
-     "Could not load the register. Please try again.",
+     "Could not load attendance. Please try again.",
      "This class does not run on that day.",
      "No students are enrolled in this class yet.",
      "… here · … not here · … not marked",
@@ -18157,7 +18247,7 @@ export const APP_PAGES: Record<string, AppPage> = {
 export const SKIN_WORDING: Record<string, { en: Record<string, string>; he: Record<string, string> }> = {
  "photographer": {
   "en": {
-   "My Account": "My bookings",
+   "My account": "My bookings",
    "My bookings": "My shoots",
    "Today's classes": "Today's shoots",
    "Enrolments this season": "Bookings this period",
@@ -18190,7 +18280,7 @@ export const SKIN_WORDING: Record<string, { en: Record<string, string>; he: Reco
    "No students found": "No clients found",
    "Enrol a student to get started, or adjust your filters.": "Add a client to get started, or adjust your filters.",
    "Students": "Clients",
-   "Student Details": "Client details",
+   "Student details": "Client details",
    "Projects": "Shoots",
    "New project": "New shoot",
    "Enrolments": "Shoots",
@@ -18229,7 +18319,7 @@ export const SKIN_WORDING: Record<string, { en: Record<string, string>; he: Reco
    "Project date": "Shoot date",
    "Open the project": "Open the shoot",
    "Balance (due on the project date)": "Balance (due on the shoot date)",
-   "New Form": "New Contract Template",
+   "New form": "New Contract Template",
    "e.g. Health form 2026": "e.g. Wedding Photography Contract 2026",
    "Form text": "Contract text",
    "Setting this template as active will require all students to re-sign before their next enrolment. Continue?": "Setting this template as active makes it the contract for every new booking. Contracts already signed are not affected. Continue?",
