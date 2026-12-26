@@ -1,0 +1,288 @@
+/**
+ * "Try it": an example studio with made-up data, opened over the page.
+ *
+ * The example studios are the app's own browser-only demo builds (apps/web/src/demo),
+ * built into /try/<id>/ by scripts/build-try.mjs when the site is deployed. They run
+ * entirely in the visitor's browser: no database, no emails, no payments.
+ *
+ * Include with <script src="try.js" defer></script>. It adds a "Try it" button to:
+ *   - each edition tile on the home page (a.edition),
+ *   - each field card on the "Choose your field" page (.skin-card),
+ *   - the hero buttons of an edition page (.hero-cta).
+ * Only editions with an example studio get a button.
+ */
+(function () {
+  'use strict';
+
+  /** Which example studio each edition opens. Appointments-based editions follow later. */
+  var EDITIONS = {
+    photographer: 'photographer', trades: 'photographer', designer: 'photographer',
+    interior: 'photographer', adviser: 'photographer', 'event-planner': 'photographer',
+    translator: 'photographer',
+    classes: 'dance', 'dance-teacher': 'dance', 'art-class': 'dance', 'music-teacher': 'dance',
+    'swim-coach': 'dance', workshops: 'dance'
+  };
+
+  /*
+   * Each step ticks when the demo reports what the visitor did (apps/web/src/demo/embed.ts):
+   * view (admin/client), path, actions (functions and RPCs that ran, write:<table>), opened.
+   */
+  function did(p, names) {
+    for (var i = 0; i < names.length; i++) if (p.actions.indexOf(names[i]) !== -1) return true;
+    return false;
+  }
+
+  var DEMOS = {
+    dance: {
+      title: { en: 'Example dance studio', he: 'סטודיו למחול לדוגמה' },
+      views: { en: ['Studio', 'Parent'], he: ['סטודיו', 'הורה'] },
+      steps: [
+        { who: { en: 'As a parent', he: 'כהורה' },
+          text: { en: 'Press Parent at the top, then enrol a child in a class.', he: 'לחצו על "הורה" למעלה ורשמו ילד/ה לחוג.' },
+          done: function (p, s) { return s.client && did(p, ['prepare-enrolment-checkout', 'create-checkout', 'write:engagements']); } },
+        { who: { en: 'As the studio', he: 'כסטודיו' },
+          text: { en: 'Press Studio: the new enrolment is waiting on Home.', he: 'לחצו על "סטודיו": ההרשמה החדשה מחכה בדף הבית.' },
+          done: function (p, s) { return s.done[0] && p.view === 'admin'; } },
+        { who: { en: 'As the studio', he: 'כסטודיו' },
+          text: { en: 'Record a cash payment and open the receipt.', he: 'רשמו תשלום במזומן ופתחו את הקבלה.' },
+          done: function (p) { return did(p, ['record-payment']) || p.opened.indexOf('receipt') !== -1; } },
+        { who: { en: 'Anywhere', he: 'בכל מקום' },
+          text: { en: 'Open Sent messages to see the emails that would go out.', he: 'פתחו את "הודעות שנשלחו" כדי לראות את המיילים שהיו יוצאים.' },
+          done: function (p) { return p.opened.indexOf('outbox') !== -1; } }
+      ]
+    },
+    photographer: {
+      title: { en: 'Example photographer', he: 'צלם/ת לדוגמה' },
+      views: { en: ['Photographer', 'Client'], he: ['צלם/ת', 'לקוח'] },
+      steps: [
+        { who: { en: 'As the photographer', he: 'כצלם/ת' },
+          text: { en: 'Open a project and send the client a quote.', he: 'פתחו פרויקט ושלחו ללקוח הצעת מחיר.' },
+          done: function (p) { return did(p, ['mark_quote_sent', 'save_quote']); } },
+        { who: { en: 'As a client', he: 'כלקוח/ה' },
+          text: { en: 'Press Client at the top and accept a quote.', he: 'לחצו על "לקוח" למעלה ואשרו הצעת מחיר.' },
+          done: function (p) { return did(p, ['accept-quote']); } },
+        { who: { en: 'As a client', he: 'כלקוח/ה' },
+          text: { en: 'Open your gallery and see what you can buy.', he: 'פתחו את הגלריה וראו מה אפשר לקנות.' },
+          done: function (p) { return did(p, ['get_client_job_gallery']) || p.opened.indexOf('gallery') !== -1; } },
+        { who: { en: 'Anywhere', he: 'בכל מקום' },
+          text: { en: 'Open Sent messages to see the emails that would go out.', he: 'פתחו את "הודעות שנשלחו" כדי לראות את המיילים שהיו יוצאים.' },
+          done: function (p) { return p.opened.indexOf('outbox') !== -1; } }
+      ]
+    }
+  };
+
+  var COPY = {
+    en: {
+      tryIt: 'Try it', tryAria: 'Try an example studio:', label: 'Example studio. Made-up data. Nothing is sent or charged.',
+      tryThis: 'Try this', again: 'Start again', close: 'Close', join: 'Join the beta',
+      joinNote: 'Opens the beta form.', opening: 'Opening the example studio…', back: 'Back to the studio',
+      done: 'Done', frame: 'Example studio'
+    },
+    he: {
+      tryIt: 'לנסות', tryAria: 'לנסות סטודיו לדוגמה:', label: 'סטודיו לדוגמה. נתונים מומצאים. שום דבר לא נשלח ולא מחויב.',
+      tryThis: 'נסו את זה', again: 'להתחיל מחדש', close: 'סגירה', join: 'הצטרפו לבטא',
+      joinNote: 'פותח את טופס הבטא.', opening: 'פותחים את הסטודיו לדוגמה…', back: 'חזרה לסטודיו',
+      done: 'בוצע', frame: 'סטודיו לדוגמה'
+    }
+  };
+
+  function lang() { return document.documentElement.lang === 'he' ? 'he' : 'en'; }
+  function slugOf(href) {
+    var m = String(href || '').match(/^\/?([a-z-]+?)(\.html)?\/?$/);
+    return m ? m[1] : null;
+  }
+
+  /* ── styles ─────────────────────────────────────────────── */
+  var css = document.createElement('link');
+  css.rel = 'stylesheet';
+  css.href = '/try.css';
+  document.head.appendChild(css);
+
+  /* ── buttons ────────────────────────────────────────────── */
+  function button(demo, edition, extraClass) {
+    var b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'try-btn' + (extraClass ? ' ' + extraClass : '');
+    b.setAttribute('data-try', demo);
+    b.setAttribute('data-he', COPY.he.tryIt);
+    b.setAttribute('data-en', COPY.en.tryIt);
+    b.textContent = COPY[lang()].tryIt;
+    b.addEventListener('click', function (e) {
+      e.preventDefault();
+      e.stopPropagation();
+      open(demo, b);
+    });
+    return b;
+  }
+
+  function addButtons() {
+    // Home page tiles are links: the button goes beside the link, not inside it.
+    document.querySelectorAll('a.edition').forEach(function (a) {
+      var demo = EDITIONS[slugOf(a.getAttribute('href'))];
+      if (!demo || a.parentNode.classList.contains('edition-cell')) return;
+      var cell = document.createElement('div');
+      cell.className = 'edition-cell';
+      a.parentNode.insertBefore(cell, a);
+      cell.appendChild(a);
+      cell.appendChild(button(demo, a, 'try-btn--tile'));
+    });
+    // "Choose your field" cards.
+    document.querySelectorAll('.skin-card[onclick]').forEach(function (card) {
+      var m = card.getAttribute('onclick').match(/location\.href='([^']+)'/);
+      var demo = m && EDITIONS[slugOf(m[1])];
+      if (demo && !card.querySelector('.try-btn')) card.appendChild(button(demo, card, 'try-btn--card'));
+    });
+    // An edition page: beside its hero buttons.
+    var here = EDITIONS[slugOf(location.pathname)];
+    var cta = document.querySelector('.hero-cta');
+    if (here && cta && !cta.querySelector('.try-btn')) cta.appendChild(button(here, cta, 'btn try-btn--hero'));
+  }
+
+  /* ── the window ─────────────────────────────────────────── */
+  var dlg, frame, stepsEls, current, state, opener, pushed = false;
+
+  function el(tag, cls, text) {
+    var e = document.createElement(tag);
+    if (cls) e.className = cls;
+    if (text != null) e.textContent = text;
+    return e;
+  }
+
+  function build() {
+    dlg = el('dialog', 'try-dialog');
+    dlg.setAttribute('aria-labelledby', 'try-title');
+    dlg.innerHTML =
+      '<div class="try-shell">' +
+      '<aside class="try-side">' +
+      '<h2 id="try-title" class="try-title"></h2>' +
+      '<p class="try-label" data-k="label"></p>' +
+      '<p class="try-small" data-k="tryThis"></p>' +
+      '<ol class="try-steps"></ol>' +
+      '<div class="try-row"><button type="button" class="try-ghost" data-act="again" data-k="again"></button>' +
+      '<button type="button" class="try-ghost" data-act="close" data-k="close"></button></div>' +
+      '<div class="try-grow"></div>' +
+      '<a class="try-join" href="/#contact" data-act="join" data-k="join"></a>' +
+      '<p class="try-small" data-k="joinNote"></p>' +
+      '</aside>' +
+      '<div class="try-bar"><span class="try-bar-title"></span>' +
+      '<button type="button" class="try-ghost" data-act="sheet" data-k="tryThis" aria-expanded="false"></button>' +
+      '<button type="button" class="try-ghost try-x" data-act="close" data-k-aria="close">✕</button></div>' +
+      '<div class="try-stage"><div class="try-loading" data-k="opening"></div><iframe class="try-frame"></iframe></div>' +
+      '</div>' +
+      '<div class="try-sheet" role="region">' +
+      '<p class="try-label" data-k="label"></p><ol class="try-steps"></ol>' +
+      '<div class="try-row"><button type="button" class="try-ghost" data-act="again" data-k="again"></button>' +
+      '<button type="button" class="try-ghost" data-act="sheet" data-k="back"></button></div>' +
+      '<a class="try-join" href="/#contact" data-act="join" data-k="join"></a>' +
+      '</div>';
+    document.body.appendChild(dlg);
+    frame = dlg.querySelector('.try-frame');
+    stepsEls = dlg.querySelectorAll('.try-steps');
+    frame.addEventListener('load', function () { dlg.querySelector('.try-loading').hidden = true; });
+    dlg.addEventListener('click', function (e) {
+      var t = e.target.closest('[data-act]');
+      if (!t) return;
+      var act = t.getAttribute('data-act');
+      if (act === 'close') close();
+      else if (act === 'again') load();
+      else if (act === 'sheet') toggleSheet();
+      else if (act === 'join') close(true);
+    });
+    // Esc closes the dialog natively; keep history and focus in step.
+    dlg.addEventListener('close', function () { cleanup(); });
+    window.addEventListener('message', onProgress);
+    window.addEventListener('popstate', function () { if (dlg.open) { pushed = false; dlg.close(); } });
+  }
+
+  function words() {
+    var c = COPY[lang()];
+    dlg.setAttribute('dir', lang() === 'he' ? 'rtl' : 'ltr');
+    dlg.querySelectorAll('[data-k]').forEach(function (n) { n.textContent = c[n.getAttribute('data-k')]; });
+    dlg.querySelectorAll('[data-k-aria]').forEach(function (n) { n.setAttribute('aria-label', c[n.getAttribute('data-k-aria')]); });
+    var title = DEMOS[current].title[lang()];
+    dlg.querySelector('.try-title').textContent = title;
+    dlg.querySelector('.try-bar-title').textContent = title;
+    frame.title = c.frame + ': ' + title;
+    drawSteps();
+  }
+
+  function drawSteps() {
+    var c = COPY[lang()];
+    var steps = DEMOS[current].steps;
+    stepsEls.forEach(function (ol) {
+      ol.innerHTML = '';
+      steps.forEach(function (s, i) {
+        var li = el('li', state.done[i] ? 'is-done' : '');
+        var n = el('span', 'try-n', state.done[i] ? '✓' : String(i + 1));
+        n.setAttribute('aria-hidden', 'true');
+        var body = el('span');
+        body.appendChild(el('span', 'try-who', s.who[lang()]));
+        body.appendChild(document.createTextNode(s.text[lang()]));
+        if (state.done[i]) body.appendChild(el('span', 'try-sr', ' (' + c.done + ')'));
+        li.appendChild(n);
+        li.appendChild(body);
+        ol.appendChild(li);
+      });
+    });
+  }
+
+  function onProgress(e) {
+    if (!dlg || !dlg.open || e.origin !== location.origin || e.source !== frame.contentWindow) return;
+    var p = e.data;
+    if (!p || p.type !== 'opalswift-demo' || !Array.isArray(p.actions) || !Array.isArray(p.opened)) return;
+    if (p.view === 'client') state.client = true;
+    var changed = false;
+    DEMOS[current].steps.forEach(function (s, i) {
+      if (!state.done[i] && s.done(p, state)) { state.done[i] = true; changed = true; }
+    });
+    if (changed) drawSteps();
+  }
+
+  function load() {
+    state = { done: [], client: false };
+    dlg.querySelector('.try-loading').hidden = false;
+    // Every load starts with fresh made-up data; the language follows the website's.
+    frame.src = '/try/' + current + '/index.html?lang=' + lang() + '#/admin';
+    if (dlg.open) drawSteps();
+  }
+
+  function toggleSheet(force) {
+    var sheet = dlg.querySelector('.try-sheet');
+    var openNow = force === undefined ? !sheet.classList.contains('is-open') : force;
+    sheet.classList.toggle('is-open', openNow);
+    dlg.querySelector('.try-bar [data-act="sheet"]').setAttribute('aria-expanded', String(openNow));
+  }
+
+  function open(demo, from) {
+    if (!dlg) build();
+    current = demo;
+    opener = from;
+    load();
+    words();
+    toggleSheet(false);
+    dlg.showModal();
+    document.documentElement.classList.add('try-open');
+    // The phone's back button closes the window instead of leaving the page.
+    try { history.pushState({ tryOpen: true }, ''); pushed = true; } catch (e) { pushed = false; }
+  }
+
+  function close(keepHistory) {
+    if (dlg.open) dlg.close();
+    if (pushed && !keepHistory) { pushed = false; history.back(); }
+  }
+
+  function cleanup() {
+    frame.src = 'about:blank';
+    document.documentElement.classList.remove('try-open');
+    if (opener && document.contains(opener)) opener.focus();
+  }
+
+  /* The language button re-labels the page; keep the window's words in step. */
+  new MutationObserver(function () { if (dlg && dlg.open) words(); })
+    .observe(document.documentElement, { attributes: true, attributeFilter: ['lang'] });
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', addButtons);
+  else addButtons();
+
+  window.OpalTry = { open: open, editions: EDITIONS };
+})();

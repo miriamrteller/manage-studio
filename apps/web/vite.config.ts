@@ -57,7 +57,7 @@ const DEMO_MODE = process.env.VITE_DEMO_MODE === 'true';
 const DEMO_STUDIO = process.env.VITE_DEMO_STUDIO === 'ballet' ? 'ballet' : 'photographer';
 const DEMO_TITLES: Record<string, string> = {
   photographer: 'Lumen &amp; Light Photography (demo)',
-  ballet: 'Creative Ballet Academy (demo)',
+  ballet: 'Pirouette Dance Studio (demo)',
 };
 
 function demoMode() {

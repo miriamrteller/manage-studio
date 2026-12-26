@@ -1,23 +1,24 @@
 /**
- * Demo fixtures for the ballet studio demo ("Creative Ballet Academy").
+ * Demo fixtures for the ballet studio demo ("Pirouette Dance Studio").
  * Built only with VITE_DEMO_STUDIO=ballet (vite.config.ts swaps ../seed for this
  * module), so it exports the same names as the photographer seed.
  *
  * The studio takes payment in person (payment_provider 'offline') and issues no
  * tax documents (invoicing_provider 'none'). Every date is relative to page load.
- * All people are invented. Prices are ILS in agorot.
+ * All people are invented. Prices are ILS in agorot: one lesson a week costs about
+ * ₪175–215 a month for children's ballet in Israel (d.co.il class price list, Dec 2026).
  */
 import type { Row, Tables } from '../fakeSupabase';
 
 export const TENANT_ID = 'd1000000-0000-4000-8000-000000000001';
 export const ADMIN_USER_ID = 'd1000000-0000-4000-8000-00000000a001';
 export const CLIENT_USER_ID = 'd1000000-0000-4000-8000-00000000a002';
-export const ADMIN_EMAIL = 'office@creative-ballet.demo';
-export const TENANT_SUBDOMAIN = 'creativeballet';
+export const ADMIN_EMAIL = 'office@pirouette.demo';
+export const TENANT_SUBDOMAIN = 'pirouette';
 /** Placeholder hosts shared with the photographer demo code (unused here). */
-export const DEMO_GALLERY_HOST = 'https://gallery.creative-ballet.demo';
-export const DEMO_INVOICE_HOST = 'https://invoices.creative-ballet.demo';
-export const DEMO_CONTRACT_HOST = 'https://contracts.creative-ballet.demo';
+export const DEMO_GALLERY_HOST = 'https://gallery.pirouette.demo';
+export const DEMO_INVOICE_HOST = 'https://invoices.pirouette.demo';
+export const DEMO_CONTRACT_HOST = 'https://contracts.pirouette.demo';
 
 /** Where the demo opens, and where the view switch lands. Never a photographer page (Shoots). */
 export const DEMO_HOME = { admin: '#/admin/people', client: '#/dashboard' } as const;
@@ -164,7 +165,7 @@ const ENROLMENTS: [number, string, 'active' | 'pending_payment' | 'pending_waive
 export const HEALTH_DECLARATION = `הצהרת בריאות לשיעורי מחול — תלמיד/ה קטין/ה
 Health Declaration for Dance Classes — Child
 
-הסטודיו (Creative Ballet Academy) אוסף מידע זה כדי לשמור על בטיחות התלמיד/ה בשיעור. רק מנהל/ת הסטודיו והמורים של התלמיד/ה יכולים לראות אותו. אין חובה חוקית למסור את המידע, אך לא נוכל לקבל את התלמיד/ה לשיעור ללא הצהרה מלאה. נשמור את המידע לעונה הנוכחית ועוד שנה לאחר מכן, ואז נמחק אותו. אפשר לעיין בו ולתקנו בכל עת.
+הסטודיו (Pirouette Dance Studio) אוסף מידע זה כדי לשמור על בטיחות התלמיד/ה בשיעור. רק מנהל/ת הסטודיו והמורים של התלמיד/ה יכולים לראות אותו. אין חובה חוקית למסור את המידע, אך לא נוכל לקבל את התלמיד/ה לשיעור ללא הצהרה מלאה. נשמור את המידע לעונה הנוכחית ועוד שנה לאחר מכן, ואז נמחק אותו. אפשר לעיין בו ולתקנו בכל עת.
 
 1. שאלות (אם התשובה "כן", נא לעדכן את הסטודיו בהערה קצרה)
 1. האם רופא/ה אמר/ה אי פעם שלתלמיד/ה יש בעיה בלב, או שעליו/ה לעסוק בפעילות גופנית רק בהשגחה רפואית?
@@ -188,7 +189,7 @@ Health Declaration for Dance Classes — Child
 
 ———
 
-The studio (Creative Ballet Academy) collects this information to keep the student safe in class. Only the studio manager and the student's teachers can see it. You are not legally required to give it, but we cannot accept the student into class without a completed declaration. We keep it for the season and 1 year after, then delete it. You may see and correct it at any time.
+The studio (Pirouette Dance Studio) collects this information to keep the student safe in class. Only the studio manager and the student's teachers can see it. You are not legally required to give it, but we cannot accept the student into class without a completed declaration. We keep it for the season and 1 year after, then delete it. You may see and correct it at any time.
 
 1. Questions (if the answer is "yes", please tell the studio in a short note)
 1. Has a doctor ever said the student has a heart condition, or should only do physical activity under medical supervision?
@@ -213,7 +214,7 @@ I confirm that I am the parent or legal guardian of the student and am authorise
 export function buildSeed(): Tables {
   const tenant: Row = {
     id: TENANT_ID,
-    name: 'Creative Ballet Academy',
+    name: 'Pirouette Dance Studio',
     subdomain: TENANT_SUBDOMAIN,
     skin: 'dance-studio',
     business_preset: 'programs',
@@ -223,8 +224,8 @@ export function buildSeed(): Tables {
     family_accounts: true,
     client_booking: true,
     plan: 'professional',
-    primary_color: '#76335A',
-    accent_color: '#E99AC4',
+    primary_color: '#3D4F8F',
+    accent_color: '#F4B6C2',
     language_default: 'en',
     // A running studio: its legal pages are filled in and published.
     legal_pages_published: true,
@@ -286,13 +287,13 @@ export function buildSeed(): Tables {
   ];
 
   const staff: Row[] = [
-    { id: STAFF.a, tenant_id: TENANT_ID, user_profile_id: null, name: 'Tali Aharon', email: 'tali@creative-ballet.demo', phone: null, contract_type: 'hourly', hourly_rate_minor: null, created_at: at(-300), updated_at: at(-300) },
-    { id: STAFF.b, tenant_id: TENANT_ID, user_profile_id: null, name: 'Gal Ronen', email: 'gal@creative-ballet.demo', phone: null, contract_type: 'hourly', hourly_rate_minor: null, created_at: at(-300), updated_at: at(-300) },
+    { id: STAFF.a, tenant_id: TENANT_ID, user_profile_id: null, name: 'Tali Aharon', email: 'tali@pirouette.demo', phone: null, contract_type: 'hourly', hourly_rate_minor: null, created_at: at(-300), updated_at: at(-300) },
+    { id: STAFF.b, tenant_id: TENANT_ID, user_profile_id: null, name: 'Gal Ronen', email: 'gal@pirouette.demo', phone: null, contract_type: 'hourly', hourly_rate_minor: null, created_at: at(-300), updated_at: at(-300) },
   ];
 
   const cls = (
     oid: string, name: string, cat: string, dow: number, start: string, end: string,
-    minAge: number, maxAge: number | null, teacher: string, ils = 240, cap = 14,
+    minAge: number, maxAge: number | null, teacher: string, ils = 210, cap = 14,
   ): Row => ({
     id: oid,
     tenant_id: TENANT_ID,
@@ -318,7 +319,7 @@ export function buildSeed(): Tables {
     is_public: true,
     status: 'active',
     waiver_required: true,
-    location: 'Studio A, 8 HaNevi\'im St, Haifa',
+    location: 'Studio A, 1 Demo Street, Tel Aviv',
     cover_image_path: null,
     description: null,
     created_at: at(-110),
@@ -326,16 +327,16 @@ export function buildSeed(): Tables {
   });
 
   const offerings: Row[] = [
-    cls(CLASS.miniSun, 'Mini ballet (ages 3–4)', CAT.mini, 0, '16:00:00', '16:40:00', 3, 4, STAFF.a, 200, 10),
+    cls(CLASS.miniSun, 'Mini ballet (ages 3–4)', CAT.mini, 0, '16:00:00', '16:40:00', 3, 4, STAFF.a, 180, 10),
     cls(CLASS.primarySun, 'Primary (ages 4–5)', CAT.primary, 0, '16:45:00', '17:30:00', 4, 5, STAFF.a),
     cls(CLASS.grade1Sun, 'Grade 1 (ages 6–7)', CAT.grade1, 0, '17:30:00', '18:15:00', 6, 7, STAFF.a),
     cls(CLASS.grade2Sun, 'Grade 2 (ages 8–9)', CAT.grade2, 0, '18:15:00', '19:00:00', 8, 9, STAFF.b),
-    cls(CLASS.grade3Sun, 'Grade 3 (ages 10–12)', CAT.grade3, 0, '19:00:00', '20:00:00', 10, 12, STAFF.b, 260),
+    cls(CLASS.grade3Sun, 'Grade 3 (ages 10–12)', CAT.grade3, 0, '19:00:00', '20:00:00', 10, 12, STAFF.b, 230),
     cls(CLASS.primaryWed, 'Primary (ages 4–5)', CAT.primary, 3, '16:30:00', '17:15:00', 4, 5, STAFF.a),
     cls(CLASS.grade1Wed, 'Grade 1 (ages 6–7)', CAT.grade1, 3, '17:15:00', '18:00:00', 6, 7, STAFF.a),
     cls(CLASS.grade2Wed, 'Grade 2 (ages 8–9)', CAT.grade2, 3, '18:00:00', '18:45:00', 8, 9, STAFF.b),
-    cls(CLASS.grade3Wed, 'Grade 3 (ages 10–12)', CAT.grade3, 3, '18:45:00', '19:45:00', 9, 12, STAFF.b, 260),
-    cls(CLASS.pilatesMon, 'Adult ballet fitness', CAT.adult, 1, '10:00:00', '11:00:00', 18, null, STAFF.b, 280, 15),
+    cls(CLASS.grade3Wed, 'Grade 3 (ages 10–12)', CAT.grade3, 3, '18:45:00', '19:45:00', 9, 12, STAFF.b, 230),
+    cls(CLASS.pilatesMon, 'Adult ballet fitness', CAT.adult, 1, '10:00:00', '11:00:00', 18, null, STAFF.b, 240, 15),
   ];
 
   const people: Row[] = [];
