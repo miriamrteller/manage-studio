@@ -680,7 +680,8 @@
         "col_name": "Class",
         "col_location": "Location",
         "col_occupancy": "Occupancy",
-        "col_waitlist": "Waitlist"
+        "col_waitlist": "Waitlist",
+        "manage_packages": "Manage packages"
       },
       "needs_you": {
         "title": "Needs you",
@@ -5133,8 +5134,8 @@
       "copied": "Copied",
       "copy_label": "Copy {{value}}",
       "new_tab": "(opens in a new tab)",
-      "api_key": "API key",
-      "api_secret": "API secret",
+      "api_key": "API Key",
+      "api_secret": "API Secret",
       "saved_placeholder": "Saved. Type a new one to replace it.",
       "keys_saved_on": "Keys saved on {{date}}.",
       "save": "Save",
@@ -7299,6 +7300,10 @@
       "tidy_menus": {
         "title": "Settings, tidied",
         "body": "Settings opens on All settings, in four groups. Your plan has its own tab and menu line, and Notifications is now Messages."
+      },
+      "calmer_look": {
+        "title": "A calmer, clearer look",
+        "body": "Lists fit your phone, each page has one main button, and Home starts with Ask for a payment for every studio."
       }
     }
   },

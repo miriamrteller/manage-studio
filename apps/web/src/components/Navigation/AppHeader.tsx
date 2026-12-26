@@ -3,6 +3,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import { Bell, Mail, Menu } from 'lucide-react';
 import { useIsReleased } from '@/features/whats-new/useEarlyFeatures';
 import { TIDY_MENUS_RELEASE } from './navigationConfig';
+import { CALMER_LOOK_RELEASE } from '@/lib/calmerLook';
 import { Button } from '@/components/ui/button';
 import { useCurrentUser } from '@/hooks/useCurrentUser';
 import { useTenant } from '@/hooks/useTenant';
@@ -35,7 +36,9 @@ export function AppHeader() {
   const { t } = useTranslation();
   const tenant = useTenant();
   const navigate = useNavigate();
-  const tidyMenus = useIsReleased()(TIDY_MENUS_RELEASE);
+  const isReleased = useIsReleased();
+  const tidyMenus = isReleased(TIDY_MENUS_RELEASE);
+  const calmerLook = isReleased(CALMER_LOOK_RELEASE);
   const messagesKey = tidyMenus ? 'nav.messages' : 'nav.notifications';
   const { user } = useCurrentUser();
   const { language, setLanguage } = useLanguage();
@@ -65,7 +68,7 @@ export function AppHeader() {
             </Button>
           )}
           {tenant ? (
-            <Link to="/" className={`flex min-w-0 items-center font-bold text-lg truncate hover:opacity-90 focus-visible:outline-2 ${c.link} outline-offset-2`}>
+            <Link to="/" className={`flex min-w-0 items-center font-bold text-lg ${calmerLook ? '' : 'truncate'} hover:opacity-90 focus-visible:outline-2 ${c.link} outline-offset-2`}>
               <HeaderLogo tenant={tenant} soft={soft} />
             </Link>
           ) : (

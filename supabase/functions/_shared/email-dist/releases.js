@@ -105,6 +105,11 @@ export const RELEASES = [
     // Tidier menus (owner, 26 Dec 2026): Settings opens on All settings in four groups, Your plan
     // gets its own tab and menu line, Notifications is called Messages, page titles sit above the tabs.
     { id: 'tidy_menus', liveOn: '2026-12-27' },
+    // Calmer look (owner, 26 Dec 2026, design check): lists that fit a phone, Elegant's clean body
+    // font on work pages, one main button per page, What's new in the studio's colours, money
+    // figures two to a row, the studio name on two lines, fewer class columns, the same quick
+    // buttons on every Home (apps/web/src/lib/calmerLook.ts).
+    { id: 'calmer_look', liveOn: '2026-12-27' },
 ];
 /** OpalSwift's own studio always gets new features early (owner, 16 Dec 2026). */
 export const ALWAYS_EARLY_SUBDOMAINS = new Set(['hq']);

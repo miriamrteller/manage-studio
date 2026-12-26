@@ -193,6 +193,23 @@ export const APP_PAGES: Record<string, AppPage> = {
     ]
    },
    {
+    "part": "Quick actions row",
+    "en": [
+     "Quick actions",
+     "Ask for a payment",
+     "Manage classes",
+     "Manage packages",
+     "Send a message"
+    ],
+    "he": [
+     "פעולות מהירות",
+     "בקשת תשלום",
+     "ניהול שיעורים",
+     "ניהול חבילות",
+     "שליחת הודעה"
+    ]
+   },
+   {
     "part": "Needs you list",
     "en": [
      "Needs you",
@@ -560,19 +577,6 @@ export const APP_PAGES: Record<string, AppPage> = {
     ]
    },
    {
-    "part": "Quick actions row",
-    "en": [
-     "Quick actions",
-     "Manage classes",
-     "Send a message"
-    ],
-    "he": [
-     "פעולות מהירות",
-     "ניהול שיעורים",
-     "שליחת הודעה"
-    ]
-   },
-   {
     "part": "Todays classes table",
     "en": [
      "Time",
@@ -587,6 +591,60 @@ export const APP_PAGES: Record<string, AppPage> = {
      "רשימת המתנה",
      "נוכחות",
      "אין שיעורים מתוכננים להיום"
+    ]
+   },
+   {
+    "part": "Ask for payment dialog",
+    "shared": true,
+    "en": [
+     "Choose the client first.",
+     "Write what it's for.",
+     "Enter a valid total amount.",
+     "Could not save your words. Please try again.",
+     "We couldn't copy the link. Please try again.",
+     "Ask … for a payment",
+     "Hi, this is …. Here is your secure link to pay for …: …",
+     "Payment request made, but the email couldn't go. Send them the link below.",
+     "Pay link sent",
+     "Emailed to ….",
+     "It's in Owed to you, and reminders go by themselves.",
+     "Pay link copied.",
+     "Copy pay link",
+     "Who",
+     "What for",
+     "Something else",
+     "What it's for",
+     "For example: Private lesson",
+     "This is what they owe now.",
+     "Details we filled in for you",
+     "One payment, due now. The email goes to their own address, in their language, with their secure pay link.",
+     "Write your own words. The greeting with their name, what they're paying for, the amount and the pay button are added for you.",
+     "Send pay link"
+    ],
+    "he": [
+     "קודם בוחרים לקוח.",
+     "כתבו על מה התשלום.",
+     "יש להזין סכום כולל תקין.",
+     "לא הצלחנו לשמור את הטקסט. נסו שוב.",
+     "לא הצלחנו להעתיק את הקישור. כדאי לנסות שוב.",
+     "בקשת תשלום מ…",
+     "שלום, כאן …. זה הקישור המאובטח לתשלום על …: …",
+     "בקשת התשלום נוצרה, אבל המייל לא יצא. אפשר לשלוח את הקישור מכאן.",
+     "הקישור לתשלום נשלח",
+     "נשלח במייל אל ….",
+     "הבקשה מופיעה ב\"חובות לקוחות\", והתזכורות יוצאות לבד.",
+     "הקישור לתשלום הועתק.",
+     "העתקת קישור לתשלום",
+     "ממי",
+     "על מה",
+     "משהו אחר",
+     "על מה התשלום",
+     "לדוגמה: שיעור פרטי",
+     "זה מה שנשאר לשלם כרגע.",
+     "פרטים שמילאנו בשבילך",
+     "תשלום אחד, לתשלום עכשיו. המייל יוצא לכתובת של הלקוח, בשפה שלו, עם קישור מאובטח לתשלום.",
+     "כתבו את המילים שלכם. הפתיחה עם השם, על מה משלמים, הסכום וכפתור התשלום מתווספים לבד.",
+     "שליחת קישור לתשלום"
     ]
    },
    {
@@ -612,7 +670,6 @@ export const APP_PAGES: Record<string, AppPage> = {
      "Search your clients instead",
      "Search your clients by name, email or phone",
      "Someone not in the list",
-     "What it's for",
      "Their open items",
      "What you sell",
      "Enter an amount above zero, for example 350 or 350.50.",
@@ -732,6 +789,26 @@ export const APP_PAGES: Record<string, AppPage> = {
     "he": [
      "שם, הורה, דוא\"ל, טלפון, גיל, שיעור…",
      "לא נמצאו אנשים תואמים"
+    ]
+   },
+   {
+    "part": "Edit email section",
+    "shared": true,
+    "en": [
+     "Write your own words. The greeting with their name, the details, the button and the link are added for you.",
+     "For example: See you in the studio!",
+     "… (written for you)",
+     "We couldn't write the … just now, so it still has the earlier words. You can change it yourself.",
+     "Use our standard text",
+     "Saved when you press Send, and used every time you send this email."
+    ],
+    "he": [
+     "כתבו את המילים שלכם. הפתיחה עם השם, הפרטים, הכפתור והקישור מתווספים לבד.",
+     "למשל: נתראה בסטודיו!",
+     "… (נכתב בשבילכם)",
+     "לא הצלחנו לכתוב את ה… כרגע, אז נשאר הטקסט הקודם. אפשר לשנות אותו בעצמכם.",
+     "חזרה לטקסט הרגיל שלנו",
+     "נשמר כשלוחצים על שליחה, ומשמש בכל פעם ששולחים את האימייל הזה."
     ]
    },
    {
@@ -874,6 +951,20 @@ export const APP_PAGES: Record<string, AppPage> = {
      "… שילם/ה במזומן",
      "שילם/ה במזומן",
      "המשרד יראה את זה ויסמן את התשלום. עד אז זה לא נחשב כשולם."
+    ]
+   },
+   {
+    "part": "Job payment format",
+    "shared": true,
+    "en": [
+     "… does not take card payments online for this request. Please pay … directly, by bank transfer or as agreed.",
+     "This payment request is no longer open.",
+     "The card payment page couldn't open just now. Please try again in a few minutes, or contact … to pay another way, for example by bank transfer, or as agreed."
+    ],
+    "he": [
+     "… לא גובה תשלום בכרטיס אונליין עבור הבקשה הזו. אנא שלמו ישירות ל…, בהעברה בנקאית או כפי שסוכם.",
+     "בקשת התשלום הזו כבר אינה פתוחה.",
+     "דף התשלום בכרטיס לא נפתח כרגע. אפשר לנסות שוב בעוד כמה דקות, או לפנות ל… ולשלם בדרך אחרת, למשל בהעברה בנקאית, או כפי שסוכם."
     ]
    }
   ]
@@ -9732,7 +9823,8 @@ export const APP_PAGES: Record<string, AppPage> = {
      "Client",
      "Total",
      "Project date",
-     "Valid until"
+     "Valid until",
+     "Automatic emails are now under Notifications › Automatic emails"
     ],
     "he": [
      "הצעות מחיר",
@@ -9743,16 +9835,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "לקוח",
      "סה״כ",
      "תאריך הפרויקט",
-     "בתוקף עד"
-    ]
-   },
-   {
-    "part": "Quotes list",
-    "gate": "release:automatic_emails_one_place",
-    "en": [
-     "Automatic emails are now under Notifications › Automatic emails"
-    ],
-    "he": [
+     "בתוקף עד",
      "המיילים האוטומטיים נמצאים עכשיו בהתראות › מיילים אוטומטיים"
     ]
    },
@@ -18250,8 +18333,8 @@ export const SKIN_WORDING: Record<string, { en: Record<string, string>; he: Reco
    "My account": "My bookings",
    "My bookings": "My shoots",
    "Today's classes": "Today's shoots",
-   "Enrolments this season": "Bookings this period",
    "Manage classes": "Manage packages",
+   "Enrolments this season": "Bookings this period",
    "No classes scheduled for today": "No shoots scheduled for today",
    "Name, parent, email, phone, age, class…": "Name, email, phone, package…",
    "No matching people found": "No matching clients found",
@@ -18381,8 +18464,8 @@ export const SKIN_WORDING: Record<string, { en: Record<string, string>; he: Reco
    "החשבון שלי": "ההזמנות שלי",
    "ההזמנות שלי": "הצילומים שלי",
    "שיעורים היום": "הצילומים של היום",
-   "הרשמות לעונה": "הזמנות בתקופה",
    "ניהול שיעורים": "ניהול חבילות",
+   "הרשמות לעונה": "הזמנות בתקופה",
    "אין שיעורים מתוכננים להיום": "אין צילומים מתוכננים להיום",
    "שם, הורה, דוא\"ל, טלפון, גיל, שיעור…": "שם, דוא\"ל, טלפון, חבילה…",
    "לא נמצאו אנשים תואמים": "לא נמצאו לקוחות תואמים",
