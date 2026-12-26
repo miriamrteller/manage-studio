@@ -15,29 +15,37 @@ export default {
   theme: {
     extend: {
       colors: {
-        primary: 'var(--color-primary)',
-        'primary-hover': 'var(--color-primary-hover)',
-        'primary-active': 'var(--color-primary-active)',
-        secondary: 'var(--color-secondary)',
-        'secondary-hover': 'var(--color-secondary-hover)',
-        'secondary-active': 'var(--color-secondary-active)',
-        'on-primary': 'var(--color-on-primary-fill)',
-        'on-secondary': 'var(--color-on-secondary)',
-        accent: 'var(--color-secondary)',
-        error: 'var(--color-error)',
-        warning: 'var(--color-warning)',
-        success: 'var(--color-success)',
-        info: 'var(--color-info)',
-        // Tailwind's gray-* (≈600 uses) resolve to the tenant-tinted neutral
-        // scale from deriveSoftTheme(), which is built on the same base greys.
-        // Opacity modifiers (gray-500/50) are not supported on these.
+        // Every colour goes through withAlpha so /opacity modifiers
+        // (bg-primary/10, bg-error/10) make CSS; a plain var() string makes
+        // none for them.
+        primary: withAlpha('--color-primary'),
+        'primary-hover': withAlpha('--color-primary-hover'),
+        'primary-active': withAlpha('--color-primary-active'),
+        secondary: withAlpha('--color-secondary'),
+        'secondary-hover': withAlpha('--color-secondary-hover'),
+        'secondary-active': withAlpha('--color-secondary-active'),
+        'on-primary': withAlpha('--color-on-primary-fill'),
+        'on-secondary': withAlpha('--color-on-secondary'),
+        accent: withAlpha('--color-secondary'),
+        error: withAlpha('--color-error'),
+        'error-light': withAlpha('--color-error-light'),
+        'error-dark': withAlpha('--color-error-active'),
+        warning: withAlpha('--color-warning'),
+        'warning-light': withAlpha('--color-warning-light'),
+        'warning-dark': withAlpha('--color-warning-active'),
+        success: withAlpha('--color-success'),
+        'success-light': withAlpha('--color-success-light'),
+        'success-dark': withAlpha('--color-success-active'),
+        info: withAlpha('--color-info'),
+        'info-light': withAlpha('--color-info-light'),
+        'info-dark': withAlpha('--color-info-active'),
         // Common design-system names (text-muted-foreground, border-border,
         // bg-card, text-destructive, text-primary-foreground ...) used across
         // the app. Each one points at the app's own token, so it follows the
         // studio's colours. Before 26 Dec 2026 these names were missing here,
         // so Tailwind made no CSS for them and they did nothing: a button with
         // bg-primary text-primary-foreground showed dark writing on the brand
-        // colour. withAlpha keeps modifiers like bg-muted/40 working.
+        // colour. colour-names.test.ts checks every colour class the app uses.
         foreground: withAlpha('--color-text-primary'),
         'muted-foreground': withAlpha('--color-text-muted'),
         'primary-foreground': withAlpha('--color-on-primary-fill'),
@@ -48,30 +56,32 @@ export default {
         border: withAlpha('--color-border-default'),
         input: withAlpha('--color-border-default'),
         ring: withAlpha('--color-primary-ink'),
+        // Tailwind's gray-* (≈600 uses) resolve to the tenant-tinted neutral
+        // scale from deriveSoftTheme(), which is built on the same base greys.
         gray: Object.fromEntries(
-          [50, 100, 200, 300, 400, 500, 600, 700, 800, 900].map((n) => [n, `var(--color-neutral-${n})`]),
+          [50, 100, 200, 300, 400, 500, 600, 700, 800, 900].map((n) => [n, withAlpha(`--color-neutral-${n}`)]),
         ),
       },
       // Brand colour used as TEXT, rings or outlines goes through the derived
       // "ink" (deriveSoftTheme): the tenant colour, darkened only as far as
       // needed for 4.5:1. Fills (bg-primary, border-primary) keep the raw brand.
       textColor: {
-        primary: 'var(--color-primary-ink)',
-        secondary: 'var(--color-accent-ink)',
-        accent: 'var(--color-accent-ink)',
+        primary: withAlpha('--color-primary-ink'),
+        secondary: withAlpha('--color-accent-ink'),
+        accent: withAlpha('--color-accent-ink'),
       },
       // Solid brand fills go through the derived fill: the brand itself
       // unless no text colour reaches 4.5:1 on it. on-primary follows it.
       backgroundColor: {
-        primary: 'var(--color-primary-fill)',
-        'primary-hover': 'var(--color-primary-fill-hover)',
-        'primary-active': 'var(--color-primary-fill-active)',
+        primary: withAlpha('--color-primary-fill'),
+        'primary-hover': withAlpha('--color-primary-fill-hover'),
+        'primary-active': withAlpha('--color-primary-fill-active'),
       },
       ringColor: {
-        primary: 'var(--color-primary-ink)',
+        primary: withAlpha('--color-primary-ink'),
       },
       outlineColor: {
-        primary: 'var(--color-primary-ink)',
+        primary: withAlpha('--color-primary-ink'),
       },
       // NOTE (DL-DESIGN-001): the spec's original plan mapped these onto the
       // *default* Tailwind spacing keys (0-10). This codebase uses stock
