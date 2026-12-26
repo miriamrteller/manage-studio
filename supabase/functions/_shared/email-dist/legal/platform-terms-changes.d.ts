@@ -4,7 +4,7 @@
  * important changes"). Small wording edits, notes and new DPA lines that don't
  * change what a studio agreed to don't ask; terms §11 promises at least 30
  * days' notice of material changes by email or in the app.
- * [[LAWYER: confirm]] which changes count as important (lawyer list row 79).
+ * [[LAWYER: confirm]] which changes count as important (lawyer list row 80).
  *
  * To mark a change as important, add an entry at the END with today's date
  * (and give the 30 days' notice the terms promise). Never edit or remove an
