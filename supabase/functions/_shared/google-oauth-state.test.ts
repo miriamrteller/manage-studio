@@ -26,3 +26,12 @@ Deno.test("verifyGoogleOAuthState still binds studio and admin", async () => {
   assertEquals(await verifyGoogleOAuthState(state, "tenant-2", "user-1"), null);
   assertEquals(await verifyGoogleOAuthState(state, "tenant-1", "user-2"), null);
 });
+
+Deno.test("googleOAuthStateReturn: keeps the address the admin started from", async () => {
+  const { googleOAuthStateReturn } = await import("./google-oauth-state.ts");
+  const withOrigin = await signGoogleOAuthState("tenant-1", "user-1", "https://studio.example.com");
+  assertEquals(await googleOAuthStateReturn(withOrigin), { tid: "tenant-1", origin: "https://studio.example.com" });
+  const without = await signGoogleOAuthState("tenant-1", "user-1");
+  assertEquals(await googleOAuthStateReturn(without), { tid: "tenant-1", origin: null });
+  assertEquals(await googleOAuthStateReturn("garbage"), null);
+});
