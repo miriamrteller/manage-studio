@@ -24,6 +24,7 @@ const web = join(marketing, '..', 'web');
 /** id under /try/ → VITE_DEMO_STUDIO value and the demo build's output folder. */
 export const EXAMPLE_STUDIOS = {
   dance: { studio: 'ballet', out: 'dist-demo-ballet' },
+  appointments: { studio: 'appointments', out: 'dist-demo-appointments' },
   photographer: { studio: 'photographer', out: 'dist-demo' },
 };
 

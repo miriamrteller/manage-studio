@@ -7,6 +7,7 @@ yarn.lock
 dist/
 dist-demo/
 dist-demo-ballet/
+dist-demo-appointments/
 build/
 *.tsbuildinfo
 .next/

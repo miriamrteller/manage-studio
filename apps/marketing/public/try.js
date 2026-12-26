@@ -14,13 +14,14 @@
 (function () {
   'use strict';
 
-  /** Which example studio each edition opens. Appointments-based editions follow later. */
+  /** Which example studio each edition opens. */
   var EDITIONS = {
     photographer: 'photographer', trades: 'photographer', designer: 'photographer',
     interior: 'photographer', adviser: 'photographer', 'event-planner': 'photographer',
     translator: 'photographer',
     classes: 'dance', 'dance-teacher': 'dance', 'art-class': 'dance', 'music-teacher': 'dance',
-    'swim-coach': 'dance', workshops: 'dance'
+    'swim-coach': 'dance', workshops: 'dance',
+    beautician: 'appointments'
   };
 
   /*
@@ -46,6 +47,24 @@
         { who: { en: 'As the studio', he: 'כסטודיו' },
           text: { en: 'Record a cash payment and open the receipt.', he: 'רשמו תשלום במזומן ופתחו את הקבלה.' },
           done: function (p) { return did(p, ['record-payment']) || p.opened.indexOf('receipt') !== -1; } },
+        { who: { en: 'Anywhere', he: 'בכל מקום' },
+          text: { en: 'Open Sent messages to see the emails that would go out.', he: 'פתחו את "הודעות שנשלחו" כדי לראות את המיילים שהיו יוצאים.' },
+          done: function (p) { return p.opened.indexOf('outbox') !== -1; } }
+      ]
+    },
+    appointments: {
+      title: { en: 'Example beauty studio', he: 'סטודיו לטיפוח לדוגמה' },
+      views: { en: ['Studio', 'Client'], he: ['סטודיו', 'לקוחה'] },
+      steps: [
+        { who: { en: 'As a client', he: 'כלקוחה' },
+          text: { en: 'Press Client at the top and book a treatment at a free time.', he: 'לחצו על "לקוחה" למעלה וקבעו טיפול בשעה פנויה.' },
+          done: function (p) { return did(p, ['prepare-booking-checkout']); } },
+        { who: { en: 'As the studio', he: 'כסטודיו' },
+          text: { en: 'Press Studio: the new booking is in the Diary.', he: 'לחצו על "סטודיו": התור החדש מופיע ביומן.' },
+          done: function (p, s) { return s.done[0] && p.view === 'admin'; } },
+        { who: { en: 'As the studio', he: 'כסטודיו' },
+          text: { en: 'In the Diary, record a payment for a booking.', he: 'ביומן, רשמו תשלום על תור.' },
+          done: function (p) { return did(p, ['record-payment']); } },
         { who: { en: 'Anywhere', he: 'בכל מקום' },
           text: { en: 'Open Sent messages to see the emails that would go out.', he: 'פתחו את "הודעות שנשלחו" כדי לראות את המיילים שהיו יוצאים.' },
           done: function (p) { return p.opened.indexOf('outbox') !== -1; } }
