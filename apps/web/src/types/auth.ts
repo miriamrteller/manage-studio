@@ -78,7 +78,8 @@ export type User = {
 export type UserProfile = {
   id: string;
   email?: string;
-  full_name?: string;
+  /** The name on the person's own people record, from get_my_profile(); null when there is none. */
+  full_name?: string | null;
   avatar_url?: string;
   role: string[];
   language?: Language;
