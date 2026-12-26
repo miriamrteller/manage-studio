@@ -1,0 +1,50 @@
+/**
+ * Separate logins for every studio (owner, 26 Dec 2026): the studio login key is written in
+ * TypeScript (packages/shared/src/studioLogin.ts) and in SQL (private.studio_login_key). Both
+ * must build the same key, or a login made in one place could never be found from the other.
+ */
+import { createHash } from 'node:crypto';
+import { readdirSync, readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { describe, expect, it } from 'vitest';
+import {
+  STUDIO_LOGIN_KEY_DOMAIN,
+  STUDIO_LOGIN_KEY_HEX_LENGTH,
+  isStudioLoginKey,
+  studioLoginKey,
+} from '@shared/studioLogin';
+
+const TENANT = '11111111-2222-4333-8444-555555555555';
+const MIGRATIONS = join(__dirname, '../../../../supabase/migrations');
+
+function latestSqlKeyFunction(): string {
+  const files = readdirSync(MIGRATIONS).filter((f) => f.endsWith('.sql')).sort();
+  let body = '';
+  for (const f of files) {
+    const sql = readFileSync(join(MIGRATIONS, f), 'utf8');
+    const m = sql.match(/FUNCTION private\.studio_login_key\([\s\S]*?\$\$([\s\S]*?)\$\$/);
+    if (m) body = m[1];
+  }
+  return body;
+}
+
+describe('studio login key', () => {
+  it('is sha256("<studio id>:<email>"), lower case and trimmed, in the key form', async () => {
+    const key = await studioLoginKey(TENANT.toUpperCase(), '  Someone@Example.COM ');
+    const hex = createHash('sha256').update(`${TENANT}:someone@example.com`).digest('hex');
+    expect(key).toBe(`s-${hex.slice(0, STUDIO_LOGIN_KEY_HEX_LENGTH)}@${STUDIO_LOGIN_KEY_DOMAIN}`);
+    expect(isStudioLoginKey(key)).toBe(true);
+    expect(isStudioLoginKey('someone@example.com')).toBe(false);
+  });
+
+  it('differs between studios for the same email', async () => {
+    const other = '99999999-2222-4333-8444-555555555555';
+    expect(await studioLoginKey(TENANT, 'a@example.com')).not.toBe(await studioLoginKey(other, 'a@example.com'));
+  });
+
+  it('the SQL twin builds the same key from the same parts', () => {
+    const body = latestSqlKeyFunction().replace(/\s+/g, ' ');
+    expect(body).toContain("'s-' || left(encode(sha256(convert_to(lower(p_tenant_id::text) || ':' || lower(btrim(p_email)), 'UTF8')), 'hex'), " + STUDIO_LOGIN_KEY_HEX_LENGTH + ')');
+    expect(body).toContain(`'@${STUDIO_LOGIN_KEY_DOMAIN}'`);
+  });
+});
