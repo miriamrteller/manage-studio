@@ -7,6 +7,7 @@
 -- with a saved plan card is the owner's private test studio (by id), so the daily run
 -- (04:41 UTC) can't charge anyone else. Prices aren't live, so the charge is ₪1.
 -- Afterwards, in this order: Platform → Billing → "Charge now (testing)" on the test studio
+-- (shown on live while charging is on, same PR)
 -- (before Cancel plan: a cancelled plan is skipped), then "Turn monthly charging off" (not
 -- locked on live). Expects exactly 1 row, else it rolls back.
 DO $$

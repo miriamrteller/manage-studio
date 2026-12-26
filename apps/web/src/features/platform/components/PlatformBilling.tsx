@@ -35,6 +35,12 @@ export function PlatformBilling() {
 
 type Status = { keys_saved: boolean; keys_saved_at: string | null; charging_enabled: boolean };
 
+async function fetchPlatformBillingStatus(): Promise<Status | null> {
+  const { data, error } = await supabase.rpc('platform_billing_status');
+  if (error) throw error;
+  return ((data as Status[] | null) ?? [])[0] ?? null;
+}
+
 function PlatformKeys() {
   const { t } = useTranslation();
   const [apiKey, setApiKey] = useState('');
@@ -43,11 +49,7 @@ function PlatformKeys() {
 
   const status = useQuery({
     queryKey: queryKeys.platformBillingStatus(),
-    queryFn: async (): Promise<Status | null> => {
-      const { data, error } = await supabase.rpc('platform_billing_status');
-      if (error) throw error;
-      return ((data as Status[] | null) ?? [])[0] ?? null;
-    },
+    queryFn: fetchPlatformBillingStatus,
   });
 
   const save = useMutation({
@@ -325,6 +327,13 @@ type StudioRow = {
 
 function StudiosBilling() {
   const { t } = useTranslation();
+  // On live before launch, charging is switched on only by a reviewed prod-task for one test:
+  // then "Charge now (testing)" is offered, so that test can be run (turn charging off after).
+  const status = useQuery({
+    queryKey: queryKeys.platformBillingStatus(),
+    queryFn: fetchPlatformBillingStatus,
+  });
+  const chargingOn = status.data?.charging_enabled === true;
   const rows = useQuery({
     queryKey: queryKeys.platformBillingOverview(),
     queryFn: async (): Promise<StudioRow[]> => {
@@ -374,7 +383,7 @@ function StudiosBilling() {
                       </span>
                     )}
                   </td>
-                  <td className="py-2 pe-4">{r.card_last4 && !chargingLocked() ? <ChargeNow tenantId={r.tenant_id} /> : null}</td>
+                  <td className="py-2 pe-4">{r.card_last4 && (chargingOn || !chargingLocked()) ? <ChargeNow tenantId={r.tenant_id} /> : null}</td>
                 </tr>
               ))}
             </tbody>
