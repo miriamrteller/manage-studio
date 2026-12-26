@@ -5,7 +5,7 @@ import { tenantOrigin } from '@/lib/tenantUrl';
 import { chooseDevStudio, isDevPickerActive } from '@/lib/devStudioPicker';
 import { dropSavedSession } from '@/lib/inactivity/signOutForInactivity';
 import { functionError, type StudioSetupRequest } from '@/features/platform/services/studioSetupService';
-import { SELF_SERVE_SIGNUP_METADATA } from '@shared/selfServeSignup';
+import { SELF_SERVE_PATH, SELF_SERVE_SIGNUP_METADATA } from '@shared/selfServeSignup';
 import type { Language } from '@shared/i18n/languages';
 
 /**
@@ -47,7 +47,7 @@ export { turnstileSiteKey } from '@/components/captcha/useCaptcha';
 /** user_metadata.signup on these accounts; send-auth-email brands their emails as OpalSwift. */
 
 /** Where the confirmation link lands: this page reads the link and opens the wizard. */
-export const SELF_SERVE_PATH = '/create-studio';
+export { SELF_SERVE_PATH };
 
 export interface SelfServeStartInput {
   email: string;

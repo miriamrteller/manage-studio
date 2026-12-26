@@ -102,3 +102,50 @@ export function composeLoginEmailChangedNotice(input: { tenant: TenantEmailConfi
   }</body></html>`;
   return { subject, html, replyTo: HELP_EMAIL };
 }
+
+/**
+ * Sent instead of a sign-in email when a studio's sign-in page was used with an email whose
+ * login belongs to a different studio (see page-studio.ts). It carries only the page's own
+ * studio: no link, no code, and nothing about any other studio, so studios stay separate.
+ */
+export function composeOtherStudioSignInNotice(input: { tenant: TenantEmailConfig }): AuthEmailMessage {
+  const language = input.tenant.language;
+  const t = copyIn(language);
+  const studio = escapeHtml(input.tenant.name);
+  const studioReplyTo = input.tenant.contact_email?.trim() || null;
+  const subject = t("other_studio_sign_in.subject", { studio: input.tenant.name });
+  const lines = [
+    t("other_studio_sign_in.asked", { studio }),
+    t("other_studio_sign_in.no_link", { studio }),
+    studioReplyTo
+      ? t("other_studio_sign_in.help_studio", { studio })
+      : t("other_studio_sign_in.help_opalswift", { help: `<a href="mailto:${HELP_EMAIL}">${HELP_EMAIL}</a>` }),
+    t("other_studio_sign_in.payments", { studio }),
+    t("other_studio_sign_in.not_you"),
+  ];
+  const html = `<!doctype html><html lang="${language}" dir="${directionOf(language)}"><body style="font-family:Arial,sans-serif;font-size:16px;line-height:1.5;color:#1f2937;padding:24px">${
+    lines.map((l) => `<p>${l}</p>`).join("")
+  }</body></html>`;
+  return { subject, html, replyTo: studioReplyTo ?? HELP_EMAIL };
+}
+
+/**
+ * Sent instead of a sign-in email when the "create your studio" page was used with an email
+ * that already has a login at a studio (see page-studio.ts). OpalSwift's own note: no link,
+ * and no studio named, so it never shows where the email is already used.
+ */
+export function composeSignupEmailInUseNotice(input: { language: TenantEmailConfig["language"] }): AuthEmailMessage {
+  const language = input.language;
+  const t = copyIn(language);
+  const help = `<a href="mailto:${HELP_EMAIL}">${HELP_EMAIL}</a>`;
+  const lines = [
+    t("signup_email_in_use.asked"),
+    t("signup_email_in_use.cant"),
+    t("signup_email_in_use.next", { help }),
+    t("signup_email_in_use.not_you"),
+  ];
+  const html = `<!doctype html><html lang="${language}" dir="${directionOf(language)}"><body style="font-family:Arial,sans-serif;font-size:16px;line-height:1.5;color:#1f2937;padding:24px">${
+    lines.map((l) => `<p>${l}</p>`).join("")
+  }</body></html>`;
+  return { subject: t("signup_email_in_use.subject"), html, replyTo: HELP_EMAIL };
+}
