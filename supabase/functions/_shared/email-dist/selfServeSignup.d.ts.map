@@ -1,1 +1,1 @@
-{"version":3,"file":"selfServeSignup.d.ts","sourceRoot":"","sources":["../src/selfServeSignup.ts"],"names":[],"mappings":"AAAA,2EAA2E;AAC3E,eAAO,MAAM,0BAA0B,sBAAsB,CAAC"}
+{"version":3,"file":"selfServeSignup.d.ts","sourceRoot":"","sources":["../src/selfServeSignup.ts"],"names":[],"mappings":"AAAA,2EAA2E;AAC3E,eAAO,MAAM,0BAA0B,sBAAsB,CAAC;AAE9D,8EAA8E;AAC9E,eAAO,MAAM,eAAe,mBAAmB,CAAC"}

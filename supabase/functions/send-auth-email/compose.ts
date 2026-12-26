@@ -128,3 +128,24 @@ export function composeOtherStudioSignInNotice(input: { tenant: TenantEmailConfi
   }</body></html>`;
   return { subject, html, replyTo: studioReplyTo ?? HELP_EMAIL };
 }
+
+/**
+ * Sent instead of a sign-in email when the "create your studio" page was used with an email
+ * that already has a login at a studio (see page-studio.ts). OpalSwift's own note: no link,
+ * and no studio named, so it never shows where the email is already used.
+ */
+export function composeSignupEmailInUseNotice(input: { language: TenantEmailConfig["language"] }): AuthEmailMessage {
+  const language = input.language;
+  const t = copyIn(language);
+  const help = `<a href="mailto:${HELP_EMAIL}">${HELP_EMAIL}</a>`;
+  const lines = [
+    t("signup_email_in_use.asked"),
+    t("signup_email_in_use.cant"),
+    t("signup_email_in_use.next", { help }),
+    t("signup_email_in_use.not_you"),
+  ];
+  const html = `<!doctype html><html lang="${language}" dir="${directionOf(language)}"><body style="font-family:Arial,sans-serif;font-size:16px;line-height:1.5;color:#1f2937;padding:24px">${
+    lines.map((l) => `<p>${l}</p>`).join("")
+  }</body></html>`;
+  return { subject: t("signup_email_in_use.subject"), html, replyTo: HELP_EMAIL };
+}

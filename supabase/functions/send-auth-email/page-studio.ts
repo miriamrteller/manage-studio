@@ -11,6 +11,8 @@
  * <page origin>/auth/callback (lib/authRedirect.ts).
  */
 
+import { SELF_SERVE_PATH } from "../_shared/email-dist/selfServeSignup.js";
+
 /** Hostnames under the root that never name a studio. Same list as resolveTenantSubdomain.ts. */
 const RESERVED_SUBDOMAINS = new Set([
   "www",
@@ -75,4 +77,24 @@ export function isOtherStudioSignIn(input: {
   if (!input.pageStudioId) return false;
   if (!input.loginStudioId) return false;
   return input.pageStudioId !== input.loginStudioId;
+}
+
+/**
+ * True when someone asked, on the "create your studio" page, for a studio with an email
+ * that already has a login at a studio (as an owner, teacher or client). Until each studio
+ * has its own logins, that login can't also own a new studio. Its own sign-in email would
+ * name its studio, so the person gets a neutral OpalSwift note instead, naming no studio.
+ */
+export function isSignupWithStudioLogin(input: {
+  action: string;
+  redirectTo: string | null | undefined;
+  loginStudioId: string;
+}): boolean {
+  if (input.action !== "magiclink" && input.action !== "signup") return false;
+  if (!input.loginStudioId) return false;
+  try {
+    return new URL(String(input.redirectTo ?? "").trim()).pathname.replace(/\/+$/, "") === SELF_SERVE_PATH;
+  } catch {
+    return false;
+  }
 }

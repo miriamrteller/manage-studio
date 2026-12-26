@@ -6,8 +6,8 @@
  * Run: cd supabase/functions && deno test --allow-env --allow-read send-auth-email/other-studio-sign-in.test.ts
  */
 import { assert, assertEquals, assertStringIncludes } from "https://deno.land/std@0.224.0/assert/mod.ts";
-import { isOtherStudioSignIn, pageHostFromRedirect } from "./page-studio.ts";
-import { composeOtherStudioSignInNotice } from "./compose.ts";
+import { isOtherStudioSignIn, isSignupWithStudioLogin, pageHostFromRedirect } from "./page-studio.ts";
+import { composeOtherStudioSignInNotice, composeSignupEmailInUseNotice } from "./compose.ts";
 import type { TenantEmailConfig } from "../_shared/tenant-email.ts";
 
 const ROOT = "opalswift.com";
@@ -78,4 +78,24 @@ Deno.test("the note in Hebrew, and OpalSwift's help address when the studio has 
   assertStringIncludes(msg.html, 'dir="rtl"');
   assertEquals(msg.replyTo, "hello@opalswift.com");
   assertStringIncludes(msg.html, "mailto:hello@opalswift.com");
+});
+
+const SIGNUP = "https://app.opalswift.com/create-studio";
+
+Deno.test("create-your-studio page with an email that has a studio login: a neutral note, never that studio's email", () => {
+  assert(isSignupWithStudioLogin({ action: "magiclink", redirectTo: SIGNUP, loginStudioId: PHOTO }));
+  assert(isSignupWithStudioLogin({ action: "magiclink", redirectTo: `${SIGNUP}?private=1`, loginStudioId: PHOTO }));
+  // A new person (no studio yet) and the platform owner get the normal sign-up email.
+  assert(!isSignupWithStudioLogin({ action: "signup", redirectTo: SIGNUP, loginStudioId: "" }));
+  assert(!isSignupWithStudioLogin({ action: "magiclink", redirectTo: SIGNUP, loginStudioId: "" }));
+  // Other pages are not the sign-up page.
+  assert(!isSignupWithStudioLogin({ action: "magiclink", redirectTo: "https://app.opalswift.com/auth/callback", loginStudioId: PHOTO }));
+
+  for (const language of ["en", "he"] as const) {
+    const msg = composeSignupEmailInUseNotice({ language });
+    assert(!/href="https?:/i.test(msg.html), "no link");
+    assert(!msg.html.includes("{"), "every placeholder is filled in");
+    assertEquals(msg.replyTo, "hello@opalswift.com");
+  }
+  assertEquals(composeSignupEmailInUseNotice({ language: "en" }).subject, "Creating your studio on OpalSwift");
 });

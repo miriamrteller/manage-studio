@@ -3,8 +3,17 @@ import { Webhook } from "https://esm.sh/standardwebhooks@1.0.0";
 import { sendHtmlEmail } from "../_shared/email-client.ts";
 
 const MAGIC_LINK_TEMPLATE = "magic_link";
-import { composeAuthEmail, composeLoginEmailChangedNotice, composeOtherStudioSignInNotice } from "./compose.ts";
-import { isOtherStudioSignIn, isPageSignInAction, type PageHost, pageHostFromRedirect } from "./page-studio.ts";
+import {
+  composeAuthEmail,
+  composeLoginEmailChangedNotice,
+  composeOtherStudioSignInNotice,
+  composeSignupEmailInUseNotice,
+} from "./compose.ts";
+import {
+  isOtherStudioSignIn,
+  isPageSignInAction,
+  isSignupWithStudioLogin,
+  type PageHost, pageHostFromRedirect } from "./page-studio.ts";
 import { authEmailRecipients } from "./recipients.ts";
 import { appRootDomain, normaliseCustomDomain, tenantBaseUrl } from "../_shared/tenant-url.ts";
 import { createServiceClient } from "../_shared/edge-runtime/supabase.ts";
@@ -186,6 +195,17 @@ Deno.serve(withMonitoring("send-auth-email", async (req) => {
 
     const supabase = createServiceClient();
     const studio = await getTenantForAuthUser(supabase, user);
+
+    // The "create your studio" page with an email that already has a studio login: a
+    // neutral OpalSwift note, never that studio's sign-in email.
+    if (isSignupWithStudioLogin({ action, redirectTo: emailData.redirect_to, loginStudioId: studio.id })) {
+      const note = composeSignupEmailInUseNotice({ language: studio.language });
+      await sendHtmlEmail({ to: user.email, from: fromEmail, subject: note.subject, html: note.html, replyTo: note.replyTo });
+      return new Response(JSON.stringify({}), {
+        status: 200,
+        headers: { "Content-Type": "application/json" },
+      });
+    }
 
     // Studios are entirely separate: a studio's sign-in page never sends another studio's
     // sign-in email, link or name. The person gets a short note from the page's own studio
