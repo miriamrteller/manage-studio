@@ -3154,7 +3154,8 @@ export const APP_PAGES: Record<string, AppPage> = {
      "Create a billing account to link students and track payments.",
      "Account Holder Name",
      "Business name (for invoices)",
-     "Unnamed payer"
+     "Unnamed payer",
+     "View"
     ],
     "he": [
      "לא פעיל",
@@ -3169,7 +3170,8 @@ export const APP_PAGES: Record<string, AppPage> = {
      "צרו חשבון תשלום כדי לקשר תלמידים ולעקוב אחרי תשלומים.",
      "שם בעל החשבון",
      "שם העסק (לחשבוניות)",
-     "משלם ללא שם"
+     "משלם ללא שם",
+     "צפייה"
     ]
    },
    {
@@ -3817,6 +3819,8 @@ export const APP_PAGES: Record<string, AppPage> = {
      "It's not there, try again",
      "This receipt is in …. You can send it from there.",
      "not sent yet",
+     "We couldn't open this receipt. Could you try again in a moment?",
+     "Open receipt",
      "Send again"
     ],
     "he": [
@@ -3834,6 +3838,8 @@ export const APP_PAGES: Record<string, AppPage> = {
      "היא לא שם, לנסות שוב",
      "הקבלה הזו נמצאת ב־…. אפשר לשלוח אותה משם.",
      "עוד לא נשלחה",
+     "לא הצלחנו לפתוח את הקבלה. אפשר לנסות שוב בעוד רגע?",
+     "פתיחת הקבלה",
      "שליחה שוב"
     ]
    }
@@ -4154,6 +4160,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "Import",
      "Payments list (CSV)",
      "For your accountant",
+     "Receipts for your accountant",
      "Filters",
      "Loading payments…",
      "No payments match your filters."
@@ -4163,6 +4170,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "ייבוא",
      "רשימת התשלומים (CSV)",
      "לרואה החשבון",
+     "קבלות לרואה החשבון",
      "מסננים",
      "טוען תשלומים…",
      "אין תשלומים התואמים לסינון."
@@ -4208,7 +4216,8 @@ export const APP_PAGES: Record<string, AppPage> = {
      "Enrolment",
      "Booking",
      "Family payment",
-     "Booking payment"
+     "Booking payment",
+     "View"
     ],
     "he": [
      "יומן תשלומים",
@@ -4219,7 +4228,8 @@ export const APP_PAGES: Record<string, AppPage> = {
      "הרשמה",
      "הזמנה",
      "תשלום משפחה",
-     "תשלום על הזמנה"
+     "תשלום על הזמנה",
+     "צפייה"
     ]
    },
    {
@@ -4470,6 +4480,8 @@ export const APP_PAGES: Record<string, AppPage> = {
      "This receipt is in …. You can send it from there.",
      "Receipt …",
      "not sent yet",
+     "We couldn't open this receipt. Could you try again in a moment?",
+     "Open receipt",
      "Send again"
     ],
     "he": [
@@ -4489,6 +4501,8 @@ export const APP_PAGES: Record<string, AppPage> = {
      "הקבלה הזו נמצאת ב־…. אפשר לשלוח אותה משם.",
      "קבלה …",
      "עוד לא נשלחה",
+     "לא הצלחנו לפתוח את הקבלה. אפשר לנסות שוב בעוד רגע?",
+     "פתיחת הקבלה",
      "שליחה שוב"
     ]
    },
@@ -6753,6 +6767,8 @@ export const APP_PAGES: Record<string, AppPage> = {
      "This receipt is in …. You can send it from there.",
      "Receipt …",
      "not sent yet",
+     "We couldn't open this receipt. Could you try again in a moment?",
+     "Open receipt",
      "Send again"
     ],
     "he": [
@@ -6773,6 +6789,8 @@ export const APP_PAGES: Record<string, AppPage> = {
      "הקבלה הזו נמצאת ב־…. אפשר לשלוח אותה משם.",
      "קבלה …",
      "עוד לא נשלחה",
+     "לא הצלחנו לפתוח את הקבלה. אפשר לנסות שוב בעוד רגע?",
+     "פתיחת הקבלה",
      "שליחה שוב"
     ]
    },
@@ -8058,6 +8076,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "Contact Email",
      "Contact Phone",
      "Unnamed family",
+     "View",
      "Showing … of …"
     ],
     "he": [
@@ -8071,6 +8090,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "דוא״ל ליצירת קשר",
      "טלפון ליצירת קשר",
      "משפחה ללא שם",
+     "צפייה",
      "מציג … מתוך …"
     ]
    },
@@ -8643,6 +8663,15 @@ export const APP_PAGES: Record<string, AppPage> = {
      "תוכן ההודעה מוסתר מטעמי אבטחה (קודים חד-פעמיים).",
      "טקסט ההודעה המלא לא נשמר עבור התראה זו.",
      "סיבת כשלון"
+    ]
+   },
+   {
+    "part": "Notification log table",
+    "en": [
+     "View"
+    ],
+    "he": [
+     "צפייה"
     ]
    },
    {
@@ -9579,6 +9608,8 @@ export const APP_PAGES: Record<string, AppPage> = {
      "It's not there, try again",
      "This receipt is in …. You can send it from there.",
      "not sent yet",
+     "We couldn't open this receipt. Could you try again in a moment?",
+     "Open receipt",
      "Send again"
     ],
     "he": [
@@ -9598,6 +9629,8 @@ export const APP_PAGES: Record<string, AppPage> = {
      "היא לא שם, לנסות שוב",
      "הקבלה הזו נמצאת ב־…. אפשר לשלוח אותה משם.",
      "עוד לא נשלחה",
+     "לא הצלחנו לפתוח את הקבלה. אפשר לנסות שוב בעוד רגע?",
+     "פתיחת הקבלה",
      "שליחה שוב"
     ]
    },
@@ -10365,6 +10398,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "Edit the text",
      "Tip: edit the text here instead of uploading a PDF, so your studio details stay up to date.",
      "Back to the template",
+     "View",
      "Your lawyer's text",
      "It starts from your current draft: edit it, or paste the reviewed text. Headings can start with #, and bold text is written **like this**.",
      "Highlighted items are your studio details. They come from Settings → Legal and update automatically; you can move or delete them, but not retype them.",
@@ -10391,6 +10425,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "עריכת הטקסט",
      "טיפ: עדיף לערוך כאן את הטקסט במקום להעלות PDF, כך פרטי הסטודיו יישארו מעודכנים.",
      "חזרה לתבנית",
+     "צפייה",
      "הטקסט של עורך/ת הדין",
      "הטקסט מתחיל מהטיוטה הנוכחית: ערכו אותו או הדביקו את הטקסט שנבדק. כותרת אפשר להתחיל ב-#, וטקסט מודגש כותבים **כך**.",
      "הפריטים המודגשים הם פרטי הסטודיו. הם נלקחים מהגדרות ← משפטי ומתעדכנים אוטומטית; אפשר להזיז או למחוק אותם, אבל לא להקליד אותם מחדש.",
@@ -11724,6 +11759,8 @@ export const APP_PAGES: Record<string, AppPage> = {
      "It's not there, try again",
      "This receipt is in …. You can send it from there.",
      "not sent yet",
+     "We couldn't open this receipt. Could you try again in a moment?",
+     "Open receipt",
      "Send again"
     ],
     "he": [
@@ -11741,6 +11778,8 @@ export const APP_PAGES: Record<string, AppPage> = {
      "היא לא שם, לנסות שוב",
      "הקבלה הזו נמצאת ב־…. אפשר לשלוח אותה משם.",
      "עוד לא נשלחה",
+     "לא הצלחנו לפתוח את הקבלה. אפשר לנסות שוב בעוד רגע?",
+     "פתיחת הקבלה",
      "שליחה שוב"
     ]
    }

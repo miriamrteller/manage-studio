@@ -262,6 +262,7 @@
         "greeting": "Hi,",
         "intro_method": "We received your payment of {amount} {method}. Thank you!",
         "intro": "We received your payment of {amount}. Thank you!",
+        "attached": "The document is attached to this email.",
         "no_link": "The document is available in your client portal."
     },
     "payment_document_admin": {

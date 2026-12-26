@@ -16,6 +16,7 @@
 //   page is blog/index.html, and Google lists such pages as "Page with redirect".
 //   public/blog/covers/<slug>.png
 //   public/blog/live.json                 the slugs that are live (read by the next scheduled run)
+//   public/blog/file-posts.json           the live Hebrew articles, light fields (read by the live /blog)
 //   public/sitemap.xml gets the blog addresses added
 //
 // Only articles whose publish time (Israel time) has passed are written, so an
@@ -344,6 +345,19 @@ export function liveManifest(due) {
   return `${JSON.stringify({ slugs: due.map((p) => p.slug).sort() })}\n`;
 }
 
+/**
+ * What the deploy publishes as /blog/file-posts.json: light fields of the live
+ * Hebrew articles, so the live blog (server/blog-store.js) can list them with
+ * the posts the blog app sends.
+ */
+export function filePostsManifest(due) {
+  const posts = due.map((p) => {
+    const m = p.lang.he.meta;
+    return { slug: p.slug, title: m.title, excerpt: m.description, cover: `/blog/covers/${p.slug}.png`, cover_alt: m.coverAlt, published_at: p.at.toISOString() };
+  });
+  return `${JSON.stringify({ posts })}\n`;
+}
+
 /** Due articles that the live site doesn't have yet (live.json missing = none live). */
 export function missingFrom(due, liveJson) {
   let live = [];
@@ -380,6 +394,7 @@ export function write(due, out = PUBLIC) {
   mkdirSync(join(out, "blog/covers"), { recursive: true });
   for (const p of due) copyFileSync(join(p.folder, "cover.png"), join(out, "blog/covers", `${p.slug}.png`));
   writeFileSync(join(out, "blog/live.json"), liveManifest(due));
+  writeFileSync(join(out, "blog/file-posts.json"), filePostsManifest(due));
   const sitemap = join(out, "sitemap.xml");
   if (existsSync(sitemap)) {
     const lines = blogUrls(files).map((u) => `  <url><loc>${u}</loc></url>`).join("\n");

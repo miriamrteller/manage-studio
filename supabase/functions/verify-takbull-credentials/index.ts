@@ -6,6 +6,17 @@ import { PlatformTakbullNotConnectedError, TakbullNotConnectedError } from "../_
 import { verifyTakbullConnection } from "../_shared/payments/takbull/verify.ts";
 import { buildTakbullReceiptUpdate, readTakbullReceiptSettings } from "../_shared/email-dist/takbullReceiptSettings.js";
 import type { TakbullReceiptSettings } from "../_shared/email-dist/takbullReceiptSettings.js";
+import { studioReceiptsAddress } from "../_shared/payments/receipt-copy.ts";
+
+/**
+ * Receipts for your accountant (owner, 26 Dec 2026): Takbull's copy of every receipt goes to the
+ * studio's private OpalSwift address, which keeps the PDF on its payment and passes the copy on to
+ * the address the studio chose. The page shows the studio's own choice, never our address.
+ */
+function asStudioSees(current: TakbullReceiptSettings, ours: { address: string; forwardTo: string | null } | null): TakbullReceiptSettings {
+  if (!ours || current.copyEmail.toLowerCase() !== ours.address.toLowerCase()) return current;
+  return { ...current, copyToStudio: Boolean(ours.forwardTo), copyEmail: ours.forwardTo ?? "" };
+}
 
 /**
  * "Test connection" for a studio's Takbull keys: a read-only GetDocumentSettings call with
@@ -17,7 +28,9 @@ import type { TakbullReceiptSettings } from "../_shared/email-dist/takbullReceip
  *  - { action: "receipt_settings" } reads the receipt note and email texts from Takbull
  *    (GetDocumentSettings), so the page can ask before replacing a studio's own text.
  *  - { action: "save_receipt_settings", settings } saves exactly what the studio pressed Save on
- *    (UpdateDocumentSettings, no ChildMid: "update the authenticated merchant").
+ *    (UpdateDocumentSettings, no ChildMid: "update the authenticated merchant"). Once "Receipts for
+ *    your accountant" has reached the studio, the copy goes to its private OpalSwift address, and on
+ *    to the studio's own address when it asked for a copy (receipt-copy.ts).
  */
 Deno.serve(withMonitoring("verify-takbull-credentials", async (req) => {
   const options = handleOptions(req);
@@ -77,7 +90,8 @@ Deno.serve(withMonitoring("verify-takbull-credentials", async (req) => {
     try {
       const api = await takbullApiForTenant(service, profile.tenant_id as string);
       if (body.action === "receipt_settings") {
-        const current = readTakbullReceiptSettings(await api.getDocumentSettings({ lang: "he" }));
+        const ours = await studioReceiptsAddress(service, profile.tenant_id as string);
+        const current = asStudioSees(readTakbullReceiptSettings(await api.getDocumentSettings({ lang: "he" })), ours);
         // What OpalSwift already knows, to prefill the page.
         const { data: tenant } = await service
           .from("tenants")
@@ -87,6 +101,8 @@ Deno.serve(withMonitoring("verify-takbull-credentials", async (req) => {
         return jsonResponse({
           ok: true,
           current,
+          // OpalSwift keeps a copy of every receipt once this is saved (the page says so).
+          keepsCopies: Boolean(ours),
           studio: {
             name: tenant?.name ?? "",
             email: tenant?.contact_email ?? "",
@@ -106,9 +122,21 @@ Deno.serve(withMonitoring("verify-takbull-credentials", async (req) => {
       };
       const update = buildTakbullReceiptUpdate(saved);
       if (!update.ok) return jsonResponse({ ok: false, code: update.reason }, 400);
-      await api.updateDocumentSettings({ settings: update.settings });
+      const ours = await studioReceiptsAddress(service, profile.tenant_id as string);
+      const settings = ours
+        ? { ...update.settings, EmailDocumentToMerchantAsCopy: true, MerchantEmailToSendCopy: ours.address }
+        : update.settings;
+      await api.updateDocumentSettings({ settings });
+      let forwardTo: string | null = null;
+      if (ours) {
+        forwardTo = saved.copyToStudio ? saved.copyEmail.trim() : null;
+        await service.from("receipt_copy_addresses").update({ forward_to: forwardTo }).eq("tenant_id", profile.tenant_id);
+      }
       // Read back what Takbull now holds, so the page shows the truth.
-      const current = readTakbullReceiptSettings(await api.getDocumentSettings({ lang: "he" }));
+      const current = asStudioSees(
+        readTakbullReceiptSettings(await api.getDocumentSettings({ lang: "he" })),
+        ours ? { address: ours.address, forwardTo } : null,
+      );
       return jsonResponse({ ok: true, current });
     } catch (err) {
       if (err instanceof TakbullNotConnectedError) {

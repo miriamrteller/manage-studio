@@ -103,6 +103,9 @@ export const RELEASES = [
     // (owner, 21-26 Dec 2026). Listed for every studio at once (gated false): existing studios only
     // learn that new studios can join (wording OK'd by the owner 26 Dec 2026). Set liveOn to the release day.
     { id: 'open_to_new_studios', liveOn: '2026-12-27', gated: false },
+    // Open receipt + Receipts for your accountant (month or year download). Waits for the first
+    // Takbull copy to land on its payment on HQ.
+    { id: 'receipts_for_accountant', liveOn: '2026-12-27', awaitingProof: true },
 ];
 /** OpalSwift's own studio always gets new features early (owner, 16 Dec 2026). */
 export const ALWAYS_EARLY_SUBDOMAINS = new Set(['hq']);

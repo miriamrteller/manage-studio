@@ -124,6 +124,7 @@ export const queryKeys = {
   parentPortal: key('parent-portal'),
   paymentOriginalDocument: key('payment-original-document'),
   paymentReceipt: key('payment-receipt'),
+  receiptsForAccountant: key('receipts-for-accountant'),
   paymentScreenshotsToMatch: key('payment-screenshots-to-match'),
   paymentsLog: key('payments-log'),
   paymentsPayerSearch: key('payments-payer-search'),
