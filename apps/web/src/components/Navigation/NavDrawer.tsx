@@ -271,16 +271,19 @@ export function NavDrawer() {
           )}
           {/* Phones: language and log out live here, so the header has room for the studio's name (audit C24). */}
           {!isPinned && (
-            <Button
+            // The menu is dark, so this button takes the menu's own text colour, like every other
+            // line here (an outline Button's dark text could not be read on it).
+            <button
               type="button"
-              variant="outline"
-              size="sm"
               onClick={() => void setLanguage(otherLanguage(language))}
-              aria-label={t('common.language')}
-              className="w-full"
+              lang={language === 'he' ? 'en' : 'he'}
+              className={cn(
+                'w-full rounded-[var(--radius-button)] border border-[var(--nav-border)] px-3 py-1 text-sm text-[var(--nav-text)] transition-colors hover:bg-[var(--nav-hover)]',
+                'focus-visible:outline-2 focus-visible:outline-[var(--nav-text)] focus-visible:outline-offset-2',
+              )}
             >
               {language === 'he' ? '🇬🇧 English' : '🇮🇱 עברית'}
-            </Button>
+            </button>
           )}
           <Button
             type="button"
