@@ -187,6 +187,13 @@ jobs:
         working-directory: apps/marketing
         run: node scripts/build-blog.mjs
 
+      # Cloudflare's email obfuscation turns addresses into /cdn-cgi/ links that
+      # answer 404 (Google listed one). Wraps every page's body in email_off.
+      - name: Keep email addresses as they are
+        if: steps.gate.outputs.ready == 'true'
+        working-directory: apps/marketing
+        run: node scripts/email-off.mjs
+
       - name: Stamp release id
         if: steps.gate.outputs.ready == 'true'
         # Not committed; the smoke step looks for it on the live site.
