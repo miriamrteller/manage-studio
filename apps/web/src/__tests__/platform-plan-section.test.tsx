@@ -12,6 +12,8 @@ import { I18nextProvider } from 'react-i18next';
 const h = vi.hoisted(() => ({
   devSite: true,
   forSale: true,
+  /** The joining price the page is offered (null: these tests are about the normal price). */
+  joining: null as { lastDay: string; monthlyAgorot: number } | null,
   sub: null as Record<string, unknown> | null,
   rpc: vi.fn(),
   invoke: vi.fn(),
@@ -23,7 +25,7 @@ vi.mock('@/lib/devStudioPicker', () => ({ isDevSite: () => h.devSite }));
 // The set-up and help tests run with set-up on sale; "set-up off sale" below runs it as it ships.
 vi.mock('@shared/platformPlan', async (orig) => {
   const actual = await orig<typeof import('@shared/platformPlan')>();
-  return { ...actual, get SETUP_FOR_SALE() { return h.forSale; } };
+  return { ...actual, get SETUP_FOR_SALE() { return h.forSale; }, studioJoiningPrice: () => h.joining };
 });
 vi.mock('@/lib/supabase', () => ({ supabase: { rpc: h.rpc, functions: { invoke: h.invoke } } }));
 
@@ -49,6 +51,7 @@ const EMPTY = {
 beforeEach(async () => {
   h.devSite = true;
   h.forSale = true;
+  h.joining = null;
   h.sub = { ...EMPTY };
   h.rpc.mockReset().mockImplementation(async (name: string) =>
     name === 'my_studio_subscription' ? { data: h.sub ? [h.sub] : [], error: null } : { data: null, error: null });
@@ -252,5 +255,31 @@ describe('set-up off sale (owner, 23 Dec 2026: the offer is only an email, not o
     expect(await screen.findByText(/4242/)).toBeTruthy();
     expect(screen.queryByRole('button', { name: /Add set-up/i })).toBeNull();
     expect(screen.queryByText(/one part/i)).toBeNull();
+  });
+});
+
+describe('the joining price (owner, 26 Dec 2026)', () => {
+  it('shows the normal price, then the joining price big, for 12 months, final, monthly only, and pays it', async () => {
+    h.joining = { lastDay: '2099-01-31', monthlyAgorot: 9_900 };
+    renderIt();
+    expect(await screen.findByText('Joining price')).toBeTruthy();
+    expect(screen.getByText('Normal price: ₪229 a month')).toBeTruthy();
+    expect(screen.getByText('₪99 a month')).toBeTruthy();
+    expect(screen.getByText('for your first 12 months')).toBeTruthy();
+    expect(screen.getByText('Final price, nothing added')).toBeTruthy();
+    expect(screen.getByText('After your 12 months: the normal price. We email you before it changes.')).toBeTruthy();
+    expect(screen.queryByRole('button', { name: 'Yearly' })).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: /Pay ₪99/ }));
+    await waitFor(() => expect(h.invoke).toHaveBeenCalledWith('platform-billing-card', expect.objectContaining({ body: expect.objectContaining({ interval: 'month' }) })));
+  });
+
+  it('a paid plan on a joining price says until when, and offers no switch to Yearly', async () => {
+    h.sub = {
+      ...EMPTY, card_last4: '4242', card_expiry: '12/30', billing_interval: 'month', has_subscription: true,
+      next_charge_on: '2099-02-01', monthly_amount_agorot: 9_900, joining_price_until: '2099-12-01',
+    };
+    renderIt();
+    expect(await screen.findByText(/Joining price until/)).toBeTruthy();
+    expect(screen.queryByRole('button', { name: /Switch to yearly/i })).toBeNull();
   });
 });

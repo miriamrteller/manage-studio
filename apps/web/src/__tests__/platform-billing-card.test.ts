@@ -22,6 +22,8 @@ const TWO_PARTS = helpPartsChargeAgorot(['cards', 'offer']);
 
 const TENANT = '00000000-0000-4000-8000-0000000000aa';
 const NOW = new Date('2026-11-10T10:00:00Z');
+/** These tests are about the normal price: as from 1 April 2027, once the joining prices have ended. */
+const AFTER_JOINING = { joiningPrices: [] };
 
 beforeEach(() => {
   vi.stubGlobal('Deno', { env: { get: (k: string) => (k === 'SUPABASE_URL' ? 'https://db.example.test' : undefined) } });
@@ -65,7 +67,7 @@ describe('choosing a plan', () => {
   it('yearly: one payment for the year, no set-up unless ticked', async () => {
     const { db, client } = seed();
     const api = new MockTakbullApi();
-    const r = await startPlatformCardSetup(client as never, { tenantId: TENANT, returnBaseUrl: 'https://lens.example.test/', now: NOW, interval: 'year' }, { api });
+    const r = await startPlatformCardSetup(client as never, { tenantId: TENANT, returnBaseUrl: 'https://lens.example.test/', now: NOW, interval: 'year' }, { ...AFTER_JOINING, api });
     expect(r.ok).toBe(true);
     const row = db.tables.platform_payments[0];
     expect(row).toMatchObject({ billing_interval: 'year', period_start: '2026-11-10', period_month: '2026-11-01', setup_agorot: 0 });
@@ -76,7 +78,7 @@ describe('choosing a plan', () => {
   it('monthly with set-up: the set-up fee is its own line on the receipt', async () => {
     const { db, client } = seed();
     const api = new MockTakbullApi();
-    const r = await startPlatformCardSetup(client as never, { tenantId: TENANT, returnBaseUrl: 'https://lens.example.test/', now: NOW, interval: 'month', withSetup: true }, { api });
+    const r = await startPlatformCardSetup(client as never, { tenantId: TENANT, returnBaseUrl: 'https://lens.example.test/', now: NOW, interval: 'month', withSetup: true }, { ...AFTER_JOINING, api });
     expect(r.ok).toBe(true);
     const row = db.tables.platform_payments[0];
     expect(Number(row.setup_agorot)).toBeGreaterThan(0);
@@ -90,7 +92,7 @@ describe('choosing a plan', () => {
     const api = new MockTakbullApi();
     const r = await startPlatformCardSetup(client as never, {
       tenantId: TENANT, returnBaseUrl: 'https://lens.example.test/', now: NOW, interval: 'month', helpParts: ['offer', 'cards'],
-    }, { api });
+    }, { ...AFTER_JOINING, api });
     expect(r.ok).toBe(true);
     const row = db.tables.platform_payments[0];
     expect(row).toMatchObject({ setup_agorot: 0, help_parts: ['cards', 'offer'], help_agorot: TWO_PARTS, amount_agorot: MONTH + TWO_PARTS });
@@ -107,7 +109,7 @@ describe('choosing a plan', () => {
     const api = new MockTakbullApi();
     await startPlatformCardSetup(client as never, {
       tenantId: TENANT, returnBaseUrl: 'https://x', now: NOW, interval: 'month', withSetup: true, helpParts: ['cards'],
-    }, { api });
+    }, { ...AFTER_JOINING, api });
     expect(db.tables.platform_payments[0]).toMatchObject({ setup_agorot: SETUP, help_parts: [], help_agorot: 0, amount_agorot: MONTH + SETUP });
   });
 
@@ -116,7 +118,7 @@ describe('choosing a plan', () => {
       tenants: [{ id: TENANT, name: 'Lens Studio', contact_email: 'studio@example.test', language_default: 'en', trial_ends_at: '2026-11-20T12:00:00Z', legal_profile: {} }],
     });
     const api = new MockTakbullApi();
-    await startPlatformCardSetup(client as never, { tenantId: TENANT, returnBaseUrl: 'https://lens.example.test/', now: NOW, interval: 'month' }, { api });
+    await startPlatformCardSetup(client as never, { tenantId: TENANT, returnBaseUrl: 'https://lens.example.test/', now: NOW, interval: 'month' }, { ...AFTER_JOINING, api });
     expect(db.tables.platform_payments[0]).toMatchObject({ period_start: '2026-11-20', period_month: '2026-11-01' });
   });
 });
@@ -125,7 +127,7 @@ describe('adding a card', () => {
   it('records a pending charge for this month\'s plan price and opens Takbull\'s page', async () => {
     const { db, client } = seed();
     const api = new MockTakbullApi();
-    const r = await startPlatformCardSetup(client as never, { tenantId: TENANT, returnBaseUrl: 'https://lens.example.test/', now: NOW }, { api });
+    const r = await startPlatformCardSetup(client as never, { tenantId: TENANT, returnBaseUrl: 'https://lens.example.test/', now: NOW }, { ...AFTER_JOINING, api });
     expect(r.ok).toBe(true);
     if (!r.ok) return;
     expect(r.amountAgorot).toBe(MONTH);
@@ -145,7 +147,7 @@ describe('adding a card', () => {
       studio_subscriptions: [{ tenant_id: TENANT, monthly_amount_agorot: 9900 }],
       platform_payments: [{ id: 'old', tenant_id: TENANT, period_month: '2026-11-01', attempt: 1, amount_agorot: 9900, status: 'failed' }],
     });
-    const r = await startPlatformCardSetup(client as never, { tenantId: TENANT, returnBaseUrl: 'https://x', now: NOW }, { api: new MockTakbullApi() });
+    const r = await startPlatformCardSetup(client as never, { tenantId: TENANT, returnBaseUrl: 'https://x', now: NOW }, { ...AFTER_JOINING, api: new MockTakbullApi() });
     expect(r.ok && r.amountAgorot).toBe(9900);
     expect(db.tables.platform_payments.find((p) => p.id !== 'old')).toMatchObject({ attempt: 2, amount_agorot: 9900 });
   });
@@ -154,13 +156,13 @@ describe('adding a card', () => {
     const { client } = seed({
       platform_payments: [{ id: 'paid', tenant_id: TENANT, period_month: '2026-11-01', attempt: 1, amount_agorot: 100, status: 'succeeded' }],
     });
-    const r = await startPlatformCardSetup(client as never, { tenantId: TENANT, returnBaseUrl: 'https://x', now: NOW }, { api: new MockTakbullApi() });
+    const r = await startPlatformCardSetup(client as never, { tenantId: TENANT, returnBaseUrl: 'https://x', now: NOW }, { ...AFTER_JOINING, api: new MockTakbullApi() });
     expect(r).toEqual({ ok: false, code: 'already_paid' });
   });
 
   it('marks the attempt failed when Takbull refuses the page', async () => {
     const { db, client } = seed();
-    const r = await startPlatformCardSetup(client as never, { tenantId: TENANT, returnBaseUrl: 'https://x', now: NOW }, { api: new MockTakbullApi('invalid-key') });
+    const r = await startPlatformCardSetup(client as never, { tenantId: TENANT, returnBaseUrl: 'https://x', now: NOW }, { ...AFTER_JOINING, api: new MockTakbullApi('invalid-key') });
     expect(r.ok).toBe(false);
     expect(db.tables.platform_payments[0].status).toBe('failed');
   });
@@ -170,7 +172,7 @@ describe('the payment notice', () => {
   async function started() {
     const fake = seed();
     const api = new MockTakbullApi();
-    await startPlatformCardSetup(fake.client as never, { tenantId: TENANT, returnBaseUrl: 'https://x', now: NOW }, { api });
+    await startPlatformCardSetup(fake.client as never, { tenantId: TENANT, returnBaseUrl: 'https://x', now: NOW }, { ...AFTER_JOINING, api });
     const row = fake.db.tables.platform_payments[0];
     const uniqId = row.takbull_order_ref as string;
     const rpc = vi.fn(async () => ({ data: null, error: null }));
@@ -200,7 +202,7 @@ describe('the payment notice', () => {
   it('help parts paid with the plan are added to the studio and passed on', async () => {
     const fake = seed();
     const api = new MockTakbullApi();
-    await startPlatformCardSetup(fake.client as never, { tenantId: TENANT, returnBaseUrl: 'https://x', now: NOW, helpParts: ['data'] }, { api });
+    await startPlatformCardSetup(fake.client as never, { tenantId: TENANT, returnBaseUrl: 'https://x', now: NOW, helpParts: ['data'] }, { ...AFTER_JOINING, api });
     const row = fake.db.tables.platform_payments[0];
     const uniqId = row.takbull_order_ref as string;
     const rpc = vi.fn(async () => ({ data: null, error: null }));
@@ -258,5 +260,69 @@ describe('the payment notice', () => {
     const { client, api, ipn } = await started();
     const r = await processPlatformBillingIpn(client as never, { ...ipn, orderReference: 'some-studio-payment', uniqId: 'other' }, { api });
     expect(r).toEqual({ status: 'unknown_order' });
+  });
+});
+
+describe('the joining price (owner, 26 Dec 2026)', () => {
+  const STEPS = [{ lastDay: '2026-11-30', monthlyAgorot: 9_900 }, { lastDay: '2026-12-31', monthlyAgorot: 14_900 }];
+  const TRIAL_FROM_5_NOV = { trial_ends_at: '2026-11-19T10:00:00.000Z' };
+
+  function seedTrial(extra: Record<string, unknown[]> = {}) {
+    const fake = seed(extra);
+    Object.assign(fake.db.tables.tenants[0], TRIAL_FROM_5_NOV);
+    return fake;
+  }
+
+  async function pay(fake: ReturnType<typeof seed>, input: Record<string, unknown> = {}) {
+    const api = new MockTakbullApi();
+    await startPlatformCardSetup(fake.client as never, { tenantId: TENANT, returnBaseUrl: 'https://x', now: NOW, ...input }, { api, joiningPrices: STEPS });
+    const row = fake.db.tables.platform_payments.at(-1)!;
+    const uniqId = row.takbull_order_ref as string;
+    (fake.client as unknown as { rpc: unknown }).rpc = vi.fn(async () => ({ data: null, error: null }));
+    await processPlatformBillingIpn(fake.client as never, {
+      uniqId, orderReference: `pb_${row.id}`, statusCode: 0, statusDescription: 'OK', action: null,
+      transactionInternalNumber: api.transactionNumberFor(uniqId) as string,
+    }, { api });
+    return row;
+  }
+
+  it('the first payment is the joining price of the day the trial started, monthly only', async () => {
+    const fake = seedTrial({ studio_subscriptions: [{ tenant_id: TENANT, monthly_amount_agorot: null, joining_price_until: null }] });
+    const row = await pay(fake, { interval: 'year' });
+    expect(row).toMatchObject({ billing_interval: 'month', amount_agorot: 9_900, joining_price_agorot: 9_900, period_start: '2026-11-19' });
+  });
+
+  it('once paid, the plan keeps it for 12 months from its first day', async () => {
+    const fake = seedTrial({ studio_subscriptions: [{ tenant_id: TENANT, monthly_amount_agorot: null, joining_price_until: null }] });
+    await pay(fake);
+    expect(fake.db.tables.studio_subscriptions[0]).toMatchObject({ monthly_amount_agorot: 9_900, joining_price_until: '2027-11-19' });
+  });
+
+  it('a studio that comes back after a paid plan gets the price of the day it comes back', async () => {
+    const fake = seedTrial({
+      studio_subscriptions: [{ tenant_id: TENANT, monthly_amount_agorot: 9_900, joining_price_until: '2027-06-01' }],
+      platform_payments: [{ id: 'old', tenant_id: TENANT, period_month: '2026-06-01', attempt: 1, status: 'succeeded', live_price: true, amount_agorot: 9_900 }],
+    });
+    const later = new Date('2026-12-05T10:00:00Z');
+    const row = await pay(fake, { now: later });
+    expect(row).toMatchObject({ amount_agorot: 14_900, joining_price_agorot: 14_900 });
+    expect(fake.db.tables.studio_subscriptions[0]).toMatchObject({ monthly_amount_agorot: 14_900, joining_price_until: '2027-12-05' });
+  });
+
+  it('after the last joining price, a returning studio pays the normal price and its old joining price is cleared', async () => {
+    const fake = seedTrial({
+      studio_subscriptions: [{ tenant_id: TENANT, monthly_amount_agorot: 9_900, joining_price_until: '2027-06-01' }],
+      platform_payments: [{ id: 'old', tenant_id: TENANT, period_month: '2026-06-01', attempt: 1, status: 'succeeded', live_price: true, amount_agorot: 9_900 }],
+    });
+    const row = await pay(fake, { now: new Date('2027-01-05T10:00:00Z') });
+    expect(row).toMatchObject({ amount_agorot: planPaymentAgorot('month'), joining_price_agorot: null });
+    expect(fake.db.tables.studio_subscriptions[0]).toMatchObject({ monthly_amount_agorot: null, joining_price_until: null });
+  });
+
+  it('a price the platform owner set for one studio wins over the joining price', async () => {
+    const fake = seedTrial({ studio_subscriptions: [{ tenant_id: TENANT, monthly_amount_agorot: 5_000, joining_price_until: null }] });
+    const row = await pay(fake);
+    expect(row).toMatchObject({ amount_agorot: 5_000, joining_price_agorot: null });
+    expect(fake.db.tables.studio_subscriptions[0]).toMatchObject({ monthly_amount_agorot: 5_000 });
   });
 });

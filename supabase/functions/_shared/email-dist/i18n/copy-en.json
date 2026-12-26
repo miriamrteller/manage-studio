@@ -598,6 +598,11 @@
             "card": " to card •••• {last4}",
             "cancel": "To cancel, go to Settings → Payments → Your OpalSwift plan and press Cancel plan before {date}. Once it renews, the year isn't refunded.",
             "button": "Your plan"
+        },
+        "joining_end": {
+            "subject": "Your OpalSwift joining price ends on {date}",
+            "line": "Hello, {studio}'s 12 months at the OpalSwift joining price end on {date}. From then, the plan is the normal price, {amount} a month{card}.",
+            "cancel": "If you're staying, there's nothing to do. To cancel, go to Settings → Payments → Your OpalSwift plan and press Cancel plan before {date}."
         }
     },
     "waiver_reminder": {

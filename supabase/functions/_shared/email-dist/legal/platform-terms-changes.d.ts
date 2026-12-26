@@ -34,6 +34,12 @@ export interface PlatformTermsImportantChange {
      */
     existingStudiosFrom?: string;
 }
+/**
+ * `existingStudiosFrom` while the 30 days' notice hasn't started (coordinator, 26 Dec 2026: the
+ * notice banner waits for the owner's OK): studios that already exist keep their earlier version
+ * and see no notice. Replace it with the day 30 days after the notice first shows.
+ */
+export declare const EXISTING_STUDIOS_NOT_YET = "9999-12-31";
 export declare const PLATFORM_TERMS_IMPORTANT_CHANGES: readonly PlatformTermsImportantChange[];
 /** The version studio admins accept now: the latest important change. */
 export declare function currentPlatformTermsVersion(changes?: readonly PlatformTermsImportantChange[]): string;

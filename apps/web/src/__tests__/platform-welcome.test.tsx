@@ -18,6 +18,9 @@ const h = vi.hoisted(() => ({
   openStudioSignedIn: vi.fn(async () => {}),
 }));
 
+// Sign-up is open in code since the opening (SELF_SERVE_SIGNUP_OPEN); these tests cover the
+// settings that still switch it on and off on their own.
+vi.mock('@shared/platformPlan', async (orig) => ({ ...(await orig<typeof import('@shared/platformPlan')>()), SELF_SERVE_SIGNUP_OPEN: false }));
 vi.mock('@/hooks/useAuth', () => ({ useAuthSession: () => ({ session: h.session, isLoading: false }) }));
 vi.mock('@/hooks/useCurrentUser', () => ({ useCurrentUser: () => ({ user: h.user, isLoading: false }) }));
 vi.mock('@/hooks/useLanguage', () => ({ useLanguage: () => ({ language: 'en', setLanguage: vi.fn() }) }));

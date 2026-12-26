@@ -58,3 +58,28 @@ describe('yearly renewal reminder', () => {
     expect(he.html).toContain('ביטול מנוי');
   });
 });
+
+describe('joining price ending (owner, 26 Dec 2026: "We email you before it changes")', () => {
+  const MONTHLY = { ...YEAR, billing_interval: 'month', monthly_amount_agorot: 9_900 };
+
+  it('goes 14 days before the 12 months end, once, with the normal monthly price', async () => {
+    const r = run([
+      { tenant_id: 'j', ...MONTHLY, next_charge_on: '2027-03-15', joining_price_until: '2027-03-15' },
+      { tenant_id: 'later', ...MONTHLY, next_charge_on: '2027-03-16', joining_price_until: '2027-03-16' },
+      { tenant_id: 'cancelled', ...MONTHLY, cancel_at_period_end: true, next_charge_on: '2027-03-15', joining_price_until: '2027-03-15' },
+    ]);
+    expect(await r.go()).toEqual({ sent: 1 });
+    expect(r.sent).toEqual([{ kind: 'joining_end', tenantId: 'j', renewsOn: '2027-03-15', amountAgorot: planPaymentAgorot('month'), last4: '4242' }]);
+    expect(await r.go()).toEqual({ sent: 0 });
+  });
+
+  it('the email says when it ends, the normal price and how to cancel, in English and Hebrew', () => {
+    const en = renewalReminderEmail({ kind: 'joining_end', language: 'en', studioName: 'Lens', renewsOn: '2027-03-15', amountAgorot: 22_900, last4: '4242', planUrl: 'https://x.test' });
+    expect(en.subject).toContain('joining price ends on');
+    expect(en.html).toMatch(/229/);
+    expect(en.html).toContain('press Cancel plan before');
+    const he = renewalReminderEmail({ kind: 'joining_end', language: 'he', studioName: 'Lens', renewsOn: '2027-03-15', amountAgorot: 22_900, last4: null, planUrl: 'https://x.test' });
+    expect(he.subject).toContain('מחיר ההצטרפות');
+    expect(he.html).toContain('למחיר הרגיל');
+  });
+});

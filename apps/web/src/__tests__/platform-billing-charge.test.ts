@@ -196,6 +196,24 @@ describe('the charge', () => {
   });
 });
 
+describe('the joining price (owner, 26 Dec 2026)', () => {
+  it('charges the joining price for its 12 months, monthly only', async () => {
+    const { client, sub } = seed({ sub: { monthly_amount_agorot: 9_900, joining_price_until: '2027-06-01', billing_interval: 'month', pending_interval: 'year' } });
+    const api = new MockTakbullApi();
+    await runPlatformBilling(client as never, {}, { api, now: () => NOW });
+    expect(api.tokenCharges[0].OrderTotalSum).toBe(99);
+    expect(sub).toMatchObject({ billing_interval: 'month', monthly_amount_agorot: 9_900, joining_price_until: '2027-06-01' });
+  });
+
+  it('joining-price-12-months-end: the payment on the day it ends is the normal price, and the joining price is cleared', async () => {
+    const { client, sub } = seed({ sub: { monthly_amount_agorot: 9_900, joining_price_until: '2026-12-01', billing_interval: 'month' } });
+    const api = new MockTakbullApi();
+    await runPlatformBilling(client as never, {}, { api, now: () => NOW });
+    expect(api.tokenCharges[0].OrderTotalSum).toBe(MONTH / 100);
+    expect(sub).toMatchObject({ monthly_amount_agorot: null, joining_price_until: null, next_charge_on: '2027-01-01' });
+  });
+});
+
 describe('the decline email', () => {
   it('yearly plan: charges the year once and moves the next charge on a year', async () => {
     const { db, client, sub } = seed({ sub: { billing_interval: 'year', next_charge_on: '2026-12-01' } });

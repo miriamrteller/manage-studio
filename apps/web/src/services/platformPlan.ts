@@ -25,6 +25,10 @@ export type MyStudioSubscription = {
   help_parts?: string[] | null;
   /** What the studio has paid for help so far (the ₪390 limit). */
   help_paid_agorot?: number | null;
+  /** The joining price runs until this day (monthly only), then the normal price. */
+  joining_price_until?: string | null;
+  /** The studio paid a real plan before (a studio that comes back gets the price of that day). */
+  had_plan_before?: boolean | null;
 };
 
 /** The signed-in admin's studio plan, or null. */

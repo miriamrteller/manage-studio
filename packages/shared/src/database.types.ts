@@ -5143,6 +5143,7 @@ export type Database = {
           help_agorot: number
           help_parts: string[]
           id: string
+          joining_price_agorot: number | null
           live_price: boolean
           period_month: string
           period_start: string | null
@@ -5164,6 +5165,7 @@ export type Database = {
           help_agorot?: number
           help_parts?: string[]
           id?: string
+          joining_price_agorot?: number | null
           live_price?: boolean
           period_month: string
           period_start?: string | null
@@ -5185,6 +5187,7 @@ export type Database = {
           help_agorot?: number
           help_parts?: string[]
           id?: string
+          joining_price_agorot?: number | null
           live_price?: boolean
           period_month?: string
           period_start?: string | null
@@ -6310,6 +6313,7 @@ export type Database = {
           founder: boolean
           free_until: string | null
           help_parts: string[]
+          joining_price_until: string | null
           last_failed_at: string | null
           monthly_amount_agorot: number | null
           next_charge_on: string | null
@@ -6332,6 +6336,7 @@ export type Database = {
           founder?: boolean
           free_until?: string | null
           help_parts?: string[]
+          joining_price_until?: string | null
           last_failed_at?: string | null
           monthly_amount_agorot?: number | null
           next_charge_on?: string | null
@@ -6354,6 +6359,7 @@ export type Database = {
           founder?: boolean
           free_until?: string | null
           help_parts?: string[]
+          joining_price_until?: string | null
           last_failed_at?: string | null
           monthly_amount_agorot?: number | null
           next_charge_on?: string | null
@@ -9348,6 +9354,8 @@ export type Database = {
           free_until: string
           has_subscription: boolean
           help_paid_agorot: number
+          joining_price_until: string
+          had_plan_before: boolean
           help_parts: string[]
           last_payment_agorot: number
           last_payment_at: string

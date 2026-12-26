@@ -175,6 +175,7 @@ async function sendRenewalReminders(service: ReturnType<typeof createServiceClie
   for (const admin of (admins ?? []) as Array<{ email: string | null; language: string | null }>) {
     if (!admin.email) continue;
     const message = renewalReminderEmail({
+      kind: due.kind,
       language: languageOf(admin.language ?? tenant?.language_default, "he"),
       studioName: (tenant?.name as string | undefined) ?? "",
       renewsOn: due.renewsOn,

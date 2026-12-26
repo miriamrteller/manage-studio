@@ -10,7 +10,7 @@ import {
   type StudioPayer,
 } from "./platform-billing.ts";
 import { studioDate } from "../../email-dist/studioTime.js";
-import { isLivePrice, monthOfDay, nextPaymentDay, planPaymentAgorot, type PlanInterval } from "../../email-dist/platformPlan.js";
+import { isLivePrice, monthOfDay, nextPaymentDay, planPaymentAgorot, savedPlanCharge, type PlanInterval } from "../../email-dist/platformPlan.js";
 import { directionOf, type Language } from "../../email-dist/i18n/languages.js";
 import { copyIn } from "../../email-dist/i18n/copy.js";
 
@@ -50,6 +50,8 @@ export interface DueSubscription {
   /** "Switch to yearly" (or back): applies from this payment on. */
   pending_interval?: PlanInterval | null;
   cancel_at_period_end?: boolean | null;
+  /** The joining price runs until this day (monthly only), then the normal price. */
+  joining_price_until?: string | null;
 }
 
 /** Pure: "YYYY-MM-DD" plus n days. */
@@ -169,7 +171,7 @@ export async function runPlatformBilling(
   const today = studioDate(now());
   let query = service
     .from("studio_subscriptions")
-    .select("tenant_id, monthly_amount_agorot, founder, free_until, next_charge_on, failed_attempts, billing_interval, pending_interval, cancel_at_period_end")
+    .select("tenant_id, monthly_amount_agorot, founder, free_until, next_charge_on, failed_attempts, billing_interval, pending_interval, cancel_at_period_end, joining_price_until")
     .not("card_token_enc", "is", null);
   if (opts.tenantId) query = query.eq("tenant_id", opts.tenantId);
   else query = query.lte("next_charge_on", today);
@@ -200,10 +202,20 @@ async function chargeStudio(
   ctx: { now: () => Date; documentType?: number; notifyDeclined?: Deps["notifyDeclined"] },
 ): Promise<StudioOutcome> {
   const tenantId = sub.tenant_id;
-  const chosen = sub.pending_interval ?? sub.billing_interval;
-  const interval: PlanInterval = chosen === "year" ? "year" : "month";
-  // The plan as it stands after this payment: a waiting switch takes effect.
-  const switched = { billing_interval: interval, pending_interval: null };
+  const plan = savedPlanCharge({
+    billingInterval: sub.billing_interval ?? null,
+    pendingInterval: sub.pending_interval ?? null,
+    monthlyAmountAgorot: sub.monthly_amount_agorot,
+    joiningPriceUntil: sub.joining_price_until ?? null,
+  }, sub.next_charge_on as string);
+  const interval: PlanInterval = plan.interval;
+  // The plan as it stands after this payment: a waiting switch takes effect, and a joining price
+  // whose 12 months are over gives way to the normal price.
+  const switched = {
+    billing_interval: interval,
+    pending_interval: null,
+    ...(plan.joiningEnded ? { monthly_amount_agorot: null, joining_price_until: null } : {}),
+  };
   const period = monthOfDay(sub.next_charge_on as string);
   const next = nextPaymentDay(sub.next_charge_on as string, interval);
   const stamp = () => ctx.now().toISOString();
@@ -233,7 +245,7 @@ async function chargeStudio(
   const { data: token } = await service.rpc("get_studio_card_token", { p_tenant_id: tenantId });
   if (typeof token !== "string" || !token) return { tenantId, result: "skipped", reason: "no_card" };
 
-  const amountAgorot = planPaymentAgorot(interval, { overrideAgorot: Number(sub.monthly_amount_agorot) > 0 ? Number(sub.monthly_amount_agorot) : null });
+  const amountAgorot = planPaymentAgorot(interval, { overrideAgorot: plan.overrideAgorot });
   const attempt = rows.reduce((max, r) => Math.max(max, Number(r.attempt) || 0), 0) + 1;
   // The unique (studio, month, attempt) key: a run that overlaps this one can't claim it too.
   const { data: inserted, error: insertError } = await service

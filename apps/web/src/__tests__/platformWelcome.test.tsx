@@ -16,6 +16,9 @@ const mocks = vi.hoisted(() => ({
   studios: { value: [] as unknown[] },
   lang: { value: 'en' },
 }));
+// Sign-up is open in code since the opening (SELF_SERVE_SIGNUP_OPEN); these tests cover the
+// settings that still switch it on and off on their own.
+vi.mock('@shared/platformPlan', async (orig) => ({ ...(await orig<typeof import('@shared/platformPlan')>()), SELF_SERVE_SIGNUP_OPEN: false }));
 vi.mock('@/lib/supabase', () => ({ supabase: { auth: { signOut: vi.fn() } } }));
 vi.mock('@/hooks/useAuth', () => ({ useAuthSession: () => ({ session: mocks.session.value, isLoading: false }) }));
 vi.mock('@/hooks/useCurrentUser', () => ({ useCurrentUser: () => ({ user: mocks.user.value, isLoading: false }) }));

@@ -16,7 +16,14 @@ export declare const PLATFORM_HQ_SUBDOMAIN = "hq";
  * (SELF_SERVE_PRIVATE_EMAILS), so the platform owner can see it working first. Turn on with
  * public sign-up. The leads are sent nothing (supabase/functions/_shared/platform-hq-leads.ts).
  */
-export declare const TRIAL_LEADS_IN_HQ = false;
+export declare const TRIAL_LEADS_IN_HQ = true;
+/**
+ * Public self-serve sign-up on app.opalswift.com is open (opening release, coordinator 26 Dec
+ * 2026: switched on in code, so no dashboard step is needed). The old settings
+ * (SELF_SERVE_SIGNUP_ENABLED on provision-studio, VITE_ENABLE_SELF_SERVE_SIGNUP on the web app)
+ * still open it on their own, for dev; this opens it everywhere.
+ */
+export declare const SELF_SERVE_SIGNUP_OPEN = true;
 export type PlanInterval = 'month' | 'year';
 export declare const PLAN_INTERVALS: readonly PlanInterval[];
 /** What one payment of each plan costs, in agorot. */
@@ -175,4 +182,70 @@ export declare function trialAccess(s: {
 }, now?: Date): TrialAccess;
 /** When new bookings pause for a trial that ends at `trialEndsAt` with no plan. */
 export declare function bookingsCloseAfterTrial(trialEndsAt: string): string;
+/**
+ * The joining price: a lower monthly price for studios that join early, kept for
+ * JOINING_PRICE_MONTHS from the first payment, then the normal monthly price (with an email
+ * JOINING_PRICE_REMINDER_DAYS before). The price is set by the Israel day the studio starts its
+ * free trial; a studio that cancels and comes back gets the price of the day it comes back.
+ * Monthly only: no yearly plan while a joining price runs. Each row runs to the end of its
+ * `lastDay` (Israel time); the next row starts at midnight. After the last row, the normal price.
+ * The website card (apps/marketing/public/joining-price.js) and the terms read the same rows.
+ */
+export interface JoiningPriceStep {
+    /** The last Israel day this price is given (yyyy-mm-dd). */
+    lastDay: string;
+    /** The monthly price, in agorot. */
+    monthlyAgorot: number;
+}
+export declare const JOINING_PRICES: readonly JoiningPriceStep[];
+export declare const JOINING_PRICE_MONTHS = 12;
+/** The email that the joining price ends goes this many days before (same as the yearly reminder). */
+export declare const JOINING_PRICE_REMINDER_DAYS = 14;
+/** The joining price on an Israel day (yyyy-mm-dd), or null once the last one has ended. */
+export declare function joiningPriceOn(day: string, steps?: readonly JoiningPriceStep[]): JoiningPriceStep | null;
+/** The day after a step's last day: when the price goes up. */
+export declare function joiningPriceRisesOn(step: JoiningPriceStep): string;
+/**
+ * The Israel day that sets a studio's joining price: the day its free trial started, for its first
+ * plan; the day it pays, for a studio coming back after a plan it had before.
+ */
+export declare function joiningPriceDay(s: {
+    today: string;
+    trialEndsAt: string | null;
+    hadPlanBefore: boolean;
+}): string;
+/** The first payment day of a joining price plus JOINING_PRICE_MONTHS: the first normal payment. */
+export declare function joiningPriceEndsOn(firstPeriodStart: string): string;
+/**
+ * What a studio's saved plan charges on `chargeDay`: the interval and the price set for that
+ * studio. A joining price runs until `joiningPriceUntil` and is monthly only; from that day the
+ * normal price (`joiningEnded` asks the caller to clear it on the subscription).
+ */
+export declare function savedPlanCharge(sub: {
+    billingInterval: PlanInterval | null;
+    pendingInterval?: PlanInterval | null;
+    monthlyAmountAgorot: number | null;
+    joiningPriceUntil?: string | null;
+}, chargeDay: string): {
+    interval: PlanInterval;
+    overrideAgorot: number | null;
+    joiningEnded: boolean;
+};
+/**
+ * The joining price a studio pays if it chooses a plan today, or null (prices not live yet, a
+ * price the platform owner set for this studio, or no joining price left). The plan page and the
+ * "Pay" handler both use this, so they always show and charge the same amount.
+ */
+export declare function studioJoiningPrice(s: {
+    today: string;
+    trialEndsAt: string | null;
+    hadPlanBefore: boolean;
+    monthlyAmountAgorot: number | null;
+    joiningPriceUntil: string | null;
+}, opts?: {
+    live?: boolean;
+    steps?: readonly JoiningPriceStep[];
+}): JoiningPriceStep | null;
+/** A joining price still running on `today` (yyyy-mm-dd): monthly only until it ends. */
+export declare function joiningPriceRuns(joiningPriceUntil: string | null | undefined, today: string): boolean;
 //# sourceMappingURL=platformPlan.d.ts.map
