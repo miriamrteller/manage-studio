@@ -7154,37 +7154,37 @@ Pay now
 [subject]
 Your OpalSwift free trial ends on 6 January 2027
 [html]
-<!doctype html><html dir="ltr"><body style="font-family:Arial,sans-serif;font-size:15px;line-height:1.5;color:#1f2937"><p>Hello, Studio Ray's free trial of OpalSwift ends on 6 January 2027.</p><p>To keep going, choose a plan: ₪199 a month billed yearly (₪2,388 a year), or ₪229 billed monthly.</p><p>If you don't, nothing is deleted. Your admin pages will show only Choose a plan and Download your data, and your clients can keep booking online until 20 January 2027. Links to pay money already owed keep working.</p><p><a href="https://x.test/plan" style="display:inline-block;padding:10px 16px;background:#111827;color:#ffffff;text-decoration:none;border-radius:6px">Choose a plan</a></p></body></html>
+<!doctype html><html dir="ltr"><body style="font-family:Arial,sans-serif;font-size:15px;line-height:1.5;color:#1f2937"><p>Hello, Studio Ray's free trial of OpalSwift ends on 6 January 2027.</p><p>To keep going, choose a plan: ₪199 a month billed yearly (₪2,388 a year), or ₪229 billed monthly.</p><p>If you don't, nothing is deleted. Your admin pages will show only Choose a plan and Download your data, and your clients can keep booking online until 11 January 2027. Links to pay money already owed keep working.</p><p><a href="https://x.test/plan" style="display:inline-block;padding:10px 16px;background:#111827;color:#ffffff;text-decoration:none;border-radius:6px">Choose a plan</a></p></body></html>
 
 ===== platform: trial email before [he]
 [subject]
 תקופת הניסיון החינם ב-OpalSwift נגמרת ב-6 בינואר 2027
 [html]
-<!doctype html><html dir="rtl"><body style="font-family:Arial,sans-serif;font-size:15px;line-height:1.5;color:#1f2937"><p>שלום, תקופת הניסיון החינם של Studio Ray ב-OpalSwift נגמרת ב-6 בינואר 2027.</p><p>כדי להמשיך, בחרו מנוי: ‏199 ‏₪ לחודש בתשלום שנתי (‏2,388 ‏₪ לשנה), או ‏229 ‏₪ לחודש בתשלום חודשי.</p><p>אם לא תבחרו מנוי, שום דבר לא נמחק: דפי הניהול יציגו רק בחירת מנוי והורדת הנתונים, והלקוחות יוכלו להמשיך להזמין אונליין עד 20 בינואר 2027. קישורים לתשלום על סכומים שכבר חייבים ממשיכים לעבוד.</p><p><a href="https://x.test/plan" style="display:inline-block;padding:10px 16px;background:#111827;color:#ffffff;text-decoration:none;border-radius:6px">בחירת מנוי</a></p></body></html>
+<!doctype html><html dir="rtl"><body style="font-family:Arial,sans-serif;font-size:15px;line-height:1.5;color:#1f2937"><p>שלום, תקופת הניסיון החינם של Studio Ray ב-OpalSwift נגמרת ב-6 בינואר 2027.</p><p>כדי להמשיך, בחרו מנוי: ‏199 ‏₪ לחודש בתשלום שנתי (‏2,388 ‏₪ לשנה), או ‏229 ‏₪ לחודש בתשלום חודשי.</p><p>אם לא תבחרו מנוי, שום דבר לא נמחק: דפי הניהול יציגו רק בחירת מנוי והורדת הנתונים, והלקוחות יוכלו להמשיך להזמין אונליין עד 11 בינואר 2027. קישורים לתשלום על סכומים שכבר חייבים ממשיכים לעבוד.</p><p><a href="https://x.test/plan" style="display:inline-block;padding:10px 16px;background:#111827;color:#ffffff;text-decoration:none;border-radius:6px">בחירת מנוי</a></p></body></html>
 
 ===== platform: trial email ended [en]
 [subject]
 Your OpalSwift free trial has ended
 [html]
-<!doctype html><html dir="ltr"><body style="font-family:Arial,sans-serif;font-size:15px;line-height:1.5;color:#1f2937"><p>Hello, Studio Ray's free trial of OpalSwift has ended. Nothing has been deleted.</p><p>Choose a plan to open your admin pages again.</p><p>Your clients can keep booking online until 20 January 2027. After that, new bookings pause until you choose a plan. Links to pay money already owed keep working.</p><p><a href="https://x.test/plan" style="display:inline-block;padding:10px 16px;background:#111827;color:#ffffff;text-decoration:none;border-radius:6px">Choose a plan</a></p></body></html>
+<!doctype html><html dir="ltr"><body style="font-family:Arial,sans-serif;font-size:15px;line-height:1.5;color:#1f2937"><p>Hello, Studio Ray's free trial of OpalSwift has ended. Nothing has been deleted.</p><p>Choose a plan to open your admin pages again.</p><p>Your clients can keep booking online until 11 January 2027. After that, new bookings pause until you choose a plan. Links to pay money already owed keep working.</p><p><a href="https://x.test/plan" style="display:inline-block;padding:10px 16px;background:#111827;color:#ffffff;text-decoration:none;border-radius:6px">Choose a plan</a></p></body></html>
 
 ===== platform: trial email ended [he]
 [subject]
 תקופת הניסיון החינם ב-OpalSwift הסתיימה
 [html]
-<!doctype html><html dir="rtl"><body style="font-family:Arial,sans-serif;font-size:15px;line-height:1.5;color:#1f2937"><p>שלום, תקופת הניסיון החינם של Studio Ray ב-OpalSwift הסתיימה. שום דבר לא נמחק.</p><p>בחרו מנוי כדי לפתוח שוב את דפי הניהול.</p><p>הלקוחות יכולים להמשיך להזמין אונליין עד 20 בינואר 2027. אחר כך הזמנות חדשות מושהות עד שתבחרו מנוי. קישורים לתשלום על סכומים שכבר חייבים ממשיכים לעבוד.</p><p><a href="https://x.test/plan" style="display:inline-block;padding:10px 16px;background:#111827;color:#ffffff;text-decoration:none;border-radius:6px">בחירת מנוי</a></p></body></html>
+<!doctype html><html dir="rtl"><body style="font-family:Arial,sans-serif;font-size:15px;line-height:1.5;color:#1f2937"><p>שלום, תקופת הניסיון החינם של Studio Ray ב-OpalSwift הסתיימה. שום דבר לא נמחק.</p><p>בחרו מנוי כדי לפתוח שוב את דפי הניהול.</p><p>הלקוחות יכולים להמשיך להזמין אונליין עד 11 בינואר 2027. אחר כך הזמנות חדשות מושהות עד שתבחרו מנוי. קישורים לתשלום על סכומים שכבר חייבים ממשיכים לעבוד.</p><p><a href="https://x.test/plan" style="display:inline-block;padding:10px 16px;background:#111827;color:#ffffff;text-decoration:none;border-radius:6px">בחירת מנוי</a></p></body></html>
 
 ===== platform: trial email bookings_pause [en]
 [subject]
-New online bookings pause on 20 January 2027
+New online bookings pause on 11 January 2027
 [html]
-<!doctype html><html dir="ltr"><body style="font-family:Arial,sans-serif;font-size:15px;line-height:1.5;color:#1f2937"><p>Hello, Studio Ray's free trial of OpalSwift ended on 6 January 2027.</p><p>From 20 January 2027, your clients can't book online until you choose a plan. Nothing has been deleted, and links to pay money already owed keep working.</p><p><a href="https://x.test/plan" style="display:inline-block;padding:10px 16px;background:#111827;color:#ffffff;text-decoration:none;border-radius:6px">Choose a plan</a></p></body></html>
+<!doctype html><html dir="ltr"><body style="font-family:Arial,sans-serif;font-size:15px;line-height:1.5;color:#1f2937"><p>Hello, Studio Ray's free trial of OpalSwift ended on 6 January 2027.</p><p>From 11 January 2027, your clients can't book online until you choose a plan. Nothing has been deleted, and links to pay money already owed keep working.</p><p><a href="https://x.test/plan" style="display:inline-block;padding:10px 16px;background:#111827;color:#ffffff;text-decoration:none;border-radius:6px">Choose a plan</a></p></body></html>
 
 ===== platform: trial email bookings_pause [he]
 [subject]
-הזמנות חדשות אונליין מושהות ב-20 בינואר 2027
+הזמנות חדשות אונליין מושהות ב-11 בינואר 2027
 [html]
-<!doctype html><html dir="rtl"><body style="font-family:Arial,sans-serif;font-size:15px;line-height:1.5;color:#1f2937"><p>שלום, תקופת הניסיון החינם של Studio Ray ב-OpalSwift הסתיימה ב-6 בינואר 2027.</p><p>מ-20 בינואר 2027 הלקוחות לא יוכלו להזמין אונליין עד שתבחרו מנוי. שום דבר לא נמחק, וקישורים לתשלום על סכומים שכבר חייבים ממשיכים לעבוד.</p><p><a href="https://x.test/plan" style="display:inline-block;padding:10px 16px;background:#111827;color:#ffffff;text-decoration:none;border-radius:6px">בחירת מנוי</a></p></body></html>
+<!doctype html><html dir="rtl"><body style="font-family:Arial,sans-serif;font-size:15px;line-height:1.5;color:#1f2937"><p>שלום, תקופת הניסיון החינם של Studio Ray ב-OpalSwift הסתיימה ב-6 בינואר 2027.</p><p>מ-11 בינואר 2027 הלקוחות לא יוכלו להזמין אונליין עד שתבחרו מנוי. שום דבר לא נמחק, וקישורים לתשלום על סכומים שכבר חייבים ממשיכים לעבוד.</p><p><a href="https://x.test/plan" style="display:inline-block;padding:10px 16px;background:#111827;color:#ffffff;text-decoration:none;border-radius:6px">בחירת מנוי</a></p></body></html>
 
 ===== platform: receipt lines [en]
 [0]
