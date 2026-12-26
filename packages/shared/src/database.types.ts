@@ -609,6 +609,75 @@ export type Database = {
           },
         ]
       }
+      blog_posts: {
+        Row: {
+          author_name: string | null
+          category: string | null
+          content: string
+          content_html: string
+          cover_image_alt: string | null
+          cover_image_url: string | null
+          created_at: string
+          excerpt: string
+          faq: Json
+          id: string
+          meta_description: string | null
+          meta_title: string | null
+          published_at: string
+          reading_minutes: number
+          slug: string
+          status: string
+          tags: string[]
+          target_keyword: string | null
+          title: string
+          updated_at: string
+        }
+        Insert: {
+          author_name?: string | null
+          category?: string | null
+          content?: string
+          content_html?: string
+          cover_image_alt?: string | null
+          cover_image_url?: string | null
+          created_at?: string
+          excerpt?: string
+          faq?: Json
+          id?: string
+          meta_description?: string | null
+          meta_title?: string | null
+          published_at?: string
+          reading_minutes?: number
+          slug: string
+          status?: string
+          tags?: string[]
+          target_keyword?: string | null
+          title: string
+          updated_at?: string
+        }
+        Update: {
+          author_name?: string | null
+          category?: string | null
+          content?: string
+          content_html?: string
+          cover_image_alt?: string | null
+          cover_image_url?: string | null
+          created_at?: string
+          excerpt?: string
+          faq?: Json
+          id?: string
+          meta_description?: string | null
+          meta_title?: string | null
+          published_at?: string
+          reading_minutes?: number
+          slug?: string
+          status?: string
+          tags?: string[]
+          target_keyword?: string | null
+          title?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
       categories: {
         Row: {
           created_at: string
@@ -5547,6 +5616,76 @@ export type Database = {
           },
         ]
       }
+      receipt_copies_held: {
+        Row: {
+          attempts: number
+          created_at: string
+          document_number: string
+          file_path: string
+          id: string
+          message_id: string
+          reason: string
+          tenant_id: string
+        }
+        Insert: {
+          attempts?: number
+          created_at?: string
+          document_number: string
+          file_path: string
+          id?: string
+          message_id: string
+          reason: string
+          tenant_id: string
+        }
+        Update: {
+          attempts?: number
+          created_at?: string
+          document_number?: string
+          file_path?: string
+          id?: string
+          message_id?: string
+          reason?: string
+          tenant_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "receipt_copies_held_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "tenants"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      receipt_copy_addresses: {
+        Row: {
+          created_at: string
+          forward_to: string | null
+          tenant_id: string
+          token: string
+        }
+        Insert: {
+          created_at?: string
+          forward_to?: string | null
+          tenant_id: string
+          token: string
+        }
+        Update: {
+          created_at?: string
+          forward_to?: string | null
+          tenant_id?: string
+          token?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "receipt_copy_addresses_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: true
+            referencedRelation: "tenants"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       requirement_overrides: {
         Row: {
           admin_notes: string | null
@@ -6123,6 +6262,54 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      site_bar_clicks: {
+        Row: {
+          clicks: number
+          day: string
+          key: string
+          lang: string
+          page: string
+          version: number
+        }
+        Insert: {
+          clicks?: number
+          day?: string
+          key: string
+          lang: string
+          page?: string
+          version: number
+        }
+        Update: {
+          clicks?: number
+          day?: string
+          key?: string
+          lang?: string
+          page?: string
+          version?: number
+        }
+        Relationships: []
+      }
+      site_settings: {
+        Row: {
+          key: string
+          lang: string
+          updated_at: string
+          value: Json
+        }
+        Insert: {
+          key: string
+          lang: string
+          updated_at?: string
+          value: Json
+        }
+        Update: {
+          key?: string
+          lang?: string
+          updated_at?: string
+          value?: Json
+        }
+        Relationships: []
       }
       staff: {
         Row: {
@@ -8418,6 +8605,10 @@ export type Database = {
         }
         Returns: Json
       }
+      count_sticky_bar_click: {
+        Args: { p_lang: string; p_page: string }
+        Returns: undefined
+      }
       create_expense: {
         Args: {
           p_category_id: string
@@ -10088,6 +10279,16 @@ export type Database = {
           p_wording_snapshot: string
         }
         Returns: string
+      }
+      site_bar_click_totals: {
+        Args: never
+        Returns: {
+          clicks: number
+          key: string
+          lang: string
+          page: string
+          version: number
+        }[]
       }
       smugmug_admin_tenant_id: { Args: never; Returns: string }
       start_class_card_purchase: {

@@ -3,6 +3,7 @@
   "public": {
     "$comment": "anon + authenticated: public tenant site, guest enrolment, public quote, booking, and RLS policy helpers (policies run as the caller, so anon needs these to get an empty result instead of an error).",
     "functions": [
+      "count_sticky_bar_click",
       "create_scheduling_hold",
       "decline_public_quote",
       "get_available_slots",
@@ -274,7 +275,8 @@
       "sign_waiver",
       "tenant_custom_domains_touch_and_audit",
       "update_tenant_google_access_token",
-      "studio_help_paid_agorot"
+      "studio_help_paid_agorot",
+      "site_bar_click_totals"
     ]
   },
   "internal": {

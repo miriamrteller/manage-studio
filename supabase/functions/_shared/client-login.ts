@@ -299,7 +299,7 @@ export async function openClientSignInLink(
     return { ok: false, code: "sign_in" };
   }
 
-  const session = await sessionForEmail(service, row.email);
+  const session = await sessionForStudioLogin(service, { tenantId: link.tenant_id as string, email: row.email });
   if (!session) return { ok: false, code: "sign_in" };
 
   await service
@@ -309,15 +309,30 @@ export async function openClientSignInLink(
   return { ok: true, ...session };
 }
 
-/** A normal session for an existing login, made on the server (magic link, verified here). */
-export async function sessionForEmail(
+/**
+ * A normal session for an existing login AT THIS STUDIO, made on the server (magic link,
+ * verified here). Refuses (null) unless the login of `email` belongs to `tenantId`: studios
+ * are entirely separate, so no studio's link may ever open another studio's login
+ * (26 Dec 2026). The only place a server-made session comes from (studio-sessions-guard.test.ts).
+ */
+export async function sessionForStudioLogin(
   service: SupabaseClient,
-  email: string,
+  params: { tenantId: string; email: string },
 ): Promise<{ access_token: string; refresh_token: string } | null> {
+  const email = normaliseEmail(params.email);
+  if (!email || !params.tenantId) return null;
+  const { data: profiles } = await service
+    .from("user_profiles")
+    .select("id, tenant_id")
+    .ilike("email", escapeLike(email));
+  const rows = (profiles ?? []) as Array<{ id: string; tenant_id: string | null }>;
+  if (rows.length !== 1 || rows[0].tenant_id !== params.tenantId) return null;
+
   const { data: generated, error: linkError } = await service.auth.admin.generateLink({
     type: "magiclink",
     email,
   });
+  if (generated?.user?.id && generated.user.id !== rows[0].id) return null;
   const hashed = generated?.properties?.hashed_token;
   if (linkError || !hashed) return null;
 

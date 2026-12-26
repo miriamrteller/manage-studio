@@ -162,7 +162,6 @@ export function EnrolmentTermsConsent({
 
       {photoApplies && savedPhoto && !changingPhoto && (
         <p className="text-sm">
-          {/* [[LAWYER: confirm]] summary of saved photo consents at enrolment (AWAITING-LAWYER-REVIEW). */}
           {t('legal.consents.saved_photo_summary', {
             name: studentName ?? '',
             allowed: PHOTO_KINDS.filter((kind) => photo[kind] === true).length,
