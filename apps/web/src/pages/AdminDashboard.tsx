@@ -2,6 +2,7 @@ import { AdminPanel } from '../components/Dashboard';
 import { LegalPackBanner } from '@/components/legal/LegalPackBanner';
 import { PlanPaymentBanner } from '@/components/billing/PlanPaymentBanner';
 import { TrialBanner } from '@/components/billing/TrialBanner';
+import { TermsChangeNotice } from '@/components/legal/TermsChangeNotice';
 import { CardPaymentsHomeCard } from '@/features/card-payments/CardPaymentsHomeCard';
 import { NoWayToBePaidHomeCard } from '@/features/pay-direct/NoWayToBePaidHomeCard';
 
@@ -18,6 +19,7 @@ export default function AdminDashboard() {
     <>
       <PlanPaymentBanner />
       <TrialBanner />
+      <TermsChangeNotice />
       <LegalPackBanner />
       <CardPaymentsHomeCard />
       <NoWayToBePaidHomeCard />

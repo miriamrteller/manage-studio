@@ -5962,6 +5962,12 @@
     "update_card": "Update your card",
     "dismiss": "Close"
   },
+  "terms_change_notice": {
+    "title": "Our terms change on {{date}}",
+    "body": "OpalSwift is now a paid service for new studios. You can keep using OpalSwift free for now. If that changes for your studio, we'll tell you at least 30 days before, and the paid plan will apply to you only if you agree to it. On {{date}} we'll ask you to accept the new terms.",
+    "read": "Read the new terms",
+    "dismiss": "Close"
+  },
   "trial_banner": {
     "days_left_one": "Free trial: 1 day left.",
     "days_left_other": "Free trial: {{count}} days left.",
