@@ -6,8 +6,23 @@ import { tenantOrigin } from '@/lib/tenantUrl';
  * the studio's own signup when self-serve is on, otherwise OpalSwift HQ's
  * enquiry form (hq.<root domain>/inquire).
  */
-export function platformSignupUrl(): string {
-  return isSelfServeSignupEnabled() ? SELF_SERVE_PATH : `${tenantOrigin('hq')}/inquire?src=app`;
+export function platformSignupUrl(search = typeof window === 'undefined' ? '' : window.location.search): string {
+  if (!isSelfServeSignupEnabled()) return `${tenantOrigin('hq')}/inquire?src=app`;
+  return `${SELF_SERVE_PATH}${signupFieldQuery(search)}`;
+}
+
+/**
+ * Keeps the marketing page's ?field= or ?from= (for example opalswift.com's
+ * photographer page links to /signup?from=photographer), so the setup wizard
+ * starts with that studio type already chosen.
+ */
+function signupFieldQuery(search: string): string {
+  const params = new URLSearchParams(search);
+  for (const key of ['field', 'from']) {
+    const value = (params.get(key) || '').toLowerCase();
+    if (/^[a-z0-9-]{1,40}$/.test(value)) return `?${key}=${value}`;
+  }
+  return '';
 }
 
 /**

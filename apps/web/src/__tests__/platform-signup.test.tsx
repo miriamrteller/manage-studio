@@ -73,6 +73,15 @@ describe('sign up on the platform host', () => {
     expect(platformSignupUrl()).toBe('/create-studio');
   });
 
+  it('keeps the marketing page it came from, so the wizard starts on that studio type', () => {
+    vi.stubEnv('VITE_ENABLE_SELF_SERVE_SIGNUP', 'true');
+    expect(platformSignupUrl('?from=photographer')).toBe('/create-studio?from=photographer');
+    expect(platformSignupUrl('?field=Dance-Teacher')).toBe('/create-studio?field=dance-teacher');
+    expect(platformSignupUrl('?from=<script>')).toBe('/create-studio');
+    vi.stubEnv('VITE_ENABLE_SELF_SERVE_SIGNUP', 'false');
+    expect(platformSignupUrl('?from=photographer')).toBe('https://hq.opalswift.com/inquire?src=app');
+  });
+
   it('/signup leaves for the enquiry form, with a link if the redirect is slow', () => {
     renderGate('/signup');
     expect(replace).toHaveBeenCalledWith('https://hq.opalswift.com/inquire?src=app');

@@ -3,13 +3,13 @@
 
 # OpalSwift Platform Terms of Service (for studios)
 
-Last updated: 2 November 2026 · Version Beta 1.0
+Last updated: 21 December 2026 · Version 1.1
 
-These terms are an agreement between **OpalSwift** (not yet registered as a business; free beta), Jerusalem, Israel, hello@opalswift.com ("**OpalSwift**", "we") and the business or person that opens a studio account ("**Studio**", "you"). They apply to the OpalSwift web app at `*.opalswift.com` and any related service (the "**Platform**").
+These terms are an agreement between **OpalSwift** (a registered business), Jerusalem, Israel, hello@opalswift.com ("**OpalSwift**", "we") and the business or person that opens a studio account ("**Studio**", "you"). They apply to the OpalSwift web app at `*.opalswift.com` and any related service (the "**Platform**").
 
 The Platform is a business tool. You use it for your business, not as a consumer. If you are an individual who has not yet registered a business, you still use the Platform for business purposes.
 
-**Beta notice.** OpalSwift is in beta and free to use. It will be registered as a business (עוסק) before it becomes a paid service. During the beta:
+**Beta notice.** OpalSwift is in beta. OpalSwift is a registered business (עוסק). New studios get a 14-day free trial; the price is in section 3. During the beta:
 
 - the Platform is provided **"as is" and "as available"**, without warranties of any kind, to the extent the law allows (section 9);
 - we give **no uptime guarantee** and cannot promise that data will never be lost: **export your data regularly** (section 10) and keep your own copies;
@@ -35,12 +35,17 @@ We may improve, change or remove features. If a change materially reduces a feat
 
 ## 3. Fees
 
-- Plan and price: **free during the beta.** If we introduce a paid plan we will give at least 30 days' notice, and it applies to you only if you agree to it.
-- Payment method and timing: set out in the paid plan, when one is offered.
+- **Plan and price.** One plan with every feature: **₪229 a month** billed monthly, or **₪199 a month billed yearly**, which is **₪2,388 a year** (you save ₪360).
+- **Free trial.** A new studio uses the Platform free for its first 14 days. You don't need a card to start. To keep using the Platform after the trial, you choose monthly or yearly and add a card. If you don't choose a plan by the end of the trial, the admin pages ask you to choose one; you can still download your data, and nothing is deleted. Your studio's pages stop taking new bookings 14 days after the trial ends. Links to pay money already owed keep working.
+- **Set-up help.** We may offer a studio a paid set-up call by email. The email gives the price and what's included, and it's optional. If you change your mind before the call, we refund it in full; after the call, it isn't refunded.
+- **Studios that joined in the free beta.** If your studio opened before the paid plan started, you keep using the Platform free until at least 30 days after we tell you that the paid plan starts. The paid plan applies to you only if you agree to it.
+- **How you pay.** By card, in advance: each month on the monthly plan, once a year on the yearly plan. Your plan renews automatically until you cancel.
+- **Cancelling.** You can cancel at any time (section 10). You keep access until the end of the period you paid for, and you are not charged again. A yearly plan cancelled before the end of its year is not refunded for the rest of the year. We email you 2 weeks before a yearly plan renews, with the amount, the date and how to cancel.
+- **Failed payments.** If a charge fails, we try again and tell you by email.
 - We will give at least 30 days' notice of a price increase. It applies from the next billing period. You may cancel before then.
 - Fees paid are non-refundable except as these terms or the law say.
 - Third-party charges (payment providers, invoicing services, SMS/WhatsApp, domain) are between you and those providers.
-- Once we charge fees, we will issue a receipt or tax invoice for every payment.
+- We issue a receipt or tax invoice for every payment.
 
 ## 4. Your data and our role
 
@@ -65,7 +70,7 @@ We may suspend access to the extent needed to stop a serious breach of this sect
 
 ## 6. Third-party services
 
-Payments, tax documents, calendars, SMS/WhatsApp and email domains run through third parties (for example YPay, Grow, iCount, Green Invoice, Invoice4U, Google, Twilio, Cloudflare). You connect them using your own accounts and accept their terms. We are not responsible for their service, fees or failures, but we will help you troubleshoot integration issues on our side.
+Payments, tax documents, calendars, SMS/WhatsApp and email domains run through third parties (for example YPay, iCount, Green Invoice, Invoice4U, Google, Twilio, Cloudflare). You connect them using your own accounts and accept their terms. We are not responsible for their service, fees or failures, but we will help you troubleshoot integration issues on our side.
 
 ## 7. Availability and support
 
@@ -108,9 +113,14 @@ These terms, the DPA and any order form are the whole agreement. If a clause is 
 ---
 
 ### Awaiting lawyer review (see [AWAITING-LAWYER-REVIEW](AWAITING-LAWYER-REVIEW.md))
+- [[LAWYER: confirm]] OpalSwift is now a registered business (owner, 21 Dec 2026), so "not yet registered" was replaced. The registered business name and number are still to be added once the owner says how they are shown.
+- [[LAWYER: confirm]] Paid plan (owner decision, 21 Dec 2026; price and trial changed 23 Dec 2026): section 3 now sets out the price (₪229 a month billed monthly, or ₪199 a month billed yearly: ₪2,388 a year), the 14-day free trial, the free period for beta studios (30 days' notice and their agreement), automatic renewal, cancelling and failed payments. The beta notice and the parties line no longer say "free". See row 58.
+- [[LAWYER: confirm]] §3 trial end (admin pages ask for a plan; pages stop taking new bookings 14 days later; pay links for money owed keep working) and set-up help offered only by email, refunded in full before the call and not after (owner, 23 Dec 2026). Row 64.
+- [[LAWYER: confirm]] §3 Cancelling: a yearly plan cancelled early is not refunded for the rest of the year; renewal email 2 weeks before (23 Dec 2026). Row 65.
+- [[ACCOUNTANT: confirm]] Whether ₪229 / ₪2,388 include VAT or VAT is added, given OpalSwift's dealer type. Row 58.
 - [[LAWYER: confirm]] New lines for the card company (UPay, for Bit and Diners): §1 "When the service is given" and "Who is responsible". Row 62.
-- [[LAWYER: confirm]] Operator identity removed at the owner's request; OpalSwift is about to be registered. Add the registered business name and number here on registration.
 - [[LAWYER: confirm]] Menu name only: "Settings → Security" is now "Settings → Sign-in & security" (the tab was renamed). Nothing else changed. (section on OpalSwift access to your data.)
+- [[LAWYER: confirm]] Grow is no longer named as an example payment provider (owner, 23 Dec 2026: OpalSwift no longer uses Grow). Nothing else in the passage changed. (Row 72)
 - [[LAWYER: confirm]] §11 and the acceptance box (wording not changed): studios are asked to accept the terms and DPA again only after an important change, not after every edit (owner decision, 26 Dec 2026). Row 80.
 
 ### Sources relied on

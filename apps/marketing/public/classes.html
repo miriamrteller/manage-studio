@@ -171,7 +171,7 @@
       <p class="subhero" data-he="חוגים קבועים, הרשמה חלקה, משפחות מרוצות." data-en="Regular classes, smooth sign-ups, happy families.">חוגים קבועים, הרשמה חלקה, משפחות מרוצות.</p>
       <p class="lead" data-he="קישור הרשמה להורים עם טפסים לחתימה, תשלום אונליין או בסטודיו, ותזכורות למי שעוד לא שילם. מתאים לאמנות, ספורט, מוזיקה, מחול וכל חוג קבוע בישראל." data-en="A sign-up link for parents with forms to sign, payment online or at the studio, and reminders for anyone who hasn't paid. A good fit for art, sport, music, dance and any regular class in Israel.">קישור הרשמה להורים עם טפסים לחתימה, תשלום אונליין או בסטודיו, ותזכורות למי שעוד לא שילם. מתאים לאמנות, ספורט, מוזיקה, מחול וכל חוג קבוע בישראל.</p>
       <div class="hero-cta">
-        <a href="#pricing" class="btn btn-primary" data-he="הצטרפו לבטא" data-en="Join the Beta">הצטרפו לבטא</a>
+        <a href="#pricing" class="btn btn-primary" data-he="נסו בחינם" data-en="Try it free">נסו בחינם</a>
         <a href="#presets" class="btn btn-ghost dark" data-he="איך זה מתאים לחוגים?" data-en="How does it fit classes?">איך זה מתאים לחוגים?</a>
       </div>
       <div class="trust"><svg class="icon" aria-hidden="true"><use href="icons.svg#i-zap"/></svg> <span data-he="מוכן לעבודה — הכסף נכנס לבד" data-en="Ready to go — money flows automatically">מוכן לעבודה — הכסף נכנס לבד</span></div>
@@ -266,14 +266,18 @@
 <section class="block" id="pricing" style="background:#f7f8ff">
   <div class="wrap">
     <div style="text-align:center;margin-bottom:40px">
-      <h2 style="font-size:36px;font-weight:800;margin-bottom:10px" data-he="חינם בתקופת הבטא" data-en="Free during the beta">חינם בתקופת הבטא</h2>
-      <p style="color:var(--slate);font-size:17px" data-he="מצטרפים לבטא ומשתמשים בכל מה שמופיע כאן בלי עלות. המחיר הסופי יפורסם לפני סוף הבטא." data-en="Join the beta and use everything below at no cost. Final pricing will be published before the beta ends.">מצטרפים לבטא ומשתמשים בכל מה שמופיע כאן בלי עלות. המחיר הסופי יפורסם לפני סוף הבטא.</p>
+      <h2 style="font-size:36px;font-weight:800;margin-bottom:10px" data-he="מסלול אחד, הכול כלול" data-en="One plan, everything included">מסלול אחד, הכול כלול</h2>
+      <p style="color:var(--slate);font-size:17px" data-he="14 יום בחינם, בלי כרטיס אשראי." data-en="14 days free, no card needed.">14 יום בחינם, בלי כרטיס אשראי.</p>
     </div>
     <div class="pricing-wrap">
-      <div class="price-card">
-        <div class="price-plan">Professional</div>
+      <div data-bill-scope class="price-card">
+        <div class="price-plan" data-en="Everything included" data-he="הכול כלול">הכול כלול</div>
         <div class="price-who" data-he="למורים ולמדריכים עם 10+ תלמידים" data-en="For teachers &amp; instructors with 10+ students">למורים ולמדריכים עם 10+ תלמידים</div>
-        <div class="price-amt"><span data-en="Free" data-he="חינם">חינם</span> <small data-en="during the beta" data-he="בתקופת הבטא">בתקופת הבטא</small></div>
+        <div class="bill-switch" role="group" aria-label="תשלום" data-he-label="תשלום" data-en-label="Billing"><button type="button" data-bill="year" aria-pressed="true" data-he="שנתי" data-en="Yearly">שנתי</button><button type="button" data-bill="month" aria-pressed="false" data-he="חודשי" data-en="Monthly">חודשי</button></div>
+        <div class="price-amt" data-bill-show="year"><span data-en="₪199" data-he="199 ₪">199 ₪</span> <small data-en="a month" data-he="לחודש">לחודש</small></div>
+        <p class="bill-note" data-bill-show="year" data-he="2,388 ₪ בתשלום אחד לשנה" data-en="₪2,388 billed once a year">2,388 ₪ בתשלום אחד לשנה</p>
+        <div class="price-amt" data-bill-show="month" hidden><span data-en="₪229" data-he="229 ₪">229 ₪</span> <small data-en="a month" data-he="לחודש">לחודש</small></div>
+        <p class="bill-note" data-bill-show="month" hidden data-he="בתשלום כל חודש" data-en="Billed every month">בתשלום כל חודש</p>
                 <ul class="price-features">
           <li><span class="chk">✦</span><span data-he="ניהול רשימת התלמידים" data-en="Student roster">ניהול רשימת התלמידים</span></li>
           <li><span class="chk">✦</span><span data-he="הרשמה אונליין עם טפסים לחתימה" data-en="Online enrolment with forms to sign">הרשמה אונליין עם טפסים לחתימה</span></li>
@@ -286,7 +290,8 @@
           <li><span class="chk">✦</span><span data-he="כמה ילדים בחשבון הורה אחד" data-en="Multiple children per parent account">כמה ילדים בחשבון הורה אחד</span></li>
           <li><span class="chk">✦</span><span data-he="ייצוא CSV לרואה החשבון" data-en="CSV export for your accountant">ייצוא CSV לרואה החשבון</span></li>
         </ul>
-        <a href="/?from=classes#contact" class="btn btn-primary" data-he="הצטרפו לבטא" data-en="Join the Beta">הצטרפו לבטא</a>
+        <p class="bill-extra" data-bill-show="year" data-he="חוסכים 360 ₪ בשנה. אם תבטלו, המנוי ממשיך עד סוף השנה ששולמה, בלי החזר על היתרה." data-en="You save ₪360 a year. If you cancel, the plan runs to the end of the paid year, with no refund for the rest.">חוסכים 360 ₪ בשנה. אם תבטלו, המנוי ממשיך עד סוף השנה ששולמה, בלי החזר על היתרה.</p>
+        <a href="https://app.opalswift.com/signup?from=classes" class="btn btn-primary" data-he="נסו בחינם" data-en="Try it free">נסו בחינם</a>
         <div class="no-addons" data-he="הכל כלול. מוכן מהיום הראשון." data-en="Everything included. Ready from day one.">הכל כלול. מוכן מהיום הראשון.</div>
       </div>
     </div>
@@ -316,9 +321,9 @@
   <div class="wrap">
     <div class="final">
       <h2 data-he="ההורים מסודרים. התשלומים במעקב. אתם מלמדים." data-en="Parents organised. Payments tracked. You teach.">ההורים מסודרים. התשלומים במעקב. אתם מלמדים.</h2>
-      <p data-he="הצטרפו לבטא. הרשמה, חיובים ורישומים — מוכנים מהיום הראשון." data-en="Join the beta. Sign-ups, billing and records — ready from day one.">הצטרפו לבטא. הרשמה, חיובים ורישומים — מוכנים מהיום הראשון.</p>
-      <a href="/?from=classes#contact" class="btn btn-primary" style="font-size:18px;padding:16px 34px" data-he="הצטרפו לבטא" data-en="Join the Beta">הצטרפו לבטא</a>
-      <div class="sub" data-he="חינם בתקופת הבטא · תמיכה בעברית" data-en="Free during the beta · Hebrew support">חינם בתקופת הבטא · תמיכה בעברית</div>
+      <p data-he="הרשמה, חיובים ורישומים — מוכנים מהיום הראשון. 14 הימים הראשונים בחינם." data-en="Sign-ups, billing and records, ready from day one. Your first 14 days are free.">הרשמה, חיובים ורישומים — מוכנים מהיום הראשון. 14 הימים הראשונים בחינם.</p>
+      <a href="https://app.opalswift.com/signup?from=classes" class="btn btn-primary" style="font-size:18px;padding:16px 34px" data-he="נסו בחינם" data-en="Try it free">נסו בחינם</a>
+      <div class="sub" data-he="14 יום ניסיון חינם · תמיכה בעברית" data-en="14-day free trial · Hebrew support">14 יום ניסיון חינם · תמיכה בעברית</div>
     </div>
   </div>
 </section>
@@ -335,5 +340,6 @@
   <div class="foot-legal" style="text-align:center;padding:14px 0 0;font-size:14px"><a href="/terms" style="color:inherit;opacity:.75" data-he="תנאי שימוש" data-en="Terms">תנאי שימוש</a> · <a href="/privacy" style="color:inherit;opacity:.75" data-he="פרטיות" data-en="Privacy">פרטיות</a> · <a href="/accessibility" style="color:inherit;opacity:.75" data-he="נגישות" data-en="Accessibility">נגישות</a> · <a href="/about" style="color:inherit;opacity:.75" data-he="אודות ויצירת קשר" data-en="About and contact">אודות ויצירת קשר</a></div>
   <div class="foot-signin" style="text-align:center;padding:14px 0 0;font-size:14px"><a href="https://app.opalswift.com" style="color:inherit;opacity:.75" data-he="כניסה לחשבון" data-en="Sign in to your account">כניסה לחשבון</a></div>
 </footer>
+<script src="price-switch.js"></script>
 </body>
 </html>

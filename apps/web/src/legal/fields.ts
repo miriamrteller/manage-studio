@@ -245,10 +245,10 @@ export const LEGAL_FIELDS: LegalFieldDef[] = [
     section: 'contacts',
     kind: 'text',
     label: { en: 'Payment and invoicing providers you use', he: 'ספקי הסליקה והחשבוניות שבשימוש' },
-    hint: { en: 'e.g. YPay, Grow, iCount', he: 'למשל YPay,‏ Grow,‏ iCount' },
+    hint: { en: 'e.g. YPay, iCount', he: 'למשל YPay,‏ iCount' },
     required: true,
-    example: { en: "Grow, Bit", he: "Grow, ביט" },
-    placeholders: { 'studio-privacy': ['[[LIST — e.g. YPay, Grow, iCount]]', '[[רשימה — למשל YPay,‏ Grow,‏ iCount]]'] },
+    example: { en: "YPay, Bit", he: "YPay, ביט" },
+    placeholders: { 'studio-privacy': ['[[LIST — e.g. YPay, iCount]]', '[[רשימה — למשל YPay,‏ iCount]]'] },
   },
   // --------------------------------------------------------------- retention
   {
