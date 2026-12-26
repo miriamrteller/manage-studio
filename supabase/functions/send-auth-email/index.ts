@@ -3,13 +3,17 @@ import { Webhook } from "https://esm.sh/standardwebhooks@1.0.0";
 import { sendHtmlEmail } from "../_shared/email-client.ts";
 
 const MAGIC_LINK_TEMPLATE = "magic_link";
-import { composeAuthEmail, composeLoginEmailChangedNotice } from "./compose.ts";
+import { composeAuthEmail, composeLoginEmailChangedNotice, composeOtherStudioSignInNotice } from "./compose.ts";
+import { isOtherStudioSignIn, isPageSignInAction, type PageHost, pageHostFromRedirect } from "./page-studio.ts";
 import { authEmailRecipients } from "./recipients.ts";
-import { tenantBaseUrl } from "../_shared/tenant-url.ts";
+import { appRootDomain, normaliseCustomDomain, tenantBaseUrl } from "../_shared/tenant-url.ts";
 import { createServiceClient } from "../_shared/edge-runtime/supabase.ts";
 import {
   getEmailTemplateOverrides,
+  getTenantBySubdomain,
+  getTenantEmailConfig,
   getTenantForAuthUser,
+  type TenantEmailConfig,
 } from "../_shared/tenant-email.ts";
 import { withMonitoring } from "../_shared/monitoring.ts";
 import { resolveEmailLanguage } from "../_shared/resolve-email-language.ts";
@@ -86,6 +90,29 @@ function studioUrlFor(subdomain: string): string | null {
   }
 }
 
+/** The studio whose page asked for this email (from redirect_to), or null for no studio. */
+async function studioOfPage(
+  supabase: ReturnType<typeof createServiceClient>,
+  page: PageHost,
+): Promise<TenantEmailConfig | null> {
+  if (page.kind === "subdomain") return await getTenantBySubdomain(supabase, page.subdomain);
+  if (page.kind === "custom_domain") {
+    const host = normaliseCustomDomain(page.host);
+    if (!host) return null;
+    const { data } = await supabase.from("tenants").select("id").eq("custom_domain", host).maybeSingle();
+    return data?.id ? await getTenantEmailConfig(supabase, data.id as string) : null;
+  }
+  return null;
+}
+
+function rootDomainOrEmpty(): string {
+  try {
+    return appRootDomain();
+  } catch {
+    return "";
+  }
+}
+
 Deno.serve(withMonitoring("send-auth-email", async (req) => {
   if (req.method !== "POST") {
     return new Response(JSON.stringify({ error: "Method not allowed" }), {
@@ -159,6 +186,43 @@ Deno.serve(withMonitoring("send-auth-email", async (req) => {
 
     const supabase = createServiceClient();
     const studio = await getTenantForAuthUser(supabase, user);
+
+    // Studios are entirely separate: a studio's sign-in page never sends another studio's
+    // sign-in email, link or name. The person gets a short note from the page's own studio
+    // instead, and the page shows the same "check your email" as for a login there.
+    if (isPageSignInAction(action)) {
+      const pageStudio = await studioOfPage(
+        supabase,
+        pageHostFromRedirect(emailData.redirect_to, rootDomainOrEmpty()),
+      );
+      if (
+        pageStudio &&
+        isOtherStudioSignIn({ action, pageStudioId: pageStudio.id, loginStudioId: studio.id })
+      ) {
+        const notice = composeOtherStudioSignInNotice({
+          tenant: {
+            ...pageStudio,
+            language: await resolveEmailLanguage(supabase, {
+              tenantId: pageStudio.id,
+              userId: null,
+              email: user.email,
+              tenantDefault: pageStudio.language,
+            }),
+          },
+        });
+        await sendHtmlEmail({
+          to: user.email,
+          from: fromEmail,
+          subject: notice.subject,
+          html: notice.html,
+          replyTo: notice.replyTo,
+        });
+        return new Response(JSON.stringify({}), {
+          status: 200,
+          headers: { "Content-Type": "application/json" },
+        });
+      }
+    }
     // A studio's sign-in emails go in the person's own language (their login's, else the
     // one they booked in), else the studio's.
     const tenant = studio.id

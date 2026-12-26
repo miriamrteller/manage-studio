@@ -329,6 +329,15 @@
         "changed": "Your login email for {studio} was changed to <strong>{email}</strong>.",
         "not_you": "If this wasn't you, contact OpalSwift: {help}."
     },
+    "other_studio_sign_in": {
+        "subject": "Signing in to {studio}",
+        "asked": "Someone asked to sign in to {studio} with this email address.",
+        "no_link": "We couldn't sign you in to {studio} with it, so this email has no sign-in link.",
+        "help_studio": "{studio} will be happy to help. Just reply to this email.",
+        "help_opalswift": "We'll be happy to help: {help}.",
+        "payments": "Payment links from {studio} still work as usual, with no sign-in needed.",
+        "not_you": "If this wasn't you, you can ignore this email."
+    },
     "lead_share": {
         "standard": {
             "form_link": "{studio} sent you their enquiry form. Fill it in and they will get back to you.",
