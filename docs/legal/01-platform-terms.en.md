@@ -111,6 +111,7 @@ These terms, the DPA and any order form are the whole agreement. If a clause is 
 - [[LAWYER: confirm]] New lines for the card company (UPay, for Bit and Diners): §1 "When the service is given" and "Who is responsible". Row 62.
 - [[LAWYER: confirm]] Operator identity removed at the owner's request; OpalSwift is about to be registered. Add the registered business name and number here on registration.
 - [[LAWYER: confirm]] Menu name only: "Settings → Security" is now "Settings → Sign-in & security" (the tab was renamed). Nothing else changed. (section on OpalSwift access to your data.)
+- [[LAWYER: confirm]] §11 and the acceptance box (wording not changed): studios are asked to accept the terms and DPA again only after an important change, not after every edit (owner decision, 26 Dec 2026). Row 80.
 
 ### Sources relied on
 - Standard Contracts Law 5743-1982, §§3–4 (unfair terms in standard contracts; liability exemptions are presumed unfair). Relevant because these are standard terms; keep the liability cap reasonable. *Verify with lawyer whether a studio that is a small unregistered individual could be treated as a "customer" under that law (it applies to business customers too).*
