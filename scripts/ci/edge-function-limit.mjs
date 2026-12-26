@@ -106,6 +106,21 @@ export function remoteMarkdown(label, r) {
   return lines.join('\n');
 }
 
+/** The live project: leftovers there are only ever reported, never deleted by a pipeline. */
+export const PROD_REF = 'oogxajjanbyqhljxcmql';
+
+/**
+ * Leftovers a deploy may delete: deployed but not in the repo on main. Only for a project
+ * that main alone deploys to (dev), never prod. Removing a function folder never deleted
+ * it on Supabase, so it kept a place towards the limit (#817: verify-grow-credentials,
+ * removed in #788, kept dev at 99/99 for days).
+ */
+export function pruneTargets({ repo, remote, ref, prodRef = PROD_REF }) {
+  if (!ref || ref === prodRef) throw new Error('Refusing to delete Edge Functions on the prod project.');
+  const repoSet = new Set(repo);
+  return [...new Set(remote)].filter((n) => !repoSet.has(n) && /^[a-z0-9][a-z0-9_-]*$/.test(n)).sort();
+}
+
 function annotate(level, message) {
   if (level === 'error') console.log(`::error::${message}`);
   else if (level === 'warning') console.log(`::warning::${message}`);
@@ -163,7 +178,33 @@ async function main(argv) {
     if (r.level === 'warning') annotate('warning', `${label}: ${r.limit - r.afterDeploy} Edge Function place(s) left before the limit of ${r.limit}.`);
     return 0;
   }
-  console.error('usage: edge-function-limit.mjs repo | remote <ref> <label> [--md file]');
+  if (mode === 'prune') {
+    const [ref, label = ref] = rest;
+    const token = process.env.SUPABASE_ACCESS_TOKEN;
+    if (!ref || !token) {
+      console.error('usage: SUPABASE_ACCESS_TOKEN=… edge-function-limit.mjs prune <dev-ref> <label>');
+      return 2;
+    }
+    const api = `https://api.supabase.com/v1/projects/${ref}/functions`;
+    const headers = { Authorization: `Bearer ${token}` };
+    const res = await fetch(api, { headers });
+    if (!res.ok) {
+      console.log(`::warning::Could not list the Edge Functions on ${label} (HTTP ${res.status}); nothing deleted.`);
+      return 0;
+    }
+    const targets = pruneTargets({ repo: repoFunctions(), remote: (await res.json()).map((f) => f.slug), ref });
+    const lines = [`### ${label}: leftover Edge Functions deleted (${targets.length})`];
+    for (const n of targets) {
+      const del = await fetch(`${api}/${n}`, { method: 'DELETE', headers });
+      lines.push(`- \`${n}\`${del.ok ? '' : ` (not deleted: HTTP ${del.status})`}`);
+      if (!del.ok) annotate('warning', `${label}: could not delete leftover Edge Function ${n} (HTTP ${del.status}).`);
+    }
+    const text = lines.join('\n') + '\n';
+    console.log(text);
+    if (process.env.GITHUB_STEP_SUMMARY) appendFileSync(process.env.GITHUB_STEP_SUMMARY, text);
+    return 0;
+  }
+  console.error('usage: edge-function-limit.mjs repo | remote <ref> <label> [--md file] | prune <dev-ref> <label>');
   return 2;
 }
 
