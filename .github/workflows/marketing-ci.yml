@@ -50,8 +50,8 @@ jobs:
         working-directory: apps/marketing
         run: |
           set -uo pipefail
-          if extra=$(git ls-files | grep -vE '^(public/|functions/|test/|scripts/|blog/|package\.json$|README\.md$)'); then
-            echo "::error::unexpected files in apps/marketing (served files go in public/, blog articles in blog/): $extra"; exit 1
+          if extra=$(git ls-files | grep -vE '^(public/|functions/|test/|scripts/|blog/|server/|package\.json$|README\.md$)'); then
+            echo "::error::unexpected files in apps/marketing (served files go in public/, blog articles in blog/, code shared by functions in server/): $extra"; exit 1
           fi
       - name: Contact function present
         run: |
