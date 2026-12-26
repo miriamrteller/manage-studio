@@ -349,9 +349,14 @@ async function resolveRecipients(service: Service, tenantId: string, personIds: 
   const { data: peopleRows, error } = await service.from("people").select("id, name, email, account_id, status")
     .eq("tenant_id", tenantId).in("id", personIds);
   if (error) throw error;
-  const people = (peopleRows ?? []) as Array<
+  // Studios paying OpalSwift are HQ clients, but never get HQ's own automatic client emails.
+  const { data: platformRows, error: platformError } = await service.from("platform_hq_clients").select("hq_person_id")
+    .eq("hq_tenant_id", tenantId).in("hq_person_id", personIds);
+  if (platformError) throw platformError;
+  const platformClients = new Set(((platformRows ?? []) as Array<{ hq_person_id: string }>).map((r) => r.hq_person_id));
+  const people = ((peopleRows ?? []) as Array<
     { id: string; name: string | null; email: string | null; account_id: string | null; status?: string | null }
-  >;
+  >).filter((p) => !platformClients.has(p.id));
   const accountIds = [...new Set(people.map((p) => p.account_id).filter((id): id is string => !!id))];
   const { data: accountRows } = accountIds.length
     ? await service.from("accounts").select("id, person_id").eq("tenant_id", tenantId).in("id", accountIds)

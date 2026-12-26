@@ -17,7 +17,7 @@
  * is stale, or when a page or a file with wording is missing from it. To refresh it:
  * `node scripts/build-app-map.mjs`.
  */
-import { existsSync, readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import { basename, dirname, join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -36,6 +36,152 @@ const COMMON_TEXT_WORDS = 3;
 /** Pages left out: the Help page is the guides themselves; a student sees the portal page; legal texts and sign-in plumbing say nothing about how to do things; an idea's plan page is only reached from its email. */
 const LEFT_OUT = new Set(['/admin/help', '/admin/ideas', '/dashboard', '/dashboard/student', '/legal', '/unsubscribe']);
 const LEFT_OUT_PREFIXES = ['/admin/dev', '/dashboard/admin', '/platform', '/auth', '/embed', '/legal-pack'];
+/**
+ * Wording of features that stay hidden until switched on (card set-up while CARD_ONBOARDING_LIVE
+ * is false, the OpalSwift plan, its payment banner, trial banner and trial end while PLATFORM_PRICES_LIVE is false,
+ * set-up for sale on the plan page while SETUP_FOR_SALE is false). First match wins, so narrow prefixes go first.
+ * assistant-hidden-wording-guard.test.ts checks this list against the code that hides things.
+ * Their parts are tagged with the switch, and Ask OpalSwift leaves them out until it is on
+ * (_shared/app-pages.ts), so it never tells a studio about something it can't see yet.
+ */
+export const GATED_WORDING = [
+  ['card_payments.', 'card_onboarding'],
+  ['settings.platform_plan.help_', 'setup_for_sale'],
+  ['settings.platform_plan.setup_option', 'setup_for_sale'],
+  ['settings.platform_plan.setup_offer_', 'setup_for_sale'],
+  ['settings.platform_plan.add_setup', 'setup_for_sale'],
+  ['settings.platform_plan.', 'platform_plan'],
+  ['trial_banner.', 'platform_plan'],
+  ['trial_ended.', 'platform_plan'],
+  ['plan_banner.', 'platform_plan'],
+];
+export const gateOf = (key) => GATED_WORDING.find(([prefix]) => key.startsWith(prefix))?.[1];
+
+/*
+ * New features on the release list (packages/shared/src/releases.ts) show only once released
+ * for the studio (`useIsReleased()('<id>')`); studios on monthly updates get them on the 1st.
+ * Their wording is found from the code that hides them and tagged `release:<id>`, and Ask
+ * OpalSwift leaves it out until that studio has the feature (_shared/app-pages.ts gatesFor).
+ * The release list is the one source: a new release is covered without being added here.
+ */
+const releaseIds = () => new Set([...read(join(root, 'packages/shared/src/releases.ts')).matchAll(/\bid:\s*'([a-z0-9_]+)'/g)].map((m) => m[1]));
+
+function sourceFilesUnder(dir) {
+  return readdirSync(dir).flatMap((name) => {
+    const full = join(dir, name);
+    if (statSync(full).isDirectory()) return ['node_modules', '__tests__', 'test', 'demo', 'i18n'].includes(name) ? [] : sourceFilesUnder(full);
+    return /\.(ts|tsx)$/.test(name) && !/\.test\.tsx?$/.test(name) && !name.endsWith('.d.ts') ? [full] : [];
+  });
+}
+
+const stripComments = (text) => text.replace(/\/\*[\s\S]*?\*\//g, (c) => ' '.repeat(c.length)).replace(/(^|[^:])\/\/.*$/gm, (c) => ' '.repeat(c.length));
+
+/** Index just past a string or template literal starting at i. */
+function skipString(text, i) {
+  const quote = text[i];
+  for (let j = i + 1; j < text.length; j++) {
+    if (text[j] === '\\') j++;
+    else if (text[j] === quote) return j + 1;
+  }
+  return text.length;
+}
+
+/** End of an expression starting at i: the first of `stops` at depth 0 (or where an outer bracket closes). */
+function expressionEnd(text, i, stops) {
+  let depth = 0;
+  for (let j = i; j < text.length; j++) {
+    const c = text[j];
+    if (c === '"' || c === "'" || c === '`') { j = skipString(text, j) - 1; continue; }
+    if ('({['.includes(c)) depth++;
+    else if (')}]'.includes(c)) { if (depth === 0) return j; depth--; }
+    else if (depth === 0 && stops.includes(c)) return j;
+  }
+  return text.length;
+}
+
+/** Release id each name in a file stands for: `const x = useIsReleased()('id')`, a hook that returns one, or `fn('id')`. */
+function releaseNames(text, ids, constants, hooks) {
+  const arg = (a) => (a.startsWith("'") || a.startsWith('"') ? a.slice(1, -1) : constants.get(a));
+  const vars = new Map();
+  for (const m of text.matchAll(/const\s+(\w+)\s*=\s*useIsReleased\(\)\(\s*('[a-z0-9_]+'|"[a-z0-9_]+"|[A-Z][A-Z0-9_]*)\s*\)/g)) {
+    const id = arg(m[2]);
+    if (id && ids.has(id)) vars.set(m[1], id);
+  }
+  for (const [hook, id] of hooks) for (const m of text.matchAll(new RegExp(`const\\s+(\\w+)\\s*=\\s*${hook}\\(\\)`, 'g'))) vars.set(m[1], id);
+  const fns = [...text.matchAll(/const\s+(\w+)\s*=\s*useIsReleased\(\)\s*;/g)].map((m) => m[1]);
+  return { vars, fns, arg };
+}
+
+/** Spans of a file shown only once a release is on: [start, end, id]. Whole file when it returns early without it. */
+function releaseSpans(text, ids, constants, hooks) {
+  const { vars, fns, arg } = releaseNames(text, ids, constants, hooks);
+  const spans = [];
+  const conditions = [...vars].map(([name, id]) => ({ pattern: `\\b${name}\\b`, id }));
+  for (const fn of fns) {
+    for (const m of text.matchAll(new RegExp(`\\b${fn}\\(\\s*('[a-z0-9_]+'|"[a-z0-9_]+"|[A-Z][A-Z0-9_]*)\\s*\\)`, 'g'))) {
+      const id = arg(m[1]);
+      if (id && ids.has(id)) conditions.push({ pattern: m[0].replace(/[()]/g, '\\$&'), id });
+    }
+  }
+  for (const { pattern, id } of conditions) {
+    if (new RegExp(`if\\s*\\(\\s*!${pattern}\\s*\\)\\s*return\\b`).test(text)) spans.push([0, text.length, id]);
+    for (const m of text.matchAll(new RegExp(`(!\\s*)?${pattern}\\s*(&&|\\?)(?!\\?)`, 'g'))) {
+      const at = m.index + m[0].length;
+      if (m[2] === '&&') {
+        if (!m[1]) spans.push([at, expressionEnd(text, at, ';,'), id]);
+      } else {
+        const colon = expressionEnd(text, at, ':');
+        if (!m[1]) spans.push([at, colon, id]);
+        else spans.push([colon + 1, expressionEnd(text, colon + 1, ';,'), id]);
+      }
+    }
+  }
+  return spans;
+}
+
+/** Wording key → release id, for wording shown only once that release is on. */
+export function releaseGatedKeys(known) {
+  const ids = releaseIds();
+  const files = sourceFilesUnder(src).map((file) => ({ file, text: stripComments(read(file)) }));
+  const constants = new Map();
+  for (const { text } of files) for (const m of text.matchAll(/const\s+([A-Z][A-Z0-9_]*)\s*=\s*'([a-z0-9_]+)'/g)) if (ids.has(m[2])) constants.set(m[1], m[2]);
+  const hooks = new Map();
+  for (const { text } of files) {
+    for (const m of text.matchAll(/function\s+(use\w+)\s*\([^)]*\)[^{]*\{\s*return\s+useIsReleased\(\)\(\s*('[a-z0-9_]+'|[A-Z][A-Z0-9_]*)\s*\)/g)) {
+      const id = m[2].startsWith("'") ? m[2].slice(1, -1) : constants.get(m[2]);
+      if (id && ids.has(id)) hooks.set(m[1], id);
+    }
+  }
+  const keyRe = /['"`]([a-z][A-Za-z0-9_]*(?:\.[A-Za-z0-9_]+)+)['"`]/g;
+  const keysIn = (text) => [...text.matchAll(keyRe)].map((m) => m[1]).filter((k) => known.has(k));
+  const gated = new Map();
+  const open = new Set();
+  const hiddenComponents = new Map();
+  for (const { file, text } of files) {
+    const spans = releaseSpans(text, ids, constants, hooks);
+    let rest = text;
+    for (const [start, end, id] of spans) {
+      const span = text.slice(start, end);
+      for (const key of keysIn(span)) if (!gated.has(key)) gated.set(key, id);
+      rest = rest.slice(0, start) + ' '.repeat(end - start) + rest.slice(end);
+      for (const comp of new Set([...span.matchAll(/<([A-Z]\w*)/g)].map((c) => c[1]))) {
+        const target = importsOf(file).find((i) => i.names.includes(comp))?.file;
+        if (target) hiddenComponents.set(target, [...(hiddenComponents.get(target) ?? []), { from: file, comp, id }]);
+      }
+    }
+    files.find((f) => f.file === file).rest = rest;
+  }
+  // A component counts as hidden only when every file that shows it does so behind a release.
+  const hiddenOnly = new Map();
+  for (const [target, uses] of hiddenComponents) {
+    const shownOpenly = files.some((f) => f.file !== target && new RegExp(`<${uses[0].comp}\\b`).test(f.rest ?? ''));
+    if (!shownOpenly) hiddenOnly.set(target, uses[0].id);
+  }
+  for (const [target, id] of hiddenOnly) for (const key of keysIn(read(target))) if (!gated.has(key)) gated.set(key, id);
+  for (const f of files) if (!hiddenOnly.has(f.file)) keysIn(f.rest ?? f.text).forEach((k) => open.add(k));
+  for (const key of [...gated.keys()]) if (open.has(key)) gated.delete(key);
+  return gated;
+}
 /** Characters per string kept; long hints are cut. */
 const MAX_STRING_CHARS = 160;
 /** Folders whose files are never a page's own (shared building blocks). */
@@ -272,6 +418,9 @@ export function collectAppMap() {
     for (const text of texts) textPages.set(text, (textPages.get(text) ?? 0) + 1);
   }
   const isCommon = (text) => wordCount(text) <= COMMON_TEXT_WORDS && (textPages.get(text) ?? 0) > COMMON_TEXT_PAGES;
+  // A switch's gate first (it hides the whole feature), then the release the wording waits for.
+  const byRelease = releaseGatedKeys(base.en);
+  const gateFor = (key) => gateOf(key) ?? (byRelease.has(key) ? `release:${byRelease.get(key)}` : undefined);
 
   const map = {};
   const wording = {};
@@ -279,7 +428,12 @@ export function collectAppMap() {
   for (const [path, parts] of [...pageParts].sort(([a], [b]) => a.localeCompare(b))) {
     const seen = { en: new Set(), he: new Set() };
     const out = [];
-    for (const { part, shared, keys } of parts) {
+    // A part's hidden wording goes into its own part, tagged with the switch that shows it.
+    const split = parts.flatMap(({ part, shared, keys }) => {
+      const gates = [undefined, ...new Set(keys.map(gateFor).filter(Boolean))];
+      return gates.map((gate) => ({ part, shared, gate, keys: keys.filter((key) => gateFor(key) === gate) }));
+    });
+    for (const { part, shared, gate, keys } of split) {
       const words = { en: [], he: [] };
       for (const key of keys) {
         if (isCommon(clean(base.en.get(key)))) continue;
@@ -297,7 +451,7 @@ export function collectAppMap() {
         }
       }
       if (words.en.length === 0) continue;
-      out.push({ part, ...(shared ? { shared: true } : {}), en: words.en, he: words.he });
+      out.push({ part, ...(shared ? { shared: true } : {}), ...(gate ? { gate } : {}), en: words.en, he: words.he });
     }
     if (out.length > 0) map[path] = { kind: pages.get(path).kind, parts: out };
   }
@@ -307,7 +461,9 @@ export function collectAppMap() {
 export function buildAppMapSource() {
   const { map, wording } = collectAppMap();
   return `/** Generated by scripts/build-app-map.mjs from apps/web/src (every page, its parts and their wording) — do not edit. */
-export type AppPagePart = { part: string; shared?: true; en: string[]; he: string[] };
+/** card_onboarding / platform_plan / setup_for_sale: wording hidden until that switch is on; release:<id>: until the studio has that release. */
+export type WordingGate = "card_onboarding" | "platform_plan" | "setup_for_sale" | \`release:\${string}\`;
+export type AppPagePart = { part: string; shared?: true; gate?: WordingGate; en: string[]; he: string[] };
 /** admin: a page of the studio's admin; teacher: the teachers' page; client: a page the studio's clients see. */
 export type AppPage = { kind: "admin" | "teacher" | "client"; parts: AppPagePart[] };
 /** Page address → the parts the page is made of (the page, its dialogs, forms and panels) and the words each shows. */

@@ -25,6 +25,7 @@ export function NewAdultForm({
   onBack,
   onCancel,
   onSignInRequest,
+  onEmailPayLink,
 }: {
   mode: EnrolmentMode;
   fields: SelectStudentFields;
@@ -51,6 +52,8 @@ export function NewAdultForm({
   onBack: () => void;
   onCancel?: () => void;
   onSignInRequest?: () => void;
+  /** The studio already has this email: email it a link straight to payment. */
+  onEmailPayLink?: (input: { email: string; student?: { name: string; dateOfBirth: string } }) => Promise<void>;
 }) {
   const { t } = useTranslation();
   const {
@@ -138,7 +141,11 @@ export function NewAdultForm({
         />
         {mode !== 'admin' && <EmailPurposeHint purpose="enrolment" />}
         {showAdultExistingPrompt && onSignInRequest && (
-          <GuestExistingAccountPrompt onSignIn={onSignInRequest} />
+          <GuestExistingAccountPrompt
+            onSignIn={onSignInRequest}
+            email={adultEmail}
+            onEmailLink={onEmailPayLink ? () => onEmailPayLink({ email: adultEmail }) : undefined}
+          />
         )}
         <input
           type="tel"
@@ -226,10 +233,11 @@ export function NewAdultForm({
           type="submit"
           variant="primary"
           className="flex-1"
+          // The email is being checked: show it is busy, so the client knows why Next waits.
+          isLoading={adultEmailChecking}
           disabled={
             isSubmitting ||
             showAdultExistingPrompt ||
-            adultEmailChecking ||
             adultDobBlocked
           }
         >

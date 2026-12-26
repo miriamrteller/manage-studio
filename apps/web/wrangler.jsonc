@@ -14,7 +14,14 @@
     "directory": "./dist",
     "binding": "ASSETS",
     "not_found_handling": "single-page-application",
-    "run_worker_first": true
+    // The Worker only changes pages (HTML) and the two icon addresses. Built files
+    // (/assets/*: scripts, styles, fonts, images) go straight to the assets, so they never
+    // invoke it: Cloudflare counts only Worker invocations towards the plan's daily request
+    // limit, and "Requests to static assets are free and unlimited"
+    // (developers.cloudflare.com/workers/static-assets/billing-and-limitations/). With `true`,
+    // every file of every page load counted, and the free daily limit ran out on 24 Dec 2026.
+    // _headers still applies to them. Guarded by worker-request-budget.test.ts.
+    "run_worker_first": ["/*", "!/assets/*", "!/favicon-64.png", "!/opalswift-gem.png"]
   },
 
   // Tenants are served from a wildcard, so this must be a ROUTE, not a Custom Domain —

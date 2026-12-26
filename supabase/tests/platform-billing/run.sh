@@ -19,3 +19,7 @@ for f in $(ls "$ROOT"/supabase/migrations/*.sql | sort); do
 done
 "${PSQL[@]}" -f "$PORTAL/10_seed.sql"
 "${PSQL[@]}" -f "$HERE/20_platform_billing_test.sql"
+"${PSQL[@]}" -f "$HERE/30_setup_offer_test.sql"
+"${PSQL[@]}" -f "$HERE/40_help_parts_test.sql"
+"${PSQL[@]}" -f "$HERE/50_setup_offer_choice_test.sql"
+"${PSQL[@]}" -f "$HERE/60_setup_offer_one_a_week_test.sql"

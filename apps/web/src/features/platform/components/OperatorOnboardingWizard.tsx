@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { useMutation } from '@tanstack/react-query';
 import { Button } from '@/components/ui/button';
 import { COLOUR_PRESETS, ColourPresets } from '@/components/colour/ColourPresets';
-import { LOGO_ACCEPT, MAX_LOGO_BYTES, uploadTenantLogo } from '@/lib/tenantLogoUpload';
+import { LOGO_ACCEPT, MAX_LOGO_BYTES, prepareLogoFile, uploadTenantLogo } from '@/lib/tenantLogoUpload';
 import { Alert } from '@/components/ui/alert';
 import { supabase } from '@/lib/supabase';
 import { tenantOrigin } from '@/lib/tenantUrl';
@@ -60,7 +60,7 @@ import {
   type SelfServeStudioResult,
 } from '@/features/self-serve/selfServeSignup';
 import { friendlyError } from '@/lib/userError';
-import { languageOf, type Language } from '@shared/i18n/languages';
+import { LIVE_LANGUAGES, languageInfo, languageOf, type Language } from '@shared/i18n/languages';
 
 const SUBDOMAIN_RE = /^[a-z0-9]([a-z0-9-]*[a-z0-9])?$/;
 const HEX_COLOR = /^#[0-9A-Fa-f]{6}$/;
@@ -485,8 +485,9 @@ export function OperatorOnboardingWizard({ mode = 'operator', onSelfServeCreated
           <div className="space-y-2">
             <label className="block text-sm font-medium" htmlFor="ss-language">{t('studio_setup.language')}</label>
             <select id="ss-language" className="form-input w-full" value={form.languageDefault} onChange={(e) => update('languageDefault', e.target.value as Language)}>
-              <option value="en">English</option>
-              <option value="he">עברית</option>
+              {LIVE_LANGUAGES.map((code) => (
+                <option key={code} value={code}>{languageInfo(code).nativeName}</option>
+              ))}
             </select>
           </div>
           {/* Optional: the legal documents (privacy, terms, accessibility) pre-fill from these. */}
@@ -714,8 +715,9 @@ export function OperatorOnboardingWizard({ mode = 'operator', onSelfServeCreated
                 type="file"
                 accept={LOGO_ACCEPT}
                 aria-describedby="ss-logo-help"
-                onChange={(e) => {
-                  const file = e.target.files?.[0] ?? null;
+                onChange={async (e) => {
+                  const picked = e.target.files?.[0] ?? null;
+                  const file = picked ? await prepareLogoFile(picked) : null;
                   setLogoError(file && file.size > MAX_LOGO_BYTES ? t('studio_setup.logo_too_large') : null);
                   setLogoFile(file && file.size <= MAX_LOGO_BYTES ? file : null);
                 }}
@@ -762,7 +764,7 @@ export function OperatorOnboardingWizard({ mode = 'operator', onSelfServeCreated
           <dl className="space-y-1 text-sm">
             <ReviewRow label={t('studio_setup.name')} value={form.name} />
             <ReviewRow label={t('studio_setup.address')} value={tenantOrigin(form.subdomain.trim().toLowerCase()).replace(/^https?:\/\//, '')} ltr />
-            <ReviewRow label={t('studio_setup.language')} value={form.languageDefault === 'he' ? 'עברית' : 'English'} />
+            <ReviewRow label={t('studio_setup.language')} value={languageInfo(form.languageDefault).nativeName} />
             <ReviewRow label={t('studio_setup.step_type')} value={fieldOptions.find((o) => o.id === form.vertical)?.name ?? t(`studio_setup.vertical_${form.vertical}`)} />
             <ReviewRow label={t('settings.business.flow_legend')} value={t(`settings.business.flow_${form.paymentFlow}`)} />
             {cardOnboarding ? (

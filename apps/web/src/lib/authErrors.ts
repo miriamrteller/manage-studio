@@ -11,6 +11,7 @@ export type AuthErrorCategory =
   | 'user_not_found'
   | 'email_delivery_failed'
   | 'rate_limited'
+  | 'email_limit'
   | 'expired_link'
   | 'invalid_code'
   | 'redirect_mismatch'
@@ -33,6 +34,14 @@ const EMAIL_DELIVERY_PATTERNS = [
   'mailer',
   'failed to send',
 ];
+
+/**
+ * The project's hourly cap on auth emails (Supabase "Rate limit for sending emails", per hour,
+ * every sign-in link, sign-up and password reset together): "email rate limit exceeded". Not
+ * the 60-second wait for one address ("you can only request this after N seconds").
+ * https://supabase.com/docs/guides/auth/rate-limits
+ */
+const EMAIL_LIMIT_PATTERNS = ['email rate limit exceeded'];
 
 const RATE_LIMIT_PATTERNS = [
   'rate limit',
@@ -93,6 +102,9 @@ export function classifyAuthError(message: string): AuthErrorCategory {
   if (EMAIL_DELIVERY_PATTERNS.some((pattern) => normalized.includes(pattern))) {
     return 'email_delivery_failed';
   }
+  if (EMAIL_LIMIT_PATTERNS.some((pattern) => normalized.includes(pattern))) {
+    return 'email_limit';
+  }
   if (RATE_LIMIT_PATTERNS.some((pattern) => normalized.includes(pattern))) {
     return 'rate_limited';
   }
@@ -122,6 +134,7 @@ const CATEGORY_I18N_KEYS: Record<Exclude<AuthErrorCategory, 'generic'>, string> 
   user_not_found: 'errors.user_not_found',
   email_delivery_failed: 'errors.email_delivery_failed',
   rate_limited: 'errors.rate_limited',
+  email_limit: 'errors.email_limit',
   expired_link: 'errors.expired_link',
   invalid_code: 'pages.login.invalid_code',
   redirect_mismatch: 'errors.redirect_mismatch',

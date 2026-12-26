@@ -1,0 +1,178 @@
+/**
+ * OpalSwift's own plan for studios (owner, 23 Dec 2026): the one place for its prices, trial and
+ * set-up fee. The website and the platform terms state the same numbers (apps/marketing,
+ * docs/legal/01-platform-terms §3); change them together.
+ *
+ * - Monthly: ₪229 a month, billed every month.
+ * - Yearly: ₪199 a month, billed as ₪2,388 once a year (saves ₪360).
+ * - Set-up: ₪390 once, optional on either plan (owner, 23 Dec 2026: no longer free with yearly).
+ * - New self-serve studios get 14 days free, no card needed.
+ */
+/** The studio that runs OpalSwift: its Takbull account takes the plan payments (owner, 23 Dec 2026). */
+export declare const PLATFORM_HQ_SUBDOMAIN = "hq";
+/**
+ * Trial studios show as leads in HQ (25 Dec 2026), hidden until switched on: false keeps every
+ * new trial studio out of HQ's leads, except a sign-up on the private test list
+ * (SELF_SERVE_PRIVATE_EMAILS), so the platform owner can see it working first. Turn on with
+ * public sign-up. The leads are sent nothing (supabase/functions/_shared/platform-hq-leads.ts).
+ */
+export declare const TRIAL_LEADS_IN_HQ = false;
+export type PlanInterval = 'month' | 'year';
+export declare const PLAN_INTERVALS: readonly PlanInterval[];
+/** What one payment of each plan costs, in agorot. */
+export declare const PLAN_PRICE_AGOROT: Readonly<Record<PlanInterval, number>>;
+/** The yearly plan's price per month, shown with its yearly total (never on its own). */
+export declare const PLAN_YEARLY_PER_MONTH_AGOROT: number;
+/** What the yearly plan saves over twelve monthly payments. */
+export declare const PLAN_YEARLY_SAVING_AGOROT: number;
+/** The optional set-up: a 1-hour session, data moved in, 30 days of email support. */
+export declare const SETUP_FEE_AGOROT = 39000;
+/**
+ * Whether set-up and help with a part are on sale (owner, 23 Dec 2026: "the offer is only as an
+ * email, not on the site"). Off: no studio can buy them with its plan or later, and the website,
+ * terms and plan page don't mention them. Only the private set-up offer email (first
+ * SETUP_OFFER_PLACES paying studios, one a week) sells a session. The prices stay, so the code
+ * that sells them still works if this is turned on.
+ */
+export declare const SETUP_FOR_SALE = false;
+/**
+ * Help with one part (owner, 23 Dec 2026): a 30-minute video session on one part of getting
+ * started, for PLATFORM_HELP_PART_AGOROT a part, instead of the full set-up. Paid with the plan
+ * payment, or later on the saved card. Each part is bought once; full set-up covers them all.
+ */
+export declare const PLATFORM_HELP_PART_AGOROT = 14900;
+export type HelpPart = 'cards' | 'data' | 'offer';
+export declare const HELP_PARTS: readonly HelpPart[];
+/** The valid, distinct parts in a fixed order (anything else is dropped). */
+export declare function parseHelpParts(value: unknown): HelpPart[];
+/**
+ * The most a studio ever pays for help in total (owner, 23 Dec 2026): the full set-up price.
+ * Parts cost PLATFORM_HELP_PART_AGOROT each until the total would pass this, so the third part
+ * costs only what is left (₪149, ₪149, ₪92), and set-up bought after some parts costs only the
+ * rest. All three parts include everything the full set-up does.
+ */
+export declare const HELP_TOTAL_CAP_AGOROT = 39000;
+/**
+ * What the next help charge is, given what the studio has already paid for help
+ * (`paidForHelpAgorot`, real money only: the server reads it with studio_help_paid_agorot).
+ * The part price each, never past HELP_TOTAL_CAP_AGOROT in total; ₪1 a part while prices are
+ * not live.
+ */
+export declare function helpPartsChargeAgorot(parts: readonly HelpPart[], opts?: {
+    live?: boolean;
+    paidForHelpAgorot?: number;
+}): number;
+/** All three parts: the studio has everything the full set-up includes. */
+export declare function helpPartsMakeFullSetup(parts: readonly HelpPart[]): boolean;
+/** From two parts on, full set-up is suggested (it costs no more than the rest of the parts). */
+export declare function helpPartsSuggestFullSetup(parts: readonly HelpPart[]): boolean;
+/**
+ * The set-up offer (owner, 23 Dec 2026): the first SETUP_OFFER_PLACES studios whose first real
+ * plan payment goes through are emailed an offer of set-up for SETUP_OFFER_PRICE_AGOROT, open
+ * for SETUP_OFFER_DAYS. A declined or expired place passes to the next paying studio. Never
+ * mentioned on the website, the terms or the payment page. The studio picks what the price buys
+ * (owner, 23 Dec 2026): the full set-up, or help with one part.
+ */
+export declare const SETUP_OFFER_PRICE_AGOROT = 9900;
+export declare const SETUP_OFFER_PLACES = 3;
+export declare const SETUP_OFFER_DAYS = 7;
+/**
+ * One session a week (owner, 23 Dec 2026): a new offer goes out only when no other offer is
+ * waiting for an answer and none was paid for in the last SETUP_OFFER_GAP_DAYS days.
+ */
+export declare const SETUP_OFFER_GAP_DAYS = 7;
+/** What a studio that already paid the full set-up fee gets back when it takes an offer place. */
+export declare const SETUP_OFFER_REFUND_AGOROT: number;
+/** A yearly plan's renewal reminder goes this many days before the payment (platform terms §3). */
+export declare const YEARLY_RENEWAL_REMINDER_DAYS = 14;
+/** What a studio that already paid for help with a part gets back: one part at the offer price. */
+export declare const SETUP_OFFER_PART_REFUND_AGOROT: number;
+/** What the offer price buys: the full set-up, or help with one part. */
+export type SetupOfferChoice = 'full' | HelpPart;
+/** A valid choice, or null. */
+export declare function parseSetupOfferChoice(value: unknown): SetupOfferChoice | null;
+/** A new self-serve studio's free trial. */
+export declare const PLATFORM_TRIAL_DAYS = 14;
+/** After a trial ends without a plan, the studio's pages still take bookings for this long. */
+export declare const TRIAL_GRACE_DAYS = 14;
+/**
+ * False until OpalSwift's billing launches (with the price on the website): until then every
+ * charge is the ₪1 test amount, which the Takbull sandbox allows. Flip it in the launch change.
+ */
+export declare const PLATFORM_PRICES_LIVE = false;
+/** The test amount charged while prices are not live (and for a studio with no price set). */
+export declare const PLATFORM_TEST_AMOUNT_AGOROT = 100;
+/** How many months one payment of the plan pays for. */
+/** A real payment (not a ₪1 test): prices are live and it is more than the test amount. */
+export declare function isLivePrice(amountAgorot: number, opts?: {
+    live?: boolean;
+}): boolean;
+/**
+ * What set-up bought on its own (after the plan payment) charges: the fee less what the studio
+ * already paid for help parts, or ₪1 while not live.
+ */
+export declare function setupChargeAgorot(opts?: {
+    live?: boolean;
+    paidForHelpAgorot?: number;
+}): number;
+/** What the set-up offer charges: its price, or ₪1 while prices are not live. */
+export declare function setupOfferChargeAgorot(opts?: {
+    live?: boolean;
+}): number;
+export declare function planMonths(interval: PlanInterval): number;
+/** Whether the set-up fee is charged: only when the studio ticks it, on either plan. */
+export declare function setupCharged(_interval: PlanInterval, withSetup: boolean): boolean;
+/** Whether the studio gets the set-up session: when it paid for it. */
+export declare function setupIncluded(_interval: PlanInterval, withSetup: boolean): boolean;
+/**
+ * The plan's own price for one payment (no set-up), in agorot. `overrideAgorot` is a price the
+ * platform owner set for one studio; otherwise the plan price, or ₪1 while prices are not live.
+ */
+/**
+ * Whether the OpalSwift plan (plan page, trial banner, trial end) may show on the live site:
+ * once prices are live, or for a studio the platform owner switched the plan test on for.
+ */
+export declare function platformPlanOpen(planTest: boolean, live?: boolean): boolean;
+export declare function planPaymentAgorot(interval: PlanInterval, opts?: {
+    live?: boolean;
+    overrideAgorot?: number | null;
+}): number;
+/** The first payment: the plan's price plus the set-up fee, or the help parts, when chosen. */
+export declare function firstPaymentAgorot(interval: PlanInterval, withSetup: boolean, opts?: {
+    live?: boolean;
+    overrideAgorot?: number | null;
+    helpParts?: readonly HelpPart[];
+}): number;
+/** "YYYY-MM-DD" plus whole months, kept on the same day of the month (31 Jan + 1 → 28/29 Feb). */
+export declare function addMonthsToDay(day: string, months: number): string;
+/** "YYYY-MM-DD" plus days. */
+export declare function addDaysToDay(day: string, days: number): string;
+/** The first day of that day's month: the label of the period a payment is for. */
+export declare function monthOfDay(day: string): string;
+/**
+ * When a plan bought today starts: today, or the day the free trial ends if that is later, so no
+ * free day is lost. Days are Israel calendar days ("YYYY-MM-DD").
+ */
+export declare function planStartDay(today: string, trialEndDay: string | null): string;
+/** The next payment after a paid period that started on `startDay`. */
+export declare function nextPaymentDay(startDay: string, interval: PlanInterval): string;
+/** Whole days left in a trial ending at `trialEndsAt` (0 once it has ended). */
+export declare function trialDaysLeft(trialEndsAt: string | Date, now?: Date): number;
+/**
+ * Where a studio stands with its free trial (owner, 23 Dec 2026, "Ask admins for a plan"):
+ * - "open": no trial end date (studios OpalSwift set up), or a plan is paid for.
+ * - "trial": the free trial is running.
+ * - "ended": the trial ended with no plan. Admin pages show only Choose a plan and Download
+ *   your data; client pages still take bookings until `bookingsCloseAt`.
+ * - "bookings_closed": as "ended", and client pages take no new bookings. Links to pay money
+ *   already owed always keep working.
+ */
+export type TrialAccess = 'open' | 'trial' | 'ended' | 'bookings_closed';
+export declare function trialAccess(s: {
+    trialEndsAt: string | null;
+    bookingsCloseAt?: string | null;
+    hasPlan: boolean;
+}, now?: Date): TrialAccess;
+/** When new bookings pause for a trial that ends at `trialEndsAt` with no plan. */
+export declare function bookingsCloseAfterTrial(trialEndsAt: string): string;
+//# sourceMappingURL=platformPlan.d.ts.map

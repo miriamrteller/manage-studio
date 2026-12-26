@@ -36,6 +36,7 @@ const BillingPage = lazy(() => import("./pages/BillingPage"));
 const StripeSettingsPage = lazy(() => import("./pages/StripeSettingsPage"));
 const BundledPaymentsSettingsPage = lazy(() => import("./pages/BundledPaymentsSettingsPage"));
 const PaymentSettingsPage = lazy(() => import("./pages/PaymentSettingsPage"));
+const SetupOfferPage = lazy(() => import("./pages/SetupOfferPage"));
 const InvoicingSettingsPage = lazy(() => import("./pages/InvoicingSettingsPage"));
 const TenantSettingsPage = lazy(() => import("./pages/TenantSettingsPage"));
 const PlatformOnboardPage = lazy(() => import("./pages/PlatformOnboardPage"));
@@ -299,6 +300,8 @@ const router = createBrowserRouter([
           { path: "admin/finance/expenses/categories", element: <AdminRoute><ExpenseCategoriesPage /></AdminRoute> },
           { path: "admin/finance/import", element: <AdminRoute><FinanceImportPage /></AdminRoute> },
           { path: "admin/finance/accounts", element: <AdminRoute><BillingPage /></AdminRoute> },
+          // Reached only from the set-up offer email (first paying studios); not in any menu.
+          { path: "admin/settings/setup-offer", element: <AdminRoute><SetupOfferPage /></AdminRoute> },
           // Settings
           { path: "admin/settings", element: <AdminRoute><TenantSettingsPage /></AdminRoute> },
           { path: "admin/settings/waivers", element: <AdminRoute><WaiversPage /></AdminRoute> },

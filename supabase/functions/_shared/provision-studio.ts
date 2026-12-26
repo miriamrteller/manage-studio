@@ -1,5 +1,7 @@
 import { z } from "npm:zod@4.6.7";
 import { invoicingPairsWithPayment } from "./email-dist/providerPairing.js";
+import { bookingsCloseAfterTrial, PLATFORM_TRIAL_DAYS, TRIAL_LEADS_IN_HQ } from "./email-dist/platformPlan.js";
+import type { TrialLeadInput } from "./platform-hq-leads.ts";
 import { DEFAULT_CURRENCY } from "./email-dist/currency.js";
 
 /**
@@ -154,6 +156,10 @@ export interface ProvisionStudioDeps {
   applyProfile?(tenantId: string, profile: BusinessProfileInput): Promise<void>;
   /** Stores the business address / phone in the legal profile (best effort). */
   applyContact?(tenantId: string, contact: BusinessContactInput): Promise<void>;
+  /** Adds the new trial studio as a lead in HQ (best effort; platform-hq-leads.ts). */
+  addTrialLead?(lead: TrialLeadInput): Promise<void>;
+  /** TRIAL_LEADS_IN_HQ; tests set it. */
+  trialLeadsOn?: boolean;
 }
 
 export type OwnerInviteResult =
@@ -258,14 +264,26 @@ export const SELF_SERVE_REFUSAL_STATUS: Record<SelfServeRefusal, number> = {
 export interface SelfServeDeps {
   /** SELF_SERVE_SIGNUP_ENABLED=true on the project. */
   enabled: boolean;
+  /**
+   * While sign-up is off: the only accounts that may still sign up, by confirmed email
+   * (SELF_SERVE_PRIVATE_EMAILS, comma-separated, kept as a secret so no address is in the code).
+   * Lets the platform owner test the real sign-up on the live site before it opens.
+   */
+  privateEmails?: readonly string[];
   /** Verifies a Turnstile token; null when no TURNSTILE_SECRET_KEY is set (no CAPTCHA). */
   verifyCaptcha: ((token: string) => Promise<boolean>) | null;
   /** create_self_serve_studio RPC; resolves to the new tenant id. */
-  createStudio(userId: string, input: SelfServeStudioInput): Promise<string>;
+  createStudio(userId: string, input: SelfServeStudioInput, trial: { endsAt: string; bookingsCloseAt: string }): Promise<string>;
+  /** For tests: the current time. */
+  now?: () => Date;
   /** Stores the business profile on the new studio (best effort). */
   applyProfile?(tenantId: string, profile: BusinessProfileInput): Promise<void>;
   /** Stores the business address / phone in the legal profile (best effort). */
   applyContact?(tenantId: string, contact: BusinessContactInput): Promise<void>;
+  /** Adds the new trial studio as a lead in HQ (best effort; platform-hq-leads.ts). */
+  addTrialLead?(lead: TrialLeadInput): Promise<void>;
+  /** TRIAL_LEADS_IN_HQ; tests set it. */
+  trialLeadsOn?: boolean;
 }
 
 export type SelfServeResult =
@@ -282,26 +300,62 @@ export function selfServeRefusalFor(message: string): SelfServeRefusal | null {
   return null;
 }
 
+/** Pure: the owner's name from the sign-up form (user_metadata first_name / last_name). */
+export function ownerNameOf(meta: Record<string, unknown> | undefined): string {
+  const part = (k: string) => (typeof meta?.[k] === "string" ? (meta[k] as string).trim() : "");
+  return [part("first_name"), part("last_name")].filter(Boolean).join(" ");
+}
+
+/** Pure: the comma-separated SELF_SERVE_PRIVATE_EMAILS value as trimmed, lower-case addresses. */
+export function parsePrivateEmails(raw: string | null | undefined): string[] {
+  return (raw ?? "").split(",").map((e) => e.trim().toLowerCase()).filter((e) => e.includes("@"));
+}
+
+/** Pure: whether this confirmed account is on the private sign-up list (exact address, + part included). */
+export function isPrivateSignup(
+  list: readonly string[] | undefined,
+  user: { email?: string | null; email_confirmed_at?: string | null },
+): boolean {
+  const email = user.email?.trim().toLowerCase();
+  return !!email && !!user.email_confirmed_at && (list ?? []).includes(email);
+}
+
 /**
- * Creates a studio for the signed-in account and makes it the studio's admin.
+ * Creates a studio for the signed-in account and makes it the studio's admin, on a
+ * PLATFORM_TRIAL_DAYS free trial.
  * Off unless the project enables it. The email must be confirmed; the database
  * checks that again, and that the account has no studio yet.
  */
 export async function selfServeStudio(
   deps: SelfServeDeps,
-  user: { id: string; email_confirmed_at?: string | null },
+  user: { id: string; email?: string | null; email_confirmed_at?: string | null; user_metadata?: Record<string, unknown> },
   input: SelfServeStudioInput,
 ): Promise<SelfServeResult> {
-  if (!deps.enabled) return { ok: false, error: "self_serve_disabled" };
+  if (!deps.enabled && !isPrivateSignup(deps.privateEmails, user)) return { ok: false, error: "self_serve_disabled" };
   if (!user.email_confirmed_at) return { ok: false, error: "email_not_confirmed" };
   if (deps.verifyCaptcha) {
     const passed = input.captchaToken ? await deps.verifyCaptcha(input.captchaToken) : false;
     if (!passed) return { ok: false, error: "captcha_failed" };
   }
   try {
-    const tenantId = await deps.createStudio(user.id, input);
+    // A self-serve studio starts on the free trial (owner, 23 Dec 2026).
+    const start = deps.now?.() ?? new Date();
+    const endsAt = new Date(start.getTime() + PLATFORM_TRIAL_DAYS * 86_400_000).toISOString();
+    const bookingsCloseAt = bookingsCloseAfterTrial(endsAt);
+    const tenantId = await deps.createStudio(user.id, input, { endsAt, bookingsCloseAt });
     await applyProfileBestEffort(deps, tenantId, input.profile);
     await applyContactBestEffort(deps, tenantId, input.contact);
+    // Trial studios show as HQ leads: hidden until TRIAL_LEADS_IN_HQ, except the private test list.
+    if (deps.addTrialLead && ((deps.trialLeadsOn ?? TRIAL_LEADS_IN_HQ) || isPrivateSignup(deps.privateEmails, user))) {
+      await deps.addTrialLead({
+        studioTenantId: tenantId,
+        studioName: input.name,
+        subdomain: input.subdomain,
+        ownerName: ownerNameOf(user.user_metadata),
+        email: user.email ?? null,
+        trialEndsAt: endsAt,
+      });
+    }
     return { ok: true, tenantId, subdomain: input.subdomain };
   } catch (err) {
     const message = err instanceof Error ? err.message : String(err);

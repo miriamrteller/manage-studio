@@ -28,8 +28,17 @@ The database and the Edge Function enforce these rules. The browser cannot get a
 - One studio per account. An account that already has a profile is refused: it already has a studio, or it is the platform owner.
 - The address must be valid, not reserved (`is_reserved_subdomain`) and not taken.
 - The terms must be accepted.
-- The service has to be switched on: `SELF_SERVE_SIGNUP_ENABLED=true`.
+- The service has to be switched on: `SELF_SERVE_SIGNUP_ENABLED=true`. While it is off, only a confirmed account whose address is on the private list `SELF_SERVE_PRIVATE_EMAILS` (a secret, comma-separated, the exact address with any `+` part) may create a studio.
 - If `TURNSTILE_SECRET_KEY` is set, a Turnstile token is required.
+
+## Test it on the live site before it opens
+
+The platform owner can sign up as a new studio on the live site while sign-up stays closed to everyone else:
+
+1. **Supabase → Edge Functions → Secrets:** add `SELF_SERVE_PRIVATE_EMAILS` = the test address (for example a Gmail address with `+test1`, never signed in before). Nothing else changes.
+2. Open `https://app.opalswift.com/create-studio?private=1` and sign up with that address. Without `?private=1` the page still goes to sign-in, and any other address is refused by the server.
+3. To try the OpalSwift plan before prices are live: **Platform → Features**, that studio, switch on "Show the OpalSwift plan page to this studio before prices go live". It pays test amounts of ₪1.
+4. Afterwards, delete the secret.
 
 ## Switch it on
 

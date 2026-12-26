@@ -21,6 +21,7 @@ import {
 import { withMonitoring } from "../_shared/monitoring.ts";
 import { resolveEmailLanguage } from "../_shared/resolve-email-language.ts";
 import { directionOf } from "../_shared/email-dist/i18n/languages.js";
+import { tenantBaseUrlFor } from "../_shared/tenant-url.ts";
 
 interface NotificationPayload {
   tenantId: string;
@@ -150,7 +151,7 @@ Deno.serve(withMonitoring("send-notification", async (req: Request) => {
     const service = createServiceClient();
 
     if (payload.templateName === EMAIL_TEMPLATE_NAMES.ENROLMENT_AGE_REVIEW_REQUESTED) {
-      return await handleAgeReviewRequestedNotification(service, payload, req);
+      return await handleAgeReviewRequestedNotification(service, payload);
     }
 
     const auth = await requireAuthUser(req);
@@ -479,22 +480,9 @@ async function getTemplateSid(
   }
 }
 
-function getAppBaseUrl(req: Request): string {
-  const appUrl = Deno.env.get("APP_URL") ?? "";
-  if (appUrl) return appUrl;
-  const origin = req.headers.get("origin")?.trim();
-  if (!origin) return "";
-  try {
-    return new URL(origin).origin;
-  } catch {
-    return "";
-  }
-}
-
 async function handleAgeReviewRequestedNotification(
   service: SupabaseClient,
   payload: NotificationPayload,
-  req: Request,
 ): Promise<Response> {
   if (payload.channel !== "email") {
     return jsonResponse({ error: "Age review requested notifications support email only" }, 400);
@@ -545,10 +533,9 @@ async function handleAgeReviewRequestedNotification(
     return jsonResponse({ error: "No admin recipients configured" }, 400);
   }
 
-  const appBaseUrl = getAppBaseUrl(req);
-  const reviewUrl = appBaseUrl
-    ? `${appBaseUrl}/admin/students?engagement=${encodeURIComponent(engagementId)}`
-    : String(variables.reviewUrl ?? "#");
+  // The studio's own address, where its admins are signed in.
+  const appBaseUrl = await tenantBaseUrlFor(service, payload.tenantId);
+  const reviewUrl = `${appBaseUrl}/admin/students?engagement=${encodeURIComponent(engagementId)}`;
 
   const tenant = await getTenantEmailConfig(service, payload.tenantId);
   const language = tenant.language;

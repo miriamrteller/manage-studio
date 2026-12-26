@@ -193,6 +193,25 @@ describe('the charge', () => {
 });
 
 describe('the decline email', () => {
+  it('yearly plan: charges the year once and moves the next charge on a year', async () => {
+    const { db, client, sub } = seed({ sub: { billing_interval: 'year', next_charge_on: '2026-12-01' } });
+    const api = new MockTakbullApi();
+    const r = await runPlatformBilling(client as never, {}, { api, now: () => NOW });
+    expect(r).toMatchObject({ ok: true, studios: [{ result: 'succeeded' }] });
+    expect(db.tables.platform_payments[0]).toMatchObject({ billing_interval: 'year', period_start: '2026-12-01' });
+    expect(sub.next_charge_on).toBe('2027-12-01');
+    expect(sub.paid_through).toBe('2027-12-01');
+  });
+
+  it('never charges a studio that cancelled its plan', async () => {
+    const { client } = seed({ sub: { cancel_at_period_end: true } });
+    const api = new MockTakbullApi();
+    const r = await runPlatformBilling(client as never, {}, { api, now: () => NOW });
+    expect(api.tokenCharges).toHaveLength(0);
+    expect(skipReason({ tenant_id: TENANT, monthly_amount_agorot: null, founder: false, free_until: null, next_charge_on: '2026-12-01', failed_attempts: 0, cancel_at_period_end: true }, '2026-12-01', true)).toBe('cancelled');
+    void r;
+  });
+
   it('says when we try again, in Hebrew and English', () => {
     const he = declineEmail({ language: 'he', studioName: 'Lens', amountAgorot: 100, nextTryOn: '2026-12-04', settingsUrl: 'https://x/admin/settings/payments' });
     expect(he.html).toContain('04/12/2026');
@@ -202,5 +221,15 @@ describe('the decline email', () => {
     expect(en.html).toContain('₪99');
     expect(en.html).toContain('A &lt;b&gt;');
     expect(en.html).toContain("won't try again");
+  });
+});
+
+describe('switch to yearly', () => {
+  it('takes effect at the next payment: charges the year and moves on a year', async () => {
+    const { db, client, sub } = seed({ sub: { billing_interval: 'month', pending_interval: 'year', next_charge_on: '2026-12-01' } });
+    const api = new MockTakbullApi();
+    await runPlatformBilling(client as never, {}, { api, now: () => NOW });
+    expect(db.tables.platform_payments[0]).toMatchObject({ billing_interval: 'year' });
+    expect(sub).toMatchObject({ billing_interval: 'year', pending_interval: null, next_charge_on: '2027-12-01' });
   });
 });

@@ -16,9 +16,10 @@ import {
 import { rememberSignupField } from '@/features/skins/wizardFields';
 import { OperatorOnboardingWizard } from '@/features/platform/components/OperatorOnboardingWizard';
 import { TurnstileWidget } from '@/components/captcha/TurnstileWidget';
+import { resolveCaughtAuthError } from '@/lib/authErrors';
 import { LegalPackPanel } from '@/components/legal/LegalPackPanel';
 import {
-  isSelfServeSignupEnabled,
+  isSelfServePageOpen,
   sendSelfServeConfirmation,
   openStudioSignedIn,
   turnstileSiteKey,
@@ -40,7 +41,7 @@ function hasAuthLinkParams(url: { search: string; hash: string }): boolean {
  * 3. Studio created → "Go to your studio" signs them in on its own address.
  */
 export default function CreateStudioPage() {
-  if (!isSelfServeSignupEnabled() || !isPlatformAppHost()) return <Navigate to="/login" replace />;
+  if (!isSelfServePageOpen() || !isPlatformAppHost()) return <Navigate to="/login" replace />;
   return (
     <OpalSwiftShell footer={<LegalFooterLinks />}>
       <SelfServeSignup />
@@ -148,8 +149,8 @@ function StartForm({ linkFailed }: { linkFailed: boolean }) {
       setResent(false);
       // A security-check token works once; a Resend needs a fresh one.
       setCaptchaToken(null);
-    } catch {
-      setError(t('self_serve.error_send'));
+    } catch (err) {
+      setError(resolveCaughtAuthError(err, t, 'self_serve.error_send'));
     } finally {
       setSending(false);
     }
@@ -163,8 +164,8 @@ function StartForm({ linkFailed }: { linkFailed: boolean }) {
       await sendSelfServeConfirmation({ email: sentTo, firstName, lastName, language, captchaToken });
       setResent(true);
       setCaptchaToken(null);
-    } catch {
-      setError(t('self_serve.error_send'));
+    } catch (err) {
+      setError(resolveCaughtAuthError(err, t, 'self_serve.error_send'));
     } finally {
       setSending(false);
     }

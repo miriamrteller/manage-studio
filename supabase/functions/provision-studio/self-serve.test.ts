@@ -4,6 +4,7 @@
  */
 import { assertEquals } from "https://deno.land/std@0.224.0/assert/mod.ts";
 import {
+  parsePrivateEmails,
   SelfServeStudioSchema,
   selfServeRefusalFor,
   selfServeStudio,
@@ -22,14 +23,18 @@ const input = SelfServeStudioSchema.parse({
 });
 const confirmed = { id: "u-1", email_confirmed_at: "2026-11-02T09:00:00Z" };
 
-function deps(overrides: Partial<SelfServeDeps> = {}): SelfServeDeps & { calls: string[] } {
+function deps(overrides: Partial<SelfServeDeps> = {}): SelfServeDeps & { calls: string[]; trials: string[] } {
   const calls: string[] = [];
+  const trials: string[] = [];
   return {
     calls,
+    trials,
     enabled: true,
     verifyCaptcha: null,
-    createStudio(userId) {
+    now: () => new Date("2026-12-23T08:00:00Z"),
+    createStudio(userId, _input, trial) {
       calls.push(userId);
+      trials.push(trial.endsAt, trial.bookingsCloseAt);
       return Promise.resolve("t-new");
     },
     ...overrides,
@@ -43,10 +48,35 @@ Deno.test("creates the studio for a confirmed account (address lower-cased, Engl
   assertEquals([input.languageDefault, input.primaryColor, input.accentColor], ["en", "#5B6CFF", "#21D1C2"]);
 });
 
+Deno.test("a new self-serve studio starts on a 14-day free trial; bookings pause 14 days after it ends", async () => {
+  const d = deps();
+  await selfServeStudio(d, confirmed, input);
+  assertEquals(d.trials, ["2027-01-06T08:00:00.000Z", "2027-01-20T08:00:00.000Z"]);
+});
+
 Deno.test("refused while the project has not switched it on", async () => {
   const d = deps({ enabled: false });
   assertEquals(await selfServeStudio(d, confirmed, input), { ok: false, error: "self_serve_disabled" });
   assertEquals(d.calls, []);
+});
+
+Deno.test("while it is off, only a confirmed account on the private list may sign up", async () => {
+  const list = parsePrivateEmails(" Owner+Test1@Example.com , not-an-address,other@example.com");
+  assertEquals(list, ["owner+test1@example.com", "other@example.com"]);
+  const on = deps({ enabled: false, privateEmails: list });
+  assertEquals((await selfServeStudio(on, { ...confirmed, email: "OWNER+test1@example.com" }, input)).ok, true);
+  for (const user of [
+    { ...confirmed, email: "owner@example.com" },            // the + part counts
+    { ...confirmed, email: "someone@example.com" },          // not on the list
+    { id: "u-2", email: "other@example.com", email_confirmed_at: null }, // not confirmed
+    { ...confirmed },                                        // no email
+  ]) {
+    const d = deps({ enabled: false, privateEmails: list });
+    assertEquals(await selfServeStudio(d, user, input), { ok: false, error: "self_serve_disabled" });
+    assertEquals(d.calls, []);
+  }
+  const empty = deps({ enabled: false, privateEmails: parsePrivateEmails(undefined) });
+  assertEquals(await selfServeStudio(empty, { ...confirmed, email: "owner+test1@example.com" }, input), { ok: false, error: "self_serve_disabled" });
 });
 
 Deno.test("an unconfirmed email cannot create a studio", async () => {
@@ -162,4 +192,17 @@ Deno.test("the business email (clients see this) is stored with the contact; a b
   assertEquals((await selfServeStudio(d, confirmed, withEmail)).ok, true);
   assertEquals(stored, [["t-new", { email: "hello@lumen.studio" }]]);
   assertEquals(SelfServeStudioSchema.safeParse({ ...input, contact: { email: "not-an-email" } }).success, false);
+});
+
+Deno.test("trial studios as HQ leads: hidden while off, except a sign-up on the private list", async () => {
+  const leads: Array<{ ownerName: string; trialEndsAt: string }> = [];
+  const addTrialLead = (l: { ownerName: string; trialEndsAt: string }) => (leads.push(l), Promise.resolve());
+  const owner = { ...confirmed, email: "owner@example.test", user_metadata: { first_name: "Sam", last_name: "Example" } };
+  await selfServeStudio(deps({ addTrialLead, trialLeadsOn: false }), owner, input);
+  assertEquals(leads, []);
+  await selfServeStudio(deps({ addTrialLead, trialLeadsOn: false, enabled: false, privateEmails: ["owner@example.test"] }), owner, input);
+  assertEquals(leads.length, 1);
+  await selfServeStudio(deps({ addTrialLead, trialLeadsOn: true }), owner, input);
+  assertEquals(leads.length, 2);
+  assertEquals([leads[1].ownerName, leads[1].trialEndsAt], ["Sam Example", "2027-01-06T08:00:00.000Z"]);
 });

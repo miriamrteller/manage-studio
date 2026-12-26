@@ -312,7 +312,7 @@ export class GrowPaymentProvider implements PaymentProvider {
       userId: creds.userId,
       apiKey: creds.apiKey,
       sum: growAmountFromMinor(params.amountMinor),
-      description: `${params.metadata.charge_type} ${params.metadata.engagement_id}`,
+      description: params.lineItem.name,
       paymentNum: 1,
       maxPaymentNum: params.installments ?? 1, // GAP 1: installments support (1–12)
       transactionUniqueIdentifier: params.idempotencyKey,
@@ -364,7 +364,7 @@ export class GrowPaymentProvider implements PaymentProvider {
         apiKey: creds.apiKey,
         token: params.savedToken,
         sum: growAmountFromMinor(params.amountMinor),
-        description: `${params.metadata.charge_type} ${params.metadata.engagement_id}`,
+        description: params.lineItem.name,
         transactionUniqueIdentifier: params.idempotencyKey,
         // Same as createCharge: tax ID passed through, no VAT type.
         ...(creds.invoiceLicenseNumber

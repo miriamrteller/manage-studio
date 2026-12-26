@@ -7,7 +7,9 @@
  */
 import { describe, expect, it } from 'vitest';
 // @ts-expect-error -- plain .mjs build script without types
-import { buildAppMapSource } from '../../../../scripts/build-app-map.mjs';
+import * as appMapScript from '../../../../scripts/build-app-map.mjs';
+// @ts-expect-error -- plain .mjs build script without types
+import { buildAppMapSource, collectAppMap, gateOf } from '../../../../scripts/build-app-map.mjs';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
@@ -61,5 +63,40 @@ describe('every admin page has a way in from the menu', () => {
       }
     }
     expect([...new Set(orphans)]).toEqual([]);
+  });
+
+  // Bug (25 Dec 2026): Ask OpalSwift's map held the wording of hidden features (UPay card
+  // account steps, the OpalSwift plan and trial), so it could tell a studio about them before
+  // they were switched on. Hidden wording must only sit in parts tagged with its switch.
+  it('keeps the wording of hidden features in parts tagged with their switch', async () => {
+    const { APP_PAGES } = await import('../../../../supabase/functions/_shared/app-map');
+    const { base, isCommon } = collectAppMap() as { base: { en: Map<string, string> }; isCommon: (t: string) => boolean };
+    const openText = new Set<string>();
+    const hiddenText = new Set<string>();
+    for (const [key, raw] of base.en) {
+      const text = String(raw).replace(/\s+/g, ' ').trim();
+      (gateOf(key) ? hiddenText : openText).add(text);
+    }
+    const leaks: string[] = [];
+    for (const [path, page] of Object.entries(APP_PAGES as Record<string, { parts: { part: string; gate?: string; en: string[] }[] }>)) {
+      for (const part of page.parts) {
+        if (part.gate) continue;
+        for (const word of part.en) if (hiddenText.has(word) && !openText.has(word) && !isCommon(word)) leaks.push(`${path} ${part.part}: ${word}`);
+      }
+    }
+    expect(leaks).toEqual([]);
+    const gated = Object.values(APP_PAGES as Record<string, { parts: { gate?: string }[] }>).flatMap((p) => p.parts).filter((p) => p.gate);
+    expect(new Set(gated.map((p) => p.gate))).toEqual(new Set(['card_onboarding', 'platform_plan', 'setup_for_sale'].concat([...new Set(gated.map((p) => p.gate as string))].filter((g) => g.startsWith('release:')))));
+  });
+
+  // Bug (25 Dec 2026): Ask OpalSwift described new features to studios that get them on the 1st.
+  it('tags the wording of new features with their release, found from the code', () => {
+    const { releaseGatedKeys } = appMapScript as { releaseGatedKeys: (known: Map<string, string>) => Map<string, string> };
+    const { base } = collectAppMap() as { base: { en: Map<string, string> } };
+    const byRelease = releaseGatedKeys(base.en);
+    // "Owed to you" is a released feature; its page wording waits for it.
+    expect(byRelease.get('owed.description')).toBe('owed_to_you');
+    // Wording also shown without the release is not held back.
+    expect(byRelease.has('ask_payment.button')).toBe(false);
   });
 });

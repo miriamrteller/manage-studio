@@ -211,6 +211,22 @@ Deno.test("never sends for a day before the email was switched on (no catching u
   assertEquals(sentNew, []);
 });
 
+Deno.test("a studio paying OpalSwift, as an HQ client, never gets HQ's automatic client emails", async () => {
+  const r = rule("enrolled", "after", 1, null, { enabled_since: "2027-01-01T00:00:00Z" });
+  const tables = enrolledOn("2027-01-04");
+  const sent: string[] = [];
+  const { service } = fakeSendingService({
+    ...tables,
+    platform_hq_clients: [{ tenant_id: "studio-1", hq_tenant_id: "t1", hq_person_id: "p1" }],
+  });
+  await runAutoEmails(service, sendingTenant, [r], "2027-01-05", zero(), deps(sent));
+  assertEquals(sent, []);
+  // The same person, not a paying studio, gets it.
+  const control: string[] = [];
+  await runAutoEmails(fakeSendingService(enrolledOn("2027-01-04")).service, sendingTenant, [r], "2027-01-05", zero(), deps(control));
+  assertEquals(control, ["dana@example.com"]);
+});
+
 Deno.test("a repeated morning run never sends the same email twice", async () => {
   const sent: string[] = [];
   const { service, log } = fakeSendingService(enrolledOn("2027-01-04"));

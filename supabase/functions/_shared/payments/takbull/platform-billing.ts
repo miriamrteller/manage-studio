@@ -3,7 +3,26 @@ import { takbullPaymentPageUrl, type TakbullApi, type TakbullOrderRequest, type 
 import { takbullApiForPlatform } from "./index.ts";
 import type { TakbullIpn } from "./ipn.ts";
 import { takbullOutcome } from "./process-ipn.ts";
+import { processCardCheckIpn, type RefundAlert } from "./platform-card-check.ts";
+import { recordHqPayment } from "./platform-hq-ledger.ts";
 import { languageOf, type Language } from "../../email-dist/i18n/languages.js";
+import { copy } from "../../email-dist/i18n/copy.js";
+import {
+  firstPaymentAgorot,
+  helpPartsChargeAgorot,
+  isLivePrice,
+  monthOfDay,
+  parseHelpParts,
+  nextPaymentDay,
+  PLATFORM_TEST_AMOUNT_AGOROT,
+  planStartDay,
+  setupCharged,
+  setupIncluded,
+  type HelpPart,
+  type PlanInterval,
+} from "../../email-dist/platformPlan.js";
+import { studioDate } from "../../email-dist/studioTime.js";
+import { minorToMajor } from "../../email-dist/money.js";
 
 /**
  * OpalSwift's own billing of studios (docs/plans/TAKBULL-INTEGRATION.md, step B2): a studio
@@ -13,9 +32,11 @@ import { languageOf, type Language } from "../../email-dist/i18n/languages.js";
  * for a studio's own payment.
  */
 
-/** Charged when a studio has no monthly price set yet (dev testing: ₪1). */
-export const PLATFORM_TEST_AMOUNT_AGOROT = 100;
+/** The test charge while OpalSwift's prices are not live (packages/shared/platformPlan.ts). */
+export { PLATFORM_TEST_AMOUNT_AGOROT };
 export const PLATFORM_ORDER_PREFIX = "pb_";
+/** Change card checks (platform_card_checks) use their own prefix. */
+export const PLATFORM_CARD_CHECK_PREFIX = "pc_";
 
 type Env = { get(k: string): string | undefined };
 const env = (): Env | undefined => (globalThis as { Deno?: { env: Env } }).Deno?.env;
@@ -25,17 +46,6 @@ export function platformBillingIpnUrl(): string {
   const supabaseUrl = env()?.get("SUPABASE_URL")?.trim();
   if (!supabaseUrl) throw new Error("SUPABASE_URL is not set: required for the Takbull notice URL");
   return `${supabaseUrl.replace(/\/+$/, "")}/functions/v1/platform-billing-ipn`;
-}
-
-/** Pure: the first day of the month (UTC) that a charge on this date pays for. */
-export function periodMonth(now: Date): string {
-  return `${now.getUTCFullYear()}-${String(now.getUTCMonth() + 1).padStart(2, "0")}-01`;
-}
-
-/** Pure: the first day of the month after a period ("2026-12-01" → "2027-01-01"). */
-export function nextMonth(period: string): string {
-  const [y, m] = period.split("-").map(Number);
-  return m === 12 ? `${y + 1}-01-01` : `${y}-${String(m + 1).padStart(2, "0")}-01`;
 }
 
 /** Pure: "MM/YY" from Takbull's token expiry, or null. */
@@ -52,6 +62,16 @@ export interface StudioPayer {
   businessNumber: string | null;
 }
 
+/** The receipt line for the plan itself: yearly, monthly, or just "OpalSwift plan". */
+export function planLine(language: Language, interval?: PlanInterval): string {
+  return copy(language, interval === "year" ? "platform.plan_line_year" : interval === "month" ? "platform.plan_line_month" : "platform.plan_line");
+}
+
+/** The receipt line for one help part, in the studio's language. */
+export function helpPartLine(part: HelpPart, language: Language): string {
+  return copy(language, `platform.help_part_${part}`);
+}
+
 /**
  * Pure: the order for OpalSwift's page. A regular card deal (the token comes back on every
  * approved card transaction), with OpalSwift's receipt issued by Takbull with the charge, in the
@@ -60,17 +80,45 @@ export interface StudioPayer {
 export function buildPlatformCardOrder(input: {
   paymentId: string;
   amountAgorot: number;
+  /** Part of amountAgorot that is the one-off set-up fee (its own line on the receipt). */
+  setupAgorot?: number;
+  /** Help parts paid with the plan (one receipt line each, at helpAgorot / parts). */
+  helpParts?: readonly HelpPart[];
+  helpAgorot?: number;
+  interval?: PlanInterval;
   language: Language;
   payer: StudioPayer;
   documentType?: number;
   ipnUrl: string;
   successUrl: string;
   cancelUrl: string;
+  /** Change card: a ₪1 check with its own line and order reference (platform-card-check.ts). */
+  cardCheck?: boolean;
 }): TakbullOrderRequest {
   const total = input.amountAgorot / 100;
-  const line = input.language === "he" ? "מנוי OpalSwift" : "OpalSwift plan";
+  const setup = (input.setupAgorot ?? 0) / 100;
+  const line = planLine(input.language, input.interval);
+  const setupLine = copy(input.language, "platform.setup_line");
+  const checkLine = copy(input.language, "platform.card_check_line");
+  const products = input.cardCheck
+    ? [{ ProductName: checkLine, Description: checkLine, Price: total, Quantity: 1 }]
+    : [{
+      ProductName: line,
+      Description: line,
+      Price: minorToMajor(input.amountAgorot - (input.setupAgorot ?? 0) - (input.helpAgorot ?? 0)),
+      Quantity: 1,
+    }];
+  if (!input.cardCheck && setup > 0) products.push({ ProductName: setupLine, Description: setupLine, Price: setup, Quantity: 1 });
+  const parts = input.cardCheck ? [] : parseHelpParts(input.helpParts ?? []);
+  if (parts.length && (input.helpAgorot ?? 0) > 0) {
+    const each = minorToMajor((input.helpAgorot ?? 0) / parts.length);
+    for (const part of parts) {
+      const partLine = helpPartLine(part, input.language);
+      products.push({ ProductName: partLine, Description: partLine, Price: each, Quantity: 1 });
+    }
+  }
   return {
-    order_reference: `${PLATFORM_ORDER_PREFIX}${input.paymentId}`,
+    order_reference: `${input.cardCheck ? PLATFORM_CARD_CHECK_PREFIX : PLATFORM_ORDER_PREFIX}${input.paymentId}`,
     OrderTotalSum: total,
     RedirectAddress: input.successUrl,
     CancelReturnAddress: input.cancelUrl,
@@ -88,7 +136,7 @@ export function buildPlatformCardOrder(input: {
     DealType: 1,
     CreateDocument: true,
     ...(input.documentType ? { DocumentType: input.documentType } : {}),
-    Products: [{ ProductName: line, Description: line, Price: total, Quantity: 1 }],
+    Products: products,
   };
 }
 
@@ -116,14 +164,21 @@ export async function loadStudioPayer(service: SupabaseClient, tenantId: string)
 }
 
 /**
- * "Add a card": records a pending charge and opens a Takbull page of OpalSwift's account.
- * The amount is the studio's monthly price, or ₪1 while no price is set (dev testing; on the
- * live site OpalSwift has no keys saved until billing launches). A month already paid is not
- * charged again.
+ * "Pay": the studio chose a plan (monthly or yearly, with set-up or not). Records a pending
+ * payment and opens a Takbull page of OpalSwift's account for exactly that amount
+ * (platformPlan.ts; ₪1 test amounts until prices are live). The paid period starts today, or
+ * when the free trial ends if that is later. A period already paid is not charged again.
  */
 export async function startPlatformCardSetup(
   service: SupabaseClient,
-  input: { tenantId: string; returnBaseUrl: string; now?: Date },
+  input: {
+    tenantId: string;
+    returnBaseUrl: string;
+    now?: Date;
+    interval?: PlanInterval;
+    withSetup?: boolean;
+    helpParts?: readonly HelpPart[];
+  },
   deps: { api?: TakbullApi } = {},
 ): Promise<StartCardResult> {
   let api: TakbullApi;
@@ -132,7 +187,14 @@ export async function startPlatformCardSetup(
   } catch {
     return { ok: false, code: "not_set_up" };
   }
-  const period = periodMonth(input.now ?? new Date());
+  const interval: PlanInterval = input.interval === "year" ? "year" : "month";
+  const withSetup = setupCharged(interval, input.withSetup === true);
+  // Full set-up covers every part, so parts are only charged without it.
+  const helpParts = withSetup ? [] : parseHelpParts(input.helpParts ?? []);
+  const { data: tenant } = await service.from("tenants").select("trial_ends_at").eq("id", input.tenantId).maybeSingle();
+  const trialEnd = typeof tenant?.trial_ends_at === "string" ? studioDate(new Date(tenant.trial_ends_at)) : null;
+  const startDay = planStartDay(studioDate(input.now ?? new Date()), trialEnd);
+  const period = monthOfDay(startDay);
 
   const { data: attempts } = await service
     .from("platform_payments")
@@ -148,11 +210,26 @@ export async function startPlatformCardSetup(
     .select("monthly_amount_agorot")
     .eq("tenant_id", input.tenantId)
     .maybeSingle();
-  const amountAgorot = Number(sub?.monthly_amount_agorot) > 0 ? Number(sub?.monthly_amount_agorot) : PLATFORM_TEST_AMOUNT_AGOROT;
+  const override = Number(sub?.monthly_amount_agorot) > 0 ? Number(sub?.monthly_amount_agorot) : null;
+  const amountAgorot = firstPaymentAgorot(interval, withSetup, { overrideAgorot: override, helpParts });
+  const helpAgorot = helpPartsChargeAgorot(helpParts);
+  const setupAgorot = amountAgorot - helpAgorot - firstPaymentAgorot(interval, false, { overrideAgorot: override });
 
   const { data: inserted, error: insertError } = await service
     .from("platform_payments")
-    .insert({ tenant_id: input.tenantId, period_month: period, attempt, amount_agorot: amountAgorot, status: "pending" })
+    .insert({
+      tenant_id: input.tenantId,
+      period_month: period,
+      period_start: startDay,
+      attempt,
+      amount_agorot: amountAgorot,
+      setup_agorot: setupAgorot,
+      help_parts: helpParts,
+      help_agorot: helpAgorot,
+      billing_interval: interval,
+      live_price: isLivePrice(amountAgorot),
+      status: "pending",
+    })
     .select("id")
     .single();
   if (insertError || !inserted?.id) throw insertError ?? new Error("platform payment not recorded");
@@ -166,6 +243,10 @@ export async function startPlatformCardSetup(
     const page = await api.getPaymentPageRedirectUrl(buildPlatformCardOrder({
       paymentId,
       amountAgorot,
+      setupAgorot,
+      helpParts,
+      helpAgorot,
+      interval,
       language,
       payer,
       documentType,
@@ -195,6 +276,10 @@ interface PlatformPaymentRow {
   id: string;
   tenant_id: string;
   period_month: string;
+  period_start: string | null;
+  billing_interval: PlanInterval | null;
+  setup_agorot: number | null;
+  help_parts?: string[] | null;
   amount_agorot: number;
   status: string;
   takbull_order_ref: string | null;
@@ -203,7 +288,7 @@ interface PlatformPaymentRow {
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 async function loadPlatformPayment(service: SupabaseClient, ipn: TakbullIpn): Promise<PlatformPaymentRow | null> {
-  const cols = "id, tenant_id, period_month, amount_agorot, status, takbull_order_ref";
+  const cols = "id, tenant_id, period_month, period_start, billing_interval, setup_agorot, help_parts, amount_agorot, status, takbull_order_ref";
   const ref = ipn.orderReference?.startsWith(PLATFORM_ORDER_PREFIX) ? ipn.orderReference.slice(PLATFORM_ORDER_PREFIX.length) : null;
   if (ref && UUID.test(ref)) {
     const { data } = await service.from("platform_payments").select(cols).eq("id", ref).maybeSingle();
@@ -225,10 +310,16 @@ async function loadPlatformPayment(service: SupabaseClient, ipn: TakbullIpn): Pr
 export async function processPlatformBillingIpn(
   service: SupabaseClient,
   ipn: TakbullIpn,
-  deps: { api?: TakbullApi; now?: () => Date } = {},
+  deps: {
+    api?: TakbullApi;
+    now?: () => Date;
+    alert?: RefundAlert;
+    /** After a plan payment is confirmed (once): set-up email to OpalSwift, set-up offer places. */
+    onPaid?: (paid: { tenantId: string; paymentId: string; setupAgorot: number; helpParts: HelpPart[] }) => Promise<void>;
+  } = {},
 ): Promise<PlatformIpnResult> {
   const row = await loadPlatformPayment(service, ipn);
-  if (!row) return { status: "unknown_order" };
+  if (!row) return processCardCheckIpn(service, ipn, deps);
   if (row.status === "succeeded") return { status: "succeeded", paymentId: row.id, duplicate: true };
   if (row.status !== "pending") return { status: "failed", paymentId: row.id, duplicate: true };
 
@@ -292,9 +383,29 @@ export async function processPlatformBillingIpn(
       p_token: tx.cardToken,
       p_last4: tx.last4DigitsCardNumber ?? null,
       p_expiry: cardExpiry(tx),
-      p_next_charge_on: nextMonth(row.period_month),
+      p_next_charge_on: nextPaymentDay(row.period_start ?? row.period_month, row.billing_interval ?? "month"),
+      p_billing_interval: row.billing_interval ?? "month",
+      p_setup_included: setupIncluded(row.billing_interval ?? "month", Number(row.setup_agorot) > 0),
     });
     if (saveError) throw saveError;
   }
+  const helpParts = parseHelpParts(row.help_parts ?? []);
+  if (helpParts.length) {
+    const { error: partsError } = await service.rpc("add_studio_help_parts", { p_tenant_id: row.tenant_id, p_parts: helpParts });
+    if (partsError) throw partsError;
+  }
+  const plan = row.billing_interval === "year" ? "OpalSwift yearly plan" : "OpalSwift monthly plan";
+  await recordHqPayment(service, {
+    studioTenantId: row.tenant_id,
+    chargeType: "initial",
+    amountAgorot: row.amount_agorot,
+    description: Number(row.setup_agorot) > 0 ? `${plan} and set-up` : helpParts.length ? `${plan} and help with ${helpParts.length === 1 ? "one part" : `${helpParts.length} parts`}` : plan,
+    providerRef: ipn.transactionInternalNumber as string,
+    documentId: tx.invoiceUniqId ?? null,
+    documentNumber: tx.documentNumber != null ? String(tx.documentNumber) : null,
+    paidAt: nowIso,
+  });
+  await deps.onPaid?.({ tenantId: row.tenant_id, paymentId: row.id, setupAgorot: Number(row.setup_agorot) || 0, helpParts })
+    .catch((e) => console.error("platform billing: after-payment step failed", row.id, e));
   return { status: "succeeded", paymentId: row.id, duplicate: false };
 }

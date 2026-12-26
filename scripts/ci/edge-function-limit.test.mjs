@@ -4,6 +4,8 @@ import { mkdtempSync, mkdirSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import {
+  pruneTargets,
+  PROD_REF,
   EDGE_FUNCTION_LIMIT,
   assessRepo,
   assessRemote,
@@ -65,4 +67,13 @@ test('remote: matching the repo with room to spare is fine', () => {
   const r = assessRemote({ repo: ['a', 'b'], remote: ['a', 'b'] });
   assert.equal(r.level, 'ok');
   assert.deepEqual(r.leftovers, []);
+});
+
+test('#817: dev leftovers are deleted after a deploy, prod is never touched', () => {
+  const repo = ['accept-quote', 'checkout'];
+  const remote = ['accept-quote', 'checkout', 'verify-grow-credentials'];
+  assert.deepEqual(pruneTargets({ repo, remote, ref: 'acmujrhavgbamdilzuew' }), ['verify-grow-credentials']);
+  assert.throws(() => pruneTargets({ repo, remote, ref: PROD_REF }), /prod/);
+  assert.throws(() => pruneTargets({ repo, remote, ref: '' }), /prod/);
+  assert.deepEqual(pruneTargets({ repo, remote: repo, ref: 'acmujrhavgbamdilzuew' }), []);
 });

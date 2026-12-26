@@ -5,6 +5,12 @@ import { sendHtmlEmail } from "../_shared/email-client.ts";
 import { withMonitoring } from "../_shared/monitoring.ts";
 import { declineEmail, type DeclineEmail, runPlatformBilling } from "../_shared/payments/takbull/platform-billing-charge.ts";
 import { tenantBaseUrlFor } from "../_shared/tenant-url.ts";
+import { retryCardCheckRefunds } from "../_shared/payments/takbull/platform-card-check.ts";
+import { alertCardCheckRefundFailed } from "../_shared/payments/takbull/platform-alerts.ts";
+import { retrySetupRefunds, runSetupOffers } from "../_shared/payments/takbull/platform-setup-offer.ts";
+import { setupOfferDeps } from "../_shared/payments/takbull/platform-setup-offer-send.ts";
+import { renewalReminderEmail, runRenewalReminders, type RenewalDue } from "../_shared/payments/takbull/platform-renewal-reminder.ts";
+import { runTrialEmails, trialEmail, type TrialEmailStage } from "../_shared/platform-trial-emails.ts";
 import { languageOf } from "../_shared/email-dist/i18n/languages.js";
 
 /**
@@ -15,7 +21,9 @@ import { languageOf } from "../_shared/email-dist/i18n/languages.js";
  * - The platform owner (super_admin JWT) with { tenant_id }: "Charge now (testing)" in
  *   Platform → Billing, for that studio only, without waiting for its date.
  * Either way nothing is charged unless the owner switched charging on, and a month already
- * paid is never charged again.
+ * paid is never charged again. The daily run also sends the trial-end emails
+ * (_shared/platform-trial-emails.ts), the yearly renewal reminders
+ * (platform-renewal-reminder.ts) and runs the set-up offer (platform-setup-offer.ts).
  */
 Deno.serve(withMonitoring("run-platform-billing", async (req) => {
   const options = handleOptions(req);
@@ -41,6 +49,50 @@ Deno.serve(withMonitoring("run-platform-billing", async (req) => {
       const body = await req.json().catch(() => null) as { tenant_id?: unknown } | null;
       if (typeof body?.tenant_id !== "string" || !body.tenant_id) return jsonResponse({ error: "tenant_id is required" }, 400);
       tenantId = body.tenant_id;
+    }
+  }
+
+  // Card checks (Change card) whose ₪1 refund failed are tried again, whether or not charging
+  // is switched on.
+  if (!tenantId) {
+    try {
+      const retried = await retryCardCheckRefunds(service, { alert: alertCardCheckRefundFailed });
+      if (retried.refunded || retried.failed) console.log("run-platform-billing: card check refunds", retried);
+    } catch (err) {
+      console.error("run-platform-billing: card check refunds failed", err);
+    }
+  }
+
+  // Set-up offer: offers that ran out pass to the next paying studio; failed refunds retried.
+  if (!tenantId) {
+    try {
+      const deps = setupOfferDeps(service);
+      const offers = await runSetupOffers(service, deps);
+      const refunds = await retrySetupRefunds(service, deps);
+      if (offers.offered || offers.refunds || refunds.refunded || refunds.failed) console.log("run-platform-billing: set-up offer", offers, refunds);
+    } catch (err) {
+      console.error("run-platform-billing: set-up offer failed", err);
+    }
+  }
+
+  // Yearly plans renewing in 2 weeks: the amount, the date and how to cancel.
+  if (!tenantId) {
+    try {
+      const reminders = await runRenewalReminders(service, { send: (due) => sendRenewalReminders(service, due) });
+      if (reminders.sent) console.log(`run-platform-billing: ${reminders.sent} renewal reminder(s) sent`);
+    } catch (err) {
+      console.error("run-platform-billing: renewal reminders failed", err);
+    }
+  }
+
+  // Trial-end emails ride on the same daily run (not on "Charge now"), whether or not charging
+  // is switched on.
+  if (!tenantId) {
+    try {
+      const trial = await runTrialEmails(service, { send: (id, stage, endsAt) => sendTrialEmails(service, id, stage, endsAt) });
+      if (trial.sent) console.log(`run-platform-billing: ${trial.sent} trial email(s) sent`);
+    } catch (err) {
+      console.error("run-platform-billing: trial emails failed", err);
     }
   }
 
@@ -77,6 +129,58 @@ async function sendDeclineEmails(service: ReturnType<typeof createServiceClient>
       amountAgorot: email.amountAgorot,
       nextTryOn: email.nextTryOn,
       settingsUrl,
+    });
+    await sendHtmlEmail({ to: admin.email, from, replyTo, subject: message.subject, html: message.html });
+  }
+}
+
+/** Emails each admin of the studio about the end of its free trial, in their own language. */
+async function sendTrialEmails(
+  service: ReturnType<typeof createServiceClient>,
+  tenantId: string,
+  stage: TrialEmailStage,
+  trialEndsAt: string,
+): Promise<void> {
+  const from = Deno.env.get("NOTIFICATION_FROM_EMAIL")?.trim();
+  if (!from) throw new Error("NOTIFICATION_FROM_EMAIL is not set");
+  const replyTo = Deno.env.get("SUPPORT_EMAIL")?.trim() || "support@opalswift.com";
+  const [{ data: tenant }, { data: admins }] = await Promise.all([
+    service.from("tenants").select("name, language_default").eq("id", tenantId).single(),
+    service.from("user_profiles").select("email, language").eq("tenant_id", tenantId).contains("role", ["tenant_admin"]).eq("is_platform_support", false),
+  ]);
+  const planUrl = `${(await tenantBaseUrlFor(service, tenantId)).replace(/\/+$/, "")}/admin/settings/payments`;
+  for (const admin of (admins ?? []) as Array<{ email: string | null; language: string | null }>) {
+    if (!admin.email) continue;
+    const message = trialEmail({
+      stage,
+      language: languageOf(admin.language ?? tenant?.language_default, "he"),
+      studioName: (tenant?.name as string | undefined) ?? "",
+      trialEndsAt,
+      planUrl,
+    });
+    await sendHtmlEmail({ to: admin.email, from, replyTo, subject: message.subject, html: message.html });
+  }
+}
+
+/** Emails each admin of the studio that its yearly plan renews soon, in their own language. */
+async function sendRenewalReminders(service: ReturnType<typeof createServiceClient>, due: RenewalDue): Promise<void> {
+  const from = Deno.env.get("NOTIFICATION_FROM_EMAIL")?.trim();
+  if (!from) throw new Error("NOTIFICATION_FROM_EMAIL is not set");
+  const replyTo = Deno.env.get("SUPPORT_EMAIL")?.trim() || "support@opalswift.com";
+  const [{ data: tenant }, { data: admins }] = await Promise.all([
+    service.from("tenants").select("name, language_default").eq("id", due.tenantId).single(),
+    service.from("user_profiles").select("email, language").eq("tenant_id", due.tenantId).contains("role", ["tenant_admin"]).eq("is_platform_support", false),
+  ]);
+  const planUrl = `${(await tenantBaseUrlFor(service, due.tenantId)).replace(/\/+$/, "")}/admin/settings/payments`;
+  for (const admin of (admins ?? []) as Array<{ email: string | null; language: string | null }>) {
+    if (!admin.email) continue;
+    const message = renewalReminderEmail({
+      language: languageOf(admin.language ?? tenant?.language_default, "he"),
+      studioName: (tenant?.name as string | undefined) ?? "",
+      renewsOn: due.renewsOn,
+      amountAgorot: due.amountAgorot,
+      last4: due.last4,
+      planUrl,
     });
     await sendHtmlEmail({ to: admin.email, from, replyTo, subject: message.subject, html: message.html });
   }

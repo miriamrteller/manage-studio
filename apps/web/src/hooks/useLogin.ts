@@ -17,7 +17,7 @@ import { sendPasswordReset } from '@/features/auth/lib/passwordReset';
 import { sendLoginEmailOtp, verifyLoginEmailOtp } from '@/lib/loginEmailOtp';
 import { useCaptcha, type Captcha } from '@/components/captcha/useCaptcha';
 import { loginOtpOptions } from '@/lib/loginOtpOptions';
-import { ownStudioSubdomain, verifySessionBelongsToTenant } from '@/lib/tenantMembership';
+import { goToOwnStudioIfElsewhere } from '@/lib/ownStudio';
 import { openStudioSignedIn } from '@/features/self-serve/selfServeSignup';
 import { prepareClientLogin } from '@/features/auth/lib/clientSignIn';
 
@@ -98,25 +98,19 @@ export function useLogin(
    * "different studio" message. Returns true when the login may proceed here.
    */
   const ensureSessionBelongsToTenant = async (): Promise<boolean> => {
-    const membership = await verifySessionBelongsToTenant();
-    if (membership === 'wrong_tenant') {
-      const own = await ownStudioSubdomain();
-      if (own) {
-        setMessage({ type: 'success', text: t('pages.login.opening_own_studio') });
-        // Hands this session to the studio's own address; never signOut here
-        // (that would end the very session being handed over).
-        await openStudioSignedIn(own);
-        return false;
-      }
-      await supabase.auth.signOut();
+    const outcome = await goToOwnStudioIfElsewhere(async (own) => {
+      setMessage({ type: 'success', text: t('pages.login.opening_own_studio') });
+      await openStudioSignedIn(own);
+    });
+    if (outcome === 'unknown_studio') {
       setMessage({
         type: 'error',
         text: t('pages.login.wrong_studio'),
       });
-      return false;
     }
-    return true;
+    return outcome === 'here';
   };
+
 
   /**
    * After a sign-in email: wait before the next one (each new email replaces the
@@ -130,6 +124,11 @@ export function useLogin(
     if (!error) {
       startEmailCooldown(email, 'sent');
       return true;
+    }
+    // The hourly cap for the whole site: a 60-second wait would only fail again, so say so.
+    if (classifyAuthError(error.message) === 'email_limit') {
+      setMessage({ type: 'error', text: resolveAuthErrorMessage(error.message, t, 'errors.login_failed') });
+      return false;
     }
     if (
       error.status === 429 ||
