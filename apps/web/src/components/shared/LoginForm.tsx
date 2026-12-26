@@ -16,6 +16,7 @@ import { Button } from '@/components/ui/button';
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { FormInput } from '../ui/form';
 import { formatCountdown, useEmailCooldown, type CooldownReason } from '@/lib/emailSendCooldown';
+import { isPlatformAppHost } from '@/lib/resolveTenantSubdomain';
 
 /**
  * LoginForm: Presentational component for login form UI
@@ -57,6 +58,18 @@ interface LoginFormProps {
   onForgotPassword?: (email: string) => Promise<void>;
 }
 
+const COOLDOWN_SENT_KEY = {
+  link: 'pages.login.cooldown_sent_link',
+  code: 'pages.login.cooldown_sent_code',
+  platform: 'pages.login.cooldown_sent_platform',
+} as const;
+
+const COOLDOWN_SR_SENT_KEY = {
+  link: 'pages.login.cooldown_sr_sent_link',
+  code: 'pages.login.cooldown_sr_sent_code',
+  platform: 'pages.login.cooldown_sr_sent_platform',
+} as const;
+
 /**
  * The wait before another sign-in email: what was sent, and when a new one can
  * be asked for. The countdown is visible text; screen readers hear the message
@@ -68,7 +81,8 @@ function EmailCooldownNotice({
   seconds,
   reason,
 }: {
-  kind: 'link' | 'code';
+  /** 'platform': app.opalswift.com, which never says whether or what it sent. */
+  kind: 'link' | 'code' | 'platform';
   email: string;
   seconds: number;
   reason: CooldownReason | null;
@@ -83,14 +97,14 @@ function EmailCooldownNotice({
     ? null
     : reason === 'rate_limited'
       ? t('pages.login.cooldown_rate_limited', { seconds })
-      : t(kind === 'link' ? 'pages.login.cooldown_sent_link' : 'pages.login.cooldown_sent_code', {
+      : t(COOLDOWN_SENT_KEY[kind], {
           email,
           time: formatCountdown(seconds),
         });
   const announced = waiting
     ? reason === 'rate_limited'
       ? t('pages.login.cooldown_sr_rate_limited')
-      : t(kind === 'link' ? 'pages.login.cooldown_sr_sent_link' : 'pages.login.cooldown_sr_sent_code', { email })
+      : t(COOLDOWN_SR_SENT_KEY[kind], { email })
     : wasWaiting
       ? t('pages.login.cooldown_ready')
       : '';
@@ -139,6 +153,8 @@ export function LoginForm({
   const { register, handleSubmit, reset, watch, formState: { errors, isSubmitted } } = form;
   const typedEmail = (watch('email') as string | undefined) ?? '';
   const showCodeVerifyStep = authMode === 'code' && codeStep === 'verify';
+  // app.opalswift.com shows the same words for every email: it never says whose login it is.
+  const platformHost = isPlatformAppHost();
   // The wait applies per email, across reloads, to both links and codes.
   const cooldown = useEmailCooldown(showCodeVerifyStep ? codeEmail : typedEmail);
 
@@ -204,7 +220,7 @@ export function LoginForm({
       {showCodeVerifyStep ? (
         <div className="space-y-6" role="region" aria-label={t('pages.login.verify_code')}>
           <p className="text-center text-sm text-gray-600">
-            {t('pages.login.code_sent_to', { email: codeEmail })}
+            {t(platformHost ? 'pages.login.code_sent_to_platform' : 'pages.login.code_sent_to', { email: codeEmail })}
           </p>
 
           <OtpCodeForm
@@ -213,7 +229,7 @@ export function LoginForm({
             verifyLabelKey="pages.login.verify_code"
           />
 
-          <EmailCooldownNotice kind="code" email={codeEmail} seconds={cooldown.seconds} reason={cooldown.reason} />
+          <EmailCooldownNotice kind={platformHost ? 'platform' : 'code'} email={codeEmail} seconds={cooldown.seconds} reason={cooldown.reason} />
 
           {canResend && captcha?.widget}
 
@@ -284,7 +300,7 @@ export function LoginForm({
 
           {authMode !== 'password' && (
             <EmailCooldownNotice
-              kind={authMode === 'magic_link' ? 'link' : 'code'}
+              kind={platformHost ? 'platform' : authMode === 'magic_link' ? 'link' : 'code'}
               email={typedEmail}
               seconds={cooldown.seconds}
               reason={cooldown.reason}
