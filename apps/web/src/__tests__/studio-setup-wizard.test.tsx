@@ -280,7 +280,7 @@ describe('studio setup wizard', () => {
     fireEvent.change(screen.getByLabelText('Studio name'), { target: { value: 'X' } });
     fireEvent.change(screen.getByLabelText('Web address'), { target: { value: 'taken' } });
     next();
-    expect(await screen.findByText('This address is already taken.')).toBeInTheDocument();
+    expect(await screen.findByText("This address isn't available. Please try another one.")).toBeInTheDocument();
   });
 
   it('is in Hebrew when Hebrew is chosen', async () => {
