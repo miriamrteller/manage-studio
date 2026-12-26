@@ -16,11 +16,11 @@ export const PLATFORM_TERMS_IMPORTANT_CHANGES = [
     },
 ];
 /** The version studio admins accept now: the latest important change. */
-export function currentPlatformTermsVersion() {
-    return PLATFORM_TERMS_IMPORTANT_CHANGES[PLATFORM_TERMS_IMPORTANT_CHANGES.length - 1].id;
+export function currentPlatformTermsVersion(changes = PLATFORM_TERMS_IMPORTANT_CHANGES) {
+    return changes[changes.length - 1].id;
 }
 /** Every version an acceptance of which counts as accepting the current terms. */
-export function platformTermsVersionsThatCount() {
-    const latest = PLATFORM_TERMS_IMPORTANT_CHANGES[PLATFORM_TERMS_IMPORTANT_CHANGES.length - 1];
+export function platformTermsVersionsThatCount(changes = PLATFORM_TERMS_IMPORTANT_CHANGES) {
+    const latest = changes[changes.length - 1];
     return [latest.id, ...(latest.alsoCounts ?? [])];
 }

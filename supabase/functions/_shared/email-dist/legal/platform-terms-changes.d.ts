@@ -30,7 +30,7 @@ export interface PlatformTermsImportantChange {
 }
 export declare const PLATFORM_TERMS_IMPORTANT_CHANGES: readonly PlatformTermsImportantChange[];
 /** The version studio admins accept now: the latest important change. */
-export declare function currentPlatformTermsVersion(): string;
+export declare function currentPlatformTermsVersion(changes?: readonly PlatformTermsImportantChange[]): string;
 /** Every version an acceptance of which counts as accepting the current terms. */
-export declare function platformTermsVersionsThatCount(): string[];
+export declare function platformTermsVersionsThatCount(changes?: readonly PlatformTermsImportantChange[]): string[];
 //# sourceMappingURL=platform-terms-changes.d.ts.map

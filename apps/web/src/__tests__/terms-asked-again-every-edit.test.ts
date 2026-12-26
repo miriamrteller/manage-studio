@@ -21,7 +21,11 @@ vi.mock('@/lib/supabase', () => ({
 }));
 
 import { currentPlatformTermsAcceptance, platformTermsVersion } from '@/legal/acceptance';
-import { PLATFORM_TERMS_IMPORTANT_CHANGES } from '@shared/legal/platform-terms-changes';
+import {
+  PLATFORM_TERMS_IMPORTANT_CHANGES,
+  currentPlatformTermsVersion,
+  platformTermsVersionsThatCount,
+} from '@shared/legal/platform-terms-changes';
 
 beforeEach(() => {
   h.accepted = new Set();
@@ -45,9 +49,14 @@ describe('terms are accepted again only after an important change', () => {
   });
 
   it("an acceptance of 26 Dec's words recorded the old way still counts, so nobody is asked again", async () => {
+    // The switch itself: while the starting point is the latest change, the old hash counts.
+    const start = PLATFORM_TERMS_IMPORTANT_CHANGES.slice(0, 1);
+    expect(currentPlatformTermsVersion(start)).toBe('terms-2026-12-26');
+    expect(platformTermsVersionsThatCount(start)).toContain('0af1c63a-gdi');
     h.accepted.add('0af1c63a-gdi');
     const r = await currentPlatformTermsAcceptance('t-1');
-    expect(r).toEqual({ version: await platformTermsVersion(), accepted: true });
+    // A later important change (added at the end) asks again, as it should.
+    expect(r).toEqual({ version: await platformTermsVersion(), accepted: PLATFORM_TERMS_IMPORTANT_CHANGES.length === 1 });
   });
 
   it('an older acceptance does not count', async () => {
