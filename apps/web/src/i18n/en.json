@@ -3017,7 +3017,7 @@
     "terms_prefix": "I accept, on behalf of the studio, the",
     "terms_and": "and",
     "free_beta_note": "OpalSwift is free during the beta. We'll tell you at least 30 days before any fees start.",
-    "error_account_has_studio": "This account already has a studio. Sign in to it instead.",
+    "error_account_has_studio": "We can't set up a studio with this email address. Please use a different email address, or write to hello@opalswift.com and we'll be happy to help.",
     "error_email_not_confirmed": "Please confirm your email first, using the link we sent you.",
     "error_captcha": "The security check didn't pass. Please try again.",
     "error_disabled": "Studio signup isn't open right now.",
