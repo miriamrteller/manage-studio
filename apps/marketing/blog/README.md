@@ -62,7 +62,7 @@ The deploy (and PR CI) fails if an article:
 - mentions a price or shekels (until launch: `PRICES_ON_SITE` in the script);
 - breaks the author's checkable style (emojis; exclamation marks for Yoni);
 - has no `## Sources` / `## מקורות` section with a link a reader can open (unless `ownStory: true`);
-- is `taxOrLegal: true` without `notes.md` naming its row in `docs/legal/AWAITING-LAWYER-REVIEW.md`.
+- is `taxOrLegal: true` without `notes.md` naming its item (L or A number) in `docs/legal/AWAITING-LAWYER-REVIEW.md`.
 
 ## Checked by a person before it goes in
 
@@ -75,7 +75,7 @@ A reader who didn't write the article:
 Tax or legal points: the reader is told, in the author's own voice near the
 start and at the end, that this is general information and they should check the
 current rules themselves or with an adviser. The article is not held for the
-lawyer or accountant; its claims get a row in `docs/legal/AWAITING-LAWYER-REVIEW.md`.
+lawyer or accountant; its claims get an item in `docs/legal/AWAITING-LAWYER-REVIEW.md`, or join one already there.
 
 ## Try it
 

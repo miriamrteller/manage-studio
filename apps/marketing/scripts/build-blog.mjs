@@ -161,8 +161,8 @@ export function validate(post) {
   if (!existsSync(join(post.folder, "cover.png"))) at("cover.png is missing");
   if ((he.meta.taxOrLegal || en.meta.taxOrLegal) === "true") {
     const notes = join(post.folder, "notes.md");
-    if (!existsSync(notes) || !/AWAITING-LAWYER-REVIEW\.md.*#\s*\d+/s.test(readFileSync(notes, "utf8")))
-      at("taxOrLegal articles need notes.md naming their row in docs/legal/AWAITING-LAWYER-REVIEW.md (e.g. \"AWAITING-LAWYER-REVIEW.md row #70\")");
+    if (!existsSync(notes) || !/AWAITING-LAWYER-REVIEW\.md.*\b[LA]\d+\b|\b[LA]\d+\b.*AWAITING-LAWYER-REVIEW\.md/s.test(readFileSync(notes, "utf8")))
+      at("taxOrLegal articles need notes.md naming their item in docs/legal/AWAITING-LAWYER-REVIEW.md (e.g. \"item A4 in AWAITING-LAWYER-REVIEW.md\")");
   }
   for (const lang of LANGS) {
     const { meta, body } = post.lang[lang];
