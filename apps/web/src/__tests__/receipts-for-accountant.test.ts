@@ -168,7 +168,7 @@ describe('guards', () => {
   it('a copy is only ever matched inside the studio its private address belongs to', () => {
     const src = read('supabase/functions/_shared/payments/receipt-copy.ts');
     // The tenant comes from the token; every payment lookup and update is scoped to it.
-    expect(src).toMatch(/\.eq\("receipt_copy_token", token\)/);
+    expect(src).toMatch(/\.from\("receipt_copy_addresses"\)[\s\S]{0,80}\.eq\("token", token\)/);
     const lookups = src.match(/\.from\("payments"\)[\s\S]*?;/g) ?? [];
     expect(lookups.length).toBeGreaterThan(0);
     for (const q of lookups) expect(q).toMatch(/\.eq\("tenant_id", tenantId\)|\.eq\("id", row\.id\)/);

@@ -8,15 +8,21 @@
 -- the PDF on the one payment of that studio with that receipt number (payments.document_pdf_path,
 -- bucket legal-documents). Rules: packages/shared/src/receiptCopies.ts.
 
--- Server only: no grant to authenticated (tenants uses column grants).
-ALTER TABLE tenants
-  ADD COLUMN IF NOT EXISTS receipt_copy_token TEXT UNIQUE CHECK (receipt_copy_token ~ '^[a-z2-7]{24}$'),
-  ADD COLUMN IF NOT EXISTS receipt_copy_forward_to TEXT;
-
-COMMENT ON COLUMN tenants.receipt_copy_token IS
+-- One row per studio, server only (no grant to anon or authenticated): the token is what lets
+-- mail into a studio's receipts, so it is kept off tenants, whose columns studios can read.
+CREATE TABLE IF NOT EXISTS receipt_copy_addresses (
+  tenant_id   UUID        PRIMARY KEY REFERENCES tenants(id) ON DELETE CASCADE,
+  token       TEXT        NOT NULL UNIQUE CHECK (token ~ '^[a-z2-7]{24}$'),
+  forward_to  TEXT,
+  created_at  TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+COMMENT ON TABLE receipt_copy_addresses IS
   'Private receipts-<token>@ address set as the invoicing service''s copy address. Server only.';
-COMMENT ON COLUMN tenants.receipt_copy_forward_to IS
+COMMENT ON COLUMN receipt_copy_addresses.forward_to IS
   'Where the studio wants its own copy of every receipt (Settings › Your receipts); null = no copy. We pass each copy on.';
+ALTER TABLE receipt_copy_addresses ENABLE ROW LEVEL SECURITY;
+REVOKE ALL ON TABLE receipt_copy_addresses FROM anon, authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE ON TABLE receipt_copy_addresses TO service_role;
 
 -- A copy that couldn't be put on a payment: no payment with its number yet (the copy can come
 -- before the payment's notice; tried again by expire-scheduling-holds), or more than one
@@ -37,6 +43,7 @@ CREATE INDEX IF NOT EXISTS receipt_copies_held_waiting
 COMMENT ON TABLE receipt_copies_held IS
   'Emailed receipt copies not yet on a payment. Server only; never shown to a studio.';
 ALTER TABLE receipt_copies_held ENABLE ROW LEVEL SECURITY;
+REVOKE ALL ON TABLE receipt_copies_held FROM anon, authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE ON TABLE receipt_copies_held TO service_role;
 
 -- Finding a studio's payment by receipt number.

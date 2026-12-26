@@ -122,12 +122,12 @@ export async function handleReceiptCopyEmail(
   email: ReceiptCopyEmail,
 ): Promise<{ result: "unknown" } | { result: "failed" } | { result: "ok"; saved: number; held: number; relayed: string }> {
   const { data: tenant } = await service
-    .from("tenants")
-    .select("id, receipt_copy_forward_to")
-    .eq("receipt_copy_token", token)
+    .from("receipt_copy_addresses")
+    .select("tenant_id, forward_to")
+    .eq("token", token)
     .maybeSingle();
   if (!tenant || !isReceiptCopySender(email.fromEmail)) return { result: "unknown" };
-  const tenantId = tenant.id as string;
+  const tenantId = tenant.tenant_id as string;
 
   let saved = 0;
   let held = 0;
@@ -144,7 +144,7 @@ export async function handleReceiptCopyEmail(
     return { result: "failed" };
   }
 
-  const forwardTo = (tenant.receipt_copy_forward_to as string | null)?.trim();
+  const forwardTo = (tenant.forward_to as string | null)?.trim();
   let relayed = "not_asked";
   if (forwardTo) {
     const payload: RelayPayload = {
@@ -240,19 +240,20 @@ export async function studioReceiptsAddress(service: SupabaseClient, tenantId: s
   if (!domain) return null;
   const { data: tenant } = await service
     .from("tenants")
-    .select("subdomain, early_features, receipt_copy_token, receipt_copy_forward_to")
+    .select("subdomain, early_features")
     .eq("id", tenantId)
     .maybeSingle();
   if (!tenant || !receiptCopiesReleased(tenant as { subdomain: string; early_features: boolean })) return null;
-  let token = tenant.receipt_copy_token as string | null;
-  if (!token) {
+  const mine = () => service.from("receipt_copy_addresses").select("token, forward_to").eq("tenant_id", tenantId).maybeSingle();
+  let { data: row } = await mine();
+  if (!row) {
     const fresh = replyTokenFromBytes(crypto.getRandomValues(new Uint8Array(24)));
-    await service.from("tenants").update({ receipt_copy_token: fresh }).eq("id", tenantId).is("receipt_copy_token", null);
-    const { data: again } = await service.from("tenants").select("receipt_copy_token").eq("id", tenantId).maybeSingle();
-    token = (again?.receipt_copy_token as string | null) ?? null;
+    // Made once: a second Save at the same moment keeps the first token.
+    await service.from("receipt_copy_addresses").upsert({ tenant_id: tenantId, token: fresh }, { onConflict: "tenant_id", ignoreDuplicates: true });
+    ({ data: row } = await mine());
   }
-  if (!token) return null;
-  return { address: receiptsAddress(token, domain), forwardTo: (tenant.receipt_copy_forward_to as string | null) ?? null };
+  if (!row?.token) return null;
+  return { address: receiptsAddress(row.token as string, domain), forwardTo: (row.forward_to as string | null) ?? null };
 }
 
 // ── Opening and downloading a studio's receipts ──────────────────────────────────────────────

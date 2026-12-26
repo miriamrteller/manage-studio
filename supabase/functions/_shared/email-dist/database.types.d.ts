@@ -5581,6 +5581,35 @@ export type Database = {
                     }
                 ];
             };
+            receipt_copy_addresses: {
+                Row: {
+                    created_at: string;
+                    forward_to: string | null;
+                    tenant_id: string;
+                    token: string;
+                };
+                Insert: {
+                    created_at?: string;
+                    forward_to?: string | null;
+                    tenant_id: string;
+                    token: string;
+                };
+                Update: {
+                    created_at?: string;
+                    forward_to?: string | null;
+                    tenant_id?: string;
+                    token?: string;
+                };
+                Relationships: [
+                    {
+                        foreignKeyName: "receipt_copy_addresses_tenant_id_fkey";
+                        columns: ["tenant_id"];
+                        isOneToOne: true;
+                        referencedRelation: "tenants";
+                        referencedColumns: ["id"];
+                    }
+                ];
+            };
             requirement_overrides: {
                 Row: {
                     admin_notes: string | null;
@@ -7237,8 +7266,6 @@ export type Database = {
                     plan: Database["public"]["Enums"]["tenant_plan"];
                     primary_color: string;
                     privacy_policy_url: string | null;
-                    receipt_copy_forward_to: string | null;
-                    receipt_copy_token: string | null;
                     require_admin_mfa: boolean;
                     review_url: string | null;
                     signup_source: string;
@@ -7346,8 +7373,6 @@ export type Database = {
                     plan?: Database["public"]["Enums"]["tenant_plan"];
                     primary_color?: string;
                     privacy_policy_url?: string | null;
-                    receipt_copy_forward_to?: string | null;
-                    receipt_copy_token?: string | null;
                     require_admin_mfa?: boolean;
                     review_url?: string | null;
                     signup_source?: string;
@@ -7455,8 +7480,6 @@ export type Database = {
                     plan?: Database["public"]["Enums"]["tenant_plan"];
                     primary_color?: string;
                     privacy_policy_url?: string | null;
-                    receipt_copy_forward_to?: string | null;
-                    receipt_copy_token?: string | null;
                     require_admin_mfa?: boolean;
                     review_url?: string | null;
                     signup_source?: string;

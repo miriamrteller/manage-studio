@@ -130,7 +130,7 @@ Deno.serve(withMonitoring("verify-takbull-credentials", async (req) => {
       let forwardTo: string | null = null;
       if (ours) {
         forwardTo = saved.copyToStudio ? saved.copyEmail.trim() : null;
-        await service.from("tenants").update({ receipt_copy_forward_to: forwardTo }).eq("id", profile.tenant_id);
+        await service.from("receipt_copy_addresses").update({ forward_to: forwardTo }).eq("tenant_id", profile.tenant_id);
       }
       // Read back what Takbull now holds, so the page shows the truth.
       const current = asStudioSees(
