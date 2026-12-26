@@ -65,7 +65,7 @@ describe('TrialEndedGate', () => {
     expect(screen.getByRole('button', { name: 'Download your data' })).toBeInTheDocument();
   });
 
-  it('says new bookings are paused after the 14 extra days', async () => {
+  it('says new bookings are paused after the extra days', async () => {
     h.sub = { ...BASE, trial_ends_at: new Date(Date.now() - 20 * DAY).toISOString() };
     renderIt();
     expect(await screen.findByText(/^New online bookings are paused until you choose a plan\./)).toBeInTheDocument();
