@@ -269,11 +269,25 @@ describe('the notice settles a payment once, and only when Takbull confirms it',
     expect(db.tables.payments[0].status).toBe('pending');
   });
 
-  it('a declined card marks the payment failed', async () => {
+  // Bug (26 Dec 2026, takbull-declined-try-then-paid): the first try on a payment page was
+  // declined and the second went through. Marking the payment failed on the first try would have
+  // ignored the second: the card charged, nothing recorded.
+  it('takbull-declined-try-then-paid: a declined try on the payment page leaves it open, and the next try pays it', async () => {
     const { db, client } = seedForIpn();
-    const result = await processTakbullIpn(client as never, notice, { apiFor: async () => takbull({ status: 2, statusCode: 33 }) });
-    expect(result.status).toBe('failed');
-    expect(db.tables.payments[0].status).toBe('failed');
+    const declined = await processTakbullIpn(client as never, notice, { apiFor: async () => takbull({ status: 2, statusCode: 33 }) });
+    expect(declined.status).toBe('declined_try');
+    expect(db.tables.payments[0].status).toBe('pending');
+    const paid = await processTakbullIpn(client as never, notice, { apiFor: async () => takbull(), finalise: vi.fn(async () => undefined) });
+    expect(paid.status).toBe('succeeded');
+    expect(db.tables.payments[0].status).toBe('succeeded');
+  });
+
+  it('takbull-declined-try-then-paid: a payment already marked failed by an earlier try is still paid by a confirmed try', async () => {
+    const { db, client } = seedForIpn();
+    db.tables.payments[0].status = 'failed';
+    const paid = await processTakbullIpn(client as never, notice, { apiFor: async () => takbull(), finalise: vi.fn(async () => undefined) });
+    expect(paid.status).toBe('succeeded');
+    expect(db.tables.payments[0].status).toBe('succeeded');
   });
 
   it('a notice naming another Takbull order is not ours to settle', async () => {

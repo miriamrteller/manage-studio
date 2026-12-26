@@ -269,8 +269,19 @@ export async function startPlatformCardSetup(
 export type PlatformIpnResult =
   | { status: "succeeded" | "failed"; paymentId: string; duplicate: boolean }
   | { status: "pending" | "amount_mismatch"; paymentId: string }
+  /** One declined try on the "Pay" page: the studio can try again on the same page. */
+  | { status: "declined_try"; paymentId: string }
   | { status: "unverified"; paymentId: string; reason: string }
   | { status: "unknown_order" };
+
+/**
+ * A saved-card charge (ChargeToken: Takbull's numeric order number) rather than a "Pay" page
+ * (Takbull's uniqId). A declined saved-card charge ends that attempt; a declined try on a page
+ * doesn't, because the studio can try again on the same page.
+ */
+export function isSavedCardCharge(row: { takbull_order_ref: string | null }): boolean {
+  return !!row.takbull_order_ref && /^\d+$/.test(row.takbull_order_ref);
+}
 
 interface PlatformPaymentRow {
   id: string;
@@ -321,7 +332,11 @@ export async function processPlatformBillingIpn(
   const row = await loadPlatformPayment(service, ipn);
   if (!row) return processCardCheckIpn(service, ipn, deps);
   if (row.status === "succeeded") return { status: "succeeded", paymentId: row.id, duplicate: true };
-  if (row.status !== "pending") return { status: "failed", paymentId: row.id, duplicate: true };
+  // A page payment marked failed by an earlier try can still be paid by a later try on the same
+  // page (bug 26 Dec 2026: a card charged with nothing recorded). Other statuses are final.
+  if (row.status !== "pending" && !(row.status === "failed" && !isSavedCardCharge(row))) {
+    return { status: "failed", paymentId: row.id, duplicate: true };
+  }
 
   const uniqId = row.takbull_order_ref ?? ipn.uniqId;
   if (!uniqId) return { status: "unverified", paymentId: row.id, reason: "no order" };
@@ -347,6 +362,11 @@ export async function processPlatformBillingIpn(
       .eq("id", row.id);
     return { status: "amount_mismatch", paymentId: row.id };
   }
+  if (outcome === "failed" && !isSavedCardCharge(row)) {
+    // Declined try on the "Pay" page: noted on the row, which stays as it is.
+    console.log("platform billing: a try on the payment page was declined", row.id, ipn.transactionInternalNumber, ipn.statusCode);
+    return { status: "declined_try", paymentId: row.id };
+  }
   if (outcome === "failed") {
     await service
       .from("platform_payments")
@@ -368,10 +388,12 @@ export async function processPlatformBillingIpn(
       status: "succeeded",
       takbull_transaction_id: ipn.transactionInternalNumber,
       document_url: tx.invoiceUniqId ?? null,
+      error_code: null,
+      error_message: null,
       updated_at: nowIso,
     })
     .eq("id", row.id)
-    .eq("status", "pending")
+    .in("status", ["pending", "failed"])
     .select("id")
     .maybeSingle();
   if (error) throw error;
