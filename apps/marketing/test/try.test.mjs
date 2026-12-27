@@ -62,3 +62,12 @@ test("/try/ is locked down: own files only, framed only by the site, not indexed
   assert.match(block, /form-action 'none'/);
   assert.match(block, /X-Robots-Tag: noindex/);
 });
+
+test("the example button can't be mistaken for 'Try it free', the real trial", () => {
+  const en = /tryIt: '([^']*)'/.exec(source.slice(source.indexOf("en: {")))[1];
+  const he = /tryIt: '([^']*)'/.exec(source.slice(source.indexOf("he: {", source.indexOf("var COPY"))))[1];
+  assert.equal(en, "See an example");
+  assert.equal(he, "לראות דוגמה");
+  assert.doesNotMatch(en, /\btry\b/i);
+  assert.doesNotMatch(he, /נסו|לנסות|ניסיון/);
+});

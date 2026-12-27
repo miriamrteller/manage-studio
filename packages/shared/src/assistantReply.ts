@@ -31,4 +31,9 @@ export interface AssistantReply {
    * writes the answer itself; `answer` is then not shown.
    */
   lookup?: StudioLookup | null;
+  /**
+   * Questions to offer as buttons under the answer; pressing one asks it. The example studios
+   * on the website use them to list the questions they can answer.
+   */
+  suggestions?: string[] | null;
 }
