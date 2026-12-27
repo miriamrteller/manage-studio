@@ -15,6 +15,7 @@ import {
   PLATFORM_DAILY_LIMIT,
   guideIdsFor,
   parseReply,
+  lookupsOffered,
   personNumbersIn,
   replyJsonSchema,
   requestSchema,
@@ -83,6 +84,8 @@ Deno.serve(withMonitoring("assistant-chat", async (req) => {
   const skin = (tenant?.skin as string | undefined) ?? "";
   // "Ask about your studio": on in the app and on for this studio (its admin's own switch).
   const studioData = body.studio_data === true && tenant?.assistant_studio_data === true;
+  // The lookups that fit what this studio works with (the app sends them; unknown ones are dropped).
+  const lookups = lookupsOffered(body.lookups);
 
   const { count } = await service
     .from("audit_log")
@@ -134,11 +137,11 @@ Deno.serve(withMonitoring("assistant-chat", async (req) => {
       model: MODEL,
       // Answers are about 120 words; this caps the cost of a runaway reply.
       max_tokens: MAX_REPLY_TOKENS,
-      system: [{ type: "text", text: buildSystemPrompt(language, skin, studioData), cache_control: { type: "ephemeral" } }],
+      system: [{ type: "text", text: buildSystemPrompt(language, skin, studioData, lookups), cache_control: { type: "ephemeral" } }],
       messages: [...history, { role: "user", content: buildUserContent(body.question, body.route, pages) }],
       output_config: {
         effort: "low",
-        format: { type: "json_schema", schema: replyJsonSchema(guideIds, studioData) },
+        format: { type: "json_schema", schema: replyJsonSchema(guideIds, studioData, lookups) },
       },
     });
   } catch (err) {
@@ -149,7 +152,7 @@ Deno.serve(withMonitoring("assistant-chat", async (req) => {
   const text = message.content.find((block): block is Anthropic.TextBlock => block.type === "text")?.text ?? "";
   // Only an admin page can be opened with "Show me"; teachers' and clients' pages are explained.
   const openable = pages.filter((p) => p.kind === "admin").map((p) => p.path);
-  const reply = message.stop_reason === "refusal" ? null : parseReply(text, guideIds, skin, openable, personNumbers);
+  const reply = message.stop_reason === "refusal" ? null : parseReply(text, guideIds, skin, openable, personNumbers, lookups);
 
   // Counts toward the limit even when the reply was unusable: the tokens were spent.
   await service.from("audit_log").insert({

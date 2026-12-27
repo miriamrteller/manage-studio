@@ -162,6 +162,9 @@ export const RELEASES: readonly Release[] = [
   // Bug emails to the studio admin: "we found it, we're fixing it", then "fixed" once the fix is
   // live (owner, 27 Dec 2026). Rules and the fixed list: bugNotices.ts.
   { id: 'bug_emails', liveOn: '2026-12-28' },
+  // Ask OpalSwift about your studio, step 2 (owner yes, 24 Dec 2026): classes, bookings and
+  // projects ("Who's in Tuesday ballet?", "Who's booked tomorrow?"). Only where the switch is on.
+  { id: 'ask_about_classes_bookings', liveOn: '2026-12-28' },
   // PayPal (owner yes, 24 Dec 2026): the studio's own PayPal.Me link as one more way to pay it
   // directly, opened with the amount filled in, then a screenshot, as for Bit. Nothing studios
   // rely on changes: it starts off for everyone.

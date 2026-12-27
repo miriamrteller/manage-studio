@@ -9,9 +9,9 @@ import { askAssistant, type AssistantTurn } from './askAssistant';
 import type { AssistantExchange } from './AssistantContext';
 import { useAssistantMenu } from './useAssistantMenu';
 import { languageOf, type Language } from '@shared/i18n/languages';
-import { removeClientNames, type StudioLookup, type StudioLookupKind } from '@shared/studioLookups';
+import { removeClientNames, type LookupPeriod, type StudioLookup, type StudioLookupKind } from '@shared/studioLookups';
 import { useTenant } from '@/hooks/useTenant';
-import { useAskAboutStudio, useStudioPeopleNames } from './askAboutStudio';
+import { useAskAboutStudio, useStudioLookups, useStudioPeopleNames } from './askAboutStudio';
 import { LookupAnswer } from './LookupAnswer';
 
 const MAX_QUESTION_CHARS = 1000;
@@ -42,14 +42,16 @@ export function historyOf(exchanges: AssistantExchange[]): AssistantTurn[] {
 }
 
 /** A suggested question runs its lookup straight away: no AI, nothing sent, not counted. */
-function suggestedReply(kind: StudioLookupKind): AssistantReply {
-  const lookup: StudioLookup = { kind, person: null, period: 'this_month' };
+function suggestedReply(kind: StudioLookupKind, period: LookupPeriod): AssistantReply {
+  const lookup: StudioLookup = { kind, person: null, period };
   return { answer: '', guideIds: [], showMe: null, openPage: null, unknown: false, unknownReason: null, prefill: null, lookup };
 }
 
-const SUGGESTED: { kind: StudioLookupKind; label: string }[] = [
-  { kind: 'who_owes', label: 'assistant.studio.chip_who_owes' },
-  { kind: 'income', label: 'assistant.studio.chip_income' },
+const SUGGESTED: { kind: StudioLookupKind; period: LookupPeriod; label: string }[] = [
+  { kind: 'who_owes', period: 'this_month', label: 'assistant.studio.chip_who_owes' },
+  { kind: 'income', period: 'this_month', label: 'assistant.studio.chip_income' },
+  { kind: 'booked', period: 'today', label: 'assistant.studio.chip_booked_today' },
+  { kind: 'quotes_waiting', period: 'this_month', label: 'assistant.studio.chip_quotes_waiting' },
 ];
 
 const NOT_NOW_KEY = 'opalswift.assistant.studio_not_now';
@@ -88,6 +90,7 @@ export function AssistantPanel({ isOpen, onOpen, onClose, exchanges, setExchange
   const tenant = useTenant();
   const studio = useAskAboutStudio();
   const names = useStudioPeopleNames(studio.on);
+  const studioLookups = useStudioLookups();
   // Names are taken out in the browser, so a question about the studio waits for the list.
   const studioReady = studio.on && !!names.data;
   const [notNow, setNotNow] = useState(() => readNotNow(tenant?.id));
@@ -135,6 +138,7 @@ export function AssistantPanel({ isOpen, onOpen, onClose, exchanges, setExchange
       history,
       menu,
       studioData: studioReady,
+      lookups: studioLookups,
     });
     setExchanges((prev) => prev.map((x) => (x.id === id ? { ...x, result } : x)));
     if (result.ok && result.remaining !== null) setRemaining(result.remaining);
@@ -142,10 +146,10 @@ export function AssistantPanel({ isOpen, onOpen, onClose, exchanges, setExchange
     setBusy(false);
   };
 
-  const runSuggested = (kind: StudioLookupKind, label: string) => {
+  const runSuggested = (kind: StudioLookupKind, period: LookupPeriod, label: string) => {
     setExchanges((prev) => [
       ...prev,
-      { id: Date.now(), question: t(label), refs: [], result: { ok: true, reply: suggestedReply(kind), remaining: null } },
+      { id: Date.now(), question: t(label), refs: [], result: { ok: true, reply: suggestedReply(kind, period), remaining: null } },
     ]);
   };
 
@@ -157,12 +161,12 @@ export function AssistantPanel({ isOpen, onOpen, onClose, exchanges, setExchange
 
   const suggestions = (
     <div className="flex flex-wrap gap-1">
-      {SUGGESTED.map((s) => (
+      {SUGGESTED.filter((s) => studioLookups.includes(s.kind)).map((s) => (
         <button
           key={s.kind}
           type="button"
           className="rounded-full border bg-white px-3 py-1 text-xs hover:bg-gray-50"
-          onClick={() => runSuggested(s.kind, s.label)}
+          onClick={() => runSuggested(s.kind, s.period, s.label)}
         >
           {t(s.label)}
         </button>

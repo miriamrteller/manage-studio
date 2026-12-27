@@ -6451,6 +6451,10 @@ export type Database = {
       studio_feedback: {
         Row: {
           created_at: string
+          help_answer: string | null
+          help_answered_at: string | null
+          help_fixed_note: string | null
+          help_sent_at: string | null
           id: string
           idea_changes: Json
           idea_decided_at: string | null
@@ -6475,6 +6479,10 @@ export type Database = {
         }
         Insert: {
           created_at?: string
+          help_answer?: string | null
+          help_answered_at?: string | null
+          help_fixed_note?: string | null
+          help_sent_at?: string | null
           id?: string
           idea_changes?: Json
           idea_decided_at?: string | null
@@ -6499,6 +6507,10 @@ export type Database = {
         }
         Update: {
           created_at?: string
+          help_answer?: string | null
+          help_answered_at?: string | null
+          help_fixed_note?: string | null
+          help_sent_at?: string | null
           id?: string
           idea_changes?: Json
           idea_decided_at?: string | null

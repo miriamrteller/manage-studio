@@ -5934,6 +5934,25 @@
       "found": "found it, fixing it ({date})",
       "fixed": "fixed ({date})",
       "waiting": "not yet, waiting for the fix"
+    },
+    "help": {
+      "how": "How a question is answered: it arrives, it's answered from the code (within a few hours), the guide is fixed so Ask OpalSwift knows it, then you press Send and it closes itself.",
+      "sections": {
+        "ready": "Answers ready for you",
+        "answering": "Being answered",
+        "answered": "Answered"
+      },
+      "answer": "Answer",
+      "save": "Save answer",
+      "fixed": "Fixed so the next person gets it: {{note}}",
+      "send": "Send answer",
+      "edit": "Edit answer",
+      "reply": "Reply by email",
+      "close": "Close without sending",
+      "reply_subject": "Your question to OpalSwift",
+      "send_note": "Goes to the studio by email, in their language, starting \"Thanks for asking. Here's the answer:\"",
+      "send_off": "Sending answers to studios is switched off until you say yes. Until then, use Reply by email.",
+      "sent_on": "Answer sent {{date}}"
     }
   },
   "skins": {
@@ -6912,7 +6931,53 @@
       "contact_none": "No email or phone saved for {{name}} yet.",
       "no_lookup": "Sorry, I can't look that up yet. Here's what I can check for you:",
       "no_lookup_noted": "We've noted your question, without the names we recognised, so we can add it.",
-      "setting_label": "Ask about your studio's records"
+      "setting_label": "Ask about your studio's records",
+      "chip_booked_today": "Who's booked today?",
+      "chip_quotes_waiting": "Which quotes are waiting for an answer?",
+      "period_today": "today",
+      "period_tomorrow": "tomorrow",
+      "period_this_week": "this week",
+      "period_next_week": "next week",
+      "period_next_month": "next month",
+      "class_no_classes": "You don't have any classes yet.",
+      "class_which": "Which class did you mean?",
+      "class_empty": "No one is in {{name}} yet.",
+      "class_in_one": "One person is in {{name}}:",
+      "class_in_other": "{{count}} people are in {{name}}:",
+      "class_last": "At the last class, on {{date}}:",
+      "class_came": "came",
+      "class_missed": "didn't come",
+      "class_unmarked": "not marked",
+      "open_classes": "Open Classes",
+      "classes_none": "{{name}} isn't in any class at the moment.",
+      "classes_of": "{{name}}'s classes:",
+      "form_unsigned": "form not signed yet",
+      "parent": "Parent: {{name}}",
+      "next_on": "{{name}}'s next booking is {{what}}, on {{when}}.",
+      "next_on_plain": "{{name}}'s next booking is on {{when}}.",
+      "next_none": "{{name}} has nothing booked ahead.",
+      "booked_none": "No one is booked {{period}}.",
+      "booked_one": "One booking {{period}}:",
+      "booked_other": "{{count}} bookings {{period}}:",
+      "missed_none": "No one missed a booking {{period}}.",
+      "missed_one": "One missed booking {{period}}:",
+      "missed_other": "{{count}} missed bookings {{period}}:",
+      "open_diary": "Open the Diary",
+      "projects_none": "{{name}} has no projects.",
+      "projects_of": "{{name}}'s projects:",
+      "project": "Project",
+      "project_no_date": "No date yet",
+      "gallery_sent": "gallery sent on {{date}}",
+      "gallery_not_sent": "gallery not sent yet",
+      "quotes_none": "No quotes are waiting for an answer.",
+      "quotes_one": "One quote is waiting for an answer:",
+      "quotes_other": "{{count}} quotes are waiting for an answer:",
+      "quote_sent": "sent on {{date}}",
+      "open_quotes": "Open Quotes",
+      "class_card_none": "{{name}} has no class card in use.",
+      "class_card_of": "{{name}}'s class cards:",
+      "class_card_left": "{{card}}: {{left}} of {{total}} classes left",
+      "class_card_until": "until {{date}}"
     }
   },
   "client_actions": {
@@ -7380,6 +7445,10 @@
       "bug_emails": {
         "title": "We tell you about problems, and when they're fixed",
         "body": "If something in OpalSwift goes wrong for your studio, we email you what happened and what to do meanwhile, then again once it's fixed."
+      },
+      "ask_about_classes_bookings": {
+        "title": "Ask OpalSwift about classes, bookings and projects",
+        "body": "You can now also ask about classes, bookings and projects: “Who’s booked tomorrow?” or “How many classes are left on Maya’s card?”."
       }
     }
   },
