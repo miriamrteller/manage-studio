@@ -3,7 +3,7 @@ title: "CRM for photographers in Israel: 9 things to check before you choose"
 description: "How to choose a CRM for a photography business in Israel: payments, receipts, clients in Hebrew and English, contracts and galleries. Plus a 30-minute test."
 coverAlt: Seven steps in a row, from an envelope to a photo gallery, joined by one line
 author: yoni
-publish: 2026-12-28 16:00
+publish: 2026-12-28 08:00
 related: photographer-deposits-and-receipts, from-spreadsheets-to-one-system, from-osek-patur-to-osek-murshe
 ---
 

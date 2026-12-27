@@ -3,7 +3,7 @@ title: "Class management software in Israel: how to choose for your chug or stud
 description: "Class management software for chugim and studios in Israel: how to test it as a parent and as a teacher, and seven questions on payments, receipts and forms."
 coverAlt: Soft painted kitchen table with a phone, a cup of tea and a short list with ticks
 author: ruth
-publish: 2026-12-28 20:00
+publish: 2026-12-28 12:00
 related: how-to-start-a-chug, running-a-ballet-studio-on-opalswift, one-tool-for-all-your-admin
 ---
 

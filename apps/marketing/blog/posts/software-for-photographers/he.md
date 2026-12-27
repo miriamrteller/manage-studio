@@ -3,7 +3,7 @@ title: "מערכת ניהול לצלמים: 9 דברים שבודקים לפני
 description: "הצעות מחיר, חוזים, מקדמות, גלריות וקבלות במערכת אחת. תשע בדיקות לבחירת מערכת שעובדת בישראל, ומבחן של 30 דקות."
 coverAlt: שבעה שלבים בשורה, ממעטפה ועד גלריית תמונות, מחוברים בקו אחד
 author: yoni
-publish: 2026-12-28 16:00
+publish: 2026-12-28 08:00
 related: photographer-deposits-and-receipts, from-spreadsheets-to-one-system, from-osek-patur-to-osek-murshe
 ---
 

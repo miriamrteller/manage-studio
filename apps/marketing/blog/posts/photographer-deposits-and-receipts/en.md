@@ -3,7 +3,7 @@ title: "Photographer deposits in Israel: how much to ask, and which receipt to g
 description: "A deposit is a payment, so it needs its own receipt. A worked example for a wedding, what changes for an osek murshe, and what to say about cancelling."
 coverAlt: Two payment cards, a small one and a larger one, each joined to its own receipt
 author: yoni
-publish: 2026-12-28 08:00
+publish: 2026-12-28 16:00
 taxOrLegal: true
 related: from-osek-patur-to-osek-murshe, from-spreadsheets-to-one-system, nothing-should-block-payment
 ---

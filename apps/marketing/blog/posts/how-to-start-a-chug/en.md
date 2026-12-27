@@ -3,7 +3,7 @@ title: "How to start a chug in Israel: from an empty room to a full class"
 description: "Opening a chug, step by step: a small trial, the numbers, registering the business, forms for parents, fees and receipts. With a checklist and sources."
 coverAlt: Soft painted notebook with ticked lines beside a ball, a paintbrush and a small sprig of leaves
 author: ruth
-publish: 2026-12-28 12:00
+publish: 2026-12-28 20:00
 taxOrLegal: true
 related: running-a-ballet-studio-on-opalswift, one-tool-for-all-your-admin, from-osek-patur-to-osek-murshe
 ---

@@ -3,7 +3,7 @@ title: "איך בוחרים תוכנה לניהול חוגים, בערב אחד 
 description: "הרשמה, טפסים, תשלומים ותזכורות לחוגים במקום אחד. איך בודקים מערכת לניהול חוגים כהורים וכמורים, ומה לשאול לפני שבוחרים."
 coverAlt: שולחן מטבח מצויר ברכות, ועליו טלפון, כוס תה ורשימה קצרה עם סימני וי
 author: ruth
-publish: 2026-12-28 20:00
+publish: 2026-12-28 12:00
 related: how-to-start-a-chug, running-a-ballet-studio-on-opalswift, one-tool-for-all-your-admin
 ---
 
