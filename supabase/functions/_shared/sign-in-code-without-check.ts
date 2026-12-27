@@ -95,11 +95,16 @@ export async function sendSignInCodeWithoutCheck(
   // No studio here (or no login on app.<root>): the same answer as a sent email.
   if (!tenantId) return { ok: true };
 
+  // On a studio address every email is counted alike. On app.<root> only logins are
+  // counted, so a limit there is answered like a sent email (it must not say "this
+  // email has a login"): nothing is sent.
+  const limited = (message?: string): SignInCodeResult =>
+    req.subdomain ? { ok: false, code: "rate_limited", status: 429, message } : { ok: true };
   const byEmail = await checkAndIncrementAttempt(service, tenantId, `nocheck:${req.email}`, "email");
-  if (!byEmail.allowed) return { ok: false, code: "rate_limited", status: 429, message: byEmail.message };
+  if (!byEmail.allowed) return limited(byEmail.message);
   if (ip) {
     const byIp = await checkAndIncrementAttempt(service, tenantId, `nocheck-ip:${normaliseContactPoint(ip)}`, "email");
-    if (!byIp.allowed) return { ok: false, code: "rate_limited", status: 429, message: byIp.message };
+    if (!byIp.allowed) return limited(byIp.message);
   }
 
   const data: Record<string, string> = req.subdomain

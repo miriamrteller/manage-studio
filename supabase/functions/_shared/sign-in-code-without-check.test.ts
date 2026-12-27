@@ -76,3 +76,15 @@ Deno.test("bad requests are refused", () => {
     language: null,
   });
 });
+
+Deno.test("app host: a limit answers like a sent email (never says the email has a login)", async () => {
+  const { service, sent } = fakeService({ profiles: [{ tenant_id: STUDIO }], blocked: ["nocheck:"] });
+  assertEquals(await sendSignInCodeWithoutCheck(service, { ...request, subdomain: null }, null), { ok: true });
+  assertEquals(sent.length, 0);
+});
+
+Deno.test("no password route: only a sign-in email, to the login's own inbox", async () => {
+  const { service, sent } = fakeService({ tenant: STUDIO });
+  await sendSignInCodeWithoutCheck(service, request, null);
+  assertEquals(Object.keys(sent[0]).sort(), ["email", "options"]);
+});
