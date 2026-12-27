@@ -25,15 +25,13 @@ const SETTLED_BY: Record<string, string> = {
   '_shared/payments/providers/takbull.ts': '_shared/payments/takbull/process-ipn.ts',
   // OpalSwift's plan (pb_): platform-billing-ipn, processSavedChargeIpn.
   '_shared/payments/takbull/platform-billing-charge.ts': '_shared/payments/takbull/platform-billing.ts',
+  // Set-up bought later (sp_), help with one part (hp_), the ₪99 offer (so_): platform-billing-ipn,
+  // processSetupChargeIpn.
+  '_shared/payments/takbull/platform-setup-offer.ts': '_shared/payments/takbull/platform-setup-offer.ts',
 };
 
-/**
- * Known gaps, listed rather than hidden. Set-up bought later (sp_), help with one part (hp_) and the
- * ₪99 set-up offer (so_) stay pending when the answer is unclear, and no notice handler settles
- * them yet. Set-up is off sale (SETUP_FOR_SALE = false) and the offer goes only by private email.
- * Remove the entry when a handler settles them.
- */
-const KNOWN_GAPS = new Set(['_shared/payments/takbull/platform-setup-offer.ts']);
+/** Known gaps, listed rather than hidden: a ChargeToken caller whose unclear charges nothing settles yet. */
+const KNOWN_GAPS = new Set<string>([]);
 
 function files(dir: string): string[] {
   return readdirSync(dir).flatMap((name) => {
