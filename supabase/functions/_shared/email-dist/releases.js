@@ -130,6 +130,9 @@ export const RELEASES = [
     // doesn't know are kept under the studio's own names and shown on the client's page. Nothing
     // studios rely on changes: "Leave out" still leaves a column out.
     { id: 'own_columns', liveOn: '2026-12-27' },
+    // Undo a client import, and "Separate them again" for a sheet row that joined a client the
+    // studio had (owner, 24 Dec 2026, Magic import plan). Nothing studios rely on changes.
+    { id: 'client_import_undo', liveOn: '2026-12-27' },
 ];
 /** OpalSwift's own studio always gets new features early (owner, 16 Dec 2026). */
 export const ALWAYS_EARLY_SUBDOMAINS = new Set(['hq']);
