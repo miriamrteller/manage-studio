@@ -6881,10 +6881,6 @@
       "classes_of": "{{name}}'s classes:",
       "form_unsigned": "form not signed yet",
       "parent": "Parent: {{name}}",
-      "card_none": "{{name}} has no class card in use.",
-      "card_of": "{{name}}'s class cards:",
-      "card_left": "{{card}}: {{left}} of {{total}} classes left",
-      "card_until": "until {{date}}",
       "next_on": "{{name}}'s next booking is {{what}}, on {{when}}.",
       "next_on_plain": "{{name}}'s next booking is on {{when}}.",
       "next_none": "{{name}} has nothing booked ahead.",
@@ -6905,7 +6901,11 @@
       "quotes_one": "One quote is waiting for an answer:",
       "quotes_other": "{{count}} quotes are waiting for an answer:",
       "quote_sent": "sent on {{date}}",
-      "open_quotes": "Open Quotes"
+      "open_quotes": "Open Quotes",
+      "class_card_none": "{{name}} has no class card in use.",
+      "class_card_of": "{{name}}'s class cards:",
+      "class_card_left": "{{card}}: {{left}} of {{total}} classes left",
+      "class_card_until": "until {{date}}"
     }
   },
   "client_actions": {
@@ -7356,7 +7356,7 @@
       },
       "ask_about_classes_bookings": {
         "title": "Ask OpalSwift about classes, bookings and projects",
-        "body": "With “Ask about your studio’s records” on, you can also ask “Who’s in Tuesday ballet?”, “How many classes are left on Maya’s card?”, “Who’s booked tomorrow?” or “Which quotes are waiting?”."
+        "body": "You can now also ask about classes, bookings and projects: “Who’s booked tomorrow?” or “How many classes are left on Maya’s card?”."
       }
     }
   },

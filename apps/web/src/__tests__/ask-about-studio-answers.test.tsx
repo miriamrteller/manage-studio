@@ -70,6 +70,7 @@ vi.mock('@/features/assistant/askAboutStudio', () => ({
     isError: false,
   }),
   useBookingRows: () => ({ data: BOOKINGS, isError: false }),
+  useLookupDay: () => (iso: string) => iso.slice(0, 10),
 }));
 vi.mock('@/features/attendance/service', () => ({ lastSessionDate: () => '2026-12-22' }));
 vi.mock('@/features/students/hooks/useStudentDetail', () => ({
@@ -205,7 +206,7 @@ describe('LookupAnswer', () => {
 
     it('class cards in use: classes left', () => {
       show({ kind: 'class_card', person: 1, period: 'this_month' }, maya);
-      expect(screen.getByText(/assistant\.studio\.card_left/).textContent).toContain('"left":3');
+      expect(screen.getByText(/assistant\.studio\.class_card_left/).textContent).toContain('"left":3');
       expect(screen.queryByText(/Old card/)).toBeNull();
     });
 

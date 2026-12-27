@@ -6,6 +6,8 @@ import { useHasFeature } from '@/hooks/useHasFeature';
 import { useTenant } from '@/hooks/useTenant';
 import { queryKeys } from '@/lib/queryKeys';
 import { supabase } from '@/lib/supabase';
+import { useTranslation } from 'react-i18next';
+import { formatDate, localeFor } from '@shared/format';
 import { useIsReleased } from '@/features/whats-new/useEarlyFeatures';
 import { PaymentsLogService } from '@/features/finance-admin/services/paymentsLogService';
 import { getJerusalemMonthRange, getJerusalemPreviousMonthRange } from '@/features/finance-admin/lib/periods';
@@ -203,4 +205,10 @@ export function useBookingRows(personId?: string) {
     enabled: !!tenant?.id,
     queryFn: () => AppointmentsService.list(tenant as never, personId),
   });
+}
+
+/** A date as the asker reads it ("24 Dec 2026"). */
+export function useLookupDay() {
+  const { i18n } = useTranslation();
+  return (iso: string) => formatDate(iso, localeFor(i18n.language));
 }

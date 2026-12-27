@@ -4,7 +4,7 @@ import { Link } from 'react-router-dom';
 import { formatCurrency, formatDate, localeFor } from '@shared/format';
 import { currencyOf } from '@shared/currency';
 import { owedTotalMinor } from '@shared/owed';
-import { lookupPeriodRange, matchClasses, PERSON_LOOKUPS, type PersonRef, type StudioLookup } from '@shared/studioLookups';
+import { lookupPeriodRange, PERSON_LOOKUPS, type PersonRef, type StudioLookup } from '@shared/studioLookups';
 import { studioDate, studioTimeOfDay } from '@shared/studioTime';
 import { Button } from '@/components/ui/button';
 import { useTenant } from '@/hooks/useTenant';
@@ -12,8 +12,8 @@ import { useFinanceSummary } from '@/features/finance-admin/hooks/useFinanceSumm
 import { useOwed } from '@/features/finance-admin/hooks/useOwed';
 import { personPagePath } from '@/features/people/lib/personPagePath';
 import { AskForPaymentDialog } from '@/features/ask-payment/AskForPaymentDialog';
-import { lastSessionDate } from '@/features/attendance/service';
-import { useStudentDetail } from '@/features/students/hooks/useStudentDetail';
+import { ClassCardLeft, ClassRegisterAnswer, PersonClasses } from '@/features/classes/components/ClassLookupAnswers';
+import { FromRecords, GoTo, Loading } from './lookupParts';
 import { useJobs } from '@/features/jobs/hooks/useJobs';
 import { useGalleryLastSent } from '@/features/jobs/hooks/useSendShootGallery';
 import { JobStatusBadge } from '@/features/jobs/components/JobStatusBadge';
@@ -22,12 +22,9 @@ import type { AppointmentRow } from '@/features/scheduling/appointmentsService';
 import {
   incomeRange,
   useBookingRows,
-  useClassRegisterOn,
   useLastPayment,
+  useLookupDay,
   usePeopleBasics,
-  usePersonCards,
-  useStudioClassList,
-  type StudioClassRow,
 } from './askAboutStudio';
 
 /** How many owing clients the answer names before "and N more". */
@@ -69,20 +66,6 @@ export function LookupAnswer({
   else body = <Income lookup={lookup} onLeave={onLeave} />;
 
   return <div className="space-y-2 rounded-lg bg-gray-50 p-2 text-sm">{body}</div>;
-}
-
-function Loading({ failed }: { failed: boolean }) {
-  const { t } = useTranslation();
-  return failed ? (
-    <p role="alert" className="text-red-700">{t('assistant.studio.failed')}</p>
-  ) : (
-    <p className="text-gray-600">{t('assistant.studio.loading')}</p>
-  );
-}
-
-function FromRecords() {
-  const { t } = useTranslation();
-  return <p className="text-xs text-gray-600">{t('assistant.studio.from_records')}</p>;
 }
 
 /** Two or more clients match the name: ask politely which one (owner rule, 24 Dec 2026). */
@@ -243,140 +226,6 @@ function Contact({ personId, onLeave }: { personId: string; onLeave: () => void 
   );
 }
 
-function GoTo({ to, label, onLeave }: { to: string; label: string; onLeave: () => void }) {
-  return (
-    <Link to={to} onClick={onLeave} className="text-primary underline underline-offset-2">
-      {label}
-    </Link>
-  );
-}
-
-function useDay() {
-  const { i18n } = useTranslation();
-  return (iso: string) => formatDate(iso, localeFor(i18n.language));
-}
-
-/** "Who's in Tuesday ballet?": the class list from the register, and the last session's marks. */
-function ClassRegisterAnswer({ about, onLeave }: { about: string; onLeave: () => void }) {
-  const { t } = useTranslation();
-  const classes = useStudioClassList(true);
-  const matched = classes.data ? matchClasses(about, classes.data) : [];
-  const [picked, setPicked] = useState<string | null>(null);
-  if (!classes.data) return <Loading failed={classes.isError} />;
-  if (classes.data.length === 0) return <p dir="auto">{t('assistant.studio.class_no_classes')}</p>;
-  const chosen = picked ?? (matched.length === 1 ? matched[0] : null);
-  const cls = chosen ? classes.data.find((c) => c.id === chosen) : null;
-  if (cls) return <ClassRegisterOf cls={cls} onLeave={onLeave} />;
-  // More than one fits, or none: ask politely which one, from the ones that fit (or all).
-  const options = matched.length > 1 ? classes.data.filter((c) => matched.includes(c.id)) : classes.data;
-  return (
-    <div className="space-y-2">
-      <p dir="auto">{t('assistant.studio.class_which')}</p>
-      <div className="flex flex-col gap-1">
-        {options.map((c) => (
-          <Button key={c.id} type="button" size="sm" variant="outline" className="justify-start" onClick={() => setPicked(c.id)}>
-            <span dir="auto">{c.name}</span>
-          </Button>
-        ))}
-      </div>
-    </div>
-  );
-}
-
-function ClassRegisterOf({ cls, onLeave }: { cls: StudioClassRow; onLeave: () => void }) {
-  const { t } = useTranslation();
-  const day = useDay();
-  const date = lastSessionDate(cls.day_of_week);
-  const register = useClassRegisterOn(cls.id, date);
-  if (!register.data) return <Loading failed={register.isError} />;
-  const enrolled = register.data.students.filter((s) => s.enrolled);
-  const marked = register.data.runs && register.data.students.some((s) => s.attended !== null);
-  const mark = (attended: boolean | null) =>
-    attended === true ? t('assistant.studio.class_came') : attended === false ? t('assistant.studio.class_missed') : t('assistant.studio.class_unmarked');
-  return (
-    <div className="space-y-2">
-      <p dir="auto">
-        {enrolled.length === 0
-          ? t('assistant.studio.class_empty', { name: cls.name })
-          : t('assistant.studio.class_in', { count: enrolled.length, name: cls.name })}
-      </p>
-      {marked && <p dir="auto" className="text-xs text-gray-600">{t('assistant.studio.class_last', { date: day(date) })}</p>}
-      {enrolled.length > 0 && (
-        <ul className="space-y-1">
-          {enrolled.map((s) => (
-            <li key={s.person_id} className="flex justify-between gap-2 rounded border bg-white px-2 py-1" dir="auto">
-              <GoTo to={personPagePath(s.person_id)} label={s.name} onLeave={onLeave} />
-              {marked && <span className="text-xs text-gray-600">{mark(s.attended)}</span>}
-            </li>
-          ))}
-        </ul>
-      )}
-      <GoTo to="/admin/classes" label={t('assistant.studio.open_classes')} onLeave={onLeave} />
-      <FromRecords />
-    </div>
-  );
-}
-
-/** A client's classes, a form still to sign, and their parent: as the client's page shows them. */
-function PersonClasses({ personId, onLeave }: { personId: string; onLeave: () => void }) {
-  const { t } = useTranslation();
-  const detail = useStudentDetail(personId);
-  if (detail.isLoading || !detail.person) return <Loading failed={!!detail.error} />;
-  const classIds = new Set(detail.offerings.filter((o) => o.offering_type === 'class').map((o) => o.id));
-  const classes = detail.enrolments.filter((e) => classIds.has(e.offering_id) && e.status !== 'cancelled' && e.status !== 'completed');
-  const name = detail.person.name;
-  return (
-    <div className="space-y-2">
-      <p dir="auto">
-        {classes.length === 0 ? t('assistant.studio.classes_none', { name }) : t('assistant.studio.classes_of', { name })}
-      </p>
-      {classes.length > 0 && (
-        <ul className="space-y-1">
-          {classes.map((e) => (
-            <li key={e.id} className="flex justify-between gap-2 rounded border bg-white px-2 py-1" dir="auto">
-              <span>{e.className ?? '—'}</span>
-              {e.status === 'pending_waiver' && <span className="text-xs text-gray-600">{t('assistant.studio.form_unsigned')}</span>}
-            </li>
-          ))}
-        </ul>
-      )}
-      {detail.guardian && detail.guardian.id !== personId && (
-        <p dir="auto">{t('assistant.studio.parent', { name: detail.guardian.name })}</p>
-      )}
-      <GoTo to={personPagePath(personId)} label={t('assistant.studio.open_person', { name })} onLeave={onLeave} />
-      <FromRecords />
-    </div>
-  );
-}
-
-/** A client's class cards: classes left and until when, as their page shows them. */
-function ClassCardLeft({ personId, onLeave }: { personId: string; onLeave: () => void }) {
-  const { t } = useTranslation();
-  const day = useDay();
-  const people = usePeopleBasics([personId]);
-  const cards = usePersonCards(personId);
-  const person = people.data?.[0];
-  if (!person || !cards.data) return <Loading failed={people.isError || cards.isError} />;
-  const live = cards.data.filter((c) => c.status === 'active');
-  return (
-    <div className="space-y-2">
-      <p dir="auto">{live.length === 0 ? t('assistant.studio.card_none', { name: person.name }) : t('assistant.studio.card_of', { name: person.name })}</p>
-      {live.length > 0 && (
-        <ul className="space-y-1">
-          {live.map((c) => (
-            <li key={c.id} className="rounded border bg-white px-2 py-1" dir="auto">
-              {t('assistant.studio.card_left', { card: c.name, left: c.classes_left, total: c.class_count })}
-              {c.valid_until && <span className="text-xs text-gray-600"> · {t('assistant.studio.card_until', { date: day(c.valid_until) })}</span>}
-            </li>
-          ))}
-        </ul>
-      )}
-      <GoTo to={personPagePath(personId)} label={t('assistant.studio.open_person', { name: person.name })} onLeave={onLeave} />
-      <FromRecords />
-    </div>
-  );
-}
-
 const isLive = (row: AppointmentRow) => row.status !== 'cancelled';
 
 function bookingWhen(row: AppointmentRow, day: (iso: string) => string) {
@@ -387,7 +236,7 @@ function bookingWhen(row: AppointmentRow, day: (iso: string) => string) {
 /** A client's next booking (appointment or project), from their bookings. */
 function NextBooking({ personId, onLeave }: { personId: string; onLeave: () => void }) {
   const { t } = useTranslation();
-  const day = useDay();
+  const day = useLookupDay();
   const people = usePeopleBasics([personId]);
   const rows = useBookingRows(personId);
   const person = people.data?.[0];
@@ -414,7 +263,7 @@ function NextBooking({ personId, onLeave }: { personId: string; onLeave: () => v
 /** Who's booked in a period, or who missed (no-show), from the Diary's own list. */
 function Booked({ lookup, onLeave }: { lookup: StudioLookup; onLeave: () => void }) {
   const { t } = useTranslation();
-  const day = useDay();
+  const day = useLookupDay();
   const rows = useBookingRows();
   if (!rows.data) return <Loading failed={rows.isError} />;
   const { startDate, endDate } = lookupPeriodRange(lookup.period);
@@ -458,7 +307,7 @@ function Booked({ lookup, onLeave }: { lookup: StudioLookup; onLeave: () => void
 /** A client's projects: when, where they stand, and whether the gallery was sent. */
 function PersonProjects({ personId, onLeave }: { personId: string; onLeave: () => void }) {
   const { t } = useTranslation();
-  const day = useDay();
+  const day = useLookupDay();
   const people = usePeopleBasics([personId]);
   const { jobs, isLoading, error } = useJobs();
   const mine = jobs.filter((j) => j.person_id === personId && j.job_status !== 'cancelled');
@@ -497,7 +346,7 @@ function PersonProjects({ personId, onLeave }: { personId: string; onLeave: () =
 /** Quotes sent and still waiting for the client's answer, from the Quotes list. */
 function QuotesWaiting({ onLeave }: { onLeave: () => void }) {
   const { t, i18n } = useTranslation();
-  const day = useDay();
+  const day = useLookupDay();
   const quotes = useQuoteList();
   if (!quotes.data) return <Loading failed={quotes.isError} />;
   const waiting = quotes.data.filter((q) => q.status === 'sent');
