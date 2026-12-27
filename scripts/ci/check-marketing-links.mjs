@@ -23,7 +23,8 @@ const files = [];
 (function walk(dir) {
   for (const name of readdirSync(dir)) {
     const p = join(dir, name);
-    if (statSync(p).isDirectory()) walk(p);
+    // try/: the "Try it" example studios, the app's own build (apps/marketing/scripts/build-try.mjs).
+    if (statSync(p).isDirectory()) { if (!(dir === root && name === 'try')) walk(p); }
     else files.push(p);
   }
 })(root);

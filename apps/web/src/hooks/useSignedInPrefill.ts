@@ -12,7 +12,8 @@ export interface SignedInPrefill {
 
 /**
  * What OpalSwift already knows about the signed-in visitor, to pre-fill forms:
- * name and email from their profile, and a phone from get_my_last_signer_details
+ * name (get_my_profile reads it from their own people record) and email from
+ * their profile, and a phone from get_my_last_signer_details
  * (their last signed form, or their own stored contact_preferences number). The
  * RPC only reads the caller's own records. Empty strings when signed out or
  * unknown; never throws, so a form never waits on it.

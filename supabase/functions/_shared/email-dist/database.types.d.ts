@@ -9147,23 +9147,18 @@ export type Database = {
             get_my_profile: {
                 Args: never;
                 Returns: {
-                    country: string | null;
+                    country: string;
                     created_at: string;
-                    email: string | null;
+                    email: string;
+                    full_name: string;
                     id: string;
                     is_platform_support: boolean;
-                    language: string | null;
-                    person_id: string | null;
+                    language: string;
+                    person_id: string;
                     role: string[];
-                    tenant_id: string | null;
+                    tenant_id: string;
                     updated_at: string;
                 }[];
-                SetofOptions: {
-                    from: "*";
-                    to: "user_profiles";
-                    isOneToOne: false;
-                    isSetofReturn: true;
-                };
             };
             get_my_shop_orders: {
                 Args: never;

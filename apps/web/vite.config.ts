@@ -53,11 +53,20 @@ function denoNpmImportMap() {
  * so the production bundle is unchanged.
  */
 const DEMO_MODE = process.env.VITE_DEMO_MODE === 'true';
-/** Which demo studio to build: the photographer (default) or VITE_DEMO_STUDIO=ballet. */
-const DEMO_STUDIO = process.env.VITE_DEMO_STUDIO === 'ballet' ? 'ballet' : 'photographer';
+/** Which demo studio to build: the photographer (default), VITE_DEMO_STUDIO=ballet or =appointments. */
+const DEMO_STUDIO = ['ballet', 'appointments'].includes(process.env.VITE_DEMO_STUDIO ?? '')
+  ? (process.env.VITE_DEMO_STUDIO as 'ballet' | 'appointments')
+  : 'photographer';
+/** Where each demo studio is built. */
+const DEMO_OUT_DIRS: Record<string, string> = {
+  photographer: 'dist-demo',
+  ballet: 'dist-demo-ballet',
+  appointments: 'dist-demo-appointments',
+};
 const DEMO_TITLES: Record<string, string> = {
   photographer: 'Lumen &amp; Light Photography (demo)',
-  ballet: 'Creative Ballet Academy (demo)',
+  ballet: 'Pirouette Dance Studio (demo)',
+  appointments: 'Willow Skin &amp; Beauty (demo)',
 };
 
 function demoMode() {
@@ -67,8 +76,11 @@ function demoMode() {
     [path.join(src, 'lib/resolveTenantSubdomain.ts')]: path.join(src, 'demo/resolveTenantSubdomain.ts'),
   };
   const routerShim = path.join(src, 'demo/reactRouterDom.ts');
-  // The ballet demo swaps the sample data module; the demo code itself is shared.
-  const balletSeed = path.join(src, 'demo/ballet/seed.ts');
+  // The ballet and appointments demos swap the sample data module; the demo code itself is shared.
+  const studioSeeds: Record<string, string> = {
+    ballet: path.join(src, 'demo/ballet/seed.ts'),
+    appointments: path.join(src, 'demo/appointments/seed.ts'),
+  };
   const stripeStub = path.join(src, 'demo/stripeStub.ts');
   return {
     name: 'demo-mode',
@@ -83,12 +95,12 @@ function demoMode() {
       // Stripe.js loads from js.stripe.com; the demo makes no external requests.
       if (source === '@stripe/stripe-js') return stripeStub;
       if (
-        DEMO_STUDIO === 'ballet' &&
+        studioSeeds[DEMO_STUDIO] &&
         source === './seed' &&
         importer &&
         path.dirname(importer) === path.join(src, 'demo')
       ) {
-        return balletSeed;
+        return studioSeeds[DEMO_STUDIO];
       }
       if (!importer || !/(^|\/)(supabase|resolveTenantSubdomain)$/.test(source)) return null;
       const resolved = await this.resolve(source, importer, { ...options, skipSelf: true });
@@ -206,7 +218,7 @@ export default defineConfig({
     // SPEC §7 — do not ship source maps to production clients. With Sentry upload
     // configured, maps are built hidden and deleted after upload (sentryUpload()).
     sourcemap: SENTRY_UPLOAD ? 'hidden' : false,
-    ...(DEMO_MODE ? { outDir: DEMO_STUDIO === 'ballet' ? 'dist-demo-ballet' : 'dist-demo' } : {}),
+    ...(DEMO_MODE ? { outDir: DEMO_OUT_DIRS[DEMO_STUDIO] } : {}),
     rollupOptions: {
       output: {
         // Vendor chunks only for libraries every page needs. Libraries used by a
