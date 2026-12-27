@@ -7087,10 +7087,12 @@ export type Database = {
                     accepts_bit: boolean;
                     accepts_cash: boolean;
                     accepts_cheque: boolean;
+                    accepts_paypal: boolean;
                     bank_details: string | null;
                     bit_phone: string | null;
                     cash_instructions: string | null;
                     cheque_instructions: string | null;
+                    paypal_me: string | null;
                     tenant_id: string;
                     updated_at: string;
                 };
@@ -7099,10 +7101,12 @@ export type Database = {
                     accepts_bit?: boolean;
                     accepts_cash?: boolean;
                     accepts_cheque?: boolean;
+                    accepts_paypal?: boolean;
                     bank_details?: string | null;
                     bit_phone?: string | null;
                     cash_instructions?: string | null;
                     cheque_instructions?: string | null;
+                    paypal_me?: string | null;
                     tenant_id: string;
                     updated_at?: string;
                 };
@@ -7111,10 +7115,12 @@ export type Database = {
                     accepts_bit?: boolean;
                     accepts_cash?: boolean;
                     accepts_cheque?: boolean;
+                    accepts_paypal?: boolean;
                     bank_details?: string | null;
                     bit_phone?: string | null;
                     cash_instructions?: string | null;
                     cheque_instructions?: string | null;
+                    paypal_me?: string | null;
                     tenant_id?: string;
                     updated_at?: string;
                 };

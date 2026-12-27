@@ -139,7 +139,7 @@ Thank you for your order: 1 photo, ₪120 in total.
 You can pay the studio:
 Bit: 050-0000000
 
-Choose how you'll pay on the payment page. For Bit or bank transfer, send a screenshot of your payment there:
+Choose how you'll pay on the payment page. For Bit, PayPal or bank transfer, send a screenshot of your payment there:
 https://x.test/pay
 
 When the studio has your payment, they prepare your photos and email you a download link.
@@ -153,7 +153,7 @@ When the studio has your payment, they prepare your photos and email you a downl
 אפשר לשלם לסטודיו:
 Bit: 050-0000000
 
-בוחרים איך לשלם בעמוד התשלום. בביט או בהעברה בנקאית, שולחים שם צילום מסך של התשלום:
+בוחרים איך לשלם בעמוד התשלום. בביט, ב-PayPal או בהעברה בנקאית, שולחים שם צילום מסך של התשלום:
 https://x.test/pay
 
 כשהסטודיו יקבל את התשלום, הוא יכין את התמונות וישלח לך במייל קישור להורדה.
@@ -195,7 +195,7 @@ Thank you for your order: 3 photos, ₪120 in total.
 You can pay the studio:
 Bit: 050-0000000
 
-Choose how you'll pay on the payment page. For Bit or bank transfer, send a screenshot of your payment there:
+Choose how you'll pay on the payment page. For Bit, PayPal or bank transfer, send a screenshot of your payment there:
 https://x.test/pay
 
 When the studio has your payment, they prepare your photos and email you a download link.
@@ -209,7 +209,7 @@ When the studio has your payment, they prepare your photos and email you a downl
 אפשר לשלם לסטודיו:
 Bit: 050-0000000
 
-בוחרים איך לשלם בעמוד התשלום. בביט או בהעברה בנקאית, שולחים שם צילום מסך של התשלום:
+בוחרים איך לשלם בעמוד התשלום. בביט, ב-PayPal או בהעברה בנקאית, שולחים שם צילום מסך של התשלום:
 https://x.test/pay
 
 כשהסטודיו יקבל את התשלום, הוא יכין את התמונות וישלח לך במייל קישור להורדה.
@@ -218,7 +218,7 @@ https://x.test/pay
 [subject]
 A small reminder from Studio Ray: your photo order payment screenshot
 [body]
-Thank you for your order (1 photo, ₪120). If you've paid by Bit or bank transfer, could you send us a screenshot of the payment? It helps the studio match it to you.
+Thank you for your order (1 photo, ₪120). If you've paid by Bit, PayPal or bank transfer, could you send us a screenshot of the payment? It helps the studio match it to you.
 
 If you haven't paid yet, here's how to pay the studio:
 Bit: 050-0000000
@@ -232,7 +232,7 @@ Already sent it, or paid another way? Thank you, and please ignore this email. I
 [subject]
 תזכורת קטנה מStudio Ray: צילום מסך של התשלום על התמונות
 [body]
-תודה על ההזמנה (תמונה אחת, ₪120). אם שילמתם בביט או בהעברה בנקאית, נשמח לקבל צילום מסך של התשלום. כך הסטודיו יוכל לשייך אותו אליכם.
+תודה על ההזמנה (תמונה אחת, ₪120). אם שילמתם בביט, ב-PayPal או בהעברה בנקאית, נשמח לקבל צילום מסך של התשלום. כך הסטודיו יוכל לשייך אותו אליכם.
 
 אם עוד לא שילמתם, ככה משלמים לסטודיו:
 Bit: 050-0000000
@@ -246,7 +246,7 @@ https://x.test/pay
 [subject]
 A small reminder from Studio Ray: your photo order payment screenshot
 [body]
-Thank you for your order (1 photo, ₪120). If you've paid by Bit or bank transfer, could you send us a screenshot of the payment? It helps the studio match it to you.
+Thank you for your order (1 photo, ₪120). If you've paid by Bit, PayPal or bank transfer, could you send us a screenshot of the payment? It helps the studio match it to you.
 
 If you haven't paid yet, here's how to pay the studio:
 Bit: 050-0000000
@@ -260,7 +260,7 @@ Already sent it, or paid another way? Thank you, and please ignore this email. I
 [subject]
 תזכורת קטנה מStudio Ray: צילום מסך של התשלום על התמונות
 [body]
-תודה על ההזמנה (תמונה אחת, ₪120). אם שילמתם בביט או בהעברה בנקאית, נשמח לקבל צילום מסך של התשלום. כך הסטודיו יוכל לשייך אותו אליכם.
+תודה על ההזמנה (תמונה אחת, ₪120). אם שילמתם בביט, ב-PayPal או בהעברה בנקאית, נשמח לקבל צילום מסך של התשלום. כך הסטודיו יוכל לשייך אותו אליכם.
 
 אם עוד לא שילמתם, ככה משלמים לסטודיו:
 Bit: 050-0000000
@@ -274,7 +274,7 @@ https://x.test/pay
 [subject]
 A small reminder from Studio Ray: your photo order payment screenshot
 [body]
-Thank you for your order (3 photos, ₪120). If you've paid by Bit or bank transfer, could you send us a screenshot of the payment? It helps the studio match it to you.
+Thank you for your order (3 photos, ₪120). If you've paid by Bit, PayPal or bank transfer, could you send us a screenshot of the payment? It helps the studio match it to you.
 
 If you haven't paid yet, here's how to pay the studio:
 Bit: 050-0000000
@@ -288,7 +288,7 @@ Already sent it, or paid another way? Thank you, and please ignore this email. I
 [subject]
 תזכורת קטנה מStudio Ray: צילום מסך של התשלום על התמונות
 [body]
-תודה על ההזמנה (3 תמונות, ₪120). אם שילמתם בביט או בהעברה בנקאית, נשמח לקבל צילום מסך של התשלום. כך הסטודיו יוכל לשייך אותו אליכם.
+תודה על ההזמנה (3 תמונות, ₪120). אם שילמתם בביט, ב-PayPal או בהעברה בנקאית, נשמח לקבל צילום מסך של התשלום. כך הסטודיו יוכל לשייך אותו אליכם.
 
 אם עוד לא שילמתם, ככה משלמים לסטודיו:
 Bit: 050-0000000
@@ -302,7 +302,7 @@ https://x.test/pay
 [subject]
 A small reminder from Studio Ray: your photo order payment screenshot
 [body]
-Thank you for your order (3 photos, ₪120). If you've paid by Bit or bank transfer, could you send us a screenshot of the payment? It helps the studio match it to you.
+Thank you for your order (3 photos, ₪120). If you've paid by Bit, PayPal or bank transfer, could you send us a screenshot of the payment? It helps the studio match it to you.
 
 If you haven't paid yet, here's how to pay the studio:
 Bit: 050-0000000
@@ -316,7 +316,7 @@ Already sent it, or paid another way? Thank you, and please ignore this email. I
 [subject]
 תזכורת קטנה מStudio Ray: צילום מסך של התשלום על התמונות
 [body]
-תודה על ההזמנה (3 תמונות, ₪120). אם שילמתם בביט או בהעברה בנקאית, נשמח לקבל צילום מסך של התשלום. כך הסטודיו יוכל לשייך אותו אליכם.
+תודה על ההזמנה (3 תמונות, ₪120). אם שילמתם בביט, ב-PayPal או בהעברה בנקאית, נשמח לקבל צילום מסך של התשלום. כך הסטודיו יוכל לשייך אותו אליכם.
 
 אם עוד לא שילמתם, ככה משלמים לסטודיו:
 Bit: 050-0000000
@@ -1316,7 +1316,7 @@ https://x.test/proofs
 [subject]
 A small reminder from Studio Ray: your payment screenshot
 [body]
-A small reminder about your payment (Ballet). If you've paid by Bit or bank transfer, could you send us a screenshot of the payment? It helps the studio match it to you.
+A small reminder about your payment (Ballet). If you've paid by Bit, PayPal or bank transfer, could you send us a screenshot of the payment? It helps the studio match it to you.
 
 If you haven't paid yet, here's how to pay the studio:
 Bit: 050-0000000
@@ -1330,7 +1330,7 @@ Already sent it, or paid another way? Thank you, and please ignore this email. I
 [subject]
 תזכורת קטנה מStudio Ray: צילום מסך של התשלום
 [body]
-תזכורת קטנה לגבי התשלום (Ballet). אם שילמתם בביט או בהעברה בנקאית, נשמח לקבל צילום מסך של התשלום. כך הסטודיו יוכל לשייך אותו אליכם.
+תזכורת קטנה לגבי התשלום (Ballet). אם שילמתם בביט, ב-PayPal או בהעברה בנקאית, נשמח לקבל צילום מסך של התשלום. כך הסטודיו יוכל לשייך אותו אליכם.
 
 אם עוד לא שילמתם, ככה משלמים לסטודיו:
 Bit: 050-0000000
@@ -1344,7 +1344,7 @@ https://x.test/pay
 [subject]
 A small reminder from Studio Ray: your payment screenshot
 [body]
-A small reminder about your payment (Ballet, ₪90). If you've paid by Bit or bank transfer, could you send us a screenshot of the payment? It helps the studio match it to you.
+A small reminder about your payment (Ballet, ₪90). If you've paid by Bit, PayPal or bank transfer, could you send us a screenshot of the payment? It helps the studio match it to you.
 
 If you haven't paid yet, here's how to pay the studio:
 Bit: 050-0000000
@@ -1358,7 +1358,7 @@ Already sent it, or paid another way? Thank you, and please ignore this email. I
 [subject]
 תזכורת קטנה מStudio Ray: צילום מסך של התשלום
 [body]
-תזכורת קטנה לגבי התשלום (Ballet, ₪90). אם שילמתם בביט או בהעברה בנקאית, נשמח לקבל צילום מסך של התשלום. כך הסטודיו יוכל לשייך אותו אליכם.
+תזכורת קטנה לגבי התשלום (Ballet, ₪90). אם שילמתם בביט, ב-PayPal או בהעברה בנקאית, נשמח לקבל צילום מסך של התשלום. כך הסטודיו יוכל לשייך אותו אליכם.
 
 אם עוד לא שילמתם, ככה משלמים לסטודיו:
 Bit: 050-0000000
@@ -4501,8 +4501,8 @@ hello@opalswift.com
 [21]
 {
   "message": {
-    "en": "A small reminder about your payment. If you've paid by Bit or bank transfer, could you send us a screenshot of the payment? It helps the studio match it to you.",
-    "he": "תזכורת קטנה לגבי התשלום. אם שילמתם בביט או בהעברה בנקאית, נשמח לקבל צילום מסך של התשלום. כך הסטודיו יוכל לשייך אותו אליכם."
+    "en": "A small reminder about your payment. If you've paid by Bit, PayPal or bank transfer, could you send us a screenshot of the payment? It helps the studio match it to you.",
+    "he": "תזכורת קטנה לגבי התשלום. אם שילמתם בביט, ב-PayPal או בהעברה בנקאית, נשמח לקבל צילום מסך של התשלום. כך הסטודיו יוכל לשייך אותו אליכם."
   },
   "signoff": {
     "en": "",
@@ -4855,8 +4855,8 @@ hello@opalswift.com
 [21]
 {
   "message": {
-    "en": "A small reminder about your payment. If you've paid by Bit or bank transfer, could you send us a screenshot of the payment? It helps the studio match it to you.",
-    "he": "תזכורת קטנה לגבי התשלום. אם שילמתם בביט או בהעברה בנקאית, נשמח לקבל צילום מסך של התשלום. כך הסטודיו יוכל לשייך אותו אליכם."
+    "en": "A small reminder about your payment. If you've paid by Bit, PayPal or bank transfer, could you send us a screenshot of the payment? It helps the studio match it to you.",
+    "he": "תזכורת קטנה לגבי התשלום. אם שילמתם בביט, ב-PayPal או בהעברה בנקאית, נשמח לקבל צילום מסך של התשלום. כך הסטודיו יוכל לשייך אותו אליכם."
   },
   "signoff": {
     "en": "",
