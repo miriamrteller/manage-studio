@@ -68,7 +68,6 @@ export function YourColumnsSettings() {
               value={mine.name}
               maxLength={OWN_LABEL_MAX}
               onChange={(e) => setPending({ ...mine, name: e.target.value })}
-              autoFocus
             />
             <Button type="submit" size="sm" variant="primary" disabled={run.isPending || !mine.name.trim()}>
               {t('common.save')}

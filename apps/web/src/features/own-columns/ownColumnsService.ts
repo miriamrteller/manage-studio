@@ -79,7 +79,7 @@ export const OwnColumnsService = {
   },
 
   /** "Use the sheet's": the waiting value replaces the client's. */
-  async useDifference(tenantId: string, personId: string, difference: OwnValueDifference): Promise<void> {
+  async takeDifference(tenantId: string, personId: string, difference: OwnValueDifference): Promise<void> {
     const { error } = await supabase.from('client_own_values').upsert(
       {
         person_id: personId,

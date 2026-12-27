@@ -45,7 +45,7 @@ export function OwnColumnsSection({ personId }: { personId: string }) {
   const choose = useMutation({
     mutationFn: ({ difference, useSheet }: { difference: OwnValueDifference; useSheet: boolean }) =>
       useSheet
-        ? OwnColumnsService.useDifference(tenant!.id, personId, difference)
+        ? OwnColumnsService.takeDifference(tenant!.id, personId, difference)
         : OwnColumnsService.dropDifference(difference.id),
     onSuccess: refresh,
   });

@@ -7318,7 +7318,7 @@
       },
       "own_columns": {
         "title": "Your own columns",
-        "body": "When you import a client sheet, columns we have no place for are kept under your own names and shown on each client's page. Rename, hide, join or delete them in Settings > Your columns."
+        "body": "Columns from your client sheets that we have no place for are kept under your own names, on each client's page. Manage them in Settings > Your columns."
       }
     }
   },

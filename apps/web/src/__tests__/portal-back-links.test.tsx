@@ -260,7 +260,7 @@ describe('menu per vertical', () => {
       ...bookings,
       '/admin/shop/studio',
       ...finance,
-      ...settingsTabs, '/admin/settings/waivers', '/admin/settings/bundled-payments',
+      ...settingsTabs, '/admin/settings/your-columns', '/admin/settings/waivers', '/admin/settings/bundled-payments',
     ]);
   });
 
@@ -273,7 +273,7 @@ describe('menu per vertical', () => {
       ...bookings,
       '/admin/shop/photos',
       ...finance,
-      ...settingsTabs, '/admin/settings/waivers',
+      ...settingsTabs, '/admin/settings/your-columns', '/admin/settings/waivers',
     ]);
   });
 

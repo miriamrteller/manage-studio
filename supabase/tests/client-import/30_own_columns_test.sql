@@ -19,7 +19,7 @@ BEGIN
 
   -- 1. A new client keeps the sheet's own columns under the sheet's names.
   v_res := import_clients('own.csv', NULL, '{}', jsonb_build_array(jsonb_build_object(
-    'name', 'Own Columns Client', 'email', 'own-columns@example.test',
+    'name', 'Orla Client', 'email', 'own-columns@example.test',
     'own', jsonb_build_array(
       jsonb_build_object('label', 'Shoe size', 'value', '38'),
       jsonb_build_object('label', 'Allergies', 'value', 'Nuts'),
@@ -52,7 +52,7 @@ BEGIN
   -- 3. A later sheet: the same column by name (case and spaces don't matter), the
   -- same value is fine, a different value waits, and a blank is filled.
   v_res := import_clients('own-again.csv', NULL, '{}', jsonb_build_array(jsonb_build_object(
-    'name', 'Own Columns Client', 'email', 'own-columns@example.test',
+    'name', 'Orla Client', 'email', 'own-columns@example.test',
     'own', jsonb_build_array(
       jsonb_build_object('label', ' shoe  SIZE ', 'value', '39'),
       jsonb_build_object('label', 'Allergies', 'value', 'nuts'),
@@ -75,7 +75,7 @@ BEGIN
   END IF;
   -- The same sheet again adds nothing new.
   v_res := import_clients('own-again.csv', NULL, '{}', jsonb_build_array(jsonb_build_object(
-    'name', 'Own Columns Client', 'email', 'own-columns@example.test',
+    'name', 'Orla Client', 'email', 'own-columns@example.test',
     'own', jsonb_build_array(jsonb_build_object('label', 'Shoe size', 'value', '39')))));
   IF (SELECT count(*) FROM client_own_value_differences WHERE person_id = v_person) <> 1 THEN
     RAISE EXCEPTION 'FAIL the same difference twice';

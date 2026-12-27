@@ -111,6 +111,7 @@
       "leave_out_import_waiting_rows",
       "name_client_import_batch",
       "name_finance_import_batch",
+      "own_columns_join",
       "record_import_sheet_use",
       "remember_client_names",
       "replace_import_sheet",
