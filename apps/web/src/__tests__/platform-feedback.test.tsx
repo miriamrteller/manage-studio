@@ -11,6 +11,7 @@ vi.mock('@/features/platform/services/feedbackAdminService', async (orig) => ({
   screenshotUrl: (p: string) => svc.url(p),
 }));
 vi.mock('@/lib/supabase', () => ({ supabase: {} }));
+vi.mock('@/features/whats-new/useEarlyFeatures', () => ({ useIsReleased: () => () => true }));
 vi.mock('react-i18next', () => ({
   useTranslation: () => ({
     t: (key: string, vars?: Record<string, unknown>) => (vars?.count !== undefined ? `${key}:${vars.count}` : key),
@@ -70,6 +71,19 @@ describe('Platform > Feedback', () => {
     expect(screen.getByText('platform_feedback.count:1')).toBeTruthy();
   });
 
+  it('shows on a bug what the studio was emailed about it (owner, 27 Dec 2026)', async () => {
+    svc.fetch.mockResolvedValue([
+      { ...ITEMS[0], bug_emails: { issue: 1, confirmed_sent_at: '2026-12-28T08:00:00Z', fixed_sent_at: '2026-12-28T12:00:00Z' } },
+      { ...base, id: 'c', kind: 'bug', message: 'Pay link missing', bug_emails: null },
+    ]);
+    renderInbox();
+    fireEvent.mouseDown(await screen.findByRole('tab', { name: /platform_feedback\.tabs\.bug/ }));
+    fireEvent.click(screen.getByRole('tab', { name: /platform_feedback\.tabs\.bug/ }));
+    const told = await screen.findByText('platform_feedback.bug_emails.found · platform_feedback.bug_emails.fixed');
+    expect(told.closest('li')?.textContent).toContain('Save does nothing');
+    expect(screen.getAllByText('platform_feedback.studio_emailed')).toHaveLength(1);
+  });
+
   it('a tab shows only its kind', async () => {
     svc.fetch.mockResolvedValue(ITEMS);
     renderInbox();
@@ -78,6 +92,20 @@ describe('Platform > Feedback', () => {
     expect(screen.getByText('Save does nothing')).toBeTruthy();
     expect(screen.queryByText('Let clients swap a class')).toBeNull();
     expect(screen.getByText('Dance studio')).toBeTruthy();
+  });
+
+  it('keeps the Type filter, with All, as the same choice as the tabs', async () => {
+    svc.fetch.mockResolvedValue(ITEMS);
+    renderInbox();
+    await screen.findByText('Let clients swap a class');
+    const type = screen.getByLabelText('platform_feedback.filter_kind') as HTMLSelectElement;
+    expect(type.value).toBe('idea');
+    fireEvent.change(type, { target: { value: '' } });
+    expect(screen.getByText('Save does nothing')).toBeTruthy();
+    expect(screen.getByText('Let clients swap a class')).toBeTruthy();
+    expect(screen.getAllByRole('tab').every((tab) => tab.getAttribute('aria-selected') === 'false')).toBe(true);
+    fireEvent.click(screen.getAllByRole('tab')[1]);
+    expect(type.value).toBe('bug');
   });
 
   it('changes the status of one message', async () => {

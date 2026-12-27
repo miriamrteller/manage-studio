@@ -15,6 +15,7 @@ import {
 } from '@/lib/authCallback';
 import { rememberSignupField } from '@/features/skins/wizardFields';
 import { OperatorOnboardingWizard } from '@/features/platform/components/OperatorOnboardingWizard';
+import { TrialPriceNote } from '@/features/platform/components/TrialPriceNote';
 import { TurnstileWidget } from '@/components/captcha/TurnstileWidget';
 import { CheckUnavailableNotice } from '@/components/captcha/CheckUnavailableNotice';
 import { resolveCaughtAuthError } from '@/lib/authErrors';
@@ -204,7 +205,7 @@ function StartForm({ linkFailed }: { linkFailed: boolean }) {
   return (
     <form onSubmit={(e) => void onSubmit(e)} className="space-y-4 text-start" noValidate>
       <h1 className="text-center text-3xl font-bold">{t('self_serve.start_title')}</h1>
-      <p className="text-center text-gray-700">{t('self_serve.start_intro')}</p>
+      <p className="text-center text-gray-700"><TrialPriceNote /></p>
       {linkFailed && (
         <p className="text-sm text-red-700" role="alert">{t('self_serve.link_failed')}</p>
       )}

@@ -2,7 +2,9 @@
 /**
  * Settings "Your business": "How do clients work with you?" (Classes / Projects / Appointments,
  * with "Parents pay for children" under Classes) saves through the audited setter, and switching
- * classes off only informs (never refuses).
+ * classes off only informs (never refuses). Every tick saves the moment it is tapped, with
+ * "Saved. Undo" (bug: HQ switched Classes off on 24 Dec 2026 and it never saved, because the
+ * Save button at the bottom was missed).
  * Run: pnpm -C apps/web test business-settings.test.tsx
  */
 import { describe, it, expect, vi, afterEach } from 'vitest';
@@ -59,7 +61,33 @@ describe('BusinessSettings', () => {
     expect(screen.getByRole('checkbox', { name: /work_projects_label/ })).not.toBeChecked();
     expect(screen.getByRole('checkbox', { name: /work_appointments_label/ })).toBeChecked();
     expect(screen.getByRole('checkbox', { name: /families_label/ })).toBeChecked();
-    expect(screen.getByRole('button', { name: 'settings.business.save' })).toBeDisabled();
+    // Nothing waits for a Save button any more.
+    expect(screen.queryByRole('button', { name: 'settings.business.save' })).toBeNull();
+    expect(rpc).not.toHaveBeenCalled();
+  });
+
+  it('bug classes-off-never-saved (24 Dec 2026): unticking Classes saves at once, and Undo puts it back', async () => {
+    tenantState.profile = profile();
+    rpc.mockResolvedValue({ error: null });
+    wrap();
+    fireEvent.click(screen.getByRole('checkbox', { name: /work_classes_label/ }));
+    await waitFor(() =>
+      expect(rpc).toHaveBeenCalledWith('set_business_profile', expect.objectContaining({ p_teaches_classes: false })),
+    );
+    expect(await screen.findByText('common.saved_undo.saved')).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'common.saved_undo.undo' }));
+    await waitFor(() => expect(rpc).toHaveBeenCalledTimes(2));
+    expect(rpc.mock.calls[1][1]).toMatchObject({ p_teaches_classes: true, p_family_accounts: true });
+    expect(screen.getByRole('checkbox', { name: /work_classes_label/ })).toBeChecked();
+  });
+
+  it('a save that fails shows the real setting again and says so', async () => {
+    tenantState.profile = profile();
+    rpc.mockResolvedValue({ error: { message: 'nope' } });
+    wrap();
+    fireEvent.click(screen.getByRole('checkbox', { name: /work_classes_label/ }));
+    expect(await screen.findByRole('alert')).toBeTruthy();
+    expect(screen.getByRole('checkbox', { name: /work_classes_label/ })).toBeChecked();
   });
 
   it('saves every choice through set_business_profile', async () => {
@@ -70,10 +98,10 @@ describe('BusinessSettings', () => {
     expect(screen.queryByRole('checkbox', { name: /families_label/ })).toBeNull();
     fireEvent.click(screen.getByRole('checkbox', { name: /work_projects_label/ }));
     fireEvent.click(screen.getByRole('checkbox', { name: /work_classes_label/ }));
-    fireEvent.click(screen.getByRole('checkbox', { name: /families_label/ }));
-    fireEvent.click(screen.getByRole('button', { name: 'settings.business.save' }));
+    fireEvent.click(await screen.findByRole('checkbox', { name: /families_label/ }));
+    await waitFor(() => expect(rpc).toHaveBeenCalledTimes(3));
     await waitFor(() =>
-      expect(rpc).toHaveBeenCalledWith('set_business_profile', {
+      expect(rpc).toHaveBeenLastCalledWith('set_business_profile', {
         p_tenant_id: 'tenant-1',
         p_payment_flow: 'both',
         p_teaches_classes: true,
@@ -89,7 +117,6 @@ describe('BusinessSettings', () => {
     wrap();
     expect(screen.getByRole('checkbox', { name: /work_projects_label/ })).toBeChecked();
     fireEvent.click(screen.getByRole('checkbox', { name: /work_appointments_label/ }));
-    fireEvent.click(screen.getByRole('button', { name: 'settings.business.save' }));
     await waitFor(() =>
       expect(rpc).toHaveBeenCalledWith('set_business_profile', {
         p_tenant_id: 'tenant-1',
@@ -107,7 +134,6 @@ describe('BusinessSettings', () => {
     rpc.mockResolvedValue({ error: null });
     wrap();
     fireEvent.click(screen.getByRole('checkbox', { name: /work_classes_label/ }));
-    fireEvent.click(screen.getByRole('button', { name: 'settings.business.save' }));
     expect(await screen.findByText('settings.business.classes_off_notice:3')).toBeTruthy();
     expect(rpc).toHaveBeenCalledTimes(1);
     fireEvent.click(screen.getByRole('button', { name: 'settings.business.dismiss' }));
@@ -119,9 +145,9 @@ describe('BusinessSettings', () => {
     rpc.mockResolvedValueOnce({ error: null });
     wrap();
     fireEvent.click(screen.getByRole('checkbox', { name: /work_classes_label/ }));
-    fireEvent.click(screen.getByRole('button', { name: 'settings.business.save' }));
     await waitFor(() => expect(rpc).toHaveBeenCalled());
-    expect(screen.queryByRole('status')).toBeNull();
+    await screen.findByText('common.saved_undo.saved');
+    expect(screen.queryByText(/classes_off_notice/)).toBeNull();
   });
 
   it('"Clients sign a health declaration": shown filled in from the field, saved only when changed', async () => {
@@ -133,11 +159,9 @@ describe('BusinessSettings', () => {
     expect(health).toBeChecked();
     expect(screen.getByText('studio_setup.filled_for_you')).toBeTruthy();
     fireEvent.click(screen.getByRole('checkbox', { name: /work_appointments_label/ }));
-    fireEvent.click(screen.getByRole('button', { name: 'settings.business.save' }));
     await waitFor(() => expect(rpc).toHaveBeenCalledTimes(1));
     expect(rpc.mock.calls[0][1]).not.toHaveProperty('p_health_declaration');
     fireEvent.click(health);
-    fireEvent.click(screen.getByRole('button', { name: 'settings.business.save' }));
     await waitFor(() => expect(rpc).toHaveBeenCalledTimes(2));
     expect(rpc.mock.calls[1][1]).toMatchObject({ p_health_declaration: false });
   });
@@ -150,7 +174,6 @@ describe('BusinessSettings', () => {
     const tick = await screen.findByRole('checkbox', { name: 'settings.business.sports_label' });
     expect(tick).not.toBeChecked();
     fireEvent.click(tick);
-    fireEvent.click(screen.getByRole('button', { name: 'settings.business.save' }));
     await waitFor(() => expect(rpc).toHaveBeenCalledTimes(1));
     expect(rpc.mock.calls[0][1]).toMatchObject({ p_sports_fitness: true });
   });

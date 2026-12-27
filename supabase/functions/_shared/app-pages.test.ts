@@ -28,7 +28,7 @@ Deno.test("the app map has every kind of page, its parts, in both languages", ()
     for (const part of page.parts) assert(part.part && part.en.length > 0 && part.he.length > 0, `${path} ${part.part}`);
   }
   const seasons = APP_PAGES["/admin/classes/seasons"].parts.flatMap((p) => p.en);
-  assert(seasons.includes("Season Name"));
+  assert(seasons.includes("Season name"));
   // A dialog used on many pages is now in the map, marked shared.
   assert(Object.values(APP_PAGES).some((page) => page.parts.some((p) => p.shared)));
   assert(SKIN_WORDING.photographer && SKIN_WORDING["dance-studio"]);
@@ -51,8 +51,10 @@ Deno.test("only pages in this admin's menu, or opened from one", () => {
   assert(!pages.includes("/admin/settings?tab=payment"), "a tab not in the menu");
   // Home is no page's parent: a page under /admin with no menu line is left out, not called Home.
   assert(!pagesFor("dance-studio", [{ path: "/admin", label: "Home" }]).some((p) => p.path !== "/admin" && p.label.startsWith("Home")));
-  // An older app sends no menu: every page.
-  assertEquals(pagesFor("dance-studio", undefined).length, Object.keys(APP_PAGES).length);
+  // An older app sends no menu: every page, except one whose wording is all behind a closed
+  // switch (Settings › Your plan before the plan switch is on).
+  const shown = Object.values(APP_PAGES).filter((page) => page.parts.some((p) => !p.gate)).length;
+  assertEquals(pagesFor("dance-studio", undefined).length, shown);
   // Clients' pages for the areas in the menu: enrolling (Classes), not booking or the shop.
   const all = pagesFor("dance-studio", danceMenu);
   assert(all.some((p) => p.path === "/enrol" && p.kind === "client" && p.label.includes("/enrol")));
@@ -67,7 +69,7 @@ Deno.test("a question finds the page by its name and wording", () => {
   const seasons = findPages("How do I set the start date of a season?", "en", "dance-studio", danceMenu);
   assertEquals(seasons[0]?.path, "/admin/classes/seasons");
   assert(seasons.length <= 4);
-  assert(seasons[0].parts.some((p) => p.words.includes("Start Date")));
+  assert(seasons[0].parts.some((p) => p.words.includes("Start date")));
   assertEquals(seasons[0].kind, "admin");
   assertEquals(seasons[0].label, "Classes › Seasons");
 

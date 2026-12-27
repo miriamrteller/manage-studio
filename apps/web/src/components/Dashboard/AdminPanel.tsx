@@ -6,6 +6,8 @@ import { useNavigate, useSearchParams } from 'react-router-dom';
 import { useAdminDashboard } from './useAdminDashboard';
 import { FinanceHealthCard } from '@/features/finance/components/FinanceHealthCard';
 import { AdminOverviewSection } from '@/features/admin-dashboard/components/AdminOverviewSection';
+import { QuickActionsRow } from '@/features/admin-dashboard/components/QuickActionsRow';
+import { CALMER_LOOK_RELEASE } from '@/lib/calmerLook';
 import { NeedsYouList } from '@/features/admin-dashboard/components/NeedsYouList';
 import { StudioThisWeek } from '@/features/admin-dashboard/components/StudioThisWeek';
 import { useIsReleased } from '@/features/whats-new/useEarlyFeatures';
@@ -33,6 +35,9 @@ export function AdminPanel() {
   // It carries the old class stat cards' figures, so those go when it shows.
   const thisWeek = useIsReleased()('studio_this_week');
   const easyToFind = useIsReleased()('easy_to_find');
+  // Calmer look (owner, 26 Dec 2026): the same quick buttons on every studio's Home, led by Ask
+  // for a payment. Before, a studio without a class season had none.
+  const calmerLook = useIsReleased()(CALMER_LOOK_RELEASE);
 
   // "Finish setup" checklist: shown until every row is done or skipped, or the owner
   // closes it. The menu's "Setup guide" (?guide=open) brings it back.
@@ -78,6 +83,8 @@ export function AdminPanel() {
             }
           />
 
+          {calmerLook && <QuickActionsRow />}
+
           {/* Today and the next 3 days, from the Diary (easy-to-find audit, 24 Dec 2026). */}
           {easyToFind && <ComingUp />}
 
@@ -90,6 +97,7 @@ export function AdminPanel() {
             error={error}
             onRefresh={refetch}
             showStats={!thisWeek}
+            showQuickActions={!calmerLook}
           />
         </>
       )}

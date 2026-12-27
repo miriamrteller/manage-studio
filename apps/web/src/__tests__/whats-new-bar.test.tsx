@@ -16,6 +16,7 @@ vi.mock('@/hooks/useCurrentUser', () => ({
 vi.mock('@/features/assistant/AssistantContext', () => ({ useAssistant: () => ({ startTour: vi.fn() }) }));
 vi.mock('@/features/whats-new/useEarlyFeatures', () => ({
   useEarlyFeatures: () => ({ early: true, switchOn: true, isLoading: false }),
+  useIsReleased: () => () => false,
 }));
 vi.mock('@/features/whats-new/releases', () => ({
   get RELEASES() {

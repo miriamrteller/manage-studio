@@ -4996,6 +4996,57 @@ export type Database = {
           },
         ]
       }
+      platform_bug_notices: {
+        Row: {
+          confirmed_sent_at: string | null
+          created_at: string
+          feedback_id: string | null
+          fix_seen_at: string | null
+          fixed_sent_at: string | null
+          id: string
+          issue: number
+          tenant_id: string
+          text: Json
+        }
+        Insert: {
+          confirmed_sent_at?: string | null
+          created_at?: string
+          feedback_id?: string | null
+          fix_seen_at?: string | null
+          fixed_sent_at?: string | null
+          id?: string
+          issue: number
+          tenant_id: string
+          text: Json
+        }
+        Update: {
+          confirmed_sent_at?: string | null
+          created_at?: string
+          feedback_id?: string | null
+          fix_seen_at?: string | null
+          fixed_sent_at?: string | null
+          id?: string
+          issue?: number
+          tenant_id?: string
+          text?: Json
+        }
+        Relationships: [
+          {
+            foreignKeyName: "platform_bug_notices_feedback_id_fkey"
+            columns: ["feedback_id"]
+            isOneToOne: false
+            referencedRelation: "studio_feedback"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "platform_bug_notices_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "tenants"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       platform_card_checks: {
         Row: {
           amount_agorot: number
@@ -7381,6 +7432,7 @@ export type Database = {
           logo_tone: Json | null
           logo_url: string | null
           name: string
+          offline_instructions_choice: string | null
           offline_payment_instructions: string | null
           onboarding_status: string
           payment_flow: string
@@ -7488,6 +7540,7 @@ export type Database = {
           logo_tone?: Json | null
           logo_url?: string | null
           name: string
+          offline_instructions_choice?: string | null
           offline_payment_instructions?: string | null
           onboarding_status?: string
           payment_flow?: string
@@ -7595,6 +7648,7 @@ export type Database = {
           logo_tone?: Json | null
           logo_url?: string | null
           name?: string
+          offline_instructions_choice?: string | null
           offline_payment_instructions?: string | null
           onboarding_status?: string
           payment_flow?: string

@@ -229,7 +229,12 @@
     },
     "payment_reminder": {
         "offline_heading": "How to pay",
-        "offline_fallback": "Please pay at the studio in cash or by bank transfer. Contact the studio for the details."
+        "offline_fallback": "Please pay at the studio in cash or by bank transfer. Contact the studio for the details.",
+        "way_bit": "Bit",
+        "way_bank": "Bank transfer",
+        "way_cash": "Cash",
+        "way_cheque": "Cheque",
+        "own_words": "From the studio"
     },
     "booking_hold": {
         "greeting_named": "Hello {name},",
@@ -625,5 +630,23 @@
     "waiver_reminder": {
         "class_fallback": "class",
         "no_payment": "No payment was taken."
+    },
+    "bug_notice": {
+        "greeting_named": "Hello {name},",
+        "greeting": "Hello,",
+        "confirmed_subject": "We found a problem with {topic}, and we're fixing it",
+        "confirmed_line": "Thank you for your patience. Something in OpalSwift isn't working as it should.",
+        "confirmed_after": "We're fixing it now, and we'll email you as soon as the fix is live.",
+        "fixed_subject": "Fixed: {topic}",
+        "fixed_line": "Good news: the problem with {topic} is fixed and live.",
+        "found_fixed_subject": "We found and fixed a problem with {topic}",
+        "found_fixed_line": "We found a problem in OpalSwift, and it's already fixed.",
+        "what_wrong": "What went wrong:",
+        "affects": "What it affects:",
+        "meanwhile": "Meanwhile:",
+        "works_now": "What works now:",
+        "todo": "Do you need to do anything?",
+        "todo_none": "No, nothing.",
+        "thanks": "Thank you for bearing with us."
     }
 }

@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { Bug, LifeBuoy, Lightbulb, type LucideIcon } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
-import { FEEDBACK_TABS, feedbackWaitsForOwner, type FeedbackKind } from '@shared/feedback';
+import { FEEDBACK_KINDS, FEEDBACK_TABS, feedbackWaitsForOwner, type FeedbackKind } from '@shared/feedback';
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { useDecideIdea, useFeedback, useSetFeedbackStatus } from '../hooks/useFeedbackAdmin';
 import {
@@ -14,21 +14,24 @@ import {
 } from '../services/feedbackAdminService';
 import { localeFor } from '@shared/format';
 import { MAX_OWNER_NOTE_CHARS } from '@shared/ideas';
+import { useIsReleased } from '@/features/whats-new/useEarlyFeatures';
 
 const KIND_ICONS: Record<FeedbackKind, LucideIcon> = { bug: Bug, idea: Lightbulb, help: LifeBuoy };
 
 /**
  * /platform/feedback: every bug, idea and help request studios send, for the owner to triage.
  * One tab per kind, ideas first; each tab counts what waits for the owner (24 Dec 2026).
+ * The Type filter stays beside the tabs, with All (owner rule: no place to do something is
+ * removed without her say); the tabs and the filter are one choice.
  */
 export function FeedbackInbox() {
   const { t, i18n } = useTranslation();
   const ids = useId();
-  const [kind, setKind] = useState<FeedbackKind>(FEEDBACK_TABS[0]);
+  const [kind, setKind] = useState<FeedbackKind | ''>(FEEDBACK_TABS[0]);
   const [status, setStatus] = useState<FeedbackStatus | ''>('');
   const feedback = useFeedback();
   const all = feedback.data ?? [];
-  const items = all.filter((f) => f.kind === kind && (!status || f.status === status));
+  const items = all.filter((f) => (!kind || f.kind === kind) && (!status || f.status === status));
   const waiting = (k: FeedbackKind) => all.filter((f) => f.kind === k && feedbackWaitsForOwner(f)).length;
 
   return (
@@ -58,6 +61,24 @@ export function FeedbackInbox() {
       </Tabs>
 
       <div className="flex flex-wrap items-end gap-4">
+        <div className="flex flex-col gap-1">
+          <label htmlFor={`${ids}-kind`} className="text-sm font-medium">
+            {t('platform_feedback.filter_kind')}
+          </label>
+          <select
+            id={`${ids}-kind`}
+            className="form-input"
+            value={kind}
+            onChange={(e) => setKind(e.target.value as FeedbackKind | '')}
+          >
+            <option value="">{t('platform_feedback.all')}</option>
+            {FEEDBACK_KINDS.map((k) => (
+              <option key={k} value={k}>
+                {t(`platform_feedback.kinds.${k}`)}
+              </option>
+            ))}
+          </select>
+        </div>
         <div className="flex flex-col gap-1">
           <label htmlFor={`${ids}-status`} className="text-sm font-medium">
             {t('platform_feedback.filter_status')}
@@ -95,7 +116,7 @@ export function FeedbackInbox() {
         </p>
       )}
 
-      <ul className="space-y-3" role="tabpanel" aria-label={t(`platform_feedback.tabs.${kind}`)}>
+      <ul className="space-y-3" aria-label={kind ? t(`platform_feedback.tabs.${kind}`) : t('platform_feedback.all')}>
         {items.map((item) => (
           <FeedbackCard key={item.id} item={item} locale={i18n.language} />
         ))}
@@ -106,6 +127,7 @@ export function FeedbackInbox() {
 
 function FeedbackCard({ item, locale }: { item: FeedbackItem; locale: string }) {
   const { t } = useTranslation();
+  const isReleased = useIsReleased();
   const statusId = useId();
   const setStatus = useSetFeedbackStatus();
   const [screenshotError, setScreenshotError] = useState(false);
@@ -137,6 +159,7 @@ function FeedbackCard({ item, locale }: { item: FeedbackItem; locale: string }) 
     [t('platform_feedback.page'), item.route],
     [t('platform_feedback.from'), item.sender_email],
     [t('platform_feedback.sent_at'), sent],
+    [t('platform_feedback.studio_emailed'), isReleased('bug_emails') ? bugEmailsLine(item, locale, t) : null],
   ];
 
   return (
@@ -198,6 +221,18 @@ function FeedbackCard({ item, locale }: { item: FeedbackItem; locale: string }) 
       </p>
     </li>
   );
+}
+
+/** What the studio was emailed about its bug: found (date), fixed (date). Null when nothing is planned. */
+function bugEmailsLine(item: FeedbackItem, locale: string, t: (k: string, o?: Record<string, string>) => string): string | null {
+  const b = item.bug_emails;
+  if (!b) return null;
+  const day = (at: string) => new Date(at).toLocaleDateString(localeFor(locale), { dateStyle: 'medium' });
+  const parts = [
+    b.confirmed_sent_at ? t('platform_feedback.bug_emails.found', { date: day(b.confirmed_sent_at) }) : null,
+    b.fixed_sent_at ? t('platform_feedback.bug_emails.fixed', { date: day(b.fixed_sent_at) }) : null,
+  ].filter(Boolean);
+  return parts.length ? parts.join(' · ') : t('platform_feedback.bug_emails.waiting');
 }
 
 /** A studio idea's plan and the owner's check; Build it / Not doing once the studio's version is final. */

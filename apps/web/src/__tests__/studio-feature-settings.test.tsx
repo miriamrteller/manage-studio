@@ -10,9 +10,15 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import en from '../i18n/en.json';
 import he from '../i18n/he.json';
 
-const { rpc } = vi.hoisted(() => ({ rpc: vi.fn() }));
+const { rpc, tenant } = vi.hoisted(() => ({
+  rpc: vi.fn(),
+  tenant: {
+    profile: { paymentFlow: 'both', teachesClasses: true, familyAccounts: false, clientBooking: false } as Record<string, unknown>,
+  },
+}));
 vi.mock('@/lib/supabase', () => ({ supabase: { rpc } }));
-vi.mock('@/hooks/useTenant', () => ({ useTenant: () => ({ id: 't1' }) }));
+vi.mock('@/hooks/useTenant', () => ({ useTenant: () => ({ id: 't1', profile: tenant.profile }) }));
+vi.mock('@/lib/query-client', () => ({ default: { invalidateQueries: vi.fn() } }));
 vi.mock('@/features/assistant/AskAboutStudioSetting', () => ({ AskAboutStudioSetting: () => null }));
 vi.mock('react-i18next', () => ({
   useTranslation: () => ({ t: (key: string, opts?: { defaultValue?: string }) => opts?.defaultValue ?? key, i18n: { language: 'en' } }),
@@ -103,5 +109,52 @@ describe('StudioFeatureSettings', () => {
         p_off: true,
       }),
     );
+  });
+
+  it('bug classes-off-never-saved (24 Dec 2026): "Classes" here is the whole-area switch, saved like How you work', async () => {
+    rpc.mockImplementation(async (name: string) =>
+      name === 'studio_feature_states'
+        ? { data: [f('offerings:structure.configure', 'classes'), f('scheduling:calendar.view', 'classes')], error: null }
+        : { data: null, error: null },
+    );
+    render(
+      <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>
+        <StudioFeatureSettings />
+      </QueryClientProvider>,
+    );
+    const area = await screen.findByRole('switch', { name: 'settings.features.area.classes' });
+    expect(area).toBeChecked();
+    // The smaller switches sit under it.
+    expect(screen.getByRole('switch', { name: 'offerings:structure.configure' })).toBeTruthy();
+    fireEvent.click(area);
+    await waitFor(() =>
+      expect(rpc).toHaveBeenCalledWith('set_business_profile', {
+        p_tenant_id: 't1',
+        p_payment_flow: 'project',
+        p_teaches_classes: false,
+        p_family_accounts: false,
+        p_client_booking: false,
+      }),
+    );
+    expect(await screen.findByRole('button', { name: 'common.saved_undo.undo' })).toBeTruthy();
+  });
+
+  it('while an area is off, its smaller switches are hidden and the area switch shows off', async () => {
+    tenant.profile = { paymentFlow: 'recurring', teachesClasses: false, familyAccounts: false, clientBooking: false };
+    rpc.mockImplementation(async (name: string) =>
+      name === 'studio_feature_states'
+        ? { data: [f('offerings:structure.configure', 'classes'), f('billing:quotes.generate', 'projects')], error: null }
+        : { data: null, error: null },
+    );
+    render(
+      <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>
+        <StudioFeatureSettings />
+      </QueryClientProvider>,
+    );
+    expect(await screen.findByRole('switch', { name: 'settings.features.area.classes' })).not.toBeChecked();
+    expect(screen.getByRole('switch', { name: 'settings.features.area.projects' })).not.toBeChecked();
+    expect(screen.queryByRole('switch', { name: 'offerings:structure.configure' })).toBeNull();
+    expect(screen.queryByRole('switch', { name: 'billing:quotes.generate' })).toBeNull();
+    tenant.profile = { paymentFlow: 'both', teachesClasses: true, familyAccounts: false, clientBooking: false };
   });
 });

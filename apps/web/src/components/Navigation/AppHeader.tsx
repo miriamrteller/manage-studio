@@ -1,6 +1,9 @@
 import { useTranslation } from 'react-i18next';
 import { Link, useNavigate } from 'react-router-dom';
-import { Bell, Menu } from 'lucide-react';
+import { Bell, Mail, Menu } from 'lucide-react';
+import { useIsReleased } from '@/features/whats-new/useEarlyFeatures';
+import { TIDY_MENUS_RELEASE } from './navigationConfig';
+import { CALMER_LOOK_RELEASE } from '@/lib/calmerLook';
 import { Button } from '@/components/ui/button';
 import { useCurrentUser } from '@/hooks/useCurrentUser';
 import { useTenant } from '@/hooks/useTenant';
@@ -33,6 +36,10 @@ export function AppHeader() {
   const { t } = useTranslation();
   const tenant = useTenant();
   const navigate = useNavigate();
+  const isReleased = useIsReleased();
+  const tidyMenus = isReleased(TIDY_MENUS_RELEASE);
+  const calmerLook = isReleased(CALMER_LOOK_RELEASE);
+  const messagesKey = tidyMenus ? 'nav.messages' : 'nav.notifications';
   const { user } = useCurrentUser();
   const { language, setLanguage } = useLanguage();
   const { isOpen, isPinned, toggle, menuButtonRef } = useNavDrawer();
@@ -61,7 +68,7 @@ export function AppHeader() {
             </Button>
           )}
           {tenant ? (
-            <Link to="/" className={`flex min-w-0 items-center font-bold text-lg truncate hover:opacity-90 focus-visible:outline-2 ${c.link} outline-offset-2`}>
+            <Link to="/" className={`flex min-w-0 items-center font-bold text-lg ${calmerLook ? '' : 'truncate'} hover:opacity-90 focus-visible:outline-2 ${c.link} outline-offset-2`}>
               <HeaderLogo tenant={tenant} soft={soft} />
             </Link>
           ) : (
@@ -71,8 +78,10 @@ export function AppHeader() {
         </div>
         <div className="flex items-center gap-2 shrink-0">
           {isStudioAdmin && (
-            <Button variant="ghost" size="sm" onClick={() => navigate('/admin/people/notifications')} aria-label={t('nav.notifications')} title={t('nav.notifications')} className={`${c.icon} shrink-0`}>
-              <Bell size={20} aria-hidden />
+            // Messages (owner, 26 Dec 2026): it opens where emails are written and kept, so an
+            // envelope, not a bell (a bell reads as alerts).
+            <Button variant="ghost" size="sm" onClick={() => navigate('/admin/people/notifications')} aria-label={t(messagesKey)} title={t(messagesKey)} className={`${c.icon} shrink-0`}>
+              {tidyMenus ? <Mail size={20} aria-hidden /> : <Bell size={20} aria-hidden />}
             </Button>
           )}
           {/* Phones, signed in: language and log out are in the menu, so the studio's name fits (audit C24). */}
