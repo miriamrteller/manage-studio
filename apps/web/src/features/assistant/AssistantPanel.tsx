@@ -111,7 +111,12 @@ export function AssistantPanel({ isOpen, onOpen, onClose, exchanges, setExchange
 
   const submit = async (event: FormEvent) => {
     event.preventDefault();
-    const text = question.trim().slice(0, MAX_QUESTION_CHARS);
+    await ask(question);
+  };
+
+  /** Asks a question: typed in the box, or pressed as a suggested question under an answer. */
+  const ask = async (raw: string) => {
+    const text = raw.trim().slice(0, MAX_QUESTION_CHARS);
     if (!text || busy) return;
     const id = Date.now();
     const history = historyOf(exchanges);
@@ -263,6 +268,8 @@ export function AssistantPanel({ isOpen, onOpen, onClose, exchanges, setExchange
                 }}
                 onFillIn={fillIn}
                 onLeave={onClose}
+                onAsk={(q) => void ask(q)}
+                busy={busy}
               />
             )}
           </div>
@@ -315,12 +322,17 @@ function ReplyView({
   onOpenPage,
   onFillIn,
   onLeave,
+  onAsk,
+  busy = false,
 }: {
   reply: AssistantReply;
   onShowMe: (guideId: string) => void;
   onOpenPage: (path: string) => void;
   onFillIn: (prefill: AssistantPrefill) => void;
   onLeave: () => void;
+  /** Asks a suggested question (reply.suggestions). */
+  onAsk?: (question: string) => void;
+  busy?: boolean;
 }) {
   const { t } = useTranslation();
   const { prefill } = reply;
@@ -364,6 +376,22 @@ function ReplyView({
               {t('assistant.fill_in')}
             </Button>
           )}
+        </div>
+      )}
+      {onAsk && reply.suggestions && reply.suggestions.length > 0 && (
+        <div className="flex flex-wrap gap-1">
+          {reply.suggestions.map((q) => (
+            <button
+              key={q}
+              type="button"
+              dir="auto"
+              disabled={busy}
+              className="rounded-full border bg-white px-3 py-1 text-start text-xs hover:bg-gray-50 disabled:opacity-50"
+              onClick={() => onAsk(q)}
+            >
+              {q}
+            </button>
+          ))}
         </div>
       )}
     </div>

@@ -23,7 +23,7 @@ import { createServiceClient } from "../_shared/edge-runtime/supabase.ts";
 import { withMonitoring } from "../_shared/monitoring.ts";
 import { checkAndIncrementAttempt, normaliseContactPoint } from "../_shared/rate-limit.ts";
 import { verifyTurnstile } from "../_shared/turnstile.ts";
-import { leadCaptchaPasses } from "../_shared/crm-contract/lead-capture-guard.ts";
+import { leadCaptchaGate, noCheckLimitKey } from "../_shared/crm-contract/lead-capture-guard.ts";
 import { ensureClientLogin } from "../_shared/client-login.ts";
 import { rememberClientLanguage } from "../_shared/resolve-email-language.ts";
 import { notifyBuyerShopOrderPlaced, notifyStudioShopOrderSentIn } from "../_shared/studio-shop/emails.ts";
@@ -41,6 +41,8 @@ const BodySchema = z.object({
     .max(50),
   payBy: z.enum(["card", "studio"]),
   captchaToken: z.string().max(4000).nullable().optional(),
+  /** The page's check couldn't load on this network (filters): see leadCaptchaGate. */
+  checkUnavailable: z.boolean().nullable().optional(),
   website: z.string().max(200).nullable().optional(),
   elapsedMs: z.number().nonnegative().optional(),
   couponCode: z.string().trim().max(80).nullable().optional(),
@@ -72,12 +74,13 @@ Deno.serve(withMonitoring("studio-shop-checkout", async (req) => {
   }
 
   const ip = req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || "unknown";
-  const captchaOk = await leadCaptchaPasses({
+  const captcha = await leadCaptchaGate({
     secret: Deno.env.get("TURNSTILE_SECRET_KEY"),
     token: body.captchaToken,
+    checkUnavailable: body.checkUnavailable,
     verify: (secret, token) => verifyTurnstile(secret, token, ip === "unknown" ? null : ip),
   });
-  if (!captchaOk) return jsonResponse({ error: "captcha_failed" }, 403);
+  if (captcha === "failed") return jsonResponse({ error: "captcha_failed" }, 403);
 
   const service = createServiceClient();
   try {
@@ -94,6 +97,11 @@ Deno.serve(withMonitoring("studio-shop-checkout", async (req) => {
     const limit = await checkAndIncrementAttempt(service, tenantId, `shop:${email}`, "email");
     if (!limit.allowed && limit.reason !== "check_failed") {
       return jsonResponse({ error: "too_many" }, 429);
+    }
+    // Sent without the check (it couldn't load): also limited per network address, failing closed.
+    if (captcha === "no_check") {
+      const byIp = await checkAndIncrementAttempt(service, tenantId, noCheckLimitKey(ip), "email");
+      if (!byIp.allowed) return jsonResponse({ error: "too_many" }, 429);
     }
 
     // Card only where the studio takes cards (cardPaymentOffered); otherwise the order is sent

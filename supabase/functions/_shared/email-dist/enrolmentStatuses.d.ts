@@ -7,4 +7,9 @@ export declare const CANCELLABLE_PRE_PAYMENT_STATUSES: readonly ["pending_paymen
 export declare const NON_TERMINAL_ENGAGEMENT_STATUSES: readonly ["pending_payment", "admin_review", "pending_offer", "active"];
 /** Statuses that block creating another enrolment for the same class and season. */
 export declare const ENROLMENT_BLOCKING_DUPLICATE_STATUSES: readonly ["pending_payment", "admin_review", "pending_offer", "active", "pending_waiver"];
+/**
+ * Classes that still run: every class status but 'cancelled'. An enrolment counts as open only
+ * while its class runs, so a cancelled class never keeps class settings or class wording on screen.
+ */
+export declare const RUNNING_CLASS_STATUSES: readonly ["active", "full"];
 //# sourceMappingURL=enrolmentStatuses.d.ts.map

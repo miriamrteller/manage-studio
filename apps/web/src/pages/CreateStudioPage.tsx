@@ -16,6 +16,7 @@ import {
 import { rememberSignupField } from '@/features/skins/wizardFields';
 import { OperatorOnboardingWizard } from '@/features/platform/components/OperatorOnboardingWizard';
 import { TurnstileWidget } from '@/components/captcha/TurnstileWidget';
+import { CheckUnavailableNotice } from '@/components/captcha/CheckUnavailableNotice';
 import { resolveCaughtAuthError } from '@/lib/authErrors';
 import { LegalPackPanel } from '@/components/legal/LegalPackPanel';
 import {
@@ -118,12 +119,15 @@ function StartForm({ linkFailed }: { linkFailed: boolean }) {
   const [lastName, setLastName] = useState('');
   const [email, setEmail] = useState('');
   const [captchaToken, setCaptchaToken] = useState<string | null>(null);
+  // The check can't load on this network (filters): our server sends the same email.
+  const [checkUnavailable, setCheckUnavailable] = useState(false);
+  const checkDone = !siteKey || Boolean(captchaToken) || checkUnavailable;
   const [sentTo, setSentTo] = useState<string | null>(null);
   const [sending, setSending] = useState(false);
   const [resent, setResent] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  const canSend = firstName.trim() !== '' && EMAIL_RE.test(email.trim()) && (!siteKey || Boolean(captchaToken));
+  const canSend = firstName.trim() !== '' && EMAIL_RE.test(email.trim()) && checkDone;
 
   // Plain-words reason the button is greyed out.
   const missingHint =
@@ -131,20 +135,20 @@ function StartForm({ linkFailed }: { linkFailed: boolean }) {
       ? 'self_serve.need_first_name'
       : !EMAIL_RE.test(email.trim())
         ? 'self_serve.need_email'
-        : siteKey && !captchaToken
+        : !checkDone
           ? 'self_serve.captcha_needed'
           : null;
 
   async function onSubmit(e: FormEvent) {
     e.preventDefault();
     if (!canSend) {
-      if (siteKey && !captchaToken) setError(t('self_serve.captcha_needed'));
+      if (!checkDone) setError(t('self_serve.captcha_needed'));
       return;
     }
     setSending(true);
     setError(null);
     try {
-      await sendSelfServeConfirmation({ email, firstName, lastName, language, captchaToken });
+      await sendSelfServeConfirmation({ email, firstName, lastName, language, captchaToken, checkUnavailable });
       setSentTo(email.trim().toLowerCase());
       setResent(false);
       // A security-check token works once; a Resend needs a fresh one.
@@ -157,11 +161,11 @@ function StartForm({ linkFailed }: { linkFailed: boolean }) {
   }
 
   async function onResend() {
-    if (!sentTo || (siteKey && !captchaToken)) return;
+    if (!sentTo || !checkDone) return;
     setSending(true);
     setError(null);
     try {
-      await sendSelfServeConfirmation({ email: sentTo, firstName, lastName, language, captchaToken });
+      await sendSelfServeConfirmation({ email: sentTo, firstName, lastName, language, captchaToken, checkUnavailable });
       setResent(true);
       setCaptchaToken(null);
     } catch (err) {
@@ -179,13 +183,14 @@ function StartForm({ linkFailed }: { linkFailed: boolean }) {
           {t('self_serve.check_email_body', { email: sentTo })}
         </p>
         <p className="mb-6 text-sm text-gray-700">{t('self_serve.check_spam')}</p>
-        {siteKey && <TurnstileWidget siteKey={siteKey} language={language} onToken={setCaptchaToken} />}
+        {siteKey && <TurnstileWidget siteKey={siteKey} language={language} onToken={setCaptchaToken} onUnavailable={() => setCheckUnavailable(true)} />}
+        {checkUnavailable && !captchaToken && <CheckUnavailableNotice />}
         <div aria-live="polite" className="mb-3 min-h-5 text-sm">
           {resent && <span>{t('self_serve.resent', { email: sentTo })}</span>}
         </div>
         {error && <p className="mb-3 text-sm text-red-700" role="alert">{error}</p>}
         <div className="flex flex-wrap gap-3">
-          <Button variant="primary" disabled={sending || (Boolean(siteKey) && !captchaToken)} onClick={() => void onResend()}>
+          <Button variant="primary" disabled={sending || !checkDone} onClick={() => void onResend()}>
             {sending ? t('self_serve.sending') : t('self_serve.resend')}
           </Button>
           <Button variant="outline" onClick={() => { setSentTo(null); setCaptchaToken(null); setResent(false); setError(null); }}>
@@ -217,7 +222,8 @@ function StartForm({ linkFailed }: { linkFailed: boolean }) {
         <label className="block text-sm font-medium" htmlFor="sss-email">{t('self_serve.email')}</label>
         <input id="sss-email" type="email" dir="ltr" className="form-input w-full" autoComplete="email" required value={email} onChange={(e) => setEmail(e.target.value)} />
       </div>
-      {siteKey && <TurnstileWidget siteKey={siteKey} language={language} onToken={setCaptchaToken} />}
+      {siteKey && <TurnstileWidget siteKey={siteKey} language={language} onToken={setCaptchaToken} onUnavailable={() => setCheckUnavailable(true)} />}
+      {checkUnavailable && !captchaToken && <CheckUnavailableNotice />}
       {error && <p className="text-sm text-red-700" role="alert">{error}</p>}
       {missingHint && (
         <p id="sss-hint" className="text-center text-sm text-gray-700" role="status">{t(missingHint)}</p>

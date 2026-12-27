@@ -116,6 +116,28 @@ describe('Ask OpalSwift panel', () => {
     expect(onShowMe).toHaveBeenCalledWith('new_shoot');
   });
 
+  it('offers suggested questions as buttons, and pressing one asks it', async () => {
+    askAssistant
+      .mockResolvedValueOnce({
+        ok: true,
+        remaining: null,
+        reply: {
+          answer: 'Try one of these:', guideIds: [], showMe: null, openPage: null, unknown: false, unknownReason: null,
+          prefill: null, suggestions: ['Who still owes me money?'],
+        },
+      })
+      .mockResolvedValueOnce({
+        ok: true,
+        remaining: null,
+        reply: { answer: 'Two clients.', guideIds: [], showMe: null, openPage: null, unknown: false, unknownReason: null, prefill: null },
+      });
+    render(<Harness onShowMe={() => {}} />);
+    ask('weather?');
+    fireEvent.click(await screen.findByRole('button', { name: 'Who still owes me money?' }));
+    await screen.findByText('Two clients.');
+    expect(askAssistant).toHaveBeenLastCalledWith(expect.objectContaining({ question: 'Who still owes me money?' }));
+  });
+
   it('sends earlier answers as history and says when a question was noted for a guide', async () => {
     askAssistant
       .mockResolvedValueOnce({

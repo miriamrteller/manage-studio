@@ -6,6 +6,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { PrivacyNotice } from '@/components/PrivacyNotice';
 import { useCaptcha } from '@/components/captcha/useCaptcha';
+import { CheckUnavailableNotice } from '@/components/captcha/CheckUnavailableNotice';
 import { useFillWhenEmpty, useSignedInPrefill } from '@/hooks/useSignedInPrefill';
 import { supabase } from '@/lib/supabase';
 import { cn } from '@/lib/utils';
@@ -109,7 +110,7 @@ export function ShootRequestForm({ subdomain, studioName, offerings, initialOffe
   async function handleSubmit(event: FormEvent) {
     event.preventDefault();
     if (!detailsValid || status === 'sending') return;
-    if (!captcha.ready) {
+    if (!captcha.ready && !captcha.unavailable) {
       setStatus('captcha');
       return;
     }
@@ -124,6 +125,7 @@ export function ShootRequestForm({ subdomain, studioName, offerings, initialOffe
           message: message.trim() || null,
           src: 'website',
           captchaToken: captcha.token,
+          checkUnavailable: captcha.unavailable,
           shootRequest: { offeringId, date: day },
           lang: currentClientLanguage(),
           website: honeypot || null,
@@ -324,6 +326,7 @@ export function ShootRequestForm({ subdomain, studioName, offerings, initialOffe
 
           <PrivacyNotice purpose="enquiry" />
           {captcha.widget}
+          {captcha.unavailable && <CheckUnavailableNotice />}
           <Button
             type="submit"
             variant="primary"

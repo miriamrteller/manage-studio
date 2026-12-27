@@ -261,6 +261,11 @@ export const SelfServeStudioSchema = ProvisionStudioFields.omit({ ownerEmail: tr
   termsLanguage: z.enum(["he", "en"]),
   /** Cloudflare Turnstile token; required only when TURNSTILE_SECRET_KEY is set. */
   captchaToken: z.string().max(4096).optional(),
+  /**
+   * The check couldn't load on the owner's network (filters). The account has already
+   * proved its inbox (email_confirmed_at) and has one studio at most, so it goes ahead.
+   */
+  checkUnavailable: z.boolean().optional(),
 }).refine(PAIRING_RULE.check, { message: PAIRING_RULE.message, path: PAIRING_RULE.path });
 export type SelfServeStudioInput = z.infer<typeof SelfServeStudioSchema>;
 
@@ -352,7 +357,7 @@ export async function selfServeStudio(
 ): Promise<SelfServeResult> {
   if (!deps.enabled && !isPrivateSignup(deps.privateEmails, user)) return { ok: false, error: "self_serve_disabled" };
   if (!user.email_confirmed_at) return { ok: false, error: "email_not_confirmed" };
-  if (deps.verifyCaptcha) {
+  if (deps.verifyCaptcha && !(input.checkUnavailable === true && !input.captchaToken)) {
     const passed = input.captchaToken ? await deps.verifyCaptcha(input.captchaToken) : false;
     if (!passed) return { ok: false, error: "captcha_failed" };
   }
