@@ -159,6 +159,9 @@ export const RELEASES: readonly Release[] = [
   // figures two to a row, the studio name on two lines, fewer class columns, the same quick
   // buttons on every Home (apps/web/src/lib/calmerLook.ts).
   { id: 'calmer_look', liveOn: '2026-12-27' },
+  // Bug emails to the studio admin: "we found it, we're fixing it", then "fixed" once the fix is
+  // live (owner, 27 Dec 2026). Rules and the fixed list: bugNotices.ts.
+  { id: 'bug_emails', liveOn: '2026-12-28' },
   // PayPal (owner yes, 24 Dec 2026): the studio's own PayPal.Me link as one more way to pay it
   // directly, opened with the amount filled in, then a screenshot, as for Bit. Nothing studios
   // rely on changes: it starts off for everyone.
