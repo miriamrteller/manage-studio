@@ -104,17 +104,32 @@ export async function getTenantBySubdomain(
 export async function getTenantForAuthUser(
   supabase: SupabaseClient,
   user: {
+    id?: string;
     email?: string;
     user_metadata?: Record<string, unknown>;
   },
 ): Promise<TenantEmailConfig> {
+  // The login's own profile first (by id): with separate logins per studio the same email
+  // can have a profile at several studios, and only this login's studio is the right one.
+  const metaLanguage = languageOf(user.user_metadata?.language);
+  // A profile with no studio is the platform owner (the only one allowed).
+  const platformFor = (language: unknown) => platformEmailConfig(language === "he" ? "he" : metaLanguage);
+
+  if (user.id) {
+    const { data: own } = await supabase
+      .from("user_profiles")
+      .select("tenant_id, language")
+      .eq("id", user.id)
+      .maybeSingle();
+    if (own?.tenant_id) return getTenantEmailConfig(supabase, own.tenant_id);
+    if (own) return platformFor(own.language);
+  }
+
   const subdomain = user.user_metadata?.subdomain;
   if (typeof subdomain === "string" && subdomain.length > 0) {
     const bySubdomain = await getTenantBySubdomain(supabase, subdomain);
     if (bySubdomain) return bySubdomain;
   }
-
-  const metaLanguage = languageOf(user.user_metadata?.language);
 
   if (user.email) {
     const { data: profile } = await supabase
@@ -126,10 +141,7 @@ export async function getTenantForAuthUser(
     if (profile?.tenant_id) {
       return getTenantEmailConfig(supabase, profile.tenant_id);
     }
-    // A profile with no studio is the platform owner (the only one allowed).
-    if (profile) {
-      return platformEmailConfig(profile.language === "he" ? "he" : metaLanguage);
-    }
+    if (profile) return platformFor(profile.language);
   }
 
   // A self-serve studio signup on the platform host (no studio yet): OpalSwift's own.

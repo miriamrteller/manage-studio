@@ -1,3 +1,4 @@
+import { realLoginEmail } from '@shared/studioLogin';
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/lib/supabase';
 import { useCurrentUser } from '@/hooks/useCurrentUser';
@@ -81,7 +82,7 @@ export function useParentPortal(): ParentPortalState {
       const guardianResult = await resolveGuardianWithLink({
         tenant,
         userProfileId: user.id,
-        userEmail: user.email,
+        userEmail: realLoginEmail(user),
         userPersonId: user.person_id,
       });
 

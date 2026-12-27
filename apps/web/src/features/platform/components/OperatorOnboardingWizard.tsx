@@ -1,3 +1,4 @@
+import { realLoginEmail } from '@shared/studioLogin';
 import { TrialPriceNote } from '@/features/platform/components/TrialPriceNote';
 import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
@@ -149,7 +150,7 @@ export function OperatorOnboardingWizard({ mode = 'operator', onSelfServeCreated
     void (async () => {
       try {
         const { data } = await supabase.auth.getSession();
-        if (alive) setAccountEmail(data.session?.user.email ?? '');
+        if (alive) setAccountEmail(realLoginEmail(data.session?.user));
       } catch {
         /* no session available: the field starts empty and stays optional */
       }
