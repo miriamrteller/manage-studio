@@ -3,7 +3,7 @@ title: "מקדמה לצלם: כמה לבקש, ואיזו קבלה מוציאים
 description: "מקדמה היא תשלום, ולכן היא צריכה קבלה משלה. דוגמה לחתונה עם מספרים, מה שונה אצל עוסק מורשה, ומה לכתוב על ביטולים."
 coverAlt: שני כרטיסי תשלום, קטן וגדול, וכל אחד מחובר לקבלה משלו
 author: yoni
-publish: 2026-12-28 08:00
+publish: 2026-12-29 12:00
 taxOrLegal: true
 related: from-osek-patur-to-osek-murshe, from-spreadsheets-to-one-system, nothing-should-block-payment
 ---

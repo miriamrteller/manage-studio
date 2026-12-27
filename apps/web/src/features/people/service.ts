@@ -45,6 +45,13 @@ export interface ListPeopleFilters {
   studentListOnly?: boolean;
   /** Required when studentListOnly — all person IDs with any active enrolment. */
   allEnrolledPersonIds?: string[];
+  /** Clients the search also finds by another detail (the studio's own columns). */
+  searchAlsoIds?: string[];
+}
+
+/** A value inside a PostgREST or() filter, quoted so commas and brackets stay text. */
+function orValue(text: string): string {
+  return `"${text.replace(/[\\"]/g, (c) => `\\${c}`)}"`;
 }
 
 // Validation schema for person creation/update (without system fields)
@@ -123,6 +130,7 @@ export class PersonService extends BaseService {
       enrolledPersonIds: enrolledPersonIdsOverride,
       studentListOnly = false,
       allEnrolledPersonIds = [],
+      searchAlsoIds = [],
     } = options;
     const from = (page - 1) * pageSize;
 
@@ -150,7 +158,10 @@ export class PersonService extends BaseService {
       if (status !== 'all') {
         query = query.eq('status', status);
       }
-      if (searchQuery.trim()) {
+      if (searchQuery.trim() && searchAlsoIds.length > 0) {
+        // The name, or one of the studio's own columns (owner, 24 Dec 2026).
+        query = query.or(`name.ilike.${orValue(`%${searchQuery.trim()}%`)},id.in.(${searchAlsoIds.join(',')})`);
+      } else if (searchQuery.trim()) {
         query = query.ilike('name', `%${searchQuery.trim()}%`);
       }
       if (accountIds.length > 0) {

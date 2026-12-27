@@ -48,7 +48,8 @@ ensureStorage('sessionStorage');
 (window as unknown as { __demoAssign: (url: string | URL) => void }).__demoAssign = (url) => {
   const target = String(url);
   if (target.startsWith('/')) goToHash(target);
-  else window.location.assign(target);
+  // Replace, not assign: inside the website's window an added step would make Back stay in the example.
+  else window.location.replace(target);
 };
 
 export const DEMO_FUNCTIONS_BASE = 'https://demo.supabase.invalid/functions/v1/';

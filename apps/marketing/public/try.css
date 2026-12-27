@@ -41,7 +41,8 @@ html.try-open{overflow:hidden}
   .try-bar{display:flex;align-items:center;gap:8px;padding:6px 8px;background:#fff;border-bottom:1px solid #e5e7f0}
   .try-bar-title{flex:1;font-weight:700;font-size:14px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   .try-bar .try-ghost{flex:none;padding:6px 12px}
-  .try-x{width:44px}
+  .try-close{flex:none;font:inherit;font-size:15px;font-weight:700;min-height:44px;padding:6px 14px;border:0;border-radius:8px;background:#0b1437;color:#fff;cursor:pointer}
+  .try-close:focus-visible{outline:3px solid #0b1437;outline-offset:2px}
   .try-sheet{position:fixed;inset:auto 0 0 0;background:#fff;border-radius:16px 16px 0 0;box-shadow:0 -10px 30px rgba(0,0,0,.25);padding:16px;flex-direction:column;gap:10px;max-height:75dvh;overflow:auto}
   .try-sheet.is-open{display:flex}
 }

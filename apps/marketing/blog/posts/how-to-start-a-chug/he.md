@@ -3,7 +3,7 @@ title: "איך פותחים חוג: מחדר ריק לקבוצה מלאה"
 description: "פתיחת חוג, שלב אחר שלב: שיעור ניסיון, המספרים, פתיחת עסק, טפסים להורים, תשלומים וקבלות. עם רשימה קצרה ומקורות."
 coverAlt: מחברת מצוירת ברכות עם שורות מסומנות, ולידה כדור, מכחול וענף עלים קטן
 author: ruth
-publish: 2026-12-28 12:00
+publish: 2026-12-28 20:00
 taxOrLegal: true
 related: running-a-ballet-studio-on-opalswift, one-tool-for-all-your-admin, from-osek-patur-to-osek-murshe
 ---

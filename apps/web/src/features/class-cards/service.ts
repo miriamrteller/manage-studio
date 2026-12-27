@@ -1,4 +1,6 @@
+import type { ManualPaymentMethod } from '@shared/paymentMethods';
 import { supabase } from '@/lib/supabase';
+import { referenceBody } from '@/features/finance/lib/payerReference';
 import type { Database } from '@shared/database.types';
 import { isAdultAge } from '@shared/age';
 import { studioDate } from '@shared/studioTime';
@@ -150,8 +152,7 @@ export async function fetchPersonClassCards(personId: string): Promise<PersonCla
   if (error) throw error;
   return (data ?? []) as PersonClassCard[];
 }
-
-export type StudioPaymentMethod = 'cash' | 'bank_transfer' | 'bit';
+export type StudioPaymentMethod = ManualPaymentMethod;
 
 /**
  * Sell a card paid at the studio: record the payment the usual way (receipt where the studio's
@@ -166,6 +167,8 @@ export async function sellClassCardAtStudio(input: {
   method: StudioPaymentMethod;
   sendConfirmation: boolean;
   note: string;
+  /** PayPal only: the reference the studio typed (optional). */
+  reference?: string;
   /** Set on a retry after the payment was recorded but the card was not given. */
   paymentId?: string | null;
 }): Promise<{ cardId: string; paymentId: string | null }> {
@@ -177,6 +180,7 @@ export async function sellClassCardAtStudio(input: {
         amount_minor: input.amountMinor,
         method: input.method,
         note: input.note,
+        ...referenceBody(input.method, input.reference ?? ''),
         ...(input.sendConfirmation ? {} : { send_confirmation: false }),
       },
     });

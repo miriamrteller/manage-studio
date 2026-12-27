@@ -1,5 +1,5 @@
 import { z } from "npm:zod@4.6.7";
-import { MANUAL_PAYMENT_METHODS } from "../_shared/email-dist/paymentMethods.js";
+import { MANUAL_PAYMENT_METHODS, payerReferenceFor } from "../_shared/email-dist/paymentMethods.js";
 import { handleOptions, jsonResponse, internalError } from "../_shared/edge-runtime/cors.ts";
 import { createServiceClient, requireAuthUser } from "../_shared/edge-runtime/supabase.ts";
 import { enqueueDocument } from "../_shared/enqueue-document.ts";
@@ -23,6 +23,8 @@ const BodySchema = z.object({
   request_id: z.string().guid(),
   method: z.enum(MANUAL_PAYMENT_METHODS),
   note: z.string().max(500).optional(),
+  /** PayPal only: the reference the studio typed (optional; kept on the payment). */
+  reference: z.string().max(200).optional(),
   /** YYYY-MM-DD the money was received; defaults to today. */
   paid_on: z.string().optional(),
   /** What was actually paid (a discount, say); defaults to the request's amount. */
@@ -151,6 +153,7 @@ Deno.serve(withMonitoring("record-job-payment", async (req) => {
       provider: "manual",
       provider_payment_ref: `manual_jpr_${request.id}_${Date.now()}`,
       payment_method: body.method,
+      payer_reference: payerReferenceFor(body.method, body.reference),
       pretax_amount_minor: 0,
       vat_rate: 0,
       vat_amount_minor: 0,

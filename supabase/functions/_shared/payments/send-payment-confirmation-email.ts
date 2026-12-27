@@ -151,8 +151,8 @@ function escapeHtml(value: string): string {
 }
 
 const METHOD_TEXT: Record<Language, Record<string, string>> = {
-  en: { cash: "in cash", bank_transfer: "by bank transfer", bit: "by Bit / PayBox" },
-  he: { cash: "במזומן", bank_transfer: "בהעברה בנקאית", bit: "בביט / פייבוקס" },
+  en: { cash: "in cash", bank_transfer: "by bank transfer", bit: "by Bit / PayBox", paypal: "by PayPal" },
+  he: { cash: "במזומן", bank_transfer: "בהעברה בנקאית", bit: "בביט / פייבוקס", paypal: "ב-PayPal" },
 };
 
 /**

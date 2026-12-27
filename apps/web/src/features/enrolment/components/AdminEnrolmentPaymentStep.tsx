@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { PayPalReferenceField } from '@/features/finance/components/PayPalReferenceField';
 import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/button';
 import { useTenant } from '@/hooks/useTenant';
@@ -67,6 +68,7 @@ export function AdminEnrolmentPaymentStep({
   const manualMethods = useManualPaymentMethods();
   const [sendConfirmation, setSendConfirmation] = useState(true);
   const [offlineMethod, setOfflineMethod] = useState<ManualPaymentMethod>('cash');
+  const [reference, setReference] = useState('');
   const [error, setError] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const guardianEmailNormalized = guardianEmail?.toLowerCase() ?? '';
@@ -128,7 +130,7 @@ export function AdminEnrolmentPaymentStep({
         return;
       }
 
-      await AdminEnrolmentService.recordOfflinePayment(engagementId, offlineMethod, undefined, sendConfirmation);
+      await AdminEnrolmentService.recordOfflinePayment(engagementId, offlineMethod, undefined, sendConfirmation, reference);
 
       onComplete({
         message: t('pages.admin_enrol.offline_recorded'),
@@ -289,7 +291,9 @@ export function AdminEnrolmentPaymentStep({
             <option value="cash">{t('pages.admin_enrol.method_cash')}</option>
             <option value="bank_transfer">{t('pages.admin_enrol.method_bank')}</option>
             {manualMethods.includes('bit') && <option value="bit">{t('payment_methods.bit')}</option>}
+            {manualMethods.includes('paypal') && <option value="paypal">{t('payment_methods.paypal')}</option>}
           </select>
+          {offlineMethod === 'paypal' && <PayPalReferenceField value={reference} onChange={setReference} />}
           <NoDocumentConfirmationOption checked={sendConfirmation} onChange={setSendConfirmation} />
           <Button
             variant="outline"

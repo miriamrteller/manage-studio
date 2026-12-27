@@ -20,7 +20,7 @@ import type { Language } from "../../email-dist/i18n/languages.js";
  * Card payments through Takbull: Takbull issues the document with the charge (and with a
  * refund made through Takbull), so nothing is queued for them.
  *
- * Money Takbull never saw (cash, bank transfer, Bit recorded by hand, and refunds recorded by
+ * Money Takbull never saw (cash, bank transfer, Bit or PayPal recorded by hand, and refunds recorded by
  * hand): a standalone document through DocumentApi/Create
  * (https://api.takbull.co.il/ApiDocs, read 2026-11-04), with the payment in `cashes`,
  * `wireTransfers` or `customPayments`, and `isNegativeDocument` for a refund. The document
@@ -38,10 +38,10 @@ export const TAKBULL_REFUND_DOCUMENT_TYPE: Record<400 | 320, number> = {
   320: 330, // חשבונית מס זיכוי
 };
 
-type DocumentPaymentMethod = "cash" | "bank_transfer" | "bit";
+type DocumentPaymentMethod = "cash" | "bank_transfer" | "bit" | "paypal";
 
 function isRecordedMethod(method: CanonicalDocumentInput["paymentMethod"]): method is DocumentPaymentMethod {
-  return method === "cash" || method === "bank_transfer" || method === "bit";
+  return method === "cash" || method === "bank_transfer" || method === "bit" || method === "paypal";
 }
 
 /**
@@ -76,7 +76,16 @@ export function buildTakbullDocument(input: {
     ? { cashes: [{ description: input.language === "he" ? "מזומן" : "Cash", amount }] }
     : input.paymentMethod === "bank_transfer"
     ? { wireTransfers: [{ amount }] }
-    : { customPayments: [{ methodName: "Bit", amount, creationDate: paidAt, referanceId: input.paymentId }] };
+    // DocumentApi/Create has no PayPal type: Bit and PayPal go as a custom payment by name,
+    // with our payment id as its reference (coordinator, 27 Dec 2026).
+    : {
+      customPayments: [{
+        methodName: input.paymentMethod === "paypal" ? "PayPal" : "Bit",
+        amount,
+        creationDate: paidAt,
+        referanceId: input.paymentId,
+      }],
+    };
 
   return {
     documentType,
@@ -117,7 +126,7 @@ export class TakbullInvoicingProvider implements InvoicingProvider {
     if (!isRecordedMethod(input.paymentMethod)) {
       throw new InvoicingProviderError(
         "Takbull issues the document with its own card payments; a standalone Takbull document is only " +
-          `for cash, bank transfer or Bit recorded by hand (payment_method=${input.paymentMethod ?? "null"}).`,
+          `for cash, bank transfer, Bit or PayPal recorded by hand (payment_method=${input.paymentMethod ?? "null"}).`,
         { retryable: false },
       );
     }

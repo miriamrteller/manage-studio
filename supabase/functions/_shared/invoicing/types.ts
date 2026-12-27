@@ -24,7 +24,9 @@ export interface CanonicalDocumentInput {
    * that document offline money (YPay /document) need it; bundled providers
    * ignore it because the charge itself carries the method.
    */
-  paymentMethod?: "card" | "cash" | "bank_transfer" | "bit" | "other" | null;
+  paymentMethod?: "card" | "cash" | "bank_transfer" | "bit" | "paypal" | "other" | null;
+  /** PayPal only: the reference the studio typed when recording it (payments.payer_reference). */
+  payerReference?: string | null;
   /** When the money was received (payments.paid_at); the document is dated by it. */
   paidAt?: string | null;
   /** Free-text line description (payments.description), e.g. "Deposit — manual bank_transfer". */

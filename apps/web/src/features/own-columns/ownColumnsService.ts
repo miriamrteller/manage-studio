@@ -125,4 +125,60 @@ export const OwnColumnsService = {
     const { error } = await supabase.from('own_columns').delete().eq('id', id);
     if (error) throw error;
   },
+
+  /** The Clients list: values in the chosen columns for the clients on screen. */
+  async valuesFor(personIds: readonly string[], columnIds: readonly string[]): Promise<Map<string, Record<string, string>>> {
+    const out = new Map<string, Record<string, string>>();
+    if (personIds.length === 0 || columnIds.length === 0) return out;
+    const { data, error } = await supabase
+      .from('client_own_values')
+      .select('person_id, column_id, value')
+      .in('person_id', [...personIds])
+      .in('column_id', [...columnIds]);
+    if (error) throw error;
+    for (const v of data ?? []) out.set(v.person_id, { ...(out.get(v.person_id) ?? {}), [v.column_id]: v.value });
+    return out;
+  },
+
+  /** Every client's value in one column (sorting or exporting the Clients list), 1000 at a time. */
+  async columnValues(columnId: string): Promise<Map<string, string>> {
+    const out = new Map<string, string>();
+    for (let from = 0; from < OWN_LIST_MAX; from += 1000) {
+      const { data, error } = await supabase
+        .from('client_own_values')
+        .select('person_id, value')
+        .eq('column_id', columnId)
+        .order('person_id')
+        .range(from, from + 999);
+      if (error) throw error;
+      for (const v of data ?? []) out.set(v.person_id, v.value);
+      if ((data ?? []).length < 1000) break;
+    }
+    return out;
+  },
+
+  /** Clients with a value containing the search words, in any column the caller may see. */
+  async personIdsMatching(search: string): Promise<string[]> {
+    const q = search.trim();
+    if (!q) return [];
+    const { data, error } = await supabase
+      .from('client_own_values')
+      .select('person_id')
+      .ilike('value', `%${likeEscape(q)}%`)
+      .limit(OWN_SEARCH_MAX);
+    if (error) throw error;
+    return [...new Set((data ?? []).map((v) => v.person_id))];
+  },
 };
+
+/** Most clients a search by own column adds to the Clients list. */
+export const OWN_SEARCH_MAX = 500;
+
+/** Most clients read when the Clients list is sorted by an own column, or exported. */
+export const OWN_LIST_MAX = 10000;
+
+/** % and _ typed by the studio are letters, not wildcards. */
+export function likeEscape(text: string): string {
+  return text.replace(/[\\%_]/g, (c) => `\\${c}`);
+}
+
