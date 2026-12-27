@@ -42,6 +42,8 @@ export async function askAssistant(input: {
    * question and history must already have the recognised names swapped for "[person N]".
    */
   studioData?: boolean;
+  /** The lookups that fit what this studio works with (classes, appointments, projects). */
+  lookups?: readonly string[];
 }): Promise<AskResult> {
   // The server takes a plain path only (no ids from the query string).
   const route = ROUTE_PATTERN.test(input.route) ? input.route.slice(0, 200) : null;
@@ -54,6 +56,7 @@ export async function askAssistant(input: {
         history: input.history.slice(-12),
         menu: input.menu,
         studio_data: input.studioData === true,
+        ...(input.studioData && input.lookups ? { lookups: [...input.lookups] } : {}),
       },
     });
     const body = await parseFunctionInvokeBody(data, error);

@@ -3,6 +3,7 @@ import { handleOptions, jsonResponse } from "../_shared/edge-runtime/cors.ts";
 import { createServiceClient, requireAuthUser } from "../_shared/edge-runtime/supabase.ts";
 import { withMonitoring } from "../_shared/monitoring.ts";
 import { IDEA_COLUMNS, type IdeaRow, ownerDecide, studioAccept, studioSuggest } from "../_shared/ideas/flow.ts";
+import { sendHelpAnswer } from "../_shared/help-answers/answers.ts";
 import { MAX_CHANGE_CHARS, MAX_CHANGE_ROUNDS, MAX_OWNER_NOTE_CHARS } from "../_shared/email-dist/ideas.js";
 
 /**
@@ -14,6 +15,8 @@ import { MAX_CHANGE_CHARS, MAX_CHANGE_ROUNDS, MAX_OWNER_NOTE_CHARS } from "../_s
  *   { action: "suggest", id, text }     "Suggest changes" (at most 2 rounds)
  * Platform owner (super_admin):
  *   { action: "decide", id, decision: "build" | "not_doing", note? }
+ *   { action: "send_help_answer", id }  sends a help question's stored answer to the studio;
+ *                                       refused ("sending_off") until the owner says yes
  *
  * The studio comes from the caller's own profile, never from the request. A studio never sees
  * the owner's check (who else it helps, the recommendation).
@@ -28,6 +31,7 @@ const bodySchema = z.discriminatedUnion("action", [
     decision: z.enum(["build", "not_doing"]),
     note: z.string().max(MAX_OWNER_NOTE_CHARS).optional(),
   }),
+  z.object({ action: z.literal("send_help_answer"), id: z.string().uuid() }),
 ]);
 
 Deno.serve(withMonitoring("studio-idea", async (req) => {
@@ -53,6 +57,14 @@ Deno.serve(withMonitoring("studio-idea", async (req) => {
     .single();
   const roles = (profile?.role as string[] | null) ?? [];
   const isOwner = roles.includes("super_admin");
+
+  if (body.action === "send_help_answer") {
+    if (!isOwner) return jsonResponse({ error: "Forbidden" }, 403);
+    const result = await sendHelpAnswer(service, body.id);
+    if (result === "sent") return jsonResponse({ ok: true });
+    if (result === "off") return jsonResponse({ error: "sending_off" }, 403);
+    return jsonResponse({ error: result }, 409);
+  }
 
   const { data: found } = await service.from("studio_feedback").select(IDEA_COLUMNS).eq("id", body.id).eq("kind", "idea").maybeSingle();
   const row = found as IdeaRow | null;

@@ -615,8 +615,8 @@ export declare const PaymentLogRowSchema: z.ZodObject<{
     }>;
     provider: z.ZodString;
     payment_method: z.ZodOptional<z.ZodNullable<z.ZodEnum<{
-        other: "other";
         card: "card";
+        other: "other";
         cash: "cash";
         bank_transfer: "bank_transfer";
         bit: "bit";

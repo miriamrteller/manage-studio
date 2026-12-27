@@ -64,5 +64,10 @@
     "form_agree": "I have read and agree to this health declaration, my details above are correct, and I understand that typing my name and ticking this box is my electronic signature.",
     "form_read": "Read the full health declaration",
     "form_hide": "Hide the health declaration"
+  },
+  "assistant": {
+    "studio": {
+      "form_unsigned": "health declaration not signed yet"
+    }
   }
 }
