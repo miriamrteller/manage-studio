@@ -512,6 +512,10 @@ export const APP_PAGES: Record<string, AppPage> = {
     "en": [
      "How clients can pay you",
      "Switch on each way you take. Clients see the ways that are on wherever they pay you.",
+     "Card (online)",
+     "Clients pay online by card, wherever they pay you. Turn this off if card payments don't work for your studio yet.",
+     "Also in the photo shop",
+     "Off: photo orders are paid the ways below.",
      "Card in the photo shop",
      "Clients pay online by card. Leave this off until card payments work for your studio.",
      "Could you add Bit or your bank details? Right now your clients only see “Please pay the studio directly”, with no way to pay you.",
@@ -523,6 +527,14 @@ export const APP_PAGES: Record<string, AppPage> = {
      "050-000-0000",
      "Add your Bit number so clients can see Bit.",
      "Filled in from your business phone. Change it if your Bit number is different.",
+     "PayPal",
+     "Clients open your PayPal link with the amount already filled in, pay, then send you a screenshot.",
+     "Your PayPal.Me link",
+     "paypal.me/yourname",
+     "Add your PayPal.Me link so clients can see PayPal.",
+     "This doesn't look like a PayPal.Me link. It looks like paypal.me/yourname.",
+     "Find it in PayPal under Profile. PayPal takes a fee from each payment you receive.",
+     "Test my link",
      "Clients transfer to your account, then send you a screenshot.",
      "Your bank details",
      "Account name: Your Studio Bank: 12 Branch: 345 Account number: 678901",
@@ -536,11 +548,15 @@ export const APP_PAGES: Record<string, AppPage> = {
      "Saved. Clients see these from now on.",
      "Changes not saved yet.",
      "What your client sees",
-     "For Bit and bank transfer, clients are asked for a screenshot of the payment."
+     "For Bit, PayPal and bank transfer, clients are asked for a screenshot of the payment."
     ],
     "he": [
      "איך הלקוחות יכולים לשלם לך",
      "מפעילים כל דרך תשלום שמקבלים. הלקוחות רואים את הדרכים שמופעלות בכל מקום שבו הם משלמים לך.",
+     "כרטיס אשראי (אונליין)",
+     "הלקוחות משלמים אונליין בכרטיס, בכל מקום שבו הם משלמים לך. אפשר לכבות אם תשלומים בכרטיס עדיין לא עובדים אצלך.",
+     "גם בחנות התמונות",
+     "כבוי: הזמנות תמונות משולמות בדרכים שלמטה.",
      "כרטיס אשראי בחנות התמונות",
      "הלקוחות משלמים אונליין בכרטיס. כדאי להשאיר כבוי עד שתשלומים בכרטיס עובדים בסטודיו.",
      "אפשר להוסיף ביט או פרטי חשבון בנק? כרגע הלקוחות רואים רק \"אנא שלמו ישירות לסטודיו\", בלי דרך לשלם לך.",
@@ -552,6 +568,14 @@ export const APP_PAGES: Record<string, AppPage> = {
      "050-000-0000",
      "צריך להוסיף מספר ביט כדי שהלקוחות יראו את ביט.",
      "מולא מטלפון העסק. אפשר לשנות אם מספר הביט שונה.",
+     "PayPal",
+     "הלקוחות פותחים את קישור ה-PayPal שלך עם הסכום כבר ממולא, משלמים ושולחים לך צילום מסך.",
+     "קישור ה-PayPal.Me שלך",
+     "paypal.me/yourname",
+     "כדאי להוסיף את קישור ה-PayPal.Me שלך, כדי שהלקוחות יראו את PayPal.",
+     "זה לא נראה כמו קישור PayPal.Me. קישור כזה נראה כך: paypal.me/yourname",
+     "אפשר למצוא אותו ב-PayPal, בפרופיל. PayPal גובה עמלה על כל תשלום שמתקבל.",
+     "לבדוק את הקישור",
      "הלקוחות מעבירים לחשבון שלך ושולחים לך צילום מסך.",
      "פרטי החשבון שלך",
      "שם בעל החשבון: הסטודיו שלך בנק: 12 סניף: 345 מספר חשבון: 678901",
@@ -567,23 +591,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "פועל",
      "כבוי",
      "מה הלקוח רואה",
-     "בביט ובהעברה בנקאית הלקוחות מתבקשים לשלוח צילום מסך של התשלום."
-    ]
-   },
-   {
-    "part": "Pay ways setting",
-    "gate": "release:card_switch",
-    "en": [
-     "Card (online)",
-     "Clients pay online by card, wherever they pay you. Turn this off if card payments don't work for your studio yet.",
-     "Also in the photo shop",
-     "Off: photo orders are paid the ways below."
-    ],
-    "he": [
-     "כרטיס אשראי (אונליין)",
-     "הלקוחות משלמים אונליין בכרטיס, בכל מקום שבו הם משלמים לך. אפשר לכבות אם תשלומים בכרטיס עדיין לא עובדים אצלך.",
-     "גם בחנות התמונות",
-     "כבוי: הזמנות תמונות משולמות בדרכים שלמטה."
+     "בביט, ב-PayPal ובהעברה בנקאית הלקוחות מתבקשים לשלוח צילום מסך של התשלום."
     ]
    },
    {
@@ -8140,6 +8148,18 @@ export const APP_PAGES: Record<string, AppPage> = {
      "התשלום לא עבר",
      "אפשר לנסות שוב, עם אותו כרטיס או עם כרטיס אחר."
     ]
+   },
+   {
+    "part": "Pay pal pay button",
+    "shared": true,
+    "en": [
+     "Pay … with PayPal",
+     "Opens PayPal with … filled in"
+    ],
+    "he": [
+     "לתשלום … ב-PayPal",
+     "PayPal ייפתח עם … כבר ממולא"
+    ]
    }
   ]
  },
@@ -10615,6 +10635,10 @@ export const APP_PAGES: Record<string, AppPage> = {
     "en": [
      "How clients can pay you",
      "Switch on each way you take. Clients see the ways that are on wherever they pay you.",
+     "Card (online)",
+     "Clients pay online by card, wherever they pay you. Turn this off if card payments don't work for your studio yet.",
+     "Also in the photo shop",
+     "Off: photo orders are paid the ways below.",
      "Card in the photo shop",
      "Clients pay online by card. Leave this off until card payments work for your studio.",
      "Could you add Bit or your bank details? Right now your clients only see “Please pay the studio directly”, with no way to pay you.",
@@ -10627,6 +10651,14 @@ export const APP_PAGES: Record<string, AppPage> = {
      "050-000-0000",
      "Add your Bit number so clients can see Bit.",
      "Filled in from your business phone. Change it if your Bit number is different.",
+     "PayPal",
+     "Clients open your PayPal link with the amount already filled in, pay, then send you a screenshot.",
+     "Your PayPal.Me link",
+     "paypal.me/yourname",
+     "Add your PayPal.Me link so clients can see PayPal.",
+     "This doesn't look like a PayPal.Me link. It looks like paypal.me/yourname.",
+     "Find it in PayPal under Profile. PayPal takes a fee from each payment you receive.",
+     "Test my link",
      "Clients transfer to your account, then send you a screenshot.",
      "Your bank details",
      "Account name: Your Studio Bank: 12 Branch: 345 Account number: 678901",
@@ -10642,11 +10674,15 @@ export const APP_PAGES: Record<string, AppPage> = {
      "On",
      "Off",
      "What your client sees",
-     "For Bit and bank transfer, clients are asked for a screenshot of the payment."
+     "For Bit, PayPal and bank transfer, clients are asked for a screenshot of the payment."
     ],
     "he": [
      "איך הלקוחות יכולים לשלם לך",
      "מפעילים כל דרך תשלום שמקבלים. הלקוחות רואים את הדרכים שמופעלות בכל מקום שבו הם משלמים לך.",
+     "כרטיס אשראי (אונליין)",
+     "הלקוחות משלמים אונליין בכרטיס, בכל מקום שבו הם משלמים לך. אפשר לכבות אם תשלומים בכרטיס עדיין לא עובדים אצלך.",
+     "גם בחנות התמונות",
+     "כבוי: הזמנות תמונות משולמות בדרכים שלמטה.",
      "כרטיס אשראי בחנות התמונות",
      "הלקוחות משלמים אונליין בכרטיס. כדאי להשאיר כבוי עד שתשלומים בכרטיס עובדים בסטודיו.",
      "אפשר להוסיף ביט או פרטי חשבון בנק? כרגע הלקוחות רואים רק \"אנא שלמו ישירות לסטודיו\", בלי דרך לשלם לך.",
@@ -10659,6 +10695,14 @@ export const APP_PAGES: Record<string, AppPage> = {
      "050-000-0000",
      "צריך להוסיף מספר ביט כדי שהלקוחות יראו את ביט.",
      "מולא מטלפון העסק. אפשר לשנות אם מספר הביט שונה.",
+     "PayPal",
+     "הלקוחות פותחים את קישור ה-PayPal שלך עם הסכום כבר ממולא, משלמים ושולחים לך צילום מסך.",
+     "קישור ה-PayPal.Me שלך",
+     "paypal.me/yourname",
+     "כדאי להוסיף את קישור ה-PayPal.Me שלך, כדי שהלקוחות יראו את PayPal.",
+     "זה לא נראה כמו קישור PayPal.Me. קישור כזה נראה כך: paypal.me/yourname",
+     "אפשר למצוא אותו ב-PayPal, בפרופיל. PayPal גובה עמלה על כל תשלום שמתקבל.",
+     "לבדוק את הקישור",
      "הלקוחות מעבירים לחשבון שלך ושולחים לך צילום מסך.",
      "פרטי החשבון שלך",
      "שם בעל החשבון: הסטודיו שלך בנק: 12 סניף: 345 מספר חשבון: 678901",
@@ -10674,23 +10718,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "פועל",
      "כבוי",
      "מה הלקוח רואה",
-     "בביט ובהעברה בנקאית הלקוחות מתבקשים לשלוח צילום מסך של התשלום."
-    ]
-   },
-   {
-    "part": "Pay ways setting",
-    "gate": "release:card_switch",
-    "en": [
-     "Card (online)",
-     "Clients pay online by card, wherever they pay you. Turn this off if card payments don't work for your studio yet.",
-     "Also in the photo shop",
-     "Off: photo orders are paid the ways below."
-    ],
-    "he": [
-     "כרטיס אשראי (אונליין)",
-     "הלקוחות משלמים אונליין בכרטיס, בכל מקום שבו הם משלמים לך. אפשר לכבות אם תשלומים בכרטיס עדיין לא עובדים אצלך.",
-     "גם בחנות התמונות",
-     "כבוי: הזמנות תמונות משולמות בדרכים שלמטה."
+     "בביט, ב-PayPal ובהעברה בנקאית הלקוחות מתבקשים לשלוח צילום מסך של התשלום."
     ]
    },
    {
@@ -12106,6 +12134,10 @@ export const APP_PAGES: Record<string, AppPage> = {
     "en": [
      "How clients can pay you",
      "Switch on each way you take. Clients see the ways that are on wherever they pay you.",
+     "Card (online)",
+     "Clients pay online by card, wherever they pay you. Turn this off if card payments don't work for your studio yet.",
+     "Also in the photo shop",
+     "Off: photo orders are paid the ways below.",
      "Card in the photo shop",
      "Clients pay online by card. Leave this off until card payments work for your studio.",
      "Could you add Bit or your bank details? Right now your clients only see “Please pay the studio directly”, with no way to pay you.",
@@ -12118,6 +12150,14 @@ export const APP_PAGES: Record<string, AppPage> = {
      "050-000-0000",
      "Add your Bit number so clients can see Bit.",
      "Filled in from your business phone. Change it if your Bit number is different.",
+     "PayPal",
+     "Clients open your PayPal link with the amount already filled in, pay, then send you a screenshot.",
+     "Your PayPal.Me link",
+     "paypal.me/yourname",
+     "Add your PayPal.Me link so clients can see PayPal.",
+     "This doesn't look like a PayPal.Me link. It looks like paypal.me/yourname.",
+     "Find it in PayPal under Profile. PayPal takes a fee from each payment you receive.",
+     "Test my link",
      "Clients transfer to your account, then send you a screenshot.",
      "Your bank details",
      "Account name: Your Studio Bank: 12 Branch: 345 Account number: 678901",
@@ -12133,11 +12173,15 @@ export const APP_PAGES: Record<string, AppPage> = {
      "On",
      "Off",
      "What your client sees",
-     "For Bit and bank transfer, clients are asked for a screenshot of the payment."
+     "For Bit, PayPal and bank transfer, clients are asked for a screenshot of the payment."
     ],
     "he": [
      "איך הלקוחות יכולים לשלם לך",
      "מפעילים כל דרך תשלום שמקבלים. הלקוחות רואים את הדרכים שמופעלות בכל מקום שבו הם משלמים לך.",
+     "כרטיס אשראי (אונליין)",
+     "הלקוחות משלמים אונליין בכרטיס, בכל מקום שבו הם משלמים לך. אפשר לכבות אם תשלומים בכרטיס עדיין לא עובדים אצלך.",
+     "גם בחנות התמונות",
+     "כבוי: הזמנות תמונות משולמות בדרכים שלמטה.",
      "כרטיס אשראי בחנות התמונות",
      "הלקוחות משלמים אונליין בכרטיס. כדאי להשאיר כבוי עד שתשלומים בכרטיס עובדים בסטודיו.",
      "אפשר להוסיף ביט או פרטי חשבון בנק? כרגע הלקוחות רואים רק \"אנא שלמו ישירות לסטודיו\", בלי דרך לשלם לך.",
@@ -12150,6 +12194,14 @@ export const APP_PAGES: Record<string, AppPage> = {
      "050-000-0000",
      "צריך להוסיף מספר ביט כדי שהלקוחות יראו את ביט.",
      "מולא מטלפון העסק. אפשר לשנות אם מספר הביט שונה.",
+     "PayPal",
+     "הלקוחות פותחים את קישור ה-PayPal שלך עם הסכום כבר ממולא, משלמים ושולחים לך צילום מסך.",
+     "קישור ה-PayPal.Me שלך",
+     "paypal.me/yourname",
+     "כדאי להוסיף את קישור ה-PayPal.Me שלך, כדי שהלקוחות יראו את PayPal.",
+     "זה לא נראה כמו קישור PayPal.Me. קישור כזה נראה כך: paypal.me/yourname",
+     "אפשר למצוא אותו ב-PayPal, בפרופיל. PayPal גובה עמלה על כל תשלום שמתקבל.",
+     "לבדוק את הקישור",
      "הלקוחות מעבירים לחשבון שלך ושולחים לך צילום מסך.",
      "פרטי החשבון שלך",
      "שם בעל החשבון: הסטודיו שלך בנק: 12 סניף: 345 מספר חשבון: 678901",
@@ -12165,23 +12217,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "פועל",
      "כבוי",
      "מה הלקוח רואה",
-     "בביט ובהעברה בנקאית הלקוחות מתבקשים לשלוח צילום מסך של התשלום."
-    ]
-   },
-   {
-    "part": "Pay ways setting",
-    "gate": "release:card_switch",
-    "en": [
-     "Card (online)",
-     "Clients pay online by card, wherever they pay you. Turn this off if card payments don't work for your studio yet.",
-     "Also in the photo shop",
-     "Off: photo orders are paid the ways below."
-    ],
-    "he": [
-     "כרטיס אשראי (אונליין)",
-     "הלקוחות משלמים אונליין בכרטיס, בכל מקום שבו הם משלמים לך. אפשר לכבות אם תשלומים בכרטיס עדיין לא עובדים אצלך.",
-     "גם בחנות התמונות",
-     "כבוי: הזמנות תמונות משולמות בדרכים שלמטה."
+     "בביט, ב-PayPal ובהעברה בנקאית הלקוחות מתבקשים לשלוח צילום מסך של התשלום."
     ]
    },
    {
@@ -15073,6 +15109,18 @@ export const APP_PAGES: Record<string, AppPage> = {
      "בקשת התשלום הזו כבר אינה פתוחה.",
      "דף התשלום בכרטיס לא נפתח כרגע. אפשר לנסות שוב בעוד כמה דקות, או לפנות ל… ולשלם בדרך אחרת, למשל בהעברה בנקאית, או כפי שסוכם."
     ]
+   },
+   {
+    "part": "Pay pal pay button",
+    "shared": true,
+    "en": [
+     "Pay … with PayPal",
+     "Opens PayPal with … filled in"
+    ],
+    "he": [
+     "לתשלום … ב-PayPal",
+     "PayPal ייפתח עם … כבר ממולא"
+    ]
    }
   ]
  },
@@ -15977,6 +16025,18 @@ export const APP_PAGES: Record<string, AppPage> = {
      "בקשת התשלום הזו כבר אינה פתוחה.",
      "דף התשלום בכרטיס לא נפתח כרגע. אפשר לנסות שוב בעוד כמה דקות, או לפנות ל… ולשלם בדרך אחרת, למשל בהעברה בנקאית, או כפי שסוכם."
     ]
+   },
+   {
+    "part": "Pay pal pay button",
+    "shared": true,
+    "en": [
+     "Pay … with PayPal",
+     "Opens PayPal with … filled in"
+    ],
+    "he": [
+     "לתשלום … ב-PayPal",
+     "PayPal ייפתח עם … כבר ממולא"
+    ]
    }
   ]
  },
@@ -16645,6 +16705,18 @@ export const APP_PAGES: Record<string, AppPage> = {
     "he": [
      "כמה שילמו?",
      "נשארו … לתשלום. הסכום יופיע בחובות עד שישולם."
+    ]
+   },
+   {
+    "part": "Pay pal pay button",
+    "shared": true,
+    "en": [
+     "Pay … with PayPal",
+     "Opens PayPal with … filled in"
+    ],
+    "he": [
+     "לתשלום … ב-PayPal",
+     "PayPal ייפתח עם … כבר ממולא"
     ]
    }
   ]
@@ -17432,6 +17504,18 @@ export const APP_PAGES: Record<string, AppPage> = {
      "יצירת קשר עם …",
      "יצירת קשר עם הסטודיו"
     ]
+   },
+   {
+    "part": "Pay pal pay button",
+    "shared": true,
+    "en": [
+     "Pay … with PayPal",
+     "Opens PayPal with … filled in"
+    ],
+    "he": [
+     "לתשלום … ב-PayPal",
+     "PayPal ייפתח עם … כבר ממולא"
+    ]
    }
   ]
  },
@@ -17522,6 +17606,18 @@ export const APP_PAGES: Record<string, AppPage> = {
      "… לא גובה תשלום בכרטיס אונליין עבור הבקשה הזו. אנא שלמו ישירות ל…, בהעברה בנקאית או כפי שסוכם.",
      "בקשת התשלום הזו כבר אינה פתוחה.",
      "דף התשלום בכרטיס לא נפתח כרגע. אפשר לנסות שוב בעוד כמה דקות, או לפנות ל… ולשלם בדרך אחרת, למשל בהעברה בנקאית, או כפי שסוכם."
+    ]
+   },
+   {
+    "part": "Pay pal pay button",
+    "shared": true,
+    "en": [
+     "Pay … with PayPal",
+     "Opens PayPal with … filled in"
+    ],
+    "he": [
+     "לתשלום … ב-PayPal",
+     "PayPal ייפתח עם … כבר ממולא"
     ]
    }
   ]
