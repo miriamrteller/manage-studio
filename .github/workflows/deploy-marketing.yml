@@ -7,10 +7,12 @@
 #   - automatically on a push to main that touches apps/marketing/**, or the app
 #     (apps/web/src, packages/shared/src), whose "Try it" example studios it carries
 #   - Actions → deploy-marketing → Run workflow
-#   - on a schedule, so blog articles go live on their day (08:00 and 18:00
-#     Israel time). A scheduled run compares the articles that are due with
-#     /blog/live.json on the live site and deploys when any is missing, however
-#     late the run is; otherwise it stops after the check (about 30 seconds).
+#   - on a schedule, as a check. Blog articles no longer need it to go live:
+#     every deploy builds scheduled articles too, and the site shows each from
+#     its time (apps/marketing/server/blog-schedule.js). A scheduled run compares
+#     the articles that are due with /blog/live.json on the live site and deploys
+#     when any is missing (only if the last deploy failed); otherwise it stops
+#     after the check (about 30 seconds).
 #     An article published more than 2 hours late gets a warning in the run
 #     summary; the run fails only if a due article is not live after deploying.
 #
