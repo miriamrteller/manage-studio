@@ -134,7 +134,7 @@ describe.each(DANCE_LIKE)('EnrolCompletePage — %s tenant keeps the enrolment f
     fireEvent.click(checkbox);
     fireEvent.change(screen.getByLabelText('Full legal name'), { target: { value: 'Dana Dancer' } });
     fillSignerDetails();
-    fireEvent.click(screen.getByRole('button', { name: 'Sign and Continue' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Sign and continue' }));
 
     expect(await screen.findByText(`${doc.Name} signed — welcome!`)).toBeInTheDocument();
     expect(
@@ -183,7 +183,7 @@ describe('WaiverStep — dance tenant (enrolment stepper usage)', () => {
         'I confirm I am the parent or legal guardian of Noa and am authorised to sign this health declaration on their behalf.',
       ),
     ).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Sign and Continue' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Sign and continue' })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Back' })).toBeInTheDocument();
   });
 
