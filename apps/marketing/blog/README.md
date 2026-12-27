@@ -33,8 +33,14 @@ coverAlt: What the cover shows, in this language
 
 `publish` is Israel time and is the date readers see. It is always the real
 day the article goes up, never an earlier one. Optional: `ownStory: true` for
-an article about OpalSwift's own story (no outside sources needed), and
-`taxOrLegal: true` (see below).
+an article about OpalSwift's own story (no outside sources needed),
+`taxOrLegal: true` (see below), `updated: 2027-01-03 08:00` (the real day the
+facts were last changed or checked; readers and Google see it), and
+`related: slug, slug` (articles to show first under "More articles"; the newest
+fill the rest).
+
+Title and first paragraph: use the words people type into Google, and answer
+the question straight away.
 
 ## Authors
 
@@ -59,7 +65,7 @@ The deploy (and PR CI) fails if an article:
 - has a different author or publish time in the two languages, or a time that isn't the author's slot;
 - has a `[[...]]` mark in published text (lawyer marks go in `notes.md`);
 - names a payment or invoicing provider;
-- mentions a price or shekels (until launch: `PRICES_ON_SITE` in the script);
+- mentions a price or shekels (until launch: `PRICES_ON_SITE` in the script), except official amounts in a `taxOrLegal` article;
 - breaks the author's checkable style (emojis; exclamation marks for Yoni);
 - has no `## Sources` / `## מקורות` section with a link a reader can open (unless `ownStory: true`);
 - is `taxOrLegal: true` without `notes.md` naming its item (L or A number) in `docs/legal/AWAITING-LAWYER-REVIEW.md`.

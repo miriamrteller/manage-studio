@@ -6018,6 +6018,25 @@
       "found": "מצאנו, מתקנים ({date})",
       "fixed": "תוקן ({date})",
       "waiting": "עוד לא, מחכים לתיקון"
+    },
+    "help": {
+      "how": "איך עונים על שאלה: היא מגיעה, מקבלת תשובה מתוך הקוד (תוך כמה שעות), המדריך מתוקן כדי ש-Ask OpalSwift יידע, ואז לוחצים על שליחה והיא נסגרת לבד.",
+      "sections": {
+        "ready": "תשובות מוכנות בשבילך",
+        "answering": "בטיפול",
+        "answered": "נענו"
+      },
+      "answer": "תשובה",
+      "save": "שמירת התשובה",
+      "fixed": "תוקן כדי שהבא בתור יקבל תשובה: {{note}}",
+      "send": "שליחת התשובה",
+      "edit": "עריכת התשובה",
+      "reply": "תשובה במייל",
+      "close": "סגירה בלי לשלוח",
+      "reply_subject": "השאלה שלך ל-OpalSwift",
+      "send_note": "נשלח לסטודיו במייל, בשפה שלהם, ומתחיל ב\"תודה ששאלת. הנה התשובה:\"",
+      "send_off": "שליחת תשובות לסטודיו כבויה עד שתאשרי. עד אז אפשר לענות במייל.",
+      "sent_on": "התשובה נשלחה {{date}}"
     }
   },
   "skins": {
@@ -7044,7 +7063,57 @@
       "no_lookup_noted": "רשמנו את השאלה, בלי השמות שזיהינו, כדי שנוכל להוסיף אותה.",
       "setting_label": "לשאול על הנתונים של הסטודיו",
       "owes_two": "שני לקוחות חייבים לכם {{amount}} בסך הכול.",
-      "income_two": "נכנסו {{amount}} {{period}}, משני תשלומים."
+      "income_two": "נכנסו {{amount}} {{period}}, משני תשלומים.",
+      "chip_booked_today": "מה יש היום ביומן?",
+      "chip_quotes_waiting": "אילו הצעות מחיר מחכות לתשובה?",
+      "period_today": "היום",
+      "period_tomorrow": "מחר",
+      "period_this_week": "השבוע",
+      "period_next_week": "בשבוע הבא",
+      "period_next_month": "בחודש הבא",
+      "class_no_classes": "עדיין אין לכם שיעורים.",
+      "class_which": "לאיזה שיעור התכוונתם?",
+      "class_empty": "בשיעור {{name}} עדיין אין אף אחד.",
+      "class_in_one": "בשיעור {{name}} רשום אדם אחד:",
+      "class_in_two": "בשיעור {{name}} רשומים שניים:",
+      "class_in_other": "בשיעור {{name}} רשומים {{count}}:",
+      "class_last": "בשיעור האחרון, ב-{{date}}:",
+      "class_came": "הגיע/ה",
+      "class_missed": "לא הגיע/ה",
+      "class_unmarked": "עוד לא סומן",
+      "open_classes": "לשיעורים",
+      "classes_none": "{{name}} לא רשום/ה כרגע לאף שיעור.",
+      "classes_of": "השיעורים של {{name}}:",
+      "form_unsigned": "הטופס עוד לא נחתם",
+      "parent": "הורה: {{name}}",
+      "next_on": "התור הבא של {{name}}: {{what}}, ב-{{when}}.",
+      "next_on_plain": "התור הבא של {{name}} הוא ב-{{when}}.",
+      "next_none": "ל{{name}} אין כרגע שום דבר קבוע בהמשך.",
+      "booked_none": "אין שום דבר ביומן {{period}}.",
+      "booked_one": "ביומן {{period}}, תור אחד:",
+      "booked_two": "ביומן {{period}}, שני תורים:",
+      "booked_other": "ביומן {{period}}, {{count}} תורים:",
+      "missed_none": "אף אחד לא החמיץ תור {{period}}.",
+      "missed_one": "תור אחד שלא הגיעו אליו {{period}}:",
+      "missed_two": "שני תורים שלא הגיעו אליהם {{period}}:",
+      "missed_other": "{{count}} תורים שלא הגיעו אליהם {{period}}:",
+      "open_diary": "ליומן",
+      "projects_none": "ל{{name}} אין פרויקטים.",
+      "projects_of": "הפרויקטים של {{name}}:",
+      "project": "פרויקט",
+      "project_no_date": "עוד אין תאריך",
+      "gallery_sent": "הגלריה נשלחה ב-{{date}}",
+      "gallery_not_sent": "הגלריה עוד לא נשלחה",
+      "quotes_none": "אין הצעות מחיר שמחכות לתשובה.",
+      "quotes_one": "הצעת מחיר אחת מחכה לתשובה:",
+      "quotes_two": "שתי הצעות מחיר מחכות לתשובה:",
+      "quotes_other": "{{count}} הצעות מחיר מחכות לתשובה:",
+      "quote_sent": "נשלחה ב-{{date}}",
+      "open_quotes": "להצעות המחיר",
+      "class_card_none": "ל{{name}} אין כרגע כרטיסייה פעילה.",
+      "class_card_of": "הכרטיסיות של {{name}}:",
+      "class_card_left": "{{card}}: נשארו {{left}} מתוך {{total}} שיעורים",
+      "class_card_until": "בתוקף עד {{date}}"
     }
   },
   "client_actions": {
@@ -7537,6 +7606,10 @@
       "bug_emails": {
         "title": "מעדכנים אותך על תקלות, וכשהן מתוקנות",
         "body": "אם משהו ב-OpalSwift משתבש אצלך, נשלח לך מייל מה קרה ומה לעשות בינתיים, ושוב כשזה מתוקן."
+      },
+      "ask_about_classes_bookings": {
+        "title": "לשאול את OpalSwift על שיעורים, תורים ופרויקטים",
+        "body": "אפשר לשאול עכשיו גם על שיעורים, תורים ופרויקטים: \"מי קבע תור למחר?\" או \"כמה שיעורים נשארו למאיה בכרטיסייה?\"."
       },
       "own_columns": {
         "title": "העמודות שלך",
