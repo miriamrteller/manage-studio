@@ -760,8 +760,26 @@ export const extraFunctions: Record<string, FunctionHandler> = {
   },
 };
 
+/**
+ * Column defaults the database fills in on insert (the app leaves them out), as in
+ * supabase/migrations/20260608000500_offerings.sql. Without them a class added in the
+ * dance example had no offering_type and showed nowhere.
+ */
+export const COLUMN_DEFAULTS: Record<string, Row> = {
+  offerings: {
+    offering_type: 'class', max_capacity: 15, price_minor: 0, currency: 'ILS', is_public: true,
+    delivery_mode: 'scheduled', billing_mode: 'one_time', renewal_policy: 'none', setup_fee_minor: 0,
+    waiver_required: true, status: 'active',
+  },
+};
+
 export const hooks: FakeHooks = {
   canRead,
+  beforeInsert: (table, row) => {
+    for (const [column, value] of Object.entries(COLUMN_DEFAULTS[table] ?? {})) {
+      if (row[column] === undefined) row[column] = value;
+    }
+  },
   onUnknown: (kind, name) => {
     console.warn(`[demo] unhandled ${kind}: ${name}`);
   },

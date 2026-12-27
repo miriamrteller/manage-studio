@@ -21,6 +21,9 @@ export const DEMO_INVOICE_HOST = 'https://invoices.pirouette.demo';
 export const DEMO_CONTRACT_HOST = 'https://contracts.pirouette.demo';
 
 /** Where the demo opens, and where the view switch lands. Never a photographer page (Shoots). */
+/** Which example studio this is (VITE_DEMO_STUDIO; the tour in tour/tours.ts goes by it). */
+export const DEMO_STUDIO_ID = 'ballet';
+
 export const DEMO_HOME = { admin: '#/admin/people', client: '#/dashboard' } as const;
 
 /** Labels for the demo bar's view switch. */

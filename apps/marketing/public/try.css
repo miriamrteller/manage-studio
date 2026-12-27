@@ -46,3 +46,11 @@ html.try-open{overflow:hidden}
   .try-sheet.is-open{display:flex}
 }
 @media (prefers-reduced-motion:no-preference){.try-btn{transition:filter .15s}}
+/* The 1-minute tour (the steps come from the example studio). */
+.try-tour{display:flex;flex-direction:column;gap:6px}
+.try-tour[hidden]{display:none}
+.try-tour-btn{font:inherit;font-weight:700;font-size:15px;background:#4f5bd5;color:#fff;border:0;border-radius:10px;padding:11px 12px;cursor:pointer;font-family:'Rubik',system-ui,sans-serif}
+.try-tour-btn:hover{background:#3f4bc4}
+.try-tour-btn:focus-visible{outline:3px solid #0b1437;outline-offset:2px}
+.try-steps li.is-now{background:#eef0ff;box-shadow:inset 0 0 0 2px #4f5bd5}
+.try-steps li.try-tour-row{background:none;padding:0}

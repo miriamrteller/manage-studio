@@ -38,6 +38,17 @@ and its waiver is the child health declaration from
 `docs/legal/07b-health-declaration-child` (Hebrew and English). The demo bar
 switch reads Studio / Parent.
 
+## The 1-minute tour
+
+`tour/` walks a visitor through the same story in every example studio: the studio
+adds something clients can book, a client books it and pays with a pretend card (the
+app's own test card page, `confirm-mock-payment` in `dance.ts`), and the studio sees
+it paid. It starts with `?tour=1`, or when the website's side panel asks for it
+(`opalswift-tour` messages), and reports its steps to that panel with the demo's
+progress (`embed.ts`). Steps live in `tour/tours.ts`, one tour per `VITE_DEMO_STUDIO`;
+buttons are found by the app's own words, so a new field's example studio needs only
+its tour added there.
+
 ## Files
 
 | File | Purpose |
