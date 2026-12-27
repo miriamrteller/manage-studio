@@ -74,3 +74,17 @@ export function useSavedUndo(): { show: (undo: () => Promise<unknown> | void) =>
   );
   return { show, node };
 }
+
+/**
+ * "Not saved yet. Press Save to keep this change." next to a tick that is kept behind a Save
+ * button on purpose (owner's coordinator, 27 Dec 2026: invoicing and Takbull receipt copies),
+ * shown once the tick differs from what is saved and gone after saving. Informational only.
+ */
+export function NotSavedYet({ show, id }: { show: boolean; id?: string }) {
+  const { t } = useTranslation();
+  return (
+    <p id={id} aria-live="polite" className="text-sm font-medium text-amber-800">
+      {show ? t('common.saved_undo.not_saved') : ''}
+    </p>
+  );
+}
