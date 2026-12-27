@@ -91,7 +91,8 @@
     "saved_undo": {
       "saved": "Saved.",
       "undo": "Undo",
-      "undo_failed": "Saved. That couldn't be undone, please try again."
+      "undo_failed": "Saved. That couldn't be undone, please try again.",
+      "not_saved": "Not saved yet. Press Save to keep this change."
     }
   },
   "person_search": {
@@ -5920,7 +5921,13 @@
     "note_label": "Line for the studio (optional)",
     "send_not_doing": "Send Not doing",
     "decide_failed": "That didn't go through. Please refresh and try again.",
-    "no_plan": "No plan could be written. This is the studio's own text."
+    "no_plan": "No plan could be written. This is the studio's own text.",
+    "studio_emailed": "Studio emailed",
+    "bug_emails": {
+      "found": "found it, fixing it ({date})",
+      "fixed": "fixed ({date})",
+      "waiting": "not yet, waiting for the fix"
+    }
   },
   "skins": {
     "title": "Skins",
@@ -7363,6 +7370,10 @@
       "calmer_look": {
         "title": "A calmer, clearer look",
         "body": "Lists fit your phone, each page has one main button, and Home starts with Ask for a payment for every studio."
+      },
+      "bug_emails": {
+        "title": "We tell you about problems, and when they're fixed",
+        "body": "If something in OpalSwift goes wrong for your studio, we email you what happened and what to do meanwhile, then again once it's fixed."
       },
       "own_columns": {
         "title": "Your own columns",

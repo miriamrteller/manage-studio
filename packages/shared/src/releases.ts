@@ -159,6 +159,9 @@ export const RELEASES: readonly Release[] = [
   // figures two to a row, the studio name on two lines, fewer class columns, the same quick
   // buttons on every Home (apps/web/src/lib/calmerLook.ts).
   { id: 'calmer_look', liveOn: '2026-12-27' },
+  // Bug emails to the studio admin: "we found it, we're fixing it", then "fixed" once the fix is
+  // live (owner, 27 Dec 2026). Rules and the fixed list: bugNotices.ts.
+  { id: 'bug_emails', liveOn: '2026-12-28' },
   // Your own columns (owner, 24 Dec 2026, Magic import plan): a client sheet's columns OpalSwift
   // doesn't know are kept under the studio's own names and shown on the client's page. Nothing
   // studios rely on changes: "Leave out" still leaves a column out.
