@@ -1,3 +1,4 @@
+import { realLoginEmail } from '@shared/studioLogin';
 import { useEffect, useRef, type Dispatch, type SetStateAction } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/lib/supabase';
@@ -41,7 +42,7 @@ export function useSignedInPrefill(): SignedInPrefill {
 
   return {
     name: user?.full_name?.trim() ?? '',
-    email: user?.email?.trim() ?? '',
+    email: realLoginEmail(user),
     phone: userId ? phoneQuery.data ?? '' : '',
   };
 }

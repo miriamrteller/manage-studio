@@ -30,14 +30,21 @@ export async function openSignInLink(token: string): Promise<void> {
   if (sessionError) throw new Error('sign_in_link_failed');
 }
 
-/** Waits at most `timeoutMs`, so a slow answer never holds up the sign-in email. */
-export async function prepareClientLogin(subdomain: string, email: string, timeoutMs = 4000): Promise<void> {
+/**
+ * Waits at most `timeoutMs`, so a slow answer never holds up the sign-in email. Returns the
+ * Auth email this studio's sign-in uses for `email` (separate logins per studio), or null when
+ * the answer didn't come in time.
+ */
+export async function prepareClientLogin(subdomain: string, email: string, timeoutMs = 4000): Promise<string | null> {
   try {
-    await Promise.race([
+    const answer = await Promise.race([
       supabase.functions.invoke('client-sign-in', { body: { action: 'prepare', subdomain, email } }),
-      new Promise((resolve) => setTimeout(resolve, timeoutMs)),
+      new Promise<null>((resolve) => setTimeout(() => resolve(null), timeoutMs)),
     ]);
+    const authEmail = (answer as { data?: { authEmail?: unknown } } | null)?.data?.authEmail;
+    return typeof authEmail === 'string' && authEmail.includes('@') ? authEmail : null;
   } catch {
     // Ignored: the sign-in email is sent either way.
+    return null;
   }
 }

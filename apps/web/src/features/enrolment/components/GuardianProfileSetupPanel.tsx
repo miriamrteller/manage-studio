@@ -1,3 +1,4 @@
+import { realLoginEmail } from '@shared/studioLogin';
 import { useState, type FormEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useQueryClient } from '@tanstack/react-query';
@@ -56,7 +57,7 @@ export function GuardianProfileSetupPanel({
       if (mode === 'create') {
         const profile = await EnrolmentOnboardingService.ensureGuardianPersonForParent(tenant, {
           userProfileId: user.id,
-          userEmail: user.email,
+          userEmail: realLoginEmail(user),
           accountId,
           accountMemberId,
           name,
