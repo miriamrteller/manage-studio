@@ -359,5 +359,12 @@
   "notification_names": {
     "project_reminder": "תזכורת לצילום",
     "project_cancelled": "הצילום בוטל"
+  },
+  "assistant": {
+    "studio": {
+      "projects_none": "ל{{name}} אין צילומים.",
+      "projects_of": "הצילומים של {{name}}:",
+      "project": "צילום"
+    }
   }
 }

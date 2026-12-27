@@ -1,6 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { FEATURES } from '@shared/index';
-import type { LookupPeriod, NamedPerson } from '@shared/studioLookups';
+import { lookupPeriodRange, lookupsFor, type LookupPeriod, type NamedClass, type NamedPerson } from '@shared/studioLookups';
 import { useCurrentUser } from '@/hooks/useCurrentUser';
 import { useHasFeature } from '@/hooks/useHasFeature';
 import { useTenant } from '@/hooks/useTenant';
@@ -10,8 +10,15 @@ import { useIsReleased } from '@/features/whats-new/useEarlyFeatures';
 import { PaymentsLogService } from '@/features/finance-admin/services/paymentsLogService';
 import { getJerusalemMonthRange, getJerusalemPreviousMonthRange } from '@/features/finance-admin/lib/periods';
 import { PERSON_PHONE_SELECT, personPhoneFromRow, type PersonPhoneRow } from '@/lib/personPhone';
+import { useWorkModes } from '@/hooks/useWorkModes';
+import { useClassCardsEnabled } from '@/features/class-cards/hooks/useClassCardsEnabled';
+import { fetchPersonClassCards } from '@/features/class-cards/service';
+import { fetchClassRegister } from '@/features/attendance/service';
+import { AppointmentsService } from '@/features/scheduling/appointmentsService';
 
 export const ASK_ABOUT_STUDIO_RELEASE = 'ask_about_your_studio';
+/** Step 2: classes, bookings and projects lookups. */
+export const ASK_ABOUT_CLASSES_RELEASE = 'ask_about_classes_bookings';
 
 /**
  * "Ask OpalSwift about your studio" (owner yes, 24 Dec 2026): the studio admin's own switch
@@ -129,7 +136,71 @@ export function useLastPayment(personId: string | null) {
   });
 }
 
-/** This month or last month (Israel calendar), as Finance shows it. */
+/** The period's days (Israel calendar). This month and last month exactly as Finance shows them. */
 export function incomeRange(period: LookupPeriod, now: Date = new Date()) {
-  return period === 'last_month' ? getJerusalemPreviousMonthRange(now) : getJerusalemMonthRange(now);
+  if (period === 'last_month') return getJerusalemPreviousMonthRange(now);
+  if (period === 'this_month') return getJerusalemMonthRange(now);
+  return lookupPeriodRange(period, now);
+}
+
+/** The lookups that fit what this studio works with (Settings › Business), sent with a question. */
+export function useStudioLookups() {
+  const modes = useWorkModes();
+  const classCards = useClassCardsEnabled();
+  const step2 = useIsReleased()(ASK_ABOUT_CLASSES_RELEASE);
+  return lookupsFor({
+    classes: step2 && modes.classes,
+    classCards,
+    appointments: step2 && modes.appointments,
+    projects: step2 && modes.projects,
+  });
+}
+
+export interface StudioClassRow extends NamedClass {
+  start_time: string | null;
+}
+
+/** The studio's classes, to find the one a question names ("Tuesday ballet"). */
+export function useStudioClassList(enabled: boolean) {
+  const tenant = useTenant();
+  return useQuery({
+    queryKey: queryKeys.askAboutStudio(tenant?.id, 'classes'),
+    enabled: enabled && !!tenant?.id,
+    staleTime: 5 * 60 * 1000,
+    queryFn: async (): Promise<StudioClassRow[]> => {
+      const { data, error } = await supabase
+        .from('offerings')
+        .select('id, name, day_of_week, start_time')
+        .eq('tenant_id', tenant!.id)
+        .eq('offering_type', 'class')
+        .neq('status', 'cancelled')
+        .order('name');
+      if (error) throw error;
+      return (data ?? []) as StudioClassRow[];
+    },
+  });
+}
+
+/** A class's register on one date: the same call and cache as the class register itself. */
+export function useClassRegisterOn(offeringId: string | null, date: string) {
+  return useQuery({
+    queryKey: queryKeys.attendance('register', offeringId, date),
+    enabled: !!offeringId,
+    queryFn: () => fetchClassRegister(offeringId!, date),
+  });
+}
+
+/** A client's class cards: the same call and cache as the cards on the client's page. */
+export function usePersonCards(personId: string) {
+  return useQuery({ queryKey: queryKeys.classCards('person', personId), queryFn: () => fetchPersonClassCards(personId) });
+}
+
+/** Bookings (appointments and projects): the same calls and caches as the client's page and the Diary list. */
+export function useBookingRows(personId?: string) {
+  const tenant = useTenant();
+  return useQuery({
+    queryKey: personId ? queryKeys.personBookings(tenant?.id, personId) : queryKeys.appointments(tenant?.id),
+    enabled: !!tenant?.id,
+    queryFn: () => AppointmentsService.list(tenant as never, personId),
+  });
 }
