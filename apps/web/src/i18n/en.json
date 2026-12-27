@@ -1,6 +1,8 @@
 {
   "common": {
     "captcha_needed": "Please complete the security check.",
+    "check_unavailable": "The security check can't load on this connection. That's fine: you can carry on.",
+    "check_unavailable_password_change": "The security check can't load on this connection, so your current password can't be checked here. Everything else works as normal; you can change your password on another connection.",
     "saveChanges": "Save changes",
     "saving": "Saving...",
     "saved": "Saved!",
