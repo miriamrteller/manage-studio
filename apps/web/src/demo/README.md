@@ -50,8 +50,13 @@ buttons are found by the app's own words, so a new field's example studio needs 
 its tour added there.
 
 The field pages show a 20-second video of each tour (`apps/marketing/public/try-video/`).
-After a tour or its screens change, record them again: `node apps/marketing/scripts/build-try.mjs`,
-then `node apps/marketing/scripts/record-tour-videos.mjs`.
+They are recorded again every week (`.github/workflows/tour-videos.yml`), and replaced only
+when a tour's screens changed. By hand: `node apps/marketing/scripts/build-try.mjs`, then
+`node apps/marketing/scripts/record-tour-videos.mjs`.
+
+The example studios' features are what a real studio like them gets by default
+(`features.ts`, from `featureDefinitions.generated.ts`, which CI checks against the database),
+plus the seed's own `enabled_features` for features a studio switches on itself.
 
 ## Files
 

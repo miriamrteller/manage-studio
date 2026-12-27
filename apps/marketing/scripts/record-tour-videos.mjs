@@ -9,6 +9,12 @@
  *   node scripts/build-try.mjs              first: build the example studios into public/try/
  *   node scripts/record-tour-videos.mjs     then: record every tour in English and Hebrew
  *   node scripts/record-tour-videos.mjs dance he     one example, one language
+ *   node scripts/record-tour-videos.mjs --if-changed only replace a video whose screens changed
+ *
+ * --if-changed (the weekly run, .github/workflows/tour-videos.yml): each tour step's screen is
+ * kept as a tiny grey thumbnail in signatures.json. A video is replaced only when a step was
+ * added or removed, or a step's screen looks different (more than a date or two), so small
+ * timing differences between recordings don't produce new files every week.
  *
  * Needs ffmpeg, and Playwright's Chromium (pnpm a11y:install at the repo root).
  * For each example and language it writes:
@@ -18,7 +24,7 @@
  */
 import { execFileSync } from 'node:child_process';
 import { createServer } from 'node:http';
-import { mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, existsSync, statSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, existsSync, statSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { tmpdir } from 'node:os';
 import { dirname, extname, join, normalize } from 'node:path';
@@ -32,6 +38,32 @@ const { chromium } = createRequire(join(here, '..', '..', 'web', 'package.json')
 const WIDTH = 960;
 const HEIGHT = 600;
 const SECONDS = 20;
+/**
+ * Mean difference (0–1) between two thumbnails of a step. One step caught while its page was
+ * still loading differs by up to about 0.07 between recordings of the same screens, so a
+ * video is replaced when one step differs by more than BIG, or two or more by more than SOME.
+ */
+const SOME = 0.04;
+const BIG = 0.12;
+const SIG_FILE = join(outDir, 'signatures.json');
+
+/** A step's screen as a 48×30 grey thumbnail, base64. */
+function signature(png) {
+  return execFileSync('ffmpeg', ['-v', 'error', '-i', 'pipe:0', '-vf', 'scale=48:30,format=gray', '-f', 'rawvideo', 'pipe:1'], { input: png }).toString('base64');
+}
+
+/** How much each step's screen changed (0–1), or null when steps were added or removed. */
+function changes(before, after) {
+  if (!before || before.length !== after.length) return null;
+  return after.map((sig, i) => {
+    const a = Buffer.from(before[i], 'base64');
+    const b = Buffer.from(sig, 'base64');
+    if (a.length !== b.length) return 1;
+    let sum = 0;
+    for (let j = 0; j < a.length; j++) sum += Math.abs(a[j] - b[j]);
+    return sum / a.length / 255;
+  });
+}
 
 /** The caption for each of the 4 steps, then for the end. */
 const CAPTIONS = {
@@ -69,7 +101,7 @@ function serve() {
   return new Promise((resolve) => server.listen(0, '127.0.0.1', () => resolve(server)));
 }
 
-/** Plays the tour, pressing what it lights up, and films it. Returns the webm file. */
+/** Plays the tour, pressing what it lights up, and films it. Returns the webm file and each step's signature. */
 async function film(base, id, lang) {
   const dir = mkdtempSync(join(tmpdir(), 'tour-'));
   const browser = await chromium.launch();
@@ -95,13 +127,20 @@ async function film(base, id, lang) {
   }, captions(id, lang));
 
   let finished = false;
+  let lastTip = '';
+  const signatures = [];
   for (let i = 0; i < 40 && !finished; i++) {
     finished = /finished|הסתיים/.test((await page.locator('.demo-tour__count').textContent().catch(() => '')) ?? '');
     if (finished) {
       await page.waitForTimeout(2500);
       break;
     }
+    const tip = (await page.locator('.demo-tour__tip').textContent().catch(() => '')) ?? '';
     await page.waitForTimeout(900);
+    if (tip !== lastTip) {
+      lastTip = tip;
+      signatures.push(signature(await page.screenshot()));
+    }
     const ring = await page.locator('.demo-tour__ring').boundingBox().catch(() => null);
     const next = page.locator('.demo-tour__primary');
     if (ring && !(await next.count())) {
@@ -119,7 +158,7 @@ async function film(base, id, lang) {
   await context.close();
   await browser.close();
   if (!finished) throw new Error(`${id} ${lang}: the tour did not reach its end`);
-  return join(dir, readdirSync(dir).find((f) => f.endsWith('.webm')));
+  return { webm: join(dir, readdirSync(dir).find((f) => f.endsWith('.webm'))), signatures };
 }
 
 function encode(webm, id, lang) {
@@ -139,8 +178,11 @@ function encode(webm, id, lang) {
   execFileSync('ffmpeg', ['-v', 'error', '-y', '-ss', String(duration - 5.5), '-i', webm, '-frames:v', '1', '-q:v', '4', join(outDir, `tour-${id}-${lang}.jpg`)]);
 }
 
-const [onlyId, onlyLang] = process.argv.slice(2);
+const args = process.argv.slice(2);
+const ifChanged = args.includes('--if-changed');
+const [onlyId, onlyLang] = args.filter((a) => !a.startsWith('--'));
 mkdirSync(outDir, { recursive: true });
+const saved = existsSync(SIG_FILE) ? JSON.parse(readFileSync(SIG_FILE, 'utf8')) : {};
 const server = await serve();
 const base = `http://127.0.0.1:${server.address().port}`;
 try {
@@ -149,12 +191,22 @@ try {
     if (!existsSync(join(pub, 'try', id, 'index.html'))) throw new Error(`public/try/${id}/ is not built: run scripts/build-try.mjs first`);
     for (const lang of ['en', 'he']) {
       if (onlyLang && lang !== onlyLang) continue;
-      const webm = await film(base, id, lang);
-      encode(webm, id, lang);
+      const name = `${id}-${lang}`;
+      const { webm, signatures } = await film(base, id, lang);
+      const diff = changes(saved[name], signatures);
+      const seen = diff ? ` (steps changed by ${diff.map((d) => d.toFixed(3)).join(', ')})` : ' (steps added or removed)';
+      if (ifChanged && diff && diff.every((d) => d <= BIG) && diff.filter((d) => d > SOME).length < 2) {
+        console.log(`= ${name}: the screens look the same, video kept${seen}`);
+      } else {
+        encode(webm, id, lang);
+        saved[name] = signatures;
+        console.log(`✓ ${name}: recorded${ifChanged ? seen : ''}`);
+      }
       rmSync(dirname(webm), { recursive: true, force: true });
-      console.log(`✓ ${id} ${lang}`);
     }
   }
 } finally {
   server.close();
 }
+// The weekly run commits these files only when every recording worked (tour-videos.yml).
+writeFileSync(SIG_FILE, `${JSON.stringify(saved, null, 1)}\n`);
