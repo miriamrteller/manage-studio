@@ -4,14 +4,28 @@ import { Link } from 'react-router-dom';
 import { formatCurrency, formatDate, localeFor } from '@shared/format';
 import { currencyOf } from '@shared/currency';
 import { owedTotalMinor } from '@shared/owed';
-import { PERSON_LOOKUPS, type PersonRef, type StudioLookup } from '@shared/studioLookups';
+import { lookupPeriodRange, PERSON_LOOKUPS, type PersonRef, type StudioLookup } from '@shared/studioLookups';
+import { studioDate, studioTimeOfDay } from '@shared/studioTime';
 import { Button } from '@/components/ui/button';
 import { useTenant } from '@/hooks/useTenant';
 import { useFinanceSummary } from '@/features/finance-admin/hooks/useFinanceSummary';
 import { useOwed } from '@/features/finance-admin/hooks/useOwed';
 import { personPagePath } from '@/features/people/lib/personPagePath';
 import { AskForPaymentDialog } from '@/features/ask-payment/AskForPaymentDialog';
-import { incomeRange, useLastPayment, usePeopleBasics } from './askAboutStudio';
+import { ClassCardLeft, ClassRegisterAnswer, PersonClasses } from '@/features/classes/components/ClassLookupAnswers';
+import { FromRecords, GoTo, Loading } from './lookupParts';
+import { useJobs } from '@/features/jobs/hooks/useJobs';
+import { useGalleryLastSent } from '@/features/jobs/hooks/useSendShootGallery';
+import { JobStatusBadge } from '@/features/jobs/components/JobStatusBadge';
+import { useQuoteList } from '@/features/quotes/hooks/useQuotes';
+import type { AppointmentRow } from '@/features/scheduling/appointmentsService';
+import {
+  incomeRange,
+  useBookingRows,
+  useLastPayment,
+  useLookupDay,
+  usePeopleBasics,
+} from './askAboutStudio';
 
 /** How many owing clients the answer names before "and N more". */
 const OWES_SHOWN = 5;
@@ -40,25 +54,18 @@ export function LookupAnswer({
     if (!ref || ref.ids.length === 0) body = <p dir="auto">{t('assistant.studio.who')}</p>;
     else if (!picked) body = <WhichPerson personRef={ref} onPick={setPicked} />;
     else if (lookup.kind === 'contact') body = <Contact personId={picked} onLeave={onLeave} />;
+    else if (lookup.kind === 'person_classes') body = <PersonClasses personId={picked} onLeave={onLeave} />;
+    else if (lookup.kind === 'class_card') body = <ClassCardLeft personId={picked} onLeave={onLeave} />;
+    else if (lookup.kind === 'next_booking') body = <NextBooking personId={picked} onLeave={onLeave} />;
+    else if (lookup.kind === 'person_projects') body = <PersonProjects personId={picked} onLeave={onLeave} />;
     else body = <PersonMoney personId={picked} onLeave={onLeave} />;
   } else if (lookup.kind === 'who_owes') body = <WhoOwes onLeave={onLeave} />;
+  else if (lookup.kind === 'class_register') body = <ClassRegisterAnswer about={lookup.about ?? ''} onLeave={onLeave} />;
+  else if (lookup.kind === 'booked' || lookup.kind === 'missed') body = <Booked lookup={lookup} onLeave={onLeave} />;
+  else if (lookup.kind === 'quotes_waiting') body = <QuotesWaiting onLeave={onLeave} />;
   else body = <Income lookup={lookup} onLeave={onLeave} />;
 
   return <div className="space-y-2 rounded-lg bg-gray-50 p-2 text-sm">{body}</div>;
-}
-
-function Loading({ failed }: { failed: boolean }) {
-  const { t } = useTranslation();
-  return failed ? (
-    <p role="alert" className="text-red-700">{t('assistant.studio.failed')}</p>
-  ) : (
-    <p className="text-gray-600">{t('assistant.studio.loading')}</p>
-  );
-}
-
-function FromRecords() {
-  const { t } = useTranslation();
-  return <p className="text-xs text-gray-600">{t('assistant.studio.from_records')}</p>;
 }
 
 /** Two or more clients match the name: ask politely which one (owner rule, 24 Dec 2026). */
@@ -214,6 +221,153 @@ function Contact({ personId, onLeave }: { personId: string; onLeave: () => void 
       <Link to={personPagePath(person.id)} onClick={onLeave} className="text-primary underline underline-offset-2">
         {t('assistant.studio.open_person', { name: person.name })}
       </Link>
+      <FromRecords />
+    </div>
+  );
+}
+
+const isLive = (row: AppointmentRow) => row.status !== 'cancelled';
+
+function bookingWhen(row: AppointmentRow, day: (iso: string) => string) {
+  const at = new Date(row.booked_starts_at);
+  return `${day(row.booked_starts_at)} ${studioTimeOfDay(at)}`;
+}
+
+/** A client's next booking (appointment or project), from their bookings. */
+function NextBooking({ personId, onLeave }: { personId: string; onLeave: () => void }) {
+  const { t } = useTranslation();
+  const day = useLookupDay();
+  const people = usePeopleBasics([personId]);
+  const rows = useBookingRows(personId);
+  const person = people.data?.[0];
+  if (!person || !rows.data) return <Loading failed={people.isError || rows.isError} />;
+  const now = Date.now();
+  const next = rows.data
+    .filter((r) => isLive(r) && Date.parse(r.booked_starts_at) >= now)
+    .sort((a, b) => Date.parse(a.booked_starts_at) - Date.parse(b.booked_starts_at))[0];
+  return (
+    <div className="space-y-2">
+      <p dir="auto">
+        {next
+          ? next.offering_name
+            ? t('assistant.studio.next_on', { name: person.name, what: next.offering_name, when: bookingWhen(next, day) })
+            : t('assistant.studio.next_on_plain', { name: person.name, when: bookingWhen(next, day) })
+          : t('assistant.studio.next_none', { name: person.name })}
+      </p>
+      <GoTo to={personPagePath(personId)} label={t('assistant.studio.open_person', { name: person.name })} onLeave={onLeave} />
+      <FromRecords />
+    </div>
+  );
+}
+
+/** Who's booked in a period, or who missed (no-show), from the Diary's own list. */
+function Booked({ lookup, onLeave }: { lookup: StudioLookup; onLeave: () => void }) {
+  const { t } = useTranslation();
+  const day = useLookupDay();
+  const rows = useBookingRows();
+  if (!rows.data) return <Loading failed={rows.isError} />;
+  const { startDate, endDate } = lookupPeriodRange(lookup.period);
+  const inPeriod = (r: AppointmentRow) => {
+    const d = studioDate(new Date(r.booked_starts_at));
+    return d >= startDate && d <= endDate;
+  };
+  const missed = lookup.kind === 'missed';
+  const list = rows.data
+    .filter((r) => inPeriod(r) && (missed ? r.status === 'cancelled' && r.cancellation_reason === 'no_show' : isLive(r)))
+    .sort((a, b) => Date.parse(a.booked_starts_at) - Date.parse(b.booked_starts_at));
+  const period = t(`assistant.studio.period_${lookup.period}`);
+  const prefix = missed ? 'missed' : 'booked';
+  return (
+    <div className="space-y-2">
+      <p dir="auto">
+        {list.length === 0
+          ? t(`assistant.studio.${prefix}_none`, { period })
+          : t(`assistant.studio.${prefix}`, { count: list.length, period })}
+      </p>
+      {list.length > 0 && (
+        <ul className="space-y-1">
+          {list.slice(0, 10).map((r) => (
+            <li key={r.id} className="flex justify-between gap-2 rounded border bg-white px-2 py-1" dir="auto">
+              <span>
+                {r.person_id ? <GoTo to={personPagePath(r.person_id)} label={r.client_name ?? '—'} onLeave={onLeave} /> : r.client_name ?? '—'}
+                {r.offering_name && <span className="text-gray-600"> · {r.offering_name}</span>}
+              </span>
+              <span className="text-xs text-gray-600">{bookingWhen(r, day)}</span>
+            </li>
+          ))}
+          {list.length > 10 && <li className="text-xs text-gray-600">{t('assistant.studio.owes_more', { count: list.length - 10 })}</li>}
+        </ul>
+      )}
+      <GoTo to="/admin/bookings/diary" label={t('assistant.studio.open_diary')} onLeave={onLeave} />
+      <FromRecords />
+    </div>
+  );
+}
+
+/** A client's projects: when, where they stand, and whether the gallery was sent. */
+function PersonProjects({ personId, onLeave }: { personId: string; onLeave: () => void }) {
+  const { t } = useTranslation();
+  const day = useLookupDay();
+  const people = usePeopleBasics([personId]);
+  const { jobs, isLoading, error } = useJobs();
+  const mine = jobs.filter((j) => j.person_id === personId && j.job_status !== 'cancelled');
+  const sent = useGalleryLastSent(mine.map((j) => j.engagement_id));
+  const person = people.data?.[0];
+  if (!person || isLoading) return <Loading failed={people.isError || !!error} />;
+  return (
+    <div className="space-y-2">
+      <p dir="auto">{mine.length === 0 ? t('assistant.studio.projects_none', { name: person.name }) : t('assistant.studio.projects_of', { name: person.name })}</p>
+      {mine.length > 0 && (
+        <ul className="space-y-1">
+          {mine.map((j) => {
+            const sentAt = sent.get(j.engagement_id) ?? j.gallery_released_at;
+            return (
+              <li key={j.engagement_id} className="space-y-1 rounded border bg-white px-2 py-1" dir="auto">
+                <div className="flex justify-between gap-2">
+                  <GoTo to={`/admin/projects/${j.engagement_id}`} label={j.package_name ?? t('assistant.studio.project')} onLeave={onLeave} />
+                  <JobStatusBadge status={j.job_status} />
+                </div>
+                <p className="text-xs text-gray-600">
+                  {j.booked_starts_at ? day(j.booked_starts_at) : t('assistant.studio.project_no_date')}
+                  {' · '}
+                  {sentAt ? t('assistant.studio.gallery_sent', { date: day(sentAt) }) : t('assistant.studio.gallery_not_sent')}
+                </p>
+              </li>
+            );
+          })}
+        </ul>
+      )}
+      <GoTo to={personPagePath(personId)} label={t('assistant.studio.open_person', { name: person.name })} onLeave={onLeave} />
+      <FromRecords />
+    </div>
+  );
+}
+
+/** Quotes sent and still waiting for the client's answer, from the Quotes list. */
+function QuotesWaiting({ onLeave }: { onLeave: () => void }) {
+  const { t, i18n } = useTranslation();
+  const day = useLookupDay();
+  const quotes = useQuoteList();
+  if (!quotes.data) return <Loading failed={quotes.isError} />;
+  const waiting = quotes.data.filter((q) => q.status === 'sent');
+  return (
+    <div className="space-y-2">
+      <p dir="auto">{waiting.length === 0 ? t('assistant.studio.quotes_none') : t('assistant.studio.quotes', { count: waiting.length })}</p>
+      {waiting.length > 0 && (
+        <ul className="space-y-1">
+          {waiting.slice(0, 10).map((q) => (
+            <li key={q.id} className="flex justify-between gap-2 rounded border bg-white px-2 py-1" dir="auto">
+              <GoTo to={`/admin/projects/quotes/${q.id}`} label={q.client_name ?? q.title ?? '—'} onLeave={onLeave} />
+              <span className="text-xs text-gray-600">
+                {formatCurrency(q.total_minor, q.currency, i18n.language)}
+                {q.sent_at && ` · ${t('assistant.studio.quote_sent', { date: day(q.sent_at) })}`}
+              </span>
+            </li>
+          ))}
+          {waiting.length > 10 && <li className="text-xs text-gray-600">{t('assistant.studio.owes_more', { count: waiting.length - 10 })}</li>}
+        </ul>
+      )}
+      <GoTo to="/admin/projects/quotes" label={t('assistant.studio.open_quotes')} onLeave={onLeave} />
       <FromRecords />
     </div>
   );
