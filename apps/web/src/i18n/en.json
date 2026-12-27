@@ -5925,6 +5925,25 @@
       "found": "found it, fixing it ({date})",
       "fixed": "fixed ({date})",
       "waiting": "not yet, waiting for the fix"
+    },
+    "help": {
+      "how": "How a question is answered: it arrives, it's answered from the code (within a few hours), the guide is fixed so Ask OpalSwift knows it, then you press Send and it closes itself.",
+      "sections": {
+        "ready": "Answers ready for you",
+        "answering": "Being answered",
+        "answered": "Answered"
+      },
+      "answer": "Answer",
+      "save": "Save answer",
+      "fixed": "Fixed so the next person gets it: {{note}}",
+      "send": "Send answer",
+      "edit": "Edit answer",
+      "reply": "Reply by email",
+      "close": "Close without sending",
+      "reply_subject": "Your question to OpalSwift",
+      "send_note": "Goes to the studio by email, in their language, starting \"Thanks for asking. Here's the answer:\"",
+      "send_off": "Sending answers to studios is switched off until you say yes. Until then, use Reply by email.",
+      "sent_on": "Answer sent {{date}}"
     }
   },
   "skins": {

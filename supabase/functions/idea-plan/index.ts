@@ -4,6 +4,7 @@ import { withMonitoring } from "../_shared/monitoring.ts";
 import { acceptPlan, IDEA_COLUMNS, type IdeaRow } from "../_shared/ideas/flow.ts";
 import { parsePlan, submissionSchema } from "../_shared/ideas/plan.ts";
 import { plannerKeyOk } from "../_shared/ideas/planner-key.ts";
+import { acceptHelpAnswer, helpAnswerSchema } from "../_shared/help-answers/answers.ts";
 import { acceptBugNotice, bugNoticeSchema } from "../_shared/bugs/notices.ts";
 
 /**
@@ -13,6 +14,10 @@ import { acceptBugNotice, bugNoticeSchema } from "../_shared/bugs/notices.ts";
  * three lines, and posts them here: { id, plan, full_plan }. This is the only thing it can
  * write: the plan is checked, stored only on an idea still waiting for its plan (drafting),
  * and emailed to the studio (or, after the last round of changes, sent on to the owner).
+ *
+ * The same key hands in the answer to a help question Ask OpalSwift couldn't answer:
+ * { help_answer: { id, answer, fixed_note } } (_shared/help-answers/answers.ts). Folded in here
+ * because Edge Functions are capped at 99.
  *
  * The same key hands in a confirmed bug's notice for one studio: { bug_notice: { tenant_id,
  * issue, feedback_id?, text: { en, he } } } (_shared/bugs/notices.ts). Folded in here because
@@ -30,6 +35,13 @@ Deno.serve(withMonitoring("idea-plan", async (req) => {
     raw = await req.json();
   } catch {
     return jsonResponse({ error: "Invalid payload", detail: "not JSON" }, 400);
+  }
+
+  if (raw && typeof raw === "object" && "help_answer" in raw) {
+    const answer = helpAnswerSchema.safeParse((raw as { help_answer: unknown }).help_answer);
+    if (!answer.success) return jsonResponse({ error: "Invalid payload", detail: answer.error.message.slice(0, 500) }, 400);
+    const result = await acceptHelpAnswer(createServiceClient(), answer.data);
+    return result === "stored" ? jsonResponse({ ok: true, result }) : jsonResponse({ error: "not_open" }, 409);
   }
 
   if (raw && typeof raw === "object" && "bug_notice" in raw) {
