@@ -3,6 +3,10 @@ import { useNavigate } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
 import { useWorkModes } from '@/hooks/useWorkModes';
 import { managePackagesPath } from '@/features/classes/lib/managePackagesPath';
+import { useState } from 'react';
+import { useIsReleased } from '@/features/whats-new/useEarlyFeatures';
+import { AskForPaymentDialog } from '@/features/ask-payment/AskForPaymentDialog';
+import { CALMER_LOOK_RELEASE } from '@/lib/calmerLook';
 
 interface QuickActionsRowProps {
   onManageClasses?: () => void;
@@ -20,6 +24,13 @@ export const QuickActionsRow = ({
   const { t } = useTranslation();
   const navigate = useNavigate();
   const { classes: teachesClasses } = useWorkModes();
+  const isReleased = useIsReleased();
+  // Calmer look (owner, 26 Dec 2026): every studio's Home starts with the same quick buttons, led by
+  // Ask for a payment (fewest steps to payment); the others are outlines, so one stands out.
+  const calmer = isReleased(CALMER_LOOK_RELEASE);
+  const ask = calmer && isReleased('ask_for_payment');
+  const [asking, setAsking] = useState(false);
+  const rest = calmer ? 'outline' : 'primary';
 
   return (
     <div className={className}>
@@ -27,25 +38,32 @@ export const QuickActionsRow = ({
         {t('pages.admin.overview.quick_actions')}
       </h3>
       <div className="flex flex-wrap gap-3">
+        {ask && (
+          <Button variant="primary" onClick={() => setAsking(true)}>
+            {t('ask_payment.button')}
+          </Button>
+        )}
         <Button
-          variant="primary"
+          variant={ask ? rest : 'primary'}
           onClick={onManageClasses ?? (() => navigate(managePackagesPath(teachesClasses)))}
         >
-          {t('pages.admin.overview.manage_classes')}
+          {/* The words follow the same tick as where it goes (managePackagesPath). */}
+          {t(teachesClasses ? 'pages.admin.overview.manage_classes' : 'pages.admin.overview.manage_packages')}
         </Button>
         <Button
-          variant="primary"
+          variant={rest}
           onClick={onRecordPayment ?? (() => navigate('/admin/finance'))}
         >
           {t('pages.admin.overview.record_payment')}
         </Button>
         <Button
-          variant="primary"
+          variant={rest}
           onClick={onSendNotification ?? (() => navigate('/admin/people/notifications'))}
         >
           {t('pages.admin.overview.send_notification')}
         </Button>
       </div>
+      {asking && <AskForPaymentDialog person={null} onClose={() => setAsking(false)} />}
     </div>
   );
 };

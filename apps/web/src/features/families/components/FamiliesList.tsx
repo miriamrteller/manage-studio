@@ -1,5 +1,7 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { useIsReleased } from '@/features/whats-new/useEarlyFeatures';
+import { CALMER_LOOK_RELEASE } from '@/lib/calmerLook';
 import { Button } from '@/components/ui/button';
 import { EmptyState } from '@/components/shared';
 import { ListSearchInput, SortableHeader } from '@/components/shared/table';
@@ -12,6 +14,10 @@ import { friendlyError } from '@/lib/userError';
 
 export const FamiliesList = () => {
   const { t } = useTranslation();
+  // Calmer look (owner, 26 Dec 2026): on a phone each family is one row, with its contact under
+  // the name; the family's page has the rest.
+  const calmer = useIsReleased()(CALMER_LOOK_RELEASE);
+  const phoneHidden = calmer ? ' hidden sm:table-cell' : '';
   const { labels } = useEntityLabels();
   const navigate = useNavigate();
   const [page, setPage] = useState(1);
@@ -80,13 +86,13 @@ export const FamiliesList = () => {
                   currentOrder={sortOrder}
                   onSort={handleSort}
                 />
-                <th className="px-4 py-3 text-start font-medium">
+                <th className={`px-4 py-3 text-start font-medium${phoneHidden}`}>
                   {t('form.family.contact_person_name')}
                 </th>
-                <th className="px-4 py-3 text-start font-medium">
+                <th className={`px-4 py-3 text-start font-medium${phoneHidden}`}>
                   {t('form.family.contact_email')}
                 </th>
-                <th className="px-4 py-3 text-start font-medium">
+                <th className={`px-4 py-3 text-start font-medium${phoneHidden}`}>
                   {t('form.family.contact_phone')}
                 </th>
                 <th className="px-4 py-3 text-center font-medium">
@@ -103,14 +109,21 @@ export const FamiliesList = () => {
                 >
                   <td className="px-4 py-3">
                     {family.name ?? <span className="italic text-gray-400">{t('pages.families.unnamed')}</span>}
+                    {calmer && (family.contact_person_name || family.contact_email) && (
+                      <span className="block max-w-[14rem] truncate text-xs text-gray-500 sm:hidden" title={family.contact_email ?? undefined}>
+                        {family.contact_person_name ?? <bdi dir="ltr">{family.contact_email}</bdi>}
+                      </span>
+                    )}
                   </td>
-                  <td className="px-4 py-3">{family.contact_person_name ?? '—'}</td>
-                  <td className="px-4 py-3">{family.contact_email ?? '—'}</td>
-                  <td className="px-4 py-3">{family.contact_phone ?? '—'}</td>
+                  <td className={`px-4 py-3${phoneHidden}`}>{family.contact_person_name ?? '—'}</td>
+                  <td className={`px-4 py-3${phoneHidden}`}>
+                    <span className={calmer ? 'block max-w-[16rem] truncate' : undefined} title={family.contact_email ?? undefined}>{family.contact_email ?? '—'}</span>
+                  </td>
+                  <td className={`px-4 py-3${phoneHidden}`}>{family.contact_phone ?? '—'}</td>
                   <td className="px-4 py-3">
                     <div className="flex justify-center gap-2">
                       <Button
-                        variant="secondary"
+                        variant={calmer ? 'outline' : 'secondary'}
                         size="sm"
                         onClick={() => navigate(`/admin/people/families/${family.id}`)}
                         title={t('common.view')}

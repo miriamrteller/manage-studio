@@ -89,7 +89,7 @@ describe('signer details on the signing step', () => {
     renderStep();
     fireEvent.change(await screen.findByLabelText('Full legal name'), { target: { value: 'Dana Thornby' } });
     fillSignerDetails();
-    const sign = screen.getByRole('button', { name: 'Sign and Continue' });
+    const sign = screen.getByRole('button', { name: 'Sign and continue' });
     expect(sign).toBeDisabled();
     expect(screen.queryByRole('checkbox', { name: 'These details are correct' })).not.toBeInTheDocument();
     fireEvent.click(
@@ -102,7 +102,7 @@ describe('signer details on the signing step', () => {
     renderStep();
     await readAndName();
     fillSignerDetails();
-    fireEvent.click(screen.getByRole('button', { name: 'Sign and Continue' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Sign and continue' }));
     await waitFor(() => expect(acceptCalls()).toHaveLength(1));
     const body = acceptCalls()[0][1].body;
     expect(body.signer_details.signer).toMatchObject({
@@ -124,7 +124,7 @@ describe('signer details on the signing step', () => {
     await readAndName();
     fillSignerDetails();
     fireEvent.change(screen.getByLabelText('ID number (teudat zehut)', { exact: false }), { target: { value: '123456789' } });
-    fireEvent.click(screen.getByRole('button', { name: 'Sign and Continue' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Sign and continue' }));
     expect(await screen.findByText('This ID number is not valid. Please check the digits.')).toBeInTheDocument();
     expect(screen.getByLabelText('ID number (teudat zehut)', { exact: false })).toHaveAttribute('aria-invalid', 'true');
     expect(screen.getByLabelText('ID number (teudat zehut)', { exact: false })).toHaveFocus();
@@ -137,11 +137,11 @@ describe('signer details on the signing step', () => {
     fillSignerDetails();
     fireEvent.click(screen.getByRole('checkbox', { name: "I don't have an Israeli ID" }));
     fireEvent.change(screen.getByLabelText('Passport number'), { target: { value: 'ab 1234567' } });
-    fireEvent.click(screen.getByRole('button', { name: 'Sign and Continue' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Sign and continue' }));
     expect(await screen.findByText('Enter the country that issued the passport.')).toBeInTheDocument();
     expect(acceptCalls()).toHaveLength(0);
     fireEvent.change(screen.getByLabelText('Country that issued the passport'), { target: { value: 'France' } });
-    fireEvent.click(screen.getByRole('button', { name: 'Sign and Continue' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Sign and continue' }));
     await waitFor(() => expect(acceptCalls()).toHaveLength(1));
     expect(acceptCalls()[0][1].body.signer_details.signer).toMatchObject({
       id_type: 'passport',
@@ -157,7 +157,7 @@ describe('signer details on the signing step', () => {
     expect(screen.getByLabelText("Child's date of birth")).toHaveValue('2016-01-02');
     fireEvent.click(screen.getByRole('checkbox', { name: /parent or guardian|confirm/i }));
     fillSignerDetails();
-    fireEvent.click(screen.getByRole('button', { name: 'Sign and Continue' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Sign and continue' }));
     await waitFor(() => expect(acceptCalls()).toHaveLength(1));
     expect(acceptCalls()[0][1].body.signer_details.child).toEqual({ full_name: 'Noa Thornby', date_of_birth: '2016-01-02' });
   });

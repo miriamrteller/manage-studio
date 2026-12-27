@@ -6,6 +6,7 @@ import { useHasFeature } from '@/hooks/useHasFeature';
 import { useTenantQuery } from '@/hooks/useTenant';
 import { useBookingEnabled } from '@/features/scheduling/useBookingEnabled';
 import { useIsReleased } from '@/features/whats-new/useEarlyFeatures';
+import { useShowsPlatformPlan } from '@/features/settings/components/PlatformPlanSection';
 import { useNavItems } from './useNavItems';
 import { foldBookingsIntoProjects, type NavEntry, type NavItem } from './navigationConfig';
 import { CLIENT_PORTAL_PATH } from '@shared/appPaths';
@@ -23,6 +24,7 @@ export function useVisibleNav() {
   const { hasFeature: hasFeatureResolved } = useHasFeature();
   // New features show once they are out for this studio (CLAUDE.md, "New features").
   const isReleased = useIsReleased();
+  const showsPlan = useShowsPlatformPlan(user?.role?.includes('tenant_admin') ?? false);
 
   const { sections: rawSections, isAuthenticated } = useNavItems({
     userRoles: user?.role ?? null,
@@ -34,6 +36,7 @@ export function useVisibleNav() {
     // No studio once the lookup is done (app.opalswift.com, or a user without one).
     hasStudio: Boolean(tenant) || tenantLoading,
     isReleased,
+    showsPlan,
   });
   const sections = useMemo(
     () => rawSections.map((section) => ({ ...section, items: foldBookingsIntoProjects(section.items) })),

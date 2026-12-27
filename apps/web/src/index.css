@@ -687,6 +687,16 @@ h1, h2, h3, h4,
   font-family: var(--font-family-hebrew);
 }
 
+/* The studio's own work pages (AppLayout sets data-studio-workspace): a serif-throughout pair
+   reads in its clean body font here, under its serif headings (owner, 26 Dec 2026). */
+html[data-studio-workspace] body {
+  font-family: var(--font-workspace-en, var(--font-family-sans));
+}
+html[data-studio-workspace][dir='rtl'],
+html[data-studio-workspace] [dir='rtl'] {
+  font-family: var(--font-workspace-he, var(--font-family-hebrew));
+}
+
 [dir='rtl'] .text-display { line-height: 1.2; }
 [dir='rtl'] .text-h1 { line-height: 1.3; }
 [dir='rtl'] .text-h2 { line-height: 1.3; }
@@ -1435,6 +1445,48 @@ dialog.modal-dialog::backdrop {
   background-color: color-mix(in srgb, var(--color-bg-primary) 85%, transparent);
   -webkit-backdrop-filter: blur(12px) saturate(1.3);
   backdrop-filter: blur(12px) saturate(1.3);
+}
+/* Title first (owner, 26 Dec 2026): on an area's tab page the title above the tabs is the
+   page's title, so the page's own <h1> steps aside and the title shows once (AreaTabs). */
+main:has(> .area-head[data-owns-title]) > :not(.area-head) h1 {
+  display: none;
+}
+/* What's new bar in the studio's own colours (calmer look, owner 26 Dec 2026). The doubled class
+   wins over the Alert's own colour classes. */
+.whats-new-bar-studio.whats-new-bar-studio {
+  background-color: color-mix(in srgb, var(--color-primary) 7%, white);
+  border-color: color-mix(in srgb, var(--color-primary) 25%, white);
+  color: var(--color-text-primary);
+}
+/* One main button per page (calmer look, owner 26 Dec 2026): on the studio's work pages every
+   secondary button is an outline, so the page's one filled button is the main one; and a main
+   button inside a table row stays row-sized. Doubled classes win over the Button's own. */
+html[data-studio-workspace] .btn-secondary.btn-secondary {
+  background-color: transparent;
+  background-image: none;
+  box-shadow: none;
+  border: 1px solid var(--border-hairline);
+  color: var(--color-text-primary);
+}
+html[data-studio-workspace] .btn-secondary.btn-secondary:hover {
+  background-color: var(--tint-primary-05);
+  border-color: var(--tint-primary-25);
+}
+html[data-studio-workspace] td .btn-primary.btn-primary {
+  padding: 0.25rem 0.75rem;
+  font-size: 0.875rem;
+  white-space: nowrap;
+}
+/* On a phone a long row button (e.g. "Send health declaration link") wraps inside its cell
+   instead of pushing the table off the screen. */
+@media (max-width: 639px) {
+  html[data-studio-workspace] td .btn-primary.btn-primary {
+    white-space: normal;
+    max-width: 11rem;
+    line-height: 1.25;
+    text-align: center;
+    border-radius: 0.75rem;
+  }
 }
 .app-footer-soft {
   background-image: var(--gradient-footer);

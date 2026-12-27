@@ -16,6 +16,8 @@ interface AdminOverviewSectionProps {
   onRefresh: () => void;
   /** False when Home's "Your studio this week" already shows these figures. */
   showStats?: boolean;
+  /** False when Home shows the quick actions itself, for every studio (calmer look). */
+  showQuickActions?: boolean;
   className?: string;
 }
 
@@ -25,6 +27,7 @@ export const AdminOverviewSection = ({
   error,
   onRefresh,
   showStats = true,
+  showQuickActions = true,
   className = '',
 }: AdminOverviewSectionProps) => {
   const { t } = useTranslation();
@@ -93,7 +96,7 @@ export const AdminOverviewSection = ({
       />}
 
       {/* Quick actions */}
-      {!isLoading && <QuickActionsRow />}
+      {!isLoading && showQuickActions && <QuickActionsRow />}
 
       {/* Today's classes */}
       {showTodaysClasses && (

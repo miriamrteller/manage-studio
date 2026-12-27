@@ -599,7 +599,7 @@ function WaiverStepInner({
         >
           {isSubmitting
             ? t('common.loading')
-            : t('enrolment.waiver_submit', { defaultValue: 'Sign and Continue' })}
+            : t('enrolment.waiver_submit', { defaultValue: 'Sign and continue' })}
         </Button>
       </div>
     </div>
