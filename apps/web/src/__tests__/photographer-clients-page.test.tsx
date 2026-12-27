@@ -270,7 +270,7 @@ describe('Students page (dance) is unchanged', () => {
   it('slide-over keeps Enrolments and Parent / Guardian', async () => {
     renderInApp(<StudentSlideOver personId={PERSON.id} onClose={() => {}} />, { path: '/admin/people' });
     expect(await screen.findByRole('heading', { name: 'Enrolments' })).toBeInTheDocument();
-    expect(screen.getByRole('heading', { name: 'Parent / Guardian' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Parent / guardian' })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Enrol in class' })).toBeInTheDocument();
   });
 });

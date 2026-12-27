@@ -145,7 +145,7 @@ describe('login: one email per minute per address', () => {
     renderAt('/login');
     fireEvent.click(screen.getByRole('tab', { name: 'Code' }));
     fireEvent.change(screen.getByLabelText('Email'), { target: { value: EMAIL } });
-    fireEvent.click(screen.getByRole('button', { name: 'Send Code' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Send code' }));
     expect(await screen.findByTestId('email-cooldown')).toHaveTextContent(`We've sent a code to ${EMAIL}`);
     expect(screen.getByRole('button', { name: 'Resend code' })).toBeDisabled();
     fireEvent.click(screen.getByRole('button', { name: 'Use a different email' }));

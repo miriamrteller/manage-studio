@@ -19,6 +19,8 @@ import { friendlyError } from '@/lib/userError';
 import { currencyOf } from '@shared/currency';
 
 import { queryKeys } from '@/lib/queryKeys';
+import { useIsReleased } from '@/features/whats-new/useEarlyFeatures';
+import { CALMER_LOOK_RELEASE } from '@/lib/calmerLook';
 export function FinanceHub() {
   const { t, i18n } = useTranslation();
   const tenant = useTenant();
@@ -27,6 +29,8 @@ export function FinanceHub() {
   const { hasFeature } = useHasFeature();
   const usesSeasons = hasFeature(FEATURES.offerings.structure);
   const receiptsOn = useReceiptsForAccountantOn();
+  // Calmer look (owner, 26 Dec 2026): two figures to a row on a phone, so they fit on one screen.
+  const calmerLook = useIsReleased()(CALMER_LOOK_RELEASE);
 
   const activeSeasonQuery = useQuery({
     queryKey: queryKeys.activeSeasonRange(tenant?.id),
@@ -93,7 +97,7 @@ export function FinanceHub() {
       )}
 
       {summary && !summaryLoading && (
-        <section className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+        <section className={`grid ${calmerLook ? 'grid-cols-2 gap-3' : 'grid-cols-1 gap-4'} md:grid-cols-2 md:gap-4 lg:grid-cols-3`}>
           <MetricCard
             label={t('finance.hub.metric_revenue')}
             value={formatCurrency(summary.net_revenue_minor, currency, i18n.language)}
@@ -178,9 +182,9 @@ export function FinanceHub() {
 
 function MetricCard({ label, value }: { label: string; value: string }) {
   return (
-    <div className="card border border-gray-200 p-4">
+    <div className="card min-w-0 border border-gray-200 p-3 sm:p-4">
       <p className="text-sm text-gray-600">{label}</p>
-      <p className="text-2xl font-semibold text-gray-900">{value}</p>
+      <p className="break-words text-xl font-semibold text-gray-900 sm:text-2xl">{value}</p>
     </div>
   );
 }
