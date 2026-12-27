@@ -416,7 +416,8 @@ export function ClientImport({ part = { mode: 'page' } }: { part?: ImportPart } 
       void queryClient.invalidateQueries({ queryKey: queryKeys.importedIncome() });
       void queryClient.invalidateQueries({ queryKey: queryKeys.clientCameFrom() });
       void queryClient.invalidateQueries({ queryKey: queryKeys.clientsSentBy() });
-      void queryClient.invalidateQueries({ queryKey: queryKeys.importedIncome() });
+      // The old payments' client list (names, emails, phones for "Is this…?" and the picker).
+      void queryClient.invalidateQueries({ queryKey: queryKeys.importedIncomeClients() });
     },
   });
 

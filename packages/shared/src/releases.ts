@@ -138,8 +138,9 @@ export const RELEASES: readonly Release[] = [
   // "How to pay" in one place (easy to find, step 6, 24 Dec 2026; waits the owner's yes).
   { id: 'pay_text', liveOn: '2026-12-24' },
   // One Import page for every sheet (owner, 24 Dec 2026): every Import button opens it; the old
-  // import pages stay.
-  { id: 'magic_import', liveOn: '2026-12-24' },
+  // import pages stay. For every studio at once (gated false, 27 Dec 2026): studios couldn't find
+  // it while they waited for the 1st.
+  { id: 'magic_import', liveOn: '2026-12-24', gated: false },
   // "Your receipts" for studios on Takbull: receipt note and email texts, logo steps (owner, 24 Dec
   // 2026). Nothing studios rely on changes: Takbull settings change only when the studio presses Save.
   // Waits for the first real Save on HQ: saving to Takbull with a studio's own keys isn't proven yet.

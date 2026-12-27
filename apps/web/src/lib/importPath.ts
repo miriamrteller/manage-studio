@@ -10,7 +10,8 @@ import { useIsReleased } from '@/features/whats-new/useEarlyFeatures';
  */
 export type ImportKind = 'clients' | 'projects' | 'money';
 
-export const IMPORT_PAGE_PATH = '/admin/settings/import';
+/** The Import page: its own place, a tab of Clients and of Finance (owner, 27 Dec 2026). */
+export const IMPORT_PAGE_PATH = '/admin/import';
 
 export function importPath(kind: ImportKind, onePage = false): string {
   const page = onePage ? IMPORT_PAGE_PATH : kind === 'money' ? '/admin/finance/import' : '/admin/people/import';
