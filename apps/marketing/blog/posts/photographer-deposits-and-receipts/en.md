@@ -69,7 +69,7 @@ One message, one amount, one link. The name and the numbers are made up, so put 
 ## How it works in OpalSwift
 
 - You send a quote with the deposit already worked out. The client accepts online and goes on to pay the deposit.
-- The balance is saved as a second payment, and reminders go out by themselves if it's late.
+- The balance is saved as a second payment, and a reminder goes out by itself if it's late.
 - Receipts go out through the invoicing provider you connect. Some providers cover only card payments, so check cash and transfers before you choose.
 - The contract is signed online, and you see what's signed and what's paid in one place.
 
