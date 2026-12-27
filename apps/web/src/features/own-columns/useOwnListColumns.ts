@@ -2,6 +2,7 @@ import { useCallback, useMemo, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { useTenant } from '@/hooks/useTenant';
 import { queryKeys } from '@/lib/queryKeys';
+import { localStore } from '@/lib/browserStorage';
 import { OwnColumnsService, type OwnColumn } from './ownColumnsService';
 
 const storageKey = (tenantId: string) => `opalswift.own-list-columns.${tenantId}`;
@@ -9,7 +10,7 @@ const storageKey = (tenantId: string) => `opalswift.own-list-columns.${tenantId}
 function readChosen(tenantId: string | undefined): string[] {
   if (!tenantId) return [];
   try {
-    const raw = localStorage.getItem(storageKey(tenantId));
+    const raw = localStore.getItem(storageKey(tenantId));
     const ids: unknown = raw ? JSON.parse(raw) : [];
     return Array.isArray(ids) ? ids.filter((id): id is string => typeof id === 'string') : [];
   } catch {
@@ -41,13 +42,8 @@ export function useOwnListColumns(enabled: boolean) {
     (id: string) =>
       setChosenIds((prev) => {
         const next = prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id];
-        if (tenant?.id) {
-          try {
-            localStorage.setItem(storageKey(tenant.id), JSON.stringify(next));
-          } catch {
-            // A device that won't keep it still shows the columns until the page is left.
-          }
-        }
+        // A device that won't keep it still shows the columns until the page is left.
+        if (tenant?.id) localStore.setItem(storageKey(tenant.id), JSON.stringify(next));
         return next;
       }),
     [tenant?.id],
