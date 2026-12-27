@@ -15,15 +15,19 @@
 //   blog.html at /blog, but answers /blog with a redirect to /blog/ when the
 //   page is blog/index.html, and Google lists such pages as "Page with redirect".
 //   public/blog/covers/<slug>.png
-//   public/blog/live.json                 the slugs that are live (read by the next scheduled run)
-//   public/blog/file-posts.json           the live Hebrew articles, light fields (read by the live /blog)
+//   public/blog/live.json                 the slugs that are built (read by the next scheduled run)
+//   public/blog/file-posts.json           every Hebrew article, light fields, with its time (read by the live /blog)
+//   public/blog/schedule.json             each blog page's address and the time it may first be shown
 //   public/sitemap.xml gets the blog addresses added
 //
-// Only articles whose publish time (Israel time) has passed are written, so an
-// article goes live on the first deploy after its time. Until the first article
-// is due, nothing is written and the site has no blog.
+// Every article is built, scheduled ones too, and the site shows each one from
+// its publish time (Israel time) without another deploy: the Pages Functions
+// (server/blog-schedule.js) answer 404 for a page whose time hasn't come and
+// drop the parts of lists and the sitemap wrapped in <!--at:TIME-->...<!--/at-->
+// until TIME. So an article goes live on time even when GitHub delays or drops
+// a scheduled run (27 Dec 2026). Until there is any article, nothing is written.
 //
-//   node scripts/build-blog.mjs                 write the due articles (deploy)
+//   node scripts/build-blog.mjs                 write every article (deploy)
 //   node scripts/build-blog.mjs --check         validate every article, write nothing (CI)
 //   node scripts/build-blog.mjs --missing-on=https://opalswift.com
 //        compare the due articles with the live site's /blog/live.json and print
@@ -239,15 +243,20 @@ ${body}
 `;
 }
 
+/** Wraps part of a page so the live site shows it only from `at` (server/blog-schedule.js). */
+export const fromTime = (at, html) => `<!--at:${at.toISOString()}-->${html}<!--/at-->`;
+const firstAt = (posts) => new Date(Math.min(...posts.map((p) => +p.at)));
+const byAuthor = (lang, id, posts) => posts.filter((p) => p.lang[lang].meta.author === id);
+
 function card(lang, p) {
   const a = p.lang[lang];
   const id = a.meta.author;
-  return `<a class="card" href="${postUrl(lang, p.slug)}">
+  return fromTime(p.at, `<a class="card" href="${postUrl(lang, p.slug)}">
   <img src="/blog/covers/${p.slug}.png" alt="${esc(a.meta.coverAlt)}" loading="lazy" width="1200" height="630">
   <span class="b"><span class="who">${esc(AUTHORS[id].name[lang])}</span>
   <span class="h">${esc(a.meta.title)}</span>
   <span class="meta"><time datetime="${isoIsrael(p.at)}">${longDate(p.at, lang)}</time> · ${T[lang].minutes(minutes(a.body))}</span></span>
-</a>`;
+</a>`);
 }
 
 function indexPage(lang, posts) {
@@ -256,7 +265,7 @@ function indexPage(lang, posts) {
   return shell({
     lang, title: t.title, description: t.intro, path: base(lang), other: base(lang === "he" ? "en" : "he"),
     body: `<section class="hero"><h1>${t.title}</h1><p>${t.intro}</p>
-<p class="chips">${writers.map((id) => `<a class="chip" href="${authorUrl(lang, id)}">${esc(AUTHORS[id].name[lang])}</a>`).join(" ")}</p></section>
+<p class="chips">${writers.map((id) => fromTime(firstAt(byAuthor(lang, id, posts)), `<a class="chip" href="${authorUrl(lang, id)}">${esc(AUTHORS[id].name[lang])}</a>`)).join(" ")}</p></section>
 <section class="grid">
 ${posts.map((p) => card(lang, p)).join("\n")}
 </section>`,
@@ -319,7 +328,7 @@ ${html}
 
 // ── build ────────────────────────────────────────────────────────────────────
 /** The articles due at `now`, newest first, after checking every article. */
-export function duePosts(posts, now) {
+export function duePosts(posts, now = new Date(8.64e15)) {
   const problems = posts.flatMap(validate);
   if (problems.length) throw new Error(`blog articles have problems:\n- ${problems.join("\n- ")}`);
   return posts.map((p) => ({ ...p, at: israelTime(p.lang.he.meta.publish) }))
@@ -327,7 +336,7 @@ export function duePosts(posts, now) {
     .sort((a, b) => b.at - a.at || a.slug.localeCompare(b.slug));
 }
 
-/** Every page of the blog for the due articles: { "blog.html": html, ... }. */
+/** Every page of the blog for these articles: { "blog.html": html, ... }. */
 export function render(due) {
   const files = {};
   if (!due.length) return files;
@@ -340,14 +349,14 @@ export function render(due) {
   return files;
 }
 
-/** What the deploy publishes as /blog/live.json: the live slugs, sorted. */
+/** What the deploy publishes as /blog/live.json: the built slugs, sorted. */
 export function liveManifest(due) {
   return `${JSON.stringify({ slugs: due.map((p) => p.slug).sort() })}\n`;
 }
 
 /**
- * What the deploy publishes as /blog/file-posts.json: light fields of the live
- * Hebrew articles, so the live blog (server/blog-store.js) can list them with
+ * What the deploy publishes as /blog/file-posts.json: light fields of every
+ * Hebrew article with its time (the live blog lists each from that time), so the live blog (server/blog-store.js) can list them with
  * the posts the blog app sends.
  */
 export function filePostsManifest(due) {
@@ -383,6 +392,25 @@ export function blogUrls(files) {
   return Object.keys(files).map((f) => `${SITE}/${f.replace(/\.html$/, "")}`);
 }
 
+/**
+ * What the deploy publishes as /blog/schedule.json: each blog page's address
+ * and the time it may first be shown (an article: its time; an author page:
+ * that author's first article; a front page: the first article).
+ */
+export function schedule(posts) {
+  const pages = {};
+  if (!posts.length) return pages;
+  for (const lang of LANGS) {
+    pages[base(lang)] = firstAt(posts).toISOString();
+    for (const id of Object.keys(AUTHORS)) {
+      const mine = byAuthor(lang, id, posts);
+      if (mine.length) pages[authorUrl(lang, id)] = firstAt(mine).toISOString();
+    }
+    for (const p of posts) pages[postUrl(lang, p.slug)] = p.at.toISOString();
+  }
+  return pages;
+}
+
 export function write(due, out = PUBLIC) {
   for (const d of ["blog", "blog.html", "en"]) rmSync(join(out, d), { recursive: true, force: true });
   const files = render(due);
@@ -395,9 +423,15 @@ export function write(due, out = PUBLIC) {
   for (const p of due) copyFileSync(join(p.folder, "cover.png"), join(out, "blog/covers", `${p.slug}.png`));
   writeFileSync(join(out, "blog/live.json"), liveManifest(due));
   writeFileSync(join(out, "blog/file-posts.json"), filePostsManifest(due));
+  const when = schedule(due);
+  writeFileSync(join(out, "blog/schedule.json"), `${JSON.stringify({ pages: when })}\n`);
   const sitemap = join(out, "sitemap.xml");
   if (existsSync(sitemap)) {
-    const lines = blogUrls(files).map((u) => `  <url><loc>${u}</loc></url>`).join("\n");
+    const lines = blogUrls(files).map((u) => {
+      const at = when[u.slice(SITE.length)];
+      const line = `  <url><loc>${u}</loc></url>`;
+      return at ? fromTime(new Date(at), line) : line;
+    }).join("\n");
     writeFileSync(sitemap, readFileSync(sitemap, "utf8").replace("</urlset>", `${lines}\n</urlset>`));
   }
   return files;
@@ -437,7 +471,8 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
     }
     console.log(`all ${due.length} due blog article(s) are live on ${site}`);
   } else {
-    const files = write(due);
-    console.log(`blog: wrote ${Object.keys(files).length} page(s) for ${due.length} live article(s); ${posts.length - due.length} scheduled`);
+    // Every article, scheduled ones too: the live site shows each from its time.
+    const files = write(duePosts(posts));
+    console.log(`blog: wrote ${Object.keys(files).length} page(s) for ${posts.length} article(s): ${due.length} live now, ${posts.length - due.length} shown from their time`);
   }
 }

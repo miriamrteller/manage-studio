@@ -1,11 +1,11 @@
 # The OpalSwift blog
 
 Articles for opalswift.com/blog (Hebrew) and opalswift.com/en/blog (English).
-`scripts/build-blog.mjs` turns them into pages at deploy time. An article goes
-live on the first deploy after its publish time, and a scheduled deploy runs
-just after 08:00 and 18:00 Israel time (plus catch-up runs) and publishes any
-due article the live site is missing. Nothing here is on the site until its
-time has come.
+`scripts/build-blog.mjs` turns them into pages at deploy time, scheduled ones
+too, and the site shows each article from its publish time with no further
+deploy (`server/blog-schedule.js`). Until then its pages answer 404 and no list,
+author page or sitemap shows it. (Its words and cover are in this public repo
+and in `/blog/file-posts.json` before then, as they always were in git.)
 
 ## One article = one folder
 

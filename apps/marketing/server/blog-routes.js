@@ -9,6 +9,7 @@ import {
   indexPage, categoryPage, postPage, notFoundPage, stickyBar, SITE, T, blogPath, categoryPath, pageHref,
 } from "./blog-pages.js";
 import { esc } from "./blog-markdown.js";
+import { schedule, notYet, hideUntil } from "./blog-schedule.js";
 
 // Only our own script runs on blog pages; a post's HTML can never run code.
 export const CSP = [
@@ -102,7 +103,8 @@ export async function handleSlug(context) {
   if (!SLUG_RE.test(slug)) return context.next();
   if (request.method !== "GET" && request.method !== "HEAD") return new Response(null, { status: 405 });
 
-  // One of our own articles wins its address.
+  // One of our own articles wins its address, from its time (built ahead of it).
+  if (notYet(await schedule(env, request), `/blog/${slug}`)) return notFound();
   const own = await context.next();
   if (own.status === 200 && (own.headers.get("content-type") || "").includes("text/html")) {
     const headers = new Headers(own.headers);
@@ -137,7 +139,7 @@ ${items}
 export async function handleSitemap(context) {
   const { env } = context;
   const base = await context.next();
-  let xml = base.ok ? await base.text() : `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n</urlset>\n`;
+  let xml = base.ok ? hideUntil(await base.text()) : `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n</urlset>\n`;
   const own = new Set([...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1]));
   let lines = [];
   try {
