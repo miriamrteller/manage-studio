@@ -410,6 +410,15 @@ export const navigationConfig: NavItem[] = [
   },
   ...SETTINGS_TAB_ITEMS,
   {
+    // The columns kept from the studio's own sheets (owner, 24 Dec 2026).
+    path: '/admin/settings/your-columns',
+    labelKey: 'settings.tabs.your_columns',
+    requiredRoles: ['tenant_admin'],
+    sectionKey: 'main',
+    area: 'settings',
+    releaseId: 'own_columns',
+  },
+  {
     path: '/admin/settings/waivers',
     labelKey: 'nav.waivers',
     requiredRoles: ['tenant_admin'],

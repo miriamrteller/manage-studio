@@ -106,6 +106,10 @@ export const RELEASES = [
     // Open receipt + Receipts for your accountant (month or year download). Waits for the first
     // Takbull copy to land on its payment on HQ.
     { id: 'receipts_for_accountant', liveOn: '2026-12-27', awaitingProof: true },
+    // Your own columns (owner, 24 Dec 2026, Magic import plan): a client sheet's columns OpalSwift
+    // doesn't know are kept under the studio's own names and shown on the client's page. Nothing
+    // studios rely on changes: "Leave out" still leaves a column out.
+    { id: 'own_columns', liveOn: '2026-12-27' },
 ];
 /** OpalSwift's own studio always gets new features early (owner, 16 Dec 2026). */
 export const ALWAYS_EARLY_SUBDOMAINS = new Set(['hq']);

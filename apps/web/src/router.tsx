@@ -80,6 +80,7 @@ const ExpenseCategoriesPage = lazy(() => import("./pages/ExpenseCategoriesPage")
 const FinanceImportPage = lazy(() => import("./pages/FinanceImportPage"));
 const ClientImportPage = lazy(() => import("./pages/ClientImportPage"));
 const ImportPage = lazy(() => import("./pages/ImportPage"));
+const YourColumnsPage = lazy(() => import("./pages/YourColumnsPage"));
 const LeadsPage = lazy(() => import("./pages/LeadsPage"));
 const JobsPage = lazy(() => import("./pages/JobsPage"));
 const JobDetailPage = lazy(() => import("./pages/JobDetailPage"));
@@ -265,6 +266,7 @@ const router = createBrowserRouter([
           { path: "admin/people", element: <AdminRoute><StudentsPage /></AdminRoute> },
           { path: "admin/people/import", element: <AdminRoute><ClientImportPage /></AdminRoute> },
           { path: "admin/settings/import", element: <AdminRoute><ImportPage /></AdminRoute> },
+          { path: "admin/settings/your-columns", element: <AdminRoute><YourColumnsPage /></AdminRoute> },
           { path: "admin/people/families", element: <AdminRoute><FamiliesPage /></AdminRoute> },
           // Notifications: send emails, delivery history, automatic class emails (a tab of People).
           { path: "admin/people/notifications", element: <AdminRoute><NotificationsPage /></AdminRoute> },

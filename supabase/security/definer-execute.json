@@ -292,6 +292,7 @@
       "client_import_add_shoots",
       "client_import_admin_tenant",
       "client_import_find_client",
+      "client_import_keep_own",
       "client_import_set_came_from",
       "client_import_set_referrals",
       "client_import_shoot_links",

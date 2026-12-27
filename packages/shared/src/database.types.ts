@@ -1420,6 +1420,121 @@ export type Database = {
           },
         ]
       }
+      client_own_value_differences: {
+        Row: {
+          batch_id: string | null
+          column_id: string
+          created_at: string
+          id: string
+          person_id: string
+          tenant_id: string
+          value: string
+        }
+        Insert: {
+          batch_id?: string | null
+          column_id: string
+          created_at?: string
+          id?: string
+          person_id: string
+          tenant_id: string
+          value: string
+        }
+        Update: {
+          batch_id?: string | null
+          column_id?: string
+          created_at?: string
+          id?: string
+          person_id?: string
+          tenant_id?: string
+          value?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "client_own_value_differences_batch_id_fkey"
+            columns: ["batch_id"]
+            isOneToOne: false
+            referencedRelation: "client_import_batches"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "client_own_value_differences_column_id_fkey"
+            columns: ["column_id"]
+            isOneToOne: false
+            referencedRelation: "own_columns"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "client_own_value_differences_person_id_fkey"
+            columns: ["person_id"]
+            isOneToOne: false
+            referencedRelation: "people"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "client_own_value_differences_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "tenants"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      client_own_values: {
+        Row: {
+          batch_id: string | null
+          column_id: string
+          person_id: string
+          tenant_id: string
+          updated_at: string
+          value: string
+        }
+        Insert: {
+          batch_id?: string | null
+          column_id: string
+          person_id: string
+          tenant_id: string
+          updated_at?: string
+          value: string
+        }
+        Update: {
+          batch_id?: string | null
+          column_id?: string
+          person_id?: string
+          tenant_id?: string
+          updated_at?: string
+          value?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "client_own_values_batch_id_fkey"
+            columns: ["batch_id"]
+            isOneToOne: false
+            referencedRelation: "client_import_batches"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "client_own_values_column_id_fkey"
+            columns: ["column_id"]
+            isOneToOne: false
+            referencedRelation: "own_columns"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "client_own_values_person_id_fkey"
+            columns: ["person_id"]
+            isOneToOne: false
+            referencedRelation: "people"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "client_own_values_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "tenants"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       client_payment_proofs: {
         Row: {
           created_at: string
@@ -4345,6 +4460,50 @@ export type Database = {
           verified_at?: string | null
         }
         Relationships: []
+      }
+      own_columns: {
+        Row: {
+          created_at: string
+          hidden: boolean
+          id: string
+          kind: string
+          name: string
+          private: boolean
+          teachers_can_see: boolean
+          tenant_id: string
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          hidden?: boolean
+          id?: string
+          kind?: string
+          name: string
+          private?: boolean
+          teachers_can_see?: boolean
+          tenant_id: string
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          hidden?: boolean
+          id?: string
+          kind?: string
+          name?: string
+          private?: boolean
+          teachers_can_see?: boolean
+          tenant_id?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "own_columns_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "tenants"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       payment_document_access_log: {
         Row: {
@@ -8559,6 +8718,15 @@ export type Database = {
           reason: string
         }[]
       }
+      client_import_keep_own: {
+        Args: {
+          p_batch_id: string
+          p_own: Json
+          p_person_id: string
+          p_tenant_id: string
+        }
+        Returns: Json
+      }
       client_import_matches: { Args: { p_clients: Json }; Returns: Json }
       client_import_phone_key: { Args: { p_phone: string }; Returns: string }
       client_import_set_came_from: {
@@ -9572,6 +9740,22 @@ export type Database = {
           p_sheet_name: string
         }
         Returns: number
+      }
+      own_column_key: { Args: { p_name: string }; Returns: string }
+      own_column_looks_private: { Args: { p_name: string }; Returns: boolean }
+      own_columns_join: {
+        Args: { p_keep: string; p_merge: string }
+        Returns: Json
+      }
+      own_value_keep: {
+        Args: {
+          p_batch_id: string
+          p_column_id: string
+          p_person_id: string
+          p_tenant_id: string
+          p_value: string
+        }
+        Returns: string
       }
       pay_through_engagement_id: {
         Args: { p_person_id: string }
