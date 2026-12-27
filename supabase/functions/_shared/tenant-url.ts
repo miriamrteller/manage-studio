@@ -143,6 +143,17 @@ export function tenantOwnOrigin(tenant: TenantUrlInput, origin: string | null | 
   return tenantOrigins(tenant).find((o) => o.toLowerCase() === clean) ?? null;
 }
 
+/**
+ * Where to send an admin back to after a trip away from the studio (Google or SmugMug
+ * sign-in, a card page): the studio address they started on, when it is one of the
+ * studio's own, else its default address. Sending them to the studio's OTHER address
+ * signs them out, because each address keeps its own sign-in (Google Calendar, 26 Dec
+ * 2026). Use this, not tenantBaseUrl, for every such return; a source guard checks it.
+ */
+export function tenantReturnUrl(tenant: TenantUrlInput, startOrigin: string | null | undefined): string {
+  return tenantOwnOrigin(tenant, startOrigin) ?? tenantBaseUrl(tenant);
+}
+
 /** Columns a caller must select for tenantBaseUrl() to work. */
 export const TENANT_URL_COLUMNS = "subdomain, custom_domain";
 
@@ -168,4 +179,25 @@ export async function tenantBaseUrlFor(
     subdomain: data.subdomain as string,
     custom_domain: (data.custom_domain as string | null | undefined) ?? null,
   });
+}
+
+/** tenantReturnUrl, looking the tenant row up by id. */
+export async function tenantReturnUrlFor(
+  // deno-lint-ignore no-explicit-any -- chained Postgrest builder; only awaited
+  service: { from: (t: string) => any },
+  tenantId: string,
+  startOrigin: string | null | undefined,
+): Promise<string> {
+  const { data, error } = await service
+    .from("tenants")
+    .select(TENANT_URL_COLUMNS)
+    .eq("id", tenantId)
+    .single();
+  if (error || !data?.subdomain) {
+    throw new Error(`Cannot resolve subdomain for tenant ${tenantId} — cannot build its links.`);
+  }
+  return tenantReturnUrl(
+    { subdomain: data.subdomain as string, custom_domain: (data.custom_domain as string | null | undefined) ?? null },
+    startOrigin,
+  );
 }

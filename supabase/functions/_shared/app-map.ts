@@ -110,6 +110,19 @@ export const APP_PAGES: Record<string, AppPage> = {
     ]
    },
    {
+    "part": "Terms change notice",
+    "en": [
+     "Our terms change on …",
+     "OpalSwift is now a paid service for new studios. You can keep using OpalSwift free for now. If that changes for your studio, we'll tell you at least 30 days be…",
+     "Read the new terms"
+    ],
+    "he": [
+     "התנאים שלנו משתנים ב-…",
+     "OpalSwift הוא עכשיו שירות בתשלום לסטודיו חדש. אתם יכולים להמשיך להשתמש ב-OpalSwift בחינם בינתיים. אם זה ישתנה אצלכם, נודיע לכם לפחות 30 יום מראש, והתוכנית בתשל…",
+     "לקריאת התנאים החדשים"
+    ]
+   },
+   {
     "part": "Card payments home card",
     "gate": "card_onboarding",
     "en": [
@@ -330,8 +343,13 @@ export const APP_PAGES: Record<string, AppPage> = {
      "You left the payment page without paying.",
      "The payment didn't go through. You can try again.",
      "Free trial until ….",
-     "How often to pay",
+     "Joining price",
+     "Normal price: … a month",
      "… a month",
+     "for your first 12 months",
+     "Final price, nothing added",
+     "After your 12 months: the normal price. We email you before it changes.",
+     "How often to pay",
      "… billed once a year",
      "Billed every month",
      "Test payments of ₪1 only, until prices go live.",
@@ -339,6 +357,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "Set-up included: we'll email you to book your session.",
      "Cancelled. Your plan runs until … and won't renew.",
      "Next payment: … on ….",
+     "Joining price until …. Then the normal price, … a month. We email you before it changes.",
      "Switching to yearly from your next payment on …: … a year.",
      "Switch to yearly: … a month, billed as … once a year, from your next payment on ….",
      "Keep monthly",
@@ -359,8 +378,13 @@ export const APP_PAGES: Record<string, AppPage> = {
      "יצאתם מדף התשלום בלי לשלם.",
      "התשלום לא עבר. אפשר לנסות שוב.",
      "תקופת ניסיון חינם עד ….",
-     "כל כמה זמן משלמים",
+     "מחיר הצטרפות",
+     "המחיר הרגיל: … לחודש",
      "… לחודש",
+     "ב־12 החודשים הראשונים",
+     "מחיר סופי, בלי תוספות",
+     "אחרי 12 החודשים: המחיר הרגיל. נשלח לכם מייל לפני השינוי.",
+     "כל כמה זמן משלמים",
      "… בתשלום אחד לשנה",
      "בתשלום כל חודש",
      "תשלומי בדיקה של ₪1 בלבד, עד שהמחירים יעלו לאוויר.",
@@ -368,6 +392,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "כולל הקמה: נשלח לכם מייל לקביעת הפגישה.",
      "המנוי בוטל. הוא פעיל עד … ולא יתחדש.",
      "התשלום הבא: … ב-….",
+     "מחיר הצטרפות עד …. אחר כך המחיר הרגיל, … לחודש. נשלח לכם מייל לפני השינוי.",
      "עוברים למנוי שנתי מהתשלום הבא ב-…: … לשנה.",
      "מעבר למנוי שנתי: … לחודש, … בתשלום אחד לשנה, מהתשלום הבא ב-….",
      "להישאר במנוי חודשי",
@@ -3129,7 +3154,8 @@ export const APP_PAGES: Record<string, AppPage> = {
      "Create a billing account to link students and track payments.",
      "Account Holder Name",
      "Business name (for invoices)",
-     "Unnamed payer"
+     "Unnamed payer",
+     "View"
     ],
     "he": [
      "לא פעיל",
@@ -3144,7 +3170,8 @@ export const APP_PAGES: Record<string, AppPage> = {
      "צרו חשבון תשלום כדי לקשר תלמידים ולעקוב אחרי תשלומים.",
      "שם בעל החשבון",
      "שם העסק (לחשבוניות)",
-     "משלם ללא שם"
+     "משלם ללא שם",
+     "צפייה"
     ]
    },
    {
@@ -3792,6 +3819,8 @@ export const APP_PAGES: Record<string, AppPage> = {
      "It's not there, try again",
      "This receipt is in …. You can send it from there.",
      "not sent yet",
+     "We couldn't open this receipt. Could you try again in a moment?",
+     "Open receipt",
      "Send again"
     ],
     "he": [
@@ -3809,6 +3838,8 @@ export const APP_PAGES: Record<string, AppPage> = {
      "היא לא שם, לנסות שוב",
      "הקבלה הזו נמצאת ב־…. אפשר לשלוח אותה משם.",
      "עוד לא נשלחה",
+     "לא הצלחנו לפתוח את הקבלה. אפשר לנסות שוב בעוד רגע?",
+     "פתיחת הקבלה",
      "שליחה שוב"
     ]
    }
@@ -4129,6 +4160,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "Import",
      "Payments list (CSV)",
      "For your accountant",
+     "Receipts for your accountant",
      "Filters",
      "Loading payments…",
      "No payments match your filters."
@@ -4138,6 +4170,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "ייבוא",
      "רשימת התשלומים (CSV)",
      "לרואה החשבון",
+     "קבלות לרואה החשבון",
      "מסננים",
      "טוען תשלומים…",
      "אין תשלומים התואמים לסינון."
@@ -4183,7 +4216,8 @@ export const APP_PAGES: Record<string, AppPage> = {
      "Enrolment",
      "Booking",
      "Family payment",
-     "Booking payment"
+     "Booking payment",
+     "View"
     ],
     "he": [
      "יומן תשלומים",
@@ -4194,7 +4228,8 @@ export const APP_PAGES: Record<string, AppPage> = {
      "הרשמה",
      "הזמנה",
      "תשלום משפחה",
-     "תשלום על הזמנה"
+     "תשלום על הזמנה",
+     "צפייה"
     ]
    },
    {
@@ -4445,6 +4480,8 @@ export const APP_PAGES: Record<string, AppPage> = {
      "This receipt is in …. You can send it from there.",
      "Receipt …",
      "not sent yet",
+     "We couldn't open this receipt. Could you try again in a moment?",
+     "Open receipt",
      "Send again"
     ],
     "he": [
@@ -4464,6 +4501,8 @@ export const APP_PAGES: Record<string, AppPage> = {
      "הקבלה הזו נמצאת ב־…. אפשר לשלוח אותה משם.",
      "קבלה …",
      "עוד לא נשלחה",
+     "לא הצלחנו לפתוח את הקבלה. אפשר לנסות שוב בעוד רגע?",
+     "פתיחת הקבלה",
      "שליחה שוב"
     ]
    },
@@ -6728,6 +6767,8 @@ export const APP_PAGES: Record<string, AppPage> = {
      "This receipt is in …. You can send it from there.",
      "Receipt …",
      "not sent yet",
+     "We couldn't open this receipt. Could you try again in a moment?",
+     "Open receipt",
      "Send again"
     ],
     "he": [
@@ -6748,6 +6789,8 @@ export const APP_PAGES: Record<string, AppPage> = {
      "הקבלה הזו נמצאת ב־…. אפשר לשלוח אותה משם.",
      "קבלה …",
      "עוד לא נשלחה",
+     "לא הצלחנו לפתוח את הקבלה. אפשר לנסות שוב בעוד רגע?",
+     "פתיחת הקבלה",
      "שליחה שוב"
     ]
    },
@@ -8033,6 +8076,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "Contact Email",
      "Contact Phone",
      "Unnamed family",
+     "View",
      "Showing … of …"
     ],
     "he": [
@@ -8046,6 +8090,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "דוא״ל ליצירת קשר",
      "טלפון ליצירת קשר",
      "משפחה ללא שם",
+     "צפייה",
      "מציג … מתוך …"
     ]
    },
@@ -8621,6 +8666,15 @@ export const APP_PAGES: Record<string, AppPage> = {
     ]
    },
    {
+    "part": "Notification log table",
+    "en": [
+     "View"
+    ],
+    "he": [
+     "צפייה"
+    ]
+   },
+   {
     "part": "Recipient preview table",
     "shared": true,
     "en": [
@@ -8754,6 +8808,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "What happens",
      "For",
      "Everyone",
+     "… (cancelled)",
      "Or one class, service or package.",
      "What kind of email?",
      "Subject (…)",
@@ -8786,6 +8841,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "מה קורה",
      "למי",
      "כולם",
+     "… (בוטל)",
      "או שיעור, שירות או חבילה אחת.",
      "איזה סוג מייל?",
      "נושא (…)",
@@ -9554,6 +9610,8 @@ export const APP_PAGES: Record<string, AppPage> = {
      "It's not there, try again",
      "This receipt is in …. You can send it from there.",
      "not sent yet",
+     "We couldn't open this receipt. Could you try again in a moment?",
+     "Open receipt",
      "Send again"
     ],
     "he": [
@@ -9573,6 +9631,8 @@ export const APP_PAGES: Record<string, AppPage> = {
      "היא לא שם, לנסות שוב",
      "הקבלה הזו נמצאת ב־…. אפשר לשלוח אותה משם.",
      "עוד לא נשלחה",
+     "לא הצלחנו לפתוח את הקבלה. אפשר לנסות שוב בעוד רגע?",
+     "פתיחת הקבלה",
      "שליחה שוב"
     ]
    },
@@ -10289,8 +10349,8 @@ export const APP_PAGES: Record<string, AppPage> = {
      "The studio's owner confirms this when they sign in. Until then the studio's legal pages are not published. Clients can still book, sign and pay.",
      "Confirmed on …. Your legal pages and … are live.",
      "Reminder: your studio has no insurance yet. Your terms and health declaration tell parents so. You can add your insurance in Settings → Legal any time.",
+     "Add them in your studio, under Settings → Legal.",
      "Fill in the missing details",
-     "You can fill them in under Settings → Legal once you're in your studio.",
      "I understand that these documents are drafts: …. My studio will use them until I upload lawyer-reviewed versions.",
      "All my documents are lawyer-reviewed versions, and I confirm they can be published.",
      "Your … is missing. Please try again; if it keeps happening, contact OpalSwift.",
@@ -10306,8 +10366,8 @@ export const APP_PAGES: Record<string, AppPage> = {
      "בעלי הסטודיו יאשרו זאת לאחר ההתחברות. עד אז הדפים המשפטיים של הסטודיו לא מפורסמים. לקוחות עדיין יכולים להזמין, לחתום ולשלם.",
      "אושר ב-…. הדפים המשפטיים ו… שלכם פעילים.",
      "תזכורת: לסטודיו עדיין אין ביטוח. התקנון והצהרת הבריאות מודיעים על כך להורים. אפשר להוסיף את פרטי הביטוח בהגדרות ← משפטי בכל עת.",
+     "מוסיפים אותם בסטודיו, בהגדרות ← משפטי.",
      "מילוי הפרטים החסרים",
-     "אפשר למלא אותם בהגדרות ← משפטי אחרי הכניסה לסטודיו.",
      "ידוע לי שהמסמכים האלה הם טיוטות: …. הסטודיו ישתמש בהם עד שאעלה גרסאות שנבדקו על ידי עורך/ת דין.",
      "כל המסמכים שלי הם גרסאות שנבדקו על ידי עורך/ת דין, ואני מאשר/ת לפרסם אותם.",
      "חסר מסמך: …. נסו שוב, ואם זה חוזר, פנו ל-OpalSwift.",
@@ -10340,6 +10400,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "Edit the text",
      "Tip: edit the text here instead of uploading a PDF, so your studio details stay up to date.",
      "Back to the template",
+     "View",
      "Your lawyer's text",
      "It starts from your current draft: edit it, or paste the reviewed text. Headings can start with #, and bold text is written **like this**.",
      "Highlighted items are your studio details. They come from Settings → Legal and update automatically; you can move or delete them, but not retype them.",
@@ -10366,6 +10427,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "עריכת הטקסט",
      "טיפ: עדיף לערוך כאן את הטקסט במקום להעלות PDF, כך פרטי הסטודיו יישארו מעודכנים.",
      "חזרה לתבנית",
+     "צפייה",
      "הטקסט של עורך/ת הדין",
      "הטקסט מתחיל מהטיוטה הנוכחית: ערכו אותו או הדביקו את הטקסט שנבדק. כותרת אפשר להתחיל ב-#, וטקסט מודגש כותבים **כך**.",
      "הפריטים המודגשים הם פרטי הסטודיו. הם נלקחים מהגדרות ← משפטי ומתעדכנים אוטומטית; אפשר להזיז או למחוק אותם, אבל לא להקליד אותם מחדש.",
@@ -10721,8 +10783,13 @@ export const APP_PAGES: Record<string, AppPage> = {
      "You left the payment page without paying.",
      "The payment didn't go through. You can try again.",
      "Free trial until ….",
-     "How often to pay",
+     "Joining price",
+     "Normal price: … a month",
      "… a month",
+     "for your first 12 months",
+     "Final price, nothing added",
+     "After your 12 months: the normal price. We email you before it changes.",
+     "How often to pay",
      "… billed once a year",
      "Billed every month",
      "Test payments of ₪1 only, until prices go live.",
@@ -10730,6 +10797,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "Set-up included: we'll email you to book your session.",
      "Cancelled. Your plan runs until … and won't renew.",
      "Next payment: … on ….",
+     "Joining price until …. Then the normal price, … a month. We email you before it changes.",
      "Switching to yearly from your next payment on …: … a year.",
      "Switch to yearly: … a month, billed as … once a year, from your next payment on ….",
      "Keep monthly",
@@ -10750,8 +10818,13 @@ export const APP_PAGES: Record<string, AppPage> = {
      "יצאתם מדף התשלום בלי לשלם.",
      "התשלום לא עבר. אפשר לנסות שוב.",
      "תקופת ניסיון חינם עד ….",
-     "כל כמה זמן משלמים",
+     "מחיר הצטרפות",
+     "המחיר הרגיל: … לחודש",
      "… לחודש",
+     "ב־12 החודשים הראשונים",
+     "מחיר סופי, בלי תוספות",
+     "אחרי 12 החודשים: המחיר הרגיל. נשלח לכם מייל לפני השינוי.",
+     "כל כמה זמן משלמים",
      "… בתשלום אחד לשנה",
      "בתשלום כל חודש",
      "תשלומי בדיקה של ₪1 בלבד, עד שהמחירים יעלו לאוויר.",
@@ -10759,6 +10832,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "כולל הקמה: נשלח לכם מייל לקביעת הפגישה.",
      "המנוי בוטל. הוא פעיל עד … ולא יתחדש.",
      "התשלום הבא: … ב-….",
+     "מחיר הצטרפות עד …. אחר כך המחיר הרגיל, … לחודש. נשלח לכם מייל לפני השינוי.",
      "עוברים למנוי שנתי מהתשלום הבא ב-…: … לשנה.",
      "מעבר למנוי שנתי: … לחודש, … בתשלום אחד לשנה, מהתשלום הבא ב-….",
      "להישאר במנוי חודשי",
@@ -11073,6 +11147,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "New password",
      "At least 6 characters, one uppercase letter, and one number.",
      "Confirm new password",
+     "The security check can't load on this connection, so your current password can't be checked here. Everything else works as normal; you can change your password…",
      "Saving...",
      "Save password"
     ],
@@ -11089,6 +11164,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "סיסמה חדשה",
      "לפחות 6 תווים, אות גדולה אחת ומספר אחד.",
      "אימות סיסמה חדשה",
+     "בדיקת האבטחה לא נטענת בחיבור הזה, ולכן אי אפשר לבדוק כאן את הסיסמה הנוכחית. כל השאר עובד כרגיל, ואפשר להחליף סיסמה בחיבור אחר.",
      "שומר...",
      "שמירת סיסמה"
     ]
@@ -11687,6 +11763,8 @@ export const APP_PAGES: Record<string, AppPage> = {
      "It's not there, try again",
      "This receipt is in …. You can send it from there.",
      "not sent yet",
+     "We couldn't open this receipt. Could you try again in a moment?",
+     "Open receipt",
      "Send again"
     ],
     "he": [
@@ -11704,6 +11782,8 @@ export const APP_PAGES: Record<string, AppPage> = {
      "היא לא שם, לנסות שוב",
      "הקבלה הזו נמצאת ב־…. אפשר לשלוח אותה משם.",
      "עוד לא נשלחה",
+     "לא הצלחנו לפתוח את הקבלה. אפשר לנסות שוב בעוד רגע?",
+     "פתיחת הקבלה",
      "שליחה שוב"
     ]
    }
@@ -12038,8 +12118,13 @@ export const APP_PAGES: Record<string, AppPage> = {
      "You left the payment page without paying.",
      "The payment didn't go through. You can try again.",
      "Free trial until ….",
-     "How often to pay",
+     "Joining price",
+     "Normal price: … a month",
      "… a month",
+     "for your first 12 months",
+     "Final price, nothing added",
+     "After your 12 months: the normal price. We email you before it changes.",
+     "How often to pay",
      "… billed once a year",
      "Billed every month",
      "Test payments of ₪1 only, until prices go live.",
@@ -12047,6 +12132,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "Set-up included: we'll email you to book your session.",
      "Cancelled. Your plan runs until … and won't renew.",
      "Next payment: … on ….",
+     "Joining price until …. Then the normal price, … a month. We email you before it changes.",
      "Switching to yearly from your next payment on …: … a year.",
      "Switch to yearly: … a month, billed as … once a year, from your next payment on ….",
      "Keep monthly",
@@ -12067,8 +12153,13 @@ export const APP_PAGES: Record<string, AppPage> = {
      "יצאתם מדף התשלום בלי לשלם.",
      "התשלום לא עבר. אפשר לנסות שוב.",
      "תקופת ניסיון חינם עד ….",
-     "כל כמה זמן משלמים",
+     "מחיר הצטרפות",
+     "המחיר הרגיל: … לחודש",
      "… לחודש",
+     "ב־12 החודשים הראשונים",
+     "מחיר סופי, בלי תוספות",
+     "אחרי 12 החודשים: המחיר הרגיל. נשלח לכם מייל לפני השינוי.",
+     "כל כמה זמן משלמים",
      "… בתשלום אחד לשנה",
      "בתשלום כל חודש",
      "תשלומי בדיקה של ₪1 בלבד, עד שהמחירים יעלו לאוויר.",
@@ -12076,6 +12167,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "כולל הקמה: נשלח לכם מייל לקביעת הפגישה.",
      "המנוי בוטל. הוא פעיל עד … ולא יתחדש.",
      "התשלום הבא: … ב-….",
+     "מחיר הצטרפות עד …. אחר כך המחיר הרגיל, … לחודש. נשלח לכם מייל לפני השינוי.",
      "עוברים למנוי שנתי מהתשלום הבא ב-…: … לשנה.",
      "מעבר למנוי שנתי: … לחודש, … בתשלום אחד לשנה, מהתשלום הבא ב-….",
      "להישאר במנוי חודשי",
@@ -12313,8 +12405,13 @@ export const APP_PAGES: Record<string, AppPage> = {
      "You left the payment page without paying.",
      "The payment didn't go through. You can try again.",
      "Free trial until ….",
-     "How often to pay",
+     "Joining price",
+     "Normal price: … a month",
      "… a month",
+     "for your first 12 months",
+     "Final price, nothing added",
+     "After your 12 months: the normal price. We email you before it changes.",
+     "How often to pay",
      "… billed once a year",
      "Billed every month",
      "Test payments of ₪1 only, until prices go live.",
@@ -12322,6 +12419,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "Set-up included: we'll email you to book your session.",
      "Cancelled. Your plan runs until … and won't renew.",
      "Next payment: … on ….",
+     "Joining price until …. Then the normal price, … a month. We email you before it changes.",
      "Switching to yearly from your next payment on …: … a year.",
      "Switch to yearly: … a month, billed as … once a year, from your next payment on ….",
      "Keep monthly",
@@ -12342,8 +12440,13 @@ export const APP_PAGES: Record<string, AppPage> = {
      "יצאתם מדף התשלום בלי לשלם.",
      "התשלום לא עבר. אפשר לנסות שוב.",
      "תקופת ניסיון חינם עד ….",
-     "כל כמה זמן משלמים",
+     "מחיר הצטרפות",
+     "המחיר הרגיל: … לחודש",
      "… לחודש",
+     "ב־12 החודשים הראשונים",
+     "מחיר סופי, בלי תוספות",
+     "אחרי 12 החודשים: המחיר הרגיל. נשלח לכם מייל לפני השינוי.",
+     "כל כמה זמן משלמים",
      "… בתשלום אחד לשנה",
      "בתשלום כל חודש",
      "תשלומי בדיקה של ₪1 בלבד, עד שהמחירים יעלו לאוויר.",
@@ -12351,6 +12454,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "כולל הקמה: נשלח לכם מייל לקביעת הפגישה.",
      "המנוי בוטל. הוא פעיל עד … ולא יתחדש.",
      "התשלום הבא: … ב-….",
+     "מחיר הצטרפות עד …. אחר כך המחיר הרגיל, … לחודש. נשלח לכם מייל לפני השינוי.",
      "עוברים למנוי שנתי מהתשלום הבא ב-…: … לשנה.",
      "מעבר למנוי שנתי: … לחודש, … בתשלום אחד לשנה, מהתשלום הבא ב-….",
      "להישאר במנוי חודשי",
@@ -13048,6 +13152,16 @@ export const APP_PAGES: Record<string, AppPage> = {
     ]
    },
    {
+    "part": "Check unavailable notice",
+    "shared": true,
+    "en": [
+     "The security check can't load on this connection. That's fine: you can carry on."
+    ],
+    "he": [
+     "בדיקת האבטחה לא נטענת בחיבור הזה. זה בסדר, אפשר להמשיך."
+    ]
+   },
+   {
     "part": "Edit this form link",
     "shared": true,
     "en": [
@@ -13337,6 +13451,16 @@ export const APP_PAGES: Record<string, AppPage> = {
      "כתובת המייל הזו שייכת לסטודיו, ולכן היא לא נשמרת כפנייה. אפשר לשלוח עם כתובת מייל אחרת.",
      "יש להשלים את בדיקת האבטחה.",
      "שליחת הבקשה"
+    ]
+   },
+   {
+    "part": "Check unavailable notice",
+    "shared": true,
+    "en": [
+     "The security check can't load on this connection. That's fine: you can carry on."
+    ],
+    "he": [
+     "בדיקת האבטחה לא נטענת בחיבור הזה. זה בסדר, אפשר להמשיך."
     ]
    },
    {
@@ -14194,6 +14318,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "New password",
      "At least 6 characters, one uppercase letter, and one number.",
      "Confirm new password",
+     "The security check can't load on this connection, so your current password can't be checked here. Everything else works as normal; you can change your password…",
      "Save password"
     ],
     "he": [
@@ -14209,6 +14334,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "סיסמה חדשה",
      "לפחות 6 תווים, אות גדולה אחת ומספר אחד.",
      "אימות סיסמה חדשה",
+     "בדיקת האבטחה לא נטענת בחיבור הזה, ולכן אי אפשר לבדוק כאן את הסיסמה הנוכחית. כל השאר עובד כרגיל, ואפשר להחליף סיסמה בחיבור אחר.",
      "שמירת סיסמה"
     ]
    },
@@ -14484,6 +14610,16 @@ export const APP_PAGES: Record<string, AppPage> = {
      "הלוגו של OpalSwift",
      "מופעל על ידי OpalSwift",
      "(נפתח בכרטיסייה חדשה)"
+    ]
+   },
+   {
+    "part": "Check unavailable notice",
+    "shared": true,
+    "en": [
+     "The security check can't load on this connection. That's fine: you can carry on."
+    ],
+    "he": [
+     "בדיקת האבטחה לא נטענת בחיבור הזה. זה בסדר, אפשר להמשיך."
     ]
    },
    {
@@ -15738,6 +15874,16 @@ export const APP_PAGES: Record<string, AppPage> = {
     ]
    },
    {
+    "part": "Check unavailable notice",
+    "shared": true,
+    "en": [
+     "The security check can't load on this connection. That's fine: you can carry on."
+    ],
+    "he": [
+     "בדיקת האבטחה לא נטענת בחיבור הזה. זה בסדר, אפשר להמשיך."
+    ]
+   },
+   {
     "part": "Signer details form",
     "shared": true,
     "en": [
@@ -16407,6 +16553,16 @@ export const APP_PAGES: Record<string, AppPage> = {
     ]
    },
    {
+    "part": "Check unavailable notice",
+    "shared": true,
+    "en": [
+     "The security check can't load on this connection. That's fine: you can carry on."
+    ],
+    "he": [
+     "בדיקת האבטחה לא נטענת בחיבור הזה. זה בסדר, אפשר להמשיך."
+    ]
+   },
+   {
     "part": "Edit this form link",
     "shared": true,
     "en": [
@@ -16595,6 +16751,16 @@ export const APP_PAGES: Record<string, AppPage> = {
     ]
    },
    {
+    "part": "Check unavailable notice",
+    "shared": true,
+    "en": [
+     "The security check can't load on this connection. That's fine: you can carry on."
+    ],
+    "he": [
+     "בדיקת האבטחה לא נטענת בחיבור הזה. זה בסדר, אפשר להמשיך."
+    ]
+   },
+   {
     "part": "Edit this form link",
     "shared": true,
     "en": [
@@ -16721,6 +16887,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "Login",
      "Enter your login details",
      "You were signed out after … without activity, to keep your account safe.",
+     "A client of a studio? Type your email anyway and we'll send you a link to your studio.",
      "Don't have an account?",
      "Sign up here"
     ],
@@ -16731,6 +16898,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "התחברות",
      "הזינו את פרטי ההתחברות שלכם",
      "התנתקת לאחר … ללא פעילות, כדי לשמור על החשבון שלך.",
+     "לקוחות של סטודיו? הקלידו את האימייל, ונשלח לכם קישור לסטודיו שלכם.",
      "אין לך חשבון?",
      "להרשמה"
     ]
@@ -16738,18 +16906,21 @@ export const APP_PAGES: Record<string, AppPage> = {
    {
     "part": "Login form",
     "en": [
-     "We've just sent you an email. Please check your inbox. You can ask for a new one in …s.",
      "We've sent a link to …. Check your inbox (and spam). You can ask for a new one in ….",
      "We've sent a code to …. Check your inbox (and spam). You can ask for a new one in ….",
-     "We've just sent you an email. Please check your inbox.",
+     "Please check your inbox (and spam). You can ask again in ….",
      "We've sent a link to …. Check your inbox (and spam).",
      "We've sent a code to …. Check your inbox (and spam).",
+     "Please check your inbox (and spam).",
+     "We've just sent you an email. Please check your inbox. You can ask for a new one in …s.",
+     "We've just sent you an email. Please check your inbox.",
      "You can ask for a new one now.",
      "Dismiss message",
      "Password",
      "Magic Link",
      "Code",
      "Verify Code",
+     "If … has a login with OpalSwift, we've sent you what you need to sign in. It can take a minute.",
      "We sent a code to ….",
      "Resend code",
      "Use a different email",
@@ -16758,24 +16929,31 @@ export const APP_PAGES: Record<string, AppPage> = {
      "Enter your password",
      "Forgot password?",
      "Type your email above, then press \"Forgot password?\" again.",
+     "The security check can't load on this connection, so we can't check a password here. We'll email you a sign-in code instead.",
+     "The security check can't load on this connection. That's fine: we'll still email it to you.",
+     "Email me a sign-in code",
+     "Type your email above first.",
      "Sign In",
      "Send Link",
      "Enter the code",
      "Send Code"
     ],
     "he": [
-     "שלחנו לכם מייל ממש עכשיו. בדקו את תיבת הדואר. אפשר לבקש מייל חדש בעוד … שניות.",
      "שלחנו קישור אל …. בדקו את תיבת הדואר (וגם את תיקיית הספאם). אפשר לבקש קישור חדש בעוד ….",
      "שלחנו קוד אל …. בדקו את תיבת הדואר (וגם את תיקיית הספאם). אפשר לבקש קוד חדש בעוד ….",
-     "שלחנו לכם מייל ממש עכשיו. בדקו את תיבת הדואר.",
+     "בדקו את תיבת הדואר (וגם את תיקיית הספאם). אפשר לבקש שוב בעוד ….",
      "שלחנו קישור אל …. בדקו את תיבת הדואר (וגם את תיקיית הספאם).",
      "שלחנו קוד אל …. בדקו את תיבת הדואר (וגם את תיקיית הספאם).",
+     "בדקו את תיבת הדואר (וגם את תיקיית הספאם).",
+     "שלחנו לכם מייל ממש עכשיו. בדקו את תיבת הדואר. אפשר לבקש מייל חדש בעוד … שניות.",
+     "שלחנו לכם מייל ממש עכשיו. בדקו את תיבת הדואר.",
      "אפשר לבקש עכשיו מייל חדש.",
      "סגירת ההודעה",
      "ססמה",
      "קישור קסם",
      "קוד",
      "אמת קוד",
+     "אם ל-… יש חשבון ב-OpalSwift, שלחנו את מה שצריך כדי להיכנס. זה יכול לקחת דקה.",
      "שלחנו קוד ל-….",
      "שליחת קוד חדש",
      "שימוש באימייל אחר",
@@ -16784,6 +16962,10 @@ export const APP_PAGES: Record<string, AppPage> = {
      "הזינו את הסיסמה",
      "שכחת סיסמה?",
      "יש להקליד את האימייל למעלה ואז ללחוץ שוב על \"שכחת סיסמה?\".",
+     "בדיקת האבטחה לא נטענת בחיבור הזה, ולכן אי אפשר לבדוק כאן סיסמה. נשלח לך קוד כניסה במייל.",
+     "בדיקת האבטחה לא נטענת בחיבור הזה. זה בסדר, נשלח לך במייל בכל זאת.",
+     "שלחו לי קוד כניסה במייל",
+     "יש להקליד קודם את האימייל למעלה.",
      "שליחת קישור",
      "הזנת הקוד",
      "שליחת קוד"
@@ -17522,6 +17704,16 @@ export const APP_PAGES: Record<string, AppPage> = {
     ]
    },
    {
+    "part": "Check unavailable notice",
+    "shared": true,
+    "en": [
+     "The security check can't load on this connection. That's fine: you can carry on."
+    ],
+    "he": [
+     "בדיקת האבטחה לא נטענת בחיבור הזה. זה בסדר, אפשר להמשיך."
+    ]
+   },
+   {
     "part": "Link stopped box",
     "shared": true,
     "en": [
@@ -17825,6 +18017,16 @@ export const APP_PAGES: Record<string, AppPage> = {
     ],
     "he": [
      "אנו משתמשים בפרטים שלכם רק לטיפול בפנייה ובהרשמה."
+    ]
+   },
+   {
+    "part": "Check unavailable notice",
+    "shared": true,
+    "en": [
+     "The security check can't load on this connection. That's fine: you can carry on."
+    ],
+    "he": [
+     "בדיקת האבטחה לא נטענת בחיבור הזה. זה בסדר, אפשר להמשיך."
     ]
    },
    {

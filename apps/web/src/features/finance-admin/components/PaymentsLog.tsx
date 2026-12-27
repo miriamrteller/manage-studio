@@ -20,6 +20,7 @@ import { exportPaymentsCsv } from '../lib/csvExport';
 import { datedCsvFilename } from '../lib/financeAdminUtils';
 import { fetchAllPages } from '../lib/pagedFetch';
 import { AccountantExportCard } from './AccountantExportCard';
+import { ReceiptsForAccountant, useReceiptsForAccountantOn } from '../receipts/ReceiptsForAccountant';
 import { ExportPanel } from './ExportPanel';
 import { RecordAnyPaymentForm } from '@/features/finance/components/RecordAnyPaymentForm';
 import { csvT } from '../lib/csvLanguage';
@@ -32,6 +33,7 @@ import { friendlyError } from '@/lib/userError';
 import { queryKeys } from '@/lib/queryKeys';
 export function PaymentsLog() {
   const { t, i18n } = useTranslation();
+  const receiptsOn = useReceiptsForAccountantOn();
   const { classes } = useWorkModes();
   const tenant = useTenant();
   const {
@@ -137,6 +139,9 @@ export function PaymentsLog() {
             label: t('finance.accountant_export.title'),
             render: (language) => <AccountantExportCard language={language} />,
           },
+          ...(receiptsOn
+            ? [{ key: 'receipts', label: t('finance.receipts_download.title'), render: () => <ReceiptsForAccountant /> }]
+            : []),
         ]}
       />
 

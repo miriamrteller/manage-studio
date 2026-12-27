@@ -2,12 +2,20 @@
  * Entry point for the demo build (VITE_DEMO_MODE=true). Same app, with the
  * in-memory backend and the demo bar on top. See vite.config.ts.
  */
-import './demoClient';
+import { demoClient } from './demoClient';
+import { startEmbedReporting } from './embed';
+import { applyDemoAssistantWords } from './assistant';
+import { readLangParam } from '../lib/resolve-language';
+import { RELEASES } from '../features/whats-new/releases';
+import { markSeen } from '../features/whats-new/seen';
 import React from 'react';
 import ReactDOM from 'react-dom/client';
 import App from '../App';
 import { DemoBar } from './DemoBar';
-import { DEMO_HOME, TENANT_ID } from './seed';
+import { installTour } from './tour/engine';
+import { TourLayer } from './tour/TourLayer';
+import { TOURS } from './tour/tours';
+import { ADMIN_USER_ID, CLIENT_USER_ID, DEMO_HOME, DEMO_STUDIO_ID, TENANT_ID } from './seed';
 import '../fonts';
 import '../index.css';
 import { setInactivitySignOutEnabled } from '../lib/inactivity/config';
@@ -44,9 +52,32 @@ try {
   /* storage blocked: the checklist just shows the logo step */
 }
 
+// A ?lang= link (the website's "Try it" passes its own language) is the demo's language
+// everywhere: the example users' saved language would otherwise win after sign-in.
+const askedLanguage = readLangParam(window.location.href).lang;
+if (askedLanguage) {
+  for (const profile of demoClient.db.user_profiles ?? []) profile.language = askedLanguage;
+}
+
+// Every feature in the demo is already there for the visitor: no "What's new" bar on top.
+for (const userId of [ADMIN_USER_ID, CLIENT_USER_ID]) markSeen(userId, RELEASES.map((r) => r.id));
+
+// ?demo-debug: the example data, to look at from the browser console.
+if (new URLSearchParams(window.location.search).has('demo-debug')) {
+  (window as unknown as { demoDb: unknown }).demoDb = demoClient.db;
+}
+
+startEmbedReporting();
+// The 1-minute tour (demo/tour), for the example studios that have one.
+const tour = TOURS[DEMO_STUDIO_ID];
+if (tour) installTour(tour);
+// Ask OpalSwift says its answers are examples, with no AI (demo/assistant.ts).
+applyDemoAssistantWords();
+
 ReactDOM.createRoot(rootElement).render(
   <React.StrictMode>
     <DemoBar />
     <App />
+    <TourLayer />
   </React.StrictMode>,
 );

@@ -9,6 +9,7 @@
  * - Set-up: ₪390 once, optional on either plan (owner, 23 Dec 2026: no longer free with yearly).
  * - New self-serve studios get 14 days free, no card needed.
  */
+import { studioDate as studioDayOf } from './studioTime.js';
 /** The studio that runs OpalSwift: its Takbull account takes the plan payments (owner, 23 Dec 2026). */
 export const PLATFORM_HQ_SUBDOMAIN = 'hq';
 /**
@@ -17,7 +18,14 @@ export const PLATFORM_HQ_SUBDOMAIN = 'hq';
  * (SELF_SERVE_PRIVATE_EMAILS), so the platform owner can see it working first. Turn on with
  * public sign-up. The leads are sent nothing (supabase/functions/_shared/platform-hq-leads.ts).
  */
-export const TRIAL_LEADS_IN_HQ = false;
+export const TRIAL_LEADS_IN_HQ = true;
+/**
+ * Public self-serve sign-up on app.opalswift.com is open (opening release, coordinator 26 Dec
+ * 2026: switched on in code, so no dashboard step is needed). The old settings
+ * (SELF_SERVE_SIGNUP_ENABLED on provision-studio, VITE_ENABLE_SELF_SERVE_SIGNUP on the web app)
+ * still open it on their own, for dev; this opens it everywhere.
+ */
+export const SELF_SERVE_SIGNUP_OPEN = true;
 export const PLAN_INTERVALS = ['year', 'month'];
 /** What one payment of each plan costs, in agorot. */
 export const PLAN_PRICE_AGOROT = { month: 22900, year: 238800 };
@@ -105,13 +113,17 @@ export function parseSetupOfferChoice(value) {
 }
 /** A new self-serve studio's free trial. */
 export const PLATFORM_TRIAL_DAYS = 14;
-/** After a trial ends without a plan, the studio's pages still take bookings for this long. */
-export const TRIAL_GRACE_DAYS = 14;
+/**
+ * After a trial ends without a plan, the studio's pages still take bookings for this long
+ * (owner, 26 Dec 2026: 5 days, was 14). Every text says the date, never the number of days;
+ * trial-grace-one-number.test.ts checks that.
+ */
+export const TRIAL_GRACE_DAYS = 5;
 /**
  * False until OpalSwift's billing launches (with the price on the website): until then every
  * charge is the ₪1 test amount, which the Takbull sandbox allows. Flip it in the launch change.
  */
-export const PLATFORM_PRICES_LIVE = false;
+export const PLATFORM_PRICES_LIVE = true;
 /** The test amount charged while prices are not live (and for a studio with no price set). */
 export const PLATFORM_TEST_AMOUNT_AGOROT = 100;
 /** How many months one payment of the plan pays for. */
@@ -223,4 +235,66 @@ export function trialAccess(s, now = new Date()) {
 /** When new bookings pause for a trial that ends at `trialEndsAt` with no plan. */
 export function bookingsCloseAfterTrial(trialEndsAt) {
     return new Date(Date.parse(trialEndsAt) + TRIAL_GRACE_DAYS * 86400000).toISOString();
+}
+export const JOINING_PRICES = [
+    { lastDay: '2027-01-31', monthlyAgorot: 9900 },
+    { lastDay: '2027-02-28', monthlyAgorot: 14900 },
+    { lastDay: '2027-03-31', monthlyAgorot: 18900 },
+];
+export const JOINING_PRICE_MONTHS = 12;
+/** The email that the joining price ends goes this many days before (same as the yearly reminder). */
+export const JOINING_PRICE_REMINDER_DAYS = YEARLY_RENEWAL_REMINDER_DAYS;
+/** The joining price on an Israel day (yyyy-mm-dd), or null once the last one has ended. */
+export function joiningPriceOn(day, steps = JOINING_PRICES) {
+    return steps.find((s) => day <= s.lastDay) ?? null;
+}
+/** The day after a step's last day: when the price goes up. */
+export function joiningPriceRisesOn(step) {
+    return addDaysToDay(step.lastDay, 1);
+}
+/**
+ * The Israel day that sets a studio's joining price: the day its free trial started, for its first
+ * plan; the day it pays, for a studio coming back after a plan it had before.
+ */
+export function joiningPriceDay(s) {
+    if (s.hadPlanBefore || !s.trialEndsAt)
+        return s.today;
+    const trialEnd = new Date(Date.parse(s.trialEndsAt));
+    const start = new Date(trialEnd.getTime() - PLATFORM_TRIAL_DAYS * 86400000);
+    const startDay = studioDayOf(start);
+    return startDay < s.today ? startDay : s.today;
+}
+/** The first payment day of a joining price plus JOINING_PRICE_MONTHS: the first normal payment. */
+export function joiningPriceEndsOn(firstPeriodStart) {
+    return addMonthsToDay(firstPeriodStart, JOINING_PRICE_MONTHS);
+}
+/**
+ * What a studio's saved plan charges on `chargeDay`: the interval and the price set for that
+ * studio. A joining price runs until `joiningPriceUntil` and is monthly only; from that day the
+ * normal price (`joiningEnded` asks the caller to clear it on the subscription).
+ */
+export function savedPlanCharge(sub, chargeDay) {
+    const override = Number(sub.monthlyAmountAgorot) > 0 ? Number(sub.monthlyAmountAgorot) : null;
+    const chosen = (sub.pendingInterval ?? sub.billingInterval) === 'year' ? 'year' : 'month';
+    if (!sub.joiningPriceUntil)
+        return { interval: chosen, overrideAgorot: override, joiningEnded: false };
+    if (chargeDay >= sub.joiningPriceUntil)
+        return { interval: chosen, overrideAgorot: null, joiningEnded: true };
+    return { interval: 'month', overrideAgorot: override, joiningEnded: false };
+}
+/**
+ * The joining price a studio pays if it chooses a plan today, or null (prices not live yet, a
+ * price the platform owner set for this studio, or no joining price left). The plan page and the
+ * "Pay" handler both use this, so they always show and charge the same amount.
+ */
+export function studioJoiningPrice(s, opts = {}) {
+    if (!(opts.live ?? PLATFORM_PRICES_LIVE))
+        return null;
+    if (!s.joiningPriceUntil && Number(s.monthlyAmountAgorot) > 0)
+        return null;
+    return joiningPriceOn(joiningPriceDay(s), opts.steps);
+}
+/** A joining price still running on `today` (yyyy-mm-dd): monthly only until it ends. */
+export function joiningPriceRuns(joiningPriceUntil, today) {
+    return !!joiningPriceUntil && today < joiningPriceUntil;
 }

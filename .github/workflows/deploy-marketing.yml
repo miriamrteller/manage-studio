@@ -4,12 +4,15 @@
 # (Pages Functions; the contact form posts to /api/contact).
 #
 # Three ways in:
-#   - automatically on a push to main that touches apps/marketing/**
+#   - automatically on a push to main that touches apps/marketing/**, or the app
+#     (apps/web/src, packages/shared/src), whose "Try it" example studios it carries
 #   - Actions → deploy-marketing → Run workflow
-#   - on a schedule, so blog articles go live on their day (08:00 and 18:00
-#     Israel time). A scheduled run compares the articles that are due with
-#     /blog/live.json on the live site and deploys when any is missing, however
-#     late the run is; otherwise it stops after the check (about 30 seconds).
+#   - on a schedule, as a check. Blog articles no longer need it to go live:
+#     every deploy builds scheduled articles too, and the site shows each from
+#     its time (apps/marketing/server/blog-schedule.js). A scheduled run compares
+#     the articles that are due with /blog/live.json on the live site and deploys
+#     when any is missing (only if the last deploy failed); otherwise it stops
+#     after the check (about 30 seconds).
 #     An article published more than 2 hours late gets a warning in the run
 #     summary; the run fails only if a due article is not live after deploying.
 #
@@ -39,6 +42,9 @@ on:
     branches: [main]
     paths:
       - "apps/marketing/**"
+      # The "Try it" example studios are built from the app: rebuild them when it changes.
+      - "apps/web/src/**"
+      - "packages/shared/src/**"
 
 permissions:
   contents: read
@@ -130,8 +136,8 @@ jobs:
         with:
           node-version: "22"
           cache: "pnpm"
-      # Only this package: wrangler is its one devDependency.
-      - run: pnpm install --frozen-lockfile --filter @opalswift/marketing
+      # The whole workspace: the "Try it" example studios are built from apps/web.
+      - run: pnpm install --frozen-lockfile
         if: steps.gate.outputs.ready == 'true'
 
       # Deploy to the project's real production branch. A different --branch
@@ -179,6 +185,20 @@ jobs:
             exit 1
           fi
           echo "RESEND_API_KEY is set on the Pages project."
+
+      # "Try it" example studios: the app's browser-only demo with made-up data, built
+      # from this commit into public/try/<id>/ (not committed). If a build fails, the
+      # site still goes out: try.js shows no Try it button for a missing example.
+      - name: Build the Try it example studios
+        if: steps.gate.outputs.ready == 'true'
+        id: try
+        continue-on-error: true
+        working-directory: apps/marketing
+        run: node scripts/build-try.mjs
+
+      - name: Warn when an example studio didn't build
+        if: steps.gate.outputs.ready == 'true' && steps.try.outcome == 'failure'
+        run: echo "::warning::The Try it example studios did not build; the site goes out without them. See the 'Build the Try it example studios' step."
 
       # Writes only the articles whose time has come (Israel time); the rest
       # stay in git until a later deploy. Not committed.

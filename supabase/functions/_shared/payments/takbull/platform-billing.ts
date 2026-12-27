@@ -11,7 +11,10 @@ import {
   firstPaymentAgorot,
   helpPartsChargeAgorot,
   isLivePrice,
+  joiningPriceEndsOn,
   monthOfDay,
+  studioJoiningPrice,
+  type JoiningPriceStep,
   parseHelpParts,
   nextPaymentDay,
   PLATFORM_TEST_AMOUNT_AGOROT,
@@ -179,7 +182,7 @@ export async function startPlatformCardSetup(
     withSetup?: boolean;
     helpParts?: readonly HelpPart[];
   },
-  deps: { api?: TakbullApi } = {},
+  deps: { api?: TakbullApi; joiningPrices?: readonly JoiningPriceStep[] } = {},
 ): Promise<StartCardResult> {
   let api: TakbullApi;
   try {
@@ -187,14 +190,42 @@ export async function startPlatformCardSetup(
   } catch {
     return { ok: false, code: "not_set_up" };
   }
-  const interval: PlanInterval = input.interval === "year" ? "year" : "month";
+  const { data: tenant } = await service.from("tenants").select("trial_ends_at").eq("id", input.tenantId).maybeSingle();
+  const trialEndsAt = typeof tenant?.trial_ends_at === "string" ? tenant.trial_ends_at : null;
+  const trialEnd = trialEndsAt ? studioDate(new Date(trialEndsAt)) : null;
+  const today = studioDate(input.now ?? new Date());
+  const startDay = planStartDay(today, trialEnd);
+  const period = monthOfDay(startDay);
+
+  const { data: sub } = await service
+    .from("studio_subscriptions")
+    .select("monthly_amount_agorot, joining_price_until")
+    .eq("tenant_id", input.tenantId)
+    .maybeSingle();
+  // A price the platform owner set for this studio wins. An earlier joining price never carries
+  // over: a studio that comes back gets the joining price of the day it comes back.
+  const ownOverride = !sub?.joining_price_until && Number(sub?.monthly_amount_agorot) > 0 ? Number(sub?.monthly_amount_agorot) : null;
+  const { data: paidBefore } = await service
+    .from("platform_payments")
+    .select("id")
+    .eq("tenant_id", input.tenantId)
+    .eq("status", "succeeded")
+    .eq("live_price", true)
+    .limit(1);
+  const joining = studioJoiningPrice({
+    today,
+    trialEndsAt,
+    hadPlanBefore: (paidBefore ?? []).length > 0,
+    monthlyAmountAgorot: sub?.monthly_amount_agorot ?? null,
+    joiningPriceUntil: sub?.joining_price_until ?? null,
+  }, { steps: deps.joiningPrices });
+  const joiningAgorot = joining?.monthlyAgorot ?? null;
+  const override = ownOverride ?? joiningAgorot;
+  // The joining price is monthly only.
+  const interval: PlanInterval = joiningAgorot == null && input.interval === "year" ? "year" : "month";
   const withSetup = setupCharged(interval, input.withSetup === true);
   // Full set-up covers every part, so parts are only charged without it.
   const helpParts = withSetup ? [] : parseHelpParts(input.helpParts ?? []);
-  const { data: tenant } = await service.from("tenants").select("trial_ends_at").eq("id", input.tenantId).maybeSingle();
-  const trialEnd = typeof tenant?.trial_ends_at === "string" ? studioDate(new Date(tenant.trial_ends_at)) : null;
-  const startDay = planStartDay(studioDate(input.now ?? new Date()), trialEnd);
-  const period = monthOfDay(startDay);
 
   const { data: attempts } = await service
     .from("platform_payments")
@@ -205,12 +236,6 @@ export async function startPlatformCardSetup(
   if (rows.some((r) => r.status === "succeeded")) return { ok: false, code: "already_paid" };
   const attempt = rows.reduce((max, r) => Math.max(max, Number(r.attempt) || 0), 0) + 1;
 
-  const { data: sub } = await service
-    .from("studio_subscriptions")
-    .select("monthly_amount_agorot")
-    .eq("tenant_id", input.tenantId)
-    .maybeSingle();
-  const override = Number(sub?.monthly_amount_agorot) > 0 ? Number(sub?.monthly_amount_agorot) : null;
   const amountAgorot = firstPaymentAgorot(interval, withSetup, { overrideAgorot: override, helpParts });
   const helpAgorot = helpPartsChargeAgorot(helpParts);
   const setupAgorot = amountAgorot - helpAgorot - firstPaymentAgorot(interval, false, { overrideAgorot: override });
@@ -228,6 +253,7 @@ export async function startPlatformCardSetup(
       help_agorot: helpAgorot,
       billing_interval: interval,
       live_price: isLivePrice(amountAgorot),
+      joining_price_agorot: joiningAgorot,
       status: "pending",
     })
     .select("id")
@@ -269,8 +295,19 @@ export async function startPlatformCardSetup(
 export type PlatformIpnResult =
   | { status: "succeeded" | "failed"; paymentId: string; duplicate: boolean }
   | { status: "pending" | "amount_mismatch"; paymentId: string }
+  /** One declined try on the "Pay" page: the studio can try again on the same page. */
+  | { status: "declined_try"; paymentId: string }
   | { status: "unverified"; paymentId: string; reason: string }
   | { status: "unknown_order" };
+
+/**
+ * A saved-card charge (ChargeToken: Takbull's numeric order number) rather than a "Pay" page
+ * (Takbull's uniqId). A declined saved-card charge ends that attempt; a declined try on a page
+ * doesn't, because the studio can try again on the same page.
+ */
+export function isSavedCardCharge(row: { takbull_order_ref: string | null }): boolean {
+  return !!row.takbull_order_ref && /^\d+$/.test(row.takbull_order_ref);
+}
 
 interface PlatformPaymentRow {
   id: string;
@@ -283,12 +320,13 @@ interface PlatformPaymentRow {
   amount_agorot: number;
   status: string;
   takbull_order_ref: string | null;
+  joining_price_agorot?: number | null;
 }
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 async function loadPlatformPayment(service: SupabaseClient, ipn: TakbullIpn): Promise<PlatformPaymentRow | null> {
-  const cols = "id, tenant_id, period_month, period_start, billing_interval, setup_agorot, help_parts, amount_agorot, status, takbull_order_ref";
+  const cols = "id, tenant_id, period_month, period_start, billing_interval, setup_agorot, help_parts, amount_agorot, status, takbull_order_ref, joining_price_agorot";
   const ref = ipn.orderReference?.startsWith(PLATFORM_ORDER_PREFIX) ? ipn.orderReference.slice(PLATFORM_ORDER_PREFIX.length) : null;
   if (ref && UUID.test(ref)) {
     const { data } = await service.from("platform_payments").select(cols).eq("id", ref).maybeSingle();
@@ -321,7 +359,11 @@ export async function processPlatformBillingIpn(
   const row = await loadPlatformPayment(service, ipn);
   if (!row) return processCardCheckIpn(service, ipn, deps);
   if (row.status === "succeeded") return { status: "succeeded", paymentId: row.id, duplicate: true };
-  if (row.status !== "pending") return { status: "failed", paymentId: row.id, duplicate: true };
+  // A page payment marked failed by an earlier try can still be paid by a later try on the same
+  // page (bug 26 Dec 2026: a card charged with nothing recorded). Other statuses are final.
+  if (row.status !== "pending" && !(row.status === "failed" && !isSavedCardCharge(row))) {
+    return { status: "failed", paymentId: row.id, duplicate: true };
+  }
 
   const uniqId = row.takbull_order_ref ?? ipn.uniqId;
   if (!uniqId) return { status: "unverified", paymentId: row.id, reason: "no order" };
@@ -347,6 +389,11 @@ export async function processPlatformBillingIpn(
       .eq("id", row.id);
     return { status: "amount_mismatch", paymentId: row.id };
   }
+  if (outcome === "failed" && !isSavedCardCharge(row)) {
+    // Declined try on the "Pay" page: noted on the row, which stays as it is.
+    console.log("platform billing: a try on the payment page was declined", row.id, ipn.transactionInternalNumber, ipn.statusCode);
+    return { status: "declined_try", paymentId: row.id };
+  }
   if (outcome === "failed") {
     await service
       .from("platform_payments")
@@ -368,10 +415,12 @@ export async function processPlatformBillingIpn(
       status: "succeeded",
       takbull_transaction_id: ipn.transactionInternalNumber,
       document_url: tx.invoiceUniqId ?? null,
+      error_code: null,
+      error_message: null,
       updated_at: nowIso,
     })
     .eq("id", row.id)
-    .eq("status", "pending")
+    .in("status", ["pending", "failed"])
     .select("id")
     .maybeSingle();
   if (error) throw error;
@@ -388,6 +437,18 @@ export async function processPlatformBillingIpn(
       p_setup_included: setupIncluded(row.billing_interval ?? "month", Number(row.setup_agorot) > 0),
     });
     if (saveError) throw saveError;
+  }
+  if (!isSavedCardCharge(row)) {
+    // A "Pay" page payment starts the plan: it keeps its joining price for JOINING_PRICE_MONTHS
+    // from its first day, or ends an earlier one (the price of the day the studio came back).
+    const joiningAgorot = Number(row.joining_price_agorot) > 0 ? Number(row.joining_price_agorot) : null;
+    const plan = joiningAgorot
+      ? { monthly_amount_agorot: joiningAgorot, joining_price_until: joiningPriceEndsOn(row.period_start ?? row.period_month) }
+      : { monthly_amount_agorot: null, joining_price_until: null };
+    let update = service.from("studio_subscriptions").update({ ...plan, updated_at: nowIso }).eq("tenant_id", row.tenant_id);
+    if (!joiningAgorot) update = update.not("joining_price_until", "is", null);
+    const { error: joiningError } = await update;
+    if (joiningError) throw joiningError;
   }
   const helpParts = parseHelpParts(row.help_parts ?? []);
   if (helpParts.length) {

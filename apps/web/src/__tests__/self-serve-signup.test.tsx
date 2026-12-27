@@ -23,6 +23,9 @@ const h = vi.hoisted(() => ({
   devSite: true,
 }));
 
+// Sign-up is open in code since the opening (SELF_SERVE_SIGNUP_OPEN); these tests cover the
+// settings that still switch it on and off on their own.
+vi.mock('@shared/platformPlan', async (orig) => ({ ...(await orig<typeof import('@shared/platformPlan')>()), SELF_SERVE_SIGNUP_OPEN: false }));
 vi.mock('@/lib/devStudioPicker', async (importOriginal) => ({
   ...(await importOriginal<typeof import('@/lib/devStudioPicker')>()),
   isDevSite: () => h.devSite,
@@ -255,7 +258,7 @@ describe('self-serve signup: wizard', () => {
     next();
     next();
     fireEvent.change(screen.getByLabelText('Web address'), { target: { value: 'billing' } });
-    expect(await screen.findByText('This address is already taken.')).toBeInTheDocument();
+    expect(await screen.findByText("This address isn't available. Please try another one.")).toBeInTheDocument();
     expect(h.rpc).toHaveBeenCalledWith('check_subdomain_available', { p_subdomain: 'billing' });
     expect(screen.getByRole('button', { name: 'Next' })).toBeDisabled();
   });
@@ -266,7 +269,7 @@ describe('self-serve signup: wizard', () => {
     await fillWizard();
     fireEvent.click(screen.getByRole('checkbox'));
     fireEvent.click(screen.getByRole('button', { name: 'Create studio' }));
-    expect(await screen.findByRole('alert')).toHaveTextContent('This account already has a studio');
+    expect(await screen.findByRole('alert')).toHaveTextContent("We can't set up a studio with this email address");
   });
 
   it('an unconfirmed email is refused in plain words', async () => {

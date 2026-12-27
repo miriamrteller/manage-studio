@@ -7,6 +7,7 @@ import { Input } from '@/components/ui/input';
 import { PrivacyNotice } from '@/components/PrivacyNotice';
 import { EmailPurposeHint } from '@/components/EmailPurposeHint';
 import { useCaptcha } from '@/components/captcha/useCaptcha';
+import { CheckUnavailableNotice } from '@/components/captcha/CheckUnavailableNotice';
 import { useTenant } from '@/hooks/useTenant';
 import { studioCardFactsOf } from '@/features/pay-direct/studioCards';
 import { cardPaymentOffered } from '@shared/providerPairing';
@@ -217,6 +218,7 @@ function Checkout({
         lines: cart.map((c) => ({ variantId: c.variant.id, quantity: c.quantity })),
         payBy,
         captchaToken: captcha.token,
+        checkUnavailable: captcha.unavailable,
         website: honeypot,
         elapsedMs: Date.now() - shownAt,
         couponCode: couponOpen ? couponCode : undefined,
@@ -235,7 +237,7 @@ function Checkout({
   const submit = (e: FormEvent) => {
     e.preventDefault();
     if (!valid || place.isPending) return;
-    if (!captcha.ready) {
+    if (!captcha.ready && !captcha.unavailable) {
       setError(t('common.captcha_needed'));
       return;
     }
@@ -306,6 +308,7 @@ function Checkout({
       {error && <p role="alert" className="alert-error">{error}</p>}
       <PrivacyNotice purpose="order" />
       {captcha.widget}
+      {captcha.unavailable && <CheckUnavailableNotice />}
       <Button type="submit" variant="primary" isLoading={place.isPending} disabled={!valid}>
         {payBy === 'card' ? t('public_shop.place_order_card') : t('public_shop.place_order')}
       </Button>

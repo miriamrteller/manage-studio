@@ -12,6 +12,11 @@
  *       studio and has no login yet, the login is made then (no email sent), so the sign-in email that
  *       follows reaches them. Anyone else gets the same answer and nothing happens.
  *
+ *   { action: "send_code", email, subdomain, redirect_to, language }   (the login page,
+ *     only when Cloudflare's security check can't load on the person's network)
+ *     → { ok: true } or { ok: false, code }. Sends the same sign-in email (code + link)
+ *     the page would have sent; see _shared/sign-in-code-without-check.ts for the limits.
+ *
  * Safety: never a staff, admin, platform-owner or other-studio login (client-login.ts).
  */
 import { handleOptions, jsonResponse } from "../_shared/edge-runtime/cors.ts";
@@ -25,6 +30,11 @@ import {
   normaliseEmail,
   openClientSignInLink,
 } from "../_shared/client-login.ts";
+import {
+  callerIp,
+  parseSignInCodeRequest,
+  sendSignInCodeWithoutCheck,
+} from "../_shared/sign-in-code-without-check.ts";
 
 Deno.serve(withMonitoring("client-sign-in", async (req) => {
   const options = handleOptions(req);
@@ -65,6 +75,14 @@ Deno.serve(withMonitoring("client-sign-in", async (req) => {
     }
     // The same answer whoever asks: this never tells anyone whether an email is a client.
     return jsonResponse({ ok: true });
+  }
+
+  if (body?.action === "send_code") {
+    const request = parseSignInCodeRequest(body);
+    if (!request) return jsonResponse({ ok: false, code: "bad_request" }, 400);
+    // deno-lint-ignore no-explicit-any
+    const result = await sendSignInCodeWithoutCheck(service as any, request, callerIp(req));
+    return jsonResponse(result, result.ok ? 200 : result.code === "rate_limited" ? 429 : 400);
   }
 
   return jsonResponse({ error: "bad_request" }, 400);

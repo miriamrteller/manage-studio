@@ -2,7 +2,7 @@ import type { SupabaseClient } from "https://esm.sh/@supabase/supabase-js@2.105.
 import { directionOf, type Language } from "../../email-dist/i18n/languages.js";
 import { copyIn } from "../../email-dist/i18n/copy.js";
 import { formatCalendarDay, formatCurrency, localeFor } from "../../email-dist/format.js";
-import { addDaysToDay, planPaymentAgorot, YEARLY_RENEWAL_REMINDER_DAYS } from "../../email-dist/platformPlan.js";
+import { addDaysToDay, JOINING_PRICE_REMINDER_DAYS, planPaymentAgorot, YEARLY_RENEWAL_REMINDER_DAYS } from "../../email-dist/platformPlan.js";
 import { studioDate } from "../../email-dist/studioTime.js";
 import { FOUNDER_FREE_UNTIL } from "./platform-billing-charge.ts";
 
@@ -13,6 +13,8 @@ import { FOUNDER_FREE_UNTIL } from "./platform-billing-charge.ts";
  * to monthly, or the renewal won't be charged (founder or free until then).
  */
 export interface RenewalDue {
+  /** "yearly": the yearly plan renews. "joining_end": the joining price's 12 months end (monthly). */
+  kind?: "yearly" | "joining_end";
   tenantId: string;
   renewsOn: string;
   amountAgorot: number;
@@ -23,6 +25,7 @@ const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&l
 
 /** Pure: the reminder, in the admin's language. */
 export function renewalReminderEmail(input: {
+  kind?: "yearly" | "joining_end";
   language: Language;
   studioName: string;
   renewsOn: string;
@@ -34,10 +37,11 @@ export function renewalReminderEmail(input: {
   const date = formatCalendarDay(input.renewsOn, localeFor(input.language));
   const amount = formatCurrency(input.amountAgorot, "ILS", input.language);
   const card = input.last4 ? t("platform.renewal.card", { last4: input.last4 }) : "";
-  const subject = t("platform.renewal.subject", { date });
+  const key = input.kind === "joining_end" ? "platform.joining_end" : "platform.renewal";
+  const subject = t(`${key}.subject`, { date });
   const lines = [
-    t("platform.renewal.line", { studio: input.studioName, date, amount, card }),
-    t("platform.renewal.cancel", { date }),
+    t(`${key}.line`, { studio: input.studioName, date, amount, card }),
+    t(`${key}.cancel`, { date }),
   ];
   const button = t("platform.renewal.button");
   const html = `<!doctype html><html dir="${directionOf(input.language)}"><body style="font-family:Arial,sans-serif;font-size:15px;line-height:1.5;color:#1f2937">`
@@ -47,7 +51,11 @@ export function renewalReminderEmail(input: {
   return { subject, html };
 }
 
-/** Daily: every yearly plan renewing within the reminder window gets its reminder, once. */
+/**
+ * Daily: every yearly plan renewing within the reminder window gets its reminder, once; and so
+ * does every joining price whose 12 months end within JOINING_PRICE_REMINDER_DAYS (owner, 26 Dec
+ * 2026: "We email you before it changes"). Both are marked in renewal_reminder_for.
+ */
 export async function runRenewalReminders(
   service: SupabaseClient,
   deps: { now?: () => Date; send(due: RenewalDue): Promise<void> },
@@ -83,6 +91,31 @@ export async function runRenewalReminders(
       sent += 1;
     } catch (err) {
       console.error("renewal reminder: send failed", tenantId, err);
+    }
+  }
+
+  const joiningUntil = addDaysToDay(today, JOINING_PRICE_REMINDER_DAYS);
+  const { data: joining, error: joiningError } = await service
+    .from("studio_subscriptions")
+    .select("tenant_id, cancel_at_period_end, joining_price_until, renewal_reminder_for, card_last4")
+    .eq("cancel_at_period_end", false)
+    .gt("joining_price_until", today)
+    .lte("joining_price_until", joiningUntil);
+  if (joiningError) throw new Error(joiningError.message);
+  for (const s of (joining ?? []) as Array<Record<string, unknown>>) {
+    const endsOn = s.joining_price_until as string;
+    if (s.renewal_reminder_for === endsOn || !s.card_last4) continue;
+    const tenantId = s.tenant_id as string;
+    const { error: markError } = await service.from("studio_subscriptions").update({ renewal_reminder_for: endsOn }).eq("tenant_id", tenantId);
+    if (markError) {
+      console.error("joining price reminder: could not mark", tenantId, markError.message);
+      continue;
+    }
+    try {
+      await deps.send({ kind: "joining_end", tenantId, renewsOn: endsOn, amountAgorot: planPaymentAgorot("month"), last4: (s.card_last4 as string | null) ?? null });
+      sent += 1;
+    } catch (err) {
+      console.error("joining price reminder: send failed", tenantId, err);
     }
   }
   return { sent };

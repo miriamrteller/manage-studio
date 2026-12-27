@@ -160,6 +160,22 @@ export interface ProvisionStudioDeps {
   addTrialLead?(lead: TrialLeadInput): Promise<void>;
   /** TRIAL_LEADS_IN_HQ; tests set it. */
   trialLeadsOn?: boolean;
+  /** Starts the free trial on a studio OpalSwift creates by hand (opening release, 26 Dec 2026). */
+  startTrial(tenantId: string, trial: StudioTrial): Promise<void>;
+  /** For tests: the current time. */
+  now?: () => Date;
+}
+
+/** The two moments of a new studio's free trial. */
+export interface StudioTrial {
+  endsAt: string;
+  bookingsCloseAt: string;
+}
+
+/** A trial that starts now: PLATFORM_TRIAL_DAYS free, then bookings pause TRIAL_GRACE_DAYS later. */
+export function newStudioTrial(start: Date): StudioTrial {
+  const endsAt = new Date(start.getTime() + PLATFORM_TRIAL_DAYS * 86_400_000).toISOString();
+  return { endsAt, bookingsCloseAt: bookingsCloseAfterTrial(endsAt) };
 }
 
 export type OwnerInviteResult =
@@ -217,8 +233,10 @@ export type ProvisionStudioResult =
   | { ok: false; error: OwnerRefusal };
 
 /**
- * Creates the studio, then invites its owner. The email is checked first, so a
- * studio is never created for an owner who can't be invited to it.
+ * Creates the studio, starts its free trial, then invites its owner. The email is checked
+ * first, so a studio is never created for an owner who can't be invited to it. Since the
+ * opening (26 Dec 2026) a studio made by hand gets the same 14-day trial as a self-serve one;
+ * studios made before it are untouched.
  */
 export async function provisionStudio(
   deps: ProvisionStudioDeps,
@@ -227,6 +245,7 @@ export async function provisionStudio(
   const existing = await deps.findProfileByEmail(input.ownerEmail);
   if (existing) return { ok: false, error: refusalFor(existing, null) ?? "email_in_other_studio" };
   const tenantId = await deps.provisionStudio(input);
+  await deps.startTrial(tenantId, newStudioTrial(deps.now?.() ?? new Date()));
   await applyProfileBestEffort(deps, tenantId, input.profile);
   await applyContactBestEffort(deps, tenantId, input.contact);
   const owner = await inviteStudioOwner(deps, tenantId, input.ownerEmail);
@@ -242,6 +261,11 @@ export const SelfServeStudioSchema = ProvisionStudioFields.omit({ ownerEmail: tr
   termsLanguage: z.enum(["he", "en"]),
   /** Cloudflare Turnstile token; required only when TURNSTILE_SECRET_KEY is set. */
   captchaToken: z.string().max(4096).optional(),
+  /**
+   * The check couldn't load on the owner's network (filters). The account has already
+   * proved its inbox (email_confirmed_at) and has one studio at most, so it goes ahead.
+   */
+  checkUnavailable: z.boolean().optional(),
 }).refine(PAIRING_RULE.check, { message: PAIRING_RULE.message, path: PAIRING_RULE.path });
 export type SelfServeStudioInput = z.infer<typeof SelfServeStudioSchema>;
 
@@ -333,16 +357,15 @@ export async function selfServeStudio(
 ): Promise<SelfServeResult> {
   if (!deps.enabled && !isPrivateSignup(deps.privateEmails, user)) return { ok: false, error: "self_serve_disabled" };
   if (!user.email_confirmed_at) return { ok: false, error: "email_not_confirmed" };
-  if (deps.verifyCaptcha) {
+  if (deps.verifyCaptcha && !(input.checkUnavailable === true && !input.captchaToken)) {
     const passed = input.captchaToken ? await deps.verifyCaptcha(input.captchaToken) : false;
     if (!passed) return { ok: false, error: "captcha_failed" };
   }
   try {
     // A self-serve studio starts on the free trial (owner, 23 Dec 2026).
-    const start = deps.now?.() ?? new Date();
-    const endsAt = new Date(start.getTime() + PLATFORM_TRIAL_DAYS * 86_400_000).toISOString();
-    const bookingsCloseAt = bookingsCloseAfterTrial(endsAt);
-    const tenantId = await deps.createStudio(user.id, input, { endsAt, bookingsCloseAt });
+    const trial = newStudioTrial(deps.now?.() ?? new Date());
+    const endsAt = trial.endsAt;
+    const tenantId = await deps.createStudio(user.id, input, trial);
     await applyProfileBestEffort(deps, tenantId, input.profile);
     await applyContactBestEffort(deps, tenantId, input.contact);
     // Trial studios show as HQ leads: hidden until TRIAL_LEADS_IN_HQ, except the private test list.

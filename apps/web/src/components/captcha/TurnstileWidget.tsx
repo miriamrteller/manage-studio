@@ -42,29 +42,49 @@ function loadTurnstile(): Promise<void> {
 export type TurnstileAppearance = 'always' | 'interaction-only';
 
 /**
+ * How long to wait for Cloudflare's script before saying the check can't load here.
+ * A filter or network that blocks challenges.cloudflare.com may never answer at all.
+ */
+export const TURNSTILE_LOAD_TIMEOUT_MS = 8000;
+
+/**
  * Cloudflare Turnstile check (the CAPTCHA Supabase Attack Protection accepts).
- * Reports a token when solved, and null when it expires or fails.
+ * Reports a token when solved, and null when it expires or fails. Calls
+ * `onUnavailable` when the check can't run on this network (its script is blocked or
+ * never arrives, or Cloudflare reports an error), so the page can offer another way in
+ * instead of a button that never switches on.
  */
 export function TurnstileWidget({
   siteKey,
   language,
   onToken,
+  onUnavailable,
   appearance = 'interaction-only',
 }: {
   siteKey: string;
   language: Language;
   onToken: (token: string | null) => void;
+  onUnavailable?: () => void;
   appearance?: TurnstileAppearance;
 }) {
   const ref = useRef<HTMLDivElement>(null);
   const onTokenRef = useRef(onToken);
   onTokenRef.current = onToken;
+  const onUnavailableRef = useRef(onUnavailable);
+  onUnavailableRef.current = onUnavailable;
 
   useEffect(() => {
     let widgetId: string | null = null;
     let cancelled = false;
+    const unavailable = () => {
+      if (!cancelled) onUnavailableRef.current?.();
+    };
+    const timer = window.setTimeout(() => {
+      if (!window.turnstile) unavailable();
+    }, TURNSTILE_LOAD_TIMEOUT_MS);
     loadTurnstile()
       .then(() => {
+        window.clearTimeout(timer);
         if (cancelled || !ref.current || !window.turnstile) return;
         widgetId = window.turnstile.render(ref.current, {
           sitekey: siteKey,
@@ -72,12 +92,20 @@ export function TurnstileWidget({
           appearance,
           callback: (token: string) => onTokenRef.current(token),
           'expired-callback': () => onTokenRef.current(null),
-          'error-callback': () => onTokenRef.current(null),
+          'error-callback': () => {
+            onTokenRef.current(null);
+            unavailable();
+          },
         });
       })
-      .catch(() => onTokenRef.current(null));
+      .catch(() => {
+        window.clearTimeout(timer);
+        onTokenRef.current(null);
+        unavailable();
+      });
     return () => {
       cancelled = true;
+      window.clearTimeout(timer);
       if (widgetId && window.turnstile) window.turnstile.remove(widgetId);
     };
   }, [siteKey, language, appearance]);

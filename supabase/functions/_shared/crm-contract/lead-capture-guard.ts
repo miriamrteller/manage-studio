@@ -5,22 +5,42 @@
 
 /**
  * Turnstile gate. With no secret configured the form works without a CAPTCHA
- * (honeypot + rate limit still apply); with one, a valid token is required.
+ * (honeypot + rate limit still apply); with one, a valid token is required, unless the
+ * page says the check couldn't load on the visitor's network (an internet filter blocks
+ * Cloudflare; owner rule 24 Dec 2026: everything works behind filters). Then the form
+ * still goes through, and the caller adds an extra per-network limit ("no_check").
  */
+export type LeadCaptchaOutcome = "passed" | "no_check" | "failed";
+
+export async function leadCaptchaGate(opts: {
+  secret: string | null | undefined;
+  token: string | null | undefined;
+  checkUnavailable?: boolean | null;
+  verify: (secret: string, token: string) => Promise<boolean>;
+}): Promise<LeadCaptchaOutcome> {
+  const secret = opts.secret?.trim();
+  if (!secret) return "passed";
+  const token = opts.token?.trim();
+  if (!token) return opts.checkUnavailable === true ? "no_check" : "failed";
+  try {
+    return (await opts.verify(secret, token)) ? "passed" : "failed";
+  } catch {
+    return "failed";
+  }
+}
+
+/** True/false form of leadCaptchaGate, for callers with no fallback. */
 export async function leadCaptchaPasses(opts: {
   secret: string | null | undefined;
   token: string | null | undefined;
   verify: (secret: string, token: string) => Promise<boolean>;
 }): Promise<boolean> {
-  const secret = opts.secret?.trim();
-  if (!secret) return true;
-  const token = opts.token?.trim();
-  if (!token) return false;
-  try {
-    return await opts.verify(secret, token);
-  } catch {
-    return false;
-  }
+  return (await leadCaptchaGate(opts)) === "passed";
+}
+
+/** The extra limit's key for a form sent without the check: per network address. */
+export function noCheckLimitKey(ip: string): string {
+  return `nocheck-ip:${ip.trim().toLowerCase()}`;
 }
 
 export const CAMPAIGN_MAX_LENGTH = 100;

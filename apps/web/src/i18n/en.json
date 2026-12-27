@@ -1,6 +1,8 @@
 {
   "common": {
     "captcha_needed": "Please complete the security check.",
+    "check_unavailable": "The security check can't load on this connection. That's fine: you can carry on.",
+    "check_unavailable_password_change": "The security check can't load on this connection, so your current password can't be checked here. Everything else works as normal; you can change your password on another connection.",
     "saveChanges": "Save changes",
     "saving": "Saving...",
     "saved": "Saved!",
@@ -758,11 +760,19 @@
       "cooldown_rate_limited": "We've just sent you an email. Please check your inbox. You can ask for a new one in {{seconds}}s.",
       "cooldown_sr_sent_link": "We've sent a link to {{email}}. Check your inbox (and spam).",
       "cooldown_sr_sent_code": "We've sent a code to {{email}}. Check your inbox (and spam).",
+      "code_sent_to_platform": "If {{email}} has a login with OpalSwift, we've sent you what you need to sign in. It can take a minute.",
+      "cooldown_sent_platform": "Please check your inbox (and spam). You can ask again in {{time}}.",
+      "cooldown_sr_sent_platform": "Please check your inbox (and spam).",
+      "platform_client_hint": "A client of a studio? Type your email anyway and we'll send you a link to your studio.",
       "cooldown_sr_rate_limited": "We've just sent you an email. Please check your inbox.",
       "cooldown_ready": "You can ask for a new one now.",
       "enter_code": "Enter the code",
       "forgot_password": "Forgot password?",
       "forgot_needs_email": "Type your email above, then press \"Forgot password?\" again.",
+      "check_unavailable_password": "The security check can't load on this connection, so we can't check a password here. We'll email you a sign-in code instead.",
+      "check_unavailable_email": "The security check can't load on this connection. That's fine: we'll still email it to you.",
+      "email_me_code": "Email me a sign-in code",
+      "code_needs_email": "Type your email above first.",
       "reset_sent": "If there is an account for {{email}}, we've emailed it a link to set a new password. Signing in with an emailed link or code still works.",
       "reset_error": "We could not send the email. Try again in a minute, or sign in with an emailed link."
     },
@@ -2993,9 +3003,9 @@
   "self_serve": {
     "need_first_name": "Enter your first name to continue.",
     "need_email": "Enter a valid email address to continue.",
-    "start_button": "Start free beta",
+    "start_button": "Start your 14-day free trial",
     "start_title": "Create your studio",
-    "start_intro": "Free during the beta. No card needed.",
+    "start_intro": "14 days free, no card needed. Then from ₪199 a month (₪2,388 billed once a year), or ₪229 billed monthly.",
     "email": "Email",
     "first_name": "First name",
     "last_name": "Last name",
@@ -3012,12 +3022,13 @@
     "signing_in": "Confirming your email…",
     "link_failed": "This link didn't work. It may have expired. Ask for a new one below.",
     "wizard_title": "Set up your studio",
-    "wizard_description": "A few questions about your studio. You can change everything later in Settings.",
+    "wizard_description": "A few questions about your studio. You can change most of this later in Settings, but not the type of business or the web address.",
     "address_available": "This address is available.",
     "terms_prefix": "I accept, on behalf of the studio, the",
     "terms_and": "and",
-    "free_beta_note": "OpalSwift is free during the beta. We'll tell you at least 30 days before any fees start.",
-    "error_account_has_studio": "This account already has a studio. Sign in to it instead.",
+    "free_beta_note": "14 days free, no card needed. Then from ₪199 a month (₪2,388 billed once a year), or ₪229 billed monthly.",
+    "trial_joining_note": "14 days free, no card needed. Join by {{date}} and pay {{price}} a month for your first 12 months, then the normal price, {{normal}} a month.",
+    "error_account_has_studio": "We can't set up a studio with this email address. Please use a different email address, or write to hello@opalswift.com and we'll be happy to help.",
     "error_email_not_confirmed": "Please confirm your email first, using the link we sent you.",
     "error_captcha": "The security check didn't pass. Please try again.",
     "error_disabled": "Studio signup isn't open right now.",
@@ -3051,7 +3062,7 @@
     "address": "Web address",
     "address_help": "Lowercase letters, numbers and hyphens. This is where the studio's site will live.",
     "address_example": "For example: {{example}}",
-    "address_taken": "This address is already taken.",
+    "address_taken": "This address isn't available. Please try another one.",
     "address_invalid": "Use lowercase letters, numbers and hyphens only.",
     "language": "Main language",
     "profile_hint": "We filled these in from your business type. Change anything; you can also change it later in Settings.",
@@ -4111,7 +4122,31 @@
         "not_unsure": "This has already been sorted. Could you refresh the page?",
         "not_sent": "The email didn't go out. Could you try again in a minute?",
         "failed": "Something went wrong. Could you try again in a minute?"
-      }
+      },
+      "open": "Open receipt",
+      "open_failed": "We couldn't open this receipt. Could you try again in a moment?"
+    },
+    "receipts_download": {
+      "title": "Receipts for your accountant",
+      "period": "Which period",
+      "month": "Month",
+      "year": "Year",
+      "download": "Download {{period}} receipts",
+      "what": "The {{receipts}} receipts you gave clients, plus a list of all {{payments}} payments. Expenses are separate, under Expenses.",
+      "empty": "No payments in this period.",
+      "preparing": "Getting your receipts ready… {{done}} of {{of}}",
+      "failed": "We couldn't make the file. Could you try again?",
+      "no_receipt_yet_one": "1 payment has no receipt yet.",
+      "no_receipt_yet_other": "{{count}} payments have no receipt yet.",
+      "make_them": "Make them now",
+      "listed_only_one": "1 receipt is in the list, but we don't have its copy, so it isn't in the file.",
+      "listed_only_other": "{{count}} receipts are in the list, but we don't have their copies, so they aren't in the file.",
+      "downloaded": "Downloaded: {{name}}",
+      "send": "Send it to your accountant",
+      "send_hint": "Opens your phone's sharing: email, WhatsApp and more.",
+      "receipt_word": "Receipt",
+      "file_name": "Receipts {{period}}",
+      "list_name": "List of payments {{period}}"
     }
   },
   "enrolment": {
@@ -4388,6 +4423,12 @@
       "yearly": "Yearly",
       "monthly": "Monthly",
       "per_month": "{{price}} a month",
+      "joining_tag": "Joining price",
+      "joining_normal": "Normal price: {{price}} a month",
+      "joining_first_months": "for your first 12 months",
+      "final_price": "Final price, nothing added",
+      "joining_after": "After your 12 months: the normal price. We email you before it changes.",
+      "joining_until": "Joining price until {{date}}. Then the normal price, {{price}} a month. We email you before it changes.",
       "billed_yearly": "{{total}} billed once a year",
       "billed_monthly": "Billed every month",
       "setup_option": "Add set-up: {{price}} once, for a 1-hour live session where we import your client list together and show you how to apply for card payments, plus 30 days of email support (answers within 2 working days). Not refunded after the session.",
@@ -4505,7 +4546,8 @@
         "thumb_from": "Where the sender name shows in the email",
         "thumb_subject": "Where the subject shows in the email",
         "thumb_message": "Where the message shows in the email",
-        "thumb_top": "Where these details show on the receipt"
+        "thumb_top": "Where these details show on the receipt",
+        "keeps_copies": "OpalSwift keeps a copy of every receipt, so you can open and download your receipts here. Takbull sends it to us; if you tick the box below, we pass it on to you too."
       }
     },
     "ypay": {
@@ -5386,7 +5428,9 @@
       "details_missing_one": "{{count}} detail missing. Fill it in before you confirm.",
       "details_missing_other": "{{count}} details missing. Fill them in before you confirm.",
       "details_missing_link": "Fill in the missing details",
-      "details_missing_later": "You can fill them in under Settings → Legal once you're in your studio.",
+      "confirm_later_one": "You can confirm these documents once {{count}} more detail is in:",
+      "confirm_later_other": "You can confirm these documents once {{count}} more details are in:",
+      "details_missing_later": "Add them in your studio, under Settings → Legal.",
       "checkbox_drafts": "I understand that these documents are drafts: {{list}}. My studio will use them until I upload lawyer-reviewed versions.",
       "checkbox_all_reviewed": "All my documents are lawyer-reviewed versions, and I confirm they can be published.",
       "no_insurance_reminder": "Reminder: your studio has no insurance yet. Your terms and health declaration tell parents so. You can add your insurance in Settings → Legal any time."
@@ -5962,6 +6006,12 @@
     "update_card": "Update your card",
     "dismiss": "Close"
   },
+  "terms_change_notice": {
+    "title": "Our terms change on {{date}}",
+    "body": "OpalSwift is now a paid service for new studios. You can keep using OpalSwift free for now. If that changes for your studio, we'll tell you at least 30 days before, and the paid plan will apply to you only if you agree to it. On {{date}} we'll ask you to accept the new terms.",
+    "read": "Read the new terms",
+    "dismiss": "Close"
+  },
   "trial_banner": {
     "days_left_one": "Free trial: 1 day left.",
     "days_left_other": "Free trial: {{count}} days left.",
@@ -5970,6 +6020,10 @@
     "dismiss": "Close"
   },
   "trial_ended": {
+    "checking_title": "Thank you. We're checking your payment",
+    "checking_checking": "This usually takes less than a minute. Your studio opens by itself as soon as it's confirmed.",
+    "checking_slow": "This is taking longer than usual. Please stay on this page: it keeps checking, and your studio opens by itself as soon as it's confirmed.",
+    "checking_not_yet": "We haven't had the confirmation yet. Please refresh this page in a few minutes. If it still doesn't open, write to hello@opalswift.com.",
     "title": "Your free trial has ended",
     "body": "Choose a plan to open your admin pages again. Nothing has been deleted.",
     "bookings_open": "Your clients can still book online until {{date}}. After that, new bookings pause until you choose a plan. Links to pay money already owed keep working.",
@@ -7245,6 +7299,14 @@
       "takbull_receipts": {
         "title": "Your receipts, your way",
         "body": "On Takbull, set the note on every receipt and the email that goes with it, all prefilled, with steps for adding your logo."
+      },
+      "open_to_new_studios": {
+        "title": "OpalSwift is open to new studios",
+        "body": "New studios can now sign up on opalswift.com and try everything free for 14 days."
+      },
+      "receipts_for_accountant": {
+        "title": "Receipts for your accountant",
+        "body": "Open any receipt, and download a month or a year of them in one file to send to your accountant."
       }
     }
   },
@@ -7428,6 +7490,7 @@
     "last_visit_hint": "It also goes to people you marked Inactive or Withdrawn, as long as they haven't enrolled or booked again since.",
     "for": "For",
     "for_all": "Everyone",
+    "for_cancelled": "{{name}} (cancelled)",
     "for_hint": "Or one class, service or package.",
     "kind_legend": "What kind of email?",
     "kind": {

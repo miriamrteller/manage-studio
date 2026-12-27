@@ -1,11 +1,11 @@
 # The OpalSwift blog
 
 Articles for opalswift.com/blog (Hebrew) and opalswift.com/en/blog (English).
-`scripts/build-blog.mjs` turns them into pages at deploy time. An article goes
-live on the first deploy after its publish time, and a scheduled deploy runs
-just after 08:00 and 18:00 Israel time (plus catch-up runs) and publishes any
-due article the live site is missing. Nothing here is on the site until its
-time has come.
+`scripts/build-blog.mjs` turns them into pages at deploy time, scheduled ones
+too, and the site shows each article from its publish time with no further
+deploy (`server/blog-schedule.js`). Until then its pages answer 404 and no list,
+author page or sitemap shows it. (Its words and cover are in this public repo
+and in `/blog/file-posts.json` before then, as they always were in git.)
 
 ## One article = one folder
 
@@ -62,7 +62,7 @@ The deploy (and PR CI) fails if an article:
 - mentions a price or shekels (until launch: `PRICES_ON_SITE` in the script);
 - breaks the author's checkable style (emojis; exclamation marks for Yoni);
 - has no `## Sources` / `## מקורות` section with a link a reader can open (unless `ownStory: true`);
-- is `taxOrLegal: true` without `notes.md` naming its row in `docs/legal/AWAITING-LAWYER-REVIEW.md`.
+- is `taxOrLegal: true` without `notes.md` naming its item (L or A number) in `docs/legal/AWAITING-LAWYER-REVIEW.md`.
 
 ## Checked by a person before it goes in
 
@@ -75,7 +75,7 @@ A reader who didn't write the article:
 Tax or legal points: the reader is told, in the author's own voice near the
 start and at the end, that this is general information and they should check the
 current rules themselves or with an adviser. The article is not held for the
-lawyer or accountant; its claims get a row in `docs/legal/AWAITING-LAWYER-REVIEW.md`.
+lawyer or accountant; its claims get an item in `docs/legal/AWAITING-LAWYER-REVIEW.md`, or join one already there.
 
 ## Try it
 

@@ -114,6 +114,8 @@ export interface OfferingChoice {
   id: string;
   name: string;
   isClass: boolean;
+  /** Cancelled: offered only where it is already chosen, marked as cancelled. */
+  cancelled: boolean;
 }
 
 export function useOfferingChoices() {
@@ -127,23 +129,38 @@ export function useOfferingChoices() {
         .select('id, name, offering_type, status')
         .eq('tenant_id', tenant!.id)
         .in('offering_type', ['class', 'appointment'])
-        .neq('status', 'archived')
         .order('name', { ascending: true });
       if (error) throw error;
-      return ((data ?? []) as Array<{ id: string; name: string | null; offering_type: string }>).map((o) => ({
-        id: o.id,
-        name: o.name ?? '',
-        isClass: o.offering_type === 'class',
-      }));
+      return ((data ?? []) as Array<{ id: string; name: string | null; offering_type: string; status: string | null }>).map(
+        (o) => ({
+          id: o.id,
+          name: o.name ?? '',
+          isClass: o.offering_type === 'class',
+          cancelled: o.status === 'cancelled',
+        }),
+      );
     },
   });
 }
 
-/** Which offerings fit an event: classes for class events, services and packages for bookings. */
-export function offeringsForEvent(event: AutoEmailEvent, all: readonly OfferingChoice[]): OfferingChoice[] {
-  if (event === 'booking') return all.filter((o) => !o.isClass);
-  if (event === 'last_visit') return [...all];
-  return all.filter((o) => o.isClass);
+/** The choices to offer: none cancelled, except the one already chosen (`keepId`), so it still shows. */
+export function choosableOfferings(all: readonly OfferingChoice[], keepId?: string | null): OfferingChoice[] {
+  return all.filter((o) => !o.cancelled || o.id === keepId);
+}
+
+/**
+ * Which offerings fit an event: classes for class events, services and packages for bookings.
+ * Cancelled ones are left out, except the one already chosen (`keepId`).
+ */
+export function offeringsForEvent(
+  event: AutoEmailEvent,
+  all: readonly OfferingChoice[],
+  keepId?: string | null,
+): OfferingChoice[] {
+  const open = choosableOfferings(all, keepId);
+  if (event === 'booking') return open.filter((o) => !o.isClass);
+  if (event === 'last_visit') return open;
+  return open.filter((o) => o.isClass);
 }
 
 /** The i18n key of an event's words, by what the studio does (appointments, projects, classes). */

@@ -3,6 +3,7 @@ import type { TakbullApi, TakbullChargeTokenRequest } from "./client.ts";
 import { takbullApiForPlatform } from "./index.ts";
 import { helpPartLine, loadStudioPayer } from "./platform-billing.ts";
 import { FAILED_ORDER_STATUSES } from "./platform-billing-charge.ts";
+import { takbullTokenOutcome } from "./client.ts";
 import { recordHqPayment, recordHqRefund } from "./platform-hq-ledger.ts";
 import { minorToMajor } from "../../email-dist/money.js";
 import { formatCurrency, formatDate, localeFor } from "../../email-dist/format.js";
@@ -400,7 +401,7 @@ async function chargeSetup(
   try {
     const answer = await api.chargeToken(request);
     const orderStatus = Number(answer.orderStatus);
-    if (Number(answer.internalCode) === 0 && orderStatus === 3) {
+    if (takbullTokenOutcome(answer) === "paid") {
       return {
         result: "paid",
         orderRef: answer.orderId != null ? String(answer.orderId) : null,

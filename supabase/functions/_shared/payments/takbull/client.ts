@@ -472,3 +472,23 @@ export class TakbullClient implements TakbullApi {
     return settings && typeof settings === "object" ? (settings as TakbullDocumentSettings) : {};
   }
 }
+
+/**
+ * The only ChargeToken answer treated as paid: internalCode 0 ("OK") with orderStatus 3, which
+ * Takbull's order table (GetOrder section of the docs) calls "Completed". The ChargeToken section
+ * itself does not map its statuses, so this one mapping must be confirmed with a sandbox charge
+ * and Takbull support before launch. Fail closed: anything else is never marked paid.
+ */
+export const TAKBULL_TOKEN_PAID_STATUS = 3;
+
+/**
+ * Pure: what ChargeToken's own answer says.
+ *  - paid: internalCode 0 and orderStatus 3 (see TAKBULL_TOKEN_PAID_STATUS);
+ *  - declined: Takbull refused the charge (internalCode not 0), so nothing was charged;
+ *  - unclear: anything else (any other status, or none). The payment stays pending, is never
+ *    marked paid, and the same attempt is never charged again.
+ */
+export function takbullTokenOutcome(answer: Pick<TakbullChargeTokenResult, "internalCode" | "orderStatus">): "paid" | "declined" | "unclear" {
+  if (answer.internalCode !== 0) return "declined";
+  return Number(answer.orderStatus) === TAKBULL_TOKEN_PAID_STATUS && answer.orderStatus != null ? "paid" : "unclear";
+}

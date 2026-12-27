@@ -55,15 +55,23 @@ beforeEach(async () => {
 afterEach(cleanup);
 
 describe('Platform → Billing', () => {
-  it('is shown on the live site too, but nothing can be switched on or charged until prices go live', async () => {
+  it('is shown on the live site too, and once prices are live charging can be switched on and a studio charged', async () => {
     h.devSite = false;
     renderIt();
     expect(await screen.findByText('Lens Studio')).toBeInTheDocument();
     expect(screen.getByText(/HQ's own Takbull keys/)).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Turn monthly charging on' })).toBeDisabled();
-    expect(screen.getByText(/switches on at launch/)).toBeInTheDocument();
-    expect(screen.queryByRole('button', { name: 'Charge now (testing)' })).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Turn monthly charging on' })).toBeEnabled();
+    expect(screen.queryByText(/switches on at launch/)).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Charge now (testing)' })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Test connection' })).toBeEnabled();
+  });
+
+  it('on the live site, once a prod-task switched charging on for a test, offers Charge now and the off switch', async () => {
+    h.devSite = false;
+    h.status = { keys_saved: true, keys_saved_at: null, charging_enabled: true };
+    renderIt();
+    expect(await screen.findByRole('button', { name: 'Charge now (testing)' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Turn monthly charging off' })).toBeEnabled();
   });
 
   it('says when no keys are saved, and that charging is off', async () => {

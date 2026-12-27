@@ -48,10 +48,10 @@ Deno.test("creates the studio for a confirmed account (address lower-cased, Engl
   assertEquals([input.languageDefault, input.primaryColor, input.accentColor], ["en", "#5B6CFF", "#21D1C2"]);
 });
 
-Deno.test("a new self-serve studio starts on a 14-day free trial; bookings pause 14 days after it ends", async () => {
+Deno.test("a new self-serve studio starts on a 14-day free trial; bookings pause 5 days after it ends", async () => {
   const d = deps();
   await selfServeStudio(d, confirmed, input);
-  assertEquals(d.trials, ["2027-01-06T08:00:00.000Z", "2027-01-20T08:00:00.000Z"]);
+  assertEquals(d.trials, ["2027-01-06T08:00:00.000Z", "2027-01-11T08:00:00.000Z"]);
 });
 
 Deno.test("refused while the project has not switched it on", async () => {
@@ -93,6 +93,16 @@ Deno.test("with Turnstile on, a missing or failed token is refused", async () =>
   assertEquals(await selfServeStudio(d, confirmed, input), { ok: false, error: "captcha_failed" });
   assertEquals(await selfServeStudio(d, confirmed, { ...input, captchaToken: "bad" }), { ok: false, error: "captcha_failed" });
   assertEquals((await selfServeStudio(d, confirmed, { ...input, captchaToken: "good" })).ok, true);
+});
+
+Deno.test("bug 27 Dec 2026: the check can't load (filters): a confirmed account still makes its studio", async () => {
+  const d = deps({ verifyCaptcha: (token) => Promise.resolve(token === "good") });
+  assertEquals((await selfServeStudio(d, confirmed, { ...input, checkUnavailable: true })).ok, true);
+  // A token that is sent is still checked.
+  assertEquals(await selfServeStudio(d, confirmed, { ...input, captchaToken: "bad", checkUnavailable: true }), {
+    ok: false,
+    error: "captcha_failed",
+  });
 });
 
 Deno.test("database refusals become plain codes", async () => {

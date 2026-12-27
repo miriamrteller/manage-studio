@@ -17,6 +17,12 @@ export interface Captcha {
   widget: ReactNode;
   /** False while a check is shown and not yet passed. */
   ready: boolean;
+  /**
+   * True when the check can't run on this network (an internet filter or network
+   * blocks Cloudflare). The page must then say so and offer another way in, never
+   * leave a button that can't be pressed (owner rule 24 Dec 2026: work behind filters).
+   */
+  unavailable: boolean;
   /** Fields to add to a Supabase auth call's `options`. */
   authOptions(): { captchaToken?: string };
   /** The raw token (for our own Edge Functions), or null. */
@@ -36,6 +42,8 @@ export function useCaptcha({
   const siteKey = turnstileSiteKey();
   const [token, setToken] = useState<string | null>(null);
   const [round, setRound] = useState(0);
+  const [unavailable, setUnavailable] = useState(false);
+  const markUnavailable = useCallback(() => setUnavailable(true), []);
 
   const reset = useCallback(() => {
     setToken(null);
@@ -48,6 +56,7 @@ export function useCaptcha({
       siteKey={siteKey}
       language={languageOf(i18n.language)}
       onToken={setToken}
+      onUnavailable={markUnavailable}
       appearance={appearance}
     />
   ) : null;
@@ -55,6 +64,7 @@ export function useCaptcha({
   return {
     widget,
     ready: !siteKey || Boolean(token),
+    unavailable: Boolean(siteKey) && unavailable && !token,
     token,
     authOptions: () => (token ? { captchaToken: token } : {}),
     reset,

@@ -28,3 +28,9 @@ export const ENROLMENT_BLOCKING_DUPLICATE_STATUSES = [
   ...NON_TERMINAL_ENGAGEMENT_STATUSES,
   'pending_waiver',
 ] as const satisfies readonly EngagementStatus[];
+
+/**
+ * Classes that still run: every class status but 'cancelled'. An enrolment counts as open only
+ * while its class runs, so a cancelled class never keeps class settings or class wording on screen.
+ */
+export const RUNNING_CLASS_STATUSES = ['active', 'full'] as const;

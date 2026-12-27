@@ -8,6 +8,8 @@ import { parseFunctionInvokeBody } from '@/lib/parseFunctionInvokeError';
  */
 export interface TakbullReceiptsLoaded {
   current: TakbullReceiptSettings;
+  /** Receipts for your accountant: OpalSwift keeps a copy of every receipt once this is saved. */
+  keepsCopies: boolean;
   studio: { name: string; email: string; language: string; logoUrl: string | null };
 }
 
@@ -19,7 +21,11 @@ async function call(body: Record<string, unknown>) {
 export async function loadTakbullReceiptSettings(): Promise<TakbullReceiptsLoaded> {
   const body = await call({ action: 'receipt_settings' });
   if (body?.ok !== true || !body.current || !body.studio) throw new Error('load_failed');
-  return { current: body.current as TakbullReceiptSettings, studio: body.studio as TakbullReceiptsLoaded['studio'] };
+  return {
+    current: body.current as TakbullReceiptSettings,
+    keepsCopies: body.keepsCopies === true,
+    studio: body.studio as TakbullReceiptsLoaded['studio'],
+  };
 }
 
 /** Saves what the studio pressed Save on. Throws the reason code: too_long, copy_email or save_failed. */

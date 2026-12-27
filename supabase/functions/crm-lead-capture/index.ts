@@ -18,7 +18,7 @@ import { getTenantEmailConfig } from "../_shared/tenant-email.ts";
 import { resolveTenantSender } from "../_shared/notification-from.ts";
 import { verifyTurnstile } from "../_shared/turnstile.ts";
 import { cleanInviteToken, inviteTokenHash } from "../_shared/lead-form-invite.ts";
-import { leadCaptchaPasses, leadEmailProblem, normaliseCampaign } from "../_shared/crm-contract/lead-capture-guard.ts";
+import { leadCaptchaGate, leadEmailProblem, noCheckLimitKey, normaliseCampaign } from "../_shared/crm-contract/lead-capture-guard.ts";
 import { assessLeadSpam, filledTooFast } from "../_shared/crm-contract/lead-spam.ts";
 import { enquiryUsesStudioEmail } from "../_shared/crm-contract/studio-own-email.ts";
 import { startLeadTrial, type LeadTrialResult } from "../_shared/lead-trial.ts";
@@ -81,6 +81,8 @@ const payloadSchema = z.object({
   campaign: z.string().max(500).nullable().optional(),
   /** Cloudflare Turnstile token; required only when TURNSTILE_SECRET_KEY is set. */
   captchaToken: z.string().max(4096).nullable().optional(),
+  /** The page's check couldn't load on this network (filters): see leadCaptchaGate. */
+  checkUnavailable: z.boolean().nullable().optional(),
   /** Answers to the studio's extra questions, keyed by question key (validated below). */
   answers: z.record(z.string(), z.unknown()).nullable().optional(),
   /** Named form (/f/<slug>); absent for the general /inquire form. */
@@ -250,12 +252,13 @@ Deno.serve(withMonitoring("crm-lead-capture", async (req) => {
 
   const ip = req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || "unknown";
 
-  const captchaOk = await leadCaptchaPasses({
+  const captcha = await leadCaptchaGate({
     secret: Deno.env.get("TURNSTILE_SECRET_KEY"),
     token: payload.captchaToken,
+    checkUnavailable: payload.checkUnavailable,
     verify: (secret, token) => verifyTurnstile(secret, token, ip === "unknown" ? null : ip),
   });
-  if (!captchaOk) {
+  if (captcha === "failed") {
     return json({ error: "captcha_failed" }, 403);
   }
 
@@ -348,6 +351,11 @@ Deno.serve(withMonitoring("crm-lead-capture", async (req) => {
     const limit = await checkAndIncrementAttempt(service, leadTenant.id, contactPoint, "email");
     if (!limit.allowed) {
       return json({ error: "Too many requests. Please try again later." }, 429);
+    }
+    // Sent without the check (it couldn't load): also limited per network address.
+    if (captcha === "no_check") {
+      const byIp = await checkAndIncrementAttempt(service, leadTenant.id, noCheckLimitKey(ip), "email");
+      if (!byIp.allowed) return json({ error: "Too many requests. Please try again later." }, 429);
     }
 
     // Shoot request from the Book page: a day in the past is refused (the
