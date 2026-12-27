@@ -54,7 +54,7 @@ function seed(offer: Record<string, unknown> | null, extra: Record<string, Array
   const rpc = vi.fn(async (name: string): Promise<{ data: unknown; error: null }> => (name === 'get_studio_card_token' ? { data: 'tok-1', error: null } : { data: [], error: null }));
   (fake.client as unknown as { rpc: typeof rpc }).rpc = rpc;
   const events: OwnerEvent[] = [];
-  const deps = { api: new MockTakbullApi(), now: () => NOW, notifyOwner: async (e: OwnerEvent) => { events.push(e); } };
+  const deps = { api: new MockTakbullApi(), now: () => NOW, offersOn: true, notifyOwner: async (e: OwnerEvent) => { events.push(e); } };
   return { ...fake, rpc, events, deps, offer: () => fake.db.tables.platform_setup_offers[0] };
 }
 
@@ -204,6 +204,18 @@ describe('new places', () => {
     expect(sent).toEqual(['offer-2']);
     expect(s.offer().refund_status).toBe('refunded');
     expect(s.events).toEqual([{ type: 'refunded', tenantId: TENANT, amountAgorot: 29100 }]);
+  });
+
+  it('setup-offer-sent-by-itself: while the switch is off no place is given and nothing is sent', async () => {
+    const s = seed(null, {
+      platform_payments: [{ id: 'pay-1', tenant_id: TENANT, status: 'succeeded', takbull_transaction_id: 'tx-1', setup_agorot: 0 }],
+    });
+    const sent: string[] = [];
+    const r = await runSetupOffers(s.client as never, { ...s.deps, offersOn: false, sendOffer: async (o) => { sent.push(o.id); } });
+    expect(r).toEqual({ offered: 0, refunds: 0 });
+    expect(s.rpc).not.toHaveBeenCalledWith('assign_setup_offers', expect.anything());
+    expect(sent).toEqual([]);
+    expect(s.deps.api.refunds).toEqual([]);
   });
 
   it('a failed refund is recorded and OpalSwift is alerted; set-up bought later is refunded by hand', async () => {

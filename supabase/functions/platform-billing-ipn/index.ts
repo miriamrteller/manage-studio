@@ -4,7 +4,7 @@ import { withMonitoring } from "../_shared/monitoring.ts";
 import { parseTakbullIpn } from "../_shared/payments/takbull/ipn.ts";
 import { processPlatformBillingIpn } from "../_shared/payments/takbull/platform-billing.ts";
 import { alertCardCheckRefundFailed } from "../_shared/payments/takbull/platform-alerts.ts";
-import { runSetupOffers } from "../_shared/payments/takbull/platform-setup-offer.ts";
+import { isSetupChargeNotice, processSetupChargeIpn, runSetupOffers } from "../_shared/payments/takbull/platform-setup-offer.ts";
 import { notifyOwnerSetup, setupOfferDeps } from "../_shared/payments/takbull/platform-setup-offer-send.ts";
 
 /**
@@ -24,6 +24,12 @@ Deno.serve(withMonitoring("platform-billing-ipn", async (req) => {
   if (!ipn.uniqId && !ipn.orderReference) return jsonResponse({ error: "Missing order" }, 400);
 
   const service = createServiceClient();
+  // Set-up, help and offer charges on the saved card (sp_, hp_, so_): their own rows.
+  if (isSetupChargeNotice(ipn)) {
+    const setup = await processSetupChargeIpn(service, ipn, setupOfferDeps(service));
+    const code = setup.status === "unknown_order" ? 404 : setup.status === "unverified" ? 400 : 200;
+    return jsonResponse({ received: code === 200, ...setup }, code);
+  }
   const result = await processPlatformBillingIpn(service, ipn, {
     alert: alertCardCheckRefundFailed,
     onPaid: async ({ tenantId, setupAgorot, helpParts }) => {
