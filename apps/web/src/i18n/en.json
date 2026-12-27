@@ -7444,6 +7444,10 @@
         "title": "Your receipts, your way",
         "body": "On Takbull, set the note on every receipt and the email that goes with it, all prefilled, with steps for adding your logo."
       },
+      "paste_message": {
+        "title": "Paste a message to fill in a form",
+        "body": "Paste a WhatsApp message or email into Add a student, Enrol or New project. AI fills in the details, and you check them and save."
+      },
       "open_to_new_studios": {
         "title": "OpalSwift is open to new studios",
         "body": "New studios can now sign up on opalswift.com and try everything free for 14 days."
@@ -7477,6 +7481,19 @@
         "body": "If Ask OpalSwift can't answer your question, we find the answer and email it to you."
       }
     }
+  },
+  "paste_message": {
+    "button": "Paste a message",
+    "label": "Paste a WhatsApp message, email or DM",
+    "placeholder": "For example: Hi, I'm Dana, my daughter Noa is 7…",
+    "note": "AI fills this in. Check it before you save.",
+    "fill": "Fill in the form",
+    "reading": "Reading…",
+    "filled": "Filled in from the message by AI. Check it before you save.",
+    "also_in_message": "Also in the message:",
+    "not_read": "We couldn't find any details in this message. You can type them in.",
+    "daily_limit": "You've used today's messages. You can type the details in, and it works again tomorrow.",
+    "unavailable": "This isn't working right now. You can type the details in."
   },
   "owed": {
     "title": "Owed to you",
