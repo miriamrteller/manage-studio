@@ -1,3 +1,4 @@
+import { realLoginEmail } from '@shared/studioLogin';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/button';
@@ -19,7 +20,7 @@ export function SecuritySettingsForm() {
   const [passwordOpen, setPasswordOpen] = useState(false);
   const [emailOpen, setEmailOpen] = useState(false);
   const { session } = useAuthSession();
-  const loginEmail = session?.user.email ?? '';
+  const loginEmail = realLoginEmail(session?.user);
   return (
     <section className="space-y-6 max-w-2xl">
       <div>

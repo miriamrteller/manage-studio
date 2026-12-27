@@ -20,10 +20,11 @@ export declare function feedbackWaitsForOwner(item: {
  * Help questions answered from the code (owner, 24 Dec 2026). The scheduled run writes the
  * answer and fixes the cause; the owner then sends it, edits it, replies herself or closes it.
  *
- * Sending answers to studios waits for the owner's own yes (27 Dec 2026: her yes covered only
- * the bug emails). Until then Send answer shows but is off, and the server refuses it too.
+ * Sending answers to studios: owner YES, 27 Dec 2026 22:59Z ("yes to all 3", to "can the answer
+ * go to them by email? You read each one and press Send yourself"). Nothing goes without her
+ * press of Send answer. Set to false to switch sending off again (the server refuses it too).
  */
-export declare const HELP_ANSWER_SENDING = false;
+export declare const HELP_ANSWER_SENDING = true;
 /** Longest answer the run or the owner may write. */
 export declare const MAX_HELP_ANSWER_CHARS = 2000;
 /** Hours a question waits for its answer before it counts as waiting for the owner anyway. */

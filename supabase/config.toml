@@ -36,6 +36,15 @@ otp_expiry = 3600
 # Dev convenience: no cooldown between resends while testing codes.
 max_frequency = "1s"
 
+# Local stack only: emails that carry both the code and the link (CI's real sign-in check).
+[auth.email.template.magic_link]
+subject = "Your sign-in code"
+content_path = "./supabase/templates/local-magic_link.html"
+
+[auth.email.template.confirmation]
+subject = "Your sign-in code"
+content_path = "./supabase/templates/local-confirmation.html"
+
 # Local mail catcher (Inbucket/Mailpit) — http://localhost:54324
 [inbucket]
 enabled = true

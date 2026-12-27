@@ -196,7 +196,7 @@ describe('tabs along the top of an area', () => {
   it('the tabs stay in view while the page scrolls (owner, 13 Dec 2026)', async () => {
     await setLanguage('en');
     renderTabs('dance', '/admin/people');
-    expect(tabLabels()).toEqual(['Students', 'Families', 'Notifications']);
+    expect(tabLabels()).toEqual(['Students', 'Families', 'Notifications', 'Import sheets']);
     expect(screen.getByRole('navigation').parentElement).toHaveClass('sticky', 'top-14');
   });
 
@@ -233,3 +233,26 @@ describe('other roles', () => {
     expect(screen.queryByRole('button', { name: 'Settings' })).toBeNull();
   });
 });
+
+// Owner, 27 Dec 2026: "where is the import page?? ... this is not in the right place". The Import
+// page is a tab of Clients and of Finance, open in the one the studio came from, never Settings.
+describe('the Import page has its own place', () => {
+  const active = () => within(screen.getByRole('navigation')).getByRole('link', { current: 'page' }).textContent;
+  const area = () => screen.getByRole('navigation').getAttribute('aria-label');
+
+  it('from Clients, it is a Clients tab', () => {
+    renderTabs('dance', '/admin/import?kind=clients');
+    expect(active()).toBe('Import sheets');
+    expect(tabLabels()).toContain('Students');
+    expect(tabLabels()).not.toContain('Look & logo');
+  });
+
+  it('from Finance, it is a Finance tab, next to the money import', () => {
+    renderTabs('dance', '/admin/import?kind=money');
+    expect(active()).toBe('Import sheets');
+    expect(tabLabels()).toContain('Payments received');
+    expect(tabLabels()).not.toContain('Students');
+    expect(area()).not.toMatch(/Settings/);
+  });
+});
+

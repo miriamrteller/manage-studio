@@ -2739,6 +2739,7 @@
     "icons_only_menu": "Show icons only",
     "area_tabs": "{{area}} pages",
     "hint": {
+      "setup_offer": "The set-up help we offered you.",
       "leads": "Everyone who asked about you and hasn’t booked yet.",
       "lead_forms": "Forms and links that bring you new leads.",
       "lead_settings": "The questions on your enquiry form, and the daily follow-up email.",
@@ -2779,7 +2780,8 @@
       "health_funds": "Note bookings from the health funds' fitness apps.",
       "settings_overview": "Everything you can set, in four groups.",
       "settings_plan": "Your OpalSwift plan: when your trial ends, what you pay and when.",
-      "your_columns": "Columns kept from your own sheets: rename, hide, join or delete them."
+      "your_columns": "Columns kept from your own sheets: rename, hide, join or delete them.",
+      "import_page": "Bring in clients and payments from any spreadsheet, in one place."
     },
     "messages": "Messages"
   },
@@ -7469,6 +7471,10 @@
       "own_columns": {
         "title": "Your own columns",
         "body": "Columns from your client sheets that we have no place for are kept under your own names, on each client's page. Manage them in Settings > Your columns."
+      },
+      "help_answer_emails": {
+        "title": "Answers by email",
+        "body": "If Ask OpalSwift can't answer your question, we find the answer and email it to you."
       }
     }
   },
@@ -7902,7 +7908,16 @@
     "all_done_hint": "Anything that still needs a detail is under Still to do below, whenever suits you.",
     "history_clients": "Past client imports",
     "history_money": "Past money imports",
-    "use_one_page": "Clients and payments in one file, or several tabs? Use the Import page"
+    "use_one_page": "Clients and payments in one file, or several tabs? Use the Import page",
+    "nav_title": "Import sheets",
+    "start_here": {
+      "title": "How it works",
+      "step_upload": "Upload your clients and your payments, in any order, in one file or several.",
+      "step_link": "We link each payment to its client by email or full name. If we're not sure, we ask you below.",
+      "step_receipts": "Then send receipts for the imported payments, further down this page.",
+      "go_receipts_one": "Send receipts: 1 payment waiting",
+      "go_receipts_other": "Send receipts: {{count}} payments waiting"
+    }
   },
   "import_button": {
     "label": "Import"

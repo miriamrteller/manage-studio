@@ -2,6 +2,8 @@ import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { prefilledEmail } from '@/features/finance-admin/import/importedReceipts';
+import { CLIENT_LIST_KEYS } from '@/lib/clientLists';
+import { queryKeys } from '@/lib/queryKeys';
 
 // Bug (27 Dec 2026): after a client sheet was imported, the database linked old payments to
 // the new clients, but "Send receipt" still showed no emails. The email came from a separate
@@ -26,6 +28,8 @@ describe('receipt emails after a client import', () => {
   it('a client import refreshes the old payments and their clients list', () => {
     const src = readFileSync(join(__dirname, '../features/students/import/ClientImport.tsx'), 'utf8');
     expect(src).toMatch(/invalidateQueries\(\{ queryKey: queryKeys\.importedIncome\(\) \}\)/);
-    expect(src).toMatch(/invalidateQueries\(\{ queryKey: queryKeys\.importedIncomeClients\(\) \}\)/);
+    // The clients list is refreshed with every other list of clients (refreshClientLists).
+    expect(src).toMatch(/refreshClientLists\(queryClient\)/);
+    expect(CLIENT_LIST_KEYS).toContain(queryKeys.importedIncomeClients);
   });
 });

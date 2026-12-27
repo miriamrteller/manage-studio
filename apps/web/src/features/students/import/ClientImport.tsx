@@ -43,6 +43,7 @@ import type { SavedSheet } from '@/features/saved-sheets/savedSheetsService';
 
 import { queryKeys } from '@/lib/queryKeys';
 import { localStore } from '@/lib/browserStorage';
+import { refreshClientLists } from '@/lib/clientLists';
 /** Same key as the shoot page's "already watermarked" tick (JobPhotoShopSource). */
 const IN_PHOTOS_KEY = 'os_photo_shop_watermark_in_photos';
 
@@ -374,7 +375,7 @@ export function ClientImport({ part = { mode: 'page' } }: { part?: ImportPart } 
       }
       // Whatever went in before the stop is saved: show the lists again with it.
       void queryClient.invalidateQueries({ queryKey: queryKeys.clientImportMatches() });
-      void queryClient.invalidateQueries({ queryKey: queryKeys.people() });
+      void refreshClientLists(queryClient);
     },
     onSuccess: ({ res, sent }) => {
       const attempt = attemptRef.current;
@@ -402,19 +403,13 @@ export function ClientImport({ part = { mode: 'page' } }: { part?: ImportPart } 
       setResult(res);
       if (hasGalleryColumn && smugmugConnected) void linkGalleries(sent, res);
       void queryClient.invalidateQueries({ queryKey: queryKeys.clientImportBatches(tenant?.id) });
-      void queryClient.invalidateQueries({ queryKey: queryKeys.people() });
-      void queryClient.invalidateQueries({ queryKey: queryKeys.students() });
-      void queryClient.invalidateQueries({ queryKey: queryKeys.families() });
+      void refreshClientLists(queryClient);
       void queryClient.invalidateQueries({ queryKey: queryKeys.jobs() });
       void queryClient.invalidateQueries({ queryKey: queryKeys.jobPackages() });
       void queryClient.invalidateQueries({ queryKey: queryKeys.clientSources() });
       // New clients can be the likely match for imported payments.
       void queryClient.invalidateQueries({ queryKey: queryKeys.importMatches() });
       void queryClient.invalidateQueries({ queryKey: queryKeys.importedIncome() });
-      void queryClient.invalidateQueries({ queryKey: queryKeys.clientCameFrom() });
-      void queryClient.invalidateQueries({ queryKey: queryKeys.clientsSentBy() });
-      // The old payments' client list (names, emails, phones for "Is this…?" and the picker).
-      void queryClient.invalidateQueries({ queryKey: queryKeys.importedIncomeClients() });
     },
   });
 

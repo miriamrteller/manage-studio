@@ -33,7 +33,6 @@ const FamiliesPage = lazy(() => import("./pages/FamiliesPage"));
 const NotificationsPage = lazy(() => import("./pages/NotificationsPage"));
 const FamilyDetailPage = lazy(() => import("./pages/FamilyDetailPage"));
 const BillingPage = lazy(() => import("./pages/BillingPage"));
-const StripeSettingsPage = lazy(() => import("./pages/StripeSettingsPage"));
 const BundledPaymentsSettingsPage = lazy(() => import("./pages/BundledPaymentsSettingsPage"));
 const PaymentSettingsPage = lazy(() => import("./pages/PaymentSettingsPage"));
 const SetupOfferPage = lazy(() => import("./pages/SetupOfferPage"));
@@ -80,6 +79,7 @@ const ExpenseCategoriesPage = lazy(() => import("./pages/ExpenseCategoriesPage")
 const FinanceImportPage = lazy(() => import("./pages/FinanceImportPage"));
 const ClientImportPage = lazy(() => import("./pages/ClientImportPage"));
 const ImportPage = lazy(() => import("./pages/ImportPage"));
+const OldImportPageRedirect = lazy(() => import("./pages/OldImportPageRedirect"));
 const YourColumnsPage = lazy(() => import("./pages/YourColumnsPage"));
 const LeadsPage = lazy(() => import("./pages/LeadsPage"));
 const JobsPage = lazy(() => import("./pages/JobsPage"));
@@ -265,7 +265,9 @@ const router = createBrowserRouter([
           // People
           { path: "admin/people", element: <AdminRoute><StudentsPage /></AdminRoute> },
           { path: "admin/people/import", element: <AdminRoute><ClientImportPage /></AdminRoute> },
-          { path: "admin/settings/import", element: <AdminRoute><ImportPage /></AdminRoute> },
+          // The Import page, its own place (owner, 27 Dec 2026); the old address leads there, ?kind= kept.
+          { path: "admin/import", element: <AdminRoute><ImportPage /></AdminRoute> },
+          { path: "admin/settings/import", element: <OldImportPageRedirect /> },
           { path: "admin/settings/your-columns", element: <AdminRoute><YourColumnsPage /></AdminRoute> },
           { path: "admin/people/families", element: <AdminRoute><FamiliesPage /></AdminRoute> },
           // Notifications: send emails, delivery history, automatic class emails (a tab of People).
@@ -310,7 +312,7 @@ const router = createBrowserRouter([
           { path: "admin/settings/payments", element: <AdminRoute><PaymentSettingsPage /></AdminRoute> },
           { path: "admin/settings/invoicing", element: <AdminRoute><InvoicingSettingsPage /></AdminRoute> },
           { path: "admin/settings/bundled-payments", element: <AdminRoute><BundledPaymentsSettingsPage /></AdminRoute> },
-          { path: "admin/settings/stripe", element: <AdminRoute><StripeSettingsPage /></AdminRoute> },
+          { path: "admin/settings/stripe", element: <Navigate to="/admin/settings/payments" replace /> },
           // OAuth callbacks: these addresses are registered with Google and SmugMug. Never change them.
           { path: "admin/setup/integrations/google/callback", element: <GoogleCalendarCallbackPage /> },
           { path: "admin/setup/integrations/smugmug/callback", element: <SmugMugCallbackPage /> },

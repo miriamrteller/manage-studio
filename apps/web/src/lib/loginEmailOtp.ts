@@ -41,6 +41,8 @@ export interface AuthEmailWithoutCheck {
   language?: string | null;
   firstName?: string | null;
   lastName?: string | null;
+  /** The Auth email the page chose (lib/studioAuthEmail.ts), when it is a login key. */
+  authEmail?: string | null;
 }
 
 /**
@@ -61,6 +63,7 @@ export async function sendAuthEmailWithoutCheck(
       first_name: input.firstName ?? null,
       last_name: input.lastName ?? null,
       redirect_to: input.redirectTo,
+      auth_email: input.authEmail && input.authEmail !== input.email ? input.authEmail : null,
     },
   });
   const body = await parseFunctionInvokeBody(data, error);
@@ -73,10 +76,11 @@ export async function sendAuthEmailWithoutCheck(
 }
 
 /** Sign-in email (code + link) without the check; never makes a login. */
-export function sendLoginEmailWithoutCheck(email: string, options: LoginOtpOptions, emailRedirectTo: string) {
+export function sendLoginEmailWithoutCheck(email: string, options: LoginOtpOptions, emailRedirectTo: string, authEmail?: string) {
   return sendAuthEmailWithoutCheck({
     kind: 'sign_in',
     email,
+    authEmail: authEmail ?? null,
     redirectTo: emailRedirectTo,
     subdomain: options.data.subdomain ?? null,
     language: options.data.language ?? null,
