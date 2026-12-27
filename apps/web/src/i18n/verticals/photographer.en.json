@@ -351,5 +351,12 @@
   "notification_names": {
     "project_reminder": "Shoot reminder",
     "project_cancelled": "Shoot cancelled"
+  },
+  "assistant": {
+    "studio": {
+      "projects_none": "{{name}} has no shoots.",
+      "projects_of": "{{name}}'s shoots:",
+      "project": "Shoot"
+    }
   }
 }

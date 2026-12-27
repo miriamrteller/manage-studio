@@ -15,20 +15,36 @@
  * your records are not.
  */
 /** The lookups, in the order the AI is told about them. */
-export declare const STUDIO_LOOKUPS: readonly ["person_money", "who_owes", "income", "contact"];
+export declare const STUDIO_LOOKUPS: readonly ["person_money", "who_owes", "income", "contact", "class_register", "person_classes", "class_card", "next_booking", "booked", "missed", "person_projects", "quotes_waiting"];
 export type StudioLookupKind = (typeof STUDIO_LOOKUPS)[number];
 /** Lookups about one client: they need a "[person N]" from the question. */
 export declare const PERSON_LOOKUPS: ReadonlySet<StudioLookupKind>;
-export declare const LOOKUP_PERIODS: readonly ["this_month", "last_month"];
+/** Lookups about one class: they use the words that name it ("Tuesday ballet"). */
+export declare const CLASS_LOOKUPS: ReadonlySet<StudioLookupKind>;
+export declare const LOOKUP_PERIODS: readonly ["today", "tomorrow", "this_week", "next_week", "this_month", "last_month", "next_month"];
 export type LookupPeriod = (typeof LOOKUP_PERIODS)[number];
-/** What the AI chose. `person` is the number N of "[person N]", or null. */
+/**
+ * What the AI chose. `person` is the number N of "[person N]", or null. `about` is the words of
+ * the question that name a class ("Tuesday ballet"), "" when there are none; the app matches
+ * them to the studio's classes itself.
+ */
 export interface StudioLookup {
     kind: StudioLookupKind;
     person: number | null;
     period: LookupPeriod;
+    about?: string;
 }
 /** What each lookup is for, for the AI (English: it is told to understand any language). */
 export declare const LOOKUP_DESCRIPTIONS: Record<StudioLookupKind, string>;
+/** What the studio works with (Settings › Business), to offer only the lookups that fit it. */
+export interface LookupModes {
+    classes: boolean;
+    classCards: boolean;
+    appointments: boolean;
+    projects: boolean;
+}
+/** The lookups that fit this studio, in STUDIO_LOOKUPS order. Money lookups fit every studio. */
+export declare function lookupsFor(modes: LookupModes): StudioLookupKind[];
 export interface NamedPerson {
     id: string;
     name: string;
@@ -52,4 +68,25 @@ export interface RemovedNames {
  * chat, so "and her sister?" style follow-ups line up.
  */
 export declare function removeClientNames(question: string, people: readonly NamedPerson[], existing?: readonly PersonRef[]): RemovedNames;
+export interface NamedClass {
+    id: string;
+    name: string;
+    /** 0 Sunday … 6 Saturday, null when it has no weekly day. */
+    day_of_week: number | null;
+}
+/**
+ * The studio's classes that the words name ("Tuesday ballet", "בלט של יום שלישי"): every other
+ * word must match a word of the class name, and a weekday must be the class's day. No words, or
+ * nothing that fits: no classes (the app then lists them all to choose from). Same typo and
+ * Hebrew-prefix rules as names.
+ */
+export declare function matchClasses(about: string, classes: readonly NamedClass[]): string[];
+/**
+ * The studio calendar days (YYYY-MM-DD, both included) a period covers, in Israel time. Weeks
+ * run Sunday to Saturday, as the studio's diary shows them.
+ */
+export declare function lookupPeriodRange(period: LookupPeriod, now?: Date): {
+    startDate: string;
+    endDate: string;
+};
 //# sourceMappingURL=studioLookups.d.ts.map
