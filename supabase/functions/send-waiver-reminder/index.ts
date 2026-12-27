@@ -37,6 +37,7 @@ import { tenantBaseUrl } from "../_shared/tenant-url.ts";
 import { signWaiverToken } from "../_shared/waiver-token.ts";
 import { withMonitoring } from "../_shared/monitoring.ts";
 import { resolveEmailLanguage } from "../_shared/resolve-email-language.ts";
+import { copy } from "../_shared/email-dist/i18n/copy.js";
 import { personGetsReminders } from "../_shared/email-dist/personStatus.js";
 import { ownWordsVariables } from "../_shared/own-email-words.ts";
 
@@ -148,7 +149,7 @@ Deno.serve(withMonitoring("send-waiver-reminder", async (req) => {
       const recipientName = recipient?.name ?? eng.people?.name ?? "there";
       const isChild = !!recipient && recipient.personId !== eng.person_id;
       const className = isChild
-        ? classForChild(eng.offerings?.name ?? (language === "he" ? "השיעור" : "class"), eng.people?.name ?? null, language)
+        ? classForChild(eng.offerings?.name ?? copy(language, "waiver_reminder.class_fallback"), eng.people?.name ?? null, language)
         : eng.offerings?.name ?? "your class";
       const schoolName = eng.tenants?.name ?? "Studio";
 
@@ -185,7 +186,7 @@ Deno.serve(withMonitoring("send-waiver-reminder", async (req) => {
           results.kept_unsigned.push(eng.id);
           continue;
         }
-        const refundNote = language === "he" ? "לא נגבה שום תשלום." : "No payment was taken.";
+        const refundNote = copy(language, "waiver_reminder.no_payment");
 
         // Mark engagement cancelled
         await service

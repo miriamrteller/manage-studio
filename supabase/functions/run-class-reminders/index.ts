@@ -48,8 +48,10 @@ import { runTrialMorning, runTrialWaitlist, TRIAL_TENANT_COLUMNS, type TrialTena
 import { runEnrolReminders } from "../_shared/enrol-reminder-send.ts";
 import { studioDate } from "../_shared/email-dist/studioTime.js";
 import { classEmailGoesToPupil } from "../_shared/person-reminders.ts";
-import { pickText, type Language } from "../_shared/email-dist/i18n/languages.js";
+import { languageOf, pickText, type Language } from "../_shared/email-dist/i18n/languages.js";
+import { classEmailsNotSentText } from "../_shared/class-emails-not-sent.ts";
 import { ownWordsFor } from "../_shared/email-dist/emailTexts.js";
+import { RUNNING_CLASS_STATUSES } from "../_shared/email-dist/enrolmentStatuses.js";
 
 const MORNING = "class_reminder_morning";
 const NO_CLASS = "class_no_class_notice";
@@ -132,7 +134,8 @@ async function runTenant(
     .from("offerings")
     .select("id, name, day_of_week, start_time, end_time, location, seasons(start_date, end_date)")
     .eq("tenant_id", tenant.id)
-    .eq("status", "active");
+    // A full class still runs: its families get their reminders too (bug, 27 Dec 2026).
+    .in("status", [...RUNNING_CLASS_STATUSES]);
   if (offeringError) throw offeringError;
   const offerings: ReminderOffering[] = ((offeringRows ?? []) as Array<Record<string, unknown>>).map((o) => {
     const season = (Array.isArray(o.seasons) ? o.seasons[0] : o.seasons) as
@@ -372,9 +375,8 @@ async function runTenant(
 async function alertStudio(tenant: TenantRow, failed: number): Promise<void> {
   try {
     const sender = resolveTenantSender(tenant as unknown as TenantSenderInput);
-    const subject = `NOT SENT: ${failed} automatic class email${failed === 1 ? "" : "s"} today`;
-    const body = `${failed} automatic class email${failed === 1 ? "" : "s"} (reminders, trial or enrol emails) could not be sent this morning. ` +
-      "See Notifications in OpalSwift for who did not get one, and contact them yourself if needed.";
+    const language = languageOf(tenant.language_default, "he");
+    const { subject, body } = classEmailsNotSentText(language, failed);
     await sendRenderedEmail({
       to: sender.replyTo,
       from: sender.from,
@@ -382,7 +384,7 @@ async function alertStudio(tenant: TenantRow, failed: number): Promise<void> {
       subject,
       renderInput: {
         templateName: EMAIL_TEMPLATE_NAMES.ADMIN_ANNOUNCEMENT,
-        language: "en",
+        language,
         schoolName: tenant.name,
         tenantColors: {
           primary_color: tenant.primary_color ?? undefined,

@@ -7,6 +7,7 @@ yarn.lock
 dist/
 dist-demo/
 dist-demo-ballet/
+dist-demo-appointments/
 build/
 *.tsbuildinfo
 .next/
@@ -67,3 +68,6 @@ apps/web/wrangler.dev.generated.json
 apps/marketing/public/blog/
 apps/marketing/public/en/
 db-types.patch
+
+# "Try it" example studios, built at deploy (scripts/build-try.mjs)
+apps/marketing/public/try/

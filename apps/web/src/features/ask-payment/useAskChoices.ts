@@ -6,6 +6,7 @@ import { useOwed } from '@/features/finance-admin/hooks/useOwed';
 import { useStudioOfferings } from '@/features/finance/hooks/usePayableItems';
 import type { JobPaymentRequestStatus } from '@shared/jobPayments';
 import { queryKeys } from '@/lib/queryKeys';
+import { PERSON_PHONE_SELECT, personPhoneFromRow, type PersonPhoneRow } from '@/lib/personPhone';
 import { askChoices, type AskProject } from './askChoices';
 
 interface ClientRow {
@@ -15,8 +16,8 @@ interface ClientRow {
 
 /** The client's phone (for WhatsApp) and their projects that still have something to ask for. */
 async function loadClient(tenantId: string, personId: string): Promise<ClientRow> {
-  const [{ data: person }, { data: jobs, error: jobError }] = await Promise.all([
-    supabase.from('people').select('phone').eq('id', personId).eq('tenant_id', tenantId).maybeSingle(),
+  const [{ data: person, error: personError }, { data: jobs, error: jobError }] = await Promise.all([
+    supabase.from('people').select(PERSON_PHONE_SELECT).eq('id', personId).eq('tenant_id', tenantId).maybeSingle(),
     supabase
       .from('job_details')
       .select('engagement_id, job_status, engagements!inner(person_id, status, offerings(name, price_minor))')
@@ -24,6 +25,7 @@ async function loadClient(tenantId: string, personId: string): Promise<ClientRow
       .eq('engagements.person_id', personId)
       .neq('job_status', 'cancelled'),
   ]);
+  if (personError) throw personError;
   if (jobError) throw jobError;
   const rows = ((jobs ?? []) as unknown as Array<{
     engagement_id: string;
@@ -36,7 +38,7 @@ async function loadClient(tenantId: string, personId: string): Promise<ClientRow
   if (requestError) throw requestError;
   const list = (requests ?? []) as Array<{ engagement_id: string; amount_minor: number; status: JobPaymentRequestStatus }>;
   return {
-    phone: (person as { phone?: string | null } | null)?.phone ?? null,
+    phone: personPhoneFromRow(person as PersonPhoneRow | null),
     projects: rows.map((j) => ({
       engagementId: j.engagement_id,
       packageName: j.engagements?.offerings?.name ?? null,

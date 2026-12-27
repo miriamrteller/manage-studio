@@ -7,6 +7,7 @@ import { PrivacyNotice } from '@/components/PrivacyNotice';
 import { Button } from '@/components/ui/button';
 import { PoweredByOpalSwift } from '@/components/PoweredByOpalSwift';
 import { useCaptcha } from '@/components/captcha/useCaptcha';
+import { CheckUnavailableNotice } from '@/components/captcha/CheckUnavailableNotice';
 import { useTenant } from '@/hooks/useTenant';
 import { useFillWhenEmpty, useSignedInPrefill } from '@/hooks/useSignedInPrefill';
 import { CONSENT_WORDING_VERSION, MARKETING_KINDS, consentWording, type ConsentState } from '@/legal/consents';
@@ -143,7 +144,7 @@ export function InquiryForm({
       setStatus('answers');
       return;
     }
-    if (!captcha.ready) {
+    if (!captcha.ready && !captcha.unavailable) {
       setStatus('captcha');
       return;
     }
@@ -159,6 +160,7 @@ export function InquiryForm({
           src,
           campaign,
           captchaToken: captcha.token,
+          checkUnavailable: captcha.unavailable,
           answers: questions.length > 0 ? pickAnswers(answers, questions.map((q) => q.key)) : null,
           formSlug: namedForm?.slug ?? null,
           packageId: aboutPackage?.id ?? null,
@@ -412,6 +414,7 @@ export function InquiryForm({
         <PrivacyNotice purpose="enquiry" />
 
         {captcha.widget}
+        {captcha.unavailable && <CheckUnavailableNotice />}
 
         <Button type="submit" variant="primary" disabled={status === 'sending'}>
           {status === 'sending' ? t('common.loading') : words('submit', t('pages.crm.inquire.submit'))}

@@ -9,6 +9,7 @@ import { supabase } from '@/lib/supabase';
 import { useIsReleased } from '@/features/whats-new/useEarlyFeatures';
 import { PaymentsLogService } from '@/features/finance-admin/services/paymentsLogService';
 import { getJerusalemMonthRange, getJerusalemPreviousMonthRange } from '@/features/finance-admin/lib/periods';
+import { PERSON_PHONE_SELECT, personPhoneFromRow, type PersonPhoneRow } from '@/lib/personPhone';
 
 export const ASK_ABOUT_STUDIO_RELEASE = 'ask_about_your_studio';
 
@@ -98,11 +99,13 @@ export function usePeopleBasics(ids: readonly string[]) {
     queryFn: async (): Promise<PersonBasics[]> => {
       const { data, error } = await supabase
         .from('people')
-        .select('id, name, email, phone')
+        .select(`id, name, email, ${PERSON_PHONE_SELECT}`)
         .eq('tenant_id', tenant!.id)
         .in('id', [...ids]);
       if (error) throw error;
-      const rows = (data ?? []) as PersonBasics[];
+      const rows = ((data ?? []) as unknown as Array<PersonPhoneRow & Omit<PersonBasics, 'phone'>>).map(
+        (p): PersonBasics => ({ id: p.id, name: p.name, email: p.email, phone: personPhoneFromRow(p) }),
+      );
       // In the order the names were matched.
       return ids.map((id) => rows.find((r) => r.id === id)).filter((r): r is PersonBasics => !!r);
     },

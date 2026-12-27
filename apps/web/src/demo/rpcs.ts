@@ -4,6 +4,7 @@
  * same arguments, same return shapes, same main validation errors.
  */
 import { DemoRpcError, type DemoContext, type RpcHandler, type Row } from './fakeSupabase';
+import { demoFeatures, type FeatureTenant } from './features';
 import { TENANT_ID } from './seed';
 import { currencyOf } from '@shared/currency';
 import { studioDate } from '@shared/studioTime';
@@ -170,7 +171,7 @@ function financeSummary(ctx: DemoContext, start: string, end: string): Row {
 export const baseRpcs: Record<string, RpcHandler> = {
   get_tenant_config_by_subdomain: (_args, ctx) => tenantConfigRow(ctx),
 
-  get_tenant_features: (_args, ctx) => (rows(ctx, 'tenants')[0]?.enabled_features as string[]) ?? [],
+  get_tenant_features: (_args, ctx) => demoFeatures((rows(ctx, 'tenants')[0] ?? {}) as FeatureTenant),
 
   /** Legal pages (/legal/:doc): the studio's legal details. */
   get_tenant_legal_profile: (args, ctx) => {
@@ -240,7 +241,16 @@ export const baseRpcs: Record<string, RpcHandler> = {
 
   get_my_profile: (_args, ctx) => {
     if (!ctx.user) return [];
-    return rows(ctx, 'user_profiles').filter((p) => p.id === ctx.user?.id);
+    // Like the real RPC: the profile row plus the name on the person's own people record.
+    return rows(ctx, 'user_profiles')
+      .filter((p) => p.id === ctx.user?.id)
+      .map((p) => {
+        const person =
+          rows(ctx, 'people').find((x) => x.user_profile_id === p.id) ??
+          rows(ctx, 'people').find((x) => x.id === p.person_id);
+        const name = typeof person?.name === 'string' ? person.name.trim() : '';
+        return { ...p, full_name: name || null };
+      });
   },
 
   get_my_last_signer_details: (_args, ctx) => {
@@ -271,7 +281,7 @@ export const baseRpcs: Record<string, RpcHandler> = {
       .map((o) => ({ ...o, tenant_subdomain: tenant.subdomain, waiver_required: o.waiver_required ?? false }));
   },
 
-  /** Like the SQL: appointment packages, only when online booking is switched on. */
+  /** Like the SQL (20261222085500_package_quote_request.sql): public appointment packages, only when online booking is on. */
   get_bookable_offerings_by_subdomain: (args, ctx) => {
     const sub = String(args.p_subdomain ?? '').trim();
     if (!sub) throw new DemoRpcError('p_subdomain is required');
@@ -280,15 +290,22 @@ export const baseRpcs: Record<string, RpcHandler> = {
     const settings = rows(ctx, 'tenant_scheduling_settings').find((s) => s.tenant_id === tenant.id);
     if (settings?.is_booking_enabled !== true) return [];
     return rows(ctx, 'offerings')
-      .filter((o) => o.tenant_id === tenant.id && o.offering_type === 'appointment' && o.status === 'active')
-      .map((o) => ({
-        id: o.id,
-        name: o.name,
-        duration_mins: o.duration_mins ?? settings.slot_duration_mins ?? null,
-        price_minor: o.price_minor,
-        currency: o.currency,
-        location: o.location ?? null,
-      }));
+      .filter((o) => o.tenant_id === tenant.id && o.offering_type === 'appointment' && o.status === 'active' && o.is_public === true)
+      .map((o) => {
+        const priceDisplay = String(o.price_display ?? 'show');
+        return {
+          id: o.id,
+          name: o.name,
+          duration_mins: o.duration_mins ?? settings.slot_duration_mins ?? null,
+          // "Price on request" never sends the price to the public page.
+          price_minor: priceDisplay === 'on_request' ? null : o.price_minor,
+          currency: o.currency,
+          location: o.location ?? null,
+          online_booking: (o.online_booking ?? true) !== false && priceDisplay !== 'on_request',
+          price_display: priceDisplay,
+          quote_request: o.quote_request ?? null,
+        };
+      });
   },
 
   get_finance_summary: (args, ctx) => {

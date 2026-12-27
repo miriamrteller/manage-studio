@@ -126,7 +126,7 @@ export function AutoEmailDialog({
   const setEvent = (event: AutoEmailEvent) => {
     const allowed = AUTO_EMAIL_EVENT_RULES[event].directions;
     const direction = allowed.includes(draft.direction) ? draft.direction : allowed[0];
-    const fits = offeringsForEvent(event, offerings.data ?? []).some((o) => o.id === draft.offering_id);
+    const fits = offeringsForEvent(event, offerings.data ?? [], draft.offering_id).some((o) => o.id === draft.offering_id);
     update({ event, direction, days: direction === 'on' ? 0 : Math.max(1, draft.days), offering_id: fits ? draft.offering_id : null });
   };
 
@@ -209,7 +209,7 @@ export function AutoEmailDialog({
   };
 
   const rules = AUTO_EMAIL_EVENT_RULES[draft.event];
-  const forChoices = offeringsForEvent(draft.event, offerings.data ?? []);
+  const forChoices = offeringsForEvent(draft.event, offerings.data ?? [], draft.offering_id);
   const eventHint =
     draft.event === 'birthday' ? t('auto_emails.birthday_hint') : draft.event === 'last_visit' ? t('auto_emails.last_visit_hint') : t('auto_emails.event_hint');
   const busy = saving || testing;
@@ -293,7 +293,7 @@ export function AutoEmailDialog({
               label={t('auto_emails.for')}
               value={draft.offering_id ?? ''}
               onChange={(e) => update({ offering_id: e.target.value || null })}
-              options={[{ value: '', label: t('auto_emails.for_all') }, ...forChoices.map((o) => ({ value: o.id, label: o.name }))]}
+              options={[{ value: '', label: t('auto_emails.for_all') }, ...forChoices.map((o) => ({ value: o.id, label: o.cancelled ? t('auto_emails.for_cancelled', { name: o.name }) : o.name }))]}
             />
             <p className="text-xs text-muted-foreground">{t('auto_emails.for_hint')}</p>
           </div>

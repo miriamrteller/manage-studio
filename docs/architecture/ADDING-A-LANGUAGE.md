@@ -43,7 +43,11 @@ choice (`parseLiveLanguage`). Never write `language === 'he'` or `'en' | 'he'`:
    `_one`, `_few`, `_many`, `_other`; French and Spanish have `_many` for
    very large numbers. `language-files.test.ts` lists what is missing.
 5. **Database.** Before the language can be saved for a studio, a person or an
-   email, the database must accept its code (see below).
+   email, the database must accept its code. Add it, in a new migration, to
+   `public.is_language()` (and to `public.is_legal_language()` only once a
+   lawyer has approved its legal documents). Every language column and function
+   calls these two; `sql-languages-one-list.test.ts` checks they match
+   `LANGUAGES` and that no migration writes the codes by hand.
 6. **Check it.** A native speaker reads prices, payments, sign-up and every
    email before it goes live. Machine translation alone is not enough there.
 7. **Show it.** Today the language switch is a Hebrew/English toggle. A third
@@ -70,12 +74,6 @@ approves a translation. Only then set `legalApproved: true`, mark the new files
 - **Screens.** `two-languages-baseline.json` lists each file that still
   compares with `'he'`, lists `'en' | 'he'`, swaps the two (`otherLanguage`) or
   reads a `_he` column. Lower a file's number when you fix it.
-- **Database checks.** These columns accept only `he` and `en`:
-  `tenants.language_default`, `user_profiles.language`, `people.language`,
-  `leads.language`, `tenant_email_customizations.language`, `consent_templates.language`,
-  `tenant_legal_documents.language`, `legal_acceptances.language` and
-  `studio_feedback.idea_language`, plus the checks in the sign-up,
-  provisioning and legal pack functions.
 - **Text studios write in both languages.** Lead forms (`title_he`,
   `intro_he`), skins (`name_he`, `hint_he`), expense categories, print
   products, the lead thank-you email (`subject_he`, `body_he`) and class

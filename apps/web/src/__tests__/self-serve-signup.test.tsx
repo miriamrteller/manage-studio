@@ -23,6 +23,9 @@ const h = vi.hoisted(() => ({
   devSite: true,
 }));
 
+// Sign-up is open in code since the opening (SELF_SERVE_SIGNUP_OPEN); these tests cover the
+// settings that still switch it on and off on their own.
+vi.mock('@shared/platformPlan', async (orig) => ({ ...(await orig<typeof import('@shared/platformPlan')>()), SELF_SERVE_SIGNUP_OPEN: false }));
 vi.mock('@/lib/devStudioPicker', async (importOriginal) => ({
   ...(await importOriginal<typeof import('@/lib/devStudioPicker')>()),
   isDevSite: () => h.devSite,
@@ -46,10 +49,10 @@ vi.mock('@/lib/supabase', () => ({
 import i18n from '@/i18n/i18n';
 import CreateStudioPage from '@/pages/CreateStudioPage';
 
-function setLocation(hostname: string) {
+function setLocation(hostname: string, search = '') {
   Object.defineProperty(window, 'location', {
     configurable: true,
-    value: { ...window.location, hostname, origin: `https://${hostname}`, search: '', hash: '', assign: h.assign },
+    value: { ...window.location, hostname, origin: `https://${hostname}`, search, hash: '', assign: h.assign },
   });
 }
 
@@ -120,6 +123,19 @@ describe('self-serve signup: start', () => {
     vi.stubEnv('VITE_ENABLE_SELF_SERVE_SIGNUP', 'false');
     renderPage();
     expect(screen.getByText('login page')).toBeInTheDocument();
+  });
+
+  it('while it is off, the private link opens the page and its email link comes back to it', async () => {
+    vi.stubEnv('VITE_ENABLE_SELF_SERVE_SIGNUP', 'false');
+    setLocation('app.opalswift.com', '?private=1');
+    renderPage();
+    expect(screen.getByRole('heading', { name: 'Create your studio' })).toBeInTheDocument();
+    fireEvent.change(screen.getByLabelText('First name'), { target: { value: 'Dana' } });
+    fireEvent.change(screen.getByLabelText('Email'), { target: { value: 'owner+test1@yoga.test' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Email me a link' }));
+    await screen.findByRole('heading', { name: 'Check your email' });
+    expect(h.signInWithOtp.mock.calls[0][0].options.emailRedirectTo).toBe('https://app.opalswift.com/create-studio?private=1');
+    window.sessionStorage.clear();
   });
 
   it('is only on the platform host, never on a studio host', () => {
@@ -242,7 +258,7 @@ describe('self-serve signup: wizard', () => {
     next();
     next();
     fireEvent.change(screen.getByLabelText('Web address'), { target: { value: 'billing' } });
-    expect(await screen.findByText('This address is already taken.')).toBeInTheDocument();
+    expect(await screen.findByText("This address isn't available. Please try another one.")).toBeInTheDocument();
     expect(h.rpc).toHaveBeenCalledWith('check_subdomain_available', { p_subdomain: 'billing' });
     expect(screen.getByRole('button', { name: 'Next' })).toBeDisabled();
   });
@@ -253,7 +269,7 @@ describe('self-serve signup: wizard', () => {
     await fillWizard();
     fireEvent.click(screen.getByRole('checkbox'));
     fireEvent.click(screen.getByRole('button', { name: 'Create studio' }));
-    expect(await screen.findByRole('alert')).toHaveTextContent('This account already has a studio');
+    expect(await screen.findByRole('alert')).toHaveTextContent("We can't set up a studio with this email address");
   });
 
   it('an unconfirmed email is refused in plain words', async () => {

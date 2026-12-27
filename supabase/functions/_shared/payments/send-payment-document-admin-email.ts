@@ -233,24 +233,44 @@ export function renderAdminDocumentEmail(input: AdminDocumentEmailInput): { subj
     client: escapeHtml(input.clientName),
     what: escapeHtml(input.what),
   };
-  const intro = input.clientName && input.what
-    ? t(`${k}.intro_client_what`, vars)
-    : input.clientName
-    ? t(`${k}.intro_client`, vars)
-    : input.what
-    ? t(`${k}.intro_what`, vars)
-    : t(`${k}.intro`, vars);
+  const intro = paymentIntro(t, vars);
   const number = t(`${k}.number_${input.docWord}`, { number: escapeHtml(input.docNumber) });
-  const color = /^#[0-9a-fA-F]{3,8}$/.test(input.buttonColor) ? input.buttonColor : "#76335a";
-  const html = `
-    <div dir="${directionOf(input.language)}" lang="${input.language}" style="font-family: Arial, Helvetica, sans-serif; font-size: 15px; line-height: 1.5; color: #1f2937;">
-      <p>${intro}</p>
-      <p>${number}</p>
-      <p style="margin: 24px 0;"><a href="${escapeHtml(input.paymentUrl)}" style="background: ${color}; color: #ffffff; text-decoration: none; padding: 12px 20px; border-radius: 8px; display: inline-block; font-weight: bold;">${t(`${k}.see_payment`)}</a></p>
-      ${input.docUrl ? `<p><a href="${escapeHtml(input.docUrl)}">${t(`${k}.open_${input.docWord}`)}</a></p>` : ""}
+  const html = studioEmailHtml({
+    language: input.language,
+    paragraphs: [intro, number],
+    button: { label: t(`${k}.see_payment`), url: input.paymentUrl, color: input.buttonColor },
+    after: input.docUrl ? `<p><a href="${escapeHtml(input.docUrl)}">${t(`${k}.open_${input.docWord}`)}</a></p>` : "",
+  });
+  return { subject, html };
+}
+
+/**
+ * The look of every short studio email about a payment: paragraphs (already escaped), one
+ * button to the payment in OpalSwift, then anything after it.
+ */
+export function studioEmailHtml(i: {
+  language: Language;
+  paragraphs: string[];
+  button: { label: string; url: string; color: string };
+  after?: string;
+}): string {
+  const color = /^#[0-9a-fA-F]{3,8}$/.test(i.button.color) ? i.button.color : "#76335a";
+  return `
+    <div dir="${directionOf(i.language)}" lang="${i.language}" style="font-family: Arial, Helvetica, sans-serif; font-size: 15px; line-height: 1.5; color: #1f2937;">
+      ${i.paragraphs.map((p) => `<p>${p}</p>`).join("\n      ")}
+      <p style="margin: 24px 0;"><a href="${escapeHtml(i.button.url)}" style="background: ${color}; color: #ffffff; text-decoration: none; padding: 12px 20px; border-radius: 8px; display: inline-block; font-weight: bold;">${i.button.label}</a></p>
+      ${i.after ?? ""}
     </div>
   `;
-  return { subject, html };
+}
+
+/** The studio's opening line: who paid, how much, what for (values already escaped). */
+export function paymentIntro(t: (key: string, vars?: Record<string, string>) => string, v: { amount: string; client: string; what: string }): string {
+  const k = "payment_document_admin";
+  if (v.client && v.what) return t(`${k}.intro_client_what`, v);
+  if (v.client) return t(`${k}.intro_client`, v);
+  if (v.what) return t(`${k}.intro_what`, v);
+  return t(`${k}.intro`, v);
 }
 
 function escapeHtml(value: string): string {

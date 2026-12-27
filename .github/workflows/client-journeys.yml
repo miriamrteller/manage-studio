@@ -1,0 +1,97 @@
+# Client journeys: opens the live and dev websites as a client would, on a
+# phone, in English and Hebrew, and reports what each screen showed
+# (apps/web/e2e/journeys/client-journeys.spec.ts).
+#
+# LIVE is look-only: pages are opened, never filled in or submitted, and no
+# button is pressed. DEV may sign in with the seeded .test logins. Nothing
+# here pays: payment journeys stop at the card page.
+#
+# The report is in the job summary and in the run's annotations (readable
+# through the checks API), with no personal data: contact details are masked.
+name: Client journeys
+
+# Only when someone starts it. Never on push or pull request: every page opened counts
+# towards Cloudflare's daily request limit, shared by live and dev (24 Dec 2026 outage).
+on:
+  workflow_dispatch:
+    inputs:
+      live_studios:
+        description: Live studios to look at (comma-separated subdomains). Empty = dev only.
+        default: ""
+      max_pages:
+        description: Most pages the whole run may open (hard cap)
+        default: "300"
+      only:
+        description: Run only the tests whose name has this word (e.g. "money" for the payment journeys). Empty = all.
+        default: ""
+
+permissions:
+  contents: read
+
+concurrency:
+  group: client-journeys-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  DEV_WORKER: opalswift-app-dev
+  DEFAULT_DEV_STUDIOS: creativeballet,lensstudio,velvetbeauty,artclass
+
+jobs:
+  walk:
+    runs-on: ubuntu-24.04  # Playwright 1.59 cannot install browsers on ubuntu-latest (26.04)
+    timeout-minutes: 30
+    environment: development
+    steps:
+      - name: Find the dev address
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_DEV_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          set -uo pipefail
+          if [ -z "$CLOUDFLARE_API_TOKEN" ]; then echo "::notice::No dev token, so only live is walked."; exit 0; fi
+          sub=$(curl -sS -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" \
+            "https://api.cloudflare.com/client/v4/accounts/$CLOUDFLARE_ACCOUNT_ID/workers/subdomain" | jq -r '.result.subdomain // ""')
+          if [[ "$sub" =~ ^[a-z0-9-]+$ ]]; then echo "DEV_HOST=$DEV_WORKER.$sub.workers.dev" >> "$GITHUB_ENV"; else echo "::warning::Could not find the dev address."; fi
+
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: "pnpm"
+      - run: pnpm install --frozen-lockfile
+      - name: Install the phone browser
+        run: pnpm --filter web exec playwright install --with-deps chromium
+
+      - name: Walk the journeys
+        env:
+          JOURNEY_LIVE_STUDIOS: ${{ inputs.live_studios }}
+          JOURNEY_MAX_PAGES: ${{ inputs.max_pages || '300' }}
+          JOURNEY_DEV_STUDIOS: ${{ vars.DEV_STUDIOS || env.DEFAULT_DEV_STUDIOS }}
+          # The shared password of the seeded dev .test logins (supabase/seed.sql); dev only.
+          JOURNEY_DEV_PASSWORD: devPassword123
+          JOURNEY_OUT: ${{ github.workspace }}/journeys
+          # Dev database address and its public key, for the money journeys' made-up clients.
+          DEV_SUPABASE_URL: ${{ vars.VITE_SUPABASE_URL }}
+          DEV_SUPABASE_KEY: ${{ vars.VITE_SUPABASE_PUBLISHABLE_KEY }}
+          JOURNEY_ONLY: ${{ inputs.only }}
+        run: |
+          case "$DEV_SUPABASE_URL" in *acmujrhavgbamdilzuew*|"") ;; *) echo "::error::VITE_SUPABASE_URL is not the dev project."; exit 1 ;; esac
+          if [ -n "$JOURNEY_ONLY" ]; then
+            pnpm --filter web exec playwright test -c playwright.journeys.config.ts --grep "$JOURNEY_ONLY" || true
+          else
+            pnpm --filter web exec playwright test -c playwright.journeys.config.ts || true
+          fi
+      # GitHub keeps 50 annotations a job, 10 notices a step, 4096 characters each.
+      - name: Report (1)
+        if: always()
+        run: node scripts/ci/journey-report.mjs journeys/results.jsonl 1 4
+      - name: Report (2)
+        if: always()
+        run: node scripts/ci/journey-report.mjs journeys/results.jsonl 2 4
+      - name: Report (3)
+        if: always()
+        run: node scripts/ci/journey-report.mjs journeys/results.jsonl 3 4
+      - name: Report (4)
+        if: always()
+        run: node scripts/ci/journey-report.mjs journeys/results.jsonl 4 4

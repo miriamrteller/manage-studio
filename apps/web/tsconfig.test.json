@@ -14,7 +14,8 @@
       "https://esm.sh/@supabase/supabase-js@*": ["./src/test/deno-specifiers/supabase-js.d.ts"],
       "npm:zod@*": ["./src/test/deno-specifiers/zod.d.ts"],
       "npm:@hebcal/core@*": ["./src/test/deno-specifiers/hebcal-core.d.ts"],
-      "https://esm.sh/stripe@*": ["./src/test/deno-specifiers/stripe.d.ts"]
+      "https://esm.sh/stripe@*": ["./src/test/deno-specifiers/stripe.d.ts"],
+      "npm:stripe@*": ["./src/test/deno-specifiers/stripe.d.ts"]
     }
   },
   "include": ["src", "worker", "src/test/deno-globals.d.ts"],

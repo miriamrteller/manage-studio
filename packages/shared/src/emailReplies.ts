@@ -24,6 +24,8 @@ export const EMAIL_REPLY_RELEASE_ID = 'email_reply_screenshots';
 
 export const REPLY_ADDRESS_PREFIX = 'reply-';
 export const PAYMENTS_ADDRESS_PREFIX = 'payments-';
+/** A studio's private address for its invoicing service's copy of every receipt (receiptCopies.ts). */
+export const RECEIPTS_ADDRESS_PREFIX = 'receipts-';
 
 /** 24 characters of base32 (a-z, 2-7): 120 random bits, can't be guessed. */
 export const REPLY_TOKEN_PATTERN = /^[a-z2-7]{24}$/;
@@ -46,7 +48,8 @@ export function paymentsAddress(subdomain: string, domain: string): string {
 
 export type InboundAddress =
   | { kind: 'reply'; token: string }
-  | { kind: 'payments'; subdomain: string };
+  | { kind: 'payments'; subdomain: string }
+  | { kind: 'receipts'; token: string };
 
 /** Pure: what an inbound address is for, or null when it is neither kind. */
 export function parseInboundAddress(to: string | null | undefined): InboundAddress | null {
@@ -54,6 +57,10 @@ export function parseInboundAddress(to: string | null | undefined): InboundAddre
   if (local.startsWith(REPLY_ADDRESS_PREFIX)) {
     const token = local.slice(REPLY_ADDRESS_PREFIX.length);
     return REPLY_TOKEN_PATTERN.test(token) ? { kind: 'reply', token } : null;
+  }
+  if (local.startsWith(RECEIPTS_ADDRESS_PREFIX)) {
+    const token = local.slice(RECEIPTS_ADDRESS_PREFIX.length);
+    return REPLY_TOKEN_PATTERN.test(token) ? { kind: 'receipts', token } : null;
   }
   if (local.startsWith(PAYMENTS_ADDRESS_PREFIX)) {
     const subdomain = local.slice(PAYMENTS_ADDRESS_PREFIX.length);

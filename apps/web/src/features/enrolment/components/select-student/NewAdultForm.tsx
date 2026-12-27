@@ -233,10 +233,11 @@ export function NewAdultForm({
           type="submit"
           variant="primary"
           className="flex-1"
+          // The email is being checked: show it is busy, so the client knows why Next waits.
+          isLoading={adultEmailChecking}
           disabled={
             isSubmitting ||
             showAdultExistingPrompt ||
-            adultEmailChecking ||
             adultDobBlocked
           }
         >

@@ -19,6 +19,9 @@ export const DEMO_INVOICE_HOST = 'https://invoices.lumen-light.demo';
 export const DEMO_CONTRACT_HOST = 'https://contracts.lumen-light.demo';
 
 /** Where the demo opens, and where the demo bar's view switch lands. */
+/** Which example studio this is (VITE_DEMO_STUDIO; the tour in tour/tours.ts goes by it). */
+export const DEMO_STUDIO_ID = 'photographer';
+
 export const DEMO_HOME = { admin: '#/admin/projects', client: '#/dashboard' } as const;
 
 /** Labels for the demo bar's view switch. */
@@ -233,7 +236,11 @@ export function buildSeed(): Tables {
       'finance:expenses.basic',
       'comms:reminders.email',
       'ui:theme.photographer',
+      // Ask OpalSwift, with example answers and no AI (demo/assistant.ts).
+      'platform:assistant.help',
     ],
+    // Questions about the studio's records are on, so its example answers show them.
+    assistant_studio_data: true,
     created_at: at(-200),
   };
 

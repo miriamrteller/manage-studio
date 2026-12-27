@@ -30,8 +30,9 @@ const SIGNER = {
   confirmed_wording: 'These details are correct',
 };
 
-describe('ballet demo: enrol, sign, pay at the studio', () => {
-  it('creates a pending_payment place with a billing account and returns the offline charge', async () => {
+describe('ballet demo: enrol, sign, pay', () => {
+  // Owner, 27 Dec 2026: the visitor pays in the example, with the app's own pretend card page.
+  it('creates a pending_payment place with a billing account and returns the pretend card charge', async () => {
     const { c, tables } = client();
     const tamar = person(tables, 'Tamar Levi');
     const { data, error } = await c.functions.invoke('prepare-enrolment-checkout', {
@@ -41,7 +42,7 @@ describe('ballet demo: enrol, sign, pay at the studio', () => {
     // Unsigned: payment is still offered straight away (an unsigned form never blocks payment).
     const res = data as { context: Row; charge: Row | null; blockReason?: string };
     expect(res.blockReason).toBeUndefined();
-    expect(res.charge?.paymentProvider).toBe('offline');
+    expect(res.charge?.paymentProvider).toBe('mock');
     const eng = latest(tables);
     expect(eng).toMatchObject({ person_id: tamar.id, offering_id: CLASS.grade2Sun, status: 'pending_payment' });
     expect(eng.billing_account_id).toBeTruthy();
@@ -55,7 +56,29 @@ describe('ballet demo: enrol, sign, pay at the studio', () => {
     const pay = await c.functions.invoke('prepare-enrolment-checkout', {
       body: { phase: 'pay', mode: 'existing_engagement', engagement_id: eng.id },
     });
-    expect((pay.data as { charge: Row }).charge.paymentProvider).toBe('offline');
+    expect((pay.data as { charge: Row }).charge.paymentProvider).toBe('mock');
+  });
+
+  it('the pretend card pays the place: a card payment, and the place is no longer waiting for payment', async () => {
+    const { c, tables } = client();
+    const tamar = person(tables, 'Tamar Levi');
+    await c.functions.invoke('prepare-enrolment-checkout', {
+      body: { phase: 'pay', mode: 'create_engagement', person_id: tamar.id, offering_id: CLASS.grade2Sun, season_id: SEASON_ID },
+    });
+    const eng = latest(tables);
+    const declined = await c.functions.invoke('confirm-mock-payment', {
+      body: { engagement_id: eng.id, mock_card_number: '4580000000000000' },
+    });
+    expect(declined.error).not.toBeNull();
+    expect(eng.status).toBe('pending_payment');
+
+    const { data, error } = await c.functions.invoke('confirm-mock-payment', {
+      body: { engagement_id: eng.id, mock_card_number: '4580458045804580' },
+    });
+    expect(error).toBeNull();
+    expect(data).toEqual({ confirmed: true });
+    expect(eng.status).not.toBe('pending_payment');
+    expect(tables.payments.find((p) => p.engagement_id === eng.id)).toMatchObject({ payment_method: 'card', status: 'succeeded' });
   });
 
   it('refuses a duplicate enrolment and an out-of-range age for a parent', async () => {

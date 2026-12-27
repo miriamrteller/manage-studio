@@ -15,6 +15,8 @@ import { resolve } from 'node:path';
 import { EnrolmentPaymentSuccess } from '../features/enrolment/components/EnrolmentPaymentSuccess';
 import { PaymentNotThrough, PaymentSuccessful } from '../features/card-payments/PaymentSuccessful';
 import { paidFacts } from '../features/enrolment/lib/paidFacts';
+import { StepConfirmation } from '../features/enrolment/components/StepConfirmation';
+import type { Engagement } from '@shared/schemas';
 
 vi.mock('@/features/scheduling/components/AddToCalendarActions', () => ({ AddToCalendarActions: () => null }));
 vi.mock('react-i18next', () => ({
@@ -81,6 +83,19 @@ describe('payment successful after a card payment', () => {
     expect(screen.getByRole('button', { name: 'Try again' })).toBeTruthy();
     expect(screen.queryByText('payment_successful.title')).toBeNull();
     expect(screen.queryByText('✓')).toBeNull();
+  });
+
+  it('signed-in sign-up, paid by card: the last step keeps its confirmation and shows the payment', () => {
+    const enrolment = { status: 'active', offering_id: 'o1', created_at: '2026-12-24T20:27:05Z' } as Engagement;
+    render(<StepConfirmation enrolment={enrolment} className="Ballet" paid={{ amountMinor: 12000, currency: 'ILS' }} onClose={close} />);
+    expect(screen.getByRole('heading', { name: 'payment_successful.title' })).toBeTruthy();
+    expect(screen.getByText('₪120')).toBeTruthy();
+    expect(screen.getByText('pages.enrolment.confirmation_title')).toBeTruthy();
+    cleanup();
+    // Nothing charged here (paid at the studio, free): no payment claim.
+    render(<StepConfirmation enrolment={enrolment} className="Ballet" onClose={close} />);
+    expect(screen.queryByText('payment_successful.title')).toBeNull();
+    expect(screen.getByText('pages.enrolment.confirmation_title')).toBeTruthy();
   });
 
   it('the words, in English and Hebrew', () => {

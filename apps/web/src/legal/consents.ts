@@ -1,5 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/lib/supabase';
+import { useAuthSession } from '@/hooks/useAuth';
 import { legalTextVersion } from './render';
 import type { Language } from '@shared/i18n/languages';
 
@@ -124,9 +125,13 @@ export async function recordConsents(input: {
 export type ConsentState = Partial<Record<ConsentKind, boolean>>;
 
 export function usePersonConsents(personId: string | null | undefined) {
+  // Saved choices are only readable signed in (get_person_consents is for signed-in users).
+  // A guest paying from an emailed link has none to read, so it asks nothing (bug 25 Dec 2026:
+  // the guest payment page made a refused 401 call).
+  const { session } = useAuthSession();
   return useQuery({
     queryKey: queryKeys.personConsents(personId),
-    enabled: !!personId,
+    enabled: !!personId && !!session,
     queryFn: async (): Promise<ConsentState> => {
       const { data, error } = await supabase.rpc('get_person_consents', { p_person_id: personId });
       if (error) throw error;

@@ -234,3 +234,98 @@
 .demo-contract__sig {
   margin: 0 0 8px;
 }
+
+/* The 1-minute tour (tour/TourLayer.tsx). */
+.demo-tour {
+  --tour: #4f5bd5;
+  font: 400 14px/1.45 system-ui, -apple-system, 'Segoe UI', sans-serif;
+}
+.demo-tour__ring {
+  position: fixed;
+  z-index: 90;
+  border-radius: 12px;
+  box-shadow: 0 0 0 3px var(--tour), 0 0 0 9px rgba(79, 91, 213, 0.25);
+  pointer-events: none;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .demo-tour__ring {
+    animation: demo-tour-pulse 1.6s ease-in-out infinite;
+  }
+}
+@keyframes demo-tour-pulse {
+  50% {
+    box-shadow: 0 0 0 3px var(--tour), 0 0 0 14px rgba(79, 91, 213, 0.12);
+  }
+}
+.demo-tour__tip {
+  position: fixed;
+  z-index: 91;
+  width: 280px;
+  background: var(--tour);
+  color: #fff;
+  border-radius: 12px;
+  padding: 12px 14px;
+  box-shadow: 0 10px 30px rgba(20, 24, 60, 0.3);
+}
+.demo-tour__tip--docked,
+.demo-tour__tip:not([style]) {
+  inset-inline-end: 16px;
+  bottom: 16px;
+}
+@media (max-width: 639px) {
+  .demo-tour__tip {
+    top: auto !important;
+    left: 8px !important;
+    right: 8px !important;
+    bottom: 8px !important;
+    width: auto !important;
+  }
+}
+.demo-tour__count {
+  margin: 0 0 2px;
+  font-size: 12px;
+  font-weight: 700;
+  opacity: 0.85;
+}
+.demo-tour__who {
+  margin: 0;
+  font-size: 12px;
+  opacity: 0.85;
+}
+.demo-tour__text {
+  margin: 2px 0 10px;
+  font-weight: 600;
+}
+.demo-tour__row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.demo-tour__row button,
+.demo-tour__row a {
+  font: inherit;
+  font-size: 13px;
+  border: 1px solid rgba(255, 255, 255, 0.55);
+  background: transparent;
+  color: inherit;
+  border-radius: 8px;
+  padding: 5px 10px;
+  cursor: pointer;
+  text-decoration: none;
+}
+.demo-tour__row .demo-tour__primary {
+  background: #fff;
+  color: var(--tour);
+  border-color: #fff;
+  font-weight: 700;
+}
+.demo-tour__row .demo-tour__leave {
+  margin-inline-start: auto;
+  border-color: transparent;
+  text-decoration: underline;
+}
+.demo-tour button:focus-visible,
+.demo-tour a:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 2px;
+}

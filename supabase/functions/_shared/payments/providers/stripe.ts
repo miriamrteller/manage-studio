@@ -3,7 +3,10 @@
  * Kept for registry/tests and possible future non-IL/split tenants. Do not wire into
  * onboarding or Essential/Professional feature defaults.
  */
-import Stripe from "https://esm.sh/stripe@14.21.0?target=deno";
+// npm:, not esm.sh ?target=deno: that build pulls deno.land/std@0.177.1/node, whose process shim
+// calls Deno.core.runMicrotasks() at isolate teardown, which the Edge Runtime no longer supports
+// (#976: an UncaughtException in every function that loads the payments registry).
+import Stripe from "npm:stripe@14.21.0";
 import type { SupabaseClient } from "https://esm.sh/@supabase/supabase-js@2.105.3";
 import type { ChargeParams, ChargeResult, PaymentEvent, PaymentProvider } from "../types.ts";
 import { ChargeMetadataSchema } from "../types.ts";
@@ -95,7 +98,14 @@ export class StripePaymentProvider implements PaymentProvider {
       .payment_provider_secret_key;
 
     const stripe = new Stripe(stripeSecret, { apiVersion: "2023-10-16" });
-    const event = stripe.webhooks.constructEvent(rawBody, signature, webhookSecret);
+    // Web Crypto, as Supabase's Stripe webhook example does (no Node crypto shim).
+    const event = await stripe.webhooks.constructEventAsync(
+      rawBody,
+      signature,
+      webhookSecret,
+      undefined,
+      Stripe.createSubtleCryptoProvider(),
+    );
     const intent = event.data.object as Stripe.PaymentIntent;
 
     const metadata = ChargeMetadataSchema.parse({

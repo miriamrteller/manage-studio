@@ -29,6 +29,7 @@ import {
 import type { TrialTenant } from "./trial-send.ts";
 import { parseTrialConfig, saidYesToTrial, trialAnswerKey, trialOfferingId } from "./trial-reminders.ts";
 import { studioDate } from "./email-dist/studioTime.js";
+import { trialLeadIds } from "./platform-hq-leads.ts";
 
 type Counts = { sent: number; skipped: number; failed: number };
 
@@ -168,7 +169,9 @@ export async function runEnrolReminders(
     .is("converted_engagement_id", null)
     .gte("created_at", since);
   if (leadError) throw leadError;
-  const leads = ((leadRows ?? []) as LeadRow[]).filter(isOpenLead);
+  // Trial studios in HQ are leads of OpalSwift, never sent a studio's enrol reminder.
+  const trialStudios = await trialLeadIds(service, tenant.id);
+  const leads = ((leadRows ?? []) as LeadRow[]).filter((l) => isOpenLead(l) && !trialStudios.has(l.id));
   if (leads.length === 0) return;
   const leadIds = leads.map((l) => l.id);
 

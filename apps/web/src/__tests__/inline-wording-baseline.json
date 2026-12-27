@@ -4,7 +4,6 @@
   "apps/web/src/components/OpalSwiftShell.tsx": 1,
   "apps/web/src/features/crm/lib/poster.ts": 1,
   "apps/web/src/features/finance/lib/invoiceDisplay.ts": 5,
-  "apps/web/src/features/platform/components/OperatorOnboardingWizard.tsx": 2,
   "apps/web/src/features/scheduling/components/calendarContent.tsx": 1,
   "apps/web/src/features/settings/components/PhotoProductsSetting.tsx": 5,
   "packages/shared/src/autoEmails.ts": 4,
@@ -21,12 +20,5 @@
   "supabase/functions/_shared/invoicing/providers/takbull.ts": 5,
   "supabase/functions/_shared/invoicing/providers/ypay.ts": 1,
   "supabase/functions/_shared/own-email-words.ts": 2,
-  "supabase/functions/_shared/payments/providers/takbull.ts": 1,
-  "supabase/functions/_shared/payments/send-payment-confirmation-email.ts": 5,
-  "supabase/functions/_shared/payments/takbull/platform-billing-charge.ts": 7,
-  "supabase/functions/_shared/payments/takbull/platform-billing.ts": 8,
-  "supabase/functions/_shared/payments/takbull/platform-renewal-reminder.ts": 5,
-  "supabase/functions/_shared/payments/takbull/platform-setup-offer.ts": 10,
-  "supabase/functions/_shared/platform-trial-emails.ts": 12,
-  "supabase/functions/send-waiver-reminder/index.ts": 2
+  "supabase/functions/_shared/payments/send-payment-confirmation-email.ts": 5
 }

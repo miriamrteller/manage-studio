@@ -2,6 +2,7 @@ import { useEffect, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useSearchParams } from 'react-router-dom';
 import { supabase } from '@/lib/supabase';
+import { classifyAuthError } from '@/lib/authErrors';
 import { useTenant } from '@/hooks/useTenant';
 import { Button } from '@/components/ui/button';
 import { WaiverStep } from '@/features/enrolment/components/WaiverStep';
@@ -12,6 +13,8 @@ import { JobAfterSignNextStep, JobPayFirstLink } from '@/features/jobs/component
 import { BackToPortalButton } from '@/features/jobs/components/BackToPortalButton';
 import { resolveTenantSubdomain } from '@/lib/resolveTenantSubdomain';
 import { useCaptcha } from '@/components/captcha/useCaptcha';
+import { CheckUnavailableNotice } from '@/components/captcha/CheckUnavailableNotice';
+import { sendAuthEmailWithoutCheck } from '@/lib/loginEmailOtp';
 import { readerLanguage } from '@/legal/readerLanguage';
 import { TenantDB } from '@/lib/db';
 import { readFormStudent, type FormStudent } from '@/features/enrolment/lib/formStudent';
@@ -59,6 +62,7 @@ export default function EnrolCompletePage() {
   const [state, setState] = useState<PageState>({ kind: 'loading' });
   const [resendEmail, setResendEmail] = useState('');
   const [resendSent, setResendSent] = useState(false);
+  const [resendError, setResendError] = useState<string | null>(null);
   const [resendLoading, setResendLoading] = useState(false);
   const captcha = useCaptcha();
 
@@ -228,19 +232,30 @@ export default function EnrolCompletePage() {
   }, [engagementId, tenant, waiverToken, t]);
 
   const handleResend = async () => {
-    if (!resendEmail.trim() || !captcha.ready) return;
+    if (!resendEmail.trim() || (!captcha.ready && !captcha.unavailable)) return;
     setResendLoading(true);
+    setResendError(null);
     try {
-      await supabase.auth.signInWithOtp({
-        email: resendEmail.trim(),
-        options: {
-          emailRedirectTo: `${window.location.origin}/auth/callback?pendingWaiverEngagementId=${encodeURIComponent(engagementId)}`,
-          // A new account belongs to this studio (the database refuses one without a studio).
-          data: { subdomain: resolveTenantSubdomain() ?? '' },
-          ...captcha.authOptions(),
-        },
-      });
+      const redirectTo = `${window.location.origin}/auth/callback?pendingWaiverEngagementId=${encodeURIComponent(engagementId)}`;
+      const subdomain = resolveTenantSubdomain() ?? '';
+      // The check can't load on this network (filters): our server sends the same email.
+      const { error } = !captcha.token && captcha.unavailable
+        ? await sendAuthEmailWithoutCheck({ kind: 'client', email: resendEmail.trim(), redirectTo, subdomain })
+        : await supabase.auth.signInWithOtp({
+            email: resendEmail.trim(),
+            options: {
+              emailRedirectTo: redirectTo,
+              // A new account belongs to this studio (the database refuses one without a studio).
+              data: { subdomain },
+              ...captcha.authOptions(),
+            },
+          });
       captcha.reset();
+      // The site's hourly email cap: say so, rather than "sent" for an email that never went.
+      if (error && classifyAuthError(error.message) === 'email_limit') {
+        setResendError(t('errors.email_limit'));
+        return;
+      }
       setResendSent(true);
     } catch {
       setResendSent(true);
@@ -295,11 +310,13 @@ export default function EnrolCompletePage() {
                 onKeyDown={(e) => { if (e.key === 'Enter') void handleResend(); }}
               />
               {captcha.widget}
+              {captcha.unavailable && <CheckUnavailableNotice />}
+              {resendError && <p className="text-sm text-red-700" role="alert">{resendError}</p>}
               <Button
                 type="button"
                 variant="primary"
                 onClick={() => void handleResend()}
-                disabled={!resendEmail.trim() || resendLoading || !captcha.ready}
+                disabled={!resendEmail.trim() || resendLoading || (!captcha.ready && !captcha.unavailable)}
                 className="w-full"
               >
                 {resendLoading ? t('common.loading') : t('pages.enrol_complete.resend_btn')}

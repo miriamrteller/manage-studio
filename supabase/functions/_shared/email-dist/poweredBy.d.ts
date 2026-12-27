@@ -1,6 +1,10 @@
 import { type Language } from './i18n/languages.js';
 /** OpalSwift's marketing site. */
 export declare const OPALSWIFT_SITE_URL = "https://opalswift.com";
+/** The site's questions and answers. */
+export declare const OPALSWIFT_FAQ_URL = "https://opalswift.com/#faq";
+/** OpalSwift's contact address, known to arrive (23 Dec 2026; support@ has no mail route yet). */
+export declare const OPALSWIFT_CONTACT_EMAIL = "hello@opalswift.com";
 /**
  * The OpalSwift gem, 64px, as served by opalswift.com (apps/marketing/public/favicon-64.png).
  * Emails show it at 16px; 64px keeps it sharp on high-density screens.

@@ -428,9 +428,10 @@ welcome pages.
 4. **Sign-in links on dev.** Supabase → **dev** project → **Authentication →
    URL Configuration** → under *Redirect URLs* **Add URL**
    `https://<the dev address>/**` → **Save**. Leave *Site URL* as it is.
-5. **Enquiry forms on dev** (optional). Supabase → **dev** project → **Edge
-   Functions → Secrets** → `CRM_CONTACTS_ALLOWED_ORIGIN` → add
-   `https://<the dev address>` (comma-separated if it already has a value).
+5. **Enquiry forms on dev**: nothing to do. Every deploy-dev-web run sets the
+   dev project's `CRM_CONTACTS_ALLOWED_ORIGIN` to `https://<the dev address>`
+   (step "Dev enquiry forms accept the dev address"), so the dev enquiry form
+   is never refused.
 
 ## Owner setup (one time)
 

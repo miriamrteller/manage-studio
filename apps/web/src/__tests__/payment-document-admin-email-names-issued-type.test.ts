@@ -67,3 +67,22 @@ describe('the studio email names the document actually issued', () => {
       .toContain('<a href="https://docs.example.test/r/1">Open the receipt</a>');
   });
 });
+
+describe('the "no document yet" studio email (same bug, found in the sweep)', () => {
+  it('is polite, names the document the studio issues, and shows nothing internal', async () => {
+    const { renderMissingDocumentEmail } = await import('../../../../supabase/functions/_shared/payments/check-missing-documents');
+    const input = { ...base, docWord: 'receipt' as const };
+    const en = renderMissingDocumentEmail(input);
+    expect(en.subject).toBe('This payment has no receipt yet');
+    expect(en.html).toContain('Could you have a look?');
+    expect(en.html).toContain('See the payment');
+    const he = renderMissingDocumentEmail({ ...input, language: 'he' });
+    expect(he.subject).toBe('עדיין אין קבלה לתשלום הזה');
+    for (const r of [en, he]) {
+      const all = `${r.subject} ${r.html}`;
+      for (const word of ['Action required', 'tax invoice', 'Payment ID', 'Engagement ID', 'Provider', 'School', 'Manage Studio']) {
+        expect(all).not.toContain(word);
+      }
+    }
+  });
+});

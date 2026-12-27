@@ -110,6 +110,15 @@ jobs:
         # instead of stopping the release (releases stopped on 24 Dec; see the script header).
         run: node scripts/ci/deploy-functions.mjs "$DEV_REF"
 
+      # Only main deploys functions to dev, so a function on dev that isn't in the repo is a
+      # leftover (removed or renamed): delete it, or it keeps a place towards the limit (#817).
+      # The script refuses the prod ref; on prod, leftovers are only reported (deploy-prod).
+      - name: Delete leftover Edge Functions (dev)
+        if: steps.gate.outputs.ready == 'true'
+        env:
+          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+        run: node scripts/ci/edge-function-limit.mjs prune "$DEV_REF" dev
+
       - name: Drift check (dev must now match main)
         if: steps.gate.outputs.ready == 'true'
         env:

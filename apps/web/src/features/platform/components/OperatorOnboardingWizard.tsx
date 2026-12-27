@@ -1,3 +1,6 @@
+import { PLAN_PRICE_AGOROT, studioJoiningPrice } from '@shared/platformPlan';
+import { studioDate } from '@shared/studioTime';
+import { formatCalendarDay, formatCurrency, localeFor } from '@shared/format';
 import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
@@ -47,6 +50,7 @@ import {
 import { platformTermsVersion } from '@/legal/acceptance';
 import { LegalPackPanel } from '@/components/legal/LegalPackPanel';
 import { TurnstileWidget } from '@/components/captcha/TurnstileWidget';
+import { CheckUnavailableNotice } from '@/components/captcha/CheckUnavailableNotice';
 import { ProviderLimits } from '@/components/providers/ProviderLimits';
 import { providerLimitKeys } from '@/lib/providerLimits';
 import { useTakbullLaunched } from '@/lib/takbullLaunch';
@@ -60,7 +64,7 @@ import {
   type SelfServeStudioResult,
 } from '@/features/self-serve/selfServeSignup';
 import { friendlyError } from '@/lib/userError';
-import { languageOf, type Language } from '@shared/i18n/languages';
+import { LIVE_LANGUAGES, languageInfo, languageOf, type Language } from '@shared/i18n/languages';
 
 const SUBDOMAIN_RE = /^[a-z0-9]([a-z0-9-]*[a-z0-9])?$/;
 const HEX_COLOR = /^#[0-9A-Fa-f]{6}$/;
@@ -162,6 +166,8 @@ export function OperatorOnboardingWizard({ mode = 'operator', onSelfServeCreated
   const businessEmailOk = form.businessEmail === null || EMAIL_RE.test(form.businessEmail.trim());
   const [invoicingOther, setInvoicingOther] = useState(false);
   const [captchaToken, setCaptchaToken] = useState<string | null>(null);
+  // The check can't load on this network (filters): the studio is still made (the inbox is proved).
+  const [checkUnavailable, setCheckUnavailable] = useState(false);
   const siteKey = selfServe ? turnstileSiteKey() : null;
 
   const step: Step = STEPS[stepIndex];
@@ -235,7 +241,7 @@ export function OperatorOnboardingWizard({ mode = 'operator', onSelfServeCreated
         ...(request as Omit<ReturnType<typeof toSetupRequest>, 'ownerEmail'>),
         termsVersion: await platformTermsVersion(),
         termsLanguage: languageOf(i18n.language),
-        ...(captchaToken ? { captchaToken } : {}),
+        ...(captchaToken ? { captchaToken } : checkUnavailable ? { checkUnavailable: true } : {}),
       });
     },
     onSuccess: async (result) => {
@@ -338,7 +344,7 @@ export function OperatorOnboardingWizard({ mode = 'operator', onSelfServeCreated
       case 'payments':
         return invoicingPairsWithPayment(form.paymentProvider, form.invoicingProvider);
       case 'review':
-        return !selfServe || (termsAccepted && (!siteKey || Boolean(captchaToken)));
+        return !selfServe || (termsAccepted && (!siteKey || Boolean(captchaToken) || checkUnavailable));
       default:
         return true;
     }
@@ -485,8 +491,9 @@ export function OperatorOnboardingWizard({ mode = 'operator', onSelfServeCreated
           <div className="space-y-2">
             <label className="block text-sm font-medium" htmlFor="ss-language">{t('studio_setup.language')}</label>
             <select id="ss-language" className="form-input w-full" value={form.languageDefault} onChange={(e) => update('languageDefault', e.target.value as Language)}>
-              <option value="en">English</option>
-              <option value="he">עברית</option>
+              {LIVE_LANGUAGES.map((code) => (
+                <option key={code} value={code}>{languageInfo(code).nativeName}</option>
+              ))}
             </select>
           </div>
           {/* Optional: the legal documents (privacy, terms, accessibility) pre-fill from these. */}
@@ -763,7 +770,7 @@ export function OperatorOnboardingWizard({ mode = 'operator', onSelfServeCreated
           <dl className="space-y-1 text-sm">
             <ReviewRow label={t('studio_setup.name')} value={form.name} />
             <ReviewRow label={t('studio_setup.address')} value={tenantOrigin(form.subdomain.trim().toLowerCase()).replace(/^https?:\/\//, '')} ltr />
-            <ReviewRow label={t('studio_setup.language')} value={form.languageDefault === 'he' ? 'עברית' : 'English'} />
+            <ReviewRow label={t('studio_setup.language')} value={languageInfo(form.languageDefault).nativeName} />
             <ReviewRow label={t('studio_setup.step_type')} value={fieldOptions.find((o) => o.id === form.vertical)?.name ?? t(`studio_setup.vertical_${form.vertical}`)} />
             <ReviewRow label={t('settings.business.flow_legend')} value={t(`settings.business.flow_${form.paymentFlow}`)} />
             {cardOnboarding ? (
@@ -805,14 +812,16 @@ export function OperatorOnboardingWizard({ mode = 'operator', onSelfServeCreated
                   .
                 </span>
               </label>
-              <p className="text-sm text-gray-700">{t('self_serve.free_beta_note')}</p>
+              <p className="text-sm text-gray-700"><TrialPriceNote /></p>
               {siteKey && (
                 <TurnstileWidget
                   siteKey={siteKey}
                   language={languageOf(i18n.language)}
                   onToken={setCaptchaToken}
+                  onUnavailable={() => setCheckUnavailable(true)}
                 />
               )}
+              {checkUnavailable && !captchaToken && <CheckUnavailableNotice />}
             </div>
           )}
         </section>
@@ -911,5 +920,21 @@ function StudioCreated({ result, ownerEmail, name }: { result: StudioSetupResult
         </ol>
       </div>
     </section>
+  );
+}
+
+/** What sign-up costs after the free trial: the joining price while one runs (owner, 26 Dec 2026). */
+function TrialPriceNote() {
+  const { t, i18n } = useTranslation();
+  const joining = studioJoiningPrice({ today: studioDate(), trialEndsAt: null, hadPlanBefore: false, monthlyAmountAgorot: null, joiningPriceUntil: null });
+  if (!joining) return <>{t('self_serve.free_beta_note')}</>;
+  return (
+    <>
+      {t('self_serve.trial_joining_note', {
+        date: formatCalendarDay(joining.lastDay, localeFor(i18n.language)),
+        price: formatCurrency(joining.monthlyAgorot, 'ILS', i18n.language),
+        normal: formatCurrency(PLAN_PRICE_AGOROT.month, 'ILS', i18n.language),
+      })}
+    </>
   );
 }

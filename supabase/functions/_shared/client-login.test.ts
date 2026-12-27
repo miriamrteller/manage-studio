@@ -6,6 +6,7 @@ import {
   loginIsClientsOwn,
   normaliseEmail,
   pickClientProfile,
+  sessionForStudioLogin,
 } from "./client-login.ts";
 import { insertBeforeParagraph, isHttpLink, signInBlockHtml } from "./sign-in-email-block.ts";
 
@@ -59,4 +60,29 @@ Deno.test("no families at the studio: the login is the client's own", () => {
   assertEquals(loginIsClientsOwn({ business_preset: "services", family_accounts: true }), true);
   assertEquals(loginIsClientsOwn({ business_preset: "programs", family_accounts: true }), false);
   assertEquals(loginIsClientsOwn(null), false);
+});
+
+/** A stand-in service: profiles for the email, and a count of server-made links. */
+function fakeService(profiles: Array<{ id: string; tenant_id: string | null }>) {
+  const calls = { generateLink: 0 };
+  const service = {
+    from: () => ({ select: () => ({ ilike: () => Promise.resolve({ data: profiles }) }) }),
+    auth: { admin: { generateLink: () => { calls.generateLink++; return Promise.resolve({ data: null, error: new Error("stop") }); } } },
+  };
+  // deno-lint-ignore no-explicit-any -- a minimal stand-in
+  return { service: service as any, calls };
+}
+
+Deno.test("bug 26 Dec 2026: a studio's link never opens another studio's login", async () => {
+  const other = fakeService([{ id: "u1", tenant_id: OTHER }]);
+  assertEquals(await sessionForStudioLogin(other.service, { tenantId: STUDIO, email: "a@example.com" }), null);
+  assertEquals(other.calls.generateLink, 0);
+
+  const none = fakeService([]);
+  assertEquals(await sessionForStudioLogin(none.service, { tenantId: STUDIO, email: "a@example.com" }), null);
+  assertEquals(none.calls.generateLink, 0);
+
+  const own = fakeService([{ id: "u1", tenant_id: STUDIO }]);
+  await sessionForStudioLogin(own.service, { tenantId: STUDIO, email: "a@example.com" });
+  assertEquals(own.calls.generateLink, 1);
 });

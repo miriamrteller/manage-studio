@@ -27,6 +27,16 @@ The files in `public/` were copied unchanged from the live site on
 or `_redirects` (unknown paths fall back to the home page). Fonts load from
 Google Fonts.
 
+## "Join the beta" buttons
+
+Every "Join the beta" / "הצטרפו לבטא" button goes to `https://app.opalswift.com/signup`
+(industry pages add `?from=<page>`, for example `?from=photographer`).
+- Self-serve signup **on** (see [SELF-SERVE-SIGNUP.md](SELF-SERVE-SIGNUP.md)): the app opens
+  `/create-studio?from=<page>` and the setup wizard starts with that studio type chosen.
+- Self-serve signup **off**: the app sends the visitor to OpalSwift HQ's enquiry form, which files a lead.
+
+The contact form below stays on the home page for questions.
+
 ## The contact form
 
 The beta signup form on the home page (`#contact-form`) sends `name`,
@@ -152,24 +162,45 @@ Sitemaps, enter `sitemap.xml`, Submit.
 Articles live in `apps/marketing/blog/posts/<slug>/` (Hebrew, English, cover;
 rules in `apps/marketing/blog/README.md`). `scripts/build-blog.mjs` writes the
 pages into `public/blog/` and `public/en/blog/` **at deploy time** (both folders
-are git-ignored) and adds them to the sitemap. Only articles whose publish time
-(Israel time) has passed are written, so until the first one is due the site
-has no blog at all.
+are git-ignored) and adds them to the sitemap. Every article is built, scheduled
+ones too, and the site shows each one **from its publish time** (Israel time)
+without another deploy: the Pages Functions (`server/blog-schedule.js`) answer
+404 for a page whose time hasn't come (`/blog/schedule.json`) and leave out the
+list cards, author links and sitemap lines wrapped in `<!--at:TIME-->…<!--/at-->`
+until then. The Hebrew list, RSS and related posts read the times from
+`/blog/file-posts.json`. This is why `_routes.json` includes `/en/blog` and the
+author pages. (27 Dec 2026: an article due at 08:00 waited because GitHub never
+started the scheduled deploy; `test/blog-on-time.test.mjs` serves a built site
+before and after an article's time and fails if any page shows it early or
+needs a deploy to show it.)
 
 `deploy-marketing` also runs on a schedule (05:23, 06:23, 09:23, 15:23, 16:23,
-19:23 UTC). Each run compares the articles that are due with `/blog/live.json`
-on the live site (written by every deploy) and deploys when any is missing,
-however late the run is, so each article goes live just after 08:00 or 18:00
-Israel time without a merge. GitHub can delay scheduled runs under load and
-drop some ([docs](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#schedule)),
-hence the :23 minute and the catch-up runs. After a deploy, "Blog articles are
-live" fails the run unless every due article answers in both languages. An
-article published more than 2 hours after its time gets a warning in the run
-summary (not a red run, so no failure email).
+19:23 UTC). It is now only a check: it deploys if `/blog/live.json` on the live
+site lacks a due article (only when the last push deploy failed), and after a
+deploy "Blog articles are live" fails the run unless every due article answers
+in both languages. GitHub can delay scheduled runs under load and drop some
+([docs](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#schedule)),
+which no longer delays an article.
 Articles are added in batches through one PR, which means one CI run per batch
 rather than one per article. PR CI and the deploy run
 `build-blog.mjs --check`, which fails on a missing language or cover, lawyer
 marks, provider names, prices (until launch), and missing sources.
+
+## The blog app endpoint
+
+The owner's blog-writing app sends finished posts to `POST https://opalswift.com/api/blog`
+(`apps/marketing/functions/api/blog.js`). That Pages Function passes the request on to the
+`crm-lead-ingest` Edge Function (`supabase/functions/crm-lead-ingest/blog.ts`), which checks the
+app's `X-Zippy-Secret` header and saves to `blog_posts`, `site_settings` and the public
+`blog-covers` storage bucket (migration `20261226215409_blog_app_posts.sql`).
+
+- **The secret is never stored by us.** Only its SHA-256 is in `blog.ts`. To change it: make a new
+  secret in the app, put its SHA-256 in `BLOG_APP_SECRET_SHA256`, merge. Nothing to set in Cloudflare
+  or Supabase.
+- **Actions:** `{"ping": true}`, a post (create or update by slug), `{"action":"delete","slug"}`,
+  `{"action":"settings_get"}`, `{"action":"settings_set","items":[...]}`.
+- **Our own articles win.** A post can't take the address of a live file article (409).
+- **No Edge Function place used:** folded into `crm-lead-ingest` (the project is at its limit).
 
 ## How to edit
 

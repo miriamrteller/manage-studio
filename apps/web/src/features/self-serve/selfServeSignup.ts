@@ -1,19 +1,47 @@
 import type { Session } from '@supabase/supabase-js';
 import { supabase } from '@/lib/supabase';
+import { sendAuthEmailWithoutCheck } from '@/lib/loginEmailOtp';
+import { sessionStore } from '@/lib/browserStorage';
 import { tenantOrigin } from '@/lib/tenantUrl';
 import { chooseDevStudio, isDevPickerActive } from '@/lib/devStudioPicker';
 import { dropSavedSession } from '@/lib/inactivity/signOutForInactivity';
 import { functionError, type StudioSetupRequest } from '@/features/platform/services/studioSetupService';
-import { SELF_SERVE_SIGNUP_METADATA } from '@shared/selfServeSignup';
+import { SELF_SERVE_PATH, SELF_SERVE_SIGNUP_METADATA } from '@shared/selfServeSignup';
+import { SELF_SERVE_SIGNUP_OPEN } from '@shared/platformPlan';
 import type { Language } from '@shared/i18n/languages';
 
 /**
- * Self-serve studio signup (free beta, no card) on app.opalswift.com.
- * Off unless VITE_ENABLE_SELF_SERVE_SIGNUP=true. The server has its own switch
- * (SELF_SERVE_SIGNUP_ENABLED on the provision-studio function).
+ * Self-serve studio signup (14 days free, no card) on app.opalswift.com.
+ * Open when SELF_SERVE_SIGNUP_OPEN is true in code, or VITE_ENABLE_SELF_SERVE_SIGNUP=true. The
+ * server has the same switches (SELF_SERVE_SIGNUP_ENABLED on the provision-studio function).
  */
 export function isSelfServeSignupEnabled(): boolean {
-  return import.meta.env.VITE_ENABLE_SELF_SERVE_SIGNUP === 'true';
+  return SELF_SERVE_SIGNUP_OPEN || import.meta.env.VITE_ENABLE_SELF_SERVE_SIGNUP === 'true';
+}
+
+const PRIVATE_MARK = 'self-serve-private-link';
+
+/**
+ * The private sign-up link (/create-studio?private=1) opens the page while sign-up is off, so
+ * the platform owner can test the real sign-up on the live site. It is not a door by itself:
+ * the server lets only addresses on its private list (SELF_SERVE_PRIVATE_EMAILS) create a studio.
+ * Remembered for this visit, because signing in from the email link rewrites the address.
+ */
+export function isPrivateSignupLink(): boolean {
+  try {
+    if (new URLSearchParams(window.location.search).get('private') === '1') {
+      sessionStore.setItem(PRIVATE_MARK, '1');
+      return true;
+    }
+  } catch {
+    // No window (tests, server): not a private link.
+  }
+  return sessionStore.getItem(PRIVATE_MARK) === '1';
+}
+
+/** Whether /create-studio shows: sign-up switched on, or the private link. */
+export function isSelfServePageOpen(): boolean {
+  return isSelfServeSignupEnabled() || isPrivateSignupLink();
 }
 
 export { turnstileSiteKey } from '@/components/captcha/useCaptcha';
@@ -21,7 +49,7 @@ export { turnstileSiteKey } from '@/components/captcha/useCaptcha';
 /** user_metadata.signup on these accounts; send-auth-email brands their emails as OpalSwift. */
 
 /** Where the confirmation link lands: this page reads the link and opens the wizard. */
-export const SELF_SERVE_PATH = '/create-studio';
+export { SELF_SERVE_PATH };
 
 export interface SelfServeStartInput {
   email: string;
@@ -29,6 +57,8 @@ export interface SelfServeStartInput {
   lastName: string;
   language: Language;
   captchaToken?: string | null;
+  /** The check can't load on this network: our server sends the same email. */
+  checkUnavailable?: boolean;
 }
 
 /**
@@ -36,11 +66,25 @@ export interface SelfServeStartInput {
  * no profile (handle_new_user) until the wizard creates the studio.
  */
 export async function sendSelfServeConfirmation(input: SelfServeStartInput): Promise<void> {
+  const redirectTo = `${window.location.origin}${SELF_SERVE_PATH}${isSelfServeSignupEnabled() || !isPrivateSignupLink() ? '' : '?private=1'}`;
+  if (!input.captchaToken && input.checkUnavailable) {
+    const { error } = await sendAuthEmailWithoutCheck({
+      kind: 'studio',
+      email: input.email.trim().toLowerCase(),
+      redirectTo,
+      language: input.language,
+      firstName: input.firstName.trim(),
+      lastName: input.lastName.trim(),
+    });
+    if (error) throw error;
+    return;
+  }
   const { error } = await supabase.auth.signInWithOtp({
     email: input.email.trim().toLowerCase(),
     options: {
       shouldCreateUser: true,
-      emailRedirectTo: `${window.location.origin}${SELF_SERVE_PATH}`,
+      // The private link keeps its mark, so the email link opens the page again.
+      emailRedirectTo: `${window.location.origin}${SELF_SERVE_PATH}${isSelfServeSignupEnabled() || !isPrivateSignupLink() ? '' : '?private=1'}`,
       data: {
         signup: SELF_SERVE_SIGNUP_METADATA,
         first_name: input.firstName.trim(),
@@ -57,6 +101,7 @@ export type SelfServeStudioRequest = Omit<StudioSetupRequest, 'ownerEmail'> & {
   termsVersion: string;
   termsLanguage: Language;
   captchaToken?: string;
+  checkUnavailable?: boolean;
 };
 
 export interface SelfServeStudioResult {

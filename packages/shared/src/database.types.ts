@@ -609,6 +609,75 @@ export type Database = {
           },
         ]
       }
+      blog_posts: {
+        Row: {
+          author_name: string | null
+          category: string | null
+          content: string
+          content_html: string
+          cover_image_alt: string | null
+          cover_image_url: string | null
+          created_at: string
+          excerpt: string
+          faq: Json
+          id: string
+          meta_description: string | null
+          meta_title: string | null
+          published_at: string
+          reading_minutes: number
+          slug: string
+          status: string
+          tags: string[]
+          target_keyword: string | null
+          title: string
+          updated_at: string
+        }
+        Insert: {
+          author_name?: string | null
+          category?: string | null
+          content?: string
+          content_html?: string
+          cover_image_alt?: string | null
+          cover_image_url?: string | null
+          created_at?: string
+          excerpt?: string
+          faq?: Json
+          id?: string
+          meta_description?: string | null
+          meta_title?: string | null
+          published_at?: string
+          reading_minutes?: number
+          slug: string
+          status?: string
+          tags?: string[]
+          target_keyword?: string | null
+          title: string
+          updated_at?: string
+        }
+        Update: {
+          author_name?: string | null
+          category?: string | null
+          content?: string
+          content_html?: string
+          cover_image_alt?: string | null
+          cover_image_url?: string | null
+          created_at?: string
+          excerpt?: string
+          faq?: Json
+          id?: string
+          meta_description?: string | null
+          meta_title?: string | null
+          published_at?: string
+          reading_minutes?: number
+          slug?: string
+          status?: string
+          tags?: string[]
+          target_keyword?: string | null
+          title?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
       categories: {
         Row: {
           created_at: string
@@ -4927,6 +4996,192 @@ export type Database = {
           },
         ]
       }
+      platform_card_checks: {
+        Row: {
+          amount_agorot: number
+          created_at: string
+          id: string
+          refund_attempts: number
+          refund_error: string | null
+          refund_status: string
+          refunded_at: string | null
+          status: string
+          takbull_order_ref: string | null
+          takbull_transaction_id: string | null
+          tenant_id: string
+          updated_at: string
+        }
+        Insert: {
+          amount_agorot: number
+          created_at?: string
+          id?: string
+          refund_attempts?: number
+          refund_error?: string | null
+          refund_status?: string
+          refunded_at?: string | null
+          status?: string
+          takbull_order_ref?: string | null
+          takbull_transaction_id?: string | null
+          tenant_id: string
+          updated_at?: string
+        }
+        Update: {
+          amount_agorot?: number
+          created_at?: string
+          id?: string
+          refund_attempts?: number
+          refund_error?: string | null
+          refund_status?: string
+          refunded_at?: string | null
+          status?: string
+          takbull_order_ref?: string | null
+          takbull_transaction_id?: string | null
+          tenant_id?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "platform_card_checks_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "tenants"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      platform_help_purchases: {
+        Row: {
+          amount_agorot: number
+          created_at: string
+          error_message: string | null
+          id: string
+          live_price: boolean
+          parts: string[]
+          status: string
+          takbull_order_ref: string | null
+          tenant_id: string
+          updated_at: string
+        }
+        Insert: {
+          amount_agorot: number
+          created_at?: string
+          error_message?: string | null
+          id?: string
+          live_price?: boolean
+          parts: string[]
+          status?: string
+          takbull_order_ref?: string | null
+          tenant_id: string
+          updated_at?: string
+        }
+        Update: {
+          amount_agorot?: number
+          created_at?: string
+          error_message?: string | null
+          id?: string
+          live_price?: boolean
+          parts?: string[]
+          status?: string
+          takbull_order_ref?: string | null
+          tenant_id?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "platform_help_purchases_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "tenants"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      platform_hq_clients: {
+        Row: {
+          created_at: string
+          hq_person_id: string
+          hq_tenant_id: string
+          tenant_id: string
+        }
+        Insert: {
+          created_at?: string
+          hq_person_id: string
+          hq_tenant_id: string
+          tenant_id: string
+        }
+        Update: {
+          created_at?: string
+          hq_person_id?: string
+          hq_tenant_id?: string
+          tenant_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "platform_hq_clients_hq_person_id_fkey"
+            columns: ["hq_person_id"]
+            isOneToOne: false
+            referencedRelation: "people"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "platform_hq_clients_hq_tenant_id_fkey"
+            columns: ["hq_tenant_id"]
+            isOneToOne: false
+            referencedRelation: "tenants"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "platform_hq_clients_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: true
+            referencedRelation: "tenants"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      platform_hq_leads: {
+        Row: {
+          created_at: string
+          hq_tenant_id: string
+          lead_id: string
+          tenant_id: string
+        }
+        Insert: {
+          created_at?: string
+          hq_tenant_id: string
+          lead_id: string
+          tenant_id: string
+        }
+        Update: {
+          created_at?: string
+          hq_tenant_id?: string
+          lead_id?: string
+          tenant_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "platform_hq_leads_hq_tenant_id_fkey"
+            columns: ["hq_tenant_id"]
+            isOneToOne: false
+            referencedRelation: "tenants"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "platform_hq_leads_lead_id_fkey"
+            columns: ["lead_id"]
+            isOneToOne: false
+            referencedRelation: "leads"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "platform_hq_leads_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: true
+            referencedRelation: "tenants"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       platform_owner_emails: {
         Row: {
           added_at: string
@@ -4949,12 +5204,19 @@ export type Database = {
         Row: {
           amount_agorot: number
           attempt: number
+          billing_interval: string | null
           created_at: string
           document_url: string | null
           error_code: string | null
           error_message: string | null
+          help_agorot: number
+          help_parts: string[]
           id: string
+          joining_price_agorot: number | null
+          live_price: boolean
           period_month: string
+          period_start: string | null
+          setup_agorot: number
           status: string
           takbull_order_ref: string | null
           takbull_transaction_id: string | null
@@ -4964,12 +5226,19 @@ export type Database = {
         Insert: {
           amount_agorot: number
           attempt?: number
+          billing_interval?: string | null
           created_at?: string
           document_url?: string | null
           error_code?: string | null
           error_message?: string | null
+          help_agorot?: number
+          help_parts?: string[]
           id?: string
+          joining_price_agorot?: number | null
+          live_price?: boolean
           period_month: string
+          period_start?: string | null
+          setup_agorot?: number
           status?: string
           takbull_order_ref?: string | null
           takbull_transaction_id?: string | null
@@ -4979,12 +5248,19 @@ export type Database = {
         Update: {
           amount_agorot?: number
           attempt?: number
+          billing_interval?: string | null
           created_at?: string
           document_url?: string | null
           error_code?: string | null
           error_message?: string | null
+          help_agorot?: number
+          help_parts?: string[]
           id?: string
+          joining_price_agorot?: number | null
+          live_price?: boolean
           period_month?: string
+          period_start?: string | null
+          setup_agorot?: number
           status?: string
           takbull_order_ref?: string | null
           takbull_transaction_id?: string | null
@@ -4994,6 +5270,149 @@ export type Database = {
         Relationships: [
           {
             foreignKeyName: "platform_payments_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "tenants"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      platform_setup_offers: {
+        Row: {
+          accepted_at: string | null
+          answered_at: string | null
+          charge_amount_agorot: number | null
+          charge_error: string | null
+          charge_status: string
+          chosen_part: string | null
+          created_at: string
+          email_sent_at: string | null
+          expires_at: string | null
+          first_payment_id: string | null
+          id: string
+          kind: string
+          managed_alone: boolean | null
+          offered_at: string
+          paid_at: string | null
+          price_agorot: number
+          refund_agorot: number | null
+          refund_attempts: number
+          refund_error: string | null
+          refund_status: string
+          refunded_at: string | null
+          status: string
+          takbull_order_ref: string | null
+          tenant_id: string
+          updated_at: string
+        }
+        Insert: {
+          accepted_at?: string | null
+          answered_at?: string | null
+          charge_amount_agorot?: number | null
+          charge_error?: string | null
+          charge_status?: string
+          chosen_part?: string | null
+          created_at?: string
+          email_sent_at?: string | null
+          expires_at?: string | null
+          first_payment_id?: string | null
+          id?: string
+          kind: string
+          managed_alone?: boolean | null
+          offered_at?: string
+          paid_at?: string | null
+          price_agorot: number
+          refund_agorot?: number | null
+          refund_attempts?: number
+          refund_error?: string | null
+          refund_status?: string
+          refunded_at?: string | null
+          status: string
+          takbull_order_ref?: string | null
+          tenant_id: string
+          updated_at?: string
+        }
+        Update: {
+          accepted_at?: string | null
+          answered_at?: string | null
+          charge_amount_agorot?: number | null
+          charge_error?: string | null
+          charge_status?: string
+          chosen_part?: string | null
+          created_at?: string
+          email_sent_at?: string | null
+          expires_at?: string | null
+          first_payment_id?: string | null
+          id?: string
+          kind?: string
+          managed_alone?: boolean | null
+          offered_at?: string
+          paid_at?: string | null
+          price_agorot?: number
+          refund_agorot?: number | null
+          refund_attempts?: number
+          refund_error?: string | null
+          refund_status?: string
+          refunded_at?: string | null
+          status?: string
+          takbull_order_ref?: string | null
+          tenant_id?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "platform_setup_offers_first_payment_id_fkey"
+            columns: ["first_payment_id"]
+            isOneToOne: false
+            referencedRelation: "platform_payments"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "platform_setup_offers_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: true
+            referencedRelation: "tenants"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      platform_setup_purchases: {
+        Row: {
+          amount_agorot: number
+          created_at: string
+          error_message: string | null
+          id: string
+          live_price: boolean
+          status: string
+          takbull_order_ref: string | null
+          tenant_id: string
+          updated_at: string
+        }
+        Insert: {
+          amount_agorot: number
+          created_at?: string
+          error_message?: string | null
+          id?: string
+          live_price?: boolean
+          status?: string
+          takbull_order_ref?: string | null
+          tenant_id: string
+          updated_at?: string
+        }
+        Update: {
+          amount_agorot?: number
+          created_at?: string
+          error_message?: string | null
+          id?: string
+          live_price?: boolean
+          status?: string
+          takbull_order_ref?: string | null
+          tenant_id?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "platform_setup_purchases_tenant_id_fkey"
             columns: ["tenant_id"]
             isOneToOne: false
             referencedRelation: "tenants"
@@ -5195,6 +5614,76 @@ export type Database = {
             foreignKeyName: "quotes_tenant_id_fkey"
             columns: ["tenant_id"]
             isOneToOne: false
+            referencedRelation: "tenants"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      receipt_copies_held: {
+        Row: {
+          attempts: number
+          created_at: string
+          document_number: string
+          file_path: string
+          id: string
+          message_id: string
+          reason: string
+          tenant_id: string
+        }
+        Insert: {
+          attempts?: number
+          created_at?: string
+          document_number: string
+          file_path: string
+          id?: string
+          message_id: string
+          reason: string
+          tenant_id: string
+        }
+        Update: {
+          attempts?: number
+          created_at?: string
+          document_number?: string
+          file_path?: string
+          id?: string
+          message_id?: string
+          reason?: string
+          tenant_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "receipt_copies_held_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "tenants"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      receipt_copy_addresses: {
+        Row: {
+          created_at: string
+          forward_to: string | null
+          tenant_id: string
+          token: string
+        }
+        Insert: {
+          created_at?: string
+          forward_to?: string | null
+          tenant_id: string
+          token: string
+        }
+        Update: {
+          created_at?: string
+          forward_to?: string | null
+          tenant_id?: string
+          token?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "receipt_copy_addresses_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: true
             referencedRelation: "tenants"
             referencedColumns: ["id"]
           },
@@ -5777,6 +6266,54 @@ export type Database = {
           },
         ]
       }
+      site_bar_clicks: {
+        Row: {
+          clicks: number
+          day: string
+          key: string
+          lang: string
+          page: string
+          version: number
+        }
+        Insert: {
+          clicks?: number
+          day?: string
+          key: string
+          lang: string
+          page?: string
+          version: number
+        }
+        Update: {
+          clicks?: number
+          day?: string
+          key?: string
+          lang?: string
+          page?: string
+          version?: number
+        }
+        Relationships: []
+      }
+      site_settings: {
+        Row: {
+          key: string
+          lang: string
+          updated_at: string
+          value: Json
+        }
+        Insert: {
+          key: string
+          lang: string
+          updated_at?: string
+          value: Json
+        }
+        Update: {
+          key?: string
+          lang?: string
+          updated_at?: string
+          value?: Json
+        }
+        Relationships: []
+      }
       staff: {
         Row: {
           contract_type: string | null
@@ -5952,6 +6489,8 @@ export type Database = {
       }
       studio_subscriptions: {
         Row: {
+          billing_interval: string
+          cancel_at_period_end: boolean
           card_expiry: string | null
           card_last4: string | null
           card_saved_at: string | null
@@ -5960,13 +6499,21 @@ export type Database = {
           failed_attempts: number
           founder: boolean
           free_until: string | null
+          help_parts: string[]
+          joining_price_until: string | null
           last_failed_at: string | null
           monthly_amount_agorot: number | null
           next_charge_on: string | null
+          paid_through: string | null
+          pending_interval: string | null
+          renewal_reminder_for: string | null
+          setup_included: boolean
           tenant_id: string
           updated_at: string
         }
         Insert: {
+          billing_interval?: string
+          cancel_at_period_end?: boolean
           card_expiry?: string | null
           card_last4?: string | null
           card_saved_at?: string | null
@@ -5975,13 +6522,21 @@ export type Database = {
           failed_attempts?: number
           founder?: boolean
           free_until?: string | null
+          help_parts?: string[]
+          joining_price_until?: string | null
           last_failed_at?: string | null
           monthly_amount_agorot?: number | null
           next_charge_on?: string | null
+          paid_through?: string | null
+          pending_interval?: string | null
+          renewal_reminder_for?: string | null
+          setup_included?: boolean
           tenant_id: string
           updated_at?: string
         }
         Update: {
+          billing_interval?: string
+          cancel_at_period_end?: boolean
           card_expiry?: string | null
           card_last4?: string | null
           card_saved_at?: string | null
@@ -5990,9 +6545,15 @@ export type Database = {
           failed_attempts?: number
           founder?: boolean
           free_until?: string | null
+          help_parts?: string[]
+          joining_price_until?: string | null
           last_failed_at?: string | null
           monthly_amount_agorot?: number | null
           next_charge_on?: string | null
+          paid_through?: string | null
+          pending_interval?: string | null
+          renewal_reminder_for?: string | null
+          setup_included?: boolean
           tenant_id?: string
           updated_at?: string
         }
@@ -6769,6 +7330,7 @@ export type Database = {
           accessibility_statement_url: string | null
           assistant_studio_data: boolean
           billing_policy: Json
+          bookings_close_at: string | null
           business_preset: string
           card_payments_state: string | null
           celebrations: Json
@@ -6860,6 +7422,7 @@ export type Database = {
           teaches_classes: boolean
           terms_url: string | null
           tranzila_terminal_name: string | null
+          trial_emails_sent: string[]
           trial_ends_at: string | null
           updated_at: string
           vat_report_period: string
@@ -6875,6 +7438,7 @@ export type Database = {
           accessibility_statement_url?: string | null
           assistant_studio_data?: boolean
           billing_policy?: Json
+          bookings_close_at?: string | null
           business_preset?: string
           card_payments_state?: string | null
           celebrations?: Json
@@ -6966,6 +7530,7 @@ export type Database = {
           teaches_classes?: boolean
           terms_url?: string | null
           tranzila_terminal_name?: string | null
+          trial_emails_sent?: string[]
           trial_ends_at?: string | null
           updated_at?: string
           vat_report_period?: string
@@ -6981,6 +7546,7 @@ export type Database = {
           accessibility_statement_url?: string | null
           assistant_studio_data?: boolean
           billing_policy?: Json
+          bookings_close_at?: string | null
           business_preset?: string
           card_payments_state?: string | null
           celebrations?: Json
@@ -7072,6 +7638,7 @@ export type Database = {
           teaches_classes?: boolean
           terms_url?: string | null
           tranzila_terminal_name?: string | null
+          trial_emails_sent?: string[]
           trial_ends_at?: string | null
           updated_at?: string
           vat_report_period?: string
@@ -7751,6 +8318,10 @@ export type Database = {
         Args: { p_engagement_id: string; p_photos: Json }
         Returns: Json
       }
+      add_studio_help_parts: {
+        Args: { p_parts: string[]; p_tenant_id: string }
+        Returns: undefined
+      }
       admin_enrolment_lookup_email: { Args: { p_email: string }; Returns: Json }
       admin_get_document_signed_url_path: {
         Args: { p_payment_id: string }
@@ -7808,6 +8379,49 @@ export type Database = {
       assert_can_request_age_review: {
         Args: { p_person_id: string; p_tenant_id: string }
         Returns: undefined
+      }
+      assign_setup_offers: {
+        Args: {
+          p_days: number
+          p_gap_days?: number
+          p_part_price: number
+          p_places: number
+          p_price_agorot: number
+          p_setup_fee: number
+        }
+        Returns: {
+          accepted_at: string | null
+          answered_at: string | null
+          charge_amount_agorot: number | null
+          charge_error: string | null
+          charge_status: string
+          chosen_part: string | null
+          created_at: string
+          email_sent_at: string | null
+          expires_at: string | null
+          first_payment_id: string | null
+          id: string
+          kind: string
+          managed_alone: boolean | null
+          offered_at: string
+          paid_at: string | null
+          price_agorot: number
+          refund_agorot: number | null
+          refund_attempts: number
+          refund_error: string | null
+          refund_status: string
+          refunded_at: string | null
+          status: string
+          takbull_order_ref: string | null
+          tenant_id: string
+          updated_at: string
+        }[]
+        SetofOptions: {
+          from: "*"
+          to: "platform_setup_offers"
+          isOneToOne: false
+          isSetofReturn: true
+        }
       }
       assign_studio_owner: {
         Args: { p_tenant_id: string; p_user_id: string }
@@ -8000,6 +8614,10 @@ export type Database = {
         }
         Returns: Json
       }
+      count_sticky_bar_click: {
+        Args: { p_lang: string; p_page: string }
+        Returns: undefined
+      }
       create_expense: {
         Args: {
           p_category_id: string
@@ -8065,6 +8683,7 @@ export type Database = {
       create_self_serve_studio: {
         Args: {
           p_accent_color: string
+          p_bookings_close_at?: string
           p_country: string
           p_currency: string
           p_invoicing_provider: string
@@ -8078,6 +8697,7 @@ export type Database = {
           p_subdomain: string
           p_terms_language: string
           p_terms_version: string
+          p_trial_ends_at?: string
           p_user_agent?: string
           p_user_id: string
           p_vertical: string
@@ -8302,23 +8922,18 @@ export type Database = {
       get_my_profile: {
         Args: never
         Returns: {
-          country: string | null
+          country: string
           created_at: string
-          email: string | null
+          email: string
+          full_name: string
           id: string
           is_platform_support: boolean
-          language: string | null
-          person_id: string | null
+          language: string
+          person_id: string
           role: string[]
-          tenant_id: string | null
+          tenant_id: string
           updated_at: string
         }[]
-        SetofOptions: {
-          from: "*"
-          to: "user_profiles"
-          isOneToOne: false
-          isSetofReturn: true
-        }
       }
       get_my_shop_orders: { Args: never; Returns: Json }
       get_my_teaching: { Args: never; Returns: Json }
@@ -8713,6 +9328,8 @@ export type Database = {
         Args: { p_email_key: string; p_tenant_id: string }
         Returns: boolean
       }
+      is_language: { Args: { p_code: string }; Returns: boolean }
+      is_legal_language: { Args: { p_code: string }; Returns: boolean }
       is_minor: { Args: { date_of_birth: string }; Returns: boolean }
       is_my_studio_admin: { Args: never; Returns: boolean }
       is_platform_owner_email: { Args: { p_email: string }; Returns: boolean }
@@ -8899,19 +9516,44 @@ export type Database = {
         Returns: string
       }
       my_login_has_password: { Args: never; Returns: boolean }
+      my_setup_offer: {
+        Args: never
+        Returns: {
+          card_last4: string
+          charge_status: string
+          chosen_part: string
+          expires_at: string
+          help_parts: string[]
+          kind: string
+          price_agorot: number
+          refund_agorot: number
+          status: string
+        }[]
+      }
       my_studio_subscription: {
         Args: never
         Returns: {
+          billing_interval: string
+          cancel_at_period_end: boolean
           card_expiry: string
           card_last4: string
           card_saved_at: string
           failed_attempts: number
           founder: boolean
           free_until: string
+          had_plan_before: boolean
+          has_subscription: boolean
+          help_paid_agorot: number
+          help_parts: string[]
+          joining_price_until: string
           last_payment_agorot: number
           last_payment_at: string
           last_payment_status: string
+          monthly_amount_agorot: number
           next_charge_on: string
+          paid_through: string
+          pending_interval: string
+          setup_included: boolean
           sub_status: string
           trial_ends_at: string
         }[]
@@ -9362,9 +10004,11 @@ export type Database = {
       save_shop_product: { Args: { p_product: Json }; Returns: string }
       save_studio_card_token: {
         Args: {
+          p_billing_interval?: string
           p_expiry: string
           p_last4: string
           p_next_charge_on: string
+          p_setup_included?: boolean
           p_tenant_id: string
           p_token: string
         }
@@ -9575,6 +10219,8 @@ export type Database = {
         Args: { p_income_id: string; p_person_id: string }
         Returns: number
       }
+      set_my_plan_cancelled: { Args: { p_cancel: boolean }; Returns: undefined }
+      set_my_plan_interval: { Args: { p_interval: string }; Returns: undefined }
       set_own_monthly_price: {
         Args: {
           p_monthly_minor: number
@@ -9640,6 +10286,16 @@ export type Database = {
         }
         Returns: string
       }
+      site_bar_click_totals: {
+        Args: never
+        Returns: {
+          clicks: number
+          key: string
+          lang: string
+          page: string
+          version: number
+        }[]
+      }
       smugmug_admin_tenant_id: { Args: never; Returns: string }
       start_class_card_purchase: {
         Args: { p_card_type_id: string; p_person_id?: string }
@@ -9654,10 +10310,18 @@ export type Database = {
           is_on: boolean
         }[]
       }
+      studio_help_paid_agorot: {
+        Args: { p_tenant_id: string }
+        Returns: number
+      }
       studio_offers_coupons: { Args: { p_tenant_id: string }; Returns: boolean }
       studio_paid_between: {
         Args: { p_from: string; p_tenant_id: string; p_to: string }
         Returns: number
+      }
+      studio_taking_new_bookings: {
+        Args: { p_tenant_id: string }
+        Returns: boolean
       }
       tenant_early_features: { Args: { p_tenant_id: string }; Returns: boolean }
       tenant_has_succeeded_payment: {

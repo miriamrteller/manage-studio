@@ -5,7 +5,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Button } from '@/components/ui/button';
 import { useTenant } from '@/hooks/useTenant';
 import { useCurrentUser } from '@/hooks/useCurrentUser';
-import { hasAcceptedPlatformTerms, platformTermsVersion, recordLegalAcceptance } from '@/legal/acceptance';
+import { currentPlatformTermsAcceptance, platformTermsVersion, recordLegalAcceptance } from '@/legal/acceptance';
 import { useLegalLang } from '@/legal/useLegalDocument';
 import { useFirstRunStep } from '@/lib/firstRunSteps';
 import { isDevSite } from '@/lib/devStudioPicker';
@@ -39,10 +39,10 @@ export function PlatformTermsGate({ children, devSite = isDevSite() }: { childre
     staleTime: 30 * 60 * 1000,
     retry: false,
     queryFn: async () => {
-      const version = await platformTermsVersion();
       try {
-        return { version, accepted: await hasAcceptedPlatformTerms(tenant!.id, version) };
+        return await currentPlatformTermsAcceptance(tenant!.id);
       } catch (err) {
+        const version = await platformTermsVersion();
         console.warn('[PlatformTermsGate] acceptance check failed; not blocking', err);
         return { version, accepted: true };
       }

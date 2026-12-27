@@ -262,8 +262,8 @@ export declare const OfferingSchema: z.ZodObject<{
     price_minor: z.ZodNumber;
     currency: z.ZodDefault<z.ZodString>;
     offering_type: z.ZodDefault<z.ZodEnum<{
-        appointment: "appointment";
         class: "class";
+        appointment: "appointment";
     }>>;
     duration_mins: z.ZodOptional<z.ZodNullable<z.ZodNumber>>;
     day_of_week: z.ZodOptional<z.ZodNullable<z.ZodNumber>>;
@@ -607,24 +607,25 @@ export declare const PaymentLogRowSchema: z.ZodObject<{
         disputed: "disputed";
     }>;
     charge_type: z.ZodEnum<{
+        renewal: "renewal";
         refund: "refund";
         initial: "initial";
-        renewal: "renewal";
         setup: "setup";
         adjustment: "adjustment";
     }>;
     provider: z.ZodString;
     payment_method: z.ZodOptional<z.ZodNullable<z.ZodEnum<{
         other: "other";
+        card: "card";
         cash: "cash";
         bank_transfer: "bank_transfer";
         bit: "bit";
-        card: "card";
     }>>>;
     paid_at: z.ZodOptional<z.ZodNullable<z.ZodString>>;
     created_at: z.ZodString;
     external_document_number: z.ZodOptional<z.ZodNullable<z.ZodString>>;
     invoice_url: z.ZodOptional<z.ZodNullable<z.ZodString>>;
+    document_pdf_path: z.ZodOptional<z.ZodNullable<z.ZodString>>;
     external_document_id: z.ZodOptional<z.ZodNullable<z.ZodString>>;
     issued_document_kind: z.ZodOptional<z.ZodNullable<z.ZodEnum<{
         receipt: "receipt";

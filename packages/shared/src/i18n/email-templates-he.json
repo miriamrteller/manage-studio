@@ -359,5 +359,14 @@
     "expiration_notice": "הקישור תקף לשעה אחת. אחר כך אפשר להתחבר בכתובת הסטודיו עם כתובת המייל הזו.",
     "questions": "יש שאלות? פשוט משיבים למייל הזה.",
     "footer_notice": "קיבלת מייל זה כי נפתח עבורך סטודיו ב-OpalSwift."
+  },
+  "takbull_receipt": {
+    "note_thanks": "תודה שבחרת ב{{studioName}}!",
+    "subject": "הקבלה שלך מ{{studioName}}",
+    "greeting": "שלום [[customerName]],",
+    "body": "תודה רבה! [[documentType]] מצורף.",
+    "sign_off": "בברכה, {{studioName}}",
+    "tag_customer_name": "[שם הלקוח]",
+    "tag_document_type": "[סוג המסמך]"
   }
 }

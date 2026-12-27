@@ -16,6 +16,7 @@ import { Button } from '@/components/ui/button';
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { FormInput } from '../ui/form';
 import { formatCountdown, useEmailCooldown, type CooldownReason } from '@/lib/emailSendCooldown';
+import { isPlatformAppHost } from '@/lib/resolveTenantSubdomain';
 
 /**
  * LoginForm: Presentational component for login form UI
@@ -48,7 +49,7 @@ interface LoginFormProps {
   onBackToCodeSend: () => void;
   onMessageDismiss?: () => void;
   /** CAPTCHA check (from useLogin); shown before each send or sign-in when configured. */
-  captcha?: Pick<Captcha, 'widget' | 'ready'>;
+  captcha?: Pick<Captcha, 'widget' | 'ready'> & Partial<Pick<Captcha, 'unavailable'>>;
   /** Start on this tab (e.g. from "Send me a new link" on an expired-link page). */
   initialMode?: AuthMode;
   /** Prefill the email. */
@@ -56,6 +57,18 @@ interface LoginFormProps {
   /** "Forgot password?" on the Password tab: emails a link to set a new password. */
   onForgotPassword?: (email: string) => Promise<void>;
 }
+
+const COOLDOWN_SENT_KEY = {
+  link: 'pages.login.cooldown_sent_link',
+  code: 'pages.login.cooldown_sent_code',
+  platform: 'pages.login.cooldown_sent_platform',
+} as const;
+
+const COOLDOWN_SR_SENT_KEY = {
+  link: 'pages.login.cooldown_sr_sent_link',
+  code: 'pages.login.cooldown_sr_sent_code',
+  platform: 'pages.login.cooldown_sr_sent_platform',
+} as const;
 
 /**
  * The wait before another sign-in email: what was sent, and when a new one can
@@ -68,7 +81,8 @@ function EmailCooldownNotice({
   seconds,
   reason,
 }: {
-  kind: 'link' | 'code';
+  /** 'platform': app.opalswift.com, which never says whether or what it sent. */
+  kind: 'link' | 'code' | 'platform';
   email: string;
   seconds: number;
   reason: CooldownReason | null;
@@ -83,14 +97,14 @@ function EmailCooldownNotice({
     ? null
     : reason === 'rate_limited'
       ? t('pages.login.cooldown_rate_limited', { seconds })
-      : t(kind === 'link' ? 'pages.login.cooldown_sent_link' : 'pages.login.cooldown_sent_code', {
+      : t(COOLDOWN_SENT_KEY[kind], {
           email,
           time: formatCountdown(seconds),
         });
   const announced = waiting
     ? reason === 'rate_limited'
       ? t('pages.login.cooldown_sr_rate_limited')
-      : t(kind === 'link' ? 'pages.login.cooldown_sr_sent_link' : 'pages.login.cooldown_sr_sent_code', { email })
+      : t(COOLDOWN_SR_SENT_KEY[kind], { email })
     : wasWaiting
       ? t('pages.login.cooldown_ready')
       : '';
@@ -123,7 +137,10 @@ export function LoginForm({
   initialEmail,
   onForgotPassword,
 }: LoginFormProps) {
-  const captchaReady = captcha?.ready ?? true;
+  // When the check can't load on this network, codes and links go by our server instead
+  // (useLogin), so those buttons work; a password can't be checked, so a code is offered.
+  const checkUnavailable = captcha?.unavailable ?? false;
+  const captchaReady = (captcha?.ready ?? true) || checkUnavailable;
   const { t } = useTranslation();
   const [authMode, setAuthMode] = useState<AuthMode>(initialMode);
 
@@ -139,6 +156,8 @@ export function LoginForm({
   const { register, handleSubmit, reset, watch, formState: { errors, isSubmitted } } = form;
   const typedEmail = (watch('email') as string | undefined) ?? '';
   const showCodeVerifyStep = authMode === 'code' && codeStep === 'verify';
+  // app.opalswift.com shows the same words for every email: it never says whose login it is.
+  const platformHost = isPlatformAppHost();
   // The wait applies per email, across reloads, to both links and codes.
   const cooldown = useEmailCooldown(showCodeVerifyStep ? codeEmail : typedEmail);
 
@@ -153,6 +172,7 @@ export function LoginForm({
 
   // "Forgot password?" needs the email typed above; it says so instead of failing.
   const [forgotHint, setForgotHint] = useState(false);
+  const [codeHint, setCodeHint] = useState(false);
   const handleForgotPassword = async () => {
     const email = typedEmail.trim();
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
@@ -204,7 +224,7 @@ export function LoginForm({
       {showCodeVerifyStep ? (
         <div className="space-y-6" role="region" aria-label={t('pages.login.verify_code')}>
           <p className="text-center text-sm text-gray-600">
-            {t('pages.login.code_sent_to', { email: codeEmail })}
+            {t(platformHost ? 'pages.login.code_sent_to_platform' : 'pages.login.code_sent_to', { email: codeEmail })}
           </p>
 
           <OtpCodeForm
@@ -213,7 +233,7 @@ export function LoginForm({
             verifyLabelKey="pages.login.verify_code"
           />
 
-          <EmailCooldownNotice kind="code" email={codeEmail} seconds={cooldown.seconds} reason={cooldown.reason} />
+          <EmailCooldownNotice kind={platformHost ? 'platform' : 'code'} email={codeEmail} seconds={cooldown.seconds} reason={cooldown.reason} />
 
           {canResend && captcha?.widget}
 
@@ -270,7 +290,7 @@ export function LoginForm({
                 type="button"
                 className="text-sm font-medium text-primary underline-offset-2 hover:underline focus-visible:outline-2 outline-offset-2 disabled:opacity-50"
                 onClick={() => void handleForgotPassword()}
-                disabled={isLoading || !captchaReady}
+                disabled={isLoading || !(captcha?.ready ?? true)}
               >
                 {t('pages.login.forgot_password')}
               </button>
@@ -284,7 +304,7 @@ export function LoginForm({
 
           {authMode !== 'password' && (
             <EmailCooldownNotice
-              kind={authMode === 'magic_link' ? 'link' : 'code'}
+              kind={platformHost ? 'platform' : authMode === 'magic_link' ? 'link' : 'code'}
               email={typedEmail}
               seconds={cooldown.seconds}
               reason={cooldown.reason}
@@ -293,6 +313,40 @@ export function LoginForm({
 
           {!emailWaiting && captcha?.widget}
 
+          {checkUnavailable && (
+            <p className="text-sm text-gray-700" role="status">
+              {t(authMode === 'password' ? 'pages.login.check_unavailable_password' : 'pages.login.check_unavailable_email')}
+            </p>
+          )}
+
+          {checkUnavailable && authMode === 'password' ? (
+            <Button
+              type="button"
+              variant="primary"
+              size="md"
+              fullWidth
+              isLoading={isLoading}
+              onClick={() => {
+                const email = typedEmail.trim();
+                if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+                  setCodeHint(true);
+                  return;
+                }
+                setCodeHint(false);
+                setAuthMode('code');
+                void onSubmit({ email } as FormData, 'code');
+              }}
+            >
+              {isLoading ? t('common.loading') : t('pages.login.email_me_code')}
+            </Button>
+          ) : null}
+          {checkUnavailable && authMode === 'password' ? (
+            codeHint && (
+              <p className="text-sm text-gray-700" role="status">
+                {t('pages.login.code_needs_email')}
+              </p>
+            )
+          ) : (
           <Button
             type="submit"
             variant="primary"
@@ -311,6 +365,7 @@ export function LoginForm({
                     ? t('pages.login.enter_code')
                     : t('pages.login.send_code')}
           </Button>
+          )}
         </form>
       )}
     </>
