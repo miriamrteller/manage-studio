@@ -11,6 +11,11 @@ import type {
   StudentsListFamily,
 } from '../../hooks/useStudentsListLookups';
 import { ExpandedStudentRow } from '../ExpandedStudentRow';
+import { useIsReleased } from '@/features/whats-new/useEarlyFeatures';
+import { CALMER_LOOK_RELEASE } from '@/lib/calmerLook';
+
+/** Columns a phone leaves out in the calmer look: the person's page has them (owner, 26 Dec 2026). */
+const PHONE_HIDDEN = new Set(['expander', 'date_of_birth', 'guardian', 'actions']);
 
 /** The Students table: sortable headers, rows, and the expanded detail row. */
 export function StudentsTable({
@@ -45,6 +50,8 @@ export function StudentsTable({
   onTogglePage: (selected: boolean) => void;
 }) {
   const { t } = useTranslation();
+  const calmer = useIsReleased()(CALMER_LOOK_RELEASE);
+  const phoneHidden = (id: string) => (calmer && PHONE_HIDDEN.has(id) ? ' hidden sm:table-cell' : '');
 
   return (
     <div className="card overflow-x-auto max-sm:p-2">
@@ -63,7 +70,7 @@ export function StudentsTable({
                 aria-label={t('client_actions.select_page')}
               />
             </th>
-            <th className="px-1 sm:px-3 py-3" style={{ width: 32 }} />
+            <th className={`px-1 sm:px-3 py-3${phoneHidden('expander')}`} style={{ width: 32 }} />
             <SortableHeader
               label={t('pages.people.name_label')}
               sortKey="name"
@@ -85,11 +92,11 @@ export function StudentsTable({
                 currentField={sortField}
                 currentOrder={sortOrder}
                 onSort={onSort}
-                className="px-2 sm:px-3 py-3 text-start font-medium text-gray-700"
+                className={`px-2 sm:px-3 py-3 text-start font-medium text-gray-700${phoneHidden('date_of_birth')}`}
               />
             )}
             {table.getColumn('guardian')?.getIsVisible() !== false && (
-              <th className="px-2 sm:px-3 py-3 text-start font-medium text-gray-700">
+              <th className={`px-2 sm:px-3 py-3 text-start font-medium text-gray-700${phoneHidden('guardian')}`}>
                 {t('pages.students.guardian_column')}
               </th>
             )}
@@ -98,7 +105,7 @@ export function StudentsTable({
                 {toPayLabel ?? t('pages.people.still_to_pay')}
               </th>
             )}
-            <th className="px-2 sm:px-3 py-3" />
+            <th className={`px-2 sm:px-3 py-3${phoneHidden('actions')}`} />
           </tr>
         </thead>
         <tbody>
@@ -113,7 +120,7 @@ export function StudentsTable({
                     key={cell.id}
                     className={`${cell.column.id === 'expander' || cell.column.id === 'select' ? 'px-1' : 'px-2'} sm:px-3 py-3${
                       cell.column.id === 'email' ? ' hidden sm:table-cell' : ''
-                    }`}
+                    }${phoneHidden(cell.column.id)}`}
                   >
                     {flexRender(cell.column.columnDef.cell, cell.getContext())}
                   </td>

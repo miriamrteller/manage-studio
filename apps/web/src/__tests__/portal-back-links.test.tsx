@@ -234,9 +234,16 @@ describe('/enrol/complete job contract', () => {
 
 describe('menu per vertical', () => {
   const ilTenant = { country: 'IL', payment_provider: 'grow' };
-  const paths = (vertical: VerticalId, roles: string[]) =>
+  // Before "tidy_menus" reaches the studio (the pages as they were), or after it (released).
+  const paths = (vertical: VerticalId, roles: string[], released = false) =>
     buildNavSections(
-      navigationConfig.filter((item: NavItem) => matchesProfile(item, profileForSkin(vertical)) && matchesTenantFilter(item, ilTenant)),
+      navigationConfig.filter(
+        (item: NavItem) =>
+          matchesProfile(item, profileForSkin(vertical)) &&
+          matchesTenantFilter(item, ilTenant) &&
+          (item.releaseId !== 'tidy_menus' || released) &&
+          (item.retiredBy !== 'tidy_menus' || !released),
+      ),
       roles,
     ).flatMap((section) => section.items.map((item) => item.path));
 
@@ -245,9 +252,10 @@ describe('menu per vertical', () => {
     '/admin/settings?tab=features', '/admin/settings?tab=locale', '/admin/settings?tab=payment',
     '/admin/settings?tab=invoicing', '/admin/settings?tab=legal', '/admin/settings?tab=security',
   ];
+  // Daily pages first, set-once pages last (owner, 26 Dec 2026).
   const finance = [
-    '/admin/finance', '/admin/finance/owed', '/admin/finance/payments', '/admin/finance/discounts', '/admin/finance/expenses', '/admin/finance/expenses/categories',
-    '/admin/finance/import', '/admin/finance/accounts',
+    '/admin/finance', '/admin/finance/owed', '/admin/finance/payments', '/admin/finance/expenses', '/admin/finance/discounts',
+    '/admin/finance/import', '/admin/finance/expenses/categories', '/admin/finance/accounts',
   ];
   const bookings = ['/admin/bookings/packages', '/admin/bookings/diary'];
 
@@ -260,7 +268,7 @@ describe('menu per vertical', () => {
       ...bookings,
       '/admin/shop/studio',
       ...finance,
-      ...settingsTabs, '/admin/settings/your-columns', '/admin/settings/waivers', '/admin/settings/bundled-payments',
+      ...settingsTabs, '/admin/settings/waivers', '/admin/settings/your-columns', '/admin/settings/bundled-payments',
     ]);
   });
 
@@ -273,14 +281,28 @@ describe('menu per vertical', () => {
       ...bookings,
       '/admin/shop/photos',
       ...finance,
-      ...settingsTabs, '/admin/settings/your-columns', '/admin/settings/waivers',
+      ...settingsTabs, '/admin/settings/waivers', '/admin/settings/your-columns',
     ]);
+  });
+
+  it('tidy menus: Settings opens on All settings, then every tab in its group, none taken away', () => {
+    const settings = paths('photographer', ['tenant_admin'], true).filter((p) => p.startsWith('/admin/settings'));
+    // Your plan shows only to a studio that sees its plan (useVisibleNav), so it is in the list here.
+    expect(settings).toEqual([
+      '/admin/settings', '/admin/settings?tab=profile', '/admin/settings?tab=business', '/admin/settings?tab=branding',
+      '/admin/settings?tab=locale', '/admin/settings?tab=features', '/admin/settings/your-columns',
+      '/admin/settings?tab=plan', '/admin/settings?tab=payment', '/admin/settings?tab=invoicing',
+      '/admin/settings/waivers', '/admin/settings?tab=legal',
+      '/admin/settings?tab=security',
+    ]);
+    const before = paths('photographer', ['tenant_admin']).filter((p) => p.startsWith('/admin/settings'));
+    for (const page of before) expect(settings).toContain(page.replace(/^\/admin\/settings$/, '/admin/settings?tab=branding'));
   });
 
   it('photographer client sees the portal entry, worded "My bookings"', () => {
     expect(paths('photographer', ['account_holder'])).toEqual(['/', '/book', '/dashboard/portal']);
     expect(i18n.getFixedT('en', 'photographer')('nav.my_account')).toBe('My bookings');
     expect(i18n.getFixedT('he', 'photographer')('nav.my_account')).toBe('ההזמנות שלי');
-    expect(i18n.getFixedT('en')('nav.my_account')).toBe('My Account');
+    expect(i18n.getFixedT('en')('nav.my_account')).toBe('My account');
   });
 });

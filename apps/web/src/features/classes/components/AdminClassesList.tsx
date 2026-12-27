@@ -5,6 +5,8 @@ import { fetchClassCounts } from '../moveStudents';
 import { formatTime } from '@shared/format';
 import { formatOfferingPrice } from '@/lib/formatOfferingPrice';
 import { Button } from '@/components/ui/button';
+import { useIsReleased } from '@/features/whats-new/useEarlyFeatures';
+import { CALMER_LOOK_RELEASE } from '@/lib/calmerLook';
 import { MoreMenu } from '@/components/ui/more-menu';
 import { EmptyState } from '@/components/shared';
 import { FilterMultiSelect, ListSearchInput, SortableHeader, type FilterOption } from '@/components/shared/table';
@@ -95,9 +97,12 @@ export function AdminClassesList() {
       capacity: classItem.max_capacity,
     });
 
+  // Calmer look (owner, 26 Dec 2026): level and ages sit under the class name, so the table has
+  // fewer columns, and the row's buttons are outlines, so Add class is the page's one main button.
+  const calmer = useIsReleased()(CALMER_LOOK_RELEASE);
   const studentsButton = (classItem: { id: string; name: string }) => (
     <Button
-      variant="primary"
+      variant={calmer ? 'outline' : 'primary'}
       size="sm"
       aria-label={t('move_students.students_button_label', { name: classItem.name })}
       onClick={() => navigate(`/admin/people?class=${encodeURIComponent(classItem.id)}`)}
@@ -397,8 +402,8 @@ export function AdminClassesList() {
                 {/* Season and location only on wide screens: on a laptop the table ran off the edge
                     and hid Edit. The Season filter above still shows the season. */}
                 <th className="hidden px-4 py-3 text-start font-medium xl:table-cell">{t('form.class.term')}</th>
-                <th className="px-4 py-3 text-start font-medium">{t('form.class.level')}</th>
-                <th className="px-4 py-3 text-start font-medium">{t('pages.classes.ages')}</th>
+                {!calmer && <th className="px-4 py-3 text-start font-medium">{t('form.class.level')}</th>}
+                {!calmer && <th className="px-4 py-3 text-start font-medium">{t('pages.classes.ages')}</th>}
                 <th className="hidden px-4 py-3 text-start font-medium xl:table-cell">{t('form.class.location')}</th>
                 <SortableHeader
                   label={t('pages.classes.time')}
@@ -440,16 +445,27 @@ export function AdminClassesList() {
                   className="border-b hover:bg-opacity-50"
                   style={{ borderColor: 'var(--color-border-default)' }}
                 >
-                  <td className="px-4 py-3">{classItem.name}</td>
+                  <td className="px-4 py-3">
+                    {calmer ? <span className="font-medium">{classItem.name}</span> : classItem.name}
+                    {calmer && (classItem.category_id || ageRange) && (
+                      <span className="block text-xs text-gray-500">
+                        {classItem.category_id ? levelById.get(classItem.category_id) : null}
+                        {classItem.category_id && levelById.get(classItem.category_id) && ageRange ? ' · ' : null}
+                        {ageRange && <bdi dir="ltr">{ageRange}</bdi>}
+                      </span>
+                    )}
+                  </td>
                   <td className="hidden px-4 py-3 xl:table-cell">
                     {termById.get(classItem.season_id) || '—'}
                   </td>
-                  <td className="px-4 py-3">
-                    {classItem.category_id ? levelById.get(classItem.category_id) || '—' : '—'}
-                  </td>
-                  <td className="px-4 py-3">{ageRange ? <bdi dir="ltr">{ageRange}</bdi> : '—'}</td>
+                  {!calmer && (
+                    <td className="px-4 py-3">
+                      {classItem.category_id ? levelById.get(classItem.category_id) || '—' : '—'}
+                    </td>
+                  )}
+                  {!calmer && <td className="px-4 py-3">{ageRange ? <bdi dir="ltr">{ageRange}</bdi> : '—'}</td>}
                   <td className="hidden px-4 py-3 xl:table-cell">{classItem.location || '—'}</td>
-                  <td className="px-4 py-3">
+                  <td className={`px-4 py-3${calmer ? ' whitespace-nowrap' : ''}`}>
                     {classItem.day_of_week != null
                       ? `${t(`form.class.day_${classItem.day_of_week}`)}, `
                       : ''}

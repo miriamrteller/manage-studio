@@ -7,6 +7,8 @@ import { currentStudioDisplayName } from '@/lib/studioDisplayName';
 import { analyzeLogo, chooseLogoTreatment, type HeaderSurface, type LogoTone } from '@/lib/theme/logoTone';
 
 import { queryKeys } from '@/lib/queryKeys';
+import { useIsReleased } from '@/features/whats-new/useEarlyFeatures';
+import { CALMER_LOOK_RELEASE } from '@/lib/calmerLook';
 const LOGO_HEIGHT = 32;
 const LOGO_MAX_WIDTH = 160;
 
@@ -50,13 +52,18 @@ export function HeaderLogo({ tenant, soft }: { tenant: TenantConfig | null; soft
     [tenant, soft, logoTone, logoDarkTone],
   );
   const name = currentStudioDisplayName(tenant);
+  // Calmer look (owner, 26 Dec 2026): on a phone a long name runs to two lines before it is cut.
+  const twoLines = useIsReleased()(CALMER_LOOK_RELEASE);
 
   switch (treatment.kind) {
     case 'name':
       // dir="auto": a Latin name in a Hebrew page keeps its own direction, so a
       // long name is cut with an ellipsis at its end, not clipped at its start.
       return (
-        <span dir="auto" className={`block min-w-0 truncate ${soft ? 'text-primary' : 'text-on-primary'}`}>
+        <span
+          dir="auto"
+          className={`block min-w-0 ${twoLines ? 'line-clamp-2 text-base leading-tight md:truncate md:text-lg' : 'truncate'} ${soft ? 'text-primary' : 'text-on-primary'}`}
+        >
           {name}
         </span>
       );

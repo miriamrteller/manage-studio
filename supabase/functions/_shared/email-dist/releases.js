@@ -106,6 +106,14 @@ export const RELEASES = [
     // Open receipt + Receipts for your accountant (month or year download). Waits for the first
     // Takbull copy to land on its payment on HQ.
     { id: 'receipts_for_accountant', liveOn: '2026-12-27', awaitingProof: true },
+    // Tidier menus (owner, 26 Dec 2026): Settings opens on All settings in four groups, Your plan
+    // gets its own tab and menu line, Notifications is called Messages, page titles sit above the tabs.
+    { id: 'tidy_menus', liveOn: '2026-12-27' },
+    // Calmer look (owner, 26 Dec 2026, design check): lists that fit a phone, Elegant's clean body
+    // font on work pages, one main button per page, What's new in the studio's colours, money
+    // figures two to a row, the studio name on two lines, fewer class columns, the same quick
+    // buttons on every Home (apps/web/src/lib/calmerLook.ts).
+    { id: 'calmer_look', liveOn: '2026-12-27' },
     // Your own columns (owner, 24 Dec 2026, Magic import plan): a client sheet's columns OpalSwift
     // doesn't know are kept under the studio's own names and shown on the client's page. Nothing
     // studios rely on changes: "Leave out" still leaves a column out.

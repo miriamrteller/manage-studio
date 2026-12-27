@@ -16,6 +16,8 @@ import { PoweredByOpalSwift } from '../components/PoweredByOpalSwift';
 import { AssistantProvider } from '@/features/assistant/AssistantContext';
 import { WhatsNewProvider } from '@/features/whats-new/WhatsNewContext';
 import { WhatsNewBar } from '@/features/whats-new/WhatsNewBar';
+import { useIsReleased } from '@/features/whats-new/useEarlyFeatures';
+import { CALMER_LOOK_RELEASE } from '@/lib/calmerLook';
 import { ReportProblemProvider } from '../components/ReportProblem';
 import { currentStudioDisplayName } from '../lib/studioDisplayName';
 
@@ -62,6 +64,17 @@ function AppLayoutContent({ children }: { children: ReactNode }) {
     if (scrollColumnRef.current) scrollColumnRef.current.scrollTop = 0;
     if (document.scrollingElement) document.scrollingElement.scrollTop = 0;
   }, [pathname, hash]);
+
+  // The calmer look (owner, 26 Dec 2026) on the studio's own work pages: e.g. a serif-throughout
+  // font pair reads in its clean body font there (index.css, html[data-studio-workspace]).
+  const calmerLook = useIsReleased()(CALMER_LOOK_RELEASE);
+  const workspace = calmerLook && isStudioWorkspace(pathname);
+  useEffect(() => {
+    const root = document.documentElement;
+    if (workspace) root.setAttribute('data-studio-workspace', '');
+    else root.removeAttribute('data-studio-workspace');
+    return () => root.removeAttribute('data-studio-workspace');
+  }, [workspace]);
 
   return (
     <div

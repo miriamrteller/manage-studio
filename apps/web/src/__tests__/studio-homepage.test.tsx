@@ -182,20 +182,20 @@ describe('who is looking', () => {
   it('a signed-out visitor sees no account links', () => {
     renderHome('dance');
     expect(screen.queryByRole('link', { name: 'Open your dashboard' })).toBeNull();
-    expect(screen.queryByRole('link', { name: 'My Account' })).toBeNull();
+    expect(screen.queryByRole('link', { name: 'My account' })).toBeNull();
   });
 
   it('a signed-in parent gets their account link, not a redirect', () => {
     h.roles = ['account_holder'];
     renderHome('dance');
-    expect(screen.getByRole('link', { name: 'My Account' })).toHaveAttribute('href', '/dashboard/portal');
+    expect(screen.getByRole('link', { name: 'My account' })).toHaveAttribute('href', '/dashboard/portal');
     expect(screen.getByRole('heading', { level: 1 })).toBeInTheDocument();
   });
 
   it('a signed-in student gets their dashboard link', () => {
     h.roles = ['student'];
     renderHome('dance');
-    expect(screen.getByRole('link', { name: 'Student Dashboard' })).toHaveAttribute('href', '/dashboard/student');
+    expect(screen.getByRole('link', { name: 'Student dashboard' })).toHaveAttribute('href', '/dashboard/student');
   });
 
   it('a studio admin sees the homepage with an "Open your dashboard" link', () => {

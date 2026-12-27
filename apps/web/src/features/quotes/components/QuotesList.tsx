@@ -8,10 +8,15 @@ import { QuoteStatusBadge } from './QuoteStatusBadge';
 import { friendlyError } from '@/lib/userError';
 import { useIsReleased } from '@/features/whats-new/useEarlyFeatures';
 import { formatCurrency } from '@shared/format';
+import { CALMER_LOOK_RELEASE } from '@/lib/calmerLook';
 
 export function QuotesList() {
   const { t, i18n } = useTranslation();
-  const emailsMoved = useIsReleased()('automatic_emails_one_place');
+  const isReleased = useIsReleased();
+  const emailsMoved = isReleased('automatic_emails_one_place');
+  // Calmer look (owner, 26 Dec 2026): on a phone the dates sit under the client, so nothing is cut.
+  const calmer = isReleased(CALMER_LOOK_RELEASE);
+  const phoneHidden = calmer ? ' hidden sm:table-cell' : '';
   const { data: quotes = [], isLoading, error } = useQuoteList();
 
   return (
@@ -36,8 +41,8 @@ export function QuotesList() {
                 <th className="px-3 py-2 text-start">{t('pages.quotes.columns.client')}</th>
                 <th className="px-3 py-2 text-start">{t('pages.quotes.columns.status')}</th>
                 <th className="px-3 py-2 text-start">{t('pages.quotes.columns.total')}</th>
-                <th className="px-3 py-2 text-start">{t('pages.quotes.columns.shoot_date')}</th>
-                <th className="px-3 py-2 text-start">{t('pages.quotes.columns.valid_until')}</th>
+                <th className={`px-3 py-2 text-start${phoneHidden}`}>{t('pages.quotes.columns.shoot_date')}</th>
+                <th className={`px-3 py-2 text-start${phoneHidden}`}>{t('pages.quotes.columns.valid_until')}</th>
               </tr>
             </thead>
             <tbody>
@@ -48,13 +53,18 @@ export function QuotesList() {
                       {quote.client_name ?? '—'}
                       {quote.title && <span className="ms-2 text-muted-foreground">· {quote.title}</span>}
                     </Link>
+                    {calmer && quote.shoot_date && (
+                      <span className="block text-xs font-normal text-muted-foreground sm:hidden">
+                        {t('pages.quotes.columns.shoot_date')}: {formatQuoteDate(quote.shoot_date, i18n.language)}
+                      </span>
+                    )}
                   </td>
                   <td className="px-3 py-2"><QuoteStatusBadge status={quote.status} /></td>
                   <td className="px-3 py-2">
                     <bdi>{formatCurrency(quote.total_minor, quote.currency, i18n.language)}</bdi>
                   </td>
-                  <td className="px-3 py-2">{formatQuoteDate(quote.shoot_date, i18n.language)}</td>
-                  <td className="px-3 py-2">{formatQuoteDate(quote.valid_until, i18n.language)}</td>
+                  <td className={`px-3 py-2${phoneHidden}`}>{formatQuoteDate(quote.shoot_date, i18n.language)}</td>
+                  <td className={`px-3 py-2${phoneHidden}`}>{formatQuoteDate(quote.valid_until, i18n.language)}</td>
                 </tr>
               ))}
             </tbody>

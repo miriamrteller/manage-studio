@@ -2,6 +2,8 @@ import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { createColumnHelper } from '@tanstack/react-table';
 import { Button } from '@/components/ui/button';
+import { useIsReleased } from '@/features/whats-new/useEarlyFeatures';
+import { CALMER_LOOK_RELEASE } from '@/lib/calmerLook';
 import type { StudentEnrolmentSummary } from '@/features/enrolment/lib/enrolmentFilterOptions';
 import { EnrolmentSummaryList } from '@/features/enrolment/components/EnrolmentSummaryList';
 import { resolveGuardianEmail } from '@/features/enrolment/lib/resolveGuardianEmail';
@@ -66,9 +68,37 @@ export function useStudentsListColumns({
   onToggleSelect: (person: Person, selected: boolean) => void;
 }) {
   const { t, i18n } = useTranslation();
+  // Calmer look (owner, 26 Dec 2026): the name opens the person's page, emails stay on one line,
+  // and the row's buttons are small outlines, so the page's one main button stands out.
+  const calmer = useIsReleased()(CALMER_LOOK_RELEASE);
 
-  return useMemo(
-    () => [
+  return useMemo(() => {
+    // The row's buttons: in their own column, and on a phone (calmer look) under the name, so the
+    // row fits the screen and every button stays on the row.
+    const rowActions = (row: { original: Person }, underName = false) => (
+          <div className={underName ? 'flex flex-wrap gap-2' : 'flex flex-col items-stretch gap-1 sm:flex-row sm:items-center sm:justify-end'}>
+            {canAdd && (
+              <Button
+                variant={calmer ? 'outline' : 'primary'}
+                size="sm"
+                onClick={() =>
+                  withoutClasses ? openNewShoot(row.original) : openEnrolModal(row.original)
+                }
+              >
+                {withoutClasses ? t('pages.people.new_project') : t('pages.students.enrol_button')}
+              </Button>
+            )}
+            <Button
+              variant={calmer ? 'outline' : 'secondary'}
+              size="sm"
+              onClick={() => openDetails(row.original.id)}
+            >
+              {t('pages.students.details_button')}
+            </Button>
+          </div>
+    );
+
+    return [
       columnHelper.display({
         id: 'select',
         header: () => null,
@@ -113,7 +143,17 @@ export function useStudentsListColumns({
           );
           return (
             <>
-              <span className="font-medium">{row.original.name}</span>
+              {calmer ? (
+                <button
+                  type="button"
+                  className="text-start font-medium underline-offset-2 hover:underline focus-visible:outline-2 outline-offset-2"
+                  onClick={() => openDetails(row.original.id)}
+                >
+                  {row.original.name}
+                </button>
+              ) : (
+                <span className="font-medium">{row.original.name}</span>
+              )}
               {/* Only people who opted out of studio emails are marked (audit C13). */}
               {optedOut(contactPrefsMap.get(row.original.id)) && (
                 <span className="ms-2 rounded bg-gray-100 px-1.5 py-0.5 text-xs text-gray-700">
@@ -122,10 +162,11 @@ export function useStudentsListColumns({
               )}
               {/* Phones: the email column is hidden, so show the email under the name. */}
               {email && (
-                <span className="block break-all text-xs text-gray-500 sm:hidden" dir="ltr">
+                <span className={`block text-xs text-gray-500 sm:hidden ${calmer ? 'max-w-[12rem] truncate' : 'break-all'}`} dir="ltr" title={email}>
                   {email}
                 </span>
               )}
+              {calmer && <div className="mt-2 sm:hidden">{rowActions(row, true)}</div>}
             </>
           );
         },
@@ -139,7 +180,7 @@ export function useStudentsListColumns({
             row.original.account_id ? familyMap.get(row.original.account_id) : undefined,
           );
           return email ? (
-            <span className="break-all" dir="ltr">{email}</span>
+            <span className={calmer ? 'block max-w-[16rem] truncate' : 'break-all'} dir="ltr" title={email}>{email}</span>
           ) : (
             <span className="text-gray-400 text-xs">—</span>
           );
@@ -218,30 +259,12 @@ export function useStudentsListColumns({
         header: () => null,
         cell: ({ row }) => (
           // Phones: stack the two pills instead of squeezing them.
-          <div className="flex flex-col items-stretch gap-1 sm:flex-row sm:items-center sm:justify-end">
-            {canAdd && (
-              <Button
-                variant="primary"
-                size="sm"
-                onClick={() =>
-                  withoutClasses ? openNewShoot(row.original) : openEnrolModal(row.original)
-                }
-              >
-                {withoutClasses ? t('pages.people.new_project') : t('pages.students.enrol_button')}
-              </Button>
-            )}
-            <Button
-              variant="secondary"
-              size="sm"
-              onClick={() => openDetails(row.original.id)}
-            >
-              {t('pages.students.details_button')}
-            </Button>
-          </div>
+          rowActions(row)
         ),
         size: 160,
       }),
-    ],
-    [t, i18n.language, enrolmentsByPerson, familyMap, contactPrefsMap, openEnrolModal, withoutClasses, canAdd, jobsByPerson, toPayByPerson, currency, openNewShoot, openDetails, selectedIds, onToggleSelect]
+    ];
+  },
+    [t, i18n.language, enrolmentsByPerson, familyMap, contactPrefsMap, openEnrolModal, withoutClasses, canAdd, jobsByPerson, toPayByPerson, currency, openNewShoot, openDetails, selectedIds, onToggleSelect, calmer]
   );
 }

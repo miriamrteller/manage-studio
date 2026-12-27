@@ -15,6 +15,7 @@ import {
   type DiscountUnit,
 } from '../lib/classDiscounts';
 import { currencyOf } from '@shared/currency';
+import { useSavedUndo } from '@/components/ui/saved-undo';
 
 const QUERY_KEY = 'class-discount-settings';
 const COLUMNS = Object.keys(DEFAULT_CLASS_DISCOUNTS).join(', ');
@@ -34,6 +35,14 @@ export function ClassDiscountSettings() {
   const [loaded, setLoaded] = useState(false);
   const [invalid, setInvalid] = useState<ClassDiscountField[]>([]);
   const [saved, setSaved] = useState(false);
+
+  /** The one save for the studio's discount settings (Save and the switches both use it). */
+  const upsertRow = async (row: ClassDiscountRow) => {
+    const { error } = await supabase
+      .from('class_discount_settings')
+      .upsert({ tenant_id: tenant!.id, ...row, updated_at: new Date().toISOString() });
+    if (error) throw error;
+  };
 
   const settings = useQuery({
     queryKey: [QUERY_KEY, tenant?.id],
@@ -57,17 +66,38 @@ export function ClassDiscountSettings() {
   }, [settings.isSuccess, settings.data, loaded]);
 
   const save = useMutation({
-    mutationFn: async (row: ClassDiscountRow) => {
-      const { error } = await supabase
-        .from('class_discount_settings')
-        .upsert({ tenant_id: tenant!.id, ...row, updated_at: new Date().toISOString() });
-      if (error) throw error;
-    },
+    mutationFn: upsertRow,
     onSuccess: async () => {
       setSaved(true);
       await queryClient.invalidateQueries({ queryKey: [QUERY_KEY] });
     },
   });
+
+  const savedUndo = useSavedUndo();
+  const switchSave = useMutation({
+    mutationFn: upsertRow,
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: [QUERY_KEY] }),
+  });
+  /**
+   * A discount's on/off switch saves the moment it is tapped (owner, 27 Dec 2026: a switch must
+   * never wait for a Save button that can be missed). Only the switch is saved: amounts being
+   * typed wait for Save as before. Undo puts the switch back.
+   */
+  const setEnabled = (key: 'sibling_enabled' | 'extra_class_enabled' | 'early_bird_enabled', on: boolean) => {
+    const base: ClassDiscountRow = settings.data ?? DEFAULT_CLASS_DISCOUNTS;
+    setForm((f) => ({ ...f, [key]: on }));
+    switchSave.mutate(
+      { ...base, [key]: on },
+      {
+        onSuccess: () =>
+          savedUndo.show(async () => {
+            setForm((f) => ({ ...f, [key]: !on }));
+            await switchSave.mutateAsync({ ...base, [key]: !on });
+          }),
+        onError: () => setForm((f) => ({ ...f, [key]: !on })),
+      },
+    );
+  };
 
   if (!tenant) return null;
   const classes = Boolean(tenant.profile?.teachesClasses);
@@ -141,7 +171,8 @@ export function ClassDiscountSettings() {
             type="checkbox"
             className="mt-1"
             checked={form[enabledKey]}
-            onChange={(e) => set(enabledKey, e.target.checked)}
+            disabled={switchSave.isPending || settings.isLoading}
+            onChange={(e) => setEnabled(enabledKey, e.target.checked)}
           />
           <span>{t(`settings.class_discounts.${key}_switch`)}</span>
         </label>
@@ -224,7 +255,8 @@ export function ClassDiscountSettings() {
           {saved ? t('settings.class_discounts.saved') : invalid.length > 0 ? t('settings.class_discounts.fix_fields') : ''}
         </span>
       </div>
-      {(save.error || settings.error) && (
+      {savedUndo.node}
+      {(save.error || settings.error || switchSave.error) && (
         <p role="alert" className="text-sm text-error">
           {t('settings.class_discounts.error')}
         </p>

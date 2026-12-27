@@ -288,7 +288,7 @@ describe('/enrol/complete — dance health declaration behaves as before (only i
     fireEvent.click(await screen.findByRole('checkbox', { name: 'I have read and agree to this health declaration, my details above are correct, and I understand that typing my name and ticking this box is my electronic signature.' }));
     fireEvent.change(screen.getByLabelText('Full legal name'), { target: { value: 'Dana Dancer' } });
     fillSignerDetails();
-    fireEvent.click(screen.getByRole('button', { name: 'Sign and Continue' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Sign and continue' }));
     expect(await screen.findByText('Health declaration signed — welcome!')).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Go to my dashboard' })).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Pay deposit' })).not.toBeInTheDocument();

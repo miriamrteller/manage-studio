@@ -13,6 +13,7 @@ export {
   tenantUsesBundledPayments,
 } from '@/lib/tenantProviderRouting';
 import { CLIENT_PORTAL_PATH } from '@shared/appPaths';
+import { YOUR_COLUMNS_PATH } from '@/features/own-columns/yourColumnsPath';
 
 /**
  * Navigation Configuration
@@ -83,6 +84,8 @@ export interface NavItem {
   releaseId?: string;
   /** A page that a released feature replaces: hidden once that feature is out for the studio (its address still works). */
   retiredBy?: string;
+  /** Show only to a studio that sees its OpalSwift plan (Settings > Your plan). */
+  platformPlan?: boolean;
   /** Show only when there is no studio (app.opalswift.com): e.g. the platform home at "/". */
   withoutStudioOnly?: boolean;
   /** Signed-out item that also works with no studio (app.opalswift.com): log in, sign up. */
@@ -127,14 +130,75 @@ export const SETTINGS_TAB_IDS = [
 
 export const SETTINGS_PATH = '/admin/settings';
 
-const SETTINGS_TAB_ITEMS: NavItem[] = SETTINGS_TAB_IDS.map((id, index) => ({
-  // The first tab is the page's own address, so the menu line opens it without a ?tab=.
-  path: index === 0 ? SETTINGS_PATH : `${SETTINGS_PATH}?tab=${id}`,
-  labelKey: `settings.tabs.${id}`,
+/**
+ * Tidier menus (owner, 26 Dec 2026): Settings opens on "All settings" with its tabs in groups,
+ * Your plan gets its own tab, and Notifications is called Messages.
+ */
+export const TIDY_MENUS_RELEASE = 'tidy_menus';
+
+/**
+ * "All settings" (owner, 26 Dec 2026): the tabs in four groups, each group's tabs side by side.
+ * The overview page (SettingsOverview) shows the same groups, so the two always match.
+ * 'waivers' is Forms to sign and 'your_columns' Your columns (their own pages, SETTINGS_PAGE_PATHS);
+ * 'plan' is Your plan.
+ */
+export const SETTINGS_GROUPS = [
+  { id: 'business', tabs: ['profile', 'business', 'branding', 'locale', 'features', 'your_columns'] },
+  { id: 'paid', tabs: ['plan', 'payment', 'invoicing'] },
+  { id: 'forms', tabs: ['waivers', 'legal'] },
+  { id: 'signin', tabs: ['security'] },
+] as const;
+
+export const WAIVERS_PATH = '/admin/settings/waivers';
+
+/** Settings tabs that are pages of their own; every other tab is /admin/settings?tab=<id>. */
+export const SETTINGS_PAGE_PATHS: Readonly<Record<string, string>> = {
+  waivers: WAIVERS_PATH,
+  your_columns: YOUR_COLUMNS_PATH,
+};
+
+/** Where a Settings tab lives. */
+export const settingsTabPath = (id: string): string => SETTINGS_PAGE_PATHS[id] ?? `${SETTINGS_PATH}?tab=${id}`;
+
+/**
+ * Settings tabs that come with a feature of their own: shown once that feature is out, with or
+ * without the grouped Settings (the studio's own columns, owner 24 Dec 2026).
+ */
+const SETTINGS_TAB_RELEASES: Readonly<Record<string, string>> = { your_columns: 'own_columns' };
+
+const settingsTab = (id: string, path: string, extra: Partial<NavItem> = {}): NavItem => ({
+  path,
+  labelKey: id === 'waivers' ? 'nav.waivers' : `settings.tabs.${id}`,
   requiredRoles: ['tenant_admin'],
   sectionKey: 'main' as const,
   area: 'settings' as const,
-}));
+  ...extra,
+});
+
+/** Until "All settings" is out for the studio: the tabs as before, opening on Look & logo. */
+const SETTINGS_TAB_ITEMS_BEFORE: NavItem[] = [
+  ...SETTINGS_TAB_IDS.map((id, index) =>
+    // The first tab is the page's own address, so the menu line opens it without a ?tab=.
+    settingsTab(id, index === 0 ? SETTINGS_PATH : `${SETTINGS_PATH}?tab=${id}`, { retiredBy: TIDY_MENUS_RELEASE }),
+  ),
+  settingsTab('waivers', WAIVERS_PATH, { retiredBy: TIDY_MENUS_RELEASE }),
+];
+
+/** Once it is out: All settings first, then every tab in its group's order. None is taken away. */
+const SETTINGS_TAB_ITEMS_GROUPED: NavItem[] = [
+  settingsTab('overview', SETTINGS_PATH, { releaseId: TIDY_MENUS_RELEASE }),
+  ...SETTINGS_GROUPS.flatMap((group) =>
+    group.tabs.map((id) =>
+      settingsTab(id, settingsTabPath(id), {
+        releaseId: SETTINGS_TAB_RELEASES[id] ?? TIDY_MENUS_RELEASE,
+        // Your plan shows only to studios that have an OpalSwift plan to see (PlatformPlanSection).
+        ...(id === 'plan' ? { platformPlan: true } : {}),
+      }),
+    ),
+  ),
+];
+
+const SETTINGS_TAB_ITEMS: NavItem[] = [...SETTINGS_TAB_ITEMS_BEFORE, ...SETTINGS_TAB_ITEMS_GROUPED];
 
 /** Authenticated navigation items (flattened; grouped in the drawer) */
 export const navigationConfig: NavItem[] = [
@@ -231,6 +295,18 @@ export const navigationConfig: NavItem[] = [
     sectionKey: 'main',
     area: 'people',
     featureKey: FEATURES.comms.logging,
+    retiredBy: TIDY_MENUS_RELEASE,
+  },
+  {
+    // The same page, called Messages (owner, 26 Dec 2026): it is where emails are written and
+    // their history kept, not alerts.
+    path: '/admin/people/notifications',
+    labelKey: 'nav.messages',
+    requiredRoles: ['tenant_admin'],
+    sectionKey: 'main',
+    area: 'people',
+    featureKey: FEATURES.comms.logging,
+    releaseId: TIDY_MENUS_RELEASE,
   },
   {
     path: '/admin/classes',
@@ -367,6 +443,14 @@ export const navigationConfig: NavItem[] = [
     sectionKey: 'main',
     area: 'finance',
   },
+  // Daily pages first, set-once pages last (owner, 26 Dec 2026).
+  {
+    path: '/admin/finance/expenses',
+    labelKey: 'finance.expenses.title',
+    requiredRoles: ['tenant_admin'],
+    sectionKey: 'main',
+    area: 'finance',
+  },
   {
     // Discounts: per-client discounts and coupon codes for every sale; studios with classes
     // also get sibling, extra class and early bird. Own switch, on for every studio.
@@ -378,8 +462,8 @@ export const navigationConfig: NavItem[] = [
     area: 'finance',
   },
   {
-    path: '/admin/finance/expenses',
-    labelKey: 'finance.expenses.title',
+    path: '/admin/finance/import',
+    labelKey: 'finance.import.nav_title',
     requiredRoles: ['tenant_admin'],
     sectionKey: 'main',
     area: 'finance',
@@ -387,13 +471,6 @@ export const navigationConfig: NavItem[] = [
   {
     path: '/admin/finance/expenses/categories',
     labelKey: 'finance.categories.title',
-    requiredRoles: ['tenant_admin'],
-    sectionKey: 'main',
-    area: 'finance',
-  },
-  {
-    path: '/admin/finance/import',
-    labelKey: 'finance.import.nav_title',
     requiredRoles: ['tenant_admin'],
     sectionKey: 'main',
     area: 'finance',
@@ -409,22 +486,6 @@ export const navigationConfig: NavItem[] = [
     area: 'finance',
   },
   ...SETTINGS_TAB_ITEMS,
-  {
-    // The columns kept from the studio's own sheets (owner, 24 Dec 2026).
-    path: '/admin/settings/your-columns',
-    labelKey: 'settings.tabs.your_columns',
-    requiredRoles: ['tenant_admin'],
-    sectionKey: 'main',
-    area: 'settings',
-    releaseId: 'own_columns',
-  },
-  {
-    path: '/admin/settings/waivers',
-    labelKey: 'nav.waivers',
-    requiredRoles: ['tenant_admin'],
-    sectionKey: 'main',
-    area: 'settings',
-  },
   {
     path: '/admin/settings/bundled-payments',
     labelKey: 'settings.bundled.nav_title',
@@ -711,6 +772,7 @@ const PAGE_HINTS: Record<string, string> = {
   '/admin/finance/import': 'import',
   '/admin/finance/accounts': 'payers',
   '/admin/settings/waivers': 'forms',
+  '/admin/settings/your-columns': 'your_columns',
   '/admin/settings/bundled-payments': 'payment_setup',
   '/admin/settings/payments': 'payment_setup',
   '/admin/settings/invoicing': 'payment_setup',
@@ -723,7 +785,9 @@ const PAGE_HINTS: Record<string, string> = {
 export function navHintKey(item: NavItem, vertical?: string | null): string | null {
   if (item.path === '/admin/projects' && vertical === 'photographer') return 'nav.hint.shoots';
   if (item.path.startsWith(`${SETTINGS_PATH}?tab=`)) return `nav.hint.settings_${item.path.split('=')[1]}`;
-  if (item.path === SETTINGS_PATH) return `nav.hint.settings_${SETTINGS_TAB_IDS[0]}`;
+  if (item.path === SETTINGS_PATH) {
+    return item.labelKey === 'settings.tabs.overview' ? 'nav.hint.settings_overview' : `nav.hint.settings_${SETTINGS_TAB_IDS[0]}`;
+  }
   const id = PAGE_HINTS[item.path];
   return id ? `nav.hint.${id}` : null;
 }
