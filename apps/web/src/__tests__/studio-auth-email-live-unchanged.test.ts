@@ -44,7 +44,7 @@ describe('separate studio logins: live is unchanged while the switch is off', ()
     h.devSite = true;
     expect(await studioSignInEmail('ballet', 'someone@example.com')).toBe(KEY);
     expect(h.invoke).toHaveBeenCalledWith('client-sign-in', {
-      body: { action: 'prepare', subdomain: 'ballet', email: 'someone@example.com', separate_logins: true },
+      body: { action: 'prepare', subdomain: 'ballet', email: 'someone@example.com' },
     });
     expect(await signupAuthEmail('someone@example.com')).toBe(await signupLoginKey('someone@example.com'));
   });

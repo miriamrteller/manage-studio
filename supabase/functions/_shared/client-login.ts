@@ -18,7 +18,7 @@
  * Callers on a booking or payment path must treat every failure here as "no login yet":
  * nothing here may stand in the way of booking or paying.
  */
-import { studioLoginKey } from "./email-dist/studioLogin.js";
+import { studioLoginKey, studioSignInAuthEmail } from "./email-dist/studioLogin.js";
 import type { SupabaseClient } from "https://esm.sh/@supabase/supabase-js@2.105.3";
 import { inviteTokenHash, newInviteToken } from "./lead-form-invite.ts";
 
@@ -70,16 +70,21 @@ export async function ensureClientLogin(
 
   const { data: tenant } = await service
     .from("tenants")
-    .select("subdomain")
+    .select("subdomain, separate_logins")
     .eq("id", params.tenantId)
     .maybeSingle();
   const subdomain = (tenant?.subdomain as string | null) ?? null;
   if (!subdomain) return { ok: false, reason: "no_studio" };
+  // Separate logins (a studio made with them on): this studio's logins only, each under the
+  // studio's own key; the same email's logins at other studios are other logins entirely.
+  const separate = tenant?.separate_logins === true;
 
-  const { data: profiles, error: profileError } = await service
+  let query = service
     .from("user_profiles")
     .select("id, tenant_id, role")
     .ilike("email", escapeLike(email));
+  if (separate) query = query.eq("tenant_id", params.tenantId);
+  const { data: profiles, error: profileError } = await query;
   if (profileError) return { ok: false, reason: "failed" };
 
   const pick = pickClientProfile((profiles ?? []) as ProfileRow[], params.tenantId);
@@ -93,9 +98,9 @@ export async function ensureClientLogin(
     // The same login signing in by email at the studio would make: handle_new_user
     // gives it this studio and the studio's client role. Confirmed, so no email goes out.
     const { data, error } = await service.auth.admin.createUser({
-      email,
+      email: separate ? await studioLoginKey(params.tenantId, email) : email,
       email_confirm: true,
-      user_metadata: { subdomain },
+      user_metadata: separate ? { subdomain, email } : { subdomain },
     });
     if (error || !data?.user?.id) {
       // An auth user with no studio profile (e.g. from the platform host): leave it.
@@ -379,29 +384,16 @@ export async function clientSignInUrlFor(
 }
 
 /**
- * Separate logins per studio: the Auth email that signs `email` in at `tenantId`. This studio's
- * login key (packages/shared/src/studioLogin.ts), unless this studio already has a login for
- * the email made before keys, which still signs in with the plain email. Another studio's
- * logins never change the answer.
+ * Separate logins per studio: what the login page's "prepare" answers about the Auth email.
+ * Live (separate logins off on this project): nothing, exactly as before. Dev: the studio's
+ * rule (studioSignInAuthEmail), which depends only on the studio, never on whether the email
+ * has a login there or anywhere, so the answer is the same for a client and a stranger.
  */
-export async function studioAuthEmailFor(
-  service: SupabaseClient,
-  params: { tenantId: string; email: string; newLoginsKeyed?: boolean },
-): Promise<string> {
-  const email = normaliseEmail(params.email);
-  const key = await studioLoginKey(params.tenantId, email);
-  const { data: profiles } = await service
-    .from("user_profiles")
-    .select("id")
-    .eq("tenant_id", params.tenantId)
-    .ilike("email", escapeLike(email));
-  const rows = (profiles ?? []) as Array<{ id: string }>;
-  for (const row of rows) {
-    const { data } = await service.auth.admin.getUserById(row.id);
-    const authEmail = data?.user?.email?.toLowerCase();
-    if (authEmail === email) return email;
-  }
-  // This studio's login is under its key; with none yet, a new one is keyed only where
-  // separate logins are on (the dev site until they go live), else made as before.
-  return rows.length > 0 || params.newLoginsKeyed ? key : email;
+export async function prepareAuthEmail(
+  serverOn: boolean,
+  studio: { id: string; separateLogins: boolean } | null,
+  email: string,
+): Promise<string | null> {
+  if (!serverOn || !studio) return null;
+  return studioSignInAuthEmail(studio, email);
 }

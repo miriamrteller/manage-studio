@@ -1,6 +1,6 @@
 import { isDevSite } from '@/lib/devStudioPicker';
 import { prepareClientLogin } from '@/features/auth/lib/clientSignIn';
-import { normaliseLoginEmail, signupLoginKey } from '@shared/studioLogin';
+import { SEPARATE_STUDIO_LOGINS_LIVE, normaliseLoginEmail, signupLoginKey } from '@shared/studioLogin';
 
 /**
  * Separate logins for every studio (owner, 26 Dec 2026; docs/plans/SEPARATE-STUDIO-LOGINS.md).
@@ -8,9 +8,8 @@ import { normaliseLoginEmail, signupLoginKey } from '@shared/studioLogin';
  * link, password, forgot password, the server-sent code behind filters) goes through here.
  *
  * On while it is tested on the dev website only. On live it turns on with
- * SEPARATE_STUDIO_LOGINS_LIVE once dev testing has passed.
+ * SEPARATE_STUDIO_LOGINS_LIVE (packages/shared/src/studioLogin.ts) once dev testing has passed.
  */
-export const SEPARATE_STUDIO_LOGINS_LIVE = false;
 
 export function separateStudioLoginsOn(): boolean {
   return SEPARATE_STUDIO_LOGINS_LIVE || isDevSite();
@@ -23,8 +22,9 @@ export function separateStudioLoginsOn(): boolean {
  * code and link ways (`makeBookedClientLogin`) still make a booked client's login first, as
  * they always did. Password and forgot password make no server call.
  *
- * Switch on (dev): the server answers with this studio's own login's Auth email (its key, or
- * the plain email for a login made before keys), never another studio's.
+ * Switch on (dev): the server answers with the studio's rule (studioSignInAuthEmail): its key
+ * at a studio made with separate logins, else the plain email. The answer depends only on the
+ * studio, never on whether the email has a login there or anywhere.
  */
 export async function studioSignInEmail(
   subdomain: string | null | undefined,
@@ -37,7 +37,7 @@ export async function studioSignInEmail(
   }
   const plain = normaliseLoginEmail(email);
   if (!subdomain) return plain;
-  const authEmail = await prepareClientLogin(subdomain, plain, undefined, true);
+  const authEmail = await prepareClientLogin(subdomain, plain);
   return authEmail ?? plain;
 }
 

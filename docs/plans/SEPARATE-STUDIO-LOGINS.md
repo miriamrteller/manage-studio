@@ -33,3 +33,11 @@ the coordinator on the owner's words: a separate login per studio (option A in t
    Undo: set Auth email back to the profile email (same task, `undo` mode).
 
 Nothing here touches payment links, which never need a sign-in.
+
+## Which studios use keys (27 Dec 2026)
+
+A studio uses keys when `tenants.separate_logins` is true. Only `create_self_serve_studio` sets it, for an owner who signed up under the sign-up key. Every login at that studio (owner, clients, teachers) is then under the studio's key. Every other studio keeps plain-email logins.
+
+The Auth email a studio's sign-in uses depends only on the studio (`studioSignInAuthEmail`), never on whether an email has a login, so the login page tells nobody whether an email is a client.
+
+Switches: the web app uses `isDevSite()`, and Edge Functions use `separateStudioLoginsOnServer(SUPABASE_URL)` (the dev project). Both are overridden by `SEPARATE_STUDIO_LOGINS_LIVE` in `packages/shared/src/studioLogin.ts`. Nothing a request carries turns them on.

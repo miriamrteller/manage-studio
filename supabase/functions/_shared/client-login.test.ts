@@ -7,7 +7,7 @@ import {
   normaliseEmail,
   pickClientProfile,
   sessionForStudioLogin,
-  studioAuthEmailFor,
+  prepareAuthEmail,
 } from "./client-login.ts";
 import { studioLoginKey } from "./email-dist/studioLogin.js";
 import { insertBeforeParagraph, isHttpLink, signInBlockHtml } from "./sign-in-email-block.ts";
@@ -90,16 +90,23 @@ Deno.test("bug 26 Dec 2026: a studio's link never opens another studio's login",
   assertEquals(own.calls.generateLink, 1);
 });
 
-// Separate logins per studio: the Auth email a studio's sign-in uses depends only on THIS
-// studio's login, and a new login is keyed only where separate logins are on.
-Deno.test("separate logins: the Auth email comes from this studio's login only", async () => {
-  const key = await studioLoginKey(STUDIO, "a@example.com");
-  const plainHere = fakeService([{ id: "u1", tenant_id: STUDIO }]);
-  assertEquals(await studioAuthEmailFor(plainHere.service, { tenantId: STUDIO, email: "A@example.com" }), "a@example.com");
-  const keyedHere = fakeService([{ id: "u1", tenant_id: STUDIO }], { u1: key });
-  assertEquals(await studioAuthEmailFor(keyedHere.service, { tenantId: STUDIO, email: "a@example.com" }), key);
-  // Only another studio has a login with this email: it never changes the answer.
-  const elsewhere = fakeService([{ id: "u0", tenant_id: OTHER }]);
-  assertEquals(await studioAuthEmailFor(elsewhere.service, { tenantId: STUDIO, email: "a@example.com" }), "a@example.com");
-  assertEquals(await studioAuthEmailFor(elsewhere.service, { tenantId: STUDIO, email: "a@example.com", newLoginsKeyed: true }), key);
+// Separate logins per studio: "prepare" never tells anyone whether an email is a client, and
+// on live (separate logins off on the project) it answers exactly as before, whatever the
+// request carries.
+Deno.test("separate logins: prepare's answer depends only on the studio and the project", async () => {
+  const plain = { id: STUDIO, separateLogins: false };
+  const separate = { id: STUDIO, separateLogins: true };
+  // Live: nothing, for every studio.
+  assertEquals(await prepareAuthEmail(false, plain, "a@example.com"), null);
+  assertEquals(await prepareAuthEmail(false, separate, "a@example.com"), null);
+  // Dev: the studio's rule, the same for a client and a stranger (no look-up at all).
+  assertEquals(await prepareAuthEmail(true, plain, "A@example.com"), "a@example.com");
+  assertEquals(await prepareAuthEmail(true, separate, "a@example.com"), await studioLoginKey(STUDIO, "a@example.com"));
+  assertEquals(await prepareAuthEmail(true, null, "a@example.com"), null);
+});
+
+Deno.test("separate logins: prepare reads nothing from the request to decide", () => {
+  const source = Deno.readTextFileSync(new URL("../client-sign-in/index.ts", import.meta.url));
+  assertEquals(source.includes("separate_logins: true") || /body\.separate_logins/.test(source), false);
+  assertEquals(source.includes('separateStudioLoginsOnServer(Deno.env.get("SUPABASE_URL"))'), true);
 });

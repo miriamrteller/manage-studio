@@ -27,6 +27,11 @@ REVOKE ALL ON FUNCTION private.is_studio_login_key(text) FROM PUBLIC, anon, auth
 
 -- A new login's profile gets the real email: the Auth email, or for a studio login key the
 -- email the login was made for (raw_user_meta_data.email).
+-- A studio made with separate logins: every login there is under the studio's own key. Set
+-- only by create_self_serve_studio for a sign-up under the sign-up key (dev site until it
+-- goes live). Every studio before it keeps plain-email logins, exactly as now.
+ALTER TABLE public.tenants ADD COLUMN IF NOT EXISTS separate_logins BOOLEAN NOT NULL DEFAULT false;
+
 CREATE OR REPLACE FUNCTION public.handle_new_user()
  RETURNS trigger
  LANGUAGE plpgsql
@@ -35,6 +40,7 @@ CREATE OR REPLACE FUNCTION public.handle_new_user()
 AS $function$
 DECLARE
   v_tenant_id    UUID;
+  v_separate     BOOLEAN;
   v_subdomain    TEXT;
   v_email        TEXT;
   v_preset       TEXT;
@@ -60,7 +66,7 @@ BEGIN
     RETURN NEW;
   END IF;
 
-  SELECT id, business_preset INTO v_tenant_id, v_preset FROM tenants WHERE subdomain = v_subdomain LIMIT 1;
+  SELECT id, business_preset, separate_logins INTO v_tenant_id, v_preset, v_separate FROM tenants WHERE subdomain = v_subdomain LIMIT 1;
 
   IF v_tenant_id IS NULL THEN
     RAISE EXCEPTION 'Tenant not found for subdomain: %. User ID: %', v_subdomain, NEW.id;
@@ -68,7 +74,7 @@ BEGIN
 
   -- A studio login key must be this studio's key for this email.
   IF private.is_studio_login_key(NEW.email)
-     AND (v_email IS NULL OR lower(NEW.email) <> private.studio_login_key(v_tenant_id, v_email)) THEN
+     AND (NOT v_separate OR v_email IS NULL OR lower(NEW.email) <> private.studio_login_key(v_tenant_id, v_email)) THEN
     RAISE EXCEPTION 'studio_login_key_mismatch';
   END IF;
 
@@ -460,16 +466,13 @@ BEGIN
          'tenant_admin', p_ip_address, left(p_user_agent, 500)
   FROM unnest(ARRAY['platform_terms', 'dpa', 'opalswift_privacy']) AS d;
 
-  -- The new owner's login becomes this studio's login. Same transaction, so a studio never
-  -- exists without it. It takes the plain email when no other login has it (it then signs in
-  -- exactly like every login made before keys), else this studio's own key, so the same
-  -- email's logins at other studios are never touched and never named.
+  -- The new owner's login becomes this studio's login, under the studio's own key, and the
+  -- studio is one with separate logins (every login there keyed). Same transaction, so a
+  -- studio never exists without its owner's login. The same email's logins at other studios
+  -- are never touched and never named.
   IF v_keyed THEN
-    v_login := CASE
-      WHEN EXISTS (SELECT 1 FROM auth.users o WHERE lower(o.email) = v_email AND o.id <> p_user_id)
-        THEN private.studio_login_key(v_tenant_id, v_email)
-      ELSE v_email
-    END;
+    v_login := private.studio_login_key(v_tenant_id, v_email);
+    UPDATE tenants SET separate_logins = true WHERE id = v_tenant_id;
     UPDATE auth.users
        SET email = v_login,
            raw_user_meta_data = coalesce(raw_user_meta_data, '{}'::jsonb)

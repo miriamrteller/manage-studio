@@ -73,3 +73,36 @@ export function realLoginEmail(user: { email?: string | null; user_metadata?: Re
   const meta = user.user_metadata?.email;
   return typeof meta === 'string' ? normaliseLoginEmail(meta) : '';
 }
+
+/**
+ * The one switch for separate logins on the live site. Until it is true, separate logins
+ * work on the dev site only: the web app checks isDevSite(), Edge Functions check their own
+ * project (separateStudioLoginsOnServer), never anything a request carries.
+ */
+export const SEPARATE_STUDIO_LOGINS_LIVE = false;
+
+/** The dev Supabase project (the live one is never this). */
+export const DEV_SUPABASE_PROJECT_REF = 'acmujrhavgbamdilzuew';
+
+/** Edge Functions: whether separate logins are on for the project at `supabaseUrl` (SUPABASE_URL). */
+export function separateStudioLoginsOnServer(supabaseUrl: string | null | undefined): boolean {
+  if (SEPARATE_STUDIO_LOGINS_LIVE) return true;
+  try {
+    return new URL(String(supabaseUrl ?? '')).hostname === `${DEV_SUPABASE_PROJECT_REF}.supabase.co`;
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * The Auth email a studio's sign-in uses for `email`. It depends only on the studio (does it
+ * use separate logins?) and never on whether the email already has a login anywhere, so the
+ * answer tells nobody whether an email is a client.
+ */
+export async function studioSignInAuthEmail(
+  studio: { id: string; separateLogins: boolean },
+  email: string,
+): Promise<string> {
+  const plain = normaliseLoginEmail(email);
+  return studio.separateLogins ? studioLoginKey(studio.id, plain) : plain;
+}

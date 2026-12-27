@@ -18,7 +18,7 @@
 import { checkAndIncrementAttempt, normaliseContactPoint } from "./rate-limit.ts";
 import { PLATFORM_HQ_SUBDOMAIN } from "./email-dist/platformPlan.js";
 import { SELF_SERVE_SIGNUP_METADATA } from "./email-dist/selfServeSignup.js";
-import { isStudioLoginKey, signupLoginKey, studioLoginKey } from "./email-dist/studioLogin.js";
+import { isStudioLoginKey, separateStudioLoginsOnServer, signupLoginKey, studioLoginKey } from "./email-dist/studioLogin.js";
 
 /**
  * What the email is for, as the page would have asked Supabase:
@@ -118,8 +118,13 @@ async function tenantForRequest(service: MinimalClient, req: SignInCodeRequest):
  * The Auth email to send under: the page's key when it is the right key for this email (this
  * studio's key, or the sign-up key when starting a studio), else the plain email.
  */
-export async function authEmailToUse(req: SignInCodeRequest, tenantId: string | null): Promise<string> {
-  if (!req.authEmail) return req.email;
+export async function authEmailToUse(
+  req: SignInCodeRequest,
+  tenantId: string | null,
+  serverOn: boolean = separateStudioLoginsOnServer(Deno.env.get("SUPABASE_URL")),
+): Promise<string> {
+  // Live (separate logins off on this project): always the plain email, whatever the request says.
+  if (!serverOn || !req.authEmail) return req.email;
   if (req.kind === "studio") return req.authEmail === (await signupLoginKey(req.email)) ? req.authEmail : req.email;
   if (req.subdomain && tenantId && req.authEmail === (await studioLoginKey(tenantId, req.email))) return req.authEmail;
   return req.email;

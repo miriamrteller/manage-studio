@@ -1,4 +1,4 @@
-import { realLoginEmail } from "./email-dist/studioLogin.js";
+import { isStudioLoginKey, realLoginEmail } from "./email-dist/studioLogin.js";
 import { z } from "npm:zod@4.6.7";
 import { invoicingPairsWithPayment } from "./email-dist/providerPairing.js";
 import { bookingsCloseAfterTrial, PLATFORM_TRIAL_DAYS, TRIAL_LEADS_IN_HQ } from "./email-dist/platformPlan.js";
@@ -290,6 +290,11 @@ export interface SelfServeDeps {
   /** SELF_SERVE_SIGNUP_ENABLED=true on the project. */
   enabled: boolean;
   /**
+   * Separate logins are on for this project (separateStudioLoginsOnServer: the dev project
+   * until they go live). Off, a sign-up under the sign-up key makes no studio.
+   */
+  separateLogins?: boolean;
+  /**
    * While sign-up is off: the only accounts that may still sign up, by confirmed email
    * (SELF_SERVE_PRIVATE_EMAILS, comma-separated, kept as a secret so no address is in the code).
    * Lets the platform owner test the real sign-up on the live site before it opens.
@@ -358,6 +363,9 @@ export async function selfServeStudio(
 ): Promise<SelfServeResult> {
   if (!deps.enabled && !isPrivateSignup(deps.privateEmails, user)) return { ok: false, error: "self_serve_disabled" };
   if (!user.email_confirmed_at) return { ok: false, error: "email_not_confirmed" };
+  if (isStudioLoginKey(String(user.email ?? "")) && deps.separateLogins !== true) {
+    return { ok: false, error: "self_serve_disabled" };
+  }
   if (deps.verifyCaptcha && !(input.checkUnavailable === true && !input.captchaToken)) {
     const passed = input.captchaToken ? await deps.verifyCaptcha(input.captchaToken) : false;
     if (!passed) return { ok: false, error: "captcha_failed" };
