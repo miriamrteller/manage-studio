@@ -7,7 +7,9 @@ import {
   normaliseEmail,
   pickClientProfile,
   sessionForStudioLogin,
+  prepareAuthEmail,
 } from "./client-login.ts";
+import { studioLoginKey } from "./email-dist/studioLogin.js";
 import { insertBeforeParagraph, isHttpLink, signInBlockHtml } from "./sign-in-email-block.ts";
 
 const STUDIO = "11111111-1111-1111-1111-111111111111";
@@ -63,11 +65,11 @@ Deno.test("no families at the studio: the login is the client's own", () => {
 });
 
 /** A stand-in service: profiles for the email, and a count of server-made links. */
-function fakeService(profiles: Array<{ id: string; tenant_id: string | null }>) {
+function fakeService(profiles: Array<{ id: string; tenant_id: string | null }>, authEmails: Record<string, string> = {}) {
   const calls = { generateLink: 0 };
   const service = {
-    from: () => ({ select: () => ({ ilike: () => Promise.resolve({ data: profiles }) }) }),
-    auth: { admin: { generateLink: () => { calls.generateLink++; return Promise.resolve({ data: null, error: new Error("stop") }); } } },
+    from: () => ({ select: () => ({ eq: (_c: string, t: string) => ({ ilike: () => Promise.resolve({ data: profiles.filter((p) => p.tenant_id === t) }) }) }) }),
+    auth: { admin: { getUserById: (id: string) => Promise.resolve({ data: { user: { id, email: authEmails[id] ?? "a@example.com" } } }), generateLink: () => { calls.generateLink++; return Promise.resolve({ data: null, error: new Error("stop") }); } } },
   };
   // deno-lint-ignore no-explicit-any -- a minimal stand-in
   return { service: service as any, calls };
@@ -82,7 +84,29 @@ Deno.test("bug 26 Dec 2026: a studio's link never opens another studio's login",
   assertEquals(await sessionForStudioLogin(none.service, { tenantId: STUDIO, email: "a@example.com" }), null);
   assertEquals(none.calls.generateLink, 0);
 
-  const own = fakeService([{ id: "u1", tenant_id: STUDIO }]);
+  // The same email with a login at another studio too: this studio's login is the one used.
+  const own = fakeService([{ id: "u0", tenant_id: OTHER }, { id: "u1", tenant_id: STUDIO }]);
   await sessionForStudioLogin(own.service, { tenantId: STUDIO, email: "a@example.com" });
   assertEquals(own.calls.generateLink, 1);
+});
+
+// Separate logins per studio: "prepare" never tells anyone whether an email is a client, and
+// on live (separate logins off on the project) it answers exactly as before, whatever the
+// request carries.
+Deno.test("separate logins: prepare's answer depends only on the studio and the project", async () => {
+  const plain = { id: STUDIO, separateLogins: false };
+  const separate = { id: STUDIO, separateLogins: true };
+  // Live: nothing, for every studio.
+  assertEquals(await prepareAuthEmail(false, plain, "a@example.com"), null);
+  assertEquals(await prepareAuthEmail(false, separate, "a@example.com"), null);
+  // Dev: the studio's rule, the same for a client and a stranger (no look-up at all).
+  assertEquals(await prepareAuthEmail(true, plain, "A@example.com"), "a@example.com");
+  assertEquals(await prepareAuthEmail(true, separate, "a@example.com"), await studioLoginKey(STUDIO, "a@example.com"));
+  assertEquals(await prepareAuthEmail(true, null, "a@example.com"), null);
+});
+
+Deno.test("separate logins: prepare reads nothing from the request to decide", () => {
+  const source = Deno.readTextFileSync(new URL("../client-sign-in/index.ts", import.meta.url));
+  assertEquals(source.includes("separate_logins: true") || /body\.separate_logins/.test(source), false);
+  assertEquals(source.includes('separateStudioLoginsOnServer(Deno.env.get("SUPABASE_URL"))'), true);
 });

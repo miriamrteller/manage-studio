@@ -80,6 +80,7 @@ const ExpenseCategoriesPage = lazy(() => import("./pages/ExpenseCategoriesPage")
 const FinanceImportPage = lazy(() => import("./pages/FinanceImportPage"));
 const ClientImportPage = lazy(() => import("./pages/ClientImportPage"));
 const ImportPage = lazy(() => import("./pages/ImportPage"));
+const OldImportPageRedirect = lazy(() => import("./pages/OldImportPageRedirect"));
 const YourColumnsPage = lazy(() => import("./pages/YourColumnsPage"));
 const LeadsPage = lazy(() => import("./pages/LeadsPage"));
 const JobsPage = lazy(() => import("./pages/JobsPage"));
@@ -265,7 +266,9 @@ const router = createBrowserRouter([
           // People
           { path: "admin/people", element: <AdminRoute><StudentsPage /></AdminRoute> },
           { path: "admin/people/import", element: <AdminRoute><ClientImportPage /></AdminRoute> },
-          { path: "admin/settings/import", element: <AdminRoute><ImportPage /></AdminRoute> },
+          // The Import page, its own place (owner, 27 Dec 2026); the old address leads there, ?kind= kept.
+          { path: "admin/import", element: <AdminRoute><ImportPage /></AdminRoute> },
+          { path: "admin/settings/import", element: <OldImportPageRedirect /> },
           { path: "admin/settings/your-columns", element: <AdminRoute><YourColumnsPage /></AdminRoute> },
           { path: "admin/people/families", element: <AdminRoute><FamiliesPage /></AdminRoute> },
           // Notifications: send emails, delivery history, automatic class emails (a tab of People).

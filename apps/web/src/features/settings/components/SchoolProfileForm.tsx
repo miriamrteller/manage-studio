@@ -1,3 +1,4 @@
+import { realLoginEmail } from '@shared/studioLogin';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useMutation, useQuery } from '@tanstack/react-query';
@@ -52,7 +53,7 @@ export function SchoolProfileForm() {
   const { t } = useTranslation();
   const tenant = useTenant();
   const { session } = useAuthSession();
-  const loginEmail = session?.user.email ?? '';
+  const loginEmail = realLoginEmail(session?.user);
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   // "Same as my login email": the typed business email is kept while ticked, so unticking brings it back.

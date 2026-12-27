@@ -48,7 +48,8 @@ describe('every admin page has a way in from the menu', () => {
     {
       for (const [path, page] of Object.entries(APP_PAGES)) {
         if (page.kind !== 'admin') continue;
-        if (menu.has(path)) continue;
+        // A menu tab with a ?query (Import: ?kind=clients, ?kind=money) is a way in to its page.
+        if (menu.has(path) || menuBases.has(path)) continue;
         if (path.includes('?')) {
           orphans.push(path);
           continue;

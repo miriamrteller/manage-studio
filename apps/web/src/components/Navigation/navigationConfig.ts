@@ -14,6 +14,7 @@ export {
 } from '@/lib/tenantProviderRouting';
 import { CLIENT_PORTAL_PATH } from '@shared/appPaths';
 import { YOUR_COLUMNS_PATH } from '@/features/own-columns/yourColumnsPath';
+import { IMPORT_PAGE_PATH } from '@/lib/importPath';
 
 /**
  * Navigation Configuration
@@ -309,6 +310,15 @@ export const navigationConfig: NavItem[] = [
     releaseId: TIDY_MENUS_RELEASE,
   },
   {
+    // The Import page, its own place (owner, 27 Dec 2026): a tab of Clients, and of Finance below.
+    path: `${IMPORT_PAGE_PATH}?kind=clients`,
+    labelKey: 'import_page.nav_title',
+    requiredRoles: ['tenant_admin'],
+    sectionKey: 'main',
+    area: 'people',
+    releaseId: 'magic_import',
+  },
+  {
     path: '/admin/classes',
     labelKey: 'nav.classes',
     requiredRoles: ['tenant_admin'],
@@ -460,6 +470,17 @@ export const navigationConfig: NavItem[] = [
     requiredRoles: ['tenant_admin'],
     sectionKey: 'main',
     area: 'finance',
+  },
+  {
+    // The Import page, its own place (owner, 27 Dec 2026: "where is the import page??"): a tab of
+    // Clients and of Finance, highlighted where the studio came from (?kind). The money import
+    // tab below stays.
+    path: `${IMPORT_PAGE_PATH}?kind=money`,
+    labelKey: 'import_page.nav_title',
+    requiredRoles: ['tenant_admin'],
+    sectionKey: 'main',
+    area: 'finance',
+    releaseId: 'magic_import',
   },
   {
     path: '/admin/finance/import',
@@ -659,7 +680,7 @@ export function canAccessRoute(userRoles: string[], requiredRoles: string[]): bo
 /**
  * Longest-prefix match so hub routes (e.g. /admin/finance) are not active on sub-pages.
  */
-export function resolveActiveNavPath(pathname: string, items: NavItem[]): string | null {
+export function resolveActiveNavPath(pathname: string, items: NavItem[], search = ''): string | null {
   // Without a studio, "/" is the platform home (its own menu item).
   if (pathname === '/' && items.some((item) => item.path === '/')) {
     return '/';
@@ -677,7 +698,8 @@ export function resolveActiveNavPath(pathname: string, items: NavItem[]): string
   for (const item of items) {
     const base = basePath(item.path);
     if (pathname === base || (!item.exact && pathname.startsWith(`${base}/`))) {
-      if (base.length > bestLength) {
+      // A tie goes to the page whose ?query names this address's (Import, from Clients or Finance).
+      if (base.length > bestLength || (base.length === bestLength && best && !queryMatches(best, search) && queryMatches(item.path, search))) {
         best = item.path;
         bestLength = base.length;
       }
@@ -690,6 +712,18 @@ export function resolveActiveNavPath(pathname: string, items: NavItem[]): string
 export function basePath(path: string): string {
   const q = path.indexOf('?');
   return q === -1 ? path : path.slice(0, q);
+}
+
+/**
+ * True when a menu path's ?query names this address's query (Import is a tab of Clients and of
+ * Finance, `?kind=clients` / `?kind=money`): the menu shows the one the studio came from.
+ */
+export function queryMatches(path: string, search: string): boolean {
+  const q = path.indexOf('?');
+  if (q === -1) return false;
+  const want = new URLSearchParams(path.slice(q + 1));
+  const have = new URLSearchParams(search);
+  return [...want.entries()].every(([key, value]) => have.get(key) === value);
 }
 
 function matchesPath(pathname: string, path: string): number {
@@ -724,7 +758,7 @@ export function resolveActiveTab(
   }
   if (best.length <= 1) return best[0] ?? null;
   const tab = new URLSearchParams(search).get('tab');
-  const named = best.find((item) => tab && item.path.endsWith(`?tab=${tab}`));
+  const named = best.find((item) => (tab && item.path.endsWith(`?tab=${tab}`)) || queryMatches(item.path, search));
   return named ?? best.find((item) => !item.path.includes('?')) ?? best[0];
 }
 
@@ -773,6 +807,8 @@ const PAGE_HINTS: Record<string, string> = {
   '/admin/finance/accounts': 'payers',
   '/admin/settings/waivers': 'forms',
   '/admin/settings/your-columns': 'your_columns',
+  [`${IMPORT_PAGE_PATH}?kind=clients`]: 'import_page',
+  [`${IMPORT_PAGE_PATH}?kind=money`]: 'import_page',
   '/admin/settings/bundled-payments': 'payment_setup',
   '/admin/settings/payments': 'payment_setup',
   '/admin/settings/invoicing': 'payment_setup',
