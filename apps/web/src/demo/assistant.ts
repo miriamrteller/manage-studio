@@ -108,15 +108,17 @@ export function exampleAnswer(
   const period: LookupPeriod = LAST_MONTH.test(q) ? 'last_month' : 'this_month';
   const person = /\[person (\d+)\]/i.exec(q);
 
-  if (opts.studioData) {
-    if (person) {
-      const n = Number(person[1]);
-      if (CONTACT.test(q)) return lookup('contact', n, period);
-      if (PERSON_MONEY.test(q)) return lookup('person_money', n, period);
-    } else {
-      if (WHO_OWES.test(q)) return lookup('who_owes', null, period);
-      if (INCOME.test(q)) return lookup('income', null, period);
-    }
+  // One client's money or contact details needs the app to have swapped their name for
+  // "[person N]", which it does only once "Ask about your studio" is on. Who owes and money in
+  // need no name, so the example always answers them: every example studio, even one with no
+  // help guides yet (beauty), then has questions it can answer.
+  if (person && opts.studioData) {
+    const n = Number(person[1]);
+    if (CONTACT.test(q)) return lookup('contact', n, period);
+    if (PERSON_MONEY.test(q)) return lookup('person_money', n, period);
+  } else if (!person) {
+    if (WHO_OWES.test(q)) return lookup('who_owes', null, period);
+    if (INCOME.test(q)) return lookup('income', null, period);
   }
 
   const guides = new Set(HELP_TOPICS.filter((t) => t.verticals.some((v) => v === opts.vertical)).map((t) => t.id));
@@ -127,17 +129,25 @@ export function exampleAnswer(
   }
 
   const words = NOT_KNOWN[opts.language as keyof typeof NOT_KNOWN] ?? NOT_KNOWN.en;
+  return reply({ answer: words.intro, suggestions: exampleQuestions(opts) });
+}
+
+/**
+ * The questions this example studio can answer, offered as buttons under "Try one of these".
+ * Every one is answered by exampleAnswer (assistant.test.ts checks it for each example studio).
+ */
+export function exampleQuestions(opts: { studioData: boolean; language: string; vertical: string; clients?: ExampleClients }): string[] {
+  const words = NOT_KNOWN[opts.language as keyof typeof NOT_KNOWN] ?? NOT_KNOWN.en;
   const howTo: readonly string[] = (words.howTo as Record<string, readonly string[]>)[opts.vertical] ?? [];
   const names: Record<string, string | null | undefined> = { paid: opts.clients?.paid, contact: opts.clients?.contact };
-  const records = opts.studioData
-    ? words.records.flatMap((e) => {
-        const slot = /\{(\w+)\}/.exec(e)?.[1];
-        if (!slot) return [e];
-        const name = names[slot];
-        return name ? [e.replace(`{${slot}}`, name)] : [];
-      })
-    : [];
-  return reply({ answer: [words.intro, ...[...records, ...howTo].map((e) => `• ${e}`)].join('\n') });
+  const records = words.records.flatMap((e) => {
+    const slot = /\{(\w+)\}/.exec(e)?.[1];
+    if (!slot) return [e];
+    const name = names[slot];
+    // A question about one client only works once the app swaps names (studioData).
+    return name && opts.studioData ? [e.replace(`{${slot}}`, name)] : [];
+  });
+  return [...records, ...howTo];
 }
 
 export const assistantFunctions: Record<string, FunctionHandler> = {
