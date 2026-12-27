@@ -5,6 +5,7 @@ import { acceptPlan, IDEA_COLUMNS, type IdeaRow } from "../_shared/ideas/flow.ts
 import { parsePlan, submissionSchema } from "../_shared/ideas/plan.ts";
 import { plannerKeyOk } from "../_shared/ideas/planner-key.ts";
 import { acceptHelpAnswer, helpAnswerSchema } from "../_shared/help-answers/answers.ts";
+import { acceptBugNotice, bugNoticeSchema } from "../_shared/bugs/notices.ts";
 
 /**
  * idea-plan — the planning run hands in the plan for one studio idea (owner, 22 Dec 2026).
@@ -17,6 +18,10 @@ import { acceptHelpAnswer, helpAnswerSchema } from "../_shared/help-answers/answ
  * The same key hands in the answer to a help question Ask OpalSwift couldn't answer:
  * { help_answer: { id, answer, fixed_note } } (_shared/help-answers/answers.ts). Folded in here
  * because Edge Functions are capped at 99.
+ *
+ * The same key hands in a confirmed bug's notice for one studio: { bug_notice: { tenant_id,
+ * issue, feedback_id?, text: { en, he } } } (_shared/bugs/notices.ts). Folded in here because
+ * Edge Functions are capped at 99 (owner, 27 Dec 2026: emails when a bug is confirmed and fixed).
  *
  * Auth: the planner key (_shared/ideas/planner-key.ts), as `x-idea-plan-key: <key>` or
  * `Authorization: Bearer <key>`. Only its SHA-256 is in the code, so the key has one copy.
@@ -37,6 +42,15 @@ Deno.serve(withMonitoring("idea-plan", async (req) => {
     if (!answer.success) return jsonResponse({ error: "Invalid payload", detail: answer.error.message.slice(0, 500) }, 400);
     const result = await acceptHelpAnswer(createServiceClient(), answer.data);
     return result === "stored" ? jsonResponse({ ok: true, result }) : jsonResponse({ error: "not_open" }, 409);
+  }
+
+  if (raw && typeof raw === "object" && "bug_notice" in raw) {
+    const notice = bugNoticeSchema.safeParse((raw as { bug_notice: unknown }).bug_notice);
+    if (!notice.success) return jsonResponse({ error: "Invalid payload", detail: notice.error.message.slice(0, 500) }, 400);
+    const result = await acceptBugNotice(createServiceClient(), notice.data);
+    if (result === "not_found") return jsonResponse({ error: "not_found" }, 404);
+    if (result === "exists") return jsonResponse({ error: "exists" }, 409);
+    return jsonResponse({ ok: true, result });
   }
 
   let body;

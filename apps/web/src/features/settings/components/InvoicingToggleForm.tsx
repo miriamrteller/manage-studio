@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { NotSavedYet } from '@/components/ui/saved-undo';
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { Button } from '@/components/ui/button';
 import { supabase } from '@/lib/supabase';
@@ -168,6 +169,8 @@ export function InvoicingToggleForm() {
           <p id="invoicing-toggle-enabled-hint" className="text-muted-foreground">
             {t('settings.invoicing_toggle.enabled_hint')}
           </p>
+          {/* Kept behind Save on purpose (real tax documents), so say plainly it isn't saved yet. */}
+          <NotSavedYet show={enabled !== (current !== INVOICING_OFF)} />
         </div>
       </div>
 

@@ -30,6 +30,7 @@ import {
 } from '../services/feedbackAdminService';
 import { localeFor } from '@shared/format';
 import { MAX_OWNER_NOTE_CHARS } from '@shared/ideas';
+import { useIsReleased } from '@/features/whats-new/useEarlyFeatures';
 
 const KIND_ICONS: Record<FeedbackKind, LucideIcon> = { bug: Bug, idea: Lightbulb, help: LifeBuoy };
 
@@ -168,6 +169,7 @@ export function FeedbackInbox() {
 
 function FeedbackCard({ item, locale }: { item: FeedbackItem; locale: string }) {
   const { t } = useTranslation();
+  const isReleased = useIsReleased();
   const statusId = useId();
   const setStatus = useSetFeedbackStatus();
   const [screenshotError, setScreenshotError] = useState(false);
@@ -199,6 +201,7 @@ function FeedbackCard({ item, locale }: { item: FeedbackItem; locale: string }) 
     [t('platform_feedback.page'), item.route],
     [t('platform_feedback.from'), item.sender_email],
     [t('platform_feedback.sent_at'), sent],
+    [t('platform_feedback.studio_emailed'), isReleased('bug_emails') ? bugEmailsLine(item, locale, t) : null],
   ];
 
   return (
@@ -370,6 +373,18 @@ function HelpAnswerPanel({ item }: { item: FeedbackItem }) {
       </p>
     </div>
   );
+}
+
+/** What the studio was emailed about its bug: found (date), fixed (date). Null when nothing is planned. */
+function bugEmailsLine(item: FeedbackItem, locale: string, t: (k: string, o?: Record<string, string>) => string): string | null {
+  const b = item.bug_emails;
+  if (!b) return null;
+  const day = (at: string) => new Date(at).toLocaleDateString(localeFor(locale), { dateStyle: 'medium' });
+  const parts = [
+    b.confirmed_sent_at ? t('platform_feedback.bug_emails.found', { date: day(b.confirmed_sent_at) }) : null,
+    b.fixed_sent_at ? t('platform_feedback.bug_emails.fixed', { date: day(b.fixed_sent_at) }) : null,
+  ].filter(Boolean);
+  return parts.length ? parts.join(' · ') : t('platform_feedback.bug_emails.waiting');
 }
 
 /** A studio idea's plan and the owner's check; Build it / Not doing once the studio's version is final. */

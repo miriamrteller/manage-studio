@@ -13,6 +13,7 @@ vi.mock('@/features/platform/services/feedbackAdminService', async (orig) => ({
   sendHelpAnswer: (id: string) => svc.send(id),
 }));
 vi.mock('@/lib/supabase', () => ({ supabase: {} }));
+vi.mock('@/features/whats-new/useEarlyFeatures', () => ({ useIsReleased: () => () => true }));
 vi.mock('react-i18next', () => ({
   useTranslation: () => ({
     t: (key: string, vars?: Record<string, unknown>) => (vars?.count !== undefined ? `${key}:${vars.count}` : key),
@@ -105,6 +106,19 @@ describe('Platform > Feedback', () => {
     fireEvent.click(within(ready).getByRole('button', { name: 'platform_feedback.help.close' }));
     await waitFor(() => expect(svc.setStatus).toHaveBeenCalledWith('h1', 'done'));
     expect(svc.send).not.toHaveBeenCalled();
+  });
+
+  it('shows on a bug what the studio was emailed about it (owner, 27 Dec 2026)', async () => {
+    svc.fetch.mockResolvedValue([
+      { ...ITEMS[0], bug_emails: { issue: 1, confirmed_sent_at: '2026-12-28T08:00:00Z', fixed_sent_at: '2026-12-28T12:00:00Z' } },
+      { ...base, id: 'c', kind: 'bug', message: 'Pay link missing', bug_emails: null },
+    ]);
+    renderInbox();
+    fireEvent.mouseDown(await screen.findByRole('tab', { name: /platform_feedback\.tabs\.bug/ }));
+    fireEvent.click(screen.getByRole('tab', { name: /platform_feedback\.tabs\.bug/ }));
+    const told = await screen.findByText('platform_feedback.bug_emails.found · platform_feedback.bug_emails.fixed');
+    expect(told.closest('li')?.textContent).toContain('Save does nothing');
+    expect(screen.getAllByText('platform_feedback.studio_emailed')).toHaveLength(1);
   });
 
   it('a tab shows only its kind', async () => {
