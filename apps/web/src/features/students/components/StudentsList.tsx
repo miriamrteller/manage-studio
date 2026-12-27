@@ -51,8 +51,15 @@ import { useIsReleased } from '@/features/whats-new/useEarlyFeatures';
 import { currencyOf } from '@shared/currency';
 
 import { queryKeys } from '@/lib/queryKeys';
+import { useOwnListColumns } from '@/features/own-columns/useOwnListColumns';
+import { ChooseOwnColumns } from '@/features/own-columns/ChooseOwnColumns';
+import { OwnColumnsService } from '@/features/own-columns/ownColumnsService';
+import { ownListCsv, sortByOwnValue } from '@/features/own-columns/ownListRows';
+import { downloadCsv } from '@/features/finance-admin/lib/csvExport';
+import { datedCsvFilename } from '@/features/finance-admin/lib/financeAdminUtils';
+import { createColumnHelper } from '@tanstack/react-table';
 export function StudentsList() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const { labels } = useEntityLabels();
   // Follows "How do clients work with you?" (owner, 13 Nov 2026): without Classes there are no
   // class, level, age or enrol parts here, and a client's column lists their projects instead.
@@ -123,7 +130,22 @@ export function StudentsList() {
   });
   const singleClassCount = singleClassId ? (classCounts.data?.get(singleClassId) ?? 0) : 0;
 
-  const { students, total, pageSize, isLoading, error } = useStudents({
+  // The studio's own columns in the list (owner, 24 Dec 2026): choose, search, sort, export.
+  const ownColumnsOn = useIsReleased()('own_columns');
+  const own = useOwnListColumns(ownColumnsOn);
+  const [ownSort, setOwnSort] = useState<{ columnId: string; order: 'asc' | 'desc' } | null>(null);
+  const [exporting, setExporting] = useState(false);
+
+  const {
+    students: listStudents,
+    total,
+    pageSize,
+    isLoading,
+    error,
+    fetchAll,
+  } = useStudents({
+    allRows: ownSort !== null,
+    ownSearch: ownColumnsOn,
     page,
     status: statusFilter,
     classIds: selectedClasses.map((c) => c.value),
@@ -137,8 +159,25 @@ export function StudentsList() {
     sortOrder,
   });
 
+  // Sorted by an own column: every matching client is read, sorted here, then shown a page at a time.
+  const sortValuesQuery = useQuery({
+    queryKey: queryKeys.ownValues('column', ownSort?.columnId),
+    queryFn: () => OwnColumnsService.columnValues(ownSort!.columnId),
+    enabled: ownSort !== null,
+  });
+  const students = useMemo(() => {
+    if (!ownSort) return listStudents;
+    const sorted = sortByOwnValue(listStudents, sortValuesQuery.data ?? new Map(), ownSort.order, i18n.language);
+    return sorted.slice((page - 1) * pageSize, page * pageSize);
+  }, [listStudents, ownSort, sortValuesQuery.data, page, pageSize, i18n.language]);
+
   // Fetch enrolments for current page students + class names in one batch
   const personIds = students.map((s) => s.id);
+  const ownValuesQuery = useQuery({
+    queryKey: queryKeys.ownValues('list', personIds, own.chosen.map((c) => c.id)),
+    queryFn: () => OwnColumnsService.valuesFor(personIds, own.chosen.map((c) => c.id)),
+    enabled: own.chosen.length > 0 && personIds.length > 0,
+  });
   const enrolmentsQuery = useQuery({
     queryKey: queryKeys.studentsListEnrolments(tenant?.id, personIds),
     queryFn: async () => {
@@ -261,7 +300,7 @@ export function StudentsList() {
     openEnrolModal(next);
   }, [enrolModalStudent, enrolQueue, openEnrolModal]);
 
-  const columns = useStudentsListColumns({
+  const baseColumns = useStudentsListColumns({
     withoutClasses,
     canAdd,
     enrolmentsByPerson,
@@ -277,6 +316,41 @@ export function StudentsList() {
     selectedIds,
     onToggleSelect,
   });
+
+  // The chosen own columns go just before the row's actions.
+  const columns = useMemo(() => {
+    if (own.chosen.length === 0) return baseColumns;
+    const helper = createColumnHelper<Person>();
+    const extra = own.chosen.map((c) =>
+      helper.display({
+        id: `own:${c.id}`,
+        header: c.name,
+        cell: ({ row }) => (
+          <span dir="auto">{ownValuesQuery.data?.get(row.original.id)?.[c.id] ?? ''}</span>
+        ),
+      }),
+    );
+    const at = baseColumns.findIndex((c) => c.id === 'actions');
+    return at < 0 ? [...baseColumns, ...extra] : [...baseColumns.slice(0, at), ...extra, ...baseColumns.slice(at)];
+  }, [baseColumns, own.chosen, ownValuesQuery.data]);
+
+  const exportList = async () => {
+    setExporting(true);
+    try {
+      const all = await fetchAll();
+      const values = new Map(
+        await Promise.all(own.columns.map(async (c) => [c.id, await OwnColumnsService.columnValues(c.id)] as const)),
+      );
+      const people = ownSort ? sortByOwnValue(all.people, values.get(ownSort.columnId) ?? new Map(), ownSort.order, i18n.language) : all.people;
+      const csv = ownListCsv(people, own.columns, values, {
+        name: t('pages.people.name_label'),
+        email: t('pages.people.email_label'),
+      });
+      downloadCsv(csv, datedCsvFilename('clients', tenant?.subdomain ?? 'studio'));
+    } finally {
+      setExporting(false);
+    }
+  };
 
   const table = useReactTable({
     data: students,
@@ -299,7 +373,15 @@ export function StudentsList() {
   });
 
   const handleSort = (field: PersonSortField) => {
+    setOwnSort(null);
     toggleSort(field, () => setPage(1));
+  };
+  const handleOwnSort = (columnId: string) => {
+    setOwnSort((prev) => ({
+      columnId,
+      order: prev?.columnId === columnId && prev.order === 'asc' ? 'desc' : 'asc',
+    }));
+    setPage(1);
   };
 
   useEffect(() => {
@@ -348,6 +430,12 @@ export function StudentsList() {
         }
         actions={
           <div className="flex flex-wrap gap-2">
+            {ownColumnsOn && <ChooseOwnColumns columns={own.columns} chosen={own.chosen} onToggle={own.toggle} />}
+            {ownColumnsOn && (
+              <Button variant="outline" onClick={() => void exportList()} disabled={exporting || total === 0}>
+                {exporting ? t('own_columns.exporting') : t('own_columns.export')}
+              </Button>
+            )}
             <Button variant="outline" data-tour="people-import" onClick={() => navigate(importPath('clients'))}>
               {t('import_button.label')}
             </Button>
@@ -457,6 +545,9 @@ export function StudentsList() {
           sortField={sortField}
           sortOrder={sortOrder}
           onSort={handleSort}
+          ownColumns={own.chosen}
+          ownSort={ownSort}
+          onOwnSort={handleOwnSort}
           enrolmentsByPerson={enrolmentsByPerson}
           familyMap={familyMap}
           contactPrefsMap={contactPrefsMap}

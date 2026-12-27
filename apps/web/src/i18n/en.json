@@ -7933,6 +7933,10 @@
     "delete_confirm": "Yes, delete",
     "private": "Private (admins only)",
     "teachers_can_see": "Teachers can see it",
-    "name_taken": "You already have a column with that name. You can join the two instead."
+    "name_taken": "You already have a column with that name. You can join the two instead.",
+    "choose_columns": "Choose columns",
+    "choose_hint": "Your columns to show in this list",
+    "export": "Export",
+    "exporting": "Getting your list ready…"
   }
 }
