@@ -4,6 +4,8 @@ import { takbullApiForPlatform } from "./index.ts";
 import { helpPartLine, loadStudioPayer } from "./platform-billing.ts";
 import { FAILED_ORDER_STATUSES } from "./platform-billing-charge.ts";
 import { takbullTokenOutcome } from "./client.ts";
+import type { TakbullIpn } from "./ipn.ts";
+import { takbullOrderIsOurs, takbullOutcome } from "./process-ipn.ts";
 import { recordHqPayment, recordHqRefund } from "./platform-hq-ledger.ts";
 import { minorToMajor } from "../../email-dist/money.js";
 import { formatCurrency, formatDate, localeFor } from "../../email-dist/format.js";
@@ -436,6 +438,93 @@ export type BuySetupResult =
   | { ok: true; status: "paid" }
   | { ok: false; code: "no_plan" | "already_included" | "offer_open" | "no_card" | "declined" | "unclear" | "not_set_up"; message?: string };
 
+/** What settles a set-up, help or offer charge: Takbull's order number and its document. */
+interface SettleProof {
+  orderRef: string | null;
+  documentId: string | null;
+  /** Takbull's transaction, known only from the notice. */
+  transactionId?: string | null;
+}
+
+/**
+ * Set-up bought later went through: settled once (only a pending row moves), whether the answer
+ * to Pay said so or Takbull's later notice did. False when it was already settled.
+ */
+async function settleSetupPurchase(
+  service: SupabaseClient,
+  row: { id: string; tenant_id: string; amount_agorot: number },
+  proof: SettleProof,
+  deps: SetupOfferDeps,
+): Promise<boolean> {
+  const stamp = new Date().toISOString();
+  const { data: settled } = await service.from("platform_setup_purchases")
+    .update({ status: "succeeded", takbull_order_ref: proof.orderRef, error_message: null, updated_at: stamp })
+    .eq("id", row.id).eq("status", "pending").select("id").maybeSingle();
+  if (!settled) return false;
+  await recordHqPayment(service, {
+    studioTenantId: row.tenant_id,
+    chargeType: "setup",
+    amountAgorot: row.amount_agorot,
+    description: "OpalSwift set-up",
+    providerRef: proof.orderRef ? `takbull_order_${proof.orderRef}` : `${SETUP_PURCHASE_ORDER_PREFIX}${row.id}`,
+    documentId: proof.documentId,
+  });
+  await service.from("studio_subscriptions").update({ setup_included: true, updated_at: stamp }).eq("tenant_id", row.tenant_id);
+  await deps.notifyOwner?.({ type: "setup_bought_later", tenantId: row.tenant_id, amountAgorot: row.amount_agorot }).catch((e) => console.error("set-up: owner email failed", e));
+  return true;
+}
+
+/** Help parts bought later went through: settled once, like settleSetupPurchase. */
+async function settleHelpPurchase(
+  service: SupabaseClient,
+  row: { id: string; tenant_id: string; parts: HelpPart[] },
+  proof: SettleProof,
+  deps: SetupOfferDeps,
+): Promise<boolean> {
+  const stamp = new Date().toISOString();
+  const { data: settled } = await service.from("platform_help_purchases")
+    .update({ status: "succeeded", takbull_order_ref: proof.orderRef, error_message: null, updated_at: stamp })
+    .eq("id", row.id).eq("status", "pending").select("id").maybeSingle();
+  if (!settled) return false;
+  await service.rpc("add_studio_help_parts", { p_tenant_id: row.tenant_id, p_parts: row.parts });
+  await deps.notifyOwner?.({ type: "help_paid", tenantId: row.tenant_id, parts: row.parts, later: true }).catch((e) => console.error("help: owner email failed", e));
+  return true;
+}
+
+/** The set-up offer's charge went through: settled once, like settleSetupPurchase. */
+async function settleSetupOffer(
+  service: SupabaseClient,
+  row: { id: string; tenant_id: string; chosen_part: HelpPart | null },
+  amountAgorot: number,
+  proof: SettleProof,
+  deps: SetupOfferDeps,
+): Promise<boolean> {
+  const stamp = new Date().toISOString();
+  const { data: settled } = await service.from("platform_setup_offers").update({
+    status: "paid",
+    charge_status: "succeeded",
+    charge_error: null,
+    takbull_order_ref: proof.orderRef,
+    paid_at: stamp,
+    answered_at: stamp,
+    updated_at: stamp,
+  }).eq("id", row.id).eq("charge_status", "pending").select("id").maybeSingle();
+  if (!settled) return false;
+  await recordHqPayment(service, {
+    studioTenantId: row.tenant_id,
+    chargeType: "setup",
+    amountAgorot,
+    description: "OpalSwift set-up (first studios' offer)",
+    providerRef: proof.orderRef ? `takbull_order_${proof.orderRef}` : `${SETUP_OFFER_ORDER_PREFIX}${row.id}`,
+    documentId: proof.documentId,
+  });
+  if (row.chosen_part) await service.rpc("add_studio_help_parts", { p_tenant_id: row.tenant_id, p_parts: [row.chosen_part] });
+  else await service.from("studio_subscriptions").update({ setup_included: true, updated_at: stamp }).eq("tenant_id", row.tenant_id);
+  const choice: SetupOfferChoice = row.chosen_part ?? "full";
+  await deps.notifyOwner?.({ type: "paid", tenantId: row.tenant_id, amountAgorot, choice }).catch((e) => console.error("setup offer: owner email failed", e));
+  return true;
+}
+
 /**
  * Set-up bought later, from Your OpalSwift plan: only for a studio whose plan payment went
  * through, once, at the full set-up fee (₪1 while prices are not live). A studio with an open
@@ -466,17 +555,7 @@ export async function buySetupLater(service: SupabaseClient, tenantId: string, d
   const outcome = await chargeSetup(service, api, { tenantId, token, orderReference: `${SETUP_PURCHASE_ORDER_PREFIX}${row.id}`, amountAgorot: amount });
   const stamp = new Date().toISOString();
   if (outcome.result === "paid") {
-    await recordHqPayment(service, {
-      studioTenantId: tenantId,
-      chargeType: "setup",
-      amountAgorot: amount,
-      description: "OpalSwift set-up",
-      providerRef: outcome.orderRef ? `takbull_order_${outcome.orderRef}` : `${SETUP_PURCHASE_ORDER_PREFIX}${row.id}`,
-      documentId: outcome.documentId,
-    });
-    await service.from("platform_setup_purchases").update({ status: "succeeded", takbull_order_ref: outcome.orderRef, updated_at: stamp }).eq("id", row.id);
-    await service.from("studio_subscriptions").update({ setup_included: true, updated_at: stamp }).eq("tenant_id", tenantId);
-    await deps.notifyOwner?.({ type: "setup_bought_later", tenantId, amountAgorot: amount }).catch((e) => console.error("set-up: owner email failed", e));
+    await settleSetupPurchase(service, { id: row.id, tenant_id: tenantId, amount_agorot: amount }, outcome, deps);
     return { ok: true, status: "paid" };
   }
   if (outcome.result === "declined") {
@@ -540,9 +619,7 @@ export async function buyHelpPartsLater(
   });
   const stamp = new Date().toISOString();
   if (outcome.result === "paid") {
-    await service.from("platform_help_purchases").update({ status: "succeeded", takbull_order_ref: outcome.orderRef, updated_at: stamp }).eq("id", row.id);
-    await service.rpc("add_studio_help_parts", { p_tenant_id: tenantId, p_parts: parts });
-    await deps.notifyOwner?.({ type: "help_paid", tenantId, parts, later: true }).catch((e) => console.error("help: owner email failed", e));
+    await settleHelpPurchase(service, { id: row.id, tenant_id: tenantId, parts }, outcome, deps);
     return { ok: true, status: "paid" };
   }
   if (outcome.result === "declined") {
@@ -605,25 +682,7 @@ export async function paySetupOffer(
   });
   const stamp = new Date().toISOString();
   if (outcome.result === "paid") {
-    await recordHqPayment(service, {
-      studioTenantId: tenantId,
-      chargeType: "setup",
-      amountAgorot: amount,
-      description: "OpalSwift set-up (first studios' offer)",
-      providerRef: outcome.orderRef ? `takbull_order_${outcome.orderRef}` : `${SETUP_OFFER_ORDER_PREFIX}${row.id}`,
-      documentId: outcome.documentId,
-    });
-    await service.from("platform_setup_offers").update({
-      status: "paid",
-      charge_status: "succeeded",
-      takbull_order_ref: outcome.orderRef,
-      paid_at: stamp,
-      answered_at: stamp,
-      updated_at: stamp,
-    }).eq("id", row.id);
-    if (part) await service.rpc("add_studio_help_parts", { p_tenant_id: tenantId, p_parts: [part] });
-    else await service.from("studio_subscriptions").update({ setup_included: true, updated_at: stamp }).eq("tenant_id", tenantId);
-    await deps.notifyOwner?.({ type: "paid", tenantId, amountAgorot: amount, choice }).catch((e) => console.error("setup offer: owner email failed", e));
+    await settleSetupOffer(service, { id: row.id, tenant_id: tenantId, chosen_part: part }, amount, outcome, deps);
     return { ok: true, status: "paid" };
   }
   if (outcome.result === "declined") {
@@ -633,4 +692,108 @@ export async function paySetupOffer(
   await service.from("platform_setup_offers").update({ charge_error: outcome.message, updated_at: stamp }).eq("id", row.id);
   await deps.notifyOwner?.({ type: "charge_unclear", tenantId, message: outcome.message }).catch((e) => console.error("setup offer: owner email failed", e));
   return { ok: false, code: "unclear" };
+}
+
+export type SetupChargeIpnResult =
+  | { status: "succeeded" | "failed"; id: string; duplicate: boolean }
+  | { status: "pending" | "amount_mismatch"; id: string }
+  | { status: "unverified"; id: string; reason: string }
+  | { status: "unknown_order" };
+
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+/** True when Takbull's notice names a set-up, help or offer charge (sp_, hp_ or so_). */
+export function isSetupChargeNotice(ipn: Pick<TakbullIpn, "orderReference">): boolean {
+  const ref = ipn.orderReference ?? "";
+  return [SETUP_PURCHASE_ORDER_PREFIX, HELP_PURCHASE_ORDER_PREFIX, SETUP_OFFER_ORDER_PREFIX].some((p) => ref.startsWith(p));
+}
+
+/**
+ * Takbull's notice for a set-up, help or offer charge on the saved card (repeat-charge-notice-
+ * refused, same kind): when the answer to Pay was unclear the row stays pending, and only this
+ * notice settles it. ChargeToken answers with Takbull's order number, while the notice names the
+ * order by its uniqId, so the order is confirmed with Takbull's own GetOrder (its order_reference
+ * is our "sp_/hp_/so_<id>"), then ValidateNotification and GetTransaction decide, for our amount.
+ * Settles once: a row that is no longer pending never moves.
+ */
+export async function processSetupChargeIpn(
+  service: SupabaseClient,
+  ipn: TakbullIpn,
+  deps: SetupOfferDeps = {},
+): Promise<SetupChargeIpnResult> {
+  const ref = ipn.orderReference ?? "";
+  const prefix = [SETUP_PURCHASE_ORDER_PREFIX, HELP_PURCHASE_ORDER_PREFIX, SETUP_OFFER_ORDER_PREFIX].find((p) => ref.startsWith(p));
+  const id = prefix ? ref.slice(prefix.length) : "";
+  if (!prefix || !UUID.test(id)) return { status: "unknown_order" };
+
+  type Found = { tenantId: string; amount: number; pending: boolean; settle: (proof: SettleProof) => Promise<boolean>; fail: (message: string) => Promise<boolean> };
+  const stampNow = () => new Date().toISOString();
+  let found: Found | null = null;
+  if (prefix === SETUP_OFFER_ORDER_PREFIX) {
+    const { data } = await service.from("platform_setup_offers").select("id, tenant_id, charge_status, charge_amount_agorot, chosen_part").eq("id", id).maybeSingle();
+    const row = data as { id: string; tenant_id: string; charge_status: string; charge_amount_agorot: number | null; chosen_part: HelpPart | null } | null;
+    if (row) {
+      const amount = Number(row.charge_amount_agorot) || 0;
+      found = {
+        tenantId: row.tenant_id,
+        amount,
+        pending: row.charge_status === "pending",
+        settle: (proof) => settleSetupOffer(service, row, amount, proof, deps),
+        fail: async (message) => {
+          const { data: moved } = await service.from("platform_setup_offers").update({ charge_status: "failed", charge_error: message, updated_at: stampNow() })
+            .eq("id", row.id).eq("charge_status", "pending").select("id").maybeSingle();
+          return !!moved;
+        },
+      };
+    }
+  } else {
+    const table = prefix === SETUP_PURCHASE_ORDER_PREFIX ? "platform_setup_purchases" : "platform_help_purchases";
+    const cols = prefix === SETUP_PURCHASE_ORDER_PREFIX ? "id, tenant_id, status, amount_agorot" : "id, tenant_id, status, amount_agorot, parts";
+    const { data } = await service.from(table).select(cols).eq("id", id).maybeSingle();
+    const row = data as { id: string; tenant_id: string; status: string; amount_agorot: number; parts?: unknown } | null;
+    if (row) {
+      found = {
+        tenantId: row.tenant_id,
+        amount: Number(row.amount_agorot) || 0,
+        pending: row.status === "pending",
+        settle: (proof) => prefix === SETUP_PURCHASE_ORDER_PREFIX
+          ? settleSetupPurchase(service, row, proof, deps)
+          : settleHelpPurchase(service, { id: row.id, tenant_id: row.tenant_id, parts: parseHelpParts(row.parts ?? []) }, proof, deps),
+        fail: async (message) => {
+          const { data: moved } = await service.from(table).update({ status: "failed", error_message: message, updated_at: stampNow() })
+            .eq("id", row.id).eq("status", "pending").select("id").maybeSingle();
+          return !!moved;
+        },
+      };
+    }
+  }
+  if (!found) return { status: "unknown_order" };
+  // Settled already (paid, declined, or never charged): a repeated notice changes nothing.
+  if (!found.pending) return { status: "succeeded", id, duplicate: true };
+
+  const uniqId = ipn.uniqId;
+  if (!uniqId) return { status: "unverified", id, reason: "no order" };
+  const api = deps.api ?? (await takbullApiForPlatform(service));
+  const order = await api.getOrder(uniqId);
+  if (!takbullOrderIsOurs(order, uniqId, ref)) return { status: "unverified", id, reason: "order is not this charge" };
+  const validation = await api.validateNotification(uniqId);
+  const transaction = ipn.transactionInternalNumber ? await api.getTransaction(ipn.transactionInternalNumber) : null;
+  const outcome = takbullOutcome({ expectedMinor: found.amount, expectedCurrency: "ILS", validation, transaction });
+
+  if (outcome === "unverified") return { status: "unverified", id, reason: validation.internalDescription ?? "not confirmed" };
+  if (outcome === "pending") return { status: "pending", id };
+  if (outcome === "amount_mismatch") {
+    console.error("set-up charge: Takbull's amount differs from ours", ref, ipn.transactionInternalNumber);
+    return { status: "amount_mismatch", id };
+  }
+  if (outcome === "failed") {
+    const moved = await found.fail((ipn.statusDescription ?? "declined").slice(0, 300));
+    return { status: "failed", id, duplicate: !moved };
+  }
+  const settled = await found.settle({
+    orderRef: order.uniqId ?? uniqId,
+    documentId: transaction?.invoiceUniqId ?? null,
+    transactionId: ipn.transactionInternalNumber ?? null,
+  });
+  return { status: "succeeded", id, duplicate: !settled };
 }
