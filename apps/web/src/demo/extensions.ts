@@ -302,7 +302,8 @@ function acceptQuote(ctx: DemoContext, token: string, selected: string[]): Row {
 
   const eng = rows(ctx, 'engagements').find((e) => e.id === engagementId);
   const shootDate = (q.shoot_date as string | null) ?? (eng?.booked_starts_at ? String(eng.booked_starts_at).slice(0, 10) : null);
-  const balanceDue = shootDate && shootDate > today() ? shootDate : today();
+  // As accept_quote(): no project date = no balance due date (so no overdue reminder).
+  const balanceDue = shootDate ? (shootDate > today() ? shootDate : today()) : null;
   const requests: Row[] = [];
   if (Number(q.deposit_minor) > 0) {
     requests.push({ label: 'Deposit', amount_minor: q.deposit_minor, due_date: today(), max_installments: 1 });
