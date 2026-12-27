@@ -13,9 +13,11 @@ import {
   isOtherStudioSignIn,
   isPageSignInAction,
   isSignupWithStudioLogin,
+  redirectOnStudio,
+  sendsToOwnStudio,
   type PageHost, pageHostFromRedirect } from "./page-studio.ts";
 import { authEmailRecipients } from "./recipients.ts";
-import { appRootDomain, normaliseCustomDomain, tenantBaseUrl } from "../_shared/tenant-url.ts";
+import { appRootDomain, normaliseCustomDomain, tenantBaseUrl, tenantBaseUrlFor } from "../_shared/tenant-url.ts";
 import { createServiceClient } from "../_shared/edge-runtime/supabase.ts";
 import {
   getEmailTemplateOverrides,
@@ -112,6 +114,17 @@ async function studioOfPage(
     return data?.id ? await getTenantEmailConfig(supabase, data.id as string) : null;
   }
   return null;
+}
+
+/** True when this login runs its studio (tenant_admin) or is the platform owner. */
+async function isStudioOwner(
+  supabase: ReturnType<typeof createServiceClient>,
+  userId: string | undefined,
+): Promise<boolean> {
+  if (!userId) return false;
+  const { data } = await supabase.from("user_profiles").select("role").eq("id", userId).maybeSingle();
+  const roles = Array.isArray(data?.role) ? (data.role as string[]) : [];
+  return roles.includes("tenant_admin") || roles.includes("super_admin");
 }
 
 function rootDomainOrEmpty(): string {
@@ -243,6 +256,26 @@ Deno.serve(withMonitoring("send-auth-email", async (req) => {
         });
       }
     }
+    // app.opalswift.com is the door for studio owners: a client or teacher who asks there
+    // gets their own studio's sign-in email, opening their studio's own address, no code.
+    let emailDataToSend = emailData;
+    let withCode = shouldIncludeOtpInEmail(emailData);
+    if (
+      sendsToOwnStudio({
+        action,
+        redirectTo: emailData.redirect_to,
+        rootDomain: rootDomainOrEmpty(),
+        loginStudioId: studio.id,
+        isStudioOwner: await isStudioOwner(supabase, user.id),
+      })
+    ) {
+      emailDataToSend = {
+        ...emailData,
+        redirect_to: redirectOnStudio(emailData.redirect_to, await tenantBaseUrlFor(supabase, studio.id)),
+      };
+      withCode = false;
+    }
+
     // A studio's sign-in emails go in the person's own language (their login's, else the
     // one they booked in), else the studio's.
     const tenant = studio.id
@@ -271,8 +304,8 @@ Deno.serve(withMonitoring("send-auth-email", async (req) => {
         : composeAuthEmail({
           action,
           tenant,
-          confirmationUrl: buildConfirmationUrl(emailData, planned.tokenHash),
-          otpCode: shouldIncludeOtpInEmail(emailData) ? planned.token : undefined,
+          confirmationUrl: buildConfirmationUrl(emailDataToSend, planned.tokenHash),
+          otpCode: withCode ? planned.token : undefined,
           strings,
           studioUrl: studioUrlFor(tenant.subdomain),
         });

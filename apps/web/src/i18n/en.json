@@ -758,6 +758,10 @@
       "cooldown_rate_limited": "We've just sent you an email. Please check your inbox. You can ask for a new one in {{seconds}}s.",
       "cooldown_sr_sent_link": "We've sent a link to {{email}}. Check your inbox (and spam).",
       "cooldown_sr_sent_code": "We've sent a code to {{email}}. Check your inbox (and spam).",
+      "code_sent_to_platform": "If {{email}} has a login with OpalSwift, we've sent you what you need to sign in. It can take a minute.",
+      "cooldown_sent_platform": "Please check your inbox (and spam). You can ask again in {{time}}.",
+      "cooldown_sr_sent_platform": "Please check your inbox (and spam).",
+      "platform_client_hint": "A client of a studio? Type your email anyway and we'll send you a link to your studio.",
       "cooldown_sr_rate_limited": "We've just sent you an email. Please check your inbox.",
       "cooldown_ready": "You can ask for a new one now.",
       "enter_code": "Enter the code",
@@ -6010,6 +6014,10 @@
     "dismiss": "Close"
   },
   "trial_ended": {
+    "checking_title": "Thank you. We're checking your payment",
+    "checking_checking": "This usually takes less than a minute. Your studio opens by itself as soon as it's confirmed.",
+    "checking_slow": "This is taking longer than usual. Please stay on this page: it keeps checking, and your studio opens by itself as soon as it's confirmed.",
+    "checking_not_yet": "We haven't had the confirmation yet. Please refresh this page in a few minutes. If it still doesn't open, write to hello@opalswift.com.",
     "title": "Your free trial has ended",
     "body": "Choose a plan to open your admin pages again. Nothing has been deleted.",
     "bookings_open": "Your clients can still book online until {{date}}. After that, new bookings pause until you choose a plan. Links to pay money already owed keep working.",
