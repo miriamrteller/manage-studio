@@ -98,16 +98,16 @@ ${docs[lang].todo.length ? `<p class="tbc-note" role="note">${banner[lang]}</p>\
 <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
 <title>${title.en} · ${title.he} — OpalSwift</title>
 <meta name="description" content="OpalSwift ${title.en}"/>
-<link rel="icon" type="image/png" href="favicon-64.png">
+<link rel="icon" type="image/png" href="/favicon-64.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;600;700;800&family=Heebo:wght@400;500;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="legal.css">
+<link rel="stylesheet" href="/legal.css">
 </head>
 <body>
 <nav id="opal-nav"></nav>
 <script>window.OPAL_SKIN=${skin};</script>
-<script src="topbar.js"></script>
+<script src="/topbar.js"></script>
 <main class="wrap legal" id="${slug}">
 <div class="back-bar"><a class="back-link" href="/" data-he="← לדף הבית" data-en="← Home">← לדף הבית</a></div>
 ${article("he")}

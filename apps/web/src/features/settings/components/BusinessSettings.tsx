@@ -1,18 +1,18 @@
 import { useEffect, useId, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { useMutation, useQuery } from '@tanstack/react-query';
+import { useQuery } from '@tanstack/react-query';
 import { EXISTING_STUDIO_PROFILE, type StudioProfile } from '@shared/index';
 import { Button } from '@/components/ui/button';
 import { useTenant } from '@/hooks/useTenant';
 import { supabase } from '@/lib/supabase';
-import queryClient from '@/lib/query-client';
 import { useTenantLegalProfile } from '@/legal/useLegalDocument';
 import { profileOf, workModesOf, type WorkModes } from '../lib/workModes';
 import { useIsReleased } from '@/features/whats-new/useEarlyFeatures';
+import { useSavedUndo } from '@/components/ui/saved-undo';
+import { useSaveBusinessProfile, type BusinessProfileChange } from '../lib/useSaveBusinessProfile';
 import { HEALTH_FUND_KEY, fetchSportsFitness } from '@/features/health-fund/service';
 import { BusinessFieldSetting } from './BusinessFieldSetting';
 
-import { queryKeys } from '@/lib/queryKeys';
 /** Active enrolments, so switching classes off can say they keep running. Never blocks. */
 async function countActiveEnrolments(): Promise<number> {
   const { count, error } = await supabase
@@ -60,42 +60,43 @@ export function BusinessSettings() {
     if (savedSports !== undefined) setSports(savedSports);
   }, [savedSports]);
 
-  const save = useMutation({
-    mutationFn: async (profile: StudioProfile) => {
-      const { error } = await supabase.rpc('set_business_profile', {
-        p_tenant_id: tenant!.id,
-        p_payment_flow: profile.paymentFlow,
-        p_teaches_classes: profile.teachesClasses,
-        p_family_accounts: profile.familyAccounts,
-        p_client_booking: profile.clientBooking,
-        // Sent only when changed, so a studio that never chose keeps following its field.
-        ...(health !== undefined && health !== savedHealth ? { p_health_declaration: health } : {}),
-        ...(sports !== undefined && sports !== savedSports ? { p_sports_fitness: sports } : {}),
-      });
-      if (error) throw error;
-      // Informational only: running enrolments keep running when classes are hidden.
-      const switchedClassesOff = Boolean(saved?.teachesClasses) && !profile.teachesClasses;
-      setNotice(switchedClassesOff ? await countActiveEnrolments() : null);
-    },
-    onSuccess: () => {
-      void queryClient.invalidateQueries({ queryKey: queryKeys.tenant() });
-      void queryClient.invalidateQueries({ queryKey: queryKeys.tenantLegalProfile() });
-      void queryClient.invalidateQueries({ queryKey: HEALTH_FUND_KEY });
-      void queryClient.invalidateQueries({ queryKey: queryKeys.featureGate() });
-    },
-  });
+  const save = useSaveBusinessProfile();
+  const savedUndo = useSavedUndo();
+
+  /**
+   * Every tick saves the moment it is tapped (owner, 27 Dec 2026: a studio switched Classes off
+   * and it never saved, because the Save button below was missed). Undo puts the old value back.
+   */
+  const apply = (change: BusinessProfileChange, before: BusinessProfileChange) => {
+    if (change.profile) setDraft(change.profile);
+    if (change.healthDeclaration !== undefined) setHealth(change.healthDeclaration);
+    if (change.sportsFitness !== undefined) setSports(change.sportsFitness);
+    save.mutate(change, {
+      onSuccess: async () => {
+        savedUndo.show(() => {
+          if (before.profile) setDraft(before.profile);
+          if (before.healthDeclaration !== undefined) setHealth(before.healthDeclaration);
+          if (before.sportsFitness !== undefined) setSports(before.sportsFitness);
+          return save.mutateAsync(before);
+        });
+        // Informational only: running enrolments keep running when classes are hidden.
+        const switchedClassesOff = Boolean(before.profile?.teachesClasses) && change.profile?.teachesClasses === false;
+        setNotice(switchedClassesOff ? await countActiveEnrolments() : null);
+      },
+      onError: () => {
+        // Show what is really saved again.
+        if (before.profile) setDraft(before.profile);
+        if (before.healthDeclaration !== undefined) setHealth(before.healthDeclaration);
+        if (before.sportsFitness !== undefined) setSports(before.sportsFitness);
+      },
+    });
+  };
 
   if (!tenant || !draft) return null;
-  const sameProfile =
-    !!saved &&
-    draft.paymentFlow === saved.paymentFlow &&
-    draft.teachesClasses === saved.teachesClasses &&
-    draft.familyAccounts === saved.familyAccounts &&
-    draft.clientBooking === saved.clientBooking;
-  const dirty = !sameProfile || health !== savedHealth || sports !== savedSports;
 
   const modes = workModesOf(draft);
-  const setMode = (patch: Partial<WorkModes>) => setDraft(profileOf({ ...modes, ...patch }));
+  const setMode = (patch: Partial<WorkModes>) =>
+    apply({ profile: profileOf({ ...modes, ...patch }) }, { profile: draft });
 
   return (
     <section className="space-y-4" aria-labelledby={`${id}-title`}>
@@ -143,7 +144,7 @@ export function BusinessSettings() {
                       <input
                         type="checkbox"
                         checked={sports}
-                        onChange={(e) => setSports(e.target.checked)}
+                        onChange={(e) => apply({ sportsFitness: e.target.checked }, { sportsFitness: sports })}
                         aria-describedby={`${id}-sports-hint`}
                       />
                       <span>{t('settings.business.sports_label')}</span>
@@ -167,7 +168,7 @@ export function BusinessSettings() {
               <input
                 type="checkbox"
                 checked={health}
-                onChange={(e) => setHealth(e.target.checked)}
+                onChange={(e) => apply({ healthDeclaration: e.target.checked }, { healthDeclaration: health })}
                 aria-describedby={`${id}-health-hint`}
               />
               <span>{t('settings.business.health_label')}</span>
@@ -188,13 +189,8 @@ export function BusinessSettings() {
         </div>
       )}
 
-      <div className="flex items-center gap-3">
-        <Button type="button" variant="primary" disabled={!dirty || save.isPending} onClick={() => save.mutate(draft)}>
-          {t('settings.business.save')}
-        </Button>
-        {save.isSuccess && !dirty && <span role="status" className="text-sm">{t('settings.business.saved')}</span>}
-        {save.isError && <span role="alert" className="text-sm text-destructive">{t('settings.business.error')}</span>}
-      </div>
+      {savedUndo.node}
+      {save.isError && <p role="alert" className="text-sm text-destructive">{t('settings.business.error')}</p>}
     </section>
   );
 }

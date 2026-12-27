@@ -55,6 +55,19 @@ for (const file of files.filter((f) => [".html", ".js", ".css"].includes(extname
     const line = text.slice(0, m.index).split("\n").length;
     problems.push(`${relative(root, file)}:${line}: dead link href="${m[2]}" (point it somewhere real)`);
   }
+  // Pages that live at a page address (html, and the js that writes html) must link to the
+  // site's own files from the root ("/joining-price.js", not "joining-price.js"). A relative
+  // link resolves against the address in the browser, so on an address with no page behind it
+  // (opalswift.com/en/, served the home page) the browser asked for /en/joining-price.js, got
+  // the page back and showed old prices (27 Dec 2026). CSS url() is relative to the CSS file,
+  // which is fine.
+  if (extname(file) !== ".css") {
+    const assigned = [...text.matchAll(/(?<=[\w)\]])\.(?:href|src)\s*=\s*["']([^"']*)["']/g)].map((m) => m[1].trim());
+    for (const ref of [...refs, ...assigned]) {
+      if (!ref || skip.test(ref) || /^(?:\/|#|\?)/.test(ref)) continue;
+      problems.push(`${relative(root, file)}: "${ref}" is relative; write "/${ref}" so it works from any address`);
+    }
+  }
   for (const ref of refs) {
     if (!ref || skip.test(ref)) continue;
     const [pathPart, hash] = ref.split("#");

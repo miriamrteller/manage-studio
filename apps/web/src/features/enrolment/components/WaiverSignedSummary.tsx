@@ -56,7 +56,7 @@ export function WaiverSignedSummary({
           </Button>
         )}
         <Button className="ms-auto" onClick={onContinue}>
-          {t('enrolment.waiver_continue_to_payment', { defaultValue: 'Continue to Payment' })}
+          {t('enrolment.waiver_continue_to_payment', { defaultValue: 'Continue to payment' })}
         </Button>
       </div>
     </div>
