@@ -3,12 +3,14 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 
-const svc = vi.hoisted(() => ({ fetch: vi.fn(), setStatus: vi.fn(), url: vi.fn() }));
+const svc = vi.hoisted(() => ({ fetch: vi.fn(), setStatus: vi.fn(), url: vi.fn(), save: vi.fn(), send: vi.fn() }));
 vi.mock('@/features/platform/services/feedbackAdminService', async (orig) => ({
   ...(await orig<typeof import('@/features/platform/services/feedbackAdminService')>()),
   fetchFeedback: () => svc.fetch(),
   setFeedbackStatus: (id: string, s: string) => svc.setStatus(id, s),
   screenshotUrl: (p: string) => svc.url(p),
+  saveHelpAnswer: (id: string, a: string) => svc.save(id, a),
+  sendHelpAnswer: (id: string) => svc.send(id),
 }));
 vi.mock('@/lib/supabase', () => ({ supabase: {} }));
 vi.mock('react-i18next', () => ({
@@ -68,6 +70,41 @@ describe('Platform > Feedback', () => {
     expect(screen.getByText('Test Studio (teststudio)')).toBeTruthy();
     expect(screen.getByText('owner@studio.test')).toBeTruthy();
     expect(screen.getByText('platform_feedback.count:1')).toBeTruthy();
+  });
+
+  it('Help: answers ready for you first, with Send switched off until the owner says yes (24 and 27 Dec 2026)', async () => {
+    const now = new Date().toISOString();
+    svc.fetch.mockResolvedValue([
+      { ...base, id: 'h1', kind: 'help', created_at: now, message: '[Ask OpalSwift: no guide yet] How do I edit the wording of the email?', help_answer: 'Press Edit email text.', help_fixed_note: 'new guide', help_sent_at: null },
+      { ...base, id: 'h2', kind: 'help', created_at: now, message: 'How do I move a pupil?', help_answer: null, help_fixed_note: null, help_sent_at: null },
+      { ...base, id: 'h3', kind: 'help', status: 'done', message: 'Where do I see who has not paid?', help_answer: 'Owed to you.', help_fixed_note: null, help_sent_at: '2026-12-22T10:00:00Z' },
+    ]);
+    svc.setStatus.mockResolvedValue(undefined);
+    svc.save.mockResolvedValue(undefined);
+    renderInbox();
+    const helpTab = await screen.findByRole('tab', { name: /platform_feedback\.tabs\.help/ });
+    // Only the ready answer waits for the owner; the one being answered (asked just now) doesn't.
+    await waitFor(() => expect(helpTab.textContent).toContain('platform_feedback.waiting:1'));
+    fireEvent.click(helpTab);
+    const ready = await screen.findByRole('list', { name: 'platform_feedback.help.sections.ready' });
+    expect(within(ready).getByText('How do I edit the wording of the email?')).toBeTruthy();
+    expect(within(ready).queryByText(/\[Ask OpalSwift/)).toBeNull();
+    expect(within(screen.getByRole('list', { name: 'platform_feedback.help.sections.answering' })).getByText('How do I move a pupil?')).toBeTruthy();
+    expect(within(screen.getByRole('list', { name: 'platform_feedback.help.sections.answered' })).getByText('platform_feedback.help.sent_on')).toBeTruthy();
+
+    const sendButton = within(ready).getByRole('button', { name: 'platform_feedback.help.send' }) as HTMLButtonElement;
+    expect(sendButton.disabled).toBe(true);
+    expect(within(ready).getByText('platform_feedback.help.send_off')).toBeTruthy();
+    expect(within(ready).getByRole('link', { name: 'platform_feedback.help.reply' }).getAttribute('href')).toMatch(/^mailto:owner@studio\.test\?/);
+
+    fireEvent.click(within(ready).getByRole('button', { name: 'platform_feedback.help.edit' }));
+    fireEvent.change(within(ready).getByLabelText('platform_feedback.help.answer'), { target: { value: 'Press Edit email text, then Save.' } });
+    fireEvent.click(within(ready).getByRole('button', { name: 'platform_feedback.help.save' }));
+    await waitFor(() => expect(svc.save).toHaveBeenCalledWith('h1', 'Press Edit email text, then Save.'));
+
+    fireEvent.click(within(ready).getByRole('button', { name: 'platform_feedback.help.close' }));
+    await waitFor(() => expect(svc.setStatus).toHaveBeenCalledWith('h1', 'done'));
+    expect(svc.send).not.toHaveBeenCalled();
   });
 
   it('a tab shows only its kind', async () => {

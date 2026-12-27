@@ -27,6 +27,12 @@ export interface FeedbackItem {
   idea_changes: string[];
   /** The planning run's full plan (markdown), for the owner; null until it is written. */
   idea_full_plan: string | null;
+  /** Help: the answer written from the code, waiting for the owner; null until it is written. */
+  help_answer: string | null;
+  /** Help: for the owner, what was fixed so the next person gets the answer straight away. */
+  help_fixed_note: string | null;
+  /** Help: when the answer was sent to the studio; null until then. */
+  help_sent_at: string | null;
 }
 
 type Row = {
@@ -41,6 +47,9 @@ type Row = {
   idea_plan: IdeaPlan | null;
   idea_changes: string[] | null;
   idea_full_plan: string | null;
+  help_answer: string | null;
+  help_fixed_note: string | null;
+  help_sent_at: string | null;
   tenants: { name: string; subdomain: string; skin: string; verticals: { display_name: string } | null } | null;
   user_profiles: { email: string | null } | null;
 };
@@ -50,7 +59,7 @@ export async function fetchFeedback(): Promise<FeedbackItem[]> {
   const { data, error } = await supabase
     .from('studio_feedback')
     .select(
-      'id, kind, message, route, screenshot_path, status, created_at, idea_stage, idea_plan, idea_changes, idea_full_plan, tenants(name, subdomain, skin, verticals(display_name)), user_profiles(email)',
+      'id, kind, message, route, screenshot_path, status, created_at, idea_stage, idea_plan, idea_changes, idea_full_plan, help_answer, help_fixed_note, help_sent_at, tenants(name, subdomain, skin, verticals(display_name)), user_profiles(email)',
     )
     .order('created_at', { ascending: false })
     .limit(500);
@@ -71,12 +80,27 @@ export async function fetchFeedback(): Promise<FeedbackItem[]> {
     idea_plan: r.idea_plan ?? null,
     idea_changes: Array.isArray(r.idea_changes) ? r.idea_changes : [],
     idea_full_plan: r.idea_full_plan ?? null,
+    help_answer: r.help_answer ?? null,
+    help_fixed_note: r.help_fixed_note ?? null,
+    help_sent_at: r.help_sent_at ?? null,
   }));
 }
 
 export async function setFeedbackStatus(id: string, status: FeedbackStatus): Promise<void> {
   const { error } = await supabase.from('studio_feedback').update({ status }).eq('id', id);
   if (error) throw new Error(`Failed to change status: ${error.message}`);
+}
+
+/** The owner's edit of a help question's answer. */
+export async function saveHelpAnswer(id: string, answer: string): Promise<void> {
+  const { error } = await supabase.from('studio_feedback').update({ help_answer: answer }).eq('id', id);
+  if (error) throw new Error(`Failed to save the answer: ${error.message}`);
+}
+
+/** Sends the answer to the studio (refused while sending answers is switched off). */
+export async function sendHelpAnswer(id: string): Promise<void> {
+  const { data, error } = await supabase.functions.invoke('studio-idea', { body: { action: 'send_help_answer', id } });
+  if (error || (data as { ok?: boolean } | null)?.ok !== true) throw new Error('send failed');
 }
 
 /** A link to the private screenshot that works for one minute. */

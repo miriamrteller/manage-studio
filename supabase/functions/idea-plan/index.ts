@@ -4,6 +4,7 @@ import { withMonitoring } from "../_shared/monitoring.ts";
 import { acceptPlan, IDEA_COLUMNS, type IdeaRow } from "../_shared/ideas/flow.ts";
 import { parsePlan, submissionSchema } from "../_shared/ideas/plan.ts";
 import { plannerKeyOk } from "../_shared/ideas/planner-key.ts";
+import { acceptHelpAnswer, helpAnswerSchema } from "../_shared/help-answers/answers.ts";
 
 /**
  * idea-plan — the planning run hands in the plan for one studio idea (owner, 22 Dec 2026).
@@ -13,6 +14,10 @@ import { plannerKeyOk } from "../_shared/ideas/planner-key.ts";
  * write: the plan is checked, stored only on an idea still waiting for its plan (drafting),
  * and emailed to the studio (or, after the last round of changes, sent on to the owner).
  *
+ * The same key hands in the answer to a help question Ask OpalSwift couldn't answer:
+ * { help_answer: { id, answer, fixed_note } } (_shared/help-answers/answers.ts). Folded in here
+ * because Edge Functions are capped at 99.
+ *
  * Auth: the planner key (_shared/ideas/planner-key.ts), as `x-idea-plan-key: <key>` or
  * `Authorization: Bearer <key>`. Only its SHA-256 is in the code, so the key has one copy.
  */
@@ -20,9 +25,23 @@ Deno.serve(withMonitoring("idea-plan", async (req) => {
   if (req.method !== "POST") return jsonResponse({ error: "Method not allowed" }, 405);
   if (!(await plannerKeyOk(req))) return jsonResponse({ error: "Unauthorized" }, 401);
 
+  let raw: unknown;
+  try {
+    raw = await req.json();
+  } catch {
+    return jsonResponse({ error: "Invalid payload", detail: "not JSON" }, 400);
+  }
+
+  if (raw && typeof raw === "object" && "help_answer" in raw) {
+    const answer = helpAnswerSchema.safeParse((raw as { help_answer: unknown }).help_answer);
+    if (!answer.success) return jsonResponse({ error: "Invalid payload", detail: answer.error.message.slice(0, 500) }, 400);
+    const result = await acceptHelpAnswer(createServiceClient(), answer.data);
+    return result === "stored" ? jsonResponse({ ok: true, result }) : jsonResponse({ error: "not_open" }, 409);
+  }
+
   let body;
   try {
-    body = submissionSchema.parse(await req.json());
+    body = submissionSchema.parse(raw);
   } catch (err) {
     const detail = err instanceof Error ? err.message.slice(0, 500) : "invalid";
     return jsonResponse({ error: "Invalid payload", detail }, 400);

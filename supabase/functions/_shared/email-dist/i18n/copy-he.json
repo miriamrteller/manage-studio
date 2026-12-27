@@ -632,5 +632,12 @@
     "waiver_reminder": {
         "class_fallback": "השיעור",
         "no_payment": "לא נגבה שום תשלום."
+    },
+    "help_answer": {
+        "subject": "התשובה לשאלה שלך",
+        "greeting": "שלום,",
+        "greeting_named": "שלום {name},",
+        "line": "תודה ששאלת. הנה התשובה:",
+        "learned": "גם Ask OpalSwift יודע את זה עכשיו, אז בפעם הבאה התשובה תגיע מיד."
     }
 }

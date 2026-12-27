@@ -625,5 +625,12 @@
     "waiver_reminder": {
         "class_fallback": "class",
         "no_payment": "No payment was taken."
+    },
+    "help_answer": {
+        "subject": "The answer to your question",
+        "greeting": "Hello,",
+        "greeting_named": "Hello {name},",
+        "line": "Thanks for asking. Here's the answer:",
+        "learned": "Ask OpalSwift knows this now too, so next time you'll get the answer straight away."
     }
 }

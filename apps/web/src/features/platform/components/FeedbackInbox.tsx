@@ -3,9 +3,25 @@ import { useTranslation } from 'react-i18next';
 import { Bug, LifeBuoy, Lightbulb, type LucideIcon } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
-import { FEEDBACK_KINDS, FEEDBACK_TABS, feedbackWaitsForOwner, type FeedbackKind } from '@shared/feedback';
+import {
+  FEEDBACK_KINDS,
+  FEEDBACK_TABS,
+  feedbackWaitsForOwner,
+  HELP_ANSWER_SENDING,
+  helpQuestionText,
+  helpStage,
+  MAX_HELP_ANSWER_CHARS,
+  type FeedbackKind,
+  type HelpStage,
+} from '@shared/feedback';
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { useDecideIdea, useFeedback, useSetFeedbackStatus } from '../hooks/useFeedbackAdmin';
+import {
+  useDecideIdea,
+  useFeedback,
+  useSaveHelpAnswer,
+  useSendHelpAnswer,
+  useSetFeedbackStatus,
+} from '../hooks/useFeedbackAdmin';
 import {
   FEEDBACK_STATUSES,
   screenshotUrl,
@@ -16,6 +32,9 @@ import { localeFor } from '@shared/format';
 import { MAX_OWNER_NOTE_CHARS } from '@shared/ideas';
 
 const KIND_ICONS: Record<FeedbackKind, LucideIcon> = { bug: Bug, idea: Lightbulb, help: LifeBuoy };
+
+/** The Help tab in three parts, as drawn (24 Dec 2026): what needs the owner first. */
+const HELP_SECTIONS: readonly HelpStage[] = ['ready', 'answering', 'answered'];
 
 /**
  * /platform/feedback: every bug, idea and help request studios send, for the owner to triage.
@@ -115,11 +134,34 @@ export function FeedbackInbox() {
         </p>
       )}
 
-      <ul className="space-y-3" aria-label={kind ? t(`platform_feedback.tabs.${kind}`) : t('platform_feedback.all')}>
-        {items.map((item) => (
-          <FeedbackCard key={item.id} item={item} locale={i18n.language} />
-        ))}
-      </ul>
+      {kind === 'help' ? (
+        <>
+          <p className="rounded-lg bg-muted px-4 py-3 text-sm">{t('platform_feedback.help.how')}</p>
+          {HELP_SECTIONS.map((stage) => {
+            const part = items.filter((f) => helpStage(f) === stage);
+            if (!part.length) return null;
+            const label = t(`platform_feedback.help.sections.${stage}`);
+            return (
+              <section key={stage} className="space-y-3">
+                <h2 className="text-lg font-semibold">
+                  {label} · {part.length}
+                </h2>
+                <ul className="space-y-3" aria-label={label}>
+                  {part.map((item) => (
+                    <FeedbackCard key={item.id} item={item} locale={i18n.language} />
+                  ))}
+                </ul>
+              </section>
+            );
+          })}
+        </>
+      ) : (
+        <ul className="space-y-3" aria-label={kind ? t(`platform_feedback.tabs.${kind}`) : t('platform_feedback.all')}>
+          {items.map((item) => (
+            <FeedbackCard key={item.id} item={item} locale={i18n.language} />
+          ))}
+        </ul>
+      )}
     </div>
   );
 }
@@ -192,7 +234,7 @@ function FeedbackCard({ item, locale }: { item: FeedbackItem; locale: string }) 
         )}
       </div>
       <p className="mb-3 whitespace-pre-wrap break-words" dir="auto">
-        {item.message}
+        {item.kind === 'help' ? helpQuestionText(item.message) : item.message}
       </p>
       <dl className="grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 text-sm">
         {facts
@@ -207,6 +249,14 @@ function FeedbackCard({ item, locale }: { item: FeedbackItem; locale: string }) 
           ))}
       </dl>
       {item.idea_stage && <IdeaPlanPanel item={item} />}
+      {item.kind === 'help' && helpStage(item) === 'ready' && <HelpAnswerPanel item={item} />}
+      {item.kind === 'help' && item.help_sent_at && (
+        <p className="mt-3 text-sm text-muted-foreground">
+          {t('platform_feedback.help.sent_on', {
+            date: new Date(item.help_sent_at).toLocaleDateString(localeFor(locale), { dateStyle: 'medium' }),
+          })}
+        </p>
+      )}
       {item.screenshot_path && (
         <Button type="button" variant="outline" size="sm" className="mt-3" onClick={openScreenshot}>
           {t('platform_feedback.screenshot')}
@@ -217,6 +267,108 @@ function FeedbackCard({ item, locale }: { item: FeedbackItem; locale: string }) 
         {setStatus.isError ? t('platform_feedback.status_failed') : ''}
       </p>
     </li>
+  );
+}
+
+/**
+ * A help question's answer, written from the code: Send answer, Edit answer, Reply by email,
+ * Close without sending (as drawn, 24 Dec 2026). Send stays off until the owner says yes.
+ */
+function HelpAnswerPanel({ item }: { item: FeedbackItem }) {
+  const { t } = useTranslation();
+  const editId = useId();
+  const sendNoteId = useId();
+  const save = useSaveHelpAnswer();
+  const send = useSendHelpAnswer();
+  const close = useSetFeedbackStatus();
+  const [editing, setEditing] = useState(false);
+  const [draft, setDraft] = useState(item.help_answer ?? '');
+  const question = helpQuestionText(item.message).trim();
+  const mailto = item.sender_email
+    ? `mailto:${item.sender_email}?subject=${encodeURIComponent(t('platform_feedback.help.reply_subject'))}&body=${encodeURIComponent(
+        `${item.help_answer ?? ''}\n\n> ${question}`,
+      )}`
+    : null;
+
+  return (
+    <div className="mt-3 space-y-3">
+      {editing ? (
+        <div className="space-y-2">
+          <label htmlFor={editId} className="text-sm font-medium">
+            {t('platform_feedback.help.answer')}
+          </label>
+          <Textarea
+            id={editId}
+            dir="auto"
+            rows={6}
+            maxLength={MAX_HELP_ANSWER_CHARS}
+            value={draft}
+            onChange={(e) => setDraft(e.target.value)}
+          />
+          <div className="flex flex-wrap gap-2">
+            <Button
+              type="button"
+              size="sm"
+              disabled={save.isPending || !draft.trim()}
+              onClick={() => save.mutate({ id: item.id, answer: draft.trim() }, { onSuccess: () => setEditing(false) })}
+            >
+              {t('platform_feedback.help.save')}
+            </Button>
+            <Button type="button" size="sm" variant="outline" onClick={() => (setDraft(item.help_answer ?? ''), setEditing(false))}>
+              {t('common.cancel')}
+            </Button>
+          </div>
+        </div>
+      ) : (
+        <p className="whitespace-pre-wrap break-words rounded-md bg-muted p-3" dir="auto">
+          {item.help_answer}
+        </p>
+      )}
+      {item.help_fixed_note && (
+        <p className="rounded-md bg-green-50 p-3 text-sm text-green-800" dir="auto">
+          ✓ {t('platform_feedback.help.fixed', { note: item.help_fixed_note })}
+        </p>
+      )}
+      <div className="flex flex-wrap items-center gap-2">
+        <Button
+          type="button"
+          variant="primary"
+          disabled={!HELP_ANSWER_SENDING || send.isPending || editing}
+          aria-describedby={sendNoteId}
+          onClick={() => send.mutate(item.id)}
+        >
+          {t('platform_feedback.help.send')}
+        </Button>
+        {!editing && (
+          <Button type="button" variant="outline" onClick={() => setEditing(true)}>
+            {t('platform_feedback.help.edit')}
+          </Button>
+        )}
+        {mailto && (
+          <a
+            href={mailto}
+            className="inline-flex items-center rounded-md border border-[var(--border-hairline)] px-4 py-2 text-sm font-medium hover:bg-[var(--tint-primary-05)]"
+          >
+            {t('platform_feedback.help.reply')}
+          </a>
+        )}
+        <Button
+          type="button"
+          variant="ghost"
+          className="underline"
+          disabled={close.isPending}
+          onClick={() => close.mutate({ id: item.id, status: 'done' })}
+        >
+          {t('platform_feedback.help.close')}
+        </Button>
+      </div>
+      <p id={sendNoteId} className="text-xs text-muted-foreground">
+        {t(HELP_ANSWER_SENDING ? 'platform_feedback.help.send_note' : 'platform_feedback.help.send_off')}
+      </p>
+      <p role="alert" className="text-sm text-red-700">
+        {save.isError || send.isError || close.isError ? t('platform_feedback.decide_failed') : ''}
+      </p>
+    </div>
   );
 }
 
