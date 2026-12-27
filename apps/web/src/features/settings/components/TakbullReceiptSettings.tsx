@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { NotSavedYet } from '@/components/ui/saved-undo';
 import { useMutation, useQuery } from '@tanstack/react-query';
 import {
   TAKBULL_SIGN_IN_URL,
@@ -61,18 +62,22 @@ function ReceiptSettingsSection() {
 
   const [form, setForm] = useState<TakbullReceiptSettings | null>(null);
   const [chosen, setChosen] = useState(false);
+  /** The copy tick as saved at Takbull, so the page can say when a change isn't saved yet. */
+  const [savedCopy, setSavedCopy] = useState<boolean | null>(null);
   const [message, setMessage] = useState<{ kind: 'ok' | 'error'; text: string } | null>(null);
   useEffect(() => {
     if (loaded.data && ours && !form) {
       const start = startingReceiptSettings(loaded.data.current, ours);
       setForm({ ...start, message: receiptMessageForPage(start.message, language) });
+      setSavedCopy(start.copyToStudio);
     }
   }, [loaded.data, ours, form, language]);
 
   const save = useMutation({
     mutationFn: saveTakbullReceiptSettings,
-    onSuccess: async () => {
+    onSuccess: async (_data, sent) => {
       setMessage({ kind: 'ok', text: k('saved') });
+      setSavedCopy(sent.copyToStudio);
       await queryClient.invalidateQueries({ queryKey: queryKeys.takbullReceiptSettings() });
     },
     onError: (err: Error) => {
@@ -196,6 +201,8 @@ function ReceiptSettingsSection() {
               <input type="checkbox" checked={form.copyToStudio} onChange={(e) => set('copyToStudio', e.target.checked)} />
               {k('copy')}
             </label>
+            {/* Kept behind Save on purpose (Save changes it at Takbull), so say plainly it isn't saved yet. */}
+            <NotSavedYet show={savedCopy !== null && form.copyToStudio !== savedCopy} />
             {form.copyToStudio && (
               <label className="block text-sm font-medium mt-2">
                 {k('copy_email')}
