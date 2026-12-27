@@ -26,7 +26,7 @@
     "db:types:email-dist": "pnpm email:bundle",
     "db:types:all": "node scripts/gen-database-types.mjs --all",
     "db:types:all:local": "node scripts/gen-database-types.mjs --local --all",
-    "db:reset-and-types:local": "pnpm db:reset-local && pnpm db:types:all:local",
+    "db:reset-and-types:local": "pnpm db:reset-local && pnpm db:types:all:local && node scripts/gen-feature-definitions.mjs",
     "db:sync": "pnpm db:push && pnpm db:types",
     "seed:dev": "node scripts/seed-dev.mjs",
     "capture:assets": "node scripts/capture/run-capture.mjs",

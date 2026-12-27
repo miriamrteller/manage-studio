@@ -1,5 +1,6 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/lib/supabase';
+import { sendAuthEmailWithoutCheck } from '@/lib/loginEmailOtp';
 import { resolveTenantSubdomain } from '@/lib/resolveTenantSubdomain';
 import { useTenant } from '@/hooks/useTenant';
 import type { SignupForm } from '@/schemas/auth';
@@ -11,7 +12,8 @@ export function useSignup() {
 
   const sendOtpMutation = useMutation({
     /** captchaToken: Turnstile token for the email path (Supabase CAPTCHA). */
-    mutationFn: async (data: SignupForm & { captchaToken?: string }) => {
+    /** checkUnavailable: the check can't load on this network; our server sends the same email. */
+    mutationFn: async (data: SignupForm & { captchaToken?: string; checkUnavailable?: boolean }) => {
       if (!tenant?.id) {
         throw new Error('Tenant not loaded');
       }
@@ -20,6 +22,19 @@ export function useSignup() {
         const subdomain = resolveTenantSubdomain();
         if (!subdomain) {
           throw new Error('Could not determine studio subdomain');
+        }
+
+        if (!data.captchaToken && data.checkUnavailable) {
+          const { error } = await sendAuthEmailWithoutCheck({
+            kind: 'client',
+            email: data.email,
+            redirectTo: `${window.location.origin}/auth/callback`,
+            subdomain,
+            firstName: data.firstName,
+            lastName: data.lastName,
+          });
+          if (error) throw error;
+          return { success: true };
         }
 
         const { error } = await supabase.auth.signInWithOtp({

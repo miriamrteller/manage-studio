@@ -55,14 +55,14 @@ beforeEach(async () => {
 afterEach(cleanup);
 
 describe('Platform → Billing', () => {
-  it('is shown on the live site too, but nothing can be switched on or charged until prices go live', async () => {
+  it('is shown on the live site too, and once prices are live charging can be switched on and a studio charged', async () => {
     h.devSite = false;
     renderIt();
     expect(await screen.findByText('Lens Studio')).toBeInTheDocument();
     expect(screen.getByText(/HQ's own Takbull keys/)).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Turn monthly charging on' })).toBeDisabled();
-    expect(screen.getByText(/switches on at launch/)).toBeInTheDocument();
-    expect(screen.queryByRole('button', { name: 'Charge now (testing)' })).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Turn monthly charging on' })).toBeEnabled();
+    expect(screen.queryByText(/switches on at launch/)).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Charge now (testing)' })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Test connection' })).toBeEnabled();
   });
 

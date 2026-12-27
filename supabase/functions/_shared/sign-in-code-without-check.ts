@@ -16,10 +16,26 @@
  * The code or link must still be opened from the inbox, as with any sign-in email.
  */
 import { checkAndIncrementAttempt, normaliseContactPoint } from "./rate-limit.ts";
+import { PLATFORM_HQ_SUBDOMAIN } from "./email-dist/platformPlan.js";
+import { SELF_SERVE_SIGNUP_METADATA } from "./email-dist/selfServeSignup.js";
+
+/**
+ * What the email is for, as the page would have asked Supabase:
+ * - sign_in: an existing login (never makes one);
+ * - client: a studio's client signing up or asking for a new enrolment link (a new
+ *   login belongs to that studio, as with the page's own call);
+ * - studio: someone starting their own studio on OpalSwift (self-serve; the studio is
+ *   only made later, by provision-studio, after the inbox is proved).
+ */
+export type SignInEmailKind = "sign_in" | "client" | "studio";
+
 
 /** What the page sends: the same fields it would give signInWithOtp. */
 export interface SignInCodeRequest {
+  kind: SignInEmailKind;
   email: string;
+  firstName: string | null;
+  lastName: string | null;
   /** The studio address the page is on (null on app.<root>). */
   subdomain: string | null;
   redirectTo: string;
@@ -72,12 +88,17 @@ export function parseSignInCodeRequest(body: Record<string, unknown> | null): Si
   const redirectTo = safeRedirect(body.redirect_to);
   if (!redirectTo) return null;
   const language = typeof body.language === "string" && /^[a-z]{2}$/.test(body.language) ? body.language : null;
-  return { email, subdomain, redirectTo, language };
+  const kind: SignInEmailKind = body.kind === "client" || body.kind === "studio" ? body.kind : "sign_in";
+  if (kind === "client" && !subdomain) return null;
+  const name = (v: unknown) => (typeof v === "string" && v.trim() ? v.trim().slice(0, 100) : null);
+  return { kind, email, subdomain, redirectTo, language, firstName: name(body.first_name), lastName: name(body.last_name) };
 }
 
 async function tenantForRequest(service: MinimalClient, req: SignInCodeRequest): Promise<string | null> {
-  if (req.subdomain) {
-    const { data } = await service.from("tenants").select("id").eq("subdomain", req.subdomain).maybeSingle();
+  // Starting a studio: counted against OpalSwift's own studio (HQ).
+  const subdomain = req.kind === "studio" ? PLATFORM_HQ_SUBDOMAIN : req.subdomain;
+  if (subdomain) {
+    const { data } = await service.from("tenants").select("id").eq("subdomain", subdomain).maybeSingle();
     return ((data as { id?: string } | null)?.id) ?? null;
   }
   // app.<root>: the login's own studio, so the limit has a studio to count against.
@@ -99,7 +120,7 @@ export async function sendSignInCodeWithoutCheck(
   // counted, so a limit there is answered like a sent email (it must not say "this
   // email has a login"): nothing is sent.
   const limited = (message?: string): SignInCodeResult =>
-    req.subdomain ? { ok: false, code: "rate_limited", status: 429, message } : { ok: true };
+    req.subdomain || req.kind !== "sign_in" ? { ok: false, code: "rate_limited", status: 429, message } : { ok: true };
   const byEmail = await checkAndIncrementAttempt(service, tenantId, `nocheck:${req.email}`, "email");
   if (!byEmail.allowed) return limited(byEmail.message);
   if (ip) {
@@ -107,12 +128,9 @@ export async function sendSignInCodeWithoutCheck(
     if (!byIp.allowed) return limited(byIp.message);
   }
 
-  const data: Record<string, string> = req.subdomain
-    ? { subdomain: req.subdomain }
-    : { language: req.language ?? "en" };
   const { error } = await service.auth.signInWithOtp({
     email: req.email,
-    options: { shouldCreateUser: false, emailRedirectTo: req.redirectTo, data },
+    options: { shouldCreateUser: req.kind !== "sign_in", emailRedirectTo: req.redirectTo, data: emailData(req) },
   });
   if (error) {
     // A missing login gets the same answer as a sent email.
@@ -120,6 +138,18 @@ export async function sendSignInCodeWithoutCheck(
     return { ok: false, code: "send_failed", message: error.message, status: error.status };
   }
   return { ok: true };
+}
+
+/** The same user metadata the page's own call sends. */
+export function emailData(req: SignInCodeRequest): Record<string, string> {
+  const names: Record<string, string> = {};
+  if (req.firstName) names.first_name = req.firstName;
+  if (req.lastName) names.last_name = req.lastName;
+  if (req.kind === "studio") {
+    return { signup: SELF_SERVE_SIGNUP_METADATA, ...names, language: req.language ?? "en" };
+  }
+  if (req.kind === "client") return { subdomain: req.subdomain ?? "", ...names };
+  return req.subdomain ? { subdomain: req.subdomain } : { language: req.language ?? "en" };
 }
 
 /** The caller's address as Supabase's edge passes it. */

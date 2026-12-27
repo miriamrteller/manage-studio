@@ -75,3 +75,8 @@ test('unknown or root files run everything they might touch', () => {
 test('one code file among docs still runs its suites', () => {
   assert.equal(classify(['docs/a.md', 'apps/web/src/App.tsx']).web, true);
 });
+
+test("the example studios' feature list runs the database job that checks it", () => {
+  assert.equal(classify(['apps/web/src/demo/featureDefinitions.generated.ts']).db, true);
+  assert.equal(classify(['scripts/gen-feature-definitions.mjs']).db, true);
+});

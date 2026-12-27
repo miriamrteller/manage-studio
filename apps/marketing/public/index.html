@@ -307,6 +307,7 @@
   @media(max-width:480px){.nav-cta{gap:8px}.nav-cta .btn{padding:8px 12px!important;font-size:13px;white-space:nowrap}.nav-signin{font-size:12px}}
 </style>
 <script src="price-switch.js" defer></script>
+<script src="joining-price.js" defer></script>
 <script src="/try.js" defer></script>
 </head>
 <body dir="rtl" lang="he">
@@ -367,7 +368,7 @@
         <button id="btn-en" onclick="setLang('en', true)">EN</button>
       </div>
       <a href="https://app.opalswift.com" class="nav-signin" data-he="כניסה" data-en="Sign in">כניסה</a>
-      <a href="#contact" class="btn btn-primary" style="padding:10px 20px" data-he="הצטרפו לבטא" data-en="Join Beta">הצטרפו לבטא</a>
+      <a href="https://app.opalswift.com/signup" class="btn btn-primary" style="padding:10px 20px" data-he="נסו בחינם" data-en="Try it free">נסו בחינם</a>
     </div>
   </div>
 </nav>
@@ -395,9 +396,10 @@
       <p class="subhero" data-he="תתמקדו במה שאתם טובים בו. התזכורות עושות את המעקב בשבילכם." data-en="Concentrate on what you do best. The reminders do the following up.">תתמקדו במה שאתם טובים בו. התזכורות עושות את המעקב בשבילכם.</p>
       <p class="lead" data-he="הצעות מחיר, הרשמה לחוגים, קביעת תורים, קישורי תשלום ותזכורות, במקום אחד. בעברית או באנגלית, והקבלות יוצאות דרך ספק החשבוניות שלכם." data-en="Quotes, class sign-ups, bookings, pay links and reminders in one place. In English or Hebrew, with receipts through your invoicing provider.">הצעות מחיר, הרשמה לחוגים, קביעת תורים, קישורי תשלום ותזכורות, במקום אחד. בעברית או באנגלית, והקבלות יוצאות דרך ספק החשבוניות שלכם.</p>
       <div class="hero-cta">
-        <a href="#contact" class="btn btn-primary" data-he="הצטרפו לבטא" data-en="Join Beta">הצטרפו לבטא</a>
+        <a href="https://app.opalswift.com/signup" class="btn btn-primary" data-he="נסו בחינם" data-en="Try it free">נסו בחינם</a>
         <a href="#how" class="btn btn-ghost dark" data-he="לראות איך זה עובד" data-en="See how it works">לראות איך זה עובד</a>
       </div>
+      <p class="joining-hero" data-joining-line="hero" hidden style="margin:-8px 0 18px;font-size:15px;color:var(--slate)"></p>
       <div class="trust"><svg class="icon" aria-hidden="true"><use href="#i-lock"/></svg><span data-he="מסמכים בעברית דרך ספק החשבוניות שלכם · ממשק גם באנגלית" data-en="Hebrew documents through your invoicing provider · English interface">מסמכים בעברית דרך ספק החשבוניות שלכם · ממשק גם באנגלית</span></div>
     </div>
     <div style="position:relative">
@@ -548,7 +550,7 @@
 <section class="block" id="pricing" style="background:#fff">
   <div class="wrap">
     <div class="sec-head">
-      <span class="beta-badge" data-he="בטא — הצטרפו ראשונים" data-en="Beta — be among the first">בטא — הצטרפו ראשונים</span>
+      <span class="beta-badge" data-he="14 יום בחינם, בלי כרטיס אשראי" data-en="14 days free, no card needed">14 יום בחינם, בלי כרטיס אשראי</span>
       <div class="kicker" data-he="גישה מוקדמת" data-en="Early Access">גישה מוקדמת</div>
       <h2 data-he="14 יום בחינם, ואז מסלול אחד" data-en="14 days free, then one plan">14 יום בחינם, ואז מסלול אחד</h2>
       <p data-he="מנסים הכול 14 יום בחינם, בלי כרטיס אשראי. נלווה אתכם בהקמת חשבון התשלומים והחשבוניות." data-en="Try everything free for 14 days, no card needed. We&#x27;ll guide you through setting up your payment and invoicing accounts.">מנסים הכול 14 יום בחינם, בלי כרטיס אשראי. נלווה אתכם בהקמת חשבון התשלומים והחשבוניות.</p>
@@ -560,7 +562,7 @@
         <p class="bill-note" data-bill-show="month" hidden data-he="בתשלום כל חודש" data-en="Billed every month">בתשלום כל חודש</p>
         <p class="bill-note" data-price-note></p>
       </div>
-      <a href="#contact" class="btn btn-primary" style="margin-top:6px;font-size:17px;padding:15px 32px" data-he="הצטרפו לבטא" data-en="Join Beta">הצטרפו לבטא</a>
+      <a href="https://app.opalswift.com/signup" class="btn btn-primary" style="margin-top:6px;font-size:17px;padding:15px 32px" data-he="נסו בחינם" data-en="Try it free">נסו בחינם</a>
     </div>
 
   </div>
@@ -658,6 +660,7 @@
       <h2 data-he="שאלות נפוצות" data-en="Frequently asked">שאלות נפוצות</h2>
     </div>
     <div class="faq">
+      <details data-joining-faq hidden><summary data-he="מה קורה אחרי 12 החודשים?" data-en="What happens after my 12 months?">מה קורה אחרי 12 החודשים?</summary><p data-he="המחיר עובר למחיר הרגיל, ₪229 לחודש. נשלח לכם מייל לפני השינוי." data-en="Your price becomes the normal price, ₪229 a month. We email you before it changes.">המחיר עובר למחיר הרגיל, ₪229 לחודש. נשלח לכם מייל לפני השינוי.</p></details>
       <details open><summary data-he="אני עוסק פטור ועוד לא סידרתי כלום — זה יתאים לי?" data-en="I'm an osek patur who's never organized anything — will this work for me?">אני עוסק פטור ועוד לא סידרתי כלום — זה יתאים לי?</summary><p data-he="כן, בדיוק בשביל זה הוא נבנה. OpalSwift מטפל בחיוב ובתזכורות, והמסמכים מופקים דרך ספק החשבוניות שלכם. אתם פשוט מתרכזים בעבודה." data-en="Yes — that&#x27;s the whole point. OpalSwift handles billing and reminders, and your documents are issued through your invoicing provider. You just focus on the work.">כן, בדיוק בשביל זה הוא נבנה. OpalSwift מטפל בחיוב ובתזכורות, והמסמכים מופקים דרך ספק החשבוניות שלכם. אתם פשוט מתרכזים בעבודה.</p></details>
 
       <details><summary data-he="זה מחליף את רואה החשבון?" data-en="Does this replace my accountant?">זה מחליף את רואה החשבון?</summary><p data-he="לא. המסמכים יוצאים מספק החשבוניות שלכם, ו-OpalSwift שומר כל תשלום יחד עם המסמך שלו, מוכן לרואה החשבון. אנחנו לא נותנים ייעוץ מס. אנחנו רק חוסכים לכם את העבודה השחורה." data-en="No. Your documents come from your invoicing provider, and OpalSwift keeps every payment together with its document, ready for your accountant. We don&#x27;t give tax advice. We just take the grunt work off your hands.">לא. המסמכים יוצאים מספק החשבוניות שלכם, ו-OpalSwift שומר כל תשלום יחד עם המסמך שלו, מוכן לרואה החשבון. אנחנו לא נותנים ייעוץ מס. אנחנו רק חוסכים לכם את העבודה השחורה.</p></details>
@@ -748,8 +751,8 @@
   <div class="wrap">
     <div class="final">
       <h2 data-he="אתם עושים את מה שאתם אוהבים. את המרדף אחרי הכסף תשאירו לנו." data-en="You do what you love. We'll do the chasing.">אתם עושים את מה שאתם אוהבים. את המרדף אחרי הכסף תשאירו לנו.</h2>
-      <p data-he="הצטרפו לבטא ועזרו לנו לבנות את הכלי שתמיד חסר לכם." data-en="Join our beta — help shape the tool you always needed.">הצטרפו לבטא ועזרו לנו לבנות את הכלי שתמיד חסר לכם.</p>
-      <a href="#contact" class="btn btn-primary" style="font-size:18px;padding:16px 34px" data-he="הצטרפו לבטא" data-en="Join Beta">הצטרפו לבטא</a>
+      <p data-joining-line="final" data-he="14 יום בחינם. בלי כרטיס אשראי." data-en="14 days free. No card needed.">14 יום בחינם. בלי כרטיס אשראי.</p>
+      <a href="https://app.opalswift.com/signup" class="btn btn-primary" style="font-size:18px;padding:16px 34px" data-he="נסו בחינם" data-en="Try it free">נסו בחינם</a>
     </div>
   </div>
 </section>

@@ -71,3 +71,24 @@ test("the example button can't be mistaken for 'Try it free', the real trial", (
   assert.doesNotMatch(en, /\btry\b/i);
   assert.doesNotMatch(he, /נסו|לנסות|ניסיון/);
 });
+
+test("each field page with a tour video has its picture to replace, and every video file is there and small", async () => {
+  const videos = /var VIDEOS = \{([^}]*)\}/.exec(source);
+  assert.ok(videos, "try.js: VIDEOS not found");
+  const pairs = [...videos[1].matchAll(/'?([\w-]+)'?:\s*'(\w+)'/g)].map((m) => [m[1], m[2]]);
+  assert.ok(pairs.length > 0);
+  const { statSync } = await import("node:fs");
+  const recorder = readFileSync(fileURLToPath(new URL("../scripts/record-tour-videos.mjs", import.meta.url)), "utf8");
+  for (const [slug, demo] of pairs) {
+    assert.ok(EXAMPLE_STUDIOS[demo], `${demo} is not built`);
+    assert.match(readFileSync(join(PUBLIC, `${slug}.html`), "utf8"), /class="hero"[\s\S]*?class="mock"/, `${slug}.html has no hero picture`);
+    assert.match(recorder, new RegExp(`\\b${demo}: \\{`), `record-tour-videos.mjs has no captions for ${demo}`);
+    for (const lang of ["en", "he"]) {
+      for (const [file, max] of [[`tour-${demo}-${lang}-full.mp4`, 1_000_000], [`tour-${demo}-${lang}-small.mp4`, 500_000], [`tour-${demo}-${lang}.jpg`, 200_000]]) {
+        const path = join(PUBLIC, "try-video", file);
+        assert.ok(existsSync(path), `${file} is missing: run scripts/record-tour-videos.mjs`);
+        assert.ok(statSync(path).size < max, `${file} is over ${max} bytes`);
+      }
+    }
+  }
+});

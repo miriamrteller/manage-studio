@@ -16,6 +16,10 @@ import {
 import { MockTakbullApi } from '../../../../supabase/functions/_shared/payments/takbull/mock';
 import { TakbullApiError } from '../../../../supabase/functions/_shared/payments/takbull/client';
 import { studioDate } from '@shared/studioTime';
+import { planPaymentAgorot } from '@shared/platformPlan';
+
+// Follows PLATFORM_PRICES_LIVE (₪1 test amount before launch, the real price after).
+const MONTH = planPaymentAgorot('month');
 
 const TENANT = '00000000-0000-4000-8000-0000000000aa';
 const NOW = new Date('2026-12-01T05:00:00Z');
@@ -88,7 +92,7 @@ describe('the charge', () => {
     const r = await runPlatformBilling(client as never, {}, { api, now: () => NOW });
     expect(r).toMatchObject({ ok: true, studios: [{ tenantId: TENANT, result: 'succeeded', period: '2026-12-01' }] });
     expect(api.tokenCharges).toHaveLength(1);
-    expect(api.tokenCharges[0]).toMatchObject({ OrderTotalSum: 1, CreditCard: { CardExternalToken: 'tok-1' } });
+    expect(api.tokenCharges[0]).toMatchObject({ OrderTotalSum: MONTH / 100, CreditCard: { CardExternalToken: 'tok-1' } });
     expect(db.tables.platform_payments[0]).toMatchObject({ period_month: '2026-12-01', attempt: 1, status: 'succeeded' });
     expect(sub.next_charge_on).toBe('2027-01-01');
 
@@ -138,7 +142,7 @@ describe('the charge', () => {
     expect(db.tables.platform_payments[0]).toMatchObject({ status: 'failed', error_code: '4' });
     expect(sub.failed_attempts).toBe(1);
     expect(sub.next_charge_on).toBe('2026-12-01');
-    expect(notifyDeclined).toHaveBeenCalledWith({ tenantId: TENANT, amountAgorot: 100, nextTryOn: '2026-12-04' });
+    expect(notifyDeclined).toHaveBeenCalledWith({ tenantId: TENANT, amountAgorot: MONTH, nextTryOn: '2026-12-04' });
 
     // Day 2: not due. Day 4: the second attempt.
     const day2 = await runPlatformBilling(client as never, {}, { api, now: () => new Date('2026-12-02T05:00:00Z'), notifyDeclined });
@@ -189,6 +193,24 @@ describe('the charge', () => {
     const api = new MockTakbullApi();
     await runPlatformBilling(client as never, {}, { api, now: () => NOW });
     expect(api.tokenCharges[0].OrderTotalSum).toBe(99);
+  });
+});
+
+describe('the joining price (owner, 26 Dec 2026)', () => {
+  it('charges the joining price for its 12 months, monthly only', async () => {
+    const { client, sub } = seed({ sub: { monthly_amount_agorot: 9_900, joining_price_until: '2027-06-01', billing_interval: 'month', pending_interval: 'year' } });
+    const api = new MockTakbullApi();
+    await runPlatformBilling(client as never, {}, { api, now: () => NOW });
+    expect(api.tokenCharges[0].OrderTotalSum).toBe(99);
+    expect(sub).toMatchObject({ billing_interval: 'month', monthly_amount_agorot: 9_900, joining_price_until: '2027-06-01' });
+  });
+
+  it('joining-price-12-months-end: the payment on the day it ends is the normal price, and the joining price is cleared', async () => {
+    const { client, sub } = seed({ sub: { monthly_amount_agorot: 9_900, joining_price_until: '2026-12-01', billing_interval: 'month' } });
+    const api = new MockTakbullApi();
+    await runPlatformBilling(client as never, {}, { api, now: () => NOW });
+    expect(api.tokenCharges[0].OrderTotalSum).toBe(MONTH / 100);
+    expect(sub).toMatchObject({ monthly_amount_agorot: null, joining_price_until: null, next_charge_on: '2027-01-01' });
   });
 });
 

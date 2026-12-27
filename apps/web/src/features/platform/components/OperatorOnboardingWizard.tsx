@@ -1,3 +1,6 @@
+import { PLAN_PRICE_AGOROT, studioJoiningPrice } from '@shared/platformPlan';
+import { studioDate } from '@shared/studioTime';
+import { formatCalendarDay, formatCurrency, localeFor } from '@shared/format';
 import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
@@ -47,6 +50,7 @@ import {
 import { platformTermsVersion } from '@/legal/acceptance';
 import { LegalPackPanel } from '@/components/legal/LegalPackPanel';
 import { TurnstileWidget } from '@/components/captcha/TurnstileWidget';
+import { CheckUnavailableNotice } from '@/components/captcha/CheckUnavailableNotice';
 import { ProviderLimits } from '@/components/providers/ProviderLimits';
 import { providerLimitKeys } from '@/lib/providerLimits';
 import { useTakbullLaunched } from '@/lib/takbullLaunch';
@@ -162,6 +166,8 @@ export function OperatorOnboardingWizard({ mode = 'operator', onSelfServeCreated
   const businessEmailOk = form.businessEmail === null || EMAIL_RE.test(form.businessEmail.trim());
   const [invoicingOther, setInvoicingOther] = useState(false);
   const [captchaToken, setCaptchaToken] = useState<string | null>(null);
+  // The check can't load on this network (filters): the studio is still made (the inbox is proved).
+  const [checkUnavailable, setCheckUnavailable] = useState(false);
   const siteKey = selfServe ? turnstileSiteKey() : null;
 
   const step: Step = STEPS[stepIndex];
@@ -235,7 +241,7 @@ export function OperatorOnboardingWizard({ mode = 'operator', onSelfServeCreated
         ...(request as Omit<ReturnType<typeof toSetupRequest>, 'ownerEmail'>),
         termsVersion: await platformTermsVersion(),
         termsLanguage: languageOf(i18n.language),
-        ...(captchaToken ? { captchaToken } : {}),
+        ...(captchaToken ? { captchaToken } : checkUnavailable ? { checkUnavailable: true } : {}),
       });
     },
     onSuccess: async (result) => {
@@ -338,7 +344,7 @@ export function OperatorOnboardingWizard({ mode = 'operator', onSelfServeCreated
       case 'payments':
         return invoicingPairsWithPayment(form.paymentProvider, form.invoicingProvider);
       case 'review':
-        return !selfServe || (termsAccepted && (!siteKey || Boolean(captchaToken)));
+        return !selfServe || (termsAccepted && (!siteKey || Boolean(captchaToken) || checkUnavailable));
       default:
         return true;
     }
@@ -806,14 +812,16 @@ export function OperatorOnboardingWizard({ mode = 'operator', onSelfServeCreated
                   .
                 </span>
               </label>
-              <p className="text-sm text-gray-700">{t('self_serve.free_beta_note')}</p>
+              <p className="text-sm text-gray-700"><TrialPriceNote /></p>
               {siteKey && (
                 <TurnstileWidget
                   siteKey={siteKey}
                   language={languageOf(i18n.language)}
                   onToken={setCaptchaToken}
+                  onUnavailable={() => setCheckUnavailable(true)}
                 />
               )}
+              {checkUnavailable && !captchaToken && <CheckUnavailableNotice />}
             </div>
           )}
         </section>
@@ -912,5 +920,21 @@ function StudioCreated({ result, ownerEmail, name }: { result: StudioSetupResult
         </ol>
       </div>
     </section>
+  );
+}
+
+/** What sign-up costs after the free trial: the joining price while one runs (owner, 26 Dec 2026). */
+function TrialPriceNote() {
+  const { t, i18n } = useTranslation();
+  const joining = studioJoiningPrice({ today: studioDate(), trialEndsAt: null, hadPlanBefore: false, monthlyAmountAgorot: null, joiningPriceUntil: null });
+  if (!joining) return <>{t('self_serve.free_beta_note')}</>;
+  return (
+    <>
+      {t('self_serve.trial_joining_note', {
+        date: formatCalendarDay(joining.lastDay, localeFor(i18n.language)),
+        price: formatCurrency(joining.monthlyAgorot, 'ILS', i18n.language),
+        normal: formatCurrency(PLAN_PRICE_AGOROT.month, 'ILS', i18n.language),
+      })}
+    </>
   );
 }

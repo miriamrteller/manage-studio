@@ -5,6 +5,7 @@
 import { assertEquals } from "https://deno.land/std@0.224.0/assert/mod.ts";
 import {
   CAMPAIGN_MAX_LENGTH,
+  leadCaptchaGate,
   leadCaptchaPasses,
   leadEmailProblem,
   normaliseCampaign,
@@ -55,4 +56,13 @@ Deno.test("email is required and must look like an address", () => {
   assertEquals(leadEmailProblem("not-an-email"), "email_invalid");
   assertEquals(leadEmailProblem("a@b"), "email_invalid");
   assertEquals(leadEmailProblem(" parent@example.com "), null);
+});
+
+Deno.test("check couldn't load on the visitor's network (filters): goes through as no_check", async () => {
+  const no = () => Promise.resolve(false);
+  assertEquals(await leadCaptchaGate({ secret: "s", token: null, checkUnavailable: true, verify: no }), "no_check");
+  assertEquals(await leadCaptchaGate({ secret: "s", token: null, verify: no }), "failed");
+  // A token that is sent is always checked, whatever the page says.
+  assertEquals(await leadCaptchaGate({ secret: "s", token: "bad", checkUnavailable: true, verify: no }), "failed");
+  assertEquals(await leadCaptchaGate({ secret: null, token: null, checkUnavailable: true, verify: no }), "passed");
 });

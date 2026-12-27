@@ -95,6 +95,16 @@ Deno.test("with Turnstile on, a missing or failed token is refused", async () =>
   assertEquals((await selfServeStudio(d, confirmed, { ...input, captchaToken: "good" })).ok, true);
 });
 
+Deno.test("bug 27 Dec 2026: the check can't load (filters): a confirmed account still makes its studio", async () => {
+  const d = deps({ verifyCaptcha: (token) => Promise.resolve(token === "good") });
+  assertEquals((await selfServeStudio(d, confirmed, { ...input, checkUnavailable: true })).ok, true);
+  // A token that is sent is still checked.
+  assertEquals(await selfServeStudio(d, confirmed, { ...input, captchaToken: "bad", checkUnavailable: true }), {
+    ok: false,
+    error: "captcha_failed",
+  });
+});
+
 Deno.test("database refusals become plain codes", async () => {
   for (const [message, code] of [
     ["account_has_studio", "account_has_studio"],

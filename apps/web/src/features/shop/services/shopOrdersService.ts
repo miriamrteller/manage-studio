@@ -88,6 +88,8 @@ export interface GuestCheckoutInput {
   lines: CartLine[];
   payBy: GuestPayBy;
   captchaToken: string | null;
+  /** The check can't load on this network (filters): the order still goes, limited per network. */
+  checkUnavailable?: boolean;
   /** Honeypot: always empty for people. */
   website: string;
   elapsedMs: number;
@@ -176,6 +178,7 @@ export const ShopOrdersService = {
         lines: input.lines.map((l) => ({ variant_id: l.variantId, quantity: l.quantity })),
         payBy: input.payBy,
         captchaToken: input.captchaToken,
+        checkUnavailable: input.checkUnavailable ?? false,
         website: input.website,
         elapsedMs: input.elapsedMs,
         couponCode: input.couponCode?.trim() || null,

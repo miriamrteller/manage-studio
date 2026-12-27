@@ -1,9 +1,7 @@
 import { supabase } from '@/lib/supabase';
 import type { Language } from '@shared/i18n/languages';
-import {
-  currentPlatformTermsVersion,
-  platformTermsVersionsThatCount,
-} from '@shared/legal/platform-terms-changes';
+import { currentPlatformTermsVersion, platformTermsFor } from '@shared/legal/platform-terms-changes';
+import { studioDate } from '@shared/studioTime';
 
 export type AcceptedDocument = 'platform_terms' | 'dpa' | 'opalswift_privacy' | 'enrolment_terms' | 'studio_privacy';
 
@@ -18,15 +16,34 @@ export async function platformTermsVersion(): Promise<string> {
   return currentPlatformTermsVersion();
 }
 
+/** The day the studio was created (yyyy-mm-dd), or null when it can't be read. */
+async function studioCreatedOn(tenantId: string): Promise<string | null> {
+  try {
+    const { data, error } = await supabase.from('tenants').select('created_at').eq('id', tenantId).maybeSingle();
+    const at = (data as { created_at?: string } | null)?.created_at;
+    return error || !at ? null : studioDate(new Date(at));
+  } catch {
+    return null;
+  }
+}
+
 /**
- * Has someone at the studio accepted the current terms + DPA? Returns the
+ * What this studio's terms need today: the version to accept, and the day a change already
+ * announced will be asked for (terms §11's 30 days' notice for studios that already exist).
+ */
+export async function platformTermsForStudio(tenantId: string): Promise<ReturnType<typeof platformTermsFor>> {
+  return platformTermsFor(await studioCreatedOn(tenantId), studioDate(new Date()));
+}
+
+/**
+ * Has someone at the studio accepted the terms + DPA it needs today? Returns the
  * version to record when they accept now.
  */
 export async function currentPlatformTermsAcceptance(
   tenantId: string,
 ): Promise<{ version: string; accepted: boolean }> {
-  const version = currentPlatformTermsVersion();
-  for (const v of platformTermsVersionsThatCount()) {
+  const { version, versionsThatCount } = await platformTermsForStudio(tenantId);
+  for (const v of versionsThatCount) {
     if (await hasAcceptedPlatformTerms(tenantId, v)) return { version, accepted: true };
   }
   return { version, accepted: false };

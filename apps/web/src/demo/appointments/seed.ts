@@ -24,6 +24,9 @@ export const DEMO_INVOICE_HOST = 'https://invoices.willow.demo';
 export const DEMO_CONTRACT_HOST = 'https://contracts.willow.demo';
 
 /** Where the demo opens, and where the view switch lands: the Diary, and the client's own page. */
+/** Which example studio this is (VITE_DEMO_STUDIO; the tour in tour/tours.ts goes by it). */
+export const DEMO_STUDIO_ID = 'appointments';
+
 export const DEMO_HOME = { admin: '#/admin/bookings/diary', client: '#/dashboard' } as const;
 
 /** Labels for the demo bar's view switch. */
