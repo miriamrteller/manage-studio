@@ -3,7 +3,7 @@ title: "Photographer deposits in Israel: how much to ask, and which receipt to g
 description: "A deposit is a payment, so it needs its own receipt. A worked example for a wedding, what changes for an osek murshe, and what to say about cancelling."
 coverAlt: Two payment cards, a small one and a larger one, each joined to its own receipt
 author: yoni
-publish: 2026-12-28 08:00
+publish: 2026-12-29 12:00
 taxOrLegal: true
 related: from-osek-patur-to-osek-murshe, from-spreadsheets-to-one-system, nothing-should-block-payment
 ---
@@ -69,7 +69,7 @@ One message, one amount, one link. The name and the numbers are made up, so put 
 ## How it works in OpalSwift
 
 - You send a quote with the deposit already worked out. The client accepts online and goes on to pay the deposit.
-- The balance is saved as a second payment, and reminders go out by themselves if it's late.
+- The balance is saved as a second payment, and a reminder goes out by itself if it's late.
 - Receipts go out through the invoicing provider you connect. Some providers cover only card payments, so check cash and transfers before you choose.
 - The contract is signed online, and you see what's signed and what's paid in one place.
 
