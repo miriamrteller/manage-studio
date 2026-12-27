@@ -143,7 +143,7 @@ describe('the charge', () => {
     // Day 2: not due. Day 4: the second attempt.
     const day2 = await runPlatformBilling(client as never, {}, { api, now: () => new Date('2026-12-02T05:00:00Z'), notifyDeclined });
     expect(day2).toMatchObject({ ok: true, studios: [{ result: 'skipped', reason: 'not_due' }] });
-    api.chargeToken = () => Promise.resolve({ internalCode: 0, orderId: 77 } as never);
+    api.chargeToken = () => Promise.resolve({ internalCode: 0, orderStatus: 3, orderId: 77 } as never);
     const day4 = await runPlatformBilling(client as never, {}, { api, now: () => new Date('2026-12-04T05:00:00Z') });
     expect(day4).toMatchObject({ ok: true, studios: [{ result: 'succeeded' }] });
     expect(db.tables.platform_payments[1]).toMatchObject({ attempt: 2, status: 'succeeded', takbull_order_ref: '77' });
@@ -157,6 +157,33 @@ describe('the charge', () => {
     const r = await runPlatformBilling(client as never, {}, { api, now: () => NOW });
     expect(r).toMatchObject({ ok: true, studios: [{ result: 'declined' }] });
     expect(sub.failed_attempts).toBe(1);
+  });
+
+  // Bug repeat-charge-paid-on-any-status (27 Dec 2026): a saved-card charge counted as paid on
+  // any answer that wasn't a decline. Only Takbull's "completed" (3) is paid, as everywhere else.
+  it('repeat-charge-paid-on-any-status: an answer without "completed" stays pending and is never repeated', async () => {
+    for (const orderStatus of [0, 2, 4, 8, undefined]) {
+      const { db, client, sub } = seed();
+      const api = new MockTakbullApi();
+      api.chargeToken = () => Promise.resolve({ internalCode: 0, orderStatus, orderId: 55 } as never);
+      const r = await runPlatformBilling(client as never, {}, { api, now: () => NOW });
+      expect(r).toMatchObject({ ok: true, studios: [{ result: 'unclear' }] });
+      expect(db.tables.platform_payments[0]).toMatchObject({ status: 'pending', error_code: 'unclear_status', takbull_order_ref: '55' });
+      expect(sub).toMatchObject({ failed_attempts: 0, next_charge_on: '2026-12-01' });
+      const again = await runPlatformBilling(client as never, {}, { api, now: () => NOW });
+      expect(again).toMatchObject({ ok: true, studios: [{ result: 'skipped', reason: 'pending' }] });
+    }
+  });
+
+  // Bug repeat-charge-no-receipt (27 Dec 2026): the receipt Takbull made for a saved-card charge
+  // wasn't kept on the payment, as it is for the first payment.
+  it('repeat-charge-no-receipt: keeps Takbull\'s receipt and order number on the payment', async () => {
+    const { db, client } = seed();
+    const api = new MockTakbullApi();
+    api.chargeToken = () => Promise.resolve({ internalCode: 0, orderStatus: 3, orderId: 2018831, documentId: 2493000 } as never);
+    const r = await runPlatformBilling(client as never, {}, { api, now: () => NOW });
+    expect(r).toMatchObject({ ok: true, studios: [{ result: 'succeeded' }] });
+    expect(db.tables.platform_payments[0]).toMatchObject({ status: 'succeeded', takbull_order_ref: '2018831', document_url: '2493000' });
   });
 
   it('keeps a charge with no answer pending, so it is never repeated', async () => {

@@ -1,5 +1,5 @@
 import type { SupabaseClient } from "https://esm.sh/@supabase/supabase-js@2.105.3";
-import { TakbullApiError, type TakbullApi, type TakbullChargeTokenRequest } from "./client.ts";
+import { TakbullApiError, takbullTokenOutcome, type TakbullApi, type TakbullChargeTokenRequest } from "./client.ts";
 import { takbullApiForPlatform } from "./index.ts";
 import { recordHqPayment } from "./platform-hq-ledger.ts";
 import {
@@ -28,7 +28,8 @@ import { copyIn } from "../../email-dist/i18n/copy.js";
  * - Founders pay nothing before 2027-01-01; nobody is charged before their free_until date.
  * - A studio that cancelled is not charged again (its plan runs to the end of the paid period).
  * - Only when the platform owner has switched charging on (platform_billing_settings).
- * - Success is ChargeToken's own answer (internalCode 0, order not failed). ChargeToken gives
+ * - Success is ChargeToken's own answer, read by takbullTokenOutcome (internalCode 0 and order
+ *   status 3). Any other status that isn't a failure stays pending and is never charged again. ChargeToken gives
  *   Takbull's order number, not a transaction number, so there is nothing for GetTransaction.
  */
 
@@ -38,6 +39,8 @@ export const RETRY_DAYS = [0, 3, 7] as const;
 export const FOUNDER_FREE_UNTIL = "2027-01-01";
 /** ChargeToken order statuses that mean nothing was charged: Failed, Cancelled, Removed, Abandoned. */
 export const FAILED_ORDER_STATUSES = new Set([1, 5, 7, 9]);
+/** A charge Takbull answered without saying "completed": it may still go through, so it blocks the month. */
+export const UNCLEAR_STATUS = "unclear_status";
 
 export interface DueSubscription {
   tenant_id: string;
@@ -226,7 +229,7 @@ async function chargeStudio(
   // started in the last hour (another run). An "Add a card" page left unpaid does not.
   const hourAgo = ctx.now().getTime() - 3_600_000;
   const blocking = rows.some((r) =>
-    r.status === "pending" && (r.error_code === "no_answer" || (r.created_at != null && Date.parse(r.created_at) > hourAgo))
+    r.status === "pending" && (r.error_code === "no_answer" || r.error_code === UNCLEAR_STATUS || (r.created_at != null && Date.parse(r.created_at) > hourAgo))
   );
   if (blocking) return { tenantId, result: "skipped", reason: "pending" };
 
@@ -289,16 +292,31 @@ async function chargeStudio(
   }
 
   const orderStatus = Number(answer.orderStatus);
-  if (FAILED_ORDER_STATUSES.has(orderStatus)) {
-    return await declined(`order_${orderStatus}`, answer.internalDescription ?? "declined");
+  const orderId = (answer as { orderId?: number | string }).orderId;
+  const orderRef = orderId != null ? String(orderId) : null;
+  const outcome = takbullTokenOutcome(answer);
+  if (outcome !== "paid") {
+    if (FAILED_ORDER_STATUSES.has(orderStatus)) {
+      return await declined(`order_${orderStatus}`, answer.internalDescription ?? "declined");
+    }
+    // Bug repeat-charge-paid-on-any-status (27 Dec 2026): only Takbull's "completed" (3) is paid.
+    // Anything else may still go through, so it stays pending: never marked paid, never charged again.
+    const message = `order status ${answer.orderStatus ?? "none"}`;
+    await service
+      .from("platform_payments")
+      .update({ takbull_order_ref: orderRef, error_code: UNCLEAR_STATUS, error_message: message, updated_at: stamp() })
+      .eq("id", paymentId);
+    return { tenantId, result: "unclear", paymentId, period, message };
   }
 
-  const orderId = (answer as { orderId?: number | string }).orderId;
+  // Bug repeat-charge-no-receipt (27 Dec 2026): keep Takbull's receipt, as the first payment does.
+  const documentId = answer.documentId != null ? String(answer.documentId) : null;
   await service
     .from("platform_payments")
     .update({
       status: "succeeded",
-      takbull_order_ref: orderId != null ? String(orderId) : null,
+      takbull_order_ref: orderRef,
+      document_url: documentId,
       updated_at: stamp(),
     })
     .eq("id", paymentId)
@@ -313,7 +331,7 @@ async function chargeStudio(
     amountAgorot,
     description: interval === "year" ? "OpalSwift yearly plan" : "OpalSwift monthly plan",
     providerRef: orderId != null ? `takbull_order_${orderId}` : `${PLATFORM_ORDER_PREFIX}${paymentId}`,
-    documentId: answer.documentId != null ? String(answer.documentId) : null,
+    documentId,
     paidAt: stamp(),
   });
   return { tenantId, result: "succeeded", paymentId, period };
