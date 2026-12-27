@@ -50,7 +50,7 @@ function renderLogin() {
 
 async function sendCode() {
   fireEvent.change(screen.getByLabelText('Email'), { target: { value: EMAIL } });
-  fireEvent.click(screen.getByRole('button', { name: 'Send Code' }));
+  fireEvent.click(screen.getByRole('button', { name: 'Send code' }));
 }
 
 const SAME_WORDS = `If ${EMAIL} has a login with OpalSwift, we've sent you what you need to sign in.`;

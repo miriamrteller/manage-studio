@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { Bug, LifeBuoy, Lightbulb, type LucideIcon } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
-import { FEEDBACK_TABS, feedbackWaitsForOwner, type FeedbackKind } from '@shared/feedback';
+import { FEEDBACK_KINDS, FEEDBACK_TABS, feedbackWaitsForOwner, type FeedbackKind } from '@shared/feedback';
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { useDecideIdea, useFeedback, useSetFeedbackStatus } from '../hooks/useFeedbackAdmin';
 import {
@@ -21,15 +21,17 @@ const KIND_ICONS: Record<FeedbackKind, LucideIcon> = { bug: Bug, idea: Lightbulb
 /**
  * /platform/feedback: every bug, idea and help request studios send, for the owner to triage.
  * One tab per kind, ideas first; each tab counts what waits for the owner (24 Dec 2026).
+ * The Type filter stays beside the tabs, with All (owner rule: no place to do something is
+ * removed without her say); the tabs and the filter are one choice.
  */
 export function FeedbackInbox() {
   const { t, i18n } = useTranslation();
   const ids = useId();
-  const [kind, setKind] = useState<FeedbackKind>(FEEDBACK_TABS[0]);
+  const [kind, setKind] = useState<FeedbackKind | ''>(FEEDBACK_TABS[0]);
   const [status, setStatus] = useState<FeedbackStatus | ''>('');
   const feedback = useFeedback();
   const all = feedback.data ?? [];
-  const items = all.filter((f) => f.kind === kind && (!status || f.status === status));
+  const items = all.filter((f) => (!kind || f.kind === kind) && (!status || f.status === status));
   const waiting = (k: FeedbackKind) => all.filter((f) => f.kind === k && feedbackWaitsForOwner(f)).length;
 
   return (
@@ -59,6 +61,24 @@ export function FeedbackInbox() {
       </Tabs>
 
       <div className="flex flex-wrap items-end gap-4">
+        <div className="flex flex-col gap-1">
+          <label htmlFor={`${ids}-kind`} className="text-sm font-medium">
+            {t('platform_feedback.filter_kind')}
+          </label>
+          <select
+            id={`${ids}-kind`}
+            className="form-input"
+            value={kind}
+            onChange={(e) => setKind(e.target.value as FeedbackKind | '')}
+          >
+            <option value="">{t('platform_feedback.all')}</option>
+            {FEEDBACK_KINDS.map((k) => (
+              <option key={k} value={k}>
+                {t(`platform_feedback.kinds.${k}`)}
+              </option>
+            ))}
+          </select>
+        </div>
         <div className="flex flex-col gap-1">
           <label htmlFor={`${ids}-status`} className="text-sm font-medium">
             {t('platform_feedback.filter_status')}
@@ -96,7 +116,7 @@ export function FeedbackInbox() {
         </p>
       )}
 
-      <ul className="space-y-3" role="tabpanel" aria-label={t(`platform_feedback.tabs.${kind}`)}>
+      <ul className="space-y-3" aria-label={kind ? t(`platform_feedback.tabs.${kind}`) : t('platform_feedback.all')}>
         {items.map((item) => (
           <FeedbackCard key={item.id} item={item} locale={i18n.language} />
         ))}

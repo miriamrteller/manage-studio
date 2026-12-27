@@ -5,6 +5,8 @@ import { languageOf } from '@shared/i18n/languages';
 import { studioDate } from '@shared/studioTime';
 import { monthName } from './availability';
 import { useWhatsNew } from './WhatsNewContext';
+import { useIsReleased } from './useEarlyFeatures';
+import { CALMER_LOOK_RELEASE } from '@/lib/calmerLook';
 
 /**
  * The small "What's new" bar at the top of admin pages (owner, 24 Dec 2026: replaces the
@@ -15,6 +17,8 @@ export function WhatsNewBar() {
   const { t, i18n } = useTranslation();
   const { pathname } = useLocation();
   const { newItems, openWhatsNew, dismissNew } = useWhatsNew();
+  // The calmer look (owner, 26 Dec 2026): the bar takes the studio's own colours, not a fixed blue.
+  const calmerLook = useIsReleased()(CALMER_LOOK_RELEASE);
   if (newItems.length === 0 || !pathname.startsWith('/admin')) return null;
 
   const month = monthName(studioDate().slice(0, 7), languageOf(i18n.language));
@@ -26,10 +30,14 @@ export function WhatsNewBar() {
 
   return (
     <Alert
-      variant="info"
+      variant={calmerLook ? 'default' : 'info'}
       role="region"
       aria-label={t('whats_new.title')}
-      className="mb-4 !p-3"
+      className={
+        calmerLook
+          ? 'whats-new-bar-studio mb-4 !p-3'
+          : 'mb-4 !p-3'
+      }
       dismissLabel={t('whats_new.bar.close')}
       onDismiss={dismissNew}
     >

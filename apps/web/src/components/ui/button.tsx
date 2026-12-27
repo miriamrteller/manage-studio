@@ -26,8 +26,9 @@ export const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
     const variantClasses = {
       default:
         'bg-[var(--color-neutral-200)] text-[var(--color-text-primary)] hover:bg-[var(--color-neutral-300)]',
-      primary: `bg-primary text-on-primary hover:bg-primary-hover active:bg-primary-active ${softPrimary}`,
-      secondary: `bg-secondary text-on-secondary hover:bg-secondary-hover active:bg-secondary-active ${raisedFinish}`,
+      primary: `btn-primary bg-primary text-on-primary hover:bg-primary-hover active:bg-primary-active ${softPrimary}`,
+      // btn-secondary: on the studio's work pages the calmer look shows it as an outline (index.css).
+      secondary: `btn-secondary bg-secondary text-on-secondary hover:bg-secondary-hover active:bg-secondary-active ${raisedFinish}`,
       outline:
         'border border-[var(--border-hairline)] text-[var(--color-text-primary)] hover:bg-[var(--tint-primary-05)] hover:border-[var(--tint-primary-25)] active:bg-[var(--tint-primary-10)]',
       ghost: 'hover:bg-[var(--color-neutral-100)]',
