@@ -3,7 +3,7 @@ title: "How to write a photography quote: what to include, with a template to co
 description: "The eight lines every photography quote needs, a template to copy, how to work out the hours, and what to write when the client goes quiet."
 coverAlt: A quote page with eight neat lines, beside a small calendar and a camera
 author: yoni
-publish: 2026-12-29 08:00
+publish: 2026-12-28 16:00
 related: photographer-deposits-and-receipts, send-photos-to-clients, nothing-should-block-payment
 ---
 
