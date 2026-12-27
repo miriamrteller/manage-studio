@@ -71,7 +71,11 @@ Deno.serve(withMonitoring("client-sign-in", async (req) => {
         ) {
           await ensureClientLogin(service, { tenantId, email });
         }
-        if (tenantId) authEmail = await studioAuthEmailFor(service, { tenantId, email });
+        if (tenantId) authEmail = await studioAuthEmailFor(service, {
+          tenantId,
+          email,
+          newLoginsKeyed: body.separate_logins === true,
+        });
       } catch (err) {
         console.error("[client-sign-in] prepare failed:", err instanceof Error ? err.message : err);
       }

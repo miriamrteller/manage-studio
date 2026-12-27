@@ -386,7 +386,7 @@ export async function clientSignInUrlFor(
  */
 export async function studioAuthEmailFor(
   service: SupabaseClient,
-  params: { tenantId: string; email: string },
+  params: { tenantId: string; email: string; newLoginsKeyed?: boolean },
 ): Promise<string> {
   const email = normaliseEmail(params.email);
   const key = await studioLoginKey(params.tenantId, email);
@@ -395,10 +395,13 @@ export async function studioAuthEmailFor(
     .select("id")
     .eq("tenant_id", params.tenantId)
     .ilike("email", escapeLike(email));
-  for (const row of (profiles ?? []) as Array<{ id: string }>) {
+  const rows = (profiles ?? []) as Array<{ id: string }>;
+  for (const row of rows) {
     const { data } = await service.auth.admin.getUserById(row.id);
     const authEmail = data?.user?.email?.toLowerCase();
     if (authEmail === email) return email;
   }
-  return key;
+  // This studio's login is under its key; with none yet, a new one is keyed only where
+  // separate logins are on (the dev site until they go live), else made as before.
+  return rows.length > 0 || params.newLoginsKeyed ? key : email;
 }

@@ -35,10 +35,15 @@ export async function openSignInLink(token: string): Promise<void> {
  * Auth email this studio's sign-in uses for `email` (separate logins per studio), or null when
  * the answer didn't come in time.
  */
-export async function prepareClientLogin(subdomain: string, email: string, timeoutMs = 4000): Promise<string | null> {
+export async function prepareClientLogin(
+  subdomain: string,
+  email: string,
+  timeoutMs = 4000,
+  separateLogins = false,
+): Promise<string | null> {
   try {
     const answer = await Promise.race([
-      supabase.functions.invoke('client-sign-in', { body: { action: 'prepare', subdomain, email } }),
+      supabase.functions.invoke('client-sign-in', { body: { action: 'prepare', subdomain, email, separate_logins: separateLogins } }),
       new Promise<null>((resolve) => setTimeout(() => resolve(null), timeoutMs)),
     ]);
     const authEmail = (answer as { data?: { authEmail?: unknown } } | null)?.data?.authEmail;

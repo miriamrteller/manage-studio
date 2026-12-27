@@ -7,7 +7,9 @@ import {
   normaliseEmail,
   pickClientProfile,
   sessionForStudioLogin,
+  studioAuthEmailFor,
 } from "./client-login.ts";
+import { studioLoginKey } from "./email-dist/studioLogin.js";
 import { insertBeforeParagraph, isHttpLink, signInBlockHtml } from "./sign-in-email-block.ts";
 
 const STUDIO = "11111111-1111-1111-1111-111111111111";
@@ -63,11 +65,11 @@ Deno.test("no families at the studio: the login is the client's own", () => {
 });
 
 /** A stand-in service: profiles for the email, and a count of server-made links. */
-function fakeService(profiles: Array<{ id: string; tenant_id: string | null }>) {
+function fakeService(profiles: Array<{ id: string; tenant_id: string | null }>, authEmails: Record<string, string> = {}) {
   const calls = { generateLink: 0 };
   const service = {
     from: () => ({ select: () => ({ eq: (_c: string, t: string) => ({ ilike: () => Promise.resolve({ data: profiles.filter((p) => p.tenant_id === t) }) }) }) }),
-    auth: { admin: { getUserById: (id: string) => Promise.resolve({ data: { user: { id, email: "a@example.com" } } }), generateLink: () => { calls.generateLink++; return Promise.resolve({ data: null, error: new Error("stop") }); } } },
+    auth: { admin: { getUserById: (id: string) => Promise.resolve({ data: { user: { id, email: authEmails[id] ?? "a@example.com" } } }), generateLink: () => { calls.generateLink++; return Promise.resolve({ data: null, error: new Error("stop") }); } } },
   };
   // deno-lint-ignore no-explicit-any -- a minimal stand-in
   return { service: service as any, calls };
@@ -86,4 +88,18 @@ Deno.test("bug 26 Dec 2026: a studio's link never opens another studio's login",
   const own = fakeService([{ id: "u0", tenant_id: OTHER }, { id: "u1", tenant_id: STUDIO }]);
   await sessionForStudioLogin(own.service, { tenantId: STUDIO, email: "a@example.com" });
   assertEquals(own.calls.generateLink, 1);
+});
+
+// Separate logins per studio: the Auth email a studio's sign-in uses depends only on THIS
+// studio's login, and a new login is keyed only where separate logins are on.
+Deno.test("separate logins: the Auth email comes from this studio's login only", async () => {
+  const key = await studioLoginKey(STUDIO, "a@example.com");
+  const plainHere = fakeService([{ id: "u1", tenant_id: STUDIO }]);
+  assertEquals(await studioAuthEmailFor(plainHere.service, { tenantId: STUDIO, email: "A@example.com" }), "a@example.com");
+  const keyedHere = fakeService([{ id: "u1", tenant_id: STUDIO }], { u1: key });
+  assertEquals(await studioAuthEmailFor(keyedHere.service, { tenantId: STUDIO, email: "a@example.com" }), key);
+  // Only another studio has a login with this email: it never changes the answer.
+  const elsewhere = fakeService([{ id: "u0", tenant_id: OTHER }]);
+  assertEquals(await studioAuthEmailFor(elsewhere.service, { tenantId: STUDIO, email: "a@example.com" }), "a@example.com");
+  assertEquals(await studioAuthEmailFor(elsewhere.service, { tenantId: STUDIO, email: "a@example.com", newLoginsKeyed: true }), key);
 });

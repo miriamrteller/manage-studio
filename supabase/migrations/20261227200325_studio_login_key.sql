@@ -390,6 +390,7 @@ DECLARE
   v_meta       JSONB;
   v_tenant_id  UUID;
   v_keyed      BOOLEAN;
+  v_login      TEXT;
 BEGIN
   -- One request at a time per account, so two tabs cannot create two studios.
   PERFORM pg_advisory_xact_lock(hashtextextended('create_self_serve_studio:' || p_user_id::text, 0));
@@ -459,18 +460,25 @@ BEGIN
          'tenant_admin', p_ip_address, left(p_user_agent, 500)
   FROM unnest(ARRAY['platform_terms', 'dpa', 'opalswift_privacy']) AS d;
 
-  -- The new owner's login becomes this studio's login: from now on it signs in on the studio's
-  -- own page with the studio's key. Same transaction, so a studio never exists without it.
+  -- The new owner's login becomes this studio's login. Same transaction, so a studio never
+  -- exists without it. It takes the plain email when no other login has it (it then signs in
+  -- exactly like every login made before keys), else this studio's own key, so the same
+  -- email's logins at other studios are never touched and never named.
   IF v_keyed THEN
+    v_login := CASE
+      WHEN EXISTS (SELECT 1 FROM auth.users o WHERE lower(o.email) = v_email AND o.id <> p_user_id)
+        THEN private.studio_login_key(v_tenant_id, v_email)
+      ELSE v_email
+    END;
     UPDATE auth.users
-       SET email = private.studio_login_key(v_tenant_id, v_email),
+       SET email = v_login,
            raw_user_meta_data = coalesce(raw_user_meta_data, '{}'::jsonb)
                                 || jsonb_build_object('email', v_email, 'subdomain', p_subdomain),
            updated_at = now()
      WHERE id = p_user_id;
     UPDATE auth.identities
        SET identity_data = coalesce(identity_data, '{}'::jsonb)
-                           || jsonb_build_object('email', private.studio_login_key(v_tenant_id, v_email)),
+                           || jsonb_build_object('email', v_login),
            updated_at = now()
      WHERE user_id = p_user_id AND provider = 'email';
   END IF;

@@ -25,13 +25,20 @@ export function separateStudioLoginsOn(): boolean {
 export async function studioSignInEmail(subdomain: string | null | undefined, email: string): Promise<string> {
   const plain = normaliseLoginEmail(email);
   if (!subdomain) return plain;
-  const authEmail = await prepareClientLogin(subdomain, plain);
-  return separateStudioLoginsOn() && authEmail ? authEmail : plain;
+  // The server answers: this studio's login's own Auth email when there is one (a key only for
+  // a login made under one), or for a new login the key on the dev site and the plain email
+  // on live until separate logins are on there.
+  const authEmail = await prepareClientLogin(subdomain, plain, undefined, separateStudioLoginsOn());
+  return authEmail ?? plain;
 }
 
-/** The Auth email a new owner signs up under (no studio yet). */
+/**
+ * The Auth email a new owner signs up under (no studio yet): always the sign-up key, on live
+ * too, so a client login with the same email at any other studio never gets in the way and is
+ * never named. When the studio is made, the login takes the plain email if no other login has
+ * it, else the new studio's own key (create_self_serve_studio).
+ */
 export async function signupAuthEmail(email: string): Promise<string> {
-  const plain = normaliseLoginEmail(email);
-  return separateStudioLoginsOn() ? signupLoginKey(plain) : plain;
+  return signupLoginKey(normaliseLoginEmail(email));
 }
 
