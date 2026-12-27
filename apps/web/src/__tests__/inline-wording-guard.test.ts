@@ -41,6 +41,8 @@ const EXEMPT = new Set([
   'supabase/functions/translate-email-text/receipt.ts',
   'supabase/functions/_shared/assistant.ts',
   'packages/shared/src/receiptReading.ts',
+  // Only recognises the payment method a person typed in an imported sheet (Bit, PayPal, cash, bank).
+  'packages/shared/src/paymentMethods.ts',
   // Recognises the client names a person typed (Hebrew prefix letters, words that aren't names).
   'packages/shared/src/studioLookups.ts',
   'packages/shared/src/emailTexts.ts',

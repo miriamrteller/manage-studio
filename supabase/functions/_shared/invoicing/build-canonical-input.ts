@@ -21,6 +21,7 @@ interface PaymentRow {
   vat_rate: number;
   refunds_payment_id: string | null;
   payment_method: string | null;
+  payer_reference: string | null;
   paid_at: string | null;
   description: string | null;
   /** Name for the document when it isn't the client's (imported payments). */
@@ -33,6 +34,7 @@ function parsePaymentMethod(value: string | null): CanonicalDocumentInput["payme
     case "cash":
     case "bank_transfer":
     case "bit":
+    case "paypal":
     case "other":
       return value;
     default:
@@ -47,7 +49,7 @@ export async function buildCanonicalDocumentInput(
   const { data: payment, error: paymentError } = await service
     .from("payments")
     .select(
-      "id, tenant_id, person_id, billing_account_id, engagement_id, pretax_amount_minor, vat_amount_minor, total_amount_minor, currency, vat_rate, refunds_payment_id, payment_method, paid_at, description, document_name",
+      "id, tenant_id, person_id, billing_account_id, engagement_id, pretax_amount_minor, vat_amount_minor, total_amount_minor, currency, vat_rate, refunds_payment_id, payment_method, payer_reference, paid_at, description, document_name",
     )
     .eq("id", params.paymentId)
     .single();
@@ -139,6 +141,7 @@ export async function buildCanonicalDocumentInput(
     buyer,
     originalExternalDocumentId,
     paymentMethod: parsePaymentMethod(row.payment_method),
+    payerReference: row.payer_reference,
     paidAt: row.paid_at,
     description: row.description,
   };

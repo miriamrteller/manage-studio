@@ -57,6 +57,8 @@ export const YPAY_METHOD_TYPE: Record<ManualPaymentMethod, number> = {
   bank_transfer: 2,
   // Bit is a payment app: YPay's "app" method.
   bit: 6,
+  // PayPal has its own method (API documentation 7.2 "Payment Method Types", p.17).
+  paypal: 5,
 };
 
 export interface YpayDocumentPayloadInput {
@@ -64,6 +66,8 @@ export interface YpayDocumentPayloadInput {
   /** payments.id — written into `details` so the document can be traced back. */
   paymentId: string;
   paymentMethod: ManualPaymentMethod;
+  /** PayPal only: the reference the studio typed when recording it (payments.payer_reference). */
+  payerReference?: string | null;
   totalAmountMinor: number;
   currency: string;
   language: Language;
@@ -127,6 +131,13 @@ export function buildYpayDocumentPayload(input: YpayDocumentPayloadInput): Recor
         date,
         // v2.1: app_type names the app for method 6 ("bit" / "paybox"). We record one Bit / PayBox method.
         ...(input.paymentMethod === "bit" ? { app_type: "bit" } : {}),
+        // 7.7 Method: transactionId is required for PayPal ("the reference number"). The
+        // studio's PayPal reference when it gave one, else our payment id, so recording is
+        // never blocked. Nothing looks a document up by it: the queue and the payment's
+        // document id stop a second receipt.
+        ...(input.paymentMethod === "paypal"
+          ? { transactionId: input.payerReference?.trim() || input.paymentId }
+          : {}),
       },
     ],
   };

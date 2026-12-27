@@ -2059,6 +2059,7 @@
           "method": "אמצעי תשלום",
           "method_cash": "מזומן",
           "method_bank_transfer": "העברה בנקאית",
+          "method_paypal": "PayPal",
           "note": "הערה (לא חובה)",
           "reason": "סיבה (לא חובה)",
           "refundHint": "ל-YPay אין ממשק החזרים. בצעו את ההחזר ללקוח בממשק YPay או בהעברה בנקאית, ואז רשמו אותו כאן כדי שהספר והזיכוי יתאימו.",
@@ -3698,7 +3699,8 @@
         "methods": {
           "cash": "מזומן",
           "bank_transfer": "העברה בנקאית",
-          "bit": "ביט"
+          "bit": "ביט",
+          "paypal": "PayPal"
         },
         "email": "מייל לשליחת הקבלה",
         "send": "שליחת קבלה",
@@ -3760,6 +3762,7 @@
       "refund": "החזר",
       "method_cash": "מזומן",
       "method_bank_transfer": "העברה בנקאית",
+      "method_paypal": "PayPal",
       "method_card": "כרטיס",
       "method_other": "אחר"
     },
@@ -3843,7 +3846,8 @@
       "cash": "מזומן",
       "bank_transfer": "העברה בנקאית",
       "other": "אחר",
-      "bit": "ביט"
+      "bit": "ביט",
+      "paypal": "PayPal"
     },
     "period": {
       "month_current": "החודש",
@@ -6144,7 +6148,10 @@
     "legal_not_shipped": "התוספת הזו עדיין לא נמצאת בטפסים לחתימה, ולכן סטודיואים חדשים מקבלים רק את ההסכם הבסיסי."
   },
   "payment_methods": {
-    "bit": "ביט / פייבוקס"
+    "bit": "ביט / פייבוקס",
+    "paypal": "PayPal",
+    "paypal_reference": "מספר עסקה ב-PayPal (לא חובה)",
+    "paypal_reference_hint": "מספר העסקה מ-PayPal, אם יש לכם. הוא יופיע בקבלה."
   },
   "login_email": {
     "change_title": "שינוי אימייל ההתחברות",
