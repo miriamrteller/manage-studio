@@ -120,6 +120,10 @@ export const queryKeys = {
   offeringRequirements: key('offering_requirements'),
   openPaymentRequests: key('open-payment-requests'),
   outstandingEngagements: key('outstanding-engagements'),
+  /** The studio's own columns (Settings > Your columns, client pages, import). */
+  ownColumns: key('own-columns'),
+  /** A client's own column values and the sheet values waiting for the studio. */
+  ownValues: key('own-values'),
   paidPayments: key('paid-payments'),
   parentPortal: key('parent-portal'),
   paymentOriginalDocument: key('payment-original-document'),

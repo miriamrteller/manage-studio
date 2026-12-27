@@ -31,6 +31,7 @@ REVOKE ALL ON FUNCTION private.is_studio_login_key(text) FROM PUBLIC, anon, auth
 -- only by create_self_serve_studio for a sign-up under the sign-up key (dev site until it
 -- goes live). Every studio before it keeps plain-email logins, exactly as now.
 ALTER TABLE public.tenants ADD COLUMN IF NOT EXISTS separate_logins BOOLEAN NOT NULL DEFAULT false;
+GRANT SELECT (separate_logins) ON TABLE public.tenants TO authenticated;
 
 CREATE OR REPLACE FUNCTION public.handle_new_user()
  RETURNS trigger

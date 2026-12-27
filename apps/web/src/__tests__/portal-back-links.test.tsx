@@ -268,7 +268,7 @@ describe('menu per vertical', () => {
       ...bookings,
       '/admin/shop/studio',
       ...finance,
-      ...settingsTabs, '/admin/settings/waivers', '/admin/settings/bundled-payments',
+      ...settingsTabs, '/admin/settings/waivers', '/admin/settings/your-columns', '/admin/settings/bundled-payments',
     ]);
   });
 
@@ -281,7 +281,7 @@ describe('menu per vertical', () => {
       ...bookings,
       '/admin/shop/photos',
       ...finance,
-      ...settingsTabs, '/admin/settings/waivers',
+      ...settingsTabs, '/admin/settings/waivers', '/admin/settings/your-columns',
     ]);
   });
 
@@ -290,7 +290,7 @@ describe('menu per vertical', () => {
     // Your plan shows only to a studio that sees its plan (useVisibleNav), so it is in the list here.
     expect(settings).toEqual([
       '/admin/settings', '/admin/settings?tab=profile', '/admin/settings?tab=business', '/admin/settings?tab=branding',
-      '/admin/settings?tab=locale', '/admin/settings?tab=features',
+      '/admin/settings?tab=locale', '/admin/settings?tab=features', '/admin/settings/your-columns',
       '/admin/settings?tab=plan', '/admin/settings?tab=payment', '/admin/settings?tab=invoicing',
       '/admin/settings/waivers', '/admin/settings?tab=legal',
       '/admin/settings?tab=security',

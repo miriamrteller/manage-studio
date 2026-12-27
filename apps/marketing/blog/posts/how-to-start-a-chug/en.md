@@ -3,7 +3,7 @@ title: "How to start a chug in Israel: from an empty room to a full class"
 description: "Opening a chug, step by step: a small trial, the numbers, registering the business, forms for parents, fees and receipts. With a checklist and sources."
 coverAlt: Soft painted notebook with ticked lines beside a ball, a paintbrush and a small sprig of leaves
 author: ruth
-publish: 2027-01-12 18:00
+publish: 2026-12-28 12:00
 taxOrLegal: true
 related: running-a-ballet-studio-on-opalswift, one-tool-for-all-your-admin, from-osek-patur-to-osek-murshe
 ---
@@ -70,7 +70,7 @@ A parent signing up is usually standing in a kitchen with a phone in one hand. A
 - Allergies, and anything you should know before the class. For movement classes, a short health form.
 - Your terms: the fee, the dates, holidays, and what happens when someone leaves in the middle of the year.
 
-That last line deserves care. When a parent signs up by phone or online, consumer law can give them [a right to cancel within 14 days](https://www.gov.il/BlobFolder/generalpage/information-olim-consumerism/he/smart-consumerism-he.pdf), with a small fee and payment for the lessons already given. Ask a lawyer to read your terms once.
+That last line deserves care. When a parent signs up by phone or online, consumer law can give them [a right to cancel within 14 days](https://www.gov.il/BlobFolder/generalpage/information-olim-consumerism/he/smart-consumerism-he.pdf), with a small fee and payment for the lessons already given. How that works for a class that runs all year can differ, so ask a lawyer to read your terms once.
 
 ## Fees and receipts
 

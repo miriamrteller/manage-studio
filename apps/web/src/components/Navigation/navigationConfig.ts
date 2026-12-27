@@ -13,6 +13,7 @@ export {
   tenantUsesBundledPayments,
 } from '@/lib/tenantProviderRouting';
 import { CLIENT_PORTAL_PATH } from '@shared/appPaths';
+import { YOUR_COLUMNS_PATH } from '@/features/own-columns/yourColumnsPath';
 
 /**
  * Navigation Configuration
@@ -138,16 +139,32 @@ export const TIDY_MENUS_RELEASE = 'tidy_menus';
 /**
  * "All settings" (owner, 26 Dec 2026): the tabs in four groups, each group's tabs side by side.
  * The overview page (SettingsOverview) shows the same groups, so the two always match.
- * 'waivers' is Forms to sign (its own page); 'plan' is Your plan.
+ * 'waivers' is Forms to sign and 'your_columns' Your columns (their own pages, SETTINGS_PAGE_PATHS);
+ * 'plan' is Your plan.
  */
 export const SETTINGS_GROUPS = [
-  { id: 'business', tabs: ['profile', 'business', 'branding', 'locale', 'features'] },
+  { id: 'business', tabs: ['profile', 'business', 'branding', 'locale', 'features', 'your_columns'] },
   { id: 'paid', tabs: ['plan', 'payment', 'invoicing'] },
   { id: 'forms', tabs: ['waivers', 'legal'] },
   { id: 'signin', tabs: ['security'] },
 ] as const;
 
 export const WAIVERS_PATH = '/admin/settings/waivers';
+
+/** Settings tabs that are pages of their own; every other tab is /admin/settings?tab=<id>. */
+export const SETTINGS_PAGE_PATHS: Readonly<Record<string, string>> = {
+  waivers: WAIVERS_PATH,
+  your_columns: YOUR_COLUMNS_PATH,
+};
+
+/** Where a Settings tab lives. */
+export const settingsTabPath = (id: string): string => SETTINGS_PAGE_PATHS[id] ?? `${SETTINGS_PATH}?tab=${id}`;
+
+/**
+ * Settings tabs that come with a feature of their own: shown once that feature is out, with or
+ * without the grouped Settings (the studio's own columns, owner 24 Dec 2026).
+ */
+const SETTINGS_TAB_RELEASES: Readonly<Record<string, string>> = { your_columns: 'own_columns' };
 
 const settingsTab = (id: string, path: string, extra: Partial<NavItem> = {}): NavItem => ({
   path,
@@ -172,8 +189,8 @@ const SETTINGS_TAB_ITEMS_GROUPED: NavItem[] = [
   settingsTab('overview', SETTINGS_PATH, { releaseId: TIDY_MENUS_RELEASE }),
   ...SETTINGS_GROUPS.flatMap((group) =>
     group.tabs.map((id) =>
-      settingsTab(id, id === 'waivers' ? WAIVERS_PATH : `${SETTINGS_PATH}?tab=${id}`, {
-        releaseId: TIDY_MENUS_RELEASE,
+      settingsTab(id, settingsTabPath(id), {
+        releaseId: SETTINGS_TAB_RELEASES[id] ?? TIDY_MENUS_RELEASE,
         // Your plan shows only to studios that have an OpalSwift plan to see (PlatformPlanSection).
         ...(id === 'plan' ? { platformPlan: true } : {}),
       }),
@@ -755,6 +772,7 @@ const PAGE_HINTS: Record<string, string> = {
   '/admin/finance/import': 'import',
   '/admin/finance/accounts': 'payers',
   '/admin/settings/waivers': 'forms',
+  '/admin/settings/your-columns': 'your_columns',
   '/admin/settings/bundled-payments': 'payment_setup',
   '/admin/settings/payments': 'payment_setup',
   '/admin/settings/invoicing': 'payment_setup',

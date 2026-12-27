@@ -44,6 +44,7 @@ import { useIsReleased } from '@/features/whats-new/useEarlyFeatures';
 import { DeleteClientDialog } from '@/features/people/components/DeleteClientDialog';
 import { ClientActions } from '@/features/client-actions/ClientActions';
 import { ClientCameFromSection } from '@/features/client-sources/ClientCameFromSection';
+import { OwnColumnsSection } from '@/features/own-columns/OwnColumnsSection';
 import { friendlyError } from '@/lib/userError';
 import { ageAt } from '@shared/age';
 import { currencyOf } from '@shared/currency';
@@ -88,6 +89,7 @@ export function StudentSlideOver({
   const owedReleased = useIsReleased()('owed_to_you');
   const ownPriceReleased = useIsReleased()('own_price');
   const cameFromReleased = useIsReleased()('came_from');
+  const ownColumnsReleased = useIsReleased()('own_columns');
   const { jobs } = useJobs({ enabled: modes.projects });
   const clientShoots = jobs.filter((job) => job.person_id === personId);
   const shootIds = new Set(clientShoots.map((job) => job.engagement_id));
@@ -340,6 +342,7 @@ export function StudentSlideOver({
                   </dl>
                 )}
                 {cameFromReleased && !isEditingPerson && <ClientCameFromSection personId={personId} />}
+                {ownColumnsReleased && !isEditingPerson && <OwnColumnsSection personId={personId} />}
               </section>
 
               <hr style={{ borderColor: 'var(--color-border-default)' }} />
