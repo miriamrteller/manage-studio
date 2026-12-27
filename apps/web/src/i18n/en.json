@@ -2739,6 +2739,7 @@
     "icons_only_menu": "Show icons only",
     "area_tabs": "{{area}} pages",
     "hint": {
+      "setup_offer": "The set-up help we offered you.",
       "leads": "Everyone who asked about you and hasn’t booked yet.",
       "lead_forms": "Forms and links that bring you new leads.",
       "lead_settings": "The questions on your enquiry form, and the daily follow-up email.",

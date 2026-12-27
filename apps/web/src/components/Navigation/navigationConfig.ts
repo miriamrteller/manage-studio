@@ -812,7 +812,41 @@ const PAGE_HINTS: Record<string, string> = {
   '/admin/settings/bundled-payments': 'payment_setup',
   '/admin/settings/payments': 'payment_setup',
   '/admin/settings/invoicing': 'payment_setup',
+  '/admin/people/import': 'import_page',
+  '/admin/settings/setup-offer': 'setup_offer',
 };
+
+/**
+ * Pages opened from a tab that keep that tab lit, and its line (one client from Students, one
+ * shoot from Shoots). Every other page under an area that is not a tab and has no line of its
+ * own lights no tab and shows no line, rather than borrowing the first tab's (27 Dec 2026: the
+ * Import page showed under Settings › Look & logo). `:name` stands for any one part of the
+ * address. A tab's `alsoActiveOn` pages count too. page-places.test.ts checks every page in the router is a tab, has its own line, is
+ * listed here, or sits under no area.
+ */
+export const SUB_PAGES: Readonly<Record<string, string>> = {
+  '/admin/people/:personId': '/admin/people',
+  '/admin/people/families/:id': '/admin/people/families',
+  '/admin/projects/:id': '/admin/projects',
+  '/admin/projects/quotes/:id': '/admin/projects/quotes',
+  '/admin/bookings/diary/settings': '/admin/bookings/diary',
+};
+
+/** Whether the page at this address is the tab itself, or a page that tab is lit for. */
+export function pageBelongsToTab(pathname: string, item: NavItem): boolean {
+  const base = basePath(item.path);
+  return base === pathname || (item.alsoActiveOn ?? []).some((p) => basePath(p) === pathname) || subPageOwner(pathname) === base;
+}
+
+/** The tab a page is opened from, when SUB_PAGES lists it; else null. */
+export function subPageOwner(pathname: string): string | null {
+  const parts = pathname.split('/');
+  for (const [pattern, owner] of Object.entries(SUB_PAGES)) {
+    const want = pattern.split('/');
+    if (want.length === parts.length && want.every((w, i) => w.startsWith(':') ? parts[i] !== '' : w === parts[i])) return owner;
+  }
+  return null;
+}
 
 /**
  * The one line under an area's tabs saying what the open page is for (owner, 13 Nov 2026:
