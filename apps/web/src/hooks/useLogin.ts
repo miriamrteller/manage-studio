@@ -17,10 +17,10 @@ import { sendPasswordReset } from '@/features/auth/lib/passwordReset';
 import { sendLoginEmailOtp, sendLoginEmailWithoutCheck, verifyLoginEmailOtp } from '@/lib/loginEmailOtp';
 import { useCaptcha, type Captcha } from '@/components/captcha/useCaptcha';
 import { loginOtpOptions } from '@/lib/loginOtpOptions';
-import { isPlatformAppHost } from '@/lib/resolveTenantSubdomain';
+import { isPlatformAppHost, resolveTenantSubdomain } from '@/lib/resolveTenantSubdomain';
 import { goToOwnStudioIfElsewhere } from '@/lib/ownStudio';
 import { openStudioSignedIn } from '@/features/self-serve/selfServeSignup';
-import { prepareClientLogin } from '@/features/auth/lib/clientSignIn';
+import { studioSignInEmail } from '@/lib/studioAuthEmail';
 
 export type PostLoginRedirect = {
   to?: string;
@@ -75,6 +75,8 @@ export function useLogin(
   const [message, setMessage] = useState<LoginState['message']>(null);
   const [codeStep, setCodeStep] = useState<CodeStep>('send');
   const [codeEmail, setCodeEmail] = useState('');
+  /** The Auth email the code was sent under (a studio login key or the plain email). */
+  const [codeAuthEmail, setCodeAuthEmail] = useState('');
   const captcha = useCaptcha();
 
   const redirectAfterLogin = () => {
@@ -171,21 +173,22 @@ export function useLogin(
         return;
       }
 
-      // A booked client with no login yet gets one now, so the code reaches them.
-      if (otpOptions.data.subdomain) await prepareClientLogin(otpOptions.data.subdomain, parsed.email);
+      // A booked client with no login yet gets one now; the answer is the Auth email to use.
+      const authEmail = await studioSignInEmail(otpOptions.data.subdomain, parsed.email, { makeBookedClientLogin: true });
 
       const captchaToken = captcha.authOptions().captchaToken;
       // The check can't load on this network: our server sends the same email.
       const { error } = await retryOnNetworkError(() =>
         !captchaToken && captcha.unavailable
-          ? sendLoginEmailWithoutCheck(parsed.email, otpOptions, buildAuthCallbackRedirect('code'))
-          : sendLoginEmailOtp(parsed.email, otpOptions, buildAuthCallbackRedirect('code'), captchaToken),
+          ? sendLoginEmailWithoutCheck(parsed.email, otpOptions, buildAuthCallbackRedirect('code'), authEmail)
+          : sendLoginEmailOtp(authEmail, otpOptions, buildAuthCallbackRedirect('code'), captchaToken),
       );
       captcha.reset();
 
       if (afterEmailSend(parsed.email, error)) {
         // Sent now, or moments ago: either way a code is on its way.
         setCodeEmail(parsed.email);
+        setCodeAuthEmail(authEmail);
         setCodeStep('verify');
       }
     } catch (error) {
@@ -205,7 +208,7 @@ export function useLogin(
     try {
       loginEmailOtpVerifySchema.parse({ email: codeEmail, code });
 
-      const { error } = await retryOnNetworkError(() => verifyLoginEmailOtp(codeEmail, code));
+      const { error } = await retryOnNetworkError(() => verifyLoginEmailOtp(codeAuthEmail || codeEmail, code));
 
       if (error) {
         setMessage({
@@ -238,6 +241,7 @@ export function useLogin(
   const backToCodeSend = () => {
     setCodeStep('send');
     setCodeEmail('');
+    setCodeAuthEmail('');
     setMessage(null);
   };
 
@@ -256,9 +260,10 @@ export function useLogin(
         const passwordData = PasswordLoginSchema.parse(formData);
 
         const captchaOptions = captcha.token ? { options: captcha.authOptions() } : {};
+        const authEmail = await studioSignInEmail(resolveTenantSubdomain(), passwordData.email);
         const { error } = await retryOnNetworkError(() =>
           supabase.auth.signInWithPassword({
-            email: passwordData.email,
+            email: authEmail,
             password: passwordData.password,
             ...captchaOptions,
           }),
@@ -297,15 +302,15 @@ export function useLogin(
         }
 
         // A booked client with no login yet gets one now, so the link reaches them.
-        if (otpOptions.data.subdomain) await prepareClientLogin(otpOptions.data.subdomain, magicLinkData.email);
+        const authEmail = await studioSignInEmail(otpOptions.data.subdomain, magicLinkData.email, { makeBookedClientLogin: true });
 
         const captchaOptions = captcha.authOptions();
         const withoutCheck = !captchaOptions.captchaToken && captcha.unavailable;
         const { error } = await retryOnNetworkError(() =>
           withoutCheck
-            ? sendLoginEmailWithoutCheck(magicLinkData.email, otpOptions, buildAuthCallbackRedirect('magic_link'))
+            ? sendLoginEmailWithoutCheck(magicLinkData.email, otpOptions, buildAuthCallbackRedirect('magic_link'), authEmail)
             : supabase.auth.signInWithOtp({
-            email: magicLinkData.email,
+            email: authEmail,
             options: {
               shouldCreateUser: otpOptions.shouldCreateUser,
               emailRedirectTo: buildAuthCallbackRedirect('magic_link'),
@@ -335,7 +340,7 @@ export function useLogin(
   const forgotPassword = async (email: string) => {
     setIsLoading(true);
     try {
-      await sendPasswordReset(email, captcha.authOptions().captchaToken);
+      await sendPasswordReset(await studioSignInEmail(resolveTenantSubdomain(), email), captcha.authOptions().captchaToken);
       setMessage({ type: 'success', text: t('pages.login.reset_sent', { email: email.trim().toLowerCase() }) });
     } catch (error) {
       const text = error instanceof Error ? error.message : '';

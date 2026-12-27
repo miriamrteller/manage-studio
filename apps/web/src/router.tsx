@@ -33,7 +33,6 @@ const FamiliesPage = lazy(() => import("./pages/FamiliesPage"));
 const NotificationsPage = lazy(() => import("./pages/NotificationsPage"));
 const FamilyDetailPage = lazy(() => import("./pages/FamilyDetailPage"));
 const BillingPage = lazy(() => import("./pages/BillingPage"));
-const StripeSettingsPage = lazy(() => import("./pages/StripeSettingsPage"));
 const BundledPaymentsSettingsPage = lazy(() => import("./pages/BundledPaymentsSettingsPage"));
 const PaymentSettingsPage = lazy(() => import("./pages/PaymentSettingsPage"));
 const SetupOfferPage = lazy(() => import("./pages/SetupOfferPage"));
@@ -313,7 +312,7 @@ const router = createBrowserRouter([
           { path: "admin/settings/payments", element: <AdminRoute><PaymentSettingsPage /></AdminRoute> },
           { path: "admin/settings/invoicing", element: <AdminRoute><InvoicingSettingsPage /></AdminRoute> },
           { path: "admin/settings/bundled-payments", element: <AdminRoute><BundledPaymentsSettingsPage /></AdminRoute> },
-          { path: "admin/settings/stripe", element: <AdminRoute><StripeSettingsPage /></AdminRoute> },
+          { path: "admin/settings/stripe", element: <Navigate to="/admin/settings/payments" replace /> },
           // OAuth callbacks: these addresses are registered with Google and SmugMug. Never change them.
           { path: "admin/setup/integrations/google/callback", element: <GoogleCalendarCallbackPage /> },
           { path: "admin/setup/integrations/smugmug/callback", element: <SmugMugCallbackPage /> },

@@ -1,3 +1,4 @@
+import { realLoginEmail } from '@shared/studioLogin';
 import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -84,7 +85,7 @@ export function WhatsAppOtpVerifier({
     if (method === 'email' && user?.email) {
       sendOtp(
         {
-          email: user.email,
+          email: realLoginEmail(user) || user.email,
           code: generateOtpCode(),
           expiryMinutes,
         },
@@ -313,7 +314,7 @@ export function WhatsAppOtpVerifier({
                   <div className="text-info-dark">
                     {method === 'whatsapp'
                       ? `Verification code sent to ${phoneForVerification}`
-                      : `Verification code sent to ${user?.email}`}
+                      : `Verification code sent to ${realLoginEmail(user)}`}
                   </div>
                 </AlertDescription>
               </Alert>

@@ -22,6 +22,7 @@
 import { handleOptions, jsonResponse } from "../_shared/edge-runtime/cors.ts";
 import { createServiceClient } from "../_shared/edge-runtime/supabase.ts";
 import { withMonitoring } from "../_shared/monitoring.ts";
+import { separateStudioLoginsOnServer } from "../_shared/email-dist/studioLogin.js";
 import {
   cleanSignInToken,
   clientHasBooking,
@@ -29,6 +30,7 @@ import {
   ensureClientLogin,
   normaliseEmail,
   openClientSignInLink,
+  prepareAuthEmail,
 } from "../_shared/client-login.ts";
 import {
   callerIp,
@@ -54,11 +56,12 @@ Deno.serve(withMonitoring("client-sign-in", async (req) => {
   if (body?.action === "prepare") {
     const subdomain = typeof body.subdomain === "string" ? body.subdomain.trim().toLowerCase() : "";
     const email = normaliseEmail(body.email);
+    let authEmail: string | null = null;
     if (subdomain && email.includes("@") && email.length <= 320) {
       try {
         const { data: tenant } = await service
           .from("tenants")
-          .select("id")
+          .select("id, separate_logins")
           .eq("subdomain", subdomain)
           .maybeSingle();
         const tenantId = (tenant?.id as string | null) ?? null;
@@ -69,12 +72,18 @@ Deno.serve(withMonitoring("client-sign-in", async (req) => {
         ) {
           await ensureClientLogin(service, { tenantId, email });
         }
+        authEmail = await prepareAuthEmail(
+          separateStudioLoginsOnServer(Deno.env.get("SUPABASE_URL")),
+          tenantId ? { id: tenantId, separateLogins: tenant?.separate_logins === true } : null,
+          email,
+        );
       } catch (err) {
         console.error("[client-sign-in] prepare failed:", err instanceof Error ? err.message : err);
       }
     }
-    // The same answer whoever asks: this never tells anyone whether an email is a client.
-    return jsonResponse({ ok: true });
+    // authEmail (dev only, prepareAuthEmail): the Auth email this studio's sign-in uses. It
+    // depends only on the studio, so the answer is the same whether or not the email is a client.
+    return jsonResponse({ ok: true, ...(authEmail ? { authEmail } : {}) });
   }
 
   if (body?.action === "send_code") {

@@ -1,3 +1,4 @@
+import { realLoginEmail } from '@shared/studioLogin';
 import { useMemo } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/lib/supabase';
@@ -117,7 +118,7 @@ export function useEnrolmentContext(intent: EnrollmentIntent | null): EnrolmentC
       return resolveGuardianProfile({
         tenant,
         userProfileId: user.id,
-        userEmail: user.email,
+        userEmail: realLoginEmail(user),
         userPersonId: user.person_id,
       });
     },

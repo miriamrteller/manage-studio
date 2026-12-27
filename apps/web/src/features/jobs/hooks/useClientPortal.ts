@@ -1,3 +1,4 @@
+import { realLoginEmail } from '@shared/studioLogin';
 import { useQuery } from '@tanstack/react-query';
 import { useCurrentUser } from '@/hooks/useCurrentUser';
 import { useTenant } from '@/hooks/useTenant';
@@ -82,7 +83,7 @@ export function useClientPortal() {
       const self = await resolveSelf({
         tenant,
         userId: user.id,
-        userEmail: user.email,
+        userEmail: realLoginEmail(user),
         userPersonId: user.person_id,
       });
       if (!self) return { self: null, shoots: [], requests: [], bookings: [] };

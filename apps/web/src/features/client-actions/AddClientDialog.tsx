@@ -12,7 +12,7 @@ import { friendlyError } from '@/lib/userError';
 import { PasteMessage, useFilledFromMessage } from '@/features/paste-message/PasteMessage';
 import type { MessageReading } from '@shared/messageReading';
 
-import { queryKeys } from '@/lib/queryKeys';
+import { refreshClientLists } from '@/lib/clientLists';
 /** The girl just added, for the step after Save (e.g. the free trial). */
 export interface AddedClient {
   personId: string;
@@ -93,8 +93,7 @@ export function AddClientDialog({
       };
       setAdded({ ...person, existingFamily: result.existingFamily });
       onAdded?.(person);
-      void queryClient.invalidateQueries({ queryKey: queryKeys.students() });
-      void queryClient.invalidateQueries({ queryKey: queryKeys.people() });
+      void refreshClientLists(queryClient);
     } catch (e) {
       setError(friendlyError(e, t, 'client_actions.add.failed'));
     } finally {

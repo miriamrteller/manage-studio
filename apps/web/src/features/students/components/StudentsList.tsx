@@ -58,6 +58,7 @@ import { ownListCsv, sortByOwnValue } from '@/features/own-columns/ownListRows';
 import { downloadCsv } from '@/features/finance-admin/lib/csvExport';
 import { datedCsvFilename } from '@/features/finance-admin/lib/financeAdminUtils';
 import { createColumnHelper } from '@tanstack/react-table';
+import { refreshClientLists } from '@/lib/clientLists';
 export function StudentsList() {
   const { t, i18n } = useTranslation();
   const { labels } = useEntityLabels();
@@ -586,7 +587,7 @@ export function StudentsList() {
           guardianName={enrolModalStudent.guardianName}
           onClose={() => setEnrolModalStudent(null)}
           onSuccess={() => {
-            void queryClient.invalidateQueries({ queryKey: queryKeys.students(tenant?.id) });
+            void refreshClientLists(queryClient);
           }}
         />
       )}
