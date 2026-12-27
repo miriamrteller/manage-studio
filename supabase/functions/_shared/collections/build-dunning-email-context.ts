@@ -13,6 +13,7 @@ import { standardEmailWords } from "../email-dist/leadShare.js";
 import { isReleaseIdFor } from "../email-dist/releases.js";
 import { studioDate } from "../email-dist/studioTime.js";
 import { isEarlyTenant } from "../ideas/flow.ts";
+import type { PayWayLine } from "../email-dist/payText.js";
 
 /** Places that count for "most have paid": holding a place, paid (active) or not yet. */
 const HOLDING_PLACE = ["active", "pending_payment"];
@@ -53,6 +54,8 @@ export type DunningKind = "renewal" | "enrolment_unpaid";
 /** Pay-at-the-studio tenant: the reminder carries these instructions instead of a pay link. */
 export interface OfflineDunningInput {
   instructions: string | null;
+  /** The ways the studio takes, listed before its own words (studioPayText). */
+  ways?: PayWayLine[];
   /** Day on which the unpaid place is released (ladder's last step). */
   cancelAfterDays: number;
 }
@@ -326,7 +329,7 @@ export async function buildDunningEmailContext(
       intro: copy.intro,
       ctaButton: copy.ctaButton,
       ...(input.offline
-        ? { offlinePayment: true, offlineInstructions: input.offline.instructions ?? "" }
+        ? { offlinePayment: true, offlineInstructions: input.offline.instructions ?? "", offlineWays: input.offline.ways ?? [] }
         : {}),
       ...(own ?? {}),
     },

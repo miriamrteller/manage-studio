@@ -5,7 +5,7 @@
  * built into /try/<id>/ by scripts/build-try.mjs when the site is deployed. They run
  * entirely in the visitor's browser: no database, no emails, no payments.
  *
- * Include with <script src="try.js" defer></script>. It adds a "See an example" button
+ * Include with <script src="/try.js" defer></script>. It adds a "See an example" button
  * ("לראות דוגמה"; not "Try it", which is too close to "Try it free", the real trial) to:
  *   - each edition tile on the home page (a.edition),
  *   - each field card on the "Choose your field" page (.skin-card),

@@ -47,7 +47,7 @@ export function sprite(names, attrs) {
 
 /** Icon names a page refers to, e.g. href="#i-camera" or href="icons.svg#i-camera". */
 export function usedIcons(html) {
-  return [...new Set([...html.matchAll(/href="(?:icons\.svg)?#i-([a-z0-9-]+)"/g)].map((m) => m[1]))].sort();
+  return [...new Set([...html.matchAll(/href=["'](?:\/?icons\.svg)?#i-([a-z0-9-]+)["']/g)].map((m) => m[1]))].sort();
 }
 
 export function buildIndex(html) {
