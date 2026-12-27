@@ -7490,6 +7490,7 @@
     "last_visit_hint": "It also goes to people you marked Inactive or Withdrawn, as long as they haven't enrolled or booked again since.",
     "for": "For",
     "for_all": "Everyone",
+    "for_cancelled": "{{name}} (cancelled)",
     "for_hint": "Or one class, service or package.",
     "kind_legend": "What kind of email?",
     "kind": {

@@ -2,6 +2,7 @@ import { useEffect, useState, useSyncExternalStore } from 'react';
 import { useTranslation } from 'react-i18next';
 import queryClient from '@/lib/query-client';
 import { currentView, demoClient, signInAs, type DemoView } from './demoClient';
+import { switchView } from './view';
 import { getOutbox, subscribeOutbox, type OutboxMessage } from './outbox';
 import { DEMO_CONTRACT_HOST, DEMO_GALLERY_HOST, DEMO_INVOICE_HOST } from './seed';
 import { closeContract, getContract, showContract, subscribeContract } from './contractView';
@@ -9,7 +10,7 @@ import { invoiceForPayment } from './extensions';
 import { demoGallery } from './images/manifest';
 import { getInvoice, subscribeInvoice, closeInvoice, showInvoice, type DemoInvoice } from './invoice';
 import { formatIls, signedContractView } from './functions';
-import { DEMO_HOME, DEMO_VIEWS } from './seed';
+import { DEMO_VIEWS } from './seed';
 import { hostedFormHash } from './hostedForm';
 import { vatSplitFromDocument } from '@shared/vat';
 import { noteOpened } from './embed';
@@ -93,11 +94,6 @@ function useInvoice(): DemoInvoice | null {
   return useSyncExternalStore(subscribeInvoice, getInvoice);
 }
 
-function switchView(view: DemoView) {
-  signInAs(view);
-  queryClient.clear();
-  window.location.hash = view === 'admin' ? DEMO_HOME.admin : DEMO_HOME.client;
-}
 
 export function DemoBar() {
   const { i18n } = useTranslation();
@@ -229,6 +225,7 @@ export function DemoBar() {
           <button
             type="button"
             className="demo-btn"
+            data-tour="demo-outbox"
             onClick={() => {
               setOutboxOpen((o) => !o);
               setSeen(outbox.length);
