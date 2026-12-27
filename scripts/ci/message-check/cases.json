@@ -1,0 +1,58 @@
+[
+  {
+    "name": "English, tidy (add a student)",
+    "login": "owner@ballet.test",
+    "form": "family",
+    "language": "en",
+    "text": "Hi! I'm Dana Stern, my daughter Noa is 7 and would love to join ballet on Sundays. My number is 050-123-4567, email dana.stern@example.com",
+    "expect": { "personName": "Dana", "childName": "Noa", "email": "dana.stern@example.com", "phone": "0501234567", "birthDate": null }
+  },
+  {
+    "name": "Hebrew, messy (add a student)",
+    "login": "owner@ballet.test",
+    "form": "family",
+    "language": "he",
+    "text": "היי מה נשמע 🙂 אני מאיה גולד, הבן שלי אורי נולד ב 3.4.2018 רוצה לנסות חוג.. 052 765 4321",
+    "expect": { "personName": "מאיה", "childName": "אורי", "birthDate": "2018-04-03", "phone": "0527654321", "email": null }
+  },
+  {
+    "name": "English, short (new adult)",
+    "login": "owner@ballet.test",
+    "form": "adult",
+    "language": "en",
+    "text": "tal here want to join 054-9988776",
+    "expect": { "personName": "tal", "phone": "0549988776", "email": null }
+  },
+  {
+    "name": "Hebrew, short (new adult)",
+    "login": "owner@ballet.test",
+    "form": "adult",
+    "language": "he",
+    "text": "שלום, קוראים לי רינה ואני רוצה להצטרף. המייל שלי rina@example.com",
+    "expect": { "personName": "רינה", "email": "rina@example.com", "phone": null }
+  },
+  {
+    "name": "English, messy (new project)",
+    "login": "owner@photo.test",
+    "form": "project",
+    "language": "en",
+    "text": "hey!! avi gold here. we want the {{package}} on 15/3 at 10:30, at the park in Haifa. budget ₪1,800, deposit 30%? avi.gold@example.com",
+    "expect": { "personName": "avi", "email": "avi.gold@example.com", "choiceId": "*", "startsAt": "2027-03-15T10:30", "location": "Haifa", "other": "*" }
+  },
+  {
+    "name": "Hebrew, no time (new project)",
+    "login": "owner@photo.test",
+    "form": "project",
+    "language": "he",
+    "text": "שלום, יוסי שטרן. מעוניין ב{{package}} ב-20 בינואר. טלפון 050-111-2233",
+    "expect": { "personName": "יוסי", "phone": "0501112233", "choiceId": "*", "startsAt": "2027-01-20" }
+  },
+  {
+    "name": "Nothing to read",
+    "login": "owner@ballet.test",
+    "form": "family",
+    "language": "en",
+    "text": "ok thanks 👍",
+    "expectNothing": true
+  }
+]
