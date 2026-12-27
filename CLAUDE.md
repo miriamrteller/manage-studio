@@ -24,6 +24,8 @@ OpalSwift (manage-studio): React app in `apps/web`, Supabase in `supabase/`, sha
 
 **Fix the root cause, not the symptom** (owner, 24 Dec 2026). Whenever a problem is found, find why it happened and fix that, so it can't come back another way. Don't patch around it. The one exception: for a **Critical** bug (scale below), a quick patch that stops the immediate harm may go in first. The full root-cause fix is then prepared straight away and follows it, and the patch PR says so.
 
+**Tell the studio** (owner, 27 Dec 2026). When a bug is confirmed for a studio that reported it or was affected, send it the bug notice, and the fix PR adds its issue number to `FIXED_BUGS` so "fixed" goes once it's live: `docs/deployment/BUG-EMAILS.md`.
+
 **Order, for every bug:** the fix with its own test, then green PR checks, then merge, then the full regression on `main` (manual CI run) straight after, then the prevention PR. Missing prevention never holds up a fix.
 
 **A fix is held only if it causes a new bug that is as bad as the old one, or worse.** A less serious new bug doesn't hold it: log it and fix it straight after. Compare the two on this scale:

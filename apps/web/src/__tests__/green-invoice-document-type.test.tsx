@@ -77,6 +77,17 @@ describe('Settings -> Tax documents', () => {
     expect(screen.queryByLabelText(LABEL)).toBeNull();
   });
 
+  it('the tick is kept behind Save on purpose, so it says "Not saved yet" once changed (bug classes-off-never-saved)', () => {
+    Object.assign(h.tenant, { payment_provider: 'offline', invoicing_provider: 'none' });
+    wrap(<InvoicingToggleForm />);
+    expect(screen.queryByText('common.saved_undo.not_saved')).toBeNull();
+    fireEvent.click(screen.getByLabelText('settings.invoicing_toggle.enabled_label'));
+    expect(screen.getByText('common.saved_undo.not_saved')).toBeTruthy();
+    expect(h.update).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByLabelText('settings.invoicing_toggle.enabled_label'));
+    expect(screen.queryByText('common.saved_undo.not_saved')).toBeNull();
+  });
+
   it('shows the saved choice; a business status that suggests otherwise is only a note, never a block', async () => {
     Object.assign(h.tenant, { payment_provider: 'offline', invoicing_provider: 'green_invoice' });
     h.row = { green_invoice_document_type: 320, legal_profile: { business_status: 'osek_patur' } };
