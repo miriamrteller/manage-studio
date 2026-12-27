@@ -3,6 +3,7 @@ import { applyEmailBrand } from "./email-brand.ts";
 import { languageOf, type Language } from "./email-dist/i18n/languages.js";
 import { copy } from "./email-dist/i18n/copy.js";
 import { wordingFor } from "./email-dist/i18n/email-wording.js";
+import type { PayWayLine } from "./email-dist/payText.js";
 
 export interface RenderPaymentReminderInput {
   language: Language;
@@ -18,10 +19,10 @@ export interface RenderPaymentReminderInput {
   intro?: string;
   ctaButton?: string;
   /**
-   * Pay-at-the-studio tenant: the pay button and link are replaced by the studio's
-   * own instructions (tenants.offline_payment_instructions).
+   * Pay-at-the-studio tenant: the pay button and link are replaced by how to pay the
+   * studio: its ways to pay, then its own words (studioPayText, packages/shared/src/payText.ts).
    */
-  offline?: { instructions: string | null };
+  offline?: { instructions: string | null; ways?: PayWayLine[] };
 }
 
 /** The "Make Payment" button block and the plain-text link box of the generated shell. */
@@ -46,19 +47,45 @@ function escapeHtml(value: string): string {
     .replace(/"/g, "&quot;");
 }
 
-/** Escaped, line breaks kept, so a studio can list bank details on separate lines. */
+const escapedLines = (text: string) => escapeHtml(text).replace(/\r?\n/g, "<br/>");
+
+/**
+ * How to pay the studio, in place of the Pay button: each way it takes (with its own
+ * details), then the studio's own words. Escaped, line breaks kept, so a studio can list
+ * bank details on separate lines. Each text appears once (studioPayText removes repeats).
+ */
 export function renderOfflineInstructionsBlock(
   lang: Language,
   instructions: string | null,
   accentColor: string,
+  ways: PayWayLine[] = [],
 ): string {
-  const text = instructions?.trim() ? instructions.trim() : copy(lang, "payment_reminder.offline_fallback");
-  const body = escapeHtml(text).replace(/\r?\n/g, "<br/>");
+  const own = instructions?.trim() || null;
+  const p = (html: string, last = false) =>
+    `<p style="font-size:14px;line-height:1.6;margin:${last ? "0" : "0 0 8px 0"}">${html}</p>`;
+  const heading = (text: string) =>
+    `<p style="font-size:14px;line-height:24px;margin:0 0 10px 0;font-weight:600">${text}</p>`;
+  let body = "";
+  if (ways.length) {
+    body += ways
+      .map((w, i) =>
+        p(
+          `<strong>${copy(lang, `payment_reminder.way_${w.method}`)}</strong>` +
+            (w.text ? `<br/>${escapedLines(w.text)}` : ""),
+          i === ways.length - 1 && !own,
+        )
+      )
+      .join("");
+    if (own) body += `<div style="margin-top:14px">${heading(copy(lang, "payment_reminder.own_words"))}${p(escapedLines(own), true)}</div>`;
+  } else {
+    body = p(escapedLines(own ?? copy(lang, "payment_reminder.offline_fallback")), true);
+  }
   return (
     `<div style="background-color:#f0f9ff;padding:20px;border-radius:8px;margin-bottom:25px;` +
     `border-inline-start:4px solid ${escapeHtml(accentColor)}">` +
-    `<p style="font-size:14px;line-height:24px;margin:0 0 10px 0;font-weight:600">${copy(lang, "payment_reminder.offline_heading")}</p>` +
-    `<p style="font-size:14px;line-height:1.6;margin:0">${body}</p></div>`
+    heading(copy(lang, "payment_reminder.offline_heading")) +
+    body +
+    `</div>`
   );
 }
 
@@ -81,7 +108,7 @@ export function renderPaymentReminderHtml(input: RenderPaymentReminderInput): st
 
   if (input.offline) {
     return html
-      .replace(PAY_BUTTON_BLOCK, renderOfflineInstructionsBlock(lang, input.offline.instructions, input.accentColor))
+      .replace(PAY_BUTTON_BLOCK, renderOfflineInstructionsBlock(lang, input.offline.instructions, input.accentColor, input.offline.ways))
       .replace(PAY_LINK_BOX, "")
       .replace(new RegExp(`<p[^>]*>${escapeRegExp(wording.loginHint)}</p>`), "");
   }
