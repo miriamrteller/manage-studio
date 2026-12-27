@@ -189,6 +189,9 @@ function ReceiptSettingsSection() {
               </div>
             )}
 
+            {loaded.data?.keepsCopies && (
+              <p className="text-sm text-muted-foreground mt-3">{k('keeps_copies')}</p>
+            )}
             <label className="flex items-center gap-2 text-sm mt-3">
               <input type="checkbox" checked={form.copyToStudio} onChange={(e) => set('copyToStudio', e.target.checked)} />
               {k('copy')}
@@ -247,7 +250,7 @@ function fieldClass(highlight: boolean): string {
 
 function Card({ title, children }: { title: string; children: React.ReactNode }) {
   return (
-    <div className="rounded-2xl border border-[var(--border-hairline)] bg-surface p-4">
+    <div className="rounded-2xl border border-[var(--border-hairline)] bg-card p-4">
       <h3 className="text-base font-semibold mb-1">{title}</h3>
       {children}
     </div>

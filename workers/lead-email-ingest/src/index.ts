@@ -26,6 +26,10 @@
  * studio's inbox and saves the screenshot. Unlike lead mail, a payment email that can't be
  * handled is never dropped: see paymentEmail(). Rules: packages/shared/src/emailReplies.ts.
  *
+ * Receipt copies (owner, 26 Dec 2026): receipts-<token>@ is a studio's private address for
+ * Takbull's copy of every receipt. Same route and key: client-pay-direct saves the PDF on its
+ * payment (packages/shared/src/receiptCopies.ts).
+ *
  * Config: CRM_INGEST_URL var, CRM_INGEST_SECRET secret, FORWARD_UNROUTED_TO secret
  * (the owner's inbox; kept out of the public code). See README.md.
  */

@@ -224,12 +224,27 @@ describe('the payment notice', () => {
     expect(rpc).not.toHaveBeenCalled();
   });
 
-  it('marks a declined charge failed', async () => {
+  // Bug (26 Dec 2026, takbull-declined-try-then-paid): on live the first try on the "Pay" page was
+  // declined (status 4) and the second went through; the second must always count.
+  it('takbull-declined-try-then-paid: a declined try on the Pay page leaves it open, and the next try pays it', async () => {
     const { client, api, row, ipn } = await started();
-    api.transactions.get(ipn.transactionInternalNumber)!.status = 2;
-    const r = await processPlatformBillingIpn(client as never, ipn, { api });
-    expect(r.status).toBe('failed');
-    expect(row.status).toBe('failed');
+    const tx = api.transactions.get(ipn.transactionInternalNumber)!;
+    tx.status = 2;
+    const declined = await processPlatformBillingIpn(client as never, ipn, { api });
+    expect(declined.status).toBe('declined_try');
+    expect(row.status).toBe('pending');
+    tx.status = 1;
+    const paid = await processPlatformBillingIpn(client as never, ipn, { api });
+    expect(paid.status).toBe('succeeded');
+    expect(row.status).toBe('succeeded');
+  });
+
+  it('takbull-declined-try-then-paid: a Pay page payment already marked failed is still paid by a confirmed try', async () => {
+    const { client, api, row, ipn } = await started();
+    row.status = 'failed';
+    const paid = await processPlatformBillingIpn(client as never, ipn, { api });
+    expect(paid.status).toBe('succeeded');
+    expect(row.status).toBe('succeeded');
   });
 
   it('ignores a notice for an order that is not OpalSwift\'s', async () => {

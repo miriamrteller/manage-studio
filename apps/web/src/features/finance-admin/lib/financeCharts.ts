@@ -121,3 +121,26 @@ export function summariseVatPeriod(
   }
   return s;
 }
+
+/** The smallest top of a money axis, in major units (e.g. ₪1,000), so an empty or tiny chart still reads as money. */
+export const MIN_MONEY_AXIS_MAJOR = 1000;
+
+/**
+ * Round ticks for a money axis (major units), always including 0.
+ * The chart library's own scale fits the data, so with no payments it showed ₪0–₪4 and
+ * with small totals it showed fractions that rounded into repeated labels. This picks a
+ * "nice" step (1, 2, 2.5 or 5 × a power of ten, never below 1) over at least
+ * 0…MIN_MONEY_AXIS_MAJOR, and reaches below zero only when a month's refunds exceed its income.
+ */
+export function moneyAxisTicks(values: number[], targetTicks = 4, minTop = MIN_MONEY_AXIS_MAJOR): number[] {
+  const finite = values.filter((v) => Number.isFinite(v));
+  const top = Math.max(minTop, ...finite);
+  const bottom = Math.min(0, ...finite);
+  const rough = (top - bottom) / targetTicks;
+  const power = 10 ** Math.floor(Math.log10(rough));
+  const step = Math.max(1, ([1, 2, 2.5, 5, 10].map((f) => f * power).find((s) => s >= rough) ?? 10 * power));
+  const first = Math.floor(bottom / step);
+  const ticks: number[] = [];
+  for (let i = first; ticks.length === 0 || ticks[ticks.length - 1] < top; i += 1) ticks.push(i * step);
+  return ticks;
+}

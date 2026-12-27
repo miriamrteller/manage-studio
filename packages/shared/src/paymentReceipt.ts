@@ -57,6 +57,8 @@ export interface ReceiptPaymentFacts {
   external_document_id: string | null;
   external_document_number: string | null;
   invoice_url: string | null;
+  /** Our own stored copy of the receipt (legal-documents bucket), when we have one. */
+  document_pdf_path?: string | null;
   document_sent_at?: string | null;
   document_sent_via?: string | null;
   document_queue?: ReceiptQueueRow[] | null;
@@ -77,6 +79,8 @@ export type ReceiptBox =
       state: 'made';
       number: string | null;
       url: string | null;
+      /** We hold the receipt's file or a link to it: Open receipt can open it. */
+      canOpen: boolean;
       sentAt: string | null;
       sentVia: ReceiptSentVia | null;
     };
@@ -97,6 +101,7 @@ export function receiptBox(
       state: 'made',
       number: payment.external_document_number ?? null,
       url: payment.invoice_url ?? null,
+      canOpen: Boolean(payment.document_pdf_path || payment.invoice_url),
       sentAt: payment.document_sent_at ?? null,
       sentVia: via === 'email' || via === 'whatsapp' ? via : null,
     };

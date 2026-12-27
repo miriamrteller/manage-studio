@@ -6,6 +6,7 @@ import {
   openReceiptLink,
   PaymentReceiptRequestSchema,
 } from "../_shared/payments/payment-receipt.ts";
+import { receiptFileLinks } from "../_shared/payments/receipt-copy.ts";
 
 /**
  * The receipt box on every payment (owner, 24 Dec 2026), folded into this function because the
@@ -16,6 +17,8 @@ import {
  *   { action: "whatsapp", payment_id }         the key for the WhatsApp link
  *   { action: "resolve_unsure", payment_id, found }
  *   { action: "open", token }                  public: where the WhatsApp link's receipt is
+ *   { action: "file", payment_id }             Open receipt: a short-lived link to its file
+ *   { action: "files", payment_ids }           Receipts for your accountant: links to every file
  *
  * Everything but "open" needs a signed-in studio admin, and only reaches that studio's payments.
  */
@@ -45,9 +48,17 @@ Deno.serve(withMonitoring("admin-resend-document", async (req) => {
     return jsonResponse({ error: "tenant_admin role required" }, 403);
   }
 
+  const tenantId = profile.tenant_id as string;
+  if (parsed.data.action === "file" || parsed.data.action === "files") {
+    const ids = parsed.data.action === "file" ? [parsed.data.payment_id] : parsed.data.payment_ids;
+    const links = await receiptFileLinks(service, tenantId, ids);
+    if (parsed.data.action === "files") return jsonResponse({ ok: true, files: links });
+    return links[0] ? jsonResponse({ ok: true, url: links[0].url }) : jsonResponse({ ok: false, reason: "no_file" }, 404);
+  }
+
   const result = await handleStudioReceiptAction(
     service,
-    { tenantId: profile.tenant_id as string, actorId: auth.user.id },
+    { tenantId, actorId: auth.user.id },
     parsed.data,
   );
   return jsonResponse(result, result.ok ? 200 : result.reason === "not_found" ? 404 : 409);
