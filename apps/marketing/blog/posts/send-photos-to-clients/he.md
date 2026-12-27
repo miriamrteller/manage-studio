@@ -3,7 +3,7 @@ title: "איך שולחים תמונות ללקוחות בלי לאבד איכו
 description: "וואטסאפ מקטין תמונות, ותיקייה עם 400 קבצים מבלבלת. ארבע דרכים למסור תמונות, מה כל אחת עושה לאיכות, והודעה להעתקה."
 coverAlt: מסגרת תמונה גדולה שמחוברת בקווים מקווקווים לטלפון, לתיקייה ולגלריה
 author: yoni
-publish: 2026-12-29 16:00
+publish: 2026-12-29 08:00
 related: photography-quote-template, photographer-deposits-and-receipts, from-spreadsheets-to-one-system
 ---
 

@@ -3,7 +3,7 @@ title: "איך ממלאים חוג: מאיפה מגיעות משפחות חדש�
 description: "הקבוצה חצי ריקה? מתחילים מההורים שכבר אצלכם, משקיעים בשיעור הניסיון, ובודקים אם החוג יכול להופיע בגוגל מפות. תוכנית לארבעה שבועות."
 coverAlt: שורת ווים מצוירת ברכות, על חלקם תלויים תיקים קטנים ואחד עדיין ריק ומחכה
 author: ruth
-publish: 2026-12-29 20:00
+publish: 2026-12-29 12:00
 related: how-to-start-a-chug, payment-reminder-messages, running-a-ballet-studio-on-opalswift
 ---
 
