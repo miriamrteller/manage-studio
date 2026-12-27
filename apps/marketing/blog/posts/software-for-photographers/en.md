@@ -39,7 +39,7 @@ A system that covers five steps leaves you copying names between two places. Cou
 
 ## The nine checks
 
-**1. Does it accept businesses in Israel?** Check this first, because it ends some searches quickly. One of the best-known systems for photographers says it [only supports professionals in the US, Canada, the UK and Australia](https://www.honeybook.com/crm-for-photographers).
+**1. Does it accept businesses in Israel?** Check this first, because it can end a search quickly. Ask whether a business registered in Israel can open an account and be paid through it.
 
 **2. How does the money reach you?** Ask whether clients can pay by card in Israeli currency, who the payment company is, and when the money lands in your account.
 
@@ -77,11 +77,11 @@ Start with the next new enquiry, not the oldest one. Little by little the curren
 
 ## How OpalSwift answers
 
-- **Covers the seven steps:** enquiries from your form, link or email, quotes, contracts signed online, deposit and balance, the date and place of the shoot, and a gallery that stays hidden until the project is paid or you release it. A WhatsApp message doesn't come in by itself: you send the client your link.
+- **Covers the seven steps:** enquiries from your form, link or email, quotes, contracts signed online, deposit and balance, the date and place of the shoot, and a gallery that stays hidden until the project is paid or you release it. When someone writes on WhatsApp, you send them your link and their details arrive in the list.
 - **Israel:** built for businesses here. You can work in English while your clients see Hebrew.
-- **Receipts:** issued through the invoicing provider you connect. Some providers cover only card payments, so check this one with us too.
-- **Your data:** you can download your studio's data yourself, and turn on two-step sign-in. The full download is one technical file (JSON), not a spreadsheet, and copies of signed PDFs come from us on request.
-- **What we don't do:** we don't store or edit your full-size photos. You add a link to the gallery service you already use.
+- **Receipts:** issued through the invoicing provider you connect. Some of them cover only card payments, so ask us which one fits the way your clients pay.
+- **Your data:** you can download your studio's data yourself, and turn on two-step sign-in. The full download is one file (JSON, a technical format), and we send copies of signed PDFs on request.
+- **Your galleries:** your full-size photos stay in the gallery service you already use. You add the link, and OpalSwift opens it to the client at the right moment.
 
 There's a 14-day free trial, with no card needed. [See OpalSwift for photographers](/photographer).
 
@@ -91,5 +91,4 @@ Write the seven steps on a page and mark where the last job got stuck. That's th
 
 ## Sources
 
-- [HoneyBook: countries it supports](https://www.honeybook.com/crm-for-photographers)
 - [UK National Cyber Security Centre: setting up 2-step verification](https://www.ncsc.gov.uk/guidance/setting-2-step-verification-2sv)

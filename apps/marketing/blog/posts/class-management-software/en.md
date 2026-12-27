@@ -57,14 +57,14 @@ Don't watch a video of these moments. Do them, with your own hands, in the trial
 
 Write the answers in the notebook, in the same order for each system. The differences show by themselves.
 
-## Signs that it isn't the right one
+## Signs that you've found the right one
 
-- It was made for a gym, and every child is called a "member".
-- The Hebrew looks as if it was added on the last day.
-- You need a course before you can add one class.
-- The price is "talk to us", and the person who talks to you doesn't know what a chug is.
+- It was made for classes: a child is a child, with a parent, a group and a season.
+- The Hebrew and the English both read as if someone cared about them.
+- You added your first class without a course.
+- You can see the price, and the person who answers you knows what a chug is.
 
-And one sign that's easy to miss: you feel a little foolish while using it. That isn't about you. A tool for the end of a long day should be kind to someone who is tired.
+And one sign that's easy to miss: you feel calm while using it. A tool for the end of a long day should be kind to someone who is tired.
 
 ## And if you have eleven children in one group?
 
@@ -74,9 +74,9 @@ You'll know. The tea goes cold twice.
 
 ## The same evening, with OpalSwift
 
-You send one sign-up link. Parents choose the class, fill in the child's details, sign the forms, and pay online or see how to pay at the studio, in Hebrew or in English. Brothers and sisters stay together in one family. You see who has signed and who has paid, you can write to one class or to everyone, and you can download your studio's data yourself, as one file. Receipts go out through the invoicing provider you connect. Some providers cover only card payments, so ask us about cash too. Charging a card every month works with some card companies and not others, so ask us about yours.
+You send one sign-up link. Parents choose the class, fill in the child's details, sign the forms, and pay online or see how to pay at the studio, in Hebrew or in English. Brothers and sisters stay together in one family. You see who has signed and who has paid, you can write to one class or to everyone, and you can download your studio's data yourself, as one file. Receipts go out through the invoicing provider you connect. Cash receipts and automatic monthly card charges depend on the companies you connect, so tell us how your parents pay and we'll help you choose.
 
-It may not be right for you. If you run a gym with turnstiles, or need an app for daily workouts, there are better homes for you.
+It was made for small studios and chugim, for the teacher who is also the office.
 
 You can try it free for 14 days, without a card. [See how it works for classes](/classes).
 
