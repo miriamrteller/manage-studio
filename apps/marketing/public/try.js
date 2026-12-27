@@ -5,7 +5,8 @@
  * built into /try/<id>/ by scripts/build-try.mjs when the site is deployed. They run
  * entirely in the visitor's browser: no database, no emails, no payments.
  *
- * Include with <script src="try.js" defer></script>. It adds a "Try it" button to:
+ * Include with <script src="try.js" defer></script>. It adds a "See an example" button
+ * ("לראות דוגמה"; not "Try it", which is too close to "Try it free", the real trial) to:
  *   - each edition tile on the home page (a.edition),
  *   - each field card on the "Choose your field" page (.skin-card),
  *   - the hero buttons of an edition page (.hero-cta).
@@ -92,13 +93,13 @@
 
   var COPY = {
     en: {
-      tryIt: 'Try it', tryAria: 'Try an example studio:', label: 'Example studio. Made-up data. Nothing is sent or charged.',
+      tryIt: 'See an example', tryAria: 'See an example studio:', label: 'Example studio. Made-up data. Nothing is sent or charged.',
       tryThis: 'Try this', again: 'Start again', close: 'Close', join: 'Join the beta',
       joinNote: 'Opens the beta form.', opening: 'Opening the example studio…', back: 'Back to the studio',
       done: 'Done', frame: 'Example studio'
     },
     he: {
-      tryIt: 'לנסות', tryAria: 'לנסות סטודיו לדוגמה:', label: 'סטודיו לדוגמה. נתונים מומצאים. שום דבר לא נשלח ולא מחויב.',
+      tryIt: 'לראות דוגמה', tryAria: 'לראות סטודיו לדוגמה:', label: 'סטודיו לדוגמה. נתונים מומצאים. שום דבר לא נשלח ולא מחויב.',
       tryThis: 'נסו את זה', again: 'להתחיל מחדש', close: 'סגירה', join: 'הצטרפו לבטא',
       joinNote: 'פותח את טופס הבטא.', opening: 'פותחים את הסטודיו לדוגמה…', back: 'חזרה לסטודיו',
       done: 'בוצע', frame: 'סטודיו לדוגמה'

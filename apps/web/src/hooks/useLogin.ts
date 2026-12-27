@@ -14,7 +14,7 @@ import { retryOnNetworkError } from '@/lib/networkError';
 import { emailCooldownRemaining, rateLimitWaitSeconds, startEmailCooldown } from '@/lib/emailSendCooldown';
 import { buildAuthCallbackRedirect } from '@/lib/authRedirect';
 import { sendPasswordReset } from '@/features/auth/lib/passwordReset';
-import { sendLoginEmailOtp, verifyLoginEmailOtp } from '@/lib/loginEmailOtp';
+import { sendLoginEmailOtp, sendLoginEmailWithoutCheck, verifyLoginEmailOtp } from '@/lib/loginEmailOtp';
 import { useCaptcha, type Captcha } from '@/components/captcha/useCaptcha';
 import { loginOtpOptions } from '@/lib/loginOtpOptions';
 import { isPlatformAppHost } from '@/lib/resolveTenantSubdomain';
@@ -175,8 +175,11 @@ export function useLogin(
       if (otpOptions.data.subdomain) await prepareClientLogin(otpOptions.data.subdomain, parsed.email);
 
       const captchaToken = captcha.authOptions().captchaToken;
+      // The check can't load on this network: our server sends the same email.
       const { error } = await retryOnNetworkError(() =>
-        sendLoginEmailOtp(parsed.email, otpOptions, buildAuthCallbackRedirect('code'), captchaToken),
+        !captchaToken && captcha.unavailable
+          ? sendLoginEmailWithoutCheck(parsed.email, otpOptions, buildAuthCallbackRedirect('code'))
+          : sendLoginEmailOtp(parsed.email, otpOptions, buildAuthCallbackRedirect('code'), captchaToken),
       );
       captcha.reset();
 
@@ -297,8 +300,11 @@ export function useLogin(
         if (otpOptions.data.subdomain) await prepareClientLogin(otpOptions.data.subdomain, magicLinkData.email);
 
         const captchaOptions = captcha.authOptions();
+        const withoutCheck = !captchaOptions.captchaToken && captcha.unavailable;
         const { error } = await retryOnNetworkError(() =>
-          supabase.auth.signInWithOtp({
+          withoutCheck
+            ? sendLoginEmailWithoutCheck(magicLinkData.email, otpOptions, buildAuthCallbackRedirect('magic_link'))
+            : supabase.auth.signInWithOtp({
             email: magicLinkData.email,
             options: {
               shouldCreateUser: otpOptions.shouldCreateUser,

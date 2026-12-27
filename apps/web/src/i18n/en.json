@@ -768,6 +768,10 @@
       "enter_code": "Enter the code",
       "forgot_password": "Forgot password?",
       "forgot_needs_email": "Type your email above, then press \"Forgot password?\" again.",
+      "check_unavailable_password": "The security check can't load on this connection, so we can't check a password here. We'll email you a sign-in code instead.",
+      "check_unavailable_email": "The security check can't load on this connection. That's fine: we'll still email it to you.",
+      "email_me_code": "Email me a sign-in code",
+      "code_needs_email": "Type your email above first.",
       "reset_sent": "If there is an account for {{email}}, we've emailed it a link to set a new password. Signing in with an emailed link or code still works.",
       "reset_error": "We could not send the email. Try again in a minute, or sign in with an emailed link."
     },

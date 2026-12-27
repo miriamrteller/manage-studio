@@ -1,5 +1,15 @@
 import { describe, expect, it } from 'vitest';
 import { exampleAnswer } from './assistant';
+import { buildSeed as photographerSeed } from './seed';
+import { buildSeed as balletSeed } from './ballet/seed';
+import { buildSeed as appointmentsSeed } from './appointments/seed';
+
+/** Every example studio on the website, with its kind of business from its own data. */
+const EXAMPLE_STUDIOS = [
+  ['photographer', photographerSeed],
+  ['dance', balletSeed],
+  ['appointments', appointmentsSeed],
+].map(([name, seed]) => [name as string, String((seed as () => Record<string, Array<Record<string, unknown>>>)().tenants[0].skin)] as const);
 
 const opts = (over: Partial<Parameters<typeof exampleAnswer>[1]> = {}) => ({
   studioData: true,
@@ -21,10 +31,10 @@ describe('Ask OpalSwift example answers (no AI)', () => {
     expect(exampleAnswer('מה מצב התשלומים של [person 1]?', opts({ language: 'he' })).lookup?.kind).toBe('person_money');
   });
 
-  it("asks nothing about records while the studio can't ask about them", () => {
-    const r = exampleAnswer('Who still owes me money?', opts({ studioData: false }));
-    expect(r.lookup).toBeNull();
-    expect(r.answer).not.toContain('owes');
+  it("asks about one client only once the app swaps names, but always answers who owes and money in", () => {
+    expect(exampleAnswer('Has [person 1] paid?', opts({ studioData: false })).lookup).toBeNull();
+    expect(exampleAnswer('Who still owes me money?', opts({ studioData: false })).lookup?.kind).toBe('who_owes');
+    expect(exampleAnswer('How much came in this month?', opts({ studioData: false })).lookup?.kind).toBe('income');
   });
 
   it("opens the help guide for the studio's kind of business", () => {
@@ -34,19 +44,20 @@ describe('Ask OpalSwift example answers (no AI)', () => {
     expect(exampleAnswer('איך שולחים גלריה?', opts({ language: 'he', vertical: 'photographer' })).showMe).toBe('send_gallery');
   });
 
-  it('offers the questions it knows for anything else, and every one of them is answered', () => {
+  // Bug (27 Dec 2026): the beauty example said "Try one of these:" with nothing under it. It has no
+  // help guides and, before 1 Jan, no questions about records, and the test only covered the
+  // dance and photographer studios. Now every example studio is checked, from its own seed.
+  it.each(EXAMPLE_STUDIOS)('%s: anything else lists questions to press, and every one is answered', (_name, vertical) => {
     for (const language of ['en', 'he']) {
-      for (const vertical of ['dance-studio', 'photographer']) {
-        const r = exampleAnswer('What is the weather tomorrow?', opts({ language, vertical }));
+      for (const studioData of [true, false]) {
+        const r = exampleAnswer('What is the weather tomorrow?', opts({ language, vertical, studioData }));
         expect(r.lookup).toBeNull();
-        expect(r.guideIds).toEqual([]);
-        const [intro, ...examples] = r.answer.split('\n');
-        expect(intro).toMatch(language === 'he' ? /הדוגמה הזו מכירה רק כמה שאלות/ : /^This example only knows a few questions\. Try one of these:/);
-        expect(examples.length).toBeGreaterThanOrEqual(5);
-        for (const e of examples) {
+        expect(r.answer).toMatch(language === 'he' ? /הדוגמה הזו מכירה רק כמה שאלות/ : /^This example only knows a few questions\. Try one of these:$/);
+        expect(r.suggestions?.length ?? 0, `${vertical} ${language} studioData=${studioData}`).toBeGreaterThanOrEqual(2);
+        for (const s of r.suggestions ?? []) {
           // The app swaps a recognised name for "[person N]" before asking.
-          const q = e.replace(/^• /, '').replace('Shira Cohen', '[person 1]').replace('Yael Cohen', '[person 2]');
-          const a = exampleAnswer(q, opts({ language, vertical }));
+          const q = studioData ? s.replace('Shira Cohen', '[person 1]').replace('Yael Cohen', '[person 2]') : s;
+          const a = exampleAnswer(q, opts({ language, vertical, studioData }));
           expect(a.lookup ?? (a.guideIds.length ? a.guideIds : null), q).not.toBeNull();
         }
       }
