@@ -65,8 +65,9 @@ export function AreaTabs() {
     <nav
       aria-label={t('nav.area_tabs', { area: entryLabel(entry) })}
       // On a phone the tabs wrap onto a second line, so every tab's whole name shows (owner,
-      // 26 Dec 2026); a wide screen keeps one row.
-      className="flex flex-wrap gap-x-1 border-b border-border md:flex-nowrap md:overflow-x-auto"
+      // 26 Dec 2026); a wide screen keeps one row, scrolling only sideways. overflow-x on its own
+      // makes the row scroll up and down too, and Windows then draws a small up/down scrollbar.
+      className="flex flex-wrap gap-x-1 border-b border-border md:flex-nowrap md:overflow-x-auto md:overflow-y-hidden"
     >
       {entry.items.map((item) => {
         const active = !ownHintKey && item.path === activePath;
@@ -76,7 +77,7 @@ export function AreaTabs() {
             to={item.path}
             aria-current={active ? 'page' : undefined}
             className={cn(
-              '-mb-px shrink-0 whitespace-nowrap border-b-2 px-3 py-2 text-sm font-medium focus-visible:outline-2 outline-offset-2 md:px-4',
+              'shrink-0 whitespace-nowrap border-b-2 px-3 py-2 text-sm font-medium focus-visible:outline-2 outline-offset-2 md:px-4',
               active
                 ? 'border-primary text-primary'
                 : 'border-transparent text-muted-foreground hover:text-foreground',
