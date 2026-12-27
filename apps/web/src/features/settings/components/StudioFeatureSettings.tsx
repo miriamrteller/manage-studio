@@ -7,7 +7,10 @@ import { EarlyFeaturesSetting } from '@/features/whats-new/EarlyFeaturesSetting'
 import { AskAboutStudioSetting } from '@/features/assistant/AskAboutStudioSetting';
 
 import { queryKeys } from '@/lib/queryKeys';
-import { FEATURES, type FeatureKey } from '@shared/index';
+import { EXISTING_STUDIO_PROFILE, FEATURES, type FeatureKey } from '@shared/index';
+import { useSavedUndo } from '@/components/ui/saved-undo';
+import { profileOf, workModesOf, type WorkModes } from '../lib/workModes';
+import { useSaveBusinessProfile } from '../lib/useSaveBusinessProfile';
 export interface StudioFeature {
   feature_key: string;
   description: string;
@@ -55,6 +58,17 @@ export function groupStudioFeatures(features: StudioFeature[]): [string, StudioF
   return groups;
 }
 
+/**
+ * The group whose heading is a whole area of "How you work" (owner, 27 Dec 2026: a studio
+ * switched off everything under "Classes" here and Classes stayed in the menu). Such a group
+ * starts with the switch for the whole area: the same setting as Settings > How you work,
+ * saved the same way, never a copy. Its smaller switches show only while the area is on.
+ */
+export const AREA_OF_SET: Partial<Record<string, 'classes' | 'projects'>> = {
+  classes: 'classes',
+  projects: 'projects',
+};
+
 export const STUDIO_FEATURES_QUERY = 'studio-features';
 
 /**
@@ -94,6 +108,23 @@ export function StudioFeatureSettings() {
     },
   });
 
+  const saveArea = useSaveBusinessProfile();
+  const savedUndo = useSavedUndo();
+  const profile = tenant ? (tenant.profile ?? EXISTING_STUDIO_PROFILE) : EXISTING_STUDIO_PROFILE;
+  const modes = workModesOf(profile);
+  const setArea = (area: keyof WorkModes, on: boolean) => {
+    const before = profile;
+    saveArea.mutate(
+      { profile: profileOf({ ...modes, [area]: on }) },
+      { onSuccess: () => savedUndo.show(() => saveArea.mutateAsync({ profile: before })) },
+    );
+  };
+  const setFeature = (featureKey: string, on: boolean) =>
+    toggle.mutate(
+      { featureKey, on },
+      { onSuccess: () => savedUndo.show(() => toggle.mutateAsync({ featureKey, on: !on })) },
+    );
+
   if (!tenant) return null;
   const groups = groupStudioFeatures(features.data ?? []);
 
@@ -115,7 +146,7 @@ export function StudioFeatureSettings() {
           {t('settings.features.load_failed')}
         </p>
       )}
-      {toggle.isError && (
+      {(toggle.isError || saveArea.isError) && (
         <p role="alert" className="text-sm text-destructive">
           {t('settings.features.save_failed')}
         </p>
@@ -124,38 +155,67 @@ export function StudioFeatureSettings() {
         <p className="text-sm text-muted-foreground">{t('settings.features.none')}</p>
       )}
 
-      {groups.map(([set, items]) => (
-        <fieldset key={set} className="space-y-2">
-          <legend className="text-sm font-medium">{t(`settings.features.sets.${set}`, { defaultValue: set })}</legend>
-          <ul className="space-y-2">
-            {items.map((feature) => {
-              const inputId = `${id}-${feature.feature_key.replace(/[^a-zA-Z0-9]/g, '-')}`;
-              return (
-                <li key={feature.feature_key} className="flex items-start gap-2 text-sm">
+      {groups.map(([set, items]) => {
+        const area = AREA_OF_SET[set];
+        const areaOn = area ? modes[area] : true;
+        const areaId = `${id}-area-${set}`;
+        return (
+          <fieldset key={set} className="space-y-2">
+            <legend className="text-sm font-medium">{t(`settings.features.sets.${set}`, { defaultValue: set })}</legend>
+            <ul className="space-y-2">
+              {area && (
+                <li className="flex items-start gap-2 text-sm">
                   <input
                     className="mt-1"
-                    aria-describedby={`${inputId}-what`}
-                    id={inputId}
+                    aria-describedby={`${areaId}-what`}
+                    id={areaId}
                     type="checkbox"
                     role="switch"
-                    checked={feature.is_on}
-                    disabled={toggle.isPending}
-                    onChange={(e) => toggle.mutate({ featureKey: feature.feature_key, on: e.target.checked })}
+                    checked={areaOn}
+                    disabled={saveArea.isPending}
+                    onChange={(e) => setArea(area, e.target.checked)}
                   />
                   <div>
-                    <label htmlFor={inputId} className="font-medium">
-                      {t(featureLabelKey(feature.feature_key), { defaultValue: feature.description })}
+                    <label htmlFor={areaId} className="font-medium">
+                      {t(`settings.features.area.${area}`)}
                     </label>
-                    <p id={`${inputId}-what`} className="text-muted-foreground">
-                      {t(featureWhatKey(feature.feature_key))}
+                    <p id={`${areaId}-what`} className="text-muted-foreground">
+                      {t(`settings.features.area.${area}_what`)}
                     </p>
                   </div>
                 </li>
-              );
-            })}
-          </ul>
-        </fieldset>
-      ))}
+              )}
+              {areaOn &&
+                items.map((feature) => {
+                  const inputId = `${id}-${feature.feature_key.replace(/[^a-zA-Z0-9]/g, '-')}`;
+                  return (
+                    <li key={feature.feature_key} className={`flex items-start gap-2 text-sm ${area ? 'ms-6' : ''}`}>
+                      <input
+                        className="mt-1"
+                        aria-describedby={`${inputId}-what`}
+                        id={inputId}
+                        type="checkbox"
+                        role="switch"
+                        checked={feature.is_on}
+                        disabled={toggle.isPending}
+                        onChange={(e) => setFeature(feature.feature_key, e.target.checked)}
+                      />
+                      <div>
+                        <label htmlFor={inputId} className="font-medium">
+                          {t(featureLabelKey(feature.feature_key), { defaultValue: feature.description })}
+                        </label>
+                        <p id={`${inputId}-what`} className="text-muted-foreground">
+                          {t(featureWhatKey(feature.feature_key))}
+                        </p>
+                      </div>
+                    </li>
+                  );
+                })}
+            </ul>
+          </fieldset>
+        );
+      })}
+      {savedUndo.node}
     </section>
   );
 }

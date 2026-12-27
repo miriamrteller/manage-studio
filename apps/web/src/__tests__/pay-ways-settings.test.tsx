@@ -85,7 +85,7 @@ describe('How clients can pay you (every studio)', () => {
     expect(screen.queryByRole('switch', { name: 'Card in the photo shop' })).toBeNull();
   });
 
-  it('Bit on: the number starts from the business phone and the preview shows it', () => {
+  it('Bit on: the number starts from the business phone and the preview shows it', async () => {
     renderInApp(<PayWaysSetting />, { path: '/admin/settings' });
     fireEvent.click(screen.getByRole('switch', { name: 'Bit' }));
     expect((screen.getByLabelText('Your Bit phone number') as HTMLInputElement).value).toBe('000-000-0000');
@@ -93,7 +93,22 @@ describe('How clients can pay you (every studio)', () => {
     expect(preview().getByText('Pay by Bit')).toBeTruthy();
     expect(preview().getByText('Bit to 000-000-0000')).toBeTruthy();
     expect(preview().getByText(/asked for a screenshot/)).toBeTruthy();
-    expect(screen.getByText('Changes not saved yet.')).toBeTruthy();
+    // The switch saves at once (owner, 27 Dec 2026), with the prefilled number.
+    await waitFor(() => expect(state.saveWays).toHaveBeenCalledTimes(1));
+    expect(state.saveWays.mock.calls[0][0]).toMatchObject({ accepts_bit: true, bit_phone: '000-000-0000' });
+    expect(await screen.findByText('Saved.')).toBeTruthy();
+  });
+
+  it('a switch saves the moment it is tapped, keeps the saved details, and Undo puts it back', async () => {
+    state.ways = { cash_instructions: 'At the studio' };
+    renderInApp(<PayWaysSetting />, { path: '/admin/settings' });
+    fireEvent.click(screen.getByRole('switch', { name: 'Cash' }));
+    await waitFor(() => expect(state.saveWays).toHaveBeenCalledTimes(1));
+    expect(state.saveWays.mock.calls[0][0]).toMatchObject({ accepts_cash: true, cash_instructions: 'At the studio' });
+    fireEvent.click(await screen.findByRole('button', { name: 'Undo' }));
+    await waitFor(() => expect(state.saveWays).toHaveBeenCalledTimes(2));
+    expect(state.saveWays.mock.calls[1][0]).toMatchObject({ accepts_cash: false });
+    expect((screen.getByRole('switch', { name: 'Cash' }) as HTMLInputElement).checked).toBe(false);
   });
 
   it('bank transfer on without details: a note, and clients do not see it yet', () => {
@@ -114,7 +129,7 @@ describe('How clients can pay you (every studio)', () => {
     fireEvent.click(screen.getByRole('switch', { name: 'Cheque' }));
     fireEvent.click(screen.getByRole('button', { name: 'Save' }));
     await waitFor(() => expect(screen.getByText('Saved. Clients see these from now on.')).toBeTruthy());
-    expect(state.saveWays.mock.calls[0][0]).toEqual({
+    expect(state.saveWays).toHaveBeenLastCalledWith({
       accepts_bit: false,
       bit_phone: null,
       accepts_paypal: false,

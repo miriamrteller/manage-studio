@@ -130,9 +130,11 @@ describe('Settings › Online payments: PayPal', () => {
     expect(preview().getByText('paypal.me/MyStudio')).toBeTruthy();
     expect(screen.getByRole('link', { name: /Test my link/ }).getAttribute('href')).toBe('https://paypal.me/MyStudio');
     expect(screen.getByText(/PayPal takes a fee from each payment you receive/)).toBeTruthy();
+    // The switch saved the moment it was tapped; Save then keeps the link (the name alone).
+    expect(state.saveWays.mock.calls[0][0]).toMatchObject({ accepts_paypal: true });
     fireEvent.click(screen.getByRole('button', { name: 'Save' }));
-    await waitFor(() => expect(state.saveWays).toHaveBeenCalled());
-    expect(state.saveWays.mock.calls[0][0]).toMatchObject({ accepts_paypal: true, paypal_me: 'MyStudio' });
+    await waitFor(() => expect(state.saveWays).toHaveBeenCalledTimes(2));
+    expect(state.saveWays.mock.calls[1][0]).toMatchObject({ accepts_paypal: true, paypal_me: 'MyStudio' });
   });
 
   it('a link that is not PayPal.Me: a friendly note, and clients don\'t see PayPal', () => {

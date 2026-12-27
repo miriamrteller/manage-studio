@@ -87,7 +87,12 @@
     "more": "עוד",
     "powered_by": "מופעל על ידי OpalSwift",
     "powered_by_logo_alt": "הלוגו של OpalSwift",
-    "powered_by_new_tab": "(נפתח בכרטיסייה חדשה)"
+    "powered_by_new_tab": "(נפתח בכרטיסייה חדשה)",
+    "saved_undo": {
+      "saved": "נשמר.",
+      "undo": "ביטול",
+      "undo_failed": "נשמר. לא הצלחנו לבטל, נסו שוב."
+    }
   },
   "person_search": {
     "label": "חיפוש אנשים",
@@ -4682,6 +4687,12 @@
         "offerings_structure_configure": "מוסיף לשיעורים את הלשוניות רמות ועונות, כדי לסדר את השיעורים לפי רמה ולפי עונה.",
         "scheduling_calendar_view": "רואים את השיעורים בלוח שנה, וגם ברשימה.",
         "billing_quotes_generate": "הופכים פניות להצעות מחיר, ומלווים כל פרויקט עד התשלום."
+      },
+      "area": {
+        "classes": "שיעורים (כל האזור)",
+        "classes_what": "מציג או מסתיר את השיעורים בתפריט. זה אותו מתג כמו ב\"איך עובדים איתך\".",
+        "projects": "פרויקטים (כל האזור)",
+        "projects_what": "מציג או מסתיר את הפרויקטים בתפריט. זה אותו מתג כמו ב\"איך עובדים איתך\"."
       }
     },
     "business": {
@@ -5943,6 +5954,7 @@
     "waiting_one": "אחד מחכה לך",
     "waiting_two": "{{count}} מחכים לך",
     "waiting_other": "{{count}} מחכים לך",
+    "filter_kind": "סוג",
     "filter_status": "סטטוס",
     "all": "הכול",
     "kinds": {
