@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Button } from '@/components/ui/button';
 import { queryKeys } from '@/lib/queryKeys';
+import { refreshClientLists } from '@/lib/clientLists';
 import { friendlyError } from '@/lib/userError';
 import { personPagePath } from '@/features/people/lib/personPagePath';
 import { ClientImportUndoService, type JoinedRow } from './clientImportUndo';
@@ -23,11 +24,12 @@ export function JoinedRowsSection({ personId }: { personId: string }) {
   });
 
   const refresh = () =>
-    Promise.all(
-      [queryKeys.clientImportJoins(), queryKeys.people(), queryKeys.students(), queryKeys.jobs(), queryKeys.ownValues()].map(
-        (queryKey) => queryClient.invalidateQueries({ queryKey }),
+    Promise.all([
+      refreshClientLists(queryClient),
+      ...[queryKeys.clientImportJoins(), queryKeys.jobs(), queryKeys.ownValues()].map((queryKey) =>
+        queryClient.invalidateQueries({ queryKey }),
       ),
-    );
+    ]);
   const separate = useMutation({
     mutationFn: (row: JoinedRow) => ClientImportUndoService.separate(row.id),
     onSuccess: async (newId) => {

@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { Button } from '@/components/ui/button';
 import { queryKeys } from '@/lib/queryKeys';
+import { refreshClientLists } from '@/lib/clientLists';
 import { friendlyError } from '@/lib/userError';
 import { ClientImportUndoService, type UndoClientImportResult } from './clientImportUndo';
 
@@ -22,18 +23,12 @@ export function UndoClientImport({ batchId, undoneAt }: { batchId: string; undon
     onSuccess: async (res) => {
       setAsking(false);
       setResult(res);
-      await Promise.all(
-        [
-          queryKeys.clientImportBatches(),
-          queryKeys.people(),
-          queryKeys.students(),
-          queryKeys.families(),
-          queryKeys.jobs(),
-          queryKeys.ownValues(),
-          queryKeys.clientImportMatches(),
-          queryKeys.importMatches(),
-        ].map((queryKey) => queryClient.invalidateQueries({ queryKey })),
-      );
+      await Promise.all([
+        refreshClientLists(queryClient),
+        ...[queryKeys.clientImportBatches(), queryKeys.jobs(), queryKeys.ownValues(), queryKeys.importMatches()].map((queryKey) =>
+          queryClient.invalidateQueries({ queryKey }),
+        ),
+      ]);
     },
   });
 

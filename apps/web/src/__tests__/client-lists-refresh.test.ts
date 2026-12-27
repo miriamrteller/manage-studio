@@ -17,6 +17,7 @@ const NOT_CLIENT_LISTS = new Set<string>([
   'all-enrolled-person-ids',
   'ask-payment-client', // one client's open payments
   'client-import-batches', // past import files
+  'client-import-joins', // one client's sheet rows ("Separate them again")
   'client-payment-proofs',
   'client-photo-shop',
   'client-portal',
