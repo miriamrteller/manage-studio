@@ -23,10 +23,12 @@ const CHECKED: Record<string, string> = {
   'LeadFormSettings.tsx': 'a form editor: the ticks are part of each question being written, saved with it',
   'LegalSettingsForm.tsx': 'the tick is a typed answer in the legal details form, saved with it',
   'SchoolProfileForm.tsx': '"same as login" only fills a field in the form being typed',
-  // Found in the same-mistake sweep (27 Dec 2026); listed, not yet changed:
-  'InvoicingToggleForm.tsx': 'TO FIX: "Issue tax documents automatically" tick waits for Save',
-  'LeadThankYouSetting.tsx': 'TO FIX: "Email each new sign-up from my website form" tick waits for Save',
-  'TakbullReceiptSettings.tsx': 'TO FIX: "Send me a copy of every receipt" tick waits for Save',
+  'LeadThankYouSetting.tsx': 'the tick saves at once (setEnabled); Save is for the email wording',
+  // Kept behind Save on purpose (coordinator, 27 Dec 2026):
+  'InvoicingToggleForm.tsx':
+    '"Issue tax documents automatically": an accidental tap could start issuing real tax documents (be very careful with financial data)',
+  'TakbullReceiptSettings.tsx':
+    '"Send me a copy of every receipt" goes with a typed address, and Save is what changes the setting at Takbull',
 };
 
 const ON_OFF = /type="checkbox"|<Switch\b|role="switch"/;
