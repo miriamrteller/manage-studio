@@ -63,7 +63,14 @@ export const OwnColumnsService = {
       .map(([column_id]) => column_id);
     if (keep.length) {
       const { error } = await supabase.from('client_own_values').upsert(
-        keep.map((v) => ({ ...v, person_id: personId, tenant_id: tenantId, updated_at: new Date().toISOString() })),
+        // batch_id null: the studio's own edit, which undoing an import leaves alone.
+        keep.map((v) => ({
+          ...v,
+          person_id: personId,
+          tenant_id: tenantId,
+          batch_id: null,
+          updated_at: new Date().toISOString(),
+        })),
         { onConflict: 'person_id,column_id' },
       );
       if (error) throw error;
@@ -86,6 +93,7 @@ export const OwnColumnsService = {
         column_id: difference.column_id,
         tenant_id: tenantId,
         value: difference.value,
+        batch_id: null,
         updated_at: new Date().toISOString(),
       },
       { onConflict: 'person_id,column_id' },
