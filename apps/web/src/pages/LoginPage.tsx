@@ -139,6 +139,12 @@ export default function LoginPage() {
           onForgotPassword={forgotPassword}
         />
 
+        {isPlatformAppHost() && (
+          <p className="mt-6 rounded-md bg-gray-50 p-3 text-sm text-gray-700" data-testid="platform-client-hint">
+            {t('pages.login.platform_client_hint')}
+          </p>
+        )}
+
         {/* Help Text */}
         <p className="text-sm text-gray-600 text-center mt-6">
           {t('pages.login.no_account')}{' '}
