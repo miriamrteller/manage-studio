@@ -7039,6 +7039,28 @@ export const APP_PAGES: Record<string, AppPage> = {
     ]
    },
    {
+    "part": "Own columns section",
+    "gate": "release:own_columns",
+    "en": [
+     "Your columns",
+     "Rename or hide columns",
+     "Nothing filled in yet.",
+     "Could you check this for us?",
+     "…: your sheet says “…”, and you have “…”.",
+     "Use the sheet's",
+     "Keep mine"
+    ],
+    "he": [
+     "העמודות שלך",
+     "שינוי שם או הסתרה של עמודות",
+     "עוד לא מולא כלום.",
+     "אפשר לבדוק את זה בשבילנו?",
+     "…: בגיליון כתוב „…”, ואצלך „…”.",
+     "לקחת מהגיליון",
+     "להשאיר את שלי"
+    ]
+   },
+   {
     "part": "Enrolment class select list",
     "en": [
      "Not eligible for the selected class age range",
@@ -8436,6 +8458,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "Example",
      "Goes to",
      "Where \"…\" goes",
+     "Keep as “…”",
      "Choose the column with the client's name (or first and last name) to carry on.",
      "Details we filled in for you",
      "How dates are written",
@@ -8483,6 +8506,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "דוגמה",
      "לאן היא נכנסת",
      "לאן נכנסת העמודה \"…\"",
+     "לשמור בשם „…”",
      "כדי להמשיך, יש לבחור את העמודה עם שם הלקוח (או שם פרטי ושם משפחה).",
      "פרטים שמילאנו בשבילך",
      "איך כתובים התאריכים",
@@ -8515,6 +8539,18 @@ export const APP_PAGES: Record<string, AppPage> = {
     ],
     "he": [
      "לקוחות ותשלומים בקובץ אחד, או כמה לשוניות? אפשר להשתמש בדף הייבוא"
+    ]
+   },
+   {
+    "part": "Client import",
+    "gate": "release:own_columns",
+    "en": [
+     "Only upload details you are allowed to use. Everything you import from the sheet, including the columns you keep, is stored in OpalSwift for your studio only.",
+     "We matched each column for you. Columns we have no place for are kept under their own names, so nothing from your sheet is lost. Change any that are wrong, or …"
+    ],
+    "he": [
+     "יש להעלות רק פרטים שמותר לך להשתמש בהם. כל מה שמייבאים מהגיליון, כולל העמודות שבחרת לשמור, נשמר ב-OpalSwift עבור הסטודיו שלך בלבד.",
+     "התאמנו כל עמודה בשבילך. עמודות שאין להן מקום אצלנו נשמרות בשם שלהן, כך ששום דבר מהגיליון לא הולך לאיבוד. אפשר לשנות כל התאמה, או לבחור \"לא לייבא\"."
     ]
    },
    {
@@ -11792,6 +11828,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "Bring in your client list. Each row becomes a client. We match your columns, check who is already here, then add the rest.",
      "To add past projects, add a \"Project\" column with the project name on each row, and a \"Project date\" column if you have the dates. Each client gets one project…",
      "We matched each column for you. Change any that are wrong. Columns set to \"Leave out\" are not imported.",
+     "Keep as “…”",
      "Choose the column with the client's name (or first and last name) to carry on.",
      "Check and import",
      "Checking who is already a client…",
@@ -11819,6 +11856,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "אפשר להעלות את רשימת הלקוחות שלך. כל שורה הופכת ללקוח. אנחנו מתאימים את העמודות, בודקים מי כבר נמצא במערכת ומוסיפים את השאר.",
      "כדי להוסיף פרויקטים קודמים, יש להוסיף עמודה \"פרויקט\" עם שם הפרויקט בכל שורה, ועמודה \"תאריך הפרויקט\" אם יש תאריכים. כל לקוח יקבל פרויקט אחד בסטטוס „צולם”, בחביל…",
      "התאמנו כל עמודה בשבילך. אפשר לשנות כל התאמה שלא מדויקת. עמודות שמסומנות \"לא לייבא\" לא ייובאו.",
+     "לשמור בשם „…”",
      "כדי להמשיך, יש לבחור את העמודה עם שם הלקוח (או שם פרטי ושם משפחה).",
      "בדיקה וייבוא",
      "בודקים מי כבר לקוח…",
@@ -11833,6 +11871,18 @@ export const APP_PAGES: Record<string, AppPage> = {
      "מעבר ל…",
      "ייבואי לקוחות קודמים",
      "…: נוספו …, … כבר היו"
+    ]
+   },
+   {
+    "part": "Client import",
+    "gate": "release:own_columns",
+    "en": [
+     "Only upload details you are allowed to use. Everything you import from the sheet, including the columns you keep, is stored in OpalSwift for your studio only.",
+     "We matched each column for you. Columns we have no place for are kept under their own names, so nothing from your sheet is lost. Change any that are wrong, or …"
+    ],
+    "he": [
+     "יש להעלות רק פרטים שמותר לך להשתמש בהם. כל מה שמייבאים מהגיליון, כולל העמודות שבחרת לשמור, נשמר ב-OpalSwift עבור הסטודיו שלך בלבד.",
+     "התאמנו כל עמודה בשבילך. עמודות שאין להן מקום אצלנו נשמרות בשם שלהן, כך ששום דבר מהגיליון לא הולך לאיבוד. אפשר לשנות כל התאמה, או לבחור \"לא לייבא\"."
     ]
    },
    {
@@ -12942,6 +12992,54 @@ export const APP_PAGES: Record<string, AppPage> = {
      "לא הצלחנו לעדכן את הטופס. נסו שוב.",
      "לא עכשיו",
      "להוסיף ולהשתמש בגרסה החדשה"
+    ]
+   }
+  ]
+ },
+ "/admin/settings/your-columns": {
+  "kind": "admin",
+  "parts": [
+   {
+    "part": "Your columns settings",
+    "en": [
+     "New name for …",
+     "(hidden)",
+     "Rename",
+     "Show",
+     "Hide",
+     "Join",
+     "Private (admins only)",
+     "Teachers can see it",
+     "Join “…” into",
+     "Choose a column",
+     "Each client's “…” fills their “…” where it is empty. Where both have something different, we keep “…” and ask you on the client's page.",
+     "Join them",
+     "Delete “…” and what it holds for every client?",
+     "Yes, delete",
+     "Your columns",
+     "Columns kept from your own sheets, under your own names. They show on each client's page, for the studio's admins only, and for teachers only where you allow i…",
+     "No columns yet. When you import a client sheet, columns we have no place for are kept here.",
+     "You already have a column with that name. You can join the two instead."
+    ],
+    "he": [
+     "שם חדש ל…",
+     "(מוסתרת)",
+     "שינוי שם",
+     "הצגה",
+     "הסתרה",
+     "איחוד",
+     "פרטית (רק למנהלים)",
+     "גם המורים רואים",
+     "לאחד את „…” לתוך",
+     "בחירת עמודה",
+     "„…” של כל לקוח ימלא את „…” שלו איפה שהוא ריק. איפה ששניהם מלאים ושונים, נשאיר את „…” ונשאל אותך בדף הלקוח.",
+     "לאחד",
+     "למחוק את „…” ואת מה שיש בה לכל הלקוחות?",
+     "כן, למחוק",
+     "העמודות שלך",
+     "עמודות שנשמרו מהגיליונות שלך, בשמות שלך. הן מופיעות בדף של כל לקוח, גלויות רק למנהלי הסטודיו, ולמורים רק איפה שאישרת. לקוחות אף פעם לא רואים אותן.",
+     "עוד אין עמודות. כשמייבאים גיליון לקוחות, עמודות שאין להן מקום אצלנו נשמרות כאן.",
+     "כבר יש לך עמודה בשם הזה. אפשר לאחד את שתיהן במקום."
     ]
    }
   ]

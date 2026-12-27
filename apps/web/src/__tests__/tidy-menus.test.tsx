@@ -57,7 +57,7 @@ describe('tidy menus, once out for the studio', () => {
     renderTabs('/admin/settings');
     expect(screen.getByRole('heading', { level: 1, name: 'Settings' })).toBeTruthy();
     expect(tabLabels()).toEqual([
-      'All settings', 'Name & contact', 'How you work', 'Look & logo', 'Language', 'Extra features',
+      'All settings', 'Name & contact', 'How you work', 'Look & logo', 'Language', 'Extra features', 'Your columns',
       'Your plan', 'Online payments', 'Receipts & invoices', 'Forms to sign', 'Legal documents',
       'Sign-in & security',
       // The provider set-up pages this studio has (listed under Getting paid on All settings).

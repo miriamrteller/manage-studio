@@ -206,3 +206,48 @@ describe('client import: past shoots', () => {
     expect(built.problems).toEqual([]);
   });
 });
+
+describe('client import: the studio\'s own columns (owner, 24 Dec 2026)', () => {
+  const headers = ['Name', 'Email', 'Shoe size', 'Allergies', 'Email 2', ''];
+
+  it('keeps columns it has no place for under their own names, once released', () => {
+    expect(guessClientColumns(headers, false, false, false, false, true).map((c) => c.field)).toEqual([
+      'name',
+      'email',
+      'own',
+      'own',
+      'own',
+      'skip',
+    ]);
+    // Before the release nothing changes.
+    expect(guessClientColumns(headers, false).map((c) => c.field)).toEqual(['name', 'email', 'skip', 'skip', 'skip', 'skip']);
+    expect(clientFieldKeys(false, false, false, false, true)).toContain('own');
+    expect(clientFieldKeys(false)).not.toContain('own');
+  });
+
+  it('a field this studio does not use is kept too, never lost', () => {
+    expect(guessClientColumns(['Name', 'Student name', 'Project'], false, false, false, false, true).map((c) => c.field)).toEqual([
+      'name',
+      'own',
+      'own',
+    ]);
+  });
+
+  it('puts each row\'s values on its client; a repeat row adds what the first did not have', () => {
+    const columns = guessClientColumns(headers, false, false, false, false, true);
+    const rows: Cell[][] = [
+      headers,
+      ['Dana', 'dana@example.test', '38', '', '', ''],
+      ['Dana', 'dana@example.test', '39', 'Nuts', '', ''],
+      ['Noa', '', '', '', 'noa@example.test', ''],
+    ];
+    const built = buildClients(rows, 0, { columns, families: false, dayFirst: true, familyName });
+    expect(built.clients.map((c) => c.own)).toEqual([
+      [
+        { label: 'Shoe size', value: '38' },
+        { label: 'Allergies', value: 'Nuts' },
+      ],
+      [{ label: 'Email 2', value: 'noa@example.test' }],
+    ]);
+  });
+});
