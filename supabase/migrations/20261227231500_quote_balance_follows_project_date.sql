@@ -8,7 +8,8 @@
 --   made by accepting a quote that had no date of its own. A due date the studio set or
 --   edited is never changed (editing it turns due_follows_project off).
 -- * A project date that is today or already past leaves the balance undated, so setting it
---   never sets off an overdue reminder the next morning. The studio sees "No due date".
+--   never sets off an overdue reminder the next morning, whether it is set before or after
+--   the client accepts. The studio sees "No due date".
 -- * When the project date moves, the balance moves with it (reminders start again for the
 --   new date), as bookings do. Clearing the date leaves it undated.
 -- Live check 27 Dec: no undated quote balances exist, so nothing to backfill.
@@ -75,7 +76,8 @@ CREATE TRIGGER trigger_job_payment_request_own_due_date
   FOR EACH ROW EXECUTE FUNCTION job_payment_request_own_due_date();
 
 -- accept_quote(): a balance without a date of its own on the quote follows the project.
--- Only step 5's insert changes; the rest is 20261227230000 unchanged.
+-- Only step 5 changes (the balance's due date and due_follows_project); the rest is
+-- 20261227230000 unchanged.
 CREATE OR REPLACE FUNCTION accept_quote(
   p_token             TEXT,
   p_tenant_id         UUID,
@@ -190,7 +192,12 @@ BEGIN
   SELECT COALESCE(v_q.shoot_date, (e.booked_starts_at AT TIME ZONE 'Asia/Jerusalem')::date)
   INTO v_shoot_date FROM engagements e WHERE e.id = v_engagement;
   -- No project date: the balance has no due date, so no reminder says it is overdue.
-  v_balance_due := CASE WHEN v_shoot_date IS NULL THEN NULL ELSE GREATEST(v_shoot_date, v_today) END;
+  -- A balance that follows the project (no date on the quote) is due on a future project
+  -- date only; today or past leaves it undated, as quote_balance_follows_project() does.
+  v_balance_due := CASE
+    WHEN v_shoot_date IS NULL THEN NULL
+    WHEN v_q.shoot_date IS NULL AND v_shoot_date <= v_today THEN NULL
+    ELSE GREATEST(v_shoot_date, v_today) END;
   SELECT CASE WHEN language_default = 'he' THEN 'he' ELSE 'en' END INTO v_lang
   FROM tenants WHERE id = v_q.tenant_id;
 

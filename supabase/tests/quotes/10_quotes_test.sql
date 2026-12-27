@@ -326,6 +326,27 @@ BEGIN
   UPDATE engagements SET booked_starts_at = NULL WHERE id = v_eng;
 END $$;
 
+-- ── 9c. Accepting with a past project date and no date on the quote: undated ──
+UPDATE engagements SET booked_starts_at = now() - interval '3 days'
+ WHERE id = (SELECT v::uuid FROM ctx WHERE k = 'eng1');
+SET ROLE authenticated;
+INSERT INTO ctx VALUES ('q3c', save_quote(
+  jsonb_build_object('engagement_id', (SELECT v FROM ctx WHERE k = 'eng1'), 'deposit_percent', 0),
+  jsonb_build_array(jsonb_build_object('description', 'Extra prints', 'unit_price_minor', 3000)))::text);
+SELECT mark_quote_sent((SELECT v::uuid FROM ctx WHERE k = 'q3c'), 'link') IS NOT NULL AS sent;
+RESET ROLE;
+SET ROLE service_role;
+DO $$
+DECLARE j JSONB;
+BEGIN
+  j := accept_quote((SELECT public_token FROM quotes WHERE id = (SELECT v::uuid FROM ctx WHERE k = 'q3c')),
+                    '00000000-0000-0000-0000-0000000000a1', '{}');
+  ASSERT (j->>'ok')::boolean, format('accepted: %s', j);
+  ASSERT j->'balance_due_date' = 'null'::jsonb, format('past project date: undated, no overdue email: %s', j);
+END $$;
+RESET ROLE;
+UPDATE engagements SET booked_starts_at = NULL WHERE id = (SELECT v::uuid FROM ctx WHERE k = 'eng1');
+
 -- ── 10. Decline ─────────────────────────────────────────────────────────────
 SET ROLE authenticated;
 INSERT INTO ctx VALUES ('q4', save_quote(
