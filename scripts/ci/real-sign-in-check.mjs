@@ -1,0 +1,199 @@
+// Real sign-in check (27 Dec 2026, separate logins per studio, PR #1093). On the throwaway local
+// Supabase of CI's local-stack job, with every migration applied, it signs real logins in through
+// Supabase Auth itself, not a mock:
+//
+//   - an existing studio admin and an existing client: by password, by emailed code and by
+//     emailed link;
+//   - a new studio owner: signs up with an emailed code, gets the studio
+//     (create_self_serve_studio), then signs back in by password, code and link.
+//
+// Codes and links are read from the local stack's own mail catcher (Mailpit). Everything runs on
+// 127.0.0.1 only: the script refuses any other address. Nothing it prints holds an email address,
+// code, link or key: only "ok <step>" lines, and a masked reason when a step fails.
+//
+//   API_URL=… ANON_KEY=… SERVICE_ROLE_KEY=… node scripts/ci/real-sign-in-check.mjs
+import { createRequire } from 'node:module';
+import { randomBytes } from 'node:crypto';
+
+const require = createRequire(new URL('../../apps/web/package.json', import.meta.url));
+const { createClient } = require('@supabase/supabase-js');
+
+const API_URL = process.env.API_URL ?? '';
+const ANON_KEY = process.env.ANON_KEY ?? '';
+const SERVICE_ROLE_KEY = process.env.SERVICE_ROLE_KEY ?? '';
+const MAIL_URL = process.env.MAIL_URL ?? 'http://127.0.0.1:54324';
+const STUDIO = 'creativeballet'; // seeded by supabase/seed.sql
+
+const LOCAL = /^http:\/\/(127\.0\.0\.1|localhost)(:\d+)?$/;
+if (!LOCAL.test(API_URL.replace(/\/$/, '')) || !LOCAL.test(MAIL_URL.replace(/\/$/, '')) || !ANON_KEY || !SERVICE_ROLE_KEY) {
+  console.error('real-sign-in-check: runs against the local Supabase only (API_URL and MAIL_URL on 127.0.0.1, with its keys).');
+  process.exit(1);
+}
+
+/** Never print an address, code, link or token. */
+function mask(text) {
+  return String(text ?? '')
+    .replace(/[^\s@"'<>]+@[^\s@"'<>]+/g, '<email>')
+    .replace(/https?:\/\/\S+/g, '<link>')
+    .replace(/\b\d{6}\b/g, '<code>')
+    .replace(/\beyJ[\w-]+\.[\w-]+\.[\w-]+/g, '<token>')
+    .slice(0, 200);
+}
+
+let failures = 0;
+async function step(name, fn) {
+  try {
+    await fn();
+    console.log(`ok   ${name}`);
+  } catch (err) {
+    failures++;
+    console.log(`FAIL ${name}: ${mask(err instanceof Error ? err.message : err)}`);
+  }
+}
+
+const service = createClient(API_URL, SERVICE_ROLE_KEY, { auth: { persistSession: false, autoRefreshToken: false } });
+const anon = () => createClient(API_URL, ANON_KEY, { auth: { persistSession: false, autoRefreshToken: false } });
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const stamp = randomBytes(4).toString('hex');
+const PASSWORD = randomBytes(18).toString('base64url');
+
+async function tenantId(subdomain) {
+  const { data, error } = await service.from('tenants').select('id').eq('subdomain', subdomain).maybeSingle();
+  if (error || !data?.id) throw new Error(`no studio ${subdomain}`);
+  return data.id;
+}
+
+/** The newest message to `email` that arrived after `since`, as text. */
+async function latestMail(email, since) {
+  for (let i = 0; i < 40; i++) {
+    const res = await fetch(`${MAIL_URL}/api/v1/messages?limit=50`);
+    if (res.ok) {
+      const { messages = [] } = await res.json();
+      const hit = messages.find((m) => (m.To ?? []).some((t) => (t.Address ?? '').toLowerCase() === email)
+        && new Date(m.Created).getTime() >= since);
+      if (hit) {
+        const full = await (await fetch(`${MAIL_URL}/api/v1/message/${hit.ID}`)).json();
+        return `${full.Text ?? ''}\n${full.HTML ?? ''}`;
+      }
+    }
+    await sleep(500);
+  }
+  throw new Error('no email arrived');
+}
+
+async function requestEmail(email, options) {
+  await sleep(1_200); // the local stack allows one email a second per address
+  const since = Date.now() - 1_000;
+  const { error } = await anon().auth.signInWithOtp({ email, options });
+  if (error) throw new Error(`send: ${error.message}`);
+  return latestMail(email, since);
+}
+
+function codeIn(mail) {
+  const m = mail.match(/Your code:\s*(\d{6})\b/);
+  if (!m) throw new Error('the email has no code');
+  return m[1];
+}
+
+function linkIn(mail) {
+  const m = mail.replace(/&amp;/g, '&').match(/https?:\/\/[^\s"'<>]*\/auth\/v1\/verify\?[^\s"'<>]+/);
+  if (!m) throw new Error('the email has no sign-in link');
+  return m[0];
+}
+
+/** The signed-in login's own profile, through its own session (row security applies). */
+async function ownProfile(client) {
+  const { data: u } = await client.auth.getUser();
+  const { data, error } = await client.from('user_profiles').select('tenant_id, role').eq('id', u.user.id).maybeSingle();
+  if (error || !data) throw new Error(`profile: ${error?.message ?? 'none'}`);
+  return data;
+}
+
+async function expectStudio(client, studioId, role) {
+  const p = await ownProfile(client);
+  if (p.tenant_id !== studioId) throw new Error('signed in to the wrong studio');
+  if (role && !(p.role ?? []).includes(role)) throw new Error(`missing role ${role}`);
+}
+
+async function signInAllWays(label, email, studioId, role) {
+  await step(`${label}: password`, async () => {
+    const c = anon();
+    const { error } = await c.auth.signInWithPassword({ email, password: PASSWORD });
+    if (error) throw new Error(error.message);
+    await expectStudio(c, studioId, role);
+  });
+  await step(`${label}: emailed code`, async () => {
+    const mail = await requestEmail(email, { shouldCreateUser: false });
+    const c = anon();
+    const { error } = await c.auth.verifyOtp({ email, token: codeIn(mail), type: 'email' });
+    if (error) throw new Error(error.message);
+    await expectStudio(c, studioId, role);
+  });
+  await step(`${label}: emailed link`, async () => {
+    const mail = await requestEmail(email, { shouldCreateUser: false });
+    const res = await fetch(linkIn(mail), { redirect: 'manual' });
+    const to = res.headers.get('location') ?? '';
+    const hash = new URLSearchParams(to.split('#')[1] ?? '');
+    const access = hash.get('access_token');
+    const refresh = hash.get('refresh_token');
+    if (!access || !refresh) throw new Error(`the link did not sign in (${res.status})`);
+    const c = anon();
+    const { error } = await c.auth.setSession({ access_token: access, refresh_token: refresh });
+    if (error) throw new Error(error.message);
+    await expectStudio(c, studioId, role);
+  });
+}
+
+async function makeLogin(email, subdomain) {
+  const { data, error } = await service.auth.admin.createUser({
+    email, password: PASSWORD, email_confirm: true, user_metadata: { subdomain },
+  });
+  if (error || !data?.user?.id) throw new Error(`create login: ${error?.message ?? 'no user'}`);
+  return data.user.id;
+}
+
+const studioId = await tenantId(STUDIO);
+
+// An existing studio admin and an existing client of the seeded studio.
+const adminEmail = `admin-${stamp}@signin-check.test`;
+const clientEmail = `client-${stamp}@signin-check.test`;
+await step('set up: studio admin and client logins', async () => {
+  const adminId = await makeLogin(adminEmail, STUDIO);
+  const { error } = await service.from('user_profiles').update({ role: ['tenant_admin'] }).eq('id', adminId);
+  if (error) throw new Error(error.message);
+  await makeLogin(clientEmail, STUDIO);
+});
+await signInAllWays('studio admin', adminEmail, studioId, 'tenant_admin');
+await signInAllWays('client', clientEmail, studioId);
+
+// A new studio owner signs up (the self-serve way), gets the studio, and signs back in.
+const ownerEmail = `owner-${stamp}@signin-check.test`;
+const subdomain = `signin-check-${stamp}`;
+let newStudioId = '';
+await step('new studio: sign up with an emailed code', async () => {
+  const mail = await requestEmail(ownerEmail, {
+    shouldCreateUser: true,
+    data: { signup: 'self_serve_studio', first_name: 'Check', last_name: '', language: 'en' },
+  });
+  const c = anon();
+  const { data, error } = await c.auth.verifyOtp({ email: ownerEmail, token: codeIn(mail), type: 'email' });
+  if (error || !data.user) throw new Error(error?.message ?? 'no user');
+  const { data: tenant, error: rpcError } = await service.rpc('create_self_serve_studio', {
+    p_user_id: data.user.id, p_name: 'Sign-in check', p_subdomain: subdomain, p_plan: 'essential',
+    p_vertical: 'generic', p_language_default: 'en', p_country: 'IL', p_currency: 'ILS', p_phone_region: 'IL',
+    p_payment_provider: 'grow', p_invoicing_provider: 'grow', p_primary_color: '#5B6CFF', p_accent_color: '#21D1C2',
+    p_terms_version: 'v-check', p_terms_language: 'en',
+  });
+  if (rpcError || !tenant) throw new Error(`create studio: ${rpcError?.message ?? 'no studio'}`);
+  newStudioId = tenant;
+  await expectStudio(c, newStudioId, 'tenant_admin');
+  const { error: pwError } = await service.auth.admin.updateUserById(data.user.id, { password: PASSWORD });
+  if (pwError) throw new Error(pwError.message);
+});
+if (newStudioId) await signInAllWays('new studio owner', ownerEmail, newStudioId, 'tenant_admin');
+
+if (failures) {
+  console.log(`real-sign-in-check: ${failures} step(s) failed`);
+  process.exit(1);
+}
+console.log('real-sign-in-check: all steps passed');
