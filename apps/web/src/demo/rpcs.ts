@@ -240,7 +240,16 @@ export const baseRpcs: Record<string, RpcHandler> = {
 
   get_my_profile: (_args, ctx) => {
     if (!ctx.user) return [];
-    return rows(ctx, 'user_profiles').filter((p) => p.id === ctx.user?.id);
+    // Like the real RPC: the profile row plus the name on the person's own people record.
+    return rows(ctx, 'user_profiles')
+      .filter((p) => p.id === ctx.user?.id)
+      .map((p) => {
+        const person =
+          rows(ctx, 'people').find((x) => x.user_profile_id === p.id) ??
+          rows(ctx, 'people').find((x) => x.id === p.person_id);
+        const name = typeof person?.name === 'string' ? person.name.trim() : '';
+        return { ...p, full_name: name || null };
+      });
   },
 
   get_my_last_signer_details: (_args, ctx) => {
