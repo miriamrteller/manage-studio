@@ -21,9 +21,12 @@ import { isSkippedHolidayIsoDate } from "./email-dist/lib/holidays.js";
 import { parseTrialConfig, trialOfferingIds, type TrialConfig } from "./trial-reminders.ts";
 import type { ClassTrialStatus, LeadTrialSummary } from "./email-dist/trials.js";
 import { STUDIO_TIME_ZONE, studioDate } from "./email-dist/studioTime.js";
+import { RUNNING_CLASS_STATUSES } from "./email-dist/enrolmentStatuses.js";
 
 export interface CapacityOffering extends ReminderOffering {
   max_capacity: number | null;
+  /** The studio marked the class Full: no new trials, but trials already sent or booked stand. */
+  marked_full?: boolean;
 }
 
 /** How far ahead to look for the next meeting. */
@@ -183,6 +186,8 @@ export function nextSlot(
     t.offering_id === offeringId && t.trial_date === meeting.date && t.lead_id !== exceptLeadId &&
     holdsPlace(t, data.holdFrom)
   ).length;
+  // Marked Full by the studio: no place for anyone new, whatever the numbers say.
+  if (offering.marked_full) return { ...meeting, placesLeft: 0 };
   return { ...meeting, placesLeft: placesLeft(offering.max_capacity, enrolled, trials) };
 }
 
@@ -278,8 +283,9 @@ export async function loadTrialData(service: SupabaseClient, tenantId: string): 
 
   const [offeringRows, engagementRows, peopleRows, accountRows, trialRows, legacyRows] = await Promise.all([
     service.from("offerings")
-      .select("id, name, day_of_week, start_time, end_time, location, max_capacity, seasons(start_date, end_date)")
-      .eq("tenant_id", tenantId).eq("status", "active"),
+      .select("id, name, day_of_week, start_time, end_time, location, max_capacity, status, seasons(start_date, end_date)")
+      // A full class still runs: trials already booked in it keep their place and messages (bug, 27 Dec 2026).
+      .eq("tenant_id", tenantId).in("status", [...RUNNING_CLASS_STATUSES]),
     service.from("engagements").select("person_id, offering_id")
       .eq("tenant_id", tenantId).in("status", ["active", "pending_payment"]).not("offering_id", "is", null),
     service.from("people").select("id, email, account_id").eq("tenant_id", tenantId),
@@ -306,6 +312,7 @@ export async function loadTrialData(service: SupabaseClient, tenantId: string): 
       season_start: season?.start_date ?? null,
       season_end: season?.end_date ?? null,
       max_capacity: typeof o.max_capacity === "number" ? o.max_capacity : null,
+      marked_full: o.status === "full",
     });
   }
 
