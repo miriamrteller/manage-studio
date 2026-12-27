@@ -27,7 +27,7 @@ A common mix-up: in English, people call almost any bill an "invoice". In Israel
 
 ## What must be on the receipt?
 
-The [income tax bookkeeping rules](https://he.wikisource.org/wiki/%D7%94%D7%95%D7%A8%D7%90%D7%95%D7%AA_%D7%9E%D7%A1_%D7%94%D7%9B%D7%A0%D7%A1%D7%94_%28%D7%A0%D7%99%D7%94%D7%95%D7%9C_%D7%A4%D7%A0%D7%A7%D7%A1%D7%99_%D7%97%D7%A9%D7%91%D7%95%D7%A0%D7%95%D7%AA%29), section 5, list what every receipt carries:
+The [income tax bookkeeping rules](https://he.wikisource.org/wiki/%D7%94%D7%95%D7%A8%D7%90%D7%95%D7%AA_%D7%9E%D7%A1_%D7%94%D7%9B%D7%A0%D7%A1%D7%94_(%D7%A0%D7%99%D7%94%D7%95%D7%9C_%D7%A4%D7%A0%D7%A7%D7%A1%D7%99_%D7%97%D7%A9%D7%91%D7%95%D7%A0%D7%95%D7%AA)), section 5, list what every receipt carries:
 
 1. A running number.
 2. Your name and your ID or business number.
@@ -37,17 +37,19 @@ The [income tax bookkeeping rules](https://he.wikisource.org/wiki/%D7%94%D7%95%D
 6. What the payment is for.
 7. Your signature. A receipt sent as an electronic document doesn't need one by hand.
 
+Paid by cheque? Add its details too: the cheque number, the bank and branch, and the due date.
+
 A Word file you retype each time makes the running number easy to break. An invoicing service keeps it for you.
 
 ## Can the receipt be in English?
 
-The same [bookkeeping rules](https://he.wikisource.org/wiki/%D7%94%D7%95%D7%A8%D7%90%D7%95%D7%AA_%D7%9E%D7%A1_%D7%94%D7%9B%D7%A0%D7%A1%D7%94_%28%D7%A0%D7%99%D7%94%D7%95%D7%9C_%D7%A4%D7%A0%D7%A7%D7%A1%D7%99_%D7%97%D7%A9%D7%91%D7%95%D7%A0%D7%95%D7%AA%29) say that entries in your books are made in Hebrew or Arabic, and receipts are part of your books. They don't say separately what language the client's copy must be in.
+The same [bookkeeping rules](https://he.wikisource.org/wiki/%D7%94%D7%95%D7%A8%D7%90%D7%95%D7%AA_%D7%9E%D7%A1_%D7%94%D7%9B%D7%A0%D7%A1%D7%94_(%D7%A0%D7%99%D7%94%D7%95%D7%9C_%D7%A4%D7%A0%D7%A7%D7%A1%D7%99_%D7%97%D7%A9%D7%91%D7%95%D7%A0%D7%95%D7%AA)) say that entries in your books are made in Hebrew or Arabic, and receipts are part of your books. They don't say separately what language the client's copy must be in.
 
 So the careful way is a receipt in both languages, or a Hebrew one with an English copy for the client. Some English guides say English alone is fine. We didn't find that in the rules, so ask your accountant before you rely on it.
 
 ## What if the client pays in dollars?
 
-[Your books are kept in shekels](https://he.wikisource.org/wiki/%D7%94%D7%95%D7%A8%D7%90%D7%95%D7%AA_%D7%9E%D7%A1_%D7%94%D7%9B%D7%A0%D7%A1%D7%94_%28%D7%A0%D7%99%D7%94%D7%95%D7%9C_%D7%A4%D7%A0%D7%A7%D7%A1%D7%99_%D7%97%D7%A9%D7%91%D7%95%D7%A0%D7%95%D7%AA%29). When a payment arrives in another currency, you also write which currency it was and how much.
+[Your books are kept in shekels](https://he.wikisource.org/wiki/%D7%94%D7%95%D7%A8%D7%90%D7%95%D7%AA_%D7%9E%D7%A1_%D7%94%D7%9B%D7%A0%D7%A1%D7%94_(%D7%A0%D7%99%D7%94%D7%95%D7%9C_%D7%A4%D7%A0%D7%A7%D7%A1%D7%99_%D7%97%D7%A9%D7%91%D7%95%D7%A0%D7%95%D7%AA)). When a payment arrives in another currency, you also write which currency it was and how much.
 
 A made-up example: a client in New York pays $500, and that day it's worth ₪1,850. The receipt shows ₪1,850, and says it was a payment of $500. Ask your accountant which exchange rate to use, and then use the same one every time.
 
@@ -57,7 +59,7 @@ A made-up example: a client in New York pays $500, and that day it's worth ₪1,
 
 ## How long do you keep copies?
 
-[Seven years from the end of the tax year, or six years from the day you filed that year's report](https://he.wikisource.org/wiki/%D7%94%D7%95%D7%A8%D7%90%D7%95%D7%AA_%D7%9E%D7%A1_%D7%94%D7%9B%D7%A0%D7%A1%D7%94_%28%D7%A0%D7%99%D7%94%D7%95%D7%9C_%D7%A4%D7%A0%D7%A7%D7%A1%D7%99_%D7%97%D7%A9%D7%91%D7%95%D7%A0%D7%95%D7%AA%29), whichever is later. Keep them somewhere you can search.
+[Seven years from the end of the tax year, or six years from the day you filed that year's report](https://he.wikisource.org/wiki/%D7%94%D7%95%D7%A8%D7%90%D7%95%D7%AA_%D7%9E%D7%A1_%D7%94%D7%9B%D7%A0%D7%A1%D7%94_(%D7%A0%D7%99%D7%94%D7%95%D7%9C_%D7%A4%D7%A0%D7%A7%D7%A1%D7%99_%D7%97%D7%A9%D7%91%D7%95%D7%A0%D7%95%D7%AA)), whichever is later. Keep them somewhere you can search.
 
 ## A line you can paste to a client
 
@@ -66,8 +68,8 @@ A made-up example: a client in New York pays $500, and that day it's worth ₪1,
 ## Where OpalSwift comes in
 
 - You work in English, and each client gets emails in their own language, Hebrew or English.
-- Record cash, a transfer or a card payment, and the receipt goes out through the invoicing provider you connect.
-- Your business status is saved once, so you don't have to remember which document goes with it.
+- Record cash, a transfer or a card payment, and the receipt goes out through the invoicing provider you connect. Some providers don't cover cash and transfers, so check first.
+- The type of document is set up once with your provider, so you don't choose it again for every payment. Check that it fits an osek patur.
 
 What the receipt itself looks like, and in which language, depends on your invoicing provider. Ask them before you choose.
 
@@ -83,5 +85,5 @@ And once more: this is general information. The rules change, so check the curre
 
 - [Kol Zchut: osek patur (Hebrew)](https://www.kolzchut.org.il/he/%D7%A2%D7%95%D7%A1%D7%A7_%D7%A4%D7%98%D7%95%D7%A8)
 - [Kol Zchut: invoices and receipts (Hebrew)](https://www.kolzchut.org.il/he/%D7%94%D7%95%D7%A6%D7%90%D7%AA_%D7%97%D7%A9%D7%91%D7%95%D7%A0%D7%99%D7%AA_%D7%9E%D7%A1,_%D7%97%D7%A9%D7%91%D7%95%D7%A0%D7%99%D7%AA_%D7%A2%D7%A1%D7%A7%D7%94_%D7%95%D7%A7%D7%91%D7%9C%D7%94)
-- [Income tax bookkeeping rules, full text on Wikisource (Hebrew)](https://he.wikisource.org/wiki/%D7%94%D7%95%D7%A8%D7%90%D7%95%D7%AA_%D7%9E%D7%A1_%D7%94%D7%9B%D7%A0%D7%A1%D7%94_%28%D7%A0%D7%99%D7%94%D7%95%D7%9C_%D7%A4%D7%A0%D7%A7%D7%A1%D7%99_%D7%97%D7%A9%D7%91%D7%95%D7%A0%D7%95%D7%AA%29)
+- [Income tax bookkeeping rules, full text on Wikisource (Hebrew)](https://he.wikisource.org/wiki/%D7%94%D7%95%D7%A8%D7%90%D7%95%D7%AA_%D7%9E%D7%A1_%D7%94%D7%9B%D7%A0%D7%A1%D7%94_(%D7%A0%D7%99%D7%94%D7%95%D7%9C_%D7%A4%D7%A0%D7%A7%D7%A1%D7%99_%D7%97%D7%A9%D7%91%D7%95%D7%A0%D7%95%D7%AA))
 - [Tax Authority: open an osek patur file online (English)](https://www.gov.il/en/service/request-open-exempt-dealer-via-internet)

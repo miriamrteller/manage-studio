@@ -54,9 +54,9 @@ Write it down before the client pays. How much is returned, until when, and what
 
 "The deposit is not refundable" isn't always the last word. When a private client books by phone or online, consumer law can give them a right to cancel. The [Consumer Protection Authority's guide](https://www.gov.il/BlobFolder/generalpage/information-olim-consumerism/he/smart-consumerism-he.pdf) says:
 
-- They can cancel within 14 days of the booking or of getting the details in writing, whichever is later, and at least two business days before the service.
+- They can cancel within 14 days of the booking or of getting the details in writing, whichever is later, and at least two days before the service, not counting days of rest.
 - The fee for cancelling is up to 5% of the price or ₪100, whichever is lower.
-- New olim, older people and people with disabilities may have up to four months.
+- New olim, older people (65 and over) and people with disabilities may have up to four months, [if the booking included a phone or chat conversation with you](https://www.kolzchut.org.il/he/%D7%91%D7%99%D7%98%D7%95%D7%9C_%D7%A2%D7%A1%D7%A7%D7%94_%D7%A9%D7%A0%D7%A2%D7%A9%D7%AA%D7%94_%D7%91%D7%90%D7%99%D7%A0%D7%98%D7%A8%D7%A0%D7%98_%D7%90%D7%95_%D7%91%D7%98%D7%9C%D7%A4%D7%95%D7%9F).
 
 There are conditions and exceptions, so have a lawyer read your terms once. It's cheaper than an argument with every client.
 
@@ -64,13 +64,13 @@ There are conditions and exceptions, so have a lawyer read your terms once. It's
 
 > Hi Noa, thank you for choosing me for 14 June. The total is ₪9,000. To save the date, please pay a deposit of ₪2,700 here: [link]. The balance of ₪6,300 is due a week before the wedding. The cancellation terms are in the attached agreement.
 
-One message, one amount, one link.
+One message, one amount, one link. The name and the numbers are made up, so put in your own.
 
 ## How it works in OpalSwift
 
 - You send a quote with the deposit already worked out. The client accepts online and goes on to pay the deposit.
 - The balance is saved as a second payment, and reminders go out by themselves if it's late.
-- Each payment gets its receipt through the invoicing provider you connect.
+- Receipts go out through the invoicing provider you connect. Some providers cover only card payments, so check cash and transfers before you choose.
 - The contract is signed online, and you see what's signed and what's paid in one place.
 
 [See OpalSwift for photographers](/photographer).
@@ -86,3 +86,4 @@ And once more: this is general information. Check the current rules before you a
 - [Kol Zchut: tax invoice, transaction invoice and receipt (Hebrew)](https://www.kolzchut.org.il/he/%D7%94%D7%95%D7%A6%D7%90%D7%AA_%D7%97%D7%A9%D7%91%D7%95%D7%A0%D7%99%D7%AA_%D7%9E%D7%A1,_%D7%97%D7%A9%D7%91%D7%95%D7%A0%D7%99%D7%AA_%D7%A2%D7%A1%D7%A7%D7%94_%D7%95%D7%A7%D7%91%D7%9C%D7%94)
 - [Kol Zchut: osek patur (Hebrew)](https://www.kolzchut.org.il/he/%D7%A2%D7%95%D7%A1%D7%A7_%D7%A4%D7%98%D7%95%D7%A8)
 - [Consumer Protection Authority: smart consumer guide (Hebrew, PDF)](https://www.gov.il/BlobFolder/generalpage/information-olim-consumerism/he/smart-consumerism-he.pdf)
+- [Kol Zchut: cancelling a deal made online or by phone (Hebrew)](https://www.kolzchut.org.il/he/%D7%91%D7%99%D7%98%D7%95%D7%9C_%D7%A2%D7%A1%D7%A7%D7%94_%D7%A9%D7%A0%D7%A2%D7%A9%D7%AA%D7%94_%D7%91%D7%90%D7%99%D7%A0%D7%98%D7%A8%D7%A0%D7%98_%D7%90%D7%95_%D7%91%D7%98%D7%9C%D7%A4%D7%95%D7%9F)
