@@ -8,6 +8,8 @@ import type { SelectStudentFields } from '../../hooks/useSelectStudentFields';
 import { GuestExistingAccountPrompt } from '../GuestExistingAccountPrompt';
 import type { SelectStudentFormState, SharedAgeAlertProps } from './types';
 import { friendlyError } from '@/lib/userError';
+import { PasteMessage, useFilledFromMessage } from '@/features/paste-message/PasteMessage';
+import type { MessageReading } from '@shared/messageReading';
 
 /** An adult enrolling themselves (asks for a guardian if the date of birth shows under 18). */
 export function NewAdultForm({
@@ -74,6 +76,25 @@ export function NewAdultForm({
   } = fields;
   const { error, setError, isSubmitting, setIsSubmitting, setForceExistingEmailPrompt } = formState;
 
+  // Paste a message (studio admins only): fill what the message says, keep what it doesn't.
+  const filled = useFilledFromMessage();
+  const fillFromMessage = (reading: MessageReading) => {
+    const keys: string[] = [];
+    const take = (key: string, value: string | null, apply: (v: string) => void) => {
+      if (!value) return;
+      apply(value);
+      keys.push(key);
+    };
+    take('adultName', reading.personName, setAdultName);
+    take('adultEmail', reading.email, (v) => {
+      setAdultEmail(v);
+      setForceExistingEmailPrompt(false);
+    });
+    take('adultPhone', reading.phone, setAdultPhone);
+    take('adultDob', reading.birthDate, setAdultDob);
+    filled.mark(keys);
+  };
+
   return (
     <form
       className="space-y-4"
@@ -118,22 +139,27 @@ export function NewAdultForm({
           ? t('pages.enrolment.guest_adult_desc')
           : t('pages.enrolment.new_adult_desc')}
       </p>
+      {mode === 'admin' && <PasteMessage form="adult" showOther onReading={fillFromMessage} />}
       <fieldset className="border rounded p-4 space-y-3">
         <legend className="text-sm font-semibold px-1">{t('pages.enrolment.personal_section')}</legend>
         <input
           type="text"
           required
-          className="form-input w-full"
+          className={`form-input w-full ${filled.edge('adultName')}`}
           value={adultName}
-          onChange={(e) => setAdultName(e.target.value)}
+          onChange={(e) => {
+            filled.changed('adultName');
+            setAdultName(e.target.value);
+          }}
           placeholder={t('form.person.name')}
         />
         <input
           type="email"
           required={mode === 'guest'}
-          className="form-input w-full"
+          className={`form-input w-full ${filled.edge('adultEmail')}`}
           value={adultEmail}
           onChange={(e) => {
+            filled.changed('adultEmail');
             setAdultEmail(e.target.value);
             setForceExistingEmailPrompt(false);
           }}
@@ -149,16 +175,22 @@ export function NewAdultForm({
         )}
         <input
           type="tel"
-          className="form-input w-full"
+          className={`form-input w-full ${filled.edge('adultPhone')}`}
           value={adultPhone}
-          onChange={(e) => setAdultPhone(e.target.value)}
+          onChange={(e) => {
+            filled.changed('adultPhone');
+            setAdultPhone(e.target.value);
+          }}
           placeholder={t('form.person.phone')}
         />
         <input
           type="date"
-          className="form-input w-full"
+          className={`form-input w-full ${filled.edge('adultDob')}`}
           value={adultDob}
-          onChange={(e) => setAdultDob(e.target.value)}
+          onChange={(e) => {
+            filled.changed('adultDob');
+            setAdultDob(e.target.value);
+          }}
           placeholder={t('form.person.date_of_birth')}
           aria-label={t('form.person.date_of_birth')}
         />

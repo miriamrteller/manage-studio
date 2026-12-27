@@ -14,6 +14,8 @@ const h = vi.hoisted(() => ({
   send: vi.fn(async (_input: unknown) => ({ quoteId: 'q-5', sent: true })),
 }));
 
+// Paste a message is its own test (new-shoot-prefill); it needs the release list, so it's off here.
+vi.mock('@/features/whats-new/useEarlyFeatures', () => ({ useIsReleased: () => () => false }));
 vi.mock('@/hooks/useTenant', () => ({
   useTenant: () => ({ id: 't-1', name: 'Lens Studio', currency: 'ILS', language_default: 'en' }),
 }));

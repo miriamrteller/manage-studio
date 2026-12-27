@@ -7315,6 +7315,30 @@ export const APP_PAGES: Record<string, AppPage> = {
     ]
    },
    {
+    "part": "Paste message",
+    "gate": "release:paste_message",
+    "en": [
+     "Paste a message",
+     "Filled in from the message by AI. Check it before you save.",
+     "Also in the message:",
+     "Paste a WhatsApp message, email or DM",
+     "For example: Hi, I'm Dana, my daughter Noa is 7…",
+     "AI fills this in. Check it before you save.",
+     "Reading…",
+     "Fill in the form"
+    ],
+    "he": [
+     "הדבקת הודעה",
+     "מולא מההודעה בעזרת בינה מלאכותית. בדקו לפני השמירה.",
+     "עוד בהודעה:",
+     "הדביקו הודעת וואטסאפ, מייל או הודעה פרטית",
+     "למשל: היי, אני דנה, הבת שלי נועה בת 7…",
+     "הבינה המלאכותית ממלאת. בדקו לפני השמירה.",
+     "קוראים…",
+     "מילוי הטופס"
+    ]
+   },
+   {
     "part": "Send trial dialog",
     "en": [
      "Trial …",
@@ -7790,13 +7814,13 @@ export const APP_PAGES: Record<string, AppPage> = {
    {
     "part": "Job create form",
     "en": [
+     "Start",
      "Existing client",
      "New client",
      "Search clients",
      "Client name",
      "Client email",
      "Client phone",
-     "Start",
      "End",
      "Leave empty to use the package duration.",
      "Notes",
@@ -7805,13 +7829,13 @@ export const APP_PAGES: Record<string, AppPage> = {
      "Create without a quote"
     ],
     "he": [
+     "התחלה",
      "לקוח קיים",
      "לקוח חדש",
      "חיפוש לקוחות",
      "שם הלקוח",
      "אימייל הלקוח",
      "טלפון הלקוח",
-     "התחלה",
      "סיום",
      "השאירו ריק כדי להשתמש במשך החבילה.",
      "הערות",
@@ -8959,11 +8983,11 @@ export const APP_PAGES: Record<string, AppPage> = {
    {
     "part": "Job create form",
     "en": [
+     "Start",
      "Something went wrong. Please try again.",
      "Existing client",
      "New client",
      "Search clients",
-     "Start",
      "End",
      "Leave empty to use the package duration.",
      "Notes",
@@ -8972,11 +8996,11 @@ export const APP_PAGES: Record<string, AppPage> = {
      "Create without a quote"
     ],
     "he": [
+     "התחלה",
      "משהו השתבש. נסו שוב.",
      "לקוח קיים",
      "לקוח חדש",
      "חיפוש לקוחות",
-     "התחלה",
      "סיום",
      "השאירו ריק כדי להשתמש במשך החבילה.",
      "הערות",
@@ -9397,6 +9421,30 @@ export const APP_PAGES: Record<string, AppPage> = {
     "he": [
      "שם, הורה, דוא\"ל, טלפון, גיל, שיעור…",
      "לא נמצאו אנשים תואמים"
+    ]
+   },
+   {
+    "part": "Paste message",
+    "gate": "release:paste_message",
+    "en": [
+     "Paste a message",
+     "Filled in from the message by AI. Check it before you save.",
+     "Also in the message:",
+     "Paste a WhatsApp message, email or DM",
+     "For example: Hi, I'm Dana, my daughter Noa is 7…",
+     "AI fills this in. Check it before you save.",
+     "Reading…",
+     "Fill in the form"
+    ],
+    "he": [
+     "הדבקת הודעה",
+     "מולא מההודעה בעזרת בינה מלאכותית. בדקו לפני השמירה.",
+     "עוד בהודעה:",
+     "הדביקו הודעת וואטסאפ, מייל או הודעה פרטית",
+     "למשל: היי, אני דנה, הבת שלי נועה בת 7…",
+     "הבינה המלאכותית ממלאת. בדקו לפני השמירה.",
+     "קוראים…",
+     "מילוי הטופס"
     ]
    },
    {
@@ -15474,6 +15522,30 @@ export const APP_PAGES: Record<string, AppPage> = {
      "טוב לראות אתכם שוב! כבר נרשמתם אצלנו בעבר. נשלח לכם במייל קישור שפותח ישר את התשלום, בלי למלא שום דבר מחדש.",
      "מצטערים, לא הצלחנו לשלוח כרגע. אפשר לנסות שוב?",
      "שלחו לי קישור לתשלום"
+    ]
+   },
+   {
+    "part": "Paste message",
+    "gate": "release:paste_message",
+    "en": [
+     "Paste a message",
+     "Filled in from the message by AI. Check it before you save.",
+     "Also in the message:",
+     "Paste a WhatsApp message, email or DM",
+     "For example: Hi, I'm Dana, my daughter Noa is 7…",
+     "AI fills this in. Check it before you save.",
+     "Reading…",
+     "Fill in the form"
+    ],
+    "he": [
+     "הדבקת הודעה",
+     "מולא מההודעה בעזרת בינה מלאכותית. בדקו לפני השמירה.",
+     "עוד בהודעה:",
+     "הדביקו הודעת וואטסאפ, מייל או הודעה פרטית",
+     "למשל: היי, אני דנה, הבת שלי נועה בת 7…",
+     "הבינה המלאכותית ממלאת. בדקו לפני השמירה.",
+     "קוראים…",
+     "מילוי הטופס"
     ]
    },
    {

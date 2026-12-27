@@ -2,6 +2,7 @@ import { corsHeaders, jsonResponse } from "../_shared/edge-runtime/cors.ts";
 import { createServiceClient } from "../_shared/edge-runtime/supabase.ts";
 import { withMonitoring } from "../_shared/monitoring.ts";
 import { requireStudioAdmin } from "./access.ts";
+import { readPastedMessage } from "./message.ts";
 import { readExpenseReceipt } from "./receipt.ts";
 import { translateEmailText } from "./translate.ts";
 
@@ -12,6 +13,7 @@ import { translateEmailText } from "./translate.ts";
  *
  *   { text, from }                                         writes the other language (translate.ts)
  *   { task: "read_receipt", file_base64, media_type, language }  reads a receipt (receipt.ts)
+ *   { task: "read_message", text, form, language, choices? }    reads a pasted message (message.ts)
  *
  * Only a signed-in studio admin can call it. Each helper keeps its own daily limits, counted from
  * its own audit_log action, so one can't use up the other's.
@@ -34,6 +36,7 @@ Deno.serve(withMonitoring("translate-email-text", async (req) => {
 
   const task = input && typeof input === "object" ? (input as { task?: unknown }).task : undefined;
   if (task === "read_receipt") return readExpenseReceipt(service, admin, input);
+  if (task === "read_message") return readPastedMessage(service, admin, input);
   if (task === undefined || task === "translate") return translateEmailText(service, admin, input);
   return jsonResponse({ error: "Invalid payload" }, 400);
 }));

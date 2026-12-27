@@ -10,6 +10,8 @@ import { useJobPackages, useJobs } from '../hooks/useJobs';
 import { addMinutesLocal, fromDateTimeLocal } from '../lib/jobStatus';
 import { PackageSelect } from './PackageSelect';
 import { friendlyError } from '@/lib/userError';
+import { PasteMessage, useFilledFromMessage } from '@/features/paste-message/PasteMessage';
+import type { MessageReading } from '@shared/messageReading';
 
 export type ClientMode = 'existing' | 'new';
 
@@ -88,6 +90,34 @@ export function JobCreateForm({ onCreated, prefill = null }: JobCreateFormProps)
     if (suggested && !endTouched) setEndsAt(suggested);
   }, [startsAt, packageMinutes, endTouched]);
 
+  // Paste a message: fill what the message says, keep what it doesn't. A date with no time
+  // can't go in the start box without guessing a time, so it goes in Notes with anything else.
+  const filled = useFilledFromMessage();
+  const packageChoices = (packagesQuery.data ?? []).map((p) => ({ id: p.id, name: p.name }));
+  const fillFromMessage = (reading: MessageReading) => {
+    const keys: string[] = [];
+    const take = (key: string, value: string | null, apply: (v: string) => void) => {
+      if (!value) return;
+      apply(value);
+      keys.push(key);
+    };
+    const newClient = mode === 'new' || personId === null;
+    if (newClient && (reading.personName || reading.email || reading.phone)) {
+      setMode('new');
+      take('clientName', reading.personName, setClientName);
+      take('clientEmail', reading.email, setClientEmail);
+      take('clientPhone', reading.phone, setClientPhone);
+    }
+    take('offeringId', reading.choiceId, setOfferingId);
+    take('location', reading.location, setLocation);
+    const fullStart = reading.startsAt && reading.startsAt.length > 10 ? reading.startsAt : null;
+    take('startsAt', fullStart, setStartsAt);
+    const dayOnly = reading.startsAt && !fullStart ? `${t('pages.jobs.starts_at')}: ${reading.startsAt}` : null;
+    const extra = [dayOnly, reading.other].filter(Boolean).join('\n');
+    take('notes', extra || null, (v) => setNotes((current) => (current.trim() ? `${current}\n${v}` : v)));
+    filled.mark(keys);
+  };
+
   const canSubmit =
     offeringId !== '' && (mode === 'existing' ? personId !== null : clientName.trim() !== '');
 
@@ -147,6 +177,7 @@ export function JobCreateForm({ onCreated, prefill = null }: JobCreateFormProps)
   return (
     <form onSubmit={handleSubmit} className="card p-4 space-y-4" aria-label={t('pages.jobs.new')}>
       <h2 className="font-semibold">{t('pages.jobs.new')}</h2>
+      <PasteMessage form="project" choices={packageChoices} onReading={fillFromMessage} />
 
       <fieldset className="space-y-2" data-tour="shoot-client">
         <legend className="text-sm font-medium">{labels.account.singular}</legend>
@@ -181,19 +212,19 @@ export function JobCreateForm({ onCreated, prefill = null }: JobCreateFormProps)
               <label htmlFor="job-client-name" className="block text-sm font-medium mb-1">
                 {t('pages.jobs.client_name')} *
               </label>
-              <input id="job-client-name" required className="w-full border rounded px-3 py-2" value={clientName} onChange={(e) => setClientName(e.target.value)} />
+              <input id="job-client-name" required className={`w-full border rounded px-3 py-2 ${filled.edge('clientName')}`} value={clientName} onChange={(e) => { filled.changed('clientName'); setClientName(e.target.value); }} />
             </div>
             <div>
               <label htmlFor="job-client-email" className="block text-sm font-medium mb-1">
                 {t('pages.jobs.client_email')}
               </label>
-              <input id="job-client-email" type="email" dir="ltr" className="w-full border rounded px-3 py-2" value={clientEmail} onChange={(e) => setClientEmail(e.target.value)} />
+              <input id="job-client-email" type="email" dir="ltr" className={`w-full border rounded px-3 py-2 ${filled.edge('clientEmail')}`} value={clientEmail} onChange={(e) => { filled.changed('clientEmail'); setClientEmail(e.target.value); }} />
             </div>
             <div>
               <label htmlFor="job-client-phone" className="block text-sm font-medium mb-1">
                 {t('pages.jobs.client_phone')}
               </label>
-              <input id="job-client-phone" type="tel" dir="ltr" className="w-full border rounded px-3 py-2" value={clientPhone} onChange={(e) => setClientPhone(e.target.value)} />
+              <input id="job-client-phone" type="tel" dir="ltr" className={`w-full border rounded px-3 py-2 ${filled.edge('clientPhone')}`} value={clientPhone} onChange={(e) => { filled.changed('clientPhone'); setClientPhone(e.target.value); }} />
             </div>
           </div>
         )}
@@ -205,20 +236,24 @@ export function JobCreateForm({ onCreated, prefill = null }: JobCreateFormProps)
           label={`${labels.offering.singular} *`}
           packages={packagesQuery.data ?? []}
           value={offeringId}
-          onChange={setOfferingId}
+          onChange={(v) => {
+            filled.changed('offeringId');
+            setOfferingId(v);
+          }}
+          className={filled.edge('offeringId')}
           required
         />
         <div>
           <label htmlFor="job-location" className="block text-sm font-medium mb-1">
             {t('pages.jobs.location')}
           </label>
-          <input id="job-location" className="w-full border rounded px-3 py-2" value={location} onChange={(e) => setLocation(e.target.value)} />
+          <input id="job-location" className={`w-full border rounded px-3 py-2 ${filled.edge('location')}`} value={location} onChange={(e) => { filled.changed('location'); setLocation(e.target.value); }} />
         </div>
         <div>
           <label htmlFor="job-starts" className="block text-sm font-medium mb-1">
             {t('pages.jobs.starts_at')}
           </label>
-          <input id="job-starts" type="datetime-local" className="w-full border rounded px-3 py-2" value={startsAt} onChange={(e) => setStartsAt(e.target.value)} />
+          <input id="job-starts" type="datetime-local" className={`w-full border rounded px-3 py-2 ${filled.edge('startsAt')}`} value={startsAt} onChange={(e) => { filled.changed('startsAt'); setStartsAt(e.target.value); }} />
         </div>
         <div>
           <label htmlFor="job-ends" className="block text-sm font-medium mb-1">
@@ -236,7 +271,7 @@ export function JobCreateForm({ onCreated, prefill = null }: JobCreateFormProps)
         <label htmlFor="job-notes" className="block text-sm font-medium mb-1">
           {t('pages.jobs.notes')}
         </label>
-        <textarea id="job-notes" rows={2} className="w-full border rounded px-3 py-2" value={notes} onChange={(e) => setNotes(e.target.value)} />
+        <textarea id="job-notes" rows={2} className={`w-full border rounded px-3 py-2 ${filled.edge('notes')}`} value={notes} onChange={(e) => { filled.changed('notes'); setNotes(e.target.value); }} />
       </div>
 
       {error && (

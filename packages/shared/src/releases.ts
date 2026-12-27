@@ -149,6 +149,10 @@ export const RELEASES: readonly Release[] = [
   // Open receipt + Receipts for your accountant (month or year download). Waits for the first
   // Takbull copy to land on its payment on HQ.
   { id: 'receipts_for_accountant', liveOn: '2026-12-27', awaitingProof: true },
+  // Paste a message (owner, 23 Dec 2026, yes 27 Dec): the AI fills in Add a student, a new
+  // client in Enrol and New project from a pasted WhatsApp message or email. Nothing studios rely
+  // on changes: it is a new button, and Save works as before.
+  { id: 'paste_message', liveOn: '2026-12-27' },
 ];
 
 /** OpalSwift's own studio always gets new features early (owner, 16 Dec 2026). */

@@ -7307,6 +7307,10 @@
       "receipts_for_accountant": {
         "title": "Receipts for your accountant",
         "body": "Open any receipt, and download a month or a year of them in one file to send to your accountant."
+      },
+      "paste_message": {
+        "title": "Paste a message to fill in a form",
+        "body": "Paste a WhatsApp message or email into Add a student, Enrol or New project. AI fills in the details, and you check them and save."
       }
     }
   },
@@ -7835,5 +7839,18 @@
     "title": "That didn't go through",
     "sub": "Please try again. You can use the same card or a different one.",
     "try_again": "Try again"
+  },
+  "paste_message": {
+    "button": "Paste a message",
+    "label": "Paste a WhatsApp message, email or DM",
+    "placeholder": "For example: Hi, I'm Dana, my daughter Noa is 7…",
+    "note": "AI fills this in. Check it before you save.",
+    "fill": "Fill in the form",
+    "reading": "Reading…",
+    "filled": "Filled in from the message by AI. Check it before you save.",
+    "also_in_message": "Also in the message:",
+    "not_read": "We couldn't find any details in this message. You can type them in.",
+    "daily_limit": "You've used today's messages. You can type the details in, and it works again tomorrow.",
+    "unavailable": "This isn't working right now. You can type the details in."
   }
 }
