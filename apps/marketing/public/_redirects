@@ -1,2 +1,6 @@
 /sofer-stam /skins 301
 /sofer-stam.html /skins 301
+# There is no /en page: the home page shows English from ?lang=en. Without this, /en/ served
+# the home page with its scripts looked up under /en/ (fixed by root-relative links too).
+/en /?lang=en 302
+/en/ /?lang=en 302

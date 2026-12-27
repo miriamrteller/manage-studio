@@ -1,7 +1,7 @@
 import type { SupabaseClient } from "https://esm.sh/@supabase/supabase-js@2.105.3";
 import { TakbullApiError, takbullTokenOutcome, type TakbullApi, type TakbullChargeTokenRequest } from "./client.ts";
 import { takbullApiForPlatform } from "./index.ts";
-import { recordHqPayment } from "./platform-hq-ledger.ts";
+import { planAfterCharge, settleSavedPlanCharge } from "./platform-billing-settle.ts";
 import {
   loadStudioPayer,
   PLATFORM_ORDER_PREFIX,
@@ -10,7 +10,7 @@ import {
   type StudioPayer,
 } from "./platform-billing.ts";
 import { studioDate } from "../../email-dist/studioTime.js";
-import { isLivePrice, monthOfDay, nextPaymentDay, planPaymentAgorot, savedPlanCharge, type PlanInterval } from "../../email-dist/platformPlan.js";
+import { isLivePrice, monthOfDay, planPaymentAgorot, type PlanInterval } from "../../email-dist/platformPlan.js";
 import { directionOf, type Language } from "../../email-dist/i18n/languages.js";
 import { copyIn } from "../../email-dist/i18n/copy.js";
 
@@ -205,22 +205,13 @@ async function chargeStudio(
   ctx: { now: () => Date; documentType?: number; notifyDeclined?: Deps["notifyDeclined"] },
 ): Promise<StudioOutcome> {
   const tenantId = sub.tenant_id;
-  const plan = savedPlanCharge({
-    billingInterval: sub.billing_interval ?? null,
-    pendingInterval: sub.pending_interval ?? null,
-    monthlyAmountAgorot: sub.monthly_amount_agorot,
-    joiningPriceUntil: sub.joining_price_until ?? null,
-  }, sub.next_charge_on as string);
-  const interval: PlanInterval = plan.interval;
   // The plan as it stands after this payment: a waiting switch takes effect, and a joining price
-  // whose 12 months are over gives way to the normal price.
-  const switched = {
-    billing_interval: interval,
-    pending_interval: null,
-    ...(plan.joiningEnded ? { monthly_amount_agorot: null, joining_price_until: null } : {}),
-  };
+  // whose 12 months are over gives way to the normal price (one rule, with the payment notice).
+  const plan = planAfterCharge(sub, sub.next_charge_on as string);
+  const interval: PlanInterval = plan.interval;
+  const switched = plan.switched;
   const period = monthOfDay(sub.next_charge_on as string);
-  const next = nextPaymentDay(sub.next_charge_on as string, interval);
+  const next = plan.next;
   const stamp = () => ctx.now().toISOString();
 
   const { data: attempts } = await service
@@ -322,29 +313,17 @@ async function chargeStudio(
   }
 
   // Bug repeat-charge-no-receipt (27 Dec 2026): keep Takbull's receipt, as the first payment does.
+  // The transaction number comes with the payment notice a minute later (processSavedChargeIpn).
   const documentId = answer.documentId != null ? String(answer.documentId) : null;
-  await service
-    .from("platform_payments")
-    .update({
-      status: "succeeded",
-      takbull_order_ref: orderRef,
-      document_url: documentId,
-      updated_at: stamp(),
-    })
-    .eq("id", paymentId)
-    .eq("status", "pending");
-  await service
-    .from("studio_subscriptions")
-    .update({ next_charge_on: next, paid_through: next, failed_attempts: 0, last_failed_at: null, ...switched, updated_at: stamp() })
-    .eq("tenant_id", tenantId);
-  await recordHqPayment(service, {
-    studioTenantId: tenantId,
-    chargeType: "renewal",
+  await settleSavedPlanCharge(service, {
+    paymentId,
+    tenantId,
+    periodStart: sub.next_charge_on as string,
     amountAgorot,
-    description: interval === "year" ? "OpalSwift yearly plan" : "OpalSwift monthly plan",
-    providerRef: orderId != null ? `takbull_order_${orderId}` : `${PLATFORM_ORDER_PREFIX}${paymentId}`,
+    plan,
+    orderRef,
     documentId,
-    paidAt: stamp(),
+    nowIso: stamp(),
   });
   return { tenantId, result: "succeeded", paymentId, period };
 

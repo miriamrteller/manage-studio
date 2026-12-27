@@ -10730,6 +10730,34 @@ export const APP_PAGES: Record<string, AppPage> = {
     ]
    },
    {
+    "part": "Pay text choice",
+    "gate": "release:pay_text",
+    "en": [
+     "Clients see just your ways to pay. Your own payment instructions are kept.",
+     "Bring my words back",
+     "You've written how to pay in two places",
+     "Clients see both, so they may read the same thing twice. Which would you like them to see?",
+     "Your payment instructions (Payment settings)",
+     "Your ways to pay (How clients can pay you)",
+     "Just the ways to pay",
+     "Keep both",
+     "Maybe later",
+     "You can bring your words back any time."
+    ],
+    "he": [
+     "הלקוחות רואים רק את דרכי התשלום שלכם. הוראות התשלום שכתבתם נשמרות.",
+     "להחזיר את הנוסח שלי",
+     "כתבתם איך משלמים בשני מקומות",
+     "הלקוחות רואים את שניהם, ואולי יקראו את אותו הדבר פעמיים. מה תרצו שיראו?",
+     "הוראות התשלום שלכם (הגדרות תשלום)",
+     "דרכי התשלום שלכם (איך לקוחות יכולים לשלם לכם)",
+     "רק דרכי התשלום",
+     "להשאיר את שניהם",
+     "אולי אחר כך",
+     "תמיד אפשר להחזיר את הנוסח שלכם."
+    ]
+   },
+   {
     "part": "Term pricing setting",
     "en": [
      "Paying by the term",
@@ -12204,6 +12232,34 @@ export const APP_PAGES: Record<string, AppPage> = {
      "הלקוחות משלמים אונליין בכרטיס, בכל מקום שבו הם משלמים לך. אפשר לכבות אם תשלומים בכרטיס עדיין לא עובדים אצלך.",
      "גם בחנות התמונות",
      "כבוי: הזמנות תמונות משולמות בדרכים שלמטה."
+    ]
+   },
+   {
+    "part": "Pay text choice",
+    "gate": "release:pay_text",
+    "en": [
+     "Clients see just your ways to pay. Your own payment instructions are kept.",
+     "Bring my words back",
+     "You've written how to pay in two places",
+     "Clients see both, so they may read the same thing twice. Which would you like them to see?",
+     "Your payment instructions (Payment settings)",
+     "Your ways to pay (How clients can pay you)",
+     "Just the ways to pay",
+     "Keep both",
+     "Maybe later",
+     "You can bring your words back any time."
+    ],
+    "he": [
+     "הלקוחות רואים רק את דרכי התשלום שלכם. הוראות התשלום שכתבתם נשמרות.",
+     "להחזיר את הנוסח שלי",
+     "כתבתם איך משלמים בשני מקומות",
+     "הלקוחות רואים את שניהם, ואולי יקראו את אותו הדבר פעמיים. מה תרצו שיראו?",
+     "הוראות התשלום שלכם (הגדרות תשלום)",
+     "דרכי התשלום שלכם (איך לקוחות יכולים לשלם לכם)",
+     "רק דרכי התשלום",
+     "להשאיר את שניהם",
+     "אולי אחר כך",
+     "תמיד אפשר להחזיר את הנוסח שלכם."
     ]
    },
    {
