@@ -255,7 +255,8 @@ describe('menu per vertical', () => {
   // Daily pages first, set-once pages last (owner, 26 Dec 2026).
   const finance = [
     '/admin/finance', '/admin/finance/owed', '/admin/finance/payments', '/admin/finance/expenses', '/admin/finance/discounts',
-    '/admin/finance/import', '/admin/finance/expenses/categories', '/admin/finance/accounts',
+    // The Import page, a tab of Clients and of Finance (owner, 27 Dec 2026); the money import stays.
+    '/admin/import?kind=money', '/admin/finance/import', '/admin/finance/expenses/categories', '/admin/finance/accounts',
   ];
   const bookings = ['/admin/bookings/packages', '/admin/bookings/diary'];
 
@@ -263,7 +264,7 @@ describe('menu per vertical', () => {
     expect(paths('dance-studio', ['tenant_admin'])).toEqual([
       '/admin',
       '/admin/leads', '/admin/leads/get', '/admin/leads/settings',
-      '/admin/people', '/admin/people/families', '/admin/people/notifications',
+      '/admin/people', '/admin/people/families', '/admin/people/notifications', '/admin/import?kind=clients',
       '/admin/classes', '/admin/classes/levels', '/admin/classes/seasons', '/admin/classes/teachers', '/admin/classes/cards', '/admin/classes/health-funds',
       ...bookings,
       '/admin/shop/studio',
@@ -276,7 +277,7 @@ describe('menu per vertical', () => {
     expect(paths('photographer', ['tenant_admin'])).toEqual([
       '/admin',
       '/admin/leads', '/admin/leads/get', '/admin/leads/settings',
-      '/admin/people', '/admin/people/notifications',
+      '/admin/people', '/admin/people/notifications', '/admin/import?kind=clients',
       '/admin/projects', '/admin/projects/quotes',
       ...bookings,
       '/admin/shop/photos',
