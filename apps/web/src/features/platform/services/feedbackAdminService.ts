@@ -27,6 +27,8 @@ export interface FeedbackItem {
   idea_changes: string[];
   /** The planning run's full plan (markdown), for the owner; null until it is written. */
   idea_full_plan: string | null;
+  /** Bugs: the emails to this studio about it (bug confirmed, then fixed); null when none. */
+  bug_emails: { issue: number; confirmed_sent_at: string | null; fixed_sent_at: string | null } | null;
 }
 
 type Row = {
@@ -43,6 +45,7 @@ type Row = {
   idea_full_plan: string | null;
   tenants: { name: string; subdomain: string; skin: string; verticals: { display_name: string } | null } | null;
   user_profiles: { email: string | null } | null;
+  platform_bug_notices: Array<{ issue: number; confirmed_sent_at: string | null; fixed_sent_at: string | null }> | null;
 };
 
 /** Newest first. Only the platform owner can read these (database rules). */
@@ -50,7 +53,7 @@ export async function fetchFeedback(): Promise<FeedbackItem[]> {
   const { data, error } = await supabase
     .from('studio_feedback')
     .select(
-      'id, kind, message, route, screenshot_path, status, created_at, idea_stage, idea_plan, idea_changes, idea_full_plan, tenants(name, subdomain, skin, verticals(display_name)), user_profiles(email)',
+      'id, kind, message, route, screenshot_path, status, created_at, idea_stage, idea_plan, idea_changes, idea_full_plan, tenants(name, subdomain, skin, verticals(display_name)), user_profiles(email), platform_bug_notices(issue, confirmed_sent_at, fixed_sent_at)',
     )
     .order('created_at', { ascending: false })
     .limit(500);
@@ -71,6 +74,7 @@ export async function fetchFeedback(): Promise<FeedbackItem[]> {
     idea_plan: r.idea_plan ?? null,
     idea_changes: Array.isArray(r.idea_changes) ? r.idea_changes : [],
     idea_full_plan: r.idea_full_plan ?? null,
+    bug_emails: r.platform_bug_notices?.[0] ?? null,
   }));
 }
 
