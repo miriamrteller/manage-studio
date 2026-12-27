@@ -14,6 +14,7 @@
 import type { AssistantReply } from '@shared/assistantReply';
 import type { LookupPeriod, StudioLookupKind } from '@shared/studioLookups';
 import { HELP_TOPICS } from '@/features/help/helpTopics';
+import type { Language } from '@shared/i18n/languages';
 import i18n from '@/i18n/i18n';
 import { BASE_NAMESPACE } from '@/i18n/verticalNamespace';
 import type { DemoContext, FunctionHandler, Row } from './fakeSupabase';
@@ -33,7 +34,7 @@ const NOT_KNOWN = {
 } as const;
 
 /** Wording that differs in the example studio: no AI here, and nothing leaves the page. */
-export const DEMO_ASSISTANT_WORDS: Record<'en' | 'he', Record<string, string>> = {
+export const DEMO_ASSISTANT_WORDS: Partial<Record<Language, Record<string, string>>> = {
   en: {
     'assistant.ai_notice': "Example answers from a made-up studio. There's no AI here, and nothing you type leaves this page.",
     'assistant.studio.notice_on': "You can also ask about this example studio's records, such as who owes money or what a client paid.",
@@ -125,7 +126,7 @@ export function exampleAnswer(
     if (id) return reply({ answer: opts.summary(id), guideIds: [id], showMe: id });
   }
 
-  const words = opts.language === 'he' ? NOT_KNOWN.he : NOT_KNOWN.en;
+  const words = NOT_KNOWN[opts.language as keyof typeof NOT_KNOWN] ?? NOT_KNOWN.en;
   const howTo: readonly string[] = (words.howTo as Record<string, readonly string[]>)[opts.vertical] ?? [];
   const names: Record<string, string | null | undefined> = { paid: opts.clients?.paid, contact: opts.clients?.contact };
   const records = opts.studioData
@@ -157,8 +158,8 @@ export const assistantFunctions: Record<string, FunctionHandler> = {
 /** Puts the example studio's Ask OpalSwift wording in, and again whenever a language's wording loads. */
 export function applyDemoAssistantWords(): void {
   const apply = () => {
-    for (const lng of ['en', 'he'] as const) {
-      if (i18n.hasResourceBundle(lng, BASE_NAMESPACE)) i18n.addResources(lng, BASE_NAMESPACE, DEMO_ASSISTANT_WORDS[lng]);
+    for (const [lng, words] of Object.entries(DEMO_ASSISTANT_WORDS)) {
+      if (words && i18n.hasResourceBundle(lng, BASE_NAMESPACE)) i18n.addResources(lng, BASE_NAMESPACE, words);
     }
   };
   apply();
