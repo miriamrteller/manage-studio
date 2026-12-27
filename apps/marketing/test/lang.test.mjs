@@ -12,7 +12,7 @@ const topbar = readFileSync(new URL('topbar.js', pub), 'utf8');
 const home = readFileSync(new URL('index.html', pub), 'utf8');
 const homeScript = home.slice(home.lastIndexOf('<script>') + 8, home.lastIndexOf('</script>'));
 
-function browser({ languages, store = {} }) {
+function browser({ languages, store = {}, search = '' }) {
   const el = () => ({ classList: { toggle() {} }, setAttribute() {}, innerHTML: '' });
   const html = { lang: 'he', dir: 'rtl' };
   const ctx = {
@@ -33,7 +33,8 @@ function browser({ languages, store = {} }) {
       createElement: () => el(),
       addEventListener() {},
     },
-    location: { pathname: '/photographer.html' },
+    location: { pathname: '/photographer.html', search },
+    URLSearchParams,
   };
   ctx.window = ctx;
   return { ctx, html, store };
@@ -63,6 +64,15 @@ for (const [name, src] of [['top bar', topbar], ['home page', homeScript]]) {
     assert.deepEqual(b.store, {});
   });
 
+  test(`${name}: ?lang= in the address wins for that visit and is not saved`, () => {
+    // opalswift.com/en goes to /?lang=en (_redirects).
+    const b = run({ languages: ['he-IL'], store: { os_lang_choice: 'he' }, search: '?lang=en' });
+    assert.equal(b.html.lang, 'en');
+    assert.equal(b.store.os_lang_choice, 'he');
+    assert.equal(run({ languages: ['en-US'], search: '?lang=he' }).html.lang, 'he');
+    assert.equal(run({ languages: ['en-US'], search: '?lang=fr' }).html.lang, 'en');
+  });
+
   test(`${name}: the language button's choice is kept and wins`, () => {
     const b = run({ languages: ['en-US'] });
     b.ctx.setLang('he', true);
@@ -76,4 +86,10 @@ for (const [name, src] of [['top bar', topbar], ['home page', homeScript]]) {
 test('the top bar buttons remember the choice', () => {
   assert.match(topbar, /setLang\(\\'he\\', true\)/);
   assert.match(topbar, /setLang\(\\'en\\', true\)/);
+});
+
+test('opalswift.com/en and /en/ go to the home page in English', () => {
+  const redirects = readFileSync(new URL('_redirects', pub), 'utf8');
+  assert.match(redirects, /^\/en \/\?lang=en 30[12]$/m);
+  assert.match(redirects, /^\/en\/ \/\?lang=en 30[12]$/m);
 });

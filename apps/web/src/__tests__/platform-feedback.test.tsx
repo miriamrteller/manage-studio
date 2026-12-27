@@ -80,6 +80,20 @@ describe('Platform > Feedback', () => {
     expect(screen.getByText('Dance studio')).toBeTruthy();
   });
 
+  it('keeps the Type filter, with All, as the same choice as the tabs', async () => {
+    svc.fetch.mockResolvedValue(ITEMS);
+    renderInbox();
+    await screen.findByText('Let clients swap a class');
+    const type = screen.getByLabelText('platform_feedback.filter_kind') as HTMLSelectElement;
+    expect(type.value).toBe('idea');
+    fireEvent.change(type, { target: { value: '' } });
+    expect(screen.getByText('Save does nothing')).toBeTruthy();
+    expect(screen.getByText('Let clients swap a class')).toBeTruthy();
+    expect(screen.getAllByRole('tab').every((tab) => tab.getAttribute('aria-selected') === 'false')).toBe(true);
+    fireEvent.click(screen.getAllByRole('tab')[1]);
+    expect(type.value).toBe('bug');
+  });
+
   it('changes the status of one message', async () => {
     svc.fetch.mockResolvedValue(ITEMS);
     svc.setStatus.mockResolvedValue(undefined);

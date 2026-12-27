@@ -2,7 +2,7 @@ import { realLoginEmail } from '@shared/studioLogin';
 import { useEffect, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useLocation, useNavigate } from 'react-router-dom';
-import { HelpCircle, LogOut, MessageSquare, PanelLeftClose, PanelLeftOpen, Sparkles, X } from 'lucide-react';
+import { HelpCircle, LogOut, MessageSquare, PanelLeftClose, PanelLeftOpen, Sparkles, Wallet, X } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { supabase } from '@/lib/supabase';
 import { cn } from '@/lib/utils';
@@ -74,7 +74,11 @@ export function NavDrawer() {
   const settingsEntry = groupNavEntries(navItems.filter((item) => item.area === 'settings'))[0];
   const settingsLabel = settingsEntry ? entryLabel(settingsEntry) : '';
   const SettingsIcon = settingsEntry ? navEntryIcon(settingsEntry, vertical) : null;
-  const settingsActive = settingsEntry?.items.some((item) => item.path === activePath) ?? false;
+  // Your plan, under Settings (owner, 26 Dec 2026: it was hard to find inside Online payments).
+  // The same tab of Settings, so it shows exactly when that tab does.
+  const planItem = navItems.find((item) => item.area === 'settings' && item.platformPlan);
+  const planActive = !!planItem && new URLSearchParams(location.search).get('tab') === 'plan';
+  const settingsActive = !planActive && (settingsEntry?.items.some((item) => item.path === activePath) ?? false);
 
   const handleNavigate = (path: string) => {
     navigate(path);
@@ -209,6 +213,24 @@ export function NavDrawer() {
             >
               <SettingsIcon size={18} aria-hidden className="shrink-0" />
               {!isIconsOnly && <span className="truncate">{settingsLabel}</span>}
+            </button>
+          )}
+          {planItem && (
+            <button
+              type="button"
+              onClick={() => handleNavigate(planItem.path)}
+              aria-label={isIconsOnly ? t(planItem.labelKey) : undefined}
+              title={isIconsOnly ? t(planItem.labelKey) : undefined}
+              aria-current={planActive ? 'page' : undefined}
+              className={cn(
+                'flex w-full items-center gap-3 rounded-md py-2 text-start text-sm font-medium text-[var(--nav-text)] transition-colors hover:bg-[var(--nav-hover)]',
+                'focus-visible:outline-2 focus-visible:outline-[var(--nav-text)] focus-visible:outline-offset-[-2px]',
+                isIconsOnly ? 'justify-center px-0' : 'px-2',
+                planActive && 'bg-[var(--nav-active)]',
+              )}
+            >
+              <Wallet size={18} aria-hidden className="shrink-0" />
+              {!isIconsOnly && <span className="truncate">{t(planItem.labelKey)}</span>}
             </button>
           )}
           {canReport && (

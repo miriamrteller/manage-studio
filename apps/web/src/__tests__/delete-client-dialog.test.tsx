@@ -74,7 +74,7 @@ describe('Delete client', () => {
     renderDialog();
     expect(await screen.findByText(/so the record is kept/)).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Delete for good' })).toBeNull();
-    fireEvent.click(screen.getByRole('button', { name: 'Set to Inactive' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Set to inactive' }));
     await waitFor(() => expect(update).toHaveBeenCalledWith(expect.anything(), 'p-1', { status: 'inactive' }));
     expect(spy).toHaveBeenCalledTimes(1);
   });

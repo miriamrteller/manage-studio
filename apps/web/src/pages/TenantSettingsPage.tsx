@@ -3,7 +3,10 @@ import { SettingsContents } from '@/features/settings/components/SettingsContent
 import { useIsReleased } from '@/features/whats-new/useEarlyFeatures';
 import { Navigate, useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { Paintbrush, Building2, Briefcase, Globe, ToggleRight, CreditCard, FileText, Scale, ShieldCheck } from 'lucide-react';
+import { Paintbrush, Building2, Briefcase, Globe, ToggleRight, CreditCard, FileText, Scale, ShieldCheck, LayoutList, Wallet } from 'lucide-react';
+import { TIDY_MENUS_RELEASE } from '@/components/Navigation/navigationConfig';
+import { SettingsOverview } from '@/features/settings/components/SettingsOverview';
+import { PlatformPlanSection } from '@/features/settings/components/PlatformPlanSection';
 
 import type { SettingsSection } from '@/features/settings/components/SettingsLayout';
 import { BrandingSettingsForm } from '@/features/settings/components/BrandingSettingsForm';
@@ -29,6 +32,22 @@ function InvoicingSection() {
 }
 
 const SETTINGS_SECTIONS: SettingsSection[] = [
+  {
+    // Where Settings opens once "tidy_menus" is out (owner, 26 Dec 2026).
+    id: 'overview',
+    labelKey: 'settings.tabs.overview',
+    label: 'All settings',
+    icon: LayoutList,
+    component: SettingsOverview,
+  },
+  {
+    // Your OpalSwift plan on its own tab; it also stays in Online payments (no place is taken away).
+    id: 'plan',
+    labelKey: 'settings.tabs.plan',
+    label: 'Your plan',
+    icon: Wallet,
+    component: PlatformPlanSection,
+  },
   {
     id: 'branding',
     labelKey: 'settings.tabs.branding',
@@ -94,7 +113,9 @@ const SETTINGS_SECTIONS: SettingsSection[] = [
   },
 ];
 
+/** Where Settings opens: All settings once "tidy_menus" is out, Look & logo before. */
 const DEFAULT_TAB = 'branding';
+const OVERVIEW_TAB = 'overview';
 
 /** Sections that moved to their own area's tabs: old links (?tab=…) still land there. */
 const MOVED_TABS: Record<string, string> = {
@@ -110,13 +131,16 @@ export function TenantSettingsPage() {
   const { t } = useTranslation();
   const [searchParams] = useSearchParams();
   const tabParam = searchParams.get('tab');
-  const easyToFind = useIsReleased()('easy_to_find');
+  const isReleased = useIsReleased();
+  const easyToFind = isReleased('easy_to_find');
+  const tidyMenus = isReleased(TIDY_MENUS_RELEASE);
+  const opensOn = tidyMenus ? OVERVIEW_TAB : DEFAULT_TAB;
 
   const active = useMemo(
     () =>
-      SETTINGS_SECTIONS.find((s) => s.id === tabParam) ??
-      SETTINGS_SECTIONS.find((s) => s.id === DEFAULT_TAB)!,
-    [tabParam],
+      SETTINGS_SECTIONS.find((s) => s.id === tabParam && (tidyMenus || (s.id !== OVERVIEW_TAB && s.id !== 'plan'))) ??
+      SETTINGS_SECTIONS.find((s) => s.id === opensOn)!,
+    [tabParam, tidyMenus, opensOn],
   );
 
   if (tabParam && MOVED_TABS[tabParam]) {
@@ -130,7 +154,7 @@ export function TenantSettingsPage() {
         {t('settings.title', 'Settings')}
       </h1>
       {/* All the tabs in one folded list, on the first tab (easy-to-find audit, 24 Dec 2026). */}
-      {easyToFind && active.id === DEFAULT_TAB && <SettingsContents />}
+      {easyToFind && !tidyMenus && active.id === DEFAULT_TAB && <SettingsContents />}
       <div id={`tabpanel-${active.id}`}>
         <ActiveComponent />
       </div>
