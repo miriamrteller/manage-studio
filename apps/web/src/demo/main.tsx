@@ -12,7 +12,10 @@ import React from 'react';
 import ReactDOM from 'react-dom/client';
 import App from '../App';
 import { DemoBar } from './DemoBar';
-import { ADMIN_USER_ID, CLIENT_USER_ID, DEMO_HOME, TENANT_ID } from './seed';
+import { installTour } from './tour/engine';
+import { TourLayer } from './tour/TourLayer';
+import { TOURS } from './tour/tours';
+import { ADMIN_USER_ID, CLIENT_USER_ID, DEMO_HOME, DEMO_STUDIO_ID, TENANT_ID } from './seed';
 import '../fonts';
 import '../index.css';
 import { setInactivitySignOutEnabled } from '../lib/inactivity/config';
@@ -59,7 +62,15 @@ if (askedLanguage) {
 // Every feature in the demo is already there for the visitor: no "What's new" bar on top.
 for (const userId of [ADMIN_USER_ID, CLIENT_USER_ID]) markSeen(userId, RELEASES.map((r) => r.id));
 
+// ?demo-debug: the example data, to look at from the browser console.
+if (new URLSearchParams(window.location.search).has('demo-debug')) {
+  (window as unknown as { demoDb: unknown }).demoDb = demoClient.db;
+}
+
 startEmbedReporting();
+// The 1-minute tour (demo/tour), for the example studios that have one.
+const tour = TOURS[DEMO_STUDIO_ID];
+if (tour) installTour(tour);
 // Ask OpalSwift says its answers are examples, with no AI (demo/assistant.ts).
 applyDemoAssistantWords();
 
@@ -67,5 +78,6 @@ ReactDOM.createRoot(rootElement).render(
   <React.StrictMode>
     <DemoBar />
     <App />
+    <TourLayer />
   </React.StrictMode>,
 );

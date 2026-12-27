@@ -11,6 +11,11 @@
  *   - each field card on the "Choose your field" page (.skin-card),
  *   - the hero buttons of an edition page (.hero-cta).
  * Only editions with an example studio get a button.
+ *
+ * A field page whose own example studio exists (VIDEOS) also gets a short silent video of
+ * the 1-minute tour in place of the hero's picture (.hero .mock). Pressing it opens the
+ * example studio with the tour. The videos are recorded from the example studios by
+ * scripts/record-tour-videos.mjs into /try-video/.
  */
 (function () {
   'use strict';
@@ -96,13 +101,19 @@
       tryIt: 'See an example', tryAria: 'See an example studio:', label: 'Example studio. Made-up data. Nothing is sent or charged.',
       tryThis: 'Try this', again: 'Start again', close: 'Close', join: 'Join the beta',
       joinNote: 'Opens the beta form.', opening: 'Opening the example studio…', back: 'Back to the studio',
-      done: 'Done', frame: 'Example studio'
+      done: 'Done', frame: 'Example studio',
+      tour: 'Take the 1-minute tour', tourNote: 'Add, book, pay, and see it paid. We show you where to press.',
+      tourOn: 'Tour', tourLeave: 'Leave tour', tourNow: 'now',
+      videoOpen: 'Open the example studio with the 1-minute tour', videoPause: 'Pause the video', videoPlay: 'Play the video'
     },
     he: {
       tryIt: 'לראות דוגמה', tryAria: 'לראות סטודיו לדוגמה:', label: 'סטודיו לדוגמה. נתונים מומצאים. שום דבר לא נשלח ולא מחויב.',
       tryThis: 'נסו את זה', again: 'להתחיל מחדש', close: 'סגירה', join: 'הצטרפו לבטא',
       joinNote: 'פותח את טופס הבטא.', opening: 'פותחים את הסטודיו לדוגמה…', back: 'חזרה לסטודיו',
-      done: 'בוצע', frame: 'סטודיו לדוגמה'
+      done: 'בוצע', frame: 'סטודיו לדוגמה',
+      tour: 'סיור של דקה', tourNote: 'מוסיפים, קובעים, משלמים ורואים ששולם. אנחנו מראים איפה ללחוץ.',
+      tourOn: 'סיור', tourLeave: 'יציאה מהסיור', tourNow: 'עכשיו',
+      videoOpen: 'לפתוח את הסטודיו לדוגמה עם סיור של דקה', videoPause: 'לעצור את הסרטון', videoPlay: 'להפעיל את הסרטון'
     }
   };
 
@@ -158,6 +169,65 @@
     if (here && cta && !cta.querySelector('.try-btn')) cta.appendChild(button(here, cta, 'btn try-btn--hero'));
   }
 
+
+  /* ── the tour video on a field's page ───────────────────── */
+  /** Field pages showing their own example studio's tour. Other fields get one with their own example. */
+  var VIDEOS = { 'dance-teacher': 'dance', photographer: 'photographer', beautician: 'appointments' };
+  var reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)');
+  var smallScreen = window.matchMedia && window.matchMedia('(max-width: 700px)');
+
+  function addVideo() {
+    var demo = VIDEOS[slugOf(location.pathname)];
+    var mock = document.querySelector('.hero .mock');
+    if (!demo || !ready[demo] || !mock || document.querySelector('.try-video')) return;
+    var fig = el('figure', 'try-video');
+    var openBtn = el('button', 'try-video-open');
+    openBtn.type = 'button';
+    var video = document.createElement('video');
+    video.muted = true;
+    video.loop = true;
+    video.playsInline = true;
+    video.preload = 'none';
+    video.setAttribute('muted', '');
+    video.setAttribute('playsinline', '');
+    video.setAttribute('aria-hidden', 'true');
+    openBtn.appendChild(video);
+    var toggle = el('button', 'try-video-toggle');
+    toggle.type = 'button';
+    fig.appendChild(openBtn);
+    fig.appendChild(toggle);
+    mock.hidden = true;
+    mock.parentNode.insertBefore(fig, mock);
+
+    // Paused by the visitor, or by "reduce motion": it stays still until they press play.
+    var stopped = Boolean(reduceMotion && reduceMotion.matches);
+    var seen = false;
+    var src = '';
+    function file(ext, size) { return '/try-video/tour-' + demo + '-' + lang() + (size ? '-' + size : '') + '.' + ext; }
+    function draw() {
+      var c = COPY[lang()];
+      openBtn.setAttribute('aria-label', c.videoOpen);
+      toggle.setAttribute('aria-label', stopped ? c.videoPlay : c.videoPause);
+      toggle.classList.toggle('is-paused', stopped);
+      video.poster = file('jpg');
+      // Only loaded once it is on screen; phones get the smaller one.
+      var want = seen ? file('mp4', smallScreen && smallScreen.matches ? 'small' : 'full') : '';
+      if (want && want !== src) { src = want; video.src = want; }
+      if (seen && !stopped) video.play().catch(function () {});
+      else video.pause();
+    }
+    toggle.addEventListener('click', function () { stopped = !stopped; draw(); });
+    openBtn.addEventListener('click', function () { video.pause(); open(demo, openBtn, { tour: true }); });
+    if ('IntersectionObserver' in window) {
+      new IntersectionObserver(function (entries) {
+        // Plays only while on screen.
+        if (entries[entries.length - 1].isIntersecting) { seen = true; draw(); } else video.pause();
+      }).observe(fig);
+    } else { seen = true; }
+    new MutationObserver(draw).observe(document.documentElement, { attributes: true, attributeFilter: ['lang'] });
+    draw();
+  }
+
   /* ── the window ─────────────────────────────────────────── */
   var dlg, frame, stepsEls, current, state, opener, pushed = false;
 
@@ -176,7 +246,9 @@
       '<aside class="try-side">' +
       '<h2 id="try-title" class="try-title"></h2>' +
       '<p class="try-label" data-k="label"></p>' +
-      '<p class="try-small" data-k="tryThis"></p>' +
+      '<div class="try-tour" hidden><button type="button" class="try-tour-btn" data-act="tour" data-k="tour"></button>' +
+      '<p class="try-small" data-k="tourNote"></p></div>' +
+      '<p class="try-small try-steps-title" data-k="tryThis"></p>' +
       '<ol class="try-steps"></ol>' +
       '<div class="try-row"><button type="button" class="try-ghost" data-act="again" data-k="again"></button>' +
       '<button type="button" class="try-ghost" data-act="close" data-k="close"></button></div>' +
@@ -190,7 +262,9 @@
       '<div class="try-stage"><div class="try-loading" data-k="opening"></div><iframe class="try-frame"></iframe></div>' +
       '</div>' +
       '<div class="try-sheet" role="region">' +
-      '<p class="try-label" data-k="label"></p><ol class="try-steps"></ol>' +
+      '<p class="try-label" data-k="label"></p>' +
+      '<div class="try-tour" hidden><button type="button" class="try-tour-btn" data-act="tour" data-k="tour"></button></div>' +
+      '<ol class="try-steps"></ol>' +
       '<div class="try-row"><button type="button" class="try-ghost" data-act="again" data-k="again"></button>' +
       '<button type="button" class="try-ghost" data-act="sheet" data-k="back"></button></div>' +
       '<a class="try-join" href="/#contact" data-act="join" data-k="join"></a>' +
@@ -204,9 +278,11 @@
       if (!t) return;
       var act = t.getAttribute('data-act');
       if (act === 'close') close();
-      else if (act === 'again') load();
+      else if (act === 'again') load(false);
       else if (act === 'sheet') toggleSheet();
       else if (act === 'join') close(true);
+      else if (act === 'tour') startTour();
+      else if (act === 'leave-tour') leaveTour();
     });
     // Esc closes the dialog natively; keep history and focus in step.
     dlg.addEventListener('close', function () { cleanup(); });
@@ -228,6 +304,10 @@
 
   function drawSteps() {
     var c = COPY[lang()];
+    var tour = state.tour;
+    dlg.querySelectorAll('.try-tour').forEach(function (n) { n.hidden = !tour || tour.step !== null; });
+    dlg.querySelectorAll('.try-steps-title').forEach(function (n) { n.textContent = tour && tour.step !== null ? c.tourOn : c.tryThis; });
+    if (tour && tour.step !== null) return drawTour(tour);
     var steps = DEMOS[current].steps;
     stepsEls.forEach(function (ol) {
       ol.innerHTML = '';
@@ -246,23 +326,66 @@
     });
   }
 
+  /* The tour's steps come from the example studio itself (apps/web/src/demo/tour), in its language. */
+  function drawTour(tour) {
+    var c = COPY[lang()];
+    stepsEls.forEach(function (ol) {
+      ol.innerHTML = '';
+      tour.steps.forEach(function (s, i) {
+        var done = tour.done[i] || tour.finished;
+        var now = !done && i === tour.step;
+        var li = el('li', done ? 'is-done' : now ? 'is-now' : '');
+        if (now) li.setAttribute('aria-current', 'step');
+        var n = el('span', 'try-n', done ? '✓' : String(i + 1));
+        n.setAttribute('aria-hidden', 'true');
+        var body = el('span');
+        body.appendChild(el('span', 'try-who', String(s.who)));
+        body.appendChild(document.createTextNode(String(s.text)));
+        if (done) body.appendChild(el('span', 'try-sr', ' (' + c.done + ')'));
+        if (now) body.appendChild(el('span', 'try-sr', ' (' + c.tourNow + ')'));
+        li.appendChild(n);
+        li.appendChild(body);
+        ol.appendChild(li);
+      });
+      var leave = el('button', 'try-ghost try-tour-leave', c.tourLeave);
+      leave.type = 'button';
+      leave.setAttribute('data-act', 'leave-tour');
+      var li = el('li', 'try-tour-row');
+      li.appendChild(leave);
+      ol.appendChild(li);
+    });
+  }
+
+  function tellDemo(what) {
+    try { frame.contentWindow.postMessage({ type: 'opalswift-tour', tour: what }, location.origin); } catch (e) { /* not loaded yet */ }
+  }
+  function startTour() { toggleSheet(false); tellDemo('start'); }
+  function leaveTour() { tellDemo('leave'); }
+
+  function validTour(t) {
+    return t && Array.isArray(t.steps) && Array.isArray(t.done) && (t.step === null || typeof t.step === 'number');
+  }
+
   function onProgress(e) {
     if (!dlg || !dlg.open || e.origin !== location.origin || e.source !== frame.contentWindow) return;
     var p = e.data;
+    if (p && p.type === 'opalswift-tour' && p.tour === 'join') { close(true); location.href = '/#contact'; return; }
     if (!p || p.type !== 'opalswift-demo' || !Array.isArray(p.actions) || !Array.isArray(p.opened)) return;
+    var tourBefore = JSON.stringify(state.tour);
+    state.tour = validTour(p.tour) ? p.tour : null;
     if (p.view === 'client') state.client = true;
     var changed = false;
     DEMOS[current].steps.forEach(function (s, i) {
       if (!state.done[i] && s.done(p, state)) { state.done[i] = true; changed = true; }
     });
-    if (changed) drawSteps();
+    if (changed || JSON.stringify(state.tour) !== tourBefore) drawSteps();
   }
 
-  function load() {
-    state = { done: [], client: false };
+  function load(withTour) {
+    state = { done: [], client: false, tour: null };
     dlg.querySelector('.try-loading').hidden = false;
     // Every load starts with fresh made-up data; the language follows the website's.
-    frame.src = '/try/' + current + '/index.html?lang=' + lang() + '#/admin';
+    frame.src = '/try/' + current + '/index.html?lang=' + lang() + (withTour ? '&tour=1' : '') + '#/admin';
     if (dlg.open) drawSteps();
   }
 
@@ -273,11 +396,12 @@
     dlg.querySelector('.try-bar [data-act="sheet"]').setAttribute('aria-expanded', String(openNow));
   }
 
-  function open(demo, from) {
+  /* opts.tour: start the 1-minute tour straight away (the page's video opens it like this). */
+  function open(demo, from, opts) {
     if (!dlg) build();
     current = demo;
     opener = from;
-    load();
+    load(Boolean(opts && opts.tour));
     words();
     toggleSheet(false);
     dlg.showModal();
@@ -314,8 +438,9 @@
   }
   function start() {
     Object.keys(EDITIONS).forEach(function (slug) { if (!ready[EDITIONS[slug]]) delete EDITIONS[slug]; });
-    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', addButtons);
-    else addButtons();
+    var add = function () { addButtons(); addVideo(); };
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', add);
+    else add();
   }
   whenBuilt(start);
 

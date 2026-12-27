@@ -122,7 +122,6 @@
   "functions": {
     "not_for_visitors": [
       "client-sign-in",
-      "confirm-mock-payment",
       "custom-domain",
       "get-payment-status",
       "google-calendar-disconnect",

@@ -4,6 +4,7 @@
  * same arguments, same return shapes, same main validation errors.
  */
 import { DemoRpcError, type DemoContext, type RpcHandler, type Row } from './fakeSupabase';
+import { demoFeatures, type FeatureTenant } from './features';
 import { TENANT_ID } from './seed';
 import { currencyOf } from '@shared/currency';
 import { studioDate } from '@shared/studioTime';
@@ -170,7 +171,7 @@ function financeSummary(ctx: DemoContext, start: string, end: string): Row {
 export const baseRpcs: Record<string, RpcHandler> = {
   get_tenant_config_by_subdomain: (_args, ctx) => tenantConfigRow(ctx),
 
-  get_tenant_features: (_args, ctx) => (rows(ctx, 'tenants')[0]?.enabled_features as string[]) ?? [],
+  get_tenant_features: (_args, ctx) => demoFeatures((rows(ctx, 'tenants')[0] ?? {}) as FeatureTenant),
 
   /** Legal pages (/legal/:doc): the studio's legal details. */
   get_tenant_legal_profile: (args, ctx) => {

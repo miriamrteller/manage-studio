@@ -51,7 +51,10 @@ function isDb(f) {
     f.startsWith('supabase/') ||
     f === 'packages/shared/src/database.types.ts' ||
     f.startsWith('scripts/ci/') ||
-    f === 'scripts/gen-database-types.mjs'
+    f === 'scripts/gen-database-types.mjs' ||
+    // The example studios' generated copy of feature_definitions, checked against the database.
+    f === 'scripts/gen-feature-definitions.mjs' ||
+    f === 'apps/web/src/demo/featureDefinitions.generated.ts'
   );
 }
 

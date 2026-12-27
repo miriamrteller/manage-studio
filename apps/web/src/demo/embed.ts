@@ -9,6 +9,8 @@
 import { demoClient, currentView } from './demoClient';
 import { subscribeOutbox } from './outbox';
 import { subscribeInvoice, getInvoice } from './invoice';
+import { getTour, getTourState, subscribeTour, tourLanguage } from './tour/engine';
+import { pickText } from '@shared/i18n/languages';
 
 export const DEMO_MESSAGE_TYPE = 'opalswift-demo';
 
@@ -24,6 +26,29 @@ export interface DemoProgress {
   sent: number;
   /** Visitor opened: outbox, receipt, gallery. */
   opened: string[];
+  /** The 1-minute tour, when this example studio has one: its steps in the language on screen, and where the visitor is. */
+  tour: DemoTourProgress | null;
+}
+
+export interface DemoTourProgress {
+  steps: Array<{ who: string; text: string }>;
+  /** The step on screen, or null when the tour isn't running. */
+  step: number | null;
+  done: boolean[];
+  finished: boolean;
+}
+
+function tourProgress(): DemoTourProgress | null {
+  const tour = getTour();
+  if (!tour) return null;
+  const lang = tourLanguage();
+  const s = getTourState();
+  return {
+    steps: tour.steps.map((st) => ({ who: pickText(st.who, lang), text: pickText(st.text, lang) })),
+    step: s.step,
+    done: s.done,
+    finished: s.finished,
+  };
 }
 
 const actions = new Set<string>();
@@ -46,6 +71,7 @@ export function progress(): DemoProgress {
     actions: [...actions],
     sent,
     opened: [...opened],
+    tour: tourProgress(),
   };
 }
 
@@ -93,5 +119,6 @@ export function startEmbedReporting() {
   });
   demoClient.onUserChange(report);
   window.addEventListener('hashchange', report);
+  subscribeTour(report);
   report();
 }

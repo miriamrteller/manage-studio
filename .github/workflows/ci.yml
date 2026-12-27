@@ -403,9 +403,11 @@ jobs:
       - name: Generated DB types match the committed ones
         run: |
           pnpm db:types:all:local
+          # The example studios' copy of feature_definitions (apps/web/src/demo/features.ts).
+          DB_URL=postgresql://postgres:postgres@127.0.0.1:54322/postgres node scripts/gen-feature-definitions.mjs
           bash scripts/ci/generated-fresh.sh \
             "download the 'db-types-patch' file from this run, then 'git apply db-types.patch' and commit (or run 'pnpm db:reset-and-types:local' where Docker works)." \
-            packages/shared/src/database.types.ts supabase/functions/_shared/email-dist
+            packages/shared/src/database.types.ts supabase/functions/_shared/email-dist apps/web/src/demo/featureDefinitions.generated.ts
 
       # The exact fix for the step above, so a branch without Docker can apply
       # it in one go instead of guessing and pushing again.
