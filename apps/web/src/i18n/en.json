@@ -5843,6 +5843,7 @@
     "waiting_one": "{{count}} waits for you",
     "waiting_two": "{{count}} wait for you",
     "waiting_other": "{{count}} wait for you",
+    "filter_kind": "Type",
     "filter_status": "Status",
     "all": "All",
     "kinds": {

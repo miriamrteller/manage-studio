@@ -5934,6 +5934,7 @@
     "waiting_one": "אחד מחכה לך",
     "waiting_two": "{{count}} מחכים לך",
     "waiting_other": "{{count}} מחכים לך",
+    "filter_kind": "סוג",
     "filter_status": "סטטוס",
     "all": "הכול",
     "kinds": {
