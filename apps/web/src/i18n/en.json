@@ -5883,7 +5883,13 @@
     "note_label": "Line for the studio (optional)",
     "send_not_doing": "Send Not doing",
     "decide_failed": "That didn't go through. Please refresh and try again.",
-    "no_plan": "No plan could be written. This is the studio's own text."
+    "no_plan": "No plan could be written. This is the studio's own text.",
+    "studio_emailed": "Studio emailed",
+    "bug_emails": {
+      "found": "found it, fixing it ({date})",
+      "fixed": "fixed ({date})",
+      "waiting": "not yet, waiting for the fix"
+    }
   },
   "skins": {
     "title": "Skins",
@@ -7307,6 +7313,10 @@
       "receipts_for_accountant": {
         "title": "Receipts for your accountant",
         "body": "Open any receipt, and download a month or a year of them in one file to send to your accountant."
+      },
+      "bug_emails": {
+        "title": "We tell you about problems, and when they're fixed",
+        "body": "If something in OpalSwift goes wrong for your studio, we email you what happened and what to do meanwhile, then again once it's fixed."
       }
     }
   },

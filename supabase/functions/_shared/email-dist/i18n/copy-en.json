@@ -625,5 +625,23 @@
     "waiver_reminder": {
         "class_fallback": "class",
         "no_payment": "No payment was taken."
+    },
+    "bug_notice": {
+        "greeting_named": "Hello {name},",
+        "greeting": "Hello,",
+        "confirmed_subject": "We found a problem with {topic}, and we're fixing it",
+        "confirmed_line": "Thank you for your patience. Something in OpalSwift isn't working as it should.",
+        "confirmed_after": "We're fixing it now, and we'll email you as soon as the fix is live.",
+        "fixed_subject": "Fixed: {topic}",
+        "fixed_line": "Good news: the problem with {topic} is fixed and live.",
+        "found_fixed_subject": "We found and fixed a problem with {topic}",
+        "found_fixed_line": "We found a problem in OpalSwift, and it's already fixed.",
+        "what_wrong": "What went wrong:",
+        "affects": "What it affects:",
+        "meanwhile": "Meanwhile:",
+        "works_now": "What works now:",
+        "todo": "Do you need to do anything?",
+        "todo_none": "No, nothing.",
+        "thanks": "Thank you for bearing with us."
     }
 }

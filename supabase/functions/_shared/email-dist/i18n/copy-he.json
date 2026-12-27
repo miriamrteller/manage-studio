@@ -632,5 +632,23 @@
     "waiver_reminder": {
         "class_fallback": "השיעור",
         "no_payment": "לא נגבה שום תשלום."
+    },
+    "bug_notice": {
+        "greeting_named": "שלום {name},",
+        "greeting": "שלום,",
+        "confirmed_subject": "מצאנו תקלה: {topic}. אנחנו מתקנים אותה",
+        "confirmed_line": "תודה על הסבלנות. משהו ב-OpalSwift לא עובד כמו שצריך.",
+        "confirmed_after": "אנחנו מתקנים את זה עכשיו, ונשלח לך מייל ברגע שהתיקון יעלה.",
+        "fixed_subject": "תוקן: {topic}",
+        "fixed_line": "חדשות טובות: התקלה ({topic}) תוקנה, והתיקון כבר פעיל.",
+        "found_fixed_subject": "מצאנו ותיקנו תקלה: {topic}",
+        "found_fixed_line": "מצאנו תקלה ב-OpalSwift, והיא כבר תוקנה.",
+        "what_wrong": "מה השתבש:",
+        "affects": "על מה זה משפיע:",
+        "meanwhile": "בינתיים:",
+        "works_now": "מה עובד עכשיו:",
+        "todo": "צריך לעשות משהו?",
+        "todo_none": "לא, שום דבר.",
+        "thanks": "תודה על ההבנה."
     }
 }
