@@ -15,6 +15,7 @@ import {
   subscribeTour,
 } from './engine';
 import { TOUR_WORDS } from './words';
+import { words } from './find';
 import type { TourHint } from './types';
 
 interface Found {
@@ -45,7 +46,7 @@ function findHint(hints: TourHint[]): { hint: TourHint; el: Element } | null {
 const prefilled = new WeakSet<Element>();
 
 export function TourLayer() {
-  const { i18n, t } = useTranslation();
+  const { i18n } = useTranslation();
   const lang = languageOf(i18n.language);
   const w = TOUR_WORDS[lang] ?? TOUR_WORDS.en;
   const state = useSyncExternalStore(subscribeTour, getTourState);
@@ -96,7 +97,7 @@ export function TourLayer() {
   const ring = !finished && found.rect ? found.rect : null;
   const raw = finished ? w.finished : pickText(found.hint ? found.hint.tip : step.text, lang);
   // A button's name as the app shows it, so the tip and the button always match.
-  const text = raw.replace(/\{t:([\w.]+)\}/g, (_, key: string) => t(key));
+  const text = raw.replace(/\{t:([\w.]+)\}/g, (_, key: string) => words(key));
 
   return (
     <div className="demo-tour" dir={directionOf(lang)}>

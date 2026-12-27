@@ -236,6 +236,10 @@ export function buildSeed(): Tables {
       'finance:expenses.basic',
       'comms:reminders.email',
       'ui:theme.photographer',
+      // Shoots and quotes, as a photographer who works by project has them (the server adds
+      // these from the plan's defaults; the demo only has this list).
+      'billing:accounts',
+      'billing:quotes.generate',
       // Ask OpalSwift, with example answers and no AI (demo/assistant.ts).
       'platform:assistant.help',
     ],

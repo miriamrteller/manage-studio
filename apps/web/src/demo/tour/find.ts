@@ -1,10 +1,15 @@
 /** Finding the thing to press by the words the app shows, in the app's own language. */
 import i18n from '@/i18n/i18n';
+import { BASE_NAMESPACE } from '@/i18n/verticalNamespace';
+import { getTour } from './engine';
 
 const norm = (s: string | null | undefined) => (s ?? '').replace(/\s+/g, ' ').trim();
 
-/** The app's own words for a key, in the language on screen. */
-export const words = (key: string) => norm(i18n.t(key));
+/** The app's own words for a key, in the language on screen, in this studio's wording. */
+export function words(key: string, values?: Record<string, string>): string {
+  const overlay = getTour()?.namespace;
+  return norm(i18n.t(key, { ...values, ns: overlay ? [overlay, BASE_NAMESPACE] : BASE_NAMESPACE }));
+}
 
 function isShown(el: Element) {
   const r = el.getBoundingClientRect();

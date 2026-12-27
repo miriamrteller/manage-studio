@@ -6,7 +6,7 @@
  * Things to press are found by the app's own words (find.ts), so the tour follows
  * the screens in both languages and keeps working when the wording changes.
  */
-import i18n from '@/i18n/i18n';
+import { DANCE_NAMESPACE, PHOTOGRAPHER_NAMESPACE } from '@/i18n/verticalNamespace';
 import { byLabel, byText, chooseOption, setField, shown, words } from './find';
 import { tourLanguage } from './engine';
 import { pickText } from '@shared/i18n/languages';
@@ -73,8 +73,8 @@ const appointments: Tour = {
             he: 'מילאנו בשבילכם. לחצו על "{t:scheduling.services.save}".',
           },
           prefill: () => {
-            setField(byLabel(i18n.t('scheduling.services.name')), treatmentName());
-            setField(byLabel(i18n.t('scheduling.services.price')), '150');
+            setField(byLabel(words('scheduling.services.name')), treatmentName());
+            setField(byLabel(words('scheduling.services.price')), '150');
           },
         },
       ],
@@ -92,7 +92,7 @@ const appointments: Tour = {
         },
         {
           find: () =>
-            byText('*', i18n.t('scheduling.book.availability_for', { service: treatmentName() }))
+            byText('*', words('scheduling.book.availability_for', { service: treatmentName() }))
               ? byText(btn, words('scheduling.book.next_available_slot'))
               : null,
           tip: {
@@ -102,7 +102,7 @@ const appointments: Tour = {
         },
         {
           find: () =>
-            byText('*', i18n.t('scheduling.book.availability_for', { service: treatmentName() })) ? shown('.fc-event') : null,
+            byText('*', words('scheduling.book.availability_for', { service: treatmentName() })) ? shown('.fc-event') : null,
           tip: { en: 'Pick a free time.', he: 'בחרו שעה פנויה.' },
         },
         {
@@ -155,6 +155,7 @@ const CHILD = 'Maya Levi';
 const field = (name: string) => document.querySelector(`form [name="${name}"]`);
 
 const dance: Tour = {
+  namespace: DANCE_NAMESPACE,
   steps: [
     {
       who: { en: 'As the studio', he: 'כסטודיו' },
@@ -237,8 +238,120 @@ const dance: Tour = {
   ],
 };
 
+/* ── Photographer (Projects) ──────────────────────────────────────────── */
+
+/** The example client who is signed in as "Client" (seed.ts DEMO_CLIENT). */
+const PHOTO_CLIENT = 'Daniel Avraham';
+
+/** 10:00 three weeks from today, for the shoot form (datetime-local). */
+function shootStart(): string {
+  const d = new Date(Date.now() + 21 * 86_400_000);
+  const pad = (n: number) => String(n).padStart(2, '0');
+  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T10:00`;
+}
+
+/** The new shoot form names the picked client under the search ("Client: Daniel Avraham"). */
+function clientPicked(): boolean {
+  const form = shown('form');
+  if (!form) return false;
+  for (const el of form.querySelectorAll('p, div, span')) {
+    if (el.children.length <= 1 && el.textContent?.trim().endsWith(PHOTO_CLIENT) && !el.closest('li, button')) return true;
+  }
+  return false;
+}
+
+const photographer: Tour = {
+  namespace: PHOTOGRAPHER_NAMESPACE,
+  steps: [
+    {
+      who: { en: 'As the photographer', he: 'כצלם/ת' },
+      text: { en: 'Book a shoot for a client and send the quote.', he: 'קבעו צילום ללקוח ושלחו הצעת מחיר.' },
+      view: 'admin',
+      start: '/admin/projects',
+      hints: [
+        {
+          find: () => shown('[data-tour="shoots-new"]'),
+          tip: { en: 'Press {t:pages.jobs.new}.', he: 'לחצו על "{t:pages.jobs.new}".' },
+        },
+        {
+          find: () => (clientPicked() ? null : byLabel(words('pages.jobs.client_search'))),
+          tip: { en: `We typed the client’s name. Pick ${PHOTO_CLIENT}.`, he: `הקלדנו את שם הלקוח. בחרו את ${PHOTO_CLIENT}.` },
+          prefill: (el) => setField(el, PHOTO_CLIENT.split(' ')[0]),
+        },
+        {
+          find: () => byText('li button', PHOTO_CLIENT, { prefix: true }),
+          tip: { en: `Pick ${PHOTO_CLIENT}.`, he: `בחרו את ${PHOTO_CLIENT}.` },
+        },
+        {
+          find: () => (clientPicked() ? byText(btn, words('pages.jobs.create_and_quote')) : null),
+          tip: {
+            en: 'We filled in the package and a date. Press {t:pages.jobs.create_and_quote}.',
+            he: 'מילאנו חבילה ותאריך. לחצו על "{t:pages.jobs.create_and_quote}".',
+          },
+          prefill: () => setField(byLabel(words('pages.jobs.starts_at')), shootStart()),
+        },
+      ],
+      done: (f) => f.actions.has('insert:quotes') || f.actions.has('mark_quote_sent'),
+    },
+    {
+      who: { en: 'As the client', he: 'כלקוח/ה' },
+      text: { en: 'Open the quote from the email and accept it.', he: 'פתחו את הצעת המחיר מהמייל ואשרו אותה.' },
+      view: 'client',
+      hints: [
+        {
+          find: () => shown('[data-tour="demo-outbox"]'),
+          tip: {
+            en: 'You’re the client now. The quote came by email: open Sent messages.',
+            he: 'עכשיו אתם הלקוח. הצעת המחיר הגיעה במייל: פתחו את "הודעות שנשלחו".',
+          },
+        },
+        {
+          find: () => shown('.demo-link[href*="/quote/"]'),
+          tip: { en: 'Open the quote, as the client would.', he: 'פתחו את הצעת המחיר, כמו שהלקוח היה עושה.' },
+        },
+        {
+          find: () => byText(btn, words('pages.public_quote.accept_and_pay')),
+          tip: { en: 'Press {t:pages.public_quote.accept_and_pay}.', he: 'לחצו על "{t:pages.public_quote.accept_and_pay}".' },
+        },
+      ],
+      done: (f) => f.actions.has('accept-quote'),
+    },
+    {
+      who: { en: 'As the client', he: 'כלקוח/ה' },
+      text: { en: 'Pay the deposit (pretend card, nothing is charged).', he: 'שלמו מקדמה (כרטיס לדוגמה, שום דבר לא מחויב).' },
+      view: 'client',
+      hints: [
+        {
+          find: () => byText(btn, words('pages.pay.payNow')),
+          tip: {
+            en: 'This is a pretend card, so nothing is charged. Press {t:pages.pay.payNow}.',
+            he: 'זה כרטיס לדוגמה, אז שום דבר לא מחויב. לחצו על "{t:pages.pay.payNow}".',
+          },
+        },
+      ],
+      done: (f) => f.hash.includes('result=success'),
+    },
+    {
+      who: { en: 'As the photographer', he: 'כצלם/ת' },
+      text: { en: 'See the shoot in the Diary, deposit paid.', he: 'ראו את הצילום ביומן, עם המקדמה ששולמה.' },
+      view: 'admin',
+      start: '/admin/bookings/diary',
+      hints: [
+        {
+          find: () => entryNamed(PHOTO_CLIENT),
+          tip: {
+            en: 'You’re the photographer again. Here’s the shoot in your Diary: deposit paid, so it’s confirmed.',
+            he: 'חזרתם להיות הצלם/ת. הנה הצילום ביומן: המקדמה שולמה, ולכן הוא מאושר.',
+          },
+        },
+      ],
+    },
+  ],
+};
+
 /** id (VITE_DEMO_STUDIO) → that example studio's tour. */
 export const TOURS: Record<string, Tour> = {
   appointments,
   ballet: dance,
+  photographer,
 };

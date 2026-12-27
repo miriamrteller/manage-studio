@@ -10,6 +10,8 @@ export interface TourFacts {
   view: 'admin' | 'client' | 'signed-out';
   /** The app page, e.g. /admin/bookings/diary. */
   path: string;
+  /** The whole address after #, with its ?query (e.g. /pay/…?result=success). */
+  hash: string;
 }
 
 /** One place the tour points at: the first match wins, later hints in a step before earlier ones. */
@@ -35,5 +37,7 @@ export interface TourStep {
 }
 
 export interface Tour {
+  /** The studio's wording overlay (i18n/verticalNamespace.ts), so the tour names buttons as the screens do. */
+  namespace?: string;
   steps: TourStep[];
 }

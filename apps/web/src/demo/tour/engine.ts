@@ -11,6 +11,8 @@ import i18n from '@/i18n/i18n';
 import { languageOf, type Language } from '@shared/i18n/languages';
 import { currentView, demoClient } from '../demoClient';
 import { switchView } from '../view';
+import { closeInvoice } from '../invoice';
+import { closeContract } from '../contractView';
 import type { Tour, TourFacts, TourStep } from './types';
 
 export interface TourState {
@@ -54,13 +56,20 @@ export function facts(): TourFacts {
     actions,
     view: currentView(),
     path: window.location.hash.replace(/^#/, '').split('?')[0] || '/',
+    hash: window.location.hash.replace(/^#/, ''),
   };
 }
 
 /** Opens a step where it begins, as the right person. */
 function goTo(step: TourStep) {
   const hash = step.start ? `#${step.start}` : undefined;
-  if (currentView() !== step.view) {
+  // A client who opened a link from an email is still that client, just not signed in.
+  const view = currentView();
+  const samePerson = view === step.view || (step.view === 'client' && view === 'signed-out');
+  if (!samePerson) {
+    // A receipt or contract the last step opened stays with that person.
+    closeInvoice();
+    closeContract();
     // Their home page first, as the demo bar's switch does: the app picks up who is
     // signed in there before the step's own page opens.
     switchView(step.view);

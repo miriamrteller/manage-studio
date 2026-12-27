@@ -18,7 +18,7 @@ describe('the 1-minute tour of each example studio', () => {
     for (const [id, tour] of Object.entries(TOURS)) {
       expect(tour.steps.map((s) => s.view), id).toEqual(['admin', 'client', 'client', 'admin']);
       // The pay step ends when the pretend card is paid.
-      expect(tour.steps[2].done?.({ actions: new Set(['confirm-mock-payment']), view: 'client', path: '/' }), id).toBe(true);
+      expect(tour.steps[2].done?.({ actions: new Set(['confirm-mock-payment']), view: 'client', path: '/', hash: '/pay/x?result=success' }), id).toBe(true);
     }
   });
 

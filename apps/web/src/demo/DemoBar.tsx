@@ -225,6 +225,7 @@ export function DemoBar() {
           <button
             type="button"
             className="demo-btn"
+            data-tour="demo-outbox"
             onClick={() => {
               setOutboxOpen((o) => !o);
               setSeen(outbox.length);
