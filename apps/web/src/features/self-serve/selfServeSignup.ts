@@ -1,5 +1,6 @@
 import type { Session } from '@supabase/supabase-js';
 import { supabase } from '@/lib/supabase';
+import { sendAuthEmailWithoutCheck } from '@/lib/loginEmailOtp';
 import { sessionStore } from '@/lib/browserStorage';
 import { tenantOrigin } from '@/lib/tenantUrl';
 import { chooseDevStudio, isDevPickerActive } from '@/lib/devStudioPicker';
@@ -55,6 +56,8 @@ export interface SelfServeStartInput {
   lastName: string;
   language: Language;
   captchaToken?: string | null;
+  /** The check can't load on this network: our server sends the same email. */
+  checkUnavailable?: boolean;
 }
 
 /**
@@ -62,6 +65,19 @@ export interface SelfServeStartInput {
  * no profile (handle_new_user) until the wizard creates the studio.
  */
 export async function sendSelfServeConfirmation(input: SelfServeStartInput): Promise<void> {
+  const redirectTo = `${window.location.origin}${SELF_SERVE_PATH}${isSelfServeSignupEnabled() || !isPrivateSignupLink() ? '' : '?private=1'}`;
+  if (!input.captchaToken && input.checkUnavailable) {
+    const { error } = await sendAuthEmailWithoutCheck({
+      kind: 'studio',
+      email: input.email.trim().toLowerCase(),
+      redirectTo,
+      language: input.language,
+      firstName: input.firstName.trim(),
+      lastName: input.lastName.trim(),
+    });
+    if (error) throw error;
+    return;
+  }
   const { error } = await supabase.auth.signInWithOtp({
     email: input.email.trim().toLowerCase(),
     options: {
@@ -84,6 +100,7 @@ export type SelfServeStudioRequest = Omit<StudioSetupRequest, 'ownerEmail'> & {
   termsVersion: string;
   termsLanguage: Language;
   captchaToken?: string;
+  checkUnavailable?: boolean;
 };
 
 export interface SelfServeStudioResult {

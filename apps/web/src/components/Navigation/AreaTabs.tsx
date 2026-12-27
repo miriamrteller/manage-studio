@@ -39,7 +39,9 @@ export function AreaTabs() {
     <div className="area-tabs-sticky sticky top-14 z-20 -mt-2 -mx-4 px-4 md:-mx-8 md:px-8 lg:-mx-12 lg:px-12 xl:-mx-24 xl:px-24">
     <nav
       aria-label={t('nav.area_tabs', { area: entryLabel(entry) })}
-      className="flex gap-1 overflow-x-auto border-b border-border"
+      // Scrolls only sideways: overflow-x on its own makes the row scroll up and down too, and
+      // Windows then draws a small up/down scrollbar (27 Dec 2026).
+      className="flex gap-1 overflow-x-auto overflow-y-hidden border-b border-border"
     >
       {entry.items.map((item) => {
         const active = !ownHintKey && item.path === activePath;
@@ -49,7 +51,7 @@ export function AreaTabs() {
             to={item.path}
             aria-current={active ? 'page' : undefined}
             className={cn(
-              '-mb-px shrink-0 whitespace-nowrap border-b-2 px-4 py-2 text-sm font-medium focus-visible:outline-2 outline-offset-2',
+              'shrink-0 whitespace-nowrap border-b-2 px-4 py-2 text-sm font-medium focus-visible:outline-2 outline-offset-2',
               active
                 ? 'border-primary text-primary'
                 : 'border-transparent text-muted-foreground hover:text-foreground',

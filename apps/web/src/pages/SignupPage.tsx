@@ -16,6 +16,7 @@ import SignupStep2 from '@/features/auth/components/SignupStep2';
 import SignupStep3 from '@/features/auth/components/SignupStep3';
 import { PrivacyNotice } from '@/components/PrivacyNotice';
 import { useCaptcha } from '@/components/captcha/useCaptcha';
+import { CheckUnavailableNotice } from '@/components/captcha/CheckUnavailableNotice';
 
 type SignupStep = 1 | 2 | 3;
 
@@ -53,14 +54,14 @@ export default function SignupPage() {
   const sendCode = async (data: SignupForm) => {
     if (data.channel !== 'email') return sendOtpAsync(data);
     try {
-      return await sendOtpAsync({ ...data, ...captcha.authOptions() });
+      return await sendOtpAsync({ ...data, ...captcha.authOptions(), checkUnavailable: captcha.unavailable });
     } finally {
       captcha.reset();
     }
   };
 
   const onSubmitStep1 = form.handleSubmit(async (data) => {
-    if (data.channel === 'email' && !captcha.ready) {
+    if (data.channel === 'email' && !captcha.ready && !captcha.unavailable) {
       setCaptchaMissing(true);
       return;
     }
@@ -82,7 +83,7 @@ export default function SignupPage() {
 
   const onResend = async () => {
     const values = form.getValues();
-    if (values.channel === 'email' && !captcha.ready) {
+    if (values.channel === 'email' && !captcha.ready && !captcha.unavailable) {
       setCaptchaMissing(true);
       return;
     }
@@ -147,6 +148,8 @@ export default function SignupPage() {
             <SignupStep3 onSubmit={onSubmitStep3} loading={verifyOtpLoading} />
           )}
         </FormProvider>
+
+        {captcha.unavailable && <CheckUnavailableNotice />}
 
         {captchaMissing && (
           <p className="text-sm text-red-700" role="alert">{t('common.captcha_needed')}</p>

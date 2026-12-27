@@ -47,6 +47,7 @@ import {
 import { platformTermsVersion } from '@/legal/acceptance';
 import { LegalPackPanel } from '@/components/legal/LegalPackPanel';
 import { TurnstileWidget } from '@/components/captcha/TurnstileWidget';
+import { CheckUnavailableNotice } from '@/components/captcha/CheckUnavailableNotice';
 import { ProviderLimits } from '@/components/providers/ProviderLimits';
 import { providerLimitKeys } from '@/lib/providerLimits';
 import { useTakbullLaunched } from '@/lib/takbullLaunch';
@@ -162,6 +163,8 @@ export function OperatorOnboardingWizard({ mode = 'operator', onSelfServeCreated
   const businessEmailOk = form.businessEmail === null || EMAIL_RE.test(form.businessEmail.trim());
   const [invoicingOther, setInvoicingOther] = useState(false);
   const [captchaToken, setCaptchaToken] = useState<string | null>(null);
+  // The check can't load on this network (filters): the studio is still made (the inbox is proved).
+  const [checkUnavailable, setCheckUnavailable] = useState(false);
   const siteKey = selfServe ? turnstileSiteKey() : null;
 
   const step: Step = STEPS[stepIndex];
@@ -235,7 +238,7 @@ export function OperatorOnboardingWizard({ mode = 'operator', onSelfServeCreated
         ...(request as Omit<ReturnType<typeof toSetupRequest>, 'ownerEmail'>),
         termsVersion: await platformTermsVersion(),
         termsLanguage: languageOf(i18n.language),
-        ...(captchaToken ? { captchaToken } : {}),
+        ...(captchaToken ? { captchaToken } : checkUnavailable ? { checkUnavailable: true } : {}),
       });
     },
     onSuccess: async (result) => {
@@ -338,7 +341,7 @@ export function OperatorOnboardingWizard({ mode = 'operator', onSelfServeCreated
       case 'payments':
         return invoicingPairsWithPayment(form.paymentProvider, form.invoicingProvider);
       case 'review':
-        return !selfServe || (termsAccepted && (!siteKey || Boolean(captchaToken)));
+        return !selfServe || (termsAccepted && (!siteKey || Boolean(captchaToken) || checkUnavailable));
       default:
         return true;
     }
@@ -812,8 +815,10 @@ export function OperatorOnboardingWizard({ mode = 'operator', onSelfServeCreated
                   siteKey={siteKey}
                   language={languageOf(i18n.language)}
                   onToken={setCaptchaToken}
+                  onUnavailable={() => setCheckUnavailable(true)}
                 />
               )}
+              {checkUnavailable && !captchaToken && <CheckUnavailableNotice />}
             </div>
           )}
         </section>
