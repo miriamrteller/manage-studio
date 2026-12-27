@@ -12,6 +12,7 @@ import { formatIls, signedContractView } from './functions';
 import { DEMO_HOME, DEMO_VIEWS } from './seed';
 import { hostedFormHash } from './hostedForm';
 import { vatSplitFromDocument } from '@shared/vat';
+import { noteOpened } from './embed';
 import './demo.css';
 import { localeFor } from '@shared/format';
 import { directionOf, languageOf } from '@shared/i18n/languages';
@@ -117,6 +118,13 @@ export function DemoBar() {
   const [seen, setSeen] = useState(0);
   const [galleryOpen, setGalleryOpen] = useState(false);
   const unread = Math.max(0, outbox.length - seen);
+  // The website's "Try it" window ticks its steps when these open.
+  useEffect(() => {
+    if (outboxOpen) noteOpened('outbox');
+  }, [outboxOpen]);
+  useEffect(() => {
+    if (galleryOpen) noteOpened('gallery');
+  }, [galleryOpen]);
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {

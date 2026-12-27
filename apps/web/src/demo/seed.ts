@@ -233,7 +233,11 @@ export function buildSeed(): Tables {
       'finance:expenses.basic',
       'comms:reminders.email',
       'ui:theme.photographer',
+      // Ask OpalSwift, with example answers and no AI (demo/assistant.ts).
+      'platform:assistant.help',
     ],
+    // Questions about the studio's records are on, so its example answers show them.
+    assistant_studio_data: true,
     created_at: at(-200),
   };
 
