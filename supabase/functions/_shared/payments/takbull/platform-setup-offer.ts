@@ -14,6 +14,7 @@ import {
   PLATFORM_PRICES_LIVE,
   SETUP_FEE_AGOROT,
   SETUP_OFFER_DAYS,
+  SETUP_OFFER_EMAILS_ON,
   SETUP_OFFER_GAP_DAYS,
   SETUP_OFFER_PLACES,
   SETUP_OFFER_PRICE_AGOROT,
@@ -88,6 +89,8 @@ export interface SetupOfferDeps {
   sendOffer?: (row: SetupOfferRow) => Promise<void>;
   /** Emails OpalSwift. */
   notifyOwner?: (event: OwnerEvent) => Promise<void>;
+  /** Tests only: run the offer as if SETUP_OFFER_EMAILS_ON were on. */
+  offersOn?: boolean;
 }
 
 const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c] as string);
@@ -192,6 +195,9 @@ export function ownerSetupEmail(event: OwnerEvent, studioName: string): { subjec
 
 /** Gives free places to the next paying studios, then emails (or refunds) each new one. */
 export async function runSetupOffers(service: SupabaseClient, deps: SetupOfferDeps = {}): Promise<{ offered: number; refunds: number }> {
+  // Every way a place is given goes through here (the payment notice, the daily run, a place
+  // passed on), so this one switch holds them all.
+  if (!(deps.offersOn ?? SETUP_OFFER_EMAILS_ON)) return { offered: 0, refunds: 0 };
   const { data, error } = await service.rpc("assign_setup_offers", {
     p_places: SETUP_OFFER_PLACES,
     p_days: SETUP_OFFER_DAYS,
