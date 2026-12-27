@@ -29,6 +29,8 @@ export class MockTakbullApi implements TakbullApi {
   readonly documents: TakbullDocumentRequest[] = [];
   readonly refunds: TakbullRefundRequest[] = [];
   readonly tokenCharges: TakbullChargeTokenRequest[] = [];
+  /** Each ChargeToken that went through: the uniqId and transaction its notice would carry. */
+  readonly tokenOrders: Array<{ orderId: number | string; uniqId: string; transactionInternalNumber: string }> = [];
   readonly accounts: TakbullCreateAccountRequest[] = [];
   private settings: TakbullDocumentSettings = { DefaultDocumentType: 320, IsItemIncludeTax: true };
 
@@ -98,7 +100,27 @@ export class MockTakbullApi implements TakbullApi {
     this.nextTokenAnswer = null;
     if (next instanceof Error) return Promise.reject(next);
     const orderId = 700000 + this.tokenCharges.length;
-    return Promise.resolve({ orderId, internalCode: 0, internalDescription: "OK", orderStatus: 3, ...(next ?? {}) });
+    const answer = { orderId, internalCode: 0, internalDescription: "OK", orderStatus: 3, ...(next ?? {}) };
+    if (answer.internalCode === 0) {
+      // Takbull's notice for this charge names the order by uniqId (tests: tokenOrders).
+      const uniqId = crypto.randomUUID();
+      const transactionInternalNumber = this.next();
+      this.orders.set(uniqId, { ...(request as unknown as TakbullOrderRequest), transactionInternalNumber });
+      this.transactions.set(transactionInternalNumber, {
+        transactionId: transactionInternalNumber,
+        amount: request.OrderTotalSum,
+        transactionType: 10,
+        currency: currencyOf(request.Currency),
+        paymentMethod: 3,
+        numberOfPayments: 1,
+        status: 1,
+        statusCode: 0,
+        isDocumentCreated: request.CreateDocument === true,
+        ...(request.CreateDocument ? { invoiceUniqId: crypto.randomUUID(), documentNumber: 40000 + this.seq } : {}),
+      });
+      this.tokenOrders.push({ orderId: answer.orderId as number | string, uniqId, transactionInternalNumber });
+    }
+    return Promise.resolve(answer);
   }
 
   getOrder(orderUniqId: string): Promise<TakbullOrder> {
