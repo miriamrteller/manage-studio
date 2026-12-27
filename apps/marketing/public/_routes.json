@@ -1,0 +1,6 @@
+{
+  "version": 1,
+  "description": "Which addresses run a Pages Function (each run counts toward Cloudflare's daily request limit). Everything else is served as a static file. Kept by hand: add a line here when you add a function. test/blog-routes.test.mjs checks it.",
+  "include": ["/api/*", "/blog", "/blog/*", "/sitemap.xml"],
+  "exclude": ["/blog/covers/*", "/blog/authors/*", "/blog/live.json", "/blog/file-posts.json"]
+}

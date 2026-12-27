@@ -37,6 +37,7 @@ export function receiptBox(payment, ctx) {
             state: 'made',
             number: payment.external_document_number ?? null,
             url: payment.invoice_url ?? null,
+            canOpen: Boolean(payment.document_pdf_path || payment.invoice_url),
             sentAt: payment.document_sent_at ?? null,
             sentVia: via === 'email' || via === 'whatsapp' ? via : null,
         };

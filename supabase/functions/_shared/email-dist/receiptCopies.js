@@ -1,0 +1,75 @@
+/* @ts-self-types="./receiptCopies.d.ts" */
+/**
+ * Receipts for your accountant (owner, 24 and 26 Dec 2026).
+ *
+ * Takbull gives OpalSwift no link or file for a receipt (https://api.takbull.co.il/ApiDocs:
+ * DocumentApi/Create returns its number and id only). But Takbull can email a copy of every
+ * document to the business (UpdateDocumentSettings: EmailDocumentToMerchantAsCopy +
+ * MerchantEmailToSendCopy), and that copy carries the receipt as a PDF named
+ * "Invoice <number> <dd/mm/yyyy>.pdf" (seen on HQ's copies, 24 and 26 Dec 2026).
+ *
+ * So each studio has a private address, receipts-<token>@<platform domain>, set as Takbull's copy
+ * address. The email worker passes the copy to client-pay-direct ("email_in"), which saves the PDF
+ * on the one payment of THAT studio with that receipt number. Anything else is kept aside and
+ * never shown. The studio still gets its own copy when it asked for one: we pass it on.
+ *
+ * The rules are written once here; the worker, the Edge Functions and the app use them.
+ */
+import { RECEIPTS_ADDRESS_PREFIX } from './emailReplies.js';
+/** Its entry in the release list: shown on OpalSwift's own studio until proven there. */
+export const RECEIPTS_FOR_ACCOUNTANT_RELEASE_ID = 'receipts_for_accountant';
+/** Only Takbull's own mail is read as a receipt copy. */
+export const RECEIPT_COPY_SENDER_DOMAINS = ['takbull.co.il'];
+/** A copy that matches no payment yet (it can arrive before the payment's notice) is tried again for this long. */
+export const RECEIPT_COPY_RETRY_HOURS = 72;
+/** Receipts bigger than this are not a receipt (a Takbull receipt is a few hundred KB). */
+export const RECEIPT_COPY_MAX_BYTES = 10 * 1024 * 1024;
+export function receiptsAddress(token, domain) {
+    return `${RECEIPTS_ADDRESS_PREFIX}${token}@${domain}`;
+}
+/** Pure: true when the address is this studio's private receipts address (any letter case). */
+export function isReceiptsAddress(address, token, domain) {
+    if (!token || !domain)
+        return false;
+    return String(address ?? '').trim().toLowerCase() === receiptsAddress(token, domain).toLowerCase();
+}
+/** Pure: whether the sender is the invoicing service itself. */
+export function isReceiptCopySender(from) {
+    const text = String(from ?? '').trim().toLowerCase();
+    const m = text.match(/<([^>]+)>/);
+    const address = (m ? m[1] : text).trim();
+    const domain = address.split('@')[1] ?? '';
+    return RECEIPT_COPY_SENDER_DOMAINS.some((d) => domain === d || domain.endsWith(`.${d}`));
+}
+/**
+ * Pure: the receipt number in a copy's file name, e.g. "Invoice 60001 26/12/2026.pdf" -> "60001".
+ * The first whole number that isn't part of a date. Null when the file isn't a PDF or has none.
+ */
+export function receiptNumberFromFilename(filename) {
+    const name = String(filename ?? '').trim();
+    if (!/\.pdf$/i.test(name))
+        return null;
+    const base = name.replace(/\.pdf$/i, '');
+    for (const m of base.matchAll(/\d+(?:[./-]\d+)*/g)) {
+        if (/[./-]/.test(m[0]))
+            continue; // a date
+        return m[0].replace(/^0+(?=\d)/, '');
+    }
+    return null;
+}
+/** Pure: which of the studio's payments a copy belongs to. Numbers compare without leading zeros. */
+export function matchReceiptCopy(number, candidates) {
+    const norm = (v) => String(v ?? '').trim().replace(/^0+(?=\d)/, '');
+    const hits = candidates.filter((c) => norm(c.external_document_number) === norm(number));
+    if (hits.length === 0)
+        return { kind: 'not_yet' };
+    if (hits.length > 1)
+        return { kind: 'ambiguous' };
+    return hits[0].document_pdf_path ? { kind: 'already_saved', paymentId: hits[0].id } : { kind: 'match', paymentId: hits[0].id };
+}
+/** Pure: a copy's file name in the download, e.g. "2026-11-03 Receipt 1042 Maya Cohen.pdf". */
+export function receiptFileName(input) {
+    const clean = (v) => v.replace(/[\\/:*?"<>|\u0000-\u001f]+/g, ' ').replace(/\s+/g, ' ').trim();
+    const parts = [input.date.slice(0, 10), `${input.word} ${input.number ?? ''}`.trim(), input.client ?? ''];
+    return `${clean(parts.filter(Boolean).join(' ')).slice(0, 120)}.pdf`;
+}

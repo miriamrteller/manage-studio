@@ -10,12 +10,14 @@ const END = '2027-01-06T08:00:00.000Z';
 const at = (iso: string) => new Date(iso);
 
 describe('which email is due', () => {
-  it('before, on the day, 7 days after, then nothing', () => {
+  it('before, on the day, 2 days before bookings pause, then nothing', () => {
     expect(trialEmailStage(END, at('2027-01-02T08:00:00Z'), [])).toBeNull();
     expect(trialEmailStage(END, at('2027-01-03T08:00:00Z'), [])).toBe('before');
     expect(trialEmailStage(END, at('2027-01-06T09:00:00Z'), ['before'])).toBe('ended');
-    expect(trialEmailStage(END, at('2027-01-13T09:00:00Z'), ['before', 'ended'])).toBe('bookings_pause');
-    expect(trialEmailStage(END, at('2027-01-21T09:00:00Z'), ['before', 'ended'])).toBeNull();
+    expect(trialEmailStage(END, at('2027-01-08T09:00:00Z'), ['before', 'ended'])).toBeNull();
+    expect(trialEmailStage(END, at('2027-01-09T09:00:00Z'), ['before', 'ended'])).toBe('bookings_pause');
+    expect(trialEmailStage(END, at('2027-01-11T09:00:00Z'), ['before', 'ended', 'bookings_pause'])).toBeNull();
+    expect(trialEmailStage(END, at('2027-01-12T09:00:00Z'), ['before', 'ended'])).toBeNull();
   });
   it('never twice, and never an earlier one after a later one', () => {
     expect(trialEmailStage(END, at('2027-01-04T08:00:00Z'), ['before'])).toBeNull();
@@ -34,7 +36,7 @@ describe('the emails say what happens next', () => {
     expect(m.html).toContain('2,388');
     expect(m.html).toContain('229');
     expect(m.html).toContain('nothing is deleted');
-    expect(m.html).toContain('until 20 January 2027');
+    expect(m.html).toContain('until 11 January 2027');
     expect(m.html).toContain('Links to pay money already owed keep working.');
   });
   it('Hebrew, right to left', () => {

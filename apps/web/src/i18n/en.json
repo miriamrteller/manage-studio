@@ -4115,7 +4115,31 @@
         "not_unsure": "This has already been sorted. Could you refresh the page?",
         "not_sent": "The email didn't go out. Could you try again in a minute?",
         "failed": "Something went wrong. Could you try again in a minute?"
-      }
+      },
+      "open": "Open receipt",
+      "open_failed": "We couldn't open this receipt. Could you try again in a moment?"
+    },
+    "receipts_download": {
+      "title": "Receipts for your accountant",
+      "period": "Which period",
+      "month": "Month",
+      "year": "Year",
+      "download": "Download {{period}} receipts",
+      "what": "The {{receipts}} receipts you gave clients, plus a list of all {{payments}} payments. Expenses are separate, under Expenses.",
+      "empty": "No payments in this period.",
+      "preparing": "Getting your receipts ready… {{done}} of {{of}}",
+      "failed": "We couldn't make the file. Could you try again?",
+      "no_receipt_yet_one": "1 payment has no receipt yet.",
+      "no_receipt_yet_other": "{{count}} payments have no receipt yet.",
+      "make_them": "Make them now",
+      "listed_only_one": "1 receipt is in the list, but we don't have its copy, so it isn't in the file.",
+      "listed_only_other": "{{count}} receipts are in the list, but we don't have their copies, so they aren't in the file.",
+      "downloaded": "Downloaded: {{name}}",
+      "send": "Send it to your accountant",
+      "send_hint": "Opens your phone's sharing: email, WhatsApp and more.",
+      "receipt_word": "Receipt",
+      "file_name": "Receipts {{period}}",
+      "list_name": "List of payments {{period}}"
     }
   },
   "enrolment": {
@@ -4509,7 +4533,8 @@
         "thumb_from": "Where the sender name shows in the email",
         "thumb_subject": "Where the subject shows in the email",
         "thumb_message": "Where the message shows in the email",
-        "thumb_top": "Where these details show on the receipt"
+        "thumb_top": "Where these details show on the receipt",
+        "keeps_copies": "OpalSwift keeps a copy of every receipt, so you can open and download your receipts here. Takbull sends it to us; if you tick the box below, we pass it on to you too."
       }
     },
     "ypay": {
@@ -7251,6 +7276,10 @@
       "takbull_receipts": {
         "title": "Your receipts, your way",
         "body": "On Takbull, set the note on every receipt and the email that goes with it, all prefilled, with steps for adding your logo."
+      },
+      "receipts_for_accountant": {
+        "title": "Receipts for your accountant",
+        "body": "Open any receipt, and download a month or a year of them in one file to send to your accountant."
       }
     }
   },

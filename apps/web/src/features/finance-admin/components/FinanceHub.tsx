@@ -14,6 +14,7 @@ import { FinancePeriodSelector, useFinancePeriodFromUrl } from './FinancePeriodS
 import { DocumentsNotIssuedCard } from './DocumentsNotIssuedCard';
 import { FinanceCharts } from './FinanceCharts';
 import { VatPeriodSummaryCard } from './VatPeriodSummaryCard';
+import { ReceiptsForAccountant, useReceiptsForAccountantOn } from '../receipts/ReceiptsForAccountant';
 import { friendlyError } from '@/lib/userError';
 import { currencyOf } from '@shared/currency';
 
@@ -25,6 +26,7 @@ export function FinanceHub() {
   // Seasons and class enrolments follow the feature set: no "Levels, terms and sessions", no season notes.
   const { hasFeature } = useHasFeature();
   const usesSeasons = hasFeature(FEATURES.offerings.structure);
+  const receiptsOn = useReceiptsForAccountantOn();
 
   const activeSeasonQuery = useQuery({
     queryKey: queryKeys.activeSeasonRange(tenant?.id),
@@ -119,6 +121,8 @@ export function FinanceHub() {
           />
         </section>
       )}
+
+      {receiptsOn && <ReceiptsForAccountant />}
 
       <DocumentsNotIssuedCard />
 

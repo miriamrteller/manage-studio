@@ -39,6 +39,8 @@ export interface RelayPayload {
   dropped: string[];
   /** Files kept for a retry, in RELAY_BUCKET. */
   files?: Array<{ filename: string; contentType: string; path: string }>;
+  /** Where it goes when not the studio's own inbox (a receipt copy: the address the studio chose). */
+  to?: string | null;
 }
 
 /** Pure: the email the studio gets. */
@@ -93,7 +95,7 @@ async function sendRelay(service: SupabaseClient, tenantId: string, p: RelayPayl
   const name = (p.fromName || p.fromEmail).replace(/["<>]/g, "").trim();
   // Throws on a refused send or a bounced recipient.
   await sendHtmlEmail({
-    to: sender.replyTo,
+    to: p.to?.trim() || sender.replyTo,
     from: `"${copyIn(language)("email_reply.via", { name })}" <${plainAddress(sender.from)}>`,
     replyTo: p.fromEmail,
     subject: email.subject,
