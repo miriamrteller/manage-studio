@@ -1,11 +1,11 @@
 import { supabase } from '@/lib/supabase';
 import { preparePaymentScreenshot } from '@/lib/paymentScreenshot';
-import { PROOF_MAX_BYTES, isProofImageType } from '@shared/paymentMethods';
+import { PAY_WAYS_COLUMNS, PROOF_MAX_BYTES, isProofImageType } from '@shared/paymentMethods';
 import type { PayDirectMethod, PayDirectWay } from '@shared/paymentMethods';
 
 /**
- * Paying the studio directly, everywhere (owner, 23 Nov 2026): the studio's ways (Bit, bank
- * transfer, cash, cheque) live on Settings › Online payments (tenant_pay_ways) and show on
+ * Paying the studio directly, everywhere (owner, 23 Nov 2026): the studio's ways (Bit, PayPal,
+ * bank transfer, cash, cheque) live on Settings › Online payments (tenant_pay_ways) and show on
  * every payment page. The client picks one; for Bit / bank transfer they can send a
  * screenshot of the payment. Asked for, never required.
  */
@@ -14,6 +14,9 @@ import type { PayDirectMethod, PayDirectWay } from '@shared/paymentMethods';
 export interface StudioPayWays {
   accepts_bit: boolean;
   bit_phone: string | null;
+  accepts_paypal: boolean;
+  /** The PayPal.Me name alone (paypal.me/<name>). */
+  paypal_me: string | null;
   accepts_bank: boolean;
   bank_details: string | null;
   accepts_cash: boolean;
@@ -25,6 +28,8 @@ export interface StudioPayWays {
 export const NO_PAY_WAYS: StudioPayWays = {
   accepts_bit: false,
   bit_phone: null,
+  accepts_paypal: false,
+  paypal_me: null,
   accepts_bank: false,
   bank_details: null,
   accepts_cash: false,
@@ -32,9 +37,6 @@ export const NO_PAY_WAYS: StudioPayWays = {
   accepts_cheque: false,
   cheque_instructions: null,
 };
-
-const PAY_WAYS_COLUMNS =
-  'accepts_bit, bit_phone, accepts_bank, bank_details, accepts_cash, cash_instructions, accepts_cheque, cheque_instructions';
 
 /** Which payment page is asking: a /pay link, or an enrolment / booking paid at the studio. */
 export type PayDirectTarget =

@@ -117,6 +117,8 @@ describe('How clients can pay you (every studio)', () => {
     expect(state.saveWays.mock.calls[0][0]).toEqual({
       accepts_bit: false,
       bit_phone: null,
+      accepts_paypal: false,
+      paypal_me: null,
       accepts_bank: false,
       bank_details: null,
       accepts_cash: true,

@@ -149,6 +149,10 @@ export const RELEASES: readonly Release[] = [
   // Open receipt + Receipts for your accountant (month or year download). Waits for the first
   // Takbull copy to land on its payment on HQ.
   { id: 'receipts_for_accountant', liveOn: '2026-12-27', awaitingProof: true },
+  // PayPal (owner yes, 24 Dec 2026): the studio's own PayPal.Me link as one more way to pay it
+  // directly, opened with the amount filled in, then a screenshot, as for Bit. Nothing studios
+  // rely on changes: it starts off for everyone.
+  { id: 'paypal', liveOn: '2026-12-27' },
 ];
 
 /** OpalSwift's own studio always gets new features early (owner, 16 Dec 2026). */

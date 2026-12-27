@@ -2,7 +2,7 @@
  * How clients pay the studio directly (owner, 22 Nov 2026; every checkout since 23 Nov).
  *
  * The studio switches on the ways it takes on Settings > Online payments
- * (tenant_pay_ways, every checkout): Bit (with its Bit phone), bank transfer (with its details),
+ * (tenant_pay_ways, every checkout): Bit (with its Bit phone), PayPal (its PayPal.Me name), bank transfer (with its details),
  * cash and cheque (each with optional instructions, e.g. "Pay at the studio"). Card is its
  * own switch (card_payments). Clients see only the ways that are on, on the order's payment
  * page and in the emails. None on: null, and the standard "Pay the studio directly" wording
@@ -10,7 +10,9 @@
  */
 import type { SupabaseClient } from "https://esm.sh/@supabase/supabase-js@2.105.3";
 import {
+  PAY_WAYS_COLUMNS,
   payDirectFromSettings,
+  payPalMeText,
   type PayDirect,
   type PayDirectMethod,
   type PayDirectSettingsRow,
@@ -18,8 +20,8 @@ import {
 import type { Language } from "../email-dist/i18n/languages.js";
 import { copy } from "../email-dist/i18n/copy.js";
 
-export const PAY_DIRECT_COLUMNS =
-  "accepts_bit, bit_phone, accepts_bank, bank_details, accepts_cash, cash_instructions, accepts_cheque, cheque_instructions";
+/** The same columns as the app reads (one list, in packages/shared). */
+export const PAY_DIRECT_COLUMNS = PAY_WAYS_COLUMNS;
 
 /**
  * The studio's pay-direct ways, read fresh for a page or an email. Studio-wide since 23 Nov
@@ -49,6 +51,7 @@ export function payDirectWaysText(language: Language, pay: PayDirect | null): st
       const way = copy(language, `pay_direct.way_${w.method}`);
       if (!w.details) return `• ${way}`;
       if (w.method === "bit") return `• ${copy(language, "pay_direct.way_bit_to", { way, details: w.details })}`;
+      if (w.method === "paypal") return `• ${way}: ${payPalMeText(w.details)}`;
       return `• ${way}:\n${w.details}`;
     })
     .join("\n\n");
