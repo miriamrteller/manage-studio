@@ -159,6 +159,9 @@ export const RELEASES: readonly Release[] = [
   // figures two to a row, the studio name on two lines, fewer class columns, the same quick
   // buttons on every Home (apps/web/src/lib/calmerLook.ts).
   { id: 'calmer_look', liveOn: '2026-12-27' },
+  // Bug emails to the studio admin: "we found it, we're fixing it", then "fixed" once the fix is
+  // live (owner, 27 Dec 2026). Rules and the fixed list: bugNotices.ts.
+  { id: 'bug_emails', liveOn: '2026-12-28' },
   // Paste a message (owner, 23 Dec 2026, yes 27 Dec): the AI fills in Add a student, a new
   // client in Enrol and New project from a pasted WhatsApp message or email. Nothing studios rely
   // on changes: it is a new button, and Save works as before. Waits to be tried with the real AI
