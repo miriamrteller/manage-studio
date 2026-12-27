@@ -7469,6 +7469,19 @@
       }
     }
   },
+  "paste_message": {
+    "button": "Paste a message",
+    "label": "Paste a WhatsApp message, email or DM",
+    "placeholder": "For example: Hi, I'm Dana, my daughter Noa is 7…",
+    "note": "AI fills this in. Check it before you save.",
+    "fill": "Fill in the form",
+    "reading": "Reading…",
+    "filled": "Filled in from the message by AI. Check it before you save.",
+    "also_in_message": "Also in the message:",
+    "not_read": "We couldn't find any details in this message. You can type them in.",
+    "daily_limit": "You've used today's messages. You can type the details in, and it works again tomorrow.",
+    "unavailable": "This isn't working right now. You can type the details in."
+  },
   "owed": {
     "title": "Owed to you",
     "description": "Every client who still owes you money, and what for. Record a payment or send a reminder right here.",
@@ -8021,19 +8034,10 @@
     "delete_confirm": "Yes, delete",
     "private": "Private (admins only)",
     "teachers_can_see": "Teachers can see it",
-    "name_taken": "You already have a column with that name. You can join the two instead."
-  },
-  "paste_message": {
-    "button": "Paste a message",
-    "label": "Paste a WhatsApp message, email or DM",
-    "placeholder": "For example: Hi, I'm Dana, my daughter Noa is 7…",
-    "note": "AI fills this in. Check it before you save.",
-    "fill": "Fill in the form",
-    "reading": "Reading…",
-    "filled": "Filled in from the message by AI. Check it before you save.",
-    "also_in_message": "Also in the message:",
-    "not_read": "We couldn't find any details in this message. You can type them in.",
-    "daily_limit": "You've used today's messages. You can type the details in, and it works again tomorrow.",
-    "unavailable": "This isn't working right now. You can type the details in."
+    "name_taken": "You already have a column with that name. You can join the two instead.",
+    "choose_columns": "Choose columns",
+    "choose_hint": "Your columns to show in this list",
+    "export": "Export",
+    "exporting": "Getting your list ready…"
   }
 }

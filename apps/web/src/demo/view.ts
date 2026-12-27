@@ -1,4 +1,5 @@
 import queryClient from '@/lib/query-client';
+import { goToHash } from './framedHistory';
 import { signInAs, type DemoView } from './demoClient';
 import { DEMO_HOME } from './seed';
 
@@ -6,5 +7,5 @@ import { DEMO_HOME } from './seed';
 export function switchView(view: DemoView, hash?: string) {
   signInAs(view);
   queryClient.clear();
-  window.location.hash = hash ?? (view === 'admin' ? DEMO_HOME.admin : DEMO_HOME.client);
+  goToHash(hash ?? (view === 'admin' ? DEMO_HOME.admin : DEMO_HOME.client));
 }

@@ -13,6 +13,7 @@ import type {
 import { ExpandedStudentRow } from '../ExpandedStudentRow';
 import { useIsReleased } from '@/features/whats-new/useEarlyFeatures';
 import { CALMER_LOOK_RELEASE } from '@/lib/calmerLook';
+import type { OwnColumn } from '@/features/own-columns/ownColumnsService';
 
 /** Columns a phone leaves out in the calmer look: the person's page has them (owner, 26 Dec 2026). */
 const PHONE_HIDDEN = new Set(['expander', 'date_of_birth', 'guardian', 'actions']);
@@ -32,6 +33,9 @@ export function StudentsTable({
   onEnrol,
   pageSelection,
   onTogglePage,
+  ownColumns = [],
+  ownSort = null,
+  onOwnSort,
 }: {
   table: Table<Person>;
   withoutClasses: boolean;
@@ -48,10 +52,16 @@ export function StudentsTable({
   /** How many rows on this page are ticked: 'all', 'some' or 'none'. */
   pageSelection: 'all' | 'some' | 'none';
   onTogglePage: (selected: boolean) => void;
+  /** The studio's own columns chosen for the list, and the one it is sorted by, if any. */
+  ownColumns?: readonly OwnColumn[];
+  ownSort?: { columnId: string; order: 'asc' | 'desc' } | null;
+  onOwnSort?: (columnId: string) => void;
 }) {
   const { t } = useTranslation();
   const calmer = useIsReleased()(CALMER_LOOK_RELEASE);
   const phoneHidden = (id: string) => (calmer && PHONE_HIDDEN.has(id) ? ' hidden sm:table-cell' : '');
+  // Sorted by an own column: no built-in column shows as the sort.
+  const activeField = ownSort ? ('' as PersonSortField) : sortField;
 
   return (
     <div className="card overflow-x-auto max-sm:p-2">
@@ -74,7 +84,7 @@ export function StudentsTable({
             <SortableHeader
               label={t('pages.people.name_label')}
               sortKey="name"
-              currentField={sortField}
+              currentField={activeField}
               currentOrder={sortOrder}
               onSort={onSort}
               className="px-2 sm:px-3 py-3 text-start font-medium text-gray-700"
@@ -89,7 +99,7 @@ export function StudentsTable({
               <SortableHeader
                 label={t('pages.people.age_label')}
                 sortKey="date_of_birth"
-                currentField={sortField}
+                currentField={activeField}
                 currentOrder={sortOrder}
                 onSort={onSort}
                 className={`px-2 sm:px-3 py-3 text-start font-medium text-gray-700${phoneHidden('date_of_birth')}`}
@@ -105,6 +115,26 @@ export function StudentsTable({
                 {toPayLabel ?? t('pages.people.still_to_pay')}
               </th>
             )}
+            {ownColumns.map((c) => {
+              const active = ownSort?.columnId === c.id;
+              return (
+                <th
+                  key={c.id}
+                  className="px-2 sm:px-3 py-3 text-start font-medium text-gray-700"
+                  aria-sort={active ? (ownSort!.order === 'asc' ? 'ascending' : 'descending') : 'none'}
+                >
+                  <button
+                    type="button"
+                    dir="auto"
+                    onClick={() => onOwnSort?.(c.id)}
+                    className="inline-flex items-center gap-1 hover:text-[var(--color-primary-default)]"
+                  >
+                    {c.name}
+                    {active && <span aria-hidden="true">{ownSort!.order === 'asc' ? '↑' : '↓'}</span>}
+                  </button>
+                </th>
+              );
+            })}
             <th className={`px-2 sm:px-3 py-3${phoneHidden('actions')}`} />
           </tr>
         </thead>

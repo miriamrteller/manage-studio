@@ -284,7 +284,8 @@
       else if (act === 'tour') startTour();
       else if (act === 'leave-tour') leaveTour();
     });
-    // Esc closes the dialog natively; keep history and focus in step.
+    // Esc, and Back on phones that turn it into a close, close the dialog natively; cleanup()
+    // keeps history and focus in step.
     dlg.addEventListener('close', function () { cleanup(); });
     window.addEventListener('message', onProgress);
     window.addEventListener('popstate', function () { if (dlg.open) { pushed = false; dlg.close(); } });
@@ -385,7 +386,7 @@
     state = { done: [], client: false, tour: null };
     dlg.querySelector('.try-loading').hidden = false;
     // Every load starts with fresh made-up data; the language follows the website's.
-    frame.src = '/try/' + current + '/index.html?lang=' + lang() + (withTour ? '&tour=1' : '') + '#/admin';
+    frameTo('/try/' + current + '/index.html?lang=' + lang() + (withTour ? '&tour=1' : '') + '#/admin');
     if (dlg.open) drawSteps();
   }
 
@@ -410,13 +411,28 @@
     try { history.pushState({ tryOpen: true }, ''); pushed = true; } catch (e) { pushed = false; }
   }
 
-  function close(keepHistory) {
+  /*
+   * The window's history: opening it adds one step, so the phone's Back closes it. However it
+   * closes (Close, ✕, Esc, or Back, which some phones turn into a close), that one step is
+   * taken back, unless the visitor is leaving for the beta form. The example studio itself
+   * adds no steps (apps/web/src/demo/framedHistory.ts), and the frame's own page changes
+   * replace rather than add (frameTo), so that step is always the one removed.
+   */
+  var keepHistory = false;
+  function close(keep) {
+    keepHistory = Boolean(keep);
     if (dlg.open) dlg.close();
-    if (pushed && !keepHistory) { pushed = false; history.back(); }
+  }
+
+  /* Loads the frame without adding a history step (setting its src adds one once it has a page). */
+  function frameTo(url) {
+    try { frame.contentWindow.location.replace(url); } catch (e) { frame.src = url; }
   }
 
   function cleanup() {
-    frame.src = 'about:blank';
+    if (pushed && !keepHistory) { pushed = false; history.back(); }
+    keepHistory = false;
+    frameTo('about:blank');
     document.documentElement.classList.remove('try-open');
     if (opener && document.contains(opener)) opener.focus();
   }

@@ -3,6 +3,7 @@
  * in-memory backend and the demo bar on top. See vite.config.ts.
  */
 import { demoClient } from './demoClient';
+import { goToHash, keepFramedHistoryInPlace } from './framedHistory';
 import { startEmbedReporting } from './embed';
 import { applyDemoAssistantWords } from './assistant';
 import { readLangParam } from '../lib/resolve-language';
@@ -26,7 +27,10 @@ setInactivitySignOutEnabled(false);
 const rootElement = document.getElementById('root');
 if (!rootElement) throw new Error('Root element not found');
 
-if (!window.location.hash) window.location.hash = DEMO_HOME.admin;
+// Inside the website's window, the example's page changes stay out of the browser's history.
+keepFramedHistoryInPlace();
+
+if (!window.location.hash) goToHash(DEMO_HOME.admin);
 
 // Inside the artifact the demo runs in a sandboxed frame without "allow-modals":
 // window.confirm() is ignored there and returns false, so every "Are you sure?"
