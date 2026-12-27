@@ -3,7 +3,7 @@ title: "איך פותחים חוג: מחדר ריק לקבוצה מלאה"
 description: "פתיחת חוג, שלב אחר שלב: שיעור ניסיון, המספרים, פתיחת עסק, טפסים להורים, תשלומים וקבלות. עם רשימה קצרה ומקורות."
 coverAlt: מחברת מצוירת ברכות עם שורות מסומנות, ולידה כדור, מכחול וענף עלים קטן
 author: ruth
-publish: 2027-01-12 18:00
+publish: 2026-12-28 12:00
 taxOrLegal: true
 related: running-a-ballet-studio-on-opalswift, one-tool-for-all-your-admin, from-osek-patur-to-osek-murshe
 ---
@@ -70,7 +70,7 @@ related: running-a-ballet-studio-on-opalswift, one-tool-for-all-your-admin, from
 - אלרגיות, וכל מה שכדאי לדעת לפני השיעור. בחוגי תנועה, טופס בריאות קצר.
 - התנאים שלכם: המחיר, התאריכים, החגים, ומה קורה כשעוזבים באמצע השנה.
 
-השורה האחרונה ראויה לתשומת לב. כשהורה נרשם בטלפון או באינטרנט, חוק הגנת הצרכן יכול לתת לו [זכות לבטל בתוך 14 ימים](https://www.gov.il/BlobFolder/generalpage/information-olim-consumerism/he/smart-consumerism-he.pdf), עם דמי ביטול קטנים ותשלום על השיעורים שכבר היו. בקשו מעורך דין לקרוא את התנאים שלכם פעם אחת.
+השורה האחרונה ראויה לתשומת לב. כשהורה נרשם בטלפון או באינטרנט, חוק הגנת הצרכן יכול לתת לו [זכות לבטל בתוך 14 ימים](https://www.gov.il/BlobFolder/generalpage/information-olim-consumerism/he/smart-consumerism-he.pdf), עם דמי ביטול קטנים ותשלום על השיעורים שכבר היו. בחוג שנתי זה יכול לעבוד אחרת, אז בקשו מעורך דין לקרוא את התנאים שלכם פעם אחת.
 
 ## תשלומים וקבלות
 

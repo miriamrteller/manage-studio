@@ -3,13 +3,16 @@
 // Miriam is OpalSwift's founder, writing under her own first name (owner,
 // 23 Dec 2026); her posts have no fixed time slot.
 // No photos of people, no invented life stories or qualifications.
-// `slot` is the Israel time every article by this author goes live (null = any time).
+// `slots` are the Israel times an article by this author may go live (null = any time).
+// Four hours apart, up to four a day (owner, 28 Dec 2026).
 // `disclosure` replaces the pen-name note under each article, when set.
 // `first` is the language the author writes in first; the other language is a
 // natural version of it, not a word-for-word translation.
+const DAY_SLOTS = ["08:00", "12:00", "16:00", "20:00"];
+
 export const AUTHORS = {
   yoni: {
-    slot: "08:00",
+    slots: DAY_SLOTS,
     first: "he",
     name: { he: "יוני ט.", en: "Yoni T." },
     bio: {
@@ -22,7 +25,7 @@ export const AUTHORS = {
     noEmoji: true,
   },
   ruth: {
-    slot: "18:00",
+    slots: [...DAY_SLOTS, "18:00"],
     first: "en",
     name: { he: "רות ס.", en: "Ruth S." },
     bio: {
@@ -33,7 +36,7 @@ export const AUTHORS = {
     noEmoji: true,
   },
   miriam: {
-    slot: null,
+    slots: null,
     first: "en",
     name: { he: "מרים", en: "Miriam" },
     bio: {
