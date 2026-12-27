@@ -23,6 +23,7 @@ const PEOPLE = [{ id: 'p1', name: 'Maya Thornby' }, { id: 'p2', name: 'Maya Pemb
 vi.mock('@/features/assistant/askAboutStudio', () => ({
   useAskAboutStudio: () => studio,
   useStudioPeopleNames: (enabled: boolean) => ({ data: enabled ? PEOPLE : undefined, isLoading: false }),
+  useStudioLookups: () => ['person_money', 'who_owes', 'income', 'contact', 'booked'],
 }));
 vi.mock('@/features/assistant/LookupAnswer', () => ({
   LookupAnswer: ({ lookup, refs }: { lookup: { kind: string; person: number | null }; refs: { n: number; ids: string[] }[] }) => (

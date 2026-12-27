@@ -6,7 +6,10 @@ import { EmptyState } from '@/components/shared';
 import { formatAppointmentWhen } from '@/features/scheduling/lib/formatAppointmentWhen';
 import { useJobs } from '../hooks/useJobs';
 import { JOB_STATUSES, type JobStatus } from '../services/jobService';
-import { JOB_STATUS_BADGE, jobStatusKey } from '../lib/jobStatus';
+import { jobStatusKey } from '../lib/jobStatus';
+import { JobStatusBadge } from './JobStatusBadge';
+
+export { JobStatusBadge };
 import { JobCreateForm, type JobCreatePrefill } from './JobCreateForm';
 import { JobGalleryRowLink } from './JobGalleryLink';
 import { SendGalleryBulkBar, SendGalleryButton } from './SendGallery';
@@ -24,15 +27,6 @@ import { friendlyError } from '@/lib/userError';
 import { formatCurrency } from '@shared/format';
 import { currencyOf } from '@shared/currency';
 import { useImportPath } from '@/lib/importPath';
-
-export function JobStatusBadge({ status }: { status: JobStatus }) {
-  const { t } = useTranslation();
-  return (
-    <span className={`inline-block rounded-full px-2 py-0.5 text-xs ${JOB_STATUS_BADGE[status]}`}>
-      {t(jobStatusKey(status))}
-    </span>
-  );
-}
 
 /**
  * Admin jobs list ("Shoots" for photographers): every job_details row with its

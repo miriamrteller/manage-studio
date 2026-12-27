@@ -6,11 +6,13 @@ import {
   filedReason,
   guideIdsFor,
   parseReply,
+  lookupsOffered,
   personNumbersIn,
   replyJsonSchema,
   requestSchema,
   startOfUtcDay,
 } from "./assistant.ts";
+import { STUDIO_LOOKUPS } from "./email-dist/studioLookups.js";
 
 const ids = guideIdsFor("en", "photographer");
 const emptyPrefill = {
@@ -196,4 +198,23 @@ Deno.test("studio data: person numbers are read from the question and the chat",
 Deno.test("studio data: the rules are in the prompt only when it is on", () => {
   assert(buildSystemPrompt("en", "photographer", true).includes("[person 1]"));
   assert(!buildSystemPrompt("en", "photographer").includes("Lookups:"));
+});
+
+Deno.test("studio data, step 2: a class lookup keeps the words that name the class, others don't", () => {
+  const r = parseReply(lookupReply({ kind: "class_register", about: "  Tuesday   ballet " }), ids, "dance-studio", [], []);
+  assertEquals(r?.lookup, { kind: "class_register", person: null, period: "this_month", about: "Tuesday ballet" });
+  const other = parseReply(lookupReply({ kind: "booked", period: "tomorrow", about: "ballet" }), ids, "dance-studio", [], []);
+  assertEquals(other?.lookup, { kind: "booked", person: null, period: "tomorrow" });
+});
+
+Deno.test("studio data, step 2: only the lookups that fit the studio are offered and kept", () => {
+  const classesOnly = lookupsOffered(["class_register", "who_owes", "made_up"]);
+  assertEquals(classesOnly, ["who_owes", "class_register"]);
+  assertEquals(lookupsOffered(undefined).length, STUDIO_LOOKUPS.length);
+  const schema = JSON.stringify(replyJsonSchema(ids, true, classesOnly));
+  assert(schema.includes("class_register") && !schema.includes("quotes_waiting"));
+  // A lookup the studio wasn't offered is dropped.
+  assertEquals(parseReply(lookupReply({ kind: "quotes_waiting" }, { answer: "x" }), ids, "dance-studio", [], [], classesOnly)?.lookup, null);
+  const prompt = buildSystemPrompt("en", "dance-studio", true, classesOnly);
+  assert(prompt.includes('"class_register"') && !prompt.includes('"quotes_waiting"'));
 });

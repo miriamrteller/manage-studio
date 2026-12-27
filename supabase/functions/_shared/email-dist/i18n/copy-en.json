@@ -648,5 +648,12 @@
         "todo": "Do you need to do anything?",
         "todo_none": "No, nothing.",
         "thanks": "Thank you for bearing with us."
+    },
+    "help_answer": {
+        "subject": "The answer to your question",
+        "greeting": "Hello,",
+        "greeting_named": "Hello {name},",
+        "line": "Thanks for asking. Here's the answer:",
+        "learned": "Ask OpalSwift knows this now too, so next time you'll get the answer straight away."
     }
 }
