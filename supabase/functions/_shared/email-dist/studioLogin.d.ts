@@ -1,0 +1,44 @@
+/**
+ * Every studio's logins are entirely separate (owner, 26 Dec 2026). The same email can be a
+ * client, teacher or owner at any number of studios, and each is its own login with its own
+ * sign-in, password and session. Nothing is shared between studios.
+ *
+ * Supabase Auth allows each email address once per project, so a studio login is stored in
+ * Auth under a private key made from the studio and the email (studioLoginKey). The real
+ * email lives on the login's profile (user_profiles.email), and every email is delivered there
+ * by send-auth-email. Each login still belongs to exactly one studio, so row security
+ * (get_my_tenant_id) is unchanged.
+ *
+ * The same rule is in SQL: private.studio_login_key() (studio-login-key.test.ts keeps the two equal).
+ * Plan: docs/plans/SEPARATE-STUDIO-LOGINS.md
+ */
+/** The domain of every studio login key. Never receives mail: send-auth-email delivers to the real email. */
+export declare const STUDIO_LOGIN_KEY_DOMAIN = "login.opalswift.com";
+/** "s-" + this many hex characters of the hash, then @STUDIO_LOGIN_KEY_DOMAIN. */
+export declare const STUDIO_LOGIN_KEY_HEX_LENGTH = 48;
+/** The email as a login compares it: trimmed, lower case. */
+export declare function normaliseLoginEmail(email: string): string;
+/** What is hashed: "<studio id>:<email>", both lower case. */
+export declare function studioLoginKeyInput(tenantId: string, email: string): string;
+/** True when an Auth email is a studio login key rather than a real address. */
+export declare function isStudioLoginKey(authEmail: string | null | undefined): boolean;
+/** The Auth email of the login of `email` at the studio `tenantId`. Same everywhere it runs (browser, Deno). */
+export declare function studioLoginKey(tenantId: string, email: string): Promise<string>;
+/** What is hashed for a new owner who has no studio yet: "signup:<email>". */
+export declare function signupLoginKeyInput(email: string): string;
+/**
+ * The Auth email of a new owner while they create their studio (no studio id yet). When the
+ * studio is made, create_self_serve_studio moves the login to studioLoginKey(studio, email).
+ * So signing up never meets the same email's logins at other studios.
+ */
+export declare function signupLoginKey(email: string): Promise<string>;
+/**
+ * The real email of a signed-in login, for showing and prefilling. A key-form login carries
+ * its real email in user_metadata.email (set when it is made). Anything the server trusts
+ * reads user_profiles.email instead.
+ */
+export declare function realLoginEmail(user: {
+    email?: string | null;
+    user_metadata?: Record<string, unknown> | null;
+} | null | undefined): string;
+//# sourceMappingURL=studioLogin.d.ts.map

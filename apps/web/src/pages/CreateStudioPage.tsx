@@ -1,3 +1,4 @@
+import { realLoginEmail } from '@shared/studioLogin';
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { Navigate, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
@@ -101,7 +102,7 @@ function SelfServeSignup() {
   return (
     <div className="text-start">
       <p className="mb-4 text-sm text-gray-700">
-        {t('self_serve.signed_in_as', { email: session.user.email ?? '' })}
+        {t('self_serve.signed_in_as', { email: realLoginEmail(session.user) })}
       </p>
       <OperatorOnboardingWizard
         mode="self_serve"

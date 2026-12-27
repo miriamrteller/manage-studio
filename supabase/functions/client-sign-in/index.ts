@@ -29,6 +29,7 @@ import {
   ensureClientLogin,
   normaliseEmail,
   openClientSignInLink,
+  studioAuthEmailFor,
 } from "../_shared/client-login.ts";
 import {
   callerIp,
@@ -54,6 +55,7 @@ Deno.serve(withMonitoring("client-sign-in", async (req) => {
   if (body?.action === "prepare") {
     const subdomain = typeof body.subdomain === "string" ? body.subdomain.trim().toLowerCase() : "";
     const email = normaliseEmail(body.email);
+    let authEmail: string | null = null;
     if (subdomain && email.includes("@") && email.length <= 320) {
       try {
         const { data: tenant } = await service
@@ -69,12 +71,15 @@ Deno.serve(withMonitoring("client-sign-in", async (req) => {
         ) {
           await ensureClientLogin(service, { tenantId, email });
         }
+        if (tenantId) authEmail = await studioAuthEmailFor(service, { tenantId, email });
       } catch (err) {
         console.error("[client-sign-in] prepare failed:", err instanceof Error ? err.message : err);
       }
     }
-    // The same answer whoever asks: this never tells anyone whether an email is a client.
-    return jsonResponse({ ok: true });
+    // authEmail: the Auth email this studio's sign-in uses for this email (separate logins per
+    // studio): this studio's login key, or the plain email for a login of THIS studio made before
+    // keys. It never depends on any other studio's logins.
+    return jsonResponse({ ok: true, ...(authEmail ? { authEmail } : {}) });
   }
 
   if (body?.action === "send_code") {

@@ -1,0 +1,67 @@
+/* @ts-self-types="./studioLogin.d.ts" */
+/**
+ * Every studio's logins are entirely separate (owner, 26 Dec 2026). The same email can be a
+ * client, teacher or owner at any number of studios, and each is its own login with its own
+ * sign-in, password and session. Nothing is shared between studios.
+ *
+ * Supabase Auth allows each email address once per project, so a studio login is stored in
+ * Auth under a private key made from the studio and the email (studioLoginKey). The real
+ * email lives on the login's profile (user_profiles.email), and every email is delivered there
+ * by send-auth-email. Each login still belongs to exactly one studio, so row security
+ * (get_my_tenant_id) is unchanged.
+ *
+ * The same rule is in SQL: private.studio_login_key() (studio-login-key.test.ts keeps the two equal).
+ * Plan: docs/plans/SEPARATE-STUDIO-LOGINS.md
+ */
+/** The domain of every studio login key. Never receives mail: send-auth-email delivers to the real email. */
+export const STUDIO_LOGIN_KEY_DOMAIN = 'login.opalswift.com';
+/** "s-" + this many hex characters of the hash, then @STUDIO_LOGIN_KEY_DOMAIN. */
+export const STUDIO_LOGIN_KEY_HEX_LENGTH = 48;
+const KEY_PATTERN = new RegExp(`^s-[0-9a-f]{${STUDIO_LOGIN_KEY_HEX_LENGTH}}@${STUDIO_LOGIN_KEY_DOMAIN.replace(/\./g, '\\.')}$`);
+/** The email as a login compares it: trimmed, lower case. */
+export function normaliseLoginEmail(email) {
+    return email.trim().toLowerCase();
+}
+/** What is hashed: "<studio id>:<email>", both lower case. */
+export function studioLoginKeyInput(tenantId, email) {
+    return `${tenantId.trim().toLowerCase()}:${normaliseLoginEmail(email)}`;
+}
+/** True when an Auth email is a studio login key rather than a real address. */
+export function isStudioLoginKey(authEmail) {
+    return KEY_PATTERN.test(String(authEmail ?? '').trim().toLowerCase());
+}
+async function keyFor(input) {
+    const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(input));
+    const hex = Array.from(new Uint8Array(digest), (b) => b.toString(16).padStart(2, '0')).join('');
+    return `s-${hex.slice(0, STUDIO_LOGIN_KEY_HEX_LENGTH)}@${STUDIO_LOGIN_KEY_DOMAIN}`;
+}
+/** The Auth email of the login of `email` at the studio `tenantId`. Same everywhere it runs (browser, Deno). */
+export function studioLoginKey(tenantId, email) {
+    return keyFor(studioLoginKeyInput(tenantId, email));
+}
+/** What is hashed for a new owner who has no studio yet: "signup:<email>". */
+export function signupLoginKeyInput(email) {
+    return `signup:${normaliseLoginEmail(email)}`;
+}
+/**
+ * The Auth email of a new owner while they create their studio (no studio id yet). When the
+ * studio is made, create_self_serve_studio moves the login to studioLoginKey(studio, email).
+ * So signing up never meets the same email's logins at other studios.
+ */
+export function signupLoginKey(email) {
+    return keyFor(signupLoginKeyInput(email));
+}
+/**
+ * The real email of a signed-in login, for showing and prefilling. A key-form login carries
+ * its real email in user_metadata.email (set when it is made). Anything the server trusts
+ * reads user_profiles.email instead.
+ */
+export function realLoginEmail(user) {
+    if (!user)
+        return '';
+    const auth = String(user.email ?? '').trim();
+    if (!isStudioLoginKey(auth))
+        return auth;
+    const meta = user.user_metadata?.email;
+    return typeof meta === 'string' ? normaliseLoginEmail(meta) : '';
+}

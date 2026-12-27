@@ -18,6 +18,7 @@
  * Callers on a booking or payment path must treat every failure here as "no login yet":
  * nothing here may stand in the way of booking or paying.
  */
+import { studioLoginKey } from "./email-dist/studioLogin.js";
 import type { SupabaseClient } from "https://esm.sh/@supabase/supabase-js@2.105.3";
 import { inviteTokenHash, newInviteToken } from "./lead-form-invite.ts";
 
@@ -321,16 +322,22 @@ export async function sessionForStudioLogin(
 ): Promise<{ access_token: string; refresh_token: string } | null> {
   const email = normaliseEmail(params.email);
   if (!email || !params.tenantId) return null;
+  // This studio's login for the email (with separate logins, the same email can have a login
+  // at other studios too; those are never looked at).
   const { data: profiles } = await service
     .from("user_profiles")
     .select("id, tenant_id")
+    .eq("tenant_id", params.tenantId)
     .ilike("email", escapeLike(email));
   const rows = (profiles ?? []) as Array<{ id: string; tenant_id: string | null }>;
   if (rows.length !== 1 || rows[0].tenant_id !== params.tenantId) return null;
+  const { data: owner } = await service.auth.admin.getUserById(rows[0].id);
+  const authEmail = owner?.user?.email;
+  if (!authEmail) return null;
 
   const { data: generated, error: linkError } = await service.auth.admin.generateLink({
     type: "magiclink",
-    email,
+    email: authEmail,
   });
   if (generated?.user?.id && generated.user.id !== rows[0].id) return null;
   const hashed = generated?.properties?.hashed_token;
@@ -369,4 +376,29 @@ export async function clientSignInUrlFor(
     console.error("[client-login] sign-in link failed:", err instanceof Error ? err.message : err);
     return null;
   }
+}
+
+/**
+ * Separate logins per studio: the Auth email that signs `email` in at `tenantId`. This studio's
+ * login key (packages/shared/src/studioLogin.ts), unless this studio already has a login for
+ * the email made before keys, which still signs in with the plain email. Another studio's
+ * logins never change the answer.
+ */
+export async function studioAuthEmailFor(
+  service: SupabaseClient,
+  params: { tenantId: string; email: string },
+): Promise<string> {
+  const email = normaliseEmail(params.email);
+  const key = await studioLoginKey(params.tenantId, email);
+  const { data: profiles } = await service
+    .from("user_profiles")
+    .select("id")
+    .eq("tenant_id", params.tenantId)
+    .ilike("email", escapeLike(email));
+  for (const row of (profiles ?? []) as Array<{ id: string }>) {
+    const { data } = await service.auth.admin.getUserById(row.id);
+    const authEmail = data?.user?.email?.toLowerCase();
+    if (authEmail === email) return email;
+  }
+  return key;
 }

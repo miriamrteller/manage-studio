@@ -66,8 +66,8 @@ Deno.test("no families at the studio: the login is the client's own", () => {
 function fakeService(profiles: Array<{ id: string; tenant_id: string | null }>) {
   const calls = { generateLink: 0 };
   const service = {
-    from: () => ({ select: () => ({ ilike: () => Promise.resolve({ data: profiles }) }) }),
-    auth: { admin: { generateLink: () => { calls.generateLink++; return Promise.resolve({ data: null, error: new Error("stop") }); } } },
+    from: () => ({ select: () => ({ eq: (_c: string, t: string) => ({ ilike: () => Promise.resolve({ data: profiles.filter((p) => p.tenant_id === t) }) }) }) }),
+    auth: { admin: { getUserById: (id: string) => Promise.resolve({ data: { user: { id, email: "a@example.com" } } }), generateLink: () => { calls.generateLink++; return Promise.resolve({ data: null, error: new Error("stop") }); } } },
   };
   // deno-lint-ignore no-explicit-any -- a minimal stand-in
   return { service: service as any, calls };
@@ -82,7 +82,8 @@ Deno.test("bug 26 Dec 2026: a studio's link never opens another studio's login",
   assertEquals(await sessionForStudioLogin(none.service, { tenantId: STUDIO, email: "a@example.com" }), null);
   assertEquals(none.calls.generateLink, 0);
 
-  const own = fakeService([{ id: "u1", tenant_id: STUDIO }]);
+  // The same email with a login at another studio too: this studio's login is the one used.
+  const own = fakeService([{ id: "u0", tenant_id: OTHER }, { id: "u1", tenant_id: STUDIO }]);
   await sessionForStudioLogin(own.service, { tenantId: STUDIO, email: "a@example.com" });
   assertEquals(own.calls.generateLink, 1);
 });

@@ -1,3 +1,4 @@
+import { realLoginEmail } from "./email-dist/studioLogin.js";
 import { z } from "npm:zod@4.6.7";
 import { invoicingPairsWithPayment } from "./email-dist/providerPairing.js";
 import { bookingsCloseAfterTrial, PLATFORM_TRIAL_DAYS, TRIAL_LEADS_IN_HQ } from "./email-dist/platformPlan.js";
@@ -338,9 +339,9 @@ export function parsePrivateEmails(raw: string | null | undefined): string[] {
 /** Pure: whether this confirmed account is on the private sign-up list (exact address, + part included). */
 export function isPrivateSignup(
   list: readonly string[] | undefined,
-  user: { email?: string | null; email_confirmed_at?: string | null },
+  user: { email?: string | null; email_confirmed_at?: string | null; user_metadata?: Record<string, unknown> },
 ): boolean {
-  const email = user.email?.trim().toLowerCase();
+  const email = realLoginEmail(user).toLowerCase();
   return !!email && !!user.email_confirmed_at && (list ?? []).includes(email);
 }
 
@@ -375,7 +376,7 @@ export async function selfServeStudio(
         studioName: input.name,
         subdomain: input.subdomain,
         ownerName: ownerNameOf(user.user_metadata),
-        email: user.email ?? null,
+        email: realLoginEmail(user) || null,
         trialEndsAt: endsAt,
       });
     }

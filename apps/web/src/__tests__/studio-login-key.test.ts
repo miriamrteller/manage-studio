@@ -11,18 +11,21 @@ import {
   STUDIO_LOGIN_KEY_DOMAIN,
   STUDIO_LOGIN_KEY_HEX_LENGTH,
   isStudioLoginKey,
+  realLoginEmail,
+  signupLoginKey,
   studioLoginKey,
 } from '@shared/studioLogin';
 
 const TENANT = '11111111-2222-4333-8444-555555555555';
 const MIGRATIONS = join(__dirname, '../../../../supabase/migrations');
 
-function latestSqlKeyFunction(): string {
+function latestSqlKeyFunction(name = 'studio_login_key'): string {
+  const re = new RegExp(`FUNCTION private\\.${name}\\([\\s\\S]*?\\$\\$([\\s\\S]*?)\\$\\$`);
   const files = readdirSync(MIGRATIONS).filter((f) => f.endsWith('.sql')).sort();
   let body = '';
   for (const f of files) {
     const sql = readFileSync(join(MIGRATIONS, f), 'utf8');
-    const m = sql.match(/FUNCTION private\.studio_login_key\([\s\S]*?\$\$([\s\S]*?)\$\$/);
+    const m = sql.match(re);
     if (m) body = m[1];
   }
   return body;
@@ -46,5 +49,21 @@ describe('studio login key', () => {
     const body = latestSqlKeyFunction().replace(/\s+/g, ' ');
     expect(body).toContain("'s-' || left(encode(sha256(convert_to(lower(p_tenant_id::text) || ':' || lower(btrim(p_email)), 'UTF8')), 'hex'), " + STUDIO_LOGIN_KEY_HEX_LENGTH + ')');
     expect(body).toContain(`'@${STUDIO_LOGIN_KEY_DOMAIN}'`);
+  });
+
+  it('the sign-up key is sha256("signup:<email>") in TypeScript and in SQL', async () => {
+    const hex = createHash('sha256').update('signup:someone@example.com').digest('hex');
+    expect(await signupLoginKey(' Someone@Example.com')).toBe(
+      `s-${hex.slice(0, STUDIO_LOGIN_KEY_HEX_LENGTH)}@${STUDIO_LOGIN_KEY_DOMAIN}`,
+    );
+    const body = latestSqlKeyFunction('signup_login_key').replace(/\s+/g, ' ');
+    expect(body).toContain("'s-' || left(encode(sha256(convert_to('signup:' || lower(btrim(p_email)), 'UTF8')), 'hex'), " + STUDIO_LOGIN_KEY_HEX_LENGTH + ')');
+  });
+
+  it('shows the real email for a key login, and the Auth email otherwise', async () => {
+    const key = await studioLoginKey(TENANT, 'someone@example.com');
+    expect(realLoginEmail({ email: key, user_metadata: { email: 'Someone@Example.com' } })).toBe('someone@example.com');
+    expect(realLoginEmail({ email: key, user_metadata: {} })).toBe('');
+    expect(realLoginEmail({ email: 'plain@example.com' })).toBe('plain@example.com');
   });
 });

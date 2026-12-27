@@ -36,10 +36,40 @@ export function isStudioLoginKey(authEmail: string | null | undefined): boolean 
   return KEY_PATTERN.test(String(authEmail ?? '').trim().toLowerCase());
 }
 
-/** The Auth email of the login of `email` at the studio `tenantId`. Same everywhere it runs (browser, Deno). */
-export async function studioLoginKey(tenantId: string, email: string): Promise<string> {
-  const bytes = new TextEncoder().encode(studioLoginKeyInput(tenantId, email));
-  const digest = await crypto.subtle.digest('SHA-256', bytes);
+async function keyFor(input: string): Promise<string> {
+  const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(input));
   const hex = Array.from(new Uint8Array(digest), (b) => b.toString(16).padStart(2, '0')).join('');
   return `s-${hex.slice(0, STUDIO_LOGIN_KEY_HEX_LENGTH)}@${STUDIO_LOGIN_KEY_DOMAIN}`;
+}
+
+/** The Auth email of the login of `email` at the studio `tenantId`. Same everywhere it runs (browser, Deno). */
+export function studioLoginKey(tenantId: string, email: string): Promise<string> {
+  return keyFor(studioLoginKeyInput(tenantId, email));
+}
+
+/** What is hashed for a new owner who has no studio yet: "signup:<email>". */
+export function signupLoginKeyInput(email: string): string {
+  return `signup:${normaliseLoginEmail(email)}`;
+}
+
+/**
+ * The Auth email of a new owner while they create their studio (no studio id yet). When the
+ * studio is made, create_self_serve_studio moves the login to studioLoginKey(studio, email).
+ * So signing up never meets the same email's logins at other studios.
+ */
+export function signupLoginKey(email: string): Promise<string> {
+  return keyFor(signupLoginKeyInput(email));
+}
+
+/**
+ * The real email of a signed-in login, for showing and prefilling. A key-form login carries
+ * its real email in user_metadata.email (set when it is made). Anything the server trusts
+ * reads user_profiles.email instead.
+ */
+export function realLoginEmail(user: { email?: string | null; user_metadata?: Record<string, unknown> | null } | null | undefined): string {
+  if (!user) return '';
+  const auth = String(user.email ?? '').trim();
+  if (!isStudioLoginKey(auth)) return auth;
+  const meta = user.user_metadata?.email;
+  return typeof meta === 'string' ? normaliseLoginEmail(meta) : '';
 }

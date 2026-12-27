@@ -1,3 +1,4 @@
+import { realLoginEmail } from '@shared/studioLogin';
 import { useEffect, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useLocation, useNavigate } from 'react-router-dom';
@@ -188,8 +189,8 @@ export function NavDrawer() {
       {isAuthenticated && user && (
         <div className={cn('shrink-0 border-t border-[var(--nav-border)] py-3 space-y-2', isIconsOnly ? 'px-2' : 'px-4')}>
           {!isIconsOnly && (
-            <p className="text-sm opacity-90 truncate" title={user.email}>
-              {user.email}
+            <p className="text-sm opacity-90 truncate" title={realLoginEmail(user)}>
+              {realLoginEmail(user)}
             </p>
           )}
           {settingsEntry && SettingsIcon && (

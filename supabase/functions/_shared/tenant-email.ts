@@ -104,10 +104,23 @@ export async function getTenantBySubdomain(
 export async function getTenantForAuthUser(
   supabase: SupabaseClient,
   user: {
+    id?: string;
     email?: string;
     user_metadata?: Record<string, unknown>;
   },
 ): Promise<TenantEmailConfig> {
+  // The login's own profile first (by id): with separate logins per studio the same email
+  // can have a profile at several studios, and only this login's studio is the right one.
+  if (user.id) {
+    const { data: own } = await supabase
+      .from("user_profiles")
+      .select("tenant_id, language")
+      .eq("id", user.id)
+      .maybeSingle();
+    if (own?.tenant_id) return getTenantEmailConfig(supabase, own.tenant_id);
+    if (own) return platformEmailConfig(own.language === "he" ? "he" : languageOf(user.user_metadata?.language));
+  }
+
   const subdomain = user.user_metadata?.subdomain;
   if (typeof subdomain === "string" && subdomain.length > 0) {
     const bySubdomain = await getTenantBySubdomain(supabase, subdomain);

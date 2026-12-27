@@ -1,3 +1,4 @@
+import { realLoginEmail } from '@shared/studioLogin';
 import { PLAN_PRICE_AGOROT, studioJoiningPrice } from '@shared/platformPlan';
 import { studioDate } from '@shared/studioTime';
 import { formatCalendarDay, formatCurrency, localeFor } from '@shared/format';
@@ -151,7 +152,7 @@ export function OperatorOnboardingWizard({ mode = 'operator', onSelfServeCreated
     void (async () => {
       try {
         const { data } = await supabase.auth.getSession();
-        if (alive) setAccountEmail(data.session?.user.email ?? '');
+        if (alive) setAccountEmail(realLoginEmail(data.session?.user));
       } catch {
         /* no session available: the field starts empty and stays optional */
       }
