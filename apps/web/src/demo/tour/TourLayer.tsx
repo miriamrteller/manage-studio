@@ -52,7 +52,7 @@ export function TourLayer() {
   const state = useSyncExternalStore(subscribeTour, getTourState);
   const tour = getTour();
   const [found, setFound] = useState<Found>({ hint: null, rect: null });
-  const scrolledTo = useRef<Element | null>(null);
+  const scrolledTo = useRef<{ el: Element | null; at: number }>({ el: null, at: 0 });
 
   const step = tour && state.step !== null ? tour.steps[state.step] : null;
 
@@ -65,11 +65,14 @@ export function TourLayer() {
           prefilled.add(hit.el);
           hit.hint.prefill(hit.el);
         }
-        if (scrolledTo.current !== hit.el) {
-          scrolledTo.current = hit.el;
+        const rect = hit.el.getBoundingClientRect();
+        // Bring it into view, and again if the page jumped back (a new page scrolls to the top).
+        const outOfView = rect.bottom < 0 || rect.top > window.innerHeight;
+        const now = Date.now();
+        if (scrolledTo.current.el !== hit.el || (outOfView && now - scrolledTo.current.at > 1000)) {
+          scrolledTo.current = { el: hit.el, at: now };
           hit.el.scrollIntoView({ block: 'center', behavior: 'smooth' });
         }
-        const rect = hit.el.getBoundingClientRect();
         setFound((prev) =>
           prev.hint === hit.hint && prev.rect && sameRect(prev.rect, rect) ? prev : { hint: hit.hint, rect },
         );

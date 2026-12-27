@@ -131,8 +131,8 @@ const appointments: Tour = {
         {
           find: () => entryNamed(treatmentName()),
           tip: {
-            en: 'You’re the studio again. Here’s the booking in your Diary: paid, so it’s confirmed.',
-            he: 'חזרתם להיות הסטודיו. הנה התור ביומן: שולם, ולכן הוא מאושר.',
+            en: 'You’re the studio again. Here’s the booking in your Diary, already paid.',
+            he: 'חזרתם להיות הסטודיו. הנה התור ביומן, כבר שולם.',
           },
         },
       ],

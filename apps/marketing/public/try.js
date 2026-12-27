@@ -11,6 +11,11 @@
  *   - each field card on the "Choose your field" page (.skin-card),
  *   - the hero buttons of an edition page (.hero-cta).
  * Only editions with an example studio get a button.
+ *
+ * A field page whose own example studio exists (VIDEOS) also gets a short silent video of
+ * the 1-minute tour in place of the hero's picture (.hero .mock). Pressing it opens the
+ * example studio with the tour. The videos are recorded from the example studios by
+ * scripts/record-tour-videos.mjs into /try-video/.
  */
 (function () {
   'use strict';
@@ -98,7 +103,8 @@
       joinNote: 'Opens the beta form.', opening: 'Opening the example studio…', back: 'Back to the studio',
       done: 'Done', frame: 'Example studio',
       tour: 'Take the 1-minute tour', tourNote: 'Add, book, pay, and see it paid. We show you where to press.',
-      tourOn: 'Tour', tourLeave: 'Leave tour', tourNow: 'now'
+      tourOn: 'Tour', tourLeave: 'Leave tour', tourNow: 'now',
+      videoOpen: 'Open the example studio with the 1-minute tour', videoPause: 'Pause the video', videoPlay: 'Play the video'
     },
     he: {
       tryIt: 'לראות דוגמה', tryAria: 'לראות סטודיו לדוגמה:', label: 'סטודיו לדוגמה. נתונים מומצאים. שום דבר לא נשלח ולא מחויב.',
@@ -106,7 +112,8 @@
       joinNote: 'פותח את טופס הבטא.', opening: 'פותחים את הסטודיו לדוגמה…', back: 'חזרה לסטודיו',
       done: 'בוצע', frame: 'סטודיו לדוגמה',
       tour: 'סיור של דקה', tourNote: 'מוסיפים, קובעים, משלמים ורואים ששולם. אנחנו מראים איפה ללחוץ.',
-      tourOn: 'סיור', tourLeave: 'יציאה מהסיור', tourNow: 'עכשיו'
+      tourOn: 'סיור', tourLeave: 'יציאה מהסיור', tourNow: 'עכשיו',
+      videoOpen: 'לפתוח את הסטודיו לדוגמה עם סיור של דקה', videoPause: 'לעצור את הסרטון', videoPlay: 'להפעיל את הסרטון'
     }
   };
 
@@ -160,6 +167,65 @@
     var here = EDITIONS[slugOf(location.pathname)];
     var cta = document.querySelector('.hero-cta');
     if (here && cta && !cta.querySelector('.try-btn')) cta.appendChild(button(here, cta, 'btn try-btn--hero'));
+  }
+
+
+  /* ── the tour video on a field's page ───────────────────── */
+  /** Field pages showing their own example studio's tour. Other fields get one with their own example. */
+  var VIDEOS = { 'dance-teacher': 'dance', photographer: 'photographer', beautician: 'appointments' };
+  var reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)');
+  var smallScreen = window.matchMedia && window.matchMedia('(max-width: 700px)');
+
+  function addVideo() {
+    var demo = VIDEOS[slugOf(location.pathname)];
+    var mock = document.querySelector('.hero .mock');
+    if (!demo || !ready[demo] || !mock || document.querySelector('.try-video')) return;
+    var fig = el('figure', 'try-video');
+    var openBtn = el('button', 'try-video-open');
+    openBtn.type = 'button';
+    var video = document.createElement('video');
+    video.muted = true;
+    video.loop = true;
+    video.playsInline = true;
+    video.preload = 'none';
+    video.setAttribute('muted', '');
+    video.setAttribute('playsinline', '');
+    video.setAttribute('aria-hidden', 'true');
+    openBtn.appendChild(video);
+    var toggle = el('button', 'try-video-toggle');
+    toggle.type = 'button';
+    fig.appendChild(openBtn);
+    fig.appendChild(toggle);
+    mock.hidden = true;
+    mock.parentNode.insertBefore(fig, mock);
+
+    // Paused by the visitor, or by "reduce motion": it stays still until they press play.
+    var stopped = Boolean(reduceMotion && reduceMotion.matches);
+    var seen = false;
+    var src = '';
+    function file(ext, size) { return '/try-video/tour-' + demo + '-' + lang() + (size ? '-' + size : '') + '.' + ext; }
+    function draw() {
+      var c = COPY[lang()];
+      openBtn.setAttribute('aria-label', c.videoOpen);
+      toggle.setAttribute('aria-label', stopped ? c.videoPlay : c.videoPause);
+      toggle.classList.toggle('is-paused', stopped);
+      video.poster = file('jpg');
+      // Only loaded once it is on screen; phones get the smaller one.
+      var want = seen ? file('mp4', smallScreen && smallScreen.matches ? 'small' : 'full') : '';
+      if (want && want !== src) { src = want; video.src = want; }
+      if (seen && !stopped) video.play().catch(function () {});
+      else video.pause();
+    }
+    toggle.addEventListener('click', function () { stopped = !stopped; draw(); });
+    openBtn.addEventListener('click', function () { video.pause(); open(demo, openBtn, { tour: true }); });
+    if ('IntersectionObserver' in window) {
+      new IntersectionObserver(function (entries) {
+        // Plays only while on screen.
+        if (entries[entries.length - 1].isIntersecting) { seen = true; draw(); } else video.pause();
+      }).observe(fig);
+    } else { seen = true; }
+    new MutationObserver(draw).observe(document.documentElement, { attributes: true, attributeFilter: ['lang'] });
+    draw();
   }
 
   /* ── the window ─────────────────────────────────────────── */
@@ -372,8 +438,9 @@
   }
   function start() {
     Object.keys(EDITIONS).forEach(function (slug) { if (!ready[EDITIONS[slug]]) delete EDITIONS[slug]; });
-    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', addButtons);
-    else addButtons();
+    var add = function () { addButtons(); addVideo(); };
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', add);
+    else add();
   }
   whenBuilt(start);
 

@@ -49,6 +49,10 @@ progress (`embed.ts`). Steps live in `tour/tours.ts`, one tour per `VITE_DEMO_ST
 buttons are found by the app's own words, so a new field's example studio needs only
 its tour added there.
 
+The field pages show a 20-second video of each tour (`apps/marketing/public/try-video/`).
+After a tour or its screens change, record them again: `node apps/marketing/scripts/build-try.mjs`,
+then `node apps/marketing/scripts/record-tour-videos.mjs`.
+
 ## Files
 
 | File | Purpose |
