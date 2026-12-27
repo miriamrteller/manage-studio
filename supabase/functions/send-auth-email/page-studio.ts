@@ -98,3 +98,43 @@ export function isSignupWithStudioLogin(input: {
     return false;
   }
 }
+
+/** True when the sign-in page was OpalSwift's own app host (app.<root>), not a studio's. */
+export function isPlatformAppPage(redirectTo: string | null | undefined, rootDomain: string): boolean {
+  const root = rootDomain.trim().toLowerCase().replace(/^https?:\/\//, "").replace(/\/.*$/, "");
+  if (!root || root.startsWith("localhost") || root.startsWith("127.0.0.1")) return false;
+  try {
+    const host = new URL(String(redirectTo ?? "").trim()).hostname.toLowerCase().replace(/\.$/, "");
+    return host === `app.${root}`;
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * app.opalswift.com is the door for studio owners. When a studio's client or teacher asks
+ * for a sign-in email there, the email opens their own studio's address instead (its own
+ * domain when it has one), with no code to type on app.opalswift.com. The page shows the
+ * same "check your email" either way, so it never shows whose login an email is.
+ * Owners and the platform owner (no studio) keep the normal email.
+ */
+export function sendsToOwnStudio(input: {
+  action: string;
+  redirectTo: string | null | undefined;
+  rootDomain: string;
+  loginStudioId: string;
+  isStudioOwner: boolean;
+}): boolean {
+  if (!isPageSignInAction(input.action)) return false;
+  if (!input.loginStudioId || input.isStudioOwner) return false;
+  return isPlatformAppPage(input.redirectTo, input.rootDomain);
+}
+
+/** redirect_to moved to the studio's own address: same path and query, the studio's origin. */
+export function redirectOnStudio(redirectTo: string, studioBaseUrl: string): string {
+  const from = new URL(redirectTo);
+  const to = new URL(studioBaseUrl);
+  to.pathname = from.pathname;
+  to.search = from.search;
+  return to.toString();
+}

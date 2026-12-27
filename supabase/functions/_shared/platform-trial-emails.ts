@@ -9,11 +9,13 @@ import { STUDIO_TIME_ZONE, studioDate } from "./email-dist/studioTime.js";
  * Emails to a self-serve studio's admins about the end of its free trial (owner, 23 Dec 2026):
  * - "before": 3 days before it ends: when it ends, the prices, and what happens if no plan.
  * - "ended": on the day: nothing deleted, admin pages wait for a plan, when bookings pause.
- * - "bookings_pause": 7 days after: the day new online bookings pause.
+ * - "bookings_pause": 2 days before new online bookings pause (TRIAL_GRACE_DAYS after the end).
  * Each is sent once (tenants.trial_emails_sent). A studio with a plan, or with no trial end date
  * (the studios OpalSwift set up), gets none. If a day is missed, only the latest one due is sent.
  */
 export type TrialEmailStage = "before" | "ended" | "bookings_pause";
+/** The "bookings_pause" email goes this many days before new online bookings pause. */
+export const BOOKINGS_PAUSE_EMAIL_DAYS_BEFORE = 2;
 const STAGES: TrialEmailStage[] = ["before", "ended", "bookings_pause"];
 
 /** Pure: the email due today (Israel days), or null. */
@@ -23,8 +25,9 @@ export function trialEmailStage(trialEndsAt: string, now: Date, sent: readonly s
   const closeDay = studioDate(new Date(bookingsCloseAfterTrial(trialEndsAt)));
   let due: TrialEmailStage | null = null;
   if (today >= addDaysToDay(endDay, -3) && today < endDay) due = "before";
-  if (today >= endDay && today < addDaysToDay(endDay, 7)) due = "ended";
-  if (today >= addDaysToDay(endDay, 7) && today < closeDay) due = "bookings_pause";
+  const pauseEmailDay = addDaysToDay(closeDay, -BOOKINGS_PAUSE_EMAIL_DAYS_BEFORE);
+  if (today >= endDay && today < pauseEmailDay) due = "ended";
+  if (today >= pauseEmailDay && today < closeDay) due = "bookings_pause";
   if (!due || sent.includes(due)) return null;
   // Never send an earlier one after a later one.
   if (STAGES.slice(STAGES.indexOf(due) + 1).some((s) => sent.includes(s))) return null;

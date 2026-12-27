@@ -43,6 +43,9 @@ jobs:
         run: node scripts/build-blog.mjs --check
       - name: Links resolve to existing files
         run: node scripts/ci/check-marketing-links.mjs apps/marketing/public
+      - name: Try it opens only example studios that are built
+        working-directory: apps/marketing
+        run: node scripts/build-try.mjs --check
       - name: Contact function tests
         working-directory: apps/marketing
         run: node --test test/*.test.mjs

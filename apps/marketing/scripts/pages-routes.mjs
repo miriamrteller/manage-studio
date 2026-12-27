@@ -82,6 +82,8 @@ export function addressProblems(root) {
   for (const file of walk(root)) {
     const rel = relative(root, file).split("\\").join("/");
     if (!/\.(html|js)$/.test(rel)) continue;
+    // The "Try it" example studios are the app's own build (scripts/build-try.mjs).
+    if (rel.startsWith("try/")) continue;
     const text = readFileSync(file, "utf8");
     for (const m of text.matchAll(/\s(?:href|src|action)=["']([^"']*)["']/g)) check(rel, m[1], "link");
     for (const m of text.matchAll(/<meta property="og:url" content="([^"]+)"/g)) check(rel, m[1], "og:url");

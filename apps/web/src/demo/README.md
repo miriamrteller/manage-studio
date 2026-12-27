@@ -31,7 +31,7 @@ output is byte-identical.
 ## Ballet studio demo
 
 `VITE_DEMO_MODE=true VITE_DEMO_STUDIO=ballet` builds the same demo for a dance
-studio ("Creative Ballet Academy") into `dist-demo-ballet/`. The plugin only
+studio ("Pirouette Dance Studio") into `dist-demo-ballet/`. The plugin only
 swaps `seed.ts` for `ballet/seed.ts`; the demo code is shared. The studio takes
 payment in person (`payment_provider 'offline'`, `invoicing_provider 'none'`),
 and its waiver is the child health declaration from

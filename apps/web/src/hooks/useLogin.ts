@@ -17,6 +17,7 @@ import { sendPasswordReset } from '@/features/auth/lib/passwordReset';
 import { sendLoginEmailOtp, verifyLoginEmailOtp } from '@/lib/loginEmailOtp';
 import { useCaptcha, type Captcha } from '@/components/captcha/useCaptcha';
 import { loginOtpOptions } from '@/lib/loginOtpOptions';
+import { isPlatformAppHost } from '@/lib/resolveTenantSubdomain';
 import { goToOwnStudioIfElsewhere } from '@/lib/ownStudio';
 import { openStudioSignedIn } from '@/features/self-serve/selfServeSignup';
 import { prepareClientLogin } from '@/features/auth/lib/clientSignIn';
@@ -121,7 +122,9 @@ export function useLogin(
     email: string,
     error: { message: string; status?: number; code?: string } | null,
   ): boolean => {
-    if (!error) {
+    // app.opalswift.com never says whether an email has a login: no login is the same
+    // "check your email" as any other (nothing is sent; no studio is named).
+    if (!error || (isPlatformAppHost() && classifyAuthError(error.message) === 'user_not_found')) {
       startEmailCooldown(email, 'sent');
       return true;
     }

@@ -46,7 +46,7 @@ function canActFor(ctx: DemoContext, personId: string): boolean {
 }
 
 /** _shared/ensure-billing-account.ts: the account holder's (or the person's own) active billing account. */
-function ensureBillingAccount(ctx: DemoContext, studentId: string): string {
+export function ensureBillingAccount(ctx: DemoContext, studentId: string): string {
   const student = rows(ctx, 'people').find((p) => p.id === studentId);
   const holder = student?.account_id
     ? rows(ctx, 'account_members').find((m) => m.account_id === student.account_id && m.role === 'account_holder')
@@ -152,7 +152,17 @@ function completionContext(ctx: DemoContext, engagementId: string): Row {
     currency: currencyOf(offering.currency, tenant?.currency),
     billingMode: offering.billing_mode ?? null,
     billingInterval: offering.billing_interval ?? null,
-    appointment: null,
+    // enrolment-completion-context.ts: a booked appointment shows its time on the pay page.
+    appointment:
+      eng.booked_starts_at && eng.booked_ends_at
+        ? {
+            startsAt: eng.booked_starts_at,
+            endsAt: eng.booked_ends_at,
+            serviceName: offering.name,
+            location: offering.location ?? null,
+            schoolName: tenant?.name ?? null,
+          }
+        : null,
   };
 }
 

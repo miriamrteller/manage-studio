@@ -1,6 +1,7 @@
 import type { StudioProfile } from '@shared/index';
 import type { LogoTone } from '../lib/theme/logoTone';
 import type { Language } from '@shared/i18n/languages';
+import type { Database } from '@shared/database.types';
 
 export type TenantWhiteLabel = {
   primary_color: string;
@@ -64,46 +65,20 @@ export type TenantConfig = {
 
 export type ChromeStyle = 'soft' | 'solid';
 
-export type User = {
-  id: string;
-  email: string;
-  full_name?: string;
-  avatar_url?: string;
-  role: 'owner' | 'admin' | 'staff' | 'instructor';
-  tenant_id: string;
-  created_at: string;
-  updated_at: string;
-};
+/** One row of get_my_profile(), as the database returns it (generated types). */
+type ProfileRow = Database['public']['Functions']['get_my_profile']['Returns'][number];
 
-export type UserProfile = {
+/**
+ * The signed-in person's profile. Built from the generated get_my_profile() row, so
+ * the app can only read fields the database actually returns: a hand-written
+ * `full_name` that nothing filled once left every name pre-fill empty (bug 26 Dec
+ * 2026). Fields are optional because the demo and some fallbacks give partial rows;
+ * `email` is always the session's own email.
+ */
+export type UserProfile = Partial<Omit<ProfileRow, 'id' | 'role' | 'language'>> & {
   id: string;
-  email?: string;
-  full_name?: string;
-  avatar_url?: string;
   role: string[];
-  language?: Language;
-  tenant_id?: string;
-  person_id?: string;
-  /** The studio's "OpalSwift support" login (platform owner after the confirm step). */
-  is_platform_support?: boolean;
-  created_at?: string;
-  updated_at?: string;
-};
-
-export type Session = {
-  access_token: string;
-  refresh_token: string;
-  expires_at: number;
-  user: User;
-};
-
-export type AuthState = {
-  user: User | null;
-  session: Session | null;
-  tenant: TenantConfig | null;
-  isLoading: boolean;
-  isAuthenticated: boolean;
-  error: string | null;
+  language?: Language | null;
 };
 
 export type LoginCredentials = {
