@@ -140,3 +140,31 @@ test("bug: blog front page canonical is redirected (Search Console 24 Dec 2026)"
   assert.match(files["en/blog.html"], /rel="canonical" href="https:\/\/opalswift.com\/en\/blog"/);
   assert.deepEqual(blogUrls(files).filter((u) => u.endsWith("/blog")), ["https://opalswift.com/blog", "https://opalswift.com/en/blog"]);
 });
+
+test("an updated article shows both dates, to readers and to Google", () => {
+  const dir = copyFixtures();
+  try {
+    for (const l of ["he", "en"]) editFile(dir, `reminder-letters-trial/${l}.md`, (s) => s.replace("publish: 2026-12-24 08:00", "publish: 2026-12-24 08:00\nupdated: 2027-01-03 09:00"));
+    const html = render(duePosts(readPosts(dir)))["en/blog/reminder-letters-trial.html"];
+    assert.match(html, /"datePublished":"2026-12-24T08:00:00\+02:00","dateModified":"2027-01-03T09:00:00\+02:00"/);
+    assert.match(html, /24 December 2026<\/time> · Updated <time datetime="2027-01-03T09:00:00\+02:00">3 January 2027/);
+    assert.match(html, /"@type":"BreadcrumbList"/);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+  assert.match(problemsAfter((d) => editFile(d, "reminder-letters-trial/he.md", (s) => s.replace("publish: 2026-12-24 08:00", "publish: 2026-12-24 08:00\nupdated: 2026-12-01 08:00"))), /updated must be the same[\s\S]*updated is before publish/);
+});
+
+test("articles link to other live articles, never to one whose time hasn't come", () => {
+  const posts = duePosts(readPosts(FIXTURES));
+  const early = render(posts, at("2026-12-24T12:00:00+02:00"));
+  assert.doesNotMatch(early["blog/reminder-letters-trial.html"], /class="related"/, "the other article is still scheduled");
+  const later = render(posts, at("2026-12-25T00:00:00+02:00"));
+  for (const base of ["blog", "en/blog"]) assert.match(later[`${base}/reminder-letters-trial.html`], new RegExp(`class="related"[\\s\\S]*href="/${base}/simple-photography-quote"`));
+  assert.doesNotMatch(later["blog/reminder-letters-trial.html"], /<!--at:/);
+});
+
+test("official amounts are allowed in tax articles only", () => {
+  const tax = (s) => s.replace("one tap.", "one tap under ₪122,833.").replace(/^author:/m, "taxOrLegal: true\nauthor:");
+  assert.doesNotMatch(problemsAfter((d) => { for (const l of ["he", "en"]) editFile(d, `reminder-letters-trial/${l}.md`, tax); }), /prices stay off/);
+});
