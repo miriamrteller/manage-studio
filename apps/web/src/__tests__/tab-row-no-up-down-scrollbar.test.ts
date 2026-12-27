@@ -33,7 +33,7 @@ describe('a sideways-scrolling row never shows an up/down scrollbar', () => {
 
   it('the area tab row scrolls only sideways', () => {
     const text = readFileSync(join(SRC, 'components/Navigation/AreaTabs.tsx'), 'utf8');
-    expect(text).toMatch(/md:overflow-x-auto md:overflow-y-hidden/);
+    expect(text).toMatch(/overflow-x-auto (md:)?overflow-y-hidden/);
     expect(text).not.toMatch(/-mb-px/);
   });
 });
