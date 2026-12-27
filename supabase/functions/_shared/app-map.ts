@@ -11108,6 +11108,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "New password",
      "At least 6 characters, one uppercase letter, and one number.",
      "Confirm new password",
+     "The security check can't load on this connection, so your current password can't be checked here. Everything else works as normal; you can change your password…",
      "Saving...",
      "Save password"
     ],
@@ -11124,6 +11125,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "סיסמה חדשה",
      "לפחות 6 תווים, אות גדולה אחת ומספר אחד.",
      "אימות סיסמה חדשה",
+     "בדיקת האבטחה לא נטענת בחיבור הזה, ולכן אי אפשר לבדוק כאן את הסיסמה הנוכחית. כל השאר עובד כרגיל, ואפשר להחליף סיסמה בחיבור אחר.",
      "שומר...",
      "שמירת סיסמה"
     ]
@@ -13087,6 +13089,16 @@ export const APP_PAGES: Record<string, AppPage> = {
     ]
    },
    {
+    "part": "Check unavailable notice",
+    "shared": true,
+    "en": [
+     "The security check can't load on this connection. That's fine: you can carry on."
+    ],
+    "he": [
+     "בדיקת האבטחה לא נטענת בחיבור הזה. זה בסדר, אפשר להמשיך."
+    ]
+   },
+   {
     "part": "Edit this form link",
     "shared": true,
     "en": [
@@ -13376,6 +13388,16 @@ export const APP_PAGES: Record<string, AppPage> = {
      "כתובת המייל הזו שייכת לסטודיו, ולכן היא לא נשמרת כפנייה. אפשר לשלוח עם כתובת מייל אחרת.",
      "יש להשלים את בדיקת האבטחה.",
      "שליחת הבקשה"
+    ]
+   },
+   {
+    "part": "Check unavailable notice",
+    "shared": true,
+    "en": [
+     "The security check can't load on this connection. That's fine: you can carry on."
+    ],
+    "he": [
+     "בדיקת האבטחה לא נטענת בחיבור הזה. זה בסדר, אפשר להמשיך."
     ]
    },
    {
@@ -14233,6 +14255,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "New password",
      "At least 6 characters, one uppercase letter, and one number.",
      "Confirm new password",
+     "The security check can't load on this connection, so your current password can't be checked here. Everything else works as normal; you can change your password…",
      "Save password"
     ],
     "he": [
@@ -14248,6 +14271,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "סיסמה חדשה",
      "לפחות 6 תווים, אות גדולה אחת ומספר אחד.",
      "אימות סיסמה חדשה",
+     "בדיקת האבטחה לא נטענת בחיבור הזה, ולכן אי אפשר לבדוק כאן את הסיסמה הנוכחית. כל השאר עובד כרגיל, ואפשר להחליף סיסמה בחיבור אחר.",
      "שמירת סיסמה"
     ]
    },
@@ -14523,6 +14547,16 @@ export const APP_PAGES: Record<string, AppPage> = {
      "הלוגו של OpalSwift",
      "מופעל על ידי OpalSwift",
      "(נפתח בכרטיסייה חדשה)"
+    ]
+   },
+   {
+    "part": "Check unavailable notice",
+    "shared": true,
+    "en": [
+     "The security check can't load on this connection. That's fine: you can carry on."
+    ],
+    "he": [
+     "בדיקת האבטחה לא נטענת בחיבור הזה. זה בסדר, אפשר להמשיך."
     ]
    },
    {
@@ -15777,6 +15811,16 @@ export const APP_PAGES: Record<string, AppPage> = {
     ]
    },
    {
+    "part": "Check unavailable notice",
+    "shared": true,
+    "en": [
+     "The security check can't load on this connection. That's fine: you can carry on."
+    ],
+    "he": [
+     "בדיקת האבטחה לא נטענת בחיבור הזה. זה בסדר, אפשר להמשיך."
+    ]
+   },
+   {
     "part": "Signer details form",
     "shared": true,
     "en": [
@@ -16446,6 +16490,16 @@ export const APP_PAGES: Record<string, AppPage> = {
     ]
    },
    {
+    "part": "Check unavailable notice",
+    "shared": true,
+    "en": [
+     "The security check can't load on this connection. That's fine: you can carry on."
+    ],
+    "he": [
+     "בדיקת האבטחה לא נטענת בחיבור הזה. זה בסדר, אפשר להמשיך."
+    ]
+   },
+   {
     "part": "Edit this form link",
     "shared": true,
     "en": [
@@ -16631,6 +16685,16 @@ export const APP_PAGES: Record<string, AppPage> = {
      "הלוגו של OpalSwift",
      "מופעל על ידי OpalSwift",
      "(נפתח בכרטיסייה חדשה)"
+    ]
+   },
+   {
+    "part": "Check unavailable notice",
+    "shared": true,
+    "en": [
+     "The security check can't load on this connection. That's fine: you can carry on."
+    ],
+    "he": [
+     "בדיקת האבטחה לא נטענת בחיבור הזה. זה בסדר, אפשר להמשיך."
     ]
    },
    {
@@ -17577,6 +17641,16 @@ export const APP_PAGES: Record<string, AppPage> = {
     ]
    },
    {
+    "part": "Check unavailable notice",
+    "shared": true,
+    "en": [
+     "The security check can't load on this connection. That's fine: you can carry on."
+    ],
+    "he": [
+     "בדיקת האבטחה לא נטענת בחיבור הזה. זה בסדר, אפשר להמשיך."
+    ]
+   },
+   {
     "part": "Link stopped box",
     "shared": true,
     "en": [
@@ -17880,6 +17954,16 @@ export const APP_PAGES: Record<string, AppPage> = {
     ],
     "he": [
      "אנו משתמשים בפרטים שלכם רק לטיפול בפנייה ובהרשמה."
+    ]
+   },
+   {
+    "part": "Check unavailable notice",
+    "shared": true,
+    "en": [
+     "The security check can't load on this connection. That's fine: you can carry on."
+    ],
+    "he": [
+     "בדיקת האבטחה לא נטענת בחיבור הזה. זה בסדר, אפשר להמשיך."
     ]
    },
    {
