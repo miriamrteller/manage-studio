@@ -2,12 +2,22 @@
  * The ways money reaches a studio outside its card provider. The app, the Edge Functions and
  * the emails all use these lists.
  */
-/** Recorded by hand with "Record a payment" or from an imported sheet. Bit / PayBox is one way. */
-export declare const MANUAL_PAYMENT_METHODS: readonly ["cash", "bank_transfer", "bit"];
+/**
+ * Recorded by hand with "Record a payment" or from an imported sheet. Bit / PayBox is one way.
+ * PayPal (27 Dec 2026): offered where the studio has PayPal switched on (Settings › Online payments).
+ */
+export declare const MANUAL_PAYMENT_METHODS: readonly ["cash", "bank_transfer", "bit", "paypal"];
 export type ManualPaymentMethod = (typeof MANUAL_PAYMENT_METHODS)[number];
 export declare function isManualPaymentMethod(value: string | null | undefined): value is ManualPaymentMethod;
 /** Pure: an imported sheet's method text as one of ours, or null when it can't be told. */
 export declare function manualPaymentMethodFromText(value: string | null | undefined): ManualPaymentMethod | null;
+/** The PayPal reference a studio may add when it records a PayPal payment, like the database check. */
+export declare const PAYER_REFERENCE_MAX = 100;
+/**
+ * Pure: the reference to keep with a recorded payment (payments.payer_reference): one line of
+ * plain text, at most PAYER_REFERENCE_MAX. Only a PayPal payment has one; anything else, null.
+ */
+export declare function payerReferenceFor(method: unknown, raw: unknown): string | null;
 /**
  * Ways a client pays the studio directly, switched on in Settings > Online payments.
  * PayPal (owner yes, 24 Dec 2026): the studio's own PayPal.Me link, opened with the amount.

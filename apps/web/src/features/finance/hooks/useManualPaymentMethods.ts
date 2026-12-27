@@ -1,6 +1,7 @@
 import { useQuery } from '@tanstack/react-query';
 import { useTenant } from '@/hooks/useTenant';
 import { supabase } from '@/lib/supabase';
+import { useStudioPayWays } from '@/features/pay-direct/useStudioPayWays';
 import { manualPaymentMethodsFor } from '../lib/manualPaymentMethods';
 import type { ManualPaymentMethod } from '@shared/paymentMethods';
 
@@ -29,5 +30,6 @@ export function useAcceptUnreceiptedBit(): boolean {
 export function useManualPaymentMethods(): ManualPaymentMethod[] {
   const tenant = useTenant();
   const acceptUnreceiptedBit = useAcceptUnreceiptedBit();
-  return manualPaymentMethodsFor({ invoicingProvider: tenant?.invoicing_provider, acceptUnreceiptedBit });
+  const paypalOn = useStudioPayWays().ways.data?.accepts_paypal === true;
+  return manualPaymentMethodsFor({ invoicingProvider: tenant?.invoicing_provider, acceptUnreceiptedBit, paypalOn });
 }

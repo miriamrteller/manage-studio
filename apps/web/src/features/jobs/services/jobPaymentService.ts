@@ -1,4 +1,5 @@
 import { BaseService } from '@/services/base.service';
+import { referenceBody } from '@/features/finance/lib/payerReference';
 import type { ClassCouponResult } from '@shared/checkout';
 import type { ClassDiscountLine } from '@shared/classCharge';
 import type { JobPaymentRequestStatus } from '@shared/jobPayments';
@@ -147,6 +148,8 @@ export class JobPaymentService extends BaseService {
     sendConfirmation?: boolean,
     /** Part of it (owner, 22 Dec 2026): the rest stays owed as a new payment due. */
     amountMinor?: number,
+    /** PayPal only: the reference the studio typed (optional). */
+    reference?: string,
   ): Promise<{ paymentId: string; leftMinor?: number }> {
     return invoke(
       'record-job-payment',
@@ -154,6 +157,7 @@ export class JobPaymentService extends BaseService {
         request_id: id,
         method,
         note,
+        ...referenceBody(method, reference ?? ''),
         ...(sendConfirmation === false ? { send_confirmation: false } : {}),
         ...(amountMinor !== undefined ? { amount_minor: amountMinor } : {}),
       },

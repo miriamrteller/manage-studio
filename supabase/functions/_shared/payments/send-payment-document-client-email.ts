@@ -250,7 +250,7 @@ function documentKindOrNull(word: string): ClientDocumentKind | null {
   return word === "receipt" || word === "invoice_receipt" ? word : null;
 }
 
-const METHODS_WITH_TEXT = new Set(["cash", "bank_transfer", "bit"]);
+const METHODS_WITH_TEXT = new Set(["cash", "bank_transfer", "bit", "paypal"]);
 
 /** Pure renderer (covered by tests). Plain HTML — no React shell needed for a receipt note. */
 export function renderClientDocumentEmail(input: ClientDocumentEmailInput): { subject: string; html: string } {

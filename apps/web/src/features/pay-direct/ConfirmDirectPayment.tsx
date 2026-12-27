@@ -11,6 +11,7 @@ import { PayDirectService } from './payDirectService';
 /** Pure: the way the client picked, as a method the studio records (a cheque has none: cash is the default). */
 export function recordMethodFor(method: PayDirectMethod | null | undefined): ManualPaymentMethod | null {
   if (method === 'bit') return 'bit';
+  if (method === 'paypal') return 'paypal';
   if (method === 'bank') return 'bank_transfer';
   if (method === 'cash') return 'cash';
   return null;

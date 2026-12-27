@@ -16,6 +16,7 @@ import { EnrolmentClassSelectList } from '@/features/enrolment/components/Enrolm
 describe('admin confirms a pay-direct payment', () => {
   it('starts the recorded method at the way the client paid', () => {
     expect(recordMethodFor('bit')).toBe('bit');
+    expect(recordMethodFor('paypal')).toBe('paypal');
     expect(recordMethodFor('bank')).toBe('bank_transfer');
     expect(recordMethodFor('cash')).toBe('cash');
     expect(recordMethodFor('cheque')).toBeNull();

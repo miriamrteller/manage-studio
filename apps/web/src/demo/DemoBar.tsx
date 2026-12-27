@@ -1,4 +1,5 @@
 import { useEffect, useState, useSyncExternalStore } from 'react';
+import { goToHash } from './framedHistory';
 import { useTranslation } from 'react-i18next';
 import queryClient from '@/lib/query-client';
 import { currentView, demoClient, signInAs, type DemoView } from './demoClient';
@@ -144,7 +145,7 @@ export function DemoBar() {
       // form in place. A new tab at the artifact origin would load a blank page.
       const hosted = hostedFormHash(url);
       if (hosted) {
-        window.location.hash = hosted;
+        goToHash(hosted);
         return true;
       }
       if (url.startsWith(DEMO_GALLERY_HOST)) {

@@ -1,4 +1,6 @@
 import type { TFunction } from 'i18next';
+import { PayPalReferenceField } from './PayPalReferenceField';
+import { referenceBody } from '../lib/payerReference';
 import { useWorkModes } from '@/hooks/useWorkModes';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -107,6 +109,7 @@ export function RecordPaymentModal({
     pickedMethod ?? (defaultMethod && methods.includes(defaultMethod) ? defaultMethod : 'cash');
   const confirming = wording === 'confirm' && !monthly;
   const [note, setNote] = useState('');
+  const [reference, setReference] = useState('');
   const [sendConfirmation, setSendConfirmation] = useState(true);
   const [message, setMessage] = useState<string | null>(null);
 
@@ -117,6 +120,7 @@ export function RecordPaymentModal({
           engagement_id: engagementId,
           method,
           note: note || undefined,
+          ...referenceBody(method, reference),
           amount_minor: amountMinor ?? undefined,
           // Only an untick is sent: the server's default is to confirm.
           ...(sendConfirmation ? {} : { send_confirmation: false }),
@@ -161,8 +165,10 @@ export function RecordPaymentModal({
           <option value="cash">{t('finance.record_payment.cash', { defaultValue: 'Cash' })}</option>
           <option value="bank_transfer">{t('finance.record_payment.bank', { defaultValue: 'Bank transfer' })}</option>
           {methods.includes('bit') && <option value="bit">{t('payment_methods.bit')}</option>}
+          {methods.includes('paypal') && <option value="paypal">{t('payment_methods.paypal')}</option>}
         </select>
       </label>
+      {method === 'paypal' && <PayPalReferenceField value={reference} onChange={setReference} />}
       {fullMinor != null ? (
         <PaidAmountChoice
           fullMinor={fullMinor}

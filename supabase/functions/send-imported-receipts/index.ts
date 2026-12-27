@@ -10,6 +10,7 @@ import {
   SendImportedReceiptsSchema,
 } from "../_shared/payments/imported-receipt.ts";
 import { currencyOf } from "../_shared/email-dist/currency.js";
+import type { ManualPaymentMethod } from "../_shared/email-dist/paymentMethods.js";
 
 /**
  * Finance -> Import -> "Send receipt" (one row) or "Send receipts" (ticked rows).
@@ -110,7 +111,7 @@ async function sendOne(
     currency: string;
     email: string;
     name: string;
-    method: "cash" | "bank_transfer" | "bit";
+    method: ManualPaymentMethod;
     sendAfterIssue: boolean;
   },
 ): Promise<RowResult> {
