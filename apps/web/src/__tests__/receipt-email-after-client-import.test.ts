@@ -1,0 +1,31 @@
+import { describe, it, expect } from 'vitest';
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { prefilledEmail } from '@/features/finance-admin/import/importedReceipts';
+
+// Bug (27 Dec 2026): after a client sheet was imported, the database linked old payments to
+// the new clients, but "Send receipt" still showed no emails. The email came from a separate
+// clients list that the import didn't refresh, so it still held the clients from before.
+
+describe('receipt emails after a client import', () => {
+  it('a linked payment shows its client\'s email even when the clients list is from before', () => {
+    const row = { payer_email: null, person_id: 'p-new', person: { email: 'new@example.test' } };
+    expect(prefilledEmail(row, [])).toBe('new@example.test');
+  });
+
+  it('the row\'s own email still comes first, and an unlinked row gets none', () => {
+    expect(prefilledEmail({ payer_email: 'own@example.test', person_id: 'p', person: { email: 'x@example.test' } }, [])).toBe('own@example.test');
+    expect(prefilledEmail({ payer_email: null, person_id: null, person: null }, [{ id: 'p', name: 'Orla Pemberly', email: 'x@example.test' }])).toBe('');
+  });
+
+  it('the payments list reads the linked client\'s email with each row', () => {
+    const src = readFileSync(join(__dirname, '../features/finance-admin/import/importedReceipts.ts'), 'utf8');
+    expect(src).toMatch(/person:people!imported_income_person_id_fkey\(email\)/);
+  });
+
+  it('a client import refreshes the old payments and their clients list', () => {
+    const src = readFileSync(join(__dirname, '../features/students/import/ClientImport.tsx'), 'utf8');
+    expect(src).toMatch(/invalidateQueries\(\{ queryKey: queryKeys\.importedIncome\(\) \}\)/);
+    expect(src).toMatch(/invalidateQueries\(\{ queryKey: queryKeys\.importedIncomeClients\(\) \}\)/);
+  });
+});

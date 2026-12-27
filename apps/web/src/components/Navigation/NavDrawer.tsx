@@ -1,3 +1,4 @@
+import { realLoginEmail } from '@shared/studioLogin';
 import { useEffect, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useLocation, useNavigate } from 'react-router-dom';
@@ -63,7 +64,7 @@ export function NavDrawer() {
   const closeButtonRef = useRef<HTMLButtonElement>(null);
 
   const navItems = sections.flatMap((section) => section.items);
-  const activePath = resolveActiveNavPath(location.pathname, navItems);
+  const activePath = resolveActiveNavPath(location.pathname, navItems, location.search);
 
   // Settings sits at the bottom with Help (owner, 7 Dec 2026), not in the main list. Same pages,
   // so it shows for exactly who saw it before (studio admins); its tabs still come from `sections`.
@@ -192,8 +193,8 @@ export function NavDrawer() {
       {isAuthenticated && user && (
         <div className={cn('shrink-0 border-t border-[var(--nav-border)] py-3 space-y-2', isIconsOnly ? 'px-2' : 'px-4')}>
           {!isIconsOnly && (
-            <p className="text-sm opacity-90 truncate" title={user.email}>
-              {user.email}
+            <p className="text-sm opacity-90 truncate" title={realLoginEmail(user)}>
+              {realLoginEmail(user)}
             </p>
           )}
           {settingsEntry && SettingsIcon && (

@@ -7626,6 +7626,7 @@ export type Database = {
                     privacy_policy_url: string | null;
                     require_admin_mfa: boolean;
                     review_url: string | null;
+                    separate_logins: boolean;
                     signup_source: string;
                     skin: string;
                     smugmug_access_secret_enc: string | null;
@@ -7734,6 +7735,7 @@ export type Database = {
                     privacy_policy_url?: string | null;
                     require_admin_mfa?: boolean;
                     review_url?: string | null;
+                    separate_logins?: boolean;
                     signup_source?: string;
                     skin?: string;
                     smugmug_access_secret_enc?: string | null;
@@ -7842,6 +7844,7 @@ export type Database = {
                     privacy_policy_url?: string | null;
                     require_admin_mfa?: boolean;
                     review_url?: string | null;
+                    separate_logins?: boolean;
                     signup_source?: string;
                     skin?: string;
                     smugmug_access_secret_enc?: string | null;

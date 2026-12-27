@@ -1,3 +1,4 @@
+import { realLoginEmail } from '@shared/studioLogin';
 import { useId, useState, type FormEvent } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
@@ -68,7 +69,7 @@ export default function NewPasswordPage() {
         ) : (
           <form className="space-y-4" noValidate onSubmit={(e) => void onSubmit(e)}>
             <p className="text-gray-600 text-center">
-              {t('pages.new_password.intro', { email: session.user.email ?? '' })}
+              {t('pages.new_password.intro', { email: realLoginEmail(session.user) })}
             </p>
             <div className="space-y-1">
               <label htmlFor={`${id}-new`} className="block text-sm font-medium">

@@ -216,3 +216,14 @@ Deno.test("trial studios as HQ leads: hidden while off, except a sign-up on the 
   assertEquals(leads.length, 2);
   assertEquals([leads[1].ownerName, leads[1].trialEndsAt], ["Sam Example", "2027-01-06T08:00:00.000Z"]);
 });
+
+// Separate logins per studio: a sign-up under the sign-up key makes a studio only where
+// separate logins are on for the project (the dev project until they go live).
+Deno.test("separate logins: a sign-up-key account makes a studio only where they are on", async () => {
+  const keyed = { ...confirmed, email: `s-${"a".repeat(48)}@login.opalswift.com` };
+  const off = deps();
+  assertEquals(await selfServeStudio(off, keyed, input), { ok: false, error: "self_serve_disabled" });
+  assertEquals(off.calls, []);
+  const on = deps({ separateLogins: true });
+  assertEquals((await selfServeStudio(on, keyed, input)).ok, true);
+});

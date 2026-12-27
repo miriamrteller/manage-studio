@@ -6,6 +6,7 @@ import { useAuthSession } from '@/hooks/useAuth';
 import { supabase } from '@/lib/supabase';
 import { resolveAuthErrorMessage } from '@/lib/authErrors';
 import { friendlyError } from '@/lib/userError';
+import { isStudioLoginKey } from '@shared/studioLogin';
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
@@ -75,6 +76,10 @@ export function ChangeLoginEmail() {
       setBusy(false);
     }
   }
+
+  // A studio-separate login (its Auth email is a private key) can't change email here yet:
+  // that needs the key moved with it (step 5 of docs/plans/SEPARATE-STUDIO-LOGINS.md).
+  if (isStudioLoginKey(current)) return null;
 
   return (
     <div className="space-y-2">

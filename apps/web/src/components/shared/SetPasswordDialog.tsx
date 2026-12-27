@@ -1,3 +1,4 @@
+import { realLoginEmail } from '@shared/studioLogin';
 import { useEffect, useMemo, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -148,7 +149,7 @@ export function SetPasswordDialog({
 
         {user?.email && (
           <p className="text-sm text-muted-foreground">
-            {t('pages.portal.password.account_email', { email: user.email })}
+            {t('pages.portal.password.account_email', { email: realLoginEmail(user) })}
           </p>
         )}
 

@@ -258,7 +258,8 @@
       '</aside>' +
       '<div class="try-bar"><span class="try-bar-title"></span>' +
       '<button type="button" class="try-ghost" data-act="sheet" data-k="tryThis" aria-expanded="false"></button>' +
-      '<button type="button" class="try-ghost try-x" data-act="close" data-k-aria="close">✕</button></div>' +
+      // Says "Close" in words, dark, so it can't be mistaken for "Try this" or for a cross inside the example.
+      '<button type="button" class="try-close" data-act="close"><span data-k="close"></span> <span aria-hidden="true">✕</span></button></div>' +
       '<div class="try-stage"><div class="try-loading" data-k="opening"></div><iframe class="try-frame"></iframe></div>' +
       '</div>' +
       '<div class="try-sheet" role="region">' +
