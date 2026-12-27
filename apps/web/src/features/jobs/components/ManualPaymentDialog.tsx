@@ -1,4 +1,5 @@
 import { useState, type FormEvent } from 'react';
+import { PayPalReferenceField } from '@/features/finance/components/PayPalReferenceField';
 import { useTranslation } from 'react-i18next';
 import { useTenant } from '@/hooks/useTenant';
 import {
@@ -41,10 +42,18 @@ interface Props {
     sendConfirmation?: boolean,
     /** Part of it: what was paid; the rest stays owed as a new payment due. Omitted = all of it. */
     amountMinor?: number,
+    /** PayPal only: the reference the studio typed (optional). */
+    reference?: string,
   ) => Promise<unknown>;
   onRefund: (paymentId: string, reason?: string, amountMinor?: number) => Promise<unknown>;
   /** Makes a payment request for the amount and records it as paid. */
-  onRecordNew?: (amountMinor: number, method: ManualPaymentMethod, note?: string, sendConfirmation?: boolean) => Promise<unknown>;
+  onRecordNew?: (
+    amountMinor: number,
+    method: ManualPaymentMethod,
+    note?: string,
+    sendConfirmation?: boolean,
+    reference?: string,
+  ) => Promise<unknown>;
 }
 
 /**
@@ -74,6 +83,8 @@ function ManualPaymentForm({ action, language, isSubmitting, onClose, onMarkPaid
   const methods = useManualPaymentMethods();
   const [method, setMethod] = useState<ManualPaymentMethod>('bank_transfer');
   const [note, setNote] = useState('');
+  const [reference, setReference] = useState('');
+  const paypalReference = method === 'paypal' ? reference.trim() || undefined : undefined;
   const [sendConfirmation, setSendConfirmation] = useState(true);
   const [refundAmount, setRefundAmount] = useState<RefundAmountValue>({ kind: 'full', text: '' });
   const [error, setError] = useState<string | null>(null);
@@ -107,7 +118,10 @@ function ManualPaymentForm({ action, language, isSubmitting, onClose, onMarkPaid
           setError(t('pages.jobs.payments.form.amountInvalid'));
           return;
         }
-        await onRecordNew(newAmountMinor, method, note || undefined, sendConfirmation);
+        // The reference goes along only when there is one, so every other call stays as it was.
+        await (paypalReference
+          ? onRecordNew(newAmountMinor, method, note || undefined, sendConfirmation, paypalReference)
+          : onRecordNew(newAmountMinor, method, note || undefined, sendConfirmation));
       } else if (isRefund && request) {
         if (!request.payment_id) throw new Error(t('pages.jobs.payments.manual.noPayment'));
         if (refundMinor === null) return;
@@ -119,15 +133,14 @@ function ManualPaymentForm({ action, language, isSubmitting, onClose, onMarkPaid
             return;
           }
           // All of it typed as a part is simply all of it.
-          await onMarkPaid(
-            request.id,
-            method,
-            note || undefined,
-            sendConfirmation,
-            partMinor < request.amount_minor ? partMinor : undefined,
-          );
+          const part = partMinor < request.amount_minor ? partMinor : undefined;
+          await (paypalReference
+            ? onMarkPaid(request.id, method, note || undefined, sendConfirmation, part, paypalReference)
+            : onMarkPaid(request.id, method, note || undefined, sendConfirmation, part));
         } else {
-          await onMarkPaid(request.id, method, note || undefined, sendConfirmation);
+          await (paypalReference
+            ? onMarkPaid(request.id, method, note || undefined, sendConfirmation, undefined, paypalReference)
+            : onMarkPaid(request.id, method, note || undefined, sendConfirmation));
         }
       }
       setNote('');
@@ -198,12 +211,13 @@ function ManualPaymentForm({ action, language, isSubmitting, onClose, onMarkPaid
         ) : (
           <fieldset className="space-y-1">
             <legend className="text-sm font-medium">{t('pages.jobs.payments.manual.method')}</legend>
-            {(['bank_transfer', 'cash', 'bit'] as const).filter((m) => methods.includes(m)).map((m) => (
+            {(['bank_transfer', 'cash', 'bit', 'paypal'] as const).filter((m) => methods.includes(m)).map((m) => (
               <label key={m} className="flex items-center gap-2 text-sm">
                 <input type="radio" name="jpr-method" value={m} checked={method === m} onChange={() => setMethod(m)} />
-                {m === 'bit' ? t('payment_methods.bit') : t(`pages.jobs.payments.manual.method_${m}`)}
+                {m === 'bit' || m === 'paypal' ? t(`payment_methods.${m}`) : t(`pages.jobs.payments.manual.method_${m}`)}
               </label>
             ))}
+            {method === 'paypal' && <PayPalReferenceField value={reference} onChange={setReference} />}
           </fieldset>
         )}
         <div>

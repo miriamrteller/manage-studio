@@ -1,3 +1,4 @@
+import { payerReferenceFor, type ManualPaymentMethod } from "../email-dist/paymentMethods.js";
 import type { SupabaseClient } from "https://esm.sh/@supabase/supabase-js@2.105.3";
 import { resolveMonthAmount } from "./month-amount.ts";
 import { leftAfter, periodPaid } from "./period-paid.ts";
@@ -24,7 +25,9 @@ export interface ManualRenewalInput {
     offering_id: string;
     billing_account_id: string | null;
   };
-  method: "cash" | "bank_transfer" | "bit";
+  method: ManualPaymentMethod;
+  /** PayPal only: the reference the studio typed. */
+  reference?: string;
   amountMinor?: number;
   note?: string;
   /** When the money was received (ISO); defaults to now. */
@@ -50,6 +53,7 @@ const MANUAL_METHOD_TEXT: Record<ManualRenewalInput["method"], string> = {
   cash: "cash",
   bank_transfer: "bank transfer",
   bit: "Bit / PayBox",
+  paypal: "PayPal",
 };
 
 export function manualRenewalRef(scheduleId: string, period: string): string {
@@ -127,6 +131,7 @@ export async function recordManualRenewal(
       paid_for_period: period,
       period_due_minor: dueMinor,
       payment_method: input.method,
+      payer_reference: payerReferenceFor(input.method, input.reference),
       pretax_amount_minor: 0,
       vat_rate: 0,
       vat_amount_minor: 0,

@@ -32,6 +32,9 @@ export const GI_PAYMENT_TYPE: Record<NonNullable<CanonicalDocumentInput["payment
   card: 3,
   bank_transfer: 4,
   bit: 10,
+  // No PayPal type confirmed from Green Invoice's docs (and no studio uses Green Invoice):
+  // "other", never a guess.
+  paypal: 11,
   other: 11,
 };
 

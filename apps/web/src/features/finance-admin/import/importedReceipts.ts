@@ -24,6 +24,8 @@ export interface ImportedIncome {
   person_set_by_studio: boolean;
   /** A likely client (same surname, or named like the job) for the studio to confirm. Never used for an email. */
   suggested_person_id: string | null;
+  /** The linked client's email, read with the row, so it is never older than the link (27 Dec 2026). */
+  person?: { email: string | null } | null;
   payment: { external_document_number: string | null; invoice_url: string | null } | null;
 }
 
@@ -57,15 +59,17 @@ export function rowState(row: ImportedIncome): RowState {
 
 /**
  * Pure: the email to prefill: the row's own, else the linked client's (editable). A suggested
- * client is never used: a receipt must not go to a guess (owner, 24 Dec 2026).
+ * client is never used: a receipt must not go to a guess (owner, 24 Dec 2026). The linked
+ * client's email comes with the row itself (27 Dec 2026: a separate clients list, kept apart,
+ * still held the clients from before an import, so linked rows showed no email).
  */
 export function prefilledEmail(
-  row: Pick<ImportedIncome, 'payer_email' | 'person_id'>,
+  row: Pick<ImportedIncome, 'payer_email' | 'person_id' | 'person'>,
   clients: ClientContact[],
 ): string {
   if (row.payer_email) return row.payer_email;
   if (!row.person_id) return '';
-  return clients.find((c) => c.id === row.person_id)?.email ?? '';
+  return row.person?.email ?? clients.find((c) => c.id === row.person_id)?.email ?? '';
 }
 
 export type SendRefusal =
@@ -87,7 +91,7 @@ export const ImportedReceiptsService = {
     const { data, error } = await supabase
       .from('imported_income')
       .select(
-        'id, income_date, amount_minor, payer_name, payer_email, payment_method, job_name, receipt_book, receipt_number, payment_id, person_id, person_set_by_studio, suggested_person_id, payment:payments(external_document_number, invoice_url)',
+        'id, income_date, amount_minor, payer_name, payer_email, payment_method, job_name, receipt_book, receipt_number, payment_id, person_id, person_set_by_studio, suggested_person_id, person:people!imported_income_person_id_fkey(email), payment:payments(external_document_number, invoice_url)',
       )
       .eq('tenant_id', tenantId)
       .order('income_date', { ascending: false })

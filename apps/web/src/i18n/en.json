@@ -2039,6 +2039,7 @@
           "method": "Payment method",
           "method_cash": "Cash",
           "method_bank_transfer": "Bank transfer",
+          "method_paypal": "PayPal",
           "note": "Note (optional)",
           "reason": "Reason (optional)",
           "refundHint": "YPay has no refund API. Refund the client in the YPay dashboard or by bank transfer first, then record it here so the ledger and credit note match.",
@@ -3633,7 +3634,8 @@
         "methods": {
           "cash": "Cash",
           "bank_transfer": "Bank transfer",
-          "bit": "Bit"
+          "bit": "Bit",
+          "paypal": "PayPal"
         },
         "email": "Email for the receipt",
         "send": "Send receipt",
@@ -3690,6 +3692,7 @@
       "refund": "Refund",
       "method_cash": "Cash",
       "method_bank_transfer": "Bank transfer",
+      "method_paypal": "PayPal",
       "method_card": "Card",
       "method_other": "Other"
     },
@@ -3773,7 +3776,8 @@
       "cash": "Cash",
       "bank_transfer": "Bank transfer",
       "other": "Other",
-      "bit": "Bit"
+      "bit": "Bit",
+      "paypal": "PayPal"
     },
     "period": {
       "month_current": "This month",
@@ -6051,7 +6055,10 @@
     "legal_not_shipped": "This add-on is not in the signed forms yet, so new studios get the base agreement only."
   },
   "payment_methods": {
-    "bit": "Bit / PayBox"
+    "bit": "Bit / PayBox",
+    "paypal": "PayPal",
+    "paypal_reference": "PayPal reference (optional)",
+    "paypal_reference_hint": "The transaction ID from PayPal, if you have it. It goes on the receipt."
   },
   "login_email": {
     "change_title": "Change login email",

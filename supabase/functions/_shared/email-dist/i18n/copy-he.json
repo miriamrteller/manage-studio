@@ -267,6 +267,7 @@
         "method_cash": "במזומן",
         "method_bank_transfer": "בהעברה בנקאית",
         "method_bit": "בביט / פייבוקס",
+        "method_paypal": "ב-PayPal",
         "greeting_named": "שלום {name},",
         "greeting": "שלום,",
         "intro_method": "קיבלנו את התשלום שלך על סך {amount} {method}. תודה!",
