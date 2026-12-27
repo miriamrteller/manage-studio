@@ -1319,7 +1319,7 @@ export type Database = {
           id?: string
           person_id: string
           row_details: Json
-          row_key?: never
+          row_key?: string | null
           tenant_id: string
         }
         Update: {
@@ -1329,7 +1329,7 @@ export type Database = {
           id?: string
           person_id?: string
           row_details?: Json
-          row_key?: never
+          row_key?: string | null
           tenant_id?: string
         }
         Relationships: [
