@@ -33,11 +33,11 @@ The monthly number is only a guide. The limit is for the whole year, so one stro
 
 - **Turnover, not profit.** [All your income from sales in the year counts](https://www.kolzchut.org.il/he/%D7%A2%D7%95%D7%A1%D7%A7_%D7%A4%D7%98%D7%95%D7%A8), before expenses.
 - **A salary doesn't count.** If you also have a job, [your wages stay outside the sum](https://www.kolzchut.org.il/he/%D7%A2%D7%95%D7%A1%D7%A7_%D7%A4%D7%98%D7%95%D7%A8).
-- **Some jobs can't be exempt at all.** Lawyers and accountants, for example, [must open an osek murshe file](https://www.gov.il/he/service/request-open-exempt-dealer-via-internet) even under the limit.
+- **Some jobs can't be exempt at all.** Lawyers and accountants, for example, [must open an osek murshe file](https://www.gov.il/he/service/request-open-exempt-dealer-via-internet) even under the limit. So must [the owner of a school that teaches groups of at least five pupils, arts and sports included](https://www.kolzchut.org.il/he/%D7%A2%D7%95%D7%A1%D7%A7_%D7%A4%D7%98%D7%95%D7%A8), apart from up to 30 teaching days a year. Run a chug? Ask your accountant which file you need.
 
 Two made-up examples:
 
-- **A chug teacher** has 40 pupils paying ₪260 a month for 10 months. That's ₪104,000: under the 2026 limit. With 48 pupils it's ₪124,800, and over it.
+- **A piano teacher** gives one-to-one lessons to 20 pupils, who pay ₪520 a month for 10 months. That's ₪104,000: under the 2026 limit. With 24 pupils it's ₪124,800, and over it.
 - **A photographer** has received ₪105,000 by the end of September, and October is wedding season. Two weddings at ₪9,000 each bring the year to ₪123,000. The second one crosses the limit.
 
 ## What changes when you become an osek murshe?
@@ -45,7 +45,7 @@ Two made-up examples:
 | | Osek patur | Osek murshe |
 |---|---|---|
 | VAT on sales | Not charged | Charged on your sales |
-| Document for the client | Receipt or transaction invoice | Tax invoice |
+| Document for the client | Receipt or transaction invoice | Tax invoice, and a receipt when you're paid |
 | VAT on expenses | Can't be offset | Can be offset |
 | Reporting to VAT | One yearly turnover declaration | Regular reports, every two months or every month |
 
@@ -59,7 +59,7 @@ The change clients notice is the price. A business client that is an osek murshe
 2. **Look at what's coming.** Deposits, monthly fees and bookings already in the diary. Which payment crosses the limit?
 3. **Talk to your accountant before that payment.** Agree the date, and what happens to your prices.
 4. **Ask the VAT office for the change.** Kol Zchut says to [go to your regional VAT office](https://www.kolzchut.org.il/he/%D7%A2%D7%95%D7%A1%D7%A7_%D7%A4%D7%98%D7%95%D7%A8) and ask to be reclassified as an osek murshe, [before the payment that crosses the limit](https://www.kolzchut.org.il/he/%D7%A2%D7%95%D7%A1%D7%A7_%D7%9E%D7%95%D7%A8%D7%A9%D7%94).
-5. **Change your documents.** From the day you're registered, clients get tax invoices. Update your invoicing service and the prices on your quotes.
+5. **Change your documents.** From the day you're registered, clients get a tax invoice as well as a receipt. Update your invoicing service and the prices on your quotes.
 6. **Put the VAT reports in your diary.** For 2026, [a turnover of up to ₪1,775,000 means a report every two months](https://www.kolzchut.org.il/he/%D7%A2%D7%95%D7%A1%D7%A7_%D7%9E%D7%95%D7%A8%D7%A9%D7%94).
 
 ## Why the date is worth money
@@ -88,7 +88,7 @@ To time the switch, you need to know where you stand every month, not just in Ja
 
 - **See where you stand.** Your Finance page shows what you received each month and so far this year, after refunds. It isn't exactly turnover as the law counts it, but it's enough to know when to call your accountant.
 - **More of your work gets paid.** Deposits, pay links and polite automatic reminders.
-- **After the switch,** you update your business status in Settings and carry on. Documents still go out through your invoicing provider, and the Finance page has a VAT summary for each period to help your accountant.
+- **After the switch,** you update your status and document type with your invoicing provider, and your business status in OpalSwift's settings. Documents still go out through that provider, and the Finance page has a VAT summary for each period to help your accountant.
 
 [See how it works for photographers](/photographer), [for classes](/classes), or [from osek patur to osek murshe](/#grow).
 

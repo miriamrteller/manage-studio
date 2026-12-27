@@ -6,3 +6,5 @@ Amounts are now written in the article (27 Dec 2026), because they are what peop
 - When the Tax Authority publishes the 2027 limit, update the title description, the short answer, the table and the examples in both languages, check the two-monthly reporting limit (Kol Zchut gives 1,805,000 from 1 Jan 2027), and set `updated`.
 
 Left out on purpose, because the sources disagree or no official page confirms it: a deadline in days for telling VAT, what is owed on sales made before the switch, and going back to osek patur.
+
+Second reader, 27 Dec 2026: checked every source in both languages. Added the group-teaching rule and swapped the chug example for one-to-one piano lessons, because a chug of 5 or more may not be allowed to be osek patur (A4).
