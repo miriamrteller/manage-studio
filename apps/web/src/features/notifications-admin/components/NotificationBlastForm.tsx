@@ -17,7 +17,7 @@ import {
 } from '@/components/ui/dialog';
 import { useClasses } from '@/features/classes/hooks/useClasses';
 import { useLevels } from '@/features/levels/hooks/useLevels';
-import { useOfferingChoices } from '@/features/auto-emails/autoEmailService';
+import { choosableOfferings, useOfferingChoices } from '@/features/auto-emails/autoEmailService';
 import { useIsReleased } from '@/features/whats-new/useEarlyFeatures';
 import { blastAudiencesFor, workModesKey } from '@shared/index';
 import { BLAST_MAX_RECIPIENTS } from '../lib/notificationBlastConstants';
@@ -82,7 +82,7 @@ export function NotificationBlastForm({ onSentSuccess }: NotificationBlastFormPr
   const { levels, isLoading: levelsLoading } = useLevels({ page: 1 });
   const { classes, isLoading: classesLoading } = useClasses({ page: 1, publicOnly: false });
   const offeringChoices = useOfferingChoices();
-  const packages = (offeringChoices.data ?? []).filter((o) => !o.isClass);
+  const packages = choosableOfferings(offeringChoices.data ?? []).filter((o) => !o.isClass);
   const tenant = useTenant();
   const [searchParams] = useSearchParams();
   // The message starts with a greeting and the studio's sign-off (editable).

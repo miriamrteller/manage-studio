@@ -47,7 +47,10 @@ vi.mock('@/hooks/useHasClassEnrolments', () => ({
 vi.mock('@/features/whats-new/useEarlyFeatures', () => ({ useIsReleased: () => () => true }));
 vi.mock('@/features/classes/hooks/useClasses', () => ({ useClasses: () => ({ classes: [], isLoading: false }) }));
 vi.mock('@/features/levels/hooks/useLevels', () => ({ useLevels: () => ({ levels: [], isLoading: false }) }));
-vi.mock('@/features/auto-emails/autoEmailService', () => ({ useOfferingChoices: () => ({ data: [], isLoading: false }) }));
+vi.mock('@/features/auto-emails/autoEmailService', () => ({
+  useOfferingChoices: () => ({ data: [], isLoading: false }),
+  choosableOfferings: <T,>(all: readonly T[]) => [...all],
+}));
 vi.mock('@/features/notifications-admin/hooks/useNotificationBlast', () => ({
   useNotificationBlast: () => ({ previewRecipients: vi.fn(), isPreviewing: false, sendBlast: vi.fn(), isSending: false }),
 }));
