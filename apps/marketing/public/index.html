@@ -19,7 +19,7 @@
 <meta property="og:locale:alternate" content="he_IL"/>
 <meta name="twitter:card" content="summary_large_image"/>
 <!-- seo:end -->
-<link rel="icon" type="image/png" href="favicon-64.png">
+<link rel="icon" type="image/png" href="/favicon-64.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;600;700;800&family=Heebo:wght@400;500;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -306,8 +306,8 @@
   @media(max-width:640px){.nav-signin{font-size:13px}}
   @media(max-width:480px){.nav-cta{gap:8px}.nav-cta .btn{padding:8px 12px!important;font-size:13px;white-space:nowrap}.nav-signin{font-size:12px}}
 </style>
-<script src="price-switch.js" defer></script>
-<script src="joining-price.js" defer></script>
+<script src="/price-switch.js" defer></script>
+<script src="/joining-price.js" defer></script>
 <script src="/try.js" defer></script>
 </head>
 <body dir="rtl" lang="he">
@@ -351,7 +351,7 @@
 <nav>
   <div class="wrap nav-in">
     <div class="logo">
-      <img src="opalswift_color_final.svg" class="gem" alt="OpalSwift logo">
+      <img src="/opalswift_color_final.svg" class="gem" alt="OpalSwift logo">
       OpalSwift
     </div>
     <div class="nav-links">
@@ -403,7 +403,7 @@
       <div class="trust"><svg class="icon" aria-hidden="true"><use href="#i-lock"/></svg><span data-he="מסמכים בעברית דרך ספק החשבוניות שלכם · ממשק גם באנגלית" data-en="Hebrew documents through your invoicing provider · English interface">מסמכים בעברית דרך ספק החשבוניות שלכם · ממשק גם באנגלית</span></div>
     </div>
     <div style="position:relative">
-      <img src="opalswift_gemstone_final.png" class="hero-gem-float" width="110" height="110" alt="">
+      <img src="/opalswift_gemstone_final.png" class="hero-gem-float" width="110" height="110" alt="">
       <div class="mock">
         <div class="bar"></div>
         <div class="mock-row">
@@ -758,10 +758,10 @@
 </section>
 
 <footer>
-  <div style="text-align:center;padding:0 0 18px"><img src="opalswift_gemstone_final.png" alt="" width="72" height="72" style="opacity:.88;filter:drop-shadow(0 3px 12px rgba(123,97,255,.28))"></div>
+  <div style="text-align:center;padding:0 0 18px"><img src="/opalswift_gemstone_final.png" alt="" width="72" height="72" style="opacity:.88;filter:drop-shadow(0 3px 12px rgba(123,97,255,.28))"></div>
   <div class="wrap foot-in">
     <div class="logo" style="font-size:18px">
-      <img src="opalswift_color_final.svg" class="gem" style="width:24px;height:24px" alt="OpalSwift logo">
+      <img src="/opalswift_color_final.svg" class="gem" style="width:24px;height:24px" alt="OpalSwift logo">
       OpalSwift
     </div>
     <div data-he="© 2026 OpalSwift · אתם עושים את העבודה. אנחנו דואגים שתקבלו את הכסף." data-en="© 2026 OpalSwift · You do the work. We make sure you get paid.">© 2026 OpalSwift · אתם עושים את העבודה. אנחנו דואגים שתקבלו את הכסף.</div>
@@ -795,11 +795,16 @@ function setLang(lang, remember){
   if(remember){ try{ localStorage.setItem('os_lang_choice', lang); }catch(e){} }
 }
 
-// Initial language: the visitor's own pick (language button) > Hebrew if the browser's
-// first language is Hebrew > English. The detected language is never saved; the old
-// keys also held detected values, so they are dropped. Same rule as topbar.js.
+// Initial language: ?lang=en or ?lang=he in the address (opalswift.com/en goes to /?lang=en)
+// > the visitor's own pick (language button) > Hebrew if the browser's first language is
+// Hebrew > English. The address and detected languages are never saved; the old keys also
+// held detected values, so they are dropped. Same rule as topbar.js.
 (function(){
   let saved=null;
+  try{
+    const asked = new URLSearchParams(location.search).get('lang');
+    if(asked === 'he' || asked === 'en'){ setLang(asked); return; }
+  }catch(e){}
   try{
     saved = localStorage.getItem('os_lang_choice');
     localStorage.removeItem('os_lang');
