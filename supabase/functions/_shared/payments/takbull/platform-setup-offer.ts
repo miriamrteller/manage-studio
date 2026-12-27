@@ -109,6 +109,8 @@ export function setupOfferEmail(input: {
   pageUrl: string;
   /** The studio's Help page (its own address). */
   helpUrl?: string;
+  /** Whether written Help guides exist for this kind of business (only some have them yet). */
+  hasGuides?: boolean;
 }): { subject: string; html: string } {
   const he = input.language === "he";
   const t = copyIn(input.language);
@@ -138,7 +140,7 @@ export function setupOfferEmail(input: {
     const base = input.pageUrl;
     body = p(t("platform_setup_offer.offer_intro", { studio }))
       + list([
-        link(helpUrl, t("platform_setup_offer.help_guides")),
+        link(helpUrl, t(input.hasGuides === false ? "platform_setup_offer.help_ask" : "platform_setup_offer.help_guides")),
         link(OPALSWIFT_FAQ_URL, t("platform_setup_offer.help_faq")),
         esc(t("platform_setup_offer.help_contact", { email: OPALSWIFT_CONTACT_EMAIL })),
       ])

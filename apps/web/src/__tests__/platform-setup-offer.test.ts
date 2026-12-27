@@ -65,6 +65,15 @@ describe('set-up offer settings', () => {
 });
 
 describe('the emails', () => {
+  it('promises written guides only to studios that have them; the others are told what the Help page offers', () => {
+    const base = { kind: 'offer' as const, studioName: 'Glow', expiresAt: '2027-01-12T10:00:00Z', refundAgorot: null, pageUrl: 'https://glow.example.test/admin/settings/setup-offer' };
+    const none = setupOfferEmail({ ...base, language: 'en', hasGuides: false });
+    expect(none.html).not.toContain('Help guides');
+    expect(none.html).toContain('send us a question from there');
+    expect(setupOfferEmail({ ...base, language: 'he', hasGuides: false }).html).toContain('אפשר לשלוח לנו משם שאלה');
+    expect(setupOfferEmail({ ...base, language: 'en', hasGuides: true }).html).toContain('Help guides: short guides for the main jobs.');
+  });
+
   it('the offer leads with free help, then the optional call: price, package, pace, refund, end date, both buttons, in English and Hebrew', () => {
     const en = setupOfferEmail({ kind: 'offer', language: 'en', studioName: 'Lens', expiresAt: '2027-01-12T10:00:00Z', refundAgorot: null, pageUrl: 'https://lens.example.test/admin/settings/setup-offer' });
     expect(en.subject).toBe('Getting started with OpalSwift');

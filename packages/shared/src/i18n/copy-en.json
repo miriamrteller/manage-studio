@@ -540,6 +540,7 @@
     "offer_subject": "Getting started with OpalSwift",
     "offer_intro": "Hello, thank you for choosing OpalSwift for {studio}. Here's where to find help whenever you need it:",
     "help_guides": "Help guides: short guides for the main jobs.",
+    "help_ask": "The Help page in OpalSwift: send us a question from there, and we'll help.",
     "help_faq": "Questions and answers on our website.",
     "help_contact": "Stuck, or something isn't working? Email {email}. We read every message, and it's free to ask.",
     "offer_paid_intro": "You can set everything up on your own, and that's completely fine. If you'd rather do it together with someone, we can sit with you on a video call. It costs {price}, once:",
