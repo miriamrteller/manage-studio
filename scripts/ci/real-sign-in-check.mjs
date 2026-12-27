@@ -90,7 +90,7 @@ async function requestEmail(email, options) {
 }
 
 function codeIn(mail) {
-  const m = mail.match(/\b(\d{6})\b/);
+  const m = mail.match(/Your code:\s*(\d{6})\b/);
   if (!m) throw new Error('the email has no code');
   return m[1];
 }

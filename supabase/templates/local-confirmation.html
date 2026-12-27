@@ -1,0 +1,5 @@
+<!-- Local stack only (supabase start): live and dev send every auth email through the
+     send-auth-email hook. Carries both the code and the link, so CI's real sign-in check
+     (scripts/ci/real-sign-in-check.mjs) can use either. -->
+<p>Your code: {{ .Token }}</p>
+<p><a href="{{ .ConfirmationURL }}">Sign in</a></p>
