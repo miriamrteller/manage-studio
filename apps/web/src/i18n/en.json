@@ -91,7 +91,8 @@
     "saved_undo": {
       "saved": "Saved.",
       "undo": "Undo",
-      "undo_failed": "Saved. That couldn't be undone, please try again."
+      "undo_failed": "Saved. That couldn't be undone, please try again.",
+      "not_saved": "Not saved yet. Press Save to keep this change."
     }
   },
   "person_search": {
