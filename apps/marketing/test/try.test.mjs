@@ -92,3 +92,21 @@ test("each field page with a tour video has its picture to replace, and every vi
     }
   }
 });
+
+// Prevention for "the example studio couldn't be closed with Back on a phone" (27 Dec 2026):
+// the window's history is one step, added on open and taken back on every way of closing.
+test("the Try it window adds one history step and takes it back however it closes", () => {
+  const frameTo = /function frameTo\(url\) \{[^}]*\}/.exec(source);
+  assert.ok(frameTo, "try.js loads the frame through frameTo (location.replace)");
+  const srcSets = [...source.matchAll(/frame\.src\s*=(?!=)/g)].length;
+  assert.equal(srcSets, 1, "the frame's src is set only as frameTo's fallback (setting it adds a history step)");
+  assert.equal([...source.matchAll(/history\.pushState\(/g)].length, 1, "one step, added on open");
+  const cleanup = /function cleanup\(\) \{([\s\S]*?)\n  \}/.exec(source);
+  assert.ok(cleanup && /history\.back\(\)/.test(cleanup[1]), "cleanup (run on every close) takes the step back");
+  assert.equal([...source.matchAll(/history\.back\(\)/g)].length, 1, "and only cleanup does");
+  assert.match(source, /addEventListener\('close', function \(\) \{ cleanup\(\); \}\)/, "every close runs cleanup");
+});
+
+test("on a phone the window's close button says Close in words", () => {
+  assert.match(source, /class="try-close" data-act="close"><span data-k="close"><\/span>/);
+});
