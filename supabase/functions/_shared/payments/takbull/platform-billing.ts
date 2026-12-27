@@ -2,9 +2,10 @@ import type { SupabaseClient } from "https://esm.sh/@supabase/supabase-js@2.105.
 import { takbullPaymentPageUrl, type TakbullApi, type TakbullOrderRequest, type TakbullTransaction } from "./client.ts";
 import { takbullApiForPlatform } from "./index.ts";
 import type { TakbullIpn } from "./ipn.ts";
-import { takbullOutcome } from "./process-ipn.ts";
 import { processCardCheckIpn, type RefundAlert } from "./platform-card-check.ts";
 import { recordHqPayment } from "./platform-hq-ledger.ts";
+import { planAfterCharge, PLATFORM_ORDER_PREFIX, settleSavedPlanCharge } from "./platform-billing-settle.ts";
+import { takbullOrderIsOurs, takbullOutcome } from "./process-ipn.ts";
 import { languageOf, type Language } from "../../email-dist/i18n/languages.js";
 import { copy } from "../../email-dist/i18n/copy.js";
 import {
@@ -37,7 +38,7 @@ import { minorToMajor } from "../../email-dist/money.js";
 
 /** The test charge while OpalSwift's prices are not live (packages/shared/platformPlan.ts). */
 export { PLATFORM_TEST_AMOUNT_AGOROT };
-export const PLATFORM_ORDER_PREFIX = "pb_";
+export { PLATFORM_ORDER_PREFIX };
 /** Change card checks (platform_card_checks) use their own prefix. */
 export const PLATFORM_CARD_CHECK_PREFIX = "pc_";
 
@@ -320,13 +321,16 @@ interface PlatformPaymentRow {
   amount_agorot: number;
   status: string;
   takbull_order_ref: string | null;
+  takbull_transaction_id?: string | null;
+  document_url?: string | null;
+  error_code?: string | null;
   joining_price_agorot?: number | null;
 }
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 async function loadPlatformPayment(service: SupabaseClient, ipn: TakbullIpn): Promise<PlatformPaymentRow | null> {
-  const cols = "id, tenant_id, period_month, period_start, billing_interval, setup_agorot, help_parts, amount_agorot, status, takbull_order_ref, joining_price_agorot";
+  const cols = "id, tenant_id, period_month, period_start, billing_interval, setup_agorot, help_parts, amount_agorot, status, takbull_order_ref, takbull_transaction_id, document_url, error_code, joining_price_agorot";
   const ref = ipn.orderReference?.startsWith(PLATFORM_ORDER_PREFIX) ? ipn.orderReference.slice(PLATFORM_ORDER_PREFIX.length) : null;
   if (ref && UUID.test(ref)) {
     const { data } = await service.from("platform_payments").select(cols).eq("id", ref).maybeSingle();
@@ -358,10 +362,12 @@ export async function processPlatformBillingIpn(
 ): Promise<PlatformIpnResult> {
   const row = await loadPlatformPayment(service, ipn);
   if (!row) return processCardCheckIpn(service, ipn, deps);
+  // A saved-card charge is named by Takbull's order number, not the uniqId the notice carries.
+  if (isSavedCardCharge(row)) return processSavedChargeIpn(service, ipn, row, deps);
   if (row.status === "succeeded") return { status: "succeeded", paymentId: row.id, duplicate: true };
   // A page payment marked failed by an earlier try can still be paid by a later try on the same
   // page (bug 26 Dec 2026: a card charged with nothing recorded). Other statuses are final.
-  if (row.status !== "pending" && !(row.status === "failed" && !isSavedCardCharge(row))) {
+  if (row.status !== "pending" && row.status !== "failed") {
     return { status: "failed", paymentId: row.id, duplicate: true };
   }
 
@@ -389,23 +395,10 @@ export async function processPlatformBillingIpn(
       .eq("id", row.id);
     return { status: "amount_mismatch", paymentId: row.id };
   }
-  if (outcome === "failed" && !isSavedCardCharge(row)) {
+  if (outcome === "failed") {
     // Declined try on the "Pay" page: noted on the row, which stays as it is.
     console.log("platform billing: a try on the payment page was declined", row.id, ipn.transactionInternalNumber, ipn.statusCode);
     return { status: "declined_try", paymentId: row.id };
-  }
-  if (outcome === "failed") {
-    await service
-      .from("platform_payments")
-      .update({
-        status: "failed",
-        error_code: ipn.statusCode != null ? String(ipn.statusCode) : null,
-        error_message: ipn.statusDescription?.slice(0, 300) ?? null,
-        updated_at: nowIso,
-      })
-      .eq("id", row.id)
-      .eq("status", "pending");
-    return { status: "failed", paymentId: row.id, duplicate: false };
   }
 
   const tx = transaction as TakbullTransaction;
@@ -438,18 +431,16 @@ export async function processPlatformBillingIpn(
     });
     if (saveError) throw saveError;
   }
-  if (!isSavedCardCharge(row)) {
-    // A "Pay" page payment starts the plan: it keeps its joining price for JOINING_PRICE_MONTHS
-    // from its first day, or ends an earlier one (the price of the day the studio came back).
-    const joiningAgorot = Number(row.joining_price_agorot) > 0 ? Number(row.joining_price_agorot) : null;
-    const plan = joiningAgorot
-      ? { monthly_amount_agorot: joiningAgorot, joining_price_until: joiningPriceEndsOn(row.period_start ?? row.period_month) }
-      : { monthly_amount_agorot: null, joining_price_until: null };
-    let update = service.from("studio_subscriptions").update({ ...plan, updated_at: nowIso }).eq("tenant_id", row.tenant_id);
-    if (!joiningAgorot) update = update.not("joining_price_until", "is", null);
-    const { error: joiningError } = await update;
-    if (joiningError) throw joiningError;
-  }
+  // A "Pay" page payment starts the plan: it keeps its joining price for JOINING_PRICE_MONTHS
+  // from its first day, or ends an earlier one (the price of the day the studio came back).
+  const joiningAgorot = Number(row.joining_price_agorot) > 0 ? Number(row.joining_price_agorot) : null;
+  const joining = joiningAgorot
+    ? { monthly_amount_agorot: joiningAgorot, joining_price_until: joiningPriceEndsOn(row.period_start ?? row.period_month) }
+    : { monthly_amount_agorot: null, joining_price_until: null };
+  let update = service.from("studio_subscriptions").update({ ...joining, updated_at: nowIso }).eq("tenant_id", row.tenant_id);
+  if (!joiningAgorot) update = update.not("joining_price_until", "is", null);
+  const { error: joiningError } = await update;
+  if (joiningError) throw joiningError;
   const helpParts = parseHelpParts(row.help_parts ?? []);
   if (helpParts.length) {
     const { error: partsError } = await service.rpc("add_studio_help_parts", { p_tenant_id: row.tenant_id, p_parts: helpParts });
@@ -469,4 +460,123 @@ export async function processPlatformBillingIpn(
   await deps.onPaid?.({ tenantId: row.tenant_id, paymentId: row.id, setupAgorot: Number(row.setup_agorot) || 0, helpParts })
     .catch((e) => console.error("platform billing: after-payment step failed", row.id, e));
   return { status: "succeeded", paymentId: row.id, duplicate: false };
+}
+
+/**
+ * The notice for a saved-card plan charge. ChargeToken answers with Takbull's order number; the
+ * notice that follows (about a minute later, seen on live 27 Dec 2026) carries the order's uniqId
+ * and transaction number. Before trusting it, Takbull's own GetOrder for that uniqId must name
+ * this payment (as for a studio's renewals, takbullOrderIsOurs), then ValidateNotification and
+ * GetTransaction with our amount decide, exactly as for a "Pay" page.
+ *
+ * Bug repeat-charge-notice-refused (27 Dec 2026): the notice was compared with the order number,
+ * so it was always refused ("order id mismatch"). A charge left pending by an unclear answer then
+ * stayed pending for good, and one already paid never got its transaction number (needed to
+ * refund it in OpalSwift).
+ * - Pending (unclear answer): settled here, the one shared way (settleSavedPlanCharge).
+ * - Already paid: only its missing transaction number and receipt are filled in.
+ * - Failed: final, as before.
+ */
+async function processSavedChargeIpn(
+  service: SupabaseClient,
+  ipn: TakbullIpn,
+  row: PlatformPaymentRow,
+  deps: { api?: TakbullApi; now?: () => Date },
+): Promise<PlatformIpnResult> {
+  if (row.status !== "pending" && row.status !== "succeeded") return { status: "failed", paymentId: row.id, duplicate: true };
+  const paidAlready = row.status === "succeeded";
+  if (paidAlready && row.takbull_transaction_id && row.document_url) {
+    return { status: "succeeded", paymentId: row.id, duplicate: true };
+  }
+  const uniqId = ipn.uniqId;
+  if (!uniqId) return { status: "unverified", paymentId: row.id, reason: "no order" };
+
+  const api = deps.api ?? (await takbullApiForPlatform(service));
+  const order = await api.getOrder(uniqId);
+  if (!takbullOrderIsOurs(order, uniqId, `${PLATFORM_ORDER_PREFIX}${row.id}`)) {
+    return { status: "unverified", paymentId: row.id, reason: "order is not this payment" };
+  }
+  const validation = await api.validateNotification(uniqId);
+  const transaction = ipn.transactionInternalNumber ? await api.getTransaction(ipn.transactionInternalNumber) : null;
+  const outcome = takbullOutcome({ expectedMinor: row.amount_agorot, expectedCurrency: "ILS", validation, transaction });
+  const nowIso = (deps.now ?? (() => new Date()))().toISOString();
+
+  if (outcome === "unverified") {
+    return { status: "unverified", paymentId: row.id, reason: validation.internalDescription ?? "not confirmed" };
+  }
+  if (outcome === "pending") return { status: "pending", paymentId: row.id };
+  if (outcome === "amount_mismatch") {
+    if (!paidAlready) {
+      await service.from("platform_payments").update({ error_code: "amount_mismatch", updated_at: nowIso }).eq("id", row.id).eq("status", "pending");
+    }
+    return { status: "amount_mismatch", paymentId: row.id };
+  }
+  if (outcome === "failed") {
+    if (paidAlready) {
+      // Takbull's answer said completed, its transaction says otherwise: never changed by itself.
+      console.error("platform billing: a paid saved-card charge has a declined transaction", row.id, ipn.transactionInternalNumber);
+      return { status: "succeeded", paymentId: row.id, duplicate: true };
+    }
+    const { data: failedNow } = await service
+      .from("platform_payments")
+      .update({
+        status: "failed",
+        error_code: ipn.statusCode != null ? String(ipn.statusCode) : "declined",
+        error_message: ipn.statusDescription?.slice(0, 300) ?? null,
+        updated_at: nowIso,
+      })
+      .eq("id", row.id)
+      .eq("status", "pending")
+      .select("id")
+      .maybeSingle();
+    if (failedNow) {
+      // Counted like a decline on the charge itself: the next try follows the usual retry days.
+      const { data: sub } = await service.from("studio_subscriptions").select("failed_attempts").eq("tenant_id", row.tenant_id).maybeSingle();
+      await service
+        .from("studio_subscriptions")
+        .update({ failed_attempts: (Number((sub as { failed_attempts?: number } | null)?.failed_attempts) || 0) + 1, last_failed_at: nowIso, updated_at: nowIso })
+        .eq("tenant_id", row.tenant_id);
+    }
+    return { status: "failed", paymentId: row.id, duplicate: !failedNow };
+  }
+
+  const tx = transaction as TakbullTransaction;
+  const documentId = row.document_url ?? tx.invoiceUniqId ?? null;
+  if (paidAlready) {
+    const { error } = await service
+      .from("platform_payments")
+      .update({
+        ...(row.takbull_transaction_id ? {} : { takbull_transaction_id: ipn.transactionInternalNumber }),
+        ...(row.document_url || !documentId ? {} : { document_url: documentId }),
+        updated_at: nowIso,
+      })
+      .eq("id", row.id)
+      .eq("status", "succeeded");
+    if (error) throw error;
+    return { status: "succeeded", paymentId: row.id, duplicate: true };
+  }
+
+  const periodStart = row.period_start ?? row.period_month;
+  const { data: sub } = await service
+    .from("studio_subscriptions")
+    .select("billing_interval, pending_interval, monthly_amount_agorot, joining_price_until")
+    .eq("tenant_id", row.tenant_id)
+    .maybeSingle();
+  const settled = await settleSavedPlanCharge(service, {
+    paymentId: row.id,
+    tenantId: row.tenant_id,
+    periodStart,
+    amountAgorot: row.amount_agorot,
+    plan: planAfterCharge(
+      (sub ?? { monthly_amount_agorot: null }) as Parameters<typeof planAfterCharge>[0],
+      periodStart,
+      row.billing_interval,
+    ),
+    orderRef: row.takbull_order_ref,
+    documentId,
+    documentNumber: tx.documentNumber != null ? String(tx.documentNumber) : null,
+    transactionNumber: ipn.transactionInternalNumber ?? null,
+    nowIso,
+  });
+  return { status: "succeeded", paymentId: row.id, duplicate: !settled };
 }

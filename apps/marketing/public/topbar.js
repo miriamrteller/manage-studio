@@ -1,10 +1,11 @@
 /**
  * OpalSwift shared topbar
  * Each skin page sets: window.OPAL_SKIN = { he: "לצלמים", en: "for Photographers" }
- * Then includes: <nav id="opal-nav"></nav>  +  <script src="topbar.js"></script>
+ * Then includes: <nav id="opal-nav"></nav>  +  <script src="/topbar.js"></script>
  *
  * Language contract:
  *   - English by default; Hebrew when the browser's first language is Hebrew
+ *   - ?lang=en or ?lang=he in the address wins for that visit (not saved)
  *   - A language the visitor picks with the button is kept in localStorage 'os_lang_choice'
  *     and wins on every page. The detected language is never saved.
  *   - applyLang() is called after nav is injected, so buttons always exist
@@ -20,6 +21,11 @@
 
   function getSavedLang() {
     var saved = null;
+    /* ?lang=en or ?lang=he in the address wins for this visit (not saved). */
+    try {
+      var asked = new URLSearchParams(location.search).get('lang');
+      if (asked === 'he' || asked === 'en') return asked;
+    } catch (e) {}
     try {
       saved = localStorage.getItem('os_lang_choice');
       /* The old keys also held auto-detected values, so they are not a choice: drop them. */
@@ -73,7 +79,7 @@
   var html =
     '<div class="wrap nav-in">' +
     '  <a class="logo" href="/">' +
-    '    <img src="opalswift_color_final.svg" class="gem" alt="OpalSwift logo">' +
+    '    <img src="/opalswift_color_final.svg" class="gem" alt="OpalSwift logo">' +
     '    OpalSwift' + subHTML +
     '  </a>' +
     '  <div class="nav-cta">' +
@@ -94,7 +100,7 @@
     var link = document.createElement('link');
     link.rel  = 'icon';
     link.type = 'image/png';
-    link.href = 'favicon-64.png';
+    link.href = '/favicon-64.png';
     document.head.appendChild(link);
   }
 

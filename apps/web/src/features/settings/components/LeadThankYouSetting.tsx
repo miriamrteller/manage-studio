@@ -8,6 +8,7 @@ import { FormInput, FormTextarea } from '@/components/ui/form';
 import { readTenantSetting, saveTenantSettings } from '@/services/tenantSettings';
 import { useTenant } from '@/hooks/useTenant';
 import queryClient from '@/lib/query-client';
+import { useSavedUndo } from '@/components/ui/saved-undo';
 
 import { queryKeys } from '@/lib/queryKeys';
 export interface LeadThankYou {
@@ -80,6 +81,35 @@ export function LeadThankYouSetting() {
     onError: () => setMessage(t('settings.lead_thank_you.error')),
   });
 
+  const savedUndo = useSavedUndo();
+  const saveTick = useMutation({
+    mutationFn: async (enabled: boolean) => {
+      // Only the tick: the email as last saved (or the ready-made wording), never text being typed.
+      const base = withThankYouDefaults(saved.data, defaults);
+      await saveTenantSettings(tenant!.id, { lead_thank_you: { ...base, enabled } });
+    },
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: queryKeys.leadThankYou() }),
+  });
+  /**
+   * The on/off tick saves the moment it is tapped (owner, 27 Dec 2026; bug classes-off-never-saved:
+   * a tick must never wait for a Save button that can be missed). The wording still uses Save.
+   */
+  const setEnabled = (enabled: boolean) => {
+    setMessage(null);
+    setDraft((d) => (d ? { ...d, enabled } : d));
+    saveTick.mutate(enabled, {
+      onSuccess: () =>
+        savedUndo.show(async () => {
+          setDraft((d) => (d ? { ...d, enabled: !enabled } : d));
+          await saveTick.mutateAsync(!enabled);
+        }),
+      onError: () => {
+        setDraft((d) => (d ? { ...d, enabled: !enabled } : d));
+        setMessage(t('settings.lead_thank_you.error'));
+      },
+    });
+  };
+
   if (!tenant) return null;
   if (saved.isLoading || !draft) return <p role="status">{t('common.loading')}</p>;
 
@@ -98,10 +128,8 @@ export function LeadThankYouSetting() {
           type="checkbox"
           className="mt-1"
           checked={draft.enabled}
-          onChange={(e) => {
-            setMessage(null);
-            setDraft({ ...draft, enabled: e.target.checked });
-          }}
+          disabled={saveTick.isPending}
+          onChange={(e) => setEnabled(e.target.checked)}
           aria-describedby={`${id}-hint`}
         />
         <span>{t('settings.lead_thank_you.label')}</span>
@@ -109,6 +137,7 @@ export function LeadThankYouSetting() {
       <p id={`${id}-hint`} className="text-xs text-muted-foreground">
         {t('settings.lead_thank_you.hint')}
       </p>
+      {savedUndo.node}
       <div className="grid gap-4 md:grid-cols-2">
         {(['en', 'he'] as const).map((lng) => (
           <div key={lng} className="space-y-2" dir={directionOf(lng)} lang={lng}>
