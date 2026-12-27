@@ -99,6 +99,13 @@ export const SETUP_OFFER_DAYS = 7;
  * waiting for an answer and none was paid for in the last SETUP_OFFER_GAP_DAYS days.
  */
 export const SETUP_OFFER_GAP_DAYS = 7;
+/**
+ * The set-up offer goes out only while this is on (coordinator, 27 Dec 2026): the offer email's
+ * wording waits for the owner's OK, and an unclear offer charge must settle from Takbull's notice
+ * first. While it is off no place is given, and no offer email or refund goes out. Studios that
+ * pay meanwhile keep their turn: when it goes on, places go to the earliest first payments.
+ */
+export const SETUP_OFFER_EMAILS_ON = false;
 /** What a studio that already paid the full set-up fee gets back when it takes an offer place. */
 export const SETUP_OFFER_REFUND_AGOROT = SETUP_FEE_AGOROT - SETUP_OFFER_PRICE_AGOROT;
 /** A yearly plan's renewal reminder goes this many days before the payment (platform terms §3). */
