@@ -106,6 +106,12 @@ export const RELEASES = [
     // (owner, 21-26 Dec 2026). Listed for every studio at once (gated false): existing studios only
     // learn that new studios can join (wording OK'd by the owner 26 Dec 2026). Set liveOn to the release day.
     { id: 'open_to_new_studios', liveOn: '2026-12-27', gated: false },
+    // Paste a message (owner, 23 Dec 2026, yes 27 Dec): the AI fills in Add a student, a new
+    // client in Enrol and New project from a pasted WhatsApp message or email. Nothing studios rely
+    // on changes: it is a new button, and Save works as before. Waits to be tried with the real AI
+    // on dev (Hebrew and English, short and messy messages) before studios get it. Dev website
+    // only, not HQ, until then: PASTE_MESSAGE_ON_LIVE in messageReading.ts.
+    { id: 'paste_message', liveOn: '2026-12-27', awaitingProof: true },
     // Open receipt + Receipts for your accountant (month or year download). Waits for the first
     // Takbull copy to land on its payment on HQ.
     { id: 'receipts_for_accountant', liveOn: '2026-12-27', awaitingProof: true },
