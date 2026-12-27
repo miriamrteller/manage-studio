@@ -49,7 +49,7 @@ interface LoginFormProps {
   onBackToCodeSend: () => void;
   onMessageDismiss?: () => void;
   /** CAPTCHA check (from useLogin); shown before each send or sign-in when configured. */
-  captcha?: Pick<Captcha, 'widget' | 'ready'>;
+  captcha?: Pick<Captcha, 'widget' | 'ready'> & Partial<Pick<Captcha, 'unavailable'>>;
   /** Start on this tab (e.g. from "Send me a new link" on an expired-link page). */
   initialMode?: AuthMode;
   /** Prefill the email. */
@@ -137,7 +137,10 @@ export function LoginForm({
   initialEmail,
   onForgotPassword,
 }: LoginFormProps) {
-  const captchaReady = captcha?.ready ?? true;
+  // When the check can't load on this network, codes and links go by our server instead
+  // (useLogin), so those buttons work; a password can't be checked, so a code is offered.
+  const checkUnavailable = captcha?.unavailable ?? false;
+  const captchaReady = (captcha?.ready ?? true) || checkUnavailable;
   const { t } = useTranslation();
   const [authMode, setAuthMode] = useState<AuthMode>(initialMode);
 
@@ -169,6 +172,7 @@ export function LoginForm({
 
   // "Forgot password?" needs the email typed above; it says so instead of failing.
   const [forgotHint, setForgotHint] = useState(false);
+  const [codeHint, setCodeHint] = useState(false);
   const handleForgotPassword = async () => {
     const email = typedEmail.trim();
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
@@ -286,7 +290,7 @@ export function LoginForm({
                 type="button"
                 className="text-sm font-medium text-primary underline-offset-2 hover:underline focus-visible:outline-2 outline-offset-2 disabled:opacity-50"
                 onClick={() => void handleForgotPassword()}
-                disabled={isLoading || !captchaReady}
+                disabled={isLoading || !(captcha?.ready ?? true)}
               >
                 {t('pages.login.forgot_password')}
               </button>
@@ -309,6 +313,40 @@ export function LoginForm({
 
           {!emailWaiting && captcha?.widget}
 
+          {checkUnavailable && (
+            <p className="text-sm text-gray-700" role="status">
+              {t(authMode === 'password' ? 'pages.login.check_unavailable_password' : 'pages.login.check_unavailable_email')}
+            </p>
+          )}
+
+          {checkUnavailable && authMode === 'password' ? (
+            <Button
+              type="button"
+              variant="primary"
+              size="md"
+              fullWidth
+              isLoading={isLoading}
+              onClick={() => {
+                const email = typedEmail.trim();
+                if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+                  setCodeHint(true);
+                  return;
+                }
+                setCodeHint(false);
+                setAuthMode('code');
+                void onSubmit({ email } as FormData, 'code');
+              }}
+            >
+              {isLoading ? t('common.loading') : t('pages.login.email_me_code')}
+            </Button>
+          ) : null}
+          {checkUnavailable && authMode === 'password' ? (
+            codeHint && (
+              <p className="text-sm text-gray-700" role="status">
+                {t('pages.login.code_needs_email')}
+              </p>
+            )
+          ) : (
           <Button
             type="submit"
             variant="primary"
@@ -327,6 +365,7 @@ export function LoginForm({
                     ? t('pages.login.enter_code')
                     : t('pages.login.send_code')}
           </Button>
+          )}
         </form>
       )}
     </>
