@@ -36,14 +36,6 @@ const ACTIVE_ONLY: Record<string, { count: number; why: string }> = {
   'supabase/functions/_shared/enrol-reminder-send.ts': { count: 2, why: 'reminders inviting leads to enrol' },
 };
 
-/**
- * Listed, not changed (27 Dec 2026): filters on 'archived', which offerings never have, so cancelled
- * classes are listed too. Kept so a saved choice still shows; sent to the owner as a question.
- */
-const KNOWN_ODD: Record<string, string> = {
-  'apps/web/src/features/auto-emails/autoEmailService.ts': ".neq('status', 'archived')",
-};
-
 function sourceFiles(dir: string): string[] {
   return readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
     const path = join(dir, entry.name);
@@ -98,7 +90,6 @@ describe('which classes still run is one rule', () => {
         activeOnly[f.file] = (activeOnly[f.file] ?? 0) + 1;
         continue;
       }
-      if (KNOWN_ODD[f.file] === `.${f.op}('status', ${f.value.replace(/"/g, "'")})`) continue;
       wrong.push(`${f.file}: .${f.op}('status', ${f.value})`);
     }
     expect(wrong, 'Use [...RUNNING_CLASS_STATUSES] (or .neq(\'status\', \'cancelled\')) for classes that still run').toEqual([]);
@@ -113,6 +104,6 @@ describe('which classes still run is one rule', () => {
 
   it('the lists name only files that still need them', () => {
     const files = new Set(found.map((f) => f.file));
-    for (const file of [...Object.keys(ACTIVE_ONLY), ...Object.keys(KNOWN_ODD)]) expect(files, file).toContain(file);
+    for (const file of Object.keys(ACTIVE_ONLY)) expect(files, file).toContain(file);
   });
 });
