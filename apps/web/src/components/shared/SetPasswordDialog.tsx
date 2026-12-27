@@ -231,6 +231,9 @@ export function SetPasswordDialog({
           />
 
           {requiresCurrentPassword && captcha.widget}
+          {requiresCurrentPassword && captcha.unavailable && (
+            <p className="text-sm text-gray-700" role="status">{t('common.check_unavailable_password_change')}</p>
+          )}
 
           <div className="flex justify-end gap-3 pt-2">
             {!required && (

@@ -32,7 +32,7 @@ function fakeService(opts: { tenant?: string | null; profiles?: Array<{ tenant_i
   return { service, sent, limited };
 }
 
-const request = { email: "owner@b.test", subdomain: "hq", redirectTo: "https://hq.opalswift.com/auth/callback", language: null };
+const request = { kind: "sign_in" as const, firstName: null, lastName: null, email: "owner@b.test", subdomain: "hq", redirectTo: "https://hq.opalswift.com/auth/callback", language: null };
 
 Deno.test("sends the same sign-in email, never making a login", async () => {
   const { service, sent } = fakeService({ tenant: STUDIO });
@@ -70,11 +70,16 @@ Deno.test("bad requests are refused", () => {
   assertEquals(parseSignInCodeRequest({ email: "a@b.test", redirect_to: "http://x.test/" }), null);
   assertEquals(safeRedirect("javascript:alert(1)"), null);
   assertEquals(parseSignInCodeRequest({ email: " A@B.test ", subdomain: "HQ", redirect_to: "https://hq.opalswift.com/cb" }), {
+    kind: "sign_in",
     email: "a@b.test",
     subdomain: "hq",
     redirectTo: "https://hq.opalswift.com/cb",
     language: null,
+    firstName: null,
+    lastName: null,
   });
+  // A client sign-up needs a studio.
+  assertEquals(parseSignInCodeRequest({ kind: "client", email: "a@b.test", redirect_to: "https://x.test/" }), null);
 });
 
 Deno.test("app host: a limit answers like a sent email (never says the email has a login)", async () => {
@@ -87,4 +92,23 @@ Deno.test("no password route: only a sign-in email, to the login's own inbox", a
   const { service, sent } = fakeService({ tenant: STUDIO });
   await sendSignInCodeWithoutCheck(service, request, null);
   assertEquals(Object.keys(sent[0]).sort(), ["email", "options"]);
+});
+
+Deno.test("starting a studio: the same metadata as the page, counted against HQ", async () => {
+  const { service, sent } = fakeService({ tenant: STUDIO });
+  await sendSignInCodeWithoutCheck(service, {
+    ...request, kind: "studio", subdomain: null, language: "he", firstName: "Dana", lastName: null,
+  }, "1.2.3.4");
+  assertEquals(sent[0].options, {
+    shouldCreateUser: true,
+    emailRedirectTo: request.redirectTo,
+    data: { signup: "self_serve_studio", first_name: "Dana", language: "he" },
+  });
+});
+
+Deno.test("a client sign-up belongs to the page's studio", async () => {
+  const { service, sent } = fakeService({ tenant: STUDIO });
+  await sendSignInCodeWithoutCheck(service, { ...request, kind: "client", subdomain: "ballet" }, null);
+  assertEquals((sent[0].options as { data: unknown; shouldCreateUser: boolean }).data, { subdomain: "ballet" });
+  assertEquals((sent[0].options as { shouldCreateUser: boolean }).shouldCreateUser, true);
 });
