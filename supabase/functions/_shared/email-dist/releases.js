@@ -116,6 +116,9 @@ export const RELEASES = [
     // figures two to a row, the studio name on two lines, fewer class columns, the same quick
     // buttons on every Home (apps/web/src/lib/calmerLook.ts).
     { id: 'calmer_look', liveOn: '2026-12-27' },
+    // Bug emails to the studio admin: "we found it, we're fixing it", then "fixed" once the fix is
+    // live (owner, 27 Dec 2026). Rules and the fixed list: bugNotices.ts.
+    { id: 'bug_emails', liveOn: '2026-12-28' },
 ];
 /** OpalSwift's own studio always gets new features early (owner, 16 Dec 2026). */
 export const ALWAYS_EARLY_SUBDOMAINS = new Set(['hq']);
