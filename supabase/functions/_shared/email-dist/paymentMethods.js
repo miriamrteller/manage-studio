@@ -4,8 +4,11 @@ import { amountInputFromMinor } from './money.js';
  * The ways money reaches a studio outside its card provider. The app, the Edge Functions and
  * the emails all use these lists.
  */
-/** Recorded by hand with "Record a payment" or from an imported sheet. Bit / PayBox is one way. */
-export const MANUAL_PAYMENT_METHODS = ['cash', 'bank_transfer', 'bit'];
+/**
+ * Recorded by hand with "Record a payment" or from an imported sheet. Bit / PayBox is one way.
+ * PayPal (27 Dec 2026): offered where the studio has PayPal switched on (Settings › Online payments).
+ */
+export const MANUAL_PAYMENT_METHODS = ['cash', 'bank_transfer', 'bit', 'paypal'];
 export function isManualPaymentMethod(value) {
     return MANUAL_PAYMENT_METHODS.includes(value ?? '');
 }
@@ -16,11 +19,26 @@ export function manualPaymentMethodFromText(value) {
         return null;
     if (/\b(bit|paybox|pay box)\b|ביט|פייבוקס/.test(text))
         return 'bit';
+    if (/\bpay ?pal\b|פייפאל|פיי פאל/.test(text))
+        return 'paypal';
     if (/\bcash\b|מזומן/.test(text))
         return 'cash';
     if (/\b(bank|transfer|wire)\b|העברה|בנק/.test(text))
         return 'bank_transfer';
     return null;
+}
+/** The PayPal reference a studio may add when it records a PayPal payment, like the database check. */
+export const PAYER_REFERENCE_MAX = 100;
+/**
+ * Pure: the reference to keep with a recorded payment (payments.payer_reference): one line of
+ * plain text, at most PAYER_REFERENCE_MAX. Only a PayPal payment has one; anything else, null.
+ */
+export function payerReferenceFor(method, raw) {
+    if (method !== 'paypal' || typeof raw !== 'string')
+        return null;
+    // eslint-disable-next-line no-control-regex
+    const text = raw.replace(/[\u0000-\u001f\u007f]+/g, ' ').replace(/\s+/g, ' ').trim();
+    return text ? text.slice(0, PAYER_REFERENCE_MAX) : null;
 }
 /**
  * Ways a client pays the studio directly, switched on in Settings > Online payments.

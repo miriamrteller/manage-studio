@@ -64,7 +64,7 @@ export class YpayInvoicingProvider implements InvoicingProvider {
     if (!isManualPaymentMethod(input.paymentMethod)) {
       throw new InvoicingProviderError(
         "YPay issues the document with the charge for card payments; standalone /document " +
-          `is only for cash / bank transfer / Bit (payment_method=${input.paymentMethod ?? "null"}).`,
+          `is only for cash / bank transfer / Bit / PayPal (payment_method=${input.paymentMethod ?? "null"}).`,
         { retryable: false },
       );
     }
@@ -92,6 +92,7 @@ export class YpayInvoicingProvider implements InvoicingProvider {
       docType,
       paymentId: input.paymentId,
       paymentMethod: input.paymentMethod,
+      payerReference: input.payerReference ?? null,
       totalAmountMinor: input.totalAmountMinor,
       currency: input.currency,
       language: input.language,

@@ -265,6 +265,7 @@
     "method_cash": "in cash",
     "method_bank_transfer": "by bank transfer",
     "method_bit": "by Bit / PayBox",
+    "method_paypal": "by PayPal",
     "greeting_named": "Hi {name},",
     "greeting": "Hi,",
     "intro_method": "We received your payment of {amount} {method}. Thank you!",

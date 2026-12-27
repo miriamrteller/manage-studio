@@ -1,6 +1,6 @@
 import type { SupabaseClient } from "https://esm.sh/@supabase/supabase-js@2.105.3";
 import { z } from "npm:zod@4.6.7";
-import { MANUAL_PAYMENT_METHODS } from "../email-dist/paymentMethods.js";
+import { MANUAL_PAYMENT_METHODS, payerReferenceFor } from "../email-dist/paymentMethods.js";
 import { currencyOf } from "../email-dist/currency.js";
 
 /**
@@ -24,6 +24,8 @@ export const StandalonePaymentSchema = z
     amount_minor: z.number().int().positive(),
     method: z.enum(MANUAL_PAYMENT_METHODS),
     note: z.string().max(500).optional(),
+    /** PayPal only: the reference the studio typed (optional). */
+    reference: z.string().max(200).optional(),
     paid_on: z.string().optional(),
     send_confirmation: z.boolean().optional(),
   })
@@ -37,6 +39,7 @@ const METHOD_TEXT: Record<StandalonePaymentInput["method"], string> = {
   cash: "cash",
   bank_transfer: "bank transfer",
   bit: "Bit / PayBox",
+  paypal: "PayPal",
 };
 
 /** Pure: the payment row for a standalone manual payment. */
@@ -49,6 +52,8 @@ export function standalonePaymentRow(input: {
   currency: string;
   method: StandalonePaymentInput["method"];
   note?: string;
+  /** PayPal only: the reference the studio typed. */
+  reference?: string;
   paidAt: string;
   actorUserId: string;
   ref: string;
@@ -65,6 +70,7 @@ export function standalonePaymentRow(input: {
     provider: "manual",
     provider_payment_ref: input.ref,
     payment_method: input.method,
+    payer_reference: payerReferenceFor(input.method, input.reference),
     pretax_amount_minor: 0,
     vat_rate: 0,
     vat_amount_minor: 0,
@@ -140,6 +146,7 @@ export async function recordStandalonePayment(
     currency: currencyOf(offering?.currency, tenant?.currency),
     method: body.method,
     note: body.note,
+    reference: body.reference,
     paidAt: params.paidAt,
     actorUserId: params.actorUserId,
     ref: `manual_standalone_${personId}_${Date.now()}`,

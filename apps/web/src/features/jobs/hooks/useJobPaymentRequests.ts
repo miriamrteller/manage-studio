@@ -61,8 +61,8 @@ export function useJobPaymentRequests(engagementId: string | undefined) {
   });
 
   const recordManualPayment = useMutation({
-    mutationFn: (params: { id: string; method: ManualPaymentMethod; note?: string; sendConfirmation?: boolean; amountMinor?: number }) =>
-      JobPaymentService.recordManualPayment(params.id, params.method, params.note, params.sendConfirmation, params.amountMinor),
+    mutationFn: (params: { id: string; method: ManualPaymentMethod; note?: string; sendConfirmation?: boolean; amountMinor?: number; reference?: string }) =>
+      JobPaymentService.recordManualPayment(params.id, params.method, params.note, params.sendConfirmation, params.amountMinor, params.reference),
     onSuccess: invalidate,
   });
 
