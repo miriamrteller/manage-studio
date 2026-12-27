@@ -48,10 +48,13 @@ Both are pen names of the OpalSwift team, based on real personalities, and
 every page says so. No photos of people, no made-up life stories,
 qualifications or "when I ran my studio" lines. Details in `authors.mjs`.
 
-- **Yoni T.** 08:00, writes in Hebrew first. Concise, straightforward, no-nonsense,
+Articles go up at 08:00, 12:00, 16:00 or 20:00, at most one per time, so up to
+four a day (owner, 28 Dec 2026). Ruth can also use 18:00.
+
+- **Yoni T.** Writes in Hebrew first. Concise, straightforward, no-nonsense,
   clear and fun. Real facts shown clearly (a small table, a worked example).
   No emojis, no exclamation marks. Covers: clean and geometric.
-- **Ruth S.** 18:00, writes in English first. Creative and emotive, high quality,
+- **Ruth S.** Writes in English first. Creative and emotive, high quality,
   sees the beauty in simplicity. Opens with a small scene, carries one image through.
   Covers: soft painted still life.
 
@@ -62,7 +65,7 @@ translation.
 
 The deploy (and PR CI) fails if an article:
 - is missing either language, the cover, a title, description or cover text;
-- has a different author or publish time in the two languages, or a time that isn't the author's slot;
+- has a different author or publish time in the two languages, or a time that isn't one of the author's slots;
 - has a `[[...]]` mark in published text (lawyer marks go in `notes.md`);
 - names a payment or invoicing provider;
 - mentions a price or shekels (until launch: `PRICES_ON_SITE` in the script), except official amounts in a `taxOrLegal` article;

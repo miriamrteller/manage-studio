@@ -3,7 +3,7 @@ title: "Photographer deposits in Israel: how much to ask, and which receipt to g
 description: "A deposit is a payment, so it needs its own receipt. A worked example for a wedding, what changes for an osek murshe, and what to say about cancelling."
 coverAlt: Two payment cards, a small one and a larger one, each joined to its own receipt
 author: yoni
-publish: 2027-01-10 08:00
+publish: 2026-12-28 08:00
 taxOrLegal: true
 related: from-osek-patur-to-osek-murshe, from-spreadsheets-to-one-system, nothing-should-block-payment
 ---
@@ -44,7 +44,7 @@ An osek patur [can't give a tax invoice](https://www.kolzchut.org.il/he/%D7%A2%D
 
 ## Does a deposit count towards the osek patur limit?
 
-[All income from sales in the year counts](https://www.kolzchut.org.il/he/%D7%A2%D7%95%D7%A1%D7%A7_%D7%A4%D7%98%D7%95%D7%A8), and deposits are part of it. The tricky case is a deposit paid in December for a wedding next summer. Ask your accountant which year it belongs to before December, not after.
+[All income from sales in the year counts](https://www.kolzchut.org.il/he/%D7%A2%D7%95%D7%A1%D7%A7_%D7%A4%D7%98%D7%95%D7%A8), and deposits are part of it. The tricky case is a deposit paid in December for a wedding next summer. Ask your accountant which year it belongs to before the year ends.
 
 [More on the limit and when to switch](/en/blog/from-osek-patur-to-osek-murshe).
 
@@ -58,7 +58,7 @@ Write it down before the client pays. How much is returned, until when, and what
 - The fee for cancelling is up to 5% of the price or ₪100, whichever is lower.
 - New olim, older people (65 and over) and people with disabilities may have up to four months, [if the booking included a phone or chat conversation with you](https://www.kolzchut.org.il/he/%D7%91%D7%99%D7%98%D7%95%D7%9C_%D7%A2%D7%A1%D7%A7%D7%94_%D7%A9%D7%A0%D7%A2%D7%A9%D7%AA%D7%94_%D7%91%D7%90%D7%99%D7%A0%D7%98%D7%A8%D7%A0%D7%98_%D7%90%D7%95_%D7%91%D7%98%D7%9C%D7%A4%D7%95%D7%9F).
 
-There are conditions and exceptions, so have a lawyer read your terms once. It's cheaper than an argument with every client.
+There are conditions and exceptions, and a photographer booked for a set date may be treated differently, so have a lawyer read your terms once. It's cheaper than an argument with every client.
 
 ## A message you can copy
 
