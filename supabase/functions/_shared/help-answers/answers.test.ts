@@ -28,12 +28,12 @@ function fakeService(rows: Row[], calls: string[]) {
   };
 }
 
-Deno.test("help answers: sending answers to studios stays off until the owner says yes (27 Dec 2026)", async () => {
-  assertEquals(HELP_ANSWER_SENDING, false);
+Deno.test("help answers: sending is on (owner's yes, 27 Dec 2026), and switched off it is refused", async () => {
+  assertEquals(HELP_ANSWER_SENDING, true);
   const calls: string[] = [];
   const id = crypto.randomUUID();
   const service = fakeService([{ id, kind: "help", status: "new", help_answer: "Yes." }], calls);
-  assertEquals(await sendHelpAnswer(service, id), "off");
+  assertEquals(await sendHelpAnswer(service, id, new Date(), false), "off");
   assertEquals(calls, []);
 });
 

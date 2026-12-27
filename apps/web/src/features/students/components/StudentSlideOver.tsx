@@ -51,6 +51,7 @@ import { ageAt } from '@shared/age';
 import { currencyOf } from '@shared/currency';
 
 import { queryKeys } from '@/lib/queryKeys';
+import { refreshClientLists } from '@/lib/clientLists';
 interface StudentSlideOverProps {
   personId: string;
   highlightEngagementId?: string | null;
@@ -297,7 +298,7 @@ export function StudentSlideOver({
                       await queryClient.invalidateQueries({
                         queryKey: queryKeys.studentDetailPerson(tenant.id, personId),
                       });
-                      await queryClient.invalidateQueries({ queryKey: queryKeys.students(tenant.id) });
+                      await refreshClientLists(queryClient);
                       setIsEditingPerson(false);
                     }}
                   />
