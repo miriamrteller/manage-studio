@@ -77,6 +77,7 @@ const T = {
     disclosure: (n) => `${n} הוא שם עט של צוות OpalSwift. המאמר נכתב בעזרת בינה מלאכותית, ואז נבדק עובדתית ונערך לפני הפרסום.`,
     disclosureF: (n) => `${n} היא שם עט של צוות OpalSwift. המאמר נכתב בעזרת בינה מלאכותית, ואז נבדק עובדתית ונערך לפני הפרסום.`,
     mistake: "מצאתם טעות? כתבו לנו ל־", cta: "רוצים לראות איך OpalSwift עובד בתחום שלכם?", ctaLink: "בחרו את התחום שלכם",
+    updated: "עודכן", related: "עוד מאמרים",
     signin: "כניסה", terms: "תנאי שימוש", privacy: "פרטיות", access: "נגישות", about: "אודות ויצירת קשר",
   },
   en: {
@@ -87,6 +88,7 @@ const T = {
     disclosure: (n) => `${n} is a pen name of the OpalSwift team. This article was drafted with AI's help, then fact-checked and edited before publishing.`,
     disclosureF: null,
     mistake: "Spotted a mistake? Tell us at ", cta: "Want to see how OpalSwift works in your field?", ctaLink: "Choose your field",
+    updated: "Updated", related: "More articles",
     signin: "Sign in", terms: "Terms", privacy: "Privacy", access: "Accessibility", about: "About and contact",
   },
 };
@@ -163,6 +165,12 @@ export function validate(post) {
     israelTime(he.meta.publish);
     if (author?.slot && he.meta.publish.slice(11) !== author.slot) at(`${he.meta.author} publishes at ${author.slot} Israel time, not ${he.meta.publish.slice(11)}`);
   } catch (e) { at(e.message); }
+  if (he.meta.updated !== en.meta.updated) at("updated must be the same in he.md and en.md");
+  if (he.meta.updated) {
+    try {
+      if (israelTime(he.meta.updated) < israelTime(he.meta.publish)) at("updated is before publish");
+    } catch { at(`updated must look like 2026-12-24 08:00 (Israel time), got "${he.meta.updated}"`); }
+  }
   if (!existsSync(join(post.folder, "cover.png"))) at("cover.png is missing");
   if ((he.meta.taxOrLegal || en.meta.taxOrLegal) === "true") {
     const notes = join(post.folder, "notes.md");
@@ -179,7 +187,8 @@ export function validate(post) {
     const shown = [meta.title, meta.description, meta.coverAlt, body].join("\n");
     if (shown.includes("[[")) L("contains a [[...]] mark. Lawyer and accountant marks go in notes.md, never in the published text");
     for (const [name, re] of PROVIDER_RES) if (re.test(shown)) L(`names the provider "${name}": provider names are never on the website`);
-    if (!PRICES_ON_SITE && PRICE_RE.test(shown)) L("mentions a price or shekels: prices stay off the site until launch");
+    // A tax article may state official amounts (a turnover limit isn't our price).
+    if (!PRICES_ON_SITE && he.meta.taxOrLegal !== "true" && PRICE_RE.test(shown)) L("mentions a price or shekels: prices stay off the site until launch");
     if (author?.noEmoji && EMOJI_RE.test(shown)) L(`${he.meta.author} never uses emojis`);
     if (author?.noExclamations && /!(?!\[)/.test(shown.replace(/\]\([^)]*\)/g, ""))) L(`${he.meta.author} never uses exclamation marks`);
     if (meta.ownStory !== "true") {
@@ -248,15 +257,17 @@ export const fromTime = (at, html) => `<!--at:${at.toISOString()}-->${html}<!--/
 const firstAt = (posts) => new Date(Math.min(...posts.map((p) => +p.at)));
 const byAuthor = (lang, id, posts) => posts.filter((p) => p.lang[lang].meta.author === id);
 
-function card(lang, p) {
+const card = (lang, p) => fromTime(p.at, cardHtml(lang, p));
+
+function cardHtml(lang, p) {
   const a = p.lang[lang];
   const id = a.meta.author;
-  return fromTime(p.at, `<a class="card" href="${postUrl(lang, p.slug)}">
+  return `<a class="card" href="${postUrl(lang, p.slug)}">
   <img src="/blog/covers/${p.slug}.png" alt="${esc(a.meta.coverAlt)}" loading="lazy" width="1200" height="630">
   <span class="b"><span class="who">${esc(AUTHORS[id].name[lang])}</span>
   <span class="h">${esc(a.meta.title)}</span>
   <span class="meta"><time datetime="${isoIsrael(p.at)}">${longDate(p.at, lang)}</time> · ${T[lang].minutes(minutes(a.body))}</span></span>
-</a>`);
+</a>`;
 }
 
 function indexPage(lang, posts) {
@@ -286,7 +297,18 @@ ${mine.map((p) => card(lang, p)).join("\n")}
   });
 }
 
-function articlePage(lang, p) {
+/**
+ * Up to 3 other articles to read next: the ones named in `related` first, then
+ * the newest. Only articles already live at build time, so the Hebrew and
+ * English pages never show one before its time.
+ */
+export function relatedTo(p, posts, now = new Date(), want = 3) {
+  const live = posts.filter((o) => o.slug !== p.slug && o.at <= now);
+  const named = (p.lang.he.meta.related ?? "").split(",").map((s) => live.find((o) => o.slug === s.trim())).filter(Boolean);
+  return [...new Set([...named, ...live])].slice(0, want);
+}
+
+function articlePage(lang, p, related = []) {
   const t = T[lang];
   const { meta, body } = p.lang[lang];
   const id = meta.author;
@@ -294,9 +316,15 @@ function articlePage(lang, p) {
   const path = postUrl(lang, p.slug);
   const other = postUrl(lang === "he" ? "en" : "he", p.slug);
   const image = `${SITE}/blog/covers/${p.slug}.png`;
+  const updated = meta.updated ? israelTime(meta.updated) : null;
+  const crumbs = {
+    "@context": "https://schema.org", "@type": "BreadcrumbList",
+    itemListElement: [[t.home, "/"], [t.blog, base(lang)], [meta.title, path]]
+      .map(([label, to], i) => ({ "@type": "ListItem", position: i + 1, name: label, item: `${SITE}${to}` })),
+  };
   const ld = {
     "@context": "https://schema.org", "@type": "BlogPosting", headline: meta.title, description: meta.description,
-    inLanguage: lang, image, datePublished: isoIsrael(p.at), dateModified: isoIsrael(p.at), mainEntityOfPage: `${SITE}${path}`,
+    inLanguage: lang, image, datePublished: isoIsrael(p.at), dateModified: isoIsrael(updated ?? p.at), mainEntityOfPage: `${SITE}${path}`,
     author: { "@type": "Person", name, url: `${SITE}${authorUrl(lang, id)}`, description: AUTHORS[id].bio[lang] },
     publisher: { "@type": "Organization", name: "OpalSwift", url: SITE, logo: { "@type": "ImageObject", url: `${SITE}/opalswift_gemstone_final.png` } },
   };
@@ -306,8 +334,9 @@ function articlePage(lang, p) {
     `<meta property="og:url" content="${SITE}${path}"/>`, `<meta property="og:image" content="${image}"/>`,
     `<meta property="og:image:width" content="1200"/>`, `<meta property="og:image:height" content="630"/>`,
     `<meta property="article:published_time" content="${isoIsrael(p.at)}"/>`,
+    ...(updated ? [`<meta property="article:modified_time" content="${isoIsrael(updated)}"/>`] : []),
     `<meta name="twitter:card" content="summary_large_image"/>`,
-    `<script type="application/ld+json">${JSON.stringify(ld).replace(/</g, "\\u003c")}</script>`, "",
+    ...[ld, crumbs].map((o) => `<script type="application/ld+json">${JSON.stringify(o).replace(/</g, "\\u003c")}</script>`), "",
   ].join("\n");
   const html = marked.parse(body, { gfm: true, async: false })
     .replace(/<a href="(https:\/\/[^"]+)"/g, '<a href="$1" rel="noopener"')
@@ -318,11 +347,12 @@ function articlePage(lang, p) {
 <p class="crumb"><a href="${base(lang)}">${t.blog}</a> › <a href="${authorUrl(lang, id)}">${esc(name)}</a></p>
 <img class="cover" src="/blog/covers/${p.slug}.png" alt="${esc(meta.coverAlt)}" width="1200" height="630">
 <h1>${esc(meta.title)}</h1>
-<p class="byline">${t.by} <a href="${authorUrl(lang, id)}">${esc(name)}</a> · <time datetime="${isoIsrael(p.at)}">${longDate(p.at, lang)}</time> · ${t.minutes(minutes(body))}</p>
+<p class="byline">${t.by} <a href="${authorUrl(lang, id)}">${esc(name)}</a> · <time datetime="${isoIsrael(p.at)}">${longDate(p.at, lang)}</time>${updated ? ` · ${t.updated} <time datetime="${isoIsrael(updated)}">${longDate(updated, lang)}</time>` : ""} · ${t.minutes(minutes(body))}</p>
 ${html}
 <aside class="cta"><b>${t.cta}</b> <a href="/skins">${t.ctaLink}</a></aside>
 <p class="how">${esc(disclosure(lang, id))} ${t.mistake}<a href="mailto:${CONTACT}">${CONTACT}</a>.</p>
-</article>`,
+</article>
+${related.length ? `<section class="related"><h2>${t.related}</h2><div class="grid">${related.map((o) => cardHtml(lang, o)).join("\n")}</div></section>` : ""}`,
   });
 }
 
@@ -330,6 +360,9 @@ ${html}
 /** The articles due at `now`, newest first, after checking every article. */
 export function duePosts(posts, now = new Date(8.64e15)) {
   const problems = posts.flatMap(validate);
+  const slugs = new Set(posts.map((p) => p.slug));
+  for (const p of posts) for (const s of (p.lang.he?.meta.related ?? "").split(",").map((x) => x.trim()).filter(Boolean))
+    if (!slugs.has(s)) problems.push(`blog/posts/${p.slug}: related article "${s}" doesn't exist`);
   if (problems.length) throw new Error(`blog articles have problems:\n- ${problems.join("\n- ")}`);
   return posts.map((p) => ({ ...p, at: israelTime(p.lang.he.meta.publish) }))
     .filter((p) => p.at <= now)
@@ -337,14 +370,14 @@ export function duePosts(posts, now = new Date(8.64e15)) {
 }
 
 /** Every page of the blog for these articles: { "blog.html": html, ... }. */
-export function render(due) {
+export function render(due, now = new Date()) {
   const files = {};
   if (!due.length) return files;
   for (const lang of LANGS) {
     const dir = lang === "he" ? "blog" : "en/blog";
     files[`${dir}.html`] = indexPage(lang, due);
     for (const id of Object.keys(AUTHORS)) if (due.some((p) => p.lang[lang].meta.author === id)) files[`${dir}/authors/${id}.html`] = authorPage(lang, id, due);
-    for (const p of due) files[`${dir}/${p.slug}.html`] = articlePage(lang, p);
+    for (const p of due) files[`${dir}/${p.slug}.html`] = articlePage(lang, p, relatedTo(p, due, now));
   }
   return files;
 }
