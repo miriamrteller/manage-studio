@@ -1,3 +1,5 @@
+import { amountInputFromMinor } from './money.js';
+
 /**
  * The ways money reaches a studio outside its card provider. The app, the Edge Functions and
  * the emails all use these lists.
@@ -21,16 +23,19 @@ export function manualPaymentMethodFromText(value: string | null | undefined): M
   return null;
 }
 
-/** Ways a client pays the studio directly, switched on in Settings > Online payments. */
-export const PAY_DIRECT_METHODS = ['bit', 'bank', 'cash', 'cheque'] as const;
+/**
+ * Ways a client pays the studio directly, switched on in Settings > Online payments.
+ * PayPal (owner yes, 24 Dec 2026): the studio's own PayPal.Me link, opened with the amount.
+ */
+export const PAY_DIRECT_METHODS = ['bit', 'paypal', 'bank', 'cash', 'cheque'] as const;
 export type PayDirectMethod = (typeof PAY_DIRECT_METHODS)[number];
 
 export function isPayDirectMethod(value: unknown): value is PayDirectMethod {
   return typeof value === 'string' && (PAY_DIRECT_METHODS as readonly string[]).includes(value);
 }
 
-/** Bit and bank transfer ask for a payment screenshot; cash and cheque just confirm. */
-export const PROOF_METHODS: readonly PayDirectMethod[] = ['bit', 'bank'];
+/** Bit, PayPal and bank transfer ask for a payment screenshot; cash and cheque just confirm. */
+export const PROOF_METHODS: readonly PayDirectMethod[] = ['bit', 'paypal', 'bank'];
 
 export const PROOF_MAX_BYTES = 5 * 1024 * 1024;
 /**
@@ -55,7 +60,7 @@ export function isProofImageType(type: string): type is ProofImageType {
 
 export interface PayDirectWay {
   method: PayDirectMethod;
-  /** Bit: the phone. Bank: the transfer details. Cash / cheque: instructions, or null. */
+  /** Bit: the phone. PayPal: the PayPal.Me name. Bank: the transfer details. Cash / cheque: instructions, or null. */
   details: string | null;
 }
 
@@ -80,6 +85,43 @@ export function cleanBitPhone(raw: unknown): string | null {
   return phone;
 }
 
+export const PAYPAL_ME_MAX = 64;
+
+/**
+ * Pure: the PayPal.Me name from what the studio pasted ("paypal.me/name", a full https link,
+ * or the name alone), else null. Letters, digits, dot, dash and underscore only, so it is safe
+ * in a link. The database holds the name alone (tenant_pay_ways.paypal_me).
+ */
+export function payPalMeName(raw: unknown): string | null {
+  if (typeof raw !== 'string') return null;
+  const text = raw.trim().replace(/^https?:\/\//i, '').replace(/^www\./i, '');
+  const link = /^(paypal\.me|paypal\.com\/paypalme)\//i;
+  // A link to anywhere but PayPal.Me is not a PayPal.Me link.
+  if (/[/?#]/.test(text) && !link.test(text)) return null;
+  const name = text.replace(link, '').replace(/^@/, '').split(/[/?#]/)[0];
+  if (!name || name.length > PAYPAL_ME_MAX || !/^[A-Za-z0-9._-]+$/.test(name)) return null;
+  // Only the address, with no name after it.
+  if (/^(www\.)?paypal\.(me|com)$/i.test(name)) return null;
+  return name;
+}
+
+/** Pure: "paypal.me/name", as the studio and the client read it. */
+export function payPalMeText(name: string): string {
+  return `paypal.me/${name}`;
+}
+
+/**
+ * Pure: the client's PayPal.Me link with the amount and currency at the end, as PayPal's help
+ * page shows (paypal.me/name/25AUD: https://www.paypal.com/paypalme/pages/faqs). No amount:
+ * the plain link, and the client types the amount in PayPal.
+ */
+export function payPalMeUrl(name: string, amountMinor?: number | null, currency?: string | null): string {
+  const base = `https://paypal.me/${encodeURIComponent(name)}`;
+  if (!amountMinor || amountMinor <= 0 || !Number.isFinite(amountMinor)) return base;
+  const code = /^[A-Za-z]{3}$/.test(currency ?? '') ? currency!.toUpperCase() : 'ILS';
+  return `${base}/${amountInputFromMinor(amountMinor)}${code}`;
+}
+
 /** Pure: studio text as plain text: no control characters, at most 10 lines, capped length. */
 export function cleanDetails(raw: unknown): string | null {
   if (typeof raw !== 'string') return null;
@@ -95,9 +137,15 @@ export function cleanDetails(raw: unknown): string | null {
   return text || null;
 }
 
+/** The tenant_pay_ways columns the app and the Edge Functions read, in one place. */
+export const PAY_WAYS_COLUMNS =
+  'accepts_bit, bit_phone, accepts_paypal, paypal_me, accepts_bank, bank_details, accepts_cash, cash_instructions, accepts_cheque, cheque_instructions';
+
 export interface PayDirectSettingsRow {
   accepts_bit?: unknown;
   bit_phone?: unknown;
+  accepts_paypal?: unknown;
+  paypal_me?: unknown;
   accepts_bank?: unknown;
   bank_details?: unknown;
   accepts_cash?: unknown;
@@ -112,6 +160,8 @@ export function payDirectFromSettings(row: PayDirectSettingsRow | null | undefin
   const ways: PayDirectWay[] = [];
   const bit = row.accepts_bit === true ? cleanBitPhone(row.bit_phone) : null;
   if (bit) ways.push({ method: 'bit', details: bit });
+  const paypal = row.accepts_paypal === true ? payPalMeName(row.paypal_me) : null;
+  if (paypal) ways.push({ method: 'paypal', details: paypal });
   const bank = row.accepts_bank === true ? cleanDetails(row.bank_details) : null;
   if (bank) ways.push({ method: 'bank', details: bank });
   if (row.accepts_cash === true) ways.push({ method: 'cash', details: cleanDetails(row.cash_instructions) });
@@ -119,7 +169,7 @@ export function payDirectFromSettings(row: PayDirectSettingsRow | null | undefin
   return ways.length ? { ways } : null;
 }
 
-/** Pure: does any way on offer ask for a payment screenshot (Bit, bank transfer)? */
+/** Pure: does any way on offer ask for a payment screenshot (Bit, PayPal, bank transfer)? */
 export function asksForProof(pay: PayDirect | null): boolean {
   return Boolean(pay?.ways.some((w) => PROOF_METHODS.includes(w.method)));
 }
