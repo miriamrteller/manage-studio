@@ -4,10 +4,19 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { Switch } from '@/components/ui/switch';
-import { Banknote, Check, CreditCard, Eye, FileText, Landmark, Smartphone, type LucideIcon } from 'lucide-react';
+import { Banknote, Check, CreditCard, ExternalLink, Eye, FileText, Landmark, Smartphone, Wallet, type LucideIcon } from 'lucide-react';
 import { useTenantLegalProfile } from '@/legal/useLegalDocument';
 import { usePhotoShopEnabled, useStudioPhotoShopDefaults } from '@/features/jobs/hooks/usePhotoShop';
-import { bitPhoneInput, PAY_DETAILS_MAX, PROOF_METHODS, type PayDirectWay } from '@shared/paymentMethods';
+import {
+  bitPhoneInput,
+  PAY_DETAILS_MAX,
+  PAYPAL_ME_MAX,
+  payPalMeName,
+  payPalMeText,
+  payPalMeUrl,
+  PROOF_METHODS,
+  type PayDirectWay,
+} from '@shared/paymentMethods';
 import { payWaysLabel } from '@/features/jobs/lib/payDirectLabel';
 import { useStudioPayWays } from '@/features/pay-direct/useStudioPayWays';
 import { friendlyError } from '@/lib/userError';
@@ -24,7 +33,7 @@ export const PAY_WAYS_SETTINGS_PATH = `/admin/settings/payments#${PAY_WAYS_ANCHO
 
 /**
  * Settings › Online payments › "How clients can pay you" (owner, 22–23 Nov 2026): one card
- * per way (Bit, bank transfer, cash, cheque) with an on/off switch; its details show only
+ * per way (Bit, PayPal, bank transfer, cash, cheque) with an on/off switch; its details show only
  * while it is on; "What your client sees" follows the switches. For EVERY studio: clients
  * see these ways wherever they pay (classes, bookings, class cards, the shop, /pay links,
  * photos). The "Card in the photo shop" switch shows only when the photo shop is on.
@@ -34,6 +43,10 @@ export const PAY_WAYS_SETTINGS_PATH = `/admin/settings/payments#${PAY_WAYS_ANCHO
  * card setting becomes "Also in the photo shop" under it and only shows while it is on, so the
  * two can never disagree. The rule itself is cardPaymentOffered. Card off and no other way on:
  * a polite, closable ask to add Bit or bank details (never blocks the save).
+ *
+ * PayPal (owner yes, 24 Dec 2026; release paypal): the studio's own PayPal.Me link. Clients
+ * open it with the amount filled in, then send a screenshot, as for Bit. Shown once released,
+ * or to a studio that already has it on.
  */
 export function PayWaysSetting() {
   const photoShop = usePhotoShopEnabled();
@@ -61,7 +74,8 @@ function PayWaysForm({
   const { t } = useTranslation();
   const id = useId();
   const tenant = useTenant();
-  const cardSwitchShown = useIsReleased()('card_switch') && studioHasCardAccount(tenant?.payment_provider);
+  const isReleased = useIsReleased();
+  const cardSwitchShown = isReleased('card_switch') && studioHasCardAccount(tenant?.payment_provider);
   const studioCards = useStudioCardSwitch();
   const { ways: stored, save: saveWays } = useStudioPayWays();
   const [card, setCard] = useState(false);
@@ -71,6 +85,8 @@ function PayWaysForm({
   const bankRef = useRef<HTMLDivElement>(null);
   const [bit, setBit] = useState(false);
   const [bitPhone, setBitPhone] = useState('');
+  const [paypalOn, setPaypalOn] = useState(false);
+  const [paypal, setPaypal] = useState('');
   const [bankOn, setBankOn] = useState(false);
   const [bank, setBank] = useState('');
   const [cashOn, setCashOn] = useState(false);
@@ -92,6 +108,8 @@ function PayWaysForm({
     if (stored.data && !loaded) {
       setBit(stored.data.accepts_bit === true);
       setBitPhone(stored.data.bit_phone ?? '');
+      setPaypalOn(stored.data.accepts_paypal === true);
+      setPaypal(stored.data.paypal_me ? payPalMeText(stored.data.paypal_me) : '');
       setBankOn(stored.data.accepts_bank === true);
       setBank(stored.data.bank_details ?? '');
       setCashOn(stored.data.accepts_cash === true);
@@ -120,6 +138,8 @@ function PayWaysForm({
       await saveWays.mutateAsync({
         accepts_bit: bit,
         bit_phone: shownBitPhone.trim() || null,
+        accepts_paypal: paypalOn,
+        paypal_me: paypalName,
         accepts_bank: bankOn,
         bank_details: bank.trim().slice(0, PAY_DETAILS_MAX) || null,
         accepts_cash: cashOn,
@@ -139,6 +159,8 @@ function PayWaysForm({
   };
 
   const shownBitPhone = bitPhone || (bit ? businessPhone : '');
+  const paypalName = payPalMeName(paypal);
+  const paypalShown = isReleased('paypal') || stored.data?.accepts_paypal === true;
 
   /**
    * Each on/off switch saves the moment it is tapped (owner, 27 Dec 2026: a switch must never
@@ -152,11 +174,12 @@ function PayWaysForm({
     const base = stored.data ?? NO_PAY_WAYS;
     const values = { ...base, [`accepts_${kind}`]: on };
     if (kind === 'bit' && on && !base.bit_phone && shownBitPhoneFor(true)) values.bit_phone = shownBitPhoneFor(true);
+    if (kind === 'paypal' && on && !base.paypal_me && paypalName) values.paypal_me = paypalName;
     await saveWays.mutateAsync(values);
   };
   const shownBitPhoneFor = (on: boolean) => (bitPhone || (on ? businessPhone : '')).trim() || null;
   const setterOf = (kind: SwitchKind) =>
-    ({ studio_card: setTakesCards, photo_card: setCard, bit: setBit, bank: setBankOn, cash: setCashOn, cheque: setChequeOn })[kind];
+    ({ studio_card: setTakesCards, photo_card: setCard, bit: setBit, paypal: setPaypalOn, bank: setBankOn, cash: setCashOn, cheque: setChequeOn })[kind];
   const toggleSwitch = (kind: SwitchKind) => async (on: boolean) => {
     const set = setterOf(kind);
     set(on);
@@ -177,6 +200,7 @@ function PayWaysForm({
   // What clients will see: the same rule as the server (Bit needs its phone, bank its details).
   const previewWays: PayDirectWay[] = [
     ...(bit && shownBitPhone.trim() ? [{ method: 'bit' as const, details: shownBitPhone.trim() }] : []),
+    ...(paypalShown && paypalOn && paypalName ? [{ method: 'paypal' as const, details: paypalName }] : []),
     ...(bankOn && bank.trim() ? [{ method: 'bank' as const, details: bank.trim() }] : []),
     ...(cashOn ? [{ method: 'cash' as const, details: cash.trim() || null }] : []),
     ...(chequeOn ? [{ method: 'cheque' as const, details: cheque.trim() || null }] : []),
@@ -245,6 +269,30 @@ function PayWaysForm({
                 : ''}
           </p>
         </PayWay></div>
+        {paypalShown && (
+          <PayWay id={`${id}-paypal`} icon={Wallet} label={t('settings.photo_shop.accepts_paypal')}
+            hint={t('settings.photo_shop.paypal_hint')} on={paypalOn} onToggle={toggleSwitch('paypal')}>
+            <label htmlFor={`${id}-paypal-me`} className="block text-sm font-medium">{t('settings.photo_shop.paypal_me')}</label>
+            <Input id={`${id}-paypal-me`} type="url" dir="ltr" inputMode="url" autoComplete="off" className="max-w-sm"
+              maxLength={PAYPAL_ME_MAX + 40} placeholder={t('settings.photo_shop.paypal_placeholder')}
+              aria-describedby={`${id}-paypal-note`} aria-invalid={paypal.trim() !== '' && !paypalName}
+              value={paypal} onChange={(e) => touch(setPaypal)(e.target.value)} />
+            <p id={`${id}-paypal-note`} className="text-xs text-muted-foreground">
+              {!paypal.trim()
+                ? t('settings.photo_shop.paypal_missing')
+                : !paypalName
+                  ? t('settings.photo_shop.paypal_invalid')
+                  : t('settings.photo_shop.paypal_note')}
+            </p>
+            {paypalName && (
+              <a href={payPalMeUrl(paypalName)} target="_blank" rel="noopener noreferrer"
+                className="inline-flex items-center gap-1 text-sm font-medium text-primary underline-offset-2 hover:underline">
+                {t('settings.photo_shop.paypal_test')}
+                <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
+              </a>
+            )}
+          </PayWay>
+        )}
         <div ref={bankRef}><PayWay id={`${id}-bank`} icon={Landmark} label={t('settings.photo_shop.accepts_bank')}
           hint={t('settings.photo_shop.bank_hint')} on={bankOn} onToggle={toggleSwitch('bank')}>
           <label htmlFor={`${id}-bank-details`} className="block text-sm font-medium">{t('settings.photo_shop.bank_details')}</label>
@@ -298,7 +346,7 @@ function PayWaysForm({
   );
 }
 
-type SwitchKind = 'studio_card' | 'photo_card' | 'bit' | 'bank' | 'cash' | 'cheque';
+type SwitchKind = 'studio_card' | 'photo_card' | 'bit' | 'paypal' | 'bank' | 'cash' | 'cheque';
 
 /** One way to pay: a card with its icon, name, what it means, an on/off switch, and its details while on. */
 function PayWay({
@@ -364,7 +412,8 @@ function ClientPreview({ card, ways }: { card: boolean; ways: PayDirectWay[] }) 
               <li key={w.method}>
                 <p className="font-medium">{payWaysLabel(t, [w.method])}</p>
                 {w.method === 'bit' && w.details && <p dir="auto">{t(`${P}.bit_to`, { phone: w.details })}</p>}
-                {w.method !== 'bit' && w.details && <p className="whitespace-pre-line" dir="auto">{w.details}</p>}
+                {w.method === 'paypal' && w.details && <p dir="ltr" className="text-start">{payPalMeText(w.details)}</p>}
+                {w.method !== 'bit' && w.method !== 'paypal' && w.details && <p className="whitespace-pre-line" dir="auto">{w.details}</p>}
               </li>
             ))}
           </ul>

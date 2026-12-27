@@ -8,10 +8,11 @@ import { payWaysLabel } from '@/features/jobs/lib/payDirectLabel';
 import { PayDirectError, PayDirectService, type PayDirectTarget } from './payDirectService';
 import { formatCurrency } from '@shared/format';
 import { PaidDirectDone } from './PaidDirectDone';
+import { PayPalPayButton } from './PayPalPayButton';
 
 /**
  * "Pay the studio directly" on any payment page (owner, 23 Nov 2026): the ways the studio
- * switched on in Settings › Online payments (Bit, bank transfer, cash, cheque). The client
+ * switched on in Settings › Online payments (Bit, PayPal, bank transfer, cash, cheque). The client
  * picks one and sees its details. Bit / bank transfer: they can send a screenshot of the
  * payment. Cash / cheque: they confirm. Never required, never blocks: card (when the studio
  * has it) stays right there, and the studio records the payment as before.
@@ -125,8 +126,11 @@ export function PayDirectChoice({
       <div className="space-y-1 rounded-md border border-gray-200 bg-gray-50 p-3 text-sm text-gray-800">
         <p className="font-medium">{t('pay_direct.amount', { price: money })}</p>
         {way === 'bit' && details && <p dir="auto">{t('pay_direct.bit_to', { phone: details })}</p>}
+        {way === 'paypal' && details && (
+          <PayPalPayButton name={details} amountMinor={data.amountMinor} currency={data.currency} />
+        )}
         {way === 'bank' && <p>{t('pay_direct.bank_to')}</p>}
-        {way !== 'bit' && details && <p className="whitespace-pre-line" dir="auto">{details}</p>}
+        {way !== 'bit' && way !== 'paypal' && details && <p className="whitespace-pre-line" dir="auto">{details}</p>}
       </div>
 
       {needsProof ? (
