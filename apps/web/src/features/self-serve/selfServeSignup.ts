@@ -7,15 +7,16 @@ import { chooseDevStudio, isDevPickerActive } from '@/lib/devStudioPicker';
 import { dropSavedSession } from '@/lib/inactivity/signOutForInactivity';
 import { functionError, type StudioSetupRequest } from '@/features/platform/services/studioSetupService';
 import { SELF_SERVE_PATH, SELF_SERVE_SIGNUP_METADATA } from '@shared/selfServeSignup';
+import { SELF_SERVE_SIGNUP_OPEN } from '@shared/platformPlan';
 import type { Language } from '@shared/i18n/languages';
 
 /**
- * Self-serve studio signup (free beta, no card) on app.opalswift.com.
- * Off unless VITE_ENABLE_SELF_SERVE_SIGNUP=true. The server has its own switch
- * (SELF_SERVE_SIGNUP_ENABLED on the provision-studio function).
+ * Self-serve studio signup (14 days free, no card) on app.opalswift.com.
+ * Open when SELF_SERVE_SIGNUP_OPEN is true in code, or VITE_ENABLE_SELF_SERVE_SIGNUP=true. The
+ * server has the same switches (SELF_SERVE_SIGNUP_ENABLED on the provision-studio function).
  */
 export function isSelfServeSignupEnabled(): boolean {
-  return import.meta.env.VITE_ENABLE_SELF_SERVE_SIGNUP === 'true';
+  return SELF_SERVE_SIGNUP_OPEN || import.meta.env.VITE_ENABLE_SELF_SERVE_SIGNUP === 'true';
 }
 
 const PRIVATE_MARK = 'self-serve-private-link';

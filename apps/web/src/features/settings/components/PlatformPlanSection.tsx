@@ -23,6 +23,7 @@ import { STUDIO_TIME_ZONE } from '@shared/studioTime';
 import { formatCalendarDay, formatCurrency, formatDate, localeFor } from '@shared/format';
 import {
   firstPaymentAgorot,
+  joiningPriceRuns,
   PLAN_INTERVALS,
   PLAN_PRICE_AGOROT,
   PLAN_YEARLY_PER_MONTH_AGOROT,
@@ -33,8 +34,10 @@ import {
   SETUP_FEE_AGOROT,
   SETUP_FOR_SALE,
   setupChargeAgorot,
+  studioJoiningPrice,
   type PlanInterval,
 } from '@shared/platformPlan';
+import { studioDate } from '@shared/studioTime';
 
 /**
  * Settings → Payments, top: "Your OpalSwift plan" (owner, 23 Dec 2026). The studio picks Yearly
@@ -127,14 +130,23 @@ export function useFormat() {
 function ChoosePlan({ s, returned }: { s: MyStudioSubscription | null; returned: ReturnType<typeof returnState> }) {
   const { t } = useTranslation();
   const f = useFormat();
-  const [interval, setBill] = useState<PlanInterval>('year');
+  const [chosen, setBill] = useState<PlanInterval>('year');
+  // The joining price (owner, 26 Dec 2026): monthly only, the same amount the "Pay" handler charges.
+  const joining = studioJoiningPrice({
+    today: studioDate(),
+    trialEndsAt: s?.trial_ends_at ?? null,
+    hadPlanBefore: !!s?.had_plan_before,
+    monthlyAmountAgorot: s?.monthly_amount_agorot ?? null,
+    joiningPriceUntil: s?.joining_price_until ?? null,
+  });
+  const interval: PlanInterval = joining ? 'month' : chosen;
   const [help, setHelp] = useState<HelpChoiceValue>({ kind: 'none', parts: [] });
   const withSetup = help.kind === 'full';
   const helpParts = help.kind === 'part' ? help.parts : [];
   const [error, setError] = useState<string | null>(null);
 
   const trialEnds = s?.trial_ends_at && Date.parse(s.trial_ends_at) > Date.now() ? s.trial_ends_at : null;
-  const override = s?.monthly_amount_agorot ?? null;
+  const override = joining?.monthlyAgorot ?? (s?.joining_price_until ? null : s?.monthly_amount_agorot ?? null);
   const pay = firstPaymentAgorot(interval, withSetup, { overrideAgorot: override, helpParts });
 
   const start = useMutation({
@@ -159,6 +171,16 @@ function ChoosePlan({ s, returned }: { s: MyStudioSubscription | null; returned:
   return (
     <>
       {trialEnds && <p className="text-sm">{t('settings.platform_plan.trial_until', { date: f.moment(trialEnds) })}</p>}
+      {joining ? (
+        <div className="space-y-1">
+          <p><span className="rounded-full bg-primary/10 px-2 py-0.5 text-xs font-semibold text-primary">{t('settings.platform_plan.joining_tag')}</span></p>
+          <p className="text-sm text-muted-foreground">{t('settings.platform_plan.joining_normal', { price: f.money(PLAN_PRICE_AGOROT.month) })}</p>
+          <p className="text-2xl font-semibold">{t('settings.platform_plan.per_month', { price: f.money(joining.monthlyAgorot) })}</p>
+          <p className="text-sm">{t('settings.platform_plan.joining_first_months')}</p>
+          <p className="text-sm text-muted-foreground">{t('settings.platform_plan.final_price')}</p>
+          <p className="text-sm text-muted-foreground">{t('settings.platform_plan.joining_after')}</p>
+        </div>
+      ) : (<>
       <div role="group" aria-label={t('settings.platform_plan.billing')} className="inline-flex rounded-full border border-gray-300 p-1">
         {PLAN_INTERVALS.map((i) => (
           <button
@@ -183,6 +205,7 @@ function ChoosePlan({ s, returned }: { s: MyStudioSubscription | null; returned:
           <p className="text-sm text-muted-foreground">{t('settings.platform_plan.billed_monthly')}</p>
         </div>
       )}
+      </>)}
       {SETUP_FOR_SALE && <HelpChoice value={help} onChange={setHelp} />}
       {!PLATFORM_PRICES_LIVE && <p className="text-xs text-muted-foreground">{t('settings.platform_plan.test_amounts')}</p>}
       {status && <p className="text-sm text-muted-foreground" role="status">{status}</p>}
@@ -254,6 +277,8 @@ function CurrentPlan({ s, returned }: { s: MyStudioSubscription; returned: Retur
   });
 
   const next = planPaymentAgorot(nextInterval, { overrideAgorot: s.monthly_amount_agorot });
+  // A joining price still running: monthly only, and the day it ends (owner, 26 Dec 2026).
+  const joiningUntil = joiningPriceRuns(s.joining_price_until, studioDate()) ? s.joining_price_until as string : null;
   const cancelled = !!s.cancel_at_period_end;
   const nextDay = s.next_charge_on ? f.day(s.next_charge_on) : null;
   return (
@@ -268,6 +293,11 @@ function CurrentPlan({ s, returned }: { s: MyStudioSubscription; returned: Retur
         </p>
       )}
       {!cancelled && <p className="text-sm text-muted-foreground">{t(`settings.platform_plan.renews_${nextInterval}`)}</p>}
+      {joiningUntil && (
+        <p className="text-sm text-muted-foreground">
+          {t('settings.platform_plan.joining_until', { date: f.day(joiningUntil), price: f.money(PLAN_PRICE_AGOROT.month) })}
+        </p>
+      )}
       {!cancelled && nextInterval === 'year' && <p className="text-sm text-muted-foreground">{t('settings.platform_plan.no_refund_year')}</p>}
       {error && <p className="text-sm text-destructive" role="alert">{error}</p>}
 
@@ -300,7 +330,7 @@ function CurrentPlan({ s, returned }: { s: MyStudioSubscription; returned: Retur
         <HelpPartsLater owned={parseHelpParts(s.help_parts ?? [])} paidForHelpAgorot={s.help_paid_agorot ?? 0} last4={s.card_last4 ?? ''} onPaid={refresh} />
       )}
 
-      {!cancelled && interval === 'month' && nextDay && (
+      {!cancelled && interval === 'month' && nextDay && !joiningUntil && (
         <div className="space-y-2 border-t border-gray-200 pt-3">
           <p className="text-sm">
             {nextInterval === 'year'
