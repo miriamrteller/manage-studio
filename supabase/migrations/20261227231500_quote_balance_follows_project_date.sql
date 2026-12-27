@@ -75,6 +75,26 @@ CREATE TRIGGER trigger_job_payment_request_own_due_date
   BEFORE UPDATE OF due_date ON job_payment_requests
   FOR EACH ROW EXECUTE FUNCTION job_payment_request_own_due_date();
 
+-- The rest of a part-paid balance (record_job_request_part, or any other path that makes a
+-- rest) keeps following the project when its balance did.
+CREATE OR REPLACE FUNCTION job_payment_request_rest_follows()
+RETURNS TRIGGER LANGUAGE plpgsql SET search_path = public AS $$
+BEGIN
+  IF NEW.rest_of_request_id IS NOT NULL THEN
+    SELECT r.due_follows_project AND NEW.due_date IS NOT DISTINCT FROM r.due_date
+      INTO NEW.due_follows_project
+      FROM job_payment_requests r WHERE r.id = NEW.rest_of_request_id;
+    NEW.due_follows_project := COALESCE(NEW.due_follows_project, false);
+  END IF;
+  RETURN NEW;
+END;
+$$;
+
+DROP TRIGGER IF EXISTS trigger_job_payment_request_rest_follows ON job_payment_requests;
+CREATE TRIGGER trigger_job_payment_request_rest_follows
+  BEFORE INSERT ON job_payment_requests
+  FOR EACH ROW EXECUTE FUNCTION job_payment_request_rest_follows();
+
 -- accept_quote(): a balance without a date of its own on the quote follows the project.
 -- Only step 5 changes (the balance's due date and due_follows_project); the rest is
 -- 20261227230000 unchanged.
