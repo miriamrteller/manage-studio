@@ -15,6 +15,8 @@ import { useTenant } from '@/hooks/useTenant';
 import { useIsReleased } from '@/features/whats-new/useEarlyFeatures';
 import { studioHasCardAccount, studioHasNoWayToBePaid } from '@shared/providerPairing';
 import { useStudioCardSwitch } from '@/features/pay-direct/useStudioCardSwitch';
+import { NO_PAY_WAYS } from '@/features/pay-direct/payDirectService';
+import { useSavedUndo } from '@/components/ui/saved-undo';
 
 /** Where "How clients can pay you" sits, for links from Home. */
 export const PAY_WAYS_ANCHOR = 'how-clients-pay';
@@ -84,6 +86,7 @@ function PayWaysForm({
   const [cardLoaded, setCardLoaded] = useState(false);
   const [saving, setSaving] = useState(false);
   const [saveError, setSaveError] = useState<string | null>(null);
+  const savedUndo = useSavedUndo();
 
   useEffect(() => {
     if (stored.data && !loaded) {
@@ -136,6 +139,40 @@ function PayWaysForm({
   };
 
   const shownBitPhone = bitPhone || (bit ? businessPhone : '');
+
+  /**
+   * Each on/off switch saves the moment it is tapped (owner, 27 Dec 2026: a switch must never
+   * wait for a Save button that can be missed). Only the switch is saved, with the details as
+   * they were last saved (an empty Bit number takes the prefilled business phone). Details being
+   * typed still wait for Save. Undo puts the switch back.
+   */
+  const saveSwitch = async (kind: SwitchKind, on: boolean) => {
+    if (kind === 'studio_card') return studioCards.save(on);
+    if (kind === 'photo_card') return photoShopCard?.save(on);
+    const base = stored.data ?? NO_PAY_WAYS;
+    const values = { ...base, [`accepts_${kind}`]: on };
+    if (kind === 'bit' && on && !base.bit_phone && shownBitPhoneFor(true)) values.bit_phone = shownBitPhoneFor(true);
+    await saveWays.mutateAsync(values);
+  };
+  const shownBitPhoneFor = (on: boolean) => (bitPhone || (on ? businessPhone : '')).trim() || null;
+  const setterOf = (kind: SwitchKind) =>
+    ({ studio_card: setTakesCards, photo_card: setCard, bit: setBit, bank: setBankOn, cash: setCashOn, cheque: setChequeOn })[kind];
+  const toggleSwitch = (kind: SwitchKind) => async (on: boolean) => {
+    const set = setterOf(kind);
+    set(on);
+    setSaveError(null);
+    try {
+      await saveSwitch(kind, on);
+      savedUndo.show(async () => {
+        set(!on);
+        await saveSwitch(kind, !on);
+      });
+    } catch (e) {
+      set(!on);
+      setSaveError(friendlyError(e, t));
+    }
+  };
+
   const touch = <T,>(setter: (v: T) => void) => (v: T) => { setSaved(false); setDirty(true); setter(v); };
   // What clients will see: the same rule as the server (Bit needs its phone, bank its details).
   const previewWays: PayDirectWay[] = [
@@ -152,7 +189,7 @@ function PayWaysForm({
     studioHasNoWayToBePaid({ paymentProvider: tenant?.payment_provider, takesCards }, previewWays.length);
   /** "Add Bit" / "Add bank transfer": switch it on and take the admin to its details. */
   const addWay = (way: 'bit' | 'bank') => {
-    touch(way === 'bit' ? setBit : setBankOn)(true);
+    void toggleSwitch(way)(true);
     window.setTimeout(() => (way === 'bit' ? bitRef : bankRef).current?.querySelector<HTMLElement>('input, textarea')?.focus(), 0);
   };
 
@@ -165,7 +202,7 @@ function PayWaysForm({
       <div className="space-y-3">
         {cardSwitchShown ? (
           <PayWay id={`${id}-studio-card`} icon={CreditCard} label={t('settings.card_switch.label')}
-            hint={t('settings.card_switch.hint')} on={takesCards} onToggle={touch(setTakesCards)}>
+            hint={t('settings.card_switch.hint')} on={takesCards} onToggle={toggleSwitch('studio_card')}>
             {photoShopCard && (
               <div className="flex items-start gap-3 border-t border-dashed pt-3">
                 <div className="min-w-0 flex-1">
@@ -174,14 +211,14 @@ function PayWaysForm({
                   </label>
                   <p id={`${id}-card-hint`} className="text-sm text-muted-foreground">{t('settings.card_switch.photo_shop_hint')}</p>
                 </div>
-                <Switch id={`${id}-card`} checked={card} onCheckedChange={touch(setCard)} aria-describedby={`${id}-card-hint`} />
+                <Switch id={`${id}-card`} checked={card} onCheckedChange={toggleSwitch('photo_card')} aria-describedby={`${id}-card-hint`} />
               </div>
             )}
           </PayWay>
         ) : (
           photoShopCard && (
             <PayWay id={`${id}-card`} icon={CreditCard} label={t('settings.photo_shop.way_card')}
-              hint={t('settings.photo_shop.card_payments_hint')} on={card} onToggle={touch(setCard)} />
+              hint={t('settings.photo_shop.card_payments_hint')} on={card} onToggle={toggleSwitch('photo_card')} />
           )
         )}
         {noWay && !askClosed && (
@@ -195,7 +232,7 @@ function PayWaysForm({
           </div>
         )}
         <div ref={bitRef}><PayWay id={`${id}-bit`} icon={Smartphone} label={t('settings.photo_shop.accepts_bit')}
-          hint={t('settings.photo_shop.bit_hint')} on={bit} onToggle={touch(setBit)}>
+          hint={t('settings.photo_shop.bit_hint')} on={bit} onToggle={toggleSwitch('bit')}>
           <label htmlFor={`${id}-bit-phone`} className="block text-sm font-medium">{t('settings.photo_shop.bit_phone')}</label>
           <Input id={`${id}-bit-phone`} type="tel" dir="ltr" autoComplete="tel" inputMode="tel" className="max-w-xs"
             placeholder={t('settings.photo_shop.bit_phone_placeholder')} aria-describedby={`${id}-bit-note`}
@@ -209,7 +246,7 @@ function PayWaysForm({
           </p>
         </PayWay></div>
         <div ref={bankRef}><PayWay id={`${id}-bank`} icon={Landmark} label={t('settings.photo_shop.accepts_bank')}
-          hint={t('settings.photo_shop.bank_hint')} on={bankOn} onToggle={touch(setBankOn)}>
+          hint={t('settings.photo_shop.bank_hint')} on={bankOn} onToggle={toggleSwitch('bank')}>
           <label htmlFor={`${id}-bank-details`} className="block text-sm font-medium">{t('settings.photo_shop.bank_details')}</label>
           <Textarea id={`${id}-bank-details`} rows={4} maxLength={PAY_DETAILS_MAX}
             placeholder={t('settings.photo_shop.bank_details_placeholder')} aria-describedby={`${id}-bank-note`}
@@ -219,13 +256,13 @@ function PayWaysForm({
           </p>
         </PayWay></div>
         <PayWay id={`${id}-cash`} icon={Banknote} label={t('settings.photo_shop.accepts_cash')}
-          hint={t('settings.photo_shop.cash_hint')} on={cashOn} onToggle={touch(setCashOn)}>
+          hint={t('settings.photo_shop.cash_hint')} on={cashOn} onToggle={toggleSwitch('cash')}>
           <label htmlFor={`${id}-cash-text`} className="block text-sm font-medium">{t('settings.photo_shop.cash_instructions')}</label>
           <Input id={`${id}-cash-text`} maxLength={PAY_DETAILS_MAX} placeholder={t('settings.photo_shop.cash_placeholder')}
             value={cash} onChange={(e) => touch(setCash)(e.target.value)} />
         </PayWay>
         <PayWay id={`${id}-cheque`} icon={FileText} label={t('settings.photo_shop.accepts_cheque')}
-          hint={t('settings.photo_shop.cheque_hint')} on={chequeOn} onToggle={touch(setChequeOn)}>
+          hint={t('settings.photo_shop.cheque_hint')} on={chequeOn} onToggle={toggleSwitch('cheque')}>
           <label htmlFor={`${id}-cheque-text`} className="block text-sm font-medium">{t('settings.photo_shop.cheque_instructions')}</label>
           <Input id={`${id}-cheque-text`} maxLength={PAY_DETAILS_MAX} placeholder={t('settings.photo_shop.cheque_placeholder')}
             value={cheque} onChange={(e) => touch(setCheque)(e.target.value)} />
@@ -255,10 +292,13 @@ function PayWaysForm({
           ) : ''}
         </span>
       </div>
+      {savedUndo.node}
       {saveError && <p role="alert" className="text-sm text-error">{saveError}</p>}
     </section>
   );
 }
+
+type SwitchKind = 'studio_card' | 'photo_card' | 'bit' | 'bank' | 'cash' | 'cheque';
 
 /** One way to pay: a card with its icon, name, what it means, an on/off switch, and its details while on. */
 function PayWay({
