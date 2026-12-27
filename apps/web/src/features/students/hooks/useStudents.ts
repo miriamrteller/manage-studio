@@ -13,7 +13,10 @@ import {
 import type { Person } from '@shared/schemas';
 
 import { queryKeys } from '@/lib/queryKeys';
+import { OWN_LIST_MAX, OwnColumnsService } from '@/features/own-columns/ownColumnsService';
 const PAGE_SIZE = 50;
+/** The most rows the database sends in one reply (Supabase's default max_rows). */
+const SERVER_PAGE_MAX = 1000;
 
 export interface StudentRow extends Person {
   classNames: string[];
@@ -34,6 +37,10 @@ interface UseStudentsOptions {
   sortField?: PersonSortField;
   sortOrder?: SortOrder;
   enabled?: boolean;
+  /** Every matching client on one page (up to OWN_LIST_MAX): sorting by an own column. */
+  allRows?: boolean;
+  /** Search the studio's own columns too (once released). */
+  ownSearch?: boolean;
 }
 
 export function useStudents({
@@ -49,6 +56,8 @@ export function useStudents({
   sortField = DEFAULT_PERSON_SORT.field,
   sortOrder = DEFAULT_PERSON_SORT.order,
   enabled = true,
+  allRows = false,
+  ownSearch = false,
 }: UseStudentsOptions = {}) {
   const tenant = useTenant();
   const hasEnrolmentFilter =
@@ -84,8 +93,19 @@ export function useStudents({
       maxAge,
       searchQuery,
       sortField,
-      sortOrder),
-    queryFn: async () => {
+      sortOrder,
+      allRows,
+      ownSearch),
+    queryFn: () => (allRows ? loadAll() : load(page, PAGE_SIZE)),
+    enabled:
+      enabled &&
+      !!tenant?.id &&
+      allEnrolledIdsQuery.isFetched &&
+      (!hasEnrolmentFilter || enrolledIdsQuery.isFetched),
+  });
+
+  /** One page of clients with the filters as they are; Export reads every page at once. */
+  async function load(pageNumber: number, pageSize: number): Promise<{ people: Person[]; total: number }> {
       if (!tenant) throw new Error('Tenant not initialized');
 
       const enrolledPersonIds = hasEnrolmentFilter
@@ -96,9 +116,12 @@ export function useStudents({
         return { people: [], total: 0 };
       }
 
+      const searchAlsoIds =
+        ownSearch && searchQuery.trim() ? await OwnColumnsService.personIdsMatching(searchQuery) : [];
       const result = await PersonService.listWithFilters(tenant, {
-        page,
-        pageSize: PAGE_SIZE,
+        page: pageNumber,
+        pageSize,
+        searchAlsoIds,
         status,
         searchQuery,
         accountIds,
@@ -114,13 +137,20 @@ export function useStudents({
       });
 
       return { people: result.people, total: result.total };
-    },
-    enabled:
-      enabled &&
-      !!tenant?.id &&
-      allEnrolledIdsQuery.isFetched &&
-      (!hasEnrolmentFilter || enrolledIdsQuery.isFetched),
-  });
+  }
+
+  /** Every client the filters find, a page of the server's most rows at a time (up to OWN_LIST_MAX). */
+  async function loadAll(): Promise<{ people: Person[]; total: number }> {
+    const people: Person[] = [];
+    let total = 0;
+    for (let n = 1; people.length < OWN_LIST_MAX; n++) {
+      const part = await load(n, SERVER_PAGE_MAX);
+      total = part.total;
+      people.push(...part.people);
+      if (part.people.length < SERVER_PAGE_MAX || people.length >= total) break;
+    }
+    return { people, total };
+  }
 
   return {
     students: peopleQuery.data?.people || [],
@@ -133,5 +163,7 @@ export function useStudents({
       (hasEnrolmentFilter && enrolledIdsQuery.isLoading),
     isFetching: peopleQuery.isFetching,
     error: peopleQuery.error,
+    /** Every client the filters find (up to OWN_LIST_MAX), for Export. */
+    fetchAll: loadAll,
   };
 }

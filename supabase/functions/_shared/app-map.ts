@@ -3216,6 +3216,7 @@ export const APP_PAGES: Record<string, AppPage> = {
    },
    {
     "part": "Accountant export",
+    "shared": true,
     "en": [
      "Family payment",
      "Document issued by …",
@@ -3561,6 +3562,7 @@ export const APP_PAGES: Record<string, AppPage> = {
    },
    {
     "part": "Accountant export",
+    "shared": true,
     "en": [
      "Document issued by …",
      "(original without a document)"
@@ -6301,6 +6303,18 @@ export const APP_PAGES: Record<string, AppPage> = {
    },
    {
     "part": "Students list",
+    "gate": "release:own_columns",
+    "en": [
+     "Getting your list ready…",
+     "Export"
+    ],
+    "he": [
+     "מכינים את הרשימה…",
+     "ייצוא"
+    ]
+   },
+   {
+    "part": "Students list",
     "gate": "release:owed_to_you",
     "en": [
      "Owes"
@@ -6607,6 +6621,41 @@ export const APP_PAGES: Record<string, AppPage> = {
      "התשלומים, תוכנית התשלום וההנחות נשארים. המחיר נשאר כפי שסוכם.",
      "לשלוח להורים אימייל עם היום והשעה החדשים",
      "כתבו את המילים שלכם. הפתיחה, שני החוגים, היום, המקום וההודעה שהתשלומים לא משתנים מתווספים לבד."
+    ]
+   },
+   {
+    "part": "Choose own columns",
+    "gate": "release:own_columns",
+    "en": [
+     "Choose columns",
+     "Your columns to show in this list"
+    ],
+    "he": [
+     "בחירת עמודות",
+     "העמודות שלך שיופיעו ברשימה"
+    ]
+   },
+   {
+    "part": "Csv export",
+    "en": [
+     "Enrolment ID",
+     "Booking ID",
+     "Family payment",
+     "Before VAT",
+     "VAT",
+     "Total",
+     "Currency",
+     "en"
+    ],
+    "he": [
+     "מזהה הרשמה",
+     "מזהה הזמנה",
+     "תשלום משפחה",
+     "לפני מע\"מ",
+     "מע\"מ",
+     "סה\"כ",
+     "מטבע",
+     "he"
     ]
    },
    {
@@ -7473,6 +7522,18 @@ export const APP_PAGES: Record<string, AppPage> = {
      "…–…",
      "…+",
      "עד גיל …"
+    ]
+   },
+   {
+    "part": "Accountant export",
+    "shared": true,
+    "en": [
+     "Document issued by …",
+     "(original without a document)"
+    ],
+    "he": [
+     "מסמך שהפיק …",
+     "(המקור ללא מסמך)"
     ]
    },
    {
