@@ -26,6 +26,9 @@ export interface ClientImportResult {
   /** Clients given "came from" / "who sent them" (absent before 24 Dec 2026). */
   came_from?: number;
   referred_by?: number;
+  /** Own column values kept, and different values waiting for the studio (absent before 27 Dec 2026). */
+  own_values?: number;
+  own_different?: number;
   /** Each row's shoot, new or already there (for linking SmugMug galleries). */
   shoot_links?: ShootLink[];
   /** Sheet rows the studio's connection would not let through, even one at a time. */
@@ -83,6 +86,8 @@ export function addBatchResult(
     emails_added: (total.emails_added ?? 0) + (res.emails_added ?? 0),
     came_from: (total.came_from ?? 0) + (res.came_from ?? 0),
     referred_by: (total.referred_by ?? 0) + (res.referred_by ?? 0),
+    own_values: (total.own_values ?? 0) + (res.own_values ?? 0),
+    own_different: (total.own_different ?? 0) + (res.own_different ?? 0),
     shoot_links: [...(total.shoot_links ?? []), ...links],
   };
 }

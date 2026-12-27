@@ -94,7 +94,9 @@ export function ClientImport({ part = { mode: 'page' } }: { part?: ImportPart } 
   // "Came from" and "Who sent them" columns (owner, 24 Dec 2026).
   const cameFrom = useIsReleased()('came_from');
   const { rows: sourceRows } = useClientSources();
-  const fieldKeys = clientFieldKeys(families, projects, photoShop, cameFrom);
+  // Columns OpalSwift has no place for are kept under the sheet's own names (owner, 24 Dec 2026).
+  const ownColumns = useIsReleased()('own_columns');
+  const fieldKeys = clientFieldKeys(families, projects, photoShop, cameFrom, ownColumns);
   // A sheet's "Instagram" or "המלצה" is our ready-made channel, in any of the app's languages.
   const channelFor = useMemo(() => {
     const labels: Partial<Record<LeadChannel, string[]>> = {};
@@ -135,7 +137,14 @@ export function ClientImport({ part = { mode: 'page' } }: { part?: ImportPart } 
     const hRow = findHeaderRow(rows);
     const width = rows.reduce((w, r) => Math.max(w, r.length), 0);
     setSheetIndex(index);
-    const guessed = guessClientColumns(headerNames(rows[hRow] ?? [], width), families, projects, photoShop, cameFrom);
+    const guessed = guessClientColumns(
+      headerNames(rows[hRow] ?? [], width),
+      families,
+      projects,
+      photoShop,
+      cameFrom,
+      ownColumns,
+    );
     setColumns(applySavedMapping(guessed, importSheet.savedColumns(data.sheets[index]?.name ?? ''), fieldKeys));
     setGalleryResult(null);
     setDayFirst(true);
@@ -443,7 +452,7 @@ export function ClientImport({ part = { mode: 'page' } }: { part?: ImportPart } 
       </section>
 
       <div className="space-y-2 rounded border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900" role="note">
-        <p>{t('clients_import.notice_permission')}</p>
+        <p>{t(ownColumns ? 'clients_import.notice_permission_own' : 'clients_import.notice_permission')}</p>
         <p>{t('clients_import.notice_no_email')}</p>
       </div>
 
@@ -492,7 +501,9 @@ export function ClientImport({ part = { mode: 'page' } }: { part?: ImportPart } 
         <>
           <section className="space-y-3">
             <h2 className="text-xl font-semibold">{t('finance.import.columns_title')}</h2>
-            <p className="text-sm text-gray-600">{t('clients_import.columns_hint')}</p>
+            <p className="text-sm text-gray-600">
+              {t(ownColumns ? 'clients_import.columns_hint_own' : 'clients_import.columns_hint')}
+            </p>
             <div className="card overflow-x-auto">
               <table className="w-full text-sm">
                 <thead>
@@ -520,7 +531,9 @@ export function ClientImport({ part = { mode: 'page' } }: { part?: ImportPart } 
                         >
                           {fieldKeys.map((f) => (
                             <option key={f} value={f}>
-                              {t(`clients_import.field.${f}`)}
+                              {f === 'own'
+                                ? t('clients_import.field.own', { name: c.header.trim() || '…' })
+                                : t(`clients_import.field.${f}`)}
                             </option>
                           ))}
                         </select>
@@ -715,6 +728,12 @@ export function ClientImport({ part = { mode: 'page' } }: { part?: ImportPart } 
             )}
             {(result.referred_by ?? 0) > 0 && (
               <li>{t('clients_import.done_referred_by', { count: result.referred_by })}</li>
+            )}
+            {(result.own_values ?? 0) > 0 && (
+              <li>{t('clients_import.done_own_values', { count: result.own_values })}</li>
+            )}
+            {(result.own_different ?? 0) > 0 && (
+              <li>{t('clients_import.done_own_different', { count: result.own_different })}</li>
             )}
             {(result.emails_added ?? 0) > 0 && (
               <li>{t('clients_import.done_emails', { count: result.emails_added })}</li>

@@ -2777,7 +2777,8 @@
       "owed": "Who still owes you money, and what for.",
       "health_funds": "Note bookings from the health funds' fitness apps.",
       "settings_overview": "Everything you can set, in four groups.",
-      "settings_plan": "Your OpalSwift plan: when your trial ends, what you pay and when."
+      "settings_plan": "Your OpalSwift plan: when your trial ends, what you pay and when.",
+      "your_columns": "Columns kept from your own sheets: rename, hide, join or delete them."
     },
     "messages": "Messages"
   },
@@ -4759,7 +4760,8 @@
       "class_cards": "Class cards",
       "discounts": "Discounts",
       "overview": "All settings",
-      "plan": "Your plan"
+      "plan": "Your plan",
+      "your_columns": "Your columns"
     },
     "branding": {
       "colors": "Colours",
@@ -6362,7 +6364,8 @@
       "shoot_gallery": "SmugMug gallery",
       "came_from": "Came from",
       "referred_by": "Who sent them",
-      "skip": "Leave out"
+      "skip": "Leave out",
+      "own": "Keep as “{{name}}”"
     },
     "check_title": "Check and import",
     "checking": "Checking who is already a client…",
@@ -6447,7 +6450,13 @@
     "stopped_part_other": "The connection dropped. The first {{count}} clients were saved; from row {{row}} on, nothing was. Press Import again: clients already saved won't be added twice.",
     "saving": "Saving {{done}} of {{total}}…",
     "not_sent_rows_one": "Everything else is saved. Row {{rows}} couldn't get through from this computer's connection, so it isn't in yet. Could you try the same sheet again later, or from another connection? Only that row will be sent, so nothing is added twice.",
-    "not_sent_rows_other": "Everything else is saved. Rows {{rows}} couldn't get through from this computer's connection, so they aren't in yet. Could you try the same sheet again later, or from another connection? Only those rows will be sent, so nothing is added twice."
+    "not_sent_rows_other": "Everything else is saved. Rows {{rows}} couldn't get through from this computer's connection, so they aren't in yet. Could you try the same sheet again later, or from another connection? Only those rows will be sent, so nothing is added twice.",
+    "notice_permission_own": "Only upload details you are allowed to use. Everything you import from the sheet, including the columns you keep, is stored in OpalSwift for your studio only.",
+    "columns_hint_own": "We matched each column for you. Columns we have no place for are kept under their own names, so nothing from your sheet is lost. Change any that are wrong, or choose \"Leave out\".",
+    "done_own_values_one": "{{count}} detail kept in your own columns",
+    "done_own_values_other": "{{count}} details kept in your own columns",
+    "done_own_different_one": "{{count}} detail differs from what you already have. We kept yours; you can choose on the client's page.",
+    "done_own_different_other": "{{count}} details differ from what you already have. We kept yours; you can choose on each client's page."
   },
   "help": {
     "title": "Help",
@@ -7453,6 +7462,10 @@
       "ask_about_classes_bookings": {
         "title": "Ask OpalSwift about classes, bookings and projects",
         "body": "You can now also ask about classes, bookings and projects: “Who’s booked tomorrow?” or “How many classes are left on Maya’s card?”."
+      },
+      "own_columns": {
+        "title": "Your own columns",
+        "body": "Columns from your client sheets that we have no place for are kept under your own names, on each client's page. Manage them in Settings > Your columns."
       }
     }
   },
@@ -7981,6 +7994,34 @@
     "title": "That didn't go through",
     "sub": "Please try again. You can use the same card or a different one.",
     "try_again": "Try again"
+  },
+  "own_columns": {
+    "title": "Your columns",
+    "none_yet": "Nothing filled in yet.",
+    "manage": "Rename or hide columns",
+    "differences_title": "Could you check this for us?",
+    "difference_line": "{{column}}: your sheet says “{{sheet}}”, and you have “{{yours}}”.",
+    "use_sheet": "Use the sheet's",
+    "keep_yours": "Keep mine",
+    "settings_title": "Your columns",
+    "settings_hint": "Columns kept from your own sheets, under your own names. They show on each client's page, for the studio's admins only, and for teachers only where you allow it. Clients never see them.",
+    "settings_empty": "No columns yet. When you import a client sheet, columns we have no place for are kept here.",
+    "rename": "Rename",
+    "rename_label": "New name for {{name}}",
+    "hide": "Hide",
+    "show": "Show",
+    "hidden_badge": "(hidden)",
+    "join": "Join",
+    "join_into": "Join “{{name}}” into",
+    "join_choose": "Choose a column",
+    "join_hint": "Each client's “{{name}}” fills their “{{into}}” where it is empty. Where both have something different, we keep “{{into}}” and ask you on the client's page.",
+    "join_confirm": "Join them",
+    "delete": "Delete",
+    "delete_question": "Delete “{{name}}” and what it holds for every client?",
+    "delete_confirm": "Yes, delete",
+    "private": "Private (admins only)",
+    "teachers_can_see": "Teachers can see it",
+    "name_taken": "You already have a column with that name. You can join the two instead."
   },
   "paste_message": {
     "button": "Paste a message",
