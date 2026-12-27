@@ -283,6 +283,49 @@ BEGIN
 END $$;
 RESET ROLE;
 
+-- ── 9b. The undated balance takes the project date (coordinator decision 27 Dec 2026) ──
+DO $$
+DECLARE
+  v_eng   UUID := (SELECT v::uuid FROM ctx WHERE k = 'eng1');
+  v_req   UUID := (SELECT (accepted_result->'payment_request_ids'->>0)::uuid FROM quotes
+                   WHERE id = (SELECT v::uuid FROM ctx WHERE k = 'q3'));
+  v_today DATE := (now() AT TIME ZONE 'Asia/Jerusalem')::date;
+BEGIN
+  ASSERT (SELECT due_follows_project FROM job_payment_requests WHERE id = v_req), 'undated balance follows the project';
+  -- An earlier dated quote balance (shoot date on the quote) does not.
+  ASSERT NOT (SELECT due_follows_project FROM job_payment_requests
+              WHERE engagement_id = v_eng AND due_date = current_date + 20 LIMIT 1), 'quote-dated balance stays put';
+
+  UPDATE engagements SET booked_starts_at = ((v_today + 10)::timestamp AT TIME ZONE 'Asia/Jerusalem') + interval '10 hours'
+   WHERE id = v_eng;
+  ASSERT (SELECT due_date FROM job_payment_requests WHERE id = v_req) = v_today + 10, 'takes the project date';
+  ASSERT EXISTS (SELECT 1 FROM job_payment_requests WHERE engagement_id = v_eng AND NOT due_follows_project
+                 AND due_date = current_date + 20), 'quote-dated balance unchanged';
+
+  UPDATE job_payment_requests SET due_reminder_sent_at = now() WHERE id = v_req;
+  UPDATE engagements SET booked_starts_at = ((v_today + 15)::timestamp AT TIME ZONE 'Asia/Jerusalem') + interval '10 hours'
+   WHERE id = v_eng;
+  ASSERT (SELECT due_date FROM job_payment_requests WHERE id = v_req) = v_today + 15, 'moves with the project';
+  ASSERT (SELECT due_reminder_sent_at FROM job_payment_requests WHERE id = v_req) IS NULL, 'reminders start again';
+
+  -- Today or past: stays undated, so no overdue reminder the next morning.
+  UPDATE engagements SET booked_starts_at = ((v_today - 3)::timestamp AT TIME ZONE 'Asia/Jerusalem') + interval '10 hours'
+   WHERE id = v_eng;
+  ASSERT (SELECT due_date FROM job_payment_requests WHERE id = v_req) IS NULL, 'past project date: undated';
+  UPDATE engagements SET booked_starts_at = (v_today::timestamp AT TIME ZONE 'Asia/Jerusalem') + interval '10 hours'
+   WHERE id = v_eng;
+  ASSERT (SELECT due_date FROM job_payment_requests WHERE id = v_req) IS NULL, 'project today: undated';
+  ASSERT (SELECT due_follows_project FROM job_payment_requests WHERE id = v_req), 'still follows';
+
+  -- The studio sets its own due date: never changed again by the project date.
+  UPDATE job_payment_requests SET due_date = v_today + 30 WHERE id = v_req;
+  ASSERT NOT (SELECT due_follows_project FROM job_payment_requests WHERE id = v_req), 'studio date is its own';
+  UPDATE engagements SET booked_starts_at = ((v_today + 5)::timestamp AT TIME ZONE 'Asia/Jerusalem') + interval '10 hours'
+   WHERE id = v_eng;
+  ASSERT (SELECT due_date FROM job_payment_requests WHERE id = v_req) = v_today + 30, 'studio date kept';
+  UPDATE engagements SET booked_starts_at = NULL WHERE id = v_eng;
+END $$;
+
 -- ── 10. Decline ─────────────────────────────────────────────────────────────
 SET ROLE authenticated;
 INSERT INTO ctx VALUES ('q4', save_quote(
