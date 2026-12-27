@@ -13,6 +13,7 @@ import {
   type ImportedIncomeRow,
 } from '../../../../supabase/functions/_shared/payments/imported-receipt.ts';
 import { manualPaymentMethodFromText } from '@shared/paymentMethods';
+import { MAX_RECEIPTS_PER_REQUEST } from '@shared/importedReceipts';
 import { buildImportRows, guessColumns, type ImportSettings } from '@/features/finance-admin/import/importRows';
 
 describe('method from the sheet', () => {
@@ -107,10 +108,10 @@ describe('importedPaymentRow', () => {
     });
     expect(paidAtForIncomeDate('2026-01-31')).toBe('2026-01-31T12:00:00.000Z');
   });
-  it('takes at most 50 rows a request', () => {
-    const rows = Array.from({ length: 51 }, () => ({ income_id: base.id }));
+  it('takes at most MAX_RECEIPTS_PER_REQUEST rows a request', () => {
+    const rows = Array.from({ length: MAX_RECEIPTS_PER_REQUEST + 1 }, () => ({ income_id: base.id }));
     expect(SendImportedReceiptsSchema.safeParse({ rows }).success).toBe(false);
-    expect(SendImportedReceiptsSchema.safeParse({ rows: rows.slice(0, 50) }).success).toBe(true);
+    expect(SendImportedReceiptsSchema.safeParse({ rows: rows.slice(0, MAX_RECEIPTS_PER_REQUEST) }).success).toBe(true);
   });
 });
 
