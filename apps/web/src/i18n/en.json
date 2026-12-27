@@ -87,7 +87,12 @@
     "more": "More",
     "powered_by": "Powered by OpalSwift",
     "powered_by_logo_alt": "OpalSwift logo",
-    "powered_by_new_tab": "(opens in a new tab)"
+    "powered_by_new_tab": "(opens in a new tab)",
+    "saved_undo": {
+      "saved": "Saved.",
+      "undo": "Undo",
+      "undo_failed": "Saved. That couldn't be undone, please try again."
+    }
   },
   "person_search": {
     "label": "Search people",
@@ -4603,6 +4608,12 @@
         "offerings_structure_configure": "Adds Levels and Seasons to Classes, to sort your classes by level and by season.",
         "scheduling_calendar_view": "See your classes on a calendar as well as in a list.",
         "billing_quotes_generate": "Turn enquiries into quotes, and follow each project through to payment."
+      },
+      "area": {
+        "classes": "Classes (the whole area)",
+        "classes_what": "Shows or hides Classes in your menu. It is the same switch as in How you work.",
+        "projects": "Projects (the whole area)",
+        "projects_what": "Shows or hides Projects in your menu. It is the same switch as in How you work."
       }
     },
     "business": {
@@ -5855,6 +5866,7 @@
     "waiting_one": "{{count}} waits for you",
     "waiting_two": "{{count}} wait for you",
     "waiting_other": "{{count}} wait for you",
+    "filter_kind": "Type",
     "filter_status": "Status",
     "all": "All",
     "kinds": {
