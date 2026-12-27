@@ -6440,22 +6440,22 @@ export const APP_PAGES: Record<string, AppPage> = {
    {
     "part": "Use students list columns",
     "en": [
+     "Details",
      "Tick …",
      "Expand row",
      "No emails",
      "Contact",
      "Classes",
-     "Guardian",
-     "Details"
+     "Guardian"
     ],
     "he": [
+     "פרטים",
      "סימון …",
      "פתיחת השורה",
      "ללא מיילים",
      "פרטי קשר",
      "כיתות",
-     "אפוטרופוס",
-     "פרטים"
+     "אפוטרופוס"
     ]
    },
    {
@@ -13037,9 +13037,9 @@ export const APP_PAGES: Record<string, AppPage> = {
      "Open the <page>API documentation page</page>, then Manage Applications (top right), then OpalSwift. Copy the API Key and API Secret.",
      "Paste them below and press Save. Don't send them to anyone.",
      "Then press Connect SmugMug.",
-     "API key",
+     "API Key",
      "Saved. Type a new one to replace it.",
-     "API secret",
+     "API Secret",
      "Keys saved on ….",
      "Connect again",
      "Connect SmugMug",
