@@ -63,7 +63,7 @@ export function NavDrawer() {
   const closeButtonRef = useRef<HTMLButtonElement>(null);
 
   const navItems = sections.flatMap((section) => section.items);
-  const activePath = resolveActiveNavPath(location.pathname, navItems);
+  const activePath = resolveActiveNavPath(location.pathname, navItems, location.search);
 
   // Settings sits at the bottom with Help (owner, 7 Dec 2026), not in the main list. Same pages,
   // so it shows for exactly who saw it before (studio admins); its tabs still come from `sections`.

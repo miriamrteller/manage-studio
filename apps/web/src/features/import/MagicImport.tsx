@@ -5,6 +5,7 @@ import { FinanceImport } from '@/features/finance-admin/import/FinanceImport';
 import { ClientImport } from '@/features/students/import/ClientImport';
 import { readSpreadsheet, SpreadsheetError } from '@/features/finance-admin/import/readSpreadsheet';
 import { startUpload, type UploadAttempt } from '@/lib/uploadLog';
+import { ImportStartHere } from './ImportStartHere';
 import { sortTabs, tabsInOrder, type SortedTab, type TabKind } from './sortTabs';
 
 type Stage = { at: 'choose' } | { at: 'tabs' } | { at: 'importing'; index: number } | { at: 'done' };
@@ -64,6 +65,8 @@ export function MagicImport() {
         <p className="text-gray-600">{t('import_page.intro')}</p>
         <p className="text-sm text-gray-600">{t('finance.import.google_sheets_hint')}</p>
       </section>
+
+      <ImportStartHere />
 
       <div className="space-y-2 rounded border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900" role="note">
         <p>{t('clients_import.notice_permission')}</p>
