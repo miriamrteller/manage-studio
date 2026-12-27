@@ -3,7 +3,7 @@ title: "How to send photos to clients without losing quality"
 description: "WhatsApp shrinks photos, and a folder of 400 files confuses people. Four ways to deliver photos, what each does to quality, and a message to copy."
 coverAlt: One large photo frame joined by dotted lines to a phone, a folder and a gallery grid
 author: yoni
-publish: 2026-12-29 08:00
+publish: 2026-12-29 16:00
 related: photography-quote-template, photographer-deposits-and-receipts, from-spreadsheets-to-one-system
 ---
 

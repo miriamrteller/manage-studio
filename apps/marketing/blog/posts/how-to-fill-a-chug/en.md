@@ -3,7 +3,7 @@ title: "How to fill a chug: where new families come from, and what helps them sa
 description: "Half-empty group? Start with the parents you have, make the trial class count, and check whether your chug can be on Google Maps. A plan for four weeks."
 coverAlt: Soft painted row of coat hooks, some with small bags and one still empty, waiting
 author: ruth
-publish: 2026-12-29 12:00
+publish: 2026-12-29 20:00
 related: how-to-start-a-chug, payment-reminder-messages, running-a-ballet-studio-on-opalswift
 ---
 

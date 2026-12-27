@@ -3,7 +3,7 @@ title: "Payment reminders for parents: kind words you can copy"
 description: "Five short messages for the parent who forgot to pay, from the first gentle note to the last. When to send each one, and one line that helps."
 coverAlt: Soft painted envelope with a small sprig of leaves and a round clock beside it
 author: ruth
-publish: 2026-12-28 20:00
+publish: 2026-12-29 12:00
 related: how-to-start-a-chug, how-to-fill-a-chug, nothing-should-block-payment
 ---
 

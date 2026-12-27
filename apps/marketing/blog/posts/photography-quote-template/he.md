@@ -3,7 +3,7 @@ title: "הצעת מחיר לצילום: מה כותבים בה, ונוסח מו�
 description: "שמונה שורות שחייבות להופיע בהצעת מחיר לצילום, נוסח מוכן להעתקה, איך מחשבים את השעות, ומה כותבים כשהלקוח לא עונה."
 coverAlt: דף הצעת מחיר עם שמונה שורות מסודרות, ולידו לוח שנה קטן ומצלמה
 author: yoni
-publish: 2026-12-28 16:00
+publish: 2026-12-29 08:00
 related: photographer-deposits-and-receipts, send-photos-to-clients, nothing-should-block-payment
 ---
 
