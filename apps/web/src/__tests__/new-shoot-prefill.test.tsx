@@ -13,6 +13,7 @@ import { MemoryRouter } from 'react-router-dom';
 const h = vi.hoisted(() => ({ createJob: vi.fn(async (_input: unknown) => 'eng-5'), invoke: vi.fn() }));
 
 vi.mock('@/features/whats-new/useEarlyFeatures', () => ({ useIsReleased: () => () => true }));
+vi.mock('@/lib/devStudioPicker', () => ({ isDevStudioPickerOn: () => true }));
 vi.mock('@/lib/supabase', () => ({ supabase: { functions: { invoke: h.invoke } } }));
 
 vi.mock('@/hooks/useTenant', () => ({

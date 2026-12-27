@@ -8,6 +8,14 @@
 
 import { languageInfo, type Language } from './i18n/languages.js';
 
+/**
+ * Off until Paste a message has been tried with the real AI on dev (coordinator, 27 Dec 2026):
+ * until then the button shows only on the dev website, and the server refuses it on live, so no
+ * real client message goes to the AI before the privacy page says so. The switch-on PR sets this
+ * to true and takes awaitingProof off its release entry.
+ */
+export const PASTE_MESSAGE_ON_LIVE = false;
+
 /** Which window is being filled in. Each one only uses the fields it has. */
 export const MESSAGE_READ_FORMS = ['family', 'adult', 'project'] as const;
 export type MessageReadForm = (typeof MESSAGE_READ_FORMS)[number];

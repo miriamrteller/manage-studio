@@ -9,10 +9,11 @@ import { describe, it, expect, vi, beforeAll } from 'vitest';
 import { render, screen, fireEvent, waitFor } from '@testing-library/react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 
-const { invoke, addChildWithParent, released } = vi.hoisted(() => ({
+const { invoke, addChildWithParent, released, devSite } = vi.hoisted(() => ({
   invoke: vi.fn(),
   addChildWithParent: vi.fn(),
   released: { value: true },
+  devSite: { value: true },
 }));
 
 vi.mock('@/lib/supabase', () => ({ supabase: { functions: { invoke } } }));
@@ -24,6 +25,7 @@ vi.mock('@/hooks/useWorkModes', () => ({ useWorkModes: () => ({ classes: true, a
 vi.mock('@/features/enrolment/onboardingService', () => ({ EnrolmentOnboardingService: { addChildWithParent } }));
 vi.mock('@/features/client-actions/SendLinkDialog', () => ({ SendLinkDialog: () => <div>link dialog</div> }));
 vi.mock('@/features/whats-new/useEarlyFeatures', () => ({ useIsReleased: () => () => released.value }));
+vi.mock('@/lib/devStudioPicker', () => ({ isDevStudioPickerOn: () => devSite.value }));
 
 import { AddClientDialog } from '@/features/client-actions/AddClientDialog';
 
@@ -94,5 +96,12 @@ describe('Paste a message in Add a student', () => {
     wrap(<AddClientDialog onClose={() => {}} />);
     expect(screen.queryByText('paste_message.button')).toBeNull();
     released.value = true;
+  });
+
+  it('shows only on the dev website until it is switched on for live', () => {
+    devSite.value = false;
+    wrap(<AddClientDialog onClose={() => {}} />);
+    expect(screen.queryByText('paste_message.button')).toBeNull();
+    devSite.value = true;
   });
 });

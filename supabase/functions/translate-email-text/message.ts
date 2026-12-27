@@ -6,11 +6,13 @@ import {
   MESSAGE_READ_FORMS,
   MESSAGE_READ_MAX_CHARS,
   MESSAGE_READ_MAX_CHOICES,
+  PASTE_MESSAGE_ON_LIVE,
   messageReadingJsonSchema,
   messageReadingSystemPrompt,
   parseMessageReading,
 } from "../_shared/email-dist/messageReading.js";
 import { studioDate } from "../_shared/email-dist/studioTime.js";
+import { isLiveSupabaseUrl } from "../_shared/email-dist/supabaseProjects.js";
 import { SUPPORTED_LANGUAGES } from "../_shared/email-dist/i18n/languages.js";
 import { dailyLimitReached, type DailyLimit, type ServiceClient, type StudioAdmin } from "./access.ts";
 
@@ -43,6 +45,11 @@ export async function readPastedMessage(
   admin: StudioAdmin,
   input: unknown,
 ): Promise<Response> {
+  // Dev only until it has been tried there: no real client message goes to the AI on live.
+  if (!PASTE_MESSAGE_ON_LIVE && isLiveSupabaseUrl(Deno.env.get("SUPABASE_URL"))) {
+    return jsonResponse({ error: "not_available" }, 403);
+  }
+
   let body: z.infer<typeof requestSchema>;
   try {
     body = requestSchema.parse(input);

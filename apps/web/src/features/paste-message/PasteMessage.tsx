@@ -3,9 +3,11 @@ import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
 import { useIsReleased } from '@/features/whats-new/useEarlyFeatures';
+import { isDevStudioPickerOn } from '@/lib/devStudioPicker';
 import { languageOf } from '@shared/i18n/languages';
 import {
   MESSAGE_READ_MAX_CHARS,
+  PASTE_MESSAGE_ON_LIVE,
   type MessageReadChoice,
   type MessageReadForm,
   type MessageReading,
@@ -35,7 +37,8 @@ export function PasteMessage({
 }) {
   const { t, i18n } = useTranslation();
   const id = useId();
-  const released = useIsReleased()(PASTE_MESSAGE_RELEASE);
+  // Dev website only until it has been tried there (PASTE_MESSAGE_ON_LIVE).
+  const released = useIsReleased()(PASTE_MESSAGE_RELEASE) && (PASTE_MESSAGE_ON_LIVE || isDevStudioPickerOn());
   const [status, setStatus] = useState<Status>('closed');
   const [text, setText] = useState('');
   const [other, setOther] = useState<string | null>(null);

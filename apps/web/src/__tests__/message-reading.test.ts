@@ -11,6 +11,15 @@ import {
   parseMessageReading,
 } from '@shared/messageReading';
 import { RELEASES } from '@shared/releases';
+import { PASTE_MESSAGE_ON_LIVE } from '@shared/messageReading';
+import { isLiveSupabaseUrl, LIVE_SUPABASE_PROJECT_REF } from '@shared/supabaseProjects';
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
+
+/** The CI scripts' own copy of the live project ref (they can't import TypeScript). */
+const PROD_REF = /export const PROD_REF = '([a-z0-9]+)'/.exec(
+  readFileSync(resolve(__dirname, '../../../../scripts/ci/edge-function-limit.mjs'), 'utf8'),
+)?.[1];
 
 const today = '2026-12-27';
 const good = {
@@ -90,5 +99,14 @@ describe('prompt and schema', () => {
 describe('release', () => {
   it('stays on dev and OpalSwift\'s own studio until it has been tried with the real AI', () => {
     expect(RELEASES.find((r) => r.id === 'paste_message')).toMatchObject({ awaitingProof: true });
+    expect(PASTE_MESSAGE_ON_LIVE).toBe(false);
+  });
+
+  it('tells the live project from dev (unknown counts as live), with the same ref as the CI scripts', () => {
+    expect(LIVE_SUPABASE_PROJECT_REF).toBe(PROD_REF);
+    expect(isLiveSupabaseUrl(`https://${PROD_REF}.supabase.co`)).toBe(true);
+    expect(isLiveSupabaseUrl('https://acmujrhavgbamdilzuew.supabase.co')).toBe(false);
+    expect(isLiveSupabaseUrl(undefined)).toBe(true);
+    expect(isLiveSupabaseUrl('not a url')).toBe(true);
   });
 });

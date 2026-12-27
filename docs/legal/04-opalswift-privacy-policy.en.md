@@ -30,7 +30,7 @@ We do **not** use advertising or analytics trackers, and we do not sell personal
 
 ## 2. Who we share it with
 
-Only service providers who help us run the platform: Supabase (database and sign-in; EU, Frankfurt), Cloudflare (hosting, email, encrypted backups), Resend (sending email, including contact-form enquiries), GitHub (backup job and code), and if you use them, Twilio (SMS/WhatsApp) and Google (calendar); Anthropic (AI, USA), which receives only what a studio admin sends to an AI helper, such as a question, a receipt photo or a pasted client message; and Sentry (error monitoring, EU region, configured to exclude IP addresses and personal details). A problem report sent to Sentry includes a screenshot only if a studio admin chooses to attach one; the admin can black out details first, or send a snapshot with all text and images hidden. A screenshot may still show personal data visible on that screen. Some are US companies and may access data from outside Israel; we rely on transfers allowed by Israeli regulations (EU adequacy / Convention 108 countries, and the providers' written undertakings). We also disclose information if the law requires it.
+Only service providers who help us run the platform: Supabase (database and sign-in; EU, Frankfurt), Cloudflare (hosting, email, encrypted backups), Resend (sending email, including contact-form enquiries), GitHub (backup job and code), and if you use them, Twilio (SMS/WhatsApp) and Google (calendar); and Sentry (error monitoring, EU region, configured to exclude IP addresses and personal details). A problem report sent to Sentry includes a screenshot only if a studio admin chooses to attach one; the admin can black out details first, or send a snapshot with all text and images hidden. A screenshot may still show personal data visible on that screen. Some are US companies and may access data from outside Israel; we rely on transfers allowed by Israeli regulations (EU adequacy / Convention 108 countries, and the providers' written undertakings). We also disclose information if the law requires it.
 
 ## 2a. Google Calendar (only if you connect it)
 
@@ -72,7 +72,6 @@ We will post updates here and email account owners about significant changes.
 ### Awaiting lawyer review (see [AWAITING-LAWYER-REVIEW](AWAITING-LAWYER-REVIEW.md))
 - [[LAWYER: confirm]] OpalSwift is now a registered business (owner, 21 Dec 2026), so "not yet registered" was replaced. The registered business name and number are still to be added once the owner says how they are shown.
 - [[LAWYER: confirm]] §1, the contact-form enquiries row (purpose; kept in OpalSwift's own customer list).
-- [[LAWYER: confirm]] §2, Anthropic (AI) added as a provider, including client messages a studio admin pastes to fill in a form (item L7).
 - [[LAWYER: confirm]] §2, Resend added as a provider, and the Sentry screenshot sentence (matches the DPA).
 - [[LAWYER: confirm]] §2a, Google Calendar: what Google data is used, kept and deleted, and the Limited Use statement.
 - [[LAWYER: confirm]] §2a, Google Calendar: events are now added for every booking that takes a time, paid or not (marked "not paid yet" until paid), not only paid ones.

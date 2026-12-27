@@ -122,7 +122,8 @@ export const RELEASES = [
     // Paste a message (owner, 23 Dec 2026, yes 27 Dec): the AI fills in Add a student, a new
     // client in Enrol and New project from a pasted WhatsApp message or email. Nothing studios rely
     // on changes: it is a new button, and Save works as before. Waits to be tried with the real AI
-    // on dev (Hebrew and English, short and messy messages) before studios get it.
+    // on dev (Hebrew and English, short and messy messages) before studios get it. Dev website
+    // only, not HQ, until then: PASTE_MESSAGE_ON_LIVE in messageReading.ts.
     { id: 'paste_message', liveOn: '2026-12-27', awaitingProof: true },
 ];
 /** OpalSwift's own studio always gets new features early (owner, 16 Dec 2026). */
