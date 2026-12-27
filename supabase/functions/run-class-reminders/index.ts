@@ -51,6 +51,7 @@ import { classEmailGoesToPupil } from "../_shared/person-reminders.ts";
 import { languageOf, pickText, type Language } from "../_shared/email-dist/i18n/languages.js";
 import { classEmailsNotSentText } from "../_shared/class-emails-not-sent.ts";
 import { ownWordsFor } from "../_shared/email-dist/emailTexts.js";
+import { RUNNING_CLASS_STATUSES } from "../_shared/email-dist/enrolmentStatuses.js";
 
 const MORNING = "class_reminder_morning";
 const NO_CLASS = "class_no_class_notice";
@@ -133,7 +134,8 @@ async function runTenant(
     .from("offerings")
     .select("id, name, day_of_week, start_time, end_time, location, seasons(start_date, end_date)")
     .eq("tenant_id", tenant.id)
-    .eq("status", "active");
+    // A full class still runs: its families get their reminders too (bug, 27 Dec 2026).
+    .in("status", [...RUNNING_CLASS_STATUSES]);
   if (offeringError) throw offeringError;
   const offerings: ReminderOffering[] = ((offeringRows ?? []) as Array<Record<string, unknown>>).map((o) => {
     const season = (Array.isArray(o.seasons) ? o.seasons[0] : o.seasons) as
