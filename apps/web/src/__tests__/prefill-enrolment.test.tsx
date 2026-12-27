@@ -147,7 +147,7 @@ describe('row 4: first-time parent profile', () => {
 
   it('starts from the signed-in parent\'s name and stored phone, and both stay editable', async () => {
     renderPanel();
-    const name = screen.getByLabelText('Full Name');
+    const name = screen.getByLabelText('Full name');
     const phone = screen.getByLabelText('Phone');
     await waitFor(() => expect(name).toHaveValue('Dana Thornby'));
     await waitFor(() => expect(phone).toHaveValue('052-765-4321'));
@@ -167,14 +167,14 @@ describe('row 4: first-time parent profile', () => {
     answer({ data: { phone: '052-765-4321' }, error: null });
     await waitFor(() => expect(h.rpc).toHaveBeenCalled());
     await new Promise((r) => setTimeout(r, 0));
-    expect(screen.getByLabelText('Full Name')).toHaveValue('Family Name On File');
+    expect(screen.getByLabelText('Full name')).toHaveValue('Family Name On File');
     expect(phone).toHaveValue('054-111-2222');
   });
 
   it('with no stored phone the phone stays empty and nothing blocks the form', async () => {
     h.rpc.mockResolvedValue({ data: null, error: null });
     renderPanel();
-    await waitFor(() => expect(screen.getByLabelText('Full Name')).toHaveValue('Dana Thornby'));
+    await waitFor(() => expect(screen.getByLabelText('Full name')).toHaveValue('Dana Thornby'));
     expect(screen.getByLabelText('Phone')).toHaveValue('');
     expect(screen.getByRole('button', { name: i18n.t('pages.enrolment.guardian_setup_submit') })).toBeEnabled();
   });
@@ -212,7 +212,7 @@ describe('row 5: signed-in parent with no family goes to the new-family form', (
     expect(name).toHaveValue('Dana Thornby');
     expect(email).toHaveValue('dana@example.com');
     expect(phone).toHaveValue('052-765-4321');
-    expect(name).toHaveAccessibleName('Full Name');
+    expect(name).toHaveAccessibleName('Full name');
     fireEvent.change(email, { target: { value: 'other@example.com' } });
     expect(email).toHaveValue('other@example.com');
   });

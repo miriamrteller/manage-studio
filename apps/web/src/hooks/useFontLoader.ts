@@ -11,6 +11,12 @@ export type FontPair = {
   he: string;
   /** Optional heading font (h1–h4, .text-display/.text-h*); the body font when left out. */
   heading?: { en: string; he: string };
+  /**
+   * A serif-throughout pair's clean body font for the studio's own work pages (tables, forms,
+   * buttons), where small serif text is hard to read (owner, 26 Dec 2026). Headings keep the
+   * pair's serif, and the studio's public pages keep the pair as chosen.
+   */
+  workspaceBody?: { en: string; he: string };
   /** The heading font only ships one weight: don't fake a bold. */
   headingSingleWeight?: boolean;
 };
@@ -37,8 +43,14 @@ export const FONT_PAIRS: Record<FontPairId, FontPair> = {
     he: 'Assistant',
     heading: { en: 'Frank Ruhl Libre', he: 'Frank Ruhl Libre' },
   },
-  // Serif throughout.
-  elegant: { id: 'elegant', name: 'Elegant', en: 'Crimson Text', he: 'Frank Ruhl Libre' },
+  // Serif throughout; the studio's work pages use Classic's clean body under the serif headings.
+  elegant: {
+    id: 'elegant',
+    name: 'Elegant',
+    en: 'Crimson Text',
+    he: 'Frank Ruhl Libre',
+    workspaceBody: { en: 'Source Sans 3', he: 'Assistant' },
+  },
   // Rounded, friendly headings.
   soft: {
     id: 'soft',
@@ -105,6 +117,10 @@ export function injectFontPair(pairId: string | null | undefined): void {
   root.style.setProperty('--font-heading-en', `'${heading.en}', ${LATIN_FALLBACKS}`);
   root.style.setProperty('--font-heading-he', `'${heading.he}', ${HEBREW_FALLBACKS}`);
   root.style.setProperty('--font-heading-synthesis', pair.headingSingleWeight ? 'none' : 'weight style');
+  // The studio's work pages (html[data-studio-workspace], index.css).
+  const work = pair.workspaceBody ?? { en: pair.en, he: pair.he };
+  root.style.setProperty('--font-workspace-en', `'${work.en}', ${LATIN_FALLBACKS}`);
+  root.style.setProperty('--font-workspace-he', `'${work.he}', ${HEBREW_FALLBACKS}`);
 }
 
 export function useFontLoader(): void {
