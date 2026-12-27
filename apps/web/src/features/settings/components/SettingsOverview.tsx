@@ -2,7 +2,7 @@ import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { useVisibleNav } from '@/components/Navigation/useVisibleNav';
-import { navHintKey, SETTINGS_GROUPS, SETTINGS_PATH, WAIVERS_PATH } from '@/components/Navigation/navigationConfig';
+import { navHintKey, SETTINGS_GROUPS, SETTINGS_PATH, settingsTabPath } from '@/components/Navigation/navigationConfig';
 
 /**
  * "All settings" (owner, 26 Dec 2026): where Settings opens. Every Settings tab in four groups,
@@ -13,7 +13,7 @@ export function SettingsOverview() {
   const { t, i18n } = useTranslation();
   const { sections, navLabel, vertical } = useVisibleNav();
   const tabs = sections.flatMap((section) => section.items).filter((item) => item.area === 'settings');
-  const pathFor = (id: string) => (id === 'waivers' ? WAIVERS_PATH : `${SETTINGS_PATH}?tab=${id}`);
+  const pathFor = settingsTabPath;
   const Arrow = i18n.dir() === 'rtl' ? ChevronLeft : ChevronRight;
   // Any other Settings page (the payment provider set-up pages) goes under Getting paid, so
   // nothing in Settings is left off this page.

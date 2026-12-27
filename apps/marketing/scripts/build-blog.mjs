@@ -163,7 +163,7 @@ export function validate(post) {
   if (!author) at(`author "${he.meta.author}" is not in blog/authors.mjs`);
   try {
     israelTime(he.meta.publish);
-    if (author?.slot && he.meta.publish.slice(11) !== author.slot) at(`${he.meta.author} publishes at ${author.slot} Israel time, not ${he.meta.publish.slice(11)}`);
+    if (author?.slots && !author.slots.includes(he.meta.publish.slice(11))) at(`${he.meta.author} publishes at ${author.slots.join(", ")} Israel time, not ${he.meta.publish.slice(11)}`);
   } catch (e) { at(e.message); }
   if (he.meta.updated !== en.meta.updated) at("updated must be the same in he.md and en.md");
   if (he.meta.updated) {

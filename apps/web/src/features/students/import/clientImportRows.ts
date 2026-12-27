@@ -2,8 +2,12 @@ import type { Cell } from '@/features/finance-admin/import/readSpreadsheet';
 import { cellText, normalise, parseDate } from '@/features/finance-admin/import/importRows';
 import type { LeadChannel } from '@shared/leadChannels';
 import { cleanSourceName, SENT_BY_NAME_MAX } from '@shared/clientSources';
+import { OWN_LABEL_MAX, OWN_VALUE_MAX } from '@shared/ownColumns';
 
-/** Where a sheet column goes on the client import. 'skip' leaves it out. */
+/**
+ * Where a sheet column goes on the client import. 'skip' leaves it out. 'own' keeps it under the
+ * sheet's own column name (the studio's own columns, owner 24 Dec 2026).
+ */
 export type ClientFieldKey =
   | 'name'
   | 'first_name'
@@ -17,19 +21,28 @@ export type ClientFieldKey =
   | 'shoot_gallery'
   | 'came_from'
   | 'referred_by'
+  | 'own'
   | 'skip';
 
 /**
  * Fields a column can go to, in the order the screen lists them. Student fields only at family
  * studios; past shoot fields only with Projects; the SmugMug gallery also needs the photo shop.
- * "Came from" and "Who sent them" (owner, 24 Dec 2026) for every studio once released.
+ * "Came from" and "Who sent them" (owner, 24 Dec 2026) for every studio once released, and
+ * "Keep as <the column's name>" once own columns are released.
  */
-export function clientFieldKeys(families: boolean, projects = false, galleries = false, cameFrom = false): ClientFieldKey[] {
+export function clientFieldKeys(
+  families: boolean,
+  projects = false,
+  galleries = false,
+  cameFrom = false,
+  own = false,
+): ClientFieldKey[] {
   const keys: ClientFieldKey[] = ['name', 'first_name', 'last_name', 'email', 'phone'];
   if (families) keys.push('student_name', 'student_dob');
   if (projects) keys.push('shoot_name', 'shoot_date');
   if (projects && galleries) keys.push('shoot_gallery');
   if (cameFrom) keys.push('came_from', 'referred_by');
+  if (own) keys.push('own');
   keys.push('skip');
   return keys;
 }
@@ -70,8 +83,16 @@ export interface ImportClient {
   came_from_channel?: LeadChannel;
   /** Who sent them, as written: the database links it to a client with exactly that name. */
   referred_by?: string;
+  /** The studio's own columns: the sheet's column name and this client's value. */
+  own?: OwnValue[];
   person_id?: string;
   rowNumbers: number[];
+}
+
+/** One of the studio's own columns on a client: the sheet's column name and the value. */
+export interface OwnValue {
+  label: string;
+  value: string;
 }
 
 export type ClientProblemCode = 'no_name' | 'bad_email' | 'repeat' | 'bad_dob' | 'bad_shoot_date';
@@ -125,23 +146,30 @@ const SINGLE_USE = new Set<ClientFieldKey>([
   'referred_by',
 ]);
 
+/**
+ * The prefilled match for one column. A column OpalSwift has no place for (an unknown header, or
+ * one for a field this studio doesn't use) is kept under its own name when `own` is on, so the
+ * studio's whole sheet comes over (owner, 24 Dec 2026); before that it is left out.
+ */
 export function guessClientField(
   header: string,
   families: boolean,
   projects = false,
   galleries = false,
   cameFrom = false,
+  own = false,
 ): ClientFieldKey {
+  const noPlace: ClientFieldKey = own && header.trim() ? 'own' : 'skip';
   const h = normalise(header);
   for (const [field, re] of HEADER_RULES) {
     if (!re.test(h)) continue;
     if (!cameFrom && (field === 'came_from' || field === 'referred_by')) continue;
-    if (!families && (field === 'student_name' || field === 'student_dob')) return 'skip';
-    if (!projects && (field === 'shoot_name' || field === 'shoot_date' || field === 'shoot_gallery')) return 'skip';
-    if (!galleries && field === 'shoot_gallery') return 'skip';
+    if (!families && (field === 'student_name' || field === 'student_dob')) return noPlace;
+    if (!projects && (field === 'shoot_name' || field === 'shoot_date' || field === 'shoot_gallery')) return noPlace;
+    if (!galleries && field === 'shoot_gallery') return noPlace;
     return field;
   }
-  return 'skip';
+  return noPlace;
 }
 
 /** Prefilled column matches: each field goes to the first column that fits. */
@@ -151,12 +179,14 @@ export function guessClientColumns(
   projects = false,
   galleries = false,
   cameFrom = false,
+  own = false,
 ): ClientColumn[] {
   const used = new Set<ClientFieldKey>();
   return headers.map((header, index) => {
-    let field = guessClientField(header, families, projects, galleries, cameFrom);
+    let field = guessClientField(header, families, projects, galleries, cameFrom, own);
     if (SINGLE_USE.has(field)) {
-      if (used.has(field)) field = 'skip';
+      // A second email or phone column: kept as the studio's own, never lost.
+      if (used.has(field)) field = own && header.trim() ? 'own' : 'skip';
       else used.add(field);
     }
     return { index, header, field };
@@ -229,6 +259,7 @@ export function buildClients(rows: Cell[][], headerRow: number, opts: BuildClien
   const cGallery = opts.projects ? col('shoot_gallery') : undefined;
   const cCameFrom = col('came_from');
   const cReferredBy = col('referred_by');
+  const ownColumns = opts.columns.filter((c) => c.field === 'own' && c.header.trim());
   const today = opts.today ?? localToday();
   const text = (row: Cell[], c: number | undefined) => (c === undefined ? '' : cellText(row[c]));
 
@@ -292,6 +323,7 @@ export function buildClients(rows: Cell[][], headerRow: number, opts: BuildClien
     // Where they came from and who sent them: never a reason to leave a row out.
     const cameFrom = cleanSourceName(text(row, cCameFrom));
     const referredBy = cleanSourceName(text(row, cReferredBy), SENT_BY_NAME_MAX);
+    const own = ownValues(row, ownColumns);
 
     const key = email ? `e:${email}` : phoneKey(phone) ? `p:${phoneKey(phone)}` : `n:${normalise(name)}`;
     const earlier = byKey.get(key);
@@ -299,6 +331,10 @@ export function buildClients(rows: Cell[][], headerRow: number, opts: BuildClien
       // The person's first row with an answer gives it.
       if (cameFrom && !earlier.came_from && !earlier.came_from_channel) setCameFrom(earlier, cameFrom, opts.channelFor);
       if (referredBy && !earlier.referred_by) earlier.referred_by = referredBy;
+      // Own columns too: the first row with a value gives it.
+      for (const item of own) {
+        if (!(earlier.own ?? []).some((o) => o.label === item.label)) earlier.own = [...(earlier.own ?? []), item];
+      }
       // The same person on another row: add their student or their other shoot.
       // Anything else is a repeat.
       let added = false;
@@ -333,11 +369,23 @@ export function buildClients(rows: Cell[][], headerRow: number, opts: BuildClien
     }
     if (cameFrom) setCameFrom(client, cameFrom, opts.channelFor);
     if (referredBy) client.referred_by = referredBy;
+    if (own.length) client.own = own;
     byKey.set(key, client);
     clients.push(client);
   });
 
   return { clients, students, shoots, problems, leftOut };
+}
+
+/** The row's values in the studio's own columns (empty cells left out). */
+function ownValues(row: Cell[], columns: readonly ClientColumn[]): OwnValue[] {
+  const out: OwnValue[] = [];
+  for (const c of columns) {
+    const value = cellText(row[c.index]).slice(0, OWN_VALUE_MAX);
+    const label = c.header.trim().replace(/\s+/g, ' ').slice(0, OWN_LABEL_MAX);
+    if (value && label && !out.some((o) => o.label === label)) out.push({ label, value });
+  }
+  return out;
 }
 
 function setCameFrom(client: ImportClient, name: string, channelFor?: (name: string) => LeadChannel | null) {
