@@ -272,8 +272,12 @@ BEGIN
   ASSERT (j->>'ok')::boolean AND NOT (j->>'converted_lead')::boolean, format('accepted existing: %s', j);
   ASSERT jsonb_array_length(j->'payment_requests') = 1, 'balance only';
   ASSERT (j->'payment_requests'->0->>'amount_minor')::int = 10000, 'balance amount';
-  -- No shoot date anywhere → balance due today, never in the past
-  ASSERT (j->'payment_requests'->0->>'due_date')::date = (now() AT TIME ZONE 'Asia/Jerusalem')::date, 'due today';
+  -- Bug "quote balance with no project date got an overdue reminder" (27 Dec 2026):
+  -- no shoot date anywhere → the balance has no due date, so no reminder calls it overdue.
+  ASSERT j->'payment_requests'->0->'due_date' = 'null'::jsonb, format('undated balance: %s', j);
+  ASSERT j->'balance_due_date' = 'null'::jsonb, 'no balance due date in the result';
+  ASSERT (SELECT due_date FROM job_payment_requests
+          WHERE id = (j->'payment_request_ids'->>0)::uuid) IS NULL, 'stored without a due date';
   ASSERT (SELECT count(*) FROM job_details WHERE lead_id = '00000000-0000-0000-0000-0000000001e1') = 1, 'no new conversion';
   ASSERT (SELECT count(*) FROM engagements) = 1, 'no new engagement';
 END $$;
