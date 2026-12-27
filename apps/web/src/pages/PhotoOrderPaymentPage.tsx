@@ -13,6 +13,7 @@ import { CLIENT_PORTAL_PATH } from '@shared/appPaths';
 
 import { queryKeys } from '@/lib/queryKeys';
 import { PaidDirectDone, type PaidDirectState } from '@/features/pay-direct/PaidDirectDone';
+import { PayPalPayButton } from '@/features/pay-direct/PayPalPayButton';
 /**
  * The payment page of one photo order (owner, 22 Nov 2026): after sending the order from the
  * gallery, the client picks one of the ways the studio switched on (Bit, bank transfer, cash,
@@ -198,8 +199,9 @@ export default function PhotoOrderPaymentPage() {
             <div className="space-y-1 rounded-md border border-gray-200 bg-white p-3 text-sm text-gray-800">
               <p className="font-medium">{t('pages.client_portal.photo_shop.payment_amount', { price: money })}</p>
               {way === 'bit' && details && <p>{t('pages.client_portal.photo_shop.bit_to', { phone: details })}</p>}
+              {way === 'paypal' && details && <PayPalPayButton name={details} amountMinor={o.total_minor} currency={o.currency} />}
               {way === 'bank' && <p>{t('pages.client_portal.photo_shop.bank_to')}</p>}
-              {way !== 'bit' && details && <p className="whitespace-pre-line">{details}</p>}
+              {way !== 'bit' && way !== 'paypal' && details && <p className="whitespace-pre-line">{details}</p>}
             </div>
           )}
 
