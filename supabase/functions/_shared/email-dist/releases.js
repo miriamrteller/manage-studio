@@ -122,6 +122,10 @@ export const RELEASES = [
     // Ask OpalSwift about your studio, step 2 (owner yes, 24 Dec 2026): classes, bookings and
     // projects ("Who's in Tuesday ballet?", "Who's booked tomorrow?"). Only where the switch is on.
     { id: 'ask_about_classes_bookings', liveOn: '2026-12-28' },
+    // PayPal (owner yes, 24 Dec 2026): the studio's own PayPal.Me link as one more way to pay it
+    // directly, opened with the amount filled in, then a screenshot, as for Bit. Nothing studios
+    // rely on changes: it starts off for everyone.
+    { id: 'paypal', liveOn: '2026-12-27' },
     // Your own columns (owner, 24 Dec 2026, Magic import plan): a client sheet's columns OpalSwift
     // doesn't know are kept under the studio's own names and shown on the client's page. Nothing
     // studios rely on changes: "Leave out" still leaves a column out.
