@@ -1,4 +1,5 @@
 import { useId, useState } from 'react';
+import { PayPalReferenceField } from '@/features/finance/components/PayPalReferenceField';
 import { useTranslation } from 'react-i18next';
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { formatCurrency, formatDate } from '@shared/format';
@@ -141,6 +142,7 @@ function SellCardForm({ personId, onDone }: { personId: string; onDone: () => vo
   const [typeChoice, setTypeChoice] = useState<string | null>(null);
   const [amountText, setAmountText] = useState<string | null>(null);
   const [methodChoice, setMethodChoice] = useState<ManualPaymentMethod | null>(null);
+  const [reference, setReference] = useState('');
   const [sendConfirmation, setSendConfirmation] = useState(true);
   const [pendingPaymentId, setPendingPaymentId] = useState<string | null>(null);
   const [message, setMessage] = useState<string | null>(null);
@@ -164,6 +166,7 @@ function SellCardForm({ personId, onDone }: { personId: string; onDone: () => vo
         personId,
         amountMinor: amountMinor ?? 0,
         method,
+        reference,
         sendConfirmation,
         note: t('class_cards.person.payment_note', { name: type!.name }),
         paymentId: pendingPaymentId,
@@ -238,8 +241,12 @@ function SellCardForm({ personId, onDone }: { personId: string; onDone: () => vo
             <option value="cash">{t('finance.record_payment.cash')}</option>
             <option value="bank_transfer">{t('finance.record_payment.bank')}</option>
             {methods.includes('bit') && <option value="bit">{t('payment_methods.bit')}</option>}
+            {methods.includes('paypal') && <option value="paypal">{t('payment_methods.paypal')}</option>}
           </select>
         </label>
+      )}
+      {amountMinor !== 0 && method === 'paypal' && pendingPaymentId == null && (
+        <PayPalReferenceField value={reference} onChange={setReference} />
       )}
 
       {amountMinor !== 0 && <NoDocumentConfirmationOption checked={sendConfirmation} onChange={setSendConfirmation} />}

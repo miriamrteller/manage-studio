@@ -22,12 +22,15 @@ export function invoicingReceiptsRecordedPayments(invoicingProvider: string | nu
  * Pure (owner decision 2026-11-04): Bit / PayBox is offered where the studio's invoicing can
  * issue its receipt (or the studio issues no documents). Where it can't (Grow, iCount,
  * Invoice4U) it is hidden unless the studio switched it on in Settings, issuing the receipt
- * itself. Cash and bank transfer are always offered.
+ * itself. Cash and bank transfer are always offered. PayPal (27 Dec 2026) only where the studio
+ * has PayPal switched on in Settings › Online payments.
  */
 export function manualPaymentMethodsFor(input: {
   invoicingProvider: string | null | undefined;
   acceptUnreceiptedBit: boolean;
+  /** The studio takes PayPal (tenant_pay_ways.accepts_paypal). */
+  paypalOn?: boolean;
 }): ManualPaymentMethod[] {
   const bit = invoicingReceiptsRecordedPayments(input.invoicingProvider) || input.acceptUnreceiptedBit;
-  return MANUAL_PAYMENT_METHODS.filter((m) => m !== 'bit' || bit);
+  return MANUAL_PAYMENT_METHODS.filter((m) => (m !== 'bit' || bit) && (m !== 'paypal' || input.paypalOn === true));
 }

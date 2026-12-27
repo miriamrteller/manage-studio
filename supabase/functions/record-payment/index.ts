@@ -3,7 +3,7 @@ import { handleOptions, jsonResponse, internalError } from "../_shared/edge-runt
 import { createServiceClient, requireAuthUser } from "../_shared/edge-runtime/supabase.ts";
 import { resolveOfferingPrice } from "../_shared/email-dist/pricing.js";
 import { dueMonth, enrolmentFirstPayment, firstPaymentPeriod } from "../_shared/email-dist/classCharge.js";
-import { MANUAL_PAYMENT_METHODS } from "../_shared/email-dist/paymentMethods.js";
+import { MANUAL_PAYMENT_METHODS, payerReferenceFor } from "../_shared/email-dist/paymentMethods.js";
 import { finalisePayment } from "../_shared/payments/finalise-payment.ts";
 import { recordManualRenewal } from "../_shared/payments/record-manual-renewal.ts";
 import { withMonitoring } from "../_shared/monitoring.ts";
@@ -21,6 +21,8 @@ const RecordPaymentBodySchema = z.object({
   method: z.enum(MANUAL_PAYMENT_METHODS),
   amount_minor: z.number().int().positive().optional(),
   note: z.string().max(500).optional(),
+  /** PayPal only: the reference the studio typed (optional; kept on the payment). */
+  reference: z.string().max(200).optional(),
   /** Email the payer a "not a tax document" confirmation (invoicing "none" only). Default on. */
   send_confirmation: z.boolean().optional(),
   /** YYYY-MM-DD the money was received; defaults to today. */
@@ -149,6 +151,7 @@ Deno.serve(withMonitoring("record-payment", async (req) => {
           provider: "manual",
           provider_payment_ref: `manual_part_${engagement.id}_${body.period}_${Date.now()}`,
           payment_method: body.method,
+          payer_reference: payerReferenceFor(body.method, body.reference),
           pretax_amount_minor: 0,
           vat_rate: 0,
           vat_amount_minor: 0,
@@ -198,6 +201,7 @@ Deno.serve(withMonitoring("record-payment", async (req) => {
         billing_account_id: engagement.billing_account_id as string | null,
       },
       method: body.method,
+      reference: body.reference,
       amountMinor: body.amount_minor,
       note: body.note,
       paidAt: paid.paidAt,
@@ -297,6 +301,7 @@ Deno.serve(withMonitoring("record-payment", async (req) => {
       provider: "manual",
       provider_payment_ref: manualRef,
       payment_method: body.method,
+      payer_reference: payerReferenceFor(body.method, body.reference),
       pretax_amount_minor: 0,
       vat_rate: 0,
       vat_amount_minor: 0,

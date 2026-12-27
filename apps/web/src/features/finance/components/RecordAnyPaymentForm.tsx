@@ -1,4 +1,6 @@
 import { useId, useState } from 'react';
+import { PayPalReferenceField } from './PayPalReferenceField';
+import { referenceBody } from '../lib/payerReference';
 import { useTranslation } from 'react-i18next';
 import { useMutation } from '@tanstack/react-query';
 import { Button } from '@/components/ui/button';
@@ -42,6 +44,8 @@ export function recordPaymentRequest(input: {
   amountMinor: number;
   method: ManualPaymentMethod;
   note: string;
+  /** PayPal only: the reference the studio typed (optional). */
+  reference?: string;
   paidOn: string;
   today: string;
   sendConfirmation: boolean;
@@ -49,6 +53,7 @@ export function recordPaymentRequest(input: {
   const shared: Record<string, unknown> = {
     method: input.method,
     ...(input.note.trim() ? { note: input.note.trim() } : {}),
+    ...referenceBody(input.method, input.reference ?? ''),
     ...(input.paidOn && input.paidOn !== input.today ? { paid_on: input.paidOn } : {}),
     // Only an untick is sent: the server's default is to confirm.
     ...(input.sendConfirmation ? {} : { send_confirmation: false }),
@@ -145,6 +150,7 @@ export function RecordAnyPaymentForm({
   const [methodChoice, setMethodChoice] = useState<ManualPaymentMethod | null>(prefill?.method ?? null);
   const [paidOn, setPaidOn] = useState(prefill?.paidOn && prefill.paidOn <= today ? prefill.paidOn : today);
   const [note, setNote] = useState(prefill?.note ?? '');
+  const [reference, setReference] = useState('');
   const [sendConfirmation, setSendConfirmation] = useState(true);
   const [message, setMessage] = useState<{ kind: 'ok' | 'error'; text: string } | null>(null);
 
@@ -216,6 +222,7 @@ export function RecordAnyPaymentForm({
         amountMinor,
         method,
         note,
+        reference,
         paidOn,
         today,
         sendConfirmation,
@@ -389,8 +396,10 @@ export function RecordAnyPaymentForm({
           <option value="cash">{t('finance.record_payment.cash')}</option>
           <option value="bank_transfer">{t('finance.record_payment.bank')}</option>
           {methods.includes('bit') && <option value="bit">{t('payment_methods.bit')}</option>}
+          {methods.includes('paypal') && <option value="paypal">{t('payment_methods.paypal')}</option>}
         </select>
       </label>
+      {method === 'paypal' && <PayPalReferenceField value={reference} onChange={setReference} />}
 
       <label className="block text-sm">
         {t('finance.record_payment.any.date')}

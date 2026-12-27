@@ -527,7 +527,6 @@ export const APP_PAGES: Record<string, AppPage> = {
      "050-000-0000",
      "Add your Bit number so clients can see Bit.",
      "Filled in from your business phone. Change it if your Bit number is different.",
-     "PayPal",
      "Clients open your PayPal link with the amount already filled in, pay, then send you a screenshot.",
      "Your PayPal.Me link",
      "paypal.me/yourname",
@@ -568,7 +567,6 @@ export const APP_PAGES: Record<string, AppPage> = {
      "050-000-0000",
      "צריך להוסיף מספר ביט כדי שהלקוחות יראו את ביט.",
      "מולא מטלפון העסק. אפשר לשנות אם מספר הביט שונה.",
-     "PayPal",
      "הלקוחות פותחים את קישור ה-PayPal שלך עם הסכום כבר ממולא, משלמים ושולחים לך צילום מסך.",
      "קישור ה-PayPal.Me שלך",
      "paypal.me/yourname",
@@ -842,6 +840,16 @@ export const APP_PAGES: Record<string, AppPage> = {
      "לא הצלחנו לכתוב את ה… כרגע, אז נשאר הטקסט הקודם. אפשר לשנות אותו בעצמכם.",
      "חזרה לטקסט הרגיל שלנו",
      "נשמר כשלוחצים על שליחה, ומשמש בכל פעם ששולחים את האימייל הזה."
+    ]
+   },
+   {
+    "part": "Pay pal reference field",
+    "shared": true,
+    "en": [
+     "The transaction ID from PayPal, if you have it. It goes on the receipt."
+    ],
+    "he": [
+     "מספר העסקה מ-PayPal, אם יש לכם. הוא יופיע בקבלה."
     ]
    },
    {
@@ -1802,6 +1810,16 @@ export const APP_PAGES: Record<string, AppPage> = {
     ]
    },
    {
+    "part": "Pay pal reference field",
+    "shared": true,
+    "en": [
+     "The transaction ID from PayPal, if you have it. It goes on the receipt."
+    ],
+    "he": [
+     "מספר העסקה מ-PayPal, אם יש לכם. הוא יופיע בקבלה."
+    ]
+   },
+   {
     "part": "No document confirmation option",
     "shared": true,
     "en": [
@@ -2426,6 +2444,16 @@ export const APP_PAGES: Record<string, AppPage> = {
      "להציג בעמוד ההזמנות",
      "שמירת השירות"
     ]
+   },
+   {
+    "part": "Pay pal reference field",
+    "shared": true,
+    "en": [
+     "The transaction ID from PayPal, if you have it. It goes on the receipt."
+    ],
+    "he": [
+     "מספר העסקה מ-PayPal, אם יש לכם. הוא יופיע בקבלה."
+    ]
    }
   ]
  },
@@ -2806,6 +2834,16 @@ export const APP_PAGES: Record<string, AppPage> = {
      "שילם/ה במזומן",
      "המשרד יראה את זה ויסמן את התשלום. עד אז זה לא נחשב כשולם."
     ]
+   },
+   {
+    "part": "Pay pal reference field",
+    "shared": true,
+    "en": [
+     "The transaction ID from PayPal, if you have it. It goes on the receipt."
+    ],
+    "he": [
+     "מספר העסקה מ-PayPal, אם יש לכם. הוא יופיע בקבלה."
+    ]
    }
   ]
  },
@@ -2884,6 +2922,16 @@ export const APP_PAGES: Record<string, AppPage> = {
      "השיעורים שאפשר להשתמש בהם בכרטיסייה",
      "קודם מוסיפים שיעור, ואז בוחרים אותו כאן.",
      "שמירת הכרטיסייה"
+    ]
+   },
+   {
+    "part": "Pay pal reference field",
+    "shared": true,
+    "en": [
+     "The transaction ID from PayPal, if you have it. It goes on the receipt."
+    ],
+    "he": [
+     "מספר העסקה מ-PayPal, אם יש לכם. הוא יופיע בקבלה."
     ]
    }
   ]
@@ -4190,6 +4238,16 @@ export const APP_PAGES: Record<string, AppPage> = {
     ]
    },
    {
+    "part": "Pay pal reference field",
+    "shared": true,
+    "en": [
+     "The transaction ID from PayPal, if you have it. It goes on the receipt."
+    ],
+    "he": [
+     "מספר העסקה מ-PayPal, אם יש לכם. הוא יופיע בקבלה."
+    ]
+   },
+   {
     "part": "No document confirmation option",
     "shared": true,
     "en": [
@@ -4606,6 +4664,16 @@ export const APP_PAGES: Record<string, AppPage> = {
     ],
     "he": [
      "שפת הקובץ"
+    ]
+   },
+   {
+    "part": "Pay pal reference field",
+    "shared": true,
+    "en": [
+     "The transaction ID from PayPal, if you have it. It goes on the receipt."
+    ],
+    "he": [
+     "מספר העסקה מ-PayPal, אם יש לכם. הוא יופיע בקבלה."
     ]
    },
    {
@@ -5355,6 +5423,16 @@ export const APP_PAGES: Record<string, AppPage> = {
      "לא הצלחנו לכתוב את ה… כרגע, אז נשאר הטקסט הקודם. אפשר לשנות אותו בעצמכם.",
      "חזרה לטקסט הרגיל שלנו",
      "נשמר כשלוחצים על שליחה, ומשמש בכל פעם ששולחים את האימייל הזה."
+    ]
+   },
+   {
+    "part": "Pay pal reference field",
+    "shared": true,
+    "en": [
+     "The transaction ID from PayPal, if you have it. It goes on the receipt."
+    ],
+    "he": [
+     "מספר העסקה מ-PayPal, אם יש לכם. הוא יופיע בקבלה."
     ]
    },
    {
@@ -7686,6 +7764,16 @@ export const APP_PAGES: Record<string, AppPage> = {
     ]
    },
    {
+    "part": "Pay pal reference field",
+    "shared": true,
+    "en": [
+     "The transaction ID from PayPal, if you have it. It goes on the receipt."
+    ],
+    "he": [
+     "מספר העסקה מ-PayPal, אם יש לכם. הוא יופיע בקבלה."
+    ]
+   },
+   {
     "part": "No document confirmation option",
     "shared": true,
     "en": [
@@ -8983,6 +9071,16 @@ export const APP_PAGES: Record<string, AppPage> = {
     "he": [
      "בחרו תמונת JPEG, PNG או WebP."
     ]
+   },
+   {
+    "part": "Pay pal reference field",
+    "shared": true,
+    "en": [
+     "The transaction ID from PayPal, if you have it. It goes on the receipt."
+    ],
+    "he": [
+     "מספר העסקה מ-PayPal, אם יש לכם. הוא יופיע בקבלה."
+    ]
    }
   ]
  },
@@ -9694,6 +9792,16 @@ export const APP_PAGES: Record<string, AppPage> = {
     ]
    },
    {
+    "part": "Pay pal reference field",
+    "shared": true,
+    "en": [
+     "The transaction ID from PayPal, if you have it. It goes on the receipt."
+    ],
+    "he": [
+     "מספר העסקה מ-PayPal, אם יש לכם. הוא יופיע בקבלה."
+    ]
+   },
+   {
     "part": "Payment receipt box",
     "shared": true,
     "en": [
@@ -10054,6 +10162,16 @@ export const APP_PAGES: Record<string, AppPage> = {
     ],
     "he": [
      "נשמר כשלוחצים על שמירה, ומשמש בכל פעם שהמייל נשלח אוטומטית."
+    ]
+   },
+   {
+    "part": "Pay pal reference field",
+    "shared": true,
+    "en": [
+     "The transaction ID from PayPal, if you have it. It goes on the receipt."
+    ],
+    "he": [
+     "מספר העסקה מ-PayPal, אם יש לכם. הוא יופיע בקבלה."
     ]
    }
   ]
@@ -10651,7 +10769,6 @@ export const APP_PAGES: Record<string, AppPage> = {
      "050-000-0000",
      "Add your Bit number so clients can see Bit.",
      "Filled in from your business phone. Change it if your Bit number is different.",
-     "PayPal",
      "Clients open your PayPal link with the amount already filled in, pay, then send you a screenshot.",
      "Your PayPal.Me link",
      "paypal.me/yourname",
@@ -10695,7 +10812,6 @@ export const APP_PAGES: Record<string, AppPage> = {
      "050-000-0000",
      "צריך להוסיף מספר ביט כדי שהלקוחות יראו את ביט.",
      "מולא מטלפון העסק. אפשר לשנות אם מספר הביט שונה.",
-     "PayPal",
      "הלקוחות פותחים את קישור ה-PayPal שלך עם הסכום כבר ממולא, משלמים ושולחים לך צילום מסך.",
      "קישור ה-PayPal.Me שלך",
      "paypal.me/yourname",
@@ -11122,6 +11238,16 @@ export const APP_PAGES: Record<string, AppPage> = {
      "פותח וואטסאפ עם הודעה על הבקשה שלך. אפשר לקרוא ולשנות אותה לפני השליחה.",
      "UPay אישרו אותי: להפעיל אשראי",
      "מוסיף תשלום באשראי לדפי התשלום של הלקוחות."
+    ]
+   },
+   {
+    "part": "Pay pal reference field",
+    "shared": true,
+    "en": [
+     "The transaction ID from PayPal, if you have it. It goes on the receipt."
+    ],
+    "he": [
+     "מספר העסקה מ-PayPal, אם יש לכם. הוא יופיע בקבלה."
     ]
    }
   ]
@@ -12150,7 +12276,6 @@ export const APP_PAGES: Record<string, AppPage> = {
      "050-000-0000",
      "Add your Bit number so clients can see Bit.",
      "Filled in from your business phone. Change it if your Bit number is different.",
-     "PayPal",
      "Clients open your PayPal link with the amount already filled in, pay, then send you a screenshot.",
      "Your PayPal.Me link",
      "paypal.me/yourname",
@@ -12194,7 +12319,6 @@ export const APP_PAGES: Record<string, AppPage> = {
      "050-000-0000",
      "צריך להוסיף מספר ביט כדי שהלקוחות יראו את ביט.",
      "מולא מטלפון העסק. אפשר לשנות אם מספר הביט שונה.",
-     "PayPal",
      "הלקוחות פותחים את קישור ה-PayPal שלך עם הסכום כבר ממולא, משלמים ושולחים לך צילום מסך.",
      "קישור ה-PayPal.Me שלך",
      "paypal.me/yourname",
@@ -12621,6 +12745,16 @@ export const APP_PAGES: Record<string, AppPage> = {
      "פותח וואטסאפ עם הודעה על הבקשה שלך. אפשר לקרוא ולשנות אותה לפני השליחה.",
      "UPay אישרו אותי: להפעיל אשראי",
      "מוסיף תשלום באשראי לדפי התשלום של הלקוחות."
+    ]
+   },
+   {
+    "part": "Pay pal reference field",
+    "shared": true,
+    "en": [
+     "The transaction ID from PayPal, if you have it. It goes on the receipt."
+    ],
+    "he": [
+     "מספר העסקה מ-PayPal, אם יש לכם. הוא יופיע בקבלה."
     ]
    }
   ]
@@ -13250,6 +13384,16 @@ export const APP_PAGES: Record<string, AppPage> = {
      "מחובר ל-SmugMug מאז ….",
      "כדי לפתוח את החנות, צריך לחבר את SmugMug."
     ]
+   },
+   {
+    "part": "Pay pal reference field",
+    "shared": true,
+    "en": [
+     "The transaction ID from PayPal, if you have it. It goes on the receipt."
+    ],
+    "he": [
+     "מספר העסקה מ-PayPal, אם יש לכם. הוא יופיע בקבלה."
+    ]
    }
   ]
  },
@@ -13418,6 +13562,16 @@ export const APP_PAGES: Record<string, AppPage> = {
      "נא לבדוק את השאלות המסומנות.",
      "יש להשלים את בדיקת האבטחה.",
      "עדכונים והצעות (רשות)"
+    ]
+   },
+   {
+    "part": "Pay pal reference field",
+    "shared": true,
+    "en": [
+     "The transaction ID from PayPal, if you have it. It goes on the receipt."
+    ],
+    "he": [
+     "מספר העסקה מ-PayPal, אם יש לכם. הוא יופיע בקבלה."
     ]
    },
    {
@@ -14655,6 +14809,16 @@ export const APP_PAGES: Record<string, AppPage> = {
     ]
    },
    {
+    "part": "Pay pal reference field",
+    "shared": true,
+    "en": [
+     "The transaction ID from PayPal, if you have it. It goes on the receipt."
+    ],
+    "he": [
+     "מספר העסקה מ-PayPal, אם יש לכם. הוא יופיע בקבלה."
+    ]
+   },
+   {
     "part": "Move booking panel",
     "en": [
      "Pick the new day and time",
@@ -15787,6 +15951,16 @@ export const APP_PAGES: Record<string, AppPage> = {
     ]
    },
    {
+    "part": "Pay pal reference field",
+    "shared": true,
+    "en": [
+     "The transaction ID from PayPal, if you have it. It goes on the receipt."
+    ],
+    "he": [
+     "מספר העסקה מ-PayPal, אם יש לכם. הוא יופיע בקבלה."
+    ]
+   },
+   {
     "part": "No insurance send reminder",
     "en": [
      "Reminder: your studio has no insurance recorded. Parents will see this in the form. Consider getting liability and personal-accident insurance."
@@ -16682,6 +16856,16 @@ export const APP_PAGES: Record<string, AppPage> = {
     ]
    },
    {
+    "part": "Pay pal reference field",
+    "shared": true,
+    "en": [
+     "The transaction ID from PayPal, if you have it. It goes on the receipt."
+    ],
+    "he": [
+     "מספר העסקה מ-PayPal, אם יש לכם. הוא יופיע בקבלה."
+    ]
+   },
+   {
     "part": "No document confirmation option",
     "shared": true,
     "en": [
@@ -17506,6 +17690,16 @@ export const APP_PAGES: Record<string, AppPage> = {
     ]
    },
    {
+    "part": "Pay pal reference field",
+    "shared": true,
+    "en": [
+     "The transaction ID from PayPal, if you have it. It goes on the receipt."
+    ],
+    "he": [
+     "מספר העסקה מ-PayPal, אם יש לכם. הוא יופיע בקבלה."
+    ]
+   },
+   {
     "part": "Pay pal pay button",
     "shared": true,
     "en": [
@@ -17766,6 +17960,16 @@ export const APP_PAGES: Record<string, AppPage> = {
      "… לא גובה תשלום בכרטיס אונליין עבור הבקשה הזו. אנא שלמו ישירות ל…, בהעברה בנקאית או כפי שסוכם.",
      "בקשת התשלום הזו כבר אינה פתוחה.",
      "דף התשלום בכרטיס לא נפתח כרגע. אפשר לנסות שוב בעוד כמה דקות, או לפנות ל… ולשלם בדרך אחרת, למשל בהעברה בנקאית, או כפי שסוכם."
+    ]
+   },
+   {
+    "part": "Pay pal reference field",
+    "shared": true,
+    "en": [
+     "The transaction ID from PayPal, if you have it. It goes on the receipt."
+    ],
+    "he": [
+     "מספר העסקה מ-PayPal, אם יש לכם. הוא יופיע בקבלה."
     ]
    }
   ]
@@ -18523,6 +18727,16 @@ export const APP_PAGES: Record<string, AppPage> = {
      "… שילם/ה במזומן",
      "שילם/ה במזומן",
      "המשרד יראה את זה ויסמן את התשלום. עד אז זה לא נחשב כשולם."
+    ]
+   },
+   {
+    "part": "Pay pal reference field",
+    "shared": true,
+    "en": [
+     "The transaction ID from PayPal, if you have it. It goes on the receipt."
+    ],
+    "he": [
+     "מספר העסקה מ-PayPal, אם יש לכם. הוא יופיע בקבלה."
     ]
    }
   ]
