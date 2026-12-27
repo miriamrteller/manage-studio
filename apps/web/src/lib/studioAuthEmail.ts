@@ -17,28 +17,38 @@ export function separateStudioLoginsOn(): boolean {
 }
 
 /**
- * The Auth email that signs `email` in at the studio `subdomain`: the studio's own login key,
- * or the plain email for a login of this studio made before keys (the server knows which,
- * client-sign-in "prepare"; it also makes a booked client's login). Never another studio's.
- * Every studio sign-in (code, link, password, forgot password) uses the one answer.
+ * The Auth email that signs `email` in at the studio `subdomain`.
+ *
+ * Switch off (live): exactly as before separate logins. The email is returned unchanged, and the
+ * code and link ways (`makeBookedClientLogin`) still make a booked client's login first, as
+ * they always did. Password and forgot password make no server call.
+ *
+ * Switch on (dev): the server answers with this studio's own login's Auth email (its key, or
+ * the plain email for a login made before keys), never another studio's.
  */
-export async function studioSignInEmail(subdomain: string | null | undefined, email: string): Promise<string> {
+export async function studioSignInEmail(
+  subdomain: string | null | undefined,
+  email: string,
+  { makeBookedClientLogin = false }: { makeBookedClientLogin?: boolean } = {},
+): Promise<string> {
+  if (!separateStudioLoginsOn()) {
+    if (subdomain && makeBookedClientLogin) await prepareClientLogin(subdomain, email);
+    return email;
+  }
   const plain = normaliseLoginEmail(email);
   if (!subdomain) return plain;
-  // The server answers: this studio's login's own Auth email when there is one (a key only for
-  // a login made under one), or for a new login the key on the dev site and the plain email
-  // on live until separate logins are on there.
-  const authEmail = await prepareClientLogin(subdomain, plain, undefined, separateStudioLoginsOn());
+  const authEmail = await prepareClientLogin(subdomain, plain, undefined, true);
   return authEmail ?? plain;
 }
 
 /**
- * The Auth email a new owner signs up under (no studio yet): always the sign-up key, on live
- * too, so a client login with the same email at any other studio never gets in the way and is
- * never named. When the studio is made, the login takes the plain email if no other login has
- * it, else the new studio's own key (create_self_serve_studio).
+ * The Auth email a new owner signs up under (no studio yet). Switch on (dev): the sign-up key,
+ * so a client login with the same email at any other studio never gets in the way and is never
+ * named; when the studio is made, the login takes the plain email if no other login has it,
+ * else the new studio's own key (create_self_serve_studio). Switch off (live): the plain email,
+ * as before.
  */
 export async function signupAuthEmail(email: string): Promise<string> {
-  return signupLoginKey(normaliseLoginEmail(email));
+  const plain = normaliseLoginEmail(email);
+  return separateStudioLoginsOn() ? signupLoginKey(plain) : plain;
 }
-

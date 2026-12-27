@@ -173,9 +173,8 @@ export function useLogin(
         return;
       }
 
-      // A booked client with no login yet gets one now, so the code reaches them.
       // A booked client with no login yet gets one now; the answer is the Auth email to use.
-      const authEmail = await studioSignInEmail(otpOptions.data.subdomain, parsed.email);
+      const authEmail = await studioSignInEmail(otpOptions.data.subdomain, parsed.email, { makeBookedClientLogin: true });
 
       const captchaToken = captcha.authOptions().captchaToken;
       // The check can't load on this network: our server sends the same email.
@@ -303,7 +302,7 @@ export function useLogin(
         }
 
         // A booked client with no login yet gets one now, so the link reaches them.
-        const authEmail = await studioSignInEmail(otpOptions.data.subdomain, magicLinkData.email);
+        const authEmail = await studioSignInEmail(otpOptions.data.subdomain, magicLinkData.email, { makeBookedClientLogin: true });
 
         const captchaOptions = captcha.authOptions();
         const withoutCheck = !captchaOptions.captchaToken && captcha.unavailable;

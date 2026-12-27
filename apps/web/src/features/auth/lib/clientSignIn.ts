@@ -43,7 +43,7 @@ export async function prepareClientLogin(
 ): Promise<string | null> {
   try {
     const answer = await Promise.race([
-      supabase.functions.invoke('client-sign-in', { body: { action: 'prepare', subdomain, email, separate_logins: separateLogins } }),
+      supabase.functions.invoke('client-sign-in', { body: { action: 'prepare', subdomain, email, ...(separateLogins ? { separate_logins: true } : {}) } }),
       new Promise<null>((resolve) => setTimeout(() => resolve(null), timeoutMs)),
     ]);
     const authEmail = (answer as { data?: { authEmail?: unknown } } | null)?.data?.authEmail;
