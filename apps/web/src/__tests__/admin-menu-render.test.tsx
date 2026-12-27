@@ -228,7 +228,7 @@ describe('other roles', () => {
     auth.roles = ['account_holder'];
     renderMenu('dance', '/dashboard/portal');
     const labels = menuLabels();
-    expect(labels.slice(0, 5)).toEqual(['Home', 'Classes', 'Book', 'Shop', 'My Account']);
+    expect(labels.slice(0, 5)).toEqual(['Home', 'Classes', 'Book', 'Shop', 'My account']);
     expect(labels).not.toContain('Leads');
     expect(screen.queryByRole('button', { name: 'Settings' })).toBeNull();
   });
