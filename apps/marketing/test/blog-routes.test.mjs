@@ -214,7 +214,7 @@ test("the blog's call to action is the home page's main button, word for word", 
 
 test("_routes.json: functions run only for the API, the blog and the sitemap", () => {
   const r = JSON.parse(readFileSync(new URL("../public/_routes.json", import.meta.url), "utf8"));
-  assert.deepEqual(r.include, ["/api/*", "/blog", "/blog/*", "/sitemap.xml"]);
+  assert.deepEqual(r.include, ["/api/*", "/blog", "/blog/*", "/en/blog", "/en/blog/*", "/sitemap.xml"]);
   assert.ok(r.exclude.includes("/blog/covers/*"));
 });
 
