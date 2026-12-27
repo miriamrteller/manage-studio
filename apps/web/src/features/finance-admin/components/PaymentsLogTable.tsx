@@ -28,14 +28,14 @@ export function PaymentsLogTable({ rows, onRowClick }: PaymentsLogTableProps) {
           <tr>
             <th className="px-3 py-2 text-start font-medium">{t('finance.payments.col_date')}</th>
             <th className="px-3 py-2 text-start font-medium">{t('finance.payments.col_payer')}</th>
-            <th className="px-3 py-2 text-start font-medium">{t('finance.payments.col_class')}</th>
+            <th className="px-3 py-2 text-start font-medium">{t(classes ? 'finance.payments.col_class' : 'finance.payments.col_class_general')}</th>
             <th className="px-3 py-2 text-start font-medium">{t('finance.payments.col_total')}</th>
             <th className="px-3 py-2 text-start font-medium">{t('finance.payments.col_status')}</th>
             <th className="px-3 py-2 text-start font-medium">{t('finance.payments.col_charge_type')}</th>
             <th className="px-3 py-2 text-start font-medium">{t('finance.payments.col_capture_source')}</th>
             <th className="px-3 py-2 text-start font-medium">{t('finance.payments.col_method')}</th>
             <th className="px-3 py-2 text-start font-medium">{t('finance.payments.col_document')}</th>
-            <th className="px-3 py-2 text-start font-medium">{t('finance.payments.col_engagement')}</th>
+            <th className="px-3 py-2 text-start font-medium">{t(classes ? 'finance.payments.col_engagement' : 'finance.payments.col_engagement_general')}</th>
           </tr>
         </thead>
         <tbody>
@@ -59,7 +59,7 @@ export function PaymentsLogTable({ rows, onRowClick }: PaymentsLogTableProps) {
                   {t(`finance.payment_status.${row.status}`, { defaultValue: row.status })}
                 </td>
                 <td className="px-3 py-2">
-                  {t(`finance.charge_type.${row.charge_type}`, { defaultValue: row.charge_type })}
+                  {t(chargeTypeKey(row.charge_type, classes), { defaultValue: row.charge_type })}
                 </td>
                 <td className="px-3 py-2">
                   {t(getCaptureSourceLabelKey(getPaymentCaptureSource(row.provider)))}
@@ -85,6 +85,11 @@ export function PaymentsLogTable({ rows, onRowClick }: PaymentsLogTableProps) {
 }
 
 /** "24 Nov 2026" / "24 בנוב׳ 2026", not 2026-11-24 (24 Nov 2026 audit). */
+/** Payment reason; the first payment says "enrolment" only where there are classes. */
+export function chargeTypeKey(chargeType: string | null | undefined, classes: boolean): string {
+  return chargeType === 'initial' && !classes ? 'finance.charge_type.initial_general' : `finance.charge_type.${chargeType}`;
+}
+
 export function formatPaymentDate(value: string, language: string): string {
   const date = new Date(value);
   if (Number.isNaN(date.getTime())) return value.slice(0, 10);

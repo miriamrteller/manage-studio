@@ -5,7 +5,7 @@
 
 Last updated: 22 December 2026
 
-This policy covers personal information that **OpalSwift** (not yet registered as a business; free beta), Jerusalem, Israel ("**OpalSwift**", "we") handles **for itself**: about studio owners, admins and staff who use the platform, people who sign up or contact us, and visitors to `opalswift.com`.
+This policy covers personal information that **OpalSwift** (a registered business; free beta), Jerusalem, Israel ("**OpalSwift**", "we") handles **for itself**: about studio owners, admins and staff who use the platform, people who sign up or contact us, and visitors to `opalswift.com`.
 
 It does **not** cover information that studios keep about their own clients (parents, students, photography clients). For that, each studio is responsible and has its own privacy policy; OpalSwift only processes it on the studio's behalf under a [data processing agreement](02-dpa.en.md).
 
@@ -38,7 +38,7 @@ A studio admin can connect the studio's Google Calendar under **Bookings → Dia
 
 - **Your Google account's email address**, to show which account is connected.
 - **The busy times in your calendar**, so that times you are busy elsewhere are not offered to clients. We ask Google only for busy and free times, not for the details of your events, and we do not store them.
-- **Adding and removing events.** When a client's booking is paid, we add an event to your calendar with the package name, the client's name and the client's email address (added as a guest). If the booking is cancelled, we remove that event.
+- **Adding and removing events.** When a client's booking takes a time in your diary, paid or not, we add an event to your calendar with the package name, the client's name and the client's email address (added as a guest). Until it is paid, the event's title says "not paid yet". If the booking is cancelled, we remove that event.
 - **Sign-in tokens** that Google gives us so the sync keeps working. They are stored encrypted in our database (EU, Frankfurt) and are never shown in the app.
 
 We do not sell your Google data, use it for advertising, or share it with anyone except as needed to run the sync, for security, or if the law requires it. Our staff do not read it, except with your permission, for security, or if the law requires it. We do not use it to train AI models. Our use of information received from Google APIs follows the [Google API Services User Data Policy](https://developers.google.com/terms/api-services-user-data-policy), including its Limited Use requirements.
@@ -70,10 +70,11 @@ We will post updates here and email account owners about significant changes.
 ---
 
 ### Awaiting lawyer review (see [AWAITING-LAWYER-REVIEW](AWAITING-LAWYER-REVIEW.md))
-- [[LAWYER: confirm]] Operator identity removed at the owner's request; OpalSwift is about to be registered. Add the registered business name and number here on registration.
+- [[LAWYER: confirm]] OpalSwift is now a registered business (owner, 21 Dec 2026), so "not yet registered" was replaced. The registered business name and number are still to be added once the owner says how they are shown.
 - [[LAWYER: confirm]] §1, the contact-form enquiries row (purpose; kept in OpalSwift's own customer list).
 - [[LAWYER: confirm]] §2, Resend added as a provider, and the Sentry screenshot sentence (matches the DPA).
 - [[LAWYER: confirm]] §2a, Google Calendar: what Google data is used, kept and deleted, and the Limited Use statement.
+- [[LAWYER: confirm]] §2a, Google Calendar: events are now added for every booking that takes a time, paid or not (marked "not paid yet" until paid), not only paid ones.
 - [[LAWYER: confirm]] §3, the retention period for website enquiries (24 months after the last contact; owner decision).
 
 ### Sources relied on

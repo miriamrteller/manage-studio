@@ -1,4 +1,5 @@
 import { useTranslation } from 'react-i18next';
+import { useWorkModes } from '@/hooks/useWorkModes';
 import type { Control } from 'react-hook-form';
 import { Checkbox } from '@/components/ui/checkbox';
 import {
@@ -27,6 +28,8 @@ interface Props {
 
 export function NotifyScopeFields({ control, disabled }: Props) {
   const { t } = useTranslation();
+  // Wording for studios without classes (owner, 24 Dec 2026: no class words where there are none).
+  const { classes } = useWorkModes();
 
   return (
     <fieldset className="space-y-3">
@@ -42,7 +45,7 @@ export function NotifyScopeFields({ control, disabled }: Props) {
           render={({ field }) => (
             <FormItem className="flex flex-row items-center justify-between rounded-lg border p-3">
               <FormLabel className="text-sm font-normal">
-                {t(`pages.portal.preferences.${name}`)}
+                {t(name === 'notify_offering_cancellation' && !classes ? 'pages.portal.preferences.notify_offering_cancellation_general' : `pages.portal.preferences.${name}`)}
               </FormLabel>
               <FormControl>
                 <Checkbox

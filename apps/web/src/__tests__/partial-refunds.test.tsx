@@ -147,8 +147,9 @@ describe('job refund', () => {
   });
 
   it('the job row stays Paid with "Partly refunded" and keeps Record refund while money is left', () => {
+    // The row now checks the release list (receipt box), which reads through React Query.
     const row = (payment: Record<string, unknown>) =>
-      render(
+      wrap(
         <ul>
           <JobPaymentRequestRow request={request(payment)} language="en" clientPhone={null} studioName="S" busy={false}
             onSendLink={vi.fn()} onMarkPaid={vi.fn()} onRefund={vi.fn()} onCancel={vi.fn()} onReopen={vi.fn()} />

@@ -22,7 +22,7 @@ import { queryKeys } from '@/lib/queryKeys';
 export function TakbullOpenAccountForm() {
   const { hasFeature } = useFeatureGate();
   if (!isDevSite() || !hasFeature(FEATURES.billing.takbullTesting)) return null;
-  return <OpenAccount />;
+  return <CardAccountForm />;
 }
 
 type Prefill = {
@@ -73,7 +73,15 @@ export function passwordOk(pw: string): boolean {
   return pw.length >= 8 && /[A-Z]/.test(pw) && /[a-z]/.test(pw) && /[0-9]/.test(pw) && /[^A-Za-z0-9]/.test(pw);
 }
 
-function OpenAccount() {
+/**
+ * The account-opening form. `textKey` picks its words: the dev testing form names Takbull;
+ * card onboarding (features/card-payments) says "your receipts account" (owner, 23 Dec 2026).
+ */
+export function CardAccountForm({
+  textKey = 'settings.takbull_open',
+  onOpened,
+  showTitle = true,
+}: { textKey?: string; onOpened?: () => void; showTitle?: boolean } = {}) {
   const { t } = useTranslation();
   const tenant = useTenant();
   const [fields, setFields] = useState<Fields>(EMPTY);
@@ -118,21 +126,22 @@ function OpenAccount() {
       if (body?.ok === true) return body;
       if (body?.code === 'invalid_input' && Array.isArray(body.fields)) {
         setBadFields(body.fields as string[]);
-        throw new Error(t('settings.takbull_open.invalid_input'));
+        throw new Error(t(`${textKey}.invalid_input`));
       }
       const code = typeof body?.code === 'string' ? body.code : null;
-      const known = code ? t(`settings.takbull_open.error_${code}`, { defaultValue: '' }) : '';
+      const known = code ? t(`${textKey}.error_${code}`, { defaultValue: '' }) : '';
       const detail = typeof body?.message === 'string' && body.message ? ` (${body.message})` : '';
-      throw new Error(known ? `${known}${detail}` : functionInvokeErrorMessage(error, body, t('settings.takbull_open.error_takbull_error')));
+      throw new Error(known ? `${known}${detail}` : functionInvokeErrorMessage(error, body, t(`${textKey}.error_takbull_error`)));
     },
     onSuccess: async () => {
       setFields((f) => ({ ...f, password: '', ownerIdNumber: '', bankCode: '', branchCode: '', accountNumber: '' }));
-      setMessage({ kind: 'ok', text: t('settings.takbull_open.opened') });
+      setMessage({ kind: 'ok', text: t(`${textKey}.opened`) });
       await Promise.all([
         queryClient.invalidateQueries({ queryKey: queryKeys.takbullOpenAccountPrefill() }),
         queryClient.invalidateQueries({ queryKey: queryKeys.takbullCredentialsStatus() }),
         queryClient.invalidateQueries({ queryKey: queryKeys.tenant() }),
       ]);
+      onOpened?.();
     },
     onError: (err: Error) => setMessage({ kind: 'error', text: friendlyError(err, t) }),
   });
@@ -141,9 +150,9 @@ function OpenAccount() {
   if (p?.opened) {
     return (
       <section className="space-y-2 max-w-lg" aria-labelledby="takbull-open-title">
-        <h2 id="takbull-open-title" className="text-lg font-semibold text-foreground">{t('settings.takbull_open.title')}</h2>
+        <h2 id="takbull-open-title" className="text-lg font-semibold text-foreground">{t(`${textKey}.title`)}</h2>
         <p className="text-sm" role="status">
-          {t('settings.takbull_open.already_opened', { date: p.openedAt ? new Date(p.openedAt).toLocaleDateString() : '' })}
+          {t(`${textKey}.already_opened`, { date: p.openedAt ? new Date(p.openedAt).toLocaleDateString() : '' })}
         </p>
         {message?.kind === 'ok' && <p className="text-sm text-muted-foreground" role="status">{message.text}</p>}
       </section>
@@ -155,13 +164,14 @@ function OpenAccount() {
     setFields((f) => ({ ...f, [k]: value }));
     setBadFields((b) => b.filter((x) => x !== k));
   };
-  const field = (k: keyof Fields, opts: { type?: string; ltr?: boolean; autoComplete?: string; hint?: string } = {}) => (
-    <label key={k} className="block text-sm font-medium">
-      {t(`settings.takbull_open.field_${k}`)}
+  const field = (k: keyof Fields, opts: { type?: string; ltr?: boolean; autoComplete?: string; hint?: string; numeric?: boolean } = {}) => (
+    <label key={k} className="block min-w-0 text-sm font-medium">
+      {t(`${textKey}.field_${k}`)}
       <input
         type={opts.type ?? 'text'}
         dir={opts.ltr ? 'ltr' : undefined}
-        className={`mt-1 w-full border rounded px-3 py-2 ${badFields.includes(k) ? 'border-destructive' : 'border-border'}`}
+        inputMode={opts.numeric ? 'numeric' : undefined}
+        className={`mt-1 w-full min-w-0 border rounded px-3 py-2 ${badFields.includes(k) ? 'border-destructive' : 'border-border'}`}
         value={fields[k]}
         onChange={set(k)}
         autoComplete={opts.autoComplete ?? 'off'}
@@ -172,15 +182,15 @@ function OpenAccount() {
   );
   const typeSelect = (
     <label key="businessType" className="block text-sm font-medium">
-      {t('settings.takbull_open.field_businessType')}
+      {t(`${textKey}.field_businessType`)}
       <select
         className={`mt-1 w-full border rounded px-3 py-2 bg-background ${badFields.includes('businessType') ? 'border-destructive' : 'border-border'}`}
         value={fields.businessType}
         onChange={set('businessType')}
       >
-        <option value="">{t('settings.takbull_open.choose')}</option>
+        <option value="">{t(`${textKey}.choose`)}</option>
         {[1, 2, 3, 4, 5, 6].map((n) => (
-          <option key={n} value={String(n)}>{t(`settings.takbull_open.type_${n}`)}</option>
+          <option key={n} value={String(n)}>{t(`${textKey}.type_${n}`)}</option>
         ))}
       </select>
     </label>
@@ -193,28 +203,31 @@ function OpenAccount() {
 
   return (
     <section className="space-y-4 max-w-lg" aria-labelledby="takbull-open-title">
-      <h2 id="takbull-open-title" className="text-lg font-semibold text-foreground">{t('settings.takbull_open.title')}</h2>
-      <p className="text-sm text-muted-foreground">{t('settings.takbull_open.hint')}</p>
+      {showTitle && <h2 id="takbull-open-title" className="text-lg font-semibold text-foreground">{t(`${textKey}.title`)}</h2>}
+      <p className="text-sm text-muted-foreground">{t(`${textKey}.hint`)}</p>
       {p?.businessStatus === 'not_registered' && (
-        <p className="text-sm text-muted-foreground" role="note">{t('settings.takbull_open.not_registered')}</p>
+        <p className="text-sm text-muted-foreground" role="note">{t(`${textKey}.not_registered`)}</p>
       )}
 
-      {field('loginEmail', { type: 'email', ltr: true, autoComplete: 'email', hint: t('settings.takbull_open.login_email_hint') })}
-      {field('password', { type: 'password', ltr: true, autoComplete: 'new-password', hint: t('settings.takbull_open.password_hint') })}
-      {pwBad && <p className="text-xs text-destructive" role="status">{t('settings.takbull_open.password_weak')}</p>}
+      {field('loginEmail', { type: 'email', ltr: true, autoComplete: 'email', hint: t(`${textKey}.login_email_hint`) })}
+      {field('password', { type: 'password', ltr: true, autoComplete: 'new-password', hint: t(`${textKey}.password_hint`) })}
+      {pwBad && <p className="text-xs text-destructive" role="status">{t(`${textKey}.password_weak`)}</p>}
       {shown.map(render)}
       {field('ownerIdNumber', { ltr: true })}
       <fieldset className="space-y-3">
-        <legend className="text-sm font-medium">{t('settings.takbull_open.bank_title')}</legend>
-        {field('bankCode', { ltr: true })}
-        {field('branchCode', { ltr: true })}
-        {field('accountNumber', { ltr: true })}
+        <legend className="text-sm font-medium">{t(`${textKey}.bank_title`)}</legend>
+        {/* Wraps instead of squeezing: numbers never spill out of their boxes on a narrow phone or with large text. */}
+        <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,7rem),1fr))] gap-3">
+          {field('bankCode', { ltr: true, numeric: true })}
+          {field('branchCode', { ltr: true, numeric: true })}
+          {field('accountNumber', { ltr: true, numeric: true })}
+        </div>
       </fieldset>
-      <p className="text-xs text-muted-foreground">{t('settings.takbull_open.not_kept')}</p>
+      <p className="text-xs text-muted-foreground">{t(`${textKey}.not_kept`)}</p>
 
       {hidden.length > 0 && (
         <details className="rounded-md border border-border p-3 text-sm">
-          <summary className="cursor-pointer font-medium">{t('settings.takbull_open.filled_for_you')}</summary>
+          <summary className="cursor-pointer font-medium">{t(`${textKey}.filled_for_you`)}</summary>
           <div className="mt-3 space-y-3">{hidden.map(render)}</div>
         </details>
       )}
@@ -237,7 +250,7 @@ function OpenAccount() {
           open.mutate();
         }}
       >
-        {t('settings.takbull_open.open')}
+        {t(`${textKey}.open`)}
       </Button>
     </section>
   );

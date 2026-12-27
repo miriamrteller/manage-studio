@@ -268,7 +268,7 @@ describe('skins part B: enquiry questions, colours, legal add-on', () => {
       extra: ['experience', 'preferred_date', 'nope'],
     });
     expect(config.extra).toEqual(['experience', 'preferred_date']);
-    expect(presetKeysFor(config, 'general')).toEqual(['service_interest', 'preferred_date', 'experience']);
+    expect(presetKeysFor(config, 'general')).toEqual(['service_interest', 'preferred_date', 'start_when', 'experience']);
     expect(formQuestions(config, 'general').map((q) => q.key)).toEqual(['preferred_date', 'experience']);
     // Switched on for another kind but not given by the skin: stays hidden (as before).
     const stale = parseLeadFormConfig({ presets: { child_name: { enabled: true } } });

@@ -5,8 +5,12 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { PrivacyNotice } from '@/components/PrivacyNotice';
+import { EmailPurposeHint } from '@/components/EmailPurposeHint';
 import { useCaptcha } from '@/components/captcha/useCaptcha';
+import { CheckUnavailableNotice } from '@/components/captcha/CheckUnavailableNotice';
 import { useTenant } from '@/hooks/useTenant';
+import { studioCardFactsOf } from '@/features/pay-direct/studioCards';
+import { cardPaymentOffered } from '@shared/providerPairing';
 import { useFillWhenEmpty, useSignedInPrefill } from '@/hooks/useSignedInPrefill';
 import { currentStudioDisplayName } from '@/lib/studioDisplayName';
 import { StudioShopService } from '@/features/shop/services/studioShopService';
@@ -158,6 +162,7 @@ export default function PublicShopPage() {
                 cart={cart}
                 onPlaced={onPlaced}
                 couponsOffered={coupons.data === true}
+                cardOn={cardPaymentOffered(studioCardFactsOf(tenant), { kind: 'shop' })}
                 onStockChanged={() => queryClient.invalidateQueries({ queryKey })}
               />
             </div>
@@ -174,6 +179,7 @@ function Checkout({
   onPlaced,
   onStockChanged,
   couponsOffered,
+  cardOn,
 }: {
   subdomain: string;
   cart: CartItem[];
@@ -181,6 +187,8 @@ function Checkout({
   onStockChanged: () => void;
   /** The studio has a coupon code: offer an optional box for it. */
   couponsOffered: boolean;
+  /** The studio takes cards here (cardPaymentOffered). Off: the order is sent in to pay the studio. */
+  cardOn: boolean;
 }) {
   const { t } = useTranslation();
   const id = useId();
@@ -189,7 +197,8 @@ function Checkout({
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [phone, setPhone] = useState('');
-  const [payBy, setPayBy] = useState<GuestPayBy>('card');
+  const [chosenPayBy, setPayBy] = useState<GuestPayBy>('card');
+  const payBy: GuestPayBy = cardOn ? chosenPayBy : 'studio';
   const [couponOpen, setCouponOpen] = useState(false);
   const [couponCode, setCouponCode] = useState('');
   const [honeypot, setHoneypot] = useState('');
@@ -209,6 +218,7 @@ function Checkout({
         lines: cart.map((c) => ({ variantId: c.variant.id, quantity: c.quantity })),
         payBy,
         captchaToken: captcha.token,
+        checkUnavailable: captcha.unavailable,
         website: honeypot,
         elapsedMs: Date.now() - shownAt,
         couponCode: couponOpen ? couponCode : undefined,
@@ -227,7 +237,7 @@ function Checkout({
   const submit = (e: FormEvent) => {
     e.preventDefault();
     if (!valid || place.isPending) return;
-    if (!captcha.ready) {
+    if (!captcha.ready && !captcha.unavailable) {
       setError(t('common.captcha_needed'));
       return;
     }
@@ -245,13 +255,14 @@ function Checkout({
         <span className="text-sm font-medium">{t('public_shop.email')}</span>
         <Input type="email" value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="email" inputMode="email" required />
       </label>
+      <EmailPurposeHint purpose="order" className="-mt-2" />
       <label className="block space-y-1">
         <span className="text-sm font-medium">{t('public_shop.phone')}</span>
         <Input type="tel" value={phone} onChange={(e) => setPhone(e.target.value)} autoComplete="tel" inputMode="tel" />
       </label>
       <fieldset className="space-y-1">
         <legend className="text-sm font-medium">{t('public_shop.how_to_pay')}</legend>
-        {(['card', 'studio'] as const).map((v) => (
+        {(cardOn ? (['card', 'studio'] as const) : (['studio'] as const)).map((v) => (
           <label key={v} className="flex items-center gap-2 text-sm">
             <input type="radio" name={`${id}-pay`} value={v} checked={payBy === v} onChange={() => setPayBy(v)} />
             {v === 'card' ? t('public_shop.pay_card') : t('public_shop.pay_studio')}
@@ -297,6 +308,7 @@ function Checkout({
       {error && <p role="alert" className="alert-error">{error}</p>}
       <PrivacyNotice purpose="order" />
       {captcha.widget}
+      {captcha.unavailable && <CheckUnavailableNotice />}
       <Button type="submit" variant="primary" isLoading={place.isPending} disabled={!valid}>
         {payBy === 'card' ? t('public_shop.place_order_card') : t('public_shop.place_order')}
       </Button>

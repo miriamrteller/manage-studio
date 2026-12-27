@@ -17,7 +17,8 @@ function israeliDay(ymd: string | null | undefined): string {
  * Payments log CSV. `t` is fixed to the file's language (csvT), so headers and labels follow
  * the language chosen for the file; dates are DD/MM/YYYY and amounts plain numbers in both.
  */
-export function buildPaymentsCsv(rows: PaymentLogRow[], t: TFunction): string {
+/** `classes`: the studio teaches classes, so its bookings are called enrolments (owner, 24 Dec 2026). */
+export function buildPaymentsCsv(rows: PaymentLogRow[], t: TFunction, classes = true): string {
   const col = (key: string) => t(`finance.accountant_export.col.${key}`);
   const headers = [
     col('paid_date'),
@@ -30,7 +31,7 @@ export function buildPaymentsCsv(rows: PaymentLogRow[], t: TFunction): string {
     col('provider'),
     col('method'),
     col('document_number'),
-    t('finance.csv.enrolment_id'),
+    t(classes ? 'finance.csv.enrolment_id' : 'finance.csv.enrolment_id_general'),
     col('payment_id'),
   ];
 
@@ -60,8 +61,8 @@ export function buildPaymentsCsv(rows: PaymentLogRow[], t: TFunction): string {
   return buildCsvContent(headers, csvRows);
 }
 
-export function exportPaymentsCsv(rows: PaymentLogRow[], filename: string, t: TFunction): void {
-  downloadCsv(buildPaymentsCsv(rows, t), filename);
+export function exportPaymentsCsv(rows: PaymentLogRow[], filename: string, t: TFunction, classes = true): void {
+  downloadCsv(buildPaymentsCsv(rows, t, classes), filename);
 }
 
 /** Expenses CSV in the file's language (see buildPaymentsCsv). */

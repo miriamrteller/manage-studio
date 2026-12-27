@@ -52,6 +52,7 @@ import {
 } from "../_shared/photo-shop/send-gallery.ts";
 import { resolveEmailLanguage } from "../_shared/resolve-email-language.ts";
 import { languageOf, type Language } from "../_shared/email-dist/i18n/languages.js";
+import { copy } from "../_shared/email-dist/i18n/copy.js";
 
 const MAX_SHOOTS = 100;
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -213,7 +214,7 @@ Deno.serve(withMonitoring("send-shoot-gallery", async (req) => {
         tenantDefault: tenant.language_default,
       });
       const variables = galleryEmailVariables({
-        recipientName: name || (clientLanguage === "he" ? "לקוח/ה יקר/ה" : "client"),
+        recipientName: name || copy(clientLanguage, "recipient_fallback.client"),
         galleryUrl: plan.galleryUrl,
         shopUrl: shopLink?.url ?? null,
         wording: wordingFor(clientLanguage),

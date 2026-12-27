@@ -99,7 +99,7 @@ describe('the rule', () => {
 
   it('no booked time: the full price, so a deposit is never left with nothing owed', () => {
     expect(bookingPayment(appt, 50000, false)).toEqual({ nowMinor: 50000, laterMinor: 0 });
-    expect(bookingRestMinor({ pkg: appt, priceMinor: 50000, discountRow: null, hasBookedTime: false, paidMinor: 15000 }).restMinor).toBe(0);
+    expect(bookingRestMinor({ priceMinor: 50000, discountRow: null, hasBookedTime: false, paidMinor: 15000 }).restMinor).toBe(0);
   });
 
   it('a coupon comes off the price once: the rest is the discounted price less the deposit', () => {
@@ -107,14 +107,15 @@ describe('the rule', () => {
     const coupon = { discount_minor: 0, first_discount_minor: 10000, discount_lines: [{ kind: 'coupon', amount_minor: 10000, first_only: true, code: 'WELCOME' }] };
     const deposit = bookingPayment(appt, 40000, true);
     expect(deposit).toEqual({ nowMinor: 12000, laterMinor: 28000 });
-    expect(bookingRestMinor({ pkg: appt, priceMinor: 50000, discountRow: coupon, hasBookedTime: true, paidMinor: deposit.nowMinor }))
+    expect(bookingRestMinor({ priceMinor: 50000, discountRow: coupon, hasBookedTime: true, paidMinor: deposit.nowMinor }))
       .toEqual({ totalMinor: 40000, restMinor: 28000 });
   });
 
-  it('nothing is owed when paid in full, or for a package without a deposit', () => {
-    expect(bookingRestMinor({ pkg: appt, priceMinor: 50000, discountRow: null, hasBookedTime: true, paidMinor: 50000 }).restMinor).toBe(0);
-    expect(bookingRestMinor({ pkg: { ...appt, booking_deposit: false }, priceMinor: 50000, discountRow: null, hasBookedTime: true, paidMinor: 15000 }).restMinor).toBe(0);
-    expect(bookingRestMinor({ pkg: appt, priceMinor: 50000, discountRow: null, hasBookedTime: true, paidMinor: 15000 }).restMinor).toBe(35000);
+  it('nothing is owed when paid in full; any part paid leaves the rest owed, deposit or not', () => {
+    expect(bookingRestMinor({ priceMinor: 50000, discountRow: null, hasBookedTime: true, paidMinor: 50000 }).restMinor).toBe(0);
+    // The rest of a booking is one rule whatever the package: a deposit online, or part of the
+    // price recorded by hand on a package without a deposit (it used to be a month part there).
+    expect(bookingRestMinor({ priceMinor: 50000, discountRow: null, hasBookedTime: true, paidMinor: 15000 }).restMinor).toBe(35000);
   });
 
   it('names the balance in the client\u2019s language', () => {

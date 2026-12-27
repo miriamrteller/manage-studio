@@ -1,4 +1,8 @@
 import { useId, useMemo, useState } from 'react';
+import { useWorkModes } from '@/hooks/useWorkModes';
+import { useLocation, useNavigate } from 'react-router-dom';
+import { useIsReleased } from '@/features/whats-new/useEarlyFeatures';
+import { inboundEmailDomain } from '@/lib/inboundEmail';
 import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/button';
 import { useTenant } from '@/hooks/useTenant';
@@ -64,14 +68,16 @@ export function GetLeadsPanel({
   const qr = useMemo(() => qrSvgPath(qrMatrix(flyerLink)), [flyerLink]);
   const shareMessage = t('pages.crm.get_leads.share_message', { studio });
   const canShare = typeof navigator !== 'undefined' && typeof navigator.share === 'function';
+  const navigate = useNavigate();
+  const location = useLocation();
+  // Edit form: the studio's own enquiry form only (a named form has its own Edit on Lead forms).
+  const canEdit = useIsReleased()('edit_lead_form') && !formSlug;
 
   const leadEmail = useMemo(() => {
     if (!tenant?.subdomain) return null;
     // The lead inbox is on the platform email domain (Email Routing catch-all →
-    // lead-email-ingest). Dev roots are never email domains.
-    const root: string = import.meta.env.VITE_APP_ROOT_DOMAIN || '';
-    const domain = root && !root.includes('localhost') && !root.includes(':') ? root : 'opalswift.com';
-    return `leads-${tenant.subdomain}@${domain}`;
+    // lead-email-ingest).
+    return `leads-${tenant.subdomain}@${inboundEmailDomain()}`;
   }, [tenant?.subdomain]);
 
   if (!tenant?.subdomain) return null;
@@ -161,7 +167,7 @@ export function GetLeadsPanel({
             value={link}
             onFocus={(e) => e.currentTarget.select()}
           />
-          <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
+          <div className={`grid grid-cols-1 gap-2 ${canEdit ? 'sm:grid-cols-4' : 'sm:grid-cols-3'}`}>
             <Button
               variant="primary"
               onClick={() => {
@@ -177,6 +183,12 @@ export function GetLeadsPanel({
             {canShare && (
               <Button variant="outline" onClick={share}>
                 {t('pages.crm.get_leads.share')}
+              </Button>
+            )}
+            {canEdit && (
+              // Every line of the form, already filled in, and its order (owner, 24 Dec 2026).
+              <Button variant="outline" onClick={() => navigate(`/admin/leads/form?from=${encodeURIComponent(location.pathname + location.search)}`)}>
+                {t('pages.crm.get_leads.edit_form')}
               </Button>
             )}
           </div>
@@ -301,11 +313,12 @@ function ChannelRow({
 }) {
   const { t } = useTranslation();
   const name = t(`pages.crm.leads.channel_${channel}`);
+  const { classes } = useWorkModes();
   const compose = composeHref(channel, link, message);
   return (
     <li className="p-3 flex flex-wrap items-center gap-x-3 gap-y-1">
       <span className="font-medium text-sm min-w-28">{name}</span>
-      <span className="text-xs text-muted-foreground flex-1 min-w-48">{t(`pages.crm.get_leads.howto_${channel}`)}</span>
+      <span className="text-xs text-muted-foreground flex-1 min-w-48">{t(channel === 'sms' && !classes ? 'pages.crm.get_leads.howto_sms_general' : `pages.crm.get_leads.howto_${channel}`)}</span>
       <span className="flex gap-2">
         <Button variant="outline" size="sm" onClick={() => onCopy(link, name)} aria-label={t('pages.crm.get_leads.copy_for', { channel: name })}>
           {t('common.copy')}

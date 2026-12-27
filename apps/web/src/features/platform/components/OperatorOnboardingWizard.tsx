@@ -1,10 +1,13 @@
+import { PLAN_PRICE_AGOROT, studioJoiningPrice } from '@shared/platformPlan';
+import { studioDate } from '@shared/studioTime';
+import { formatCalendarDay, formatCurrency, localeFor } from '@shared/format';
 import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useMutation } from '@tanstack/react-query';
 import { Button } from '@/components/ui/button';
 import { COLOUR_PRESETS, ColourPresets } from '@/components/colour/ColourPresets';
-import { LOGO_ACCEPT, MAX_LOGO_BYTES, uploadTenantLogo } from '@/lib/tenantLogoUpload';
+import { LOGO_ACCEPT, MAX_LOGO_BYTES, prepareLogoFile, uploadTenantLogo } from '@/lib/tenantLogoUpload';
 import { Alert } from '@/components/ui/alert';
 import { supabase } from '@/lib/supabase';
 import { tenantOrigin } from '@/lib/tenantUrl';
@@ -47,16 +50,21 @@ import {
 import { platformTermsVersion } from '@/legal/acceptance';
 import { LegalPackPanel } from '@/components/legal/LegalPackPanel';
 import { TurnstileWidget } from '@/components/captcha/TurnstileWidget';
+import { CheckUnavailableNotice } from '@/components/captcha/CheckUnavailableNotice';
 import { ProviderLimits } from '@/components/providers/ProviderLimits';
 import { providerLimitKeys } from '@/lib/providerLimits';
 import { useTakbullLaunched } from '@/lib/takbullLaunch';
+import { cardOnboardingShown } from '@shared/cardOnboarding';
+import { isDevSite } from '@/lib/devStudioPicker';
+import { CardPaymentsWayChoice } from '@/features/card-payments/CardPaymentsWayChoice';
+import { rememberCardPaymentsWanted } from '@/features/card-payments/useCardPayments';
 import {
   createSelfServeStudio,
   turnstileSiteKey,
   type SelfServeStudioResult,
 } from '@/features/self-serve/selfServeSignup';
 import { friendlyError } from '@/lib/userError';
-import { languageOf, type Language } from '@shared/i18n/languages';
+import { LIVE_LANGUAGES, languageInfo, languageOf, type Language } from '@shared/i18n/languages';
 
 const SUBDOMAIN_RE = /^[a-z0-9]([a-z0-9-]*[a-z0-9])?$/;
 const HEX_COLOR = /^#[0-9A-Fa-f]{6}$/;
@@ -158,6 +166,8 @@ export function OperatorOnboardingWizard({ mode = 'operator', onSelfServeCreated
   const businessEmailOk = form.businessEmail === null || EMAIL_RE.test(form.businessEmail.trim());
   const [invoicingOther, setInvoicingOther] = useState(false);
   const [captchaToken, setCaptchaToken] = useState<string | null>(null);
+  // The check can't load on this network (filters): the studio is still made (the inbox is proved).
+  const [checkUnavailable, setCheckUnavailable] = useState(false);
   const siteKey = selfServe ? turnstileSiteKey() : null;
 
   const step: Step = STEPS[stepIndex];
@@ -231,7 +241,7 @@ export function OperatorOnboardingWizard({ mode = 'operator', onSelfServeCreated
         ...(request as Omit<ReturnType<typeof toSetupRequest>, 'ownerEmail'>),
         termsVersion: await platformTermsVersion(),
         termsLanguage: languageOf(i18n.language),
-        ...(captchaToken ? { captchaToken } : {}),
+        ...(captchaToken ? { captchaToken } : checkUnavailable ? { checkUnavailable: true } : {}),
       });
     },
     onSuccess: async (result) => {
@@ -241,6 +251,14 @@ export function OperatorOnboardingWizard({ mode = 'operator', onSelfServeCreated
           await uploadTenantLogo(result.tenantId, logoFile);
         } catch (err) {
           console.error('Setup logo upload failed', err);
+        }
+      }
+      // Never blocks either: the studio can still ask for cards in Settings → Payments.
+      if (cardOnboarding && wantsCards) {
+        try {
+          await rememberCardPaymentsWanted(result.tenantId);
+        } catch (err) {
+          console.error('Card payments wish not saved', err);
         }
       }
       onSelfServeCreated?.(result, form.name.trim());
@@ -284,8 +302,20 @@ export function OperatorOnboardingWizard({ mode = 'operator', onSelfServeCreated
   // changes. Only the untouched starting choice is replaced, never one the owner made.
   const takbullLaunched = useTakbullLaunched();
   const paymentTouched = useRef(false);
+  /**
+   * Card onboarding (owner, 23 Dec 2026), self-serve sign-up only: every new studio starts with
+   * cash, cheque, Bit and bank transfer (pay at the studio, no documents yet), and one tick asks
+   * for card payments. Receipts and cards come with the studio's own receipts account, opened
+   * from Settings → Payments → Card payments once the studio exists.
+   */
+  const cardOnboarding = selfServe && cardOnboardingShown(isDevSite()) && (takbullLaunched || isDevSite());
+  const [wantsCards, setWantsCards] = useState(false);
   useEffect(() => {
-    if (!takbullLaunched || paymentTouched.current) return;
+    if (!cardOnboarding) return;
+    setForm((prev) => ({ ...prev, paymentProvider: 'offline', invoicingProvider: 'none' }));
+  }, [cardOnboarding]);
+  useEffect(() => {
+    if (cardOnboarding || !takbullLaunched || paymentTouched.current) return;
     if (form.paymentProvider === INITIAL_FORM.paymentProvider) choosePayment('takbull');
     // eslint-disable-next-line react-hooks/exhaustive-deps -- runs when the launch answer arrives
   }, [takbullLaunched]);
@@ -314,7 +344,7 @@ export function OperatorOnboardingWizard({ mode = 'operator', onSelfServeCreated
       case 'payments':
         return invoicingPairsWithPayment(form.paymentProvider, form.invoicingProvider);
       case 'review':
-        return !selfServe || (termsAccepted && (!siteKey || Boolean(captchaToken)));
+        return !selfServe || (termsAccepted && (!siteKey || Boolean(captchaToken) || checkUnavailable));
       default:
         return true;
     }
@@ -461,8 +491,9 @@ export function OperatorOnboardingWizard({ mode = 'operator', onSelfServeCreated
           <div className="space-y-2">
             <label className="block text-sm font-medium" htmlFor="ss-language">{t('studio_setup.language')}</label>
             <select id="ss-language" className="form-input w-full" value={form.languageDefault} onChange={(e) => update('languageDefault', e.target.value as Language)}>
-              <option value="en">English</option>
-              <option value="he">עברית</option>
+              {LIVE_LANGUAGES.map((code) => (
+                <option key={code} value={code}>{languageInfo(code).nativeName}</option>
+              ))}
             </select>
           </div>
           {/* Optional: the legal documents (privacy, terms, accessibility) pre-fill from these. */}
@@ -498,6 +529,8 @@ export function OperatorOnboardingWizard({ mode = 'operator', onSelfServeCreated
       {step === 'type' && (
         <fieldset className="space-y-3">
           <legend className="mb-2 text-sm font-medium">{t('studio_setup.type_question')}</legend>
+          {/* The field is fixed after sign-up (owner, 23 Dec 2026); going back a step here still changes it. */}
+          <p className="text-sm text-gray-700">{t('studio_setup.type_fixed')}</p>
           <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
             {fieldOptions.map(({ id: vertical, name, hint }) => (
               <label
@@ -588,7 +621,13 @@ export function OperatorOnboardingWizard({ mode = 'operator', onSelfServeCreated
         </fieldset>
       )}
 
-      {step === 'payments' && (
+      {step === 'payments' && cardOnboarding && (
+        <section className="space-y-6">
+          <CardPaymentsWayChoice wantsCards={wantsCards} onChange={setWantsCards} />
+        </section>
+      )}
+
+      {step === 'payments' && !cardOnboarding && (
         <section className="space-y-6">
           <PaymentProviderChoice
             idPrefix="ss"
@@ -682,8 +721,9 @@ export function OperatorOnboardingWizard({ mode = 'operator', onSelfServeCreated
                 type="file"
                 accept={LOGO_ACCEPT}
                 aria-describedby="ss-logo-help"
-                onChange={(e) => {
-                  const file = e.target.files?.[0] ?? null;
+                onChange={async (e) => {
+                  const picked = e.target.files?.[0] ?? null;
+                  const file = picked ? await prepareLogoFile(picked) : null;
                   setLogoError(file && file.size > MAX_LOGO_BYTES ? t('studio_setup.logo_too_large') : null);
                   setLogoFile(file && file.size <= MAX_LOGO_BYTES ? file : null);
                 }}
@@ -730,11 +770,20 @@ export function OperatorOnboardingWizard({ mode = 'operator', onSelfServeCreated
           <dl className="space-y-1 text-sm">
             <ReviewRow label={t('studio_setup.name')} value={form.name} />
             <ReviewRow label={t('studio_setup.address')} value={tenantOrigin(form.subdomain.trim().toLowerCase()).replace(/^https?:\/\//, '')} ltr />
-            <ReviewRow label={t('studio_setup.language')} value={form.languageDefault === 'he' ? 'עברית' : 'English'} />
+            <ReviewRow label={t('studio_setup.language')} value={languageInfo(form.languageDefault).nativeName} />
             <ReviewRow label={t('studio_setup.step_type')} value={fieldOptions.find((o) => o.id === form.vertical)?.name ?? t(`studio_setup.vertical_${form.vertical}`)} />
             <ReviewRow label={t('settings.business.flow_legend')} value={t(`settings.business.flow_${form.paymentFlow}`)} />
-            <ReviewRow label={t('studio_setup.payment_question')} value={paymentLabel(form.paymentProvider)} />
-            <ReviewRow label={t('studio_setup.invoicing_question')} value={invoicingLabel(form.invoicingProvider)} />
+            {cardOnboarding ? (
+              <ReviewRow
+                label={t('card_payments.wizard_question')}
+                value={t(wantsCards ? 'card_payments.review_with_cards' : 'card_payments.ways_title')}
+              />
+            ) : (
+              <>
+                <ReviewRow label={t('studio_setup.payment_question')} value={paymentLabel(form.paymentProvider)} />
+                <ReviewRow label={t('studio_setup.invoicing_question')} value={invoicingLabel(form.invoicingProvider)} />
+              </>
+            )}
             {!selfServe && <ReviewRow label={t('studio_setup.owner_email')} value={form.ownerEmail.trim()} ltr />}
             {businessEmail.trim() && <ReviewRow label={t('studio_setup.business_email')} value={businessEmail.trim()} ltr />}
           </dl>
@@ -763,14 +812,16 @@ export function OperatorOnboardingWizard({ mode = 'operator', onSelfServeCreated
                   .
                 </span>
               </label>
-              <p className="text-sm text-gray-700">{t('self_serve.free_beta_note')}</p>
+              <p className="text-sm text-gray-700"><TrialPriceNote /></p>
               {siteKey && (
                 <TurnstileWidget
                   siteKey={siteKey}
                   language={languageOf(i18n.language)}
                   onToken={setCaptchaToken}
+                  onUnavailable={() => setCheckUnavailable(true)}
                 />
               )}
+              {checkUnavailable && !captchaToken && <CheckUnavailableNotice />}
             </div>
           )}
         </section>
@@ -869,5 +920,21 @@ function StudioCreated({ result, ownerEmail, name }: { result: StudioSetupResult
         </ol>
       </div>
     </section>
+  );
+}
+
+/** What sign-up costs after the free trial: the joining price while one runs (owner, 26 Dec 2026). */
+function TrialPriceNote() {
+  const { t, i18n } = useTranslation();
+  const joining = studioJoiningPrice({ today: studioDate(), trialEndsAt: null, hadPlanBefore: false, monthlyAmountAgorot: null, joiningPriceUntil: null });
+  if (!joining) return <>{t('self_serve.free_beta_note')}</>;
+  return (
+    <>
+      {t('self_serve.trial_joining_note', {
+        date: formatCalendarDay(joining.lastDay, localeFor(i18n.language)),
+        price: formatCurrency(joining.monthlyAgorot, 'ILS', i18n.language),
+        normal: formatCurrency(PLAN_PRICE_AGOROT.month, 'ILS', i18n.language),
+      })}
+    </>
   );
 }

@@ -9,6 +9,7 @@ import {
   useRef,
   useState,
 } from 'react';
+import { localStore } from '@/lib/browserStorage';
 
 export type NavDrawerMode = 'closed' | 'overlay' | 'pinned';
 
@@ -19,7 +20,7 @@ const MD_BREAKPOINT = 768;
 function readIconsOnly(): boolean {
   if (typeof window === 'undefined') return false;
   try {
-    return localStorage.getItem(STORAGE_KEY) === 'true';
+    return localStore.getItem(STORAGE_KEY) === 'true';
   } catch {
     return false;
   }
@@ -28,7 +29,7 @@ function readIconsOnly(): boolean {
 /** Saving the choice must never break the menu (private windows, blocked storage). */
 function writeIconsOnly(iconsOnly: boolean): void {
   try {
-    localStorage.setItem(STORAGE_KEY, iconsOnly ? 'true' : 'false');
+    localStore.setItem(STORAGE_KEY, iconsOnly ? 'true' : 'false');
   } catch {
     /* the menu still works for this visit */
   }

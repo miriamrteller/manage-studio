@@ -1,6 +1,8 @@
 import { createServiceClient } from "./edge-runtime/supabase.ts";
 import { resolveCheckoutSession } from "./checkout-session.ts";
 import { getPaymentProviderForTenant, isOfflinePaymentProvider } from "./payments/index.ts";
+import { cardPaymentOffered } from "./email-dist/providerPairing.js";
+import { studioCardFacts } from "./payments/card-offered.ts";
 import { isProviderNotConfiguredError } from "./payments/not-configured.ts";
 import type { CheckoutChargePayload, ClassCouponResult } from "./email-dist/checkout.js";
 import { ypayEnrolmentReturnUrls } from "./payments/ypay/enrolment-return.ts";
@@ -107,6 +109,8 @@ export async function createCheckoutCharge(
   });
 
   if (isOfflinePaymentProvider(tenant.payment_provider)) return payAtTheStudio(false);
+  // The studio switched card off (Settings > Online payments): pay the studio's own ways.
+  if (!cardPaymentOffered(studioCardFacts(tenant), { kind: "checkout" })) return payAtTheStudio(false);
 
   const provider = await getPaymentProviderForTenant(service, session.tenantId);
   let result: Awaited<ReturnType<typeof provider.createCharge>>;
@@ -116,8 +120,13 @@ export async function createCheckoutCharge(
       currency: session.currency,
       idempotencyKey: session.idempotencyKey,
       metadata: session.metadata,
+      lineItem: { name: session.offering.name },
       ...(body.pay_with === "bit" ? { payWith: "bit" as const, isMobile: body.is_mobile === true } : { embed: true }),
-      ...(tenant.payment_provider === "ypay"
+      // Pages that send the client away (YPay; Takbull's Bit on a phone, and its card page when
+      // it moves on) bring them back to /enrol/return/:id, which waits for our server and then
+      // shows "Payment successful". Takbull once came back to /enrol/complete with no id, a page
+      // that can't tell which payment it was (24 Dec 2026).
+      ...(tenant.payment_provider === "ypay" || tenant.payment_provider === "takbull"
         ? { returnUrls: await ypayEnrolmentReturnUrls(service, session.tenantId, body.engagement_id) }
         : {}),
     });

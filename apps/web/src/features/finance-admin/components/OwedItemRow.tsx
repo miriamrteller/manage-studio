@@ -13,18 +13,17 @@ import { friendlyError } from '@/lib/userError';
 import { OWED_QUERY_KEY } from '../hooks/useOwed';
 import type { OwedItem } from '@shared/owed';
 import { sendOwedReminder } from '../services/owedService';
+import { payLinkFor } from '../lib/payLink';
 import { EditEmailSection } from '@/features/email-texts/EditEmailSection';
 import { useReleasedEditableEmail } from '@/features/email-texts/useEditableEmail';
+
+/** Kept here too for older imports; the rule lives in ../lib/payLink. */
+export { payLinkFor };
 
 /** A date for "since" and "due": 12 Nov, in the admin's language. */
 export function owedDate(value: string, language: string): string {
   const day = value.length === 10 ? new Date(`${value}T12:00:00Z`) : new Date(value);
   return day.toLocaleDateString(localeFor(language), { day: 'numeric', month: 'short' });
-}
-
-/** The public pay page of a payment request. */
-export function payLinkFor(token: string, origin = window.location.origin): string {
-  return `${origin}/pay/${token}`;
 }
 
 /**

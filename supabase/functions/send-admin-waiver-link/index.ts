@@ -1,3 +1,4 @@
+import { classForChild } from "../_shared/collections/build-dunning-email-context.ts";
 import { corsHeaders, jsonResponse, internalError } from "../_shared/edge-runtime/cors.ts";
 import { ownWordsFor } from "../_shared/email-dist/emailTexts.js";
 import { createServiceClient } from "../_shared/edge-runtime/supabase.ts";
@@ -10,6 +11,7 @@ import {
 } from "../_shared/email-send.ts";
 import { withMonitoring } from "../_shared/monitoring.ts";
 import { resolveEmailLanguage } from "../_shared/resolve-email-language.ts";
+import { tenantBaseUrlFor } from "../_shared/tenant-url.ts";
 
 interface SendAdminWaiverLinkBody {
   engagementId: string;
@@ -18,18 +20,6 @@ interface SendAdminWaiverLinkBody {
   overrideReason?: string;
 }
 
-const APP_URL = Deno.env.get("APP_URL") ?? "";
-
-function getAppBaseUrl(req: Request): string {
-  if (APP_URL) return APP_URL;
-  const origin = req.headers.get("origin")?.trim();
-  if (!origin) return "";
-  try {
-    return new URL(origin).origin;
-  } catch {
-    return "";
-  }
-}
 
 Deno.serve(withMonitoring("send-admin-waiver-link", async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: corsHeaders });
@@ -94,12 +84,14 @@ Deno.serve(withMonitoring("send-admin-waiver-link", async (req) => {
 
     const { data: engagement } = await service
       .from("engagements")
-      .select("id, tenant_id, person_id, status, offering_id, waiver_deadline")
+      .select("id, tenant_id, person_id, status, offering_id, waiver_deadline, form_missing_since")
       .eq("id", body.engagementId)
       .eq("tenant_id", tenantId)
       .single();
     if (!engagement) return jsonResponse({ error: "Engagement not found" }, 404);
-    if (engagement.status !== "pending_waiver") {
+    // A paid place kept past its deadline still owes its form: the studio can send a fresh link.
+    const formStillOwed = engagement.status === "active" && Boolean(engagement.form_missing_since);
+    if (engagement.status !== "pending_waiver" && !formStillOwed) {
       return jsonResponse({ error: "Engagement is not pending waiver" }, 409);
     }
 
@@ -140,9 +132,12 @@ Deno.serve(withMonitoring("send-admin-waiver-link", async (req) => {
     }
 
     const waiverDeadline = engagement.waiver_deadline as string | null;
-    const expireAt = waiverDeadline
-      ? Math.floor(new Date(waiverDeadline).getTime() / 1000)
-      : Math.floor(Date.now() / 1000) + 7 * 24 * 3600;
+    // The link lasts until the form deadline, or 7 days when there is none or it has already
+    // passed. Bug 23 Dec 2026: a link sent after the deadline (before the 6-hourly job had kept
+    // the paid place) was already expired when the parent opened it.
+    const nowSec = Math.floor(Date.now() / 1000);
+    const deadlineSec = waiverDeadline ? Math.floor(new Date(waiverDeadline).getTime() / 1000) : 0;
+    const expireAt = deadlineSec > nowSec ? deadlineSec : nowSec + 7 * 24 * 3600;
 
     const wt = await signWaiverToken(service, {
       eid: engagement.id as string,
@@ -151,10 +146,8 @@ Deno.serve(withMonitoring("send-admin-waiver-link", async (req) => {
       exp: expireAt,
     });
 
-    const appBaseUrl = getAppBaseUrl(req);
-    if (!appBaseUrl) {
-      return jsonResponse({ error: "APP_URL is not configured and request origin is unavailable" }, 500);
-    }
+    // The client's link opens on their studio's own address, never the platform's.
+    const appBaseUrl = await tenantBaseUrlFor(service, tenantId);
     const signUrl = `${appBaseUrl}/enrol/complete?engagementId=${encodeURIComponent(engagement.id as string)}&wt=${encodeURIComponent(wt)}`;
 
     const sender = (() => {
@@ -171,7 +164,12 @@ Deno.serve(withMonitoring("send-admin-waiver-link", async (req) => {
       tenantDefault: tenant.language_default as string | null,
     });
     const own = ownWordsFor((tenant as { email_texts?: unknown } | null)?.email_texts, "waiver_link", language);
-    const className = (offering?.name as string | null) ?? "your class";
+    // A child's place: name the child, as the automatic reminders do ("Kita 3-5 for Tamar").
+    const isChild = !!resolvedRecipient && resolvedRecipient.personId !== engagement.person_id;
+    const plainClassName = (offering?.name as string | null) ?? "your class";
+    const className = isChild && offering?.name
+      ? classForChild(offering.name as string, student.name as string, language)
+      : plainClassName;
 
     let emailSent = false;
     let emailError: string | null = null;
@@ -198,7 +196,8 @@ Deno.serve(withMonitoring("send-admin-waiver-link", async (req) => {
               recipientName: guardianName,
               className,
               signUrl,
-              deadlineDate: waiverDeadline ?? undefined,
+              // Never a date that has already passed.
+              deadlineDate: deadlineSec > nowSec ? (waiverDeadline ?? undefined) : new Date(expireAt * 1000).toISOString(),
               isUrgent: false,
               // The studio's own words, in the client's language (owner, 17 Dec 2026).
               ownMessage: own.message,

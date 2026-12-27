@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import {
-  guessClient,
+  prefilledEmail,
   rowState,
   type ClientContact,
   type ImportedIncome,
@@ -29,28 +29,28 @@ describe('method from the sheet', () => {
 });
 
 const clients: ClientContact[] = [
-  { id: 'c1', name: 'Kirzner F', email: 'k@example.test' },
-  { id: 'c2', name: 'Levi', email: 'levi@example.test' },
-  { id: 'c3', name: 'Levi B', email: 'levib@example.test' },
-  { id: 'c4', name: 'Dana Cohen', email: 'dana@example.test' },
+  { id: 'c1', name: 'Alder F', email: 'k@example.test' },
+  { id: 'c2', name: 'Thornby', email: 'thornby@example.test' },
+  { id: 'c3', name: 'Thornby B', email: 'thornbyb@example.test' },
+  { id: 'c4', name: 'Dana Pemberly', email: 'dana@example.test' },
   { id: 'c5', name: 'No Email', email: null },
 ];
 
-describe('guessClient', () => {
-  it('matches the same name', () => {
-    expect(guessClient({ payer_name: 'dana  cohen', job_name: null }, clients)?.id).toBe('c4');
+// Which client a row came from is decided once, in the database (link_imported_income,
+// tested in supabase/tests/income-linked-to-clients). The screen only prefills from it.
+describe('prefilledEmail', () => {
+  it('keeps the email from the sheet', () => {
+    expect(prefilledEmail({ payer_email: 'sheet@example.test', person_id: 'c4' }, clients)).toBe('sheet@example.test');
   });
-  it('matches a client named like the job', () => {
-    expect(guessClient({ payer_name: 'Someone Else', job_name: 'Kirzner F' }, clients)?.id).toBe('c1');
+  it('else uses the linked client\'s email', () => {
+    expect(prefilledEmail({ payer_email: null, person_id: 'c4' }, clients)).toBe('dana@example.test');
   });
-  it('matches the one client whose name starts with the payer surname', () => {
-    expect(guessClient({ payer_name: 'Eli Kirzner', job_name: null }, clients)?.id).toBe('c1');
+  it('never uses a suggested client: a receipt must not go to a guess', () => {
+    expect(prefilledEmail({ payer_email: null, person_id: null }, clients)).toBe('');
   });
-  it('gives nothing when more than one client could fit', () => {
-    expect(guessClient({ payer_name: 'Ron Levi', job_name: null }, clients)).toBeNull();
-  });
-  it('never suggests a client with no email', () => {
-    expect(guessClient({ payer_name: 'No Email', job_name: null }, clients)).toBeNull();
+  it('leaves it blank when no client is linked, or the client has no email', () => {
+    expect(prefilledEmail({ payer_email: null, person_id: null }, clients)).toBe('');
+    expect(prefilledEmail({ payer_email: null, person_id: 'c5' }, clients)).toBe('');
   });
 });
 
@@ -59,10 +59,10 @@ const base: ImportedIncomeRow = {
   tenant_id: 't1',
   income_date: '2026-03-04',
   amount_minor: 120000,
-  payer_name: 'Dana Cohen',
+  payer_name: 'Dana Pemberly',
   payer_email: null,
   payment_method: 'bank transfer',
-  job_name: 'Cohen W',
+  job_name: 'Pemberly W',
   receipt_book: null,
   receipt_number: null,
   payment_id: null,
@@ -74,7 +74,7 @@ describe('planImportedReceipt', () => {
       ok: true,
       email: 'dana@example.test',
       method: 'bank_transfer',
-      name: 'Dana Cohen',
+      name: 'Dana Pemberly',
     });
   });
   it('never sends a row with an old receipt, one already sent, or another studio\'s row', () => {
@@ -92,7 +92,7 @@ describe('planImportedReceipt', () => {
 describe('importedPaymentRow', () => {
   it('is a payment recorded by hand on the day the money arrived, one per row', () => {
     const row = importedPaymentRow({
-      tenantId: 't1', personId: 'p1', accountId: null, row: base, name: 'Dana Cohen', method: 'bank_transfer', currency: 'ils', actorUserId: 'u1',
+      tenantId: 't1', personId: 'p1', accountId: null, row: base, name: 'Dana Pemberly', method: 'bank_transfer', currency: 'ils', actorUserId: 'u1',
     });
     expect(row).toMatchObject({
       provider: 'manual',
@@ -102,8 +102,8 @@ describe('importedPaymentRow', () => {
       currency: 'ILS',
       status: 'succeeded',
       paid_at: '2026-03-04T12:00:00.000Z',
-      document_name: 'Dana Cohen',
-      description: 'Cohen W',
+      document_name: 'Dana Pemberly',
+      description: 'Pemberly W',
     });
     expect(paidAtForIncomeDate('2026-01-31')).toBe('2026-01-31T12:00:00.000Z');
   });

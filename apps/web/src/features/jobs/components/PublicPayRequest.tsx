@@ -9,6 +9,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { formatDueDate, payErrorText, statusBadgeVariant, statusI18nKey } from '../lib/jobPaymentFormat';
 import { JobPaymentService } from '../services/jobPaymentService';
 import { BackToPortalButton } from './BackToPortalButton';
+import { PaymentNotThrough, PaymentSuccessful } from '@/features/card-payments/PaymentSuccessful';
 import { PrivacyNotice } from '@/components/PrivacyNotice';
 import { TermsTick, useTermsTick } from '@/components/legal/TermsTick';
 import { useIsReleased } from '@/features/whats-new/useEarlyFeatures';
@@ -20,6 +21,9 @@ import { useQueryClient } from '@tanstack/react-query';
 import { formatCurrency } from '@shared/format';
 import { isCollectable } from '@shared/jobPaymentRequestState';
 import { languageOf } from '@shared/i18n/languages';
+import { isPayLinkStopped } from '@shared/linkStopped';
+import { LinkStoppedBox } from '@/components/shared/LinkStoppedBox';
+import { friendlyError } from '@/lib/userError';
 import { studioDate } from '@shared/studioTime';
 
 import { queryKeys } from '@/lib/queryKeys';
@@ -50,7 +54,10 @@ export function PublicPayRequest({ token, result }: Props) {
   const [tickError, setTickError] = useState(false);
   // Straight from "Accept and pay deposit": the contract can be signed from here, now or later.
   const location = useLocation();
-  const signPath = safeSignPath((location.state as { signPath?: unknown } | null)?.signPath);
+  // The contract link comes with the payment (bug 24 Dec 2026: it only lived in the navigation
+  // state from the quote, so coming back from the card page lost it). The state is a fallback
+  // for the first moment, before the payment has loaded.
+  const stateSignPath = safeSignPath((location.state as { signPath?: unknown } | null)?.signPath);
 
   const queryClient = useQueryClient();
   const query = useQuery({
@@ -59,7 +66,10 @@ export function PublicPayRequest({ token, result }: Props) {
     retry: false,
   });
   const request = query.data?.request ?? null;
-  const language = request?.studio.language ?? languageOf(i18n.language);
+  const signPath = request && request.contractSignPath !== undefined ? safeSignPath(request.contractSignPath) : stateSignPath;
+  // One language for the whole page: the one it is shown in. Dates and amounts once followed the
+  // studio's language, so a Hebrew page showed "20 Dec 2026" (bug 24 Dec 2026).
+  const language = languageOf(i18n.language);
   const awaitingWebhook = result === 'success' && request !== null && request.status !== 'paid';
 
   useEffect(() => {
@@ -93,8 +103,55 @@ export function PublicPayRequest({ token, result }: Props) {
   };
 
   if (query.isLoading) return <p className="p-6 text-center">{t('common.loading')}</p>;
-  if (query.error || !request) {
-    return <p role="alert" className="p-6 text-center text-error">{t('pages.pay.notFound')}</p>;
+  // A link that opens no payment (replaced or removed) gets the polite box, never a dead end.
+  if (query.error && !isPayLinkStopped(query.error.message)) {
+    return (
+      <div className="space-y-3 p-6 text-center">
+        <p role="alert" className="text-error">{friendlyError(query.error, t)}</p>
+        <Button variant="outline" onClick={() => void query.refetch()}>{t('common.retry')}</Button>
+      </div>
+    );
+  }
+  if (!request) {
+    return (
+      <main className="p-4">
+        <LinkStoppedBox />
+      </main>
+    );
+  }
+
+  const signLink = signPath && (
+    <p className="text-sm">
+      <Link to={signPath} className="underline">{t('pages.public_quote.next_steps.sign_contract')}</Link>
+      <span className="text-muted-foreground"> · {t('pages.pay.sign_later')}</span>
+    </p>
+  );
+
+  // Paid (our server says so), or back from the card page and waiting for that: the one shared
+  // screen (bug 24 Dec 2026: a fresh payment must say "Payment successful", clearly).
+  if (request.status === 'paid' || (awaitingWebhook && polls < POLL_LIMIT)) {
+    const paidNow = result === 'success';
+    return (
+      <main className="mx-auto max-w-md space-y-3 p-4" lang={language}>
+        <p className="text-center text-sm font-medium text-muted-foreground">{request.studio.name}</p>
+        {request.status === 'paid' ? (
+          <PaymentSuccessful
+            state="paid"
+            what={request.label}
+            paid={{
+              amountMinor: request.amountMinor,
+              currency: request.currency,
+              paidAt: paidNow ? null : request.paidAt,
+            }}
+          >
+            {signLink}
+            <BackToPortalButton variant="primary" />
+          </PaymentSuccessful>
+        ) : (
+          <PaymentSuccessful state="checking" />
+        )}
+      </main>
+    );
   }
 
   const collectable = isCollectable(request.status) && !request.jobCancelled;
@@ -109,7 +166,8 @@ export function PublicPayRequest({ token, result }: Props) {
         </CardHeader>
         <CardContent className="space-y-3">
           <p className="text-lg font-medium">
-            <bdi>{request.label}</bdi>
+            {/* The studio's own words, in the studio's language. */}
+            <bdi lang={request.studio.language}>{request.label}</bdi>
           </p>
           <ClassDiscountLines
             listAmountMinor={request.listAmountMinor}
@@ -122,7 +180,7 @@ export function PublicPayRequest({ token, result }: Props) {
           </p>
           <p className="text-sm text-muted-foreground">
             {t(
-              request.dueDate && request.status !== 'paid' && request.dueDate.slice(0, 10) < studioDate()
+              request.dueDate && request.dueDate.slice(0, 10) < studioDate()
                 ? 'pages.pay.wasDue'
                 : 'pages.jobs.payments.dueOn',
               { date: formatDueDate(request.dueDate, language) },
@@ -134,18 +192,13 @@ export function PublicPayRequest({ token, result }: Props) {
             <Badge variant={statusBadgeVariant(request.status)}>{t(statusI18nKey(request.status))}</Badge>
           )}
 
-          {request.status === 'paid' && <p className="text-sm">{t('pages.pay.paidThanks')}</p>}
-          {awaitingWebhook && polls < POLL_LIMIT && (
-            <p className="text-sm" aria-live="polite">{t('pages.pay.confirming')}</p>
-          )}
           {awaitingWebhook && polls >= POLL_LIMIT && (
             <p className="text-sm" aria-live="polite">{t('pages.pay.confirmLater')}</p>
           )}
-          {result === 'failed' && collectable && (
-            <p role="alert" className="text-sm text-error">{t('pages.pay.failed')}</p>
-          )}
+          {/* The card try didn't go through: said politely, with Pay right below it. */}
+          {result === 'failed' && collectable && <PaymentNotThrough />}
           {request.jobCancelled && <p className="text-sm text-error">{t('pages.pay.jobCancelled')}</p>}
-          {!collectable && request.status !== 'paid' && !request.jobCancelled && (
+          {!collectable && !request.jobCancelled && (
             <p className="text-sm text-muted-foreground">{t('pages.pay.notCollectable')}</p>
           )}
 
@@ -199,14 +252,8 @@ export function PublicPayRequest({ token, result }: Props) {
           {error && <p role="alert" className="text-sm text-error">{error}</p>}
           {/* The studio's own ways (Bit, bank transfer, cash, cheque): the client picks one. */}
           {collectable && !awaitingWebhook && <PayDirectChoice target={{ token }} alsoOnline={onlineAvailable} />}
-          {signPath && (
-            <p className="text-sm">
-              <Link to={signPath} className="underline">{t('pages.public_quote.next_steps.sign_contract')}</Link>
-              <span className="text-muted-foreground"> · {t('pages.pay.sign_later')}</span>
-            </p>
-          )}
-          {!awaitingWebhook &&
-            (request.status === 'paid' ? <BackToPortalButton variant="primary" /> : <BackToPortalButton asLink />)}
+          {signLink}
+          {!awaitingWebhook && <BackToPortalButton asLink />}
         </CardContent>
       </Card>
     </main>

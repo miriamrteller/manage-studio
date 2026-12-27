@@ -3,9 +3,18 @@
 # Source: apps/marketing/public (static files) + apps/marketing/functions
 # (Pages Functions; the contact form posts to /api/contact).
 #
-# Two ways in:
-#   - automatically on a push to main that touches apps/marketing/**
+# Three ways in:
+#   - automatically on a push to main that touches apps/marketing/**, or the app
+#     (apps/web/src, packages/shared/src), whose "Try it" example studios it carries
 #   - Actions → deploy-marketing → Run workflow
+#   - on a schedule, as a check. Blog articles no longer need it to go live:
+#     every deploy builds scheduled articles too, and the site shows each from
+#     its time (apps/marketing/server/blog-schedule.js). A scheduled run compares
+#     the articles that are due with /blog/live.json on the live site and deploys
+#     when any is missing (only if the last deploy failed); otherwise it stops
+#     after the check (about 30 seconds).
+#     An article published more than 2 hours late gets a warning in the run
+#     summary; the run fails only if a due article is not live after deploying.
 #
 # The deploy job uses environment "production": the owner approves it.
 # Secrets (same as deploy-web): CLOUDFLARE_API_TOKEN, CLOUDFLARE_ACCOUNT_ID.
@@ -22,10 +31,20 @@ name: deploy-marketing
 
 on:
   workflow_dispatch:
+  # Just after 08:00 and 18:00 in Israel, in winter (UTC+2) and summer (UTC+3)
+  # time, plus catch-up runs at 09:23 and 19:23 UTC. GitHub delays scheduled
+  # runs under load ("High load times include the start of every hour") and
+  # may drop them, so they run at :23, and every run publishes whatever is
+  # missing: https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#schedule
+  schedule:
+    - cron: "23 5,6,9,15,16,19 * * *"
   push:
     branches: [main]
     paths:
       - "apps/marketing/**"
+      # The "Try it" example studios are built from the app: rebuild them when it changes.
+      - "apps/web/src/**"
+      - "packages/shared/src/**"
 
 permissions:
   contents: read
@@ -43,6 +62,9 @@ jobs:
   check:
     runs-on: ubuntu-latest
     timeout-minutes: 5
+    outputs:
+      deploy: ${{ github.event_name != 'schedule' || steps.due.outputs.due == 'true' }}
+      overdue: ${{ steps.due.outputs.overdue == 'true' }}
     steps:
       - uses: actions/checkout@v4
       - name: Contact-form function must be in git
@@ -60,12 +82,23 @@ jobs:
           node-version: "22"
           cache: "pnpm"
       - run: pnpm install --frozen-lockfile --filter @opalswift/marketing
-      - name: Function and legal-page tests
+      - name: Function, legal-page and blog tests
         working-directory: apps/marketing
         run: node --test test/*.test.mjs
+      - name: Blog articles pass their checks
+        working-directory: apps/marketing
+        run: node scripts/build-blog.mjs --check
+      # Scheduled runs only: deploy if a due article is not on the live site
+      # yet, however late this run is (a second deploy is harmless).
+      - name: Is a due blog article missing from the live site?
+        id: due
+        if: github.event_name == 'schedule'
+        working-directory: apps/marketing
+        run: node scripts/build-blog.mjs --missing-on=https://opalswift.com
 
   deploy:
     needs: check
+    if: needs.check.outputs.deploy == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 15
     environment: production
@@ -103,8 +136,8 @@ jobs:
         with:
           node-version: "22"
           cache: "pnpm"
-      # Only this package: wrangler is its one devDependency.
-      - run: pnpm install --frozen-lockfile --filter @opalswift/marketing
+      # The whole workspace: the "Try it" example studios are built from apps/web.
+      - run: pnpm install --frozen-lockfile
         if: steps.gate.outputs.ready == 'true'
 
       # Deploy to the project's real production branch. A different --branch
@@ -153,6 +186,34 @@ jobs:
           fi
           echo "RESEND_API_KEY is set on the Pages project."
 
+      # "Try it" example studios: the app's browser-only demo with made-up data, built
+      # from this commit into public/try/<id>/ (not committed). If a build fails, the
+      # site still goes out: try.js shows no Try it button for a missing example.
+      - name: Build the Try it example studios
+        if: steps.gate.outputs.ready == 'true'
+        id: try
+        continue-on-error: true
+        working-directory: apps/marketing
+        run: node scripts/build-try.mjs
+
+      - name: Warn when an example studio didn't build
+        if: steps.gate.outputs.ready == 'true' && steps.try.outcome == 'failure'
+        run: echo "::warning::The Try it example studios did not build; the site goes out without them. See the 'Build the Try it example studios' step."
+
+      # Writes only the articles whose time has come (Israel time); the rest
+      # stay in git until a later deploy. Not committed.
+      - name: Build the blog
+        if: steps.gate.outputs.ready == 'true'
+        working-directory: apps/marketing
+        run: node scripts/build-blog.mjs
+
+      # Cloudflare's email obfuscation turns addresses into /cdn-cgi/ links that
+      # answer 404 (Google listed one). Wraps every page's body in email_off.
+      - name: Keep email addresses as they are
+        if: steps.gate.outputs.ready == 'true'
+        working-directory: apps/marketing
+        run: node scripts/email-off.mjs
+
       - name: Stamp release id
         if: steps.gate.outputs.ready == 'true'
         # Not committed; the smoke step looks for it on the live site.
@@ -199,3 +260,17 @@ jobs:
 
           echo "### Smoke: home 200, release ${SHA::7} live, /api/contact answering — $([ $ok = 1 ] && echo all OK || echo FAILED)" >> "$GITHUB_STEP_SUMMARY"
           [ $ok = 1 ] || { echo "::error::Deployed, but the smoke check failed. Roll back: Cloudflare → Workers & Pages → $PAGES_PROJECT → Deployments → Rollback (docs/deployment/MARKETING-SITE.md)."; exit 1; }
+
+      # Every due article must be served in both languages, or the run fails.
+      - name: Blog articles are live
+        if: steps.gate.outputs.ready == 'true'
+        working-directory: apps/marketing
+        run: node scripts/build-blog.mjs --verify-live="$SITE"
+
+      # Published now, but later than it should have been: a warning in the
+      # run summary, not a red run (red is kept for an article really missing).
+      - name: Note a blog article published late
+        if: needs.check.outputs.overdue == 'true'
+        run: |
+          echo "::warning::A blog article went out more than 2 hours late (an earlier scheduled run was delayed, dropped or failed). It is live now; see the check job's log for which one."
+          echo "### Blog: an article went out more than 2 hours late, and is live now" >> "$GITHUB_STEP_SUMMARY"

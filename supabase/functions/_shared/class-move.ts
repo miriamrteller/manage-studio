@@ -11,7 +11,8 @@
  */
 import { bilingualEmail, type EmailText } from "./bilingual-email.ts";
 import { formatClassTime } from "./class-reminders.ts";
-import { isolate } from "./bidi.ts";
+import { isolateIn } from "./bidi.ts";
+import { copyIn } from "./email-dist/i18n/copy.js";
 import type { Language } from "./email-dist/i18n/languages.js";
 
 /** Enrolments in these states can be moved (not cancelled or withdrawn). */
@@ -44,22 +45,14 @@ export interface MoveClass {
   location: string | null;
 }
 
-const DAYS = {
-  en: ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"],
-  he: ["ראשון", "שני", "שלישי", "רביעי", "חמישי", "שישי", "שבת"],
-};
-
 /** "Tuesday at 5:00" / "יום שלישי ב-17:00", or "" with no fixed day. */
 export function whenText(c: MoveClass, lang: Language): string {
-  const day = c.day_of_week != null ? DAYS[lang][c.day_of_week] : null;
+  const t = copyIn(lang);
+  const day = c.day_of_week != null ? t(`class_move.days.${c.day_of_week}`) : null;
   const time = c.start_time ? formatClassTime(c.start_time, lang) : null;
-  if (lang === "he") {
-    if (day && time) return `יום ${day} ב-${time}`;
-    if (day) return `יום ${day}`;
-    return time ?? "";
-  }
-  if (day && time) return `${day} at ${time}`;
-  return day ?? time ?? "";
+  if (day && time) return t("class_move.day_time", { day, time });
+  if (day) return t("class_move.day", { day });
+  return time ?? "";
 }
 
 function firstName(name: string | null | undefined): string {
@@ -83,25 +76,16 @@ function oneLanguage(
   const parent = firstName(input.parentName);
   const who = firstName(input.studentName);
   const when = whenText(input.to, lang);
+  const t = copyIn(lang);
+  const iso = (text: string) => isolateIn(lang, text);
   const lines: string[] = [];
-  if (lang === "he") {
-    lines.push(parent ? `שלום ${isolate(parent)},` : "שלום,", "");
-    lines.push(
-      who
-        ? `ההרשמה של ${isolate(who)} עוברת מהחוג ${isolate(input.from.name)} לחוג ${isolate(input.to.name)}.`
-        : `ההרשמה עוברת מהחוג ${isolate(input.from.name)} לחוג ${isolate(input.to.name)}.`,
-    );
-    if (when) lines.push(`מהשיעור הבא: ${when}.`);
-    if (input.to.location) lines.push(`איפה: ${isolate(input.to.location)}`);
-    lines.push("", "התשלומים נשארים כמו שהם.", own || "יש שאלות? אפשר פשוט להשיב למייל הזה.", "", ...end);
-    return { subject: `שינוי חוג: ${input.to.name}`, body: lines.join("\n") };
-  }
-  lines.push(parent ? `Hi ${parent},` : "Hi,", "");
-  lines.push(who ? `${who} is moving from ${input.from.name} to ${input.to.name}.` : `The class is changing from ${input.from.name} to ${input.to.name}.`);
-  if (when) lines.push(`From the next class: ${when}.`);
-  if (input.to.location) lines.push(`Where: ${input.to.location}`);
-  lines.push("", "Payments stay as they are.", own || "Any questions? Just reply to this email.", "", ...end);
-  return { subject: `Class change: ${input.to.name}`, body: lines.join("\n") };
+  lines.push(parent ? t("class_move.greeting_named", { name: iso(parent) }) : t("class_move.greeting"), "");
+  const classes = { from: iso(input.from.name), to: iso(input.to.name) };
+  lines.push(who ? t("class_move.moving_student", { ...classes, student: iso(who) }) : t("class_move.moving", classes));
+  if (when) lines.push(t("class_move.from_next", { when }));
+  if (input.to.location) lines.push(t("class_move.where", { where: iso(input.to.location) }));
+  lines.push("", t("class_move.payments"), own || t("class_move.questions"), "", ...end);
+  return { subject: t("class_move.subject", { class: input.to.name }), body: lines.join("\n") };
 }
 
 /** The parents' email: English, then Hebrew. */

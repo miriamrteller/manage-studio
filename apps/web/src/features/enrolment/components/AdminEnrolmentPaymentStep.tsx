@@ -2,6 +2,8 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/button';
 import { useTenant } from '@/hooks/useTenant';
+import { cardPaymentOffered } from '@shared/providerPairing';
+import { studioCardFactsOf } from '@/features/pay-direct/studioCards';
 import { EnrolmentPaymentForm } from './EnrolmentPaymentForm';
 import { useCheckoutBootstrap } from '../hooks/useCheckoutBootstrap';
 import type { CheckoutChargePayload } from '@shared/checkout';
@@ -206,8 +208,8 @@ export function AdminEnrolmentPaymentStep({
       <p className="text-sm text-gray-600">{t('pages.admin_enrol.payment_desc')}</p>
 
       <div className="space-y-2">
-        {/* Pay-at-the-studio tenants have no online card payment. */}
-        {tenantConfig?.payment_provider !== 'offline' && (
+        {/* Card only where the studio takes cards (its provider and its "Card (online)" switch). */}
+        {cardPaymentOffered(studioCardFactsOf(tenantConfig), { kind: 'checkout' }) && (
           <Button
             variant="outline"
             className="w-full justify-start p-4 h-auto"

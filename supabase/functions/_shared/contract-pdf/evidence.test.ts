@@ -39,7 +39,7 @@ const job: JobContractContext = {
   waiverEvidenceId: null,
   jobStatus: "booked",
   clientEmail: "dana@example.com",
-  fields: { client_name: "Dana Cohen", shoot_date: "24 November 2026", location: "Tel Aviv", package: "Family", price: "₪1,250.00" },
+  fields: { client_name: "Dana Pemberly", shoot_date: "24 November 2026", location: "Tel Aviv", package: "Family", price: "₪1,250.00" },
 };
 
 const baseParams = {
@@ -49,7 +49,7 @@ const baseParams = {
   template: { name: "Photography agreement", version: 3 },
   wordingSnapshot: "Signed wording",
   evidenceId: EVIDENCE,
-  typedName: "Dana Cohen",
+  typedName: "Dana Pemberly",
   signedAt: "2026-10-30T10:15:42.000Z",
   signerEmail: "dana@example.com",
   consentVersionHash: "a".repeat(64),
@@ -117,7 +117,7 @@ Deno.test("job contract: the PDF carries the job fields, signer and evidence id"
   const input = seen as { details: Record<string, string>; signature: Record<string, string>; wording: string; title: string };
   assertEquals(input.title, "Photography agreement");
   assertEquals(input.wording, "Signed wording");
-  assertEquals(input.details, { clientName: "Dana Cohen", shootDate: "24 November 2026", packageName: "Family", location: "Tel Aviv", price: "₪1,250.00" });
+  assertEquals(input.details, { clientName: "Dana Pemberly", shootDate: "24 November 2026", packageName: "Family", location: "Tel Aviv", price: "₪1,250.00" });
   assertEquals(input.signature.evidenceId, EVIDENCE);
   assertEquals(input.signature.consentVersionHash, "a".repeat(64));
 });
@@ -174,7 +174,7 @@ const fields: WaiverRecordFields = {
   person_id: job.personId,
   signed_at: "2026-10-30T10:15:42.000Z",
   signed_by_email: "dana@example.com",
-  signed_by_name: "Dana Cohen",
+  signed_by_name: "Dana Pemberly",
   signed_by_role: "self",
   tenant_id: TENANT,
   user_agent: "Mozilla/5.0",

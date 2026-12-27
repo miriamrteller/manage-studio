@@ -2,6 +2,7 @@ import { useEffect, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useSearchParams } from 'react-router-dom';
 import { supabase } from '@/lib/supabase';
+import { classifyAuthError } from '@/lib/authErrors';
 import { useTenant } from '@/hooks/useTenant';
 import { Button } from '@/components/ui/button';
 import { WaiverStep } from '@/features/enrolment/components/WaiverStep';
@@ -12,7 +13,11 @@ import { JobAfterSignNextStep, JobPayFirstLink } from '@/features/jobs/component
 import { BackToPortalButton } from '@/features/jobs/components/BackToPortalButton';
 import { resolveTenantSubdomain } from '@/lib/resolveTenantSubdomain';
 import { useCaptcha } from '@/components/captcha/useCaptcha';
+import { CheckUnavailableNotice } from '@/components/captcha/CheckUnavailableNotice';
+import { sendAuthEmailWithoutCheck } from '@/lib/loginEmailOtp';
 import { readerLanguage } from '@/legal/readerLanguage';
+import { TenantDB } from '@/lib/db';
+import { readFormStudent, type FormStudent } from '@/features/enrolment/lib/formStudent';
 
 type PageState =
   | { kind: 'loading' }
@@ -27,6 +32,9 @@ type PageState =
     isJob?: boolean;
     /** Guest link: name and phone of the person the link was sent to. */
     signerPrefill?: { fullName: string | null; phone: string | null };
+    /** Who the form is for (a child when a parent signs) and the class. */
+    student?: FormStudent;
+    className?: string | null;
   }
   | { kind: 'already_signed'; isJob?: boolean }
   | { kind: 'cancelled' }
@@ -54,6 +62,7 @@ export default function EnrolCompletePage() {
   const [state, setState] = useState<PageState>({ kind: 'loading' });
   const [resendEmail, setResendEmail] = useState('');
   const [resendSent, setResendSent] = useState(false);
+  const [resendError, setResendError] = useState<string | null>(null);
   const [resendLoading, setResendLoading] = useState(false);
   const captcha = useCaptcha();
 
@@ -113,6 +122,8 @@ export default function EnrolCompletePage() {
             waiverToken,
             ...(data.isJob === true ? { isJob: true } : {}),
             signerPrefill: readSignerPrefill(data.signerPrefill),
+            student: readFormStudent(data.student),
+            className: typeof data.className === 'string' ? data.className : null,
           });
         } catch (err) {
           if (cancelled) return;
@@ -161,7 +172,18 @@ export default function EnrolCompletePage() {
         current_status: string;
       };
 
-      if (eng.current_status === 'active')    { setState({ kind: 'already_signed' }); return; }
+      if (eng.current_status === 'active') {
+        // A paid place kept past its deadline without a form is active too: it still opens the form.
+        const { data: kept } = await TenantDB.selectFor('engagements', tenant!)
+          .select('form_missing_since')
+          .eq('id', engagementId)
+          .maybeSingle();
+        if (cancelled) return;
+        if (!(kept as { form_missing_since?: string | null } | null)?.form_missing_since) {
+          setState({ kind: 'already_signed' });
+          return;
+        }
+      }
       if (eng.current_status === 'cancelled') { setState({ kind: 'cancelled' });      return; }
 
       // The active form for this participant (child or adult health declaration by age).
@@ -185,12 +207,21 @@ export default function EnrolCompletePage() {
         return;
       }
 
+      // Who the form is for, so a parent sees the child's name and the child fields.
+      const { data: personRow } = await TenantDB.selectFor('people', tenant!)
+        .select('name, date_of_birth')
+        .eq('id', eng.person_id)
+        .maybeSingle();
+      if (cancelled) return;
+      const person = personRow as { name: string | null; date_of_birth: string | null } | null;
+
       setState({
         kind: 'ready',
         personId: eng.person_id,
         offeringId: eng.offering_id,
         template: parsedTemplate.data,
         waiverToken: null,
+        student: readFormStudent(person ? { name: person.name, dateOfBirth: person.date_of_birth } : null),
       });
     };
 
@@ -201,19 +232,30 @@ export default function EnrolCompletePage() {
   }, [engagementId, tenant, waiverToken, t]);
 
   const handleResend = async () => {
-    if (!resendEmail.trim() || !captcha.ready) return;
+    if (!resendEmail.trim() || (!captcha.ready && !captcha.unavailable)) return;
     setResendLoading(true);
+    setResendError(null);
     try {
-      await supabase.auth.signInWithOtp({
-        email: resendEmail.trim(),
-        options: {
-          emailRedirectTo: `${window.location.origin}/auth/callback?pendingWaiverEngagementId=${encodeURIComponent(engagementId)}`,
-          // A new account belongs to this studio (the database refuses one without a studio).
-          data: { subdomain: resolveTenantSubdomain() ?? '' },
-          ...captcha.authOptions(),
-        },
-      });
+      const redirectTo = `${window.location.origin}/auth/callback?pendingWaiverEngagementId=${encodeURIComponent(engagementId)}`;
+      const subdomain = resolveTenantSubdomain() ?? '';
+      // The check can't load on this network (filters): our server sends the same email.
+      const { error } = !captcha.token && captcha.unavailable
+        ? await sendAuthEmailWithoutCheck({ kind: 'client', email: resendEmail.trim(), redirectTo, subdomain })
+        : await supabase.auth.signInWithOtp({
+            email: resendEmail.trim(),
+            options: {
+              emailRedirectTo: redirectTo,
+              // A new account belongs to this studio (the database refuses one without a studio).
+              data: { subdomain },
+              ...captcha.authOptions(),
+            },
+          });
       captcha.reset();
+      // The site's hourly email cap: say so, rather than "sent" for an email that never went.
+      if (error && classifyAuthError(error.message) === 'email_limit') {
+        setResendError(t('errors.email_limit'));
+        return;
+      }
       setResendSent(true);
     } catch {
       setResendSent(true);
@@ -268,11 +310,13 @@ export default function EnrolCompletePage() {
                 onKeyDown={(e) => { if (e.key === 'Enter') void handleResend(); }}
               />
               {captcha.widget}
+              {captcha.unavailable && <CheckUnavailableNotice />}
+              {resendError && <p className="text-sm text-red-700" role="alert">{resendError}</p>}
               <Button
                 type="button"
                 variant="primary"
                 onClick={() => void handleResend()}
-                disabled={!resendEmail.trim() || resendLoading || !captcha.ready}
+                disabled={!resendEmail.trim() || resendLoading || (!captcha.ready && !captcha.unavailable)}
                 className="w-full"
               >
                 {resendLoading ? t('common.loading') : t('pages.enrol_complete.resend_btn')}
@@ -374,6 +418,10 @@ export default function EnrolCompletePage() {
           waiverToken={state.waiverToken ?? undefined}
           isJobContract={state.isJob === true}
           guestSignerPrefill={state.signerPrefill}
+          studentName={state.student?.name ?? undefined}
+          studentDateOfBirth={state.student?.dateOfBirth ?? undefined}
+          className={state.className ?? undefined}
+          isMinorStudent={state.student?.isMinor ?? false}
           onComplete={() => setState(state.isJob ? { kind: 'signed', isJob: true } : { kind: 'signed' })}
           onPrevious={() => { /* no back on standalone page */ }}
           canGoBack={false}

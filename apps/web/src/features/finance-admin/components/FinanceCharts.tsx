@@ -6,7 +6,7 @@ import { formatCurrency } from '@shared/format';
 import { supabase } from '@/lib/supabase';
 import { useTenant } from '@/hooks/useTenant';
 import { usePaidPayments } from '../hooks/useAccountantData';
-import { lastMonths, revenueByMethod, revenueByMonth } from '../lib/financeCharts';
+import { lastMonths, moneyAxisTicks, revenueByMethod, revenueByMonth } from '../lib/financeCharts';
 import { majorToMinor, minorToMajor } from '@shared/money';
 import { COLLECTABLE_JOB_PAYMENT_STATUSES, outstandingMinor } from '@shared/jobPaymentRequestState';
 import { currencyOf } from '@shared/currency';
@@ -68,6 +68,7 @@ export function FinanceCharts() {
   if (isLoading || !rows) return <p role="status">{t('common.loading')}</p>;
 
   const monthData = byMonth.map((m) => ({ ...m, label: monthLabel(m.month, i18n.language), value: minorToMajor(m.netMinor) }));
+  const monthTicks = moneyAxisTicks(monthData.map((m) => m.value));
   const methodData = byMethod.map((m) => ({ ...m, label: methodLabel(m.method), value: minorToMajor(m.totalMinor) }));
 
   return (
@@ -101,8 +102,11 @@ export function FinanceCharts() {
                 tick={{ fill: AXIS_TEXT, fontSize: 12 }}
                 tickLine={false}
                 axisLine={false}
-                width={64}
-                tickFormatter={(v: number) => formatCurrency(Math.round(v) * 100, currency, i18n.language)}
+                width={72}
+                domain={[monthTicks[0], monthTicks[monthTicks.length - 1]]}
+                ticks={monthTicks}
+                allowDecimals={false}
+                tickFormatter={(v: number) => money(majorToMinor(v))}
               />
               <Tooltip
                 cursor={{ fill: 'rgba(0,0,0,0.04)' }}

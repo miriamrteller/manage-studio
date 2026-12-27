@@ -1,0 +1,9 @@
+# "Try it" example studios (scripts/build-try.mjs, try.js). They run entirely in the
+# visitor's browser: the policy below lets them load only their own files and talk to
+# nothing else, so even a mistake can't send anything anywhere. Only this site may
+# show them in a frame, and search engines don't list them.
+/try/*
+  Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self'; media-src 'self' blob:; worker-src 'self' blob:; object-src 'none'; form-action 'none'; base-uri 'self'; frame-ancestors 'self'
+  X-Frame-Options: SAMEORIGIN
+  X-Robots-Tag: noindex, nofollow
+  Referrer-Policy: no-referrer

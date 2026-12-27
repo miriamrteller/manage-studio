@@ -3,8 +3,11 @@
   "uses_active_person_rule": [
     "expire-scheduling-holds",
     "run-auto-emails",
+    "run-class-reminders",
     "run-enrolment-payment-dunning",
-    "run-platform-billing"
+    "run-platform-billing",
+    "run-shoot-emails",
+    "send-waiver-reminder"
   ],
   "not_a_client_reminder": {
     "check-invoicing-auth": "Checks the studio's invoicing connection; emails nobody.",
@@ -17,9 +20,6 @@
     "run-job-payment-reminders": "Project and booking payment reminders are for money really owed. Owner, 22 Dec 2026: keep automatic reminders for money owed even when the person is inactive."
   },
   "to_review": {
-    "run-class-reminders": "Morning class reminder and no-class notice to enrolled families. Not yet checked whether an inactive pupil with a current place is skipped.",
-    "run-monthly-billing": "Monthly class fees. Not yet checked whether an inactive pupil's plan is skipped.",
-    "run-shoot-emails": "Photographer shoot reminder, thank-you, gallery and review emails. Not yet checked for inactive clients.",
-    "send-waiver-reminder": "Form and health declaration reminders before a class starts. Not yet checked for inactive pupils."
+    "run-monthly-billing": "Monthly class fees. Checked 23 Dec 2026: it does not look at the pupil's status, and making a pupil inactive does not end the schedule. Waits for the owner's choice."
   }
 }

@@ -1,4 +1,5 @@
 import { INACTIVITY_LIMIT_MS } from './config';
+import { localStore, type SafeStorage } from '@/lib/browserStorage';
 
 /**
  * The time of the last user activity, kept in localStorage so every tab of this browser
@@ -9,12 +10,8 @@ export const LAST_ACTIVITY_KEY = 'opalswift:last-activity';
 /** Written when a tab signs the user out for inactivity, so the other tabs show the notice too. */
 export const SIGNED_OUT_KEY = 'opalswift:inactivity-signed-out';
 
-function store(): Storage | null {
-  try {
-    return typeof localStorage === 'undefined' ? null : localStorage;
-  } catch {
-    return null;
-  }
+function store(): SafeStorage {
+  return localStore;
 }
 
 export function readLastActivity(): number | null {

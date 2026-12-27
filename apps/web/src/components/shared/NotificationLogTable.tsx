@@ -1,6 +1,7 @@
 import type { KeyboardEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { NotificationLog } from '@shared/schemas';
+import { loggedEmailNameKey } from '@shared/index';
 import { SortableHeader } from '@/components/shared/table';
 import { Button } from '@/components/ui/button';
 import {
@@ -78,8 +79,8 @@ export function NotificationLogTable({
               <td className="px-4 py-2">
                 <bdi>{formatNotificationLogRecipient(log) ?? '—'}</bdi>
               </td>
-              <td className="px-4 py-2 max-w-[16rem] truncate" title={log.template_name}>
-                {log.template_name}
+              <td className="px-4 py-2 max-w-[16rem] truncate">
+                {t(`notification_names.${loggedEmailNameKey(log.template_name)}`)}
               </td>
               <td className="px-4 py-2">
                 <span

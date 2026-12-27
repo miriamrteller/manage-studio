@@ -11,6 +11,7 @@ import type { JobPhotoShop } from '../services/photoShopService';
 import { JobPhotoShopPhotos } from './JobPhotoShopPhotos';
 
 import { queryKeys } from '@/lib/queryKeys';
+import { localStore } from '@/lib/browserStorage';
 /** Remembers the "already watermarked" tick for the studio's next shoots (prefill). */
 const IN_PHOTOS_KEY = 'os_photo_shop_watermark_in_photos';
 
@@ -96,7 +97,7 @@ function SmugMugGallery({ engagementId, shop }: { engagementId: string; shop: Jo
 
   const savedInPhotos = shop.smugmug_check?.items?.some((i) => i.code === 'watermark' && i.value === 'in_photos');
   const [inPhotos, setInPhotos] = useState<boolean>(
-    () => savedInPhotos ?? (typeof localStorage !== 'undefined' && localStorage.getItem(IN_PHOTOS_KEY) === '1'),
+    () => savedInPhotos ?? (localStore.getItem(IN_PHOTOS_KEY) === '1'),
   );
   const tickId = useId();
 
@@ -142,7 +143,7 @@ function SmugMugGallery({ engagementId, shop }: { engagementId: string; shop: Jo
               onChange={(e) => {
                 check.reset();
                 setInPhotos(e.target.checked);
-                try { localStorage.setItem(IN_PHOTOS_KEY, e.target.checked ? '1' : '0'); } catch { /* private mode */ }
+                try { localStore.setItem(IN_PHOTOS_KEY, e.target.checked ? '1' : '0'); } catch { /* private mode */ }
               }} />
             <label htmlFor={tickId}>{t('pages.jobs.photo_shop.source.in_photos')}</label>
           </div>

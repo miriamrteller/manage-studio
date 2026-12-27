@@ -20,8 +20,10 @@
  * Sending from an un-onboarded domain returns "Sender domain not verified".
  */
 import { getEnv } from "./edge-runtime/env.ts";
+import { emailLanguageOf, withPoweredByHtml, withPoweredByText } from "./email-dist/poweredBy.js";
+import type { Language } from "./email-dist/i18n/languages.js";
 
-/** A file to attach. Resend takes attachments; see sendHtmlEmail for Cloudflare. */
+/** A file to attach. Both transports send it (the reply relay depends on that). */
 export interface EmailAttachment {
   filename: string;
   content: Uint8Array;
@@ -143,6 +145,23 @@ async function sendViaResend(
   };
 }
 
+/**
+ * Every email OpalSwift sends ends with "Powered by OpalSwift", the logo and a link to
+ * opalswift.com (owner, 23 Dec 2026), under the studio's own footer, in the email's language,
+ * in both the HTML and the plain-text part. Added here, where every email leaves, so no email
+ * can miss it (guard: apps/web/src/__tests__/powered-by-guard.test.ts).
+ */
+export function withPoweredBy<T extends { html: string; text?: string; language?: Language }>(
+  options: T,
+): T & { html: string; text: string } {
+  const language = options.language ?? emailLanguageOf(options.html);
+  return {
+    ...options,
+    html: withPoweredByHtml(options.html, language),
+    text: withPoweredByText(options.text ?? htmlToText(options.html), language),
+  };
+}
+
 /** Which transport sendHtmlEmail() will pick with the current environment. */
 export function resolveEmailTransport(): "cloudflare" | "resend" | "none" {
   const transport = (getEnv("EMAIL_TRANSPORT") ?? "").trim().toLowerCase();
@@ -169,13 +188,15 @@ export async function sendHtmlEmail(options: {
   /** Override the derived plain-text part. */
   text?: string;
   /**
-   * Attachments are sent on the Resend transport. The Cloudflare Email Sending
-   * REST path does not take them here, so a caller that must reach the
-   * recipient either way also puts a download link in the body — see
-   * supportsAttachments().
+   * Attachments are sent on both transports (Cloudflare REST takes base64
+   * `attachments` since 24 Dec 2026). supportsAttachments() still says Resend
+   * only, so the contract email keeps its download link as before.
    */
   attachments?: EmailAttachment[];
+  /** The email's language, for the "Powered by OpalSwift" line. Read from its <html lang/dir> when left out. */
+  language?: Language;
 }): Promise<SendEmailResult> {
+  options = withPoweredBy(options);
   // Transport selection. Both pipes stay wired; EMAIL_TRANSPORT flips between
   // them without touching credentials:
   //   resend      — force Resend (launch: free tier, opalswift.com verified
@@ -221,6 +242,16 @@ export async function sendHtmlEmail(options: {
     text: options.text ?? htmlToText(options.html),
   };
   if (options.replyTo) body.reply_to = parseAddress(options.replyTo);
+  // Base64 content, filename, type, disposition; 25 MiB in all:
+  // https://developers.cloudflare.com/email-service/api/send-emails/rest-api/
+  if (options.attachments?.length) {
+    body.attachments = options.attachments.map((a) => ({
+      content: bytesToBase64(a.content),
+      filename: a.filename,
+      type: a.contentType,
+      disposition: "attachment",
+    }));
+  }
 
   const response = await fetch(
     `https://api.cloudflare.com/client/v4/accounts/${accountId}/email/sending/send`,

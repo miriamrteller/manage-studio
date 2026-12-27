@@ -1,43 +1,15 @@
-// @vitest-environment jsdom
 /**
  * Beta provider-switch rule (owner decision): a studio may only move from paying at the studio
  * with no tax documents to Grow, YPay or Invoice4U. The database enforces it
- * (supabase/tests/provider-switch); this checks the web copy of the rule and that a refused
- * save tells the admin to contact support.
+ * (supabase/tests/provider-switch); this checks the web copy of the rule.
  * Run: pnpm -C apps/web test provider-switch-rule.test.tsx
  */
-import { describe, it, expect, vi, afterEach } from 'vitest';
-import { render, screen, cleanup, fireEvent, waitFor } from '@testing-library/react';
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { describe, it, expect } from 'vitest';
 import {
   canChoosePaymentProvider,
   isProviderSwitchBlockedError,
   paymentProviderSwitchAllowed,
 } from '@shared/providerPairing';
-import { GrowSettingsForm } from '../features/settings/components/GrowSettingsForm';
-
-const { rpc, tenantState } = vi.hoisted(() => ({
-  rpc: vi.fn(),
-  tenantState: {} as Record<string, unknown>,
-}));
-vi.mock('@/lib/supabase', () => ({
-  supabase: { rpc, functions: { invoke: vi.fn() }, from: () => ({ select: () => ({ eq: async () => ({ data: [], error: null }) }) }) },
-}));
-vi.mock('@/hooks/useTenant', () => ({ useTenant: () => ({ id: 'tenant-1', ...tenantState }) }));
-vi.mock('@/lib/query-client', () => ({ default: { invalidateQueries: vi.fn() } }));
-vi.mock('../features/finance-admin/components/FinanceHealthCard', () => ({ FinanceHealthCard: () => null }));
-vi.mock('react-i18next', () => ({
-  useTranslation: () => ({
-    t: (key: string, opts?: { defaultValue?: string }) => opts?.defaultValue ?? key,
-    i18n: { language: 'en' },
-  }),
-}));
-
-afterEach(() => {
-  cleanup();
-  rpc.mockReset();
-  for (const k of Object.keys(tenantState)) delete tenantState[k];
-});
 
 const offlineNone = { payment: 'offline', invoicing: 'none' };
 
@@ -72,56 +44,5 @@ describe('paymentProviderSwitchAllowed', () => {
     expect(isProviderSwitchBlockedError({ message: 'payment_provider_switch_blocked' })).toBe(true);
     expect(isProviderSwitchBlockedError(new Error('tenant_admin role required'))).toBe(false);
     expect(isProviderSwitchBlockedError(null)).toBe(false);
-  });
-});
-
-function fillGrow() {
-  fireEvent.change(screen.getByLabelText('Grow user ID'), { target: { value: 'user-1' } });
-  fireEvent.change(screen.getByLabelText('Page code'), { target: { value: 'page-1' } });
-  fireEvent.change(screen.getAllByLabelText('API key').at(-1)!, { target: { value: 'key-1' } });
-  fireEvent.click(screen.getByRole('button', { name: 'common.save' }));
-}
-
-const wrap = () =>
-  render(
-    <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>
-      <GrowSettingsForm embedded />
-    </QueryClientProvider>,
-  );
-
-describe('Grow keys', () => {
-  it('a studio paying at the studio connects Grow and gets its webhook key', async () => {
-    Object.assign(tenantState, { payment_provider: 'offline', invoicing_provider: 'none' });
-    rpc.mockImplementation(async (name: string) => {
-      if (name === 'get_grow_webhook_key_status') return { data: [{ configured: false }], error: null };
-      if (name === 'rotate_grow_webhook_key') return { data: 'whk_new', error: null };
-      return { data: null, error: null };
-    });
-    wrap();
-    fillGrow();
-    await waitFor(() =>
-      expect(rpc).toHaveBeenCalledWith('save_tenant_grow_credentials', {
-        p_user_id: 'user-1',
-        p_page_code: 'page-1',
-        p_api_key: 'key-1',
-      }),
-    );
-    await waitFor(() => expect(rpc).toHaveBeenCalledWith('rotate_grow_webhook_key'));
-    expect(await screen.findByDisplayValue('whk_new')).toBeTruthy();
-  });
-
-  it('a refused switch tells the admin to contact support', async () => {
-    Object.assign(tenantState, { payment_provider: 'ypay', invoicing_provider: 'ypay' });
-    rpc.mockImplementation(async (name: string) => {
-      if (name === 'save_tenant_grow_credentials') {
-        return { data: null, error: { message: 'payment_provider_switch_blocked', code: '42501' } };
-      }
-      if (name === 'get_grow_webhook_key_status') return { data: [{ configured: false }], error: null };
-      return { data: null, error: null };
-    });
-    wrap();
-    fillGrow();
-    expect(await screen.findByText('settings.offline_payments.switch_contact_support')).toBeTruthy();
-    expect(rpc).not.toHaveBeenCalledWith('rotate_grow_webhook_key');
   });
 });

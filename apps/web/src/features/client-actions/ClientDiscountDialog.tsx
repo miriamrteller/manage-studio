@@ -1,4 +1,6 @@
 import { useEffect, useId, useState } from 'react';
+import { useWorkModes } from '@/hooks/useWorkModes';
+import { useHasClassEnrolments } from '@/hooks/useHasClassEnrolments';
 import { useTranslation } from 'react-i18next';
 import { useQueryClient } from '@tanstack/react-query';
 import { formatCurrency } from '@shared/format';
@@ -34,6 +36,11 @@ import { queryKeys } from '@/lib/queryKeys';
  */
 export function ClientDiscountDialog({ clients, onClose }: { clients: ClientTarget[]; onClose: () => void }) {
   const { t, i18n } = useTranslation();
+  // Wording for studios without classes (owner, 24 Dec 2026: no class words where there are none).
+  const { classes } = useWorkModes();
+  // "Own price a month" works only on classes: offered with Classes ticked or open class
+  // enrolments, and always while one is on file, so nothing saved disappears (owner, 24 Dec 2026).
+  const hasClassEnrolments = useHasClassEnrolments(!classes);
   const tenant = useTenant();
   const queryClient = useQueryClient();
   const id = useId();
@@ -123,11 +130,11 @@ export function ClientDiscountDialog({ clients, onClose }: { clients: ClientTarg
       try {
         changed = await applyClientDiscountNow(changedEmails);
       } catch {
-        setMessage({ ok: false, text: t('client_actions.discount.now_failed') });
+        setMessage({ ok: false, text: t(classes ? 'client_actions.discount.now_failed' : 'client_actions.discount.now_failed_general') });
         return;
       }
     }
-    setMessage({ ok: true, text: changed > 0 ? `${text} ${t('client_actions.discount.now_done', { count: changed })}` : text });
+    setMessage({ ok: true, text: changed > 0 ? `${text} ${t(classes ? 'client_actions.discount.now_done' : 'client_actions.discount.now_done_general', { count: changed })}` : text });
     await queryClient.invalidateQueries({ queryKey: queryKeys.classDiscountClients(tenant?.id) });
     if (changed > 0) {
       await queryClient.invalidateQueries({ queryKey: [OWED_QUERY_KEY] });
@@ -217,7 +224,11 @@ export function ClientDiscountDialog({ clients, onClose }: { clients: ClientTarg
           <span className="font-medium">{t('client_actions.discount.for')}</span> {names}
         </p>
         <p className="text-xs text-muted-foreground">
-          {t(nowReleased ? 'client_actions.discount.hint_now' : 'client_actions.discount.hint')}
+          {t(
+            nowReleased
+              ? classes ? 'client_actions.discount.hint_now' : 'client_actions.discount.hint_now_general'
+              : classes ? 'client_actions.discount.hint' : 'client_actions.discount.hint_general',
+          )}
         </p>
         {ownOnFile.length > 0 && (
           <p className="text-sm">
@@ -257,7 +268,7 @@ export function ClientDiscountDialog({ clients, onClose }: { clients: ClientTarg
               >
                 <option value="percent">{t('settings.class_discounts.unit_percent')}</option>
                 <option value="amount">{t('settings.class_discounts.unit_amount', { currency })}</option>
-                {ownReleased && personIds.length > 0 && (
+                {ownReleased && personIds.length > 0 && (classes || hasClassEnrolments || ownOnFile.length > 0) && (
                   <option value="fixed">{t('client_actions.discount.unit_fixed', { currency })}</option>
                 )}
               </select>
@@ -322,7 +333,7 @@ export function ClientDiscountDialog({ clients, onClose }: { clients: ClientTarg
           <label className="flex items-start gap-2 text-sm">
             <Checkbox className="mt-1" checked={applyNow} onCheckedChange={setApplyNow} />
             <span>
-              {t('client_actions.discount.now_label')}
+              {t(classes ? 'client_actions.discount.now_label' : 'client_actions.discount.now_label_general')}
               <span className="block text-xs text-muted-foreground">{t('client_actions.discount.now_hint')}</span>
             </span>
           </label>

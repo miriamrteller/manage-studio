@@ -1,6 +1,7 @@
 import { assert, assertEquals } from "https://deno.land/std@0.224.0/assert/mod.ts";
 import { APP_PAGES, SKIN_WORDING } from "./app-map.ts";
-import { findPages, menuSchema, pagesFor, pagesText, questionWords, wordForms } from "./app-pages.ts";
+import { findPages, gatesFor, menuSchema, pagesFor, pagesText, questionWords, wordForms } from "./app-pages.ts";
+import { RELEASES } from "./email-dist/releases.js";
 
 const danceMenu = [
   { path: "/admin", label: "Home" },
@@ -111,4 +112,53 @@ Deno.test("the menu from the app is bounded", () => {
   assert(menuSchema.safeParse(danceMenu).success);
   assert(!menuSchema.safeParse(Array.from({ length: 81 }, () => ({ path: "/admin", label: "x" }))).success);
   assert(!menuSchema.safeParse([{ path: "/admin", label: "x".repeat(81) }]).success);
+});
+
+// Bug (13 Dec 2026): "how do i edit the wording of the email", asked on Leads, went
+// unanswered: Leads has its own email words box, but the page the person was on was only
+// nudged, so other pages crowded it out.
+Deno.test("bug 13 Dec: the page the person is on is always one of the pages searched", () => {
+  const menu = [...danceMenu, { path: "/admin/leads", label: "Leads" }, { path: "/admin/people/notifications", label: "Students › Notifications" }];
+  const asked = "how do i edit the wording of the email";
+  const onLeads = findPages(asked, "en", "dance-studio", menu, "/admin/leads");
+  assert(onLeads.some((p) => p.path === "/admin/leads"), onLeads.map((p) => p.path).join(","));
+  assert(onLeads.length <= 4);
+  // A follow-up with no words worth looking for still gets the page they're on.
+  assertEquals(findPages("what is this page?", "en", "dance-studio", menu, "/admin/leads").map((p) => p.path), ["/admin/leads"]);
+  assertEquals(findPages("what is this page?", "en", "dance-studio", menu), []);
+  // A person's page counts as the list it was opened from.
+  const onPerson = findPages(asked, "en", "dance-studio", menu, "/admin/people/0b7c5d1e");
+  assert(onPerson.some((p) => p.path === "/admin/people"));
+  // Settings' tabs share one address: the tab that fits the question.
+  const onSettings = findPages("where do I turn on two-step sign-in", "en", "dance-studio", menu, "/admin/settings");
+  assertEquals(onSettings[0]?.path, "/admin/settings?tab=security");
+  // An unknown address below Home doesn't bring in Home.
+  assert(!findPages(asked, "en", "dance-studio", menu, "/admin/nowhere").some((p) => p.path === "/admin"));
+});
+
+// Bug (25 Dec 2026): hidden features (card set-up, the OpalSwift plan) stayed in the map, so
+// Ask OpalSwift could describe them before they were switched on.
+Deno.test("hidden features stay out until their switch is on", () => {
+  const words = (open: (g: string) => boolean) =>
+    pagesFor("dance-studio", undefined, open).flatMap((p) => p.parts.flatMap((part) => part.en)).join(" ");
+  assert(!/UPay/.test(words(() => false)));
+  assert(/UPay/.test(words((g) => g === "card_onboarding")));
+  assert(!/UPay/.test(words((g) => g === "platform_plan")));
+  assert(gatesFor(["platform:plan.test"])("platform_plan"));
+  // Set-up is sold by email only: its plan-page wording stays out even with the plan open.
+  assert(!gatesFor(["platform:plan.test"])("setup_for_sale"));
+});
+
+// Bug (25 Dec 2026): a new feature reaches studios on monthly updates on the 1st, but Ask
+// OpalSwift described it to them straight away. Its wording waits for the studio's release.
+Deno.test("a new feature's wording waits until the studio has it", () => {
+  const release = RELEASES.find((r) => !r.awaitingProof && r.gated !== false && !r.liveOn.endsWith("-01"))!;
+  const gate = `release:${release.id}` as const;
+  const dayItGoesLive = release.liveOn;
+  assert(!gatesFor([], { switchOn: false, today: dayItGoesLive })(gate));
+  assert(gatesFor([], { switchOn: true, today: dayItGoesLive })(gate));
+  assert(gatesFor([], { switchOn: false, subdomain: "hq", today: dayItGoesLive })(gate));
+  assert(gatesFor([], { switchOn: false, today: "2999-01-01" })(gate));
+  // An id the release list doesn't know is never held back.
+  assert(gatesFor([])("release:not_a_release"));
 });

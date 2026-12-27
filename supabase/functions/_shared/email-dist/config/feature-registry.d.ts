@@ -56,6 +56,9 @@ export declare const FEATURES: {
         readonly themeCustomizer: "platform:themes.customize";
         /** "Ask OpalSwift": read-only AI help for studio admins (beta, per-studio switch) */
         readonly assistantHelp: "platform:assistant.help";
+        /** Shows "Your OpalSwift plan" to one studio while prices are off (test charges of ₪1), so a
+         * real subscription can be tried on the live site before launch. Platform owner only. */
+        readonly planTest: "platform:plan.test";
     };
     readonly people: {
         /** CRUD operations for people/contacts */

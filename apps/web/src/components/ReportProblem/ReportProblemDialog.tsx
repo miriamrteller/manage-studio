@@ -5,7 +5,7 @@ import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
 import { Modal } from '@/components/ui/modal';
 import { Textarea } from '@/components/ui/textarea';
-import { SCREENSHOT_TYPES, checkScreenshot } from '@/lib/monitoring';
+import { SCREENSHOT_TYPES, checkScreenshot, prepareProblemScreenshot } from '@/lib/monitoring';
 import { FEEDBACK_KINDS, type FeedbackKind } from '@shared/feedback';
 import { sendFeedback } from '@/lib/monitoring/sendFeedback';
 import { useIsReleased } from '@/features/whats-new/useEarlyFeatures';
@@ -74,8 +74,9 @@ export function ReportProblemDialog({
 
   const onPickScreenshot = async (e: ChangeEvent<HTMLInputElement>) => {
     const input = e.currentTarget;
-    const file = input.files?.[0];
-    if (!file) return;
+    const picked = input.files?.[0];
+    if (!picked) return;
+    const file = await prepareProblemScreenshot(picked);
     const problem = await checkScreenshot(file);
     if (problem) {
       input.value = '';
@@ -94,7 +95,7 @@ export function ReportProblemDialog({
     setScreenshotError(null);
     try {
       const { capturePageSnapshot } = await import('@/lib/monitoring/pageSnapshot');
-      const file = await capturePageSnapshot();
+      const file = await prepareProblemScreenshot(await capturePageSnapshot());
       const problem = await checkScreenshot(file);
       if (problem) {
         setScreenshotError(t(`report_problem.screenshot_error_${problem}`));

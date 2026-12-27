@@ -1,5 +1,7 @@
 import { useTranslation } from 'react-i18next';
-import { useQuery } from '@tanstack/react-query';
+import { chargeTypeKey } from './PaymentsLogTable';
+import { useWorkModes } from '@/hooks/useWorkModes';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTenant } from '@/hooks/useTenant';
 import { formatCurrency } from '@shared/format';
 import { Button } from '@/components/ui/button';
@@ -13,6 +15,7 @@ import { paymentDocumentStatus } from '../lib/paymentDocuments';
 import { vatSplitFromDocument } from '@shared/vat';
 import { getProviderLabelKey, PaymentsLogService } from '../services/paymentsLogService';
 import { PaymentDocumentCell } from './PaymentDocumentCell';
+import { PaymentReceiptBox } from '@/features/receipts/PaymentReceiptBox';
 
 import { queryKeys } from '@/lib/queryKeys';
 interface PaymentDetailDrawerProps {
@@ -22,9 +25,13 @@ interface PaymentDetailDrawerProps {
 
 export function PaymentDetailDrawer({ row, onClose }: PaymentDetailDrawerProps) {
   const { t, i18n } = useTranslation();
+  // Wording for studios without classes (owner, 24 Dec 2026: no class words where there are none).
+  const { classes } = useWorkModes();
   const payer = getPayerDisplay(row, t('finance.payments.family_payment'));
   const captureSource = getPaymentCaptureSource(row.provider);
   const tenant = useTenant();
+  const queryClient = useQueryClient();
+  const refreshLog = () => void queryClient.invalidateQueries({ queryKey: queryKeys.paymentsLog() });
   const doc = paymentDocumentStatus(row, tenant);
   // VAT from the document issued, never from business status.
   const split = vatSplitFromDocument(
@@ -68,7 +75,7 @@ export function PaymentDetailDrawer({ row, onClose }: PaymentDetailDrawerProps) 
           <dd>{payer.label ?? '—'}</dd>
         </div>
         <div>
-          <dt className="font-medium">{t('finance.payments.col_class')}</dt>
+          <dt className="font-medium">{t(classes ? 'finance.payments.col_class' : 'finance.payments.col_class_general')}</dt>
           <dd>{row.offering?.name ?? '—'}</dd>
         </div>
         <div>
@@ -81,7 +88,7 @@ export function PaymentDetailDrawer({ row, onClose }: PaymentDetailDrawerProps) 
         </div>
         <div>
           <dt className="font-medium">{t('finance.payments.col_charge_type')}</dt>
-          <dd>{t(`finance.charge_type.${row.charge_type}`, { defaultValue: row.charge_type })}</dd>
+          <dd>{t(chargeTypeKey(row.charge_type, classes), { defaultValue: row.charge_type })}</dd>
         </div>
         <div>
           <dt className="font-medium">{t('finance.payments.col_capture_source')}</dt>
@@ -106,6 +113,7 @@ export function PaymentDetailDrawer({ row, onClose }: PaymentDetailDrawerProps) 
           <dt className="font-medium">{t('finance.payments.col_document')}</dt>
           <dd>
             <PaymentDocumentCell row={row} />
+            <PaymentReceiptBox paymentId={row.id} onChanged={refreshLog} />
           </dd>
         </div>
         {split.vatMinor !== null && (
@@ -132,7 +140,7 @@ export function PaymentDetailDrawer({ row, onClose }: PaymentDetailDrawerProps) 
           </div>
         )}
         <div>
-          <dt className="font-medium">{t('finance.payments.col_engagement')}</dt>
+          <dt className="font-medium">{t(classes ? 'finance.payments.col_engagement' : 'finance.payments.col_engagement_general')}</dt>
           <dd>{row.engagement_id ?? '—'}</dd>
         </div>
         <div>

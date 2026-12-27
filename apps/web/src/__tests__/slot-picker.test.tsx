@@ -6,6 +6,7 @@
  */
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { useLayoutEffect, useState } from 'react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { I18nextProvider } from 'react-i18next';
 import i18n from '@/i18n/i18n';
@@ -86,5 +87,60 @@ describe('SlotPicker', () => {
     expect(await screen.findByRole('heading', { name: 'בחרו יום' })).toBeTruthy();
     expect(await screen.findByRole('heading', { name: /^בחרו שעה ב/ })).toBeTruthy();
     expect(screen.getByRole('button', { pressed: true, name: /2 פנויים/ })).toBeTruthy();
+  });
+});
+
+/**
+ * 24 Dec 2026: the picker reset its two weeks and day from an effect on "service changed".
+ * Effects run after the screen is drawn, so a tap in between was wiped (the same bug as the
+ * booking page's picked time). Here the tap lands in that moment, every time.
+ */
+describe('SlotPicker keeps a tap made as it appears', () => {
+  beforeEach(async () => {
+    svc.getAvailableSlots.mockReset();
+    // Free times in every two weeks, so it never looks further ahead.
+    svc.getAvailableSlots.mockImplementation(async (_s: string, _o: string, range: { startDate: string }) =>
+      slotsOn(range.startDate),
+    );
+    await i18n.changeLanguage('en');
+  });
+
+  function TapsLaterAtOnce({ offeringId }: { offeringId: string }) {
+    useLayoutEffect(() => {
+      const later = Array.from(document.querySelectorAll('button')).find((b) => b.textContent === 'Later days');
+      later?.click();
+    }, []);
+    return <SlotPicker subdomain="velvet" offeringId={offeringId} selectedSlot={null} onSelectSlot={vi.fn()} />;
+  }
+
+  function Harness() {
+    const [offeringId, setOfferingId] = useState('o-1');
+    return (
+      <I18nextProvider i18n={i18n}>
+        <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>
+          <button type="button" onClick={() => setOfferingId('o-2')}>other service</button>
+          <TapsLaterAtOnce offeringId={offeringId} />
+        </QueryClientProvider>
+      </I18nextProvider>
+    );
+  }
+
+  it('"Later days" tapped before the page settles stays on the later two weeks', async () => {
+    render(<Harness />);
+    const later = addStudioDays(today, 14);
+    await waitFor(() =>
+      expect(svc.getAvailableSlots).toHaveBeenLastCalledWith('velvet', 'o-1', expect.objectContaining({ startDate: later })),
+    );
+    await new Promise((r) => setTimeout(r, 20));
+    expect(svc.getAvailableSlots).toHaveBeenLastCalledWith('velvet', 'o-1', expect.objectContaining({ startDate: later }));
+  });
+
+  it('another service still starts again from today', async () => {
+    render(<Harness />);
+    await waitFor(() => expect(svc.getAvailableSlots).toHaveBeenCalled());
+    fireEvent.click(screen.getByRole('button', { name: 'other service' }));
+    await waitFor(() =>
+      expect(svc.getAvailableSlots).toHaveBeenLastCalledWith('velvet', 'o-2', expect.objectContaining({ startDate: today })),
+    );
   });
 });

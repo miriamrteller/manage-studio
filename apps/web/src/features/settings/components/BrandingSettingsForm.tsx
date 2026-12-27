@@ -7,7 +7,7 @@ import { supabase } from '@/lib/supabase';
 import { useTenant } from '@/hooks/useTenant';
 import queryClient from '@/lib/query-client';
 import { TENANT_ASSETS_BUCKET, logoPathFromUrl } from '@/lib/tenantLogoStorage';
-import { uploadTenantLogo } from '@/lib/tenantLogoUpload';
+import { MAX_LOGO_BYTES, prepareLogoFile, uploadTenantLogo } from '@/lib/tenantLogoUpload';
 import { ChromeStyleSettings } from './ChromeStyleSettings';
 import { DEFAULT_FONT_PAIR, FONT_PAIRS, FontPairId, resolveFontPair } from '@/hooks/useFontLoader';
 
@@ -92,12 +92,14 @@ export function BrandingSettingsForm() {
     event: React.ChangeEvent<HTMLInputElement>,
     variant: 'light' | 'dark'
   ) => {
-    const file = event.target.files?.[0];
-    if (!file || !tenant) return;
+    const picked = event.target.files?.[0];
+    if (!picked || !tenant) return;
 
     setUploadError(null);
 
-    if (file.size > 2 * 1024 * 1024) {
+    // A big logo is made smaller first (kept sharp and see-through); only one that still can't fit is refused.
+    const file = await prepareLogoFile(picked);
+    if (file.size > MAX_LOGO_BYTES) {
       setUploadError(t('settings.branding.fileTooLarge', 'File too large (max 2MB)'));
       return;
     }

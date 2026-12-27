@@ -40,6 +40,7 @@ vi.mock('@/hooks/usePlatformViewLog', () => ({ usePlatformViewLog: () => undefin
 vi.mock('@/hooks/useHasFeature', () => ({ useHasFeature: () => ({ hasFeature: () => true, hasAnyFeature: () => true, isLoading: false }) }));
 vi.mock('@/components/legal/MfaChallengeGate', () => ({ MfaChallengeGate: ({ children }: { children: unknown }) => children }));
 vi.mock('@/components/legal/PlatformTermsGate', () => ({ PlatformTermsGate: ({ children }: { children: unknown }) => children }));
+vi.mock('@/components/billing/TrialEndedGate', () => ({ TrialEndedGate: ({ children }: { children: unknown }) => children }));
 vi.mock('@/features/auth/components/SetPasswordPrompt', () => ({ SetPasswordPrompt: () => null }));
 
 import i18n from '@/i18n/i18n';

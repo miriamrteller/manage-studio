@@ -185,7 +185,7 @@ function enrolledOn(day: string): Record<string, Row[]> {
   return {
     offerings,
     engagements: [{ id: "e1", tenant_id: "t1", person_id: "p1", offering_id: "ballet", status: "active", created_at: `${day}T08:00:00Z` }],
-    people: [{ id: "p1", tenant_id: "t1", name: "Dana Levi", email: "dana@example.com", account_id: null }],
+    people: [{ id: "p1", tenant_id: "t1", name: "Dana Thornby", email: "dana@example.com", account_id: null }],
     accounts: [],
     contact_preferences: [],
     consent_records: [],
@@ -209,6 +209,22 @@ Deno.test("never sends for a day before the email was switched on (no catching u
   const fresh = fakeSendingService(enrolledOn("2027-01-01"));
   await runAutoEmails(fresh.service, sendingTenant, [rule("enrolled", "after", 1, null, { enabled_since: "2027-01-03T06:00:00Z" })], "2027-01-03", zero(), deps(sentNew));
   assertEquals(sentNew, []);
+});
+
+Deno.test("a studio paying OpalSwift, as an HQ client, never gets HQ's automatic client emails", async () => {
+  const r = rule("enrolled", "after", 1, null, { enabled_since: "2027-01-01T00:00:00Z" });
+  const tables = enrolledOn("2027-01-04");
+  const sent: string[] = [];
+  const { service } = fakeSendingService({
+    ...tables,
+    platform_hq_clients: [{ tenant_id: "studio-1", hq_tenant_id: "t1", hq_person_id: "p1" }],
+  });
+  await runAutoEmails(service, sendingTenant, [r], "2027-01-05", zero(), deps(sent));
+  assertEquals(sent, []);
+  // The same person, not a paying studio, gets it.
+  const control: string[] = [];
+  await runAutoEmails(fakeSendingService(enrolledOn("2027-01-04")).service, sendingTenant, [r], "2027-01-05", zero(), deps(control));
+  assertEquals(control, ["dana@example.com"]);
 });
 
 Deno.test("a repeated morning run never sends the same email twice", async () => {
@@ -274,7 +290,7 @@ Deno.test("inactive or withdrawn people get nothing, except an email meant for p
     engagements: [
       { id: "e1", tenant_id: "t1", person_id: "p1", offering_id: "ballet", status: "withdrawn", cancelled_at: "2027-01-05T10:00:00Z", updated_at: "2027-01-05T10:00:00Z" },
     ],
-    people: [{ id: "p1", tenant_id: "t1", name: "Dana Levi", email: "dana@example.com", account_id: null, status: "withdrawn" }],
+    people: [{ id: "p1", tenant_id: "t1", name: "Dana Thornby", email: "dana@example.com", account_id: null, status: "withdrawn" }],
     accounts: [],
     contact_preferences: [],
     consent_records: [],

@@ -18,15 +18,15 @@ const DETAILS = {
   version: 1,
   confirmed: true,
   confirmed_wording: 'These details are correct',
-  signer: { full_name: 'Dana Levi', id_type: 'israeli_id', id_number: '123456782', phone: '050-123-4567', address: '1 Herzl St, Haifa' },
-  child: { full_name: 'Noa Levi', date_of_birth: '2016-01-02', dob_differs_from_profile: true },
+  signer: { full_name: 'Dana Thornby', id_type: 'israeli_id', id_number: '123456782', phone: '050-123-4567', address: '1 Herzl St, Haifa' },
+  child: { full_name: 'Noa Thornby', date_of_birth: '2016-01-02', dob_differs_from_profile: true },
 };
 
 function renderDialog() {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
   return render(
     <QueryClientProvider client={client}>
-      <SignedDetailsDialog evidenceId="ev-1" signerName="Dana Levi" onClose={() => undefined} />
+      <SignedDetailsDialog evidenceId="ev-1" signerName="Dana Thornby" onClose={() => undefined} />
     </QueryClientProvider>,
   );
 }
@@ -44,7 +44,7 @@ describe('SignedDetailsDialog', () => {
     expect(await screen.findByText('123456782')).toBeInTheDocument();
     expect(screen.getByText('050-123-4567')).toBeInTheDocument();
     expect(screen.getByText('1 Herzl St, Haifa')).toBeInTheDocument();
-    expect(screen.getByText('Noa Levi')).toBeInTheDocument();
+    expect(screen.getByText('Noa Thornby')).toBeInTheDocument();
     expect(screen.getByText('2016-01-02')).toBeInTheDocument();
     expect(screen.getByText(/different from the one on the child's profile/)).toBeInTheDocument();
     expect(rpc).toHaveBeenCalledWith('log_sensitive_read', { p_entity_type: 'waiver_evidence', p_entity_id: 'ev-1' });

@@ -41,3 +41,18 @@ export function documentKindFromTakbullType(
   if (n === 330 || n === 355 || n === 401) return 'credit_note';
   return null;
 }
+
+/** The word an email or page uses for a document: what was issued, or a neutral word. */
+export type DocumentWord = 'receipt' | 'invoice_receipt' | 'document';
+
+/**
+ * The word for the document that was ACTUALLY issued (payments.issued_document_kind). Never
+ * guessed from the studio's settings or business status: those can differ from what the provider
+ * issued. Unknown, and credit notes (a receipt credit and a tax invoice credit share one kind),
+ * get the neutral word.
+ */
+export function documentWordFor(kind: IssuedDocumentKind | string | null | undefined): DocumentWord {
+  if (kind === 'receipt') return 'receipt';
+  if (kind === 'tax_invoice_receipt') return 'invoice_receipt';
+  return 'document';
+}

@@ -51,6 +51,7 @@ export const HELP_TOPICS: readonly HelpTopic[] = [
   { id: 'email_class', verticals: ['dance-studio'], path: '/admin/classes' },
   { id: 'class_emails', verticals: ['dance-studio'], path: '/admin/people/notifications' },
   { id: 'notifications', verticals: ['dance-studio'], path: '/admin/people/notifications' },
+  { id: 'email_words', verticals: ['dance-studio'], path: '/admin/people' },
   // Every kind of business.
   { id: 'business_details', verticals: ['photographer', 'dance-studio'], path: '/admin/settings' },
 ];

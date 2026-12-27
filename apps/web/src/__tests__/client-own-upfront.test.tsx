@@ -68,7 +68,7 @@ function open(own: { own_upfront_minor: number | null }) {
   const client = new QueryClient();
   render(
     <QueryClientProvider client={client}>
-      <ClientDiscountDialog clients={[{ personId: 'p1', name: 'Nechama', email: 'family@example.test' }]} onClose={() => {}} />
+      <ClientDiscountDialog clients={[{ personId: 'p1', name: 'Ivet', email: 'family@example.test' }]} onClose={() => {}} />
     </QueryClientProvider>,
   );
 }

@@ -478,6 +478,24 @@ export const extraRpcs: Record<string, RpcHandler> = {
     return list.map((r) => insertRequest(ctx, engagementId, r, ctx.user?.id ?? ADMIN_USER_ID));
   },
 
+  // Ask for a payment: on the client's project, else on any record of theirs (the live database
+  // uses a hidden pay-through record; the demo has no row security to hide one).
+  ask_for_payment: (args, ctx) => {
+    requireAdmin(ctx, 'ask_for_payment');
+    const personId = String(args.p_person_id);
+    const engagementId = args.p_engagement_id
+      ? String(args.p_engagement_id)
+      : (rows(ctx, 'engagements').find((e) => e.person_id === personId)?.id as string | undefined);
+    if (!engagementId) throw new DemoRpcError('ask_for_payment: client not found');
+    const row = insertRequest(
+      ctx,
+      engagementId,
+      { label: args.p_label, amount_minor: args.p_amount_minor, max_installments: 1 },
+      ctx.user?.id ?? ADMIN_USER_ID,
+    );
+    return { request_id: row.id, public_token: row.public_token, engagement_id: engagementId };
+  },
+
   get_client_job_gallery: (args, ctx) => {
     if (!ctx.user) throw new DemoRpcError('get_client_job_gallery: access denied');
     return galleryState(ctx, String(args.p_engagement_id));
@@ -742,8 +760,26 @@ export const extraFunctions: Record<string, FunctionHandler> = {
   },
 };
 
+/**
+ * Column defaults the database fills in on insert (the app leaves them out), as in
+ * supabase/migrations/20260608000500_offerings.sql. Without them a class added in the
+ * dance example had no offering_type and showed nowhere.
+ */
+export const COLUMN_DEFAULTS: Record<string, Row> = {
+  offerings: {
+    offering_type: 'class', max_capacity: 15, price_minor: 0, currency: 'ILS', is_public: true,
+    delivery_mode: 'scheduled', billing_mode: 'one_time', renewal_policy: 'none', setup_fee_minor: 0,
+    waiver_required: true, status: 'active',
+  },
+};
+
 export const hooks: FakeHooks = {
   canRead,
+  beforeInsert: (table, row) => {
+    for (const [column, value] of Object.entries(COLUMN_DEFAULTS[table] ?? {})) {
+      if (row[column] === undefined) row[column] = value;
+    }
+  },
   onUnknown: (kind, name) => {
     console.warn(`[demo] unhandled ${kind}: ${name}`);
   },

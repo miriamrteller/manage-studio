@@ -94,7 +94,7 @@
     },
     "offline_payments": {
       "description": "Choose whether clients pay online or at the studio.",
-      "enabled_label": "Clients pay at the studio (cash or bank transfer)",
+      "enabled_label": "No card payments online: clients pay you directly",
       "instructions_hint": "Shown on the booking page and in payment reminders. Write it in the language your clients read.",
       "instructions_label": "Payment instructions shown to clients",
       "title": "How clients pay"

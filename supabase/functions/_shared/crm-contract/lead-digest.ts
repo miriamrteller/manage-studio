@@ -3,7 +3,8 @@
  * are due and the email text. Used by run-lead-followup-digest; tested from
  * apps/web.
  */
-import type { Language } from "../email-dist/i18n/languages.js";
+import { directionOf, type Language } from "../email-dist/i18n/languages.js";
+import { copy, copyIn } from "../email-dist/i18n/copy.js";
 
 export interface DigestLead {
   id: string;
@@ -29,24 +30,12 @@ export function dueLeads<T extends DigestLead>(leads: T[], today: string): T[] {
     .sort((a, b) => (a.next_follow_up_at ?? "").localeCompare(b.next_follow_up_at ?? ""));
 }
 
-const STAGES: Record<Language, Record<string, string>> = {
-  en: {
-    new: "New",
-    contacted: "Contacted",
-    qualified: "Qualified",
-    proposal: "Proposal",
-    trial_booked: "Trial booked",
-    trial_done: "Trial done",
-  },
-  he: {
-    new: "חדש",
-    contacted: "נוצר קשר",
-    qualified: "מתאים",
-    proposal: "הצעה",
-    trial_booked: "נקבע שיעור ניסיון",
-    trial_done: "היה שיעור ניסיון",
-  },
-};
+/** A lead stage's name (lead_digest.stages), or the stage itself when it has none. */
+function stageName(lang: Language, stage: string): string {
+  const key = `lead_digest.stages.${stage}`;
+  const name = copy(lang, key);
+  return name === key ? stage : name;
+}
 
 function esc(value: string): string {
   return value.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
@@ -62,29 +51,25 @@ export function digestEmail(input: {
   lang: Language;
 }): { subject: string; html: string; text: string } {
   const { studio, leads, today, leadsUrl, settingsUrl, lang } = input;
-  const he = lang === "he";
+  const t = copyIn(lang);
   const n = leads.length;
-  const subject = he
-    ? `${n === 1 ? "ליד אחד" : `${n} לידים`} למעקב היום – ${studio}`
-    : `${n} ${n === 1 ? "lead" : "leads"} to follow up today – ${studio}`;
-  const intro = he ? "הלידים האלה מחכים לכם היום:" : "These leads are waiting for you today:";
-  const overdue = he ? "באיחור" : "overdue";
-  const open = he ? "פתיחת עמוד הלידים" : "Open your leads";
-  const footer = he
-    ? "קיבלתם את המייל כי אתם מנהלי הסטודיו. אפשר לכבות אותו בהגדרות."
-    : "You get this email because you manage this studio. You can turn it off in Settings.";
-  const settings = he ? "הגדרות" : "Settings";
+  const subject = t("lead_digest.subject", { count: n, studio });
+  const intro = t("lead_digest.intro");
+  const overdue = t("lead_digest.overdue");
+  const open = t("lead_digest.open");
+  const footer = t("lead_digest.footer");
+  const settings = t("lead_digest.settings");
 
   const rows = leads.map((l) => {
     const date = (l.next_follow_up_at ?? "").slice(0, 10);
     const late = date < today;
-    const stage = STAGES[lang][l.stage] ?? l.stage;
+    const stage = stageName(lang, l.stage);
     const contact = [l.phone, l.email].filter(Boolean).join(" · ");
     return { name: l.name, stage, contact, late };
   });
 
   const html =
-    `<!doctype html><html lang="${lang}" dir="${he ? "rtl" : "ltr"}"><body style="font-family:Arial,Helvetica,sans-serif;font-size:15px;line-height:1.5;color:#111827;max-width:560px;margin:0 auto;padding:16px">` +
+    `<!doctype html><html lang="${lang}" dir="${directionOf(lang)}"><body style="font-family:Arial,Helvetica,sans-serif;font-size:15px;line-height:1.5;color:#111827;max-width:560px;margin:0 auto;padding:16px">` +
     `<p>${esc(intro)}</p><table cellpadding="6" style="border-collapse:collapse;width:100%">` +
     rows
       .map(

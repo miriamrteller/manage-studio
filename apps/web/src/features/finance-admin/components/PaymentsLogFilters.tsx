@@ -1,4 +1,6 @@
 import { useMemo, useState } from 'react';
+import { useWorkModes } from '@/hooks/useWorkModes';
+import { chargeTypeKey } from './PaymentsLogTable';
 import { useTranslation } from 'react-i18next';
 import { FilterMultiSelect, type FilterOption } from '@/components/shared/table';
 import type { PaymentsLogFilters } from '../services/paymentsLogService';
@@ -39,6 +41,8 @@ export function PaymentsLogFiltersBar({
   onPayerSearchChange,
 }: PaymentsLogFiltersProps) {
   const { t } = useTranslation();
+  // Wording for studios without classes (owner, 24 Dec 2026: no class words where there are none).
+  const { classes } = useWorkModes();
 
   const statusSelected = useMemo(
     () =>
@@ -53,9 +57,9 @@ export function PaymentsLogFiltersBar({
     () =>
       (filters.chargeTypes ?? []).map((value) => ({
         value,
-        label: t(`finance.charge_type.${value}`, { defaultValue: value }),
+        label: t(chargeTypeKey(value, classes), { defaultValue: value }),
       })),
-    [filters.chargeTypes, t],
+    [filters.chargeTypes, t, classes],
   );
 
   const captureSourceSelected = useMemo(
@@ -74,7 +78,7 @@ export function PaymentsLogFiltersBar({
 
   const chargeOptions = CHARGE_TYPE_OPTIONS.map((opt) => ({
     value: opt.value,
-    label: t(`finance.charge_type.${opt.value}`, { defaultValue: opt.value }),
+    label: t(chargeTypeKey(opt.value, classes), { defaultValue: opt.value }),
   }));
 
   const captureSourceOptions = CAPTURE_SOURCE_OPTIONS.map((opt) => ({

@@ -82,7 +82,7 @@ afterEach(() => {
 
 
 const PREFILL = {
-  full_name: 'Dana Cohen',
+  full_name: 'Dana Pemberly',
   email: 'dana@example.test',
   phone: '050-000-0001',
   // A response must never carry these; if one did, the page still ignores them.
@@ -97,7 +97,7 @@ describe('guest link signer prefill', () => {
     mockGuestFetch({ personId: PERSON_ID, offeringId: OFFERING_ID, template: TEMPLATE, signerPrefill: PREFILL });
     renderPage();
     const name = (await screen.findByLabelText('Full legal name')) as HTMLInputElement;
-    expect(name.value).toBe('Dana Cohen');
+    expect(name.value).toBe('Dana Pemberly');
     expect((screen.getByLabelText('Phone number') as HTMLInputElement).value).toBe('050-000-0001');
     expect((screen.getByLabelText('ID number (teudat zehut)', { exact: false }) as HTMLInputElement).value).toBe('');
     expect((screen.getByLabelText('Home address') as HTMLInputElement).value).toBe('');
@@ -116,7 +116,7 @@ describe('guest link signer prefill', () => {
     renderPage();
     expect(await screen.findByText('Your link has expired')).toBeInTheDocument();
     expect(screen.queryByLabelText('Full legal name')).toBeNull();
-    expect(screen.queryByDisplayValue('Dana Cohen')).toBeNull();
+    expect(screen.queryByDisplayValue('Dana Pemberly')).toBeNull();
     expect(screen.queryByDisplayValue('050-000-0001')).toBeNull();
   });
 
@@ -130,13 +130,14 @@ describe('guest link signer prefill', () => {
   it('is ignored outside a guest link', async () => {
     renderInApp(
       <WaiverStep
+        isMinorStudent={false}
         personId={PERSON_ID}
         template={TEMPLATE}
         offeringId={OFFERING_ID}
         onComplete={() => undefined}
         onPrevious={() => undefined}
         canGoBack={false}
-        guestSignerPrefill={{ fullName: 'Dana Cohen', phone: '050-000-0001' }}
+        guestSignerPrefill={{ fullName: 'Dana Pemberly', phone: '050-000-0001' }}
       />,
     );
     expect(((await screen.findByLabelText('Full legal name')) as HTMLInputElement).value).toBe('');

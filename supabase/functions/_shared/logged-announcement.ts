@@ -7,6 +7,7 @@ import type { SupabaseClient } from "https://esm.sh/@supabase/supabase-js@2.105.
 import { sendHtmlEmail } from "./email-client.ts";
 import { renderAdminAnnouncementHtml } from "./render-admin-announcement-email.ts";
 import { resolveTenantSender, type TenantSenderInput } from "./notification-from.ts";
+import { paymentReplyTo, type ReplySubject } from "./email-reply/reply-address.ts";
 import { languageOf, type Language } from "./email-dist/i18n/languages.js";
 
 /** True when an email with this dunning_key was already sent (or is on its way). */
@@ -36,6 +37,11 @@ export interface LoggedAnnouncement {
   language?: Language;
   /** Extra variables stored with the log row (e.g. the order id). */
   variables?: Record<string, unknown>;
+  /**
+   * The payment this email asks for: its private Reply-To, so a reply with a payment
+   * screenshot is saved on it (owner, 24 Dec 2026). Left out: the studio's own inbox.
+   */
+  replyFor?: ReplySubject;
 }
 
 /** Sends the email and logs it. Returns true when it was sent. */
@@ -55,7 +61,8 @@ export async function sendLoggedAnnouncement(service: SupabaseClient, p: LoggedA
       primaryColor: (p.tenant.primary_color as string | null) ?? "#2563eb",
       accentColor: (p.tenant.accent_color as string | null) ?? "#dc2626",
     });
-    const result = await sendHtmlEmail({ to: p.to, from: sender.from, replyTo: sender.replyTo, subject: p.subject, html });
+    const replyTo = p.replyFor ? await paymentReplyTo(service, p.tenantId, p.replyFor, sender.replyTo) : sender.replyTo;
+    const result = await sendHtmlEmail({ to: p.to, from: sender.from, replyTo, subject: p.subject, html });
     externalId = result.id ?? null;
   } catch (err) {
     status = "failed";

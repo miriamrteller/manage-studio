@@ -3,14 +3,9 @@
  * the few places that call Edge Functions with fetch() directly.
  */
 import { FakeSupabaseClient, type Row } from './fakeSupabase';
-import { baseFunctions } from './functions';
-import { baseRpcs } from './rpcs';
 import { ADMIN_EMAIL, ADMIN_USER_ID, buildSeed, CLIENT_USER_ID, DEMO_CLIENT } from './seed';
-import { extraFunctions, extraRpcs, hooks, recalcQuote, views } from './extensions';
-import { danceFunctions, danceRpcs } from './dance';
-import { leadFunctions, leadRpcs } from './leads';
-import { setupFunctions, setupRpcs } from './setup';
-import { owedFunctions } from './owed';
+import { hooks, recalcQuote, views } from './extensions';
+import { DEMO_FUNCTIONS, DEMO_RPCS } from './handlers';
 
 /**
  * Embedded or private-mode browsers can throw on any storage access. The app
@@ -59,8 +54,8 @@ export const DEMO_FUNCTIONS_BASE = 'https://demo.supabase.invalid/functions/v1/'
 
 export const demoClient = new FakeSupabaseClient({
   tables: buildSeed(),
-  rpcs: { ...baseRpcs, ...extraRpcs, ...danceRpcs, ...leadRpcs, ...setupRpcs },
-  functions: { ...baseFunctions, ...extraFunctions, ...danceFunctions, ...leadFunctions, ...setupFunctions, ...owedFunctions },
+  rpcs: DEMO_RPCS,
+  functions: DEMO_FUNCTIONS,
   hooks,
   views,
   debug: new URLSearchParams(window.location.search).has('demo-debug'),

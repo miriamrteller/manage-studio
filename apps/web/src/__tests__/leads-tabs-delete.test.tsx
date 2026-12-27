@@ -48,6 +48,11 @@ vi.mock('@/hooks/useWorkModes', () => ({
 }));
 vi.mock('@/hooks/useHasFeature', () => ({ useHasFeature: () => ({ hasFeature: () => false, isLoading: false }) }));
 vi.mock('@/features/scheduling/useBookingEnabled', () => ({ useBookingEnabled: () => true }));
+// "Where they came from" (24 Dec 2026) reads the release list and the studio's sources.
+vi.mock('@/features/whats-new/useEarlyFeatures', () => ({ useIsReleased: () => () => false }));
+vi.mock('@/features/client-sources/useClientSources', () => ({
+  useClientSources: () => ({ rows: [], options: [], labelOf: () => null, hiddenChannels: new Set(), isLoading: false }),
+}));
 vi.mock('@/features/crm/components/GetLeadsPanel', () => ({ GetLeadsPanel: () => <div data-testid="get-leads-panel" /> }));
 vi.mock('@/features/crm/components/FirstLeadsChecklist', () => ({
   FirstLeadsChecklist: () => <div data-testid="first-leads" />,

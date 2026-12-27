@@ -7,6 +7,7 @@
  */
 import { normaliseBlastEmail } from "./blast-selection.ts";
 import type { Language } from "../_shared/email-dist/i18n/languages.js";
+import { copy } from "../_shared/email-dist/i18n/copy.js";
 
 export function senderCopyAddress(
   senderEmail: string | null | undefined,
@@ -21,12 +22,5 @@ export function senderCopyAddress(
 
 /** The line at the top of the copy, in the studio's email language. */
 export function senderCopyNote(language: Language, sent: number): string {
-  if (language === "he") {
-    return sent === 1
-      ? "זה העותק שלך. ההודעה נשלחה לנמען אחד."
-      : `זה העותק שלך. ההודעה נשלחה ל-${sent} נמענים.`;
-  }
-  return sent === 1
-    ? "This is your copy. It was sent to 1 person."
-    : `This is your copy. It was sent to ${sent} people.`;
+  return copy(language, "sender_copy.note", { count: sent });
 }

@@ -105,7 +105,7 @@ function seedForCharge() {
   return makeFakeSupabase({
     tenants: [{ id: TENANT, language_default: 'he', takbull_document_type: 400 }],
     engagements: [{ id: ENGAGEMENT, person_id: PERSON, offering_id: 'off-1' }],
-    people: [{ id: PERSON, account_id: null, name: 'Dana Levi', email: 'dana@x.test', emergency_contact_phone: '0501234567' }],
+    people: [{ id: PERSON, account_id: null, name: 'Dana Thornby', email: 'dana@x.test', emergency_contact_phone: '0501234567' }],
     billing_accounts: [{ id: BILLING, person_id: PERSON, account_id: null, business_tax_id: null }],
     payments: [], takbull_orders: [], audit_log: [],
   });
@@ -130,6 +130,8 @@ describe('createCharge', () => {
     expect(order).toMatchObject({
       order_reference: payment.id, DocumentType: 400, IPNAddress: 'https://proj.supabase.co/functions/v1/takbull-ipn',
       RedirectAddress: 'https://studio.test/enrol/complete', Customer: { Email: 'dana@x.test', PhoneNumber: '0501234567' },
+      // The receipt line is what was bought (charge-line-item bug, 24 Dec 2026), never "Enrolment".
+      Products: [{ ProductName: 'Ballet', Description: 'Ballet' }],
     });
     expect(result.pendingWebhook).toBe(true);
     // The payment and our order now carry Takbull's order id.
@@ -143,12 +145,12 @@ describe('createCharge', () => {
     const api = new MockTakbullApi();
     const spy = vi.spyOn(api, 'getPaymentPageRedirectUrl');
     const provider = new TakbullPaymentProvider(client as never, async () => api);
-    await provider.createCharge({ amountMinor: 35000, currency: 'ILS', idempotencyKey: 'k', metadata });
+    await provider.createCharge({ lineItem: { name: 'Ballet' }, amountMinor: 35000, currency: 'ILS', idempotencyKey: 'k', metadata });
     expect(spy.mock.calls[0][0]).toMatchObject({ DisplayType: 'redirect', PostProcessMethod: '0' });
-    await provider.createCharge({ amountMinor: 20000, currency: 'ILS', idempotencyKey: 'k2', metadata, embed: true });
+    await provider.createCharge({ lineItem: { name: 'Ballet' }, amountMinor: 20000, currency: 'ILS', idempotencyKey: 'k2', metadata, embed: true });
     expect(spy.mock.calls[1][0]).toMatchObject({ DisplayType: 'iframe', PostProcessMethod: '1', Currency: 'ILS', DealType: 1 });
     // Bit is never embedded: on a phone it opens the Bit app.
-    await provider.createCharge({ amountMinor: 20000, currency: 'ILS', idempotencyKey: 'k3', metadata, embed: true, payWith: 'bit', isMobile: true });
+    await provider.createCharge({ lineItem: { name: 'Ballet' }, amountMinor: 20000, currency: 'ILS', idempotencyKey: 'k3', metadata, embed: true, payWith: 'bit', isMobile: true });
     expect(spy.mock.calls[2][0]).toMatchObject({ DisplayType: 'redirect', PaymentMethodType: 21 });
   });
 
@@ -157,20 +159,20 @@ describe('createCharge', () => {
     const api = new MockTakbullApi();
     const spy = vi.spyOn(api, 'getPaymentPageRedirectUrl');
     const provider = new TakbullPaymentProvider(client as never, async () => api);
-    const first = await provider.createCharge({ amountMinor: 35000, currency: 'ILS', idempotencyKey: 'k', metadata, embed: true });
+    const first = await provider.createCharge({ lineItem: { name: 'Ballet' }, amountMinor: 35000, currency: 'ILS', idempotencyKey: 'k', metadata, embed: true });
     db.tables.payments[0].created_at = new Date().toISOString();
-    const again = await provider.createCharge({ amountMinor: 35000, currency: 'ILS', idempotencyKey: 'k', metadata, embed: true });
+    const again = await provider.createCharge({ lineItem: { name: 'Ballet' }, amountMinor: 35000, currency: 'ILS', idempotencyKey: 'k', metadata, embed: true });
     expect(again.pageUrl).toBe(first.pageUrl);
     expect(spy).toHaveBeenCalledTimes(1);
     expect(db.tables.payments).toHaveLength(1);
 
     // A different amount (say a coupon) is a new order.
-    await provider.createCharge({ amountMinor: 30000, currency: 'ILS', idempotencyKey: 'k', metadata, embed: true });
+    await provider.createCharge({ lineItem: { name: 'Ballet' }, amountMinor: 30000, currency: 'ILS', idempotencyKey: 'k', metadata, embed: true });
     expect(spy).toHaveBeenCalledTimes(2);
 
     // After 15 minutes the old page is not offered again.
     db.tables.payments.forEach((p) => { p.created_at = new Date(Date.now() - 16 * 60 * 1000).toISOString(); });
-    await provider.createCharge({ amountMinor: 35000, currency: 'ILS', idempotencyKey: 'k', metadata, embed: true });
+    await provider.createCharge({ lineItem: { name: 'Ballet' }, amountMinor: 35000, currency: 'ILS', idempotencyKey: 'k', metadata, embed: true });
     expect(spy).toHaveBeenCalledTimes(3);
   });
 
@@ -178,7 +180,7 @@ describe('createCharge', () => {
     const { db, client } = seedForCharge();
     const api = new MockTakbullApi();
     api.getPaymentPageRedirectUrl = () => Promise.reject(new Error('Bad sum'));
-    await expect(new TakbullPaymentProvider(client as never, async () => api).createCharge({ amountMinor: 1, currency: 'ILS', idempotencyKey: 'k', metadata }))
+    await expect(new TakbullPaymentProvider(client as never, async () => api).createCharge({ lineItem: { name: 'Ballet' }, amountMinor: 1, currency: 'ILS', idempotencyKey: 'k', metadata }))
       .rejects.toThrow('Bad sum');
     expect(db.tables.payments[0].status).toBe('failed');
     expect(new TakbullNotConnectedError().message).toMatch(/not configured/i);
@@ -267,11 +269,25 @@ describe('the notice settles a payment once, and only when Takbull confirms it',
     expect(db.tables.payments[0].status).toBe('pending');
   });
 
-  it('a declined card marks the payment failed', async () => {
+  // Bug (26 Dec 2026, takbull-declined-try-then-paid): the first try on a payment page was
+  // declined and the second went through. Marking the payment failed on the first try would have
+  // ignored the second: the card charged, nothing recorded.
+  it('takbull-declined-try-then-paid: a declined try on the payment page leaves it open, and the next try pays it', async () => {
     const { db, client } = seedForIpn();
-    const result = await processTakbullIpn(client as never, notice, { apiFor: async () => takbull({ status: 2, statusCode: 33 }) });
-    expect(result.status).toBe('failed');
-    expect(db.tables.payments[0].status).toBe('failed');
+    const declined = await processTakbullIpn(client as never, notice, { apiFor: async () => takbull({ status: 2, statusCode: 33 }) });
+    expect(declined.status).toBe('declined_try');
+    expect(db.tables.payments[0].status).toBe('pending');
+    const paid = await processTakbullIpn(client as never, notice, { apiFor: async () => takbull(), finalise: vi.fn(async () => undefined) });
+    expect(paid.status).toBe('succeeded');
+    expect(db.tables.payments[0].status).toBe('succeeded');
+  });
+
+  it('takbull-declined-try-then-paid: a payment already marked failed by an earlier try is still paid by a confirmed try', async () => {
+    const { db, client } = seedForIpn();
+    db.tables.payments[0].status = 'failed';
+    const paid = await processTakbullIpn(client as never, notice, { apiFor: async () => takbull(), finalise: vi.fn(async () => undefined) });
+    expect(paid.status).toBe('succeeded');
+    expect(db.tables.payments[0].status).toBe('succeeded');
   });
 
   it('a notice naming another Takbull order is not ours to settle', async () => {

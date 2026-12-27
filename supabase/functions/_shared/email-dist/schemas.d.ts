@@ -378,8 +378,8 @@ export declare const EngagementSchema: z.ZodObject<{
     age_review_note: z.ZodOptional<z.ZodNullable<z.ZodString>>;
     age_at_season_start: z.ZodOptional<z.ZodNullable<z.ZodNumber>>;
     status: z.ZodDefault<z.ZodEnum<{
-        active: "active";
         pending_payment: "pending_payment";
+        active: "active";
         pending_waiver: "pending_waiver";
         admin_review: "admin_review";
         pending_offer: "pending_offer";
@@ -393,6 +393,7 @@ export declare const EngagementSchema: z.ZodObject<{
     payment_dunning_attempt_count: z.ZodOptional<z.ZodDefault<z.ZodNumber>>;
     payment_dunning_next_at: z.ZodOptional<z.ZodNullable<z.ZodString>>;
     waiver_evidence_id: z.ZodOptional<z.ZodNullable<z.ZodString>>;
+    form_missing_since: z.ZodOptional<z.ZodNullable<z.ZodString>>;
     pay_plan: z.ZodOptional<z.ZodNullable<z.ZodEnum<{
         monthly: "monthly";
         upfront: "upfront";
@@ -405,10 +406,10 @@ export declare const EngagementSchema: z.ZodObject<{
     coupon_id: z.ZodOptional<z.ZodNullable<z.ZodString>>;
     discount_lines: z.ZodOptional<z.ZodArray<z.ZodObject<{
         kind: z.ZodEnum<{
+            client: "client";
             sibling: "sibling";
             extra_class: "extra_class";
             early_bird: "early_bird";
-            client: "client";
             coupon: "coupon";
         }>;
         amount_minor: z.ZodNumber;
@@ -463,9 +464,9 @@ export declare const NotificationLogSchema: z.ZodObject<{
     body_preview: z.ZodOptional<z.ZodNullable<z.ZodString>>;
     external_msg_id: z.ZodOptional<z.ZodNullable<z.ZodString>>;
     status: z.ZodDefault<z.ZodEnum<{
+        delivered: "delivered";
         pending: "pending";
         sent: "sent";
-        delivered: "delivered";
         read: "read";
         failed: "failed";
         bounced: "bounced";
@@ -606,11 +607,11 @@ export declare const PaymentLogRowSchema: z.ZodObject<{
         disputed: "disputed";
     }>;
     charge_type: z.ZodEnum<{
-        initial: "initial";
         renewal: "renewal";
+        refund: "refund";
+        initial: "initial";
         setup: "setup";
         adjustment: "adjustment";
-        refund: "refund";
     }>;
     provider: z.ZodString;
     payment_method: z.ZodOptional<z.ZodNullable<z.ZodEnum<{
@@ -624,6 +625,7 @@ export declare const PaymentLogRowSchema: z.ZodObject<{
     created_at: z.ZodString;
     external_document_number: z.ZodOptional<z.ZodNullable<z.ZodString>>;
     invoice_url: z.ZodOptional<z.ZodNullable<z.ZodString>>;
+    document_pdf_path: z.ZodOptional<z.ZodNullable<z.ZodString>>;
     external_document_id: z.ZodOptional<z.ZodNullable<z.ZodString>>;
     issued_document_kind: z.ZodOptional<z.ZodNullable<z.ZodEnum<{
         receipt: "receipt";
@@ -741,8 +743,8 @@ export declare const ConsentTemplateSchema: z.ZodObject<{
 export type ConsentTemplate = z.infer<typeof ConsentTemplateSchema>;
 /** Minimal consent template fields required for the waiver signing UI. */
 export declare const WaiverSigningConsentTemplateSchema: z.ZodObject<{
-    id: z.ZodString;
     name: z.ZodString;
+    id: z.ZodString;
     language: z.ZodOptional<z.ZodNullable<z.ZodEnum<{
         en: "en";
         he: "he";

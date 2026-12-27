@@ -1,4 +1,4 @@
-import { useEffect, useId, useState, type ReactNode } from 'react';
+import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -11,6 +11,14 @@ import { bitPhoneInput, PAY_DETAILS_MAX, PROOF_METHODS, type PayDirectWay } from
 import { payWaysLabel } from '@/features/jobs/lib/payDirectLabel';
 import { useStudioPayWays } from '@/features/pay-direct/useStudioPayWays';
 import { friendlyError } from '@/lib/userError';
+import { useTenant } from '@/hooks/useTenant';
+import { useIsReleased } from '@/features/whats-new/useEarlyFeatures';
+import { studioHasCardAccount, studioHasNoWayToBePaid } from '@shared/providerPairing';
+import { useStudioCardSwitch } from '@/features/pay-direct/useStudioCardSwitch';
+
+/** Where "How clients can pay you" sits, for links from Home. */
+export const PAY_WAYS_ANCHOR = 'how-clients-pay';
+export const PAY_WAYS_SETTINGS_PATH = `/admin/settings/payments#${PAY_WAYS_ANCHOR}`;
 
 /**
  * Settings › Online payments › "How clients can pay you" (owner, 22–23 Nov 2026): one card
@@ -18,6 +26,12 @@ import { friendlyError } from '@/lib/userError';
  * while it is on; "What your client sees" follows the switches. For EVERY studio: clients
  * see these ways wherever they pay (classes, bookings, class cards, the shop, /pay links,
  * photos). The "Card in the photo shop" switch shows only when the photo shop is on.
+ *
+ * "Card (online)" (owner yes, 24 Dec 2026; release card_switch): one switch for the whole
+ * studio (tenants.takes_cards), shown when the studio has a card account. The photo shop's own
+ * card setting becomes "Also in the photo shop" under it and only shows while it is on, so the
+ * two can never disagree. The rule itself is cardPaymentOffered. Card off and no other way on:
+ * a polite, closable ask to add Bit or bank details (never blocks the save).
  */
 export function PayWaysSetting() {
   const photoShop = usePhotoShopEnabled();
@@ -44,8 +58,15 @@ function PayWaysForm({
 }) {
   const { t } = useTranslation();
   const id = useId();
+  const tenant = useTenant();
+  const cardSwitchShown = useIsReleased()('card_switch') && studioHasCardAccount(tenant?.payment_provider);
+  const studioCards = useStudioCardSwitch();
   const { ways: stored, save: saveWays } = useStudioPayWays();
   const [card, setCard] = useState(false);
+  const [takesCards, setTakesCards] = useState(true);
+  const [askClosed, setAskClosed] = useState(false);
+  const bitRef = useRef<HTMLDivElement>(null);
+  const bankRef = useRef<HTMLDivElement>(null);
   const [bit, setBit] = useState(false);
   const [bitPhone, setBitPhone] = useState('');
   const [bankOn, setBankOn] = useState(false);
@@ -79,6 +100,10 @@ function PayWaysForm({
   }, [stored.data, loaded]);
 
   useEffect(() => {
+    if (!dirty) setTakesCards(studioCards.on);
+  }, [studioCards.on, dirty]);
+
+  useEffect(() => {
     if (photoShopCard && photoShopCard.loaded !== null && !cardLoaded) {
       setCard(photoShopCard.loaded);
       setCardLoaded(true);
@@ -100,6 +125,7 @@ function PayWaysForm({
         cheque_instructions: cheque.trim().slice(0, PAY_DETAILS_MAX) || null,
       });
       if (photoShopCard) await photoShopCard.save(card);
+      if (cardSwitchShown && takesCards !== studioCards.on) await studioCards.save(takesCards);
       setSaved(true);
       setDirty(false);
     } catch (e) {
@@ -118,19 +144,57 @@ function PayWaysForm({
     ...(cashOn ? [{ method: 'cash' as const, details: cash.trim() || null }] : []),
     ...(chequeOn ? [{ method: 'cheque' as const, details: cheque.trim() || null }] : []),
   ];
+  // The studio switch (when shown) as the admin has it now, and the photo shop line under it.
+  const studioCardOn = cardSwitchShown ? takesCards : true;
+  const photoCardOn = Boolean(photoShopCard) && studioCardOn && card;
+  const noWay =
+    cardSwitchShown &&
+    studioHasNoWayToBePaid({ paymentProvider: tenant?.payment_provider, takesCards }, previewWays.length);
+  /** "Add Bit" / "Add bank transfer": switch it on and take the admin to its details. */
+  const addWay = (way: 'bit' | 'bank') => {
+    touch(way === 'bit' ? setBit : setBankOn)(true);
+    window.setTimeout(() => (way === 'bit' ? bitRef : bankRef).current?.querySelector<HTMLElement>('input, textarea')?.focus(), 0);
+  };
 
   return (
-    <section className="max-w-2xl space-y-4" aria-labelledby={`${id}-title`}>
+    <section id={PAY_WAYS_ANCHOR} className="max-w-2xl space-y-4" aria-labelledby={`${id}-title`}>
       <div className="space-y-1">
         <h2 id={`${id}-title`} className="text-lg font-semibold text-foreground">{t('settings.photo_shop.pay_direct_title')}</h2>
         <p className="text-sm text-muted-foreground">{t('settings.photo_shop.pay_direct_intro')}</p>
       </div>
       <div className="space-y-3">
-        {photoShopCard && (
-          <PayWay id={`${id}-card`} icon={CreditCard} label={t('settings.photo_shop.way_card')}
-            hint={t('settings.photo_shop.card_payments_hint')} on={card} onToggle={touch(setCard)} />
+        {cardSwitchShown ? (
+          <PayWay id={`${id}-studio-card`} icon={CreditCard} label={t('settings.card_switch.label')}
+            hint={t('settings.card_switch.hint')} on={takesCards} onToggle={touch(setTakesCards)}>
+            {photoShopCard && (
+              <div className="flex items-start gap-3 border-t border-dashed pt-3">
+                <div className="min-w-0 flex-1">
+                  <label htmlFor={`${id}-card`} className="block cursor-pointer font-medium text-foreground">
+                    {t('settings.card_switch.photo_shop')}
+                  </label>
+                  <p id={`${id}-card-hint`} className="text-sm text-muted-foreground">{t('settings.card_switch.photo_shop_hint')}</p>
+                </div>
+                <Switch id={`${id}-card`} checked={card} onCheckedChange={touch(setCard)} aria-describedby={`${id}-card-hint`} />
+              </div>
+            )}
+          </PayWay>
+        ) : (
+          photoShopCard && (
+            <PayWay id={`${id}-card`} icon={CreditCard} label={t('settings.photo_shop.way_card')}
+              hint={t('settings.photo_shop.card_payments_hint')} on={card} onToggle={touch(setCard)} />
+          )
         )}
-        <PayWay id={`${id}-bit`} icon={Smartphone} label={t('settings.photo_shop.accepts_bit')}
+        {noWay && !askClosed && (
+          <div role="note" className="space-y-2 rounded-lg border border-primary/30 bg-primary/5 p-4 text-sm">
+            <p>{t('settings.card_switch.ask')}</p>
+            <div className="flex flex-wrap items-center gap-2">
+              <Button variant="primary" size="sm" onClick={() => addWay('bit')}>{t('settings.card_switch.add_bit')}</Button>
+              <Button variant="outline" size="sm" onClick={() => addWay('bank')}>{t('settings.card_switch.add_bank')}</Button>
+              <Button variant="ghost" size="sm" onClick={() => setAskClosed(true)}>{t('settings.card_switch.not_now')}</Button>
+            </div>
+          </div>
+        )}
+        <div ref={bitRef}><PayWay id={`${id}-bit`} icon={Smartphone} label={t('settings.photo_shop.accepts_bit')}
           hint={t('settings.photo_shop.bit_hint')} on={bit} onToggle={touch(setBit)}>
           <label htmlFor={`${id}-bit-phone`} className="block text-sm font-medium">{t('settings.photo_shop.bit_phone')}</label>
           <Input id={`${id}-bit-phone`} type="tel" dir="ltr" autoComplete="tel" inputMode="tel" className="max-w-xs"
@@ -143,8 +207,8 @@ function PayWaysForm({
                 ? t('settings.photo_shop.bit_phone_prefilled')
                 : ''}
           </p>
-        </PayWay>
-        <PayWay id={`${id}-bank`} icon={Landmark} label={t('settings.photo_shop.accepts_bank')}
+        </PayWay></div>
+        <div ref={bankRef}><PayWay id={`${id}-bank`} icon={Landmark} label={t('settings.photo_shop.accepts_bank')}
           hint={t('settings.photo_shop.bank_hint')} on={bankOn} onToggle={touch(setBankOn)}>
           <label htmlFor={`${id}-bank-details`} className="block text-sm font-medium">{t('settings.photo_shop.bank_details')}</label>
           <Textarea id={`${id}-bank-details`} rows={4} maxLength={PAY_DETAILS_MAX}
@@ -153,7 +217,7 @@ function PayWaysForm({
           <p id={`${id}-bank-note`} className="text-xs text-muted-foreground">
             {bank.trim() ? '' : t('settings.photo_shop.bank_details_missing')}
           </p>
-        </PayWay>
+        </PayWay></div>
         <PayWay id={`${id}-cash`} icon={Banknote} label={t('settings.photo_shop.accepts_cash')}
           hint={t('settings.photo_shop.cash_hint')} on={cashOn} onToggle={touch(setCashOn)}>
           <label htmlFor={`${id}-cash-text`} className="block text-sm font-medium">{t('settings.photo_shop.cash_instructions')}</label>
@@ -168,7 +232,7 @@ function PayWaysForm({
         </PayWay>
       </div>
       <ClientPreview
-        card={Boolean(photoShopCard) && card}
+        card={cardSwitchShown ? studioCardOn : photoCardOn}
         ways={previewWays}
       />
       <div className="flex flex-wrap items-center gap-3">

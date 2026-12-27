@@ -12,6 +12,9 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
 
 const { rpc } = vi.hoisted(() => ({ rpc: vi.fn() }));
+// Sign-up is open in code since the opening (SELF_SERVE_SIGNUP_OPEN); these tests cover the
+// settings that still switch it on and off on their own.
+vi.mock('@shared/platformPlan', async (orig) => ({ ...(await orig<typeof import('@shared/platformPlan')>()), SELF_SERVE_SIGNUP_OPEN: false }));
 vi.mock('@/lib/supabase', () => ({ supabase: { rpc, auth: {} } }));
 vi.mock('../lib/supabase', () => ({ supabase: { rpc, auth: {} } }));
 vi.mock('@/hooks/useLanguage', () => ({ useLanguage: () => ({ language: 'en', setLanguage: vi.fn() }) }));
@@ -71,6 +74,15 @@ describe('sign up on the platform host', () => {
   it('goes to /create-studio when self-serve signup is on', () => {
     vi.stubEnv('VITE_ENABLE_SELF_SERVE_SIGNUP', 'true');
     expect(platformSignupUrl()).toBe('/create-studio');
+  });
+
+  it('keeps the marketing page it came from, so the wizard starts on that studio type', () => {
+    vi.stubEnv('VITE_ENABLE_SELF_SERVE_SIGNUP', 'true');
+    expect(platformSignupUrl('?from=photographer')).toBe('/create-studio?from=photographer');
+    expect(platformSignupUrl('?field=Dance-Teacher')).toBe('/create-studio?field=dance-teacher');
+    expect(platformSignupUrl('?from=<script>')).toBe('/create-studio');
+    vi.stubEnv('VITE_ENABLE_SELF_SERVE_SIGNUP', 'false');
+    expect(platformSignupUrl('?from=photographer')).toBe('https://hq.opalswift.com/inquire?src=app');
   });
 
   it('/signup leaves for the enquiry form, with a link if the redirect is slow', () => {

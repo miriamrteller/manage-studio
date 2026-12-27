@@ -33,6 +33,13 @@ export interface Release {
   gated?: boolean;
   /** The studio idea (studio_feedback.id) this feature was built from. */
   idea?: string;
+  /**
+   * Built, but not yet seen working for real (owner rule 21 Dec 2026: nothing is claimed until
+   * it is finished and works). Only OpalSwift's own studio (and the dev website) gets it, so the
+   * owner can try it, and "What's new" doesn't mention it. Take the flag off, and set `liveOn`
+   * to that day, once it has worked.
+   */
+  awaitingProof?: boolean;
 }
 
 export const RELEASES: readonly Release[] = [
@@ -82,8 +89,66 @@ export const RELEASES: readonly Release[] = [
   // Photograph a receipt: AI fills in a new expense, with the VAT printed on it (owner, 23 Dec 2026).
   // Nothing studios rely on changes: Add expense works as before, with a VAT field added.
   { id: 'receipt_photo', liveOn: '2026-12-23' },
-  // Nothing studios rely on changes: a new choice in Settings > Business, set at sign-up before.
-  { id: 'field_in_settings', liveOn: '2026-12-23' },
+  // "Powered by OpalSwift" under every email and document (owner, 23 Dec 2026): it is on
+  // everywhere at once, so studios are only told about it.
+  { id: 'powered_by', liveOn: '2026-12-23', gated: false },
+  // What the blog articles promise (owner, 23 Dec 2026). Nothing studios rely on changes: three
+  // new automatic emails, each with its own switch and words in Notifications › Automatic emails.
+  { id: 'most_paid_line', liveOn: '2026-12-23' },
+  // Also what a studio's idea asked for, so the studio hears it is in OpalSwift.
+  { id: 'appointment_reminder', liveOn: '2026-12-23', idea: '90b2a264-5bf4-4ea0-aa44-4e4b0c0ad4ef' },
+  { id: 'quote_nudge', liveOn: '2026-12-23' },
+  // Edit words for the automatic payment reminders and project emails (owner, 23 Dec 2026).
+  { id: 'edit_automatic_emails', liveOn: '2026-12-23' },
+  // Ask for a payment from any client page or Owed to you (owner, 23 Dec 2026: fewest steps to payment).
+  { id: 'ask_for_payment', liveOn: '2026-12-23' },
+  // One "Card (online)" switch for the whole studio, and a polite ask to add Bit or bank
+  // details when clients have no way to pay (owner yes, 24 Dec 2026). Nothing changes by
+  // itself: the switch starts on for every studio, as today.
+  { id: 'card_switch', liveOn: '2026-12-24' },
+  // Notifications for every kind of business (owner, 24 Dec 2026): write to the clients of one
+  // package or service. (Showing only what fits how a studio works is a fix, not held back.)
+  { id: 'notifications_every_business', liveOn: '2026-12-24' },
+  // Edit form on Lead forms: reword every line of the enquiry form and reorder it (owner, 24 Dec 2026).
+  { id: 'edit_lead_form', liveOn: '2026-12-24' },
+  // Where clients came from (owner, 24 Dec 2026): each studio's own list of sources on leads and
+  // clients, "Who sent them", two client import columns and the Leads counts. Nothing studios
+  // rely on changes: the ready-made channels stay, and the new fields are optional. Not held
+  // back (coordinator for the owner, 24 Dec 2026): a studio's sheet must be re-imported soon.
+  { id: 'came_from', liveOn: '2026-12-24', gated: false },
+  // Easy-to-find audit (owner yes 24 Dec 2026): actions also where people look first.
+  { id: 'easy_to_find', liveOn: '2026-12-24', gated: false },
+  // Workflow audit (owner, 24 Dec 2026: "Yes, all three as drawn"): every booking that has taken
+  // its time is in Google Calendar, marked "not paid yet" until it is paid. Nothing studios rely on
+  // changes: paid bookings go in as before, and nothing is taken out.
+  { id: 'calendar_unpaid_bookings', liveOn: '2026-12-24' },
+  // Payment screenshots sent by email (owner, 24 Dec 2026). Studios rely on replies reaching their
+  // own inbox directly: replies to payment emails now come through OpalSwift ("<client> via
+  // OpalSwift") and screenshots are saved on the payment. On for every studio at once, because the
+  // email worker and the backend were deployed first (release #268, then deploy-lead-email).
+  { id: 'email_reply_screenshots', liveOn: '2026-12-24', needsAction: true, gated: false },
+  // Send receipt by email or WhatsApp, or make it now and send it later, never twice (owner, 24 Dec 2026).
+  // Nothing studios rely on goes away: receipts for recorded payments still go out on their own.
+  { id: 'receipt_send_later', liveOn: '2026-12-24' },
+  // Ask OpalSwift about the studio's own records, "Did Maya pay yet?" (owner, 24 Dec 2026). Off until
+  // the studio's admin turns it on; nothing studios use today changes.
+  { id: 'ask_about_your_studio', liveOn: '2026-12-24' },
+  // Every uploaded import sheet kept 30 days for Import again / Replace (owner, 24 Dec 2026).
+  { id: 'saved_sheets', liveOn: '2026-12-24' },
+  // One Import page for every sheet (owner, 24 Dec 2026): every Import button opens it; the old
+  // import pages stay.
+  { id: 'magic_import', liveOn: '2026-12-24' },
+  // "Your receipts" for studios on Takbull: receipt note and email texts, logo steps (owner, 24 Dec
+  // 2026). Nothing studios rely on changes: Takbull settings change only when the studio presses Save.
+  // Waits for the first real Save on HQ: saving to Takbull with a studio's own keys isn't proven yet.
+  { id: 'takbull_receipts', liveOn: '2026-12-24', awaitingProof: true },
+  // OpalSwift opens to new studios: self-serve sign-up, 14-day free trial, then the paid plan
+  // (owner, 21-26 Dec 2026). Listed for every studio at once (gated false): existing studios only
+  // learn that new studios can join (wording OK'd by the owner 26 Dec 2026). Set liveOn to the release day.
+  { id: 'open_to_new_studios', liveOn: '2026-12-27', gated: false },
+  // Open receipt + Receipts for your accountant (month or year download). Waits for the first
+  // Takbull copy to land on its payment on HQ.
+  { id: 'receipts_for_accountant', liveOn: '2026-12-27', awaitingProof: true },
 ];
 
 /** OpalSwift's own studio always gets new features early (owner, 16 Dec 2026). */
@@ -102,9 +167,19 @@ export function arrivalFor(release: Release, early: boolean): string {
   return early || release.gated === false ? release.liveOn : monthlyArrival(release.liveOn);
 }
 
-/** True when the studio has the feature today. Dates compare as text (YYYY-MM-DD). */
-export function isReleasedFor(release: Release, today: string, early: boolean): boolean {
+/**
+ * True when the studio has the feature today. Dates compare as text (YYYY-MM-DD).
+ * `ownStudio`: OpalSwift's own studio or the dev website, the only places a feature still
+ * awaiting proof shows.
+ */
+export function isReleasedFor(release: Release, today: string, early: boolean, ownStudio = false): boolean {
+  if (release.awaitingProof) return ownStudio;
   return today >= arrivalFor(release, early);
+}
+
+/** "What's new" mentions a feature only once it has been seen working. */
+export function isAnnounced(release: Release): boolean {
+  return release.awaitingProof !== true;
 }
 
 /** True when the release with this id has reached the studio today (false for an unknown id). */

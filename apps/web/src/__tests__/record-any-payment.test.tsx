@@ -30,6 +30,8 @@ function chain(rows: unknown[]) {
 vi.mock('@/lib/supabase', () => ({
   supabase: {
     from: (table: string) => chain(h.tables[table] ?? []),
+    // No hidden pay-through record for these clients (Ask for a payment, shop orders).
+    rpc: async () => ({ data: null, error: null }),
     functions: { invoke: h.invoke },
   },
 }));

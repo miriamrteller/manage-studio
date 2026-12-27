@@ -1,4 +1,5 @@
 import { useEffect, useId, useState } from 'react';
+import { PAY_WAYS_SETTINGS_PATH } from '../lib/settingsPaths';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
@@ -76,7 +77,7 @@ function PhotoShopDefaultsForm() {
       </div>
       <p className="text-sm text-muted-foreground">
         {t('settings.photo_shop.pay_ways_where')}{' '}
-        <Link to="/admin/settings?tab=payment" className="font-medium text-primary underline underline-offset-2">
+        <Link to={PAY_WAYS_SETTINGS_PATH} className="font-medium text-primary underline underline-offset-2">
           {t('settings.photo_shop.pay_ways_link')}
         </Link>
       </p>

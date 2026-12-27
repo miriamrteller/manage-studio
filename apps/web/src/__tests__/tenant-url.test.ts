@@ -130,4 +130,28 @@ describe('APP_URL is confined to OAuth redirect URIs', () => {
     }
     expect(offenders).toEqual([]);
   });
+
+  // 24 Dec 2026: send-admin-enrolment-link, send-admin-waiver-link, send-job-contract-link,
+  // the payment reminders and Invoice4U's return address still built clients' links from
+  // APP_URL (the platform address) through a variable or a helper, a form the check above
+  // didn't see. The whole kind: only the OAuth redirect URIs may read APP_URL at all.
+  it('only the OAuth redirect URIs read APP_URL, in any form', () => {
+    const OAUTH_ONLY = new Set([
+      '/google-calendar-oauth-start/index.ts',
+      '/google-calendar-oauth-callback/index.ts',
+      '/smugmug-connection/index.ts',
+      // The helper itself: it derives the root domain from a legacy APP_URL and guards platformAppUrl().
+      '/_shared/tenant-url.ts',
+    ]);
+    const offenders: string[] = [];
+    for (const file of edgeFiles(FUNCTIONS_DIR)) {
+      const rel = file.replace(FUNCTIONS_DIR, '').split('\\').join('/');
+      if (OAUTH_ONLY.has(rel)) continue;
+      const src = readFileSync(file, 'utf8')
+        .replace(/\/\*[\s\S]*?\*\//g, '')
+        .replace(/^\s*\/\/.*$/gm, '');
+      if (/(Deno\.env\.get|getEnv)\(\s*["'`]APP_URL["'`]\s*\)|platformAppUrl\(/.test(src)) offenders.push(rel);
+    }
+    expect(offenders, 'build client links with tenantBaseUrlFor(service, tenantId)').toEqual([]);
+  });
 });

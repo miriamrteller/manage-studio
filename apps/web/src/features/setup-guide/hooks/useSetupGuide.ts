@@ -13,6 +13,7 @@ import {
 } from '../lib/setupChecklist';
 
 import { queryKeys } from '@/lib/queryKeys';
+import { localStore } from '@/lib/browserStorage';
 interface Saved {
   skipped: string[];
   closed: boolean;
@@ -23,7 +24,7 @@ const storageKey = (tenantId: string) => `setup-guide:${tenantId}`;
 function load(tenantId: string | undefined): Saved {
   if (!tenantId) return { skipped: [], closed: false };
   try {
-    const raw = window.localStorage.getItem(storageKey(tenantId));
+    const raw = localStore.getItem(storageKey(tenantId));
     if (raw) {
       const parsed = JSON.parse(raw) as Partial<Saved>;
       return {
@@ -40,7 +41,7 @@ function load(tenantId: string | undefined): Saved {
 function save(tenantId: string | undefined, value: Saved) {
   if (!tenantId) return;
   try {
-    window.localStorage.setItem(storageKey(tenantId), JSON.stringify(value));
+    localStore.setItem(storageKey(tenantId), JSON.stringify(value));
   } catch {
     /* ignore: the guide still works for this visit */
   }

@@ -1,4 +1,5 @@
 import { supabase } from '@/lib/supabase';
+import { sessionStore } from '@/lib/browserStorage';
 
 const STORAGE_PREFIX = 'enrolment-resume:';
 
@@ -36,7 +37,7 @@ export async function saveEnrolmentResume(
   tenantSubdomain: string,
   state: EnrolmentResumeState,
 ): Promise<void> {
-  sessionStorage.setItem(storageKey(resumeKey), JSON.stringify(state));
+  sessionStore.setItem(storageKey(resumeKey), JSON.stringify(state));
   await supabase.functions.invoke('save-enrolment-resume', {
     body: {
       resumeKey,
@@ -51,7 +52,7 @@ export async function saveEnrolmentResume(
 export async function loadEnrolmentResume(
   resumeKey: string,
 ): Promise<EnrolmentResumeState | null> {
-  const raw = sessionStorage.getItem(storageKey(resumeKey));
+  const raw = sessionStore.getItem(storageKey(resumeKey));
   if (raw) {
     try {
       const parsed = JSON.parse(raw) as EnrolmentResumeState;
@@ -70,12 +71,12 @@ export async function loadEnrolmentResume(
   const state = data.state as EnrolmentResumeState;
   if (new Date(state.expiresAt).getTime() < Date.now()) return null;
 
-  sessionStorage.setItem(storageKey(resumeKey), JSON.stringify(state));
+  sessionStore.setItem(storageKey(resumeKey), JSON.stringify(state));
   return state;
 }
 
 export async function clearEnrolmentResume(resumeKey: string): Promise<void> {
-  sessionStorage.removeItem(storageKey(resumeKey));
+  sessionStore.removeItem(storageKey(resumeKey));
   await supabase.functions.invoke('clear-enrolment-resume', {
     body: { resumeKey },
   });

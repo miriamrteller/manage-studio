@@ -2,7 +2,7 @@ import { createContext, ReactNode, useCallback, useEffect, useRef, useState } fr
 import i18n from '@/i18n/i18n';
 import { useAuthSession } from '@/hooks/useAuth';
 import { useCurrentUser } from '@/hooks/useCurrentUser';
-import { useTenant } from '@/hooks/useTenant';
+import { useTenantQuery } from '@/hooks/useTenant';
 import { supabase } from '@/lib/supabase';
 import queryClient from '@/lib/query-client';
 import { consumeLangParam, resolveEffectiveLanguage } from '@/lib/resolve-language';
@@ -10,6 +10,7 @@ import { DocumentLanguageSync } from '@/components/DocumentLanguageSync';
 import type { UserProfile } from '@/types/auth';
 import { parseLanguage, type Language } from '@shared/i18n/languages';
 import { queryKeys } from '@/lib/queryKeys';
+import { localStore } from '@/lib/browserStorage';
 
 interface LanguageContextType {
   language: Language;
@@ -19,12 +20,12 @@ interface LanguageContextType {
 export const LanguageContext = createContext<LanguageContextType | null>(null);
 
 function readStoredLanguage(): Language | null {
-  const stored = localStorage.getItem('language');
+  const stored = localStore.getItem('language');
   return parseLanguage(stored);
 }
 
 export function LanguageProvider({ children }: { children: ReactNode }) {
-  const tenant = useTenant();
+  const { tenant, isLoading: tenantLoading } = useTenantQuery();
   const { session } = useAuthSession();
   const { user, isProfileChecked, isLoading: profileLoading } = useCurrentUser();
 
@@ -38,6 +39,9 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     if (!isProfileChecked) return;
     if (session?.user && profileLoading) return;
+    // Wait for the studio: deciding before its default language is known locked in English
+    // for the rest of the visit (bug 25 Dec 2026).
+    if (tenantLoading) return;
 
     const sessionKey = session?.user?.id ?? 'guest';
     if (hydratedSessionRef.current === sessionKey) return;
@@ -51,13 +55,14 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
     });
 
     setLanguageState((resolved ?? 'en') as Language);
-    localStorage.setItem('language', resolved);
+    localStore.setItem('language', resolved);
   }, [
     isProfileChecked,
     profileLoading,
     session?.user,
     user?.language,
     tenant?.language_default,
+    tenantLoading,
   ]);
 
   useEffect(() => {
@@ -70,7 +75,7 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
     async (lang: Language) => {
       setLanguageState(lang);
       await i18n.changeLanguage(lang);
-      localStorage.setItem('language', lang);
+      localStore.setItem('language', lang);
 
       const userId = session?.user?.id;
       if (user && userId) {

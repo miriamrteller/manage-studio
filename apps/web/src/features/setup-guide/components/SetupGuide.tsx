@@ -1,4 +1,5 @@
 import { useEffect, useId, useState } from 'react';
+import { PAY_WAYS_SETTINGS_PATH } from '@/features/settings/lib/settingsPaths';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/button';
@@ -11,6 +12,7 @@ import { useWorkModes } from '@/hooks/useWorkModes';
 import type { SetupGuide as SetupGuideState } from '../hooks/useSetupGuide';
 import { funProgress, newlyDone, ROW_MINUTES } from '../lib/setupFun';
 import { GemBadge } from './Celebration';
+import { localStore } from '@/lib/browserStorage';
 
 export const HELP_EMAIL = 'hello@opalswift.com';
 
@@ -31,7 +33,7 @@ export function setupRowHref(id: SetupRowId, _vertical?: string | null): string 
       return managePackagesPath(false);
     case 'payments':
     case 'connect_payments':
-      return '/admin/settings?tab=payment';
+      return PAY_WAYS_SETTINGS_PATH;
     case 'legal':
       return '/admin/settings?tab=legal';
     case 'leads':
@@ -53,7 +55,7 @@ const seenKey = (tenantId: string) => `setup-guide-done:${tenantId}`;
 function readSeen(tenantId: string | undefined): string[] | null {
   if (!tenantId) return null;
   try {
-    const raw = window.localStorage.getItem(seenKey(tenantId));
+    const raw = localStore.getItem(seenKey(tenantId));
     const parsed: unknown = raw ? JSON.parse(raw) : null;
     return Array.isArray(parsed) ? parsed.filter((x): x is string => typeof x === 'string') : null;
   } catch {
@@ -64,7 +66,7 @@ function readSeen(tenantId: string | undefined): string[] | null {
 function writeSeen(tenantId: string | undefined, ids: string[]) {
   if (!tenantId) return;
   try {
-    window.localStorage.setItem(seenKey(tenantId), JSON.stringify(ids));
+    localStore.setItem(seenKey(tenantId), JSON.stringify(ids));
   } catch {
     /* storage blocked: no cheers on this device */
   }

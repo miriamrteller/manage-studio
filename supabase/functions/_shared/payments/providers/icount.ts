@@ -77,7 +77,7 @@ export class IcountPaymentProvider implements PaymentProvider {
     const pageUrl = buildIcountChargeRedirectUrl({
       pageId: creds.pageId,
       amountMinor: params.amountMinor,
-      description: "OpalSwift enrolment",
+      description: params.lineItem.name,
       tenantId: params.metadata.tenant_id,
       engagementId: params.metadata.engagement_id,
       ipnUrl: getEnv("ICOUNT_NOTIFY_URL"),

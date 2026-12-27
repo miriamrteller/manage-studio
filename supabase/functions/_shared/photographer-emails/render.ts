@@ -22,8 +22,11 @@ import {
 } from "../sign-in-email-block.ts";
 import { languageOf, type Language } from "../email-dist/i18n/languages.js";
 
-/** Emails that carry a sign-in button when signInUrl is set ("Go to my page"; gallery_ready: the photo shop). */
-const SIGN_IN_EMAILS: readonly PhotographerEmailKey[] = ["booking_confirmed", "gallery_ready"];
+/**
+ * Emails that carry a sign-in button when signInUrl is set ("Go to my page"; gallery_ready: the
+ * photo shop; shoot_reminder: "Change or cancel" in the appointment reminder, 23 Dec 2026).
+ */
+const SIGN_IN_EMAILS: readonly PhotographerEmailKey[] = ["booking_confirmed", "gallery_ready", "shoot_reminder"];
 
 /**
  * Puts the sign-in button above the email's closing line (the shells are pre-rendered).

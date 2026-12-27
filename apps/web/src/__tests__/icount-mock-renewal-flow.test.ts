@@ -32,7 +32,7 @@ afterEach(() => {
 describe('MockIcountPaymentProvider renewal flow', () => {
   it('createCharge ignores savedToken and returns hosted page', async () => {
     const provider = new MockIcountPaymentProvider();
-    const result = await provider.createCharge({
+    const result = await provider.createCharge({ lineItem: { name: 'Ballet' },
       amountMinor: 35000,
       currency: 'ILS',
       idempotencyKey: 'enrol-1',
@@ -47,7 +47,7 @@ describe('MockIcountPaymentProvider renewal flow', () => {
 
   it('chargeWithToken returns pendingWebhook without emitSyncEvent', async () => {
     const provider = new MockIcountPaymentProvider();
-    const result = await provider.chargeWithToken({
+    const result = await provider.chargeWithToken({ lineItem: { name: 'Ballet' },
       amountMinor: 35000,
       currency: 'ILS',
       idempotencyKey: 'renew-2026-06',

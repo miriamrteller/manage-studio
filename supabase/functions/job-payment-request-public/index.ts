@@ -2,13 +2,15 @@ import { z } from "npm:zod@4.6.7";
 import { handleOptions, jsonResponse, internalError } from "../_shared/edge-runtime/cors.ts";
 import { createServiceClient } from "../_shared/edge-runtime/supabase.ts";
 import { createJobPaymentRequestCharge } from "../_shared/jobs/create-request-charge.ts";
-import { jobOnlinePaymentSupported } from "../_shared/email-dist/providerPairing.js";
+import { requestTakesCards, STUDIO_CARD_COLUMNS } from "../_shared/payments/card-offered.ts";
 import { loadJobPaymentRequestByToken } from "../_shared/jobs/load-request.ts";
 import { withMonitoring } from "../_shared/monitoring.ts";
 import { parseDiscountLines } from "../_shared/email-dist/classCharge.js";
 import { applyRequestCoupon, studioHasClassCoupons } from "../_shared/payments/class-coupon.ts";
 import { isCollectable } from "../_shared/email-dist/jobPaymentRequestState.js";
 import { languageOf } from "../_shared/email-dist/i18n/languages.js";
+import { PAY_LINK_STOPPED_ERRORS } from "../_shared/email-dist/linkStopped.js";
+import { contractSignPathForJob } from "../_shared/jobs/contract-sign-link.ts";
 
 /**
  * Public pay page backend for /pay/:token (no session — the token IS the capability).
@@ -40,13 +42,13 @@ Deno.serve(withMonitoring("job-payment-request-public", async (req) => {
   try {
     body = BodySchema.parse(await req.json());
   } catch {
-    return jsonResponse({ error: "Invalid request body" }, 400);
+    return jsonResponse({ error: PAY_LINK_STOPPED_ERRORS[1] }, 400);
   }
 
   try {
     const service = createServiceClient();
     let request = await loadJobPaymentRequestByToken(service, body.token);
-    if (!request) return jsonResponse({ error: "Payment request not found" }, 404);
+    if (!request) return jsonResponse({ error: PAY_LINK_STOPPED_ERRORS[0] }, 404);
 
     let coupon = null;
     if (body.action === "apply_coupon") {
@@ -56,7 +58,7 @@ Deno.serve(withMonitoring("job-payment-request-public", async (req) => {
 
     const { data: tenant } = await service
       .from("tenants")
-      .select("id, name, language_default, primary_color, accent_color, logo_url, payment_provider")
+      .select(`id, name, language_default, primary_color, accent_color, logo_url, ${STUDIO_CARD_COLUMNS}`)
       .eq("id", request.tenant_id)
       .single();
     if (!tenant) return jsonResponse({ error: "Studio not found" }, 404);
@@ -91,12 +93,17 @@ Deno.serve(withMonitoring("job-payment-request-public", async (req) => {
         logoUrl: tenant.logo_url ?? null,
       },
       paymentProvider: tenant.payment_provider,
-      /** False when the studio's provider cannot settle this request online: pay the studio directly. */
-      onlinePaymentAvailable: jobOnlinePaymentSupported(tenant.payment_provider as string | null),
+      /** False when the studio takes no card here (cardPaymentOffered): pay the studio directly. */
+      onlinePaymentAvailable: await requestTakesCards(service, request, tenant),
     };
 
     if (body.action === "get" || body.action === "status") {
-      return jsonResponse({ request: publicView });
+      // The job's contract, when it is still to sign: offered beside Pay, never in front of it.
+      const contractSignPath = await contractSignPathForJob(service, {
+        tenantId: request.tenant_id,
+        engagementId: request.engagement_id,
+      }).catch(() => null);
+      return jsonResponse({ request: { ...publicView, contractSignPath } });
     }
     if (body.action === "apply_coupon") {
       return jsonResponse({ request: publicView, coupon });

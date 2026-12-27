@@ -5,8 +5,15 @@ import { sendHtmlEmail } from "../email-client.ts";
 import { formatCurrency } from "../email-dist/format.js";
 import {
   PAYMENT_DOCUMENT_ADMIN_EMAIL_SENT,
+  paymentIntro,
   sendPaymentDocumentAdminEmail,
+  studioEmailHtml,
 } from "./send-payment-document-admin-email.ts";
+import { clientDocumentKind, DOCUMENT_SETTING_COLUMNS } from "./document-word.ts";
+import { copyIn } from "../email-dist/i18n/copy.js";
+import { languageOf, type Language } from "../email-dist/i18n/languages.js";
+import type { DocumentWord } from "../email-dist/documentKind.js";
+import { tenantBaseUrl } from "../tenant-url.ts";
 import {
   PAYMENT_DOCUMENT_CLIENT_EMAIL_SENT,
   paymentNeedsClientDocumentEmail,
@@ -55,6 +62,7 @@ async function alertAdminsMissingDocument(
   payment: {
     id: string;
     tenant_id: string;
+    person_id?: string | null;
     total_amount_minor: number;
     currency: string;
     paid_at: string | null;
@@ -76,7 +84,7 @@ async function alertAdminsMissingDocument(
 
   const { data: tenant } = await service
     .from("tenants")
-    .select(`name, ${TENANT_SENDER_COLUMNS}`)
+    .select(`name, language_default, primary_color, ${DOCUMENT_SETTING_COLUMNS}, ${TENANT_SENDER_COLUMNS}`)
     .eq("id", payment.tenant_id)
     .maybeSingle();
 
@@ -119,26 +127,25 @@ async function alertAdminsMissingDocument(
     offeringName = (offering?.name as string | null) ?? null;
   }
 
-  const schoolName = (tenant?.name as string | null) ?? "Manage Studio";
-  const amount = formatCurrency(payment.total_amount_minor, currencyOf(payment.currency), "he-IL");
-  const subject = `${schoolName}: Missing tax invoice for payment`;
-  const html = `
-    <p><strong>Action required:</strong> a payment succeeded but no tax invoice has been recorded yet.</p>
-    <ul>
-      <li><strong>School:</strong> ${escapeHtml(schoolName)}</li>
-      <li><strong>Amount:</strong> ${escapeHtml(amount)}</li>
-      ${offeringName ? `<li><strong>Offering:</strong> ${escapeHtml(offeringName)}</li>` : ""}
-      <li><strong>Provider:</strong> ${escapeHtml(String(payment.provider ?? ""))}</li>
-      <li><strong>Paid at:</strong> ${escapeHtml(payment.paid_at ?? "")}</li>
-      <li><strong>Payment ID:</strong> ${escapeHtml(payment.id)}</li>
-      ${
-        payment.engagement_id
-          ? `<li><strong>Engagement ID:</strong> ${escapeHtml(payment.engagement_id)}</li>`
-          : ""
-      }
-    </ul>
-    <p>Check the payment provider dashboard and Finance → Payments in Manage Studio.</p>
-  `;
+  let clientName = "";
+  if (payment.person_id) {
+    const { data: person } = await service.from("people").select("name").eq("id", payment.person_id).maybeSingle();
+    clientName = ((person?.name as string | null) ?? "").trim();
+  }
+  const language = languageOf(tenant?.language_default, "he");
+  const base = tenantBaseUrl(tenant as unknown as { subdomain: string; custom_domain?: string | null });
+  const { subject, html } = renderMissingDocumentEmail({
+    language,
+    clientName,
+    what: offeringName ?? "",
+    amount: formatCurrency(payment.total_amount_minor, currencyOf(payment.currency), language),
+    // Nothing was issued yet: the studio's setting says what should have been.
+    docWord: clientDocumentKind(tenant) ?? "document",
+    paymentUrl: payment.person_id
+      ? `${base}/admin/people/${encodeURIComponent(payment.person_id)}`
+      : `${base}/admin/finance/payments`,
+    buttonColor: (tenant?.primary_color as string | null) ?? "#76335a",
+  });
 
   const sentTo: string[] = [];
   const failed: Array<{ email: string; message: string }> = [];
@@ -234,7 +241,7 @@ export async function runCheckMissingDocuments(
   let missingQuery = service
     .from("payments")
     .select(
-      "id, tenant_id, total_amount_minor, currency, paid_at, provider, engagement_id, offering_id",
+      "id, tenant_id, person_id, total_amount_minor, currency, paid_at, provider, engagement_id, offering_id",
     )
     .eq("status", "succeeded")
     .is("external_document_id", null)
@@ -316,4 +323,34 @@ function escapeHtml(value: string): string {
     .replaceAll("<", "&lt;")
     .replaceAll(">", "&gt;")
     .replaceAll('"', "&quot;");
+}
+
+/**
+ * Pure renderer (covered by tests): a payment came in but no document reached us. Polite, in the
+ * studio's language, nothing internal (no ids, no provider codes).
+ */
+export function renderMissingDocumentEmail(input: {
+  language: Language;
+  clientName: string;
+  what: string;
+  amount: string;
+  docWord: DocumentWord;
+  paymentUrl: string;
+  buttonColor: string;
+}): { subject: string; html: string } {
+  const t = copyIn(input.language);
+  const k = "payment_document_missing";
+  const intro = paymentIntro(t, {
+    amount: escapeHtml(input.amount),
+    client: escapeHtml(input.clientName),
+    what: escapeHtml(input.what),
+  });
+  return {
+    subject: t(`${k}.subject_${input.docWord}`),
+    html: studioEmailHtml({
+      language: input.language,
+      paragraphs: [intro, t(`${k}.line_${input.docWord}`)],
+      button: { label: t("payment_document_admin.see_payment"), url: input.paymentUrl, color: input.buttonColor },
+    }),
+  };
 }

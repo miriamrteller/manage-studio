@@ -4,7 +4,9 @@ import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
 import { supabase } from '@/lib/supabase';
 import { EnrolmentPaymentSuccess } from '@/features/enrolment/components/EnrolmentPaymentSuccess';
+import { PaymentNotThrough, PaymentSuccessful, type PaidFacts } from '@/features/card-payments/PaymentSuccessful';
 import { enrolPayPath, readYpayReturnToken } from '@/features/enrolment/lib/ypayReturn';
+import { sessionStore } from '@/lib/browserStorage';
 
 const POLL_INTERVAL_MS = 3000;
 const POLL_TIMEOUT_MS = 120_000;
@@ -14,7 +16,8 @@ type Phase = 'waiting' | 'paid' | 'failed' | 'timeout';
 /**
  * /enrol/return/:engagementId?result=success|failed — where YPay sends the parent back after
  * its payment page. On success it waits until YPay's verified callback has marked the payment
- * paid (get-payment-status), then shows the usual "Payment complete".
+ * paid (get-payment-status), then shows "Payment successful" (a calm "Checking your payment"
+ * until then: it never says paid before our server does).
  */
 export default function EnrolReturnPage() {
   const { t } = useTranslation();
@@ -24,8 +27,8 @@ export default function EnrolReturnPage() {
   const returnedFailed = searchParams.get('result') === 'failed';
   const token = readYpayReturnToken(engagementId);
   const [phase, setPhase] = useState<Phase>(returnedFailed ? 'failed' : 'waiting');
-  const [failureReason, setFailureReason] = useState<string | null>(null);
   const [attempt, setAttempt] = useState(0);
+  const [paidFacts, setPaidFacts] = useState<{ facts: PaidFacts | null; what: string | null }>({ facts: null, what: null });
 
   useEffect(() => {
     if (returnedFailed || !engagementId) return;
@@ -40,10 +43,23 @@ export default function EnrolReturnPage() {
         ...(token ? { headers: { Authorization: `WaiverToken ${token}` } } : {}),
       });
       if (!active) return;
-      const status = (data ?? {}) as { paid?: boolean; failureReason?: string | null };
+      const status = (data ?? {}) as {
+        paid?: boolean;
+        failureReason?: string | null;
+        amountMinor?: number;
+        currency?: string | null;
+        what?: string | null;
+      };
       if (status.paid) {
+        setPaidFacts({
+          facts:
+            typeof status.amountMinor === 'number' && status.currency
+              ? { amountMinor: status.amountMinor, currency: status.currency }
+              : null,
+          what: status.what ?? null,
+        });
         try {
-          sessionStorage.setItem('portalEngagementId', engagementId);
+          sessionStore.setItem('portalEngagementId', engagementId);
         } catch {
           // Storage blocked: only the portal shortcut is lost.
         }
@@ -51,7 +67,6 @@ export default function EnrolReturnPage() {
         return;
       }
       if (status.failureReason) {
-        setFailureReason(status.failureReason);
         setPhase('failed');
         return;
       }
@@ -70,18 +85,28 @@ export default function EnrolReturnPage() {
   }, [engagementId, token, returnedFailed, attempt]);
 
   if (phase === 'paid') {
-    return <EnrolmentPaymentSuccess onClose={() => navigate('/classes')} closeLabel={t('common.close')} />;
+    return (
+      <EnrolmentPaymentSuccess
+        what={paidFacts.what}
+        // Our server confirmed it: paid, even if the amount didn't come with the answer.
+        paid={paidFacts.facts ?? {}}
+        onClose={() => navigate('/classes')}
+        closeLabel={t('common.close')}
+      />
+    );
+  }
+
+  if (phase === 'waiting') {
+    return (
+      <div className="p-4">
+        <PaymentSuccessful state="checking" />
+      </div>
+    );
   }
 
   return (
     <div className="max-w-lg mx-auto p-6 space-y-4 text-center">
       <h1 className="text-2xl font-bold">{t('pages.enrol_pay.title')}</h1>
-
-      {phase === 'waiting' && (
-        <p className="text-gray-600" role="status" aria-live="polite">
-          {t('enrolment.ypay_waiting')}
-        </p>
-      )}
 
       {phase === 'timeout' && (
         <>
@@ -95,14 +120,11 @@ export default function EnrolReturnPage() {
       )}
 
       {phase === 'failed' && (
-        <>
-          <p className="text-destructive" role="alert">
-            {failureReason ?? t('enrolment.ypay_failed')}
-          </p>
+        <PaymentNotThrough>
           <Button type="button" variant="primary" onClick={() => navigate(enrolPayPath(engagementId, token))}>
             {t('enrolment.ypay_retry')}
           </Button>
-        </>
+        </PaymentNotThrough>
       )}
     </div>
   );

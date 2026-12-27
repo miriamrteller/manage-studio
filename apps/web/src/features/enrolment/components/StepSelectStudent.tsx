@@ -65,6 +65,8 @@ interface StepSelectStudentProps {
   }) => Promise<void>;
   onCancel?: () => void;
   onSignInRequest?: () => void;
+  /** Guest with an email the studio already has: email that address a link straight to payment. */
+  onEmailPayLink?: (input: { email: string; student?: { name: string; dateOfBirth: string } }) => Promise<void>;
 }
 
 function initialSubMode(mode: EnrolmentMode, isAdultIntake: boolean): SelectStudentSubMode {
@@ -101,6 +103,7 @@ export function StepSelectStudent({
   onCreateMinorWithGuardian,
   onCancel,
   onSignInRequest,
+  onEmailPayLink,
 }: StepSelectStudentProps) {
   const canBypassAgeBlock = allowAgeOverride && ageOverrideConfirmed;
   const showAgeReviewInsteadOfNext =
@@ -285,6 +288,7 @@ export function StepSelectStudent({
         onBack={() => setSubMode('choose')}
         onCancel={onCancel}
         onSignInRequest={onSignInRequest}
+        onEmailPayLink={onEmailPayLink}
       />
     );
   }
@@ -306,6 +310,7 @@ export function StepSelectStudent({
         onBack={() => setSubMode('choose')}
         onCancel={onCancel}
         onSignInRequest={onSignInRequest}
+        onEmailPayLink={onEmailPayLink}
       />
     );
   }

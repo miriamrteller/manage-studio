@@ -20,4 +20,4 @@ trap 'dropdb --if-exists "$DB" >/dev/null 2>&1 || true' EXIT
 for f in $(ls "$ROOT"/supabase/migrations/*.sql | sort); do
   sed -E '/CREATE EXTENSION IF NOT EXISTS (pg_cron|pg_net)/d' "$f" | "${PSQL[@]}" >/dev/null
 done
-"${PSQL[@]}" -f "$HERE/10_client_import_test.sql"
+cat "$HERE/10_client_import_test.sql" "$HERE/20_name_batch_test.sql" | "${PSQL[@]}"

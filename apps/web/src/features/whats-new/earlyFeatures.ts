@@ -12,3 +12,9 @@ export function isEarlyStudio(input: { switchOn: boolean; subdomain?: string | n
   const devSite = input.devSite ?? isDevStudioPickerOn();
   return devSite || input.switchOn || ALWAYS_EARLY_SUBDOMAINS.has((input.subdomain ?? '').toLowerCase());
 }
+
+/** OpalSwift's own studio or the dev website: where a feature still awaiting proof shows. */
+export function isOwnStudio(input: { subdomain?: string | null; devSite?: boolean }): boolean {
+  const devSite = input.devSite ?? isDevStudioPickerOn();
+  return devSite || ALWAYS_EARLY_SUBDOMAINS.has((input.subdomain ?? '').toLowerCase());
+}

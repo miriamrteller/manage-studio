@@ -73,7 +73,7 @@ describe('MockYpayPaymentProvider', () => {
 
   it('issues a hosted-page charge on mock.ypay.local and inserts a pending row', async () => {
     const provider = new MockYpayPaymentProvider(makeService());
-    const result = await provider.createCharge({
+    const result = await provider.createCharge({ lineItem: { name: 'Ballet' },
       amountMinor: 35000,
       currency: 'ILS',
       idempotencyKey: 'idem-1',
@@ -93,7 +93,7 @@ describe('MockYpayPaymentProvider', () => {
   it('guarantees tokenization and refunds are unsupported', async () => {
     const provider = new MockYpayPaymentProvider(makeService());
     await expect(
-      provider.chargeWithToken({
+      provider.chargeWithToken({ lineItem: { name: 'Ballet' },
         amountMinor: 1,
         currency: 'ILS',
         idempotencyKey: 'x',

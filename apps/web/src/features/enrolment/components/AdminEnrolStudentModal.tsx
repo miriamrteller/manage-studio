@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
+import { classWhen } from '@/lib/classWhen';
 import { useTranslation } from 'react-i18next';
 import { useQueryClient } from '@tanstack/react-query';
 import { Modal } from '@/components/ui/modal';
@@ -47,11 +48,6 @@ interface AdminEnrolStudentModalProps {
   isOpen: boolean;
   onClose: () => void;
   onSuccess?: () => void;
-}
-
-function formatTime(t: string | null | undefined): string {
-  if (!t) return '';
-  return t.slice(0, 5);
 }
 
 /**
@@ -352,7 +348,7 @@ export function AdminEnrolStudentModal({
                 const levelName = cls.category_id ? levelNameById.get(cls.category_id) : null;
                 const detailParts = [
                   levelName && levelName !== cls.name ? levelName : null,
-                  formatTime(cls.start_time),
+                  classWhen(cls, t, i18n.language),
                 ].filter(Boolean);
 
                 return (

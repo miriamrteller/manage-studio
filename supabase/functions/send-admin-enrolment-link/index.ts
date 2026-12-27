@@ -1,17 +1,23 @@
 import { corsHeaders, jsonResponse, internalError } from "../_shared/edge-runtime/cors.ts";
-import { ownWordsFor } from "../_shared/email-dist/emailTexts.js";
 import { createServiceClient } from "../_shared/edge-runtime/supabase.ts";
-import { resolveTenantSender, TENANT_SENDER_COLUMNS, type TenantSenderInput } from "../_shared/notification-from.ts";
-import { resolveEnrolmentPaymentEmailDetails } from "../_shared/enrolment-payment-email.ts";
-import { buildEnrolmentPayUrl } from "../_shared/enrolment-pay-url.ts";
 import { resolveEnrolmentNotificationRecipient } from "../_shared/enrolment-recipient.ts";
-import {
-  EMAIL_TEMPLATE_NAMES,
-  sendRenderedEmail,
-} from "../_shared/email-send.ts";
+import { sendEnrolmentPayLink } from "../_shared/enrolment-link-send.ts";
+import { verifyWaiverToken } from "../_shared/waiver-token.ts";
+import { LINK_RESEND_COOLDOWN_MINUTES } from "../_shared/email-dist/linkStopped.js";
 import { withMonitoring } from "../_shared/monitoring.ts";
-import { resolveEmailLanguage } from "../_shared/resolve-email-language.ts";
+import { tenantBaseUrlFor } from "../_shared/tenant-url.ts";
 
+/**
+ * The studio sends a place's payment link ("Send link", "Send reminder", "Book and send pay link").
+ *
+ *   { action: "resend", token }   (no sign-in: the old link, even expired, is the credential)
+ *     → a client whose class payment link has stopped working presses "Email me a new link".
+ *       A fresh link goes to the email on the studio's record, never to whoever pressed, so a
+ *       forwarded email can't be used to get in. Only while the place still waits for payment,
+ *       and at most once per place every few minutes. Always answers { ok: true }, so the page
+ *       never tells a stranger whether the place exists (bug 24 Dec 2026: stopped links were a
+ *       dead end).
+ */
 interface SendAdminEnrolmentLinkBody {
   engagementId: string;
   /** Omitted: the client's own email (the guardian's for a child). */
@@ -21,24 +27,21 @@ interface SendAdminEnrolmentLinkBody {
   skipNotificationEmail?: boolean;
 }
 
-const APP_URL = Deno.env.get("APP_URL") ?? "";
-
-function getAppBaseUrl(req: Request): string {
-  if (APP_URL) return APP_URL;
-  const origin = req.headers.get("origin")?.trim();
-  if (!origin) return "";
-  try {
-    return new URL(origin).origin;
-  } catch {
-    return "";
-  }
-}
 
 Deno.serve(withMonitoring("send-admin-enrolment-link", async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: corsHeaders });
   if (req.method !== "POST") return jsonResponse({ error: "Method not allowed" }, 405);
 
   try {
+    const raw = await req.clone().json().catch(() => null) as { action?: unknown; token?: unknown } | null;
+    if (raw?.action === "resend") {
+      const token = typeof raw.token === "string" ? raw.token : "";
+      if (!token || token.length > 2000) return jsonResponse({ ok: false }, 400);
+      // Only the configured app address: never one taken from the caller's request.
+      await resendStoppedLink(createServiceClient(), token);
+      return jsonResponse({ ok: true });
+    }
+
     const authHeader = req.headers.get("authorization") ?? "";
     const token = authHeader.replace("Bearer ", "");
     if (!token) return jsonResponse({ error: "Missing authorization" }, 401);
@@ -104,13 +107,6 @@ Deno.serve(withMonitoring("send-admin-enrolment-link", async (req) => {
       return jsonResponse({ error: "Engagement is not pending payment" }, 409);
     }
 
-    const { data: tenant } = await service
-      .from("tenants")
-      .select(`id, name, language_default, primary_color, accent_color, email_texts, ${TENANT_SENDER_COLUMNS}`)
-      .eq("id", tenantId)
-      .single();
-    if (!tenant) return jsonResponse({ error: "Tenant not found" }, 404);
-
     const { data: student } = await service
       .from("people")
       .select("name, account_id, email")
@@ -136,87 +132,21 @@ Deno.serve(withMonitoring("send-admin-enrolment-link", async (req) => {
       return jsonResponse({ error: "overrideReason is required when recipient differs from guardian email" }, 400);
     }
 
-    const appBaseUrl = getAppBaseUrl(req);
-    if (!appBaseUrl) {
-      return jsonResponse({ error: "APP_URL is not configured and request origin is unavailable" }, 500);
-    }
-    const { paymentUrl, linkExpiresAt } = await buildEnrolmentPayUrl(service, {
-      appBaseUrl,
-      engagementId: engagement.id as string,
+    // The client's link opens on their studio's own address, never the platform's.
+    const appBaseUrl = await tenantBaseUrlFor(service, tenantId);
+    const { paymentUrl, emailSent, emailError } = await sendEnrolmentPayLink(service, {
       tenantId,
+      engagement: {
+        id: engagement.id as string,
+        person_id: engagement.person_id as string,
+        offering_id: engagement.offering_id as string,
+      },
       recipientEmail,
-    });
-
-    const sender = (() => {
-      try {
-        return resolveTenantSender(tenant as unknown as TenantSenderInput);
-      } catch {
-        return null;
-      }
-    })();
-    // The client's email goes in the client's own language.
-    const language = await resolveEmailLanguage(service, {
-      tenantId,
-      personId: engagement.person_id as string,
-      tenantDefault: tenant.language_default as string | null,
-    });
-    const own = ownWordsFor((tenant as { email_texts?: unknown } | null)?.email_texts, "enrolment_link", language);
-    const paymentDetails = await resolveEnrolmentPaymentEmailDetails(service, {
-      tenantId,
-      offeringId: engagement.offering_id as string,
-      engagementId: engagement.id as string,
+      recipientName: guardianName,
       studentName: student.name as string,
-      language,
-      linkExpiresAt,
+      appBaseUrl,
+      skipEmail: body.skipNotificationEmail,
     });
-
-    let emailSent = false;
-    let emailError: string | null = null;
-
-    if (body.skipNotificationEmail) {
-      emailSent = false;
-    } else if (!sender) {
-      emailError = "Sender email is not configured";
-    } else if (!paymentDetails) {
-      emailError = "Could not load class pricing for email";
-    } else {
-      try {
-        await sendRenderedEmail({
-          to: recipientEmail,
-          from: sender.from,
-          replyTo: sender.replyTo,
-          renderInput: {
-            templateName: EMAIL_TEMPLATE_NAMES.PAYMENT_REMINDER,
-            language,
-            schoolName: tenant.name as string,
-            tenantColors: {
-              primary_color: tenant.primary_color as string | null,
-              accent_color: tenant.accent_color as string | null,
-            },
-            variables: {
-              subject: language === "he"
-                ? `השלמת הרשמה — ${paymentDetails.className}`
-                : `Complete enrollment — ${paymentDetails.className}`,
-              recipientName: guardianName,
-              enrolledClassName: paymentDetails.className,
-              description: paymentDetails.description,
-              amountOutstandingFormatted: paymentDetails.amountOutstandingFormatted,
-              amountFormatted: paymentDetails.amountOutstandingFormatted,
-              paymentUrl,
-              dueDate: paymentDetails.dueDate,
-              intro: paymentDetails.intro,
-              ctaButton: paymentDetails.ctaButton,
-              // The studio's own words, in the client's language (owner, 17 Dec 2026).
-              ownMessage: own.message,
-              ownSignoff: own.signoff,
-            },
-          },
-        });
-        emailSent = true;
-      } catch (mailErr) {
-        emailError = mailErr instanceof Error ? mailErr.message : "Email delivery failed";
-      }
-    }
 
     await service.from("audit_log").insert({
       tenant_id: tenantId,
@@ -239,6 +169,7 @@ Deno.serve(withMonitoring("send-admin-enrolment-link", async (req) => {
       success: true,
       paymentUrl,
       emailSent,
+      recipientEmail: emailSent ? recipientEmail : null,
       ...(emailError ? { warning: emailError } : {}),
     });
   } catch (err) {
@@ -247,3 +178,71 @@ Deno.serve(withMonitoring("send-admin-enrolment-link", async (req) => {
   }
 }));
 
+
+/** "Email me a new link" from a class payment link that has stopped working (see the top). */
+async function resendStoppedLink(
+  service: ReturnType<typeof createServiceClient>,
+  token: string,
+): Promise<void> {
+  // Still signed by the studio: an expired link may ask; a made-up one may not.
+  const payload = await verifyWaiverToken(service, token, { allowExpired: true });
+  if (!payload?.eid || payload.lid) return;
+  const tenantId = payload.tid;
+  // The new link opens on the client's own studio address, never the platform's.
+  const appBaseUrl = await tenantBaseUrlFor(service, tenantId);
+
+  const { data: engagement } = await service
+    .from("engagements")
+    .select("id, tenant_id, person_id, status, offering_id")
+    .eq("id", payload.eid)
+    .eq("tenant_id", tenantId)
+    .maybeSingle();
+  if (!engagement || engagement.status !== "pending_payment") return;
+
+  const since = new Date(Date.now() - LINK_RESEND_COOLDOWN_MINUTES * 60 * 1000).toISOString();
+  const { data: recent } = await service
+    .from("audit_log")
+    .select("id")
+    .eq("tenant_id", tenantId)
+    .eq("action", "client.enrolment_link_resent")
+    .eq("entity_type", "engagement")
+    .eq("entity_id", engagement.id)
+    .gte("created_at", since)
+    .limit(1)
+    .maybeSingle();
+  if (recent?.id) return;
+
+  const recipient = await resolveEnrolmentNotificationRecipient(service, tenantId, engagement.person_id as string);
+  const recipientEmail = recipient?.email?.trim().toLowerCase() ?? "";
+  if (!recipientEmail) return;
+  const { data: student } = await service
+    .from("people")
+    .select("name")
+    .eq("id", engagement.person_id)
+    .eq("tenant_id", tenantId)
+    .maybeSingle();
+  const studentName = (student?.name as string | undefined) ?? recipient?.name ?? "";
+
+  const { emailSent, emailError } = await sendEnrolmentPayLink(service, {
+    tenantId,
+    engagement: {
+      id: engagement.id as string,
+      person_id: engagement.person_id as string,
+      offering_id: engagement.offering_id as string,
+    },
+    recipientEmail,
+    recipientName: recipient?.name ?? studentName,
+    studentName,
+    appBaseUrl,
+  });
+
+  await service.from("audit_log").insert({
+    tenant_id: tenantId,
+    actor_id: null,
+    actor_email: null,
+    action: "client.enrolment_link_resent",
+    entity_type: "engagement",
+    entity_id: engagement.id,
+    after_state: { outcome: emailSent ? "sent" : "email_failed", email_error: emailError },
+  });
+}

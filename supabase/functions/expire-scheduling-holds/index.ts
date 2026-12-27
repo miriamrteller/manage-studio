@@ -18,6 +18,12 @@
  *      (release_stale_shop_orders).
  *   5./6. Payment screenshot reminders at 1, 3 and 7 days: photo orders, and every other
  *      payment page where Bit / bank transfer was on offer (_shared/pay-direct/reminders.ts).
+ *   7. Replies to payment emails that couldn't be passed on to the studio yet: try again
+ *      (_shared/email-reply/relay.ts).
+ *   8. Bookings that took their time, paid or not, go into the studio's Google Calendar
+ *      (_shared/sync-waiting-bookings.ts).
+ *   9. Once an hour: delete saved import sheets not used for 30 days, and files left with no
+ *      sheet behind them (_shared/saved-sheets/cleanup.ts).
  *
  * Security: invoked via pg_cron net.http_post with x-cron-secret header.
  * Refuses every request when CRON_SECRET is not set.
@@ -26,6 +32,10 @@
 import { jsonResponse, internalError } from "../_shared/edge-runtime/cors.ts";
 import { remindPhotoOrderProofs } from "../_shared/photo-shop/emails.ts";
 import { remindClientPaymentProofs } from "../_shared/pay-direct/reminders.ts";
+import { retryKeptRelays } from "../_shared/email-reply/relay.ts";
+import { retryHeldReceiptCopies } from "../_shared/payments/receipt-copy.ts";
+import { cleanUpSavedSheets, savedSheetsCleanupDue } from "../_shared/saved-sheets/cleanup.ts";
+import { syncWaitingBookings } from "../_shared/sync-waiting-bookings.ts";
 import { rejectUnlessCron } from "../_shared/edge-runtime/cron-auth.ts";
 import { createServiceClient } from "../_shared/edge-runtime/supabase.ts";
 import { resolveTenantSender, TENANT_SENDER_COLUMNS, type TenantSenderInput } from "../_shared/notification-from.ts";
@@ -34,9 +44,15 @@ import { sendHtmlEmail } from "../_shared/email-client.ts";
 import { buildEnrolmentPayUrl } from "../_shared/enrolment-pay-url.ts";
 import { withMonitoring } from "../_shared/monitoring.ts";
 import { resolveEmailLanguage } from "../_shared/resolve-email-language.ts";
-import { localeFor } from "../_shared/email-dist/format.js";
-import { STUDIO_TIME_ZONE } from "../_shared/email-dist/studioTime.js";
 import type { Language } from "../_shared/email-dist/i18n/languages.js";
+import {
+  payLaterHtml,
+  payLaterSubject,
+  releasedHtml,
+  releasedSubject,
+  reminderHtml,
+  reminderSubject,
+} from "../_shared/scheduling-hold-emails.ts";
 
 const BATCH_LIMIT = 200;
 
@@ -68,76 +84,6 @@ interface TenantInfo {
   language_default: string | null;
 }
 
-function escapeHtml(value: string): string {
-  return value.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
-}
-
-/** "Hello Dana," / "שלום דנה," — or a plain hello when the name is not known. */
-function greeting(he: boolean, name: string | null | undefined): string {
-  const n = (name ?? "").trim().split(/\s+/)[0] ?? "";
-  return he ? (n ? `שלום ${escapeHtml(n)},` : "שלום,") : (n ? `Hello ${escapeHtml(n)},` : "Hello,");
-}
-
-/** Every hold email may reach someone who already paid, or by mistake (owner, 22 Dec 2026). */
-function mistakeLine(he: boolean): string {
-  return he
-    ? "כבר שילמתם? תודה רבה, ואפשר להתעלם מהמייל הזה. נראה לכם שהוא הגיע בטעות? פשוט השיבו למייל ונסדר את זה."
-    : "Already paid? Thank you, and please ignore this email. If you think it reached you by mistake, just reply and we'll sort it out.";
-}
-
-function holdEmail(he: boolean, schoolName: string, name: string | null | undefined, body: string, cta: string, url: string): string {
-  return `<div dir="${he ? "rtl" : "ltr"}"><h2>${escapeHtml(schoolName)}</h2><p>${greeting(he, name)}</p><p>${body}</p>` +
-    `<p><a href="${escapeHtml(url)}">${cta}</a></p><p style="color:#6b7280;font-size:14px">${mistakeLine(he)}</p></div>`;
-}
-
-function whenText(lang: string, startsAt: string): string {
-  return escapeHtml(new Date(startsAt).toLocaleString(localeFor(lang), { timeZone: STUDIO_TIME_ZONE }));
-}
-
-function reminderHtml(lang: string, schoolName: string, name: string | null | undefined, startsAt: string, bookUrl: string): string {
-  const he = lang !== "en";
-  const when = whenText(lang, startsAt);
-  return holdEmail(
-    he,
-    schoolName,
-    name,
-    he
-      ? `שמרנו לכם את ${when}. כדי שהשעה תישאר שלכם, אפשר להשלים את ההזמנה בקישור למטה.`
-      : `We're holding ${when} for you. To keep it, please finish booking with the link below.`,
-    he ? "להשלמת ההזמנה" : "Finish booking",
-    bookUrl,
-  );
-}
-
-function payLaterHtml(lang: string, schoolName: string, name: string | null | undefined, startsAt: string, payUrl: string): string {
-  const he = lang !== "en";
-  const when = whenText(lang, startsAt);
-  return holdEmail(
-    he,
-    schoolName,
-    name,
-    he
-      ? `ההזמנה שלכם (${when}) שמורה. אפשר לשלם מתי שנוח לכם בקישור הזה.`
-      : `Your booking (${when}) is saved. You can pay whenever suits you with this link.`,
-    he ? "לתשלום" : "Pay now",
-    payUrl,
-  );
-}
-
-function releasedHtml(lang: string, schoolName: string, name: string | null | undefined, startsAt: string, bookUrl: string): string {
-  const he = lang !== "en";
-  const when = whenText(lang, startsAt);
-  return holdEmail(
-    he,
-    schoolName,
-    name,
-    he
-      ? `שמרנו לכם את ${when}, אבל התשלום לא הגיע, אז השעה התפנתה. אפשר להזמין שוב מתי שנוח לכם.`
-      : `We held ${when} for you, but the payment didn't come through, so the time is free again. You're welcome to book again whenever suits you.`,
-    he ? "להזמנה חדשה" : "Book again",
-    bookUrl,
-  );
-}
 
 Deno.serve(withMonitoring("expire-scheduling-holds", async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { status: 204 });
@@ -223,9 +169,7 @@ Deno.serve(withMonitoring("expire-scheduling-holds", async (req) => {
             to: hold.client_email,
             from: sender.from,
             replyTo: sender.replyTo,
-            subject: (lang !== "en")
-              ? `שמרנו לכם את התור ב${tenant?.name ?? ""}`
-              : `We're holding your time at ${tenant?.name ?? ""}`,
+            subject: reminderSubject(lang, tenant?.name ?? ""),
             html: reminderHtml(
               lang,
               tenant?.name ?? "",
@@ -301,9 +245,7 @@ Deno.serve(withMonitoring("expire-scheduling-holds", async (req) => {
             to: hold.client_email,
             from: sender.from,
             replyTo: sender.replyTo,
-            subject: (lang !== "en")
-              ? "ההזמנה שלכם שמורה"
-              : "Your booking is saved",
+            subject: payLaterSubject(lang),
             html: payLaterHtml(lang, tenant.name ?? "", hold.client_name, hold.starts_at, paymentUrl),
           });
         } catch (e) {
@@ -325,9 +267,7 @@ Deno.serve(withMonitoring("expire-scheduling-holds", async (req) => {
             to: hold.client_email,
             from: releasedSender.from,
             replyTo: releasedSender.replyTo,
-            subject: (lang !== "en")
-              ? `לגבי התור שלכם ב${tenant.name ?? ""}`
-              : `About your time at ${tenant.name ?? ""}`,
+            subject: releasedSubject(lang, tenant.name ?? ""),
             html: releasedHtml(lang, tenant.name ?? "", hold.client_name, hold.starts_at, `${tenantBaseUrl(tenant)}/book`),
           });
         } catch (e) {
@@ -362,5 +302,45 @@ Deno.serve(withMonitoring("expire-scheduling-holds", async (req) => {
     console.error("[expire-scheduling-holds] client payment screenshot reminders failed", String(e));
   }
 
-  return jsonResponse({ ok: true, remindersSent, expired, bookingsKept, shopOrdersReleased, proofRemindersSent });
+  // 7. Replies to payment emails that couldn't reach the studio's inbox yet (owner, 24 Dec 2026).
+  let repliesPassedOn = 0;
+  try {
+    repliesPassedOn = await retryKeptRelays(service);
+  } catch (e) {
+    console.error("[expire-scheduling-holds] passing on kept replies failed", String(e));
+  }
+
+  // 7b. Receipt copies that came before their payment's number (owner, 26 Dec 2026).
+  let receiptCopiesPlaced = 0;
+  try {
+    receiptCopiesPlaced = await retryHeldReceiptCopies(service);
+  } catch (e) {
+    console.error("[expire-scheduling-holds] placing kept receipt copies failed", String(e));
+  }
+
+  // 8. Bookings that took their time but aren't in the studio's Google Calendar yet, paid or not
+  //    (owner, 24 Dec 2026). Every 5 minutes, so a booking Google refuses isn't tried every minute.
+  let calendarSynced = 0;
+  let calendarRemoved = 0;
+  if (new Date().getUTCMinutes() % 5 === 0) {
+    const calendar = await syncWaitingBookings(service);
+    calendarSynced = calendar.synced;
+    calendarRemoved = calendar.removed;
+  }
+
+  // 9. Saved import sheets (owner, 24 Dec 2026): kept 30 days after last use, then deleted.
+  let savedSheetsRemoved = 0;
+  if (savedSheetsCleanupDue(new Date())) {
+    try {
+      const removed = await cleanUpSavedSheets(service);
+      savedSheetsRemoved = removed.sheets;
+    } catch (e) {
+      console.error("[expire-scheduling-holds] saved sheets clean-up failed", String(e));
+    }
+  }
+
+  return jsonResponse({
+    ok: true, remindersSent, expired, bookingsKept, shopOrdersReleased, proofRemindersSent, repliesPassedOn, receiptCopiesPlaced,
+    calendarSynced, calendarRemoved, savedSheetsRemoved,
+  });
 }));

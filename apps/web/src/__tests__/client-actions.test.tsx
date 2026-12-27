@@ -138,8 +138,8 @@ describe('Special price from the client', () => {
       <ClientDiscountDialog
         clients={[
           { personId: 'p1', name: 'Noa', email: 'Parent@Example.test' },
-          { personId: 'p2', name: 'Tamar', email: 'parent@example.test' },
-          { personId: 'p3', name: 'Shira', email: null },
+          { personId: 'p2', name: 'Orla', email: 'parent@example.test' },
+          { personId: 'p3', name: 'Wenna', email: null },
         ]}
         onClose={() => {}}
       />,
@@ -175,8 +175,8 @@ describe('Send a form or link to the ticked people', () => {
     wrap(
       <SendLinkDialog
         recipients={[
-          { personId: null, name: 'Dana Levi', email: 'dana@example.test' },
-          { personId: null, name: 'Rivka Cohen', email: 'rivka@example.test' },
+          { personId: null, name: 'Dana Thornby', email: 'dana@example.test' },
+          { personId: null, name: 'Nesy Pemberly', email: 'nesy@example.test' },
         ]}
         onClose={() => {}}
         onSent={onSent}
@@ -184,7 +184,7 @@ describe('Send a form or link to the ticked people', () => {
     );
     fireEvent.change(screen.getByLabelText('client_actions.link.what'), { target: { value: 'form:trial' } });
     fireEvent.click(screen.getByRole('button', { name: 'client_actions.link.send:2' }));
-    await waitFor(() => expect(onSent).toHaveBeenCalledWith(['dana@example.test', 'rivka@example.test']));
+    await waitFor(() => expect(onSent).toHaveBeenCalledWith(['dana@example.test', 'nesy@example.test']));
     expect(invoke).toHaveBeenCalledWith('send-lead-form-link', {
       body: { kind: 'form', email: 'dana@example.test', name: 'Dana', lang: 'en', formSlug: 'trial' },
     });
@@ -228,7 +228,7 @@ describe('Class link: choose one or more classes and see the email first', () =>
     invoke.mockResolvedValue({ data: { ok: true }, error: null });
     wrap(
       <SendLinkDialog
-        recipients={[{ personId: null, name: 'Dana Levi', email: 'dana@example.test', classHints: { offeringIds: [G2] } }]}
+        recipients={[{ personId: null, name: 'Dana Thornby', email: 'dana@example.test', classHints: { offeringIds: [G2] } }]}
         initialChoice="class_link"
         onClose={() => {}}
       />,
@@ -280,7 +280,7 @@ describe('Enrol reminder: a ready email with the enrol link, one press from the 
     invoke.mockResolvedValue({ data: { ok: true }, error: null });
     wrap(
       <ClientActions
-        clients={[{ personId: 'p1', name: 'Noa Levi', email: 'dana@example.test', greetName: 'Dana Levi', classHints: { offeringIds: [G2] } }]}
+        clients={[{ personId: 'p1', name: 'Noa Thornby', email: 'dana@example.test', greetName: 'Dana Thornby', classHints: { offeringIds: [G2] } }]}
       />,
     );
     fireEvent.click(screen.getByRole('button', { name: 'client_actions.link.enrol_reminder_button' }));
@@ -302,10 +302,10 @@ describe('Settings: Discounts for particular clients', () => {
     from.mockImplementation((table: string) =>
       table === 'class_discount_clients'
         ? builder([{ id: 'd1', email: 'parent@example.test', unit: 'percent', value: 10, note: null }])
-        : builder([{ id: 'p-mum', name: 'Mum Levi', email: 'Parent@Example.test' }]),
+        : builder([{ id: 'p-mum', name: 'Mum Thornby', email: 'Parent@Example.test' }]),
     );
     wrap(<ClientDiscountsSection />);
-    await waitFor(() => expect(screen.getByRole('link', { name: 'Mum Levi' }).getAttribute('href')).toContain('p-mum'));
+    await waitFor(() => expect(screen.getByRole('link', { name: 'Mum Thornby' }).getAttribute('href')).toContain('p-mum'));
     expect(screen.getByText('client_actions.discount.settings_how')).toBeTruthy();
     expect(screen.queryByRole('button', { name: 'settings.class_discounts.clients_add' })).toBeNull();
     expect(screen.queryByLabelText('settings.class_discounts.clients_email')).toBeNull();

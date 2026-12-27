@@ -1,3 +1,4 @@
+import { EmailPurposeHint } from '@/components/EmailPurposeHint';
 import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/button';
 import { isExistingEmailError } from '../../intakeService';
@@ -26,6 +27,7 @@ export function NewFamilyForm({
   onBack,
   onCancel,
   onSignInRequest,
+  onEmailPayLink,
 }: {
   mode: EnrolmentMode;
   fields: SelectStudentFields;
@@ -49,6 +51,8 @@ export function NewFamilyForm({
   onBack: () => void;
   onCancel?: () => void;
   onSignInRequest?: () => void;
+  /** The studio already has this email: email it a link straight to payment. */
+  onEmailPayLink?: (input: { email: string; student?: { name: string; dateOfBirth: string } }) => Promise<void>;
 }) {
   const { t } = useTranslation();
   const {
@@ -177,8 +181,24 @@ export function NewFamilyForm({
               aria-label={t('form.person.email')}
             />
           )}
+          {mode !== 'admin' && <EmailPurposeHint purpose="enrolment" />}
           {showGuardianExistingPrompt && onSignInRequest && (
-            <GuestExistingAccountPrompt onSignIn={onSignInRequest} />
+            <GuestExistingAccountPrompt
+              onSignIn={onSignInRequest}
+              email={guardianEmail}
+              onEmailLink={
+                onEmailPayLink
+                  ? () =>
+                      onEmailPayLink({
+                        email: guardianEmail,
+                        student: { name: studentName.trim(), dateOfBirth: studentDob },
+                      })
+                  : undefined
+              }
+              emailLinkMissing={
+                studentName.trim() && studentDob ? null : t('pages.enrolment.known_email_needs_child')
+              }
+            />
           )}
           <input
             type="tel"
@@ -220,10 +240,11 @@ export function NewFamilyForm({
           type="submit"
           variant="primary"
           className="flex-1"
+          // The email is being checked: show it is busy, so the client knows why Next waits.
+          isLoading={guardianEmailChecking}
           disabled={
             isSubmitting ||
             showGuardianExistingPrompt ||
-            guardianEmailChecking ||
             studentDobBlocked
           }
         >

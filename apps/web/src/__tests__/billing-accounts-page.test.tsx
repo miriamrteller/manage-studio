@@ -57,12 +57,12 @@ const cardRow = {
   tenant_id: '22222222-2222-4222-8222-222222222222',
   account_id: null,
   person_id: '33333333-3333-4333-8333-333333333333',
-  business_name: 'Levi Dance Ltd',
+  business_name: 'Thornby Dance Ltd',
   business_tax_id: '515555555',
   status: 'active',
   created_at: '2026-11-01T10:00:00Z',
   updated_at: '2026-11-01T10:00:00Z',
-  payer: { name: 'Dana Levi', email: 'dana@example.com' },
+  payer: { name: 'Dana Thornby', email: 'dana@example.com' },
   household: null,
 };
 
@@ -77,12 +77,12 @@ describe('BillingAccountSchema matches the billing_accounts table', () => {
   it('parses a real row and no longer requires phantom columns', () => {
     expect(BillingAccountSchema.parse(cardRow).status).toBe('active');
     const view = toBillingAccountView(cardRow);
-    expect(view).toMatchObject({ holderName: 'Dana Levi', holderEmail: 'dana@example.com' });
+    expect(view).toMatchObject({ holderName: 'Dana Thornby', holderEmail: 'dana@example.com' });
   });
 
   it('falls back to the household name, then the business name', () => {
-    expect(toBillingAccountView({ ...cardRow, payer: null, household: { name: 'Levi family' } }).holderName).toBe('Levi family');
-    expect(toBillingAccountView({ ...cardRow, payer: null }).holderName).toBe('Levi Dance Ltd');
+    expect(toBillingAccountView({ ...cardRow, payer: null, household: { name: 'Thornby family' } }).holderName).toBe('Thornby family');
+    expect(toBillingAccountView({ ...cardRow, payer: null }).holderName).toBe('Thornby Dance Ltd');
   });
 
   it('searches the payer safely', () => {
@@ -99,7 +99,7 @@ describe('BillingAccountService on real columns', () => {
     const orderCols = calls.filter((c) => c.op === 'order').map((c) => c.args[0]);
     expect(orderCols).toEqual(['created_at']);
     expect(calls).toContainEqual({ op: 'in', args: ['status', ['active']] });
-    expect(result.accounts[0].holderName).toBe('Dana Levi');
+    expect(result.accounts[0].holderName).toBe('Dana Thornby');
   });
 
   it('searches through the payer join', async () => {
@@ -138,20 +138,20 @@ const wrap = (ui: ReactNode) =>
 describe('BillingAccountDetail (card studio)', () => {
   it('shows the payer, business details and the saved card', async () => {
     wrap(<BillingAccountDetail id={cardRow.id} />);
-    expect(await screen.findByRole('heading', { name: 'Dana Levi' })).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { name: 'Dana Thornby' })).toBeInTheDocument();
     expect(screen.getByTestId('billing-saved-card')).toHaveTextContent('Visa •••• 4242 (12/27)');
-    expect(screen.getByText('Levi Dance Ltd')).toBeInTheDocument();
+    expect(screen.getByText('Thornby Dance Ltd')).toBeInTheDocument();
   });
 
   it('edits the business invoice details', async () => {
     wrap(<BillingAccountDetail id={cardRow.id} />);
     fireEvent.click(await screen.findByRole('button', { name: 'common.edit' }));
-    fireEvent.change(screen.getByLabelText('pages.billing.business_name_label'), { target: { value: 'Levi Studio Ltd' } });
+    fireEvent.change(screen.getByLabelText('pages.billing.business_name_label'), { target: { value: 'Thornby Studio Ltd' } });
     fireEvent.click(screen.getByRole('button', { name: 'common.save' }));
     await waitFor(() =>
       expect(calls).toContainEqual({
         op: 'update',
-        args: [{ business_name: 'Levi Studio Ltd', business_tax_id: '515555555', status: 'active' }],
+        args: [{ business_name: 'Thornby Studio Ltd', business_tax_id: '515555555', status: 'active' }],
       }),
     );
   });

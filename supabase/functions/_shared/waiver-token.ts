@@ -82,6 +82,7 @@ export async function signWaiverToken(
 export async function verifyWaiverToken(
   service: SupabaseClient,
   token: string,
+  options: { allowExpired?: boolean } = {},
 ): Promise<WaiverTokenPayload | null> {
   try {
     const dotIdx = token.lastIndexOf(".");
@@ -111,7 +112,7 @@ export async function verifyWaiverToken(
     const expectedSig = await hmacSha256Base64url(secret, payloadB64);
     if (!timingSafeEqual(sig, expectedSig)) return null;
 
-    if (payload.exp < Math.floor(Date.now() / 1000)) return null; // expired
+    if (!options.allowExpired && payload.exp < Math.floor(Date.now() / 1000)) return null; // expired
 
     return payload;
   } catch {
@@ -127,4 +128,28 @@ export async function verifyWaiverToken(
 export function extractWaiverToken(authHeader: string | null): string | null {
   if (!authHeader?.startsWith("WaiverToken ")) return null;
   return authHeader.slice("WaiverToken ".length).trim() || null;
+}
+
+/**
+ * For the form pages (get-waiver-engagement, waiver-viewed, accept-waiver): like
+ * verifyWaiverToken, but a link that ran out at the form deadline still works while its paid
+ * place was kept without a signed form (engagements.form_missing_since, owner rule: a paid place
+ * is kept). Only for that one engagement, still signed and still bound to its email.
+ * Bug 23 Dec 2026: kept places said "already signed" and the families' links stopped working.
+ */
+export async function verifyWaiverTokenForForm(
+  service: SupabaseClient,
+  token: string,
+): Promise<WaiverTokenPayload | null> {
+  const payload = await verifyWaiverToken(service, token, { allowExpired: true });
+  if (!payload) return null;
+  if (payload.exp >= Math.floor(Date.now() / 1000)) return payload;
+  if (!payload.eid || payload.lid) return null;
+  const { data } = await service
+    .from("engagements")
+    .select("status, form_missing_since")
+    .eq("id", payload.eid)
+    .eq("tenant_id", payload.tid)
+    .maybeSingle();
+  return data?.status === "active" && data.form_missing_since ? payload : null;
 }

@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { localStore } from '@/lib/browserStorage';
 
 /**
  * A short wait between sign-in emails to the same address. Each new link or
@@ -28,7 +29,7 @@ function keyFor(email: string): string {
 /** The stored wait; undefined when storage can't be read (use the in-page copy). */
 function readStored(email: string): StoredCooldown | null | undefined {
   try {
-    const raw = window.localStorage.getItem(keyFor(email));
+    const raw = localStore.getItem(keyFor(email));
     if (!raw) return null;
     const parsed = JSON.parse(raw) as StoredCooldown;
     return typeof parsed?.until === 'number' ? parsed : null;
@@ -55,8 +56,8 @@ export function startEmailCooldown(
   const existing = read(email);
   const value: StoredCooldown = { until: Math.max(until, existing?.until ?? 0), reason };
   try {
-    window.localStorage.setItem(keyFor(email), JSON.stringify(value));
-    window.localStorage.setItem(LAST_EMAIL_KEY, email.trim().toLowerCase());
+    localStore.setItem(keyFor(email), JSON.stringify(value));
+    localStore.setItem(LAST_EMAIL_KEY, email.trim().toLowerCase());
   } catch {
     // Storage blocked (private window): the wait still applies on this page.
   }
@@ -80,7 +81,7 @@ export function emailCooldownRemaining(email: string, now: number = Date.now()):
 /** The address a sign-in email was last sent to on this device, if any. */
 export function lastEmailSentTo(): string | null {
   try {
-    return window.localStorage.getItem(LAST_EMAIL_KEY);
+    return localStore.getItem(LAST_EMAIL_KEY);
   } catch {
     return null;
   }

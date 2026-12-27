@@ -20,6 +20,15 @@ const h = vi.hoisted(() => ({
   signOut: vi.fn(),
   stopAutoRefresh: vi.fn(async () => {}),
   assign: vi.fn(),
+  devSite: true,
+}));
+
+// Sign-up is open in code since the opening (SELF_SERVE_SIGNUP_OPEN); these tests cover the
+// settings that still switch it on and off on their own.
+vi.mock('@shared/platformPlan', async (orig) => ({ ...(await orig<typeof import('@shared/platformPlan')>()), SELF_SERVE_SIGNUP_OPEN: false }));
+vi.mock('@/lib/devStudioPicker', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@/lib/devStudioPicker')>()),
+  isDevSite: () => h.devSite,
 }));
 
 vi.mock('@/hooks/useAuth', () => ({ useAuthSession: () => ({ session: h.session, isLoading: false }) }));
@@ -40,10 +49,10 @@ vi.mock('@/lib/supabase', () => ({
 import i18n from '@/i18n/i18n';
 import CreateStudioPage from '@/pages/CreateStudioPage';
 
-function setLocation(hostname: string) {
+function setLocation(hostname: string, search = '') {
   Object.defineProperty(window, 'location', {
     configurable: true,
-    value: { ...window.location, hostname, origin: `https://${hostname}`, search: '', hash: '', assign: h.assign },
+    value: { ...window.location, hostname, origin: `https://${hostname}`, search, hash: '', assign: h.assign },
   });
 }
 
@@ -116,6 +125,19 @@ describe('self-serve signup: start', () => {
     expect(screen.getByText('login page')).toBeInTheDocument();
   });
 
+  it('while it is off, the private link opens the page and its email link comes back to it', async () => {
+    vi.stubEnv('VITE_ENABLE_SELF_SERVE_SIGNUP', 'false');
+    setLocation('app.opalswift.com', '?private=1');
+    renderPage();
+    expect(screen.getByRole('heading', { name: 'Create your studio' })).toBeInTheDocument();
+    fireEvent.change(screen.getByLabelText('First name'), { target: { value: 'Dana' } });
+    fireEvent.change(screen.getByLabelText('Email'), { target: { value: 'owner+test1@yoga.test' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Email me a link' }));
+    await screen.findByRole('heading', { name: 'Check your email' });
+    expect(h.signInWithOtp.mock.calls[0][0].options.emailRedirectTo).toBe('https://app.opalswift.com/create-studio?private=1');
+    window.sessionStorage.clear();
+  });
+
   it('is only on the platform host, never on a studio host', () => {
     setLocation('creativeballet.opalswift.com');
     renderPage();
@@ -167,6 +189,8 @@ describe('self-serve signup: start', () => {
 describe('self-serve signup: wizard', () => {
   beforeEach(() => {
     h.session = confirmedSession;
+    // The live website: card onboarding waits for CARD_ONBOARDING_LIVE (owner, 23 Dec 2026).
+    h.devSite = false;
   });
 
   it('full path: creates the studio, stores the terms version, then signs the owner in on the studio', async () => {
@@ -234,7 +258,7 @@ describe('self-serve signup: wizard', () => {
     next();
     next();
     fireEvent.change(screen.getByLabelText('Web address'), { target: { value: 'billing' } });
-    expect(await screen.findByText('This address is already taken.')).toBeInTheDocument();
+    expect(await screen.findByText("This address isn't available. Please try another one.")).toBeInTheDocument();
     expect(h.rpc).toHaveBeenCalledWith('check_subdomain_available', { p_subdomain: 'billing' });
     expect(screen.getByRole('button', { name: 'Next' })).toBeDisabled();
   });
@@ -245,7 +269,7 @@ describe('self-serve signup: wizard', () => {
     await fillWizard();
     fireEvent.click(screen.getByRole('checkbox'));
     fireEvent.click(screen.getByRole('button', { name: 'Create studio' }));
-    expect(await screen.findByRole('alert')).toHaveTextContent('This account already has a studio');
+    expect(await screen.findByRole('alert')).toHaveTextContent("We can't set up a studio with this email address");
   });
 
   it('an unconfirmed email is refused in plain words', async () => {
@@ -268,5 +292,75 @@ describe('self-serve signup: wizard', () => {
     await i18n.changeLanguage('he');
     renderPage();
     expect(screen.getByRole('heading', { name: 'הקמת הסטודיו שלכם' })).toBeInTheDocument();
+  });
+});
+
+describe('self-serve signup: card payments step (dev website until launch)', () => {
+  beforeEach(() => {
+    h.session = confirmedSession;
+    h.devSite = true;
+    h.rpc.mockImplementation(async (fn: string) => ({ data: fn !== 'is_takbull_launched', error: null }));
+  });
+
+  async function toPayments() {
+    fireEvent.change(screen.getByLabelText('Studio name'), { target: { value: 'Harbour Yoga' } });
+    next();
+    await screen.findByText('What kind of business is it?');
+    next();
+    await screen.findByText('How will clients pay you?');
+  }
+
+  async function finish(onReview?: () => void) {
+    next();
+    next();
+    fireEvent.change(screen.getByLabelText('Web address'), { target: { value: 'harbour-yoga' } });
+    await screen.findByText('This address is available.');
+    next();
+    await screen.findByText('Check the details');
+    onReview?.();
+    fireEvent.click(screen.getByRole('checkbox'));
+    fireEvent.click(screen.getByRole('button', { name: 'Create studio' }));
+    await screen.findByRole('heading', { name: 'Harbour Yoga is ready' });
+  }
+
+  it('cash, cheque, Bit and bank transfer are always included; the studio starts paying at the studio', async () => {
+    h.invoke.mockResolvedValue({ data: { tenantId: 't-new', subdomain: 'harbour-yoga' }, error: null });
+    renderPage();
+    await toPayments();
+    expect(screen.getByText('Always included')).toBeInTheDocument();
+    expect(screen.getByRole('checkbox', { name: 'I also want to take card payments' })).not.toBeChecked();
+    expect(screen.queryByText('Tax documents (receipts and invoices)')).not.toBeInTheDocument();
+    // Text only, with the card steps (owner, 23 Dec 2026).
+    expect(screen.getByText('Card payments and receipts powered by Takbull')).toBeInTheDocument();
+    await finish();
+    expect(h.invoke.mock.calls[0][1].body).toMatchObject({ paymentProvider: 'offline', invoicingProvider: 'none' });
+    expect(h.rpc).not.toHaveBeenCalledWith('set_card_payments_state', expect.anything());
+  });
+
+  it('the card tick is remembered once the studio exists', async () => {
+    h.invoke.mockResolvedValue({ data: { tenantId: 't-new', subdomain: 'harbour-yoga' }, error: null });
+    renderPage();
+    await toPayments();
+    fireEvent.click(screen.getByRole('checkbox', { name: 'I also want to take card payments' }));
+    await finish(() =>
+      expect(screen.getByText('Cash, cheque, Bit and bank transfer, plus card payments')).toBeInTheDocument(),
+    );
+    await waitFor(() =>
+      expect(h.rpc).toHaveBeenCalledWith('set_card_payments_state', { p_tenant_id: 't-new', p_state: 'wanted' }),
+    );
+  });
+
+  it('never blocks sign-up when the card wish cannot be saved', async () => {
+    h.invoke.mockResolvedValue({ data: { tenantId: 't-new', subdomain: 'harbour-yoga' }, error: null });
+    h.rpc.mockImplementation(async (fn: string) =>
+      fn === 'set_card_payments_state' ? { data: null, error: { message: 'boom' } } : { data: fn !== 'is_takbull_launched', error: null },
+    );
+    const spy = vi.spyOn(console, 'error').mockImplementation(() => {});
+    renderPage();
+    await toPayments();
+    fireEvent.click(screen.getByRole('checkbox', { name: 'I also want to take card payments' }));
+    await finish();
+    expect(screen.getByRole('button', { name: 'Go to your studio' })).toBeInTheDocument();
+    spy.mockRestore();
   });
 });

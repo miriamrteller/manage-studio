@@ -2,6 +2,8 @@ import { useEffect, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { openSignInLink, signInTokenFromHash } from '@/features/auth/lib/clientSignIn';
+import { goToOwnStudioIfElsewhere } from '@/lib/ownStudio';
+import { openStudioSignedIn } from '@/features/self-serve/selfServeSignup';
 
 /**
  * /signin#t=<token> — the "Go to my page" button in a booking confirmation email.
@@ -24,7 +26,13 @@ export default function SignInLinkPage() {
       return;
     }
     openSignInLink(token)
-      .then(() => navigate('/dashboard', { replace: true }))
+      // Same rule as every sign-in: a login from another studio opens that studio, signed in,
+      // never this studio's sign-in page again and again (bug 24 Dec 2026).
+      .then(() => goToOwnStudioIfElsewhere(openStudioSignedIn))
+      .then((where) => {
+        if (where === 'here') navigate('/dashboard', { replace: true });
+        else if (where === 'unknown_studio') setFailed(true);
+      })
       .catch(() => setFailed(true));
   }, [navigate]);
 

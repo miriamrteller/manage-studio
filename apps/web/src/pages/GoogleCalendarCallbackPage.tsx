@@ -5,6 +5,7 @@ import { GoogleCalendarService } from '@/features/scheduling/googleCalendarServi
 import { AdminRoute } from '@/layouts/RouteGuards';
 import { isPlatformAppHost } from '@/lib/resolveTenantSubdomain';
 import { friendlyError } from '@/lib/userError';
+import { sessionStore } from '@/lib/browserStorage';
 
 const STORAGE_PREFIX = 'gcal-oauth-done:';
 
@@ -41,7 +42,7 @@ function GoogleCalendarCallbackPage() {
 
     // OAuth codes are single-use. React Strict Mode remounts must share one exchange.
     const successKey = `${STORAGE_PREFIX}${code}`;
-    if (sessionStorage.getItem(successKey) === 'ok') {
+    if (sessionStore.getItem(successKey) === 'ok') {
       navigate('/admin/bookings/diary', { replace: true });
       return;
     }
@@ -50,7 +51,7 @@ function GoogleCalendarCallbackPage() {
     if (!exchange) {
       exchange = GoogleCalendarService.complete(code, state)
         .then(() => {
-          sessionStorage.setItem(successKey, 'ok');
+          sessionStore.setItem(successKey, 'ok');
         })
         .finally(() => {
           inflightByCode.delete(code);

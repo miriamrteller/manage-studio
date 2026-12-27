@@ -106,7 +106,7 @@ describe('MockInvoice4uPaymentProvider', () => {
   it('issues a hosted-page charge on mock.invoice4u.local and inserts pending (D5)', async () => {
     const service = makePendingInsertService();
     const provider = new MockInvoice4uPaymentProvider(service);
-    const result = await provider.createCharge({
+    const result = await provider.createCharge({ lineItem: { name: 'Ballet' },
       amountMinor: 100,
       currency: 'ILS',
       idempotencyKey: 'idem-invoice4u-1',
@@ -123,7 +123,7 @@ describe('MockInvoice4uPaymentProvider', () => {
 
   it('auto-finalises saved-token charges for mock renewals', async () => {
     const provider = new MockInvoice4uPaymentProvider({} as never);
-    const result = await provider.createCharge({
+    const result = await provider.createCharge({ lineItem: { name: 'Ballet' },
       amountMinor: 100,
       currency: 'ILS',
       idempotencyKey: 'idem-invoice4u-renewal',
@@ -138,7 +138,7 @@ describe('MockInvoice4uPaymentProvider', () => {
 
   it('chargeWithToken returns emitSyncEvent for renewals', async () => {
     const provider = new MockInvoice4uPaymentProvider({} as never);
-    const result = await provider.chargeWithToken({
+    const result = await provider.chargeWithToken({ lineItem: { name: 'Ballet' },
       amountMinor: 100,
       currency: 'ILS',
       idempotencyKey: 'renew-1',

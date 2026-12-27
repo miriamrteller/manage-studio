@@ -3,6 +3,7 @@ import { formatCurrency, formatDate, localeFor } from "./email-dist/format.js";
 import { resolveOfferingPrice } from "./email-dist/pricing.js";
 import { loadEnrolmentFirstPayment } from "./payments/enrolment-first-payment.ts";
 import type { Language } from "./email-dist/i18n/languages.js";
+import { copy } from "./email-dist/i18n/copy.js";
 import { currencyOf } from "./email-dist/currency.js";
 
 export interface EnrolmentPaymentEmailDetails {
@@ -15,6 +16,8 @@ export interface EnrolmentPaymentEmailDetails {
   description: string;
   intro: string;
   ctaButton: string;
+  /** The email's subject: "Complete enrolment" for a class, "Pay for your booking" for a booking. */
+  subject: string;
 }
 
 export function buildAdminCompletionLinkEmailCopy(input: {
@@ -22,19 +25,15 @@ export function buildAdminCompletionLinkEmailCopy(input: {
   studentName: string;
   className: string;
   dueDate: string;
-}): Pick<EnrolmentPaymentEmailDetails, "intro" | "ctaButton" | "description" | "dueDate"> {
+  /** A booking (appointment), not a class place: the client is asked to pay, not to enrol. */
+  booking?: boolean;
+}): Pick<EnrolmentPaymentEmailDetails, "intro" | "ctaButton" | "description" | "dueDate" | "subject"> {
   const { language, studentName, className, dueDate } = input;
-  if (language === "he") {
-    return {
-      intro: `נא להשלים את הרשמת ${studentName} לשיעור ${className} באמצעות הקישור למטה.`,
-      ctaButton: "השלמת הרשמה ותשלום",
-      description: `${studentName} — ${className}`,
-      dueDate,
-    };
-  }
+  const words = input.booking ? "booking_link" : "enrolment_link";
   return {
-    intro: `Please complete enrollment for ${studentName} in ${className} using the link below.`,
-    ctaButton: "Complete enrollment",
+    intro: copy(language, `${words}.intro`, { student: studentName, cls: className }),
+    ctaButton: copy(language, `${words}.button`),
+    subject: copy(language, `${words}.subject`, { cls: className }),
     description: `${studentName} — ${className}`,
     dueDate,
   };
@@ -55,7 +54,7 @@ export async function resolveEnrolmentPaymentEmailDetails(
   const [{ data: offering }, { data: tenant }] = await Promise.all([
     service
       .from("offerings")
-      .select("name, price_minor, currency")
+      .select("name, price_minor, currency, offering_type")
       .eq("id", input.offeringId)
       .eq("tenant_id", input.tenantId)
       .single(),
@@ -84,6 +83,7 @@ export async function resolveEnrolmentPaymentEmailDetails(
     studentName: input.studentName,
     className,
     dueDate,
+    booking: offering.offering_type === "appointment",
   });
 
   return {

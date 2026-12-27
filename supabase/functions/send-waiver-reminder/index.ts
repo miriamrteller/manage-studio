@@ -37,6 +37,9 @@ import { tenantBaseUrl } from "../_shared/tenant-url.ts";
 import { signWaiverToken } from "../_shared/waiver-token.ts";
 import { withMonitoring } from "../_shared/monitoring.ts";
 import { resolveEmailLanguage } from "../_shared/resolve-email-language.ts";
+import { copy } from "../_shared/email-dist/i18n/copy.js";
+import { personGetsReminders } from "../_shared/email-dist/personStatus.js";
+import { ownWordsVariables } from "../_shared/own-email-words.ts";
 
 const BATCH_LIMIT = 100;
 
@@ -52,12 +55,15 @@ interface PendingEngagement {
     email: string | null;
     name: string | null;
     account_id: string | null;
+    status?: string | null;
   };
   offerings: {
     name: string | null;
   };
   tenants: {
     name: string | null;
+    /** The studio's own words for its emails (emailTexts form_reminder). */
+    email_texts?: unknown;
     subdomain: string;
     custom_domain?: string | null;
     contact_email: string;
@@ -99,9 +105,9 @@ Deno.serve(withMonitoring("send-waiver-reminder", async (req) => {
     .select(
       `id, tenant_id, person_id, offering_id, waiver_deadline,
        waiver_48h_reminded_at, waiver_5d_reminded_at,
-       people ( email, name, account_id ),
+       people ( email, name, account_id, status ),
        offerings ( name ),
-       tenants ( name, skin, health_declaration, language_default, primary_color, accent_color, subdomain, custom_domain, contact_email, from_email, from_email_verified_at ),
+       tenants ( name, skin, health_declaration, language_default, email_texts, primary_color, accent_color, subdomain, custom_domain, contact_email, from_email, from_email_verified_at ),
        payments ( id, status, total_amount_minor, currency )`,
     )
     .eq("status", "pending_waiver")
@@ -122,7 +128,7 @@ Deno.serve(withMonitoring("send-waiver-reminder", async (req) => {
     );
   }
 
-  const results: Record<string, string[]> = { cancelled: [], kept_unsigned: [], reminded_5d: [], reminded_48h: [], errors: [] };
+  const results: Record<string, string[]> = { cancelled: [], kept_unsigned: [], reminded_5d: [], reminded_48h: [], skipped_inactive: [], errors: [] };
 
   for (const eng of rows) {
     try {
@@ -143,7 +149,7 @@ Deno.serve(withMonitoring("send-waiver-reminder", async (req) => {
       const recipientName = recipient?.name ?? eng.people?.name ?? "there";
       const isChild = !!recipient && recipient.personId !== eng.person_id;
       const className = isChild
-        ? classForChild(eng.offerings?.name ?? (language === "he" ? "השיעור" : "class"), eng.people?.name ?? null, language)
+        ? classForChild(eng.offerings?.name ?? copy(language, "waiver_reminder.class_fallback"), eng.people?.name ?? null, language)
         : eng.offerings?.name ?? "your class";
       const schoolName = eng.tenants?.name ?? "Studio";
 
@@ -163,7 +169,7 @@ Deno.serve(withMonitoring("send-waiver-reminder", async (req) => {
         if (paidPayment) {
           const { error: keepError } = await service
             .from("engagements")
-            .update({ status: "active", waiver_deadline: null })
+            .update({ status: "active", waiver_deadline: null, form_missing_since: now.toISOString() })
             .eq("id", eng.id)
             .eq("status", "pending_waiver");
           if (keepError) throw keepError;
@@ -180,7 +186,7 @@ Deno.serve(withMonitoring("send-waiver-reminder", async (req) => {
           results.kept_unsigned.push(eng.id);
           continue;
         }
-        const refundNote = language === "he" ? "לא נגבה שום תשלום." : "No payment was taken.";
+        const refundNote = copy(language, "waiver_reminder.no_payment");
 
         // Mark engagement cancelled
         await service
@@ -235,6 +241,13 @@ Deno.serve(withMonitoring("send-waiver-reminder", async (req) => {
         continue;
       }
 
+      // Only active pupils get the form reminders (owner rule, 22 Dec 2026). The deadline
+      // above still applies to everyone: a paid place is kept, an unpaid one ends.
+      if (!personGetsReminders(eng.people?.status)) {
+        results.skipped_inactive.push(eng.id);
+        continue;
+      }
+
       const MS_48H = 48 * 60 * 60 * 1000;
       const MS_5D  =  5 * 24 * 60 * 60 * 1000;
 
@@ -271,6 +284,9 @@ Deno.serve(withMonitoring("send-waiver-reminder", async (req) => {
                   signUrl,
                   deadlineDate: eng.waiver_deadline,
                   isUrgent: true,
+                  // The studio's own words (Edit words, owner 23 Dec 2026); the class, the deadline,
+                  // the button and the "Already signed?" line stay locked.
+                  ...ownWordsVariables(eng.tenants?.email_texts, "form_reminder", language),
                 },
               },
             });
@@ -322,6 +338,9 @@ Deno.serve(withMonitoring("send-waiver-reminder", async (req) => {
                   signUrl,
                   deadlineDate: eng.waiver_deadline,
                   isUrgent: false,
+                  // The studio's own words (Edit words, owner 23 Dec 2026); the class, the deadline,
+                  // the button and the "Already signed?" line stay locked.
+                  ...ownWordsVariables(eng.tenants?.email_texts, "form_reminder", language),
                 },
               },
             });
@@ -347,3 +366,4 @@ Deno.serve(withMonitoring("send-waiver-reminder", async (req) => {
   console.log("[send-waiver-reminder] done:", results);
   return jsonResponse({ ok: true, processed: rows.length, results });
 }));
+

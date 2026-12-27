@@ -6,13 +6,14 @@ import { SetPasswordDialog } from '@/components/shared/SetPasswordDialog';
 import { useAuthSession } from '@/hooks/useAuth';
 import { supabase } from '@/lib/supabase';
 import { sessionIdOf, sessionUsedPassword } from '@/features/auth/lib/sessionAuthMethod';
+import { localStore } from '@/lib/browserStorage';
 
 const DISMISSED_KEY = 'opalswift.setPasswordPrompt.dismissedSession';
 
 function dismissedFor(sessionId: string | null): boolean {
   if (!sessionId) return false;
   try {
-    return window.localStorage.getItem(DISMISSED_KEY) === sessionId;
+    return localStore.getItem(DISMISSED_KEY) === sessionId;
   } catch {
     return false;
   }
@@ -21,7 +22,7 @@ function dismissedFor(sessionId: string | null): boolean {
 function rememberDismissed(sessionId: string | null) {
   if (!sessionId) return;
   try {
-    window.localStorage.setItem(DISMISSED_KEY, sessionId);
+    localStore.setItem(DISMISSED_KEY, sessionId);
   } catch {
     // Storage blocked: the prompt may show again on the next page, which is harmless.
   }

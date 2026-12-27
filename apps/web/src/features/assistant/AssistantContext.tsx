@@ -5,11 +5,18 @@ import { useHasFeature } from '@/hooks/useHasFeature';
 import { AssistantPanel } from './AssistantPanel';
 import { TourOverlay } from './TourOverlay';
 import type { AskResult } from './askAssistant';
+import { sessionStore } from '@/lib/browserStorage';
+import type { PersonRef } from '@shared/studioLookups';
 
 /** One question and what came back (a reply or an error code). */
 export interface AssistantExchange {
   id: number;
+  /** As typed: shown in the chat, and never sent when "Ask about your studio" is on. */
   question: string;
+  /** What was sent: the question with recognised names swapped for "[person N]". */
+  sent?: string;
+  /** "Ask about your studio": who each "[person N]" can be. Stays in the browser. */
+  refs?: PersonRef[];
   result: AskResult | null;
 }
 
@@ -35,7 +42,7 @@ const TOUR_KEY = 'opalswift.assistant.tour';
 
 function readTour(): ActiveTour | null {
   try {
-    const raw = sessionStorage.getItem(TOUR_KEY);
+    const raw = sessionStore.getItem(TOUR_KEY);
     if (!raw) return null;
     const value = JSON.parse(raw) as Partial<ActiveTour>;
     return typeof value.guideId === 'string' && typeof value.index === 'number'
@@ -48,8 +55,8 @@ function readTour(): ActiveTour | null {
 
 function writeTour(tour: ActiveTour | null) {
   try {
-    if (tour) sessionStorage.setItem(TOUR_KEY, JSON.stringify(tour));
-    else sessionStorage.removeItem(TOUR_KEY);
+    if (tour) sessionStore.setItem(TOUR_KEY, JSON.stringify(tour));
+    else sessionStore.removeItem(TOUR_KEY);
   } catch {
     // Private mode: the tour still runs, it just won't survive a reload.
   }

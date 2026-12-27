@@ -1,4 +1,5 @@
 import { useWorkModes } from '@/hooks/useWorkModes';
+import { ComingUp } from '@/features/admin-dashboard/components/ComingUp';
 import { useTranslation } from 'react-i18next';
 import { useEffect } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
@@ -25,10 +26,13 @@ export function AdminPanel() {
   const { overview, isLoading, error, refetch } = useAdminDashboard();
   const { classes: teachesClasses } = useWorkModes();
   const tenant = useTenant();
-  const healthProvider = getBundledPaymentProviderSlug(tenant);
+  // Grow has no connection check any more (owner 23 Dec 2026: Grow is not used).
+  const bundledSlug = getBundledPaymentProviderSlug(tenant);
+  const healthProvider = bundledSlug === 'grow' ? undefined : bundledSlug;
   // "Your studio this week" (owner, 17 Dec 2026): every studio's figures, from the daily read.
   // It carries the old class stat cards' figures, so those go when it shows.
   const thisWeek = useIsReleased()('studio_this_week');
+  const easyToFind = useIsReleased()('easy_to_find');
 
   // "Finish setup" checklist: shown until every row is done or skipped, or the owner
   // closes it. The menu's "Setup guide" (?guide=open) brings it back.
@@ -73,6 +77,9 @@ export function AdminPanel() {
                 : undefined
             }
           />
+
+          {/* Today and the next 3 days, from the Diary (easy-to-find audit, 24 Dec 2026). */}
+          {easyToFind && <ComingUp />}
 
           {thisWeek && <StudioThisWeek />}
 

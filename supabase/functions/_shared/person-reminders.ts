@@ -22,3 +22,19 @@ export async function personGetsAutomaticReminders(
   if (error) return false;
   return personGetsReminders((data?.status as string | null | undefined) ?? null);
 }
+
+/**
+ * Class emails an inactive pupil still gets. The morning reminder stops, but the
+ * "no class on <day>" notice always goes to anyone holding a place: without it they may
+ * come to a closed studio.
+ */
+export function classEmailGoesToPupil(kind: "morning" | "no_class", status: string | null | undefined): boolean {
+  return kind === "no_class" || personGetsReminders(status);
+}
+
+/** Photographer emails that stop for an inactive client. The shoot reminder and "gallery ready" always go. */
+export const SHOOT_EMAILS_STOPPED_WHEN_INACTIVE = ["shoot_thank_you", "review_request"] as const;
+
+export function shootEmailGoesToClient(key: string, status: string | null | undefined): boolean {
+  return !(SHOOT_EMAILS_STOPPED_WHEN_INACTIVE as readonly string[]).includes(key) || personGetsReminders(status);
+}

@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/button';
 import { supabase } from '@/lib/supabase';
 import { isPhoneBrowser } from '@/lib/tenantProviderRouting';
+import { rememberYpayReturnToken } from '../lib/ypayReturn';
 
 /**
  * Takbull on a phone: "Pay with Bit" asks for a Bit order (PaymentMethodType 21, IsMobile) and
@@ -43,6 +44,8 @@ export function TakbullBitButton({
       setError(t('enrolment.takbull_bit_failed'));
       return;
     }
+    // Back from Bit to /enrol/return/:id: keep the link token in this tab only, never in a URL.
+    rememberYpayReturnToken(engagementId, enrolmentToken);
     window.location.assign(pageUrl);
   };
 

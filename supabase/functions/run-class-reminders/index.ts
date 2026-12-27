@@ -36,6 +36,7 @@ import {
   addDays,
   classOnDate,
   familyMorningReminderEmail,
+  hasClassAfter,
   familyNoClassEmail,
   parseClassReminders,
   whereFor,
@@ -46,7 +47,11 @@ import { bilingualEmail } from "../_shared/bilingual-email.ts";
 import { runTrialMorning, runTrialWaitlist, TRIAL_TENANT_COLUMNS, type TrialTenant } from "../_shared/trial-send.ts";
 import { runEnrolReminders } from "../_shared/enrol-reminder-send.ts";
 import { studioDate } from "../_shared/email-dist/studioTime.js";
-import { pickText, type Language } from "../_shared/email-dist/i18n/languages.js";
+import { classEmailGoesToPupil } from "../_shared/person-reminders.ts";
+import { languageOf, pickText, type Language } from "../_shared/email-dist/i18n/languages.js";
+import { classEmailsNotSentText } from "../_shared/class-emails-not-sent.ts";
+import { ownWordsFor } from "../_shared/email-dist/emailTexts.js";
+import { RUNNING_CLASS_STATUSES } from "../_shared/email-dist/enrolmentStatuses.js";
 
 const MORNING = "class_reminder_morning";
 const NO_CLASS = "class_no_class_notice";
@@ -129,7 +134,8 @@ async function runTenant(
     .from("offerings")
     .select("id, name, day_of_week, start_time, end_time, location, seasons(start_date, end_date)")
     .eq("tenant_id", tenant.id)
-    .eq("status", "active");
+    // A full class still runs: its families get their reminders too (bug, 27 Dec 2026).
+    .in("status", [...RUNNING_CLASS_STATUSES]);
   if (offeringError) throw offeringError;
   const offerings: ReminderOffering[] = ((offeringRows ?? []) as Array<Record<string, unknown>>).map((o) => {
     const season = (Array.isArray(o.seasons) ? o.seasons[0] : o.seasons) as
@@ -152,11 +158,21 @@ async function runTenant(
     .from("offering_sessions")
     .select("offering_id, session_date, start_time, end_time")
     .eq("tenant_id", tenant.id)
-    .in("session_date", [today, noticeDate]);
+    // From today on: today's and the notice day's classes, and whether a class meets after a day off.
+    .gte("session_date", today)
+    .lte("session_date", addDays(today, 400));
   const sessions = (sessionRows ?? []) as ReminderSession[];
 
   // What to send: [kind, date, offering, start, end]
-  const jobs: Array<{ kind: string; date: string; offering: ReminderOffering; start: string; end: string | null }> = [];
+  const jobs: Array<{
+    kind: string;
+    date: string;
+    offering: ReminderOffering;
+    start: string;
+    end: string | null;
+    /** No-class notice only: the class doesn't meet again after this day. */
+    last?: boolean;
+  }> = [];
   for (const o of offerings) {
     if (config.morning) {
       const c = classOnDate(o, today, sessions, isOff);
@@ -164,7 +180,16 @@ async function runTenant(
     }
     if (config.no_class) {
       const c = classOnDate(o, noticeDate, sessions, isOff);
-      if (c && c.off) jobs.push({ kind: NO_CLASS, date: noticeDate, offering: o, start: c.occurrence.start_time, end: c.occurrence.end_time });
+      if (c && c.off) {
+        jobs.push({
+          kind: NO_CLASS,
+          date: noticeDate,
+          offering: o,
+          start: c.occurrence.start_time,
+          end: c.occurrence.end_time,
+          last: !hasClassAfter(o, noticeDate, sessions, isOff),
+        });
+      }
     }
   }
   if (jobs.length === 0) return;
@@ -182,10 +207,12 @@ async function runTenant(
 
   const { data: studentRows } = await service
     .from("people")
-    .select("id, name, account_id")
+    .select("id, name, account_id, status")
     .eq("tenant_id", tenant.id)
     .in("id", [...new Set(engagements.map((e) => e.person_id))]);
-  const students = new Map(((studentRows ?? []) as Array<{ id: string; name: string | null; account_id: string | null }>).map((p) => [p.id, p]));
+  const students = new Map(
+    ((studentRows ?? []) as Array<{ id: string; name: string | null; account_id: string | null; status: string | null }>).map((p) => [p.id, p]),
+  );
 
   const accountIds = [...new Set([...students.values()].map((s) => s.account_id).filter((id): id is string => Boolean(id)))];
   const { data: accountRows } = accountIds.length
@@ -221,6 +248,12 @@ async function runTenant(
   for (const job of jobs) {
     for (const engagement of engagements.filter((e) => e.offering_id === job.offering.id)) {
       const student = students.get(engagement.person_id);
+      // Inactive pupils get no morning reminder (owner rule, 22 Dec 2026), but the no-class
+      // notice still goes to anyone holding a place, so nobody comes to a closed studio.
+      if (!student || !classEmailGoesToPupil(job.kind === NO_CLASS ? "no_class" : "morning", student.status)) {
+        counts.skipped += 1;
+        continue;
+      }
       const account = student?.account_id ? accounts.get(student.account_id) : undefined;
       const contact = account?.person_id ? contacts.get(account.person_id) : undefined;
       const email = contact?.email?.trim().toLowerCase();
@@ -258,8 +291,17 @@ async function runTenant(
           classes,
           wear: pickText({ en: config.wear_en, he: config.wear_he }, l),
           studio: tenant.name,
+          words: ownWordsFor(tenant.email_texts, "class_morning", l),
         })
-        : familyNoClassEmail({ lang: l, parentName: contact.name, date, classes, studio: tenant.name });
+        : familyNoClassEmail({
+          lang: l,
+          parentName: contact.name,
+          date,
+          classes,
+          studio: tenant.name,
+          words: ownWordsFor(tenant.email_texts, "no_class", l),
+          noNextClass: list.every((it) => it.job.last === true),
+        });
     };
     const preview = bilingualEmail(build("en", items), build("he", items));
 
@@ -333,9 +375,8 @@ async function runTenant(
 async function alertStudio(tenant: TenantRow, failed: number): Promise<void> {
   try {
     const sender = resolveTenantSender(tenant as unknown as TenantSenderInput);
-    const subject = `NOT SENT: ${failed} automatic class email${failed === 1 ? "" : "s"} today`;
-    const body = `${failed} automatic class email${failed === 1 ? "" : "s"} (reminders, trial or enrol emails) could not be sent this morning. ` +
-      "See Notifications in OpalSwift for who did not get one, and contact them yourself if needed.";
+    const language = languageOf(tenant.language_default, "he");
+    const { subject, body } = classEmailsNotSentText(language, failed);
     await sendRenderedEmail({
       to: sender.replyTo,
       from: sender.from,
@@ -343,7 +384,7 @@ async function alertStudio(tenant: TenantRow, failed: number): Promise<void> {
       subject,
       renderInput: {
         templateName: EMAIL_TEMPLATE_NAMES.ADMIN_ANNOUNCEMENT,
-        language: "en",
+        language,
         schoolName: tenant.name,
         tenantColors: {
           primary_color: tenant.primary_color ?? undefined,

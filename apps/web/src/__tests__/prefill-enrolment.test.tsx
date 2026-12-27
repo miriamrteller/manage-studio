@@ -76,7 +76,7 @@ import BookingPage from '@/pages/BookingPage';
 const PARENT = {
   id: 'u-1',
   email: 'dana@example.com',
-  full_name: 'Dana Levi',
+  full_name: 'Dana Thornby',
   tenant_id: 't-1',
   role: ['account_holder'],
 };
@@ -149,7 +149,7 @@ describe('row 4: first-time parent profile', () => {
     renderPanel();
     const name = screen.getByLabelText('Full Name');
     const phone = screen.getByLabelText('Phone');
-    await waitFor(() => expect(name).toHaveValue('Dana Levi'));
+    await waitFor(() => expect(name).toHaveValue('Dana Thornby'));
     await waitFor(() => expect(phone).toHaveValue('052-765-4321'));
     expect(h.rpc).toHaveBeenCalledWith('get_my_last_signer_details');
     fireEvent.change(name, { target: { value: 'Dana L.' } });
@@ -174,7 +174,7 @@ describe('row 4: first-time parent profile', () => {
   it('with no stored phone the phone stays empty and nothing blocks the form', async () => {
     h.rpc.mockResolvedValue({ data: null, error: null });
     renderPanel();
-    await waitFor(() => expect(screen.getByLabelText('Full Name')).toHaveValue('Dana Levi'));
+    await waitFor(() => expect(screen.getByLabelText('Full Name')).toHaveValue('Dana Thornby'));
     expect(screen.getByLabelText('Phone')).toHaveValue('');
     expect(screen.getByRole('button', { name: i18n.t('pages.enrolment.guardian_setup_submit') })).toBeEnabled();
   });
@@ -209,7 +209,7 @@ describe('row 5: signed-in parent with no family goes to the new-family form', (
     const name = guardian.querySelector('input[type="text"]') as HTMLInputElement;
     const email = guardian.querySelector('input[type="email"]') as HTMLInputElement;
     const phone = guardian.querySelector('input[type="tel"]') as HTMLInputElement;
-    expect(name).toHaveValue('Dana Levi');
+    expect(name).toHaveValue('Dana Thornby');
     expect(email).toHaveValue('dana@example.com');
     expect(phone).toHaveValue('052-765-4321');
     expect(name).toHaveAccessibleName('Full Name');
@@ -228,7 +228,7 @@ describe('row 18: public booking page', () => {
   it('signed in: name, email and phone start filled and stay editable', async () => {
     await openDetails();
     const name = screen.getByLabelText(i18n.t('scheduling.book.name'));
-    await waitFor(() => expect(name).toHaveValue('Dana Levi'));
+    await waitFor(() => expect(name).toHaveValue('Dana Thornby'));
     expect(screen.getByLabelText(i18n.t('scheduling.book.email'))).toHaveValue('dana@example.com');
     await waitFor(() => expect(screen.getByLabelText(i18n.t('scheduling.book.phone'))).toHaveValue('052-765-4321'));
     fireEvent.change(name, { target: { value: 'Someone Else' } });
@@ -250,7 +250,7 @@ describe('row 19: enquiry / named form', () => {
 
   it('signed in: name, email and phone start filled', async () => {
     renderIt(<InquiryForm />, '/inquire');
-    await waitFor(() => expect(field('inquire-name')).toHaveValue('Dana Levi'));
+    await waitFor(() => expect(field('inquire-name')).toHaveValue('Dana Thornby'));
     expect(field('inquire-email')).toHaveValue('dana@example.com');
     await waitFor(() => expect(field('inquire-phone')).toHaveValue('052-765-4321'));
   });

@@ -398,6 +398,8 @@ export interface FakeHooks {
   /** Row-level visibility for the signed-in user (simulated RLS). */
   canRead?: (table: string, row: Row, ctx: DemoContext) => boolean;
   onUnknown?: (kind: string, name: string) => void;
+  /** Every rpc, Edge Function and query the screens make (kind, name, op); the embedded demo reports them. */
+  onCall?: (kind: string, name: string, op: string) => void;
 }
 
 class QueryBuilder implements PromiseLike<DemoResult> {
@@ -880,6 +882,7 @@ export class FakeSupabaseClient {
   }
 
   log(kind: string, name: string, op: string, err?: string) {
+    if (!err) this.hooks.onCall?.(kind, name, op);
     if (this.debug || err) {
       console.debug(`[demo] ${kind} ${name} ${op}${err ? ` ERROR: ${err}` : ''}`);
     }

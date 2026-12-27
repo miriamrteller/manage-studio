@@ -178,6 +178,8 @@ export async function thankClientForEnrolment(service: SupabaseClient, p: {
       templateName: ENROL_THANKS_TEMPLATE,
       ...email,
       variables: { engagement_id: p.engagementId },
+      // Still to pay: a reply with a payment screenshot is saved on the place (owner, 24 Dec 2026).
+      ...(stage === "proof_sent" ? {} : { replyFor: { engagement_id: p.engagementId } }),
     });
   } catch (e) {
     console.error("[client-thanks] enrolment thank-you failed", String(e));

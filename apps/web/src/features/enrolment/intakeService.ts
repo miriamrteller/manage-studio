@@ -1,6 +1,7 @@
 import { supabase } from '@/lib/supabase';
 import { currentClientLanguage } from '@/lib/clientLanguage';
 import type { Tenant } from '@shared/schemas';
+import { readGuestResume, resumeAdultFor, resumeFamilyFor, saveGuestResume } from './lib/guestResume';
 
 export interface GuestFamilyIntakeInput {
   guardian: {
@@ -83,6 +84,8 @@ export class EnrolmentIntakeService {
     parseRpcError(error, data);
 
     const row = data as { registered?: boolean } | null;
+    // This browser made that record a moment ago (a reload, a second try): carry on with it.
+    if (row?.registered && readGuestResume(tenant.id, email)) return false;
     return Boolean(row?.registered);
   }
 
@@ -99,9 +102,33 @@ export class EnrolmentIntakeService {
       p_student_dob: input.student.dateOfBirth,
     });
 
-    parseRpcError(error, data);
+    try {
+      parseRpcError(error, data);
+    } catch (err) {
+      // A second try from the browser that made this family: the same family, on to payment.
+      const resumed =
+        err instanceof ExistingEmailError
+          ? resumeFamilyFor(tenant.id, input.guardian.email, input.student)
+          : null;
+      if (!resumed) throw err;
+      return {
+        accountId: resumed.accountId,
+        guardianPersonId: resumed.guardianPersonId,
+        studentPersonId: resumed.studentPersonId,
+        guardianEmail: input.guardian.email.trim().toLowerCase(),
+      };
+    }
 
     const row = data as Record<string, string>;
+    saveGuestResume(tenant.id, input.guardian.email, {
+      kind: 'family',
+      accountId: row.accountId,
+      guardianPersonId: row.guardianPersonId,
+      studentPersonId: row.studentPersonId,
+      studentName: input.student.name,
+      studentDob: input.student.dateOfBirth,
+      savedAt: Date.now(),
+    });
     return {
       accountId: row.accountId,
       guardianPersonId: row.guardianPersonId,
@@ -122,13 +149,49 @@ export class EnrolmentIntakeService {
       p_date_of_birth: input.dateOfBirth ?? null,
     });
 
-    parseRpcError(error, data);
+    try {
+      parseRpcError(error, data);
+    } catch (err) {
+      // A second try from the browser that made this record: the same person, on to payment.
+      const resumed = err instanceof ExistingEmailError ? resumeAdultFor(tenant.id, input.email) : null;
+      if (!resumed) throw err;
+      return { personId: resumed.personId, email: input.email.trim().toLowerCase() };
+    }
 
     const row = data as Record<string, string>;
+    saveGuestResume(tenant.id, input.email, { kind: 'adult', personId: row.personId, savedAt: Date.now() });
     return {
       personId: row.personId,
       email: row.email,
     };
+  }
+
+  /**
+   * The studio already has this email and this browser didn't make it: the payment link goes
+   * to that email (create-enrolment-intake "continue_known_email"). Always the same answer, so
+   * nothing about the studio's records reaches whoever typed the email.
+   */
+  static async emailPayLinkToKnownEmail(
+    tenant: Tenant,
+    input: {
+      email: string;
+      student?: { name: string; dateOfBirth: string } | null;
+      offeringId: string;
+      seasonId: string;
+    },
+  ): Promise<void> {
+    const { error } = await supabase.functions.invoke('create-enrolment-intake', {
+      body: {
+        action: 'continue_known_email',
+        tenantSubdomain: tenant.subdomain,
+        email: input.email.trim().toLowerCase(),
+        student: input.student ?? null,
+        offeringId: input.offeringId,
+        seasonId: input.seasonId,
+        clientLanguage: currentClientLanguage(),
+      },
+    });
+    if (error) throw error;
   }
 
   static async createGuestEngagement(

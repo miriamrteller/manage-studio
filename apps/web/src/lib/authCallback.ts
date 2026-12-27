@@ -1,5 +1,6 @@
 import type { EmailOtpType, Session } from '@supabase/supabase-js';
 import { supabase } from '@/lib/supabase';
+import { sessionStore } from '@/lib/browserStorage';
 
 export type AuthCallbackResult =
   | { ok: true }
@@ -30,7 +31,7 @@ function readAuthCallbackUrl(): AuthCallbackUrlParts {
 function persistAuthCallbackUrl(url: AuthCallbackUrlParts): void {
   if (!url.search && !url.hash) return;
   try {
-    sessionStorage.setItem(AUTH_CALLBACK_STORAGE_KEY, JSON.stringify(url));
+    sessionStore.setItem(AUTH_CALLBACK_STORAGE_KEY, JSON.stringify(url));
   } catch {
     // sessionStorage may be unavailable in some embedded browsers
   }
@@ -38,7 +39,7 @@ function persistAuthCallbackUrl(url: AuthCallbackUrlParts): void {
 
 function readPersistedAuthCallbackUrl(): AuthCallbackUrlParts | null {
   try {
-    const stored = sessionStorage.getItem(AUTH_CALLBACK_STORAGE_KEY);
+    const stored = sessionStore.getItem(AUTH_CALLBACK_STORAGE_KEY);
     if (!stored) return null;
     return JSON.parse(stored) as AuthCallbackUrlParts;
   } catch {
@@ -246,7 +247,7 @@ export function captureAuthCallbackUrl(): AuthCallbackUrlParts {
 
 export function clearAuthCallbackUrl(): void {
   try {
-    sessionStorage.removeItem(AUTH_CALLBACK_STORAGE_KEY);
+    sessionStore.removeItem(AUTH_CALLBACK_STORAGE_KEY);
   } catch {
     // ignore
   }

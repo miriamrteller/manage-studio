@@ -29,7 +29,7 @@ const GOOD: OpenAccountInput = {
   ownerFirstName: 'Dana', ownerLastName: 'Levi', ownerIdNumber: '123456782', bankCode: '12', branchCode: '345', accountNumber: '678901',
 };
 
-function seed(extra: { opened?: boolean; packageId?: string | null } = {}) {
+function seed(extra: { opened?: boolean; packageId?: string | null; testFeature?: boolean } = {}) {
   const fake = makeFakeSupabase({
     tenants: [{
       id: TENANT, name: 'Lens Studio', contact_email: 'studio@lens.test',
@@ -39,6 +39,8 @@ function seed(extra: { opened?: boolean; packageId?: string | null } = {}) {
     user_profiles: [{ id: USER, person_id: 'p1' }],
     people: [{ id: 'p1', name: 'Dana Levi' }],
     platform_billing_settings: [{ id: true, takbull_child_package_id: extra.packageId ?? null }],
+    // The platform owner's test switch (Platform → Features), on unless a test says otherwise.
+    tenant_feature_overrides: extra.testFeature === false ? [] : [{ tenant_id: TENANT, feature_key: 'billing:takbull_testing', is_enabled: true }],
   } as Record<string, Array<Record<string, unknown>>>);
   const rpc = vi.fn(async () => ({ data: null, error: null }));
   (fake.client as unknown as { rpc: typeof rpc }).rpc = rpc;
@@ -122,6 +124,22 @@ describe('opening the account', () => {
     expect(r).toEqual({ ok: false, code: 'invalid_input', fields: ['accountNumber'] });
     expect(api.accounts).toHaveLength(0);
     expect(rpc).not.toHaveBeenCalled();
+  });
+
+  it('before card onboarding is live, refuses a studio without the test switch and sends nothing', async () => {
+    const { client, rpc } = seed({ testFeature: false });
+    const api = new MockTakbullApi();
+    expect(await openStudioTakbullAccount(client as never, { tenantId: TENANT, userId: USER, fields: GOOD }, { api }))
+      .toEqual({ ok: false, code: 'not_available' });
+    expect(api.accounts).toHaveLength(0);
+    expect(rpc).not.toHaveBeenCalled();
+  });
+
+  it('once card onboarding is live, every studio may open its account', async () => {
+    const { client } = seed({ testFeature: false });
+    const api = new MockTakbullApi();
+    expect(await openStudioTakbullAccount(client as never, { tenantId: TENANT, userId: USER, fields: GOOD }, { api, live: true }))
+      .toMatchObject({ ok: true });
   });
 
   it('opens only one account per studio', async () => {

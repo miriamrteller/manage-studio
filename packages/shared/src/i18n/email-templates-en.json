@@ -2,7 +2,9 @@
   "base": {
     "footer": {
       "copyright": "© {year} {schoolName}. All rights reserved.",
-      "automated_notice": "This email was sent automatically by {schoolName}. You can reply to it to reach the studio."
+      "automated_notice": "This email was sent automatically by {schoolName}. You can reply to it to reach the studio.",
+      "powered_by": "Powered by OpalSwift",
+      "powered_by_logo_alt": "OpalSwift logo"
     }
   },
   "otp": {
@@ -127,7 +129,15 @@
     "no_show_policy": "Please sign it by {deadlineDate}.",
     "confirmation_note": "Please contact us if you have any questions.",
     "sign_in_body": "Your bookings and payments are on your own page. This button signs you in, no password needed. It works for 3 days. After that, sign in with your email on our website.",
-    "sign_in_cta": "Go to my page"
+    "sign_in_cta": "Go to my page",
+    "booking_subject": "Your booking at {schoolName}",
+    "booking_preview": "Booking confirmation: {className}",
+    "booking_confirmed": "Your booking of {className} is confirmed!",
+    "booking_confirmed_for_student": "{studentName}'s booking of {className} is confirmed!",
+    "booking_reserved": "Your booking of {className} is held for you.",
+    "booking_reserved_for_student": "{studentName}'s booking of {className} is held.",
+    "booking_details_heading": "Details",
+    "booking_label": "Booking"
   },
   "appointment_confirmation": {
     "subject": "Your appointment at {schoolName}",
@@ -349,5 +359,14 @@
     "expiration_notice": "This link works for 1 hour. After that, sign in at your studio address with this email.",
     "questions": "Questions? Just reply to this email.",
     "footer_notice": "You are receiving this email because a studio was created for you on OpalSwift."
+  },
+  "takbull_receipt": {
+    "note_thanks": "Thank you for choosing {{studioName}}!",
+    "subject": "Your receipt from {{studioName}}",
+    "greeting": "Hello [[customerName]],",
+    "body": "Thank you! Your [[documentType]] is attached.",
+    "sign_off": "Warm wishes, {{studioName}}",
+    "tag_customer_name": "[client's name]",
+    "tag_document_type": "[receipt type]"
   }
 }

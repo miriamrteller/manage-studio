@@ -27,6 +27,7 @@ vi.mock('react-i18next', () => ({
 }));
 
 import { WhatsNewProvider } from '@/features/whats-new/WhatsNewContext';
+import { WhatsNewBar } from '@/features/whats-new/WhatsNewBar';
 import { useFirstRunStep } from '@/lib/firstRunSteps';
 
 let finishStep: () => void = () => {};
@@ -43,29 +44,33 @@ afterEach(() => {
 });
 
 describe("What's new and first-run steps", () => {
-  it('waits while the terms step shows, then pops up', async () => {
+  it('waits while the terms step shows, then shows the bar', async () => {
     render(
       <MemoryRouter initialEntries={['/admin']}>
         <WhatsNewProvider>
+          <WhatsNewBar />
           <TermsStep />
         </WhatsNewProvider>
       </MemoryRouter>,
     );
     expect(screen.getByText('terms step')).toBeInTheDocument();
-    expect(screen.queryByRole('dialog')).toBeNull();
+    expect(screen.queryByRole('region', { name: 'whats_new.title' })).toBeNull();
 
     act(() => finishStep());
-    expect(await screen.findByRole('dialog')).toBeInTheDocument();
+    expect(await screen.findByRole('region', { name: 'whats_new.title' })).toBeInTheDocument();
+    expect(screen.queryByRole('dialog')).toBeNull();
   });
 
-  it('pops up straight away when there is no first-run step', async () => {
+  it('shows the bar straight away when there is no first-run step', async () => {
     render(
       <MemoryRouter initialEntries={['/admin']}>
         <WhatsNewProvider>
+          <WhatsNewBar />
           <p>home</p>
         </WhatsNewProvider>
       </MemoryRouter>,
     );
-    expect(await screen.findByRole('dialog')).toBeInTheDocument();
+    expect(await screen.findByRole('region', { name: 'whats_new.title' })).toBeInTheDocument();
+    expect(screen.queryByRole('dialog')).toBeNull();
   });
 });

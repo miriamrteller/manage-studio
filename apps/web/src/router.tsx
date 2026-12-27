@@ -9,6 +9,7 @@ import { StudioHostGate } from "./layouts/StudioHostGate";
 import { LanguageProvider } from "./contexts/LanguageContext";
 import { RouteErrorFallback } from "./components/RouteErrorFallback";
 import { MonitoringContextSync } from "./lib/monitoring/MonitoringContextSync";
+import { UploadLogSync } from "./lib/UploadLogSync";
 import { StudioFavicon } from "./components/StudioFavicon";
 import { RouteLoading } from "./components/RouteLoading";
 
@@ -35,6 +36,7 @@ const BillingPage = lazy(() => import("./pages/BillingPage"));
 const StripeSettingsPage = lazy(() => import("./pages/StripeSettingsPage"));
 const BundledPaymentsSettingsPage = lazy(() => import("./pages/BundledPaymentsSettingsPage"));
 const PaymentSettingsPage = lazy(() => import("./pages/PaymentSettingsPage"));
+const SetupOfferPage = lazy(() => import("./pages/SetupOfferPage"));
 const InvoicingSettingsPage = lazy(() => import("./pages/InvoicingSettingsPage"));
 const TenantSettingsPage = lazy(() => import("./pages/TenantSettingsPage"));
 const PlatformOnboardPage = lazy(() => import("./pages/PlatformOnboardPage"));
@@ -65,6 +67,7 @@ const EnrolReturnPage = lazy(() => import("./pages/EnrolReturnPage"));
 const EnrolCompletePage = lazy(() => import("./pages/EnrolCompletePage"));
 const TrialPage = lazy(() => import("./pages/TrialPage"));
 const PayRequestPage = lazy(() => import("./pages/PayRequestPage"));
+const ReceiptLinkPage = lazy(() => import("./pages/ReceiptLinkPage"));
 const SignInLinkPage = lazy(() => import("./pages/SignInLinkPage"));
 const ShopLinkPage = lazy(() => import("./pages/ShopLinkPage"));
 const ClientShootPhotosPage = lazy(() => import("./pages/ClientShootPhotosPage"));
@@ -76,6 +79,7 @@ const ExpensesPage = lazy(() => import("./pages/ExpensesPage"));
 const ExpenseCategoriesPage = lazy(() => import("./pages/ExpenseCategoriesPage"));
 const FinanceImportPage = lazy(() => import("./pages/FinanceImportPage"));
 const ClientImportPage = lazy(() => import("./pages/ClientImportPage"));
+const ImportPage = lazy(() => import("./pages/ImportPage"));
 const LeadsPage = lazy(() => import("./pages/LeadsPage"));
 const JobsPage = lazy(() => import("./pages/JobsPage"));
 const JobDetailPage = lazy(() => import("./pages/JobDetailPage"));
@@ -88,6 +92,7 @@ const LeadsHelpPage = lazy(() => import("./pages/LeadsHelpPage"));
 const HelpPage = lazy(() => import("./pages/HelpPage"));
 const StudioIdeaPage = lazy(() => import("./pages/StudioIdeaPage"));
 const LeadSettingsPage = lazy(() => import("./pages/LeadSettingsPage"));
+const LeadFormEditPage = lazy(() => import("./pages/LeadFormEditPage"));
 const PersonPage = lazy(() => import("./pages/PersonPage"));
 const ClassCardsSettingsPage = lazy(() => import("./pages/ClassCardsSettingsPage"));
 const HealthFundAppsPage = lazy(() => import("./pages/HealthFundAppsPage"));
@@ -111,6 +116,7 @@ function RootLayout() {
         <LabelsProvider>
           <AppLayout>
             <MonitoringContextSync />
+            <UploadLogSync />
             <Page>
               <Outlet />
             </Page>
@@ -222,6 +228,10 @@ const router = createBrowserRouter([
           { path: 'trial', element: <TrialPage /> },
           // Public pay link for a job (shoot) deposit/balance request — token is the capability.
           { path: 'pay/:token', element: <PayRequestPage /> },
+          // A receipt sent on WhatsApp: the key opens that one receipt, no sign-in.
+          { path: 'receipt/:token', element: <ReceiptLinkPage /> },
+          // A photo order's payment from its email, no sign-in (the token opens that order only).
+          { path: 'photo-order/:token', element: <PhotoOrderPaymentPage /> },
           // Booking email "Go to my page": signs the client in (token in the fragment, 3 days).
           { path: 'signin', element: <SignInLinkPage /> },
           // The studio shop's public page: anyone can see what the studio sells.
@@ -249,10 +259,12 @@ const router = createBrowserRouter([
           { path: "admin/leads/get", element: <AdminRoute><GetLeadsPage /></AdminRoute> },
           { path: "admin/leads/forms", element: <AdminRoute><LeadFormsPage /></AdminRoute> },
           { path: "admin/leads/help", element: <AdminRoute><LeadsHelpPage /></AdminRoute> },
+          { path: "admin/leads/form", element: <AdminRoute><LeadFormEditPage /></AdminRoute> },
           { path: "admin/leads/settings", element: <AdminRoute><LeadSettingsPage /></AdminRoute> },
           // People
           { path: "admin/people", element: <AdminRoute><StudentsPage /></AdminRoute> },
           { path: "admin/people/import", element: <AdminRoute><ClientImportPage /></AdminRoute> },
+          { path: "admin/settings/import", element: <AdminRoute><ImportPage /></AdminRoute> },
           { path: "admin/people/families", element: <AdminRoute><FamiliesPage /></AdminRoute> },
           // Notifications: send emails, delivery history, automatic class emails (a tab of People).
           { path: "admin/people/notifications", element: <AdminRoute><NotificationsPage /></AdminRoute> },
@@ -288,6 +300,8 @@ const router = createBrowserRouter([
           { path: "admin/finance/expenses/categories", element: <AdminRoute><ExpenseCategoriesPage /></AdminRoute> },
           { path: "admin/finance/import", element: <AdminRoute><FinanceImportPage /></AdminRoute> },
           { path: "admin/finance/accounts", element: <AdminRoute><BillingPage /></AdminRoute> },
+          // Reached only from the set-up offer email (first paying studios); not in any menu.
+          { path: "admin/settings/setup-offer", element: <AdminRoute><SetupOfferPage /></AdminRoute> },
           // Settings
           { path: "admin/settings", element: <AdminRoute><TenantSettingsPage /></AdminRoute> },
           { path: "admin/settings/waivers", element: <AdminRoute><WaiversPage /></AdminRoute> },

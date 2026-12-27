@@ -84,10 +84,11 @@ const owed: FunctionHandler = (body, ctx) => {
   const proofRows = rows(ctx, 'client_payment_proofs').filter((p) => p.proof_sent_at != null);
   const engagements: OwedEngagementRow[] = rows(ctx, 'engagements')
     .filter((e) => e.tenant_id === tenantId && forClient(e))
-    .filter((e) => e.status === 'pending_payment' || (e.status === 'active' && e.billing_status === 'past_due'))
-    .map((e) => {
+    .map((e) => ({ e, schedule: rows(ctx, 'billing_schedules').find((s) => s.engagement_id === e.id) }))
+    // A failed monthly payment: its schedule has a failed attempt (the same rule as load-owed).
+    .filter(({ e, schedule }) => e.status === 'pending_payment' || (e.status === 'active' && Number(schedule?.attempt_count ?? 0) > 0))
+    .map(({ e, schedule }) => {
       const offering = offeringOf(e);
-      const schedule = rows(ctx, 'billing_schedules').find((s) => s.engagement_id === e.id);
       return {
         id: e.id as string,
         person_id: e.person_id as string,
@@ -97,7 +98,8 @@ const owed: FunctionHandler = (body, ctx) => {
         updated_at: (e.updated_at as string | null) ?? null,
         person: personName(e.person_id),
         offering: offering ? { name: offering.name as string, currency: (offering.currency as string | null) ?? null } : null,
-        last_attempt_at: (schedule?.last_attempt_at as string | null) ?? null,
+        failing: e.status === 'active' && Number(schedule?.attempt_count ?? 0) > 0,
+        first_failed_at: (schedule?.first_failed_at as string | null) ?? null,
         owed_minor: owedByEngagement(ctx, e, engagementsWithRequests.has(e.id as string)),
       };
     });

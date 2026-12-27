@@ -15,7 +15,7 @@ import type { ReactNode } from 'react';
 
 const h = vi.hoisted(() => ({ rpc: vi.fn() }));
 vi.mock('@/hooks/useCurrentUser', () => ({
-  useCurrentUser: () => ({ user: { id: 'u-1', tenant_id: 't-1', full_name: 'Dana Levi' }, isLoading: false, isProfileChecked: true }),
+  useCurrentUser: () => ({ user: { id: 'u-1', tenant_id: 't-1', full_name: 'Dana Thornby' }, isLoading: false, isProfileChecked: true }),
 }));
 vi.mock('@/hooks/useTenant', () => {
   const tenant = { id: 't-1', name: 'Creative Ballet', subdomain: 'creativeballet' };
@@ -50,11 +50,11 @@ import { LegalSettingsForm } from '@/features/settings/components/LegalSettingsF
 import type { Language } from '@shared/i18n/languages';
 
 const BASE: Record<string, string> = {
-  legal_name: 'Dana Levi',
+  legal_name: 'Dana Thornby',
   business_status: 'not_registered',
   address: '1 Herzl St, Tel Aviv',
   phone: '050-1234567',
-  privacy_contact_name: 'Dana Levi',
+  privacy_contact_name: 'Dana Thornby',
   privacy_contact_email: 'info@creativeballet.test',
   payment_providers: 'Grow',
   payment_methods: 'card',
@@ -132,7 +132,7 @@ describe('Publish for a studio that is not yet registered', () => {
 describe('the documents', () => {
   it('enrolment terms: "<studio>, run by <name>, ID <number>" (en + he), nothing missing', async () => {
     const en = await rendered('enrolment-terms', 'en', { ...BASE, personal_id: ID });
-    expect(en.markdown).toContain(`Creative Ballet, run by Dana Levi, ID ${ID}, 1 Herzl St`);
+    expect(en.markdown).toContain(`Creative Ballet, run by Dana Thornby, ID ${ID}, 1 Herzl St`);
     expect(en.missing).toEqual([]);
     const he = await rendered('enrolment-terms', 'he', { ...BASE, legal_name: 'דנה לוי', personal_id: ID });
     expect(he.markdown).toContain(`Creative Ballet, בניהול דנה לוי, ת"ז ${ID}`);
@@ -140,7 +140,7 @@ describe('the documents', () => {
 
   it('privacy policy: the studio and the person, not yet a registered business, with the ID', async () => {
     const en = await rendered('studio-privacy', 'en', { ...BASE, personal_id: ID });
-    expect(en.markdown).toContain(`**Creative Ballet, run by Dana Levi** (not yet a registered business; ID ${ID})`);
+    expect(en.markdown).toContain(`**Creative Ballet, run by Dana Thornby** (not yet a registered business; ID ${ID})`);
     const he = await rendered('studio-privacy', 'he', { ...BASE, legal_name: 'דנה לוי', personal_id: ID });
     expect(he.markdown).toContain(`(טרם נרשם/ה כעסק; ת"ז ${ID})`);
   });
@@ -152,7 +152,7 @@ describe('the documents', () => {
       passport_number: 'X1234567',
       passport_country: 'France',
     });
-    expect(en.markdown).toContain('Creative Ballet, run by Dana Levi, passport X1234567, France,');
+    expect(en.markdown).toContain('Creative Ballet, run by Dana Thornby, passport X1234567, France,');
   });
 
   it('without an ID the draft marks it to be completed (never prints an empty identity)', async () => {
@@ -173,7 +173,7 @@ describe('the documents', () => {
       profile: { ...BASE, personal_id: ID },
       vertical: 'photographer',
     });
-    expect(text).toContain(`Provider: Dana Levi, individual, not yet a registered business; ID ${ID}`);
+    expect(text).toContain(`Provider: Dana Thornby, individual, not yet a registered business; ID ${ID}`);
   });
 });
 

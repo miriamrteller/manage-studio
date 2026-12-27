@@ -53,14 +53,14 @@ describe('3: student billing account', () => {
     status: 'active',
     created_at: '2026-11-01T10:00:00Z',
     updated_at: '2026-11-01T10:00:00Z',
-    payer: { name: 'Dana Levi', email: 'dana@example.com' },
+    payer: { name: 'Dana Thornby', email: 'dana@example.com' },
   };
 
   it('parses a real billing_accounts row (no account_holder_name / payment_method columns)', () => {
     expect(parseStudentBillingAccount(realRow)).toEqual({
       id: realRow.id,
       status: 'active',
-      holderName: 'Dana Levi',
+      holderName: 'Dana Thornby',
       holderEmail: 'dana@example.com',
       businessName: null,
     });
@@ -68,8 +68,8 @@ describe('3: student billing account', () => {
 
   it('falls back to the business name and tolerates a missing payer', () => {
     expect(
-      parseStudentBillingAccount({ ...realRow, payer: null, business_name: 'Levi Ltd' }),
-    ).toMatchObject({ holderName: 'Levi Ltd', holderEmail: null });
+      parseStudentBillingAccount({ ...realRow, payer: null, business_name: 'Thornby Ltd' }),
+    ).toMatchObject({ holderName: 'Thornby Ltd', holderEmail: null });
   });
 
   it('returns null for a row that is not a billing account', () => {

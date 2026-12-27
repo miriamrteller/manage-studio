@@ -1,5 +1,8 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
 import {
+  CLIENT_FLOW_FUNCTIONS,
   buildEvent,
   parseDsn,
   parseStack,
@@ -129,5 +132,43 @@ describe('reporting', () => {
     const h = withMonitoring('fn', () => new Response('x', { status: 503 }), fetchImpl);
     expect((await h(new Request('https://x'))).status).toBe(503);
     expect(fetchImpl).not.toHaveBeenCalled();
+  });
+});
+
+describe('refusals on the client sign, book and pay functions (bug: parent could not sign, 23 Dec 2026)', () => {
+  afterEach(() => {
+    delete process.env.SENTRY_DSN;
+    vi.restoreAllMocks();
+  });
+
+  it('reports a 400 from accept-waiver with the code and field names, never the values', async () => {
+    process.env.SENTRY_DSN = DSN;
+    const fetchImpl = vi.fn().mockResolvedValue(new Response('{}'));
+    const h = withMonitoring('accept-waiver', () => new Response(
+      JSON.stringify({ error: 'signer_details_invalid', fields: { 'child.full_name': 'child_name_required' }, id_number: '123456782' }),
+      { status: 400 },
+    ), fetchImpl);
+    const res = await h(new Request('https://x', { method: 'POST' }));
+    expect(res.status).toBe(400);
+    expect(await res.json()).toMatchObject({ error: 'signer_details_invalid' });
+    expect(fetchImpl).toHaveBeenCalledTimes(1);
+    const event = JSON.parse((fetchImpl.mock.calls[0][1].body as string).split('\n')[2]);
+    expect(event.tags).toMatchObject({ kind: 'client_refused', code: 'signer_details_invalid', fields: 'child.full_name' });
+    expect(JSON.stringify(event)).not.toContain('123456782');
+  });
+
+  it('expired links (401) and other functions are not reported', async () => {
+    process.env.SENTRY_DSN = DSN;
+    const fetchImpl = vi.fn().mockResolvedValue(new Response('{}'));
+    await withMonitoring('accept-waiver', () => new Response('{}', { status: 401 }), fetchImpl)(new Request('https://x'));
+    await withMonitoring('fn', () => new Response('{"error":"x"}', { status: 400 }), fetchImpl)(new Request('https://x'));
+    expect(fetchImpl).not.toHaveBeenCalled();
+  });
+
+  it('every listed function exists and is wrapped under its own name', () => {
+    for (const fn of CLIENT_FLOW_FUNCTIONS) {
+      const src = readFileSync(resolve(__dirname, `../../../../supabase/functions/${fn}/index.ts`), 'utf8');
+      expect(src, fn).toContain(`withMonitoring("${fn}"`);
+    }
   });
 });

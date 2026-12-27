@@ -114,7 +114,7 @@ describe('/pay/:token after paying', () => {
   it('signed-in client → "Back to my bookings" opens the portal', async () => {
     auth.user = CLIENT;
     renderPay();
-    expect(await screen.findByText(/this payment was received/i)).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { name: 'Payment successful' })).toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: 'Back to my bookings' }));
     expect(await screen.findByText('PORTAL PAGE')).toBeInTheDocument();
   });

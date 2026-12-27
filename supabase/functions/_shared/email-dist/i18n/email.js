@@ -5,31 +5,10 @@
  * Non-async (synchronous) for use in Supabase Edge Functions
  * Adheres to SPEC.md 1.9.1: No hard-coded UI strings
  */
-import enTemplates from './email-templates-en.json' with { type: 'json' };
-import heTemplates from './email-templates-he.json' with { type: 'json' };
-import enFormDocuments from './email-form-documents-en.json' with { type: 'json' };
-import heFormDocuments from './email-form-documents-he.json' with { type: 'json' };
-import enPhotographer from './email-templates-photographer-en.json' with { type: 'json' };
-import hePhotographer from './email-templates-photographer-he.json' with { type: 'json' };
 import { z } from 'zod';
-import { SUPPORTED_LANGUAGES, fallbackChain } from './languages.js';
+import { SUPPORTED_LANGUAGES } from './languages.js';
 import { formDocumentForStudio } from '../legal/signed-template.js';
-/**
- * Each language's email wording. A new language adds its three files here (the type makes
- * every language in the language list have them). A key it lacks shows in its fallback language.
- */
-const EMAIL_WORDING = {
-    en: { templates: enTemplates, formDocuments: enFormDocuments, photographer: enPhotographer },
-    he: { templates: heTemplates, formDocuments: heFormDocuments, photographer: hePhotographer },
-};
-/** One email's strings in a language: its fallback languages' strings first, then its own on top. */
-function wordingFor(language, pick) {
-    const layers = fallbackChain(language)
-        .reverse()
-        .map((code) => pick(EMAIL_WORDING[code]))
-        .filter((layer) => Boolean(layer));
-    return layers.length === 0 ? undefined : Object.assign({}, ...layers);
-}
+import { wordingFor } from './email-wording.js';
 /**
  * Supported template names
  * Aligns with actual email template files in packages/shared/src/email-templates/

@@ -10,6 +10,12 @@ import { NAMESPACES, type Bundle } from '@/i18n/bundles';
 
 const modules = import.meta.glob('../i18n/bundles.*.ts', { eager: true }) as Record<string, { bundles: Record<string, Bundle> }>;
 
+const copies = import.meta.glob('../../../../packages/shared/src/i18n/copy-*.json', { eager: true, import: 'default' }) as Record<string, Bundle>;
+
+function copyOf(language: Language): Bundle | undefined {
+  return copies[`../../../../packages/shared/src/i18n/copy-${language}.json`];
+}
+
 function bundlesOf(language: Language): Record<string, Bundle> | undefined {
   return modules[`../i18n/bundles.${language}.ts`]?.bundles;
 }
@@ -50,6 +56,16 @@ describe.each(SUPPORTED_LANGUAGES)('language %s', (language) => {
       countedKeys(bundle).flatMap(([key, forms]) =>
         needed.filter((form) => !forms.has(form)).map((form) => `${namespace}:${key}_${form}`),
       ),
+    );
+    expect(missing).toEqual([]);
+  });
+
+  it('has server wording (copy-<language>.json) with every plural form it needs', () => {
+    const copy = copyOf(language);
+    expect(copy).toBeTruthy();
+    const needed = pluralFormsOf(language);
+    const missing = countedKeys(copy ?? {}).flatMap(([key, forms]) =>
+      needed.filter((form) => !forms.has(form)).map((form) => `${key}_${form}`),
     );
     expect(missing).toEqual([]);
   });

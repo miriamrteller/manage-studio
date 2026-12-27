@@ -605,7 +605,7 @@ describe('iCount mock parity isolation (I4-T6, I4-T7, I4-T8)', () => {
     const createSpy = vi.spyOn(provider, 'createCharge');
     const chargeSpy = vi.spyOn(provider, 'chargeWithToken');
 
-    await provider.createCharge({
+    await provider.createCharge({ lineItem: { name: 'Ballet' },
       amountMinor: 35000,
       currency: 'ILS',
       idempotencyKey: 'enrol-1',

@@ -272,6 +272,7 @@ describe('WaiverStep — the form\'s language', () => {
 
   const step = (language: 'he' | 'en' | null) => (
     <WaiverStep
+      isMinorStudent={false}
       personId={PERSON_ID}
       template={{ ...TEMPLATE, language }}
       offeringId={OFFERING_ID}

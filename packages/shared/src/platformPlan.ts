@@ -1,0 +1,408 @@
+/**
+ * OpalSwift's own plan for studios (owner, 23 Dec 2026): the one place for its prices, trial and
+ * set-up fee. The website and the platform terms state the same numbers (apps/marketing,
+ * docs/legal/01-platform-terms §3); change them together.
+ *
+ * - Monthly: ₪229 a month, billed every month.
+ * - Yearly: ₪199 a month, billed as ₪2,388 once a year (saves ₪360).
+ * - Set-up: ₪390 once, optional on either plan (owner, 23 Dec 2026: no longer free with yearly).
+ * - New self-serve studios get 14 days free, no card needed.
+ */
+
+import { studioDate as studioDayOf } from './studioTime.js';
+
+/** The studio that runs OpalSwift: its Takbull account takes the plan payments (owner, 23 Dec 2026). */
+export const PLATFORM_HQ_SUBDOMAIN = 'hq';
+
+/**
+ * Trial studios show as leads in HQ (25 Dec 2026), hidden until switched on: false keeps every
+ * new trial studio out of HQ's leads, except a sign-up on the private test list
+ * (SELF_SERVE_PRIVATE_EMAILS), so the platform owner can see it working first. Turn on with
+ * public sign-up. The leads are sent nothing (supabase/functions/_shared/platform-hq-leads.ts).
+ */
+export const TRIAL_LEADS_IN_HQ = true;
+
+/**
+ * Public self-serve sign-up on app.opalswift.com is open (opening release, coordinator 26 Dec
+ * 2026: switched on in code, so no dashboard step is needed). The old settings
+ * (SELF_SERVE_SIGNUP_ENABLED on provision-studio, VITE_ENABLE_SELF_SERVE_SIGNUP on the web app)
+ * still open it on their own, for dev; this opens it everywhere.
+ */
+export const SELF_SERVE_SIGNUP_OPEN = true;
+
+export type PlanInterval = 'month' | 'year';
+
+export const PLAN_INTERVALS: readonly PlanInterval[] = ['year', 'month'];
+
+/** What one payment of each plan costs, in agorot. */
+export const PLAN_PRICE_AGOROT: Readonly<Record<PlanInterval, number>> = { month: 22_900, year: 238_800 };
+
+/** The yearly plan's price per month, shown with its yearly total (never on its own). */
+export const PLAN_YEARLY_PER_MONTH_AGOROT = PLAN_PRICE_AGOROT.year / 12;
+
+/** What the yearly plan saves over twelve monthly payments. */
+export const PLAN_YEARLY_SAVING_AGOROT = PLAN_PRICE_AGOROT.month * 12 - PLAN_PRICE_AGOROT.year;
+
+/** The optional set-up: a 1-hour session, data moved in, 30 days of email support. */
+export const SETUP_FEE_AGOROT = 39_000;
+
+/**
+ * Whether set-up and help with a part are on sale (owner, 23 Dec 2026: "the offer is only as an
+ * email, not on the site"). Off: no studio can buy them with its plan or later, and the website,
+ * terms and plan page don't mention them. Only the private set-up offer email (first
+ * SETUP_OFFER_PLACES paying studios, one a week) sells a session. The prices stay, so the code
+ * that sells them still works if this is turned on.
+ */
+export const SETUP_FOR_SALE = false;
+
+/**
+ * Help with one part (owner, 23 Dec 2026): a 30-minute video session on one part of getting
+ * started, for PLATFORM_HELP_PART_AGOROT a part, instead of the full set-up. Paid with the plan
+ * payment, or later on the saved card. Each part is bought once; full set-up covers them all.
+ */
+export const PLATFORM_HELP_PART_AGOROT = 14_900;
+export type HelpPart = 'cards' | 'data' | 'offer';
+export const HELP_PARTS: readonly HelpPart[] = ['cards', 'data', 'offer'];
+
+/** The valid, distinct parts in a fixed order (anything else is dropped). */
+export function parseHelpParts(value: unknown): HelpPart[] {
+  if (!Array.isArray(value)) return [];
+  return HELP_PARTS.filter((p) => value.includes(p));
+}
+
+/**
+ * The most a studio ever pays for help in total (owner, 23 Dec 2026): the full set-up price.
+ * Parts cost PLATFORM_HELP_PART_AGOROT each until the total would pass this, so the third part
+ * costs only what is left (₪149, ₪149, ₪92), and set-up bought after some parts costs only the
+ * rest. All three parts include everything the full set-up does.
+ */
+export const HELP_TOTAL_CAP_AGOROT = SETUP_FEE_AGOROT;
+
+/**
+ * What the next help charge is, given what the studio has already paid for help
+ * (`paidForHelpAgorot`, real money only: the server reads it with studio_help_paid_agorot).
+ * The part price each, never past HELP_TOTAL_CAP_AGOROT in total; ₪1 a part while prices are
+ * not live.
+ */
+export function helpPartsChargeAgorot(
+  parts: readonly HelpPart[],
+  opts: { live?: boolean; paidForHelpAgorot?: number } = {},
+): number {
+  const count = parseHelpParts(parts).length;
+  if (!(opts.live ?? PLATFORM_PRICES_LIVE)) return count * PLATFORM_TEST_AMOUNT_AGOROT;
+  const left = Math.max(0, HELP_TOTAL_CAP_AGOROT - Math.max(0, opts.paidForHelpAgorot ?? 0));
+  return Math.min(count * PLATFORM_HELP_PART_AGOROT, left);
+}
+
+/** All three parts: the studio has everything the full set-up includes. */
+export function helpPartsMakeFullSetup(parts: readonly HelpPart[]): boolean {
+  return parseHelpParts(parts).length === HELP_PARTS.length;
+}
+
+/** From two parts on, full set-up is suggested (it costs no more than the rest of the parts). */
+export function helpPartsSuggestFullSetup(parts: readonly HelpPart[]): boolean {
+  return parseHelpParts(parts).length >= 2;
+}
+
+/**
+ * The set-up offer (owner, 23 Dec 2026): the first SETUP_OFFER_PLACES studios whose first real
+ * plan payment goes through are emailed an offer of set-up for SETUP_OFFER_PRICE_AGOROT, open
+ * for SETUP_OFFER_DAYS. A declined or expired place passes to the next paying studio. Never
+ * mentioned on the website, the terms or the payment page. The studio picks what the price buys
+ * (owner, 23 Dec 2026): the full set-up, or help with one part.
+ */
+export const SETUP_OFFER_PRICE_AGOROT = 9_900;
+export const SETUP_OFFER_PLACES = 3;
+export const SETUP_OFFER_DAYS = 7;
+/**
+ * One session a week (owner, 23 Dec 2026): a new offer goes out only when no other offer is
+ * waiting for an answer and none was paid for in the last SETUP_OFFER_GAP_DAYS days.
+ */
+export const SETUP_OFFER_GAP_DAYS = 7;
+
+/** What a studio that already paid the full set-up fee gets back when it takes an offer place. */
+export const SETUP_OFFER_REFUND_AGOROT = SETUP_FEE_AGOROT - SETUP_OFFER_PRICE_AGOROT;
+
+/** A yearly plan's renewal reminder goes this many days before the payment (platform terms §3). */
+export const YEARLY_RENEWAL_REMINDER_DAYS = 14;
+
+/** What a studio that already paid for help with a part gets back: one part at the offer price. */
+export const SETUP_OFFER_PART_REFUND_AGOROT = PLATFORM_HELP_PART_AGOROT - SETUP_OFFER_PRICE_AGOROT;
+
+/** What the offer price buys: the full set-up, or help with one part. */
+export type SetupOfferChoice = 'full' | HelpPart;
+
+/** A valid choice, or null. */
+export function parseSetupOfferChoice(value: unknown): SetupOfferChoice | null {
+  if (value === 'full') return 'full';
+  return typeof value === 'string' && (HELP_PARTS as readonly string[]).includes(value) ? (value as HelpPart) : null;
+}
+
+/** A new self-serve studio's free trial. */
+export const PLATFORM_TRIAL_DAYS = 14;
+
+/**
+ * After a trial ends without a plan, the studio's pages still take bookings for this long
+ * (owner, 26 Dec 2026: 5 days, was 14). Every text says the date, never the number of days;
+ * trial-grace-one-number.test.ts checks that.
+ */
+export const TRIAL_GRACE_DAYS = 5;
+
+/**
+ * False until OpalSwift's billing launches (with the price on the website): until then every
+ * charge is the ₪1 test amount, which the Takbull sandbox allows. Flip it in the launch change.
+ */
+export const PLATFORM_PRICES_LIVE = true;
+
+/** The test amount charged while prices are not live (and for a studio with no price set). */
+export const PLATFORM_TEST_AMOUNT_AGOROT = 100;
+
+/** How many months one payment of the plan pays for. */
+/** A real payment (not a ₪1 test): prices are live and it is more than the test amount. */
+export function isLivePrice(amountAgorot: number, opts: { live?: boolean } = {}): boolean {
+  return (opts.live ?? PLATFORM_PRICES_LIVE) && amountAgorot > PLATFORM_TEST_AMOUNT_AGOROT;
+}
+
+/**
+ * What set-up bought on its own (after the plan payment) charges: the fee less what the studio
+ * already paid for help parts, or ₪1 while not live.
+ */
+export function setupChargeAgorot(opts: { live?: boolean; paidForHelpAgorot?: number } = {}): number {
+  if (!(opts.live ?? PLATFORM_PRICES_LIVE)) return PLATFORM_TEST_AMOUNT_AGOROT;
+  return Math.max(0, SETUP_FEE_AGOROT - Math.max(0, opts.paidForHelpAgorot ?? 0));
+}
+
+/** What the set-up offer charges: its price, or ₪1 while prices are not live. */
+export function setupOfferChargeAgorot(opts: { live?: boolean } = {}): number {
+  return (opts.live ?? PLATFORM_PRICES_LIVE) ? SETUP_OFFER_PRICE_AGOROT : PLATFORM_TEST_AMOUNT_AGOROT;
+}
+
+export function planMonths(interval: PlanInterval): number {
+  return interval === 'year' ? 12 : 1;
+}
+
+/** Whether the set-up fee is charged: only when the studio ticks it, on either plan. */
+export function setupCharged(_interval: PlanInterval, withSetup: boolean): boolean {
+  return withSetup;
+}
+
+/** Whether the studio gets the set-up session: when it paid for it. */
+export function setupIncluded(_interval: PlanInterval, withSetup: boolean): boolean {
+  return withSetup;
+}
+
+/**
+ * The plan's own price for one payment (no set-up), in agorot. `overrideAgorot` is a price the
+ * platform owner set for one studio; otherwise the plan price, or ₪1 while prices are not live.
+ */
+/**
+ * Whether the OpalSwift plan (plan page, trial banner, trial end) may show on the live site:
+ * once prices are live, or for a studio the platform owner switched the plan test on for.
+ */
+export function platformPlanOpen(planTest: boolean, live: boolean = PLATFORM_PRICES_LIVE): boolean {
+  return live || planTest;
+}
+
+export function planPaymentAgorot(
+  interval: PlanInterval,
+  opts: { live?: boolean; overrideAgorot?: number | null } = {},
+): number {
+  if (opts.overrideAgorot != null && opts.overrideAgorot > 0) return opts.overrideAgorot;
+  return (opts.live ?? PLATFORM_PRICES_LIVE) ? PLAN_PRICE_AGOROT[interval] : PLATFORM_TEST_AMOUNT_AGOROT;
+}
+
+/** The first payment: the plan's price plus the set-up fee, or the help parts, when chosen. */
+export function firstPaymentAgorot(
+  interval: PlanInterval,
+  withSetup: boolean,
+  opts: { live?: boolean; overrideAgorot?: number | null; helpParts?: readonly HelpPart[] } = {},
+): number {
+  const live = opts.live ?? PLATFORM_PRICES_LIVE;
+  const setup = setupCharged(interval, withSetup) ? (live ? SETUP_FEE_AGOROT : PLATFORM_TEST_AMOUNT_AGOROT) : 0;
+  const help = withSetup ? 0 : helpPartsChargeAgorot(opts.helpParts ?? [], { live });
+  return planPaymentAgorot(interval, opts) + setup + help;
+}
+
+function parseDay(day: string): [number, number, number] {
+  const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(day);
+  if (!m) throw new Error(`not a day: ${day}`);
+  return [Number(m[1]), Number(m[2]), Number(m[3])];
+}
+
+function isoDay(y: number, m: number, d: number): string {
+  return `${y}-${String(m).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+}
+
+/** "YYYY-MM-DD" plus whole months, kept on the same day of the month (31 Jan + 1 → 28/29 Feb). */
+export function addMonthsToDay(day: string, months: number): string {
+  const [y, m, d] = parseDay(day);
+  const index = y * 12 + (m - 1) + months;
+  const year = Math.floor(index / 12);
+  const month = (index % 12) + 1;
+  const last = new Date(Date.UTC(year, month, 0)).getUTCDate();
+  return isoDay(year, month, Math.min(d, last));
+}
+
+/** "YYYY-MM-DD" plus days. */
+export function addDaysToDay(day: string, days: number): string {
+  const [y, m, d] = parseDay(day);
+  const date = new Date(Date.UTC(y, m - 1, d + days));
+  return isoDay(date.getUTCFullYear(), date.getUTCMonth() + 1, date.getUTCDate());
+}
+
+/** The first day of that day's month: the label of the period a payment is for. */
+export function monthOfDay(day: string): string {
+  const [y, m] = parseDay(day);
+  return isoDay(y, m, 1);
+}
+
+/**
+ * When a plan bought today starts: today, or the day the free trial ends if that is later, so no
+ * free day is lost. Days are Israel calendar days ("YYYY-MM-DD").
+ */
+export function planStartDay(today: string, trialEndDay: string | null): string {
+  return trialEndDay && trialEndDay > today ? trialEndDay : today;
+}
+
+/** The next payment after a paid period that started on `startDay`. */
+export function nextPaymentDay(startDay: string, interval: PlanInterval): string {
+  return addMonthsToDay(startDay, planMonths(interval));
+}
+
+/** Whole days left in a trial ending at `trialEndsAt` (0 once it has ended). */
+export function trialDaysLeft(trialEndsAt: string | Date, now: Date = new Date()): number {
+  const end = typeof trialEndsAt === 'string' ? Date.parse(trialEndsAt) : trialEndsAt.getTime();
+  return Math.max(0, Math.ceil((end - now.getTime()) / 86_400_000));
+}
+
+/**
+ * Where a studio stands with its free trial (owner, 23 Dec 2026, "Ask admins for a plan"):
+ * - "open": no trial end date (studios OpalSwift set up), or a plan is paid for.
+ * - "trial": the free trial is running.
+ * - "ended": the trial ended with no plan. Admin pages show only Choose a plan and Download
+ *   your data; client pages still take bookings until `bookingsCloseAt`.
+ * - "bookings_closed": as "ended", and client pages take no new bookings. Links to pay money
+ *   already owed always keep working.
+ */
+export type TrialAccess = 'open' | 'trial' | 'ended' | 'bookings_closed';
+
+export function trialAccess(
+  s: { trialEndsAt: string | null; bookingsCloseAt?: string | null; hasPlan: boolean },
+  now: Date = new Date(),
+): TrialAccess {
+  if (!s.trialEndsAt || s.hasPlan) return 'open';
+  const t = now.getTime();
+  if (Date.parse(s.trialEndsAt) > t) return 'trial';
+  const close = s.bookingsCloseAt ? Date.parse(s.bookingsCloseAt) : Date.parse(s.trialEndsAt) + TRIAL_GRACE_DAYS * 86_400_000;
+  return close > t ? 'ended' : 'bookings_closed';
+}
+
+/** When new bookings pause for a trial that ends at `trialEndsAt` with no plan. */
+export function bookingsCloseAfterTrial(trialEndsAt: string): string {
+  return new Date(Date.parse(trialEndsAt) + TRIAL_GRACE_DAYS * 86_400_000).toISOString();
+}
+
+// ── Joining price (owner, 26 Dec 2026) ───────────────────────────────────────────────────────
+
+/**
+ * The joining price: a lower monthly price for studios that join early, kept for
+ * JOINING_PRICE_MONTHS from the first payment, then the normal monthly price (with an email
+ * JOINING_PRICE_REMINDER_DAYS before). The price is set by the Israel day the studio starts its
+ * free trial; a studio that cancels and comes back gets the price of the day it comes back.
+ * Monthly only: no yearly plan while a joining price runs. Each row runs to the end of its
+ * `lastDay` (Israel time); the next row starts at midnight. After the last row, the normal price.
+ * The website card (apps/marketing/public/joining-price.js) and the terms read the same rows.
+ */
+export interface JoiningPriceStep {
+  /** The last Israel day this price is given (yyyy-mm-dd). */
+  lastDay: string;
+  /** The monthly price, in agorot. */
+  monthlyAgorot: number;
+}
+
+export const JOINING_PRICES: readonly JoiningPriceStep[] = [
+  { lastDay: '2027-01-31', monthlyAgorot: 9_900 },
+  { lastDay: '2027-02-28', monthlyAgorot: 14_900 },
+  { lastDay: '2027-03-31', monthlyAgorot: 18_900 },
+];
+
+export const JOINING_PRICE_MONTHS = 12;
+
+/** The email that the joining price ends goes this many days before (same as the yearly reminder). */
+export const JOINING_PRICE_REMINDER_DAYS = YEARLY_RENEWAL_REMINDER_DAYS;
+
+/** The joining price on an Israel day (yyyy-mm-dd), or null once the last one has ended. */
+export function joiningPriceOn(
+  day: string,
+  steps: readonly JoiningPriceStep[] = JOINING_PRICES,
+): JoiningPriceStep | null {
+  return steps.find((s) => day <= s.lastDay) ?? null;
+}
+
+/** The day after a step's last day: when the price goes up. */
+export function joiningPriceRisesOn(step: JoiningPriceStep): string {
+  return addDaysToDay(step.lastDay, 1);
+}
+
+/**
+ * The Israel day that sets a studio's joining price: the day its free trial started, for its first
+ * plan; the day it pays, for a studio coming back after a plan it had before.
+ */
+export function joiningPriceDay(s: { today: string; trialEndsAt: string | null; hadPlanBefore: boolean }): string {
+  if (s.hadPlanBefore || !s.trialEndsAt) return s.today;
+  const trialEnd = new Date(Date.parse(s.trialEndsAt));
+  const start = new Date(trialEnd.getTime() - PLATFORM_TRIAL_DAYS * 86_400_000);
+  const startDay = studioDayOf(start);
+  return startDay < s.today ? startDay : s.today;
+}
+
+/** The first payment day of a joining price plus JOINING_PRICE_MONTHS: the first normal payment. */
+export function joiningPriceEndsOn(firstPeriodStart: string): string {
+  return addMonthsToDay(firstPeriodStart, JOINING_PRICE_MONTHS);
+}
+
+/**
+ * What a studio's saved plan charges on `chargeDay`: the interval and the price set for that
+ * studio. A joining price runs until `joiningPriceUntil` and is monthly only; from that day the
+ * normal price (`joiningEnded` asks the caller to clear it on the subscription).
+ */
+export function savedPlanCharge(
+  sub: {
+    billingInterval: PlanInterval | null;
+    pendingInterval?: PlanInterval | null;
+    monthlyAmountAgorot: number | null;
+    joiningPriceUntil?: string | null;
+  },
+  chargeDay: string,
+): { interval: PlanInterval; overrideAgorot: number | null; joiningEnded: boolean } {
+  const override = Number(sub.monthlyAmountAgorot) > 0 ? Number(sub.monthlyAmountAgorot) : null;
+  const chosen: PlanInterval = (sub.pendingInterval ?? sub.billingInterval) === 'year' ? 'year' : 'month';
+  if (!sub.joiningPriceUntil) return { interval: chosen, overrideAgorot: override, joiningEnded: false };
+  if (chargeDay >= sub.joiningPriceUntil) return { interval: chosen, overrideAgorot: null, joiningEnded: true };
+  return { interval: 'month', overrideAgorot: override, joiningEnded: false };
+}
+
+/**
+ * The joining price a studio pays if it chooses a plan today, or null (prices not live yet, a
+ * price the platform owner set for this studio, or no joining price left). The plan page and the
+ * "Pay" handler both use this, so they always show and charge the same amount.
+ */
+export function studioJoiningPrice(
+  s: {
+    today: string;
+    trialEndsAt: string | null;
+    hadPlanBefore: boolean;
+    monthlyAmountAgorot: number | null;
+    joiningPriceUntil: string | null;
+  },
+  opts: { live?: boolean; steps?: readonly JoiningPriceStep[] } = {},
+): JoiningPriceStep | null {
+  if (!(opts.live ?? PLATFORM_PRICES_LIVE)) return null;
+  if (!s.joiningPriceUntil && Number(s.monthlyAmountAgorot) > 0) return null;
+  return joiningPriceOn(joiningPriceDay(s), opts.steps);
+}
+
+/** A joining price still running on `today` (yyyy-mm-dd): monthly only until it ends. */
+export function joiningPriceRuns(joiningPriceUntil: string | null | undefined, today: string): boolean {
+  return !!joiningPriceUntil && today < joiningPriceUntil;
+}

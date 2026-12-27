@@ -1,4 +1,5 @@
 import { supabase } from '@/lib/supabase';
+import { preparePaymentScreenshot } from '@/lib/paymentScreenshot';
 import { PROOF_MAX_BYTES, isProofImageType } from '@shared/paymentMethods';
 import type { PayDirectMethod, PayDirectWay } from '@shared/paymentMethods';
 
@@ -59,6 +60,10 @@ export interface ClientPaymentProof {
   updated_at: string;
   payment_request_id: string | null;
   engagement_id: string | null;
+  /** upload: sent on the payment page. email: attached to a reply to a payment email. */
+  proof_source: 'upload' | 'email';
+  /** The emailed screenshot came from an address that isn't the client's (or parent's). */
+  proof_from_other_address: boolean;
   /** Filled in by listProofs. */
   client_name: string | null;
   /** The enrolment's status (enrolments only): 'pending_payment' until the studio confirms. */
@@ -66,6 +71,17 @@ export interface ClientPaymentProof {
   what: string | null;
   amount_minor: number | null;
   currency: string | null;
+  image_url: string | null;
+}
+
+/** A screenshot forwarded to the studio's payments address, not yet on a payment. */
+export interface ScreenshotToMatch {
+  id: string;
+  proof_path: string;
+  from_email: string | null;
+  subject: string | null;
+  excerpt: string | null;
+  received_at: string;
   image_url: string | null;
 }
 
@@ -123,7 +139,8 @@ export const PayDirectService = {
     if (error) throw new PayDirectError(await errorCode(error));
   },
 
-  async sendProof(target: PayDirectTarget, file: File, method?: PayDirectMethod): Promise<void> {
+  async sendProof(target: PayDirectTarget, picked: File, method?: PayDirectMethod): Promise<void> {
+    const file = await preparePaymentScreenshot(picked);
     if (!isProofImageType(file.type)) throw new PayDirectError('proof_not_image');
     if (file.size > PROOF_MAX_BYTES) throw new PayDirectError('proof_too_big');
     const image = await fileToBase64(file);
@@ -137,7 +154,7 @@ export const PayDirectService = {
   async listProofs(limit = 100): Promise<ClientPaymentProof[]> {
     const { data, error } = await supabase
       .from('client_payment_proofs')
-      .select('id, pay_method, proof_path, proof_sent_at, updated_at, payment_request_id, engagement_id')
+      .select('id, pay_method, proof_path, proof_sent_at, updated_at, payment_request_id, engagement_id, proof_source, proof_from_other_address')
       .order('updated_at', { ascending: false })
       .limit(limit);
     if (error) throw error;
@@ -183,6 +200,43 @@ export const PayDirectService = {
         image_url: r.proof_path ? urlByPath.get(r.proof_path) ?? null : null,
       };
     });
+  },
+
+  /**
+   * Screenshots forwarded to the studio's payments address, waiting for the studio to pick
+   * whose payment each is (owner, 24 Dec 2026). Newest first, with a picture link.
+   */
+  async listToMatch(): Promise<ScreenshotToMatch[]> {
+    const { data, error } = await supabase
+      .from('payment_screenshots_to_match')
+      .select('id, proof_path, from_email, subject, excerpt, received_at')
+      .order('received_at', { ascending: false })
+      .limit(50);
+    if (error) throw error;
+    const rows = (data ?? []) as Omit<ScreenshotToMatch, 'image_url'>[];
+    const paths = rows.map((r) => r.proof_path);
+    const { data: signed } = paths.length
+      ? await supabase.storage.from('payment-proofs').createSignedUrls(paths, 60 * 60)
+      : { data: [] };
+    const urlByPath = new Map((signed ?? []).map((s) => [s.path ?? '', s.signedUrl ?? null]));
+    return rows.map((r) => ({ ...r, image_url: urlByPath.get(r.proof_path) ?? null }));
+  },
+
+  /** Puts a waiting screenshot on the payment the studio picked. Never marks it paid. */
+  async matchScreenshot(id: string, payment: { requestId: string | null; engagementId: string }): Promise<void> {
+    const { error } = await supabase.rpc('match_payment_screenshot', {
+      p_id: id,
+      p_payment_request_id: payment.requestId ?? undefined,
+      p_engagement_id: payment.requestId ? undefined : payment.engagementId,
+    });
+    if (error) throw error;
+  },
+
+  /** Not a payment screenshot: the picture is deleted and the row goes. */
+  async dismissScreenshot(row: Pick<ScreenshotToMatch, 'id' | 'proof_path'>): Promise<void> {
+    await supabase.storage.from('payment-proofs').remove([row.proof_path]);
+    const { error } = await supabase.rpc('dismiss_payment_screenshot', { p_id: row.id });
+    if (error) throw error;
   },
 
   /**

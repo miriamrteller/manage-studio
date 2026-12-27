@@ -46,7 +46,7 @@ function canActFor(ctx: DemoContext, personId: string): boolean {
 }
 
 /** _shared/ensure-billing-account.ts: the account holder's (or the person's own) active billing account. */
-function ensureBillingAccount(ctx: DemoContext, studentId: string): string {
+export function ensureBillingAccount(ctx: DemoContext, studentId: string): string {
   const student = rows(ctx, 'people').find((p) => p.id === studentId);
   const holder = student?.account_id
     ? rows(ctx, 'account_members').find((m) => m.account_id === student.account_id && m.role === 'account_holder')
@@ -152,28 +152,40 @@ function completionContext(ctx: DemoContext, engagementId: string): Row {
     currency: currencyOf(offering.currency, tenant?.currency),
     billingMode: offering.billing_mode ?? null,
     billingInterval: offering.billing_interval ?? null,
-    appointment: null,
+    // enrolment-completion-context.ts: a booked appointment shows its time on the pay page.
+    appointment:
+      eng.booked_starts_at && eng.booked_ends_at
+        ? {
+            startsAt: eng.booked_starts_at,
+            endsAt: eng.booked_ends_at,
+            serviceName: offering.name,
+            location: offering.location ?? null,
+            schoolName: tenant?.name ?? null,
+          }
+        : null,
   };
 }
 
-/** _shared/create-checkout-charge.ts for a studio that takes payment in person. */
-function offlineCharge(ctx: DemoContext, engagementId: string): Row {
+/**
+ * _shared/create-checkout-charge.ts, with a pretend card in place of the payment provider
+ * (owner, 27 Dec 2026: the visitor pays in the example). The app's own test card page
+ * (paymentProvider 'mock') takes it, and confirm-mock-payment below marks it paid.
+ * Nothing leaves the browser.
+ */
+function demoCardCharge(ctx: DemoContext, engagementId: string): Row {
   const eng = rows(ctx, 'engagements').find((e) => e.id === engagementId);
   const offering = rows(ctx, 'offerings').find((o) => o.id === eng?.offering_id);
-  const tenant = rows(ctx, 'tenants')[0];
-  if (tenant?.payment_provider !== 'offline') {
-    throw new DemoRpcError('The demo studio only takes payment at the studio');
-  }
   return {
     clientSecret: null,
     paymentIntentId: null,
     publishableKey: null,
     amountMinor: Number(offering?.price_minor ?? 0),
     currency: currencyOf(offering?.currency),
-    paymentProvider: 'offline',
-    offlineInstructions: (tenant?.offline_payment_instructions as string | null | undefined) ?? null,
+    paymentProvider: 'mock',
+    offlineInstructions: null,
     mockCompleted: false,
     mockPending: false,
+    mockPaymentRef: `demo_${engagementId}`,
     pageUrl: null,
     pendingWebhook: false,
     alreadyPaid: eng?.status === 'active',
@@ -206,17 +218,19 @@ export const danceFunctions: Record<string, FunctionHandler> = {
     const context = completionContext(ctx, engagementId);
     const reason = blockReason(String(context.status));
     if (body.phase === 'load' || reason) return { context, charge: null, ...(reason ? { blockReason: reason } : {}) };
-    return { context, charge: offlineCharge(ctx, engagementId) };
+    return { context, charge: demoCardCharge(ctx, engagementId) };
   },
 
   'create-checkout': (body, ctx) => {
     const engagementId = String(body.engagement_id ?? '');
     const eng = rows(ctx, 'engagements').find((e) => e.id === engagementId);
     if (!eng) throw new DemoRpcError('Engagement not found');
-    return offlineCharge(ctx, engagementId);
+    return demoCardCharge(ctx, engagementId);
   },
 
   'record-payment': recordPayment,
+
+  'confirm-mock-payment': confirmPretendCard,
 
   /** Emails the guardian a link to finish a pending_payment enrolment. */
   'send-admin-enrolment-link': (body, ctx) => {
@@ -344,6 +358,19 @@ function recordPayment(body: Row, ctx: DemoContext): Row {
   const eng = rows(ctx, 'engagements').find((e) => e.id === body.engagement_id);
   if (!eng) throw new DemoRpcError('Engagement not found');
   if (eng.status === 'active') return recordDemoMonthlyPayment(eng, method, body, ctx);
+  const payment = markPaid(ctx, eng, {
+    method, provider: 'manual', amountMinor: body.amount_minor as number | undefined,
+    description: (body.note as string | undefined) ?? `Manual ${method} payment`,
+  });
+  return { ok: true, paymentId: payment.id };
+}
+
+/** A pending_payment engagement becomes paid: the payment row, then the engagement (as the server does). */
+function markPaid(
+  ctx: DemoContext,
+  eng: Row,
+  opts: { method: string; provider: string; amountMinor?: number; description: string },
+): Row {
   if (eng.status !== 'pending_payment') throw new DemoRpcError('Engagement is not pending payment');
   eng.billing_account_id ??= ensureBillingAccount(ctx, String(eng.person_id));
   if (rows(ctx, 'payments').some((p) => p.engagement_id === eng.id && p.status === 'succeeded')) {
@@ -356,12 +383,12 @@ function recordPayment(body: Row, ctx: DemoContext): Row {
   const payment = {
     id: ctx.uuid(), tenant_id: TENANT_ID, account_id: person?.account_id ?? null, person_id: eng.person_id,
     offering_id: eng.offering_id, engagement_id: eng.id, billing_account_id: eng.billing_account_id,
-    charge_type: 'initial', provider: 'manual', provider_payment_ref: `manual_${String(eng.id)}_${Date.now()}`,
-    payment_method: method, pretax_amount_minor: 0, vat_rate: 0, vat_amount_minor: 0,
-    total_amount_minor: Number(body.amount_minor ?? offering.price_minor ?? 0), currency: currencyOf(offering.currency),
-    status: 'succeeded', paid_at: now, description: (body.note as string | undefined) ?? `Manual ${method} payment`,
-    created_by: ctx.user?.id ?? null, approved_by: ctx.user?.id ?? null, external_document_number: null,
-    invoice_url: null, created_at: now, updated_at: now,
+    charge_type: 'initial', provider: opts.provider, provider_payment_ref: `${opts.provider}_${String(eng.id)}_${Date.now()}`,
+    payment_method: opts.method, pretax_amount_minor: 0, vat_rate: 0, vat_amount_minor: 0,
+    total_amount_minor: Number(opts.amountMinor ?? offering.price_minor ?? 0), currency: currencyOf(offering.currency),
+    status: 'succeeded', paid_at: now, description: opts.description,
+    created_by: ctx.user?.id ?? null, approved_by: opts.provider === 'manual' ? (ctx.user?.id ?? null) : null,
+    external_document_number: null, invoice_url: null, created_at: now, updated_at: now,
   };
   rows(ctx, 'payments').push(payment);
   const signed = !offering.waiver_required || hasSignedWaiver(ctx, eng);
@@ -374,8 +401,23 @@ function recordPayment(body: Row, ctx: DemoContext): Row {
   // Demo only: the app refreshes just the student panel after a payment (reported
   // as an app gap), so the Students list and Finance would show old numbers.
   setTimeout(() => void queryClient.invalidateQueries(), 0);
-  return { ok: true, paymentId: payment.id };
+  return payment;
 }
+
+/** The pretend card (demoCardCharge) is paid: confirm-mock-payment, as the server's test provider answers it. */
+function confirmPretendCard(body: Row, ctx: DemoContext): Row {
+  const eng = rows(ctx, 'engagements').find((e) => e.id === body.engagement_id);
+  if (!eng || (!canActFor(ctx, String(eng.person_id)) && !body.enrolment_token)) throw new DemoRpcError('Engagement not found');
+  if (String(body.mock_card_number ?? '') === DECLINED_CARD) {
+    throw Object.assign(new DemoRpcError('Card declined'), { body: { code: 'MOCK_PAYMENT_DECLINED' } });
+  }
+  if (eng.status === 'active') return { confirmed: true };
+  markPaid(ctx, eng, { method: 'card', provider: 'mock', description: 'Card payment' });
+  return { confirmed: true };
+}
+
+/** The app's test card for a declined payment (EnrolmentCheckoutShells.tsx). */
+const DECLINED_CARD = '4580000000000000';
 
 export const danceRpcs: Record<string, RpcHandler> = {
   /** Saved cards on a billing account (payment_method_tokens). Pay-at-the-studio accounts have none. */

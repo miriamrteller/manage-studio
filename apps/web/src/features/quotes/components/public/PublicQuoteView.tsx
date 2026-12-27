@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react';
+import { LinkStoppedBox } from '@/components/shared/LinkStoppedBox';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
@@ -31,7 +32,7 @@ export function PublicQuoteView({ token }: { token: string }) {
 
   if (!tenant || isLoading) return <p role="status">{t('common.loading')}</p>;
   if (error instanceof Error) return <div className="alert-error" role="alert">{friendlyError(error, t)}</div>;
-  if (!quote) return <p>{t('pages.public_quote.not_found')}</p>;
+  if (!quote) return <LinkStoppedBox />;
   return (
     <QuoteBody quote={quote} token={token} tenantId={tenant.id} language={i18n.language}
       onSettled={() => queryClient.invalidateQueries({ queryKey })} />

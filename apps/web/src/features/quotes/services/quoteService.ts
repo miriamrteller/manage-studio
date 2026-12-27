@@ -162,7 +162,7 @@ export class QuoteService extends BaseService {
     fail(error);
     const settings: Record<AutomaticEmailKey, boolean> = {
       quote_sent: true, booking_confirmed: true, shoot_reminder: true, shoot_thank_you: true, gallery_ready: true,
-      review_request: true,
+      review_request: true, quote_nudge: true, appointment_reminder: true, most_paid_line: true,
     };
     for (const row of (data ?? []) as { email_key: AutomaticEmailKey; enabled: boolean }[]) {
       settings[row.email_key] = row.enabled;

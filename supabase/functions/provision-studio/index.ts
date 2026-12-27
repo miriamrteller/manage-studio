@@ -15,6 +15,8 @@ import { createServiceClient } from "../_shared/edge-runtime/supabase.ts";
 import { withMonitoring } from "../_shared/monitoring.ts";
 import { tenantBaseUrl } from "../_shared/tenant-url.ts";
 import { seedSignedTemplate, type SeedDeps, type SeedTenant } from "../_shared/signed-template-seed.ts";
+import { addTrialLead } from "../_shared/platform-hq-leads.ts";
+import { SELF_SERVE_SIGNUP_OPEN } from "../_shared/email-dist/platformPlan.js";
 import {
   exactIlikePattern,
   InviteOwnerSchema,
@@ -23,6 +25,7 @@ import {
   ProvisionStudioSchema,
   SELF_SERVE_REFUSAL_STATUS,
   selfServeStudio,
+  parsePrivateEmails,
   SelfServeStudioSchema,
   verifyTurnstile,
   type ProvisionStudioDeps,
@@ -93,6 +96,14 @@ function serviceDeps(service: ServiceClient): ProvisionStudioDeps {
         .eq("id", tenantId);
       if (error) throw new Error(error.message);
     },
+    addTrialLead: (lead) => addTrialLead(service, lead),
+    async startTrial(tenantId, trial) {
+      const { error } = await service
+        .from("tenants")
+        .update({ trial_ends_at: trial.endsAt, bookings_close_at: trial.bookingsCloseAt })
+        .eq("id", tenantId);
+      if (error) throw new Error(error.message);
+    },
     async applyProfile(tenantId, profile) {
       const { error } = await service
         .from("tenants")
@@ -160,9 +171,10 @@ function selfServeDeps(service: ServiceClient, req: Request): SelfServeDeps {
   const secret = Deno.env.get("TURNSTILE_SECRET_KEY")?.trim();
   const ip = req.headers.get("cf-connecting-ip") ?? req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ?? null;
   return {
-    enabled: Deno.env.get("SELF_SERVE_SIGNUP_ENABLED")?.trim() === "true",
+    enabled: SELF_SERVE_SIGNUP_OPEN || Deno.env.get("SELF_SERVE_SIGNUP_ENABLED")?.trim() === "true",
+    privateEmails: parsePrivateEmails(Deno.env.get("SELF_SERVE_PRIVATE_EMAILS")),
     verifyCaptcha: secret ? (token) => verifyTurnstile(secret, token, ip) : null,
-    async createStudio(userId, input) {
+    async createStudio(userId, input, trial) {
       const { data, error } = await service.rpc("create_self_serve_studio", {
         p_user_id: userId,
         p_name: input.name,
@@ -181,6 +193,8 @@ function selfServeDeps(service: ServiceClient, req: Request): SelfServeDeps {
         p_terms_language: input.termsLanguage,
         p_ip_address: ip,
         p_user_agent: req.headers.get("user-agent"),
+        p_trial_ends_at: trial.endsAt,
+        p_bookings_close_at: trial.bookingsCloseAt,
       });
       if (error) throw new Error(error.message);
       return data as string;

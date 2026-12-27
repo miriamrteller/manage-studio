@@ -49,12 +49,13 @@ export declare function bookingBalanceLabel(language: Language, packageName: str
  */
 export declare function bookingTotalMinor(priceMinor: number, discountRow: EngagementDiscountRow | null | undefined): number;
 /**
- * What is still owed after a first payment on a booking that takes a deposit: the booking's
- * price (after discounts and any coupon) less what was paid. 0 when the package does not take a
- * deposit at booking, there is no booked time, nothing was paid, or it was paid in full.
+ * What is still owed on a booking after its first payment: the booking's price (after discounts
+ * and any coupon) less what was paid. 0 when there is no booked time, nothing was paid, or it was
+ * paid in full. The one rule for a booking's rest, whether the client paid a deposit online or the
+ * studio recorded part of the price (cash, Bit, a payment screenshot): the rest is always the
+ * booking balance, never a month part as well (bug: a deposit recorded by hand was owed twice).
  */
 export declare function bookingRestMinor(input: {
-    pkg: BookingPaymentPackage;
     priceMinor: number;
     discountRow: EngagementDiscountRow | null | undefined;
     hasBookedTime: boolean;

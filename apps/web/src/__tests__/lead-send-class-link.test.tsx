@@ -17,7 +17,7 @@ describe('Lead next step without quotes: one button emails the class list or boo
     invoke.mockResolvedValue({ data: { ok: true }, error: null });
     const onSent = vi.fn();
     render(
-      <SendLeadLinkButton kind="class_link" lead={{ id: 'l1', name: 'Dana Levi', email: 'dana@example.test' }} onSent={onSent} />,
+      <SendLeadLinkButton kind="class_link" lead={{ id: 'l1', name: 'Dana Thornby', email: 'dana@example.test' }} onSent={onSent} />,
     );
     fireEvent.click(screen.getByRole('button', { name: 'pages.crm.leads.send_class_link' }));
     await waitFor(() => expect(screen.getByRole('status').textContent).toBe('pages.crm.leads.link_sent:dana@example.test'));

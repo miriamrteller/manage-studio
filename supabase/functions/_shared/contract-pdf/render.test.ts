@@ -103,3 +103,22 @@ Deno.test("formatSignedAt renders in Asia/Jerusalem in the tenant language", () 
   assertMatch(formatSignedAt("2026-10-30T10:15:42.000Z", "en"), /30 October 2026 at 12:15:42 \(Israel time\)/);
   assertMatch(formatSignedAt("2026-10-30T10:15:42.000Z", "he"), /2026.*12:15:42.*\(שעון ישראל\)/);
 });
+
+Deno.test("every page says Powered by OpalSwift and links to opalswift.com", async () => {
+  for (const language of ["en", "he"] as const) {
+    const long = "Clause. ".repeat(900);
+    const bytes = await renderContractPdf(input(language, { wording: long }));
+    const doc = await PDFDocument.load(bytes);
+    assert(doc.getPageCount() >= 2);
+    for (const page of doc.getPages()) {
+      const annots = page.node.Annots();
+      assert(annots, `${language}: page has no link`);
+      const uris = annots.asArray().map((ref) => {
+        const annot = doc.context.lookup(ref, PDFDict);
+        const action = annot.lookup(PDFName.of("A"), PDFDict);
+        return action.get(PDFName.of("URI"))?.toString() ?? "";
+      });
+      assert(uris.some((uri) => uri.includes("https://opalswift.com")), `${language}: ${uris.join(", ")}`);
+    }
+  }
+});

@@ -1,0 +1,65 @@
+/**
+ * Prevention for the 24 Dec 2026 outage: every live studio site showed Cloudflare
+ * "Error 1027, temporarily rate limited" because the account ran out of its daily Worker
+ * requests. `run_worker_first: true` made every file of every page load (scripts, styles,
+ * fonts, images) invoke the Worker, and Cloudflare counts only Worker invocations: requests
+ * that go straight to static assets are "free and unlimited"
+ * (developers.cloudflare.com/workers/static-assets/billing-and-limitations/).
+ *
+ * Why it wasn't caught: nothing looked at how many Worker invocations a page load costs;
+ * the setting was correct for behaviour and only wrong for the plan's limit.
+ *
+ * This guard covers the kind: the app Worker (live and dev) may run first only for pages,
+ * never for the built files, and the dev Worker's config must match the live one.
+ */
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
+import { describe, expect, it } from 'vitest';
+
+const ROOT = resolve(__dirname, '../../../..');
+const read = (p: string) => readFileSync(resolve(ROOT, p), 'utf8');
+
+/** Removes // and /* *\/ comments outside strings, so wrangler.jsonc parses as JSON. */
+function stripJsonc(text: string): string {
+  let out = '';
+  let inString = false;
+  for (let i = 0; i < text.length; i++) {
+    const c = text[i];
+    if (inString) {
+      out += c;
+      if (c === '\\') { out += text[++i] ?? ''; continue; }
+      if (c === '"') inString = false;
+      continue;
+    }
+    if (c === '"') { inString = true; out += c; continue; }
+    if (c === '/' && text[i + 1] === '/') { while (i < text.length && text[i] !== '\n') i++; out += '\n'; continue; }
+    if (c === '/' && text[i + 1] === '*') { i = text.indexOf('*/', i + 2) + 1; continue; }
+    out += c;
+  }
+  return out.replace(/,(\s*[}\]])/g, '$1');
+}
+
+const wrangler = JSON.parse(stripJsonc(read('apps/web/wrangler.jsonc'))) as { assets: { run_worker_first: unknown } };
+const runFirst = wrangler.assets.run_worker_first;
+
+describe('app Worker runs only where it must (Cloudflare daily request limit)', () => {
+  it('is a list of paths, not every request', () => {
+    expect(Array.isArray(runFirst), 'run_worker_first: true makes every file count towards the daily limit').toBe(true);
+  });
+
+  it('never runs for the built files', () => {
+    expect(runFirst).toContain('!/assets/*');
+  });
+
+  it('the dev Worker uses the same rule as live', () => {
+    const dev = read('.github/workflows/deploy-dev-web.yml');
+    const m = dev.match(/run_worker_first:\s*(\[[^\]]*\]|true|false)/);
+    expect(m, 'deploy-dev-web.yml must set run_worker_first').not.toBeNull();
+    expect(JSON.parse(m![1])).toEqual(runFirst);
+  });
+
+  it('the build still puts its files under /assets', () => {
+    const vite = read('apps/web/vite.config.ts');
+    expect(vite, 'a custom assetsDir would move files out of the free path').not.toMatch(/assetsDir\s*:/);
+  });
+});

@@ -54,7 +54,7 @@ describe('GrowPaymentProvider renewal token charge', () => {
 
     const { service, tables } = makeService();
     const provider = new GrowPaymentProvider(service);
-    const result = await provider.createCharge({
+    const result = await provider.createCharge({ lineItem: { name: 'Ballet' },
       amountMinor: 35000,
       currency: 'ILS',
       idempotencyKey: 'renew-2026-06',
@@ -90,7 +90,7 @@ describe('GrowPaymentProvider renewal token charge', () => {
     const { service, tables } = makeService();
     const provider = new GrowPaymentProvider(service);
     await expect(
-      provider.createCharge({
+      provider.createCharge({ lineItem: { name: 'Ballet' },
         amountMinor: 35000,
         currency: 'ILS',
         idempotencyKey: 'renew-2026-06',
@@ -106,7 +106,7 @@ describe('GrowPaymentProvider renewal token charge', () => {
 describe('MockGrowPaymentProvider renewal', () => {
   it('emits a sync event whose metadata carries billing_schedule_id', async () => {
     const provider = new MockGrowPaymentProvider();
-    const result = await provider.createCharge({
+    const result = await provider.createCharge({ lineItem: { name: 'Ballet' },
       amountMinor: 35000,
       currency: 'ILS',
       idempotencyKey: 'renew-mock',

@@ -22,6 +22,7 @@ import { emailColour, emailPageShell, escapeHtml, joinChildNames } from './leadS
 import { isSkippedHolidayIsoDate } from './lib/holidays.js';
 import { addStudioDays, studioDate } from './studioTime.js';
 import { pickText } from './i18n/languages.js';
+import { copy } from './i18n/copy.js';
 /** What an automatic email can follow. */
 export const AUTO_EMAIL_EVENTS = ['enrolled', 'first_class', 'trial_class', 'birthday', 'last_visit', 'booking'];
 /** Days before the event, days after it, or on the day itself (days = 0). */
@@ -189,6 +190,11 @@ export const AUTO_EMAIL_STARTERS = ['welcome', 'trial_thanks', 'before_first', '
 function w(en, he) {
     return { en, he };
 }
+/** A starting point's subject or message in each language (auto_emails.<id> in the translation files). */
+function starterWords(id, slot, studio) {
+    const words = (language) => copy(language, `auto_emails.${id}.${slot}`, { studio });
+    return w(words('en'), words('he'));
+}
 /** One starting point, with the studio's name in the subject. Null when the studio can't use it. */
 export function autoEmailStarter(id, studio, modes) {
     const s = studio.trim();
@@ -198,15 +204,15 @@ export function autoEmailStarter(id, studio, modes) {
         : null;
     switch (id) {
         case 'welcome':
-            return make('enrolled', 'after', 1, 'service', w(`Welcome to ${s}!`, `ברוכים הבאים ל${s}!`), w("We're so glad you've joined us, and we can't wait to see you in class.", 'אנחנו שמחים מאוד שהצטרפתם אלינו, ומחכים לראות אתכם בשיעור.'));
+            return make('enrolled', 'after', 1, 'service', starterWords('welcome', 'subject', s), starterWords('welcome', 'message', s));
         case 'trial_thanks':
-            return make('trial_class', 'after', 1, 'service', w(`Thank you for coming to ${s}`, `תודה שבאתם ל${s}`), w('Thank you for coming to the trial class. We hope you enjoyed it as much as we did, and we would love to see you again.', 'תודה שהגעתם לשיעור הניסיון. אנחנו מקווים שנהניתם כמו שאנחנו נהנינו, ונשמח מאוד לראות אתכם שוב.'));
+            return make('trial_class', 'after', 1, 'service', starterWords('trial_thanks', 'subject', s), starterWords('trial_thanks', 'message', s));
         case 'before_first':
-            return make('first_class', 'before', 2, 'service', w(`Your first class at ${s}`, `השיעור הראשון שלכם ב${s}`), w('Your first class is coming up. Please arrive a few minutes early and bring a bottle of water.', 'השיעור הראשון מתקרב. כדאי להגיע כמה דקות לפני, ולהביא בקבוק מים.'));
+            return make('first_class', 'before', 2, 'service', starterWords('before_first', 'subject', s), starterWords('before_first', 'message', s));
         case 'birthday':
-            return make('birthday', 'on', 0, 'marketing', w(`Happy birthday from ${s}!`, `יום הולדת שמח מ${s}!`), w('Wishing a very happy birthday and a wonderful year ahead, from all of us!', 'יום הולדת שמח ושנה נפלאה, מכולנו!'));
+            return make('birthday', 'on', 0, 'marketing', starterWords('birthday', 'subject', s), starterWords('birthday', 'message', s));
         case 'miss_you':
-            return make('last_visit', 'after', 30, 'marketing', w(`We miss you at ${s}`, `מתגעגעים אליכם ב${s}`), w("It's been a while since we last saw you, and we would love to have you back.", 'עבר זמן מאז שראינו אתכם לאחרונה, ונשמח מאוד שתחזרו.'));
+            return make('last_visit', 'after', 30, 'marketing', starterWords('miss_you', 'subject', s), starterWords('miss_you', 'message', s));
         case 'blank': {
             const first = autoEmailEventsFor(modes)[0] ?? 'last_visit';
             const direction = AUTO_EMAIL_EVENT_RULES[first].directions.includes('after') ? 'after' : 'on';
@@ -236,12 +242,12 @@ export function buildAutoEmail(input) {
     const part = (lang) => {
         const he = lang === 'he';
         return {
-            greeting: first ? (he ? `שלום ${first},` : `Hello ${first},`) : he ? 'שלום,' : 'Hello,',
+            greeting: first ? copy(lang, 'lead_share.greeting_named', { name: first }) : copy(lang, 'lead_share.greeting'),
             message: pick('message', lang),
-            forLine: kids.length ? (he ? `עבור: ${joinChildNames(kids, true)}` : `For: ${joinChildNames(kids, false)}`) : null,
+            forLine: kids.length ? copy(lang, 'lead_share.for_line', { who: joinChildNames(kids, he) }) : null,
             about: input.about ? input.about[lang] : null,
             signoff: pick('signoff', lang),
-            reply: he ? 'שאלות? אפשר להשיב למייל הזה.' : 'Questions? Reply to this email.',
+            reply: copy(lang, 'lead_share.reply'),
             footer: input.marketing ? marketingFooterText(lang, input.marketing.details, input.marketing.unsubscribeUrl) : null,
             subject: pick('subject', lang) || input.studio,
         };

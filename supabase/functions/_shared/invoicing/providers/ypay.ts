@@ -20,6 +20,7 @@ import {
   type InvoicingProvider,
 } from "../types.ts";
 import { documentKindFromYpayDocType } from "../../email-dist/documentKind.js";
+import { invoicingOutcomeUnknown } from "../../email-dist/paymentReceipt.js";
 
 /**
  * YPay invoicing adapter.
@@ -117,7 +118,8 @@ export class YpayInvoicingProvider implements InvoicingProvider {
     if (!parsed) {
       throw new InvoicingProviderError(
         `YPay /document succeeded but returned no document id: ${JSON.stringify(json).slice(0, 300)}`,
-        { retryable: false },
+        // It says it made one: never ask for another on our own.
+        { retryable: false, outcomeUnknown: true },
       );
     }
     return { ...parsed, documentKind: documentKindFromYpayDocType(docType) };
@@ -207,6 +209,7 @@ async function mapDocumentError(
   if (!(error instanceof YpayApiError)) {
     return new InvoicingProviderError(error instanceof Error ? error.message : String(error), {
       retryable: true,
+      outcomeUnknown: true,
     });
   }
 
@@ -225,5 +228,6 @@ async function mapDocumentError(
 
   return new InvoicingProviderError(error.message, {
     retryable: isRetryableYpayDocumentError({ code: error.code, httpStatus: error.httpStatus }),
+    outcomeUnknown: invoicingOutcomeUnknown({ code: error.code, httpStatus: error.httpStatus }),
   });
 }

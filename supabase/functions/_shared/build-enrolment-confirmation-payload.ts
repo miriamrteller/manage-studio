@@ -9,6 +9,7 @@ import { resolveEnrolmentNotificationRecipient, resolveAdminLinkRecipientEmail }
 import { resolveEmailLanguage } from "./resolve-email-language.ts";
 import type { Language } from "./email-dist/i18n/languages.js";
 import { currencyOf } from "./email-dist/currency.js";
+import { ownWordsFor } from "./email-dist/emailTexts.js";
 
 const WEEKDAY_NAMES: Record<Language, string[]> = {
   en: ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"],
@@ -79,6 +80,8 @@ export type EnrolmentConfirmationEmailVariables = {
   studentName: string;
   showStudentRow: boolean;
   className: string;
+  /** What was bought isn't a class (offering_type other than 'class'): the email says "booking". */
+  isBooking: boolean;
   classDetails: { day?: string; time?: string; startDate?: string; teacher?: string };
   location?: string;
   pendingWaiver: boolean;
@@ -130,10 +133,10 @@ export async function buildEnrolmentConfirmationPayload(
     { data: paymentRow },
     recipient,
   ] = await Promise.all([
-    service.from("tenants").select("name, language_default, primary_color, accent_color").eq("id", input.tenantId).single(),
+    service.from("tenants").select("name, language_default, primary_color, accent_color, email_texts").eq("id", input.tenantId).single(),
     service
       .from("offerings")
-      .select("name, day_of_week, start_time, end_time, season_id, staff_id, location")
+      .select("name, offering_type, day_of_week, start_time, end_time, season_id, staff_id, location")
       .eq("id", offeringId)
       .single(),
     service.from("people").select("name").eq("id", personId).eq("tenant_id", input.tenantId).single(),
@@ -214,10 +217,13 @@ export async function buildEnrolmentConfirmationPayload(
     schoolName: tenantRow.name as string,
     recipientEmail,
     variables: {
+      // The studio's own words, in place of "Please contact us ..." (owner, 23 Dec 2026).
+      ...enrolmentConfirmationWords((tenantRow as { email_texts?: unknown }).email_texts, language),
       recipientName: resolvedRecipientName,
       studentName,
       showStudentRow,
       className,
+      isBooking: Boolean(offeringRow) && offeringRow?.offering_type !== "class",
       classDetails,
       ...(location ? { location } : {}),
       pendingWaiver: input.pendingWaiver,
@@ -233,5 +239,14 @@ export async function buildEnrolmentConfirmationPayload(
         paymentMethodLabel,
       },
     },
+  };
+}
+
+/** ownMessage / ownSignoff for the enrolment confirmation, only when the studio saved some. */
+export function enrolmentConfirmationWords(emailTexts: unknown, language: Language): { ownMessage?: string; ownSignoff?: string } {
+  const own = ownWordsFor(emailTexts, "enrolment_confirmation", language);
+  return {
+    ...(own.message ? { ownMessage: own.message } : {}),
+    ...(own.signoff ? { ownSignoff: own.signoff } : {}),
   };
 }

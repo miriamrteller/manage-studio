@@ -223,6 +223,9 @@ function buildComponent(
         studentName,
         showStudentRow,
         headline: str(v.headline) || undefined,
+        detailsHeading: str(v.detailsHeading) || undefined,
+        itemLabel: str(v.itemLabel) || undefined,
+        previewText: str(v.previewText) || undefined,
         className: str(v.className) || str(v.enrolledClassName),
         classDetails: v.classDetails as
           | { day?: string; time?: string; startDate?: string; teacher?: string }

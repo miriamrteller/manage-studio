@@ -3,15 +3,16 @@
 //
 // Runs, for the files this branch changes compared with origin/main, the CI
 // checks that most often failed on pull requests in December 2026 (unit tests,
-// verify:env, actionlint, migration order, the generated app map, the Edge
-// Function limit). It takes a minute or two, so a PR goes green on its first
+// verify:env, actionlint, migration order, the generated app map and
+// email-dist, the Edge Function limit). It takes a minute or two, so a PR goes green on its first
 // CI run instead of failing and being pushed again.
 //
 //   pnpm check:push            checks for what changed
 //   pnpm check:push --all      every check, whatever changed
 //
 // Needs `pnpm install` first. It never pushes and never changes the branch,
-// except that it rebuilds generated files (the app map) so you can commit them.
+// except that it rebuilds generated files (the app map, email-dist) so you can
+// commit them.
 // It does not replace CI: browser tests, the local Supabase stack and the
 // generated DB types still run only there (see the local-stack job; on a
 // types mismatch, that job attaches a patch to apply).
@@ -91,6 +92,14 @@ if (touches('apps/web/src/')) {
 }
 
 if (touches('packages/shared/')) run('packages/shared type check', 'pnpm -C packages/shared lint');
+
+// email-dist is build output of packages/shared, committed for the Edge
+// Functions. CI's local-stack job fails when it is stale; same check here.
+run(
+  'email-dist is up to date (supabase/functions/_shared/email-dist)',
+  'pnpm -s email:bundle >/dev/null && bash scripts/ci/generated-fresh.sh "run pnpm email:bundle, then commit supabase/functions/_shared/email-dist" supabase/functions/_shared/email-dist',
+  { when: touches('packages/shared/', 'scripts/build-legal-sources.mjs', 'scripts/copy-email-bundle.mjs', 'docs/legal/') },
+);
 if (touches('apps/web/', 'packages/shared/', 'supabase/functions/')) {
   run('Web lint', 'pnpm --filter web lint');
   run('Web type check (app and tests)', 'pnpm -C apps/web exec tsc --noEmit && pnpm --filter web typecheck:tests');

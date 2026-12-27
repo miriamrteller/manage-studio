@@ -13,6 +13,7 @@
  */
 import { splitDepositBalance, USUAL_DEPOSIT_PERCENT } from './jobPayments.js';
 import type { Language } from './i18n/languages.js';
+import { copy } from './i18n/copy.js';
 import { enrolmentFirstPayment, type EngagementDiscountRow } from './classCharge.js';
 import { resolveOfferingPrice } from './pricing.js';
 
@@ -82,8 +83,7 @@ export function bookingPayment(pkg: BookingPaymentPackage, totalMinor: number, h
 /** The payment-due label for the rest of a booking, in the client's language (as quotes say "Balance"). */
 export function bookingBalanceLabel(language: Language, packageName: string): string {
   const name = packageName.trim();
-  const word = language === 'he' ? 'יתרה' : 'Balance';
-  return name ? `${word}: ${name}` : word;
+  return name ? copy(language, 'package_booking.balance_for', { name }) : copy(language, 'package_booking.balance');
 }
 
 /**
@@ -97,19 +97,20 @@ export function bookingTotalMinor(priceMinor: number, discountRow: EngagementDis
 }
 
 /**
- * What is still owed after a first payment on a booking that takes a deposit: the booking's
- * price (after discounts and any coupon) less what was paid. 0 when the package does not take a
- * deposit at booking, there is no booked time, nothing was paid, or it was paid in full.
+ * What is still owed on a booking after its first payment: the booking's price (after discounts
+ * and any coupon) less what was paid. 0 when there is no booked time, nothing was paid, or it was
+ * paid in full. The one rule for a booking's rest, whether the client paid a deposit online or the
+ * studio recorded part of the price (cash, Bit, a payment screenshot): the rest is always the
+ * booking balance, never a month part as well (bug: a deposit recorded by hand was owed twice).
  */
 export function bookingRestMinor(input: {
-  pkg: BookingPaymentPackage;
   priceMinor: number;
   discountRow: EngagementDiscountRow | null | undefined;
   hasBookedTime: boolean;
   paidMinor: number;
 }): { totalMinor: number; restMinor: number } {
   const totalMinor = bookingTotalMinor(input.priceMinor, input.discountRow);
-  if (bookingPayment(input.pkg, totalMinor, input.hasBookedTime).laterMinor <= 0) return { totalMinor, restMinor: 0 };
+  if (!input.hasBookedTime) return { totalMinor, restMinor: 0 };
   if (!(input.paidMinor > 0) || input.paidMinor >= totalMinor) return { totalMinor, restMinor: 0 };
   return { totalMinor, restMinor: totalMinor - input.paidMinor };
 }

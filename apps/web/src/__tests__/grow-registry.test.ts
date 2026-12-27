@@ -48,7 +48,7 @@ describe('Grow registries', () => {
 describe('MockGrowPaymentProvider', () => {
   it('issues a hosted-page charge without auto-finalising (parent confirms via mock card UI)', async () => {
     const provider = new MockGrowPaymentProvider();
-    const result = await provider.createCharge({
+    const result = await provider.createCharge({ lineItem: { name: 'Ballet' },
       amountMinor: 100,
       currency: 'ILS',
       idempotencyKey: 'idem-1',
@@ -63,7 +63,7 @@ describe('MockGrowPaymentProvider', () => {
 
   it('auto-finalises saved-token charges for mock renewals', async () => {
     const provider = new MockGrowPaymentProvider();
-    const result = await provider.createCharge({
+    const result = await provider.createCharge({ lineItem: { name: 'Ballet' },
       amountMinor: 100,
       currency: 'ILS',
       idempotencyKey: 'idem-renewal',

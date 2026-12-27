@@ -8,12 +8,14 @@ import { useMutation } from '@tanstack/react-query';
 import { Button } from '@/components/ui/button';
 import { supabase } from '@/lib/supabase';
 import { useTenant } from '@/hooks/useTenant';
+import { useWorkModes } from '@/hooks/useWorkModes';
 import queryClient from '@/lib/query-client';
 import { OfflinePaymentsSettingsForm, OFFLINE_PAYMENTS } from './OfflinePaymentsSettingsForm';
 import { YpaySettingsForm } from './YpaySettingsForm';
 import { TakbullTestingForm } from './TakbullTestingForm';
-import { PlanCardTestingForm } from './PlanCardTestingForm';
+import { PlatformPlanSection } from './PlatformPlanSection';
 import { TakbullOpenAccountForm } from './TakbullOpenAccountForm';
+import { CardPaymentsSettingsCard } from '@/features/card-payments/CardPaymentsSettingsCard';
 import { tenantUsesBundledPayments } from '@/lib/tenantProviderRouting';
 import { BUNDLED_PAYMENTS_SETUP_PATH } from '@/lib/bundledProviderUi';
 import { friendlyError } from '@/lib/userError';
@@ -35,15 +37,19 @@ function StatusRow({ label, value }: { label: string; value: string }) {
  * shows. An online provider shows only its own connection details.
  */
 export function PaymentSettingsForm() {
+  // "Paying by the term" is about classes, so only studios that teach classes see it.
+  const { classes } = useWorkModes();
   return (
     <div className="space-y-8">
-      <PaymentSettingsBody />
+      {/* "How clients can pay you" first: it is what studios come here for (easy-to-find audit, 24 Dec 2026). */}
       <PayWaysSetting />
-      <TermPricingSetting />
+      <PlatformPlanSection />
+      <PaymentSettingsBody />
+      <CardPaymentsSettingsCard />
+      {classes && <TermPricingSetting />}
       <BitPaymentSetting />
       <TakbullOpenAccountForm />
       <TakbullTestingForm />
-      <PlanCardTestingForm />
     </div>
   );
 }
@@ -142,7 +148,7 @@ function ProviderKeysForm() {
       <dl className="text-sm space-y-2">
         <StatusRow
           label={t('settings.payments.provider', { defaultValue: 'Provider' })}
-          value={t(`settings.provider_names.${tenant?.payment_provider ?? 'grow'}`, { defaultValue: tenant?.payment_provider ?? 'grow' })}
+          value={t(`settings.provider_names.${tenant?.payment_provider ?? 'offline'}`, { defaultValue: tenant?.payment_provider ?? 'offline' })}
         />
         <StatusRow
           label={t('settings.payments.secret_status', { defaultValue: 'Secret key' })}

@@ -40,3 +40,16 @@ export function documentKindFromTakbullType(type) {
         return 'credit_note';
     return null;
 }
+/**
+ * The word for the document that was ACTUALLY issued (payments.issued_document_kind). Never
+ * guessed from the studio's settings or business status: those can differ from what the provider
+ * issued. Unknown, and credit notes (a receipt credit and a tax invoice credit share one kind),
+ * get the neutral word.
+ */
+export function documentWordFor(kind) {
+    if (kind === 'receipt')
+        return 'receipt';
+    if (kind === 'tax_invoice_receipt')
+        return 'invoice_receipt';
+    return 'document';
+}

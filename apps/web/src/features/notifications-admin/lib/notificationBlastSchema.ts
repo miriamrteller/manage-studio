@@ -33,10 +33,10 @@ function refineBlastScope(
       path: ['categoryId'],
     });
   }
-  if (data.scope === 'class' && !data.offeringId) {
+  if ((data.scope === 'class' || data.scope === 'offering') && !data.offeringId) {
     ctx.addIssue({
       code: 'custom',
-      message: 'Class is required',
+      message: data.scope === 'class' ? 'Class is required' : 'Package or service is required',
       path: ['offeringId'],
     });
   }

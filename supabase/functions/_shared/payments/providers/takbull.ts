@@ -7,7 +7,10 @@ import type {
   TakbullRefundRequest,
 } from "../takbull/client.ts";
 import { ManualRefundRequiredError } from "../refund-errors.ts";
-import { TakbullApiError, takbullPaymentPageUrl } from "../takbull/client.ts";
+import { TakbullApiError, takbullPaymentPageUrl, takbullTokenOutcome } from "../takbull/client.ts";
+
+// One rule for what a saved-card charge answer means, shared by every caller.
+export { TAKBULL_TOKEN_PAID_STATUS, takbullTokenOutcome } from "../takbull/client.ts";
 import { takbullApiForTenant } from "../takbull/index.ts";
 import {
   findReusableTakbullOrder,
@@ -81,26 +84,6 @@ export function takbullChargePeriod(key: string | null | undefined): string | nu
  */
 export function takbullRenewalKey(renewalKey: string, attemptCount: number): string {
   return `${renewalKey}-a${Math.max(0, Math.trunc(attemptCount))}`;
-}
-
-/**
- * The only ChargeToken answer treated as paid: internalCode 0 ("OK") with orderStatus 3, which
- * Takbull's order table (GetOrder section of the docs) calls "Completed". The ChargeToken section
- * itself does not map its statuses, so this one mapping must be confirmed with a sandbox charge
- * and Takbull support before launch. Fail closed: anything else is never marked paid.
- */
-export const TAKBULL_TOKEN_PAID_STATUS = 3;
-
-/**
- * Pure: what ChargeToken's own answer says.
- *  - paid: internalCode 0 and orderStatus 3 (see TAKBULL_TOKEN_PAID_STATUS);
- *  - declined: Takbull refused the charge (internalCode not 0), so nothing was charged;
- *  - unclear: anything else (any other status, or none). The payment stays pending, is never
- *    marked paid, and the same attempt is never charged again.
- */
-export function takbullTokenOutcome(answer: Pick<TakbullChargeTokenResult, "internalCode" | "orderStatus">): "paid" | "declined" | "unclear" {
-  if (answer.internalCode !== 0) return "declined";
-  return Number(answer.orderStatus) === TAKBULL_TOKEN_PAID_STATUS && answer.orderStatus != null ? "paid" : "unclear";
 }
 
 /** The reference a saved-card payment keeps: Takbull's order number (not a transaction number). */
@@ -305,8 +288,8 @@ export class TakbullPaymentProvider implements PaymentProvider {
       language: languageOf(tenant?.language_default, "he"),
       documentType: Number(tenant?.takbull_document_type) === 400 ? 400 : 320,
       payer,
-      lineName: params.lineItem?.name ?? "Enrolment",
-      lineDescription: params.lineItem?.description,
+      lineName: params.lineItem.name,
+      lineDescription: params.lineItem.description,
       installments: params.installments,
       payWith: params.payWith,
       isMobile: params.isMobile,
@@ -375,8 +358,8 @@ export class TakbullPaymentProvider implements PaymentProvider {
       language,
       documentType: Number(tenant?.takbull_document_type) === 400 ? 400 : 320,
       payer,
-      lineName: params.lineItem?.name ?? (language === "he" ? "תשלום חודשי" : "Monthly fee"),
-      lineDescription: params.lineItem?.description,
+      lineName: params.lineItem.name,
+      lineDescription: params.lineItem.description,
       ipnUrl: takbullIpnUrl(),
       successUrl: params.returnUrls?.success ?? appUrl("/enrol/complete"),
       cancelUrl: params.returnUrls?.failure ?? appUrl("/enrol/failed"),

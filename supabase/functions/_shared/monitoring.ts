@@ -158,6 +158,45 @@ type Handler = (req: Request) => Response | Promise<Response>;
 const REPORTED_STATUS = (status: number) => status >= 500;
 
 /**
+ * Functions a client (a parent, a pupil, a photographer's client) needs to sign, book or pay.
+ * On these, a refusal (400, 409, 422) is reported too: the browser checks the same rules first,
+ * so a refusal here means the page and the server disagree and a real person is stuck.
+ * Bug (23 Dec 2026): a parent could not sign a child's health form from the reminder email;
+ * accept-waiver answered 400 twice and nothing was raised because only 5xx were reported.
+ * Expired links (401) and "not allowed" (403) are left out: they are normal.
+ */
+export const CLIENT_FLOW_FUNCTIONS: readonly string[] = [
+  "accept-waiver",
+  "waiver-viewed",
+  "get-waiver-engagement",
+  "lead-trial-waiver",
+  "create-checkout",
+  "prepare-booking-checkout",
+  "prepare-enrolment-checkout",
+  "create-enrolment-intake",
+  "get-enrolment-completion",
+  "change-booking",
+  "client-pay-direct",
+  "studio-shop-checkout",
+  "job-payment-request-public",
+];
+const CLIENT_REFUSAL_STATUS = (status: number) => status === 400 || status === 409 || status === 422;
+
+/** The error code of a refusal (e.g. "signer_details_invalid") and the field keys it names. Never values. */
+async function refusalCode(res: Response): Promise<{ code: string; fields: string }> {
+  try {
+    const body = (await res.clone().json()) as { error?: unknown; fields?: unknown };
+    const code = typeof body?.error === "string" ? body.error.slice(0, 80) : "unknown";
+    const fields = body?.fields && typeof body.fields === "object"
+      ? Object.keys(body.fields as Record<string, unknown>).join(",").slice(0, 200)
+      : "";
+    return { code, fields };
+  } catch {
+    return { code: "unknown", fields: "" };
+  }
+}
+
+/**
  * Wraps a Deno.serve handler: reports unhandled throws (and returns a generic
  * 500 instead of leaking the message), and reports 5xx responses the handler
  * returned itself. Request bodies, headers and query strings are never sent.
@@ -174,6 +213,17 @@ export function withMonitoring(fn: string, handler: Handler, fetchImpl: Fetch = 
           method,
           status: res.status,
           kind: "error_response",
+        }, fetchImpl);
+      } else if (
+        CLIENT_REFUSAL_STATUS(res.status) && CLIENT_FLOW_FUNCTIONS.includes(fn) && isEdgeMonitoringEnabled()
+      ) {
+        const { code, fields } = await refusalCode(res);
+        await reportEdgeError(new Error(`${fn} refused a client: ${code}`), fn, {
+          method,
+          status: res.status,
+          kind: "client_refused",
+          code,
+          fields: fields || undefined,
         }, fetchImpl);
       }
       return res;

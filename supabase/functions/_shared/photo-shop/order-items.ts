@@ -1,5 +1,6 @@
 import type { GalleryPhoto } from "./gallery.ts";
 import type { Language } from "../email-dist/i18n/languages.js";
+import { copy } from "../email-dist/i18n/copy.js";
 
 export type OrderItemsResult =
   | { ok: true; items: { image_key: string; file_name: string }[] }
@@ -81,10 +82,9 @@ export function resolveProductItems(gallery: GalleryPhoto[], requested: unknown)
 export function photoOrderLabel(count: number, language: Language, productCount = 0): string {
   if (productCount > 0) {
     const n = count + productCount;
-    if (count === 0) return language === "he" ? `הדפסות תמונות (${n})` : `Photo prints (${n})`;
-    return language === "he" ? `תמונות והדפסות (${n})` : `Photos and prints (${n})`;
+    return copy(language, count === 0 ? "photo_order.prints" : "photo_order.photos_and_prints", { count: String(n) });
   }
-  return language === "he" ? `תמונות (${count})` : `Photos (${count})`;
+  return copy(language, "photo_order.photos", { count: String(count) });
 }
 
 /**

@@ -208,6 +208,23 @@ export async function insertEvent(
   return (data.id as string) ?? null;
 }
 
+/** Change an event's title (events.patch): a booking that was "not paid yet" is now paid. */
+export async function patchEventSummary(conn: GoogleConnection, eventId: string, summary: string): Promise<void> {
+  if (MOCK) return;
+  const res = await fetch(
+    `https://www.googleapis.com/calendar/v3/calendars/${encodeURIComponent(conn.calendarId)}/events/${encodeURIComponent(eventId)}`,
+    {
+      method: "PATCH",
+      headers: { Authorization: `Bearer ${conn.accessToken}`, "Content-Type": "application/json" },
+      body: JSON.stringify({ summary }),
+    },
+  );
+  if (!res.ok) {
+    const data = await res.json().catch(() => ({}));
+    throw new Error(data?.error?.message ?? "Google event update failed");
+  }
+}
+
 export async function deleteEvent(conn: GoogleConnection, eventId: string): Promise<void> {
   if (MOCK) return;
   const res = await fetch(

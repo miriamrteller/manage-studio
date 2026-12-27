@@ -212,7 +212,7 @@ describe('check on save (warns, only an empty message is critical)', () => {
 });
 
 describe('Send a form or link: Edit email text', () => {
-  const recipients = [{ personId: 'p1', name: 'Dana Levi', email: 'dana@example.test' }];
+  const recipients = [{ personId: 'p1', name: 'Dana Thornby', email: 'dana@example.test' }];
 
   it('class list: types in English, the Hebrew is written for her, saved, then sent', async () => {
     tenantsTable({ class_reminders: { enrol: true }, email_texts: { enrol_reminder: { message: { en: 'Enrol words', he: '' } } } });
@@ -325,7 +325,8 @@ describe('Automatic emails: Reminders to enrol, Edit email text', () => {
   it('edits the same saved words with Save and keeps the other settings', async () => {
     tenantsTable({ class_reminders: { enrol: true, morning: true, trial: { days: ['2027-01-06'] } } });
     wrap(<ClassRemindersSetting />);
-    fireEvent.click(await screen.findByRole('button', { name: 'email_texts.edit' }));
+    // The morning reminder has its own Edit words above (owner, 23 Dec 2026); the enrol reminder's is the last.
+    fireEvent.click((await screen.findAllByRole('button', { name: 'email_texts.edit' })).at(-1)!);
     fireEvent.change(await screen.findByLabelText('email_texts.label_message'), { target: { value: 'We miss you!' } });
     fireEvent.click(screen.getByRole('button', { name: 'common.save' }));
     await waitFor(() => expect(update).toHaveBeenCalledTimes(2));

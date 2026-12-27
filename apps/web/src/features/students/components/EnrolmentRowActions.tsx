@@ -44,6 +44,8 @@ interface EnrolmentRowActionsProps {
   billingLabel?: string | null;
   onCancel?: () => void;
   linkContext?: EnrolmentLinkContext;
+  /** Paid place kept past its deadline without a signed form (engagements.form_missing_since). */
+  formMissing?: boolean;
 }
 
 export function EnrolmentRowActions({
@@ -54,11 +56,14 @@ export function EnrolmentRowActions({
   billingLabel,
   onCancel,
   linkContext,
+  formMissing,
 }: EnrolmentRowActionsProps) {
   const { t } = useTranslation();
   const showCancel = onCancel != null && canShowCancelEnrolment(status);
   const colors = ENROLMENT_STATUS_COLORS[status] ?? ENROLMENT_STATUS_COLORS.cancelled;
   const showCompletionAction = Boolean(engagementId && isPendingEnrolmentActionStatus(status));
+  // The place is kept (active) but the form is still owed: say so, and offer a fresh link.
+  const showFormMissing = Boolean(engagementId && formMissing && status === 'active');
 
   return (
     <li className="py-2 flex justify-between items-center gap-3">
@@ -84,6 +89,23 @@ export function EnrolmentRowActions({
           >
             {t(`pages.portal.enrolment_status.${status}`, status.replace('_', ' '))}
           </span>
+        )}
+        {showFormMissing && engagementId && (
+          <>
+            <span
+              className="px-2 py-0.5 rounded text-xs font-medium"
+              style={{ backgroundColor: ENROLMENT_STATUS_COLORS.pending_waiver.bg, color: ENROLMENT_STATUS_COLORS.pending_waiver.text }}
+            >
+              {t('pages.students.form_not_signed_badge')}
+            </span>
+            <EnrolmentStatusAction
+              status="pending_waiver"
+              engagementId={engagementId}
+              size="sm"
+              audience="admin"
+              linkContext={linkContext}
+            />
+          </>
         )}
         {billingLabel && <span className="text-xs text-gray-500">{billingLabel}</span>}
         {showCancel && (

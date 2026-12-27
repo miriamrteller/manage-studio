@@ -20,6 +20,11 @@ export interface BlastSendResult {
   errors?: string[];
 }
 
+/** The scope the server knows: one package or service goes as its 'class' scope, which takes any offering. */
+export function serverBlastScope(scope: NotificationBlastFormValues['scope']): Exclude<NotificationBlastFormValues['scope'], 'offering'> {
+  return scope === 'offering' ? 'class' : scope;
+}
+
 function blastRpcParams(
   values: Pick<
     NotificationBlastFormValues,
@@ -27,9 +32,9 @@ function blastRpcParams(
   >,
 ) {
   return {
-    p_scope: values.scope,
+    p_scope: serverBlastScope(values.scope),
     p_category_id: values.scope === 'level' ? values.categoryId ?? null : null,
-    p_offering_id: values.scope === 'class' ? values.offeringId ?? null : null,
+    p_offering_id: serverBlastScope(values.scope) === 'class' ? values.offeringId ?? null : null,
     p_account_id: values.scope === 'account' ? values.accountId ?? null : null,
     p_recipient_query: null,
   };
@@ -62,9 +67,9 @@ export async function sendBlast(
     body: {
       mode: 'admin_blast',
       tenantId: tenant.id,
-      scope: values.scope,
+      scope: serverBlastScope(values.scope),
       categoryId: values.scope === 'level' ? values.categoryId : undefined,
-      offeringId: values.scope === 'class' ? values.offeringId : undefined,
+      offeringId: serverBlastScope(values.scope) === 'class' ? values.offeringId : undefined,
       accountId: values.scope === 'account' ? values.accountId : undefined,
       selectedRecipientEmails,
       subject: values.subject,

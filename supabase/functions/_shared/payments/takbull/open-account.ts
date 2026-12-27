@@ -1,6 +1,7 @@
 import type { SupabaseClient } from "https://esm.sh/@supabase/supabase-js@2.105.3";
 import type { TakbullApi, TakbullCreateAccountRequest, TakbullCreateAccountResult } from "./client.ts";
 import { takbullApiForPlatform } from "./index.ts";
+import { CARD_ACCOUNT_TEST_FEATURE, CARD_ONBOARDING_LIVE, cardAccountOpeningAllowed } from "../../email-dist/cardOnboarding.js";
 
 /**
  * PR 7 (docs/plans/TAKBULL-INTEGRATION.md, item 8): a studio admin opens the studio's own
@@ -172,6 +173,7 @@ export function buildCreateAccountRequest(input: OpenAccountInput, packageId: st
 }
 
 export type OpenAccountCode =
+  | "not_available"
   | "not_set_up"
   | "already_opened"
   | "invalid_input"
@@ -224,8 +226,15 @@ export function accountOutcome(r: TakbullCreateAccountResult): OpenAccountResult
 export async function openStudioTakbullAccount(
   service: SupabaseClient,
   input: { tenantId: string; userId: string; fields: Partial<OpenAccountInput> },
-  deps: { api?: TakbullApi } = {},
+  deps: { api?: TakbullApi; live?: boolean } = {},
 ): Promise<OpenAccountResult> {
+  // Server-side gate: until card onboarding is live, only studios the platform owner switched
+  // the test feature on for. Checked first, so nothing is sent anywhere otherwise.
+  const { data: testFeature } = await service.from("tenant_feature_overrides").select("is_enabled")
+    .eq("tenant_id", input.tenantId).eq("feature_key", CARD_ACCOUNT_TEST_FEATURE).maybeSingle();
+  if (!cardAccountOpeningAllowed(testFeature?.is_enabled === true, deps.live ?? CARD_ONBOARDING_LIVE)) {
+    return { ok: false, code: "not_available" };
+  }
   const problems = inputProblems(input.fields);
   if (problems.length > 0) return { ok: false, code: "invalid_input", fields: problems };
 

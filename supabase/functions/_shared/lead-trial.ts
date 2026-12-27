@@ -7,6 +7,7 @@ import { tenantBaseUrl, TENANT_URL_COLUMNS } from "./tenant-url.ts";
 import type { LeadTenant } from "./crm-contract/lead-ingest-core.ts";
 import { bilingualEmail } from "./bilingual-email.ts";
 import { languageOf, type Language } from "./email-dist/i18n/languages.js";
+import { copy } from "./email-dist/i18n/copy.js";
 
 /**
  * Free trial class from the enquiry form (owner, 28 Nov 2026).
@@ -117,22 +118,9 @@ export function trialSignEmailText(
   language: Language,
   vars: { name: string; studio: string; link: string },
 ): { subject: string; body: string } {
-  const he = {
-    subject: `שיעור הניסיון החינמי שלכם ב${vars.studio}`,
-    body:
-      `שלום ${vars.name},\n\n` +
-      `תודה שביקשתם שיעור ניסיון חינמי. כדי לשריין אותו, חתמו על הטופס של ${vars.studio} כאן:\n` +
-      `${vars.link}\n\n` +
-      `אם כבר חתמתם, אין צורך לעשות שום דבר נוסף.`,
-  };
-  const en = {
-    subject: `Your free trial class at ${vars.studio}`,
-    body:
-      `Hello ${vars.name},\n\n` +
-      `Thank you for asking for a free trial class. To book it, sign ${vars.studio}'s form here:\n` +
-      `${vars.link}\n\n` +
-      `If you have already signed it, there is nothing more to do.`,
-  };
+  const text = (lang: Language) => ({ subject: copy(lang, "trial_sign.subject", vars), body: copy(lang, "trial_sign.body", vars) });
+  const en = text("en");
+  const he = text("he");
   // Owner, 2 Dec 2026: every email is English first, then Hebrew (language kept for callers).
   void language;
   return bilingualEmail(en, he);

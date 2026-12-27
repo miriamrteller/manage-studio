@@ -8,6 +8,7 @@ import { usePlatformViewLog } from '@/hooks/usePlatformViewLog';
 import { hasParentRole } from '@/lib/parentRoles';
 import { hasTeacherRole } from '@/lib/teacherRoles';
 import { PlatformTermsGate } from '@/components/legal/PlatformTermsGate';
+import { TrialEndedGate } from '@/components/billing/TrialEndedGate';
 import { MfaChallengeGate } from '@/components/legal/MfaChallengeGate';
 import { PlatformOwnerNotice, SupportAccessBanner, isPlatformOwnerOnly } from '@/components/PlatformOwnerNotice';
 import { isSupportLogin } from '@/lib/supportAccess';
@@ -93,7 +94,9 @@ export function AdminRoute({ children }: { children: ReactNode }) {
   return (
     <MfaChallengeGate>
       <PlatformTermsGate>
-        <HiddenPageGuard>{children}</HiddenPageGuard>
+        <TrialEndedGate>
+          <HiddenPageGuard>{children}</HiddenPageGuard>
+        </TrialEndedGate>
         <SetPasswordPrompt required />
       </PlatformTermsGate>
     </MfaChallengeGate>

@@ -58,6 +58,9 @@ export const FEATURES = {
     themeCustomizer: 'platform:themes.customize',
     /** "Ask OpalSwift": read-only AI help for studio admins (beta, per-studio switch) */
     assistantHelp: 'platform:assistant.help',
+    /** Shows "Your OpalSwift plan" to one studio while prices are off (test charges of ₪1), so a
+     * real subscription can be tried on the live site before launch. Platform owner only. */
+    planTest: 'platform:plan.test',
   },
 
   // People and family management

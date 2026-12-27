@@ -13,6 +13,7 @@ import { formatAppointmentWhen } from '../lib/formatAppointmentWhen';
 import { friendlyError } from '@/lib/userError';
 
 import { queryKeys } from '@/lib/queryKeys';
+import { PERSON_PHONE_SELECT, personPhoneFromRow, type PersonPhoneRow } from '@/lib/personPhone';
 interface KnownClient {
   name: string;
   email: string | null;
@@ -31,7 +32,10 @@ export function BookForClientPanel({ onBooked }: { onBooked: () => void }) {
   const subdomain = tenant?.subdomain ?? '';
   const listId = useId();
   // Pick a day, pick a time (phase 1), the same as clients see.
-  const dayPicker = useIsReleased()('easy_booking');
+  const isReleased = useIsReleased();
+  const dayPicker = isReleased('easy_booking');
+  // Book and email the pay link in one press, the way classes work (owner, 23 Dec 2026).
+  const sendLink = isReleased('ask_for_payment');
   const [open, setOpen] = useState(false);
   const [offeringId, setOfferingId] = useState<string | null>(null);
   const [slot, setSlot] = useState<AvailableSlot | null>(null);
@@ -40,7 +44,7 @@ export function BookForClientPanel({ onBooked }: { onBooked: () => void }) {
   const [phone, setPhone] = useState('');
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [booked, setBooked] = useState<{ when: string; payUrl: string } | null>(null);
+  const [booked, setBooked] = useState<{ when: string; payUrl: string; emailedTo: string | null } | null>(null);
   const [copied, setCopied] = useState(false);
 
   const { data: offerings = [] } = useQuery({
@@ -56,12 +60,16 @@ export function BookForClientPanel({ onBooked }: { onBooked: () => void }) {
     queryFn: async (): Promise<KnownClient[]> => {
       const { data, error: err } = await supabase
         .from('people')
-        .select('name, email, phone')
+        .select(`name, email, ${PERSON_PHONE_SELECT}`)
         .eq('tenant_id', tenant!.id)
         .not('email', 'is', null)
         .order('name');
       if (err) throw err;
-      return (data ?? []) as KnownClient[];
+      return ((data ?? []) as unknown as Array<PersonPhoneRow & { name: string; email: string | null }>).map((p) => ({
+        name: p.name,
+        email: p.email,
+        phone: personPhoneFromRow(p),
+      }));
     },
     enabled: open && !!tenant?.id,
   });
@@ -109,9 +117,15 @@ export function BookForClientPanel({ onBooked }: { onBooked: () => void }) {
         clientEmail: email.trim(),
         clientPhone: phone.trim() || null,
       });
+      let emailedTo: string | null = null;
+      if (sendLink) {
+        // The booking stands even when the email can't go: the link is there to copy.
+        emailedTo = await BookingService.emailPayLink(prepared.engagement_id).catch(() => null);
+      }
       setBooked({
         when: formatAppointmentWhen(slot.starts_at, i18n.language),
         payUrl: `${window.location.origin}${prepared.redirect_path}`,
+        emailedTo,
       });
       onBooked();
     } catch (e) {
@@ -135,7 +149,11 @@ export function BookForClientPanel({ onBooked }: { onBooked: () => void }) {
         <p className="font-medium text-green-900">
           {t('scheduling.diary.booked_for_client', { name: name.trim(), when: booked.when })}
         </p>
-        <p className="text-sm text-green-900">{t('scheduling.diary.booked_pay_hint')}</p>
+        <p className="text-sm text-green-900">
+          {booked.emailedTo
+            ? t('scheduling.diary.pay_link_emailed', { email: booked.emailedTo })
+            : t('scheduling.diary.booked_pay_hint')}
+        </p>
         <div className="flex flex-wrap gap-2">
           <Button
             type="button"
@@ -243,7 +261,9 @@ export function BookForClientPanel({ onBooked }: { onBooked: () => void }) {
       <div className="flex flex-wrap gap-2">
         <Button type="submit" variant="primary" disabled={!slot || submitting}>
           {slot
-            ? t('scheduling.diary.book_at', { when: formatAppointmentWhen(slot.starts_at, i18n.language) })
+            ? t(sendLink ? 'scheduling.diary.book_and_send_at' : 'scheduling.diary.book_at', {
+                when: formatAppointmentWhen(slot.starts_at, i18n.language),
+              })
             : t('scheduling.diary.pick_a_time')}
         </Button>
         <Button

@@ -1,7 +1,7 @@
 import { useId } from 'react';
 import { useTranslation } from 'react-i18next';
 import { formatAgeRange } from '@/features/enrolment/lib/check-requirements';
-import { localeFor } from '@shared/format';
+import { classWhen } from '@/lib/classWhen';
 
 export interface PickableClass {
   id: string;
@@ -13,18 +13,6 @@ export interface PickableClass {
   max_age?: number | null;
   /** The term the class runs in: an enrol link with one class opens enrolment with it picked. */
   season_id?: string | null;
-}
-
-/** Pure: "Wednesday 16:30–17:15" in the admin's language (empty parts left out). */
-export function classWhen(c: PickableClass, locale: string): string {
-  const day =
-    c.day_of_week != null
-      ? new Intl.DateTimeFormat(localeFor(locale), { weekday: 'long', timeZone: 'UTC' }).format(
-          new Date(Date.UTC(2023, 0, 1 + c.day_of_week)),
-        )
-      : '';
-  const time = c.start_time ? `${c.start_time.slice(0, 5)}${c.end_time ? `–${c.end_time.slice(0, 5)}` : ''}` : '';
-  return [day, time].filter(Boolean).join(' ');
 }
 
 /**
@@ -84,7 +72,7 @@ export function ClassLinkPicker({
                 />
                 <span className="font-medium">{c.name}</span>
                 <span className="col-start-2 text-xs text-muted-foreground">
-                  {[classWhen(c, i18n.language), ages ? t('client_actions.link.ages', { ages }) : null, note ?? null].filter(Boolean).join(' · ')}
+                  {[classWhen(c, t, i18n.language), ages ? t('client_actions.link.ages', { ages }) : null, note ?? null].filter(Boolean).join(' · ')}
                 </span>
               </label>
             </li>

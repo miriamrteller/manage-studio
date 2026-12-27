@@ -12,6 +12,7 @@
 import { jewishDate } from "./bilingual-email.ts";
 import { localeFor } from "./email-dist/format.js";
 import { pickText, type Language } from "./email-dist/i18n/languages.js";
+import { copy, copyIn } from "./email-dist/i18n/copy.js";
 
 export interface ClassRemindersConfig {
   morning: boolean;
@@ -115,6 +116,27 @@ export function classOnDate(
   return { occurrence: { offering: o, start_time: o.start_time, end_time: o.end_time }, off: isOff(date) };
 }
 
+/**
+ * Whether the class meets again after `date` (a later session, or a regular class day in its
+ * season that is not off). False when the day off is the season's last class: the no-class
+ * notice then doesn't say "see you at the next class". Looks a year ahead at most.
+ */
+export function hasClassAfter(
+  o: ReminderOffering,
+  date: string,
+  sessions: ReminderSession[],
+  isOff: (date: string) => boolean,
+): boolean {
+  if (sessions.some((s) => s.offering_id === o.id && s.session_date > date)) return true;
+  for (let i = 1; i <= 366; i++) {
+    const day = addDays(date, i);
+    if (o.season_end && day > o.season_end) return false;
+    const c = classOnDate(o, day, sessions, isOff);
+    if (c && !c.off) return true;
+  }
+  return false;
+}
+
 /** "16:30:00" -> "16:30" (Hebrew) or "4:30" (English, as Israeli parents say it for afternoon classes). */
 export function formatClassTime(time: string, lang: Language): string {
   const [h = "0", m = "00"] = time.split(":");
@@ -140,8 +162,7 @@ function firstName(name: string | null): string {
 
 function greeting(name: string | null, lang: Language): string {
   const first = firstName(name);
-  if (lang === "he") return first ? `שלום ${first},` : "שלום,";
-  return first ? `Hi ${first},` : "Hi,";
+  return first ? copy(lang, "class_reminders.greeting_named", { name: first }) : copy(lang, "class_reminders.greeting");
 }
 
 export interface ReminderEmailInput {
@@ -173,18 +194,34 @@ export interface FamilyEmailInput {
   classes: FamilyClass[];
   wear: string;
   studio: string;
+  /**
+   * The studio's own words (emailTexts class_morning / no_class, owner 23 Dec 2026): the message
+   * replaces our closing line, the sign-off goes under it. The class, the day, the time, the
+   * place and the children's names stay locked.
+   */
+  words?: { message?: string | null; signoff?: string | null } | null;
+  /** No-class notice: none of these classes meets again this season (our closing changes). */
+  noNextClass?: boolean;
+}
+
+/** The closing lines: the studio's message (else ours), its sign-off, then the studio's name. */
+function closing(ours: string, input: { words?: FamilyEmailInput["words"]; studio: string }): string[] {
+  const message = input.words?.message?.trim() || ours;
+  const signoff = input.words?.signoff?.trim();
+  return [message, ...(signoff ? ["", signoff] : []), input.studio];
 }
 
 /**
- * "Noa", "Noa and Tamar", "Noa, Tamar and Ella"; Hebrew "נועה ותמר".
- * `prefix` is a Hebrew preposition joined to every name ("ל" -> "לנועה ולתמר").
+ * "Noa", "Noa and Tamar", "Noa, Tamar and Ella" (the joining word comes from the
+ * language's wording). `prefix` is joined to every name, for languages that attach
+ * a preposition to the name (class_reminders.for_prefix).
  */
 export function joinNames(names: string[], lang: Language, prefix = ""): string {
   const list = names.map((n) => `${prefix}${n}`);
   if (list.length <= 1) return list[0] ?? "";
   const last = list[list.length - 1];
   const rest = list.slice(0, -1);
-  return lang === "he" ? `${rest.join(", ")} ו${last}` : `${rest.join(", ")} and ${last}`;
+  return copy(lang, "class_reminders.and_join", { rest: rest.join(", "), last });
 }
 
 /** The children's first names in a family email, in order, each once. */
@@ -202,55 +239,46 @@ function timeRange(c: { startTime: string; endTime: string | null }, lang: Langu
  * one email.
  */
 export function familyMorningReminderEmail(input: FamilyEmailInput): { subject: string; body: string } {
-  const he = input.lang === "he";
+  const t = copyIn(input.lang);
   const classes = [...input.classes].sort((a, b) => a.startTime.localeCompare(b.startTime));
   const names = childNames(classes);
   const first = classes[0];
+  const startsAt = formatClassTime(first.startTime, input.lang);
   const lines: string[] = [greeting(input.parentName, input.lang), ""];
   let subject: string;
   if (classes.length === 1) {
     const who = names[0] ?? "";
-    const time = timeRange(first, input.lang);
-    if (he) {
-      lines.push(who ? `תזכורת: השיעור של ${who} (${first.className}) היום, ${time}.` : `תזכורת: השיעור (${first.className}) היום, ${time}.`);
-      subject = who
-        ? `תזכורת: השיעור של ${who} (${first.className}) היום ב-${formatClassTime(first.startTime, "he")}`
-        : `תזכורת: ${first.className} היום ב-${formatClassTime(first.startTime, "he")}`;
-    } else {
-      lines.push(who ? `A reminder that ${who}'s class (${first.className}) is today at ${time}.` : `A reminder that ${first.className} is today at ${time}.`);
-      subject = who
-        ? `Reminder: ${who}'s class (${first.className}) today at ${formatClassTime(first.startTime, "en")}`
-        : `Reminder: ${first.className} today at ${formatClassTime(first.startTime, "en")}`;
-    }
+    const vars = { who, cls: first.className, time: timeRange(first, input.lang) };
+    lines.push(t(who ? "class_reminders.morning_one_named" : "class_reminders.morning_one", vars));
+    subject = t(who ? "class_reminders.subject_one_named" : "class_reminders.subject_one", { ...vars, time: startsAt });
   } else {
     const who = joinNames(names, input.lang);
-    lines.push(he ? "תזכורת לשיעורים של היום:" : "A reminder of today's classes:");
+    lines.push(t("class_reminders.morning_many"));
     for (const c of classes) {
       const n = firstName(c.studentName);
       lines.push(`- ${n ? `${n}: ` : ""}${c.className}, ${timeRange(c, input.lang)}`);
     }
-    subject = he
-      ? `תזכורת: השיעורים${who ? ` של ${who}` : ""} היום מ-${formatClassTime(first.startTime, "he")}`
-      : `Reminder: ${who ? `${who}'s classes` : "classes"} today from ${formatClassTime(first.startTime, "en")}`;
+    subject = t(who ? "class_reminders.subject_many_named" : "class_reminders.subject_many", { who, time: startsAt });
   }
   lines.push("");
+  const where = t("class_reminders.where");
   const places = [...new Set(classes.map((c) => c.location).filter((l): l is string => !!l))];
   if (places.length === 1) {
-    lines.push(`${he ? "איפה" : "Where"}: ${places[0]}`);
+    lines.push(`${where}: ${places[0]}`);
   } else {
     for (const c of classes) {
-      if (c.location) lines.push(`${he ? "איפה" : "Where"} (${c.className}): ${c.location}`);
+      if (c.location) lines.push(`${where} (${c.className}): ${c.location}`);
     }
   }
-  if (input.wear) lines.push(`${he ? "מה ללבוש" : "What to wear"}: ${input.wear}`);
+  if (input.wear) lines.push(`${t("class_reminders.what_to_wear")}: ${input.wear}`);
   if (places.length > 0 || input.wear) lines.push("");
-  lines.push(he ? "נתראה!" : "See you soon!", input.studio);
+  lines.push(...closing(t("class_reminders.see_you"), input));
   return { subject, body: lines.join("\n") };
 }
 
 /** The no-class notice for one family, naming each child and her class. */
 export function familyNoClassEmail(input: Omit<FamilyEmailInput, "wear">): { subject: string; body: string } {
-  const he = input.lang === "he";
+  const t = copyIn(input.lang);
   const jd = jewishDate(input.date, input.lang);
   const day = `${formatDay(input.date, input.lang)}${jd ? ` (${jd})` : ""}`;
   const names = childNames(input.classes);
@@ -258,19 +286,19 @@ export function familyNoClassEmail(input: Omit<FamilyEmailInput, "wear">): { sub
   let line: string;
   let subject: string;
   if (names.length === 0) {
-    const classList = joinNames([...new Set(parts.map((p) => p.cls))], input.lang);
-    line = he ? `לידיעתכם, ב${day} אין שיעור (${classList}).` : `Just so you know, there's no ${classList} class on ${day}.`;
-    subject = he ? `אין שיעור ב${day}` : `No class on ${day}`;
+    const classes = joinNames([...new Set(parts.map((p) => p.cls))], input.lang);
+    line = t("class_reminders.no_class_list", { classes, day });
+    subject = t("class_reminders.no_class_subject", { day });
   } else {
+    const prefix = t("class_reminders.for_prefix");
     const named = parts.map((p) => (p.name ? `${p.name} (${p.cls})` : p.cls));
-    line = he
-      ? `לידיעתכם, ב${day} אין שיעור ${joinNames(named, "he", "ל")}.`
-      : `Just so you know, there's no class for ${joinNames(named, "en")} on ${day}.`;
-    subject = he
-      ? `אין שיעור ${joinNames(names, "he", "ל")} ב${day}`
-      : `No class for ${joinNames(names, "en")} on ${day}`;
+    line = t("class_reminders.no_class_named", { names: joinNames(named, input.lang, prefix), day });
+    subject = t("class_reminders.no_class_subject_named", { names: joinNames(names, input.lang, prefix), day });
   }
-  return { subject, body: [greeting(input.parentName, input.lang), "", line, "", input.studio].join("\n") };
+  return {
+    subject,
+    body: [greeting(input.parentName, input.lang), "", line, "", ...closing(t(input.noNextClass ? "class_reminders.no_class_closing_last" : "class_reminders.no_class_closing"), input)].join("\n"),
+  };
 }
 
 export function morningReminderEmail(input: ReminderEmailInput): { subject: string; body: string } {

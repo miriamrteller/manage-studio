@@ -1,6 +1,7 @@
 import { supabase } from '@/lib/supabase';
 import type { PhotoProduct } from '@shared/index';
 import type { PhotoOrderStatus } from './photoShopService';
+import { preparePaymentScreenshot } from '@/lib/paymentScreenshot';
 import { PROOF_MAX_BYTES, isProofImageType, type PayDirectMethod, type PayDirectWay } from '@shared/paymentMethods';
 
 /** What the client sees of a shoot's photo shop (get_client_photo_shop). No gallery id. */
@@ -69,6 +70,12 @@ export interface PhotoShopPreview extends ClientPhotoGallery {
   /** SmugMug galleries: "lost" when SmugMug refused the studio's connection. */
   smugmugConnection?: 'ok' | 'lost' | 'unknown';
 }
+
+/**
+ * Which order's payment page: by shoot and order when signed in (the portal), or by the
+ * order's payment token from its email link, with no sign-in (owner, 23 Dec 2026).
+ */
+export type PhotoOrderRef = { engagementId: string; orderId: string } | { token: string };
 
 export interface PhotoOrderPayment {
   studioName: string;
@@ -149,9 +156,9 @@ export class ClientPhotoShopService {
    * refresh: none of the photos loaded, so ask for fresh links from the gallery.
    */
   /** The order's payment page: the studio's Bit / bank transfer details and the order. */
-  static async payment(engagementId: string, orderId: string): Promise<PhotoOrderPayment | null> {
+  static async payment(ref: PhotoOrderRef): Promise<PhotoOrderPayment | null> {
     const { data, error } = await supabase.functions.invoke('client-photo-shop', {
-      body: { action: 'payment', engagementId, orderId },
+      body: { action: 'payment', ...ref },
     });
     if (error) {
       const code = await errorCode(error);
@@ -185,23 +192,24 @@ export class ClientPhotoShopService {
   }
 
   /**
-   * The client's payment screenshot for a Bit / bank transfer order (images up to 5 MB).
+   * The client's payment screenshot for a Bit / bank transfer order (shrunk to fit 5 MB first).
    * Saved on the order and emailed to the studio. Never changes the order.
    */
   /** The way the client picked on the payment page (cash / cheque: no screenshot needed). */
-  static async chooseMethod(engagementId: string, orderId: string, method: PayDirectMethod): Promise<void> {
+  static async chooseMethod(ref: PhotoOrderRef, method: PayDirectMethod): Promise<void> {
     const { error } = await supabase.functions.invoke('client-photo-shop', {
-      body: { action: 'method', engagementId, orderId, method },
+      body: { action: 'method', ...ref, method },
     });
     if (error) throw new ClientPhotoShopError((await errorCode(error)) ?? 'server_error');
   }
 
-  static async sendProof(engagementId: string, orderId: string, file: File, method?: PayDirectMethod): Promise<void> {
+  static async sendProof(ref: PhotoOrderRef, picked: File, method?: PayDirectMethod): Promise<void> {
+    const file = await preparePaymentScreenshot(picked);
     if (!isProofImageType(file.type)) throw new ClientPhotoShopError('proof_not_image');
     if (file.size > PROOF_MAX_BYTES) throw new ClientPhotoShopError('proof_too_big');
     const image = await fileToBase64(file);
     const { error } = await supabase.functions.invoke('client-photo-shop', {
-      body: { action: 'proof', engagementId, orderId, image, ...(method ? { method } : {}) },
+      body: { action: 'proof', ...ref, image, ...(method ? { method } : {}) },
     });
     if (error) throw new ClientPhotoShopError((await errorCode(error)) ?? 'server_error');
   }

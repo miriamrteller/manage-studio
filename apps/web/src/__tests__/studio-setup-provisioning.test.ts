@@ -3,6 +3,7 @@
  * provisioning, and the owner invite.
  * Run: pnpm -C apps/web test studio-setup-provisioning.test.ts
  */
+import { bookingsCloseAfterTrial } from '@shared/platformPlan';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { describe, it, expect, vi } from 'vitest';
@@ -52,6 +53,7 @@ function fakeDeps(over: Partial<ProvisionStudioDeps> = {}): ProvisionStudioDeps 
     tenantSubdomain: vi.fn(async () => 'creativeballet'),
     inviteUser: vi.fn(async () => ({ userId: 'user-new' })),
     assignOwner: vi.fn(async () => {}),
+    startTrial: vi.fn(async () => {}),
     ...over,
   };
 }
@@ -162,6 +164,27 @@ describe('provisionStudio', () => {
     expect(deps.provisionStudio).toHaveBeenCalledWith(expect.objectContaining({ paymentProvider: 'offline', invoicingProvider: 'none' }));
     expect(deps.inviteUser).toHaveBeenCalledWith('owner@example.com', 'creativeballet');
     expect(deps.assignOwner).toHaveBeenCalledWith('tenant-new', 'user-new');
+  });
+
+  it('a studio made by hand starts the same 14-day free trial as a self-serve one (opening, 26 Dec 2026)', async () => {
+    const deps = fakeDeps({ now: () => new Date('2027-01-01T10:00:00.000Z') });
+    await provisionStudio(deps, ProvisionStudioSchema.parse(base));
+    expect(deps.startTrial).toHaveBeenCalledWith('tenant-new', {
+      endsAt: '2027-01-15T10:00:00.000Z',
+      bookingsCloseAt: bookingsCloseAfterTrial('2027-01-15T10:00:00.000Z'),
+    });
+  });
+
+  it('a trial that cannot be started stops before the owner is invited (never a studio that is free for ever)', async () => {
+    const deps = fakeDeps({ startTrial: vi.fn(async () => { throw new Error('db down'); }) });
+    await expect(provisionStudio(deps, ProvisionStudioSchema.parse(base))).rejects.toThrow('db down');
+    expect(deps.inviteUser).not.toHaveBeenCalled();
+  });
+
+  it('a failed check before creating anything never starts a trial', async () => {
+    const deps = fakeDeps({ findProfileByEmail: vi.fn(async () => ({ id: 'u-1', tenant_id: 'other' })) });
+    await provisionStudio(deps, ProvisionStudioSchema.parse(base));
+    expect(deps.startTrial).not.toHaveBeenCalled();
   });
 
   it('refuses an email that belongs to another studio, before creating anything', async () => {

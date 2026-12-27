@@ -13,6 +13,7 @@ workers and the marketing site's functions.
 
 | Secret | Copies | Rotate with |
 |---|---|---|
+| `UNROUTED_MAIL_FORWARD_TO` (not secret, kept private) | GitHub `production` secret → worker `lead-email-ingest` as `FORWARD_UNROUTED_TO` | Change the GitHub secret, then run **deploy-lead-email** |
 | `CRM_INGEST_SECRET` | Worker `lead-email-ingest` · prod Supabase Edge secret · marketing Pages project `opalswift-il` | Actions → **deploy-lead-email** → tick *rotate_ingest_secret*, then run **deploy-marketing** |
 | `CRON_SECRET` (prod and dev, separate values) | Edge secret `CRON_SECRET` · DB row `private.platform_config.cron_secret` (read by every `pg_cron` job) | Actions → **rotate-secrets** → `CRON_SECRET` + project |
 | `SEND_EMAIL_HOOK_SECRET` (prod and dev, separate values) | Edge secret (`send-auth-email`) · Auth → Hooks → Send Email secret | Actions → **rotate-secrets** → `SEND_EMAIL_HOOK_SECRET` + project |

@@ -104,7 +104,7 @@ Deno.serve(withMonitoring("record-payment", async (req) => {
 
   const { data: engagement, error: engagementError } = await service
     .from("engagements")
-    .select("id, tenant_id, person_id, offering_id, billing_account_id, status, discount_minor, first_discount_minor, discount_lines, term_price, own_monthly_minor")
+    .select("id, tenant_id, person_id, offering_id, billing_account_id, status, booked_starts_at, discount_minor, first_discount_minor, discount_lines, term_price, own_monthly_minor")
     .eq("id", body.engagement_id)
     .single();
 
@@ -231,7 +231,7 @@ Deno.serve(withMonitoring("record-payment", async (req) => {
   }
 
   const [{ data: offering }, { data: tenant }] = await Promise.all([
-    service.from("offerings").select("price_minor, currency").eq("id", engagement.offering_id).single(),
+    service.from("offerings").select("price_minor, currency, offering_type").eq("id", engagement.offering_id).single(),
     service.from("tenants").select("currency").eq("id", tenantId).single(),
   ]);
 
@@ -263,7 +263,17 @@ Deno.serve(withMonitoring("record-payment", async (req) => {
   const totalMinor = body.amount_minor ?? pricing.totalMinor;
   // Paid in parts: the place goes ahead (nothing blocks), and what is left of the first month
   // (or of the term) stays owed until it is paid.
-  const period = firstPaymentPeriod({ term_price: term ?? engagement.term_price }, studioDate());
+  // A booked appointment's rest is its booking balance (finalise-payment makes it), never a month
+  // part too: one rule for what is left of a booking (bug: a deposit recorded by hand was owed
+  // twice, once as a month and once as the booking balance).
+  // (A project has its quote's deposit and balance, so it is left as before.)
+  const { data: projectJob } = await service
+    .from("job_details")
+    .select("engagement_id")
+    .eq("engagement_id", body.engagement_id)
+    .maybeSingle();
+  const isBooking = offering.offering_type === "appointment" && Boolean(engagement.booked_starts_at) && !projectJob;
+  const period = isBooking ? null : firstPaymentPeriod({ term_price: term ?? engagement.term_price }, studioDate());
   const leftMinor = leftAfter(pricing.totalMinor, 0, totalMinor);
 
   const { data: person } = await service
@@ -296,7 +306,7 @@ Deno.serve(withMonitoring("record-payment", async (req) => {
       paid_at: paid.paidAt,
       description: body.note ?? `Manual ${body.method} payment`,
       paid_for_period: period,
-      period_due_minor: pricing.totalMinor,
+      period_due_minor: isBooking ? null : pricing.totalMinor,
       created_by: auth.user.id,
       approved_by: auth.user.id,
     })
@@ -334,5 +344,5 @@ Deno.serve(withMonitoring("record-payment", async (req) => {
   });
 
   await confirmToPayer(service, tenantId, paymentRow.id as string, body.send_confirmation);
-  return jsonResponse({ ok: true, paymentId: paymentRow.id, period, leftMinor });
+  return jsonResponse({ ok: true, paymentId: paymentRow.id, period, leftMinor, ...(isBooking ? { booking: true } : {}) });
 }));

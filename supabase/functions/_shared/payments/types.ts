@@ -29,10 +29,12 @@ export interface ChargeParams {
   saveCard?: boolean;
   installments?: number; // GAP 1: number of installments (1–12); defaults to 1
   /**
-   * Tax-document line for providers that issue the document bundled with the
-   * charge (YPay docType 109). Defaults to the enrolment wording when absent.
+   * What the client is paying for, as the studio names it (the class, booking, project payment
+   * or shop order). It is the item line on the receipt the payment provider issues, so every
+   * charge must say what was bought: there is no generic fallback such as "Enrolment".
+   * charge-line-item-guard.test.ts checks every charge passes one.
    */
-  lineItem?: { name: string; description?: string };
+  lineItem: { name: string; description?: string };
   /**
    * Takbull only: pay with Bit (PaymentMethodType 21) instead of a card. On a phone
    * (isMobile) Takbull answers with a link that opens the Bit app.

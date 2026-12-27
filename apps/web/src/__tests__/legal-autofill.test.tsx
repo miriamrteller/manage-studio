@@ -21,7 +21,7 @@ const h = vi.hoisted(() => ({
   tenantRow: { payment_provider: 'grow', invoicing_provider: 'icount', offline_payment_instructions: '', invoice_license_number: '' } as Record<string, string>,
 }));
 vi.mock('@/hooks/useCurrentUser', () => ({
-  useCurrentUser: () => ({ user: { id: 'u-1', tenant_id: 't-1', full_name: 'Dana Levi' }, isLoading: false, isProfileChecked: true }),
+  useCurrentUser: () => ({ user: { id: 'u-1', tenant_id: 't-1', full_name: 'Dana Thornby' }, isLoading: false, isProfileChecked: true }),
 }));
 vi.mock('@/hooks/useTenant', () => {
   const tenant = { id: 't-1', name: 'Creative Ballet', subdomain: 'creativeballet' };
@@ -122,7 +122,7 @@ describe('legalAutofill', () => {
   const src = {
     tenantName: 'Creative Ballet',
     contactEmail: 'info@creativeballet.test',
-    ownerName: 'Dana Levi',
+    ownerName: 'Dana Thornby',
     paymentProvider: 'grow',
     invoicingProvider: 'icount',
     offlinePayments: true,
@@ -135,8 +135,8 @@ describe('legalAutofill', () => {
       email: 'info@creativeballet.test',
       privacy_contact_email: 'info@creativeballet.test',
       accessibility_contact_email: 'info@creativeballet.test',
-      privacy_contact_name: 'Dana Levi',
-      accessibility_contact_name: 'Dana Levi',
+      privacy_contact_name: 'Dana Thornby',
+      accessibility_contact_name: 'Dana Thornby',
       payment_providers: 'Grow, iCount',
       business_number: '514123456',
       payment_methods: "card through the payment page (Grow); bank transfer or cash, as the studio's payment instructions say",
@@ -234,7 +234,7 @@ describe('Settings → Legal', () => {
     expect(details).toContainElement(name);
     await waitFor(() => expect(name).toHaveValue('Creative Ballet'));
     expect(screen.getByLabelText(/Privacy contact email/)).toHaveValue('info@creativeballet.test');
-    expect(screen.getByLabelText(/Privacy contact \(name or role\)/)).toHaveValue('Dana Levi');
+    expect(screen.getByLabelText(/Privacy contact \(name or role\)/)).toHaveValue('Dana Thornby');
     expect(screen.getByLabelText(/Payment and invoicing providers/)).toHaveValue('Grow, iCount');
     expect(screen.queryByLabelText(/Price for the season/)).toBeNull();
     expect(screen.queryByLabelText(/Season name/)).toBeNull();
@@ -271,7 +271,7 @@ describe('legal pack Confirm', () => {
       ...TYPED,
       legal_name: 'Creative Ballet',
       privacy_contact_email: 'info@creativeballet.test',
-      privacy_contact_name: 'Dana Levi',
+      privacy_contact_name: 'Dana Thornby',
       payment_providers: 'Grow, iCount',
     });
   });

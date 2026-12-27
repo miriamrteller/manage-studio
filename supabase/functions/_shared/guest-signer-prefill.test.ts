@@ -6,18 +6,18 @@
 import { assertEquals } from "https://deno.land/std@0.224.0/assert/mod.ts";
 import { pickGuestSignerPrefill } from "./guest-signer-prefill.ts";
 
-const parent = { name: "Dana Cohen", email: "Dana@Example.test", phone: "050-000-0001" };
-const child = { name: "Yael Cohen", email: "yael@example.test", phone: null };
+const parent = { name: "Dana Pemberly", email: "Dana@Example.test", phone: "050-000-0001" };
+const child = { name: "Yeva Pemberly", email: "yeva@example.test", phone: null };
 
 Deno.test("the link's email picks the signer: name, email and phone", () => {
   assertEquals(pickGuestSignerPrefill("dana@example.test", [parent, child]), {
-    full_name: "Dana Cohen",
+    full_name: "Dana Pemberly",
     email: "dana@example.test",
     phone: "050-000-0001",
   });
-  assertEquals(pickGuestSignerPrefill(" YAEL@example.test ", [parent, child]), {
-    full_name: "Yael Cohen",
-    email: "yael@example.test",
+  assertEquals(pickGuestSignerPrefill(" YEVA@example.test ", [parent, child]), {
+    full_name: "Yeva Pemberly",
+    email: "yeva@example.test",
     phone: null,
   });
 });

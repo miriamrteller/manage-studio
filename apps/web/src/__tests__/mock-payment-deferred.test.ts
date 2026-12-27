@@ -4,7 +4,7 @@ import { MockPaymentProvider } from "../../../../supabase/functions/_shared/paym
 describe("mock payment deferred checkout (G0)", () => {
   it("createCharge does not emit sync finalisation event", async () => {
     const provider = new MockPaymentProvider();
-    const result = await provider.createCharge({
+    const result = await provider.createCharge({ lineItem: { name: 'Ballet' },
       amountMinor: 100,
       currency: "ILS",
       idempotencyKey: "test-key",

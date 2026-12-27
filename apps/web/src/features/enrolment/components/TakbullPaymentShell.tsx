@@ -4,6 +4,7 @@ import { Button } from '@/components/ui/button';
 import { Modal } from '@/components/ui/modal';
 import { supabase } from '@/lib/supabase';
 import { isPhoneBrowser } from '@/lib/tenantProviderRouting';
+import { PaymentNotThrough, PaymentSuccessful } from '@/features/card-payments/PaymentSuccessful';
 
 /** Takbull's payment page origin (ApiDocs: the page posts its messages from here). */
 export const TAKBULL_ORIGIN = 'https://api.takbull.co.il';
@@ -87,7 +88,6 @@ export function TakbullPaymentShell({
   // On a phone "Pay with Bit" sits above, so the card window opens on a tap; elsewhere at once.
   const [open, setOpen] = useState(() => !isPhoneBrowser());
   const [phase, setPhase] = useState<Phase>('paying');
-  const [failureReason, setFailureReason] = useState<string | null>(null);
   const [declined, setDeclined] = useState(false);
   const [height, setHeight] = useState(DEFAULT_HEIGHT);
   const [attempt, setAttempt] = useState(0);
@@ -120,7 +120,6 @@ export function TakbullPaymentShell({
     let active = true;
     const startedAt = Date.now();
     setPhase((p) => (p === 'checking' ? p : 'paying'));
-    setFailureReason(null);
 
     const tick = async () => {
       if (!active) return;
@@ -132,7 +131,6 @@ export function TakbullPaymentShell({
         return;
       }
       if (status.failureReason) {
-        setFailureReason(status.failureReason);
         setPhase('failed');
         return;
       }
@@ -177,6 +175,10 @@ export function TakbullPaymentShell({
 
   const title = t('enrolment.takbull_payment_title', { defaultValue: 'Secure payment' });
 
+  // Takbull's page says it went through: the shared calm "Checking your payment" until our
+  // server confirms it (then the page shows "Payment successful").
+  if (phase === 'checking' && !open) return <PaymentSuccessful state="checking" />;
+
   return (
     <div className="space-y-4">
       {above}
@@ -188,11 +190,9 @@ export function TakbullPaymentShell({
           })}
         </p>
         {declined && (
-          <p className="text-sm text-destructive mb-3" role="alert">
-            {t('enrolment.takbull_declined', {
-              defaultValue: 'The payment didn’t go through. Check the details and try again.',
-            })}
-          </p>
+          <div className="mb-3">
+            <PaymentNotThrough />
+          </div>
         )}
         <iframe
           ref={frameRef}
@@ -204,7 +204,7 @@ export function TakbullPaymentShell({
         />
       </Modal>
 
-      {!open && phase !== 'checking' && (
+      {!open && phase !== 'checking' && phase !== 'failed' && (
         <Button type="button" variant="primary" className="w-full" onClick={() => setOpen(true)}>
           {t('enrolment.takbull_open_window', { defaultValue: 'Pay by card' })}
         </Button>
@@ -219,9 +219,20 @@ export function TakbullPaymentShell({
       </div>
 
       {phase === 'failed' && (
-        <p className="text-sm text-destructive" role="alert">
-          {failureReason ?? t('enrolment.payment_failed')}
-        </p>
+        <PaymentNotThrough>
+          <Button
+            type="button"
+            variant="primary"
+            className="w-full"
+            onClick={() => {
+              setPhase('paying');
+              setOpen(true);
+              setAttempt((n) => n + 1);
+            }}
+          >
+            {t('payment_not_through.try_again')}
+          </Button>
+        </PaymentNotThrough>
       )}
 
       {phase === 'timeout' && (
@@ -236,7 +247,7 @@ export function TakbullPaymentShell({
         <Button type="button" variant="outline" className="flex-1" onClick={onPrevious}>
           {t('common.back')}
         </Button>
-        {(phase === 'timeout' || phase === 'failed') && (
+        {phase === 'timeout' && (
           <Button type="button" variant="primary" className="flex-1" onClick={() => setAttempt((n) => n + 1)}>
             {t('enrolment.takbull_retry', { defaultValue: 'Try again' })}
           </Button>

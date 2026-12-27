@@ -28,6 +28,7 @@ import { BOOKING_CHANGEABLE_STATUSES } from '@shared/bookingChange';
 import { MoveBookingPanel } from './MoveBookingPanel';
 
 import { queryKeys } from '@/lib/queryKeys';
+import { localStore } from '@/lib/browserStorage';
 /** Pixels per hour in the week grid. */
 const HOUR_PX = 48;
 
@@ -61,7 +62,7 @@ const SHOW_KEY = 'opalswift.diary.show';
 
 function savedShow(): ShowFilter {
   try {
-    const v = window.localStorage.getItem(SHOW_KEY);
+    const v = localStore.getItem(SHOW_KEY);
     return v === 'class' || v === 'booking' ? v : 'all';
   } catch {
     return 'all';
@@ -140,7 +141,7 @@ export function DiaryView(props: DiaryViewProps) {
     setShow(next);
     setSelectedId(null);
     try {
-      window.localStorage.setItem(SHOW_KEY, next);
+      localStore.setItem(SHOW_KEY, next);
     } catch {
       // Private mode: the choice lasts until the page is left.
     }

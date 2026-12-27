@@ -3,9 +3,11 @@ import type { ChargeParams, ChargeResult } from "./types.ts";
 import { buildChargeMetadata } from "./providers/mock.ts";
 import { resolveMonthAmount } from "./month-amount.ts";
 import { dueMonth } from "../email-dist/classCharge.js";
-import { cardLinkSupported } from "../email-dist/providerPairing.js";
+import { cardLinkSupported, cardPaymentOffered } from "../email-dist/providerPairing.js";
+import { STUDIO_CARD_COLUMNS, studioCardFacts } from "./card-offered.ts";
 import { localeFor } from "../email-dist/format.js";
 import type { Language } from "../email-dist/i18n/languages.js";
+import { copyIn } from "../email-dist/i18n/copy.js";
 import { currencyOf } from "../email-dist/currency.js";
 
 /**
@@ -58,11 +60,15 @@ export async function createCardLinkCharge(
 ): Promise<CardLinkResult> {
   const { data: tenant } = await service
     .from("tenants")
-    .select("id, currency, payment_provider")
+    .select(`id, currency, ${STUDIO_CARD_COLUMNS}`)
     .eq("id", input.tenantId)
     .single();
   if (!tenant) return { ok: false, status: 404, code: "not_found", error: "Tenant not found" };
-  if (!cardLinkSupported(tenant.payment_provider as string | null)) {
+  // A card link is a card payment: refused where the studio doesn't take cards (its switch).
+  if (
+    !cardLinkSupported(tenant.payment_provider as string | null) ||
+    !cardPaymentOffered(studioCardFacts(tenant), { kind: "checkout" })
+  ) {
     return {
       ok: false,
       status: 409,
@@ -113,7 +119,7 @@ export async function createCardLinkCharge(
 
   const { data: offering } = await service
     .from("offerings")
-    .select("price_minor, currency")
+    .select("name, price_minor, currency")
     .eq("id", engagement.offering_id)
     .single();
   if (!offering) return { ok: false, status: 404, code: "not_found", error: "Offering not found" };
@@ -148,6 +154,7 @@ export async function createCardLinkCharge(
     currency,
     idempotencyKey: cardLinkRef(schedule.id as string, period),
     metadata,
+    lineItem: { name: offering.name as string },
     saveCard: true,
   });
   if (!charge.pageUrl) {
@@ -165,7 +172,7 @@ export async function createCardLinkCharge(
   };
 }
 
-/** Email wording for the card link (en + he). `month` is already formatted, e.g. "December 2026". */
+/** Email wording for the card link (card_link.* in the translation files). `month` is already formatted, e.g. "December 2026". */
 export function buildCardLinkEmailCopy(input: {
   language: Language;
   studentName: string;
@@ -173,20 +180,12 @@ export function buildCardLinkEmailCopy(input: {
   month: string;
 }): { subject: string; intro: string; ctaButton: string; description: string } {
   const { language, studentName, className, month } = input;
-  if (language === "he") {
-    return {
-      subject: `הוספת כרטיס לתשלום החודשי — ${className}`,
-      intro: `כדי לשלם על ${className} של ${studentName} בכרטיס בכל חודש, שלמו כאן על ${month}. ` +
-        "הכרטיס יישמר, והחודשים הבאים יחויבו בו אוטומטית.",
-      ctaButton: "תשלום ושמירת הכרטיס",
-      description: `${studentName} — ${className}, ${month}`,
-    };
-  }
+  const t = copyIn(language);
+  const vars = { student: studentName, cls: className, month };
   return {
-    subject: `Add a card for monthly payments — ${className}`,
-    intro: `To pay for ${studentName}'s ${className} by card each month, pay for ${month} here. ` +
-      "Your card will be saved and the following months will be charged to it automatically.",
-    ctaButton: "Pay and save card",
+    subject: t("card_link.subject", vars),
+    intro: t("card_link.intro", vars),
+    ctaButton: t("card_link.button"),
     description: `${studentName} — ${className}, ${month}`,
   };
 }

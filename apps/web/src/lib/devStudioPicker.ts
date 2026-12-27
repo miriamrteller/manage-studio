@@ -13,6 +13,7 @@
  */
 
 import { appRootHostname } from './tenantUrl';
+import { localStore, sessionStore, type SafeStorage } from '@/lib/browserStorage';
 
 const STORAGE_KEY = 'opalswift.devStudio';
 /** Stored instead of a studio when the OpalSwift platform pages (sign-up, welcome) are chosen. */
@@ -45,13 +46,8 @@ export function isDevPickerActive(): boolean {
   return window.location.hostname.trim().toLowerCase().replace(/\.$/, '') === appRootHostname();
 }
 
-function storage(kind: 'local' | 'session'): Storage | null {
-  try {
-    if (typeof window === 'undefined') return null;
-    return kind === 'local' ? window.localStorage : window.sessionStorage;
-  } catch {
-    return null;
-  }
+function storage(kind: 'local' | 'session'): SafeStorage {
+  return kind === 'local' ? localStore : sessionStore;
 }
 
 function isValidChoice(value: string | null | undefined): value is string {

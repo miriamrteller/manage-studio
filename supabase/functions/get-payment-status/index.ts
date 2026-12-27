@@ -33,7 +33,7 @@ Deno.serve(withMonitoring("get-payment-status", async (req) => {
 
     const { data: engagement } = await service
       .from("engagements")
-      .select("id, tenant_id, person_id, status")
+      .select("id, tenant_id, person_id, status, offering_id")
       .eq("id", body.engagement_id)
       .single();
     if (!engagement) return jsonResponse({ error: "Engagement not found" }, 404);
@@ -72,7 +72,7 @@ Deno.serve(withMonitoring("get-payment-status", async (req) => {
 
     const { data: payment } = await service
       .from("payments")
-      .select("id, status")
+      .select("id, status, total_amount_minor, currency")
       .eq("engagement_id", body.engagement_id)
       .eq("status", "succeeded")
       .order("created_at", { ascending: false })
@@ -80,7 +80,23 @@ Deno.serve(withMonitoring("get-payment-status", async (req) => {
       .maybeSingle();
 
     if (payment) {
-      return jsonResponse({ paid: true, paymentId: payment.id });
+      // What was paid, for the "Payment successful" screen (the caller may see this engagement).
+      const { data: offering } = engagement.offering_id
+        ? await service
+          .from("offerings")
+          .select("name")
+          .eq("id", engagement.offering_id)
+          .eq("tenant_id", tenantId)
+          .maybeSingle()
+        : { data: null };
+      const what = (offering?.name as string | undefined) ?? null;
+      return jsonResponse({
+        paid: true,
+        paymentId: payment.id,
+        amountMinor: Number(payment.total_amount_minor ?? 0),
+        currency: payment.currency ?? null,
+        what,
+      });
     }
 
     const { data: failure } = await service

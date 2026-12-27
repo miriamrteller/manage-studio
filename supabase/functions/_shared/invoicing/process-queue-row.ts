@@ -23,11 +23,16 @@ export interface QueueRow {
   status: string;
 }
 
+/**
+ * A row left 'processing' past the cutoff: the run stopped while it may have been talking to
+ * the invoicing service, so the document may exist. It becomes 'unsure' (the studio checks
+ * once), never 'pending' again: a blind retry could number a second legal document.
+ */
 export async function resetStaleProcessingRows(service: SupabaseClient): Promise<number> {
   const cutoff = new Date(Date.now() - STALE_PROCESSING_MINUTES * 60 * 1000).toISOString();
   const { data, error } = await service
     .from("document_queue")
-    .update({ status: "pending", processing_started_at: null })
+    .update({ status: "unsure", processing_started_at: null, last_error: "The run stopped before the invoicing service answered" })
     .eq("status", "processing")
     .lt("processing_started_at", cutoff)
     .select("id");
@@ -42,19 +47,23 @@ export async function resetStaleProcessingRows(service: SupabaseClient): Promise
 export async function processQueueRow(
   service: SupabaseClient,
   row: QueueRow,
-): Promise<"succeeded" | "retry" | "dead"> {
+): Promise<"succeeded" | "retry" | "dead" | "unsure" | "taken"> {
   const now = new Date().toISOString();
 
-  const { error: lockError } = await service
+  // Take the row only if it is still waiting. Two runs at once (a second press, the cron and an
+  // inline call, a replayed invoke) can't both get it, so the invoicing service is asked once.
+  const { data: locked, error: lockError } = await service
     .from("document_queue")
     .update({ status: "processing", processing_started_at: now })
     .eq("id", row.id)
-    .in("status", ["pending", "processing"]);
+    .eq("status", "pending")
+    .select("id");
 
   if (lockError) {
     console.error("[issue-document] lock failed:", lockError.message);
     return "retry";
   }
+  if (!locked?.length) return "taken";
 
   try {
     const { data: paymentRow, error: paymentLookupError } = await service
@@ -123,6 +132,20 @@ export async function processQueueRow(
     const message = err instanceof Error ? err.message : "Unknown error";
     const nextAttempts = row.attempts + 1;
     const isDead = !retryable || nextAttempts >= MAX_DOCUMENT_ATTEMPTS;
+
+    // No clear answer: it may have been made. Never retried on its own (owner, 24 Dec 2026).
+    if (err instanceof InvoicingProviderError && err.outcomeUnknown) {
+      await service
+        .from("document_queue")
+        .update({
+          status: "unsure",
+          attempts: nextAttempts,
+          last_error: message,
+          processing_started_at: null,
+        })
+        .eq("id", row.id);
+      return "unsure";
+    }
 
     await service
       .from("document_queue")

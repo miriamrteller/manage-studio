@@ -1,3 +1,4 @@
+import { localStore } from '@/lib/browserStorage';
 import { directionOf, isLanguage, parseLiveLanguage, type Language } from '@shared/i18n/languages';
 
 export function resolveLanguage(
@@ -14,13 +15,13 @@ export function resolveLanguage(
 }
 
 function readStoredLanguage(): Language | null {
-  const stored = localStorage.getItem('language');
+  const stored = localStore.getItem('language');
   return parseLiveLanguage(stored);
 }
 
 /**
  * Resolve UI language without flicker while auth profile is still loading.
- * Precedence: profile → (guest) localStorage → tenant default → 'en'.
+ * Precedence: profile → this browser's choice (localStorage) → tenant default → 'en'.
  */
 export function resolveEffectiveLanguage(options: {
   profileLanguage: Language | null | undefined;
@@ -38,11 +39,10 @@ export function resolveEffectiveLanguage(options: {
     return readStoredLanguage() ?? 'en';
   }
 
-  if (!isAuthenticated) {
-    return readStoredLanguage() ?? resolveLanguage(null, tenantDefault);
-  }
-
-  return resolveLanguage(null, tenantDefault);
+  // No saved profile language: the language this browser was already using stays, signed in
+  // or not, so signing in from an emailed link never switches the screen to another language
+  // (bug 25 Dec 2026). The studio's default only applies when nothing was chosen yet.
+  return readStoredLanguage() ?? resolveLanguage(null, tenantDefault);
 }
 
 /** Which way a language's text runs, from the language list. */
@@ -78,7 +78,7 @@ export function consumeLangParam(
   try {
     const { lang, cleaned } = readLangParam(win.location.href);
     if (cleaned === null) return null;
-    if (lang) localStorage.setItem('language', lang);
+    if (lang) localStore.setItem('language', lang);
     win.history.replaceState(win.history.state, '', cleaned);
     return lang;
   } catch {

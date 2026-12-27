@@ -14,10 +14,11 @@ import { retryOnNetworkError } from '@/lib/networkError';
 import { emailCooldownRemaining, rateLimitWaitSeconds, startEmailCooldown } from '@/lib/emailSendCooldown';
 import { buildAuthCallbackRedirect } from '@/lib/authRedirect';
 import { sendPasswordReset } from '@/features/auth/lib/passwordReset';
-import { sendLoginEmailOtp, verifyLoginEmailOtp } from '@/lib/loginEmailOtp';
+import { sendLoginEmailOtp, sendLoginEmailWithoutCheck, verifyLoginEmailOtp } from '@/lib/loginEmailOtp';
 import { useCaptcha, type Captcha } from '@/components/captcha/useCaptcha';
 import { loginOtpOptions } from '@/lib/loginOtpOptions';
-import { ownStudioSubdomain, verifySessionBelongsToTenant } from '@/lib/tenantMembership';
+import { isPlatformAppHost } from '@/lib/resolveTenantSubdomain';
+import { goToOwnStudioIfElsewhere } from '@/lib/ownStudio';
 import { openStudioSignedIn } from '@/features/self-serve/selfServeSignup';
 import { prepareClientLogin } from '@/features/auth/lib/clientSignIn';
 
@@ -98,25 +99,19 @@ export function useLogin(
    * "different studio" message. Returns true when the login may proceed here.
    */
   const ensureSessionBelongsToTenant = async (): Promise<boolean> => {
-    const membership = await verifySessionBelongsToTenant();
-    if (membership === 'wrong_tenant') {
-      const own = await ownStudioSubdomain();
-      if (own) {
-        setMessage({ type: 'success', text: t('pages.login.opening_own_studio') });
-        // Hands this session to the studio's own address; never signOut here
-        // (that would end the very session being handed over).
-        await openStudioSignedIn(own);
-        return false;
-      }
-      await supabase.auth.signOut();
+    const outcome = await goToOwnStudioIfElsewhere(async (own) => {
+      setMessage({ type: 'success', text: t('pages.login.opening_own_studio') });
+      await openStudioSignedIn(own);
+    });
+    if (outcome === 'unknown_studio') {
       setMessage({
         type: 'error',
         text: t('pages.login.wrong_studio'),
       });
-      return false;
     }
-    return true;
+    return outcome === 'here';
   };
+
 
   /**
    * After a sign-in email: wait before the next one (each new email replaces the
@@ -127,9 +122,16 @@ export function useLogin(
     email: string,
     error: { message: string; status?: number; code?: string } | null,
   ): boolean => {
-    if (!error) {
+    // app.opalswift.com never says whether an email has a login: no login is the same
+    // "check your email" as any other (nothing is sent; no studio is named).
+    if (!error || (isPlatformAppHost() && classifyAuthError(error.message) === 'user_not_found')) {
       startEmailCooldown(email, 'sent');
       return true;
+    }
+    // The hourly cap for the whole site: a 60-second wait would only fail again, so say so.
+    if (classifyAuthError(error.message) === 'email_limit') {
+      setMessage({ type: 'error', text: resolveAuthErrorMessage(error.message, t, 'errors.login_failed') });
+      return false;
     }
     if (
       error.status === 429 ||
@@ -173,8 +175,11 @@ export function useLogin(
       if (otpOptions.data.subdomain) await prepareClientLogin(otpOptions.data.subdomain, parsed.email);
 
       const captchaToken = captcha.authOptions().captchaToken;
+      // The check can't load on this network: our server sends the same email.
       const { error } = await retryOnNetworkError(() =>
-        sendLoginEmailOtp(parsed.email, otpOptions, buildAuthCallbackRedirect('code'), captchaToken),
+        !captchaToken && captcha.unavailable
+          ? sendLoginEmailWithoutCheck(parsed.email, otpOptions, buildAuthCallbackRedirect('code'))
+          : sendLoginEmailOtp(parsed.email, otpOptions, buildAuthCallbackRedirect('code'), captchaToken),
       );
       captcha.reset();
 
@@ -295,8 +300,11 @@ export function useLogin(
         if (otpOptions.data.subdomain) await prepareClientLogin(otpOptions.data.subdomain, magicLinkData.email);
 
         const captchaOptions = captcha.authOptions();
+        const withoutCheck = !captchaOptions.captchaToken && captcha.unavailable;
         const { error } = await retryOnNetworkError(() =>
-          supabase.auth.signInWithOtp({
+          withoutCheck
+            ? sendLoginEmailWithoutCheck(magicLinkData.email, otpOptions, buildAuthCallbackRedirect('magic_link'))
+            : supabase.auth.signInWithOtp({
             email: magicLinkData.email,
             options: {
               shouldCreateUser: otpOptions.shouldCreateUser,

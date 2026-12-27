@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { useWorkModes } from '@/hooks/useWorkModes';
 import { useTranslation } from 'react-i18next';
 import { ProviderLimits } from '@/components/providers/ProviderLimits';
 import { providerLimitKeys } from '@/lib/providerLimits';
@@ -73,6 +74,8 @@ export function PaymentProviderChoice({
   takbullOffered = false,
 }: PaymentProviderChoiceProps) {
   const { t } = useTranslation();
+  // Wording for studios without classes (owner, 24 Dec 2026: no class words where there are none).
+  const { classes } = useWorkModes();
   // A hidden provider is listed only when it is the studio's saved choice (decided once, so
   // picking YPay does not make it vanish before saving).
   const [savedHidden] = useState(isOtherPaymentProvider(provider) ? provider : null);
@@ -107,7 +110,7 @@ export function PaymentProviderChoice({
         {/* Monthly charges on a saved Takbull card (#360) wait on Takbull: a note, never a block. */}
         {takbullOffered && monthlyFees && provider === 'takbull' && (
           <p className="ms-11 pb-2 pe-3 text-xs text-muted-foreground" role="note">
-            {t('payment_choice.takbull_monthly_note')}
+            {t(classes ? 'payment_choice.takbull_monthly_note' : 'payment_choice.takbull_monthly_note_general')}
           </p>
         )}
         {/* Until it launches, Takbull is shown but can't be picked (owner decision 2026-11-10). */}
@@ -137,7 +140,7 @@ export function PaymentProviderChoice({
         {radio('ypay')}
         {monthlyFees && provider === 'ypay' && (
           <p className="ms-11 pb-2 pe-3 text-xs text-muted-foreground" role="note">
-            {t('payment_choice.ypay_monthly_note')}
+            {t(classes ? 'payment_choice.ypay_monthly_note' : 'payment_choice.ypay_monthly_note_general')}
           </p>
         )}
         {radio('offline')}

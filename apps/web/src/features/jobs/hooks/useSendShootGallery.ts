@@ -1,5 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTenant } from '@/hooks/useTenant';
+import { useTranslation } from 'react-i18next';
+import { startUpload } from '@/lib/uploadLog';
 import { type GalleryEmailExtras, ShootGalleryService } from '../services/shootGalleryService';
 import { languageOf } from '@shared/i18n/languages';
 
@@ -57,13 +59,22 @@ export function useGalleryEmailSignature(enabled: boolean) {
   return { name: query.isPending && enabled ? null : (query.data ?? tenant?.name ?? '') };
 }
 
-/** Uploads the gallery email photo; returns its public address. */
+/** Uploads the gallery email photo; returns its public address. Recorded in the upload log. */
 export function useUploadGalleryEmailPhoto() {
   const tenant = useTenant();
+  const { t } = useTranslation();
   return useMutation({
-    mutationFn: (file: File) => {
-      if (!tenant?.id) throw new Error('no_tenant');
-      return ShootGalleryService.uploadEmailPhoto(tenant.id, file);
+    mutationFn: async (file: File) => {
+      const attempt = startUpload('gallery_email_photo', file);
+      try {
+        if (!tenant?.id) throw new Error('no_tenant');
+        const url = await ShootGalleryService.uploadEmailPhoto(tenant.id, file);
+        attempt.finish();
+        return url;
+      } catch (err) {
+        attempt.fail('save', err, t('pages.jobs.send_gallery.photo_failed'));
+        throw err;
+      }
     },
   });
 }

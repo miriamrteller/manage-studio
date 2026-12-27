@@ -1,0 +1,87 @@
+# Tour videos on the field pages (apps/marketing/public/try-video/), recorded again weekly.
+#
+# Each video is an example studio's 1-minute tour, filmed from the website's own example
+# studios (apps/marketing/scripts/record-tour-videos.mjs). The app's screens change over
+# time, so once a week this:
+#   1. builds the example studios from main, as the website deploy does,
+#   2. plays and films every tour, in English and Hebrew,
+#   3. keeps a video whose screens look the same (signatures.json), and replaces one whose
+#      screens changed,
+#   4. if any changed, opens a pull request with the new videos and starts the full CI run on
+#      it (a pull request opened by this workflow doesn't start CI by itself). Once green,
+#      it is merged like any other, and the website deploy publishes it.
+#
+# A tour that fails to reach its end fails the run and changes nothing: the live videos stay.
+# Weekly, not on every deploy, to keep CI use low (coordinator, 27 Dec 2026).
+
+name: tour-videos
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "23 3 * * 0" # Sundays 03:23 UTC (GitHub may delay runs at the top of the hour)
+
+permissions:
+  contents: write
+  pull-requests: write
+  actions: write
+
+concurrency:
+  group: tour-videos
+  cancel-in-progress: false
+
+jobs:
+  record:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: "pnpm"
+      - run: pnpm install --frozen-lockfile
+
+      - name: ffmpeg and the browser
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -y -q ffmpeg
+          pnpm -C apps/web exec playwright install --with-deps chromium
+
+      - name: Build the example studios
+        run: node apps/marketing/scripts/build-try.mjs
+
+      - name: Film every tour, replacing only videos whose screens changed
+        working-directory: apps/marketing
+        run: node scripts/record-tour-videos.mjs --if-changed | tee -a "$GITHUB_STEP_SUMMARY"
+
+      - name: The videos are still complete and small
+        run: node --test apps/marketing/test/try.test.mjs
+
+      - name: Open a pull request with the new videos
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+        run: |
+          if [ -z "$(git status --porcelain -- apps/marketing/public/try-video)" ]; then
+            echo "No tour's screens changed: nothing to publish." | tee -a "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          branch="bot/tour-videos-$(date -u +%Y%m%d)-${GITHUB_RUN_ID}"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git switch -c "$branch"
+          git add apps/marketing/public/try-video
+          git commit -q -m "Record the tour videos again: the example studios' screens changed" \
+            -m "Made by the weekly tour-videos workflow (run ${GITHUB_RUN_ID})."
+          git push -q origin "$branch"
+          body="The weekly recording found tours whose screens changed, and filmed them again (run ${GITHUB_SERVER_URL}/${REPO}/actions/runs/${GITHUB_RUN_ID}).
+
+          Only the videos in \`apps/marketing/public/try-video/\` change. Merge when green; the website deploy then publishes them."
+          pr=$(gh api "repos/${REPO}/pulls" -f title="Record the tour videos again" -f head="$branch" -f base=main -f body="$body" --jq .number)
+          # CI doesn't start for a pull request this workflow opened: start the full run on it.
+          gh api -X POST "repos/${REPO}/actions/workflows/ci.yml/dispatches" -f ref="$branch"
+          echo "Opened pull request #${pr} with the new videos, and started CI on it." | tee -a "$GITHUB_STEP_SUMMARY"

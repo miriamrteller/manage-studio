@@ -157,9 +157,27 @@ export function useOpenItems(personId: string | null) {
         .eq('engagement.person_id', personId!)
         .in('status', COLLECTABLE_JOB_PAYMENT_STATUSES);
       if (requestError) throw requestError;
+      // What was asked for through the client's hidden pay-through record (Ask for a payment,
+      // shop orders): row security hides that record, so the join above can't see these.
+      const { data: payThroughId, error: payThroughError } = await supabase.rpc('pay_through_engagement_id', {
+        p_person_id: personId!,
+      });
+      if (payThroughError) throw payThroughError;
+      const { data: payThrough, error: payThroughRequestError } = payThroughId
+        ? await supabase
+            .from('job_payment_requests')
+            .select('id, label, amount_minor, status, class_card_id, shop_order_id, rest_of_request_id')
+            .eq('engagement_id', payThroughId)
+            .in('status', COLLECTABLE_JOB_PAYMENT_STATUSES)
+        : { data: [], error: null };
+      if (payThroughRequestError) throw payThroughRequestError;
+      const allRequests = [
+        ...(requests ?? []),
+        ...(payThrough ?? []).map((r) => ({ ...r, engagement: { person_id: personId! } })),
+      ];
       return openItemsFrom(
         (engagements ?? []) as unknown as EngagementRow[],
-        (requests ?? []) as unknown as Parameters<typeof openItemsFrom>[1],
+        allRequests as unknown as Parameters<typeof openItemsFrom>[1],
         (balances ?? []) as unknown as PartBalanceRow[],
       );
     },

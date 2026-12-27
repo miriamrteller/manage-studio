@@ -21,7 +21,7 @@
 import { handleOptions, jsonResponse } from "../_shared/edge-runtime/cors.ts";
 import { createServiceClient, requireAuthUser } from "../_shared/edge-runtime/supabase.ts";
 import { withMonitoring } from "../_shared/monitoring.ts";
-import { sessionForEmail } from "../_shared/client-login.ts";
+import { sessionForStudioLogin } from "../_shared/client-login.ts";
 import { decideSupportSession, supportLoginEmail, jwtAal } from "./decide.ts";
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -98,7 +98,7 @@ Deno.serve(withMonitoring("platform-support-session", async (req) => {
   const email = await ensureSupportLogin(service, tenantId);
   if (!email) return jsonResponse({ ok: false, error: "support_login_failed" }, 500);
 
-  const session = await sessionForEmail(service, email);
+  const session = await sessionForStudioLogin(service, { tenantId, email });
   if (!session) return jsonResponse({ ok: false, error: "support_login_failed" }, 500);
 
   // The entry, under the platform owner's own id (who opened it, and when).

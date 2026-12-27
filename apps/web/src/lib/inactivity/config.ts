@@ -20,6 +20,18 @@ export const INACTIVITY_LOGIN_REASON = 'inactivity';
 
 export const INACTIVITY_LOGIN_PATH = `/login?reason=${INACTIVITY_LOGIN_REASON}`;
 
+/**
+ * Pages that only work for someone signed in (the studio's admin and teacher pages, the
+ * platform pages, the client's own page and a shoot's photos). After an automatic sign-out
+ * only these move to the sign-in page. Every other page stays where it is, signed out: a
+ * link from an email (the gallery button /shop/<token>, "Go to my page" /signin, a pay or
+ * quote link, a sign-in link at /auth/...) carries its own way in, and sending it to the
+ * sign-in page threw that away (gallery email bug, 24 Dec 2026).
+ */
+export function pageNeedsSignIn(pathname: string): boolean {
+  return /^\/(admin|teach|platform|dashboard|photos)(\/|$)/.test(pathname);
+}
+
 let enabled = true;
 
 /**

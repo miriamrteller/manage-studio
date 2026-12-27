@@ -8,6 +8,8 @@ import { useTenant } from '@/hooks/useTenant';
 import queryClient from '@/lib/query-client';
 import { EditEmailSection } from '@/features/email-texts/EditEmailSection';
 import { useEditableEmail } from '@/features/email-texts/useEditableEmail';
+import { AutomaticEmailWords } from '@/features/email-texts/AutomaticEmailWords';
+import { useIsReleased } from '@/features/whats-new/useEarlyFeatures';
 import { localeFor } from '@shared/format';
 
 import { queryKeys } from '@/lib/queryKeys';
@@ -48,7 +50,7 @@ export function mergeClassReminders(raw: unknown, next: ClassReminders): Record<
 }
 
 /**
- * Notifications -> Automatic emails: the morning-of class reminder and the
+ * Notifications -> Automatic emails -> Classes (only for studios with Classes): the morning-of class reminder and the
  * "no class" notice 6 days ahead (the day after the previous class), to enrolled families. Saved to
  * tenants.class_reminders; run-class-reminders sends them every morning.
  * Holidays are skipped automatically; closed dates add the studio's own days off.
@@ -62,6 +64,8 @@ export function ClassRemindersSetting() {
   const [message, setMessage] = useState<string | null>(null);
   // The enrol reminder's words (owner, 16 and 17 Dec 2026): saved in tenants.email_texts with Save.
   const enrolEd = useEditableEmail('enrol_reminder');
+  // Edit words for the class emails, once saved as on (owner, 23 Dec 2026).
+  const editWords = useIsReleased()('edit_automatic_emails');
 
   const saved = useQuery({
     queryKey: queryKeys.classReminders(tenant?.id),
@@ -115,9 +119,9 @@ export function ClassRemindersSetting() {
   return (
     <section className="space-y-4" aria-labelledby={`${id}-title`}>
       <div className="space-y-1">
-        <h2 id={`${id}-title`} className="text-lg font-semibold text-foreground">
+        <h4 id={`${id}-title`} className="text-sm font-medium text-foreground">
           {t('pages.notifications.reminders.title')}
-        </h2>
+        </h4>
         <p className="text-sm text-muted-foreground">{t('pages.notifications.reminders.description')}</p>
       </div>
 
@@ -137,6 +141,9 @@ export function ClassRemindersSetting() {
           <p id={`${id}-morning-hint`} className="text-xs text-muted-foreground">
             {t('pages.notifications.reminders.morning_hint')}
           </p>
+          {editWords && saved.data?.morning && (
+            <AutomaticEmailWords emailKey="class_morning" hint={t('email_texts.hint_class_morning')} />
+          )}
         </div>
       </div>
 
@@ -171,6 +178,9 @@ export function ClassRemindersSetting() {
           <p id={`${id}-no_class-hint`} className="text-xs text-muted-foreground">
             {t('pages.notifications.reminders.no_class_hint')}
           </p>
+          {editWords && saved.data?.no_class && (
+            <AutomaticEmailWords emailKey="no_class" hint={t('email_texts.hint_no_class')} />
+          )}
         </div>
       </div>
 

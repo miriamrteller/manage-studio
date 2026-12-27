@@ -14,6 +14,7 @@ vi.mock('react-i18next', () => ({
   useTranslation: () => ({ t: (k: string) => k, i18n: { language: 'en' } }),
 }));
 
+vi.mock('@/hooks/useWorkModes', () => ({ useWorkModes: () => ({ classes: true, projects: false, appointments: false, families: true }) }));
 import { PaymentProviderChoice } from '@/features/settings/components/PaymentProviderChoice';
 
 const PAYMENT_CHOICES = ['grow', 'ypay', 'invoice4u', 'offline'];

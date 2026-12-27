@@ -7,6 +7,7 @@ yarn.lock
 dist/
 dist-demo/
 dist-demo-ballet/
+dist-demo-appointments/
 build/
 *.tsbuildinfo
 .next/
@@ -62,3 +63,11 @@ apps/web/wrangler.dev.generated.json
 
 # Local email previews (pnpm email:preview)
 /tmp/
+
+# Blog pages: built at deploy time from apps/marketing/blog (scripts/build-blog.mjs)
+apps/marketing/public/blog/
+apps/marketing/public/en/
+db-types.patch
+
+# "Try it" example studios, built at deploy (scripts/build-try.mjs)
+apps/marketing/public/try/

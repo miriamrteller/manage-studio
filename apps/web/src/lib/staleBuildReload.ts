@@ -1,3 +1,4 @@
+import { sessionStore } from '@/lib/browserStorage';
 /**
  * After a release, a page opened before it still asks for the old build's files, which no longer
  * exist ("Failed to fetch dynamically imported module"). Reloading picks up the new build. We
@@ -16,7 +17,11 @@ export function isStaleBuildError(error: unknown): boolean {
 /** Reloads the page once for a stale-build error. Returns true when a reload was started. */
 export function reloadForStaleBuild(
   error: unknown,
-  { now = Date.now(), storage = safeSession(), reload = () => window.location.reload() } = {},
+  {
+    now = Date.now(),
+    storage = sessionStore as Pick<Storage, 'getItem' | 'setItem'> | null,
+    reload = () => window.location.reload(),
+  } = {},
 ): boolean {
   if (!isStaleBuildError(error)) return false;
   try {
@@ -28,14 +33,6 @@ export function reloadForStaleBuild(
   }
   reload();
   return true;
-}
-
-function safeSession(): Storage | null {
-  try {
-    return typeof window === 'undefined' ? null : window.sessionStorage;
-  } catch {
-    return null;
-  }
 }
 
 /** Vite fires this when a lazy page's file can't be loaded. */

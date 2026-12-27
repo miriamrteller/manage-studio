@@ -7,7 +7,7 @@ import {
 } from "../_shared/edge-runtime/hmac.ts";
 import {
   extractWaiverToken,
-  verifyWaiverToken,
+  verifyWaiverTokenForForm,
 } from "../_shared/waiver-token.ts";
 import { withMonitoring } from "../_shared/monitoring.ts";
 
@@ -26,7 +26,7 @@ Deno.serve(withMonitoring("waiver-viewed", async (req) => {
     const rawWaiverToken = extractWaiverToken(authHeader);
     if (rawWaiverToken) {
       // Guest path — validate the waiver link token
-      const wtp = await verifyWaiverToken(service, rawWaiverToken);
+      const wtp = await verifyWaiverTokenForForm(service, rawWaiverToken);
       if (!wtp) return jsonResponse({ error: "WaiverToken invalid or expired" }, 401);
       tenantId = wtp.tid;
     } else {

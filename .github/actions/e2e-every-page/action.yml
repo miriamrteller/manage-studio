@@ -17,8 +17,7 @@ runs:
   using: composite
   steps:
     - name: Start throwaway Supabase (all migrations from zero + seed)
-      shell: bash
-      run: pnpm exec supabase start -x studio,imgproxy,vector,logflare,supavisor,realtime,edge-runtime,mailpit
+      uses: ./.github/actions/supabase-start
 
     - name: Add the other demo studios
       shell: bash

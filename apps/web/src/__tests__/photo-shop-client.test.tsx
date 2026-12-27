@@ -208,10 +208,14 @@ describe('ClientPhotoShop', () => {
     expect(addButtons()).toHaveLength(5);
   });
 
-  /** Every photo fails each try (each retry waits, then loads the photo again). */
+  /** Every photo fails each try (each retry waits, then loads the photo again).
+   * Waits for every photo to be back before failing them: on a busy machine the shop can be
+   * part-way through showing them again, and a photo missed in one round never runs out of
+   * tries, so the test waited for ever (24 Dec 2026). */
   async function failEveryTry() {
     for (let n = 0; n < PHOTO_LOAD_TRIES; n++) {
-      (await screen.findAllByRole('img')).forEach((img) => fireEvent.error(img));
+      await waitFor(() => expect(screen.getAllByAltText(/^Preview of /)).toHaveLength(photos.length));
+      screen.getAllByAltText(/^Preview of /).forEach((img) => fireEvent.error(img));
       if (n + 1 < PHOTO_LOAD_TRIES) await vi.advanceTimersByTimeAsync(10_000);
     }
   }
@@ -358,6 +362,7 @@ describe('ClientPhotoShop', () => {
   it('an order waiting for its payment screenshot links to its payment page', async () => {
     state.gallery = {
       shop: view({
+        pay_direct: { ways: [{ method: 'bit', details: '050-0000000' }] },
         orders: [{
           id: 'o9', status: 'awaiting_payment', photo_count: 1, included_count: 0, total_minor: 1000, currency: 'ILS',
           created_at: '2026-11-22T10:00:00Z', paid_at: null, delivered_at: null, pay_token: null, delivery_url: null,
@@ -367,8 +372,9 @@ describe('ClientPhotoShop', () => {
       photos,
     };
     renderInApp(<ClientPhotoShop engagementId="e1" />);
-    const link = await screen.findByRole('link', { name: 'Pay and send the screenshot' });
+    const link = await screen.findByRole('link', { name: /^Pay .*10.* and send the screenshot$/ });
     expect(link.getAttribute('href')).toBe('/dashboard/portal/photo-order/e1/o9');
+    expect(screen.getByText('Waiting for your payment screenshot.')).toBeTruthy();
   });
 
   it('pay in cash: sends the order in, no pay page, and says what happens next', async () => {

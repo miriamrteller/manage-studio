@@ -7,10 +7,9 @@ import { friendlyError } from '@/lib/userError';
 
 type Health = { valid: boolean; message?: string };
 
-export type FinanceHealthProvider = 'grow' | 'icount' | 'invoice4u';
+export type FinanceHealthProvider = 'icount' | 'invoice4u';
 
 const VERIFY_FN: Record<FinanceHealthProvider, string> = {
-  grow: 'verify-grow-credentials',
   icount: 'verify-icount-credentials',
   invoice4u: 'verify-invoice4u-credentials',
 };
@@ -19,16 +18,6 @@ const COPY: Record<
   FinanceHealthProvider,
   { titleKey: string; okKey: string; failedKey: string; testKey: string; title: string; ok: string; failed: string; test: string }
 > = {
-  grow: {
-    titleKey: 'settings.grow.health_title',
-    okKey: 'settings.grow.health_ok',
-    failedKey: 'settings.grow.health_failed',
-    testKey: 'settings.grow.test_connection',
-    title: 'Connection status',
-    ok: 'Connected to Grow.',
-    failed: 'Could not connect to Grow.',
-    test: 'Test connection',
-  },
   icount: {
     titleKey: 'settings.icount.health_title',
     okKey: 'settings.icount.health_ok',

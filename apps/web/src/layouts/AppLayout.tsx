@@ -12,8 +12,10 @@ import {
 } from '../components/Navigation';
 import { cn } from '../lib/utils';
 import { LegalFooterLinks } from '../components/LegalFooterLinks';
+import { PoweredByOpalSwift } from '../components/PoweredByOpalSwift';
 import { AssistantProvider } from '@/features/assistant/AssistantContext';
 import { WhatsNewProvider } from '@/features/whats-new/WhatsNewContext';
+import { WhatsNewBar } from '@/features/whats-new/WhatsNewBar';
 import { ReportProblemProvider } from '../components/ReportProblem';
 import { currentStudioDisplayName } from '../lib/studioDisplayName';
 
@@ -28,6 +30,11 @@ function isPublicRoute(pathname: string): boolean {
     pathname.startsWith('/legal/') ||
     pathname.startsWith('/unsubscribe/')
   );
+}
+
+/** The studio's own working pages (admin, teacher), where "Powered by OpalSwift" isn't shown. */
+export function isStudioWorkspace(pathname: string): boolean {
+  return /^\/(admin|teach)(\/|$)/.test(pathname);
 }
 
 /**
@@ -82,6 +89,8 @@ function AppLayoutContent({ children }: { children: ReactNode }) {
           className="flex-1 px-4 md:px-8 lg:px-12 xl:px-24 pt-6 md:pt-8 pb-6 md:pb-8"
           role="main"
         >
+          {/* In the page, not over it: never covers the menu or a button (owner, 24 Dec 2026). */}
+          <WhatsNewBar />
           <AreaTabs />
           {children}
         </main>
@@ -99,6 +108,10 @@ function AppLayoutContent({ children }: { children: ReactNode }) {
                   {studioName && <><bdi>{studioName}</bdi>. </>}
                   {t('footer.all_rights')}
                 </p>
+                {/* Quotes, forms, pay and enrol pages are the studio's documents on the web:
+                    each carries "Powered by OpalSwift" under the studio's own footer (owner,
+                    23 Dec 2026). The studio's own admin pages don't. */}
+                {!isStudioWorkspace(pathname) && <PoweredByOpalSwift />}
               </div>
             </div>
           </div>

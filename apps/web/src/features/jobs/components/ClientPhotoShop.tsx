@@ -1,4 +1,4 @@
-import { useEffect, useId, useMemo, useState, type ReactNode } from 'react';
+import { useEffect, useId, useMemo, useRef, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, useNavigate } from 'react-router-dom';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
@@ -28,6 +28,7 @@ import { formatDueDate } from '../lib/jobPaymentFormat';
 import { payWaysLabel } from '../lib/payDirectLabel';
 import { formatCurrency } from '@shared/format';
 import { photoOrderPaymentPath } from '@shared/appPaths';
+import { asksForProof } from '@shared/paymentMethods';
 
 import { queryKeys } from '@/lib/queryKeys';
 const galleryKey = (id: string) => queryKeys.clientPhotoShop(id);
@@ -46,6 +47,9 @@ export function ClientPhotoShop({ engagementId, caption }: { engagementId: strin
     queryKey: [...galleryKey(engagementId), refresh ? 'refresh' : 'saved'],
     queryFn: () => ClientPhotoShopService.gallery(engagementId, refresh),
     enabled,
+    // Read fresh each time the gallery opens: the studio's ways to pay and the orders change
+    // from outside (24 Dec 2026: new Bit / bank details didn't show straight away).
+    refetchOnMount: 'always',
   });
   if (!enabled || !gallery.data) return null;
   return (
@@ -181,6 +185,13 @@ function ShopBody({
   };
   const products = useMemo(() => shop.products ?? [], [shop.products]);
   const productById = useMemo(() => new Map(products.map((p) => [p.id, p])), [products]);
+  // What the button under each photo says before it's chosen: named in the empty cart's hint.
+  const addLabel =
+    products.length === 0
+      ? t('pages.client_portal.photo_shop.add')
+      : shop.price_per_photo_minor != null
+        ? t('pages.client_portal.photo_shop.digital_price', { price: money(shop.price_per_photo_minor) })
+        : t('pages.client_portal.photo_shop.digital');
   const linePrices = lines.map((l) => productById.get(l.productId)?.price_minor ?? 0);
   const total = photoCartGrandTotal(prices, cart.size, linePrices);
   const allTotal = photoCartGrandTotal(prices, available.length, linePrices, true);
@@ -210,7 +221,22 @@ function ShopBody({
     },
   });
 
+  // Nothing chosen yet: "Get these photos" still answers, by pointing at the photos (24 Dec 2026:
+  // a client pressed it on an empty cart, it looked broken).
+  const nothingChosen = cart.size === 0 && lines.length === 0;
+  const [pickFirst, setPickFirst] = useState(false);
+  const photoListRef = useRef<HTMLUListElement>(null);
+  const pointToPhotos = () => {
+    setPickFirst(true);
+    const list = photoListRef.current;
+    list?.scrollIntoView?.({ behavior: 'smooth', block: 'start' });
+    list?.querySelector<HTMLButtonElement>('button[aria-pressed]')?.focus({ preventScroll: true });
+  };
   const place = (allPhotos: boolean) => {
+    if (!allPhotos && nothingChosen) {
+      pointToPhotos();
+      return;
+    }
     if (!preview) {
       order.mutate(allPhotos);
       return;
@@ -252,6 +278,7 @@ function ShopBody({
 
   const toggle = (key: string) => {
     setTried(null);
+    setPickFirst(false);
     setCart((prev) => {
       const next = new Set(prev);
       if (next.has(key)) next.delete(key);
@@ -282,7 +309,7 @@ function ShopBody({
         </p>
       </div>
 
-      <ClientPhotoOrders engagementId={engagementId} orders={shop.orders} preview={preview} />
+      <ClientPhotoOrders engagementId={engagementId} orders={shop.orders} preview={preview} cardOn={cardOn} asksProof={asksForProof(shop.pay_direct ?? null)} />
 
       {tried && (
         <p role="status" className="rounded-md border border-blue-200 bg-blue-50 p-3 text-sm text-blue-900">
@@ -301,7 +328,7 @@ function ShopBody({
         </div>
       )}
 
-      <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4">
+      <ul ref={photoListRef} className="grid grid-cols-2 gap-3 scroll-mt-4 sm:grid-cols-3 md:grid-cols-4">
         {shown.map((p) => {
           const isBought = bought.has(p.key);
           const isCashOrdered = !isBought && cashOrdered.has(p.key);
@@ -410,9 +437,13 @@ function ShopBody({
       )}
 
       {shop.open && (available.length > 0 || products.length > 0) && (
-        <div className="space-y-3 rounded-md border bg-gray-50 p-3" aria-live="polite">
+        // With something chosen, the total and Pay stay in view while scrolling (phones too).
+        <div
+          className={`space-y-3 rounded-md border bg-gray-50 p-3 ${cart.size > 0 || lines.length > 0 ? 'sticky bottom-0 z-10 shadow-lg' : ''}`}
+          aria-live="polite"
+        >
           <p className="text-sm">
-            {t('pages.client_portal.photo_shop.cart_count', { count: cart.size })}
+            {nothingChosen ? t('pages.client_portal.photo_shop.cart_empty', { add: addLabel }) : t('pages.client_portal.photo_shop.cart_count', { count: cart.size })}
             {lines.length > 0 && <> · {t('pages.client_portal.photo_shop.cart_prints', { count: lines.length })}</>}
             {total.digital.includedCount > 0 && <> · {t('pages.client_portal.photo_shop.cart_included', { count: total.digital.includedCount })}</>}
             {total.problem === null && <> · <strong>{money(total.totalMinor)}</strong></>}
@@ -448,7 +479,7 @@ function ShopBody({
           <div className="flex flex-wrap gap-2">
             <Button
               variant="primary"
-              disabled={total.problem !== null}
+              disabled={total.problem !== null && !nothingChosen}
               isLoading={order.isPending && order.variables === false}
               aria-describedby={termsId}
               onClick={() => place(false)}
@@ -475,6 +506,12 @@ function ShopBody({
               </Button>
             )}
           </div>
+          {pickFirst && nothingChosen && (
+            // The cart box is aria-live, so this is read out when it appears.
+            <p className="text-sm font-medium">
+              {t('pages.client_portal.photo_shop.pick_first', { add: addLabel })}
+            </p>
+          )}
           {orderError && (
             <p role="alert" className="text-sm text-red-700">
               {t(`pages.client_portal.photo_shop.errors.${orderError}`, {
@@ -665,14 +702,24 @@ function PhotoOptionsPanel({
   );
 }
 
+/** A link that looks like the primary button (an unpaid order's Pay). */
+const PAY_BUTTON =
+  'inline-flex min-h-11 items-center rounded-[var(--radius-button)] bg-primary px-4 py-2 font-medium text-on-primary no-underline hover:bg-primary-hover focus-visible:outline-2 outline-offset-2';
+
 function ClientPhotoOrders({
   engagementId,
   orders,
   preview,
+  cardOn,
+  asksProof,
 }: {
   engagementId: string;
   orders: ClientPhotoOrder[];
   preview: boolean;
+  /** The studio takes cards in its photo shop (cardPaymentOffered, from the server). */
+  cardOn: boolean;
+  /** The studio's ways to pay now include Bit or bank transfer: a payment screenshot is asked for. */
+  asksProof: boolean;
 }) {
   const { t, i18n } = useTranslation();
   if (orders.length === 0) return null;
@@ -695,17 +742,40 @@ function ClientPhotoOrders({
               {t('pages.client_portal.photo_shop.download')}
             </a>
           ) : o.status === 'awaiting_payment' && o.pay_by_cash ? (
-            <span className="flex flex-wrap items-center gap-2 text-gray-600">
-              {t('pages.client_portal.photo_shop.cash_waiting')}
-              {o.pay_token && (
+            // Every unpaid order has its Pay button, whatever was set when it was sent in: the
+            // order's payment page shows the studio's ways to pay as they are now (24 Dec 2026).
+            <span className="flex flex-wrap items-center gap-3">
+              {o.proof_sent_at ? (
+                <span className="text-green-800">
+                  {t('pages.client_portal.photo_shop.proof_sent', { date: formatDueDate(o.proof_sent_at, i18n.language) })}
+                </span>
+              ) : (
+                <span className="text-gray-600">
+                  {t(asksProof ? 'pages.client_portal.photo_shop.proof_waiting' : 'pages.client_portal.photo_shop.cash_waiting')}
+                </span>
+              )}
+              {preview ? (
+                <span className={PAY_BUTTON}>{t('pages.client_portal.photo_shop.pay', { price: formatCurrency(o.total_minor, o.currency, i18n.language) })}</span>
+              ) : o.proof_sent_at ? (
+                <Link to={photoOrderPaymentPath(engagementId, o.id)} className="font-medium underline">
+                  {t('pages.client_portal.photo_shop.proof_replace')}
+                </Link>
+              ) : (
+                <Link to={photoOrderPaymentPath(engagementId, o.id)} className={PAY_BUTTON}>
+                  {t(asksProof ? 'pages.client_portal.photo_shop.pay_and_send' : 'pages.client_portal.photo_shop.pay', {
+                    price: formatCurrency(o.total_minor, o.currency, i18n.language),
+                  })}
+                </Link>
+              )}
+              {cardOn && o.pay_token && !preview && (
                 <a href={`/pay/${o.pay_token}`} className="font-medium underline">
                   {t('pages.client_portal.photo_shop.pay_online_instead')}
                 </a>
               )}
             </span>
           ) : o.status === 'awaiting_payment' && o.pay_token ? (
-            <a href={`/pay/${o.pay_token}`} className="font-medium underline">
-              {t('pages.client_portal.photo_shop.pay_now')}
+            <a href={`/pay/${o.pay_token}`} className={PAY_BUTTON}>
+              {t('pages.client_portal.photo_shop.pay', { price: formatCurrency(o.total_minor, o.currency, i18n.language) })}
             </a>
           ) : o.status === 'delivered' ? (
             <span className="text-gray-600">{t('pages.client_portal.photo_shop.sent')}</span>
@@ -713,22 +783,6 @@ function ClientPhotoOrders({
             <span className="text-gray-600">
               {t(o.photo_count === 0 ? 'pages.client_portal.photo_shop.preparing_prints' : 'pages.client_portal.photo_shop.preparing')}
             </span>
-          )}
-          {o.status === 'awaiting_payment' && o.pay_by_cash && o.proof_requested && (
-            <p className="w-full">
-              {o.proof_sent_at ? (
-                <span className="text-green-800">
-                  {t('pages.client_portal.photo_shop.proof_sent', { date: formatDueDate(o.proof_sent_at, i18n.language) })}{' '}
-                </span>
-              ) : null}
-              {preview ? (
-                <span className="font-medium">{t('pages.client_portal.photo_shop.go_to_payment')}</span>
-              ) : (
-                <Link to={photoOrderPaymentPath(engagementId, o.id)} className="font-medium underline">
-                  {o.proof_sent_at ? t('pages.client_portal.photo_shop.proof_replace') : t('pages.client_portal.photo_shop.go_to_payment')}
-                </Link>
-              )}
-            </p>
           )}
         </li>
       ))}
