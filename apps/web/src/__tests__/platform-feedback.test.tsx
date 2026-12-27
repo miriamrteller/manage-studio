@@ -73,7 +73,7 @@ describe('Platform > Feedback', () => {
     expect(screen.getByText('platform_feedback.count:1')).toBeTruthy();
   });
 
-  it('Help: answers ready for you first, with Send switched off until the owner says yes (24 and 27 Dec 2026)', async () => {
+  it('Help: answers ready for you first; Send answer sends only when the owner presses it (24 and 27 Dec 2026)', async () => {
     const now = new Date().toISOString();
     svc.fetch.mockResolvedValue([
       { ...base, id: 'h1', kind: 'help', created_at: now, message: '[Ask OpalSwift: no guide yet] How do I edit the wording of the email?', help_answer: 'Press Edit email text.', help_fixed_note: 'new guide', help_sent_at: null },
@@ -94,8 +94,8 @@ describe('Platform > Feedback', () => {
     expect(within(screen.getByRole('list', { name: 'platform_feedback.help.sections.answered' })).getByText('platform_feedback.help.sent_on')).toBeTruthy();
 
     const sendButton = within(ready).getByRole('button', { name: 'platform_feedback.help.send' }) as HTMLButtonElement;
-    expect(sendButton.disabled).toBe(true);
-    expect(within(ready).getByText('platform_feedback.help.send_off')).toBeTruthy();
+    expect(sendButton.disabled).toBe(false);
+    expect(within(ready).getByText('platform_feedback.help.send_note')).toBeTruthy();
     expect(within(ready).getByRole('link', { name: 'platform_feedback.help.reply' }).getAttribute('href')).toMatch(/^mailto:owner@studio\.test\?/);
 
     fireEvent.click(within(ready).getByRole('button', { name: 'platform_feedback.help.edit' }));
@@ -106,6 +106,10 @@ describe('Platform > Feedback', () => {
     fireEvent.click(within(ready).getByRole('button', { name: 'platform_feedback.help.close' }));
     await waitFor(() => expect(svc.setStatus).toHaveBeenCalledWith('h1', 'done'));
     expect(svc.send).not.toHaveBeenCalled();
+
+    svc.send.mockResolvedValue(undefined);
+    fireEvent.click(sendButton);
+    await waitFor(() => expect(svc.send).toHaveBeenCalledWith('h1'));
   });
 
   it('shows on a bug what the studio was emailed about it (owner, 27 Dec 2026)', async () => {

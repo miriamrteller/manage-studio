@@ -7469,6 +7469,10 @@
       "own_columns": {
         "title": "Your own columns",
         "body": "Columns from your client sheets that we have no place for are kept under your own names, on each client's page. Manage them in Settings > Your columns."
+      },
+      "help_answer_emails": {
+        "title": "Answers by email",
+        "body": "If Ask OpalSwift can't answer your question, we find the answer and email it to you."
       }
     }
   },
