@@ -3,6 +3,7 @@
  * the few places that call Edge Functions with fetch() directly.
  */
 import { FakeSupabaseClient, type Row } from './fakeSupabase';
+import { goToHash } from './framedHistory';
 import { ADMIN_EMAIL, ADMIN_USER_ID, buildSeed, CLIENT_USER_ID, DEMO_CLIENT } from './seed';
 import { hooks, recalcQuote, views } from './extensions';
 import { DEMO_FUNCTIONS, DEMO_RPCS } from './handlers';
@@ -46,7 +47,7 @@ ensureStorage('sessionStorage');
 /** Used by the demo transform for window.location.assign(): app paths stay in the hash router. */
 (window as unknown as { __demoAssign: (url: string | URL) => void }).__demoAssign = (url) => {
   const target = String(url);
-  if (target.startsWith('/')) window.location.hash = `#${target}`;
+  if (target.startsWith('/')) goToHash(target);
   else window.location.assign(target);
 };
 

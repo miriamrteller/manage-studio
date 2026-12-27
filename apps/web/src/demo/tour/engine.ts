@@ -8,6 +8,7 @@
  * Client by itself, and the visitor can leave it at any time and keep playing.
  */
 import i18n from '@/i18n/i18n';
+import { goToHash } from '../framedHistory';
 import { languageOf, type Language } from '@shared/i18n/languages';
 import { currentView, demoClient } from '../demoClient';
 import { switchView } from '../view';
@@ -73,8 +74,8 @@ function goTo(step: TourStep) {
     // Their home page first, as the demo bar's switch does: the app picks up who is
     // signed in there before the step's own page opens.
     switchView(step.view);
-    if (hash) window.setTimeout(() => (window.location.hash = hash), 700);
-  } else if (hash && !window.location.hash.startsWith(hash)) window.location.hash = hash;
+    if (hash) window.setTimeout(() => goToHash(hash), 700);
+  } else if (hash && !window.location.hash.startsWith(hash)) goToHash(hash);
 }
 
 function show(index: number) {
