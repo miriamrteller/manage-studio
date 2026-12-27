@@ -70,7 +70,7 @@ BEGIN
       'own', jsonb_build_array(jsonb_build_object('label', 'Pet', 'value', 'Dog'))),
     jsonb_build_object('name', 'Wenna Quill', 'email', 'wenna@example.test'),
     jsonb_build_object('name', 'Existing Client', 'email', 'existing@example.test',
-      'shoots', jsonb_build_array(jsonb_build_object('name', 'Mini shoot', 'date', '2026-02-02')))));
+      'shoots', jsonb_build_array(jsonb_build_object('name', 'Family shoot', 'date', '2026-02-02')))));
   v_batch := (v_res->>'batch_id')::uuid;
   -- Wenna signs in: kept.
   INSERT INTO auth.users (id, email) VALUES ('00000000-0000-4000-8000-00000000e001', 'ci-wenna@example.test');
