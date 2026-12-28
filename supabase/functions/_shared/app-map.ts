@@ -5140,6 +5140,20 @@ export const APP_PAGES: Record<string, AppPage> = {
     ]
    },
    {
+    "part": "Undo client import",
+    "gate": "release:client_import_undo",
+    "en": [
+     "Undone",
+     "Remove the clients this sheet added? Anyone you have done something with since (a payment, a booking, a sign-in) stays.",
+     "Yes, undo it"
+    ],
+    "he": [
+     "להסיר את הלקוחות שהגיליון הזה הוסיף? מי שכבר קרה איתו משהו מאז (תשלום, הזמנה, כניסה) יישאר.",
+     "כן, לבטל",
+     "ביטול הייבוא"
+    ]
+   },
+   {
     "part": "Payment receipt box",
     "shared": true,
     "en": [
@@ -7601,6 +7615,29 @@ export const APP_PAGES: Record<string, AppPage> = {
     ]
    },
    {
+    "part": "Joined rows section",
+    "gate": "release:client_import_undo",
+    "en": [
+     "Rows from your sheets we joined to this client",
+     "Project name",
+     "Who sent them",
+     "From …",
+     "Are they the same person?",
+     "Yes, the same person",
+     "No, separate them again"
+    ],
+    "he": [
+     "שורות מהגיליונות שלך שחיברנו ללקוח הזה",
+     "שם התלמיד",
+     "שם הפרויקט",
+     "מי שלח אותם",
+     "מתוך …",
+     "זה אותו אדם?",
+     "כן, אותו אדם",
+     "לא, להפריד שוב"
+    ]
+   },
+   {
     "part": "Enrolment class select list",
     "en": [
      "Not eligible for the selected class age range",
@@ -9137,6 +9174,22 @@ export const APP_PAGES: Record<string, AppPage> = {
     "he": [
      "יש להעלות רק פרטים שמותר לך להשתמש בהם. כל מה שמייבאים מהגיליון, כולל העמודות שבחרת לשמור, נשמר ב-OpalSwift עבור הסטודיו שלך בלבד.",
      "התאמנו כל עמודה בשבילך. עמודות שאין להן מקום אצלנו נשמרות בשם שלהן, כך ששום דבר מהגיליון לא הולך לאיבוד. אפשר לשנות כל התאמה, או לבחור \"לא לייבא\"."
+    ]
+   },
+   {
+    "part": "Undo client import",
+    "gate": "release:client_import_undo",
+    "en": [
+     "Undone",
+     "Remove the clients this sheet added? Anyone you have done something with since (a payment, a booking, a sign-in) stays.",
+     "Yes, undo it",
+     "Undo this import"
+    ],
+    "he": [
+     "בוטל",
+     "להסיר את הלקוחות שהגיליון הזה הוסיף? מי שכבר קרה איתו משהו מאז (תשלום, הזמנה, כניסה) יישאר.",
+     "כן, לבטל",
+     "ביטול הייבוא"
     ]
    },
    {
@@ -12892,9 +12945,9 @@ export const APP_PAGES: Record<string, AppPage> = {
      "This offer has ended.",
      "You already have that. Please pick another option.",
      "That didn't work. Try again.",
-     "Full set-up",
-     "A 1-hour call where we import your client list together and show you how to apply for card payments, plus 30 days of email support (answers within 2 working da…",
-     "Help with one part: …",
+     "Everything together (1 hour)",
+     "We import your client list with you and show you how to apply for card payments. You can also email us questions for 30 days, and we answer within 2 working da…",
+     "Just one part: …",
      "A 30-minute call.",
      "A video call to get started",
      "There's no set-up offer for your studio.",
@@ -12907,12 +12960,12 @@ export const APP_PAGES: Record<string, AppPage> = {
      "Did you manage on your own?",
      "Yes",
      "No",
-     "We're offering our first few studios a video call for …, paid once. It's optional.",
+     "You can set everything up on your own, and that's completely fine. If you'd rather do it together with someone, we can sit with you on a video call. It costs ……",
      "What would you like?",
-     "The offer is open until ….",
+     "If you'd like a call, please let us know by ….",
      "Pay … with card •••• …",
-     "No thanks",
-     "We run one call a week. We'll email you within 2 working days with a time. If you change your mind before the call, we refund the … in full."
+     "No thanks, I'm fine",
+     "We do one call a week, so we'll email you within 2 working days with a time. If you change your mind before the call, you get the full … back."
     ],
     "he": [
      "הכרטיס נדחה. לא חויבתם. אפשר לנסות שוב.",
@@ -12920,9 +12973,9 @@ export const APP_PAGES: Record<string, AppPage> = {
      "ההצעה הסתיימה.",
      "זה כבר קיים אצלכם. בחרו אפשרות אחרת.",
      "זה לא הצליח. כדאי לנסות שוב.",
-     "הקמה מלאה",
-     "שיחה של שעה שבה נייבא יחד את רשימת הלקוחות ונראה איך מגישים בקשה לסליקת אשראי, ועוד 30 ימי תמיכה במייל (תשובה תוך 2 ימי עבודה).",
-     "עזרה בחלק אחד: …",
+     "הכול יחד (שעה)",
+     "נייבא איתכם את רשימת הלקוחות ונראה לכם איך מגישים בקשה לסליקת אשראי. אפשר גם לשלוח לנו שאלות במייל במשך 30 יום, ואנחנו עונים תוך 2 ימי עבודה.",
+     "רק חלק אחד: …",
      "שיחה של 30 דקות.",
      "שיחת וידאו כדי להתחיל",
      "אין הצעת הקמה לעסק שלכם.",
@@ -12935,12 +12988,12 @@ export const APP_PAGES: Record<string, AppPage> = {
      "הסתדרתם לבד?",
      "כן",
      "לא",
-     "אנחנו מציעים לעסקים הראשונים שלנו שיחת וידאו ב-…, בתשלום חד-פעמי. זה לגמרי לבחירתכם.",
+     "אפשר להקים הכול לבד, וזה לגמרי בסדר. אם נוח לכם יותר לעשות את זה יחד עם מישהו, נשמח לשבת איתכם בשיחת וידאו. זה עולה …, פעם אחת.",
      "מה תרצו?",
-     "ההצעה בתוקף עד ….",
+     "אם תרצו שיחה, ספרו לנו עד ….",
      "לשלם … בכרטיס •••• …",
-     "לא תודה",
-     "אנחנו מקיימים שיחה אחת בשבוע. נשלח לכם מייל תוך 2 ימי עבודה עם מועד. אם תתחרטו לפני השיחה, נחזיר לכם את מלוא הסכום."
+     "לא תודה, הכול בסדר",
+     "אנחנו עושים שיחה אחת בשבוע, אז נשלח לכם מייל תוך 2 ימי עבודה עם מועד. אם תתחרטו לפני השיחה, תקבלו את כל ה-… בחזרה."
     ]
    },
    {
@@ -19047,6 +19100,7 @@ export const SKIN_WORDING: Record<string, { en: Record<string, string>; he: Reco
    "No projects yet.": "No shoots yet.",
    "You must accept the form to continue.": "You must accept the contract to continue.",
    "Their projects and bookings are deleted too.": "Their shoots and bookings are deleted too.",
+   "Project name": "Shoot name",
    "No projects yet": "No shoots yet",
    "Not enrolled in any classes": "No shoots yet",
    "Create a project or convert a lead to get started.": "Create a shoot or convert a lead to get started.",
@@ -19178,6 +19232,7 @@ export const SKIN_WORDING: Record<string, { en: Record<string, string>; he: Reco
    "עדיין אין פרויקטים.": "עדיין אין צילומים.",
    "יש לאשר את הטופס כדי להמשיך.": "יש לאשר את החוזה כדי להמשיך.",
    "גם הפרויקטים וההזמנות הקשורים יימחקו.": "גם הצילומים וההזמנות הקשורים יימחקו.",
+   "שם הפרויקט": "שם הצילום",
    "אין עדיין פרויקטים": "אין עדיין צילומים",
    "לא רשום לאף כיתה": "אין צילומים עדיין",
    "אין פרויקטים עדיין": "אין צילומים עדיין",

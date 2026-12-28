@@ -42,6 +42,8 @@ export const queryKeys = {
   classReminders: key('class-reminders'),
   clientCameFrom: key('client-came-from'),
   clientImportBatches: key('client-import-batches'),
+  /** Sheet rows an import joined to a client the studio had ("Separate them again"). */
+  clientImportJoins: key('client-import-joins'),
   clientImportMatches: key('client-import-matches'),
   clientPaymentProofs: key('client-payment-proofs'),
   clientPhotoShop: key('client-photo-shop'),

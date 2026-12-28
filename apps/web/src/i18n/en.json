@@ -5410,12 +5410,12 @@
     },
     "setup_offer": {
       "title": "A video call to get started",
-      "intro": "We're offering our first few studios a video call for {{price}}, paid once. It's optional.",
-      "package": "A 1-hour call where we import your client list together and show you how to apply for card payments, plus 30 days of email support (answers within 2 working days).",
-      "until": "The offer is open until {{date}}.",
-      "pace": "We run one call a week. We'll email you within 2 working days with a time. If you change your mind before the call, we refund the {{price}} in full.",
+      "intro": "You can set everything up on your own, and that's completely fine. If you'd rather do it together with someone, we can sit with you on a video call. It costs {{price}}, once.",
+      "package": "We import your client list with you and show you how to apply for card payments. You can also email us questions for 30 days, and we answer within 2 working days.",
+      "until": "If you'd like a call, please let us know by {{date}}.",
+      "pace": "We do one call a week, so we'll email you within 2 working days with a time. If you change your mind before the call, you get the full {{price}} back.",
       "pay": "Pay {{price}} with card •••• {{last4}}",
-      "decline": "No thanks",
+      "decline": "No thanks, I'm fine",
       "paid": "Paid. We'll email you to arrange your session.",
       "declined": "Thanks for letting us know. The offer is closed.",
       "managed_question": "Did you manage on your own?",
@@ -5429,8 +5429,8 @@
       "unclear": "We couldn't confirm the payment. You won't be charged twice. We'll check it and email you.",
       "failed": "That didn't work. Try again.",
       "choice_legend": "What would you like?",
-      "full_option": "Full set-up",
-      "part_option": "Help with one part: {{name}}",
+      "full_option": "Everything together (1 hour)",
+      "part_option": "Just one part: {{name}}",
       "part_session": "A 30-minute call.",
       "paid_part": "Paid. We'll email you to arrange your 30-minute session.",
       "refund_part": "Your help with one part costs {{price}} instead of {{part}}. We're refunding {{amount}} to the card you paid with. We'll email you to arrange your session.",
@@ -6466,7 +6466,22 @@
     "done_own_values_one": "{{count}} detail kept in your own columns",
     "done_own_values_other": "{{count}} details kept in your own columns",
     "done_own_different_one": "{{count}} detail differs from what you already have. We kept yours; you can choose on the client's page.",
-    "done_own_different_other": "{{count}} details differ from what you already have. We kept yours; you can choose on each client's page."
+    "done_own_different_other": "{{count}} details differ from what you already have. We kept yours; you can choose on each client's page.",
+    "undo": "Undo this import",
+    "undo_question": "Remove the clients this sheet added? Anyone you have done something with since (a payment, a booking, a sign-in) stays.",
+    "undo_confirm": "Yes, undo it",
+    "undone": "Undone",
+    "undo_done_one": "Done: {{count}} client removed.",
+    "undo_done_other": "Done: {{count}} clients removed.",
+    "undo_kept_one": "{{count}} stays, as something has happened with them since.",
+    "undo_kept_other": "{{count}} stay, as something has happened with them since.",
+    "undo_shoots_kept_one": "{{count}} project stays, as it has a payment or order.",
+    "undo_shoots_kept_other": "{{count}} projects stay, as they have a payment or order.",
+    "joined_title": "Rows from your sheets we joined to this client",
+    "joined_from": "From {{sheet}}",
+    "joined_question": "Are they the same person?",
+    "joined_same": "Yes, the same person",
+    "joined_separate": "No, separate them again"
   },
   "help": {
     "title": "Help",
@@ -7480,6 +7495,10 @@
       "help_answer_emails": {
         "title": "Answers by email",
         "body": "If Ask OpalSwift can't answer your question, we find the answer and email it to you."
+      },
+      "client_import_undo": {
+        "title": "Undo a client import",
+        "body": "Undo a client import from its line on the Import page. A sheet row joined to the wrong client can be separated again on the client's page."
       }
     }
   },

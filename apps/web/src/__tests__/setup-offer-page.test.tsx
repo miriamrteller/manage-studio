@@ -48,11 +48,11 @@ describe('the set-up offer page', () => {
     await waitFor(() => expect(h.invoke).toHaveBeenCalledWith('platform-billing-card', { body: { action: 'setup_offer', answer: 'accept' } }));
     // Included, the price paid once, optional, the end date and the refund before the call
     // (owner, 23 Dec 2026), with no number of places and no "usually".
-    expect(await screen.findByText(/^Full set-up$/)).toBeInTheDocument();
-    expect(screen.getByText(/1-hour call/)).toBeInTheDocument();
-    expect(screen.getByText(/our first few studios a video call for ₪\d+(\.00)?, paid once\. It's optional\./)).toBeInTheDocument();
-    expect(screen.getByText(/The offer is open until/)).toBeInTheDocument();
-    expect(screen.getByText(/one call a week.*we refund the ₪\d+(\.00)? in full/)).toBeInTheDocument();
+    expect(await screen.findByText(/^Everything together \(1 hour\)$/)).toBeInTheDocument();
+    expect(screen.getByText(/import your client list with you/)).toBeInTheDocument();
+    expect(screen.getByText(/we can sit with you on a video call\. It costs ₪\d+(\.00)?, once\./)).toBeInTheDocument();
+    expect(screen.getByText(/If you'd like a call, please let us know by/)).toBeInTheDocument();
+    expect(screen.getByText(/one call a week.*you get the full ₪\d+(\.00)? back/)).toBeInTheDocument();
     expect(screen.queryByText(/usually|first 3|first three/)).not.toBeInTheDocument();
     expect(h.invoke).toHaveBeenCalledTimes(1);
     fireEvent.click(screen.getByRole('button', { name: /^Pay ₪99(\.00)? with card •••• 4242$/ }));
@@ -62,7 +62,7 @@ describe('the set-up offer page', () => {
 
   it('one part can be picked instead; parts the studio already has are not offered', async () => {
     renderIt();
-    expect(await screen.findByText(/Help with one part: Classes and prices/)).toBeInTheDocument();
+    expect(await screen.findByText(/Just one part: Classes and prices/)).toBeInTheDocument();
     expect(screen.queryByText(/Moving data in/)).not.toBeInTheDocument();
     fireEvent.click(screen.getByLabelText(/Card payments/));
     fireEvent.click(screen.getByRole('button', { name: /^Pay ₪99(\.00)? with card •••• 4242$/ }));

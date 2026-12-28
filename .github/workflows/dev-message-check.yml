@@ -1,0 +1,50 @@
+# Dev message check: sends seven MADE-UP client messages (English and Hebrew, short and messy,
+# every name, number and address invented, scripts/ci/message-check/cases.json) to the real
+# Paste a message reader on the DEV project, and checks the details that come back. Never a real
+# message. The dates in the cases assume a run before 15 March 2027.
+#
+# Start it: Actions → dev-message-check → Run workflow (branch: main).
+# Signs in as the seeded dev studio owners owner@ballet.test and owner@photographer.test (dev-only
+# logins from the seeds). Each run uses 5 and 2 of those studios' 60 daily reads on dev.
+# Never touches prod.
+
+name: dev-message-check
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  DEV_REF: acmujrhavgbamdilzuew
+  PROD_REF: oogxajjanbyqhljxcmql
+  DEV_PASSWORD: devPassword123
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment: development
+    steps:
+      - name: Dev only, from main
+        env:
+          SUPABASE_URL: ${{ vars.VITE_SUPABASE_URL }}
+          PUBLISHABLE_KEY: ${{ vars.VITE_SUPABASE_PUBLISHABLE_KEY }}
+        run: |
+          [ "$GITHUB_REF" = "refs/heads/main" ] || { echo "::error::Run this from main."; exit 1; }
+          case "$SUPABASE_URL" in *"$PROD_REF"*) echo "::error::VITE_SUPABASE_URL points at PROD."; exit 1 ;; esac
+          case "$SUPABASE_URL" in *"$DEV_REF"*) ;; *) echo "::error::VITE_SUPABASE_URL is not the dev project."; exit 1 ;; esac
+          [ -n "$PUBLISHABLE_KEY" ] || { echo "::error::VITE_SUPABASE_PUBLISHABLE_KEY is not set."; exit 1; }
+
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Read the made-up messages with the dev reader
+        env:
+          SUPABASE_URL: ${{ vars.VITE_SUPABASE_URL }}
+          PUBLISHABLE_KEY: ${{ vars.VITE_SUPABASE_PUBLISHABLE_KEY }}
+        run: node scripts/ci/message-check/check.mjs

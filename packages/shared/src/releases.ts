@@ -183,6 +183,9 @@ export const RELEASES: readonly Release[] = [
   // Answers by email when Ask OpalSwift couldn't answer a studio's question; the owner reads
   // each one and presses Send (owner, 27 Dec 2026). For every studio at once: it's an answer to them.
   { id: 'help_answer_emails', liveOn: '2026-12-28', gated: false },
+  // Undo a client import, and "Separate them again" for a sheet row that joined a client the
+  // studio had (owner, 24 Dec 2026, Magic import plan). Nothing studios rely on changes.
+  { id: 'client_import_undo', liveOn: '2026-12-27' },
 ];
 
 /** OpalSwift's own studio always gets new features early (owner, 16 Dec 2026). */
