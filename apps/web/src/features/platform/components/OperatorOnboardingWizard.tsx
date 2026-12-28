@@ -1,4 +1,5 @@
 import { realLoginEmail } from '@shared/studioLogin';
+import { forgetPrivateCode, rememberedPrivateCode } from '@/features/self-serve/privateOfferCode';
 import { TrialPriceNote } from '@/features/platform/components/TrialPriceNote';
 import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
@@ -236,14 +237,17 @@ export function OperatorOnboardingWizard({ mode = 'operator', onSelfServeCreated
       // The owner is the signed-in account: no owner email is sent.
       const request: Partial<ReturnType<typeof toSetupRequest>> = toSetupRequest(form);
       delete request.ownerEmail;
+      const offerCode = rememberedPrivateCode();
       return createSelfServeStudio({
         ...(request as Omit<ReturnType<typeof toSetupRequest>, 'ownerEmail'>),
         termsVersion: await platformTermsVersion(),
         termsLanguage: languageOf(i18n.language),
+        ...(offerCode ? { offerCode } : {}),
         ...(captchaToken ? { captchaToken } : checkUnavailable ? { checkUnavailable: true } : {}),
       });
     },
     onSuccess: async (result) => {
+      forgetPrivateCode();
       // Never blocks: if the logo can't be saved now, it can be added in Settings → Branding.
       if (logoFile) {
         try {

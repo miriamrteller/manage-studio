@@ -227,3 +227,18 @@ Deno.test("separate logins: a sign-up-key account makes a studio only where they
   const on = deps({ separateLogins: true });
   assertEquals((await selfServeStudio(on, keyed, input)).ok, true);
 });
+
+Deno.test("a private offer code: used for the new studio, from the link or the account, and never blocks the sign-up", async () => {
+  const claims: string[] = [];
+  const claimOffer = (_tenant: string, code: string) => (claims.push(code), Promise.resolve(true));
+  const linked = await selfServeStudio(deps({ claimOffer }), owner, { ...input, offerCode: " street-ab12 " });
+  assertEquals(linked.ok && linked.offerApplied, true);
+  const onAccount = await selfServeStudio(deps({ claimOffer }), { ...owner, user_metadata: { private_offer_code: "SHUL-AB12" } }, input);
+  assertEquals(onAccount.ok && onAccount.offerApplied, true);
+  assertEquals(claims, ["STREET-AB12", "SHUL-AB12"]);
+
+  const failed = await selfServeStudio(deps({ claimOffer: () => Promise.reject(new Error("down")) }), owner, { ...input, offerCode: "STREET-AB12" });
+  assertEquals(failed.ok && failed.offerApplied, false);
+  const none = await selfServeStudio(deps({ claimOffer }), owner, input);
+  assertEquals(none.ok && none.offerApplied, undefined);
+});

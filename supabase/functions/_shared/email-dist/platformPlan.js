@@ -178,10 +178,13 @@ export function planPaymentAgorot(interval, opts = {}) {
         return opts.overrideAgorot;
     return (opts.live ?? PLATFORM_PRICES_LIVE) ? PLAN_PRICE_AGOROT[interval] : PLATFORM_TEST_AMOUNT_AGOROT;
 }
-/** The first payment: the plan's price plus the set-up fee, or the help parts, when chosen. */
+/**
+ * The first payment: the plan's price plus the set-up fee, or the help parts, when chosen.
+ * `setupOverrideAgorot`: a private offer's price for the set-up call.
+ */
 export function firstPaymentAgorot(interval, withSetup, opts = {}) {
     const live = opts.live ?? PLATFORM_PRICES_LIVE;
-    const setup = setupCharged(interval, withSetup) ? (live ? SETUP_FEE_AGOROT : PLATFORM_TEST_AMOUNT_AGOROT) : 0;
+    const setup = setupCharged(interval, withSetup) ? (live ? opts.setupOverrideAgorot ?? SETUP_FEE_AGOROT : PLATFORM_TEST_AMOUNT_AGOROT) : 0;
     const help = withSetup ? 0 : helpPartsChargeAgorot(opts.helpParts ?? [], { live });
     return planPaymentAgorot(interval, opts) + setup + help;
 }
@@ -299,9 +302,31 @@ export function studioJoiningPrice(s, opts = {}) {
         return null;
     if (!s.joiningPriceUntil && Number(s.monthlyAmountAgorot) > 0)
         return null;
-    return joiningPriceOn(joiningPriceDay(s), opts.steps);
+    const joining = joiningPriceOn(joiningPriceDay(s), opts.steps);
+    const own = Number(s.privateMonthlyAgorot);
+    // A private price is a joining price of its own: first plan only, and never dearer than the public one.
+    if (own > 0 && !s.hadPlanBefore && own < (joining?.monthlyAgorot ?? PLAN_PRICE_AGOROT.month)) {
+        return { lastDay: s.today, monthlyAgorot: own };
+    }
+    return joining;
 }
 /** A joining price still running on `today` (yyyy-mm-dd): monthly only until it ends. */
 export function joiningPriceRuns(joiningPriceUntil, today) {
     return !!joiningPriceUntil && today < joiningPriceUntil;
+}
+/** The sign-up link's parameter that carries a private code: /create-studio?offer=CODE. */
+export const PRIVATE_OFFER_PARAM = 'offer';
+/** The code kept on a new sign-up's account, for an email link opened on another device. */
+export const PRIVATE_OFFER_METADATA_KEY = 'private_offer_code';
+/** A typed or linked code in the form it is stored in, or null when it can't be one. */
+export function parsePrivateCode(value) {
+    const code = typeof value === 'string' ? value.trim().toUpperCase() : '';
+    return code.length >= 6 && code.length <= 40 && /^[A-Z0-9]+(-[A-Z0-9]+)*$/.test(code) ? code : null;
+}
+/** A group's new code: its name in Latin letters (or OFFER) and four characters nobody can guess. */
+export function newPrivateCode(label, random) {
+    const letters = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
+    const name = label.normalize('NFD').toUpperCase().replace(/[^A-Z0-9]+/g, '').slice(0, 14) || 'OFFER';
+    const tail = Array.from({ length: 4 }, () => letters[Math.floor(random() * letters.length)]).join('');
+    return `${name}-${tail}`;
 }

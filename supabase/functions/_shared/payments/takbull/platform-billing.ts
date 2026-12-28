@@ -24,6 +24,7 @@ import {
   setupIncluded,
   type HelpPart,
   type PlanInterval,
+  type PrivateOffer,
 } from "../../email-dist/platformPlan.js";
 import { studioDate } from "../../email-dist/studioTime.js";
 import { minorToMajor } from "../../email-dist/money.js";
@@ -167,6 +168,53 @@ export async function loadStudioPayer(service: SupabaseClient, tenantId: string)
   };
 }
 
+export interface FirstPlanPrice {
+  /** A price the platform owner set for this studio, in agorot. */
+  ownOverride: number | null;
+  /** The joining price (or private price) a month for 12 months, or null: the normal price. */
+  joiningAgorot: number | null;
+  /** The private offer that gave that price, when one did. */
+  offer: PrivateOffer | null;
+}
+
+/**
+ * What this studio pays a month if it chooses a plan today. The one server read of it: "Pay"
+ * charges it and the trial emails state it, so an email never names another price.
+ */
+export async function studioFirstPlanPrice(
+  service: SupabaseClient,
+  input: { tenantId: string; today: string; trialEndsAt: string | null; joiningPrices?: readonly JoiningPriceStep[] },
+): Promise<FirstPlanPrice> {
+  const { data: sub } = await service
+    .from("studio_subscriptions")
+    .select("monthly_amount_agorot, joining_price_until")
+    .eq("tenant_id", input.tenantId)
+    .maybeSingle();
+  // A price the platform owner set for this studio wins. An earlier joining price never carries
+  // over: a studio that comes back gets the joining price of the day it comes back.
+  const ownOverride = !sub?.joining_price_until && Number(sub?.monthly_amount_agorot) > 0 ? Number(sub?.monthly_amount_agorot) : null;
+  const { data: paidBefore } = await service
+    .from("platform_payments")
+    .select("id")
+    .eq("tenant_id", input.tenantId)
+    .eq("status", "succeeded")
+    .eq("live_price", true)
+    .limit(1);
+  const { data: privateRows, error: privateError } = await service.rpc("private_offer_for_studio", { p_tenant_id: input.tenantId });
+  if (privateError) throw privateError;
+  const held = ((privateRows ?? []) as PrivateOffer[])[0] ?? null;
+  const joining = studioJoiningPrice({
+    today: input.today,
+    trialEndsAt: input.trialEndsAt,
+    hadPlanBefore: (paidBefore ?? []).length > 0,
+    monthlyAmountAgorot: sub?.monthly_amount_agorot ?? null,
+    joiningPriceUntil: sub?.joining_price_until ?? null,
+    privateMonthlyAgorot: held?.monthly_agorot ?? null,
+  }, { steps: input.joiningPrices });
+  const joiningAgorot = joining?.monthlyAgorot ?? null;
+  return { ownOverride, joiningAgorot, offer: held && joiningAgorot === held.monthly_agorot ? held : null };
+}
+
 /**
  * "Pay": the studio chose a plan (monthly or yearly, with set-up or not). Records a pending
  * payment and opens a Takbull page of OpalSwift's account for exactly that amount
@@ -181,6 +229,8 @@ export async function startPlatformCardSetup(
     now?: Date;
     interval?: PlanInterval;
     withSetup?: boolean;
+    /** The studio ticked the set-up call of its private offer (only counts if it holds one). */
+    withPrivateSetup?: boolean;
     helpParts?: readonly HelpPart[];
   },
   deps: { api?: TakbullApi; joiningPrices?: readonly JoiningPriceStep[] } = {},
@@ -198,33 +248,17 @@ export async function startPlatformCardSetup(
   const startDay = planStartDay(today, trialEnd);
   const period = monthOfDay(startDay);
 
-  const { data: sub } = await service
-    .from("studio_subscriptions")
-    .select("monthly_amount_agorot, joining_price_until")
-    .eq("tenant_id", input.tenantId)
-    .maybeSingle();
-  // A price the platform owner set for this studio wins. An earlier joining price never carries
-  // over: a studio that comes back gets the joining price of the day it comes back.
-  const ownOverride = !sub?.joining_price_until && Number(sub?.monthly_amount_agorot) > 0 ? Number(sub?.monthly_amount_agorot) : null;
-  const { data: paidBefore } = await service
-    .from("platform_payments")
-    .select("id")
-    .eq("tenant_id", input.tenantId)
-    .eq("status", "succeeded")
-    .eq("live_price", true)
-    .limit(1);
-  const joining = studioJoiningPrice({
+  const { ownOverride, joiningAgorot, offer } = await studioFirstPlanPrice(service, {
+    tenantId: input.tenantId,
     today,
     trialEndsAt,
-    hadPlanBefore: (paidBefore ?? []).length > 0,
-    monthlyAmountAgorot: sub?.monthly_amount_agorot ?? null,
-    joiningPriceUntil: sub?.joining_price_until ?? null,
-  }, { steps: deps.joiningPrices });
-  const joiningAgorot = joining?.monthlyAgorot ?? null;
+    joiningPrices: deps.joiningPrices,
+  });
   const override = ownOverride ?? joiningAgorot;
   // The joining price is monthly only.
   const interval: PlanInterval = joiningAgorot == null && input.interval === "year" ? "year" : "month";
-  const withSetup = setupCharged(interval, input.withSetup === true);
+  const setupOverrideAgorot = offer?.setup_agorot ?? null;
+  const withSetup = setupCharged(interval, input.withSetup === true || (input.withPrivateSetup === true && setupOverrideAgorot != null));
   // Full set-up covers every part, so parts are only charged without it.
   const helpParts = withSetup ? [] : parseHelpParts(input.helpParts ?? []);
 
@@ -237,7 +271,7 @@ export async function startPlatformCardSetup(
   if (rows.some((r) => r.status === "succeeded")) return { ok: false, code: "already_paid" };
   const attempt = rows.reduce((max, r) => Math.max(max, Number(r.attempt) || 0), 0) + 1;
 
-  const amountAgorot = firstPaymentAgorot(interval, withSetup, { overrideAgorot: override, helpParts });
+  const amountAgorot = firstPaymentAgorot(interval, withSetup, { overrideAgorot: override, helpParts, setupOverrideAgorot });
   const helpAgorot = helpPartsChargeAgorot(helpParts);
   const setupAgorot = amountAgorot - helpAgorot - firstPaymentAgorot(interval, false, { overrideAgorot: override });
 
@@ -255,6 +289,7 @@ export async function startPlatformCardSetup(
       billing_interval: interval,
       live_price: isLivePrice(amountAgorot),
       joining_price_agorot: joiningAgorot,
+      private_offer: offer != null,
       status: "pending",
     })
     .select("id")

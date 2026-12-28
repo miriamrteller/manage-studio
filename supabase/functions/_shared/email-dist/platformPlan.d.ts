@@ -155,11 +155,15 @@ export declare function planPaymentAgorot(interval: PlanInterval, opts?: {
     live?: boolean;
     overrideAgorot?: number | null;
 }): number;
-/** The first payment: the plan's price plus the set-up fee, or the help parts, when chosen. */
+/**
+ * The first payment: the plan's price plus the set-up fee, or the help parts, when chosen.
+ * `setupOverrideAgorot`: a private offer's price for the set-up call.
+ */
 export declare function firstPaymentAgorot(interval: PlanInterval, withSetup: boolean, opts?: {
     live?: boolean;
     overrideAgorot?: number | null;
     helpParts?: readonly HelpPart[];
+    setupOverrideAgorot?: number | null;
 }): number;
 /** "YYYY-MM-DD" plus whole months, kept on the same day of the month (31 Jan + 1 → 28/29 Feb). */
 export declare function addMonthsToDay(day: string, months: number): string;
@@ -253,10 +257,30 @@ export declare function studioJoiningPrice(s: {
     hadPlanBefore: boolean;
     monthlyAmountAgorot: number | null;
     joiningPriceUntil: string | null;
+    /** The monthly price of a private offer this studio holds (PrivateOffer). */
+    privateMonthlyAgorot?: number | null;
 }, opts?: {
     live?: boolean;
     steps?: readonly JoiningPriceStep[];
 }): JoiningPriceStep | null;
 /** A joining price still running on `today` (yyyy-mm-dd): monthly only until it ends. */
 export declare function joiningPriceRuns(joiningPriceUntil: string | null | undefined, today: string): boolean;
+/**
+ * What a private code gives: a monthly price that works like a joining price (JOINING_PRICE_MONTHS,
+ * monthly only, then the normal price) and, when `setup_agorot` is set, the set-up call at that
+ * price with the first payment. The prices are the platform owner's data (Platform → Billing),
+ * read with private_offer_by_code, my_private_offer and private_offer_for_studio: never in code.
+ */
+export interface PrivateOffer {
+    monthly_agorot: number;
+    setup_agorot: number | null;
+}
+/** The sign-up link's parameter that carries a private code: /create-studio?offer=CODE. */
+export declare const PRIVATE_OFFER_PARAM = "offer";
+/** The code kept on a new sign-up's account, for an email link opened on another device. */
+export declare const PRIVATE_OFFER_METADATA_KEY = "private_offer_code";
+/** A typed or linked code in the form it is stored in, or null when it can't be one. */
+export declare function parsePrivateCode(value: unknown): string | null;
+/** A group's new code: its name in Latin letters (or OFFER) and four characters nobody can guess. */
+export declare function newPrivateCode(label: string, random: () => number): string;
 //# sourceMappingURL=platformPlan.d.ts.map

@@ -7,6 +7,7 @@ import queryClient from '@/lib/query-client';
 import { isDevSite } from '@/lib/devStudioPicker';
 import { functionInvokeErrorMessage, parseFunctionInvokeBody } from '@/lib/parseFunctionInvokeError';
 import { friendlyError } from '@/lib/userError';
+import { PrivateOfferSettings } from '@/features/platform/components/PrivateOfferSettings';
 import { PLATFORM_PRICES_LIVE } from '@shared/platformPlan';
 
 import { queryKeys } from '@/lib/queryKeys';
@@ -28,6 +29,7 @@ export function PlatformBilling() {
       </div>
       <PlatformKeys />
       <ChildPackage />
+      <PrivateOfferSettings />
       <StudiosBilling />
     </div>
   );
