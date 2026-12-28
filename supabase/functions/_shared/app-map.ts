@@ -5140,6 +5140,20 @@ export const APP_PAGES: Record<string, AppPage> = {
     ]
    },
    {
+    "part": "Undo client import",
+    "gate": "release:client_import_undo",
+    "en": [
+     "Undone",
+     "Remove the clients this sheet added? Anyone you have done something with since (a payment, a booking, a sign-in) stays.",
+     "Yes, undo it"
+    ],
+    "he": [
+     "להסיר את הלקוחות שהגיליון הזה הוסיף? מי שכבר קרה איתו משהו מאז (תשלום, הזמנה, כניסה) יישאר.",
+     "כן, לבטל",
+     "ביטול הייבוא"
+    ]
+   },
+   {
     "part": "Payment receipt box",
     "shared": true,
     "en": [
@@ -7601,6 +7615,29 @@ export const APP_PAGES: Record<string, AppPage> = {
     ]
    },
    {
+    "part": "Joined rows section",
+    "gate": "release:client_import_undo",
+    "en": [
+     "Rows from your sheets we joined to this client",
+     "Project name",
+     "Who sent them",
+     "From …",
+     "Are they the same person?",
+     "Yes, the same person",
+     "No, separate them again"
+    ],
+    "he": [
+     "שורות מהגיליונות שלך שחיברנו ללקוח הזה",
+     "שם התלמיד",
+     "שם הפרויקט",
+     "מי שלח אותם",
+     "מתוך …",
+     "זה אותו אדם?",
+     "כן, אותו אדם",
+     "לא, להפריד שוב"
+    ]
+   },
+   {
     "part": "Enrolment class select list",
     "en": [
      "Not eligible for the selected class age range",
@@ -9137,6 +9174,22 @@ export const APP_PAGES: Record<string, AppPage> = {
     "he": [
      "יש להעלות רק פרטים שמותר לך להשתמש בהם. כל מה שמייבאים מהגיליון, כולל העמודות שבחרת לשמור, נשמר ב-OpalSwift עבור הסטודיו שלך בלבד.",
      "התאמנו כל עמודה בשבילך. עמודות שאין להן מקום אצלנו נשמרות בשם שלהן, כך ששום דבר מהגיליון לא הולך לאיבוד. אפשר לשנות כל התאמה, או לבחור \"לא לייבא\"."
+    ]
+   },
+   {
+    "part": "Undo client import",
+    "gate": "release:client_import_undo",
+    "en": [
+     "Undone",
+     "Remove the clients this sheet added? Anyone you have done something with since (a payment, a booking, a sign-in) stays.",
+     "Yes, undo it",
+     "Undo this import"
+    ],
+    "he": [
+     "בוטל",
+     "להסיר את הלקוחות שהגיליון הזה הוסיף? מי שכבר קרה איתו משהו מאז (תשלום, הזמנה, כניסה) יישאר.",
+     "כן, לבטל",
+     "ביטול הייבוא"
     ]
    },
    {
@@ -19047,6 +19100,7 @@ export const SKIN_WORDING: Record<string, { en: Record<string, string>; he: Reco
    "No projects yet.": "No shoots yet.",
    "You must accept the form to continue.": "You must accept the contract to continue.",
    "Their projects and bookings are deleted too.": "Their shoots and bookings are deleted too.",
+   "Project name": "Shoot name",
    "No projects yet": "No shoots yet",
    "Not enrolled in any classes": "No shoots yet",
    "Create a project or convert a lead to get started.": "Create a shoot or convert a lead to get started.",
@@ -19178,6 +19232,7 @@ export const SKIN_WORDING: Record<string, { en: Record<string, string>; he: Reco
    "עדיין אין פרויקטים.": "עדיין אין צילומים.",
    "יש לאשר את הטופס כדי להמשיך.": "יש לאשר את החוזה כדי להמשיך.",
    "גם הפרויקטים וההזמנות הקשורים יימחקו.": "גם הצילומים וההזמנות הקשורים יימחקו.",
+   "שם הפרויקט": "שם הצילום",
    "אין עדיין פרויקטים": "אין עדיין צילומים",
    "לא רשום לאף כיתה": "אין צילומים עדיין",
    "אין פרויקטים עדיין": "אין צילומים עדיין",

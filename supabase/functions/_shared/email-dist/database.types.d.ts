@@ -1247,6 +1247,7 @@ export type Database = {
                     skipped_count: number;
                     students_count: number;
                     tenant_id: string;
+                    undone_at: string | null;
                 };
                 Insert: {
                     clients_count?: number;
@@ -1260,6 +1261,7 @@ export type Database = {
                     skipped_count?: number;
                     students_count?: number;
                     tenant_id: string;
+                    undone_at?: string | null;
                 };
                 Update: {
                     clients_count?: number;
@@ -1273,6 +1275,7 @@ export type Database = {
                     skipped_count?: number;
                     students_count?: number;
                     tenant_id?: string;
+                    undone_at?: string | null;
                 };
                 Relationships: [
                     {
@@ -1284,6 +1287,61 @@ export type Database = {
                     },
                     {
                         foreignKeyName: "client_import_batches_tenant_id_fkey";
+                        columns: ["tenant_id"];
+                        isOneToOne: false;
+                        referencedRelation: "tenants";
+                        referencedColumns: ["id"];
+                    }
+                ];
+            };
+            client_import_joins: {
+                Row: {
+                    batch_id: string;
+                    created_at: string;
+                    how: string;
+                    id: string;
+                    person_id: string;
+                    row_details: Json;
+                    row_key: string | null;
+                    tenant_id: string;
+                };
+                Insert: {
+                    batch_id: string;
+                    created_at?: string;
+                    how: string;
+                    id?: string;
+                    person_id: string;
+                    row_details: Json;
+                    row_key?: string | null;
+                    tenant_id: string;
+                };
+                Update: {
+                    batch_id?: string;
+                    created_at?: string;
+                    how?: string;
+                    id?: string;
+                    person_id?: string;
+                    row_details?: Json;
+                    row_key?: string | null;
+                    tenant_id?: string;
+                };
+                Relationships: [
+                    {
+                        foreignKeyName: "client_import_joins_batch_id_fkey";
+                        columns: ["batch_id"];
+                        isOneToOne: false;
+                        referencedRelation: "client_import_batches";
+                        referencedColumns: ["id"];
+                    },
+                    {
+                        foreignKeyName: "client_import_joins_person_id_fkey";
+                        columns: ["person_id"];
+                        isOneToOne: false;
+                        referencedRelation: "people";
+                        referencedColumns: ["id"];
+                    },
+                    {
+                        foreignKeyName: "client_import_joins_tenant_id_fkey";
                         columns: ["tenant_id"];
                         isOneToOne: false;
                         referencedRelation: "tenants";
@@ -1339,18 +1397,21 @@ export type Database = {
                     batch_id: string;
                     created_at: string;
                     engagement_id: string;
+                    join_id: string | null;
                     tenant_id: string;
                 };
                 Insert: {
                     batch_id: string;
                     created_at?: string;
                     engagement_id: string;
+                    join_id?: string | null;
                     tenant_id: string;
                 };
                 Update: {
                     batch_id?: string;
                     created_at?: string;
                     engagement_id?: string;
+                    join_id?: string | null;
                     tenant_id?: string;
                 };
                 Relationships: [
@@ -1366,6 +1427,13 @@ export type Database = {
                         columns: ["engagement_id"];
                         isOneToOne: true;
                         referencedRelation: "engagements";
+                        referencedColumns: ["id"];
+                    },
+                    {
+                        foreignKeyName: "client_import_shoots_join_id_fkey";
+                        columns: ["join_id"];
+                        isOneToOne: false;
+                        referencedRelation: "client_import_joins";
                         referencedColumns: ["id"];
                     },
                     {
@@ -8854,6 +8922,20 @@ export type Database = {
                 Args: never;
                 Returns: string;
             };
+            client_import_client_in_use: {
+                Args: {
+                    p_batch_id: string;
+                    p_person_id: string;
+                    p_tenant_id: string;
+                };
+                Returns: boolean;
+            };
+            client_import_drop_shoot: {
+                Args: {
+                    p_engagement_id: string;
+                };
+                Returns: boolean;
+            };
             client_import_find_client: {
                 Args: {
                     p_email: string;
@@ -8881,11 +8963,30 @@ export type Database = {
                 };
                 Returns: Json;
             };
+            client_import_new_client: {
+                Args: {
+                    p_batch_id: string;
+                    p_email: string;
+                    p_families: boolean;
+                    p_name: string;
+                    p_phone: string;
+                    p_photographer: boolean;
+                    p_row: Json;
+                    p_tenant_id: string;
+                };
+                Returns: Json;
+            };
             client_import_phone_key: {
                 Args: {
                     p_phone: string;
                 };
                 Returns: string;
+            };
+            client_import_row_details: {
+                Args: {
+                    p_row: Json;
+                };
+                Returns: Json;
             };
             client_import_set_came_from: {
                 Args: {
@@ -11029,6 +11130,12 @@ export type Database = {
                     contact_name: string;
                 }[];
             };
+            separate_client_import_join: {
+                Args: {
+                    p_join_id: string;
+                };
+                Returns: string;
+            };
             set_billing_month_amount: {
                 Args: {
                     p_amount_minor: number;
@@ -11307,6 +11414,12 @@ export type Database = {
             tenant_takbull_connected: {
                 Args: never;
                 Returns: boolean;
+            };
+            undo_client_import: {
+                Args: {
+                    p_batch_id: string;
+                };
+                Returns: Json;
             };
             undo_finance_import: {
                 Args: {

@@ -6466,7 +6466,22 @@
     "done_own_values_one": "{{count}} detail kept in your own columns",
     "done_own_values_other": "{{count}} details kept in your own columns",
     "done_own_different_one": "{{count}} detail differs from what you already have. We kept yours; you can choose on the client's page.",
-    "done_own_different_other": "{{count}} details differ from what you already have. We kept yours; you can choose on each client's page."
+    "done_own_different_other": "{{count}} details differ from what you already have. We kept yours; you can choose on each client's page.",
+    "undo": "Undo this import",
+    "undo_question": "Remove the clients this sheet added? Anyone you have done something with since (a payment, a booking, a sign-in) stays.",
+    "undo_confirm": "Yes, undo it",
+    "undone": "Undone",
+    "undo_done_one": "Done: {{count}} client removed.",
+    "undo_done_other": "Done: {{count}} clients removed.",
+    "undo_kept_one": "{{count}} stays, as something has happened with them since.",
+    "undo_kept_other": "{{count}} stay, as something has happened with them since.",
+    "undo_shoots_kept_one": "{{count}} project stays, as it has a payment or order.",
+    "undo_shoots_kept_other": "{{count}} projects stay, as they have a payment or order.",
+    "joined_title": "Rows from your sheets we joined to this client",
+    "joined_from": "From {{sheet}}",
+    "joined_question": "Are they the same person?",
+    "joined_same": "Yes, the same person",
+    "joined_separate": "No, separate them again"
   },
   "help": {
     "title": "Help",
@@ -7480,6 +7495,10 @@
       "help_answer_emails": {
         "title": "Answers by email",
         "body": "If Ask OpalSwift can't answer your question, we find the answer and email it to you."
+      },
+      "client_import_undo": {
+        "title": "Undo a client import",
+        "body": "Undo a client import from its line on the Import page. A sheet row joined to the wrong client can be separated again on the client's page."
       }
     }
   },
