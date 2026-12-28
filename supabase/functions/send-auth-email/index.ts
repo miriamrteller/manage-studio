@@ -17,6 +17,7 @@ import {
   sendsToOwnStudio,
   type PageHost, pageHostFromRedirect } from "./page-studio.ts";
 import { authEmailRecipients } from "./recipients.ts";
+import { isStudioLoginKey, realLoginEmail } from "../_shared/email-dist/studioLogin.js";
 import { appRootDomain, normaliseCustomDomain, tenantBaseUrl, tenantBaseUrlFor } from "../_shared/tenant-url.ts";
 import { createServiceClient } from "../_shared/edge-runtime/supabase.ts";
 import {
@@ -127,6 +128,24 @@ async function isStudioOwner(
   return roles.includes("tenant_admin") || roles.includes("super_admin");
 }
 
+/**
+ * Where a login's emails go: its Auth email, or for a studio login key the login's real
+ * email (its profile, else the email it was made for).
+ */
+async function deliveryEmailFor(
+  supabase: ReturnType<typeof createServiceClient>,
+  user: AuthEmailHookUser,
+): Promise<string> {
+  if (!isStudioLoginKey(user.email)) return user.email;
+  if (user.id) {
+    const { data } = await supabase.from("user_profiles").select("email").eq("id", user.id).maybeSingle();
+    if (typeof data?.email === "string" && data.email.includes("@")) return data.email;
+  }
+  const real = realLoginEmail(user);
+  if (real.includes("@")) return real;
+  throw new Error("No real email for this login");
+}
+
 function rootDomainOrEmpty(): string {
   try {
     return appRootDomain();
@@ -185,7 +204,9 @@ Deno.serve(withMonitoring("send-auth-email", async (req) => {
 
     const verified = wh.verify(payload, headers) as AuthEmailHookPayload;
 
-    const { user, email_data: emailData } = verified;
+    const { user: authUser, email_data: emailData } = verified;
+    // A studio login key is never an inbox: deliver to the login's real email.
+    const user = { ...authUser, email: await deliveryEmailFor(createServiceClient(), authUser) };
     const action = emailData.email_action_type;
 
     if (!AUTH_EMAIL_ACTIONS.has(action)) {
@@ -267,6 +288,7 @@ Deno.serve(withMonitoring("send-auth-email", async (req) => {
         rootDomain: rootDomainOrEmpty(),
         loginStudioId: studio.id,
         isStudioOwner: await isStudioOwner(supabase, user.id),
+        keyLogin: isStudioLoginKey(user.email),
       })
     ) {
       emailDataToSend = {

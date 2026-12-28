@@ -32,6 +32,7 @@ import { SmugMugService } from '@/features/settings/services/smugmugService';
 import { planGalleryLinks, previewGalleries, type GalleryLinkPlan } from './galleryLinks';
 import { friendlyError } from '@/lib/userError';
 import { useIsReleased } from '@/features/whats-new/useEarlyFeatures';
+import { UndoClientImport } from './UndoClientImport';
 import { useClientSources } from '@/features/client-sources/useClientSources';
 import { LEAD_CHANNELS, type LeadChannel } from '@shared/leadChannels';
 import { channelForName } from '@shared/clientSources';
@@ -43,6 +44,7 @@ import type { SavedSheet } from '@/features/saved-sheets/savedSheetsService';
 
 import { queryKeys } from '@/lib/queryKeys';
 import { localStore } from '@/lib/browserStorage';
+import { refreshClientLists } from '@/lib/clientLists';
 /** Same key as the shoot page's "already watermarked" tick (JobPhotoShopSource). */
 const IN_PHOTOS_KEY = 'os_photo_shop_watermark_in_photos';
 
@@ -96,6 +98,8 @@ export function ClientImport({ part = { mode: 'page' } }: { part?: ImportPart } 
   const { rows: sourceRows } = useClientSources();
   // Columns OpalSwift has no place for are kept under the sheet's own names (owner, 24 Dec 2026).
   const ownColumns = useIsReleased()('own_columns');
+  // Undo a client import (owner, 24 Dec 2026).
+  const undoOn = useIsReleased()('client_import_undo');
   const fieldKeys = clientFieldKeys(families, projects, photoShop, cameFrom, ownColumns);
   // A sheet's "Instagram" or "המלצה" is our ready-made channel, in any of the app's languages.
   const channelFor = useMemo(() => {
@@ -374,7 +378,7 @@ export function ClientImport({ part = { mode: 'page' } }: { part?: ImportPart } 
       }
       // Whatever went in before the stop is saved: show the lists again with it.
       void queryClient.invalidateQueries({ queryKey: queryKeys.clientImportMatches() });
-      void queryClient.invalidateQueries({ queryKey: queryKeys.people() });
+      void refreshClientLists(queryClient);
     },
     onSuccess: ({ res, sent }) => {
       const attempt = attemptRef.current;
@@ -402,19 +406,13 @@ export function ClientImport({ part = { mode: 'page' } }: { part?: ImportPart } 
       setResult(res);
       if (hasGalleryColumn && smugmugConnected) void linkGalleries(sent, res);
       void queryClient.invalidateQueries({ queryKey: queryKeys.clientImportBatches(tenant?.id) });
-      void queryClient.invalidateQueries({ queryKey: queryKeys.people() });
-      void queryClient.invalidateQueries({ queryKey: queryKeys.students() });
-      void queryClient.invalidateQueries({ queryKey: queryKeys.families() });
+      void refreshClientLists(queryClient);
       void queryClient.invalidateQueries({ queryKey: queryKeys.jobs() });
       void queryClient.invalidateQueries({ queryKey: queryKeys.jobPackages() });
       void queryClient.invalidateQueries({ queryKey: queryKeys.clientSources() });
       // New clients can be the likely match for imported payments.
       void queryClient.invalidateQueries({ queryKey: queryKeys.importMatches() });
       void queryClient.invalidateQueries({ queryKey: queryKeys.importedIncome() });
-      void queryClient.invalidateQueries({ queryKey: queryKeys.clientCameFrom() });
-      void queryClient.invalidateQueries({ queryKey: queryKeys.clientsSentBy() });
-      // The old payments' client list (names, emails, phones for "Is this…?" and the picker).
-      void queryClient.invalidateQueries({ queryKey: queryKeys.importedIncomeClients() });
     },
   });
 
@@ -811,6 +809,7 @@ export function ClientImport({ part = { mode: 'page' } }: { part?: ImportPart } 
                   {b.students_count > 0 && ` · ${t('clients_import.done_students', { count: b.students_count })}`}
                   {b.shoots_count > 0 && ` · ${t('clients_import.done_shoots', { count: b.shoots_count })}`}
                 </p>
+                {undoOn && <UndoClientImport batchId={b.id} undoneAt={b.undone_at} />}
               </li>
             ))}
           </ul>

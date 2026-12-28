@@ -4740,6 +4740,463 @@ export const APP_PAGES: Record<string, AppPage> = {
    }
   ]
  },
+ "/admin/import": {
+  "kind": "admin",
+  "parts": [
+   {
+    "part": "Magic import",
+    "en": [
+     "This file has no rows to import.",
+     "Import your sheets",
+     "Bring in any spreadsheet: clients, payments, expenses, or all of them in one file. We sort each tab for you, bring the clients in first, and link payments to t…",
+     "CSV or Excel (.xlsx). For a Google Sheet: File → Download → Microsoft Excel, then upload that file.",
+     "Only upload details you are allowed to use. Names, emails and phone numbers from the sheet are stored in OpalSwift for your studio only.",
+     "Only upload data you are allowed to use. Names and payment details from the sheet are stored in OpalSwift for your studio only.",
+     "Nothing is emailed to your clients. A client with an email can sign in on your studio's page with that email.",
+     "Spreadsheet file",
+     "We've sorted each tab for you. Could you check it looks right? You can change any of them.",
+     "What is in …?",
+     "Clients",
+     "Income and expenses",
+     "Don't import",
+     "Tab … of …",
+     "Skip this tab for now",
+     "All your tabs are in",
+     "Anything that still needs a detail is under Still to do below, whenever suits you."
+    ],
+    "he": [
+     "אין בקובץ שורות לייבוא.",
+     "ייבוא הגיליונות שלכם",
+     "אפשר להעלות כל גיליון: לקוחות, תשלומים, הוצאות, או הכול בקובץ אחד. אנחנו ממיינים כל לשונית, מכניסים קודם את הלקוחות ומקשרים אליהם תשלומים כשהאימייל או השם המלא…",
+     "CSV או Excel (‎.xlsx). מ-Google Sheets: קובץ ← הורדה ← Microsoft Excel, ואז להעלות את הקובץ.",
+     "יש להעלות רק פרטים שמותר לך להשתמש בהם. שמות, כתובות מייל ומספרי טלפון מהגיליון נשמרים ב-OpalSwift עבור הסטודיו שלך בלבד.",
+     "יש להעלות רק נתונים שמותר לך להשתמש בהם. שמות ופרטי תשלום מהגיליון נשמרים ב-OpalSwift עבור הסטודיו שלך בלבד.",
+     "לא נשלח שום מייל ללקוחות. לקוח עם כתובת מייל יכול להתחבר בדף של הסטודיו עם המייל הזה.",
+     "קובץ הגיליון",
+     "מיינו בשבילכם כל לשונית. תוכלו לבדוק שזה נראה נכון? אפשר לשנות כל אחת.",
+     "מה יש בלשונית …?",
+     "לקוחות",
+     "הכנסות והוצאות",
+     "לא לייבא",
+     "לשונית … מתוך …",
+     "לדלג על הלשונית הזו בינתיים",
+     "כל הלשוניות נכנסו",
+     "מה שעוד חסר בו פרט נמצא למטה ב„מה נשאר”, מתי שנוח לכם."
+    ]
+   },
+   {
+    "part": "Finance import",
+    "en": [
+     "The import didn't go through, and nothing was saved: …",
+     "Import your income and expenses",
+     "Bring in your own spreadsheet. OpalSwift reads the columns, matches the ones it knows, and keeps every other column under its own name.",
+     "Income from the sheet is kept as payment history and counts in your Finance totals. To give a payment a receipt, press Send receipt next to it below. Rows that…",
+     "This sheet has names but no dates or amounts, so it looks like a client list. Would you like to import it as clients? You won't need to choose the file again.",
+     "Import as clients",
+     "Tab to import",
+     "Import one tab at a time. Import your income and expenses tab first, then your receipts tab, so each receipt joins its payment.",
+     "This tab was already imported on …. Rows already in OpalSwift will be skipped.",
+     "Your columns",
+     "We matched each column for you. Change any that are wrong. Columns we don't know are kept under their own name.",
+     "Column in your sheet",
+     "Example",
+     "Goes to",
+     "Where \"…\" goes",
+     "Which rows are income and which are expenses",
+     "What \"…\" means",
+     "Income",
+     "Expense",
+     "Decide later (Still to do)",
+     "Leave out",
+     "Expense categories",
+     "Each category in your sheet is matched to one of yours, or added as a new one.",
+     "No category",
+     "Category for \"…\"",
+     "Add as new: …",
+     "Details we filled in for you",
+     "What this tab holds",
+     "How dates are written",
+     "Day first (31/12/2025)",
+     "Month first (12/31/2025)",
+     "Ready to import",
+     "Imported",
+     "See this year's profit",
+     "Next tab",
+     "Past imports",
+     "Past money imports",
+     "Nothing imported yet.",
+     "… · income … · expenses … · receipts …",
+     "undone",
+     "Undo this import? Its income rows are removed, except those you've sent a receipt for: they are real payments now, so they stay. Expenses can't be deleted, so …",
+     "Undo this import"
+    ],
+    "he": [
+     "הייבוא לא הצליח ושום דבר לא נשמר: …",
+     "ייבוא ההכנסות וההוצאות שלך",
+     "אפשר להעלות את הגיליון שלך. OpalSwift קורא את העמודות, מתאים את אלה שהוא מכיר, ושומר כל עמודה אחרת בשם שלה.",
+     "ההכנסות מהגיליון נשמרות כהיסטוריית תשלומים ונספרות בסיכומי הכספים. כדי להפיק קבלה על תשלום, לוחצים על \"שליחת קבלה\" לידו למטה. שורות שכבר יש להן מספר קבלה מהמער…",
+     "בגיליון יש שמות אבל אין תאריכים או סכומים, כך שזו כנראה רשימת לקוחות. לייבא אותו כלקוחות? לא צריך לבחור את הקובץ שוב.",
+     "ייבוא כלקוחות",
+     "איזו לשונית לייבא",
+     "מייבאים לשונית אחת בכל פעם. כדאי לייבא קודם את לשונית ההכנסות וההוצאות ואחר כך את לשונית הקבלות, כדי שכל קבלה תצטרף לתשלום שלה.",
+     "הלשונית הזאת כבר יובאה ב-…. שורות שכבר נמצאות ב-OpalSwift ידולגו.",
+     "העמודות שלך",
+     "התאמנו כל עמודה בשבילך. אפשר לשנות כל התאמה שלא מדויקת. עמודות שאנחנו לא מכירים נשמרות בשם שלהן.",
+     "העמודה בגיליון",
+     "דוגמה",
+     "לאן היא נכנסת",
+     "לאן נכנסת העמודה \"…\"",
+     "אילו שורות הן הכנסות ואילו הוצאות",
+     "מה המשמעות של \"…\"",
+     "הכנסה",
+     "הוצאה",
+     "אחליט אחר כך (מה נשאר)",
+     "קטגוריות הוצאה",
+     "כל קטגוריה מהגיליון מותאמת לאחת הקטגוריות שלך, או נוספת כקטגוריה חדשה.",
+     "בלי קטגוריה",
+     "קטגוריה עבור \"…\"",
+     "להוסיף כחדשה: …",
+     "פרטים שמילאנו בשבילך",
+     "מה יש בלשונית",
+     "איך כתובים התאריכים",
+     "יום קודם (31/12/2025)",
+     "חודש קודם (12/31/2025)",
+     "מוכן לייבוא",
+     "הייבוא הסתיים",
+     "לרווח של השנה",
+     "ללשונית הבאה",
+     "ייבואים קודמים",
+     "ייבואי כספים קודמים",
+     "עוד לא יובא כלום.",
+     "… · הכנסות … · הוצאות … · קבלות …",
+     "בוטל",
+     "לבטל את הייבוא? ההכנסות שלו יימחקו, חוץ מאלה ששלחת עליהן קבלה: הן כבר תשלומים של ממש, ולכן הן נשארות. אי אפשר למחוק הוצאות, ולכן לכל הוצאה תתווסף שורת תיקון שמ…",
+     "לבטל את הייבוא"
+    ]
+   },
+   {
+    "part": "Finance import",
+    "gate": "release:magic_import",
+    "en": [
+     "Clients and payments in one file, or several tabs? Use the Import page"
+    ],
+    "he": [
+     "לקוחות ותשלומים בקובץ אחד, או כמה לשוניות? אפשר להשתמש בדף הייבוא"
+    ]
+   },
+   {
+    "part": "Client import",
+    "en": [
+     "… family",
+     "Project",
+     "We couldn't check for clients you already have: …",
+     "The connection dropped before your clients were saved, so nothing was saved. Press Import again.",
+     "row …",
+     "Back to …",
+     "Import from a spreadsheet",
+     "Bring in your client list. Each row becomes a client. A row with a student's name becomes a family: the parent and their students. We match your columns, check…",
+     "Bring in your client list. Each row becomes a client. We match your columns, check who is already here, then add the rest.",
+     "To add past projects, add a \"Project\" column with the project name on each row, and a \"Project date\" column if you have the dates. Each client gets one project…",
+     "We matched each column for you. Change any that are wrong. Columns set to \"Leave out\" are not imported.",
+     "Keep as “…”",
+     "Choose the column with the client's name (or first and last name) to carry on.",
+     "Check and import",
+     "Checking who is already a client…",
+     "None of these are clients yet.",
+     "SmugMug isn't connected, so the galleries can't be linked yet. The clients and projects are still imported. Connect SmugMug in Settings, then import the same s…",
+     "We couldn't read your SmugMug galleries just now. The clients and projects are still imported, and you can import the same sheet again later to link the galler…",
+     "\"…\": no SmugMug gallery has this name",
+     "\"…\": more than one SmugMug gallery has this name, so pick it on the project",
+     "Row …: …",
+     "Saving … of ……",
+     "Linking galleries: … of ……",
+     "Go to …",
+     "Past client imports",
+     "…: … added, … already here"
+    ],
+    "he": [
+     "משפחת …",
+     "פרויקט",
+     "לא הצלחנו לבדוק מי כבר לקוח: …",
+     "החיבור נותק לפני שהלקוחות נשמרו, ולכן שום דבר לא נשמר. אפשר ללחוץ שוב על ייבוא.",
+     "שורה …",
+     "חזרה ל…",
+     "ייבוא מגיליון",
+     "אפשר להעלות את רשימת הלקוחות שלך. כל שורה הופכת ללקוח. שורה עם שם של תלמיד הופכת למשפחה: ההורה והתלמידים שלו. אנחנו מתאימים את העמודות, בודקים מי כבר נמצא במער…",
+     "אפשר להעלות את רשימת הלקוחות שלך. כל שורה הופכת ללקוח. אנחנו מתאימים את העמודות, בודקים מי כבר נמצא במערכת ומוסיפים את השאר.",
+     "כדי להוסיף פרויקטים קודמים, יש להוסיף עמודה \"פרויקט\" עם שם הפרויקט בכל שורה, ועמודה \"תאריך הפרויקט\" אם יש תאריכים. כל לקוח יקבל פרויקט אחד בסטטוס „צולם”, בחביל…",
+     "התאמנו כל עמודה בשבילך. אפשר לשנות כל התאמה שלא מדויקת. עמודות שמסומנות \"לא לייבא\" לא ייובאו.",
+     "לשמור בשם „…”",
+     "כדי להמשיך, יש לבחור את העמודה עם שם הלקוח (או שם פרטי ושם משפחה).",
+     "בדיקה וייבוא",
+     "בודקים מי כבר לקוח…",
+     "אף אחד מהם עדיין לא לקוח.",
+     "SmugMug לא מחובר, ולכן אי אפשר עדיין לקשר את הגלריות. הלקוחות והפרויקטים ייובאו בכל זאת. אפשר לחבר את SmugMug בהגדרות ואז לייבא שוב את אותו הגיליון כדי לקשר או…",
+     "לא הצלחנו לקרוא כרגע את הגלריות ב-SmugMug. הלקוחות והפרויקטים ייובאו בכל זאת, ואפשר לייבא שוב את אותו הגיליון מאוחר יותר כדי לקשר את הגלריות.",
+     "„…”: אין גלריה ב-SmugMug בשם הזה",
+     "„…”: יש ב-SmugMug יותר מגלריה אחת בשם הזה, אז כדאי לבחור אותה בפרויקט",
+     "שורה …: …",
+     "שומרים … מתוך ……",
+     "מקשרים גלריות: … מתוך ……",
+     "מעבר ל…",
+     "ייבואי לקוחות קודמים",
+     "…: נוספו …, … כבר היו"
+    ]
+   },
+   {
+    "part": "Client import",
+    "gate": "release:own_columns",
+    "en": [
+     "Only upload details you are allowed to use. Everything you import from the sheet, including the columns you keep, is stored in OpalSwift for your studio only.",
+     "We matched each column for you. Columns we have no place for are kept under their own names, so nothing from your sheet is lost. Change any that are wrong, or …"
+    ],
+    "he": [
+     "יש להעלות רק פרטים שמותר לך להשתמש בהם. כל מה שמייבאים מהגיליון, כולל העמודות שבחרת לשמור, נשמר ב-OpalSwift עבור הסטודיו שלך בלבד.",
+     "התאמנו כל עמודה בשבילך. עמודות שאין להן מקום אצלנו נשמרות בשם שלהן, כך ששום דבר מהגיליון לא הולך לאיבוד. אפשר לשנות כל התאמה, או לבחור \"לא לייבא\"."
+    ]
+   },
+   {
+    "part": "Import start here",
+    "en": [
+     "How it works",
+     "Upload your clients and your payments, in any order, in one file or several.",
+     "We link each payment to its client by email or full name. If we're not sure, we ask you below.",
+     "Then send receipts for the imported payments, further down this page."
+    ],
+    "he": [
+     "איך זה עובד",
+     "מעלים את הלקוחות ואת התשלומים, בכל סדר, בקובץ אחד או בכמה.",
+     "אנחנו מקשרים כל תשלום ללקוח לפי אימייל או שם מלא. כשאנחנו לא בטוחים, נשאל אתכם למטה.",
+     "אחר כך שולחים קבלות על התשלומים שיובאו, בהמשך הדף."
+    ]
+   },
+   {
+    "part": "Imported receipts",
+    "en": [
+     "Send receipts for imported payments",
+     "These payments came from your sheet and have no receipt yet. Send receipt records the payment on the day it was paid. Your invoicing service then issues the re…",
+     "Receipts are off, so none can be sent from here.",
+     "Turn them on in Settings > Receipts & invoices",
+     "Your invoicing service can't issue receipts for payments recorded by hand. See Settings > Receipts & invoices.",
+     "Every imported payment has a receipt.",
+     "Select …",
+     "No name in the sheet",
+     "Paid by",
+     "Choose (sheet says “…”)",
+     "Email for the receipt",
+     "Send receipt",
+     "Or make the receipt now and send it later",
+     "receipt …",
+     "Client for …",
+     "No client",
+     "Is this …?",
+     "This payment",
+     "Your client",
+     "No email saved",
+     "Yes, please link",
+     "Sorry, we couldn't save the client. Please try again.",
+     "Client"
+    ],
+    "he": [
+     "שליחת קבלות על תשלומים מיובאים",
+     "התשלומים האלה הגיעו מהגיליון שלך ועדיין אין להם קבלה. בלחיצה על \"שליחת קבלה\" התשלום נרשם ביום שבו שולם. שירות החשבוניות שלך מפיק את הקבלה, והיא נשלחת במייל למש…",
+     "הפקת קבלות כבויה, ולכן אי אפשר לשלוח קבלות מכאן.",
+     "אפשר להפעיל אותה בהגדרות > קבלות וחשבוניות",
+     "שירות החשבוניות שלך לא מפיק קבלות על תשלומים שנרשמו ידנית. אפשר לבדוק בהגדרות > קבלות וחשבוניות.",
+     "לכל התשלומים המיובאים יש קבלה.",
+     "לבחור את …",
+     "אין שם בגיליון",
+     "אמצעי תשלום",
+     "לבחור (בגיליון כתוב „…”)",
+     "מייל לשליחת הקבלה",
+     "שליחת קבלה",
+     "או להפיק את הקבלה עכשיו ולשלוח אחר כך",
+     "קבלה …",
+     "הלקוח של …",
+     "בלי לקוח",
+     "האם זה …?",
+     "התשלום הזה",
+     "הלקוח/ה שלך",
+     "אין אימייל שמור",
+     "כן, לקשר בבקשה",
+     "סליחה, לא הצלחנו לשמור את הלקוח. אפשר לנסות שוב.",
+     "לקוח"
+    ]
+   },
+   {
+    "part": "Imported receipts",
+    "gate": "release:receipt_send_later",
+    "en": [
+     "Receipt …",
+     "receipt on its way"
+    ],
+    "he": [
+     "הקבלה בדרך"
+    ]
+   },
+   {
+    "part": "Still to do",
+    "en": [
+     "These rows from your sheets need one more detail. Could you fill them in whenever suits you? Until then they aren't counted in your totals.",
+     "Income or expense, for all ticked",
+     "Same date for all ticked",
+     "Same amount for all ticked",
+     "Use for the ticked rows",
+     "…, row …",
+     "the date in the sheet is after today",
+     "Is this income or an expense?",
+     "Amount",
+     "Leave it out",
+     "Please choose"
+    ],
+    "he": [
+     "בשורות האלה מהגיליונות שלכם חסר עוד פרט אחד. תוכלו להשלים אותו מתי שנוח לכם? עד אז הן לא נספרות בסיכומים.",
+     "הכנסה או הוצאה, לכל המסומנות",
+     "אותו תאריך לכל המסומנות",
+     "אותו סכום לכל המסומנות",
+     "להחיל על המסומנות",
+     "…, שורה …",
+     "התאריך בגיליון אחרי היום",
+     "זו הכנסה או הוצאה?",
+     "סכום",
+     "לא לייבא אותה",
+     "בחרו בבקשה"
+    ]
+   },
+   {
+    "part": "Check matches",
+    "en": [
+     "Could you check these for us?",
+     "Sorry, we couldn't save that. Please try again.",
+     "Maybe later",
+     "Not them, please",
+     "Job",
+     "Notes",
+     "Old receipt",
+     "File and tab"
+    ],
+    "he": [
+     "תוכלו לבדוק את אלה בשבילנו?",
+     "מצטערים, לא הצלחנו לשמור. אפשר לנסות שוב?",
+     "אולי אחר כך",
+     "זה לא הם, תודה",
+     "עבודה",
+     "הערות",
+     "קבלה ישנה",
+     "קובץ ולשונית"
+    ]
+   },
+   {
+    "part": "Saved sheets list",
+    "en": [
+     "Not imported yet.",
+     "Not imported yet: the import stopped.",
+     "Imported … of ….",
+     "Imported.",
+     "We couldn't open this sheet. Try again in a moment.",
+     "Replaced. Press Import again to bring in the new version.",
+     "Sheet deleted.",
+     "Your saved sheets",
+     "Only your studio's admins can open these. Each is deleted … days after it was last used.",
+     "Uploaded …",
+     "Deleted on … unless you use it again",
+     "Replaced with a newer version on …. Press Import again to bring it in. Nothing already imported changes.",
+     "Import again",
+     "Replace",
+     "Download",
+     "Delete …?",
+     "The file goes for good. Clients and payments you already imported stay.",
+     "Delete sheet"
+    ],
+    "he": [
+     "עוד לא יובא.",
+     "עוד לא יובא: הייבוא נעצר.",
+     "יובאו … מתוך ….",
+     "יובא.",
+     "לא הצלחנו לפתוח את הגיליון. נסו שוב בעוד רגע.",
+     "הוחלף. לחצו על „לייבא שוב” כדי להכניס את הגרסה החדשה.",
+     "הגיליון נמחק.",
+     "הגיליונות השמורים שלך",
+     "רק מנהלי הסטודיו יכולים לפתוח אותם. כל גיליון נמחק … יום אחרי השימוש האחרון בו.",
+     "הועלה ב-…",
+     "יימחק ב-… אם לא תשתמשו בו שוב",
+     "הוחלף בגרסה חדשה ב-…. לחצו על „לייבא שוב” כדי להכניס אותה. מה שכבר יובא לא משתנה.",
+     "לייבא שוב",
+     "להחליף",
+     "הורדה",
+     "למחוק את …?",
+     "הקובץ יימחק לצמיתות. הלקוחות והתשלומים שכבר יובאו נשארים.",
+     "למחוק את הגיליון"
+    ]
+   },
+   {
+    "part": "Saved sheet upload note",
+    "gate": "release:saved_sheets",
+    "en": [
+     "We keep a private copy for … days so you can use it again."
+    ],
+    "he": [
+     "נשמור עותק פרטי ל-… יום כדי שתוכלו להשתמש בו שוב."
+    ]
+   },
+   {
+    "part": "Undo client import",
+    "gate": "release:client_import_undo",
+    "en": [
+     "Undone",
+     "Remove the clients this sheet added? Anyone you have done something with since (a payment, a booking, a sign-in) stays.",
+     "Yes, undo it"
+    ],
+    "he": [
+     "להסיר את הלקוחות שהגיליון הזה הוסיף? מי שכבר קרה איתו משהו מאז (תשלום, הזמנה, כניסה) יישאר.",
+     "כן, לבטל",
+     "ביטול הייבוא"
+    ]
+   },
+   {
+    "part": "Payment receipt box",
+    "shared": true,
+    "en": [
+     "Making the receipt. It goes to … as soon as it's ready.",
+     "The receipt is still being made. Could you press Send receipt again in a moment?",
+     "Hello, here is your receipt … from …: …",
+     "Something went wrong. Could you try again in a minute?",
+     "Client's email",
+     "By email",
+     "By WhatsApp",
+     "… needs the client's email to make a receipt. Could you add it here? We'll save it on the client too.",
+     "Making the receipt…",
+     "… didn't answer in time, so we don't know yet if the receipt was made. We won't try again on our own, so there's never a second one. Could you look in … and te…",
+     "It's in …",
+     "It's not there, try again",
+     "This receipt is in …. You can send it from there.",
+     "not sent yet",
+     "We couldn't open this receipt. Could you try again in a moment?",
+     "Open receipt",
+     "Send again"
+    ],
+    "he": [
+     "מפיקים את הקבלה. היא תישלח אל … ברגע שתהיה מוכנה.",
+     "הקבלה עדיין בהפקה. אפשר ללחוץ שוב על \"שליחת קבלה\" בעוד רגע?",
+     "שלום, זו הקבלה שלך (…) מ־…: …",
+     "משהו השתבש. אפשר לנסות שוב בעוד דקה?",
+     "המייל של הלקוח",
+     "במייל",
+     "בוואטסאפ",
+     "כדי להפיק קבלה, … צריכה את המייל של הלקוח. אפשר להוסיף אותו כאן? נשמור אותו גם אצל הלקוח.",
+     "מפיקים את הקבלה…",
+     "… לא ענתה בזמן, ולכן עוד לא ידוע אם הקבלה הופקה. לא ננסה שוב לבד, כדי שלא תהיה קבלה כפולה. אפשר להציץ ב־… ולספר לנו?",
+     "היא מופיעה ב־…",
+     "היא לא שם, לנסות שוב",
+     "הקבלה הזו נמצאת ב־…. אפשר לשלוח אותה משם.",
+     "עוד לא נשלחה",
+     "לא הצלחנו לפתוח את הקבלה. אפשר לנסות שוב בעוד רגע?",
+     "פתיחת הקבלה",
+     "שליחה שוב"
+    ]
+   }
+  ]
+ },
  "/admin/leads": {
   "kind": "admin",
   "parts": [
@@ -7158,6 +7615,29 @@ export const APP_PAGES: Record<string, AppPage> = {
     ]
    },
    {
+    "part": "Joined rows section",
+    "gate": "release:client_import_undo",
+    "en": [
+     "Rows from your sheets we joined to this client",
+     "Project name",
+     "Who sent them",
+     "From …",
+     "Are they the same person?",
+     "Yes, the same person",
+     "No, separate them again"
+    ],
+    "he": [
+     "שורות מהגיליונות שלך שחיברנו ללקוח הזה",
+     "שם התלמיד",
+     "שם הפרויקט",
+     "מי שלח אותם",
+     "מתוך …",
+     "זה אותו אדם?",
+     "כן, אותו אדם",
+     "לא, להפריד שוב"
+    ]
+   },
+   {
     "part": "Enrolment class select list",
     "en": [
      "Not eligible for the selected class age range",
@@ -7524,6 +8004,30 @@ export const APP_PAGES: Record<string, AppPage> = {
      "פרטים שמילאנו בשבילך",
      "תשלום אחד, לתשלום עכשיו. המייל יוצא לכתובת של הלקוח, בשפה שלו, עם קישור מאובטח לתשלום.",
      "שליחת קישור לתשלום"
+    ]
+   },
+   {
+    "part": "Paste message",
+    "gate": "release:paste_message",
+    "en": [
+     "Paste a message",
+     "Filled in from the message by AI. Check it before you save.",
+     "Also in the message:",
+     "Paste a WhatsApp message, email or DM",
+     "For example: Hi, I'm Dana, my daughter Noa is 7…",
+     "AI fills this in. Check it before you save.",
+     "Reading…",
+     "Fill in the form"
+    ],
+    "he": [
+     "הדבקת הודעה",
+     "מולא מההודעה בעזרת בינה מלאכותית. בדקו לפני השמירה.",
+     "עוד בהודעה:",
+     "הדביקו הודעת וואטסאפ, מייל או הודעה פרטית",
+     "למשל: היי, אני דנה, הבת שלי נועה בת 7…",
+     "הבינה המלאכותית ממלאת. בדקו לפני השמירה.",
+     "קוראים…",
+     "מילוי הטופס"
     ]
    },
    {
@@ -8024,13 +8528,13 @@ export const APP_PAGES: Record<string, AppPage> = {
    {
     "part": "Job create form",
     "en": [
+     "Start",
      "Existing client",
      "New client",
      "Search clients",
      "Client name",
      "Client email",
      "Client phone",
-     "Start",
      "End",
      "Leave empty to use the package duration.",
      "Notes",
@@ -8039,13 +8543,13 @@ export const APP_PAGES: Record<string, AppPage> = {
      "Create without a quote"
     ],
     "he": [
+     "התחלה",
      "לקוח קיים",
      "לקוח חדש",
      "חיפוש לקוחות",
      "שם הלקוח",
      "אימייל הלקוח",
      "טלפון הלקוח",
-     "התחלה",
      "סיום",
      "השאירו ריק כדי להשתמש במשך החבילה.",
      "הערות",
@@ -8673,6 +9177,22 @@ export const APP_PAGES: Record<string, AppPage> = {
     ]
    },
    {
+    "part": "Undo client import",
+    "gate": "release:client_import_undo",
+    "en": [
+     "Undone",
+     "Remove the clients this sheet added? Anyone you have done something with since (a payment, a booking, a sign-in) stays.",
+     "Yes, undo it",
+     "Undo this import"
+    ],
+    "he": [
+     "בוטל",
+     "להסיר את הלקוחות שהגיליון הזה הוסיף? מי שכבר קרה איתו משהו מאז (תשלום, הזמנה, כניסה) יישאר.",
+     "כן, לבטל",
+     "ביטול הייבוא"
+    ]
+   },
+   {
     "part": "Saved sheets list",
     "en": [
      "Not imported yet.",
@@ -9217,11 +9737,11 @@ export const APP_PAGES: Record<string, AppPage> = {
    {
     "part": "Job create form",
     "en": [
+     "Start",
      "Something went wrong. Please try again.",
      "Existing client",
      "New client",
      "Search clients",
-     "Start",
      "End",
      "Leave empty to use the package duration.",
      "Notes",
@@ -9230,11 +9750,11 @@ export const APP_PAGES: Record<string, AppPage> = {
      "Create without a quote"
     ],
     "he": [
+     "התחלה",
      "משהו השתבש. נסו שוב.",
      "לקוח קיים",
      "לקוח חדש",
      "חיפוש לקוחות",
-     "התחלה",
      "סיום",
      "השאירו ריק כדי להשתמש במשך החבילה.",
      "הערות",
@@ -9658,6 +10178,30 @@ export const APP_PAGES: Record<string, AppPage> = {
     ]
    },
    {
+    "part": "Paste message",
+    "gate": "release:paste_message",
+    "en": [
+     "Paste a message",
+     "Filled in from the message by AI. Check it before you save.",
+     "Also in the message:",
+     "Paste a WhatsApp message, email or DM",
+     "For example: Hi, I'm Dana, my daughter Noa is 7…",
+     "AI fills this in. Check it before you save.",
+     "Reading…",
+     "Fill in the form"
+    ],
+    "he": [
+     "הדבקת הודעה",
+     "מולא מההודעה בעזרת בינה מלאכותית. בדקו לפני השמירה.",
+     "עוד בהודעה:",
+     "הדביקו הודעת וואטסאפ, מייל או הודעה פרטית",
+     "למשל: היי, אני דנה, הבת שלי נועה בת 7…",
+     "הבינה המלאכותית ממלאת. בדקו לפני השמירה.",
+     "קוראים…",
+     "מילוי הטופס"
+    ]
+   },
+   {
     "part": "Job gallery gate",
     "en": [
      "Released",
@@ -9763,6 +10307,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "Hi, here is your payment link from … for … (…): …",
      "… paid of …. The rest is a new payment due below.",
      "Due …",
+     "No due date",
      "Up to … installments",
      "Paid …",
      "Resend link",
@@ -9780,6 +10325,7 @@ export const APP_PAGES: Record<string, AppPage> = {
      "היי, מצורף קישור לתשלום מ… עבור … (…): …",
      "שולמו … מתוך …. היתרה מופיעה למטה כתשלום חדש לגבייה.",
      "לתשלום עד …",
+     "ללא מועד תשלום",
      "עד … תשלומים",
      "שולם …",
      "שליחה חוזרת",
@@ -10219,6 +10765,22 @@ export const APP_PAGES: Record<string, AppPage> = {
     ],
     "he": [
      "נשמר כשלוחצים על שמירה, ומשמש בכל פעם שהמייל נשלח אוטומטית."
+    ]
+   }
+  ]
+ },
+ "/admin/settings": {
+  "kind": "admin",
+  "parts": [
+   {
+    "part": "Settings overview",
+    "en": [
+     "Import sheets",
+     "Bring in clients and payments from any spreadsheet, in one place."
+    ],
+    "he": [
+     "ייבוא גיליונות",
+     "ייבוא לקוחות ותשלומים מכל גיליון, במקום אחד."
     ]
    }
   ]
@@ -11797,434 +12359,6 @@ export const APP_PAGES: Record<string, AppPage> = {
    }
   ]
  },
- "/admin/settings/import": {
-  "kind": "admin",
-  "parts": [
-   {
-    "part": "Magic import",
-    "en": [
-     "This file has no rows to import.",
-     "Import your sheets",
-     "Bring in any spreadsheet: clients, payments, expenses, or all of them in one file. We sort each tab for you, bring the clients in first, and link payments to t…",
-     "CSV or Excel (.xlsx). For a Google Sheet: File → Download → Microsoft Excel, then upload that file.",
-     "Only upload details you are allowed to use. Names, emails and phone numbers from the sheet are stored in OpalSwift for your studio only.",
-     "Only upload data you are allowed to use. Names and payment details from the sheet are stored in OpalSwift for your studio only.",
-     "Nothing is emailed to your clients. A client with an email can sign in on your studio's page with that email.",
-     "Spreadsheet file",
-     "We've sorted each tab for you. Could you check it looks right? You can change any of them.",
-     "What is in …?",
-     "Clients",
-     "Income and expenses",
-     "Don't import",
-     "Tab … of …",
-     "Skip this tab for now",
-     "All your tabs are in",
-     "Anything that still needs a detail is under Still to do below, whenever suits you."
-    ],
-    "he": [
-     "אין בקובץ שורות לייבוא.",
-     "ייבוא הגיליונות שלכם",
-     "אפשר להעלות כל גיליון: לקוחות, תשלומים, הוצאות, או הכול בקובץ אחד. אנחנו ממיינים כל לשונית, מכניסים קודם את הלקוחות ומקשרים אליהם תשלומים כשהאימייל או השם המלא…",
-     "CSV או Excel (‎.xlsx). מ-Google Sheets: קובץ ← הורדה ← Microsoft Excel, ואז להעלות את הקובץ.",
-     "יש להעלות רק פרטים שמותר לך להשתמש בהם. שמות, כתובות מייל ומספרי טלפון מהגיליון נשמרים ב-OpalSwift עבור הסטודיו שלך בלבד.",
-     "יש להעלות רק נתונים שמותר לך להשתמש בהם. שמות ופרטי תשלום מהגיליון נשמרים ב-OpalSwift עבור הסטודיו שלך בלבד.",
-     "לא נשלח שום מייל ללקוחות. לקוח עם כתובת מייל יכול להתחבר בדף של הסטודיו עם המייל הזה.",
-     "קובץ הגיליון",
-     "מיינו בשבילכם כל לשונית. תוכלו לבדוק שזה נראה נכון? אפשר לשנות כל אחת.",
-     "מה יש בלשונית …?",
-     "לקוחות",
-     "הכנסות והוצאות",
-     "לא לייבא",
-     "לשונית … מתוך …",
-     "לדלג על הלשונית הזו בינתיים",
-     "כל הלשוניות נכנסו",
-     "מה שעוד חסר בו פרט נמצא למטה ב„מה נשאר”, מתי שנוח לכם."
-    ]
-   },
-   {
-    "part": "Finance import",
-    "en": [
-     "The import didn't go through, and nothing was saved: …",
-     "Import your income and expenses",
-     "Bring in your own spreadsheet. OpalSwift reads the columns, matches the ones it knows, and keeps every other column under its own name.",
-     "Income from the sheet is kept as payment history and counts in your Finance totals. To give a payment a receipt, press Send receipt next to it below. Rows that…",
-     "This sheet has names but no dates or amounts, so it looks like a client list. Would you like to import it as clients? You won't need to choose the file again.",
-     "Import as clients",
-     "Tab to import",
-     "Import one tab at a time. Import your income and expenses tab first, then your receipts tab, so each receipt joins its payment.",
-     "This tab was already imported on …. Rows already in OpalSwift will be skipped.",
-     "Your columns",
-     "We matched each column for you. Change any that are wrong. Columns we don't know are kept under their own name.",
-     "Column in your sheet",
-     "Example",
-     "Goes to",
-     "Where \"…\" goes",
-     "Which rows are income and which are expenses",
-     "What \"…\" means",
-     "Income",
-     "Expense",
-     "Decide later (Still to do)",
-     "Leave out",
-     "Expense categories",
-     "Each category in your sheet is matched to one of yours, or added as a new one.",
-     "No category",
-     "Category for \"…\"",
-     "Add as new: …",
-     "Details we filled in for you",
-     "What this tab holds",
-     "How dates are written",
-     "Day first (31/12/2025)",
-     "Month first (12/31/2025)",
-     "Ready to import",
-     "Imported",
-     "See this year's profit",
-     "Next tab",
-     "Past imports",
-     "Past money imports",
-     "Nothing imported yet.",
-     "… · income … · expenses … · receipts …",
-     "undone",
-     "Undo this import? Its income rows are removed, except those you've sent a receipt for: they are real payments now, so they stay. Expenses can't be deleted, so …",
-     "Undo this import"
-    ],
-    "he": [
-     "הייבוא לא הצליח ושום דבר לא נשמר: …",
-     "ייבוא ההכנסות וההוצאות שלך",
-     "אפשר להעלות את הגיליון שלך. OpalSwift קורא את העמודות, מתאים את אלה שהוא מכיר, ושומר כל עמודה אחרת בשם שלה.",
-     "ההכנסות מהגיליון נשמרות כהיסטוריית תשלומים ונספרות בסיכומי הכספים. כדי להפיק קבלה על תשלום, לוחצים על \"שליחת קבלה\" לידו למטה. שורות שכבר יש להן מספר קבלה מהמער…",
-     "בגיליון יש שמות אבל אין תאריכים או סכומים, כך שזו כנראה רשימת לקוחות. לייבא אותו כלקוחות? לא צריך לבחור את הקובץ שוב.",
-     "ייבוא כלקוחות",
-     "איזו לשונית לייבא",
-     "מייבאים לשונית אחת בכל פעם. כדאי לייבא קודם את לשונית ההכנסות וההוצאות ואחר כך את לשונית הקבלות, כדי שכל קבלה תצטרף לתשלום שלה.",
-     "הלשונית הזאת כבר יובאה ב-…. שורות שכבר נמצאות ב-OpalSwift ידולגו.",
-     "העמודות שלך",
-     "התאמנו כל עמודה בשבילך. אפשר לשנות כל התאמה שלא מדויקת. עמודות שאנחנו לא מכירים נשמרות בשם שלהן.",
-     "העמודה בגיליון",
-     "דוגמה",
-     "לאן היא נכנסת",
-     "לאן נכנסת העמודה \"…\"",
-     "אילו שורות הן הכנסות ואילו הוצאות",
-     "מה המשמעות של \"…\"",
-     "הכנסה",
-     "הוצאה",
-     "אחליט אחר כך (מה נשאר)",
-     "קטגוריות הוצאה",
-     "כל קטגוריה מהגיליון מותאמת לאחת הקטגוריות שלך, או נוספת כקטגוריה חדשה.",
-     "בלי קטגוריה",
-     "קטגוריה עבור \"…\"",
-     "להוסיף כחדשה: …",
-     "פרטים שמילאנו בשבילך",
-     "מה יש בלשונית",
-     "איך כתובים התאריכים",
-     "יום קודם (31/12/2025)",
-     "חודש קודם (12/31/2025)",
-     "מוכן לייבוא",
-     "הייבוא הסתיים",
-     "לרווח של השנה",
-     "ללשונית הבאה",
-     "ייבואים קודמים",
-     "ייבואי כספים קודמים",
-     "עוד לא יובא כלום.",
-     "… · הכנסות … · הוצאות … · קבלות …",
-     "בוטל",
-     "לבטל את הייבוא? ההכנסות שלו יימחקו, חוץ מאלה ששלחת עליהן קבלה: הן כבר תשלומים של ממש, ולכן הן נשארות. אי אפשר למחוק הוצאות, ולכן לכל הוצאה תתווסף שורת תיקון שמ…",
-     "לבטל את הייבוא"
-    ]
-   },
-   {
-    "part": "Finance import",
-    "gate": "release:magic_import",
-    "en": [
-     "Clients and payments in one file, or several tabs? Use the Import page"
-    ],
-    "he": [
-     "לקוחות ותשלומים בקובץ אחד, או כמה לשוניות? אפשר להשתמש בדף הייבוא"
-    ]
-   },
-   {
-    "part": "Client import",
-    "en": [
-     "… family",
-     "Project",
-     "We couldn't check for clients you already have: …",
-     "The connection dropped before your clients were saved, so nothing was saved. Press Import again.",
-     "row …",
-     "Back to …",
-     "Import from a spreadsheet",
-     "Bring in your client list. Each row becomes a client. A row with a student's name becomes a family: the parent and their students. We match your columns, check…",
-     "Bring in your client list. Each row becomes a client. We match your columns, check who is already here, then add the rest.",
-     "To add past projects, add a \"Project\" column with the project name on each row, and a \"Project date\" column if you have the dates. Each client gets one project…",
-     "We matched each column for you. Change any that are wrong. Columns set to \"Leave out\" are not imported.",
-     "Keep as “…”",
-     "Choose the column with the client's name (or first and last name) to carry on.",
-     "Check and import",
-     "Checking who is already a client…",
-     "None of these are clients yet.",
-     "SmugMug isn't connected, so the galleries can't be linked yet. The clients and projects are still imported. Connect SmugMug in Settings, then import the same s…",
-     "We couldn't read your SmugMug galleries just now. The clients and projects are still imported, and you can import the same sheet again later to link the galler…",
-     "\"…\": no SmugMug gallery has this name",
-     "\"…\": more than one SmugMug gallery has this name, so pick it on the project",
-     "Row …: …",
-     "Saving … of ……",
-     "Linking galleries: … of ……",
-     "Go to …",
-     "Past client imports",
-     "…: … added, … already here"
-    ],
-    "he": [
-     "משפחת …",
-     "פרויקט",
-     "לא הצלחנו לבדוק מי כבר לקוח: …",
-     "החיבור נותק לפני שהלקוחות נשמרו, ולכן שום דבר לא נשמר. אפשר ללחוץ שוב על ייבוא.",
-     "שורה …",
-     "חזרה ל…",
-     "ייבוא מגיליון",
-     "אפשר להעלות את רשימת הלקוחות שלך. כל שורה הופכת ללקוח. שורה עם שם של תלמיד הופכת למשפחה: ההורה והתלמידים שלו. אנחנו מתאימים את העמודות, בודקים מי כבר נמצא במער…",
-     "אפשר להעלות את רשימת הלקוחות שלך. כל שורה הופכת ללקוח. אנחנו מתאימים את העמודות, בודקים מי כבר נמצא במערכת ומוסיפים את השאר.",
-     "כדי להוסיף פרויקטים קודמים, יש להוסיף עמודה \"פרויקט\" עם שם הפרויקט בכל שורה, ועמודה \"תאריך הפרויקט\" אם יש תאריכים. כל לקוח יקבל פרויקט אחד בסטטוס „צולם”, בחביל…",
-     "התאמנו כל עמודה בשבילך. אפשר לשנות כל התאמה שלא מדויקת. עמודות שמסומנות \"לא לייבא\" לא ייובאו.",
-     "לשמור בשם „…”",
-     "כדי להמשיך, יש לבחור את העמודה עם שם הלקוח (או שם פרטי ושם משפחה).",
-     "בדיקה וייבוא",
-     "בודקים מי כבר לקוח…",
-     "אף אחד מהם עדיין לא לקוח.",
-     "SmugMug לא מחובר, ולכן אי אפשר עדיין לקשר את הגלריות. הלקוחות והפרויקטים ייובאו בכל זאת. אפשר לחבר את SmugMug בהגדרות ואז לייבא שוב את אותו הגיליון כדי לקשר או…",
-     "לא הצלחנו לקרוא כרגע את הגלריות ב-SmugMug. הלקוחות והפרויקטים ייובאו בכל זאת, ואפשר לייבא שוב את אותו הגיליון מאוחר יותר כדי לקשר את הגלריות.",
-     "„…”: אין גלריה ב-SmugMug בשם הזה",
-     "„…”: יש ב-SmugMug יותר מגלריה אחת בשם הזה, אז כדאי לבחור אותה בפרויקט",
-     "שורה …: …",
-     "שומרים … מתוך ……",
-     "מקשרים גלריות: … מתוך ……",
-     "מעבר ל…",
-     "ייבואי לקוחות קודמים",
-     "…: נוספו …, … כבר היו"
-    ]
-   },
-   {
-    "part": "Client import",
-    "gate": "release:own_columns",
-    "en": [
-     "Only upload details you are allowed to use. Everything you import from the sheet, including the columns you keep, is stored in OpalSwift for your studio only.",
-     "We matched each column for you. Columns we have no place for are kept under their own names, so nothing from your sheet is lost. Change any that are wrong, or …"
-    ],
-    "he": [
-     "יש להעלות רק פרטים שמותר לך להשתמש בהם. כל מה שמייבאים מהגיליון, כולל העמודות שבחרת לשמור, נשמר ב-OpalSwift עבור הסטודיו שלך בלבד.",
-     "התאמנו כל עמודה בשבילך. עמודות שאין להן מקום אצלנו נשמרות בשם שלהן, כך ששום דבר מהגיליון לא הולך לאיבוד. אפשר לשנות כל התאמה, או לבחור \"לא לייבא\"."
-    ]
-   },
-   {
-    "part": "Imported receipts",
-    "en": [
-     "Send receipts for imported payments",
-     "These payments came from your sheet and have no receipt yet. Send receipt records the payment on the day it was paid. Your invoicing service then issues the re…",
-     "Receipts are off, so none can be sent from here.",
-     "Turn them on in Settings > Receipts & invoices",
-     "Your invoicing service can't issue receipts for payments recorded by hand. See Settings > Receipts & invoices.",
-     "Every imported payment has a receipt.",
-     "Select …",
-     "No name in the sheet",
-     "Paid by",
-     "Choose (sheet says “…”)",
-     "Email for the receipt",
-     "Send receipt",
-     "Or make the receipt now and send it later",
-     "receipt …",
-     "Client for …",
-     "No client",
-     "Is this …?",
-     "This payment",
-     "Your client",
-     "No email saved",
-     "Yes, please link",
-     "Sorry, we couldn't save the client. Please try again.",
-     "Client"
-    ],
-    "he": [
-     "שליחת קבלות על תשלומים מיובאים",
-     "התשלומים האלה הגיעו מהגיליון שלך ועדיין אין להם קבלה. בלחיצה על \"שליחת קבלה\" התשלום נרשם ביום שבו שולם. שירות החשבוניות שלך מפיק את הקבלה, והיא נשלחת במייל למש…",
-     "הפקת קבלות כבויה, ולכן אי אפשר לשלוח קבלות מכאן.",
-     "אפשר להפעיל אותה בהגדרות > קבלות וחשבוניות",
-     "שירות החשבוניות שלך לא מפיק קבלות על תשלומים שנרשמו ידנית. אפשר לבדוק בהגדרות > קבלות וחשבוניות.",
-     "לכל התשלומים המיובאים יש קבלה.",
-     "לבחור את …",
-     "אין שם בגיליון",
-     "אמצעי תשלום",
-     "לבחור (בגיליון כתוב „…”)",
-     "מייל לשליחת הקבלה",
-     "שליחת קבלה",
-     "או להפיק את הקבלה עכשיו ולשלוח אחר כך",
-     "קבלה …",
-     "הלקוח של …",
-     "בלי לקוח",
-     "האם זה …?",
-     "התשלום הזה",
-     "הלקוח/ה שלך",
-     "אין אימייל שמור",
-     "כן, לקשר בבקשה",
-     "סליחה, לא הצלחנו לשמור את הלקוח. אפשר לנסות שוב.",
-     "לקוח"
-    ]
-   },
-   {
-    "part": "Imported receipts",
-    "gate": "release:receipt_send_later",
-    "en": [
-     "Receipt …",
-     "receipt on its way"
-    ],
-    "he": [
-     "הקבלה בדרך"
-    ]
-   },
-   {
-    "part": "Still to do",
-    "en": [
-     "These rows from your sheets need one more detail. Could you fill them in whenever suits you? Until then they aren't counted in your totals.",
-     "Income or expense, for all ticked",
-     "Same date for all ticked",
-     "Same amount for all ticked",
-     "Use for the ticked rows",
-     "…, row …",
-     "the date in the sheet is after today",
-     "Is this income or an expense?",
-     "Amount",
-     "Leave it out",
-     "Please choose"
-    ],
-    "he": [
-     "בשורות האלה מהגיליונות שלכם חסר עוד פרט אחד. תוכלו להשלים אותו מתי שנוח לכם? עד אז הן לא נספרות בסיכומים.",
-     "הכנסה או הוצאה, לכל המסומנות",
-     "אותו תאריך לכל המסומנות",
-     "אותו סכום לכל המסומנות",
-     "להחיל על המסומנות",
-     "…, שורה …",
-     "התאריך בגיליון אחרי היום",
-     "זו הכנסה או הוצאה?",
-     "סכום",
-     "לא לייבא אותה",
-     "בחרו בבקשה"
-    ]
-   },
-   {
-    "part": "Check matches",
-    "en": [
-     "Could you check these for us?",
-     "Sorry, we couldn't save that. Please try again.",
-     "Maybe later",
-     "Not them, please",
-     "Job",
-     "Notes",
-     "Old receipt",
-     "File and tab"
-    ],
-    "he": [
-     "תוכלו לבדוק את אלה בשבילנו?",
-     "מצטערים, לא הצלחנו לשמור. אפשר לנסות שוב?",
-     "אולי אחר כך",
-     "זה לא הם, תודה",
-     "עבודה",
-     "הערות",
-     "קבלה ישנה",
-     "קובץ ולשונית"
-    ]
-   },
-   {
-    "part": "Saved sheets list",
-    "en": [
-     "Not imported yet.",
-     "Not imported yet: the import stopped.",
-     "Imported … of ….",
-     "Imported.",
-     "We couldn't open this sheet. Try again in a moment.",
-     "Replaced. Press Import again to bring in the new version.",
-     "Sheet deleted.",
-     "Your saved sheets",
-     "Only your studio's admins can open these. Each is deleted … days after it was last used.",
-     "Uploaded …",
-     "Deleted on … unless you use it again",
-     "Replaced with a newer version on …. Press Import again to bring it in. Nothing already imported changes.",
-     "Import again",
-     "Replace",
-     "Download",
-     "Delete …?",
-     "The file goes for good. Clients and payments you already imported stay.",
-     "Delete sheet"
-    ],
-    "he": [
-     "עוד לא יובא.",
-     "עוד לא יובא: הייבוא נעצר.",
-     "יובאו … מתוך ….",
-     "יובא.",
-     "לא הצלחנו לפתוח את הגיליון. נסו שוב בעוד רגע.",
-     "הוחלף. לחצו על „לייבא שוב” כדי להכניס את הגרסה החדשה.",
-     "הגיליון נמחק.",
-     "הגיליונות השמורים שלך",
-     "רק מנהלי הסטודיו יכולים לפתוח אותם. כל גיליון נמחק … יום אחרי השימוש האחרון בו.",
-     "הועלה ב-…",
-     "יימחק ב-… אם לא תשתמשו בו שוב",
-     "הוחלף בגרסה חדשה ב-…. לחצו על „לייבא שוב” כדי להכניס אותה. מה שכבר יובא לא משתנה.",
-     "לייבא שוב",
-     "להחליף",
-     "הורדה",
-     "למחוק את …?",
-     "הקובץ יימחק לצמיתות. הלקוחות והתשלומים שכבר יובאו נשארים.",
-     "למחוק את הגיליון"
-    ]
-   },
-   {
-    "part": "Saved sheet upload note",
-    "gate": "release:saved_sheets",
-    "en": [
-     "We keep a private copy for … days so you can use it again."
-    ],
-    "he": [
-     "נשמור עותק פרטי ל-… יום כדי שתוכלו להשתמש בו שוב."
-    ]
-   },
-   {
-    "part": "Payment receipt box",
-    "shared": true,
-    "en": [
-     "Making the receipt. It goes to … as soon as it's ready.",
-     "The receipt is still being made. Could you press Send receipt again in a moment?",
-     "Hello, here is your receipt … from …: …",
-     "Something went wrong. Could you try again in a minute?",
-     "Client's email",
-     "By email",
-     "By WhatsApp",
-     "… needs the client's email to make a receipt. Could you add it here? We'll save it on the client too.",
-     "Making the receipt…",
-     "… didn't answer in time, so we don't know yet if the receipt was made. We won't try again on our own, so there's never a second one. Could you look in … and te…",
-     "It's in …",
-     "It's not there, try again",
-     "This receipt is in …. You can send it from there.",
-     "not sent yet",
-     "We couldn't open this receipt. Could you try again in a moment?",
-     "Open receipt",
-     "Send again"
-    ],
-    "he": [
-     "מפיקים את הקבלה. היא תישלח אל … ברגע שתהיה מוכנה.",
-     "הקבלה עדיין בהפקה. אפשר ללחוץ שוב על \"שליחת קבלה\" בעוד רגע?",
-     "שלום, זו הקבלה שלך (…) מ־…: …",
-     "משהו השתבש. אפשר לנסות שוב בעוד דקה?",
-     "המייל של הלקוח",
-     "במייל",
-     "בוואטסאפ",
-     "כדי להפיק קבלה, … צריכה את המייל של הלקוח. אפשר להוסיף אותו כאן? נשמור אותו גם אצל הלקוח.",
-     "מפיקים את הקבלה…",
-     "… לא ענתה בזמן, ולכן עוד לא ידוע אם הקבלה הופקה. לא ננסה שוב לבד, כדי שלא תהיה קבלה כפולה. אפשר להציץ ב־… ולספר לנו?",
-     "היא מופיעה ב־…",
-     "היא לא שם, לנסות שוב",
-     "הקבלה הזו נמצאת ב־…. אפשר לשלוח אותה משם.",
-     "עוד לא נשלחה",
-     "לא הצלחנו לפתוח את הקבלה. אפשר לנסות שוב בעוד רגע?",
-     "פתיחת הקבלה",
-     "שליחה שוב"
-    ]
-   }
-  ]
- },
  "/admin/settings/invoicing": {
   "kind": "admin",
   "parts": [
@@ -12811,9 +12945,9 @@ export const APP_PAGES: Record<string, AppPage> = {
      "This offer has ended.",
      "You already have that. Please pick another option.",
      "That didn't work. Try again.",
-     "Full set-up",
-     "A 1-hour call where we import your client list together and show you how to apply for card payments, plus 30 days of email support (answers within 2 working da…",
-     "Help with one part: …",
+     "Everything together (1 hour)",
+     "We import your client list with you and show you how to apply for card payments. You can also email us questions for 30 days, and we answer within 2 working da…",
+     "Just one part: …",
      "A 30-minute call.",
      "A video call to get started",
      "There's no set-up offer for your studio.",
@@ -12826,12 +12960,12 @@ export const APP_PAGES: Record<string, AppPage> = {
      "Did you manage on your own?",
      "Yes",
      "No",
-     "We're offering our first few studios a video call for …, paid once. It's optional.",
+     "You can set everything up on your own, and that's completely fine. If you'd rather do it together with someone, we can sit with you on a video call. It costs ……",
      "What would you like?",
-     "The offer is open until ….",
+     "If you'd like a call, please let us know by ….",
      "Pay … with card •••• …",
-     "No thanks",
-     "We run one call a week. We'll email you within 2 working days with a time. If you change your mind before the call, we refund the … in full."
+     "No thanks, I'm fine",
+     "We do one call a week, so we'll email you within 2 working days with a time. If you change your mind before the call, you get the full … back."
     ],
     "he": [
      "הכרטיס נדחה. לא חויבתם. אפשר לנסות שוב.",
@@ -12839,9 +12973,9 @@ export const APP_PAGES: Record<string, AppPage> = {
      "ההצעה הסתיימה.",
      "זה כבר קיים אצלכם. בחרו אפשרות אחרת.",
      "זה לא הצליח. כדאי לנסות שוב.",
-     "הקמה מלאה",
-     "שיחה של שעה שבה נייבא יחד את רשימת הלקוחות ונראה איך מגישים בקשה לסליקת אשראי, ועוד 30 ימי תמיכה במייל (תשובה תוך 2 ימי עבודה).",
-     "עזרה בחלק אחד: …",
+     "הכול יחד (שעה)",
+     "נייבא איתכם את רשימת הלקוחות ונראה לכם איך מגישים בקשה לסליקת אשראי. אפשר גם לשלוח לנו שאלות במייל במשך 30 יום, ואנחנו עונים תוך 2 ימי עבודה.",
+     "רק חלק אחד: …",
      "שיחה של 30 דקות.",
      "שיחת וידאו כדי להתחיל",
      "אין הצעת הקמה לעסק שלכם.",
@@ -12854,12 +12988,12 @@ export const APP_PAGES: Record<string, AppPage> = {
      "הסתדרתם לבד?",
      "כן",
      "לא",
-     "אנחנו מציעים לעסקים הראשונים שלנו שיחת וידאו ב-…, בתשלום חד-פעמי. זה לגמרי לבחירתכם.",
+     "אפשר להקים הכול לבד, וזה לגמרי בסדר. אם נוח לכם יותר לעשות את זה יחד עם מישהו, נשמח לשבת איתכם בשיחת וידאו. זה עולה …, פעם אחת.",
      "מה תרצו?",
-     "ההצעה בתוקף עד ….",
+     "אם תרצו שיחה, ספרו לנו עד ….",
      "לשלם … בכרטיס •••• …",
-     "לא תודה",
-     "אנחנו מקיימים שיחה אחת בשבוע. נשלח לכם מייל תוך 2 ימי עבודה עם מועד. אם תתחרטו לפני השיחה, נחזיר לכם את מלוא הסכום."
+     "לא תודה, הכול בסדר",
+     "אנחנו עושים שיחה אחת בשבוע, אז נשלח לכם מייל תוך 2 ימי עבודה עם מועד. אם תתחרטו לפני השיחה, תקבלו את כל ה-… בחזרה."
     ]
    },
    {
@@ -15997,6 +16131,30 @@ export const APP_PAGES: Record<string, AppPage> = {
     ]
    },
    {
+    "part": "Paste message",
+    "gate": "release:paste_message",
+    "en": [
+     "Paste a message",
+     "Filled in from the message by AI. Check it before you save.",
+     "Also in the message:",
+     "Paste a WhatsApp message, email or DM",
+     "For example: Hi, I'm Dana, my daughter Noa is 7…",
+     "AI fills this in. Check it before you save.",
+     "Reading…",
+     "Fill in the form"
+    ],
+    "he": [
+     "הדבקת הודעה",
+     "מולא מההודעה בעזרת בינה מלאכותית. בדקו לפני השמירה.",
+     "עוד בהודעה:",
+     "הדביקו הודעת וואטסאפ, מייל או הודעה פרטית",
+     "למשל: היי, אני דנה, הבת שלי נועה בת 7…",
+     "הבינה המלאכותית ממלאת. בדקו לפני השמירה.",
+     "קוראים…",
+     "מילוי הטופס"
+    ]
+   },
+   {
     "part": "Guardian profile setup panel",
     "en": [
      "Your details",
@@ -18919,6 +19077,11 @@ export const SKIN_WORDING: Record<string, { en: Record<string, string>; he: Reco
    "Enrolment": "Shoot",
    "Booking": "Shoot",
    "Booking payment": "Shoot payment",
+   "Project": "Shoot",
+   "To add past projects, add a \"Project\" column with the project name on each row, and a \"Project date\" column if you have the dates. Each client gets one project…": "To add past shoots, add a \"Shoot\" column with the shoot name on each row, and a \"Shoot date\" column if you have the dates. Each client gets one shoot, marked S…",
+   "SmugMug isn't connected, so the galleries can't be linked yet. The clients and projects are still imported. Connect SmugMug in Settings, then import the same s…": "SmugMug isn't connected, so the galleries can't be linked yet. The clients and shoots are still imported. Connect SmugMug in Settings, then import the same she…",
+   "We couldn't read your SmugMug galleries just now. The clients and projects are still imported, and you can import the same sheet again later to link the galler…": "We couldn't read your SmugMug galleries just now. The clients and shoots are still imported, and you can import the same sheet again later to link the gallerie…",
+   "\"…\": more than one SmugMug gallery has this name, so pick it on the project": "\"…\": more than one SmugMug gallery has this name, so pick it on the shoot",
    "e.g. what you're looking for and when": "e.g. a wedding in May, a family portrait session…",
    "Enrol new student": "Add client",
    "View and manage all students. Use class buttons to filter, expand a row for a quick summary, or click Details for full info.": "View and manage your clients. Expand a row for a quick summary, or click Details for full info.",
@@ -18937,14 +19100,10 @@ export const SKIN_WORDING: Record<string, { en: Record<string, string>; he: Reco
    "No projects yet.": "No shoots yet.",
    "You must accept the form to continue.": "You must accept the contract to continue.",
    "Their projects and bookings are deleted too.": "Their shoots and bookings are deleted too.",
+   "Project name": "Shoot name",
    "No projects yet": "No shoots yet",
    "Not enrolled in any classes": "No shoots yet",
    "Create a project or convert a lead to get started.": "Create a shoot or convert a lead to get started.",
-   "Project": "Shoot",
-   "To add past projects, add a \"Project\" column with the project name on each row, and a \"Project date\" column if you have the dates. Each client gets one project…": "To add past shoots, add a \"Shoot\" column with the shoot name on each row, and a \"Shoot date\" column if you have the dates. Each client gets one shoot, marked S…",
-   "SmugMug isn't connected, so the galleries can't be linked yet. The clients and projects are still imported. Connect SmugMug in Settings, then import the same s…": "SmugMug isn't connected, so the galleries can't be linked yet. The clients and shoots are still imported. Connect SmugMug in Settings, then import the same she…",
-   "We couldn't read your SmugMug galleries just now. The clients and projects are still imported, and you can import the same sheet again later to link the galler…": "We couldn't read your SmugMug galleries just now. The clients and shoots are still imported, and you can import the same sheet again later to link the gallerie…",
-   "\"…\": more than one SmugMug gallery has this name, so pick it on the project": "\"…\": more than one SmugMug gallery has this name, so pick it on the shoot",
    "Project not found": "Shoot not found",
    "Back to projects": "Back to shoots",
    "This moves on by itself: Shot the day after the project date, and Delivered once your client has the photos. You can still change it.": "This moves on by itself: Shot the day after the shoot, and Delivered once your client has the photos. You can still change it.",
@@ -19050,6 +19209,11 @@ export const SKIN_WORDING: Record<string, { en: Record<string, string>; he: Reco
    "הרשמה": "צילום",
    "הזמנה": "צילום",
    "תשלום על הזמנה": "תשלום צילום",
+   "פרויקט": "צילום",
+   "כדי להוסיף פרויקטים קודמים, יש להוסיף עמודה \"פרויקט\" עם שם הפרויקט בכל שורה, ועמודה \"תאריך הפרויקט\" אם יש תאריכים. כל לקוח יקבל פרויקט אחד בסטטוס „צולם”, בחביל…": "כדי להוסיף צילומים קודמים, יש להוסיף עמודה \"צילום\" עם שם הצילום בכל שורה, ועמודה \"תאריך הצילום\" אם יש תאריכים. כל לקוח יקבל צילום אחד בסטטוס „צולם”, בחבילה בשם…",
+   "SmugMug לא מחובר, ולכן אי אפשר עדיין לקשר את הגלריות. הלקוחות והפרויקטים ייובאו בכל זאת. אפשר לחבר את SmugMug בהגדרות ואז לייבא שוב את אותו הגיליון כדי לקשר או…": "SmugMug לא מחובר, ולכן אי אפשר עדיין לקשר את הגלריות. הלקוחות והצילומים ייובאו בכל זאת. אפשר לחבר את SmugMug בהגדרות ואז לייבא שוב את אותו הגיליון כדי לקשר אות…",
+   "לא הצלחנו לקרוא כרגע את הגלריות ב-SmugMug. הלקוחות והפרויקטים ייובאו בכל זאת, ואפשר לייבא שוב את אותו הגיליון מאוחר יותר כדי לקשר את הגלריות.": "לא הצלחנו לקרוא כרגע את הגלריות ב-SmugMug. הלקוחות והצילומים ייובאו בכל זאת, ואפשר לייבא שוב את אותו הגיליון מאוחר יותר כדי לקשר את הגלריות.",
+   "„…”: יש ב-SmugMug יותר מגלריה אחת בשם הזה, אז כדאי לבחור אותה בפרויקט": "„…”: יש ב-SmugMug יותר מגלריה אחת בשם הזה, אז כדאי לבחור אותה בצילום",
    "למשל מה אתם מחפשים ומתי": "למשל חתונה במאי, צילומי משפחה…",
    "הרשמת תלמיד חדש": "הוספת לקוח",
    "צפייה וניהול של כל התלמידים. סננו לפי כיתה, פתחו שורה לתקציר מהיר, או לחצו על פרטים לצפייה מלאה.": "צפייה וניהול של הלקוחות שלכם. הרחיבו שורה לתקציר מהיר, או לחצו על פרטים לצפייה מלאה.",
@@ -19068,15 +19232,11 @@ export const SKIN_WORDING: Record<string, { en: Record<string, string>; he: Reco
    "עדיין אין פרויקטים.": "עדיין אין צילומים.",
    "יש לאשר את הטופס כדי להמשיך.": "יש לאשר את החוזה כדי להמשיך.",
    "גם הפרויקטים וההזמנות הקשורים יימחקו.": "גם הצילומים וההזמנות הקשורים יימחקו.",
+   "שם הפרויקט": "שם הצילום",
    "אין עדיין פרויקטים": "אין עדיין צילומים",
    "לא רשום לאף כיתה": "אין צילומים עדיין",
    "אין פרויקטים עדיין": "אין צילומים עדיין",
    "צרו פרויקט או המירו ליד כדי להתחיל.": "צרו צילום או המירו ליד כדי להתחיל.",
-   "פרויקט": "צילום",
-   "כדי להוסיף פרויקטים קודמים, יש להוסיף עמודה \"פרויקט\" עם שם הפרויקט בכל שורה, ועמודה \"תאריך הפרויקט\" אם יש תאריכים. כל לקוח יקבל פרויקט אחד בסטטוס „צולם”, בחביל…": "כדי להוסיף צילומים קודמים, יש להוסיף עמודה \"צילום\" עם שם הצילום בכל שורה, ועמודה \"תאריך הצילום\" אם יש תאריכים. כל לקוח יקבל צילום אחד בסטטוס „צולם”, בחבילה בשם…",
-   "SmugMug לא מחובר, ולכן אי אפשר עדיין לקשר את הגלריות. הלקוחות והפרויקטים ייובאו בכל זאת. אפשר לחבר את SmugMug בהגדרות ואז לייבא שוב את אותו הגיליון כדי לקשר או…": "SmugMug לא מחובר, ולכן אי אפשר עדיין לקשר את הגלריות. הלקוחות והצילומים ייובאו בכל זאת. אפשר לחבר את SmugMug בהגדרות ואז לייבא שוב את אותו הגיליון כדי לקשר אות…",
-   "לא הצלחנו לקרוא כרגע את הגלריות ב-SmugMug. הלקוחות והפרויקטים ייובאו בכל זאת, ואפשר לייבא שוב את אותו הגיליון מאוחר יותר כדי לקשר את הגלריות.": "לא הצלחנו לקרוא כרגע את הגלריות ב-SmugMug. הלקוחות והצילומים ייובאו בכל זאת, ואפשר לייבא שוב את אותו הגיליון מאוחר יותר כדי לקשר את הגלריות.",
-   "„…”: יש ב-SmugMug יותר מגלריה אחת בשם הזה, אז כדאי לבחור אותה בפרויקט": "„…”: יש ב-SmugMug יותר מגלריה אחת בשם הזה, אז כדאי לבחור אותה בצילום",
    "הפרויקט לא נמצא": "הצילום לא נמצא",
    "חזרה לפרויקטים": "חזרה לצילומים",
    "הסטטוס מתעדכן מעצמו: „צולם” ביום שאחרי מועד הפרויקט, ו„נמסר” כשהתמונות אצל הלקוח. אפשר תמיד לשנות אותו.": "הסטטוס מתעדכן מעצמו: „צולם” ביום שאחרי הצילום, ו„נמסר” כשהתמונות אצל הלקוח. אפשר תמיד לשנות אותו.",

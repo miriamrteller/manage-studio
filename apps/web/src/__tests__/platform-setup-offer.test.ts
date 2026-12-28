@@ -65,6 +65,15 @@ describe('set-up offer settings', () => {
 });
 
 describe('the emails', () => {
+  it('promises written guides only to studios that have them; the others are told what the Help page offers', () => {
+    const base = { kind: 'offer' as const, studioName: 'Glow', expiresAt: '2027-01-12T10:00:00Z', refundAgorot: null, pageUrl: 'https://glow.example.test/admin/settings/setup-offer' };
+    const none = setupOfferEmail({ ...base, language: 'en', hasGuides: false });
+    expect(none.html).not.toContain('Help guides');
+    expect(none.html).toContain('send us a question from there');
+    expect(setupOfferEmail({ ...base, language: 'he', hasGuides: false }).html).toContain('אפשר לשלוח לנו משם שאלה');
+    expect(setupOfferEmail({ ...base, language: 'en', hasGuides: true }).html).toContain('Help guides: short guides for the main jobs.');
+  });
+
   it('the offer leads with free help, then the optional call: price, package, pace, refund, end date, both buttons, in English and Hebrew', () => {
     const en = setupOfferEmail({ kind: 'offer', language: 'en', studioName: 'Lens', expiresAt: '2027-01-12T10:00:00Z', refundAgorot: null, pageUrl: 'https://lens.example.test/admin/settings/setup-offer' });
     expect(en.subject).toBe('Getting started with OpalSwift');
@@ -73,25 +82,25 @@ describe('the emails', () => {
     expect(en.html).toContain('https://opalswift.com/#faq');
     expect(en.html).toContain('hello@opalswift.com');
     expect(en.html.indexOf('admin/help')).toBeLessThan(en.html.indexOf('₪99'));
-    expect(en.html).toContain('our first few studios');
+    expect(en.html).toContain("You can set everything up on your own, and that's completely fine");
     expect(en.html).not.toMatch(/first (3|three)|usually/);
-    expect(en.html).toContain("It's optional");
-    expect(en.html).toContain('Full set-up');
-    expect(en.html).toContain('1-hour call');
-    expect(en.html).toContain('Help with one part');
-    expect(en.html).toContain('30-minute call');
+    expect(en.html).toContain('It costs ₪99, once');
+    expect(en.html).toContain('Everything together (1 hour)');
+    expect(en.html).toContain('import your client list with you');
+    expect(en.html).toContain('Just one part (30 minutes)');
+    expect(en.html).toContain('moving your data in');
     expect(en.html).toContain('one call a week');
-    expect(en.html).toContain('we refund the ₪99 in full');
-    expect(en.html).toContain('open until');
+    expect(en.html).toContain('you get the full ₪99 back');
+    expect(en.html).toContain('please let us know by');
     expect(en.html).toContain('/admin/settings/setup-offer?answer=accept');
     expect(en.html).toContain('/admin/settings/setup-offer?answer=decline');
-    expect(en.html).toContain('No thanks');
+    expect(en.html).toContain("No thanks, I'm fine");
     const he = setupOfferEmail({ kind: 'offer', language: 'he', studioName: 'Lens', expiresAt: '2027-01-12T10:00:00Z', refundAgorot: null, pageUrl: 'https://x.test/admin/settings/setup-offer' });
     expect(he.html).toContain('dir="rtl"');
     expect(he.html).toContain('https://x.test/admin/help');
     expect(he.html).toContain('לא תודה');
-    expect(he.html).toContain('בתוקף עד');
-    expect(he.html).toContain('עזרה בחלק אחד');
+    expect(he.html).toContain('ספרו לנו עד');
+    expect(he.html).toContain('רק חלק אחד');
     expect(he.html).toContain('שיחה אחת בשבוע');
   });
 

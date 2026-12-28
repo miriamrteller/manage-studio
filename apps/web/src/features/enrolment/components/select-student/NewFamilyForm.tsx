@@ -9,6 +9,8 @@ import type { SelectStudentFields } from '../../hooks/useSelectStudentFields';
 import { GuestExistingAccountPrompt } from '../GuestExistingAccountPrompt';
 import type { SelectStudentFormState, SharedAgeAlertProps } from './types';
 import { friendlyError } from '@/lib/userError';
+import { PasteMessage, useFilledFromMessage } from '@/features/paste-message/PasteMessage';
+import type { MessageReading } from '@shared/messageReading';
 
 /** New child plus their guardian (or a new child in a family the admin already found). */
 export function NewFamilyForm({
@@ -69,6 +71,29 @@ export function NewFamilyForm({
   } = fields;
   const { error, setError, isSubmitting, setIsSubmitting, setForceExistingEmailPrompt } = formState;
 
+  // Paste a message (studio admins only): fill what the message says, keep what it doesn't.
+  // A family the admin already found keeps its parent's details.
+  const filled = useFilledFromMessage();
+  const fillFromMessage = (reading: MessageReading) => {
+    const keys: string[] = [];
+    const take = (key: string, value: string | null, apply: (v: string) => void) => {
+      if (!value) return;
+      apply(value);
+      keys.push(key);
+    };
+    if (!resolvedLinkedFamily) {
+      take('guardianName', reading.personName, setGuardianName);
+      take('guardianEmail', reading.email, (v) => {
+        setGuardianEmail(v);
+        setForceExistingEmailPrompt(false);
+      });
+      take('guardianPhone', reading.phone, setGuardianPhone);
+    }
+    take('studentName', reading.childName, setStudentName);
+    take('studentDob', reading.birthDate, setStudentDob);
+    filled.mark(keys);
+  };
+
   const clearLinkedFamily = () => {
     onUnlinkFamily();
     setGuardianEmail('');
@@ -117,6 +142,8 @@ export function NewFamilyForm({
             : t('pages.enrolment.new_minor_desc')}
       </p>
 
+      {mode === 'admin' && <PasteMessage form="family" showOther onReading={fillFromMessage} />}
+
       {showAdminExistingFamily && resolvedLinkedFamily ? (
         <div className="rounded-lg border border-gray-200 bg-gray-50 p-4 text-sm space-y-2">
           <p className="font-medium">{t('pages.enrolment.linked_family')}</p>
@@ -135,9 +162,10 @@ export function NewFamilyForm({
             <input
               type="email"
               required
-              className="form-input w-full"
+              className={`form-input w-full ${filled.edge('guardianEmail')}`}
               value={guardianEmail}
               onChange={(e) => {
+                filled.changed('guardianEmail');
                 setGuardianEmail(e.target.value);
                 setForceExistingEmailPrompt(false);
                 onUnlinkFamily();
@@ -161,9 +189,12 @@ export function NewFamilyForm({
           <input
             type="text"
             required
-            className="form-input w-full"
+            className={`form-input w-full ${filled.edge('guardianName')}`}
             value={guardianName}
-            onChange={(e) => setGuardianName(e.target.value)}
+            onChange={(e) => {
+              filled.changed('guardianName');
+              setGuardianName(e.target.value);
+            }}
             placeholder={t('form.person.name')}
             aria-label={t('form.person.name')}
           />
@@ -202,9 +233,12 @@ export function NewFamilyForm({
           )}
           <input
             type="tel"
-            className="form-input w-full"
+            className={`form-input w-full ${filled.edge('guardianPhone')}`}
             value={guardianPhone}
-            onChange={(e) => setGuardianPhone(e.target.value)}
+            onChange={(e) => {
+              filled.changed('guardianPhone');
+              setGuardianPhone(e.target.value);
+            }}
             placeholder={t('form.person.phone')}
             aria-label={t('form.person.phone')}
           />
@@ -213,8 +247,8 @@ export function NewFamilyForm({
 
       <fieldset className="border rounded p-4 space-y-3">
         <legend className="text-sm font-semibold px-1">{t('pages.enrolment.student_section')}</legend>
-        <input type="text" required className="form-input w-full" value={studentName} onChange={(e) => setStudentName(e.target.value)} placeholder={t('form.person.name')} />
-        <input type="date" required className="form-input w-full" value={studentDob} onChange={(e) => setStudentDob(e.target.value)} aria-label={t('form.person.date_of_birth')} />
+        <input type="text" required className={`form-input w-full ${filled.edge('studentName')}`} value={studentName} onChange={(e) => { filled.changed('studentName'); setStudentName(e.target.value); }} placeholder={t('form.person.name')} />
+        <input type="date" required className={`form-input w-full ${filled.edge('studentDob')}`} value={studentDob} onChange={(e) => { filled.changed('studentDob'); setStudentDob(e.target.value); }} aria-label={t('form.person.date_of_birth')} />
         <SelectedClassAgeAlert
           {...ageAlert}
           dateOfBirth={studentDob}

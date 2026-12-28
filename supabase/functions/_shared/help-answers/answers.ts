@@ -6,8 +6,8 @@
  * a help question that is still new and shows on Platform > Feedback under "Answers ready for
  * you". The owner may edit it, reply by email herself, close it, or press Send answer.
  *
- * Sending answers to studios waits for the owner's own yes: until HELP_ANSWER_SENDING is true,
- * sendHelpAnswer refuses (owner, 27 Dec 2026: her yes covered only the bug emails).
+ * Sending is on (owner's yes, 27 Dec 2026) and happens only when she presses Send answer. While
+ * HELP_ANSWER_SENDING is false, sendHelpAnswer refuses.
  */
 import { z } from "npm:zod@4.6.7";
 import { sendHtmlEmail } from "../email-client.ts";

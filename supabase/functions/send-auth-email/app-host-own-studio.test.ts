@@ -42,6 +42,12 @@ Deno.test("owners, the platform owner, studio pages and other emails are unchang
   }
 });
 
+Deno.test("separate logins: a studio-key owner on app.opalswift.com is sent to their own studio", () => {
+  const base = { action: "magiclink", redirectTo: APP, rootDomain: ROOT, loginStudioId: STUDIO, isStudioOwner: true };
+  assert(sendsToOwnStudio({ ...base, keyLogin: true }));
+  assert(!sendsToOwnStudio({ ...base, keyLogin: false }));
+});
+
 Deno.test("the link keeps its path and query, on the studio's own address", () => {
   assertEquals(
     redirectOnStudio(APP, "https://harbour.opalswift.com"),

@@ -378,6 +378,9 @@ jobs:
       # The shared action reserves Supabase's ports first and retries once.
       - name: Start throwaway Supabase (all migrations from zero)
         uses: ./.github/actions/supabase-start
+        with:
+          # The mail catcher stays in: the real sign-in check reads its codes and links there.
+          exclude: studio,imgproxy,vector,logflare,supavisor,realtime,edge-runtime
 
       - name: supabase db lint (new errors block; known ones warn)
         run: bash scripts/ci/db-lint.sh
@@ -398,6 +401,19 @@ jobs:
             bash "$t"
             echo "::endgroup::"
           done
+
+      # Real logins through Supabase Auth on this throwaway stack: an existing admin and client,
+      # and a new studio owner, by password, emailed code and emailed link (separate logins
+      # per studio, PR #1093). Local only; prints no address, code, link or key.
+      - name: Real sign-in check (password, code, link; existing and new studios)
+        run: |
+          set -euo pipefail
+          status="$(pnpm exec supabase status -o env 2>/dev/null)"
+          API_URL="$(printf '%s\n' "$status" | sed -n 's/^API_URL="\(.*\)"$/\1/p')"
+          ANON_KEY="$(printf '%s\n' "$status" | sed -n 's/^ANON_KEY="\(.*\)"$/\1/p')"
+          SERVICE_ROLE_KEY="$(printf '%s\n' "$status" | sed -n 's/^SERVICE_ROLE_KEY="\(.*\)"$/\1/p')"
+          export API_URL ANON_KEY SERVICE_ROLE_KEY
+          node scripts/ci/real-sign-in-check.mjs
 
       # Same check as `pnpm check:push` runs for email-dist (scripts/ci/generated-fresh.sh).
       - name: Generated DB types match the committed ones

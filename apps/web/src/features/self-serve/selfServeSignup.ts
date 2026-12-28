@@ -7,6 +7,8 @@ import { chooseDevStudio, isDevPickerActive } from '@/lib/devStudioPicker';
 import { dropSavedSession } from '@/lib/inactivity/signOutForInactivity';
 import { functionError, type StudioSetupRequest } from '@/features/platform/services/studioSetupService';
 import { SELF_SERVE_PATH, SELF_SERVE_SIGNUP_METADATA } from '@shared/selfServeSignup';
+import { signupAuthEmail } from '@/lib/studioAuthEmail';
+import { REAL_EMAIL_METADATA_KEY } from '@shared/studioLogin';
 import { SELF_SERVE_SIGNUP_OPEN } from '@shared/platformPlan';
 import type { Language } from '@shared/i18n/languages';
 
@@ -66,11 +68,16 @@ export interface SelfServeStartInput {
  * no profile (handle_new_user) until the wizard creates the studio.
  */
 export async function sendSelfServeConfirmation(input: SelfServeStartInput): Promise<void> {
+  const email = input.email.trim().toLowerCase();
+  // Separate logins per studio: a new owner signs up under their own sign-up key, so the same
+  // email's logins at other studios never get in the way (lib/studioAuthEmail.ts).
+  const authEmail = await signupAuthEmail(email);
   const redirectTo = `${window.location.origin}${SELF_SERVE_PATH}${isSelfServeSignupEnabled() || !isPrivateSignupLink() ? '' : '?private=1'}`;
   if (!input.captchaToken && input.checkUnavailable) {
     const { error } = await sendAuthEmailWithoutCheck({
       kind: 'studio',
-      email: input.email.trim().toLowerCase(),
+      email,
+      authEmail,
       redirectTo,
       language: input.language,
       firstName: input.firstName.trim(),
@@ -80,7 +87,7 @@ export async function sendSelfServeConfirmation(input: SelfServeStartInput): Pro
     return;
   }
   const { error } = await supabase.auth.signInWithOtp({
-    email: input.email.trim().toLowerCase(),
+    email: authEmail,
     options: {
       shouldCreateUser: true,
       // The private link keeps its mark, so the email link opens the page again.
@@ -90,6 +97,7 @@ export async function sendSelfServeConfirmation(input: SelfServeStartInput): Pro
         first_name: input.firstName.trim(),
         last_name: input.lastName.trim(),
         language: input.language,
+        ...(authEmail !== email ? { [REAL_EMAIL_METADATA_KEY]: email } : {}),
       },
       ...(input.captchaToken ? { captchaToken: input.captchaToken } : {}),
     },

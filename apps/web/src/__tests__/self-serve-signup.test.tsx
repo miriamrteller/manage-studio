@@ -9,6 +9,7 @@ import { render, screen, fireEvent, waitFor } from '@testing-library/react';
 import { I18nextProvider } from 'react-i18next';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { signupLoginKey } from '@shared/studioLogin';
 
 const h = vi.hoisted(() => ({
   session: null as unknown,
@@ -153,12 +154,14 @@ describe('self-serve signup: start', () => {
 
     expect(await screen.findByRole('heading', { name: 'Check your email' })).toBeInTheDocument();
     expect(screen.getByRole('status')).toHaveTextContent('We sent a link to owner@yoga.test');
+    // Separate logins per studio: the new owner signs up under their own sign-up key, and the
+    // real email rides along (the confirmation goes to it).
     expect(h.signInWithOtp).toHaveBeenCalledWith({
-      email: 'owner@yoga.test',
+      email: await signupLoginKey('owner@yoga.test'),
       options: {
         shouldCreateUser: true,
         emailRedirectTo: 'https://app.opalswift.com/create-studio',
-        data: { signup: 'self_serve_studio', first_name: 'Dana', last_name: '', language: 'en' },
+        data: { signup: 'self_serve_studio', first_name: 'Dana', last_name: '', language: 'en', login_email: 'owner@yoga.test' },
       },
     });
     expect(h.invoke).not.toHaveBeenCalled();

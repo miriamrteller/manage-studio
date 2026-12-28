@@ -9,8 +9,10 @@ import { useWorkModes } from '@/hooks/useWorkModes';
 import { EnrolmentOnboardingService } from '@/features/enrolment/onboardingService';
 import { SendLinkDialog } from './SendLinkDialog';
 import { friendlyError } from '@/lib/userError';
+import { PasteMessage, useFilledFromMessage } from '@/features/paste-message/PasteMessage';
+import type { MessageReading } from '@shared/messageReading';
 
-import { queryKeys } from '@/lib/queryKeys';
+import { refreshClientLists } from '@/lib/clientLists';
 /** The girl just added, for the step after Save (e.g. the free trial). */
 export interface AddedClient {
   personId: string;
@@ -51,8 +53,23 @@ export function AddClientDialog({
   const [added, setAdded] = useState<(AddedClient & { existingFamily: boolean }) | null>(null);
   const [next, setNext] = useState<'trial' | 'link' | null>(null);
 
-  const set = (key: keyof typeof form) => (e: React.ChangeEvent<HTMLInputElement>) =>
+  const filled = useFilledFromMessage();
+  const set = (key: keyof typeof form) => (e: React.ChangeEvent<HTMLInputElement>) => {
+    filled.changed(key);
     setForm((f) => ({ ...f, [key]: e.target.value }));
+  };
+
+  /** Paste a message: fill what the message says, keep what it doesn't. */
+  const fillFromMessage = (reading: MessageReading) => {
+    const found: Partial<typeof form> = {};
+    if (reading.childName) found.childName = reading.childName;
+    if (reading.birthDate) found.birthDate = reading.birthDate;
+    if (reading.personName) found.parentName = reading.personName;
+    if (reading.email) found.email = reading.email;
+    if (reading.phone) found.phone = reading.phone;
+    setForm((f) => ({ ...f, ...found }));
+    filled.mark(Object.keys(found));
+  };
 
   const save = async () => {
     if (!tenant || !canSaveClient(form)) return;
@@ -76,8 +93,7 @@ export function AddClientDialog({
       };
       setAdded({ ...person, existingFamily: result.existingFamily });
       onAdded?.(person);
-      void queryClient.invalidateQueries({ queryKey: queryKeys.students() });
-      void queryClient.invalidateQueries({ queryKey: queryKeys.people() });
+      void refreshClientLists(queryClient);
     } catch (e) {
       setError(friendlyError(e, t, 'client_actions.add.failed'));
     } finally {
@@ -138,35 +154,36 @@ export function AddClientDialog({
             void save();
           }}
         >
+          <PasteMessage form="family" showOther onReading={fillFromMessage} />
           <div className="space-y-1">
             <label htmlFor={`${id}-child`} className="block text-sm font-medium">
               {t('client_actions.add.child_name')}
             </label>
-            <Input id={`${id}-child`} value={form.childName} onChange={set('childName')} autoComplete="off" required />
+            <Input id={`${id}-child`} className={filled.edge('childName')} value={form.childName} onChange={set('childName')} autoComplete="off" required />
           </div>
           <div className="space-y-1">
             <label htmlFor={`${id}-dob`} className="block text-sm font-medium">
               {t('client_actions.add.birth_date')}
             </label>
-            <Input id={`${id}-dob`} type="date" value={form.birthDate} onChange={set('birthDate')} />
+            <Input id={`${id}-dob`} className={filled.edge('birthDate')} type="date" value={form.birthDate} onChange={set('birthDate')} />
           </div>
           <div className="space-y-1">
             <label htmlFor={`${id}-parent`} className="block text-sm font-medium">
               {t('client_actions.add.parent_name')}
             </label>
-            <Input id={`${id}-parent`} value={form.parentName} onChange={set('parentName')} autoComplete="off" required />
+            <Input id={`${id}-parent`} className={filled.edge('parentName')} value={form.parentName} onChange={set('parentName')} autoComplete="off" required />
           </div>
           <div className="space-y-1">
             <label htmlFor={`${id}-email`} className="block text-sm font-medium">
               {t('client_actions.add.email')}
             </label>
-            <Input id={`${id}-email`} type="email" dir="ltr" value={form.email} onChange={set('email')} autoComplete="off" />
+            <Input id={`${id}-email`} className={filled.edge('email')} type="email" dir="ltr" value={form.email} onChange={set('email')} autoComplete="off" />
           </div>
           <div className="space-y-1">
             <label htmlFor={`${id}-phone`} className="block text-sm font-medium">
               {t('client_actions.add.phone')}
             </label>
-            <Input id={`${id}-phone`} type="tel" dir="ltr" value={form.phone} onChange={set('phone')} autoComplete="off" />
+            <Input id={`${id}-phone`} className={filled.edge('phone')} type="tel" dir="ltr" value={form.phone} onChange={set('phone')} autoComplete="off" />
           </div>
           {error && (
             <p role="alert" className="text-sm text-destructive">

@@ -18,6 +18,14 @@
 import { checkAndIncrementAttempt, normaliseContactPoint } from "./rate-limit.ts";
 import { PLATFORM_HQ_SUBDOMAIN } from "./email-dist/platformPlan.js";
 import { SELF_SERVE_SIGNUP_METADATA } from "./email-dist/selfServeSignup.js";
+import {
+  REAL_EMAIL_METADATA_KEY,
+  isStudioLoginKey,
+  separateStudioLoginsOnServer,
+  separateStudioSignupOnServer,
+  signupLoginKey,
+  studioLoginKey,
+} from "./email-dist/studioLogin.js";
 
 /**
  * What the email is for, as the page would have asked Supabase:
@@ -40,6 +48,11 @@ export interface SignInCodeRequest {
   subdomain: string | null;
   redirectTo: string;
   language: string | null;
+  /**
+   * Separate logins per studio: the Auth email the page chose (a studio login key, or the
+   * sign-up key on "studio"). Used only after it is checked against `email` (authEmailToUse).
+   */
+  authEmail?: string | null;
 }
 
 export type SignInCodeResult =
@@ -91,7 +104,8 @@ export function parseSignInCodeRequest(body: Record<string, unknown> | null): Si
   const kind: SignInEmailKind = body.kind === "client" || body.kind === "studio" ? body.kind : "sign_in";
   if (kind === "client" && !subdomain) return null;
   const name = (v: unknown) => (typeof v === "string" && v.trim() ? v.trim().slice(0, 100) : null);
-  return { kind, email, subdomain, redirectTo, language, firstName: name(body.first_name), lastName: name(body.last_name) };
+  const authEmail = typeof body.auth_email === "string" && isStudioLoginKey(body.auth_email) ? body.auth_email.trim().toLowerCase() : null;
+  return { kind, email, subdomain, redirectTo, language, firstName: name(body.first_name), lastName: name(body.last_name), authEmail };
 }
 
 async function tenantForRequest(service: MinimalClient, req: SignInCodeRequest): Promise<string | null> {
@@ -105,6 +119,37 @@ async function tenantForRequest(service: MinimalClient, req: SignInCodeRequest):
   const { data } = await service.from("user_profiles").select("tenant_id").ilike("email", req.email.replace(/[\\%_]/g, (c) => `\\${c}`));
   const rows = (data ?? []) as Array<{ tenant_id: string | null }>;
   return rows.length === 1 ? rows[0].tenant_id : null;
+}
+
+/**
+ * The Auth email to send under: the page's key when it is the right key for this email and
+ * keys are in use there, else the plain email.
+ *  - Starting a studio: the sign-up key, when sign-up uses it on this project (signupOn).
+ *  - At a studio: that studio's own key, when the studio has separate logins (studioSeparate)
+ *    or separate logins are on for the whole project (serverOn, dev).
+ */
+export async function authEmailToUse(
+  req: SignInCodeRequest,
+  tenantId: string | null,
+  {
+    serverOn = separateStudioLoginsOnServer(Deno.env.get("SUPABASE_URL")),
+    signupOn = separateStudioSignupOnServer(Deno.env.get("SUPABASE_URL")),
+    studioSeparate = false,
+  }: { serverOn?: boolean; signupOn?: boolean; studioSeparate?: boolean } = {},
+): Promise<string> {
+  if (!req.authEmail) return req.email;
+  if (req.kind === "studio") {
+    return signupOn && req.authEmail === (await signupLoginKey(req.email)) ? req.authEmail : req.email;
+  }
+  if (!(serverOn || studioSeparate)) return req.email;
+  if (req.subdomain && tenantId && req.authEmail === (await studioLoginKey(tenantId, req.email))) return req.authEmail;
+  return req.email;
+}
+
+/** Whether the studio `tenantId` has separate logins (read only when the page sent a key). */
+async function studioHasSeparateLogins(service: MinimalClient, tenantId: string): Promise<boolean> {
+  const { data } = await service.from("tenants").select("separate_logins").eq("id", tenantId).maybeSingle();
+  return (data as { separate_logins?: boolean } | null)?.separate_logins === true;
 }
 
 export async function sendSignInCodeWithoutCheck(
@@ -128,9 +173,17 @@ export async function sendSignInCodeWithoutCheck(
     if (!byIp.allowed) return limited(byIp.message);
   }
 
+  const studioId = req.kind === "studio" ? null : tenantId;
+  const studioSeparate = req.authEmail && studioId ? await studioHasSeparateLogins(service, studioId) : false;
+  const authEmail = await authEmailToUse(req, studioId, { studioSeparate });
   const { error } = await service.auth.signInWithOtp({
-    email: req.email,
-    options: { shouldCreateUser: req.kind !== "sign_in", emailRedirectTo: req.redirectTo, data: emailData(req) },
+    email: authEmail,
+    options: {
+      shouldCreateUser: req.kind !== "sign_in",
+      emailRedirectTo: req.redirectTo,
+      // A key-form login carries its real email (handle_new_user, send-auth-email).
+      data: { ...emailData(req), ...(authEmail !== req.email ? { [REAL_EMAIL_METADATA_KEY]: req.email } : {}) },
+    },
   });
   if (error) {
     // A missing login gets the same answer as a sent email.

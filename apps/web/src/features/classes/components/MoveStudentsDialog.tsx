@@ -21,6 +21,7 @@ import {
 } from '../moveStudents';
 
 import { queryKeys } from '@/lib/queryKeys';
+import { refreshClientLists } from '@/lib/clientLists';
 export interface MoveStudent {
   id: string;
   name: string;
@@ -166,7 +167,7 @@ export function MoveStudentsDialog({
       setResult(res);
       onMoved?.();
       await Promise.all([
-        queryClient.invalidateQueries({ queryKey: queryKeys.students() }),
+        refreshClientLists(queryClient),
         queryClient.invalidateQueries({ queryKey: queryKeys.studentsListEnrolments() }),
         queryClient.invalidateQueries({ queryKey: queryKeys.classCounts() }),
         queryClient.invalidateQueries({ queryKey: queryKeys.attendance() }),

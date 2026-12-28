@@ -45,11 +45,13 @@ import { DeleteClientDialog } from '@/features/people/components/DeleteClientDia
 import { ClientActions } from '@/features/client-actions/ClientActions';
 import { ClientCameFromSection } from '@/features/client-sources/ClientCameFromSection';
 import { OwnColumnsSection } from '@/features/own-columns/OwnColumnsSection';
+import { JoinedRowsSection } from '@/features/students/import/JoinedRowsSection';
 import { friendlyError } from '@/lib/userError';
 import { ageAt } from '@shared/age';
 import { currencyOf } from '@shared/currency';
 
 import { queryKeys } from '@/lib/queryKeys';
+import { refreshClientLists } from '@/lib/clientLists';
 interface StudentSlideOverProps {
   personId: string;
   highlightEngagementId?: string | null;
@@ -90,6 +92,7 @@ export function StudentSlideOver({
   const ownPriceReleased = useIsReleased()('own_price');
   const cameFromReleased = useIsReleased()('came_from');
   const ownColumnsReleased = useIsReleased()('own_columns');
+  const importUndoReleased = useIsReleased()('client_import_undo');
   const { jobs } = useJobs({ enabled: modes.projects });
   const clientShoots = jobs.filter((job) => job.person_id === personId);
   const shootIds = new Set(clientShoots.map((job) => job.engagement_id));
@@ -295,7 +298,7 @@ export function StudentSlideOver({
                       await queryClient.invalidateQueries({
                         queryKey: queryKeys.studentDetailPerson(tenant.id, personId),
                       });
-                      await queryClient.invalidateQueries({ queryKey: queryKeys.students(tenant.id) });
+                      await refreshClientLists(queryClient);
                       setIsEditingPerson(false);
                     }}
                   />
@@ -343,6 +346,7 @@ export function StudentSlideOver({
                 )}
                 {cameFromReleased && !isEditingPerson && <ClientCameFromSection personId={personId} />}
                 {ownColumnsReleased && !isEditingPerson && <OwnColumnsSection personId={personId} />}
+                {importUndoReleased && !isEditingPerson && <JoinedRowsSection personId={personId} />}
               </section>
 
               <hr style={{ borderColor: 'var(--color-border-default)' }} />

@@ -95,3 +95,28 @@ BEGIN
   END IF;
   RAISE NOTICE 'ok  only the service role records a part';
 END $$;
+
+-- 6. The rest of a balance that follows the project date keeps following it (27 Dec 2026).
+DO $$
+DECLARE
+  v_eng  UUID := 'f0000000-0000-4000-8000-00000000000a';
+  v_id   UUID;
+  v_rest job_payment_requests%ROWTYPE;
+  v_day  DATE := (now() AT TIME ZONE 'Asia/Jerusalem')::date + 12;
+  v_res  JSONB;
+BEGIN
+  INSERT INTO job_payment_requests (tenant_id, engagement_id, label, amount_minor, currency, due_date, due_follows_project)
+  SELECT tenant_id, v_engagement.id, 'Balance F', 50000, 'ILS', NULL, true
+    FROM engagements v_engagement WHERE v_engagement.id = v_eng
+  RETURNING id INTO v_id;
+  v_res := record_job_request_part(v_id, 20000, 'cash', now(), 'part', NULL);
+  IF NOT (v_res->>'ok')::BOOLEAN THEN RAISE EXCEPTION 'FAIL part: %', v_res; END IF;
+  SELECT * INTO v_rest FROM job_payment_requests WHERE rest_of_request_id = v_id;
+  IF NOT v_rest.due_follows_project THEN RAISE EXCEPTION 'FAIL the rest stopped following the project'; END IF;
+  UPDATE engagements SET booked_starts_at = (v_day::timestamp AT TIME ZONE 'Asia/Jerusalem') + interval '10 hours'
+   WHERE id = v_eng;
+  IF (SELECT due_date FROM job_payment_requests WHERE id = v_rest.id) IS DISTINCT FROM v_day THEN
+    RAISE EXCEPTION 'FAIL the rest did not take the project date';
+  END IF;
+  RAISE NOTICE 'ok  the rest of a balance keeps following the project date';
+END $$;

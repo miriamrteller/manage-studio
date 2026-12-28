@@ -1,3 +1,4 @@
+import { realLoginEmail } from '@shared/studioLogin';
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from '../lib/supabase';
 import { useAuthSession } from './useAuth';
@@ -82,7 +83,7 @@ export function useCurrentUser(): {
 
         return {
           ...tableResult.data,
-          email: currentSession.user.email,
+          email: realLoginEmail(currentSession.user),
         } as UserProfile;
       }
 
@@ -103,7 +104,7 @@ export function useCurrentUser(): {
 
       return {
         ...profileRow,
-        email: currentSession.user.email,
+        email: realLoginEmail(currentSession.user),
       } as UserProfile;
     },
     enabled: profileQueryEnabled,

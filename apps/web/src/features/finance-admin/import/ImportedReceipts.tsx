@@ -117,7 +117,7 @@ export function ImportedReceipts() {
 
   return (
     <section className="space-y-3" aria-labelledby="imported-receipts-title">
-      <h2 id="imported-receipts-title" className="text-xl font-semibold">
+      <h2 id="imported-receipts-title" className="scroll-mt-20 text-xl font-semibold">
         {t('finance.import.receipts.title')}
       </h2>
       <p className="text-sm text-gray-600">

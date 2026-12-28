@@ -29,6 +29,10 @@ fi
 "${PSQL[@]}" -f "$ROOT/supabase/migrations/20261030000300_quotes.sql" >/dev/null
 "${PSQL[@]}" -f "$ROOT/supabase/migrations/20261111075500_review_request_email.sql" >/dev/null
 "${PSQL[@]}" -f "$ROOT/supabase/migrations/20261111170000_quote_valid_until_information_only.sql" >/dev/null
+"${PSQL[@]}" -f "$ROOT/supabase/migrations/20261227230000_quote_balance_no_date_no_reminder.sql" >/dev/null
+# The rest-of-a-part column (20261222140508) is not in this stub; the new trigger reads it.
+"${PSQL[@]}" -c "ALTER TABLE job_payment_requests ADD COLUMN IF NOT EXISTS rest_of_request_id UUID" >/dev/null
+"${PSQL[@]}" -f "$ROOT/supabase/migrations/20261227231500_quote_balance_follows_project_date.sql" >/dev/null
 "${PSQL[@]}" -f "$HERE/10_quotes_test.sql"
 
 # ── Double-click race: two sessions accept the same quote concurrently ──

@@ -2,7 +2,7 @@ import { useTranslation } from 'react-i18next';
 import { Link, useLocation } from 'react-router-dom';
 import { cn } from '@/lib/utils';
 import { useIsReleased } from '@/features/whats-new/useEarlyFeatures';
-import { basePath, groupNavEntries, navHintKey, ownPageHintKey, resolveActiveTab, SETTINGS_PATH, TIDY_MENUS_RELEASE } from './navigationConfig';
+import { basePath, groupNavEntries, queryMatches, navHintKey, ownPageHintKey, pageBelongsToTab, resolveActiveTab, SETTINGS_PATH, TIDY_MENUS_RELEASE } from './navigationConfig';
 import { useVisibleNav } from './useVisibleNav';
 
 /**
@@ -20,13 +20,23 @@ export function AreaTabs() {
   let found: { entry: (typeof entries)[number]; activePath: string } | null = null;
   for (const entry of entries) {
     const tab = resolveActiveTab(pathname, search, entry.items);
-    if (tab && (!found || tab.path.length > found.activePath.length)) {
+    if (!tab) continue;
+    // A tie goes to the area whose page names this address's ?query (Import, from Clients or Finance).
+    const better =
+      !found ||
+      basePath(tab.path).length > basePath(found.activePath).length ||
+      (basePath(tab.path).length === basePath(found.activePath).length &&
+        !queryMatches(found.activePath, search) &&
+        queryMatches(tab.path, search));
+    if (better) {
       found = { entry, activePath: tab.path };
     }
   }
   if (!found || found.entry.items.length < 2) return null;
   const { entry, activePath } = found;
-  const activeItem = entry.items.find((item) => item.path === activePath);
+  // Only the tab itself, or a page that tab is opened from, lights it. Any other page under the
+  // area lights no tab and borrows no line (27 Dec 2026: Import showed under Look & logo).
+  const activeItem = entry.items.find((item) => item.path === activePath && pageBelongsToTab(pathname, item));
   // One line saying what the open page is for (owner, 13 Nov 2026).
   // A page reached from inside an area but not one of its tabs (Finance › Discounts) gets its
   // own line, and no tab is shown as open.

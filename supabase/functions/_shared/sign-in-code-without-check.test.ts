@@ -1,6 +1,7 @@
 // Bug 27 Dec 2026: a network that blocks Cloudflare's check locked people out of sign-in.
 import { assertEquals } from "https://deno.land/std@0.224.0/assert/mod.ts";
-import { parseSignInCodeRequest, safeRedirect, sendSignInCodeWithoutCheck } from "./sign-in-code-without-check.ts";
+import { authEmailToUse, parseSignInCodeRequest, safeRedirect, sendSignInCodeWithoutCheck } from "./sign-in-code-without-check.ts";
+import { signupLoginKey, studioLoginKey } from "./email-dist/studioLogin.js";
 
 const STUDIO = "11111111-1111-1111-1111-111111111111";
 
@@ -77,6 +78,7 @@ Deno.test("bad requests are refused", () => {
     language: null,
     firstName: null,
     lastName: null,
+    authEmail: null,
   });
   // A client sign-up needs a studio.
   assertEquals(parseSignInCodeRequest({ kind: "client", email: "a@b.test", redirect_to: "https://x.test/" }), null);
@@ -111,4 +113,30 @@ Deno.test("a client sign-up belongs to the page's studio", async () => {
   await sendSignInCodeWithoutCheck(service, { ...request, kind: "client", subdomain: "ballet" }, null);
   assertEquals((sent[0].options as { data: unknown; shouldCreateUser: boolean }).data, { subdomain: "ballet" });
   assertEquals((sent[0].options as { shouldCreateUser: boolean }).shouldCreateUser, true);
+});
+
+// Separate logins for every studio (owner, 26 Dec 2026): the browser may name a private key as
+// the Auth email, but only the key that belongs to this studio (or to sign-up) and this email.
+Deno.test("separate logins: only this studio's own key for this email is used", async () => {
+  const own = await studioLoginKey(STUDIO, request.email);
+  const other = await studioLoginKey("22222222-2222-2222-2222-222222222222", request.email);
+  const on = { serverOn: true, signupOn: true };
+  assertEquals(await authEmailToUse({ ...request, authEmail: own }, STUDIO, on), own);
+  assertEquals(await authEmailToUse({ ...request, authEmail: other }, STUDIO, on), request.email);
+  assertEquals(await authEmailToUse({ ...request, authEmail: own }, null, on), request.email);
+  const signup = await signupLoginKey(request.email);
+  assertEquals(await authEmailToUse({ ...request, kind: "studio", authEmail: signup }, null, on), signup);
+  assertEquals(await authEmailToUse({ ...request, kind: "studio", authEmail: own }, null, on), request.email);
+});
+
+Deno.test("live: a key only at a studio with separate logins, and the sign-up key only while sign-up uses it", async () => {
+  const own = await studioLoginKey(STUDIO, request.email);
+  const off = { serverOn: false, signupOn: false };
+  // A studio without separate logins (every studio before 28 Dec 2026): the plain email.
+  assertEquals(await authEmailToUse({ ...request, authEmail: own }, STUDIO, off), request.email);
+  // A studio made with separate logins: its own key.
+  assertEquals(await authEmailToUse({ ...request, authEmail: own }, STUDIO, { ...off, studioSeparate: true }), own);
+  const signup = await signupLoginKey(request.email);
+  assertEquals(await authEmailToUse({ ...request, kind: "studio", authEmail: signup }, null, off), request.email);
+  assertEquals(await authEmailToUse({ ...request, kind: "studio", authEmail: signup }, null, { ...off, signupOn: true }), signup);
 });

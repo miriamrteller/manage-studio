@@ -566,6 +566,13 @@ jobs:
           DB_URL: ${{ secrets.SUPABASE_PROD_DB_URL }}
         run: supabase db push --db-url "$DB_URL" --yes
 
+      # db push can exit 0 without applying a migration it refused (out of order).
+      - name: Every migration is applied (prod)
+        if: steps.gate.outputs.ready == 'true' && env.DRY_RUN != 'true'
+        env:
+          DB_URL: ${{ secrets.SUPABASE_PROD_DB_URL }}
+        run: node scripts/ci/assert-migrations-applied.mjs --db-url "$DB_URL"
+
       - name: Deploy all Edge Functions (prod)
         id: functions
         if: steps.push.outcome == 'success' && env.DEPLOY_FUNCTIONS == 'true'

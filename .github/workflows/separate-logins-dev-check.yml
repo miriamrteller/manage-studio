@@ -1,0 +1,90 @@
+# Separate logins dev check: the whole sign-up and sign-in path for separate logins per studio
+# (PR #1093) on the DEV website and DEV project only, in a real browser
+# (apps/web/e2e/separate-logins/separate-logins.spec.ts).
+#
+# Emailed codes and links are read from the dev project with Auth admin generateLink, which sends
+# nothing. The service key is fetched for this run only and masked. The repo and its logs are
+# public: the check prints step names and ok, or a masked reason, never an address, code, link
+# or key, and keeps no screenshots, traces or videos.
+name: Separate logins dev check
+
+# Only when someone starts it.
+on:
+  workflow_dispatch:
+    inputs:
+      only:
+        description: 'Run only the tests whose name has this text (e.g. "brand new"). Empty = both.'
+        default: ""
+
+permissions:
+  contents: read
+
+concurrency:
+  group: separate-logins-dev-check
+  cancel-in-progress: false
+
+env:
+  DEV_REF: acmujrhavgbamdilzuew
+  PROD_REF: oogxajjanbyqhljxcmql
+  DEV_WORKER: opalswift-app-dev
+
+jobs:
+  check:
+    runs-on: ubuntu-24.04  # Playwright 1.59 cannot install browsers on ubuntu-latest (26.04)
+    timeout-minutes: 25
+    environment: development
+    steps:
+      - name: Dev project only
+        env:
+          DEV_SUPABASE_URL: ${{ vars.VITE_SUPABASE_URL }}
+        run: |
+          set -euo pipefail
+          if [ "${DEV_SUPABASE_URL%/}" != "https://$DEV_REF.supabase.co" ]; then
+            echo "::error::VITE_SUPABASE_URL is not the dev project."; exit 1
+          fi
+          case "$DEV_SUPABASE_URL" in *"$PROD_REF"*) echo "::error::This points at the live project."; exit 1 ;; esac
+
+      - name: Find the dev website
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_DEV_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          set -euo pipefail
+          sub=$(curl -sS -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" \
+            "https://api.cloudflare.com/client/v4/accounts/$CLOUDFLARE_ACCOUNT_ID/workers/subdomain" | jq -r '.result.subdomain // ""')
+          if [[ ! "$sub" =~ ^[a-z0-9-]+$ ]]; then echo "::error::Could not find the dev website."; exit 1; fi
+          echo "DEV_HOST=$DEV_WORKER.$sub.workers.dev" >> "$GITHUB_ENV"
+
+      - name: The dev project's service key, for this run only
+        env:
+          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+        run: |
+          set -euo pipefail
+          key=$(curl -sS -H "Authorization: Bearer $SUPABASE_ACCESS_TOKEN" \
+            "https://api.supabase.com/v1/projects/$DEV_REF/api-keys?reveal=true" \
+            | jq -r '[.[] | select(.name == "service_role")][0].api_key // ""')
+          if [ -z "$key" ]; then echo "::error::Could not read the dev service key."; exit 1; fi
+          echo "::add-mask::$key"
+          echo "DEV_SERVICE_ROLE_KEY=$key" >> "$GITHUB_ENV"
+
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: "pnpm"
+      - run: pnpm install --frozen-lockfile
+      - name: Install the browser
+        run: pnpm --filter web exec playwright install --with-deps chromium
+
+      - name: Sign up and sign in, every way (dev)
+        env:
+          DEV_SUPABASE_URL: ${{ vars.VITE_SUPABASE_URL }}
+          DEV_SUPABASE_KEY: ${{ vars.VITE_SUPABASE_PUBLISHABLE_KEY }}
+          ONLY: ${{ inputs.only }}
+        run: |
+          if [ -n "$ONLY" ]; then
+            pnpm --filter web exec playwright test -c playwright.separate-logins.config.ts --grep "$ONLY"
+          else
+            pnpm --filter web exec playwright test -c playwright.separate-logins.config.ts
+          fi

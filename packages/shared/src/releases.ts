@@ -138,8 +138,9 @@ export const RELEASES: readonly Release[] = [
   // "How to pay" in one place (easy to find, step 6, 24 Dec 2026; waits the owner's yes).
   { id: 'pay_text', liveOn: '2026-12-24' },
   // One Import page for every sheet (owner, 24 Dec 2026): every Import button opens it; the old
-  // import pages stay.
-  { id: 'magic_import', liveOn: '2026-12-24' },
+  // import pages stay. For every studio at once (gated false, 27 Dec 2026): studios couldn't find
+  // it while they waited for the 1st.
+  { id: 'magic_import', liveOn: '2026-12-24', gated: false },
   // "Your receipts" for studios on Takbull: receipt note and email texts, logo steps (owner, 24 Dec
   // 2026). Nothing studios rely on changes: Takbull settings change only when the studio presses Save.
   // Waits for the first real Save on HQ: saving to Takbull with a studio's own keys isn't proven yet.
@@ -148,6 +149,12 @@ export const RELEASES: readonly Release[] = [
   // (owner, 21-26 Dec 2026). Listed for every studio at once (gated false): existing studios only
   // learn that new studios can join (wording OK'd by the owner 26 Dec 2026). Set liveOn to the release day.
   { id: 'open_to_new_studios', liveOn: '2026-12-27', gated: false },
+  // Paste a message (owner, 23 Dec 2026, yes 27 Dec): the AI fills in Add a student, a new
+  // client in Enrol and New project from a pasted WhatsApp message or email. Nothing studios rely
+  // on changes: it is a new button, and Save works as before. Waits to be tried with the real AI
+  // on dev (Hebrew and English, short and messy messages) before studios get it. Dev website
+  // only, not HQ, until then: PASTE_MESSAGE_ON_LIVE in messageReading.ts.
+  { id: 'paste_message', liveOn: '2026-12-27', awaitingProof: true },
   // Open receipt + Receipts for your accountant (month or year download). Waits for the first
   // Takbull copy to land on its payment on HQ.
   { id: 'receipts_for_accountant', liveOn: '2026-12-27', awaitingProof: true },
@@ -173,6 +180,12 @@ export const RELEASES: readonly Release[] = [
   // doesn't know are kept under the studio's own names and shown on the client's page. Nothing
   // studios rely on changes: "Leave out" still leaves a column out.
   { id: 'own_columns', liveOn: '2026-12-27' },
+  // Answers by email when Ask OpalSwift couldn't answer a studio's question; the owner reads
+  // each one and presses Send (owner, 27 Dec 2026). For every studio at once: it's an answer to them.
+  { id: 'help_answer_emails', liveOn: '2026-12-28', gated: false },
+  // Undo a client import, and "Separate them again" for a sheet row that joined a client the
+  // studio had (owner, 24 Dec 2026, Magic import plan). Nothing studios rely on changes.
+  { id: 'client_import_undo', liveOn: '2026-12-27' },
 ];
 
 /** OpalSwift's own studio always gets new features early (owner, 16 Dec 2026). */

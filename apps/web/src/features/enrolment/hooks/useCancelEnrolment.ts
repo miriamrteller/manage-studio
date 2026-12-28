@@ -5,6 +5,7 @@ import type { CancelEnrolmentInputSchema } from '@shared/schemas';
 import type { z } from 'zod';
 
 import { queryKeys } from '@/lib/queryKeys';
+import { refreshClientLists } from '@/lib/clientLists';
 interface UseCancelEnrolmentOptions {
   personId: string;
   onSuccess?: () => void;
@@ -29,7 +30,7 @@ export function useCancelEnrolment({ personId, onSuccess, active = false }: UseC
       await Promise.all([
         queryClient.invalidateQueries({ queryKey: queryKeys.studentDetailEnrolments(tenantId, personId) }),
         queryClient.invalidateQueries({ queryKey: queryKeys.studentsListEnrolments(tenantId) }),
-        queryClient.invalidateQueries({ queryKey: queryKeys.students(tenantId) }),
+        refreshClientLists(queryClient),
         queryClient.invalidateQueries({ queryKey: queryKeys.allEnrolledPersonIds(tenantId) }),
         queryClient.invalidateQueries({ queryKey: queryKeys.enrolledPersonIds(tenantId) }),
         queryClient.invalidateQueries({ queryKey: queryKeys.enrolments(tenantId) }),

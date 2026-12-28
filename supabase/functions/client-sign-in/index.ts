@@ -22,6 +22,7 @@
 import { handleOptions, jsonResponse } from "../_shared/edge-runtime/cors.ts";
 import { createServiceClient } from "../_shared/edge-runtime/supabase.ts";
 import { withMonitoring } from "../_shared/monitoring.ts";
+import { separateStudioLoginsOnServer } from "../_shared/email-dist/studioLogin.js";
 import {
   cleanSignInToken,
   clientHasBooking,
@@ -29,12 +30,15 @@ import {
   ensureClientLogin,
   normaliseEmail,
   openClientSignInLink,
+  prepareAuthEmail,
 } from "../_shared/client-login.ts";
 import {
   callerIp,
   parseSignInCodeRequest,
+  safeRedirect,
   sendSignInCodeWithoutCheck,
 } from "../_shared/sign-in-code-without-check.ts";
+import { sendOwnStudioLinks } from "../_shared/own-studio-link.ts";
 
 Deno.serve(withMonitoring("client-sign-in", async (req) => {
   const options = handleOptions(req);
@@ -54,26 +58,54 @@ Deno.serve(withMonitoring("client-sign-in", async (req) => {
   if (body?.action === "prepare") {
     const subdomain = typeof body.subdomain === "string" ? body.subdomain.trim().toLowerCase() : "";
     const email = normaliseEmail(body.email);
+    let authEmail: string | null = null;
     if (subdomain && email.includes("@") && email.length <= 320) {
       try {
         const { data: tenant } = await service
           .from("tenants")
-          .select("id")
+          .select("id, separate_logins")
           .eq("subdomain", subdomain)
           .maybeSingle();
         const tenantId = (tenant?.id as string | null) ?? null;
+        // make_login: false (password, forgot password): the studio's rule only.
         if (
           tenantId &&
+          body.make_login !== false &&
           (await clientHasBooking(service, { tenantId, email }) ||
             await clientWasImported(service, { tenantId, email }))
         ) {
           await ensureClientLogin(service, { tenantId, email });
         }
+        authEmail = await prepareAuthEmail(
+          separateStudioLoginsOnServer(Deno.env.get("SUPABASE_URL")),
+          tenantId ? { id: tenantId, separateLogins: tenant?.separate_logins === true } : null,
+          email,
+        );
       } catch (err) {
         console.error("[client-sign-in] prepare failed:", err instanceof Error ? err.message : err);
       }
     }
-    // The same answer whoever asks: this never tells anyone whether an email is a client.
+    // authEmail (prepareAuthEmail): the Auth email this studio's sign-in uses. It
+    // depends only on the studio, so the answer is the same whether or not the email is a client.
+    return jsonResponse({ ok: true, ...(authEmail ? { authEmail } : {}) });
+  }
+
+  // app.<root> (separate logins): each studio-key login of this email gets an email that opens
+  // its own studio. Always the same answer, so the page never shows whether the email is known.
+  if (body?.action === "own_studio_link") {
+    const email = normaliseEmail(body.email);
+    const redirectTo = safeRedirect(body.redirect_to);
+    if (email.includes("@") && email.length <= 320 && redirectTo) {
+      // Answered at once; the look-up and any email happen afterwards, so the answer and its
+      // timing are the same for every email.
+      // deno-lint-ignore no-explicit-any
+      const work = sendOwnStudioLinks(service as any, email, redirectTo, callerIp(req)).catch((err) =>
+        console.error("[client-sign-in] own_studio_link failed:", err instanceof Error ? err.message : err)
+      );
+      const runtime = (globalThis as { EdgeRuntime?: { waitUntil?: (p: Promise<unknown>) => void } }).EdgeRuntime;
+      if (runtime?.waitUntil) runtime.waitUntil(work);
+      else await work;
+    }
     return jsonResponse({ ok: true });
   }
 
