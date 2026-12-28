@@ -69,7 +69,9 @@ export function JobPaymentRequestRow({
             </p>
           )}
           <p className="text-sm text-muted-foreground">
-            {t('pages.jobs.payments.dueOn', { date: formatDueDate(request.due_date, language) })}
+            {request.due_date
+              ? t('pages.jobs.payments.dueOn', { date: formatDueDate(request.due_date, language) })
+              : t('pages.jobs.payments.noDueDate')}
             {request.max_installments > 1 && ` · ${t('pages.jobs.payments.installments', { count: request.max_installments })}`}
             {request.paid_at && ` · ${t('pages.jobs.payments.paidOn', { date: formatDueDate(request.paid_at, language) })}`}
           </p>

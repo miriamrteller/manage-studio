@@ -1995,6 +1995,7 @@
         "deposit": "Deposit",
         "balance": "Balance",
         "dueOn": "Due {{date}}",
+        "noDueDate": "No due date",
         "paidOn": "Paid {{date}}",
         "installments": "Up to {{count}} installments",
         "sendLink": "Send pay link",

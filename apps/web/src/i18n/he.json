@@ -2015,6 +2015,7 @@
         "deposit": "מקדמה",
         "balance": "יתרה",
         "dueOn": "לתשלום עד {{date}}",
+        "noDueDate": "ללא מועד תשלום",
         "paidOn": "שולם {{date}}",
         "installments": "עד {{count}} תשלומים",
         "sendLink": "שליחת קישור לתשלום",
