@@ -2,7 +2,7 @@
  * provision-studio, action "self_serve": who may create their own studio.
  * Run: cd supabase/functions && deno test --allow-env provision-studio/self-serve.test.ts
  */
-import { assertEquals } from "https://deno.land/std@0.224.0/assert/mod.ts";
+import { assert, assertEquals } from "https://deno.land/std@0.224.0/assert/mod.ts";
 import {
   parsePrivateEmails,
   SelfServeStudioSchema,
@@ -37,6 +37,7 @@ function deps(overrides: Partial<SelfServeDeps> = {}): SelfServeDeps & { calls: 
       trials.push(trial.endsAt, trial.bookingsCloseAt);
       return Promise.resolve("t-new");
     },
+    addTrialLead: () => Promise.resolve(),
     ...overrides,
   };
 }
@@ -241,4 +242,15 @@ Deno.test("a private offer code: used for the new studio, from the link or the a
   assertEquals(failed.ok && failed.offerApplied, false);
   const none = await selfServeStudio(deps({ claimOffer }), confirmed, input);
   assertEquals(none.ok && none.offerApplied, undefined);
+});
+
+// Bug self-serve-signup-hq-lead (28 Dec 2026): the live self-serve deps never passed addTrialLead,
+// and the optional field let that compile, so every sign-up skipped HQ Leads without an error.
+// The field is now required; this checks the live wiring itself, which the unit tests can't call.
+Deno.test("self-serve-signup-hq-lead: the live sign-up passes addTrialLead", async () => {
+  const src = await Deno.readTextFile(new URL("./index.ts", import.meta.url));
+  const start = src.indexOf("function selfServeDeps(");
+  const body = src.slice(start, src.indexOf("\nDeno.serve(", start));
+  assert(start >= 0, "selfServeDeps not found");
+  assert(/addTrialLead:\s*\(lead\)\s*=>\s*addTrialLead\(service,\s*lead\)/.test(body), "selfServeDeps must pass addTrialLead");
 });

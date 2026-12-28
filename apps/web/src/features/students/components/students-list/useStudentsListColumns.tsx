@@ -162,7 +162,7 @@ export function useStudentsListColumns({
               )}
               {/* Phones: the email column is hidden, so show the email under the name. */}
               {email && (
-                <span className={`block text-xs text-gray-500 sm:hidden ${calmer ? 'max-w-[12rem] truncate' : 'break-all'}`} dir="ltr" title={email}>
+                <span className="block max-w-[12rem] truncate text-xs text-gray-500 sm:hidden" dir="ltr" title={email}>
                   {email}
                 </span>
               )}
@@ -180,7 +180,7 @@ export function useStudentsListColumns({
             row.original.account_id ? familyMap.get(row.original.account_id) : undefined,
           );
           return email ? (
-            <span className={calmer ? 'block max-w-[16rem] truncate' : 'break-all'} dir="ltr" title={email}>{email}</span>
+            <span className="block max-w-[16rem] truncate" dir="ltr" title={email}>{email}</span>
           ) : (
             <span className="text-gray-400 text-xs">—</span>
           );

@@ -318,10 +318,13 @@ export interface SelfServeDeps {
   applyProfile?(tenantId: string, profile: BusinessProfileInput): Promise<void>;
   /** Stores the business address / phone in the legal profile (best effort). */
   applyContact?(tenantId: string, contact: BusinessContactInput): Promise<void>;
-  /** Adds the new trial studio as a lead in HQ (best effort; platform-hq-leads.ts). */
-  addTrialLead?(lead: TrialLeadInput): Promise<void>;
   /** Uses a private offer code for the new studio; true when it gets the offer. */
   claimOffer?(tenantId: string, code: string): Promise<boolean>;
+  /**
+   * Adds the new trial studio as a lead in HQ (platform-hq-leads.ts). Required, so a caller that
+   * forgets it fails the type check instead of skipping the lead silently (self-serve-signup-hq-lead).
+   */
+  addTrialLead(lead: TrialLeadInput): Promise<void>;
   /** TRIAL_LEADS_IN_HQ; tests set it. */
   trialLeadsOn?: boolean;
 }
@@ -389,7 +392,7 @@ export async function selfServeStudio(
     await applyProfileBestEffort(deps, tenantId, input.profile);
     await applyContactBestEffort(deps, tenantId, input.contact);
     // Trial studios show as HQ leads: hidden until TRIAL_LEADS_IN_HQ, except the private test list.
-    if (deps.addTrialLead && ((deps.trialLeadsOn ?? TRIAL_LEADS_IN_HQ) || isPrivateSignup(deps.privateEmails, user))) {
+    if (((deps.trialLeadsOn ?? TRIAL_LEADS_IN_HQ) || isPrivateSignup(deps.privateEmails, user))) {
       await deps.addTrialLead({
         studioTenantId: tenantId,
         studioName: input.name,

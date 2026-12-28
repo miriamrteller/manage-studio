@@ -181,6 +181,7 @@ function selfServeDeps(service: ServiceClient, req: Request): SelfServeDeps {
       if (error) throw new Error(error.message);
       return data === "ok";
     },
+    addTrialLead: (lead) => addTrialLead(service, lead),
     async createStudio(userId, input, trial) {
       const { data, error } = await service.rpc("create_self_serve_studio", {
         p_user_id: userId,
