@@ -151,9 +151,10 @@ describe('balance reminder scheduling', () => {
   });
 
   it(`sends one overdue reminder ${OVERDUE_GRACE_DAYS} days after the due date, never the next morning`, () => {
-    expect(decideReminder({ ...base, due_date: '2026-11-10' }, '2026-11-11')).toBeNull();
-    expect(decideReminder({ ...base, due_date: '2026-11-10' }, '2026-11-12')).toBeNull();
-    expect(decideReminder({ ...base, due_date: '2026-11-10' }, '2026-11-13')).toBe('overdue');
+    const reminded = { ...base, due_date: '2026-11-10', due_reminder_sent_at: 'x' };
+    expect(decideReminder(reminded, '2026-11-11')).toBeNull();
+    expect(decideReminder(reminded, '2026-11-12')).toBeNull();
+    expect(decideReminder(reminded, '2026-11-13')).toBe('overdue');
     expect(decideReminder({ ...base, due_date: '2026-11-10', overdue_reminder_sent_at: 'x' }, '2026-11-20')).toBeNull();
   });
 
