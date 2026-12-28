@@ -44,6 +44,22 @@ BEGIN
   RAISE NOTICE 'ok  a moved booking moves its balance to the new day';
 END $$;
 
+-- 2b. A due date the studio set by hand stays when the booking moves (28 Dec 2026).
+DO $$
+DECLARE v_due DATE;
+BEGIN
+  UPDATE job_payment_requests SET due_date = '2027-04-01'
+   WHERE engagement_id = 'f0000000-0000-4000-8000-00000000000c' AND created_by IS NULL;
+  UPDATE engagements SET booked_starts_at = '2027-05-20 08:00+00', booked_ends_at = '2027-05-20 10:00+00'
+   WHERE id = 'f0000000-0000-4000-8000-00000000000c';
+  SELECT due_date INTO v_due FROM job_payment_requests
+   WHERE engagement_id = 'f0000000-0000-4000-8000-00000000000c' AND created_by IS NULL;
+  IF v_due <> DATE '2027-04-01' THEN
+    RAISE EXCEPTION 'FAIL a due date set by hand was overwritten: %', v_due;
+  END IF;
+  RAISE NOTICE 'ok  a due date set by hand stays when the booking moves';
+END $$;
+
 -- 3. A project keeps its quote's deposit and balance when its date moves or it is cancelled.
 DO $$
 DECLARE v_due DATE;
