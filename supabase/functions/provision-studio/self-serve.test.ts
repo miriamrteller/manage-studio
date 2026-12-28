@@ -38,6 +38,7 @@ function deps(overrides: Partial<SelfServeDeps> = {}): SelfServeDeps & { calls: 
       return Promise.resolve("t-new");
     },
     addTrialLead: () => Promise.resolve(),
+    claimOffer: () => Promise.resolve(false),
     ...overrides,
   };
 }

@@ -318,8 +318,8 @@ export interface SelfServeDeps {
   applyProfile?(tenantId: string, profile: BusinessProfileInput): Promise<void>;
   /** Stores the business address / phone in the legal profile (best effort). */
   applyContact?(tenantId: string, contact: BusinessContactInput): Promise<void>;
-  /** Uses a private offer code for the new studio; true when it gets the offer. */
-  claimOffer?(tenantId: string, code: string): Promise<boolean>;
+  /** Uses a private offer code for the new studio; true when it gets the offer. Required, like addTrialLead. */
+  claimOffer(tenantId: string, code: string): Promise<boolean>;
   /**
    * Adds the new trial studio as a lead in HQ (platform-hq-leads.ts). Required, so a caller that
    * forgets it fails the type check instead of skipping the lead silently (self-serve-signup-hq-lead).
@@ -404,7 +404,7 @@ export async function selfServeStudio(
     }
     // The link's code, else the one kept on the account (the email link opened on another device).
     const code = parsePrivateCode(input.offerCode) ?? parsePrivateCode(user.user_metadata?.[PRIVATE_OFFER_METADATA_KEY]);
-    if (!code || !deps.claimOffer) return { ok: true, tenantId, subdomain: input.subdomain };
+    if (!code) return { ok: true, tenantId, subdomain: input.subdomain };
     // Never blocks the sign-up: the studio can still enter its code on its plan page.
     const offerApplied = await deps.claimOffer(tenantId, code).catch((err) => {
       console.error("private offer code not used", tenantId, err);
