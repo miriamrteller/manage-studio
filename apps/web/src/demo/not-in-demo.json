@@ -31,16 +31,13 @@
       "save_tenant_payment_credentials",
       "save_tenant_smugmug_credentials",
       "save_tenant_takbull_credentials",
-      "set_business_profile",
       "set_card_payments_state",
-      "set_feature_optout",
       "set_my_plan_cancelled",
       "set_my_plan_interval",
       "set_platform_charging",
       "set_platform_child_package",
       "set_tenant_assistant_studio_data",
       "set_tenant_early_features",
-      "studio_feature_states",
       "tenant_smugmug_status"
     ],
     "to_add": [
