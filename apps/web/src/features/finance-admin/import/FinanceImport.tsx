@@ -1,7 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { importPath } from '@/lib/importPath';
-import { useIsReleased } from '@/features/whats-new/useEarlyFeatures';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { formatCurrency } from '@shared/format';
@@ -20,7 +18,6 @@ import {
   guessSheetKind,
   hasAmbiguousDates,
   headerNames,
-  looksLikeClientList,
   normalise,
   rowFingerprint,
   type CategoryChoice,
@@ -34,13 +31,9 @@ import { FinanceImportService, type ImportResult } from './financeImportService'
 import { ImportedReceipts } from './ImportedReceipts';
 import { StillToDo } from './StillToDo';
 import { CheckMatches } from './CheckMatches';
-import { handToClientImport } from '@/features/students/import/clientImportHandoff';
 import { friendlyError } from '@/lib/userError';
 import { startUpload, type UploadAttempt } from '@/lib/uploadLog';
-import { SavedSheetsList } from '@/features/saved-sheets/SavedSheetsList';
-import { SavedSheetUploadNote } from '@/features/saved-sheets/SavedSheetUploadNote';
 import { applySavedMapping, mappingOf, useImportSheet } from '@/features/saved-sheets/useImportSheet';
-import type { SavedSheet } from '@/features/saved-sheets/savedSheetsService';
 import { studioDate } from '@shared/studioTime';
 import { currencyOf } from '@shared/currency';
 
@@ -55,16 +48,13 @@ interface LoadedFile {
 }
 
 /**
- * Import a studio's own income and expenses spreadsheet (CSV or Excel). On its own page it does
- * everything; the Import page shows one tab at a time ('tab') and the lists below once ('extras').
+ * A studio's own income and expenses spreadsheet (CSV or Excel), as part of the Import page: one
+ * tab of a file at a time ('tab'), and the lists under the import once ('extras').
  */
-export function FinanceImport({ part = { mode: 'page' } }: { part?: ImportPart } = {}) {
-  const page = part.mode === 'page';
-  const onePage = useIsReleased()('magic_import');
+export function FinanceImport({ part }: { part: ImportPart }) {
   const { t, i18n } = useTranslation();
   const tenant = useTenant();
   const queryClient = useQueryClient();
-  const navigate = useNavigate();
   const currency = currencyOf(tenant?.currency);
   const lang = expenseLanguage(i18n.language);
 
@@ -116,14 +106,13 @@ export function FinanceImport({ part = { mode: 'page' } }: { part?: ImportPart }
   // Upload log: one record per sheet chosen (never shown, never blocks).
   const attemptRef = useRef<UploadAttempt | null>(null);
 
-  const handleFile = async (file: File | undefined, tabName?: string, saved?: SavedSheet) => {
+  const openTab = async ({ file, tabName, keptSheet, saved }: Extract<ImportPart, { mode: 'tab' }>) => {
     setReadError(null);
     setResult(null);
-    if (!file) return;
     const attempt = startUpload('money_sheet', file);
     attemptRef.current = attempt;
-    // Kept before it is read, so a sheet that can't be read yet is kept too.
-    importSheet.fileChosen(file, attempt, saved);
+    // The Import page kept a copy before reading the file; this tab records on that one.
+    importSheet.openKept(keptSheet, attempt, saved);
     try {
       const sheets = (await readSpreadsheet(file)).filter((s) => s.rows.some((r) => r.some((c) => cellText(c) !== '')));
       if (sheets.length === 0) {
@@ -146,7 +135,7 @@ export function FinanceImport({ part = { mode: 'page' } }: { part?: ImportPart }
 
   // The Import page hands over its file and the tab to show.
   useEffect(() => {
-    if (part.mode === 'tab') void handleFile(part.file, part.tabName);
+    if (part.mode === 'tab') void openTab(part);
     // eslint-disable-next-line react-hooks/exhaustive-deps -- once, on arrival
   }, []);
 
@@ -286,6 +275,7 @@ export function FinanceImport({ part = { mode: 'page' } }: { part?: ImportPart }
     void queryClient.invalidateQueries({ queryKey: queryKeys.importedIncome(tenant?.id) });
     void queryClient.invalidateQueries({ queryKey: queryKeys.importWaitingRows(tenant?.id) });
     void queryClient.invalidateQueries({ queryKey: queryKeys.importMatches() });
+    void queryClient.invalidateQueries({ queryKey: queryKeys.setupGuideFacts() });
   }
 
   const setField = (index: number, field: FieldKey) => {
@@ -304,78 +294,6 @@ export function FinanceImport({ part = { mode: 'page' } }: { part?: ImportPart }
 
   return (
     <div className="space-y-8">
-      {page && (
-      <>
-      <section className="space-y-2">
-        <h1 className="text-3xl font-bold">{t('finance.import.title')}</h1>
-        <p className="text-gray-600">{t('finance.import.intro')}</p>
-        <p className="text-sm text-gray-600">{t('finance.import.google_sheets_hint')}</p>
-        {onePage && (
-          <p className="text-sm">
-            <Link to={importPath('money', true)} className="font-medium text-primary underline">
-              {t('import_page.use_one_page')}
-            </Link>
-          </p>
-        )}
-      </section>
-
-      <div className="space-y-2 rounded border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900" role="note">
-        <p>{t('finance.import.notice_history')}</p>
-        <p>{t('finance.import.notice_permission')}</p>
-      </div>
-
-      <section className="space-y-3">
-        <label className="block text-sm">
-          <span className="mb-1 block font-medium">{t('finance.import.choose_file')}</span>
-          <input
-            type="file"
-            accept=".csv,.xlsx,.tsv,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
-            onChange={(e) => void handleFile(e.target.files?.[0])}
-          />
-        </label>
-        <SavedSheetUploadNote />
-        <SavedSheetsList kinds={['money', 'mixed']} onImportAgain={(file, saved) => void handleFile(file, undefined, saved)} />
-        {readError && (
-          <div className="alert-error" role="alert">
-            {readError}
-          </div>
-        )}
-        {loaded && looksLikeClientList(columns) && (
-          <div className="space-y-2 rounded border border-border bg-muted/40 p-3 text-sm" role="note">
-            <p>{t('finance.import.looks_like_clients')}</p>
-            <Button
-              type="button"
-              variant="primary"
-              size="sm"
-              onClick={() => {
-                handToClientImport(loaded.file);
-                navigate(importPath('clients'));
-              }}
-            >
-              {t('finance.import.import_as_clients')}
-            </Button>
-          </div>
-        )}
-        {loaded && loaded.sheets.length > 1 && (
-          <label className="block text-sm">
-            <span className="mb-1 block font-medium">{t('finance.import.choose_sheet')}</span>
-            <select
-              className="rounded border px-3 py-2"
-              value={sheetIndex}
-              onChange={(e) => chooseSheet(loaded, Number(e.target.value))}
-            >
-              {loaded.sheets.map((s, i) => (
-                <option key={s.name + i} value={i}>
-                  {s.name}
-                </option>
-              ))}
-            </select>
-            <span className="mt-1 block text-gray-600">{t('finance.import.sheet_hint')}</span>
-          </label>
-        )}
-      </section>
-      </>
-      )}
       {part.mode === 'tab' && readError && (
         <div className="alert-error" role="alert">
           {readError}
@@ -617,7 +535,7 @@ export function FinanceImport({ part = { mode: 'page' } }: { part?: ImportPart }
       <ImportedReceipts />
 
       <section className="space-y-3">
-        <h2 className="text-xl font-semibold">{page ? t('finance.import.history_title') : t('import_page.history_money')}</h2>
+        <h2 className="text-xl font-semibold">{t('import_page.history_money')}</h2>
         {undoMutation.error && (
           <div className="alert-error" role="alert">
             {friendlyError(undoMutation.error, t)}

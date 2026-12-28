@@ -33,7 +33,7 @@ export const HELP_TOPICS: readonly HelpTopic[] = [
   { id: 'photo_prices', verticals: ['photographer'], path: '/admin/shop/photos' },
   { id: 'photo_orders', verticals: ['photographer'], path: '/admin/shop/photos' },
   { id: 'client_view', verticals: ['photographer'], path: '/admin/shop/photos' },
-  { id: 'import_clients', verticals: ['photographer'], path: '/admin/people/import' },
+  { id: 'import_clients', verticals: ['photographer'], path: '/admin/import' },
   { id: 'automatic_emails', verticals: ['photographer'], path: '/admin/projects/quotes' },
   { id: 'client_notifications', verticals: ['photographer'], path: '/admin/people/notifications' },
   // Dance studios (classes, seasons, parents enrolling children).
@@ -52,6 +52,7 @@ export const HELP_TOPICS: readonly HelpTopic[] = [
   { id: 'class_emails', verticals: ['dance-studio'], path: '/admin/people/notifications' },
   { id: 'notifications', verticals: ['dance-studio'], path: '/admin/people/notifications' },
   { id: 'email_words', verticals: ['dance-studio'], path: '/admin/people' },
+  { id: 'import_sheets', verticals: ['dance-studio'], path: '/admin/import' },
   // Every kind of business.
   { id: 'business_details', verticals: ['photographer', 'dance-studio'], path: '/admin/settings' },
   { id: 'ai_assistant_link', verticals: ['photographer', 'dance-studio'], path: '/admin/finance' },

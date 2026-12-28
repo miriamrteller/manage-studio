@@ -2,11 +2,10 @@ import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { useVisibleNav } from '@/components/Navigation/useVisibleNav';
-import { IMPORT_PAGE_PATH } from '@/lib/importPath';
 import { navHintKey, SETTINGS_GROUPS, SETTINGS_PATH, settingsTabPath } from '@/components/Navigation/navigationConfig';
 
 /**
- * "All settings" (owner, 26 Dec 2026): where Settings opens. Every Settings tab in four groups,
+ * "All settings" (owner, 26 Dec 2026): where Settings opens. Every Settings tab in groups,
  * each with its one line, so a studio finds a setting by what it is for. Built from the same menu
  * config as the tabs, so the two always match: a tab this studio doesn't have isn't listed.
  */
@@ -52,21 +51,6 @@ export function SettingsOverview() {
                   </li>
                 );
               })}
-              {group.id === 'business' && (
-                // One more way in to the Import page; its home is Clients and Finance (owner, 27 Dec 2026).
-                <li className="border-t border-border first:border-t-0">
-                  <Link
-                    to={IMPORT_PAGE_PATH}
-                    className="flex items-center gap-3 px-4 py-3 hover:bg-muted focus-visible:outline-2 outline-offset-[-2px]"
-                  >
-                    <span className="min-w-0 flex-1">
-                      <span className="block font-medium text-foreground">{t('import_page.nav_title')}</span>
-                      <span className="block text-sm text-muted-foreground">{t('nav.hint.import_page')}</span>
-                    </span>
-                    <Arrow size={18} aria-hidden className="shrink-0 text-muted-foreground" />
-                  </Link>
-                </li>
-              )}
             </ul>
           </section>
         );

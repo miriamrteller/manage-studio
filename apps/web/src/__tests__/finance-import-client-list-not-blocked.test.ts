@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { guessColumns, looksLikeClientList } from '@/features/finance-admin/import/importRows';
-import { handToClientImport, takeClientImportFile } from '@/features/students/import/clientImportHandoff';
+import { sortTabs } from '@/features/import/sortTabs';
 
 // Bug (24 Dec 2026): a client list (names and emails) uploaded on Finance > Import stopped at
 // "no date" on every row, with nothing the studio could do. It now goes on to the client import.
@@ -14,10 +14,9 @@ describe('a client list on the money import is never a dead end', () => {
     expect(looksLikeClientList(guessColumns(['Name', 'Amount']))).toBe(false);
     expect(looksLikeClientList(guessColumns(['Notes']))).toBe(false);
   });
-  it('hands the same file to the client import once', () => {
-    const file = new File(['Name,Email\n'], 'clients.csv', { type: 'text/csv' });
-    handToClientImport(file);
-    expect(takeClientImportFile()).toBe(file);
-    expect(takeClientImportFile()).toBeNull();
+  // One Import page since 28 Dec 2026: the list goes to the client import by itself.
+  it('goes to the client import, wherever the studio opened Import from', () => {
+    const list = { name: 'Sheet1', rows: [['Name', 'Email'], ['Client A', 'a@example.test']] };
+    expect(sortTabs([list])).toEqual([{ name: 'Sheet1', rows: 1, kind: 'clients' }]);
   });
 });

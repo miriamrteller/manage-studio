@@ -12,17 +12,17 @@ import he from '@/i18n/he.json';
 const job = (job_status: string) => ({ job_status }) as unknown as JobRow;
 
 describe('Import buttons', () => {
-  it('clients and past projects open the client import, money the finance import, each with its kind', () => {
-    expect(importPath('clients')).toBe('/admin/people/import?kind=clients');
-    expect(importPath('projects')).toBe('/admin/people/import?kind=projects');
-    expect(importPath('money')).toBe('/admin/finance/import?kind=money');
+  it('open the Import page, each with its kind', () => {
+    expect(importPath('clients')).toBe('/admin/import?kind=clients');
+    expect(importPath('projects')).toBe('/admin/import?kind=projects');
+    expect(importPath('money')).toBe('/admin/import?kind=money');
   });
 
   it('have one name in both languages', () => {
     expect(en.import_button.label).toBe('Import');
     expect(he.import_button.label).toBe('ייבוא');
-    expect(en.finance.import.nav_title).toBe(en.import_button.label);
-    expect(he.finance.import.nav_title).toBe(he.import_button.label);
+    expect(en.import_page.nav_title.startsWith(en.import_button.label)).toBe(true);
+    expect(he.import_page.nav_title.startsWith(he.import_button.label)).toBe(true);
   });
 });
 

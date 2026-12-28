@@ -1,26 +1,19 @@
-import { useCallback } from 'react';
-import { useIsReleased } from '@/features/whats-new/useEarlyFeatures';
-
 /**
- * Every "Import" button opens the import with what it is for already chosen (easy-to-find
- * audit, 24 Dec 2026). Clients and past projects go to the client import and money to the
- * finance import; once the Import page (release `magic_import`) reaches the studio, every
- * button opens that one page instead. The old pages stay and keep working (owner, 24 Dec 2026:
- * never remove a place where something can be done, only add).
+ * The one Import page (owner, 28 Dec 2026: "there are 2 import tabs in finance and no import in
+ * settings"). Every Import button, tab and set-up step opens it, saying where the studio came
+ * from, so the menu keeps that place lit: `?kind=` from Clients, Shoots and Finance, `?from=` from
+ * Settings and the set-up checklist. The older client and money import pages forward here.
  */
 export type ImportKind = 'clients' | 'projects' | 'money';
 
-/** The Import page: its own place, a tab of Clients and of Finance (owner, 27 Dec 2026). */
 export const IMPORT_PAGE_PATH = '/admin/import';
 
-export function importPath(kind: ImportKind, onePage = false): string {
-  const page = onePage ? IMPORT_PAGE_PATH : kind === 'money' ? '/admin/finance/import' : '/admin/people/import';
-  return `${page}?kind=${kind}`;
-}
+/** Settings › Your data › Import sheets. */
+export const IMPORT_FROM_SETTINGS_PATH = `${IMPORT_PAGE_PATH}?from=settings`;
 
-/** importPath for this studio: the Import page once it has reached them. */
-export function useImportPath(): (kind: ImportKind) => string {
-  const released = useIsReleased();
-  const onePage = released('magic_import');
-  return useCallback((kind: ImportKind) => importPath(kind, onePage), [onePage]);
+/** The set-up checklist's "Bring in your clients and payments": the page then leads back to it. */
+export const IMPORT_FROM_SETUP_PATH = `${IMPORT_PAGE_PATH}?from=setup`;
+
+export function importPath(kind: ImportKind): string {
+  return `${IMPORT_PAGE_PATH}?kind=${kind}`;
 }
