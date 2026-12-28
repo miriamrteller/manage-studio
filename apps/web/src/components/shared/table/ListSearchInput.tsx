@@ -48,7 +48,7 @@ export function ListSearchInput({
         placeholder={label}
         value={localValue}
         onChange={handleChange}
-        disabled={isSearching}
+        aria-busy={isSearching}
         className="form-input flex-1"
         aria-label={label}
       />
@@ -58,7 +58,6 @@ export function ListSearchInput({
           variant="ghost"
           size="sm"
           onClick={handleClear}
-          disabled={isSearching}
           aria-label={t('common.clear')}
           className="text-gray-500"
           title={t('common.clear')}
