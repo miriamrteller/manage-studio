@@ -90,6 +90,7 @@ owner found by hand; they never leave the list.
 | W4 | Owner, any studio | Switch the app to Hebrew, then back to English. | Every screen follows; nothing stays in the other language. |
 | W5 | Owner, any studio | Let clients pay by Bit. | Bit offered on the next payment link. |
 | W6 | Owner, any studio | Ask the app a question ("did Test Cohen pay?"). | Answer is right and comes from the studio's own data. |
+| W7 | Visitor, website example studio (each field in turn), local demo build | Look around the example studio: open every menu area and every Settings tab. | No page says something couldn't be loaded or shows an error; anything a visitor can't try says so kindly. Seen: Extra features, 28 Dec 2026 (#1150) |
 
 ## Saturday
 

@@ -278,7 +278,7 @@ export function GetLeadsPanel({
           </div>
           <p className="text-sm text-muted-foreground">{t('pages.crm.get_leads.email_hint')}</p>
           <div className="flex flex-wrap items-center gap-2">
-            <code className="text-sm bg-muted border rounded px-2 py-1 break-all" dir="ltr">
+            <code className="text-sm bg-muted border rounded px-2 py-1 break-words" dir="ltr">
               {leadEmail}
             </code>
             <Button variant="outline" size="sm" onClick={() => copy(leadEmail, t('pages.crm.get_leads.email_title'))}>
