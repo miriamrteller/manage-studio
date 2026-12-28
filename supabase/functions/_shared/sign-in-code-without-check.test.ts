@@ -120,17 +120,23 @@ Deno.test("a client sign-up belongs to the page's studio", async () => {
 Deno.test("separate logins: only this studio's own key for this email is used", async () => {
   const own = await studioLoginKey(STUDIO, request.email);
   const other = await studioLoginKey("22222222-2222-2222-2222-222222222222", request.email);
-  assertEquals(await authEmailToUse({ ...request, authEmail: own }, STUDIO, true), own);
-  assertEquals(await authEmailToUse({ ...request, authEmail: other }, STUDIO, true), request.email);
-  assertEquals(await authEmailToUse({ ...request, authEmail: own }, null, true), request.email);
+  const on = { serverOn: true, signupOn: true };
+  assertEquals(await authEmailToUse({ ...request, authEmail: own }, STUDIO, on), own);
+  assertEquals(await authEmailToUse({ ...request, authEmail: other }, STUDIO, on), request.email);
+  assertEquals(await authEmailToUse({ ...request, authEmail: own }, null, on), request.email);
   const signup = await signupLoginKey(request.email);
-  assertEquals(await authEmailToUse({ ...request, kind: "studio", authEmail: signup }, null, true), signup);
-  assertEquals(await authEmailToUse({ ...request, kind: "studio", authEmail: own }, null, true), request.email);
+  assertEquals(await authEmailToUse({ ...request, kind: "studio", authEmail: signup }, null, on), signup);
+  assertEquals(await authEmailToUse({ ...request, kind: "studio", authEmail: own }, null, on), request.email);
 });
 
-Deno.test("separate logins off on this project (live): the plain email, whatever the request says", async () => {
+Deno.test("live: a key only at a studio with separate logins, and the sign-up key only while sign-up uses it", async () => {
   const own = await studioLoginKey(STUDIO, request.email);
-  assertEquals(await authEmailToUse({ ...request, authEmail: own }, STUDIO, false), request.email);
+  const off = { serverOn: false, signupOn: false };
+  // A studio without separate logins (every studio before 28 Dec 2026): the plain email.
+  assertEquals(await authEmailToUse({ ...request, authEmail: own }, STUDIO, off), request.email);
+  // A studio made with separate logins: its own key.
+  assertEquals(await authEmailToUse({ ...request, authEmail: own }, STUDIO, { ...off, studioSeparate: true }), own);
   const signup = await signupLoginKey(request.email);
-  assertEquals(await authEmailToUse({ ...request, kind: "studio", authEmail: signup }, null, false), request.email);
+  assertEquals(await authEmailToUse({ ...request, kind: "studio", authEmail: signup }, null, off), request.email);
+  assertEquals(await authEmailToUse({ ...request, kind: "studio", authEmail: signup }, null, { ...off, signupOn: true }), signup);
 });

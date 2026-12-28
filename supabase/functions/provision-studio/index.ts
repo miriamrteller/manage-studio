@@ -17,7 +17,7 @@ import { tenantBaseUrl } from "../_shared/tenant-url.ts";
 import { seedSignedTemplate, type SeedDeps, type SeedTenant } from "../_shared/signed-template-seed.ts";
 import { addTrialLead } from "../_shared/platform-hq-leads.ts";
 import { SELF_SERVE_SIGNUP_OPEN } from "../_shared/email-dist/platformPlan.js";
-import { separateStudioLoginsOnServer } from "../_shared/email-dist/studioLogin.js";
+import { separateStudioSignupOnServer } from "../_shared/email-dist/studioLogin.js";
 import {
   exactIlikePattern,
   InviteOwnerSchema,
@@ -173,7 +173,7 @@ function selfServeDeps(service: ServiceClient, req: Request): SelfServeDeps {
   const ip = req.headers.get("cf-connecting-ip") ?? req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ?? null;
   return {
     enabled: SELF_SERVE_SIGNUP_OPEN || Deno.env.get("SELF_SERVE_SIGNUP_ENABLED")?.trim() === "true",
-    separateLogins: separateStudioLoginsOnServer(Deno.env.get("SUPABASE_URL")),
+    separateLogins: separateStudioSignupOnServer(Deno.env.get("SUPABASE_URL")),
     privateEmails: parsePrivateEmails(Deno.env.get("SELF_SERVE_PRIVATE_EMAILS")),
     verifyCaptcha: secret ? (token) => verifyTurnstile(secret, token, ip) : null,
     async createStudio(userId, input, trial) {

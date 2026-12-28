@@ -35,10 +35,17 @@ export async function openSignInLink(token: string): Promise<void> {
  * Auth email this studio's sign-in uses for `email` (separate logins per studio), or null when
  * the answer didn't come in time.
  */
-export async function prepareClientLogin(subdomain: string, email: string, timeoutMs = 4000): Promise<string | null> {
+export async function prepareClientLogin(
+  subdomain: string,
+  email: string,
+  { makeLogin = true, timeoutMs = 4000 }: { makeLogin?: boolean; timeoutMs?: number } = {},
+): Promise<string | null> {
+  // make_login: false (password, forgot password) asks only for the studio's rule and never
+  // makes a booked client's login, so those ways change nothing on the server.
+  const body = makeLogin ? { action: 'prepare', subdomain, email } : { action: 'prepare', subdomain, email, make_login: false };
   try {
     const answer = await Promise.race([
-      supabase.functions.invoke('client-sign-in', { body: { action: 'prepare', subdomain, email } }),
+      supabase.functions.invoke('client-sign-in', { body }),
       new Promise<null>((resolve) => setTimeout(() => resolve(null), timeoutMs)),
     ]);
     const authEmail = (answer as { data?: { authEmail?: unknown } } | null)?.data?.authEmail;

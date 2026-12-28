@@ -65,8 +65,10 @@ Deno.serve(withMonitoring("client-sign-in", async (req) => {
           .eq("subdomain", subdomain)
           .maybeSingle();
         const tenantId = (tenant?.id as string | null) ?? null;
+        // make_login: false (password, forgot password): the studio's rule only.
         if (
           tenantId &&
+          body.make_login !== false &&
           (await clientHasBooking(service, { tenantId, email }) ||
             await clientWasImported(service, { tenantId, email }))
         ) {
@@ -81,7 +83,7 @@ Deno.serve(withMonitoring("client-sign-in", async (req) => {
         console.error("[client-sign-in] prepare failed:", err instanceof Error ? err.message : err);
       }
     }
-    // authEmail (dev only, prepareAuthEmail): the Auth email this studio's sign-in uses. It
+    // authEmail (prepareAuthEmail): the Auth email this studio's sign-in uses. It
     // depends only on the studio, so the answer is the same whether or not the email is a client.
     return jsonResponse({ ok: true, ...(authEmail ? { authEmail } : {}) });
   }

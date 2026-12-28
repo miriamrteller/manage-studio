@@ -385,15 +385,17 @@ export async function clientSignInUrlFor(
 
 /**
  * Separate logins per studio: what the login page's "prepare" answers about the Auth email.
- * Live (separate logins off on this project): nothing, exactly as before. Dev: the studio's
- * rule (studioSignInAuthEmail), which depends only on the studio, never on whether the email
- * has a login there or anywhere, so the answer is the same for a client and a stranger.
+ * A studio made with separate logins (dev, and self-serve sign-ups on live since 28 Dec 2026):
+ * its key for this email. Any other studio: nothing on live, exactly as before; the plain
+ * email on dev. The answer depends only on the studio, never on whether the email has a login
+ * there or anywhere, so it is the same for a client and a stranger.
  */
 export async function prepareAuthEmail(
   serverOn: boolean,
   studio: { id: string; separateLogins: boolean } | null,
   email: string,
 ): Promise<string | null> {
-  if (!serverOn || !studio) return null;
+  if (!studio) return null;
+  if (!serverOn && !studio.separateLogins) return null;
   return studioSignInAuthEmail(studio, email);
 }
