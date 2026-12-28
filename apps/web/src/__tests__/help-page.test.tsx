@@ -53,7 +53,7 @@ describe('help guides', () => {
     expect(photographer.length).toBeGreaterThan(0);
     expect(dance.map((x) => x.id)).toContain('new_class');
     const shared = photographer.filter((x) => dance.includes(x));
-    expect(shared.map((x) => x.id)).toEqual(['business_details']);
+    expect(shared.map((x) => x.id)).toEqual(['business_details', 'ai_assistant_link']);
     expect(photographer.length + dance.length - shared.length).toBe(HELP_TOPICS.length);
     expect(helpTopicsFor('generic')).toEqual([]);
     expect(helpTopicsFor(null)).toEqual([]);
