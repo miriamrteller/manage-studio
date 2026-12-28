@@ -45,7 +45,7 @@ export function PersonSearch({
         placeholder={t('pages.people.search_placeholder')}
         value={localValue}
         onChange={handleChange}
-        disabled={isSearching}
+        aria-busy={isSearching}
         className="form-input flex-1"
         aria-label={t('pages.people.search_placeholder')}
       />
@@ -55,7 +55,6 @@ export function PersonSearch({
           variant="ghost"
           size="sm"
           onClick={handleClear}
-          disabled={isSearching}
           aria-label={t('common.clear')}
           className="text-gray-500"
           title={t('common.clear')}
