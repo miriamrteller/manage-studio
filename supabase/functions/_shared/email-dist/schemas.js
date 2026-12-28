@@ -4,6 +4,7 @@ import { ISSUED_DOCUMENT_KINDS } from './documentKind.js';
 import { ENGAGEMENT_STATUSES } from './enrolmentStatuses.js';
 import { DEFAULT_CURRENCY } from './currency.js';
 import { PERSON_STATUSES } from './personStatus.js';
+import { FINANCE_PERIOD_KEYS } from './financePeriods.js';
 /**
  * Zod schemas for type-safe validation
  * Use on all external data: API responses, form inputs, webhooks
@@ -576,13 +577,7 @@ export const PaymentLogRowSchema = z.object({
     offering: PaymentLogOfferingSchema.optional(),
     engagement: PaymentLogEngagementSchema.optional(),
 });
-export const FinancePeriodKeySchema = z.enum([
-    'month_current',
-    'month_previous',
-    'season_active',
-    'year_current',
-    'year_previous',
-]);
+export const FinancePeriodKeySchema = z.enum(FINANCE_PERIOD_KEYS);
 // Notification payload for send-notification Edge Function
 export const NotificationPayloadSchema = z.object({
     tenantId: UUIDSchema,

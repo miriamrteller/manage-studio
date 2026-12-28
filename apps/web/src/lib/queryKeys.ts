@@ -17,6 +17,7 @@ export const queryKeys = {
   askAboutStudio: key('ask-about-studio'),
   askAboutStudioPeople: key('ask-about-studio-people'),
   adminEnrolCheckout: key('admin-enrol-checkout'),
+  agentLinks: key('agent-links'),
   allEnrolledPersonIds: key('all-enrolled-person-ids'),
   appointments: key('appointments'),
   appointmentServices: key('appointmentServices'),

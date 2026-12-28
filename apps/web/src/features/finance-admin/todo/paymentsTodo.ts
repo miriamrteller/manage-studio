@@ -1,8 +1,6 @@
-import { receiptBox } from '@shared/paymentReceipt';
-import type { OwedItem } from '@shared/owed';
 import { supabase } from '@/lib/supabase';
+import { NEEDS_RECEIPT_LIMIT, NEEDS_RECEIPT_PAYMENT_SELECT } from '@shared/paymentsTodo';
 import type { ReceiptPayment } from '@/features/receipts/paymentReceiptService';
-import { rowState, type ImportedIncome } from '../import/importedReceipts';
 
 /**
  * Finance > Payments "To do" (owner, 28 Dec 2026: "not being able to filter those who need
@@ -23,31 +21,13 @@ export function todoTabFrom(value: string | null | undefined): PaymentsTodoTab {
   return value === 'receipts' || value === 'record' ? value : 'all';
 }
 
-/** The most payments looked at for "Needs a receipt" (newest first). */
-export const NEEDS_RECEIPT_LIMIT = 500;
-
-/** Receipt box states that still need the studio: no receipt yet, or one to check. */
-const NEEDS_RECEIPT_STATES = new Set(['can_create', 'unsure']);
-
-/** Pure: the payments that still need a receipt, by the receipt box's own rule. */
-export function paymentsNeedingReceipt<P extends ReceiptPayment>(
-  payments: P[],
-  invoicingProvider: string | null | undefined,
-): P[] {
-  return payments.filter((p) =>
-    NEEDS_RECEIPT_STATES.has(receiptBox(p, { invoicingProvider, clientEmail: p.person?.email }).state),
-  );
-}
-
-/** Pure: imported sheet rows that can still get a receipt. */
-export function importedNeedingReceipt(rows: ImportedIncome[]): ImportedIncome[] {
-  return rows.filter((r) => rowState(r) === 'needs_receipt');
-}
-
-/** Pure: what a client owes where they sent a payment screenshot the studio hasn't recorded. */
-export function owedWithScreenshot(items: OwedItem[]): OwedItem[] {
-  return items.filter((i) => i.proofSent);
-}
+// The "To do" rules live in packages/shared (28 Dec 2026), so the AI assistant link counts the same.
+export {
+  NEEDS_RECEIPT_LIMIT,
+  importedNeedingReceipt,
+  owedWithScreenshot,
+  paymentsNeedingReceipt,
+} from '@shared/paymentsTodo';
 
 export interface PaymentToReceipt extends ReceiptPayment {
   paid_at: string | null;
@@ -61,12 +41,7 @@ export const PaymentsTodoService = {
   async paymentsWithoutReceipt(tenantId: string): Promise<PaymentToReceipt[]> {
     const { data, error } = await supabase
       .from('payments')
-      .select(
-        'id, status, charge_type, provider, payment_method, external_document_id, external_document_number, invoice_url, document_pdf_path, ' +
-          'document_sent_at, document_sent_via, total_amount_minor, currency, paid_at, ' +
-          'document_queue(status, document_kind, created_at, last_error), ' +
-          'person:people!payments_person_id_fkey(id, name, email)',
-      )
+      .select(NEEDS_RECEIPT_PAYMENT_SELECT)
       .eq('tenant_id', tenantId)
       .eq('provider', 'manual')
       .in('status', ['succeeded', 'partially_refunded'])

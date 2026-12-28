@@ -4,12 +4,17 @@ import { createServiceClient, requireAuthUser } from "../_shared/edge-runtime/su
 import { withMonitoring } from "../_shared/monitoring.ts";
 import { loadOwedItems } from "../_shared/owed/load-owed.ts";
 import { currencyOf } from "../_shared/email-dist/currency.js";
+import { handleAgent, isAgentRequest } from "./agent.ts";
 
 /**
  * What clients owe the studio: the whole studio, or one client. A signed-in client gets only
  * their own family's lines. Finance > Owed to you,
  * a client's Owes box, the clients list and Home all read this, so they always agree,
  * and every amount comes from the same rules checkout and monthly billing charge with.
+ *
+ * AI assistant link: requests carrying X-Agent-Key come from a studio's private, read-only
+ * Finance link (opalswift.com/api/agent/<key>) and go to agent.ts, which checks the key itself.
+ * Folded in here because the project is at its Edge Function limit.
  */
 const BodySchema = z.object({ person_id: z.string().guid().nullable().optional() });
 
@@ -36,6 +41,13 @@ async function myPersonIds(
 }
 
 Deno.serve(withMonitoring("owed", async (req) => {
+  if (isAgentRequest(req)) {
+    try {
+      return await handleAgent(req, createServiceClient());
+    } catch (err) {
+      return internalError("owed/agent", err);
+    }
+  }
   const options = handleOptions(req);
   if (options) return options;
   if (req.method !== "POST") return jsonResponse({ error: "Method not allowed" }, 405);

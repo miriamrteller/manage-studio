@@ -210,7 +210,9 @@
       "tenant_smugmug_status",
       "tenant_takbull_connected",
       "undo_client_import",
-      "undo_finance_import"
+      "undo_finance_import",
+      "create_agent_link",
+      "switch_off_agent_link"
     ]
   },
   "service": {
@@ -288,7 +290,9 @@
       "tenant_custom_domains_touch_and_audit",
       "update_tenant_google_access_token",
       "studio_help_paid_agorot",
-      "site_bar_click_totals"
+      "site_bar_click_totals",
+      "use_agent_link",
+      "finance_summary_for_tenant"
     ]
   },
   "internal": {
