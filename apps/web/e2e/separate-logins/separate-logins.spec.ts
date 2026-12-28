@@ -198,7 +198,13 @@ for (const scenario of ['brand new email', 'email that is a client elsewhere'] a
           checkUnavailable: true,
         },
       });
-      if (fnError || !made?.tenantId) throw new Error(`create studio: ${fnError?.message ?? JSON.stringify(made)}`);
+      if (fnError || !made?.tenantId) {
+        // The function's own refusal code (e.g. self_serve_disabled), never the request.
+        const ctx = (fnError as { context?: Response } | null)?.context;
+        const body = ctx ? await ctx.json().catch(() => null) : made;
+        const status = ctx?.status ?? '';
+        throw new Error(`create studio: ${status} ${String((body as { error?: unknown } | null)?.error ?? 'no studio')}`);
+      }
       tenantId = made.tenantId;
       const svc = admin();
       const { data: t } = await svc.from('tenants').select('separate_logins').eq('id', tenantId).maybeSingle();
