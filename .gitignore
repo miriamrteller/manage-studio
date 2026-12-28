@@ -8,6 +8,8 @@ dist/
 dist-demo/
 dist-demo-ballet/
 dist-demo-appointments/
+dist-demo-therapist/
+dist-demo-trainer/
 build/
 *.tsbuildinfo
 .next/

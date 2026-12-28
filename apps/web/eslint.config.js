@@ -9,7 +9,7 @@ import jsxA11y from 'eslint-plugin-jsx-a11y';
 import globals from 'globals';
 
 export default tseslint.config(
-  { ignores: ['dist/**', 'dist-demo/**', 'dist-demo-ballet/**', 'dist-demo-appointments/**', 'coverage/**', 'playwright-report/**', 'test-results/**'] },
+  { ignores: ['dist/**', 'dist-demo/**', 'dist-demo-ballet/**', 'dist-demo-appointments/**', 'dist-demo-therapist/**', 'dist-demo-trainer/**', 'coverage/**', 'playwright-report/**', 'test-results/**'] },
   {
     files: ['**/*.{ts,tsx}'],
     extends: [js.configs.recommended, tseslint.configs.eslintRecommended, react.configs.flat.recommended, jsxA11y.flatConfigs.recommended],

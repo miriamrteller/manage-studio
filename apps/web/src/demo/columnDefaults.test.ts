@@ -1,6 +1,25 @@
+import { readdirSync, readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { FakeSupabaseClient } from './fakeSupabase';
 import { COLUMN_DEFAULTS, hooks } from './extensions';
+
+const MIGRATIONS = join(__dirname, '../../../../supabase/migrations');
+
+/** A column's default on public.offerings after every migration, as written in SQL. */
+function databaseDefault(column: string): string | undefined {
+  let value: string | undefined;
+  for (const file of readdirSync(MIGRATIONS).filter((f) => f.endsWith('.sql')).sort()) {
+    const sql = readFileSync(join(MIGRATIONS, file), 'utf8').replace(/--.*$/gm, '');
+    const table = /CREATE TABLE (?:IF NOT EXISTS )?(?:public\.)?offerings \(([\s\S]*?)\n\);/i.exec(sql)?.[1];
+    const statements = [...sql.matchAll(/ALTER TABLE (?:IF EXISTS )?(?:ONLY )?(?:public\.)?offerings\b([\s\S]*?);/gi)].map((m) => m[1]);
+    for (const text of [...(table ? [table] : []), ...statements]) {
+      const set = new RegExp(`\\b${column}\\b[^,;]*?\\bDEFAULT\\s+('[^']*'|[\\w.]+)`, 'i').exec(text);
+      if (set) value = set[1];
+    }
+  }
+  return value?.replace(/^'|'$/g, '');
+}
 
 // Bug, 27 Dec 2026: a class added in the dance example showed nowhere. The app leaves
 // offering_type out (the database fills in 'class'), and the example studio's
@@ -20,5 +39,13 @@ describe('example studio inserts get the database’s column defaults', () => {
 
   it('only fills in columns the migrations default', () => {
     expect(Object.keys(COLUMN_DEFAULTS.offerings)).toContain('offering_type');
+  });
+
+  // Bug, 28 Dec 2026: a service added and paid for in an example studio said "Awaiting form",
+  // because forms became off by default in the database (20261111113000) but not here.
+  it('has the same defaults as the database after every migration', () => {
+    for (const [column, value] of Object.entries(COLUMN_DEFAULTS.offerings)) {
+      expect(databaseDefault(column), column).toBe(String(value));
+    }
   });
 });

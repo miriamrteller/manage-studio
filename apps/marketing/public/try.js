@@ -27,7 +27,7 @@
     translator: 'photographer',
     classes: 'dance', 'dance-teacher': 'dance', 'art-class': 'dance', 'music-teacher': 'dance',
     'swim-coach': 'dance', workshops: 'dance',
-    beautician: 'appointments'
+    beautician: 'appointments', therapist: 'therapist', 'personal-trainer': 'trainer'
   };
 
   /*
@@ -70,6 +70,42 @@
           done: function (p, s) { return s.done[0] && p.view === 'admin'; } },
         { who: { en: 'As the studio', he: 'כסטודיו' },
           text: { en: 'In the Diary, record a payment for a booking.', he: 'ביומן, רשמו תשלום על תור.' },
+          done: function (p) { return did(p, ['record-payment']); } },
+        { who: { en: 'Anywhere', he: 'בכל מקום' },
+          text: { en: 'Open Sent messages to see the emails that would go out.', he: 'פתחו את "הודעות שנשלחו" כדי לראות את המיילים שהיו יוצאים.' },
+          done: function (p) { return p.opened.indexOf('outbox') !== -1; } }
+      ]
+    },
+    therapist: {
+      title: { en: 'Example therapist', he: 'מטפל/ת לדוגמה' },
+      views: { en: ['Therapist', 'Client'], he: ['מטפל/ת', 'מטופל/ת'] },
+      steps: [
+        { who: { en: 'As a client', he: 'כמטופל/ת' },
+          text: { en: 'Press Client at the top and book a session at a free time.', he: 'לחצו על "מטופל/ת" למעלה וקבעו פגישה בשעה פנויה.' },
+          done: function (p) { return did(p, ['prepare-booking-checkout']); } },
+        { who: { en: 'As the therapist', he: 'כמטפל/ת' },
+          text: { en: 'Press Therapist: the new session is in the Diary.', he: 'לחצו על "מטפל/ת": הפגישה החדשה מופיעה ביומן.' },
+          done: function (p, s) { return s.done[0] && p.view === 'admin'; } },
+        { who: { en: 'As the therapist', he: 'כמטפל/ת' },
+          text: { en: 'In the Diary, record a payment for a session.', he: 'ביומן, רשמו תשלום על פגישה.' },
+          done: function (p) { return did(p, ['record-payment']); } },
+        { who: { en: 'Anywhere', he: 'בכל מקום' },
+          text: { en: 'Open Sent messages to see the emails that would go out.', he: 'פתחו את "הודעות שנשלחו" כדי לראות את המיילים שהיו יוצאים.' },
+          done: function (p) { return p.opened.indexOf('outbox') !== -1; } }
+      ]
+    },
+    trainer: {
+      title: { en: 'Example personal trainer', he: 'מאמן/ת כושר לדוגמה' },
+      views: { en: ['Trainer', 'Client'], he: ['מאמן/ת', 'מתאמן/ת'] },
+      steps: [
+        { who: { en: 'As a client', he: 'כמתאמן/ת' },
+          text: { en: 'Press Client at the top and book a session at a free time.', he: 'לחצו על "מתאמן/ת" למעלה וקבעו אימון בשעה פנויה.' },
+          done: function (p) { return did(p, ['prepare-booking-checkout']); } },
+        { who: { en: 'As the trainer', he: 'כמאמן/ת' },
+          text: { en: 'Press Trainer: the new session is in the Diary.', he: 'לחצו על "מאמן/ת": האימון החדש מופיע ביומן.' },
+          done: function (p, s) { return s.done[0] && p.view === 'admin'; } },
+        { who: { en: 'As the trainer', he: 'כמאמן/ת' },
+          text: { en: 'In the Diary, record a payment for a session.', he: 'ביומן, רשמו תשלום על אימון.' },
           done: function (p) { return did(p, ['record-payment']); } },
         { who: { en: 'Anywhere', he: 'בכל מקום' },
           text: { en: 'Open Sent messages to see the emails that would go out.', he: 'פתחו את "הודעות שנשלחו" כדי לראות את המיילים שהיו יוצאים.' },
@@ -172,7 +208,7 @@
 
   /* ── the tour video on a field's page ───────────────────── */
   /** Field pages showing their own example studio's tour. Other fields get one with their own example. */
-  var VIDEOS = { 'dance-teacher': 'dance', photographer: 'photographer', beautician: 'appointments' };
+  var VIDEOS = { 'dance-teacher': 'dance', photographer: 'photographer', beautician: 'appointments', therapist: 'therapist', 'personal-trainer': 'trainer' };
   var reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)');
   var smallScreen = window.matchMedia && window.matchMedia('(max-width: 700px)');
 

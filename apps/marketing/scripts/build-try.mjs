@@ -25,6 +25,8 @@ const web = join(marketing, '..', 'web');
 export const EXAMPLE_STUDIOS = {
   dance: { studio: 'ballet', out: 'dist-demo-ballet' },
   appointments: { studio: 'appointments', out: 'dist-demo-appointments' },
+  therapist: { studio: 'therapist', out: 'dist-demo-therapist' },
+  trainer: { studio: 'trainer', out: 'dist-demo-trainer' },
   photographer: { studio: 'photographer', out: 'dist-demo' },
 };
 

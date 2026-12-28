@@ -773,7 +773,7 @@ export const COLUMN_DEFAULTS: Record<string, Row> = {
   offerings: {
     offering_type: 'class', max_capacity: 15, price_minor: 0, currency: 'ILS', is_public: true,
     delivery_mode: 'scheduled', billing_mode: 'one_time', renewal_policy: 'none', setup_fee_minor: 0,
-    waiver_required: true, status: 'active',
+    waiver_required: false, status: 'active',
   },
 };
 

@@ -3,12 +3,16 @@ import { exampleAnswer } from './assistant';
 import { buildSeed as photographerSeed } from './seed';
 import { buildSeed as balletSeed } from './ballet/seed';
 import { buildSeed as appointmentsSeed } from './appointments/seed';
+import { buildSeed as therapistSeed } from './therapist/seed';
+import { buildSeed as trainerSeed } from './trainer/seed';
 
 /** Every example studio on the website, with its kind of business from its own data. */
 const EXAMPLE_STUDIOS = [
   ['photographer', photographerSeed],
   ['dance', balletSeed],
   ['appointments', appointmentsSeed],
+  ['therapist', therapistSeed],
+  ['trainer', trainerSeed],
 ].map(([name, seed]) => [name as string, String((seed as () => Record<string, Array<Record<string, unknown>>>)().tenants[0].skin)] as const);
 
 const opts = (over: Partial<Parameters<typeof exampleAnswer>[1]> = {}) => ({
