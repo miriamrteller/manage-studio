@@ -72,6 +72,13 @@ export function prefilledEmail(
   return row.person?.email ?? clients.find((c) => c.id === row.person_id)?.email ?? '';
 }
 
+const EMAIL_RE = /^[^@\s]+@[^@\s]+\.[^@\s]+$/;
+
+/** Pure: a row can be sent once it has a valid email, a way it was paid and a payer's name. */
+export function importedRowReady(row: Pick<ImportedIncome, 'payer_name'>, email: string, method: string | null | undefined): boolean {
+  return EMAIL_RE.test(email.trim()) && !!method && !!row.payer_name?.trim();
+}
+
 export type SendRefusal =
   | 'not_found'
   | 'already_sent'

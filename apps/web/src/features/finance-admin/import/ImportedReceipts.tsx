@@ -7,6 +7,7 @@ import { Button } from '@/components/ui/button';
 import { useTenant } from '@/hooks/useTenant';
 import {
   ImportedReceiptsService,
+  importedRowReady,
   prefilledEmail,
   rowState,
   type ClientContact,
@@ -24,7 +25,6 @@ import { currencyOf } from '@shared/currency';
 import { PaymentReceiptBox, useReceiptBoxOn } from '@/features/receipts/PaymentReceiptBox';
 
 import { queryKeys } from '@/lib/queryKeys';
-const EMAIL_RE = /^[^@\s]+@[^@\s]+\.[^@\s]+$/;
 
 /**
  * Finance -> Import: imported payments that have no receipt yet. "Send receipt" turns the row
@@ -76,7 +76,7 @@ export function ImportedReceipts() {
 
   const emailFor = (r: ImportedIncome) => (emails[r.id] ?? prefilled[r.id] ?? '').trim().toLowerCase();
   const methodFor = (r: ImportedIncome) => methods[r.id] ?? manualPaymentMethodFromText(r.payment_method);
-  const ready = (r: ImportedIncome) => EMAIL_RE.test(emailFor(r)) && !!methodFor(r) && !!r.payer_name?.trim();
+  const ready = (r: ImportedIncome) => importedRowReady(r, emailFor(r), methodFor(r));
 
   // The receipt box (24 Dec 2026): Send receipt makes and emails it, as before. Under one row's
   // button, a small quiet link makes it now so it can be sent later (owner, 24 Dec 13:23Z).
