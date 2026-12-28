@@ -3224,6 +3224,7 @@ export type Database = {
           discount_lines: Json
           discount_minor: number
           due_date: string | null
+          due_follows_project: boolean
           due_reminder_sent_at: string | null
           engagement_id: string
           id: string
@@ -3254,6 +3255,7 @@ export type Database = {
           discount_lines?: Json
           discount_minor?: number
           due_date?: string | null
+          due_follows_project?: boolean
           due_reminder_sent_at?: string | null
           engagement_id: string
           id?: string
@@ -3284,6 +3286,7 @@ export type Database = {
           discount_lines?: Json
           discount_minor?: number
           due_date?: string | null
+          due_follows_project?: boolean
           due_reminder_sent_at?: string | null
           engagement_id?: string
           id?: string

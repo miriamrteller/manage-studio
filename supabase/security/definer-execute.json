@@ -326,6 +326,7 @@
       "photo_shop_prefill",
       "platform_access_should_log",
       "quote_assert_tenant_admin",
+      "quote_balance_follows_project",
       "quote_job_offering_id",
       "quote_lines_json",
       "seed_expense_categories",
