@@ -134,6 +134,7 @@ export const queryKeys = {
   paymentScreenshotsToMatch: key('payment-screenshots-to-match'),
   paymentsLog: key('payments-log'),
   paymentsPayerSearch: key('payments-payer-search'),
+  paymentsTodoReceipts: key('payments-todo-receipts'),
   people: key('people'),
   person: key('person'),
   personBookings: key('person-bookings'),

@@ -12,6 +12,7 @@ import { computeNetProfitMinor } from '../lib/netProfit';
 import { resolvePeriodDateRange } from '../lib/periods';
 import { FinancePeriodSelector, useFinancePeriodFromUrl } from './FinancePeriodSelector';
 import { DocumentsNotIssuedCard } from './DocumentsNotIssuedCard';
+import { PaymentsTodoTile } from '../todo/PaymentsTodo';
 import { FinanceCharts } from './FinanceCharts';
 import { VatPeriodSummaryCard } from './VatPeriodSummaryCard';
 import { ReceiptsForAccountant, useReceiptsForAccountantOn } from '../receipts/ReceiptsForAccountant';
@@ -125,6 +126,9 @@ export function FinanceHub() {
           />
         </section>
       )}
+
+      {/* What's waiting: receipts to send and money to record (owner, 28 Dec 2026). */}
+      <PaymentsTodoTile />
 
       {receiptsOn && <ReceiptsForAccountant />}
 

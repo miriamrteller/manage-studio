@@ -4165,6 +4165,31 @@
       "receipt_word": "Receipt",
       "file_name": "Receipts {{period}}",
       "list_name": "List of payments {{period}}"
+    },
+    "todo": {
+      "tabs_label": "What to show",
+      "tab_all": "All payments",
+      "tab_receipts": "Needs a receipt",
+      "tab_record": "Needs recording",
+      "receipts_intro": "Paid, but no receipt yet. From the app and from your old sheet.",
+      "receipts_none": "Every payment has its receipt. Nothing to do here.",
+      "select_ready_one": "Select the one that's ready",
+      "select_ready_other": "Select all ready ({{count}})",
+      "send_n_one": "Send 1 receipt",
+      "send_n_other": "Send {{count}} receipts",
+      "select_row": "Choose {{name}}",
+      "summary_sent_one": "1 receipt is on its way.",
+      "summary_sent_other": "{{count}} receipts are on their way.",
+      "from_sheet": "From your sheet",
+      "show_more_one": "Show 1 more",
+      "show_more_other": "Show {{count}} more",
+      "record_intro": "Money that came in but isn't recorded yet. One tap records it, all filled in.",
+      "record_none": "Nothing to record. Every payment that came in is recorded.",
+      "tile": "To do: {{what}}",
+      "tile_receipts_one": "1 receipt",
+      "tile_receipts_other": "{{count}} receipts",
+      "tile_record_one": "1 to record",
+      "tile_record_other": "{{count}} to record"
     }
   },
   "enrolment": {
@@ -7499,6 +7524,10 @@
       "client_import_undo": {
         "title": "Undo a client import",
         "body": "Undo a client import from its line on the Import page. A sheet row joined to the wrong client can be separated again on the client's page."
+      },
+      "payments_todo": {
+        "title": "See who needs a receipt or a payment recorded",
+        "body": "Finance › Payments has two new tabs, Needs a receipt and Needs recording, to deal with everyone in one place. One button sends every ready receipt."
       }
     }
   },
