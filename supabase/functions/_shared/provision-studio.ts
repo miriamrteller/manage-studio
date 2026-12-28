@@ -157,10 +157,6 @@ export interface ProvisionStudioDeps {
   applyProfile?(tenantId: string, profile: BusinessProfileInput): Promise<void>;
   /** Stores the business address / phone in the legal profile (best effort). */
   applyContact?(tenantId: string, contact: BusinessContactInput): Promise<void>;
-  /** Adds the new trial studio as a lead in HQ (best effort; platform-hq-leads.ts). */
-  addTrialLead?(lead: TrialLeadInput): Promise<void>;
-  /** TRIAL_LEADS_IN_HQ; tests set it. */
-  trialLeadsOn?: boolean;
   /** Starts the free trial on a studio OpalSwift creates by hand (opening release, 26 Dec 2026). */
   startTrial(tenantId: string, trial: StudioTrial): Promise<void>;
   /** For tests: the current time. */
