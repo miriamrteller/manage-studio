@@ -35,7 +35,7 @@ function payment(over: Partial<ReceiptPayment> = {}): ReceiptPayment {
     document_queue: [],
     total_amount_minor: 10000,
     currency: 'ILS',
-    person: { id: 'c1', name: 'Client', email: 'client@example.com' },
+    person: { id: 'c1', name: 'Lumen', email: 'client@example.com' },
     ...over,
   };
 }
@@ -45,7 +45,7 @@ function income(over: Partial<ImportedIncome> = {}): ImportedIncome {
     id: 'i1',
     income_date: '2026-12-01',
     amount_minor: 5000,
-    payer_name: 'Payer',
+    payer_name: 'Quill',
     payer_email: null,
     payment_method: 'cash',
     job_name: null,
