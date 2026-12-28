@@ -5,7 +5,12 @@
 //   - an existing studio admin and an existing client: by password, by emailed code and by
 //     emailed link;
 //   - a new studio owner: signs up with an emailed code, gets the studio
-//     (create_self_serve_studio), then signs back in by password, code and link.
+//     (create_self_serve_studio), then signs back in by password, code and link;
+//   - a new studio owner who signs up under the private sign-up key (the separate-logins way):
+//     after the emailed code confirms the login, the studio is made and the owner keeps their
+//     real email. Supabase Auth rewrites user_metadata.email when it confirms an email, so this
+//     is the step that proves the real email survives (dev check, 28 Dec 2026: the studio was
+//     refused with account_has_studio).
 //
 // Codes and links are read from the local stack's own mail catcher (Mailpit). Everything runs on
 // 127.0.0.1 only: the script refuses any other address. Nothing it prints holds an email address,
@@ -13,7 +18,7 @@
 //
 //   API_URL=… ANON_KEY=… SERVICE_ROLE_KEY=… node scripts/ci/real-sign-in-check.mjs
 import { createRequire } from 'node:module';
-import { randomBytes } from 'node:crypto';
+import { createHash, randomBytes } from 'node:crypto';
 
 const require = createRequire(new URL('../../apps/web/package.json', import.meta.url));
 const { createClient } = require('@supabase/supabase-js');
@@ -191,6 +196,30 @@ await step('new studio: sign up with an emailed code', async () => {
   if (pwError) throw new Error(pwError.message);
 });
 if (newStudioId) await signInAllWays('new studio owner', ownerEmail, newStudioId, 'tenant_admin');
+
+// The same sign-up under the private sign-up key, as the app does when separate logins are on.
+// Mirrors signupLoginKey and REAL_EMAIL_METADATA_KEY in packages/shared/src/studioLogin.ts.
+const keyOwnerEmail = `keyowner-${stamp}@signin-check.test`;
+const signupKey = `s-${createHash('sha256').update(`signup:${keyOwnerEmail}`).digest('hex').slice(0, 48)}@login.opalswift.com`;
+await step('new studio, sign-up key: the code confirms, the studio is made, the real email is kept', async () => {
+  const mail = await requestEmail(signupKey, {
+    shouldCreateUser: true,
+    data: { signup: 'self_serve_studio', first_name: 'Check', last_name: '', language: 'en', login_email: keyOwnerEmail },
+  });
+  const c = anon();
+  const { data, error } = await c.auth.verifyOtp({ email: signupKey, token: codeIn(mail), type: 'email' });
+  if (error || !data.user) throw new Error(error?.message ?? 'no user');
+  const { data: tenant, error: rpcError } = await service.rpc('create_self_serve_studio', {
+    p_user_id: data.user.id, p_name: 'Sign-in check', p_subdomain: `${subdomain}-k`, p_plan: 'essential',
+    p_vertical: 'generic', p_language_default: 'en', p_country: 'IL', p_currency: 'ILS', p_phone_region: 'IL',
+    p_payment_provider: 'grow', p_invoicing_provider: 'grow', p_primary_color: '#5B6CFF', p_accent_color: '#21D1C2',
+    p_terms_version: 'v-check', p_terms_language: 'en',
+  });
+  if (rpcError || !tenant) throw new Error(`create studio: ${rpcError?.message ?? 'no studio'}`);
+  const { data: profile } = await service.from('user_profiles').select('email, tenant_id').eq('id', data.user.id).maybeSingle();
+  if (profile?.tenant_id !== tenant) throw new Error('the owner is not on the new studio');
+  if (String(profile?.email ?? '').toLowerCase() !== keyOwnerEmail) throw new Error('the owner lost their real email');
+});
 
 if (failures) {
   console.log(`real-sign-in-check: ${failures} step(s) failed`);

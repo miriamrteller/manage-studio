@@ -161,7 +161,7 @@ describe('self-serve signup: start', () => {
       options: {
         shouldCreateUser: true,
         emailRedirectTo: 'https://app.opalswift.com/create-studio',
-        data: { signup: 'self_serve_studio', first_name: 'Dana', last_name: '', language: 'en', email: 'owner@yoga.test' },
+        data: { signup: 'self_serve_studio', first_name: 'Dana', last_name: '', language: 'en', login_email: 'owner@yoga.test' },
       },
     });
     expect(h.invoke).not.toHaveBeenCalled();

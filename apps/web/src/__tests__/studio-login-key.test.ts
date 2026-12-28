@@ -11,6 +11,7 @@ import {
   STUDIO_LOGIN_KEY_DOMAIN,
   STUDIO_LOGIN_KEY_HEX_LENGTH,
   isStudioLoginKey,
+  REAL_EMAIL_METADATA_KEY,
   realLoginEmail,
   signupLoginKey,
   studioLoginKey,
@@ -62,8 +63,22 @@ describe('studio login key', () => {
 
   it('shows the real email for a key login, and the Auth email otherwise', async () => {
     const key = await studioLoginKey(TENANT, 'someone@example.com');
-    expect(realLoginEmail({ email: key, user_metadata: { email: 'Someone@Example.com' } })).toBe('someone@example.com');
+    expect(realLoginEmail({ email: key, user_metadata: { login_email: 'Someone@Example.com' } })).toBe('someone@example.com');
+    // Supabase Auth copies the key into user_metadata.email: never shown as the real email.
+    expect(realLoginEmail({ email: key, user_metadata: { email: key } })).toBe('');
     expect(realLoginEmail({ email: key, user_metadata: {} })).toBe('');
     expect(realLoginEmail({ email: 'plain@example.com' })).toBe('plain@example.com');
+  });
+
+  it('the real email is kept under the same metadata key in TypeScript and in SQL', () => {
+    const files = readdirSync(MIGRATIONS).filter((f) => f.endsWith('.sql')).sort();
+    let handleNewUser = '';
+    for (const f of files) {
+      const sql = readFileSync(join(MIGRATIONS, f), 'utf8');
+      const m = sql.match(/FUNCTION public\.handle_new_user\(\)[\s\S]*?\$function\$([\s\S]*?)\$function\$/);
+      if (m) handleNewUser = m[1];
+    }
+    expect(REAL_EMAIL_METADATA_KEY).not.toBe('email');
+    expect(handleNewUser).toContain(`raw_user_meta_data ->> '${REAL_EMAIL_METADATA_KEY}'`);
   });
 });

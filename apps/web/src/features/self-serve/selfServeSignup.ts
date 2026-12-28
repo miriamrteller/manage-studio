@@ -8,6 +8,7 @@ import { dropSavedSession } from '@/lib/inactivity/signOutForInactivity';
 import { functionError, type StudioSetupRequest } from '@/features/platform/services/studioSetupService';
 import { SELF_SERVE_PATH, SELF_SERVE_SIGNUP_METADATA } from '@shared/selfServeSignup';
 import { signupAuthEmail } from '@/lib/studioAuthEmail';
+import { REAL_EMAIL_METADATA_KEY } from '@shared/studioLogin';
 import { SELF_SERVE_SIGNUP_OPEN } from '@shared/platformPlan';
 import type { Language } from '@shared/i18n/languages';
 
@@ -96,7 +97,7 @@ export async function sendSelfServeConfirmation(input: SelfServeStartInput): Pro
         first_name: input.firstName.trim(),
         last_name: input.lastName.trim(),
         language: input.language,
-        ...(authEmail !== email ? { email } : {}),
+        ...(authEmail !== email ? { [REAL_EMAIL_METADATA_KEY]: email } : {}),
       },
       ...(input.captchaToken ? { captchaToken: input.captchaToken } : {}),
     },
