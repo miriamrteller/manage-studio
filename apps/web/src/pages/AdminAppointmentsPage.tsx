@@ -191,7 +191,7 @@ export default function AdminAppointmentsPage() {
             (row.client_name ?? '—')
           )}
         </div>
-        <div className="break-all text-gray-500">{row.client_email}</div>
+        <div className="max-w-[16rem] truncate text-gray-500" dir="ltr" title={row.client_email ?? undefined}>{row.client_email}</div>
       </>
     );
   }

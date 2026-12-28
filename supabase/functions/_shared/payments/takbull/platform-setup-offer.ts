@@ -85,7 +85,9 @@ export type OwnerEvent =
   | { type: "help_paid"; tenantId: string; parts: HelpPart[]; later: boolean };
 
 export interface SetupOfferDeps {
+  /** Tests only: a fake Takbull (live uses HQ's own keys). */
   api?: TakbullApi;
+  /** Tests only: the current time. */
   now?: () => Date;
   /** Emails the studio's admins the offer (or the refund notice) for this row. */
   sendOffer?: (row: SetupOfferRow) => Promise<void>;
