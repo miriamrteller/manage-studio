@@ -4,7 +4,7 @@
 # message. The dates in the cases assume a run before 15 March 2027.
 #
 # Start it: Actions → dev-message-check → Run workflow (branch: main).
-# Signs in as the seeded dev studio owners owner@ballet.test and owner@photo.test (dev-only
+# Signs in as the seeded dev studio owners owner@ballet.test and owner@photographer.test (dev-only
 # logins from the seeds). Each run uses 5 and 2 of those studios' 60 daily reads on dev.
 # Never touches prod.
 
