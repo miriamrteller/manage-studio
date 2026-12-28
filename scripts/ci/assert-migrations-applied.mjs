@@ -16,12 +16,16 @@ import { runCliQuiet, runWithRetry } from './supabase-retry.mjs';
 
 const VERSION = /^\d{14}$/;
 
-/** Versions in the Remote column of `supabase migration list` output. */
+/**
+ * Versions in the Remote column of `supabase migration list` output. The CLI (v2.109) wraps
+ * each cell in backticks, e.g. "   `20261228002207` | `20261228002207` | `2026-12-28 00:22:07`",
+ * and an empty cell is "` `".
+ */
 export function remoteVersions(output) {
   const out = new Set();
   for (const line of String(output ?? '').split('\n')) {
     if (!line.includes('|')) continue;
-    const remote = (line.split('|')[1] ?? '').trim();
+    const remote = (line.split('|')[1] ?? '').replace(/`/g, '').trim();
     if (VERSION.test(remote)) out.add(remote);
   }
   return out;
