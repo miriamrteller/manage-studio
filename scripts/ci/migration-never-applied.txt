@@ -1,0 +1,9 @@
+# Migration versions that may be DELETED from main, because no hosted project ever applied them.
+# check-migrations.sh keeps migrations on main append-only; the one exception is a file that
+# supabase db push refused everywhere (out of order), whose SQL moves to a fresh version.
+# Only add a version here when neither dev nor live has it in supabase_migrations, and say why.
+#
+# 2026-12-28: 20261228001624_studio_login_real_email_key.sql (PR #1126) merged after the newer
+# 20261228002207 (PR #1125), so db push refused it on dev and it was never released to live.
+# Its SQL is now 20261228004917_studio_login_real_email_key.sql.
+20261228001624

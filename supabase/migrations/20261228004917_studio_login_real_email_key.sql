@@ -1,3 +1,6 @@
+-- Was 20261228001624_studio_login_real_email_key.sql, which merged after the newer
+-- 20261228002207, so supabase db push refused it as out of order and no project applied it.
+-- Same SQL under a fresh version (scripts/ci/migration-never-applied.txt).
 -- Separate logins per studio (owner, 26 Dec 2026): a key login keeps its real email in
 -- raw_user_meta_data.login_email, not .email. Supabase Auth copies the login's identity
 -- (its Auth email, which for a key login is the key) into user_metadata.email when the email is

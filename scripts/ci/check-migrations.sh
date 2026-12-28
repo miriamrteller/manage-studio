@@ -3,6 +3,8 @@
 #
 # 1. Append-only: a migration file that already exists on the base branch
 #    (main) may not be modified, renamed or deleted. Fix forward with a new file.
+#    Only exception: deleting a version listed in scripts/ci/migration-never-applied.txt
+#    (one that no hosted project ever applied).
 # 2. Naming: <14-digit version>_<snake_case_name>.sql, versions unique.
 # 3. Ordering: a NEW migration's version must sort after every version already
 #    on main. `supabase db push` refuses out-of-order versions on a hosted
@@ -52,6 +54,14 @@ while IFS=$'\t' read -r status path rest; do
   [[ -z "$status" ]] && continue
   case "$status" in
     A) ;;
+    D)
+      v="$(basename "$path" | grep -oE '^[0-9]{14}' || true)"
+      if [[ -n "$v" ]] && grep -qx "$v" <(grep -v '^\s*#' scripts/ci/migration-never-applied.txt 2>/dev/null); then
+        echo "::notice::$(basename "$path"): deleted, allowed by scripts/ci/migration-never-applied.txt"
+      else
+        err "$path: migrations already on main are append-only (status D). Add a new migration that fixes forward instead — see docs/deployment/DEV-PROD-PIPELINE.md#rules."
+      fi
+      ;;
     *) err "$path: migrations already on main are append-only (status $status). Add a new migration that fixes forward instead — see docs/deployment/DEV-PROD-PIPELINE.md#rules." ;;
   esac
 done < <(git diff --name-status --no-renames "$MB" HEAD -- "$DIR")
