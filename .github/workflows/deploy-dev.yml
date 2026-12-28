@@ -100,6 +100,13 @@ jobs:
         run: |
           node scripts/ci/supabase-retry.mjs db push --db-url "$DB_URL" --yes
 
+      # db push can exit 0 without applying a migration it refused (out of order).
+      - name: Every migration is applied (dev)
+        if: steps.gate.outputs.ready == 'true'
+        env:
+          DB_URL: ${{ secrets.SUPABASE_DEV_DB_URL }}
+        run: node scripts/ci/assert-migrations-applied.mjs --db-url "$DB_URL"
+
       - name: Deploy all Edge Functions (dev)
         if: steps.gate.outputs.ready == 'true'
         env:
