@@ -13,26 +13,6 @@ export type Database = {
             [_ in never]: never;
         };
         Functions: {
-            add_platform_private_code: {
-                Args: {
-                    p_code: string;
-                    p_label: string;
-                };
-                Returns: undefined;
-            };
-            claim_private_offer: {
-                Args: {
-                    p_code: string;
-                };
-                Returns: string;
-            };
-            claim_private_offer_for: {
-                Args: {
-                    p_code: string;
-                    p_tenant_id: string;
-                };
-                Returns: string;
-            };
             graphql: {
                 Args: {
                     extensions?: Json;
@@ -4183,13 +4163,6 @@ export type Database = {
                     }
                 ];
             };
-            my_private_offer: {
-                Args: never;
-                Returns: {
-                    monthly_agorot: number;
-                    setup_agorot: number;
-                }[];
-            };
             notification_log: {
                 Row: {
                     body_preview: string | null;
@@ -5626,17 +5599,6 @@ export type Database = {
                     }
                 ];
             };
-            platform_private_code_list: {
-                Args: never;
-                Returns: {
-                    active: boolean;
-                    code: string;
-                    id: string;
-                    joined: number;
-                    label: string;
-                    paid: number;
-                }[];
-            };
             platform_private_codes: {
                 Row: {
                     active: boolean;
@@ -5687,16 +5649,6 @@ export type Database = {
                     updated_at?: string;
                 };
                 Relationships: [];
-            };
-            platform_private_offer_status: {
-                Args: never;
-                Returns: {
-                    last_day: string;
-                    monthly_agorot: number;
-                    places: number;
-                    setup_agorot: number;
-                    taken: number;
-                }[];
             };
             platform_setup_offers: {
                 Row: {
@@ -5840,34 +5792,6 @@ export type Database = {
                         referencedColumns: ["id"];
                     }
                 ];
-            };
-            private_offer_by_code: {
-                Args: {
-                    p_code: string;
-                };
-                Returns: {
-                    monthly_agorot: number;
-                    setup_agorot: number;
-                }[];
-            };
-            private_offer_for_studio: {
-                Args: {
-                    p_tenant_id: string;
-                };
-                Returns: {
-                    monthly_agorot: number;
-                    setup_agorot: number;
-                }[];
-            };
-            private_offer_open: {
-                Args: never;
-                Returns: boolean;
-            };
-            private_offer_paid: {
-                Args: {
-                    p_tenant_id: string;
-                };
-                Returns: boolean;
             };
             quote_lines: {
                 Row: {
@@ -6240,15 +6164,6 @@ export type Database = {
                     }
                 ];
             };
-            save_platform_private_offer: {
-                Args: {
-                    p_last_day: string;
-                    p_monthly_agorot: number;
-                    p_places: number;
-                    p_setup_agorot: number;
-                };
-                Returns: undefined;
-            };
             scheduling_blocks: {
                 Row: {
                     created_at: string;
@@ -6459,13 +6374,6 @@ export type Database = {
                         referencedColumns: ["id"];
                     }
                 ];
-            };
-            set_platform_private_code_active: {
-                Args: {
-                    p_active: boolean;
-                    p_id: string;
-                };
-                Returns: undefined;
             };
             shop_order_lines: {
                 Row: {
@@ -8811,6 +8719,13 @@ export type Database = {
                 };
                 Returns: Json;
             };
+            add_platform_private_code: {
+                Args: {
+                    p_code: string;
+                    p_label: string;
+                };
+                Returns: undefined;
+            };
             add_studio_help_parts: {
                 Args: {
                     p_parts: string[];
@@ -9077,6 +8992,19 @@ export type Database = {
                     p_engagement_id: string;
                     p_quote_id: string;
                     p_recipient_email: string;
+                    p_tenant_id: string;
+                };
+                Returns: string;
+            };
+            claim_private_offer: {
+                Args: {
+                    p_code: string;
+                };
+                Returns: string;
+            };
+            claim_private_offer_for: {
+                Args: {
+                    p_code: string;
                     p_tenant_id: string;
                 };
                 Returns: string;
@@ -10530,6 +10458,13 @@ export type Database = {
                 Args: never;
                 Returns: boolean;
             };
+            my_private_offer: {
+                Args: never;
+                Returns: {
+                    monthly_agorot: number;
+                    setup_agorot: number;
+                }[];
+            };
             my_setup_offer: {
                 Args: never;
                 Returns: {
@@ -10733,6 +10668,27 @@ export type Database = {
                 Args: never;
                 Returns: string;
             };
+            platform_private_code_list: {
+                Args: never;
+                Returns: {
+                    active: boolean;
+                    code: string;
+                    id: string;
+                    joined: number;
+                    label: string;
+                    paid: number;
+                }[];
+            };
+            platform_private_offer_status: {
+                Args: never;
+                Returns: {
+                    last_day: string;
+                    monthly_agorot: number;
+                    places: number;
+                    setup_agorot: number;
+                    taken: number;
+                }[];
+            };
             platform_set_feature_override: {
                 Args: {
                     p_enabled: boolean;
@@ -10794,6 +10750,34 @@ export type Database = {
                     recipient_email: string;
                     recipient_name: string;
                 }[];
+            };
+            private_offer_by_code: {
+                Args: {
+                    p_code: string;
+                };
+                Returns: {
+                    monthly_agorot: number;
+                    setup_agorot: number;
+                }[];
+            };
+            private_offer_for_studio: {
+                Args: {
+                    p_tenant_id: string;
+                };
+                Returns: {
+                    monthly_agorot: number;
+                    setup_agorot: number;
+                }[];
+            };
+            private_offer_open: {
+                Args: never;
+                Returns: boolean;
+            };
+            private_offer_paid: {
+                Args: {
+                    p_tenant_id: string;
+                };
+                Returns: boolean;
             };
             provision_studio: {
                 Args: {
@@ -11142,6 +11126,15 @@ export type Database = {
                 };
                 Returns: undefined;
             };
+            save_platform_private_offer: {
+                Args: {
+                    p_last_day: string;
+                    p_monthly_agorot: number;
+                    p_places: number;
+                    p_setup_agorot: number;
+                };
+                Returns: undefined;
+            };
             save_platform_takbull_credentials: {
                 Args: {
                     p_api_key: string;
@@ -11457,6 +11450,13 @@ export type Database = {
             set_platform_child_package: {
                 Args: {
                     p_package_id: string;
+                };
+                Returns: undefined;
+            };
+            set_platform_private_code_active: {
+                Args: {
+                    p_active: boolean;
+                    p_id: string;
                 };
                 Returns: undefined;
             };
