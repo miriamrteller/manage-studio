@@ -147,6 +147,9 @@ export const RELEASES = [
     // Send all for receipts that are ready, and a line on Finance that opens them. Nothing studios
     // rely on changes: All payments is the page as it was, and every other box and button stays.
     { id: 'payments_todo', liveOn: '2026-12-28' },
+    // Use your own AI assistant (owner yes, 28 Dec 2026): a private, read-only Finance link for
+    // ChatGPT, Claude or Grok. Nothing changes until a studio makes a link (agentLink.ts).
+    { id: 'ai_assistant_link', liveOn: '2026-12-28' },
 ];
 /** OpalSwift's own studio always gets new features early (owner, 16 Dec 2026). */
 export const ALWAYS_EARLY_SUBDOMAINS = new Set(['hq']);

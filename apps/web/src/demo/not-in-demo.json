@@ -6,6 +6,7 @@
   },
   "rpcs": {
     "not_for_visitors": [
+      "create_agent_link",
       "custom_domain_enabled",
       "disconnect_tenant_smugmug",
       "get_google_calendar_connection",
@@ -38,6 +39,7 @@
       "set_platform_child_package",
       "set_tenant_assistant_studio_data",
       "set_tenant_early_features",
+      "switch_off_agent_link",
       "tenant_smugmug_status"
     ],
     "to_add": [

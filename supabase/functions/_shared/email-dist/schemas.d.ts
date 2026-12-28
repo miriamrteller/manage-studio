@@ -465,8 +465,8 @@ export declare const NotificationLogSchema: z.ZodObject<{
     external_msg_id: z.ZodOptional<z.ZodNullable<z.ZodString>>;
     status: z.ZodDefault<z.ZodEnum<{
         delivered: "delivered";
-        pending: "pending";
         sent: "sent";
+        pending: "pending";
         read: "read";
         failed: "failed";
         bounced: "bounced";

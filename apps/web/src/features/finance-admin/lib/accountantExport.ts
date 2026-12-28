@@ -12,8 +12,8 @@ import { STUDIO_TIME_ZONE } from '@shared/studioTime';
  * taken from the document issued (never from business status).
  */
 
-/** Statuses that mean money moved; pending / failed rows are left out. */
-export const ACCOUNTANT_EXPORT_STATUSES = ['succeeded', 'partially_refunded', 'refunded', 'disputed'];
+/** Statuses that mean money moved: kept in packages/shared, one list for every reader. */
+export { ACCOUNTANT_EXPORT_STATUSES } from '@shared/vatPeriodSummary';
 
 const COLUMNS = [
   'paid_date',
