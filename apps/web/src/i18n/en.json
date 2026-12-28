@@ -4190,6 +4190,58 @@
       "tile_receipts_other": "{{count}} receipts",
       "tile_record_one": "1 to record",
       "tile_record_other": "{{count}} to record"
+    },
+    "agent_link": {
+      "title": "Use your own AI assistant",
+      "intro": "Let ChatGPT, Claude or Grok read your Finance figures, so you can ask them about your money. It can only read. It can never change or send anything.",
+      "where_it_goes": "Your figures go to the AI company you choose, under your own account with them. Contact details never go.",
+      "make": "Make a private link",
+      "name": "Name",
+      "name_default": "My AI assistant",
+      "show_names": "Show client names",
+      "show_names_off": "Off: your assistant sees a code like \"Client 3FA2C1\" instead of a name.",
+      "show_names_on": "On: your assistant sees your clients' names. Contact details are never shown.",
+      "filled_in": "Details we filled in for you",
+      "filled": {
+        "read_only": "Finance only, read-only",
+        "what": "Money in and out, owed to you, payments, expenses, to do, VAT",
+        "reads": "Up to {{count}} reads a day for your studio",
+        "until_off": "Works until you switch it off"
+      },
+      "create": "Make link",
+      "too_many": "You have 10 links switched on. Could you switch one off first?",
+      "failed": "That didn't work. Could you try again?",
+      "ready": "Your private link is ready",
+      "shown_once": "Copy it now. For your safety we show it only once.",
+      "link_label": "Your private link",
+      "copy": "Copy link",
+      "copied": "Copied",
+      "like_a_password": "This link works like a password. Anyone who has it can read your Finance figures. Only paste it into your own assistant.",
+      "how_to_add": "How to add it",
+      "assistants": {
+        "claude": "Claude",
+        "chatgpt": "ChatGPT",
+        "grok": "Grok"
+      },
+      "steps": {
+        "claude_1": "In Claude, open Customize, then Connectors.",
+        "claude_2": "Click Add custom connector.",
+        "claude_3": "Paste the link and click Add.",
+        "chatgpt_1": "Needs ChatGPT Business, Enterprise or Edu, on the web.",
+        "chatgpt_2": "An admin or owner adds it under Plugins as a custom MCP server, with no sign-in.",
+        "chatgpt_3": "Paste the link as the server's address.",
+        "grok_1": "In Grok Build, run this:",
+        "grok_2": "{{command}}"
+      },
+      "done": "Done",
+      "your_links": "Your private links",
+      "on": "On",
+      "off": "Switched off",
+      "never_used": "Not used yet",
+      "last_used_one": "Last used {{when}} · {{count}} read today",
+      "last_used_other": "Last used {{when}} · {{count}} reads today",
+      "names_shown": "names shown",
+      "switch_off": "Switch off"
     }
   },
   "enrolment": {
@@ -6830,6 +6882,20 @@
           "If your business isn't registered yet, your legal pages show your name and your ID number (or passport number) in place of a business number.",
           "To change a detail, change it in Settings, Legal documents. Your pages update by themselves."
         ]
+      },
+      "ai_assistant_link": {
+        "title": "Let your own AI assistant read your Finance",
+        "summary": "A private link lets ChatGPT, Claude or Grok read your money figures. It can only read. Client names stay hidden unless you allow them.",
+        "steps": [
+          "Open Finance and find Use your own AI assistant.",
+          "Press Make a private link, then Make link. Turn on Show client names first only if you want your assistant to see them.",
+          "Press Copy link. It is shown only once, and anyone who has it can read your Finance figures.",
+          "Claude: Customize › Connectors › Add custom connector. Paste the link and click Add.",
+          "ChatGPT (Business, Enterprise or Edu, on the web): an admin adds it under Plugins as a custom MCP server, with no sign-in.",
+          "Grok Build: run grok mcp add --transport http opalswift followed by the link.",
+          "Ask your assistant, for example \"How much came in this month?\" or \"Who owes me?\"",
+          "To stop it, press Switch off next to the link. It stops at once."
+        ]
       }
     }
   },
@@ -7528,6 +7594,10 @@
       "payments_todo": {
         "title": "See who needs a receipt or a payment recorded",
         "body": "Finance › Payments has two new tabs, Needs a receipt and Needs recording, to deal with everyone in one place. One button sends every ready receipt."
+      },
+      "ai_assistant_link": {
+        "title": "Use your own AI assistant with your Finance",
+        "body": "Make a private, read-only link in Finance and ask ChatGPT, Claude or Grok about your money. Switch it off at any time."
       }
     }
   },

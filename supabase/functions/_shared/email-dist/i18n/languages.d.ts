@@ -69,7 +69,7 @@ export type Language = (typeof LANGUAGES)[number]['code'];
 export declare const SUPPORTED_LANGUAGES: readonly Language[];
 /** The languages studios and clients can pick. */
 export declare const LIVE_LANGUAGES: readonly Language[];
-export declare const languageInfo: (language: string) => LanguageInfo, isLanguage: (value: unknown) => value is "en" | "he", parseLanguage: (value: unknown) => "en" | "he" | null, parseLiveLanguage: (value: unknown) => "en" | "he" | null, languageOf: (value: unknown, fallback?: "en" | "he") => "en" | "he", directionOf: (language: string) => TextDirection, isRightToLeft: (language: string) => boolean, localeOf: (languageOrLocale: string | null | undefined, fallback?: "en" | "he") => string, fallbackChain: (language: "en" | "he") => ("en" | "he")[], pluralFormsOf: (language: "en" | "he") => Intl.LDMLPluralRule[];
+export declare const languageInfo: (language: string) => LanguageInfo, isLanguage: (value: unknown) => value is "he" | "en", parseLanguage: (value: unknown) => "he" | "en" | null, parseLiveLanguage: (value: unknown) => "he" | "en" | null, languageOf: (value: unknown, fallback?: "he" | "en") => "he" | "en", directionOf: (language: string) => TextDirection, isRightToLeft: (language: string) => boolean, localeOf: (languageOrLocale: string | null | undefined, fallback?: "he" | "en") => string, fallbackChain: (language: "he" | "en") => ("he" | "en")[], pluralFormsOf: (language: "he" | "en") => Intl.LDMLPluralRule[];
 /**
  * The other language of a Hebrew/English pair, for screens that show studio-written text in
  * both. Assumes two languages: don't use it in new code (two-languages guard test).

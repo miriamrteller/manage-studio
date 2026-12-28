@@ -48,14 +48,8 @@ export function clientContactFromRow(row: ClientRow): ClientContact {
   return { id: row.id, name: row.name, email: row.email, phone: personPhoneFromRow(row) };
 }
 
-export type RowState = 'needs_receipt' | 'sent' | 'old_receipt' | 'not_positive';
-
-export function rowState(row: ImportedIncome): RowState {
-  if (row.payment_id) return 'sent';
-  if (row.receipt_number || row.receipt_book) return 'old_receipt';
-  if (!(row.amount_minor > 0)) return 'not_positive';
-  return 'needs_receipt';
-}
+// The receipt state of a row lives in packages/shared (28 Dec 2026), one rule for every reader.
+export { rowState, type RowState } from '@shared/importedReceipts';
 
 /**
  * Pure: the email to prefill: the row's own, else the linked client's (editable). A suggested
