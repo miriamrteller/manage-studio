@@ -288,6 +288,7 @@ Deno.serve(withMonitoring("send-auth-email", async (req) => {
         rootDomain: rootDomainOrEmpty(),
         loginStudioId: studio.id,
         isStudioOwner: await isStudioOwner(supabase, user.id),
+        keyLogin: isStudioLoginKey(user.email),
       })
     ) {
       emailDataToSend = {

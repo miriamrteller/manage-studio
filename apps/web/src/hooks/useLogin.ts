@@ -20,7 +20,7 @@ import { loginOtpOptions } from '@/lib/loginOtpOptions';
 import { isPlatformAppHost, resolveTenantSubdomain } from '@/lib/resolveTenantSubdomain';
 import { goToOwnStudioIfElsewhere } from '@/lib/ownStudio';
 import { openStudioSignedIn } from '@/features/self-serve/selfServeSignup';
-import { studioSignInEmail } from '@/lib/studioAuthEmail';
+import { askForOwnStudioLinkOnAppAddress, studioSignInEmail } from '@/lib/studioAuthEmail';
 
 export type PostLoginRedirect = {
   to?: string;
@@ -260,7 +260,8 @@ export function useLogin(
         const passwordData = PasswordLoginSchema.parse(formData);
 
         const captchaOptions = captcha.token ? { options: captcha.authOptions() } : {};
-        const authEmail = await studioSignInEmail(resolveTenantSubdomain(), passwordData.email);
+        const subdomain = resolveTenantSubdomain();
+        const authEmail = await studioSignInEmail(subdomain, passwordData.email, { askOwnStudio: false });
         const { error } = await retryOnNetworkError(() =>
           supabase.auth.signInWithPassword({
             email: authEmail,
@@ -272,6 +273,8 @@ export function useLogin(
 
         if (error) {
           if (error.message.includes('Invalid login credentials')) {
+            // app.<root>: a studio-key login is emailed its own studio's link (separate logins).
+            if (!subdomain) askForOwnStudioLinkOnAppAddress(passwordData.email);
             setMessage({
               type: 'error',
               text: t('pages.login.invalid_credentials'),

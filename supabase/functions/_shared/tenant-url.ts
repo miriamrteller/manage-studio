@@ -201,3 +201,15 @@ export async function tenantReturnUrlFor(
     startOrigin,
   );
 }
+
+/** True when the sign-in page was OpalSwift's own app host (app.<root>), not a studio's. */
+export function isPlatformAppPage(redirectTo: string | null | undefined, rootDomain: string): boolean {
+  const root = rootDomain.trim().toLowerCase().replace(/^https?:\/\//, "").replace(/\/.*$/, "");
+  if (!root || root.startsWith("localhost") || root.startsWith("127.0.0.1")) return false;
+  try {
+    const host = new URL(String(redirectTo ?? "").trim()).hostname.toLowerCase().replace(/\.$/, "");
+    return host === `app.${root}`;
+  } catch {
+    return false;
+  }
+}

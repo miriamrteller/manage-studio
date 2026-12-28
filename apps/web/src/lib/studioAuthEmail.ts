@@ -1,5 +1,5 @@
 import { isDevSite } from '@/lib/devStudioPicker';
-import { prepareClientLogin } from '@/features/auth/lib/clientSignIn';
+import { askForOwnStudioLink, prepareClientLogin } from '@/features/auth/lib/clientSignIn';
 import {
   SEPARATE_STUDIO_LOGINS_LIVE,
   SEPARATE_STUDIO_SIGNUP_LIVE,
@@ -41,10 +41,21 @@ export function separateStudioSignupOn(): boolean {
 export async function studioSignInEmail(
   subdomain: string | null | undefined,
   email: string,
-  { makeBookedClientLogin = false }: { makeBookedClientLogin?: boolean } = {},
+  {
+    makeBookedClientLogin = false,
+    askOwnStudio = true,
+  }: {
+    makeBookedClientLogin?: boolean;
+    /** app.<root>: also ask for the own-studio email now (password asks only after it fails). */
+    askOwnStudio?: boolean;
+  } = {},
 ): Promise<string> {
   if (!separateStudioLoginsOn()) {
-    if (!subdomain) return email;
+    if (!subdomain) {
+      // app.<root>: a studio-key login can't sign in here; its owner gets their studio's link.
+      if (askOwnStudio) askForOwnStudioLinkOnAppAddress(email);
+      return email;
+    }
     if (!separateStudioSignupOn()) {
       if (makeBookedClientLogin) await prepareClientLogin(subdomain, email);
       return email;
@@ -56,6 +67,14 @@ export async function studioSignInEmail(
   if (!subdomain) return plain;
   const authEmail = await prepareClientLogin(subdomain, plain);
   return authEmail ?? plain;
+}
+
+/**
+ * app.<root> (no studio address): a studio-key login can't sign in here, so its owner is emailed
+ * a link that opens their own studio. Never shows whether the email is known.
+ */
+export function askForOwnStudioLinkOnAppAddress(email: string): void {
+  if (separateStudioSignupOn()) askForOwnStudioLink(normaliseLoginEmail(email));
 }
 
 /**

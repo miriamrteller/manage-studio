@@ -1,5 +1,6 @@
 import { supabase } from '@/lib/supabase';
 import { parseFunctionInvokeBody } from '@/lib/parseFunctionInvokeError';
+import { buildAuthCallbackRedirect } from '@/lib/authRedirect';
 
 /**
  * Booked clients sign in without a password (client-sign-in Edge Function).
@@ -28,6 +29,17 @@ export async function openSignInLink(token: string): Promise<void> {
     refresh_token: body.refresh_token,
   });
   if (sessionError) throw new Error('sign_in_link_failed');
+}
+
+/**
+ * app.<root>, separate logins (28 Dec 2026): asks the server to email each studio-key login of
+ * `email` a sign-in link that opens its own studio. Fire and forget: the answer is always the
+ * same and the page never waits for it, so nothing shows whether the email is known.
+ */
+export function askForOwnStudioLink(email: string): void {
+  void supabase.functions
+    .invoke('client-sign-in', { body: { action: 'own_studio_link', email, redirect_to: buildAuthCallbackRedirect('magic_link') } })
+    .catch(() => undefined);
 }
 
 /**
