@@ -33,7 +33,7 @@
   },
   {
     "name": "English, messy (new project)",
-    "login": "owner@photo.test",
+    "login": "owner@photographer.test",
     "form": "project",
     "language": "en",
     "text": "hey!! avi gold here. we want the {{package}} on 15/3 at 10:30, at the park in Haifa. budget ₪1,800, deposit 30%? avi.gold@example.com",
@@ -41,7 +41,7 @@
   },
   {
     "name": "Hebrew, no time (new project)",
-    "login": "owner@photo.test",
+    "login": "owner@photographer.test",
     "form": "project",
     "language": "he",
     "text": "שלום, יוסי שטרן. מעוניין ב{{package}} ב-20 בינואר. טלפון 050-111-2233",
