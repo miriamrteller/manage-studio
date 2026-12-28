@@ -38,6 +38,14 @@ and its waiver is the child health declaration from
 `docs/legal/07b-health-declaration-child` (Hebrew and English). The demo bar
 switch reads Studio / Parent.
 
+## Appointment studios
+
+`VITE_DEMO_STUDIO=appointments` (beauty room), `=therapist` and `=trainer` are the studios whose
+clients book a time online. Each one's `seed.ts` only describes the studio: its services and
+prices, clients, bookings, hours and colours. `appointments/build.ts` turns that into the
+example data for all three. Service and client names can be given in English and Hebrew; the
+example then opens in the language the website asked for (`?lang=`).
+
 ## The 1-minute tour
 
 `tour/` walks a visitor through the same story in every example studio: the studio
@@ -69,6 +77,8 @@ plus the seed's own `enabled_features` for features a studio switches on itself.
 | `rls.ts` | Simulated row-level security for the client view |
 | `dance.ts` | Dance flows: enrolment checkout (pay at the studio), record-payment, age review, cancel, enrolment/waiver link emails |
 | `ballet/seed.ts` | Ballet studio fixtures: season, classes by age, families, enrolments in every state, cash payments |
+| `appointments/build.ts` | Example data for every appointment studio, from a short description |
+| `appointments/`, `therapist/`, `trainer/` `seed.ts` | The beauty room, therapist and personal trainer |
 | `images/` | Demo photos, `manifest.ts`, `CREDITS.md` (Unsplash License; no people) |
 
 Append `?demo-debug` before the `#` to log every fake query to the console.

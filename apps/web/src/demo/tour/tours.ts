@@ -10,7 +10,7 @@ import { DANCE_NAMESPACE, PHOTOGRAPHER_NAMESPACE } from '@/i18n/verticalNamespac
 import { byLabel, byText, chooseOption, setField, shown, words } from './find';
 import { tourLanguage } from './engine';
 import { pickText } from '@shared/i18n/languages';
-import type { Tour, TourStep } from './types';
+import type { Tour, TourStep, Words } from './types';
 
 /** The pretend card the tour fills in (the app's own test card: nothing is charged). */
 export const PRETEND_CARD = '4580458045804580';
@@ -49,96 +49,153 @@ function payHints(): TourStep['hints'] {
   ];
 }
 
-/* ── Beauty studio (Appointments) ─────────────────────────────────────── */
+/* ── Appointments: beauty studio, therapist, personal trainer ─────────── */
 
-const TREATMENT = { en: 'Gel manicure', he: 'מניקור ג׳ל' } as const;
-const treatmentName = () => pickText(TREATMENT, tourLanguage());
+/** What differs between the example studios that work by appointment: the service the tour adds, and its words. */
+interface AppointmentWords {
+  service: Words;
+  price: string;
+  studio: Words;
+  client: Words;
+  add: Words;
+  book: Words;
+  /** Pick the new service, as the client. */
+  pick: Words;
+  see: Words;
+  /** The last tip: the paid booking in the Diary. */
+  paid: Words;
+}
 
-const appointments: Tour = {
-  steps: [
-    {
-      who: { en: 'As the studio', he: 'כסטודיו' },
-      text: { en: 'Add a treatment clients can book.', he: 'הוסיפו טיפול שלקוחות יכולות לקבוע.' },
-      view: 'admin',
-      start: '/admin/bookings/packages',
-      hints: [
-        {
-          find: () => byText(btn, words('scheduling.services.add')),
-          tip: { en: 'Press {t:scheduling.services.add}.', he: 'לחצו על "{t:scheduling.services.add}".' },
-        },
-        {
-          find: () => byText(btn, words('scheduling.services.save')),
-          tip: {
-            en: 'We filled it in for you. Press {t:scheduling.services.save}.',
-            he: 'מילאנו בשבילכם. לחצו על "{t:scheduling.services.save}".',
+function appointmentsTour(w: AppointmentWords): Tour {
+  const serviceName = () => pickText(w.service, tourLanguage());
+  return {
+    steps: [
+      {
+        who: w.studio,
+        text: w.add,
+        view: 'admin',
+        start: '/admin/bookings/packages',
+        hints: [
+          {
+            find: () => byText(btn, words('scheduling.services.add')),
+            tip: { en: 'Press {t:scheduling.services.add}.', he: 'לחצו על "{t:scheduling.services.add}".' },
           },
-          prefill: () => {
-            setField(byLabel(words('scheduling.services.name')), treatmentName());
-            setField(byLabel(words('scheduling.services.price')), '150');
+          {
+            find: () => byText(btn, words('scheduling.services.save')),
+            tip: {
+              en: 'We filled it in for you. Press {t:scheduling.services.save}.',
+              he: 'מילאנו בשבילכם. לחצו על "{t:scheduling.services.save}".',
+            },
+            prefill: () => {
+              setField(byLabel(words('scheduling.services.name')), serviceName());
+              setField(byLabel(words('scheduling.services.price')), w.price);
+            },
           },
-        },
-      ],
-      done: (f) => f.actions.has('insert:offerings'),
-    },
-    {
-      who: { en: 'As a client', he: 'כלקוחה' },
-      text: { en: 'Book it at a free time.', he: 'קבעו אותו בשעה פנויה.' },
-      view: 'client',
-      start: '/book',
-      hints: [
-        {
-          find: () => byText(btn, treatmentName(), { prefix: true }),
-          tip: { en: 'You’re the client now. Pick the new treatment.', he: 'עכשיו אתם הלקוחה. בחרו את הטיפול החדש.' },
-        },
-        {
-          find: () =>
-            byText('*', words('scheduling.book.availability_for', { service: treatmentName() }))
-              ? byText(btn, words('scheduling.book.next_available_slot'))
-              : null,
-          tip: {
-            en: 'Press {t:scheduling.book.next_available_slot} to jump to the first free time.',
-            he: 'לחצו על "{t:scheduling.book.next_available_slot}" כדי לקפוץ לשעה הפנויה הראשונה.',
+        ],
+        done: (f) => f.actions.has('insert:offerings'),
+      },
+      {
+        who: w.client,
+        text: w.book,
+        view: 'client',
+        start: '/book',
+        hints: [
+          {
+            find: () => byText(btn, serviceName(), { prefix: true }),
+            tip: w.pick,
           },
-        },
-        {
-          find: () =>
-            byText('*', words('scheduling.book.availability_for', { service: treatmentName() })) ? shown('.fc-event') : null,
-          tip: { en: 'Pick a free time.', he: 'בחרו שעה פנויה.' },
-        },
-        {
-          find: () => byText(btn, words('scheduling.book.continue')),
-          tip: {
-            en: 'Your details are already filled in. Press {t:scheduling.book.continue}.',
-            he: 'הפרטים שלכם כבר מולאו. לחצו על "{t:scheduling.book.continue}".',
+          {
+            find: () =>
+              byText('*', words('scheduling.book.availability_for', { service: serviceName() }))
+                ? byText(btn, words('scheduling.book.next_available_slot'))
+                : null,
+            tip: {
+              en: 'Press {t:scheduling.book.next_available_slot} to jump to the first free time.',
+              he: 'לחצו על "{t:scheduling.book.next_available_slot}" כדי לקפוץ לשעה הפנויה הראשונה.',
+            },
           },
-        },
-      ],
-      done: (f) => f.actions.has('prepare-booking-checkout'),
-    },
-    {
-      who: { en: 'As a client', he: 'כלקוחה' },
-      text: { en: 'Pay (pretend card, nothing is charged).', he: 'שלמו (כרטיס לדוגמה, שום דבר לא מחויב).' },
-      view: 'client',
-      hints: payHints(),
-      done: (f) => f.actions.has('confirm-mock-payment'),
-    },
-    {
-      who: { en: 'As the studio', he: 'כסטודיו' },
-      text: { en: 'See it paid in the Diary.', he: 'ראו שהתור שולם, ביומן.' },
-      view: 'admin',
-      start: '/admin/bookings/diary',
-      hints: [
-        {
-          find: () => entryNamed(treatmentName()),
-          tip: {
-            en: 'You’re the studio again. Here’s the booking in your Diary, already paid.',
-            he: 'חזרתם להיות הסטודיו. הנה התור ביומן, כבר שולם.',
+          {
+            find: () =>
+              byText('*', words('scheduling.book.availability_for', { service: serviceName() })) ? shown('.fc-event') : null,
+            tip: { en: 'Pick a free time.', he: 'בחרו שעה פנויה.' },
           },
-        },
-      ],
-    },
-  ],
-};
+          {
+            find: () => byText(btn, words('scheduling.book.continue')),
+            tip: {
+              en: 'Your details are already filled in. Press {t:scheduling.book.continue}.',
+              he: 'הפרטים שלכם כבר מולאו. לחצו על "{t:scheduling.book.continue}".',
+            },
+          },
+        ],
+        done: (f) => f.actions.has('prepare-booking-checkout'),
+      },
+      {
+        who: w.client,
+        text: { en: 'Pay (pretend card, nothing is charged).', he: 'שלמו (כרטיס לדוגמה, שום דבר לא מחויב).' },
+        view: 'client',
+        hints: payHints(),
+        done: (f) => f.actions.has('confirm-mock-payment'),
+      },
+      {
+        who: w.studio,
+        text: w.see,
+        view: 'admin',
+        start: '/admin/bookings/diary',
+        hints: [
+          {
+            find: () => entryNamed(serviceName()),
+            tip: w.paid,
+          },
+        ],
+      },
+    ],
+  };
+}
+
+const appointments = appointmentsTour({
+  service: { en: 'Gel manicure', he: 'מניקור ג׳ל' },
+  price: '150',
+  studio: { en: 'As the studio', he: 'כסטודיו' },
+  client: { en: 'As a client', he: 'כלקוחה' },
+  add: { en: 'Add a treatment clients can book.', he: 'הוסיפו טיפול שלקוחות יכולות לקבוע.' },
+  book: { en: 'Book it at a free time.', he: 'קבעו אותו בשעה פנויה.' },
+  pick: { en: 'You’re the client now. Pick the new treatment.', he: 'עכשיו אתם הלקוחה. בחרו את הטיפול החדש.' },
+  see: { en: 'See it paid in the Diary.', he: 'ראו שהתור שולם, ביומן.' },
+  paid: {
+    en: 'You’re the studio again. Here’s the booking in your Diary, already paid.',
+    he: 'חזרתם להיות הסטודיו. הנה התור ביומן, כבר שולם.',
+  },
+});
+
+const therapist = appointmentsTour({
+  service: { en: 'Stress management session', he: 'פגישה לניהול לחצים' },
+  price: '400',
+  studio: { en: 'As the therapist', he: 'כמטפל/ת' },
+  client: { en: 'As a client', he: 'כמטופל/ת' },
+  add: { en: 'Add a session clients can book.', he: 'הוסיפו פגישה שמטופלים יכולים לקבוע.' },
+  book: { en: 'Book it at a free time.', he: 'קבעו אותה בשעה פנויה.' },
+  pick: { en: 'You’re the client now. Pick the new session.', he: 'עכשיו אתם המטופל/ת. בחרו את הפגישה החדשה.' },
+  see: { en: 'See it paid in the Diary.', he: 'ראו שהפגישה שולמה, ביומן.' },
+  paid: {
+    en: 'You’re the therapist again. Here’s the session in your Diary, already paid.',
+    he: 'חזרתם להיות המטפל/ת. הנה הפגישה ביומן, כבר שולמה.',
+  },
+});
+
+const trainer = appointmentsTour({
+  service: { en: 'Strength session', he: 'אימון כוח' },
+  price: '180',
+  studio: { en: 'As the trainer', he: 'כמאמן/ת' },
+  client: { en: 'As a client', he: 'כמתאמן/ת' },
+  add: { en: 'Add a session clients can book.', he: 'הוסיפו אימון שמתאמנים יכולים לקבוע.' },
+  book: { en: 'Book it at a free time.', he: 'קבעו אותו בשעה פנויה.' },
+  pick: { en: 'You’re the client now. Pick the new session.', he: 'עכשיו אתם המתאמן/ת. בחרו את האימון החדש.' },
+  see: { en: 'See it paid in the Diary.', he: 'ראו שהאימון שולם, ביומן.' },
+  paid: {
+    en: 'You’re the trainer again. Here’s the session in your Diary, already paid.',
+    he: 'חזרתם להיות המאמן/ת. הנה האימון ביומן, כבר שולם.',
+  },
+});
 
 /** The row (on a computer) or card (on a phone) that names this booking or class. */
 function entryNamed(name: string): Element | null {
@@ -354,4 +411,6 @@ export const TOURS: Record<string, Tour> = {
   appointments,
   ballet: dance,
   photographer,
+  therapist,
+  trainer,
 };

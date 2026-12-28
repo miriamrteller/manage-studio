@@ -53,21 +53,23 @@ function denoNpmImportMap() {
  * so the production bundle is unchanged.
  */
 const DEMO_MODE = process.env.VITE_DEMO_MODE === 'true';
-/** Which demo studio to build: the photographer (default), VITE_DEMO_STUDIO=ballet or =appointments. */
-const DEMO_STUDIO = ['ballet', 'appointments'].includes(process.env.VITE_DEMO_STUDIO ?? '')
-  ? (process.env.VITE_DEMO_STUDIO as 'ballet' | 'appointments')
-  : 'photographer';
 /** Where each demo studio is built. */
 const DEMO_OUT_DIRS: Record<string, string> = {
   photographer: 'dist-demo',
   ballet: 'dist-demo-ballet',
   appointments: 'dist-demo-appointments',
+  therapist: 'dist-demo-therapist',
+  trainer: 'dist-demo-trainer',
 };
 const DEMO_TITLES: Record<string, string> = {
   photographer: 'Lumen &amp; Light Photography (demo)',
   ballet: 'Pirouette Dance Studio (demo)',
   appointments: 'Willow Skin &amp; Beauty (demo)',
+  therapist: 'Quiet Corner Therapy (demo)',
+  trainer: 'Steady Steps Training (demo)',
 };
+/** Which demo studio to build: VITE_DEMO_STUDIO, one of the names above (default: the photographer). */
+const DEMO_STUDIO = Object.keys(DEMO_OUT_DIRS).find((name) => name === process.env.VITE_DEMO_STUDIO) ?? 'photographer';
 
 function demoMode() {
   const src = path.resolve(__dirname, 'src');
@@ -76,10 +78,12 @@ function demoMode() {
     [path.join(src, 'lib/resolveTenantSubdomain.ts')]: path.join(src, 'demo/resolveTenantSubdomain.ts'),
   };
   const routerShim = path.join(src, 'demo/reactRouterDom.ts');
-  // The ballet and appointments demos swap the sample data module; the demo code itself is shared.
+  // Every demo but the photographer's swaps the sample data module; the demo code itself is shared.
   const studioSeeds: Record<string, string> = {
     ballet: path.join(src, 'demo/ballet/seed.ts'),
     appointments: path.join(src, 'demo/appointments/seed.ts'),
+    therapist: path.join(src, 'demo/therapist/seed.ts'),
+    trainer: path.join(src, 'demo/trainer/seed.ts'),
   };
   const stripeStub = path.join(src, 'demo/stripeStub.ts');
   return {

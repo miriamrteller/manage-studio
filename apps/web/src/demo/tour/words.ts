@@ -14,7 +14,7 @@ export const TOUR_WORDS: Partial<Record<Language, Record<TourWord, string>>> & {
     doneTitle: 'Tour finished',
     finished: 'That’s the whole journey: added, booked, paid, and there for the studio to see. Look around as much as you like.',
     lookAround: 'Look around',
-    join: 'Join the beta',
+    join: 'Try it free',
   },
   he: {
     title: 'סיור',
@@ -28,7 +28,7 @@ export const TOUR_WORDS: Partial<Record<Language, Record<TourWord, string>>> & {
     doneTitle: 'הסיור הסתיים',
     finished: 'זה כל המסלול: נוסף, נקבע, שולם ומחכה לסטודיו. אפשר להסתכל מסביב כמה שרוצים.',
     lookAround: 'להסתכל מסביב',
-    join: 'הצטרפו לבטא',
+    join: 'נסו בחינם',
   },
 };
 

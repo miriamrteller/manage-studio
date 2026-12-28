@@ -79,6 +79,14 @@ const CAPTIONS = {
     en: ['the studio adds a treatment', 'the client books', 'the client pays', 'paid, and in the studio’s diary'],
     he: ['הסטודיו מוסיף טיפול', 'הלקוח/ה קובע/ת תור', 'הלקוח/ה משלם/ת', 'שולם, ומופיע ביומן של הסטודיו'],
   },
+  therapist: {
+    en: ['the therapist adds a session', 'the client books', 'the client pays', 'paid, and in the therapist’s diary'],
+    he: ['המטפל/ת מוסיף/ה פגישה', 'המטופל/ת קובע/ת', 'המטופל/ת משלם/ת', 'שולם, ומופיע ביומן של המטפל/ת'],
+  },
+  trainer: {
+    en: ['the trainer adds a session', 'the client books', 'the client pays', 'paid, and in the trainer’s diary'],
+    he: ['המאמן/ת מוסיף/ה אימון', 'המתאמן/ת קובע/ת', 'המתאמן/ת משלם/ת', 'שולם, ומופיע ביומן של המאמן/ת'],
+  },
 };
 const END = { en: 'Added, booked, paid', he: 'נוסף, נקבע, שולם' };
 const STEP = { en: (n, t) => `Step ${n} of 4: ${t}`, he: (n, t) => `שלב ${n} מתוך 4: ${t}` };

@@ -110,3 +110,10 @@ test("the Try it window adds one history step and takes it back however it close
 test("on a phone the window's close button says Close in words", () => {
   assert.match(source, /class="try-close" data-act="close"><span data-k="close"><\/span>/);
 });
+
+test("the window leads to the free trial's sign-up page, for the field it was opened from", () => {
+  assert.doesNotMatch(source, /beta|בטא|#contact/i);
+  assert.match(source, /'https:\/\/app\.opalswift\.com\/signup' \+ \(field \? '\?from='/);
+  const words = readFileSync(fileURLToPath(new URL("../../web/src/demo/tour/words.ts", import.meta.url)), "utf8");
+  assert.doesNotMatch(words, /beta|בטא/i);
+});
