@@ -1,5 +1,13 @@
 /* @ts-self-types="./financePeriods.d.ts" */
 import { studioDate } from './studioTime.js';
+/** The Finance period choices. schemas.ts builds its zod enum from this list. */
+export const FINANCE_PERIOD_KEYS = [
+    'month_current',
+    'month_previous',
+    'season_active',
+    'year_current',
+    'year_previous',
+];
 function jerusalemYmd(reference = new Date()) {
     const [year, month, day] = studioDate(reference).split('-');
     return { year, month, day };

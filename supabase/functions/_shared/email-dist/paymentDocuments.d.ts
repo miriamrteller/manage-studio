@@ -1,4 +1,3 @@
-import type { PaymentLogRow } from './schemas.js';
 import type { IssuedDocumentKind } from './documentKind.js';
 /**
  * Per-payment tax document facts for the payments log and the accountant export.
@@ -33,9 +32,25 @@ export type PaymentDocumentStatus = {
     issued: false;
     reason: NoDocumentReason;
 };
-type DocumentRow = Pick<PaymentLogRow, 'status' | 'charge_type' | 'provider' | 'external_document_id' | 'external_document_number' | 'invoice_url' | 'issued_document_kind' | 'document_queue'>;
-export declare function paymentDocumentStatus(row: DocumentRow, tenant: {
+/**
+ * The payment facts this rule reads. Written out here (not picked from the zod
+ * PaymentLogRow) so Edge Functions can use the rule without loading zod.
+ */
+export interface PaymentDocumentFacts {
+    status: string;
+    charge_type: string;
+    provider: string;
+    external_document_id?: string | null;
+    external_document_number?: string | null;
+    invoice_url?: string | null;
+    issued_document_kind?: IssuedDocumentKind | null;
+    document_queue?: ReadonlyArray<{
+        status: string;
+        document_kind?: string;
+        created_at: string;
+    }>;
+}
+export declare function paymentDocumentStatus(row: PaymentDocumentFacts, tenant: {
     invoicing_provider?: string | null;
 } | null | undefined): PaymentDocumentStatus;
-export {};
 //# sourceMappingURL=paymentDocuments.d.ts.map

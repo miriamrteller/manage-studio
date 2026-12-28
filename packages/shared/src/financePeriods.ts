@@ -1,5 +1,14 @@
-import type { FinancePeriodKey } from './schemas.js';
 import { studioDate } from './studioTime.js';
+
+/** The Finance period choices. schemas.ts builds its zod enum from this list. */
+export const FINANCE_PERIOD_KEYS = [
+  'month_current',
+  'month_previous',
+  'season_active',
+  'year_current',
+  'year_previous',
+] as const;
+type FinancePeriodKey = (typeof FINANCE_PERIOD_KEYS)[number];
 
 export type DateRange = { startDate: string; endDate: string };
 

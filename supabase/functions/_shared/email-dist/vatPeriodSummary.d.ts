@@ -1,4 +1,4 @@
-import type { PaymentLogRow } from './schemas.js';
+import { type PaymentDocumentFacts } from './paymentDocuments.js';
 /** Statuses that mean money moved; pending / failed rows are left out (accountant export, VAT card). */
 export declare const ACCOUNTANT_EXPORT_STATUSES: string[];
 export interface VatPeriodSummary {
@@ -22,7 +22,11 @@ export interface VatPeriodSummary {
  * VAT-period figures from the documents issued. [[ACCOUNTANT: confirm]] this is a helper
  * for the accountant, not a VAT return.
  */
-export declare function summariseVatPeriod(rows: PaymentLogRow[], tenant: {
+export declare function summariseVatPeriod(rows: ReadonlyArray<PaymentDocumentFacts & {
+    total_amount_minor: number;
+    paid_at?: string | null;
+    created_at: string;
+}>, tenant: {
     invoicing_provider?: string | null;
 } | null | undefined): VatPeriodSummary;
 //# sourceMappingURL=vatPeriodSummary.d.ts.map
