@@ -167,6 +167,46 @@ export async function loadStudioPayer(service: SupabaseClient, tenantId: string)
   };
 }
 
+export interface FirstPlanPrice {
+  /** A price the platform owner set for this studio, in agorot. */
+  ownOverride: number | null;
+  /** The joining price a month for 12 months, or null: the normal price. */
+  joiningAgorot: number | null;
+}
+
+/**
+ * What this studio pays a month if it chooses a plan today. The one server read of it: "Pay"
+ * charges it and the trial emails state it, so an email never names another price.
+ */
+export async function studioFirstPlanPrice(
+  service: SupabaseClient,
+  input: { tenantId: string; today: string; trialEndsAt: string | null; joiningPrices?: readonly JoiningPriceStep[] },
+): Promise<FirstPlanPrice> {
+  const { data: sub } = await service
+    .from("studio_subscriptions")
+    .select("monthly_amount_agorot, joining_price_until")
+    .eq("tenant_id", input.tenantId)
+    .maybeSingle();
+  // A price the platform owner set for this studio wins. An earlier joining price never carries
+  // over: a studio that comes back gets the joining price of the day it comes back.
+  const ownOverride = !sub?.joining_price_until && Number(sub?.monthly_amount_agorot) > 0 ? Number(sub?.monthly_amount_agorot) : null;
+  const { data: paidBefore } = await service
+    .from("platform_payments")
+    .select("id")
+    .eq("tenant_id", input.tenantId)
+    .eq("status", "succeeded")
+    .eq("live_price", true)
+    .limit(1);
+  const joining = studioJoiningPrice({
+    today: input.today,
+    trialEndsAt: input.trialEndsAt,
+    hadPlanBefore: (paidBefore ?? []).length > 0,
+    monthlyAmountAgorot: sub?.monthly_amount_agorot ?? null,
+    joiningPriceUntil: sub?.joining_price_until ?? null,
+  }, { steps: input.joiningPrices });
+  return { ownOverride, joiningAgorot: joining?.monthlyAgorot ?? null };
+}
+
 /**
  * "Pay": the studio chose a plan (monthly or yearly, with set-up or not). Records a pending
  * payment and opens a Takbull page of OpalSwift's account for exactly that amount
@@ -198,29 +238,12 @@ export async function startPlatformCardSetup(
   const startDay = planStartDay(today, trialEnd);
   const period = monthOfDay(startDay);
 
-  const { data: sub } = await service
-    .from("studio_subscriptions")
-    .select("monthly_amount_agorot, joining_price_until")
-    .eq("tenant_id", input.tenantId)
-    .maybeSingle();
-  // A price the platform owner set for this studio wins. An earlier joining price never carries
-  // over: a studio that comes back gets the joining price of the day it comes back.
-  const ownOverride = !sub?.joining_price_until && Number(sub?.monthly_amount_agorot) > 0 ? Number(sub?.monthly_amount_agorot) : null;
-  const { data: paidBefore } = await service
-    .from("platform_payments")
-    .select("id")
-    .eq("tenant_id", input.tenantId)
-    .eq("status", "succeeded")
-    .eq("live_price", true)
-    .limit(1);
-  const joining = studioJoiningPrice({
+  const { ownOverride, joiningAgorot } = await studioFirstPlanPrice(service, {
+    tenantId: input.tenantId,
     today,
     trialEndsAt,
-    hadPlanBefore: (paidBefore ?? []).length > 0,
-    monthlyAmountAgorot: sub?.monthly_amount_agorot ?? null,
-    joiningPriceUntil: sub?.joining_price_until ?? null,
-  }, { steps: deps.joiningPrices });
-  const joiningAgorot = joining?.monthlyAgorot ?? null;
+    joiningPrices: deps.joiningPrices,
+  });
   const override = ownOverride ?? joiningAgorot;
   // The joining price is monthly only.
   const interval: PlanInterval = joiningAgorot == null && input.interval === "year" ? "year" : "month";

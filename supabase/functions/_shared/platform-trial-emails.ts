@@ -47,16 +47,23 @@ export function trialEmail(input: {
   studioName: string;
   trialEndsAt: string;
   planUrl: string;
+  /** What the studio pays a month if it chooses a plan now (studioFirstPlanPrice). */
+  price?: { ownOverride: number | null; joiningAgorot: number | null };
 }): { subject: string; html: string } {
   const t = copyIn(input.language);
   const end = dayInWords(input.trialEndsAt, input.language);
   const close = dayInWords(bookingsCloseAfterTrial(input.trialEndsAt), input.language);
   const money = (a: number) => formatCurrency(a, "ILS", input.language);
   const yearly = money(PLAN_YEARLY_PER_MONTH_AGOROT), yearTotal = money(PLAN_PRICE_AGOROT.year), monthly = money(PLAN_PRICE_AGOROT.month);
-  const vars = { name: input.studioName, end, close, yearly, yearTotal, monthly };
+  const joining = input.price?.joiningAgorot ?? null;
+  const own = input.price?.ownOverride ?? null;
+  const vars = { name: input.studioName, end, close, yearly, yearTotal, monthly, price: money(own ?? joining ?? 0) };
+  // trial-email-old-price: the studio's own price, never only the normal ones.
+  const priceLine = own ? "before_2_own" : joining ? "before_2_joining" : "before_2";
   const count = input.stage === "bookings_pause" ? 2 : 3;
   const subject = t(`platform.trial.${input.stage}_subject`, vars);
-  const lines = Array.from({ length: count }, (_, i) => t(`platform.trial.${input.stage}_${i + 1}`, vars));
+  const lines = Array.from({ length: count }, (_, i) =>
+    t(`platform.trial.${input.stage === "before" && i === 1 ? priceLine : `${input.stage}_${i + 1}`}`, vars));
   const href = input.planUrl.replace(/"/g, "&quot;");
   const button = t("platform.trial.button");
   const html = `<!doctype html><html dir="${directionOf(input.language)}"><body style="font-family:Arial,sans-serif;font-size:15px;line-height:1.5;color:#1f2937">`
