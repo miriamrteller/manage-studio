@@ -97,7 +97,6 @@ function serviceDeps(service: ServiceClient): ProvisionStudioDeps {
         .eq("id", tenantId);
       if (error) throw new Error(error.message);
     },
-    addTrialLead: (lead) => addTrialLead(service, lead),
     async startTrial(tenantId, trial) {
       const { error } = await service
         .from("tenants")
