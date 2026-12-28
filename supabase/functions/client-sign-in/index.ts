@@ -96,12 +96,15 @@ Deno.serve(withMonitoring("client-sign-in", async (req) => {
     const email = normaliseEmail(body.email);
     const redirectTo = safeRedirect(body.redirect_to);
     if (email.includes("@") && email.length <= 320 && redirectTo) {
-      try {
-        // deno-lint-ignore no-explicit-any
-        await sendOwnStudioLinks(service as any, email, redirectTo);
-      } catch (err) {
-        console.error("[client-sign-in] own_studio_link failed:", err instanceof Error ? err.message : err);
-      }
+      // Answered at once; the look-up and any email happen afterwards, so the answer and its
+      // timing are the same for every email.
+      // deno-lint-ignore no-explicit-any
+      const work = sendOwnStudioLinks(service as any, email, redirectTo, callerIp(req)).catch((err) =>
+        console.error("[client-sign-in] own_studio_link failed:", err instanceof Error ? err.message : err)
+      );
+      const runtime = (globalThis as { EdgeRuntime?: { waitUntil?: (p: Promise<unknown>) => void } }).EdgeRuntime;
+      if (runtime?.waitUntil) runtime.waitUntil(work);
+      else await work;
     }
     return jsonResponse({ ok: true });
   }
