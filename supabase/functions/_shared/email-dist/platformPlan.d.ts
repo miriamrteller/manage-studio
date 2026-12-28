@@ -89,12 +89,12 @@ export declare const SETUP_OFFER_DAYS = 7;
  */
 export declare const SETUP_OFFER_GAP_DAYS = 7;
 /**
- * The set-up offer goes out only while this is on (coordinator, 27 Dec 2026): the offer email's
- * wording waits for the owner's OK, and an unclear offer charge must settle from Takbull's notice
- * first. While it is off no place is given, and no offer email or refund goes out. Studios that
- * pay meanwhile keep their turn: when it goes on, places go to the earliest first payments.
+ * The set-up offer goes out only while this is on. Owner yes 27 Dec 2026 (wording in
+ * launch-checklist/setup-offer-email.md): on. Places go only to self-serve studios whose first
+ * plan payment at the real price succeeded (assign_setup_offers), earliest first; a ₪1 test
+ * payment never takes a place. While off, no place is given and no offer email or refund goes out.
  */
-export declare const SETUP_OFFER_EMAILS_ON = false;
+export declare const SETUP_OFFER_EMAILS_ON = true;
 /** What a studio that already paid the full set-up fee gets back when it takes an offer place. */
 export declare const SETUP_OFFER_REFUND_AGOROT: number;
 /** A yearly plan's renewal reminder goes this many days before the payment (platform terms §3). */
