@@ -52,6 +52,19 @@ export function runCli(args) {
   });
 }
 
+/** Like runCli, but keeps the output to itself (for commands whose output may hold a URL). */
+export function runCliQuiet(args) {
+  return new Promise((resolve) => {
+    const child = spawn('supabase', args, { stdio: ['ignore', 'pipe', 'pipe'], shell: process.platform === 'win32' });
+    let output = '';
+    const keep = (chunk) => { output = (output + chunk.toString()).slice(-200000); };
+    child.stdout.on('data', keep);
+    child.stderr.on('data', keep);
+    child.on('error', (e) => resolve({ code: 1, output: output + String(e) }));
+    child.on('close', (code) => resolve({ code: code ?? 1, output }));
+  });
+}
+
 export const sleep = (seconds) => new Promise((r) => setTimeout(r, seconds * 1000));
 
 /**
