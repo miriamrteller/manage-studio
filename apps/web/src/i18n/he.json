@@ -4321,6 +4321,7 @@
       "off": "כבוי",
       "never_used": "עוד לא היה בשימוש",
       "last_used_one": "שימוש אחרון {{when}} · קריאה אחת היום",
+      "last_used_two": "שימוש אחרון {{when}} · שתי קריאות היום",
       "last_used_other": "שימוש אחרון {{when}} · {{count}} קריאות היום",
       "names_shown": "שמות מוצגים",
       "switch_off": "כיבוי"

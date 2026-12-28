@@ -7,7 +7,7 @@ import { parseVatReportPeriod, accountantPeriodRange } from "../_shared/email-di
 import { paymentDocumentStatus } from "../_shared/email-dist/paymentDocuments.js";
 import { ACCOUNTANT_EXPORT_STATUSES, summariseVatPeriod } from "../_shared/email-dist/vatPeriodSummary.js";
 import { sumExpenseVat } from "../_shared/email-dist/expenseAmounts.js";
-import { expenseCategoryName } from "../_shared/email-dist/expenseCategoryName.js";
+import { type ExpenseCatalogNames, expenseCategoryName } from "../_shared/email-dist/expenseCategoryName.js";
 import {
   NEEDS_RECEIPT_LIMIT,
   NEEDS_RECEIPT_PAYMENT_SELECT,
@@ -254,13 +254,13 @@ async function payments(service: Service, studio: AgentStudio, args: Record<stri
 type ExpenseRow = {
   total_amount_minor: number;
   vat_amount_minor: number;
-  category: { name: string; catalog: { name_en: string; name_he: string } | null } | null;
+  category: { name: string; catalog: ExpenseCatalogNames | null } | null;
 };
 
 async function expenseRows(service: Service, studio: AgentStudio, range: { startDate: string; endDate: string }) {
   const { data, error } = await service
     .from("expenses")
-    .select("total_amount_minor, vat_amount_minor, category:expense_categories!expenses_category_id_fkey(name, catalog:expense_category_catalog(name_en, name_he))")
+    .select("total_amount_minor, vat_amount_minor, category:expense_categories!expenses_category_id_fkey(name, catalog:expense_category_catalog(*))")
     .eq("tenant_id", studio.tenantId)
     .gte("expense_date", range.startDate)
     .lte("expense_date", range.endDate)
